@@ -48,6 +48,24 @@ class ExploreMemberEvidenceTest {
     }
 
     @Test
+    fun `evidence navigation records return before opening and ignores unsupported targets`() {
+        val memory = EvidenceReturnMemory()
+        val returnRoute = AppRoute.Explore("collections")
+        val context = EvidenceReturnContext(returnRoute, setId = "second")
+        val navigations = mutableListOf<AppRoute>()
+        val open = memory.opener { destination ->
+            navigations += destination
+            assertEquals(returnRoute, memory.consumeBackFrom(destination))
+        }
+        open(EvidenceTargetDto("UNKNOWN", "unknown"), context)
+        assertEquals(emptyList<AppRoute>(), navigations)
+        assertNull(memory.peekRestore())
+        open(EvidenceTargetDto("FLIGHT", "flight-1"), context)
+        assertEquals(listOf<AppRoute>(AppRoute.FlightDetail("flight-1")), navigations)
+        assertEquals(context, memory.peekRestore())
+    }
+
+    @Test
     fun `receipt return survives the default collection and opens only the second set once`() {
         val memory = EvidenceReturnMemory()
         val target = AppRoute.FlightDetail("flight")

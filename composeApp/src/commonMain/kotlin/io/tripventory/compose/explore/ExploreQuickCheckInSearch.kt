@@ -37,6 +37,9 @@ import io.tripventory.compose.UiTextQuickCapture
 import io.tripventory.compose.cancellableRunCatching
 import io.tripventory.compose.loadVisitedAirportIds
 import io.tripventory.compose.searchPlaceDtos
+import io.tripventory.compose.OfflineMode
+import io.tripventory.compose.isAuthoritativeDenial
+import io.tripventory.compose.privateHistoryFrame
 import io.tripventory.shared.api.AirportSnapshotEntryDto
 import io.tripventory.shared.api.CountryProgressDto
 import io.tripventory.shared.api.PlaceDto
@@ -48,6 +51,7 @@ import io.tripventory.shared.offline.OfflineReadCache
 import io.tripventory.shared.offline.airports.AirportOfflineCatalogue
 import io.tripventory.shared.offline.places.PlaceOfflineCatalogue
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.serialization.builtins.ListSerializer
 
 /**
@@ -81,7 +85,9 @@ internal fun ExploreQuickCheckInSearch(
     var countryProgress by remember(accountNamespace) {
         mutableStateOf(readCache.load(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer()))
     }
-    var sights by remember(accountNamespace) {
+    val sightsKey = OfflineReadCache.KEY_TOP_SIGHTS
+    val sightsFrame = privateHistoryFrame(readCache, listOf(sightsKey))
+    var sights by remember(accountNamespace, readCache, sightsFrame.key) {
         mutableStateOf(
             readCache.load(OfflineReadCache.KEY_TOP_SIGHTS, ListSerializer(SightCatalogItemDto.serializer())).orEmpty()
         )
@@ -133,10 +139,23 @@ internal fun ExploreQuickCheckInSearch(
             countryProgress = progress
             readCache.save(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer(), progress)
         }
-        cancellableRunCatching { api.listTopSights() }.onSuccess { list ->
-            val sorted = list.sortedBy(SightCatalogItemDto::rank)
-            sights = sorted
-            readCache.save(OfflineReadCache.KEY_TOP_SIGHTS, ListSerializer(SightCatalogItemDto.serializer()), sorted)
+        if (!OfflineMode.disconnected.value) {
+            val attempt = readCache.beginPrivateRead(sightsKey)
+            val stamp = readCache.privateReadRevocations.value
+            val result = cancellableRunCatching { api.listTopSights() }
+            kotlinx.coroutines.currentCoroutineContext().ensureActive()
+            fun current() = readCache.currentPrivateRead(sightsKey, attempt) &&
+                stamp.currentFor(readCache.privateReadRevocations.value, sightsKey)
+            if (current()) {
+                result.getOrNull()?.let { list ->
+                    val sorted = list.sortedBy(SightCatalogItemDto::rank)
+                    if (readCache.grantTopSights(attempt, sorted) && current()) sights = sorted
+                }
+                if (isAuthoritativeDenial(result.exceptionOrNull())) {
+                    sights = emptyList()
+                    readCache.resolvePrivateRead(sightsKey, attempt, false, listOf(sightsKey))
+                }
+            }
         }
     }
 

@@ -40,6 +40,11 @@ import io.tripventory.compose.TravelDataApi
 import io.tripventory.compose.UiText
 import io.tripventory.compose.UiTextWrapped
 import io.tripventory.compose.cancellableRunCatching
+import io.tripventory.compose.privateHistoryFrame
+import io.tripventory.compose.privateAirportHistoryKeys
+import io.tripventory.compose.PrivateHistoryProjection
+import io.tripventory.compose.isAuthoritativeDenial
+import io.tripventory.compose.OfflineMode
 import io.tripventory.shared.api.AchievementsDto
 import io.tripventory.shared.api.VisitTimelineEntryDto
 import io.tripventory.shared.domain.AppRoute
@@ -47,9 +52,19 @@ import io.tripventory.shared.domain.wrapped.AtlasRings
 import io.tripventory.shared.offline.OfflineReadCache
 import io.tripventory.shared.offline.airports.AirportOfflineCatalogue
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.serialization.builtins.ListSerializer
 
 private val emblemSize = 72.dp
+
+internal val worldmarkPrivateScopes = privateAirportHistoryKeys + listOf(
+    OfflineReadCache.KEY_FLIGHT_BRIEFING_HISTORY_SCOPE,
+    OfflineReadCache.KEY_COUNTRIES_PROGRESS,
+    OfflineReadCache.KEY_TOP_SIGHTS,
+    OfflineReadCache.KEY_ROAD_TRIPS,
+    OfflineReadCache.KEY_WRAPPED_ACHIEVEMENTS,
+)
+
 
 @Composable
 internal fun OverviewTitle(worldmark: @Composable () -> Unit) {
@@ -82,24 +97,45 @@ internal fun OverviewWorldmark(
     worldmark: WorldmarkReturn, navigate: (AppRoute) -> Unit
 ) {
     val strings = LocalUiStrings.current
-    var snapshot by remember(accountNamespace, readCache) { mutableStateOf<WorldmarkSnapshot?>(null) }
+    val timelineKey = OfflineReadCache.KEY_VISIT_TIMELINE
+    val privateFrame = privateHistoryFrame(readCache, worldmarkPrivateScopes)
+    if (privateFrame.denied) return
+    var snapshot by remember(accountNamespace, readCache, privateFrame.key) {
+        mutableStateOf<PrivateHistoryProjection<WorldmarkSnapshot>?>(null)
+    }
     var labels by remember(accountNamespace, readCache) { mutableStateOf(emptyMap<String, String>()) }
-    var achievements by remember(accountNamespace, readCache) {
+    var achievements by remember(accountNamespace, readCache, privateFrame.key) {
         mutableStateOf(readCache.load(OfflineReadCache.KEY_WRAPPED_ACHIEVEMENTS, AchievementsDto.serializer()))
     }
     var catalogueRevision by remember(accountNamespace) { mutableStateOf(0) }
     // Local writes reproject the emblem, but do not cause repeated network reads.
-    LaunchedEffect(api, accountNamespace, readCache, aircraftTypeApi, refreshKey, strings.language) {
-        delay(300)
-        cancellableRunCatching { api.achievements() }.getOrNull()?.let { dto ->
-            readCache.save(OfflineReadCache.KEY_WRAPPED_ACHIEVEMENTS, AchievementsDto.serializer(), dto.copy(checklistLanguage = strings.language.code))
-            achievements = dto
+    LaunchedEffect(api, accountNamespace, readCache, aircraftTypeApi, refreshKey, strings.language, privateFrame.key) {
+        val stamp = readCache.privateReadRevocations.value
+        fun current() = worldmarkPrivateScopes.all {
+            !readCache.privateReadDenied(it) && stamp.currentFor(readCache.privateReadRevocations.value, it)
         }
-        refreshWrappedAircraftTiers(readCache, aircraftTypeApi) { labels = it }
-        catalogueRevision++
+        if (OfflineMode.disconnected.value) return@LaunchedEffect
+        delay(300)
+        if (!current() || OfflineMode.disconnected.value) return@LaunchedEffect
+        val key = OfflineReadCache.KEY_WRAPPED_ACHIEVEMENTS
+        val attempt = readCache.beginPrivateRead(key)
+        val result = cancellableRunCatching { api.achievements() }
+        kotlinx.coroutines.currentCoroutineContext().ensureActive()
+        if (!current() || !readCache.currentPrivateRead(key, attempt)) return@LaunchedEffect
+        val dto = result.getOrNull()?.copy(checklistLanguage = strings.language.code)
+        if (dto != null && readCache.grantWrappedAchievements(attempt, dto)) {
+            if (current() && readCache.currentPrivateRead(key, attempt)) achievements = dto
+        } else if (isAuthoritativeDenial(result.exceptionOrNull())) {
+            achievements = null
+            readCache.resolvePrivateRead(key, attempt, false, listOf(key))
+        }
+        if (!current() || OfflineMode.disconnected.value) return@LaunchedEffect
+        refreshWrappedAircraftTiers(readCache, aircraftTypeApi) { if (current()) labels = it }
+        if (current()) catalogueRevision++
     }
     val airportRevision = airportCatalogue?.revision?.collectAsState()?.value
-    LaunchedEffect(accountNamespace, readCache, airportCatalogue, airportRevision, achievements, localRevision, catalogueRevision, cataloguePending, refreshKey) {
+    LaunchedEffect(accountNamespace, readCache, airportCatalogue, airportRevision, achievements, localRevision, catalogueRevision, cataloguePending, refreshKey, privateFrame.key) {
+        val stamp = readCache.privateReadRevocations.value
         val found = cancellableRunCatching {
             val places = WorldmarkPlaces()
             val input = loadWrappedInput(achievements ?: AchievementsDto(), readCache, airportCatalogue, worldmark = places)
@@ -108,25 +144,34 @@ internal fun OverviewWorldmark(
             } else input
             WorldmarkSnapshot(resolved, places)
         }.getOrNull()
-        if (found != null) snapshot = found
+        kotlinx.coroutines.currentCoroutineContext().ensureActive()
+        if (found != null) {
+            val next = PrivateHistoryProjection(readCache, stamp, found)
+            if (next.visible(readCache, worldmarkPrivateScopes) != null) snapshot = next
+        }
     }
     var showCard by remember(accountNamespace) { mutableStateOf(worldmark.position != null) }
     // A ground visit may be the only evidence for showing the emblem, even before History is opened.
     if (showCard || hasVisits) {
-        LaunchedEffect(accountNamespace, readCache, api, refreshKey) {
+        LaunchedEffect(accountNamespace, readCache, api, refreshKey, privateFrame.key) {
             val serializer = ListSerializer(VisitTimelineEntryDto.serializer())
             val key = OfflineReadCache.KEY_VISIT_TIMELINE
-            if (readCache.load(key, serializer) == null) {
-                cancellableRunCatching { api.listVisitTimeline() }.onSuccess { entries ->
-                    if (readCache.load(key, serializer) == null) {
-                        readCache.save(key, serializer, entries)
-                        catalogueRevision++
-                    }
+            if (readCache.load(key, serializer) == null && !readCache.privateReadDenied(key) && !OfflineMode.disconnected.value) {
+                val stamp = readCache.privateReadRevocations.value
+                val attempt = readCache.beginPrivateRead(key)
+                val result = cancellableRunCatching { api.listVisitTimeline() }
+                kotlinx.coroutines.currentCoroutineContext().ensureActive()
+                if (stamp.accountEpoch != readCache.privateReadRevocations.value.accountEpoch ||
+                    !readCache.currentPrivateRead(key, attempt)) return@LaunchedEffect
+                val entries = result.getOrNull()
+                if (entries != null && readCache.grantVisitTimeline(attempt, entries)) catalogueRevision++
+                else if (isAuthoritativeDenial(result.exceptionOrNull())) {
+                    readCache.resolvePrivateRead(key, attempt, false, listOf(key, OfflineReadCache.KEY_VISITS))
                 }
             }
         }
     }
-    val current = snapshot ?: return
+    val current = snapshot?.visible(readCache, worldmarkPrivateScopes) ?: return
     val rings = current.rings
     if (!AtlasRings.hasAnything(rings)) return
     if (showCard) WorldmarkCard(current, labels, worldmark, navigate) {

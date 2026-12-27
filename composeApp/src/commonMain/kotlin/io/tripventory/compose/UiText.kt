@@ -53,6 +53,7 @@ object UiText {
     const val STATE_UNKNOWN = "common.state.unknown"
     const val STATE_RETRY = "common.state.retry"
     const val STATE_STALE = "common.state.stale"
+    const val STATE_NO_COPY = "common.state.no_copy"
     const val STATE_OFFLINE = "common.state.offline"
     const val GENERIC_ERROR = "error.generic"
     const val SUPPORT_CODE = "error.support_code"

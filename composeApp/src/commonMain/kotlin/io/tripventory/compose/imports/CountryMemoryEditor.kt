@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.dp
 import io.tripventory.compose.AppLoad
 import io.tripventory.compose.AppSessionController
 import io.tripventory.compose.FlightApi
+import io.tripventory.compose.cancellableRunCatching
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.TravelDataApi
 import io.tripventory.compose.UiTextCountryHistory
@@ -30,19 +31,41 @@ import io.tripventory.shared.api.CountryHistoryEntryDto
 import io.tripventory.shared.offline.OfflineOutbox
 import io.tripventory.shared.offline.OfflineReadCache
 import io.tripventory.shared.offline.PendingMutation
+import io.tripventory.shared.offline.store.LocalWriteResult
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 
 /** Only this account can resume its unfinished list. Never upload free text in a queued action. */
 internal class CountryDraft(private val cache: OfflineReadCache) {
+    private val accountEpoch = cache.privateReadRevocations.value.accountEpoch
+    private fun accountCurrent() = accountEpoch == cache.privateReadRevocations.value.accountEpoch
     private val saved = cache.load(OfflineReadCache.KEY_COUNTRY_DRAFT, CountryHistoryEntryDto.serializer())
     var directoryRetry by mutableIntStateOf(0)
     var input by mutableStateOf(TextFieldValue(saved?.name.orEmpty()))
     var date by mutableStateOf(saved?.let { WhenPick.fromVisit(it.precision, it.startsOn, it.endsOn) } ?: WhenPick())
 
-    fun persist() {
+    var storageResult by mutableStateOf<LocalWriteResult?>(null)
+        private set
+
+    suspend fun persist(): LocalWriteResult {
+        currentCoroutineContext().ensureActive()
+        if (!accountCurrent()) return LocalWriteResult.Failed("account-reset").also { storageResult = it }
         val whenValue = countryWhen(date)
         val entry = CountryHistoryEntryDto(name = input.text, precision = whenValue.precision,
             startsOn = whenValue.startsOn, endsOn = whenValue.endsOn)
-        cache.save(OfflineReadCache.KEY_COUNTRY_DRAFT, CountryHistoryEntryDto.serializer(), entry)
+        val serializer = CountryHistoryEntryDto.serializer()
+        storageResult = null
+        val result = cancellableRunCatching {
+            if (!accountCurrent()) return@cancellableRunCatching LocalWriteResult.Failed("account-reset")
+            val stored = cache.save(OfflineReadCache.KEY_COUNTRY_DRAFT, serializer, entry)
+            if (stored == LocalWriteResult.Stored &&
+                !cache.confirmsPersisted(OfflineReadCache.KEY_COUNTRY_DRAFT, serializer, entry))
+                LocalWriteResult.Failed("draft-persistence") else stored
+        }.getOrElse { LocalWriteResult.Failed("draft-persistence") }
+        currentCoroutineContext().ensureActive()
+        val confirmed = if (accountCurrent()) result else LocalWriteResult.Failed("account-reset")
+        storageResult = confirmed
+        return confirmed
     }
 }
 

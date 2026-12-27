@@ -23,6 +23,76 @@ private const val CURATED_MACHU_PICCHU_RESULT = ":is([id='explore-result-sight:m
 class ExploreDetailWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
+    fun `definitive authorization failure on reconnect clears private entity snapshot`() = withFailureArtifact {
+        val placeId = "d6347f0c-a9dc-8e1b-dc49-837ce4a3035e"
+        val visit = httpClient.send(
+            backendRequest("/api/v1/visits").timeout(Duration.ofSeconds(10))
+                .header("Content-Type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString(
+                    """{"geoEntityId":"$placeId","precision":"UNKNOWN"}""",
+                )).build(),
+            HttpResponse.BodyHandlers.ofString(),
+        )
+        assertEquals(201, visit.statusCode(), visit.body())
+        page.navigate("$webBaseUrl/#/explore/$placeId")
+        val edit = page.locator("[id^='entity-visit-edit-']")
+        assertThat(edit).hasCount(1)
+        // Finish the ordinary online checklist asset load before deliberately cutting
+        // connectivity; this scenario tests private-history revocation, not font/art download.
+        val artwork = page.locator("#sightach-art-five-lakes-walk")
+        artwork.waitFor()
+        artwork.scrollComposeInMainList()
+        edit.scrollComposeInMainList()
+        var offlineSnapshotRequests = 0
+        var auditingOffline = true
+        page.onRequest { request ->
+            if (auditingOffline && request.method() == "GET" &&
+                request.url().substringBefore('?').endsWith("/api/v1/places/snapshot")) offlineSnapshotRequests++
+        }
+        context.setOffline(true)
+        try {
+            assertThat(page.locator("#offline-mode")).isVisible()
+            assertThat(edit).hasCount(1)
+            page.route("**/api/v1/entities/$placeId") { route ->
+                if (route.request().method() == "GET") {
+                    expectedForbiddenResourceUrls += route.request().url()
+                    route.fulfill(Route.FulfillOptions().setStatus(403)
+                        .setContentType("application/json").setBody("{}"))
+                } else route.resume()
+            }
+            val response = page.waitForResponse(
+                { it.url().endsWith("/api/v1/entities/$placeId") && it.status() == 403 },
+                { auditingOffline = false; context.setOffline(false) },
+            )
+            assertEquals(403, response.status())
+            assertThat(edit).hasCount(0)
+            assertThat(page.locator("[id^='entity-visit-delete-']")).hasCount(0)
+            auditingOffline = true
+            context.setOffline(true)
+            assertThat(page.locator("#offline-mode")).isVisible()
+            page.evaluate("location.hash='#/explore'")
+            assertThat(page.locator("#entity-page")).hasCount(0)
+            assertThat(page.locator("#explore-sight-map")).isVisible()
+            page.evaluate("location.hash='#/explore/$placeId'")
+            assertThat(page.locator("#entity-page")).isVisible()
+            assertThat(edit).hasCount(0)
+            assertThat(page.locator("[id^='entity-visit-delete-']")).hasCount(0)
+            assertEquals(0, offlineSnapshotRequests, "Known offline Explore must not request the place snapshot")
+            auditingOffline = false
+            page.unroute("**/api/v1/entities/$placeId")
+            val restored = page.waitForResponse(
+                { it.url().endsWith("/api/v1/entities/$placeId") && it.status() == 200 },
+                { context.setOffline(false) },
+            )
+            assertEquals(200, restored.status())
+            assertThat(edit).hasCount(1)
+        } finally {
+            context.setOffline(false)
+        }
+    }
+
+    @Test
+    @Tag("smoke")
     fun `opening a sight from Explore search shows its card and one tap marks it visited`() = withFailureArtifact {
         page.navigate(webBaseUrl)
         page.locator("#navigation-explore").clickCompose()
@@ -81,11 +151,21 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
         page.onRequest { request ->
             if (request.method() == "GET" && request.url().endsWith("/api/v1/entities/$sightId")) detailRequests++
         }
-        page.locator("#navigation-overview").clickCompose()
+        val refreshedSights = page.waitForResponse(
+            { it.request().method() == "GET" && it.url().substringBefore('?').endsWith("/api/v1/sights/top-1000") },
+        ) { page.locator("#navigation-overview").clickCompose() }
+        assertTrue(refreshedSights.ok(), "Overview must read current sight progress after the saved visit")
+        val rows = com.google.gson.JsonParser.parseString(refreshedSights.text()).asJsonArray
+        val collected = rows.map { it.asJsonObject }.filter { it.get("visited").asBoolean }
+        assertEquals(listOf(sightId), collected.map { it.get("geoEntityId").asString },
+            "The actual fresh catalogue response must contain the saved canonical sight")
+        // The clickable collection row merges its child title/progress into the accessible name.
         val sights = page.locator("#home-sights-browse-all")
+        val expectedSightsName = Pattern.compile("^Top Sights Collection\\s+1 / ${rows.size()} visited$")
         val layers = page.locator("#atlas-layers")
         val landmarks = page.locator("#atlas-layer-SIGHTS")
-        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(sights).containsText("1 /")
+        assertThat(sights).isVisible()
+        assertThat(sights).hasAccessibleName(expectedSightsName)
         val canvas = page.locator("#country-map-canvas")
         val popup = page.locator("#collected-landmark-popup")
         fun checkLandmarks(visible: Boolean, toggle: Boolean = false) {
@@ -132,7 +212,8 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
         page.waitForCondition {
             simulatedFailures.isNotEmpty() && simulatedFailures.all { it in serverErrorResponses }
         }
-        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(sights).containsText("1 /")
+        assertThat(sights).isVisible()
+        assertThat(sights).hasAccessibleName(expectedSightsName)
         checkLandmarks(true)
         assertEquals(0, detailRequests)
         // The deliberately injected response is not a production error. Remove only matching
@@ -1456,20 +1537,32 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
             page.waitForCondition { !selected() && flag.count() == 1 }
             page.setViewportSize(original.width, original.height)
         }
-        flag.clickCompose()
-        page.locator("#overview-country-definition").waitFor()
-        val savedBefore = page.locator("#overview-country-counted").innerText()
-        val factsToggle = page.locator("#overview-country-facts-toggle")
-        val facts = page.locator("#overview-country-facts-toggle-content")
-        assertEquals(0, facts.count(), "Secondary country facts start collapsed")
+        assertThat(page.locator("#overview-flag-hover-name")).hasCount(0)
+        flag.clickComposeInMainList()
+        assertThat(page.locator("#country-profile-screen")).containsText("Italy")
+        page.navigate("$webBaseUrl/#/overview")
+        val canvas = page.locator("#country-map-canvas")
         val card = page.locator("#overview-country-panel")
-        val hover = page.locator("#overview-flag-hover-name")
-        assertTrue(hover.count() == 0 || !hover.innerText().contains("Italy"), "Selected flag must not repeat the card identity")
+        fun tapCountry(x: Double, y: Double, name: String) {
+            canvas.scrollComposeInMainList()
+            val box = checkNotNull(canvas.boundingBox())
+            page.mouse().click(box.x + x * box.width, box.y + y * box.height)
+            assertThat(card.locator("#overview-country-open-profile")).containsText(name)
+        }
+        // Robinson projection at 1×. Reopen the same islands and then change country in place.
+        tapCountry(0.365, 0.803, "Falkland")
+        assertThat(card.locator("#overview-country-definition-include")).isVisible()
+        card.locator("#overview-country-close").clickCompose()
+        assertThat(card).hasCount(0)
+        tapCountry(0.365, 0.803, "Falkland")
+        assertThat(card.locator("#overview-country-population")).containsText("Population")
+        assertThat(card.locator("#overview-country-visitors")).containsText("Visitors a year")
+        val details = page.locator("#overview-country-definition-toggle")
         fun frameCountryCard(bottomInset: Double) {
-            factsToggle.scrollComposeIntoView(bottomInset)
+            details.scrollComposeIntoView(bottomInset)
             card.scrollComposeIntoView(bottomInset)
-            val title = checkNotNull(page.locator("#overview-country-name").boundingBox())
-            val bottom = checkNotNull(factsToggle.boundingBox())
+            val title = checkNotNull(page.locator("#overview-country-open-profile").boundingBox())
+            val bottom = checkNotNull(details.boundingBox())
             assertTrue(title.y >= 0 && bottom.y + bottom.height <= checkNotNull(page.viewportSize()).height - bottomInset,
                 "Country screenshot must include both identity and the final disclosure")
         }
@@ -1477,17 +1570,7 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
             frameCountryCard(10.0)
             captureEvidence("country-card-summary-wide")
         }
-        if (evidenceRequested("country-card-summary-phone")) {
-            val wide = checkNotNull(page.viewportSize())
-            page.setViewportSize(390, 844)
-            frameCountryCard(160.0)
-            captureEvidence("country-card-summary-phone")
-            page.setViewportSize(wide.width, wide.height)
-        }
-        factsToggle.clickComposeInMainList()
-        facts.waitFor()
-        factsToggle.clickComposeInMainList()
-        facts.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+        tapCountry(0.525, 0.234, "Italy")
         assertEquals(0, page.locator("#overview-country-compare-toggle").count(), "Definition tools start collapsed")
         val definitionToggle = page.locator("#overview-country-definition-toggle")
         val definitionContent = page.locator("#overview-country-definition-toggle-content")
@@ -1496,6 +1579,7 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
         // behavior without moving focus programmatically between keys.
         definitionToggle.clickComposeInMainList()
         definitionContent.waitFor()
+        val savedBefore = page.locator("#overview-country-counted").innerText()
         page.keyboard().press("Space")
         definitionContent.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         page.keyboard().press("Enter")
