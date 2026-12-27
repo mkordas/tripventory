@@ -6,6 +6,7 @@ import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
+import androidx.compose.ui.platform.registerSkikoComposeImplementation
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import kotlin.test.Test
@@ -14,6 +15,7 @@ import kotlin.test.assertEquals
 class MappaBackdropTest {
     @Test
     fun viewportDependentLabelsNeverUseTheOverscanDrawingBounds() {
+        registerSkikoComposeImplementation()
         val backdrop = MappaBackdrop()
         val viewport = Size(200f, 100f)
         val overscan = Size(300f, 150f)

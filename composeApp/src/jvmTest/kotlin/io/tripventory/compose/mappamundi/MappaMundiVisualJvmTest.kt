@@ -17,6 +17,7 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
 import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.platform.registerSkikoComposeImplementation
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -95,6 +96,7 @@ class MappaMundiVisualJvmTest {
 
     @Test
     fun zeroGlobeRoofsAndMicrostatePinsAreHollow() {
+        registerSkikoComposeImplementation()
         fun renderRoof(height: Float, targetPositive: Boolean) = ImageBitmap(64, 64).also { bitmap ->
             CanvasDrawScope().draw(Density(1f), LayoutDirection.Ltr, Canvas(bitmap), Size(64f, 64f)) {
                 drawRect(Color.Black)
