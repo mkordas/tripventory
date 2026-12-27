@@ -1,7 +1,7 @@
 {
   "pr": 1112,
-  "head": "3bc41c99c6895e1ebbbc14afb467c33ece270900",
-  "revision": "3bc41c99c6895e1ebbbc14afb467c33ece270900",
+  "head": "c2057e0fa7091902973c232cc4efd25d804dd6f7",
+  "revision": "c2057e0fa7091902973c232cc4efd25d804dd6f7",
   "spec": "trip-exchange-export-gpx-wide, trip-exchange-export-gpx-phone, trip-exchange-review-wide, trip-exchange-review-phone, trip-exchange-confirm-phone, trip-exchange-legacy-arrival-required-wide, trip-exchange-legacy-arrival-selected-wide, trip-exchange-legacy-arrival-required-phone, trip-exchange-legacy-arrival-selected-phone",
   "views": [
     "trip-exchange-export-gpx-wide",
@@ -26,5 +26,5 @@
     "trip-exchange-legacy-arrival-required-phone": "mobile",
     "trip-exchange-legacy-arrival-selected-phone": "mobile"
   },
-  "key": "f66daff1393805ca"
+  "key": "fc0bd8996c365b45"
 }
