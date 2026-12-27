@@ -1,11 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:1143": {
-      "owner": "dot-direct-1418-airport-rating",
-      "expectedHead": "8814f28a38d4df735ec1fc7b296b1a3f81cdac58",
-      "baseHead": "1a8935b36338e43d7751066eb5fe8a89ea5e31a8",
-      "leaseUntil": "2026-12-27T13:23:50.919Z"
-    }
-  }
+  "leases": {}
 }
