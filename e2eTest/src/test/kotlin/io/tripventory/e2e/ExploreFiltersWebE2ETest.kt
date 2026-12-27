@@ -302,15 +302,18 @@ class ExploreFiltersWebE2ETest : WebE2ESupport() {
     }
 
     private fun openMissingWorldIconsOnMap() {
-        // The user entering Collections through its tab opens the hub at the top.
-        // The separate One Away scenario exercises the legacy external-hash anchor.
+        // World Collections now lives in Overview, not a local Explore tab.
+        // Use the real navigation and disclosure; One Away separately exercises the legacy link.
         page.navigate("$webBaseUrl/#/explore")
         assertThat(page.locator("#explore-map-screen")).isVisible()
-        val collectionsTab = page.locator("#explore-tab-collections")
-        val members = page.waitForResponse({ it.url().endsWith("/api/v1/collections/last-members") }) {
-            collectionsTab.clickComposeInMainList(minimumStableMillis = 350L)
+        val members = page.waitForResponse({ it.request().method() == "GET" &&
+            it.url().endsWith("/api/v1/collections/last-members") }) {
+            page.openOverviewDetails()
         }
-        page.waitForCondition { page.url().endsWith("#/explore/collections") }
+        page.waitForCondition { page.url().endsWith("#/overview") }
+        assertThat(page.locator("#explore-map-screen")).hasCount(0)
+        assertThat(page.locator("#explore-hub")).hasCount(1)
+        assertThat(page.locator("#explore-world-collections-title")).isVisible()
         assertTrue(members.ok(), "Last-member shelf request failed: HTTP ${members.status()}")
         val shelf = page.locator("#explore-last-members")
         if (JsonParser.parseString(members.text()).asJsonArray.size() == 0) {
@@ -324,8 +327,8 @@ class ExploreFiltersWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#explore-unesco-loading")).hasCount(0)
         assertThat(page.locator("#explore-sets-loading")).hasCount(0)
 
-        // The normal tab does not schedule an unrelated deep-link scroll. Frame the exact
-        // World Icons button after all the independent loads and its actual shelf state settle.
+        // Normal Overview has no legacy anchor scroll. Frame the exact World Icons button
+        // after all independent loads and its actual shelf state settle.
         val mobileNav = page.locator("#main-bottom-navigation")
         val navTop = if (mobileNav.count() == 1) mobileNav.boundingBox()?.y else null
         val bottomInset = navTop?.let { requireNotNull(page.viewportSize()).height - it + 8.0 } ?: 0.0

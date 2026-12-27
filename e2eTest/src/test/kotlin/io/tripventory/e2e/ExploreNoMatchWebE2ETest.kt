@@ -113,8 +113,11 @@ class ExploreNoMatchWebE2ETest : WebE2ESupport() {
         page.locator("#explore-filter-country-FRA").clickComposeInMainList()
         page.locator("#explore-facet-done").clickComposeInMainList()
         page.fillCompose("Search countries, cities, sights or airports", "no match xvzz0")
-        val empty = page.locator("#screen-state-empty")
-        assertThat(empty).hasText("No places match these filters")
+        // Assert the exact user-visible message, which Web Compose exports as
+        // text even when the generic EmptyState test-tag is not exported.
+        val empty = page.getByText("No places match these filters", com.microsoft.playwright.Page.GetByTextOptions().setExact(true))
+        assertThat(empty).isVisible()
+        assertThat(page.locator("[id^='explore-result-']")).hasCount(0)
         val clear = page.locator("#explore-empty-clear-filters")
         assertThat(clear).isVisible()
         assertThat(page.locator("#explore-empty-search-everywhere")).isVisible()
@@ -123,6 +126,7 @@ class ExploreNoMatchWebE2ETest : WebE2ESupport() {
         captureEvidence("explore-filter-no-match-phone")
         clear.clickComposeInMainList()
         assertThat(clear).hasCount(0)
+        assertThat(empty).hasCount(0)
         page.locator("[id^='explore-result-']").first().waitFor()
     }
 }

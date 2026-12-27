@@ -603,47 +603,84 @@ abstract class WebE2ESupport {
     protected fun Page.openOverviewDetails(countries: Boolean = false) {
         locator("#navigation-overview").clickCompose()
         waitForCondition { url().endsWith("#/overview") }
-        val entry = locator("#first-atlas-entry")
+        val entry = locator("#first-atlas-skip")
         val toggle = locator(if (countries) "#overview-countries" else "#overview-sets")
         val content = locator(if (countries) "#explore-section-countries" else "#explore-omni-search")
         val list = locator("#main-scroll-list")
-        // Earlier Overview cards can grow after loading. A mounted lazy widget
-        // can leave the viewport again, including just after its disclosure opens.
-        // Search the actual scroll viewport, not a virtualized off-screen node.
-        fun scrollStep() {
-            val viewport = checkNotNull(list.boundingBox())
-            mouse().move(viewport.x + 12.0, viewport.y + viewport.height / 2)
-            mouse().wheel(0.0, viewport.height / 4)
-            evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
-        }
-        waitForCondition {
-            when {
-                content.count() > 0 || toggle.count() > 0 -> true
-                entry.count() > 0 -> {
-                    dismissFirstAtlasForEmptyAccount()
-                    false
-                }
-                else -> {
-                    scrollStep()
-                    false
+        fun contentMounted() = locator("#explore-map-screen").count() == 0 &&
+            locator("#explore-hub").count() == 1 && content.count() == 1
+        val ledger = locator("#explore-ledger-screen")
+        val ledgerLoading = locator("#explore-ledger-loading")
+        list.waitFor()
+        // The collections widget precedes the ledger. A disclosure can grow while
+        // earlier cards hydrate, moving its search above the current viewport.
+        // Reacquire from the real current geometry, not an always-downward wheel.
+        fun reveal(opened: Boolean) {
+            fun ready() = contentMounted() || (!opened && toggle.count() == 1)
+            val deadline = System.nanoTime() + Duration.ofSeconds(30).toNanos()
+            // These are direction witnesses, not action targets. A lazy semantic node
+            // can disappear between count and bounds; never wait a fresh 30s for it.
+            fun witness(target: Locator): com.microsoft.playwright.options.BoundingBox? {
+                if (target.count() != 1) return null
+                val remainingMs = (deadline - System.nanoTime()).coerceAtLeast(0L) / 1_000_000.0
+                if (remainingMs <= 0.0) return null
+                return try {
+                    target.boundingBox(Locator.BoundingBoxOptions().setTimeout(minOf(500.0, remainingMs)))
+                } catch (_: com.microsoft.playwright.TimeoutError) {
+                    null
                 }
             }
+            if (opened && !ready()) {
+                // Give the actual disclosure its first chance to mount within the same deadline, without a wheel.
+                try {
+                    waitForCondition({ ready() }, Page.WaitForConditionOptions().setTimeout(1000.0))
+                } catch (_: com.microsoft.playwright.TimeoutError) {
+                    // A reflow may have moved the content away from the viewport.
+                }
+            }
+            while (!ready() && System.nanoTime() < deadline) {
+                if (!opened && entry.count() == 1) {
+                    dismissFirstAtlasForEmptyAccount()
+                    continue
+                }
+                val viewport = witness(list) ?: continue
+                val step = viewport.height / 4.0
+                check(step > 0) { "Overview list is not measurable" }
+                val trigger = witness(toggle)
+                val ledgerBounds = witness(ledger) ?: witness(ledgerLoading)
+                val ledgerInView = ledgerBounds != null && ledgerBounds.y < viewport.y + viewport.height &&
+                    ledgerBounds.y + ledgerBounds.height > viewport.y
+                val delta = if (trigger != null) {
+                    // The newly disclosed content starts immediately after this button.
+                    val offset = trigger.y - (viewport.y + viewport.height / 3.0)
+                    if (kotlin.math.abs(offset) >= 24.0) offset.coerceIn(-step, step) else step / 2.0
+                } else if (ledgerInView) -step else step
+                if (System.nanoTime() >= deadline) break
+                mouse().move(viewport.x + 12.0, viewport.y + viewport.height / 2.0)
+                if (System.nanoTime() >= deadline) break
+                mouse().wheel(0.0, delta)
+                // One bounded physical wheel, then wait for the real lazy target
+                // to materialize before deciding the next direction.
+                val remainingMs = (deadline - System.nanoTime()).coerceAtLeast(0L) / 1_000_000.0
+                if (remainingMs <= 0.0) break
+                try {
+                    waitForCondition({ ready() || (!opened && entry.count() == 1) },
+                        Page.WaitForConditionOptions().setTimeout(minOf(1000.0, remainingMs)))
+                } catch (_: com.microsoft.playwright.TimeoutError) {
+                    // The target may still be outside this viewport.
+                }
+            }
+            check(ready()) { "Overview disclosure ${if (opened) "content" else "button"} did not mount" }
         }
-        if (content.count() == 0) {
+        reveal(opened = false)
+        if (!contentMounted()) {
             toggle.clickComposeInMainList(minimumStableMillis = 350L)
         }
-        // One physical disclosure click only. Re-acquire the actual content if
-        // asynchronous layout moved it below the mounted region; do not toggle
-        // again or replace the pointer with a DOM action.
-        waitForCondition {
-            if (content.count() > 0) true
-            else {
-                scrollStep()
-                false
-            }
-        }
+        // Exactly one physical disclosure click; never toggle again or DOM-click.
+        reveal(opened = true)
         content.scrollComposeInMainList(minimumStableMillis = 350L)
-        assertTrue(content.isVisible, "The requested Overview disclosure content must be visible after one real click")
+        assertTrue(url().endsWith("#/overview") && contentMounted() && content.isVisible,
+            "The requested Overview disclosure content must be visible after one real click on the Overview route")
     }
 
     /**
