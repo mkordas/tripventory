@@ -170,7 +170,7 @@ class MarginaliaCatalogueTest {
         val fact = MarginFact("EARTH_LAPS", MarginGroup.DISTANCE, mapOf("km" to MarginValue.Distance(12_345.6), "laps" to MarginValue.Number(0.3, 1)), emptyList())
         assertEquals("You have flown 12,346 km: 0.3 times around the Earth.", MarginaliaFormatter.render(fact, templates("en"), "en"))
         assertEquals("You have flown 7,671 mi: 0.3 times around the Earth.", MarginaliaFormatter.render(fact, templates("en"), "en", DistanceUnit.MILES))
-        assertEquals("Sie sind 12.346 km geflogen: 0,3-mal um die Erde.", MarginaliaFormatter.render(fact, templates("de"), "de"))
+        assertEquals("Du bist 12.346 km geflogen: 0,3-mal um die Erde.", MarginaliaFormatter.render(fact, templates("de"), "de"))
     }
 
     @Test fun tenThousandFlightsComputeUnderBudget() {
