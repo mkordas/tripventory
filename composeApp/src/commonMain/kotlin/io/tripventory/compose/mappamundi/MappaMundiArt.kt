@@ -77,6 +77,39 @@ internal class MarkArt(
     val name: TextLayoutResult, val smallName: TextLayoutResult, val stackedName: TextLayoutResult?, val value: TextLayoutResult?,
 )
 
+/** The complete caption must fit both the country's label room and the actual drawing viewport. */
+internal fun floatingCaptionFits(center: Offset, room: Float, width: Float, height: Float, viewport: Size): Boolean {
+    val halfWidth = width / 2f
+    val halfHeight = height / 2f
+    return halfHeight < room && halfWidth <= sqrt(room * room - halfHeight * halfHeight) &&
+        center.x - halfWidth >= 0f && center.x + halfWidth <= viewport.width &&
+        center.y - halfHeight >= 0f && center.y + halfHeight <= viewport.height
+}
+
+/**
+ * Prefer the richest readable caption, not a barely visible longer one. The
+ * selected caption keeps its actual geometry fade and the common entry fade.
+ * Candidates are requested lazily in rich-to-short order, never remeasured.
+ */
+internal inline fun <T : Any> preferredBubbleCaption(
+    settled: Float,
+    candidate: (Int) -> T?,
+    reveal: (T) -> Float,
+): T? {
+    var fallback: T? = null
+    var bestReveal = -1f
+    for (index in 0..3) {
+        val label = candidate(index) ?: continue
+        val alpha = reveal(label)
+        if (alpha >= settled * 0.85f) return label
+        if (alpha > bestReveal) {
+            fallback = label
+            bestReveal = alpha
+        }
+    }
+    return fallback
+}
+
 /** Everything the map needs, prepared once per layout. Drawing reads only the pose and the camera. */
 internal class MappaArt private constructor(
     private val land: Path, private val coarseLand: Path, private val dots: List<Offset>, val items: Map<String, MarkArt>,
@@ -204,8 +237,14 @@ internal class MappaArt private constructor(
             if (spare <= 1.dp.toPx() || height > radius * 0.68f) return null
             return Label(lines, top, ((spare - 1.dp.toPx()) / 1.dp.toPx()).coerceIn(0f, 1f) * settled)
         }
-        return item.value?.let { fit(listOf(item.name, it)) } ?: fit(listOf(item.name)) ?: fit(listOf(item.smallName))
-            ?: item.stackedName?.let { fit(listOf(it), 0.16f) }
+        return preferredBubbleCaption(settled, candidate = { index ->
+            when (index) {
+                0 -> item.value?.let { fit(listOf(item.name, it)) }
+                1 -> fit(listOf(item.name))
+                2 -> fit(listOf(item.smallName))
+                else -> item.stackedName?.let { fit(listOf(it), 0.16f) }
+            }
+        }, reveal = { it.reveal })
     }
 
     /** Names sit inside an outline's roomiest part, or just outside where nothing else is in the way. */
@@ -220,10 +259,9 @@ internal class MappaArt private constructor(
             val center = origin + poses[i].center * unit
             val room = shape.lobes[2] * radius - 1.dp.toPx()
             val middle = center + Offset(shape.lobes[0], shape.lobes[1]) * radius
-            fun fits(lines: List<TextLayoutResult>): Boolean {
-                val half = lines.sumOf { it.size.height } / 2f
-                return half < room && lines.maxOf { it.size.width } / 2f <= sqrt(room * room - half * half)
-            }
+            fun fits(lines: List<TextLayoutResult>): Boolean =
+                floatingCaptionFits(middle, room, lines.maxOf { it.size.width }.toFloat(),
+                    lines.sumOf { it.size.height }.toFloat(), size)
             val inside = listOfNotNull(
                 item.value?.let { listOf(item.name, it) }, listOf(item.name), listOf(item.smallName), item.stackedName?.let { listOf(it) }
             ).firstOrNull(::fits)

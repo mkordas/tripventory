@@ -188,6 +188,45 @@ class MappaMundiVisualJvmTest {
     }
 
     @Test
+    fun floatingCaptionUsesTheRealViewportAtEveryEdgeAndMaySimplify() {
+        val viewport = Size(320f, 200f)
+        // The entire country may extend beyond the canvas while zooming. A
+        // two-line caption by the lower edge must not paint its last line cut off.
+        val nearBottom = Offset(160f, 188f)
+        assertTrue(!floatingCaptionFits(nearBottom, 55f, 48f, 30f, viewport))
+        assertTrue(floatingCaptionFits(nearBottom, 55f, 42f, 16f, viewport))
+        assertTrue(!floatingCaptionFits(Offset(160f, 10f), 55f, 42f, 22f, viewport))
+        assertTrue(!floatingCaptionFits(Offset(12f, 100f), 55f, 26f, 14f, viewport))
+        assertTrue(!floatingCaptionFits(Offset(308f, 100f), 55f, 26f, 14f, viewport))
+        assertTrue(floatingCaptionFits(Offset(160f, 100f), 55f, 48f, 30f, viewport))
+        assertTrue(!floatingCaptionFits(Offset(160f, 100f), 12f, 48f, 30f, viewport))
+    }
+
+    @Test
+    fun bubbleCaptionPrefersReadableNameWithoutRemovingTheEntryFade() {
+        data class Caption(val text: String, val alpha: Float)
+        val rich = Caption("Italy / 3 days", 0.24f)
+        val readable = Caption("Italy", 1f)
+        val small = Caption("small Italy", 1f)
+        var requested = 0
+        fun choose(settled: Float, candidates: List<Caption?>) =
+            preferredBubbleCaption(settled, { index -> requested++; candidates[index] }, { it.alpha })
+        assertSame(readable, choose(1f, listOf(rich, readable, small, null)))
+        assertEquals(2, requested, "Do not compute shorter layouts when a readable caption is found")
+        val brightRich = rich.copy(alpha = 0.95f)
+        requested = 0
+        assertSame(brightRich, choose(1f, listOf(brightRich, readable, small, null)))
+        assertEquals(1, requested)
+        // At entry animation alpha 0.4, a geometry-perfect caption really
+        // stays at 0.4; comparing to full opacity would suppress the fade.
+        val entryRich = rich.copy(alpha = 0.39f)
+        assertSame(entryRich, choose(0.4f, listOf(entryRich, readable.copy(alpha = 0.4f), small.copy(alpha = 0.4f), null)))
+        val barelyFitting = readable.copy(alpha = 0.52f)
+        assertSame(barelyFitting, choose(1f, listOf(rich, barelyFitting, null, null)))
+        assertEquals(null, choose(1f, listOf(null, null, null, null)))
+    }
+
+    @Test
     fun medallionsLiftOffTheRealMapAndSettle() {
         val opening = render("phone-opening", 390, 844, few, at = 700)
         val settled = render("phone", 390, 844, few)
