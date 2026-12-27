@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:1082": {
+      "owner": "dot-b2005-motion-desktop-v5",
+      "expectedHead": "7e93b591412717edb98a721e921775018f54e948",
+      "baseHead": "f6810e7f903db758cf60e89588e717e30bcaee89",
+      "leaseUntil": "2026-12-27T19:10:21.579Z"
+    }
+  }
 }
