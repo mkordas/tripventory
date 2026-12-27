@@ -114,4 +114,3 @@ private class Drifter(private val country: FloatingCountry, private val scale: D
         return depth
     }
 }
-

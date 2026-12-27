@@ -348,7 +348,8 @@ internal class AppSessionController(
             val rows = if (dateRows.isEmpty()) timedRows else (timedRows + dateRows).sortedByDescending {
                 (it.actualDepartureLocal ?: it.scheduledDepartureLocal).orEmpty().take(10)
             }
-            historyChanged = rows != current.savedFlights
+            // A denied source was already cleared above, so compare alone would miss it.
+            historyChanged = timedDenied || datesDenied || rows != current.savedFlights
             AddFlightReducer.reduce(current, FlightsLoaded(rows))
         }
         if (historyBaselineEstablished.value && historyChanged) _mappaHistoryRevision.update { it + 1L }
