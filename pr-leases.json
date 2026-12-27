@@ -1,11 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:1142": {
-      "owner": "dot-p0-1353-real-gpu-density",
-      "expectedHead": "235e399a984119602493b99fbc101231d0ea0755",
-      "baseHead": "1a8935b36338e43d7751066eb5fe8a89ea5e31a8",
-      "leaseUntil": "2026-12-27T12:58:21.927Z"
-    }
-  }
+  "leases": {}
 }
