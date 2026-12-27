@@ -88,7 +88,6 @@ internal fun LazyListScope.unvisitedAirportsItem(
     googleAuthProvider: GoogleAuthProvider?,
     googleAccountState: MutableState<GoogleAccount?>,
     onRetryHistory: () -> Unit,
-    historyAccess: AirportHistoryAccess,
 ) {
     item(key = "unvisited-airports") {
         UnvisitedAirportsPanel(
@@ -104,7 +103,6 @@ internal fun LazyListScope.unvisitedAirportsItem(
                 }
             },
             onRetryHistory = onRetryHistory,
-            historyAccess = historyAccess,
         )
     }
 }
@@ -142,78 +140,96 @@ internal fun UnvisitedAirportsPanel(
     historyAccountNamespace: String?,
     currentHistoryAccount: () -> GoogleAccount?,
     onRetryHistory: () -> Unit,
-    historyAccess: AirportHistoryAccess,
 ) {
     val revision by catalogue.revision.collectAsState()
     var limit by rememberSaveable(readCache) { mutableStateOf(PREVIEW_SIZE) }
     var retry by remember(readCache, outbox) { mutableStateOf(0) }
-    val flightHistoryDenied = !flightHistoryAllowed &&
-        remember(readCache, flightHistoryAllowed, historyAvailability, retry, refreshKey) {
-            briefingHistoryWasDenied(readCache)
-        }
-    val historyGate = unvisitedHistoryGate(historyAvailability, flightHistoryAllowed, flightHistoryDenied)
-    var ranked by remember(catalogue, readCache, outbox, historyAccess, historyAccountNamespace) {
-        mutableStateOf<List<AirportSnapshotEntryDto>?>(null)
+    val scopes = privateAirportHistoryKeys + OfflineReadCache.KEY_FLIGHT_BRIEFING_HISTORY_SCOPE
+    val privateFrame = privateHistoryFrame(readCache, scopes)
+    val disconnected by OfflineMode.disconnected.collectAsState()
+    val flightHistoryDenied = privateFlightProjectionKeys.any(readCache::privateReadDenied) ||
+        readCache.privateReadDenied(OfflineReadCache.KEY_FLIGHT_BRIEFING_HISTORY_SCOPE) || briefingHistoryWasDenied(readCache)
+    val flightGate = unvisitedHistoryGate(historyAvailability, flightHistoryAllowed, flightHistoryDenied)
+    val historyGate = if (privateFrame.denied) UnvisitedHistoryGate.DENIED else flightGate
+    var ranking by remember(catalogue, readCache, outbox, historyAccountNamespace) {
+        mutableStateOf<PrivateHistoryProjection<AirportRankingSnapshot>?>(null)
     }
-    var figuresLoaded by remember(catalogue, readCache, outbox, historyAccess, historyAccountNamespace) {
-        mutableStateOf(false)
-    }
-    var hasFigures by remember(catalogue, readCache, outbox, historyAccess, historyAccountNamespace) {
-        mutableStateOf(false)
-    }
-    var historyKnown by remember(catalogue, readCache, outbox, historyAccess, historyAccountNamespace) {
-        mutableStateOf(false)
-    }
+    var figuresLoaded by remember(catalogue, readCache, outbox, historyAccountNamespace) { mutableStateOf(false) }
+    var hasFigures by remember(catalogue, readCache, outbox, historyAccountNamespace) { mutableStateOf(false) }
+    var recoveredRetry by remember(readCache, historyAccountNamespace) { mutableStateOf(0) }
     val travelRevision = LocalOfflineCopyStatus.current?.worldmarkRevision
     LaunchedEffect(
         catalogue, revision, readCache, outbox, refreshKey, travelRevision, historyAvailability,
-        flightHistoryAllowed, flightHistoryDenied, historyGate, currentSavedFlights, travelDataApi, retry,
-        historyAccess, historyAccountNamespace
+        flightHistoryAllowed, flightGate, currentSavedFlights, travelDataApi, retry,
+        privateFrame.key, privateFrame.denied, disconnected, historyAccountNamespace
     ) {
         val sameOwner = captureAirportHistoryOwnerFence(historyAccountNamespace, currentHistoryAccount)
-        if (!sameOwner()) return@LaunchedEffect
+        val stamp = readCache.privateReadRevocations.value
+        fun currentOwner() = sameOwner() && scopes.all {
+            stamp.currentFor(readCache.privateReadRevocations.value, it)
+        }
+        if (!currentOwner()) return@LaunchedEffect
         val airports = catalogue.all()
         coroutineContext.ensureActive()
-        if (!sameOwner()) return@LaunchedEffect
+        if (!currentOwner()) return@LaunchedEffect
         val figuresAvailable = airports.any { (it.annualPassengers ?: 0L) > 0L }
         hasFigures = figuresAvailable
         figuresLoaded = true
-        if (!figuresAvailable || historyGate != UnvisitedHistoryGate.ALLOWED) {
-            historyKnown = false
-            ranked = null
+        if (!figuresAvailable || flightGate != UnvisitedHistoryGate.ALLOWED ||
+            scopes.filterNot { it == OfflineReadCache.KEY_VISIT_TIMELINE }.any(readCache::privateReadDenied)) {
+            ranking = null
             return@LaunchedEffect
         }
-        // The account-scoped controller's rows are authoritative for READY and CACHED,
-        // even if persisting freshly fetched rows to the device failed.
+        val timelineKey = OfflineReadCache.KEY_VISIT_TIMELINE
+        val timelineDenied = readCache.privateReadDenied(timelineKey)
+        if (timelineDenied && (disconnected || retry <= recoveredRetry)) {
+            ranking = null
+            return@LaunchedEffect
+        }
+        // The account-scoped controller's rows remain authoritative for READY and CACHED.
         var snapshot = loadAirportFactSnapshot(readCache, outbox, currentSavedFlights = currentSavedFlights,
-            allowCachedVisits = !historyAccess.rejected)
+            allowCachedVisits = !timelineDenied)
         coroutineContext.ensureActive()
-        if (!sameOwner()) return@LaunchedEffect
-        // The panel is lazy. Request only missing visit history; after a denial never
-        // fall back to a stale copy, even if deleting it from storage failed.
-        if (!snapshot.visitsKnown) {
+        if (!currentOwner()) return@LaunchedEffect
+        // Explicit Retry may reauthorize the rejected timeline; never publish an old cache or
+        // repeatedly retry an authoritative rejection just because its generation changed.
+        if (!snapshot.visitsKnown && !disconnected && !OfflineMode.disconnected.value) {
+            val attempt = readCache.beginPrivateRead(timelineKey)
             val result = cancellableRunCatching { travelDataApi.listVisitTimeline() }
             coroutineContext.ensureActive()
-            if (!sameOwner()) return@LaunchedEffect
-            if (historyAccess.rejectIfUnauthorized(result.exceptionOrNull(), readCache)) {
-                historyKnown = false
-                ranked = emptyList()
+            if (!currentOwner() || !readCache.currentPrivateRead(timelineKey, attempt)) return@LaunchedEffect
+            if (isAuthoritativeDenial(result.exceptionOrNull())) {
+                ranking = null
+                recoveredRetry = retry
+                readCache.resolvePrivateRead(timelineKey, attempt, false, listOf(timelineKey, OfflineReadCache.KEY_VISITS))
                 return@LaunchedEffect
             }
-            result.getOrNull()?.let { onlineTimeline ->
-                readCache.save(OfflineReadCache.KEY_VISIT_TIMELINE, ListSerializer(VisitTimelineEntryDto.serializer()), onlineTimeline)
+            val onlineTimeline = result.getOrNull()
+            if (onlineTimeline != null) {
+                val granted = readCache.grantVisitTimeline(attempt, onlineTimeline)
+                coroutineContext.ensureActive()
+                if (!currentOwner() || !readCache.currentPrivateRead(timelineKey, attempt)) return@LaunchedEffect
+                if (timelineDenied) recoveredRetry = retry
+                if (!granted) return@LaunchedEffect
                 snapshot = loadAirportFactSnapshot(readCache, outbox, onlineTimeline, currentSavedFlights)
+            } else if (timelineDenied) {
+                recoveredRetry = retry
             }
         }
         coroutineContext.ensureActive()
-        if (!sameOwner()) return@LaunchedEffect
+        if (!currentOwner()) return@LaunchedEffect
         val complete = snapshot.complete && hasCompleteRankingEndpoints(airports, snapshot.flights)
-        historyKnown = complete
-        ranked = if (complete) UnvisitedAirportRanking.top(airports,
-            VisitedAirports.ids(airports, snapshot.flights, snapshot.visits), UnvisitedAirportRanking.MAX_LIMIT)
-            else emptyList()
+        val next = PrivateHistoryProjection(readCache, stamp, AirportRankingSnapshot(
+            if (complete) UnvisitedAirportRanking.top(airports,
+                VisitedAirports.ids(airports, snapshot.flights, snapshot.visits), UnvisitedAirportRanking.MAX_LIMIT)
+            else emptyList(),
+            complete,
+        ))
+        if (next.visible(readCache, scopes) != null) ranking = next
     }
-    val rows = ranked
+    val visible = ranking?.visible(readCache, scopes)
+    val rows = visible?.rows
+    val historyKnown = visible?.complete == true
     val visibleRows = rows?.takeIf {
         figuresLoaded && hasFigures && historyGate == UnvisitedHistoryGate.ALLOWED && historyKnown
     }
@@ -250,7 +266,11 @@ internal fun UnvisitedAirportsPanel(
         if (historyGate != UnvisitedHistoryGate.ALLOWED) {
             Text(strings.text(UiTextAviation.UV_HISTORY_INCOMPLETE),
                 style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
-            TextButton(onClick = { onRetryHistory(); retry++ }, modifier = Modifier.testTag("unvisited-history-retry")) {
+            TextButton(onClick = {
+                if (!readCache.privateReadDenied(OfflineReadCache.KEY_VISIT_TIMELINE) || flightGate != UnvisitedHistoryGate.ALLOWED)
+                    onRetryHistory()
+                retry++
+            }, modifier = Modifier.testTag("unvisited-history-retry")) {
                 Text(strings.text(UiText.STATE_RETRY))
             }
             return@Column
@@ -272,7 +292,7 @@ internal fun UnvisitedAirportsPanel(
                 style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
             return@Column
         }
-        var selection by remember(rows) { mutableStateOf<AirportSnapshotEntryDto?>(null) }
+        var selection by remember(readCache, privateFrame.key, rows) { mutableStateOf<AirportSnapshotEntryDto?>(null) }
         selection?.let { airport ->
             AirportChipDialog(airport.iataCode, mapOf(airport.iataCode to airport), strings) { selection = null }
         }
@@ -385,19 +405,10 @@ internal fun captureAirportHistoryOwnerFence(expectedSubject: String?, currentAc
     return { captured?.subject == expectedSubject && currentAccount() === captured }
 }
 
-/** One screen host/account lifetime; a successful online read can be used, but old disk data cannot. */
-internal class AirportHistoryAccess {
-    var rejected: Boolean = false
-        private set
-
-    fun rejectIfUnauthorized(error: Throwable?, readCache: OfflineReadCache): Boolean {
-        if ((error as? ApiCallException)?.statusCode !in setOf(401, 403)) return false
-        rejected = true
-        runCatching { readCache.remove(OfflineReadCache.KEY_VISIT_TIMELINE) }
-        runCatching { readCache.remove(OfflineReadCache.KEY_VISITS) }
-        return true
-    }
-}
+internal data class AirportRankingSnapshot(
+    val rows: List<AirportSnapshotEntryDto>,
+    val complete: Boolean,
+)
 
 /** An unresolvable endpoint means the ranking is unknown, not that an airport was unvisited. */
 internal fun hasCompleteRankingEndpoints(airports: List<AirportSnapshotEntryDto>, flights: List<FlightEndpoints>): Boolean {
@@ -440,8 +451,11 @@ internal suspend fun loadAirportFactSnapshot(
 ): AirportFactSnapshot {
     val flights = if (currentSavedFlights == null) readCache.load(OfflineReadCache.KEY_FLIGHTS, ListSerializer(FlightActivityDto.serializer())) else null
     val dateOnly = if (currentSavedFlights == null) readCache.load(OfflineReadCache.KEY_DATE_ONLY_FLIGHTS, ListSerializer(DateOnlyFlightDto.serializer())) else null
-    val timeline = onlineTimeline ?: if (allowCachedVisits) readCache.load(OfflineReadCache.KEY_VISIT_TIMELINE, ListSerializer(VisitTimelineEntryDto.serializer())) else null
-    val legacy = if (allowCachedVisits && timeline == null) readCache.load(OfflineReadCache.KEY_VISITS, ListSerializer(VisitEpisodeDto.serializer())) else null
+    val visitsAuthorized = !readCache.privateReadDenied(OfflineReadCache.KEY_VISIT_TIMELINE)
+    val timeline = if (!visitsAuthorized) null else onlineTimeline
+        ?: if (allowCachedVisits) readCache.load(OfflineReadCache.KEY_VISIT_TIMELINE, ListSerializer(VisitTimelineEntryDto.serializer())) else null
+    val legacy = if (visitsAuthorized && allowCachedVisits && timeline == null)
+        readCache.load(OfflineReadCache.KEY_VISITS, ListSerializer(VisitEpisodeDto.serializer())) else null
     val pending = outbox.pending()
     val visits = airportVisitFacts(timeline, legacy, pending)
     val activityIds = (currentSavedFlights?.map { it.id } ?: (flights.orEmpty().map { it.id } + dateOnly.orEmpty().map { it.id })) +

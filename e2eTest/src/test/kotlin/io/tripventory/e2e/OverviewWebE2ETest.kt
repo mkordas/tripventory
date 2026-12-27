@@ -122,6 +122,50 @@ class OverviewWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
+    fun `unvisited airport ranking hides denied visits until an explicit fresh retry`() = withFailureArtifact {
+        installRankingFixture()
+        val timelineRoute = "**/api/v1/visits/timeline"
+        var rejectedUrl: String? = null
+        var rejectedReads = 0
+        page.route(timelineRoute) { route ->
+            if (route.request().method() == "GET") {
+                rejectedUrl = route.request().url()
+                expectedForbiddenResourceUrls += requireNotNull(rejectedUrl)
+                rejectedReads++
+                route.fulfill(Route.FulfillOptions().setStatus(403).setContentType("application/problem+json")
+                    .setBody("""{"title":"Forbidden","status":403}"""))
+            } else route.resume()
+        }
+        page.navigate("$webBaseUrl/#/overview")
+        dismissFirstAtlasForEmptyAccount()
+        val list = page.locator("#main-scroll-list")
+        val retry = page.locator("#unvisited-history-retry")
+        page.waitForCondition {
+            if (retry.count() > 0) return@waitForCondition true
+            val viewport = list.boundingBox() ?: return@waitForCondition false
+            page.mouse().move(viewport.x + 8.0, viewport.y + viewport.height / 2.0)
+            page.mouse().wheel(0.0, viewport.height * 0.7)
+            false
+        }
+        val panel = page.locator("#unvisited-airports")
+        assertThat(panel).containsText("Your flight and visit history is incomplete")
+        assertThat(panel.locator("[id^='unvisited-rank-']")).hasCount(0)
+        val actualUrl = checkNotNull(rejectedUrl)
+        assertEquals(1, rejectedReads, "a definitive refusal cannot trigger an automatic retry")
+        page.unroute(timelineRoute)
+        val recovered = page.waitForResponse({ response ->
+            response.request().method() == "GET" && response.url() == actualUrl && response.ok()
+        }) {
+            retry.clickComposeInMainList()
+        }
+        assertTrue(recovered.ok(), "the explicit retry must read the real authorized timeline")
+        panel.scrollComposeInMainList(minimumStableMillis = 350L)
+        assertRankedPreview(panel, listOf("CDG", "SIN", "KRK"))
+        assertThat(panel.locator("#unvisited-history-retry")).hasCount(0)
+    }
+
+    @Test
+    @Tag("smoke")
     fun `unvisited airport ranking waits for both flight histories and retries`() = withFailureArtifact {
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
         installRankingFixture()
@@ -1013,7 +1057,6 @@ class OverviewWebE2ETest : WebE2ESupport() {
             }
         }
         page.navigate(webBaseUrl)
-        page.locator("#first-atlas-entry").waitFor()
         dismissFirstAtlasForEmptyAccount()
         page.getByText("Your travel in numbers").waitFor()
         page.waitForCondition { catalogueResponses > 0 }

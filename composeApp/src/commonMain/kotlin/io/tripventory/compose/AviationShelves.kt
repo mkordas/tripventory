@@ -14,6 +14,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -36,6 +37,8 @@ import io.tripventory.shared.offline.airports.AirportOfflineCatalogue
 import io.tripventory.shared.offline.airports.AirportSetProgress
 import io.tripventory.shared.offline.airports.AirportWorldSet
 import io.tripventory.shared.offline.airports.AirportWorldSets
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.serialization.builtins.ListSerializer
 
 private fun AirportWorldSet.titleKey() = when (this) {
@@ -51,15 +54,25 @@ private suspend fun cachedFlights(readCache: OfflineReadCache): List<FlightActiv
 /** Personal Aircraft Fleet: one collector card per aircraft type flown, glowing in its rarity tier, with the tails flown more than once. */
 @Composable
 internal fun PersonalFleetCard(readCache: OfflineReadCache, aircraftTypeApi: AircraftTypeApi?, strings: UiStrings, refreshKey: Any? = null) {
-    var fleet by remember { mutableStateOf<List<FleetEntry>?>(null) }
-    LaunchedEffect(readCache, aircraftTypeApi, refreshKey) {
+    val disconnected by OfflineMode.disconnected.collectAsState()
+    val privateFrame = privateHistoryFrame(readCache, privateFlightProjectionKeys)
+    var fleet by remember(readCache) { mutableStateOf<PrivateHistoryProjection<List<FleetEntry>>?>(null) }
+    LaunchedEffect(readCache, aircraftTypeApi, refreshKey, disconnected, privateFrame.key, privateFrame.denied) {
+        if (privateFrame.denied || privateFlightProjectionKeys.any(readCache::privateReadDenied)) {
+            fleet = null
+            return@LaunchedEffect
+        }
+        val stamp = readCache.privateReadRevocations.value
         val flown = cachedFlights(readCache).filter { it.status == "COMPLETED" || it.status == "DIVERTED" }
             .map { FlownAircraft(it.flight.aircraftTypeCode, it.actualAircraftRegistration) }
         // Without the catalogue (offline, first run) the types still show, just without a tier.
-        val types = runCatching { aircraftTypeApi?.types().orEmpty() }.getOrDefault(emptyList())
-        fleet = PersonalFleet.build(flown, types.associate { it.icao to it.toInfo() })
+        val types = if (disconnected) emptyList()
+            else cancellableRunCatching { aircraftTypeApi?.types().orEmpty() }.getOrDefault(emptyList())
+        currentCoroutineContext().ensureActive()
+        val next = PrivateHistoryProjection(readCache, stamp, PersonalFleet.build(flown, types.associate { it.icao to it.toInfo() }))
+        if (next.visible(readCache, privateFlightProjectionKeys) != null) fleet = next
     }
-    val list = fleet ?: return
+    val list = fleet?.visible(readCache, privateFlightProjectionKeys) ?: return
     Card(
         modifier = Modifier.fillMaxWidth().testTag("personal-fleet"),
         shape = RoundedCornerShape(16.dp),

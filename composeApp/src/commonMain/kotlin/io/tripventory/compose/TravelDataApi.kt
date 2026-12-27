@@ -1118,6 +1118,7 @@ class KtorTravelDataApi(
             val json = Json { ignoreUnknownKeys = true; explicitNulls = false }
             val client = HttpClient {
                 expectSuccess = true
+                observeConnectivity()
                 install(ContentNegotiation) { json(json) }
             }
             return KtorTravelDataApi(client, platformApiBaseUrl(), accessTokens, languageTag)
