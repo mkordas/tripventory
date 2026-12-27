@@ -1,1 +1,4 @@
-{"schema":1,"leases":{"pr:1138":{"owner":"dot-d0413-boarding-pass-hold","expectedHead":"cde4ed814659d65bfe92eac6955748bdabfad099","baseHead":"421e7f2fb36782a9db50fd11e2aab075e0c57462","leaseUntil":"2026-12-27T03:19:53.611Z"}}}
+{
+  "schema": 1,
+  "leases": {}
+}
