@@ -173,8 +173,27 @@ class RunwayOverlayTest {
             le = AirportRunwayEndDto("H1", 50.070, 19.780),
             he = AirportRunwayEndDto("H1", 50.080, 19.820)
         )
+        val wat = AirportRunwayDto(
+            runwayId = "22k-wat",
+            sourceEdition = "2026-12",
+            lengthMeters = 1524.0,
+            widthMeters = 61.0,
+            surface = "WAT",
+            closed = false,
+            le = AirportRunwayEndDto("03", 38.935556, -98.517222),
+            he = AirportRunwayEndDto("21", 38.947434, -98.50841)
+        )
+        val namedHelipad = krkRunway().copy(
+            runwayId = "heli-north",
+            surface = "CON",
+            le = AirportRunwayEndDto("H-NORTH", 50.070, 19.780),
+            he = AirportRunwayEndDto("H-SOUTH", 50.080, 19.820)
+        )
         assertNull(RunwayOverlay.project(water, RunwayEndIdentity.LE, camera))
+        assertNull(RunwayOverlay.project(wat, RunwayEndIdentity.LE, camera))
+        assertNull(RunwayOverlay.project(krkRunway().copy(surface = "WATER-E"), RunwayEndIdentity.LE, camera))
         assertNull(RunwayOverlay.project(helipad, RunwayEndIdentity.LE, camera))
+        assertNull(RunwayOverlay.project(namedHelipad, RunwayEndIdentity.LE, camera))
         assertNull(RunwayOverlay.project(krkRunway().copy(kind = "HELIPAD"), RunwayEndIdentity.LE, camera))
         assertNotNull(RunwayOverlay.project(krkRunway().copy(surface = "ASP"), RunwayEndIdentity.LE, camera))
     }

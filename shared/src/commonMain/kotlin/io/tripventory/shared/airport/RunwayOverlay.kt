@@ -70,7 +70,7 @@ data class RunwayOverlayGeometry(
 object RunwayOverlay {
     private const val DEG_TO_RAD = PI / 180.0
     private const val RAD_TO_DEG = 180.0 / PI
-    private val HELIPAD_DESIGNATOR = Regex("^H\\d{1,2}[A-Z]?$", RegexOption.IGNORE_CASE)
+    private val HELIPAD_DESIGNATOR = Regex("^H([\\d].*|[- ].+|[A-Z])?$", RegexOption.IGNORE_CASE)
     private val WATER_DESIGNATOR = Regex("^\\d{1,2}[LCR]?W$", RegexOption.IGNORE_CASE)
 
     fun project(
@@ -186,7 +186,7 @@ object RunwayOverlay {
 
     private fun isWaterSurface(surface: String?): Boolean {
         val tokens = surfaceTokens(surface)
-        return tokens.any { it == "WATER" }
+        return tokens.any { it == "WATER" || it == "WAT" }
     }
 
     private fun isHelipadSurface(surface: String?): Boolean {
