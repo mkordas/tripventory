@@ -51,6 +51,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.tripventory.shared.offline.airports.AirportSetProgress
 import io.tripventory.shared.offline.airports.AirportWorldSet
+import io.tripventory.shared.domain.RarityTier
 
 private fun OverviewSection.icon(): ImageVector = when (this) {
     OverviewSection.ACTIVE_WORLD_SETS -> StatIcons.Public

@@ -1,6 +1,7 @@
 package io.tripventory.compose
 
 import io.tripventory.compose.resources.readBundledResourceBytes
+import io.tripventory.shared.resources.Utf8Properties
 
 internal data class AirportCrownJewel(val iata: String, val reasonKind: String)
 
@@ -14,7 +15,7 @@ internal suspend fun loadAirportCrownJewels(): List<AirportCrownJewel> {
     return lines.drop(1).map { line ->
         val columns = line.split('\t')
         AirportCrownJewel(columns[iataIndex], columns[reasonIndex])
-    }
+    }.toList()
 }
 
 internal suspend fun loadAirportCrownJewelReason(iata: String, locale: String): String? {
