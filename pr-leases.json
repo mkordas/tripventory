@@ -1,11 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:1146": {
-      "owner": "dot-b1533-runway-ready-body",
-      "expectedHead": "df32ab52d7107cda03777d62df4602336860ca69",
-      "baseHead": "f6810e7f903db758cf60e89588e717e30bcaee89",
-      "leaseUntil": "2026-12-27T14:39:27.212Z"
-    }
-  }
+  "leases": {}
 }
