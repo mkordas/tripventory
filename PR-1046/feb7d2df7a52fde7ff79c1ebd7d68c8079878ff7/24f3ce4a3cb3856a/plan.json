@@ -1,7 +1,7 @@
 {
   "pr": 1046,
-  "head": "68b54d91e43b6511ea414b0d15a4bb978f8c679c",
-  "revision": "68b54d91e43b6511ea414b0d15a4bb978f8c679c",
+  "head": "feb7d2df7a52fde7ff79c1ebd7d68c8079878ff7",
+  "revision": "feb7d2df7a52fde7ff79c1ebd7d68c8079878ff7",
   "spec": "editorial-motion-storyboard-wide, editorial-motion-studio-wide, editorial-motion-studio-approved-wide, editorial-motion-studio-fact-wide, editorial-motion-studio-credits-wide, editorial-motion-studio-phone, editorial-motion-reopened-storyboard-wide",
   "views": [
     "editorial-motion-storyboard-wide",
@@ -22,5 +22,5 @@
     "editorial-motion-studio-fact-wide": "desktop",
     "editorial-motion-studio-credits-wide": "desktop"
   },
-  "key": "4a946873c9904b91"
+  "key": "24f3ce4a3cb3856a"
 }
