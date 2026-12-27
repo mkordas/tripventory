@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:1097": {
+      "owner": "dot-d1840-mobile-wrapped-budget",
+      "expectedHead": "d9993e99233f7a07d09fb7157569d079ea40093d",
+      "baseHead": "f6810e7f903db758cf60e89588e717e30bcaee89",
+      "leaseUntil": "2026-12-27T17:43:51.123Z"
+    }
+  }
 }
