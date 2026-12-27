@@ -1,29 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:1035": {
-      "owner": "dot-owner-old20-0241",
-      "expectedHead": "26b17db71aa6ba027fbc1bcd07b1e0b7e39bff6c",
-      "baseHead": "91badf4b697ec64a729688ab928702e2df0b5de8",
-      "leaseUntil": "2026-12-27T01:46:55.861Z"
-    },
-    "pr:1036": {
-      "owner": "dot-owner-old20-0241",
-      "expectedHead": "210017e421148d8c38b3f29f5381a976aa8b291e",
-      "baseHead": "91badf4b697ec64a729688ab928702e2df0b5de8",
-      "leaseUntil": "2026-12-27T01:46:56.316Z"
-    },
-    "pr:1065": {
-      "owner": "dot-owner-old20-0241",
-      "expectedHead": "7cf694bb2886c807fa6b8ae37eb653c82a1ada53",
-      "baseHead": "91badf4b697ec64a729688ab928702e2df0b5de8",
-      "leaseUntil": "2026-12-27T01:46:57.025Z"
-    },
-    "pr:1068": {
-      "owner": "dot-owner-old20-0241",
-      "expectedHead": "45449d5bd14487186c835824cc99bfb3a0cf75ea",
-      "baseHead": "91badf4b697ec64a729688ab928702e2df0b5de8",
-      "leaseUntil": "2026-12-27T01:46:57.548Z"
-    }
-  }
+  "leases": {}
 }
