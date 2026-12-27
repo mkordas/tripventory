@@ -1,4 +1,1 @@
-{
-  "schema": 1,
-  "leases": {}
-}
+{"schema":1,"leases":{"pr:1065":{"owner":"dot-A-0330-private-evidence-hold","expectedHead":"c4b50e2d3c049104dd7128aa8ed989bb14cc4487","baseHead":"fd89614ae3ad34dfe39369ab38b6775780727255","leaseUntil":"2026-12-27T02:36:07.807Z"},"pr:1069":{"owner":"dot-A-0330-private-evidence-hold","expectedHead":"51314b6da7cc4811d92d21fbae03a2b98c19bb2a","baseHead":"fd89614ae3ad34dfe39369ab38b6775780727255","leaseUntil":"2026-12-27T02:36:07.807Z"}}}
