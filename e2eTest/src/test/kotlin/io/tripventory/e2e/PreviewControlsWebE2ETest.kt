@@ -20,6 +20,7 @@ class PreviewControlsWebE2ETest : WebE2ESupport() {
         var eventRequests = 0
         var syncRequests = 0
         var airportSnapshots = 0
+        var visitedAirportId: String? = null
         val airportSnapshotStatuses = mutableListOf<Int>()
         var placeSnapshots = 0
         val oldNamespace = "preview-p234-" + "c".repeat(40) + "-" + "d".repeat(32)
@@ -73,6 +74,7 @@ class PreviewControlsWebE2ETest : WebE2ESupport() {
                         val snapshot = com.google.gson.JsonParser.parseString(response.text()).asJsonObject
                         val krakow = snapshot.getAsJsonArray("airports").map { it.asJsonObject }
                             .single { it.get("iataCode").asString == "KRK" && it.get("lifecycleStatus").asString == "ACTIVE" }
+                        visitedAirportId = krakow.get("geoEntityId").asString
                         krakow.addProperty("annualPassengers", 1_000_000)
                         krakow.addProperty("passengersYear", 2025)
                         krakow.addProperty("isVaulted", false)
@@ -129,6 +131,42 @@ class PreviewControlsWebE2ETest : WebE2ESupport() {
             megaHubs.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.VISIBLE))
             captureEvidence("preview-airport-collections-phone", stable = true)
         }
+        if (evidenceRequested("overview-airport-highlights-wide")) {
+            page.setViewportSize(1440, 1000)
+            megaHubs.scrollComposeInMainList(minimumStableMillis = 350L)
+            captureEvidence("overview-airport-highlights-wide", stable = true)
+            page.setViewportSize(390, 844)
+        }
+        if (evidenceRequested("overview-airport-highlights-phone")) {
+            megaHubs.scrollComposeInMainList(browserBottomInset = 104.0, minimumStableMillis = 350L)
+            captureEvidence("overview-airport-highlights-phone", stable = true)
+        }
+        val catalogueCount = "Airports in this catalogue category:"
+        assertEquals(0, airportSets.getByText(catalogueCount).count())
+        megaHubs.clickComposeInMainList(browserBottomInset = 104.0)
+        val details = page.locator("#overview-airport-highlight")
+        val visitedAirport = details.locator("#overview-airport-${checkNotNull(visitedAirportId)}")
+        visitedAirport.waitFor()
+        details.getByText("KRK").waitFor()
+        details.getByText(catalogueCount).waitFor()
+        if (evidenceRequested("overview-airport-category-wide")) {
+            page.setViewportSize(1440, 1000)
+            details.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.VISIBLE))
+            captureEvidence("overview-airport-category-wide", stable = true)
+            page.setViewportSize(390, 844)
+        }
+        captureEvidence("overview-airport-category-phone", stable = true)
+        visitedAirport.clickCompose()
+        val selectedAirport = page.locator("#discovery-airport-card")
+        selectedAirport.getByText("KRK", Locator.GetByTextOptions().setExact(true)).waitFor()
+        details.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+        assertEquals(1, page.locator("#discovery-card-close").count())
+        captureEvidence("overview-airport-selected-phone", stable = true)
+        selectedAirport.locator("#discovery-card-close").clickCompose()
+        visitedAirport.waitFor()
+        assertEquals(1, page.locator("#discovery-card-close").count())
+        details.locator("#discovery-card-close").clickCompose()
+        details.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         page.locator("#manage-preview").clickCompose()
         page.waitForCondition { manageRequests == 1 }
     }

@@ -440,6 +440,13 @@ class KtorTravelDataApiTest {
     fun `regional reads partition summaries and invalidate late reads without storing private links`() = runBlocking {
         val client = testClient(MockEngine { request ->
             if (request.method.value == "DELETE") return@MockEngine respond("", HttpStatusCode.NoContent)
+            if (request.url.encodedPath == "/api/v1/visits" && request.url.parameters["clientMutationId"] == "manual-visit") {
+                return@MockEngine respond(
+                    """{"id":"visit","activityId":"activity","geoEntityId":"city","placeName":"Fixture",
+                       "precision":"EXACT_DAY","source":"MANUAL_USER","rowVersion":0}""",
+                    headers = headersOf(HttpHeaders.ContentType, "application/json"),
+                )
+            }
             if (request.url.encodedPath.contains("/visits")) return@MockEngine respond("", HttpStatusCode.ServiceUnavailable)
             if (request.url.encodedPath == "/api/v1/live/here-now") return@MockEngine respond(
                 """{"visit":{"id":"visit","activityId":"activity","geoEntityId":"city","placeName":"Fixture",
@@ -486,6 +493,12 @@ class KtorTravelDataApiTest {
             val live = HereNowRequestDto("city", "2025-01-03T10:00:00Z", "UTC", "00000000-0000-4000-8000-000000000601")
             assertEquals("visit", writes.recordHereNow(live).visit.id)
             assertFailsWith<ApiCallException> { writes.listVisitTimeline() }
+            assertNull(cache.cachedRegionalCollection("quartet", "v1"))
+            cache.refreshRegionalCollection("quartet") { result }
+            val manual = io.tripventory.shared.api.CreateVisitRequestDto("city", "EXACT_DAY", "2025-01-03", "2025-01-03")
+            assertFailsWith<ApiCallException> { writes.createVisitIdempotent(manual, "failed-visit") }
+            assertEquals(1, cache.cachedRegionalCollection("quartet", "v1")?.collected)
+            assertEquals("visit", writes.createVisitIdempotent(manual, "manual-visit").id)
             assertNull(cache.cachedRegionalCollection("quartet", "v1"))
             beforeManifest = { secondHandle.clearAll() }
             assertNull(cache.refreshRegionalCollection("quartet") { result })

@@ -27,11 +27,13 @@ import java.net.http.HttpResponse
 import java.time.Duration
 import java.util.regex.Pattern
 
-/** A batched collection progress POST is a read-only query, not a mutation. */
+/** These exact POST endpoints are read-only queries, including the rolled-back country-impact dry run. */
 internal fun isSupersededApiRead(method: String, url: String, failure: String?): Boolean {
     val cancelled = failure == "net::ERR_ABORTED" || failure == "Load request cancelled"
     if (!cancelled) return false
-    return method == "GET" || (method == "POST" && URI.create(url).path == "/api/v1/collections/progress")
+    return method == "GET" || (method == "POST" && URI.create(url).path in setOf(
+        "/api/v1/collections/progress", "/api/v1/achievements/place-impact", "/api/v1/flights/country-impact",
+    ))
 }
 
 /**
@@ -40,6 +42,11 @@ internal fun isSupersededApiRead(method: String, url: String, failure: String?):
  */
 @ExtendWith(WebE2ERunExtension::class)
 abstract class WebE2ESupport {
+    /** Explicit manual visits carry the durable intent ID on the real HTTP request. */
+    protected fun requireManualVisitMutationId(url: String): String =
+        java.util.UUID.fromString(java.net.URI.create(url).rawQuery.orEmpty().split('&')
+            .single { it.startsWith("clientMutationId=") }.substringAfter('=')).toString()
+
     protected lateinit var context: BrowserContext
     protected lateinit var page: Page
     protected var currentTestName = "unnamed"
@@ -121,6 +128,7 @@ abstract class WebE2ESupport {
     /** Server 5xx fragments a test deliberately provokes (e.g. a one-shot 503 save-retry test). */
     protected val allowedServerErrorFragments = mutableSetOf<String>()
     protected val expectedNotFoundResourceUrls = mutableSetOf<String>()
+    protected val expectedForbiddenResourceUrls = mutableSetOf<String>()
 
     @BeforeEach
     fun openBrowserContext(testInfo: TestInfo) {
@@ -140,6 +148,7 @@ abstract class WebE2ESupport {
         allowedConsoleErrorFragments.clear()
         allowedServerErrorFragments.clear()
         expectedNotFoundResourceUrls.clear()
+        expectedForbiddenResourceUrls.clear()
         val hiDpi = "hidpi" in testInfo.tags
         val narrowMobile = "narrow-mobile" in testInfo.tags
         val mobile = hiDpi || narrowMobile || "mobile" in testInfo.tags
@@ -517,14 +526,23 @@ abstract class WebE2ESupport {
         page().mouse().click(box.x + box.width / 2.0, box.y + box.height / 2.0)
     }
 
+    /** The first-atlas layout container is not reliably exported by Compose Web semantics.
+     * Require actual first-run controls instead; neither exists on the standard Overview.
+     */
+    protected fun waitForFirstAtlasControls() {
+        page.locator("#first-atlas-import").waitFor()
+        page.locator("#first-atlas-skip").waitFor()
+    }
+
     /** A reset account lands on the real first-atlas entry. Skip using its actual control,
      * then wait for the standard Overview; never inject preferences or hidden navigation.
      */
     protected fun dismissFirstAtlasForEmptyAccount() {
-        val entry = page.locator("#first-atlas-entry")
-        entry.waitFor()
-        page.locator("#first-atlas-skip").clickCompose(requireWholeBounds = true, minimumStableMillis = 350L)
-        entry.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+        waitForFirstAtlasControls()
+        val skip = page.locator("#first-atlas-skip")
+        skip.clickCompose(requireWholeBounds = true, minimumStableMillis = 350L)
+        skip.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+        page.locator("#first-atlas-import").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         page.locator("#overview-stats").waitFor()
     }
 
@@ -746,7 +764,9 @@ abstract class WebE2ESupport {
                 val sourceUrl = message.location().replace(Regex(":\\d+:\\d+$"), "")
                 val expectedNotFound = sourceUrl in expectedNotFoundResourceUrls &&
                     message.text().startsWith("Failed to load resource: the server responded with a status of 404 ")
-                if (!expectedNotFound) consoleErrors += message.text()
+                val expectedForbidden = sourceUrl in expectedForbiddenResourceUrls &&
+                    message.text().startsWith("Failed to load resource: the server responded with a status of 403 ")
+                if (!expectedNotFound && !expectedForbidden) consoleErrors += message.text()
                 Files.writeString(artifacts.resolve("console-errors.log"), message.text() + "\n", java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.APPEND)
             }
         }

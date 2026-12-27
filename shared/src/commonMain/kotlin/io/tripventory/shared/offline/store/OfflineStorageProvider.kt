@@ -16,6 +16,21 @@ class MigratingStorage(
     override fun getStringOrNull(key: String): String? =
         primary.getStringOrNull(key) ?: runCatching { legacy.getStringOrNull(key) }.getOrNull()
 
+    /** Read this sensitive domain from the current store only; an older Settings copy must never reappear.
+     * Deletions still hit both stores, but safety does not depend on either deletion succeeding. */
+    internal fun withoutLegacyReads(): OfflineCacheStorage = object : OfflineCacheStorage by this@MigratingStorage {
+        override fun getStringOrNull(key: String): String? = primary.getStringOrNull(key)
+    }
+
+    /** A denial made when the platform was unavailable survives in this marker store. */
+    internal fun countryFallbackMarkerStorage(): OfflineCacheStorage = legacy
+
+    /** A primary marker's generation and durability must never depend on fallback chunks. */
+    internal fun primaryPrivateMarkerStorage(): OfflineCacheStorage = primary
+
+    /** Primary migration/refresh must not delete an independent fallback authorization marker. */
+    internal fun removePrimaryLegacyEntry(key: String) = primary.remove(key)
+
     override fun putString(key: String, value: String) = primary.putString(key, value)
 
     override suspend fun awaitPersistence() { primary.awaitPersistence(); legacy.awaitPersistence() }
@@ -24,6 +39,27 @@ class MigratingStorage(
         primary.remove(key)
         bestEffort { legacy.remove(key) }
     }
+}
+
+/**
+ * The platform store could have been used on an earlier launch. Its old Settings copy
+ * cannot prove that a later denial/recovery did not happen in the unavailable store.
+ * Keep ordinary fallback behavior for every other domain; country offline access is
+ * unavailable until the primary is ready. Explicit standalone stores remain supported.
+ */
+internal class PlatformUnavailableStorage(private val fallback: OfflineCacheStorage) : OfflineCacheStorage by fallback {
+    internal fun withoutCountryPayload(): OfflineCacheStorage = object : OfflineCacheStorage by fallback {
+        override fun getStringOrNull(key: String): String? = null
+        override fun putString(key: String, value: String) {
+            error("Country offline platform store is unavailable")
+        }
+    }
+}
+
+internal fun countryProgressStorage(storage: OfflineCacheStorage): OfflineCacheStorage = when (storage) {
+    is MigratingStorage -> storage.withoutLegacyReads()
+    is PlatformUnavailableStorage -> storage.withoutCountryPayload()
+    else -> storage // explicit, independent direct store rather than the provider's legacy fallback
 }
 
 /** Where the offline read cache and the public offline catalogues keep their chunked payloads. */
@@ -69,7 +105,7 @@ object OfflineStorageProvider {
     /** True once [prepare] found a platform store, so payloads no longer share the `Settings` quota. */
     val usesPlatformStorage: Boolean get() = blobs != null
 
-    /** The platform store backed by the legacy `Settings` copy, or plain `Settings` before/without [prepare]. */
+    /** Platform store with legacy fallback; before/without [prepare], other domains still use Settings. */
     fun cacheStorage(legacy: OfflineCacheStorage = SettingsCacheStorage()): OfflineCacheStorage =
-        blobs?.let { MigratingStorage(it, legacy) } ?: legacy
+        blobs?.let { MigratingStorage(it, legacy) } ?: PlatformUnavailableStorage(legacy)
 }

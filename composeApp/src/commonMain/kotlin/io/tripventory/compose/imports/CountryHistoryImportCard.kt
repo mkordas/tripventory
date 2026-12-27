@@ -22,11 +22,13 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Switch
 import androidx.compose.foundation.layout.size
 import io.tripventory.shared.offline.OfflineReadCache
+import io.tripventory.shared.offline.PrivateReadRevocations
 import kotlinx.serialization.builtins.ListSerializer
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
@@ -43,6 +45,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.CountryFlag
+import io.tripventory.compose.ApiCallException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import io.tripventory.compose.FlightApi
 import io.tripventory.compose.countryprofile.travellerDirectory
 import io.tripventory.compose.isRetryableForOffline
@@ -115,6 +120,65 @@ private fun CountryHistoryProposalDto.pick(): WhenPick = WhenPick.fromVisit(prec
 
 private val proposalList = ListSerializer(CountryHistoryProposalDto.serializer())
 
+/** Persist only device-authored proposals separately from private server history.
+ * The old pre-release mixed key is read only for device drafts; never as a server fallback.
+ */
+internal class CountryMemoryHistoryStorage(private val cache: OfflineReadCache) {
+    fun localRows(): List<CountryHistoryProposalDto> =
+        (cache.load(OfflineReadCache.KEY_COUNTRY_HISTORY_LOCAL_DRAFTS, proposalList)
+            ?: cache.load(OfflineReadCache.KEY_COUNTRY_HISTORY_PROPOSALS, proposalList)).orEmpty().filter { it.local }
+
+    fun serverRows(): List<CountryHistoryProposalDto> =
+        if (CountryMemoryReadAccess(cache).denied) emptyList()
+        else cache.load(OfflineReadCache.KEY_COUNTRY_HISTORY_SERVER_PROPOSALS, proposalList).orEmpty().filterNot { it.local }
+
+    suspend fun replace(rows: List<CountryHistoryProposalDto>, requireStorage: Boolean = false,
+        stillCurrent: () -> Boolean = { true }): Boolean {
+        if (!stillCurrent()) return false
+        val local = rows.filter { it.local }
+        val persisted = cancellableRunCatching {
+            cache.save(OfflineReadCache.KEY_COUNTRY_HISTORY_LOCAL_DRAFTS, proposalList, local) == LocalWriteResult.Stored &&
+                cache.confirmsPersisted(OfflineReadCache.KEY_COUNTRY_HISTORY_LOCAL_DRAFTS, proposalList, local)
+        }.getOrDefault(false)
+        if (requireStorage) check(persisted)
+        if (!stillCurrent()) return false
+        // The separate, verified local copy now supersedes the old mixed key, including empty.
+        if (persisted) cache.remove(OfflineReadCache.KEY_COUNTRY_HISTORY_PROPOSALS)
+        if (!CountryMemoryReadAccess(cache).denied) {
+            cache.save(OfflineReadCache.KEY_COUNTRY_HISTORY_SERVER_PROPOSALS, proposalList, rows.filterNot { it.local })
+        }
+        return true
+    }
+}
+
+internal class CountryMemoryReadAccess(private val cache: OfflineReadCache) {
+    private val accountEpoch = cache.privateReadRevocations.value.accountEpoch
+    val accountCurrent: Boolean get() = accountEpoch == cache.privateReadRevocations.value.accountEpoch
+    val denied: Boolean get() = !accountCurrent || scopes.any(cache::privateReadDenied)
+    fun projectionCurrent(stamp: PrivateReadRevocations): Boolean = accountCurrent &&
+        scopes.all { stamp.currentFor(cache.privateReadRevocations.value, it) }
+    fun begin(scope: String) = cache.beginPrivateRead(scope)
+    fun current(scope: String, attempt: Long) = accountCurrent && cache.currentPrivateRead(scope, attempt)
+    suspend fun reject(scope: String, attempt: Long): Boolean {
+        if (!current(scope, attempt)) return false
+        val routeAttempt = begin(ROUTE)
+        return cache.resolvePrivateRead(scope, attempt, false, listOf(PROGRESS, PROPOSALS), ROUTE to routeAttempt)
+    }
+    suspend fun grant(scope: String, attempt: Long) = current(scope, attempt) && cache.resolvePrivateRead(scope, attempt, true,
+        if (scope == ROUTE) listOf(PROGRESS, PROPOSALS) else listOf(scope))
+    suspend fun grantProgress(attempt: Long, fresh: CountryProgressDto) =
+        current(PROGRESS, attempt) && cache.grantCountryProgress(attempt, fresh)
+    companion object {
+        const val PROGRESS = OfflineReadCache.KEY_COUNTRIES_PROGRESS
+        const val PROPOSALS = OfflineReadCache.KEY_COUNTRY_HISTORY_SERVER_PROPOSALS
+        const val ROUTE = "country-memory-private-pair"
+        val scopes = setOf(PROGRESS, PROPOSALS, ROUTE)
+    }
+}
+
+private fun authoritativeCountryHistoryDenial(failure: Throwable?) =
+    (failure as? ApiCallException)?.statusCode in setOf(401, 403)
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun CountryHistoryImportCard(
@@ -130,26 +194,34 @@ internal fun CountryHistoryImportCard(
     val scope = rememberCoroutineScope()
     val focus = LocalFocusManager.current
     val draft = remember(cache) { CountryDraft(cache) }
+    val historyAccess = remember(cache) { CountryMemoryReadAccess(cache) }
+    val historyStorage = remember(cache) { CountryMemoryHistoryStorage(cache) }
+    val readDenials by cache.privateReadDenials.collectAsState()
+    val readRevocations by cache.privateReadRevocations.collectAsState()
+    var projectionStamp by remember(cache) { mutableStateOf(cache.privateReadRevocations.value) }
+    fun accessCurrent() = !historyAccess.denied && historyAccess.projectionCurrent(projectionStamp)
     val directory = androidx.compose.runtime.key(draft.directoryRetry) { travellerDirectory(cache).countries }
     LaunchedEffect(draft.input.text, draft.date) { draft.persist() }
     var progress by remember(cache) {
-        mutableStateOf(cache.load(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer()))
+        mutableStateOf(if (historyAccess.denied) null else cache.load(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer()))
     }
     var manualAllowed by remember(api) { mutableStateOf(progress?.allowManualCountryMarking == true) }
     var preferencesOffline by remember(api) { mutableStateOf(false) }
     var queued by remember(api) { mutableStateOf(false) }
-    fun updateProgress(value: CountryProgressDto) {
+    fun updateProgress(value: CountryProgressDto, stillCurrent: () -> Boolean = ::accessCurrent) {
+        if (historyAccess.denied || !stillCurrent()) return
         progress = value
         cache.save(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer(), value)
     }
     var pending by remember(cache) {
-        mutableStateOf(cache.load(OfflineReadCache.KEY_COUNTRY_HISTORY_PROPOSALS, proposalList).orEmpty())
+        mutableStateOf(if (historyAccess.denied) emptyList() else historyStorage.serverRows() + historyStorage.localRows())
     }
 
-    fun replacePending(rows: List<CountryHistoryProposalDto>, requireStorage: Boolean = false) {
-        val stored = cache.save(OfflineReadCache.KEY_COUNTRY_HISTORY_PROPOSALS, proposalList, rows)
-        if (requireStorage) check(stored == LocalWriteResult.Stored)
+    suspend fun replacePending(rows: List<CountryHistoryProposalDto>, requireStorage: Boolean = false,
+        stillCurrent: () -> Boolean = ::accessCurrent): Boolean {
+        if (!historyStorage.replace(rows, requireStorage, stillCurrent) || !stillCurrent() || historyAccess.denied) return false
         pending = rows
+        return true
     }
     var results by remember(api) {
         mutableStateOf<List<Pair<CountryHistoryEntryDto, CountryHistoryResultDto>>>(emptyList())
@@ -169,11 +241,15 @@ internal fun CountryHistoryImportCard(
     fun busy(): Boolean =
         loading || staging || editingId != null || confirming || dismissingId != null || preferencesBusy
 
-    val blocked = remember(queue) { queue.memoryBlocked() }
-    fun offline() = pendingLoadFailed || preferencesOffline || queued || blocked
+    val accessDenied = readDenials.any { it in CountryMemoryReadAccess.scopes } ||
+        CountryMemoryReadAccess.scopes.any { !projectionStamp.currentFor(readRevocations, it) } || !accessCurrent()
+    val blocked = remember(queue) { queue.memoryBlocked() } || accessDenied
+    fun offline() = !accessCurrent() || pendingLoadFailed || preferencesOffline || queued || blocked
 
     suspend fun enqueue(payload: MemoryPayload): Boolean {
-        check(!outbox.pending().memoryBlocked())
+        val pending = outbox.pending()
+        currentCoroutineContext().ensureActive()
+        check(accessCurrent() && !pending.memoryBlocked())
         val send = !offline()
         val mutation = outbox.enqueue(
             mutationType = if (payload.manualMarking != null) MANUAL else MEMORY,
@@ -190,38 +266,121 @@ internal fun CountryHistoryImportCard(
         return current == null
     }
 
-    suspend fun refreshPending() {
-        cancellableRunCatching {
-            val remote = flightApi.countryHistoryProposals()
-            mergeMemories(remote, pending, outbox.pending().memoryPayloads())
-        }.onSuccess { refreshed ->
-            val before = pending.associateBy { it.id }
-            val after = refreshed.associateBy { it.id }
-            editPicks.keys.filter { id -> after[id] == null || before[id] != after[id] }
-                .forEach { editPicks.remove(it) }
-            replacePending(refreshed)
-            selected = selected.intersect(after.keys)
-            pendingLoadFailed = false
-        }.onFailure { pendingLoadFailed = true }
+    fun clearDeniedHistory() {
+        progress = null
+        pending = emptyList()
+        manualAllowed = false
+        results = emptyList()
+        selected = emptySet()
+        editPicks.clear()
+        pendingLoadFailed = true
+        preferencesOffline = true
+        error = strings.text(UiTextWorld.COUNTRY_PREFERENCES_FAILED)
+    }
+
+    suspend fun denyHistory(failure: Throwable?, scope: String, attempt: Long): Boolean {
+        if (!authoritativeCountryHistoryDenial(failure)) return false
+        if (!historyAccess.current(scope, attempt)) return true // stale response cannot revoke a newer read
+        clearDeniedHistory()
+        historyAccess.reject(scope, attempt)
+        return true
+    }
+
+    suspend fun applyFreshSuggestions(remote: List<CountryHistoryProposalDto>, saved: List<CountryHistoryProposalDto>,
+        stillCurrent: () -> Boolean): Boolean {
+        val refreshed = mergeMemories(remote, saved, outbox.pending().memoryPayloads())
+        if (!stillCurrent() || historyAccess.denied) return false
+        val before = pending.associateBy { it.id }
+        val after = refreshed.associateBy { it.id }
+        editPicks.keys.filter { id -> after[id] == null || before[id] != after[id] }
+            .forEach { editPicks.remove(it) }
+        if (!replacePending(refreshed, stillCurrent = stillCurrent)) return false
+        selected = selected.intersect(after.keys)
+        pendingLoadFailed = false
+        return true
+    }
+
+    suspend fun refreshPending(): Boolean {
+        if (!accessCurrent()) return false // recovery requires both private reads
+        val scope = CountryMemoryReadAccess.PROPOSALS
+        val attempt = historyAccess.begin(scope)
+        val response = cancellableRunCatching { flightApi.countryHistoryProposals() }
+        currentCoroutineContext().ensureActive()
+        if (!historyAccess.current(scope, attempt)) return false
+        val remote = response.getOrNull()
+        if (remote == null) {
+            if (!denyHistory(response.exceptionOrNull(), scope, attempt)) pendingLoadFailed = true
+            return false
+        }
+        if (!historyAccess.grant(scope, attempt) || historyAccess.denied) return false
+        currentCoroutineContext().ensureActive()
+        if (!historyAccess.current(scope, attempt)) return false
+        return applyFreshSuggestions(remote, historyStorage.localRows()) { historyAccess.current(scope, attempt) }
     }
 
     suspend fun load() {
         error = null
+        if (!historyAccess.accountCurrent) { clearDeniedHistory(); loading = false; return }
         val all = outbox.pending()
+        currentCoroutineContext().ensureActive()
+        if (!historyAccess.accountCurrent) { clearDeniedHistory(); loading = false; return }
         val changes = all.memoryPayloads()
-        val restored = (pending + all.rejectedDrafts()).distinctBy { it.id }
-        replacePending(mergeMemories(restored.filterNot { it.local }, restored, changes))
+        val recovering = !accessCurrent()
+        val local = (historyStorage.localRows() + all.rejectedDrafts()).distinctBy { it.id }
+        if (!recovering) {
+            replacePending(mergeMemories(historyStorage.serverRows(), local, changes))
+        }
+        currentCoroutineContext().ensureActive()
+        if (!historyAccess.accountCurrent) { clearDeniedHistory(); loading = false; return }
         queued = changes.isNotEmpty()
-        val latest = cancellableRunCatching { api.countriesProgress() }.getOrNull()
+        val progressScope = CountryMemoryReadAccess.PROGRESS
+        val proposalsScope = CountryMemoryReadAccess.PROPOSALS
+        val progressAttempt = historyAccess.begin(progressScope)
+        val proposalsAttempt = historyAccess.begin(proposalsScope)
+        val routeAttempt = historyAccess.begin(CountryMemoryReadAccess.ROUTE)
+        fun currentPair() = historyAccess.current(progressScope, progressAttempt) &&
+            historyAccess.current(proposalsScope, proposalsAttempt) &&
+            historyAccess.current(CountryMemoryReadAccess.ROUTE, routeAttempt)
+        val response = cancellableRunCatching { api.countriesProgress() }
+        currentCoroutineContext().ensureActive()
+        if (!currentPair()) { loading = false; return }
+        if (denyHistory(response.exceptionOrNull(), progressScope, progressAttempt)) { loading = false; return }
+        val latest = response.getOrNull()
         preferencesOffline = latest == null
+        if (recovering && latest == null) { loading = false; return }
+        val suggestions = cancellableRunCatching { flightApi.countryHistoryProposals() }
+        currentCoroutineContext().ensureActive()
+        if (!currentPair()) { loading = false; return }
+        if (denyHistory(suggestions.exceptionOrNull(), proposalsScope, proposalsAttempt)) { loading = false; return }
+        val remote = suggestions.getOrNull()
+        pendingLoadFailed = remote == null
+        if (recovering && remote == null) { loading = false; return }
+        // On recovery both fresh responses must exist before either durable denial can be lifted.
+        // On ordinary offline reads, only the successfully fetched endpoint may clear its scope.
+        if (latest != null && !historyAccess.grantProgress(progressAttempt, latest)) { loading = false; return }
+        if (!currentPair()) { loading = false; return }
+        if (remote != null && !historyAccess.grant(proposalsScope, proposalsAttempt)) { loading = false; return }
+        if (!currentPair()) { loading = false; return }
+        if (latest != null && remote != null && !historyAccess.grant(CountryMemoryReadAccess.ROUTE, routeAttempt)) {
+            loading = false
+            return
+        }
+        currentCoroutineContext().ensureActive()
+        if (!currentPair() || historyAccess.denied) { loading = false; return }
         manualAllowed = changes.mapNotNull { it.manualMarking }.lastOrNull()
             ?: (latest ?: progress)?.allowManualCountryMarking ?: false
         if (latest != null) updateProgress(latest.copy(allowManualCountryMarking = manualAllowed)
-            .withConfirmedMemories(changes.flatMap { it.deviceRows }))
-        refreshPending()
+            .withConfirmedMemories(changes.flatMap { it.deviceRows }), ::currentPair)
+        if (remote != null && !applyFreshSuggestions(remote, local, ::currentPair)) { loading = false; return }
+        if (latest != null && remote != null && currentPair() && !historyAccess.denied) {
+            // Publish the authorization stamp only after both current responses have actually
+            // replaced the retained state. Coalesced denial/grant cannot reveal old rows.
+            projectionStamp = cache.privateReadRevocations.value
+        }
         loading = false
     }
 
+    LaunchedEffect(accessDenied) { if (!accessCurrent()) clearDeniedHistory() }
     LaunchedEffect(api, flightApi) { load() }
     LaunchedEffect(queue) {
         if (queued && !busy() && outbox.pending().memoryPayloads().isEmpty()) {
@@ -234,8 +393,10 @@ internal fun CountryHistoryImportCard(
     }
 
     val names = remember(draft.input.text) { parseCountryNames(draft.input.text) }
-    val countryById = remember(progress) { progress?.countries?.associateBy { it.geoEntityId }.orEmpty() }
-    val canStage = !busy() && !blocked && manualAllowed && names.size in 1..MAX_COUNTRY_HISTORY_ENTRIES &&
+    val countryById = remember(progress, accessDenied) {
+        if (accessDenied) emptyMap() else progress?.countries?.associateBy { it.geoEntityId }.orEmpty()
+    }
+    val canStage = !busy() && !blocked && manualAllowed && draft.storageResult == LocalWriteResult.Stored && names.size in 1..MAX_COUNTRY_HISTORY_ENTRIES &&
         (!offline() || directory.isNotEmpty() || countryById.isNotEmpty())
 
     fun setManualMarking(checked: Boolean) {
@@ -243,20 +404,27 @@ internal fun CountryHistoryImportCard(
         val current = progress
         preferencesBusy = true
         scope.launch {
+            var attempt: Long? = null
             cancellableRunCatching {
                 val remote = if (offline() || current == null) null else {
+                    attempt = historyAccess.begin(CountryMemoryReadAccess.PROGRESS)
                     val included = current.categoryProgress.filter { it.included }.map { it.code }
                     cancellableRunCatching {
                         api.updateCountryCategoryPreferences(UpdateCountryCategoryPreferencesDto(
                             includedCategoryCodes = included, allowManualCountryMarking = checked))
                     }.getOrElse { if (isRetryableForOffline(it)) null else throw it }
                 }
+                currentCoroutineContext().ensureActive()
+                check(accessCurrent() && (attempt?.let { historyAccess.current(CountryMemoryReadAccess.PROGRESS, it) } ?: true))
                 if (remote == null) enqueue(MemoryPayload(manualMarking = checked)) else message = null
                 manualAllowed = remote?.allowManualCountryMarking ?: checked
-                (remote ?: current?.copy(allowManualCountryMarking = checked))?.let(::updateProgress)
+                (remote ?: current?.copy(allowManualCountryMarking = checked))?.let { updateProgress(it) }
                 error = null
                 onCountryChanged()
-            }.onFailure { error = strings.text(UiTextWorld.COUNTRY_PREFERENCES_FAILED) }
+            }.onFailure { failure ->
+                val denied = attempt?.let { denyHistory(failure, CountryMemoryReadAccess.PROGRESS, it) } ?: false
+                if (!denied) error = strings.text(UiTextWorld.COUNTRY_PREFERENCES_FAILED)
+            }
             preferencesBusy = false
         }
     }
@@ -267,19 +435,27 @@ internal fun CountryHistoryImportCard(
         staging = true
         error = null
         scope.launch {
+            var attempt: Long? = null
             cancellableRunCatching {
+                check(draft.persist() == LocalWriteResult.Stored)
+                currentCoroutineContext().ensureActive()
+                check(accessCurrent())
                 val remote = if (offline() || entries.any { it.countryId?.startsWith("map:") == true }) null else cancellableRunCatching {
+                    attempt = historyAccess.begin(CountryMemoryReadAccess.PROPOSALS)
                     flightApi.stageCountryHistory(StageCountryHistoryRequestDto(entries))
                 }.getOrElse {
                     if (!isRetryableForOffline(it)) throw it
                     pendingLoadFailed = true
                     null
                 }
+                currentCoroutineContext().ensureActive()
+                check(accessCurrent() && (attempt?.let { historyAccess.current(CountryMemoryReadAccess.PROPOSALS, it) } ?: true))
                 remote ?: stageLocalMemories(entries, directory, progress, pending, outbox::newClientMutationId).also {
-                    replacePending(it.pending, requireStorage = true)
+                    check(replacePending(it.pending, requireStorage = true))
                 }.response
             }
                 .onSuccess { response ->
+                    if (!accessCurrent()) return@onSuccess
                     if (pickedIndex != null) {
                         val row = results.getOrNull(pickedIndex)
                         val updated = response.results.singleOrNull()?.takeIf { it.index == 0 }
@@ -297,7 +473,10 @@ internal fun CountryHistoryImportCard(
                     }
                     if (!offline()) refreshPending()
                 }
-                .onFailure { error = strings.text(UiTextCountryHistory.STAGE_FAILED) }
+                .onFailure { failure ->
+                    val denied = attempt?.let { denyHistory(failure, CountryMemoryReadAccess.PROPOSALS, it) } ?: false
+                    if (!denied) error = strings.text(UiTextCountryHistory.STAGE_FAILED)
+                }
             staging = false
         }
     }
@@ -342,7 +521,7 @@ internal fun CountryHistoryImportCard(
     }
 
     fun confirm() {
-        if (busy() || !manualAllowed || selected.any { it in editPicks }) return
+        if (busy() || blocked || !manualAllowed || selected.any { it in editPicks }) return
         val ids = pending.mapNotNull { proposal -> proposal.id.takeIf(selected::contains) }
         if (ids.isEmpty() || ids.size > MAX_COUNTRY_HISTORY_ENTRIES) return
         confirming = true
@@ -352,7 +531,7 @@ internal fun CountryHistoryImportCard(
             cancellableRunCatching {
                 val sent = enqueue(MemoryPayload(MemoryAction("CONFIRM", rows.map { it.reviewed() }), deviceRows = rows))
                 replacePending(pending.filterNot { it.id in selected })
-                progress?.withConfirmedMemories(rows)?.let(::updateProgress)
+                progress?.withConfirmedMemories(rows)?.let { updateProgress(it) }
                 selected = emptySet()
                 ids.forEach { editPicks.remove(it) }
                 if (sent) {
@@ -394,7 +573,7 @@ internal fun CountryHistoryImportCard(
                             .fillMaxWidth()
                             .semantics { contentDescription = consentTitle }
                             .toggleable(
-                                value = manualAllowed,
+                                value = manualAllowed && !accessDenied,
                                 interactionSource = null,
                                 indication = null,
                                 enabled = !busy() && !blocked,
@@ -410,7 +589,7 @@ internal fun CountryHistoryImportCard(
                             Text(strings.text(UiText.SETTINGS_MANUAL_MARKING_DESC), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         if (preferencesBusy) CircularProgressIndicator(Modifier.size(24.dp))
-                        else Switch(checked = manualAllowed, onCheckedChange = null, enabled = !busy() && !blocked)
+                        else Switch(checked = manualAllowed && !accessDenied, onCheckedChange = null, enabled = !busy() && !blocked)
                     }
 
                 }
@@ -429,6 +608,11 @@ internal fun CountryHistoryImportCard(
                 }
             }
 
+            if (draft.storageResult != null && draft.storageResult != LocalWriteResult.Stored) {
+                Text(strings.text(if (draft.storageResult == LocalWriteResult.QuotaExceeded) UiText.OFFLINE_COPY_STORAGE_FULL else UiText.OFFLINE_COPY_FAILED), color = colors.error,
+                    style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("country-memory-draft-storage-error"))
+                TextButton(onClick = { scope.launch { draft.persist() } }) { Text(strings.text(UiText.STATE_RETRY)) }
+            }
             if (!loading && (preferencesOffline || pendingLoadFailed)) {
                 Surface(color = colors.primaryContainer, shape = MaterialTheme.shapes.medium) {
                     FlowRow(
@@ -436,7 +620,7 @@ internal fun CountryHistoryImportCard(
                         horizontalArrangement = Arrangement.spacedBy(12.dp),
                         verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
-                        Text(strings.text(UiTextCountryHistory.PENDING_FAILED), color = colors.onPrimaryContainer,
+                        Text(strings.text(if (historyAccess.denied) UiTextWorld.COUNTRY_PREFERENCES_FAILED else UiTextCountryHistory.PENDING_FAILED), color = colors.onPrimaryContainer,
                             style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("country-history-error"))
                         TextButton(
                             onClick = {
@@ -472,7 +656,7 @@ internal fun CountryHistoryImportCard(
                 Text(strings.text(UiTextCountryHistory.QUEUED), color = colors.tertiary,
                     style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("country-history-queued"))
             }
-            results.forEachIndexed { index, (entry, result) ->
+            results.takeUnless { accessDenied }.orEmpty().forEachIndexed { index, (entry, result) ->
                 Surface(
                     color = MaterialTheme.colorScheme.surfaceContainerHigh,
                     shape = RoundedCornerShape(16.dp),
@@ -510,14 +694,14 @@ internal fun CountryHistoryImportCard(
                 }
             }
 
-            if (pending.isNotEmpty() && !loading) {
+            if (!accessDenied && pending.isNotEmpty() && !loading) {
                 HorizontalDivider(color = colors.outlineVariant)
                 Text(strings.text(UiTextCountryHistory.PENDING_TITLE),
                     style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
             }
             if (loading) {
                 Text(strings.text(UiText.WORKING), style = MaterialTheme.typography.bodySmall)
-            } else if (pending.isNotEmpty()) {
+            } else if (!accessDenied && pending.isNotEmpty()) {
                 pending.forEach { proposal ->
                     Surface(
                         color = MaterialTheme.colorScheme.surfaceContainerHigh,

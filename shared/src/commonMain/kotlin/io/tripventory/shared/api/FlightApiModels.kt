@@ -905,7 +905,12 @@ data class FlightBookingDto(val bookingCode: String? = null)
 @Serializable
 data class FlightStayOverrideRequestDto(val mode: String)
 
-/** Private read-only scenario for one saved planned flight (TV-337); IDs are canonical GeoEntity UUIDs. */
+/**
+ * Private read-only progress changes for one plan or a selection (TV-337/369).
+ * POST /api/v1/flights/potential takes 1–8 flightIds and optionally expectedVersions keyed by every
+ * distinct ID. The first requested flight anchors flightId/version. Variants cover the full selection,
+ * using canonical GeoEntity IDs. Only a single distinct flight includes a route briefing.
+ */
 @Serializable
 data class FlightPotentialDto(
     val flightId: String,
@@ -1004,7 +1009,8 @@ data class OverviewStatsCountryDto(
     val population: Long? = null,
     val safetyLevel: Int? = null,
     /** How many times the country was visited in the period (counted landings); at least 1. */
-    val visits: Int = 1
+    val visits: Int = 1,
+    val visitsAtLeast: Boolean = false
 )
 
 /** One calendar month of the Overview chart; month is 1..12. All time sums the same month of every year. */
@@ -1043,7 +1049,12 @@ data class OverviewStatsDto(
     val shortestFlight: OverviewFlightHighlightDto? = null,
     val topAirport: OverviewTopDto? = null,
     val topRoute: OverviewTopDto? = null,
-    val topAirline: OverviewTopDto? = null
+    val topAirline: OverviewTopDto? = null,
+    val dateOnlyFlights: Int = 0,
+    val monthOnlyFlights: Int = 0,
+    val yearOnlyFlights: Int = 0,
+    val possibleFlights: Int = 0,
+    val minutesCoverage: StatisticsCoverage = timeInAirCoverage
 )
 
 /** Proposed correction held separately from the flight record until confirmed by the user (TV-040). */

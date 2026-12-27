@@ -14,7 +14,9 @@ class QuickCaptureWebE2ETest : WebE2ESupport() {
         }
         dismissFirstAtlasForEmptyAccount()
         assertThat(page.locator("#overview-stats")).isVisible()
-        page.locator("#global-quick-capture").clickCompose(minimumStableMillis = 350L)
+        assertThat(page.locator("#global-quick-capture")).hasCount(1)
+        assertThat(page.locator("#global-action-dock")).hasCount(0)
+        page.locator("#global-header #global-quick-capture").clickCompose(minimumStableMillis = 350L)
         assertThat(page.locator("#quick-capture-sheet")).isVisible()
     }
 
@@ -23,26 +25,13 @@ class QuickCaptureWebE2ETest : WebE2ESupport() {
         page.locator("#quick-capture-$action").clickCompose()
     }
 
-    private fun cancelCheckIn() {
-        val entityUrl = page.url()
-        // The inline date editor can still expand and move Cancel after its semantics appear.
-        // Wait for real canvas geometry to settle, then perform exactly one user click.
-        page.locator("#checkin-cancel").clickComposeInMainList(minimumStableMillis = 300L)
-        assertThat(page.locator("#checkin-sheet")).isHidden()
-        assertThat(page).hasURL(entityUrl)
-        assertThat(page.locator("#entity-name")).isVisible()
-    }
-
     private fun typeQuickCheckIn(query: String) {
-        page.waitForCondition { page.url().endsWith("#/explore") }
+        page.waitForCondition { page.url().endsWith("#/explore/visits") }
         page.locator("#quick-capture-sheet").waitFor(
             Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN)
         )
-        // The map has a different search field with the same tag. Wait for the
-        // dedicated check-in panel and completed Compose focus handoff.
-        page.locator("#explore-quick-checkin").waitFor()
-        page.locator("#explore-quick-checkin-focus-ready").waitFor()
-        val search = page.locator("#explore-omni-search")
+        page.locator("#visit-focus-ready").waitFor()
+        val search = page.locator("#visit-place-search")
         assertThat(search).isVisible()
         // Verify real keyboard delivery, without clicking or focusing the input.
         page.keyboard().insertText(query)
@@ -313,31 +302,99 @@ class QuickCaptureWebE2ETest : WebE2ESupport() {
         openOverviewCapture()
         page.locator("#quick-capture-check-in").clickCompose(minimumStableMillis = 350L)
         typeQuickCheckIn("Colosseum")
-        page.locator("[id^='explore-result-']").filter(Locator.FilterOptions().setHasText("Colosseum")).first().clickCompose()
-        page.waitForCondition { Regex("#/explore/[0-9a-f-]{36}$").containsMatchIn(page.url()) }
-        assertThat(page.locator("#checkin-sheet")).isVisible()
-        assertThat(page.locator("#checkin-confirm")).isVisible()
-        cancelCheckIn()
-        assertThat(page.locator("#entity-no-visits")).isVisible()
+        page.locator("[id^='visit-result-']").filter(Locator.FilterOptions().setHasText("Colosseum")).first().clickComposeAndDismiss()
+        assertThat(page.locator("#visit-place-search")).hasText("Colosseum")
+        assertThat(page.locator("#visit-when")).isVisible()
+        assertThat(page.locator("#visit-save")).isVisible()
+        assertThat(page).hasURL("$webBaseUrl/#/explore/visits")
     }
 
     @Test
     @Tag("smoke")
     @Tag("mobile")
-    fun `quick check in finds a city and opens its check in confirmation`() = withFailureArtifact {
+    fun `offline check in requires a verified side and syncs only the chosen country`() = withFailureArtifact {
+        resetDemoTravelData()
+        // Warm both authentic caches through the app; do not mock catalogue data.
+        val snapshot = page.waitForResponse(
+            { it.request().method() == "GET" && it.url().substringBefore('?').endsWith("/api/v1/places/snapshot") },
+            {
+                val countries = page.waitForResponse(
+                    { it.request().method() == "GET" && it.url().substringBefore('?').endsWith("/api/v1/countries") },
+                    { openOverviewCapture() },
+                )
+                kotlin.test.assertTrue(countries.ok())
+            },
+        )
+        kotlin.test.assertTrue(snapshot.ok() || snapshot.status() == 304)
+        var auditingOffline = true
+        val offlineRequests = mutableListOf<String>()
+        val sentVisitIds = mutableListOf<String>()
+        page.onRequest { request ->
+            val path = request.url().substringBefore('?')
+            if (auditingOffline && request.method() == "GET" &&
+                (path.endsWith("/api/v1/places") || path.contains("/api/v1/entities/") ||
+                    path.endsWith("/api/v1/visits/timeline"))) offlineRequests += path
+            if (request.method() == "POST" && path.endsWith("/api/v1/sync/mutations") &&
+                request.postData().orEmpty().contains("VISIT_CREATE")) {
+                if (auditingOffline) offlineRequests += path
+                sentVisitIds += com.google.gson.JsonParser.parseString(request.postData()).asJsonObject.get("clientMutationId").asString
+            }
+        }
+        context.setOffline(true)
+        try {
+            page.locator("#quick-capture-check-in").clickCompose(minimumStableMillis = 350L)
+            assertThat(page.locator("#offline-mode")).isVisible()
+            typeQuickCheckIn("Matterhorn")
+            val result = page.locator("[id^='visit-result-']").filter(Locator.FilterOptions().setHasText("Matterhorn")).first()
+            result.waitFor()
+            val placeId = checkNotNull(result.getAttribute("id")).removePrefix("visit-result-")
+            result.clickComposeAndDismiss()
+            val save = page.locator("#visit-save")
+            val sides = page.locator("[id^='checkin-side-']")
+            val italy = sides.filter(Locator.FilterOptions().setHasText("Italy"))
+            italy.waitFor()
+            kotlin.test.assertTrue(sides.count() >= 2)
+            assertThat(save).isDisabled()
+            val sideId = checkNotNull(italy.getAttribute("id")).removePrefix("checkin-side-")
+            italy.clickComposeInMainList(minimumStableMillis = 350L)
+            assertThat(save).isEnabled()
+            save.clickComposeInMainList(minimumStableMillis = 350L)
+            assertThat(page.locator("#visit-pending")).isVisible()
+            kotlin.test.assertTrue(offlineRequests.isEmpty(), "Known offline must not issue visit reads/writes: $offlineRequests")
+            kotlin.test.assertTrue(sentVisitIds.isEmpty())
+            val synced = page.waitForResponse(
+                { response ->
+                    val request = response.request()
+                    request.method() == "POST" && response.url().endsWith("/api/v1/sync/mutations") &&
+                        request.postData().orEmpty().contains("VISIT_CREATE") && request.postData().orEmpty().contains(placeId)
+                },
+                { auditingOffline = false; context.setOffline(false) },
+            )
+            kotlin.test.assertTrue(synced.ok(), synced.text())
+            val command = com.google.gson.JsonParser.parseString(synced.request().postData()).asJsonObject
+            val visit = command.getAsJsonObject("visit")
+            assertThat(page.locator("#visit-pending")).hasCount(0)
+            kotlin.test.assertEquals(listOf(command.get("clientMutationId").asString), sentVisitIds)
+            kotlin.test.assertEquals(placeId, visit.get("geoEntityId").asString)
+            kotlin.test.assertEquals(listOf(sideId), visit.getAsJsonArray("countryGeoEntityIds").map { it.asString })
+        } finally {
+            auditingOffline = false
+            context.setOffline(false)
+        }
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `quick check in selects a city inline in Visits`() = withFailureArtifact {
         resetDemoTravelData()
         openOverviewCapture()
         page.locator("#quick-capture-check-in").clickCompose(minimumStableMillis = 350L)
         typeQuickCheckIn("Paris")
-        page.locator("[id^='explore-result-']")
-            .filter(Locator.FilterOptions().setHasText("Paris"))
-            .filter(Locator.FilterOptions().setHasText("Cities"))
-            .first()
-            .clickCompose()
-        page.waitForCondition { Regex("#/explore/[0-9a-f-]{36}$").containsMatchIn(page.url()) }
-        assertThat(page.locator("#entity-name")).containsText("Paris")
-        assertThat(page.locator("#checkin-sheet")).isVisible()
-        assertThat(page.locator("#checkin-confirm")).isVisible()
-        cancelCheckIn()
+        page.locator("[id^='visit-result-']").filter(Locator.FilterOptions().setHasText("Paris · City")).first().clickComposeAndDismiss()
+        assertThat(page.locator("#visit-place-search")).hasText("Paris")
+        assertThat(page.locator("#visit-when")).isVisible()
+        assertThat(page.locator("#visit-save")).isVisible()
+        assertThat(page).hasURL("$webBaseUrl/#/explore/visits")
     }
 }
