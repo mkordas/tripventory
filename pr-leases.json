@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:1082": {
+      "owner": "dot-d1816-desktop-qualification-recovery",
+      "expectedHead": "8a8766e9a8d7949f0cfcb0698b0613bd65a31333",
+      "baseHead": "f6810e7f903db758cf60e89588e717e30bcaee89",
+      "leaseUntil": "2026-12-27T17:21:20.021Z"
+    }
+  }
 }
