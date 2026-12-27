@@ -446,28 +446,41 @@ object TravelAnalytics {
         missingCount = missingCount,
     )
 
-    // Count each compatible pair when its second member arrives. Unlike a groupBy,
-    // this does not allocate a list for every singleton day/route in a long history.
-    private class DuplicateCounts(var total: Int = 0, var unknown: Int = 0, var known: MutableMap<String, Int>? = null)
+    // Store the existing flight object for a singleton day/route. Only repeated keys
+    // need mutable counters (and normalized flight numbers). This retains exact pair counts
+    // without allocating a counter object for every unique historical day/route.
+    private class DuplicateCounts {
+        private var total = 0
+        private var unknown = 0
+        private var known: MutableMap<String, Int>? = null
+
+        fun add(number: String?): Int {
+            val pairs = if (number == null) {
+                unknown++
+                total
+            } else {
+                val numbers = known ?: mutableMapOf<String, Int>().also { known = it }
+                val same = numbers[number] ?: 0
+                numbers[number] = same + 1
+                unknown + same
+            }
+            total++
+            return pairs
+        }
+    }
 
     private fun possibleDuplicateCount(flights: List<AnalyticsFlight>): Int {
-        val counts = mutableMapOf<Triple<String, String?, LocalDate>, DuplicateCounts>()
+        val firstOrLastByKey = mutableMapOf<Triple<String, String?, LocalDate>, AnalyticsFlight>()
+        val duplicates = mutableMapOf<Triple<String, String?, LocalDate>, DuplicateCounts>()
         var pairs = 0
         for (flight in flights) {
             if (!eligibleDuplicateDay(flight)) continue
             val key = Triple(flight.originAirportId, flight.destinationAirportId, flight.departureSpan.start)
-            val group = counts.getOrPut(key) { DuplicateCounts() }
-            val number = knownFlightNumber(flight)
-            if (number == null) {
-                pairs += group.total
-                group.unknown++
-            } else {
-                val known = group.known ?: mutableMapOf<String, Int>().also { group.known = it }
-                val same = known[number] ?: 0
-                pairs += group.unknown + same
-                known[number] = same + 1
+            val previous = firstOrLastByKey.put(key, flight) ?: continue
+            val group = duplicates.getOrPut(key) {
+                DuplicateCounts().also { it.add(knownFlightNumber(previous)) }
             }
-            group.total++
+            pairs += group.add(knownFlightNumber(flight))
         }
         return pairs
     }
