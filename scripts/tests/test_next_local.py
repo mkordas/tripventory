@@ -474,7 +474,7 @@ esac
             directory = prompt.split("## Session directory\n", 1)[1].split(" (required procedures", 1)[0]
             self.assertTrue(directory)
             prompt = prompt.replace(directory, "<session>")
-        self.assertIn("Single writer", prompt)
+        self.assertIn("Draft or Ready", prompt)
         self.assertIn("do not request tool permission escalation", prompt)
         self.assertIn("no model polling", prompt)
         self.assertLessEqual(len(prompt.encode("utf-8")), max_bytes)
@@ -610,7 +610,7 @@ esac
         self.assertEqual(0, self.launch("/resume", "med", str(worktree), TRIPVENTORY_VERIFY_MODE="local").returncode)
         self.assertIn("Launcher verified PR #300", self.events()[-1])
         self.assertIn("bash scripts/wait-ci.sh 300 --expect-head", self.procedures("CI-only wait"))
-        self.assertIn("read-only review/diagnosis on live SHA, no retry/recovery", model)
+        self.assertIn("inspect live SHA, reconcile and revalidate before push", model)
         common = self.repo / ".git"
         for path in (common / "worktrees" / worktree.name, common / "refs",
                      common / "objects", common / "logs", common / "packed-refs",
@@ -643,7 +643,7 @@ esac
         self.assertEqual("300", receipt.read_text().strip())
         diagnosis = self.procedures("Failure diagnostics")
         self.assertIn("--expect-head <verified-SHA> --safe-logs", diagnosis)
-        self.assertIn("on movement use live SHA for read-only diagnosis, no retry/recovery or edits", diagnosis)
+        self.assertIn("on movement diagnose the live SHA and revalidate repairs", diagnosis)
         before = self.events()
         head = subprocess.check_output(["git", "-C", str(worktree), "rev-parse", "HEAD"], text=True).strip()
         denied = self.launch("/resume", "med", str(worktree), TRIPVENTORY_VERIFY_MODE="local",
@@ -1082,61 +1082,57 @@ esac
         self.assertFalse((self.coord / worktree.name / "claim-attempted").exists())
         self.assertEqual(["packet --next med"], self.events())
 
-    def test_fresh_claim_ready_or_moved_before_model_preserves_receipt_without_inference(self):
-        for scenario in ("ready", "moved"):
-            with self.subTest(scenario=scenario):
-                self.log.unlink(missing_ok=True)
-                extras = {"RESUME_DRAFT": "false"} if scenario == "ready" else {"REMOTE_HEAD": "b" * 40}
-                blocked = self.launch("next", "med", **extras)
-                self.assertEqual(1, blocked.returncode, blocked.stderr)
-                self.assertIn("PR #300 jest Ready" if scenario == "ready" else "claim zmienił się przed modelem",
-                              blocked.stderr)
-                worktree, = self.root.iterdir()
-                receipt = self.coord / worktree.name / "claimed-pr"
-                self.assertEqual("300", receipt.read_text().strip())
-                self.assertEqual(1, self.events().count("claim TV-27"))
-                self.assertFalse(Path(str(self.log) + ".prompt").exists())
-                self.assertFalse(Path(str(self.log) + ".draft").exists())
-                self.git("worktree", "remove", str(worktree))
-                self.git("branch", "-D", "tv-27-example")
-
-    def test_resume_ready_is_read_only_and_owner_restored_draft_can_resume(self):
-        self.assertEqual(0, self.launch("next", "med").returncode)
-        worktree = next(self.root.iterdir())
-        def local_git(*args):
-            return subprocess.check_output(["git", "-C", str(worktree), *args], text=True).strip()
-        (worktree / "owner-work.txt").write_text("unpublished owner work")
-        head, status, events = local_git("rev-parse", "HEAD"), local_git("status", "--porcelain"), self.events()
-        receipt = self.coord / worktree.name / "claimed-pr"
-        resumed = self.launch("/resume", "med", str(worktree), TRIPVENTORY_VERIFY_MODE="local",
-                              RESUME_DRAFT="false", RESUME_MERGEABLE="CONFLICTING")
-        self.assertEqual(1, resumed.returncode, resumed.stderr)
-        self.assertIn("PR #300 jest Ready", resumed.stderr)
-        self.assertIn("tripventory /ci 300 " + head, resumed.stderr)
-        self.assertIn("tripventory /wait 300 " + head, resumed.stderr)
+    def test_fresh_claim_moved_before_model_preserves_receipt(self):
+        blocked = self.launch("next", "med", REMOTE_HEAD="b" * 40)
+        self.assertEqual(1, blocked.returncode, blocked.stderr)
+        self.assertIn("claim zmienił się przed modelem", blocked.stderr)
+        worktree, = self.root.iterdir()
+        self.assertEqual("300", (self.coord / worktree.name / "claimed-pr").read_text().strip())
+        self.assertEqual(1, self.events().count("claim TV-27"))
+        self.assertFalse(Path(str(self.log) + ".prompt").exists())
         self.assertFalse(Path(str(self.log) + ".draft").exists())
-        self.assertEqual(events, self.events(), "No model, repair, or second claim on Ready")
-        self.assertEqual(head, local_git("rev-parse", "HEAD"))
-        self.assertEqual(status, local_git("status", "--porcelain"))
-        self.assertEqual("300", receipt.read_text().strip())
-        self.assertNotEqual(0, subprocess.run(["git", "-C", str(worktree), "rev-parse", "-q", "--verify", "MERGE_HEAD"],
-                                             capture_output=True).returncode)
-        # The owner, not this launcher, may choose to return the PR to draft.
-        (worktree / "owner-work.txt").unlink()
-        restored = self.launch("/resume", "med", str(worktree), TRIPVENTORY_VERIFY_MODE="local", RESUME_DRAFT="true")
-        self.assertEqual(0, restored.returncode, restored.stderr)
+
+    def test_fresh_claim_ready_starts_model_without_changing_state(self):
+        result = self.launch("next", "med", RESUME_DRAFT="false")
+        self.assertEqual(0, result.returncode, result.stderr)
+        self.assertIn("Launcher verified PR #300", self.events()[-1])
+        self.assertFalse(Path(str(self.log) + ".draft").exists())
+
+    def test_ready_resume_with_legacy_draft_only_helper_uses_preflight(self):
+        self.assertEqual(0, self.launch("next", "med").returncode)
+        worktree, = self.root.iterdir()
+        source = LAUNCHER.parent
+        for name in ("preflight.py", "check-changed.sh", "check.sh", "run-web-e2e.sh"):
+            shutil.copyfile(source / name, worktree / "scripts" / name)
+        shutil.copyfile(source.parent / ".agents/skills/next/SKILL.md",
+                        worktree / ".agents/skills/next/SKILL.md")
+        (worktree / "scripts/preflight-push.sh").write_text("# .draft == true\n")
+        result = self.launch("/resume", "med", str(worktree), RESUME_DRAFT="false", TRIPVENTORY_VERIFY_MODE="ci-only")
+        self.assertEqual(0, result.returncode, result.stderr)
+        publication = self.procedures("Publish")
+        self.assertNotIn("preflight-push.sh", publication)
+        self.assertIn("recheck open PR #300", publication)
+
+    def test_resume_ready_keeps_pr_and_local_work(self):
+        self.assertEqual(0, self.launch("next", "med").returncode)
+        worktree, = self.root.iterdir()
+        note = worktree / "owner-work.txt"
+        note.write_text("unpublished work")
+        resumed = self.launch("/resume", "med", str(worktree), TRIPVENTORY_VERIFY_MODE="local", RESUME_DRAFT="false")
+        self.assertEqual(0, resumed.returncode, resumed.stderr)
+        self.assertEqual("unpublished work", note.read_text())
+        self.assertIn("Launcher verified PR #300", self.events()[-1])
         self.assertEqual(1, self.events().count("claim TV-27"))
         self.assertFalse(Path(str(self.log) + ".draft").exists())
 
-    def test_resume_ready_transition_during_preparation_stops_before_model(self):
+    def test_resume_ready_transition_during_preparation_keeps_same_head(self):
         self.assertEqual(0, self.launch("next", "med").returncode)
-        worktree = next(self.root.iterdir())
-        events = self.events()
+        worktree, = self.root.iterdir()
         resumed = self.launch("/resume", "med", str(worktree), TRIPVENTORY_VERIFY_MODE="local",
                               READY_AFTER_SNAPSHOT="1")
-        self.assertEqual(1, resumed.returncode, resumed.stderr)
-        self.assertIn("PR #300 jest Ready", resumed.stderr)
-        self.assertEqual(events, self.events())
+        self.assertEqual(0, resumed.returncode, resumed.stderr)
+        self.assertEqual(1, self.events().count("claim TV-27"))
+        self.assertIn("Launcher verified PR #300", self.events()[-1])
         self.assertFalse(Path(str(self.log) + ".draft").exists())
 
     def test_clean_resume_rechecks_remote_head_immediately_before_model(self):
@@ -1239,7 +1235,7 @@ esac
         self.assertTrue(residue.stat().st_mode & 0o100)
         residue.chmod(0o644)
         resumed = self.launch("/resume", "med", str(worktree), TRIPVENTORY_VERIFY_MODE="local",
-                              REMOTE_HEAD=remote_head, RESUME_MERGEABLE="CONFLICTING")
+                              REMOTE_HEAD=remote_head, RESUME_MERGEABLE="CONFLICTING", RESUME_DRAFT="false")
         backup, = (self.coord / worktree.name).glob("merge-residue-*")
         self.assertEqual("incoming\n", (backup / residue.name).read_text())
         self.assertEqual("incoming\n", residue.read_text())
