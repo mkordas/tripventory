@@ -105,6 +105,7 @@ import kotlin.coroutines.ContinuationInterceptor
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import com.russhwolf.settings.Settings
 
@@ -168,12 +169,29 @@ fun App(
     val uiStrings = remember(displayLanguage.code, loadedLocaleVersion) { UiStrings(displayLanguage) }
     // A shared snapshot link (#/s/<token>, TV-376) is public: it is shown before session restore, catalogue loads and the sign-in gate, so it never touches account data.
     var publicShare by remember { mutableStateOf(AppRoutes.parse(platformRouteHash()) as? AppRoute.SharedSnapshot) }
+    // A Live Odyssey link (#/live/<token>, TV-1053) is public in the same way; its token stays in the fragment.
+    var publicLive by remember { mutableStateOf(AppRoutes.parse(platformRouteHash()) as? AppRoute.LiveOdyssey) }
     LaunchedEffect(Unit) {
         while (true) {
             delay(250)
-            val parsed = AppRoutes.parse(platformRouteHash()) as? AppRoute.SharedSnapshot
+            val route = AppRoutes.parse(platformRouteHash())
+            val parsed = route as? AppRoute.SharedSnapshot
             if (parsed != publicShare) publicShare = parsed
+            val live = route as? AppRoute.LiveOdyssey
+            if (live != publicLive) publicLive = live
         }
+    }
+    publicLive?.let { live ->
+        CompositionLocalProvider(LocalUiStrings provides uiStrings) {
+            TripventoryTheme {
+                Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+                    val source = remember { io.tripventory.compose.live.KtorLiveOdysseySource(platformApiBaseUrl()) }
+                    DisposableEffect(source) { onDispose { source.close() } }
+                    io.tripventory.compose.live.LiveOdysseyPage(token = live.token, source = source)
+                }
+            }
+        }
+        return
     }
     publicShare?.let { share ->
         CompositionLocalProvider(LocalUiStrings provides uiStrings) {
@@ -499,6 +517,20 @@ fun App(
     LaunchedEffect(controller) {
         retryManualVisits(controller.pendingMutations) { controller.performOfflineSync() }
     }
+    // A disconnected session may stay open for hours. Retry its pending work with bounded backoff.
+    LaunchedEffect(controller) {
+        controller.pendingMutations.collectLatest { queue ->
+            var delayMillis = 15_000L
+            while (queue.any { it.state == io.tripventory.shared.offline.MutationState.PENDING } &&
+                controller.pendingMutations.value == queue) {
+                kotlinx.coroutines.delay(delayMillis)
+                if (controller.pendingMutations.value != queue) break
+                val summary = cancellableRunCatching { controller.performOfflineSync() }.getOrNull()
+                if (summary?.remaining == 0) break
+                delayMillis = (delayMillis * 2).coerceAtMost(120_000L)
+            }
+        }
+    }
     val selectedRecapYear by controller.selectedRecapYear.collectAsState()
     val flightFilterState = remember(controller) { mutableStateOf(SavedFlightFilter()) }
     var flightFilter by flightFilterState
@@ -657,6 +689,7 @@ fun App(
     val airportCatalogueRefreshPending = rememberAirportCatalogueRefresh(
         airportCatalogue, accountNamespace, previewScoped, selectedDestination == AppDestination.FLIGHTS ||
             (route == AppRoute.Overview && state.savedFlights.isNotEmpty()) ||
+            (selectedDestination == AppDestination.EXPLORE && state.savedFlights.any { it.status == "PLANNED" }) ||
             (route as? AppRoute.Explore)?.section.equals("ledger", ignoreCase = true)
     )
     val needsPlaceCatalogue = !previewScoped || selectedDestination != AppDestination.OVERVIEW

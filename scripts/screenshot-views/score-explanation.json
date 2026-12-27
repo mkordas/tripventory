@@ -1,0 +1,9 @@
+{
+  "checkpoints": [
+    ["score-explanation-wide", "desktop"],
+    ["score-explanation-phone", "mobile"]
+  ],
+  "paths": [
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/explore/SightScoreProfile.kt"
+  ]
+}

@@ -75,7 +75,7 @@ internal fun RoadTripDetailPage(
     var trips by remember(accountNamespace) {
         mutableStateOf(readCache.load(OfflineReadCache.KEY_ROAD_TRIPS, ListSerializer(RoadTripDto.serializer())).orEmpty())
     }
-    var withTrack by remember(tripId) { mutableStateOf<RoadTripDto?>(null) }
+    var withTrack by remember(accountNamespace, tripId) { mutableStateOf<RoadTripDto?>(null) }
     // "Not found" is only said after the list was asked for: a stale cache may not hold a trip created on another device.
     var loaded by remember(tripId) { mutableStateOf(false) }
     // A failed list request is a retryable error, not a missing trip (TV-403).
@@ -92,7 +92,7 @@ internal fun RoadTripDetailPage(
     suspend fun copyText(text: String): Boolean = platformCopyText(text) ||
         runCatching { clipboard.setText(androidx.compose.ui.text.AnnotatedString(text)); true }.getOrDefault(false)
 
-    LaunchedEffect(tripId, attempt) {
+    LaunchedEffect(accountNamespace, tripId, attempt) {
         runCatching { api.list() }.onSuccess { fresh ->
             trips = fresh
             loadError = null
@@ -179,6 +179,7 @@ internal fun RoadTripDetailPage(
                     }
                 }
 
+                io.tripventory.compose.explore.lens.RoadTripLensLink(trip, withTrack)
                 val timingAdvice = remember(trip.id, trip.cityStops, trip.startsOn, trip.endsOn, trip.startedAt, trip.endedAt, stopSummaries) {
                     TripTimingAdvisor.assessDateSpan(
                         places = trip.cityStops.map { TripTimingPlace(it.geoEntityId, it.cityName, stopSummaries[it.geoEntityId]) },

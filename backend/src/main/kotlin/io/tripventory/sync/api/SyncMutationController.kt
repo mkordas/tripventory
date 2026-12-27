@@ -39,6 +39,8 @@ class SyncMutationController(private val sync: SyncMutationService, private val 
                 request.collectionMember,
                 request.wantMutation,
                 request.autoVisitConsent,
+                request.countryMemory,
+                request.manualMarking,
             )
         ) { newActualManualFlight = true }
         val response = ResponseEntity.ok()
@@ -65,4 +67,6 @@ data class SyncMutationRequest(
     val collectionMember: io.tripventory.sync.application.SyncCollectionMemberPayload? = null,
     val wantMutation: io.tripventory.sync.application.SyncWantMutationPayload? = null,
     val autoVisitConsent: io.tripventory.visits.api.AutoVisitConsentEpochRequest? = null,
+    val countryMemory: io.tripventory.intelligence.application.CountryMemoryCommand? = null,
+    val manualMarking: Boolean? = null,
 )

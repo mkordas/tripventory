@@ -9,6 +9,11 @@ source_mode="${5:-head}"
 repo="$REPO"
 [[ "$source_mode" == head || "$source_mode" == merge ]]
 [[ "$pr" =~ ^[0-9]+$ && "$head" =~ ^[0-9a-f]{40}$ && "$digest" =~ ^[0-9a-f]{64}$ ]]
+if [[ -n "${ORIGINAL_PLAN_DIR:-}" || -n "${ORIGINAL_PLAN_DIGEST:-}" ]]; then
+  [[ "$source_mode" == merge && -n "${ORIGINAL_PLAN_DIR:-}" && -n "${ORIGINAL_PLAN_DIGEST:-}" ]]
+  python3 scripts/pr-screenshots.py verify-late-plan --original-dir "$ORIGINAL_PLAN_DIR" \
+    --original-digest "$ORIGINAL_PLAN_DIGEST" --dir "$dir" --digest "$digest"
+fi
 work="$(mktemp -d)"; trap 'rm -rf "$work"' EXIT
 check() {
   local rc=0 current attempt
@@ -55,6 +60,7 @@ if [[ "${SCREENSHOT_RENDER_SUCCEEDED:-false}" != true ]]; then
   check --metadata-only
   gh api -X PATCH "repos/$repo/issues/comments/$(jq -er .id <<<"$existing")" -f body="$body" >/dev/null
   echo "Render or publication failed; no partial evidence published."
+  if [[ "${SCREENSHOT_TERMINAL_FAILURE:-false}" == true ]]; then exit 1; fi
   exit 0
 fi
 check

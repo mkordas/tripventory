@@ -66,7 +66,7 @@ class FlightPotentialIntegrationTest {
         val beforeFirst = Instant.now()
         val first = potential.evaluate(userId, planned)
         val betweenEvaluations = Instant.now()
-        val second = potential.evaluate(userId, planned)
+        val second = potential.evaluateSelection(userId, listOf(planned, planned))
         val afterSecond = Instant.now()
 
         // The briefing timestamp describes the current read, not the underlying saved plan.
@@ -110,6 +110,29 @@ class FlightPotentialIntegrationTest {
 
         assertTrue(result.variants.single().airports.none { it.airportId == arrivingOriginAirport.toString() })
         assertEquals(listOf(arriving, onward).sorted(), activeFlightIds().sorted())
+    }
+
+    @Test
+    fun `a changed deleted or foreign member invalidates the entire selection without mutating history`() {
+        val first = create(userId, FlightStatus.PLANNED, "LH101")
+        val second = requireNotNull(flights.create(userId, ManualFlightCommand(
+            UUID.randomUUID(), "AF102", "CDG", "KRK",
+            ManualFlightMoment("2030-01-02T15:40"), ManualFlightMoment("2030-01-02T17:50"), FlightStatus.PLANNED,
+        )).activity).id
+        val foreign = create(otherUserId, FlightStatus.PLANNED, "LH103")
+        val ids = listOf(first, second)
+        val versions = ids.associateWith(::rowVersion)
+        val actual = footprint.footprint(userId)
+        val preview = potential.evaluateSelection(userId, ids, versions)
+        assertEquals(3, preview.variants.single().airports.size)
+        assertEquals(versions, ids.associateWith(::rowVersion))
+        assertEquals(actual, footprint.footprint(userId))
+        assertEquals(ids.sorted(), activeFlightIds().sorted())
+        assertThrows(NotFoundException::class.java) { potential.evaluateSelection(userId, ids + foreign) }
+        jdbc.update("UPDATE activity SET row_version = row_version + 1 WHERE id = ?", second)
+        assertThrows(ConflictException::class.java) { potential.evaluateSelection(userId, ids, versions) }
+        jdbc.update("UPDATE activity SET status = 'SOFT_DELETED', deleted_at = now() WHERE id = ?", second)
+        assertThrows(NotFoundException::class.java) { potential.evaluateSelection(userId, ids) }
     }
 
     private fun create(owner: UUID, status: FlightStatus, number: String): UUID {
