@@ -26,7 +26,14 @@ class AchievementsRootWebE2ETest : WebE2ESupport() {
         captureEvidence("achievements-airlines-phone", stable = true)
         verifyTravelPatternCabinet(touch = true)
         captureEvidence("achievements-patterns-phone", stable = true)
-        verifyAircraftCabinet(touch = true, capture50 = { captureEvidence("achievements-cabin-50-phone", stable = true) }, capture5 = { captureEvidence("achievements-cabin-5-phone", stable = true) }, captureDetail50 = { captureEvidence("achievements-cabin-detail-50-phone", stable = true) })
+        verifyAircraftCabinet(
+            touch = true,
+            capture50 = { captureEvidence("achievements-cabin-50-phone", stable = true) },
+            capture5 = { captureEvidence("achievements-cabin-5-phone", stable = true) },
+            captureDetail50 = { captureEvidence("achievements-cabin-detail-50-phone", stable = true) },
+            captureMaker = { captureEvidence("achievements-airbus-phone", stable = true) },
+            captureMakerDetail = { captureEvidence("achievements-boeing-detail-phone", stable = true) },
+        )
         assertTrue(blockedTrophies.isEmpty(), "Trophy artwork must never require network: ${blockedTrophies.size} requests")
     }
 
@@ -40,7 +47,14 @@ class AchievementsRootWebE2ETest : WebE2ESupport() {
         captureEvidence("achievements-airlines-wide", stable = true)
         verifyTravelPatternCabinet(touch = false)
         captureEvidence("achievements-patterns-wide", stable = true)
-        verifyAircraftCabinet(touch = false, capture50 = { captureEvidence("achievements-cabin-50-wide", stable = true) }, capture5 = { captureEvidence("achievements-cabin-5-wide", stable = true) }, captureDetail50 = { captureEvidence("achievements-cabin-detail-50-wide", stable = true) })
+        verifyAircraftCabinet(
+            touch = false,
+            capture50 = { captureEvidence("achievements-cabin-50-wide", stable = true) },
+            capture5 = { captureEvidence("achievements-cabin-5-wide", stable = true) },
+            captureDetail50 = { captureEvidence("achievements-cabin-detail-50-wide", stable = true) },
+            captureMaker = { captureEvidence("achievements-airbus-wide", stable = true) },
+            captureMakerDetail = { captureEvidence("achievements-boeing-detail-wide", stable = true) },
+        )
         assertTrue(blockedTrophies.isEmpty(), "Trophy artwork must never require network: ${blockedTrophies.size} requests")
     }
 
@@ -84,7 +98,14 @@ class AchievementsRootWebE2ETest : WebE2ESupport() {
         }
     }
 
-    private fun verifyAircraftCabinet(touch: Boolean, capture50: () -> Unit, capture5: () -> Unit, captureDetail50: () -> Unit) {
+    private fun verifyAircraftCabinet(
+        touch: Boolean,
+        capture50: () -> Unit,
+        capture5: () -> Unit,
+        captureDetail50: () -> Unit,
+        captureMaker: () -> Unit,
+        captureMakerDetail: () -> Unit,
+    ) {
         val cabinet = page.locator("#trophy-cabinet")
         val clear = cabinet.locator("#cabinet-clear")
         if (touch) clear.tapComposeInMainList() else clear.clickComposeInMainList()
@@ -106,11 +127,15 @@ class AchievementsRootWebE2ETest : WebE2ESupport() {
             card.scrollComposeInMainList(browserBottomInset = inset, minimumStableMillis = 350L)
             assertThat(card).containsText(title)
             assertThat(cabinet.locator("#trophy-art-$family")).isVisible()
-            if (family == "cabin_under_50" || family == "cabin_under_5") {
+            if (family in setOf("cabin_under_50", "cabin_under_5", "first_airbus")) {
                 val bounds = checkNotNull(card.boundingBox())
                 val list = checkNotNull(page.locator("#main-scroll-list").boundingBox())
                 check(bounds.y >= list.y && bounds.y + bounds.height <= minOf(list.y + list.height, nav?.y ?: Double.MAX_VALUE))
-                if (family == "cabin_under_50") capture50() else capture5()
+                when (family) {
+                    "first_airbus" -> captureMaker()
+                    "cabin_under_50" -> capture50()
+                    else -> capture5()
+                }
             }
             val action = card.locator("[id^='trophy-open-']")
             assertThat(action).hasAttribute("role", "button")
@@ -122,11 +147,11 @@ class AchievementsRootWebE2ETest : WebE2ESupport() {
             val how = dialog.locator("#trophy-detail-how")
             assertThat(how).containsText(requirement)
             assertThat(how).isVisible()
-            if (family == "cabin_under_50") {
+            if (family == "cabin_under_50" || family == "first_boeing") {
                 val howBounds = checkNotNull(how.boundingBox())
                 val dialogBounds = checkNotNull(dialog.boundingBox())
                 check(howBounds.y >= dialogBounds.y && howBounds.y + howBounds.height <= dialogBounds.y + dialogBounds.height)
-                captureDetail50()
+                if (family == "first_boeing") captureMakerDetail() else captureDetail50()
             }
             val close = dialog.locator("#trophy-detail-close")
             if (touch) close.tapCompose(bottomInset = 0.0) else close.clickCompose(requireWholeBounds = true)
