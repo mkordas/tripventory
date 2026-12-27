@@ -58,6 +58,11 @@ class BoardingPassImportLayoutJvmTest {
 
     private val airports = listOf(airport("KRK", "Kraków"), airport("WAW", "Warszawa"), airport("LIS", "Lisboa")).associateBy { it.iataCode }
 
+    private val ciEvidenceFrames = setOf(
+        "conflict-phone", "ready-phone", "editing-phone",
+        "hub-conflict-phone", "hub-ready-phone", "hub-conflict-wide", "hub-ready-wide",
+    )
+
     private inner class Screen(
         adapter: BoardingPassAdapter?, code: String = "en", private val width: Int = 390, height: Int = 2600, font: Float = 1f,
         private val hub: TravelDataApi? = null,
@@ -130,9 +135,17 @@ class BoardingPassImportLayoutJvmTest {
                     (0 until text.lineCount).any { text.getLineRight(it) - text.getLineLeft(it) > text.size.width + 1f }
                 assertFalse(clipped, "$name: clipped ${text.layoutInput.text} at ${text.size}")
             }
-            System.getenv("BOARDING_PASS_RENDER_DIR")?.takeIf(String::isNotBlank)?.let { dir ->
+            // The existing JVM reports artifact retains a small, explicitly synthetic
+            // visual evidence set. Keep the optional local directory for all layout frames.
+            val output = System.getenv("BOARDING_PASS_RENDER_DIR")?.takeIf(String::isNotBlank)?.let(::File)
+                ?: if (name in ciEvidenceFrames && System.getenv("GITHUB_ACTIONS") == "true") {
+                    System.getenv("GITHUB_WORKSPACE")?.takeIf(String::isNotBlank)?.let {
+                        File(it, "composeApp/build/reports/tests/boarding-pass-evidence")
+                    }
+                } else null
+            output?.let { dir ->
                 scene.render(time).use { image ->
-                    File(dir).apply { mkdirs() }.resolve("$name.png").writeBytes(assertNotNull(image.encodeToData(EncodedImageFormat.PNG)).bytes)
+                    dir.apply { mkdirs() }.resolve("$name.png").writeBytes(assertNotNull(image.encodeToData(EncodedImageFormat.PNG)).bytes)
                 }
             }
         }
@@ -250,6 +263,35 @@ class BoardingPassImportLayoutJvmTest {
             screen.tap("boarding-pass-continue")
             assertEquals(listOf<Pair<String, Any?>>("previewFlightCsv" to "Date,From,To,Flight_Number\n2025-03-14,KRK,WAW,LO3912\n"), calls)
             assertNotNull(screen.find("boarding-pass-choose"))
+        }
+    }
+
+    @Test
+    fun syntheticConflictAndConfirmedReviewInsideImportHub() {
+        for ((name, width) in listOf("phone" to 390, "wide" to 1280)) {
+            val fake = FakeCapture()
+            val calls = mutableListOf<Pair<String, Any?>>()
+            // Full-content JVM scenes: inspect the real import hub and review
+            // together, without claiming native device or normal Web viewport proof.
+            Screen(fake, width = width, hub = recordingApi(calls)).use { screen ->
+                screen.tap("boarding-pass-choose")
+                fake.finish(barcode(PassFields("KRK", "WAW", "LO3912", 73), passenger = PassengerHint.MATCH),
+                    PassFields("KRK", "LIS", "LO3912"))
+                screen.settle()
+                assertNotNull(screen.find("boarding-pass-review"))
+                assertNotNull(screen.find("boarding-pass-leg-0-to-conflict"))
+                assertFalse(screen.enabled("boarding-pass-continue"))
+                assertTrue(calls.isEmpty())
+                screen.check("hub-conflict-$name")
+                screen.tap("boarding-pass-passenger")
+                screen.tap("boarding-pass-leg-0-to-printed")
+                screen.year(0, 2025)
+                screen.tap("boarding-pass-leg-0-flown")
+                assertTrue(screen.enabled("boarding-pass-continue"))
+                assertNull(screen.find("boarding-pass-leg-0-to-conflict"))
+                assertTrue(calls.isEmpty(), "Visual proof must not send anything")
+                screen.check("hub-ready-$name")
+            }
         }
     }
 
