@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:1138": {
+      "owner": "dot-d1804-boarding-budget",
+      "expectedHead": "9af6cfa0891db9bcba5daab8339be2dca4fa1066",
+      "baseHead": "f6810e7f903db758cf60e89588e717e30bcaee89",
+      "leaseUntil": "2026-12-27T17:08:29.298Z"
+    }
+  }
 }
