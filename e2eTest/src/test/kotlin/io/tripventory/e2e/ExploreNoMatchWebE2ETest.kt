@@ -118,19 +118,30 @@ class ExploreNoMatchWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#explore-filter-bar")).isHidden()
         assertThat(page.locator("#explore-compact-filter-summary")).containsText("France")
         page.fillCompose("Search countries, cities, sights or airports", "no match xvzz0")
-        // Assert the exact user-visible message, which Web Compose exports as
-        // text even when the generic EmptyState test-tag is not exported.
-        val empty = page.getByText("No places match these filters", com.microsoft.playwright.Page.GetByTextOptions().setExact(true))
+        // The actual painted status exposes its identical localized copy through
+        // one live accessibility node, rather than relying on canvas text mirroring.
+        val empty = page.locator("#explore-place-list #screen-state-empty")
         assertThat(empty).isVisible()
+        assertThat(empty).hasAttribute("aria-label", "No places match these filters")
         assertThat(page.locator("[id^='explore-result-']")).hasCount(0)
         val clear = page.locator("#explore-empty-clear-filters")
         assertThat(clear).isVisible()
-        assertThat(page.locator("#explore-empty-search-everywhere")).isVisible()
+        val everywhere = page.locator("#explore-empty-search-everywhere")
+        assertThat(everywhere).isVisible()
         assertThat(clear).containsText("Clear filters")
-        clear.scrollComposeInMainList(verticalInset = 24.0)
+        assertThat(everywhere).containsText("Search everywhere")
+        clear.scrollComposeInMainList(verticalInset = 24.0, minimumStableMillis = 350L)
+        val nav = checkNotNull(page.locator("#navigation-explore").boundingBox())
+        val viewport = checkNotNull(page.viewportSize())
+        for (control in listOf(empty, clear, everywhere)) {
+            val frame = checkNotNull(control.boundingBox())
+            assertTrue(frame.x >= 0 && frame.y >= 0 && frame.x + frame.width <= viewport.width + 1.0 &&
+                frame.y + frame.height <= nav.y + 1.0, "Empty state message and recovery controls must fit above navigation")
+        }
         captureEvidence("explore-filter-no-match-phone")
-        clear.clickComposeInMainList()
+        clear.clickComposeInMainList(minimumStableMillis = 350L)
         assertThat(clear).hasCount(0)
+        assertThat(everywhere).hasCount(0)
         assertThat(empty).hasCount(0)
         page.locator("[id^='explore-result-']").first().waitFor()
     }

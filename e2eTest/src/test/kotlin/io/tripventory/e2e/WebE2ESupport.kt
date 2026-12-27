@@ -615,8 +615,9 @@ abstract class WebE2ESupport {
         // The collections widget precedes the ledger. A disclosure can grow while
         // earlier cards hydrate, moving its search above the current viewport.
         // Reacquire from the real current geometry, not an always-downward wheel.
-        fun reveal(opened: Boolean) {
+        fun reveal(opened: Boolean): com.microsoft.playwright.options.BoundingBox? {
             fun ready() = contentMounted() || (!opened && toggle.count() == 1)
+            val frameClosedCollections = !opened && !countries
             val deadline = System.nanoTime() + Duration.ofSeconds(30).toNanos()
             // These are direction witnesses, not action targets. A lazy semantic node
             // can disappear between count and bounds; never wait a fresh 30s for it.
@@ -647,7 +648,7 @@ abstract class WebE2ESupport {
                 }
             }
             while (System.nanoTime() < deadline) {
-                if (!opened && ready()) return
+                if (!opened && ready() && (!frameClosedCollections || contentMounted())) return null
                 if (!opened && entry.count() == 1) {
                     dismissFirstAtlasForEmptyAccount()
                     continue
@@ -663,13 +664,28 @@ abstract class WebE2ESupport {
                 check(step > 0) { "Overview list is not measurable" }
                 // Keep discovery and framing in the same bounded loop. A mounted search
                 // can detach again before the generic framing helper obtains its bounds.
-                val target = if (opened && contentMounted()) witness(content) else null
+                val target = if (opened && contentMounted()) witness(content)
+                    else if (frameClosedCollections) witness(toggle) else null
                 val top = viewport.y + 8.0
-                val bottom = viewport.y + viewport.height - 8.0
-                if (target != null && target.width > 0 && target.height > 0 &&
+                val nav = if (frameClosedCollections) witness(locator("#main-bottom-navigation")) else null
+                val bottom = minOf(viewport.y + viewport.height - 8.0, nav?.let { it.y - 8.0 } ?: Double.POSITIVE_INFINITY)
+                // Compose may report a retained offscreen disclosure at y == viewport.y.
+                // A real Collections heading follows the Overview header and stats card.
+                // If either predecessor is still in view below the reported heading, the
+                // stale box is not a click target: make forward progress with the real wheel.
+                val beforeCollections = frameClosedCollections &&
+                    listOf("#global-header", "#overview-stats", "#overview-band-rarity-vault", "#unvisited-airports")
+                        .mapNotNull { witness(locator(it)) }.any { earlier ->
+                            earlier.y < viewport.y + viewport.height && earlier.y + earlier.height > viewport.y &&
+                                (target == null || earlier.y + earlier.height > target.y + 1.0)
+                        }
+                if (target != null && target.width > 0 && target.height > 0 && !beforeCollections &&
                     target.y >= top && target.y + target.height <= bottom &&
                     target.x + target.width / 2.0 >= viewport.x &&
-                    target.x + target.width / 2.0 < viewport.x + viewport.width
+                    target.x + target.width / 2.0 < viewport.x + viewport.width &&
+                    (!frameClosedCollections || (target.height >= 40.0 && target.x >= maxOf(0.0, viewport.x) &&
+                        target.x + target.width <= minOf(requireNotNull(viewportSize()).width.toDouble(), viewport.x + viewport.width) &&
+                        target.y >= 0.0 && target.y + target.height <= requireNotNull(viewportSize()).height))
                 ) {
                     if (unchanged(stableTarget, target) && unchanged(stableViewport, viewport)) {
                         stableFrames++
@@ -680,8 +696,9 @@ abstract class WebE2ESupport {
                         stableSinceNs = System.nanoTime()
                     }
                     if (stableFrames >= 3 && System.nanoTime() - stableSinceNs >= 350_000_000L &&
-                        System.nanoTime() < deadline && contentMounted() && content.isVisible && url().endsWith("#/overview")
-                    ) return
+                        System.nanoTime() < deadline && url().endsWith("#/overview") &&
+                        (if (frameClosedCollections) toggle.isVisible && toggle.isEnabled() else contentMounted() && content.isVisible)
+                    ) return target
                     evaluate("() => new Promise(r => requestAnimationFrame(r))")
                     continue
                 }
@@ -692,7 +709,7 @@ abstract class WebE2ESupport {
                 val ledgerBounds = witness(ledger) ?: witness(ledgerLoading)
                 val ledgerInView = ledgerBounds != null && ledgerBounds.y < viewport.y + viewport.height &&
                     ledgerBounds.y + ledgerBounds.height > viewport.y
-                val delta = if (target != null) {
+                val delta = if (beforeCollections) step else if (target != null) {
                     (target.y + target.height / 2.0 - (top + bottom) / 2.0).coerceIn(-step, step)
                 } else if (trigger != null) {
                     // The newly disclosed content starts immediately after this button.
@@ -711,7 +728,7 @@ abstract class WebE2ESupport {
                     waitForCondition({
                         if (target == null) ready() || (!opened && entry.count() == 1)
                         else {
-                            val current = witness(content)
+                            val current = witness(if (frameClosedCollections) toggle else content)
                             current == null || !unchanged(target, current)
                         }
                     }, Page.WaitForConditionOptions().setTimeout(minOf(1000.0, remainingMs)))
@@ -721,13 +738,18 @@ abstract class WebE2ESupport {
             }
             error("Overview disclosure ${if (opened) "content did not settle visibly" else "button did not mount"}")
         }
-        reveal(opened = false)
+        val framedToggle = reveal(opened = false)
         if (!contentMounted()) {
-            // The first row can be flush with the list edge. Require its entire
-            // 40 dp target and a stable center before the single physical click.
-            val box = toggle.settleInMainList(verticalInset = 0.0, minimumStableMillis = 350L, minimumTargetHeight = 40.0)
-            check(toggle.isEnabled()) { "Overview disclosure is disabled: $toggle" }
-            mouse().click(box.x + box.width / 2.0, box.y + box.height / 2.0)
+            if (countries) {
+                // Preserve the author's country disclosure framing and minimum complete target.
+                val box = toggle.settleInMainList(verticalInset = 0.0, minimumStableMillis = 350L, minimumTargetHeight = 40.0)
+                check(toggle.isEnabled()) { "Overview disclosure is disabled: $toggle" }
+                mouse().click(box.x + box.width / 2.0, box.y + box.height / 2.0)
+            } else {
+                val box = checkNotNull(framedToggle) { "Overview collections disclosure did not frame" }
+                check(toggle.isEnabled() && toggle.isVisible) { "Overview collections disclosure is not actionable" }
+                mouse().click(box.x + box.width / 2.0, box.y + box.height / 2.0)
+            }
         }
         // Exactly one physical disclosure click; never toggle again or DOM-click.
         reveal(opened = true)

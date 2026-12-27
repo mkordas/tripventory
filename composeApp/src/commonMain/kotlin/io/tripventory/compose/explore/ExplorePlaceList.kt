@@ -41,7 +41,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.testTag as semanticsTestTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -230,13 +234,23 @@ internal fun ExplorePlaceList(
                             )
                         }
                     }
-                    EmptyState(
-                        unknown = screenState == ScreenStateKind.UNKNOWN,
-                        message = if (screenState == ScreenStateKind.EMPTY && uiState.hasActiveFilters) {
-                            strings.text(UiTextWorld.EXPLORE_FILTER_NO_MATCH)
-                        } else null,
-                        centered = true,
-                    )
+                    if (screenState == ScreenStateKind.EMPTY && uiState.hasActiveFilters) {
+                        // This changing status must be available to assistive technology even
+                        // when the canvas has no result rows. Paint and announce the same copy once.
+                        val message = strings.text(UiTextWorld.EXPLORE_FILTER_NO_MATCH)
+                        Text(
+                            text = message,
+                            style = MaterialTheme.typography.titleSmall,
+                            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                            modifier = Modifier.fillMaxWidth().padding(4.dp).clearAndSetSemantics {
+                                semanticsTestTag = "screen-state-empty"
+                                contentDescription = message
+                                liveRegion = LiveRegionMode.Polite
+                            },
+                        )
+                    } else {
+                        EmptyState(unknown = screenState == ScreenStateKind.UNKNOWN, centered = true)
+                    }
                     if (catalogue != null && (screenState == ScreenStateKind.EMPTY || uiState.statusFilterPending)) {
                         if (uiState.hasActiveFilters) {
                             androidx.compose.material3.FilledTonalButton(
