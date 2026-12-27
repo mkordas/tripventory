@@ -7,7 +7,6 @@
   ],
   "paths": [
     "composeApp/src/**/RoadTripCountries.kt",
-    "backend/src/**/CountryCatalogService.kt",
-    "scripts/screenshot-views/first-recorded-visit.json"
+    "composeApp/src/**/FlightListItem.kt"
   ]
 }
