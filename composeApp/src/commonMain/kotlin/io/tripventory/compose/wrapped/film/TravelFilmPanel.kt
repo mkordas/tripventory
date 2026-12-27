@@ -112,6 +112,7 @@ import io.tripventory.shared.domain.wrapped.TravelFilmHistory
 import io.tripventory.shared.domain.wrapped.TravelFilmKind
 import io.tripventory.shared.domain.wrapped.TravelFilmLook
 import io.tripventory.shared.domain.wrapped.TravelFilmOutput
+import io.tripventory.shared.domain.wrapped.TravelFilmQuality
 import io.tripventory.shared.domain.wrapped.TravelFilmTheme
 import io.tripventory.shared.domain.wrapped.TravelFilmTimeline
 import kotlin.math.abs
@@ -322,7 +323,8 @@ private fun Player(script: TravelFilmScript, globe: FilmGlobe, history: TravelFi
     val kind = script.film.highlight?.kind
     val story = remember(script, words) { TravelFilmStory.of(script.film, words) }
     val title = "${strings.text(if (kind == null) UiTextTravelFilm.TITLE else travelFilmHighlightLabel(kind))} ${script.film.year}"
-    val summary = if (kind == null) strings.text(UiTextTravelFilm.SUMMARY, script.stats.flights, script.stats.ferries, length)
+    val ground = strings.text(UiTextTravelFilm.SUMMARY_GROUND, script.stats.drives, script.stats.helicopters).takeIf { script.stats.drives + script.stats.helicopters > 0 }
+    val summary = if (kind == null) listOfNotNull(strings.text(UiTextTravelFilm.SUMMARY, script.stats.flights, script.stats.ferries, length), ground).joinToString(" · ")
         else strings.text(UiTextTravelFilm.HIGHLIGHT_SUMMARY, script.stats.flights, length)
     val description = listOfNotNull(title, story.spoken, summary, beat?.let { script.describe(it, words) }).joinToString(". ")
     val windowHeight = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() }
@@ -446,8 +448,8 @@ private fun Export(script: TravelFilmScript, words: TravelFilmWords, choices: Fi
     fun choose(next: TravelFilmOutput) { choices.output = next; result = null }
     WrappedFilterCard {
         WrappedFilterGroup(strings.text(UiTextTravelFilm.EXPORT_QUALITY)) {
-            WrappedChip("1080p", null, !output.ultraHd, "travel-film-1080p") { choose(output.copy(ultraHd = false)) }
-            WrappedChip("4K", null, output.ultraHd, "travel-film-4k") { choose(output.copy(ultraHd = true)) }
+            for ((quality, label) in listOf(TravelFilmQuality.FULL_HD to "1080p", TravelFilmQuality.QUAD_HD to "2K", TravelFilmQuality.ULTRA_HD to "4K"))
+                WrappedChip(label, null, output.quality == quality, "travel-film-${label.lowercase()}") { choose(output.copy(quality = quality)) }
             for (fps in listOf(30, 60)) WrappedChip("$fps fps", null, output.fps == fps, "travel-film-$fps") { choose(output.copy(fps = fps)) }
             WrappedChip(strings.text(UiTextTravelFilm.EXPORT_BLUR), null, output.motionBlur, "travel-film-blur") { choose(output.copy(motionBlur = !output.motionBlur)) }
         }

@@ -246,7 +246,7 @@ internal class TravelFilmPainter(
         if (!timeline.names(beat.leg.to)) return
         drawCode(view, beat.leg.to, timeline.beats.getOrNull(beat.index + 1)?.leg, alpha)
         // Only a year and a month add up kilometres flight by flight; the other stories count something else.
-        val km = beat.leg.distanceKm?.takeIf { kind == null || kind == TravelFilmHighlightKind.PEAK_MONTH }?.let { travelFilmKm(it, beat.leg.distanceEstimated, words.locale) }
+        val km = beat.leg.shownKm?.takeIf { kind == null || kind == TravelFilmHighlightKind.PEAK_MONTH }?.let { travelFilmKm(it, beat.leg.distanceEstimated, words.locale) }
         if (naming && beat.leg.hasRoute) drawPlace(listOfNotNull(beat.leg.to.name, km).joinToString(" · "), alpha)
     }
 

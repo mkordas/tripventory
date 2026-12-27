@@ -93,12 +93,12 @@ internal class TravelFilmScript(val film: TravelFilmData) {
             val from = leg.from.vector()
             val to = leg.to.vector()
             if (from == null || to == null || leg.routeWithheld || (GlobeVector.angle(from, to) < 1e-6 && leg.track.size < 2)) return@map null
-            if (leg.track.size >= 2 && leg.kind == TravelFilmKind.FERRY) return@map GlobeArc.recorded(leg.track.map { GlobeVector.of(it.latitude, it.longitude) })
+            if (leg.track.size >= 2 && leg.kind != TravelFilmKind.FLIGHT) return@map GlobeArc.recorded(leg.track.map { GlobeVector.of(it.latitude, it.longitude) })
             val repeat = seen.getOrElse(setOf(from, to)) { 0 }
             seen[setOf(from, to)] = repeat + 1
             val lift = 1 + 0.16 * (repeat % 5)
             if (leg.track.size >= 2) GlobeArc.along(leg.track.map { GlobeVector.of(it.latitude, it.longitude) }, lift)
-            else GlobeArc.between(from, to, lift, dashed = leg.kind == TravelFilmKind.FERRY)
+            else GlobeArc.between(from, to, if (leg.kind == TravelFilmKind.CAR) 0.0 else lift, dashed = leg.kind.onSurface)
         }
     }
 
@@ -108,7 +108,7 @@ internal class TravelFilmScript(val film: TravelFilmData) {
             val first = timeline.beats.firstOrNull() ?: return GlobeFilmLayer(emptyList())
             val lead = ((micros - (first.startMicros - 300_000)) / 300_000f).coerceIn(0f, 1f)
             return GlobeFilmLayer(emptyList(), nodes = if (lead > 0f) lights.take(nodesAtStart[0]) else emptyList(),
-                traveller = traveller(first, 0.0, lead).takeUnless { reduced })
+                traveller = traveller(first, 0.0, lead)?.turning(micros).takeUnless { reduced })
         }
         // Reduced motion shows every journey complete at once, without a moving vehicle or opening rings.
         val travelling = micros < beat.endMicros && !reduced
@@ -119,7 +119,7 @@ internal class TravelFilmScript(val film: TravelFilmData) {
             progress = TravelFilmCamera.progress(beat, micros),
             nodes = lights.subList(0, if (travelling) nodesAtStart[beat.index] else nodesAtEnd[beat.index]),
             pulses = if (reduced) emptyList() else pulses(beat, micros),
-            traveller = if (reduced) null else travellerAt(beat, micros),
+            traveller = if (reduced) null else travellerAt(beat, micros)?.turning(micros),
             seconds = if (reduced) null else micros / 1e6,
         )
     }
@@ -136,9 +136,17 @@ internal class TravelFilmScript(val film: TravelFilmData) {
 
     private fun traveller(beat: TravelFilmBeat, progress: Double, alpha: Float): GlobeTraveller? {
         val arc = arcs[beat.index] ?: return null
-        val kind = if (beat.leg.kind == TravelFilmKind.FERRY) GlobeTravellerKind.SHIP else GlobeTravellerKind.PLANE
-        return GlobeTraveller(arc.at(progress), arc.direction(progress), kind, alpha)
+        val kind = when (beat.leg.kind) {
+            TravelFilmKind.FLIGHT -> GlobeTravellerKind.PLANE
+            TravelFilmKind.FERRY -> GlobeTravellerKind.SHIP
+            TravelFilmKind.CAR -> GlobeTravellerKind.CAR
+            TravelFilmKind.HELICOPTER -> GlobeTravellerKind.HELICOPTER
+        }
+        return GlobeTraveller(arc.at(progress), arc.direction(progress), kind, alpha, route = arc.angle)
     }
+
+    /** The rotor depends only on the moment, so the preview and the file show the same blades. */
+    private fun GlobeTraveller.turning(micros: Long) = if (kind == GlobeTravellerKind.HELICOPTER) copy(rotor = (micros / 1e6 * ROTOR_TURNS % 1.0 * 2 * PI).toFloat()) else this
 
     private fun travellerAt(beat: TravelFilmBeat, micros: Long): GlobeTraveller? {
         if (micros < beat.endMicros) return traveller(beat, TravelFilmCamera.progress(beat, micros), 1f)
@@ -184,9 +192,9 @@ internal class TravelFilmScript(val film: TravelFilmData) {
     fun describe(beat: TravelFilmBeat, words: TravelFilmWords): String {
         val leg = beat.leg
         fun name(p: TravelFilmPoint) = listOfNotNull(p.name, words.country(p)).joinToString(", ").ifEmpty { "?" }
-        val distance = leg.distanceKm?.let { travelFilmKm(it, leg.distanceEstimated, words.locale) } ?: words.text(UiTextTravelFilm.DISTANCE_UNKNOWN)
+        val distance = leg.shownKm?.let { travelFilmKm(it, leg.distanceEstimated, words.locale) } ?: words.text(UiTextTravelFilm.DISTANCE_UNKNOWN).takeIf { leg.distanceKm == null }
         return listOfNotNull("${beat.index + 1}/${film.legs.size}", "${name(leg.from)} – ${name(leg.to)}", distance,
-            words.text(UiTextTravelFilm.ROUTE_ESTIMATED).takeIf { leg.kind == TravelFilmKind.FERRY && leg.hasRoute && leg.track.size < 2 },
+            words.text(UiTextTravelFilm.ROUTE_ESTIMATED).takeIf { leg.kind != TravelFilmKind.FLIGHT && leg.hasRoute && leg.track.size < 2 },
             words.noRoute(leg)).joinToString(" · ")
     }
 
@@ -248,6 +256,7 @@ internal class TravelFilmScript(val film: TravelFilmData) {
     val closeUp: GlobeVector? get() = camera.finalePose.takeIf { it.range < 1.0 }?.target
 
     private companion object {
+        const val ROTOR_TURNS = 2.3
         const val PULSE_MICROS = 480_000f
         /** About three kilometres. */
         const val SAME_PLACE = 0.0005

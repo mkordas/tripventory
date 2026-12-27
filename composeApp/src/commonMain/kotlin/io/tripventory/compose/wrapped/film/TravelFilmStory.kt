@@ -33,7 +33,7 @@ internal class TravelFilmStory private constructor(
     val hero: String,
     /** The answer is a great-circle figure. */
     val approximate: Boolean = false,
-    /** What the answer counts, then what it means. Never more than three lines. */
+    /** What the answer counts, then what it means. Never more than four lines. */
     val lines: List<String>,
     /** Airport codes set as a block of type. */
     val codes: List<String> = emptyList(),
@@ -98,6 +98,8 @@ internal class TravelFilmStory private constructor(
             fun counted(n: Int, noun: String) = if (n == 0) null else "${number(n, words)} ${words.count(noun, n)}"
             val flights = counted(stats.flights, UiTextTravelFilm.STAT_FLIGHTS)
             val ferries = counted(stats.ferries, UiTextTravelFilm.STAT_FERRIES)
+            val drives = counted(stats.drives, UiTextTravelFilm.STAT_DRIVES)
+            val helicopters = counted(stats.helicopters, UiTextTravelFilm.STAT_HELICOPTERS)
             val places = counted(stats.routePlaces, UiTextTravelFilm.STAT_PLACES)
             val sea = stats.sea?.let { "${travelFilmKm(it.km, it.estimated, words.locale)} ${words.text(UiTextTravelFilm.STAT_SEA)}" }
             val main = stats.air ?: stats.sea
@@ -109,8 +111,12 @@ internal class TravelFilmStory private constructor(
                 headline = title,
                 hero = main?.let { number(it.km, words) } ?: number(film.legs.size, words),
                 approximate = main?.estimated == true,
-                lines = if (main == null) listOfNotNull(if (stats.ferries == 0) words.count(UiTextTravelFilm.STAT_FLIGHTS, stats.flights) else join(flights, ferries), places)
-                    else listOfNotNull("km ${words.text(if (byAir) UiTextTravelFilm.STAT_AIR else UiTextTravelFilm.STAT_SEA)}", join(flights, ferries, sea.takeIf { byAir }), meaning ?: places),
+                lines = if (main == null) {
+                    val only = listOf(stats.flights to UiTextTravelFilm.STAT_FLIGHTS, stats.ferries to UiTextTravelFilm.STAT_FERRIES,
+                        stats.drives to UiTextTravelFilm.STAT_DRIVES, stats.helicopters to UiTextTravelFilm.STAT_HELICOPTERS).filter { it.first > 0 }.singleOrNull()
+                    listOfNotNull(only?.let { (n, noun) -> words.count(noun, n) } ?: join(flights, ferries, drives, helicopters), places)
+                } else listOfNotNull("km ${words.text(if (byAir) UiTextTravelFilm.STAT_AIR else UiTextTravelFilm.STAT_SEA)}", join(flights, ferries, sea.takeIf { byAir }),
+                    join(drives, helicopters), meaning ?: places),
             )
         }
 

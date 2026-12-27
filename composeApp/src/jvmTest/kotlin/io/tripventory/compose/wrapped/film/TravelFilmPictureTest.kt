@@ -10,6 +10,8 @@ import io.tripventory.shared.domain.wrapped.TravelFilmOutput
 import io.tripventory.shared.domain.wrapped.TravelFilmPoint
 import io.tripventory.shared.domain.wrapped.TravelFilmTimeline
 import kotlin.math.abs
+import io.tripventory.compose.globe.GlobeTravellerKind
+import io.tripventory.shared.domain.wrapped.TravelFilmTiming
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
@@ -105,6 +107,21 @@ class TravelFilmPictureTest {
     }
 
     @Test
+    fun everyJourneyHasItsOwnVehicleAndLine() {
+        val film = TravelFilmData(2026, listOf(fixture.flight(fixture.KRK, fixture.FRA), fixture.drive(fixture.KRK, fixture.WAW), fixture.helicopter(fixture.WLG, fixture.PCN), fixture.ferry(fixture.PCN, fixture.WLG)))
+        val script = TravelFilmScript(film)
+        fun layer(i: Int) = script.timeline.beats[i].let { script.layerAt((it.startMicros + it.endMicros) / 2, reduced = false) }
+        assertEquals(listOf(GlobeTravellerKind.PLANE, GlobeTravellerKind.CAR, GlobeTravellerKind.HELICOPTER, GlobeTravellerKind.SHIP), film.legs.indices.map { layer(it).traveller?.kind })
+        // On the road and at sea the line stays on the ground and says by its dashes that only the ends are known.
+        assertEquals(listOf(false, true, false, true), film.legs.indices.map { layer(it).active?.dashed })
+        assertTrue(checkNotNull(layer(1).active).points.all { it.length < 1.002 } && checkNotNull(layer(2).active).points.any { it.length > 1.0015001 })
+        val (first, second) = script.timeline.beats[2].let { listOf(it.startMicros + 200_000, it.startMicros + 300_000) }.map { checkNotNull(script.layerAt(it, reduced = false).traveller).rotor }
+        assertTrue(first != second, "The rotor turns.")
+        val times = script.timeline.beats.map { it.endMicros - it.startMicros }
+        assertEquals(times[3] * TravelFilmTiming.HELICOPTER_TIMES, times[2])
+    }
+
+    @Test
     fun aFrameDependsOnlyOnItsMoment() {
         val film = TravelFilmData(2026, listOf(fixture.flight(fixture.KRK, fixture.FRA), fixture.recordedFerry))
         val blurred = TravelFilmOutput()
@@ -147,6 +164,7 @@ class TravelFilmPictureTest {
         val films = mapOf(
             "one leg" to listOf(fixture.flight(fixture.KRK, fixture.FRA)),
             "ferries" to listOf(fixture.ferry(fixture.WLG, fixture.PCN), fixture.recordedFerry),
+            "drives and helicopters" to listOf(fixture.drive(fixture.KRK, fixture.WAW), fixture.helicopter(fixture.WLG, fixture.PCN)),
             "nothing known" to listOf(fixture.flight(unknown, unknown)),
             "same airport" to listOf(fixture.flight(fixture.KRK, fixture.KRK)),
             "a very full year" to List(400) { if (it % 2 == 0) fixture.flight(fixture.KRK, fixture.FRA) else fixture.flight(fixture.FRA, fixture.KRK) },

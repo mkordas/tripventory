@@ -18,10 +18,14 @@ import kotlin.time.Instant
 
 /**
  * Turns the user's own cached records into the legs of a film. Qualification matches the Wrapped video figures: completed and
- * diverted flights (timed or date-only, one per record identifier) and completed ferry trips. Repeated routes stay separate legs.
+ * diverted flights (timed or date-only, one per record identifier) and completed trips by ferry, car and helicopter. Repeated routes stay separate legs.
  */
 object TravelFilmPlanner {
-    private const val FERRY = "FERRY"
+    /**
+     * Stored names of the travel modes that a film can show. HELICOPTER is read by its name, so a trip saved by a newer version
+     * is not lost. Every other mode stays out: a wrong vehicle would be a wrong story.
+     */
+    private val MODES = mapOf("FERRY" to TravelFilmKind.FERRY, "CAR" to TravelFilmKind.CAR, "HELICOPTER" to TravelFilmKind.HELICOPTER)
 
     /** A null list means that this source has never been read on the device; it is reported, not treated as empty. */
     fun plan(
@@ -99,9 +103,10 @@ object TravelFilmPlanner {
                 item.originIata, if (item.status == "DIVERTED") item.actualDestinationIata else item.destinationIata, dateOnlyOperator(item))
         }
         records += flights.values
-        for (trip in trips.orEmpty().distinctBy { it.id }) if (trip.status == "COMPLETED" && trip.travelMode == FERRY) {
-            val order = ferryOrder(trip)
-            if (order == null) undated++ else records += Record(order, emptyList(), ferryLegs(trip, places))
+        for (trip in trips.orEmpty().distinctBy { it.id }) if (trip.status == "COMPLETED") {
+            val legs = tripLegs(MODES[trip.travelMode] ?: continue, trip, places).ifEmpty { null } ?: continue
+            val order = tripOrder(trip)
+            if (order == null) undated++ else records += Record(order, emptyList(), legs)
         }
         val flown = HashMap<Int, List<TravelFilmFlight>>()
         val films = records.groupBy { it.order.from.year }.filterKeys { it in 1900..2100 }.mapValues { (year, group) ->
@@ -153,7 +158,7 @@ object TravelFilmPlanner {
     private fun instant(text: String): Instant? = runCatching { Instant.parse(text) }.getOrNull()
     private fun start(day: LocalDate): Instant = Instant.fromEpochSeconds(day.toEpochDays() * 86_400L)
 
-    private fun ferryOrder(trip: RoadTripDto): Order? {
+    private fun tripOrder(trip: RoadTripDto): Order? {
         val zone = trip.timeZoneId?.let { runCatching { TimeZone.of(it) }.getOrNull() }
         val day = day(trip.startsOn) ?: day(trip.startedAt) ?: return null
         val time = trip.startTime?.let { t -> runCatching { LocalDateTime.parse("${day}T${t.take(5)}") }.getOrNull() }
@@ -161,14 +166,16 @@ object TravelFilmPlanner {
         return Order(at ?: start(day), day, day, at != null, trip.createdAt, trip.id)
     }
 
-    private fun ferryLegs(trip: RoadTripDto, places: Places): List<TravelFilmLeg> {
+    /** A crossing with an unknown port is still a crossing; a drive or helicopter ride without two places has no leg to show. */
+    private fun tripLegs(kind: TravelFilmKind, trip: RoadTripDto, places: Places): List<TravelFilmLeg> {
         val stops = trip.cityStops.sortedBy { it.ordinal }.map(places::stop)
         val recorded = trip.trackPoints.sortedBy { it.sequenceNo }
             .filter { it.latitude.isFinite() && it.longitude.isFinite() && it.latitude in -90.0..90.0 && it.longitude in -180.0..180.0 }
             .map { TravelFilmTrackPoint(it.latitude, it.longitude) }.let(::thin)
         val measured = trip.distanceKm?.takeIf { it.isFinite() && it >= 0 && trip.distanceMethodology == RoadTripDistanceMethodology.GPS_TRACK }
         if (stops.size <= 2) {
-            // One crossing: the recording, when there is one, describes exactly this leg.
+            if (kind != TravelFilmKind.FERRY && stops.size < 2 && recorded.size < 2) return emptyList()
+            // One way: the recording, when there is one, describes exactly this leg.
             val track = recorded.takeIf { it.size >= 2 }.orEmpty()
             fun end(stop: TravelFilmPoint?, at: TravelFilmTrackPoint?): TravelFilmPoint {
                 val known = stop ?: TravelFilmPoint.UNKNOWN
@@ -176,10 +183,10 @@ object TravelFilmPlanner {
             }
             val from = end(stops.getOrNull(0), track.firstOrNull())
             val to = end(stops.getOrNull(1), track.lastOrNull())
-            return listOf(TravelFilmLeg(TravelFilmKind.FERRY, from, to, measured ?: estimate(from, to), measured == null, track))
+            return listOf(TravelFilmLeg(kind, from, to, measured ?: estimate(from, to), measured == null, track))
         }
-        // The recording covers the whole trip, so the single hops between its ports stay estimates.
-        return stops.zipWithNext { a, b -> TravelFilmLeg(TravelFilmKind.FERRY, a, b, estimate(a, b)) }
+        // The recording covers the whole trip, so the single hops between its stops stay estimates.
+        return stops.zipWithNext { a, b -> TravelFilmLeg(kind, a, b, estimate(a, b)) }
     }
 
     private fun thin(points: List<TravelFilmTrackPoint>): List<TravelFilmTrackPoint> {

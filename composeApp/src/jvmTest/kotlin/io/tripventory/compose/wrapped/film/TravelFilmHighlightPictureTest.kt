@@ -17,6 +17,7 @@ import io.tripventory.compose.globe.GlobeVector
 import io.tripventory.compose.UiTextTravelFilm
 import io.tripventory.compose.motion.host.TravelFilmFrameSource
 import io.tripventory.compose.resources.readBundledResourceBytesSyncOrNull
+import io.tripventory.shared.domain.wrapped.TravelFilmData
 import io.tripventory.shared.domain.wrapped.TravelFilmHighlightKind
 import io.tripventory.shared.domain.wrapped.TravelFilmLook
 import io.tripventory.shared.domain.wrapped.TravelFilmOutput
@@ -208,5 +209,18 @@ class TravelFilmHighlightPictureTest {
             val leg = short.legs.single()
             assertEquals("Kierunek WAW", TravelFilmStory.of(short.copy(legs = listOf(leg.copy(to = leg.to.copy(name = name)))), words("pl")).opening)
         }
+    }
+
+    @Test
+    fun theYearCountsDrivesAndHelicopterRidesOnALineOfTheirOwn() {
+        val f = TravelFilmFixture
+        val drives = listOf(f.drive(f.KRK, f.WAW), f.drive(f.WAW, f.KRK))
+        val mixed = TravelFilmData(2026, listOf(f.flight(f.KRK, f.FRA), f.helicopter(f.WLG, f.PCN)) + drives)
+        assertEquals("2 przejazdy autem · 1 lot helikopterem", TravelFilmStory.of(mixed, words("pl")).lines[2])
+        assertEquals("2 drives · 1 helicopter ride", TravelFilmStory.of(mixed, words("en")).lines[2])
+        assertTrue("1 lot" == TravelFilmStory.of(mixed, words("pl")).lines[1], "A helicopter is not one of the flights.")
+        // Only roads: the figure counts the drives, because their kilometres are not known.
+        val road = TravelFilmStory.of(TravelFilmData(2026, drives), words("pl"))
+        assertEquals("2" to "przejazdy autem", road.hero to road.lines.first())
     }
 }

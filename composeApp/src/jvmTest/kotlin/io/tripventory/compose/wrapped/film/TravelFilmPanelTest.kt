@@ -36,6 +36,7 @@ import io.tripventory.compose.globe.GlobeStyle
 import io.tripventory.compose.globe.LocalGlobeLook
 import io.tripventory.shared.domain.wrapped.TravelFilmLook
 import io.tripventory.shared.domain.wrapped.TravelFilmOutput
+import io.tripventory.shared.domain.wrapped.TravelFilmQuality
 import io.tripventory.shared.domain.wrapped.TravelFilmTheme
 import org.jetbrains.skia.EncodedImageFormat
 import java.io.File
@@ -130,9 +131,11 @@ class TravelFilmPanelTest {
             assertEquals(TravelFilmOutput(), saved?.second?.output)
             for (chip in listOf("travel-film-4k", "travel-film-30", "travel-film-blur", "travel-film-save-file")) click(chip)
             assertEquals("tripventory-travel-film-2026.json", saved?.first)
-            assertEquals(TravelFilmOutput(ultraHd = true, fps = 30, motionBlur = false), saved?.second?.output)
+            assertEquals(TravelFilmOutput(quality = TravelFilmQuality.ULTRA_HD, fps = 30, motionBlur = false), saved?.second?.output)
             assertEquals(TravelFilmFixture.year, saved?.second?.film)
             assertEquals("Zapisano plik filmu. Wideo jeszcze nie powstało.", texts("travel-film-export-result"))
+            for (chip in listOf("travel-film-2k", "travel-film-save-file")) click(chip)
+            assertEquals("1440x2560", saved?.second?.output?.profile?.let { "${it.width}x${it.height}" })
             checkNotNull(until("travel-film-scrub").config.getOrNull(SemanticsActions.SetProgress)).action!!.invoke(870f)
             frames(3)
             save("wide")
@@ -198,7 +201,7 @@ class TravelFilmPanelTest {
             click("travel-film-save-file")
             assertEquals("tripventory-longest-flight-jfk-hkg-2026.json", saved?.first)
             assertEquals(history.highlights.getValue(2026).first { it.highlight?.kind == TravelFilmHighlightKind.LONGEST_FLIGHT }, saved?.second?.film)
-            assertEquals(TravelFilmOutput(ultraHd = true, fps = 30), saved?.second?.output)
+            assertEquals(TravelFilmOutput(quality = TravelFilmQuality.ULTRA_HD, fps = 30), saved?.second?.output)
             // Hurried choices: only the last one counts.
             for (kind in listOf("new_places", "peak_month", "longest_flight", "peak_month")) {
                 assertNotNull(until("travel-film-highlight-$kind").config.getOrNull(SemanticsActions.OnClick)).action!!.invoke()
@@ -245,8 +248,8 @@ class TravelFilmPanelTest {
 
     @Test
     fun missingDataIsExplainedInsteadOfDrawn() {
-        panel(360, 640, year = null) { assertEquals("Wybierz rok, aby zobaczyć wszystkie loty i promy na globie.", texts("travel-film-empty")) }
-        panel(360, 640, year = 2020) { assertEquals("Brak ukończonych lotów i promów w roku 2020.", texts("travel-film-empty")) }
+        panel(360, 640, year = null) { assertEquals("Wybierz rok, aby zobaczyć wszystkie jego podróże na globie.", texts("travel-film-empty")) }
+        panel(360, 640, year = 2020) { assertEquals("Brak ukończonych lotów, promów, przejazdów autem i lotów helikopterem w roku 2020.", texts("travel-film-empty")) }
         panel(360, 640, history = null) { until("travel-film-history-note") }
         panel(360, 640, history = history.copy(routesAvailable = false)) {
             until("travel-film-no-routes")

@@ -188,7 +188,7 @@ internal class TravelFilmCamera(private val timeline: TravelFilmTimeline, privat
     }
 
     /** Frames both ends of a short hop and lets the camera travel along a long one. */
-    private fun rangeFor(angle: Double) = min(0.30 + angle * 2.2, 0.50 + angle * 0.72).coerceAtMost(1.55)
+    private fun rangeFor(angle: Double) = min(CLOSEST_RANGE + angle * 5.5, min(0.30 + angle * 2.2, 0.50 + angle * 0.72)).coerceAtMost(1.55)
     /** Low over the ground the camera looks ahead to the horizon; from afar it looks down. */
     private fun tiltFor(range: Double) = 50.0 + 5.0 * ((0.4 - range) / 0.2).coerceIn(0.0, 1.0) - 22.0 * ((range - 0.4) / 1.35).coerceIn(0.0, 1.0) - 18.0 * ((range - 1.75) / 1.0).coerceIn(0.0, 1.0)
 
@@ -196,13 +196,16 @@ internal class TravelFilmCamera(private val timeline: TravelFilmTimeline, privat
         val known = beats.map { it.leg.from.vector() to it.leg.to.vector() }
         val fallback = known.firstNotNullOfOrNull { it.first ?: it.second } ?: GlobeVector.of(20.0, 12.0)
         var at = fallback
+        val angles = beats.indices.map { i -> known[i].let { (from, to) -> arcs[i]?.angle ?: if (from != null && to != null) GlobeVector.angle(from, to) else 0.0 } }
         return beats.mapIndexed { i, _ ->
             val (from, to) = known[i]
             // The nearest known picture: the other end of this leg, or wherever the camera already is.
             val start = from ?: to ?: at
             val end = to ?: from ?: at
             at = end
-            arcs[i].let { Stop(start, end, rangeFor(it?.angle ?: GlobeVector.angle(start, end)), it) }
+            // Down to a crossing between islands only as far as the legs beside it allow; from a long flight straight to it the camera would snap.
+            val beside = listOfNotNull(angles.getOrNull(i - 1), angles.getOrNull(i + 1)).maxOfOrNull(::rangeFor) ?: 0.0
+            Stop(start, end, max(rangeFor(angles[i]), beside / DEEPEST_ZOOM), arcs[i])
         }
     }
 
@@ -292,6 +295,7 @@ internal class TravelFilmCamera(private val timeline: TravelFilmTimeline, privat
         const val DIVE_RANGE = 2.75
         private const val STEADY_RANGE = 3.5
         private const val CLOSEST_RANGE = 0.17
+        private const val DEEPEST_ZOOM = 5.2
         /** Tangent of the half angle in which the finished routes have to fit. */
         private const val HALF_WIDTH = 0.26
         const val FINALE_DEGREES_PER_SECOND = 3.2

@@ -57,6 +57,8 @@ internal object TravelFilmFixture {
         return leg.copy(track = points.map { TravelFilmTrackPoint(it.latitude, it.longitude) })
     }
     fun ferry(from: TravelFilmPoint, to: TravelFilmPoint) = leg(TravelFilmKind.FERRY, from, to)
+    fun drive(from: TravelFilmPoint, to: TravelFilmPoint) = leg(TravelFilmKind.CAR, from, to)
+    fun helicopter(from: TravelFilmPoint, to: TravelFilmPoint) = leg(TravelFilmKind.HELICOPTER, from, to)
     private fun leg(kind: TravelFilmKind, from: TravelFilmPoint, to: TravelFilmPoint): TravelFilmLeg {
         val a = from.coordinate
         val b = to.coordinate

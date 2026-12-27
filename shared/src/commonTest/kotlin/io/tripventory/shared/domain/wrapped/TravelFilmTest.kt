@@ -64,12 +64,38 @@ class TravelFilmTest {
                 flight("c", "KRK", "LHR", "2024-12-31T23:30:00", utc = "2025-01-01T04:30:00Z"), flight("d", "KRK", "FRA", "2025-04-01T10:00:00", "CANCELLED")),
             dateOnly = listOf(DateOnlyFlightDto("e", originIata = "FRA", destinationIata = "LHR", departureDate = "2025-05-01")),
             trips = listOf(ferry("f", "2025-07-01", listOf(gdynia, karlskrona)), ferry("g", "2025-07-02", listOf(gdynia, karlskrona), status = "DRAFT"),
-                ferry("h", "2025-07-03", listOf(gdynia, karlskrona), mode = "CAR")),
+                ferry("h", "2025-07-03", listOf(gdynia, karlskrona), mode = "TRAIN")),
         )
         assertEquals(listOf("Kraków-Frankfurt", "Frankfurt-London", "Gdynia-Karlskrona"), names(history.films[2025]))
         assertEquals(listOf("Kraków-London"), names(history.films[2024]), "The local departure day decides the year.")
         assertEquals(setOf(2024, 2025), history.films.keys)
         assertFalse(history.films.getValue(2025).approximateOrder)
+    }
+
+    @Test
+    fun drivesAndHelicopterRidesJoinTheYearWithoutBecomingFlights() {
+        val track = listOf(point(1, 54.52, 18.53), point(2, 55.0, 17.0), point(3, 56.16, 15.59))
+        val history = plan(
+            timed = listOf(flight("a", "KRK", "FRA", "2025-03-01T10:00:00")),
+            trips = listOf(
+                ferry("c", "2025-07-01", listOf(gdynia, karlskrona, stop(2, "Rønne", "Denmark", 55.1, 14.7)), mode = "CAR"),
+                ferry("h", "2025-07-05", listOf(gdynia, karlskrona), mode = "HELICOPTER"),
+                ferry("r", "2025-07-06", listOf(gdynia, karlskrona), mode = "CAR", track = track, km = 512.0, method = RoadTripDistanceMethodology.GPS_TRACK),
+                // One place is no leg, and an undated record without a leg is not worth a note.
+                ferry("x", "2025-07-07", listOf(gdynia), mode = "CAR"), ferry("y", null, listOf(gdynia), mode = "HELICOPTER"), ferry("z", "2025-07-08", listOf(gdynia, karlskrona), mode = "BUS"),
+            ),
+        )
+        val film = history.films.getValue(2025)
+        assertEquals(listOf(TravelFilmKind.FLIGHT, TravelFilmKind.CAR, TravelFilmKind.CAR, TravelFilmKind.HELICOPTER, TravelFilmKind.CAR), film.legs.map { it.kind })
+        assertEquals(0, history.undated)
+        val stats = TravelFilmStats.of(film)
+        assertEquals(listOf(1, 0, 3, 1), listOf(stats.flights, stats.ferries, stats.drives, stats.helicopters))
+        assertEquals(film.legs.first().distanceKm, stats.air?.km, "A helicopter adds nothing to the kilometres of the flights.")
+        assertTrue(film.estimatedCrossings)
+        // The straight line says nothing about the length of a road, so it is measured or not shown at all.
+        assertEquals(listOf(null, null, 512.0), film.legs.filter { it.kind == TravelFilmKind.CAR }.map { it.shownKm })
+        assertNotNull(film.legs[3].shownKm)
+        assertEquals(film, TravelFilmFile.decode(TravelFilmFile.encode("pl", film, TravelFilmOutput()))?.film)
     }
 
     @Test
@@ -170,7 +196,7 @@ class TravelFilmTest {
     fun legLengthFollowsTheSpecification() {
         val timing = TravelFilmTiming()
         val expected = mapOf(600.0 to 550_000L, 4_000.0 to 550_000L, 10_000.0 to 550_000L, 14_000.0 to 700_000L, 20_000.0 to 850_000L, 0.0 to 550_000L, null to 550_000L)
-        for ((km, micros) in expected) assertEquals(micros, timing.legMicros(km), "$km km")
+        for ((km, micros) in expected) assertEquals(micros, timing.legMicros(leg(km)), "$km km")
     }
 
     @Test
@@ -185,7 +211,7 @@ class TravelFilmTest {
             assertTrue(film.totalMicros in 59_900_000..60_000_000, "$count legs: ${film.totalMicros}")
             assertEquals(count, film.beats.size)
             assertTrue(film.beats.zipWithNext().all { (a, b) -> a.startMicros < a.endMicros && a.endMicros < b.startMicros })
-            for (fps in listOf(30, 60)) assertTrue(film.frames(fps) <= MotionOutputProfile.travelFilm(false, fps).maxFrames)
+            for (fps in listOf(30, 60)) assertTrue(film.frames(fps) <= TravelFilmOutput(fps = fps).profile.maxFrames)
             val named = film.beats.filter { it.named }
             assertTrue(named.all { it.labelEndMicros - it.labelStartMicros >= film.timing.labelReadableMicros })
             assertTrue(named.zipWithNext().all { (a, b) -> a.labelEndMicros < b.labelStartMicros })
@@ -274,14 +300,14 @@ class TravelFilmTest {
 
     @Test
     fun theFilmHasItsOwnProfilesAndLeavesTheOthersAlone() {
-        val profiles = listOf(false, true).flatMap { uhd -> listOf(30, 60).map { MotionOutputProfile.travelFilm(uhd, it) } }
-        assertEquals(listOf("1080x1920@30", "1080x1920@60", "2160x3840@30", "2160x3840@60"), profiles.map { "${it.width}x${it.height}@${it.fps}" })
-        assertEquals(4, profiles.map { it.pinHash() }.distinct().size)
+        val profiles = TravelFilmQuality.entries.flatMap { quality -> listOf(30, 60).map { TravelFilmOutput(quality, it).profile } }
+        assertEquals(listOf("1080x1920@30", "1080x1920@60", "1440x2560@30", "1440x2560@60", "2160x3840@30", "2160x3840@60"), profiles.map { "${it.width}x${it.height}@${it.fps}" })
+        assertEquals(6, profiles.map { it.pinHash() }.distinct().size)
         assertTrue(profiles.all { it.silent && it.maxFrames == 60 * it.fps && it !in MotionOutputProfile.allNative })
-        assertEquals(MotionOutputProfile.travelFilm(false, 60), TravelFilmOutput().profile)
+        assertEquals("travel-film-1080p60-story-9-16", TravelFilmOutput().profile.id)
         assertEquals("native-4k60-story-9-16", MotionOutputProfile.native(MotionFormat.STORY_9_16).id)
-        val text = TravelFilmFile.encode("pl", TravelFilmData(2025, listOf(leg(1.0))), TravelFilmOutput(true, 30, false))
-        assertEquals(TravelFilmOutput(true, 30, false), TravelFilmFile.decode(text)?.output)
+        val text = TravelFilmFile.encode("pl", TravelFilmData(2025, listOf(leg(1.0))), TravelFilmOutput(TravelFilmQuality.QUAD_HD, 30, false))
+        assertEquals(TravelFilmOutput(TravelFilmQuality.QUAD_HD, 30, false), TravelFilmFile.decode(text)?.output)
         assertNull(TravelFilmFile.decode(text.replace("\"fps\":30", "\"fps\":24")))
     }
 }

@@ -37,12 +37,16 @@ data class TravelFilmTiming(
             labelClearMicros = labelClearMicros.by(), labelFadeMicros = labelFadeMicros.by().coerceAtLeast(20_000))
     }
 
-    fun legMicros(distanceKm: Double?): Long =
-        if (distanceKm == null || !distanceKm.isFinite()) minLegMicros
-        else (distanceKm / kmPerSecond * 1_000_000).coerceIn(minLegMicros.toDouble(), maxLegMicros.toDouble()).toLong()
+    /** A helicopter ride is short and rare: at the pace of the flights it would be over before anyone sees what flies there. */
+    fun legMicros(leg: TravelFilmLeg): Long {
+        val km = leg.distanceKm
+        val usual = if (km == null || !km.isFinite()) minLegMicros else (km / kmPerSecond * 1_000_000).coerceIn(minLegMicros.toDouble(), maxLegMicros.toDouble()).toLong()
+        return if (leg.kind == TravelFilmKind.HELICOPTER) usual * HELICOPTER_TIMES else usual
+    }
 
     companion object {
         const val MAX_STRETCH = 1.9
+        const val HELICOPTER_TIMES = 3
 
         /** The usual pace of a film. A highlight is shorter than a year, but gives each flight and its last picture more time. */
         fun of(film: TravelFilmData): TravelFilmTiming {
@@ -109,7 +113,7 @@ class TravelFilmTimeline(val film: TravelFilmData, usualTiming: TravelFilmTiming
         val still = globeMicros + usualTiming.zoomOutMicros + usualTiming.finaleMicros
         val journeys = film.legs.withIndex().sumOf { (i, leg) ->
             val previous = film.legs.getOrNull(i - 1)
-            usualTiming.legMicros(leg.distanceKm) + if (previous == null) 0L
+            usualTiming.legMicros(leg) + if (previous == null) 0L
                 else usualTiming.gapMicros + if (continues(previous.to, leg.from, usualTiming)) 0L else usualTiming.repositionMicros
         }
         pace = when {
@@ -126,7 +130,7 @@ class TravelFilmTimeline(val film: TravelFilmData, usualTiming: TravelFilmTiming
             val moved = previous != null && !continues(previous.to, leg.from, timing)
             val start = if (previous == null) globeMicros
                 else slots.last().end + timing.gapMicros + if (moved) timing.repositionMicros else 0L
-            slots += Slot(start, start + timing.legMicros(leg.distanceKm), moved)
+            slots += Slot(start, start + timing.legMicros(leg), moved)
         }
         val all = film.legs.mapIndexed { i, leg ->
             val slot = slots[i]

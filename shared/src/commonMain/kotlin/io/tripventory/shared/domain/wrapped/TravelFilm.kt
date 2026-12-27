@@ -7,8 +7,13 @@ import kotlinx.serialization.SerializationException
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
+/** How a leg was travelled. A helicopter ride is a trip of its own: it is never counted among the flights of airlines. */
 @Serializable
-enum class TravelFilmKind { FLIGHT, FERRY }
+enum class TravelFilmKind { FLIGHT, FERRY, CAR, HELICOPTER;
+
+    /** Travelled on the surface, so an estimated line only joins two places and is dashed. */
+    val onSurface: Boolean get() = this == FERRY || this == CAR
+}
 
 /** One end of a leg. Anything unknown stays null; the film then says so instead of guessing. */
 @Serializable
@@ -42,10 +47,10 @@ data class TravelFilmLeg(
     val to: TravelFilmPoint,
     /** Null when it is not known. It is never derived from the scheduled destination of a diverted flight. */
     val distanceKm: Double? = null,
-    /** True for a great-circle figure, false only for a recorded track. */
+    /** True for a great-circle figure, false only for a recorded track. The estimate of a drive is far too short, so no picture shows it. */
     val distanceEstimated: Boolean = true,
     /**
-     * The drawn line, when it is more than the direct one: recorded positions of a ferry, or the estimated route of a flight
+     * The drawn line, when it is more than the direct one: recorded positions of a ferry, drive or helicopter, or the estimated route of a flight
      * around closed airspace. It never changes [distanceKm], which follows the rules of the rest of the app.
      */
     val track: List<TravelFilmTrackPoint> = emptyList(),
@@ -54,11 +59,13 @@ data class TravelFilmLeg(
 ) {
     val hasPositions: Boolean get() = from.coordinate != null && to.coordinate != null
     val hasRoute: Boolean get() = hasPositions && !routeWithheld
+    /** Kilometres that can be shown: a road is never as short as the straight line. */
+    val shownKm: Double? get() = distanceKm.takeUnless { kind == TravelFilmKind.CAR && distanceEstimated }
     val incomplete: Boolean get() = !hasRoute || distanceKm == null || from.name == null || to.name == null
 }
 
 /**
- * Every qualifying flight and ferry leg of one year, in film order. This is all the renderer gets, and all that a film file
+ * Every qualifying flight, ferry, drive and helicopter leg of one year, in film order. This is all the renderer gets, and all that a film file
  * contains: no dates, flight numbers, registrations, notes or record identifiers.
  */
 @Serializable
@@ -84,7 +91,7 @@ data class TravelFilmData(
         }
     }
     val incompleteLegs: Int get() = legs.count { it.incomplete }
-    val estimatedCrossings: Boolean get() = legs.any { it.kind == TravelFilmKind.FERRY && it.hasRoute && it.track.size < 2 }
+    val estimatedCrossings: Boolean get() = legs.any { it.kind.onSurface && it.hasRoute && it.track.size < 2 }
 }
 
 /** Films by year. [undated] journeys qualify, but have no usable date and belong to no year. */
@@ -99,10 +106,12 @@ data class TravelFilmHistory(
     val highlights: Map<Int, List<TravelFilmData>> = emptyMap(),
 )
 
-/** Totals for the finale. Air and sea distances stay separate, and an airport never counts as a visited city or country. */
+/** Totals for the finale. Air and sea distances stay separate, roads and helicopters are only counted, and an airport never counts as a visited city or country. */
 data class TravelFilmStats(
     val flights: Int,
     val ferries: Int,
+    val drives: Int,
+    val helicopters: Int,
     /** Distinct ends of the legs: "places on the route", not visits. */
     val routePlaces: Int,
     val routePlacesComplete: Boolean,
@@ -123,6 +132,8 @@ data class TravelFilmStats(
             return TravelFilmStats(
                 flights = film.legs.count { it.kind == TravelFilmKind.FLIGHT },
                 ferries = film.legs.count { it.kind == TravelFilmKind.FERRY },
+                drives = film.legs.count { it.kind == TravelFilmKind.CAR },
+                helicopters = film.legs.count { it.kind == TravelFilmKind.HELICOPTER },
                 routePlaces = ends.mapNotNull(::placeKey).distinct().size,
                 routePlacesComplete = ends.all { placeKey(it) != null },
                 air = distance(TravelFilmKind.FLIGHT),
@@ -135,10 +146,14 @@ data class TravelFilmStats(
     }
 }
 
+/** Size of the upright picture. [label] is the usual name of the size and a part of the file name. */
+@Serializable
+enum class TravelFilmQuality(val width: Int, val label: String) { FULL_HD(1080, "1080p"), QUAD_HD(1440, "1440p"), ULTRA_HD(2160, "4k") }
+
 /** How the exporter turns a film into video. The film itself, its axis and its length are the same in every variant. */
 @Serializable
-data class TravelFilmOutput(val ultraHd: Boolean = false, val fps: Int = 60, val motionBlur: Boolean = true) {
-    val profile: MotionOutputProfile get() = MotionOutputProfile.travelFilm(ultraHd, fps)
+data class TravelFilmOutput(val quality: TravelFilmQuality = TravelFilmQuality.FULL_HD, val fps: Int = 60, val motionBlur: Boolean = true) {
+    val profile: MotionOutputProfile get() = MotionOutputProfile.travelFilm(quality.label, quality.width, fps)
 }
 
 /** The light and the colours of the picture. They say nothing about the hour of a journey. */

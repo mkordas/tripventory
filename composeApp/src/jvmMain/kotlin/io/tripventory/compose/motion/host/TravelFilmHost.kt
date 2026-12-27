@@ -29,7 +29,7 @@ class TravelFilmHost(private val encoder: MotionLocalEncoder, private val profil
             }
             val manifest = sha256("tripventory.travel-film.export|${sha256(filmText)}|${profile.pinHash()}|blur=${file.output.motionBlur}|$total")
             outDir.mkdirs()
-            val name = "tripventory-${file.slug}-${if (file.output.ultraHd) "4k" else "1080p"}${profile.fps}"
+            val name = "tripventory-${file.slug}-${file.output.quality.label}${profile.fps}"
             val temp = Files.createTempFile(outDir.toPath(), ".travel-film-", ".part")
             try {
                 Files.newOutputStream(temp).use { out ->

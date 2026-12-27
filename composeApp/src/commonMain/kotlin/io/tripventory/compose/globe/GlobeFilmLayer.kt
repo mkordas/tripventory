@@ -14,9 +14,12 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.unit.dp
+import kotlin.math.PI
 import kotlin.math.ceil
+import kotlin.math.cos
 import kotlin.math.min
 import kotlin.math.pow
+import kotlin.math.sin
 
 /**
  * A film route. Between two ends it is a raised great-circle arc, or a raised line above the given ground track when a flight goes
@@ -84,11 +87,14 @@ internal class GlobeArc private constructor(private val from: GlobeVector, priva
     }
 }
 
-internal enum class GlobeTravellerKind { PLANE, SHIP }
+internal enum class GlobeTravellerKind { PLANE, SHIP, CAR, HELICOPTER }
 
 /** The white silhouette on the active route. [direction] is a tangent of the route, not a compass heading. */
 @Immutable
-internal data class GlobeTraveller(val position: GlobeVector, val direction: GlobeVector, val kind: GlobeTravellerKind, val alpha: Float = 1f)
+internal data class GlobeTraveller(val position: GlobeVector, val direction: GlobeVector, val kind: GlobeTravellerKind, val alpha: Float = 1f,
+                                   /** Angle of a turning rotor in radians. */ val rotor: Float = 0f,
+                                   /** Length of the route in radians. A crossing between two near islands gets a smaller vehicle, so its line stays in sight. */
+                                   val route: Double = 1.0)
 
 /** A ring that opens around a place; [age] runs from 0 to 1. */
 @Immutable
@@ -158,8 +164,9 @@ internal class GlobeFilmPainter {
         for (node in film.nodes) {
             if (!view.isVisible(node)) continue
             val at = view.project(node) ?: continue
-            val glow = 9.dp.toPx()
-            drawCircle(Brush.radialGradient(listOf(palette.glow.copy(alpha = 0.55f), Color.Transparent), at, glow), glow, at, blendMode = if (palette.additive) BlendMode.Plus else BlendMode.SrcOver)
+            // The places of a full year stand close together; bright ones would melt into a blot over the short lines between them.
+            val glow = (4 + 5 * calm).dp.toPx()
+            drawCircle(Brush.radialGradient(listOf(palette.glow.copy(alpha = 0.55f * calm.pow(0.6f)), Color.Transparent), at, glow), glow, at, blendMode = if (palette.additive) BlendMode.Plus else BlendMode.SrcOver)
             if (palette.bright) drawCircle(palette.brand, 3.4.dp.toPx(), at)
             drawCircle(palette.ink, 1.7.dp.toPx(), at)
         }
@@ -229,7 +236,8 @@ internal class GlobeFilmPainter {
         val position = traveller.position
         if (traveller.alpha <= 0f || !view.isVisible(position)) return
         val at = view.project(position) ?: return
-        val sizePx = (if (traveller.kind == GlobeTravellerKind.PLANE) 34 else 32).dp.toPx()
+        val sizePx = when (traveller.kind) { GlobeTravellerKind.PLANE -> 34; GlobeTravellerKind.SHIP -> 32; GlobeTravellerKind.CAR -> 27; GlobeTravellerKind.HELICOPTER -> 46 }.dp.toPx()
+            .let { full -> (traveller.route * view.focalPx / view.depth(position) * 0.6).toFloat().coerceIn(full * (if (traveller.kind == GlobeTravellerKind.HELICOPTER) 0.9f else SMALLEST), full) }
         drawCircle(Brush.radialGradient(listOf(palette.glow.copy(alpha = 0.24f * traveller.alpha), Color.Transparent), at, sizePx), sizePx, at, blendMode = BlendMode.Plus)
         val up = position.normalized()
         val forward = (traveller.direction - up * (traveller.direction dot up)).normalized()
@@ -263,12 +271,34 @@ internal class GlobeFilmPainter {
                 fill(HULL, Color.White)
                 for (deck in DECKS) fill(deck, palette.oceanDeep)
             }
+            GlobeTravellerKind.CAR -> {
+                fill(CAR, palette.night.copy(alpha = 0.55f), 3.dp.toPx())
+                fill(CAR, Color.White)
+                for (pane in PANES) fill(pane, palette.oceanDeep)
+            }
+            GlobeTravellerKind.HELICOPTER -> {
+                fill(HELICOPTER, palette.night.copy(alpha = 0.50f), 2.6.dp.toPx())
+                fill(HELICOPTER, Color.White)
+                fill(CANOPY, palette.oceanDeep)
+                // The disc shows where the blades are when they are too fast to see.
+                fill(FloatArray(48) { i -> (if (i % 2 == 0) cos(i / 2 * PI / 12) * ROTOR else sin(i / 2 * PI / 12) * ROTOR + HUB).toFloat() }, Color.White.copy(alpha = 0.12f))
+                for (blade in 0..1) {
+                    val angle = traveller.rotor + blade * PI.toFloat() / 2
+                    val a = place(cos(angle) * ROTOR.toFloat(), sin(angle) * ROTOR.toFloat() + HUB.toFloat())
+                    val b = place(-cos(angle) * ROTOR.toFloat(), -sin(angle) * ROTOR.toFloat() + HUB.toFloat())
+                    if (a != null && b != null) {
+                        drawLine(palette.night.copy(alpha = 0.40f * traveller.alpha), a, b, 2.dp.toPx(), StrokeCap.Round)
+                        drawLine(Color.White.copy(alpha = 0.75f * traveller.alpha), a, b, 1.1.dp.toPx(), StrokeCap.Round)
+                    }
+                }
+            }
         }
     }
 
     private companion object {
         val GLOW = listOf(11f to 0.06f, 6f to 0.13f, 3f to 0.28f)
         const val COMET = 8
+        const val SMALLEST = 0.6f
         const val TRAIL = 4
         const val MAX_LIGHTS = 28
         const val MANY = 60
@@ -285,6 +315,19 @@ internal class GlobeFilmPainter {
             0.044f, -0.33f, 0.185f, -0.435f, 0.19f, -0.485f, 0.035f, -0.445f, 0.0f, -0.48f,
         )
         val HULL = mirrored(0.0f, 0.62f, 0.07f, 0.50f, 0.13f, 0.34f, 0.165f, 0.14f, 0.17f, -0.36f, 0.14f, -0.44f)
+        val CAR = mirrored(0.0f, 0.50f, 0.13f, 0.485f, 0.195f, 0.43f, 0.215f, 0.33f, 0.215f, -0.38f, 0.19f, -0.47f, 0.12f, -0.50f, 0.0f, -0.50f)
+        val PANES = listOf(
+            mirrored(0.0f, 0.235f, 0.12f, 0.215f, 0.165f, 0.17f, 0.135f, 0.05f, 0.0f, 0.065f),
+            mirrored(0.0f, -0.27f, 0.13f, -0.255f, 0.155f, -0.36f, 0.0f, -0.385f),
+        )
+        /** Radius of the main rotor and its place on the body. */
+        const val ROTOR = 0.52
+        const val HUB = 0.10
+        val HELICOPTER = mirrored(
+            0.0f, 0.44f, 0.09f, 0.41f, 0.155f, 0.32f, 0.18f, 0.17f, 0.165f, 0.0f, 0.10f, -0.12f, 0.048f, -0.20f, 0.036f, -0.48f,
+            0.15f, -0.50f, 0.15f, -0.57f, 0.034f, -0.59f, 0.026f, -0.68f, 0.0f, -0.69f,
+        )
+        val CANOPY = mirrored(0.0f, 0.385f, 0.07f, 0.36f, 0.115f, 0.28f, 0.10f, 0.21f, 0.0f, 0.195f)
         val DECKS = listOf(
             mirrored(0.075f, 0.23f, 0.10f, 0.12f),
             mirrored(0.10f, 0.04f, 0.10f, -0.05f),
