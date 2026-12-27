@@ -1,5 +1,6 @@
 package io.tripventory.compose
 
+import androidx.compose.foundation.text.selection.DisableSelection
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.*
@@ -10,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import io.tripventory.shared.api.AirportSnapshotEntryDto
 import io.tripventory.shared.domain.SavedFlightOption
 import io.tripventory.shared.flight.ManualFlightPlanner
@@ -107,52 +109,10 @@ private fun ActualMoment(
     var selected by remember(local, zoneId, initialOffset) {
         mutableStateOf(offsets?.singleOrNull() ?: offsets?.firstOrNull { it.toString() == initialOffset })
     }
-    val focus = LocalFocusManager.current
     var choosing by remember { mutableStateOf(false) }
-    var hour by remember { mutableStateOf<Int?>(null) }
-    var tens by remember { mutableStateOf<Int?>(null) }
     Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
         Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Column(Modifier.align(Alignment.CenterVertically)) {
-                    Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    code?.let { Text(it, style = MaterialTheme.typography.titleLarge) }
-                }
-                FilledTonalButton(onClick = { focus.clearFocus(force = true); choosing = !choosing; hour = null; tens = null },
-                    modifier = Modifier.heightIn(min = 48.dp).testTag("$tag-local")) {
-                    Icon(TripventoryIcons.Schedule, null, Modifier.size(18.dp))
-                    Text(time.take(5).ifEmpty { "--:--" }, Modifier.padding(start = 8.dp), style = MaterialTheme.typography.titleLarge)
-                }
-            }
-            if (choosing) {
-                val parts = clockParts(time.take(5))
-                val minutes = hour != null
-                val step = if (!minutes) "hour" else if (tens == null) "tens" else "minute"
-                Text(if (minutes) formatClock(hour ?: 0, 0).take(3) + (tens?.toString() ?: "–") + "–" else "––:" + time.take(5).takeLast(2),
-                    style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                    repeat(if (!minutes) 24 else if (tens == null) 6 else 10) { digit ->
-                        val n = if (minutes) (tens?.let { it * 10 + digit } ?: (digit * 10)) else digit
-                        val active = n == (if (minutes) parts?.second else parts?.first)
-                        TextButton(onClick = {
-                            focus.clearFocus(force = true)
-                            if (minutes && tens == null) {
-                                tens = digit
-                            } else if (minutes) {
-                                time = formatClock(hour ?: 0, n)
-                                choosing = false
-                            } else {
-                                hour = n
-                            }
-                        }, modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp).testTag("$tag-$step-$n"),
-                            contentPadding = PaddingValues(4.dp),
-                            colors = ButtonDefaults.textButtonColors(containerColor = if (active) MaterialTheme.colorScheme.primaryContainer
-                                else androidx.compose.ui.graphics.Color.Transparent)) {
-                            Text(if (step == "tens") "$digit–" else n.toString().padStart(2, '0'))
-                        }
-                    }
-                }
-            }
+            FlightLocalTimePicker(label, code, tag, "$tag-local", time, choosing, { choosing = it }, { time = it })
             StepDateField(date, { date = it }, strings.text(if (departure) UiTextAviation.MF_DEPARTURE_DATE else UiTextAviation.MF_ARRIVAL_DATE),
                 "$tag-date", optional = false)
             when {
@@ -167,6 +127,68 @@ private fun ActualMoment(
         }
     }
     return if (choosing) null else selected?.let { MomentChoice(local, it) }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+internal fun FlightLocalTimePicker(
+    label: String, code: String?, tag: String, buttonTag: String, time: String,
+    choosing: Boolean, onChoosing: (Boolean) -> Unit, onTime: (String) -> Unit
+) {
+    val focus = LocalFocusManager.current
+    var hour by remember { mutableStateOf<Int?>(null) }
+    var tens by remember { mutableStateOf<Int?>(null) }
+    FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Column(Modifier.align(Alignment.CenterVertically)) {
+            Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            code?.let { Text(it, style = MaterialTheme.typography.titleLarge) }
+        }
+        // The global app SelectionContainer must not select the clock's numerals instead of activating its button.
+        DisableSelection {
+            FilledTonalButton(onClick = { focus.clearFocus(force = true); onChoosing(!choosing); hour = null; tens = null },
+                modifier = Modifier.heightIn(min = 48.dp).testTag(buttonTag)) {
+                Icon(TripventoryIcons.Schedule, null, Modifier.size(18.dp))
+                val displayTime = time.take(5)
+                Text(
+                    displayTime.ifEmpty { "--:--" },
+                    Modifier.padding(start = 8.dp),
+                    style = MaterialTheme.typography.titleLarge,
+                    letterSpacing = if (displayTime.isEmpty()) 2.sp else 0.sp
+                )
+            }
+        }
+    }
+    if (choosing) {
+        val parts = clockParts(time.take(5))
+        val minutes = hour != null
+        val step = if (!minutes) "hour" else if (tens == null) "tens" else "minute"
+        Text(if (minutes) formatClock(hour ?: 0, 0).take(3) + (tens?.toString() ?: "–") + "–" else "––:" + time.take(5).takeLast(2).ifEmpty { "––" },
+            style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+        DisableSelection {
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                repeat(if (!minutes) 24 else if (tens == null) 6 else 10) { digit ->
+                    val n = if (minutes) (tens?.let { it * 10 + digit } ?: (digit * 10)) else digit
+                    val active = n == (if (minutes) parts?.second else parts?.first)
+                    TextButton(onClick = {
+                        focus.clearFocus(force = true)
+                        if (minutes && tens == null) {
+                            tens = digit
+                        } else if (minutes) {
+                            onTime(formatClock(hour ?: 0, n))
+                            onChoosing(false)
+                        } else {
+                            hour = n
+                        }
+                    }, modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp).testTag("$tag-$step-$n"),
+                        contentPadding = PaddingValues(4.dp),
+                        colors = ButtonDefaults.textButtonColors(containerColor = if (active) MaterialTheme.colorScheme.primaryContainer
+                            else androidx.compose.ui.graphics.Color.Transparent)) {
+                        Text(if (step == "tens") "$digit–" else n.toString().padStart(2, '0'))
+                    }
+                }
+            }
+        }
+    }
 }
 
 /** Browser builds resolve IANA zones through Intl. Round-trip each candidate to reject gaps and retain both repeated hours. */

@@ -9,6 +9,7 @@ class AppChromeLayoutTest {
     @Test
     fun narrowFlightAndPlaceDetailSuppressRedundantGlobalChrome() {
         val routes = listOf(
+            AppRoute.FlightImport,
             AppRoute.FlightDetail("flight-1"),
             AppRoute.EntityCard("22f15065-3bc4-97bd-2b76-040f298ada45"),
             AppRoute.EntityCard("22f15065-3bc4-97bd-2b76-040f298ada45", overviewRoot = "22f15065-3bc4-97bd-2b76-040f298ada45"),
@@ -37,7 +38,7 @@ class AppChromeLayoutTest {
 
     @Test
     fun narrowDetailPreservesSyncConflictDockWithoutQuickCaptureFab() {
-        for (route in listOf(AppRoute.FlightDetail("flight-1"), AppRoute.EntityCard("22f15065-3bc4-97bd-2b76-040f298ada45"))) {
+        for (route in listOf(AppRoute.FlightImport, AppRoute.FlightDetail("flight-1"), AppRoute.EntityCard("22f15065-3bc4-97bd-2b76-040f298ada45"))) {
             val layout = resolveAppChromeLayout(
                 route = route,
                 expandedLayout = false,
@@ -51,6 +52,23 @@ class AppChromeLayoutTest {
             assertTrue(layout.showCaptureDock, "Sync conflicts must remain visible on narrow detail $route")
             assertFalse(layout.showCaptureInDock, "Sync conflict dock must not reintroduce the Quick Capture FAB on $route")
             assertFalse(layout.showFloatingCapture)
+        }
+    }
+
+    @Test
+    fun overviewUsesTheHeaderAtEveryWidthAndReservesTheDockForConflicts() {
+        for (width in listOf(390f, 900f, 1440f)) {
+            for (conflicts in listOf(false, true)) {
+                val layout = resolveAppChromeLayout(
+                    route = AppRoute.Overview, expandedLayout = width >= 900f,
+                    hasSyncConflicts = conflicts, inWrappedStudio = false,
+                    bodyWidthDp = width, mainContentMaxWidthDp = 1040f,
+                )
+                assertTrue(layout.showGlobalHeader)
+                assertFalse(layout.showFloatingCapture)
+                assertFalse(layout.showCaptureInDock)
+                assertTrue(layout.showCaptureDock == conflicts)
+            }
         }
     }
 
@@ -88,8 +106,8 @@ class AppChromeLayoutTest {
         assertFalse(overview.focusedNarrowDetail)
         assertTrue(overview.showGlobalHeader)
         assertTrue(overview.showBottomNavigation)
-        assertTrue(overview.showCaptureDock)
-        assertTrue(overview.showCaptureInDock)
+        assertFalse(overview.showCaptureDock)
+        assertFalse(overview.showCaptureInDock)
         assertFalse(overview.showFloatingCapture)
 
         val roadTrips = resolveAppChromeLayout(
