@@ -39,6 +39,18 @@ class StartupWebE2ETest : WebE2ESupport() {
         requireVisibleFrame("Initial populated Overview")
         val originalUrl = page.url()
         val canvas = page.locator("#tripventory-app canvas").first()
+        // @Tag("hidpi") selects a real 3x browser context. Prove the initial
+        // physical canvas, rather than accepting any DPR that happens to recover.
+        check(canvas.evaluate(
+            """c => {
+                const metrics = {dpr: devicePixelRatio, cssWidth: c.clientWidth, cssHeight: c.clientHeight,
+                    width: c.width, height: c.height};
+                window.__originalCanvasMetrics = metrics;
+                return metrics.dpr === 3 && metrics.cssWidth > 0 && metrics.cssHeight > 0 &&
+                    metrics.width === metrics.cssWidth * metrics.dpr &&
+                    metrics.height === metrics.cssHeight * metrics.dpr;
+            }"""
+        ) == true) { "Initial HiDPI canvas must match the configured 3x viewport" }
         val priorErrors = consoleErrors.size
         val lossDiagnostics = mutableListOf<ForcedGpuLossDiagnostics.Entry>()
         val bundleUrl = webBaseUrl.trimEnd('/') + "/composeApp.js"
@@ -70,10 +82,19 @@ class StartupWebE2ETest : WebE2ESupport() {
             page.offConsoleMessage(listener)
         }
         check(canvas.evaluate(
-            """c => window.__originalDocument === document && window.__originalCanvas && !window.__originalCanvas.isConnected &&
-                c !== window.__originalCanvas && !c.getContext('webgl2').isContextLost() &&
-                c.width === c.clientWidth * 2 && devicePixelRatio === 2"""
-        ) == true)
+            """c => {
+                const before = window.__originalCanvasMetrics;
+                return window.__originalDocument === document && window.__originalCanvas &&
+                    !window.__originalCanvas.isConnected && c !== window.__originalCanvas &&
+                    !c.getContext('webgl2').isContextLost() && before &&
+                    devicePixelRatio === 3 && devicePixelRatio === before.dpr &&
+                    c.clientWidth > 0 && c.clientHeight > 0 &&
+                    c.clientWidth === before.cssWidth && c.clientHeight === before.cssHeight &&
+                    c.width === before.width && c.height === before.height &&
+                    c.width === c.clientWidth * devicePixelRatio &&
+                    c.height === c.clientHeight * devicePixelRatio;
+            }"""
+        ) == true) { "Recovered canvas must preserve the same document and exact 3x CSS/backing dimensions" }
         // Chromium can emit complete Skia shader dumps only while the context is deliberately lost.
         // Keep all pre-loss, unrelated and post-recovery console errors subject to the normal assertions.
         val observedLossErrors = lossDiagnostics.map { it.text }
