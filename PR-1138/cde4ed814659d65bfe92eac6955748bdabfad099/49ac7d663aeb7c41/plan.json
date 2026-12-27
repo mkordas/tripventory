@@ -1,0 +1,16 @@
+{
+  "pr": 1138,
+  "head": "cde4ed814659d65bfe92eac6955748bdabfad099",
+  "revision": "cde4ed814659d65bfe92eac6955748bdabfad099",
+  "spec": "flight-import-hub-wide, flight-import-hub-phone",
+  "views": [
+    "flight-import-hub-wide",
+    "flight-import-hub-phone"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "flight-import-hub-wide": "desktop",
+    "flight-import-hub-phone": "mobile"
+  },
+  "key": "49ac7d663aeb7c41"
+}
