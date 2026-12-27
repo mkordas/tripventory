@@ -17,9 +17,6 @@ import io.tripventory.shared.domain.footprint.GeoNode
 import io.tripventory.shared.domain.footprint.GeoType
 import io.tripventory.shared.domain.footprint.LandingOverride
 import io.tripventory.shared.domain.footprint.TripStopFact
-import io.tripventory.visits.domain.VisitDatePrecision
-import io.tripventory.visits.domain.VisitDateSemantics
-import io.tripventory.visits.domain.VisitEpisode
 import io.tripventory.visits.domain.recordedSpan
 import kotlinx.datetime.LocalDate
 import org.springframework.jdbc.core.JdbcTemplate
@@ -31,6 +28,11 @@ import java.util.UUID
 class JdbcUserFootprintRepository(private val jdbc: JdbcTemplate) : UserFootprintRepository {
 
     override fun loadFacts(userId: UUID): UserFootprintFacts = facts(userId, regional = false)
+
+    override fun loadAnalyticsNonFlightFacts(userId: UUID): UserFootprintFacts = UserFootprintFacts(
+        flights = emptyList(), stops = stops(userId), visits = visits(userId), achievements = achievements(userId),
+        transitThresholdMinutes = FootprintPolicy.DEFAULT_TRANSIT_THRESHOLD_MINUTES,
+    )
 
     override fun loadRegionalFacts(userId: UUID): UserFootprintFacts = facts(userId, regional = true)
 
@@ -111,7 +113,9 @@ class JdbcUserFootprintRepository(private val jdbc: JdbcTemplate) : UserFootprin
 
     private fun stops(userId: UUID, targets: Array<UUID>? = null, regional: Boolean = false): List<TripStopFact> = jdbc.query(
         """SELECT s.id, s.city_geo_entity_id, s.visit_geo_entity_id, COALESCE(s.arrival_on, s.departure_on, t.starts_on, (t.started_at AT TIME ZONE 'UTC')::date) AS on_date,
-                    s.arrival_on, s.departure_on, t.travel_mode, prev.id AS previous_stop_id
+                    t.travel_mode, prev.id AS previous_stop_id,
+                    s.arrival_on AS stop_starts_on, s.departure_on AS stop_ends_on,
+                    t.starts_on AS trip_starts_on, t.ends_on AS trip_ends_on
              FROM road_trip_city_stop s
              JOIN geo_entity c ON c.id = s.city_geo_entity_id AND c.entity_type IN ('CITY', 'ATTRACTION')
              JOIN road_trip_entry t ON t.id = s.road_trip_id AND t.user_id = s.user_id
@@ -123,39 +127,30 @@ class JdbcUserFootprintRepository(private val jdbc: JdbcTemplate) : UserFootprin
               AND (?::uuid[] IS NULL OR s.visit_geo_entity_id = ANY(?::uuid[])
                    OR (c.entity_type = 'ATTRACTION' AND s.city_geo_entity_id = ANY(?::uuid[])))""".trimIndent(),
         { rs, _ -> TripStopFact(rs.getString("id"), rs.getString("city_geo_entity_id"), occurredOn = rs.getDate("on_date")?.toLocalDate()?.toKx(),
-            arrivalOn = rs.getDate("arrival_on")?.toLocalDate()?.toKx(), departureOn = rs.getDate("departure_on")?.toLocalDate()?.toKx(),
             travelMode = io.tripventory.shared.domain.TravelMode.entries.firstOrNull { it.name == rs.getString("travel_mode") },
-            previousStopId = rs.getString("previous_stop_id"), visitEntityId = rs.getString("visit_geo_entity_id")) }, userId, targets, targets, targets
+            previousStopId = rs.getString("previous_stop_id"), visitEntityId = rs.getString("visit_geo_entity_id"),
+            stopStartsOn = rs.getDate("stop_starts_on")?.toLocalDate()?.toKx(),
+            stopEndsOn = rs.getDate("stop_ends_on")?.toLocalDate()?.toKx(),
+            tripStartsOn = rs.getDate("trip_starts_on")?.toLocalDate()?.toKx(),
+            tripEndsOn = rs.getDate("trip_ends_on")?.toLocalDate()?.toKx()) }, userId, targets, targets, targets
     )
 
     // Legacy synthetic rows are excluded: a derived visit is never a fact (RV-01).
     private fun visits(userId: UUID, subjects: Array<UUID>? = null, regional: Boolean = false): List<DirectVisitFact> = jdbc.query(
-        """SELECT v.id, v.geo_entity_id, v.starts_on, v.ends_on, v.date_precision,
-                  v.date_semantics,
-                  ARRAY(SELECT s.country_geo_entity_id::text FROM visit_episode_country_scope s
-                         WHERE s.visit_episode_id = v.id ORDER BY s.country_geo_entity_id) AS selected_units
+        """SELECT v.id, v.geo_entity_id, v.starts_on, v.ends_on, v.date_precision, v.date_semantics, v.source,
+                  (SELECT string_agg(s.country_geo_entity_id::text, ',' ORDER BY s.country_geo_entity_id)
+                     FROM visit_episode_country_scope s WHERE s.visit_episode_id = v.id) AS selected_units
              FROM visit_episode v
              JOIN activity a ON a.id = v.activity_id AND a.user_id = v.user_id
             WHERE v.user_id = ? AND v.source <> 'DERIVED_PROPAGATION'
               AND $ACTIVE_ACTIVITY AND (NOT ? OR a.status = 'COMPLETED')
               AND (?::uuid[] IS NULL OR v.geo_entity_id = ANY(?::uuid[]))""".trimIndent(),
         { rs, _ ->
-            val selected = (rs.getArray("selected_units").array as Array<*>).map { it.toString() }
+            val selected = rs.getString("selected_units")?.split(',').orEmpty()
             val starts = rs.getDate("starts_on")?.toLocalDate()
             val ends = rs.getDate("ends_on")?.toLocalDate()
             val id = rs.getString("id")
             val start = starts?.toKx()
-            // A legacy or story visit can carry UNSPECIFIED or WINDOW even when
-            // its only possible date is one exact day. Wider windows prove no duration.
-            val through = when (VisitDatePrecision.valueOf(rs.getString("date_precision"))) {
-                VisitDatePrecision.EXACT_DAY -> start
-                VisitDatePrecision.DATE_RANGE -> {
-                    val semantics = rs.getString("date_semantics")?.let(VisitDateSemantics::valueOf)
-                        ?: VisitEpisode.defaultSemantics(VisitDatePrecision.DATE_RANGE)
-                    if (semantics == VisitDateSemantics.DURATION) ends?.toKx() else null
-                }
-                else -> null
-            }
             val quarterKnown = starts != null && when (rs.getString("date_precision")) {
                 "EXACT_DAY", "MONTH" -> true
                 "DATE_RANGE" -> ends != null && starts.year == ends.year && (starts.monthValue - 1) / 3 == (ends.monthValue - 1) / 3
@@ -163,8 +158,10 @@ class JdbcUserFootprintRepository(private val jdbc: JdbcTemplate) : UserFootprin
             }
             DirectVisitFact(
                 id, rs.getString("geo_entity_id"), selected.firstOrNull(), start,
-                additionalTerritorialUnitIds = selected.drop(1), quarterKnown = quarterKnown, knownThrough = through,
+                additionalTerritorialUnitIds = selected.drop(1), quarterKnown = quarterKnown,
                 recordedSpan = recordedSpan(rs.getString("date_precision"), starts, ends),
+                endsOn = ends?.toKx(), precision = rs.getString("date_precision"),
+                dateSemantics = rs.getString("date_semantics"), visitSource = rs.getString("source"),
             )
         }, userId, regional, subjects, subjects
     )

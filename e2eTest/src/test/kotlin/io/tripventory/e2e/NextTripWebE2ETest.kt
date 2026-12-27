@@ -2,8 +2,12 @@ package io.tripventory.e2e
 
 import com.google.gson.JsonParser
 import com.microsoft.playwright.Locator
+import com.microsoft.playwright.Route
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Tag
+import kotlin.math.abs
 import org.junit.jupiter.api.Test
 
 class NextTripWebE2ETest : WebE2ESupport() {
@@ -26,6 +30,64 @@ class NextTripWebE2ETest : WebE2ESupport() {
             { captureEvidence("next-trip-results-phone") },
             { captureEvidence("next-trip-flight-phone") },
         )
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `close stays under the same finger when a cold trip dialog loads on a short phone`() = withFailureArtifact {
+        page.setViewportSize(360, 640)
+        val flight = JsonParser.parseString(
+            seedManualFlight("LO3004", "KRK", "CDG", "2020-05-04T08:00", "2020-05-04T10:00", status = "PLANNED")
+        ).asJsonObject.get("id").asString
+        // Fresh context: hold real catalogue GETs, including any startup refresh, not a fake result.
+        val held = mutableListOf<Route>()
+        var released = false
+        fun isCatalogue(url: String) = url.substringBefore('?').endsWith("/api/v1/places/snapshot")
+        page.route("**/api/v1/places/snapshot*") { route ->
+            if (!released && route.request().method() == "GET" && isCatalogue(route.request().url())) held += route
+            else route.resume()
+        }
+        fun releaseCatalogue() {
+            released = true
+            val pending = held.toList()
+            held.clear()
+            pending.forEach { it.resume() }
+        }
+        try {
+            page.navigate("$webBaseUrl/#/flights/$flight")
+            val link = page.locator("#next-trip-flight")
+            link.clickComposeInMainList(browserBottomInset = 112.0)
+            val dialog = page.locator("#next-trip-dialog")
+            val close = dialog.locator("#next-trip-close")
+            assertThat(page.locator("#next-trip-title")).containsText("CDG")
+            page.waitForCondition { held.isNotEmpty() }
+            assertThat(page.locator("#next-trip-loading")).isVisible()
+            assertThat(page.locator("#next-trip-map")).hasCount(0)
+            close.scrollComposeIntoView(bottomInset = 0.0, minimumStableMillis = 350L)
+            val before = requireNotNull(close.boundingBox())
+            assertTrue(before.y >= 0 && before.y + before.height <= 640 && before.x >= 0 && before.x + before.width <= 360)
+            val response = page.waitForResponse(
+                { it.request().method() == "GET" && isCatalogue(it.url()) },
+                { releaseCatalogue() },
+            )
+            assertEquals(200, response.status(), "The cold dialog must use the real place catalogue")
+            assertThat(page.locator("#next-trip-loading")).hasCount(0)
+            assertThat(page.locator("#next-trip-source")).containsText("CDG")
+            assertThat(page.locator("#next-trip-map")).isVisible()
+            page.locator("[id^='next-trip-place-']").first().waitFor()
+            close.scrollComposeIntoView(bottomInset = 0.0, minimumStableMillis = 350L)
+            val after = requireNotNull(close.boundingBox())
+            assertTrue(abs(before.x - after.x) <= 2 && abs(before.y - after.y) <= 2 &&
+                abs(before.width - after.width) <= 2 && abs(before.height - after.height) <= 2,
+                "Loading moved the Close target: before=$before after=$after")
+            // One real pointer click at the location sampled while loading, not a new locator click.
+            page.mouse().click(before.x + before.width / 2.0, before.y + before.height / 2.0)
+            assertThat(dialog).hasCount(0)
+            assertThat(link).isVisible()
+        } finally {
+            if (!released) releaseCatalogue()
+        }
     }
 
     private fun exercise(phone: Boolean, chipReady: () -> Unit, resultsReady: () -> Unit, flightReady: () -> Unit) {
@@ -78,7 +140,9 @@ class NextTripWebE2ETest : WebE2ESupport() {
         chip.clickComposeInMainList(browserBottomInset = inset)
         assertThat(title).hasText(selected)
         assertThat(nativeSearch).hasCount(0)
-        close.clickCompose(requireWholeBounds = true)
+        assertThat(area).containsText("arrival airport")
+        assertThat(page.locator("#next-trip-map")).isVisible()
+        close.clickCompose(requireWholeBounds = true, minimumStableMillis = 350L)
         assertThat(dialog).hasCount(0)
         assertThat(nativeSearch).hasCount(1)
         assertThat(nativeSearch).hasValue(originalSearch)
@@ -89,7 +153,10 @@ class NextTripWebE2ETest : WebE2ESupport() {
         flightReady()
         link.clickComposeInMainList(browserBottomInset = inset)
         assertThat(title).hasText(selected)
-        close.clickCompose(requireWholeBounds = true)
+        assertThat(area).containsText("arrival airport")
+        assertThat(page.locator("#next-trip-source")).containsText("CDG")
+        assertThat(page.locator("#next-trip-map")).isVisible()
+        close.clickCompose(requireWholeBounds = true, minimumStableMillis = 350L)
         assertThat(dialog).hasCount(0)
         assertThat(link).isVisible()
     }

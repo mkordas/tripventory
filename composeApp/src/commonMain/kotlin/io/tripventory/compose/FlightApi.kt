@@ -515,6 +515,7 @@ class KtorFlightApi(
             }
             val http = HttpClient {
                 expectSuccess = true
+                observeConnectivity()
                 install(ContentNegotiation) { json(json) }
             }
             return KtorFlightApi(http, platformApiBaseUrl(), accessTokens, languageTag)

@@ -73,9 +73,13 @@ class OverviewScreenStatesTest {
         val ready = DashboardUiState(summary = emptySummary().copy(totalFlights = 2, completedFlights = 2))
         assertFalse(dashboardOverviewPanelVisible(ready))
         assertTrue(dashboardOverviewPanelVisible(ready.copy(errorMessage = "Refresh failed")))
+        assertFalse(dashboardOverviewPanelVisible(ready.copy(errorMessage = "Refresh failed"), disconnected = true))
         assertTrue(dashboardOverviewPanelVisible(ready.copy(summary = ready.summary!!.copy(
             partialAirDistance = true, flightsMissingDistance = 1
         ))))
+        assertTrue(dashboardOverviewPanelVisible(ready.copy(errorMessage = "Refresh failed", summary = ready.summary!!.copy(
+            partialAirDistance = true, flightsMissingDistance = 1
+        )), disconnected = true))
         assertTrue(dashboardOverviewPanelVisible(DashboardUiState(summary = emptySummary())))
         assertTrue(dashboardOverviewPanelVisible(DashboardUiState(loading = true)))
         assertTrue(dashboardOverviewPanelVisible(DashboardUiState(errorMessage = "Unavailable")))

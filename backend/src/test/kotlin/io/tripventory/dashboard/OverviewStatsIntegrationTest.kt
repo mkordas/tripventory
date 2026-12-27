@@ -161,8 +161,12 @@ class OverviewStatsIntegrationTest {
         )
         val entry = stats.stats(userId, "UTC", null, "en").countries.single { it.isoAlpha2 == COUNTRY_ISO }
         assertEquals(io.tripventory.shared.mappamundi.MappaMundiTotals(2, 1, 1, 3, 1, 2020, "EU"), entry.mappa)
-        assertEquals(2, entry.visits)
-        assertTrue(stats.stats(userId, "UTC", 2019, "en").countries.any { it.isoAlpha2 == COUNTRY_ISO })
+        assertEquals(1, entry.visits, "The uncertain trip-level fallback cannot establish a second independent stay")
+        assertTrue(entry.visitsAtLeast)
+        assertTrue(stats.stats(userId, "UTC", 2019, "en").countries.none { it.isoAlpha2 == COUNTRY_ISO })
+        val dated = stats.stats(userId, "UTC", 2020, "en").countries.single { it.isoAlpha2 == COUNTRY_ISO }
+        assertEquals(1, dated.visits)
+        assertEquals(null, dated.mappa)
     }
 
     @Test
@@ -190,6 +194,116 @@ class OverviewStatsIntegrationTest {
         val country = stats.stats(userId, "UTC", null, "en").countries.single { it.isoAlpha2 == COUNTRY_ISO }
         assertEquals(io.tripventory.shared.mappamundi.MappaMundiTotals(3, 2, 2, 6, 2, 2018, "EU"), country.mappa)
         assertTrue(stats.stats(userId, "UTC", 2018, "en").countries.all { it.mappa == null })
+    }
+
+    @Test
+    fun `Mappa cannot add a rejected manual source to a country with valid city and airport evidence`() {
+        val city = jdbc.queryForObject("SELECT id FROM geo_entity WHERE entity_type = 'CITY' AND canonical_name = ?", UUID::class.java, CITY)!!
+        val countryId = jdbc.queryForObject("SELECT geo_entity_id FROM territorial_unit_detail WHERE iso_3166_1_alpha2 = ?", UUID::class.java, COUNTRY_ISO)!!
+        val categories = countryCatalog.progress(userId, "en").categoryProgress.filter { it.included }.map { it.code }.toSet()
+        fun allow(value: Boolean) = countryCatalog.updateIncludedCategories(userId, categories, null, "en", allowManualCountryMarking = value)
+        allow(true)
+        val day = LocalDate.of(2018, 8, 3)
+        visits.create(userId, CreateVisitCommand(city, VisitDatePrecision.EXACT_DAY, day, day, UUID.randomUUID()))
+        visits.create(userId, CreateVisitCommand(countryId, VisitDatePrecision.EXACT_DAY, day.minusYears(1), day.minusYears(1), UUID.randomUUID()))
+        fly("KRK", "FRA", "2020-05-01T08:00", "2020-05-01T10:30", "LH1363")
+        fly("FRA", "KRK", "2020-05-03T08:00", "2020-05-03T10:30", "LH1364")
+        fun entry() = stats.stats(userId, "UTC", null, "en").countries.single { it.geoEntityId == countryId }
+        val before = requireNotNull(entry().mappa)
+        assertEquals(3, before.episodes)
+        assertEquals(2017, before.firstYear)
+        assertEquals(2, before.discoveries, "The repeated airport endpoint and city each contribute once")
+        allow(false)
+        val after = entry()
+        val afterTotals = requireNotNull(after.mappa)
+        assertEquals(2, afterTotals.episodes)
+        assertEquals(2018, afterTotals.firstYear)
+        assertEquals(2, afterTotals.discoveries)
+        assertEquals(2, after.visits)
+        assertEquals(null, stats.stats(userId, "UTC", 2020, "en").countries.single { it.geoEntityId == countryId }.mappa)
+    }
+
+    @Test
+    @org.springframework.transaction.annotation.Transactional
+    fun `Mappa stay duration never mixes actual and scheduled clocks across confirmed flights`() {
+        fly("KRK", "FRA", "2020-05-01T08:00", "2020-05-01T10:30", "LH1363")
+        fly("FRA", "KRK", "2020-05-03T08:00", "2020-05-03T10:30", "LH1364")
+        fun flightId(number: String) = jdbc.queryForObject(
+            "SELECT activity_id FROM flight_activity WHERE user_id = ? AND flight_number = ?", UUID::class.java, userId, number)!!
+        val inbound = flightId("LH1363")
+        val onward = flightId("LH1364")
+        fun arrivalOnly(id: UUID) = jdbc.update("""UPDATE flight_activity SET
+            actual_departure_local=NULL, actual_departure_zone=NULL, actual_departure_offset=NULL,
+            actual_departure_at=NULL, actual_departure_source=NULL,
+            actual_arrival_source='USER_LIVE_LANDED' WHERE activity_id=?""", id)
+        fun scheduleOnly(id: UUID) = jdbc.update("""UPDATE flight_activity SET
+            actual_departure_local=NULL, actual_departure_zone=NULL, actual_departure_offset=NULL,
+            actual_departure_at=NULL, actual_departure_source=NULL,
+            actual_arrival_local=NULL, actual_arrival_zone=NULL, actual_arrival_offset=NULL,
+            actual_arrival_at=NULL, actual_arrival_source=NULL WHERE activity_id=?""", id)
+        fun knownEnd() = countryCatalog.overviewFlights(userId).second.let { read ->
+            assertTrue(read.landings.single { it.flightId == inbound }.counted)
+            read.knownStayEnds[inbound]
+        }
+        fun germany() = stats.stats(userId, "UTC", null, "en").countries.single { it.isoAlpha2 == COUNTRY_ISO }
+        val end = LocalDate.of(2020, 5, 3)
+        assertEquals(end, knownEnd())
+        assertEquals(3, requireNotNull(germany().mappa).days)
+        // The database permits legacy actual instants with missing local civil clocks.
+        // Never use the scheduled local day as a measured actual endpoint.
+        assertEquals(1, jdbc.update("UPDATE flight_activity SET actual_arrival_local=NULL WHERE activity_id=?", inbound))
+        assertEquals(null, knownEnd())
+        val missingArrival = requireNotNull(germany().mappa)
+        assertEquals(1, missingArrival.episodes)
+        assertEquals(0, missingArrival.knownLengths)
+        assertEquals(0, missingArrival.days)
+        assertEquals(1, germany().visits)
+        // This synthetic manual fixture originally has actual local clock equal to schedule.
+        assertEquals(1, jdbc.update("UPDATE flight_activity SET actual_arrival_local=scheduled_arrival_local WHERE activity_id=?", inbound))
+        assertEquals(end, knownEnd())
+        assertEquals(1, jdbc.update("UPDATE flight_activity SET actual_departure_local=NULL WHERE activity_id=?", onward))
+        assertEquals(null, knownEnd())
+        assertEquals(0, requireNotNull(germany().mappa).days)
+        assertEquals(1, germany().visits)
+        assertEquals(1, jdbc.update("UPDATE flight_activity SET actual_departure_local=scheduled_departure_local WHERE activity_id=?", onward))
+        assertEquals(end, knownEnd())
+        assertEquals(1, arrivalOnly(inbound))
+        // Actual arrival and actual onward departure still prove the same interval.
+        assertEquals(end, knownEnd())
+        assertEquals(1, arrivalOnly(onward))
+        assertEquals(null, knownEnd(), "An actual arrival and a scheduled onward departure cannot measure a stay")
+        val mixed = requireNotNull(germany().mappa)
+        assertEquals(1, mixed.episodes)
+        assertEquals(1, mixed.visits)
+        assertEquals(0, mixed.knownLengths)
+        assertEquals(0, mixed.days)
+        assertEquals(1, germany().visits, "The canonical confirmed country credit is independent of dwell evidence")
+        assertEquals(1, scheduleOnly(inbound))
+        assertEquals(null, knownEnd(), "Two nominally scheduled endpoints are insufficient if the onward pair is mixed")
+        assertEquals(1, scheduleOnly(onward))
+        assertEquals(end, knownEnd(), "Both completed schedule-only pairs preserve the existing coherent estimate")
+        assertEquals(3, requireNotNull(germany().mappa).days)
+        // Symmetric malformed records can contain orphan actual-local dates without
+        // actual instants. Those dates must not leak into a schedule-only dwell interval.
+        assertEquals(1, jdbc.update("""UPDATE flight_activity SET actual_arrival_local=scheduled_arrival_local + INTERVAL '1 day'
+            WHERE activity_id=?""", inbound))
+        assertEquals(null, knownEnd())
+        val orphanArrival = requireNotNull(germany().mappa)
+        assertEquals(0, orphanArrival.knownLengths)
+        assertEquals(0, orphanArrival.days)
+        assertEquals(1, germany().visits)
+        assertEquals(1, jdbc.update("UPDATE flight_activity SET actual_arrival_local=NULL WHERE activity_id=?", inbound))
+        assertEquals(end, knownEnd())
+        assertEquals(1, jdbc.update("""UPDATE flight_activity SET actual_departure_local=scheduled_departure_local + INTERVAL '1 day'
+            WHERE activity_id=?""", onward))
+        assertEquals(null, knownEnd())
+        val orphanDeparture = requireNotNull(germany().mappa)
+        assertEquals(0, orphanDeparture.knownLengths)
+        assertEquals(0, orphanDeparture.days)
+        assertEquals(1, germany().visits)
+        assertEquals(1, jdbc.update("UPDATE flight_activity SET actual_departure_local=NULL WHERE activity_id=?", onward))
+        assertEquals(end, knownEnd())
+        assertEquals(3, requireNotNull(germany().mappa).days)
     }
 
     @Test
@@ -358,7 +472,9 @@ class OverviewStatsIntegrationTest {
 
         visits.create(userId, CreateVisitCommand(city, VisitDatePrecision.EXACT_DAY, LocalDate.of(2021, 2, 3),
             LocalDate.of(2021, 2, 3), UUID.randomUUID()))
-        assertEquals(2, stats.stats(userId, "UTC", null, "en").countries.first { it.geoEntityId == germany }.visits)
+        val germanyLifetime = stats.stats(userId, "UTC", null, "en").countries.first { it.geoEntityId == germany }
+        assertEquals(1, germanyLifetime.visits, "Undated evidence cannot establish a second independent stay")
+        assertTrue(germanyLifetime.visitsAtLeast)
         assertEquals(1, stats.stats(userId, "UTC", 2021, "en").countries.first { it.geoEntityId == germany }.visits)
         assertEquals(1, stats.stats(userId, "UTC", null, "en", through = 2021).countries.first { it.geoEntityId == germany }.visits)
 
