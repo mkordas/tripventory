@@ -1,0 +1,83 @@
+name: Tripventory hourly test deployment
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+permissions:
+  actions: read
+  contents: read
+concurrency:
+  group: tripventory-test
+  cancel-in-progress: false
+jobs:
+  check:
+    if: github.ref == 'refs/heads/main' && vars.TEST_DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      changed: ${{ steps.compare.outputs.changed }}
+    steps:
+      - id: compare
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          last=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/hourly.yml/runs?branch=main&status=success&per_page=1" --jq '.workflow_runs[0].head_sha // ""')
+          if [[ "$last" != "$GITHUB_SHA" || "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            echo changed=true >> "$GITHUB_OUTPUT"
+          fi
+  deploy:
+    needs: check
+    if: needs.check.outputs.changed == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    environment: tripventory-test
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      PROJECT: ${{ vars.TEST_PROJECT }}
+      REGION: europe-west3
+      URL: ${{ vars.TEST_ORIGIN }}
+      CLIENT: ${{ vars.TEST_GOOGLE_CLIENT }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Assemble web and API
+        run: |
+          set -euo pipefail
+          [[ "$CLIENT" =~ ^[0-9]+-[a-zA-Z0-9_-]+\.apps\.googleusercontent\.com$ ]]
+          ./gradlew --no-daemon -Ptripventory.webOnly=true :backend:bootJar :composeApp:wasmJsBrowserDistribution
+          cp -r composeApp/build/dist/wasmJs/productionExecutable deploy/test/web
+          cd deploy/test
+          mapfile -t jars < <(find ../../backend/build/libs -name 'backend-*.jar' ! -name '*-plain.jar')
+          [[ ${#jars[@]} == 1 ]]
+          cp "${jars[0]}" backend.jar
+          grep -q 'name="google-signin-client_id" content=""' web/index.html
+          sed -i "s/name=\"google-signin-client_id\" content=\"\"/name=\"google-signin-client_id\" content=\"$CLIENT\"/" web/index.html
+          echo "$GITHUB_SHA" > web/revision.txt
+          docker build -t test-app .
+      - uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.TEST_WIF_PROVIDER }}
+          service_account: ${{ vars.TEST_DEPLOYER }}
+      - uses: google-github-actions/setup-gcloud@v3
+      - name: Update existing service and verify
+        run: |
+          set -euo pipefail
+          [[ "$PROJECT" == tripventory-test && "$URL" == https://tripventory-test-424715901681.europe-west3.run.app ]]
+          host="$REGION-docker.pkg.dev"
+          image="$host/$PROJECT/tripventory-test/app:$GITHUB_SHA"
+          gcloud auth configure-docker "$host" --quiet
+          docker tag test-app "$image"
+          docker push "$image"
+          gcloud run services update tripventory-test --project="$PROJECT" --region="$REGION" --image="$image" \
+            --startup-probe='httpGet.path=/actuator/health,httpGet.port=8080,periodSeconds=10,timeoutSeconds=5,failureThreshold=24' --quiet
+          curl -fsS --max-time 60 "$URL/actuator/health" | jq -e '.status == "UP"'
+          test "$(curl -fsS --max-time 30 "$URL/revision.txt")" = "$GITHUB_SHA"
