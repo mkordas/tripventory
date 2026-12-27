@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:1128": {
+      "owner": "dot-d1723-private-journey-cold-restore",
+      "expectedHead": "84bb9a7621881f3e1cba2226baa9fcbe73a0d578",
+      "baseHead": "f6810e7f903db758cf60e89588e717e30bcaee89",
+      "leaseUntil": "2026-12-27T16:28:25.827Z"
+    }
+  }
 }
