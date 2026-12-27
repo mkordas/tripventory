@@ -1,0 +1,20 @@
+{
+  "checkpoints": [
+    [
+      "live-odyssey-phone",
+      "mobile"
+    ],
+    [
+      "live-odyssey-expired-phone",
+      "mobile"
+    ],
+    [
+      "live-odyssey-wide",
+      "desktop"
+    ]
+  ],
+  "paths": [
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/live/LiveOdyssey*",
+    "e2eTest/src/test/kotlin/io/tripventory/e2e/LiveOdysseyWebE2ETest.kt"
+  ]
+}

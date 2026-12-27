@@ -5,6 +5,7 @@ Read-only: it never edits ratings, seeds, rarity or published rankings.
 """
 import argparse
 import csv
+import json
 import re
 import sys
 from pathlib import Path
@@ -390,6 +391,7 @@ def rated_retired_scopes(rows, audit_path):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--coverage", action="store_true", help="emit offline coverage and publication diagnostics as JSON")
     mode.add_argument("--rank", choices=sorted(KEY_PATTERNS), help="print the ranking of one subject")
     mode.add_argument("--scope-audit", type=Path, help="list rated retired keys from the official sight scope audit TSV")
     parser.add_argument("--batch", help="require complete coverage of one delivered manifest batch")
@@ -398,6 +400,10 @@ def main(argv=None):
         owner, rows = validate()
         if args.batch:
             check_batch_coverage(owner, rows, args.batch)
+        if args.coverage:
+            import rating_coverage
+            print(json.dumps(rating_coverage.report(ROOT, owner, rows), sort_keys=True, indent=2))
+            return 0
         if args.scope_audit:
             matches = rated_retired_scopes(rows, args.scope_audit)
             print("rated_previous_key\tscoped_subject_for_review")
@@ -408,7 +414,15 @@ def main(argv=None):
             for rank, key, total in ranking(rows, owner, args.rank):
                 print(f"{rank}\t{key}\t{total}")
             return 0
-    except RatingError as error:
+    except ValueError as error:
+        if args.coverage:
+            import rating_coverage
+            details = {"error": str(error)}
+            try:
+                details.update(rating_coverage.diagnostics(ROOT))
+            except ValueError:
+                pass  # The original structural error takes precedence.
+            print(json.dumps(details, sort_keys=True))
         print(f"error: {error}", file=sys.stderr)
         return 1
     batches = sorted(set(owner.values()))

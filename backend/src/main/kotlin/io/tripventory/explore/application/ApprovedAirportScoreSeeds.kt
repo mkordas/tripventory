@@ -41,6 +41,7 @@ internal object ApprovedAirportScoreSeeds {
                     cells[3].toInt(), cells[4].toInt(), cells[5].toInt(), cells[6].toInt(), cells[7].toInt(),
                     rationale = cells[9], source = cells[8], status = SightScoreStatus.REVIEWED,
                     methodology = PublishedScoreMethodology.forReviewReference(REVIEW_REFERENCE),
+                    publicExplanations = PublicScoreExplanations.forSubject(cells[0]),
                 ),
             )
         }
