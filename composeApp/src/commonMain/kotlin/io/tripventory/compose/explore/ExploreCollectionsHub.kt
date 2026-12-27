@@ -48,6 +48,7 @@ import io.tripventory.compose.common.resolveScreenState
 import io.tripventory.compose.common.userFacingError
 import io.tripventory.compose.icons.CollectibleCategory
 import io.tripventory.compose.loadVisitedAirportIds
+import io.tripventory.compose.loadAirportCrownJewels
 import io.tripventory.compose.rarity.RarityFilterBar
 import io.tripventory.compose.rarity.toggled
 import io.tripventory.compose.searchPlaceDtos
@@ -324,8 +325,12 @@ internal fun ExploreCollectionsHub(
         OmniSearchEngine.browseByRarity(selectedRarities, selectedCategory, activeCountries, airports, visitedAirportIds, sights = allSights)
     }
 
-    val airportSets = remember(airports, visitedAirportIds) {
-        AirportWorldSets.progress(airports, visitedAirportIds).filter { it.total > 0 }
+    var crownJewelIatas by remember { mutableStateOf<Set<String>>(emptySet()) }
+    LaunchedEffect(Unit) {
+        crownJewelIatas = loadAirportCrownJewels().mapTo(mutableSetOf()) { it.iata }
+    }
+    val airportSets = remember(airports, visitedAirportIds, crownJewelIatas) {
+        AirportWorldSets.progress(airports, visitedAirportIds, crownJewelIatas).filter { it.total > 0 }
     }
 
     fun handleResultClick(item: OmniSearchResult) {
@@ -425,6 +430,7 @@ internal fun ExploreCollectionsHub(
                     AirportWorldSet.EXTREME_APPROACHES_STOL -> UiTextAviation.SET_EXTREME to RarityTier.EPIC
                     AirportWorldSet.POLAR_RUNWAYS -> UiTextAviation.SET_POLAR to RarityTier.LEGENDARY
                     AirportWorldSet.VAULTED_LEGENDS -> UiTextAviation.SET_VAULTED to RarityTier.MYTHIC
+                    AirportWorldSet.CROWN_JEWELS -> UiTextAviation.SET_CROWN_JEWELS to RarityTier.EPIC
                 }
                 val visitedIds = setProgress.visited.mapTo(HashSet()) { it.geoEntityId }
                 add(

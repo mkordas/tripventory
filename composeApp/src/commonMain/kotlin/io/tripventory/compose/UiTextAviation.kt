@@ -544,6 +544,7 @@ object UiTextAviation {
     const val SET_EXTREME = "airport_sets.extreme"
     const val SET_POLAR = "airport_sets.polar"
     const val SET_VAULTED = "airport_sets.vaulted"
+    const val SET_CROWN_JEWELS = "airport_sets.crown_jewels"
     const val CONNECTION_ACCEPT = "connection.accept"
     const val CONNECTION_ACCEPTED = "connection.accepted"
     const val CONNECTION_UNDO = "connection.undo"

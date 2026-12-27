@@ -8,7 +8,8 @@ enum class AirportWorldSet {
     MEGA_HUBS,
     EXTREME_APPROACHES_STOL,
     POLAR_RUNWAYS,
-    VAULTED_LEGENDS
+    VAULTED_LEGENDS,
+    CROWN_JEWELS
 }
 
 /** One set with how many of its airports the user has been to; [members] are ordered, [visited] is a subset of them. */
@@ -30,8 +31,11 @@ object AirportWorldSets {
     const val POLAR_LATITUDE = 66.5
     private val extremeTraits = setOf(AviationTrait.SPECIAL_APPROACH.name, AviationTrait.SHORT_RUNWAY.name)
 
-    fun members(set: AirportWorldSet, airports: List<AirportSnapshotEntryDto>): List<AirportSnapshotEntryDto> =
-        members(set, airports) { activeAirports(airports) }
+    fun members(
+        set: AirportWorldSet,
+        airports: List<AirportSnapshotEntryDto>,
+        crownJewelIatas: Set<String> = emptySet()
+    ): List<AirportSnapshotEntryDto> = members(set, airports, crownJewelIatas) { activeAirports(airports) }
 
     private fun activeAirports(airports: List<AirportSnapshotEntryDto>): List<AirportSnapshotEntryDto> =
         airports.filter { !it.isVaulted && it.lifecycleStatus == "ACTIVE" }
@@ -42,6 +46,7 @@ object AirportWorldSets {
     private fun members(
         set: AirportWorldSet,
         airports: List<AirportSnapshotEntryDto>,
+        crownJewelIatas: Set<String>,
         active: () -> List<AirportSnapshotEntryDto>
     ): List<AirportSnapshotEntryDto> =
         when (set) {
@@ -50,12 +55,13 @@ object AirportWorldSets {
             AirportWorldSet.EXTREME_APPROACHES_STOL -> active().filter { a -> a.aviationTraits.any { it in extremeTraits } }.sortedBy { it.iataCode }
             AirportWorldSet.POLAR_RUNWAYS -> active().filter { (it.latitude?.let(::abs) ?: 0.0) >= POLAR_LATITUDE }.sortedBy { it.iataCode }
             AirportWorldSet.VAULTED_LEGENDS -> vaultedMembers(airports)
+            AirportWorldSet.CROWN_JEWELS -> airports.filter { it.iataCode in crownJewelIatas }.sortedBy { it.iataCode }
         }
 
-    fun progress(airports: List<AirportSnapshotEntryDto>, visitedIds: Set<String>): List<AirportSetProgress> {
+    fun progress(airports: List<AirportSnapshotEntryDto>, visitedIds: Set<String>, crownJewelIatas: Set<String> = emptySet()): List<AirportSetProgress> {
         val active = activeAirports(airports)
         return AirportWorldSet.entries.map { set ->
-            val all = members(set, airports) { active }
+            val all = members(set, airports, crownJewelIatas) { active }
             AirportSetProgress(set, all, all.filter { it.geoEntityId in visitedIds })
         }
     }

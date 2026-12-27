@@ -64,6 +64,7 @@ private fun AirportWorldSet.overviewTitleKey(): String = when (this) {
     AirportWorldSet.EXTREME_APPROACHES_STOL -> UiTextWorld.OVERVIEW_AIRPORT_EXTREME
     AirportWorldSet.POLAR_RUNWAYS -> UiTextWorld.OVERVIEW_AIRPORT_POLAR
     AirportWorldSet.VAULTED_LEGENDS -> UiTextWorld.OVERVIEW_AIRPORT_HISTORIC
+    AirportWorldSet.CROWN_JEWELS -> UiTextWorld.OVERVIEW_AIRPORT_CROWN_JEWELS
 }
 
 private fun AirportWorldSet.overviewAccent(): Color = when (this) {
@@ -71,6 +72,7 @@ private fun AirportWorldSet.overviewAccent(): Color = when (this) {
     AirportWorldSet.EXTREME_APPROACHES_STOL -> TripventorySemanticColors.challengingApproach
     AirportWorldSet.POLAR_RUNWAYS -> TripventorySemanticColors.polar
     AirportWorldSet.VAULTED_LEGENDS -> TripventorySemanticColors.achievement
+    AirportWorldSet.CROWN_JEWELS -> RarityTier.EPIC.accent()
 }
 
 /** Secondary sections stay configurable even when the collections band is hidden. */
@@ -196,6 +198,7 @@ private fun AirportWorldSet.overviewDescriptionKey(): String = when (this) {
     AirportWorldSet.EXTREME_APPROACHES_STOL -> UiTextWorld.OVERVIEW_AIRPORT_EXTREME_DESCRIPTION
     AirportWorldSet.POLAR_RUNWAYS -> UiTextWorld.OVERVIEW_AIRPORT_POLAR_DESCRIPTION
     AirportWorldSet.VAULTED_LEGENDS -> UiTextWorld.OVERVIEW_AIRPORT_HISTORIC_DESCRIPTION
+    AirportWorldSet.CROWN_JEWELS -> UiTextWorld.OVERVIEW_AIRPORT_CROWN_JEWELS
 }
 
 private fun AirportWorldSet.highlightIcon() = when (this) {
@@ -203,6 +206,7 @@ private fun AirportWorldSet.highlightIcon() = when (this) {
     AirportWorldSet.EXTREME_APPROACHES_STOL -> StatIcons.Flame
     AirportWorldSet.POLAR_RUNWAYS -> StatIcons.Snowflake
     AirportWorldSet.VAULTED_LEGENDS -> StatIcons.EmojiEvents
+    AirportWorldSet.CROWN_JEWELS -> StatIcons.EmojiEvents
 }
 
 @Composable

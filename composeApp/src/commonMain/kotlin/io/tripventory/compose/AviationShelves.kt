@@ -46,6 +46,7 @@ private fun AirportWorldSet.titleKey() = when (this) {
     AirportWorldSet.EXTREME_APPROACHES_STOL -> UiTextAviation.SET_EXTREME
     AirportWorldSet.POLAR_RUNWAYS -> UiTextAviation.SET_POLAR
     AirportWorldSet.VAULTED_LEGENDS -> UiTextAviation.SET_VAULTED
+    AirportWorldSet.CROWN_JEWELS -> UiTextAviation.SET_CROWN_JEWELS
 }
 
 private suspend fun cachedFlights(readCache: OfflineReadCache): List<FlightActivityDto> =
@@ -117,13 +118,14 @@ private fun FleetCard(entry: FleetEntry, strings: UiStrings) {
     }
 }
 
-/** The four curated Airport World Sets with how many of each the user has been to. */
+/** The curated Airport World Sets with how many of each the user has been to. */
 @Composable
 internal fun AirportWorldSetsCard(catalogue: AirportOfflineCatalogue, readCache: OfflineReadCache, outbox: OfflineOutbox, strings: UiStrings, refreshKey: Any? = null) {
     var progress by remember { mutableStateOf<List<AirportSetProgress>?>(null) }
     LaunchedEffect(catalogue, readCache, outbox, refreshKey) {
         val airports = catalogue.all()
-        progress = AirportWorldSets.progress(airports, loadVisitedAirportIds(airports, readCache, outbox))
+        val crownJewelIatas = loadAirportCrownJewels().mapTo(mutableSetOf()) { it.iata }
+        progress = AirportWorldSets.progress(airports, loadVisitedAirportIds(airports, readCache, outbox), crownJewelIatas)
     }
     val sets = progress?.takeIf { it.any { s -> s.total > 0 } } ?: return
     Card(

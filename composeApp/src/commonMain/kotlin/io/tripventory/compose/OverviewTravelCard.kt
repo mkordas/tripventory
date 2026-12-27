@@ -78,8 +78,9 @@ internal fun buildOverviewAirportProjection(
     airports: List<AirportSnapshotEntryDto>,
     visitedIds: Set<String>,
     historyKnown: Boolean = true,
+    crownJewelIatas: Set<String> = emptySet(),
 ): OverviewAirportProjection {
-    val allSets = AirportWorldSets.progress(airports, visitedIds)
+    val allSets = AirportWorldSets.progress(airports, visitedIds, crownJewelIatas)
     return OverviewAirportProjection(
         if (historyKnown) RarestVisitedAirports.top(airports, visitedIds, limit = 1).firstOrNull() else null,
         allSets.filter { it.done > 0 },
@@ -172,6 +173,7 @@ internal fun OverviewTravelCard(
         airportHistoryFrame.key, privateHistoryDenied) {
         val stamp = readCache.privateReadRevocations.value
         val airports = catalogue.all()
+        val crownJewelIatas = loadAirportCrownJewels().mapTo(mutableSetOf()) { it.iata }
         kotlinx.coroutines.currentCoroutineContext().ensureActive()
         airportCatalogueAvailable = airports.isNotEmpty()
         if (privateHistoryDenied || privateAirportHistoryKeys.any(readCache::privateReadDenied)) {
@@ -185,7 +187,7 @@ internal fun OverviewTravelCard(
         val visitsKnown = readCache.load(OfflineReadCache.KEY_VISIT_TIMELINE, ListSerializer(VisitTimelineEntryDto.serializer())) != null
         kotlinx.coroutines.currentCoroutineContext().ensureActive()
         val next = PrivateHistoryProjection(readCache, stamp,
-            buildOverviewAirportProjection(airports, visitedIds, timedKnown && historicalKnown && visitsKnown))
+            buildOverviewAirportProjection(airports, visitedIds, timedKnown && historicalKnown && visitsKnown, crownJewelIatas))
         if (next.visible(readCache, privateAirportHistoryKeys) != null) airportProjection = next
     }
     val visibleAirportProjection = airportProjection?.visible(readCache, privateAirportHistoryKeys)

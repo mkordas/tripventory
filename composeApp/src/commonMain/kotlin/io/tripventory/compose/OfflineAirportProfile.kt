@@ -96,9 +96,16 @@ internal fun rememberAirportPassport(id: String?, collector: AirportCollectorSou
 
 @Composable
 internal fun OfflineAirportPassport(data: AirportPassportData) {
+    val strings = LocalUiStrings.current
+    var crownJewelReason by remember(data.airport.iataCode, strings.language.code) { mutableStateOf<String?>(null) }
+    LaunchedEffect(data.airport.iataCode, strings.language.code) {
+        val iata = data.airport.iataCode
+        crownJewelReason = loadAirportCrownJewelReason(iata, strings.language.code)
+    }
     val profile = data.airport.directoryItem().localProfile(data.airport)
     AirportPassport(
         profile = profile, data = data, onOpenFlights = null, connections = {}, boardContent = {},
+        crownJewelReason = crownJewelReason,
         extraDetails = { AirportPassengerStatisticsCard(profile) {} }
     )
 }

@@ -155,6 +155,7 @@ internal fun AirportPassport(
     boardContent: @Composable () -> Unit,
     extraDetails: @Composable () -> Unit,
     knowledge: AirportKnowledgeDto? = null,
+    crownJewelReason: String? = null,
     onOpenUrl: (String) -> Unit = {},
 ) {
     val strings = LocalUiStrings.current
@@ -178,6 +179,7 @@ internal fun AirportPassport(
             val identity: @Composable () -> Unit = {
                 AirportPassportHeader(profile, data)
                 AirportPassportVisits(data, onOpenFlights)
+                crownJewelReason?.let { AirportPassportCrownJewel(it) }
             }
             Column(Modifier.fillMaxWidth().testTag("airport-passport-content"), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 if (wide) {
@@ -216,6 +218,21 @@ internal fun AirportPassport(
                 }
                 if (!wide && profile.flightBoard == null) connections()
             }
+        }
+    }
+}
+
+@Composable
+private fun AirportPassportCrownJewel(reason: String) {
+    val strings = LocalUiStrings.current
+    Card(
+        modifier = Modifier.fillMaxWidth().testTag("airport-passport-crown-jewel"),
+        shape = MaterialTheme.shapes.medium,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+    ) {
+        Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(strings.text(UiTextAviation.SET_CROWN_JEWELS), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+            Text(reason, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

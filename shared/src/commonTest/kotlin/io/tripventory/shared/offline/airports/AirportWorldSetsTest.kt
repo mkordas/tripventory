@@ -38,7 +38,19 @@ class AirportWorldSetsTest {
     }
 
     @Test
-    fun progressPreservesAllFourMembershipsAndSameCodeIdentities() {
+    fun crownJewelsUseOnlyEditionAirportsPresentInSnapshotAndCountVisits() {
+        val airports = listOf(ap("SAB"), ap("BRR"), ap("OTHER"))
+        val members = AirportWorldSets.members(AirportWorldSet.CROWN_JEWELS, airports, setOf("SAB", "BRR", "MISSING"))
+        assertEquals(listOf("BRR", "SAB"), members.map { it.iataCode })
+        assertEquals(emptyList(), AirportWorldSets.members(AirportWorldSet.CROWN_JEWELS, airports))
+        val progress = AirportWorldSets.progress(airports, setOf("id-SAB"), setOf("BRR", "SAB", "MISSING"))
+            .single { it.set == AirportWorldSet.CROWN_JEWELS }
+        assertEquals(listOf("BRR", "SAB"), progress.members.map { it.iataCode })
+        assertEquals(listOf("SAB"), progress.visited.map { it.iataCode })
+    }
+
+    @Test
+    fun progressPreservesAllMembershipsAndSameCodeIdentities() {
         val active = ap("HKG", pax = 48_000_000L, lat = 23.0)
         val old = ap("HKG", pax = 50_000_000L, lat = 23.0, vaulted = true).copy(geoEntityId = "id-old-hkg")
         val closed = ap("OLD", pax = 60_000_000L, lat = 83.0, traits = listOf("SHORT_RUNWAY"), status = "CLOSED")
@@ -51,7 +63,8 @@ class AirportWorldSetsTest {
             AirportWorldSet.MEGA_HUBS to (listOf(active) to emptyList()),
             AirportWorldSet.EXTREME_APPROACHES_STOL to (listOf(polarExtreme) to listOf(polarExtreme)),
             AirportWorldSet.POLAR_RUNWAYS to (listOf(polarExtreme) to listOf(polarExtreme)),
-            AirportWorldSet.VAULTED_LEGENDS to (listOf(old) to listOf(old))
+            AirportWorldSet.VAULTED_LEGENDS to (listOf(old) to listOf(old)),
+            AirportWorldSet.CROWN_JEWELS to (emptyList() to emptyList())
         )
         for ((set, lists) in expected) {
             assertEquals(lists.first, bySet.getValue(set).members)
