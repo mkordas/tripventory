@@ -1,11 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:1128": {
-      "owner": "dot-d1834-flown-past-budget",
-      "expectedHead": "6ab3cdb9e63790088955f77a3f79cbdcb4f2e32c",
-      "baseHead": "f6810e7f903db758cf60e89588e717e30bcaee89",
-      "leaseUntil": "2026-12-27T17:39:26.870Z"
-    }
-  }
+  "leases": {}
 }
