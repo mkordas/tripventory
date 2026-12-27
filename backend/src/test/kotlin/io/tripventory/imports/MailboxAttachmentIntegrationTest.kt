@@ -261,6 +261,22 @@ class MailboxAttachmentIntegrationTest {
         assertEquals(SyncResult.COMPLETE, runSync())
         assertEquals(3, port.opened.size)
         assertEquals(1, reviews().single().suggestion.unread)
+
+        // Time spent on an earlier page is progress. The email waits for the next run instead of losing its file.
+        nextDay("OTHER", "SYNTH-NEXT")
+        val received = clock.second - 1
+        inbox.listed = { _, page -> if (page == null) MailPage(listOf("OTHER"), "2") else MailPage(listOf("SYNTH-NEXT")) }
+        inbox.headers = { id ->
+            if (id == "OTHER") clock.second += 105
+            metadata(received, match = id != "OTHER")
+        }
+        port.files = { mapOf(part("P1", file.size) to file) }
+        port.stream = { it.inputStream() }
+        assertEquals(SyncResult.PARTIAL, runSync())
+        assertEquals(3, port.opened.size)
+        assertEquals(SyncResult.COMPLETE, runSync())
+        assertEquals("SYNTH-NEXT/P1", port.opened.last())
+        assertEquals(0, unread())
     }
 
     @Test

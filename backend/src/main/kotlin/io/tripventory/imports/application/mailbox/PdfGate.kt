@@ -22,7 +22,6 @@ internal object PdfGate {
     private val header = Regex("""%PDF-(?:1\.[0-7]|2\.0)[\r\n]""")
     private val name = Regex("""/([^\u0000\t\n\u000c\r ()<>\[\]{}/%]+)""")
     private val escape = Regex("#([0-9A-Fa-f]{2})")
-    private val lenientEscape = Regex("#([0-9A-Fa-f])(.?)")
     private val number = Regex("""[+-]?(?:\d{1,20}\.?\d{0,20}|\.\d{1,20})""")
     private val integer = Regex("""\d{1,10}""")
     private val active = setOf(
@@ -47,22 +46,31 @@ internal object PdfGate {
         Regex.escapeReplacement(it.groupValues[1].toInt(16).toChar().toString())
     }
 
-    /** Some readers end a name at NUL and take `#5Z` as `#50`. Look at the name both ways. */
-    private fun readings(raw: String): Set<String> {
-        if ('#' !in raw) return setOf(raw)
-        val lenient = lenientEscape.replace(raw) {
-            val low = it.groupValues[2].singleOrNull()?.digitToIntOrNull(16) ?: 0
-            Regex.escapeReplacement((it.groupValues[1].toInt(16) * 16 + low).toChar().toString())
+    /** Some readers take `#7` plus any next byte as an escape, even a blank or a delimiter. */
+    private fun lenient(text: String) = StringBuilder(text.length).apply {
+        var from = 0
+        while (from < text.length) {
+            val high = if (text[from] == '#') text.getOrNull(from + 1)?.digitToIntOrNull(16) else null
+            if (high == null) append(text[from++]) else {
+                append((high * 16 + (text.getOrNull(from + 2)?.digitToIntOrNull(16) ?: 0)).toChar())
+                from += 3
+            }
         }
-        return setOf(decoded(raw), lenient).mapTo(mutableSetOf()) { it.substringBefore('\u0000') }
     }
 
-    /** Counts only the names that matter, so memory stays bounded. */
-    private fun names(text: String): Map<String, Int> {
+    /** Counts only the names that matter, so memory stays bounded. A name ends at NUL, as in some readers. */
+    private fun scan(text: CharSequence): Map<String, Int> {
         val found = mutableMapOf<String, Int>()
         for (match in name.findAll(text)) {
-            for (value in readings(match.groupValues[1])) if (value in counted) found.merge(value, 1, Int::plus)
+            val value = decoded(match.groupValues[1]).substringBefore('\u0000')
+            if (value in counted) found.merge(value, 1, Int::plus)
         }
+        return found
+    }
+
+    private fun names(text: String): Map<String, Int> {
+        val found = scan(text).toMutableMap()
+        if ('#' in text) for ((name, count) in scan(lenient(text))) found.merge(name, count, ::maxOf)
         return found
     }
 
@@ -73,7 +81,8 @@ internal object PdfGate {
         private var pages = 0
         private var objects = 0
         private var streams = 0
-        private var compressed = 0
+        private var tables = 0
+        private var trailers = 0
 
         private fun refuse(): Nothing = throw BookingDocuments.unsupported()
 
@@ -84,7 +93,9 @@ internal object PdfGate {
             while (skipBetweenObjects()) {
                 if (raw.startsWith("<<", at)) dictionary(0)
                 else when (val word = word()) {
-                    "xref", "trailer", "startxref", "n", "f" -> Unit
+                    "xref", "startxref" -> tables++
+                    "trailer" -> trailers++
+                    "n", "f" -> Unit
                     else -> {
                         if (!integer.matches(word)) refuse()
                         val back = at
@@ -92,10 +103,10 @@ internal object PdfGate {
                     }
                 }
             }
-            // Any other keyword, even in a string, comment or stream, could steer a reader to something we did not parse.
-            val starts = occurrences("obj").count { raw[it - 1] in BLANK || raw[it - 1] in DELIMITERS || raw[it - 1].isDigit() }
-            if (starts != objects || occurrences("stream").count() != 2 * streams ||
-                (names["FlateDecode"] ?: 0) != compressed
+            // A reader can only be steered to these keywords. Each must be one we parsed, wherever it occurs.
+            val starts = occurrences("obj").count { raw[it - 1] !in 'a'..'z' && raw[it - 1] !in 'A'..'Z' }
+            if (starts != objects || occurrences("stream").count() != 2 * streams || occurrences("xref").count() != tables ||
+                occurrences("trailer").count() != trailers || (names["FlateDecode"] ?: 0) != streams
             ) refuse()
         }
 
@@ -249,22 +260,18 @@ internal object PdfGate {
             if (at > raw.length) refuse()
         }
 
+        /** Every stream must be compressed, so that all of them are expanded and nothing readable stays raw. */
         private fun stream(flate: Boolean) {
-            if (foreign) refuse()
+            if (foreign || !flate) refuse()
             if (++streams > MAX_STREAMS) throw DocumentRejected(MailOutcome.DOCUMENT_OVERSIZE)
             at += when {
                 raw.startsWith("\r\n", at) -> 2
                 raw.startsWith("\n", at) -> 1
                 else -> refuse()
             }
-            if (flate) {
-                compressed++
-                inflate()
-                if (raw.startsWith("\r", at)) at++
-                if (raw.startsWith("\n", at)) at++
-            } else {
-                at = raw.indexOf("endstream", at).takeIf { it >= 0 } ?: refuse()
-            }
+            inflate()
+            if (raw.startsWith("\r", at)) at++
+            if (raw.startsWith("\n", at)) at++
             if (word() != "endstream") refuse()
         }
 

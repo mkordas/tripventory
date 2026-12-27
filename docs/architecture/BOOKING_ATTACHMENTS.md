@@ -31,13 +31,13 @@ No new Google scope is involved: `gmail.readonly` already covers [attachment con
 | Per run | 10 attachment downloads inside the existing request, quota and 120-second limits |
 | PDF | 8 MiB expanded across all streams, 200 streams, 20 pages counted by name (`/Page`, `/Contents`, `/MediaBox`) |
 | ICS | 400 lines, 1000 characters per unfolded line |
-| Time | 5 seconds per file, 2 readers at once. A file that finds no free reader counts as unread. No file starts with less than 20 seconds of the run left. The email waits for the next run, or finishes with those files unread if it already had a run to itself. |
+| Time | 5 seconds per file, 2 readers at once. A file that finds no free reader counts as unread. No file starts with less than 20 seconds of the run left. The email waits for the next run. If this run got nothing else done, waiting would not help, so the email finishes with those files unread. |
 
 Archives, embedded or forwarded messages, images and every other type are never requested. Exceeding a limit rejects the file, never a truncated part of it.
 
 ## Parsing
 
-- **PDF gate.** First-party code checks the raw bytes before a PDF library sees the file. The whole file must follow a small strict grammar, so every stream is found, expanded and inspected. Object and stream keywords may not appear anywhere else, and no refused name may appear in any byte, because a lenient reader can be steered into strings, comments or stream data. Malformed name escapes and escaped control characters are refused, since readers disagree about them. It also refuses encryption, scripts, links, forms, launch actions, embedded files, external streams, object streams, JPEG and other image filters, filter chains and predictors. It can refuse a harmless file. The user then imports the booking by hand.
+- **PDF gate.** First-party code checks the raw bytes before a PDF library sees the file. The whole file must follow a small strict grammar, so every stream is found, expanded and inspected. Every stream must be compressed. Object, stream, cross-reference and trailer keywords may not appear anywhere else, even in strings, comments or stored data, and no refused name may appear in any byte, because a lenient reader can be steered into strings, comments or stream data. Malformed name escapes and escaped control characters are refused, since readers disagree about them. It also refuses encryption, scripts, links, forms, launch actions, embedded files, external streams, object streams, JPEG and other image filters, filter chains and predictors. It can refuse a harmless file, sometimes only because a keyword occurs by chance in compressed data. The user then imports the booking by hand.
 - **What the gate does not bound.** The page count is a hint, because a reader may treat other objects as pages. A small PDF can refer to the same page or content stream many times. The gate counts bytes once, so a reader that follows every reference can still do far more work. Only the reader's own process limits can stop that.
 - **Calendar.** Unknown properties fail the whole file. Attachments, alarms and links count as active content. Calendar dates and status must agree with the booking text. An all-day `DTEND` is exclusive (RFC 5545). The manual ICS import keeps its own lenient reader, because the user picks that file and reviews each row.
 - **Booking text.** Attachments use the same exact template as inline mail. Free text, names and passenger lines are unsupported.
@@ -64,7 +64,7 @@ The advisory list was read through a search result because this environment bloc
 1. Owner approval of the expanded access, the disclosure text and the retention rules above, including any Google reassessment.
 2. Library approval at an exact version: license files and notices for all transitive artifacts, checksums and current advisories.
 3. A PDF reader in a **separate process** without network, file system access or inherited secrets, with CPU and memory limits and a forced stop. Prove it with files that repeat page and content references, which the gate accepts. The in-process time limit abandons a stuck thread but cannot stop it, which is acceptable only for the fake.
-4. Real issuer templates with rights-cleared samples. Many airline PDFs contain links, JPEG logos, object streams or predictor-coded streams, which version 1 refuses. Accepting either needs its own review.
+4. Real issuer templates with rights-cleared samples. Many airline PDFs contain links, JPEG logos, object streams, uncompressed metadata or predictor-coded streams, which version 1 refuses. Accepting either needs its own review.
 5. Load, erasure, backup and rollback evidence with attachments on, and a kill switch independent of ordinary sync.
 
 ## Verification

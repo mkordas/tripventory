@@ -110,10 +110,16 @@ class MailboxDocumentsTest {
         assertEquals(4, reader.calls)
         val stream = "9 0 obj\n%s\nstream\n%s\nendstream\nendobj\n"
         fun hidden(text: String) = stream.format("<< /Filter /FlateDecode >>", String(deflate(text.encodeToByteArray()), Charsets.ISO_8859_1))
+        // Compression level 0 leaves the text readable in the raw file.
+        fun stored(text: String) = stream.format("<< /Filter /FlateDecode >>", String(deflate(text.toByteArray(Charsets.ISO_8859_1), 0), Charsets.ISO_8859_1))
         val zipped = String(deflate("SYNTH".encodeToByteArray()), Charsets.ISO_8859_1)
         val flate = "<< /Filter /FlateDecode >>"
         val cases = mapOf(
-            MailOutcome.DOCUMENT_ENCRYPTED to listOf(pdf(extra = "<< /Encrypt 8 0 R >>\n"), pdf(extra = "<< /Encr#79pt 8 0 R >>\n")),
+            MailOutcome.DOCUMENT_ENCRYPTED to listOf(
+                // Some readers skip one byte after a short escape, whatever it is.
+                pdf(extra = stored("<< /Encry#7 t 8 0 R >>")), pdf(extra = stored("<< /Encry#7/t 8 0 R >>")),
+                pdf(extra = stored("<< /Encry#7\u0085t 8 0 R >>")), pdf(extra = hidden("<< /Encry#7 t 8 0 R >>")),
+                pdf(extra = "<< /Encrypt 8 0 R >>\n"), pdf(extra = "<< /Encr#79pt 8 0 R >>\n")),
             MailOutcome.DOCUMENT_ACTIVE to listOf(
                 pdf(extra = "<< /OpenAction << /S /JavaScript /JS (x) >> >>\n"), pdf(extra = "<< /S /J#61vaScript >>\n"),
                 pdf(extra = "<< /S /URI /URI (https://carrier.example) >>\n"), pdf(extra = "<< /S /Launch >>\n"),
@@ -139,6 +145,9 @@ class MailboxDocumentsTest {
                 // Objects hidden in a string or a raw stream could give the reader another dictionary.
                 pdf(extra = "8 0 obj\n<< >>\nstream\n4 0 obj << /Z (\nendstream\nendobj\n"),
                 pdf(extra = "8 0 obj\n<< >>\nstream\n4 0%c\nobj << /Z (\nendstream\nendobj\n"),
+                pdf(extra = stored("4 0 obj << /Z (")), pdf(extra = stored("4 -obj << /Z (")), pdf(extra = stored("4 +obj << /Z (")),
+                pdf(extra = stored("xref\n0 1\n")), pdf(extra = stored("trailer\n<< /Root 1 0 R >>")), pdf(extra = "% trailer\n"),
+                pdf(extra = stream.format("<< >>", "x")), pdf(extra = "8 0 obj\n(xref)\nendobj\n"),
                 pdf(dictionary = "<< /Type /ObjStm /Filter /FlateDecode >>"),
                 pdf(dictionary = "<< /N 1 /First 4 /Filter /FlateDecode >>"),
                 // One object counted twice must not make room for a stream that is never inspected.
@@ -159,7 +168,7 @@ class MailboxDocumentsTest {
             MailOutcome.DOCUMENT_OVERSIZE to listOf(
                 pdf(extra = "<< /Type /Page >>\n".repeat(20)), pdf(extra = "<< /Contents 4 0 R >>\n".repeat(20)),
                 pdf(extra = hidden("<< /Type /Page >>\n".repeat(20))),
-                pdf(extra = stream.format("<< >>", "x").repeat(200)), ByteArray(2 * 1024 * 1024 + 1)
+                pdf(extra = hidden("x").repeat(200)), ByteArray(2 * 1024 * 1024 + 1)
             )
         )
         for ((outcome, files) in cases) files.forEachIndexed { index, file ->

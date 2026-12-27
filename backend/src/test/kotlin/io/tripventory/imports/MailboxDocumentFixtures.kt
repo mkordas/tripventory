@@ -19,8 +19,8 @@ internal fun calendar(vararg events: List<String>, head: List<String> = emptyLis
     (listOf("BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:SYNTH") + head + events.flatMap { it } + "END:VCALENDAR")
         .joinToString("\r\n", postfix = "\r\n").encodeToByteArray()
 
-internal fun deflate(content: ByteArray): ByteArray {
-    val deflater = Deflater(9)
+internal fun deflate(content: ByteArray, level: Int = 9): ByteArray {
+    val deflater = Deflater(level)
     deflater.setInput(content)
     deflater.finish()
     val out = ByteArrayOutputStream()

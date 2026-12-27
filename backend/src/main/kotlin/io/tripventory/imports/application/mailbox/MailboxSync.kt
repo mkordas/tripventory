@@ -111,7 +111,7 @@ internal class MailboxSync(
         private var bodies = 50
         private var requests = 500
         private var attachments = 10
-        private var finished = 0
+        private var progress = false
         private val deadline = permit.deadline
         private val owner = permit.owner
 
@@ -260,7 +260,7 @@ internal class MailboxSync(
                             } else MailRecord(id, template.extract(meta, body))
                         }
                     })
-                    finished++
+                    progress = true
                 }
             } catch (e: Exception) {
                 // Commit only terminal items. A lost lease also rejects this transaction.
@@ -301,9 +301,9 @@ internal class MailboxSync(
             if (selection.files.size > attachments) throw Budget()
             val reads = selection.files.map { file ->
                 if (clock.instant().epochSecond + BookingDocuments.FILE_SECONDS > deadline) {
-                    // Stop while finished messages can still be committed. A message that fills a whole run
-                    // alone would never finish, so its remaining files count as unread instead.
-                    if (finished > 0) throw Budget()
+                    // Stop while finished messages can still be committed. If this run got nothing else done,
+                    // the next one would end here too, so the remaining files count as unread instead.
+                    if (progress) throw Budget()
                     return@map DocumentRead(MailOutcome.DOCUMENT_TIMEOUT)
                 }
                 attachments--
@@ -328,6 +328,7 @@ internal class MailboxSync(
                     nextRun = now + DAY + jitter(3600)
                 )
             }
+            progress = true
             return next
         }
 
