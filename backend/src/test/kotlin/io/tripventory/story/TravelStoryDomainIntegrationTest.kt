@@ -375,9 +375,12 @@ class TravelStoryDomainIntegrationTest {
             StoryVisitDraftDto("independent","Rome",geoEntityId=romeId.toString(),entityType="CITY")),
             flights=listOf(StoryFlightDraftDto(clientKey="b",originAirportId=wawId.toString(),
                 destinationAirportId=fcoId.toString(),departureDate="2020-02-10",arrivalDate="2020-02-10",
-                timePrecision="DATE_ONLY",status="PLANNED")),
+                departureTime="10:00",arrivalTime="13:00",flightNumber="LO123",
+                timePrecision="EXACT_INSTANT",status="PLANNED")),
             orderEdges=listOf(StoryOrderEdgeDto("a","b"),StoryOrderEdgeDto("b","c")))
-        commits.commit(userId,StoryCommitRequestDto(UUID.randomUUID().toString(),journeys=listOf(trip)))
+        val saved = commits.commit(userId,StoryCommitRequestDto(UUID.randomUUID().toString(),journeys=listOf(trip)))
+        val planned = assertNotNull(flightRepo.findByIdForUser(userId, UUID.fromString(saved.createdFlightIds.single())))
+        assertEquals(FlightStatus.PLANNED, planned.status)
         val controller = io.tripventory.exchange.ExchangeController(
             object : io.tripventory.identity.CurrentUserProvider { override fun requireUserId() = userId },
             exchange,candidates,nearby,jdbc,historicalAirports,airportLineage,objectMapper)
