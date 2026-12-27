@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:1140": {
+      "owner": "dot-d1820-regional-budget-recovery",
+      "expectedHead": "05bee0fdcf6fe2c42d364009b53379b70fa95f04",
+      "baseHead": "f6810e7f903db758cf60e89588e717e30bcaee89",
+      "leaseUntil": "2026-12-27T17:25:48.176Z"
+    }
+  }
 }
