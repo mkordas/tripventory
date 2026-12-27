@@ -1,7 +1,7 @@
 {
   "pr": 1058,
-  "head": "67c92aa0aecd5dae11e5dfd95910c9a4b244aca3",
-  "revision": "67c92aa0aecd5dae11e5dfd95910c9a4b244aca3",
+  "head": "0d984523157b1fee1b6ac9c0473e05d29b3797d0",
+  "revision": "0d984523157b1fee1b6ac9c0473e05d29b3797d0",
   "spec": "airport-offline-history",
   "views": [
     "airport-offline-phone",
@@ -28,5 +28,5 @@
     "airport-history-restored-phone": "mobile",
     "airport-history-restored-wide": "desktop"
   },
-  "key": "968acbcd0353537b"
+  "key": "eb79f4a4e84bf99a"
 }
