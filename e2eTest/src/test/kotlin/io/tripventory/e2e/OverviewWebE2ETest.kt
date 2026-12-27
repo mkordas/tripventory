@@ -888,7 +888,15 @@ class OverviewWebE2ETest : WebE2ESupport() {
     @Tag("smoke")
     fun `overview is the default screen and each section keeps its address after a refresh`() = withFailureArtifact {
         page.navigate(webBaseUrl)
-        dismissFirstAtlasForEmptyAccount()
+        // This route/theme test exercises the real skip action, not the import tile.
+        // On the wide voice-first layout the visible import tile's tag can be
+        // merged by Web semantics; dedicated onboarding tests still test import.
+        val skip = page.locator("#first-atlas-skip")
+        skip.waitFor()
+        skip.clickCompose(requireWholeBounds = true, minimumStableMillis = 350L)
+        skip.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+        page.locator("#first-atlas-import").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+        page.locator("#overview-stats").waitFor()
         page.getByText("Your travel in numbers").waitFor()
         page.waitForCondition { page.url().endsWith("#/overview") }
         // WebE2ESupport deliberately starts with a light system preference.
