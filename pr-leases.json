@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:1139": {
+      "owner": "dot-d1843-rating-gpu",
+      "expectedHead": "3d390b82ff5730f8774fd169cf6749a1fdc4da95",
+      "baseHead": "f6810e7f903db758cf60e89588e717e30bcaee89",
+      "leaseUntil": "2026-12-27T17:49:32.943Z"
+    }
+  }
 }
