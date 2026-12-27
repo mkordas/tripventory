@@ -17,18 +17,14 @@ import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.NavigationBar
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -71,7 +67,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -369,58 +364,35 @@ fun App(
     }
     if (googleAuthProvider != null && (googleAccount == null || accountCleanupWarning)) {
         CompositionLocalProvider(LocalUiStrings provides uiStrings) {
-        TripventoryTheme {
-            Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-                Column(
-                    modifier = Modifier.fillMaxSize().padding(24.dp),
-                    verticalArrangement = Arrangement.Center
+            TripventoryTheme {
+                WelcomeScreen(
+                    selectedCode = preferredLanguage,
+                    language = displayLanguage,
+                    onLanguage = { code ->
+                        preferences.putString("tripventory.ui.language", code)
+                        preferredLanguage = code
+                        googleAuthError = null
+                    },
+                    restoring = googleAuthRestoring,
+                    busy = googleAuthBusy,
+                    blocked = accountCleanupWarning,
+                    error = googleAuthError,
+                    onSignIn = {
+                        googleAuthBusy = true
+                        googleAuthError = null
+                        scope.launch {
+                            runCatching { googleAuthProvider.signIn(activeLanguageTag) }
+                                .onSuccess { googleAccount = it }
+                                .onFailure { googleAuthError = strings.text(UiText.AUTH_FAILED) }
+                            googleAuthBusy = false
+                        }
+                    },
                 ) {
-                    Text("TRIPVENTORY", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
-                    Text(strings.text(UiText.APP_TAGLINE), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
-                    Spacer(Modifier.height(12.dp))
-                    Text(strings.text(UiText.AUTH_DESCRIPTION))
-                    LanguagePicker(
-                        selectedCode = preferredLanguage,
-                        displayLanguage = displayLanguage,
-                        strings = strings,
-                        onSelected = { code ->
-                            preferences.putString("tripventory.ui.language", code)
-                            preferredLanguage = code
-                            googleAuthError = null
-                        }
-                    )
-                    Spacer(Modifier.height(18.dp))
-                    if (googleAuthRestoring) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                            CircularProgressIndicator()
-                            Text(strings.text(UiText.AUTH_RESTORING))
-                        }
-                    } else {
-                        Button(
-                            onClick = {
-                                googleAuthBusy = true
-                                googleAuthError = null
-                                scope.launch {
-                                    runCatching { googleAuthProvider.signIn(activeLanguageTag) }
-                                        .onSuccess { googleAccount = it }
-                                        .onFailure { googleAuthError = strings.text(UiText.AUTH_FAILED) }
-                                    googleAuthBusy = false
-                                }
-                            },
-                            enabled = !googleAuthBusy && !accountCleanupWarning,
-                            modifier = Modifier.fillMaxWidth().testTag("google-sign-in-button")
-                        ) {
-                            if (googleAuthBusy) CircularProgressIndicator() else Text(strings.text(UiText.AUTH_CONTINUE_GOOGLE))
-                        }
-                    }
                     if (accountCleanupWarning) {
-                        Spacer(Modifier.height(16.dp))
                         AccountCleanupNotice(strings.text(accountCleanupText), accountCleanupRunning)
                     }
-                    googleAuthError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                 }
             }
-        }
         }
         return
     }
