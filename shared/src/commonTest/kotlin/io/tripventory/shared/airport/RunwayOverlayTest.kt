@@ -28,6 +28,8 @@ class RunwayOverlayTest {
             assertEquals(2, overlay.centreline.size)
             assertTrue(overlay.centreline[0].distanceTo(camera.project(le)) <= 1.0)
             assertTrue(overlay.centreline[1].distanceTo(camera.project(he)) <= 1.0)
+            assertEquals(-713.6325778104665 / (metersPerPixel / 2.0), overlay.centreline[0].x, 1.0)
+            assertEquals(277.9877005839745 / (metersPerPixel / 2.0), overlay.centreline[0].y, 1.0)
             assertTrue(overlay.markers[0].position.distanceTo(camera.project(le)) <= 1.0)
             assertTrue(overlay.markers[1].position.distanceTo(camera.project(he)) <= 1.0)
             assertEquals(overlay.markers[0].position, overlay.markers[0].label)
@@ -52,11 +54,14 @@ class RunwayOverlayTest {
 
     @Test
     fun `parallel strips stay distinct`() {
-        val north = krkRunway(id = "n", latShift = 0.0018)
-        val south = krkRunway(id = "s", latShift = -0.0018)
+        val north = krkRunway(id = "n", latShift = 0.0018, le = "07L", he = "25R")
+        val south = krkRunway(id = "s", latShift = -0.0018, le = "07R", he = "25L")
         val camera = localCamera(GeoPoint(50.075, 19.800), 4.0)
         val overlays = RunwayOverlay.projectAll(listOf(north, south), RunwayEndIdentity.LE, camera)
         assertEquals(listOf("n", "s"), overlays.map { it.runwayId })
+        assertEquals(RunwayEndIdentity.LE, RunwayOverlay.identityOf(north, "07L"))
+        assertEquals(RunwayEndIdentity.LE, RunwayOverlay.identityOf(south, "07R"))
+        assertNull(RunwayOverlay.identityOf(north, "07R"))
         val northMid = midpoint(overlays[0].centreline)
         val southMid = midpoint(overlays[1].centreline)
         assertTrue(northMid.distanceTo(southMid) > 10.0)
@@ -76,14 +81,17 @@ class RunwayOverlayTest {
         )
         val camera = localCamera(GeoPoint(12.0, 180.0), 8.0)
         val overlay = assertNotNull(RunwayOverlay.project(runway, RunwayEndIdentity.LE, camera))
+        val le = GeoPoint(12.0, 179.990)
+        val he = GeoPoint(12.0, -179.990)
         val lengthPx = overlay.centreline[0].distanceTo(overlay.centreline[1])
-        val expectedM = Geodesic.distanceMeters(
-            GeoPoint(12.0, 179.990),
-            GeoPoint(12.0, -179.990)
-        )
-        assertTrue(expectedM < 3000.0)
+        assertEquals(2175.3040184006572, Geodesic.distanceMeters(le, he), 1e-6)
+        assertTrue(overlay.centreline[0].distanceTo(camera.project(le)) <= 1.0)
+        assertTrue(overlay.centreline[1].distanceTo(camera.project(he)) <= 1.0)
         assertTrue(lengthPx < 500.0, "date-line centreline spanned $lengthPx px")
-        assertTrue(abs(lengthPx - expectedM / 8.0) < 2.0)
+        assertEquals(271.91300230008216, lengthPx, 1.0)
+        overlay.outline!!.forEach { corner ->
+            assertTrue(abs(corner.x) < 200.0, "date-line outline left the local camera: $corner")
+        }
         val naiveSpan = abs(179.990 - (-179.990))
         assertTrue(naiveSpan > 300.0)
     }
@@ -97,6 +105,10 @@ class RunwayOverlayTest {
         assertEquals(false, overlay.widthKnown)
         assertEquals(2, overlay.centreline.size)
         assertEquals(2, overlay.thresholdTicks.size)
+        overlay.thresholdTicks.forEach { tick ->
+            assertEquals(tick.from, tick.to)
+            assertEquals(camera.project(tick.geographic), tick.from)
+        }
     }
 
     @Test
@@ -116,6 +128,7 @@ class RunwayOverlayTest {
         val overlay = assertNotNull(RunwayOverlay.project(runway, "07", camera))
         val geodesic = Geodesic.initialBearingDegrees(overlay.start, overlay.end)
         assertEquals(RunwayHeadingSource.GEODESIC_ENDPOINTS, overlay.headingSource)
+        assertEquals(68.7018107398107, overlay.headingDegrees, 1e-9)
         assertEquals(geodesic, overlay.headingDegrees, 1e-9)
         assertTrue(abs(overlay.headingDegrees - 70.0) > 1.0)
     }
@@ -141,14 +154,44 @@ class RunwayOverlayTest {
         assertNull(RunwayOverlay.project(krkRunway().copy(closed = true), RunwayEndIdentity.LE, camera))
     }
 
-    private fun krkRunway(id: String = "r1", latShift: Double = 0.0) = AirportRunwayDto(
+    @Test
+    fun `water and helipad pairs are not drawable`() {
+        val camera = localCamera(GeoPoint(58.354657, -134.5857625), 4.0)
+        val water = AirportRunwayDto(
+            runwayId = "pajn-water",
+            sourceEdition = "2026-12",
+            lengthMeters = 1458.0,
+            widthMeters = 45.0,
+            surface = "WATER",
+            closed = false,
+            le = AirportRunwayEndDto("08W", 58.356339, -134.597842),
+            he = AirportRunwayEndDto("26W", 58.352975, -134.573683)
+        )
+        val helipad = krkRunway().copy(
+            runwayId = "heli",
+            surface = "CON",
+            le = AirportRunwayEndDto("H1", 50.070, 19.780),
+            he = AirportRunwayEndDto("H1", 50.080, 19.820)
+        )
+        assertNull(RunwayOverlay.project(water, RunwayEndIdentity.LE, camera))
+        assertNull(RunwayOverlay.project(helipad, RunwayEndIdentity.LE, camera))
+        assertNull(RunwayOverlay.project(krkRunway().copy(kind = "HELIPAD"), RunwayEndIdentity.LE, camera))
+        assertNotNull(RunwayOverlay.project(krkRunway().copy(surface = "ASP"), RunwayEndIdentity.LE, camera))
+    }
+
+    private fun krkRunway(
+        id: String = "r1",
+        latShift: Double = 0.0,
+        le: String = "07",
+        he: String = "25"
+    ) = AirportRunwayDto(
         runwayId = id,
         sourceEdition = "2026-12",
         lengthMeters = 2550.0,
         widthMeters = 45.0,
         closed = false,
-        le = AirportRunwayEndDto("07", 50.070 + latShift, 19.780, trueHeadingDegrees = 70.5),
-        he = AirportRunwayEndDto("25", 50.080 + latShift, 19.820, trueHeadingDegrees = 250.5)
+        le = AirportRunwayEndDto(le, 50.070 + latShift, 19.780, trueHeadingDegrees = 70.5),
+        he = AirportRunwayEndDto(he, 50.080 + latShift, 19.820, trueHeadingDegrees = 250.5)
     )
 
     private fun localCamera(centre: GeoPoint, metersPerPixel: Double) = RunwayCameraTransform { point ->

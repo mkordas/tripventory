@@ -70,14 +70,15 @@ data class RunwayOverlayGeometry(
 object RunwayOverlay {
     private const val DEG_TO_RAD = PI / 180.0
     private const val RAD_TO_DEG = 180.0 / PI
-    private const val UNKNOWN_WIDTH_TICK_HALF_M = 8.0
+    private val HELIPAD_DESIGNATOR = Regex("^H\\d{1,2}[A-Z]?$", RegexOption.IGNORE_CASE)
+    private val WATER_DESIGNATOR = Regex("^\\d{1,2}[LCR]?W$", RegexOption.IGNORE_CASE)
 
     fun project(
         runway: AirportRunwayDto,
         selected: RunwayEndIdentity,
         camera: RunwayCameraTransform
     ): RunwayOverlayGeometry? {
-        if (runway.closed == true) return null
+        if (!isDrawableLandRunway(runway)) return null
         val le = pointOf(runway.le) ?: return null
         val he = pointOf(runway.he) ?: return null
         if (Geodesic.distanceMeters(le, he) <= 1e-3) return null
@@ -86,7 +87,7 @@ object RunwayOverlay {
         val end = if (selected == RunwayEndIdentity.LE) he else le
         val selectedEnd = if (selected == RunwayEndIdentity.LE) runway.le else runway.he
         val heading = headingOf(selectedEnd, start, end)
-        val headingSource = if (selectedEnd.trueHeadingDegrees != null) {
+        val headingSource = if (publishedHeading(selectedEnd) != null) {
             RunwayHeadingSource.TRUE_HEADING
         } else {
             RunwayHeadingSource.GEODESIC_ENDPOINTS
@@ -164,10 +165,43 @@ object RunwayOverlay {
     private data class Heading(val degrees: Double)
 
     private fun headingOf(selectedEnd: AirportRunwayEndDto, start: GeoPoint, end: GeoPoint): Heading {
-        val published = selectedEnd.trueHeadingDegrees
+        val published = publishedHeading(selectedEnd)
         val degrees = if (published != null) wrapHeading(published) else Geodesic.initialBearingDegrees(start, end)
         return Heading(degrees)
     }
+
+    private fun publishedHeading(end: AirportRunwayEndDto): Double? =
+        end.trueHeadingDegrees?.takeIf { it.isFinite() && it >= 0.0 && it < 360.0 }
+
+    /** Open land strips only. Water, helipads and closed rows stay undrawn even when a coordinate pair exists. */
+    internal fun isDrawableLandRunway(runway: AirportRunwayDto): Boolean {
+        if (runway.closed == true) return false
+        val kind = runway.kind?.trim().orEmpty()
+        if (kind.isNotEmpty() && !kind.equals(AirportRunwayDto.LAND_RUNWAY_KIND, ignoreCase = true)) return false
+        if (isWaterSurface(runway.surface) || isHelipadSurface(runway.surface)) return false
+        if (isHelipadDesignator(runway.le.designator) || isHelipadDesignator(runway.he.designator)) return false
+        if (isWaterDesignator(runway.le.designator) || isWaterDesignator(runway.he.designator)) return false
+        return true
+    }
+
+    private fun isWaterSurface(surface: String?): Boolean {
+        val tokens = surfaceTokens(surface)
+        return tokens.any { it == "WATER" }
+    }
+
+    private fun isHelipadSurface(surface: String?): Boolean {
+        val tokens = surfaceTokens(surface)
+        return tokens.any { it == "HELIPAD" || it == "HELI" }
+    }
+
+    private fun surfaceTokens(surface: String?): List<String> =
+        surface?.uppercase()?.split(',', '/', ';', ' ', '-')?.map { it.trim() }?.filter { it.isNotEmpty() }.orEmpty()
+
+    private fun isHelipadDesignator(designator: String?): Boolean =
+        designator?.trim()?.let(HELIPAD_DESIGNATOR::matches) == true
+
+    private fun isWaterDesignator(designator: String?): Boolean =
+        designator?.trim()?.let(WATER_DESIGNATOR::matches) == true
 
     private fun outlineOf(
         start: GeoPoint,
@@ -196,13 +230,12 @@ object RunwayOverlay {
         widthMeters: Double?,
         camera: RunwayCameraTransform
     ): RunwayOverlayTick {
-        val travel = end.trueHeadingDegrees?.let(::wrapHeading)
-            ?: Geodesic.initialBearingDegrees(physical, opposite)
+        val travel = publishedHeading(end) ?: Geodesic.initialBearingDegrees(physical, opposite)
         val displaced = end.displacedThresholdMeters?.takeIf { it.isFinite() && it > 0.0 } ?: 0.0
         val threshold = destination(physical, travel, displaced)
-        val half = widthMeters?.let { it * 0.5 } ?: UNKNOWN_WIDTH_TICK_HALF_M
-        val from = destination(threshold, wrapHeading(travel - 90.0), half)
-        val to = destination(threshold, wrapHeading(travel + 90.0), half)
+        val half = widthMeters?.let { it * 0.5 }
+        val from = if (half != null) destination(threshold, wrapHeading(travel - 90.0), half) else threshold
+        val to = if (half != null) destination(threshold, wrapHeading(travel + 90.0), half) else threshold
         return RunwayOverlayTick(
             identity = identity,
             geographic = threshold,
