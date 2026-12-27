@@ -48,7 +48,7 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
         captureEvidence("place-experience-variants-phone")
         closeVariantsAndOpenOptimizer(phone = true)
         captureEvidence("place-experience-optimizer-phone")
-        closeOptimizerAndOpenFit()
+        closeOptimizerAndOpenFit(phone = true)
         closeFitAndVerifyNotesAndSources(phone = true)
         captureEvidence("place-experience-notes-phone")
         openRatedFit(phone = true, captureDialog = { captureEvidence("place-personal-fit-dialog-phone", stable = true) })
@@ -88,6 +88,124 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
         assertTrue(box.width >= 47.5 && box.height >= 47.5 && box.x + box.width <= 361.0 && box.y + box.height <= phoneUsableBottom())
         interest.clickComposeInMainList()
         assertThat(interest).hasAttribute("aria-selected", "true")
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `reviewed experience variants show distinct real options on desktop`() = withFailureArtifact {
+        verifyEiffelVariants()
+        frameReviewedVariant("summit-lift", phone = false)
+        captureEvidence("experience-eiffel-summit-lift-wide", stable = true)
+        frameReviewedVariant("stairs-summit", phone = false)
+        captureEvidence("experience-eiffel-stairs-summit-wide", stable = true)
+        verifySkocjanVariants()
+        frameReviewedVariant("standard", phone = false)
+        captureEvidence("experience-skocjan-standard-wide", stable = true)
+        frameReviewedVariant("extended", phone = false)
+        captureEvidence("experience-skocjan-extension-wide", stable = true)
+        verifyMatterhornVariants()
+        frameReviewedVariant("viewing", phone = false)
+        captureEvidence("experience-matterhorn-viewing-wide", stable = true)
+        frameReviewedVariant("hoernli-ascent", phone = false)
+        captureEvidence("experience-matterhorn-ascent-wide", stable = true)
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `reviewed experience variants show distinct real options on phone`() = withFailureArtifact {
+        verifyEiffelVariants()
+        frameReviewedVariant("stairs-second-floor", phone = true)
+        captureEvidence("experience-eiffel-stairs-phone", stable = true)
+        frameReviewedVariant("lift-second-floor", phone = true)
+        captureEvidence("experience-eiffel-lift-phone", stable = true)
+        verifySkocjanVariants()
+        frameReviewedVariant("extended", phone = true)
+        captureEvidence("experience-skocjan-extension-phone", stable = true)
+        verifyMatterhornVariants()
+        frameReviewedVariant("hoernli-ascent", phone = true)
+        captureEvidence("experience-matterhorn-ascent-phone", stable = true)
+    }
+
+    private fun openReviewedVariants(id: String, expectedName: String, expectedVariants: Set<String>) {
+        // Real shipped catalogue, without route interception or mock variant data.
+        val response = page.waitForResponse(
+            { it.url().endsWith("/api/v1/places/$id/experience") && it.request().method() == "GET" },
+            { page.navigate("$webBaseUrl/#/explore/$id") },
+        )
+        assertTrue(response.ok(), "Expected the shipped experience guide for $expectedName: HTTP ${response.status()}")
+        val actual = JsonParser.parseString(response.text()).asJsonObject.getAsJsonArray("variants")
+        assertTrue(actual.map { it.asJsonObject.get("variantId").asString }.toSet() == expectedVariants &&
+            actual.size() == expectedVariants.size, "Unexpected variants for $expectedName: $actual")
+        assertThat(page.locator("#entity-name")).hasText(expectedName)
+        assertThat(page.locator("#place-experience-card")).isVisible()
+        assertThat(page.locator("#experience-variant-options")).hasCount(0)
+        val toggle = page.locator("#experience-variants-toggle")
+        toggle.clickComposeInMainList(horizontalFraction = 0.94, minimumStableMillis = 350L)
+        assertThat(page.locator("#experience-variant-options")).isVisible()
+        expectedVariants.forEach { variant ->
+            assertThat(page.locator("#experience-option-$variant")).isVisible()
+        }
+    }
+
+    private fun verifyEiffelVariants() {
+        openReviewedVariants(
+            "e2a21283-f9b7-26e7-864c-b426d39a2a7e", "Eiffel Tower",
+            setOf("stairs-second-floor", "lift-second-floor", "summit-lift", "stairs-summit"),
+        )
+        val stairs = page.locator("#experience-option-stairs-second-floor")
+        assertThat(stairs).containsText("Stairs to second floor")
+        assertThat(stairs).containsText("674")
+        assertThat(stairs).containsText("no on-site upgrade to the summit")
+        val lift = page.locator("#experience-option-lift-second-floor")
+        assertThat(lift).containsText("Second floor by lift")
+        assertThat(lift).containsText("Wheelchair access covers the first floor and the lower level of the second floor")
+        val summit = page.locator("#experience-option-summit-lift")
+        assertThat(summit).containsText("Summit by lift")
+        assertThat(summit).containsText("90 days ahead")
+        val hybrid = page.locator("#experience-option-stairs-summit")
+        assertThat(hybrid).containsText("Stairs then summit lift")
+        assertThat(hybrid).containsText("usually buy at the ticket office")
+        assertThat(hybrid).containsText("quieter season")
+    }
+
+    private fun verifySkocjanVariants() {
+        openReviewedVariants(
+            "f1b367c8-b64e-36ad-daa2-088da0a4e92c", "Škocjan Caves",
+            setOf("standard", "extended"),
+        )
+        val standard = page.locator("#experience-option-standard")
+        assertThat(standard).containsText("Standard entry")
+        val extended = page.locator("#experience-option-extended")
+        assertThat(extended).containsText("Extended route")
+        assertThat(extended).containsText("Available in warmer months if open")
+        assertThat(extended).containsText("The underground core is guided; the longer route continues independently")
+    }
+
+    private fun verifyMatterhornVariants() {
+        openReviewedVariants(
+            "d6347f0c-a9dc-8e1b-dc49-837ce4a3035e", "Matterhorn",
+            setOf("viewing", "hoernli-ascent"),
+        )
+        val viewing = page.locator("#experience-option-viewing")
+        assertThat(viewing).containsText("Exterior view")
+        assertThat(viewing).containsText("Riffelsee reflection")
+        val ascent = page.locator("#experience-option-hoernli-ascent")
+        assertThat(ascent).containsText("Summit or climb")
+        assertThat(ascent).containsText("experienced alpinists")
+        assertThat(ascent).containsText("local guide advised")
+    }
+
+    private fun frameReviewedVariant(id: String, phone: Boolean) {
+        val target = page.locator("#experience-option-$id")
+        frameEvidence(target, phone)
+        val box = requireNotNull(target.boundingBox())
+        val viewport = requireNotNull(page.viewportSize())
+        val pane = requireNotNull(page.locator("#main-scroll-list").boundingBox())
+        assertTrue(box.x >= 0 && box.x + box.width <= viewport.width + 1.0 &&
+            box.y >= maxOf(0.0, pane.y) - 1.0 &&
+            box.y + box.height <= minOf(pane.y + pane.height, if (phone) phoneUsableBottom() else viewport.height.toDouble()) + 1.0,
+            "Reviewed variant $id must be fully readable in the actual pane: $box, pane=$pane")
     }
 
     private fun expandPublicExplanation(phone: Boolean) {
@@ -193,21 +311,54 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
         frameGroupOrChild(page.locator("#experience-optimizer-content"), chart, phone)
     }
 
-    private fun closeOptimizerAndOpenFit() {
-        page.locator("#experience-variant-arena").clickComposeInMainList()
-        page.locator("#experience-optimizer-toggle").clickComposeInMainList()
+    /** Allow the real Compose canvas to catch up with its semantic mirror after
+     * an accordion or selected variant changes height. On phones keep a full
+     * touch-target's clearance from the usable bottom, not just its center.
+     */
+    private fun clickSettledExperienceControl(target: Locator, phone: Boolean, horizontalFraction: Double = 0.5) {
+        val bottomInset = if (phone) {
+            (requireNotNull(page.viewportSize()).height - phoneUsableBottom()).coerceAtLeast(0.0) + 48.0
+        } else 0.0
+        target.clickComposeInMainList(horizontalFraction = horizontalFraction,
+            browserBottomInset = bottomInset, minimumStableMillis = 350L)
+    }
+
+    private fun assertSourcesClosed() {
+        assertThat(page.locator("#place-experience-sources")).hasCount(0)
+        assertThat(page.locator("#place-experience-sources-toggle")).containsText("Show sources")
+    }
+
+    private fun closeOptimizerAndOpenFit(phone: Boolean = false) {
+        assertSourcesClosed()
+        val arena = page.locator("#experience-variant-arena")
+        clickSettledExperienceControl(arena, phone)
+        assertThat(arena).hasAttribute("aria-selected", "true")
+        clickSettledExperienceControl(page.locator("#experience-optimizer-toggle"), phone, horizontalFraction = 0.94)
         assertThat(page.locator("#experience-optimizer-season-chart")).hasCount(0)
         assertThat(page.locator("#experience-season-chart")).isVisible()
         val toggle = page.locator("#experience-fit-toggle")
-        toggle.clickComposeInMainList()
-        assertThat(page.locator("#experience-variant-arena")).isVisible()
+        clickSettledExperienceControl(toggle, phone, horizontalFraction = 0.94)
+        assertThat(arena).isVisible()
         assertThat(page.locator("#experience-fit-constraints-toggle")).hasCount(0)
         assertThat(page.locator("#experience-admission-budget")).hasCount(0)
-        page.locator("#experience-variant-default").clickComposeInMainList()
-        assertThat(page.locator("#experience-interest-spectacle_first")).isVisible()
-        page.locator("#experience-interest-spectacle_first").clickComposeInMainList()
-        page.locator("#experience-interest-calm_atmosphere").clickComposeInMainList()
-        toggle.scrollComposeInMainList()
+        val overview = page.locator("#experience-variant-default")
+        clickSettledExperienceControl(overview, phone)
+        assertThat(overview).hasAttribute("aria-selected", "true")
+        assertSourcesClosed()
+
+        // Each physical click must actually select its intended interest before
+        // measuring the next one. An accidental disclosure click must fail here,
+        // not be silently repaired later while collecting Notes screenshots.
+        for (id in listOf("experience-interest-spectacle_first", "experience-interest-calm_atmosphere")) {
+            val interest = page.locator("#" + id)
+            assertThat(interest).hasAttribute("aria-selected", "false")
+            clickSettledExperienceControl(interest, phone)
+            assertThat(interest).hasAttribute("aria-selected", "true")
+            assertSourcesClosed()
+        }
+        assertThat(page.locator("#experience-interest-spectacle_first")).hasAttribute("aria-selected", "true")
+        assertThat(page.locator("#experience-interest-calm_atmosphere")).hasAttribute("aria-selected", "true")
+        toggle.scrollComposeInMainList(minimumStableMillis = 350L)
     }
 
     private fun closeFitAndVerifyNotesAndSources(phone: Boolean = false) {
@@ -216,24 +367,30 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
         // the next disclosure; collapsing Fit shifts the entire notes row.
         val interest = page.locator("#experience-interest-spectacle_first")
         assertThat(interest).isVisible()
-        page.locator("#experience-fit-toggle").clickComposeInMainList()
+        assertThat(interest).hasAttribute("aria-selected", "true")
+        assertThat(page.locator("#experience-interest-calm_atmosphere")).hasAttribute("aria-selected", "true")
+        val fit = page.locator("#experience-fit-toggle")
+        clickSettledExperienceControl(fit, phone, horizontalFraction = 0.94)
         assertThat(interest).hasCount(0)
         assertThat(page.locator("#experience-admission-budget")).hasCount(0)
+        assertThat(fit).containsText("2")
+        assertSourcesClosed()
 
         val notes = page.locator("#place-experience-notes-toggle")
         val proTip = page.locator("#place-experience-pro-tip")
         assertThat(proTip).hasCount(0)
         frameEvidence(notes, phone)
-        notes.clickComposeInMainList()
+        clickSettledExperienceControl(notes, phone, horizontalFraction = 0.94)
         assertThat(proTip).isVisible()
 
         val sourcesToggle = page.locator("#place-experience-sources-toggle")
         val sources = page.locator("#place-experience-sources")
-        assertThat(sources).hasCount(0)
+        assertSourcesClosed()
         frameEvidence(sourcesToggle, phone)
-        sourcesToggle.clickComposeInMainList()
+        clickSettledExperienceControl(sourcesToggle, phone, horizontalFraction = 0.94)
         assertThat(sources).isVisible()
         assertThat(sources).containsText("colosseo.it")
+        assertThat(sourcesToggle).containsText("Hide sources")
         frameEvidence(sourcesToggle, phone)
     }
 
