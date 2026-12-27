@@ -1,0 +1,44 @@
+{
+  "pr": 1139,
+  "head": "f77b114d5a3d7ace883a48ce4faee01d7ee967fc",
+  "revision": "f77b114d5a3d7ace883a48ce4faee01d7ee967fc",
+  "spec": "experience-eiffel-summit-lift-wide, experience-eiffel-stairs-summit-wide, experience-skocjan-standard-wide, experience-skocjan-extension-wide, experience-matterhorn-viewing-wide, experience-matterhorn-ascent-wide, experience-eiffel-stairs-phone, experience-eiffel-lift-phone, experience-skocjan-extension-phone, experience-matterhorn-ascent-phone",
+  "views": [
+    "experience-eiffel-summit-lift-wide",
+    "experience-eiffel-stairs-summit-wide",
+    "experience-skocjan-standard-wide",
+    "experience-skocjan-extension-wide",
+    "experience-matterhorn-viewing-wide",
+    "experience-matterhorn-ascent-wide",
+    "experience-eiffel-stairs-phone",
+    "experience-eiffel-lift-phone",
+    "experience-skocjan-extension-phone",
+    "experience-matterhorn-ascent-phone"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "experience-eiffel-summit-lift-wide": "desktop",
+    "experience-eiffel-stairs-summit-wide": "desktop",
+    "experience-skocjan-standard-wide": "desktop",
+    "experience-skocjan-extension-wide": "desktop",
+    "experience-matterhorn-viewing-wide": "desktop",
+    "experience-matterhorn-ascent-wide": "desktop",
+    "experience-eiffel-stairs-phone": "mobile",
+    "experience-eiffel-lift-phone": "mobile",
+    "experience-skocjan-extension-phone": "mobile",
+    "experience-matterhorn-ascent-phone": "mobile"
+  },
+  "merge": {
+    "revision": "44af6747d9e4cf8f740bb370d533da3b2fd5c589",
+    "base": "17481e7486ee91fccfe2e30002977a2f6eae2a1e",
+    "run": 52094099172,
+    "attempt": 1,
+    "job": 161082993684,
+    "artifacts": {
+      "web-e2e-revision": 17971488838,
+      "web-e2e-wasm-dist": 17971064214,
+      "web-e2e-backend-jar": 17970979522
+    }
+  },
+  "key": "4256920c2bc58c3d"
+}
