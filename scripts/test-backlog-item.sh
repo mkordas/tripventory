@@ -665,7 +665,7 @@ if TRIPVENTORY_CAPS=vision dispatch --claimable TV-980 2>"$tmp/err"; then echo '
 grep -Fq 'TV-980 needs web' "$tmp/err"
 TRIPVENTORY_CAPS=web dispatch --claimable TV-980
 TRIPVENTORY_CAPS=vision dispatch --doctor | grep -Fq 'capabilities vision hide: TV-980'
-# Empty selection explains every unfinished ticket, independently of why it is blocked.
+# Idle output lists only unclaimed PLANNED work. Explicit diagnostics retain recovery details.
 (
   cat >>"$BACKLOG_FILE" <<'EOT'
 ### TV-983 - Dependent Code
@@ -686,7 +686,8 @@ EOT
   if dispatch --next med >"$tmp/explain.out" 2>"$tmp/explain.err"; then echo 'FAIL empty diagnostic selected a ticket'; exit 1; else [[ "$?" = 1 ]]; fi
   [[ ! -s "$tmp/explain.out" ]]
   grep -Fq 'No ready unclaimed tickets for med.' "$tmp/explain.err"
-  grep -Fq 'MED unfinished tickets: 6' "$tmp/explain.err"
+  grep -Fq 'MED unclaimed planned tickets: 4' "$tmp/explain.err"
+  if grep -Eq 'TV-981|TV-984' "$tmp/explain.err"; then echo 'FAIL idle list included reserved or deferred work'; exit 1; fi
   grep -Fq 'Ready: 0; reasons overlap:' "$tmp/explain.err"
   grep -Fq 'missing capabilities:' "$tmp/explain.err"
   grep -Fq 'Top dependency blockers' "$tmp/explain.err"
@@ -1502,23 +1503,23 @@ for GATE_MODE in '' --direct; do
   gate 4 'forbidden for this tier or effective Needs' TRIPVENTORY_CLAIM_MODEL='Gemini 4 Carbon' TRIPVENTORY_CLAIM_REASONING_EFFORT=high
   gate 0 '' TRIPVENTORY_CLAIM_AGENT=codex
 done
-# Real guide: Opus below High and Haiku outside LOW are never fresh MED claims; Opus Medium is accepted for HIGH work only.
+# Real guide: Opus Medium works on bounded MED and HIGH profiles. Haiku stays LOW only.
 (
   export MODEL_GUIDE_FILE="$root/docs/agent/MODEL_GUIDE.md" BACKLOG_FILE="$tmp/tier-efforts.md"
-  printf '### TV-9902 - Med UI Opus\n**PLANNED** · Med · S · P1 · Depends: none\n- **Run:** ui · Why: Opus below High is not a Med slot.\n' >"$BACKLOG_FILE"
+  printf '### TV-9902 - Med UI Opus\n**PLANNED** · Med · S · P1 · Depends: none\n- **Run:** ui · Why: Bounded Medium work.\n' >"$BACKLOG_FILE"
   printf '\n### TV-9903 - High UI Opus\n**PLANNED** · High · S · P1 · Depends: none\n- **Run:** ui · Why: Opus medium is the High-tier slot.\n' >>"$BACKLOG_FILE"
   printf '\n### TV-9904 - Med art Sonnet\n**PLANNED** · Med · S · P1 · Depends: none\n- **Run:** art · Why: Sonnet at Medium.\n' >>"$BACKLOG_FILE"
   printf '\n### TV-9905 - Med code Haiku\n**PLANNED** · Med · S · P1 · Depends: none\n- **Run:** code · Why: Haiku is LOW only.\n' >>"$BACKLOG_FILE"
   printf '\n### TV-9906 - Low code Haiku\n**PLANNED** · Low · XS · P1 · Depends: none\n- **Run:** code · Why: Haiku is LOW work.\n' >>"$BACKLOG_FILE"
   n=20
   for p in art research source-research; do
-    printf '\n### TV-99%02d - Med %s Opus\n**PLANNED** · Med · S · P1 · Depends: none\n- **Run:** %s · Why: Opus below High is not a Med slot.\n' "$n" "$p" "$p" >>"$BACKLOG_FILE"
+    printf '\n### TV-99%02d - Med %s Opus\n**PLANNED** · Med · S · P1 · Depends: none\n- **Run:** %s · Why: Bounded Medium work.\n' "$n" "$p" "$p" >>"$BACKLOG_FILE"
     printf '\n### TV-99%02d - High %s Opus\n**PLANNED** · High · S · P1 · Depends: none\n- **Run:** %s · Why: Opus medium is the High-tier slot.\n' "$((n + 1))" "$p" "$p" >>"$BACKLOG_FILE"
     n=$((n + 2))
   done
   for GATE_MODE in '' --direct; do
     GATE_TICKET=TV-9902
-    gate 4 'is not recommended for a fresh claim' TRIPVENTORY_MODELS=claude-opus-5-6 TRIPVENTORY_CAPS=web-research,vision,render \
+    gate 0 '' TRIPVENTORY_MODELS=claude-opus-5-6 TRIPVENTORY_CAPS=web-research,vision,render \
       TRIPVENTORY_CLAIM_MODEL=claude-opus-5-6 TRIPVENTORY_CLAIM_REASONING_EFFORT=medium
     GATE_TICKET=TV-9903
     gate 0 '' TRIPVENTORY_MODELS=claude-opus-5-6 TRIPVENTORY_CAPS=web-research,vision,render \
@@ -1537,7 +1538,7 @@ done
     gate 0 '' TRIPVENTORY_MODELS=claude-haiku-5-5 \
       TRIPVENTORY_CLAIM_MODEL=claude-haiku-5-5 TRIPVENTORY_CLAIM_REASONING_EFFORT=high
     for GATE_TICKET in TV-9920 TV-9922 TV-9924; do
-      gate 4 'is not recommended for a fresh claim' TRIPVENTORY_MODELS=claude-opus-5-6 TRIPVENTORY_CAPS=web-research,vision,render \
+      gate 0 '' TRIPVENTORY_MODELS=claude-opus-5-6 TRIPVENTORY_CAPS=web-research,vision,render \
         TRIPVENTORY_CLAIM_MODEL=claude-opus-5-6 TRIPVENTORY_CLAIM_REASONING_EFFORT=medium
     done
     for GATE_TICKET in TV-9921 TV-9923 TV-9925; do
@@ -1551,7 +1552,7 @@ done
   sed '/^| ui | /s/Claude Opus 5.6 · medium/Claude Opus 5.6 · low/' "$root/docs/agent/MODEL_GUIDE.md" >"$tmp/opus-low-guide.md"
   grep -q 'Claude Opus 5.6 · low' "$tmp/opus-low-guide.md"
   GATE_TICKET=TV-9903 GATE_MODE=--direct
-  MODEL_GUIDE_FILE="$tmp/opus-low-guide.md" gate 4 'is not recommended for a fresh claim' TRIPVENTORY_MODELS=claude-opus-5-6 \
+  MODEL_GUIDE_FILE="$tmp/opus-low-guide.md" gate 4 'effort low is below the recommended medium' TRIPVENTORY_MODELS=claude-opus-5-6 \
     TRIPVENTORY_CAPS=web-research,vision,render TRIPVENTORY_CLAIM_MODEL=claude-opus-5-6 TRIPVENTORY_CLAIM_REASONING_EFFORT=low
 )
 # Legacy LOW direct claims cannot bypass the economical policy via unknown/premium provenance.
