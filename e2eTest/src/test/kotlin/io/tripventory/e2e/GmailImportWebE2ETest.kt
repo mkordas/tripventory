@@ -76,11 +76,13 @@ class GmailImportWebE2ETest : WebE2ESupport() {
             { captureEvidence("gmail-attachments-inbox-wide", stable = true) },
             { captureEvidence("gmail-attachments-review-wide", stable = true) },
             { captureEvidence("gmail-attachments-revoked-wide", stable = true) },
+            wide = true,
         )
     }
 
     private fun attachments(
         consent: () -> Unit, controls: () -> Unit, inbox: () -> Unit, review: () -> Unit, revoked: () -> Unit,
+        wide: Boolean = false,
     ) = withoutProviderAccess {
         page.navigate("$webBaseUrl/#/settings/privacy")
         click("open")
@@ -110,8 +112,22 @@ class GmailImportWebE2ETest : WebE2ESupport() {
         val pane = requireNotNull(page.locator("#settings-detail-pane").boundingBox())
         val status = requireNotNull(control("attachments-on").boundingBox())
         page.mouse().move(pane.x + pane.width / 2, pane.y + pane.height / 2)
-        page.mouse().wheel(0.0, status.y - pane.y - 12.0)
-        frame("row-booking", "attachments-on", "attachments-stop", "disconnect", "close", "attachments-unread", "review-heading")
+        // Wide controls evidence starts higher in the panel than the inbox: include the
+        // actual accessible attachment heading and keep the last attachment row below
+        // the pane so the subsequent inbox framing must reveal more content.
+        page.mouse().wheel(0.0, status.y - pane.y - if (wide) 250.0 else 12.0)
+        val requiredControls = mutableListOf("attachments-on", "attachments-stop", "disconnect", "close", "attachments-unread", "review-heading")
+        if (wide) requiredControls.add(0, "attachments-heading")
+        frame("row-booking", *requiredControls.toTypedArray())
+        if (wide) {
+            val area = requireNotNull(page.locator("#settings-detail-pane").boundingBox())
+            val heading = requireNotNull(control("attachments-heading").boundingBox())
+            val bottom = minOf(requireNotNull(page.viewportSize()).height - 12.0, area.y + area.height)
+            assertTrue(heading.y >= maxOf(0.0, area.y) && heading.y + heading.height <= bottom)
+            val lastAttachment = control("row-attached_return").boundingBox()
+            assertTrue(lastAttachment == null || lastAttachment.y + lastAttachment.height > bottom,
+                "Wide controls evidence must frame permission and leave a distinct inbox reveal")
+        }
         val ordered = listOf("attachments-on", "attachments-stop", "disconnect", "close", "attachments-unread", "review-heading", "row-booking")
         ordered.zipWithNext().forEach { (earlier, later) ->
             val a = requireNotNull(control(earlier).boundingBox())
@@ -228,7 +244,9 @@ class GmailImportWebE2ETest : WebE2ESupport() {
         }
     }
 
-    private fun control(tag: String) = page.locator("#gmail-$tag")
+    private fun control(tag: String) = if (tag == "attachments-heading") {
+        page.getByRole(com.microsoft.playwright.options.AriaRole.HEADING, Page.GetByRoleOptions().setName("Booking attachments").setExact(true))
+    } else page.locator("#gmail-$tag")
 
     private fun click(tag: String) {
         control(tag).clickCompose(bottomInset = 12.0, requireWholeBounds = true, minimumStableMillis = 200L)
