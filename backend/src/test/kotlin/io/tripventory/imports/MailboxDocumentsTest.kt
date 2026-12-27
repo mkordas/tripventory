@@ -59,6 +59,9 @@ class MailboxDocumentsTest {
         assertEquals(MailOutcome.DOCUMENT_PROPOSED, read.outcome)
         assertEquals(listOf("LEG1", "LEG2"), read.notices.map { it.segment })
         assertEquals(MailOutcome.DOCUMENT_PROPOSED, ics(calendar(event(end = null))).outcome)
+        // Crossing the date line can land the day before departure. The calendar entry still spans one day.
+        val dateLine = event(LEG_ONE.replace("2026-04-03", "2026-04-01"), end = "20260403")
+        assertEquals(MailOutcome.DOCUMENT_PROPOSED, ics(calendar(dateLine)).outcome)
         val cancelled = ics(calendar(event("SYNTH-V1 CANCELLED ABC123 LEG1 - 2 ONE", extra = listOf("STATUS:CANCELLED")), head = listOf("METHOD:CANCEL")))
         assertEquals(NoticeKind.CANCELLED, cancelled.notices.single().suggestion.kind)
         assertNull(cancelled.notices.single().suggestion.leg)
@@ -96,8 +99,14 @@ class MailboxDocumentsTest {
     fun `pdf gate stops encrypted active and disguised files before any reader runs`() {
         assertEquals(MailOutcome.DOCUMENT_PROPOSED, pdfRead(pdf("$LEG_ONE\n$LEG_TWO".encodeToByteArray())).outcome)
         assertEquals(1, reader.calls)
+        val ordinary = "8 0 obj\n[1 -2.5 .5 true null (a \\( b (c)) <4F 4B> /N#61me 3 0 R << /K [4 0 R] >>]\nendobj\n" +
+            "xref\n0 1\n0000000000 65535 f\n%comment\n"
+        assertEquals(MailOutcome.DOCUMENT_PROPOSED, pdfRead(pdf(extra = ordinary, dictionary = "<< /Length 9 0 R /Fil#74er [ /FlateDecode ] >>")).outcome)
+        assertEquals(2, reader.calls)
         val stream = "9 0 obj\n%s\nstream\n%s\nendstream\nendobj\n"
         fun hidden(text: String) = stream.format("<< /Type /ObjStm /Filter /FlateDecode >>", String(deflate(text.encodeToByteArray()), Charsets.ISO_8859_1))
+        val zipped = String(deflate("SYNTH".encodeToByteArray()), Charsets.ISO_8859_1)
+        val flate = "<< /Filter /FlateDecode >>"
         val cases = mapOf(
             MailOutcome.DOCUMENT_ENCRYPTED to listOf(pdf(extra = "<< /Encrypt 8 0 R >>\n"), pdf(extra = "<< /Encr#79pt 8 0 R >>\n")),
             MailOutcome.DOCUMENT_ACTIVE to listOf(
@@ -116,7 +125,19 @@ class MailboxDocumentsTest {
                 pdf(dictionary = "<< /F (other.pdf) /Filter /FlateDecode >>"),
                 pdf(dictionary = "<< /Filter /FlateDecode /DecodeParms << /Predictor 12 >> >>"),
                 pdf(dictionary = "<< /Type /XRef /Filter /FlateDecode /DecodeParms << /Predictor 12 >> >>"),
-                pdf(dictionary = "<< /Filter /FlateDecode >> % note"), pdf(dictionary = "<< /Fil#74er /FlateDecode >>"),
+                // One object counted twice must not make room for a stream that is never inspected.
+                pdf(
+                    extra = "7 0 obj\n$flate\nstream\n$zipped\nendstream\n>>\nstream\n$zipped\nendstream\nendobj\n",
+                    dictionary = "$flate %c"
+                ),
+                pdf(dictionary = "<< /DecodeParms << /Predictor 12 >> /X (obj) /Filter /FlateDecode >>"),
+                pdf(dictionary = "<< /F (other.pdf) /X (obj) /Filter /FlateDecode >>"),
+                pdf(dictionary = "<< /X (4 0 obj <<) /Filter /FlateDecode >>"), pdf(extra = "% 4 0 obj << /X 1\n"),
+                pdf(extra = "8 0 obj\n(stream)\nendobj\n"), pdf(extra = "8 0 obj\n<< /X 1\nendobj\n"),
+                pdf(extra = "8 0 obj\n(open\nendobj\n"), pdf(extra = "8 0 obj\n${"[".repeat(40)}${"]".repeat(40)}\nendobj\n"),
+                pdf(extra = "8 0 obj\n<< /X 1 /X 2 >>\nendobj\n"), pdf(extra = "loose words\n"),
+                pdf(dictionary = "<< /Filter /DCTDecode >>"), pdf(dictionary = "<< /Filter [/DCTDecode] >>"),
+                pdf(dictionary = "<< /Filter /FlateDecode >> % note"), pdf(dictionary = "<< /Fil#74er /LZW#44ecode >>"),
                 pdf(extra = hidden("<< /Filter /FlateDecode >>")), pdf(extra = "<< /X /FlateDecode >>\n")
             ),
             MailOutcome.DOCUMENT_OVERSIZE to listOf(
@@ -127,7 +148,7 @@ class MailboxDocumentsTest {
         for ((outcome, files) in cases) files.forEachIndexed { index, file ->
             assertEquals(outcome, pdfRead(file).outcome, "$outcome case $index")
         }
-        assertEquals(1, reader.calls)
+        assertEquals(2, reader.calls)
     }
 
     @Test
@@ -160,8 +181,8 @@ class MailboxDocumentsTest {
         val limited = BookingDocuments(template, reader, timeoutMillis = 100, workers = 1)
         try {
             assertEquals(MailOutcome.DOCUMENT_TIMEOUT, limited.read(DocumentType.PDF, pdf().inputStream(), mail).outcome)
-            // The next file is retried later. It must not be blamed for the stuck one.
-            assertFailsWith<MailFailure.Temporary> { limited.read(DocumentType.CALENDAR, calendar(event()).inputStream(), mail) }
+            // Later files count as unread. They must not stall ordinary sync behind the stuck reader.
+            assertEquals(MailOutcome.DOCUMENT_TIMEOUT, limited.read(DocumentType.CALENDAR, calendar(event()).inputStream(), mail).outcome)
         } finally {
             release.countDown()
         }
@@ -180,6 +201,13 @@ class MailboxDocumentsTest {
         )) {
             val unclear = legs(combine(ics(calendar(event())), pdfRead(pdf(other.encodeToByteArray()))))
             assertEquals(listOf<String?>(null, null), unclear.map { it.segment }, other)
+        }
+        val rebooked = "SYNTH-V1 REBOOKED ABC123 LEG2 LEG1 2 ONE AB124 BBB AAA 2026-04-10 2026-04-10"
+        val rival = "SYNTH-V1 REBOOKED ABC123 LEG3 LEG1 2 ONE AB125 AAA BBB 2026-04-12 2026-04-12"
+        for (other in listOf(LEG_ONE, rival)) {
+            val competing = legs(combine(pdfRead(pdf("$rebooked\n$other".encodeToByteArray()))))
+            assertEquals(2, competing.size)
+            assertTrue(competing.all { it.segment == null && it.replaces == null }, other)
         }
         val partial = combine(ics(calendar(event())), DocumentRead(MailOutcome.DOCUMENT_ENCRYPTED))
         assertEquals(1, partial.extraction.notice?.suggestion?.unread)

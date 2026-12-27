@@ -65,9 +65,12 @@ internal interface MailboxTransaction {
     fun record(record: MailRecord)
     fun review(): List<MailReview>
     fun dismiss(id: UUID): Boolean
-    /** Attachments that were found but not read, without identifying any message. */
+    /** Emails whose attachments could not be read at all. A partly read one says so on its own items. */
     fun unreadDocuments(): Int
-    /** Erases unreviewed attachment results. Dismissed items keep only their replay barrier. */
+    /**
+     * Erases everything read from attachments. The message itself stays marked as checked, exactly as
+     * ordinary sync would have left it, so a later opt-in cannot bring anything back.
+     */
     fun eraseDocuments()
     fun purge()
 }

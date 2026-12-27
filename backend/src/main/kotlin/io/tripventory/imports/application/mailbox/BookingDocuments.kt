@@ -35,7 +35,7 @@ internal class BookingDocuments(
     private val timeoutMillis: Long = 5_000,
     workers: Int = 2
 ) {
-    // A reader that ignores interruption keeps its slot. Later work backs off instead of piling up threads.
+    // A reader that ignores interruption keeps its slot, so stuck threads cannot pile up.
     private val slots = Semaphore(workers)
 
     /** Attachments carry more risk than text, so an unverified sender is not enough to open one. */
@@ -69,7 +69,9 @@ internal class BookingDocuments(
         // The declared size is only a claim, so the transfer is bounded again here.
         val bytes = stream.use { it.readNBytes(type.limit + 1) }
         if (bytes.size > type.limit) return DocumentRead(MailOutcome.DOCUMENT_OVERSIZE)
-        if (!slots.tryAcquire(timeoutMillis, TimeUnit.MILLISECONDS)) throw MailFailure.Temporary()
+        // Parsing normally takes milliseconds, so a full wait means stuck readers. Count the file as unread
+        // rather than holding up the rest of this mailbox, or the shared queue, behind them.
+        if (!slots.tryAcquire(timeoutMillis, TimeUnit.MILLISECONDS)) return DocumentRead(MailOutcome.DOCUMENT_TIMEOUT)
         val task = FutureTask { parse(type, bytes, meta) }
         try {
             Thread.ofPlatform().daemon().name("booking-document").start {
@@ -136,9 +138,14 @@ internal class BookingDocuments(
     private fun MailNotice.content() = listOf(suggestion, reference, segment, replaces, order, group)
 
     /** The same leg twice, or one booking whose segments cannot be told apart. */
-    private fun MailNotice.conflicts(other: MailNotice) =
-        (suggestion.leg != null && suggestion.leg == other.suggestion.leg) ||
-            (reference == other.reference && (segment == null || other.segment == null || segment == other.segment))
+    private fun MailNotice.conflicts(other: MailNotice): Boolean {
+        if (suggestion.leg != null && suggestion.leg == other.suggestion.leg) return true
+        if (reference != other.reference) return false
+        // A replaced segment also counts, whether two changes compete for it or its old version is listed too.
+        val mine = setOf(segment, replaces ?: segment)
+        val theirs = setOf(other.segment, other.replaces ?: other.segment)
+        return null in mine || null in theirs || mine.any { it in theirs }
+    }
 
     companion object {
         /** Raise when the disclosed access changes. Earlier opt-ins then stop applying. */
@@ -147,6 +154,8 @@ internal class BookingDocuments(
         const val MAX_FILES = 4
         const val MAX_LEGS = 8
         const val MAX_TOTAL = 4L * 1024 * 1024
+        /** Lease time needed to fetch, wait for and parse one file. */
+        const val FILE_SECONDS = 20L
         private val charsets = setOf("charset=utf-8", "charset=\"utf-8\"", "charset=us-ascii", "charset=\"us-ascii\"")
         private val fileName = Regex("""[^/\\\p{Cc}\p{Cf}]{1,116}\.(pdf|ics)""", RegexOption.IGNORE_CASE)
         internal fun unsupported() = DocumentRejected(MailOutcome.DOCUMENT_UNSUPPORTED)

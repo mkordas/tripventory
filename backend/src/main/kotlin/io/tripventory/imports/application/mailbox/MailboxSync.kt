@@ -298,6 +298,8 @@ internal class MailboxSync(
             val selection = documents.select(parts)
             if (selection.files.size > attachments) throw Budget()
             val reads = selection.files.map { file ->
+                // Stop while the finished messages can still be committed under this lease.
+                if (clock.instant().epochSecond + BookingDocuments.FILE_SECONDS > deadline) throw Budget()
                 attachments--
                 val stream = request(MailMethod.ATTACHMENT) {
                     port.open(id, meta.revision, file.part, file.type.limit, deadline)

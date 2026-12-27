@@ -149,6 +149,7 @@ private fun Account(state: GmailImportPreview, act: (PreviewAction) -> Unit, rev
     }
     if (state.scanned) {
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        if (state.unread) Status(uiText(GmailText.ATTACHMENTS_UNREAD), "attachments-unread")
         if (state.plans.isNotEmpty()) {
             Status(uiText(GmailText.PLANNED, state.plans.joinToString { it.flight }), "planned")
         }

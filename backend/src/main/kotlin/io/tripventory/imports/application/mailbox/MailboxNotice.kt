@@ -8,10 +8,13 @@ import java.time.LocalDate
 import java.util.UUID
 
 internal enum class NoticeKind { BOOKED, REBOOKED, CANCELLED }
-/** Persisted by name. The DOCUMENT prefix lets withdrawn attachment access erase exactly its own results. */
+/**
+ * Persisted by name. The DOCUMENT prefix lets withdrawn attachment access erase exactly its own results.
+ * DOCUMENT_LEG marks further legs, whose rows exist only because of an attachment.
+ */
 internal enum class MailOutcome {
     PROPOSED, UNSUPPORTED, OVERSIZE, GONE,
-    DOCUMENT_PROPOSED, DOCUMENT_UNSUPPORTED, DOCUMENT_OVERSIZE, DOCUMENT_TIMEOUT, DOCUMENT_ENCRYPTED, DOCUMENT_ACTIVE
+    DOCUMENT_PROPOSED, DOCUMENT_LEG, DOCUMENT_UNSUPPORTED, DOCUMENT_OVERSIZE, DOCUMENT_TIMEOUT, DOCUMENT_ENCRYPTED, DOCUMENT_ACTIVE
 }
 internal enum class ReviewLink { SEPARATE, RELATED, POSSIBLE_MATCH }
 

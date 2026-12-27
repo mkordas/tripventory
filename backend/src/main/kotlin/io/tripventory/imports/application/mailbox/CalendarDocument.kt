@@ -10,11 +10,11 @@ import java.time.format.ResolverStyle
 internal class CalendarEvent(
     val text: String, private val start: LocalDate?, private val end: LocalDate?, private val cancelled: Boolean
 ) {
-    /** The calendar fields must tell the same story as the booking text. All-day DTEND is exclusive. */
+    /** The calendar fields must tell the same story as the booking text. All-day DTEND is exclusive and never precedes DTSTART. */
     fun agrees(notice: MailNotice): Boolean {
         if (cancelled != (notice.suggestion.kind == NoticeKind.CANCELLED)) return false
         val leg = notice.suggestion.leg ?: return true
-        return start == leg.departure && (end == null || end == leg.arrival.plusDays(1))
+        return start == leg.departure && (end == null || end == maxOf(leg.departure, leg.arrival).plusDays(1))
     }
 }
 

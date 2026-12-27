@@ -120,9 +120,9 @@ internal class JdbcMailboxStore(
         override fun record(record: MailRecord) {
             insert(record.id, record.extraction.outcome, record.extraction.notice)
             // Provider message IDs never contain NUL, so derived leg IDs cannot collide with a message.
-            val legs = record.more.withIndex().associate { (index, notice) -> "${record.id}\u0000${index + 1}" to notice }
-            val seen = seen(legs.keys)
-            for ((id, notice) in legs) if (id !in seen) insert(id, record.extraction.outcome, notice)
+            record.more.forEachIndexed { index, notice ->
+                insert("${record.id}\u0000${index + 1}", MailOutcome.DOCUMENT_LEG, notice)
+            }
         }
 
         private fun insert(message: String, outcome: MailOutcome, notice: MailNotice?) {
@@ -198,14 +198,23 @@ internal class JdbcMailboxStore(
 
         override fun unreadDocuments(): Int = jdbc.queryForObject(
             """SELECT count(*) FROM mailbox_receipt
-               WHERE connection_id = ? AND outcome LIKE 'DOCUMENT%' AND outcome <> 'DOCUMENT_PROPOSED'""",
+               WHERE connection_id = ? AND outcome LIKE 'DOCUMENT%' AND outcome NOT IN ('DOCUMENT_PROPOSED', 'DOCUMENT_LEG')""",
             Int::class.java, connection
         ) ?: 0
 
         override fun eraseDocuments() {
+            val (erased, kept) = review().partition { it.suggestion.attachment }
+            val gone = erased.map { it.id }.toSet()
+            // An ordinary notice may point at an erased item. It can no longer claim a certain relation.
+            for (item in kept) if (item.suggestion.related.any { it in gone }) {
+                val unlinked = item.suggestion.copy(link = ReviewLink.POSSIBLE_MATCH, related = item.suggestion.related - gone)
+                jdbc.update("UPDATE mailbox_receipt SET suggestion = ? WHERE id = ?", keys.seal(owner, item.id, unlinked), item.id)
+            }
+            jdbc.update("DELETE FROM mailbox_receipt WHERE connection_id = ? AND outcome = 'DOCUMENT_LEG'", connection)
             jdbc.update(
-                """DELETE FROM mailbox_receipt WHERE connection_id = ? AND outcome LIKE 'DOCUMENT%'
-                   AND (suggestion IS NOT NULL OR outcome <> 'DOCUMENT_PROPOSED')""",
+                """UPDATE mailbox_receipt SET outcome = 'UNSUPPORTED', suggestion = NULL, booking_digest = NULL,
+                   segment_digest = NULL, event_order = NULL, kind = NULL, ambiguous = FALSE
+                   WHERE connection_id = ? AND outcome LIKE 'DOCUMENT%'""",
                 connection
             )
         }

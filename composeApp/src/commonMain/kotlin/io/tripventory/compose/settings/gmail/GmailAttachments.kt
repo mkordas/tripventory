@@ -28,7 +28,6 @@ internal fun AttachmentAccess(state: GmailImportPreview, act: (PreviewAction) ->
         }
     }
     if (state.attachments) {
-        if (state.unread) Detail(uiText(GmailText.ATTACHMENTS_UNREAD), Modifier.testTag("gmail-attachments-unread"))
         Detail(uiText(GmailText.ATTACHMENTS_CONTROL))
         Outlined(GmailText.ATTACHMENTS_STOP, "attachments-stop") { act(PreviewAction.ATTACHMENTS_STOP) }
     } else {

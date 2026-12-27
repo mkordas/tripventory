@@ -157,10 +157,16 @@ class MailboxAttachmentIntegrationTest {
     }
 
     @Test
-    fun `withdrawing access mid-fetch discards the file erases pending results and keeps ordinary sync`() {
+    fun `withdrawing access mid-fetch discards the file erases its results and keeps ordinary sync`() {
         assertTrue(sync.allowAttachments(owner))
+        // Ordinary notices in the same mailbox. The cancellation points at the attached first leg.
+        val text = mapOf("PLAIN" to BOOKING.replace("ABC123", "XYZ456"), "CANCEL" to "SYNTH-V1 CANCELLED ABC123 LEG1 - 2 ONE")
+        inbox.listed = { _, _ -> MailPage(listOf("SYNTH-MAIL", "PLAIN", "CANCEL")) }
+        inbox.payload = { id -> text[id]?.let { inline(it) } ?: inline("", attached = true) }
         assertEquals(SyncResult.COMPLETE, runSync())
-        val dismissed = reviews().single { it.suggestion.leg?.number == "AB124" }.id
+        assertEquals(4, reviews().size)
+        assertEquals(ReviewLink.RELATED, reviews().single { it.suggestion.kind == NoticeKind.CANCELLED }.suggestion.link)
+        val dismissed = reviews().first { it.suggestion.leg?.number == "AB124" }.id
         assertEquals(true, store.locked(owner) { dismiss(dismissed) })
         nextDay("SECOND")
         var closed = 0
@@ -174,23 +180,73 @@ class MailboxAttachmentIntegrationTest {
         assertEquals(SyncResult.UNAVAILABLE, runSync())
         assertEquals(1, closed)
         assertTrue(inbox.cancelled)
-        assertTrue(reviews().isEmpty())
-        assertEquals(1, count())
+        val kept = reviews()
+        assertEquals(setOf(NoticeKind.BOOKED, NoticeKind.CANCELLED), kept.map { it.suggestion.kind }.toSet())
+        assertTrue(kept.size == 2 && kept.none { it.suggestion.attachment })
+        val cancellation = kept.single { it.suggestion.kind == NoticeKind.CANCELLED }.suggestion
+        assertEquals(ReviewLink.POSSIBLE_MATCH, cancellation.link)
+        assertTrue(cancellation.related.isEmpty())
+        assertEquals(3, count())
+        assertEquals(0, jdbc.queryForObject(
+            """SELECT count(*) FROM mailbox_receipt WHERE connection_id = ? AND (outcome LIKE 'DOCUMENT%'
+               OR (outcome = 'UNSUPPORTED' AND (booking_digest IS NOT NULL OR suggestion IS NOT NULL)))""",
+            Int::class.java, owner.connection
+        ))
         assertNull(state()?.attachments)
         sync.withdrawAttachments(owner)
         port.stream = { it.inputStream() }
         inbox.payload = { inline(BOOKING) }
         assertEquals(SyncResult.COMPLETE, runSync())
-        assertFalse(reviews().single().suggestion.attachment)
+        assertEquals(3, reviews().size)
 
-        // A new opt-in and a key rotation still cannot bring back the dismissed leg.
+        // A new opt-in, a changed file and a key rotation still cannot bring anything back.
         sync.withdrawAttachments(owner)
         worker(key(2), listOf(first))
         assertTrue(sync.allowAttachments(owner))
         inbox.payload = { inline("", attached = true) }
         nextDay("SYNTH-MAIL")
         assertEquals(SyncResult.COMPLETE, runSync())
-        assertEquals(listOf("AB123"), reviews().filter { it.suggestion.attachment }.map { it.suggestion.leg?.number })
+        assertTrue(reviews().none { it.suggestion.attachment })
+        assertEquals(3, reviews().size)
+    }
+
+    @Test
+    fun `a dismissed first leg leaves the others and pausing mid-fetch stores nothing`() {
+        assertTrue(sync.allowAttachments(owner))
+        port.stream = {
+            sync.pause(owner)
+            it.inputStream()
+        }
+        assertEquals(SyncResult.UNAVAILABLE, runSync())
+        assertEquals(0, count())
+        assertEquals(BookingDocuments.CONSENT, state()?.attachments)
+        port.stream = { it.inputStream() }
+        assertTrue(sync.start(owner))
+        assertEquals(SyncResult.COMPLETE, runSync())
+        val first = reviews().single { it.suggestion.leg?.number == "AB123" }.id
+        assertEquals(true, store.locked(owner) { dismiss(first) })
+        assertEquals("AB124", reviews().single().suggestion.leg?.number)
+        nextDay("SYNTH-MAIL")
+        assertEquals(SyncResult.COMPLETE, runSync())
+        assertEquals("AB124", reviews().single().suggestion.leg?.number)
+    }
+
+    @Test
+    fun `slow files end the run early and keep the mail already read`() {
+        assertTrue(sync.allowAttachments(owner))
+        val ids = (1..4).map { "SYNTH-MAIL-$it" }
+        val received = clock.second - 1
+        inbox.headers = { metadata(received) }
+        inbox.listed = { _, _ -> MailPage(ids) }
+        port.stream = {
+            clock.second += 35
+            it.inputStream()
+        }
+        assertEquals(SyncResult.PARTIAL, runSync())
+        assertEquals(3, port.opened.size)
+        assertEquals(6, count())
+        assertEquals(SyncResult.COMPLETE, runSync())
+        assertEquals(ids.map { "$it/P1" }, port.opened)
     }
 
     @Test
