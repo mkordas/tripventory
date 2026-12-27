@@ -50,6 +50,7 @@ class MarginaliaWebE2ETest : WebE2ESupport() {
     }
 
     @Test
+    @Tag("smoke")
     @Tag("mobile")
     fun `the phone shelf and story card stay readable`() = withFailureArtifact {
         openNotes()
