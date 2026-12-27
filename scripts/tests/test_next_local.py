@@ -209,6 +209,8 @@ class LocalLauncherTest(unittest.TestCase):
                    "import os,sys\n"
                    "if os.environ.get('TRIPVENTORY_LOCAL_MODEL_POLICY')=='astra':\n"
                    " assert 'TRIPVENTORY_FIXED_EFFORT' not in os.environ\n"
+                   "elif 'gpt-6-luna' in os.environ.get('TRIPVENTORY_MODELS',''):\n"
+                   " assert 'TRIPVENTORY_FIXED_EFFORT_MODEL' not in os.environ and 'gemini' not in os.environ['TRIPVENTORY_MODELS']\n"
                    "elif sys.argv[1:2] == ['--next'] and sys.argv[2] in ('low','med'):\n"
                    " assert os.environ['TRIPVENTORY_FIXED_EFFORT']==('medium' if sys.argv[2]=='low' else 'high') and os.environ['TRIPVENTORY_FIXED_EFFORT_MODEL']=='glm-5.3'\n"
                    "elif sys.argv[1:2] == ['--next'] and sys.argv[2] == 'high': assert os.environ['TRIPVENTORY_FIXED_EFFORT']=='xhigh' and os.environ['TRIPVENTORY_FIXED_EFFORT_MODEL']=='gemini-4-neon'\n"
@@ -687,7 +689,7 @@ esac
         self.assertIn('premium 10/10', prompt)
 
     def test_dumb_terminal_uses_noninteractive_exec_and_resumes_once(self):
-        started = self.launch("next", "med", TERM="dumb", RUN_MODEL="glm-5.3 high")
+        started = self.launch("/next", "medium", TERM="dumb", RUN_MODEL="glm-5.3 high")
         self.assertEqual(0, started.returncode, started.stderr)
         self.assertIn('--profile go --model glm-5.3 --ask-for-approval never', self.events()[-1])
         self.assertIn(' exec Execute only TV-27', self.events()[-1])
@@ -1533,6 +1535,32 @@ esac
         result = self.launch("/ci", "300", sha, RED="1", TRIPVENTORY_CODEX_BIN="/nonexistent")
         self.assertEqual(1, result.returncode, result.stderr)
         self.assertEqual(f"diagnosis 50312345678 --expect-head {sha}", self.events()[-1])
+
+    def test_local_luna_only(self):
+        self.enable_visual()
+        marker = self.enable_astra()
+        marker.write_text("go:gpt-6-luna\n")
+        blocked = self.launch("next", "high")
+        self.assertNotEqual(0, blocked.returncode)
+        started = self.launch("next", "medium", TERM="dumb")
+        self.assertEqual(0, started.returncode, started.stderr)
+        self.assertIn("--profile go --model gpt-6-luna", self.events()[-1])
+        self.assertIn("provenance codex:gpt-6-luna:med:high:unset", self.events())
+
+    def test_local_go_pool_pins_actual_executor_on_resume(self):
+        marker = self.enable_astra()
+        marker.write_text("go:gpt-6-luna,glm-5.3\n")
+        started = self.launch("next", "med", TERM="dumb", RUN_MODEL="gpt-6-luna high")
+        self.assertEqual(0, started.returncode, started.stderr)
+        worktree, = self.root.iterdir()
+        marker.write_text("go:glm-5.3\n")
+        refused = self.launch("/resume", "med", str(worktree), TERM="dumb", TRIPVENTORY_VERIFY_MODE="local")
+        self.assertNotEqual(0, refused.returncode)
+        marker.write_text("go:gpt-6-luna\n")
+        resumed = self.launch("/resume", "med", str(worktree), TERM="dumb", TRIPVENTORY_VERIFY_MODE="local")
+        self.assertEqual(0, resumed.returncode, resumed.stderr)
+        self.assertIn("--model gpt-6-luna", self.events()[-1])
+        self.assertEqual(1, self.events().count("claim TV-27"))
 
     def enable_astra(self):
         marker = self.root.parent / "local-model-policy"

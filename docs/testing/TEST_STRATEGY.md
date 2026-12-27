@@ -321,3 +321,8 @@ Country-category tests must cover independent user toggles and per-category prog
 - `BUNDLE_NOT_VERIFIED` from `scripts/ci-failures.sh` means the Web E2E bundle guard failed before Playwright ran. Read the guard's specific message and compare the consumer checkout to the producer's bundle revision before retrying. Do not retry only the shard against an unverified bundle or count it as a product failure or timing sample. If the bundle is missing or incompatible, use a fresh producer-and-consumer run on the intended integration revision. Keep the revision guard unchanged.
 
 `TV-223` adds `HistoricalAirportResolverTest` (pure: dated resolution, cutover ambiguity, ICAO override, closure block with source, manifest parsing and vault-date consistency) and `HistoricalAirportLineageIntegrationTest` (PostGIS: lineage seeding, idempotent reseed, persisted historical airport and IATA read-back through `airport_iata_on`).
+
+### Private history and GPU recovery regression conditions
+
+- A definitive private-history refusal must remain authoritative across lazy-item recomposition, catalogue revisions and route refreshes; a fresh request after refusal requires an explicit user retry. Tests count the actual HTTP requests, not only the UI notice.
+- GPU-loss recovery tests use a deterministic populated route and verify the same document, route, visible data and physical navigation after restoration. First-run onboarding and dismissal are verified separately, not assumed as a prerequisite for GPU recovery.
