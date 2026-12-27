@@ -134,6 +134,22 @@ class TravelFilmPanelTest {
         }
     }
 
+    @Test
+    fun onlyAValidInstagramNameReachesTheFile() {
+        var saved: TravelFilmFile? = null
+        panel(1280, 1200, save = { _, bytes -> saved = assertNotNull(TravelFilmFile.decode(bytes.decodeToString())); true }) {
+            fun type(text: String) { checkNotNull(until("travel-film-signature").config.getOrNull(SemanticsActions.SetText)).action!!.invoke(androidx.compose.ui.text.AnnotatedString(text)); frames(3) }
+            click("travel-film-save-file")
+            assertNull(saved?.signature)
+            type("@some.traveller")
+            click("travel-film-save-file")
+            assertEquals("some.traveller", saved?.signature)
+            type("not a name")
+            click("travel-film-save-file")
+            assertNull(saved?.signature)
+        }
+    }
+
     private fun Panel.isSelected(tag: String) = until(tag).config.getOrNull(SemanticsProperties.Selected) == true || until(tag).children.any { it.config.getOrNull(SemanticsProperties.Selected) == true }
 
     @Test

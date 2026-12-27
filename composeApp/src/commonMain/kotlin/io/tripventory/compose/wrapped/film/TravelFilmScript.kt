@@ -1,5 +1,6 @@
 package io.tripventory.compose.wrapped.film
 
+import androidx.compose.ui.geometry.Size
 import io.tripventory.compose.UiLanguages
 import io.tripventory.compose.UiStrings
 import io.tripventory.compose.UiTextTravelFilm
@@ -10,15 +11,22 @@ import io.tripventory.compose.globe.GlobePulse
 import io.tripventory.compose.globe.GlobeTraveller
 import io.tripventory.compose.globe.GlobeTravellerKind
 import io.tripventory.compose.globe.GlobeVector
+import io.tripventory.compose.globe.GlobeView
 import io.tripventory.compose.map.TerritoryNames
+import io.tripventory.compose.motion.scenes.MotionNumberFormat
 import io.tripventory.shared.domain.wrapped.TravelFilmBeat
 import io.tripventory.shared.domain.wrapped.TravelFilmData
+import io.tripventory.shared.domain.wrapped.TravelFilmHighlightKind
 import io.tripventory.shared.domain.wrapped.TravelFilmKind
 import io.tripventory.shared.domain.wrapped.TravelFilmLeg
 import io.tripventory.shared.domain.wrapped.TravelFilmPoint
 import io.tripventory.shared.domain.wrapped.TravelFilmStats
 import io.tripventory.shared.domain.wrapped.TravelFilmTimeline
+import kotlin.math.PI
 import kotlin.math.atan2
+import kotlin.math.cos
+import kotlin.math.roundToLong
+import kotlin.math.sin
 
 /** Localized words of a film. Country names come from the point's own country, never from the camera. */
 internal class TravelFilmWords(private val strings: UiStrings) {
@@ -33,6 +41,8 @@ internal class TravelFilmWords(private val strings: UiStrings) {
     fun month(month: Int): String = narrator.monthName(month)
     fun date(isoDate: String): String = narrator.date(isoDate)
     fun decimal(value: Double): String = strings.decimal(value)
+    /** Whether the stories are written in the person's own language. */
+    val ownStory: Boolean get() = narrator === strings
     /** Why a leg has no line, or null when it has one. */
     fun noRoute(leg: TravelFilmLeg): String? = when {
         leg.hasRoute -> null
@@ -109,6 +119,7 @@ internal class TravelFilmScript(val film: TravelFilmData) {
             nodes = lights.subList(0, if (travelling) nodesAtStart[beat.index] else nodesAtEnd[beat.index]),
             pulses = if (reduced) emptyList() else pulses(beat, micros),
             traveller = if (reduced) null else travellerAt(beat, micros),
+            seconds = if (reduced) null else micros / 1e6,
         )
     }
 
@@ -148,12 +159,15 @@ internal class TravelFilmScript(val film: TravelFilmData) {
         return if (since < gap - fade) here?.copy(alpha = (1 - since / fade).coerceIn(0f, 1f)) else there?.copy(alpha = ((since - (gap - fade)) / fade).coerceIn(0f, 1f))
     }
 
-    private val kmBefore = DoubleArray(film.legs.size + 1).also { sum -> film.legs.forEachIndexed { i, leg -> sum[i + 1] = sum[i] + (leg.distanceKm ?: 0.0) } }
+    private val kmBefore = DoubleArray(film.legs.size + 1).also { sum -> film.legs.forEachIndexed { i, leg -> sum[i + 1] = sum[i] + counted(leg) } }
 
-    /** Kilometres travelled up to [micros]. */
+    /** Air and sea are never added up: the figure runs for the flights, and for the ferries only in a year without flights. */
+    private fun counted(leg: TravelFilmLeg): Double = leg.distanceKm?.takeIf { leg.kind == if (stats.air != null) TravelFilmKind.FLIGHT else TravelFilmKind.FERRY } ?: 0.0
+
+    /** Kilometres of the running figure up to [micros]. */
     fun kmAt(micros: Long): Double {
         val beat = timeline.beatAt(micros) ?: return 0.0
-        return kmBefore[beat.index] + (film.legs[beat.index].distanceKm ?: 0.0) * TravelFilmCamera.progress(beat, micros)
+        return kmBefore[beat.index] + counted(film.legs[beat.index]) * TravelFilmCamera.progress(beat, micros)
     }
 
     /** Flight on which each new airport was first touched, and whether the flight started there. */
@@ -174,6 +188,62 @@ internal class TravelFilmScript(val film: TravelFilmData) {
             words.text(UiTextTravelFilm.ROUTE_ESTIMATED).takeIf { leg.kind == TravelFilmKind.FERRY && leg.hasRoute && leg.track.size < 2 },
             words.noRoute(leg)).joinToString(" · ")
     }
+
+    fun view(size: Size, micros: Long, reduced: Boolean): GlobeView = camera.view(size, micros, reduced)
+
+    /**
+     * The staged Sun: it stands behind the Earth, so cities glow and the morning burns on the horizon, and wanders a little during the
+     * film. It ends where it began. It is stage light and says nothing about the hour of a flight.
+     */
+    fun sunAt(view: GlobeView, micros: Long, reduced: Boolean): GlobeVector {
+        val turn = if (reduced) 0.0 else sin(2 * PI * micros / timeline.totalMicros)
+        val (x, y, z) = when (film.highlight?.kind) {
+            null -> Triple(0.42 + 0.35 * turn, 0.56, -0.70)
+            TravelFilmHighlightKind.PEAK_MONTH -> Triple(-0.45 + 0.35 * turn, 0.55, -0.70)
+            // One long night, and the Sun rises over the destination.
+            TravelFilmHighlightKind.LONGEST_FLIGHT -> Triple(-0.55 + 1.1 * (if (reduced) 1.0 else (micros.toDouble() / timeline.finaleMicros).coerceIn(0.0, 1.0)), 0.52, -0.70)
+            TravelFilmHighlightKind.NEW_PLACES -> Triple(0.55 + 0.25 * turn, 0.50, -0.66)
+            TravelFilmHighlightKind.TOP_AIRPORT -> Triple(0.30 + 0.20 * turn, 0.60, -0.74)
+            TravelFilmHighlightKind.TOP_ROUTE -> Triple(0.46 + 0.15 * turn, 0.42, -0.84)
+            TravelFilmHighlightKind.DISTANCE -> Triple(0.62 * cos(PI * turn), 0.55, -0.60)
+        }
+        return (view.right * x + view.up * y - view.look * z).normalized()
+    }
+
+    /** The running figure in the shape of the answer, so at the end the one becomes the other. */
+    fun counter(story: TravelFilmStory, micros: Long, words: TravelFilmWords): String {
+        val flights = (timeline.beatAt(micros)?.index ?: -1) + 1
+        return when (film.highlight?.kind) {
+            null -> if (stats.air == null && stats.sea == null) whole(flights, words) else whole(kmAt(micros).roundToLong(), words)
+            TravelFilmHighlightKind.PEAK_MONTH -> whole(flights, words)
+            TravelFilmHighlightKind.LONGEST_FLIGHT -> whole(kmAt(micros).roundToLong(), words)
+            TravelFilmHighlightKind.NEW_PLACES -> whole(newPlacesAt(micros), words)
+            TravelFilmHighlightKind.TOP_AIRPORT -> story.hero
+            TravelFilmHighlightKind.TOP_ROUTE -> "${whole(flights, words)}×"
+            TravelFilmHighlightKind.DISTANCE -> TravelFilmStory.laps(kmAt(micros), stats.air?.km ?: 0.0, words)
+        }
+    }
+
+    /** What [counter] counts. */
+    fun caption(story: TravelFilmStory, micros: Long, words: TravelFilmWords): String {
+        val n = when (film.highlight?.kind) {
+            TravelFilmHighlightKind.NEW_PLACES -> newPlacesAt(micros)
+            null -> if (stats.air == null && stats.sea == null) (timeline.beatAt(micros)?.index ?: -1) + 1 else null
+            TravelFilmHighlightKind.PEAK_MONTH, TravelFilmHighlightKind.TOP_AIRPORT -> (timeline.beatAt(micros)?.index ?: -1) + 1
+            else -> null
+        } ?: return story.lines.first()
+        return when (film.highlight?.kind) {
+            null -> story.lines.first()
+            TravelFilmHighlightKind.NEW_PLACES -> words.storyCount(UiTextTravelFilm.STAT_NEW_AIRPORTS, n)
+            TravelFilmHighlightKind.TOP_AIRPORT -> "${whole(n, words)} ${words.storyCount(UiTextTravelFilm.STAT_FLIGHTS, n)}"
+            else -> words.storyCount(UiTextTravelFilm.STAT_FLIGHTS, n)
+        }
+    }
+
+    private fun whole(n: Number, words: TravelFilmWords) = MotionNumberFormat.format(n.toLong(), words.locale)
+
+    /** Where a sharper picture of the city lights is worth its download: only films that stay close to one place. */
+    val closeUp: GlobeVector? get() = camera.finalePose.takeIf { it.range < 1.0 }?.target
 
     private companion object {
         const val PULSE_MICROS = 480_000f

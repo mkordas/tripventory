@@ -2,17 +2,13 @@ package io.tripventory.compose.wrapped.film
 
 import io.tripventory.compose.UiTextTravelFilm
 import io.tripventory.compose.motion.scenes.MotionNumberFormat
-import io.tripventory.shared.domain.wrapped.TravelFilmCaptions
 import io.tripventory.shared.domain.wrapped.TravelFilmData
 import io.tripventory.shared.domain.wrapped.TravelFilmHighlight
 import io.tripventory.shared.domain.wrapped.TravelFilmHighlightKind
 import io.tripventory.shared.domain.wrapped.TravelFilmHighlights
-import io.tripventory.shared.domain.wrapped.TravelFilmPoint
 import io.tripventory.shared.domain.wrapped.TravelFilmStats
 import kotlin.math.roundToInt
-
-/** `Paris CDG`: two airports of one city stay apart where the film knows their codes. */
-internal val TravelFilmPoint.title: String? get() = listOfNotNull(name, code.takeIf { it != name }).joinToString(" ").ifEmpty { null }
+import kotlin.math.roundToLong
 
 /** Label of a highlight in the selector. A null [kind] is the whole year. */
 internal fun travelFilmHighlightLabel(kind: TravelFilmHighlightKind?): String = when (kind) {
@@ -25,78 +21,117 @@ internal fun travelFilmHighlightLabel(kind: TravelFilmHighlightKind?): String = 
     TravelFilmHighlightKind.DISTANCE -> UiTextTravelFilm.HIGHLIGHT_DISTANCE
 }
 
-/** All words of one highlight. The preview, the exported picture and the spoken description read the same object. */
+/** All words of one film. The preview, the exported picture and the spoken description read the same object. */
 internal class TravelFilmStory private constructor(
-    val kind: TravelFilmHighlightKind,
-    val headline: String,
-    /** The large line of the opening. When it is only the year, the answer waits for the last picture. */
+    /** The large first line. It sets the tone; the facts follow. */
     val opening: String,
-    /** One large answer, or two figures side by side. */
-    val figures: List<Pair<String, String?>>,
-    val secondary: String? = null,
-    /** Flags before and after [secondary]. */
-    val ends: Pair<TravelFilmPoint, TravelFilmPoint>? = null,
-    val detail: String? = null,
-    val flags: List<TravelFilmPoint> = emptyList(),
-    val caption: String?,
-    val tickerCaption: String,
+    /** What the film is about, above the running figure and above the answer. */
+    val headline: String,
+    /** The answer, as wide as the picture. */
+    val hero: String,
+    /** The answer is a great-circle figure. */
+    val approximate: Boolean = false,
+    /** What the answer counts, then what it means. Never more than three lines. */
+    val lines: List<String>,
+    /** Airport codes set as a block of type. */
+    val codes: List<String> = emptyList(),
 ) {
     /** Everything the last picture says, in reading order. */
-    val spoken: String = (listOf(headline) + figures.map { (value, noun) -> listOfNotNull(value, noun).joinToString(" ") } + listOfNotNull(secondary, detail, caption)).joinToString(". ")
+    val spoken: String = (listOf(headline, (if (approximate) "≈ " else "") + hero + " " + lines.firstOrNull().orEmpty()) + lines.drop(1) + codes.joinToString(" "))
+        .filter { it.isNotBlank() }.joinToString(". ") { it.trim() }
 
     companion object {
-        fun of(film: TravelFilmData, words: TravelFilmWords): TravelFilmStory? {
-            val highlight = film.highlight ?: return null
+        fun of(film: TravelFilmData, words: TravelFilmWords): TravelFilmStory {
             val stats = TravelFilmStats.of(film)
+            val highlight = film.highlight ?: return year(film, stats, words)
             val year = film.year.toString()
-            val flights = "${number(film.legs.size, words)} ${words.storyCount(UiTextTravelFilm.STAT_FLIGHTS, film.legs.size)}"
-            val km = stats.air?.takeIf { it.complete }?.let { travelFilmKm(it.km, it.estimated, words.locale) }
-            val caption = TravelFilmCaptions.keyFor(film)?.let { words.story(it) }
-            fun headline(key: String) = words.story(key)
+            val flights = counted(film.legs.size, UiTextTravelFilm.STAT_FLIGHTS, words)
+            val share = highlight.yearFlights.takeIf { it > film.legs.size }?.let { words.story(UiTextTravelFilm.OF_YEAR, number(film.legs.size, words), number(it, words)) }
+            val air = stats.air?.takeIf { it.complete }
+            val km = air?.let { travelFilmKm(it.km, it.estimated, words.locale) }
+            fun line(vararg parts: String?) = parts.filterNotNull().joinToString(DOT).ifEmpty { null }
+            fun story(opening: String, headline: String, hero: String, vararg lines: String?, approximate: Boolean = false, codes: List<String> = emptyList()) =
+                TravelFilmStory(words.story(opening), "${words.story(headline)}$DOT$year", hero, approximate, lines.filterNotNull(), codes)
             return when (highlight.kind) {
-                TravelFilmHighlightKind.PEAK_MONTH -> {
-                    val month = words.month(highlight.month ?: return null)
-                    TravelFilmStory(highlight.kind, headline(UiTextTravelFilm.HEADLINE_PEAK), month, listOf(month to null), flights, detail = km, caption = caption, tickerCaption = "$month $year")
-                }
+                TravelFilmHighlightKind.PEAK_MONTH -> story(UiTextTravelFilm.OPENING_PEAK, UiTextTravelFilm.HEADLINE_PEAK, number(film.legs.size, words),
+                    line(words.storyCount(UiTextTravelFilm.STAT_FLIGHTS, film.legs.size), highlight.month?.let(words::month)), line(km, share))
                 TravelFilmHighlightKind.LONGEST_FLIGHT -> {
                     val leg = film.legs.single()
-                    val codes = listOfNotNull(leg.from.code, leg.to.code).takeIf { it.size == 2 }?.joinToString(" → ")
-                    TravelFilmStory(highlight.kind, headline(UiTextTravelFilm.HEADLINE_LONGEST), year, listOf((km ?: return null) to null),
-                        "${leg.from.name ?: leg.from.code ?: "?"} → ${leg.to.name ?: leg.to.code ?: "?"}", leg.from to leg.to,
-                        listOfNotNull(codes, date(film.year, highlight, words)).joinToString(" · ").ifEmpty { null }, caption = caption, tickerCaption = codes ?: year)
+                    val route = listOf(leg.from, leg.to).map { it.name ?: it.code ?: "?" }.joinToString(" → ")
+                    story(UiTextTravelFilm.OPENING_LONGEST, UiTextTravelFilm.HEADLINE_LONGEST, number(leg.distanceKm ?: 0.0, words), "km · $route",
+                        line(date(film.year, highlight, words), leg.distanceKm?.let { earth(it, words) }), approximate = leg.distanceEstimated)
                 }
                 TravelFilmHighlightKind.NEW_PLACES -> {
-                    val countries = highlight.newCountries.orEmpty()
-                    val airports = highlight.places.size
-                    TravelFilmStory(highlight.kind, headline(UiTextTravelFilm.HEADLINE_NEW), year, listOfNotNull(
-                        (number(countries.size, words) to words.storyCount(UiTextTravelFilm.STAT_NEW_COUNTRIES, countries.size)).takeIf { countries.isNotEmpty() },
-                        number(airports, words) to words.storyCount(UiTextTravelFilm.STAT_NEW_AIRPORTS, airports),
-                    ), flags = countries, caption = caption, tickerCaption = words.story(UiTextTravelFilm.TICKER_NEW_AIRPORTS))
+                    val countries = highlight.newCountries.orEmpty().size
+                    story(UiTextTravelFilm.OPENING_NEW, UiTextTravelFilm.HEADLINE_NEW, number(highlight.places.size, words),
+                        words.storyCount(UiTextTravelFilm.STAT_NEW_AIRPORTS, highlight.places.size),
+                        countries.takeIf { it > 0 }?.let { counted(it, UiTextTravelFilm.STAT_NEW_COUNTRIES, words) }, codes = highlight.places.mapNotNull { it.code })
                 }
                 TravelFilmHighlightKind.TOP_AIRPORT -> {
                     val hub = highlight.places.single()
-                    val code = hub.code ?: return null
-                    TravelFilmStory(highlight.kind, headline(UiTextTravelFilm.HEADLINE_AIRPORT), code, listOf(code to null), flights,
-                        detail = listOfNotNull(hub.name, words.country(hub)).joinToString(", ").ifEmpty { null }, caption = caption, tickerCaption = "$code · $year")
+                    val ends = film.legs.flatMap { listOfNotNull(it.from.code, it.to.code) }.distinct().size - 1
+                    story(UiTextTravelFilm.OPENING_AIRPORT, UiTextTravelFilm.HEADLINE_AIRPORT, hub.code.orEmpty(),
+                        line(hub.name, words.country(hub)), line(share ?: flights, counted(ends, UiTextTravelFilm.STAT_ROUTES, words)))
                 }
                 TravelFilmHighlightKind.TOP_ROUTE -> {
                     val (a, b) = highlight.places
-                    val route = "${a.code} ↔ ${b.code}"
-                    TravelFilmStory(highlight.kind, headline(UiTextTravelFilm.HEADLINE_ROUTE), route, listOf(route to null), flights,
-                        detail = listOfNotNull(a.name, b.name).takeIf { it.size == 2 }?.joinToString(" ↔ "), caption = caption, tickerCaption = "$route · $year")
+                    story(UiTextTravelFilm.OPENING_ROUTE, UiTextTravelFilm.HEADLINE_ROUTE, "${number(film.legs.size, words)}×", "${a.code} ↔ ${b.code}",
+                        listOfNotNull(a.name, b.name).takeIf { it.size == 2 }?.joinToString(" ↔ "), line(km, share))
                 }
                 TravelFilmHighlightKind.DISTANCE -> {
-                    val laps = (stats.air ?: return null).km / TravelFilmHighlights.EARTH_CIRCUMFERENCE_KM
-                    val scale = if (laps >= 1) words.story(UiTextTravelFilm.EARTH_LAPS, words.decimal(laps)) else words.story(UiTextTravelFilm.EARTH_SHARE, (laps * 100).roundToInt().coerceAtMost(99))
-                    TravelFilmStory(highlight.kind, headline(UiTextTravelFilm.HEADLINE_DISTANCE), year, listOf((km ?: return null) to null), scale, detail = flights, caption = caption, tickerCaption = year)
+                    val total = air?.km ?: 0.0
+                    val noun = if (total >= TravelFilmHighlights.EARTH_CIRCUMFERENCE_KM) UiTextTravelFilm.EARTH_AROUND else UiTextTravelFilm.EARTH_PART
+                    story(UiTextTravelFilm.OPENING_DISTANCE, UiTextTravelFilm.HEADLINE_DISTANCE, laps(total, total, words), words.story(noun), line(km, flights), moon(total, words))
                 }
             }
         }
 
-        private fun number(n: Int, words: TravelFilmWords) = MotionNumberFormat.format(n.toLong(), words.locale)
+        /** The film of the whole year speaks every language of the app; only its comparison is written in Polish and English. */
+        private fun year(film: TravelFilmData, stats: TravelFilmStats, words: TravelFilmWords): TravelFilmStory {
+            val title = "${words.text(UiTextTravelFilm.TITLE)} ${film.year}"
+            fun counted(n: Int, noun: String) = if (n == 0) null else "${number(n, words)} ${words.count(noun, n)}"
+            val flights = counted(stats.flights, UiTextTravelFilm.STAT_FLIGHTS)
+            val ferries = counted(stats.ferries, UiTextTravelFilm.STAT_FERRIES)
+            val places = counted(stats.routePlaces, UiTextTravelFilm.STAT_PLACES)
+            val sea = stats.sea?.let { "${travelFilmKm(it.km, it.estimated, words.locale)} ${words.text(UiTextTravelFilm.STAT_SEA)}" }
+            val main = stats.air ?: stats.sea
+            val byAir = stats.air != null
+            val meaning = stats.air?.km?.takeIf { words.ownStory }?.let { km -> listOfNotNull(earth(km, words), moon(km, words)).joinToString(DOT).ifEmpty { null } }
+            fun join(vararg parts: String?) = parts.filterNotNull().joinToString(DOT).ifEmpty { null }
+            return TravelFilmStory(
+                opening = if (words.ownStory) words.story(UiTextTravelFilm.OPENING_YEAR, film.year.toString()) else title,
+                headline = title,
+                hero = main?.let { number(it.km, words) } ?: number(film.legs.size, words),
+                approximate = main?.estimated == true,
+                lines = if (main == null) listOfNotNull(if (stats.ferries == 0) words.count(UiTextTravelFilm.STAT_FLIGHTS, stats.flights) else join(flights, ferries), places)
+                    else listOfNotNull("km ${words.text(if (byAir) UiTextTravelFilm.STAT_AIR else UiTextTravelFilm.STAT_SEA)}", join(flights, ferries, sea.takeIf { byAir }), meaning ?: places),
+            )
+        }
 
-        private fun date(year: Int, highlight: TravelFilmHighlight, words: TravelFilmWords): String {
-            val month = highlight.month ?: return year.toString()
+        /** [km] around the Earth: rounds, or a percentage when all of them, [total], are less than one round. */
+        fun laps(km: Double, total: Double, words: TravelFilmWords): String {
+            val laps = km / TravelFilmHighlights.EARTH_CIRCUMFERENCE_KM
+            return if (total >= TravelFilmHighlights.EARTH_CIRCUMFERENCE_KM) "${words.decimal(laps)}×" else "${(laps * 100).roundToInt().coerceIn(0, 99)}%"
+        }
+
+        private const val DOT = " · "
+        private const val MIN_SHARE = 0.01
+
+        private fun number(n: Int, words: TravelFilmWords) = MotionNumberFormat.format(n.toLong(), words.locale)
+        private fun number(km: Double, words: TravelFilmWords) = MotionNumberFormat.format(km.roundToLong(), words.locale)
+        private fun counted(n: Int, noun: String, words: TravelFilmWords) = "${number(n, words)} ${words.storyCount(noun, n)}"
+        private fun percent(share: Double) = (share * 100).roundToInt().coerceIn(1, 99)
+
+        private fun earth(km: Double, words: TravelFilmWords): String? = (km / TravelFilmHighlights.EARTH_CIRCUMFERENCE_KM).let { laps ->
+            if (laps >= 1) words.story(UiTextTravelFilm.EARTH_LAPS, words.decimal(laps)) else if (laps >= MIN_SHARE) words.story(UiTextTravelFilm.EARTH_SHARE, percent(laps)) else null
+        }
+
+        private fun moon(km: Double, words: TravelFilmWords): String? = (km / TravelFilmHighlights.MOON_DISTANCE_KM).let { trips ->
+            if (trips >= 1) words.story(UiTextTravelFilm.MOON_TIMES, words.decimal(trips)) else if (trips >= 0.05) words.story(UiTextTravelFilm.MOON_SHARE, percent(trips)) else null
+        }
+
+        private fun date(year: Int, highlight: TravelFilmHighlight, words: TravelFilmWords): String? {
+            val month = highlight.month ?: return null
             val day = highlight.day ?: return "${words.month(month)} $year"
             fun two(n: Int) = n.toString().padStart(2, '0')
             return words.date("$year-${two(month)}-${two(day)}")

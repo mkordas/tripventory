@@ -5,6 +5,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.platform.registerSkikoComposeImplementation
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.font.createFontFamilyResolver
 import androidx.compose.ui.unit.Density
@@ -13,9 +14,9 @@ import androidx.compose.ui.unit.sp
 import io.tripventory.compose.UiLanguages
 import io.tripventory.compose.UiStrings
 import io.tripventory.compose.globe.GlobeVector
-import io.tripventory.compose.globe.GlobeView
+import io.tripventory.compose.UiTextTravelFilm
 import io.tripventory.compose.motion.host.TravelFilmFrameSource
-import io.tripventory.shared.domain.wrapped.TravelFilmCaptions
+import io.tripventory.compose.resources.readBundledResourceBytesSyncOrNull
 import io.tripventory.shared.domain.wrapped.TravelFilmHighlightKind
 import io.tripventory.shared.domain.wrapped.TravelFilmOutput
 import io.tripventory.shared.domain.wrapped.TravelFilmFile
@@ -29,7 +30,8 @@ import kotlin.test.assertTrue
 class TravelFilmHighlightPictureTest {
     private val highlights = TravelFilmFixture.highlights
     private fun words(locale: String) = TravelFilmWords(UiStrings(UiLanguages.fromTag(locale)))
-    private fun story(kind: TravelFilmHighlightKind, locale: String) = assertNotNull(TravelFilmStory.of(highlights.getValue(kind), words(locale)))
+    private fun story(kind: TravelFilmHighlightKind?, locale: String) = TravelFilmStory.of(highlights[kind] ?: TravelFilmFixture.year, words(locale))
+    private val everyKind = TravelFilmHighlightKind.entries + null
 
     @Test
     fun theFixtureHasEveryKind() = assertEquals(TravelFilmHighlightKind.entries.toSet(), highlights.keys)
@@ -40,15 +42,22 @@ class TravelFilmHighlightPictureTest {
         registerSkikoComposeImplementation()
         val fonts = TravelFilmFrameSource.filmFonts()
         val measurer = TextMeasurer(createFontFamilyResolver(), Density(1f), LayoutDirection.Ltr, 16)
-        fun fits(text: String, size: Float, width: Float, weight: FontWeight) {
-            val measured = measurer.measure(text, TextStyle(fontSize = size.sp, fontWeight = weight, fontFamily = fonts.text), softWrap = false).size.width
-            assertTrue(measured <= width, "$text: $measured of $width")
+        fun fits(text: String, size: Float, weight: FontWeight, face: FontFamily = fonts.text, width: Float = TravelFilmPainter.TYPE_WIDTH) {
+            val measured = measurer.measure(text, TextStyle(fontSize = size.sp, fontWeight = weight, fontFamily = face), softWrap = false).size.width
+            assertTrue(measured <= width, "$text: $measured")
         }
-        for (locale in listOf("pl", "en")) {
-            for (key in TravelFilmCaptions.allKeys) fits(words(locale).story(key), TravelFilmPainter.CAPTION_SIZES.last(), TravelFilmPainter.CAPTION_WIDTH, FontWeight.Medium)
-            for (kind in TravelFilmHighlightKind.entries) fits(story(kind, locale).headline, 17f, TravelFilmPainter.STORY_TITLE_WIDTH, FontWeight.Bold)
-            for (month in 1..12) fits(words(locale).month(month), 36f, 320f, FontWeight.ExtraBold)
+        for (locale in listOf("pl", "en", "de", "es", "fr", "it", "pt")) for (kind in everyKind) {
+            val story = story(kind, locale)
+            fits(story.headline, TravelFilmPainter.HEADLINE_SIZES.last(), FontWeight.Bold, width = TravelFilmPainter.HEADLINE_WIDTH)
+            fits(story.lines.first(), TravelFilmPainter.LINE_SIZES.last(), FontWeight.Bold)
+            for (line in story.lines.drop(1)) fits(line, TravelFilmPainter.SMALL_SIZES.last(), FontWeight.Medium)
+            for (word in story.opening.split(' ')) fits(word, TravelFilmPainter.OPENING_SIZES[2], FontWeight.Black, fonts.display)
+            assertTrue(story.lines.size <= 3, "$kind in $locale")
         }
+        // The display face is a subset: a missing letter would come from another font.
+        val letters = everyKind.flatMap { kind -> listOf("pl", "en", "de", "es", "fr", "it", "pt").map { story(kind, it) } }.joinToString("") { it.opening + it.hero + it.codes.joinToString("") }
+        val face = checkNotNull(org.jetbrains.skia.FontMgr.default.makeFromData(org.jetbrains.skia.Data.makeFromBytes(checkNotNull(readBundledResourceBytesSyncOrNull("font/geist_black.ttf")))))
+        assertEquals("", displayText(letters).filter { face.getUTF32Glyph(it.code) == 0.toShort() })
     }
 
     @Test
@@ -58,11 +67,15 @@ class TravelFilmHighlightPictureTest {
             assertTrue(story(kind, "pl").headline != english.headline)
             for (locale in listOf("de", "es", "fr", "it", "pt")) {
                 val other = story(kind, locale)
-                assertEquals(listOf(english.headline, english.opening, english.caption), listOf(other.headline, other.opening, other.caption), "$kind in $locale")
+                assertEquals(listOf(english.headline, english.opening), listOf(other.headline, other.opening), "$kind in $locale")
             }
         }
-        assertEquals("listopad", story(TravelFilmHighlightKind.PEAK_MONTH, "pl").opening)
-        assertEquals("November", story(TravelFilmHighlightKind.PEAK_MONTH, "de").opening)
+        assertEquals("Mój najdłuższy lot", story(TravelFilmHighlightKind.LONGEST_FLIGHT, "pl").opening)
+        assertTrue("listopad" in story(TravelFilmHighlightKind.PEAK_MONTH, "pl").lines.first())
+        assertTrue("November" in story(TravelFilmHighlightKind.PEAK_MONTH, "de").lines.first())
+        // The film of the year speaks the language of the app; only its comparison is missing outside Polish and English.
+        assertEquals(words("de").text(UiTextTravelFilm.TITLE) + " 2026", story(null, "de").opening)
+        assertEquals("Mój 2026 z orbity", story(null, "pl").opening)
     }
 
     /** The film is made to be shown to others, so its owner speaks: "my", never "your". */
@@ -70,7 +83,7 @@ class TravelFilmHighlightPictureTest {
     fun nothingInThePictureAddressesTheViewer() {
         val address = Regex("""\b(you|your|yours|ty|tw[oó]j\p{L}*|twoje\p{L}*|ciebie|tobie|znasz|trafisz)\b""", RegexOption.IGNORE_CASE)
         for (locale in listOf("pl", "en")) {
-            val lines = TravelFilmCaptions.allKeys.map { words(locale).story(it) } + TravelFilmHighlightKind.entries.map { story(it, locale).spoken }
+            val lines = everyKind.flatMap { kind -> story(kind, locale).let { listOf(it.opening, it.spoken) } }
             for (line in lines) assertTrue(address.find(line) == null, line)
         }
     }
@@ -84,8 +97,26 @@ class TravelFilmHighlightPictureTest {
             assertEquals(0.0, script.kmAt(0))
             assertEquals(film.highlight!!.places.size.takeIf { kind == TravelFilmHighlightKind.NEW_PLACES } ?: script.newPlacesAt(end), script.newPlacesAt(end))
         }
+        for (kind in everyKind) for (locale in listOf("pl", "en", "de")) {
+            val script = TravelFilmScript(highlights[kind] ?: TravelFilmFixture.year)
+            val story = story(kind, locale)
+            assertEquals(story.hero, script.counter(story, script.timeline.totalMicros - 1, words(locale)), "The running figure of $kind ends as the answer.")
+        }
         val new = story(TravelFilmHighlightKind.NEW_PLACES, "en")
-        assertEquals(listOf("10" to "countries new to my flights", "15" to "new airports"), new.figures)
+        assertEquals("15" to listOf("new airports", "10 countries new to my flights"), new.hero to new.lines)
+        assertEquals(15, new.codes.size)
+    }
+
+    @Test
+    fun comparisonsAreTrueForShortAndLongDistances() {
+        val words = words("en")
+        fun story(km: Double) = TravelFilmStory.of(highlights.getValue(TravelFilmHighlightKind.DISTANCE).let { it.copy(legs = listOf(it.legs.first().copy(distanceKm = km))) }, words)
+        assertEquals("25%", story(10_019.0).hero)
+        assertEquals("of the way around the Earth", story(10_019.0).lines.first())
+        assertTrue(story(10_019.0).lines.none { "Moon" in it }, "Three percent of the way to the Moon is no comparison.")
+        assertEquals("2.5×", story(100_187.0).hero)
+        assertEquals("26% of the way to the Moon", story(100_187.0).lines.last())
+        assertEquals("2× the distance to the Moon", story(768_800.0).lines.last().replace("2.0", "2"))
     }
 
     @Test
@@ -103,7 +134,7 @@ class TravelFilmHighlightPictureTest {
             if (kind == TravelFilmHighlightKind.DISTANCE) continue
             for (beat in timeline.beats) for (micros in listOf((beat.startMicros + beat.endMicros) / 2, beat.endMicros)) {
                 val traveller = assertNotNull(script.layerAt(micros, reduced = false).traveller)
-                val view = GlobeView(poses[(micros * 60 / 1_000_000).toInt()], size)
+                val view = script.view(size, micros, reduced = false)
                 val at = assertNotNull(view.project(traveller.position))
                 assertTrue(view.isVisible(traveller.position) && at.x in 0f..size.width && at.y in 0f..size.height, "$kind: leg ${beat.index} leaves the picture: $at")
             }

@@ -21,9 +21,11 @@ data class TravelFilmHighlight(
     val places: List<TravelFilmPoint> = emptyList(),
     /** Countries whose airports appear for the first time. Null when an earlier airport has no known country, so nobody can tell. */
     val newCountries: List<TravelFilmPoint>? = null,
+    /** All recorded flights of the year, so a story can say which part of them it tells. */
+    val yearFlights: Int = 0,
 )
 
-/** One flight with the facts that choose highlights. They stay out of the film of the whole year and out of its file. */
+/** One flight with the facts that choose highlights. Dates stay out of the film of the whole year and out of its file. */
 data class TravelFilmFlight(
     val leg: TravelFilmLeg,
     val originCode: String?,
@@ -49,6 +51,8 @@ internal val TravelFilmPoint.countryIdentity: String? get() = countryKey ?: coun
  */
 object TravelFilmHighlights {
     const val EARTH_CIRCUMFERENCE_KM = 40_075.0
+    /** Mean distance between the centres of the Earth and the Moon. */
+    const val MOON_DISTANCE_KM = 384_400.0
     private const val MIN_PEAK_FLIGHTS = 2
     private const val MIN_AIRPORT_FLIGHTS = 4
     private const val MIN_AIRPORT_CONNECTIONS = 2
@@ -78,7 +82,7 @@ object TravelFilmHighlights {
                     if (earlier) newPlaces(all, seen, seenCountries.takeIf { countriesKnown }) else null,
                     topAirport(all), topRoute(all), distance(all),
                 ).map { (highlight, legs) ->
-                    TravelFilmData(year, legs.map { it.coded }, film.approximateOrder && legs.size > 1, highlight)
+                    TravelFilmData(year, legs.map { it.coded }, film.approximateOrder && legs.size > 1, highlight.copy(yearFlights = all.size))
                 }
                 if (chosen.isNotEmpty()) out[year] = chosen
             }
@@ -158,42 +162,4 @@ object TravelFilmHighlights {
         if (all.size < MIN_DISTANCE_FLIGHTS || all.any { it.leg.distanceKm == null } || all.km() < MIN_DISTANCE_KM) return null
         return TravelFilmHighlight(TravelFilmHighlightKind.DISTANCE) to all
     }
-}
-
-/** Picks one short line for a highlight. The same film always gets the same line, and a line is offered only when it is true. */
-object TravelFilmCaptions {
-    private const val PREFIX = "travelFilm.caption."
-
-    fun keyFor(film: TravelFilmData): String? {
-        val highlight = film.highlight ?: return null
-        val flights = film.legs.size
-        val km = film.legs.sumOf { it.distanceKm ?: 0.0 }
-        fun line(id: String, fits: Boolean = true) = id.takeIf { fits }
-        val lines = when (highlight.kind) {
-            TravelFilmHighlightKind.PEAK_MONTH -> listOf(line("peak.board", flights >= 8), line("peak.suitcase", flights >= 6),
-                line("peak.clouds", flights >= 4), line("peak.plans"), line("peak.takeoffs"))
-            TravelFilmHighlightKind.LONGEST_FLIGHT -> film.legs.single().let { leg ->
-                val a = leg.from.latitude ?: 0.0
-                val b = leg.to.latitude ?: 0.0
-                listOf(line("longest.hemispheres", a * b < 0), line("longest.seat", km >= 7_000), line("longest.start", km >= 5_000),
-                    line("longest.view", km >= 3_500), line("longest.stretch"), line("longest.window"))
-            }
-            TravelFilmHighlightKind.NEW_PLACES -> listOf(line("new.familiar", (highlight.newCountries?.size ?: 0) >= 2),
-                line("new.impressions", highlight.places.size >= 5), line("new.runways", highlight.places.size >= 2), line("new.map"), line("new.coordinates"))
-            TravelFilmHighlightKind.TOP_AIRPORT -> listOf(line("airport.wifi", flights >= 12), line("airport.gate", flights >= 8), line("airport.start"), line("airport.met"))
-            TravelFilmHighlightKind.TOP_ROUTE -> listOf(line("route.routine", flights >= 5), line("route.corridor", flights >= 5), line("route.worth"), line("route.view"))
-            TravelFilmHighlightKind.DISTANCE -> (km >= TravelFilmHighlights.EARTH_CIRCUMFERENCE_KM).let { lap ->
-                listOf(line("distance.planet", lap), line("distance.around", lap), line("distance.smaller"), line("distance.view"))
-            }
-        }.filterNotNull()
-        val seed = film.year * 31L + flights * 7L + km.toLong() + highlight.places.size + highlight.kind.ordinal
-        return PREFIX + lines[(seed % lines.size).toInt()]
-    }
-
-    /** Every line that can appear, for the localization tests. */
-    val allKeys: List<String> = listOf("peak.board", "peak.suitcase", "peak.clouds", "peak.plans", "peak.takeoffs",
-        "longest.hemispheres", "longest.seat", "longest.start", "longest.view", "longest.stretch", "longest.window",
-        "new.familiar", "new.impressions", "new.runways", "new.map", "new.coordinates",
-        "airport.wifi", "airport.gate", "airport.start", "airport.met", "route.routine", "route.corridor", "route.worth", "route.view",
-        "distance.planet", "distance.around", "distance.smaller", "distance.view").map { PREFIX + it }
 }

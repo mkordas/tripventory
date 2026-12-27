@@ -1,10 +1,13 @@
 package io.tripventory.compose.wrapped.film
 
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import io.tripventory.compose.globe.GlobeArc
 import io.tripventory.compose.globe.GlobeCameraPose
 import io.tripventory.compose.globe.GlobeCameraTimeline
 import io.tripventory.compose.globe.GlobeTangentFrame
 import io.tripventory.compose.globe.GlobeVector
+import io.tripventory.compose.globe.GlobeView
 import io.tripventory.shared.domain.wrapped.TravelFilmBeat
 import io.tripventory.shared.domain.wrapped.TravelFilmHighlightKind
 import io.tripventory.shared.domain.wrapped.TravelFilmPoint
@@ -43,8 +46,8 @@ internal class TravelFilmCamera(private val timeline: TravelFilmTimeline, privat
     private val still = kind == TravelFilmHighlightKind.TOP_AIRPORT || kind == TravelFilmHighlightKind.TOP_ROUTE
     /** All kilometres of a year: the camera stays far away and only leans towards the traveller. */
     private val wide = kind == TravelFilmHighlightKind.DISTANCE
-    /** The whole globe of a highlight is a little smaller: its headline has two lines. */
-    private val farthest = if (kind == null) FINALE_RANGE else STORY_FINALE_RANGE
+    /** Keeps the drawn line across the picture instead of along it. */
+    private val finaleHeading: Double
     private val overview: GlobeVector
     private val finaleRange: Double
     /** Degrees per second; the closer the camera, the slower the ground may move. */
@@ -52,7 +55,7 @@ internal class TravelFilmCamera(private val timeline: TravelFilmTimeline, privat
     private val wideTargets: List<GlobeVector>
     private val poses: Array<GlobeCameraPose>
     private val steady: List<GlobeCameraPose> = stops.map { stop ->
-        GlobeCameraPose(stop.at(0.5), (0.5 + stop.angle * 1.55).coerceAtMost(FINALE_RANGE), tiltDegrees = 0.0)
+        GlobeCameraPose(stop.at(0.5), (0.5 + stop.angle * 1.55).coerceAtMost(STEADY_RANGE), tiltDegrees = 0.0)
     }
 
     init {
@@ -61,7 +64,9 @@ internal class TravelFilmCamera(private val timeline: TravelFilmTimeline, privat
         val (centre, range) = finaleFrame()
         overview = centre
         finaleRange = range
-        finaleDrift = FINALE_DEGREES_PER_SECOND * if (range == farthest) 1.0 else 0.5 * range / FINALE_RANGE
+        finaleHeading = finaleHeading()
+        // Both ends of the longest flight stand near the edge of the disc, and a turning Earth would carry one of them away.
+        finaleDrift = if (kind == TravelFilmHighlightKind.LONGEST_FLIGHT) 0.6 else FINALE_DEGREES_PER_SECOND * (range / FINALE_RANGE).coerceAtMost(1.0)
         wideTargets = if (wide && stops.isNotEmpty()) wideTargets(timeline.totalFrames + 2 * margin) { (it - margin) * micros } else emptyList()
         val rough = Array(timeline.totalFrames + 2 * margin) { rough((it - margin) * micros) }
         var forward: GlobeVector? = null
@@ -79,8 +84,8 @@ internal class TravelFilmCamera(private val timeline: TravelFilmTimeline, privat
             val at = target.normalized(rough[n + margin].target)
             val frame = GlobeTangentFrame(at)
             val seconds = n.toDouble() / TravelFilmTimeline.FPS
-            val calm = GlobeCameraTimeline.ease((n * micros - timeline.journeyEndMicros) / timeline.timing.zoomOutMicros)
-            val wanted = SWAY_DEGREES * sin(seconds * 0.8) * (1 - calm)
+            val calm = settled(n * micros)
+            val wanted = SWAY_DEGREES * sin(seconds * 0.8) * (1 - calm) + finaleHeading * calm
             val carried = forward?.let { it - at * (it dot at) }?.takeIf { it.length > 1e-6 }?.normalized()
             var heading = if (carried == null) wanted else atan2(carried dot frame.east, carried dot frame.north) * GlobeVector.DEG
             // "North up" loses its meaning at the pole, so the picture turns back only once the camera has left it.
@@ -112,31 +117,54 @@ internal class TravelFilmCamera(private val timeline: TravelFilmTimeline, privat
         }
     }
 
-    val finalePose: GlobeCameraPose = GlobeCameraPose(overview, finaleRange)
+    val finalePose: GlobeCameraPose = GlobeCameraPose(overview, finaleRange, FlightJourneyEngine.normalizeBearing(finaleHeading), tiltFor(finaleRange))
+
+    /**
+     * 1 while the picture is composed like the last one and 0 while the camera follows a journey. The film also opens on its last
+     * picture: played in a loop, it cuts from the Earth to the same Earth.
+     */
+    fun settled(micros: Double): Double {
+        if (still || wide || stops.isEmpty()) return 1.0
+        return max(1 - GlobeCameraTimeline.ease(micros / beats.first().startMicros), GlobeCameraTimeline.ease((micros - timeline.journeyEndMicros) / timeline.timing.zoomOutMicros))
+    }
+
+    /** While the camera follows a journey its ground is in the middle; in a composed picture the Earth rises from below and leaves the sky to the words. */
+    fun view(size: Size, micros: Long, reduced: Boolean): GlobeView {
+        val composed = when {
+            !reduced -> settled(micros.toDouble())
+            still || wide || micros >= timeline.journeyEndMicros + timeline.timing.labelMinMicros -> 1.0
+            else -> 0.0
+        }
+        val middle = JOURNEY_CENTRE + ((when (kind) { TravelFilmHighlightKind.TOP_ROUTE -> ROUTE_CENTRE; TravelFilmHighlightKind.TOP_AIRPORT -> AIRPORT_CENTRE; else -> FINALE_CENTRE }) - JOURNEY_CENTRE) * composed
+        return GlobeView(if (reduced) steadyPoseAt(micros) else poseAt(micros.toDouble()), size, Offset(size.width / 2, (size.height * middle).toFloat()))
+    }
 
     private fun rough(micros: Double): Rough {
         val timing = timeline.timing
         val drift = micros / 1_000_000
-        if (stops.isEmpty()) return Rough(turn(overview, drift * 4), ln(FINALE_RANGE), 0.0)
+        if (stops.isEmpty()) return Rough(turn(overview, drift * 4), ln(FINALE_RANGE), tiltFor(FINALE_RANGE))
         val first = beats.first()
         val end = turn(overview, (micros - timeline.finaleMicros) / 1_000_000 * finaleDrift)
         if (still) {
             val t = GlobeCameraTimeline.ease(micros / first.startMicros)
-            return Rough(turn(end, (1 - t) * -20 * finaleRange / FINALE_RANGE), ln(FINALE_RANGE) + (ln(finaleRange) - ln(FINALE_RANGE)) * t, 0.0)
+            val range = exp(ln(DIVE_RANGE) + (ln(finaleRange) - ln(DIVE_RANGE)) * t)
+            return Rough(turn(end, (1 - t) * -16), ln(range), tiltFor(range))
         }
         if (wide) {
             val at = wideTargets[(micros * TravelFilmTimeline.FPS / 1_000_000).roundToInt() + WINDOW]
             val t = GlobeCameraTimeline.ease((micros - timeline.journeyEndMicros) / timing.zoomOutMicros)
-            return Rough(GlobeVector.slerp(at, end, t), ln(WIDE_RANGE) + (ln(finaleRange) - ln(WIDE_RANGE)) * t, 0.0)
+            return Rough(GlobeVector.slerp(at, end, t), ln(finaleRange), tiltFor(finaleRange))
         }
         if (micros < first.startMicros) {
             val t = GlobeCameraTimeline.ease(micros / first.startMicros)
-            return Rough(turn(stops.first().from, (1 - t) * -34), ln(2.5) + (ln(stops.first().range) - ln(2.5)) * t, tiltFor(stops.first().range) * t)
+            val range = exp(ln(finaleRange) + (ln(stops.first().range) - ln(finaleRange)) * t)
+            return Rough(GlobeVector.slerp(turn(overview, -6.0), stops.first().from, t), ln(range), tiltFor(range))
         }
         if (micros >= timeline.journeyEndMicros) {
             val t = GlobeCameraTimeline.ease((micros - timeline.journeyEndMicros) / timing.zoomOutMicros)
             val last = stops.last()
-            return Rough(GlobeVector.slerp(last.to, end, t), ln(last.range) + (ln(finaleRange) - ln(last.range)) * t, tiltFor(last.range) * (1 - t))
+            val range = exp(ln(last.range) + (ln(finaleRange) - ln(last.range)) * t)
+            return Rough(GlobeVector.slerp(last.to, end, t), ln(range), tiltFor(range))
         }
         val beat = timeline.beatAt(micros.toLong()) ?: first
         val stop = stops[beat.index]
@@ -157,7 +185,8 @@ internal class TravelFilmCamera(private val timeline: TravelFilmTimeline, privat
 
     /** Frames both ends of a short hop and lets the camera travel along a long one. */
     private fun rangeFor(angle: Double) = min(0.30 + angle * 2.2, 0.50 + angle * 0.72).coerceAtMost(1.55)
-    private fun tiltFor(range: Double) = 34.0 - 22.0 * ((range - 0.5) / 1.1).coerceIn(0.0, 1.0)
+    /** Low over the ground the camera looks ahead to the horizon; from afar it looks down. */
+    private fun tiltFor(range: Double) = 50.0 + 5.0 * ((0.4 - range) / 0.2).coerceIn(0.0, 1.0) - 22.0 * ((range - 0.4) / 1.35).coerceIn(0.0, 1.0) - 18.0 * ((range - 1.75) / 1.0).coerceIn(0.0, 1.0)
 
     private fun stops(): List<Stop> {
         val known = beats.map { it.leg.from.vector() to it.leg.to.vector() }
@@ -176,7 +205,7 @@ internal class TravelFilmCamera(private val timeline: TravelFilmTimeline, privat
     /** The last picture: the whole globe for a year, and for a highlight as close as its places allow. */
     private fun finaleFrame(): Pair<GlobeVector, Double> {
         val whole = overviewCentre()
-        if (kind == null || wide || stops.isEmpty()) return whole to farthest
+        if (kind == null || wide || stops.isEmpty()) return whole to FINALE_RANGE
         val hub = timeline.film.highlight?.places?.firstOrNull()?.vector()
         val centre = when (kind) {
             TravelFilmHighlightKind.LONGEST_FLIGHT, TravelFilmHighlightKind.TOP_ROUTE -> stops.first().at(0.5)
@@ -184,10 +213,22 @@ internal class TravelFilmCamera(private val timeline: TravelFilmTimeline, privat
             else -> places().let { all -> all.fold(GlobeVector(0.0, 0.0, 0.0)) { a, b -> a + b }.normalized(whole) }
         }
         val reach = stops.maxOf { stop -> (0..8).maxOf { GlobeVector.angle(centre, stop.at(it / 8.0)) } }
-        val range = 0.45 + reach * 3.4
-        // Too far apart for a closer picture: the side of the Earth with most of the places, as in the film of the year.
-        if (range >= farthest) return (if (stops.size == 1 || still) centre else whole) to farthest
-        return centre to range
+        // Places around half of the Earth or more have no common close picture.
+        if (stops.size > 1 && !still && reach > 1.0) return whole to FINALE_RANGE
+        // Far enough for both sides of the picture, near enough to feel the place: a domestic route fills the frame with one country.
+        val range = (cos(reach) - 1 + sin(reach) / HALF_WIDTH).coerceAtLeast(CLOSEST_RANGE)
+        if (stops.size == 1 || still) return centre to range.coerceAtMost(DIVE_RANGE)
+        return if (range >= FINALE_RANGE) whole to FINALE_RANGE else centre to range
+    }
+
+    private fun finaleHeading(): Double {
+        if (kind != TravelFilmHighlightKind.LONGEST_FLIGHT && kind != TravelFilmHighlightKind.TOP_ROUTE) return 0.0
+        val stop = stops.first()
+        val frame = GlobeTangentFrame(stop.at(0.5))
+        val along = (stop.at(0.55) - stop.at(0.45)).let { atan2(it dot frame.east, it dot frame.north) * GlobeVector.DEG }
+        // The line may run either way; the turn that keeps north nearest to the top wins, and it never turns the map on its side.
+        val across = FlightJourneyEngine.signedAngleDelta(0.0, along - 70).let { if (abs(it) <= 90) it else FlightJourneyEngine.signedAngleDelta(0.0, it + 180) }
+        return across.coerceIn(-58.0, 58.0)
     }
 
     private fun places(): List<GlobeVector> = beats.flatMap { listOfNotNull(it.leg.from.vector(), it.leg.to.vector()) }.distinct()
@@ -211,10 +252,11 @@ internal class TravelFilmCamera(private val timeline: TravelFilmTimeline, privat
 
     /** The side of the Earth with most of the journeys, kept near the equator so the finale reads as a whole globe. */
     private fun overviewCentre(): GlobeVector {
-        val all = places()
+        val all = beats.flatMap { listOfNotNull(it.leg.from.vector(), it.leg.to.vector()) }
         if (all.isEmpty()) return GlobeVector.of(18.0, 12.0)
-        val near = cos(65 * GlobeVector.RAD)
+        val near = cos(42 * GlobeVector.RAD)
         val sample = all.filterIndexed { i, _ -> i % (all.size / 200 + 1) == 0 }
+        // A place counts as often as it was used, so the picture shows the busiest side.
         val best = sample.maxBy { c -> sample.count { it dot c > near } }
         val centre = sample.filter { it dot best > near }.fold(GlobeVector(0.0, 0.0, 0.0)) { a, b -> a + b }.normalized(best).toCoordinate()
         return GlobeVector.of(centre.latitude.coerceIn(-28.0, 34.0), centre.longitude)
@@ -224,10 +266,20 @@ internal class TravelFilmCamera(private val timeline: TravelFilmTimeline, privat
         if (abs(degrees) < 1e-9) v else GlobeVector.rotate(v, GlobeVector.NORTH, degrees * GlobeVector.RAD)
 
     companion object {
-        const val FINALE_RANGE = 3.5
-        const val STORY_FINALE_RANGE = 3.9
+        /** The Earth is wider than the picture. */
+        const val FINALE_RANGE = 1.75
+        /** The whole disc, for the longest routes and as the start of a dive. */
+        const val DIVE_RANGE = 2.75
+        private const val STEADY_RANGE = 3.5
+        private const val CLOSEST_RANGE = 0.17
+        /** Tangent of the half angle in which the finished routes have to fit. */
+        private const val HALF_WIDTH = 0.26
         const val FINALE_DEGREES_PER_SECOND = 3.2
-        const val WIDE_RANGE = 2.9
+        /** Where the ground under the camera stands, as a part of the height of the picture. */
+        private const val JOURNEY_CENTRE = 0.52
+        private const val FINALE_CENTRE = 0.80
+        private const val AIRPORT_CENTRE = 0.71
+        private const val ROUTE_CENTRE = 0.75
         private const val SWAY_DEGREES = 5.0
         private const val UPRIGHT_SECONDS = 0.26
 

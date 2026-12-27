@@ -31,8 +31,11 @@ The Travel film in Wrapped Studio shows every completed or diverted flight and e
 - **Routes:** flights use the estimates of the flight maps ([FLIGHT_ROUTE_ESTIMATES](FLIGHT_ROUTE_ESTIMATES.md)), so they go around closed airspace. Without a valid estimate there is no line, and without the airspace model there is no film. The credited distance stays the great circle, marked `≈`. A ferry line is solid only for a recorded track.
 - **Profiles:** `MotionOutputProfile.travelFilm`, 1080 × 1920 or 2160 × 3840 at 30 or 60 fps. Each variant samples the same continuous axis, so 30 fps is not a decimated 60 fps file. The native 4K/60 script profiles and their hashes are unchanged.
 - **Motion blur:** a 180° shutter, worked out from one sharp globe picture and the camera's movement (`CameraMotionBlur`). It covers the globe and routes; the vehicle and text stay sharp. It exists only in the MP4 and can be switched off.
-- **Words in the picture:** places, countries, distances and totals only. Missing data, partial totals and the meaning of the lines are explained beside the player, never in the preview picture or the MP4.
-- **File flow:** the Studio offers "Save film file" to every signed-in person on every device (OD-65); other local exports stay with the owner on a desktop. Making the MP4 still needs a computer with this exporter. The JSON file (`tripventory.travel-film.v1`) holds places, coordinates, routes, order and distances of one year. It has no flight numbers, notes or record identifiers, and the film of the whole year has no dates. A highlight file holds only the flights of its story, their airport codes and the month or day that its last picture shows. Nothing is uploaded, so there is no server revision or authority check; the person who saved the file starts the export explicitly:
+- **Composition:** words stand on the upper left, the Earth rises from below and is wider than the picture. The film opens on its closing view, dives to the first place and returns, so a loop cuts from the Earth to the same Earth (the films of one airport or route open on the whole disc). One figure in Geist Black counts along with the journeys and grows into the answer. The opening words and the answer are drawn on the sky, so the horizon and the arcs may cross them. All words stay outside the top 12 % and bottom 22 % that Reels covers; place codes on the globe may go a little lower. There is no choice of themes: one look is easier to recognise.
+- **Light:** the Earth is mostly at night, with city lights and a sunrise on the horizon. The Sun is staged (`TravelFilmScript.sunAt`) and says nothing about the hour of a flight.
+- **Signature:** a small wordmark appears in the last picture. A person may type an Instagram name; it is checked, kept only while the Studio is open, and written only into the film file.
+- **Words in the picture:** places, airport codes, countries, distances, totals and comparisons computed from them (rounds of the Earth, 40 075 km; way to the Moon, 384 400 km). Missing data, partial totals and the meaning of the lines are explained beside the player, never in the preview picture or the MP4.
+- **File flow:** the Studio offers "Save film file" to every signed-in person on every device (OD-65); other local exports stay with the owner on a desktop. Making the MP4 still needs a computer with this exporter. The JSON file (`tripventory.travel-film.v1`) holds places, airport codes, coordinates, routes, order and distances of one year, and the Instagram name if one was typed. It has no flight numbers, notes or record identifiers, and the film of the whole year has no dates. A highlight file holds only the flights of its story, the number of all flights of the year, and the month or day that its last picture shows. Nothing is uploaded, so there is no server revision or authority check; the person who saved the file starts the export explicitly:
 
   ```
   ./gradlew :composeApp:runMotionHost --args="--film film.json --ffmpeg /path/to/ffmpeg --out out --authorize"
@@ -42,7 +45,7 @@ The Travel film in Wrapped Studio shows every completed or diverted flight and e
 
 ### Highlights
 
-A row above the player offers further films of the same year. The film of the whole year stays first and is unchanged. A highlight is the same `TravelFilmData` with fewer legs and a `TravelFilmHighlight`, so it has the same axis, camera, painter, preview, file and exporter. `TravelFilmHighlights` holds every rule; a highlight that would be misleading is not offered.
+A row above the player offers further films of the same year. The film of the whole year stays first. A highlight is the same `TravelFilmData` with fewer legs and a `TravelFilmHighlight`, so it has the same axis, camera, painter, preview, file and exporter. `TravelFilmHighlights` holds every rule; a highlight that would be misleading is not offered.
 
 | Highlight | Offered when | Choice between equals |
 |---|---|---|
@@ -55,7 +58,9 @@ A row above the player offers further films of the same year. The film of the wh
 
 - "New" means first seen in the recorded flights. An airport never makes a country visited, so the picture says "countries new to my flights".
 - There is no film about flight time: the app knows gate times, not time in the air.
-- Captions are chosen by a stable seed, so preview and file agree. The stories are written in Polish and English; other languages show them in English. The film is made to be shown to others, so its owner speaks ("My longest flight") and nothing in the picture says "you" or "your".
+- Every highlight has its own closing picture: the month and the distance show the whole network, the longest flight one line around the planet, new places a block of airport codes, the top airport and the top route a night close-up.
+- A rhythm such as "a flight every 13 days" is not shown: the year or month may not be over yet, and nobody can tell from the film.
+- The large opening line is chosen by the kind of story. The stories are written in Polish and English; other languages show them in English. The film is made to be shown to others, so its owner speaks ("My longest flight") and nothing in the picture says "you" or "your".
 - Files are named after the story, for example `tripventory-longest-flight-jfk-hkg-2026-1080p30.mp4`.
 
 ## Release gate

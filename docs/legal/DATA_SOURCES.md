@@ -117,6 +117,13 @@ These sources are not named in catalogue headers but are included in the registe
 - **Attribution:** Inter font by Rasmus Andersson
 - **Where shown:** Bundled UI typography; full licence text in `docs/legal/INTER_FONT_LICENSE.txt`.
 
+### `geist_font`
+
+- **Licence:** [SIL Open Font License 1.1](https://scripts.sil.org/OFL)
+- **URL:** https://github.com/vercel/geist-font
+- **Attribution:** Copyright (c) 2023 Vercel, in collaboration with basement.studio
+- **Where shown:** Large type of the Travel film (Geist Black, subset to Latin letters, digits and a few signs by `scripts/globe/build-film-font.py` from npm `geist@1.10.0`); full licence text in `docs/legal/GEIST_FONT_LICENSE.txt`.
+
 ### `country_native_fonts`
 
 - **Licence:** [SIL Open Font License 1.1](https://scripts.sil.org/OFL).
@@ -148,4 +155,4 @@ These sources are not named in catalogue headers but are included in the registe
 - **Licence:** [NASA images and media usage guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media/): NASA content, including texture maps for 3D models, is generally not subject to copyright in the United States. Factual use that does not imply endorsement needs no explicit permission; commercial use must not convey NASA's endorsement; NASA is to be credited. NASA does not call its imagery public domain, and its insignia is protected: none is bundled. Read on 2026-12-24; the owner should accept these terms before a commercial release.
 - **URL:** https://science.nasa.gov/earth/earth-observatory/
 - **Attribution:** NASA Earth Observatory (Blue Marble Next Generation: Reto Stöckli; Black Marble 2016: Joshua Stevens, Suomi NPP VIIRS data from Miguel Román, NASA GSFC)
-- **Where shown:** Settings → About. Used by the optional Satellite and City lights styles of the 3D globe, bundled as `files/globe/blue-marble.webp` and `files/globe/city-lights.webp`. Originals, checksums and the rebuild script are recorded in [the globe engine document](../architecture/GLOBE_RENDERING_ENGINE.md#bundled-imagery).
+- **Where shown:** Settings → About. Used by the optional Satellite and City lights styles of the 3D globe and by the Travel film, bundled as `files/globe/blue-marble.webp`, `files/globe/city-lights.webp` and `files/globe/lights/`. Originals, checksums and the rebuild script are recorded in [the globe engine document](../architecture/GLOBE_RENDERING_ENGINE.md#bundled-imagery).

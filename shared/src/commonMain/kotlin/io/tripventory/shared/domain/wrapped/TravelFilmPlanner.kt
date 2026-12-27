@@ -84,9 +84,10 @@ object TravelFilmPlanner {
                     val leg = places.flightLeg(ends)
                     val (from, until) = r.order.from to r.order.until
                     val month = from.month.ordinal + 1
-                    inYear += TravelFilmFlight(leg, ends.from, ends.to, month.takeIf { from.month == until.month && from.year == until.year },
+                    val flight = TravelFilmFlight(leg, ends.from, ends.to, month.takeIf { from.month == until.month && from.year == until.year },
                         from.day.takeIf { from == until }, ends.minutes)
-                    leg
+                    inYear += flight
+                    flight.coded
                 }
             }
             flown[year] = inYear

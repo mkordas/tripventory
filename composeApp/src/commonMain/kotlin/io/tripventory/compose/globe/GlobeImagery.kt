@@ -1,5 +1,6 @@
 package io.tripventory.compose.globe
 
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.ColorFilter
@@ -16,6 +17,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.decodeToImageBitmap
 import kotlin.math.PI
+import kotlin.math.cos
 import kotlin.math.ln
 
 /** How the ground looks. Scene, camera, routes and Sun are the same in every style. */
@@ -30,6 +32,8 @@ internal enum class GlobeStyle {
 
 /** Equirectangular pictures of the Earth with their halved copies, because fragment programs get no automatic ones. */
 internal class GlobeImagery(val day: List<ImageBitmap>, val lights: List<ImageBitmap>) {
+    /** City lights at full size around one place; [left] and [top] are pixels of the whole picture at that size. */
+    class CloseUp(val lights: ImageBitmap, val left: Int, val top: Int)
 
     companion object {
         private const val LEVELS = 4
@@ -46,6 +50,38 @@ internal class GlobeImagery(val day: List<ImageBitmap>, val lights: List<ImageBi
         } catch (_: Throwable) {
             null
         }
+
+        private const val TILE = 1125
+        private const val COLUMNS = 12
+        const val FINE_WIDTH = TILE * COLUMNS
+        private const val FINE_HEIGHT = FINE_WIDTH / 2
+
+        /** Reads only the squares around [centre]. Null when they cannot be read: the coarser picture of the whole Earth stays. */
+        suspend fun closeUp(centre: GlobeVector): CloseUp? = try {
+            val at = centre.toCoordinate()
+            val perDegree = FINE_WIDTH / 360.0
+            val high = (CLOSE_DEGREES * 2 * perDegree).toInt()
+            val wide = (CLOSE_DEGREES * 2 * perDegree / cos(at.latitude * GlobeVector.RAD).coerceAtLeast(0.5)).toInt()
+            val left = ((at.longitude + 180) * perDegree).toInt() - wide / 2
+            val top = (((90 - at.latitude) * perDegree).toInt() - high / 2).coerceIn(0, FINE_HEIGHT - high)
+            val target = ImageBitmap(wide, high, ImageBitmapConfig.Alpha8)
+            val canvas = Canvas(target)
+            for (row in top / TILE..(top + high - 1) / TILE) for (column in left.floorDiv(TILE)..(left + wide - 1).floorDiv(TILE)) {
+                val bytes = readBundledResourceBytes("files/globe/lights/$row-${column.mod(COLUMNS)}.webp")
+                withContext(Dispatchers.Default) {
+                    val square = lightness(bytes.decodeToImageBitmap())
+                    canvas.drawImage(square, Offset((column * TILE - left).toFloat(), (row * TILE - top).toFloat()), Paint().apply { blendMode = BlendMode.Src })
+                }
+            }
+            CloseUp(target, left, top)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Throwable) {
+            null
+        }
+
+        /** Half the height of a close-up. */
+        private const val CLOSE_DEGREES = 13.0
 
         /** Level of detail at which one texel covers about one screen pixel under the camera. */
         fun levelOf(view: GlobeView, image: ImageBitmap): Double {

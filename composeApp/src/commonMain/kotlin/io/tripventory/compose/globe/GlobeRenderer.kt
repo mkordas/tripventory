@@ -60,6 +60,7 @@ internal class GlobeRenderer(
     private val surface = if (allowShaders) createGlobeShaderProgram(GlobeShaders.SURFACE) else null
     private val light = if (allowShaders) createGlobeShaderProgram(GlobeShaders.LIGHT) else null
     private val pictures by lazy { if (allowShaders) createGlobeShaderProgram(GlobeShaders.IMAGERY) else null }
+    private val film by lazy { if (allowShaders) createGlobeShaderProgram(GlobeFilmShader.SOURCE) else null }
     val usesShaders: Boolean get() = surface != null && light != null
 
     private val projector = GlobePathProjector()
@@ -81,16 +82,20 @@ internal class GlobeRenderer(
         private set
 
     fun DrawScope.draw(view: GlobeView, scene: GlobeScene, palette: GlobePalette, detail: GlobeDetail, text: TextMeasurer?, free: Rect? = null,
-                       style: GlobeStyle = GlobeStyle.ATLAS, imagery: GlobeImagery? = null) {
+                       style: GlobeStyle = GlobeStyle.ATLAS, imagery: GlobeImagery? = null, stage: GlobeStage? = null) {
         // Without the pictures, or the program to show them, the same scene is drawn in Atlas.
-        val pictured = imagery?.takeIf { style != GlobeStyle.ATLAS && usesShaders && pictures != null }
+        val pictured = imagery?.takeIf { style != GlobeStyle.ATLAS && usesShaders && (if (stage == null) pictures else film) != null }
         drawRect(palette.space)
         projector.begin(view)
         drawStars(view, palette)
         prepareGeography(view, scene, detail, pictured != null)
+        stage?.backdrop?.invoke(this)
 
         val limb = Path().also(projector::appendLimb)
-        if (pictured != null) {
+        val staged = stage?.takeIf { pictured != null }
+        if (staged != null && pictured != null) {
+            drawRect(film!!.staged(view, pictured, staged))
+        } else if (pictured != null) {
             drawRect(pictures!!.configured(view, scene) {
                 level(view, pictured.day, "uDay")
                 level(view, pictured.lights, "uLights")
@@ -108,7 +113,9 @@ internal class GlobeRenderer(
         // Everything on the ground stays inside the limb, so outlines never spill into space.
         clipPath(limb) { drawGeography(view, scene, palette, pictured != null) }
 
-        if (usesShaders) {
+        if (staged != null) {
+            // The film draws its air together with the ground.
+        } else if (usesShaders) {
             drawRect(light!!.configured(view, scene) {
                 uniform("uNight", palette.night.red, palette.night.green, palette.night.blue)
                 // Pictures already carry their own night; only the air is added on top.
@@ -166,20 +173,40 @@ internal class GlobeRenderer(
         }
     }
 
-    private fun GlobeShaderProgram.configured(view: GlobeView, scene: GlobeScene, extra: GlobeShaderProgram.() -> Unit): Brush {
+    private fun GlobeShaderProgram.view(view: GlobeView, sun: GlobeVector) {
         fun vector(name: String, v: GlobeVector) = uniform(name, v.x.toFloat(), v.y.toFloat(), v.z.toFloat())
         vector("uEye", view.eye)
         vector("uLook", view.look)
         vector("uRight", view.right)
         vector("uUp", view.up)
-        vector("uSun", scene.subsolarPoint ?: GlobeVector.NORTH)
-        uniform("uSunlit", if (scene.subsolarPoint != null) 1f else 0f)
+        vector("uSun", sun)
         uniform("uCenter", view.opticalCenter.x, view.opticalCenter.y)
         uniform("uFocal", view.focalPx.toFloat())
         uniform("uTangent2", view.distanceSquaredMinusOne.toFloat())
         // The glow is a fixed share of the picture, so it thins out as the camera comes closer.
         uniform("uScale", (view.pose.range / GlobeCameraPose.OVERVIEW_RANGE).pow(0.55).toFloat().coerceIn(0.10f, 1.1f))
+    }
+
+    private fun GlobeShaderProgram.configured(view: GlobeView, scene: GlobeScene, extra: GlobeShaderProgram.() -> Unit): Brush {
+        view(view, scene.subsolarPoint ?: GlobeVector.NORTH)
+        uniform("uSunlit", if (scene.subsolarPoint != null) 1f else 0f)
         extra()
+        return brush()
+    }
+
+    private fun GlobeShaderProgram.staged(view: GlobeView, imagery: GlobeImagery, stage: GlobeStage): Brush {
+        view(view, stage.sun)
+        level(view, imagery.day, "uDay")
+        level(view, imagery.lights, "uLights")
+        val soft = imagery.lights.last()
+        texture("uBloom", soft)
+        uniform("uBloomSize", soft.width.toFloat(), soft.height.toFloat())
+        val close = stage.closeUp
+        texture("uFine", close?.lights ?: soft)
+        uniform("uFineWhole", GlobeImagery.FINE_WIDTH.toFloat(), GlobeImagery.FINE_WIDTH / 2f)
+        uniform("uFineBox", close?.left?.toFloat() ?: 0f, close?.top?.toFloat() ?: 0f, close?.lights?.width?.toFloat() ?: 1f, close?.lights?.height?.toFloat() ?: 1f)
+        // From afar several of these small lights would share one pixel and flicker.
+        uniform("uFineShare", if (close == null) 0f else ((1.1 - view.pose.range) / 0.5).coerceIn(0.0, 1.0).toFloat())
         return brush()
     }
 

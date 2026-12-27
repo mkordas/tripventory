@@ -64,6 +64,8 @@ Scores are the implementer's judgement on a 0–10 scale, not measurements. A an
 
 `GlobeScene.film` adds a `GlobeFilmLayer` to the same renderer: finished arcs, the route being drawn, place lights and rings. Arcs are raised only for the picture and never stand for altitude. `TravelFilmCamera` prepares one pose for every 1/60 s from the film axis and interpolates between them; `TravelFilmPainter` draws any moment at any size, so the Studio preview and the exported frames share one composition. Reduced motion shows one still view per leg. Export, routes and privacy: [MOTION_LOCAL_EXPORT](MOTION_LOCAL_EXPORT.md#travel-film-personal-owner-request-of-2026-12-26). The pictures' resolution also limits the film: 4K sharpens routes, borders and text, not the ground.
 
+The film passes a `GlobeStage` to the renderer. It replaces the ground and light shaders with `GlobeFilmShader`: city lights with a soft bloom, moonlit ground, warm and violet twilight and a bright limb. Its Sun is stage light that follows the camera; it is the one exception to the rules above, applies only to the film, and never to the flight maps. No clouds or weather are drawn there either. The stage may also draw type on the sky before the Earth. A film that stays close to one place loads the full-size city lights around it (`GlobeImagery.closeUp`, at most a few of the 72 squares). Without shader support the film falls back to Atlas.
+
 ## Bundled imagery
 
 Loaded only when the Satellite or City lights style is first chosen. Atlas is the default and the fallback. Nothing is downloaded from NASA at runtime.
@@ -75,11 +77,12 @@ Loaded only when the Satellite or City lights style is first chosen. Atlas is th
 | Retrieved | 2026-12-24 | 2026-12-24 |
 | Bundled file | `files/globe/blue-marble.webp`, 4096 × 2048, 399,050 B | `files/globe/city-lights.webp`, 4096 × 2048, 134,494 B |
 | Bundled SHA-256 | `af3f942a9648502170c8dbb57e39cd4d5f010bc12f22d280b777727ab4ba9285` | `2934c7d6b0894d99d37469afbcc4f29cb78004e4f8e5dcc1904c4f66d703c485` |
+| Also bundled | – | `files/globe/lights/<row>-<column>.webp`: 72 squares of 30°, 1125 × 1125 each, 974,072 B together; the same light at the size of the original, only for close film pictures |
 | Change | Resized and recompressed; colour graded while drawing | Warm light separated from the painted navy land |
 | Decoded with smaller copies (calculated) | 42.5 MiB | 10.6 MiB |
 
 - **Terms:** [NASA's guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media/), summarised in the [register](../legal/DATA_SOURCES.md). The credit is shown in Settings → About. Never use the pictures in a way that suggests NASA endorses Tripventory. The owner should accept these terms before a commercial release.
-- **Update:** manual. `scripts/globe/build-imagery.py` checks the originals against the recorded checksums and rebuilds both files. It never runs in a build or CI.
+- **Update:** manual. `scripts/globe/build-imagery.py` checks the originals against the recorded checksums and rebuilds all files. It never runs in a build or CI.
 - **Outlines:** the existing Natural Earth resource, unchanged.
 
 ## Performance

@@ -26,10 +26,10 @@ class TravelFilmStills {
         }
     }
 
-    /** The film of the year, or the highlights named in TRIPVENTORY_FILM_HIGHLIGHT, separated by commas. */
+    /** The film of the year, or the highlights named in TRIPVENTORY_FILM_HIGHLIGHT, separated by commas; YEAR is the year itself. */
     @Test
     fun stills() {
-        for (name in System.getenv("TRIPVENTORY_FILM_HIGHLIGHT")?.split(',') ?: listOf(null)) stills(name?.let(TravelFilmHighlightKind::valueOf))
+        for (name in System.getenv("TRIPVENTORY_FILM_HIGHLIGHT")?.split(',') ?: listOf(null)) stills(name?.takeIf { it != "YEAR" }?.let(TravelFilmHighlightKind::valueOf))
     }
 
     private fun stills(kind: TravelFilmHighlightKind?) {

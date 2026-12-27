@@ -57,7 +57,7 @@ class TravelFilmHighlightsTest {
         assertEquals("peak-month-2025-11", peak.slug)
         assertNull(history.film(2024, PEAK_MONTH), "One flight makes no month.")
         assertEquals(5, history.films.getValue(2025).legs.size, "The film of the year stays whole.")
-        assertTrue(history.films.getValue(2025).let { film -> film.highlight == null && film.legs.all { it.from.code == null } })
+        assertTrue(history.films.getValue(2025).let { film -> film.highlight == null && film.legs.all { it.from.code != null } })
     }
 
     @Test
@@ -180,26 +180,6 @@ class TravelFilmHighlightsTest {
     }
 
     @Test
-    fun captionsAreStableAndTrue() {
-        fun film(kind: TravelFilmHighlightKind, legs: Int, km: Double, to: Double = 10.0, year: Int = 2025) = TravelFilmData(year,
-            List(legs) { TravelFilmLeg(TravelFilmKind.FLIGHT, TravelFilmPoint("A", latitude = 5.0, longitude = 0.0), TravelFilmPoint("B", latitude = to, longitude = 0.0), km) },
-            highlight = TravelFilmHighlight(kind, month = 1))
-        fun keys(kind: TravelFilmHighlightKind, legs: Int, km: Double, to: Double = 10.0) =
-            (1900..2100).mapNotNull { TravelFilmCaptions.keyFor(film(kind, legs, km, to, it)) }.map { it.removePrefix("travelFilm.caption.") }.toSet()
-        assertNull(TravelFilmCaptions.keyFor(film(PEAK_MONTH, 2, 1.0).copy(highlight = null)))
-        assertEquals(TravelFilmCaptions.keyFor(film(PEAK_MONTH, 9, 800.0)), TravelFilmCaptions.keyFor(film(PEAK_MONTH, 9, 800.0)))
-        assertFalse("peak.board" in keys(PEAK_MONTH, 3, 800.0))
-        assertTrue("peak.board" in keys(PEAK_MONTH, 9, 800.0))
-        assertEquals(setOf("longest.stretch", "longest.window"), keys(LONGEST_FLIGHT, 1, 600.0))
-        assertTrue("longest.hemispheres" in keys(LONGEST_FLIGHT, 1, 9_000.0, to = -20.0) && "longest.hemispheres" !in keys(LONGEST_FLIGHT, 1, 9_000.0))
-        assertFalse("airport.wifi" in keys(TOP_AIRPORT, 4, 800.0))
-        assertFalse("distance.planet" in keys(DISTANCE, 5, 1_000.0))
-        val offered = listOf(film(PEAK_MONTH, 20, 9_000.0), film(TOP_AIRPORT, 20, 9_000.0), film(TOP_ROUTE, 20, 9_000.0), film(DISTANCE, 20, 9_000.0), film(LONGEST_FLIGHT, 1, 9_000.0, -20.0), film(NEW_PLACES, 2, 1.0))
-            .flatMap { f -> (1900..2100).mapNotNull { TravelFilmCaptions.keyFor(f.copy(year = it)) } }
-        assertTrue(TravelFilmCaptions.allKeys.containsAll(offered))
-    }
-
-    @Test
     fun aHighlightTravelsInTheFilmFile() {
         val history = plan(flight("KRK", "FRA", "2024-01-01"), *Array(4) { flight("KRK", "LIM", "2025-01-0${it + 1}") }, flight("KRK", "AKL", "2025-02-01"), flight("AKL", "HNL", "2025-02-03"))
         for (film in history.highlights.getValue(2025)) {
@@ -212,7 +192,12 @@ class TravelFilmHighlightsTest {
             assertTrue(from in route)
             assertNull(TravelFilmFile.decode(route.replace(from, to)), to)
         }
+        val signed = TravelFilmFile.encode("pl", history.films.getValue(2025), signature = "some.traveller")
+        assertEquals("some.traveller", TravelFilmFile.decode(signed)?.signature)
+        assertNull(TravelFilmFile.decode(signed.replace("some.traveller", "../x")))
+        assertEquals("a_b.c", TravelFilmFile.signature(" @a_b.c "))
+        for (name in listOf("", "@", "a b", "ż", "a".repeat(31))) assertNull(TravelFilmFile.signature(name), name)
         val year = TravelFilmFile.encode("pl", history.films.getValue(2025))
-        assertFalse("highlight" in year || "\"code\"" in year, "The film of the year is the same file as before.")
+        assertFalse("highlight" in year || "month" in year, "The film of the year has no dates.")
     }
 }

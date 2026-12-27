@@ -22,7 +22,7 @@ data class TravelFilmPoint(
     val flagAssetKey: String? = null,
     val latitude: Double? = null,
     val longitude: Double? = null,
-    /** Airport code; only the highlight films carry it. */
+    /** Airport code of a flight; ports and unknown places have none. */
     val code: String? = null,
 ) {
     val coordinate: GeoCoordinate? get() = GeoCoordinate.fromNullable(latitude, longitude)
@@ -148,17 +148,24 @@ data class TravelFilmFile(
     val locale: String,
     val film: TravelFilmData,
     val output: TravelFilmOutput = TravelFilmOutput(),
+    /** Instagram name shown in the last picture, only when the person typed one. */
+    val signature: String? = null,
 ) {
     companion object {
         const val SCHEMA = "tripventory.travel-film.v1"
         const val MAX_LEGS = 4_000
         const val MAX_TRACK_POINTS = 200
         private const val MAX_TEXT = 200
+        private val SIGNATURE = Regex("[A-Za-z0-9._]{1,30}")
+
+        /** The name without its @, or null when Instagram could not have such a name. */
+        fun signature(text: String): String? = text.trim().removePrefix("@").takeIf(SIGNATURE::matches)
+
         private val strict = Json { ignoreUnknownKeys = false; isLenient = false; encodeDefaults = false }
         private val LOCALES = setOf("en", "pl", "de", "fr", "es", "pt", "it")
 
-        fun encode(locale: String, film: TravelFilmData, output: TravelFilmOutput = TravelFilmOutput()): String =
-            Json { encodeDefaults = true; explicitNulls = false }.encodeToString(serializer(), TravelFilmFile(locale = locale, film = film, output = output).also(::validate))
+        fun encode(locale: String, film: TravelFilmData, output: TravelFilmOutput = TravelFilmOutput(), signature: String? = null): String =
+            Json { encodeDefaults = true; explicitNulls = false }.encodeToString(serializer(), TravelFilmFile(locale = locale, film = film, output = output, signature = signature).also(::validate))
 
         /** Null for anything that is not a complete, valid film file; callers show one neutral message. */
         fun decode(text: String): TravelFilmFile? = try {
@@ -172,6 +179,7 @@ data class TravelFilmFile(
         private fun validate(file: TravelFilmFile) {
             require(file.schema == SCHEMA)
             require(file.locale in LOCALES)
+            require(file.signature == null || SIGNATURE.matches(file.signature))
             require(file.film.year in 1900..2100)
             require(file.film.legs.size in 1..MAX_LEGS)
             require(file.output.fps == 30 || file.output.fps == 60)
@@ -197,6 +205,7 @@ data class TravelFilmFile(
         private fun validate(highlight: TravelFilmHighlight, legs: Int) {
             require(highlight.month == null || highlight.month in 1..12)
             require(highlight.day == null || (highlight.month != null && highlight.day in 1..31))
+            require(highlight.yearFlights == 0 || highlight.yearFlights in legs..MAX_LEGS)
             require(highlight.places.size <= legs * 2)
             require((highlight.newCountries?.size ?: 0) <= highlight.places.size)
             (highlight.places + highlight.newCountries.orEmpty()).forEach(::validate)

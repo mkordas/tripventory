@@ -30,6 +30,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -90,7 +91,7 @@ import io.tripventory.compose.motion.collectorFontFamily
 import io.tripventory.compose.motion.rememberMotionAppLifecycle
 import io.tripventory.compose.platformPrefersReducedMotion
 import io.tripventory.compose.resources.Res
-import io.tripventory.compose.resources.atlas_flags
+import io.tripventory.compose.resources.geist_black
 import io.tripventory.compose.wrapped.StudioDrawer
 import io.tripventory.compose.wrapped.StudioNote
 import io.tripventory.compose.wrapped.StudioStage
@@ -130,6 +131,8 @@ private class FilmChoices {
     var safeZone by mutableStateOf(false)
     var output by mutableStateOf(TravelFilmOutput())
     var about by mutableStateOf(false)
+    /** As typed; only a valid Instagram name reaches the picture and the file. */
+    var signature by mutableStateOf("")
 
     /** Set by choosing a highlight and used once by the player that opens for it. */
     var playNext = false
@@ -251,9 +254,13 @@ private fun Player(script: TravelFilmScript, globe: FilmGlobe, history: TravelFi
     val words = remember(strings) { TravelFilmWords(strings) }
     val measurer = rememberTextMeasurer(cacheSize = 192)
     val text = collectorFontFamily()
-    val flags = Font(Res.font.atlas_flags)
-    val painter = remember(script, words, globe, measurer, text, flags) {
-        TravelFilmPainter(script, words, globe.renderer, globe.imagery, measurer, TravelFilmFonts(text, FontFamily(flags)))
+    val display = Font(Res.font.geist_black)
+    var closeUp by remember { mutableStateOf<GlobeImagery.CloseUp?>(null) }
+    // The picture is complete without it; the lights of a close film only become sharper.
+    LaunchedEffect(script) { if (globe.imagery != null) script.closeUp?.let { closeUp = GlobeImagery.closeUp(it) } }
+    val signature = TravelFilmFile.signature(choices.signature)
+    val painter = remember(script, words, globe, measurer, text, display, closeUp, signature) {
+        TravelFilmPainter(script, words, globe.renderer, globe.imagery, measurer, TravelFilmFonts(text, FontFamily(display)), closeUp, signature)
     }
     var systemReduced by remember { mutableStateOf(platformPrefersReducedMotion()) }
     LaunchedEffect(Unit) {
@@ -299,11 +306,12 @@ private fun Player(script: TravelFilmScript, globe: FilmGlobe, history: TravelFi
     val second by rememberFilmValue(timeline) { frame / TravelFilmTimeline.FPS }
     val length = travelFilmLength(timeline)
     val chapters = remember(timeline) { timeline.beats.map { it.startMicros.toFloat() / timeline.totalMicros } }
+    val kind = script.film.highlight?.kind
     val story = remember(script, words) { TravelFilmStory.of(script.film, words) }
-    val title = "${strings.text(if (story == null) UiTextTravelFilm.TITLE else travelFilmHighlightLabel(story.kind))} ${script.film.year}"
-    val summary = if (story == null) strings.text(UiTextTravelFilm.SUMMARY, script.stats.flights, script.stats.ferries, length)
+    val title = "${strings.text(if (kind == null) UiTextTravelFilm.TITLE else travelFilmHighlightLabel(kind))} ${script.film.year}"
+    val summary = if (kind == null) strings.text(UiTextTravelFilm.SUMMARY, script.stats.flights, script.stats.ferries, length)
         else strings.text(UiTextTravelFilm.HIGHLIGHT_SUMMARY, script.stats.flights, length)
-    val description = listOfNotNull(title, story?.spoken, summary, beat?.let { script.describe(it, words) }).joinToString(". ")
+    val description = listOfNotNull(title, story.spoken, summary, beat?.let { script.describe(it, words) }).joinToString(". ")
     val windowHeight = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() }
 
     BoxWithConstraints(Modifier.fillMaxWidth()) {
@@ -394,10 +402,10 @@ private fun Player(script: TravelFilmScript, globe: FilmGlobe, history: TravelFi
                     ("routes" to strings.text(UiTextTravelFilm.NOTE_ROUTES)).takeIf { script.stats.flights > 0 },
                     ("ferry" to strings.text(UiTextTravelFilm.NOTE_FERRY)).takeIf { film.estimatedCrossings },
                     ("order" to strings.text(UiTextTravelFilm.NOTE_ORDER)).takeIf { film.approximateOrder },
-                    ("new" to strings.text(UiTextTravelFilm.HIGHLIGHT_NEW_NOTE)).takeIf { story?.kind == TravelFilmHighlightKind.NEW_PLACES },
-                    ("pace" to strings.text(if (story == null) UiTextTravelFilm.NOTE_PACE else UiTextTravelFilm.HIGHLIGHT_PACE)).takeIf { script.timeline.pace < 1.0 },
+                    ("new" to strings.text(UiTextTravelFilm.HIGHLIGHT_NEW_NOTE)).takeIf { kind == TravelFilmHighlightKind.NEW_PLACES },
+                    ("pace" to strings.text(if (kind == null) UiTextTravelFilm.NOTE_PACE else UiTextTravelFilm.HIGHLIGHT_PACE)).takeIf { script.timeline.pace < 1.0 },
                     ("atlas" to strings.text(UiTextTravelFilm.ATLAS)).takeIf { globe.imagery == null },
-                    "privacy" to strings.text(if (story == null) UiTextTravelFilm.PRIVACY else UiTextTravelFilm.HIGHLIGHT_PRIVACY),
+                    "privacy" to strings.text(if (kind == null) UiTextTravelFilm.PRIVACY else UiTextTravelFilm.HIGHLIGHT_PRIVACY),
                 )) StudioNote(note, "travel-film-note-$tag")
             }
         }
@@ -425,10 +433,13 @@ private fun Export(script: TravelFilmScript, words: TravelFilmWords, choices: Fi
             for (fps in listOf(30, 60)) WrappedChip("$fps fps", null, output.fps == fps, "travel-film-$fps") { choose(output.copy(fps = fps)) }
             WrappedChip(strings.text(UiTextTravelFilm.EXPORT_BLUR), null, output.motionBlur, "travel-film-blur") { choose(output.copy(motionBlur = !output.motionBlur)) }
         }
+        OutlinedTextField(choices.signature, { choices.signature = it.take(31); result = null }, Modifier.fillMaxWidth().testTag("travel-film-signature"),
+            label = { Text(strings.text(UiTextTravelFilm.SIGNATURE)) }, supportingText = { Text(strings.text(UiTextTravelFilm.SIGNATURE_HELP)) }, singleLine = true,
+            isError = choices.signature.isNotBlank() && TravelFilmFile.signature(choices.signature) == null)
         Button(
             onClick = {
                 if (!canSave()) { result = UiTextTravelFilm.EXPORT_FAILED; return@Button }
-                val bytes = TravelFilmFile.encode(words.locale, script.film, output).encodeToByteArray()
+                val bytes = TravelFilmFile.encode(words.locale, script.film, output, TravelFilmFile.signature(choices.signature)).encodeToByteArray()
                 result = if (canSave() && save("tripventory-${script.film.slug}.json", bytes)) UiTextTravelFilm.EXPORT_SAVED else UiTextTravelFilm.EXPORT_FAILED
             },
             modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("travel-film-save-file"),

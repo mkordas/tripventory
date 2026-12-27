@@ -208,7 +208,8 @@ class TravelFilmTimeline(val film: TravelFilmData, usualTiming: TravelFilmTiming
         val spans = ArrayList<TravelFilmCountrySpan>()
         val first = beats.firstOrNull() ?: return spans
         if (first.leg.from.countryIdentity != null && names(first.leg.from)) {
-            spans += TravelFilmCountrySpan(first.leg.from, globeMicros, first.labelStartMicros)
+            // On a flight of many seconds the origin is long out of the picture before the destination comes.
+            spans += TravelFilmCountrySpan(first.leg.from, globeMicros, minOf(first.labelStartMicros, first.originLabelMicros?.second?.takeIf { timing.originMaxMicros < Long.MAX_VALUE } ?: Long.MAX_VALUE))
         }
         val named = beats.filter { it.named }
         for ((i, beat) in named.withIndex()) {

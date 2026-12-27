@@ -2,10 +2,12 @@ package io.tripventory.compose.globe
 
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -14,6 +16,7 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.unit.dp
 import kotlin.math.ceil
 import kotlin.math.min
+import kotlin.math.pow
 
 /**
  * A film route. Between two ends it is a raised great-circle arc, or a raised line above the given ground track when a flight goes
@@ -66,7 +69,7 @@ internal class GlobeArc private constructor(private val from: GlobeVector, priva
         private const val STEP = 0.028
         private const val SURFACE = 1.0015
 
-        private fun peak(angle: Double, lift: Double) = min(0.12, angle * 0.13) * lift
+        private fun peak(angle: Double, lift: Double) = min(0.16, angle * 0.17) * lift
 
         fun between(from: GlobeVector, to: GlobeVector, lift: Double = 1.0, dashed: Boolean = false): GlobeArc {
             val angle = GlobeVector.angle(from, to)
@@ -100,45 +103,88 @@ internal data class GlobeFilmLayer(
     val nodes: List<GlobeVector> = emptyList(),
     val pulses: List<GlobePulse> = emptyList(),
     val traveller: GlobeTraveller? = null,
+    /** Film time for the lights that keep travelling along finished arcs; null keeps them still and hidden. */
+    val seconds: Double? = null,
 )
+
+/**
+ * How a film lights the globe.
+ *
+ * @param sun direction to the staged Sun.
+ * @param backdrop drawn on the sky behind the Earth, so large type can rise from behind the horizon.
+ */
+internal class GlobeStage(val sun: GlobeVector, val closeUp: GlobeImagery.CloseUp? = null, val backdrop: (DrawScope.() -> Unit)? = null)
 
 /** Draws film routes over the shared globe. Raised arcs need their own horizon test: they can stand above the limb. */
 internal class GlobeFilmPainter {
-    private val solid = Path()
-    private val dashed = Path()
     private val current = Path()
     private val shape = Path()
 
     fun DrawScope.drawFilm(view: GlobeView, film: GlobeFilmLayer, palette: GlobePalette) {
-        solid.reset()
-        dashed.reset()
-        for (arc in film.arcs) append(view, arc.points, if (arc.dashed) dashed else solid)
         val dash = PathEffect.dashPathEffect(floatArrayOf(5.dp.toPx(), 4.dp.toPx()))
-        val core = lerp(palette.brand, palette.ink, 0.12f)
-        for ((path, effect) in listOf(solid to null, dashed to dash)) {
-            for ((width, alpha) in GLOW) drawPath(path, palette.brand.copy(alpha = alpha), style = line(width, effect.takeIf { width < 4f }))
-            drawPath(path, core, style = line(1.5f, effect))
-        }
+        // A full year has many lines: each of them is quieter, so the picture stays a globe and not a ball of wool.
+        val calm = (14f / film.arcs.size.coerceAtLeast(1)).pow(0.45f).coerceIn(0.32f, 1f)
+        film.arcs.forEachIndexed { i, arc -> drawArc(view, arc, arc.points, i, calm, 1f, dash.takeIf { arc.dashed }) }
         film.active?.let { arc ->
-            current.reset()
-            append(view, arc.until(film.progress), current)
-            val effect = dash.takeIf { arc.dashed }
-            for ((width, alpha) in GLOW) drawPath(current, palette.brand.copy(alpha = alpha * 1.6f), style = line(width * 1.25f, effect.takeIf { width < 4f }))
-            drawPath(current, lerp(palette.brand, palette.ink, 0.45f), style = line(2.2f, effect))
+            val i = film.arcs.size
+            drawArc(view, arc, arc.until(film.progress), i, 1f, 1.5f, dash.takeIf { arc.dashed })
+            // The fresh end of the line is white-hot and cools down behind the vehicle.
+            val tail = (0..COMET).map { arc.at((film.progress - (COMET - it) * 0.018).coerceAtLeast(0.0)) }
+            for (k in 0 until COMET) drawLight(view, tail[k], tail[k + 1], Color.White.copy(alpha = 0.10f + 0.80f * (k + 1) / COMET), 1.2f + 1.8f * (k + 1) / COMET)
+        }
+        film.seconds?.let { seconds ->
+            val step = (film.arcs.size + MAX_LIGHTS - 1) / MAX_LIGHTS
+            for (i in film.arcs.indices) if (step == 0 || i % step == 0) {
+                val arc = film.arcs[i]
+                // Every line has its own rhythm, taken from its number, so a frame depends only on its moment.
+                val pace = (0.34 / (0.35 + arc.angle)).coerceIn(0.16, 0.7)
+                val at = (seconds * pace + i * 0.618).mod(1.0) * 1.25 - 0.1
+                val length = (0.05 / (0.25 + arc.angle)).coerceIn(0.03, 0.14)
+                for (k in 0 until TRAIL) {
+                    val from = at - length * (TRAIL - k) / TRAIL
+                    val to = at - length * (TRAIL - k - 1) / TRAIL
+                    if (from >= 0 && to <= 1) drawLight(view, arc.at(from), arc.at(to), Color.White.copy(alpha = 0.85f * (k + 1) / TRAIL * calm), 0.7f + 1.5f * (k + 1) / TRAIL)
+                }
+            }
         }
         for (node in film.nodes) {
             if (!view.isVisible(node)) continue
             val at = view.project(node) ?: continue
-            drawCircle(palette.brand.copy(alpha = 0.30f), 5.5.dp.toPx(), at)
-            drawCircle(palette.ink, 2.3.dp.toPx(), at)
+            val glow = 9.dp.toPx()
+            drawCircle(Brush.radialGradient(listOf(ICE.copy(alpha = 0.55f), Color.Transparent), at, glow), glow, at, blendMode = BlendMode.Plus)
+            drawCircle(palette.ink, 1.7.dp.toPx(), at)
         }
         for (pulse in film.pulses) {
             if (!view.isVisible(pulse.position)) continue
             val at = view.project(pulse.position) ?: continue
             val left = 1 - pulse.age
-            drawCircle(palette.ink.copy(alpha = 0.85f * left * left), (5 + 21 * pulse.age).dp.toPx(), at, style = Stroke((0.6f + 1.8f * left).dp.toPx()))
+            drawCircle(palette.ink.copy(alpha = 0.85f * left * left), (4 + 26 * pulse.age).dp.toPx(), at, style = Stroke((0.4f + 1.2f * left).dp.toPx()))
             drawCircle(palette.ink.copy(alpha = left), (2.3f + 2.2f * left).dp.toPx(), at)
         }
+    }
+
+    /** One glowing line: soft light around a bright core, blue where it starts and icy or violet where it ends. */
+    private fun DrawScope.drawArc(view: GlobeView, arc: GlobeArc, points: List<GlobeVector>, index: Int, strength: Float, weight: Float, effect: PathEffect?) {
+        if (points.size < 2) return
+        current.reset()
+        append(view, points, current)
+        if (current.isEmpty) return
+        val from = view.project(points.first()) ?: return
+        val to = view.project(arc.at(1.0)) ?: return
+        val (start, end) = COLORS[index % COLORS.size]
+        fun brush(alpha: Float, white: Float): Brush {
+            val a = lerp(start, Color.White, white).copy(alpha = alpha)
+            val b = lerp(end, Color.White, white).copy(alpha = alpha)
+            return if ((to - from).getDistance() < 1f) SolidColor(b) else Brush.linearGradient(listOf(a, b), from, to)
+        }
+        // Hundreds of lines glow together anyway; the wide soft light of each would only cost time.
+        for ((width, alpha) in if (index > MANY) GLOW.takeLast(1) else GLOW) drawPath(current, brush(alpha * strength, 0f), style = line(width * weight, effect.takeIf { width < 4f }), blendMode = BlendMode.Plus)
+        drawPath(current, brush(0.62f + 0.38f * strength, 0.38f), style = line(1.15f * weight, effect), blendMode = BlendMode.Plus)
+    }
+
+    private fun DrawScope.drawLight(view: GlobeView, from: GlobeVector, to: GlobeVector, color: Color, width: Float) {
+        if (!view.isVisible(from) || !view.isVisible(to)) return
+        drawLine(color, view.project(from) ?: return, view.project(to) ?: return, width.dp.toPx(), StrokeCap.Round, blendMode = BlendMode.Plus)
     }
 
     private fun DrawScope.line(width: Float, effect: PathEffect?) =
@@ -168,9 +214,8 @@ internal class GlobeFilmPainter {
         val position = traveller.position
         if (traveller.alpha <= 0f || !view.isVisible(position)) return
         val at = view.project(position) ?: return
-        val sizePx = (if (traveller.kind == GlobeTravellerKind.PLANE) 50 else 40).dp.toPx()
-        val halo = sizePx * 0.8f
-        drawCircle(Brush.radialGradient(listOf(palette.space.copy(alpha = 0.42f * traveller.alpha), Color.Transparent), at, halo), halo, at)
+        val sizePx = (if (traveller.kind == GlobeTravellerKind.PLANE) 34 else 32).dp.toPx()
+        drawCircle(Brush.radialGradient(listOf(ICE.copy(alpha = 0.24f * traveller.alpha), Color.Transparent), at, sizePx), sizePx, at, blendMode = BlendMode.Plus)
         val up = position.normalized()
         val forward = (traveller.direction - up * (traveller.direction dot up)).normalized()
         val right = forward cross up
@@ -190,7 +235,7 @@ internal class GlobeFilmPainter {
         }
         when (traveller.kind) {
             GlobeTravellerKind.PLANE -> {
-                fill(PLANE, palette.space.copy(alpha = 0.55f), 3.dp.toPx())
+                fill(PLANE, palette.space.copy(alpha = 0.40f), 1.6.dp.toPx())
                 fill(PLANE, Color.White)
             }
             GlobeTravellerKind.SHIP -> {
@@ -207,7 +252,15 @@ internal class GlobeFilmPainter {
     }
 
     private companion object {
-        val GLOW = listOf(8f to 0.10f, 5f to 0.16f, 3f to 0.30f)
+        val GLOW = listOf(11f to 0.06f, 6f to 0.13f, 3f to 0.28f)
+        val ICE = Color(0xFF73EDFF)
+        private val ELECTRIC = Color(0xFF216BFF)
+        private val VIOLET = Color(0xFF8C5CFF)
+        val COLORS = listOf(ELECTRIC to ICE, VIOLET to ICE, ELECTRIC to VIOLET)
+        const val COMET = 8
+        const val TRAIL = 4
+        const val MAX_LIGHTS = 28
+        const val MANY = 60
 
         /** Mirrors the right half (nose to tail) of an outline that points along +y. */
         fun mirrored(vararg half: Float): FloatArray {

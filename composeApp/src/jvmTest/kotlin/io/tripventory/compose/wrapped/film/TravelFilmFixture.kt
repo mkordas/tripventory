@@ -67,19 +67,19 @@ internal object TravelFilmFixture {
         54.52 to 18.53, 54.62 to 18.75, 54.85 to 18.60, 55.15 to 17.9, 55.5 to 17.0, 55.85 to 16.1, 56.05 to 15.65, 56.16 to 15.59,
     ).map { (lat, lon) -> TravelFilmTrackPoint(lat, lon) })
 
+    private val codes by lazy { listOf("KRK" to KRK, "FRA" to FRA, "FNC" to FNC, "LHR" to LHR, "LAX" to LAX, "HNL" to HNL, "AKL" to AKL, "ZQN" to ZQN, "SYD" to SYD, "SFO" to SFO,
+        "JFK" to JFK, "HKG" to HKG, "DOH" to DOH, "DXB" to DXB, "GRU" to GRU, "WAW" to WAW, "HND" to HND, "TBS" to TBS).associate { (code, place) -> place to code } }
+
     /** Two continents, the date line both ways, a polar route, repeats, ferries with and without a track, and unknown data. */
     val year = TravelFilmData(2026, listOf(
         flight(KRK, FRA), flight(FRA, FNC), flight(FNC, FRA), flight(FRA, LHR), flight(LHR, LAX), flight(LAX, HNL), flight(HNL, AKL),
         flight(AKL, ZQN), flight(ZQN, AKL), ferry(WLG, PCN), flight(AKL, SYD), flight(SYD, SFO), flight(SFO, JFK), flight(JFK, HKG),
         flight(HKG, HND), flight(HND, WAW), flight(WAW, TBS), flight(TBS, DOH), flight(DOH, FRA), flight(FRA, KRK), recordedFerry, flight(KRK, TravelFilmPoint("ZZZ")), flight(LHR, GRU),
         flight(GRU, LHR), flight(LHR, KRK),
-    ), approximateOrder = true)
-
-    private val codes by lazy { listOf("KRK" to KRK, "FRA" to FRA, "FNC" to FNC, "LHR" to LHR, "LAX" to LAX, "HNL" to HNL, "AKL" to AKL, "ZQN" to ZQN, "SYD" to SYD, "SFO" to SFO,
-        "JFK" to JFK, "HKG" to HKG, "DOH" to DOH, "DXB" to DXB, "GRU" to GRU, "WAW" to WAW, "HND" to HND, "TBS" to TBS).associate { (code, place) -> place to code } }
+    ).map { leg -> if (leg.kind == TravelFilmKind.FLIGHT) leg.copy(from = leg.from.copy(code = codes[leg.from]), to = leg.to.copy(code = codes[leg.to])) else leg }, approximateOrder = true)
 
     private fun flown(legs: List<TravelFilmLeg>, month: (Int) -> Int) = legs.filter { it.kind == TravelFilmKind.FLIGHT }.mapIndexed { i, leg ->
-        TravelFilmFlight(leg, codes[leg.from] ?: leg.from.name, codes[leg.to] ?: leg.to.name, month(i), 1 + i % 28)
+        TravelFilmFlight(leg, leg.from.code ?: codes[leg.from] ?: leg.from.name, leg.to.code ?: codes[leg.to] ?: leg.to.name, month(i), 1 + i % 28)
     }
 
     /** The same year with its highlights, after a small year before it. The total distance does not qualify: one flight has none. */

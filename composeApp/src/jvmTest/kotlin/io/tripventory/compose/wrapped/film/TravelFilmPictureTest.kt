@@ -80,7 +80,7 @@ class TravelFilmPictureTest {
             val beat = timeline.beats[i]
             for (micros in listOf((beat.startMicros + beat.endMicros) / 2, beat.endMicros)) {
                 val traveller = assertNotNull(script.layerAt(micros, reduced = false).traveller)
-                val view = io.tripventory.compose.globe.GlobeView(script.camera.poseAt(micros.toDouble()), size)
+                val view = script.view(size, micros, reduced = false)
                 val at = assertNotNull(view.project(traveller.position))
                 assertTrue(view.isVisible(traveller.position) && at.x in 0f..size.width && at.y in 0f..size.height, "Leg $i leaves the picture: $at")
             }
