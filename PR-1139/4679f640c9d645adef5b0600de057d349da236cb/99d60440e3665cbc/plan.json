@@ -1,0 +1,16 @@
+{
+  "pr": 1139,
+  "head": "4679f640c9d645adef5b0600de057d349da236cb",
+  "revision": "4679f640c9d645adef5b0600de057d349da236cb",
+  "spec": "place-experience-variants-phone, place-experience-variants-wide",
+  "views": [
+    "place-experience-variants-phone",
+    "place-experience-variants-wide"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "place-experience-variants-phone": "mobile",
+    "place-experience-variants-wide": "desktop"
+  },
+  "key": "99d60440e3665cbc"
+}
