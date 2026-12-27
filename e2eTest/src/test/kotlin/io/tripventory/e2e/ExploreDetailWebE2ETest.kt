@@ -44,10 +44,28 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
         artwork.scrollComposeInMainList()
         edit.scrollComposeInMainList()
         var offlineSnapshotRequests = 0
+        var offlineFlightHistoryRequests = 0
         var auditingOffline = true
+        var auditingReconnect = false
+        val expectedHistoryReads = setOf("/api/v1/flights", "/api/v1/flights/date-only")
+        val reconnectHistory = mutableSetOf<String>()
+        val reconnectRequests = java.util.Collections.newSetFromMap(
+            java.util.IdentityHashMap<com.microsoft.playwright.Request, Boolean>())
+        page.onRequestFinished { request ->
+            if (auditingReconnect && reconnectRequests.remove(request)) {
+                val path = java.net.URI.create(request.url()).path
+                if (path in expectedHistoryReads && request.response()?.ok() == true) reconnectHistory += path
+            }
+        }
         page.onRequest { request ->
-            if (auditingOffline && request.method() == "GET" &&
-                request.url().substringBefore('?').endsWith("/api/v1/places/snapshot")) offlineSnapshotRequests++
+            if (request.method() == "GET") {
+                val path = java.net.URI.create(request.url()).path
+                if (auditingReconnect && path in expectedHistoryReads) reconnectRequests += request
+                if (auditingOffline) {
+                    if (path == "/api/v1/places/snapshot") offlineSnapshotRequests++
+                    if (path in expectedHistoryReads) offlineFlightHistoryRequests++
+                }
+            }
         }
         context.setOffline(true)
         try {
@@ -62,11 +80,15 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
             }
             val response = page.waitForResponse(
                 { it.url().endsWith("/api/v1/entities/$placeId") && it.status() == 403 },
-                { auditingOffline = false; context.setOffline(false) },
+                { auditingOffline = false; auditingReconnect = true; context.setOffline(false) },
             )
             assertEquals(403, response.status())
             assertThat(edit).hasCount(0)
             assertThat(page.locator("[id^='entity-visit-delete-']")).hasCount(0)
+            // Both current reconnect GETs must have completed successfully, not
+            // just received headers or a previous request's cached response.
+            page.waitForCondition { reconnectHistory == expectedHistoryReads && reconnectRequests.isEmpty() }
+            auditingReconnect = false
             auditingOffline = true
             context.setOffline(true)
             assertThat(page.locator("#offline-mode")).isVisible()
@@ -78,6 +100,7 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
             assertThat(edit).hasCount(0)
             assertThat(page.locator("[id^='entity-visit-delete-']")).hasCount(0)
             assertEquals(0, offlineSnapshotRequests, "Known offline Explore must not request the place snapshot")
+            assertEquals(0, offlineFlightHistoryRequests, "Known offline Explore must not request flight history")
             auditingOffline = false
             page.unroute("**/api/v1/entities/$placeId")
             val restored = page.waitForResponse(
