@@ -488,6 +488,32 @@ def read_plan(directory, digest):
     return json.loads(raw)
 
 
+def late_merge_plan(repo, pr, head, directory, digest, out):
+    """Freeze a newly available bundle without changing the existing reservation."""
+    original = check_head_plan(repo, pr, head, directory, digest, metadata_only=True)
+    if "merge" in original or not original["views"]:
+        return None
+    snapshot = pr_snapshot(repo, pr, head)
+    if field(snapshot.get("body") or "") != original["spec"]:
+        raise StalePlan("Screenshot selector changed.")
+    candidate = ready_merge(repo, pr, head, snapshot)
+    if candidate is None:
+        return None
+    augmented = {**original, "merge": candidate}
+    selected_source(augmented, "merge")
+    out.mkdir(parents=True, exist_ok=False)
+    (out / "plan.json").write_text(json.dumps(augmented, indent=2) + "\n")
+    return candidate
+
+
+def verify_late_plan(original_dir, original_digest, directory, digest):
+    original = read_plan(original_dir, original_digest)
+    augmented = read_plan(directory, digest)
+    if "merge" in original or {k: v for k, v in augmented.items() if k != "merge"} != original:
+        raise ValueError("Late plan changes the original immutable reservation.")
+    selected_source(augmented, "merge")
+
+
 def selected_source(plan, mode):
     if mode == "head":
         return {"revision": plan["head"]}
@@ -883,6 +909,18 @@ def main():
     cmd.add_argument("--revision", required=True)
     cmd.add_argument("--dir", required=True, type=Path)
     cmd.add_argument("--digest", required=True)
+    cmd = sub.add_parser("late-merge-plan")
+    cmd.add_argument("--repo", required=True)
+    cmd.add_argument("--pr", required=True, type=int)
+    cmd.add_argument("--head", required=True)
+    cmd.add_argument("--dir", required=True, type=Path)
+    cmd.add_argument("--digest", required=True)
+    cmd.add_argument("--out", required=True, type=Path)
+    cmd = sub.add_parser("verify-late-plan")
+    cmd.add_argument("--original-dir", required=True, type=Path)
+    cmd.add_argument("--original-digest", required=True)
+    cmd.add_argument("--dir", required=True, type=Path)
+    cmd.add_argument("--digest", required=True)
     cmd = sub.add_parser("verify-captures")
     cmd.add_argument("--dir", required=True, type=Path)
     cmd.add_argument("--digest", required=True)
@@ -938,6 +976,12 @@ def main():
         return run_current(args.repo, args.pr, args.head, args.dir, args.digest, args.run, command)
     elif args.action == "verify-merge-bundle":
         verify_merge_bundle(args.repo, args.pr, args.head, args.run, args.revision, args.dir, args.digest)
+    elif args.action == "late-merge-plan":
+        candidate = late_merge_plan(args.repo, args.pr, args.head, args.dir, args.digest, args.out)
+        if candidate is not None:
+            print(json.dumps(candidate, separators=(",", ":")))
+    elif args.action == "verify-late-plan":
+        verify_late_plan(args.original_dir, args.original_digest, args.dir, args.digest)
     elif args.action == "verify-captures":
         validate_files(args.dir, read_plan(args.dir, args.digest))
     else:

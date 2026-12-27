@@ -348,6 +348,7 @@ internal fun ExploreScreen(
                                         it == ExploreSection.COLLECTIONS.routeSegment && collectionsEnteredByTab
                                     },
                                     onOpenVisits = { selectSection(ExploreSection.VISITS) },
+                                    onCountryMemories = { onSectionChanged?.invoke("country-memories") },
                                     onOpenRoadTrips = onOpenRoadTrips,
                                     onOpenFlights = onOpenFlights,
                                     onOpenFlight = onOpenFlight,

@@ -199,6 +199,7 @@ internal fun FlightDetailPage(
             val heroWide = contentWidth >= 900.dp * scale && (routeMap.routes.isNotEmpty() || reserveMap)
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 FlightHeaderCard(flight, origin, shownDestination, departureLocal, airports, airportCounters, api, strings, names, routeMap, heroWide, onOpenPlace)
+                if (flight.status == "PLANNED") io.tripventory.compose.explore.lens.NextTripChip(flight.id)
                 if (!briefingBlockedByPendingCorrection) {
                     FlightProviderTimes(flight, api, strings, canReadBriefing)
                 }
@@ -808,7 +809,8 @@ private fun FlightCountryStayCard(flight: SavedFlightOption, api: FlightApi, str
             } else {
                 RetryState(
                     error = loadError ?: UserFacingError(strings.text(UiText.GENERIC_ERROR)),
-                    onRetry = { reload++ }
+                    onRetry = { reload++ },
+                    quiet = true
                 )
             }
             return@FlightDetailPanel

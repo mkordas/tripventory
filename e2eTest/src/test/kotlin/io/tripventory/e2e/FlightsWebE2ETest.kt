@@ -325,7 +325,6 @@ class FlightsWebE2ETest : WebE2ESupport() {
             }
         }
         panel.waitFor()
-        assertThat(page.locator("#unvisited-airports")).isVisible()
         toggle.waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.ATTACHED))
         val state = page.locator("#airport-collector-state-KRK")
         val counts = page.locator("#rarest-airport-counts-KRK")
@@ -356,6 +355,20 @@ class FlightsWebE2ETest : WebE2ESupport() {
         counts.waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
         state.waitFor()
         assertEquals("Visited by air", state.innerText())
+        val unvisited = page.locator("#unvisited-airports")
+        for (step in 0 until 24) {
+            if (unvisited.count() > 0) break
+            val bounds = checkNotNull(list.boundingBox())
+            page.mouse().move(bounds.x + 12.0, bounds.y + bounds.height / 2.0)
+            page.mouse().wheel(0.0, bounds.height * 0.4)
+            try {
+                unvisited.waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.ATTACHED).setTimeout(500.0))
+                break
+            } catch (_: TimeoutError) {
+                // Let the lazy list compose the separate unvisited-airports item after AirportInsights.
+            }
+        }
+        assertThat(unvisited).isVisible()
     }
 
     @Test

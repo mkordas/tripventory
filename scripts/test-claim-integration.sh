@@ -13,7 +13,7 @@ tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
 unset TRIPVENTORY_CLAIM_AGENT TRIPVENTORY_CLAIM_MODEL TRIPVENTORY_CLAIM_TIER \
   TRIPVENTORY_CLAIM_REASONING_EFFORT TRIPVENTORY_CLAIM_SESSION_ID CODEX_THREAD_ID CLAUDECODE CURSOR_AGENT \
-  BACKLOG_FILE STATUS_DIR OPEN_PRS_TEXT SKIP_GH
+  TRIPVENTORY_CLAIM_PR_NUMBER_ONLY BACKLOG_FILE STATUS_DIR OPEN_PRS_TEXT SKIP_GH
 git init -q --bare --initial-branch=main "$tmp/origin"
 git init -q --initial-branch=main "$tmp/work"
 cd "$tmp/work"
@@ -111,7 +111,18 @@ if [ "$CLAIM_SCENARIO" = direct ]; then
   export TRIPVENTORY_CLAIM_MODEL='opaque-test-label-not-public'
   export TRIPVENTORY_CLAIM_REASONING_EFFORT='unsupported-test-effort'
 fi
-bash scripts/backlog-item.sh "$mode" TV-900 test >"$tmp/output" 2>&1 || rc=$?
+case "$CLAIM_SCENARIO" in
+  retry|missing)
+    TRIPVENTORY_CLAIM_PR_NUMBER_ONLY=1 bash scripts/backlog-item.sh "$mode" TV-900 test \
+      >"$tmp/receipt" 2>"$tmp/output" || rc=$?
+    if [ "$rc" = 0 ]; then
+      printf '7\n' | cmp -s - "$tmp/receipt"
+    else
+      [ ! -s "$tmp/receipt" ]
+    fi
+    ;;
+  *) bash scripts/backlog-item.sh "$mode" TV-900 test >"$tmp/output" 2>&1 || rc=$? ;;
+esac
 cat "$tmp/output"
 # Claim never needs to modify shared branch tracking config.
 [ -z "$(git config --local --get-regexp '^branch\.tv-900-test\.' || true)" ]

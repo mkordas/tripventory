@@ -17,6 +17,18 @@
       "desktop"
     ],
     [
+      "settings-live-sharing-actions-phone",
+      "mobile"
+    ],
+    [
+      "settings-live-sharing-revoke-phone",
+      "mobile"
+    ],
+    [
+      "settings-live-sharing-wide",
+      "desktop"
+    ],
+    [
       "settings-privacy-metrics-phone",
       "mobile"
     ],

@@ -111,7 +111,7 @@ The [anchor set](rating-anchors-v04.tsv) fixes reference points, each with sourc
 | Matterhorn | attraction | 9.12 | 9.33 | `matterhorn` | Legacy numeric anchor; use visibility for planning, not as a penalty for new ratings |
 | Škocjan Caves | attraction | 9.07 | 9.60 | `skocjan-caves` | Separate the chamber’s sensory impact from time, guiding and photography limits on the route |
 | Upper Antelope Canyon | attraction | 8.22 | 9.33 | `upper-antelope-canyon` | Comparable slot canyons; assess guide, pace and canyon itself without relying on a beam |
-| Jungfraujoch | attraction | 7.95 | 8.97 | `jungfraujoch` | Compare ticket value against what standard entry delivers; ordinary cloud is planning context |
+| Jungfraujoch | attraction | 8.15 | 8.97 | `jungfraujoch` | Compare ticket value against what standard entry delivers; ordinary cloud is planning context |
 | Dholavira | attraction | 7.84 | — | `dholavira` | High significance with modest visual impact. Remoteness is irrelevant |
 | Trevi Fountain | attraction | 7.13 | — | `trevi-fountain` | A famous icon whose reality is crowded |
 | Four Corners Monument | attraction | 4.30 | — | `four-corners` | Low anchor: a marker, not an experience |
@@ -192,6 +192,24 @@ These apply to TV-1030 onward:
 - Preserve established, reviewed intrinsic values unless a concrete comparison shows clear inflation or underestimation. First-pass candidate corrections are not established scores: reassess all dimensions against the anchors and explain material changes in either direction.
 - The reviewer spot-checks five random rows per batch against the anchors and their sources, or all rows if fewer than five are available. For targeted corrections, review the changed claims directly.
 - A row whose place is an anchor copies the anchor's values exactly. The validator enforces this.
+
+### Working through an attraction batch
+
+TV-1101 applies to each assigned attraction batch. Complete coverage means one decision per frozen manifest key. A gap for one place does not block work on the others.
+
+1. Enumerate the assigned keys, resolve seed aliases and identify pinned anchors first. Work in small groups. Save reviewed rows incrementally in the assigned local TSV and compare saved keys with the manifest when resuming.
+2. Use broad results and catalogue URLs as leads. For each unresolved place, target the exact site, local name, operator or park authority and ordinary visitor route. Open relevant records through the permitted tools within quota. Record which facts each checked source supports.
+3. Score supported visits. If targeted checks still leave no defensible typical visit, use `UNKNOWN` with blank scores and total. Explain what you checked and the specific missing fact in English. For example, a park map may show the reserve boundary but no public route to the named waterfall. Never use this fallback to bypass anchor or alias rules.
+4. Unattempted rows, quota exhaustion and loss of research access are unfinished work. Continue independent checks, preserve progress, list outstanding keys and the actual blocker, and keep the draft incomplete. Never commit a partial batch or invent source checks.
+5. Reconcile status counts and keys against the manifest. Run `python3 docs/research/top-1000/validate_ratings.py --batch <batch>` and the ticket tests. Carry the complete batch through the usual push, independent sample and CI checks on the pushed revision.
+
+#### Evidence and scoring checks for each group
+
+- **Research the decision.** Open the primary visitor record for the exact route. For claims that could change the score, check a second independent authority where available. For example, pair the operator’s itinerary with the park authority’s access rules or a geological survey’s account of the formation. Search local names and local-language records within quota. A syndicated copy adds no corroboration. Record the fact, checked URL and date. Cite supporting URLs in `source` separated by `|`. If a single source covers the relevant facts, explain any remaining uncertainty without padding the citation list.
+- **Test Visit at the entrance.** Imagine the visitor is already there. Remove any penalty for reaching the region, remoteness, altitude alone or fitness. A remote reserve can offer excellent viewing. A documented ten-minute viewing limit can constrain Visit. Assess the chosen ticket price against what it delivers. Count each verified effect once.
+- **Test Story in context.** For a beach, investigate sediment origin, reef ecology or conservation significance. Little recorded human history alone cannot justify a low Story. Verify the importance of this exact site before giving credit for regional features.
+- **Check the comparison in reverse.** Name a specific comparable place and describe both ordinary encounters. Replace “a dedicated museum” with a verified gallery route and explain which dimension differs. Keep valid anchor IDs in `compared_with`. Check that the scores agree with the prose.
+- Before moving on, revisit single-source rows with unsupported claims, extreme scores and proposed UNKNOWNs. Correct the reasoning and affected dimensions, recompute totals and save progress. Keep unattempted checks outstanding when access or quota runs out.
 
 ### How to review an attraction or correct a batch
 

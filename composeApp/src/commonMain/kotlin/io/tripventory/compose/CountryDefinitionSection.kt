@@ -3,41 +3,51 @@ package io.tripventory.compose
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material3.AssistChip
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.Icon
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.key
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.countries.CategoryComparison
-import io.tripventory.compose.countries.CountedSide
 import io.tripventory.compose.countries.ComparedCountry
+import io.tripventory.compose.countries.CountedSide
 import io.tripventory.compose.countries.CountryCategoryCodes
 import io.tripventory.shared.api.CountryProgressDto
 
@@ -66,8 +76,7 @@ internal fun UiStrings.categoryName(code: String, progress: CountryProgressDto?)
 internal fun UiStrings.definitionLabel(action: DefinitionAction, progress: CountryProgressDto?): String = when (action.kind) {
     DefinitionAction.Kind.SPLIT -> text(UiTextWorld.OVERVIEW_COUNT_ACTION_SPLIT, text("country.category.iso_expanded_${action.group.orEmpty().lowercase()}"))
     DefinitionAction.Kind.MERGE -> text(UiTextWorld.OVERVIEW_COUNT_ACTION_MERGE, text("country.category.iso_expanded_${action.group.orEmpty().lowercase()}"))
-    DefinitionAction.Kind.INCLUDE -> text(UiTextWorld.OVERVIEW_COUNT_ACTION_INCLUDE, categoryName(action.code.orEmpty(), progress))
-    DefinitionAction.Kind.EXCLUDE -> text(UiTextWorld.OVERVIEW_COUNT_ACTION_EXCLUDE, categoryName(action.code.orEmpty(), progress))
+    DefinitionAction.Kind.INCLUDE, DefinitionAction.Kind.EXCLUDE -> text(UiTextWorld.OVERVIEW_COUNT_ACTION_INCLUDE, categoryName(action.code.orEmpty(), progress))
 }
 
 /** Whether the country counts under the current definition, and one-tap changes to the definition without opening the settings. */
@@ -78,49 +87,68 @@ internal fun CountryDefinitionSection(ui: CountryDefinitionUi, modifier: Modifie
     val focus = androidx.compose.ui.platform.LocalFocusManager.current
     val tint = if (ui.counted) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
     Column(
-        modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(tint.copy(alpha = 0.045f)).padding(horizontal = 10.dp, vertical = 4.dp).testTag("overview-country-definition"),
+        modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(tint.copy(alpha = 0.045f)).padding(horizontal = 8.dp).testTag("overview-country-definition"),
         verticalArrangement = Arrangement.spacedBy(4.dp)
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (ui.counted) Icon(Icons.Filled.Check, contentDescription = null, tint = tint, modifier = Modifier.size(16.dp))
-            Column {
-                Text(
-                    strings.text(if (ui.counted) UiTextWorld.OVERVIEW_COUNT_STATUS_COUNTED else UiTextWorld.OVERVIEW_COUNT_STATUS_NOT),
-                    style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, color = tint,
-                    modifier = Modifier.testTag("overview-country-counted")
-                )
-            }
+        if (ui.actions.isEmpty()) {
+            Text(strings.text(if (ui.counted) UiTextWorld.OVERVIEW_COUNT_STATUS_COUNTED else UiTextWorld.OVERVIEW_COUNT_STATUS_NOT),
+                style = MaterialTheme.typography.labelMedium, color = tint,
+                modifier = Modifier.testTag("overview-country-counted"))
         }
-        if (ui.actions.isNotEmpty() || ui.compare != null) {
-            CardDetailsDisclosure("country-definition", "overview-country-definition-toggle", strings.text(UiTextWorld.OVERVIEW_COUNT_COMPARE_SAVED)) {
-                if (ui.actions.isNotEmpty()) {
-                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(0.dp), itemVerticalAlignment = Alignment.CenterVertically) {
-                        ui.actions.forEach { option ->
-                            AssistChip(
-                                onClick = { focus.clearFocus(force = true); ui.onApply(option.action) }, enabled = !ui.busy,
-                                label = { Text(option.label, style = MaterialTheme.typography.labelMedium) },
-                                modifier = Modifier.heightIn(min = 48.dp).testTag("overview-country-definition-${option.action.kind.name.lowercase()}")
-                            )
-                            // Which territories a change touches: a small link next to its chip and a short scrolling list (no floating
-                            // tooltip layer, which crashed the web build).
-                            if (option.affected.isNotEmpty()) {
-                                var open by remember(option.action) { mutableStateOf(false) }
-                                TextButton(
-                                    onClick = { focus.clearFocus(force = true); open = !open }, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 0.dp),
-                                    modifier = Modifier.heightIn(min = 48.dp).testTag("overview-country-definition-which")
-                                ) {
-                                    Text(if (open) strings.text(UiTextWorld.OVERVIEW_COUNT_ADDS_HIDE) else strings.text(UiTextWorld.OVERVIEW_COUNT_ADDS_SHOW, option.affected.size), style = MaterialTheme.typography.labelMedium)
-                                }
-                                if (open) Text(
-                                    strings.text(if (option.action.kind == DefinitionAction.Kind.EXCLUDE) UiTextWorld.OVERVIEW_COUNT_REMOVES else UiTextWorld.OVERVIEW_COUNT_ADDS, option.affected.joinToString(", ")),
-                                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    modifier = Modifier.fillMaxWidth().heightIn(max = 72.dp).verticalScroll(rememberScrollState()).testTag("overview-country-definition-affected")
-                                )
-                            }
+        ui.actions.forEach { option ->
+            val kind = option.action.kind
+            val tag = "overview-country-definition-${kind.name.lowercase()}"
+            val applyChange = { focus.clearFocus(force = true); ui.onApply(option.action) }
+            if (kind == DefinitionAction.Kind.INCLUDE || kind == DefinitionAction.Kind.EXCLUDE) {
+                val checked = kind == DefinitionAction.Kind.EXCLUDE
+                var open by remember(option.action) { mutableStateOf(false) }
+                val delta = (if (checked) "−" else "+") + option.affected.size
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    if (option.affected.isEmpty()) {
+                        Text(option.label, style = MaterialTheme.typography.labelMedium, modifier = Modifier.weight(1f))
+                    } else {
+                        val hint = if (open) strings.text(UiTextWorld.OVERVIEW_COUNT_ADDS_HIDE)
+                            else strings.text(UiTextWorld.OVERVIEW_COUNT_ADDS_SHOW, delta)
+                        Row(Modifier.weight(1f).heightIn(min = 48.dp)
+                            .clickable(role = Role.Button, onClickLabel = hint) {
+                                focus.clearFocus(force = true)
+                                open = !open
+                            }.testTag("overview-country-definition-which"),
+                            verticalAlignment = Alignment.CenterVertically) {
+                            Text(option.label, style = MaterialTheme.typography.labelMedium, modifier = Modifier.weight(1f))
+                            Text(delta, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                            Icon(if (open) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
+                                null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)
                         }
                     }
+                    Switch(checked = checked, onCheckedChange = { applyChange() }, enabled = !ui.busy,
+                        modifier = Modifier.semantics { contentDescription = option.label }.testTag(tag))
                 }
-                ui.compare?.let { CountryComparePanel(it, strings) }
+                if (open) {
+                    val scroll = key(option.action) { rememberScrollState() }
+                    val thumbColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.72f)
+                    Text(
+                        strings.text(if (kind == DefinitionAction.Kind.EXCLUDE) UiTextWorld.OVERVIEW_COUNT_REMOVES else UiTextWorld.OVERVIEW_COUNT_ADDS,
+                            option.affected.joinToString(", ")), style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.fillMaxWidth().heightIn(max = 64.dp)
+                            .drawWithContent {
+                                drawContent()
+                                val maxScroll = scroll.maxValue
+                                if (maxScroll in 1 until Int.MAX_VALUE && size.height >= 20.dp.toPx()) {
+                                    val x = if (layoutDirection == LayoutDirection.Ltr) size.width - 2.dp.toPx() else 2.dp.toPx()
+                                    val track = size.height - 4.dp.toPx()
+                                    val thumb = (track * size.height / (size.height + maxScroll)).coerceIn(16.dp.toPx(), track)
+                                    val top = 2.dp.toPx() + (track - thumb) * scroll.value.toFloat() / maxScroll
+                                    drawLine(thumbColor, Offset(x, top), Offset(x, top + thumb), 2.dp.toPx(), StrokeCap.Round)
+                                }
+                            }.padding(end = 8.dp).verticalScroll(scroll).testTag("overview-country-definition-affected"))
+                }
+            } else {
+                TextButton(onClick = applyChange, enabled = !ui.busy, modifier = Modifier.testTag(tag)) {
+                    Text(option.label)
+                }
             }
         }
         if (ui.busy) Text(strings.text(UiTextWorld.OVERVIEW_COUNT_SAVING), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -134,7 +162,7 @@ internal fun CountryDefinitionSection(ui: CountryDefinitionUi, modifier: Modifie
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun CountryComparePanel(ui: CountryCompareUi, strings: UiStrings) {
+internal fun CountryComparePanel(ui: CountryCompareUi, strings: UiStrings) {
     val triggerFocus = remember { androidx.compose.ui.focus.FocusRequester() }
     var open by remember { mutableStateOf(false) }
     TextButton(

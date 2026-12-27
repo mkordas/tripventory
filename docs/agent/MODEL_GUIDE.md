@@ -172,6 +172,17 @@ Economical alternatives may be separated by semicolons; all are eligible for a f
 
 ### Place rating quality gate
 
+**Owner-approved follow-up wave (TV-1271–TV-1287 only).** Every fresh claim
+uses GPT-6.3 Astra Medium, including HIGH TV-1285 and TV-1287 and
+source-research TV-1286. No fallback, unknown/higher effort, or bearer permit.
+Keep the same effective capabilities (web-research throughout; vision for
+place-rating), native source-proof gate, and direct-client opened-source
+evidence and independent review requirements. This fixes the single allowed
+slot; it does not waive status, dependencies, lane ownership or any existing
+claim hold, nor change recorded model/effort provenance. All other tickets
+retain their existing profile and effort policy.
+
+
 Place rating and re-calibration are not mechanical data entry. GLM is never eligible for assigning,
 revising, calibrating or signing off editorial place ratings, including an explicit model override.
 Use `place-rating` for rating lanes (`data/ratings/attractions-*`, `data/ratings/airports-*`,

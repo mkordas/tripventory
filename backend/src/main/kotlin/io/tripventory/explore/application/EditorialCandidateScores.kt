@@ -97,6 +97,7 @@ class EditorialCandidateScores(
     private fun currentBindings(): Map<String, CatalogueBinding> {
         if (targets.isEmpty()) return emptyMap()
         // Match the exact catalogue identity used by startup, including audited UNESCO reconciliations.
+        val byPreviewId = targets.associateBy { it.entry.researchId }
         val current = jdbc.query(
             """
             SELECT target.preview_id, e.id AS catalogue_id, s.geo_entity_id AS score_id, s.wow, s.uniqueness, s.significance,
@@ -117,6 +118,7 @@ class EditorialCandidateScores(
                             significance = row.getInt("significance"), atmosphere = row.getInt("atmosphere"),
                             experience = row.getInt("experience"), rationale = row.getString("rationale"),
                             source = row.getString("source"), status = SightScoreStatus.REVIEWED,
+                            publicExplanations = byPreviewId.getValue(row.getString("preview_id")).entry.score.publicExplanations,
                             methodology = PublishedScoreMethodology.forReviewReference(row.getString("review_reference")),
                         ),
                         reviewedOn = row.getString("reviewed_on"),

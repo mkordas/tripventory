@@ -43,6 +43,8 @@ sealed interface AppRoute {
     data class Settings(val group: String? = null) : AppRoute
     /** Public read-only shared snapshot card (`#/s/<token>`, TV-376); needs no sign-in and loads no account data. */
     data class SharedSnapshot(val token: String) : AppRoute
+    /** Public Live Odyssey page for a link holder (`#/live/<token>`, TV-1053); needs no sign-in. The fragment never reaches a server. */
+    data class LiveOdyssey(val token: String) : AppRoute
     /** Typed interactive Country Profile destination (`#/country/<key>` or `#/country/<key>/<section>`). */
     data class CountryProfile(val countryKey: String, val section: String? = null) : AppRoute
 }
@@ -54,7 +56,7 @@ sealed interface AppRoute {
  */
 object AppRoutes {
     val DEFAULT: AppRoute = AppRoute.Overview
-    val EXPLORE_SECTIONS = setOf("countries", "visits", "collections", "ledger")
+    val EXPLORE_SECTIONS = setOf("countries", "country-memories", "visits", "collections", "ledger")
     val ALBUM_KINDS = setOf("country", "continent", "set")
     val COUNTRY_SECTIONS = listOf("overview", "plan", "essentials", "atlas", "my-story", "landing")
     val SETTINGS_GROUPS = listOf("account", "travel-counting", "personal-fit", "privacy", "language", "data", "about", "danger-zone")
@@ -97,6 +99,7 @@ object AppRoutes {
         is AppRoute.JourneyDetail -> "#/journeys/${route.journeyId}"
         is AppRoute.Settings -> "#/settings" + (route.group?.let { "/$it" } ?: "")
         is AppRoute.SharedSnapshot -> "#/s/${route.token}"
+        is AppRoute.LiveOdyssey -> "#/live/${route.token}"
         is AppRoute.CountryProfile -> buildString {
             append("#/country/")
             val normalizedKey = normalizeCountryRouteKey(route.countryKey) ?: route.countryKey
@@ -204,6 +207,7 @@ object AppRoutes {
             "journeys" -> segments.getOrNull(1)?.takeIf(::isSafeId)?.let(AppRoute::JourneyDetail) ?: AppRoute.RoadTrips
             "settings" -> AppRoute.Settings(segments.getOrNull(1)?.lowercase()?.takeIf { it in SETTINGS_GROUPS })
             "s" -> segments.getOrNull(1)?.takeIf(::isSafeToken)?.let(AppRoute::SharedSnapshot) ?: DEFAULT
+            "live" -> segments.getOrNull(1)?.takeIf(::isSafeToken)?.let(AppRoute::LiveOdyssey) ?: DEFAULT
             else -> DEFAULT
         }
     }

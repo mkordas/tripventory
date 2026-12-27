@@ -95,6 +95,7 @@ internal fun FlightHistoryHeader(
     onAddOrClose: () -> Unit,
     onImport: () -> Unit,
     onTools: () -> Unit,
+    onPreview: (() -> Unit)? = null,
 ) {
     val airports = remember(flights) { SavedFlightFilter.airports(flights).count { it.isNotBlank() } }
     Column(Modifier.fillMaxWidth().testTag("flight-history-header"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -117,6 +118,11 @@ internal fun FlightHistoryHeader(
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Button(onClick = onAddOrClose, modifier = Modifier.testTag(if (editing) "close-flight-editor" else "open-flight-editor")) {
                     Text(strings.text(if (editing) UiTextAviation.FLIGHTD_CLOSE else UiTextAviation.FLIGHT_ADD))
+                }
+                if (onPreview != null) {
+                    TextButton(onClick = onPreview, modifier = Modifier.testTag("flight-plans-open")) {
+                        Text(strings.text("flight.plans.open"))
+                    }
                 }
                 TextButton(onClick = onImport, modifier = Modifier.testTag("open-flight-import")) {
                     Text(strings.text(UiTextAviation.IMPORT_FLIGHTS))
@@ -156,6 +162,7 @@ internal fun FlightHistoryHeader(
                 onRetry = onRetry,
                 tag = "flight-history-availability",
                 actionTag = "flight-history-retry",
+                quiet = true,
             )
             FlightHistoryAvailability.LOADING -> LoadingState(tag = "flight-history-availability")
             FlightHistoryAvailability.READY -> Unit

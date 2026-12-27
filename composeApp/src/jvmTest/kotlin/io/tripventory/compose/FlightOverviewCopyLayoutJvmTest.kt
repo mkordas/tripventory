@@ -22,7 +22,10 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import io.tripventory.shared.api.AirportSnapshotEntryDto
 import io.tripventory.shared.domain.SavedFlightOption
+import io.tripventory.shared.offline.airports.AirportSetProgress
+import io.tripventory.shared.offline.airports.AirportWorldSet
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -45,6 +48,19 @@ class FlightOverviewCopyLayoutJvmTest {
     private val height = 640
     private val density = Density(1f, 2f)
     private val strings = UiStrings(UiLanguages.fromTag("pl"))
+
+    @Test
+    fun `planned flight choice wraps its date and route at 200 percent`() {
+        val plan = SavedFlightOption("one", "LH1363", "KRK → FRA", "PLANNED",
+            departureZone = "Europe/Warsaw", arrivalZone = "Europe/Berlin", scheduledDepartureLocal = "2030-01-02T08:00")
+        withPhoneScene(content = {
+            PlanChoice(plan, strings, checked = true, enabled = true, wide = false) {}
+        }) { nodes ->
+            val labels = nodes.filter { it.config.getOrNull(SemanticsProperties.Text) != null }
+            assertTrue(labels.size >= 2)
+            labels.forEach { assertFullyReadable(it, "Flight selection") }
+        }
+    }
 
     @Test
     fun `flight count and add action fit at 200 percent on a narrow phone`() {
@@ -137,6 +153,43 @@ class FlightOverviewCopyLayoutJvmTest {
                 render(64_000_000L).close()
                 assertEquals(id, opened)
             }
+        }
+    }
+
+    @Test
+    fun `unknown airport history never claims a settled empty result at 200 percent`() {
+        withPhoneScene(content = {
+            OverviewActiveWorldSetsBand(emptyList(), UiTextWorld.OVERVIEW_WORLD_SETS_EMPTY_SETTLED,
+                historyIncomplete = true)
+        }) { nodes ->
+            val incompleteText = strings.text(UiTextWorld.OVERVIEW_AIRPORT_HISTORY_INCOMPLETE)
+            val incomplete = nodes.single { it.config.getOrNull(SemanticsProperties.Text)?.any { text -> text.text == incompleteText } == true }
+            assertFullyReadable(incomplete, "Overview incomplete airport history")
+            val settled = strings.text(UiTextWorld.OVERVIEW_WORLD_SETS_EMPTY_SETTLED)
+            assertTrue(nodes.none { it.config.getOrNull(SemanticsProperties.Text)?.any { text -> text.text == settled } == true })
+        }
+    }
+
+    @Test
+    fun `one polar visit stands alone without a target at 200 percent`() {
+        val visited = AirportSnapshotEntryDto("polar-a", "AAA", name = "Test A", lifecycleStatus = "ACTIVE")
+        val other = visited.copy(geoEntityId = "polar-b", iataCode = "BBB", name = "Test B")
+        val polar = AirportSetProgress(AirportWorldSet.POLAR_RUNWAYS, listOf(visited, other), listOf(visited))
+        withPhoneScene(content = {
+            OverviewActiveWorldSetsBand(listOf(polar), UiTextWorld.OVERVIEW_WORLD_SETS_EMPTY_SETTLED)
+        }) { nodes ->
+            val labels = nodes.mapNotNull { node ->
+                node.config.getOrNull(SemanticsProperties.Text)?.singleOrNull()?.text?.let { label ->
+                    assertFullyReadable(node, label)
+                    label
+                }
+            }
+            assertEquals(
+                setOf(strings.text(UiTextWorld.OVERVIEW_SECTION_WORLD_SETS), "1",
+                    strings.text(UiTextWorld.OVERVIEW_AIRPORT_POLAR), "AAA"),
+                labels.toSet()
+            )
+            assertTrue(nodes.none { it.config.getOrNull(SemanticsProperties.ProgressBarRangeInfo) != null })
         }
     }
 
