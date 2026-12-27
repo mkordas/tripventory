@@ -9,7 +9,7 @@ import io.tripventory.aviation.domain.FlightTimePrecision
 import io.tripventory.common.ConflictException
 import io.tripventory.common.UserTimelineLock
 import io.tripventory.footprint.application.UserFootprintRepository
-import io.tripinventory.exchange.ExchangeHistoricalFlightWriter
+import io.tripventory.exchange.ExchangeHistoricalFlightWriter
 import io.tripventory.exchange.resolvePortableCountrySide
 import io.tripventory.imports.application.BatchFlightFact
 import io.tripventory.imports.application.TravelRevealEvaluator

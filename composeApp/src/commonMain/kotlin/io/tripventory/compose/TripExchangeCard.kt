@@ -242,7 +242,7 @@ private fun ExchangeOrderReview(group: ExchangeOrderedVisitGroup?, relations: Li
         Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(strings.text("exchange.sequence_title"), style = type.labelLarge, fontWeight = FontWeight.SemiBold)
             Column(
-                Modifier.fillMaxWidth().testTag("exchange-order-summary").semantics(mergeDescendants = true),
+                Modifier.fillMaxWidth().testTag("exchange-order-summary").semantics(mergeDescendants = true) { },
                 verticalArrangement = Arrangement.spacedBy(6.dp)
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
