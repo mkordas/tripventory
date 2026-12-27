@@ -8,6 +8,13 @@ import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.InternalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.BlendMode
+import androidx.compose.ui.graphics.Canvas
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
+import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.platform.LocalDensity
@@ -25,6 +32,7 @@ import androidx.compose.ui.text.font.createFontFamilyResolver
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.tripventory.compose.LocalUiStrings
@@ -36,6 +44,7 @@ import io.tripventory.shared.marginalia.MarginEvidence
 import io.tripventory.shared.marginalia.MarginFact
 import io.tripventory.shared.marginalia.MarginGroup
 import kotlin.math.abs
+import kotlin.math.ceil
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -139,6 +148,16 @@ class MarginaliaResponsiveLayoutTest {
             maxLines = 1, constraints = Constraints(maxWidth = 300, maxHeight = 160))
         assertTrue(vertical.hasVisualOverflow)
         assertFalse(vertical.renderedTextFits(), "A missing line must fail")
+
+        // A complete layout is drawn on a padded surface without clipping.
+        // Deliberately test the same actual glyphs against a cropped viewport,
+        // so an implementation which accidentally clips before inspecting
+        // pixels cannot pass this negative control.
+        val full = measurer.measure(AnnotatedString("Teilen"), TextStyle(fontSize = 32.sp),
+            constraints = Constraints(maxWidth = 300, maxHeight = 160))
+        assertTrue(full.inkFits(full.size), "The complete glyph raster must fit")
+        assertFalse(full.inkFits(IntSize(full.size.width, full.size.height / 2)), "A partially cropped glyph height must fail")
+        assertFalse(full.inkFits(IntSize(full.size.width / 2, full.size.height)), "A partially cropped glyph width must fail")
     }
 
     private fun ImageComposeScene.nodes() = semanticsOwners.flatMap { it.unmergedRootSemanticsNode.subtree().toList() }
@@ -166,18 +185,47 @@ class MarginaliaResponsiveLayoutTest {
     }
 
     // Skiko's width-overflow flag compares a paragraph allocation (which can be
-    // wider than its intrinsic text) to the measured node. Prove the actual
-    // rendered line and visible glyph bounds instead of waiving width overflow.
+    // wider than its intrinsic text) to the measured node. Line top/bottom and
+    // character boxes are typographic cells, not the actual glyph ink; e.g.
+    // a 20px single line may report top -1 with all painted pixels inside.
     private fun TextLayoutResult.renderedTextFits(): Boolean {
         val value = layoutInput.text.text
         if (didOverflowHeight || lineCount == 0 || getLineEnd(lineCount - 1) != value.length) return false
         if ((0 until lineCount).any { line ->
-                isLineEllipsized(line) || getLineLeft(line) < 0f || getLineRight(line) > size.width ||
-                    getLineTop(line) < 0f || getLineBottom(line) > size.height
+                isLineEllipsized(line) || getLineLeft(line) < 0f || getLineRight(line) > size.width
             }) return false
-        return value.indices.filterNot { value[it].isWhitespace() }.all { offset ->
-            val box = getBoundingBox(offset)
-            box.left >= 0f && box.right <= size.width && box.top >= 0f && box.bottom <= size.height
+        if (!value.indices.filterNot { value[it].isWhitespace() }.all { offset ->
+                val box = getBoundingBox(offset)
+                box.left >= 0f && box.right <= size.width
+            }) return false
+        return inkFits(size)
+    }
+
+    /** Paint the same laid-out paragraph, with no TextPainter/node clipping, into a padded Skia bitmap. */
+    private fun TextLayoutResult.inkFits(viewport: IntSize): Boolean {
+        if (layoutInput.text.text.all(Char::isWhitespace)) return true
+        // The pad is for inspecting overflow, not a permitted spill tolerance.
+        val pad = 64
+        val width = maxOf(size.width, viewport.width, ceil(multiParagraph.width).toInt()) + 2 * pad
+        val height = maxOf(size.height, viewport.height, ceil(multiParagraph.height).toInt()) + 2 * pad
+        val bitmap = ImageBitmap(width, height)
+        val canvas = Canvas(bitmap)
+        CanvasDrawScope().draw(Density(1f), LayoutDirection.Ltr, canvas, Size(width.toFloat(), height.toFloat())) {
+            drawRect(Color.Transparent, blendMode = BlendMode.Src)
         }
+        canvas.save()
+        try {
+            canvas.translate(pad.toFloat(), pad.toFloat())
+            multiParagraph.paint(canvas, color = Color.White)
+        } finally { canvas.restore() }
+        val pixels = bitmap.toPixelMap()
+        var hasInk = false
+        for (y in 0 until height) for (x in 0 until width) {
+            if (pixels[x, y].alpha == 0f) continue
+            hasInk = true
+            if (x < pad || x >= pad + viewport.width || y < pad || y >= pad + viewport.height) return false
+        }
+        // Blank rendering must not accidentally certify a nonblank string.
+        return hasInk
     }
 }
