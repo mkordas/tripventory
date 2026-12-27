@@ -105,6 +105,7 @@
     "composeApp/src/**/wrapped/WrappedStudioScreen.kt",
     "composeApp/src/**/wrapped/StudioControls.kt",
     "composeApp/src/**/wrapped/WrappedControls.kt",
+    "composeApp/src/**/wrapped/WrappedInputLoader.kt",
     "composeApp/src/**/wrapped/WrappedVideoPanel.kt",
     "composeApp/src/**/wrapped/WrappedMotionAssembler.kt",
     "composeApp/src/**/motion/**",

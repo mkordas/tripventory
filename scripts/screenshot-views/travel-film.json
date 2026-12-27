@@ -6,6 +6,8 @@
   "paths": [
     "composeApp/src/**/wrapped/film/**",
     "composeApp/src/**/globe/GlobeFilmLayer.kt",
+    "composeApp/src/**/globe/GlobeRenderer.kt",
+    "composeApp/src/**/globe/GlobeScene.kt",
     "composeApp/src/**/UiTextTravelFilm.kt",
     "e2eTest/src/**/TravelFilmWebE2ETest.kt"
   ]
