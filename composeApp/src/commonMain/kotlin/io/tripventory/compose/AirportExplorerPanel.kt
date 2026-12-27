@@ -134,10 +134,10 @@ fun AirportExplorerPanel(
         (profileScope != null && profileScope in denials) || privateAirportHistoryKeys.any { it in denials }
     val collectorView = rememberAirportPassport(selected?.geoEntityId?.takeUnless { privateDenied }, collector).data
     var crownJewelReason by remember(selected?.geoEntityId, strings.language.code) { mutableStateOf<String?>(null) }
-    LaunchedEffect(selected?.geoEntityId, strings.language.code, collector) {
+    LaunchedEffect(selected?.geoEntityId, strings.language.code, catalogue, revision) {
         crownJewelReason = null
         val selectedAirport = selected ?: return@LaunchedEffect
-        val snapshotAirport = collector?.catalogue?.all()?.firstOrNull { it.geoEntityId == selectedAirport.geoEntityId }
+        val snapshotAirport = catalogue?.all()?.firstOrNull { it.geoEntityId == selectedAirport.geoEntityId }
         val iata = snapshotAirport?.iataCode?.takeIf { it == selectedAirport.iataCode } ?: return@LaunchedEffect
         val editionIatas = loadAirportCrownJewels().mapTo(mutableSetOf()) { it.iata }
         if (iata in editionIatas) crownJewelReason = loadAirportCrownJewelReason(iata, strings.language.code)
@@ -293,7 +293,7 @@ fun AirportExplorerPanel(
                     onOpenUrl = { url -> try { uriHandler.openUri(url) } catch (_: Throwable) {} },
                     onOpenFlights = onOpenFlights.takeUnless { privateDenied },
                     collectorView = collectorView?.takeIf { it.airport.geoEntityId == current.airport.geoEntityId },
-                    crownJewelReason = crownJewelReason.takeIf { collectorView?.airport?.geoEntityId == current.airport.geoEntityId },
+                    crownJewelReason = crownJewelReason.takeIf { selected?.geoEntityId == current.airport.geoEntityId },
                     knowledge = knowledge?.takeIf { knowledgeAirport != null && it.airportId == current.airport.geoEntityId },
                 )
                 if (current.flightBoard != null && !privateDenied) {
