@@ -27,6 +27,15 @@ class CountryEvidenceReader(private val footprint: UserFootprintService, private
     ): List<AnalyticsEvidence> {
         val sources = projection?.let { CountrySourceProjection(it.facts, it.result) }
             ?: footprint.countryAnalyticsProjection(userId)
+        return readSources(options, landings, sources)
+    }
+
+    /** Reuse one grouped non-flight graph for the country, city and sight projections. */
+    internal fun readSources(
+        options: CountryCountingOptions,
+        landings: List<FlightLanding>,
+        sources: CountrySourceProjection,
+    ): List<AnalyticsEvidence> {
         val visits = sources.facts.visits.associateBy { it.id }
         val stops = sources.facts.stops.associateBy { it.id }
         val achievements = sources.facts.achievements.associateBy { it.id }
