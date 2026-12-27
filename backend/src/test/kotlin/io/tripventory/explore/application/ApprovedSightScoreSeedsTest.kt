@@ -14,12 +14,13 @@ class ApprovedSightScoreSeedsTest {
     fun `official subjects retain unique identities and individual rating explanations`() {
         val entries = ApprovedSightScoreSeeds.entries
         val byResearchId = entries.associateBy { it.researchId }
-        assertEquals(321, entries.size)
-        listOf("jungfraujoch", "upper-antelope-canyon", "four-corners-monument").forEach { slug ->
+        assertEquals(322, entries.size)
+        listOf("jungfraujoch", "upper-antelope-canyon", "four-corners-monument", "jasna-chopok").forEach { slug ->
             val entry = byResearchId.getValue(slug)
             assertEquals("curated:$slug", entry.subjectId)
             assertEquals(slug, entry.binding?.externalId)
         }
+        assertEquals(77_050, byResearchId.getValue("jasna-chopok").score.totalTenThousandths)
         val fourCorners = byResearchId.getValue("four-corners-monument")
         assertEquals(300, fourCorners.score.wow)
         assertEquals("2026-12-24", fourCorners.reviewedOn)

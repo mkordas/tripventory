@@ -16,7 +16,7 @@ internal object JourneyCollectorRules {
 
     private enum class Mode { AIR, ROAD, RAIL, SEA, HUMAN }
 
-    /** Per destination, not three modes anywhere in the world. Air must be an actual international stay landing. */
+    /** Per destination, not three modes anywhere in the world. Flight segments require an international stay landing. Helicopters use confirmed transport arrivals. */
     fun manyDoors(footprint: FootprintResult, flights: List<CompletedFlightFact>, isoCountries: Set<String>): Set<String> {
         val modes = linkedMapOf<String, MutableSet<Mode>>()
         fun add(country: String, mode: Mode) { modes.getOrPut(country) { linkedSetOf() }.add(mode) }
@@ -42,6 +42,7 @@ internal object JourneyCollectorRules {
                 TravelMode.CAR, TravelMode.BUS, TravelMode.CAMPER, TravelMode.MOTORCYCLE -> Mode.ROAD
                 TravelMode.TRAIN -> Mode.RAIL
                 TravelMode.FERRY -> Mode.SEA
+                TravelMode.HELICOPTER -> Mode.AIR
                 TravelMode.BICYCLE, TravelMode.WALKING, TravelMode.HIKING -> Mode.HUMAN
                 TravelMode.OTHER, TravelMode.UNKNOWN -> continue
             }
