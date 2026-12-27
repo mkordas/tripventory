@@ -36,6 +36,8 @@ class AirportScoreRepositoryPublicationTest {
     @Test
     @org.springframework.transaction.annotation.Transactional
     fun `airport methodology follows actual stored review rather than latest default`() {
+        assertEquals("TV-1096 rating guide v0.4 airports", ApprovedAirportScoreSeeds.REVIEW_REFERENCE)
+        assertEquals("0.4", PublishedScoreMethodology.forReviewReference(ApprovedAirportScoreSeeds.REVIEW_REFERENCE))
         val id = changiId()
         val projection = JdbcPublishedAirportScores(jdbc)
         assertEquals("0.4", projection.forEntities(listOf(id)).getValue(id).score.methodology)
@@ -134,7 +136,7 @@ class AirportScoreRepositoryPublicationTest {
     fun `a non-airport seed key fails startup validation`() {
         val line = "candidate:eiffel-tower\t\tNon-airport subject.\t500\t500\t500\t500\t500" +
             "\tcatalogue:synthetic-non-airport\tSynthetic non-airport fixture."
-        val valid = ApprovedAirportScoreSeeds.entries.single()
+        val valid = ApprovedAirportScoreSeeds.entries.single { it.iata == "SIN" }
         val exception = assertThrows<IllegalArgumentException> {
             ApprovedAirportScoreSeeds.parse(
                 listOf(
@@ -154,7 +156,7 @@ class AirportScoreRepositoryPublicationTest {
     @Test
     @Transactional
     fun `startup tolerates not yet imported airports and publishes the known anchor`() {
-        val known = ApprovedAirportScoreSeeds.entries.single()
+        val known = ApprovedAirportScoreSeeds.entries.single { it.iata == "SIN" }
         scoreSeeder.publish(listOf(known, known.copy(iata = "ZZZ")), reconcileSnapshot = true)
         assertEquals(setOf(changiId()), JdbcPublishedAirportScores(jdbc).forEntities(listOf(changiId())).keys)
         assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM current_airport_score", Int::class.java))
@@ -193,7 +195,7 @@ class AirportScoreRepositoryPublicationTest {
                        '2026-01-01', 'SYNTH/EXAMPLE/TEST stale airport score', TRUE)""",
             stale,
         )
-        val anchor = ApprovedAirportScoreSeeds.entries.single()
+        val anchor = ApprovedAirportScoreSeeds.entries.single { it.iata == "SIN" }
         // The trigger models a write skipped after preflight, without sleeps or a second transaction.
         jdbc.execute("""CREATE FUNCTION test_skip_airport_score_update() RETURNS trigger
             LANGUAGE plpgsql AS $$ BEGIN RETURN NULL; END; $$""")
