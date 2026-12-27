@@ -326,7 +326,7 @@ enum class ExperienceVariantKind { EXTERIOR_VIEW, STANDARD_ENTRY, SUMMIT_OR_CLIM
 
 /** Reusable, translator-owned display terms, independent of variant identity and broad kind. */
 @Serializable
-enum class ExperienceVariantLabel { ARENA_ACCESS, AMPHITHEATRE_ENTRY, FOUNTAIN_BASIN_ENTRY, PUBLIC_SQUARE_VIEW, STAIRS_SECOND_FLOOR, SUMMIT_LIFT, STAIRS_THEN_LIFT }
+enum class ExperienceVariantLabel { ARENA_ACCESS, AMPHITHEATRE_ENTRY, FOUNTAIN_BASIN_ENTRY, PUBLIC_SQUARE_VIEW, STAIRS_SECOND_FLOOR, SUMMIT_LIFT, STAIRS_THEN_LIFT, SECOND_FLOOR_LIFT }
 
 /** Verified reason an attraction is offered as a smart alternative to another attraction. */
 @Serializable

@@ -54,7 +54,7 @@ class ExperienceCatalogueTest {
         val today = LocalDate.now(ZoneOffset.UTC)
         val eiffel = requireNotNull(source.buildGuide(UUID.fromString("e2a21283-f9b7-26e7-864c-b426d39a2a7e"), "en", today))
         assertEquals(
-            setOf("stairs-second-floor", "summit-lift", "stairs-summit"),
+            setOf("stairs-second-floor", "lift-second-floor", "summit-lift", "stairs-summit"),
             eiffel.variants.map { it.variantId }.toSet(),
         )
         assertEquals(674L, eiffel.variants.single { it.variantId == "stairs-second-floor" }
@@ -62,21 +62,47 @@ class ExperienceCatalogueTest {
         assertEquals(
             setOf(
                 ExperienceVariantLabel.STAIRS_SECOND_FLOOR,
+                ExperienceVariantLabel.SECOND_FLOOR_LIFT,
                 ExperienceVariantLabel.SUMMIT_LIFT,
                 ExperienceVariantLabel.STAIRS_THEN_LIFT,
             ),
             eiffel.variants.map { it.label }.toSet(),
         )
+        val lift = eiffel.variants.single { it.variantId == "lift-second-floor" }
+        assertEquals(90, lift.typicalDuration?.minMinutes)
+        assertEquals(90, lift.typicalDuration?.maxMinutes)
+        val partial = lift.factors.single { it.code == ExperienceFactorCode.PARTIAL_STEP_FREE_ACCESS }
+        assertTrue(partial.detail!!.contains("lower level"))
+        assertTrue(lift.factors.none { it.code == ExperienceFactorCode.STEP_FREE_ACCESS })
+        assertEquals(90L, lift.factors.single { it.code == ExperienceFactorCode.LIFT_BOOKING_OPENS_AHEAD }.measurement?.maximum)
         assertTrue(eiffel.variants.none { variant -> variant.factors.any { it.code == ExperienceFactorCode.ADMISSION_PRICE } })
         val skocjan = requireNotNull(source.buildGuide(UUID.fromString("f1b367c8-b64e-36ad-daa2-088da0a4e92c"), "en", today))
         assertEquals(setOf("standard", "extended"), skocjan.variants.map { it.variantId }.toSet())
-        assertEquals(150, skocjan.variants.single { it.variantId == "extended" }.typicalDuration?.minMinutes)
+        val extended = skocjan.variants.single { it.variantId == "extended" }
+        assertEquals(150, extended.typicalDuration?.minMinutes)
+        assertEquals(180, extended.typicalDuration?.maxMinutes)
+        assertTrue(extended.proTip!!.contains("if open"))
+        assertTrue(extended.factors.single { it.code == ExperienceFactorCode.GUIDE_REQUIRED }.detail!!.contains("independently"))
+        assertTrue(extended.factors.single { it.code == ExperienceFactorCode.PHOTO_RESTRICTED }.detail!!.contains("inside"))
         assertTrue(skocjan.variants.single { it.variantId == "extended" }.factors.any { it.code == ExperienceFactorCode.PHOTO_RESTRICTED })
         assertNull(skocjan.variants.single { it.variantId == "extended" }
             .factors.single { it.code == ExperienceFactorCode.MANY_STAIRS }.measurement)
         val matterhorn = requireNotNull(source.buildGuide(UUID.fromString("d6347f0c-a9dc-8e1b-dc49-837ce4a3035e"), "pl", today))
         assertEquals(setOf("viewing", "hoernli-ascent"), matterhorn.variants.map { it.variantId }.toSet())
-        assertTrue(matterhorn.variants.single { it.variantId == "viewing" }.sourceUrls.none { it.contains("gornergrat") })
+        val viewing = matterhorn.variants.single { it.variantId == "viewing" }
+        assertTrue(viewing.sourceUrls.any { it.contains("riffelsee") })
+        assertTrue(viewing.sourceUrls.any { it.contains("kirchbruecke") })
+        assertTrue(viewing.sourceUrls.none { it.contains("gornergrat") || it.contains("Magazinbeitraege") })
+        val ascent = matterhorn.variants.single { it.variantId == "hoernli-ascent" }
+        assertEquals(listOf(7 to 8), ascent.bestMonths.map { it.startMonth to it.endMonth })
+        assertTrue(ascent.proTip!!.contains("połowa września"))
+        assertTrue(ascent.proTip!!.contains("Aklimatyzacja konieczna"))
+        ExperienceCatalogue.SHIPPED_LOCALES.forEach { locale ->
+            val localizedEiffel = requireNotNull(source.buildGuide(UUID.fromString("e2a21283-f9b7-26e7-864c-b426d39a2a7e"), locale, today))
+            assertFalse(localizedEiffel.variants.single { it.variantId == "lift-second-floor" }.proTip.isNullOrBlank())
+            val localizedSkocjan = requireNotNull(source.buildGuide(UUID.fromString("f1b367c8-b64e-36ad-daa2-088da0a4e92c"), locale, today))
+            assertFalse(localizedSkocjan.variants.single { it.variantId == "extended" }.proTip.isNullOrBlank())
+        }
         assertTrue(matterhorn.variants.single { it.variantId == "hoernli-ascent" }.factors.none { it.code == ExperienceFactorCode.GUIDE_REQUIRED })
         assertEquals(
             4478L,
