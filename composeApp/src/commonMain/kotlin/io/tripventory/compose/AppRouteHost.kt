@@ -179,6 +179,7 @@ internal fun AppRouteHost(
     var showFlightEditor by showFlightEditorState
     var showFlightTools by showFlightToolsState
     val flightToolsFocus = remember(accountNamespace) { FocusRequester() }
+    val airportHistoryAccess = remember(accountNamespace, readCache) { AirportHistoryAccess() }
     var toolsFocusAttached by remember(accountNamespace, route == AppRoute.Flights) { mutableStateOf(false) }
     var firstRecordFocus by remember(accountNamespace, route == AppRoute.Flights) {
         mutableStateOf<FocusRequester?>(null)
@@ -277,7 +278,7 @@ internal fun AppRouteHost(
                                     selected = !isSettings && selectedDestination == destination,
                                     onClick = { navigateTo(destination) },
                                     icon = { AppDestinationIcon(destination) },
-                                    // One line, smaller type and an ellipsis: long names ("Achievements", "Osiągnięcia") must not spill out of the rail.
+                                    // Ellipsize long labels within the rail.
                                     label = { Text(strings.text(destination.labelKey), style = MaterialTheme.typography.labelSmall, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis) },
                                     alwaysShowLabel = true,
                                     modifier = Modifier.testTag("navigation-${destination.name.lowercase()}")
@@ -583,6 +584,12 @@ internal fun AppRouteHost(
                             )
                         }
                     }
+                    if (!isFirstRunOverview) unvisitedAirportsItem(
+                        airportCatalogue, readCache, offlineOutbox, strings, overviewRefreshKey, flightHistoryAvailability,
+                        flightHistoryAllowed = briefingAccessAllowed, state.savedFlights, activeTravelDataApi,
+                        accountNamespace, googleAuthProvider, googleAccountState,
+                        onRetryHistory = { controller.launchLoads(listOf(AppLoad.FLIGHTS)) }, historyAccess = airportHistoryAccess,
+                    )
                 }
                 (route as? AppRoute.FlightDetail)?.let { detail ->
                     item {
