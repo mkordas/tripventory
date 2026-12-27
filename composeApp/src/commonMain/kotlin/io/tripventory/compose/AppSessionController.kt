@@ -264,9 +264,15 @@ internal class AppSessionController(
         if (timedDenied) {
             briefingHistoryDenied = true
             updateBriefingAccess()
-            persistBriefingHistoryDenial(readCache)
             readCache.remove(OfflineReadCache.KEY_FLIGHTS)
             timedHistoryKnown = false
+            _state.update { current ->
+                AddFlightReducer.reduce(current, FlightsLoaded(current.savedFlights.filter { it.dateOnly }))
+            }
+            if (_flightHistoryAvailability.value.hasKnownTotal) {
+                _flightHistoryAvailability.value = FlightHistoryAvailability.LOADING
+            }
+            persistBriefingHistoryDenial(readCache)
         }
         val dates = runCatching { flightApi.myDateOnlyFlights() }.onFailure { if (it is CancellationException) throw it }
         val datesError = dates.exceptionOrNull()
@@ -274,9 +280,15 @@ internal class AppSessionController(
         if (datesDenied) {
             briefingHistoryDenied = true
             updateBriefingAccess()
-            persistBriefingHistoryDenial(readCache)
             readCache.remove(OfflineReadCache.KEY_DATE_ONLY_FLIGHTS)
             dateOnlyHistoryKnown = false
+            _state.update { current ->
+                AddFlightReducer.reduce(current, FlightsLoaded(current.savedFlights.filterNot { it.dateOnly }))
+            }
+            if (_flightHistoryAvailability.value.hasKnownTotal) {
+                _flightHistoryAvailability.value = FlightHistoryAvailability.LOADING
+            }
+            persistBriefingHistoryDenial(readCache)
         }
         timed.getOrNull()?.let { flights ->
             readCache.save(OfflineReadCache.KEY_FLIGHTS, ListSerializer(FlightActivityDto.serializer()), flights)
