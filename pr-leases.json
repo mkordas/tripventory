@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:1139": {
+      "owner": "dot-d1713-rating-ci-budget",
+      "expectedHead": "43d1793d0c66b02eed91ec84f944d44c4bcc228c",
+      "baseHead": "f6810e7f903db758cf60e89588e717e30bcaee89",
+      "leaseUntil": "2026-12-27T16:20:12.888Z"
+    }
+  }
 }
