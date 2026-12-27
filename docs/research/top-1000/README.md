@@ -972,3 +972,14 @@ Five new independently visitable destinations extend the #350 preview from 3,179
 - **Brunel’s SS Great Britain (GBR):** Original iron steamship museum in dry dock; not ferry/station or Brunel’s bridge. The preview proximity check found bath-roman-baths 18.855 km; wells-cathedral 26.661 km. [Visitor source](https://www.ssgreatbritain.org/your-visit/opening-times/); [coordinate source](https://mapcarta.com/28376524).
 - **Nobel Prize Museum (SWE):** Specific separately ticketed institution in Gamla Stan, not the Nobel award venue or Old Town attraction as a whole. The preview proximity check found stockholm-city-hall 0.985 km; vasa-museum 1.191 km. [Visitor source](https://www.nobelprizemuseum.se/en/plan-your-visit/find-us/); [coordinate source](https://en.wikipedia.org/wiki/Nobel_Prize_Museum).
 - **Cité de l’espace (FRA):** Major Toulouse space visitor destination; distinguish Géant satellite facilities and a general city marker. The preview proximity check found albi-cathedral 64.488 km; carcassonne-cite 81.976 km. [Visitor source](https://www.cite-espace.com/); [coordinate source](https://www.toulouse-tournages.fr/decor/la-cite-de-lespace/).
+
+### Rating coverage and publication gaps
+
+Run `python3 docs/research/top-1000/validate_ratings.py --coverage > coverage.json` offline.
+The same structural validator runs first. Invalid inputs return nonzero with JSON diagnostics.
+Missing future batches and review signals alone do not fail this report.
+
+- Use `summary.shortlist` for current selection coverage. The `shortlist` map resolves each ID to its frozen key, including direct candidate seeds. Follow that key in `records` to see the batch, decision, alias target, identity and issues. An alias of an unknown seed settles a decision without supplying a number.
+- Manifest totals count keys. The attraction group excludes reseeds and includes deltas, also shown separately. Groups overlap. Never add their totals. `unique_score_targets_by_namespace` groups direct scores by explicit target, excluding aliases. It cannot settle disputed identities or certify a count of distinct visits.
+- Preview identity and coordinate provenance are separate. Missing identity affects visit capability (TV-1095). `active_catalogue` counts curated, standalone and UNESCO property identities after reviewed bindings, excluding components. Unscored members do not automatically enter the selection.
+- Publication means matching repository seed key and five values, including shards, before any live deployment check. Alias rows report their target's status. `published_keys` also includes independent anchors. Review blocked rows, subject-wide waits and score mismatches separately. Ready for review means the checked structural prerequisites pass. Editorial review, public copy, final identity reconciliation and the atomic publication PR still apply.

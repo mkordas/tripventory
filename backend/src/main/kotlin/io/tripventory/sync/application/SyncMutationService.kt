@@ -53,6 +53,9 @@ data class SyncMutationCommand(
     val collectionMember: SyncCollectionMemberPayload? = null,
     val wantMutation: SyncWantMutationPayload? = null,
     val autoVisitConsent: io.tripventory.visits.api.AutoVisitConsentEpochRequest? = null,
+    val countryMemory: io.tripventory.intelligence.application.CountryMemoryCommand? = null,
+    val manualMarking: Boolean? = null,
+    val requireManualVisitFingerprint: Boolean = false,
 )
 data class SyncTripUpsertPayload(
     /** null creates a trip, otherwise the historical trip is replaced. */
@@ -65,7 +68,8 @@ data class SyncTripUpsertPayload(
     val timeZoneId: String? = null,
     val travelMode: String = "CAR",
     val notes: String? = null,
-    val cityStops: List<SyncTripCityStop> = emptyList()
+    val cityStops: List<SyncTripCityStop> = emptyList(),
+    val expectedRowVersion: Long? = null
 )
 data class SyncTripCityStop(
     val geoEntityId: UUID,
@@ -152,6 +156,7 @@ class SyncMutationService(
     private val autoVisits: AutoVisitCommitService,
     private val roadTrips: RoadTripService,
     private val countries: CountryCatalogService,
+    private val memories: io.tripventory.intelligence.application.CountryMemorySync,
     private val collections: CollectionService,
     private val activityTrash: ActivityTrashService,
     private val explore: ExploreService,
@@ -172,6 +177,8 @@ class SyncMutationService(
                 "VISIT_CREATE",
                 "ROAD_TRIP_TRACK_APPEND",
                 "COUNTRY_PREFERENCES_UPDATE",
+                "COUNTRY_MEMORY",
+                "COUNTRY_MANUAL_MARKING",
                 "TRIP_HISTORICAL_UPSERT",
                 "VISIT_UPDATE",
                 "ACTIVITY_SOFT_DELETE",
@@ -193,7 +200,22 @@ class SyncMutationService(
             userId, command.clientMutationId
         ).firstOrNull() ?: error("Idempotency row was not persisted")
         if (reserved.second != command.mutationType) throw ConflictException("This client mutation ID was already used for a different edit")
+        val manualFingerprint = command.visit?.takeIf {
+            command.mutationType == "VISIT_CREATE" && it.source == VisitSource.MANUAL_USER && it.autoVisitReceipt == null
+        }?.let { visit ->
+            // Fixed schema and field order; countries are a set but duplicate invalid input is not normalized away.
+            val bytes = objectMapper.writeValueAsBytes(listOf("manual-visit-v1", visit.geoEntityId.toString(), visit.precision.name,
+                visit.startsOn?.toString(), visit.endsOn?.toString(), visit.stayGroupId?.toString(), visit.parentEpisodeId?.toString(),
+                visit.notes, visit.countryGeoEntityIds?.map(UUID::toString)?.sorted(), visit.firstVisitOnly))
+            java.util.HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest(bytes))
+        }
         if (reserved.third.trim() != "{}") {
+            if (command.mutationType == "VISIT_CREATE") {
+                val prior = objectMapper.readTree(reserved.third).get("manualRequestFingerprint")?.asString()
+                if ((prior != null && prior != manualFingerprint) || (command.requireManualVisitFingerprint && prior == null)) {
+                    throw ConflictException("This visit mutation ID belongs to another or unverified request")
+                }
+            }
             if (command.mutationType == "WANT_MUTATE") {
                 val w = command.wantMutation ?: throw IllegalArgumentException("wantMutation payload is required")
                 val result = explore.mutate(
@@ -253,7 +275,7 @@ class SyncMutationService(
                     "precision" to created.precision.name,
                     "startsOn" to created.startsOn?.toString(),
                     "endsOn" to created.endsOn?.toString()
-                ) to created.activityId
+                ).let { if (manualFingerprint == null) it else it + ("manualRequestFingerprint" to manualFingerprint) } to created.activityId
             }
             "ROAD_TRIP_TRACK_APPEND" -> {
                 val append = command.roadTripTrackAppend ?: throw IllegalArgumentException("roadTripTrackAppend payload is required")
@@ -263,6 +285,16 @@ class SyncMutationService(
                         it.accuracyMeters, it.altitudeMeters, it.speedMetersPerSecond, it.headingDegrees)
                 })
                 mapOf("accepted" to result.accepted, "alreadyStored" to result.alreadyStored, "lastSequenceNo" to result.lastSequenceNo) to null
+            }
+            "COUNTRY_MEMORY" -> {
+                val count = memories.apply(userId, requireNotNull(command.countryMemory))
+                mapOf("processed" to count) to null
+            }
+            "COUNTRY_MANUAL_MARKING" -> {
+                timelineLock.lock(userId)
+                val enabled = requireNotNull(command.manualMarking)
+                countries.setManualMarking(userId, enabled)
+                mapOf("allowManualCountryMarking" to enabled) to null
             }
             "COUNTRY_PREFERENCES_UPDATE" -> {
                 val prefs = command.countryPreferences ?: throw IllegalArgumentException("countryPreferences payload is required")
@@ -285,8 +317,8 @@ class SyncMutationService(
                 val t = command.tripHistoricalUpsert ?: throw IllegalArgumentException("tripHistoricalUpsert payload is required")
                 val mode = runCatching { TravelMode.valueOf(t.travelMode.uppercase()) }.getOrElse { throw IllegalArgumentException("Unknown travel mode") }
                 val stops = t.cityStops.map { HistoricalCityStopInput(it.geoEntityId, it.arrivalOn, it.departureOn, it.note, it.transit, it.stopId, it.visitTargetId) }
-                val trip = if (t.tripId == null) roadTrips.createHistorical(userId, t.title, t.startsOn, t.endsOn, stops, t.notes, mode, "en", t.startTime, t.endTime, t.timeZoneId)
-                else roadTrips.updateHistorical(userId, t.tripId, t.title, t.startsOn, t.endsOn, stops, t.notes, mode, "en", t.startTime, t.endTime, t.timeZoneId)
+                val trip = if (t.tripId == null) roadTrips.createHistorical(userId, t.title, t.startsOn, t.endsOn, stops, t.notes, mode, "en", t.startTime, t.endTime, t.timeZoneId, creationId = command.clientMutationId, replayOfflineDraft = true)
+                else roadTrips.updateHistorical(userId, t.tripId, t.title, t.startsOn, t.endsOn, stops, t.notes, mode, "en", t.startTime, t.endTime, t.timeZoneId, t.expectedRowVersion)
                 mapOf("id" to trip.id) to null
             }
             "VISIT_UPDATE" -> {

@@ -50,6 +50,7 @@ import io.tripventory.shared.journey.gpxDownloadName
 import io.tripventory.shared.offline.OfflineReadCache
 import io.tripventory.shared.offline.places.PlaceOfflineCatalogue
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.ensureActive
 import kotlinx.serialization.builtins.ListSerializer
 
 /** One trip on its own page (`#/trips/<id>`): where it went on a map, the places in order, the figures and a text summary to share. */
@@ -72,17 +73,20 @@ internal fun RoadTripDetailPage(
 ) {
     val scope = rememberCoroutineScope()
     val readCache = rememberOfflineReadCache(accountNamespace)
-    var trips by remember(accountNamespace) {
+    val tripsKey = OfflineReadCache.KEY_ROAD_TRIPS
+    val tripsFrame = privateHistoryFrame(readCache, listOf(tripsKey))
+    var trips by remember(accountNamespace, readCache, tripsFrame.key) {
         mutableStateOf(readCache.load(OfflineReadCache.KEY_ROAD_TRIPS, ListSerializer(RoadTripDto.serializer())).orEmpty())
     }
-    var withTrack by remember(tripId) { mutableStateOf<RoadTripDto?>(null) }
+    var withTrack by remember(accountNamespace, tripId, readCache, tripsFrame.key) { mutableStateOf<RoadTripDto?>(null) }
     // "Not found" is only said after the list was asked for: a stale cache may not hold a trip created on another device.
-    var loaded by remember(tripId) { mutableStateOf(false) }
+    var loaded by remember(tripId, readCache, tripsFrame.key) { mutableStateOf(tripsFrame.denied) }
     // A failed list request is a retryable error, not a missing trip (TV-403).
-    var loadError by remember(tripId) { mutableStateOf<UserFacingError?>(null) }
+    var loadError by remember(tripId, readCache, tripsFrame.key) { mutableStateOf<UserFacingError?>(
+        if (tripsFrame.denied) userFacingError(ApiCallException(403, ""), strings.text(UiText.LOAD_TRIPS_FAILED)) else null) }
     var attempt by remember(tripId) { mutableStateOf(0) }
     var notice by remember(tripId) { mutableStateOf<String?>(null) }
-    var shareText by remember(tripId) { mutableStateOf<String?>(null) }
+    var shareText by remember(tripId, readCache, tripsFrame.key) { mutableStateOf<String?>(null) }
     var stayRevision by remember(tripId) { mutableStateOf(0) }
     var stopSummaries by remember(tripId, accountNamespace) { mutableStateOf<Map<String, ExperienceSummaryDto?>>(emptyMap()) }
     var creditedPlaceNames by remember(tripId, accountNamespace) { mutableStateOf<Map<String, String>>(emptyMap()) }
@@ -92,16 +96,39 @@ internal fun RoadTripDetailPage(
     suspend fun copyText(text: String): Boolean = platformCopyText(text) ||
         runCatching { clipboard.setText(androidx.compose.ui.text.AnnotatedString(text)); true }.getOrDefault(false)
 
-    LaunchedEffect(tripId, attempt) {
-        runCatching { api.list() }.onSuccess { fresh ->
+    LaunchedEffect(accountNamespace, tripId, attempt) {
+        if (OfflineMode.disconnected.value) {
+            loaded = true
+            if (trips.none { it.id == tripId }) loadError = UserFacingError(strings.text(UiText.LOAD_TRIPS_FAILED))
+            return@LaunchedEffect
+        }
+        val stamp = readCache.privateReadRevocations.value
+        val generation = readCache.beginPrivateRead(tripsKey)
+        val result = cancellableRunCatching { api.list() }
+        kotlinx.coroutines.currentCoroutineContext().ensureActive()
+        fun current() = readCache.currentPrivateRead(tripsKey, generation) &&
+            stamp.currentFor(readCache.privateReadRevocations.value, tripsKey)
+        if (!current()) return@LaunchedEffect
+        val fresh = result.getOrNull()
+        if (fresh != null) {
+            if (!readCache.grantRoadTrips(generation, fresh) || !current()) return@LaunchedEffect
             trips = fresh
             loadError = null
-            readCache.save(OfflineReadCache.KEY_ROAD_TRIPS, ListSerializer(RoadTripDto.serializer()), fresh)
-        }.onFailure { loadError = userFacingError(it, strings.text(UiText.LOAD_TRIPS_FAILED)) }
+        } else {
+            val error = result.exceptionOrNull() ?: return@LaunchedEffect
+            if (isAuthoritativeDenial(error)) {
+                trips = emptyList(); withTrack = null; shareText = null
+                readCache.resolvePrivateRead(tripsKey, generation, false, listOf(tripsKey))
+            }
+            loadError = userFacingError(error, strings.text(UiText.LOAD_TRIPS_FAILED))
+        }
         loaded = true
         val summary = trips.firstOrNull { it.id == tripId }
         // The list leaves the GPS points out; fetch them only for a recorded trip.
-        if (summary?.captureMode == "GPS_RECORDING") withTrack = runCatching { api.get(tripId) }.getOrNull()
+        if (summary?.captureMode == "GPS_RECORDING" && current() && !readCache.privateReadDenied(tripsKey)) {
+            val track = cancellableRunCatching { api.get(tripId) }.getOrNull()
+            if (current() && !readCache.privateReadDenied(tripsKey)) withTrack = track
+        }
     }
 
     Column(Modifier.fillMaxWidth().testTag("road-trip-detail-page"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -179,6 +206,7 @@ internal fun RoadTripDetailPage(
                     }
                 }
 
+                io.tripventory.compose.explore.lens.RoadTripLensLink(trip, withTrack)
                 val timingAdvice = remember(trip.id, trip.cityStops, trip.startsOn, trip.endsOn, trip.startedAt, trip.endedAt, stopSummaries) {
                     TripTimingAdvisor.assessDateSpan(
                         places = trip.cityStops.map { TripTimingPlace(it.geoEntityId, it.cityName, stopSummaries[it.geoEntityId]) },

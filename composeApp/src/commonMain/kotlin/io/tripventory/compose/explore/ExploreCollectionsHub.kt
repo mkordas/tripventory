@@ -51,6 +51,9 @@ import io.tripventory.compose.loadVisitedAirportIds
 import io.tripventory.compose.rarity.RarityFilterBar
 import io.tripventory.compose.rarity.toggled
 import io.tripventory.compose.searchPlaceDtos
+import io.tripventory.compose.OfflineMode
+import io.tripventory.compose.isAuthoritativeDenial
+import io.tripventory.compose.privateHistoryFrame
 import io.tripventory.shared.api.AirportSnapshotEntryDto
 import io.tripventory.shared.api.CountryProgressDto
 import io.tripventory.shared.api.LastMemberDto
@@ -64,6 +67,7 @@ import io.tripventory.shared.offline.airports.AirportOfflineCatalogue
 import io.tripventory.shared.offline.airports.AirportWorldSet
 import io.tripventory.shared.offline.airports.AirportWorldSets
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.builtins.ListSerializer
@@ -86,6 +90,7 @@ internal fun ExploreCollectionsHub(
     /** Legacy route segment: `countries` / `collections` scroll the matching section into view. */
     focusSegment: String?,
     onOpenVisits: () -> Unit,
+    onCountryMemories: () -> Unit,
     onOpenRoadTrips: (() -> Unit)?,
     onOpenFlights: (() -> Unit)?,
     onOpenFlight: ((String) -> Unit)?,
@@ -124,7 +129,9 @@ internal fun ExploreCollectionsHub(
     var countryProgress by remember(accountNamespace) {
         mutableStateOf(readCache.load(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer()))
     }
-    var sights by remember(accountNamespace) {
+    val sightsKey = OfflineReadCache.KEY_TOP_SIGHTS
+    val sightsFrame = privateHistoryFrame(readCache, listOf(sightsKey))
+    var sights by remember(accountNamespace, readCache, sightsFrame.key) {
         mutableStateOf(
             readCache.load(OfflineReadCache.KEY_TOP_SIGHTS, ListSerializer(SightCatalogItemDto.serializer())).orEmpty()
         )
@@ -177,11 +184,25 @@ internal fun ExploreCollectionsHub(
             countryProgress = progress
             readCache.save(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer(), progress)
         }.onFailure { setsError = it }
-        cancellableRunCatching { api.listTopSights() }.onSuccess { list ->
-            val sorted = list.sortedBy(SightCatalogItemDto::rank)
-            sights = sorted
-            readCache.save(OfflineReadCache.KEY_TOP_SIGHTS, ListSerializer(SightCatalogItemDto.serializer()), sorted)
-        }.onFailure { setsError = it }
+        if (!OfflineMode.disconnected.value) {
+            val attempt = readCache.beginPrivateRead(sightsKey)
+            val stamp = readCache.privateReadRevocations.value
+            val result = cancellableRunCatching { api.listTopSights() }
+            kotlinx.coroutines.currentCoroutineContext().ensureActive()
+            fun current() = readCache.currentPrivateRead(sightsKey, attempt) &&
+                stamp.currentFor(readCache.privateReadRevocations.value, sightsKey)
+            if (current()) {
+                result.getOrNull()?.let { list ->
+                    val sorted = list.sortedBy(SightCatalogItemDto::rank)
+                    if (readCache.grantTopSights(attempt, sorted) && current()) sights = sorted
+                }
+                if (isAuthoritativeDenial(result.exceptionOrNull())) {
+                    sights = emptyList()
+                    readCache.resolvePrivateRead(sightsKey, attempt, false, listOf(sightsKey))
+                }
+                result.exceptionOrNull()?.let { setsError = it }
+            }
+        }
         setsSettled = true
     }
 
@@ -647,6 +668,13 @@ internal fun ExploreCollectionsHub(
         )
 
         ExploreSectionHeader(strings.text(UiTextWorld.COUNTRY_LOG), "explore-section-countries", countriesInView)
+        androidx.compose.material3.OutlinedButton(
+            onClick = {
+                focusManager.clearFocus(force = true)
+                onCountryMemories()
+            },
+            modifier = Modifier.fillMaxWidth().testTag("country-memories-open")
+        ) { Text(strings.text(io.tripventory.compose.UiTextCountryHistory.TAB)) }
         var airportLayerOn by remember(accountNamespace) { mutableStateOf(false) }
         var airportMarkedKeys by remember(accountNamespace) { mutableStateOf(emptySet<String>()) }
         AirportContactsShelf(
