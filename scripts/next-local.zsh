@@ -1358,7 +1358,7 @@ conditional_procedure() {
 }
 
 prompt="Execute only $ticket ($tier). Launcher verified PR #$claim_pr and already claimed on $branch; never select or claim again. TV IDs: mkordas/tripventory docs/implementation/NEXT_BACKLOG.md only."
-prompt_section 'Start' 'Read AGENTS.md and relevant .agents/skills/next/SKILL.md once; no duplicate waits. Check scope, dependencies, acceptance. Complete authorized independent work first. Ask securely for the smallest concrete missing owner decision or evidence. Blocked acceptance/release gates PENDING. No waivers, fabricated evidence or credential requests.'
+prompt_section 'Start' 'Read AGENTS.md and relevant .agents/skills/next/SKILL.md once; no duplicate waits. Check scope, dependencies, acceptance. Complete authorized independent work first. Ask securely for the smallest concrete missing owner decision or evidence. Blocked acceptance/release gates PENDING. No waivers; never invent evidence or request credentials.'
 if is_research_route && [[ -f "$selection/packet.md" ]] &&
     grep -Eq '^[[:space:]]*- \*\*Run:\*\*[[:space:]]*place-rating[[:space:]]*(·|$)' "$selection/packet.md"; then
   prompt_section 'Place rating' 'What can a well-prepared traveller actually experience here, and what makes it better or worse than a close alternative? Follow docs/research/top-1000/RATING_GUIDE.md and its same-subject anchors. Resolve inherited ticket rules (e.g. TV-1101 for attraction batches) using your own manifest and output path.
