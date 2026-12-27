@@ -91,7 +91,6 @@ internal fun BoardingPassPanel(
                 onChange = session::update,
                 onContinue = { act { session.takeCsv(stage.review, today)?.let(onReview) } },
                 onDiscard = { act(session::discard) },
-                onAddFlight = onAddFlight?.let { add -> { act(add) } },
             )
             PassStage.Reading -> {
                 ImportHeading(StatIcons.FlightTakeoff, strings.text(BoardingPassText.TITLE))
@@ -131,7 +130,7 @@ internal fun BoardingPassPanel(
 }
 
 @Composable
-internal fun ManualFlightButton(onClick: () -> Unit) {
+private fun ManualFlightButton(onClick: () -> Unit) {
     TextButton(onClick, Modifier.heightIn(min = 48.dp).testTag("boarding-pass-manual")) {
         Text(LocalUiStrings.current.text(UiTextImportCleanup.ROUTE_PASTE_PROSE_NOTE))
     }

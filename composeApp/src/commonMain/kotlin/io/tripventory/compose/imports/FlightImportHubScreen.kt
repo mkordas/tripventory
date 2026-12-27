@@ -3,6 +3,7 @@ package io.tripventory.compose.imports
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.runtime.key
 import io.tripventory.compose.imports.boardingpass.BoardingPassImportSection
+import io.tripventory.compose.imports.ocr.BoardingPassAdapter
 import io.tripventory.compose.imports.ocr.productionBoardingPassAdapter
 import io.tripventory.compose.csvPageWindow
 import io.tripventory.compose.isDateOnlyCsvRow
@@ -104,6 +105,22 @@ fun FlightImportHubScreen(
     onFlightChanged: (() -> Unit)? = null,
     discoveryNavigation: io.tripventory.compose.DiscoveryNavigation? = null,
     funnelTelemetry: FunnelTelemetryController? = null,
+) = FlightImportHub(
+    api, accountNamespace, flightApi, airports, onOpenFlight, onFlightChanged, discoveryNavigation, funnelTelemetry, productionBoardingPassAdapter,
+)
+
+/** Everything below belongs to one signed-in account and is dropped when it changes. Tests supply [boardingPassAdapter]. */
+@Composable
+internal fun FlightImportHub(
+    api: TravelDataApi,
+    accountNamespace: String,
+    flightApi: FlightApi?,
+    airports: Map<String, AirportSnapshotEntryDto>,
+    onOpenFlight: ((String) -> Unit)?,
+    onFlightChanged: (() -> Unit)?,
+    discoveryNavigation: io.tripventory.compose.DiscoveryNavigation?,
+    funnelTelemetry: FunnelTelemetryController?,
+    boardingPassAdapter: BoardingPassAdapter?,
 ) = key(accountNamespace, api) {
     val lifetime = rememberCoroutineScope()
     val strings = LocalUiStrings.current
@@ -136,7 +153,7 @@ fun FlightImportHubScreen(
         ImportFileBanner(activeTab == FlightImportSourceTab.CSV, pickFile, recovery.pending == null)
         pickError?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
         BoardingPassImportSection(
-            adapter = productionBoardingPassAdapter,
+            adapter = boardingPassAdapter,
             airports = airports,
             enabled = recovery.pending == null,
             onReview = { csv ->

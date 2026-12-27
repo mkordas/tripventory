@@ -1,6 +1,7 @@
 package io.tripventory.compose.imports.boardingpass
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -40,8 +41,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
@@ -58,6 +63,7 @@ import io.tripventory.compose.UiTextDiscovery
 import io.tripventory.compose.UiTextImportCleanup
 import io.tripventory.compose.explore.parseIsoDate
 import io.tripventory.compose.imports.ImportHeading
+import io.tripventory.compose.offline.UiTextOffline
 import io.tripventory.shared.api.AirportSnapshotEntryDto
 import io.tripventory.shared.domain.bcbp.PassengerHint
 import kotlinx.datetime.LocalDate
@@ -71,19 +77,20 @@ internal fun BoardingPassReviewCard(
     onChange: ((PassReview) -> PassReview) -> Unit,
     onContinue: () -> Unit,
     onDiscard: () -> Unit,
-    onAddFlight: (() -> Unit)?,
-) {
+) = BoxWithConstraints(Modifier.fillMaxWidth().testTag("boarding-pass-review")) {
     val strings = LocalUiStrings.current
-    Column(Modifier.fillMaxWidth().testTag("boarding-pass-review"), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+    val scaled = maxWidth / LocalDensity.current.fontScale.coerceAtLeast(1f)
+    val columns = when { scaled >= 600.dp -> 3; scaled >= 280.dp -> 2; else -> 1 }
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Column(Modifier.semantics { heading() }) {
+            Box(Modifier.semantics(mergeDescendants = true) { heading(); liveRegion = LiveRegionMode.Polite }) {
                 ImportHeading(StatIcons.FlightTakeoff, strings.text(BoardingPassText.REVIEW_TITLE))
             }
             Note(strings.text(BoardingPassText.REVIEW_HINT))
         }
         review.legs.indices.forEach { index ->
             if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-            PassLegEditor(review, index, airports, today, onChange, onAddFlight)
+            PassLegEditor(review, index, airports, today, columns, onChange)
         }
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -99,19 +106,29 @@ internal fun BoardingPassReviewCard(
         if (review.legs.size > 1) Note(strings.text(BoardingPassText.UNTICKED))
         Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Note(strings.text(BoardingPassText.CONTINUE_HINT))
-            Button(
-                onContinue, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("boarding-pass-continue"),
-                enabled = enabled && review.canContinue(today), shape = MaterialTheme.shapes.small,
-            ) { Text(strings.text(BoardingPassText.CONTINUE), textAlign = TextAlign.Center) }
-            OutlinedButton(
-                onDiscard, Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("boarding-pass-discard"),
-                shape = MaterialTheme.shapes.small,
-            ) { Text(strings.text(UiTextDiscovery.PROPOSAL_PASSENGER_NO)) }
+            val next: @Composable (Modifier) -> Unit = { modifier ->
+                Button(
+                    onContinue, modifier.heightIn(min = 48.dp).testTag("boarding-pass-continue"),
+                    enabled = enabled && review.canContinue(today), shape = MaterialTheme.shapes.small,
+                ) { Text(strings.text(BoardingPassText.CONTINUE), textAlign = TextAlign.Center) }
+            }
+            val discard: @Composable (Modifier) -> Unit = { modifier ->
+                OutlinedButton(
+                    onDiscard, modifier.heightIn(min = 48.dp).testTag("boarding-pass-discard"), shape = MaterialTheme.shapes.small,
+                ) { Text(strings.text(UiTextOffline.DISCARD), textAlign = TextAlign.Center) }
+            }
+            if (columns == 3) Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                next(Modifier)
+                discard(Modifier)
+            } else {
+                next(Modifier.fillMaxWidth())
+                discard(Modifier.fillMaxWidth())
+            }
         }
     }
 }
 
-private val WIDE = 600.dp
+private val UNFINISHED = setOf(PassProblem.READINGS_DIFFER, PassProblem.ROUTE_MISSING, PassProblem.DATE_MISSING)
 
 private enum class PassEdit { ORIGIN, DESTINATION, FLIGHT }
 
@@ -121,8 +138,8 @@ private fun PassLegEditor(
     index: Int,
     airports: Map<String, AirportSnapshotEntryDto>,
     today: LocalDate,
+    columns: Int,
     onChange: ((PassReview) -> PassReview) -> Unit,
-    onAddFlight: (() -> Unit)?,
 ) {
     val strings = LocalUiStrings.current
     val focus = LocalFocusManager.current
@@ -153,19 +170,16 @@ private fun PassLegEditor(
                 toggle(PassEdit.FLIGHT)
             }
         }
-        BoxWithConstraints(Modifier.fillMaxWidth()) {
-            val scaled = maxWidth / LocalDensity.current.fontScale.coerceAtLeast(1f)
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (scaled >= 280.dp) Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    from(Modifier.weight(1f).fillMaxHeight())
-                    to(Modifier.weight(1f).fillMaxHeight())
-                    if (scaled >= WIDE) number(Modifier.weight(1f).fillMaxHeight())
-                } else {
-                    from(Modifier.fillMaxWidth())
-                    to(Modifier.fillMaxWidth())
-                }
-                if (scaled < WIDE) number(Modifier.fillMaxWidth())
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (columns > 1) Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                from(Modifier.weight(1f).fillMaxHeight())
+                to(Modifier.weight(1f).fillMaxHeight())
+                if (columns == 3) number(Modifier.weight(1f).fillMaxHeight())
+            } else {
+                from(Modifier.fillMaxWidth())
+                to(Modifier.fillMaxWidth())
             }
+            if (columns < 3) number(Modifier.fillMaxWidth())
         }
         FieldEditor(strings.text(UiTextDiscovery.PROPOSAL_FROM), leg.origin, "$tag-from", editing == PassEdit.ORIGIN, 3, { it in 'A'..'Z' },
             { editing = null }) { value -> edit { it.copy(origin = it.origin.set(value?.takeIf { code -> code.length == 3 })) } }
@@ -176,17 +190,17 @@ private fun PassLegEditor(
             { it in 'A'..'Z' || it in '0'..'9' }, { editing = null }) { value -> edit { it.copy(flight = it.flight.set(value)) } }
         if (PassProblem.NUMBER_INVALID in problems) Problem(strings.text(UiTextImportCleanup.INVALID_FLIGHT_NUMBER), "$tag-number")
 
-        PassDate(review, index, problems, today, tag, ::edit)
-        if (PassProblem.DATE_IN_FUTURE in problems) {
-            Problem(strings.text(UiTextImportCleanup.FUTURE_DATE_ONLY), "$tag-future")
-            if (onAddFlight != null) ManualFlightButton(onAddFlight)
-        }
+        PassDate(review, index, problems, today, columns == 3, tag, ::edit)
+        // Explains the manual route without a button: leaving this screen would discard the other flights.
+        if (PassProblem.DATE_IN_FUTURE in problems) Problem(strings.text(UiTextImportCleanup.FUTURE_DATE_ONLY), "$tag-future")
         review.duplicateOf(index)?.let { Warning(strings.text(BoardingPassText.DUPLICATE, it + 1), "$tag-duplicate") }
         Column {
-            Tick(strings.text(BoardingPassText.FLOWN), leg.flown, problems.isEmpty(), "$tag-flown") { flown ->
+            val flownText = strings.text(BoardingPassText.FLOWN)
+            val spoken = if (review.legs.size > 1) "${strings.text(BoardingPassText.LEG, index + 1, review.legs.size)}: $flownText" else flownText
+            Tick(flownText, leg.flown, problems.isEmpty(), "$tag-flown", spoken) { flown ->
                 onChange { it.setFlown(index, flown, today) }
             }
-            if (problems.isNotEmpty()) Note(strings.text(BoardingPassText.INCOMPLETE))
+            if (problems.any { it in UNFINISHED }) Note(strings.text(BoardingPassText.INCOMPLETE))
         }
     }
 }
@@ -194,12 +208,26 @@ private fun PassLegEditor(
 /** The pass prints a day of the year only. The year is always asked for and never guessed. */
 @Composable
 private fun PassDate(
-    review: PassReview, index: Int, problems: List<PassProblem>, today: LocalDate, tag: String, edit: ((PassLeg) -> PassLeg) -> Unit,
+    review: PassReview, index: Int, problems: List<PassProblem>, today: LocalDate, wide: Boolean, tag: String,
+    edit: ((PassLeg) -> PassLeg) -> Unit,
 ) {
     val strings = LocalUiStrings.current
     val focus = LocalFocusManager.current
     val leg = review.legs[index]
     val day = leg.ordinal.value
+    val yearField: @Composable (Modifier) -> Unit = { modifier ->
+        StepYearField(
+            leg.year?.toString().orEmpty(), { value -> edit { it.copy(year = value.toIntOrNull()) } },
+            strings.text(BoardingPassText.YEAR), "$tag-year", modifier,
+        )
+    }
+    val dateField: @Composable (Modifier) -> Unit = { modifier ->
+        StepDateField(
+            leg.pickedDate?.toString().orEmpty(),
+            { value -> edit { it.copy(pickedDate = parseIsoDate(value), year = null) } },
+            strings.text(if (day == null) UiTextDiscovery.PROPOSAL_DATE else BoardingPassText.OTHER_DATE), "$tag-date", modifier,
+        )
+    }
     if (leg.pickedDate == null) {
         if (leg.ordinal.conflict) {
             Warning(strings.text(BoardingPassText.CONFLICT), "$tag-day-conflict")
@@ -210,10 +238,10 @@ private fun PassDate(
                 Text(strings.text(BoardingPassText.NO_YEAR, day), style = MaterialTheme.typography.bodyMedium)
                 leg.ordinal.chosen?.let { Source(it.source) }
             }
-            StepYearField(
-                leg.year?.toString().orEmpty(), { value -> edit { it.copy(year = value.toIntOrNull()) } },
-                strings.text(BoardingPassText.YEAR), "$tag-year",
-            )
+            if (wide) Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                yearField(Modifier.weight(1f))
+                dateField(Modifier.weight(1f))
+            } else yearField(Modifier)
             if (PassProblem.DAY_NOT_IN_YEAR in problems) Problem(strings.text(BoardingPassText.DAY_INVALID, day, leg.year), "$tag-day-invalid")
         }
         leg.date?.let { Text(strings.date(it.toString()), Modifier.testTag("$tag-date-resolved"), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold) }
@@ -230,11 +258,7 @@ private fun PassDate(
         }
         if (day == null && !leg.ordinal.conflict && leg.ordinal.readings.isEmpty()) Note(strings.text(BoardingPassText.NOT_ON_PASS))
     }
-    StepDateField(
-        leg.pickedDate?.toString().orEmpty(),
-        { value -> edit { it.copy(pickedDate = parseIsoDate(value), year = null) } },
-        strings.text(if (day == null) UiTextDiscovery.PROPOSAL_DATE else BoardingPassText.OTHER_DATE), "$tag-date",
-    )
+    if (!wide || day == null || leg.pickedDate != null) dateField(if (wide) Modifier.fillMaxWidth(0.5f) else Modifier)
     if (leg.pickedDate != null) Source(PassSource.USER)
     if (review.datedBeforePrevious(index)) Warning(strings.text(BoardingPassText.ORDER), "$tag-order")
 }
@@ -246,13 +270,13 @@ private fun FieldTile(
 ) {
     val colors = MaterialTheme.colorScheme
     Surface(
-        onClick, modifier.testTag(tag), shape = MaterialTheme.shapes.medium,
+        onClick, modifier.testTag(tag).semantics { role = Role.Button }, shape = MaterialTheme.shapes.medium,
         color = if (open) colors.secondaryContainer else colors.surfaceContainerHigh,
     ) {
         Column(Modifier.heightIn(min = 48.dp).padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(label, Modifier.weight(1f), style = MaterialTheme.typography.labelMedium, color = colors.onSurfaceVariant)
-                Icon(Icons.Default.Edit, null, Modifier.size(16.dp), colors.primary)
+                Icon(Icons.Default.Edit, LocalUiStrings.current.text(UiText.EDIT), Modifier.size(16.dp), colors.primary)
             }
             Text(field.value ?: if (field.conflict) "?" else "–", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
             place?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
@@ -311,7 +335,7 @@ private fun <T : Any> Readings(field: PassField<T>, tag: String, show: (T) -> St
 }
 
 @Composable
-private fun Tick(label: String, checked: Boolean, enabled: Boolean, tag: String, onChecked: (Boolean) -> Unit) {
+private fun Tick(label: String, checked: Boolean, enabled: Boolean, tag: String, spoken: String = label, onChecked: (Boolean) -> Unit) {
     val focus = LocalFocusManager.current
     Row(
         Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag(tag).clip(MaterialTheme.shapes.small)
@@ -320,7 +344,7 @@ private fun Tick(label: String, checked: Boolean, enabled: Boolean, tag: String,
     ) {
         Checkbox(checked, onCheckedChange = null, enabled = enabled)
         Text(
-            label, Modifier.weight(1f), style = MaterialTheme.typography.bodyLarge,
+            label, Modifier.weight(1f).semantics { contentDescription = spoken }, style = MaterialTheme.typography.bodyLarge,
             color = if (enabled) Color.Unspecified else MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
@@ -338,7 +362,7 @@ private fun Source(source: PassSource) {
 }
 
 @Composable
-private fun Note(text: String, tag: String? = null) = Message(text, MaterialTheme.colorScheme.onSurfaceVariant, tag)
+private fun Note(text: String, tag: String? = null) = Message(text, MaterialTheme.colorScheme.onSurfaceVariant, tag, announce = false)
 
 @Composable
 private fun Warning(text: String, tag: String) = Message(text, TripventorySemanticColors.warning, tag)
@@ -347,6 +371,7 @@ private fun Warning(text: String, tag: String) = Message(text, TripventorySemant
 private fun Problem(text: String, tag: String) = Message(text, MaterialTheme.colorScheme.error, tag)
 
 @Composable
-private fun Message(text: String, color: Color, tag: String?) {
-    Text(text, if (tag == null) Modifier else Modifier.testTag(tag), color = color, style = MaterialTheme.typography.bodySmall)
+private fun Message(text: String, color: Color, tag: String?, announce: Boolean = true) {
+    val tagged = if (tag == null) Modifier else Modifier.testTag(tag)
+    Text(text, if (announce) tagged.semantics { liveRegion = LiveRegionMode.Polite } else tagged, color = color, style = MaterialTheme.typography.bodySmall)
 }

@@ -110,7 +110,8 @@ class BoardingPassImportSessionTest {
         signedIn = false
         fake.scan.barcode(io.tripventory.compose.imports.ocr.Region(0.1, 0.1, 0.4, 0.4), coded)
         fake.scan.stopped()
-        assertFalse(session.stage is PassStage.Review)
+        session.foreground()
+        assertEquals(PassStage.Idle, session.stage)
         signedIn = true
     }
 

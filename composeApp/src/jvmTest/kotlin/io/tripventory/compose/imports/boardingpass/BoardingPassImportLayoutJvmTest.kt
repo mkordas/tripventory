@@ -26,9 +26,11 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
+import io.tripventory.compose.TravelDataApi
 import io.tripventory.compose.TripventoryTheme
 import io.tripventory.compose.UiLanguages
 import io.tripventory.compose.UiStrings
+import io.tripventory.compose.imports.FlightImportHub
 import io.tripventory.compose.imports.ocr.BoardingPassAdapter
 import io.tripventory.compose.motion.LocalMotionForegroundState
 import io.tripventory.compose.motion.MotionForegroundState
@@ -37,6 +39,7 @@ import io.tripventory.shared.domain.bcbp.PassFields
 import io.tripventory.shared.domain.bcbp.PassengerHint
 import org.jetbrains.skia.EncodedImageFormat
 import java.io.File
+import java.lang.reflect.Proxy
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -55,21 +58,23 @@ class BoardingPassImportLayoutJvmTest {
     private val airports = listOf(airport("KRK", "Kraków"), airport("WAW", "Warszawa"), airport("LIS", "Lisboa")).associateBy { it.iataCode }
 
     private inner class Screen(
-        adapter: BoardingPassAdapter?, code: String = "en", private val width: Int = 390, height: Int = 2600, font: Float = 1f, scale: Float = 1f,
+        adapter: BoardingPassAdapter?, code: String = "en", private val width: Int = 390, height: Int = 2600, font: Float = 1f,
+        private val hub: TravelDataApi? = null,
     ) : AutoCloseable {
         val lifecycle = MotionForegroundState(true)
         val strings = UiStrings(UiLanguages.fromTag(code))
         var shown by mutableStateOf(true)
         var csv: String? = null
         var manual = 0
-        private val pixels = (width * scale).toInt()
+        var account by mutableStateOf("synthetic-a")
         private var time = 0L
-        private val scene = ImageComposeScene(pixels, (height * scale).toInt(), Density(scale, font)) {
+        private val scene = ImageComposeScene(width, height, Density(1f, font)) {
             TripventoryTheme {
                 CompositionLocalProvider(LocalUiStrings provides strings, LocalMotionForegroundState provides lifecycle) {
                     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                         Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp)) {
-                            if (shown) BoardingPassImportSection(adapter, airports, true, { csv = it }, { manual++ })
+                            if (hub != null) FlightImportHub(hub, account, null, airports, null, null, null, null, adapter)
+                            else if (shown) BoardingPassImportSection(adapter, airports, true, { csv = it }, { manual++ })
                         }
                     }
                 }
@@ -102,9 +107,9 @@ class BoardingPassImportLayoutJvmTest {
                 node.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(layouts)
                 val clickable = node.config.getOrNull(SemanticsActions.OnClick) != null
                 if (clickable) {
-                    assertTrue(node.boundsInRoot.left >= 0f && node.boundsInRoot.right <= pixels, "$name: outside the screen ${node.config}")
+                    assertTrue(node.boundsInRoot.left >= 0f && node.boundsInRoot.right <= width, "$name: outside the screen ${node.config}")
                     if (node.config.getOrNull(SemanticsProperties.TestTag)?.startsWith("boarding-pass") == true)
-                        assertTrue(node.touchBoundsInRoot.height >= 48f * pixels / width - 1f, "$name: small target ${node.config}")
+                        assertTrue(node.touchBoundsInRoot.height >= 47f, "$name: small target ${node.config}")
                 }
             }
             assertTrue(layouts.isNotEmpty(), name)
@@ -168,14 +173,14 @@ class BoardingPassImportLayoutJvmTest {
         Screen(fake).use { screen ->
             screen.tap("boarding-pass-choose")
             assertTrue(fake.choosePhoto())
-            screen.lifecycle.update(false); screen.settle()
+            // Both changes land before the next frame, so a plain "is it in front" check would miss them.
+            screen.lifecycle.update(false); screen.lifecycle.update(true); screen.settle()
             assertTrue("cancel" in fake.events)
             assertNotNull(screen.find("boarding-pass-error"))
             screen.check("stopped-phone")
             screen.tap("boarding-pass-manual")
             assertEquals(1, screen.manual)
             fake.scan.stopped()
-            screen.lifecycle.update(true); screen.settle()
             screen.tap("boarding-pass-choose")
             fake.finish(barcode(PassFields("KRK", "WAW")))
             screen.settle()
@@ -186,6 +191,59 @@ class BoardingPassImportLayoutJvmTest {
             assertNotNull(screen.find("boarding-pass-choose"))
         }
     }
+
+    @Test
+    fun importScreenSendsConfirmedRowsToThePreviewOnly() {
+        val fake = FakeCapture()
+        val calls = mutableListOf<Pair<String, Any?>>()
+        Screen(fake, hub = recordingApi(calls)).use { screen ->
+            screen.confirmOneFlight(fake)
+            assertTrue(calls.isEmpty(), "Nothing leaves the device before the user continues: $calls")
+            screen.tap("boarding-pass-continue")
+            assertEquals(listOf<Pair<String, Any?>>("previewFlightCsv" to "Date,From,To,Flight_Number\n2025-03-14,KRK,WAW,LO3912\n"), calls)
+            assertNotNull(screen.find("boarding-pass-choose"))
+        }
+    }
+
+    @Test
+    fun accountSwitchOnTheImportScreenDropsReviewAndCapture() {
+        val fake = FakeCapture()
+        val calls = mutableListOf<Pair<String, Any?>>()
+        Screen(fake, hub = recordingApi(calls)).use { screen ->
+            screen.confirmOneFlight(fake)
+            screen.account = "synthetic-b"; screen.settle()
+            assertNull(screen.find("boarding-pass-review"))
+            screen.tap("boarding-pass-choose")
+            assertTrue(fake.choosePhoto())
+            screen.account = "synthetic-a"; screen.settle()
+            assertEquals("cancel", fake.events.last())
+            fake.scan.stopped(); screen.settle()
+            assertNull(screen.find("boarding-pass-review"))
+            assertNotNull(screen.find("boarding-pass-choose"))
+            assertTrue(calls.isEmpty(), "$calls")
+        }
+    }
+
+    private fun Screen.confirmOneFlight(fake: FakeCapture) {
+        tap("boarding-pass-choose")
+        fake.finish(barcode(PassFields("KRK", "WAW", "LO3912", 73)))
+        settle()
+        year(0, 2025)
+        tap("boarding-pass-leg-0-flown")
+        tap("boarding-pass-passenger")
+        assertTrue(enabled("boarding-pass-continue"))
+    }
+
+    /** Records every call and fails it, as an offline server would. */
+    private fun recordingApi(calls: MutableList<Pair<String, Any?>>): TravelDataApi =
+        Proxy.newProxyInstance(TravelDataApi::class.java.classLoader, arrayOf(TravelDataApi::class.java)) { proxy, method, args ->
+            when (method.name) {
+                "equals" -> proxy === args?.singleOrNull()
+                "hashCode" -> System.identityHashCode(proxy)
+                "toString" -> "RecordingApi"
+                else -> { calls += method.name to args?.firstOrNull(); throw IllegalStateException("SYNTH offline") }
+            }
+        } as TravelDataApi
 
     @Test
     fun severalFlightsFitNarrowWideAndDoubleText() {
@@ -204,6 +262,7 @@ class BoardingPassImportLayoutJvmTest {
                     screen.tap("boarding-pass-leg-1-suggested")
                     screen.year(2, 2024)
                     screen.year(3, 2023)
+                    assertNull(screen.find("boarding-pass-manual"), "Leaving would discard the other flights")
                     for (tag in listOf("leg-1-to-unknown", "leg-2-duplicate", "leg-2-order", "leg-3-day-invalid")) assertNotNull(screen.find("boarding-pass-$tag"), tag)
                     assertNotNull(screen.find("boarding-pass-leg-1-date-resolved"))
                     screen.check("several-$name-$code")
