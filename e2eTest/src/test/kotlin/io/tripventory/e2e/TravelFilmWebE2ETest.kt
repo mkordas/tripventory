@@ -53,8 +53,11 @@ class TravelFilmWebE2ETest : WebE2ESupport() {
             assertTrue(preview.height <= requireNotNull(page.viewportSize()).height, "The whole frame must fit the screen")
         }
         tap("travel-film-play")
-        page.locator("#travel-film-counter").filter(Locator.FilterOptions().setHasText(Pattern.compile("0:0[3-7] / 0:08"))).waitFor()
-        tap("travel-film-pause")
+        page.locator("#travel-film-counter").filter(Locator.FilterOptions().setHasText(Pattern.compile("0:0[1-8] / 0:08"))).waitFor()
+        // The film lasts eight seconds, so a slow machine may end it before a click on Pause. A click on the timeline
+        // stops it at the same picture whether it still runs or not.
+        page.locator("#travel-film-scrub").clickComposeInMainList(horizontalFraction = 0.9, browserBottomInset = inset, minimumStableMillis = 180)
+        page.locator("#travel-film-counter").filter(Locator.FilterOptions().setHasText(Pattern.compile("0:0[67] / 0:08"))).waitFor()
         page.locator("#travel-film-play").waitFor()
         page.locator("#travel-film-preview").scrollComposeIntoView(bottomInset = inset)
         capture()
