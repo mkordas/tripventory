@@ -43,8 +43,12 @@ class ApprovedSightScoreSeedsTest {
         assertEquals(entries.size, byResearchId.size)
         assertEquals(entries.size, entries.map { it.subjectId }.toSet().size)
         assertTrue(entries.all { item ->
-            item.reviewedOn == "2026-12-24" &&
-                item.reviewReference == "TV-1034 rating guide v0.4 re-score" &&
+            val expectedReview = if (item.subjectId == "curated:jasna-chopok") {
+                "2026-12-27" to "Jasná – Chopok rating guide v0.4 re-score"
+            } else {
+                "2026-12-24" to "TV-1034 rating guide v0.4 re-score"
+            }
+            (item.reviewedOn to item.reviewReference) == expectedReview &&
                 item.score.methodology == "0.4" &&
                 item.score.rationale.isNotBlank() &&
                 listOf("http", "v0.3", "Scale:", "Exclude ", "Fixed anchor:", "Intrinsic unchanged").none { it in item.score.rationale }

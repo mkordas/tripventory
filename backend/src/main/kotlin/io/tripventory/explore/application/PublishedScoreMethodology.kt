@@ -8,6 +8,7 @@ internal object PublishedScoreMethodology {
         "TV-1034 rating guide v0.4 re-score",
         "TV-1033 current Changi calibration anchor v0.4 (TV-1048)",
         "Owner-approved standalone identity, v0.4 calibration anchor",
+        "Jasná – Chopok rating guide v0.4 re-score",
         -> "0.4"
         else -> SightScoreMethodology.LEGACY
     }
