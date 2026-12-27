@@ -1,6 +1,10 @@
 package io.tripventory.e2e
 
+import com.microsoft.playwright.TimeoutError
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
+import com.microsoft.playwright.options.BoundingBox
+import com.microsoft.playwright.Page
+import kotlin.math.abs
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
@@ -60,16 +64,58 @@ class GmailImportWebE2ETest : WebE2ESupport() {
     private fun frame(last: String, vararg required: String) {
         control(last).scrollComposeIntoView(bottomInset = 12.0, minimumStableMillis = 350L)
         val pane = page.locator("#settings-detail-pane")
-        page.waitForCondition {
-            val area = pane.boundingBox() ?: return@waitForCondition false
+        val tags = (required.toList() + last).distinct()
+        val deadline = System.nanoTime() + 15_000_000_000L
+        var anchor: List<BoundingBox>? = null
+        var stableSince = 0L
+        var diagnostic = "controls unavailable"
+        fun same(a: BoundingBox, b: BoundingBox) =
+            abs(a.x - b.x) < 1 && abs(a.y - b.y) < 1 && abs(a.width - b.width) < 1 && abs(a.height - b.height) < 1
+        while (System.nanoTime() < deadline) {
+            page.evaluate("() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
+            val area = pane.boundingBox() ?: continue
             val viewport = requireNotNull(page.viewportSize())
+            val top = maxOf(0.0, area.y)
             val bottom = minOf(viewport.height - 12.0, area.y + area.height)
-            (required.toList() + last).all {
-                val box = control(it).boundingBox() ?: return@all false
-                box.width > 0 && box.height > 0 && box.y >= maxOf(0.0, area.y) &&
-                    box.y + box.height <= bottom && box.x >= 0 && box.x + box.width <= viewport.width
+            val boxes = tags.mapNotNull { control(it).takeIf { target -> target.count() == 1 }?.boundingBox() }
+            if (boxes.size != tags.size || boxes.any { it.width <= 0 || it.height <= 0 }) {
+                anchor = null
+                continue
+            }
+            val groupTop = boxes.minOf { it.y }
+            val groupBottom = boxes.maxOf { it.y + it.height }
+            diagnostic = "pane=$top..$bottom, group=$groupTop..$groupBottom, tags=$tags"
+            val fits = boxes.all {
+                it.y >= top && it.y + it.height <= bottom && it.x >= 0 && it.x + it.width <= viewport.width
+            }
+            if (fits) {
+                val positions = listOf(area) + boxes
+                if (anchor?.zip(positions)?.all { (a, b) -> same(a, b) } != true) {
+                    anchor = positions
+                    stableSince = System.nanoTime()
+                }
+                if (System.nanoTime() - stableSince >= 350_000_000L) return
+                continue
+            }
+            anchor = null
+            check(groupBottom - groupTop <= bottom - top) { "Settings evidence cannot fit without clipping: $diagnostic" }
+            // The final control can already be visible while the heading is
+            // under the fixed Settings toolbar. Move the entire group, not just
+            // that last control, using the real scroll pane and one wheel step.
+            val delta = ((groupTop + groupBottom) / 2 - (top + bottom) / 2)
+                .coerceIn(-(bottom - top) * 0.6, (bottom - top) * 0.6)
+            page.mouse().move(area.x + 12.0, (top + bottom) / 2)
+            page.mouse().wheel(0.0, delta)
+            val before = boxes.last().y
+            try {
+                page.waitForCondition({
+                    control(last).boundingBox()?.let { abs(it.y - before) >= 1 } == true
+                }, Page.WaitForConditionOptions().setTimeout(650.0))
+            } catch (_: TimeoutError) {
+                // Re-read actual geometry before any next wheel step.
             }
         }
+        error("Settings evidence did not settle with all controls visible: $diagnostic")
     }
 
     // Frame both adjacent controls in the actual Settings pane, then verify their
