@@ -41,6 +41,11 @@ class AppOrchestrationTest {
     }
 
     @Test
+    fun `restoring from trash reloads flights then dashboard then statistics`() {
+        assertEquals(everything, reloadsAfterTrashRestore())
+    }
+
+    @Test
     fun `only Overview loads on open`() {
         assertEquals(listOf(AppLoad.DASHBOARD, AppLoad.STATISTICS), loadsOnOpen(AppDestination.OVERVIEW))
         listOf(AppDestination.FLIGHTS, AppDestination.ROAD_TRIPS, AppDestination.EXPLORE).forEach {
