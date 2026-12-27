@@ -1,11 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:1138": {
-      "owner": "dot-c1941-boarding-overview",
-      "expectedHead": "fb26e4776288d192d075ca29f68faf49ca19600a",
-      "baseHead": "f6810e7f903db758cf60e89588e717e30bcaee89",
-      "leaseUntil": "2026-12-27T18:46:49.878Z"
-    }
-  }
+  "leases": {}
 }
