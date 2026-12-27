@@ -227,7 +227,8 @@ internal fun LiveFlightJourneyScreen(
                     isReplaying = false
                     liveRefreshFailed = false
                     readCache.recordJourneyDenial(flightId, attempt, error)
-                } else if (!isRetryableForOfflineRead(error) && !OfflineMode.disconnected.value) {
+                } else if (!isRetryableForOfflineRead(error) && !isRejectedJourneyTransport(error) &&
+                    !OfflineMode.disconnected.value) {
                     journey = null
                     liveRefreshFailed = false
                 }

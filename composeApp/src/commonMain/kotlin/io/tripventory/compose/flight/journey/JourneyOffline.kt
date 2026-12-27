@@ -37,6 +37,9 @@ import kotlin.time.Instant
 
 private val packs = ListSerializer(FlightJourneyDto.serializer())
 
+/** A browser Fetch rejection can be a typed engine error rather than a Kotlin IOException. */
+internal expect fun isRejectedJourneyTransport(error: Throwable): Boolean
+
 internal fun OfflineReadCache.currentPreparedFlight(): FlightJourneyDto? {
     if (io.tripventory.compose.briefingHistoryWasDenied(this)) return null
     val now = Clock.System.now()
