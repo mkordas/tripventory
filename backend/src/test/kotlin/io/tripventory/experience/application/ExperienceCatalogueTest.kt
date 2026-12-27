@@ -59,12 +59,25 @@ class ExperienceCatalogueTest {
         )
         assertEquals(674L, eiffel.variants.single { it.variantId == "stairs-second-floor" }
             .factors.single { it.code == ExperienceFactorCode.MANY_STAIRS }.measurement?.maximum)
+        assertEquals(
+            setOf(
+                ExperienceVariantLabel.STAIRS_SECOND_FLOOR,
+                ExperienceVariantLabel.SUMMIT_LIFT,
+                ExperienceVariantLabel.STAIRS_THEN_LIFT,
+            ),
+            eiffel.variants.map { it.label }.toSet(),
+        )
+        assertTrue(eiffel.variants.none { variant -> variant.factors.any { it.code == ExperienceFactorCode.ADMISSION_PRICE } })
         val skocjan = requireNotNull(source.buildGuide(UUID.fromString("f1b367c8-b64e-36ad-daa2-088da0a4e92c"), "en", today))
         assertEquals(setOf("standard", "extended"), skocjan.variants.map { it.variantId }.toSet())
         assertEquals(150, skocjan.variants.single { it.variantId == "extended" }.typicalDuration?.minMinutes)
         assertTrue(skocjan.variants.single { it.variantId == "extended" }.factors.any { it.code == ExperienceFactorCode.PHOTO_RESTRICTED })
+        assertNull(skocjan.variants.single { it.variantId == "extended" }
+            .factors.single { it.code == ExperienceFactorCode.MANY_STAIRS }.measurement)
         val matterhorn = requireNotNull(source.buildGuide(UUID.fromString("d6347f0c-a9dc-8e1b-dc49-837ce4a3035e"), "pl", today))
         assertEquals(setOf("viewing", "hoernli-ascent"), matterhorn.variants.map { it.variantId }.toSet())
+        assertTrue(matterhorn.variants.single { it.variantId == "viewing" }.sourceUrls.none { it.contains("gornergrat") })
+        assertTrue(matterhorn.variants.single { it.variantId == "hoernli-ascent" }.factors.none { it.code == ExperienceFactorCode.GUIDE_REQUIRED })
         assertEquals(
             4478L,
             matterhorn.variants.single { it.variantId == "hoernli-ascent" }
@@ -72,6 +85,8 @@ class ExperienceCatalogueTest {
         )
         val trevi = requireNotNull(source.buildGuide(UUID.fromString("4efda03a-e00f-a1c5-67b1-ef8b0f0333be"), "en", today))
         assertEquals(setOf("exterior", "basin"), trevi.variants.map { it.variantId }.toSet())
+        val colosseum = requireNotNull(source.buildGuide(UUID.fromString("a1a0a188-efdc-6a1d-2abe-b9980c45fb1c"), "en", today))
+        assertEquals(setOf("standard", "arena"), colosseum.variants.map { it.variantId }.toSet())
     }
 
     @Test
