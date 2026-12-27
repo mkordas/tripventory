@@ -708,6 +708,8 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
         page.setViewportSize(1440, 1000)
         page.navigate("$webBaseUrl/#/explore")
         var previousQuery: String? = null
+        var previousViewportWidth: Int? = null
+        var previousLayout: List<Double>? = null
         for ((width, height, query) in listOf(
             Triple(1440, 1000, "Sagrada"),
             Triple(390, 844, "Matterhorn"),
@@ -717,8 +719,63 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
         )) {
             page.setViewportSize(width, height)
             val phoneToolbar = page.locator("#explore-phone-toolbar")
-            if (width == 390) assertThat(phoneToolbar).isVisible()
-            if (width == 1440) assertThat(phoneToolbar).hasCount(0)
+            // Compose's accessibility mirror can briefly retain the retired toolbar during resize.
+            // Wait for the actual new layout and exactly one native owner, not a first/nth match.
+            var lastFrame: List<Double>? = null
+            var stableFrames = 0
+            page.waitForCondition({
+                val frame = (page.evaluate("""() => new Promise(resolve => requestAnimationFrame(() => {
+                    const roots = [document], search = [], toolbars = [], lists = [], owners = [], labelled = [];
+                    for (let i = 0; i < roots.length; i++) {
+                        for (const node of roots[i].querySelectorAll('*')) {
+                            if (node.shadowRoot) roots.push(node.shadowRoot);
+                            if (node.id === 'explore-omni-search') search.push(node);
+                            if (node.id === 'explore-phone-toolbar') toolbars.push(node);
+                            if (node.id === 'main-scroll-list') lists.push(node);
+                            if (node instanceof HTMLInputElement && node.getAttribute('aria-label') === 'Search sights and UNESCO places') {
+                                labelled.push(node);
+                                if (!node.disabled && node.getAttribute('aria-hidden') !== 'true') owners.push(node);
+                            }
+                        }
+                    }
+                    const nativeIds = search.filter(node => node instanceof HTMLInputElement);
+                    const result = [nativeIds.length, owners.length, toolbars.length, labelled.length];
+                    const box = node => { const r = node.getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; };
+                    const valid = rect => rect[2] > 0 && rect[3] > 0;
+                    if (innerWidth === $width && innerHeight === $height && search.length === 1 && owners.length === 1
+                        && labelled.length === 1 && search[0] === owners[0] && lists.length === 1 && toolbars.length <= 1) {
+                        const layout = box(lists[0]), editor = box(search[0]);
+                        const toolbar = toolbars.length === 1 ? box(toolbars[0]) : [];
+                        if (valid(layout) && valid(editor) && (!toolbar.length || valid(toolbar))
+                            && editor[0] >= 0 && editor[1] >= 0 && editor[0] + editor[2] <= innerWidth + 1
+                            && editor[1] + editor[3] <= innerHeight + 1) result.push(...layout, ...editor, ...toolbar);
+                    }
+                    resolve(result);
+                }))""") as List<*>).map { (it as Number).toDouble() }
+                assertTrue(frame[0] <= 1 && frame[1] <= 1, "Resize exposed multiple native search owners: $frame")
+                // At 1100 CSS px, the 96dp rail and 40dp list padding leave 964dp, still desktop.
+                val expectedToolbar = if (width == 390) 1.0 else 0.0
+                val geometry = frame.drop(4)
+                val newLayout = geometry.take(4)
+                fun same(a: List<Double>, b: List<Double>): Boolean =
+                    a.size == b.size && a.zip(b).all { (x, y) -> kotlin.math.abs(x - y) < 1.0 }
+                val remeasured = previousViewportWidth == null || previousViewportWidth == width ||
+                    previousLayout?.let { !same(it, newLayout) } == true
+                val settled = geometry.size >= 8 && frame[2] == expectedToolbar && frame[3] == 1.0 && remeasured
+                stableFrames = if (settled && lastFrame?.let { same(it, geometry) } == true) stableFrames + 1 else if (settled) 1 else 0
+                lastFrame = geometry.takeIf { settled }
+                if (stableFrames >= 3) {
+                    previousLayout = newLayout
+                    previousViewportWidth = width
+                    true
+                } else false
+            }, Page.WaitForConditionOptions().setTimeout(5000.0))
+            if (width == 390) {
+                assertThat(phoneToolbar).hasCount(1)
+                assertThat(phoneToolbar).isVisible()
+            }
+            if (width != 390) assertThat(phoneToolbar).hasCount(0)
+            assertThat(page.locator("input[aria-label='Search sights and UNESCO places']")).hasCount(1)
             assertThat(search).hasCount(1)
             assertThat(search).isVisible()
             assertThat(search).isEnabled()
