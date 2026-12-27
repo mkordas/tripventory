@@ -1,5 +1,6 @@
 package io.tripventory.e2e
 
+import com.microsoft.playwright.Page
 import com.microsoft.playwright.Route
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -71,6 +72,32 @@ class OverviewEmptyWebE2ETest : WebE2ESupport() {
         assertThat(flights).hasText(Pattern.compile("^0\\s*Flights flown$"))
         flights.scrollComposeInMainList(verticalInset = 24.0)
         captureEvidence("overview-empty-phone")
+        // The normal heading must return when the first-run hero is dismissed. Use the
+        // shadow-aware locator union so an unmounted lazy header never blocks scrolling.
+        val headerAndList = page.locator("#global-header, #main-scroll-list")
+        val list = page.locator("#main-scroll-list")
+        page.waitForCondition {
+            val visible = headerAndList.evaluateAll(
+                """nodes => {
+                    const headers = nodes.filter(node => node.id === "global-header");
+                    const lists = nodes.filter(node => node.id === "main-scroll-list");
+                    if (headers.length !== 1 || lists.length !== 1) return false;
+                    const header = headers[0].getBoundingClientRect();
+                    const list = lists[0].getBoundingClientRect();
+                    return header.width > 0 && header.height > 0 &&
+                        header.top >= list.top && header.bottom <= list.bottom;
+                }""",
+            ) as Boolean
+            if (visible) true
+            else {
+                val viewport = checkNotNull(list.boundingBox())
+                page.mouse().move(viewport.x + 12.0, viewport.y + viewport.height / 2)
+                page.mouse().wheel(0.0, -viewport.height / 3)
+                false
+            }
+        }
+        assertThat(page.locator("#first-atlas-entry")).hasCount(0)
+        assertThat(page.getByText("Collect the world.", Page.GetByTextOptions().setExact(true))).hasCount(1)
         page.openOverviewDetails()
         assertThat(page.locator("#explore-omni-search")).isVisible()
         page.openOverviewDetails(countries = true)

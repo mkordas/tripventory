@@ -314,6 +314,10 @@ class UnescoWebE2ETest : WebE2ESupport() {
         val captureBounds = requireNotNull(capture.boundingBox())
         assertTrue(captureBounds.height in 47.0..49.0 && captureBounds.width in 47.0..49.0,
             "The phone Overview header should expose a compact 48dp add action")
+        assertThat(page.locator("#first-atlas-entry")).isVisible()
+        assertThat(page.getByText("Collect the world.", Page.GetByTextOptions().setExact(true))).hasCount(1)
+        assertThat(page.locator("#navigation-options")).isVisible()
+        assertThat(page.locator("#unvisited-airports")).hasCount(0)
         if (evidenceRequested("collections-explore-header-phone")) captureEvidence("collections-explore-header-phone")
         val routeBeforeCapture = page.url()
         capture.clickComposeInMainList(minimumStableMillis = 350L)

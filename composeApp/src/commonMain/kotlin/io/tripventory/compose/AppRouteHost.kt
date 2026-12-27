@@ -183,6 +183,7 @@ internal fun AppRouteHost(
     val visitSaveScope = androidx.compose.runtime.key(accountNamespace) { androidx.compose.runtime.rememberCoroutineScope() }
     val albumNavigationMemory = remember(accountNamespace) { io.tripventory.compose.explore.album.AlbumNavigationMemory() }
     val flightToolsFocus = remember(accountNamespace) { FocusRequester() }
+    val airportHistoryAccess = remember(accountNamespace, readCache) { AirportHistoryAccess() }
     var toolsFocusAttached by remember(accountNamespace, route == AppRoute.Flights) { mutableStateOf(false) }
     var firstRecordFocus by remember(accountNamespace, route == AppRoute.Flights) {
         mutableStateOf<FocusRequester?>(null)
@@ -287,7 +288,7 @@ internal fun AppRouteHost(
                                     selected = !isSettings && selectedDestination == destination,
                                     onClick = { navigateTo(destination) },
                                     icon = { AppDestinationIcon(destination) },
-                                    // One line, smaller type and an ellipsis: long names ("Achievements", "Osiągnięcia") must not spill out of the rail.
+                                    // Ellipsize long labels within the rail.
                                     label = { Text(strings.text(destination.labelKey), style = MaterialTheme.typography.labelSmall, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis) },
                                     alwaysShowLabel = true,
                                     modifier = Modifier.testTag("navigation-${destination.name.lowercase()}")
@@ -473,10 +474,12 @@ internal fun AppRouteHost(
             val showFirstAtlasFirst = isOverviewPage &&
                 route != AppRoute.Trash && route !is AppRoute.TravelStory &&
                 io.tripventory.compose.overview.firstAtlasEntryVisible(dashboardState, firstAtlasDismissed)
+            val overviewAirportRankingVisible = !isFirstRunOverview && !showFirstAtlasFirst
             val overviewItemsBeforeWidgets = (if (chrome.showGlobalHeader) 1 else 0) +
                 (if (dashboardOverviewPanelVisible(dashboardState)) 1 else 0) +
                 (if (!isFirstRunOverview) 1 else 0) +
-                (if (!isFirstRunOverview && overviewPrefs.showRarityVaultPreview) 1 else 0)
+                (if (!isFirstRunOverview && overviewPrefs.showRarityVaultPreview) 1 else 0) +
+                (if (overviewAirportRankingVisible) 1 else 0)
             val overviewLedgerDemanded = if (isOverviewPage && route != AppRoute.Trash && route !is AppRoute.TravelStory) {
                 rememberOverviewLedgerDemand(route, mainListState, accountNamespace)
             } else false
@@ -522,7 +525,8 @@ internal fun AppRouteHost(
                             )
                         }
           if (isOverviewPage && route !is AppRoute.TravelStory && !isFirstRunOverview) {
-                            io.tripventory.compose.wrapped.OverviewTitle {
+                            // The first-run hero already presents the tagline, including on deep Overview routes.
+                            if (!showFirstAtlasFirst) io.tripventory.compose.wrapped.OverviewTitle {
                                 if (route != AppRoute.Trash) {
                                     io.tripventory.compose.wrapped.OverviewWorldmark(
                                         api = activeTravelDataApi, readCache = readCache, accountNamespace = accountNamespace, airportCatalogue = airportCatalogue,
@@ -560,7 +564,11 @@ internal fun AppRouteHost(
                         ActivityTrashPage(
                             api = activeTravelDataApi, strings = strings,
                             onBack = { navigate(AppRoute.Overview) },
-                            onRestored = { readCache.remove(OfflineReadCache.KEY_ON_THIS_DAY); controller.launchLoads(listOf(AppLoad.DASHBOARD)) }
+                            onRestored = {
+                                overviewVisitRevision++
+                                readCache.remove(OfflineReadCache.KEY_ON_THIS_DAY)
+                                controller.launchLoads(reloadsAfterTrashRestore())
+                            }
                         )
                     }
                 }
@@ -634,6 +642,12 @@ internal fun AppRouteHost(
                             )
                         }
                     }
+                    if (overviewAirportRankingVisible) unvisitedAirportsItem(
+                        airportCatalogue, readCache, offlineOutbox, strings, overviewRefreshKey, flightHistoryAvailability,
+                        flightHistoryAllowed = briefingAccessAllowed, state.savedFlights, activeTravelDataApi,
+                        accountNamespace, googleAuthProvider, googleAccountState,
+                        onRetryHistory = { controller.launchLoads(listOf(AppLoad.FLIGHTS)) }, historyAccess = airportHistoryAccess,
+                    )
                     if (overviewWidgetsVisible) {
                         overviewPlaceWidgets(route, viewportHeight, overviewLedgerDemanded, placeContent)
                     }
