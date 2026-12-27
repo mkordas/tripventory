@@ -1,0 +1,17 @@
+# Crown Jewels airport edition 1 (TV-1044). Immutable edition ID. English reasons for TV-1098.
+# Gates: pool rarity RARE or rarer; RATED wow >= 800 and total >= 8.00. 14 members; gates not relaxed.
+iata	rarity_tier	wow	total	reason_kind	reason	source
+BRR	MYTHIC	930	9.11	SETTING	Scheduled flights land on a tidal beach runway whose timetable follows the tide; when the windsocks are down the beach reopens to the public.	https://www.hial.co.uk/barra-airport/airport-information-4
+CVU	MYTHIC	830	8.13	SETTING	The aerodrome sits in Vila do Corvo, and the restored windmills stand directly opposite the terminal.	https://www.cestee.com/destination/portugal/corvo/windmills
+DCY	LEGENDARY	860	8.00	SETTING	Daocheng Yading is the world's highest civil airport at 4,411 m above sea level.	https://english.www.gov.cn/news/202304/13/content_WS6437bb70c6d03ffcca6ec3da.html
+GIB	RARE	890	8.79	SETTING	Passengers can walk across Gibraltar Airport's active runway on foot, bicycle or scooter when the crossing is open.	https://www.gibraltarairport.gi/about-us/crossing-runway
+HGL	EPIC	840	8.41	SETTING	Helgoland-Düne has very short runways, and lights warn people walking the dunes of aircraft landing low.	https://www.helgoland.de/adressen/flugplatz-helgoland-duene/
+IXL	RARE	920	8.63	APPROACH	Leh's Himalayan approach sits at 3,256 m, with landings and take-offs kept to a morning window because of afternoon mountain winds.	https://www.airwaysmag.com/legacy-posts/p-192901
+LDH	MYTHIC	930	8.66	HISTORY	Built in 1974 by Australian Army engineers, the island airport replaced the scheduled flying-boat service to Rose Bay in Sydney.	https://www.lhib.nsw.gov.au/infrastructure/airport
+LUA	EPIC	990	9.23	APPROACH	Tenzing-Hillary Airport is the Everest gateway STOL field, with a 527 m runway at 2,846 m inside the Sagarmatha National Park buffer zone.	https://caanepal.gov.np/storage/app/media/airport%20profile%202020%20updated/in%20operation/TENZING-HILLARY-AIRPORT.pdf
+LZY	EPIC	910	8.16	APPROACH	Nyingchi Mainling is a windy plateau airport among high mountains and narrow canyons and relies on RNAV RNP operations.	https://www.icao.int/sites/default/files/APAC/Meetings/2021/2021%20CNS%20SG%2025/3-Working%20Papers/WP24_CHN-AI.12-UAS-based-PAPI-Inspection-Technology-in-China.pdf
+MAU	MYTHIC	920	8.55	SETTING	Maupiti airport sits on Motu Tuanai, and passengers continue to the main village by a council boat shuttle.	https://www.airtahiti.com/en/maupiti
+SAB	EPIC	970	9.27	APPROACH	Saba's 400 m runway is reputed to be the world's shortest commercial strip, with Cove Bay and the Caribbean on either side and a cliff approach.	https://www.sabatourism.com/about-saba/
+SBH	EPIC	990	9.46	APPROACH	Rémy de Haenen Airport is known for short-runway landings between hill and sea; visitors watch from the Collectivité viewpoint above the Col de la Tourmente.	https://www.saintbarth-tourisme.com/travel
+SVJ	EPIC	910	8.30	SETTING	Svolvær Helle is constrained by high mountains on three sides and deep sea at both runway ends, which prevent extending the strip.	https://snl.no/Svolv%C3%A6r_lufthavn,_Helle
+TEX	MYTHIC	910	8.13	SETTING	Telluride Regional Airport sits at 9,070 ft atop Dove Creek Mesa and is the highest-elevation commercial airport in the United States.	https://www.telluride.com/business/telluride-regional-airport-tex/

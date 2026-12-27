@@ -37,4 +37,15 @@ class ManualCityEquivalentTest {
         }
         assertTrue(ManualCityEquivalent.None.canConfirm(false))
     }
+
+    @Test
+    fun onlyManualVisitsCanSkipAnOfflineSuggestion() {
+        val offline = kotlinx.io.IOException("network unavailable")
+        assertEquals(ManualCityEquivalent.None, cityLookupFailure(offline, allowOfflineCity = true))
+        assertEquals(ManualCityEquivalent.Unavailable, cityLookupFailure(offline, allowOfflineCity = false))
+        assertEquals(ManualCityEquivalent.None, cityLookupFailure(io.tripventory.compose.ApiCallException(503, "offline"), true))
+        assertEquals(ManualCityEquivalent.Unavailable, cityLookupFailure(io.tripventory.compose.ApiCallException(403, "denied"), true))
+        assertEquals(ManualCityEquivalent.Unavailable, cityLookupFailure(IllegalStateException("decode fault"), true))
+        assertEquals(ManualCityEquivalent.Unavailable, cityLookupFailure(IllegalArgumentException("invalid response"), true))
+    }
 }
