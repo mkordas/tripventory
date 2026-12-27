@@ -158,7 +158,21 @@ class QueryBudgetPerformanceTest {
         for ((shape, samples) in shapes) {
             println("TRIPVENTORY_ANALYTICS_BUDGET $shape n=${samples.size} p50=${percentile(samples, 0.50)} p95=${p95(samples)} samples=$samples")
         }
-        assertTrue(shapes.values.all { p95(it) < 50.0 }, "Analytics p95 (ms) ${shapes.mapValues { p95(it.value) }}")
+        val withinBudget = shapes.values.all { p95(it) < 50.0 }
+        withPeriodFailureDiagnostics(
+            lifetimeWithinBudget = p95(lifetime) < 50.0,
+            pairedBenchmark = System.getenv("TRIPVENTORY_PAIRED_BENCHMARK") == "true",
+            diagnose = {
+                // Reflection keeps the named paired benchmark compatible with a baseline lacking this method.
+                val diagnostic = type.getMethod("summaryWithPhases", UUID::class.java, periodType,
+                    checkNotNull(Boolean::class.javaPrimitiveType), String::class.java, java.util.function.BiConsumer::class.java)
+                reportPeriodFailurePhases { observer ->
+                    diagnostic.invoke(service, userId, io.tripventory.shared.domain.analytics.AnalyticsPeriod.Lifetime,
+                        false, "UTC", observer)
+                }
+            },
+            assertBudget = { assertTrue(withinBudget, "Analytics p95 (ms) ${shapes.mapValues { p95(it.value) }}") },
+        )
         // The active-membership lookup is bounded by the visited IDs, not the catalogue.
         val plan = jdbc.queryForList("""EXPLAIN (FORMAT TEXT) SELECT DISTINCT cm.geo_entity_id, c.system_code
             FROM collection_member cm JOIN collection c ON c.id = cm.collection_id
@@ -355,5 +369,68 @@ internal fun reportOverviewFailurePhases(
             fun millis(q: Double) = sorted[ceil(sorted.size * q).toInt() - 1] / 1_000_000.0
             emit("$PREFIX shape=${shape.label} phase=$timing n=${sorted.size} p50_ms=${millis(0.50)} p95_ms=${millis(0.95)}")
         }
+    }
+}
+
+
+private const val PERIOD_DIAGNOSTIC_PREFIX = "TRIPVENTORY_PERIOD_FAILURE_DIAGNOSTIC"
+private val PERIOD_DIAGNOSTIC_PHASES = setOf("flight-read", "non-flight-sources", "flight-facts",
+    "country-evidence", "country-metadata", "city-membership", "attraction-membership", "assembly", "summary")
+
+/** After the three original measured shapes, and never during paired comparison. */
+internal fun withPeriodFailureDiagnostics(
+    lifetimeWithinBudget: Boolean,
+    pairedBenchmark: Boolean,
+    diagnose: () -> Unit,
+    assertBudget: () -> Unit,
+    emit: (String) -> Unit = ::println,
+) {
+    if (lifetimeWithinBudget || pairedBenchmark) {
+        assertBudget()
+        return
+    }
+    try {
+        diagnose()
+    } catch (_: Throwable) {
+        emit("$PERIOD_DIAGNOSTIC_PREFIX unavailable")
+    } finally {
+        assertBudget()
+    }
+}
+
+/** Separate warm diagnostic samples, not replacements for the original 100 strict budget samples. */
+internal fun reportPeriodFailurePhases(
+    emit: (String) -> Unit = ::println,
+    probe: (java.util.function.BiConsumer<String, Long>) -> Unit,
+) {
+    val threads = java.lang.management.ManagementFactory.getThreadMXBean()
+    val collectors = java.lang.management.ManagementFactory.getGarbageCollectorMXBeans()
+    val compilation = java.lang.management.ManagementFactory.getCompilationMXBean()
+    fun cpu() = if (threads.isCurrentThreadCpuTimeSupported && threads.isThreadCpuTimeEnabled)
+        threads.currentThreadCpuTime.takeIf { it >= 0L } else null
+    fun gcCount() = collectors.map { it.collectionCount }.takeIf { it.all { value -> value >= 0L } }?.sum()
+    fun gcTime() = collectors.map { it.collectionTime }.takeIf { it.all { value -> value >= 0L } }?.sum()
+    fun jitTime() = compilation?.takeIf { it.isCompilationTimeMonitoringSupported }?.totalCompilationTime
+    fun delta(before: Long?, after: Long?) = if (before == null || after == null || after < before) null else after - before
+    repeat(10) { sample ->
+        val phases = linkedMapOf<String, Long>()
+        val gcBefore = gcCount()
+        val gcTimeBefore = gcTime()
+        val jitBefore = jitTime()
+        val cpuBefore = cpu()
+        val start = System.nanoTime()
+        probe(java.util.function.BiConsumer { phase, duration ->
+            check(phase in PERIOD_DIAGNOSTIC_PHASES && duration >= 0L && phases.put(phase, duration) == null)
+        })
+        val total = System.nanoTime() - start
+        val cpuNanos = delta(cpuBefore, cpu())
+        val gc = delta(gcBefore, gcCount())
+        val gcMillis = delta(gcTimeBefore, gcTime())
+        val jitMillis = delta(jitBefore, jitTime())
+        check(phases.keys == PERIOD_DIAGNOSTIC_PHASES && total >= phases.values.sum())
+        val values = phases.entries.joinToString(" ") { (phase, duration) -> "$phase=${duration / 1_000_000.0}" }
+        emit("$PERIOD_DIAGNOSTIC_PREFIX sample=${sample + 1} total_ms=${total / 1_000_000.0} " +
+            "unattributed_ms=${(total - phases.values.sum()) / 1_000_000.0} thread_cpu_ms=${cpuNanos?.div(1_000_000.0)} " +
+            "process_gc_count=$gc process_gc_ms=$gcMillis process_jit_ms=$jitMillis $values")
     }
 }
