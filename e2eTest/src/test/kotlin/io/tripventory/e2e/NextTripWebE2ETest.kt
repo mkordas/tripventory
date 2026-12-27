@@ -56,8 +56,19 @@ class NextTripWebE2ETest : WebE2ESupport() {
         }
         try {
             page.navigate("$webBaseUrl/#/flights/$flight")
+            // The cold place catalogue remains held; wait for the real, independent
+            // flight header to hydrate before sampling a physical link coordinate.
+            // The shipped LOT artwork loads asynchronously after the name.
+            assertThat(page.locator("#flight-detail-airline")).containsText("LOT Polish Airlines")
+            assertThat(page.locator("#flight-detail-airline-logo")).isVisible()
+            val originCard = page.locator("#airport-card-KRK")
+            val destinationCard = page.locator("#airport-card-CDG")
+            assertThat(originCard).hasAccessibleName(java.util.regex.Pattern.compile(".*Kraków John Paul II International Airport.*"))
+            assertThat(destinationCard).hasAccessibleName(java.util.regex.Pattern.compile(".*Paris Charles de Gaulle Airport.*"))
+            assertThat(originCard).isVisible()
+            assertThat(destinationCard).isVisible()
             val link = page.locator("#next-trip-flight")
-            link.clickComposeInMainList(browserBottomInset = 112.0)
+            link.clickComposeInMainList(browserBottomInset = 112.0, minimumStableMillis = 350L)
             val dialog = page.locator("#next-trip-dialog")
             val close = dialog.locator("#next-trip-close")
             assertThat(page.locator("#next-trip-title")).containsText("CDG")

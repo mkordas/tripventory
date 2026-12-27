@@ -1,0 +1,106 @@
+name: Motion browser qualification
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - '.github/workflows/motion-browser-qualification.yml'
+      - 'e2eTest/src/test/kotlin/io/tripventory/e2e/MotionEncodingProbeWebTest.kt'
+      - 'e2eTest/src/test/resources/motion-encoding-probe/probe.html'
+      - 'composeApp/src/commonMain/kotlin/io/tripventory/compose/motion/web/MotionEncodingQualification.kt'
+permissions:
+  contents: read
+concurrency:
+  group: motion-browser-qualification-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  qualify:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.base.ref == 'main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: true
+      - name: Verify native Google Chrome and exact revision
+        shell: bash
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/tv543-evidence"
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          git rev-parse HEAD > "$RUNNER_TEMP/tv543-evidence/revision.txt"
+          google-chrome --version | tee "$RUNNER_TEMP/tv543-evidence/chrome-version.txt"
+      - name: Real H264 encode and decode probe
+        shell: bash
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+          TRIPVENTORY_E2E_CHROME_CHANNEL: chrome
+          TRIPVENTORY_MOTION_PROBE: '1'
+          TRIPVENTORY_E2E_INCLUDE_TAGS: motion-probe
+          TRIPVENTORY_E2E_SHARD: all
+          TRIPVENTORY_E2E_WORKERS: '1'
+        run: |
+          set -euo pipefail
+          ./gradlew :e2eTest:test --tests '*MotionEncodingProbeWebTest*'
+          test -s e2eTest/build/reports/motion-encoding-probe.json
+          python3 - <<'PY'
+          import json, pathlib, re
+          import xml.etree.ElementTree as ET
+          report = json.loads(pathlib.Path("e2eTest/build/reports/motion-encoding-probe.json").read_text())
+          assert report["networkAttempts"] == []
+          cases = report["cases"]
+          assert len(cases) == 3
+          for case, (width, height) in zip(cases[:2], [(2160, 3840), (2160, 2700)]):
+              assert case["requestedFrames"] == 600 and case["fps"] == 60
+              assert (case["width"], case["height"]) == (width, height)
+              assert case["status"] in {"VERIFIED", "UNSUPPORTED", "INCONCLUSIVE"}
+              if case["status"] == "VERIFIED":
+                  for field in ("encodedFrames", "decodedFrames", "decodedDistinctVisualIds", "decodedDistinctTimestamps"):
+                      assert case[field] == 600
+                  for field in ("cadenceOk", "decodedDimensionsExact", "decodedCadenceExact", "decodedIdentityExact", "decoderConfigExact"):
+                      assert case[field] is True
+                  assert case["dropped"] == case["duplicated"] == 0
+                  assert case["decodedDisplaySizes"] == [f"{width}x{height}"]
+              else:
+                  assert case.get("reason")
+              print(width, height, case["status"])
+          ceiling = cases[2]
+          assert ceiling["requestedFrames"] == 0 and ceiling["fps"] == 60
+          assert (ceiling["width"], ceiling["height"]) == (2160, 3840)
+          assert ceiling["status"] in {"UNSUPPORTED", "INCONCLUSIVE"} and ceiling.get("reason")
+          assert ceiling["encodedFrames"] == ceiling["decodedFrames"] == 0
+          files = list(pathlib.Path("e2eTest/build/test-results/test").glob("TEST-*MotionEncodingProbeWebTest.xml"))
+          assert len(files) == 1
+          root = ET.parse(files[0]).getroot()
+          assert root.attrib["tests"] == "6"
+          assert all(root.attrib.get(key, "0") == "0" for key in ("failures", "errors", "skipped"))
+          stdout = "\\n".join(node.text or "" for node in root.iter("system-out"))
+          verified = any(case["status"] == "VERIFIED" for case in cases[:2])
+          for name, expected in [("cancel", "CANCELLED_CLEAN"), ("repeated-content", "INCONCLUSIVE"), ("wrong-resolution", "INCONCLUSIVE")]:
+              lines = re.findall(r"^TV-543 fixture " + name + r": (.+)$", stdout, re.MULTILINE)
+              assert len(lines) == 1, name
+              outcome = json.loads(lines[0])["cases"][0]
+              assert outcome["status"] in {expected, "UNSUPPORTED"}, (name, outcome["status"])
+              if verified:
+                  assert outcome["status"] == expected, (name, outcome["status"])
+              print(name, outcome["status"])
+          PY
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: tv543-native-browser-qualification-${{ github.event.pull_request.head.sha }}
+          path: |
+            ${{ runner.temp }}/tv543-evidence
+            e2eTest/build/reports/motion-encoding-probe.json
+            e2eTest/build/test-results/test/TEST-*MotionEncodingProbeWebTest.xml
+          if-no-files-found: error
+          retention-days: 7
