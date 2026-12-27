@@ -729,7 +729,7 @@ internal fun AppRouteHost(
                             )
                         }
                         if (selectedAirport == null) marginaliaShelf(marginalia, strings, navigate)
-                        if (selectedAirport == null) item { OfflineAirportCaptureHost(
+                        if (selectedAirport == null) item(key = "flight-tools-offline-capture") { OfflineAirportCaptureHost(
                             airportCatalogue, offlineOutbox, strings, activeFlightApi, funnelTelemetry,
                             syncManualFlight = { id ->
                                 controller.refreshPendingMutations()
