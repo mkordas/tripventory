@@ -1,11 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:1025": {
-      "owner": "dot-f1953-mappa-native",
-      "expectedHead": "05c3fdde58e0202494e1b42caa79717d9715d8bd",
-      "baseHead": "f6810e7f903db758cf60e89588e717e30bcaee89",
-      "leaseUntil": "2026-12-27T18:58:43.511Z"
-    }
-  }
+  "leases": {}
 }
