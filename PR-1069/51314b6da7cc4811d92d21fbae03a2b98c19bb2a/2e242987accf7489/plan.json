@@ -1,7 +1,7 @@
 {
   "pr": 1069,
-  "head": "4240c4331742d0a9b667c13b0753e94157932037",
-  "revision": "4240c4331742d0a9b667c13b0753e94157932037",
+  "head": "51314b6da7cc4811d92d21fbae03a2b98c19bb2a",
+  "revision": "51314b6da7cc4811d92d21fbae03a2b98c19bb2a",
   "spec": "visits",
   "views": [
     "visits-wide",
@@ -24,5 +24,5 @@
     "manual-checkin-equivalent-wide": "desktop",
     "manual-checkin-equivalent-phone": "mobile"
   },
-  "key": "4a08df0bd9002e02"
+  "key": "2e242987accf7489"
 }
