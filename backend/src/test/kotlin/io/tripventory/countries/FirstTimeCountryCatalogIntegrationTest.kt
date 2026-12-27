@@ -23,17 +23,19 @@ import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.test.context.ActiveProfiles
 import org.springframework.test.context.DynamicPropertyRegistry
 import org.springframework.test.context.DynamicPropertySource
+import org.springframework.test.context.TestPropertySource
 import org.testcontainers.junit.jupiter.Testcontainers
 import java.time.LocalDate
 import java.util.UUID
 
 /**
  * First recorded visit stars (`TV-1139`) against one Testcontainers account.
- * Local profile seeds Lisbon and LIS.
+ * The local profile seeds Kraków/KRK; this suite inserts Portugal, Lisbon and LIS.
  */
 @Testcontainers(disabledWithoutDocker = true)
 @SpringBootTest(classes = [TripventoryApplication::class], webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 @ActiveProfiles("local")
+@TestPropertySource(properties = ["tripventory.local.demo-data.enabled=false"])
 class FirstTimeCountryCatalogIntegrationTest {
     @Autowired private lateinit var jdbc: JdbcTemplate
     @Autowired private lateinit var countries: CountryCatalogService
@@ -45,12 +47,80 @@ class FirstTimeCountryCatalogIntegrationTest {
 
     @BeforeEach
     fun resetUser() {
+        seedPortugalLisbon()
         jdbc.update("INSERT INTO app_user(id) VALUES (?) ON CONFLICT (id) DO NOTHING", userId)
         jdbc.update("DELETE FROM road_trip_entry WHERE user_id = ?", userId)
         jdbc.update("DELETE FROM visit_episode WHERE user_id = ?", userId)
         jdbc.update("DELETE FROM flight_activity WHERE user_id = ?", userId)
         jdbc.update("DELETE FROM activity WHERE user_id = ?", userId)
         jdbc.update("DELETE FROM user_country_counting_options WHERE user_id = ?", userId)
+    }
+
+    private fun seedPortugalLisbon() {
+        val portugalId = jdbc.query(
+            "SELECT geo_entity_id FROM territorial_unit_detail WHERE iso_3166_1_alpha2 = 'PT' OR iso_3166_1_alpha3 = 'PRT' LIMIT 1",
+            { rs, _ -> rs.getObject(1, UUID::class.java) },
+        ).firstOrNull() ?: PORTUGAL_ID.also { id ->
+            jdbc.update(
+                "INSERT INTO geo_entity(id, entity_type, canonical_name, lifecycle_status) VALUES (?, 'TERRITORIAL_UNIT', 'Portugal', 'ACTIVE') ON CONFLICT (id) DO NOTHING",
+                id,
+            )
+            jdbc.update(
+                """INSERT INTO territorial_unit_detail(geo_entity_id, unit_kind, iso_3166_1_alpha2, iso_3166_1_alpha3, center_latitude, center_longitude, map_key)
+                   VALUES (?, 'SOVEREIGN_STATE', 'PT', 'PRT', 39.4, -8.2, 'PRT') ON CONFLICT (geo_entity_id) DO NOTHING""",
+                id,
+            )
+            listOf("UN_MEMBER_STATE", "SOVEREIGN_STATE", "ISO_3166_1_ENTITY").forEach { category ->
+                jdbc.update(
+                    "INSERT INTO geo_entity_country_category(geo_entity_id, category_code, source_code) VALUES (?, ?, 'LOCAL_FIXTURE') ON CONFLICT DO NOTHING",
+                    id, category,
+                )
+            }
+        }
+        jdbc.update(
+            "INSERT INTO geo_entity(id, entity_type, canonical_name, lifecycle_status) VALUES (?, 'CITY', 'Lisbon', 'ACTIVE') ON CONFLICT (id) DO NOTHING",
+            LISBON_ID,
+        )
+        jdbc.update(
+            "INSERT INTO city_detail(geo_entity_id, settlement_kind, population) VALUES (?, 'CITY', 545000) ON CONFLICT (geo_entity_id) DO NOTHING",
+            LISBON_ID,
+        )
+        jdbc.update(
+            """INSERT INTO geo_entity_geometry(id, geo_entity_id, geometry_role, geom, source_code)
+               VALUES (?, ?, 'PRIMARY', ST_SetSRID(ST_Point(-9.1393, 38.7223), 4326), 'LOCAL_FIXTURE')
+               ON CONFLICT (id) DO NOTHING""",
+            UUID.nameUUIDFromBytes("LOCAL_FIXTURE:CITY_POINT:$LISBON_ID".toByteArray()),
+            LISBON_ID,
+        )
+        jdbc.update(
+            """INSERT INTO geo_entity_relationship(id, parent_geo_entity_id, child_geo_entity_id, relationship_type, source_code)
+               VALUES (?, ?, ?, 'CONTAINS', 'LOCAL_FIXTURE') ON CONFLICT DO NOTHING""",
+            UUID.nameUUIDFromBytes("LOCAL_FIXTURE:$portugalId:$LISBON_ID".toByteArray()),
+            portugalId,
+            LISBON_ID,
+        )
+        jdbc.update(
+            "INSERT INTO geo_entity(id, entity_type, canonical_name, lifecycle_status) VALUES (?, 'AIRPORT', 'Lisbon Airport', 'ACTIVE') ON CONFLICT (id) DO NOTHING",
+            LIS_AIRPORT_ID,
+        )
+        jdbc.update(
+            """INSERT INTO airport_detail(geo_entity_id, current_iata_code, current_icao_code, city_geo_entity_id, country_geo_entity_id, latitude, longitude, timezone_id)
+               VALUES (?, 'LIS', 'LPPT', ?, ?, 38.7742, -9.1342, 'Europe/Lisbon')
+               ON CONFLICT (geo_entity_id) DO UPDATE SET timezone_id = COALESCE(airport_detail.timezone_id, EXCLUDED.timezone_id)""",
+            LIS_AIRPORT_ID,
+            LISBON_ID,
+            portugalId,
+        )
+        jdbc.update(
+            "INSERT INTO geo_entity_identifier(id, geo_entity_id, identifier_type, identifier_value, source_code) VALUES (?, ?, 'IATA', 'LIS', 'LOCAL_FIXTURE') ON CONFLICT (id) DO NOTHING",
+            UUID.nameUUIDFromBytes("$LIS_AIRPORT_ID:IATA".toByteArray()),
+            LIS_AIRPORT_ID,
+        )
+        jdbc.update(
+            "INSERT INTO geo_entity_identifier(id, geo_entity_id, identifier_type, identifier_value, source_code) VALUES (?, ?, 'ICAO', 'LPPT', 'LOCAL_FIXTURE') ON CONFLICT (id) DO NOTHING",
+            UUID.nameUUIDFromBytes("$LIS_AIRPORT_ID:ICAO".toByteArray()),
+            LIS_AIRPORT_ID,
+        )
     }
 
     @Test
@@ -138,6 +208,10 @@ class FirstTimeCountryCatalogIntegrationTest {
             ?: error("Missing city $name")
 
     companion object {
+        private val PORTUGAL_ID: UUID = UUID.nameUUIDFromBytes("LOCAL_FIXTURE:COUNTRY:PT".toByteArray())
+        private val LISBON_ID: UUID = UUID.fromString("20000000-0000-4000-8000-000000000010")
+        private val LIS_AIRPORT_ID: UUID = UUID.fromString("30000000-0000-4000-8000-000000000010")
+
         @JvmStatic
         @DynamicPropertySource
         fun registerDatabase(registry: DynamicPropertyRegistry) {
