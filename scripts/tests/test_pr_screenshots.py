@@ -543,7 +543,10 @@ class ScreenshotSelectionTest(unittest.TestCase):
         )
         self.assertEqual(resolve(all_views + all_views), all_owners)
         logbook = resolve([name for name, _ in screens.VIEWS["logbook"]])
-        self.assertEqual(len(logbook), 4)
+        self.assertEqual(len(logbook), 5)
+        self.assertEqual(resolve(["logbook-memory-wide", "logbook-memory-phone"]), [
+            "io.tripventory.e2e.LogbookWebE2ETest.private list entries can be edited and explicitly erased",
+        ])
         self.assertEqual(resolve(["logbook-selection-phone", "logbook-selection-wide"]), [
             "io.tripventory.e2e.LogbookWebE2ETest.wrap up and quick capture remain usable on the phone",
             "io.tripventory.e2e.LogbookWebE2ETest.real history and anniversary endpoints render on the logbook",
