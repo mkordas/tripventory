@@ -462,10 +462,13 @@ class OverviewWebE2ETest : WebE2ESupport() {
         }
         page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
         val rows = page.locator("[id^='overview-rarest-find-']")
-        val first = rows.first()
+        // The first currently attached DOM row could be the second or third
+        // trophy when the canvas has retained a scroll position across resize.
+        val first = page.locator("#overview-rarest-find-${expectedIds.first()}")
         val band = page.locator("#overview-band-rarity-vault")
+        val nextBand = page.locator("#unvisited-airports")
         val list = page.locator("#main-scroll-list")
-        fun revealShelf() {
+        fun revealShelf(retained: Boolean = false) {
             list.waitFor()
             // The central map consumes wheel events. Scroll the outer list gutter, not the map or the DOM overlay.
             fun shelfInViewport(): Boolean {
@@ -474,7 +477,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
                 val section = band.boundingBox() ?: return false
                 val row = first.boundingBox() ?: return false
                 val bottom = viewport.y + viewport.height
-                return row.y >= viewport.y && row.y + row.height <= bottom &&
+                return row.height >= 87.0 && row.y >= viewport.y && row.y + row.height <= bottom &&
                     (section.height > viewport.height || (section.y >= viewport.y && section.y + section.height <= bottom))
             }
             fun shelfSettled(): Boolean {
@@ -482,10 +485,37 @@ class OverviewWebE2ETest : WebE2ESupport() {
                 page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
                 return shelfInViewport()
             }
+            if (shelfSettled()) return
+            if (retained) {
+                // Browser Back must restore the actual Overview anchor without
+                // a hidden scroll from this test.
+                page.waitForCondition({ shelfSettled() }, Page.WaitForConditionOptions().setTimeout(5000.0))
+                return
+            }
             for (step in 1..35) {
+                if (shelfSettled()) return
                 val viewport = checkNotNull(list.boundingBox()) { "Overview list is not laid out" }
-                page.mouse().move(viewport.x + 8.0, viewport.y + viewport.height / 2.0)
-                page.mouse().wheel(0.0, 800.0)
+                val middle = viewport.y + viewport.height / 2.0
+                val row = if (first.count() > 0) first.boundingBox() else null
+                val section = if (band.count() > 0) band.boundingBox() else null
+                val after = if (nextBand.count() > 0) nextBand.boundingBox() else null
+                // Compose reports only the visible piece of a clipped semantic
+                // node. A short first trophy at the upper edge is ABOVE us.
+                // If it is no longer composed, the next real band is a
+                // similarly reliable sign that we have overshot.
+                val delta = when {
+                    row != null && row.height < 87.0 && row.y <= viewport.y + 1.0 -> -viewport.height * 0.35
+                    row != null -> {
+                        val target = section?.takeIf { it.height > 0.0 && it.height <= viewport.height } ?: row
+                        (target.y + target.height / 2.0 - middle).coerceIn(-viewport.height * 0.6, viewport.height * 0.6)
+                    }
+                    section != null && section.y > middle -> viewport.height * 0.35
+                    after != null && after.y < viewport.y + viewport.height && after.y + after.height > viewport.y -> -viewport.height * 0.45
+                    section != null -> -viewport.height * 0.35
+                    else -> viewport.height * 0.55
+                }
+                page.mouse().move(viewport.x + 8.0, middle)
+                page.mouse().wheel(0.0, delta)
                 val revealed = runCatching {
                     page.waitForCondition({ shelfInViewport() }, Page.WaitForConditionOptions().setTimeout(1000.0))
                 }.isSuccess
@@ -537,7 +567,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.goBack()
         page.waitForCondition { page.url().endsWith("#/overview") }
         page.locator("#entity-back").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
-        revealShelf()
+        revealShelf(retained = true)
         assertEquals(expectedIds, rows.evaluateAll("nodes => nodes.map(n => n.id.slice('overview-rarest-find-'.length))"))
         page.goForward()
         page.waitForCondition { page.url().endsWith("#/explore/$id?overviewRoot=$id") }

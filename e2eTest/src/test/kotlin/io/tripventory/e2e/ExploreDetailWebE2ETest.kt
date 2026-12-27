@@ -181,7 +181,12 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
         swissSide.clickComposeInMainList()
         val saveVisit = page.locator("#checkin-confirm")
         assertThat(saveVisit).isEnabled()
-        saveVisit.clickComposeInMainList()
+        val firstVisit = page.waitForResponse(
+            { it.request().method() == "POST" && it.url().substringBefore('?').endsWith("/api/v1/visits") },
+        ) { saveVisit.clickComposeInMainList() }
+        assertEquals(201, firstVisit.status())
+        val firstIntent = requireManualVisitMutationId(firstVisit.request().url())
+        val firstEpisode = com.google.gson.JsonParser.parseString(firstVisit.text()).asJsonObject.get("id").asString
 
         val moment = page.locator("#ink-in-moment")
         val continueButton = moment.locator("#ink-in-continue")
@@ -223,8 +228,8 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
         val visits = page.locator("#entity-visit")
         assertThat(visits).hasCount(1)
 
-        // A second direct manual visit of the same place is rejected by the current
-        // history contract. Exercise that real response after reloading the saved visit.
+        // Go again intentionally records a separate visit. The first-visit ink
+        // must not replay, and retrying an immutable write must not add another stay.
         page.setViewportSize(1440, 1000)
         page.reload()
         assertThat(page.locator("#entity-name")).hasText("Matterhorn")
@@ -238,26 +243,38 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
         page.locator("#checkin-day-1").clickComposeInMainList()
         assertThat(page.locator("#checkin-summary")).containsText(Pattern.compile("^1 Jan \\d{4}$"))
         assertThat(saveVisit).isEnabled()
-        val beforeDuplicateConsole = consoleErrors.size
         val repeatedVisit = page.waitForResponse(
             { it.request().method() == "POST" && it.url().substringBefore('?').endsWith("/api/v1/visits") },
         ) { saveVisit.clickComposeInMainList() }
-        assertEquals(409, repeatedVisit.status(), "A repeated direct visit must not change history")
-        assertThat(page.locator("#checkin-failed")).isVisible()
+        assertEquals(201, repeatedVisit.status(), "Go again is an intentional separate visit")
+        val secondIntent = requireManualVisitMutationId(repeatedVisit.request().url())
+        val second = com.google.gson.JsonParser.parseString(repeatedVisit.text()).asJsonObject
+        val secondEpisode = second.get("id").asString
+        assertTrue(firstIntent != secondIntent && firstEpisode != secondEpisode)
+        assertTrue(second.get("stayGroupId")?.asString?.isNotBlank() == true)
+        assertThat(page.locator("#checkin-sheet")).hasCount(0)
         assertThat(moment).hasCount(0)
+        assertThat(visits).hasCount(2)
+
+        val submitted = checkNotNull(repeatedVisit.request().postData())
+        fun retrySameIntent(body: String): HttpResponse<String> = httpClient.send(
+            backendRequest("/api/v1/visits?clientMutationId=$secondIntent").timeout(Duration.ofSeconds(10))
+                .header("Content-Type", "application/json").POST(HttpRequest.BodyPublishers.ofString(body)).build(),
+            HttpResponse.BodyHandlers.ofString(),
+        )
+        val replay = retrySameIntent(submitted)
+        assertEquals(201, replay.statusCode(), replay.body())
+        assertEquals(secondEpisode, com.google.gson.JsonParser.parseString(replay.body()).asJsonObject.get("id").asString,
+            "The same exact durable intent returns its existing visit")
+        val conflicting = com.google.gson.JsonParser.parseString(submitted).asJsonObject.apply {
+            addProperty("notes", "A different intent must not reuse this mutation ID")
+        }
+        val refused = retrySameIntent(conflicting.toString())
+        assertEquals(409, refused.statusCode(), "Changed payload with the same mutation ID must be refused")
         page.reload()
         assertThat(page.locator("#entity-name")).hasText("Matterhorn")
-        assertThat(visits).hasCount(1)
+        assertThat(visits).hasCount(2)
         assertThat(moment).hasCount(0)
-        // The real 409 was asserted above. Chromium may omit the HTTP reason
-        // phrase; consume at most the one matching diagnostic from this action.
-        val expectedConflictPrefix = "Failed to load resource: the server responded with a status of 409"
-        val expectedConflict = consoleErrors.indices.firstOrNull { index ->
-            index >= beforeDuplicateConsole && consoleErrors[index] in setOf(
-                "$expectedConflictPrefix ()", "$expectedConflictPrefix (Conflict)",
-            )
-        }
-        expectedConflict?.let { consoleErrors.removeAt(it) }
     }
 
     @Test
