@@ -65,7 +65,8 @@ class DerivedCountryVisitsIntegrationTest {
 
     @Test
     fun `narrow analytics country metadata matches Overview category and replacement selection`() {
-        val candidates = jdbc.queryForList("SELECT geo_entity_id FROM territorial_unit_detail", UUID::class.java).toSet()
+        val candidates = jdbc.queryForList("SELECT geo_entity_id FROM territorial_unit_detail", UUID::class.java)
+            .map { requireNotNull(it) { "territorial_unit_detail.geo_entity_id must not be null" } }.toSet()
         val original = countries.progress(userId, "en").categoryProgress.filter { it.included }.map { it.code }.toSet()
         try {
             val all = countries.progress(userId, "en").categoryProgress.map { it.code }.toSet()
