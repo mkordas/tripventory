@@ -46,11 +46,19 @@ class TravelAnalyticsFactsLoader(
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     fun load(userId: UUID): AnalyticsFacts = facts(userId)
 
-    private fun facts(userId: UUID): AnalyticsFacts {
+    private fun facts(userId: UUID, countriesOnly: Boolean = false): AnalyticsFacts {
         val (options, flightRead) = countries.overviewFlights(userId)
         // Geography depends on entity and explicit sides, not on the number of repeated visits.
         // Expand each original typed source below, using its own authoritative dates.
         val projection = footprint.countryAnalyticsProjection(userId)
+        val countryEvents = countryEvidence.readSources(options, flightRead.landings, projection)
+        val countryIds = countryEvents.mapTo(hashSetOf()) { it.entityId }.mapTo(hashSetOf(), UUID::fromString)
+        // Same included-country SQL as Overview, without loading localized names, flags or other unused metadata.
+        val visibleCountries = countries.analyticsCountryMetadata(userId, options, flightRead.landings, countryIds)
+        val countryKeys = visibleCountries.mapTo(hashSetOf()) { it.geoEntityId.toString() }
+        if (countriesOnly) {
+            return AnalyticsFacts(evidence = countryEvents.filter { it.entityId in countryKeys })
+        }
         val routeDistances = mutableMapOf<Pair<UUID?, UUID?>, Double?>()
         // A passenger usually revisits the same airport IDs many times. Keep one canonical
         // string per endpoint for this owner-scoped snapshot, never a cross-request cache.
@@ -60,11 +68,6 @@ class TravelAnalyticsFactsLoader(
             if (!routeDistances.containsKey(key)) routeDistances[key] = flightDistance(row)
             analyticsFlight(row, routeDistances[key], airportKeys)
         }
-        val countryEvents = countryEvidence.readSources(options, flightRead.landings, projection)
-        val countryIds = countryEvents.mapTo(hashSetOf()) { it.entityId }.mapTo(hashSetOf(), UUID::fromString)
-        // Same included-country SQL as Overview, without loading localized names, flags or other unused metadata.
-        val visibleCountries = countries.analyticsCountryMetadata(userId, options, flightRead.landings, countryIds)
-        val countryKeys = visibleCountries.mapTo(hashSetOf()) { it.geoEntityId.toString() }
         val visibleCities = visibleCities(projection.result.cities.keys)
         val memberships = attractionMemberships(projection.result.places.keys)
         val evidence = buildList {
@@ -89,8 +92,8 @@ class TravelAnalyticsFactsLoader(
     }
 
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
-    fun loadSnapshot(userId: UUID): AnalyticsSnapshot {
-        val facts = facts(userId)
+    fun loadSnapshot(userId: UUID, countriesOnly: Boolean = false): AnalyticsSnapshot {
+        val facts = facts(userId, countriesOnly)
         val revision = jdbc.queryForObject(
             """SELECT COALESCE((SELECT string_agg(c.category_code || '=' || COALESCE(p.included,c.default_included)::text,
                             ',' ORDER BY c.category_code)
