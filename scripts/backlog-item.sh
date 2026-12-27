@@ -668,7 +668,7 @@ def fresh_model_slots(it, *, for_agent=False):
     slots = []
     candidates = model_slots(it)
     if (it["tier"] in {"low", "med"} and it["profile"] in ASTRA_MED.keys() | {"art", "verify"}
-            and not it.get("override") and not place_rating(it) and not rating_wave(it)):
+            and not place_rating(it) and not rating_wave(it)):
         listed = {model["id"] for _, model, _ in candidates}
         for mid in ("claude-opus-5-6", "claude-opus-5-5", "gpt-6.3-astra"):
             if mid in (models or {}) and mid not in listed and "medium" in models[mid]["efforts"]:
@@ -679,9 +679,13 @@ def fresh_model_slots(it, *, for_agent=False):
             continue
         # Keep specialist escalation slots protected. Ordinary work may use
         # a capable fallback after the preferred options are exhausted.
-        if role == "fallback" and (it.get("override") or place_rating(it) or it["profile"] in {"secure", "secure-pinned"}
-                                   or mid not in CLAUDE_OPUS | {"claude-sonnet", "gpt-6.3-astra"}):
-            continue
+        if role == "fallback":
+            if place_rating(it) or it["profile"] in {"secure", "secure-pinned"}:
+                continue
+            if mid not in CLAUDE_OPUS | {"claude-sonnet", "gpt-6.3-astra"}:
+                continue
+            if it.get("override") and (mid not in CLAUDE_OPUS or mid == it["override"][0]["id"]):
+                continue
         if mid in CLAUDE_OPUS and not effort_at_least(effort, "medium"):
             effort = "medium"
         if mid == "grok-4.7" and it["tier"] == "high" and not effort_at_least(effort, "high"):

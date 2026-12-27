@@ -687,7 +687,7 @@ esac
         self.assertIn('premium 10/10', prompt)
 
     def test_dumb_terminal_uses_noninteractive_exec_and_resumes_once(self):
-        started = self.launch("next", "med", TERM="dumb", RUN_MODEL="glm-5.3 high")
+        started = self.launch("/next", "medium", TERM="dumb", RUN_MODEL="glm-5.3 high")
         self.assertEqual(0, started.returncode, started.stderr)
         self.assertIn('--profile go --model glm-5.3 --ask-for-approval never', self.events()[-1])
         self.assertIn(' exec Execute only TV-27', self.events()[-1])

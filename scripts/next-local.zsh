@@ -44,6 +44,7 @@ cmd="${1-}"
 # Older shell shortcuts may still pass the original slash form.
 [[ "$cmd" != /next ]] || cmd=next
 tier="${2-}"
+[[ "$cmd" != next || "$tier" != medium ]] || tier=med
 unset ticket fresh_claim
 research_deferred=0
 idle_revision=""

@@ -1056,6 +1056,8 @@ EOT
   unset TRIPVENTORY_ROUTE_BASE_MODEL TRIPVENTORY_ROUTE_VISUAL_MODEL TRIPVENTORY_ROUTE_LIGHT_MODEL TRIPVENTORY_ROUTE_BASE_CAPS
   unset TRIPVENTORY_FIXED_EFFORT TRIPVENTORY_FIXED_EFFORT_MODEL
   export TRIPVENTORY_MODELS=claude-opus-5-6 TRIPVENTORY_CAPS=web-research,vision,render
+  printf "\n### TV-9998 - Research override\n**PLANNED** · Med · S · P1 · Depends: none\n- **Run:** research · Model: Gemini Helium high · Needs: web-research · Why: reconcile identities.\n" >>"$BACKLOG_FILE"
+  [[ "$(TRIPVENTORY_MODELS=claude-opus-5-5 dispatch --run-model TV-9998)" == "claude-opus-5-5 high" ]]
   [[ "$(dispatch --run-model TV-975)" == 'claude-opus-5-6 high' ]]
   TRIPVENTORY_CLAIM_MODEL=claude-opus-5.6 TRIPVENTORY_CLAIM_REASONING_EFFORT=high dispatch --claim-metadata TV-975 --direct >/dev/null 2>"$tmp/cost"
   grep -q COST_WARNING "$tmp/cost"
@@ -1741,7 +1743,7 @@ research_route() {
 }
 [[ "$(research_route web claude-sonnet)" != *TV-210* ]]
 [[ "$(research_route web-research glm-5.3)" != *TV-210* ]]
-[[ "$(research_route web-research claude-sonnet)" != *TV-210* ]]
+[[ "$(research_route web-research claude-sonnet)" == *TV-210* ]]
 [[ "$(research_route web-research gemini-helium)" == *TV-210* ]]
 research_metadata() {
   BACKLOG_FILE="$rules/backlog.md" STATUS_DIR="$rules/status" OPEN_PRS_TEXT="" TRIPVENTORY_CAPS="$1" \
