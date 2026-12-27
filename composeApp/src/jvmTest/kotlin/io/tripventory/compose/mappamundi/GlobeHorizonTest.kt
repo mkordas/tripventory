@@ -1,10 +1,23 @@
 package io.tripventory.compose.mappamundi
 
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Canvas
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
 import io.tripventory.compose.globe.GlobeVector
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.atan2
+import kotlin.math.cos
 import kotlin.math.hypot
+import kotlin.math.sin
 import kotlin.math.sqrt
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -108,12 +121,58 @@ class GlobeHorizonTest {
         val input = ring(-20.0 to -170.0, 0.0 to 80.0, 20.0 to -170.0)
         val clipped = assertNotNull(clipGlobeRing(input, includeWalls = true))
         assertTrue(insideDisk(clipped.roof))
-        assertTrue(abs(windingAt(clipped.roof, 0.0, 0.0)) < PI, "The visible centre is outside this back-side country")
-        assertTrue(abs(signedArea(clipped.roof)) < 0.02)
+        val complement = assertNotNull(clipped.complement)
+        assertTrue(complement.indices.step(2).all {
+            abs(hypot(complement[it].toDouble(), complement[it + 1].toDouble()) - 1.0) < 1e-6
+        }, "The independent complement contains only limb points, never a roof-to-limb bridge")
+        assertEquals(complement.take(2), complement.takeLast(2))
+        fun area(value: GlobeClippedRing) = signedArea(value.roof) + (value.complement?.let(::signedArea) ?: 0.0)
+        val centreWinding = windingAt(clipped.roof, 0.0, 0.0) + windingAt(complement, 0.0, 0.0)
+        assertTrue(abs(centreWinding) < PI, "The visible centre is outside this back-side country")
+        assertTrue(abs(area(clipped)) < 0.02)
         assertEquals(8, clipped.wallEdges.size, "Only the two actual visible edges can have tower walls")
+        val background = assertNotNull(clipGlobeRing(input))
+        assertEquals(clipped.wallEdges.toList(), background.wallEdges.toList(),
+            "Background coasts also need the true source edges when a fill correction is present")
         val reversed = input.toList().chunked(3).reversed().flatten().toFloatArray()
         val opposite = assertNotNull(clipGlobeRing(reversed))
-        assertEquals(signedArea(clipped.roof), -signedArea(opposite.roof), 1e-4)
+        assertEquals(area(clipped), -area(opposite), 1e-4)
+    }
+
+    @Test
+    fun roofAndComplementStrokeHaveNoArtificialInteriorConnector() {
+        // Known synthetic contours: a triangle and a full limb. The preceding
+        // test proves real geographic clipping emits such separate contours.
+        val roof = floatArrayOf(0f, 0f, -0.3f, 0.3f, -0.3f, -0.3f)
+        val limb = (0..72).flatMap { n ->
+            val angle = 2 * PI * n / 72
+            listOf(cos(angle).toFloat(), sin(angle).toFloat())
+        }.toFloatArray()
+        val geographicEdges = floatArrayOf(0f, 0f, -0.3f, 0.3f,
+            -0.3f, 0.3f, -0.3f, -0.3f, -0.3f, -0.3f, 0f, 0f)
+        val clipped = GlobeClippedRing(roof, geographicEdges, limb)
+        val bitmap = ImageBitmap(224, 224)
+        CanvasDrawScope().draw(Density(1f), LayoutDirection.Ltr, Canvas(bitmap), Size(224f, 224f)) {
+            drawRect(Color.Black)
+            translate(112f, 112f) {
+                val fill = Path().apply { addGlobeRing(clipped, 100f) }
+                val coast = Path().apply { addGlobeRingStroke(clipped, 100f) }
+                // Render the actual roof's stroke contract at a positive target
+                // before it rises; the synthetic fill is deliberately black.
+                drawGlobeRoof(fill, Color.Black, Color.White, 0f, true, 1f, 1f, 2f, edgePath = coast)
+                // An ordinary ring still uses its complete closed coastline.
+                val ordinary = Path().apply {
+                    addGlobeRingStroke(GlobeClippedRing(floatArrayOf(-0.8f, -0.8f, -0.6f, -0.8f, -0.7f, -0.6f),
+                        FloatArray(0)), 100f)
+                }
+                drawPath(ordinary, Color.White, style = Stroke(2f))
+            }
+        }
+        val pixels = bitmap.toPixelMap()
+        assertEquals(Color.Black, pixels[162, 112], "A connected path would stroke this roof-to-limb bridge")
+        assertEquals(Color.White, pixels[82, 112], "The real roof edge is still stroked")
+        assertEquals(Color.Black, pixels[212, 112], "The fill-only complement must not paint a raised false rim")
+        assertEquals(Color.White, pixels[42, 32], "The ordinary ring retains its closed coastline")
     }
 
     @Test

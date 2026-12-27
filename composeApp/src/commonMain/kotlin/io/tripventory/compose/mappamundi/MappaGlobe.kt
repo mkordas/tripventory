@@ -131,6 +131,24 @@ private fun Path.add(points: FloatArray, scale: Float = 1f) {
     close()
 }
 
+/** The complement is an independent nonzero-fill contour, never a connector stroke. */
+internal fun Path.addGlobeRing(ring: GlobeClippedRing, scale: Float = 1f) {
+    add(ring.roof, scale)
+    ring.complement?.let { add(it, scale) }
+}
+
+/** The complement corrects fill only. Its full limb must not be painted as a geographic coast. */
+internal fun Path.addGlobeRingStroke(ring: GlobeClippedRing, scale: Float = 1f) {
+    if (ring.complement == null) {
+        add(ring.roof, scale)
+    } else {
+        for (i in ring.wallEdges.indices step 4) {
+            moveTo(ring.wallEdges[i] * scale, ring.wallEdges[i + 1] * scale)
+            lineTo(ring.wallEdges[i + 2] * scale, ring.wallEdges[i + 3] * scale)
+        }
+    }
+}
+
 /** One quad per edge from the ground to the top, all wound the same way so that they fill as one solid. */
 private fun Path.addWalls(edges: FloatArray, up: Float) {
     for (i in edges.indices step 4) {
@@ -327,9 +345,15 @@ internal fun MappaGlobe(
                 with(light) { sphere() }
                 if (showLand) {
                     val path = Path()
-                    land.others.forEach { ring -> view.outline(ring)?.let { path.add(it.roof) } }
+                    val coast = Path()
+                    land.others.forEach { ring ->
+                        view.outline(ring)?.let {
+                            path.addGlobeRing(it)
+                            coast.addGlobeRingStroke(it)
+                        }
+                    }
                     drawPath(path, light.land)
-                    drawPath(path, light.coast, style = Stroke(0.6.dp.toPx() / radius))
+                    drawPath(coast, light.coast, style = Stroke(0.6.dp.toPx() / radius))
                 }
             }
             // Far countries first, so nearer ones stand in front.
@@ -424,12 +448,15 @@ private fun DrawScope.tower(
             if (pin) drawLine(side, Offset(x, y), Offset(x, y) * up, dot * 2, StrokeCap.Round, alpha = rise)
         }
         val roof = Path()
-        outlines.forEach { roof.add(it.roof, up) }
+        outlines.forEach { roof.addGlobeRing(it, up) }
+        val coast = if (outlines.none { it.complement != null }) roof else Path().apply {
+            outlines.forEach { addGlobeRingStroke(it, up) }
+        }
         drawGlobeRoof(
             roof, top, outline ?: ink.edge, height, targetPositive, rise,
             if (outline != null) 1f else 0.35f + 0.55f * sun,
             (if (outline != null) 2.dp else 0.9.dp).toPx() / radius,
-            if (pin) Offset(x, y) * up else null, dot,
+            if (pin) Offset(x, y) * up else null, dot, coast,
         )
     }
 }
@@ -440,7 +467,7 @@ private fun DrawScope.tower(
  */
 internal fun DrawScope.drawGlobeRoof(
     roof: Path, top: Color, edge: Color, height: Float, targetPositive: Boolean, rise: Float, edgeAlpha: Float,
-    strokeWidth: Float, pinCenter: Offset? = null, pinRadius: Float = 0f,
+    strokeWidth: Float, pinCenter: Offset? = null, pinRadius: Float = 0f, edgePath: Path = roof,
 ) {
     val stroke = Stroke(strokeWidth)
     if (targetPositive || height > 0f) {
@@ -449,7 +476,7 @@ internal fun DrawScope.drawGlobeRoof(
     } else if (pinCenter != null) {
         drawCircle(edge, pinRadius, pinCenter, alpha = edgeAlpha, style = stroke)
     }
-    drawPath(roof, edge, alpha = edgeAlpha, style = stroke)
+    drawPath(edgePath, edge, alpha = edgeAlpha, style = stroke)
 }
 
 /** Sea, sunlight and atmosphere in globe radii. */

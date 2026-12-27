@@ -8,8 +8,12 @@ import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.sin
 
-/** The roof includes limb closure; walls include only real visible geographic edges. */
-internal class GlobeClippedRing(val roof: FloatArray, val wallEdges: FloatArray)
+/** The roof includes limb closure; walls and special-case coastline strokes include only real visible geographic edges. */
+internal class GlobeClippedRing(
+    val roof: FloatArray,
+    val wallEdges: FloatArray,
+    val complement: FloatArray? = null,
+)
 
 private class HorizonPoints(initialCapacity: Int) {
     private var values = FloatArray(initialCapacity.coerceAtLeast(8))
@@ -74,13 +78,11 @@ internal fun clipGlobeRing(ring: FloatArray, includeWalls: Boolean = false): Glo
         return GlobeClippedRing(roof, walls)
     }
     val roof = HorizonPoints(ring.size / 3 * 2)
-    val walls = HorizonPoints(if (includeWalls) ring.size / 3 * 4 else 0)
+    val walls = HorizonPoints(ring.size / 3 * 4)
     fun point(index: Int) = RimPoint(ring[index].toDouble(), ring[index + 1].toDouble())
     fun edge(a: RimPoint, b: RimPoint) {
-        if (includeWalls) {
-            walls.add(a.x, a.y)
-            walls.add(b.x, b.y)
-        }
+        walls.add(a.x, a.y)
+        walls.add(b.x, b.y)
     }
 
     val start = point(first)
@@ -141,20 +143,25 @@ internal fun clipGlobeRing(ring: FloatArray, includeWalls: Boolean = false): Glo
 
     // Retraction of a ring containing the back antipode can wind the entire disk
     // in the wrong direction. Correct the nonzero winding with a bounded limb
-    // loop, not a false geographical wall. The paired connecting edges cancel.
+    // loop as a separate closed contour. A bridge would cancel for nonzero
+    // fill but would still paint a false coastal stroke through the roof.
+    var complement: FloatArray? = null
     val crossing = firstRim
     if (crossing != null) {
         val winding = windingAtCentre(roof.toArray())
         if (abs(winding) > PI) {
             val orientation = smallerSphericalArea(ring)
             if (orientation * winding < 0.0) {
-                roof.add(crossing.x, crossing.y)
-                roof.arc(crossing, if (orientation > 0.0) 2 * PI else -2 * PI, crossing)
-                roof.add(start.x, start.y)
+                val limb = HorizonPoints(146)
+                limb.add(crossing.x, crossing.y)
+                limb.arc(crossing, if (orientation > 0.0) 2 * PI else -2 * PI, crossing)
+                complement = limb.toArray()
             }
         }
     }
-    return GlobeClippedRing(roof.toArray(), walls.toArray())
+    return GlobeClippedRing(
+        roof.toArray(), if (includeWalls || complement != null) walls.toArray() else FloatArray(0), complement,
+    )
 }
 
 /** A tiny offset avoids an undefined winding query at an exact central boundary vertex. */
