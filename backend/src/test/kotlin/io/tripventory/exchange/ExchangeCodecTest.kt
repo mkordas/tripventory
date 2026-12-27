@@ -29,6 +29,18 @@ class ExchangeCodecTest {
         assertFails { read("trip.json", input) }
     }
 
+    @Test fun canonicalNamesUseTheCatalogueCharacterLimit() {
+        for (name in listOf("A".repeat(201), "B".repeat(239) + "🌍")) {
+            val legacy = """{"format":"tripventory","schemaVersion":"1.0","journeys":[{"id":"j","title":"Visit",
+                "visits":[{"id":"v","place":{"name":"$name","geoEntityId":"local"}}]}]}"""
+            assertEquals("local", read("trip.json", legacy).single().visits.single().geoEntityId)
+            val transfer = """{"format":"tripventory","schemaVersion":"1.1","journeys":[{"id":"j","title":"Transfer",
+                "legs":[{"id":"l","origin":{"name":"$name"},"destinationLabel":"Pier"}]}]}"""
+            assertEquals(name, read("trip.json", transfer).single().legs.single().originLabel)
+            assertFails { read("trip.json", transfer.replace(name, "A".repeat(241))) }
+        }
+    }
+
     @Test fun endpointConflictsAndUntrustedFlatIds() {
         val legacy = """{"format":"tripventory","schemaVersion":"1.0","journeys":[{"id":"j","title":"Transfer",
             "legs":[{"id":"l","originGeoEntityId":"untrusted","origin":{"countryCode":"IT"},"destinationLabel":"Pier"}]}]}"""

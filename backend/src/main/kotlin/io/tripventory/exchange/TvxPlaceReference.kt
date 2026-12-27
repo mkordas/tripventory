@@ -24,7 +24,9 @@ internal fun JsonObject.placeReference(lookup: PlaceLookup, endpoint: Boolean): 
     val type = field("type")
     val country = field("countryCode")
     val name = field("name")
-    require(name == null || name.length <= 200)
+    // Exported canonical names can fill geo_entity.canonical_name VARCHAR(240).
+    // Count Unicode characters independently of the shorter saved display labels.
+    require(name == null || name.codePointCount(0, name.length) <= 240)
     require(country == null || country.matches(Regex("[A-Za-z]{2,3}")))
     require(type == null || type in setOf("CITY", "ATTRACTION", "TERRITORIAL_UNIT") ||
         (endpoint && type in setOf("AIRPORT", "TRANSPORT_HUB")))
