@@ -2,6 +2,7 @@ package io.tripventory.compose
 
 import androidx.compose.ui.window.ComposeUIViewController
 import io.tripventory.compose.motion.MobileVectorPlaybackSmokeHost
+import io.tripventory.compose.mappamundi.MappaNativeSmokeHost
 import io.tripventory.shared.offline.store.OfflineStorageProvider
 import kotlinx.coroutines.runBlocking
 import platform.Foundation.NSBundle
@@ -22,4 +23,9 @@ fun MainViewController(): UIViewController {
 /** Debug/simulator smoke entry point for TV-541 live v1/v2 vector playback verification. */
 fun MobileMotionPlaybackSmokeViewController(): UIViewController = ComposeUIViewController {
     MobileVectorPlaybackSmokeHost()
+}
+
+/** Debug/simulator smoke entry point for TV-386 200% shared Mappa layout. */
+fun MappaNativeSmokeViewController(): UIViewController = ComposeUIViewController {
+    MappaNativeSmokeHost()
 }

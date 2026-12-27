@@ -1,11 +1,14 @@
 package io.tripventory.compose.mappamundi
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.MutableFloatState
+import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
@@ -19,6 +22,15 @@ import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
 import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.InternalComposeUiApi
 import androidx.compose.ui.platform.registerSkikoComposeImplementation
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.PointerType
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
@@ -34,6 +46,8 @@ import org.jetbrains.skia.EncodedImageFormat
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertTrue
+import kotlin.test.assertNotNull
+import kotlin.test.assertFalse
 import kotlin.test.assertEquals
 import kotlin.test.assertSame
 import kotlin.test.assertNotSame
@@ -232,6 +246,138 @@ class MappaMundiVisualJvmTest {
         val settled = render("phone", 390, 844, few)
         assertTrue(opening != settled, "The opening frame must differ from the settled map")
         assertTrue(settled == render("phone-again", 390, 844, few, at = 2_400), "Nothing may move at rest")
+    }
+
+    /** A tall render alone does not establish that the real 200% phone controls can be reached or operated. */
+    @Test
+    @OptIn(ExperimentalComposeUiApi::class, InternalComposeUiApi::class)
+    fun largePolishTextKeepsControlsReadableAndCountrySelectionUsable() = runBlocking<Unit> {
+        registerSkikoComposeImplementation()
+        val tag = UiLanguages.fromTag("pl")
+        UiStrings.ensureLoaded(tag)
+        val mapped = world ?: projectWorld(WorldMapData.ensureLoaded()).also { world = it }
+        val width = 390
+        val height = 844
+        val density = Density(1f, 2f)
+        val scroll = ScrollState(0)
+        val scene = ImageComposeScene(width, height, density) {
+            TripventoryTheme {
+                CompositionLocalProvider(LocalUiStrings provides UiStrings(tag), LocalDensity provides density) {
+                    // Same outer-scroll ownership as the actual Mappa route. A card
+                    // must not need its own nested scroll at large text.
+                    Column(Modifier.fillMaxSize().verticalScroll(scroll).padding(20.dp),
+                        verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                        MappaContent(few, mapped)
+                    }
+                }
+            }
+        }
+        try {
+            var clock = 0L
+            fun frame() { scene.render(clock).close(); clock += 50_000_000L }
+            repeat(50) { frame() } // The real two-second map opening settles.
+            fun nodes() = scene.semanticsOwners.flatMap { it.unmergedRootSemanticsNode.subtree().toList() }
+            fun node(tag: String) = nodes().single { it.config.getOrNull(SemanticsProperties.TestTag) == tag }
+            fun inside(rect: Rect) = rect.width > 0f && rect.height > 0f &&
+                rect.left >= 0f && rect.top >= 0f && rect.right <= width && rect.bottom <= height
+            fun complete(target: SemanticsNode): Boolean {
+                val box = target.boundsInRoot
+                val touch = target.touchBoundsInRoot
+                return inside(box) && box.width + 1f >= target.size.width && box.height + 1f >= target.size.height &&
+                    inside(touch) && touch.width >= 48f && touch.height >= 48f
+            }
+            // Deterministically visit every viewport band of the actual measured
+            // scroll extent. This is a layout probe, not a simulated gesture or FPS claim.
+            suspend fun reveal(tag: String): SemanticsNode {
+                val current = node(tag)
+                if (complete(current)) return current
+                val max = scroll.maxValue
+                check(max in 0 until Int.MAX_VALUE)
+                for (offset in ((0..max step 160).toList() + max).distinct()) {
+                    scroll.scrollTo(offset)
+                    frame()
+                    frame()
+                    val target = node(tag)
+                    if (complete(target)) return target
+                }
+                val last = node(tag)
+                error("200% control cannot be fully reached: $tag bounds=${last.boundsInRoot} target=${last.touchBoundsInRoot}")
+            }
+            fun readable(target: SemanticsNode, expectedText: String) {
+                val textNode = target.subtree().single {
+                    it.config.getOrNull(SemanticsProperties.Text)?.singleOrNull()?.text == expectedText
+                }
+                val box = textNode.boundsInRoot
+                assertTrue(inside(box) && box.width + 1f >= textNode.size.width &&
+                    box.height + 1f >= textNode.size.height, "$expectedText is clipped: $box")
+                val layouts = mutableListOf<TextLayoutResult>()
+                assertTrue(textNode.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(layouts) == true,
+                    "$expectedText has no actual text layout")
+                val layout = layouts.single()
+                assertFalse(layout.hasVisualOverflow, "$expectedText overflows at 200%: ${layout.size}")
+                assertTrue((0 until layout.lineCount).none { layout.isLineEllipsized(it) }, "$expectedText is ellipsized")
+            }
+            val pills = listOf("mappa-mode-atlas" to "Atlas", "mappa-mode-bubbles" to "Bąbelki",
+                "mappa-mode-globe" to "Globus", "mappa-visits" to "Wizyty", "mappa-days" to "Dni",
+                "mappa-discoveries" to "Odkrycia")
+            for ((pill, text) in pills) {
+                val target = reveal(pill)
+                assertNotNull(target.config.getOrNull(SemanticsActions.OnClick))
+                readable(target, text)
+            }
+            assertEquals(true, node("mappa-mode-atlas").config.getOrNull(SemanticsProperties.Selected))
+            assertEquals(true, node("mappa-visits").config.getOrNull(SemanticsProperties.Selected))
+            for (control in listOf("mappa-dots", "mappa-out", "mappa-fit", "mappa-in")) {
+                assertNotNull(reveal(control).config.getOrNull(SemanticsActions.OnClick))
+            }
+            val expected = listOf("Italy, 3 wizyty, Powszechna")
+            val circle = reveal("mappa-circle-ITA")
+            assertEquals(expected, circle.config.getOrNull(SemanticsProperties.ContentDescription))
+            assertEquals(Role.Button, circle.config.getOrNull(SemanticsProperties.Role))
+            assertNotNull(circle.config.getOrNull(SemanticsActions.OnClick))
+            val row = reveal("mappa-row-ITA")
+            assertEquals(expected, row.config.getOrNull(SemanticsProperties.ContentDescription))
+            assertEquals(Role.Button, row.config.getOrNull(SemanticsProperties.Role))
+            // Actual touch at the fully visible row, not a direct semantics callback.
+            fun tap(target: SemanticsNode) {
+                val center = target.boundsInRoot.center
+                scene.sendPointerEvent(PointerEventType.Press, center, type = PointerType.Touch)
+                scene.sendPointerEvent(PointerEventType.Release, center, type = PointerType.Touch)
+                frame()
+                frame()
+            }
+            tap(row)
+            assertEquals(true, node("mappa-row-ITA").config.getOrNull(SemanticsProperties.Selected))
+            val close = reveal("overview-country-close")
+            assertNotNull(close.config.getOrNull(SemanticsActions.OnClick))
+            // The measure is a text node, not a touch target; reveal through its
+            // actual parent scroll and assert its own complete layout.
+            val measureTag = "mappa-country-measure"
+            val max = scroll.maxValue
+            var measured = false
+            for (offset in ((0..max step 160).toList() + max).distinct()) {
+                scroll.scrollTo(offset)
+                frame()
+                frame()
+                val target = node(measureTag)
+                val box = target.boundsInRoot
+                if (inside(box) && box.width + 1f >= target.size.width && box.height + 1f >= target.size.height) {
+                    readable(target, "3 wizyty od 2006 roku")
+                    measured = true
+                    break
+                }
+            }
+            assertTrue(measured, "The selected country's exact count/year must be reachable at 200%")
+            tap(reveal("overview-country-close"))
+            assertTrue(nodes().none { it.config.getOrNull(SemanticsProperties.TestTag) == measureTag })
+        } finally {
+            scene.close()
+        }
+    }
+
+    private fun SemanticsNode.subtree(): Sequence<SemanticsNode> = sequence {
+        yield(this@subtree)
+        for (child in children) yieldAll(child.subtree())
     }
 
     @Test

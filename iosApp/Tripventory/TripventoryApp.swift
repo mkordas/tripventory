@@ -137,6 +137,9 @@ struct TripventoryApp: App {
 private struct TripventoryComposeRoot: UIViewControllerRepresentable {
     func makeUIViewController(context: Context) -> UIViewController {
         #if DEBUG
+        if ProcessInfo.processInfo.arguments.contains("--ui-test-mappa") {
+            return MainViewControllerKt.MappaNativeSmokeViewController()
+        }
         if ProcessInfo.processInfo.arguments.contains("--ui-test-mobile-motion") {
             return MainViewControllerKt.MobileMotionPlaybackSmokeViewController()
         }
