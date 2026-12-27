@@ -55,7 +55,11 @@ class PersonalRecordsFeedTest {
         assertTrue(visible()?.airportExtremes.orEmpty().isEmpty())
         assertEquals(record, visible()?.longestTrip)
         assertEquals(record, visible()?.rarestPlace)
-        assertTrue(cache.resolvePrivateRead(flights, cache.beginPrivateRead(flights), true, listOf(flights)))
+        val granted = cache.beginPrivateRead(flights)
+        assertFalse(cache.resolvePrivateRead(flights, granted, true, listOf(flights)))
+        assertTrue(cache.privateReadDenied(flights))
+        assertTrue(cache.grantTimedFlightHistory(granted, emptyList()))
+        assertFalse(cache.privateReadDenied(flights))
         assertNull(visible()?.longestFlight, "rapid regrant never resurrects the earlier retained projection")
         val timeline = OfflineReadCache.KEY_VISIT_TIMELINE
         assertTrue(cache.resolvePrivateRead(timeline, cache.beginPrivateRead(timeline), false, listOf(timeline)))

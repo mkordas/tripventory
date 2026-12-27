@@ -5,6 +5,7 @@ import io.tripventory.shared.offline.OfflineReadCache
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -26,6 +27,18 @@ class PrivateAirportProjectionTest {
         val old = requireNotNull(before.visible(cache, privateAirportHistoryKeys))
         assertEquals(first, old.rarest)
         assertEquals(listOf(first), old.sets.single().visited)
+        assertFalse(old.historyIncomplete)
+        val incomplete = buildOverviewAirportProjection(airports, setOf(first.geoEntityId), historyKnown = false)
+        assertTrue(incomplete.historyIncomplete)
+        assertNull(incomplete.rarest)
+        assertEquals(listOf(first), incomplete.sets.single().visited)
+        val missing = buildOverviewAirportProjection(airports, emptySet(), historyKnown = false)
+        assertTrue(missing.historyIncomplete)
+        assertTrue(missing.sets.isEmpty())
+        val empty = buildOverviewAirportProjection(airports, emptySet(), historyKnown = true)
+        assertFalse(empty.historyIncomplete)
+        assertNull(empty.rarest)
+        assertTrue(empty.sets.isEmpty())
 
         // Combined airport data also depends on visits, not just flight history.
         val key = OfflineReadCache.KEY_VISIT_TIMELINE
@@ -53,7 +66,10 @@ class PrivateAirportProjectionTest {
         assertTrue(cache.resolvePrivateRead(key, denied, false, listOf(key)))
         assertNull(old.visible(cache, privateFlightProjectionKeys))
         val granted = cache.beginPrivateRead(key)
-        assertTrue(cache.resolvePrivateRead(key, granted, true, listOf(key)))
+        assertFalse(cache.resolvePrivateRead(key, granted, true, listOf(key)))
+        assertTrue(cache.privateReadDenied(key))
+        assertTrue(cache.grantTimedFlightHistory(granted, emptyList()))
+        assertFalse(cache.privateReadDenied(key))
         // Even if Compose did not observe the intervening denial, its stamp changed.
         assertNull(old.visible(cache, privateFlightProjectionKeys))
         val fresh = PrivateHistoryProjection(cache, cache.privateReadRevocations.value, listOf("SP-NEW", "KRK–CDG"))
