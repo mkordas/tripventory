@@ -366,7 +366,7 @@ class FlownPastCardJvmTest {
     }
 
     @Test
-    fun failedPhysicalArchiveRemovalNeverRepublishesOldTrackAfterRestart() = runBlocking {
+    fun failedPhysicalArchiveRemovalNeverRepublishesOldTrackAfterRestart() = runBlocking<Unit> {
         val (data, backing) = memoryStorage()
         var refuse = false
         val storage = object : OfflineCacheStorage by backing {
