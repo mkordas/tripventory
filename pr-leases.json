@@ -1,11 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:1086": {
-      "owner": "dot-d1800-browser-qualification",
-      "expectedHead": "543868b66143114e952ca103f2b8ab9472e01a1f",
-      "baseHead": "f6810e7f903db758cf60e89588e717e30bcaee89",
-      "leaseUntil": "2026-12-27T17:06:29.606Z"
-    }
-  }
+  "leases": {}
 }
