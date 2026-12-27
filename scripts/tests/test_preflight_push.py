@@ -38,7 +38,15 @@ esac
 """)
             mock.chmod(0o755)
             gh = root / "bin/gh"
-            gh.write_text("#!/bin/bash\n[[ \"$*\" == *'.draft == true'* ]] || exit 99\n[[ ${CLOSED:-0} == 0 && ${READY:-0} == 0 ]] && printf 'tv-27-example\\t%040d\\n' 2\n")
+            gh.write_text(r"""#!/bin/bash
+while [[ $# -gt 0 && $1 != --jq ]]; do shift; done
+[[ $# == 2 ]] || exit 99
+jq -r "$2" <<JSON
+[{"state":"${PR_STATE:-open}","draft":${DRAFT:-true},
+  "base":{"ref":"main","repo":{"full_name":"mkordas/tripventory"}},
+  "head":{"ref":"tv-27-example","sha":"0000000000000000000000000000000000000002","repo":{"full_name":"mkordas/tripventory"}}}]
+JSON
+""")
             gh.chmod(0o755)
             events = root / "events"
             env = dict(os.environ, PATH=str(root / "bin") + ":" + os.environ["PATH"], EVENTS=str(events))
@@ -49,10 +57,11 @@ esac
             self.assertFalse(events.exists())
             self.assertEqual(2, run(PREFLIGHT_RC="0", DIRTY="1").returncode)
             self.assertFalse(events.exists())
-            self.assertEqual(2, run(PREFLIGHT_RC="0", CLOSED="1").returncode)
+            self.assertEqual(2, run(PREFLIGHT_RC="0", PR_STATE="closed").returncode)
             self.assertFalse(events.exists())
-            self.assertEqual(2, run(PREFLIGHT_RC="0", READY="1").returncode)
-            self.assertFalse(events.exists())
+            self.assertEqual(0, run(PREFLIGHT_RC="0", DRAFT="false").returncode)
+            self.assertIn("push origin", events.read_text())
+            events.unlink()
             for kwargs in (dict(FETCH_ORIGIN="https://FIXTURE_SECRET@github.com/mkordas/other.git"),
                            dict(PUSH_ORIGIN="https://FIXTURE_SECRET@github.com/elsewhere/tripventory.git"),
                            dict(CHANGE_PUSH_ORIGIN="1")):

@@ -441,7 +441,7 @@ claim_pr_snapshot() {
   gh pr view "$branch" --repo mkordas/tripventory --json "$fields" --jq "$query"
 }
 
-# Under the worktree and per-ticket owner locks, preserve the first verified PR ID.
+# Under the worktree lock, preserve the first verified PR ID.
 pin_claim_pr_number() {
   local receipt="$selection/claimed-pr"
   [[ "$claim_pr" =~ '^[1-9][0-9]*$' ]] || die 'nieprawidłowy numer zweryfikowanego PR.'
@@ -549,13 +549,7 @@ claim_pinned() {
   fi
   zsystem flock -u "$claim_fd"
 }
-# Ready is a read-only handoff. Only the owner can explicitly change that state.
-ready_claim_handoff() {
-  die "PR #$1 jest Ready; nie zmieniam go na draft, nie zapisuję gałęzi i nie uruchamiam modelu. Diagnostyka: tripventory /ci $1 $2 albo tripventory /wait $1 $2. Jeśli chcesz wznowić zapis, właściciel musi osobiście przywrócić draft i potwierdzić właściciela claimu."
-}
-
-# Recheck the same verified fresh or resumed claim immediately before the model.
-# A concurrent Ready transition is not permission to write.
+# Ready controls CI scope. Pin identity and revision in either state.
 verify_claim_for_model() {
   [[ "$writer_claim_head" =~ '^[0-9a-f]{40}$' && "$writer_local_head" =~ '^[0-9a-f]{40}$' ]] ||
     die 'brak potwierdzonego HEAD claimu przed modelem.'
@@ -563,14 +557,13 @@ verify_claim_for_model() {
   snapshot="$(claim_pr_snapshot)" || die 'nie można ponownie potwierdzić claimu przed modelem.'
   IFS=$'\t' read -r current_pr current_branch current_head current_mergeable current_draft <<< "$snapshot"
   [[ "$current_pr" == "$claim_pr" && "$current_branch" == "$branch" && "$current_head" == "$writer_claim_head" ]] ||
-    die 'claim zmienił się przed modelem; zatrzymuję, uzgodnij właściciela.'
-  [[ "$current_draft" != false ]] || ready_claim_handoff "$claim_pr" "$current_head"
-  [[ "$current_draft" == true && "$(git branch --show-current)" == "$branch" &&
+    die 'claim zmienił się przed modelem; zatrzymuję, sprawdź nowy HEAD.'
+  [[ "$current_draft" == (true|false) && "$(git branch --show-current)" == "$branch" &&
      "$(git rev-parse --verify HEAD)" == "$writer_local_head" ]] ||
     die 'claim lub lokalny HEAD zmienił się przed modelem; zatrzymuję.'
 }
 
-# Called only by the trusted launcher under the worktree and per-ticket owner locks.
+# Called only by the trusted launcher under the worktree lock.
 # Pin the remote claim before touching the checkout. Never fast-forward another
 # writer's work or update a cleanly mergeable branch merely because main advanced.
 resume_claim() {
@@ -583,10 +576,8 @@ resume_claim() {
     die 'nie można potwierdzić istniejącego PR; nie ponawiam claimu.'
   local_head="$(git rev-parse --verify HEAD)"
   git merge-base --is-ancestor "$remote_head" "$local_head" 2>/dev/null ||
-    die 'zdalny HEAD claimu zmienił się niezależnie; zatrzymuję przed modelem, uzgodnij właściciela.'
+    die 'zdalny HEAD claimu zmienił się niezależnie; zatrzymuję przed modelem, sprawdź nowy HEAD.'
   pin_claim_pr_number
-  # Never turn a verified Ready PR back into a writable reservation.
-  [[ "$draft" == true ]] || ready_claim_handoff "$claim_pr" "$remote_head"
   writer_claim_head="$remote_head"
   writer_local_head="$local_head"
   # Recover an interrupted merge only if its protected bytes match canonical main.
@@ -727,7 +718,7 @@ PYTHON
     die 'nieoczekiwany wynik przygotowania merge; nie uruchamiam modelu.'
   fi
   [[ "$(claim_pr_snapshot)" == "$claim_pr"$'\t'"$branch"$'\t'"$remote_head"$'\t'"$mergeable"$'\t'true ]] ||
-    die 'claim zmienił się podczas przygotowania merge; zachowaj worktree i uzgodnij właściciela.'
+    die 'claim zmienił się podczas przygotowania merge; zachowaj worktree i sprawdź nowy HEAD.'
   sync_pending=1
   print -r -- "Przygotowano merge z main $main; chronione pliki zsynchronizowane, rozwiąż pozostałe konflikty."
 }
@@ -1124,23 +1115,24 @@ fi
 branch="$(git branch --show-current)"
 if [[ -z "${ticket-}" && "$branch" =~ '^(tv-[0-9]+)-' ]]; then ticket="${match[1]:u}"; fi
 [[ "${ticket-}" =~ '^TV-[0-9]+$' ]] || die 'nieprawidłowy ticket do blokady właściciela.'
-# Keep ownership until the launcher (including its quiet CI wait) exits.
-# All local worktrees for this ticket contend on the same host lock.
-owner_lock="$coord/owner-${ticket}.lock"
-[[ ! -L "$owner_lock" && ( ! -e "$owner_lock" || ( -f "$owner_lock" && -O "$owner_lock" ) ) ]] ||
-  die 'nieprawidłowa blokada właściciela ticketu.'
-: >> "$owner_lock"
-if ! zsystem flock -t 0 -f owner_fd "$owner_lock"; then
-  print -ru2 -- 'inna sesja ma prawo zapisu tego ticketu; nie uruchamiam modelu.'
-  if [[ "$cmd" == next && -z "$branch" && -z "$locked_ticket" && ! -e "$selection/claim-attempted" && ! -e "$selection/claimed-branch" ]]; then
-    locked_ticket="$ticket"
-    print -ru2 -- "Pomijam lokalnie zablokowany $ticket i wybieram raz następne zadanie. Zachowuję niezmienione worktree: $worktree"
-    zsystem flock -u "$session_fd"
-    export GIT_CONFIG_COUNT="$original_git_config_count"
-    unset ticket run local_route
-    continue
+# Serialize creation only. Existing PRs use the checkout lock and HEAD checks.
+if [[ -z "$branch" ]]; then
+  owner_lock="$coord/owner-${ticket}.lock"
+  [[ ! -L "$owner_lock" && ( ! -e "$owner_lock" || ( -f "$owner_lock" && -O "$owner_lock" ) ) ]] ||
+    die 'nieprawidłowa blokada właściciela ticketu.'
+  : >> "$owner_lock"
+  if ! zsystem flock -t 0 -f owner_fd "$owner_lock"; then
+    print -ru2 -- 'inna sesja ma prawo zapisu tego ticketu; nie uruchamiam modelu.'
+    if [[ "$cmd" == next && -z "$branch" && -z "$locked_ticket" && ! -e "$selection/claim-attempted" && ! -e "$selection/claimed-branch" ]]; then
+      locked_ticket="$ticket"
+      print -ru2 -- "Pomijam lokalnie zablokowany $ticket i wybieram raz następne zadanie. Zachowuję niezmienione worktree: $worktree"
+      zsystem flock -u "$session_fd"
+      export GIT_CONFIG_COUNT="$original_git_config_count"
+      unset ticket run local_route
+      continue
+    fi
+    die 'nie ponawiam claimu.'
   fi
-  die 'nie ponawiam claimu.'
 fi
 if [[ -n "$branch" ]]; then
   [[ "$cmd" == /resume ]] || die 'nieoczekiwana gałąź przed claimem.'
@@ -1323,8 +1315,8 @@ PYTHON
       die 'claim zachowany, nie można potwierdzić numeru PR; użyj /resume, nie ponawiaj claimu.'
     IFS=$'\t' read -r claim_pr claim_remote_branch claim_remote_head claim_mergeable claim_draft <<< "$claim_snapshot"
     [[ "$claim_pr" =~ '^[1-9][0-9]*$' && "$claim_remote_branch" == "$branch" &&
-       "$claim_remote_head" == "$(git rev-parse --verify HEAD)" && "$claim_draft" == true ]] ||
-      die 'claim zachowany, PR nie odpowiada lokalnemu HEAD i rezerwacji draft; sprawdź stan przed /resume.'
+       "$claim_remote_head" == "$(git rev-parse --verify HEAD)" && "$claim_draft" == (true|false) ]] ||
+      die 'claim zachowany, PR nie odpowiada lokalnemu HEAD i numerowi PR; sprawdź stan przed /resume.'
   fi
   pin_claim_pr_number
   # The owner could have marked a newly reserved PR Ready while the launcher
@@ -1335,7 +1327,7 @@ PYTHON
   # The old conversation, if any, still instructs the agent to claim itself.
   # Start a new conversation with the same pinned ticket and model; transport is an explicit owner setting.
   fresh_claim=1
-
+  zsystem flock -u "$owner_fd"
 fi
 
 break
@@ -1383,14 +1375,14 @@ if [[ -f "$selection/packet.md" ]]; then
   fi
 fi
 
-prompt_section 'Boundaries' 'Sandbox: do not request tool permission escalation, widen or bypass. Git metadata denial: stop/report, no retry. Remote HEAD moved: no fetch/merge/write; read-only review/diagnosis on live SHA, no retry/recovery. Coordinate before repairs. Single writer; reviewers read-only until owner transfer. Existing draft only, no upstream or PR merge.'
+prompt_section 'Boundaries' 'Sandbox: do not request tool permission escalation, widen or bypass. Git metadata denial: stop/report, no retry. Remote HEAD moved: inspect live SHA, reconcile and revalidate before push. Repair the existing PR in Draft or Ready. No upstream or PR merge.'
 prompt_section 'Work' 'Batch bounded git diff --stat / --name-only and ranges; reuse findings, reread only changes. No raw PR/log JSON or dumps. Preserve provenance. Pin --expect-head HEAD where supported; else git rev-parse --verify HEAD.'
 if is_research_route; then
   conditional_procedure 'Research persistence' 'Do the next unfinished step now. Save small groups; immediately continue. Never turn quota exhaustion into UNKNOWN.' 'Start/resume: compare saved work with acceptance. If stuck, isolate the gap, try a materially different permitted approach within limits, and continue independent work. Perform remaining authorized steps before reporting. Respect mandatory stops. If blocked, preserve work; report exact remaining items, attempts and missing dependency.'
 fi
-prompt_section 'Recovery (overrides stale stop rules)' 'Ready is read-only: never return to draft or write. Report exact PR/HEAD and model-free /ci or /wait. Only owner may manually restore draft; coordinate ownership, recheck HEAD. Fix actionable failed gates on owned draft. For confirmed dirty branch or preflight conflict merge origin/main preserving both intents. Protected paths need trusted resume, even unpublished. Revalidate HEAD. No rebase, force push, blind retry or reselection.'
+prompt_section 'Recovery (overrides stale stop rules)' 'Ready adds CI checks. Keep it Ready during repairs. No ownership transfer required. For confirmed dirty branch or preflight conflict merge origin/main preserving both intents. Protected paths need trusted resume, even unpublished. Revalidate HEAD. No rebase, force push, blind retry or reselection.'
 wait_rules='One silent shell call (timeout >3600s if supported). No progress or status calls until terminal result. Rejoin same process, never duplicate. If impossible stop it cleanly before trusted tripventory /wait '"$claim_pr"' <full SHA> outside sandbox (CI only). Report timeout, infrastructure, permission or ownership blockers. Diagnose red once, repair and repeat on new HEAD.'
-prompt_section 'Local completion gate' 'Classify actual diff before push. V0 requires unchanged visible UI and interactions. After every push finish independent review and wait for exact-HEAD CI. Mac: do not use --once or stop on pending evidence. One quiet waiter, no model polling. Report claim, SHA, tests, CI, review and blockers briefly. Stay draft until exact-HEAD CI/review pass; Ready is read-only. No Complete with failed/pending gates.'
+prompt_section 'Local completion gate' 'Classify actual diff before push. V0 requires unchanged visible UI and interactions. After every push finish independent review and wait for exact-HEAD CI. Mac: do not use --once or stop on pending evidence. One quiet waiter, no model polling. Report claim, SHA, tests, CI, review and blockers briefly. Keep Ready and rerun its gates on each fix. No Complete with failed/pending gates.'
 if is_google_model "$local_model"; then
   prompt_section 'Shared wait rules' "$wait_rules"
   wait_rules=""
@@ -1447,7 +1439,7 @@ else
 fi
 conditional_procedure Publish "$publish_trigger" "$publish_rules"
 if grep -Fq -- '--safe-logs' scripts/ci-failures.py 2>/dev/null; then
-  conditional_procedure 'Failure diagnostics' 'On red CI only.' 'When CI lacks failed JUnit assertions, use scripts/ci-failures.sh <run-id> --expect-head <verified-SHA> --safe-logs for cache-free safe Kotlin/Python locations. Use local HEAD only if still live; on movement use live SHA for read-only diagnosis, no retry/recovery or edits. No raw logs.'
+  conditional_procedure 'Failure diagnostics' 'On red CI only.' 'When CI lacks failed JUnit assertions, use scripts/ci-failures.sh <run-id> --expect-head <verified-SHA> --safe-logs for cache-free safe Kotlin/Python locations. Use local HEAD only if still live; on movement diagnose the live SHA and revalidate repairs. No raw logs.'
 fi
 # The effort cap is a fresh dispatch/claim constraint, not a model-session override.
 unset TRIPVENTORY_FIXED_EFFORT TRIPVENTORY_FIXED_EFFORT_MODEL
