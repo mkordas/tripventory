@@ -101,22 +101,16 @@ class AchievementsRootWebE2ETest : WebE2ESupport() {
         assertThat(aircraft).hasAttribute("aria-selected", "true")
         val nav = if (touch) checkNotNull(page.locator("#navigation-achievements").boundingBox()) else null
         val inset = nav?.let { requireNotNull(page.viewportSize()).height - it.y + 8.0 } ?: 0.0
-        for ((seats, tier, title) in listOf(
-            Triple(100, "uncommon", "Regional Flyer"),
-            Triple(50, "rare", "Small Cabin"),
-            Triple(25, "epic", "Intimate Skies"),
-            Triple(15, "legendary", "Flying Minibus"),
-            Triple(5, "mythic", "Pocket Wings"),
-        )) {
-            val card = cabinet.locator("#trophy-cabin_under_$seats-$tier")
+        fun checkTrophy(family: String, tier: String, title: String, requirement: String) {
+            val card = cabinet.locator("#trophy-$family-$tier")
             card.scrollComposeInMainList(browserBottomInset = inset, minimumStableMillis = 350L)
             assertThat(card).containsText(title)
-            assertThat(cabinet.locator("#trophy-art-cabin_under_$seats")).isVisible()
-            if (seats == 50 || seats == 5) {
+            assertThat(cabinet.locator("#trophy-art-$family")).isVisible()
+            if (family == "cabin_under_50" || family == "cabin_under_5") {
                 val bounds = checkNotNull(card.boundingBox())
                 val list = checkNotNull(page.locator("#main-scroll-list").boundingBox())
                 check(bounds.y >= list.y && bounds.y + bounds.height <= minOf(list.y + list.height, nav?.y ?: Double.MAX_VALUE))
-                if (seats == 50) capture50() else capture5()
+                if (family == "cabin_under_50") capture50() else capture5()
             }
             val action = card.locator("[id^='trophy-open-']")
             assertThat(action).hasAttribute("role", "button")
@@ -126,9 +120,9 @@ class AchievementsRootWebE2ETest : WebE2ESupport() {
             assertThat(dialog.locator("#trophy-detail-title")).containsText(title)
             assertThat(dialog.locator("#trophy-progress-unit")).containsText("Flights")
             val how = dialog.locator("#trophy-detail-how")
-            assertThat(how).containsText("fewer than $seats passenger seats")
+            assertThat(how).containsText(requirement)
             assertThat(how).isVisible()
-            if (seats == 50) {
+            if (family == "cabin_under_50") {
                 val howBounds = checkNotNull(how.boundingBox())
                 val dialogBounds = checkNotNull(dialog.boundingBox())
                 check(howBounds.y >= dialogBounds.y && howBounds.y + howBounds.height <= dialogBounds.y + dialogBounds.height)
@@ -138,6 +132,17 @@ class AchievementsRootWebE2ETest : WebE2ESupport() {
             if (touch) close.tapCompose(bottomInset = 0.0) else close.clickCompose(requireWholeBounds = true)
             assertThat(dialog).hasCount(0)
         }
+        for ((seats, tier, title) in listOf(
+            Triple(100, "uncommon", "Regional Flyer"),
+            Triple(50, "rare", "Small Cabin"),
+            Triple(25, "epic", "Intimate Skies"),
+            Triple(15, "legendary", "Sky Taxi"),
+            Triple(5, "mythic", "Pocket Wings"),
+        )) {
+            checkTrophy("cabin_under_$seats", tier, title, "fewer than $seats passenger seats")
+        }
+        checkTrophy("first_airbus", "common", "Flying Bus", "first flight on an aircraft made by Airbus")
+        checkTrophy("first_boeing", "common", "Boing, Boeing!", "first flight on an aircraft made by Boeing")
     }
 
     private fun verifyAirlineCabinet(touch: Boolean) {
