@@ -5,7 +5,6 @@ import io.tripventory.countries.application.CountryEvidenceReader
 import io.tripventory.shared.domain.analytics.AnalyticsFacts
 import io.tripventory.shared.domain.analytics.AnalyticsPeriod
 import io.tripventory.shared.domain.analytics.TravelAnalytics
-import io.tripventory.footprint.application.UserFootprintService
 import io.tripventory.shared.domain.CountryRarity
 import io.tripventory.shared.domain.FlightDistanceCalculator
 import io.tripventory.shared.domain.StatisticsCoverage
@@ -80,7 +79,6 @@ data class OverviewStats(
 @Service
 class OverviewStatsService(
     private val countries: CountryCatalogService,
-    private val footprint: UserFootprintService,
     private val countryEvidence: CountryEvidenceReader,
 ) {
     @Transactional(readOnly = true, isolation = org.springframework.transaction.annotation.Isolation.REPEATABLE_READ)
@@ -108,24 +106,23 @@ class OverviewStatsService(
         val landings = flightOverview.landings
         val period = when { year != null -> AnalyticsPeriod.Year(year); through != null -> AnalyticsPeriod.Through(through); else -> AnalyticsPeriod.Lifetime }
         val sources = phase(phaseObserver, "non-flight-sources") {
-            countryEvidence.read(userId, countryOptions, landings, footprint.analyticsProjection(userId))
+            countryEvidence.read(userId, countryOptions, landings)
         }
-        val (flightStats, airportEvidence) = phase(phaseObserver, "flight-summary") {
+        val (flightStats, airportSummary) = phase(phaseObserver, "flight-summary") {
             val routeDistances = mutableMapOf<Pair<UUID?, UUID?>, Double?>()
-            val flights = flightOverview.flights.map { flight ->
+            val flights = flightOverview.flights.asSequence().map { flight ->
                 val origin = flight.origin
                 val destination = flight.destination
                 val route = flight.originAirportId to flight.destinationAirportId
                 if (!routeDistances.containsKey(route)) routeDistances[route] = FlightDistanceCalculator.tryGreatCircleKm(
                     origin?.latitude, origin?.longitude, destination?.latitude, destination?.longitude,
                 )
-                val km = routeDistances[route]
-                analyticsFlight(flight, km) to FlownFlight(flight.departure, flight.arrival, flight.departureDate,
-                    origin, destination, km, flight.carrier, flight.scheduledDepartureDate, flight.timePrecision,
+                FlownFlight(flight.departure, flight.arrival, flight.departureDate,
+                    origin, destination, routeDistances[route], flight.carrier, flight.scheduledDepartureDate, flight.timePrecision,
                     flight.originAirportId, flight.destinationAirportId, flight.coherentDuration)
             }
-            OverviewHighlights.summarize(flights.asSequence().map { it.second }, zone, inPeriod, useScheduledLocalDate = studioFlightCalendar) to
-                airportAnalyticsEvidence(flightOverview, flights.map { it.first })
+            OverviewHighlights.summarize(flights, zone, inPeriod, useScheduledLocalDate = studioFlightCalendar) to
+                overviewAirportCounts(flightOverview, period)
         }
         val years = flightStats.availableYears.toMutableSet()
         fun collectYears(events: List<io.tripventory.shared.domain.analytics.AnalyticsEvidence>) {
@@ -135,14 +132,9 @@ class OverviewStatsService(
             }
         }
         collectYears(sources)
-        collectYears(airportEvidence)
-        val airportMovements = TravelAnalytics.airportMovements(AnalyticsFacts(evidence = airportEvidence), period)
-        val iataById = buildMap {
-            flightOverview.flights.forEach { flight ->
-                flight.origin?.let { put(it.id.toString(), it.iata) }
-                flight.destination?.let { put(it.id.toString(), it.iata) }
-            }
-        }
+        years.addAll(airportSummary.years)
+        val airportMovements = airportSummary.movements
+        val iataById = airportSummary.iataById
         val topAirport = airportMovements.mapNotNull { (id, movements) ->
             iataById[id]?.takeIf(String::isNotBlank)?.let { it to movements }
         }.groupingBy { it.first }.fold(0) { count, item -> count + item.second }.entries

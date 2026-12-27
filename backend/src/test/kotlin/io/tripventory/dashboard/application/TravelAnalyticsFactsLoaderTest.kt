@@ -9,6 +9,13 @@ import io.tripventory.footprint.application.visitFactDate
 import io.tripventory.footprint.application.stopFactDate
 import io.tripventory.footprint.application.UserFootprintFacts
 import io.tripventory.shared.domain.analytics.AnalyticsKind
+import io.tripventory.shared.domain.analytics.AnalyticsFacts
+import io.tripventory.shared.domain.analytics.AnalyticsPeriod
+import io.tripventory.shared.domain.analytics.TravelAnalytics
+import io.tripventory.footprint.application.groupedCountryFacts
+import io.tripventory.shared.domain.footprint.GeoNode
+import io.tripventory.shared.domain.footprint.GeoType
+import io.tripventory.shared.domain.footprint.FootprintPolicy
 import io.tripventory.shared.domain.footprint.Because
 import io.tripventory.shared.domain.footprint.BecauseKind
 import io.tripventory.shared.domain.footprint.DirectVisitFact
@@ -24,6 +31,78 @@ import java.util.UUID
 
 class TravelAnalyticsFactsLoaderTest {
     private val date = LocalDate(2024, 3, 10)
+
+    @Test
+    fun `lean Overview airport counts equal all endpoint evidence including unknown and circular arrivals`() {
+        val krk = FlightAirportRead(UUID.randomUUID(), "KRK", 50.08, 19.8)
+        val cdg = FlightAirportRead(UUID.randomUUID(), "CDG", 49.0, 2.5)
+        val unknown = UUID.randomUUID()
+        val start = java.time.LocalDate.of(2023, 12, 31)
+        val next = java.time.LocalDate.of(2024, 1, 1)
+        val timed = OverviewFlightRead(null, null, start, krk, cdg, "LO", start,
+            flightId = UUID.randomUUID(), arrivalDate = next)
+        val rows = listOf(
+            timed,
+            timed.copy(flightId = UUID.randomUUID(), timePrecision = "DATE_ONLY", destination = krk,
+                destinationAirportId = krk.id, arrivalDate = start),
+            timed.copy(flightId = UUID.randomUUID(), destination = null, destinationAirportId = null,
+                diverted = true, arrivalDate = null),
+            timed.copy(flightId = UUID.randomUUID(), destination = null, destinationAirportId = unknown,
+                arrivalDate = null),
+            timed.copy(flightId = UUID.randomUUID(), timePrecision = "MONTH", departureDate = next,
+                departureSpanStart = next, departureSpanEnd = java.time.LocalDate.of(2024, 1, 31)),
+            timed.copy(flightId = UUID.randomUUID(), timePrecision = "YEAR", departureDate = next,
+                departureSpanStart = next, departureSpanEnd = java.time.LocalDate.of(2024, 12, 31)),
+        )
+        val read = CountryFlightOverview(emptyList(), rows, emptySet())
+        val facts = AnalyticsFacts(evidence = airportAnalyticsEvidence(read, rows.map { analyticsFlight(it) }))
+        for (period in listOf(AnalyticsPeriod.Lifetime, AnalyticsPeriod.Year(2023), AnalyticsPeriod.Year(2024),
+            AnalyticsPeriod.Through(2023), AnalyticsPeriod.Through(2024), AnalyticsPeriod.Through(2022))) {
+            val actual = overviewAirportCounts(read, period)
+            val full = TravelAnalytics.airportMovements(facts, period).mapKeys { UUID.fromString(it.key) }
+            assertEquals(full, actual.movements, period.key)
+            assertEquals(setOf(2023, 2024), actual.years)
+            assertEquals(mapOf(krk.id to "KRK", cdg.id to "CDG"), actual.iataById)
+        }
+        assertEquals(0, overviewAirportCounts(read, AnalyticsPeriod.Lifetime).movements[unknown])
+        assertFalse(unknown in overviewAirportCounts(read, AnalyticsPeriod.Year(2024)).movements)
+        assertEquals(5, overviewAirportCounts(read, AnalyticsPeriod.Year(2023)).movements[krk.id])
+        assertEquals(3, overviewAirportCounts(read, AnalyticsPeriod.Year(2024)).movements[cdg.id])
+    }
+
+    @Test
+    fun `country-only grouped geography preserves every original typed source and explicit side path`() {
+        val nodes = listOf(
+            GeoNode("P", GeoType.TERRITORIAL_UNIT, countsAsCountry = true),
+            GeoNode("Q", GeoType.TERRITORIAL_UNIT, countsAsCountry = true),
+            GeoNode("ancestor", GeoType.TERRITORIAL_UNIT, countsAsCountry = true),
+            GeoNode("territory", GeoType.TERRITORIAL_UNIT, territorialUnitIds = listOf("ancestor")),
+            GeoNode("city", GeoType.CITY, territorialUnitIds = listOf("territory")),
+            GeoNode("sight", GeoType.ATTRACTION, withinCityId = "city", territorialUnitIds = listOf("P", "Q")),
+        ).associateBy(GeoNode::id)
+        val direct = DirectVisitFact("same-id", "sight", "P", date, additionalTerritorialUnitIds = listOf("Q"))
+        val repeated = listOf(direct, direct.copy(id = "second", occurredOn = null), direct.copy(id = "other-side",
+            selectedTerritorialUnitId = "Q", additionalTerritorialUnitIds = emptyList()))
+        val manual = DirectVisitFact("manual", "territory", visitSource = "MANUAL_USER")
+        val stops = listOf(TripStopFact("same-id", "city", occurredOn = date), TripStopFact("stop2", "city"),
+            TripStopFact("equivalent", "city", "P", visitEntityId = "sight"))
+        val facts = UserFootprintFacts(emptyList(), stops, repeated + manual, 360)
+        fun project(f: UserFootprintFacts) = FootprintPolicy.evaluate(f.flights, f.stops, f.visits, nodes)
+        val full = project(facts)
+        val groups = facts.groupedCountryFacts()
+        val compact = project(groups.representatives)
+        fun identity(country: String, because: Because, id: String) = listOf(country, because.sourceKind.name, id) + because.path
+        val original = full.territorialUnits.flatMap { (country, reasons) -> reasons.map { identity(country, it, it.sourceId) } }.toSet()
+        val expanded = compact.territorialUnits.flatMap { (country, reasons) ->
+            reasons.flatMap { because -> groups.sourceIds(because).map { identity(country, because, it) } }
+        }.toSet()
+        assertEquals(original, expanded)
+        assertEquals(full.cities.keys, compact.cities.keys)
+        assertEquals(3, groups.representatives.visits.size)
+        assertEquals(2, groups.representatives.stops.size)
+        assertTrue(expanded.any { it[1] == "TRIP_STOP" && it[2] == "same-id" })
+        assertTrue(expanded.any { it[1] == "DIRECT_VISIT" && it[2] == "same-id" })
+    }
 
     @Test
     fun `source precision is explicit and legacy sorting date never establishes a stop span`() {

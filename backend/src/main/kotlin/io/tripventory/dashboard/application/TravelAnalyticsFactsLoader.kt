@@ -17,6 +17,7 @@ import io.tripventory.shared.domain.analytics.AnalyticsEvidence
 import io.tripventory.shared.domain.analytics.AnalyticsFacts
 import io.tripventory.shared.domain.analytics.AnalyticsFlight
 import io.tripventory.shared.domain.analytics.AnalyticsKind
+import io.tripventory.shared.domain.analytics.AnalyticsPeriod
 import io.tripventory.shared.domain.analytics.AnalyticsSource
 import io.tripventory.shared.domain.footprint.Because
 import io.tripventory.shared.domain.footprint.EvidenceSourceKind
@@ -143,18 +144,72 @@ private fun flightDistance(row: OverviewFlightRead): Double? = FlightDistanceCal
     row.origin?.latitude, row.origin?.longitude, row.destination?.latitude, row.destination?.longitude,
 )
 
+/** One authoritative departure interval for both full item evidence and the lean Overview endpoint read. */
+private inline fun <T> withDepartureBounds(
+    row: OverviewFlightRead, precision: AnalyticsDatePrecision,
+    block: (java.time.LocalDate, java.time.LocalDate) -> T,
+): T = when (precision) {
+    AnalyticsDatePrecision.MONTH, AnalyticsDatePrecision.YEAR -> {
+        val start = checkNotNull(row.departureSpanStart)
+        val end = checkNotNull(row.departureSpanEnd)
+        check(start <= end)
+        block(start, end)
+    }
+    AnalyticsDatePrecision.EXACT_INSTANT, AnalyticsDatePrecision.DATE_ONLY -> block(row.departureDate, row.departureDate)
+    else -> error("Unsupported flight precision")
+}
+
+internal data class OverviewAirportCounts(
+    val movements: Map<UUID, Int>,
+    val years: Set<Int>,
+    val iataById: Map<UUID, String>,
+)
+
+/** Overview has only lifetime/year/through selectors. Process the same canonical endpoint bounds
+ * without allocating full flight and per-endpoint source DTOs that this reader never returns. */
+internal fun overviewAirportCounts(flightRead: CountryFlightOverview, period: AnalyticsPeriod): OverviewAirportCounts {
+    val movements = mutableMapOf<UUID, Int>()
+    val years = mutableSetOf<Int>()
+    val iataById = mutableMapOf<UUID, String>()
+    val lifetime = period is AnalyticsPeriod.Lifetime
+    fun add(id: UUID, start: java.time.LocalDate?, end: java.time.LocalDate?) {
+        if (start == null || end == null) {
+            if (lifetime && id !in movements) movements[id] = 0
+            return
+        }
+        for (y in maxOf(1900, start.year)..minOf(2200, end.year)) years.add(y)
+        val inside = when (period) {
+            AnalyticsPeriod.Lifetime -> true
+            is AnalyticsPeriod.Year -> start.year == period.year && end.year == period.year
+            // The full reader's effective range starts at the earliest dated endpoint,
+            // so no known endpoint can start earlier than that bound.
+            is AnalyticsPeriod.Through -> end.year <= period.year
+            else -> error("Unsupported Overview period")
+        }
+        if (inside) movements[id] = (movements[id] ?: 0) + 1
+    }
+    for (row in flightRead.flights) {
+        checkNotNull(row.flightId)
+        row.origin?.let { iataById[it.id] = it.iata }
+        row.destination?.let { iataById[it.id] = it.iata }
+        val precision = AnalyticsDatePrecision.valueOf(row.timePrecision)
+        withDepartureBounds(row, precision) { start, end ->
+            add(checkNotNull(row.originAirportId), start, end)
+            row.destinationAirportId?.let { id ->
+                if (precision == AnalyticsDatePrecision.EXACT_INSTANT || precision == AnalyticsDatePrecision.DATE_ONLY) {
+                    add(id, row.arrivalDate, row.arrivalDate)
+                } else add(id, start, end)
+            }
+        }
+    }
+    return OverviewAirportCounts(movements, years, iataById)
+}
+
 internal fun analyticsFlight(row: OverviewFlightRead, distance: Double? = flightDistance(row)): AnalyticsFlight {
     val precision = AnalyticsDatePrecision.valueOf(row.timePrecision)
-    val span = when (precision) {
-        AnalyticsDatePrecision.MONTH, AnalyticsDatePrecision.YEAR -> {
-            // Schema requires both recorded bounds for coarse historical flights.
-            val start = checkNotNull(row.departureSpanStart).toKotlinLocalDate()
-            val end = checkNotNull(row.departureSpanEnd).toKotlinLocalDate()
-            check(start <= end)
-            WrappedSpan(start, end)
-        }
-        AnalyticsDatePrecision.EXACT_INSTANT, AnalyticsDatePrecision.DATE_ONLY -> WrappedSpan.day(row.departureDate.toKotlinLocalDate())
-        else -> error("Unsupported flight precision")
+    val span = withDepartureBounds(row, precision) { start, end ->
+        if (start == end) WrappedSpan.day(start.toKotlinLocalDate())
+        else WrappedSpan(start.toKotlinLocalDate(), end.toKotlinLocalDate())
     }
     val minutes = if (precision == AnalyticsDatePrecision.EXACT_INSTANT && row.coherentDuration && row.departure != null && row.arrival != null) {
         Duration.between(row.departure, row.arrival).toMinutes().takeIf { it in 0..Int.MAX_VALUE.toLong() }?.toInt()

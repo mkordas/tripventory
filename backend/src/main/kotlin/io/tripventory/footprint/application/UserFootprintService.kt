@@ -2,6 +2,7 @@ package io.tripventory.footprint.application
 
 import io.tripventory.shared.domain.footprint.AchievementVisitFact
 import io.tripventory.shared.domain.footprint.BecauseKind
+import io.tripventory.shared.domain.footprint.Because
 import io.tripventory.shared.domain.footprint.DirectVisitFact
 import io.tripventory.shared.domain.footprint.EvidenceSourceKind
 import io.tripventory.shared.domain.footprint.FlightSegmentFact
@@ -73,6 +74,41 @@ interface UserFootprintRepository {
 
 data class FootprintProjection(val facts: UserFootprintFacts, val result: FootprintResult)
 
+// Country-only readers need each authoritative fact and its date, not a separate
+// graph walk or city/place provenance record for every repeated location.
+internal data class GroupedCountryFacts(
+    val representatives: UserFootprintFacts,
+    val stopIds: Map<String, List<String>>,
+    val visitIds: Map<String, List<String>>,
+) {
+    fun sourceIds(because: Because): List<String> = when (because.sourceKind) {
+        EvidenceSourceKind.TRIP_STOP -> stopIds[because.sourceId]
+        EvidenceSourceKind.DIRECT_VISIT -> visitIds[because.sourceId]
+        else -> null
+    } ?: listOf(because.sourceId)
+}
+
+internal fun UserFootprintFacts.groupedCountryFacts(): GroupedCountryFacts {
+    val stopIds = mutableMapOf<String, List<String>>()
+    val visitIds = mutableMapOf<String, List<String>>()
+    val compactStops = stops.groupBy { Triple(it.entityId, it.selectedTerritorialUnitId, it.visitEntityId) }
+        .values.map { group -> group.first().also { stopIds[it.id] = group.map(TripStopFact::id) } }
+    val compactVisits = visits.groupBy { it.entityId to it.allSelectedTerritorialUnitIds }
+        .values.map { group -> group.first().also { visitIds[it.id] = group.map(DirectVisitFact::id) } }
+    // Actual nonflight source data is retained separately. Only geography is grouped;
+    // source dates, permissions and counts must be evaluated for each real fact.
+    return GroupedCountryFacts(copy(stops = compactStops, visits = compactVisits), stopIds, visitIds)
+}
+
+internal data class CountrySourceProjection(
+    val facts: UserFootprintFacts,
+    val result: FootprintResult,
+    val groups: GroupedCountryFacts? = null,
+) {
+    fun sourceIds(because: Because): List<String> = groups?.sourceIds(because) ?: listOf(because.sourceId)
+}
+
+
 data class SourceLabel(val refId: String, val label: String, val isTrip: Boolean)
 
 data class DescribedEntity(
@@ -135,6 +171,12 @@ class UserFootprintService(private val repository: UserFootprintRepository) {
     }
 
     fun analyticsProjection(userId: UUID): FootprintProjection = projection(userId, repository.loadAnalyticsNonFlightFacts(userId))
+
+    internal fun countryAnalyticsProjection(userId: UUID): CountrySourceProjection {
+        val facts = repository.loadAnalyticsNonFlightFacts(userId)
+        val groups = facts.groupedCountryFacts()
+        return CountrySourceProjection(facts, projection(userId, groups.representatives).result, groups)
+    }
 
     fun regionalProjection(userId: UUID): FootprintProjection = projection(userId, repository.loadRegionalFacts(userId))
 

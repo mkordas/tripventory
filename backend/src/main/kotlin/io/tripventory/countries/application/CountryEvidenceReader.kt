@@ -1,6 +1,7 @@
 package io.tripventory.countries.application
 
 import io.tripventory.footprint.application.FootprintProjection
+import io.tripventory.footprint.application.CountrySourceProjection
 import io.tripventory.footprint.application.UserFootprintService
 import io.tripventory.footprint.application.stopFactDate
 import io.tripventory.footprint.application.visitFactDate
@@ -22,12 +23,14 @@ class CountryEvidenceReader(private val footprint: UserFootprintService, private
         userId: UUID,
         options: CountryCountingOptions,
         landings: List<FlightLanding>,
-        projection: FootprintProjection = footprint.analyticsProjection(userId),
+        projection: FootprintProjection? = null,
     ): List<AnalyticsEvidence> {
-        val visits = projection.facts.visits.associateBy { it.id }
-        val stops = projection.facts.stops.associateBy { it.id }
-        val achievements = projection.facts.achievements.associateBy { it.id }
-        val units = projection.result.territorialUnits
+        val sources = projection?.let { CountrySourceProjection(it.facts, it.result) }
+            ?: footprint.countryAnalyticsProjection(userId)
+        val visits = sources.facts.visits.associateBy { it.id }
+        val stops = sources.facts.stops.associateBy { it.id }
+        val achievements = sources.facts.achievements.associateBy { it.id }
+        val units = sources.result.territorialUnits
         // The footprint deliberately keeps its graph general. Country counting still applies
         // the existing sovereign-overseas switch to territorial ancestry, not to the named place.
         val ancestorIds = units.keys.map(UUID::fromString).toTypedArray()
@@ -50,9 +53,7 @@ class CountryEvidenceReader(private val footprint: UserFootprintService, private
                     if (because.sourceKind == EvidenceSourceKind.FLIGHT) return@reasonLoop
                     val origin = because.path.firstOrNull() ?: return@reasonLoop
                     val directTerritory = origin in units
-                    if (!options.allowManualCountryMarking && directTerritory && because.sourceKind == EvidenceSourceKind.DIRECT_VISIT &&
-                        visits[because.sourceId]?.visitSource in setOf(null, "MANUAL_USER", "TRAVEL_STORY")) return@reasonLoop
-                    if (id in westernSahara && origin in projection.result.cities) return@reasonLoop
+                    if (id in westernSahara && origin in sources.result.cities) return@reasonLoop
                     // First hop is the actual FootprintPolicy country attribution (including
                     // explicit sides and inherited city location); subsequent territory hops
                     // must obey the same relation types/overseas setting as Countries.
@@ -62,16 +63,20 @@ class CountryEvidenceReader(private val footprint: UserFootprintService, private
                                 (because.path[index] to because.path[index + 1]) in allowedEdges
                             }
                         }) return@reasonLoop
-                    val date = when (because.sourceKind) {
-                        EvidenceSourceKind.DIRECT_VISIT -> visits[because.sourceId]?.let(::visitFactDate)
-                        EvidenceSourceKind.TRIP_STOP -> stops[because.sourceId]?.let(::stopFactDate)
-                        EvidenceSourceKind.ATTRACTION_ACHIEVEMENT -> achievements[because.sourceId]?.let {
-                            io.tripventory.footprint.application.AnalyticsFactDate(it.occurredOn?.let { day -> WrappedSpan.day(day) }, it.occurredOn != null)
-                        }
-                        EvidenceSourceKind.FLIGHT -> null
-                    } ?: return@reasonLoop
-                    add(AnalyticsEvidence(id, AnalyticsKind.COUNTRY, date.span, date.span != null && date.exactDays,
-                        AnalyticsSource(AnalyticsKind.COUNTRY, because.sourceId, because.sourceKind)))
+                    for (sourceId in sources.sourceIds(because)) {
+                        if (!options.allowManualCountryMarking && directTerritory && because.sourceKind == EvidenceSourceKind.DIRECT_VISIT &&
+                            visits[sourceId]?.visitSource in setOf(null, "MANUAL_USER", "TRAVEL_STORY")) continue
+                        val date = when (because.sourceKind) {
+                            EvidenceSourceKind.DIRECT_VISIT -> visits[sourceId]?.let(::visitFactDate)
+                            EvidenceSourceKind.TRIP_STOP -> stops[sourceId]?.let(::stopFactDate)
+                            EvidenceSourceKind.ATTRACTION_ACHIEVEMENT -> achievements[sourceId]?.let {
+                                io.tripventory.footprint.application.AnalyticsFactDate(it.occurredOn?.let { day -> WrappedSpan.day(day) }, it.occurredOn != null)
+                            }
+                            EvidenceSourceKind.FLIGHT -> null
+                        } ?: continue
+                        add(AnalyticsEvidence(id, AnalyticsKind.COUNTRY, date.span, date.span != null && date.exactDays,
+                            AnalyticsSource(AnalyticsKind.COUNTRY, sourceId, because.sourceKind)))
+                    }
                 }
             }
         }.distinctBy { it.entityId to it.source }
