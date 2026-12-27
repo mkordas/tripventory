@@ -134,66 +134,87 @@ class StartupWebE2ETest : WebE2ESupport() {
         val deadline = System.nanoTime() + java.time.Duration.ofSeconds(15).toNanos()
         var step = 0
         var lastBounds = "unavailable"
-        fun sample(): com.google.gson.JsonObject = JsonParser.parseString(list.evaluate(
-            """pane => {
-                const root = pane.getRootNode();
-                const rect = node => {
-                    const r = node.getBoundingClientRect();
-                    return [r.x, r.y, r.width, r.height];
-                };
-                const box = id => {
-                    const node = root.querySelector('#' + id);
-                    return node?.isConnected ? rect(node) : null;
-                };
-                return JSON.stringify({pane: rect(pane), tile: box('overview-stats-flights'),
-                    anchors: ['overview-stats', 'overview-worldmark', 'overview-worldmark-rings'].map(box),
-                    viewport: [innerWidth, innerHeight]});
-            }"""
-        ) as String).asJsonObject
-        fun geometry(value: com.google.gson.JsonElement): List<Double?> = when {
-            value.isJsonNull -> listOf(null)
-            value.isJsonArray -> value.asJsonArray.flatMap(::geometry)
-            else -> listOf(value.asDouble)
-        }
-        fun sameNumbers(left: List<Double?>, right: List<Double?>): Boolean =
-            left.size == right.size && left.zip(right).all { (x, y) ->
-                if (x == null || y == null) x == y else kotlin.math.abs(x - y) < 1.0
-            }
-        fun sameScroll(a: com.google.gson.JsonObject, b: com.google.gson.JsonObject): Boolean =
-            sameNumbers(geometry(a.get("tile")) + geometry(a.get("anchors")),
-                geometry(b.get("tile")) + geometry(b.get("anchors")))
-        fun sameGeometry(a: com.google.gson.JsonObject, b: com.google.gson.JsonObject): Boolean =
-            sameScroll(a, b) && sameNumbers(geometry(a.get("pane")) + geometry(a.get("viewport")),
-                geometry(b.get("pane")) + geometry(b.get("viewport")))
-        // A wheel starts asynchronous Compose scrolling. Do not accumulate more
-        // physical inputs while the semantic mirror still reports an old position.
-        // Require motion (or a bounded no-motion interval), then a settled frame.
+        // Sample and settle inside one browser evaluation: a locator RPC for each
+        // frame can itself take seconds on a busy GPU runner. This does not change
+        // the physical wheel, the required real frames, or the shared 15s budget.
         fun settle(beforeWheel: com.google.gson.JsonObject? = null): com.google.gson.JsonObject {
-            var current = sample()
-            var stableReference = current
-            var stableSince = System.nanoTime()
-            val began = stableSince
-            var moved = beforeWheel == null || !sameScroll(beforeWheel, current)
-            var stableFrames = 0
-            while (System.nanoTime() < deadline) {
-                page.evaluate("() => new Promise(r => requestAnimationFrame(r))")
-                val next = sample()
-                val now = System.nanoTime()
-                if (beforeWheel != null && !sameScroll(beforeWheel, next)) moved = true
-                if (!sameGeometry(stableReference, next)) {
-                    stableReference = next
-                    stableSince = now
-                    stableFrames = 0
-                } else {
-                    stableFrames++
-                }
-                current = next
-                // A wheel over an edge can be a no-op. Wait long enough for an
-                // actual scroll to become observable before trying the other gutter.
-                if (stableFrames >= 3 && now - stableSince >= 350_000_000L &&
-                    (moved || now - began >= 700_000_000L)) return current
+            val remainingMs = (deadline - System.nanoTime()).coerceAtLeast(0L) / 1_000_000.0
+            check(remainingMs > 0.0) { "Overview geometry did not settle: $lastBounds" }
+            val result = JsonParser.parseString(page.evaluate(
+                """({beforeJson, budgetMs}) => new Promise(resolve => {
+                    const before = beforeJson === null ? null : JSON.parse(beforeJson);
+                    const began = performance.now(), end = began + budgetMs;
+                    let current = null, stableReference = null, stableSince = began;
+                    let moved = before === null, stableFrames = 0, finished = false, frame = 0;
+                    const rect = node => {
+                        const r = node.getBoundingClientRect();
+                        return [r.x, r.y, r.width, r.height];
+                    };
+                    const sample = () => {
+                        // Same pinned Compose shadow host as the actual semantic locators.
+                        // Rediscover the current root so a detached lazy node cannot count.
+                        const app = document.getElementById('tripventory-app');
+                        const hosts = Array.from(app?.querySelectorAll('compose-component') ?? []);
+                        // Include the bootstrap's light-DOM app fallback. A Set prevents
+                        // re-counting a root, while simultaneous distinct panes fail closed.
+                        const roots = [...new Set([app, ...hosts.map(h =>
+                            h.shadowRoot ?? h.firstElementChild?.shadowRoot)].filter(Boolean))];
+                        const panes = roots.flatMap(root => Array.from(root.querySelectorAll('#main-scroll-list')));
+                        if (panes.length !== 1 || !panes[0].isConnected) return null;
+                        const pane = panes[0], root = pane.getRootNode();
+                        const box = id => {
+                            const nodes = root.querySelectorAll('#' + id);
+                            return nodes.length === 1 && nodes[0].isConnected ? rect(nodes[0]) : null;
+                        };
+                        return {pane: rect(pane), tile: box('overview-stats-flights'),
+                            anchors: ['overview-stats', 'overview-worldmark', 'overview-worldmark-rings'].map(box),
+                            viewport: [innerWidth, innerHeight]};
+                    };
+                    const flat = value => Array.isArray(value) ? value.flat(Infinity) : [value];
+                    const equal = (a, b) => a.length === b.length && a.every((x, i) =>
+                        x === null || b[i] === null ? x === b[i] : Math.abs(x - b[i]) < 1);
+                    const sameScroll = (a, b) => equal([...flat(a.tile), ...flat(a.anchors)],
+                        [...flat(b.tile), ...flat(b.anchors)]);
+                    const sameGeometry = (a, b) => sameScroll(a, b) &&
+                        equal([...a.pane, ...a.viewport], [...b.pane, ...b.viewport]);
+                    let timer;
+                    const finish = settled => {
+                        if (finished) return;
+                        finished = true;
+                        clearTimeout(timer);
+                        cancelAnimationFrame(frame);
+                        resolve(JSON.stringify({settled, state: current}));
+                    };
+                    const observe = now => {
+                        if (finished) return;
+                        if (now >= end) { finish(false); return; }
+                        const next = sample();
+                        if (next === null) {
+                            stableReference = null;
+                            stableFrames = 0;
+                        } else {
+                            if (before !== null && !sameScroll(before, next)) moved = true;
+                            if (stableReference === null || !sameGeometry(stableReference, next)) {
+                                stableReference = next;
+                                stableSince = now;
+                                stableFrames = 0;
+                            } else stableFrames++;
+                            current = next;
+                            if (stableFrames >= 3 && now - stableSince >= 350 &&
+                                (moved || now - began >= 700)) { finish(true); return; }
+                        }
+                        frame = requestAnimationFrame(observe);
+                    };
+                    // Also terminate when a real frame temporarily cannot be scheduled.
+                    timer = setTimeout(() => finish(false), budgetMs);
+                    observe(began);
+                })""",
+                mapOf("beforeJson" to beforeWheel?.toString(), "budgetMs" to remainingMs),
+            ) as String).asJsonObject
+            check(result.get("settled").asBoolean && System.nanoTime() < deadline) {
+                "Overview geometry did not settle: ${result.get("state")}"
             }
-            error("Overview geometry did not settle: $current")
+            return result.getAsJsonObject("state")
         }
         var state = settle()
         // StatTile has 84dp content + 20dp padding (1 CSS px rounding tolerance).
