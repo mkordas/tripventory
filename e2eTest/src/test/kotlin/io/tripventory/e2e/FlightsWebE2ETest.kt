@@ -341,6 +341,13 @@ class FlightsWebE2ETest : WebE2ESupport() {
             }
         }
         panel.waitFor()
+        val routes = page.locator("#flight-route-map")
+        val routesToggle = page.locator("#flight-routes-toggle")
+        assertThat(routes).hasCount(0)
+        routesToggle.clickComposeInMainList()
+        assertThat(routes).hasCount(1)
+        routesToggle.clickComposeInMainList()
+        assertThat(routes).hasCount(0)
         toggle.waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.ATTACHED))
         val state = page.locator("#airport-collector-state-KRK")
         val counts = page.locator("#rarest-airport-counts-KRK")

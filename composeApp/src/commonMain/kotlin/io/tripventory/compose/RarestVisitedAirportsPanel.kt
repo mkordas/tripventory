@@ -63,10 +63,10 @@ internal fun RarestVisitedAirportsPanel(
     var showMethod by remember { mutableStateOf(false) }
     Card(
         modifier = Modifier.fillMaxWidth().testTag("rarest-visited-airports"),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+        shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
     ) {
-        Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(strings.text(UiTextWorld.RAREST_TITLE), style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
@@ -82,7 +82,8 @@ internal fun RarestVisitedAirportsPanel(
             }
             if (showMethod) Text(strings.text(UiTextWorld.RAREST_INTRO), style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("rarest-airport-method"))
-            if (list.isEmpty()) Text(strings.text(UiTextWorld.RAREST_EMPTY), style = MaterialTheme.typography.bodyMedium)
+            if (list.isEmpty()) Text(strings.text(UiTextWorld.RAREST_EMPTY),
+                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             list.forEach { airport ->
                 androidx.compose.runtime.key(airport.geoEntityId) {
                     RarestAirportCard(airport) {
@@ -130,7 +131,7 @@ private fun RarestAirportCard(airport: AirportSnapshotEntryDto, content: @Compos
         Surface(
             modifier = Modifier.fillMaxWidth().testTag("airport-card-${airport.iataCode}"),
             shape = RoundedCornerShape(14.dp),
-            color = MaterialTheme.colorScheme.surfaceContainerLow,
+            color = MaterialTheme.colorScheme.surfaceContainer,
             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
         ) {
             Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) { content() }

@@ -49,7 +49,12 @@ import io.tripventory.shared.api.LostToTimeShelfDto
  * Adds no tier, points or aircraft claim.
  */
 @Composable
-internal fun LostToTimeShelf(api: AirportDirectoryApi, accountNamespace: String, onOpenFlight: ((String) -> Unit)?) {
+internal fun LostToTimeShelf(
+    api: AirportDirectoryApi,
+    accountNamespace: String,
+    onOpenFlight: ((String) -> Unit)?,
+    visible: Boolean = true
+) {
     val strings = LocalUiStrings.current
     val focusManager = LocalFocusManager.current
     var shelf by remember(api, accountNamespace) { mutableStateOf<LostToTimeShelfDto?>(null) }
@@ -62,6 +67,8 @@ internal fun LostToTimeShelf(api: AirportDirectoryApi, accountNamespace: String,
             .onSuccess { shelf = it }
             .onFailure { loadFailed = true }
     }
+    // Retain the account-scoped response while the user searches and clears the query.
+    if (!visible) return
     val current = shelf?.takeIf { it.items.isNotEmpty() }
     if (current == null && !loadFailed) return
     Card(

@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -75,13 +76,15 @@ internal fun PersonalFleetCard(readCache: OfflineReadCache, aircraftTypeApi: Air
     val list = fleet?.visible(readCache, privateFlightProjectionKeys) ?: return
     Card(
         modifier = Modifier.fillMaxWidth().testTag("personal-fleet"),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+        shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(strings.text(UiTextAviation.FLEET_TITLE), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-            Text(strings.text(UiTextAviation.FLEET_INTRO), style = MaterialTheme.typography.bodySmall)
-            if (list.isEmpty()) Text(strings.text(UiTextAviation.FLEET_EMPTY), style = MaterialTheme.typography.bodyMedium)
+            Text(
+                strings.text(if (list.isEmpty()) UiTextAviation.FLEET_EMPTY else UiTextAviation.FLEET_INTRO),
+                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
             list.forEach { FleetCard(it, strings) }
         }
     }
@@ -128,18 +131,26 @@ internal fun AirportWorldSetsCard(catalogue: AirportOfflineCatalogue, readCache:
     val sets = progress?.takeIf { it.any { s -> s.total > 0 } } ?: return
     Card(
         modifier = Modifier.fillMaxWidth().testTag("airport-world-sets"),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+        shape = MaterialTheme.shapes.large,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(strings.text(UiTextAviation.SETS_TITLE), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-            Text(strings.text(UiTextAviation.SETS_INTRO), style = MaterialTheme.typography.bodySmall)
+            Text(strings.text(UiTextAviation.SETS_INTRO), style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
             sets.filter { it.total > 0 }.forEach { set ->
-                Column(Modifier.testTag("airport-set-${set.set.name.lowercase()}"), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Column(Modifier.padding(top = 8.dp).testTag("airport-set-${set.set.name.lowercase()}"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(strings.text(set.set.titleKey()), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
-                        Text(strings.text(UiTextAviation.SETS_PROGRESS, set.done, set.total), style = MaterialTheme.typography.labelMedium)
+                        Text(strings.text(UiTextAviation.SETS_PROGRESS, set.done, set.total), style = MaterialTheme.typography.labelLarge,
+                            color = MaterialTheme.colorScheme.primary)
                     }
+                    LinearProgressIndicator(
+                        progress = { set.done.toFloat() / set.total },
+                        modifier = Modifier.fillMaxWidth(),
+                        trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                        drawStopIndicator = {}
+                    )
                     if (set.visited.isNotEmpty()) {
                         Text(set.visited.joinToString(" ") { it.iataCode }, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
