@@ -96,7 +96,14 @@ class RoadTripGpxLayoutJvmTest {
     }
 
     @Test
-    fun `compact long trip shows every first recorded country beyond two lines`() {
+    fun `compact long trip shows every first recorded country beyond two lines`() =
+        assertLongTripCountries(390, 1f)
+
+    @Test
+    fun `compact long trip keeps every first recorded country readable at 200 percent`() =
+        assertLongTripCountries(320, 2f)
+
+    private fun assertLongTripCountries(width: Int, fontScale: Float) {
         val countries = listOf("United Kingdom", "Czech Republic", "United Arab Emirates",
             "Bosnia and Herzegovina", "North Macedonia", "Saudi Arabia", "South Africa", "Trinidad and Tobago",
             "Saint Helena, Ascension and Tristan da Cunha")
@@ -109,7 +116,7 @@ class RoadTripGpxLayoutJvmTest {
                 RoadTripCityStopDto("stop-$index", index, "geo-$index", "City $index", countryNames = listOf(country))
             })
         val strings = UiStrings(UiLanguages.fromTag("en"))
-        for ((width, fontScale) in listOf(390 to 1f, 320 to 2f)) {
+        run {
             val height = 1400
             val density = Density(1f, fontScale)
             val scene = ImageComposeScene(width = width, height = height, density = density) {
@@ -153,6 +160,11 @@ class RoadTripGpxLayoutJvmTest {
                     val layout = layouts.single()
                     assertTrue(!layout.hasVisualOverflow,
                         "$country must be readable, not ellipsized ($width / $fontScale): width=${layout.didOverflowWidth}, height=${layout.didOverflowHeight}, size=${layout.size}, constraints=${layout.layoutInput.constraints}, lines=${layout.lineCount}")
+                    if (fontScale <= 1.25f && country == "South Africa") {
+                        assertTrue(layout.lineCount == 1, "The ordinary compact star must not wrap")
+                        assertTrue(layout.size.width >= kotlin.math.ceil(layout.multiParagraph.width).toInt(),
+                            "The full ordinary star paragraph needs enough physical pixels")
+                    }
                     if (fontScale > 1.25f && country == countries.last()) {
                         assertTrue(layout.lineCount >= 2, "The fixture must exercise actual wrapping of a long country name")
                     }

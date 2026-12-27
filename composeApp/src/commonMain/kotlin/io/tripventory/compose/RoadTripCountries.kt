@@ -4,7 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.selection.DisableSelection
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -25,6 +25,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.tripventory.shared.api.RoadTripDto
+import kotlin.math.ceil
 
 /**
  * "Italy, ★ Vatican City": each country once. A country this trip reached for the first time carries a star, tinted, and hovering
@@ -43,12 +44,15 @@ internal fun TripCountriesRow(trip: RoadTripDto, strings: UiStrings, style: Text
             val label = if (index < entries.lastIndex) "$name," else name
             if (fresh) {
                 // Keep short stars inline at ordinary font sizes, but reserve their actual
-                // unconstrained text width (plus one physical pixel for intrinsic rounding).
-                // widthIn clamps to the available FlowRow width, allowing long names to wrap.
+                // unconstrained paragraph width, rounded up with physical-pixel breathing room.
+                // An exact width (not just a minimum) keeps Text's intrinsic measuring from
+                // reallocating a fractional last glyph; width respects FlowRow constraints,
+                // so long names still wrap at the available width.
                 val freshText = "★ $label"
                 val freshWidth = if (density.fontScale > 1.25f) Modifier.fillMaxWidth() else {
                     val measured = measurer.measure(freshText, style = freshStyle, softWrap = false)
-                    Modifier.widthIn(min = with(density) { (measured.size.width + 1).toDp() })
+                    val pixels = ceil(measured.multiParagraph.width).toInt() + 2
+                    Modifier.width(with(density) { pixels.toDp() })
                 }
                 TooltipBox(
                     modifier = freshWidth,
