@@ -140,9 +140,30 @@ class StartupWebE2ETest : WebE2ESupport() {
         fun settle(beforeWheel: com.google.gson.JsonObject? = null): com.google.gson.JsonObject {
             val remainingMs = (deadline - System.nanoTime()).coerceAtLeast(0L) / 1_000_000.0
             check(remainingMs > 0.0) { "Overview geometry did not settle: $lastBounds" }
+            // Playwright's Java object-map bridge does not preserve a null map
+            // value on every engine. Pass one non-null serialized envelope instead.
+            val requestJson = com.google.gson.JsonObject().apply {
+                add("before", beforeWheel ?: com.google.gson.JsonNull.INSTANCE)
+                addProperty("budgetMs", remainingMs)
+            }.toString()
             val result = JsonParser.parseString(page.evaluate(
-                """({beforeJson, budgetMs}) => new Promise(resolve => {
-                    const before = beforeJson === null ? null : JSON.parse(beforeJson);
+                """requestJson => new Promise(resolve => {
+                    if (typeof requestJson !== 'string') throw new Error('Invalid Overview geometry request');
+                    const request = JSON.parse(requestJson);
+                    if (!request || typeof request !== 'object' || Array.isArray(request) ||
+                        !Object.prototype.hasOwnProperty.call(request, 'before') ||
+                        !Number.isFinite(request.budgetMs) || request.budgetMs <= 0)
+                        throw new Error('Invalid Overview geometry envelope');
+                    const before = request.before, budgetMs = request.budgetMs;
+                    const rectangle = value => Array.isArray(value) && value.length === 4 && value.every(Number.isFinite);
+                    const optionalRectangle = value => value === null || rectangle(value);
+                    if (before !== null && (!before || typeof before !== 'object' ||
+                        !rectangle(before.pane) || !optionalRectangle(before.tile) ||
+                        !Array.isArray(before.anchors) || before.anchors.length !== 3 ||
+                        !before.anchors.every(optionalRectangle) ||
+                        !Array.isArray(before.viewport) || before.viewport.length !== 2 ||
+                        !before.viewport.every(Number.isFinite)))
+                        throw new Error('Invalid Overview geometry baseline');
                     const began = performance.now(), end = began + budgetMs;
                     let current = null, stableReference = null, stableSince = began;
                     let moved = before === null, stableFrames = 0, finished = false, frame = 0;
@@ -209,7 +230,7 @@ class StartupWebE2ETest : WebE2ESupport() {
                     timer = setTimeout(() => finish(false), budgetMs);
                     observe(began);
                 })""",
-                mapOf("beforeJson" to beforeWheel?.toString(), "budgetMs" to remainingMs),
+                requestJson,
             ) as String).asJsonObject
             check(result.get("settled").asBoolean && System.nanoTime() < deadline) {
                 "Overview geometry did not settle: ${result.get("state")}"
