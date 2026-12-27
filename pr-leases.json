@@ -1,4 +1,1 @@
-{
-  "schema": 1,
-  "leases": {}
-}
+{"schema":1,"leases":{"pr:1136":{"owner":"dot-a0415-gmail-preview-hold","expectedHead":"8d7bb10f6ae5843a2b9afaf72654a02e259424b2","baseHead":"421e7f2fb36782a9db50fd11e2aab075e0c57462","leaseUntil":"2026-12-27T03:24:15.366Z"}}}
