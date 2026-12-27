@@ -24,6 +24,31 @@ if (enableCoverage && !webOnly && !iosSimOnly) {
     apply(plugin = libs.plugins.kover.get().pluginId)
 }
 
+// Overview and offline routes need membership even when a Web resource fetch is unavailable.
+val generateAirportCrownJewels = tasks.register("generateAirportCrownJewels") {
+    val edition = layout.projectDirectory.file("src/commonMain/composeResources/files/catalogue/airport-crown-jewels-1.tsv")
+    val sources = layout.buildDirectory.dir("generated/airportCrownJewels")
+    inputs.file(edition).withPathSensitivity(PathSensitivity.RELATIVE)
+    outputs.dir(sources)
+    doLast {
+        val lines = edition.asFile.readLines().filter(String::isNotBlank)
+        require(lines.first() == "iata\treason_kind")
+        val rows = lines.drop(1).map { line ->
+            require(line.matches(Regex("[A-Z]{3}\\t(SETTING|APPROACH|HISTORY)")))
+            line.split('\t')
+        }
+        require(rows.isNotEmpty() && rows.distinctBy { it.first() }.size == rows.size)
+        val output = sources.get().file("AirportCrownJewelEdition.kt").asFile
+        output.parentFile.mkdirs()
+        output.bufferedWriter().use { writer ->
+            writer.appendLine("package io.tripventory.compose")
+            writer.appendLine("internal val airportCrownJewelEdition = listOf(")
+            for ((iata, reason) in rows) writer.appendLine("    AirportCrownJewel(\"$iata\", \"$reason\"),")
+            writer.appendLine(")")
+        }
+    }
+}
+
 // Web painterResource normally fetches each vector on first display, possibly after going offline.
 val generateOfflineTrophies = tasks.register("generateOfflineTrophies") {
     val trophyDrawables = fileTree("src/commonMain/composeResources/drawable") { include("trophy_*.xml") }
@@ -114,6 +139,7 @@ kotlin {
     }
 
     sourceSets {
+        commonMain.get().kotlin.srcDir(generateAirportCrownJewels)
         commonMain.dependencies {
             implementation(project(":shared"))
             implementation(libs.compose.runtime)
