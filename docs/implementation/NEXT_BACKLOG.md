@@ -4659,13 +4659,13 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Verify:** `scripts/check.sh backend '*SightScore*'`; `scripts/check.sh backend '*SightPoint*'`.
 
 ### TV-1094 - Publish the worldwide attraction ratings in one commit
-**PLANNED** · Low · M · P2 · Depends: TV-1034, TV-1093, TV-1101, TV-1102, TV-1103, TV-1104, TV-1105, TV-1106, TV-1107, TV-1108, TV-1109, TV-1110, TV-1111, TV-1112, TV-1113, TV-1114, TV-1115, TV-1116, TV-1117, TV-1118, TV-1119, TV-1120, TV-1121, TV-1122, TV-1123, TV-1124, TV-1125, TV-1126, TV-1127, TV-1128, TV-1129, TV-1130, TV-1131, TV-1132, TV-1133, TV-1134 · Lanes: data/sight-scores/worldwide, file/publish-ratings
+**PLANNED** · Low · M · P2 · Depends: TV-1093, TV-1287 · Lanes: data/sight-scores/worldwide, file/publish-ratings, file/rating-judgements
 - **Run:** mech · Why: extends the TV-1034 generator to a second subject; the rows are already validated.
 - **Contract:** [Rating guide — consistent rankings](../research/top-1000/RATING_GUIDE.md#consistent-rankings-while-recalibration-is-underway). Candidates without a canonical identity are visible and ranked but not visit-capable, exactly as TV-902 shows them.
 - **Spec:**
   - Add `--subject attraction` to `publish_ratings.py`. It refuses unless `validate_ratings.py --rank attraction` succeeds (complete coverage).
-  - Review the existing English and Polish airport judgements against the passenger rubric before publication. Replace history or network-based scoring explanations with the actual visit and check access to named highlights. Use reviewed public English rationales for display and the TV-1164 localization path. Keep research notes separate. No batch-generated language variants.
-  - It writes one `candidate:<id>` seed row per `RATED` attraction row into `catalogue/sight-score-seeds/world-NN.tsv`, in shards under 512 KB.
+  - Recheck TV-1287 against the publication inputs. Reconcile every attraction key, including delta rows, with exactly one published score, alias target or documented exclusion. Never emit a retired or ambiguous scope. Use reviewed public English explanations for the exact published subjects via TV-1164. Keep research notes separate. No batch-generated language variants.
+  - It writes one `candidate:<id>` seed row per eligible `RATED` non-seed attraction row into `catalogue/sight-score-seeds/world-NN.tsv`, in shards under 512 KB.
   - `SEEDED` rows are skipped: their seed row is published when it is `RATED`, and listed with it when it is `UNKNOWN`. `UNKNOWN` rows are listed, never written.
   - A candidate is published only if its `candidate-preview.tsv` row exists and `audit_coordinates.py` reports a coordinate source for it. Others are listed as "awaiting coordinates" in the PR body.
   - Review reference `"TV-1094 rating guide v0.4 worldwide"`; methodology `0.4`.
@@ -4686,7 +4686,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
   - Canonical TP, rarity and city-credit rules are unchanged.
 - **Catalogue copy:** Use the Google cache for optional public descriptions only. Preserve canonical names, endonyms and reviewed name overrides. Do not invent missing descriptions.
 - **Spec:**
-  - Run `canonical_migration_preflight.py` over the `candidate:` rows published by TV-1094. Classify each row as:
+  - Reconcile the TV-1094 published and excluded keys against TV-1287 before promotion. Run `canonical_migration_preflight.py` over the `candidate:` rows published by TV-1094. Classify each row as:
     - `EXISTING`: the seed row moves to the existing `curated:` or `unesco:` key, with its score unchanged, and the `candidate:` row is removed in the same commit.
     - `NEW`: a stable standalone attraction. Its seed row is renamed from `candidate:<id>` to `sight:<id>` with the same `<id>`, so its `subjectId`, score and rank do not change.
     - `REVIEW`: ambiguous; it stays a candidate and is listed.
@@ -5104,12 +5104,12 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Verify:** `python3 -m unittest discover -s docs/research/top-1000 -p 'test_*.py'`.
 
 ### TV-1096 - Publish the airport ratings in one commit
-**PLANNED** · Low · S · P2 · Depends: TV-1033, TV-1034, TV-1047, TV-1048 · Lanes: data/airport-scores/publish, file/publish-ratings
+**PLANNED** · Low · S · P2 · Depends: TV-1033, TV-1284 · Lanes: data/airport-scores/publish, file/publish-ratings, file/rating-judgements
 - **Run:** mech · Why: extends the TV-1034 generator to airports; the rows are already validated.
 - **Contract:** [Rating guide — consistent rankings](../research/top-1000/RATING_GUIDE.md#consistent-rankings-while-recalibration-is-underway); [airport scores](../product/TRAVEL_INTELLIGENCE.md#airport-scores-tv-1033).
 - **Spec:**
   - Add `--subject airport` to `publish_ratings.py`. It refuses unless `validate_ratings.py --rank airport` succeeds.
-  - Use reviewed public English rationales for display and the TV-1164 localization path. Keep research notes separate. No batch-generated language variants.
+  - Reconcile TV-1284 decisions and reviewed airport judgements against the generated keys. Use reviewed public English rationales for display and the TV-1164 localization path. Keep research notes separate. No batch-generated language variants.
   - It writes one `airport:<IATA>` row per `RATED` row of `airports-01` and `airports-02` into `approved-airport-score-seeds.tsv`. Preserve the current Changi seed byte for byte. Map Discover to `significance` and Comfort to `experience` without interpreting them as attraction dimensions. `UNKNOWN` rows are listed, never written.
   - Review reference `"TV-1096 rating guide v0.4 airports"`; methodology `0.4`.
   - One commit.
@@ -5439,7 +5439,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Run:** code-low · Why: a deterministic generator over the published ranking and the existing system-set format.
 - **Contract:** [Catalogue capacity and nested collections](../research/top-1000/README.md#catalogue-capacity-and-nested-collections-owner-approved-direction); [worldwide roadmap](../research/top-1000/RATING_GUIDE.md#worldwide-rating-roadmap).
 - **Catalogue copy:** Reuse one cached public explanation per attraction across every Top N edition. Do not generate or translate per-ranking variants.
-- **Spec:** Add `generate_ranked_editions.py`. It calls `validate_ratings.ranking(..., "attraction")`, which refuses partial coverage, and keeps the ranked places that have an ACTIVE canonical attraction identity after TV-1095.
+- **Spec:** Add `generate_ranked_editions.py`. It calls `validate_ratings.ranking(..., "attraction")`, which refuses partial coverage, and keeps only published places that have an ACTIVE canonical attraction identity after TV-1095. Reconcile every omission with the TV-1094 exclusions and TV-1095 decisions. Reject duplicate canonical slots, unexplained omissions and unresolved identity conflicts before issuing an edition.
   - It writes `backend/src/main/resources/catalogue/sets/world-sights.tsv` in the existing set format (`slug`, `rank`, `category`, `countries`, `latitude`, `longitude`, `elevation_m`, `illustration_key`), as one edition.
   - Thresholds 10, 100, 500 and 1,000 are prefixes of that ranking. A threshold is enabled only when at least N members exist; otherwise the actual count is shown.
   - Places without an identity are counted as "awaiting identity" in the PR body and never published.
@@ -5728,6 +5728,125 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Spec:** TV-1101 rules for `attractions-34`.
 - **Accept:** As TV-1101.
 - **Verify:** As TV-1101.
+
+### TV-1271 - Recheck attraction evidence for batch 03
+**PLANNED** · Med · M · P2 · Depends: TV-1103 · Lanes: data/ratings/attractions-03
+- **Run:** place-rating · Needs: web-research · Why: resolve visit evidence gaps under the existing rubric.
+- **Spec:** This correction contract applies to TV-1271 through TV-1282. For this ticket select batch 03. Flag `candidate:kourion-ancient-theatre` as held under `territory-review.json` for TV-1287 even if its research score stands. No publication or inferred territorial credit until the owner resolves the Akrotiri policy. In each assigned `ratings/attractions-NN.tsv`, select all UNKNOWN keys on merged main. Reconcile earlier UNKNOWN findings in merged status documents and public PR comments against subsequent fixes. Reuse verified evidence. Check each concrete anomaly reported for these files (including copied explanations, suspect peers, repeated vectors and source/subject mismatches). Preserve sound ratings. Use [TV-1101 and the v0.4 correction workflow](../research/top-1000/RATING_GUIDE.md#how-to-review-an-attraction-or-correct-a-batch). Start with up to three cases, then finish the selection in small groups. Verify variants and local-language sources, ordinary access and exact experience, including natural sites without tickets. Preserve aliases and anchors. Hand unresolved parent/component conflicts to TV-1285. No publication or edits outside assigned batches and ticket evidence.
+- **Accept:** For TV-1094 record per-key before/after, checked URLs, dates, findings and missing facts. Every resolution has sourced dimensions, peers, total and individual reasoning. Retained UNKNOWNs document specific gaps after actual research with blank scores. Tool limits leave the work open. No target percentage. Independent review covers every correction, retained gap and anomaly plus the TV-1101 sample.
+- **Verify:** From repo root run `python3 docs/research/top-1000/validate_ratings.py --batch attractions-NN` for every assigned NN, unfiltered validation and `python3 -m unittest discover -s docs/research/top-1000 -p 'test_*.py'`. Record manifest counts, changed keys and review evidence.
+
+### TV-1272 - Recheck attraction evidence for batches 04, 06
+**PLANNED** · Med · M · P2 · Depends: TV-1104, TV-1106 · Lanes: data/ratings/attractions-04, data/ratings/attractions-06
+- **Run:** place-rating · Needs: web-research · Why: resolve visit evidence gaps under the existing rubric.
+- **Spec:** Apply the TV-1271 correction contract to attraction batches 04, 06 after their original tickets merge. Reuse substantiated fixes from those PRs.
+- **Accept:** TV-1271 per-key evidence and independent review for the entire selection. Explain every remaining gap to TV-1094.
+- **Verify:** TV-1271 tests for each listed batch and the full research suite.
+
+### TV-1273 - Recheck attraction evidence for batches 01, 02, 05, 07
+**PLANNED** · Med · M · P2 · Depends: TV-1101, TV-1102, TV-1105, TV-1107 · Lanes: data/ratings/attractions-01, data/ratings/attractions-02, data/ratings/attractions-05, data/ratings/attractions-07
+- **Run:** place-rating · Needs: web-research · Why: resolve visit evidence gaps under the existing rubric.
+- **Spec:** Correct `candidate:mont-saint-michel` in 05. The free circuit excludes abbey admission contrary to the guide’s optimal-visit rule. Check the ordinary self-guided abbey route and approach against `seed:sight:mont-saint-michel-abbey`. Prevent double scoring without assuming equivalence. Apply the TV-1271 correction contract to attraction batches 01, 02, 05, 07 after their original tickets merge. Reuse substantiated fixes from those PRs.
+- **Accept:** TV-1271 per-key evidence and independent review for the entire selection. Explain every remaining gap to TV-1094.
+- **Verify:** TV-1271 tests for each listed batch and the full research suite.
+
+### TV-1274 - Recheck attraction evidence for batches 08, 09, 10
+**PLANNED** · Med · M · P2 · Depends: TV-1108, TV-1109, TV-1110 · Lanes: data/ratings/attractions-08, data/ratings/attractions-09, data/ratings/attractions-10
+- **Run:** place-rating · Needs: web-research · Why: resolve visit evidence gaps under the existing rubric.
+- **Spec:** Apply the TV-1271 correction contract to attraction batches 08, 09, 10 after their original tickets merge. Reuse substantiated fixes from those PRs.
+- **Accept:** TV-1271 per-key evidence and independent review for the entire selection. Explain every remaining gap to TV-1094.
+- **Verify:** TV-1271 tests for each listed batch and the full research suite.
+
+### TV-1275 - Recheck attraction evidence for batches 11, 12, 13, 14, 15
+**PLANNED** · Med · L · P2 · Depends: TV-1111, TV-1112, TV-1113, TV-1114, TV-1115 · Lanes: data/ratings/attractions-11, data/ratings/attractions-12, data/ratings/attractions-13, data/ratings/attractions-14, data/ratings/attractions-15
+- **Run:** place-rating · Needs: web-research · Why: resolve visit evidence gaps under the existing rubric.
+- **Spec:** Apply the TV-1271 correction contract to attraction batches 11, 12, 13, 14, 15 after their original tickets merge. Reuse substantiated fixes from those PRs.
+- **Accept:** TV-1271 per-key evidence and independent review for the entire selection. Explain every remaining gap to TV-1094.
+- **Verify:** TV-1271 tests for each listed batch and the full research suite.
+
+### TV-1276 - Recheck attraction evidence for batches 16, 17
+**PLANNED** · Med · M · P2 · Depends: TV-1116, TV-1117 · Lanes: data/ratings/attractions-16, data/ratings/attractions-17
+- **Run:** place-rating · Needs: web-research · Why: resolve visit evidence gaps under the existing rubric.
+- **Spec:** Apply the TV-1271 correction contract to attraction batches 16, 17 after their original tickets merge. Reuse substantiated fixes from those PRs.
+- **Accept:** TV-1271 per-key evidence and independent review for the entire selection. Explain every remaining gap to TV-1094.
+- **Verify:** TV-1271 tests for each listed batch and the full research suite.
+
+### TV-1277 - Recheck attraction evidence for batch 18
+**PLANNED** · Med · L · P2 · Depends: TV-1118 · Lanes: data/ratings/attractions-18
+- **Run:** place-rating · Needs: web-research · Why: resolve visit evidence gaps under the existing rubric.
+- **Spec:** Apply the TV-1271 correction contract to attraction batch 18 after their original tickets merge. Reuse substantiated fixes from those PRs.
+- **Accept:** TV-1271 per-key evidence and independent review for the entire selection. Explain every remaining gap to TV-1094.
+- **Verify:** TV-1271 tests for each listed batch and the full research suite.
+
+### TV-1278 - Recheck attraction evidence for batch 19
+**PLANNED** · Med · M · P2 · Depends: TV-1119 · Lanes: data/ratings/attractions-19
+- **Run:** place-rating · Needs: web-research · Why: resolve visit evidence gaps under the existing rubric.
+- **Spec:** Resolve the conflicting direct scores for `candidate:durdle-door` against `seed:sight:durdle-door` and correct the duplicate if confirmed. Apply the TV-1271 correction contract to attraction batch 19 after their original tickets merge. Reuse substantiated fixes from those PRs.
+- **Accept:** TV-1271 per-key evidence and independent review for the entire selection. Explain every remaining gap to TV-1094.
+- **Verify:** TV-1271 tests for each listed batch and the full research suite.
+
+### TV-1279 - Recheck attraction evidence for batch 20
+**PLANNED** · Med · L · P2 · Depends: TV-1120 · Lanes: data/ratings/attractions-20
+- **Run:** place-rating · Needs: web-research · Why: resolve visit evidence gaps under the existing rubric.
+- **Spec:** Apply the TV-1271 correction contract to attraction batch 20 after their original tickets merge. Reuse substantiated fixes from those PRs.
+- **Accept:** TV-1271 per-key evidence and independent review for the entire selection. Explain every remaining gap to TV-1094.
+- **Verify:** TV-1271 tests for each listed batch and the full research suite.
+
+### TV-1280 - Recheck attraction evidence for batches 21, 22, 23
+**PLANNED** · Med · L · P2 · Depends: TV-1121, TV-1122, TV-1123 · Lanes: data/ratings/attractions-21, data/ratings/attractions-22, data/ratings/attractions-23
+- **Run:** place-rating · Needs: web-research · Why: resolve visit evidence gaps under the existing rubric.
+- **Spec:** Apply the TV-1271 correction contract to attraction batches 21, 22, 23 after their original tickets merge. Reuse substantiated fixes from those PRs.
+- **Accept:** TV-1271 per-key evidence and independent review for the entire selection. Explain every remaining gap to TV-1094.
+- **Verify:** TV-1271 tests for each listed batch and the full research suite.
+
+### TV-1281 - Recheck attraction evidence for batches 24, 25, 26, 27, 28
+**PLANNED** · Med · L · P2 · Depends: TV-1124, TV-1125, TV-1126, TV-1127, TV-1128 · Lanes: data/ratings/attractions-24, data/ratings/attractions-25, data/ratings/attractions-26, data/ratings/attractions-27, data/ratings/attractions-28
+- **Run:** place-rating · Needs: web-research · Why: resolve visit evidence gaps under the existing rubric.
+- **Spec:** Resolve the conflicting direct scores for `candidate:pamir-highway-ak-baital` against `seed:sight:pamir-highway-ak-baital` and correct the duplicate if confirmed. Apply the TV-1271 correction contract to attraction batches 24, 25, 26, 27, 28 after their original tickets merge. Reuse substantiated fixes from those PRs.
+- **Accept:** TV-1271 per-key evidence and independent review for the entire selection. Explain every remaining gap to TV-1094.
+- **Verify:** TV-1271 tests for each listed batch and the full research suite.
+
+### TV-1282 - Recheck attraction evidence for batches 29, 30, 31, 32, 33, 34
+**PLANNED** · Med · M · P2 · Depends: TV-1129, TV-1130, TV-1131, TV-1132, TV-1133, TV-1134 · Lanes: data/ratings/attractions-29, data/ratings/attractions-30, data/ratings/attractions-31, data/ratings/attractions-32, data/ratings/attractions-33, data/ratings/attractions-34
+- **Run:** place-rating · Needs: web-research · Why: resolve visit evidence gaps under the existing rubric.
+- **Spec:** Apply the TV-1271 correction contract to attraction batches 29, 30, 31, 32, 33, 34 after their original tickets merge. Reuse substantiated fixes from those PRs.
+- **Accept:** TV-1271 per-key evidence and independent review for the entire selection. Explain every remaining gap to TV-1094.
+- **Verify:** TV-1271 tests for each listed batch and the full research suite.
+
+### TV-1283 - Recheck the Altos de Chavón church seed
+**PLANNED** · Med · M · P2 · Depends: TV-1034 · Lanes: data/sight-scores/reseed-01, file/sight-score-seeds, file/official-sight-unscored, file/rating-judgements
+- **Run:** place-rating · Needs: web-research · Why: verify the actual church visit independently of the village.
+- **Spec:** Check only `seed:sight:st-stanislaus-church-altos-de-chavon` under TV-1271 evidence rules. Verify the exact public access, point and historical TV-1034 removal. If supported, supply reviewed EN copy and restore only the original approved key and binding through the reviewed TV-1034 seed workflow. The generator requires an input seed row. Verify an isolated regeneration before submitting any seed change. Reconcile `official-sight-unscored.tsv` atomically and retain the original point. No automatic restoration or transfer from the surrounding complex.
+- **Accept:** TV-1094 receives a reviewed v0.4 result with reproducible seed output, or an evidenced UNKNOWN still absent from publication. Compare every other seed byte for byte. Independent review covers the visit and binding.
+- **Verify:** `validate_ratings.py --batch reseed-01`, `publish_ratings.py --subject seed --seeds <temporary-copy>` twice, TV-1034 generator tests and `scripts/check.sh backend '*SightScore*'` for publication changes.
+
+### TV-1284 - Resolve airport evidence gaps before publication
+**PLANNED** · Med · L · P2 · Depends: TV-1047, TV-1048, TV-1034 · Lanes: data/ratings/airports-01, data/ratings/airports-02, file/rating-judgements
+- **Run:** place-rating · Needs: web-research · Why: verify passenger access, facilities and walking routes.
+- **Spec:** Recheck JMO, LUP, SQL, TNC and TOD in airports-02 under the airport rubric, beginning with three. Apply TV-1271 evidence rules and the legal 15-minute walk test. Verify terminal, itinerary, ordinary access, Discover, Comfort and comparisons to Changi and Lukla. Review existing EN/PL airport judgements in `ratings/judgements-{en,pl}.tsv` for both batches (airports-01 copy only) against actual passenger experiences. Replace history or network-based explanations and check access to named highlights. Reuse supported research and supply missing reviewed public EN for rated airports. Preserve TV-1164 boundaries.
+- **Accept:** All five decisions have individual evidence and independent review. Reconcile every ranked airport to reviewed public EN and no UNKNOWN to a published score. Preserve the Changi anchor. TV-1096 owns publication.
+- **Verify:** `validate_ratings.py --batch airports-01`, `--batch airports-02`, `--rank airport`, the full TV-1271 suite and independent review of changed copy and all reported anomalies.
+
+### TV-1285 - Resolve retired rating scopes before worldwide publication
+**PLANNED** · High · L · P2 · Depends: TV-1271, TV-1272, TV-1273, TV-1274, TV-1275, TV-1276, TV-1277, TV-1278, TV-1279, TV-1280, TV-1281, TV-1282, TV-1283 · Lanes: data/ratings, file/rating-manifest-identity
+- **Run:** place-rating · Needs: web-research · Why: resolve exact visitor subjects and disputed aliases across batches.
+- **Spec:** Run `python3 docs/research/top-1000/validate_ratings.py --scope-audit backend/src/main/resources/catalogue/official-sight-scope-audit.tsv` from repo root. Include all previously flagged keys even if their status changed. Start with Abu Simbel, Antigua Guatemala and Aït Benhaddou. Compare source, visited extent, point role, exact seed, current canonical ID and duplicate decisions. Correct supported rating rows only. Preserve OD-53 and the TV-902 official scope rule. Coordinate Le Morne separately with PR #1110. Never infer equivalence from a previous ID or pin.
+- **Accept:** TV-1094 has one reviewed disposition per pair with evidence, publishable key or explicit exclusion and reason. No unresolved overlap or inherited parent score. Independently review every decision and obtain required owner decisions before closure. Keep canonical changes outside this ticket.
+- **Verify:** Repeat the scope audit and reconcile every remaining match. Run TV-1271 tests for changed batches, `audit_duplicates.py`, `audit_coordinates.py` and `validate_ratings.py --rank attraction`.
+
+### TV-1286 - Determine publication eligibility for the two unpreviewed deltas
+**PLANNED** · Med · M · P2 · Depends: TV-1107, TV-1108 · Lanes: file/rating-manifest-identity, file/candidate-preview, data/world-sights/delta-evidence
+- **Run:** source-research · Needs: web-research · Why: verify exact identity and representative point evidence for two staged visits.
+- **Spec:** Verify only `candidate:varanasi-dashashwamedh-ghat` (reserve) and `candidate:matera-casa-grotta-vico-solitario` (outside the selected pool). Check primary sources, coordinates, licences, parent overlap and eligibility under the [selection rules](../research/top-1000/README.md). Preserve scores. Never auto-promote. Only for approved additions update authoritative nominations, selection and coordinate evidence, then regenerate preview. Preserve frozen ownership.
+- **Accept:** TV-1094 gets two explicit decisions, each with a verified selected point and preview or a documented exclusion. Require owner approval for scope growth or any identity change. No score transfer to parents.
+- **Verify:** `validate.py --shortlist --coverage`, `audit_coordinates.py`, `audit_duplicates.py`, preview regeneration parity and `validate_ratings.py --batch` for delta-01 and delta-02.
+
+### TV-1287 - Reconcile the worldwide ranking before TV-1094
+**PLANNED** · High · L · P2 · Depends: TV-1285, TV-1286 · Lanes: data/world-sights/rating-review
+- **Run:** place-rating · Needs: web-research · Why: check substantive outliers, cross-batch peers and remaining publication gaps.
+- **Spec:** Reconcile shortlist, manifest, seeds, all deltas, explicit aliases, preview and coordinates to proposed publication keys. Count discovery and reserve separately. Compare against TV-1285 and TV-1286 decisions and actual published seeds. Verify the Kourion territory hold remains enforced unless an owner decision supersedes it. Check changes since the reviews first, then all unresolved flags. Use v0.4 cross-batch review on high-risk comparisons, starting with three, reusing prior evidence. Record exact inputs and findings in the ticket status. Coordinate any required row fixes under the corresponding file lanes and rerun after changes.
+- **Accept:** Every selected key has one owner and a reviewed decision. Report direct, alias, numeric, canonical and public counts with explicit denominators, plus per-key dispositions for all omissions. No invalid aliases, duplicate places, disputed subjects, unattempted evidence or unexplained losses. Documented UNKNOWNs remain eligible decisions. No numeric quota. Independent reviewer checks all remaining anomalies, ties, high-risk peers and publication exclusions.
+- **Verify:** TV-1271 suite, all attraction batches, `validate_ratings.py --rank attraction`, scope audit, `audit_coordinates.py`, `audit_duplicates.py` and `publication_review.py`. Distinguish edition-only findings from score blockers. Reconcile ranked keys with the proposed TV-1094 output.
 
 ### TV-1155 - Copy only the dates of a saved trip
 **IMPLEMENTED** · Med · S · P2 · Lanes: compose-ui/trips/date-copy

@@ -6,17 +6,18 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.foundation.layout.heightIn
+import io.tripventory.compose.TripventoryIcons
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.StepDateField
@@ -105,14 +106,20 @@ private fun isIsoDay(value: String): Boolean =
 internal fun RouteChainPasteSection(
     accountNamespace: String,
     enabled: Boolean,
-    onReview: (csv: String) -> Unit
+    onAddFlight: (() -> Unit)? = null,
+    onReview: (csv: String) -> Unit,
+    onDraftChanged: () -> Unit = {},
+    retryContent: (@Composable () -> Unit)? = null,
 ) {
     val strings = LocalUiStrings.current
     var pasted by remember(accountNamespace) { mutableStateOf("") }
+    var builtText by remember(accountNamespace) { mutableStateOf<String?>(null) }
     var legs by remember(accountNamespace) { mutableStateOf<List<RouteLegDraft>>(emptyList()) }
     var parseError by remember(accountNamespace) { mutableStateOf<String?>(null) }
 
     fun build() {
+        onDraftChanged()
+        builtText = pasted
         when (val parsed = parseRouteChain(pasted)) {
             is RouteChainParse.Legs -> {
                 parseError = null
@@ -129,55 +136,77 @@ internal fun RouteChainPasteSection(
         }
     }
 
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        Text(strings.text(UiTextImportCleanup.ROUTE_PASTE_TITLE), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        ImportHeading(TripventoryIcons.Route, strings.text(UiTextImportCleanup.ROUTE_PASTE_TITLE))
         Text(
             strings.text(UiTextImportCleanup.ROUTE_PASTE_HINT),
-            style = MaterialTheme.typography.bodySmall,
+            style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         OutlinedTextField(
             value = pasted,
-            onValueChange = { pasted = it },
+            onValueChange = { text ->
+                if (pasted != text) {
+                    pasted = text
+                    builtText = null
+                    parseError = null
+                    onDraftChanged()
+                }
+            },
             modifier = Modifier.fillMaxWidth().testTag("flight-route-input"),
             label = { Text(strings.text(UiTextImportCleanup.ROUTE_PASTE_INPUT)) },
             placeholder = { Text("KRK → WAW → TPE") },
+            shape = MaterialTheme.shapes.small,
             singleLine = true
         )
-        OutlinedButton(
+        Button(
             onClick = { build() },
             enabled = enabled && pasted.isNotBlank(),
-            modifier = Modifier.testTag("flight-route-build")
+            shape = MaterialTheme.shapes.small,
+            modifier = Modifier.heightIn(min = 48.dp).testTag("flight-route-build")
         ) { Text(strings.text(UiTextImportCleanup.ROUTE_PASTE_BUILD)) }
         parseError?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
 
-        legs.forEachIndexed { index, leg ->
-            StepDateField(
-                value = leg.date,
-                onValueChange = { picked ->
-                    legs = legs.mapIndexed { i, current -> if (i == index) current.copy(date = picked) else current }
-                },
-                label = strings.text(UiTextImportCleanup.ROUTE_PASTE_LEG, index + 1, leg.origin, leg.destination),
-                tag = "flight-route-leg-$index-date",
-                modifier = Modifier.fillMaxWidth(),
-                optional = false
-            )
+        val currentLegs = legs.takeIf { builtText == pasted }.orEmpty()
+        currentLegs.forEachIndexed { index, leg ->
+            key(index, leg.origin, leg.destination) {
+                StepDateField(
+                    value = leg.date,
+                    onValueChange = { picked ->
+                        if (builtText == pasted && legs.getOrNull(index)?.date != picked) {
+                            legs = legs.mapIndexed { i, current -> if (i == index) current.copy(date = picked) else current }
+                            onDraftChanged()
+                        }
+                    },
+                    label = strings.text(UiTextImportCleanup.ROUTE_PASTE_LEG, index + 1, leg.origin, leg.destination),
+                    tag = "flight-route-leg-$index-date",
+                    modifier = Modifier.fillMaxWidth(),
+                    optional = false
+                )
+            }
         }
 
-        if (legs.isNotEmpty()) {
-            val csv = routeLegsToCsv(legs)
+        if (currentLegs.isNotEmpty()) {
+            val csv = routeLegsToCsv(currentLegs)
             Row(Modifier.fillMaxWidth()) {
                 Button(
                     onClick = { csv?.let(onReview) },
                     enabled = enabled && csv != null,
                     modifier = Modifier.fillMaxWidth().testTag("flight-route-review")
-                ) { Text(strings.text(UiTextImportCleanup.ROUTE_PASTE_REVIEW, legs.size)) }
+                ) { Text(strings.text(UiTextImportCleanup.ROUTE_PASTE_REVIEW, currentLegs.size)) }
             }
         }
-        Text(
-            strings.text(UiTextImportCleanup.ROUTE_PASTE_PROSE_NOTE),
-            style = MaterialTheme.typography.bodySmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
+        retryContent?.invoke()
+        if (onAddFlight != null) {
+            val focus = androidx.compose.ui.platform.LocalFocusManager.current
+            androidx.compose.material3.TextButton(
+                onClick = {
+                    focus.clearFocus(force = true)
+                    onAddFlight()
+                },
+                enabled = enabled,
+                modifier = Modifier.heightIn(min = 48.dp).testTag("flight-route-manual")
+            ) { Text(strings.text(UiTextImportCleanup.ROUTE_PASTE_PROSE_NOTE)) }
+        }
     }
 }
