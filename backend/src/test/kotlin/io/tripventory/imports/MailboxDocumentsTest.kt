@@ -4,6 +4,8 @@ import io.tripventory.imports.application.mailbox.*
 import org.junit.jupiter.api.Test
 import java.util.UUID
 import java.util.concurrent.CountDownLatch
+import java.util.concurrent.FutureTask
+import java.util.concurrent.TimeUnit
 import kotlin.test.*
 
 class MailboxDocumentsTest {
@@ -68,6 +70,28 @@ class MailboxDocumentsTest {
     }
 
     @Test
+    fun `cancellations still require an internally consistent optional all-day interval`() {
+        for (segment in listOf("LEG1", "ALL")) {
+            val text = "SYNTH-V1 CANCELLED ABC123 $segment - 2 ONE"
+            val status = listOf("STATUS:CANCELLED")
+            val method = listOf("METHOD:CANCEL")
+            fun cancelled(lines: List<String>) = ics(calendar(lines, head = method))
+            assertEquals(MailOutcome.DOCUMENT_PROPOSED, cancelled(event(text, extra = status)).outcome)
+            assertEquals(MailOutcome.DOCUMENT_PROPOSED, cancelled(event(text, end = null, extra = status)
+                .filterNot { it.startsWith("DTSTART;") }).outcome)
+            for (invalid in listOf(
+                event(text, end = "20260402", extra = status),
+                event(text, end = "20260401", extra = status),
+                event(text, extra = status).filterNot { it.startsWith("DTSTART;") },
+            )) {
+                val read = cancelled(invalid)
+                assertEquals(MailOutcome.DOCUMENT_UNSUPPORTED, read.outcome)
+                assertTrue(read.notices.isEmpty())
+            }
+        }
+    }
+
+    @Test
     fun `calendar refuses malformed contradictory active and oversized input`() {
         val unsupported = listOf(
             ByteArray(0), "BEGIN:VCALENDAR".encodeToByteArray(), calendar(), calendar(event()).copyOf(60),
@@ -124,6 +148,19 @@ class MailboxDocumentsTest {
             MailOutcome.DOCUMENT_ACTIVE to listOf(
                 pdf(extra = "<< /OpenAction << /S /JavaScript /JS (x) >> >>\n"), pdf(extra = "<< /S /J#61vaScript >>\n"),
                 pdf(extra = "<< /S /URI /URI (https://carrier.example) >>\n"), pdf(extra = "<< /S /Launch >>\n"),
+                pdf(extra = "8 0 obj\n<< /Subtype /Link /Dest [3 0 R /Fit] >>\nendobj\n"),
+                pdf(extra = "<< /Subtype /L#69nk /Dest [3 0 R /Fit] >>\n"),
+                pdf(extra = "<< /Type /Action /S /GoTo /D [3 0 R /Fit] >>\n"),
+                pdf(extra = "<< /S /GoTo /D [3 0 R /Fit] >>\n"),
+                pdf(extra = "<< /S /Named /N /NextPage >>\n"),
+                pdf(extra = "<< /A << /S /Hide /T (field) >> >>\n"),
+                pdf(extra = "<< /S /SetOCGState /State [/OFF 3 0 R] >>\n"),
+                pdf(extra = "<< /S /ResetForm >>\n"),
+                pdf(extra = "<< /S /RichMediaExecute >>\n"),
+                pdf(extra = "<< /S /GoTo3DView >>\n"),
+                pdf(extra = "<< /S /Thread >>\n"), pdf(extra = "<< /S /Trans >>\n"),
+                pdf(extra = "<< /A 8 0 R >>\n"),
+                pdf(extra = "<< /D#65st [3 0 R /Fit] >>\n"),
                 pdf(extra = "<< /Type /EmbeddedFile >>\n"), pdf(extra = "% /JavaScript in a comment\n"),
                 pdf(extra = "(/JavaScript in a string)\n"), pdf(extra = hidden("<< /S /JavaScript >>")),
                 pdf(extra = "8 0 obj\n<< /Subtype /FileAttachment >>\nendobj\n"), pdf(extra = "<< /EF << /X 7 0 R >> >>\n"),
@@ -213,6 +250,32 @@ class MailboxDocumentsTest {
         } finally {
             release.countDown()
         }
+    }
+
+    @Test
+    fun `a saturated reader returns unread without waiting for a parser slot`() {
+        val entered = CountDownLatch(1)
+        val release = CountDownLatch(1)
+        reader.lines = {
+            entered.countDown()
+            release.await()
+            listOf(LEG_ONE)
+        }
+        val limited = BookingDocuments(template, reader, timeoutMillis = 20_000, workers = 1)
+        val first = FutureTask { limited.read(DocumentType.PDF, pdf().inputStream(), mail) }
+        val second = FutureTask { limited.read(DocumentType.CALENDAR, calendar(event()).inputStream(), mail) }
+        Thread.ofPlatform().daemon().start(first)
+        try {
+            assertTrue(entered.await(5, TimeUnit.SECONDS), "The first reader must own the only slot")
+            Thread.ofPlatform().daemon().start(second)
+            // The original 20-second slot wait could not finish while the first reader is held.
+            assertEquals(MailOutcome.DOCUMENT_TIMEOUT, second.get(5, TimeUnit.SECONDS).outcome)
+            assertFalse(first.isDone)
+        } finally {
+            second.cancel(true)
+            release.countDown()
+        }
+        assertEquals(MailOutcome.DOCUMENT_PROPOSED, first.get(5, TimeUnit.SECONDS).outcome)
     }
 
     @Test

@@ -1,5 +1,6 @@
 package io.tripventory.shared.domain.analytics
 
+import kotlin.math.roundToLong
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.plus
@@ -103,7 +104,7 @@ data class AnalyticsFlightItem(
     val departureSpan: WrappedSpan,
     val datePrecision: AnalyticsDatePrecision,
     val originAirportId: String,
-    val destinationAirportId: String,
+    val destinationAirportId: String?,
     val possibleDuplicate: Boolean,
 ) : AnalyticsItem {
     override val firstDay: LocalDate = departureSpan.start
@@ -135,7 +136,7 @@ object TravelAnalytics {
         today: LocalDate,
     ): AnalyticsSummary {
         val range = effectiveRange(facts, period)
-        val kindSummaries = AnalyticsKind.entries.map { kind ->
+        val kindSummaries = if (period is AnalyticsPeriod.Lifetime) lifetimeKinds(facts) else AnalyticsKind.entries.map { kind ->
             kindSummary(facts, kind, period, range)
         }
         val flightSummary = flightSummary(facts, range)
@@ -222,6 +223,50 @@ object TravelAnalytics {
         status: AnalyticsStatus,
     ): List<AnalyticsItem> = items(facts, period, AnalyticsItemKind.valueOf(kind.name), status)
 
+    /** Country card summary: same selected evidence and stay runs as ALL items, without item-only provenance/status work. */
+    data class CountryOverview(val stays: Int, val staysAtLeast: Boolean, val lastExactDay: LocalDate?)
+
+    fun countryOverview(facts: AnalyticsFacts, period: AnalyticsPeriod): Map<String, CountryOverview> {
+        val range = effectiveRange(facts, period)
+        val lifetime = period is AnalyticsPeriod.Lifetime
+        class Stays {
+            val exact = mutableListOf<WrappedSpan>()
+            var uncertain = false
+            var last: LocalDate? = null
+        }
+        val selected = mutableMapOf<String, Stays>()
+        for (event in facts.evidence) {
+            if (event.kind != AnalyticsKind.COUNTRY) continue
+            val span = event.span
+            if (!lifetime && placement(span, range, false) != Placement.INSIDE) continue
+            val stays = selected.getOrPut(event.entityId) { Stays() }
+            if (span != null && event.exactDays) {
+                stays.exact.add(span)
+                val last = stays.last
+                if (last == null || span.end > last) stays.last = span.end
+            } else {
+                stays.uncertain = true
+            }
+        }
+        return selected.mapValues { (_, stays) ->
+            CountryOverview(maxOf(exactDayRuns(stays.exact), if (stays.uncertain) 1 else 0), stays.uncertain, stays.last)
+        }
+    }
+
+    /** Overview's airport count/top movements need no stay sorting, source labels or per-entity item DTOs. */
+    fun airportMovements(facts: AnalyticsFacts, period: AnalyticsPeriod): Map<String, Int> {
+        val range = effectiveRange(facts, period)
+        val lifetime = period is AnalyticsPeriod.Lifetime
+        val result = mutableMapOf<String, Int>()
+        for (event in facts.evidence) {
+            if (event.kind != AnalyticsKind.AIRPORT) continue
+            val placement = placement(event.span, range, lifetime)
+            if (placement == Placement.INSIDE) result[event.entityId] = (result[event.entityId] ?: 0) + 1
+            else if (lifetime && placement == Placement.UNDATED && event.entityId !in result) result[event.entityId] = 0
+        }
+        return result
+    }
+
     private fun effectiveRange(
         facts: AnalyticsFacts,
         period: AnalyticsPeriod,
@@ -284,6 +329,19 @@ object TravelAnalytics {
         return null
     }
 
+    private fun lifetimeKinds(facts: AnalyticsFacts): List<AnalyticsKindSummary> {
+        val present = Array(AnalyticsKind.entries.size) { hashSetOf<String>() }
+        val dated = Array(AnalyticsKind.entries.size) { hashSetOf<String>() }
+        for (event in facts.evidence) {
+            present[event.kind.ordinal].add(event.entityId)
+            if (event.span != null) dated[event.kind.ordinal].add(event.entityId)
+        }
+        return AnalyticsKind.entries.map { kind ->
+            val count = present[kind.ordinal].size
+            AnalyticsKindSummary(kind, count, 0, 0, 0, 0, count - dated[kind.ordinal].size)
+        }
+    }
+
     private fun kindSummary(
         facts: AnalyticsFacts,
         kind: AnalyticsKind,
@@ -315,6 +373,13 @@ object TravelAnalytics {
         range: WrappedRange?,
         period: AnalyticsPeriod,
     ): AnalyticsContinents {
+        if (period is AnalyticsPeriod.Lifetime) {
+            val continents = hashSetOf<String>()
+            facts.evidence.forEach { item ->
+                if (item.kind == AnalyticsKind.COUNTRY) continents.addAll(facts.continentsOf[item.entityId].orEmpty())
+            }
+            return AnalyticsContinents(continents.size, 0)
+        }
         val byContinent = facts.evidence
             .asSequence()
             .filter { it.kind == AnalyticsKind.COUNTRY }
@@ -332,28 +397,41 @@ object TravelAnalytics {
         facts: AnalyticsFacts,
         range: WrappedRange?,
     ): AnalyticsFlights {
-        val inside = facts.flights.filter {
-            placement(it.departureSpan, range, range == null) == Placement.INSIDE
+        val inside = if (range == null) facts.flights else facts.flights.filter {
+            placement(it.departureSpan, range, false) == Placement.INSIDE
         }
-        val possible = facts.flights.count {
+        val possible = if (range == null) 0 else facts.flights.count {
             placement(it.departureSpan, range, false) == Placement.CROSSING
         }
-        val distanceMissing = inside.count { it.distanceKm == null }
-        val timedMinutes = inside
-            .filter { it.datePrecision == AnalyticsDatePrecision.EXACT_INSTANT }
-            .mapNotNull { it.airMinutes }
-        val minutesMissing = inside.count {
-            it.datePrecision != AnalyticsDatePrecision.EXACT_INSTANT || it.airMinutes == null
+        var distanceMissing = 0
+        var minutesMissing = 0
+        var distance = 0.0
+        var minutes = 0L
+        var dateOnly = 0
+        var monthOnly = 0
+        var yearOnly = 0
+        for (flight in inside) {
+            val km = flight.distanceKm
+            if (km == null) distanceMissing++ else distance += km
+            val air = flight.airMinutes
+            if (flight.datePrecision != AnalyticsDatePrecision.EXACT_INSTANT || air == null) minutesMissing++
+            else minutes += air
+            when (flight.datePrecision) {
+                AnalyticsDatePrecision.DATE_ONLY -> dateOnly++
+                AnalyticsDatePrecision.MONTH -> monthOnly++
+                AnalyticsDatePrecision.YEAR -> yearOnly++
+                else -> Unit
+            }
         }
         return AnalyticsFlights(
             count = inside.size,
-            dateOnly = inside.count { it.datePrecision == AnalyticsDatePrecision.DATE_ONLY },
-            monthOnly = inside.count { it.datePrecision == AnalyticsDatePrecision.MONTH },
-            yearOnly = inside.count { it.datePrecision == AnalyticsDatePrecision.YEAR },
+            dateOnly = dateOnly,
+            monthOnly = monthOnly,
+            yearOnly = yearOnly,
             possible = possible,
-            distanceKm = inside.sumOf { it.distanceKm?.toLong() ?: 0L },
+            distanceKm = distance.roundToLong(),
             distanceCoverage = coverage(distanceMissing, inside.size),
-            minutesInAir = timedMinutes.sumOf { it.toLong() },
+            minutesInAir = minutes,
             minutesCoverage = coverage(minutesMissing, inside.size),
             possibleDuplicates = possibleDuplicateCount(inside),
         )
@@ -368,34 +446,58 @@ object TravelAnalytics {
         missingCount = missingCount,
     )
 
-    private fun possibleDuplicateCount(
-        flights: List<AnalyticsFlight>,
-    ): Int {
-        return duplicateGroups(flights).values.sumOf { it.size * (it.size - 1) / 2 }
+    // Count each compatible pair when its second member arrives. Unlike a groupBy,
+    // this does not allocate a list for every singleton day/route in a long history.
+    private class DuplicateCounts(var total: Int = 0, var unknown: Int = 0, var known: MutableMap<String, Int>? = null)
+
+    private fun possibleDuplicateCount(flights: List<AnalyticsFlight>): Int {
+        val counts = mutableMapOf<Triple<String, String?, LocalDate>, DuplicateCounts>()
+        var pairs = 0
+        for (flight in flights) {
+            if (!eligibleDuplicateDay(flight)) continue
+            val key = Triple(flight.originAirportId, flight.destinationAirportId, flight.departureSpan.start)
+            val group = counts.getOrPut(key) { DuplicateCounts() }
+            val number = knownFlightNumber(flight)
+            if (number == null) {
+                pairs += group.total
+                group.unknown++
+            } else {
+                val known = group.known ?: mutableMapOf<String, Int>().also { group.known = it }
+                val same = known[number] ?: 0
+                pairs += group.unknown + same
+                known[number] = same + 1
+            }
+            group.total++
+        }
+        return pairs
     }
 
-    private fun possibleDuplicateSegmentIds(
-        flights: List<AnalyticsFlight>,
-    ): Set<String> {
-        return duplicateGroups(flights).values.flatten().map { it.segmentId }.toSet()
-    }
+    private fun possibleDuplicateSegmentIds(flights: List<AnalyticsFlight>): Set<String> =
+        buildSet {
+            duplicateDayGroups(flights).forEach { group ->
+                val known = group.mapNotNull(::knownFlightNumber).groupingBy { it }.eachCount()
+                val unknown = group.size - known.values.sum()
+                group.forEach { flight ->
+                    if (unknown > 0 || (knownFlightNumber(flight)?.let(known::get) ?: 0) > 1) {
+                        add(flight.segmentId)
+                    }
+                }
+            }
+        }
 
-    private fun duplicateGroups(
-        flights: List<AnalyticsFlight>,
-    ): Map<Pair<Triple<String, String, String?>, LocalDate>, List<AnalyticsFlight>> {
-        return flights
-            .filter { flight ->
-                flight.flightNumber != null &&
-                    flight.departureSpan.start == flight.departureSpan.end
+    private fun knownFlightNumber(flight: AnalyticsFlight): String? =
+        flight.flightNumber?.trim()?.uppercase()?.takeIf { it.isNotEmpty() }
+
+    private fun eligibleDuplicateDay(flight: AnalyticsFlight): Boolean =
+        flight.destinationAirportId != null && flight.departureSpan.start == flight.departureSpan.end &&
+            when (flight.datePrecision) {
+                AnalyticsDatePrecision.EXACT_INSTANT, AnalyticsDatePrecision.EXACT_DAY, AnalyticsDatePrecision.DATE_ONLY -> true
+                else -> false
             }
-            .groupBy {
-                Pair(
-                    Triple(it.originAirportId, it.destinationAirportId, it.flightNumber),
-                    it.departureSpan.start,
-                )
-            }
-            .filterValues { it.size > 1 }
-    }
+
+    private fun duplicateDayGroups(flights: List<AnalyticsFlight>): Collection<List<AnalyticsFlight>> =
+        flights.filter(::eligibleDuplicateDay).groupBy { Triple(it.originAirportId, it.destinationAirportId, it.departureSpan.start) }
+            .values.filter { it.size > 1 }
 
     private fun comparison(
         facts: AnalyticsFacts,
@@ -481,14 +583,37 @@ object TravelAnalytics {
         }
 
     private fun byYear(facts: AnalyticsFacts): List<AnalyticsYear> {
-        val years = buildSet {
-            facts.evidence.forEach { evidence -> evidence.span?.let { add(it.start.year); add(it.end.year) } }
-            facts.flights.forEach { flight ->
-                add(flight.departureSpan.start.year)
-                add(flight.departureSpan.end.year)
+        // A country may appear in many years, but only its earliest wholly contained
+        // year can be new. Keep crossing evidence for the shared first-time classifier.
+        val years = mutableSetOf<Int>()
+        val countries = mutableMapOf<Int, Int>()
+        val newCountries = mutableMapOf<Int, Int>()
+        val flights = mutableMapOf<Int, Int>()
+        fun MutableMap<Int, Int>.increment(year: Int) { this[year] = (this[year] ?: 0) + 1 }
+        facts.evidence.forEach { item ->
+            item.span?.let { years.add(it.start.year); years.add(it.end.year) }
+        }
+        facts.flights.forEach { flight ->
+            val span = flight.departureSpan
+            years.add(span.start.year)
+            years.add(span.end.year)
+            if (span.start.year == span.end.year) flights.increment(span.start.year)
+        }
+        facts.evidence.filter { it.kind == AnalyticsKind.COUNTRY }.groupBy { it.entityId }.values.forEach { events ->
+            val contained = mutableSetOf<Int>()
+            events.forEach { event ->
+                val span = event.span
+                if (span != null && span.start.year == span.end.year) contained.add(span.start.year)
+            }
+            contained.forEach { countries.increment(it) }
+            val first = contained.minOrNull() ?: return@forEach
+            if (boundedEntityStatus(events, AnalyticsPeriod.Year(first).range()) == AnalyticsStatus.NEW) {
+                newCountries.increment(first)
             }
         }
-        return years.sorted().map { yearSummary(facts, it) }
+        return years.sorted().map { year ->
+            AnalyticsYear(year, countries[year] ?: 0, newCountries[year] ?: 0, flights[year] ?: 0)
+        }
     }
 
     private fun yearSummary(facts: AnalyticsFacts, year: Int): AnalyticsYear {
@@ -521,12 +646,17 @@ object TravelAnalytics {
         val exactDays = inside.filter { it.exactDays }.mapNotNull { it.span }
         val coarse = inside.filter { it.span != null && !it.exactDays }
         val movements = if (kind == AnalyticsKind.AIRPORT) inside.size else null
+        // A coarse observation can describe an already known stay. Its span is not
+        // proof of a separate trip, nor are repeated coarse observations independent stays.
+        val uncertainStay = coarse.isNotEmpty() ||
+            (period is AnalyticsPeriod.Lifetime && evidence.any { it.span == null })
+        val stays = maxOf(exactDayRuns(exactDays), if (uncertainStay) 1 else 0)
         return AnalyticsEntityItem(
             entityId = entityId,
             kind = kind,
             status = entityStatus,
-            stays = exactDayRuns(exactDays) + coarse.size,
-            staysAtLeast = coarse.isNotEmpty(),
+            stays = stays,
+            staysAtLeast = uncertainStay,
             movements = movements,
             firstDay = datedSelected.minOfOrNull { it.start },
             lastDay = datedSelected.maxOfOrNull { it.end },
@@ -548,21 +678,30 @@ object TravelAnalytics {
         if (spans.isEmpty()) return 0
         val sorted = spans.sortedBy { it.start }
         var runs = 1
-        var currentEnd = sorted.first().end
-        sorted.drop(1).forEach { span ->
-            if (span.start > currentEnd.plus(1, DateTimeUnit.DAY)) {
+        var currentEnd = sorted.first().end.toEpochDays()
+        for (i in 1 until sorted.size) {
+            val span = sorted[i]
+            val end = span.end.toEpochDays()
+            if (span.start.toEpochDays() > currentEnd + 1L) {
                 runs++
-                currentEnd = span.end
-            } else if (span.end > currentEnd) {
-                currentEnd = span.end
+                currentEnd = end
+            } else if (end > currentEnd) {
+                currentEnd = end
             }
         }
         return runs
     }
 
     private fun recordsStart(facts: AnalyticsFacts): LocalDate? {
-        val evidenceStart = facts.evidence.mapNotNull { it.span?.start }.minOrNull()
-        val flightStart = facts.flights.map { it.departureSpan.start }.minOrNull()
-        return listOfNotNull(evidenceStart, flightStart).minOrNull()
+        var earliest: LocalDate? = null
+        for (event in facts.evidence) {
+            val day = event.span?.start ?: continue
+            if (earliest == null || day < earliest) earliest = day
+        }
+        for (flight in facts.flights) {
+            val day = flight.departureSpan.start
+            if (earliest == null || day < earliest) earliest = day
+        }
+        return earliest
     }
 }

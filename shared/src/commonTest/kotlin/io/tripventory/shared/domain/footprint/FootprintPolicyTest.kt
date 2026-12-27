@@ -73,6 +73,19 @@ class FootprintPolicyTest {
     }
 
     @Test
+    fun repeatedPathTemplatesRetainEveryActualFactAndDate() {
+        val cyclic = nodes + ("PT" to nodes.getValue("PT").copy(territorialUnitIds = listOf("MAD")))
+        val flights = listOf(timed("first", "LIS", "FNC", 0, 100 * min, d1),
+            timed("second", "LIS", "FNC", 200 * min, 300 * min, d2))
+        val result = FootprintPolicy.evaluate(flights, emptyList(), emptyList(), cyclic)
+        val paths = result.territorialUnits.getValue("PT")
+        assertEquals(listOf("first", "second"), paths.map { it.sourceId })
+        assertEquals(listOf(d1, d2), paths.map { it.occurredOn })
+        assertTrue(paths.all { it.path == listOf("FNC", "MAD", "PT") })
+        assertEquals(2, result.territorialUnits.getValue("MAD").size)
+    }
+
+    @Test
     fun takeoffNeverCountsACountryAndUnlinkedLandingIsFlownTransit() {
         val r = eval(listOf(timed("a", "LIS", "LHR", 0, 100 * min), timed("b", "LHR", "FR", 120 * min, 200 * min)))
         assertEquals(setOf(AirportState.FLOWN_TRANSIT), r.airports.getValue("LIS").states)

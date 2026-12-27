@@ -13,6 +13,8 @@ internal class CalendarEvent(
     /** The calendar fields must tell the same story as the booking text. All-day DTEND is exclusive and never precedes DTSTART. */
     fun agrees(notice: MailNotice): Boolean {
         if (cancelled != (notice.suggestion.kind == NoticeKind.CANCELLED)) return false
+        // Cancellation notices have no leg to compare, but cannot legitimize an invalid all-day interval.
+        if (end != null && (start == null || end <= start)) return false
         val leg = notice.suggestion.leg ?: return true
         return start == leg.departure && (end == null || end == maxOf(leg.departure, leg.arrival).plusDays(1))
     }

@@ -26,6 +26,10 @@ internal object PdfGate {
     private val integer = Regex("""\d{1,10}""")
     private val active = setOf(
         "JavaScript", "JS", "OpenAction", "AA", "Launch", "URI", "GoToR", "GoToE", "SubmitForm", "ImportData",
+        // A navigation target or action can omit /Type /Action. Refuse even
+        // destination-only outlines and harmless uses of these names.
+        "Link", "Dest", "A", "Action", "GoTo", "Named", "Thread", "Hide", "ResetForm",
+        "SetOCGState", "Trans", "GoTo3DView", "RichMediaExecute", "SetState",
         "EmbeddedFile", "EmbeddedFiles", "Filespec", "AF", "RichMedia", "Rendition", "Movie", "Sound", "XFA", "AcroForm",
         "EF", "FileAttachment", "Collection"
     )

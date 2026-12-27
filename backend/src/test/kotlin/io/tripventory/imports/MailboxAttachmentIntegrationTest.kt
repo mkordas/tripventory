@@ -186,10 +186,17 @@ class MailboxAttachmentIntegrationTest {
         val cancellation = kept.single { it.suggestion.kind == NoticeKind.CANCELLED }.suggestion
         assertEquals(ReviewLink.POSSIBLE_MATCH, cancellation.link)
         assertTrue(cancellation.related.isEmpty())
-        assertEquals(3, count())
+        // The two ordinary notices survive. Both dismissed attachment legs
+        // retain only opaque replay barriers (the child may otherwise outlive a removed root).
+        assertEquals(4, count())
+        assertEquals(2, jdbc.queryForObject(
+            "SELECT count(*) FROM mailbox_receipt WHERE connection_id = ? AND outcome = 'DISMISSED'",
+            Int::class.java, owner.connection
+        ))
         assertEquals(0, jdbc.queryForObject(
             """SELECT count(*) FROM mailbox_receipt WHERE connection_id = ? AND (outcome LIKE 'DOCUMENT%'
-               OR (outcome = 'UNSUPPORTED' AND (booking_digest IS NOT NULL OR suggestion IS NOT NULL)))""",
+               OR (outcome IN ('UNSUPPORTED', 'DISMISSED') AND (booking_digest IS NOT NULL OR segment_digest IS NOT NULL
+                   OR suggestion IS NOT NULL OR event_order IS NOT NULL OR kind IS NOT NULL OR ambiguous)))""",
             Int::class.java, owner.connection
         ))
         assertNull(state()?.attachments)

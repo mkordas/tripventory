@@ -42,6 +42,17 @@ import kotlinx.serialization.json.Json
 import kotlin.time.Clock
 import kotlin.time.Instant
 
+// Ktor's Wasm fetch rejection resumes with kotlin.Error rather than Exception.
+// Normalize only transport failures; preserve cancellation and leave local projection failures alone.
+private inline fun <T> readExploreTransport(block: () -> T): T =
+    try {
+        block()
+    } catch (error: Error) {
+        // Only the plain Error emitted by Ktor commonFetch is a recoverable read failure.
+        if (error::class != Error::class || error.message != "Fail to fetch") throw error
+        throw IllegalStateException(error.message, error)
+    }
+
 /** Freshness / staleness indicator surfaced to Explore UI so stale or partial state is always labelled. */
 enum class ExploreFreshness {
     FRESH,
@@ -158,7 +169,7 @@ class ExploreStateStore(
         }
         return try {
             val observedAcks = outbox.acknowledgedWantChanges().mapTo(hashSetOf()) { it.operationId }
-            when (val fetch = api.exploreState(knownRevision = cachedServerState?.revision)) {
+            when (val fetch = readExploreTransport { api.exploreState(knownRevision = cachedServerState?.revision) }) {
                 ExploreStateFetch.NotModified -> {
                     offlineStale = false
                     lastError = null
@@ -333,7 +344,7 @@ class ExploreStateStore(
             var offset = 0
             var pages = 0
             while (pages < MAX_HISTORY_PAGES) {
-                val page = api.exploreHistory(targetRevision, offset, HISTORY_PAGE_SIZE)
+                val page = readExploreTransport { api.exploreHistory(targetRevision, offset, HISTORY_PAGE_SIZE) }
                 check(page.revision == targetRevision) { "Explore history revision mismatch" }
                 allEntries += page.entries
                 val next = page.nextOffset ?: break

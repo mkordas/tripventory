@@ -71,7 +71,7 @@ internal class BookingDocuments(
         if (bytes.size > type.limit) return DocumentRead(MailOutcome.DOCUMENT_OVERSIZE)
         // Parsing normally takes milliseconds, so a full wait means stuck readers. Count the file as unread
         // rather than holding up the rest of this mailbox, or the shared queue, behind them.
-        if (!slots.tryAcquire(timeoutMillis, TimeUnit.MILLISECONDS)) return DocumentRead(MailOutcome.DOCUMENT_TIMEOUT)
+        if (!slots.tryAcquire()) return DocumentRead(MailOutcome.DOCUMENT_TIMEOUT)
         val task = FutureTask { parse(type, bytes, meta) }
         try {
             Thread.ofPlatform().daemon().name("booking-document").start {

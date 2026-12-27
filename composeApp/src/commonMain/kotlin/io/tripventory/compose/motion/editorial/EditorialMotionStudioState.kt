@@ -7,6 +7,8 @@ import androidx.compose.runtime.setValue
 import io.tripventory.compose.ApiCallException
 import io.tripventory.compose.TravelDataApi
 import io.tripventory.compose.UiStrings
+import io.tripventory.compose.UiLanguages
+import io.tripventory.shared.domain.motion.authoring.MotionAuthoringTextPolicy
 import io.tripventory.compose.UiTextMotion
 import io.tripventory.compose.cancellableRunCatching
 import io.tripventory.shared.api.ApproveEditorialMotionRevisionRequestDto
@@ -34,6 +36,13 @@ import io.tripventory.shared.domain.motion.MotionCanonical
 import io.tripventory.compose.motion.composition.MotionCompositionRegistry
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
+
+internal data class StoryBeat(val factId: String, val seconds: Int = 4)
+
+internal fun validStoryCopy(value: String, limit: Int, optional: Boolean = false): Boolean =
+    (optional || value.isNotBlank()) && value.length <= limit &&
+        MotionAuthoringTextPolicy.isInertPlainText(value) &&
+        MotionAuthoringTextPolicy.sanitizeInertMetadata(value, limit) == value
 
 /**
  * Pure state machine for the product-owner-only Editorial Reel Studio (TV-517).
@@ -102,11 +111,49 @@ internal class EditorialMotionStudioController(
     private var disposed = false
     private var epoch = 0L
     private var factsSubjects: Set<String>? = null
-    private var scriptLocale = locale
+    var scriptLocale by mutableStateOf(locale)
+        private set
+    var beats by mutableStateOf(emptyList<StoryBeat>())
+        private set
+    var conflict by mutableStateOf(false)
+        private set
+    val copyValid get() = customScriptMode || (validStoryCopy(headline, 120) &&
+        validStoryCopy(subtitle, 140, optional = true) && validStoryCopy(closing, 120))
+
+    fun editBeats(next: List<StoryBeat>) {
+        val snapshot = resolvedSnapshot ?: return
+        if (!canEdit || customScriptMode || next == beats || next.size !in 1..6 ||
+            next.distinctBy { it.factId }.size != next.size ||
+            next.any { it.factId !in snapshot.factIds || it.seconds !in 4..8 }) return
+        beats = next.toList()
+        onContentEdited()
+    }
+
+    suspend fun localize(code: String): Boolean {
+        val target = UiLanguages.supported.singleOrNull { it.code == code } ?: return false
+        if (!canEdit || conflict || customScriptMode || code == scriptLocale) return false
+        if (!runEditorialCall { token ->
+                UiStrings.ensureLoaded(target)
+                checkCurrent(token)
+            }) return false
+        EditorialFixturePreset.entries.find { it.topicRef == topicRef }?.let { preset ->
+            val old = EditorialMotionScriptBuilder.defaultCopy(preset, UiStrings(UiLanguages.fromTag(scriptLocale)))
+            val translated = EditorialMotionScriptBuilder.defaultCopy(preset, UiStrings(target))
+            if (headline == old.first) headline = translated.first
+            if (subtitle == old.second) subtitle = translated.second
+            if (closing == old.third) closing = translated.third
+        }
+        scriptLocale = code
+        invalidateFacts()
+        return loadFacts()
+    }
+
     val canEdit: Boolean get() = !denied && !disposed && !busy
     val hasCurrentFacts: Boolean get() = resolvedSnapshot != null && !approvedFactsHash.isNullOrBlank() && factsSubjects == selectedSubjects
-    val canSave: Boolean get() = canEdit && hasCurrentFacts && scriptJson.isNotBlank() && hasUnsavedChanges && EditorialMotionSubjectPolicy.isValidTopicRef(topicRef)
-    private fun invalidateFacts() {
+    val canSave: Boolean get() = canEdit && !conflict && copyValid && hasCurrentFacts && scriptJson.isNotBlank() && hasUnsavedChanges && EditorialMotionSubjectPolicy.isValidTopicRef(topicRef)
+    private fun invalidateFacts(preserveDraft: Boolean = false) {
+        pendingRequestId = null
+        statusMessage = null
         resolvedSnapshot = null
         approvedFactsHash = null
         factsSubjects = null
@@ -114,8 +161,15 @@ internal class EditorialMotionStudioController(
         excludedFacts = emptyList()
         validation = null
         rightsConfirmed = false
-        if (!customScriptMode) regenerateScript()
+        if (!preserveDraft && !customScriptMode) regenerateScript()
     }
+
+    val showingStaleRevision: Boolean
+        get() {
+            val rev = activeRevision ?: return false
+            return rev.status != MotionRevisionStatus.CURRENT && rev.script == scriptJson &&
+                rev.factSubjects.toSet() == selectedSubjects && resolvedSnapshot == null
+        }
 
     val hasUnsavedChanges: Boolean
         get() {
@@ -126,7 +180,7 @@ internal class EditorialMotionStudioController(
     val canApproveCurrentRevision: Boolean
         get() {
             val rev = activeRevision ?: return false
-            return canEdit &&
+            return canEdit && !conflict &&
                 hasCurrentFacts &&
                 !hasUnsavedChanges &&
                 rev.status == MotionRevisionStatus.CURRENT &&
@@ -139,6 +193,8 @@ internal class EditorialMotionStudioController(
         val (h, s, c) = EditorialMotionScriptBuilder.defaultCopy(preset, strings)
         activeRevision = null
         pendingRequestId = null
+        beats = emptyList()
+        conflict = false
         scriptLocale = locale
         format = MotionFormat.STORY_9_16
         subjectDraft = ""
@@ -181,6 +237,7 @@ internal class EditorialMotionStudioController(
         if (!canEdit) return
         val next = if (subject in selectedSubjects) selectedSubjects - subject else selectedSubjects + subject
         if (EditorialMotionSubjectPolicy.validate(subject) != EditorialSubjectValidation.VALID) return
+        beats = emptyList()
         selectedSubjects = next
         subjectError = null
         pendingRequestId = null
@@ -201,6 +258,7 @@ internal class EditorialMotionStudioController(
             }
             EditorialSubjectValidation.VALID -> {
                 if (trimmed in selectedSubjects) return false
+                beats = emptyList()
                 selectedSubjects = selectedSubjects + trimmed
                 subjectDraft = ""
                 subjectError = null
@@ -235,6 +293,10 @@ internal class EditorialMotionStudioController(
     fun updateCustomScript(next: String) {
         if (!canEdit) return
         if (next == scriptJson) return
+        updateDraft(next)
+    }
+
+    private fun updateDraft(next: String) {
         customScriptMode = true
         scriptJson = next
         pendingRequestId = null
@@ -246,6 +308,11 @@ internal class EditorialMotionStudioController(
     /** Replacing arbitrary authored JSON is never an implicit side effect of editing copy. */
     fun convertToTemplate() {
         if (!canEdit || !customScriptMode) return
+        val preset = EditorialFixturePreset.entries.find { it.topicRef == topicRef }
+        val fallback = preset?.let { EditorialMotionScriptBuilder.defaultCopy(it, UiStrings(UiLanguages.fromTag(scriptLocale))) }
+        if (!validStoryCopy(headline, 120)) headline = fallback?.first ?: topicRef
+        if (!validStoryCopy(subtitle, 140, optional = true)) subtitle = fallback?.second.orEmpty()
+        if (!validStoryCopy(closing, 120)) closing = fallback?.third ?: headline
         onContentEdited()
     }
 
@@ -260,18 +327,28 @@ internal class EditorialMotionStudioController(
 
     private fun regenerateScript() {
         val nextRevision = (activeRevision?.currentRevision ?: 0) + 1
-        scriptJson = EditorialMotionScriptBuilder.buildCanonicalJson(
+        scriptJson = if (copyValid) storyJson(resolvedSnapshot, nextRevision, nextRevision.toLong()) else ""
+    }
+
+    // Only the scene builder sees the ordered subset. The approved snapshot and credits stay intact.
+    private fun storyJson(snapshot: MotionFactSnapshot?, revision: Int, seed: Long): String {
+        val facts = snapshot?.facts.orEmpty().associateBy { it.id }
+        val story = EditorialMotionScriptBuilder.buildComposition(
             topicRef = topicRef,
             format = format,
             locale = scriptLocale,
             headline = headline,
             subtitle = subtitle,
             closing = closing,
-            snapshot = resolvedSnapshot,
+            snapshot = snapshot?.copy(facts = beats.mapNotNull { facts[it.factId] }),
             attributions = attributions,
-            revision = nextRevision,
-            seed = nextRevision.toLong(),
+            revision = revision,
+            seed = seed,
         )
+        return MotionCanonical.toCanonicalJson(story.copy(scenes = story.scenes.mapIndexed { index, scene ->
+            val beat = beats.getOrNull(index - 1)
+            if (snapshot != null && beat != null) scene.copy(frames = beat.seconds * 60) else scene
+        }))
     }
 
     suspend fun loadProjects(): Boolean = runEditorialCall { token ->
@@ -281,7 +358,9 @@ internal class EditorialMotionStudioController(
     }
 
     suspend fun loadFacts(): Boolean = runEditorialCall { token ->
-        if (selectedSubjects.isEmpty()) return@runEditorialCall false
+        // Reload the authoritative project (or explicitly start a new one) after
+        // a conflict; refreshing facts alone cannot reconcile the revision.
+        if (conflict || selectedSubjects.isEmpty()) return@runEditorialCall false
         val response = api.previewEditorialMotionFacts(
             MotionEditorialFactsRequestDto(subjects = selectedSubjects, locale = scriptLocale),
         )
@@ -294,6 +373,9 @@ internal class EditorialMotionStudioController(
             return@runEditorialCall false
         }
         factsSubjects = selectedSubjects
+        if (beats.isEmpty() || beats.any { it.factId !in response.snapshot.factIds }) {
+            beats = response.snapshot.facts.take(6).map { StoryBeat(it.id) }
+        }
         resolvedSnapshot = response.snapshot
         approvedFactsHash = response.approvedFactsHash
         attributions = response.attributions
@@ -327,7 +409,7 @@ internal class EditorialMotionStudioController(
     @OptIn(ExperimentalUuidApi::class)
     suspend fun saveProjectOrRevision(): Boolean = runEditorialCall { token ->
         val hash = approvedFactsHash
-        if (!hasCurrentFacts || hash.isNullOrBlank() || scriptJson.isBlank() || !hasUnsavedChanges || !EditorialMotionSubjectPolicy.isValidTopicRef(topicRef)) {
+        if (conflict || !copyValid || !hasCurrentFacts || hash.isNullOrBlank() || scriptJson.isBlank() || !hasUnsavedChanges || !EditorialMotionSubjectPolicy.isValidTopicRef(topicRef)) {
             errorMessage = strings.text(UiTextMotion.EDITORIAL_PROVENANCE_EMPTY)
             return@runEditorialCall false
         }
@@ -367,6 +449,9 @@ internal class EditorialMotionStudioController(
         if (projectId.isBlank()) return@runEditorialCall false
         val loaded = api.readEditorialMotionProject(projectId)
         checkCurrent(token)
+        val language = MotionFactValidator.decodeCanonical(loaded.facts).locale
+        if (UiLanguages.supported.any { it.code == language }) UiStrings.ensureLoaded(language)
+        checkCurrent(token)
         applyLoadedRevision(loaded)
     }
 
@@ -404,7 +489,44 @@ internal class EditorialMotionStudioController(
         projects = updated
     }
 
+    // Undo stages a new draft. The current revision remains the optimistic write barrier.
+    suspend fun undoRevision(): Boolean = runEditorialCall { token ->
+        val current = activeRevision ?: return@runEditorialCall false
+        if (conflict || hasUnsavedChanges || current.revision < 2) return@runEditorialCall false
+        val old = api.readEditorialMotionRevision(current.projectId, current.revision - 1)
+        checkCurrent(token)
+        val snapshot = MotionFactValidator.decodeCanonical(old.facts)
+        val fresh = api.previewEditorialMotionFacts(
+            MotionEditorialFactsRequestDto(subjects = old.factSubjects.toSet(), locale = snapshot.locale),
+        )
+        checkCurrent(token)
+        if (old.projectId != current.projectId || old.revision != current.revision - 1 ||
+            old.topicRef != current.topicRef || fresh.factsHash != old.factsHash ||
+            fresh.approvedFactsHash != old.approvedFactsHash ||
+            !verifiedPublicSnapshot(fresh.snapshot, fresh.factsHash, fresh.attributions)) {
+            errorMessage = strings.text(UiTextMotion.EDITORIAL_PROVENANCE_EMPTY)
+            return@runEditorialCall false
+        }
+        val decoded = MotionScriptDecoder.decodeVersioned(old.script, bindings = MotionCompositionBindings(
+            facts = fresh.snapshot.facts.associate { it.id to it.kind },
+            assets = MotionCompositionRegistry().assetBindings,
+        )) as? MotionDocumentResult.Composition ?: return@runEditorialCall false
+        UiStrings.ensureLoaded(fresh.snapshot.locale)
+        checkCurrent(token)
+        selectedSubjects = old.factSubjects.toSet()
+        factsSubjects = selectedSubjects
+        resolvedSnapshot = fresh.snapshot
+        approvedFactsHash = fresh.approvedFactsHash
+        attributions = fresh.attributions
+        excludedFacts = fresh.excluded
+        val restored = decoded.script.copy(revision = current.currentRevision + 1)
+        updateDraft(MotionCanonical.toCanonicalJson(restored))
+        readStory(restored, fresh.snapshot)
+    }
+
     private fun applyLoadedRevision(rev: MotionEditorialProjectRevisionDto) {
+        conflict = false
+        statusMessage = null
         activeRevision = rev
         topicRef = rev.topicRef
         selectedSubjects = rev.factSubjects.toSet()
@@ -439,22 +561,30 @@ internal class EditorialMotionStudioController(
         headline = ""
         subtitle = ""
         closing = ""
-        if (decoded != null) {
-            val composition = decoded.script
-            format = composition.format
-            scriptLocale = composition.locale
-            fun editorialText(id: String): String = composition.scenes.flatMap { it.nodes }
-                .find { it.id == id }?.content.let { it as? MotionNodeContent.Text }
-                ?.spans?.singleOrNull().let { it as? MotionTextSpan.Editorial }?.text.orEmpty()
-            headline = editorialText("hook_title")
-            subtitle = editorialText("hook_sub")
-            closing = editorialText("end_title")
-            val rebuilt = EditorialMotionScriptBuilder.buildCanonicalJson(
-                topicRef, format, scriptLocale, headline, subtitle, closing, snapshot, attributions,
-                composition.revision, composition.seed,
-            )
-            customScriptMode = rebuilt != MotionCanonical.toCanonicalJson(composition)
+        beats = snapshot?.facts.orEmpty().take(6).map { StoryBeat(it.id) }
+        if (decoded != null && snapshot != null) readStory(decoded.script, snapshot)
+    }
+
+    private fun readStory(composition: io.tripventory.shared.domain.motion.MotionComposition, snapshot: MotionFactSnapshot) {
+        format = composition.format
+        scriptLocale = composition.locale
+        fun editorialText(id: String): String = composition.scenes.flatMap { it.nodes }
+            .find { it.id == id }?.content.let { it as? MotionNodeContent.Text }
+            ?.spans?.singleOrNull().let { it as? MotionTextSpan.Editorial }?.text.orEmpty()
+        headline = editorialText("hook_title")
+        subtitle = editorialText("hook_sub")
+        closing = editorialText("end_title")
+        val ordered = composition.scenes.drop(1).dropLast(1).mapNotNull { scene ->
+            val span = scene.nodes.flatMap { (it.content as? MotionNodeContent.Text)?.spans.orEmpty() }
+                .filterIsInstance<MotionTextSpan.Fact>().singleOrNull() ?: return@mapNotNull null
+            StoryBeat(span.factId, scene.frames / 60)
         }
+        beats = snapshot.facts.take(6).map { StoryBeat(it.id) }
+        if (ordered.size in 1..6 && ordered.distinctBy { it.factId }.size == ordered.size &&
+            ordered.all { it.seconds in 4..8 && it.factId in snapshot.factIds }) {
+            beats = ordered
+        }
+        customScriptMode = storyJson(snapshot, composition.revision, composition.seed) != MotionCanonical.toCanonicalJson(composition)
     }
 
     private fun verifiedPublicSnapshot(
@@ -476,6 +606,8 @@ internal class EditorialMotionStudioController(
         subtitle = ""
         closing = ""
         customScriptMode = false
+        beats = emptyList()
+        conflict = false
         scriptLocale = locale
         activeRevision = null
         pendingRequestId = null
@@ -522,7 +654,7 @@ internal class EditorialMotionStudioController(
         }
     }
 
-    private fun handleFailure(err: Throwable) {
+    private suspend fun handleFailure(err: Throwable) {
         if (err is ApiCallException && (err.statusCode == 401 || err.statusCode == 403)) {
             epoch++
             projects = emptyList()
@@ -531,6 +663,30 @@ internal class EditorialMotionStudioController(
             denied = true
             errorMessage = strings.text(UiTextMotion.EDITORIAL_DENIED)
         } else {
+            if (err is ApiCallException && err.statusCode == 409) {
+                // A 409 may signal changed rights, a newer revision or a quota.
+                // Keep the draft but never reuse its validation or rights.
+                invalidateFacts(preserveDraft = true)
+                val current = activeRevision
+                if (current != null) {
+                    val token = epoch
+                    val latest = cancellableRunCatching { api.readEditorialMotionProject(current.projectId) }
+                    if (token != epoch || disposed) return
+                    val failure = latest.exceptionOrNull()
+                    if (failure is ApiCallException && failure.statusCode in setOf(401, 403)) {
+                        handleFailure(failure)
+                        return
+                    }
+                    val project = latest.getOrNull()
+                    if (project == null || project.currentRevision != current.currentRevision ||
+                        project.status != MotionRevisionStatus.CURRENT ||
+                        project.approvedFactsHash != current.approvedFactsHash) {
+                        conflict = true
+                        errorMessage = strings.text(UiTextMotion.EDITORIAL_CONFLICT)
+                        return
+                    }
+                }
+            }
             errorMessage = err.message?.takeIf { it.isNotBlank() } ?: strings.text(UiTextMotion.EDITORIAL_ERROR)
         }
     }
