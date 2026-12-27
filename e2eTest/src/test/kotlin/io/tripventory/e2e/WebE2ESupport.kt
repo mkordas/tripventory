@@ -606,24 +606,44 @@ abstract class WebE2ESupport {
         val entry = locator("#first-atlas-entry")
         val toggle = locator(if (countries) "#overview-countries" else "#overview-sets")
         val content = locator(if (countries) "#explore-section-countries" else "#explore-omni-search")
-        val list = checkNotNull(locator("#main-scroll-list").boundingBox())
-        mouse().move(list.x + 12.0, list.y + list.height / 2)
+        val list = locator("#main-scroll-list")
+        // Earlier Overview cards can grow after loading. A mounted lazy widget
+        // can leave the viewport again, including just after its disclosure opens.
+        // Search the actual scroll viewport, not a virtualized off-screen node.
+        fun scrollStep() {
+            val viewport = checkNotNull(list.boundingBox())
+            mouse().move(viewport.x + 12.0, viewport.y + viewport.height / 2)
+            mouse().wheel(0.0, viewport.height / 4)
+            evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+        }
         waitForCondition {
             when {
-                toggle.count() > 0 -> true
+                content.count() > 0 || toggle.count() > 0 -> true
                 entry.count() > 0 -> {
                     dismissFirstAtlasForEmptyAccount()
-                    mouse().move(list.x + 12.0, list.y + list.height / 2)
                     false
                 }
                 else -> {
-                    mouse().wheel(0.0, list.height / 3)
+                    scrollStep()
                     false
                 }
             }
         }
-        if (content.count() == 0) toggle.clickComposeInMainList()
-        content.waitFor()
+        if (content.count() == 0) {
+            toggle.clickComposeInMainList(minimumStableMillis = 350L)
+        }
+        // One physical disclosure click only. Re-acquire the actual content if
+        // asynchronous layout moved it below the mounted region; do not toggle
+        // again or replace the pointer with a DOM action.
+        waitForCondition {
+            if (content.count() > 0) true
+            else {
+                scrollStep()
+                false
+            }
+        }
+        content.scrollComposeInMainList(minimumStableMillis = 350L)
+        assertTrue(content.isVisible, "The requested Overview disclosure content must be visible after one real click")
     }
 
     /**
