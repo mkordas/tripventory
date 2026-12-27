@@ -1,17 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:1132": {
-      "owner": "dot-A-0215-ready-quality-hold",
-      "expectedHead": "78437bcda591c9e7671d9ed0bd95d8f71cf6ace4",
-      "baseHead": "f20cba37fae353ec9aa274063e53e3b10b52062e",
-      "leaseUntil": "2026-12-27T01:26:55.148Z"
-    },
-    "pr:1071": {
-      "owner": "dot-A-0215-ready-quality-hold",
-      "expectedHead": "1711cd6074e08040deba9072f2dd5539287eac72",
-      "baseHead": "f20cba37fae353ec9aa274063e53e3b10b52062e",
-      "leaseUntil": "2026-12-27T01:26:55.896Z"
-    }
-  }
+  "leases": {}
 }
