@@ -82,6 +82,7 @@ import io.tripventory.compose.globe.GlobeGeography
 import io.tripventory.compose.flight.journey.UiTextFlightJourney
 import io.tripventory.compose.flight.journey.shortKey
 import io.tripventory.compose.globe.GlobeImagery
+import io.tripventory.compose.globe.GlobeIslands
 import io.tripventory.compose.globe.GlobeLook
 import io.tripventory.compose.globe.LocalGlobeLook
 import io.tripventory.compose.globe.GlobePace
@@ -269,12 +270,14 @@ private fun Player(script: TravelFilmScript, globe: FilmGlobe, history: TravelFi
     var closeUp by remember { mutableStateOf<GlobeImagery.CloseUp?>(null) }
     // The picture is complete without it; the lights of a close film only become sharper.
     LaunchedEffect(script) { if (globe.imagery != null) script.closeUp?.let { closeUp = GlobeImagery.closeUp(it) } }
+    var islands by remember { mutableStateOf<GlobeIslands?>(null) }
+    LaunchedEffect(script) { if (globe.imagery != null && script.nearIslands) islands = GlobeIslands.load() }
     val flags = FontFamily(Font(Res.font.atlas_flags))
     val signature = TravelFilmFile.signature(choices.signature)
     // A globe without a stage of its own, such as Atlas, leaves the film in its usual night.
     val look = TravelFilmLook(TravelFilmTheme.entries.firstOrNull { it.style == globeLook.style } ?: TravelFilmTheme.NIGHT, globeLook.flags)
-    val painter = remember(script, words, globe, measurer, text, display, closeUp, signature, flags, look) {
-        TravelFilmPainter(script, words, globe.renderer, globe.imagery, measurer, TravelFilmFonts(text, FontFamily(display), flags), closeUp, signature, look)
+    val painter = remember(script, words, globe, measurer, text, display, closeUp, islands, signature, flags, look) {
+        TravelFilmPainter(script, words, globe.renderer, globe.imagery, measurer, TravelFilmFonts(text, FontFamily(display), flags), closeUp, signature, look, islands)
     }
     var systemReduced by remember { mutableStateOf(platformPrefersReducedMotion()) }
     LaunchedEffect(Unit) {

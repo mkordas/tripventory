@@ -253,6 +253,8 @@ internal class TravelFilmScript(val film: TravelFilmData) {
     private fun whole(n: Number, words: TravelFilmWords) = MotionNumberFormat.format(n.toLong(), words.locale)
 
     /** Where a sharper picture of the city lights is worth its download: only films that stay close to one place. */
+    /** True when a leg needs the drawn coasts of [io.tripventory.compose.globe.GlobeIslands]. */
+    val nearIslands: Boolean get() = camera.low
     val closeUp: GlobeVector? get() = camera.finalePose.takeIf { it.range < 1.0 }?.target
 
     private companion object {

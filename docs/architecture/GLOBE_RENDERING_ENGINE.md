@@ -90,6 +90,7 @@ Loaded only when a style other than Atlas is first shown. Atlas is the default a
 - **Terms:** [NASA's guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media/), summarised in the [register](../legal/DATA_SOURCES.md). The credit is shown in Settings → About. Never use the pictures in a way that suggests NASA endorses Tripventory. The owner should accept these terms before a commercial release.
 - **Update:** manual. `scripts/globe/build-imagery.py` checks the originals against the recorded checksums and rebuilds all files. It never runs in a build or CI.
 - **Outlines:** the existing Natural Earth resource, unchanged.
+- **Small islands:** `files/globe/islands.bin` (384,507 B, SHA-256 `0a31d3a1347aa9ebd055d0291053d0954e7d84b890a34687967d64ca7d20d9a7`) holds the coasts of 5,380 islands up to 1.5° across. Only a film that goes low above the sea reads it. There the photograph is a blur, so the islands are drawn over it from a camera distance of 0.24 Earth radii downwards. The source is [`ne_10m_land.zip`](https://naturalearth.s3.amazonaws.com/10m_physical/ne_10m_land.zip) (public domain, SHA-256 `e547d749445eaa0964aba76738090ec88f5e63c4585122170f98c67a7ea922dc`, retrieved 2026-12-27); `scripts/globe/build-islands.py` rebuilds the file and never runs in a build or CI. Larger land comes from the existing outlines and has no coast line this close, because those are simplified.
 
 ## Performance
 

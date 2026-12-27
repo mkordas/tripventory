@@ -15,6 +15,7 @@ import io.tripventory.compose.UiLanguages
 import io.tripventory.compose.UiStrings
 import io.tripventory.compose.globe.GlobeGeography
 import io.tripventory.compose.globe.GlobeImagery
+import io.tripventory.compose.globe.GlobeIslands
 import io.tripventory.compose.globe.GlobeRenderer
 import io.tripventory.compose.map.TerritoryNames
 import io.tripventory.compose.resources.readBundledResourceBytesSyncOrNull
@@ -46,6 +47,7 @@ internal class TravelFilmFrameSource(
     val script: TravelFilmScript
     private val imagery: GlobeImagery
     private val closeUp: GlobeImagery.CloseUp?
+    private val islands: GlobeIslands?
     private val signature = file.signature
     private val look = file.look
     private val rings = runBlocking { registerCompose(); GlobeGeography.ensureLoaded() }
@@ -66,6 +68,7 @@ internal class TravelFilmFrameSource(
         script = TravelFilmScript(file.film)
         imagery = checkNotNull(runBlocking { GlobeImagery.load() }) { "The satellite pictures could not be read" }
         closeUp = script.closeUp?.let { place -> checkNotNull(runBlocking { GlobeImagery.closeUp(place) }) { "The city lights could not be read" } }
+        islands = if (script.nearIslands) checkNotNull(runBlocking { GlobeIslands.load() }) { "The islands could not be read" } else null
         check(rings.isNotEmpty()) { "The globe could not be read" }
     }
 
@@ -92,7 +95,7 @@ internal class TravelFilmFrameSource(
         private val surface = Surface.makeRaster(info)
         private val blur = CameraMotionBlur(width, height)
         private val painter = TravelFilmPainter(script, words, GlobeRenderer(rings), imagery,
-            TextMeasurer(createFontFamilyResolver(), Density(1f), LayoutDirection.Ltr, 256), filmFonts(), closeUp, signature, look)
+            TextMeasurer(createFontFamilyResolver(), Density(1f), LayoutDirection.Ltr, 256), filmFonts(), closeUp, signature, look, islands)
 
         fun render(n: Int): ByteArray {
             val micros = script.timeline.microsAt(n, fps)

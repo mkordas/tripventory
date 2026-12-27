@@ -33,6 +33,7 @@ import io.tripventory.compose.globe.GlobeDetail
 import io.tripventory.compose.globe.GlobeFilmPainter
 import io.tripventory.compose.globe.GlobeFlag
 import io.tripventory.compose.globe.GlobeImagery
+import io.tripventory.compose.globe.GlobeIslands
 import io.tripventory.compose.globe.GlobeRenderer
 import io.tripventory.compose.globe.GlobeScene
 import io.tripventory.compose.globe.GlobeStage
@@ -43,6 +44,7 @@ import io.tripventory.compose.globe.GlobeView
 import io.tripventory.compose.globe.drawGlobeFlag
 import io.tripventory.compose.motion.scenes.MotionNumberFormat
 import io.tripventory.shared.domain.wrapped.TravelFilmHighlightKind
+import io.tripventory.shared.domain.wrapped.TravelFilmKind
 import io.tripventory.shared.domain.wrapped.TravelFilmLeg
 import io.tripventory.shared.domain.wrapped.TravelFilmLook
 import io.tripventory.shared.domain.wrapped.TravelFilmPoint
@@ -82,6 +84,7 @@ internal class TravelFilmPainter(
     /** Instagram name without its @. */
     private val signature: String? = null,
     private val look: TravelFilmLook = TravelFilmLook(),
+    private val islands: GlobeIslands? = null,
 ) {
     private val timeline = script.timeline
     private val timing = timeline.timing
@@ -109,7 +112,7 @@ internal class TravelFilmPainter(
     fun drawGlobe(canvas: Canvas, target: Size, micros: Long, detail: GlobeDetail = GlobeDetail.FINE, reduced: Boolean = false) {
         canvasScope.draw(Density(target.width / WIDTH, 1f), LayoutDirection.Ltr, canvas, target) {
             val view = view(target, micros, reduced)
-            val stage = GlobeStage(script.sunAt(view, micros, reduced, theme), closeUp, theme.light) {
+            val stage = GlobeStage(script.sunAt(view, micros, reduced, theme), closeUp, theme.light, islands) {
                 drawOpening(micros, reduced)
                 drawHero(micros, reduced, behind = true)
             }
@@ -233,6 +236,13 @@ internal class TravelFilmPainter(
             }
             else if (timeline.names(beat.leg.from)) beat.originLabelMicros?.let { (from, until) -> drawCode(view, beat.leg.from, beat.leg, timeline.fade(micros, from, until)) }
         }
+        // A ride between two islands is about exactly these two places, so both stay named while it is in the air.
+        current?.takeIf { naming && it.named && it.leg.kind == TravelFilmKind.HELICOPTER && it.leg.hasRoute && micros < it.endMicros }?.let { ride ->
+            val length = ride.endMicros - ride.startMicros
+            val seen = timeline.fade(micros, ride.startMicros + length * 3 / 10, ride.endMicros - length * 2 / 10)
+            drawCode(view, ride.leg.from, ride.leg, seen, below = true)
+            drawCode(view, ride.leg.to, null, seen, below = true)
+        }
         val span = timeline.countryAt(micros)
         if (naming && span != null) words.country(span.point)?.let { name ->
             val flag = flag(span.point)
@@ -265,7 +275,7 @@ internal class TravelFilmPainter(
     }
 
     /** The airport code beside its light, on the side that the next journey does not cross. */
-    private fun DrawScope.drawCode(view: GlobeView, point: TravelFilmPoint, leaving: TravelFilmLeg?, alpha: Float) {
+    private fun DrawScope.drawCode(view: GlobeView, point: TravelFilmPoint, leaving: TravelFilmLeg?, alpha: Float, below: Boolean = false) {
         val position = point.vector() ?: return
         if (alpha <= 0f || !view.isVisible(position)) return
         val at = view.project(position) ?: return
@@ -284,7 +294,7 @@ internal class TravelFilmPainter(
         val lead = if (flag == null) 0f else 15 * (FLAG + FLAG_GAP) * density
         val wide = text.size.width + lead
         val x = (at.x - wide / 2).coerceIn(edge, (size.width - edge - wide).coerceAtLeast(edge))
-        val y = (if (southward < -0.25) at.y - 20.dp.toPx() - text.size.height else at.y + 20.dp.toPx()).coerceIn(CODES_TOP.dp.toPx(), bottom - text.size.height)
+        val y = (if (southward < -0.25 && !below) at.y - 20.dp.toPx() - text.size.height else at.y + 20.dp.toPx()).coerceIn(CODES_TOP.dp.toPx(), bottom - text.size.height)
         val seen = alpha * inside.coerceAtMost(1f)
         if (flag != null) drawFlag(flag, x / density + 15 * FLAG / 2, (y + text.size.height / 2) / density, 15 * FLAG, seen)
         drawText(text, topLeft = Offset(x + lead, y), alpha = seen)

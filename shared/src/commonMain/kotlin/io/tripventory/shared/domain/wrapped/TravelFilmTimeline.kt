@@ -37,7 +37,7 @@ data class TravelFilmTiming(
             labelClearMicros = labelClearMicros.by(), labelFadeMicros = labelFadeMicros.by().coerceAtLeast(20_000))
     }
 
-    /** A helicopter ride is short and rare: at the pace of the flights it would be over before anyone sees what flies there. */
+    /** A helicopter ride is short and rare: at the pace of the flights it would be over before the camera is down and anyone sees what flies there. */
     fun legMicros(leg: TravelFilmLeg): Long {
         val km = leg.distanceKm
         val usual = if (km == null || !km.isFinite()) minLegMicros else (km / kmPerSecond * 1_000_000).coerceIn(minLegMicros.toDouble(), maxLegMicros.toDouble()).toLong()
@@ -46,7 +46,7 @@ data class TravelFilmTiming(
 
     companion object {
         const val MAX_STRETCH = 1.9
-        const val HELICOPTER_TIMES = 3
+        const val HELICOPTER_TIMES = 10
 
         /** The usual pace of a film. A highlight is shorter than a year, but gives each flight and its last picture more time. */
         fun of(film: TravelFilmData): TravelFilmTiming {

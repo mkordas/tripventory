@@ -108,7 +108,7 @@ These sources are not named in catalogue headers but are included in the registe
 - **Licence:** Public Domain ([Natural Earth terms](https://www.naturalearthdata.com/about/terms-of-use/))
 - **URL:** https://www.naturalearthdata.com/
 - **Attribution:** Natural Earth
-- **Where shown:** README country-map note; simplified offline political boundaries in the visited-countries map.
+- **Where shown:** README country-map note; simplified offline political boundaries in the visited-countries map; coasts of small islands in the Travel film (`files/globe/islands.bin`).
 
 ### `inter_font`
 

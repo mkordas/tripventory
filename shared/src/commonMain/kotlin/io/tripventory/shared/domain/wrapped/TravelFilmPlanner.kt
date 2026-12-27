@@ -38,7 +38,9 @@ object TravelFilmPlanner {
         airspace: FlightAirspace?,
         timedOperator: (FlightActivityDto) -> String? = { it.flight.operatingCarrierCode },
         dateOnlyOperator: (DateOnlyFlightDto) -> String? = { it.carrierCode },
-    ): TravelFilmHistory = read(timed, dateOnly, trips, airports, countries, airspace, timedOperator, dateOnlyOperator).first
+        /** Names the smallest known territory at a place, before anything is compared or counted. */
+        unit: (TravelFilmPoint) -> TravelFilmPoint = { it },
+    ): TravelFilmHistory = read(timed, dateOnly, trips, airports, countries, airspace, timedOperator, dateOnlyOperator, unit).first
 
     /**
      * The film of the flight [id] as the only film of its year. A flight that is planned or in the air has one too: the picture
@@ -53,11 +55,12 @@ object TravelFilmPlanner {
         airspace: FlightAirspace?,
         timedOperator: (FlightActivityDto) -> String? = { it.flight.operatingCarrierCode },
         dateOnlyOperator: (DateOnlyFlightDto) -> String? = { it.carrierCode },
+        unit: (TravelFilmPoint) -> TravelFilmPoint = { it },
     ): TravelFilmHistory {
         fun status(now: String) = if (now == "DIVERTED") now else "COMPLETED"
         val own = timed.orEmpty().filter { it.id == id && it.status != "CANCELLED" }.map { it.copy(status = status(it.status)) }
         val dated = dateOnly.orEmpty().filter { it.id == id && it.status != "CANCELLED" }.map { it.copy(status = status(it.status)) }
-        val flown = read(own, dated, emptyList(), airports, countries, airspace, timedOperator, dateOnlyOperator).second
+        val flown = read(own, dated, emptyList(), airports, countries, airspace, timedOperator, dateOnlyOperator, unit).second
         val films = flown.mapNotNull { (year, flights) -> flights.singleOrNull()?.let { TravelFilmHighlights.single(year, it) }?.let { year to it } }.toMap()
         return TravelFilmHistory(films, routesAvailable = airspace != null)
     }
@@ -66,8 +69,9 @@ object TravelFilmPlanner {
         timed: List<FlightActivityDto>?, dateOnly: List<DateOnlyFlightDto>?, trips: List<RoadTripDto>?,
         airports: List<AirportSnapshotEntryDto>, countries: List<CountryItemDto>, airspace: FlightAirspace?,
         timedOperator: (FlightActivityDto) -> String?, dateOnlyOperator: (DateOnlyFlightDto) -> String?,
+        unit: (TravelFilmPoint) -> TravelFilmPoint,
     ): Pair<TravelFilmHistory, Map<Int, List<TravelFilmFlight>>> {
-        val places = Places(airports, countries, airspace)
+        val places = Places(airports, countries, airspace, unit)
         val records = ArrayList<Record>()
         var undated = 0
         val undatedCodes = HashSet<String>()
@@ -198,7 +202,7 @@ object TravelFilmPlanner {
     /** A line back to the same point has no meaningful length. */
     private fun estimate(from: TravelFilmPoint, to: TravelFilmPoint): Double? = travelFilmGreatCircleKm(from, to)?.takeIf { it > 0.0 }
 
-    private class Places(airports: List<AirportSnapshotEntryDto>, countries: List<CountryItemDto>, private val airspace: FlightAirspace?) {
+    private class Places(airports: List<AirportSnapshotEntryDto>, countries: List<CountryItemDto>, private val airspace: FlightAirspace?, private val unit: (TravelFilmPoint) -> TravelFilmPoint) {
         private val predictions = FlightRoutePredictions(airspace)
         private val byIata = airports.groupBy { it.iataCode }.mapNotNull { (code, same) -> same.singleOrNull()?.let { code to it } }.toMap()
         private val byName = countries.groupBy { it.name.trim().lowercase() }.mapNotNull { (name, same) -> same.singleOrNull()?.let { name to it } }.toMap()
@@ -236,7 +240,7 @@ object TravelFilmPlanner {
             val known = country?.takeIf { it.isNotBlank() }
             val item = known?.let { byName[it.trim().lowercase()] }
             val at = io.tripventory.shared.domain.GeoCoordinate.fromNullable(latitude, longitude)
-            return TravelFilmPoint(name, known, item?.mapKey, item?.flagEmoji, item?.flagAssetKey, at?.latitude, at?.longitude)
+            return unit(TravelFilmPoint(name, known, item?.mapKey, item?.flagEmoji, item?.flagAssetKey, at?.latitude, at?.longitude))
         }
     }
 }

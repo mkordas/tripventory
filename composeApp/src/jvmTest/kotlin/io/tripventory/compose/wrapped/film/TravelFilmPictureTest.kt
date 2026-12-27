@@ -122,6 +122,31 @@ class TravelFilmPictureTest {
     }
 
     @Test
+    fun theCameraDivesToAHelicopterAndKeepsBothShores() {
+        fun place(name: String, lat: Double, lon: Double) = TravelFilmPoint(name, "Seychelles", "SYC", null, null, lat, lon)
+        val west = place("West", -4.67, 55.52)
+        val east = place("East", -4.36, 55.83)
+        val script = TravelFilmScript(TravelFilmData(2026, listOf(fixture.flight(fixture.DOH, west), fixture.helicopter(west, east), fixture.helicopter(east, west), fixture.flight(west, fixture.DOH))))
+        assertTrue(script.nearIslands)
+        assertFalse(TravelFilmScript(TravelFilmData(2026, listOf(fixture.flight(fixture.KRK, fixture.FRA)))).nearIslands)
+        val ride = script.timeline.beats[1]
+        val length = ride.endMicros - ride.startMicros
+        val low = script.view(size, ride.startMicros + length / 2, reduced = false)
+        assertTrue(low.pose.range < 0.03, "Only ${low.pose.range}")
+        val shores = listOf(west, east).map { assertNotNull(low.project(checkNotNull(it.vector()))) }
+        assertTrue(shores.all { it.x in 0f..size.width && it.y in 0f..size.height })
+        assertTrue((shores[0] - shores[1]).getDistance() > size.width * 0.3f, "The islands stand apart: $shores")
+        // It takes off when the camera is coming down and has landed before the camera leaves.
+        assertEquals(0.0, TravelFilmCamera.progress(ride, ride.startMicros + length / 10))
+        assertEquals(1.0, TravelFilmCamera.progress(ride, ride.startMicros + length * 8 / 10))
+        val poses = List(script.timeline.totalFrames) { script.camera.poseAt(script.timeline.microsAt(it).toDouble()) }
+        poses.zipWithNext().forEachIndexed { n, (a, b) ->
+            assertTrue(b.range / a.range in 0.9..1.1, "Frame $n zooms by ${b.range / a.range}")
+            assertTrue(GlobeVector.angle(a.target, b.target) < 0.09, "Frame $n jumps")
+        }
+    }
+
+    @Test
     fun aFrameDependsOnlyOnItsMoment() {
         val film = TravelFilmData(2026, listOf(fixture.flight(fixture.KRK, fixture.FRA), fixture.recordedFerry))
         val blurred = TravelFilmOutput()

@@ -70,7 +70,8 @@ internal class GlobeArc private constructor(private val from: GlobeVector, priva
 
     companion object {
         private const val STEP = 0.028
-        private const val SURFACE = 1.0015
+        /** Less than a kilometre: from low above an island even a few would lift its routes off the shore. */
+        private const val SURFACE = 1.0001
 
         private fun peak(angle: Double, lift: Double) = min(0.16, angle * 0.17) * lift
 
@@ -124,10 +125,12 @@ internal class GlobeStageLight(val exposure: Float = 1f, val sunlight: Color = C
 /**
  * How a film lights the globe.
  *
+ * @param islands coasts drawn over the picture when the camera is low.
  * @param sun direction to the staged Sun.
  * @param backdrop drawn on the sky behind the Earth, so large type can rise from behind the horizon.
  */
-internal class GlobeStage(val sun: GlobeVector, val closeUp: GlobeImagery.CloseUp? = null, val light: GlobeStageLight = GlobeStageLight(), val backdrop: (DrawScope.() -> Unit)? = null)
+internal class GlobeStage(val sun: GlobeVector, val closeUp: GlobeImagery.CloseUp? = null, val light: GlobeStageLight = GlobeStageLight(),
+                          val islands: GlobeIslands? = null, val backdrop: (DrawScope.() -> Unit)? = null)
 
 /** Draws film routes over the shared globe. Raised arcs need their own horizon test: they can stand above the limb. */
 internal class GlobeFilmPainter {

@@ -19,6 +19,7 @@ import io.tripventory.compose.airlineBrandCode
 import io.tripventory.compose.cancellableRunCatching
 import io.tripventory.compose.routeOperator
 import io.tripventory.compose.map.TerritoryNames
+import io.tripventory.compose.map.WorldMapData
 import io.tripventory.shared.api.AirportSnapshotEntryDto
 import io.tripventory.shared.api.CountryItemDto
 import io.tripventory.shared.api.CountryProgressDto
@@ -43,10 +44,11 @@ internal suspend fun loadTravelFilms(
     val known = listed.mapTo(hashSetOf()) { it.name.trim().lowercase() }
     val bundled = TerritoryNames.allFor(io.tripventory.compose.UiLanguages.fromTag("en"))
         .filterValues { it.trim().lowercase() !in known }.map { (key, name) -> CountryItemDto(key, name, mapKey = key, flagEmoji = io.tripventory.compose.globe.isoFlagEmoji(key)) }
-    if (flightId != null) return TravelFilmPlanner.flight(flightId, timed, dateOnly, airports, listed + bundled,
-        RouteAirspace.load(), { it.flight.routeOperator() }, { airlineBrandCode(it.carrierCode, it.flightNumber.orEmpty()) })
-    return TravelFilmPlanner.plan(timed, dateOnly, trips, airports, listed + bundled,
-        RouteAirspace.load(), { it.flight.routeOperator() }, { airlineBrandCode(it.carrierCode, it.flightNumber.orEmpty()) })
+    val units = TravelFilmUnits(cancellableRunCatching { WorldMapData.ensureLoaded() }.getOrDefault(emptyList()))
+    return if (flightId != null) TravelFilmPlanner.flight(flightId, timed, dateOnly, airports, listed + bundled,
+        RouteAirspace.load(), { it.flight.routeOperator() }, { airlineBrandCode(it.carrierCode, it.flightNumber.orEmpty()) }, units::name)
+    else TravelFilmPlanner.plan(timed, dateOnly, trips, airports, listed + bundled,
+        RouteAirspace.load(), { it.flight.routeOperator() }, { airlineBrandCode(it.carrierCode, it.flightNumber.orEmpty()) }, units::name)
 }
 
 /** Reads the films again with the flights and airports that the device holds now. */
