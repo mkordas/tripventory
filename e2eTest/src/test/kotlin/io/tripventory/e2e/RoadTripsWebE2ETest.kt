@@ -172,7 +172,7 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
         val writeRequests = mutableListOf<String>()
         page.onRequest { request ->
             if (request.method() == "POST" && (request.url().endsWith("/api/v1/road-trips/historical") ||
-                    request.url().endsWith("/api/v1/visits"))) writeRequests += request.postData().orEmpty()
+                    request.url().substringBefore('?').endsWith("/api/v1/visits"))) writeRequests += request.postData().orEmpty()
         }
         // Real local GPX chooser and server catalogue lookup, no provider calls.
         val gpx = Files.createTempFile("reviewed-route-", ".gpx")

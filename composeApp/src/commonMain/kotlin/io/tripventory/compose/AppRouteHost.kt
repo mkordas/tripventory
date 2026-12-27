@@ -137,7 +137,6 @@ internal fun AppRouteHost(
     onLeaveSettings: () -> Unit,
     openCapture: (QuickCaptureTarget) -> Unit,
     reloadsAfterFlightChange: () -> List<AppLoad>,
-    captureCheckInSearch: Boolean,
     captureCheckInEntityState: MutableState<String?>,
     captureFocusState: MutableState<QuickCaptureTarget?>,
     countryPrefsVersionState: MutableState<Int>,
@@ -192,6 +191,8 @@ internal fun AppRouteHost(
     val funnelConsentState by funnelTelemetry.consentState.collectAsState()
     val disconnected by OfflineMode.disconnected.collectAsState()
     val selectedDestination = route.destination()
+    val unvisitedTimeline = rememberUnvisitedTimelineReader(readCache, activeTravelDataApi, accountNamespace,
+        selectedDestination == AppDestination.OVERVIEW && route != AppRoute.Trash && route !is AppRoute.TravelStory)
     val isSettings = route is AppRoute.Settings
     val uiStrings = strings
 
@@ -252,6 +253,22 @@ internal fun AppRouteHost(
                 val isFirstRunOverview = selectedDestination == AppDestination.OVERVIEW &&
                     route == AppRoute.Overview &&
                     io.tripventory.compose.overview.firstAtlasEntryVisible(dashboardState, firstAtlasDismissed)
+                val insightsKey = recordFlightRefreshKey(overviewRefreshKey, flightHistoryAvailability.hasKnownTotal, briefingAccessAllowed)
+                val insightsData = rememberAirportInsightsData(airportCatalogue, readCache, offlineOutbox, insightsKey,
+                    activeAircraftTypeApi, route == AppRoute.Overview && !isFirstRunOverview)
+                var rarityAnchor by remember(accountNamespace, readCache) { mutableStateOf<OverviewRarityAnchor?>(null) }
+                LaunchedEffect(route, readCache) {
+                    val anchor = rarityAnchor ?: return@LaunchedEffect
+                    if (route == AppRoute.Overview) {
+                        // Consume on this route return, never on a later refresh or regrant.
+                        rarityAnchor = null
+                        if (!isFirstRunOverview && overviewPrefs.showRarityVaultPreview &&
+                            rarestFinds.cached?.result?.items?.any { it.geoEntityId == anchor.root } == true)
+                            mainListState.restoreOverviewRarityAnchor(anchor)
+                    } else if ((route as? AppRoute.EntityCard)?.overviewRoot != anchor.root) {
+                        rarityAnchor = null
+                    }
+                }
                 val safeInsets = WindowInsets.safeDrawing.asPaddingValues()
                 Row(modifier = Modifier.fillMaxSize()) {
                     if (expandedLayout) {
@@ -568,15 +585,20 @@ internal fun AppRouteHost(
           }
           if (!showFirstAtlasFirst) emitDashboardPanel()
           if (!isFirstRunOverview) item("overview-airport-insights") {
-              AirportInsights(airportCatalogue, readCache, offlineOutbox, strings, recordFlightRefreshKey(overviewRefreshKey, flightHistoryAvailability.hasKnownTotal, briefingAccessAllowed), activeAircraftTypeApi)
+              AirportInsights(airportCatalogue, readCache, offlineOutbox, strings, insightsKey, insightsData)
           }
                     if (!isFirstRunOverview && overviewPrefs.showRarityVaultPreview) {
-                        item {
-                            OverviewRarestFindsBand(
-                                state = rarestFinds, pendingEdits = pendingMutations.isNotEmpty(),
-                                onRetry = { overviewFindReload++ },
-                                onOpen = { id -> navigate(AppRoute.EntityCard(id, overviewRoot = id)) }
-                            )
+                        item(OVERVIEW_RARITY_ITEM_KEY) {
+                            Box(Modifier.then(if (insightsData.settled && !airportCatalogueRefreshPending && flightHistoryAvailability != FlightHistoryAvailability.LOADING) Modifier.testTag("overview-rarity-predecessors-settled") else Modifier)) {
+                                OverviewRarestFindsBand(
+                                    state = rarestFinds, pendingEdits = pendingMutations.isNotEmpty(),
+                                    onRetry = { overviewFindReload++ },
+                                    onOpen = { id ->
+                                        rarityAnchor = mainListState.captureOverviewRarityAnchor(id)
+                                        navigate(AppRoute.EntityCard(id, overviewRoot = id))
+                                    }
+                                )
+                            }
                         }
                     }
                     if (!isFirstRunOverview) unvisitedAirportsItem(
@@ -584,6 +606,7 @@ internal fun AppRouteHost(
                         flightHistoryAllowed = briefingAccessAllowed, state.savedFlights, activeTravelDataApi,
                         accountNamespace, googleAuthProvider, googleAccountState,
                         onRetryHistory = { controller.launchLoads(listOf(AppLoad.FLIGHTS)) },
+                        timelineReader = unvisitedTimeline,
                     )
                 }
                 (route as? AppRoute.FlightDetail)?.let { detail ->
@@ -654,6 +677,11 @@ internal fun AppRouteHost(
                                 openEntity = { id -> navigate(AppRoute.EntityCard(id)) }
                             )
                         )
+                        // The expanded export controls belong to the current account only.
+                        androidx.compose.runtime.key(accountNamespace, readCache, controller) {
+                            FlightCsvExportAction(state.savedFlights, flightHistoryAvailability, strings, readCache,
+                                controller.flightHistoryExportGuard(state.savedFlights))
+                        }
                     }
                 }
                 if (preview != null && preview.open) {
@@ -808,6 +836,7 @@ internal fun AppRouteHost(
                             expandedLayout = expandedLayout,
                             activeTravelDataApi = activeTravelDataApi,
                             entityDetailApi = entityDetailApi,
+                            offlineOutbox = offlineOutbox,
                             airportCollector = rememberAirportCollectorSources(
                                 airportCatalogue, readCache, offlineOutbox, state.savedFlights, flightHistoryAvailability.hasKnownTotal
                             ),
@@ -891,11 +920,7 @@ internal fun AppRouteHost(
                                 navigate(AppRoute.EntityCard(id))
                                 captureCheckInEntity = id
                             },
-                            onSearchEntity = { id ->
-                                val checkIn = captureCheckInSearch
-                                navigate(AppRoute.EntityCard(id))
-                                if (checkIn) captureCheckInEntity = id
-                            },
+                            pendingVisits = pendingMutations.count { it.isPendingManualVisit() },
                             quickCapture = captureFocus == QuickCaptureTarget.CHECK_IN,
                             onQuickCaptureHandled = { captureFocus = null },
                             searchEditorObscured = showQuickCapture || isSettings || showConflictDrawer,

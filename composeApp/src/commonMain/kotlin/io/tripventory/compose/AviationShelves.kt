@@ -50,18 +50,24 @@ internal fun fleetFlightFacts(history: RecordFlightHistory): List<FlownAircraft>
 
 /** Personal Aircraft Fleet: one collector card per aircraft type flown, glowing in its rarity tier, with the tails flown more than once. */
 @Composable
-internal fun PersonalFleetCard(readCache: OfflineReadCache, aircraftTypeApi: AircraftTypeApi?, strings: UiStrings, refreshKey: Any? = null) {
+internal fun rememberPersonalFleet(readCache: OfflineReadCache, aircraftTypeApi: AircraftTypeApi?, refreshKey: Any?, active: Boolean): AirportInsightsLane<List<FleetEntry>> {
     val disconnected by OfflineMode.disconnected.collectAsState()
     val privateFrame = privateHistoryFrame(readCache, recordFlightScopes)
-    var fleet by remember(readCache) { mutableStateOf<PrivateHistoryProjection<List<FleetEntry>>?>(null) }
-    LaunchedEffect(readCache, aircraftTypeApi, refreshKey, disconnected, privateFrame.key, privateFrame.denied) {
-        if (privateFrame.denied || briefingHistoryWasDenied(readCache)) {
+    val denied = privateFrame.denied || briefingHistoryWasDenied(readCache)
+    var fleet by remember(readCache, aircraftTypeApi) { mutableStateOf<PrivateHistoryProjection<List<FleetEntry>>?>(null) }
+    var completed by remember(readCache, aircraftTypeApi) { mutableStateOf<List<Any?>?>(null) }
+    val inputKey = listOf(refreshKey, disconnected, privateFrame.key, denied)
+    LaunchedEffect(readCache, aircraftTypeApi, inputKey, active) {
+        if (denied) {
             fleet = null
+            completed = inputKey
             return@LaunchedEffect
         }
+        if (!active || completed == inputKey) return@LaunchedEffect
         val stamp = readCache.privateReadRevocations.value
         val flown = fleetFlightFacts(readRecordFlightHistory(readCache)) ?: run {
             fleet = null // Missing history is not proof of an empty fleet.
+            completed = inputKey
             return@LaunchedEffect
         }
         // Without the catalogue (offline, first run) the types still show, just without a tier.
@@ -69,9 +75,17 @@ internal fun PersonalFleetCard(readCache: OfflineReadCache, aircraftTypeApi: Air
             else cancellableRunCatching { aircraftTypeApi?.types().orEmpty() }.getOrDefault(emptyList())
         currentCoroutineContext().ensureActive()
         val next = PrivateHistoryProjection(readCache, stamp, PersonalFleet.build(flown, types.associate { it.icao to it.toInfo() }))
-        if (!briefingHistoryWasDenied(readCache) && next.visible(readCache, recordFlightScopes) != null) fleet = next
+        fleet = next.takeIf { !briefingHistoryWasDenied(readCache) && it.visible(readCache, recordFlightScopes) != null }
+        completed = inputKey
     }
-    val list = fleet?.takeUnless { briefingHistoryWasDenied(readCache) }?.visible(readCache, recordFlightScopes) ?: return
+    val current = completed == inputKey
+    return AirportInsightsLane(fleet?.takeIf { current && !briefingHistoryWasDenied(readCache) }
+        ?.visible(readCache, recordFlightScopes), current || denied)
+}
+
+@Composable
+internal fun PersonalFleetCard(list: List<FleetEntry>?, strings: UiStrings) {
+    if (list == null) return
     Card(
         modifier = Modifier.fillMaxWidth().testTag("personal-fleet"),
         shape = RoundedCornerShape(16.dp),

@@ -26,6 +26,7 @@ import io.tripventory.shared.api.DateOnlyFlightDto
 import io.tripventory.shared.api.FlightActivityDto
 import io.tripventory.shared.api.ManualFlightDto
 import io.tripventory.shared.domain.GeoCoordinate
+import io.tripventory.shared.flight.FleetEntry
 import io.tripventory.shared.flight.FlightRouteInput
 import io.tripventory.shared.flight.FlightYear
 import io.tripventory.shared.flight.FlightRouteMap
@@ -147,6 +148,22 @@ internal fun rememberFlightRouteMap(
     return remember(build, year, throughYear) { build?.invoke(year, throughYear) }
 }
 
+/** Completion is independent of payload availability, and belongs to the exact current input. */
+internal data class AirportInsightsLane<T>(val value: T?, val settled: Boolean)
+internal data class AirportInsightsData(val rarest: AirportInsightsLane<RarestVisitedAirportData>, val fleet: AirportInsightsLane<List<FleetEntry>>) {
+    val settled: Boolean get() = rarest.settled && fleet.settled
+}
+
+/** Route-owned data does not disappear when an adjacent lazy item leaves the viewport. */
+@Composable
+internal fun rememberAirportInsightsData(
+    catalogue: AirportOfflineCatalogue, readCache: OfflineReadCache, outbox: OfflineOutbox,
+    refreshKey: Any?, aircraftTypeApi: AircraftTypeApi?, active: Boolean,
+): AirportInsightsData = AirportInsightsData(
+    rememberRarestVisitedAirports(catalogue, readCache, outbox, refreshKey, active),
+    rememberPersonalFleet(readCache, aircraftTypeApi, refreshKey, active),
+)
+
 /** Overview: a flights-only map kept behind a toggle (the main map lives on the Overview). */
 @Composable
 internal fun AirportInsights(
@@ -155,7 +172,7 @@ internal fun AirportInsights(
     outbox: OfflineOutbox,
     strings: UiStrings,
     refreshKey: Any? = null,
-    aircraftTypeApi: AircraftTypeApi? = null
+    data: AirportInsightsData,
 ) {
     val privateFrame = privateHistoryFrame(readCache, privateAirportHistoryKeys)
     if (privateFrame.denied) return
@@ -179,8 +196,8 @@ internal fun AirportInsights(
                 }
             }
             if (showRoutes) FlightRouteMapPanel(rememberFlightRouteMap(catalogue, readCache, outbox, refreshKey))
-            RarestVisitedAirportsPanel(catalogue, readCache, outbox, strings, refreshKey)
-            PersonalFleetCard(readCache, aircraftTypeApi, strings, refreshKey)
+            RarestVisitedAirportsPanel(data.rarest.value, strings)
+            PersonalFleetCard(data.fleet.value, strings)
         }
     }
 }

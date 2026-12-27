@@ -3,6 +3,7 @@ package io.tripventory.compose
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -31,6 +32,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
@@ -55,6 +57,43 @@ import io.tripventory.shared.offline.OfflineReadCache
 import kotlinx.serialization.Serializable
 import kotlinx.coroutines.ensureActive
 import kotlin.time.Clock
+
+internal const val OVERVIEW_RARITY_ITEM_KEY = "overview-rarity-vault"
+
+internal data class OverviewRarityAnchor(val root: String, val index: Int, val offset: Int)
+
+internal fun LazyListState.captureOverviewRarityAnchor(root: String): OverviewRarityAnchor? =
+    layoutInfo.visibleItemsInfo.firstOrNull { it.key == OVERVIEW_RARITY_ITEM_KEY }
+        ?.let { OverviewRarityAnchor(root, it.index, it.offset) }
+
+/** Browser Back and the explicit Overview link restore the real trophy item, not an earlier
+ * large card whose height may have changed while the detail route was open. */
+internal suspend fun LazyListState.restoreOverviewRarityAnchor(anchor: OverviewRarityAnchor) {
+    withFrameNanos { }
+    if (isScrollInProgress) return
+    val oldIndex = firstVisibleItemIndex
+    val oldOffset = firstVisibleItemScrollOffset
+    val total = layoutInfo.totalItemsCount
+    if (total == 0) return
+    val visible = layoutInfo.visibleItemsInfo.firstOrNull { it.key == OVERVIEW_RARITY_ITEM_KEY }
+    if (visible != null) {
+        scrollToItem(visible.index, -anchor.offset)
+        return
+    }
+    // A session banner or dynamic preceding section can move the item's index. Verify
+    // the actual stable key before committing its saved visual offset.
+    for (index in listOf(anchor.index, anchor.index - 1, anchor.index + 1, anchor.index - 2, anchor.index + 2).distinct()) {
+        if (isScrollInProgress) return
+        if (index !in 0 until total) continue
+        scrollToItem(index)
+        withFrameNanos { }
+        if (isScrollInProgress) return
+        val found = layoutInfo.visibleItemsInfo.firstOrNull { it.key == OVERVIEW_RARITY_ITEM_KEY } ?: continue
+        scrollToItem(found.index, -anchor.offset)
+        return
+    }
+    if (!isScrollInProgress) scrollToItem(oldIndex.coerceIn(0, (layoutInfo.totalItemsCount - 1).coerceAtLeast(0)), oldOffset)
+}
 
 @Serializable
 internal data class RarestFindsCache(val language: String, val fetchedAt: String, val result: RarestFindsDto)

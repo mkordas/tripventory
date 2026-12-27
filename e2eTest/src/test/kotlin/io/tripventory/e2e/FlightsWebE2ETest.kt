@@ -1515,7 +1515,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
     fun `GPX preview shows real landmarks without attaching unrelated discovery prompts or saving`() = withFailureArtifact {
         val noWrites = mutableListOf<String>()
         page.onRequest { request ->
-            if (request.method() == "POST" && (request.url().endsWith("/api/v1/visits") ||
+            if (request.method() == "POST" && (request.url().substringBefore('?').endsWith("/api/v1/visits") ||
                     request.url().endsWith("/api/v1/road-trips/historical"))) noWrites += request.url()
         }
         page.navigate(webBaseUrl)
@@ -1692,7 +1692,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         captureEvidence("flight-nearby-visit-dialog-phone-dark", stable = true)
         val sightName = sight.innerText()
         val saved = page.waitForResponse({ response ->
-            response.url().endsWith("/api/v1/visits") && response.request().method() == "POST"
+            response.url().substringBefore('?').endsWith("/api/v1/visits") && response.request().method() == "POST"
         }) { page.locator("#discovery-visit-save").clickCompose() }
         assertEquals(201, saved.status(), saved.text())
         val entityId = Regex(""""geoEntityId"\s*:\s*"([^"]+)"""").find(saved.text())?.groupValues?.get(1)

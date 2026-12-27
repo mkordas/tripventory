@@ -253,7 +253,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#entity-name")).hasText("Siena")
         val writes = mutableListOf<String>()
         page.onRequest { request ->
-            if (request.method() == "POST" && request.url().endsWith("/api/v1/visits")) writes += request.postData().orEmpty()
+            if (request.method() == "POST" && request.url().substringBefore('?').endsWith("/api/v1/visits")) writes += request.postData().orEmpty()
         }
         val equivalentResponse = page.waitForResponse({ response ->
             response.url().contains("/api/v1/places/city-equivalents") && response.url().contains(cityId)
@@ -271,10 +271,11 @@ class OverviewWebE2ETest : WebE2ESupport() {
         assertThat(toggle).containsText("Just the town")
         assertTrue(writes.isEmpty(), "Preview and opt-out changes must not save any visit")
         capture(sheet.locator("#city-equivalent-$cityId"))
-        val response = page.waitForResponse({ it.url().endsWith("/api/v1/visits") && it.request().method() == "POST" }) {
+        val response = page.waitForResponse({ it.url().substringBefore('?').endsWith("/api/v1/visits") && it.request().method() == "POST" }) {
             sheet.locator("#checkin-confirm").clickComposeInMainList()
         }
         assertTrue(response.ok(), "Visit create failed: ${response.status()} ${response.text()}")
+        requireManualVisitMutationId(response.request().url())
         val body = com.google.gson.JsonParser.parseString(response.request().postData()).asJsonObject
         assertEquals(attractionId, body.get("geoEntityId").asString)
         assertEquals("UNKNOWN", body.get("precision").asString)
@@ -669,7 +670,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         val band = page.locator("#overview-band-rarity-vault")
         val nextBand = page.locator("#unvisited-airports")
         val list = page.locator("#main-scroll-list")
-        fun revealShelf() {
+        fun revealShelf(retained: Boolean = false) {
             list.waitFor()
             // The central map consumes wheel events. Scroll the outer list gutter, not the map or the DOM overlay.
             fun shelfInViewport(): Boolean {
@@ -682,12 +683,23 @@ class OverviewWebE2ETest : WebE2ESupport() {
                     (section.height > viewport.height || (section.y >= viewport.y && section.y + section.height <= bottom))
             }
             fun shelfSettled(): Boolean {
-                if (!shelfInViewport()) return false
+                if (page.locator("#overview-rarity-predecessors-settled").count() != 1 || !shelfInViewport()) return false
                 page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
                 return shelfInViewport()
             }
+            if (shelfSettled()) return
+            if (retained) {
+                // Browser Back must restore the actual Overview anchor without
+                // a hidden scroll from this test.
+                page.waitForCondition({ shelfSettled() }, Page.WaitForConditionOptions().setTimeout(5000.0))
+                return
+            }
             for (step in 1..35) {
                 if (shelfSettled()) return
+                if (shelfInViewport()) {
+                    page.locator("#overview-rarity-predecessors-settled").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.ATTACHED))
+                    if (shelfSettled()) return
+                }
                 val viewport = checkNotNull(list.boundingBox()) { "Overview list is not laid out" }
                 val middle = viewport.y + viewport.height / 2.0
                 val row = if (first.count() > 0) first.boundingBox() else null
@@ -761,7 +773,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.goBack()
         page.waitForCondition { page.url().endsWith("#/overview") }
         page.locator("#entity-back").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
-        revealShelf()
+        revealShelf(retained = true)
         assertEquals(expectedIds, rows.evaluateAll("nodes => nodes.map(n => n.id.slice('overview-rarest-find-'.length))"))
         page.goForward()
         page.waitForCondition { page.url().endsWith("#/explore/$id?overviewRoot=$id") }
@@ -842,7 +854,8 @@ class OverviewWebE2ETest : WebE2ESupport() {
         assertEquals("Stonehenge", attraction.get("placeName").asString)
         assertEquals(expectedTier, attraction.get("rarityTier").asString.lowercase())
         page.navigate("$webBaseUrl/#/overview")
-        page.locator("#personal-records-data-settled").waitFor()
+        // This is a semantic readiness marker in a large lazy card, not a clickable visible target.
+        page.locator("#personal-records-data-settled").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.ATTACHED))
         val average = page.locator("#overview-stat-average")
         average.scrollComposeIntoView()
         assertThat(average).containsText("Timed flights: 1h 40m avg.")
@@ -921,6 +934,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
                 runCatching { page.waitForCondition({ row.count() == 1 && row.isVisible },
                     Page.WaitForConditionOptions().setTimeout(1000.0)) }
             }
+            page.locator("#overview-rarity-predecessors-settled").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.ATTACHED))
             row.scrollComposeInMainList(verticalInset = 12.0, browserBottomInset = bottomInset,
                 minimumStableMillis = 350L, minimumTargetHeight = 87.0)
             assertThat(row).containsText("SAB")
@@ -938,6 +952,64 @@ class OverviewWebE2ETest : WebE2ESupport() {
             page.waitForCondition { page.url().endsWith("#/explore/$id?overviewRoot=$id") }
             page.locator("#entity-back").waitFor()
         }
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `country trophy returns to its anchor even when the flight shelf is unavailable`() = withFailureArtifact {
+        enableManualCountryMarking()
+        val countries = httpClient.send(backendRequest("/api/v1/countries")
+            .header("Accept-Language", "en").GET().build(), HttpResponse.BodyHandlers.ofString())
+        assertEquals(200, countries.statusCode())
+        val country = com.google.gson.JsonParser.parseString(countries.body()).asJsonObject.getAsJsonArray("countries")
+            .map { it.asJsonObject }.single { it.get("isoAlpha2")?.takeUnless { value -> value.isJsonNull }?.asString == "NR" }
+        val id = country.get("geoEntityId").asString
+        val visit = httpClient.send(backendRequest("/api/v1/visits").header("Content-Type", "application/json")
+            .POST(HttpRequest.BodyPublishers.ofString("""{"geoEntityId":"$id","precision":"UNKNOWN"}""")).build(),
+            HttpResponse.BodyHandlers.ofString())
+        assertEquals(201, visit.statusCode())
+        var refused = 0
+        page.route("**/api/v1/flights/date-only") { route ->
+            if (route.request().method() != "GET") route.resume() else {
+                refused++
+                expectedForbiddenResourceUrls += route.request().url()
+                route.fulfill(Route.FulfillOptions().setStatus(403).setContentType("application/problem+json")
+                    .setBody("""{"title":"Forbidden","status":403}"""))
+            }
+        }
+        page.navigate("$webBaseUrl/#/overview")
+        val row = page.locator("#overview-rarest-find-$id")
+        val list = page.locator("#main-scroll-list")
+        list.waitFor()
+        page.waitForCondition { refused > 0 }
+        for (step in 1..35) {
+            if (row.count() == 1 && row.isVisible) break
+            val viewport = checkNotNull(list.boundingBox())
+            page.mouse().move(viewport.x + 8.0, viewport.y + viewport.height / 2.0)
+            page.mouse().wheel(0.0, viewport.height * 0.55)
+            runCatching { page.waitForCondition({ row.count() == 1 && row.isVisible },
+                Page.WaitForConditionOptions().setTimeout(1000.0)) }
+        }
+        page.locator("#overview-rarity-predecessors-settled").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.ATTACHED))
+        assertThat(page.locator("#personal-fleet")).hasCount(0)
+        row.scrollComposeInMainList(verticalInset = 12.0, minimumStableMillis = 350L, minimumTargetHeight = 87.0)
+        assertThat(row).containsText("Nauru")
+        row.clickComposeInMainList(minimumStableMillis = 350L)
+        page.waitForCondition { page.url().endsWith("#/explore/$id?overviewRoot=$id") }
+        page.locator("#entity-back").waitFor()
+        page.goBack()
+        page.waitForCondition { page.url().endsWith("#/overview") }
+        page.locator("#entity-back").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+        // A terminal unavailable predecessor is not a reason to wait for a later permission grant.
+        // No post-Back scroll helper: the real saved anchor must already be restored.
+        page.waitForCondition {
+            val viewport = list.boundingBox() ?: return@waitForCondition false
+            if (row.count() != 1) return@waitForCondition false
+            val box = row.boundingBox() ?: return@waitForCondition false
+            box.height >= 87.0 && box.y >= viewport.y && box.y + box.height <= viewport.y + viewport.height
+        }
+        assertThat(row).containsText("Nauru")
+        assertThat(page.locator("#personal-fleet")).hasCount(0)
     }
 
     @Test
@@ -1256,7 +1328,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         visit.clickComposeInMainList(minimumStableMillis = 350L)
         val sheet = page.locator("#checkin-sheet")
         assertThat(sheet).containsText("Stonehenge")
-        val response = page.waitForResponse({ it.url().endsWith("/api/v1/visits") && it.request().method() == "POST" }) {
+        val response = page.waitForResponse({ it.url().substringBefore('?').endsWith("/api/v1/visits") && it.request().method() == "POST" }) {
             sheet.locator("#checkin-confirm").clickComposeInMainList(minimumStableMillis = 350L)
         }
         assertEquals(201, response.status(), response.text())

@@ -1,6 +1,9 @@
 package io.tripventory.visits.api
 
 import io.tripventory.identity.CurrentUserProvider
+import io.tripventory.sync.application.SyncMutationCommand
+import io.tripventory.sync.application.SyncMutationService
+import io.tripventory.sync.application.SyncVisitPayload
 import io.tripventory.visits.application.AutoVisitCommitService
 import io.tripventory.visits.application.CreateVisitCommand
 import io.tripventory.visits.application.UpdateVisitCommand
@@ -19,6 +22,7 @@ import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestHeader
 import org.springframework.web.bind.annotation.RequestMapping
+import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.ResponseStatus
 import org.springframework.web.bind.annotation.RestController
 import java.time.LocalDate
@@ -31,6 +35,7 @@ class VisitController(
     private val timeline: VisitTimelineService,
     private val currentUser: CurrentUserProvider,
     private val autoVisits: AutoVisitCommitService,
+    private val sync: SyncMutationService,
 ) {
     @PostMapping("/auto/consent-epochs")
     @ResponseStatus(HttpStatus.NO_CONTENT)
@@ -42,16 +47,32 @@ class VisitController(
     @ResponseStatus(HttpStatus.CREATED)
     fun create(
         @Valid @RequestBody request: CreateVisitRequest,
-        @RequestHeader(name = "Accept-Language", required = false) acceptLanguage: String?
-    ) = visits.create(
-        currentUser.requireUserId(), CreateVisitCommand(
-            request.geoEntityId, request.precision, request.startsOn, request.endsOn,
-            request.stayGroupId, request.parentEpisodeId, request.notes,
-            request.source ?: VisitSource.MANUAL_USER,
-            request.countryGeoEntityIds, request.firstVisitOnly,
-            request.autoVisitReceipt?.toDomain()
-        )
-    ).let { it.toResponse(visits.placeName(it.geoEntityId, acceptLanguage ?: "en")) }
+        @RequestHeader(name = "Accept-Language", required = false) acceptLanguage: String?,
+        @RequestParam(required = false) clientMutationId: UUID? = null,
+    ): VisitEpisodeResponse {
+        val userId = currentUser.requireUserId()
+        val source = request.source ?: VisitSource.MANUAL_USER
+        val episode = if (clientMutationId != null) {
+            require(source == VisitSource.MANUAL_USER && request.autoVisitReceipt == null) {
+                "Client mutation IDs on this endpoint are for manual visits only"
+            }
+            val receipt = sync.apply(userId, SyncMutationCommand(
+                clientMutationId, "VISIT_CREATE",
+                visit = SyncVisitPayload(request.geoEntityId, request.precision, request.startsOn, request.endsOn,
+                    request.stayGroupId, request.parentEpisodeId, request.notes, request.countryGeoEntityIds,
+                    request.firstVisitOnly, source),
+                requireManualVisitFingerprint = true,
+            ))
+            visits.findOne(userId, UUID.fromString(receipt["id"].asString()))
+        } else {
+            visits.create(userId, CreateVisitCommand(
+                request.geoEntityId, request.precision, request.startsOn, request.endsOn,
+                request.stayGroupId, request.parentEpisodeId, request.notes, source,
+                request.countryGeoEntityIds, request.firstVisitOnly, request.autoVisitReceipt?.toDomain(),
+            ))
+        }
+        return episode.toResponse(visits.placeName(episode.geoEntityId, acceptLanguage ?: "en"))
+    }
 
     @PatchMapping("/{id}")
     fun update(
