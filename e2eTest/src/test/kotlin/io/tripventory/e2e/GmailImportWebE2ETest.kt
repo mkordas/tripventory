@@ -26,6 +26,29 @@ class GmailImportWebE2ETest : WebE2ESupport() {
         )
     }
 
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun phoneOlderSearch() = withFailureArtifact {
+        olderSearch(
+            { captureEvidence("gmail-history-consent-phone", stable = true) },
+            { captureEvidence("gmail-history-progress-phone", stable = true) },
+            { captureEvidence("gmail-history-gap-phone", stable = true) },
+            { captureEvidence("gmail-history-review-phone", stable = true) },
+        )
+    }
+
+    @Test
+    @Tag("smoke")
+    fun wideOlderSearch() = withFailureArtifact {
+        olderSearch(
+            { captureEvidence("gmail-history-consent-wide", stable = true) },
+            { captureEvidence("gmail-history-progress-wide", stable = true) },
+            { captureEvidence("gmail-history-gap-wide", stable = true) },
+            { captureEvidence("gmail-history-review-wide", stable = true) },
+        )
+    }
+
     private fun control(tag: String) = page.locator("#gmail-$tag")
 
     private fun click(tag: String) {
@@ -48,15 +71,63 @@ class GmailImportWebE2ETest : WebE2ESupport() {
         }
     }
 
-    private fun exercise(consent: () -> Unit, inbox: () -> Unit, review: () -> Unit) {
-        var requests = 0
-        page.onRequest { request ->
-            val path = request.url().substringBefore('?')
-            val flightRoute = path.contains("/api/v1/flights") || path.contains("/api/v1/imports/flights/")
-            if (path.contains("gmail", ignoreCase = true) || path.contains("/mailbox") ||
-                path.contains("accounts.google.com") || (flightRoute && request.method() != "GET")
-            ) requests++
-        }
+    private fun olderSearch(
+        consent: () -> Unit, progress: () -> Unit, gap: () -> Unit, review: () -> Unit,
+    ) = withoutProviderAccess {
+        page.navigate("$webBaseUrl/#/settings/privacy")
+        click("open")
+        click("allow")
+        assertThat(control("older")).hasCount(0)
+        click("start")
+        assertThat(control("row-older_past")).hasCount(0)
+        click("older")
+        // The period is part of the consent, so nothing is chosen in advance.
+        assertThat(control("search")).isDisabled()
+        click("cancel")
+        assertThat(control("search-status")).hasCount(0)
+        click("older")
+        click("period-five_years")
+        assertThat(control("search")).isEnabled()
+        frame("cancel", "period", "period-year", "period-five_years", "period-all", "search")
+        consent()
+        click("search")
+        assertThat(control("search-status")).containsText("Past 5 years · Searching")
+        assertThat(control("range-waiting")).containsText("March 10, 2022 – September 11, 2026")
+        frame("remove-search", "search-status", "range-checked", "range-waiting", "pause-search")
+        progress()
+        assertThat(control("remove-search")).containsText("Cancel search")
+        click("pause-search")
+        assertThat(control("search-status")).containsText("paused")
+        assertThat(control("active")).containsText("Daily sync")
+        click("resume-search")
+        click("finish-search")
+        assertThat(control("search-status")).containsText("Finished with a gap")
+        assertThat(control("range-gap")).containsText("July 14, 2026 – August 12, 2026")
+        frame("remove-search", "search-status", "range-gap", "search-note", "resume-search")
+        gap()
+        click("resume-search")
+        assertThat(control("search-status")).containsText("Search finished")
+        assertThat(control("range-gap")).hasCount(0)
+        click("row-older_past")
+        assertThat(control("past")).containsText("doesn’t show whether you flew")
+        assertThat(control("plan")).isDisabled()
+        frame("cancel", "selected", "past", "passenger", "plan")
+        review()
+        click("cancel")
+        click("row-older_upcoming")
+        click("passenger")
+        click("plan")
+        assertThat(control("planned-older_upcoming")).containsText("ZZ 318")
+        click("remove-search")
+        click("delete-search")
+        assertThat(control("search-status")).hasCount(0)
+        assertThat(control("row-older_past")).hasCount(0)
+        assertThat(control("row-booking")).hasCount(1)
+        assertThat(control("planned-older_upcoming")).hasCount(1)
+        assertThat(control("active")).containsText("Daily sync")
+    }
+
+    private fun exercise(consent: () -> Unit, inbox: () -> Unit, review: () -> Unit) = withoutProviderAccess {
         page.navigate("$webBaseUrl/#/settings/privacy")
         assertThat(control("demo")).containsText("No Gmail access")
         click("open")
@@ -88,7 +159,7 @@ class GmailImportWebE2ETest : WebE2ESupport() {
         assertThat(control("plan")).isDisabled()
         click("passenger")
         click("plan")
-        assertThat(control("planned")).containsText("ZZ 105")
+        assertThat(control("planned-booking")).containsText("ZZ 105")
         assertThat(control("row-booking")).hasCount(0)
         click("row-possible_match")
         assertThat(control("selected")).containsText("Possible duplicate")
@@ -98,15 +169,27 @@ class GmailImportWebE2ETest : WebE2ESupport() {
         assertThat(control("selected")).containsText("Cancellation notice")
         assertThat(control("plan")).hasCount(0)
         click("dismiss")
-        assertThat(control("planned")).containsText("planned")
+        assertThat(control("planned-booking")).containsText("planned")
         click("disconnect")
         click("cancel")
         assertThat(control("row-rebooking")).isVisible()
         click("disconnect")
         click("erase")
         assertThat(control("erased")).containsText("All sample data was deleted")
-        assertThat(control("planned")).hasCount(0)
+        assertThat(control("planned-booking")).hasCount(0)
         assertThat(control("inbox")).hasCount(0)
+    }
+
+    private fun withoutProviderAccess(scenario: () -> Unit) {
+        var requests = 0
+        page.onRequest { request ->
+            val path = request.url().substringBefore('?')
+            val flightRoute = path.contains("/api/v1/flights") || path.contains("/api/v1/imports/flights/")
+            if (path.contains("gmail", ignoreCase = true) || path.contains("/mailbox") ||
+                path.contains("accounts.google.com") || (flightRoute && request.method() != "GET")
+            ) requests++
+        }
+        scenario()
         check(requests == 0) { "A preview attempted provider access or a flight write" }
     }
 }

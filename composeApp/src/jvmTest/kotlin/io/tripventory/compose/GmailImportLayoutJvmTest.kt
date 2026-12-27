@@ -19,6 +19,7 @@ import androidx.compose.ui.unit.Density
 import io.tripventory.compose.imports.gmail.GmailImportPreview
 import io.tripventory.compose.imports.gmail.PreviewAction
 import io.tripventory.compose.imports.gmail.SampleNotice
+import io.tripventory.compose.imports.gmail.SamplePeriod
 import io.tripventory.compose.settings.gmail.GmailPreviewCard
 import io.tripventory.compose.settings.gmail.GmailText
 import kotlin.test.Test
@@ -30,20 +31,24 @@ class GmailImportLayoutJvmTest {
     fun narrowSettingsColumnWrapsAtDoubleTextSize() {
         val consent = GmailImportPreview().act(PreviewAction.OPEN)
         val account = consent.act(PreviewAction.ALLOW).act(PreviewAction.START)
+        val choice = account.act(PreviewAction.CHOOSE_PERIOD).choose(SamplePeriod.FIVE_YEARS)
+        val search = choice.act(PreviewAction.SEARCH)
         val density = Density(1f, 2f)
         registerSkikoComposeImplementation()
         try {
-            for (code in listOf("pl", "de")) {
+            for (code in listOf("pl", "de", "fr")) {
                 val strings = UiStrings(UiLanguages.fromTag(code))
                 for (state in listOf(
                     consent, account, account.review(SampleNotice.BOOKING), account.act(PreviewAction.DISCONNECT),
+                    choice, search, search.act(PreviewAction.FINISH_SEARCH), search.act(PreviewAction.REMOVE_SEARCH),
+                    search.review(SampleNotice.OLDER_PAST),
                 )) {
                     // The surrounding Settings pane scrolls vertically, with 16 dp margins on a 360 dp phone.
                     val scene = ImageComposeScene(width = 328, height = 720, density = density) {
                         TripventoryTheme {
                             CompositionLocalProvider(LocalDensity provides density, LocalUiStrings provides strings) {
                                 Column(Modifier.verticalScroll(rememberScrollState())) {
-                                    GmailPreviewCard(state, {}, {})
+                                    GmailPreviewCard(state, {}, {}, {})
                                 }
                             }
                         }
