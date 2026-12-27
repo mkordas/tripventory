@@ -266,4 +266,18 @@ class AirportFlightFactsTest {
         val completed = flight.copy(status = "COMPLETED")
         assertEquals(airportFlightFacts(listOf(completed), emptyList(), emptyList()), airportFlightFacts(listOf(completed), emptyList(), listOf(correction())))
     }
+
+    @Test
+    fun unvisitedHistoryGateDistinguishesLoadingIncompleteAndDeniedHistory() {
+        assertEquals(UnvisitedHistoryGate.LOADING, unvisitedHistoryGate(FlightHistoryAvailability.LOADING, flightHistoryAllowed = false, flightHistoryDenied = false))
+        assertEquals(UnvisitedHistoryGate.LOADING, unvisitedHistoryGate(FlightHistoryAvailability.CACHED, flightHistoryAllowed = false, flightHistoryDenied = false))
+        assertEquals(UnvisitedHistoryGate.LOADING, unvisitedHistoryGate(FlightHistoryAvailability.READY, flightHistoryAllowed = false, flightHistoryDenied = false))
+        assertEquals(UnvisitedHistoryGate.ALLOWED, unvisitedHistoryGate(FlightHistoryAvailability.READY, flightHistoryAllowed = true, flightHistoryDenied = false))
+        assertEquals(UnvisitedHistoryGate.ALLOWED, unvisitedHistoryGate(FlightHistoryAvailability.CACHED, flightHistoryAllowed = true, flightHistoryDenied = false))
+        assertEquals(UnvisitedHistoryGate.INCOMPLETE, unvisitedHistoryGate(FlightHistoryAvailability.PARTIAL, flightHistoryAllowed = true, flightHistoryDenied = false))
+        assertEquals(UnvisitedHistoryGate.INCOMPLETE, unvisitedHistoryGate(FlightHistoryAvailability.UNAVAILABLE, flightHistoryAllowed = false, flightHistoryDenied = false))
+        assertEquals(UnvisitedHistoryGate.DENIED, unvisitedHistoryGate(FlightHistoryAvailability.CACHED, flightHistoryAllowed = false, flightHistoryDenied = true))
+        assertEquals(UnvisitedHistoryGate.DENIED, unvisitedHistoryGate(FlightHistoryAvailability.LOADING, flightHistoryAllowed = false, flightHistoryDenied = true))
+        assertEquals(UnvisitedHistoryGate.DENIED, unvisitedHistoryGate(FlightHistoryAvailability.PARTIAL, flightHistoryAllowed = false, flightHistoryDenied = true))
+    }
 }

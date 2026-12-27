@@ -586,7 +586,8 @@ internal fun AppRouteHost(
                     }
                     if (!isFirstRunOverview) unvisitedAirportsItem(
                         airportCatalogue, readCache, offlineOutbox, strings, overviewRefreshKey, flightHistoryAvailability,
-                        state.savedFlights, activeTravelDataApi, accountNamespace, googleAuthProvider, googleAccountState,
+                        flightHistoryAllowed = briefingAccessAllowed, state.savedFlights, activeTravelDataApi,
+                        accountNamespace, googleAuthProvider, googleAccountState,
                         onRetryHistory = { controller.launchLoads(listOf(AppLoad.FLIGHTS)) }, historyAccess = airportHistoryAccess,
                     )
                 }

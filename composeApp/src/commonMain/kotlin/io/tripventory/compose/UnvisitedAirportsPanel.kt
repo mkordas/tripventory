@@ -81,6 +81,7 @@ internal fun LazyListScope.unvisitedAirportsItem(
     strings: UiStrings,
     refreshKey: Any?,
     historyAvailability: FlightHistoryAvailability,
+    flightHistoryAllowed: Boolean,
     currentSavedFlights: List<SavedFlightOption>,
     travelDataApi: TravelDataApi,
     accountNamespace: String,
@@ -92,7 +93,9 @@ internal fun LazyListScope.unvisitedAirportsItem(
     item(key = "unvisited-airports") {
         UnvisitedAirportsPanel(
             catalogue, readCache, outbox, strings, refreshKey,
-            historyAvailability = historyAvailability, currentSavedFlights = currentSavedFlights,
+            historyAvailability = historyAvailability,
+            flightHistoryAllowed = flightHistoryAllowed,
+            currentSavedFlights = currentSavedFlights,
             travelDataApi = travelDataApi,
             historyAccountNamespace = accountNamespace.takeIf { googleAuthProvider != null },
             currentHistoryAccount = {
@@ -104,6 +107,21 @@ internal fun LazyListScope.unvisitedAirportsItem(
             historyAccess = historyAccess,
         )
     }
+}
+
+internal enum class UnvisitedHistoryGate { LOADING, ALLOWED, DENIED, INCOMPLETE }
+
+/** Combine controller availability, session access and persisted denial so loading never flashes incomplete and denial always fails closed. */
+internal fun unvisitedHistoryGate(
+    historyAvailability: FlightHistoryAvailability,
+    flightHistoryAllowed: Boolean,
+    flightHistoryDenied: Boolean,
+): UnvisitedHistoryGate = when {
+    flightHistoryDenied -> UnvisitedHistoryGate.DENIED
+    historyAvailability == FlightHistoryAvailability.LOADING -> UnvisitedHistoryGate.LOADING
+    !historyAvailability.hasKnownTotal -> UnvisitedHistoryGate.INCOMPLETE
+    !flightHistoryAllowed -> UnvisitedHistoryGate.LOADING
+    else -> UnvisitedHistoryGate.ALLOWED
 }
 
 /**
@@ -118,6 +136,7 @@ internal fun UnvisitedAirportsPanel(
     strings: UiStrings,
     refreshKey: Any? = null,
     historyAvailability: FlightHistoryAvailability,
+    flightHistoryAllowed: Boolean,
     currentSavedFlights: List<SavedFlightOption>,
     travelDataApi: TravelDataApi,
     historyAccountNamespace: String?,
@@ -127,28 +146,52 @@ internal fun UnvisitedAirportsPanel(
 ) {
     val revision by catalogue.revision.collectAsState()
     var limit by rememberSaveable(readCache) { mutableStateOf(PREVIEW_SIZE) }
-    var ranked by remember(catalogue, readCache, outbox, historyAvailability, currentSavedFlights, historyAccess) { mutableStateOf<List<AirportSnapshotEntryDto>?>(null) }
-    var hasFigures by remember(catalogue, readCache, outbox) { mutableStateOf(false) }
-    var historyKnown by remember(readCache, outbox, historyAvailability, currentSavedFlights, historyAccess) { mutableStateOf(false) }
     var retry by remember(readCache, outbox) { mutableStateOf(0) }
+    val flightHistoryDenied = !flightHistoryAllowed &&
+        remember(readCache, flightHistoryAllowed, historyAvailability, retry, refreshKey) {
+            briefingHistoryWasDenied(readCache)
+        }
+    val historyGate = unvisitedHistoryGate(historyAvailability, flightHistoryAllowed, flightHistoryDenied)
+    var ranked by remember(catalogue, readCache, outbox, historyAccess, historyAccountNamespace) {
+        mutableStateOf<List<AirportSnapshotEntryDto>?>(null)
+    }
+    var figuresLoaded by remember(catalogue, readCache, outbox, historyAccess, historyAccountNamespace) {
+        mutableStateOf(false)
+    }
+    var hasFigures by remember(catalogue, readCache, outbox, historyAccess, historyAccountNamespace) {
+        mutableStateOf(false)
+    }
+    var historyKnown by remember(catalogue, readCache, outbox, historyAccess, historyAccountNamespace) {
+        mutableStateOf(false)
+    }
     val travelRevision = LocalOfflineCopyStatus.current?.worldmarkRevision
-    LaunchedEffect(catalogue, revision, readCache, outbox, refreshKey, travelRevision, historyAvailability, currentSavedFlights, travelDataApi, retry, historyAccess, historyAccountNamespace) {
+    LaunchedEffect(
+        catalogue, revision, readCache, outbox, refreshKey, travelRevision, historyAvailability,
+        flightHistoryAllowed, flightHistoryDenied, historyGate, currentSavedFlights, travelDataApi, retry,
+        historyAccess, historyAccountNamespace
+    ) {
         val sameOwner = captureAirportHistoryOwnerFence(historyAccountNamespace, currentHistoryAccount)
         if (!sameOwner()) return@LaunchedEffect
         val airports = catalogue.all()
         coroutineContext.ensureActive()
         if (!sameOwner()) return@LaunchedEffect
-        hasFigures = airports.any { (it.annualPassengers ?: 0L) > 0L }
+        val figuresAvailable = airports.any { (it.annualPassengers ?: 0L) > 0L }
+        hasFigures = figuresAvailable
+        figuresLoaded = true
+        if (!figuresAvailable || historyGate != UnvisitedHistoryGate.ALLOWED) {
+            historyKnown = false
+            ranked = null
+            return@LaunchedEffect
+        }
         // The account-scoped controller's rows are authoritative for READY and CACHED,
         // even if persisting freshly fetched rows to the device failed.
-        val knownFlights = currentSavedFlights.takeIf { historyAvailability.hasKnownTotal }
-        var snapshot = loadAirportFactSnapshot(readCache, outbox, currentSavedFlights = knownFlights,
+        var snapshot = loadAirportFactSnapshot(readCache, outbox, currentSavedFlights = currentSavedFlights,
             allowCachedVisits = !historyAccess.rejected)
         coroutineContext.ensureActive()
         if (!sameOwner()) return@LaunchedEffect
         // The panel is lazy. Request only missing visit history; after a denial never
         // fall back to a stale copy, even if deleting it from storage failed.
-        if (hasFigures && historyAvailability.hasKnownTotal && !snapshot.visitsKnown) {
+        if (!snapshot.visitsKnown) {
             val result = cancellableRunCatching { travelDataApi.listVisitTimeline() }
             coroutineContext.ensureActive()
             if (!sameOwner()) return@LaunchedEffect
@@ -159,25 +202,28 @@ internal fun UnvisitedAirportsPanel(
             }
             result.getOrNull()?.let { onlineTimeline ->
                 readCache.save(OfflineReadCache.KEY_VISIT_TIMELINE, ListSerializer(VisitTimelineEntryDto.serializer()), onlineTimeline)
-                snapshot = loadAirportFactSnapshot(readCache, outbox, onlineTimeline, knownFlights)
+                snapshot = loadAirportFactSnapshot(readCache, outbox, onlineTimeline, currentSavedFlights)
             }
         }
         coroutineContext.ensureActive()
         if (!sameOwner()) return@LaunchedEffect
-        historyKnown = historyAvailability.hasKnownTotal && snapshot.complete &&
-            hasCompleteRankingEndpoints(airports, snapshot.flights)
-        ranked = if (historyKnown) UnvisitedAirportRanking.top(airports,
+        val complete = snapshot.complete && hasCompleteRankingEndpoints(airports, snapshot.flights)
+        historyKnown = complete
+        ranked = if (complete) UnvisitedAirportRanking.top(airports,
             VisitedAirports.ids(airports, snapshot.flights, snapshot.visits), UnvisitedAirportRanking.MAX_LIMIT)
             else emptyList()
     }
     val rows = ranked
+    val visibleRows = rows?.takeIf {
+        figuresLoaded && hasFigures && historyGate == UnvisitedHistoryGate.ALLOWED && historyKnown
+    }
     val colors = MaterialTheme.colorScheme
     Column(Modifier.fillMaxWidth().testTag("unvisited-airports"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         var showMethod by rememberSaveable { mutableStateOf(false) }
         Row(verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(strings.text(UiTextAviation.UV_TITLE), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-                if (!rows.isNullOrEmpty()) {
+                if (!visibleRows.isNullOrEmpty()) {
                     Text(strings.text(UiTextAviation.FLIGHTD_BRIEFING_PASSENGER_LABEL),
                         style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
                 }
@@ -188,11 +234,32 @@ internal fun UnvisitedAirportsPanel(
             }
         }
         if (showMethod) Text(strings.text(UiTextAviation.UV_INTRO), style = MaterialTheme.typography.bodySmall, color = colors.onSurfaceVariant)
+        if (!figuresLoaded) {
+            LoadingState()
+            return@Column
+        }
+        if (!hasFigures) {
+            Text(strings.text(UiTextAviation.UV_NO_DATA),
+                style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
+            return@Column
+        }
+        if (historyGate == UnvisitedHistoryGate.LOADING) {
+            LoadingState()
+            return@Column
+        }
+        if (historyGate != UnvisitedHistoryGate.ALLOWED) {
+            Text(strings.text(UiTextAviation.UV_HISTORY_INCOMPLETE),
+                style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
+            TextButton(onClick = { onRetryHistory(); retry++ }, modifier = Modifier.testTag("unvisited-history-retry")) {
+                Text(strings.text(UiText.STATE_RETRY))
+            }
+            return@Column
+        }
         if (rows == null) {
             LoadingState()
             return@Column
         }
-        if (hasFigures && (!historyKnown || !historyAvailability.hasKnownTotal)) {
+        if (!historyKnown) {
             Text(strings.text(UiTextAviation.UV_HISTORY_INCOMPLETE),
                 style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
             TextButton(onClick = { onRetryHistory(); retry++ }, modifier = Modifier.testTag("unvisited-history-retry")) {
@@ -201,7 +268,7 @@ internal fun UnvisitedAirportsPanel(
             return@Column
         }
         if (rows.isEmpty()) {
-            Text(strings.text(if (hasFigures) UiTextAviation.UV_ALL_VISITED else UiTextAviation.UV_NO_DATA),
+            Text(strings.text(UiTextAviation.UV_ALL_VISITED),
                 style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
             return@Column
         }
