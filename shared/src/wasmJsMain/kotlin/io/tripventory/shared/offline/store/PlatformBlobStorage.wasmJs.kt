@@ -95,7 +95,7 @@ actual class PlatformBlobStorage actual constructor(private val name: String) : 
         }
     }
 
-    override suspend fun awaitPersistenceFor(keys: Set<String>): Boolean = writeFence.await(keys)
+    override suspend fun awaitPersistenceFor(keys: Set<String>): Boolean? = writeFence.await(keys)
 
     actual override fun getStringOrNull(key: String): String? = memory[key]
 
