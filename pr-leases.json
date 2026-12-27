@@ -1,1 +1,4 @@
-{"schema":1,"leases":{"pr:1068":{"owner":"dot-A-0315-real-perf-regression","expectedHead":"45449d5bd14487186c835824cc99bfb3a0cf75ea","baseHead":"2d4d371c637060513eb89597c348f8304d69bd77","leaseUntil":"2026-12-27T02:25:26.993Z"}}}
+{
+  "schema": 1,
+  "leases": {}
+}
