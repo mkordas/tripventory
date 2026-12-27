@@ -527,8 +527,8 @@ def model_slots(it):
                 continue
             for index, (role, model, effort) in enumerate(slots):
                 if model["id"] == opus:
-                    slots[index] = ("economical" if role == "fallback" else role, model,
-                                    effort if effort_at_least(effort, "high") else "high")
+                    # HIGH keeps the effort the profile recommends, so Opus at Medium is allowed for HIGH work.
+                    slots[index] = ("economical" if role == "fallback" else role, model, effort)
                     break
             else:
                 slots.append(("economical", models[opus], "high"))
@@ -602,10 +602,22 @@ def low_model_effort_ok(model_id, effort, it):
     return ceiling is not None and effort_at_least(ceiling, effort)
 
 
+CLAUDE_OPUS = {"claude-opus-5-6", "claude-opus-5-5"}
+CLAUDE_HAIKU = {"claude-haiku-5-5", "claude-haiku-4-5"}
+
+
+def opus_effort_ok(it, model_id, effort):
+    # Opus below High is an approved economical choice for HIGH work only; MED and LOW keep High.
+    return model_id not in CLAUDE_OPUS or it["tier"] == "high" or effort_at_least(effort, "high")
+
+
 def fresh_model_allowed(it, model_id):
     if rating_wave(it) and model_id != "gpt-6.3-astra":
         return False
     if model_id in RETIRED_MODELS:
+        return False
+    # Claude Haiku is an economical model for LOW work only.
+    if model_id in CLAUDE_HAIKU and it["tier"] != "low":
         return False
     if model_id == "glm-5.3" and set(effective_needs(it)) & GLM_FORBIDDEN_NEEDS:
         return False
@@ -618,7 +630,8 @@ def fresh_model_allowed(it, model_id):
 def fresh_model_slots(it):
     return [(role, model, effort) for role, model, effort in model_slots(it)
             if role != "fallback" and fresh_model_allowed(it, model["id"])
-            and (it["tier"] != "low" or low_model_effort_ok(model["id"], effort, it))]
+            and (it["tier"] != "low" or low_model_effort_ok(model["id"], effort, it))
+            and opus_effort_ok(it, model["id"], effort)]
 
 
 def effective_needs(it):
