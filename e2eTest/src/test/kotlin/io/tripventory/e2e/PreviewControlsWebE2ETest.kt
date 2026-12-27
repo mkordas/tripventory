@@ -131,6 +131,16 @@ class PreviewControlsWebE2ETest : WebE2ESupport() {
             megaHubs.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.VISIBLE))
             captureEvidence("preview-airport-collections-phone", stable = true)
         }
+        if (evidenceRequested("airport-jewel-shelf-phone")) {
+            val jewel = airportSets.locator("#overview-world-set-crown_jewels")
+            jewel.scrollComposeInMainList(verticalInset = 88.0)
+            page.waitForCondition {
+                val card = jewel.boundingBox() ?: return@waitForCondition false
+                val nav = page.locator("#main-bottom-navigation").boundingBox() ?: return@waitForCondition false
+                card.y >= 0 && card.y + card.height <= nav.y - 8
+            }
+            captureEvidence("airport-jewel-shelf-phone", stable = true)
+        }
         if (evidenceRequested("overview-airport-highlights-wide")) {
             page.setViewportSize(1440, 1000)
             megaHubs.scrollComposeInMainList(minimumStableMillis = 350L)

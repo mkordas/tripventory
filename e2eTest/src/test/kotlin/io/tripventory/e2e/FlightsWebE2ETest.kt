@@ -2189,6 +2189,28 @@ class FlightsWebE2ETest : WebE2ESupport() {
         }
     }
 
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `phone shows the Crown Jewels reason for Saba in the Airport Passport`() = withFailureArtifact {
+        page.navigate("$webBaseUrl/#/flights")
+        page.locator("#flight-history-header").waitFor()
+        page.openAirportTools()
+        page.locator("#airport-search").scrollComposeInMainList()
+        page.fillCompose("Search airports", "SAB")
+        page.locator("#airport-result-SAB").clickComposeInMainList()
+        val jewel = page.locator("#airport-passport-crown-jewel")
+        assertThat(jewel).containsText("Airport Crown Jewels")
+        assertThat(jewel).containsText("Saba's 400 m runway")
+        jewel.scrollComposeInMainList(verticalInset = 88.0)
+        page.waitForCondition {
+            val card = jewel.boundingBox() ?: return@waitForCondition false
+            val nav = page.locator("#main-bottom-navigation").boundingBox() ?: return@waitForCondition false
+            card.y >= 0 && card.y + card.height <= nav.y - 8
+        }
+        captureEvidence("airport-card-jewel-phone", stable = true)
+    }
+
     // FMN has FAA boardings and no verified total. Use the same real directory/profile flow on both layouts.
     private fun openEnplanementEstimate() {
         page.navigate("$webBaseUrl/#/flights")

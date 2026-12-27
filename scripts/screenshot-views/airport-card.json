@@ -1,5 +1,7 @@
 {
   "checkpoints": [
+    ["airport-card-jewel-phone", "mobile"],
+    ["airport-jewel-shelf-phone", "mobile"],
     [
       "airport-card-wide",
       "desktop"
