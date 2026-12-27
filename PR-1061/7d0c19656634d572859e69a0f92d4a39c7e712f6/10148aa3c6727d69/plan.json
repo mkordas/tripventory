@@ -1,0 +1,16 @@
+{
+  "pr": 1061,
+  "head": "7d0c19656634d572859e69a0f92d4a39c7e712f6",
+  "revision": "7d0c19656634d572859e69a0f92d4a39c7e712f6",
+  "spec": "flight-csv-export-wide, flight-csv-export-phone",
+  "views": [
+    "flight-csv-export-wide",
+    "flight-csv-export-phone"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "flight-csv-export-wide": "desktop",
+    "flight-csv-export-phone": "mobile"
+  },
+  "key": "10148aa3c6727d69"
+}
