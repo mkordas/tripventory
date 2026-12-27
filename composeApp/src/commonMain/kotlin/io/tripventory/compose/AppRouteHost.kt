@@ -191,7 +191,6 @@ internal fun AppRouteHost(
         activeTravelDataApi, accountNamespace, state.savedFlights to pendingMutations,
         enabled = route == AppRoute.Flights && showFlightTools, strings = strings,
     )
-    io.tripventory.compose.records.MarginaliaShareDialog(marginalia, strings)
     LaunchedEffect(selectedAirport?.geoEntityId) {
         if (selectedAirport != null) {
             androidx.compose.runtime.withFrameNanos { }
@@ -228,6 +227,7 @@ internal fun AppRouteHost(
         },
     ) {
     TripventoryTheme {
+        io.tripventory.compose.records.MarginaliaShareDialog(marginalia, strings)
         Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             io.tripventory.compose.explore.InkInMomentHost(accountNamespace, route, activeTravelDataApi, exploreStore) {
             io.tripventory.compose.autovisit.AutoVisitArrivalEffect(placeCatalogue, activeLanguageTag)

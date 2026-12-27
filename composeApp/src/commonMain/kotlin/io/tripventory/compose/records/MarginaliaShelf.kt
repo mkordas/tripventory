@@ -4,6 +4,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -197,6 +199,8 @@ internal fun MarginNoteRow(note: MarginNoteUi, strings: UiStrings, onOpen: (AppR
                 note.evidence?.let { evidence ->
                     TextButton(
                         onClick = { onOpen(marginRoute(evidence)) },
+                        // The link lines up with the sentence above it.
+                        contentPadding = PaddingValues(end = 12.dp),
                         modifier = Modifier.heightIn(min = 48.dp).testTag("marginalia-evidence-${note.id}"),
                     ) { Text(strings.text(evidenceLabel(evidence.kind)), color = MaterialTheme.colorScheme.onSurfaceVariant) }
                 }
@@ -268,16 +272,16 @@ internal fun MarginaliaShareDialog(state: MarginaliaShelfState, strings: UiStrin
                         modifier = Modifier.testTag("marginalia-blocked").semantics { liveRegion = LiveRegionMode.Polite },
                     )
                 }
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Button(onClick = { save(true) }, enabled = block == null, modifier = Modifier.heightIn(min = 48.dp).testTag("marginalia-export-share")) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(onClick = { save(true) }, enabled = block == null, modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("marginalia-export-share")) {
                         Text(strings.text(UiTextWrapped.SHARE))
                     }
-                    OutlinedButton(onClick = { save(false) }, enabled = block == null, modifier = Modifier.heightIn(min = 48.dp).testTag("marginalia-export-save")) {
+                    OutlinedButton(onClick = { save(false) }, enabled = block == null, modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("marginalia-export-save")) {
                         Text(strings.text(UiTextWrapped.SAVE))
                     }
-                    TextButton(onClick = { state.sharing = null }, modifier = Modifier.heightIn(min = 48.dp).testTag("marginalia-close")) {
-                        Text(strings.text(UiTextMarginalia.CLOSE))
-                    }
+                }
+                TextButton(onClick = { state.sharing = null }, modifier = Modifier.heightIn(min = 48.dp).testTag("marginalia-close")) {
+                    Text(strings.text(UiTextMarginalia.CLOSE))
                 }
                 message?.let {
                     Text(it, style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("marginalia-export-message").semantics { liveRegion = LiveRegionMode.Polite })
