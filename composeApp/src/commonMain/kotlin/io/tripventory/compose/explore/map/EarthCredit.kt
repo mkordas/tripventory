@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.selection.DisableSelection
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
@@ -85,7 +86,7 @@ internal fun EarthCredit(entries: List<EarthCreditEntry>, modifier: Modifier = M
     TextButton(
         onClick = { open = true },
         modifier = modifier.heightIn(min = 48.dp).testTag("earth-credit"),
-    ) { Text(strings.text(EarthLayerText.CREDIT_BUTTON), style = MaterialTheme.typography.labelMedium) }
+    ) { DisableSelection { Text(strings.text(EarthLayerText.CREDIT_BUTTON), style = MaterialTheme.typography.labelMedium) } }
     if (open) {
         AlertDialog(
             onDismissRequest = { open = false },
@@ -115,7 +116,7 @@ internal fun EarthCredit(entries: List<EarthCreditEntry>, modifier: Modifier = M
             },
             confirmButton = {
                 TextButton(onClick = { open = false }, modifier = Modifier.heightIn(min = 48.dp).testTag("earth-credit-close")) {
-                    Text(strings.text(EarthLayerText.CLOSE))
+                    DisableSelection { Text(strings.text(EarthLayerText.CLOSE)) }
                 }
             },
         )

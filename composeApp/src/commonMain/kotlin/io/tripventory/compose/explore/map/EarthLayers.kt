@@ -5,10 +5,13 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.selection.DisableSelection
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.TextButton
 import androidx.compose.foundation.layout.Column
 import androidx.compose.material3.Text
@@ -387,13 +390,24 @@ internal fun ExploreLayerChooser(
                 }
             },
             confirmButton = {
-                TextButton(onClick = {
-                    pending = null
-                    if (layer in layers && disclosedDescriptors == displayDescriptors) onSelect(layer)
-                },
-                    modifier = Modifier.testTag("earth-layer-confirm")) { Text(strings.text(layer.textKey)) }
+                Button(
+                    onClick = {
+                        pending = null
+                        if (layer in layers && disclosedDescriptors == displayDescriptors) onSelect(layer)
+                    },
+                    modifier = Modifier.heightIn(min = 48.dp).testTag("earth-layer-confirm"),
+                ) {
+                    DisableSelection { Text(strings.text(layer.textKey)) }
+                }
             },
-            dismissButton = { TextButton(onClick = { pending = null }) { Text(strings.text(EarthLayerText.CLOSE)) } },
+            dismissButton = {
+                TextButton(
+                    onClick = { pending = null },
+                    modifier = Modifier.heightIn(min = 48.dp).testTag("earth-layer-dismiss"),
+                ) {
+                    DisableSelection { Text(strings.text(EarthLayerText.CLOSE)) }
+                }
+            },
         )
     }
 }

@@ -98,15 +98,30 @@ class EarthLayersWebE2ETest : WebE2ESupport() {
         return hits.toDouble() / (image.width.toLong() * image.height)
     }
 
-    private fun enableHybrid() {
-        page.locator("#explore-layer-hybrid").clickComposeInMainList(minimumStableMillis = 350L)
+    private fun enableHybrid(cancelFirst: Boolean = false) {
+        val hybrid = page.locator("#explore-layer-hybrid")
         val confirm = page.locator("#earth-layer-confirm")
-        assertThat(confirm).isVisible()
-        assertThat(confirm).containsText("Hybrid")
-        assertThat(confirm).isEnabled()
-        assertThat(credit).hasCount(0) // no decoded image credit before explicit consent
-        // The confirmation is drawn in a separate animated modal. Wait for its
-        // actual canvas geometry to settle, then deliver exactly one real click.
+        fun disclose() {
+            hybrid.clickComposeInMainList(minimumStableMillis = 350L)
+            assertThat(confirm).isVisible()
+            assertThat(confirm).containsText("Hybrid")
+            assertThat(confirm).isEnabled()
+            assertThat(credit).hasCount(0) // no decoded image credit before explicit consent
+            assertThat(page.locator("#earth-synthetic-label")).hasCount(0)
+            assertTrue(externalRequests.isEmpty(), "No external request before explicit consent")
+        }
+        disclose()
+        if (cancelFirst) {
+            page.locator("#earth-layer-dismiss").clickCompose(
+                bottomInset = 0.0, requireWholeBounds = true, minimumStableMillis = 350L)
+            assertThat(confirm).hasCount(0)
+            assertThat(page.locator("#explore-layer-atlas")).hasAttribute("aria-selected", "true")
+            assertThat(credit).hasCount(0)
+            assertThat(page.locator("#earth-synthetic-label")).hasCount(0)
+            assertTrue(externalRequests.isEmpty(), "Cancel may not start an external request")
+            disclose()
+        }
+        // Deliver exactly one physical click; no activation through the semantics DOM.
         confirm.clickCompose(bottomInset = 0.0, requireWholeBounds = true, minimumStableMillis = 350L)
         assertThat(confirm).hasCount(0)
         assertThat(page.locator("#explore-layer-hybrid")).hasAttribute("aria-selected", "true")
@@ -148,7 +163,7 @@ class EarthLayersWebE2ETest : WebE2ESupport() {
     fun `desktop chooses generated Hybrid then returns to Atlas after a real pan`() = withFailureArtifact {
         openFixture()
         val baseline = terrainFraction()
-        enableHybrid()
+        enableHybrid(cancelFirst = true)
         awaitDrawn(baseline)
         captureEvidence("earth-hybrid-synthetic-wide")
         showActualCredit()
@@ -174,7 +189,7 @@ class EarthLayersWebE2ETest : WebE2ESupport() {
     fun `phone Hybrid keeps credit outside map and withdraws on offline and expiry`() = withFailureArtifact {
         openFixture()
         val baseline = terrainFraction()
-        enableHybrid()
+        enableHybrid(cancelFirst = true)
         awaitDrawn(baseline)
         captureEvidence("earth-hybrid-synthetic-phone")
         showActualCredit()
