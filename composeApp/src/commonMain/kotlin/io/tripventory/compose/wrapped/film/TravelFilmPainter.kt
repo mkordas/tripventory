@@ -251,7 +251,7 @@ internal class TravelFilmPainter(
             // A long name in one line would be the smallest type on the screen.
             val lines = if (single < TWO_LINES_BELOW) halves(name) else listOf(name)
             val size = if (lines.size == 1) single else lines.minOf { displaySize(AnnotatedString(it), room, LINE_OF_TWO) }
-            val lowest = if (lines.size == 1) COUNTRY_LINE else COUNTRY_LINE + 10
+            val lowest = if (lines.size == 1) COUNTRY_LINE else COUNTRY_LINE + 18
             val pitch = size * 1.02f
             val alpha = timeline.fade(micros, span.startMicros, span.endMicros) * (1 - unknown)
             if (flag != null) drawFlag(flag, LEFT + 21, lowest - (pitch * (lines.size - 1) + size * CAP) / 2, 42f, alpha)
