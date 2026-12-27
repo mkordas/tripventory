@@ -173,6 +173,29 @@ class TravelFilmHighlightPictureTest {
         assertTrue(last(flags = false) != last(flags = true))
     }
 
+    /** In every direction and at every distance, from a hop over Poland to the other side of the Earth. */
+    @OptIn(InternalComposeUiApi::class)
+    @Test
+    fun theLastPictureOfOneFlightNamesBothEnds() {
+        registerSkikoComposeImplementation()
+        val places = with(TravelFilmFixture) { listOf(KRK, WAW, FRA, LHR, FNC, JFK, SFO, HND, HKG, DOH, GRU, AKL, ZQN, SYD) }
+        val resolver = createFontFamilyResolver()
+        val films = places.flatMap { from -> places.filter { it != from }.mapNotNull { TravelFilmFixture.singleOrNull(from, it) } }
+            // Nobody flies farther without a stop, and one picture cannot hold two opposite points of the Earth.
+            .filter { checkNotNull(it.legs.single().distanceKm) < 16_100 }
+        assertTrue(films.size > 120, "${films.size}")
+        val missing = films.flatMap { film ->
+            val script = TravelFilmScript(film)
+            listOf(false, true).mapNotNull { flags ->
+                val painter = TravelFilmPainter(script, words("en"), io.tripventory.compose.globe.GlobeRenderer(emptyList()), null,
+                    TextMeasurer(resolver, Density(1f), LayoutDirection.Ltr, 16), TravelFilmFrameSource.filmFonts(), look = TravelFilmLook(flags = flags))
+                painter.drawOver(androidx.compose.ui.graphics.Canvas(androidx.compose.ui.graphics.ImageBitmap(360, 640)), Size(360f, 640f), script.timeline.totalMicros - 1, reduced = false)
+                "${film.slug} flags=$flags ${painter.finaleNames}".takeIf { painter.finaleNames.size != 2 }
+            }
+        }
+        assertEquals(emptyList(), missing, "${missing.size}")
+    }
+
     @Test
     fun theFilmOfOneFlightNamesItsDestinationAndClaimsNoRecord() {
         val tokyo = TravelFilmStory.of(TravelFilmFixture.single(TravelFilmFixture.WAW, TravelFilmFixture.HND), words("pl"))

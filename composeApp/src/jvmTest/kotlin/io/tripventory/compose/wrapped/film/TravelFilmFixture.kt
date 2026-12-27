@@ -91,7 +91,10 @@ internal object TravelFilmFixture {
 
     /** The film of one flight, as its own page offers it. */
     fun single(from: TravelFilmPoint, to: TravelFilmPoint, month: Int? = 7, day: Int? = 14): TravelFilmData =
-        checkNotNull(TravelFilmHighlights.single(2026, TravelFilmFlight(flight(from, to), codes[from], codes[to], month, day)))
+        checkNotNull(singleOrNull(from, to, month, day))
+    /** Null when the airspace model withholds the route. */
+    fun singleOrNull(from: TravelFilmPoint, to: TravelFilmPoint, month: Int? = 7, day: Int? = 14): TravelFilmData? =
+        TravelFilmHighlights.single(2026, TravelFilmFlight(flight(from, to), codes[from], codes[to], month, day))
 
     /** One film of every kind. */
     val highlights: Map<TravelFilmHighlightKind, TravelFilmData> by lazy {

@@ -342,7 +342,8 @@ internal class TravelFilmPainter(
     private val placed = HashMap<Boolean, List<Placed>>()
 
     private fun DrawScope.finaleCodes(target: Size, floor: Float, reduced: Boolean): List<Placed> = placed[reduced] ?: run {
-        val views = listOf(timeline.finaleMicros, timeline.totalMicros).map { view(target, it, reduced) }
+        // The globe may turn while it comes to rest. The two names of one flight go where they stand at the end; many names must never meet on the way.
+        val views = listOfNotNull(timeline.finaleMicros.takeIf { kind?.oneFlight != true }, timeline.totalMicros).map { view(target, it, reduced) }
         val names = script.nodes.withIndex().filter { code(it.value.point) != null && timeline.names(it.value.point) }
             .sortedWith(compareBy({ -it.value.visits }, { it.index })).map { it.value }.distinctBy { code(it.point) }
         val out = ArrayList<Placed>()
@@ -365,6 +366,9 @@ internal class TravelFilmPainter(
         }
         out.also { placed[reduced] = it }
     }
+
+    /** The names of the last picture, once it was drawn. */
+    val finaleNames: List<String> get() = placed.values.firstOrNull().orEmpty().mapNotNull { code(it.node.point) }
 
     private fun DrawScope.finaleCode(node: TravelFilmScript.Node) = fitted(code(node.point).orEmpty(), listOf(finaleSize), 110f)
     private val finaleSize = if (script.nodes.size > 8) 11f else 13f

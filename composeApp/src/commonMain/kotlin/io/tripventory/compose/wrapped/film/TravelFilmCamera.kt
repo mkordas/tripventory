@@ -61,12 +61,14 @@ internal class TravelFilmCamera(private val timeline: TravelFilmTimeline, privat
     init {
         val micros = 1_000_000.0 / TravelFilmTimeline.FPS
         val margin = WINDOW
-        val (centre, range) = finaleFrame()
+        val (centre, closest) = finaleFrame()
+        val fitted = if (kind?.oneFlight == true && stops.isNotEmpty()) withBothEnds(centre, closest) else null
+        val range = fitted?.first ?: closest
         overview = centre
         finaleRange = range
-        finaleHeading = finaleHeading()
+        finaleHeading = fitted?.second ?: finaleHeading()
         // Both ends of a single flight stand near the edge of the disc, and a turning Earth would carry one of them away.
-        finaleDrift = if (kind?.oneFlight == true) 0.6 else FINALE_DEGREES_PER_SECOND * (range / FINALE_RANGE).coerceAtMost(1.0)
+        finaleDrift = if (kind?.oneFlight == true) 0.6 * (range / FINALE_RANGE).coerceAtMost(1.0) else FINALE_DEGREES_PER_SECOND * (range / FINALE_RANGE).coerceAtMost(1.0)
         wideTargets = if (wide && stops.isNotEmpty()) wideTargets(timeline.totalFrames + 2 * margin) { (it - margin) * micros } else emptyList()
         val rough = Array(timeline.totalFrames + 2 * margin) { rough((it - margin) * micros) }
         var forward: GlobeVector? = null
@@ -90,7 +92,9 @@ internal class TravelFilmCamera(private val timeline: TravelFilmTimeline, privat
             var heading = if (carried == null) wanted else atan2(carried dot frame.east, carried dot frame.north) * GlobeVector.DEG
             // "North up" loses its meaning at the pole, so the picture turns back only once the camera has left it.
             val latitudeWeight = (kotlin.math.sqrt(max(0.0, 1 - at.z * at.z)) * 1.6 - 0.35).coerceIn(0.0, 1.0)
-            heading += FlightJourneyEngine.signedAngleDelta(heading, wanted) * (1 - exp(-latitudeWeight / (TravelFilmTimeline.FPS * UPRIGHT_SECONDS)))
+            // The last picture of one flight has a planned heading, also over the pole.
+            val upright = if (kind?.oneFlight == true) max(latitudeWeight, calm) else latitudeWeight
+            heading += FlightJourneyEngine.signedAngleDelta(heading, wanted) * (1 - exp(-upright / (TravelFilmTimeline.FPS * UPRIGHT_SECONDS)))
             forward = frame.direction(heading)
             GlobeCameraPose(at, exp(logRange), FlightJourneyEngine.normalizeBearing(heading), tilt)
         }
@@ -135,7 +139,7 @@ internal class TravelFilmCamera(private val timeline: TravelFilmTimeline, privat
             still || wide || micros >= timeline.journeyEndMicros + timeline.timing.labelMinMicros -> 1.0
             else -> 0.0
         }
-        val middle = JOURNEY_CENTRE + ((when (kind) { TravelFilmHighlightKind.TOP_ROUTE -> ROUTE_CENTRE; TravelFilmHighlightKind.TOP_AIRPORT -> AIRPORT_CENTRE; else -> FINALE_CENTRE }) - JOURNEY_CENTRE) * composed
+        val middle = JOURNEY_CENTRE + ((when (kind) { TravelFilmHighlightKind.LONGEST_FLIGHT, TravelFilmHighlightKind.SINGLE_FLIGHT -> FLIGHT_CENTRE; TravelFilmHighlightKind.TOP_ROUTE -> ROUTE_CENTRE; TravelFilmHighlightKind.TOP_AIRPORT -> AIRPORT_CENTRE; else -> FINALE_CENTRE }) - JOURNEY_CENTRE) * composed
         return GlobeView(if (reduced) steadyPoseAt(micros) else poseAt(micros.toDouble()), size, Offset(size.width / 2, (size.height * middle).toFloat()))
     }
 
@@ -221,6 +225,22 @@ internal class TravelFilmCamera(private val timeline: TravelFilmTimeline, privat
         return if (range >= FINALE_RANGE) whole to FINALE_RANGE else centre to range
     }
 
+    /**
+     * Steps back from the only flight until both of its ends stand clear of the limb and of the sides of the picture, and gives
+     * that range with its heading. Over a pole the usual heading can stand the line upright, so a few others are tried after it.
+     */
+    private fun withBothEnds(centre: GlobeVector, closest: Double): Pair<Double, Double>? {
+        val ends = listOf(stops.first().from, stops.first().to)
+        for (heading in listOf(finaleHeading(), 0.0, 30.0, -30.0, 58.0, -58.0)) {
+            generateSequence(closest) { it * 1.06 }.takeWhile { it < FARTHEST_RANGE }.firstOrNull { range ->
+                val pose = GlobeCameraPose(centre, range, FlightJourneyEngine.normalizeBearing(heading), tiltFor(range))
+                val view = GlobeView(pose, PICTURE, Offset(PICTURE.width / 2, PICTURE.height * FLIGHT_CENTRE.toFloat()))
+                ends.all { end -> view.isVisible(end) && view.project(end)?.let { it.x in 44f..316f && it.y in 268f..485f } == true }
+            }?.let { return it to heading }
+        }
+        return null
+    }
+
     private fun finaleHeading(): Double {
         if (kind?.oneFlight != true && kind != TravelFilmHighlightKind.TOP_ROUTE) return 0.0
         val stop = stops.first()
@@ -278,6 +298,10 @@ internal class TravelFilmCamera(private val timeline: TravelFilmTimeline, privat
         /** Where the ground under the camera stands, as a part of the height of the picture. */
         private const val JOURNEY_CENTRE = 0.52
         private const val FINALE_CENTRE = 0.80
+        /** Both ends of the line stay above the part of the picture that other apps cover. */
+        private const val FLIGHT_CENTRE = 0.64
+        private const val FARTHEST_RANGE = 4.5
+        private val PICTURE = Size(360f, 640f)
         private const val AIRPORT_CENTRE = 0.71
         private const val ROUTE_CENTRE = 0.75
         private const val SWAY_DEGREES = 5.0
