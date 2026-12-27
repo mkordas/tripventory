@@ -648,6 +648,34 @@ def warn_cost(it, mid, effort):
               "recommendation. A cheaper model may suffice. Continuing.", file=sys.stderr)
 
 
+# Equal first choices alongside the primary, restricted to eligible slots.
+PEERS = {
+    "mech": {"gpt-6-luna", "claude-haiku-5-5"},
+    "code-low": {"gpt-6-luna", "claude-haiku-5-5"},
+    "code": {"gpt-6-luna", "claude-sonnet", "grok-4.7"},
+    "ops": {"gpt-6-luna", "grok-4.7"},
+    "ui": {"grok-4.7"},
+    "art": {"gemini-helium"},
+    "design": CLAUDE_OPUS | {"gpt-6.3-astra"},
+    "arch": CLAUDE_OPUS | {"gpt-6.3-astra"},
+    "secure": CLAUDE_OPUS | {"gpt-6.3-astra"},
+}
+
+
+def recommended(it, role, mid):
+    if it.get("override"):
+        return role == "override"
+    if it["tier"] == "high" and it["profile"] in {"ui", "art"}:
+        return mid in CLAUDE_OPUS | {"gpt-6.3-astra"}
+    return role == "primary" or mid in PEERS.get(it["profile"], ())
+
+
+def fit(it, slot):
+    role, model, effort = slot
+    mid = model["id"]
+    return (not recommended(it, role, mid), excess_cost(it, mid, effort))
+
+
 def fresh_model_allowed(it, model_id):
     if rating_wave(it) and model_id != "gpt-6.3-astra":
         return False
@@ -699,7 +727,11 @@ def fresh_model_slots(it, *, for_agent=False):
     def preference(slot):
         role, model, floor = slot
         actual = fixed_effort_for(model["id"], it, floor) if for_agent else None
-        return (role != "override" and excess_cost(it, model["id"], actual or floor), role == "fallback")
+        rank = fit(it, (role, model, actual or floor)) if for_agent else ()
+        # Luna has lower input and output prices than GLM on the shared Go route.
+        prefer_luna = for_agent and model["id"] == "glm-5.3" and "gpt-6-luna" in (agent_models or {})
+        return (rank, role != "override" and excess_cost(it, model["id"], actual or floor),
+                role == "fallback", prefer_luna)
 
     return sorted(slots, key=preference)
 
@@ -1557,6 +1589,35 @@ def dispatchable_items(tier="", *, check_model=True):
             and not (os.environ.get("TRIPVENTORY_DEFER_RESEARCH") == "1"
                      and "web-research" in effective_needs(it))]
 
+def report_fit(tier, runnable, selected=None):
+    """Count distinct open tickets per recommendation, without assuming other quotas."""
+    if not agent_models:
+        return
+    counts = {}
+    alternatives = set()
+    for it in dispatchable_items(tier, check_model=False):
+        for role, model, _ in fresh_model_slots(it):
+            mid = model["id"]
+            if not recommended(it, role, mid):
+                continue
+            counts.setdefault(mid, set()).add(it["id"])
+            if it is selected:
+                alternatives.add(mid)
+    details = ", ".join(f"{mid}={len(ids)}" for mid, ids in
+                        sorted(counts.items(), key=lambda pair: (-len(pair[1]), pair[0])))
+    if selected:
+        slot = agent_slot(selected)
+        mid = slot[1]["id"]
+        warn_cost(selected, mid, slot[2])
+        if fit(selected, slot)[0]:
+            print(f"FIT_WARNING {selected['id']} using {mid}. No runnable first choice left. "
+                  f"Preferred: {', '.join(sorted(alternatives)) or 'none'}. Continuing.", file=sys.stderr)
+    first = sum(not fit(it, agent_slot(it))[0] for it in runnable)
+    print(f"RECOMMENDED {tier} runnable={len(runnable)} first={first} other={len(runnable)-first}. "
+          f"Profile counts (before claim, shared tickets count for each model, "
+          f"before quota/effort checks): {details or 'none'}", file=sys.stderr)
+
+
 def explain_tier(tier, output=sys.stderr, compact=False):
     """Explain the same selection snapshot without another GitHub query or a claim."""
     tier = canonical_tier(tier or "med")
@@ -1999,6 +2060,7 @@ elif cmd == "--next":
     tier = args[1] if len(args) > 1 else "med"
     rdy = dispatchable_items(tier)
     if not rdy:
+        report_fit(tier, rdy)
         for candidate in sorted(dispatchable_items(tier, check_model=False), key=priority_key):
             if hint := effort_hint(candidate):
                 print(hint, file=sys.stderr)
@@ -2006,9 +2068,11 @@ elif cmd == "--next":
         sys.stderr.write(f"No ready unclaimed tickets{f' for {tier}' if tier else ''}.\n")
         explain_tier(tier, compact=True)
         sys.exit(1)
-    selected = min(rdy, key=priority_key)
-    if agent_models and (slot := agent_slot(selected)):
-        warn_cost(selected, slot[1]["id"], slot[2])
+    def next_key(it):
+        return (fit(it, agent_slot(it)) if agent_models else (), priority_key(it))
+
+    selected = min(rdy, key=next_key)
+    report_fit(tier, rdy, selected)
     print_item(selected)
 elif cmd == "--explain-tier":
     require_profile_guide()

@@ -301,6 +301,43 @@ class PacketTest(unittest.TestCase):
                                     TRIPVENTORY_CLAIM_MODEL="grok-4.7",
                                     TRIPVENTORY_CLAIM_REASONING_EFFORT="high").returncode)
 
+    def test_current_model_prefers_fit_then_reports_other_recommendations(self):
+        with tempfile.TemporaryDirectory() as td:
+            fixture = Path(td) / "backlog.md"
+            env = dict(isolated_tripventory_env(), OPEN_PRS_TEXT="", SKIP_GH="1",
+                       BACKLOG_FILE=str(fixture), STATUS_DIR=td, TRIPVENTORY_CAPS="vision,render",
+                       TRIPVENTORY_FIXED_EFFORT="high", TRIPVENTORY_MODELS="gemini-helium")
+
+            def select(*profiles, tier="med"):
+                fixture.write_text("".join(
+                    f"### TV-{980+i} - Task {i}\n**PLANNED** · {tier.title()} · S · P{i} · Depends: none\n"
+                    f"- **Run:** {profile} · Why: fixture.\n\n" for i, profile in enumerate(profiles)))
+                result = subprocess.run([sys.executable, str(SCRIPTS / "next-packet.py"), "--next", tier],
+                                        env=env, text=True, capture_output=True, timeout=30)
+                self.assertEqual(0, result.returncode, result.stderr)
+                self.assertNotIn("FIT_WARNING", result.stdout)
+                return result
+
+            best = select("ui", "ui-lite")
+            self.assertTrue(best.stdout.startswith("### TV-981 "))
+            self.assertIn("runnable=2 first=1 other=1", best.stderr)
+            self.assertNotIn("FIT_WARNING", best.stderr)
+            fallback = select("ui", "ui")
+            self.assertTrue(fallback.stdout.startswith("### TV-980 "))
+            self.assertIn("FIT_WARNING", fallback.stderr)
+            self.assertIn("claude-sonnet=2", fallback.stderr)
+            self.assertIn("grok-4.7=2", fallback.stderr)
+            for model in ("claude-opus-5-6", "gpt-6.3-astra", "gemini-4-neon"):
+                env["TRIPVENTORY_MODELS"] = model
+                result = select("design", tier="high")
+                self.assertEqual(model == "gemini-4-neon", "FIT_WARNING" in result.stderr)
+                self.assertIn("claude-opus-5-6=1", result.stderr)
+                self.assertIn("gpt-6.3-astra=1", result.stderr)
+            env.update(TRIPVENTORY_MODELS="glm-5.3,gpt-6-luna", TRIPVENTORY_CAPS="none")
+            self.assertIn("this agent runs: GPT-6 Luna", select("code").stdout)
+            env["TRIPVENTORY_UNAVAILABLE_MODELS"] = "gpt-6-luna"
+            self.assertIn("this agent runs: GLM-5.3", select("code").stdout)
+
     def test_quota_fallback_and_grok_only_queue(self):
         with tempfile.TemporaryDirectory() as td:
             fixture = Path(td) / "backlog.md"

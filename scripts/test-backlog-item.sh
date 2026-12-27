@@ -1800,7 +1800,8 @@ EOT
   [[ "$(select_fixture --run-route TV-2)" == visual ]]
   [[ "$(TRIPVENTORY_ROUTE_BASE_CAPS=render select_fixture --run-model TV-2)" == 'glm-5.3 medium' ]]
   [[ "$(select_fixture --next low | head -n1)" == '### TV-1 - Research' ]]
-  [[ "$(TRIPVENTORY_DEFER_RESEARCH=1 select_fixture --next low | head -n1)" == '### TV-2 - Render' ]]
+  [[ "$(TRIPVENTORY_DEFER_RESEARCH=1 select_fixture --next low | head -n1)" == "### TV-3 - Ordinary code" ]]
+  [[ "$(TRIPVENTORY_DEFER_RESEARCH=1 TRIPVENTORY_SKIP_LOCAL_TICKET=TV-3 select_fixture --next low | head -n1)" == "### TV-2 - Render" ]]
   [[ "$(select_fixture --run-model TV-3)" == 'glm-5.3 medium' ]]
   sha=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
   export MERGED_FIXTURE_SHA="$sha"
