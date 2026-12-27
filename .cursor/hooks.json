@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "hooks": {
+    "sessionStart": [
+      { "command": "python3 -I scripts/next-runtime.py --cursor" }
+    ],
+    "postToolUse": [
+      { "matcher": "Shell", "command": "python3 -I scripts/next-runtime.py --cursor" }
+    ]
+  }
+}

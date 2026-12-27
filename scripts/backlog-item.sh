@@ -33,7 +33,7 @@
 # automatic --next/--wave skip PLANNED tickets without one. TRIPVENTORY_CAPS=web,vision,... hides tickets whose
 # needs (ticket Needs plus profile requirements) the agent cannot satisfy (unset = no filtering; none = no
 # extra capabilities). TRIPVENTORY_MODELS=<claim id>,... keeps only tickets that recommend one of them as
-# override, primary or economical choice. Malformed declarations exit 2. Several sprint markers form one union.
+# an eligible fresh choice. Malformed declarations exit 2. Several sprint markers form one union.
 # Per-ticket docs/implementation/status/TV-xxx.md (**Status:** ...) overrides NEXT_BACKLOG.md so feature PRs
 # never need to edit NEXT_BACKLOG.md. Set SKIP_GH=1 (or OPEN_PRS_TEXT) to skip live `gh pr list`.
 set -eu
@@ -42,6 +42,25 @@ export BACKLOG_FILE="${BACKLOG_FILE:-$root/docs/implementation/NEXT_BACKLOG.md}"
 export STATUS_DIR="${STATUS_DIR:-$root/docs/implementation/status}"
 export MODEL_GUIDE_FILE="${MODEL_GUIDE_FILE:-$root/docs/agent/MODEL_GUIDE.md}"
 export TRIPVENTORY_BACKLOG_SCRIPT_ROOT="$root"
+
+# Use only the canonical GitHub API. Never repeat a failed mutation on another transport.
+queue_rest() { python3 -I "$root/scripts/next-github.py" "$@"; }
+queue_open() {
+  if command -v gh >/dev/null 2>&1; then
+    gh api --paginate -X GET 'repos/{owner}/{repo}/pulls' -f state=open -F per_page=100 \
+      --jq '.[] | "#\(.number) \(.title) \(.head.ref)"'
+  else
+    queue_rest open
+  fi
+}
+queue_verify() {
+  if command -v gh >/dev/null 2>&1; then
+    gh api --paginate -X GET 'repos/{owner}/{repo}/pulls' -f state=open -F per_page=100 \
+      --jq '.[] | [.number, .head.ref, .head.sha, .base.ref, .draft, (.head.repo.id != null and .head.repo.id == .base.repo.id), .title] | @tsv'
+  else
+    queue_rest verify
+  fi
+}
 
 if [ "${1:-}" = "--recover-closed" ]; then
   # The operator explicitly confirms the writer has stopped. Never call this
@@ -176,11 +195,19 @@ if [ "${1:-}" = "--claim" ] || [ "${1:-}" = "--claim-direct" ]; then
     echo "Claim push result unverified for $tid ($branch at $claim_head). Inspect the remote branch; do not retry either claim command." >&2
     exit 3
   fi
-  if ! url="$(gh api -X POST 'repos/{owner}/{repo}/pulls' -f title="chore(workflow): $title ($tid)" -f head="$branch" -f base=main \
-    -F draft=true -f body="## What you can try
+  create_draft() {
+    local body="## What you can try
 Work in progress: claim marker only, nothing user-visible yet. The final description replaces this when the ticket is implemented.
 
-$metadata" --jq .html_url)"; then
+$metadata"
+    if command -v gh >/dev/null 2>&1; then
+      gh api -X POST 'repos/{owner}/{repo}/pulls' -f title="chore(workflow): $title ($tid)" -f head="$branch" -f base=main \
+        -F draft=true -f body="$body" --jq .html_url
+    else
+      printf '%s' "$body" | queue_rest draft "$branch" "chore(workflow): $title ($tid)"
+    fi
+  }
+  if ! url="$(create_draft)"; then
     echo "Draft creation result unverified for $tid ($branch at $claim_head). Inspect the existing branch and open PRs; do not retry either claim command." >&2
     exit 3
   fi
@@ -193,8 +220,7 @@ $metadata" --jq .html_url)"; then
   esac
   verify_draft() {
     local rows
-    if ! rows="$(gh api --paginate -X GET 'repos/{owner}/{repo}/pulls' -f state=open -F per_page=100 \
-      --jq '.[] | [.number, .head.ref, .head.sha, .base.ref, .draft, (.head.repo.id != null and .head.repo.id == .base.repo.id), .title] | @tsv')"; then
+    if ! rows="$(queue_verify)"; then
       return 3
     fi
     OPEN_PRS_TEXT="$rows" BACKLOG_FILE="$base_docs/docs/implementation/NEXT_BACKLOG.md" \
@@ -210,7 +236,11 @@ $metadata" --jq .html_url)"; then
   fi
   if [ "$rc" != 0 ]; then
     if [ "$rc" = 4 ]; then
-      gh api -X PATCH "repos/{owner}/{repo}/pulls/$number" -f state=closed --silent
+      if command -v gh >/dev/null 2>&1; then
+        gh api -X PATCH "repos/{owner}/{repo}/pulls/$number" -f state=closed --silent
+      else
+        queue_rest withdraw "$number"
+      fi
       # Withdraw our one-file marker only if the remote still points at our commit.
       claim_transport -c maintenance.auto=false -c gc.auto=0 push -q --force-with-lease="refs/heads/$branch:$claim_head" origin ":refs/heads/$branch"
     else
@@ -230,12 +260,9 @@ fi
 if [ -z "${OPEN_PRS_TEXT+x}" ]; then
   case "${1:-}" in
     --ready|--verification|--next|--explain-tier|--wave|--claimable|--doctor|--closed-recovery-check)
-      if [ "${SKIP_GH:-0}" != "1" ] && command -v gh >/dev/null 2>&1; then
-        # REST (not `gh pr list`): GraphQL is blocked in cloud sessions, and a silent failure here hands out claimed tickets.
-        if ! OPEN_PRS_TEXT="$(cd "$root" && gh api --paginate -X GET 'repos/{owner}/{repo}/pulls' -f state=open -F per_page=100 \
-          --jq '.[] | "#\(.number) \(.title) \(.head.ref)"' 2>&1)"; then
-          echo "backlog-item.sh: cannot list open PRs, so claimed tickets cannot be excluded: $OPEN_PRS_TEXT" >&2
-          echo "Set SKIP_GH=1 only if you have checked open PRs by hand." >&2
+      if [ "${SKIP_GH:-0}" != "1" ]; then
+        if ! OPEN_PRS_TEXT="$(cd "$root" && queue_open 2>/dev/null)"; then
+          echo "Cannot verify open PRs. Live dispatch needs authenticated gh or GH_TOKEN/GITHUB_TOKEN and Git access. Use plan --ticket TV-N for read-only inspection." >&2
           exit 3
         fi
         # Pushed-but-PR-less claims: remote branches named tv-xxx-* also count.
@@ -247,7 +274,7 @@ if [ -z "${OPEN_PRS_TEXT+x}" ]; then
         fi
         OPEN_PRS_TEXT="$OPEN_PRS_TEXT
 $(printf '%s\n' "$heads" | sed -n 's#^\([0-9a-f]*\)[[:space:]]refs/heads/\(tv-[0-9][0-9]*-.*\)#branch \2 \1#p')"
-      elif [ "${SKIP_GH:-0}" != "1" ] || [ "${1:-}" = "--claimable" ]; then
+      elif [ "${1:-}" = "--claimable" ]; then
         echo "backlog-item.sh: live dispatch requires gh and open PR visibility" >&2
         exit 3
       else
@@ -527,8 +554,8 @@ def model_slots(it):
                 continue
             for index, (role, model, effort) in enumerate(slots):
                 if model["id"] == opus:
-                    slots[index] = ("economical" if role == "fallback" else role, model,
-                                    effort if effort_at_least(effort, "high") else "high")
+                    # HIGH keeps the effort the profile recommends, so Opus at Medium is allowed for HIGH work.
+                    slots[index] = ("economical" if role == "fallback" else role, model, effort)
                     break
             else:
                 slots.append(("economical", models[opus], "high"))
@@ -583,9 +610,8 @@ def helium_effort_floor(it, model_id, floor):
     return minimum if effort_at_least(minimum, floor) else floor
 
 
-# LOW fresh claims use bounded economical models only. Premium fallbacks stay
-# in the guide for escalation of already-claimed work, never initial dispatch.
-LOW_FRESH_MAX_EFFORT = {
+# LOW cost preferences affect ranking and warnings only.
+LOW_ECONOMICAL_MAX_EFFORT = {
     "glm-5.3": "medium", "gemini-helium": "medium", "gemini-4-hydrogen": "medium",
     "claude-haiku-5-5": "high", "claude-haiku-4-5": "high",
     "gpt-6-luna": "high", "muse-ember-1.1": "high", "gemini-3.8-flash": "high",
@@ -593,21 +619,70 @@ LOW_FRESH_MAX_EFFORT = {
 }
 
 
-def low_model_effort_ok(model_id, effort, it):
+def economical_low(model_id, effort, it):
     if model_id == "grok-4.7":
-        return it["profile"] in {"mech", "code-low"} and effort == "medium"
-    if model_id == "claude-sonnet" and it["profile"] == "code-low":
-        return effort == "medium"
-    ceiling = LOW_FRESH_MAX_EFFORT.get(model_id)
+        return it["profile"] in {"mech", "code-low", "verify", "ui-lite"} and effort == "medium"
+    if model_id == "claude-sonnet" and it["profile"] in {"mech", "code-low", "verify", "ui-lite"}:
+        return effort in {"low", "medium"}
+    ceiling = LOW_ECONOMICAL_MAX_EFFORT.get(model_id)
     if model_id == "gemini-helium" and it["profile"] not in HELIUM_RESEARCH_PROFILES:
         ceiling = "high"
     return ceiling is not None and effort_at_least(ceiling, effort)
+
+
+CLAUDE_OPUS = {"claude-opus-5-6", "claude-opus-5-5"}
+CLAUDE_HAIKU = {"claude-haiku-5-5", "claude-haiku-4-5"}
+
+
+def excess_cost(it, mid, effort):
+    if it["tier"] == "low":
+        return not economical_low(mid, effort, it)
+    return it["tier"] == "med" and mid in CLAUDE_OPUS | {
+        "gpt-6.3-astra", "gpt-6.2-astra", "gpt-6-astra", "claude-fable-5-2", "gemini-4-argon", "muse-wonder-1.0"
+    }
+
+
+def warn_cost(it, mid, effort):
+    if excess_cost(it, mid, effort):
+        print(f"COST_WARNING {it['id']} ({it['tier'].upper()}): {mid} {effort} exceeds the economical "
+              "recommendation. A cheaper model may suffice. Continuing.", file=sys.stderr)
+
+
+# Equal first choices alongside the primary, restricted to eligible slots.
+PEERS = {
+    "mech": {"gpt-6-luna", "claude-haiku-5-5"},
+    "code-low": {"gpt-6-luna", "claude-haiku-5-5"},
+    "code": {"gpt-6-luna", "claude-sonnet", "grok-4.7"},
+    "ops": {"gpt-6-luna", "grok-4.7"},
+    "ui": {"grok-4.7"},
+    "art": {"gemini-helium"},
+    "design": CLAUDE_OPUS | {"gpt-6.3-astra"},
+    "arch": CLAUDE_OPUS | {"gpt-6.3-astra"},
+    "secure": CLAUDE_OPUS,
+}
+
+
+def recommended(it, role, mid):
+    if it.get("override"):
+        return role == "override"
+    if it["tier"] == "high" and it["profile"] in {"ui", "art"}:
+        return mid in CLAUDE_OPUS | {"gpt-6.3-astra"}
+    return role == "primary" or mid in PEERS.get(it["profile"], ())
+
+
+def fit(it, slot):
+    role, model, effort = slot
+    mid = model["id"]
+    return (not recommended(it, role, mid), excess_cost(it, mid, effort))
 
 
 def fresh_model_allowed(it, model_id):
     if rating_wave(it) and model_id != "gpt-6.3-astra":
         return False
     if model_id in RETIRED_MODELS:
+        return False
+    # Claude Haiku is an economical model for LOW work only.
+    if model_id in CLAUDE_HAIKU and it["tier"] != "low":
         return False
     if model_id == "glm-5.3" and set(effective_needs(it)) & GLM_FORBIDDEN_NEEDS:
         return False
@@ -617,10 +692,48 @@ def fresh_model_allowed(it, model_id):
     return True
 
 
-def fresh_model_slots(it):
-    return [(role, model, effort) for role, model, effort in model_slots(it)
-            if role != "fallback" and fresh_model_allowed(it, model["id"])
-            and (it["tier"] != "low" or low_model_effort_ok(model["id"], effort, it))]
+def fresh_model_slots(it, *, for_agent=False):
+    slots = []
+    candidates = model_slots(it)
+    if (it["tier"] in {"low", "med"} and it["profile"] in ASTRA_MED.keys() | {"art", "verify"}
+            and not place_rating(it) and not rating_wave(it)):
+        listed = {model["id"] for _, model, _ in candidates}
+        for mid in ("claude-opus-5-6", "claude-opus-5-5", "gpt-6.3-astra"):
+            if mid in (models or {}) and mid not in listed and "medium" in models[mid]["efforts"]:
+                candidates.append(("premium", models[mid], "medium"))
+    for role, model, effort in candidates:
+        mid = model["id"]
+        if not fresh_model_allowed(it, mid):
+            continue
+        # Keep specialist escalation slots protected. Ordinary work may use
+        # a capable fallback after the preferred options are exhausted.
+        if role == "fallback":
+            if place_rating(it) or it["profile"] in {"secure", "secure-pinned"}:
+                continue
+            if mid not in CLAUDE_OPUS | {"claude-sonnet", "gpt-6.3-astra"}:
+                continue
+            if it.get("override") and (mid not in CLAUDE_OPUS or mid == it["override"][0]["id"]):
+                continue
+        if mid in CLAUDE_OPUS and not effort_at_least(effort, "medium"):
+            effort = "medium"
+        if mid == "grok-4.7" and it["tier"] == "high" and not effort_at_least(effort, "high"):
+            effort = "high"
+        slots.append((role, model, effort))
+    # The same UI and art profiles serve bounded MED implementation and
+    # HIGH art direction. Preserve explicit overrides and stable table order.
+    if it["tier"] == "high" and it["profile"] in {"ui", "art", "design"}:
+        slots.sort(key=lambda slot: slot[0] != "override" and slot[1]["id"] not in CLAUDE_OPUS)
+
+    def preference(slot):
+        role, model, floor = slot
+        actual = fixed_effort_for(model["id"], it, floor) if for_agent else None
+        rank = fit(it, (role, model, actual or floor)) if for_agent else ()
+        # Luna has lower input and output prices than GLM on the shared Go route.
+        prefer_luna = for_agent and model["id"] == "glm-5.3" and "gpt-6-luna" in (agent_models or {})
+        return (rank, role != "override" and excess_cost(it, model["id"], actual or floor),
+                role == "fallback", prefer_luna)
+
+    return sorted(slots, key=preference)
 
 
 def effective_needs(it):
@@ -711,9 +824,6 @@ def parse_run(it):
             it["run_errors"].append("security override requires an approved model at its profile effort floor")
     if it["override"] and not fresh_model_allowed(it, it["override"][0]["id"]):
         it["run_errors"].append("Model: override is forbidden for this tier or effective Needs")
-    if it["tier"] == "low" and it["override"] and not low_model_effort_ok(
-            it["override"][0]["id"], it["override"][1], it):
-        it["run_errors"].append("LOW Model: override exceeds the approved economical model/effort ceiling")
     if not it["why"]:
         it["run_errors"].append("Run: needs a Why: clause")
     # Every recommended model must be able to do the work: a text-only model never gets vision work.
@@ -759,6 +869,39 @@ def parse_models(raw):
     return {m["id"]: m for m in found}
 
 agent_models = parse_models(os.environ.get("TRIPVENTORY_MODELS"))
+# A per-invocation exclusion can only reduce the authorized pool. Do not
+# mutate route declarations or treat an exhausted pool as unfiltered.
+unavailable = set()
+if "TRIPVENTORY_UNAVAILABLE_MODELS" in os.environ:
+    for label in os.environ["TRIPVENTORY_UNAVAILABLE_MODELS"].split(","):
+        mid = claim_label("model", label.strip())
+        if mid not in (models or {}):
+            print("Invalid TRIPVENTORY_UNAVAILABLE_MODELS entry.", file=sys.stderr)
+            sys.exit(2)
+        unavailable.add(mid)
+
+# Only an explicitly verified mapping may associate a client quota with
+# executors. A quota observation can remove options, never authorize new ones.
+codex_pool = os.environ.get("TRIPVENTORY_CODEX_POOL")
+if codex_pool is not None:
+    pool_ids = {claim_label("model", label.strip()) for label in codex_pool.split(",")}
+    if not all(mid in (models or {}) and mid.startswith("gpt-") for mid in pool_ids):
+        print("Invalid TRIPVENTORY_CODEX_POOL.", file=sys.stderr)
+        sys.exit(2)
+    operation = sys.argv[1] if len(sys.argv) > 1 else ""
+    if (operation in {"--next", "--run-model", "--claim-metadata", "--wave"}
+            or (operation == "--claimable" and len(sys.argv) == 3)):
+        probe = os.path.join(os.environ["TRIPVENTORY_BACKLOG_SCRIPT_ROOT"], "scripts/next-quota.py")
+        try:
+            quota = subprocess.run([sys.executable, "-I", probe], capture_output=True, text=True,
+                                   timeout=12, check=True).stdout.strip()
+        except (OSError, subprocess.SubprocessError):
+            quota = "unknown"
+        if quota == "exhausted":
+            unavailable.update(pool_ids)
+            print("Codex pool exhausted. Excluding its declared executors.", file=sys.stderr)
+        elif quota != "remaining":
+            print("Codex quota unknown. Verify availability in the native client.", file=sys.stderr)
 
 def configured_model(key):
     raw = os.environ.get(key)
@@ -803,7 +946,7 @@ def routed_slot(it):
     if not route_enabled:
         return None, "research" if native_exa_route and "web-research" in effective_needs(it) else "base"
     needs = set(effective_needs(it))
-    eligible = {model["id"] for _, model, _ in fresh_model_slots(it)}
+    eligible = {model["id"] for _, model, _ in fresh_model_slots(it)} - unavailable
     # Respect an eligible, actually launchable ticket override first. Reuse the
     # same route/capability checks for text, known URLs and discovery; no queries
     # or additional model call are needed to select the model.
@@ -858,8 +1001,34 @@ def caps_for(it):
         return agent_caps
     return slot_caps(*routed_slot(it))
 
+# Native Bash effort is specific to the active Claude executor. A pooled
+# launch declaration must never override that executor's actual setting.
+native_effort = os.environ.get("CLAUDE_EFFORT") if os.environ.get("CLAUDECODE") == "1" else None
+if native_effort not in {"low", "medium", "high", "xhigh", "max"}:
+    native_effort = None
+current_model = configured_model("TRIPVENTORY_CLAIM_MODEL")
+if len(agent_models or {}) == 1:
+    current_model = next(iter(agent_models))
+elif not current_model and native_effort:
+    candidates = [mid for mid in agent_models or {} if mid.startswith("claude-")]
+    if len(candidates) == 1:
+        current_model = candidates[0]
+native_model = current_model if native_effort and (current_model or "").startswith("claude-") else None
+client = claim_label("agent", os.environ.get("TRIPVENTORY_CLAIM_AGENT", ""))
+default_control = "unknown"
+if client == "grok-build":
+    default_control = "fixed"
+elif native_model or current_model in CLAUDE_OPUS:
+    default_control = "adjustable"
+effort_control = os.environ.get("TRIPVENTORY_EFFORT_CONTROL", default_control)
+if effort_control not in {"fixed", "adjustable", "unknown"}:
+    print("Invalid TRIPVENTORY_EFFORT_CONTROL.", file=sys.stderr)
+    sys.exit(2)
+
 raw_fixed_effort = os.environ.get("TRIPVENTORY_FIXED_EFFORT")
 fixed_effort_model = configured_model("TRIPVENTORY_FIXED_EFFORT_MODEL")
+if native_model and len(agent_models or {}) == 1 and native_model in agent_models:
+    raw_fixed_effort = native_effort
 fixed_effort = claim_label("reasoning_effort", raw_fixed_effort) if raw_fixed_effort is not None else None
 if raw_fixed_effort is not None and (not agent_models or
         not any(fixed_effort in m["efforts"] for m in agent_models.values())):
@@ -881,6 +1050,8 @@ def local_policy_slot_ok(it, model_id, effort):
 
 
 def fixed_effort_for(model_id, it, floor):
+    if native_model and model_id == native_model:
+        return native_effort
     # The fixed tier effort (HIGH Neon or GLM) wins. It must still satisfy
     # the normalized ticket floor. Helium development is High by default
     # on every route; a stronger explicit recommendation remains binding.
@@ -903,20 +1074,57 @@ def caps_ok(it):
 
 def agent_slot(it):
     # The first recommendation the agent can launch: override, then primary, then economical.
-    # The stronger fallback is for escalating a ticket that is already claimed, never for a fresh claim.
-    for role, model, effort in fresh_model_slots(it):
+    # Check each executor separately even if the client exposes pooled capabilities.
+    for role, model, effort in fresh_model_slots(it, for_agent=True):
+        if model["id"] in unavailable:
+            continue
+        if any(not model.get(need) for need in set(effective_needs(it)) & set(MODEL_NEEDS)):
+            continue
         if (agent_models and model["id"] in agent_models
                 and (not route_enabled or model["id"] == routed_model(it))):
             chosen_effort = fixed_effort_for(model["id"], it, effort)
             if not local_policy_slot_ok(it, model["id"], chosen_effort or effort):
                 continue
             if chosen_effort is not None:
-                if (chosen_effort not in model["efforts"] or not effort_at_least(chosen_effort, effort)
-                        or (it["tier"] == "low" and not low_model_effort_ok(model["id"], chosen_effort, it))):
+                if chosen_effort not in model["efforts"] or not effort_at_least(chosen_effort, effort):
                     continue
-                return role, model, chosen_effort
+                effort = chosen_effort
+            if role == "economical" and excess_cost(it, model["id"], effort):
+                role = "premium"
             return role, model, effort
     return None
+
+def effort_request(it, mid, actual, floor):
+    title = models[mid]["name"]
+    if effort_control != "adjustable":
+        return (f"EFFORT_{effort_control.upper()} {it['id']} {mid} {actual} -> {floor}. "
+                "Check available controls and select another eligible executor or compatible task.")
+    return (f"EFFORT_REQUIRED {it['id']} {mid} {actual} -> {floor}. "
+            f"Please switch {title} from {actual} to {floor} in the native picker, "
+            f"then reply 'continue' in this chat to resume {it['id']}. "
+            "Recheck the live effort and ticket availability before claiming.")
+
+
+def effort_hint(it):
+    # A suggestion never grants a slot. Only offer it to a single direct
+    # executor when effort is the remaining mismatch, never a pinned route.
+    remaining = set(agent_models or {}) - unavailable
+    if (effort_control == "fixed" or len(remaining) != 1
+            or route_enabled or local_model_policy or rating_wave(it) or not profile_ok(it)):
+        return None
+    mid = next(iter(remaining))
+    if not set(effective_needs(it)) <= (agent_caps or set()):
+        return None
+    floors = [floor for _, model, floor in fresh_model_slots(it)
+              if model["id"] == mid and floor in EFFORT_RANK
+              and all(model.get(need) for need in set(effective_needs(it)) & set(MODEL_NEEDS))]
+    if floors:
+        floor = min(floors, key=EFFORT_RANK.get)
+        actual = fixed_effort_for(mid, it, floor)
+        if actual in EFFORT_RANK and not effort_at_least(actual, floor):
+            return effort_request(it, mid, actual, floor)
+    return None
+
 
 def model_ok(it):
     if rating_wave(it):
@@ -968,6 +1176,11 @@ def native_exa_proof_ok(it, model, effort):
 
 def claim_gate(it, claim_model, claim_effort):
     """Why this run may not claim a profiled ticket, or None. Legacy tickets without Run: keep explicit claims."""
+    if native_effort and claim_model.startswith("claude-") and claim_effort != native_effort:
+        hint = effort_hint(it) if native_model == claim_model else None
+        return "declared effort differs from live CLAUDE_EFFORT. " + (hint or "Refresh the executor before claim")
+    if claim_model in unavailable:
+        return "model unavailable in this session"
     if rating_wave(it):
         if not rating_wave_run(claim_model, claim_effort):
             return "owner-approved rating follow-up requires exactly GPT-6.3 Astra Medium"
@@ -988,8 +1201,8 @@ def claim_gate(it, claim_model, claim_effort):
             return "Helium development claims require at least high effort"
         if place_rating_lane(it):
             return "editorial place rating requires place-rating profile"
-        if it["tier"] == "low" and not low_model_effort_ok(claim_model, claim_effort, it):
-            return "explicit LOW claims require a known approved economical model and effort"
+        if it["tier"] == "low" and claim_effort not in (models or {}).get(claim_model, {}).get("efforts", ()):
+            return "explicit LOW claims require a known model and supported effort"
         return None
     if not profile_ok(it):
         return "invalid or unavailable Run: profile"
@@ -1019,9 +1232,10 @@ def claim_gate(it, claim_model, claim_effort):
     if required_effort is not None and claim_effort != required_effort:
         return "claim effort differs from TRIPVENTORY_FIXED_EFFORT"
     if not any(effort_at_least(claim_effort, e) for _, e in slots):
-        return f"effort {claim_effort} is below the recommended {slot_floor}"
-    if it["tier"] == "low" and not low_model_effort_ok(claim_model, claim_effort, it):
-        return "LOW claim exceeds the approved economical model/effort ceiling"
+        problem = f"effort {claim_effort} is below the recommended {slot_floor}"
+        if not route_enabled and not local_model_policy and "fixed" not in (claim_effort, slot_floor):
+            problem += ". " + effort_request(it, claim_model, claim_effort, slot_floor)
+        return problem
     return None
 
 def profile_ok(it):
@@ -1044,28 +1258,18 @@ def run_summary(it):
 def run_expansion(it):
     if not it["profile"]:
         return "*(Run: none declared; automatic dispatch skips this ticket. See docs/agent/MODEL_GUIDE.md.)*"
-    p = (profiles or {}).get(it["profile"])
-    primary = it["model"] or (p["primary"] if p else "see docs/agent/MODEL_GUIDE.md")
-    if it.get("override") and it["override"][0]["id"] == "gemini-helium":
-        model, effort = it["override"]
-        primary = f"{model['name']} {helium_effort_floor(it, model['id'], effort)}"
     if rating_wave(it):
         text = f"*(Run: {it['profile']} → GPT-6.3 Astra · medium; owner-approved exact slot, no fallback"
-    elif it["tier"] in {"low", "high"}:
-        # HIGH can promote a fallback and raise its effort. Display the same slots as --run-model.
-        allowed = [f"{m['name']} · {effort}" for _, m, effort in fresh_model_slots(it)]
+    else:
+        # Report the same ordered options used by --run-model on every tier.
+        slots = fresh_model_slots(it)
+        allowed = [f"{m['name']} · {effort}" for _, m, effort in slots if m["id"] not in unavailable]
         text = f"*(Run: {it['profile']} → " + ("; ".join(allowed) or "no eligible model under the active policy")
         for role, m, effort in model_slots(it):
-            if role == "fallback":
+            if (role == "fallback" and (role, m, effort) not in slots
+                    and fresh_model_allowed(it, m["id"]) and m["id"] not in unavailable):
                 text += f"; stronger fallback after claim only: {m['name']} · {effort}"
-    else:
-        text = f"*(Run: {it['profile']} → {primary}"
-        if p:
-            text += f"; economical: {p['economical']}; stronger fallback: {p['fallback']}"
     text += f"; needs: {', '.join(effective_needs(it)) or 'none'}"
-    if it["tier"] == "med" and any(not fresh_model_allowed(it, model["id"]) for role, model, _ in model_slots(it) if role != "fallback"):
-        allowed = ", ".join(f"{m['id']} {e}" for _, m, e in fresh_model_slots(it))
-        text += f"; eligible fresh slots after tier/needs restrictions: {allowed or 'none'}"
     if agent_models:
         slot = agent_slot(it)
         text += f"; this agent runs: {slot[1]['name']} · {slot[2]} ({slot[0]})" if slot else \
@@ -1272,11 +1476,16 @@ def closed_branch(line):
         return None
     branch, sha = match.groups()
     try:
-        result = subprocess.run(["gh", "api", "--paginate", "-X", "GET",
+        import shutil
+        command = ["gh", "api", "--paginate", "-X", "GET",
             "repos/mkordas/tripventory/pulls", "-f", "state=closed",
             "-f", f"head=mkordas:{branch}", "-F", "per_page=100",
             "--jq", '.[] | select(.state == "closed") | '
-            '[.base.ref, .head.ref, .head.sha, .head.repo.full_name, .base.repo.full_name, (if .merged_at then "merged" else "closed" end)] | @tsv'],
+            '[.base.ref, .head.ref, .head.sha, .head.repo.full_name, .base.repo.full_name, (if .merged_at then "merged" else "closed" end)] | @tsv']
+        if not shutil.which("gh"):
+            command = [sys.executable, "-I", os.path.join(os.environ["TRIPVENTORY_BACKLOG_SCRIPT_ROOT"],
+                                                          "scripts/next-github.py"), "closed", branch]
+        result = subprocess.run(command,
             capture_output=True, text=True, timeout=max(0.1, merged_lookup_deadline - time.monotonic()), check=True)
         exact = []
         for row in result.stdout.splitlines():
@@ -1370,15 +1579,44 @@ def descendants(tid):
 def priority_key(it):
     return (bool(sprint_focus and it["id"] not in sprint_focus), it["priority"], -len(descendants(it["id"])), items.index(it))
 
-def dispatchable_items(tier=""):
+def dispatchable_items(tier="", *, check_model=True, check_caps=True):
     # Automatic selection needs a declared, valid execution profile and the agent's capabilities.
     return [it for it in ready_items(tier)
             if lanes_available(it["lanes"], busy_lanes)
-            and profile_ok(it) and caps_ok(it) and model_ok(it)
+            and profile_ok(it) and (not check_caps or caps_ok(it)) and (not check_model or model_ok(it))
             and it["id"] != os.environ.get("TRIPVENTORY_SKIP_LOCAL_TICKET")
             and it["id"] not in set(filter(None, os.environ.get("TRIPVENTORY_SKIP_LOCAL_TICKETS", "").split(",")))
             and not (os.environ.get("TRIPVENTORY_DEFER_RESEARCH") == "1"
                      and "web-research" in effective_needs(it))]
+
+def report_fit(tier, runnable, selected=None):
+    """Count distinct open tickets per recommendation, without assuming other quotas."""
+    if not agent_models:
+        return
+    counts = {}
+    alternatives = set()
+    for it in dispatchable_items(tier, check_model=False, check_caps=False):
+        for role, model, _ in fresh_model_slots(it):
+            mid = model["id"]
+            if not recommended(it, role, mid):
+                continue
+            counts.setdefault(mid, set()).add(it["id"])
+            if it is selected:
+                alternatives.add(mid)
+    details = ", ".join(f"{mid}={len(ids)}" for mid, ids in
+                        sorted(counts.items(), key=lambda pair: (-len(pair[1]), pair[0])))
+    if selected:
+        slot = agent_slot(selected)
+        mid = slot[1]["id"]
+        warn_cost(selected, mid, slot[2])
+        if fit(selected, slot)[0]:
+            print(f"FIT_WARNING {selected['id']} using {mid}. No runnable first choice left. "
+                  f"Preferred: {', '.join(sorted(alternatives)) or 'none'}. Continuing.", file=sys.stderr)
+    first = sum(not fit(it, agent_slot(it))[0] for it in runnable)
+    print(f"RECOMMENDED {tier} runnable={len(runnable)} first={first} other={len(runnable)-first}. "
+          f"Profile counts (before claim, shared tickets count for each model, "
+          f"before capability/quota/effort checks): {details or 'none'}", file=sys.stderr)
+
 
 def explain_tier(tier, output=sys.stderr, compact=False):
     """Explain the same selection snapshot without another GitHub query or a claim."""
@@ -1425,7 +1663,7 @@ def explain_tier(tier, output=sys.stderr, compact=False):
         ), file=output)
     if fixed_effort:
         print(f"Pinned effort: {fixed_effort_model or 'all declared models'} {fixed_effort}", file=output)
-    print("Requirements below use the ticket's effective profile and override; stronger fallback is not a fresh-claim option.", file=output)
+    print("Requirements below use the ticket's effective profile and override; only listed fresh slots may start a ticket.", file=output)
     reason_groups = {}
     dependency_blockers = {}
     for it in sorted(pending, key=lambda x: (x["status"] != "PLANNED", priority_key(x))):
@@ -1493,7 +1731,8 @@ def explain_tier(tier, output=sys.stderr, compact=False):
         eligible = [f"{m['id']} {effort} ({role})"
                     for role, m, effort in fresh_model_slots(it)]
         fallback = [f"{m['id']} {effort}"
-                    for role, m, effort in model_slots(it) if role == "fallback"]
+                    for role, m, effort in model_slots(it) if role == "fallback"
+                    and fresh_model_allowed(it, m["id"]) and (role, m, effort) not in fresh_model_slots(it)]
         print("  Fresh-claim models (minimum effort): " + (csv_names(eligible) if eligible else "not specified"), file=output)
         if fallback:
             print("  Escalation only: " + csv_names(fallback), file=output)
@@ -1560,7 +1799,7 @@ def doctor():
             errors.append(f'{it["id"]}: {problem}')
         if it["status"] == "PLANNED" and it["tier"] == "low":
             if it["profile"] and not it["run_errors"] and not fresh_model_slots(it):
-                errors.append(f'{it["id"]}: LOW requires an approved economical fresh-claim model/effort; re-tier or choose a bounded LOW profile')
+                errors.append(f'{it["id"]}: LOW requires an eligible fresh-claim model/effort; re-tier or choose a bounded LOW profile')
             glm_efforts = [effort for role, model, effort in model_slots(it)
                            if role != "fallback" and model["id"] == "glm-5.3"]
             if glm_efforts and all(EFFORT_RANK.get(effort, 99) > EFFORT_RANK["medium"] for effort in glm_efforts):
@@ -1741,6 +1980,9 @@ elif cmd == "--claim-metadata":
                 sys.stderr.write(f"Unsupported public claim label: {key}.\n")
                 sys.exit(2)
         metadata[key] = value
+    if (native_effort and metadata["model"].startswith("claude-")
+            and metadata["reasoning_effort"] == "unknown" and not os.environ.get("TRIPVENTORY_CLAIM_REASONING_EFFORT")):
+        metadata["reasoning_effort"] = native_effort
     if agent_models and metadata["model"] != "unknown" and metadata["model"] not in agent_models:
         # The dispatch declaration and the published provenance must describe the same run.
         sys.stderr.write("TRIPVENTORY_CLAIM_MODEL is not one of TRIPVENTORY_MODELS.\n")
@@ -1750,6 +1992,7 @@ elif cmd == "--claim-metadata":
         # Same exit as an unavailable ticket: this agent must not claim it, and nothing was written.
         sys.stderr.write(f"{tid}: {problem}; claim refused.\n")
         sys.exit(4)
+    warn_cost(by_id[tid], metadata["model"], metadata["reasoning_effort"])
     from uuid import uuid4
     metadata["session_id"] = "tv-claim-" + uuid4().hex
     print("## Claim metadata")
@@ -1781,6 +2024,9 @@ elif cmd == "--claimable":
         sys.stderr.write(f"{tid} needs {', '.join(missing)}; this agent's TRIPVENTORY_CAPS cannot complete it.\n")
         sys.exit(4)
     if not model_ok(by_id[tid]):
+        if hint := effort_hint(by_id[tid]):
+            print(hint, file=sys.stderr)
+            sys.exit(4)
         sys.stderr.write(f"{tid} recommends none of TRIPVENTORY_MODELS at the declared effort for a fresh claim; see its Run: line.\n")
         sys.exit(4)
 elif cmd == "--run-route":
@@ -1800,8 +2046,12 @@ elif cmd == "--run-model":
         sys.stderr.write(f"{tid}: unavailable capabilities: {', '.join(missing) or 'local route policy'}.\n")
         sys.exit(4)
     if by_id[tid]["run_errors"] or not by_id[tid]["profile"] or slot is None:
+        if hint := effort_hint(by_id[tid]):
+            print(hint, file=sys.stderr)
+            sys.exit(4)
         sys.stderr.write(f"{tid} recommends none of TRIPVENTORY_MODELS at the declared effort.\n")
         sys.exit(4)
+    warn_cost(by_id[tid], slot[1]["id"], slot[2])
     print(f"{slot[1]['id']} {slot[2]}")
 elif cmd == "--check-env":
     pass  # Module-level parsing already rejected a malformed TRIPVENTORY_CAPS or TRIPVENTORY_MODELS.
@@ -1810,10 +2060,20 @@ elif cmd == "--next":
     tier = args[1] if len(args) > 1 else "med"
     rdy = dispatchable_items(tier)
     if not rdy:
+        report_fit(tier, rdy)
+        for candidate in sorted(dispatchable_items(tier, check_model=False), key=priority_key):
+            if hint := effort_hint(candidate):
+                print(hint, file=sys.stderr)
+                sys.exit(1)
         sys.stderr.write(f"No ready unclaimed tickets{f' for {tier}' if tier else ''}.\n")
         explain_tier(tier, compact=True)
         sys.exit(1)
-    print_item(min(rdy, key=priority_key))
+    def next_key(it):
+        return (fit(it, agent_slot(it)) if agent_models else (), priority_key(it))
+
+    selected = min(rdy, key=next_key)
+    report_fit(tier, rdy, selected)
+    print_item(selected)
 elif cmd == "--explain-tier":
     require_profile_guide()
     explain_tier(args[1] if len(args) > 1 else "med", output=sys.stdout)
