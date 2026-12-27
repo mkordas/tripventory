@@ -198,14 +198,40 @@ def safe_claim_transport(args):
     return result.returncode
 
 
+def direct_runtime(env):
+    """Bind live effort to the current executor, never the entire pool."""
+    pool = env.get("TRIPVENTORY_MODELS")
+    model = env.get("TRIPVENTORY_CLAIM_MODEL")
+    if pool is not None:
+        if "," in pool or not pool:
+            return  # The dispatcher checks the live executor within a pool.
+        model = pool
+    if not model or not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9 ._-]{0,127}", model):
+        return
+    env["TRIPVENTORY_MODELS"] = model
+    effort = env.get("TRIPVENTORY_CLAIM_REASONING_EFFORT")
+    if pool and env.get("TRIPVENTORY_CLAIM_MODEL") != model:
+        effort = None
+    if env.get("CLAUDECODE") == "1" and model.lower().startswith("claude"):
+        native = env.get("CLAUDE_EFFORT")
+        if native in {"low", "medium", "high", "xhigh", "max"}:
+            effort = native
+    if model == "composer-2.5":
+        effort = "fixed"
+    if effort and effort != "unknown":
+        env["TRIPVENTORY_FIXED_EFFORT"] = effort
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     source = parser.add_mutually_exclusive_group(required=True)
-    source.add_argument("--next", choices=("low", "med", "high"))
+    source.add_argument("--next", choices=("low", "med", "medium", "high"))
     source.add_argument("--ticket", metavar="TV-N")
     source.add_argument("--validate-claim-origin", action="store_true", help=argparse.SUPPRESS)
     source.add_argument("--safe-claim-transport", nargs=argparse.REMAINDER, help=argparse.SUPPRESS)
     args = parser.parse_args()
+    if args.next == "medium":
+        args.next = "med"
     if args.validate_claim_origin:
         if canonical_origin(ROOT) and canonical_origin(ROOT, push=True):
             return 0
@@ -217,6 +243,7 @@ def main():
         parser.error("expected a TV-N ticket")
     env = os.environ.copy()
     if args.next:
+        direct_runtime(env)
         if not env.get("TRIPVENTORY_MODELS"):
             print("Declare TRIPVENTORY_MODELS with the actual Claim ID(s) before automatic selection; "
                   "use --ticket for read-only inspection.", file=sys.stderr)
