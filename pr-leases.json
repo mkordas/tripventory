@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:1097": {
+      "owner": "dot-d1738-mobile-wrapped-recovery",
+      "expectedHead": "c4dc58bf3ab7781af9221facf27343d4ac2e2ea8",
+      "baseHead": "f6810e7f903db758cf60e89588e717e30bcaee89",
+      "leaseUntil": "2026-12-27T16:42:42.206Z"
+    }
+  }
 }
