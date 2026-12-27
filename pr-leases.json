@@ -1,11 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:1140": {
-      "owner": "dot-a2115-1140-failure-diagnostics",
-      "expectedHead": "50cd0b9bd451e6dc6290a2c6c6b6e0d1d27497e0",
-      "baseHead": "2d4f0439bcc64aa91f109856977d6d09ea702000",
-      "leaseUntil": "2026-12-27T20:21:17.759Z"
-    }
-  }
+  "leases": {}
 }
