@@ -458,13 +458,17 @@ ATTRACTION_NAVIGATION = re.compile(
     r"\b(?:skip to (?:main )?content|sign in|log in|book now|contact us|site map)\b", re.I)
 
 
-def attraction_batch(lanes):
+def attraction_batch(lanes, *, ticket=None):
     batches = [m[1] for lane in lanes
                if (m := re.fullmatch(r"data/ratings/(attractions-\d+)", lane))]
     if len(batches) > 1:
-        raise ValueError("Ambiguous attraction batch")
+        # Only the explicitly assigned follow-up wave may span more than
+        # one frozen attraction batch. Ordinary multi-batch ambiguity fails.
+        if (not re.fullmatch(r"TV-12(?:7[1-9]|8[0-2])", ticket or "")
+                or len(set(batches)) != len(batches) or len(batches) > 6):
+            raise ValueError("Ambiguous attraction batch")
+        return tuple(sorted(batches))
     return batches[0] if batches else None
-
 
 def attraction_sample(batch, root):
     """Bound a stable ID to its public display name, qualified only if needed."""
@@ -477,11 +481,18 @@ def attraction_sample(batch, root):
             raise ValueError("Expected a regular public catalogue file")
         return path.read_text(encoding="utf-8").splitlines()
 
-    keys = set()
+    assigned = {batch} if isinstance(batch, str) else set(batch)
+    key_owners = {}
+    owners = set()
     for line in rows(directory / "ratings/manifest.tsv"):
         owner, _, key = line.partition("\t")
-        if owner == batch:
-            keys.add(key)
+        if owner in assigned:
+            if key in key_owners:
+                raise ValueError("Duplicate assigned attraction ID")
+            key_owners[key] = owner
+            owners.add(owner)
+    if owners != assigned:
+        raise ValueError("Missing assigned attraction batch")
     names = {}
     by_name = {}
     for line in rows(directory / "shortlist.tsv"):
@@ -499,10 +510,10 @@ def attraction_sample(batch, root):
         names[key] = (name, country_codes)
         by_name.setdefault(ordered_tokens(name), []).append(key)
 
-    sample = {}
+    by_batch = {owner: {} for owner in sorted(assigned)}
     countries = None
     for key, (name, code) in names.items():
-        if key not in keys:
+        if key not in key_owners:
             continue
         country = ""
         conflicts = ()
@@ -534,9 +545,28 @@ def attraction_sample(batch, root):
             conflicts = tuple(sorted({countries[other] for other in other_codes}))
             if not conflicts:
                 continue
-        sample[key] = (name, country, conflicts)
-        if len(sample) == 100:
+        group = by_batch[key_owners[key]]
+        if len(group) < 100:
+            group[key] = (name, country, conflicts)
+        if len(assigned) == 1 and len(group) == 100:
             break
+    # Stable round-robin over explicit assigned batches: one large batch
+    # cannot consume the complete public sample before the other batches.
+    if any(not group for group in by_batch.values()):
+        raise ValueError("Insufficient public attraction names in an assigned batch")
+    sample = {}
+    entries = [iter(group.items()) for group in by_batch.values()]
+    while entries and len(sample) < 100:
+        remaining = []
+        for entry in entries:
+            pair = next(entry, None)
+            if pair is not None:
+                key, value = pair
+                sample[key] = value
+                remaining.append(entry)
+                if len(sample) == 100:
+                    break
+        entries = remaining
     if len(sample) < 3:
         raise ValueError("Insufficient public attraction names")
     return sample
@@ -552,7 +582,9 @@ def attraction_context(packet, root):
             part = part.strip()
             if part.lower().startswith("lanes:"):
                 lanes.extend(lane.strip().lower() for lane in part[6:].split(","))
-    return attraction_sample(attraction_batch(lanes), root)
+    heading = (packet.splitlines() or [""])[0]
+    ticket = re.match(r"^### (TV-\d+) - ", heading)
+    return attraction_sample(attraction_batch(lanes, ticket=ticket[1] if ticket else None), root)
 
 
 def attraction_prompt(sample):

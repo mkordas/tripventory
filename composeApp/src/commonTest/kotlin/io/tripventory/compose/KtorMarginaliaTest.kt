@@ -10,6 +10,10 @@ import io.ktor.serialization.kotlinx.json.json
 import io.tripventory.shared.api.MarginaliaAvailability
 import io.tripventory.shared.domain.wrapped.WrappedRange
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.async
+import kotlin.test.assertIs
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -45,5 +49,43 @@ class KtorMarginaliaTest {
         } finally {
             http.close()
         }
+    }
+
+    @Test fun ownerBoundRequestCannotUseAnotherAccountAfterTokenLookup() = runTest {
+        var subject = "account-a"
+        val entered = CompletableDeferred<Unit>()
+        val proceed = CompletableDeferred<Unit>()
+        val provider = object : GoogleAuthProvider {
+            override fun currentAccountOrNull() = GoogleAccount(subject, null, null)
+            override suspend fun restoreSession() = currentAccountOrNull()
+            override suspend fun signIn(languageTag: String) = currentAccountOrNull()
+            override suspend fun signOut() = Unit
+            override suspend fun accessTokenOrNull(): String {
+                entered.complete(Unit)
+                proceed.await()
+                return "token-$subject"
+            }
+        }
+        var requests = 0
+        val http = HttpClient(MockEngine {
+            requests++
+            respond("""{}""", headers = headersOf(HttpHeaders.ContentType, "application/json"))
+        }) { expectSuccess = true; install(ContentNegotiation) { json() } }
+        try {
+            val api = KtorTravelDataApi(http, "https://api.example.test", provider)
+            val read = async { runCatching { api.marginaliaForAccount("account-a") } }
+            entered.await()
+            subject = "account-b"
+            proceed.complete(Unit)
+            assertIs<CancellationException>(read.await().exceptionOrNull())
+            assertEquals(0, requests)
+            subject = "account-a"
+            val previous = OfflineMode.disconnected.value
+            try {
+                OfflineMode.disconnected.value = true
+                assertIs<kotlinx.io.IOException>(runCatching { api.marginaliaForAccount("account-a") }.exceptionOrNull())
+                assertEquals(0, requests)
+            } finally { OfflineMode.disconnected.value = previous }
+        } finally { http.close() }
     }
 }

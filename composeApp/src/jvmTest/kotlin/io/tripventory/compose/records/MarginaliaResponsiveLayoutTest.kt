@@ -1,0 +1,141 @@
+package io.tripventory.compose.records
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.ImageComposeScene
+import androidx.compose.ui.InternalComposeUiApi
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.PointerType
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.clearSkikoComposeImplementation
+import androidx.compose.ui.platform.registerSkikoComposeImplementation
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
+import io.tripventory.compose.LocalUiStrings
+import io.tripventory.compose.TripventoryTheme
+import io.tripventory.compose.UiLanguages
+import io.tripventory.compose.UiStrings
+import io.tripventory.shared.marginalia.EvidenceKind
+import io.tripventory.shared.marginalia.MarginEvidence
+import io.tripventory.shared.marginalia.MarginFact
+import io.tripventory.shared.marginalia.MarginGroup
+import kotlin.math.abs
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+@OptIn(ExperimentalComposeUiApi::class, InternalComposeUiApi::class)
+class MarginaliaResponsiveLayoutTest {
+    @BeforeTest fun registerDrawingBackend() = registerSkikoComposeImplementation()
+    @AfterTest fun clearDrawingBackend() = clearSkikoComposeImplementation()
+
+    private val strings = UiStrings(UiLanguages.fromTag("de"))
+    private val notes = listOf(
+        MarginNoteUi(MarginFact("CLOCK_SHIFT", MarginGroup.TIME, emptyMap(), listOf(MarginEvidence(EvidenceKind.FLIGHT, "flight"))),
+            "12,0 h", "Du hast deine Uhr um 12 Stunden verstellt, Flug für Flug.",
+            listOf("Berechnet aus zwei Flügen mit bekannten Zeiten.")),
+        MarginNoteUi(MarginFact("EARTH_LAPS", MarginGroup.DISTANCE, emptyMap(), listOf(MarginEvidence(EvidenceKind.FLIGHT, "flight"))),
+            "0,5×", "Du bist 20.557 km geflogen: ein halber Erdumfang.", emptyList()),
+    )
+
+    @Test fun desktopNotesShareOneRowAndDoubleTextOnPhoneStacksThem() {
+        for ((width, fontScale) in listOf(1000 to 1f, 360 to 2f, 1000 to 2f)) {
+            val height = 844
+            val density = Density(1f, fontScale)
+            val scene = ImageComposeScene(width = width, height = height, density = density) {
+                TripventoryTheme {
+                    CompositionLocalProvider(LocalDensity provides density, LocalUiStrings provides strings) {
+                        Box(Modifier.fillMaxWidth().padding(16.dp)) {
+                            MarginNotePair(notes, strings, { _, _ -> }, {})
+                        }
+                    }
+                }
+            }
+            try {
+                scene.render(0L).close()
+                scene.render(32_000_000L).close()
+                val nodes = scene.nodes()
+                val first = nodes.tag("marginalia-note-CLOCK_SHIFT").boundsInRoot
+                val second = nodes.tag("marginalia-note-EARTH_LAPS").boundsInRoot
+                if (fontScale == 1f) {
+                    assertTrue(abs(first.top - second.top) <= 1f && first.right + 7f <= second.left)
+                    assertTrue(abs(first.width - second.width) <= 1f && abs(first.height - second.height) <= 1f)
+                } else {
+                    assertTrue(first.bottom + 7f <= second.top && abs(first.width - second.width) <= 1f)
+                }
+                for (id in listOf("CLOCK_SHIFT", "EARTH_LAPS")) {
+                    nodes.tag("marginalia-evidence-$id").assertTouchFits(width, height)
+                    nodes.tag("marginalia-share-$id").assertTouchFits(width, height)
+                }
+                nodes.assertTextFits()
+            } finally { scene.close() }
+        }
+    }
+
+    @Test fun shareSaveAndCloseAreDistinctUsableTargetsAtNormalAndDoubleText() {
+        for ((width, fontScale) in listOf(480 to 1f, 360 to 2f)) {
+            val density = Density(1f, fontScale)
+            val actions = mutableListOf<String>()
+            val scene = ImageComposeScene(width = width, height = 400, density = density) {
+                TripventoryTheme {
+                    CompositionLocalProvider(LocalDensity provides density, LocalUiStrings provides strings) {
+                        Box(Modifier.fillMaxWidth().padding(20.dp)) {
+                            MarginaliaExportControls(strings, true, { actions += "share" }, { actions += "save" }) { actions += "close" }
+                        }
+                    }
+                }
+            }
+            try {
+                scene.render(0L).close()
+                scene.render(32_000_000L).close()
+                val nodes = scene.nodes()
+                val share = nodes.tag("marginalia-export-share")
+                val save = nodes.tag("marginalia-export-save")
+                val close = nodes.tag("marginalia-close")
+                assertTrue(abs(share.boundsInRoot.width - save.boundsInRoot.width) <= 1f)
+                if (fontScale == 1f) {
+                    assertTrue(abs(share.boundsInRoot.top - save.boundsInRoot.top) <= 1f &&
+                        abs(share.boundsInRoot.height - save.boundsInRoot.height) <= 1f &&
+                        share.boundsInRoot.right + 7f <= save.boundsInRoot.left)
+                } else assertTrue(share.boundsInRoot.bottom + 7f <= save.boundsInRoot.top)
+                for (node in listOf(share, save, close)) {
+                    node.assertTouchFits(width, 400)
+                    scene.sendPointerEvent(PointerEventType.Press, node.boundsInRoot.center, type = PointerType.Touch)
+                    scene.sendPointerEvent(PointerEventType.Release, node.boundsInRoot.center, type = PointerType.Touch)
+                }
+                scene.render(64_000_000L).close()
+                assertEquals(listOf("share", "save", "close"), actions)
+                nodes.assertTextFits()
+            } finally { scene.close() }
+        }
+    }
+
+    private fun ImageComposeScene.nodes() = semanticsOwners.flatMap { it.unmergedRootSemanticsNode.subtree().toList() }
+    private fun List<SemanticsNode>.tag(name: String) = single { it.config.getOrNull(SemanticsProperties.TestTag) == name }
+    private fun SemanticsNode.subtree(): Sequence<SemanticsNode> = sequence {
+        yield(this@subtree)
+        for (child in children) yieldAll(child.subtree())
+    }
+    private fun SemanticsNode.assertTouchFits(width: Int, height: Int) {
+        val bounds = touchBoundsInRoot
+        assertTrue(bounds.width >= 44f && bounds.height >= 44f && bounds.left >= 0f && bounds.top >= 0f &&
+            bounds.right <= width.toFloat() && bounds.bottom <= height.toFloat(), "Clipped touch target: $bounds")
+    }
+    private fun List<SemanticsNode>.assertTextFits() {
+        val layouts = mutableListOf<TextLayoutResult>()
+        forEach { it.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(layouts) }
+        assertTrue(layouts.isNotEmpty())
+        layouts.forEach { assertTrue(!it.hasVisualOverflow, "Clipped: ${it.layoutInput.text}") }
+    }
+}

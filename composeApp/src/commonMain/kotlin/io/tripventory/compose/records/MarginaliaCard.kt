@@ -98,7 +98,7 @@ internal enum class ShareBlock { DATES, NAMES }
 internal fun shareBlock(fact: MarginFact, hideDates: Boolean, numbersOnly: Boolean): ShareBlock? = when {
     (hideDates || numbersOnly) &&
         (fact.id in DATE_REVEALING_IDS || "year" in fact.values || fact.values.values.any { it is MarginValue.Date }) -> ShareBlock.DATES
-    numbersOnly && fact.values.values.any { it is MarginValue.Text } -> ShareBlock.NAMES
+    numbersOnly && fact.values.values.any { it is MarginValue.Text || it is MarginValue.Weekday } -> ShareBlock.NAMES
     else -> null
 }
 

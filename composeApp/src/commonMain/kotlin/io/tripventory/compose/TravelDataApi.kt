@@ -104,6 +104,7 @@ import io.tripventory.shared.api.VisitTimelineEntryDto
 import io.tripventory.shared.offline.places.PlaceSnapshotFetch
 import io.ktor.client.plugins.RedirectResponseException
 import io.ktor.http.HttpStatusCode
+import kotlinx.coroutines.ensureActive
 import kotlinx.serialization.json.Json
 
 interface TravelDataApi {
@@ -112,6 +113,9 @@ interface TravelDataApi {
     suspend fun achievements(): AchievementsDto? = null
     /** Private only. Null means this client has no projection reader. */
     suspend fun marginalia(range: WrappedRange? = null): MarginaliaSummaryDto? = null
+    /** Bind the private shelf read to the immutable account, including token refresh. */
+    suspend fun marginaliaForAccount(accountNamespace: String, range: WrappedRange? = null): MarginaliaSummaryDto? =
+        marginalia(range)
     /** Read-only what this selected place would unlock; null when the API is not configured. */
     suspend fun placeImpact(placeId: String, countryGeoEntityIds: Set<String> = emptySet()): PlaceImpactDto? = null
     /** Why each visited country counts (the landings behind it); empty when unavailable. */
@@ -131,6 +135,10 @@ interface TravelDataApi {
     ): io.tripventory.shared.countryprofile.TravellerSettingsDto = settings
     /** Overview strip figures for all time (`year` null), one calendar year, or cumulative up to [through] (Era scrubber). */
     suspend fun overviewStats(year: Int?, timeZoneId: String?, through: Int? = null): OverviewStatsDto? = null
+    suspend fun travelAnalytics(period: io.tripventory.shared.api.TravelAnalyticsPeriodRequest, compare: Boolean = false,
+        timeZoneId: String? = null): io.tripventory.shared.api.TravelAnalyticsDto? = null
+    suspend fun travelAnalyticsItems(period: io.tripventory.shared.api.TravelAnalyticsPeriodRequest,
+        kind: String, status: String = "ALL", cursor: String? = null, limit: Int = 30): io.tripventory.shared.api.TravelAnalyticsItemsDto? = null
     /** Confirmed lifetime highlights; null means unsupported by this API implementation, not an empty collection. */
     suspend fun rarestFinds(): RarestFindsDto? = null
     suspend fun searchPlaces(query: String, type: String? = null): List<PlaceDto>
@@ -209,6 +217,8 @@ interface TravelDataApi {
     suspend fun listVisits(): List<VisitEpisodeDto>
     suspend fun listVisitTimeline(): List<VisitTimelineEntryDto>
     suspend fun createVisit(request: CreateVisitRequestDto): VisitEpisodeDto
+    suspend fun createVisitIdempotent(request: CreateVisitRequestDto, clientMutationId: String, expectedAccount: String? = null): VisitEpisodeDto =
+        throw UnsupportedOperationException("Idempotent visit capture not configured")
     suspend fun updateVisit(visitId: String, request: UpdateVisitRequestDto): VisitEpisodeDto
     suspend fun deleteVisit(visitId: String)
     suspend fun restoreActivity(activityId: String)
@@ -335,7 +345,13 @@ class KtorTravelDataApi(
         http.get("$baseUrl/api/v1/achievements") { auth(token) }.body<AchievementsDto>()
     }
 
-    override suspend fun marginalia(range: WrappedRange?): MarginaliaSummaryDto = call { token ->
+    override suspend fun marginaliaForAccount(accountNamespace: String, range: WrappedRange?): MarginaliaSummaryDto {
+        if (OfflineMode.disconnected.value) throw kotlinx.io.IOException("Browser offline")
+        return KtorTravelDataApi(http, baseUrl, accessTokens, languageTag, accountNamespace).marginalia(range)
+    }
+
+    override suspend fun marginalia(range: WrappedRange?): MarginaliaSummaryDto = sharingCall { token ->
+        if (OfflineMode.disconnected.value) throw kotlinx.io.IOException("Browser offline")
         http.get("$baseUrl/api/v1/achievements/marginalia") {
             auth(token)
             if (range != null) {
@@ -381,6 +397,26 @@ class KtorTravelDataApi(
             through?.let { parameter("through", it) }
             timeZoneId?.takeIf(String::isNotBlank)?.let { parameter("timeZone", it) }
         }.body<OverviewStatsDto>()
+    }
+
+    override suspend fun travelAnalytics(period: io.tripventory.shared.api.TravelAnalyticsPeriodRequest,
+        compare: Boolean, timeZoneId: String?): io.tripventory.shared.api.TravelAnalyticsDto = call { token ->
+        http.get("$baseUrl/api/v1/dashboard/analytics") {
+            auth(token)
+            analyticsParameters(period)
+            parameter("compare", compare)
+            timeZoneId?.let { parameter("timeZone", it) }
+        }.body()
+    }
+
+    override suspend fun travelAnalyticsItems(period: io.tripventory.shared.api.TravelAnalyticsPeriodRequest,
+        kind: String, status: String, cursor: String?, limit: Int): io.tripventory.shared.api.TravelAnalyticsItemsDto = call { token ->
+        http.get("$baseUrl/api/v1/dashboard/analytics/items") {
+            auth(token)
+            analyticsParameters(period)
+            parameter("kind", kind); parameter("status", status)
+            cursor?.let { parameter("cursor", it) }; parameter("limit", limit)
+        }.body()
     }
 
     override suspend fun updateCountryCategoryPreferences(request: UpdateCountryCategoryPreferencesDto): CountryProgressDto = call { token ->
@@ -655,6 +691,27 @@ class KtorTravelDataApi(
 
     override suspend fun createVisit(request: CreateVisitRequestDto): VisitEpisodeDto = call { token ->
         http.post("$baseUrl/api/v1/visits") { auth(token); contentType(ContentType.Application.Json); setBody(request) }.body()
+    }
+
+    override suspend fun createVisitIdempotent(request: CreateVisitRequestDto, clientMutationId: String, expectedAccount: String?): VisitEpisodeDto = call { token ->
+        kotlinx.coroutines.currentCoroutineContext().ensureActive()
+        val authProvider = accessTokens as? GoogleAuthProvider
+        if (authProvider != null && (expectedAccount == null || authProvider.currentAccountOrNull()?.subject != expectedAccount)) {
+            throw kotlinx.coroutines.CancellationException("Manual visit account changed")
+        }
+        try {
+            http.post("$baseUrl/api/v1/visits") {
+                auth(token)
+                parameter("clientMutationId", clientMutationId)
+                contentType(ContentType.Application.Json)
+                setBody(request)
+            }.body<VisitEpisodeDto>()
+        } finally {
+            kotlinx.coroutines.currentCoroutineContext().ensureActive()
+            if (authProvider != null && (expectedAccount == null || authProvider.currentAccountOrNull()?.subject != expectedAccount)) {
+                throw kotlinx.coroutines.CancellationException("Manual visit account changed")
+            }
+        }
     }
 
     override suspend fun updateVisit(visitId: String, request: UpdateVisitRequestDto): VisitEpisodeDto = call { token ->
@@ -1094,6 +1151,7 @@ class KtorTravelDataApi(
             val json = Json { ignoreUnknownKeys = true; explicitNulls = false }
             val client = HttpClient {
                 expectSuccess = true
+                observeConnectivity()
                 install(ContentNegotiation) { json(json) }
             }
             return KtorTravelDataApi(client, platformApiBaseUrl(), accessTokens, languageTag)

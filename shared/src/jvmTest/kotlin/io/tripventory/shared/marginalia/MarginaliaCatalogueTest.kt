@@ -171,6 +171,7 @@ class MarginaliaCatalogueTest {
         assertEquals("You have flown 12,346 km: 0.3 times around the Earth.", MarginaliaFormatter.render(fact, templates("en"), "en"))
         assertEquals("You have flown 7,671 mi: 0.3 times around the Earth.", MarginaliaFormatter.render(fact, templates("en"), "en", DistanceUnit.MILES))
         assertEquals("Du bist 12.346 km geflogen: 0,3-mal um die Erde.", MarginaliaFormatter.render(fact, templates("de"), "de"))
+        assertEquals("Du bist 7.671 mi geflogen: 0,3-mal um die Erde.", MarginaliaFormatter.render(fact, templates("de"), "de", DistanceUnit.MILES))
     }
 
     @Test fun tenThousandFlightsComputeUnderBudget() {

@@ -508,6 +508,37 @@ class ResearchPreflightTest(unittest.TestCase):
             ambiguous = probe.attraction_sample("attractions-32", root)
             self.assertEqual({"candidate:garden", "candidate:bridge", "candidate:coast"}, set(ambiguous))
 
+    def test_scoped_follow_up_multi_batch_sample_is_bounded_and_balanced(self):
+        import tempfile
+        lanes = ["data/ratings/attractions-04", "data/ratings/attractions-06"]
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            data = root / "docs/research/top-1000"
+            (data / "ratings").mkdir(parents=True)
+            manifest = data / "ratings/manifest.tsv"
+            manifest.write_text("".join(
+                f"attractions-{batch}\tcandidate:site-{batch}-{i}\n"
+                for batch in ("04", "06", "07") for i in range(110)))
+            (data / "shortlist.tsv").write_text("".join(
+                f"site-{batch}-{i}\tSite {batch} {i}\tUSA\n"
+                for batch in ("04", "06", "07") for i in range(110)))
+            scoped = probe.attraction_batch(lanes, ticket="TV-1272")
+            self.assertEqual(("attractions-04", "attractions-06"), scoped)
+            sample = probe.attraction_sample(scoped, root)
+            self.assertEqual(100, len(sample))
+            self.assertEqual(50, sum(key.startswith("candidate:site-04-") for key in sample))
+            self.assertEqual(50, sum(key.startswith("candidate:site-06-") for key in sample))
+            self.assertEqual(sample, probe.attraction_context(
+                "### TV-1272 - Review\n**PLANNED** · Med · Lanes: " + ", ".join(lanes), root))
+            self.assertNotIn("candidate:site-07-0", sample)
+            for ticket in (None, "TV-1270", "TV-1283", "TV-1285", "TV-1288"):
+                with self.assertRaises(ValueError):
+                    probe.attraction_batch(lanes, ticket=ticket)
+            with self.assertRaises(ValueError):
+                probe.attraction_batch(lanes + lanes[:1], ticket="TV-1272")
+            with self.assertRaises(ValueError):
+                probe.attraction_sample(("attractions-04", "attractions-99"), root)
+
     def test_coordinate_samples_are_bounded_and_contain_only_public_slugs(self):
         import tempfile
         with tempfile.TemporaryDirectory() as tmp:

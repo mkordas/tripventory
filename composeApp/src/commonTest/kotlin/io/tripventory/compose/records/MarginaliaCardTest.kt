@@ -2,6 +2,11 @@ package io.tripventory.compose.records
 
 import io.tripventory.compose.UiLanguages
 import io.tripventory.compose.UiStrings
+import io.tripventory.compose.autovisit.MapSettings
+import io.tripventory.shared.offline.OfflineReadCache
+import kotlinx.coroutines.test.runTest
+import kotlin.test.assertTrue
+import kotlin.test.assertFalse
 import io.tripventory.shared.domain.AppRoute
 import io.tripventory.shared.marginalia.DistanceUnit
 import io.tripventory.shared.marginalia.EvidenceKind
@@ -55,6 +60,48 @@ class MarginaliaCardTest {
         assertEquals(ShareBlock.NAMES, shareBlock(route, hideDates = false, numbersOnly = true))
         assertEquals(ShareBlock.DATES, shareBlock(day, hideDates = false, numbersOnly = true))
         assertNull(shareBlock(laps, hideDates = false, numbersOnly = true))
+        val weekday = fact("FAVOURITE_WEEKDAY", "weekday" to MarginValue.Weekday(2), "pct" to MarginValue.Number(50.0))
+        assertEquals(ShareBlock.NAMES, shareBlock(weekday, hideDates = false, numbersOnly = true))
+        assertNull(shareBlock(weekday, hideDates = true, numbersOnly = false))
+    }
+
+    @Test fun staleNotesCannotBeSharedAfterSourceOrOwnDenialAndRegrant() = runTest {
+        val cache = OfflineReadCache(MapSettings(), "marginalia-state")
+        var live = true
+        val note = marginNotes(listOf(laps), mapOf("marginalia.EARTH_LAPS" to "{km}: {laps} laps."), strings).single()
+        fun ready() = MarginaliaShelfState(cache, cache.privateReadRevocations.value, { live }, true) {}.also {
+            it.ownStamp = cache.privateReadRevocations.value
+            it.notes = listOf(note)
+            it.sharing = note
+        }
+        val state = ready()
+        assertTrue(state.canUse(note))
+        assertTrue(state.canShare(note))
+        state.sharing = null
+        assertTrue(state.canUse(note))
+        assertFalse(state.canShare(note), "A dismissed dialog cannot still export")
+        state.sharing = note
+        assertFalse(state.canUse(note.copy()), "A captured note must be the current presentation identity")
+        val key = OfflineReadCache.KEY_VISIT_TIMELINE
+        assertTrue(cache.resolvePrivateRead(key, cache.beginPrivateRead(key), false, listOf(key)))
+        assertFalse(state.canUse(note))
+        assertTrue(cache.grantVisitTimeline(cache.beginPrivateRead(key), emptyList()))
+        assertFalse(state.canUse(note), "Coalesced source regrant cannot authorize the old note")
+        val fresh = ready()
+        assertTrue(fresh.canUse(note))
+        assertTrue(cache.resolvePrivateRead(MARGINALIA_SCOPE, cache.beginPrivateRead(MARGINALIA_SCOPE), false))
+        assertFalse(fresh.canUse(note))
+        assertTrue(cache.resolvePrivateRead(MARGINALIA_SCOPE, cache.beginPrivateRead(MARGINALIA_SCOPE), true))
+        assertFalse(fresh.canUse(note), "Own authoritative regrant requires a fresh note")
+        val restored = ready()
+        assertTrue(restored.canUse(note))
+        live = false
+        assertFalse(restored.canUse(note), "Route/account/history changed before composition")
+        live = true
+        restored.retire()
+        assertFalse(restored.canUse(note))
+        assertNull(restored.sharing)
+        assertTrue(restored.notes.isEmpty())
     }
 
     @Test fun evidenceOpensItsOwnRecord() {
