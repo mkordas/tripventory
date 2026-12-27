@@ -14,7 +14,7 @@ import java.util.UUID
 /**
  * Read-time `★` marks on the flight list (`TV-215`), derived, never stored (`RV-01`).
  *
- * - A country is marked on the flight whose stay landing was the user's earliest source for it, using the same rule as a road trip's `★`.
+ * - A country is marked on a flight whose stay landing is a first recorded visit, using the same New rule as a road trip's `★`.
  * - An airport is marked on the earliest flight that touched it (take-off or landing) when that airport is `RARE` or rarer, or `VAULTED`.
  *   Other sources (visits, manual marks) are not compared here, so an airport first reached by a visit is still marked by its first flight.
  */

@@ -38,9 +38,8 @@ interface CountryCatalogRepository {
         includeStoredVisits = false, readLifetimeLastVisit = false,
     ).countries.map { AnalyticsCountryMetadata(it.geoEntityId, it.isoAlpha3) }
 
-    fun findFirstTimeWinners(
-        userId: UUID, includedCodes: List<String>, options: CountryCountingOptions, language: LanguagePreferences
-    ): List<FirstTimeCountryWinner>
+    /** Completed non-transit stop IDs to their road-trip IDs, for first-recorded-visit stars (`TV-1139`). */
+    fun findTripIdsByStopId(userId: UUID): Map<String, UUID>
     fun findCategoryCodes(): Set<String>
     fun upsertCountingOptions(userId: UUID, options: CountryCountingOptions)
     fun upsertCategoryPreferences(userId: UUID, includedByCode: Map<String, Boolean>)
@@ -61,12 +60,6 @@ data class CountryCategoryDefinition(
     val descriptionKey: String,
     val defaultIncluded: Boolean
 )
-
-/**
- * The earliest source that reached a country. [tripId] is set only when that source is a road trip; [flightId] only when it is a
- * flight stay landing (take-offs never count a country).
- */
-data class FirstTimeCountryWinner(val country: FirstTimeCountry, val tripId: UUID?, val flightId: UUID? = null)
 
 data class CountryFlightOverview(
     val landings: List<FlightLanding>,
