@@ -417,17 +417,19 @@ abstract class WebE2ESupport {
         }
     }
 
-    /** Frame the real canvas viewport, including the bottom navigation clearance. */
+    /** Frame the real canvas viewport, including the bottom navigation clearance.
+     * [timeout] bounds software-rendered 3x canvases, whose every frame can take half a second in CI. */
     protected fun Locator.scrollComposeInMainList(
         verticalInset: Double = 8.0,
         browserBottomInset: Double = 0.0,
         minimumStableMillis: Long = 0L,
         minimumTargetHeight: Double = 0.0,
+        timeout: Duration = Duration.ofSeconds(15),
     ) {
         require(browserBottomInset.isFinite() && browserBottomInset >= 0.0 && minimumStableMillis >= 0L)
         require(minimumTargetHeight.isFinite() && minimumTargetHeight >= 0.0)
         settleInMainList(verticalInset = verticalInset, browserBottomInset = browserBottomInset, minimumStableMillis = minimumStableMillis,
-            minimumTargetHeight = minimumTargetHeight)
+            minimumTargetHeight = minimumTargetHeight, timeout = timeout)
     }
 
     private fun Locator.settleInMainList(
@@ -436,11 +438,12 @@ abstract class WebE2ESupport {
         browserBottomInset: Double = 0.0,
         minimumStableMillis: Long = 0L,
         minimumTargetHeight: Double = 0.0,
+        timeout: Duration = Duration.ofSeconds(15),
     ): com.microsoft.playwright.options.BoundingBox {
         val list = page().locator("#main-scroll-list")
         list.waitFor()
         waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.ATTACHED))
-        val deadline = System.nanoTime() + Duration.ofSeconds(15).toNanos()
+        val deadline = System.nanoTime() + timeout.toNanos()
         var previous: com.microsoft.playwright.options.BoundingBox? = null
         var previousViewport: com.microsoft.playwright.options.BoundingBox? = null
         fun unchanged(before: com.microsoft.playwright.options.BoundingBox?, after: com.microsoft.playwright.options.BoundingBox) =
