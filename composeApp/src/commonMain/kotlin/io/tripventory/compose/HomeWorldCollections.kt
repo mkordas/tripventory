@@ -65,9 +65,9 @@ internal fun rememberOverviewSights(
 ): OverviewSightsState {
     val serializer = ListSerializer(SightCatalogItemDto.serializer())
     val key = OfflineReadCache.KEY_TOP_SIGHTS
-    val denied by readCache.privateReadDenials.collectAsState()
+    val privateFrame = privateHistoryFrame(readCache, listOf(key))
     val disconnected by OfflineMode.disconnected.collectAsState()
-    var sights by remember(accountNamespace, readCache, languageTag) {
+    var sights by remember(accountNamespace, readCache, languageTag, privateFrame.key) {
         mutableStateOf(readCache.load(key, serializer).takeUnless { readCache.privateReadDenied(key) })
     }
     var loadError by remember(accountNamespace, readCache, languageTag) { mutableStateOf(false) }
@@ -87,17 +87,17 @@ internal fun rememberOverviewSights(
         if (!readCache.currentPrivateRead(key, attempt)) return@LaunchedEffect
         val fresh = result.getOrNull()
         if (fresh != null) {
-            if (!readCache.resolvePrivateRead(key, attempt, true, listOf(key))) return@LaunchedEffect
             val sorted = fresh.sortedBy(SightCatalogItemDto::rank)
+            if (!readCache.grantTopSights(attempt, sorted)) return@LaunchedEffect
+            if (!readCache.currentPrivateRead(key, attempt) || readCache.privateReadDenied(key)) return@LaunchedEffect
             sights = sorted
-            readCache.save(key, serializer, sorted)
         } else if (isAuthoritativeDenial(result.exceptionOrNull())) {
             sights = null
-            if (readCache.resolvePrivateRead(key, attempt, false, listOf(key))) readCache.remove(key)
+            readCache.resolvePrivateRead(key, attempt, false, listOf(key))
         }
         loadError = result.isFailure && sights == null
     }
-    return OverviewSightsState(sights.takeUnless { key in denied }, loadError || key in denied, retry = { retryTick++ })
+    return OverviewSightsState(sights.takeUnless { privateFrame.denied }, loadError || privateFrame.denied, retry = { retryTick++ })
 }
 
 /** A single action in the map card, not a second dashboard section. */

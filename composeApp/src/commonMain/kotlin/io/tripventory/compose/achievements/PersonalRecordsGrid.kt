@@ -154,20 +154,23 @@ internal fun PersonalRecordsCard(
                 grantFresh = readCache::grantCountryProgress) {
                 travelDataApi.countriesProgress()
             }
-            sights = refresh(OfflineReadCache.KEY_TOP_SIGHTS, ListSerializer(SightCatalogItemDto.serializer()), sights) {
+            sights = refresh(OfflineReadCache.KEY_TOP_SIGHTS, ListSerializer(SightCatalogItemDto.serializer()), sights,
+                grantFresh = readCache::grantTopSights) {
                 travelDataApi.listTopSights()
             }.orEmpty()
-            timeline = refresh(OfflineReadCache.KEY_VISIT_TIMELINE, ListSerializer(VisitTimelineEntryDto.serializer()), timeline) {
+            timeline = refresh(OfflineReadCache.KEY_VISIT_TIMELINE, ListSerializer(VisitTimelineEntryDto.serializer()), timeline,
+                grantFresh = readCache::grantVisitTimeline) {
                 travelDataApi.listVisitTimeline()
             }.orEmpty()
             // Null is unavailable. On a later failed refresh, do not claim a stale observed elevation.
             observed = refresh(OfflineReadCache.KEY_OBSERVED_ELEVATIONS, AchievementElevationExtremaDto.serializer(),
-                observed.takeUnless { loadedOnce }, discardOnFailure = loadedOnce) {
+                observed.takeUnless { loadedOnce }, discardOnFailure = loadedOnce, grantFresh = readCache::grantObservedElevations) {
                 travelDataApi.attractionElevationExtrema()
             }
         }
         if (roadTripApi != null) {
-            trips = refresh(OfflineReadCache.KEY_ROAD_TRIPS, ListSerializer(RoadTripDto.serializer()), trips) {
+            trips = refresh(OfflineReadCache.KEY_ROAD_TRIPS, ListSerializer(RoadTripDto.serializer()), trips,
+                grantFresh = readCache::grantRoadTrips) {
                 roadTripApi.list()
             }.orEmpty()
         }

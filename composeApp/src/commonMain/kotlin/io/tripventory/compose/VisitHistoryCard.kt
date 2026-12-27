@@ -62,6 +62,7 @@ import io.tripventory.compose.icons.CollectibleEmblems
 import kotlinx.coroutines.Job
 import io.tripventory.shared.domain.CheckInDates
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlin.random.Random
 
@@ -94,7 +95,9 @@ internal fun VisitHistoryCard(
 
     var stayGroupId by remember { mutableStateOf(newUuid()) }
     var showAdvanced by remember { mutableStateOf(false) }
-    val initialTimeline = remember(accountNamespace) {
+    val timelineKey = OfflineReadCache.KEY_VISIT_TIMELINE
+    val timelineFrame = privateHistoryFrame(readCache, listOf(timelineKey))
+    val initialTimeline = remember(accountNamespace, readCache, timelineFrame.key) {
         val cachedTimeline = readCache.load(
             OfflineReadCache.KEY_VISIT_TIMELINE,
             ListSerializer(VisitTimelineEntryDto.serializer())
@@ -131,16 +134,16 @@ internal fun VisitHistoryCard(
             migratedVisits.takeIf { it.isNotEmpty() }
         }
     }
-    var timeline by remember(accountNamespace) { mutableStateOf(initialTimeline.orEmpty()) }
-    var timelineKnown by remember(accountNamespace) { mutableStateOf(initialTimeline != null) }
-    var timelineFailed by remember(accountNamespace) { mutableStateOf(false) }
+    var timeline by remember(accountNamespace, readCache, timelineFrame.key) { mutableStateOf(initialTimeline.orEmpty()) }
+    var timelineKnown by remember(accountNamespace, readCache, timelineFrame.key) { mutableStateOf(initialTimeline != null) }
+    var timelineFailed by remember(accountNamespace, readCache, timelineFrame.key) { mutableStateOf(timelineFrame.denied) }
     var timelineGeneration by remember(accountNamespace) { mutableStateOf(0) }
     val focusManager = LocalFocusManager.current
     var message by remember { mutableStateOf<String?>(null) }
     var messageError by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
-    var editing by remember { mutableStateOf<VisitTimelineEntryDto?>(null) }
-    var justDeleted by remember { mutableStateOf(emptyList<VisitTimelineEntryDto>()) }
+    var editing by remember(accountNamespace, readCache, timelineFrame.key) { mutableStateOf<VisitTimelineEntryDto?>(null) }
+    var justDeleted by remember(accountNamespace, readCache, timelineFrame.key) { mutableStateOf(emptyList<VisitTimelineEntryDto>()) }
     LaunchedEffect(strings.language.code) { message = null; messageError = false }
     LaunchedEffect(message, messageError, busy) {
         if (message != null && !messageError && !busy) {
@@ -153,13 +156,31 @@ internal fun VisitHistoryCard(
     suspend fun refreshTimeline() {
         val generation = ++timelineGeneration
         timelineFailed = false
-        cancellableRunCatching { api.listVisitTimeline() }.onSuccess {
-            if (generation == timelineGeneration) {
-                timeline = it
-                timelineKnown = true
-                readCache.save(OfflineReadCache.KEY_VISIT_TIMELINE, ListSerializer(VisitTimelineEntryDto.serializer()), it)
+        if (OfflineMode.disconnected.value) { timelineFailed = true; return }
+        val stamp = readCache.privateReadRevocations.value
+        val attempt = readCache.beginPrivateRead(timelineKey)
+        val result = cancellableRunCatching { api.listVisitTimeline() }
+        kotlinx.coroutines.currentCoroutineContext().ensureActive()
+        fun current() = generation == timelineGeneration &&
+            stamp.accountEpoch == readCache.privateReadRevocations.value.accountEpoch &&
+            readCache.currentPrivateRead(timelineKey, attempt)
+        if (!current()) return
+        val fresh = result.getOrNull()
+        if (fresh != null) {
+            if (!readCache.grantVisitTimeline(attempt, fresh)) { if (current()) timelineFailed = true; return }
+            if (!current() || readCache.privateReadDenied(timelineKey)) return
+            timeline = fresh
+            timelineKnown = true
+        } else {
+            if (isAuthoritativeDenial(result.exceptionOrNull())) {
+                timeline = emptyList()
+                timelineKnown = false
+                editing = null
+                justDeleted = emptyList()
+                readCache.resolvePrivateRead(timelineKey, attempt, false, listOf(timelineKey, OfflineReadCache.KEY_VISITS))
             }
-        }.onFailure { if (generation == timelineGeneration) timelineFailed = true }
+            if (current()) timelineFailed = true
+        }
     }
     LaunchedEffect(api, active) { if (active) refreshTimeline() }
 

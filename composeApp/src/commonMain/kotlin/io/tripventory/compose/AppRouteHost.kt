@@ -215,6 +215,7 @@ internal fun AppRouteHost(
         rememberTripSourcesValue(accountNamespace, state.savedFlights, airportCatalogue, placeCatalogue, exploreStore, activeTravelDataApi),
         io.tripventory.compose.flight.preview.LocalWindowCatalogue provides placeCatalogue,
         LocalOfflineCopyStatus provides offlineCopyStatus,
+        LocalAccountReadCache provides (accountNamespace to readCache),
         io.tripventory.compose.explore.LocalOpenPersonalFitSettings provides {
             navigate(AppRoute.Settings(SettingsGroup.PERSONAL_FIT.slug))
         },
@@ -278,7 +279,7 @@ internal fun AppRouteHost(
                                     selected = !isSettings && selectedDestination == destination,
                                     onClick = { navigateTo(destination) },
                                     icon = { AppDestinationIcon(destination) },
-                                    // One line, smaller type and an ellipsis: long names ("Achievements", "Osiągnięcia") must not spill out of the rail.
+                                    // Ellipsize long labels within the rail.
                                     label = { Text(strings.text(destination.labelKey), style = MaterialTheme.typography.labelSmall, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis) },
                                     alwaysShowLabel = true,
                                     modifier = Modifier.testTag("navigation-${destination.name.lowercase()}")
@@ -576,6 +577,12 @@ internal fun AppRouteHost(
                             )
                         }
                     }
+                    if (!isFirstRunOverview) unvisitedAirportsItem(
+                        airportCatalogue, readCache, offlineOutbox, strings, overviewRefreshKey, flightHistoryAvailability,
+                        flightHistoryAllowed = briefingAccessAllowed, state.savedFlights, activeTravelDataApi,
+                        accountNamespace, googleAuthProvider, googleAccountState,
+                        onRetryHistory = { controller.launchLoads(listOf(AppLoad.FLIGHTS)) },
+                    )
                 }
                 (route as? AppRoute.FlightDetail)?.let { detail ->
                     item {

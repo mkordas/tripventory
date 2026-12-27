@@ -94,16 +94,18 @@ class OfflineReadCacheTest {
         }
         val cache = OfflineReadCache(storage, namespace = "A")
         val key = OfflineReadCache.KEY_TOP_SIGHTS
-        val sample = TopSightsProgressDto("TOP_1000_SIGHTS", 1, listOf("private"))
-        cache.save(key, TopSightsProgressDto.serializer(), sample)
+        val codec = ListSerializer(io.tripventory.shared.api.SightCatalogItemDto.serializer())
+        val sample = listOf(io.tripventory.shared.api.SightCatalogItemDto(
+            "catalogue", "private", 1, "NATURE", "Private sight", visited = true))
+        cache.save(key, codec, sample)
         val reject = cache.beginPrivateRead(key)
         assertTrue(cache.resolvePrivateRead(key, reject, false, listOf(key)))
-        assertNull(cache.load(key, TopSightsProgressDto.serializer()))
+        assertNull(cache.load(key, codec))
         val gate = CompletableDeferred<Unit>()
         storage.gate = gate
         val allow = cache.beginPrivateRead(key)
         val result = CompletableDeferred<Boolean>()
-        launch { result.complete(cache.resolvePrivateRead(key, allow, true)) }
+        launch { result.complete(cache.grantTopSights(allow, emptyList())) }
         runCurrent()
         assertTrue(cache.privateReadDenied(key))
         assertFalse(result.isCompleted)
@@ -157,6 +159,124 @@ class OfflineReadCacheTest {
 
     private fun countryProgress(code: String) = CountryProgressDto(1, emptyList(),
         listOf(CountryItemDto(geoEntityId = code, name = code, mapKey = code, visited = true)))
+
+    @Test
+    fun `denied visit timeline and legacy episodes cannot revive before exact replacement is durable`() = runTest {
+        val key = OfflineReadCache.KEY_VISIT_TIMELINE
+        val legacyKey = OfflineReadCache.KEY_VISITS
+        val storage = object : OfflineCacheStorage {
+            val values = mutableMapOf<String, String>()
+            var reject = false
+            fun payload(name: String) = listOf(key, legacyKey).any { name.contains(".$it.") || name.endsWith(".$it") }
+            override fun getStringOrNull(key: String) = values[key]
+            override fun putString(key: String, value: String) {
+                if (reject && payload(key)) error("visit payload write refused")
+                values[key] = value
+            }
+            override fun remove(key: String) {
+                if (reject && payload(key)) error("visit payload deletion refused")
+                values.remove(key)
+            }
+        }
+        val cache = OfflineReadCache(storage, "visit-recovery")
+        val codec = ListSerializer(io.tripventory.shared.api.VisitTimelineEntryDto.serializer())
+        val old = listOf(io.tripventory.shared.api.VisitTimelineEntryDto(
+            id = "old", eventType = "VISIT", activityId = "visit-old", geoEntityId = "old-airport",
+            placeName = "Old airport", precision = "DAY", source = "USER_CONFIRMED", confidence = "CONFIRMED"))
+        val fresh = listOf(old.single().copy(id = "fresh", geoEntityId = "fresh-airport"))
+        assertEquals(LocalWriteResult.Stored, cache.save(key, codec, old))
+        assertEquals(LocalWriteResult.Stored, cache.save(legacyKey, String.serializer(), "legacy private episodes"))
+        storage.values["tripventory.cache.visit-recovery.$legacyKey"] = Json.encodeToString(String.serializer(), "old legacy")
+        val physical = storage.values.filterKeys(storage::payload)
+        assertTrue(physical.isNotEmpty())
+        storage.reject = true
+        assertTrue(cache.resolvePrivateRead(key, cache.beginPrivateRead(key), false, listOf(key, legacyKey)))
+        assertEquals(physical, storage.values.filterKeys(storage::payload))
+        val denied = OfflineReadCache(storage, "visit-recovery")
+        assertTrue(denied.privateReadDenied(key))
+        assertNull(denied.load(key, codec))
+        assertNull(denied.load(legacyKey, String.serializer()))
+        assertTrue(cache.save(key, codec, fresh) is LocalWriteResult.Failed)
+        assertTrue(cache.save(legacyKey, String.serializer(), "stale") is LocalWriteResult.Failed)
+        val attempt = cache.beginPrivateRead(key)
+        assertFalse(cache.resolvePrivateRead(key, attempt, true, listOf(key)))
+        assertFalse(cache.grantVisitTimeline(attempt, fresh))
+        assertTrue(OfflineReadCache(storage, "visit-recovery").privateReadDenied(key))
+        storage.reject = false
+        assertTrue(cache.grantVisitTimeline(cache.beginPrivateRead(key), fresh))
+        val restored = OfflineReadCache(storage, "visit-recovery")
+        assertFalse(restored.privateReadDenied(key))
+        assertEquals(fresh, restored.load(key, codec))
+        assertNull(restored.load(legacyKey, String.serializer()))
+        assertNull(OfflineReadCache(storage, "other-account").load(key, codec))
+    }
+
+    @Test
+    fun `all record source restorations require the actual typed replacement and retire stale aggregates`() = runTest {
+        suspend fun <T> exercise(
+            key: String, codec: kotlinx.serialization.KSerializer<T>, older: T, fresh: T,
+            grant: suspend (OfflineReadCache, Long, T) -> Boolean,
+        ) {
+            val aggregate = OfflineReadCache.KEY_WRAPPED_ACHIEVEMENTS
+            val aggregateCodec = io.tripventory.shared.api.AchievementsDto.serializer()
+            val oldAggregate = io.tripventory.shared.api.AchievementsDto(
+                totalTp = io.tripventory.shared.api.TpScoreDto(entityTp = 7, total = 7))
+            val storage = object : OfflineCacheStorage {
+                val values = mutableMapOf<String, String>()
+                var reject = false
+                fun payload(name: String) = name.contains(".$key.") || name.endsWith(".$key")
+                override fun getStringOrNull(key: String) = values[key]
+                override fun putString(key: String, value: String) {
+                    if (reject && payload(key)) error("record payload refused")
+                    values[key] = value
+                }
+                override fun remove(key: String) {
+                    if (reject && payload(key)) error("record eviction refused")
+                    values.remove(key)
+                }
+            }
+            val namespace = "record-$key"
+            val cache = OfflineReadCache(storage, namespace)
+            if (key != aggregate) assertEquals(LocalWriteResult.Stored, cache.save(aggregate, aggregateCodec, oldAggregate))
+            assertEquals(LocalWriteResult.Stored, cache.save(key, codec, older))
+            val physical = storage.values.filterKeys(storage::payload)
+            storage.reject = true
+            assertTrue(cache.resolvePrivateRead(key, cache.beginPrivateRead(key), false, listOf(key)))
+            assertEquals(physical, storage.values.filterKeys(storage::payload))
+            assertNull(cache.load(key, codec))
+            if (key != OfflineReadCache.KEY_OBSERVED_ELEVATIONS) assertNull(cache.load(aggregate, aggregateCodec))
+            assertTrue(cache.save(key, codec, fresh) is LocalWriteResult.Failed)
+            val attempt = cache.beginPrivateRead(key)
+            assertFalse(cache.resolvePrivateRead(key, attempt, true, listOf(key)))
+            assertFalse(grant(cache, attempt, fresh))
+            val refused = OfflineReadCache(storage, namespace)
+            assertTrue(refused.privateReadDenied(key))
+            assertNull(refused.load(key, codec))
+            storage.reject = false
+            assertTrue(grant(cache, cache.beginPrivateRead(key), fresh))
+            val reopened = OfflineReadCache(storage, namespace)
+            assertFalse(reopened.privateReadDenied(key))
+            assertEquals(fresh, reopened.load(key, codec))
+            if (key != aggregate && key != OfflineReadCache.KEY_OBSERVED_ELEVATIONS)
+                assertNull(reopened.load(aggregate, aggregateCodec), "older derived aggregate must not revive")
+        }
+        val sight = io.tripventory.shared.api.SightCatalogItemDto(
+            "catalogue", "sight", 1, "NATURE", "Old visit", visited = true)
+        exercise(OfflineReadCache.KEY_TOP_SIGHTS, ListSerializer(io.tripventory.shared.api.SightCatalogItemDto.serializer()),
+            listOf(sight), listOf(sight.copy(visited = false)), OfflineReadCache::grantTopSights)
+        val trip = io.tripventory.shared.api.RoadTripDto("trip", "activity", "Old trip", "MANUAL", "COMPLETED",
+            rowVersion = 1L, createdAt = "2026-01-01T00:00:00Z")
+        exercise(OfflineReadCache.KEY_ROAD_TRIPS, ListSerializer(io.tripventory.shared.api.RoadTripDto.serializer()),
+            listOf(trip), emptyList(), OfflineReadCache::grantRoadTrips)
+        val extreme = io.tripventory.shared.api.AchievementElevationExtremaDto(highest =
+            io.tripventory.shared.api.AchievementElevationExtremeDto(500, 1, listOf(
+                io.tripventory.shared.api.AchievementElevationSiteDto("old", "Old extreme"))))
+        exercise(OfflineReadCache.KEY_OBSERVED_ELEVATIONS, io.tripventory.shared.api.AchievementElevationExtremaDto.serializer(),
+            extreme, io.tripventory.shared.api.AchievementElevationExtremaDto(), OfflineReadCache::grantObservedElevations)
+        exercise(OfflineReadCache.KEY_WRAPPED_ACHIEVEMENTS, io.tripventory.shared.api.AchievementsDto.serializer(),
+            io.tripventory.shared.api.AchievementsDto(totalTp = io.tripventory.shared.api.TpScoreDto(total = 13)),
+            io.tripventory.shared.api.AchievementsDto(), OfflineReadCache::grantWrappedAchievements)
+    }
 
     @Test
     fun `country denial cannot be granted until its exact replacement survives storage failure`() = runTest {

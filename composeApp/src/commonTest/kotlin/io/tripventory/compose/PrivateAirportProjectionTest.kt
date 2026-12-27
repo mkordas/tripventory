@@ -45,7 +45,8 @@ class PrivateAirportProjectionTest {
         val denied = cache.beginPrivateRead(key)
         assertTrue(cache.resolvePrivateRead(key, denied, false, listOf(key)))
         val granted = cache.beginPrivateRead(key)
-        assertTrue(cache.resolvePrivateRead(key, granted, true, listOf(key)))
+        assertFalse(cache.resolvePrivateRead(key, granted, true, listOf(key)))
+        assertTrue(cache.grantVisitTimeline(granted, emptyList()))
         // No composition is required in between; the old projection is still invalid.
         assertNull(before.visible(cache, privateAirportHistoryKeys))
 
@@ -77,6 +78,29 @@ class PrivateAirportProjectionTest {
         assertNull(fresh.visible(OfflineReadCache(settings, "other-account"), privateFlightProjectionKeys))
         cache.clearAll()
         assertNull(fresh.visible(cache, privateFlightProjectionKeys))
+    }
+
+    @Test
+    fun worldmarkProjectionCannotReviveAfterCoalescedRecordDenialAndRegrant() = runTest {
+        val scopes = io.tripventory.compose.wrapped.worldmarkPrivateScopes
+        val cache = OfflineReadCache(MapSettings(), "worldmark-record")
+        suspend fun check(scope: String, grant: suspend (Long) -> Boolean) {
+            assertTrue(scope in scopes)
+            val old = PrivateHistoryProjection(cache, cache.privateReadRevocations.value, "old Worldmark")
+            assertEquals("old Worldmark", old.visible(cache, scopes))
+            assertTrue(cache.resolvePrivateRead(scope, cache.beginPrivateRead(scope), false, listOf(scope)))
+            val attempt = cache.beginPrivateRead(scope)
+            assertFalse(cache.resolvePrivateRead(scope, attempt, true, listOf(scope)))
+            assertTrue(grant(attempt))
+            assertNull(old.visible(cache, scopes), "coalesced grant must not revive the retained snapshot")
+            val fresh = PrivateHistoryProjection(cache, cache.privateReadRevocations.value, "new Worldmark")
+            assertEquals("new Worldmark", fresh.visible(cache, scopes))
+        }
+        check(OfflineReadCache.KEY_TOP_SIGHTS) { cache.grantTopSights(it, emptyList()) }
+        check(OfflineReadCache.KEY_ROAD_TRIPS) { cache.grantRoadTrips(it, emptyList()) }
+        check(OfflineReadCache.KEY_WRAPPED_ACHIEVEMENTS) {
+            cache.grantWrappedAchievements(it, io.tripventory.shared.api.AchievementsDto())
+        }
     }
 
     @Test

@@ -139,7 +139,7 @@ internal fun rememberFlightRouteMap(
     return remember(build, year, throughYear) { build?.invoke(year, throughYear) }
 }
 
-/** The flights screen: a flights-only map kept behind a toggle (the main map lives on the Overview) and the unvisited ranking. */
+/** The flights screen: a flights-only map kept behind a toggle (the main map lives on the Overview). */
 @Composable
 internal fun AirportInsights(
     catalogue: AirportOfflineCatalogue,
@@ -164,7 +164,6 @@ internal fun AirportInsights(
             RarestVisitedAirportsPanel(catalogue, readCache, outbox, strings, refreshKey)
             AirportWorldSetsCard(catalogue, readCache, outbox, strings, refreshKey)
             PersonalFleetCard(readCache, aircraftTypeApi, strings, refreshKey)
-            UnvisitedAirportsPanel(catalogue, readCache, outbox, strings, refreshKey)
         }
     }
 }

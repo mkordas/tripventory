@@ -74,7 +74,7 @@ class PersonalRecordsFeedTest {
     @Test
     fun `overlapping denied record source cannot be republished by a stale success`() = runTest {
         val cache = OfflineReadCache(MapSettings(), "record-race-account")
-        val key = OfflineReadCache.KEY_VISIT_TIMELINE
+        val key = OfflineReadCache.KEY_RAREST_FINDS
         val serializer = String.serializer()
         cache.save(key, serializer, "old visit data")
         val old = CompletableDeferred<String>()

@@ -4,8 +4,8 @@ import io.tripventory.shared.api.RoadTripDto
 import io.tripventory.shared.offline.OfflineOutbox
 import io.tripventory.shared.offline.OfflineReadCache
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.collectLatest
-import kotlinx.serialization.builtins.ListSerializer
 
 /** Warm the account cache even if Trips hasn't been opened. A later screen save wins. */
 internal suspend fun refreshOfflineRoadTrips(
@@ -14,10 +14,14 @@ internal suspend fun refreshOfflineRoadTrips(
     load: suspend () -> List<RoadTripDto>,
 ) {
     val revision = status.roadTripRevision
-    val trips = cancellableRunCatching { load() }.getOrNull() ?: return
-    if (revision == status.roadTripRevision) {
-        cache.save(OfflineReadCache.KEY_ROAD_TRIPS, ListSerializer(RoadTripDto.serializer()), trips)
-    }
+    val key = OfflineReadCache.KEY_ROAD_TRIPS
+    val attempt = cache.beginPrivateRead(key)
+    val result = cancellableRunCatching { load() }
+    kotlinx.coroutines.currentCoroutineContext().ensureActive()
+    if (revision != status.roadTripRevision || !cache.currentPrivateRead(key, attempt)) return
+    val trips = result.getOrNull()
+    if (trips != null) cache.grantRoadTrips(attempt, trips)
+    else if (isAuthoritativeDenial(result.exceptionOrNull())) cache.resolvePrivateRead(key, attempt, false, listOf(key))
 }
 
 /** Startup already flushes once. Retry only while there is a sendable trip in this account. */

@@ -24,6 +24,208 @@ class OverviewWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
+    fun `overview previews three unvisited airports and opens a ranked airport`() = withFailureArtifact {
+        val panel = openRankedAirports()
+        panel.scrollComposeInMainList(minimumStableMillis = 350L)
+        captureEvidence("overview-unvisited-airports-wide")
+        openFourthRankedAirport()
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `phone overview shows the three ranked airports before expanding`() = withFailureArtifact {
+        page.setViewportSize(390, 844)
+        val panel = openRankedAirports()
+        panel.scrollComposeInMainList(browserBottomInset = 90.0, minimumStableMillis = 350L)
+        val bounds = requireNotNull(panel.boundingBox())
+        val nav = requireNotNull(page.locator("#navigation-overview").boundingBox())
+        assertTrue(bounds.y >= 0.0 && bounds.y + bounds.height <= nav.y,
+            "The complete three-airport preview must be visible above navigation")
+        captureEvidence("overview-unvisited-airports-phone")
+        openFourthRankedAirport()
+    }
+
+    /** A deterministic, test-only expansion fixture; all ordinary flight/visit reads remain real. */
+    private fun installRankingFixture() {
+        page.route("**/api/v1/airports/snapshot") { route ->
+            val response = route.fetch()
+            assertTrue(response.ok(), "Airport fixture source returned ${response.status()}")
+            val snapshot = com.google.gson.JsonParser.parseString(response.text()).asJsonObject
+            val airports = snapshot.getAsJsonArray("airports")
+            val rows = airports.map { it.asJsonObject }
+            val realPreview = setOf("CDG", "SIN", "KRK")
+            for (code in realPreview) {
+                val row = rows.single { it.get("iataCode").asString == code }
+                assertTrue((row.get("annualPassengers")?.takeUnless { it.isJsonNull }?.asLong ?: 0L) > 2_000_000L)
+            }
+            // Keep the real top-three reference figures and identities. The remaining two
+            // counts are synthetic UI fixture data, never catalogue assertions.
+            val frankfurt = rows.single { it.get("iataCode").asString == "FRA" }
+            for (row in rows) {
+                if (row.get("iataCode").asString !in realPreview) {
+                    row.remove("annualPassengers")
+                    row.remove("passengersYear")
+                }
+            }
+            frankfurt.addProperty("annualPassengers", 2_000_000L)
+            frankfurt.addProperty("passengersYear", 2025)
+            assertTrue(rows.none { it.get("iataCode").asString == "QZZ" })
+            airports.add(com.google.gson.JsonParser.parseString(
+                """{"geoEntityId":"30000000-0000-4000-8000-000000009064","iataCode":"QZZ",
+                    "name":"Ranking fixture airport","lifecycleStatus":"ACTIVE",
+                    "annualPassengers":1000000,"passengersYear":2025}"""
+            ))
+            snapshot.addProperty("version", "ranking-test-fixture-v1")
+            val headers = response.headers().filterKeys {
+                it.lowercase() !in setOf("etag", "content-length", "content-encoding")
+            }
+            route.fulfill(Route.FulfillOptions().setResponse(response).setHeaders(headers).setBody(snapshot.toString()))
+        }
+    }
+
+    private fun assertRankedPreview(panel: Locator, codes: List<String>) {
+        assertThat(panel.locator("[id^='unvisited-rank-']")).hasCount(codes.size)
+        codes.forEachIndexed { index, code ->
+            assertThat(panel.locator("#unvisited-rank-${index + 1}")).containsText(code)
+        }
+    }
+
+    private fun openRankedAirports(): Locator {
+        installRankingFixture()
+        page.navigate("$webBaseUrl/#/overview")
+        dismissFirstAtlasForEmptyAccount()
+        val list = page.locator("#main-scroll-list")
+        val toggle = page.locator("#unvisited-toggle")
+        // Scroll the gutter until the lazy list composes the last section.
+        page.waitForCondition {
+            if (toggle.count() > 0) return@waitForCondition true
+            val viewport = list.boundingBox() ?: return@waitForCondition false
+            page.mouse().move(viewport.x + 8.0, viewport.y + viewport.height / 2.0)
+            page.mouse().wheel(0.0, viewport.height * 0.7)
+            false
+        }
+        val panel = page.locator("#unvisited-airports")
+        assertThat(panel).containsText("Largest unvisited airports")
+        assertRankedPreview(panel, listOf("CDG", "SIN", "KRK"))
+        return panel
+    }
+
+    private fun openFourthRankedAirport() {
+        page.locator("#unvisited-toggle").clickComposeInMainList(minimumStableMillis = 350L)
+        val fourth = page.locator("#unvisited-rank-4")
+        fourth.clickComposeInMainList(minimumStableMillis = 350L)
+        val card = page.locator("#discovery-airport-card")
+        assertThat(card).isVisible()
+        assertThat(card).containsText("FRA")
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `unvisited airport ranking hides denied visits until an explicit fresh retry`() = withFailureArtifact {
+        installRankingFixture()
+        val timelineRoute = "**/api/v1/visits/timeline"
+        var rejectedUrl: String? = null
+        var rejectedReads = 0
+        page.route(timelineRoute) { route ->
+            if (route.request().method() == "GET") {
+                rejectedUrl = route.request().url()
+                expectedForbiddenResourceUrls += requireNotNull(rejectedUrl)
+                rejectedReads++
+                route.fulfill(Route.FulfillOptions().setStatus(403).setContentType("application/problem+json")
+                    .setBody("""{"title":"Forbidden","status":403}"""))
+            } else route.resume()
+        }
+        page.navigate("$webBaseUrl/#/overview")
+        dismissFirstAtlasForEmptyAccount()
+        val list = page.locator("#main-scroll-list")
+        val retry = page.locator("#unvisited-history-retry")
+        page.waitForCondition {
+            if (retry.count() > 0) return@waitForCondition true
+            val viewport = list.boundingBox() ?: return@waitForCondition false
+            page.mouse().move(viewport.x + 8.0, viewport.y + viewport.height / 2.0)
+            page.mouse().wheel(0.0, viewport.height * 0.7)
+            false
+        }
+        val panel = page.locator("#unvisited-airports")
+        assertThat(panel).containsText("Your flight and visit history is incomplete")
+        assertThat(panel.locator("[id^='unvisited-rank-']")).hasCount(0)
+        val actualUrl = checkNotNull(rejectedUrl)
+        assertEquals(1, rejectedReads, "a definitive refusal cannot trigger an automatic retry")
+        page.unroute(timelineRoute)
+        val recovered = page.waitForResponse({ response ->
+            response.request().method() == "GET" && response.url() == actualUrl && response.ok()
+        }) {
+            retry.clickComposeInMainList()
+        }
+        assertTrue(recovered.ok(), "the explicit retry must read the real authorized timeline")
+        panel.scrollComposeInMainList(minimumStableMillis = 350L)
+        assertRankedPreview(panel, listOf("CDG", "SIN", "KRK"))
+        assertThat(panel.locator("#unvisited-history-retry")).hasCount(0)
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `unvisited airport ranking waits for both flight histories and retries`() = withFailureArtifact {
+        seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
+        installRankingFixture()
+        val historicalRoute = "**/api/v1/flights/date-only"
+        val abortMessage = "Failed to load resource: net::ERR_FAILED"
+        var abortedUrl: String? = null
+        var expectedConsoleErrors = 0
+        page.onConsoleMessage { message ->
+            val source = message.location().replace(Regex(":\\d+:\\d+$"), "")
+            if (message.type() == "error" && message.text() == abortMessage && source == abortedUrl) {
+                expectedConsoleErrors++
+            }
+        }
+        page.route(historicalRoute) { route ->
+            if (route.request().method() == "GET" && abortedUrl == null) {
+                abortedUrl = route.request().url()
+                route.abort()
+            } else {
+                route.resume()
+            }
+        }
+        page.navigate("$webBaseUrl/#/overview")
+        val list = page.locator("#main-scroll-list")
+        val retry = page.locator("#unvisited-history-retry")
+        page.waitForCondition {
+            if (retry.count() > 0) return@waitForCondition true
+            val viewport = list.boundingBox() ?: return@waitForCondition false
+            page.mouse().move(viewport.x + 8.0, viewport.y + viewport.height / 2.0)
+            page.mouse().wheel(0.0, viewport.height * 0.7)
+            false
+        }
+        val panel = page.locator("#unvisited-airports")
+        assertThat(panel).containsText("Your flight and visit history is incomplete")
+        assertThat(panel.locator("[id^='unvisited-rank-']")).hasCount(0)
+        panel.scrollComposeInMainList(minimumStableMillis = 350L)
+        captureEvidence("overview-unvisited-history-incomplete-wide")
+        val rejectedUrl = checkNotNull(abortedUrl)
+        val expectedFailure = "GET $rejectedUrl: net::ERR_FAILED"
+        page.waitForCondition { expectedFailure in failedApiRequests }
+        page.unroute(historicalRoute)
+        val recovered = page.waitForResponse({ response ->
+            response.request().method() == "GET" && response.url() == rejectedUrl && response.ok()
+        }) {
+            retry.clickComposeInMainList()
+        }
+        assertTrue(recovered.ok(), "The real historical flight retry must succeed")
+        panel.scrollComposeInMainList(minimumStableMillis = 350L)
+        assertRankedPreview(panel, listOf("CDG", "SIN", "QZZ"))
+        assertThat(panel).not().containsText("KRK")
+        assertThat(panel).not().containsText("FRA")
+        // Consume only the single intentionally aborted GET and console message
+        // attributed to that exact observed URL; all other errors stay fatal.
+        assertEquals(1, failedApiRequests.count { it == expectedFailure })
+        assertTrue(failedApiRequests.remove(expectedFailure))
+        assertTrue(expectedConsoleErrors in 0..1, "Unexpected repeated console failure for $rejectedUrl")
+        repeat(expectedConsoleErrors) { assertTrue(consoleErrors.remove(abortMessage)) }
+    }
+
+    @Test
+    @Tag("smoke")
     fun `quick city check in saves one explicitly reviewed attraction`() = withFailureArtifact {
         verifyReviewedCityCheckIn { banner ->
             banner.scrollComposeInMainList()
