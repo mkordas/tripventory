@@ -1,0 +1,30 @@
+{
+  "pr": 1112,
+  "head": "4bc4753e044e80853001d2785b34d314f8b791c2",
+  "revision": "4bc4753e044e80853001d2785b34d314f8b791c2",
+  "spec": "trip-exchange-export-gpx-wide, trip-exchange-export-gpx-phone, trip-exchange-review-wide, trip-exchange-review-phone, trip-exchange-confirm-phone, trip-exchange-legacy-arrival-required-wide, trip-exchange-legacy-arrival-selected-wide, trip-exchange-legacy-arrival-required-phone, trip-exchange-legacy-arrival-selected-phone",
+  "views": [
+    "trip-exchange-export-gpx-wide",
+    "trip-exchange-export-gpx-phone",
+    "trip-exchange-review-wide",
+    "trip-exchange-review-phone",
+    "trip-exchange-confirm-phone",
+    "trip-exchange-legacy-arrival-required-wide",
+    "trip-exchange-legacy-arrival-selected-wide",
+    "trip-exchange-legacy-arrival-required-phone",
+    "trip-exchange-legacy-arrival-selected-phone"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "trip-exchange-export-gpx-wide": "desktop",
+    "trip-exchange-export-gpx-phone": "mobile",
+    "trip-exchange-review-wide": "desktop",
+    "trip-exchange-review-phone": "mobile",
+    "trip-exchange-confirm-phone": "mobile",
+    "trip-exchange-legacy-arrival-required-wide": "desktop",
+    "trip-exchange-legacy-arrival-selected-wide": "desktop",
+    "trip-exchange-legacy-arrival-required-phone": "mobile",
+    "trip-exchange-legacy-arrival-selected-phone": "mobile"
+  },
+  "key": "39829ba03d1be7fc"
+}
