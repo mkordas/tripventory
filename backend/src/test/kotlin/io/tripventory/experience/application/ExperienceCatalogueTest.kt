@@ -62,6 +62,7 @@ class ExperienceCatalogueTest {
         val skocjan = requireNotNull(source.buildGuide(UUID.fromString("f1b367c8-b64e-36ad-daa2-088da0a4e92c"), "en", today))
         assertEquals(setOf("standard", "extended"), skocjan.variants.map { it.variantId }.toSet())
         assertEquals(150, skocjan.variants.single { it.variantId == "extended" }.typicalDuration?.minMinutes)
+        assertTrue(skocjan.variants.single { it.variantId == "extended" }.factors.any { it.code == ExperienceFactorCode.PHOTO_RESTRICTED })
         val matterhorn = requireNotNull(source.buildGuide(UUID.fromString("d6347f0c-a9dc-8e1b-dc49-837ce4a3035e"), "pl", today))
         assertEquals(setOf("viewing", "hoernli-ascent"), matterhorn.variants.map { it.variantId }.toSet())
         assertEquals(

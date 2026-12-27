@@ -56,5 +56,6 @@ curated:skocjan-caves	MANY_STAIRS	CONDITION	MODERATE		https://www.park-skocjansk
 curated:skocjan-caves	PHOTO_RESTRICTED	DIMINISHES	HIGH		https://www.park-skocjanske-jame.si/en/read/tourist-information/skocjan-caves-guided-tours	2026-12-27	PRESENT		standard
 curated:skocjan-caves	GUIDE_REQUIRED	CONDITION	HIGH		https://www.park-skocjanske-jame.si/en/read/tourist-information/skocjan-caves-guided-tours	2026-12-27	PRESENT		extended
 curated:skocjan-caves	MANY_STAIRS	CONDITION	HIGH		https://www.park-skocjanske-jame.si/en/read/tourist-information/skocjan-caves-guided-tours	2026-12-27	PRESENT	COUNT:1000:1000	extended
+curated:skocjan-caves	PHOTO_RESTRICTED	DIMINISHES	HIGH		https://www.park-skocjanske-jame.si/en/read/tourist-information/skocjan-caves-guided-tours	2026-12-27	PRESENT		extended
 curated:matterhorn	ALTITUDE_EXPOSURE	CONDITION	HIGH		https://zermatt.swiss/en/p/matterhorn-01tVj000005DoH6IAK	2026-12-27	PRESENT	METRES:4478:4478	hoernli-ascent
 curated:matterhorn	PHYSICAL_DEMAND	CONDITION	HIGH		https://zermatt.swiss/en/activities/hiking-mountaineering/mountaineering/matterhorn-ascent	2026-12-27	PRESENT		hoernli-ascent
