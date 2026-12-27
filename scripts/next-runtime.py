@@ -61,7 +61,7 @@ def session_context(payload, cursor, antigravity=False, claude=False):
         name = payload.get("modelName")
         model, effort = name, None
         if isinstance(name, str):
-            match = re.fullmatch(r"(.+)-(minimal|low|medium|high|xhigh|max)", name)
+            match = re.fullmatch(r"(.+)-(none|minimal|low|medium|high|xhigh|max)", name)
             if match:
                 model, effort = match.groups()
     elif cursor:

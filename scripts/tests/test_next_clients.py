@@ -21,6 +21,31 @@ def hook(payload, *flags):
 
 
 class ClientTest(unittest.TestCase):
+    def test_entire_catalogue_roundtrips_through_native_formats(self):
+        module = runpy.run_path(str(SCRIPTS / "next-runtime.py"))
+        context = module["session_context"]
+        catalogue = module["known_models"]()
+        self.assertIn("gpt-6.1-terra", catalogue)
+        self.assertIn("grok-4.7", catalogue)
+        for model, efforts in catalogue.items():
+            for effort in efforts:
+                with self.subTest(model=model, effort=effort):
+                    expected = f"model {model}, effort {effort}."
+                    codex = dict(hook_event_name="UserPromptSubmit", prompt="kontynuuj",
+                                 model=model, reasoning_effort=effort)
+                    grok = dict(hook_event_name="sessionStart", model_id=model,
+                                model_params=[dict(id="effort", value=effort)])
+                    ag = dict(hookEventName="PreInvocation", invocationNum=0, lastUserInput="/next",
+                              modelName=model if effort == "fixed" else f"{model}-{effort}")
+                    self.assertIn(expected, context(codex, cursor=False))
+                    self.assertIn(expected, context(grok, cursor=True))
+                    self.assertIn(expected, context(ag, cursor=False, antigravity=True))
+                    if model.startswith("claude-"):
+                        payload = dict(hook_event_name="PostToolUse", tool_name="Bash",
+                                       tool_input=dict(command=module["PROBE"]), model=model,
+                                       effort=dict(level=effort))
+                        self.assertIn(expected, context(payload, cursor=False, claude=True))
+
     def test_native_continuations(self):
         for prompt in ("kontynuuj", "Continue!", "$next high", "/next", "@next"):
             out = hook(dict(hook_event_name="UserPromptSubmit", prompt=prompt,
