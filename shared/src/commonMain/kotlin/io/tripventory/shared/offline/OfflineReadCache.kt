@@ -3,11 +3,14 @@ package io.tripventory.shared.offline
 import com.russhwolf.settings.Settings
 import io.tripventory.shared.api.RegionalCollectionDto
 import io.tripventory.shared.api.CountryProgressDto
+import io.tripventory.shared.api.FlightActivityDto
+import io.tripventory.shared.api.DateOnlyFlightDto
 import io.tripventory.shared.common.bestEffort
 import io.tripventory.shared.offline.store.ChunkedLocalStore
 import io.tripventory.shared.offline.store.LocalWriteResult
 import io.tripventory.shared.offline.store.countryProgressStorage
 import io.tripventory.shared.offline.store.MigratingStorage
+import io.tripventory.shared.offline.store.PlatformUnavailableStorage
 import io.tripventory.shared.offline.store.OfflineStorageProvider
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
@@ -22,6 +25,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.KSerializer
 import kotlinx.serialization.builtins.SetSerializer
+import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
 
@@ -88,7 +92,7 @@ class OfflineReadCache(
     // A generation makes a late success unable to clear a newer denial.
     private val denialSerializer = SetSerializer(String.serializer())
     private val storedInitialDenials = load(KEY_PRIVATE_READ_DENIALS, denialSerializer).orEmpty()
-    private val initialDenials = storedInitialDenials + if (legacyCountryDenied()) setOf(KEY_COUNTRIES_PROGRESS) else emptySet()
+    private val initialDenials = storedInitialDenials + legacySensitiveDenials()
     private val _privateReadDenials = MutableStateFlow(initialDenials)
     // null means a marker write/removal was attempted but its durable contents are unknown.
     private var persistedDenials: Set<String>? = storedInitialDenials
@@ -124,13 +128,53 @@ class OfflineReadCache(
         return cacheEpoch == epoch && currentPrivateRead(scope, attempt) && !privateReadDenied(scope)
     }
 
+    private data class FlightRecovery(
+        val key: String,
+        val encoded: String,
+        val sourceAttempts: Map<String, Long> = emptyMap(),
+        val expectedSources: Map<String, String> = emptyMap(),
+    )
+
+    suspend fun grantTimedFlightHistory(attempt: Long, fresh: List<FlightActivityDto>): Boolean =
+        grantFlightHistory(KEY_FLIGHTS, attempt, ListSerializer(FlightActivityDto.serializer()), fresh)
+
+    suspend fun grantDateOnlyFlightHistory(attempt: Long, fresh: List<DateOnlyFlightDto>): Boolean =
+        grantFlightHistory(KEY_DATE_ONLY_FLIGHTS, attempt, ListSerializer(DateOnlyFlightDto.serializer()), fresh)
+
+    private suspend fun <T> grantFlightHistory(key: String, attempt: Long, serializer: KSerializer<T>, fresh: T): Boolean {
+        if (!privateReadDenied(key) && !privateReadDenied(KEY_FLIGHT_BRIEFING_HISTORY_SCOPE))
+            return resolvePrivateRead(key, attempt, true, listOf(key))
+        val encoded = runCatching { json.encodeToString(serializer, fresh) }.getOrNull() ?: return false
+        return resolvePrivateReadInternal(key, attempt, true, listOf(key), null, countryProgress = null,
+            flightRecovery = FlightRecovery(key, encoded))
+    }
+
+    /** Only the same two fresh, durably replaced sources can restore the briefing domain. */
+    suspend fun grantFlightBriefingHistory(
+        attempt: Long, timedAttempt: Long, dateAttempt: Long,
+        timed: List<FlightActivityDto>, dates: List<DateOnlyFlightDto>,
+    ): Boolean = resolvePrivateReadInternal(
+        KEY_FLIGHT_BRIEFING_HISTORY_SCOPE, attempt, true, listOf(KEY_FLIGHT_BRIEFINGS), null, countryProgress = null,
+        flightRecovery = FlightRecovery(KEY_FLIGHT_BRIEFINGS, "[]",
+            sourceAttempts = mapOf(KEY_FLIGHTS to timedAttempt, KEY_DATE_ONLY_FLIGHTS to dateAttempt),
+            expectedSources = mapOf(
+                KEY_FLIGHTS to json.encodeToString(ListSerializer(FlightActivityDto.serializer()), timed),
+                KEY_DATE_ONLY_FLIGHTS to json.encodeToString(ListSerializer(DateOnlyFlightDto.serializer()), dates),
+            )),
+    )
+
     private suspend fun resolvePrivateReadInternal(
         scope: String, attempt: Long, allowed: Boolean, evictOnFailure: List<String>,
         relatedDenial: Pair<String, Long>?, countryProgress: CountryProgressDto?,
+        flightRecovery: FlightRecovery? = null,
     ): Boolean {
         require(!allowed || relatedDenial == null)
         if (!currentPrivateRead(scope, attempt) || relatedDenial?.let { !currentPrivateRead(it.first, it.second) } == true) return false
         val epoch = cacheEpoch
+        fun recoveryCurrent() = flightRecovery?.sourceAttempts?.all { (key, generation) ->
+            currentPrivateRead(key, generation) && !privateReadDenied(key)
+        } != false
+        if (!recoveryCurrent()) return false
         // Revoke in memory before the first suspension. The outbox is never evicted.
         if (!allowed) {
             // The route pair and rejected endpoint are made private in one in-memory transition
@@ -162,7 +206,7 @@ class OfflineReadCache(
                             withTimeoutOrNull(2_000L) {
                                 confirmsPersisted(scope, serializer, fresh) &&
                                     currentPrivateRead(scope, attempt) && cacheEpoch == epoch &&
-                                    clearLegacyCountryDenial()
+                                    clearLegacyDenial(KEY_COUNTRIES_PROGRESS)
                             } == true
                     } catch (cancelled: CancellationException) {
                         throw cancelled
@@ -171,6 +215,27 @@ class OfflineReadCache(
                     }
                     currentCoroutineContext().ensureActive()
                     if (!replacementConfirmed || cacheEpoch != epoch || !currentPrivateRead(scope, attempt)) return@withLock false
+                }
+                // A flight grant may not clear its source marker over a surviving older
+                // payload. While the pair is denied, both fresh sources also need proof
+                // even if one source's own marker had already been cleared.
+                if (allowed && scope in FLIGHT_RECOVERY_SCOPES &&
+                    (privateReadDenied(scope) || privateReadDenied(KEY_FLIGHT_BRIEFING_HISTORY_SCOPE))) {
+                    val replacement = flightRecovery ?: return@withLock false
+                    val confirmed = try {
+                        withTimeoutOrNull(2_000L) {
+                            persistFlightRecovery(replacement) && recoveryCurrent() &&
+                                currentPrivateRead(scope, attempt) && cacheEpoch == epoch &&
+                                clearLegacyDenial(scope)
+                        } == true
+                    } catch (cancelled: CancellationException) {
+                        throw cancelled
+                    } catch (_: Throwable) {
+                        false
+                    }
+                    currentCoroutineContext().ensureActive()
+                    if (!confirmed || cacheEpoch != epoch || !currentPrivateRead(scope, attempt) ||
+                        !recoveryCurrent()) return@withLock false
                 }
                 // Another scope can be revoked while the country write is flushing. Read
                 // the live marker set only now, so that its denial is not dropped.
@@ -215,7 +280,7 @@ class OfflineReadCache(
                     persistedDenials = null
                     return@withLock false
                 }
-                if (!currentPrivateRead(scope, attempt)) {
+                if (!currentPrivateRead(scope, attempt) || !recoveryCurrent()) {
                     if (allowed) restoreDenialMarker()
                     else if (relatedDenial != null) {
                         if (persisted) persistedDenials = next
@@ -299,7 +364,7 @@ class OfflineReadCache(
     private fun legacyStorageKey(key: String): String = "tripventory.cache.$namespace.$key"
 
     private data class LegacyCountryMarkers(val chunked: Set<String>?, val single: Set<String>?) {
-        val denied: Boolean get() = KEY_COUNTRIES_PROGRESS in chunked.orEmpty() || KEY_COUNTRIES_PROGRESS in single.orEmpty()
+        val scopes: Set<String> get() = chunked.orEmpty() + single.orEmpty()
     }
 
     private fun fallbackMarkerStore(legacy: OfflineCacheStorage) =
@@ -316,31 +381,74 @@ class OfflineReadCache(
         )
     }
 
-    private fun legacyCountryDenied(): Boolean {
-        val legacy = (storage as? MigratingStorage)?.countryFallbackMarkerStorage() ?: return false
-        // Settings may have recorded the refusal while the platform store was unavailable.
-        // Import only this country bit; all other scopes retain their existing policy.
-        return runCatching { readLegacyCountryMarkers(legacy).denied }.getOrDefault(true)
+    private fun legacySensitiveDenials(): Set<String> {
+        val legacy = (storage as? MigratingStorage)?.countryFallbackMarkerStorage() ?: return emptySet()
+        val sensitive = FLIGHT_RECOVERY_SCOPES + KEY_COUNTRIES_PROGRESS
+        return runCatching { readLegacyCountryMarkers(legacy).scopes.intersect(sensitive) }
+            .getOrDefault(sensitive)
     }
 
-    /** Called under the denial mutex only after authoritative primary bytes were confirmed.
-     * Replace the fallback marker(s), never rely on deleting a refused legacy entry. */
-    private suspend fun clearLegacyCountryDenial(): Boolean {
+    /** Under the denial mutex, only after the exact replacement is independently durable. */
+    private suspend fun clearLegacyDenial(scope: String): Boolean {
         val legacy = (storage as? MigratingStorage)?.countryFallbackMarkerStorage() ?: return true
         val old = readLegacyCountryMarkers(legacy)
-        if (!old.denied && old.single == null) return true
-        // A fallback store prefers its chunked marker over the single-entry marker.
-        // Preserve every unrelated refusal in the verified chunked fallback marker,
-        // even if the single-entry marker held a different set.
-        val chunked = (old.chunked.orEmpty() + old.single.orEmpty()) - KEY_COUNTRIES_PROGRESS
-        val single = old.single?.minus(KEY_COUNTRIES_PROGRESS)
+        if (scope !in old.scopes && old.single == null) return true
+        // Retain all other scopes even when the single-entry marker differs from chunks.
+        val chunked = old.scopes - scope
+        val single = old.single?.minus(scope)
         if (chunked != old.chunked &&
             fallbackMarkerStore(legacy).write(json.encodeToString(denialSerializer, chunked)) != LocalWriteResult.Stored) return false
         if (single != old.single) legacy.putString(legacyStorageKey(KEY_PRIVATE_READ_DENIALS),
             json.encodeToString(denialSerializer, checkNotNull(single)))
         legacy.awaitPersistence()
         val confirmed = readLegacyCountryMarkers(legacy)
-        return !confirmed.denied && confirmed.chunked == chunked && confirmed.single == single
+        return scope !in confirmed.scopes && confirmed.chunked == chunked && confirmed.single == single
+    }
+
+    /** Verify the real current store, never a read assembled from primary and Settings chunks.
+     * Retire any previously readable old payload by a confirmed tombstone, not a best-effort delete.
+     * A source tombstone is JSON null (unavailable, not empty history); briefing tombstones are empty lists.
+     */
+    private suspend fun persistFlightRecovery(replacement: FlightRecovery): Boolean {
+        if (storage is PlatformUnavailableStorage) return false
+        val primary = (storage as? MigratingStorage)?.primaryPrivateMarkerStorage() ?: storage
+        val fallback = (storage as? MigratingStorage)?.countryFallbackMarkerStorage()
+        fun direct(target: OfflineCacheStorage, key: String) =
+            ChunkedLocalStore(target, "tripventory.store.cache.$namespace.$key")
+        if (replacement.expectedSources.any { (key, expected) -> direct(primary,key).read() != expected }) return false
+        val key = replacement.key
+        val value = replacement.encoded
+        val tombstone = if (key == KEY_FLIGHT_BRIEFINGS) "[]" else "null"
+        val primaryCopy = direct(primary,key)
+        if (key in MEMORY_HISTORY_KEYS && primaryCopy.read() != value) {
+            remove(KEY_ON_THIS_DAY)
+            invalidateRegionalCollection()
+        }
+        val result = primaryCopy.write(value)
+        onSave?.invoke(key,result)
+        if (result != LocalWriteResult.Stored) return false
+        val singleKey = legacyStorageKey(key)
+        // A previous unchunked entry must not reappear if the new manifest later disappears.
+        if (primary.getStringOrNull(singleKey) != null) primary.putString(singleKey,tombstone)
+        if (fallback != null) {
+            val oldCopy = direct(fallback,key)
+            val manifestKey = "tripventory.store.cache.$namespace.$key.manifest"
+            if (oldCopy.read() != null || fallback.getStringOrNull(manifestKey) != null) {
+                if (oldCopy.write(tombstone) != LocalWriteResult.Stored) return false
+            }
+            if (fallback.getStringOrNull(singleKey) != null) fallback.putString(singleKey,tombstone)
+        }
+        primary.awaitPersistence()
+        fallback?.awaitPersistence()
+        if (primaryCopy.read() != value || primary.getStringOrNull(singleKey).let { it != null && it != tombstone }) return false
+        if (replacement.expectedSources.any { (source, expected) -> direct(primary,source).read() != expected }) return false
+        if (fallback != null) {
+            val old = direct(fallback,key).read()
+            val manifest = fallback.getStringOrNull("tripventory.store.cache.$namespace.$key.manifest")
+            if ((old != null && old != tombstone) || (old == null && manifest != null) ||
+                fallback.getStringOrNull(singleKey).let { it != null && it != tombstone }) return false
+        }
+        return true
     }
 
     // A single, account-scoped last-read edition. Superseded requests cannot repopulate
@@ -401,8 +509,16 @@ class OfflineReadCache(
      * Saves [value]. A [LocalWriteResult.QuotaExceeded] or [LocalWriteResult.Failed] result is returned, not dropped,
      * so the caller can tell the user the offline copy is not up to date; the previous copy stays readable.
      */
+    val privateFlightHistoryStorageAvailable: Boolean get() = storage !is PlatformUnavailableStorage
+
+    private fun flightPayloadDenied(key: String): Boolean =
+        (key in FLIGHT_SOURCE_KEYS && privateReadDenied(key)) ||
+            (key == KEY_FLIGHT_BRIEFINGS && (privateReadDenied(KEY_FLIGHT_BRIEFING_HISTORY_SCOPE) ||
+                FLIGHT_SOURCE_KEYS.any(::privateReadDenied)))
+
     fun <T> save(key: String, serializer: KSerializer<T>, value: T): LocalWriteResult {
-        if (key in GUARDED_COUNTRY_PAYLOADS && privateReadDenied(key)) return LocalWriteResult.Failed("denied")
+        if ((key in GUARDED_COUNTRY_PAYLOADS && privateReadDenied(key)) || flightPayloadDenied(key))
+            return LocalWriteResult.Failed("denied")
         return saveInternal(key, serializer, value)
     }
 
@@ -433,7 +549,10 @@ class OfflineReadCache(
     }
 
     fun <T> load(key: String, serializer: KSerializer<T>): T? {
-        if (key in GUARDED_COUNTRY_PAYLOADS && privateReadDenied(key)) return null
+        if ((key in GUARDED_COUNTRY_PAYLOADS && privateReadDenied(key)) || flightPayloadDenied(key)) return null
+        // A missing platform store cannot authorize any private flight payload from its
+        // older Settings copy. Genuine current online responses remain usable in memory.
+        if (!privateFlightHistoryStorageAvailable && (key in FLIGHT_SOURCE_KEYS || key == KEY_FLIGHT_BRIEFINGS)) return null
         val raw = store(key).read()
             ?: (if (key == KEY_PRIVATE_READ_DENIALS && storage is MigratingStorage)
                 fallbackMarkerStore(storage.countryFallbackMarkerStorage()).read() else null)
@@ -495,6 +614,9 @@ class OfflineReadCache(
     companion object {
         private val CHUNK_SUFFIX = Regex("""\.g\d+\.c\d+$""")
         const val KEY_PRIVATE_READ_DENIALS = "private_read_denials"
+        const val KEY_FLIGHT_BRIEFING_HISTORY_SCOPE = "flight-briefing-history"
+        private val FLIGHT_SOURCE_KEYS = setOf(KEY_FLIGHTS, KEY_DATE_ONLY_FLIGHTS)
+        private val FLIGHT_RECOVERY_SCOPES = FLIGHT_SOURCE_KEYS + KEY_FLIGHT_BRIEFING_HISTORY_SCOPE
         const val KEY_OVERVIEW_PERIOD_KEYS = "overview_period_keys"
         const val KEY_DASHBOARD_SUMMARY = "dashboard_summary"
         const val KEY_FLIGHT_STATISTICS = "flight_statistics"

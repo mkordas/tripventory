@@ -8,6 +8,8 @@ import io.tripventory.shared.api.FlightActivityDto
 import io.tripventory.shared.api.FlightCandidateDto
 import io.tripventory.shared.api.FlightCorrectionRequestDto
 import io.tripventory.shared.api.FlightNumberSearchRequest
+import io.tripventory.shared.api.FlightPotentialBriefingDto
+import io.tripventory.shared.api.FlightPotentialBriefingValueDto
 import io.tripventory.shared.api.FlightSearchRequest
 import io.tripventory.shared.api.FlightStatisticsDto
 import io.tripventory.shared.api.FlightTimeDto
@@ -20,6 +22,8 @@ import io.tripventory.shared.offline.OfflineCacheStorage
 import io.tripventory.shared.offline.OfflineOutbox
 import io.tripventory.shared.offline.OfflineReadCache
 import io.tripventory.shared.offline.OfflineSyncEngine
+import io.tripventory.shared.offline.store.MigratingStorage
+import io.tripventory.shared.offline.store.LocalWriteResult
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
@@ -29,6 +33,7 @@ import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.builtins.ListSerializer
+import kotlinx.serialization.json.Json
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
@@ -89,6 +94,7 @@ class AppSessionControllerTest {
         var statsResponse: (suspend (Int?) -> FlightStatisticsDto)? = null
         var dashboardResponse: (suspend (Int?) -> DashboardSummaryDto)? = null
         var flightsGate: CompletableDeferred<Unit>? = null
+        var dateOnlyGate: CompletableDeferred<Unit>? = null
         val airportGates = mutableMapOf<String, CompletableDeferred<List<AirportDto>>>()
 
         fun airportGate(query: String) = airportGates.getOrPut(query) { CompletableDeferred() }
@@ -108,6 +114,7 @@ class AppSessionControllerTest {
             return flights
         }
         override suspend fun myDateOnlyFlights(): List<DateOnlyFlightDto> {
+            dateOnlyGate?.await()
             dateOnlyError?.let { throw it }
             if (dateOnlyFailure) throw kotlinx.io.IOException("offline")
             return dateOnlyFlights
@@ -465,6 +472,388 @@ class AppSessionControllerTest {
         restarted.controller.loadMyFlights()
         assertEquals(FlightHistoryAvailability.READY, restarted.controller.flightHistoryAvailability.value)
         assertEquals(setOf("fresh", "date"), restarted.controller.state.value.savedFlights.map { it.id }.toSet())
+    }
+
+    private fun briefingDateFixture() = DateOnlyFlightDto(
+        id = "date", originIata = "KRK", destinationIata = "FRA",
+        departureDate = "2020-05-01", arrivalDate = "2020-05-01",
+    )
+
+    private suspend fun warmBriefing(s: Setup) {
+        s.api.flights = listOf(flight("timed"))
+        s.api.dateOnlyFlights = listOf(briefingDateFixture())
+        s.controller.refreshPendingMutations()
+        s.controller.loadMyFlights()
+        assertTrue(s.controller.briefingAccessAllowed.value)
+        assertTrue(s.controller.canReadFlightBriefing("timed"))
+    }
+
+    @Test
+    fun `either authoritative flight source denial closes a previously open briefing until dual success`() = runTest {
+        for (denyDates in listOf(false, true)) {
+            for (status in listOf(401, 403)) {
+                val storage = MapStorage()
+                val s = setup(storage = storage)
+                warmBriefing(s)
+                if (denyDates) s.api.dateOnlyError = ApiCallException(status, "denied")
+                else s.api.timedError = ApiCallException(status, "denied")
+                s.controller.loadMyFlights()
+
+                val deniedKey = if (denyDates) OfflineReadCache.KEY_DATE_ONLY_FLIGHTS else OfflineReadCache.KEY_FLIGHTS
+                val remaining = if (denyDates) "timed" else "date"
+                val persisted = OfflineReadCache(storage, "acct-a")
+                assertTrue(persisted.privateReadDenied(deniedKey))
+                assertTrue(briefingHistoryWasDenied(persisted))
+                assertFalse(s.controller.briefingAccessAllowed.value)
+                assertFalse(s.controller.canReadFlightBriefing("timed"))
+                assertEquals(listOf(remaining), s.controller.state.value.savedFlights.map { it.id })
+                assertEquals(FlightHistoryAvailability.PARTIAL, s.controller.flightHistoryAvailability.value)
+
+                s.api.timedError = null
+                s.api.dateOnlyError = null
+                s.api.timedFailure = !denyDates
+                s.api.dateOnlyFailure = denyDates
+                s.controller.loadMyFlights()
+                assertFalse(s.controller.briefingAccessAllowed.value)
+
+                s.api.timedFailure = false
+                s.api.dateOnlyFailure = false
+                s.controller.loadMyFlights()
+                assertTrue(s.controller.briefingAccessAllowed.value)
+                assertFalse(briefingHistoryWasDenied(OfflineReadCache(storage, "acct-a")))
+                assertEquals(FlightHistoryAvailability.READY, s.controller.flightHistoryAvailability.value)
+                s.controller.close()
+            }
+        }
+    }
+
+    @Test
+    fun `durable source marker alone survives restart and requires both current responses`() = runTest {
+        val storage = MapStorage()
+        val s = setup(storage = storage)
+        warmBriefing(s)
+        s.api.dateOnlyError = ApiCallException(403, "denied")
+        s.controller.loadMyFlights()
+        s.controller.close()
+        // Simulate the independent compatibility marker being unavailable but the durable gate surviving.
+        val persisted = OfflineReadCache(storage, "acct-a")
+        persisted.remove(OfflineReadCache.KEY_FLIGHT_BRIEFING_DENIED)
+        assertTrue(persisted.privateReadDenied(OfflineReadCache.KEY_DATE_ONLY_FLIGHTS))
+        assertTrue(persisted.privateReadDenied(FLIGHT_BRIEFING_HISTORY_SCOPE))
+
+        val restarted = setup(storage = storage)
+        restarted.controller.refreshPendingMutations()
+        restarted.api.timedFailure = true
+        restarted.api.dateOnlyFailure = true
+        restarted.controller.loadMyFlights()
+        assertFalse(restarted.controller.briefingAccessAllowed.value)
+        assertEquals(listOf("timed"), restarted.controller.state.value.savedFlights.map { it.id })
+
+        restarted.api.dateOnlyFailure = false
+        restarted.api.dateOnlyFlights = listOf(briefingDateFixture())
+        restarted.controller.loadMyFlights()
+        assertFalse(restarted.controller.briefingAccessAllowed.value)
+        restarted.controller.close()
+        val partiallyGranted = OfflineReadCache(storage, "acct-a")
+        assertFalse(partiallyGranted.privateReadDenied(OfflineReadCache.KEY_DATE_ONLY_FLIGHTS))
+        assertTrue(partiallyGranted.privateReadDenied(FLIGHT_BRIEFING_HISTORY_SCOPE))
+        partiallyGranted.remove(OfflineReadCache.KEY_FLIGHT_BRIEFING_DENIED)
+
+        val secondRestart = setup(storage = storage)
+        secondRestart.controller.refreshPendingMutations()
+        secondRestart.api.timedFailure = true
+        secondRestart.api.dateOnlyFailure = true
+        secondRestart.controller.loadMyFlights()
+        assertFalse(secondRestart.controller.briefingAccessAllowed.value)
+        secondRestart.api.timedFailure = false
+        secondRestart.api.dateOnlyFailure = false
+        secondRestart.api.flights = listOf(flight("timed"))
+        secondRestart.api.dateOnlyFlights = listOf(briefingDateFixture())
+        secondRestart.controller.loadMyFlights()
+        assertTrue(secondRestart.controller.briefingAccessAllowed.value)
+        assertFalse(OfflineReadCache(storage, "acct-a").privateReadDenied(FLIGHT_BRIEFING_HISTORY_SCOPE))
+        secondRestart.controller.close()
+    }
+
+    @Test
+    fun `legacy source-only denial gets a durable pair before partial recovery`() = runTest {
+        val storage = MapStorage()
+        val old = OfflineReadCache(storage, "acct-a")
+        old.save(OfflineReadCache.KEY_FLIGHTS, ListSerializer(FlightActivityDto.serializer()), listOf(flight("timed")))
+        val key = OfflineReadCache.KEY_DATE_ONLY_FLIGHTS
+        assertTrue(old.resolvePrivateRead(key, old.beginPrivateRead(key), false, listOf(key)))
+        assertFalse(old.privateReadDenied(FLIGHT_BRIEFING_HISTORY_SCOPE))
+        val s = setup(storage = storage)
+        s.controller.refreshPendingMutations()
+        s.api.timedFailure = true
+        s.api.dateOnlyFlights = listOf(briefingDateFixture())
+        s.controller.loadMyFlights()
+        assertFalse(s.controller.briefingAccessAllowed.value)
+        val migrated = OfflineReadCache(storage, "acct-a")
+        assertFalse(migrated.privateReadDenied(key))
+        assertTrue(migrated.privateReadDenied(FLIGHT_BRIEFING_HISTORY_SCOPE))
+        s.controller.close()
+    }
+
+    @Test
+    fun `dual denial preserves all three durable scopes and no private history rows`() = runTest {
+        val storage = MapStorage()
+        val s = setup(storage = storage)
+        warmBriefing(s)
+        s.api.timedError = ApiCallException(401, "denied")
+        s.api.dateOnlyError = ApiCallException(403, "denied")
+        s.controller.loadMyFlights()
+        assertFalse(s.controller.briefingAccessAllowed.value)
+        assertTrue(s.controller.state.value.savedFlights.isEmpty())
+        assertEquals(FlightHistoryAvailability.UNAVAILABLE, s.controller.flightHistoryAvailability.value)
+        val persisted = OfflineReadCache(storage, "acct-a")
+        assertTrue(persisted.privateReadDenied(OfflineReadCache.KEY_FLIGHTS))
+        assertTrue(persisted.privateReadDenied(OfflineReadCache.KEY_DATE_ONLY_FLIGHTS))
+        assertTrue(persisted.privateReadDenied(FLIGHT_BRIEFING_HISTORY_SCOPE))
+        s.controller.close()
+    }
+
+    @Test
+    fun `both successful responses cannot open briefing if durable pair grant fails`() = runTest {
+        val delegate = MapStorage()
+        var refusePairGrant = false
+        var rejected = 0
+        val storage = object : OfflineCacheStorage by delegate {
+            override fun putString(key: String, value: String) {
+                if (refusePairGrant && key.startsWith("tripventory.store.cache.acct-a.private_read_denials.") && value == "[]") {
+                    rejected++
+                    error("synthetic denial-marker storage refusal")
+                }
+                delegate.putString(key,value)
+            }
+        }
+        val s = setup(storage = storage)
+        warmBriefing(s)
+        s.api.dateOnlyError = ApiCallException(403, "denied")
+        s.controller.loadMyFlights()
+        refusePairGrant = true
+        s.api.dateOnlyError = null
+        s.controller.loadMyFlights()
+        assertTrue(rejected > 0)
+        assertFalse(s.controller.briefingAccessAllowed.value)
+        assertFalse(s.controller.canReadFlightBriefing("timed"))
+        val persisted = OfflineReadCache(storage, "acct-a")
+        assertFalse(persisted.privateReadDenied(OfflineReadCache.KEY_DATE_ONLY_FLIGHTS))
+        assertTrue(persisted.privateReadDenied(FLIGHT_BRIEFING_HISTORY_SCOPE))
+        assertEquals(FlightHistoryAvailability.READY, s.controller.flightHistoryAvailability.value)
+
+        refusePairGrant = false
+        s.controller.loadMyFlights()
+        assertTrue(s.controller.briefingAccessAllowed.value)
+        assertFalse(briefingHistoryWasDenied(OfflineReadCache(storage, "acct-a")))
+        s.controller.close()
+    }
+
+    @Test
+    fun `date denial hides existing briefing and rows before persistence suspends and cancellation`() = runTest {
+        val gate = CompletableDeferred<Unit>()
+        var hold = false
+        val storage = object : OfflineCacheStorage by MapStorage() {
+            override suspend fun awaitPersistence() { if (hold) gate.await() }
+        }
+        val s = setup(storage = storage)
+        warmBriefing(s)
+        hold = true
+        s.api.dateOnlyError = ApiCallException(403, "denied")
+        val job = launch { s.controller.loadMyFlights() }
+        runCurrent()
+        assertFalse(s.controller.briefingAccessAllowed.value)
+        assertFalse(s.controller.canReadFlightBriefing("timed"))
+        assertEquals(listOf("timed"), s.controller.state.value.savedFlights.map { it.id })
+        assertFalse(s.controller.flightHistoryAvailability.value.hasKnownTotal)
+        assertTrue(briefingHistoryWasDenied(OfflineReadCache(storage, "acct-a")))
+        job.cancel()
+        gate.complete(Unit)
+        advanceUntilIdle()
+        assertFalse(s.controller.briefingAccessAllowed.value)
+        s.controller.close()
+    }
+
+    @Test
+    fun `timed denial closes briefing and known total before independent date source returns`() = runTest {
+        val s = setup()
+        warmBriefing(s)
+        s.api.timedError = ApiCallException(403, "denied")
+        s.api.dateOnlyGate = CompletableDeferred()
+        val job = launch { s.controller.loadMyFlights() }
+        runCurrent()
+        assertFalse(s.controller.briefingAccessAllowed.value)
+        assertEquals(listOf("date"), s.controller.state.value.savedFlights.map { it.id })
+        assertFalse(s.controller.flightHistoryAvailability.value.hasKnownTotal)
+        job.cancel()
+        advanceUntilIdle()
+        s.controller.close()
+    }
+
+    private class RefusingHistoryStorage(private val backing: MapStorage = MapStorage()) : OfflineCacheStorage by backing {
+        var refuseRemove = false
+        var refusedWrites = emptySet<String>()
+        var failedWrites = 0
+        var failedRemovals = 0
+
+        private fun belongs(key: String, domain: String): Boolean =
+            key.startsWith("tripventory.store.cache.acct-a.$domain.") || key == "tripventory.cache.acct-a.$domain"
+
+        override fun putString(key: String, value: String) {
+            if (refusedWrites.any { belongs(key,it) }) {
+                failedWrites++
+                error("synthetic private payload write refusal")
+            }
+            backing.putString(key,value)
+        }
+
+        override fun remove(key: String) {
+            if (refuseRemove && listOf(OfflineReadCache.KEY_FLIGHTS, OfflineReadCache.KEY_DATE_ONLY_FLIGHTS,
+                    OfflineReadCache.KEY_FLIGHT_BRIEFINGS).any { belongs(key,it) }) {
+                failedRemovals++
+                error("synthetic private payload removal refusal")
+            }
+            backing.remove(key)
+        }
+
+        fun loseManifest(domain: String) {
+            backing.remove("tripventory.store.cache.acct-a.$domain.manifest")
+        }
+    }
+
+    private fun staleBriefing() = FlightPotentialBriefingDto(
+        loadedAt = "2026-12-24T12:00:00Z",
+        distanceKilometers = FlightPotentialBriefingValueDto("KNOWN", 10_000.0),
+        distanceEarthSharePercent = FlightPotentialBriefingValueDto("KNOWN", 25.0),
+        scheduledDurationMinutes = FlightPotentialBriefingValueDto("KNOWN", 720L),
+        clockChangeMinutes = FlightPotentialBriefingValueDto("KNOWN", 0L),
+        crossesEquator = FlightPotentialBriefingValueDto("KNOWN", true),
+        crossesDateLine = FlightPotentialBriefingValueDto("KNOWN", false),
+        destinationRarityTier = FlightPotentialBriefingValueDto("KNOWN", "EPIC"),
+        destinationAnnualPassengers = FlightPotentialBriefingValueDto("NOT_APPLICABLE"),
+        destinationSpecialApproach = FlightPotentialBriefingValueDto("NOT_APPLICABLE"),
+        firstAircraftType = FlightPotentialBriefingValueDto("KNOWN", true),
+        firstCountry = FlightPotentialBriefingValueDto("KNOWN", true),
+        firstAirport = FlightPotentialBriefingValueDto("KNOWN", true),
+    )
+
+    @Test
+    fun `durable recovery cannot expose stale history or same-version briefing after failed deletion and writes`() = runTest {
+        val primary = RefusingHistoryStorage()
+        val legacy = RefusingHistoryStorage()
+        val storage = MigratingStorage(primary,legacy)
+        val s = setup(storage = storage)
+        warmBriefing(s)
+        val timed = flight("timed")
+        val dateKey = OfflineReadCache.KEY_DATE_ONLY_FLIGHTS
+        val briefingKey = OfflineReadCache.KEY_FLIGHT_BRIEFINGS
+        val dateSerializer = ListSerializer(DateOnlyFlightDto.serializer())
+        val briefingSerializer = ListSerializer(CachedFlightBriefing.serializer())
+        val cachedBriefings = listOf(CachedFlightBriefing(timed.id,timed.rowVersion,staleBriefing()))
+        val oldDate = listOf(briefingDateFixture().copy(id = "old-date"))
+        val freshDate = listOf(briefingDateFixture().copy(id = "new-date"))
+        val prior = OfflineReadCache(legacy, "acct-a")
+        assertEquals(LocalWriteResult.Stored,prior.save(dateKey,dateSerializer,oldDate))
+        assertEquals(LocalWriteResult.Stored,prior.save(briefingKey,briefingSerializer,cachedBriefings))
+        legacy.putString("tripventory.cache.acct-a.$dateKey",Json.encodeToString(dateSerializer,oldDate))
+        legacy.putString("tripventory.cache.acct-a.$briefingKey",Json.encodeToString(briefingSerializer,cachedBriefings))
+        val primaryBefore = OfflineReadCache(primary,"acct-a")
+        assertEquals(LocalWriteResult.Stored,primaryBefore.save(briefingKey,briefingSerializer,cachedBriefings))
+        assertNotNull(cachedFlightBriefing(OfflineReadCache(storage,"acct-a"),timed.toSavedOption()))
+
+        primary.refuseRemove = true
+        legacy.refuseRemove = true
+        s.api.dateOnlyError = ApiCallException(403,"denied")
+        s.controller.loadMyFlights()
+        assertTrue(primary.failedRemovals > 0)
+        assertFalse(s.controller.briefingAccessAllowed.value)
+        assertTrue(OfflineReadCache(storage,"acct-a").privateReadDenied(dateKey))
+
+        primary.refusedWrites = setOf(dateKey)
+        s.api.dateOnlyError = null
+        s.api.dateOnlyFlights = freshDate
+        s.controller.loadMyFlights()
+        assertTrue(primary.failedWrites > 0)
+        assertTrue(OfflineReadCache(storage,"acct-a").privateReadDenied(dateKey))
+        assertFalse(s.controller.briefingAccessAllowed.value)
+        s.controller.close()
+
+        val firstRestart = setup(storage = storage)
+        firstRestart.controller.refreshPendingMutations()
+        firstRestart.api.timedFailure = true
+        firstRestart.api.dateOnlyFailure = true
+        firstRestart.controller.loadMyFlights()
+        assertFalse(firstRestart.controller.briefingAccessAllowed.value)
+        assertEquals(listOf("timed"),firstRestart.controller.state.value.savedFlights.map { it.id })
+
+        primary.refusedWrites = setOf(briefingKey)
+        firstRestart.api.timedFailure = false
+        firstRestart.api.dateOnlyFailure = false
+        firstRestart.api.flights = listOf(timed)
+        firstRestart.api.dateOnlyFlights = freshDate
+        val before = primary.failedWrites
+        firstRestart.controller.loadMyFlights()
+        assertTrue(primary.failedWrites > before)
+        val partlyGranted = OfflineReadCache(storage,"acct-a")
+        assertFalse(partlyGranted.privateReadDenied(dateKey))
+        assertTrue(partlyGranted.privateReadDenied(FLIGHT_BRIEFING_HISTORY_SCOPE))
+        assertEquals(freshDate,partlyGranted.load(dateKey,dateSerializer))
+        assertNull(cachedFlightBriefing(partlyGranted,timed.toSavedOption()))
+        assertFalse(firstRestart.controller.briefingAccessAllowed.value)
+        firstRestart.controller.close()
+
+        val secondRestart = setup(storage = storage)
+        secondRestart.controller.refreshPendingMutations()
+        secondRestart.api.timedFailure = true
+        secondRestart.api.dateOnlyFailure = true
+        secondRestart.controller.loadMyFlights()
+        assertFalse(secondRestart.controller.briefingAccessAllowed.value)
+        assertEquals(setOf("timed","new-date"),secondRestart.controller.state.value.savedFlights.map { it.id }.toSet())
+
+        primary.refusedWrites = emptySet()
+        secondRestart.api.timedFailure = false
+        secondRestart.api.dateOnlyFailure = false
+        secondRestart.api.flights = listOf(timed)
+        secondRestart.api.dateOnlyFlights = freshDate
+        secondRestart.controller.loadMyFlights()
+        assertTrue(secondRestart.controller.briefingAccessAllowed.value)
+        assertNull(cachedFlightBriefing(OfflineReadCache(storage,"acct-a"),timed.toSavedOption()))
+        secondRestart.controller.close()
+
+        // Loss of the new primary manifest must not revive either old Settings representation.
+        primary.loseManifest(dateKey)
+        primary.loseManifest(briefingKey)
+        val fallback = OfflineReadCache(storage,"acct-a")
+        assertNull(fallback.load(dateKey,dateSerializer))
+        assertNull(cachedFlightBriefing(fallback,timed.toSavedOption()))
+        assertEquals("null",legacy.getStringOrNull("tripventory.cache.acct-a.$dateKey"))
+        assertEquals("[]",legacy.getStringOrNull("tripventory.cache.acct-a.$briefingKey"))
+    }
+
+    @Test
+    fun `closed session immediately loses previously authorized briefing access`() = runTest {
+        val s = setup()
+        warmBriefing(s)
+        s.controller.close()
+        assertFalse(s.controller.briefingAccessAllowed.value)
+        assertFalse(s.controller.canReadFlightBriefing("timed"))
+    }
+
+    @Test
+    fun `other client errors retain an already authorized briefing and both cache sources`() = runTest {
+        val storage = MapStorage()
+        val s = setup(storage = storage)
+        warmBriefing(s)
+        for (status in listOf(400, 404, 409, 422)) {
+            s.api.timedError = ApiCallException(status, "non-authoritative")
+            s.api.dateOnlyError = ApiCallException(status, "non-authoritative")
+            s.controller.loadMyFlights()
+            val cached = OfflineReadCache(storage, "acct-a")
+            assertFalse(briefingHistoryWasDenied(cached))
+            assertTrue(s.controller.briefingAccessAllowed.value)
+            assertEquals(setOf("timed", "date"), s.controller.state.value.savedFlights.map { it.id }.toSet())
+        }
+        s.controller.close()
     }
 
     @Test
