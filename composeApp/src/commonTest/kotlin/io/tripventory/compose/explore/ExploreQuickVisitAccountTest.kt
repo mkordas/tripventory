@@ -99,7 +99,7 @@ class ExploreQuickVisitAccountTest {
                 }
                 release.complete(Unit)
                 assertIs<CancellationException>(result.await().exceptionOrNull(), change)
-                assertEquals(listOf(HttpMethod.Get to "Bearer token-a"), requests, change)
+                assertEquals(listOf<Pair<HttpMethod, String?>>(HttpMethod.Get to "Bearer token-a"), requests, change)
                 assertFalse(acted, change)
                 assertFalse(api.isExploreQuickVisitCurrent(), change)
             } finally { OfflineMode.browserOnline(true); http.close() }
