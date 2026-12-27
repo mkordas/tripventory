@@ -29,6 +29,8 @@ internal object UiTextMarginalia {
     const val BLOCKED_NAMES = "marginalia_ui.share.blocked_names"
     const val HERO_DAYS_HOURS = "marginalia_ui.hero.days_hours"
     const val CLOSE = "marginalia_ui.close"
+    const val SHOW_ALL = "marginalia_ui.show_all"
+    const val SHOW_FEWER = "marginalia_ui.show_fewer"
 }
 
 /** One margin note ready to show: the value or phrase first, then the sentence, its caveats and one evidence link. */

@@ -68,6 +68,7 @@ internal class MarginaliaShelfState {
     internal var loading by mutableStateOf(false)
     internal var failed by mutableStateOf(false)
     internal var notes by mutableStateOf<List<MarginNoteUi>>(emptyList())
+    internal var expanded by mutableStateOf(false)
     internal var sharing by mutableStateOf<MarginNoteUi?>(null)
     internal var attempt by mutableIntStateOf(0)
     internal val visible: Boolean get() = loading || failed || availability != null
@@ -154,10 +155,24 @@ internal fun LazyListScope.marginaliaShelf(state: MarginaliaShelfState, strings:
             }
         }
     }
-    items(state.notes, key = { "marginalia-${it.id}" }) { note ->
+    // A long history has dozens of notes; the first few keep the airport tools below within reach.
+    items(if (state.expanded) state.notes else state.notes.take(COLLAPSED_NOTES), key = { "marginalia-${it.id}" }) { note ->
         MarginNoteRow(note, strings, onOpen) { state.sharing = note }
     }
+    if (state.notes.size > COLLAPSED_NOTES) item(key = "marginalia-more") {
+        OutlinedButton(
+            onClick = { state.expanded = !state.expanded },
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("marginalia-more"),
+        ) {
+            Text(
+                if (state.expanded) strings.text(UiTextMarginalia.SHOW_FEWER)
+                else strings.text(UiTextMarginalia.SHOW_ALL, state.notes.size),
+            )
+        }
+    }
 }
+
+private const val COLLAPSED_NOTES = 4
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
