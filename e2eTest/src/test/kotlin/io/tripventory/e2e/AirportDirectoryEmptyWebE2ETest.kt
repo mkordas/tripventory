@@ -381,7 +381,9 @@ class AirportDirectoryEmptyWebE2ETest : WebE2ESupport() {
         page.context().setOffline(true)
         assertThat(page.locator("#offline-mode")).containsText("You're offline")
         page.locator("#airport-search-clear").clickComposeInMainList()
-        page.locator("#airport-search").scrollComposeInMainList()
+        // Clearing the selected profile can relocate the lazy search below Records & Marginalia.
+        frameAirportSearch()
+        assertThat(page.locator("#airport-search-clear")).hasCount(0)
         page.fillCompose("Search airports", "EPKK")
         page.locator("#airport-result-KRK").clickComposeInMainList()
         assertThat(page.locator("#airport-passport-header")).containsText("Kraków")
