@@ -2,6 +2,8 @@ package io.tripventory.compose.imports
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.runtime.key
+import io.tripventory.compose.imports.boardingpass.BoardingPassImportSection
+import io.tripventory.compose.imports.ocr.productionBoardingPassAdapter
 import io.tripventory.compose.csvPageWindow
 import io.tripventory.compose.isDateOnlyCsvRow
 import io.tripventory.compose.UiTextVisitEdit
@@ -133,6 +135,16 @@ fun FlightImportHubScreen(
         ImportSources(activeTab, recovery.pending == null) { activeTab = it }
         ImportFileBanner(activeTab == FlightImportSourceTab.CSV, pickFile, recovery.pending == null)
         pickError?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+        BoardingPassImportSection(
+            adapter = productionBoardingPassAdapter,
+            airports = airports,
+            enabled = recovery.pending == null,
+            onReview = { csv ->
+                activeTab = FlightImportSourceTab.CSV
+                pendingImport = PendingImportText(ImportSourceKind.CSV, csv)
+            },
+            onAddFlight = discoveryNavigation?.addFlight,
+        )
 
         when (activeTab) {
             FlightImportSourceTab.CSV -> CsvFlightImportCard(
