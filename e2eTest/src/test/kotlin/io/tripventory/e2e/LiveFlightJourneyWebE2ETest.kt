@@ -426,6 +426,12 @@ class LiveFlightJourneyWebE2ETest : WebE2ESupport() {
     fun `phone turns the journey into a globe and flies behind the aircraft`() = withFailureArtifact {
         val id = seedFlightId("LO3004", "KRK", "CDG", "2025-06-15T08:00", "2025-06-15T10:30")
         fulfilRecordedAtlantic(id)
+        // The flight is synthetic, so its airports are too; their countries give the flags.
+        page.route("**/api/v1/airports/snapshot*") { route ->
+            route.fulfill(com.microsoft.playwright.Route.FulfillOptions().setContentType("application/json").setBody("""{"version":"journey-flags","airports":[
+                {"geoEntityId":"30000000-0000-4000-8000-000000001271","lifecycleStatus":"ACTIVE","iataCode":"LHR","name":"London Heathrow","cityName":"London","countryName":"United Kingdom","latitude":51.47,"longitude":-0.4543},
+                {"geoEntityId":"30000000-0000-4000-8000-000000001272","lifecycleStatus":"ACTIVE","iataCode":"JFK","name":"New York JFK","cityName":"New York","countryName":"United States","latitude":40.6413,"longitude":-73.7781}]}"""))
+        }
         // The harness asks for reduced motion when it records evidence; this test needs every control, the film included.
         page.emulateMedia(com.microsoft.playwright.Page.EmulateMediaOptions().setReducedMotion(com.microsoft.playwright.options.ReducedMotion.NO_PREFERENCE))
         page.navigate("$webBaseUrl/#/flights/$id/journey")
