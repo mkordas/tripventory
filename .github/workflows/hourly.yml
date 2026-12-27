@@ -5,6 +5,7 @@ on:
   workflow_dispatch:
 permissions:
   deployments: read
+  actions: read
   contents: read
 concurrency:
   group: tripventory-test
@@ -15,7 +16,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
-      changed: ${{ steps.compare.outputs.changed }}
+      run_id: ${{ steps.compare.outputs.run_id }}
     steps:
       - id: compare
         env:
@@ -35,17 +36,23 @@ jobs:
             fi
           fi
           if [[ "$deployed" != "$GITHUB_SHA" || "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
-            echo changed=true >> "$GITHUB_OUTPUT"
+            run=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?branch=main&event=push&head_sha=$GITHUB_SHA&per_page=1" --jq '.workflow_runs[0]')
+            if ! jq -e --arg sha "$GITHUB_SHA" '.head_sha == $sha and .conclusion == "success"' <<< "$run" >/dev/null; then
+              echo "::notice::Waiting for passing main CI on $GITHUB_SHA"
+              exit 0
+            fi
+            echo "run_id=$(jq -r .id <<< "$run")" >> "$GITHUB_OUTPUT"
           fi
   deploy:
     needs: check
-    if: needs.check.outputs.changed == 'true'
+    if: needs.check.outputs.run_id != ''
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     environment: tripventory-test
     permissions:
       contents: read
       id-token: write
+      actions: read
     env:
       PROJECT: ${{ vars.TEST_PROJECT }}
       REGION: europe-west3
@@ -55,25 +62,18 @@ jobs:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
-      - uses: actions/setup-java@v5
+          sparse-checkout: deploy/test
+      - uses: actions/download-artifact@v5
         with:
-          distribution: temurin
-          java-version: '21'
-      - uses: gradle/actions/setup-gradle@v4
-      - name: Assemble web and API
+          github-token: ${{ github.token }}
+          run-id: ${{ needs.check.outputs.run_id }}
+          pattern: 'web-e2e-{revision,backend-jar,wasm-dist}'
+          path: ${{ runner.temp }}/artifacts
+      - name: Package verified CI artifacts
         run: |
           set -euo pipefail
-          [[ "$CLIENT" =~ ^[0-9]+-[a-zA-Z0-9_-]+\.apps\.googleusercontent\.com$ ]]
-          ./gradlew --no-daemon -Ptripventory.webOnly=true :backend:bootJar :composeApp:wasmJsBrowserDistribution
-          cp -r composeApp/build/dist/wasmJs/productionExecutable deploy/test/web
-          cd deploy/test
-          mapfile -t jars < <(find ../../backend/build/libs -name 'backend-*.jar' ! -name '*-plain.jar')
-          [[ ${#jars[@]} == 1 ]]
-          cp "${jars[0]}" backend.jar
-          grep -q 'name="google-signin-client_id" content=""' web/index.html
-          sed -i "s/name=\"google-signin-client_id\" content=\"\"/name=\"google-signin-client_id\" content=\"$CLIENT\"/" web/index.html
-          echo "$GITHUB_SHA" > web/revision.txt
-          docker build -t test-app .
+          bash deploy/test/package.sh "$RUNNER_TEMP/artifacts" "$RUNNER_TEMP/image"
+          docker build -t test-app "$RUNNER_TEMP/image"
       - uses: google-github-actions/auth@v3
         with:
           workload_identity_provider: ${{ vars.TEST_WIF_PROVIDER }}
