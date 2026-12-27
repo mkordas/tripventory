@@ -3,10 +3,7 @@ package io.tripventory.dashboard.application
 import io.tripventory.countries.application.CountryCatalogService
 import io.tripventory.countries.application.CountryEvidenceReader
 import io.tripventory.shared.domain.analytics.AnalyticsFacts
-import io.tripventory.shared.domain.analytics.AnalyticsItemKind
 import io.tripventory.shared.domain.analytics.AnalyticsPeriod
-import io.tripventory.shared.domain.analytics.AnalyticsStatus
-import io.tripventory.shared.domain.analytics.AnalyticsEntityItem
 import io.tripventory.shared.domain.analytics.TravelAnalytics
 import io.tripventory.footprint.application.UserFootprintService
 import io.tripventory.shared.domain.CountryRarity
@@ -131,7 +128,14 @@ class OverviewStatsService(
                 airportAnalyticsEvidence(flightOverview, flights.map { it.first })
         }
         val years = flightStats.availableYears.toMutableSet()
-        (sources + airportEvidence).mapNotNull { it.span }.forEach { span -> years += (span.start.year..span.end.year).filter { it in 1900..2200 } }
+        fun collectYears(events: List<io.tripventory.shared.domain.analytics.AnalyticsEvidence>) {
+            for (event in events) {
+                val span = event.span ?: continue
+                for (y in maxOf(1900, span.start.year)..minOf(2200, span.end.year)) years.add(y)
+            }
+        }
+        collectYears(sources)
+        collectYears(airportEvidence)
         val airportMovements = TravelAnalytics.airportMovements(AnalyticsFacts(evidence = airportEvidence), period)
         val iataById = buildMap {
             flightOverview.flights.forEach { flight ->
@@ -144,13 +148,8 @@ class OverviewStatsService(
         }.groupingBy { it.first }.fold(0) { count, item -> count + item.second }.entries
             .minWithOrNull(compareByDescending<Map.Entry<String, Int>> { it.value }.thenBy { it.key })
             ?.let { OverviewTop(it.key, it.value) }
-        val countryRows = TravelAnalytics.items(AnalyticsFacts(evidence = sources), period, AnalyticsItemKind.COUNTRY, AnalyticsStatus.ALL)
-            .map { it as AnalyticsEntityItem }.associateBy { UUID.fromString(it.entityId) }
-        val lastExactDays = sources.filter { source ->
-            source.exactDays && source.span?.let { span ->
-                when { year != null -> span.start.year == year && span.end.year == year; through != null -> span.end.year <= through; else -> true }
-            } == true
-        }.groupBy { UUID.fromString(it.entityId) }.mapValues { (_, rows) -> rows.mapNotNull { it.span?.end }.maxOrNull()?.toString() }
+        val countryRows = TravelAnalytics.countryOverview(AnalyticsFacts(evidence = sources), period)
+        val countryIds = countryRows.keys.associateWith(UUID::fromString)
         val airportsByCountry = mutableMapOf<UUID, MutableSet<String>>()
         val landingById = landings.associateBy { it.flightId.toString() }
         landings.forEach { landing ->
@@ -164,12 +163,13 @@ class OverviewStatsService(
         sources.filter { it.source.factKind == io.tripventory.shared.domain.footprint.EvidenceSourceKind.FLIGHT }.forEach { evidence ->
             val landing = landingById[evidence.source.id] ?: return@forEach
             if (allTime || inPeriod(landingYear(landing.arrivedOn))) landing.destinationIata?.takeIf(String::isNotBlank)?.let { iata ->
-                airportsByCountry.getOrPut(UUID.fromString(evidence.entityId)) { mutableSetOf() }.add(iata)
+                // A cross-boundary coarse/uncounted row cannot produce a visible country card on its own.
+                countryIds[evidence.entityId]?.let { id -> airportsByCountry.getOrPut(id) { mutableSetOf() }.add(iata) }
             }
         }
         val (total, visited) = phase(phaseObserver, "country-catalog") {
             countries.overviewCountries(userId, acceptLanguage, countryOptions, landings,
-                countryRows.keys, includeStoredVisits = false, readLifetimeLastVisit = false)
+                countryIds.values.toSet(), includeStoredVisits = false, readLifetimeLastVisit = false)
         }
         return OverviewStats(
             year = year,
@@ -183,11 +183,11 @@ class OverviewStatsService(
                 OverviewStatsCountry(
                     isoAlpha2 = it.isoAlpha2, name = it.name, flagEmoji = it.flagEmoji, geoEntityId = it.geoEntityId, mapKey = it.mapKey,
                     flagAssetKey = it.flagAssetKey, annualVisitors = it.annualVisitors,
-                    lastVisitedOn = lastExactDays[it.geoEntityId],
+                    lastVisitedOn = countryRows.getValue(it.geoEntityId.toString()).lastExactDay?.toString(),
                     isoAlpha3 = it.isoAlpha3, categoryCodes = it.categoryCodes,
                     airportIatas = airportsByCountry[it.geoEntityId].orEmpty().sorted(), population = it.population, safetyLevel = it.safetyLevel,
-                    visits = countryRows.getValue(it.geoEntityId).stays,
-                    visitsAtLeast = countryRows.getValue(it.geoEntityId).staysAtLeast
+                    visits = countryRows.getValue(it.geoEntityId.toString()).stays,
+                    visitsAtLeast = countryRows.getValue(it.geoEntityId.toString()).staysAtLeast
                 )
             },
             flights = flightStats.flights,

@@ -223,6 +223,36 @@ object TravelAnalytics {
         status: AnalyticsStatus,
     ): List<AnalyticsItem> = items(facts, period, AnalyticsItemKind.valueOf(kind.name), status)
 
+    /** Country card summary: same selected evidence and stay runs as ALL items, without item-only provenance/status work. */
+    data class CountryOverview(val stays: Int, val staysAtLeast: Boolean, val lastExactDay: LocalDate?)
+
+    fun countryOverview(facts: AnalyticsFacts, period: AnalyticsPeriod): Map<String, CountryOverview> {
+        val range = effectiveRange(facts, period)
+        val lifetime = period is AnalyticsPeriod.Lifetime
+        class Stays {
+            val exact = mutableListOf<WrappedSpan>()
+            var uncertain = false
+            var last: LocalDate? = null
+        }
+        val selected = mutableMapOf<String, Stays>()
+        for (event in facts.evidence) {
+            if (event.kind != AnalyticsKind.COUNTRY) continue
+            val span = event.span
+            if (!lifetime && placement(span, range, false) != Placement.INSIDE) continue
+            val stays = selected.getOrPut(event.entityId) { Stays() }
+            if (span != null && event.exactDays) {
+                stays.exact.add(span)
+                val last = stays.last
+                if (last == null || span.end > last) stays.last = span.end
+            } else {
+                stays.uncertain = true
+            }
+        }
+        return selected.mapValues { (_, stays) ->
+            CountryOverview(maxOf(exactDayRuns(stays.exact), if (stays.uncertain) 1 else 0), stays.uncertain, stays.last)
+        }
+    }
+
     /** Overview's airport count/top movements need no stay sorting, source labels or per-entity item DTOs. */
     fun airportMovements(facts: AnalyticsFacts, period: AnalyticsPeriod): Map<String, Int> {
         val range = effectiveRange(facts, period)
@@ -648,14 +678,15 @@ object TravelAnalytics {
         if (spans.isEmpty()) return 0
         val sorted = spans.sortedBy { it.start }
         var runs = 1
-        var currentEnd = sorted.first().end
+        var currentEnd = sorted.first().end.toEpochDays()
         for (i in 1 until sorted.size) {
             val span = sorted[i]
-            if (span.start > currentEnd.plus(1, DateTimeUnit.DAY)) {
+            val end = span.end.toEpochDays()
+            if (span.start.toEpochDays() > currentEnd + 1L) {
                 runs++
-                currentEnd = span.end
-            } else if (span.end > currentEnd) {
-                currentEnd = span.end
+                currentEnd = end
+            } else if (end > currentEnd) {
+                currentEnd = end
             }
         }
         return runs

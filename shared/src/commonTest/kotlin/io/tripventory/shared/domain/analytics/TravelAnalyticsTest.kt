@@ -14,6 +14,50 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class TravelAnalyticsTest : FunSpec({
+    test("lean country cards equal full item stays and independently selected exact dates across periods") {
+        val evidence = listOf(
+            countryEvidence("2023-12-30", id = "prior"),
+            countryEvidence(WrappedSpan(LocalDate(2023, 12, 31), LocalDate(2024, 1, 2)), id = "crossing exact"),
+            countryEvidence("2024-01-03", id = "contiguous"),
+            countryEvidence("2024-01-03", id = "duplicate"),
+            countryEvidence("2024-01-08", id = "gap"),
+            countryEvidence(WrappedSpan.month(2024, 1), id = "coarse", exact = false),
+            countryEvidence(null, id = "undated", exact = false),
+            countryEvidence(null, entityId = "unknown", exact = false),
+            countryEvidence(WrappedSpan.year(2024), entityId = "coarse only", exact = false),
+            countryEvidence(WrappedSpan(LocalDate(2023, 12, 31), LocalDate(2024, 1, 2)), entityId = "cross only", exact = false),
+            airportEvidence("airport", "2020-01-01"),
+        )
+        val facts = AnalyticsFacts(evidence = evidence)
+        val periods = listOf(
+            AnalyticsPeriod.Lifetime, AnalyticsPeriod.Year(2024), AnalyticsPeriod.Year(2023),
+            AnalyticsPeriod.Month(2024, 1), AnalyticsPeriod.Through(2024), AnalyticsPeriod.Through(2019),
+            AnalyticsPeriod.Range(LocalDate(2024, 1, 3), LocalDate(2024, 1, 8)),
+        )
+        for (period in periods) {
+            val actual = TravelAnalytics.countryOverview(facts, period)
+            val items = TravelAnalytics.items(facts, period, AnalyticsKind.COUNTRY, AnalyticsStatus.ALL)
+                .map { it as AnalyticsEntityItem }.associateBy { it.entityId }
+            assertEquals(items.keys, actual.keys, period.key)
+            for ((id, item) in items) {
+                val last = evidence.filter { it.entityId == id && it.kind == AnalyticsKind.COUNTRY && it.exactDays }
+                    .mapNotNull { it.span }
+                    .filter { span ->
+                        when (period) {
+                            AnalyticsPeriod.Lifetime -> true
+                            is AnalyticsPeriod.Through -> span.end.year <= period.year
+                            else -> checkNotNull(period.range()).let { span.start >= it.start && span.end <= it.end }
+                        }
+                    }.maxOfOrNull { it.end }
+                assertEquals(TravelAnalytics.CountryOverview(item.stays, item.staysAtLeast, last), actual[id], period.key)
+            }
+        }
+        assertEquals(TravelAnalytics.CountryOverview(2, true, LocalDate(2024, 1, 8)),
+            TravelAnalytics.countryOverview(facts, AnalyticsPeriod.Lifetime)["country"])
+        assertEquals(TravelAnalytics.CountryOverview(1, true, null),
+            TravelAnalytics.countryOverview(facts, AnalyticsPeriod.Lifetime)["unknown"])
+    }
+
     test("lean airport movement projection equals full items across exact coarse undated and circular facts") {
         val evidence = listOf(
             airportEvidence("A", "2024-01-01", "same-flight"),
