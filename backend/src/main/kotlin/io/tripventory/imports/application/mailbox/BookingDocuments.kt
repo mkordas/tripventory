@@ -6,6 +6,7 @@ import java.util.concurrent.FutureTask
 import java.util.concurrent.Semaphore
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.TimeoutException
+import java.util.concurrent.atomic.AtomicBoolean
 
 internal enum class DocumentType(val limit: Int) {
     CALENDAR(64 * 1024),
@@ -72,17 +73,30 @@ internal class BookingDocuments(
         // Parsing normally takes milliseconds, so a full wait means stuck readers. Count the file as unread
         // rather than holding up the rest of this mailbox, or the shared queue, behind them.
         if (!slots.tryAcquire()) return DocumentRead(MailOutcome.DOCUMENT_TIMEOUT)
-        val task = FutureTask { parse(type, bytes, meta) }
+        // Publish the slot release before completing a normal/failed parse, so a sequential
+        // caller cannot observe a temporarily occupied slot after its previous read returned.
+        val released = AtomicBoolean(false)
+        fun releaseOnce() {
+            if (released.compareAndSet(false, true)) slots.release()
+        }
+        val task = FutureTask {
+            try {
+                parse(type, bytes, meta)
+            } finally {
+                releaseOnce()
+            }
+        }
         try {
             Thread.ofPlatform().daemon().name("booking-document").start {
                 try {
                     task.run()
                 } finally {
-                    slots.release()
+                    // Covers cancellation before the callable ever starts.
+                    releaseOnce()
                 }
             }
         } catch (failure: Throwable) {
-            slots.release()
+            releaseOnce()
             throw failure
         }
         return try {

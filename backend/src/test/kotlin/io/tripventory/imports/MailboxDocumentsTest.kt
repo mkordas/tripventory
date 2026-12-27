@@ -253,6 +253,17 @@ class MailboxDocumentsTest {
     }
 
     @Test
+    fun `sequential completed and rejected parses never consume the next reader slot`() {
+        val serial = BookingDocuments(template, reader, workers = 1)
+        val valid = calendar(event())
+        val invalid = calendar(event(end = "20260402"))
+        repeat(64) {
+            assertEquals(MailOutcome.DOCUMENT_PROPOSED, serial.read(DocumentType.CALENDAR, valid.inputStream(), mail).outcome)
+            assertEquals(MailOutcome.DOCUMENT_UNSUPPORTED, serial.read(DocumentType.CALENDAR, invalid.inputStream(), mail).outcome)
+        }
+    }
+
+    @Test
     fun `a saturated reader returns unread without waiting for a parser slot`() {
         val entered = CountDownLatch(1)
         val release = CountDownLatch(1)
