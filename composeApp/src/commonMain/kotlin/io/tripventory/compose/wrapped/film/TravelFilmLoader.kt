@@ -41,7 +41,7 @@ internal suspend fun loadTravelFilms(
     cancellableRunCatching { TerritoryNames.ensureLoaded("en") }
     val known = listed.mapTo(hashSetOf()) { it.name.trim().lowercase() }
     val bundled = TerritoryNames.allFor(io.tripventory.compose.UiLanguages.fromTag("en"))
-        .filterValues { it.trim().lowercase() !in known }.map { (key, name) -> CountryItemDto(key, name, mapKey = key) }
+        .filterValues { it.trim().lowercase() !in known }.map { (key, name) -> CountryItemDto(key, name, mapKey = key, flagEmoji = io.tripventory.compose.globe.isoFlagEmoji(key)) }
     return TravelFilmPlanner.plan(timed, dateOnly, trips, airports, listed + bundled,
         RouteAirspace.load(), { it.flight.routeOperator() }, { airlineBrandCode(it.carrierCode, it.flightNumber.orEmpty()) })
 }

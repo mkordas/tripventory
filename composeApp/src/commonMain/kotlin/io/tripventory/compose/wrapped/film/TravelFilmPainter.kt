@@ -338,11 +338,11 @@ internal class TravelFilmPainter(
 
     private class Placed(val node: TravelFilmScript.Node, val offset: Offset)
 
-    /** Codes that fit around the last picture without covering each other, the busiest places first. Worked out once in dp. */
-    private var placed: List<Placed>? = null
+    /** Codes that fit around the last picture without covering each other, the busiest places first. Worked out once in dp for each kind of motion. */
+    private val placed = HashMap<Boolean, List<Placed>>()
 
-    private fun DrawScope.finaleCodes(target: Size, floor: Float): List<Placed> = placed ?: run {
-        val views = listOf(timeline.finaleMicros, timeline.totalMicros).map { view(target, it) }
+    private fun DrawScope.finaleCodes(target: Size, floor: Float, reduced: Boolean): List<Placed> = placed[reduced] ?: run {
+        val views = listOf(timeline.finaleMicros, timeline.totalMicros).map { view(target, it, reduced) }
         val names = script.nodes.withIndex().filter { code(it.value.point) != null && timeline.names(it.value.point) }
             .sortedWith(compareBy({ -it.value.visits }, { it.index })).map { it.value }.distinctBy { code(it.point) }
         val out = ArrayList<Placed>()
@@ -363,7 +363,7 @@ internal class TravelFilmPainter(
             views.indices.forEach { i -> taken[i] += androidx.compose.ui.geometry.Rect(at[i]!! + offset, box).inflate(2.dp.toPx()) }
             out += Placed(node, offset / density)
         }
-        out.also { placed = it }
+        out.also { placed[reduced] = it }
     }
 
     private fun DrawScope.finaleCode(node: TravelFilmScript.Node) = fitted(code(node.point).orEmpty(), listOf(finaleSize), 110f)
@@ -384,7 +384,7 @@ internal class TravelFilmPainter(
         }
         drawCodes(y + 8, reduced, ::appear)
         val signed = appear(330_000)
-        if (!reduced) for (item in finaleCodes(this.size, y)) {
+        for (item in finaleCodes(this.size, y, reduced)) {
             val at = view.project(item.node.position) ?: continue
             val text = finaleCode(item.node)
             val corner = at + item.offset * density

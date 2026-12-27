@@ -5,6 +5,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.foundation.text.selection.DisableSelection
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -73,7 +74,8 @@ internal fun FlightRouteGlobe(map: FlightRouteMap, description: String, countrie
     var mode by remember(map) { mutableStateOf(GlobeCameraMode.FIT) }
     var imageryAvailable by remember { mutableStateOf(true) }
     val style = if (imageryAvailable) look.style ?: GlobeStyle.SATELLITE else GlobeStyle.ATLAS
-    Dialog(onDismissRequest = close, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+    // The dialog has its own layout root; inside the app-wide SelectionContainer a mouse press on Web never opens its menu.
+    DisableSelection { Dialog(onDismissRequest = close, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(Modifier.fillMaxSize().testTag("flight-route-globe"), color = style.palette.space) {
             Box(Modifier.fillMaxSize().safeDrawingPadding()) {
                 GlobeCanvas(
@@ -102,5 +104,5 @@ internal fun FlightRouteGlobe(map: FlightRouteMap, description: String, countrie
                 }
             }
         }
-    }
+    } }
 }

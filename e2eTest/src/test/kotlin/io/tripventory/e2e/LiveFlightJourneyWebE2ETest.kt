@@ -431,6 +431,7 @@ class LiveFlightJourneyWebE2ETest : WebE2ESupport() {
         page.navigate("$webBaseUrl/#/flights/$id/journey")
         page.locator("#flight-journey-map").waitFor()
         page.locator("#journey-view-globe").tapCompose(bottomInset = 10.0)
+        page.locator("#journey-control-flags").tapCompose(bottomInset = 10.0)
         val cameraButton = page.locator("#journey-control-camera")
         cameraButton.waitFor()
         waitForStillGlobe()
@@ -475,7 +476,7 @@ class LiveFlightJourneyWebE2ETest : WebE2ESupport() {
                 bounds.y >= telemetry.y - 1 && bounds.y + bounds.height <= telemetry.y + telemetry.height + 1,
                 "Telemetry units must fit inside the pill")
         }
-        val controls = listOf("camera", "style", "day-night", "cinematic")
+        val controls = listOf("camera", "style", "day-night", "flags", "cinematic")
             .map { checkNotNull(page.locator("#journey-control-$it").boundingBox()) } + options
         assertTrue(header.y + header.height <= options.y, "View options must not overlap the header")
         assertTrue(controls.all { it.width >= 48 && it.height >= 48 && it.x >= 0 && it.x + it.width <= 360 }, "Every globe control must be a full touch target")

@@ -156,4 +156,20 @@ class TravelFilmHighlightPictureTest {
             assertEquals(looks.size, looks.distinct().size, "$kind: every look and the flags change the picture")
         }
     }
+
+    /** Still labels are not motion: without them, a person who reduces motion could not see which flags they chose. */
+    @OptIn(InternalComposeUiApi::class)
+    @Test
+    fun reducedMotionKeepsTheLabelsOfTheLastPicture() {
+        registerSkikoComposeImplementation()
+        val script = TravelFilmScript(highlights.getValue(TravelFilmHighlightKind.LONGEST_FLIGHT))
+        fun last(flags: Boolean): List<Int> {
+            val picture = androidx.compose.ui.graphics.ImageBitmap(360, 640)
+            TravelFilmPainter(script, words("en"), io.tripventory.compose.globe.GlobeRenderer(emptyList()), null,
+                TextMeasurer(createFontFamilyResolver(), Density(1f), LayoutDirection.Ltr, 16), TravelFilmFrameSource.filmFonts(), look = TravelFilmLook(flags = flags))
+                .drawOver(androidx.compose.ui.graphics.Canvas(picture), Size(360f, 640f), script.timeline.totalMicros - 1, reduced = true)
+            return IntArray(360 * 640).also { picture.readPixels(it) }.toList()
+        }
+        assertTrue(last(flags = false) != last(flags = true))
+    }
 }

@@ -104,4 +104,15 @@ class GlobeThemeTest {
             GlobeFrames.save(GlobeFrames.render(scene, GlobeFrames.fitted(scene, phone), phone, 1.5f, style = style), "theme-${style.name.lowercase()}-$name")
         GlobeFrames.save(GlobeFrames.render(short, GlobeFrames.fitted(short, phone), phone, 1.5f, shaders = false, style = GlobeStyle.DAY), "theme-day-live-old-device")
     }
+
+    @Test
+    fun aNewDeviceKnowsTheFlagsOfAllIsoCountries() {
+        for (alpha2 in java.util.Locale.getISOCountries()) {
+            val expected = alpha2.map { String(Character.toChars(0x1F1E6 + (it - 'A'))) }.joinToString("")
+            assertEquals(expected, isoFlagEmoji(java.util.Locale.of("", alpha2).isO3Country), alpha2)
+        }
+        val bundled = mapOf("POL" to "Poland", "KOSOVO" to "Kosovo")
+        assertEquals(mapOf("Poland" to GlobeFlag.of(isoFlagEmoji("POL"), "POL", null), "Kosovo" to GlobeFlag.of(null, "KOSOVO", null)),
+            globeFlags(setOf("Poland", "Kosovo", "Nowhere"), emptyList(), bundled))
+    }
 }
