@@ -8,14 +8,14 @@ export GH_HOST=github.com GH_REPO=github.com/mkordas/tripventory
 export GITHUB_REPOSITORY=mkordas/tripventory
 
 usage() {
-  printf '%s\n' 'Usage: scripts/next-workflow.sh plan low|med|high | plan --ticket TV-123 | ci PR FULL_HEAD_SHA' >&2
+  printf '%s\n' 'Usage: scripts/next-workflow.sh plan low|med|medium|high | plan --ticket TV-123 | ci PR FULL_HEAD_SHA' >&2
   exit 2
 }
 
 case "${1:-}" in
   plan)
     case "$#:${2:-}" in
-      2:low|2:med|2:high)
+      2:low|2:med|2:medium|2:high)
         # next-packet validates the effective origin for live automatic planning.
         set -- --next "$2"
         ;;

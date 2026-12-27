@@ -325,7 +325,8 @@ class CountryHistoryImportWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#country-history-dismiss-p1")).isEnabled()
         changeConsent(true)
         assertThat(save).isEnabled()
-        save.clickComposeInMainList()
+        // Consent changes leave this row far below the switch; wait for its real wheel motion to settle.
+        save.clickComposeInMainList(browserBottomInset = 112.0, minimumStableMillis = 350L)
         page.waitForCondition { editRoute != null }
         val update = requireNotNull(editRoute)
         val updateBody = update.request().postData().orEmpty().filterNot(Char::isWhitespace)

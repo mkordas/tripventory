@@ -1,0 +1,105 @@
+name: Tripventory hourly test deployment
+on:
+  schedule:
+    - cron: '17 0,7-23 * * *'
+  workflow_dispatch:
+permissions:
+  deployments: read
+  actions: read
+  contents: read
+concurrency:
+  group: tripventory-test
+  cancel-in-progress: false
+jobs:
+  check:
+    if: github.ref == 'refs/heads/main' && vars.TEST_DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      run_id: ${{ steps.compare.outputs.run_id }}
+    steps:
+      - id: compare
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          # UTC schedule covers both CET and CEST. Delayed runs also respect local time.
+          hour=$(TZ=Europe/Warsaw date +%H)
+          if (( 10#$hour >= 2 && 10#$hour < 9 )); then exit 0; fi
+          # A successful skipped workflow is not evidence that this SHA was deployed.
+          id=$(gh api "repos/$GITHUB_REPOSITORY/deployments?environment=tripventory-test&per_page=1" --jq '.[0].id // empty')
+          deployed=""
+          if [[ -n "$id" ]]; then
+            state=$(gh api "repos/$GITHUB_REPOSITORY/deployments/$id/statuses" --jq '.[0].state // empty')
+            if [[ "$state" == success ]]; then
+              deployed=$(gh api "repos/$GITHUB_REPOSITORY/deployments/$id" --jq '.sha')
+            fi
+          fi
+          if [[ "$deployed" != "$GITHUB_SHA" || "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
+            run=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?branch=main&event=push&head_sha=$GITHUB_SHA&per_page=1" --jq '.workflow_runs[0]')
+            if ! jq -e --arg sha "$GITHUB_SHA" '.head_sha == $sha and .conclusion == "success"' <<< "$run" >/dev/null; then
+              echo "::notice::Waiting for passing main CI on $GITHUB_SHA"
+              exit 0
+            fi
+            echo "run_id=$(jq -r .id <<< "$run")" >> "$GITHUB_OUTPUT"
+          fi
+  deploy:
+    needs: check
+    if: needs.check.outputs.run_id != ''
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    environment: tripventory-test
+    permissions:
+      contents: read
+      id-token: write
+      actions: read
+    env:
+      PROJECT: ${{ vars.TEST_PROJECT }}
+      REGION: europe-west3
+      URL: ${{ vars.TEST_ORIGIN }}
+      CLIENT: ${{ vars.TEST_GOOGLE_CLIENT }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout: deploy/test
+      - uses: actions/download-artifact@v5
+        with:
+          github-token: ${{ github.token }}
+          run-id: ${{ needs.check.outputs.run_id }}
+          pattern: 'web-e2e-{revision,backend-jar,wasm-dist}'
+          path: ${{ runner.temp }}/artifacts
+      - name: Package verified CI artifacts
+        run: |
+          set -euo pipefail
+          bash deploy/test/package.sh "$RUNNER_TEMP/artifacts" "$RUNNER_TEMP/image"
+          docker build -t test-app "$RUNNER_TEMP/image"
+      - uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: ${{ vars.TEST_WIF_PROVIDER }}
+          service_account: ${{ vars.TEST_DEPLOYER }}
+      - uses: google-github-actions/setup-gcloud@v3
+      - name: Update existing service and verify
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$PROJECT" == tripventory-test && "$URL" == https://tripventory-test-424715901681.europe-west3.run.app ]]
+          host="$REGION-docker.pkg.dev"
+          image="$host/$PROJECT/tripventory-test/app:$GITHUB_SHA"
+          gcloud auth configure-docker "$host" --quiet
+          docker tag test-app "$image"
+          docker push "$image"
+          hour=$(TZ=Europe/Warsaw date +%H)
+          if (( 10#$hour >= 2 && 10#$hour < 9 )); then
+            echo "Deployment deferred until the next daytime run."
+            exit 1
+          fi
+          if [[ "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" != "$GITHUB_SHA" ]]; then
+            echo "main changed during build. The next run will deploy the newer revision."
+            exit 1
+          fi
+          gcloud run services update tripventory-test --project="$PROJECT" --region="$REGION" --image="$image" \
+            --startup-probe='httpGet.path=/actuator/health,httpGet.port=8080,periodSeconds=10,timeoutSeconds=5,failureThreshold=24' --quiet
+          curl -fsS --max-time 60 "$URL/actuator/health" | jq -e '.status == "UP"'
+          test "$(curl -fsS --max-time 30 "$URL/revision.txt")" = "$GITHUB_SHA"
