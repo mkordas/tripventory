@@ -6,6 +6,8 @@ import io.tripventory.shared.api.WantAppliedIntentDto
 import io.tripventory.shared.api.WantMutationResultDto
 import io.tripventory.shared.api.WantUndoContextDto
 import io.tripventory.shared.api.WantEpisodeDto
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -46,6 +48,8 @@ data class PendingMutation(
 interface PendingMutationStore {
     suspend fun pending(): List<PendingMutation>
     suspend fun pendingById(clientMutationId: String): PendingMutation? = pending().firstOrNull { it.clientMutationId == clientMutationId }
+    suspend fun tryBeginSend(expected: PendingMutation): Boolean = true
+    suspend fun endSend(clientMutationId: String) = Unit
     suspend fun remove(clientMutationId: String)
     suspend fun markConflict(clientMutationId: String, message: String)
 }
@@ -83,6 +87,8 @@ class OfflineOutbox(
 
     private val json = Json { ignoreUnknownKeys = true; explicitNulls = false }
     // Recent receipts support session Undo after the corresponding cache refresh.
+    private val _changes = MutableStateFlow(0L)
+    val changes = _changes.asStateFlow()
     private val wantReceipts = LinkedHashMap<String, WantMutationResultDto>()
     private var cachedById: Map<String, PendingMutation> = emptyMap()
     private var cachedRaw: String? = null
@@ -110,6 +116,40 @@ class OfflineOutbox(
         )
         write(current + item)
         item
+    }
+
+    /** Persist an immutable manual visit before its first network attempt. */
+    suspend fun prepareManualVisit(payloadJson: String, operationId: String, createdAtEpochMillis: Long): PendingMutation = mutex.withLock {
+        val current = read()
+        current.firstOrNull { it.clientMutationId == operationId }?.let {
+            require(it.mutationType == "VISIT_CREATE" && !isAutomaticVisitMutation(it) && it.payloadJson == payloadJson) {
+                "A pending visit operation cannot be reused for a different request"
+            }
+            return@withLock it
+        }
+        requirePendingQueueCapacity(current.size)
+        val item = PendingMutation(operationId, "VISIT_CREATE", payloadJson, createdAtEpochMillis = createdAtEpochMillis)
+        write(current + item)
+        item
+    }
+
+    /** The direct form and replay share one process-wide send claim and the same per-stream FIFO. */
+    override suspend fun tryBeginSend(expected: PendingMutation): Boolean = mutex.withLock {
+        val current = read()
+        val item = current.firstOrNull { it.clientMutationId == expected.clientMutationId && it.acknowledgement == null }
+            ?: return@withLock false
+        // The queue may have changed while the sender waited for this mutex. Never send an
+        // earlier snapshot and then acknowledge/remove a newer revision of the same ID.
+        if (item != expected || item.state != MutationState.PENDING ||
+            (item.mutationType == QueuedPastTrips.MUTATION_TYPE && OfflineTripDraft.isEditing(item.clientMutationId))
+        ) return@withLock false
+        val first = current.firstOrNull { it.acknowledgement == null && streamOf(it) == streamOf(item) }
+        if (first?.clientMutationId != item.clientMutationId) return@withLock false
+        activeSends.add(storageKey to item.clientMutationId)
+    }
+
+    override suspend fun endSend(clientMutationId: String) {
+        mutex.withLock { activeSends.remove(storageKey to clientMutationId) }
     }
 
     /** Enqueue independent edits in one durable write; capacity failure leaves the entire batch untouched. */
@@ -181,6 +221,9 @@ class OfflineOutbox(
     suspend fun upsertPending(
         clientMutationId: String, mutationType: String, payloadJson: String, createdAtEpochMillis: Long
     ): PendingMutation = mutex.withLock {
+        // An already claimed payload is immutable until its sender finishes. The form's
+        // existing failure path keeps its draft and reports that the save did not succeed.
+        require((storageKey to clientMutationId) !in activeSends) { "Queued mutation is currently being sent" }
         val current = read()
         val existing = current.firstOrNull { it.clientMutationId == clientMutationId }
         if (existing == null) {
@@ -343,6 +386,7 @@ class OfflineOutbox(
         cachedRaw = raw
         cachedItems = items
         cachedById = items.associateBy { it.clientMutationId }
+        _changes.value++
     }
 
     /** A fresh stable id for a form that may be queued several times while it is edited (see [upsertPending]). */
@@ -363,6 +407,7 @@ class OfflineOutbox(
 
     private companion object {
         val processMutex = Mutex()
+        val activeSends = mutableSetOf<Pair<String, String>>()
     }
 }
 
@@ -426,26 +471,31 @@ class OfflineSyncEngine(private val outbox: PendingMutationStore, private val tr
                 blocked += stream
                 continue
             }
-            // A cancelled account's durable replay must not start another transport call,
-            // even when an uncontended local mutex did not suspend after the previous ACK.
+            // Cancellation of a prior account must never start another transport call.
             currentCoroutineContext().ensureActive()
-            when (val result = transport.send(current)) {
-                MutationSendResult.Applied -> { outbox.remove(current.clientMutationId); applied++ }
-                MutationSendResult.AppliedNewActualManualFlight -> {
-                    outbox.remove(current.clientMutationId)
-                    applied++
-                    if (current.clientMutationId == explicitManualFlightId && current.mutationType == "FLIGHT_MANUAL_CREATE") {
-                        confirmedExplicitManualFlight = true
+            if (!outbox.tryBeginSend(current)) { blocked += stream; continue }
+            try {
+                currentCoroutineContext().ensureActive()
+                when (val result = transport.send(current)) {
+                    MutationSendResult.Applied -> { outbox.remove(current.clientMutationId); applied++ }
+                    MutationSendResult.AppliedNewActualManualFlight -> {
+                        outbox.remove(current.clientMutationId)
+                        applied++
+                        if (current.clientMutationId == explicitManualFlightId && current.mutationType == "FLIGHT_MANUAL_CREATE") {
+                            confirmedExplicitManualFlight = true
+                        }
                     }
+                    is MutationSendResult.Conflict -> {
+                        outbox.markConflict(current.clientMutationId, result.message)
+                        conflicts++
+                        blocked += stream
+                    }
+                    is MutationSendResult.Discarded -> { outbox.remove(current.clientMutationId); discarded++ }
+                    is MutationSendResult.Deferred -> blocked += stream
+                    is MutationSendResult.RetryableFailure -> break
                 }
-                is MutationSendResult.Conflict -> {
-                    outbox.markConflict(current.clientMutationId, result.message)
-                    conflicts++
-                    blocked += stream
-                }
-                is MutationSendResult.Discarded -> { outbox.remove(current.clientMutationId); discarded++ }
-                is MutationSendResult.Deferred -> blocked += stream
-                is MutationSendResult.RetryableFailure -> break
+            } finally {
+                withContext(NonCancellable) { outbox.endSend(current.clientMutationId) }
             }
         }
         SyncSummary(applied, conflicts, outbox.pending().size, confirmedExplicitManualFlight = confirmedExplicitManualFlight, discarded = discarded)

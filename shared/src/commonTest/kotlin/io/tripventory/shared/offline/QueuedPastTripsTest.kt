@@ -119,4 +119,50 @@ class QueuedPastTripsTest {
             outbox.clear()
         }
     }
+
+    @Test
+    fun `send claim never acknowledges a stale trip snapshot after a newer autosave`() = runTest {
+        val outbox = OfflineOutbox(namespace = "trip-stale-claim-test")
+        val draft = OfflineTripDraft(outbox)
+        val sent = mutableListOf<PendingMutation>()
+        val initial = TripHistoricalUpsertPayload(title = "Earlier")
+        val latest = initial.copy(title = "Latest")
+        try {
+            draft.save(initial, 1)
+            var interpose = true
+            val store = object : PendingMutationStore by outbox {
+                override suspend fun pendingById(clientMutationId: String): PendingMutation? {
+                    val stale = outbox.pendingById(clientMutationId)
+                    if (interpose && clientMutationId == draft.id) {
+                        // Deterministically place an autosave and editor close between the old
+                        // snapshot read and the actual process-wide send claim.
+                        interpose = false
+                        draft.save(latest, 2)
+                        draft.close()
+                    }
+                    return stale
+                }
+            }
+            val engine = OfflineSyncEngine(store) { mutation ->
+                sent += mutation
+                // A sender owns this immutable payload until its acknowledgement completes.
+                assertFailsWith<IllegalArgumentException> {
+                    outbox.upsertPending(draft.id, QueuedPastTrips.MUTATION_TYPE,
+                        QueuedPastTrips.encode(initial), 3)
+                }
+                assertEquals(mutation, outbox.pendingById(draft.id))
+                MutationSendResult.Applied
+            }
+            assertEquals(1, engine.syncOnce().remaining)
+            assertTrue(sent.isEmpty(), "an earlier snapshot must not be sent or acknowledged")
+            assertEquals(latest, QueuedPastTrips.list(outbox.pending()).single().trip)
+            assertEquals(1, engine.syncOnce().applied)
+            assertEquals(listOf(QueuedPastTrips.encode(latest)), sent.map { it.payloadJson })
+            assertTrue(outbox.pending().isEmpty())
+        } finally {
+            draft.close()
+            outbox.clear()
+        }
+    }
+
 }

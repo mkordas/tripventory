@@ -42,6 +42,11 @@ internal fun isSupersededApiRead(method: String, url: String, failure: String?):
  */
 @ExtendWith(WebE2ERunExtension::class)
 abstract class WebE2ESupport {
+    /** Explicit manual visits carry the durable intent ID on the real HTTP request. */
+    protected fun requireManualVisitMutationId(url: String): String =
+        java.util.UUID.fromString(java.net.URI.create(url).rawQuery.orEmpty().split('&')
+            .single { it.startsWith("clientMutationId=") }.substringAfter('=')).toString()
+
     protected lateinit var context: BrowserContext
     protected lateinit var page: Page
     protected var currentTestName = "unnamed"
@@ -526,8 +531,11 @@ abstract class WebE2ESupport {
      * then wait for the standard Overview; never inject preferences or hidden navigation.
      */
     protected fun dismissFirstAtlasForEmptyAccount() {
-        waitForFirstAtlasControls()
+        // This helper dismisses the welcome, it does not exercise Import. Its
+        // sibling import tile may be painted without a matching semantic node.
+        // The dedicated first-atlas tests still require both actual controls.
         val skip = page.locator("#first-atlas-skip")
+        skip.waitFor()
         skip.clickCompose(requireWholeBounds = true, minimumStableMillis = 350L)
         skip.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         page.locator("#first-atlas-import").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
