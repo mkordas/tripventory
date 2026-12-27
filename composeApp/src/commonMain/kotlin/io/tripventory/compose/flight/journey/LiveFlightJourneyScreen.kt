@@ -104,6 +104,7 @@ internal fun LiveFlightJourneyScreen(
     distanceUnit: DistanceUnit = DistanceUnit.KILOMETERS,
     modifier: Modifier = Modifier,
     briefingBlockedByPendingCorrection: Boolean,
+    briefingPendingCorrection: Boolean,
     canReadBriefing: () -> Boolean,
 ) {
     val historyScopes = privateFlightProjectionKeys + io.tripventory.shared.offline.OfflineReadCache.KEY_FLIGHT_BRIEFING_HISTORY_SCOPE
@@ -112,11 +113,10 @@ internal fun LiveFlightJourneyScreen(
     val routeFrame = privateHistoryFrame(readCache, readScopes)
     val disconnected by OfflineMode.disconnected.collectAsState()
     val packAccess by readCache.flightPackAccess.collectAsState()
-    var journey by remember(flightId, readCache) {
-        mutableStateOf(readCache.preparedJourney(flightId)?.restoreEstimate())
-    }
+    val initialPreparedRead = remember(flightId, readCache) { InitialPreparedJourneyRead(readCache, flightId) }
+    var journey by remember(flightId, readCache) { mutableStateOf<FlightJourneyDto?>(null) }
     var journeyStamp by remember(flightId, readCache) { mutableStateOf(readCache.privateReadRevocations.value) }
-    var fromPreparedPack by remember(flightId, readCache) { mutableStateOf(journey != null) }
+    var fromPreparedPack by remember(flightId, readCache) { mutableStateOf(false) }
     var preparedGeneration by remember(flightId, readCache) { mutableStateOf(packAccess.generation) }
     val activeCache by rememberUpdatedState(readCache)
     val activeId by rememberUpdatedState(flightId)
@@ -161,8 +161,18 @@ internal fun LiveFlightJourneyScreen(
 
     // One current, exact-flight route read. History denial and own-journey denial hide
     // archived bytes without deleting the user's saved flight track.
-    LaunchedEffect(flightId, readCache, api, reloadNonce, historyFrame.key, historyFrame.denied, disconnected, briefingBlockedByPendingCorrection) {
+    LaunchedEffect(flightId, readCache, api, reloadNonce, historyFrame.key, historyFrame.denied, disconnected,
+        briefingBlockedByPendingCorrection, briefingPendingCorrection) {
         val scope = io.tripventory.shared.offline.OfflineReadCache.flightJourneyReadScope(flightId)
+        // Do not lose a durable route while the controller is still hydrating account authorization.
+        // Only the first eligible read can restore it, before the network attempt; subsequent
+        // revocations/regrants still require the existing authoritative exact-flight response.
+        initialPreparedRead.take(::historyCurrent, briefingPendingCorrection)?.let { prepared ->
+            journeyStamp = prepared.stamp
+            preparedGeneration = prepared.generation
+            fromPreparedPack = true
+            journey = prepared.journey
+        }
         if (!historyCurrent() || disconnected) {
             loading = false
             if (!currentJourneyAllowed()) { journey = null; replayPlaying = false; isReplaying = false }

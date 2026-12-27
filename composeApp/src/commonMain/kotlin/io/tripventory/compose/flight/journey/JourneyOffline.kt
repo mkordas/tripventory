@@ -26,6 +26,7 @@ import io.tripventory.shared.api.FlightJourneyDto
 import io.tripventory.shared.api.FlightJourneyPositionDto
 import io.tripventory.shared.api.FlightJourneyProgressDto
 import io.tripventory.shared.offline.OfflineReadCache
+import io.tripventory.shared.offline.PrivateReadRevocations
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -58,6 +59,38 @@ internal fun journeyPrivateScopes(id: String): List<String> = io.tripventory.com
 internal fun OfflineReadCache.preparedJourney(id: String): FlightJourneyDto? =
     if (journeyPrivateScopes(id).any(::privateReadDenied) || io.tripventory.compose.briefingHistoryWasDenied(this)) null
     else load(OfflineReadCache.KEY_FLIGHT_PACKS, packs)?.firstOrNull { it.flightId == id }
+
+/** One cold route's prepared copy. Initial controller hydration is not a denial, but any actual
+ * revocation or pending correction retires this attempt even if its marker is later cleared. */
+internal class InitialPreparedJourneyRead(private val cache: OfflineReadCache, private val id: String) {
+    private val scopes = journeyPrivateScopes(id)
+    private val initialStamp = cache.privateReadRevocations.value
+    private var consumed = false
+
+    data class Snapshot(val journey: FlightJourneyDto, val stamp: PrivateReadRevocations, val generation: Long)
+
+    fun take(historyAuthorized: () -> Boolean, pendingCorrection: Boolean): Snapshot? {
+        if (consumed) return null
+        fun notRevoked(stamp: PrivateReadRevocations) =
+            !io.tripventory.compose.briefingHistoryWasDenied(cache) && scopes.all {
+                !cache.privateReadDenied(it) && stamp.currentFor(cache.privateReadRevocations.value, it)
+            }
+        if (pendingCorrection || !notRevoked(initialStamp)) {
+            consumed = true
+            return null
+        }
+        // Controller starts with access blocked until pending corrections/history are hydrated.
+        // Leave this one cold read pending, rather than consuming/clearing it prematurely.
+        if (!historyAuthorized()) return null
+        consumed = true
+        val stamp = cache.privateReadRevocations.value
+        val access = cache.flightPackAccess.value
+        if (!access.allowed || !notRevoked(initialStamp)) return null
+        val journey = cache.preparedJourney(id)?.restoreEstimate() ?: return null
+        if (!historyAuthorized() || !notRevoked(stamp) || access != cache.flightPackAccess.value) return null
+        return Snapshot(journey, stamp, access.generation)
+    }
+}
 
 /** Only an authoritative response for this exact journey can lift its own denial. */
 internal suspend fun OfflineReadCache.authorizeJourneyResponse(id: String, attempt: Long, fetched: FlightJourneyDto?, canRead: () -> Boolean = { true }): Boolean {

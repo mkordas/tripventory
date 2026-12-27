@@ -386,13 +386,15 @@ internal fun AppRouteHost(
                         controller.canReadFlightBriefing(journeyRoute.flightId)
                     }
                 }
+                val pendingJourneyCorrection = journeyRoute.flightId in briefingMutations ||
+                    hasPendingBriefingCorrection(pendingMutations, journeyRoute.flightId)
                 io.tripventory.compose.flight.journey.LiveFlightJourneyScreen(
                     flightId = journeyRoute.flightId,
                     readCache = readCache,
                     placeCatalogue = placeCatalogue,
                     api = journeyApi,
-                    briefingBlockedByPendingCorrection = !briefingAccessAllowed || journeyRoute.flightId in briefingMutations ||
-                        hasPendingBriefingCorrection(pendingMutations, journeyRoute.flightId),
+                    briefingBlockedByPendingCorrection = !briefingAccessAllowed || pendingJourneyCorrection,
+                    briefingPendingCorrection = pendingJourneyCorrection,
                     canReadBriefing = { controller.canReadFlightBriefing(journeyRoute.flightId) },
                     strings = strings,
                     airportsByIata = airportsByIata,

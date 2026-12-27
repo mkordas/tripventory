@@ -23,6 +23,7 @@ import io.tripventory.compose.flight.preview.FlownPastPanel
 import io.tripventory.compose.flight.preview.loadFlownPast
 import io.tripventory.compose.flight.preview.observedTelemetryAt
 import io.tripventory.compose.flight.journey.preparedJourney
+import io.tripventory.compose.flight.journey.InitialPreparedJourneyRead
 import io.tripventory.compose.flight.journey.journeyActionCanStart
 import io.tripventory.compose.flight.journey.removePreparedJourney
 import io.tripventory.compose.flight.journey.writeJourney
@@ -305,6 +306,35 @@ class FlownPastCardJvmTest {
         removePreparedJourney(restarted, first.flightId)
         assertNull(restarted.preparedJourney(first.flightId))
         assertEquals(other, OfflineReadCache(storage).preparedJourney(other.flightId))
+    }
+
+    @Test
+    fun coldPreparedRouteWaitsForHistoryHydrationButNeverReopensAfterDenialOrCorrection() = runBlocking<Unit> {
+        val (_, storage) = memoryStorage()
+        val writer = OfflineReadCache(storage)
+        val flight = journey()
+        writer.saveConfirmedPack(OfflineReadCache.KEY_FLIGHT_PACKS, ListSerializer(FlightJourneyDto.serializer()), listOf(flight))
+        val reopened = OfflineReadCache(storage)
+        val cold = InitialPreparedJourneyRead(reopened, flight.flightId)
+        var authorized = false
+        assertNull(cold.take({ authorized }, pendingCorrection = false))
+        authorized = true
+        val restored = assertNotNull(cold.take({ authorized }, pendingCorrection = false))
+        assertEquals(flight, restored.journey)
+        assertEquals(reopened.flightPackAccess.value.generation, restored.generation)
+        assertEquals(reopened.privateReadRevocations.value, restored.stamp)
+        // Initial restore is one-shot. It cannot reopen old bytes after a later denial/regrant.
+        assertNull(cold.take({ authorized }, pendingCorrection = false))
+        val pending = InitialPreparedJourneyRead(reopened, flight.flightId)
+        assertNull(pending.take({ false }, pendingCorrection = true))
+        assertNull(pending.take({ true }, pendingCorrection = false))
+        val retired = InitialPreparedJourneyRead(reopened, flight.flightId)
+        assertNull(retired.take({ false }, pendingCorrection = false))
+        val scope = OfflineReadCache.flightJourneyReadScope(flight.flightId)
+        assertTrue(reopened.recordJourneyDenial(flight.flightId, reopened.beginPrivateRead(scope), ApiCallException(403, "denied")))
+        assertTrue(reopened.authorizeJourneyResponse(flight.flightId, reopened.beginPrivateRead(scope), flight))
+        assertNull(retired.take({ true }, pendingCorrection = false), "A coalesced refusal/grant cannot re-stamp an old cold reader")
+        assertNotNull(InitialPreparedJourneyRead(reopened, flight.flightId).take({ true }, pendingCorrection = false))
     }
 
     @Test
