@@ -504,7 +504,11 @@ internal fun AppRouteHost(
                         ActivityTrashPage(
                             api = activeTravelDataApi, strings = strings,
                             onBack = { navigate(AppRoute.Overview) },
-                            onRestored = { readCache.remove(OfflineReadCache.KEY_ON_THIS_DAY); controller.launchLoads(listOf(AppLoad.DASHBOARD)) }
+                            onRestored = {
+                                overviewVisitRevision++
+                                readCache.remove(OfflineReadCache.KEY_ON_THIS_DAY)
+                                controller.launchLoads(reloadsAfterTrashRestore())
+                            }
                         )
                     }
                 }
