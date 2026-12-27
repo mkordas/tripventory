@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:1124": {
+      "owner": "dot-a0500-1124",
+      "expectedHead": "8b73f4b3e6973fd7117cf60b7ab2a8d5e8badb0d",
+      "baseHead": "421e7f2fb36782a9db50fd11e2aab075e0c57462",
+      "leaseUntil": "2026-12-27T04:05:19.395Z"
+    }
+  }
 }
