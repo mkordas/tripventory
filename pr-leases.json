@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:1146": {
+      "owner": "dot-f1926-runway-atlas",
+      "expectedHead": "ef8fbbd9053e9421bf46769a1101c505898a4970",
+      "baseHead": "f6810e7f903db758cf60e89588e717e30bcaee89",
+      "leaseUntil": "2026-12-27T18:31:14.045Z"
+    }
+  }
 }
