@@ -65,6 +65,16 @@ class TravelFilmHighlightPictureTest {
         assertEquals("November", story(TravelFilmHighlightKind.PEAK_MONTH, "de").opening)
     }
 
+    /** The film is made to be shown to others, so its owner speaks: "my", never "your". */
+    @Test
+    fun nothingInThePictureAddressesTheViewer() {
+        val address = Regex("""\b(you|your|yours|ty|tw[oó]j\p{L}*|twoje\p{L}*|ciebie|tobie|znasz|trafisz)\b""", RegexOption.IGNORE_CASE)
+        for (locale in listOf("pl", "en")) {
+            val lines = TravelFilmCaptions.allKeys.map { words(locale).story(it) } + TravelFilmHighlightKind.entries.map { story(it, locale).spoken }
+            for (line in lines) assertTrue(address.find(line) == null, line)
+        }
+    }
+
     @Test
     fun theStoryTellsTheFiguresOfItsOwnFilm() {
         for ((kind, film) in highlights) {
@@ -75,7 +85,7 @@ class TravelFilmHighlightPictureTest {
             assertEquals(film.highlight!!.places.size.takeIf { kind == TravelFilmHighlightKind.NEW_PLACES } ?: script.newPlacesAt(end), script.newPlacesAt(end))
         }
         val new = story(TravelFilmHighlightKind.NEW_PLACES, "en")
-        assertEquals(listOf("10" to "countries new to your flights", "15" to "new airports"), new.figures)
+        assertEquals(listOf("10" to "countries new to my flights", "15" to "new airports"), new.figures)
     }
 
     @Test

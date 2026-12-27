@@ -152,7 +152,7 @@ class TravelFilmPanelTest {
             assertTrue(isSelected("travel-film-highlight-longest_flight") && isSelected("travel-film-safe-zone"))
             assertTrue(assertNotNull(texts("travel-film-summary")).startsWith("Loty: 1 · "), texts("travel-film-summary"))
             val spoken = until("travel-film-preview").config.getOrNull(SemanticsProperties.ContentDescription)!!.joinToString()
-            assertTrue("Najdłuższy skok roku" in spoken && "12 970 km" in spoken.replace('\u00a0', ' ').replace('\u202f', ' '), spoken)
+            assertTrue("Mój najdłuższy lot" in spoken && "12 970 km" in spoken.replace('\u00a0', ' ').replace('\u202f', ' '), spoken)
             click("travel-film-save-file")
             assertEquals("tripventory-longest-flight-jfk-hkg-2026.json", saved?.first)
             assertEquals(history.highlights.getValue(2026).first { it.highlight?.kind == TravelFilmHighlightKind.LONGEST_FLIGHT }, saved?.second?.film)

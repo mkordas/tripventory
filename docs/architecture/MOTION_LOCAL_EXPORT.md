@@ -53,9 +53,9 @@ A row above the player offers further films of the same year. The film of the wh
 | Top route | three or more flights, both directions together | distance, then airport codes |
 | Distance | three or more flights, every distance known, at least a tenth of the way around the Earth | none |
 
-- "New" means first seen in the recorded flights. An airport never makes a country visited, so the picture says "countries new to your flights".
+- "New" means first seen in the recorded flights. An airport never makes a country visited, so the picture says "countries new to my flights".
 - There is no film about flight time: the app knows gate times, not time in the air.
-- Captions are chosen by a stable seed, so preview and file agree. The stories are written in Polish and English; other languages show them in English.
+- Captions are chosen by a stable seed, so preview and file agree. The stories are written in Polish and English; other languages show them in English. The film is made to be shown to others, so its owner speaks ("My longest flight") and nothing in the picture says "you" or "your".
 - Files are named after the story, for example `tripventory-longest-flight-jfk-hkg-2026-1080p30.mp4`.
 
 ## Release gate
