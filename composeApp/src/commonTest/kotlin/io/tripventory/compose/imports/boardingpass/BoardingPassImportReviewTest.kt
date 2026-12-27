@@ -1,5 +1,7 @@
 package io.tripventory.compose.imports.boardingpass
 
+import io.tripventory.compose.imports.RouteLegDraft
+import io.tripventory.compose.imports.routeLegsToCsv
 import io.tripventory.compose.imports.ImportSourceKind
 import io.tripventory.compose.imports.routeImportText
 import io.tripventory.shared.domain.bcbp.PassFields
@@ -128,6 +130,23 @@ class BoardingPassImportReviewTest {
         assertNull(first.year(1, 2027).suggestedDate(2, today), "Months later is not obvious")
         val dateLine = assertNotNull(reviewOf(pass(day = 1), pass("BBB", "CCC", "ZZ124", 365))).year(0, 2027)
         assertEquals(LocalDate(2026, 12, 31), dateLine.suggestedDate(1, today))
+    }
+
+    @Test
+    fun finalStructuredBoundaryRejectsMalformedRouteAndFlightCodes() {
+        val confirmed = assertNotNull(reviewOf(pass())).year(0, 2027).mine().fly(0)
+        for (invalid in listOf("AAA,BBB", "AA", "aaA", "A\nA", "123")) {
+            val changed = confirmed.edit(0) { it.copy(origin = it.origin.set(invalid)) }.fly(0)
+            assertFalse(changed.canContinue(today))
+            assertNull(changed.toCsv(today))
+            assertNull(routeLegsToCsv(listOf(RouteLegDraft(invalid, "BBB", "2027-03-14", "ZZ123"))))
+        }
+        for (invalid in listOf("ZZ12,3", "ZZ1\n23", "zz123")) {
+            val changed = confirmed.edit(0) { it.copy(flight = it.flight.set(invalid)) }.fly(0)
+            assertFalse(changed.canContinue(today))
+            assertNull(changed.toCsv(today))
+            assertNull(routeLegsToCsv(listOf(RouteLegDraft("AAA", "BBB", "2027-03-14", invalid))))
+        }
     }
 
     @Test

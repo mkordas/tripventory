@@ -86,8 +86,9 @@ internal class BoardingPassSession(
 
     /** Hands the confirmed rows over once and forgets the review. [shown] is what the user confirmed, never something newer. */
     fun takeCsv(shown: PassReview, today: LocalDate): String? {
+        if (!current()) return null
         val review = (stage as? PassStage.Review)?.review ?: return null
-        if (review !== shown || !current()) return null
+        if (review !== shown) return null
         return review.toCsv(today)?.also { clear() }
     }
 

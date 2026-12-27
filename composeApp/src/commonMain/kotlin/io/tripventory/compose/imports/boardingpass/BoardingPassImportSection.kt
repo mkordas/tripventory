@@ -17,6 +17,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
@@ -26,6 +27,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
+import io.tripventory.compose.GoogleLoginGeneration
 import io.tripventory.compose.StatIcons
 import io.tripventory.compose.UiText
 import io.tripventory.compose.UiTextImportCleanup
@@ -37,6 +39,10 @@ import io.tripventory.compose.motion.rememberMotionAppLifecycle
 import io.tripventory.compose.rememberToday
 import io.tripventory.shared.api.AirportSnapshotEntryDto
 import kotlinx.coroutines.isActive
+
+/** Bound to the exact login that owned the capture, never merely its subject or composition. */
+internal class BoardingPassLogin(val generation: GoogleLoginGeneration, val isCurrent: () -> Boolean)
+internal val LocalBoardingPassLogin = staticCompositionLocalOf<BoardingPassLogin?> { null }
 
 /**
  * Tier C import of one boarding-pass photo. Shows nothing without an [adapter], and production has none until a real
@@ -50,10 +56,11 @@ internal fun BoardingPassImportSection(
     enabled: Boolean,
     onReview: (String) -> Unit,
     onAddFlight: (() -> Unit)?,
+    login: BoardingPassLogin?,
 ) {
-    if (adapter == null) return
+    if (adapter == null || login == null || !login.isCurrent()) return
     val lifetime = rememberCoroutineScope()
-    val session = remember(adapter) { BoardingPassSession(lifetime, adapter) { lifetime.isActive } }
+    val session = remember(adapter, login) { BoardingPassSession(lifetime, adapter) { lifetime.isActive && login.isCurrent() } }
     val lifecycle = rememberMotionAppLifecycle()
     DisposableEffect(session) { onDispose { session.close() } }
     // Collected outside composition: no frames are drawn while the app is in the background.

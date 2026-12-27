@@ -1,6 +1,8 @@
 package io.tripventory.compose.imports.boardingpass
 
 import io.tripventory.compose.imports.RouteLegDraft
+import io.tripventory.compose.imports.canonicalImportAirport
+import io.tripventory.compose.imports.canonicalImportFlightNumber
 import io.tripventory.compose.imports.ocr.ScanResult
 import io.tripventory.compose.imports.routeLegsToCsv
 import io.tripventory.shared.domain.FlightNumberInput
@@ -61,9 +63,10 @@ internal data class PassLeg(
         if (origin.conflict || destination.conflict || flight.conflict || dateConflict) add(PassProblem.READINGS_DIFFER)
         val from = origin.value
         val to = destination.value
-        if ((from == null && !origin.conflict) || (to == null && !destination.conflict)) add(PassProblem.ROUTE_MISSING)
+        if ((!origin.conflict && from?.let(::canonicalImportAirport) != true) ||
+            (!destination.conflict && to?.let(::canonicalImportAirport) != true)) add(PassProblem.ROUTE_MISSING)
         if (from != null && from == to) add(PassProblem.SAME_AIRPORT)
-        if (flight.value?.let(FlightNumberInput::isFlightNumber) == false) add(PassProblem.NUMBER_INVALID)
+        if (flight.value?.let(::canonicalImportFlightNumber) == false) add(PassProblem.NUMBER_INVALID)
         val day = date
         when {
             day != null -> if (day > today) add(PassProblem.DATE_IN_FUTURE)

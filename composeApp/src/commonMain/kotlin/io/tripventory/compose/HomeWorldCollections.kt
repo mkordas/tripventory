@@ -26,7 +26,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import kotlinx.coroutines.ensureActive
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -38,6 +40,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.tripventory.shared.api.SightCatalogItemDto
@@ -62,32 +65,50 @@ internal fun rememberOverviewSights(
     enabled: Boolean = true
 ): OverviewSightsState {
     val serializer = ListSerializer(SightCatalogItemDto.serializer())
-    var authorizationRejected by remember(accountNamespace, readCache) { mutableStateOf(false) }
-    var sights by remember(accountNamespace, readCache, languageTag) {
-        mutableStateOf(if (authorizationRejected) null else readCache.load(OfflineReadCache.KEY_TOP_SIGHTS, serializer))
+    val key = OfflineReadCache.KEY_TOP_SIGHTS
+    val privateFrame = privateHistoryFrame(readCache, listOf(key))
+    val disconnected by OfflineMode.disconnected.collectAsState()
+    var sights by remember(accountNamespace, readCache, languageTag, privateFrame.key) {
+        mutableStateOf(readCache.load(key, serializer).takeUnless { readCache.privateReadDenied(key) })
     }
     var loadError by remember(accountNamespace, readCache, languageTag) { mutableStateOf(false) }
     var retryTick by remember(accountNamespace, readCache) { mutableIntStateOf(0) }
 
-    LaunchedEffect(api, accountNamespace, readCache, languageTag, refreshKey, retryTick, enabled) {
+    LaunchedEffect(api, accountNamespace, readCache, languageTag, refreshKey, retryTick, enabled, disconnected) {
         if (!enabled) return@LaunchedEffect
         loadError = false
-        val result = cancellableRunCatching { api.listTopSights() }
-        result.onSuccess {
-            val sorted = it.sortedBy(SightCatalogItemDto::rank)
-            authorizationRejected = false
-            sights = sorted
-            readCache.save(OfflineReadCache.KEY_TOP_SIGHTS, serializer, sorted)
+        if (disconnected) {
+            if (readCache.privateReadDenied(key)) sights = null
+            loadError = sights == null
+            return@LaunchedEffect
         }
-        val status = (result.exceptionOrNull() as? ApiCallException)?.statusCode
-        if (status == 401 || status == 403) {
-            authorizationRejected = true
+        val attempt = readCache.beginPrivateRead(key)
+        val result = cancellableRunCatching { api.listTopSights() }
+        kotlinx.coroutines.currentCoroutineContext().ensureActive()
+        if (!readCache.currentPrivateRead(key, attempt)) {
+            // A newer authority attempt owns the source. Never present an older
+            // count as the result of this refresh; an explicit retry can recover.
             sights = null
-            runCatching { readCache.remove(OfflineReadCache.KEY_TOP_SIGHTS) }
+            loadError = true
+            return@LaunchedEffect
+        }
+        val fresh = result.getOrNull()
+        if (fresh != null) {
+            val sorted = fresh.sortedBy(SightCatalogItemDto::rank)
+            if (!readCache.grantTopSights(attempt, sorted) ||
+                !readCache.currentPrivateRead(key, attempt) || readCache.privateReadDenied(key)) {
+                sights = null
+                loadError = true
+                return@LaunchedEffect
+            }
+            sights = sorted
+        } else if (isAuthoritativeDenial(result.exceptionOrNull())) {
+            sights = null
+            readCache.resolvePrivateRead(key, attempt, false, listOf(key))
         }
         loadError = result.isFailure && sights == null
     }
-    return OverviewSightsState(sights, loadError, retry = { retryTick++ })
+    return OverviewSightsState(sights.takeUnless { privateFrame.denied }, loadError || privateFrame.denied, retry = { retryTick++ })
 }
 
 /** A single action in the map card, not a second dashboard section. */
@@ -95,6 +116,7 @@ internal fun rememberOverviewSights(
 @Composable
 internal fun OverviewSightsMapControl(state: OverviewSightsState, lifetimeOutsidePeriod: Boolean) {
     val strings = LocalUiStrings.current
+    val disconnected = OfflineMode.disconnected.collectAsState().value
     val sights = state.sights
     val focus = LocalFocusManager.current
     var expanded by remember { mutableStateOf(false) }
@@ -108,12 +130,12 @@ internal fun OverviewSightsMapControl(state: OverviewSightsState, lifetimeOutsid
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                strings.text(UiTextWorld.HOME_COLLECTIONS_ERROR),
+                strings.text(if (disconnected) UiText.STATE_NO_COPY else UiTextWorld.HOME_COLLECTIONS_ERROR),
                 modifier = Modifier.weight(1f),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            TextButton(onClick = state.retry) { Text(strings.text(UiTextWorld.DASHBOARD_RETRY)) }
+            if (!disconnected) TextButton(onClick = state.retry) { Text(strings.text(UiTextWorld.DASHBOARD_RETRY)) }
         }
     } else if (sights != null) {
         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
@@ -129,11 +151,15 @@ internal fun OverviewSightsMapControl(state: OverviewSightsState, lifetimeOutsid
                 val title: @Composable () -> Unit = {
                     Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
                         Text(strings.text(UiTextWorld.HOME_TOP_SIGHTS_TITLE), style = MaterialTheme.typography.labelLarge)
-                        androidx.compose.material3.LinearProgressIndicator(
-                            progress = { visitedSights.size.toFloat() / sights.size.coerceAtLeast(1) },
-                            drawStopIndicator = {},
-                            modifier = Modifier.fillMaxWidth()
-                        )
+                        // The button already announces the localized collected/total count.
+                        // Keep the decorative graphic without a duplicate raw fractional value.
+                        Box(Modifier.fillMaxWidth().clearAndSetSemantics {}) {
+                            androidx.compose.material3.LinearProgressIndicator(
+                                progress = { visitedSights.size.toFloat() / sights.size.coerceAtLeast(1) },
+                                drawStopIndicator = {},
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
                         if (lifetimeOutsidePeriod) {
                             Text(strings.text(UiTextWorld.OVERVIEW_STATS_ALL_TIME), style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant)

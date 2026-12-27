@@ -33,6 +33,8 @@ internal class FakeCapture : BoardingPassAdapter, ScanOperation {
 
     fun choosePhoto() = scan.selected(this) && scan.read(10) && scan.image(1000, 500, 1, page)
 
+    fun decodeBarcode(coded: PassResult.Parsed): Boolean = scan.barcode(symbol, coded)
+
     fun finish(coded: PassResult.Parsed?, printed: PassFields? = null) {
         assertTrue(choosePhoto())
         if (coded != null) assertTrue(scan.barcode(symbol, coded))

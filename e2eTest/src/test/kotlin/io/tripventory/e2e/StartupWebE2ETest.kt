@@ -18,8 +18,9 @@ class StartupWebE2ETest : WebE2ESupport() {
     @Tag("touch")
     fun `GPU loss rebuilds visible responsive content without navigation`() = withFailureArtifact {
         page.navigate(webBaseUrl.trimEnd('/') + "/?debug=1")
-        page.locator("#first-atlas-entry").waitFor()
+        waitForFirstAtlasControls()
         page.waitForFunction("() => document.querySelector('#tv-debug')?.textContent.includes('READY')")
+        val originalUrl = page.url()
         val canvas = page.locator("#tripventory-app canvas").first()
         val priorErrors = consoleErrors.size
         val lossDiagnostics = mutableListOf<ForcedGpuLossDiagnostics.Entry>()
@@ -64,6 +65,8 @@ class StartupWebE2ETest : WebE2ESupport() {
             "Unexpected browser error during deliberate GPU loss"
         }
         repeat(observedLossErrors.size) { consoleErrors.removeAt(priorErrors) }
+        check(page.url() == originalUrl) { "GPU recovery changed the current route" }
+        // The recovered first-run controls must be real, visible and usable before leaving the route.
         dismissFirstAtlasForEmptyAccount()
         page.locator("#navigation-flights").clickCompose(minimumStableMillis = 350L)
         page.locator("#flight-history-header").waitFor()
@@ -96,7 +99,6 @@ class StartupWebE2ETest : WebE2ESupport() {
         checkNotNull(pending).resume()
         page.unroute("**/composeApp.js")
         shell.waitFor(com.microsoft.playwright.Locator.WaitForOptions().setState(WaitForSelectorState.DETACHED))
-        page.locator("#first-atlas-entry").waitFor()
         dismissFirstAtlasForEmptyAccount()
         page.getByText("Your travel in numbers").waitFor()
         if (java.net.URI(webBaseUrl).host in setOf("127.0.0.1", "localhost")) {

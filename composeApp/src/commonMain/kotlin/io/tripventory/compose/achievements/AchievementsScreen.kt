@@ -75,6 +75,10 @@ import io.tripventory.compose.labelKey
 import io.tripventory.compose.wrapped.WrappedOpenAction
 import io.tripventory.compose.wrapped.WrappedStudioScreen
 import io.tripventory.compose.wrapped.loadWrappedInput
+import io.tripventory.compose.wrapped.worldmarkPrivateScopes
+import io.tripventory.compose.privateHistoryFrame
+import io.tripventory.compose.isAuthoritativeDenial
+import io.tripventory.compose.OfflineMode
 import io.tripventory.shared.api.AchievementsDto
 import io.tripventory.shared.api.TpScoreDto
 import io.tripventory.shared.domain.RarityTier
@@ -123,56 +127,81 @@ private fun AccountAchievementsScreen(
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
     val language = strings.language.code
-    var data by remember(accountNamespace, readCache, language) {
+    val achievementsKey = OfflineReadCache.KEY_WRAPPED_ACHIEVEMENTS
+    val privateFrame = privateHistoryFrame(readCache, worldmarkPrivateScopes)
+    val screenStamp = readCache.privateReadRevocations.value
+    fun currentPrivate() = worldmarkPrivateScopes.all {
+        !readCache.privateReadDenied(it) && screenStamp.currentFor(readCache.privateReadRevocations.value, it)
+    }
+    var data by remember(accountNamespace, readCache, language, privateFrame.key) {
         val cached = readCache.load(OfflineReadCache.KEY_WRAPPED_ACHIEVEMENTS, AchievementsDto.serializer())
         mutableStateOf(
             if (cached == null || cached.checklistLanguage == language) cached
             else cached.copy(families = cached.families.map { it.copy(checklist = emptyList()) })
         )
     }
-    var failed by remember(accountNamespace) { mutableStateOf(false) }
+    var failed by remember(accountNamespace, readCache, privateFrame.key) { mutableStateOf(privateFrame.denied) }
     // A refresh that failed while saved data is on screen: the data stays, flagged as possibly out of date.
     var refreshFailed by remember(accountNamespace) { mutableStateOf(false) }
     // True until the first network answer: a saved copy shown meanwhile is not proof of an empty cabinet.
     var fetched by remember(accountNamespace) { mutableStateOf(false) }
     var wrappedFailed by remember(accountNamespace) { mutableStateOf(false) }
-    var toasts by remember(accountNamespace) { mutableStateOf<List<Trophy>>(emptyList()) }
+    var toasts by remember(accountNamespace, readCache, privateFrame.key) { mutableStateOf<List<Trophy>>(emptyList()) }
     var filter by remember { mutableStateOf<RarityTier?>(null) }
-    var wrapped by remember(accountNamespace) { mutableStateOf<WrappedInput?>(null) }
+    var wrapped by remember(accountNamespace, readCache, privateFrame.key) { mutableStateOf<WrappedInput?>(null) }
     var preparingWrapped by remember { mutableStateOf(false) }
 
     suspend fun load() {
+        if (OfflineMode.disconnected.value || worldmarkPrivateScopes.filterNot { it == achievementsKey }.any(readCache::privateReadDenied)) {
+            if (data == null) failed = true
+            return
+        }
+        val stamp = readCache.privateReadRevocations.value
+        val attempt = readCache.beginPrivateRead(achievementsKey)
+        fun current() = readCache.currentPrivateRead(achievementsKey, attempt) && worldmarkPrivateScopes.all {
+            stamp.currentFor(readCache.privateReadRevocations.value, it)
+        }
         cancellableRunCatching { api.achievements() }
             .onSuccess { dto ->
+                if (!current()) return@onSuccess
                 fetched = true
                 if (dto == null) { if (data == null) failed = true else refreshFailed = true; return@onSuccess }
+                if (!readCache.grantWrappedAchievements(attempt, dto.copy(checklistLanguage = language)) || !current()) return@onSuccess
                 failed = false
                 refreshFailed = false
-                readCache.save(OfflineReadCache.KEY_WRAPPED_ACHIEVEMENTS, AchievementsDto.serializer(), dto.copy(checklistLanguage = language))
                 val seen = readCache.load(OfflineReadCache.KEY_ACHIEVEMENTS_SEEN_UNLOCKS, ListSerializer(String.serializer()))?.toSet()
                 toasts = AchievementsLogic.newHighUnlocks(seen, dto.families)
                 // Remember what was shown so a trophy is announced once; the first load only seeds the baseline.
                 readCache.save(OfflineReadCache.KEY_ACHIEVEMENTS_SEEN_UNLOCKS, ListSerializer(String.serializer()), AchievementsLogic.unlockedKeys(dto.families).sorted())
                 data = dto
             }
-            .onFailure { fetched = true; if (data == null) failed = true else refreshFailed = true }
+            .onFailure {
+                if (!current()) return@onFailure
+                if (isAuthoritativeDenial(it)) {
+                    data = null; wrapped = null; toasts = emptyList()
+                    readCache.resolvePrivateRead(achievementsKey, attempt, false, listOf(achievementsKey))
+                }
+                fetched = true; if (data == null) failed = true else refreshFailed = true
+            }
     }
-    LaunchedEffect(api, accountNamespace, language) { load() }
+    LaunchedEffect(api, accountNamespace, language, readCache, privateFrame.key, privateFrame.denied) {
+        if (!privateFrame.denied) load()
+    }
 
     // A journey link (#/achievements?wrapped=from..to) opens the Studio on that range as soon as the data is ready.
     // The link is used once: after Back, the normal Open button starts on All time again.
     var pendingJourney by remember(journey) { mutableStateOf(journey) }
     var pendingWorldmark by remember(worldmark) { mutableStateOf(worldmark) }
-    LaunchedEffect(pendingJourney, pendingWorldmark, data) {
+    LaunchedEffect(pendingJourney, pendingWorldmark, data, privateFrame.key, privateFrame.denied) {
         // The Worldmark deep link is a snapshot of the local history and must not wait for a network request.
         val dto = data ?: AchievementsDto().takeIf { pendingWorldmark }
-        if ((pendingJourney != null || pendingWorldmark) && dto != null && wrapped == null) {
+        if (currentPrivate() && (pendingJourney != null || pendingWorldmark) && dto != null && wrapped == null) {
             cancellableRunCatching { loadWrappedInput(dto, readCache, airportCatalogue, if (pendingWorldmark) null else aircraftTypeApi) }
-                .onSuccess { wrapped = it }
+                .onSuccess { if (currentPrivate()) wrapped = it }
                 .onFailure { wrappedFailed = true; pendingJourney = null; pendingWorldmark = false }
         }
     }
-    wrapped?.let {
+    wrapped?.takeIf { currentPrivate() }?.let {
         // Keep the unrelated global capture action out of the studio while retaining sync-conflict access.
         DisposableEffect(accountNamespace) {
             onWrappedVisibilityChanged(true)
@@ -189,7 +218,7 @@ private fun AccountAchievementsScreen(
         return
     }
     Column(Modifier.fillMaxWidth().testTag("achievements-page"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        toasts.firstOrNull()?.let { trophy ->
+        toasts.firstOrNull()?.takeIf { currentPrivate() }?.let { trophy ->
             Card(
                 Modifier.fillMaxWidth().testTag("achievement-toast"),
                 shape = RoundedCornerShape(16.dp),
@@ -204,17 +233,18 @@ private fun AccountAchievementsScreen(
                 }
             }
         }
-        val dto = data
+        val dto = data.takeIf { currentPrivate() }
         when (AchievementsStates.resolve(dto?.families?.size, loading = !failed, failed = failed)) {
             ScreenStateKind.ERROR -> RetryState(UserFacingError(strings.text(UiTextAchievements.LOAD_FAILED)), onRetry = { scope.launch { failed = false; load() } })
             ScreenStateKind.LOADING, ScreenStateKind.UNKNOWN -> LoadingState(tag = "achievements-loading")
             else -> if (dto != null) {
                 val openWrapped: () -> Unit = {
                     scope.launch {
+                        if (!currentPrivate()) return@launch
                         preparingWrapped = true
                         wrappedFailed = false
                         cancellableRunCatching { loadWrappedInput(dto, readCache, airportCatalogue, aircraftTypeApi) }
-                            .onSuccess { wrapped = it; onWrappedOpenedByUser() }
+                            .onSuccess { if (currentPrivate()) { wrapped = it; onWrappedOpenedByUser() } }
                             .onFailure { wrappedFailed = true }
                         preparingWrapped = false
                     }

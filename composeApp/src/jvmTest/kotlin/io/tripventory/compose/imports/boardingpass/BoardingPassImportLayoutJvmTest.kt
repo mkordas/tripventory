@@ -10,6 +10,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.ImageComposeScene
@@ -66,15 +67,20 @@ class BoardingPassImportLayoutJvmTest {
         var shown by mutableStateOf(true)
         var csv: String? = null
         var manual = 0
-        var account by mutableStateOf("synthetic-a")
+        private var loginGeneration by mutableStateOf(io.tripventory.compose.GoogleLoginGeneration("synthetic-a"))
+        var account: String
+            get() = loginGeneration.subject
+            set(value) { loginGeneration = io.tripventory.compose.GoogleLoginGeneration(value) }
         private var time = 0L
         private val scene = ImageComposeScene(width, height, Density(1f, font)) {
             TripventoryTheme {
                 CompositionLocalProvider(LocalUiStrings provides strings, LocalMotionForegroundState provides lifecycle) {
                     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                         Column(Modifier.verticalScroll(rememberScrollState()).padding(16.dp)) {
-                            if (hub != null) FlightImportHub(hub, account, null, airports, null, null, null, null, adapter)
-                            else if (shown) BoardingPassImportSection(adapter, airports, true, { csv = it }, { manual++ })
+                            val expected = loginGeneration
+                            val login = remember(expected) { BoardingPassLogin(expected) { loginGeneration === expected } }
+                            if (hub != null) FlightImportHub(hub, account, null, airports, null, null, null, null, adapter, login)
+                            else if (shown) BoardingPassImportSection(adapter, airports, true, { csv = it }, { manual++ }, login)
                         }
                     }
                 }
@@ -263,6 +269,32 @@ class BoardingPassImportLayoutJvmTest {
             assertNull(screen.find("boarding-pass-review"))
             assertNotNull(screen.find("boarding-pass-choose"))
             assertTrue(calls.isEmpty(), "$calls")
+        }
+    }
+
+    @Test
+    fun sameSubjectNewLoginRejectsOldConfirmationAndLateNativeResultBeforeDisposal() {
+        val fake = FakeCapture()
+        val calls = mutableListOf<Pair<String, Any?>>()
+        Screen(fake, hub = recordingApi(calls)).use { screen ->
+            screen.confirmOneFlight(fake)
+            val oldContinue = assertNotNull(screen.find("boarding-pass-continue")?.config
+                ?.getOrNull(SemanticsActions.OnClick)?.action)
+            // Change the real generation before another frame, while the old UI action still exists.
+            screen.account = screen.account
+            oldContinue()
+            screen.settle()
+            assertTrue(calls.isEmpty())
+            assertNull(screen.find("boarding-pass-review"))
+            screen.tap("boarding-pass-choose")
+            assertTrue(fake.choosePhoto())
+            assertTrue(fake.decodeBarcode(barcode(PassFields("KRK", "WAW", "LO3912", 73))))
+            screen.account = screen.account
+            fake.scan.stopped()
+            screen.settle()
+            assertTrue("release" in fake.events)
+            assertNull(screen.find("boarding-pass-review"))
+            assertTrue(calls.isEmpty())
         }
     }
 
