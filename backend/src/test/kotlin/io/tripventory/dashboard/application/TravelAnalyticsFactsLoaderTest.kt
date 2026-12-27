@@ -91,6 +91,21 @@ class TravelAnalyticsFactsLoaderTest {
     }
 
     @Test
+    fun `unknown actual destination and split clocks never create a route or duration`() {
+        val origin = FlightAirportRead(UUID.randomUUID(),"KRK",50.08,19.8)
+        val row = OverviewFlightRead(Instant.parse("2023-12-31T23:00:00Z"),Instant.parse("2024-01-01T07:00:00Z"),
+            java.time.LocalDate.of(2023,12,31),origin,null,"LO",java.time.LocalDate.of(2023,12,31),
+            flightId=UUID.randomUUID(),diverted=true,coherentDuration=false)
+        val flight = analyticsFlight(row)
+        assertNull(flight.destinationAirportId)
+        assertNull(flight.distanceKm)
+        assertNull(flight.airMinutes)
+        val evidence = airportAnalyticsEvidence(CountryFlightOverview(emptyList(),listOf(row),emptySet()),listOf(flight))
+        assertEquals(listOf(origin.id.toString()),evidence.map { it.entityId })
+        assertEquals(480,analyticsFlight(row.copy(coherentDuration=true)).airMinutes)
+    }
+
+    @Test
     fun `timed flight uses distinct recorded origin and destination local days`() {
         val origin = FlightAirportRead(UUID.randomUUID(), "LHR", 51.47, -0.46)
         val destination = FlightAirportRead(UUID.randomUUID(), "JFK", 40.64, -73.78)

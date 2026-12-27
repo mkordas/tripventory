@@ -17,6 +17,7 @@ internal data class FlownFlight(
     val timePrecision: String = "EXACT_INSTANT",
     val originAirportId: UUID? = origin?.id,
     val destinationAirportId: UUID? = destination?.id,
+    val coherentDuration: Boolean = true,
 )
 
 data class OverviewMonth(val month: Int, val flights: Int, val distanceKm: Double)
@@ -96,7 +97,7 @@ internal object OverviewHighlights {
                 distanceKm += it
                 knownDistances++
             } ?: missingDistances++
-            val airMinutes = if (flight.timePrecision == "EXACT_INSTANT" && flight.departure != null && flight.arrival != null)
+            val airMinutes = if (flight.timePrecision == "EXACT_INSTANT" && flight.coherentDuration && flight.departure != null && flight.arrival != null)
                 Duration.between(flight.departure, flight.arrival).toMinutes().takeIf { it >= 0 } else null
             if (airMinutes != null) { minutesInAir += airMinutes; knownAirTimes++ } else missingAirTimes++
             if (flight.timePrecision != "YEAR") {

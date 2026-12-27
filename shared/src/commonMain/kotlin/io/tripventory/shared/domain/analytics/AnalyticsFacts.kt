@@ -34,7 +34,7 @@ data class AnalyticsFlight(
     val departureSpan: io.tripventory.shared.domain.wrapped.WrappedSpan,
     val datePrecision: AnalyticsDatePrecision,
     val originAirportId: String,
-    val destinationAirportId: String,
+    val destinationAirportId: String?,
     val distanceKm: Double?,
     val airMinutes: Int?,
     val flightNumber: String?,

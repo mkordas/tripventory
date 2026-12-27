@@ -125,7 +125,7 @@ class OverviewStatsService(
                 val km = routeDistances[route]
                 analyticsFlight(flight, km) to FlownFlight(flight.departure, flight.arrival, flight.departureDate,
                     origin, destination, km, flight.carrier, flight.scheduledDepartureDate, flight.timePrecision,
-                    flight.originAirportId, flight.destinationAirportId)
+                    flight.originAirportId, flight.destinationAirportId, flight.coherentDuration)
             }
             OverviewHighlights.summarize(flights.asSequence().map { it.second }, zone, inPeriod, useScheduledLocalDate = studioFlightCalendar) to
                 airportAnalyticsEvidence(flightOverview, flights.map { it.first })

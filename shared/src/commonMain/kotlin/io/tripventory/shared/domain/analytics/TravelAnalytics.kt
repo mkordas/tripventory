@@ -104,7 +104,7 @@ data class AnalyticsFlightItem(
     val departureSpan: WrappedSpan,
     val datePrecision: AnalyticsDatePrecision,
     val originAirportId: String,
-    val destinationAirportId: String,
+    val destinationAirportId: String?,
     val possibleDuplicate: Boolean,
 ) : AnalyticsItem {
     override val firstDay: LocalDate = departureSpan.start
@@ -415,7 +415,7 @@ object TravelAnalytics {
 
     private fun duplicateDayGroups(flights: List<AnalyticsFlight>): Collection<List<AnalyticsFlight>> =
         flights.filter { flight ->
-            flight.departureSpan.start == flight.departureSpan.end &&
+            flight.destinationAirportId != null && flight.departureSpan.start == flight.departureSpan.end &&
                 when (flight.datePrecision) {
                     AnalyticsDatePrecision.EXACT_INSTANT, AnalyticsDatePrecision.EXACT_DAY, AnalyticsDatePrecision.DATE_ONLY -> true
                     else -> false

@@ -88,8 +88,13 @@ class TravelAnalyticsFactsLoader(
     fun loadSnapshot(userId: UUID): AnalyticsSnapshot {
         val facts = facts(userId)
         val revision = jdbc.queryForObject(
-            """SELECT COALESCE((SELECT EXTRACT(EPOCH FROM MAX(updated_at))::text FROM user_country_category_preference WHERE user_id = ?), '')
-                    || '|' || COALESCE((SELECT EXTRACT(EPOCH FROM updated_at)::text FROM user_country_counting_options WHERE user_id = ?), '')""",
+            """SELECT COALESCE((SELECT string_agg(c.category_code || '=' || COALESCE(p.included,c.default_included)::text,
+                            ',' ORDER BY c.category_code)
+                          FROM country_category c LEFT JOIN user_country_category_preference p
+                            ON p.category_code=c.category_code AND p.user_id=?), '')
+                    || '|' || COALESCE((SELECT concat_ws(',',count_western_sahara_city_visits,
+                           count_integral_overseas_in_sovereign,transit_threshold_minutes,allow_manual_country_marking)
+                         FROM user_country_counting_options WHERE user_id = ?), '')""",
             String::class.java, userId, userId,
         ).orEmpty()
         val preferencesVersion = java.security.MessageDigest.getInstance("SHA-256")
@@ -154,13 +159,13 @@ internal fun analyticsFlight(row: OverviewFlightRead, distance: Double? = flight
         AnalyticsDatePrecision.EXACT_INSTANT, AnalyticsDatePrecision.DATE_ONLY -> WrappedSpan.day(row.departureDate.toKotlinLocalDate())
         else -> error("Unsupported flight precision")
     }
-    val minutes = if (precision == AnalyticsDatePrecision.EXACT_INSTANT && row.departure != null && row.arrival != null) {
+    val minutes = if (precision == AnalyticsDatePrecision.EXACT_INSTANT && row.coherentDuration && row.departure != null && row.arrival != null) {
         Duration.between(row.departure, row.arrival).toMinutes().takeIf { it in 0..Int.MAX_VALUE.toLong() }?.toInt()
     } else null
     return AnalyticsFlight(
         checkNotNull(row.flightId).toString(), span, precision,
-        checkNotNull(row.originAirportId).toString(), checkNotNull(row.destinationAirportId).toString(),
-        distance, minutes, row.flightNumber, row.origin?.iata, row.destination?.iata, row.diverted,
+        checkNotNull(row.originAirportId).toString(), row.destinationAirportId?.toString(),
+        distance.takeIf { row.destinationAirportId != null }, minutes, row.flightNumber, row.origin?.iata, row.destination?.iata, row.diverted,
     )
 }
 
@@ -199,13 +204,16 @@ internal fun airportAnalyticsEvidence(flightRead: CountryFlightOverview, flights
         val row = flightRead.flights[index]
         val exact = flight.datePrecision == AnalyticsDatePrecision.EXACT_INSTANT || flight.datePrecision == AnalyticsDatePrecision.DATE_ONLY
         val arrival = when (flight.datePrecision) {
-            AnalyticsDatePrecision.EXACT_INSTANT -> row.arrivalDate?.toKotlinLocalDate()?.let { WrappedSpan.day(it) }
+            AnalyticsDatePrecision.EXACT_INSTANT, AnalyticsDatePrecision.DATE_ONLY ->
+                row.arrivalDate?.toKotlinLocalDate()?.let { WrappedSpan.day(it) }
             else -> flight.departureSpan
         }
         val source = AnalyticsSource(AnalyticsKind.AIRPORT, flight.segmentId, EvidenceSourceKind.FLIGHT)
         add(AnalyticsEvidence(flight.originAirportId, AnalyticsKind.AIRPORT, flight.departureSpan, exact, source))
         // Same airport is still two movements, not one deduplicated entity/source pair.
-        add(AnalyticsEvidence(flight.destinationAirportId, AnalyticsKind.AIRPORT, arrival, exact && arrival != null, source))
+        flight.destinationAirportId?.let { id ->
+            add(AnalyticsEvidence(id, AnalyticsKind.AIRPORT, arrival, exact && arrival != null, source))
+        }
 
     }
 }

@@ -36,6 +36,8 @@ internal class JdbcCountryFlightLandings(private val jdbc: JdbcTemplate) {
         val timePrecision: String = "EXACT_INSTANT",
         val departureSpanStart: LocalDate? = null,
         val departureSpanEnd: LocalDate? = null,
+        val destinationKnown: Boolean,
+        val coherentDuration: Boolean,
     )
 
     private data class Airport(
@@ -65,6 +67,8 @@ internal class JdbcCountryFlightLandings(private val jdbc: JdbcTemplate) {
             """SELECT f.activity_id, f.flight_status, f.flight_number, f.origin_airport_id,
                       CASE WHEN f.flight_status = 'DIVERTED' THEN COALESCE(f.actual_destination_airport_id, f.destination_airport_id)
                            ELSE f.destination_airport_id END AS destination_id,
+                      (f.flight_status <> 'DIVERTED' OR f.actual_destination_airport_id IS NOT NULL) AS destination_known,
+                      ((f.actual_departure_at IS NULL) = (f.actual_arrival_at IS NULL)) AS coherent_duration,
                       UPPER(COALESCE(NULLIF(f.operating_carrier_code, ''), NULLIF(f.marketing_carrier_code, ''),
                                      SUBSTRING(f.flight_number FROM 1 FOR 2))) AS carrier,
                       COALESCE(f.scheduled_departure_local::date, f.scheduled_departure_date, f.departure_span_start) - DATE '1970-01-01' AS scheduled_dep_day,
@@ -95,6 +99,8 @@ internal class JdbcCountryFlightLandings(private val jdbc: JdbcTemplate) {
                     rs.getString("time_precision") ?: "EXACT_INSTANT",
                     rs.getObject("departure_span_start", LocalDate::class.java),
                     rs.getObject("departure_span_end", LocalDate::class.java),
+                    rs.getBoolean("destination_known"),
+                    rs.getBoolean("coherent_duration"),
                 )
             }, userId
         )
@@ -112,14 +118,14 @@ internal class JdbcCountryFlightLandings(private val jdbc: JdbcTemplate) {
         val footprintAirportIds = if (includeOverview) buildSet {
             // Convert each distinct airport UUID only once, not twice per flight.
             val ids = buildSet {
-                landed.forEach { add(it.departure.airportId); add(it.destinationId) }
+                landed.forEach { add(it.departure.airportId); if (it.destinationKnown) add(it.destinationId) }
             }
             ids.forEach { add(it.toString()) }
         } else emptySet()
         if (landed.isEmpty()) return CountryFlightOverview(emptyList(), emptyList(), footprintAirportIds)
         val airportIds = buildSet {
             landed.forEach {
-                add(it.destinationId)
+                if (it.destinationKnown) add(it.destinationId)
                 if (includeIata || includeOverview || includeContacts) add(it.departure.airportId)
             }
         }.toTypedArray()
@@ -135,7 +141,7 @@ internal class JdbcCountryFlightLandings(private val jdbc: JdbcTemplate) {
         val classifier = LandingClassifier(facts, thresholdMinutes)
         val landings = projectedIndices.mapNotNull { index ->
             val flight = flights[index]
-            if (flight.status != "COMPLETED" && flight.status != "DIVERTED") return@mapNotNull null
+            if ((flight.status != "COMPLETED" && flight.status != "DIVERTED") || !flight.destinationKnown) return@mapNotNull null
             val destination = airports[flight.destinationId] ?: return@mapNotNull null
             val countryId = destination.countryId ?: return@mapNotNull null
             val countryName = destination.countryName ?: return@mapNotNull null
@@ -172,7 +178,7 @@ internal class JdbcCountryFlightLandings(private val jdbc: JdbcTemplate) {
                 arrival = flight.arrival.at,
                 departureDate = flight.departure.date,
                 origin = airports[flight.departure.airportId]?.read,
-                destination = airports[flight.destinationId]?.read,
+                destination = if (flight.destinationKnown) airports[flight.destinationId]?.read else null,
                 carrier = flight.carrier,
                 scheduledDepartureDate = flight.scheduledDepartureDate,
                 timePrecision = flight.timePrecision,
@@ -182,8 +188,9 @@ internal class JdbcCountryFlightLandings(private val jdbc: JdbcTemplate) {
                 flightNumber = flight.flightNumber.takeIf(String::isNotBlank),
                 diverted = flight.status == "DIVERTED",
                 originAirportId = flight.departure.airportId,
-                destinationAirportId = flight.destinationId,
-                arrivalDate = flight.arrival.date,
+                destinationAirportId = flight.destinationId.takeIf { flight.destinationKnown },
+                arrivalDate = flight.arrival.date.takeIf { flight.destinationKnown },
+                coherentDuration = flight.coherentDuration,
             )
         } else emptyList()
         val contacts = if (includeContacts) endpointContacts(landed, airports, classifier) else emptyList()
@@ -200,14 +207,14 @@ internal class JdbcCountryFlightLandings(private val jdbc: JdbcTemplate) {
         classifier: LandingClassifier,
     ): List<AirportContactRead> = landed.flatMap { flight ->
         val segmentId = flight.arrival.id
+        val departure = contactOf(segmentId, flight.flightNumber, AirportContactRole.DEPARTURE,
+            airports[flight.departure.airportId], flight.departure.date)
+        if (!flight.destinationKnown) return@flatMap listOf(departure)
         val landingClass = classifier.decide(
             flight.toFact(destinationAirportId = flight.destinationId, override = flight.overrideMode)
         ).landingClass
         val landingRole = if (landingClass == LandingClass.STAY) AirportContactRole.STAY_LANDING else AirportContactRole.TRANSIT_LANDING
-        listOf(
-            contactOf(segmentId, flight.flightNumber, AirportContactRole.DEPARTURE, airports[flight.departure.airportId], flight.departure.date),
-            contactOf(segmentId, flight.flightNumber, landingRole, airports[flight.destinationId], flight.arrival.date),
-        )
+        listOf(departure,contactOf(segmentId, flight.flightNumber, landingRole, airports[flight.destinationId], flight.arrival.date))
     }
 
     private fun contactOf(segmentId: UUID, flightNumber: String, role: AirportContactRole, airport: Airport?, date: LocalDate) =
@@ -241,6 +248,8 @@ internal class JdbcCountryFlightLandings(private val jdbc: JdbcTemplate) {
             departUtcMs = departure.at?.toEpochMilli(),
             arriveUtcMs = arrival.at?.toEpochMilli(),
             landingOverride = override?.let { runCatching { LandingOverride.valueOf(it) }.getOrNull() },
+            // The departure remains genuine onward context even if the actual landing is unknown.
+            contextOnly = !destinationKnown || status == "PLANNED",
         )
     }
 

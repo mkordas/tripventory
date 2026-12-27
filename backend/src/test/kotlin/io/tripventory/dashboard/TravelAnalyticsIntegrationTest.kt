@@ -26,6 +26,7 @@ import java.util.UUID
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
+import kotlin.test.assertNull
 
 import io.tripventory.dashboard.application.TravelAnalyticsReadService
 import io.tripventory.collections.application.CollectionProgressReader
@@ -135,6 +136,65 @@ class TravelAnalyticsIntegrationTest {
     }
 
     @Test
+    fun unknownDiversionRetainsFlightAndDepartureWithoutInventingAirportOrCountry() {
+        val diverted = flights.create(userId,ManualFlightCommand(UUID.randomUUID(),"LO123","KRK","CDG",
+            ManualFlightMoment("2023-04-01T07:00"),ManualFlightMoment("2023-04-01T09:00"),FlightStatus.COMPLETED)).id
+        jdbc.update("UPDATE flight_activity SET flight_status='DIVERTED' WHERE activity_id=?",diverted)
+        val row = rows(AnalyticsItemKind.FLIGHT).items.single()
+        assertEquals(diverted.toString(),row.activityId)
+        assertEquals(true,row.diverted)
+        assertEquals("KRK",row.originIata)
+        assertNull(row.destinationIata)
+        val summary = analytics.summary(userId,year,false,"UTC")
+        assertEquals(1,summary.flights.count)
+        assertEquals(0L,summary.flights.distanceKm)
+        assertEquals("UNAVAILABLE",summary.flights.distanceCoverage.state)
+        assertEquals(1,summary.flights.distanceCoverage.missingCount)
+        assertEquals(1,count("AIRPORT",year))
+        assertEquals(0,count("COUNTRY",year))
+        assertEquals(0,countryCatalog.visitedCount(userId))
+        val overview = stats.stats(userId,"UTC",2023,"en")
+        assertEquals(1,overview.flights)
+        assertEquals(1,overview.airports)
+        assertTrue(overview.countries.isEmpty())
+    }
+
+    @Test
+    fun dateOnlyEndpointsKeepTheirSeparateRecordedDaysAcrossNewYear() {
+        flights.create(userId,ManualFlightCommand(UUID.randomUUID(),"LO123","KRK","FRA",
+            ManualFlightMoment("2023-12-31"),ManualFlightMoment("2024-01-01"),
+            FlightStatus.COMPLETED,FlightTimePrecision.DATE_ONLY))
+        val next = AnalyticsPeriod.Year(2024)
+        assertEquals(1,analytics.summary(userId,year,false,"UTC").flights.count)
+        assertEquals(0,analytics.summary(userId,next,false,"UTC").flights.count)
+        assertEquals(1,count("AIRPORT",year))
+        assertEquals(1,count("AIRPORT",next))
+        assertEquals(0,count("COUNTRY",year))
+        assertEquals(1,count("COUNTRY",next))
+        val airports = rows(AnalyticsItemKind.AIRPORT).items.associateBy { it.entityId }
+        val origin = jdbc.queryForObject("SELECT geo_entity_id FROM airport_detail WHERE current_iata_code='KRK'",UUID::class.java)
+        val destination = jdbc.queryForObject("SELECT geo_entity_id FROM airport_detail WHERE current_iata_code='FRA'",UUID::class.java)
+        assertEquals("2023-12-31",airports.getValue(origin.toString()).firstDay)
+        assertEquals("2024-01-01",airports.getValue(destination.toString()).firstDay)
+    }
+
+    @Test
+    fun arrivalOnlyActualCannotBecomeMixedScheduledActualAirMinutes() {
+        val id = flights.create(userId,ManualFlightCommand(UUID.randomUUID(),"LO123","KRK","FRA",
+            ManualFlightMoment("2023-04-01T07:00"),ManualFlightMoment("2023-04-01T09:00"),FlightStatus.COMPLETED)).id
+        jdbc.update("""UPDATE flight_activity SET actual_departure_local=NULL,actual_departure_zone=NULL,
+            actual_departure_offset=NULL,actual_departure_at=NULL,actual_departure_source=NULL,
+            actual_arrival_source='USER_LIVE_LANDED' WHERE activity_id=?""",id)
+        val summary = analytics.summary(userId,year,false,"UTC")
+        assertEquals(1,summary.flights.count)
+        assertEquals("UNAVAILABLE",summary.flights.minutesCoverage.state)
+        assertEquals(1,summary.flights.minutesCoverage.missingCount)
+        val overview = stats.stats(userId,"UTC",2023,"en")
+        assertEquals(1,overview.minutesCoverage.missingInputs)
+        assertEquals(0L,summary.flights.minutesInAir)
+    }
+
+    @Test
     fun newYearResponsesAreStablePrivateAndConditional() {
         flights.create(userId, ManualFlightCommand(UUID.randomUUID(), "LO3912", "KRK", "FRA",
             ManualFlightMoment("2023-01-01T00:30"), ManualFlightMoment("2023-01-01T02:05"), FlightStatus.COMPLETED))
@@ -167,6 +227,12 @@ class TravelAnalyticsIntegrationTest {
         assertFailsWith<IllegalArgumentException> { rows(AnalyticsItemKind.COUNTRY, cursor) }
         countryCatalog.updateIncludedCategories(userId, emptySet(), null, "en")
         assertFailsWith<IllegalArgumentException> { rows(AnalyticsItemKind.AIRPORT, cursor) }
+        val current = requireNotNull(rows(AnalyticsItemKind.AIRPORT,limit=1).nextCursor)
+        // Data can change without a different wall-clock timestamp (e.g. reconciliation).
+        jdbc.update("""UPDATE user_country_category_preference SET included=NOT included
+            WHERE user_id=? AND category_code=(SELECT min(category_code) FROM user_country_category_preference WHERE user_id=?)""",userId,userId)
+        assertFailsWith<IllegalArgumentException> { rows(AnalyticsItemKind.AIRPORT,current) }
+        countryCatalog.updateIncludedCategories(userId,emptySet(),null,"en")
         for (period in listOf(lifetime, year, AnalyticsPeriod.Month(2023, 3), AnalyticsPeriod.Through(2024))) {
             assertEquals(0, count("COUNTRY", period))
         }

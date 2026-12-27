@@ -363,6 +363,8 @@ class TravelAnalyticsTest : FunSpec({
             flight("e", "2024-03-01", number = " "),
             flight("other-route", "2024-03-01", number = null).copy(destinationAirportId = "other"),
             flight("other-day", "2024-03-02", number = "LO123"),
+            flight("unknown-diversion-a","2024-03-01",number="LO123").copy(destinationAirportId=null,distanceKm=null,diverted=true),
+            flight("unknown-diversion-b","2024-03-01",number="LO123").copy(destinationAirportId=null,distanceKm=null,diverted=true),
             flight("coarse", "2024-03-01", AnalyticsDatePrecision.MONTH, span = WrappedSpan.month(2024, 3)),
         )
         val facts = AnalyticsFacts(flights = flights)

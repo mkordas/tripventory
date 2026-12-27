@@ -92,6 +92,8 @@ data class OverviewFlightRead(
     val originAirportId: UUID? = origin?.id,
     val destinationAirportId: UUID? = destination?.id,
     val arrivalDate: LocalDate? = null,
+    /** False for independently known actual/scheduled endpoints; do not subtract a mixed pair. */
+    val coherentDuration: Boolean = true,
 )
 
 data class OverviewCountryCatalog(val totalCount: Int, val countries: List<CountryItem>)
