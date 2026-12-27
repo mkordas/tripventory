@@ -402,6 +402,27 @@ class PacketTest(unittest.TestCase):
             env["TRIPVENTORY_CLAIM_REASONING_EFFORT"] = "high"
             self.assertIn("- reasoning_effort: `high`", run(claim, 0))
 
+            env.update(CLAUDECODE="1", CLAUDE_EFFORT="medium")
+            for cmd in (plan, slot, claim, check):
+                self.assertIn("medium -> high", run(cmd, 1 if cmd == plan else 4))
+            env.update(TRIPVENTORY_MODELS="claude-opus-5-6,grok-4.7")
+            self.assertIn("grok-4.7 high", run(slot, 0))
+            self.assertIn("CLAUDE_EFFORT", run(claim, 4))
+            env["TRIPVENTORY_UNAVAILABLE_MODELS"] = "grok-4.7"
+            self.assertIn("medium -> high", run(slot, 4))
+            del env["TRIPVENTORY_UNAVAILABLE_MODELS"]
+            env.update(TRIPVENTORY_CLAIM_AGENT="grok-build", TRIPVENTORY_MODELS="grok-4.7",
+                       TRIPVENTORY_CLAIM_MODEL="grok-4.7", TRIPVENTORY_CLAIM_REASONING_EFFORT="medium",
+                       TRIPVENTORY_FIXED_EFFORT="medium")
+            self.assertNotIn("switch", run(plan, 1))
+            for control in ("adjustable", "unknown", "fixed"):
+                env["TRIPVENTORY_EFFORT_CONTROL"] = control
+                message = run(plan, 1)
+                self.assertEqual(control == "adjustable", "EFFORT_REQUIRED" in message)
+                self.assertEqual(control == "unknown", "EFFORT_UNKNOWN" in message)
+            env["TRIPVENTORY_EFFORT_CONTROL"] = "invalid"
+            run(plan, 2)
+
     def test_native_effort_is_scoped_to_the_current_executor(self):
         for model, expected in (("claude-sonnet-5-6", "high"), ("composer-2.5", "fixed"),
                                 ("grok-4.7", None), ("gpt-6-luna", None)):
@@ -409,6 +430,10 @@ class PacketTest(unittest.TestCase):
             packet.direct_runtime(env)
             self.assertEqual(model, env["TRIPVENTORY_MODELS"])
             self.assertEqual(expected, env.get("TRIPVENTORY_FIXED_EFFORT"))
+        single = dict(TRIPVENTORY_MODELS="gpt-6.3-astra", TRIPVENTORY_CLAIM_MODEL="gpt-6.3-astra",
+                      TRIPVENTORY_CLAIM_REASONING_EFFORT="low", TRIPVENTORY_FIXED_EFFORT="high")
+        packet.direct_runtime(single)
+        self.assertEqual("low", single["TRIPVENTORY_FIXED_EFFORT"])
         pool = dict(TRIPVENTORY_MODELS="grok-4.7,glm-5.3", TRIPVENTORY_CLAIM_MODEL="grok-4.7")
         packet.direct_runtime(pool)
         self.assertEqual("grok-4.7,glm-5.3", pool["TRIPVENTORY_MODELS"])
@@ -709,6 +734,7 @@ class ClaudeRuntimeTest(unittest.TestCase):
     def test_native_hooks_report_only_exact_known_model(self):
         for event, field, model, claim_id in (
             ("SessionStart", "model", "claude-haiku-5-5", "claude-haiku-5-5"),
+            ("SessionStart", "model", "claude-opus-5-6[1m]", "claude-opus-5-6"),
             ("PostModelSwitch", "to_model", "claude-sonnet-9-9", "claude-sonnet"),
         ):
             with self.subTest(event=event):
@@ -745,6 +771,9 @@ class ClaudeRuntimeTest(unittest.TestCase):
     def test_settings_install_read_only_hooks_without_permissions(self):
         settings = json.loads((SCRIPTS.parent / ".claude/settings.json").read_text())
         self.assertEqual({"hooks"}, set(settings))
+        probe = settings["hooks"].pop("PostToolUse")
+        self.assertEqual([{"matcher": "Bash", "hooks": [{"type": "command", "command":
+            'python3 -I "$CLAUDE_PROJECT_DIR/scripts/next-runtime.py" --claude'}]}], probe)
         self.assertEqual({"SessionStart", "PostModelSwitch"}, set(settings["hooks"]))
         for entries in settings["hooks"].values():
             self.assertEqual([{"hooks": [{"type": "command", "command":

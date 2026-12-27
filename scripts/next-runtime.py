@@ -28,22 +28,64 @@ def cursor_fields(payload):
     return model, efforts[0] if len(efforts) == 1 else None
 
 
-def session_context(payload, cursor):
+def relevant(prompt):
+    if not isinstance(prompt, str):
+        return False
+    return bool(re.search(r"(?:^|\s)[/$@]next(?:\s|$)", prompt, re.I)
+                or re.fullmatch(r"\s*(?:kontynuuj|dalej|continue|resume|gotowe|done)[.! ]*", prompt, re.I))
+
+
+def is_probe(tool, key="command"):
+    command = tool.get(key) if isinstance(tool, dict) else None
+    if not isinstance(command, str):
+        return False
+    # Some clients prepend a working-directory change to a standalone probe.
+    parts = command.strip().split("&&")
+    return (parts[-1].strip() == PROBE and
+            (len(parts) == 1 or (len(parts) == 2 and re.fullmatch(r"cd [^;&|\n]+", parts[0].strip()))))
+
+
+def session_context(payload, cursor, antigravity=False, claude=False):
     if not isinstance(payload, dict):
         return None
     event = payload.get("hook_event_name")
-    if cursor:
+    if antigravity:
+        event = payload.get("hookEventName")
+        if event == "PostToolUse":
+            tool = payload.get("toolCall")
+            if (not isinstance(tool, dict) or tool.get("name") != "run_command"
+                    or not is_probe(tool.get("args"), "CommandLine") or payload.get("error")):
+                return None
+        elif event != "PreInvocation" or payload.get("invocationNum") != 0 or not relevant(payload.get("lastUserInput")):
+            return None
+        name = payload.get("modelName")
+        model, effort = name, None
+        if isinstance(name, str):
+            match = re.fullmatch(r"(.+)-(minimal|low|medium|high|xhigh|max)", name)
+            if match:
+                model, effort = match.groups()
+    elif cursor:
         if event == "postToolUse":
-            tool = payload.get("tool_input")
-            if payload.get("tool_name") != "Shell" or not isinstance(tool, dict) or tool.get("command") != PROBE:
+            if payload.get("tool_name") != "Shell" or not is_probe(payload.get("tool_input")):
                 return None
         elif event != "sessionStart":
             return None
         model, effort = cursor_fields(payload)
+    elif event == "PostToolUse":
+        if payload.get("tool_name") != "Bash" or not is_probe(payload.get("tool_input")):
+            return None
+        model, effort = payload.get("model"), payload.get("reasoning_effort")
+        if claude:
+            level = payload.get("effort")
+            effort = level.get("level") if isinstance(level, dict) else None
+            if isinstance(model, str):
+                model = model.removesuffix("[1m]")
     else:
+        if claude:
+            return None
         if event == "UserPromptSubmit":
             prompt = payload.get("prompt")
-            if not isinstance(prompt, str) or not re.search(r"(?:^|\s)[/$]next(?:\s|$)", prompt):
+            if not relevant(prompt):
                 return None
         elif event not in (None, "SessionStart"):
             return None
@@ -53,6 +95,9 @@ def session_context(payload, cursor):
     models = known_models()
     if isinstance(model, str) and re.fullmatch(r"claude-sonnet-5[.-][56]", model):
         model = "claude-sonnet"
+    if isinstance(model, str):
+        model = re.sub(r"^claude-opus-5\.([56])$", r"claude-opus-5-\1", model)
+        model = {"gemini-neon": "gemini-4-neon", "gemini-4-helium": "gemini-helium"}.get(model, model)
     if not isinstance(model, str) or model not in models:
         model = "unknown"
     supported = models.get(model, set().union(*models.values()))
@@ -60,7 +105,9 @@ def session_context(payload, cursor):
         effort = "fixed"
     elif not isinstance(effort, str) or effort not in supported:
         effort = "unknown"
-    client = "Grok Build/Cursor" if cursor else "Codex"
+    client = "Antigravity" if antigravity else "Grok Build/Cursor" if cursor else "Codex"
+    if claude:
+        client = "Claude Code"
     return (f"Tripventory: {client} reports configured model {model}, effort {effort}. "
             "Startup metadata may be stale. Use this turn's executor for /next. "
             "Confirm missing fields in the native client before claim. No permissions granted.")
@@ -71,13 +118,27 @@ def main():
         print("Check the native hook context for /next. If absent, use the active model picker.")
         return 0
     cursor = sys.argv[1:] == ["--cursor"]
-    if sys.argv[1:] and not cursor:
+    antigravity = sys.argv[1:] == ["--antigravity"]
+    claude = sys.argv[1:] == ["--claude"]
+    if sys.argv[1:] and not (cursor or antigravity or claude):
         return 2
+    payload = None
     try:
-        context = session_context(json.load(sys.stdin), cursor)
+        payload = json.load(sys.stdin)
+        context = session_context(payload, cursor, antigravity, claude)
     except (ValueError, OSError):
+        if cursor or claude or antigravity:
+            print("{}")
+            return 0
         context = "Tripventory: runtime metadata unavailable. Verify the current executor and effort."
-    if cursor:
+    if isinstance(payload, dict) and payload.get("hook_event_name") == "PostToolUse":
+        print(json.dumps({"hookSpecificOutput": {"hookEventName": "PostToolUse",
+                                                "additionalContext": context}} if context else {}))
+    elif antigravity and isinstance(payload, dict) and payload.get("hookEventName") == "PostToolUse":
+        print(json.dumps({"overwriteResult": context} if context else {}))
+    elif antigravity:
+        print(json.dumps({"injectSteps": [{"systemMessage": {"systemMessage": context}}]} if context else {}))
+    elif cursor:
         print(json.dumps({"additional_context": context} if context else {}))
     elif context:
         print(context)

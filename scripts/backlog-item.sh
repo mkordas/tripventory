@@ -43,6 +43,25 @@ export STATUS_DIR="${STATUS_DIR:-$root/docs/implementation/status}"
 export MODEL_GUIDE_FILE="${MODEL_GUIDE_FILE:-$root/docs/agent/MODEL_GUIDE.md}"
 export TRIPVENTORY_BACKLOG_SCRIPT_ROOT="$root"
 
+# Use only the canonical GitHub API. Never repeat a failed mutation on another transport.
+queue_rest() { python3 -I "$root/scripts/next-github.py" "$@"; }
+queue_open() {
+  if command -v gh >/dev/null 2>&1; then
+    gh api --paginate -X GET 'repos/{owner}/{repo}/pulls' -f state=open -F per_page=100 \
+      --jq '.[] | "#\(.number) \(.title) \(.head.ref)"'
+  else
+    queue_rest open
+  fi
+}
+queue_verify() {
+  if command -v gh >/dev/null 2>&1; then
+    gh api --paginate -X GET 'repos/{owner}/{repo}/pulls' -f state=open -F per_page=100 \
+      --jq '.[] | [.number, .head.ref, .head.sha, .base.ref, .draft, (.head.repo.id != null and .head.repo.id == .base.repo.id), .title] | @tsv'
+  else
+    queue_rest verify
+  fi
+}
+
 if [ "${1:-}" = "--recover-closed" ]; then
   # The operator explicitly confirms the writer has stopped. Never call this
   # from automatic selection, or infer abandonment from age or a closed PR.
@@ -176,11 +195,19 @@ if [ "${1:-}" = "--claim" ] || [ "${1:-}" = "--claim-direct" ]; then
     echo "Claim push result unverified for $tid ($branch at $claim_head). Inspect the remote branch; do not retry either claim command." >&2
     exit 3
   fi
-  if ! url="$(gh api -X POST 'repos/{owner}/{repo}/pulls' -f title="chore(workflow): $title ($tid)" -f head="$branch" -f base=main \
-    -F draft=true -f body="## What you can try
+  create_draft() {
+    local body="## What you can try
 Work in progress: claim marker only, nothing user-visible yet. The final description replaces this when the ticket is implemented.
 
-$metadata" --jq .html_url)"; then
+$metadata"
+    if command -v gh >/dev/null 2>&1; then
+      gh api -X POST 'repos/{owner}/{repo}/pulls' -f title="chore(workflow): $title ($tid)" -f head="$branch" -f base=main \
+        -F draft=true -f body="$body" --jq .html_url
+    else
+      printf '%s' "$body" | queue_rest draft "$branch" "chore(workflow): $title ($tid)"
+    fi
+  }
+  if ! url="$(create_draft)"; then
     echo "Draft creation result unverified for $tid ($branch at $claim_head). Inspect the existing branch and open PRs; do not retry either claim command." >&2
     exit 3
   fi
@@ -193,8 +220,7 @@ $metadata" --jq .html_url)"; then
   esac
   verify_draft() {
     local rows
-    if ! rows="$(gh api --paginate -X GET 'repos/{owner}/{repo}/pulls' -f state=open -F per_page=100 \
-      --jq '.[] | [.number, .head.ref, .head.sha, .base.ref, .draft, (.head.repo.id != null and .head.repo.id == .base.repo.id), .title] | @tsv')"; then
+    if ! rows="$(queue_verify)"; then
       return 3
     fi
     OPEN_PRS_TEXT="$rows" BACKLOG_FILE="$base_docs/docs/implementation/NEXT_BACKLOG.md" \
@@ -210,7 +236,11 @@ $metadata" --jq .html_url)"; then
   fi
   if [ "$rc" != 0 ]; then
     if [ "$rc" = 4 ]; then
-      gh api -X PATCH "repos/{owner}/{repo}/pulls/$number" -f state=closed --silent
+      if command -v gh >/dev/null 2>&1; then
+        gh api -X PATCH "repos/{owner}/{repo}/pulls/$number" -f state=closed --silent
+      else
+        queue_rest withdraw "$number"
+      fi
       # Withdraw our one-file marker only if the remote still points at our commit.
       claim_transport -c maintenance.auto=false -c gc.auto=0 push -q --force-with-lease="refs/heads/$branch:$claim_head" origin ":refs/heads/$branch"
     else
@@ -230,12 +260,9 @@ fi
 if [ -z "${OPEN_PRS_TEXT+x}" ]; then
   case "${1:-}" in
     --ready|--verification|--next|--explain-tier|--wave|--claimable|--doctor|--closed-recovery-check)
-      if [ "${SKIP_GH:-0}" != "1" ] && command -v gh >/dev/null 2>&1; then
-        # REST (not `gh pr list`): GraphQL is blocked in cloud sessions, and a silent failure here hands out claimed tickets.
-        if ! OPEN_PRS_TEXT="$(cd "$root" && gh api --paginate -X GET 'repos/{owner}/{repo}/pulls' -f state=open -F per_page=100 \
-          --jq '.[] | "#\(.number) \(.title) \(.head.ref)"' 2>&1)"; then
-          echo "backlog-item.sh: cannot list open PRs, so claimed tickets cannot be excluded: $OPEN_PRS_TEXT" >&2
-          echo "Set SKIP_GH=1 only if you have checked open PRs by hand." >&2
+      if [ "${SKIP_GH:-0}" != "1" ]; then
+        if ! OPEN_PRS_TEXT="$(cd "$root" && queue_open 2>/dev/null)"; then
+          echo "Cannot verify open PRs. Live dispatch needs authenticated gh or GH_TOKEN/GITHUB_TOKEN and Git access. Use plan --ticket TV-N for read-only inspection." >&2
           exit 3
         fi
         # Pushed-but-PR-less claims: remote branches named tv-xxx-* also count.
@@ -247,7 +274,7 @@ if [ -z "${OPEN_PRS_TEXT+x}" ]; then
         fi
         OPEN_PRS_TEXT="$OPEN_PRS_TEXT
 $(printf '%s\n' "$heads" | sed -n 's#^\([0-9a-f]*\)[[:space:]]refs/heads/\(tv-[0-9][0-9]*-.*\)#branch \2 \1#p')"
-      elif [ "${SKIP_GH:-0}" != "1" ] || [ "${1:-}" = "--claimable" ]; then
+      elif [ "${1:-}" = "--claimable" ]; then
         echo "backlog-item.sh: live dispatch requires gh and open PR visibility" >&2
         exit 3
       else
@@ -798,6 +825,29 @@ if "TRIPVENTORY_UNAVAILABLE_MODELS" in os.environ:
             sys.exit(2)
         unavailable.add(mid)
 
+# Only an explicitly verified mapping may associate a client quota with
+# executors. A quota observation can remove options, never authorize new ones.
+codex_pool = os.environ.get("TRIPVENTORY_CODEX_POOL")
+if codex_pool is not None:
+    pool_ids = {claim_label("model", label.strip()) for label in codex_pool.split(",")}
+    if not all(mid in (models or {}) and mid.startswith("gpt-") for mid in pool_ids):
+        print("Invalid TRIPVENTORY_CODEX_POOL.", file=sys.stderr)
+        sys.exit(2)
+    operation = sys.argv[1] if len(sys.argv) > 1 else ""
+    if (operation in {"--next", "--run-model", "--claim-metadata", "--wave"}
+            or (operation == "--claimable" and len(sys.argv) == 3)):
+        probe = os.path.join(os.environ["TRIPVENTORY_BACKLOG_SCRIPT_ROOT"], "scripts/next-quota.py")
+        try:
+            quota = subprocess.run([sys.executable, "-I", probe], capture_output=True, text=True,
+                                   timeout=12, check=True).stdout.strip()
+        except (OSError, subprocess.SubprocessError):
+            quota = "unknown"
+        if quota == "exhausted":
+            unavailable.update(pool_ids)
+            print("Codex pool exhausted. Excluding its declared executors.", file=sys.stderr)
+        elif quota != "remaining":
+            print("Codex quota unknown. Verify availability in the native client.", file=sys.stderr)
+
 def configured_model(key):
     raw = os.environ.get(key)
     return None if raw is None else claim_label("model", raw) or ""
@@ -896,8 +946,34 @@ def caps_for(it):
         return agent_caps
     return slot_caps(*routed_slot(it))
 
+# Native Bash effort is specific to the active Claude executor. A pooled
+# launch declaration must never override that executor's actual setting.
+native_effort = os.environ.get("CLAUDE_EFFORT") if os.environ.get("CLAUDECODE") == "1" else None
+if native_effort not in {"low", "medium", "high", "xhigh", "max"}:
+    native_effort = None
+current_model = configured_model("TRIPVENTORY_CLAIM_MODEL")
+if len(agent_models or {}) == 1:
+    current_model = next(iter(agent_models))
+elif not current_model and native_effort:
+    candidates = [mid for mid in agent_models or {} if mid.startswith("claude-")]
+    if len(candidates) == 1:
+        current_model = candidates[0]
+native_model = current_model if native_effort and (current_model or "").startswith("claude-") else None
+client = claim_label("agent", os.environ.get("TRIPVENTORY_CLAIM_AGENT", ""))
+default_control = "unknown"
+if client == "grok-build":
+    default_control = "fixed"
+elif native_model or current_model in CLAUDE_OPUS:
+    default_control = "adjustable"
+effort_control = os.environ.get("TRIPVENTORY_EFFORT_CONTROL", default_control)
+if effort_control not in {"fixed", "adjustable", "unknown"}:
+    print("Invalid TRIPVENTORY_EFFORT_CONTROL.", file=sys.stderr)
+    sys.exit(2)
+
 raw_fixed_effort = os.environ.get("TRIPVENTORY_FIXED_EFFORT")
 fixed_effort_model = configured_model("TRIPVENTORY_FIXED_EFFORT_MODEL")
+if native_model and len(agent_models or {}) == 1 and native_model in agent_models:
+    raw_fixed_effort = native_effort
 fixed_effort = claim_label("reasoning_effort", raw_fixed_effort) if raw_fixed_effort is not None else None
 if raw_fixed_effort is not None and (not agent_models or
         not any(fixed_effort in m["efforts"] for m in agent_models.values())):
@@ -919,6 +995,8 @@ def local_policy_slot_ok(it, model_id, effort):
 
 
 def fixed_effort_for(model_id, it, floor):
+    if native_model and model_id == native_model:
+        return native_effort
     # The fixed tier effort (HIGH Neon or GLM) wins. It must still satisfy
     # the normalized ticket floor. Helium development is High by default
     # on every route; a stronger explicit recommendation remains binding.
@@ -962,6 +1040,9 @@ def agent_slot(it):
 
 def effort_request(it, mid, actual, floor):
     title = models[mid]["name"]
+    if effort_control != "adjustable":
+        return (f"EFFORT_{effort_control.upper()} {it['id']} {mid} {actual} -> {floor}. "
+                "Check available controls and select another eligible executor or compatible task.")
     return (f"EFFORT_REQUIRED {it['id']} {mid} {actual} -> {floor}. "
             f"Please switch {title} from {actual} to {floor} in the native picker, "
             f"then reply 'continue' in this chat to resume {it['id']}. "
@@ -971,19 +1052,21 @@ def effort_request(it, mid, actual, floor):
 def effort_hint(it):
     # A suggestion never grants a slot. Only offer it to a single direct
     # executor when effort is the remaining mismatch, never a pinned route.
-    if (not fixed_effort or fixed_effort == "fixed" or len(agent_models or {}) != 1
+    remaining = set(agent_models or {}) - unavailable
+    if (effort_control == "fixed" or len(remaining) != 1
             or route_enabled or local_model_policy or rating_wave(it) or not profile_ok(it)):
         return None
-    mid = next(iter(agent_models))
-    if mid in unavailable or not set(effective_needs(it)) <= (agent_caps or set()):
+    mid = next(iter(remaining))
+    if not set(effective_needs(it)) <= (agent_caps or set()):
         return None
     floors = [floor for _, model, floor in fresh_model_slots(it)
               if model["id"] == mid and floor in EFFORT_RANK
               and all(model.get(need) for need in set(effective_needs(it)) & set(MODEL_NEEDS))]
     if floors:
         floor = min(floors, key=EFFORT_RANK.get)
-        if not effort_at_least(fixed_effort, floor):
-            return effort_request(it, mid, fixed_effort, floor)
+        actual = fixed_effort_for(mid, it, floor)
+        if actual in EFFORT_RANK and not effort_at_least(actual, floor):
+            return effort_request(it, mid, actual, floor)
     return None
 
 
@@ -1037,6 +1120,9 @@ def native_exa_proof_ok(it, model, effort):
 
 def claim_gate(it, claim_model, claim_effort):
     """Why this run may not claim a profiled ticket, or None. Legacy tickets without Run: keep explicit claims."""
+    if native_effort and claim_model.startswith("claude-") and claim_effort != native_effort:
+        hint = effort_hint(it) if native_model == claim_model else None
+        return "declared effort differs from live CLAUDE_EFFORT. " + (hint or "Refresh the executor before claim")
     if claim_model in unavailable:
         return "model unavailable in this session"
     if rating_wave(it):
@@ -1336,11 +1422,16 @@ def closed_branch(line):
         return None
     branch, sha = match.groups()
     try:
-        result = subprocess.run(["gh", "api", "--paginate", "-X", "GET",
+        import shutil
+        command = ["gh", "api", "--paginate", "-X", "GET",
             "repos/mkordas/tripventory/pulls", "-f", "state=closed",
             "-f", f"head=mkordas:{branch}", "-F", "per_page=100",
             "--jq", '.[] | select(.state == "closed") | '
-            '[.base.ref, .head.ref, .head.sha, .head.repo.full_name, .base.repo.full_name, (if .merged_at then "merged" else "closed" end)] | @tsv'],
+            '[.base.ref, .head.ref, .head.sha, .head.repo.full_name, .base.repo.full_name, (if .merged_at then "merged" else "closed" end)] | @tsv']
+        if not shutil.which("gh"):
+            command = [sys.executable, "-I", os.path.join(os.environ["TRIPVENTORY_BACKLOG_SCRIPT_ROOT"],
+                                                          "scripts/next-github.py"), "closed", branch]
+        result = subprocess.run(command,
             capture_output=True, text=True, timeout=max(0.1, merged_lookup_deadline - time.monotonic()), check=True)
         exact = []
         for row in result.stdout.splitlines():
@@ -1806,6 +1897,9 @@ elif cmd == "--claim-metadata":
                 sys.stderr.write(f"Unsupported public claim label: {key}.\n")
                 sys.exit(2)
         metadata[key] = value
+    if (native_effort and metadata["model"].startswith("claude-")
+            and metadata["reasoning_effort"] == "unknown" and not os.environ.get("TRIPVENTORY_CLAIM_REASONING_EFFORT")):
+        metadata["reasoning_effort"] = native_effort
     if agent_models and metadata["model"] != "unknown" and metadata["model"] not in agent_models:
         # The dispatch declaration and the published provenance must describe the same run.
         sys.stderr.write("TRIPVENTORY_CLAIM_MODEL is not one of TRIPVENTORY_MODELS.\n")

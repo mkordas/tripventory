@@ -199,14 +199,19 @@ def safe_claim_transport(args):
 
 
 def direct_runtime(env):
-    """Use this turn's executor when no launcher supplied a model pool."""
-    if "TRIPVENTORY_MODELS" in env:
-        return
+    """Bind live effort to the current executor, never the entire pool."""
+    pool = env.get("TRIPVENTORY_MODELS")
     model = env.get("TRIPVENTORY_CLAIM_MODEL")
+    if pool is not None:
+        if "," in pool or not pool:
+            return  # The dispatcher checks the live executor within a pool.
+        model = pool
     if not model or not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9 ._-]{0,127}", model):
         return
     env["TRIPVENTORY_MODELS"] = model
     effort = env.get("TRIPVENTORY_CLAIM_REASONING_EFFORT")
+    if pool and env.get("TRIPVENTORY_CLAIM_MODEL") != model:
+        effort = None
     if env.get("CLAUDECODE") == "1" and model.lower().startswith("claude"):
         native = env.get("CLAUDE_EFFORT")
         if native in {"low", "medium", "high", "xhigh", "max"}:
