@@ -91,8 +91,9 @@ internal data class HistoryScan(
         else settle(complete = false, now)
 
     /** Page tokens are short-lived. A running search that outlives one needs a smaller window. */
-    fun expireCursor(now: Long): HistoryScan =
-        if (result == SyncResult.PAUSED || result == SyncResult.STALLED) copy(cursor = null) else split(now)
+    fun expireCursor(now: Long, connectionStopped: Boolean): HistoryScan =
+        if (connectionStopped || result == SyncResult.PAUSED || result == SyncResult.STALLED) copy(cursor = null)
+        else split(now)
 
     /** Waits longer after each run without progress. Null once the search must stop and say so. */
     fun attempt(now: Long): HistoryScan? =

@@ -91,8 +91,9 @@ internal class JdbcMailboxStore(
             state.history?.let { history ->
                 if (history.lapsed(now)) cancelHistory()
                 else if (history.cursor?.let { it.issued + 7 * DAY <= now } == true) {
+                    val stopped = state.result == SyncResult.PAUSED || state.result == SyncResult.RECONNECT_REQUIRED
                     // Only the open slice restarts. It was never reported as covered.
-                    state = state.copy(history = history.expireCursor(now))
+                    state = state.copy(history = history.expireCursor(now, connectionStopped = stopped))
                 }
             }
             if (state.lease != null && state.deadline <= now) state = state.copy(lease = null)

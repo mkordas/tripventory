@@ -117,11 +117,12 @@ class MailboxHistoryTest {
         assertEquals(0, assertNotNull(scan.copy(result = SyncResult.STALLED).resume(time)).idle)
 
         val open = HistoryScan.open(HistoryRange.YEAR, now).copy(cursor = HistoryCursor(now, "token"))
-        val restarted = open.expireCursor(now)
+        val restarted = open.expireCursor(now, connectionStopped = false)
         assertNull(restarted.cursor)
         assertEquals(HistoryScan.SLICE / 2, restarted.window().run { until - from })
-        val paused = open.copy(result = SyncResult.PAUSED).expireCursor(now)
+        val paused = open.copy(result = SyncResult.PAUSED).expireCursor(now, connectionStopped = false)
         assertEquals(SyncResult.PAUSED to 0, paused.result to paused.splits)
+        assertEquals(open.copy(cursor = null), open.expireCursor(now, connectionStopped = true), "Pausing is not a failure")
     }
 
     @Test

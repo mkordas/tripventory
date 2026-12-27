@@ -429,6 +429,29 @@ class MailboxHistoryIntegrationTest {
     }
 
     @Test
+    fun `a listing that shifts between runs is read again instead of skipping unread mail`() {
+        quota = MailboxQuota(clock, 8, 8, MailMethod.entries.associateWith { 1 })
+        worker()
+        assertTrue(sync.start(owner))
+        repeat(12) { mail["mail-$it"] = (clock.second - 5 * DAY - it) to booking("mail-$it") }
+        // Some listings repeat a message. Positions must not count it twice.
+        port.listed = { window, token -> list(window, token).let { MailPage(it.items.take(1) + it.items, it.next) } }
+        port.headers = { id -> mail[id]?.let { if (id in setOf("mail-0", "mail-1")) null else metadata(it.first) } }
+        assertTrue(approve())
+        assertEquals(SyncResult.WAITING, search())
+        val position = assertNotNull(state().history?.cursor)
+        assertTrue(position.done > 0 && progress().covered.isEmpty())
+        // Unread messages move into positions that the previous run had already passed.
+        mail.remove("mail-0")
+        mail.remove("mail-1")
+        patient(60)
+        assertEquals(SyncResult.COMPLETE, progress().result)
+        val all = (2 until 12).map { "mail-$it" }.toSet()
+        assertEquals(all, stored(all))
+        assertEquals(all.size, port.fetched.size)
+    }
+
+    @Test
     fun `a quota too small for one message stalls visibly instead of repeating or erasing itself`() {
         quota = MailboxQuota(clock, 5, 5, MailMethod.entries.associateWith { if (it == MailMethod.BODY) 5 else 1 })
         worker()
