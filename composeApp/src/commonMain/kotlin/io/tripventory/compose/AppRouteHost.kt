@@ -177,7 +177,6 @@ internal fun AppRouteHost(
     var showConflictDrawer by showConflictDrawerState
     var showFlightEditor by showFlightEditorState
     var showFlightTools by showFlightToolsState
-    val airportHistoryAccess = remember(accountNamespace, readCache) { AirportHistoryAccess() }
     var selectedAirport by remember(accountNamespace, showFlightTools, route == AppRoute.Flights) {
         mutableStateOf<AirportDirectoryItemDto?>(null)
     }
