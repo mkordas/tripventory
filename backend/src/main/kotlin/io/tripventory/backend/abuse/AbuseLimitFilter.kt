@@ -26,6 +26,7 @@ class AbuseLimitFilter(
         return when {
             path == LIVE_PATH && (method == "GET" || method == "HEAD") -> false
             path.startsWith("/api/v1/public/snapshots/") && (method == "GET" || method == "HEAD") -> false
+            path == io.tripventory.identity.demo.DemoSessions.BASE && method == "POST" -> false
             path == "/api/v1/auth/sessions/google" && method == "POST" -> false
             path == "/api/v1/auth/sessions/refresh" && method == "POST" -> false
             path == "/api/v1/auth/sessions/logout" && method == "POST" -> false

@@ -215,26 +215,33 @@ fun App(
         UiLanguages.supportedTagOrEnglish(languageTag)
     } else displayLanguage.tag
     SideEffect { setPlatformUiLanguageTag(activeLanguageTag) }
-    val baseFlightApi = api ?: remember(accessTokenProvider, googleAuthProvider, activeLanguageTag) {
-        KtorFlightApi.create(googleAuthProvider ?: accessTokenProvider, activeLanguageTag)
+    val googleAccountState = remember(googleAuthProvider) { mutableStateOf(googleAuthProvider?.currentAccountOrNull()) }
+    var googleAccount by googleAccountState
+    val tokenProvider = remember(googleAuthProvider, googleAccount?.subject, accessTokenProvider) {
+        if (googleAuthProvider is DemoCodeEntry) {
+            AccountBoundTokens(googleAuthProvider, googleAccount?.subject)
+        } else googleAuthProvider ?: accessTokenProvider
     }
-    val activeLogbookApi = remember(accessTokenProvider, googleAuthProvider, activeLanguageTag) {
-        io.tripventory.compose.timeline.KtorLogbookApi.create(googleAuthProvider ?: accessTokenProvider, activeLanguageTag)
+    val baseFlightApi = api ?: remember(tokenProvider, activeLanguageTag) {
+        KtorFlightApi.create(tokenProvider, activeLanguageTag)
     }
-    val baseRoadTripApi = roadTripApi ?: remember(accessTokenProvider, googleAuthProvider, activeLanguageTag) {
-        KtorRoadTripApi.create(googleAuthProvider ?: accessTokenProvider, activeLanguageTag)
+    val activeLogbookApi = remember(tokenProvider, activeLanguageTag) {
+        io.tripventory.compose.timeline.KtorLogbookApi.create(tokenProvider, activeLanguageTag)
     }
-    val baseStoryApi = remember(accessTokenProvider, googleAuthProvider, activeLanguageTag) {
-        io.tripventory.compose.story.KtorStoryApi.create(googleAuthProvider ?: accessTokenProvider, activeLanguageTag)
+    val baseRoadTripApi = roadTripApi ?: remember(tokenProvider, activeLanguageTag) {
+        KtorRoadTripApi.create(tokenProvider, activeLanguageTag)
+    }
+    val baseStoryApi = remember(tokenProvider, activeLanguageTag) {
+        io.tripventory.compose.story.KtorStoryApi.create(tokenProvider, activeLanguageTag)
     }
     DisposableEffect(baseStoryApi) { onDispose { baseStoryApi.close() } }
-    val baseTravelDataApi = travelDataApi ?: remember(accessTokenProvider, googleAuthProvider, activeLanguageTag) {
-        KtorTravelDataApi.create(googleAuthProvider ?: accessTokenProvider, activeLanguageTag)
+    val baseTravelDataApi = travelDataApi ?: remember(tokenProvider, activeLanguageTag) {
+        KtorTravelDataApi.create(tokenProvider, activeLanguageTag)
     }
-    val activeAirportDirectoryApi = airportDirectoryApi ?: remember(accessTokenProvider, googleAuthProvider, activeLanguageTag) {
-        KtorAirportDirectoryApi.create(googleAuthProvider ?: accessTokenProvider, activeLanguageTag)
+    val activeAirportDirectoryApi = airportDirectoryApi ?: remember(tokenProvider, activeLanguageTag) {
+        KtorAirportDirectoryApi.create(tokenProvider, activeLanguageTag)
     }
-    val activeAircraftTypeApi = remember(accessTokenProvider, googleAuthProvider) { KtorAircraftTypeApi.create(googleAuthProvider ?: accessTokenProvider) }
+    val activeAircraftTypeApi = remember(tokenProvider) { KtorAircraftTypeApi.create(tokenProvider) }
     val airportCatalogue = rememberAirportCatalogue(baseFlightApi, preferences)
     val placeCatalogue = rememberPlaceCatalogue(baseTravelDataApi, preferences)
     val strings = uiStrings
@@ -257,8 +264,6 @@ fun App(
     val countryPrefsVersionState = remember { mutableStateOf(0) }
     var countryPrefsVersion by countryPrefsVersionState
     val uriHandler = LocalUriHandler.current
-    val googleAccountState = remember(googleAuthProvider) { mutableStateOf(googleAuthProvider?.currentAccountOrNull()) }
-    var googleAccount by googleAccountState
     var googleAuthRestoring by remember(googleAuthProvider) {
         mutableStateOf(googleAuthProvider != null && googleAuthProvider.currentAccountOrNull() == null)
     }
@@ -317,8 +322,9 @@ fun App(
                 try {
                     if (active && scope.coroutineContext[Job]?.isActive == true) {
                         if (googleAuthProvider?.currentAccountOrNull() == null) {
+                            val expiredDemo = googleAccount?.isDemo == true
                             googleAccount = null
-                            googleAuthError = latestStrings.text(UiText.AUTH_SESSION_EXPIRED)
+                            googleAuthError = latestStrings.text(if (expiredDemo) UiText.DEMO_ERROR else UiText.AUTH_SESSION_EXPIRED)
                         }
                     }
                 } finally {
@@ -371,8 +377,9 @@ fun App(
         CompositionLocalProvider(LocalUiStrings provides uiStrings) {
         TripventoryTheme {
             Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+                Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Column(
-                    modifier = Modifier.fillMaxSize().padding(24.dp),
+                    modifier = Modifier.widthIn(max = 520.dp).fillMaxWidth().verticalScroll(rememberScrollState()).padding(24.dp),
                     verticalArrangement = Arrangement.Center
                 ) {
                     Text("TRIPVENTORY", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelLarge)
@@ -413,18 +420,36 @@ fun App(
                             if (googleAuthBusy) CircularProgressIndicator() else Text(strings.text(UiText.AUTH_CONTINUE_GOOGLE))
                         }
                     }
+                    val demoEntry = googleAuthProvider as? DemoCodeEntry
+                    if (!googleAuthRestoring && demoEntry?.demoAvailable == true && !accountCleanupWarning) {
+                        Spacer(Modifier.height(8.dp))
+                        OutlinedButton(
+                            modifier = Modifier.fillMaxWidth().testTag("demo-code-entry"),
+                            enabled = !googleAuthBusy,
+                            onClick = {
+                                googleAuthBusy = true
+                                googleAuthError = null
+                                scope.launch {
+                                    runCatching { demoEntry.enterDemo(uiStrings) }
+                                        .onSuccess { googleAccount = it }
+                                        .onFailure { googleAuthError = uiStrings.text(UiText.DEMO_ERROR) }
+                                    googleAuthBusy = false
+                                }
+                            },
+                        ) { Text(strings.text(UiText.DEMO_ENTER)) }
+                    }
                     if (accountCleanupWarning) {
                         Spacer(Modifier.height(16.dp))
                         AccountCleanupNotice(strings.text(accountCleanupText), accountCleanupRunning)
                     }
                     googleAuthError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
                 }
+                }
             }
         }
         }
         return
     }
-    val tokenProvider = googleAuthProvider ?: accessTokenProvider
     val accountNamespace = googleAccount?.subject ?: previewAccountNamespace(platformApiBaseUrl()) ?: "local"
     var previousAccountNamespace by remember { mutableStateOf(accountNamespace) }
     LaunchedEffect(accountNamespace) {
@@ -443,10 +468,22 @@ fun App(
     val overviewFindReloadState = remember(accountNamespace) { mutableStateOf(0) }
     var overviewFindReload by overviewFindReloadState
     val setBrowseMemory = remember(accountNamespace) { io.tripventory.compose.explore.SetBrowseMemory() }
-    val offlineOutbox = remember(accountNamespace) { OfflineOutbox(namespace = accountNamespace) }
+    val demoCacheStorage = remember(accountNamespace) {
+        if (googleAccount?.isDemo == true) io.tripventory.shared.offline.SessionCacheStorage() else null
+    }
+    val offlineOutbox = remember(accountNamespace) {
+        if (demoCacheStorage == null) OfflineOutbox(namespace = accountNamespace)
+        else OfflineOutbox(demoCacheStorage, accountNamespace)
+    }
     val offlineCopyStatus = remember(accountNamespace) { OfflineCopyStatus() }
     val readCache = remember(accountNamespace) {
-        OfflineReadCache(namespace = accountNamespace, onSave = offlineCopyStatus::record)
+        if (demoCacheStorage == null) OfflineReadCache(namespace = accountNamespace, onSave = offlineCopyStatus::record)
+        else OfflineReadCache(demoCacheStorage, accountNamespace, offlineCopyStatus::record)
+    }
+    LaunchedEffect(googleAccount?.subject, googleAuthProvider) {
+        if (googleAccount?.isDemo == true && googleAuthProvider is DemoCodeEntry) {
+            try { googleAuthProvider.watchDemoSession() } finally { readCache.clearAll() }
+        }
     }
     val activeTravelDataApi = remember(baseTravelDataApi, readCache) { baseTravelDataApi.invalidateRegionalAfterWrites(readCache) }
     val activeFlightApi = remember(baseFlightApi, readCache) { baseFlightApi.invalidateRegionalAfterWrites(readCache) }
@@ -717,7 +754,38 @@ fun App(
     }
 
     val signOutProvider = remember(googleAuthProvider) { googleAuthProvider?.let(::AutoVisitAuthProvider) }
+    val endBrowserSession: suspend () -> Unit = {
+        val wasDemo = googleAccount?.isDemo == true
+        try {
+            signOutProvider?.signOut()
+        } catch (error: Exception) {
+            if (wasDemo) googleAuthError = uiStrings.text(UiText.DEMO_ERROR) else throw error
+        } finally {
+            if (!wasDemo || googleAuthProvider?.currentAccountOrNull() == null) {
+                try {
+                    if (googleAuthProvider is DemoCodeEntry) readCache.clearAll()
+                    motionExportController.eraseAccount(accountNamespace)
+                } finally {
+                    googleAccount = null
+                }
+            }
+        }
+    }
     CompositionLocalProvider(LocalAutoVisitEngine provides autoVisit, LocalOffline provides (disconnected || unreachable)) {
+    Column(Modifier.fillMaxSize()) {
+    if (googleAccount?.isDemo == true && signOutProvider != null) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween) {
+            Text(uiStrings.text(UiText.DEMO_MODE), modifier = Modifier.testTag("demo-mode"),
+                style = MaterialTheme.typography.labelLarge)
+            TextButton(onClick = {
+                scope.launch {
+                    funnelTelemetry.withAccountBoundary { endBrowserSession() }
+                }
+            }, modifier = Modifier.testTag("demo-sign-out")) { Text(uiStrings.text(UiText.AUTH_SIGN_OUT)) }
+        }
+        googleAuthError?.let { Text(it, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Assertive }) }
+    }
     AppRouteHost(
         accountNamespace = accountNamespace,
         motionExportController = motionExportController,
@@ -745,6 +813,7 @@ fun App(
         briefingAccessAllowed = briefingAccessAllowed,
         briefingMutations = briefingMutations,
         googleAuthProvider = signOutProvider,
+        endBrowserSession = endBrowserSession,
         locationRecorder = tripRecorder,
         logbookMemory = logbookMemory,
         mainListState = mainListState,
@@ -792,6 +861,7 @@ fun App(
         showQuickCaptureState = showQuickCaptureState,
         wrappedStudioOpenState = wrappedStudioOpenState
     )
+    }
     }
 }
 

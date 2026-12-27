@@ -1,0 +1,41 @@
+{
+  "checkpoints": [
+    [
+      "demo-entry-wide",
+      "desktop"
+    ],
+    [
+      "demo-entry-phone",
+      "mobile"
+    ],
+    [
+      "demo-error-wide",
+      "desktop"
+    ],
+    [
+      "demo-error-phone",
+      "mobile"
+    ],
+    [
+      "demo-history-wide",
+      "desktop"
+    ],
+    [
+      "demo-history-phone",
+      "mobile"
+    ],
+    [
+      "demo-logout-wide",
+      "desktop"
+    ],
+    [
+      "demo-logout-phone",
+      "mobile"
+    ]
+  ],
+  "paths": [
+    "composeApp/src/wasmJsMain/kotlin/io/tripventory/compose/DemoBrowserAuth.kt",
+    "backend/src/main/kotlin/io/tripventory/identity/demo/**",
+    "e2eTest/src/test/kotlin/io/tripventory/e2e/PrivateDemoWebE2ETest.kt"
+  ]
+}

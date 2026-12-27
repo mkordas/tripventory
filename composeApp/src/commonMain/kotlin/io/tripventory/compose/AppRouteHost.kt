@@ -113,6 +113,7 @@ internal fun AppRouteHost(
     briefingAccessAllowed: Boolean,
     briefingMutations: Set<String>,
     googleAuthProvider: GoogleAuthProvider?,
+    endBrowserSession: suspend () -> Unit,
     locationRecorder: DeviceLocationRecorder?,
     logbookMemory: LogbookMemoryNavigation,
     mainListState: LazyListState,
@@ -329,11 +330,7 @@ internal fun AppRouteHost(
                     onSignOut = if (googleAuthProvider != null && googleAccount != null) {
                         {
                             funnelTelemetry.withAccountBoundary {
-                                try {
-                                    runCatching { motionExportController?.eraseAccount(accountNamespace) }
-                                } finally {
-                                    try { googleAuthProvider.signOut() } finally { googleAccount = null }
-                                }
+                                endBrowserSession()
                             }
                         }
                     } else null,
@@ -476,16 +473,12 @@ internal fun AppRouteHost(
                             }
                             if (googleAuthProvider != null && googleAccount != null) {
                                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                                    Text(googleAccount?.email ?: googleAccount?.displayName ?: strings.text(UiText.AUTH_GOOGLE_ACCOUNT), style = MaterialTheme.typography.bodySmall)
+                                    Text(googleAccount?.email ?: googleAccount?.displayName ?: strings.text(if (googleAccount?.isDemo == true) UiText.DEMO_MODE else UiText.AUTH_GOOGLE_ACCOUNT), style = MaterialTheme.typography.bodySmall)
                                     TextButton(onClick = {
                                         val boundary = funnelTelemetry.beginAccountBoundary()
                                         scope.launch {
                                             funnelTelemetry.withAccountBoundary(boundary) {
-                                                try {
-                                                    runCatching { motionExportController?.eraseAccount(accountNamespace) }
-                                                } finally {
-                                                    try { googleAuthProvider.signOut() } finally { googleAccount = null }
-                                                }
+                                                endBrowserSession()
                                             }
                                         }
                                     }) { Text(strings.text(UiText.AUTH_SIGN_OUT)) }
