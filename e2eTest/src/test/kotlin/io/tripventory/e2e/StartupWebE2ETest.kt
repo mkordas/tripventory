@@ -134,31 +134,78 @@ class StartupWebE2ETest : WebE2ESupport() {
         val deadline = System.nanoTime() + java.time.Duration.ofSeconds(15).toNanos()
         var step = 0
         var lastBounds = "unavailable"
-        // Read both actual semantic rectangles in one browser round trip. The statistic
-        // is informational, so no consecutive pointer-stability samples are needed.
-        // A recreated Overview can return to its top: physically scroll the list gutter
-        // if needed, and require the complete visible tile rather than a clipped node.
-        // StatTile's 84dp content plus 20dp padding is 104 CSS px here (1px rounding tolerance).
+        fun sample(): com.google.gson.JsonObject = JsonParser.parseString(list.evaluate(
+            """pane => {
+                const root = pane.getRootNode();
+                const rect = node => {
+                    const r = node.getBoundingClientRect();
+                    return [r.x, r.y, r.width, r.height];
+                };
+                const box = id => {
+                    const node = root.querySelector('#' + id);
+                    return node?.isConnected ? rect(node) : null;
+                };
+                return JSON.stringify({pane: rect(pane), tile: box('overview-stats-flights'),
+                    anchors: ['overview-stats', 'overview-worldmark', 'overview-worldmark-rings'].map(box),
+                    viewport: [innerWidth, innerHeight]});
+            }"""
+        ) as String).asJsonObject
+        fun geometry(value: com.google.gson.JsonElement): List<Double?> = when {
+            value.isJsonNull -> listOf(null)
+            value.isJsonArray -> value.asJsonArray.flatMap(::geometry)
+            else -> listOf(value.asDouble)
+        }
+        fun sameNumbers(left: List<Double?>, right: List<Double?>): Boolean =
+            left.size == right.size && left.zip(right).all { (x, y) ->
+                if (x == null || y == null) x == y else kotlin.math.abs(x - y) < 1.0
+            }
+        fun sameScroll(a: com.google.gson.JsonObject, b: com.google.gson.JsonObject): Boolean =
+            sameNumbers(geometry(a.get("tile")) + geometry(a.get("anchors")),
+                geometry(b.get("tile")) + geometry(b.get("anchors")))
+        fun sameGeometry(a: com.google.gson.JsonObject, b: com.google.gson.JsonObject): Boolean =
+            sameScroll(a, b) && sameNumbers(geometry(a.get("pane")) + geometry(a.get("viewport")),
+                geometry(b.get("pane")) + geometry(b.get("viewport")))
+        // A wheel starts asynchronous Compose scrolling. Do not accumulate more
+        // physical inputs while the semantic mirror still reports an old position.
+        // Require motion (or a bounded no-motion interval), then a settled frame.
+        fun settle(beforeWheel: com.google.gson.JsonObject? = null): com.google.gson.JsonObject {
+            var current = sample()
+            var stableReference = current
+            var stableSince = System.nanoTime()
+            val began = stableSince
+            var moved = beforeWheel == null || !sameScroll(beforeWheel, current)
+            var stableFrames = 0
+            while (System.nanoTime() < deadline) {
+                page.evaluate("() => new Promise(r => requestAnimationFrame(r))")
+                val next = sample()
+                val now = System.nanoTime()
+                if (beforeWheel != null && !sameScroll(beforeWheel, next)) moved = true
+                if (!sameGeometry(stableReference, next)) {
+                    stableReference = next
+                    stableSince = now
+                    stableFrames = 0
+                } else {
+                    stableFrames++
+                }
+                current = next
+                // A wheel over an edge can be a no-op. Wait long enough for an
+                // actual scroll to become observable before trying the other gutter.
+                if (stableFrames >= 3 && now - stableSince >= 350_000_000L &&
+                    (moved || now - began >= 700_000_000L)) return current
+            }
+            error("Overview geometry did not settle: $current")
+        }
+        var state = settle()
+        // StatTile has 84dp content + 20dp padding (1 CSS px rounding tolerance).
+        // Each decision uses one settled, atomic sample of the actual list and tile.
         while (System.nanoTime() < deadline && step < 20) {
-            val sample = JsonParser.parseString(list.evaluate(
-                """pane => {
-                    const target = pane.getRootNode().querySelector('#overview-stats-flights');
-                    const rect = node => {
-                        const r = node.getBoundingClientRect();
-                        return [r.x, r.y, r.width, r.height];
-                    };
-                    return JSON.stringify({pane: rect(pane),
-                        tile: target?.isConnected ? rect(target) : null,
-                        viewport: [innerWidth, innerHeight]});
-                }"""
-            ) as String).asJsonObject
-            val pane = sample.getAsJsonArray("pane").map { it.asDouble }
-            val box = sample.get("tile").takeIf { it.isJsonArray }?.asJsonArray?.map { it.asDouble }
-            val viewport = sample.getAsJsonArray("viewport").map { it.asDouble }
+            val pane = state.getAsJsonArray("pane").map { it.asDouble }
+            val box = state.get("tile").takeIf { it.isJsonArray }?.asJsonArray?.map { it.asDouble }
+            val viewport = state.getAsJsonArray("viewport").map { it.asDouble }
             val top = maxOf(0.0, pane[1] + 8.0)
             val bottom = minOf(pane[1] + pane[3] - 8.0, viewport[1] - 88.0)
-            check(pane[2] > 0 && bottom > top) { "Overview pane is not usable: $sample" }
-            lastBounds = sample.toString()
+            check(pane[2] > 0 && bottom > top) { "Overview pane is not usable: $state" }
+            lastBounds = state.toString()
             if (box != null && box[2] > 0 && box[3] >= 103.0 &&
                 box[0] >= maxOf(0.0, pane[0]) && box[0] + box[2] <= minOf(viewport[0], pane[0] + pane[2]) &&
                 box[1] >= top && box[1] + box[3] <= bottom
@@ -166,13 +213,13 @@ class StartupWebE2ETest : WebE2ESupport() {
                 assertThat(flightCount).hasText(Pattern.compile("^1\\s*Flights flown$"))
                 return
             }
-            val limit = pane[3] * 0.6
+            val limit = (bottom - top) * 0.45
             val delta = if (box == null) limit else
                 (box[1] + box[3] / 2.0 - (top + bottom) / 2.0).coerceIn(-limit, limit)
             val gutter = if (step++ % 2 == 0) pane[0] + 12.0 else pane[0] + pane[2] - 12.0
             page.mouse().move(gutter, (top + bottom) / 2.0)
             page.mouse().wheel(0.0, delta)
-            page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+            state = settle(state)
         }
         error("The actual flight-count tile never became fully visible: $lastBounds")
     }
