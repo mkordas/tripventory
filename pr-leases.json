@@ -1,11 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:1131": {
-      "owner": "dot-b1533-real-ink",
-      "expectedHead": "e1cd9440e4022ca2d4bdceb0f1dd8affebe4a910",
-      "baseHead": "f6810e7f903db758cf60e89588e717e30bcaee89",
-      "leaseUntil": "2026-12-27T14:41:53.611Z"
-    }
-  }
+  "leases": {}
 }
