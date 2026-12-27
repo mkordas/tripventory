@@ -11,7 +11,6 @@ import io.tripventory.shared.domain.wrapped.TravelFilmPoint
 import io.tripventory.shared.domain.wrapped.TravelFilmTimeline
 import kotlin.math.abs
 import io.tripventory.compose.globe.GlobeTravellerKind
-import io.tripventory.shared.domain.wrapped.TravelFilmTiming
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
@@ -118,7 +117,7 @@ class TravelFilmPictureTest {
         val (first, second) = script.timeline.beats[2].let { listOf(it.startMicros + 200_000, it.startMicros + 300_000) }.map { checkNotNull(script.layerAt(it, reduced = false).traveller).rotor }
         assertTrue(first != second, "The rotor turns.")
         val times = script.timeline.beats.map { it.endMicros - it.startMicros }
-        assertEquals(times[3] * TravelFilmTiming.HELICOPTER_TIMES, times[2])
+        assertEquals(times[3], times[2], "A ferry and a helicopter share one pace.")
     }
 
     @Test
@@ -127,22 +126,32 @@ class TravelFilmPictureTest {
         val west = place("West", -4.67, 55.52)
         val east = place("East", -4.36, 55.83)
         val script = TravelFilmScript(TravelFilmData(2026, listOf(fixture.flight(fixture.DOH, west), fixture.helicopter(west, east), fixture.helicopter(east, west), fixture.flight(west, fixture.DOH))))
-        assertTrue(script.nearIslands)
-        assertFalse(TravelFilmScript(TravelFilmData(2026, listOf(fixture.flight(fixture.KRK, fixture.FRA)))).nearIslands)
+        assertTrue(script.nearGround)
+        assertFalse(TravelFilmScript(TravelFilmData(2026, listOf(fixture.flight(fixture.KRK, fixture.FRA)))).nearGround)
         val ride = script.timeline.beats[1]
         val length = ride.endMicros - ride.startMicros
-        val low = script.view(size, ride.startMicros + length / 2, reduced = false)
+        val low = script.view(size, ride.startMicros + length * 2 / 3, reduced = false)
         assertTrue(low.pose.range < 0.03, "Only ${low.pose.range}")
         val shores = listOf(west, east).map { assertNotNull(low.project(checkNotNull(it.vector()))) }
         assertTrue(shores.all { it.x in 0f..size.width && it.y in 0f..size.height })
         assertTrue((shores[0] - shores[1]).getDistance() > size.width * 0.3f, "The islands stand apart: $shores")
-        // It takes off when the camera is coming down and has landed before the camera leaves.
-        assertEquals(0.0, TravelFilmCamera.progress(ride, ride.startMicros + length / 10))
-        assertEquals(1.0, TravelFilmCamera.progress(ride, ride.startMicros + length * 8 / 10))
         val poses = List(script.timeline.totalFrames) { script.camera.poseAt(script.timeline.microsAt(it).toDouble()) }
         poses.zipWithNext().forEachIndexed { n, (a, b) ->
             assertTrue(b.range / a.range in 0.9..1.1, "Frame $n zooms by ${b.range / a.range}")
             assertTrue(GlobeVector.angle(a.target, b.target) < 0.09, "Frame $n jumps")
+        }
+    }
+
+    @Test
+    fun aFerryBetweenTwoLongFlightsIsSeenFromClose() {
+        fun place(name: String, key: String, lat: Double, lon: Double) = TravelFilmPoint(name, key, key, null, null, lat, lon)
+        val south = place("South", "ARG", -34.60, -58.37)
+        val north = place("North", "URY", -34.47, -57.85)
+        val script = TravelFilmScript(TravelFilmData(2026, listOf(fixture.flight(fixture.GRU, south), fixture.ferry(south, north), fixture.ferry(north, south), fixture.flight(south, fixture.GRU))))
+        for (beat in script.timeline.beats.subList(1, 3)) {
+            val view = script.view(size, (beat.startMicros + beat.endMicros) / 2, reduced = false)
+            val (a, b) = listOf(south, north).map { assertNotNull(view.project(checkNotNull(it.vector()))) }
+            assertTrue((a - b).getDistance() > size.width * 0.25f, "The shores stand apart: $a, $b")
         }
     }
 

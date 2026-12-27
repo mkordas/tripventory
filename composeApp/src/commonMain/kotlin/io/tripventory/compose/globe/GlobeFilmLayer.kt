@@ -94,7 +94,7 @@ internal enum class GlobeTravellerKind { PLANE, SHIP, CAR, HELICOPTER }
 @Immutable
 internal data class GlobeTraveller(val position: GlobeVector, val direction: GlobeVector, val kind: GlobeTravellerKind, val alpha: Float = 1f,
                                    /** Angle of a turning rotor in radians. */ val rotor: Float = 0f,
-                                   /** Length of the route in radians. A crossing between two near islands gets a smaller vehicle, so its line stays in sight. */
+                                   /** Length of the route in radians. A crossing between two near coasts gets a smaller vehicle, so its line stays in sight. */
                                    val route: Double = 1.0)
 
 /** A ring that opens around a place; [age] runs from 0 to 1. */
@@ -125,12 +125,12 @@ internal class GlobeStageLight(val exposure: Float = 1f, val sunlight: Color = C
 /**
  * How a film lights the globe.
  *
- * @param islands coasts drawn over the picture when the camera is low.
+ * @param coasts coasts drawn over the picture when the camera is low.
  * @param sun direction to the staged Sun.
  * @param backdrop drawn on the sky behind the Earth, so large type can rise from behind the horizon.
  */
 internal class GlobeStage(val sun: GlobeVector, val closeUp: GlobeImagery.CloseUp? = null, val light: GlobeStageLight = GlobeStageLight(),
-                          val islands: GlobeIslands? = null, val backdrop: (DrawScope.() -> Unit)? = null)
+                          val coasts: GlobeCoasts? = null, val backdrop: (DrawScope.() -> Unit)? = null)
 
 /** Draws film routes over the shared globe. Raised arcs need their own horizon test: they can stand above the limb. */
 internal class GlobeFilmPainter {

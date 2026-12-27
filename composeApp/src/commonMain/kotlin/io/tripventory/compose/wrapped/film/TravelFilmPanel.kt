@@ -82,7 +82,7 @@ import io.tripventory.compose.globe.GlobeGeography
 import io.tripventory.compose.flight.journey.UiTextFlightJourney
 import io.tripventory.compose.flight.journey.shortKey
 import io.tripventory.compose.globe.GlobeImagery
-import io.tripventory.compose.globe.GlobeIslands
+import io.tripventory.compose.globe.GlobeCoasts
 import io.tripventory.compose.globe.GlobeLook
 import io.tripventory.compose.globe.LocalGlobeLook
 import io.tripventory.compose.globe.GlobePace
@@ -270,14 +270,14 @@ private fun Player(script: TravelFilmScript, globe: FilmGlobe, history: TravelFi
     var closeUp by remember { mutableStateOf<GlobeImagery.CloseUp?>(null) }
     // The picture is complete without it; the lights of a close film only become sharper.
     LaunchedEffect(script) { if (globe.imagery != null) script.closeUp?.let { closeUp = GlobeImagery.closeUp(it) } }
-    var islands by remember { mutableStateOf<GlobeIslands?>(null) }
-    LaunchedEffect(script) { if (globe.imagery != null && script.nearIslands) islands = GlobeIslands.load() }
+    var coasts by remember { mutableStateOf<GlobeCoasts?>(null) }
+    LaunchedEffect(script) { if (globe.imagery != null && script.nearGround) coasts = GlobeCoasts.load() }
     val flags = FontFamily(Font(Res.font.atlas_flags))
     val signature = TravelFilmFile.signature(choices.signature)
     // A globe without a stage of its own, such as Atlas, leaves the film in its usual night.
     val look = TravelFilmLook(TravelFilmTheme.entries.firstOrNull { it.style == globeLook.style } ?: TravelFilmTheme.NIGHT, globeLook.flags)
-    val painter = remember(script, words, globe, measurer, text, display, closeUp, islands, signature, flags, look) {
-        TravelFilmPainter(script, words, globe.renderer, globe.imagery, measurer, TravelFilmFonts(text, FontFamily(display), flags), closeUp, signature, look, islands)
+    val painter = remember(script, words, globe, measurer, text, display, closeUp, coasts, signature, flags, look) {
+        TravelFilmPainter(script, words, globe.renderer, globe.imagery, measurer, TravelFilmFonts(text, FontFamily(display), flags), closeUp, signature, look, coasts)
     }
     var systemReduced by remember { mutableStateOf(platformPrefersReducedMotion()) }
     LaunchedEffect(Unit) {
@@ -326,8 +326,8 @@ private fun Player(script: TravelFilmScript, globe: FilmGlobe, history: TravelFi
     val kind = script.film.highlight?.kind
     val story = remember(script, words) { TravelFilmStory.of(script.film, words) }
     val title = "${strings.text(if (kind == null) UiTextTravelFilm.TITLE else travelFilmHighlightLabel(kind))} ${script.film.year}"
-    val ground = strings.text(UiTextTravelFilm.SUMMARY_GROUND, script.stats.drives, script.stats.helicopters).takeIf { script.stats.drives + script.stats.helicopters > 0 }
-    val summary = if (kind == null) listOfNotNull(strings.text(UiTextTravelFilm.SUMMARY, script.stats.flights, script.stats.ferries, length), ground).joinToString(" · ")
+    val rides = strings.text(UiTextTravelFilm.SUMMARY_HELICOPTERS, script.stats.helicopters).takeIf { script.stats.helicopters > 0 }
+    val summary = if (kind == null) listOfNotNull(strings.text(UiTextTravelFilm.SUMMARY, script.stats.flights, script.stats.ferries, length), rides).joinToString(" · ")
         else strings.text(UiTextTravelFilm.HIGHLIGHT_SUMMARY, script.stats.flights, length)
     val description = listOfNotNull(title, story.spoken, summary, beat?.let { script.describe(it, words) }).joinToString(". ")
     val windowHeight = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() }

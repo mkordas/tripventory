@@ -98,25 +98,26 @@ internal class TravelFilmStory private constructor(
             fun counted(n: Int, noun: String) = if (n == 0) null else "${number(n, words)} ${words.count(noun, n)}"
             val flights = counted(stats.flights, UiTextTravelFilm.STAT_FLIGHTS)
             val ferries = counted(stats.ferries, UiTextTravelFilm.STAT_FERRIES)
-            val drives = counted(stats.drives, UiTextTravelFilm.STAT_DRIVES)
             val helicopters = counted(stats.helicopters, UiTextTravelFilm.STAT_HELICOPTERS)
             val places = counted(stats.routePlaces, UiTextTravelFilm.STAT_PLACES)
             val sea = stats.sea?.let { "${travelFilmKm(it.km, it.estimated, words.locale)} ${words.text(UiTextTravelFilm.STAT_SEA)}" }
             val main = stats.air ?: stats.sea
             val byAir = stats.air != null
             val meaning = stats.air?.km?.takeIf { words.ownStory }?.let { km -> listOfNotNull(earth(km, words), moon(km, words)).joinToString(DOT).ifEmpty { null } }
+            // Trips by car are often not recorded, so a number of them would be too low. The film shows them and does not count them.
+            val rides = stats.flights + stats.ferries + stats.helicopters
             fun join(vararg parts: String?) = parts.filterNotNull().joinToString(DOT).ifEmpty { null }
             return TravelFilmStory(
                 opening = if (words.ownStory) words.story(UiTextTravelFilm.OPENING_YEAR, film.year.toString()) else title,
                 headline = title,
-                hero = main?.let { number(it.km, words) } ?: number(film.legs.size, words),
+                hero = main?.let { number(it.km, words) } ?: number(if (rides > 0) rides else stats.routePlaces, words),
                 approximate = main?.estimated == true,
                 lines = if (main == null) {
                     val only = listOf(stats.flights to UiTextTravelFilm.STAT_FLIGHTS, stats.ferries to UiTextTravelFilm.STAT_FERRIES,
-                        stats.drives to UiTextTravelFilm.STAT_DRIVES, stats.helicopters to UiTextTravelFilm.STAT_HELICOPTERS).filter { it.first > 0 }.singleOrNull()
-                    listOfNotNull(only?.let { (n, noun) -> words.count(noun, n) } ?: join(flights, ferries, drives, helicopters), places)
+                        stats.helicopters to UiTextTravelFilm.STAT_HELICOPTERS).filter { it.first > 0 }.singleOrNull()
+                    listOfNotNull(only?.let { (n, noun) -> words.count(noun, n) } ?: join(flights, ferries, helicopters) ?: words.count(UiTextTravelFilm.STAT_PLACES, stats.routePlaces), places.takeIf { rides > 0 })
                 } else listOfNotNull("km ${words.text(if (byAir) UiTextTravelFilm.STAT_AIR else UiTextTravelFilm.STAT_SEA)}", join(flights, ferries, sea.takeIf { byAir }),
-                    join(drives, helicopters), meaning ?: places),
+                    helicopters, meaning ?: places),
             )
         }
 

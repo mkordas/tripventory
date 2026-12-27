@@ -13,6 +13,8 @@ enum class TravelFilmKind { FLIGHT, FERRY, CAR, HELICOPTER;
 
     /** Travelled on the surface, so an estimated line only joins two places and is dashed. */
     val onSurface: Boolean get() = this == FERRY || this == CAR
+    /** Usually from shore to shore: the camera comes down until both ends stand apart. */
+    val crossing: Boolean get() = this == FERRY || this == HELICOPTER
 }
 
 /** One end of a leg. Anything unknown stays null; the film then says so instead of guessing. */

@@ -33,7 +33,7 @@ import io.tripventory.compose.globe.GlobeDetail
 import io.tripventory.compose.globe.GlobeFilmPainter
 import io.tripventory.compose.globe.GlobeFlag
 import io.tripventory.compose.globe.GlobeImagery
-import io.tripventory.compose.globe.GlobeIslands
+import io.tripventory.compose.globe.GlobeCoasts
 import io.tripventory.compose.globe.GlobeRenderer
 import io.tripventory.compose.globe.GlobeScene
 import io.tripventory.compose.globe.GlobeStage
@@ -49,6 +49,7 @@ import io.tripventory.shared.domain.wrapped.TravelFilmLeg
 import io.tripventory.shared.domain.wrapped.TravelFilmLook
 import io.tripventory.shared.domain.wrapped.TravelFilmPoint
 import io.tripventory.shared.domain.wrapped.TravelFilmTheme
+import kotlin.math.abs
 import kotlin.math.roundToLong
 
 /** [display] is the heavy face of large figures and headlines; [text] carries everything small, and [flags] the bundled flag glyphs. */
@@ -84,7 +85,7 @@ internal class TravelFilmPainter(
     /** Instagram name without its @. */
     private val signature: String? = null,
     private val look: TravelFilmLook = TravelFilmLook(),
-    private val islands: GlobeIslands? = null,
+    private val coasts: GlobeCoasts? = null,
 ) {
     private val timeline = script.timeline
     private val timing = timeline.timing
@@ -112,7 +113,7 @@ internal class TravelFilmPainter(
     fun drawGlobe(canvas: Canvas, target: Size, micros: Long, detail: GlobeDetail = GlobeDetail.FINE, reduced: Boolean = false) {
         canvasScope.draw(Density(target.width / WIDTH, 1f), LayoutDirection.Ltr, canvas, target) {
             val view = view(target, micros, reduced)
-            val stage = GlobeStage(script.sunAt(view, micros, reduced, theme), closeUp, theme.light, islands) {
+            val stage = GlobeStage(script.sunAt(view, micros, reduced, theme), closeUp, theme.light, coasts) {
                 drawOpening(micros, reduced)
                 drawHero(micros, reduced, behind = true)
             }
@@ -236,29 +237,45 @@ internal class TravelFilmPainter(
             }
             else if (timeline.names(beat.leg.from)) beat.originLabelMicros?.let { (from, until) -> drawCode(view, beat.leg.from, beat.leg, timeline.fade(micros, from, until)) }
         }
-        // A ride between two islands is about exactly these two places, so both stay named while it is in the air.
-        current?.takeIf { naming && it.named && it.leg.kind == TravelFilmKind.HELICOPTER && it.leg.hasRoute && micros < it.endMicros }?.let { ride ->
-            val length = ride.endMicros - ride.startMicros
-            val seen = timeline.fade(micros, ride.startMicros + length * 3 / 10, ride.endMicros - length * 2 / 10)
-            drawCode(view, ride.leg.from, ride.leg, seen, below = true)
-            drawCode(view, ride.leg.to, null, seen, below = true)
+        // A crossing is about exactly these two places, so both stay named until it arrives.
+        current?.takeIf { naming && it.named && it.leg.kind.crossing && it.leg.hasRoute && micros < it.labelStartMicros }?.let { ride ->
+            val seen = timeline.fade(micros, ride.startMicros, ride.labelStartMicros)
+            drawCode(view, ride.leg.from, ride.leg, seen, below = isLower(view, ride.leg.from, ride.leg.to))
+            drawCode(view, ride.leg.to, null, seen, below = !isLower(view, ride.leg.from, ride.leg.to))
         }
         val span = timeline.countryAt(micros)
         if (naming && span != null) words.country(span.point)?.let { name ->
             val flag = flag(span.point)
-            val size = displaySize(AnnotatedString(name), if (flag == null) TYPE_WIDTH else TYPE_WIDTH - 54, 44f)
+            val room = if (flag == null) TYPE_WIDTH else TYPE_WIDTH - 54
+            val single = displaySize(AnnotatedString(name), room, 44f)
+            // A long name in one line would be the smallest type on the screen.
+            val lines = if (single < TWO_LINES_BELOW) halves(name) else listOf(name)
+            val size = if (lines.size == 1) single else lines.minOf { displaySize(AnnotatedString(it), room, LINE_OF_TWO) }
+            val lowest = if (lines.size == 1) COUNTRY_LINE else COUNTRY_LINE + 10
+            val pitch = size * 1.02f
             val alpha = timeline.fade(micros, span.startMicros, span.endMicros) * (1 - unknown)
-            if (flag != null) drawFlag(flag, LEFT + 21, COUNTRY_LINE - size * CAP / 2, 42f, alpha)
-            put(display(name, size, color = palette.ink), COUNTRY_LINE, alpha, LEFT + (if (flag == null) 0f else 54f) - size * BEARING)
+            if (flag != null) drawFlag(flag, LEFT + 21, lowest - (pitch * (lines.size - 1) + size * CAP) / 2, 42f, alpha)
+            lines.forEachIndexed { i, line ->
+                put(display(line, size, color = palette.ink), lowest - pitch * (lines.lastIndex - i), alpha, LEFT + (if (flag == null) 0f else 54f) - size * BEARING)
+            }
         }
         val beat = timeline.labelAt(micros) ?: return
         val alpha = timeline.fade(micros, beat.labelStartMicros, beat.labelEndMicros)
         if (!timeline.names(beat.leg.to)) return
-        drawCode(view, beat.leg.to, timeline.beats.getOrNull(beat.index + 1)?.leg, alpha)
+        val leaving = timeline.beats.getOrNull(beat.index + 1)?.leg
+        // The crossing that starts here already names both of its shores.
+        if (current == null || current.index == beat.index || !current.named || !current.leg.kind.crossing || !current.leg.hasRoute)
+            drawCode(view, beat.leg.to, leaving, alpha, below = if (beat.leg.kind.crossing) !isLower(view, beat.leg.from, beat.leg.to) else null)
         // Only a year and a month add up kilometres flight by flight; the other stories count something else.
         val km = beat.leg.shownKm?.takeIf { kind == null || kind == TravelFilmHighlightKind.PEAK_MONTH }?.let { travelFilmKm(it, beat.leg.distanceEstimated, words.locale) }
-        if (naming && beat.leg.hasRoute) drawPlace(listOfNotNull(beat.leg.to.name, km).joinToString(" · "), alpha)
+        // Never above the name of another country.
+        val elsewhere = span != null && span.point.countryKey != beat.leg.to.countryKey
+        if (naming && beat.leg.hasRoute && !elsewhere) drawPlace(listOfNotNull(beat.leg.to.name, km).joinToString(" · "), alpha)
     }
+
+    /** Two lines of about the same length, or one when there is nowhere to break. */
+    private fun halves(name: String): List<String> = name.indices.filter { name[it] == ' ' }.minByOrNull { abs(it - name.length / 2) }
+        ?.let { listOf(name.substring(0, it), name.substring(it + 1)) } ?: listOf(name)
 
     private fun DrawScope.drawPlace(text: String, alpha: Float) {
         if (alpha > 0f && text.isNotEmpty()) put(fitted(text, listOf(16f, 14f, 12.5f), TYPE_WIDTH), COUNTRY_LINE - 42, alpha)
@@ -274,8 +291,15 @@ internal class TravelFilmPainter(
         drawGlobeFlag(flag, androidx.compose.ui.geometry.Rect(Offset(x * density - box.width / 2, y * density - box.height / 2), box), measurer, fonts.flags, alpha)
     }
 
+    /** The two names of a crossing stand on its outer sides, so they never cover each other. */
+    private fun isLower(view: GlobeView, place: TravelFilmPoint, other: TravelFilmPoint): Boolean {
+        val a = place.vector()?.let(view::project) ?: return true
+        val b = other.vector()?.let(view::project) ?: return true
+        return a.y >= b.y
+    }
+
     /** The airport code beside its light, on the side that the next journey does not cross. */
-    private fun DrawScope.drawCode(view: GlobeView, point: TravelFilmPoint, leaving: TravelFilmLeg?, alpha: Float, below: Boolean = false) {
+    private fun DrawScope.drawCode(view: GlobeView, point: TravelFilmPoint, leaving: TravelFilmLeg?, alpha: Float, below: Boolean? = null) {
         val position = point.vector() ?: return
         if (alpha <= 0f || !view.isVisible(position)) return
         val at = view.project(position) ?: return
@@ -294,7 +318,7 @@ internal class TravelFilmPainter(
         val lead = if (flag == null) 0f else 15 * (FLAG + FLAG_GAP) * density
         val wide = text.size.width + lead
         val x = (at.x - wide / 2).coerceIn(edge, (size.width - edge - wide).coerceAtLeast(edge))
-        val y = (if (southward < -0.25 && !below) at.y - 20.dp.toPx() - text.size.height else at.y + 20.dp.toPx()).coerceIn(CODES_TOP.dp.toPx(), bottom - text.size.height)
+        val y = (if (!(below ?: (southward >= -0.25))) at.y - 20.dp.toPx() - text.size.height else at.y + 20.dp.toPx()).coerceIn(CODES_TOP.dp.toPx(), bottom - text.size.height)
         val seen = alpha * inside.coerceAtMost(1f)
         if (flag != null) drawFlag(flag, x / density + 15 * FLAG / 2, (y + text.size.height / 2) / density, 15 * FLAG, seen)
         drawText(text, topLeft = Offset(x + lead, y), alpha = seen)
@@ -445,6 +469,8 @@ internal class TravelFilmPainter(
         /** Baseline of the small headline above the figure. */
         private const val HEAD = 92f
         private const val COUNTRY_LINE = 484f
+        private const val TWO_LINES_BELOW = 27f
+        private const val LINE_OF_TWO = 27f
         private const val SIGN_LINE = 490f
         private const val CODES_TOP = 178f
         private const val CODES_BOTTOM = 420f

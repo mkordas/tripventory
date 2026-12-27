@@ -5,7 +5,7 @@ import androidx.compose.ui.geometry.Size
 import io.tripventory.compose.globe.GlobeArc
 import io.tripventory.compose.globe.GlobeCameraPose
 import io.tripventory.compose.globe.GlobeCameraTimeline
-import io.tripventory.compose.globe.GlobeIslands
+import io.tripventory.compose.globe.GlobeCoasts
 import io.tripventory.compose.globe.GlobeTangentFrame
 import io.tripventory.compose.globe.GlobeVector
 import io.tripventory.compose.globe.GlobeView
@@ -34,11 +34,12 @@ internal fun TravelFilmPoint.vector(): GlobeVector? = coordinate?.let(GlobeVecto
  * Arctic never spins the globe.
  */
 internal class TravelFilmCamera(private val timeline: TravelFilmTimeline, private val arcs: List<GlobeArc?>) {
-    private class Rough(val target: GlobeVector, val logRange: Double, val tilt: Double)
-    /** @param close for a helicopter ride, how near the camera dives while it is in the air. */
-    private class Stop(val from: GlobeVector, val to: GlobeVector, val range: Double, private val arc: GlobeArc?, val close: Double? = null) {
+    private class Rough(val target: GlobeVector, val logRange: Double)
+    /** @param hop a way so short that both ends stay in the picture: the camera then moves less than the traveller. */
+    private class Stop(val from: GlobeVector, val to: GlobeVector, val range: Double, private val arc: GlobeArc?, val hop: Boolean) {
         /** On the ground below the drawn route, which may lead far away from the direct line. */
         fun at(progress: Double): GlobeVector = arc?.at(progress)?.normalized() ?: GlobeVector.slerp(from, to, progress)
+        fun camera(progress: Double): GlobeVector = at(if (hop) 0.5 + (progress - 0.5) * HOP_FOLLOW else progress)
         val angle: Double get() = arc?.angle ?: GlobeVector.angle(from, to)
     }
 
@@ -58,6 +59,7 @@ internal class TravelFilmCamera(private val timeline: TravelFilmTimeline, privat
     private val wideTargets: List<GlobeVector>
     private val poses: Array<GlobeCameraPose>
     private val steady: List<GlobeCameraPose> = stops.map { stop ->
+        if (stop.hop) GlobeCameraPose(stop.at(0.5), stop.range, tiltDegrees = tiltFor(stop.range)) else
         GlobeCameraPose(stop.at(0.5), (0.5 + stop.angle * 1.55).coerceAtMost(STEADY_RANGE), tiltDegrees = 0.0)
     }
 
@@ -74,6 +76,7 @@ internal class TravelFilmCamera(private val timeline: TravelFilmTimeline, privat
         finaleDrift = if (kind?.oneFlight == true) 0.6 * (range / FINALE_RANGE).coerceAtMost(1.0) else FINALE_DEGREES_PER_SECOND * (range / FINALE_RANGE).coerceAtMost(1.0)
         wideTargets = if (wide && stops.isNotEmpty()) wideTargets(timeline.totalFrames + 2 * margin) { (it - margin) * micros } else emptyList()
         val rough = Array(timeline.totalFrames + 2 * margin) { rough((it - margin) * micros) }
+        val ranges = if (still || wide) DoubleArray(rough.size) { rough[it].logRange } else reachable(DoubleArray(rough.size) { rough[it].logRange })
         var forward: GlobeVector? = null
         poses = Array(timeline.totalFrames) { n ->
             var target = GlobeVector(0.0, 0.0, 0.0)
@@ -83,8 +86,8 @@ internal class TravelFilmCamera(private val timeline: TravelFilmTimeline, privat
                 val sample = rough[n + margin + k]
                 val w = WEIGHTS[k + margin]
                 target += sample.target * w
-                logRange += sample.logRange * w
-                tilt += sample.tilt * w
+                logRange += ranges[n + margin + k] * w
+                tilt += tiltFor(exp(ranges[n + margin + k])) * w
             }
             val at = target.normalized(rough[n + margin].target)
             val frame = GlobeTangentFrame(at)
@@ -125,7 +128,7 @@ internal class TravelFilmCamera(private val timeline: TravelFilmTimeline, privat
     }
 
     /** True when the camera comes so low that the coasts of islands are drawn. */
-    val low: Boolean = stops.any { min(it.range, it.close ?: it.range) < GlobeIslands.FROM }
+    val low: Boolean = stops.any { it.range < GlobeCoasts.FROM }
 
     val finalePose: GlobeCameraPose = GlobeCameraPose(overview, finaleRange, FlightJourneyEngine.normalizeBearing(finaleHeading), tiltFor(finaleRange))
 
@@ -152,29 +155,29 @@ internal class TravelFilmCamera(private val timeline: TravelFilmTimeline, privat
     private fun rough(micros: Double): Rough {
         val timing = timeline.timing
         val drift = micros / 1_000_000
-        if (stops.isEmpty()) return Rough(turn(overview, drift * 4), ln(FINALE_RANGE), tiltFor(FINALE_RANGE))
+        if (stops.isEmpty()) return Rough(turn(overview, drift * 4), ln(FINALE_RANGE))
         val first = beats.first()
         val end = turn(overview, (micros - timeline.finaleMicros) / 1_000_000 * finaleDrift)
         if (still) {
             val t = GlobeCameraTimeline.ease(micros / first.startMicros)
             val range = exp(ln(DIVE_RANGE) + (ln(finaleRange) - ln(DIVE_RANGE)) * t)
-            return Rough(turn(end, (1 - t) * -16), ln(range), tiltFor(range))
+            return Rough(turn(end, (1 - t) * -16), ln(range))
         }
         if (wide) {
             val at = wideTargets[(micros * TravelFilmTimeline.FPS / 1_000_000).roundToInt() + WINDOW]
             val t = GlobeCameraTimeline.ease((micros - timeline.journeyEndMicros) / timing.zoomOutMicros)
-            return Rough(GlobeVector.slerp(at, end, t), ln(finaleRange), tiltFor(finaleRange))
+            return Rough(GlobeVector.slerp(at, end, t), ln(finaleRange))
         }
         if (micros < first.startMicros) {
             val t = GlobeCameraTimeline.ease(micros / first.startMicros)
             val range = exp(ln(finaleRange) + (ln(stops.first().range) - ln(finaleRange)) * t)
-            return Rough(GlobeVector.slerp(turn(overview, -6.0), stops.first().from, t), ln(range), tiltFor(range))
+            return Rough(GlobeVector.slerp(turn(overview, -6.0), stops.first().from, t), ln(range))
         }
         if (micros >= timeline.journeyEndMicros) {
             val t = GlobeCameraTimeline.ease((micros - timeline.journeyEndMicros) / timing.zoomOutMicros)
             val last = stops.last()
             val range = exp(ln(last.range) + (ln(finaleRange) - ln(last.range)) * t)
-            return Rough(GlobeVector.slerp(last.to, end, t), ln(range), tiltFor(range))
+            return Rough(GlobeVector.slerp(last.to, end, t), ln(range))
         }
         val beat = timeline.beatAt(micros.toLong()) ?: first
         val stop = stops[beat.index]
@@ -182,26 +185,42 @@ internal class TravelFilmCamera(private val timeline: TravelFilmTimeline, privat
             val p = (micros - beat.startMicros) / (beat.endMicros - beat.startMicros)
             // A still frame would look like an error, so a leg without a route keeps drifting where the camera is.
             val along = progress(beat, micros.toLong())
-            if (stop.close != null && stop.close < stop.range) {
-                // Down to the water with the helicopter and up again. The camera moves less than it does, so both shores stay in the picture.
-                val low = GlobeCameraTimeline.ease(p / DIVE_PART) * GlobeCameraTimeline.ease((1 - p) / CLIMB_PART)
-                val range = exp(ln(stop.range) + (ln(stop.close) - ln(stop.range)) * low)
-                return Rough(stop.at(along + (0.5 + (along - 0.5) * 0.35 - along) * low), ln(range), tiltFor(range))
-            }
-            val target = turn(stop.at(along), if (beat.leg.hasRoute) 0.0 else 3 * sin(p * PI))
-            return Rough(target, ln(stop.range), tiltFor(stop.range))
+            val target = turn(stop.camera(along), if (beat.leg.hasRoute) 0.0 else 3 * sin(p * PI))
+            // Towards a crossing the camera is already low at the end of a flight, and it stays low while the next flight takes off.
+            val before = stops.getOrNull(beat.index - 1)?.range ?: stop.range
+            val after = stops.getOrNull(beat.index + 1)?.range ?: stop.range
+            val takeoff = if (before < stop.range) (1 - GlobeCameraTimeline.ease(p / 0.5)) * (ln(before) - ln(stop.range)) else 0.0
+            val landing = if (after < stop.range) (1 - GlobeCameraTimeline.ease((1 - p) / 0.25)) * (ln(after) - ln(stop.range)) else 0.0
+            return Rough(target, ln(stop.range) + min(takeoff, landing))
         }
         val next = stops[beat.index + 1]
         val until = beats[beat.index + 1].startMicros
         val t = (micros - beat.endMicros) / (until - beat.endMicros)
         val s = t * t * (3 - 2 * t)
-        val angle = GlobeVector.angle(stop.to, next.from)
-        val range = max(exp(ln(stop.range) + (ln(next.range) - ln(stop.range)) * s), min(2.1, angle * 1.1) * 4 * s * (1 - s))
-        return Rough(GlobeVector.slerp(stop.to, next.from, s), ln(range), tiltFor(range))
+        val start = stop.camera(1.0)
+        val goal = next.camera(0.0)
+        return Rough(GlobeVector.slerp(start, goal, s), ln(max(min(stop.range, next.range), min(2.1, GlobeVector.angle(start, goal) * 1.1) * 4 * s * (1 - s))))
     }
 
-    /** Frames both ends of a short hop and lets the camera travel along a long one. */
-    private fun rangeFor(angle: Double, kind: TravelFilmKind) = min((if (kind == TravelFilmKind.CAR) CLOSEST_RANGE else ISLAND_RANGE) + angle * 5.5, min(0.30 + angle * 2.2, 0.50 + angle * 0.72)).coerceAtMost(1.55)
+    /**
+     * The lowest way that never climbs or descends faster than the eye can follow: wherever a leg needs height, the camera is up in
+     * time, and it goes down only afterwards.
+     */
+    private fun reachable(goals: DoubleArray): DoubleArray {
+        val step = (CLIMB / timeline.pace).coerceIn(CLIMB, FASTEST_CLIMB)
+        for (i in 1 until goals.size) goals[i] = max(goals[i], goals[i - 1] - step)
+        for (i in goals.size - 2 downTo 0) goals[i] = max(goals[i], goals[i + 1] - step)
+        return goals
+    }
+
+    /** Frames both ends of a short way and lets the camera travel along a long one. */
+    private fun rangeFor(angle: Double, kind: TravelFilmKind): Double {
+        val usual = min(CLOSEST_RANGE + angle * 5.5, min(0.30 + angle * 2.2, 0.50 + angle * 0.72)).coerceAtMost(1.55)
+        if (kind == TravelFilmKind.CAR || !isHop(angle, kind)) return usual
+        return (angle * HOP_FRAMING).coerceIn(LOWEST_RANGE, usual)
+    }
+    private fun isHop(angle: Double, kind: TravelFilmKind) = angle > 0 && (kind.crossing && angle < LONGEST_CROSSING || kind == TravelFilmKind.FLIGHT && angle < LONGEST_HOP) &&
+        timeline.film.highlight?.kind?.oneFlight != true
     /** Low over the ground the camera looks ahead to the horizon; from afar it looks down. */
     private fun tiltFor(range: Double) = 11.0 * ((CLOSEST_RANGE - range) / 0.13).coerceIn(0.0, 1.0) + 50.0 + 5.0 * ((0.4 - range) / 0.2).coerceIn(0.0, 1.0) - 22.0 * ((range - 0.4) / 1.35).coerceIn(0.0, 1.0) - 18.0 * ((range - 1.75) / 1.0).coerceIn(0.0, 1.0)
 
@@ -217,10 +236,7 @@ internal class TravelFilmCamera(private val timeline: TravelFilmTimeline, privat
             val start = from ?: to ?: at
             val end = to ?: from ?: at
             at = end
-            // Down to a crossing between islands only as far as the legs beside it allow; from a long flight straight to it the camera would snap.
-            val beside = listOfNotNull(ranges.getOrNull(i - 1), ranges.getOrNull(i + 1)).maxOrNull() ?: 0.0
-            val close = angles[i].takeIf { beats[i].leg.kind == TravelFilmKind.HELICOPTER }?.let { (it * HELICOPTER_FRAMING).coerceAtLeast(LOWEST_RANGE) }
-            Stop(start, end, max(ranges[i], beside / (if (close == null) DEEPEST_ZOOM else DEEPEST_ZOOM * 0.85)), arcs[i], close)
+            Stop(start, end, ranges[i], arcs[i], isHop(angles[i], beats[i].leg.kind))
         }
     }
 
@@ -310,15 +326,18 @@ internal class TravelFilmCamera(private val timeline: TravelFilmTimeline, privat
         const val DIVE_RANGE = 2.75
         private const val STEADY_RANGE = 3.5
         private const val CLOSEST_RANGE = 0.17
-        /** Among islands the drawn coasts stay sharp from nearer than the photograph of a continent does. */
-        private const val ISLAND_RANGE = 0.11
-        private const val DEEPEST_ZOOM = 4.6
-        /** Range for the length of a ride: its line spans about half of the width. */
-        private const val HELICOPTER_FRAMING = 2.7
+        /** Range for the length of a hop: its line spans about half of the width. */
+        private const val HOP_FRAMING = 2.7
+        /** Part of the way of a hop that the camera follows. */
+        private const val HOP_FOLLOW = 0.5
+        /** About 350 km at sea and 190 km in the air. */
+        private const val LONGEST_CROSSING = 0.055
+        private const val LONGEST_HOP = 0.03
         /** Lower than a globe under a finger may go, because the drawn coasts still hold here. */
-        const val LOWEST_RANGE = 0.016
-        private const val DIVE_PART = 0.38
-        private const val CLIMB_PART = 0.32
+        const val LOWEST_RANGE = 0.010
+        /** Change of the logarithm of the range in one frame: at the usual pace, and at most in a full year. */
+        private const val CLIMB = 0.045
+        private const val FASTEST_CLIMB = 0.095
         /** Tangent of the half angle in which the finished routes have to fit. */
         private const val HALF_WIDTH = 0.26
         const val FINALE_DEGREES_PER_SECOND = 3.2
@@ -342,10 +361,6 @@ internal class TravelFilmCamera(private val timeline: TravelFilmTimeline, privat
         fun travelProgress(p: Double): Double = p.coerceIn(0.0, 1.0).let { 0.45 * it + 0.55 * it * it * (3 - 2 * it) }
 
         fun progress(beat: TravelFilmBeat, micros: Long): Double =
-            ((micros - beat.startMicros).toDouble() / (beat.endMicros - beat.startMicros)).let { travelProgress(if (beat.leg.kind == TravelFilmKind.HELICOPTER) (it - TAKES_OFF) / (LANDS - TAKES_OFF) else it) }
-
-        /** A helicopter waits until the camera is coming down and lands before it leaves. */
-        private const val TAKES_OFF = 0.14
-        private const val LANDS = 0.76
+            ((micros - beat.startMicros).toDouble() / (beat.endMicros - beat.startMicros)).let { travelProgress(it) }
     }
 }

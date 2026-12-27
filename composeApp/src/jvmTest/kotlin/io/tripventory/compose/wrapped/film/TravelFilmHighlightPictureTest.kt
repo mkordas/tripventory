@@ -212,15 +212,15 @@ class TravelFilmHighlightPictureTest {
     }
 
     @Test
-    fun theYearCountsDrivesAndHelicopterRidesOnALineOfTheirOwn() {
+    fun theYearCountsHelicopterRidesOnALineOfTheirOwnAndNeverDrives() {
         val f = TravelFilmFixture
         val drives = listOf(f.drive(f.KRK, f.WAW), f.drive(f.WAW, f.KRK))
         val mixed = TravelFilmData(2026, listOf(f.flight(f.KRK, f.FRA), f.helicopter(f.WLG, f.PCN)) + drives)
-        assertEquals("2 przejazdy autem · 1 lot helikopterem", TravelFilmStory.of(mixed, words("pl")).lines[2])
-        assertEquals("2 drives · 1 helicopter ride", TravelFilmStory.of(mixed, words("en")).lines[2])
+        assertEquals("1 lot helikopterem", TravelFilmStory.of(mixed, words("pl")).lines[2])
+        assertEquals("1 helicopter ride", TravelFilmStory.of(mixed, words("en")).lines[2])
         assertTrue("1 lot" == TravelFilmStory.of(mixed, words("pl")).lines[1], "A helicopter is not one of the flights.")
-        // Only roads: the figure counts the drives, because their kilometres are not known.
+        // Only roads: the places are counted, because trips by car are often not recorded.
         val road = TravelFilmStory.of(TravelFilmData(2026, drives), words("pl"))
-        assertEquals("2" to "przejazdy autem", road.hero to road.lines.first())
+        assertEquals("2" to listOf("miejsca na trasie"), road.hero to road.lines)
     }
 }

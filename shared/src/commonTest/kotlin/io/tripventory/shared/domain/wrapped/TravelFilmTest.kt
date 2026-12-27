@@ -273,6 +273,30 @@ class TravelFilmTest {
     }
 
     @Test
+    fun everyCountryIsNamedHoweverFullTheYearIs() {
+        val pl = at(0.0, 0.0)
+        val trip = listOf(leg(900.0, pl, at(5.0, 5.0, "HKG")), leg(48.0, at(5.0, 5.3, "CHN"), at(5.0, 5.6, "MAC")), leg(9000.0, at(5.0, 5.6, "MAC"), pl))
+        for (others in listOf(0, 118, 390)) {
+            val film = film(*(List(others) { leg(900.0) } + trip).toTypedArray())
+            val shown = film.countries.map { it.point.countryKey }
+            // China was reached by land, so only the start of the next leg can name it.
+            assertEquals(listOf("HKG", "CHN", "MAC", "POL"), shown.takeLast(4), "$others other legs")
+            assertTrue(film.countries.zipWithNext().all { (a, b) -> a.startMicros < a.endMicros && a.endMicros <= b.startMicros })
+        }
+    }
+
+    @Test
+    fun aFerryAndAHelicopterShareOnePaceAndTheCameraGetsTimeToReachThem() {
+        val pl = at(0.0, 0.0)
+        val film = film(leg(900.0, pl, pl), leg(40.0, pl, pl).copy(kind = TravelFilmKind.FERRY), leg(40.0, pl, pl).copy(kind = TravelFilmKind.HELICOPTER), leg(900.0, pl, pl))
+        val times = film.beats.map { it.endMicros - it.startMicros }
+        assertEquals(times[1], times[2])
+        assertTrue(times[1] < times[0] * 2, "A crossing must not slow the film down.")
+        val gaps = film.beats.zipWithNext { a, b -> b.startMicros - a.endMicros }
+        assertEquals(listOf(film.timing.gapMicros + film.timing.approachMicros, film.timing.gapMicros, film.timing.gapMicros + film.timing.approachMicros), gaps)
+    }
+
+    @Test
     fun theSameCountryStaysWithoutBlinking() {
         val pl = at(0.0, 0.0)
         val de = at(0.5, 0.5, "DEU")

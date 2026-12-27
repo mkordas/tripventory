@@ -77,6 +77,8 @@ internal class GlobeRenderer(
     private val scratch = Path()
     private val islandShapes = Path()
     private val mainland = Path()
+    private val coast = Path()
+    private val frontier = Path()
     private val filmPainter = GlobeFilmPainter()
     private var geographyKey: Any? = null
     private var routeKey: List<GlobeRoute>? = null
@@ -117,7 +119,7 @@ internal class GlobeRenderer(
         // Everything on the ground stays inside the limb, so outlines never spill into space.
         clipPath(limb) {
             drawGeography(view, scene, palette, pictured != null, staged != null)
-            stage?.islands?.let { drawIslands(view, it, palette) }
+            stage?.coasts?.let { drawCoasts(view, it, palette) }
         }
 
         if (staged != null) {
@@ -166,25 +168,22 @@ internal class GlobeRenderer(
         drawPath(borders, palette.border, style = Stroke(0.7.dp.toPx(), join = StrokeJoin.Round))
     }
 
-    /** From low above the sea the photograph is only a blur, so the land is drawn: a shelf of shallow water, a coast and the ground. */
-    private fun DrawScope.drawIslands(view: GlobeView, islands: GlobeIslands, palette: GlobePalette) {
-        val alpha = GlobeIslands.alpha(view.pose.range)
+    /** From low above the ground the photograph is only a blur, so the map is drawn: shallow water, land, its coast and the borders on it. */
+    private fun DrawScope.drawCoasts(view: GlobeView, coasts: GlobeCoasts, palette: GlobePalette) {
+        val alpha = GlobeCoasts.alpha(view.pose.range)
         if (alpha == 0f) return
-        islandShapes.reset()
-        mainland.reset()
-        for (ring in islands.near(view)) projector.appendRing(ring, islandShapes, null, 0.2)
-        // The outlines of the territories hold the larger land; their small islands are the coarser copies of these.
-        for (ring in rings) if (ring.radius > MAINLAND_RADIUS) projector.appendRing(ring, mainland, null, 0.2)
-        for ((width, light) in SHELF) drawPath(islandShapes, palette.oceanShelf.copy(alpha = light * alpha), style = Stroke(width.dp.toPx(), join = StrokeJoin.Round))
-        // Neighbouring outlines are simplified on their own and part from each other this close, so the land is widened until it is one.
-        drawIntoCanvas { canvas ->
-            canvas.saveLayer(Rect(Offset.Zero, size), Paint().apply { this.alpha = 0.45f * alpha })
-            drawPath(mainland, palette.land)
-            drawPath(mainland, palette.land, style = Stroke((LAND_GAP * view.focalPx / view.pose.range).toFloat(), join = StrokeJoin.Round))
-            canvas.restore()
-        }
-        drawPath(islandShapes, lerp(palette.land, palette.ink, 0.22f).copy(alpha = 0.96f * alpha))
-        drawPath(islandShapes, palette.ink.copy(alpha = 0.62f * alpha), style = Stroke(0.8.dp.toPx(), join = StrokeJoin.Round))
+        listOf(islandShapes, mainland, coast, frontier).forEach(Path::reset)
+        val near = coasts.near(view)
+        for (ring in near.islands) projector.appendRing(ring, islandShapes, coast, 0.2)
+        for (ring in near.land) projector.appendRing(ring, mainland, coast, 0.4)
+        for (line in near.borders) projector.appendLine(line, frontier)
+        for ((width, light) in SHELF) drawPath(coast, palette.oceanShelf.copy(alpha = light * alpha), style = Stroke(width.dp.toPx(), join = StrokeJoin.Round))
+        val ground = lerp(palette.land, palette.ink, 0.12f)
+        // By night the lights of the cities shine through the land; small islands have none and stand out by themselves.
+        drawPath(mainland, ground.copy(alpha = (if (palette.bright) 0.9f else 0.42f) * alpha))
+        drawPath(islandShapes, ground.copy(alpha = 0.96f * alpha))
+        drawPath(frontier, palette.ink.copy(alpha = 0.38f * alpha), style = Stroke(0.7.dp.toPx(), join = StrokeJoin.Round))
+        drawPath(coast, palette.ink.copy(alpha = 0.62f * alpha), style = Stroke(0.8.dp.toPx(), join = StrokeJoin.Round))
     }
 
     private fun DrawScope.drawVisited(palette: GlobePalette, pictured: Boolean) {
@@ -530,11 +529,8 @@ internal class GlobeRenderer(
         /** Sun altitudes in degrees. Fewer steps leave visible stripes; each one is another full-screen fill on an old phone. */
         val TWILIGHT_STEPS = List(16) { 1.0 - it * 19.0 / 15 }
         const val GLOW_TOLERANCE_PX = 2.0
-        /** Width and strength of the shallow water around drawn islands. */
+        /** Width and strength of the shallow water along a drawn coast. */
         val SHELF = listOf(16f to 0.10f, 9f to 0.16f, 4f to 0.26f)
-        const val MAINLAND_RADIUS = 0.014
-        /** About 20 km, the widest gap between two outlines. */
-        const val LAND_GAP = 0.0032
         val SHALLOWS = listOf(9f to 0.16f, 4.5f to 0.30f)
         val GLOW = listOf(15f to 0.05f, 11.5f to 0.07f, 8.5f to 0.10f, 6f to 0.15f, 4f to 0.25f)
         val ROUTE_ORDER = listOf(
