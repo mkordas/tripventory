@@ -61,6 +61,7 @@ import io.tripventory.compose.overview.UiTextFirstAtlas
 import io.tripventory.compose.icons.CollectibleEmblems
 import io.tripventory.shared.domain.CheckInDates
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlin.random.Random
 
@@ -78,6 +79,11 @@ internal class VisitDraft {
     var saveRevision by mutableStateOf(0)
     var messageLanguage: String? = null
 }
+
+/** Known browser disconnection goes directly to the existing queued-save branch, never a POST. */
+internal suspend fun <T> createVisitUnlessOffline(disconnected: Boolean, create: suspend () -> T): Result<T> =
+    if (disconnected) Result.failure(kotlinx.io.IOException("Browser offline"))
+    else cancellableRunCatching { create() }
 
 @Composable
 internal fun VisitHistoryCard(
@@ -108,7 +114,9 @@ internal fun VisitHistoryCard(
 
     var stayGroupId by draft::stayGroupId
     var showAdvanced by draft::showAdvanced
-    val initialTimeline = remember(accountNamespace) {
+    val timelineKey = OfflineReadCache.KEY_VISIT_TIMELINE
+    val timelineFrame = privateHistoryFrame(readCache, listOf(timelineKey))
+    val initialTimeline = remember(accountNamespace, readCache, timelineFrame.key) {
         val cachedTimeline = readCache.load(
             OfflineReadCache.KEY_VISIT_TIMELINE,
             ListSerializer(VisitTimelineEntryDto.serializer())
@@ -145,16 +153,16 @@ internal fun VisitHistoryCard(
             migratedVisits.takeIf { it.isNotEmpty() }
         }
     }
-    var timeline by remember(accountNamespace) { mutableStateOf(initialTimeline.orEmpty()) }
-    var timelineKnown by remember(accountNamespace) { mutableStateOf(initialTimeline != null) }
-    var timelineFailed by remember(accountNamespace) { mutableStateOf(false) }
+    var timeline by remember(accountNamespace, readCache, timelineFrame.key) { mutableStateOf(initialTimeline.orEmpty()) }
+    var timelineKnown by remember(accountNamespace, readCache, timelineFrame.key) { mutableStateOf(initialTimeline != null) }
+    var timelineFailed by remember(accountNamespace, readCache, timelineFrame.key) { mutableStateOf(timelineFrame.denied) }
     var timelineGeneration by remember(accountNamespace) { mutableStateOf(0) }
     val focusManager = LocalFocusManager.current
     var message by draft::saveMessage
     var messageError by draft::saveError
     var busy by draft::saving
-    var editing by remember { mutableStateOf<VisitTimelineEntryDto?>(null) }
-    var justDeleted by remember { mutableStateOf(emptyList<VisitTimelineEntryDto>()) }
+    var editing by remember(accountNamespace, readCache, timelineFrame.key) { mutableStateOf<VisitTimelineEntryDto?>(null) }
+    var justDeleted by remember(accountNamespace, readCache, timelineFrame.key) { mutableStateOf(emptyList<VisitTimelineEntryDto>()) }
     LaunchedEffect(strings.language.code) {
         if (draft.messageLanguage != null && draft.messageLanguage != strings.language.code) {
             message = null; messageError = false
@@ -172,21 +180,40 @@ internal fun VisitHistoryCard(
     suspend fun refreshTimeline() {
         val generation = ++timelineGeneration
         timelineFailed = false
-        cancellableRunCatching { api.listVisitTimeline() }.onSuccess {
-            if (generation == timelineGeneration) {
-                timeline = it
-                timelineKnown = true
-                readCache.save(OfflineReadCache.KEY_VISIT_TIMELINE, ListSerializer(VisitTimelineEntryDto.serializer()), it)
+        if (OfflineMode.disconnected.value) { timelineFailed = true; return }
+        val stamp = readCache.privateReadRevocations.value
+        val attempt = readCache.beginPrivateRead(timelineKey)
+        val result = cancellableRunCatching { api.listVisitTimeline() }
+        kotlinx.coroutines.currentCoroutineContext().ensureActive()
+        fun current() = generation == timelineGeneration &&
+            stamp.accountEpoch == readCache.privateReadRevocations.value.accountEpoch &&
+            readCache.currentPrivateRead(timelineKey, attempt)
+        if (!current()) return
+        val fresh = result.getOrNull()
+        if (fresh != null) {
+            if (!readCache.grantVisitTimeline(attempt, fresh)) { if (current()) timelineFailed = true; return }
+            if (!current() || readCache.privateReadDenied(timelineKey)) return
+            timeline = fresh
+            timelineKnown = true
+        } else {
+            if (isAuthoritativeDenial(result.exceptionOrNull())) {
+                timeline = emptyList()
+                timelineKnown = false
+                editing = null
+                justDeleted = emptyList()
+                readCache.resolvePrivateRead(timelineKey, attempt, false, listOf(timelineKey, OfflineReadCache.KEY_VISITS))
             }
-        }.onFailure { if (generation == timelineGeneration) timelineFailed = true }
+            if (current()) timelineFailed = true
+        }
     }
     LaunchedEffect(api, active, draft.saveRevision) { if (active) refreshTimeline() }
 
     LaunchedEffect(query, selected, active, api, placeCatalogue) {
         val trimmed = query.trim()
         if (!active || selected != null || trimmed.length < 2) return@LaunchedEffect
-        val results = cancellableRunCatching { api.searchPlaces(trimmed) }.getOrNull()
+        val results = (if (!OfflineMode.disconnected.value) cancellableRunCatching { api.searchPlaces(trimmed) }.getOrNull() else null)
             ?: placeCatalogue?.takeIf { it.isAvailable() }?.searchPlaceDtos(trimmed)
+        kotlinx.coroutines.currentCoroutineContext().ensureActive()
         if (selected == null && query.trim() == trimmed) {
             places = results.orEmpty()
             if (results == null) {
@@ -279,14 +306,16 @@ internal fun VisitHistoryCard(
                             busy = true; message = null; messageError = false
                             (saveScope ?: scope).launch {
                                 try {
-                                    cancellableRunCatching { api.createVisit(request) }
-                                        .onSuccess {
+                                    val response = createVisitUnlessOffline(OfflineMode.disconnected.value) { api.createVisit(request) }
+                                    kotlinx.coroutines.currentCoroutineContext().ensureActive()
+                                    response.onSuccess {
                                             message = if (it.source == "DERIVED_PROPAGATION") strings.text(UiTextWorld.VISIT_SAVED_PARENT) else strings.text(UiTextWorld.VISIT_SAVED)
                                             draft.sides = emptySet(); selected = null; query = ""; places = emptyList(); whenPick = WhenPick(); showAdvanced = false; draft.saveRevision++
                                         }
                                         .onFailure { error ->
                                             val retryable = isRetryableForOffline(error)
                                             if (retryable) {
+                                                kotlinx.coroutines.currentCoroutineContext().ensureActive()
                                                 cancellableRunCatching {
                                                     offlineOutbox.enqueue(
                                                         mutationType = "VISIT_CREATE",
@@ -294,6 +323,7 @@ internal fun VisitHistoryCard(
                                                         createdAtEpochMillis = Clock.System.now().toEpochMilliseconds()
                                                     )
                                                 }.onSuccess {
+                                                    kotlinx.coroutines.currentCoroutineContext().ensureActive()
                                                     message = strings.text(UiTextWorld.VISIT_SAVED_OFFLINE)
                                                     draft.sides = emptySet(); selected = null; query = ""; places = emptyList(); whenPick = WhenPick(); showAdvanced = false
                                                     draft.saveRevision++

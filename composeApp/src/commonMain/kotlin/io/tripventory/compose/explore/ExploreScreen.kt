@@ -15,6 +15,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateOf
@@ -207,9 +208,10 @@ internal fun PlaceContent(
 
     var quickCheckInOpen by remember(accountNamespace) { mutableStateOf(false) }
     var candidatePreviewOpen by remember(accountNamespace) { mutableStateOf(false) }
+    val disconnected by io.tripventory.compose.OfflineMode.disconnected.collectAsState()
     var pilotAccess by remember(accountNamespace, api, allowCandidatePreview) { mutableStateOf(false) }
-    LaunchedEffect(accountNamespace, api, allowCandidatePreview) {
-        pilotAccess = if (allowCandidatePreview) {
+    LaunchedEffect(accountNamespace, api, allowCandidatePreview, disconnected) {
+        pilotAccess = if (allowCandidatePreview && !disconnected) {
             io.tripventory.compose.cancellableRunCatching { api.candidatePilotAccess() }.getOrNull() == true
         } else {
             false

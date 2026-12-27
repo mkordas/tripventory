@@ -24,6 +24,7 @@ internal fun EntityCardRouteContent(
     expandedLayout: Boolean,
     activeTravelDataApi: TravelDataApi,
     entityDetailApi: TravelDataApi,
+    airportCollector: io.tripventory.compose.AirportCollectorSources,
     accountNamespace: String,
     strings: UiStrings,
     exploreStore: ExploreStateStore,
@@ -43,7 +44,10 @@ internal fun EntityCardRouteContent(
         ExploreViewModelStore.getOrCreate(accountNamespace)
     }
     val editorial by mapModel.editorial.collectAsState()
-    LaunchedEffect(mapModel, activeTravelDataApi) { mapModel.loadEditorialSights(activeTravelDataApi) }
+    val disconnected by io.tripventory.compose.OfflineMode.disconnected.collectAsState()
+    LaunchedEffect(mapModel, activeTravelDataApi, disconnected) {
+        if (!disconnected) mapModel.loadEditorialSights(activeTravelDataApi)
+    }
     if (AppRoutes.isEditorialSubject(card.entityId)) {
         EditorialSightDetail(
             subjectId = card.entityId,
@@ -52,59 +56,62 @@ internal fun EntityCardRouteContent(
             onBack = { navigate(card.album ?: AppRoute.Explore()) },
         )
     } else {
-        EntityDetailPage(
-            compactDetail = compactDetail,
-            api = entityDetailApi,
-            accountNamespace = accountNamespace,
-            entityId = card.entityId,
-            focusBackOnArrival = card.fromFlightRecords && expandedLayout,
-            focusChecklist = card.focusChecklist,
-            focusVisitId = card.focusVisitId,
-            evidenceReturnMemory = evidenceReturnMemory,
-            onOpenEvidenceTarget = onOpenEvidenceTarget,
-            exploreStore = exploreStore,
-            refreshOfflineQueue = refreshOfflineQueue,
-            placeCatalogue = placeCatalogue,
-            setBrowseMemory = setBrowseMemory,
-            openCheckIn = openCheckIn,
-            onCheckInOpened = onCheckInOpened,
-            backLabel = when {
-                card.album != null -> strings.text(io.tripventory.compose.UiTextWorld.EXPLORE_TAB_ALBUM)
-                card.overviewRoot != null -> strings.text(UiText.NAV_OVERVIEW)
-                card.fromFlightRecords -> strings.text(UiText.NAV_FLIGHTS)
-                else -> logbookMemory.backLabel(card, strings)
-            },
-            onBack = {
-                val evidenceReturn = evidenceReturnMemory.consumeBackFrom(card)
-                if (evidenceReturn != null) {
-                    navigate(evidenceReturn)
-                } else {
-                    val parent = setBrowseMemory.backFrom(card.entityId)
-                    val root = card.overviewRoot
-                    navigate(
-                        parent?.let { card.copy(entityId = it) }
-                            ?: card.album
-                            ?: root?.takeIf { it != card.entityId }?.let { AppRoute.EntityCard(it, root) }
-                            ?: when {
-                                root != null -> AppRoute.Overview
-                                card.fromFlightRecords -> AppRoute.Flights
-                                else -> logbookMemory.backFrom(card, AppRoute.Explore())
-                            }
-                    )
-                }
-            },
-            onOpenEntity = { id ->
-                if (id != card.entityId) {
-                    setBrowseMemory.openMember(card.entityId, id)
-                    navigate(card.copy(entityId = id))
-                }
-            },
-            onShowHuntOnMap = { ids ->
-                ExploreViewModelStore.getOrCreate(accountNamespace).openHuntLens(ids)
-                navigate(AppRoute.Explore())
-            },
-            onChanged = onChanged,
-            onOpenLiveSharingSettings = { navigate(AppRoute.Settings("privacy")) },
-        )
+        androidx.compose.runtime.key(accountNamespace, card.entityId) {
+            EntityDetailPage(
+                compactDetail = compactDetail,
+                api = entityDetailApi,
+                airportCollector = airportCollector,
+                accountNamespace = accountNamespace,
+                entityId = card.entityId,
+                focusBackOnArrival = card.fromFlightRecords && expandedLayout,
+                focusChecklist = card.focusChecklist,
+                focusVisitId = card.focusVisitId,
+                evidenceReturnMemory = evidenceReturnMemory,
+                onOpenEvidenceTarget = onOpenEvidenceTarget,
+                exploreStore = exploreStore,
+                refreshOfflineQueue = refreshOfflineQueue,
+                placeCatalogue = placeCatalogue,
+                setBrowseMemory = setBrowseMemory,
+                openCheckIn = openCheckIn,
+                onCheckInOpened = onCheckInOpened,
+                backLabel = when {
+                    card.album != null -> strings.text(io.tripventory.compose.UiTextWorld.EXPLORE_TAB_ALBUM)
+                    card.overviewRoot != null -> strings.text(UiText.NAV_OVERVIEW)
+                    card.fromFlightRecords -> strings.text(UiText.NAV_FLIGHTS)
+                    else -> logbookMemory.backLabel(card, strings)
+                },
+                onBack = {
+                    val evidenceReturn = evidenceReturnMemory.consumeBackFrom(card)
+                    if (evidenceReturn != null) {
+                        navigate(evidenceReturn)
+                    } else {
+                        val parent = setBrowseMemory.backFrom(card.entityId)
+                        val root = card.overviewRoot
+                        navigate(
+                            parent?.let { card.copy(entityId = it) }
+                                ?: card.album
+                                ?: root?.takeIf { it != card.entityId }?.let { AppRoute.EntityCard(it, root) }
+                                ?: when {
+                                    root != null -> AppRoute.Overview
+                                    card.fromFlightRecords -> AppRoute.Flights
+                                    else -> logbookMemory.backFrom(card, AppRoute.Explore())
+                                }
+                        )
+                    }
+                },
+                onOpenEntity = { id ->
+                    if (id != card.entityId) {
+                        setBrowseMemory.openMember(card.entityId, id)
+                        navigate(card.copy(entityId = id))
+                    }
+                },
+                onShowHuntOnMap = { ids ->
+                    ExploreViewModelStore.getOrCreate(accountNamespace).openHuntLens(ids)
+                    navigate(AppRoute.Explore())
+                },
+                onChanged = onChanged,
+                onOpenLiveSharingSettings = { navigate(AppRoute.Settings("privacy")) },
+            )
+        }
     }
 }

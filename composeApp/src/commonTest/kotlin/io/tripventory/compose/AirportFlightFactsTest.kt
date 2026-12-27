@@ -21,6 +21,7 @@ import io.tripventory.shared.offline.airports.FlightEndpoints
 import kotlinx.serialization.json.Json
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.test.assertFalse
 
@@ -127,20 +128,28 @@ class AirportFlightFactsTest {
         val serializer = ListSerializer(VisitTimelineEntryDto.serializer())
         val privateVisit = VisitTimelineEntryDto(id = "visit", eventType = "VISIT", activityId = "visit-activity",
             geoEntityId = "private-airport", placeName = "Airport", precision = "DAY", source = "USER_CONFIRMED", confidence = "CONFIRMED")
+        val key = OfflineReadCache.KEY_VISIT_TIMELINE
         for (status in listOf(401, 403)) {
-            val access = AirportHistoryAccess()
-            cache.save(OfflineReadCache.KEY_VISIT_TIMELINE, serializer, listOf(privateVisit))
+            cache.save(key, serializer, listOf(privateVisit))
             assertTrue(loadAirportFactSnapshot(cache, outbox, currentSavedFlights = emptyList()).complete)
-            assertFalse(access.rejectIfUnauthorized(ApiCallException(503, "unavailable"), cache))
-            assertTrue(access.rejectIfUnauthorized(ApiCallException(status, "denied"), cache))
-            assertTrue(access.rejected)
-            // Model a failed deletion/other cache writer: a same-session read must ignore it.
-            cache.save(OfflineReadCache.KEY_VISIT_TIMELINE, serializer, listOf(privateVisit))
-            val denied = loadAirportFactSnapshot(cache, outbox, currentSavedFlights = emptyList(), allowCachedVisits = !access.rejected)
+            val projected = PrivateHistoryProjection(cache, cache.privateReadRevocations.value,
+                AirportRankingSnapshot(emptyList(), true))
+            assertFalse(isAuthoritativeDenial(ApiCallException(503, "unavailable")))
+            assertTrue(isAuthoritativeDenial(ApiCallException(status, "denied")))
+            assertTrue(cache.resolvePrivateRead(key, cache.beginPrivateRead(key), false, listOf(key, OfflineReadCache.KEY_VISITS)))
+            assertTrue(cache.privateReadDenied(key))
+            assertNull(projected.visible(cache, privateAirportHistoryKeys))
+            assertTrue(cache.save(key, serializer, listOf(privateVisit)) is io.tripventory.shared.offline.store.LocalWriteResult.Failed)
+            val denied = loadAirportFactSnapshot(cache, outbox, currentSavedFlights = emptyList())
             assertFalse(denied.complete)
             assertTrue(denied.visits.isEmpty())
-            val fresh = loadAirportFactSnapshot(cache, outbox, onlineTimeline = emptyList(),
-                currentSavedFlights = emptyList(), allowCachedVisits = !access.rejected)
+            val granted = cache.beginPrivateRead(key)
+            assertFalse(cache.resolvePrivateRead(key, granted, true, listOf(key)))
+            assertFalse(loadAirportFactSnapshot(cache, outbox, onlineTimeline = emptyList(),
+                currentSavedFlights = emptyList()).complete, "ungranted direct result is not authorized")
+            assertTrue(cache.grantVisitTimeline(granted, emptyList()))
+            assertNull(projected.visible(cache, privateAirportHistoryKeys))
+            val fresh = loadAirportFactSnapshot(cache, outbox, onlineTimeline = emptyList(), currentSavedFlights = emptyList())
             assertTrue(fresh.complete)
             assertTrue(fresh.visits.isEmpty())
         }
