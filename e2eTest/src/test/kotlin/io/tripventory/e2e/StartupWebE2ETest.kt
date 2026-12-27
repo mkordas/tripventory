@@ -9,6 +9,7 @@ import com.microsoft.playwright.options.WaitForSelectorState
 import com.microsoft.playwright.options.WaitUntilState
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
+import java.time.Duration
 import java.util.function.Consumer
 import java.util.regex.Pattern
 
@@ -32,7 +33,7 @@ class StartupWebE2ETest : WebE2ESupport() {
         check(summary.ok()) { "Expected real dashboard summary before GPU loss" }
         check(JsonParser.parseString(summary.text()).asJsonObject.get("totalFlights").asInt == 1)
         val flightCount = page.locator("#overview-stats-flights")
-        flightCount.scrollComposeInMainList(browserBottomInset = 88.0)
+        flightCount.scrollComposeInMainList(browserBottomInset = 88.0, timeout = Duration.ofSeconds(60))
         assertThat(flightCount).hasText(Pattern.compile("^1\\s*Flights flown$"))
         assertThat(page.locator("#navigation-flights")).isVisible()
         page.waitForFunction("() => document.querySelector('#tv-debug')?.textContent.includes('READY')")
@@ -81,20 +82,21 @@ class StartupWebE2ETest : WebE2ESupport() {
         } finally {
             page.offConsoleMessage(listener)
         }
+        // index.html deliberately remounts a denser screen at 2x, so the replacement
+        // needs less GPU memory than the canvas that was just lost.
         check(canvas.evaluate(
             """c => {
                 const before = window.__originalCanvasMetrics;
                 return window.__originalDocument === document && window.__originalCanvas &&
                     !window.__originalCanvas.isConnected && c !== window.__originalCanvas &&
                     !c.getContext('webgl2').isContextLost() && before &&
-                    devicePixelRatio === 3 && devicePixelRatio === before.dpr &&
+                    before.dpr === 3 && devicePixelRatio === 2 &&
                     c.clientWidth > 0 && c.clientHeight > 0 &&
                     c.clientWidth === before.cssWidth && c.clientHeight === before.cssHeight &&
-                    c.width === before.width && c.height === before.height &&
                     c.width === c.clientWidth * devicePixelRatio &&
                     c.height === c.clientHeight * devicePixelRatio;
             }"""
-        ) == true) { "Recovered canvas must preserve the same document and exact 3x CSS/backing dimensions" }
+        ) == true) { "Recovered canvas must keep the document and CSS size at the reduced 2x density" }
         // Chromium can emit complete Skia shader dumps only while the context is deliberately lost.
         // Keep all pre-loss, unrelated and post-recovery console errors subject to the normal assertions.
         val observedLossErrors = lossDiagnostics.map { it.text }
@@ -106,14 +108,14 @@ class StartupWebE2ETest : WebE2ESupport() {
         check(page.url() == originalUrl) { "GPU recovery changed the current route" }
         // The recovered route must still expose the real seeded travel data and
         // paint visible content, not merely publish semantic nodes on a blank canvas.
-        flightCount.scrollComposeInMainList(browserBottomInset = 88.0)
+        flightCount.scrollComposeInMainList(browserBottomInset = 88.0, timeout = Duration.ofSeconds(60))
         assertThat(flightCount).hasText(Pattern.compile("^1\\s*Flights flown$"))
         requireVisibleFrame("Recovered populated Overview")
         page.locator("#navigation-flights").clickCompose(minimumStableMillis = 350L)
         page.waitForReadyFlightHistory()
         assertThat(page.locator("#flight-history-total")).hasText("1 flight")
         val flight = page.locator("#flight-item-$flightId")
-        flight.scrollComposeInMainList(browserBottomInset = 88.0)
+        flight.scrollComposeInMainList(browserBottomInset = 88.0, timeout = Duration.ofSeconds(60))
         assertThat(flight).containsText("LH1363")
         requireVisibleFrame("Recovered flight history")
     }

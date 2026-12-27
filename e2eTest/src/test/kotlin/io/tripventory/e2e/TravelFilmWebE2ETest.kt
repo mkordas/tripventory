@@ -90,6 +90,12 @@ class TravelFilmWebE2ETest : WebE2ESupport() {
         page.locator("#travel-film-counter").filter(Locator.FilterOptions().setHasText(Pattern.compile("0:0[67] / 0:08"))).waitFor()
         page.locator("#travel-film-play").waitFor()
         page.locator("#travel-film-preview").scrollComposeIntoView(bottomInset = inset)
+        if (phone) {
+            val frame = requireNotNull(page.locator("#travel-film-preview").boundingBox())
+            val screen = requireNotNull(page.viewportSize())
+            assertTrue(frame.y >= 0 && frame.y + frame.height <= screen.height - inset,
+                "The film must be fully visible above phone navigation")
+        }
         capture("year")
         // The first recorded year with three short flights: only the longest of them has a story of its own.
         assertEquals(0, page.locator("#travel-film-highlight-new_places").count(), "A first year has nothing to compare with")
