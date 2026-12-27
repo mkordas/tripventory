@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -24,11 +25,18 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilledIconButton
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -46,9 +54,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -89,6 +100,7 @@ internal fun StoryRecordingScreen(
     onProceedPartial: () -> Unit = {},
     onPause: () -> Unit,
     onResume: () -> Unit,
+    onStop: () -> Unit,
     onFinish: () -> Unit,
     onDiscardConfirmed: () -> Unit,
     onPasteInstead: () -> Unit,
@@ -118,360 +130,329 @@ internal fun StoryRecordingScreen(
     }
 
     BoxWithConstraints(modifier = modifier.fillMaxSize()) {
-    val shortRec = maxHeight < 660.dp
-    val horizonH = if (shortRec) 44.dp else 74.dp
-
-    Column(
-        modifier = Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .navigationBarsPadding()
-            .padding(top = if (shortRec) 8.dp else 12.dp, bottom = 24.dp)
-            .testTag("story-recording-screen"),
-        verticalArrangement = Arrangement.spacedBy(if (shortRec) 8.dp else 12.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(4.dp)
-        ) {
-            IconButton(
-                onClick = {
-                    focus.clearFocus(force = true)
-                    if (failedBeforeRecording) onPasteInstead() else showDiscardDialog = true
-                },
-                enabled = !finalizing,
-                modifier = Modifier.size(48.dp).testTag("story-record-back")
-            ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                    contentDescription = strings.text(UiTextQuickCapture.BACK),
-                    tint = scheme.onBackground
-                )
-            }
-            Text(
-                text = strings.text(if (failedBeforeRecording) UiTextStory.RECORD_START_FAILED else UiTextStory.RECORD_TITLE),
-                style = MaterialTheme.typography.headlineSmall,
-                fontWeight = FontWeight.SemiBold,
-                color = scheme.onBackground,
-                modifier = Modifier.weight(1f).semantics { heading() }
-            )
-        }
-
-        if (!failedBeforeRecording) {
-            EarthHorizonArt(height = if (shortRec) 62.dp else 108.dp, shallow = true, modifier = Modifier.fillMaxWidth())
-
-            Column(
-                modifier = Modifier.widthIn(max = 680.dp).fillMaxWidth().padding(horizontal = 20.dp),
-                verticalArrangement = Arrangement.spacedBy(if (shortRec) 10.dp else 14.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-            val isRecordingNow = recordingState == StoryRecordingState.RECORDING
-            Surface(
-                shape = RoundedCornerShape(50),
-                color = if (isRecordingNow) scheme.primaryContainer else scheme.surfaceContainerHigh,
-                border = BorderStroke(
-                    1.dp,
-                    if (isRecordingNow) scheme.primary.copy(alpha = 0.45f) else scheme.outlineVariant
-                ),
-                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }.testTag("story-record-status-pill")
-            ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .size(8.dp)
-                            .clip(CircleShape)
-                            .background(if (isRecordingNow) scheme.primary else TripventorySemanticColors.warning)
-                    )
-                    Text(
-                        text = strings.text(
-                            if (isRecordingNow) UiTextStory.RECORD_STATUS_RECORDING
-                            else UiTextStory.RECORD_STATUS_PAUSED
-                        ),
-                        style = MaterialTheme.typography.labelMedium,
-                        fontWeight = FontWeight.Medium,
-                        color = if (isRecordingNow) scheme.onPrimaryContainer else scheme.onSurfaceVariant
-                    )
-                }
-            }
-
-            // Tabular elapsed clock (no liveRegion so screen readers never announce every second)
-            Text(
-                text = formatElapsedClock(elapsedSeconds),
-                style = MaterialTheme.typography.displayMedium.copy(fontFeatureSettings = "tnum"),
-                fontWeight = FontWeight.Light,
-                color = if (isRecordingNow) scheme.onBackground else scheme.onSurfaceVariant,
-                modifier = Modifier.testTag("story-record-clock")
-            )
-
-            // Real-amplitude waveform visualizer (static calm indicator under reduced motion)
-            Surface(
-                shape = RoundedCornerShape(20.dp),
-                color = scheme.surfaceContainerLow,
-                border = BorderStroke(1.dp, scheme.outlineVariant.copy(alpha = 0.45f)),
-                modifier = Modifier.fillMaxWidth().height(if (shortRec) 64.dp else 78.dp).testTag("story-record-waveform")
-            ) {
-                if (systemReduced) {
-                    Box(
-                        modifier = Modifier.fillMaxSize().padding(horizontal = 20.dp),
-                        contentAlignment = Alignment.CenterStart
-                    ) {
-                        val level = amplitude.coerceIn(0.05f, 1f)
-                        Box(
-                            modifier = Modifier
-                                .fillMaxWidth(level)
-                                .height(6.dp)
-                                .clip(CircleShape)
-                                .background(
-                                    if (recordingState == StoryRecordingState.RECORDING) scheme.primary
-                                    else scheme.outlineVariant
-                                )
-                        )
-                    }
-                } else {
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
-                        horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        bars.forEach { level ->
-                            val heightDp = (6f + level * 46f).dp
-                            Box(
-                                modifier = Modifier
-                                    .width(4.dp)
-                                    .height(heightDp)
-                                    .clip(CircleShape)
-                                    .background(
-                                        if (recordingState == StoryRecordingState.RECORDING && level > 0.02f) scheme.primary
-                                        else scheme.outlineVariant
-                                    )
-                            )
-                        }
-                    }
-                }
-            }
-            }
-        }
-
+        val shortRec = maxHeight < 660.dp
+        val stopped = recordingState == StoryRecordingState.STOPPED
+        val isRecordingNow = recordingState == StoryRecordingState.RECORDING
+        val paused = recordingState == StoryRecordingState.PAUSED
         Column(
-            modifier = Modifier.widthIn(max = 680.dp).fillMaxWidth().padding(horizontal = 20.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
+            modifier = Modifier.fillMaxSize().navigationBarsPadding().testTag("story-recording-screen"),
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
-        if (backgroundNotice != null) {
-            Surface(
-                shape = RoundedCornerShape(14.dp),
-                color = TripventorySemanticColors.warningContainer,
-                modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }
+            Column(
+                modifier = Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState())
+                    .padding(vertical = if (shortRec) 8.dp else 16.dp),
+                verticalArrangement = Arrangement.spacedBy(if (shortRec) 8.dp else 16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Text(
-                    text = backgroundNotice,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = TripventorySemanticColors.onWarningContainer,
-                    modifier = Modifier.padding(12.dp)
-                )
-            }
-        }
-
-        if (recorderError != null) {
-            Surface(
-                shape = RoundedCornerShape(16.dp),
-                color = TripventorySemanticColors.warningContainer,
-                border = BorderStroke(1.dp, TripventorySemanticColors.warning.copy(alpha = 0.4f)),
-                modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Assertive }.testTag("story-record-error")
-            ) {
-                val messageKey = when (recorderError) {
-                    StoryRecorderError.PERMISSION_DENIED -> UiTextStory.RECORD_PERMISSION_DENIED
-                    StoryRecorderError.UNSUPPORTED_CODEC -> UiTextStory.RECORD_CODEC_ERROR
-                    StoryRecorderError.INTERRUPTED -> UiTextStory.RECORD_INTERRUPTED
-                    StoryRecorderError.BACKGROUND_LIMIT -> UiTextStory.RECORD_BACKGROUND_LIMIT
-                    StoryRecorderError.STORAGE_LIMIT -> UiTextStory.RECORD_STORAGE_LIMIT
-                    StoryRecorderError.UNAVAILABLE -> UiTextStory.RECORD_UNAVAILABLE
-                }
-                Text(
-                    text = strings.text(messageKey),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = TripventorySemanticColors.onWarningContainer,
-                    modifier = Modifier.padding(14.dp)
-                )
-            }
-            Button(
-                onClick = { focus.clearFocus(force = true); onPasteInstead() },
-                enabled = pasteEnabled,
-                colors = ButtonDefaults.buttonColors(containerColor = scheme.primary, contentColor = scheme.onPrimary),
-                modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("story-record-paste-instead")
-            ) {
-                Text(
-                    strings.text(UiTextStory.RECORD_PASTE_INSTEAD),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold
-                )
-            }
-            if (!pasteEnabled) {
-                Text(
-                    text = strings.text(UiTextStory.RECORD_PASTE_DISABLED_HINT),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = scheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth()
-                )
-            }
-        }
-
-        if (completedChunksCount > 0 || pendingUploadsCount > 0 || finalizing) {
-            Surface(
-                shape = RoundedCornerShape(12.dp),
-                color = scheme.surfaceContainerHigh,
-                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }.testTag("story-record-sync-status")
-            ) {
-                val statusLabel = when {
-                    finalizing -> strings.text(UiTextStory.RECORD_SYNCING)
-                    pendingUploadsCount > 0 -> strings.text(UiTextStory.RECORD_CHUNKS_SYNCING, completedChunksCount, pendingUploadsCount)
-                    else -> strings.text(UiTextStory.RECORD_CHUNKS_SYNCED, completedChunksCount)
-                }
-                Text(
-                    text = statusLabel,
-                    style = MaterialTheme.typography.labelSmall,
-                    color = if (pendingUploadsCount > 0 || finalizing) scheme.primary else TripventorySemanticColors.success,
-                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp)
-                )
-            }
-        }
-
-        if (syncError != null) {
-            Text(
-                text = syncError,
-                color = TripventorySemanticColors.warning,
-                style = MaterialTheme.typography.bodySmall,
-                modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Assertive }.testTag("story-record-sync-error")
-            )
-        }
-
-        if (hasRecoverableIssues) {
-            Surface(
-                shape = RoundedCornerShape(14.dp),
-                color = TripventorySemanticColors.warningContainer,
-                border = BorderStroke(1.dp, TripventorySemanticColors.warning.copy(alpha = 0.45f)),
-                modifier = Modifier.fillMaxWidth().testTag("story-record-failed-chunks")
-            ) {
-                Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(
-                        text = strings.text(UiTextStory.RECORD_PARTIAL_WARNING),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = TripventorySemanticColors.onWarningContainer
-                    )
-                    if (stalePendingChunksCount > 0) {
-                        Text(
-                            text = strings.text(UiTextStory.RECORD_STALE_PENDING, stalePendingChunksCount),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = TripventorySemanticColors.onWarningContainer,
-                            modifier = Modifier.testTag("story-record-stale-pending")
+                Row(
+                    modifier = Modifier.widthIn(max = 680.dp).fillMaxWidth().padding(horizontal = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(4.dp)
+                ) {
+                    IconButton(
+                        onClick = {
+                            focus.clearFocus(force = true)
+                            if (failedBeforeRecording) onPasteInstead() else showDiscardDialog = true
+                        },
+                        enabled = !finalizing,
+                        modifier = Modifier.size(48.dp).testTag("story-record-back")
+                    ) {
+                        Icon(
+                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                            contentDescription = strings.text(UiTextQuickCapture.BACK),
+                            tint = scheme.onBackground
                         )
                     }
-                    if (failedChunkIndices.isNotEmpty()) {
-                        FlowRow(
-                            horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            verticalArrangement = Arrangement.spacedBy(6.dp)
+                    Text(
+                        text = strings.text(if (failedBeforeRecording) UiTextStory.RECORD_START_FAILED else UiTextStory.RECORD_TITLE),
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.SemiBold,
+                        color = scheme.onBackground,
+                        modifier = Modifier.weight(1f).semantics { heading() }
+                    )
+                }
+
+                if (!failedBeforeRecording) {
+                    EarthHorizonArt(height = if (shortRec) 62.dp else 108.dp, shallow = true, modifier = Modifier.fillMaxWidth())
+
+                    Column(
+                        modifier = Modifier.widthIn(max = 680.dp).fillMaxWidth().padding(horizontal = 20.dp),
+                        verticalArrangement = Arrangement.spacedBy(if (shortRec) 10.dp else 14.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        val status = when {
+                            finalizing && stopped -> UiTextStory.RECORD_SYNCING
+                            stopped && pendingUploadsCount > 0 -> UiTextStory.RECORD_PREPARING
+                            stopped -> UiTextStory.RECORD_STATUS_STOPPED
+                            paused -> UiTextStory.RECORD_STATUS_PAUSED
+                            isRecordingNow -> UiTextStory.RECORD_STATUS_RECORDING
+                            else -> null
+                        }
+                        if (status != null) {
+                            Row(
+                                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite }.testTag("story-record-status-pill"),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                if (isRecordingNow) Box(Modifier.size(8.dp).background(scheme.error, CircleShape))
+                                Text(strings.text(status), style = MaterialTheme.typography.titleSmall, color = scheme.onSurfaceVariant)
+                            }
+                        }
+
+                        // Tabular elapsed clock (no liveRegion so screen readers never announce every second)
+                        Text(
+                            text = formatElapsedClock(elapsedSeconds),
+                            style = MaterialTheme.typography.displayMedium.copy(fontFeatureSettings = "tnum"),
+                            fontWeight = FontWeight.Light,
+                            color = if (isRecordingNow) scheme.onBackground else scheme.onSurfaceVariant,
+                            modifier = Modifier.testTag("story-record-clock")
+                        )
+
+                        // Real-amplitude waveform visualizer (static calm indicator under reduced motion)
+                        Box(
+                            modifier = Modifier.fillMaxWidth().height(if (shortRec) 56.dp else 76.dp).testTag("story-record-waveform"),
+                            contentAlignment = Alignment.Center
                         ) {
-                            failedChunkIndices.forEach { idx ->
-                                OutlinedButton(
-                                    onClick = { focus.clearFocus(force = true); onRetryFailedChunk(idx) },
-                                    modifier = Modifier.heightIn(min = 48.dp).testTag("story-retry-chunk-$idx")
-                                ) { Text(strings.text(UiTextStory.RECORD_RETRY_CHUNK, idx + 1)) }
+                            if (systemReduced) {
+                                Box(
+                                    modifier = Modifier.fillMaxSize().padding(horizontal = 20.dp),
+                                    contentAlignment = Alignment.CenterStart
+                                ) {
+                                    val level = amplitude.coerceIn(0.05f, 1f)
+                                    Box(
+                                        modifier = Modifier
+                                            .fillMaxWidth(level)
+                                            .height(6.dp)
+                                            .clip(CircleShape)
+                                            .background(
+                                            if (recordingState == StoryRecordingState.RECORDING) scheme.primary
+                                                else scheme.outlineVariant
+                                        )
+                                    )
+                                }
+                            } else {
+                                Row(
+                                    modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
+                                    horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterHorizontally),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    bars.forEach { level ->
+                                        val heightDp = (6f + level * 46f).dp
+                                        Box(
+                                            modifier = Modifier
+                                                .width(4.dp)
+                                                .height(heightDp)
+                                                .clip(CircleShape)
+                                                .background(
+                                                if (level > 0.02f && isRecordingNow) scheme.primary
+                                                    else scheme.onSurfaceVariant.copy(alpha = 0.65f)
+                                            )
+                                        )
+                                    }
+                                }
                             }
                         }
                     }
-                    if (!finalizing && pendingUploadsCount == 0 && (completedChunksCount > 0 || transcriptPreview.isNotBlank())) {
-                        OutlinedButton(
-                            onClick = { focus.clearFocus(force = true); onProceedPartial() },
-                            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("story-record-proceed-partial")
+                }
+
+                Column(
+                    modifier = Modifier.widthIn(max = 680.dp).fillMaxWidth().padding(horizontal = 20.dp),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally
+                ) {
+                    if (backgroundNotice != null) {
+                        Surface(
+                            shape = RoundedCornerShape(14.dp),
+                            color = TripventorySemanticColors.warningContainer,
+                            modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite }
                         ) {
-                            Text(strings.text(UiTextStory.RECORD_PROCEED_PARTIAL))
+                            Text(
+                                text = backgroundNotice,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = TripventorySemanticColors.onWarningContainer,
+                                modifier = Modifier.padding(12.dp)
+                            )
                         }
+                    }
+
+                    if (recorderError != null) {
+                        Surface(
+                            shape = RoundedCornerShape(16.dp),
+                            color = TripventorySemanticColors.warningContainer,
+                            border = BorderStroke(1.dp, TripventorySemanticColors.warning.copy(alpha = 0.4f)),
+                            modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Assertive }.testTag("story-record-error")
+                        ) {
+                            val messageKey = when (recorderError) {
+                                StoryRecorderError.PERMISSION_DENIED -> UiTextStory.RECORD_PERMISSION_DENIED
+                                StoryRecorderError.UNSUPPORTED_CODEC -> UiTextStory.RECORD_CODEC_ERROR
+                                StoryRecorderError.INTERRUPTED -> UiTextStory.RECORD_INTERRUPTED
+                                StoryRecorderError.BACKGROUND_LIMIT -> UiTextStory.RECORD_BACKGROUND_LIMIT
+                                StoryRecorderError.STORAGE_LIMIT -> UiTextStory.RECORD_STORAGE_LIMIT
+                                StoryRecorderError.UNAVAILABLE -> UiTextStory.RECORD_UNAVAILABLE
+                            }
+                            Text(
+                                text = strings.text(messageKey),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = TripventorySemanticColors.onWarningContainer,
+                                modifier = Modifier.padding(14.dp)
+                            )
+                        }
+                    }
+
+                    if (syncError != null) {
+                        Text(
+                            text = syncError,
+                            color = TripventorySemanticColors.warning,
+                            style = MaterialTheme.typography.bodySmall,
+                            modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Assertive }.testTag("story-record-sync-error")
+                        )
+                    }
+
+                    if (hasRecoverableIssues) {
+                        Surface(
+                            shape = RoundedCornerShape(14.dp),
+                            color = TripventorySemanticColors.warningContainer,
+                            border = BorderStroke(1.dp, TripventorySemanticColors.warning.copy(alpha = 0.45f)),
+                            modifier = Modifier.fillMaxWidth().testTag("story-record-failed-chunks")
+                        ) {
+                            Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Text(
+                                    text = strings.text(UiTextStory.RECORD_PARTIAL_WARNING),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = TripventorySemanticColors.onWarningContainer
+                                )
+                                if (stalePendingChunksCount > 0) {
+                                    Text(
+                                        text = strings.text(UiTextStory.RECORD_STALE_PENDING, stalePendingChunksCount),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = TripventorySemanticColors.onWarningContainer,
+                                        modifier = Modifier.testTag("story-record-stale-pending")
+                                    )
+                                }
+                                if (failedChunkIndices.isNotEmpty()) {
+                                    FlowRow(
+                                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                                        verticalArrangement = Arrangement.spacedBy(6.dp)
+                                    ) {
+                                        failedChunkIndices.forEach { idx ->
+                                            OutlinedButton(
+                                                onClick = { focus.clearFocus(force = true); onRetryFailedChunk(idx) },
+                                                modifier = Modifier.heightIn(min = 48.dp).testTag("story-retry-chunk-$idx")
+                                            ) { Text(strings.text(UiTextStory.RECORD_RETRY_CHUNK, idx + 1)) }
+                                        }
+                                    }
+                                }
+                                if (!finalizing && pendingUploadsCount == 0 && (completedChunksCount > 0 || transcriptPreview.isNotBlank())) {
+                                    OutlinedButton(
+                                        onClick = { focus.clearFocus(force = true); onProceedPartial() },
+                                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("story-record-proceed-partial")
+                                    ) {
+                                        Text(strings.text(UiTextStory.RECORD_PROCEED_PARTIAL))
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    if (transcriptPreview.isNotBlank()) {
+                        Text(
+                            text = transcriptPreview,
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = scheme.onSurface,
+                            modifier = Modifier.fillMaxWidth().testTag("story-record-transcript")
+                        )
+                    }
+                    if (!pasteEnabled && hasRecoverableIssues) {
+                        Text(
+                            strings.text(UiTextStory.RECORD_PASTE_DISABLED_HINT),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = scheme.onSurfaceVariant,
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier.testTag("story-record-paste-disabled-hint")
+                        )
                     }
                 }
             }
-        }
 
-        if (!failedBeforeRecording) {
-            // Transcript preview (honest fallback when live chunks have not arrived yet)
-            Surface(
-                shape = RoundedCornerShape(18.dp),
-                color = scheme.surface,
-                modifier = Modifier.fillMaxWidth().heightIn(min = 68.dp)
+            // Keep the controls within reach while a long transcript scrolls independently.
+            Column(
+                modifier = Modifier.widthIn(max = 440.dp).fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
-                Text(
-                    text = transcriptPreview.ifBlank { strings.text(UiTextStory.RECORD_TRANSCRIPT_LATER) },
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = if (transcriptPreview.isBlank()) scheme.onSurfaceVariant else scheme.onSurface,
-                    modifier = Modifier.padding(12.dp).testTag("story-record-transcript")
-                )
-            }
-
-            // Primary controls (48 dp touch targets)
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                if (recordingState == StoryRecordingState.RECORDING) {
-                    OutlinedButton(
-                        onClick = { focus.clearFocus(force = true); onPause() },
-                        enabled = !finalizing,
-                        modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("story-record-pause")
-                    ) { Text(strings.text(UiTextStory.RECORD_PAUSE)) }
-                } else if (recordingState == StoryRecordingState.PAUSED) {
-                    OutlinedButton(
-                        onClick = { focus.clearFocus(force = true); onResume() },
-                        enabled = !finalizing && !hasRecoverableIssues,
-                        modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("story-record-resume")
-                    ) { Text(strings.text(UiTextStory.RECORD_RESUME)) }
+                Surface(shape = RoundedCornerShape(32.dp), color = scheme.surfaceContainerHigh) {
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        IconButton(
+                            onClick = { focus.clearFocus(force = true); showDiscardDialog = true },
+                            enabled = !finalizing,
+                            modifier = Modifier.size(48.dp).testTag("story-record-discard")
+                        ) {
+                            Icon(Icons.Filled.Close, strings.text(UiTextStory.RECORD_DISCARD))
+                        }
+                        if (failedBeforeRecording) {
+                            PasteStoryButton(pasteEnabled, onPasteInstead, Modifier.weight(1f))
+                        } else {
+                            BoxWithConstraints(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                                if (isRecordingNow || paused) {
+                                    val label = strings.text(if (paused) UiTextStory.RECORD_RESUME else UiTextStory.RECORD_PAUSE)
+                                    val showLabel = maxWidth >= 148.dp && LocalDensity.current.fontScale <= 1.15f
+                                    FilledTonalButton(
+                                        onClick = {
+                                            focus.clearFocus(force = true)
+                                            if (paused) onResume() else onPause()
+                                        },
+                                        enabled = !finalizing && (!paused || !hasRecoverableIssues),
+                                        contentPadding = PaddingValues(horizontal = 12.dp),
+                                        modifier = Modifier.heightIn(min = 48.dp)
+                                            .testTag(if (paused) "story-record-resume" else "story-record-pause")
+                                    ) {
+                                        val description = label.takeUnless { showLabel }
+                                        if (paused) {
+                                            Icon(Icons.Filled.PlayArrow, description)
+                                        } else {
+                                            Row(
+                                                Modifier.semantics { if (description != null) contentDescription = description },
+                                                horizontalArrangement = Arrangement.spacedBy(4.dp)
+                                            ) {
+                                                repeat(2) {
+                                                    Box(Modifier.width(5.dp).height(18.dp)
+                                                            .background(LocalContentColor.current, RoundedCornerShape(1.dp)))
+                                                }
+                                            }
+                                        }
+                                        if (showLabel) Text(label, Modifier.padding(start = 8.dp))
+                                    }
+                                } else if (stopped) {
+                                    PasteStoryButton(pasteEnabled, onPasteInstead)
+                                }
+                            }
+                            if (isRecordingNow || paused) {
+                                FilledTonalIconButton(
+                                    onClick = { focus.clearFocus(force = true); onStop() },
+                                    enabled = !finalizing,
+                                    modifier = Modifier.size(48.dp).testTag("story-record-stop")
+                                ) {
+                                    val label = strings.text(UiTextStory.RECORD_STOP)
+                                    Box(Modifier.size(16.dp).background(LocalContentColor.current, RoundedCornerShape(3.dp))
+                                            .semantics { contentDescription = label })
+                                }
+                            }
+                            FilledIconButton(
+                                onClick = { focus.clearFocus(force = true); onFinish() },
+                                enabled = !finalizing && (isRecordingNow || paused || stopped) && !hasRecoverableIssues,
+                                modifier = Modifier.size(48.dp).testTag("story-record-finish")
+                            ) {
+                                Icon(Icons.Filled.ArrowBack, strings.text(UiTextStory.RECORD_FINISH), Modifier.rotate(90f))
+                            }
+                        }
+                    }
                 }
-                Button(
-                    onClick = { focus.clearFocus(force = true); onFinish() },
-                    enabled = !finalizing,
-                    colors = ButtonDefaults.buttonColors(containerColor = scheme.primary, contentColor = scheme.onPrimary),
-                    modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("story-record-finish")
-                ) { Text(if (finalizing) strings.text(UiTextStory.RECORD_SYNCING) else strings.text(UiTextStory.RECORD_FINISH)) }
+                if (!failedBeforeRecording && !stopped) PasteStoryButton(pasteEnabled, onPasteInstead)
             }
         }
-
-        Column(modifier = Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = if (recorderError == null) Arrangement.SpaceBetween else Arrangement.Center,
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                TextButton(
-                    onClick = { focus.clearFocus(force = true); showDiscardDialog = true },
-                    enabled = !finalizing,
-                    modifier = Modifier.heightIn(min = 48.dp).testTag("story-record-discard")
-                ) { Text(strings.text(UiTextStory.RECORD_DISCARD), color = scheme.onSurfaceVariant) }
-
-                if (recorderError == null) {
-                    TextButton(
-                        onClick = { focus.clearFocus(force = true); onPasteInstead() },
-                        enabled = pasteEnabled,
-                        modifier = Modifier.heightIn(min = 48.dp)
-                    ) { Text(strings.text(UiTextStory.RECORD_PASTE_INSTEAD), color = if (pasteEnabled) scheme.primary else scheme.onSurfaceVariant) }
-                }
-            }
-            if (recorderError == null && !pasteEnabled) {
-                Text(
-                    text = strings.text(UiTextStory.RECORD_PASTE_DISABLED_HINT),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = scheme.onSurfaceVariant,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth().testTag("story-record-paste-disabled-hint")
-                )
-            }
-        }
-        }
-    }
     }
 
     if (showDiscardDialog) {
@@ -490,8 +471,22 @@ internal fun StoryRecordingScreen(
                 ) { Text(strings.text(UiTextStory.RECORD_DISCARD)) }
             },
             dismissButton = {
-                TextButton(onClick = { showDiscardDialog = false }) { Text(strings.text(UiText.COMMON_CANCEL)) }
+                TextButton(onClick = { focus.clearFocus(force = true); showDiscardDialog = false }) { Text(strings.text(UiText.COMMON_CANCEL)) }
             }
         )
+    }
+}
+
+@Composable
+private fun PasteStoryButton(enabled: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val focus = LocalFocusManager.current
+    TextButton(
+        onClick = { focus.clearFocus(force = true); onClick() },
+        enabled = enabled,
+        colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurfaceVariant),
+        modifier = modifier.heightIn(min = 48.dp).testTag("story-record-paste-instead")
+    ) {
+        Icon(Icons.Filled.Edit, null, Modifier.size(18.dp))
+        Text(LocalUiStrings.current.text(UiTextStory.RECORD_PASTE_INSTEAD), Modifier.padding(start = 8.dp))
     }
 }
