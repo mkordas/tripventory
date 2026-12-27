@@ -52,7 +52,7 @@ jobs:
       issues: read
       actions: read
     runs-on: ${{ vars.TRIPVENTORY_SCREENSHOT_HOSTED_RUNNER || 'ubuntu-24.04' }}
-    timeout-minutes: ${{ inputs.mode == 'merge' && 5 || 45 }}
+    timeout-minutes: ${{ inputs.mode == 'merge' && 9 || 45 }}
     # The optional acceleration cannot make successfully delivered HEAD evidence red.
     continue-on-error: ${{ inputs.mode == 'merge' || inputs.allow_late }}
     outputs:
@@ -228,7 +228,9 @@ jobs:
       - name: Capture only requested scenarios
         id: capture
         if: steps.preflight.outputs.active == 'true' && steps.late.outputs.obsolete != 'true' && inputs.capture && steps.build.outputs.obsolete != 'true'
-        timeout-minutes: ${{ (inputs.mode == 'merge' || steps.late.outputs.selected == 'true') && 3 || 30 }}
+        # Large plans can take over four minutes on a prebuilt bundle.
+        # Keep small captures fast to fall back and leave full HEAD builds unchanged.
+        timeout-minutes: ${{ (inputs.mode == 'merge' || steps.late.outputs.selected == 'true') && (fromJSON(steps.preflight.outputs.count || '0') >= 10 && 6 || 3) || 30 }}
         env:
           GH_TOKEN: ${{ github.token }}
         working-directory: target
