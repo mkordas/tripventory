@@ -114,10 +114,26 @@ class CountryEvidenceReader(private val footprint: UserFootprintService, private
 private val landingYearPattern = Regex("\\d{4}")
 private val landingMonthPattern = Regex("\\d{4}-\\d{2}")
 internal fun landingDate(date: String): Pair<WrappedSpan?, Boolean> = when {
-    date.length == 10 -> runCatching { WrappedSpan.day(java.time.LocalDate.parse(date).toKotlinLocalDate()) }.getOrNull().let { it to (it != null) }
+    date.length == 10 -> runCatching { WrappedSpan.day(canonicalLandingDay(date).toKotlinLocalDate()) }.getOrNull().let { it to (it != null) }
     landingYearPattern.matches(date) -> runCatching { WrappedSpan.year(date.toInt()) }.getOrNull() to false
     landingMonthPattern.matches(date) -> runCatching {
         WrappedSpan.month(date.substring(0, 4).toInt(), date.substring(5).toInt())
     }.getOrNull() to false
     else -> runCatching { WrappedSpan.day(LocalDate.parse(date)) }.getOrNull().let { it to (it != null) }
+}
+
+/** The JDBC landing reader emits ISO YYYY-MM-DD. Avoid the DateTimeFormatter parse
+ * machinery per exact landing while preserving its strict ASCII four-digit date grammar. */
+private fun canonicalLandingDay(date: String): java.time.LocalDate {
+    require(date[4] == '-' && date[7] == '-')
+    fun number(start: Int, end: Int): Int {
+        var result = 0
+        for (index in start until end) {
+            val digit = date[index] - '0'
+            require(digit in 0..9)
+            result = result * 10 + digit
+        }
+        return result
+    }
+    return java.time.LocalDate.of(number(0, 4), number(5, 7), number(8, 10))
 }

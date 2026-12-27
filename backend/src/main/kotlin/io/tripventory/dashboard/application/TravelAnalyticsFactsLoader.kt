@@ -49,10 +49,13 @@ class TravelAnalyticsFactsLoader(
         val (options, flightRead) = countries.overviewFlights(userId)
         val projection = footprint.analyticsProjection(userId)
         val routeDistances = mutableMapOf<Pair<UUID?, UUID?>, Double?>()
+        // A passenger usually revisits the same airport IDs many times. Keep one canonical
+        // string per endpoint for this owner-scoped snapshot, never a cross-request cache.
+        val airportKeys = HashMap<UUID, String>()
         val flightFacts = flightRead.flights.map { row ->
             val key = row.originAirportId to row.destinationAirportId
             if (!routeDistances.containsKey(key)) routeDistances[key] = flightDistance(row)
-            analyticsFlight(row, routeDistances[key])
+            analyticsFlight(row, routeDistances[key], airportKeys)
         }
         val countryEvents = countryEvidence.read(userId, options, flightRead.landings, projection)
         val countryIds = countryEvents.mapTo(hashSetOf()) { it.entityId }.mapTo(hashSetOf(), UUID::fromString)
@@ -205,7 +208,13 @@ internal fun overviewAirportCounts(flightRead: CountryFlightOverview, period: An
     return OverviewAirportCounts(movements, years, iataById)
 }
 
-internal fun analyticsFlight(row: OverviewFlightRead, distance: Double? = flightDistance(row)): AnalyticsFlight {
+internal fun analyticsFlight(row: OverviewFlightRead, distance: Double? = flightDistance(row)): AnalyticsFlight =
+    analyticsFlight(row, distance, null)
+
+internal fun analyticsFlight(
+    row: OverviewFlightRead, distance: Double?, airportKeys: MutableMap<UUID, String>?,
+): AnalyticsFlight {
+    fun airportKey(id: UUID): String = airportKeys?.getOrPut(id) { id.toString() } ?: id.toString()
     val precision = AnalyticsDatePrecision.valueOf(row.timePrecision)
     val span = withDepartureBounds(row, precision) { start, end ->
         if (start == end) WrappedSpan.day(start.toKotlinLocalDate())
@@ -216,7 +225,7 @@ internal fun analyticsFlight(row: OverviewFlightRead, distance: Double? = flight
     } else null
     return AnalyticsFlight(
         checkNotNull(row.flightId).toString(), span, precision,
-        checkNotNull(row.originAirportId).toString(), row.destinationAirportId?.toString(),
+        airportKey(checkNotNull(row.originAirportId)), row.destinationAirportId?.let { airportKey(it) },
         distance.takeIf { row.destinationAirportId != null }, minutes, row.flightNumber, row.origin?.iata, row.destination?.iata, row.diverted,
     )
 }
