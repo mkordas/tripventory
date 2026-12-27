@@ -21,6 +21,7 @@ internal object PdfGate {
 
     private val header = Regex("""%PDF-(?:1\.[0-7]|2\.0)[\r\n]""")
     private val name = Regex("""/([^\u0000\t\n\u000c\r ()<>\[\]{}/%]+)""")
+    private val shortBeforeName = Regex("#[0-9A-Fa-f]/")
     private val escape = Regex("#([0-9A-Fa-f]{2})")
     private val number = Regex("""[+-]?(?:\d{1,20}\.?\d{0,20}|\.\d{1,20})""")
     private val integer = Regex("""\d{1,10}""")
@@ -51,7 +52,7 @@ internal object PdfGate {
     }
 
     /** Some readers take `#7` plus any next byte as an escape, even a blank or a delimiter. */
-    private fun lenient(text: String) = StringBuilder(text.length).apply {
+    private fun lenient(text: String, preserveNameStarts: Boolean = false) = StringBuilder(text.length).apply {
         var from = 0
         var inName = false
         while (from < text.length) {
@@ -59,7 +60,7 @@ internal object PdfGate {
             val high = if (inName && text[from] == '#') text.getOrNull(from + 1)?.digitToIntOrNull(16) else null
             if (high == null) append(text[from++]) else {
                 append((high * 16 + (text.getOrNull(from + 2)?.digitToIntOrNull(16) ?: 0)).toChar())
-                from += 3
+                from += if (preserveNameStarts && text.getOrNull(from + 2) == '/') 2 else 3
             }
         }
     }
@@ -76,7 +77,16 @@ internal object PdfGate {
 
     private fun names(text: String): Map<String, Int> {
         val found = scan(text).toMutableMap()
-        if ('#' in text) for ((name, count) in scan(lenient(text))) found.merge(name, count, ::maxOf)
+        if ('#' in text) {
+            for ((name, count) in scan(lenient(text))) found.merge(name, count, ::maxOf)
+            // A short escape can consume the slash that starts the next name. Keep
+            // both interpretations and never double-count the same observation.
+            if (shortBeforeName.containsMatchIn(text)) {
+                for ((name, count) in scan(lenient(text, preserveNameStarts = true))) {
+                    found.merge(name, count, ::maxOf)
+                }
+            }
+        }
         return found
     }
 
