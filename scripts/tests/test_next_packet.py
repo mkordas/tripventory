@@ -343,6 +343,65 @@ class PacketTest(unittest.TestCase):
             env.update(TRIPVENTORY_MODELS="claude-opus-5-6,grok-4.7", TRIPVENTORY_FIXED_EFFORT="medium")
             self.assertEqual("grok-4.7 medium", run(dispatch + ["--run-model", "TV-98765"]))
 
+    def test_high_visual_work_prefers_opus_but_keeps_sonnet(self):
+        with tempfile.TemporaryDirectory() as td:
+            fixture = Path(td) / "backlog.md"
+            env = dict(isolated_tripventory_env(), OPEN_PRS_TEXT="", SKIP_GH="1",
+                       BACKLOG_FILE=str(fixture), STATUS_DIR=td, TRIPVENTORY_CAPS="vision,render",
+                       TRIPVENTORY_MODELS="claude-sonnet,claude-opus-5-6")
+            for profile, effort in (("ui", "medium"), ("art", "medium"), ("design", "high")):
+                fixture.write_text(
+                    "### TV-98765 - Art direction\n**PLANNED** · High · M · P1 · Depends: none\n"
+                    f"- **Run:** {profile} · Why: visual hierarchy.\n", encoding="utf-8")
+                for excluded, expected in ((None, "claude-opus-5-6"), ("claude-opus-5-6", "claude-sonnet")):
+                    with self.subTest(profile=profile, excluded=excluded):
+                        runtime = dict(env, TRIPVENTORY_UNAVAILABLE_MODELS=excluded) if excluded else env
+                        result = subprocess.run(["bash", str(SCRIPTS / "backlog-item.sh"), "--run-model", "TV-98765"],
+                                                env=runtime, capture_output=True, text=True, timeout=30)
+                        self.assertEqual(0, result.returncode, result.stderr)
+                        self.assertEqual(f"{expected} {effort}", result.stdout.strip())
+
+    def test_raise_effort_in_same_chat_rechecks_the_named_ticket(self):
+        with tempfile.TemporaryDirectory() as td:
+            fixture = Path(td) / "backlog.md"
+            fixture.write_text(
+                "### TV-98765 - Architecture\n**PLANNED** · High · M · P0 · Depends: none\n"
+                "- **Run:** arch · Why: unresolved contract.\n", encoding="utf-8")
+            env = dict(isolated_tripventory_env(), OPEN_PRS_TEXT="", SKIP_GH="1",
+                       BACKLOG_FILE=str(fixture), STATUS_DIR=td, TRIPVENTORY_CAPS="none",
+                       TRIPVENTORY_MODELS="claude-opus-5-6", TRIPVENTORY_FIXED_EFFORT="medium",
+                       TRIPVENTORY_CLAIM_MODEL="claude-opus-5-6", TRIPVENTORY_CLAIM_REASONING_EFFORT="medium")
+            dispatch = ["bash", str(SCRIPTS / "backlog-item.sh")]
+            plan = [sys.executable, str(SCRIPTS / "next-packet.py"), "--next", "high"]
+            check = dispatch + ["--claimable", "TV-98765"]
+            slot = dispatch + ["--run-model", "TV-98765"]
+            claim = dispatch + ["--claim-metadata", "TV-98765", "--direct"]
+
+            def run(args, expected):
+                r = subprocess.run(args, env=env, capture_output=True, text=True, timeout=30)
+                self.assertEqual(expected, r.returncode, r.stderr)
+                if expected:
+                    self.assertEqual("", r.stdout)
+                return r.stderr if expected else r.stdout
+
+            for cmd in (plan, check, slot, claim):
+                message = run(cmd, 1 if cmd == plan else 4)
+                self.assertIn("EFFORT_REQUIRED TV-98765 claude-opus-5-6 medium -> high", message)
+                self.assertIn("this chat", message)
+            env["TRIPVENTORY_UNAVAILABLE_MODELS"] = "claude-opus-5-6"
+            self.assertNotIn("EFFORT_REQUIRED", run(plan, 1))
+            del env["TRIPVENTORY_UNAVAILABLE_MODELS"]
+            env["OPEN_PRS_TEXT"] = "TV-98765 - already taken"
+            self.assertNotIn("EFFORT_REQUIRED", run(plan, 1))
+            env["TRIPVENTORY_FIXED_EFFORT"] = "high"
+            run(check, 4)
+            env["OPEN_PRS_TEXT"] = ""
+            run(check, 0)
+            self.assertEqual("claude-opus-5-6 high", run(slot, 0).strip())
+            run(claim, 4)  # Updating the plan alone cannot change actual provenance.
+            env["TRIPVENTORY_CLAIM_REASONING_EFFORT"] = "high"
+            self.assertIn("- reasoning_effort: `high`", run(claim, 0))
+
     def test_native_effort_is_scoped_to_the_current_executor(self):
         for model, expected in (("claude-sonnet-5-6", "high"), ("composer-2.5", "fixed"),
                                 ("grok-4.7", None), ("gpt-6-luna", None)):

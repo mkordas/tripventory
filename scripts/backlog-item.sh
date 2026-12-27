@@ -644,6 +644,10 @@ def fresh_model_slots(it):
         if mid == "grok-4.7" and it["tier"] == "high" and not effort_at_least(effort, "high"):
             effort = "high"
         slots.append((role, model, effort))
+    # The same UI and art profiles serve bounded MED implementation and
+    # HIGH art direction. Preserve explicit overrides and stable table order.
+    if it["tier"] == "high" and it["profile"] in {"ui", "art", "design"}:
+        slots.sort(key=lambda slot: slot[0] != "override" and slot[1]["id"] not in CLAUDE_OPUS)
     return sorted(slots, key=lambda slot: slot[0] == "fallback")
 
 
@@ -956,6 +960,33 @@ def agent_slot(it):
             return role, model, effort
     return None
 
+def effort_request(it, mid, actual, floor):
+    title = models[mid]["name"]
+    return (f"EFFORT_REQUIRED {it['id']} {mid} {actual} -> {floor}. "
+            f"Please switch {title} from {actual} to {floor} in the native picker, "
+            f"then reply 'continue' in this chat to resume {it['id']}. "
+            "Recheck the live effort and ticket availability before claiming.")
+
+
+def effort_hint(it):
+    # A suggestion never grants a slot. Only offer it to a single direct
+    # executor when effort is the remaining mismatch, never a pinned route.
+    if (not fixed_effort or fixed_effort == "fixed" or len(agent_models or {}) != 1
+            or route_enabled or local_model_policy or rating_wave(it) or not profile_ok(it)):
+        return None
+    mid = next(iter(agent_models))
+    if mid in unavailable or not set(effective_needs(it)) <= (agent_caps or set()):
+        return None
+    floors = [floor for _, model, floor in fresh_model_slots(it)
+              if model["id"] == mid and floor in EFFORT_RANK
+              and all(model.get(need) for need in set(effective_needs(it)) & set(MODEL_NEEDS))]
+    if floors:
+        floor = min(floors, key=EFFORT_RANK.get)
+        if not effort_at_least(fixed_effort, floor):
+            return effort_request(it, mid, fixed_effort, floor)
+    return None
+
+
 def model_ok(it):
     if rating_wave(it):
         return agent_slot(it) is not None
@@ -1059,7 +1090,10 @@ def claim_gate(it, claim_model, claim_effort):
     if required_effort is not None and claim_effort != required_effort:
         return "claim effort differs from TRIPVENTORY_FIXED_EFFORT"
     if not any(effort_at_least(claim_effort, e) for _, e in slots):
-        return f"effort {claim_effort} is below the recommended {slot_floor}"
+        problem = f"effort {claim_effort} is below the recommended {slot_floor}"
+        if not route_enabled and not local_model_policy and "fixed" not in (claim_effort, slot_floor):
+            problem += ". " + effort_request(it, claim_model, claim_effort, slot_floor)
+        return problem
     if it["tier"] == "low" and not low_model_effort_ok(claim_model, claim_effort, it):
         return "LOW claim exceeds the approved economical model/effort ceiling"
     return None
@@ -1400,11 +1434,11 @@ def descendants(tid):
 def priority_key(it):
     return (bool(sprint_focus and it["id"] not in sprint_focus), it["priority"], -len(descendants(it["id"])), items.index(it))
 
-def dispatchable_items(tier=""):
+def dispatchable_items(tier="", *, check_model=True):
     # Automatic selection needs a declared, valid execution profile and the agent's capabilities.
     return [it for it in ready_items(tier)
             if lanes_available(it["lanes"], busy_lanes)
-            and profile_ok(it) and caps_ok(it) and model_ok(it)
+            and profile_ok(it) and caps_ok(it) and (not check_model or model_ok(it))
             and it["id"] != os.environ.get("TRIPVENTORY_SKIP_LOCAL_TICKET")
             and it["id"] not in set(filter(None, os.environ.get("TRIPVENTORY_SKIP_LOCAL_TICKETS", "").split(",")))
             and not (os.environ.get("TRIPVENTORY_DEFER_RESEARCH") == "1"
@@ -1812,6 +1846,9 @@ elif cmd == "--claimable":
         sys.stderr.write(f"{tid} needs {', '.join(missing)}; this agent's TRIPVENTORY_CAPS cannot complete it.\n")
         sys.exit(4)
     if not model_ok(by_id[tid]):
+        if hint := effort_hint(by_id[tid]):
+            print(hint, file=sys.stderr)
+            sys.exit(4)
         sys.stderr.write(f"{tid} recommends none of TRIPVENTORY_MODELS at the declared effort for a fresh claim; see its Run: line.\n")
         sys.exit(4)
 elif cmd == "--run-route":
@@ -1831,6 +1868,9 @@ elif cmd == "--run-model":
         sys.stderr.write(f"{tid}: unavailable capabilities: {', '.join(missing) or 'local route policy'}.\n")
         sys.exit(4)
     if by_id[tid]["run_errors"] or not by_id[tid]["profile"] or slot is None:
+        if hint := effort_hint(by_id[tid]):
+            print(hint, file=sys.stderr)
+            sys.exit(4)
         sys.stderr.write(f"{tid} recommends none of TRIPVENTORY_MODELS at the declared effort.\n")
         sys.exit(4)
     print(f"{slot[1]['id']} {slot[2]}")
@@ -1841,6 +1881,10 @@ elif cmd == "--next":
     tier = args[1] if len(args) > 1 else "med"
     rdy = dispatchable_items(tier)
     if not rdy:
+        for candidate in sorted(dispatchable_items(tier, check_model=False), key=priority_key):
+            if hint := effort_hint(candidate):
+                print(hint, file=sys.stderr)
+                sys.exit(1)
         sys.stderr.write(f"No ready unclaimed tickets{f' for {tier}' if tier else ''}.\n")
         explain_tier(tier, compact=True)
         sys.exit(1)
