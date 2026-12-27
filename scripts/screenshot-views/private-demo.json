@@ -35,7 +35,6 @@
   ],
   "paths": [
     "composeApp/src/wasmJsMain/kotlin/io/tripventory/compose/DemoBrowserAuth.kt",
-    "backend/src/main/kotlin/io/tripventory/identity/demo/**",
     "e2eTest/src/test/kotlin/io/tripventory/e2e/PrivateDemoWebE2ETest.kt"
   ]
 }

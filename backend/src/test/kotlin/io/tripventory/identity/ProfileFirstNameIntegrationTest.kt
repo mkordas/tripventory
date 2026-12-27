@@ -101,6 +101,22 @@ class ProfileFirstNameIntegrationTest {
         assertEquals("Other", profiles.get(otherUserId).firstName)
     }
 
+    @Test
+    fun `local reset clears the fixture demo registration and sessions twice`() {
+        repeat(2) {
+            jdbc.update("INSERT INTO private_demo_account(user_id,enabled) VALUES (?,true)", localUserId)
+            jdbc.update(
+                """INSERT INTO private_demo_session(digest,user_id,generation,expires_at)
+                   VALUES (?, ?, ?, now() + interval '1 minute')""", ByteArray(32), localUserId, ByteArray(32),
+            )
+            val req = HttpRequest.newBuilder(uri("/__test/reset")).POST(HttpRequest.BodyPublishers.noBody()).build()
+            assertEquals(204, http.send(req, HttpResponse.BodyHandlers.discarding()).statusCode())
+            for (table in listOf("private_demo_account", "private_demo_session")) {
+                assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM $table WHERE user_id = ?", Int::class.java, localUserId))
+            }
+        }
+    }
+
     companion object {
         @JvmStatic
         @DynamicPropertySource

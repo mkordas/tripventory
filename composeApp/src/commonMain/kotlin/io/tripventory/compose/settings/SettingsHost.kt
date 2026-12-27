@@ -160,7 +160,7 @@ internal fun SettingsHost(
 
     val accountDisplayName = googleAccount?.displayName?.takeIf { it.isNotBlank() }
         ?: googleAccount?.email?.takeIf { it.isNotBlank() }
-        ?: strings.text(UiTextSettings.ACCOUNT_LOCAL_SESSION)
+        ?: strings.text(if (googleAccount?.isDemo == true) io.tripventory.compose.UiText.DEMO_MODE else UiTextSettings.ACCOUNT_LOCAL_SESSION)
     val accountSecondary = googleAccount?.email?.takeIf { it.isNotBlank() && it != accountDisplayName }
     val languageValue = if (selectedCode == UiLanguages.SYSTEM) {
         strings.text(UiText.LANGUAGE_SYSTEM)

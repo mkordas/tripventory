@@ -763,7 +763,7 @@ fun App(
         } finally {
             if (!wasDemo || googleAuthProvider?.currentAccountOrNull() == null) {
                 try {
-                    if (googleAuthProvider is DemoCodeEntry) readCache.clearAll()
+                    if (wasDemo) readCache.clearAll()
                     motionExportController.eraseAccount(accountNamespace)
                 } finally {
                     googleAccount = null
