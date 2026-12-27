@@ -119,6 +119,7 @@ class MailboxDocumentsTest {
                 // Some readers skip one byte after a short escape, whatever it is.
                 pdf(extra = stored("<< /Encry#7 t 8 0 R >>")), pdf(extra = stored("<< /Encry#7/t 8 0 R >>")),
                 pdf(extra = stored("<< /Encry#7\u0085t 8 0 R >>")), pdf(extra = hidden("<< /Encry#7 t 8 0 R >>")),
+                pdf(extra = stored("#4/Encry#7 t")),
                 pdf(extra = "<< /Encrypt 8 0 R >>\n"), pdf(extra = "<< /Encr#79pt 8 0 R >>\n")),
             MailOutcome.DOCUMENT_ACTIVE to listOf(
                 pdf(extra = "<< /OpenAction << /S /JavaScript /JS (x) >> >>\n"), pdf(extra = "<< /S /J#61vaScript >>\n"),

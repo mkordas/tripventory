@@ -49,8 +49,10 @@ internal object PdfGate {
     /** Some readers take `#7` plus any next byte as an escape, even a blank or a delimiter. */
     private fun lenient(text: String) = StringBuilder(text.length).apply {
         var from = 0
+        var inName = false
         while (from < text.length) {
-            val high = if (text[from] == '#') text.getOrNull(from + 1)?.digitToIntOrNull(16) else null
+            if (text[from] in BLANK || text[from] in DELIMITERS) inName = text[from] == '/'
+            val high = if (inName && text[from] == '#') text.getOrNull(from + 1)?.digitToIntOrNull(16) else null
             if (high == null) append(text[from++]) else {
                 append((high * 16 + (text.getOrNull(from + 2)?.digitToIntOrNull(16) ?: 0)).toChar())
                 from += 3

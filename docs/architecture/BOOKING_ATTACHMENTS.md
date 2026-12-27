@@ -63,7 +63,7 @@ The advisory list was read through a search result because this environment bloc
 
 1. Owner approval of the expanded access, the disclosure text and the retention rules above, including any Google reassessment.
 2. Library approval at an exact version: license files and notices for all transitive artifacts, checksums and current advisories.
-3. A PDF reader in a **separate process** without network, file system access or inherited secrets, with CPU and memory limits and a forced stop. Prove it with files that repeat page and content references, which the gate accepts. The in-process time limit abandons a stuck thread but cannot stop it, which is acceptable only for the fake.
+3. A PDF reader in a **separate process** without network, file system access or inherited secrets, with CPU and memory limits and a forced stop. Prove it with files that repeat page and content references, which the gate accepts. Also repeat the gate bypass tests against the chosen library, because they were run only against Poppler. The in-process time limit abandons a stuck thread but cannot stop it, which is acceptable only for the fake.
 4. Real issuer templates with rights-cleared samples. Many airline PDFs contain links, JPEG logos, object streams, uncompressed metadata or predictor-coded streams, which version 1 refuses. Accepting either needs its own review.
 5. Load, erasure, backup and rollback evidence with attachments on, and a kill switch independent of ordinary sync.
 
