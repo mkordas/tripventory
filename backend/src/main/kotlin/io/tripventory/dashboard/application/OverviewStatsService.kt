@@ -2,6 +2,9 @@ package io.tripventory.dashboard.application
 
 import io.tripventory.countries.application.CountryCatalogService
 import io.tripventory.countries.application.CountryEvidenceReader
+import io.tripventory.countries.application.FlightLanding
+import io.tripventory.shared.domain.analytics.AnalyticsEvidence
+import io.tripventory.shared.domain.footprint.EvidenceSourceKind
 import io.tripventory.shared.domain.analytics.AnalyticsFacts
 import io.tripventory.shared.domain.analytics.AnalyticsPeriod
 import io.tripventory.shared.domain.analytics.TravelAnalytics
@@ -150,22 +153,8 @@ class OverviewStatsService(
             ?.let { OverviewTop(it.key, it.value) }
         val countryRows = TravelAnalytics.countryOverview(AnalyticsFacts(evidence = sources), period)
         val countryIds = countryRows.keys.associateWith(UUID::fromString)
-        val airportsByCountry = mutableMapOf<UUID, MutableSet<String>>()
-        val landingById = landings.associateBy { it.flightId.toString() }
-        landings.forEach { landing ->
-            if (allTime || inPeriod(landingYear(landing.arrivedOn))) {
-                landing.destinationIata?.trim()?.uppercase()?.takeIf(String::isNotBlank)?.let { iata ->
-                    landing.countryEntityIds.forEach { id -> airportsByCountry.getOrPut(id) { mutableSetOf() }.add(iata) }
-                }
-            }
-        }
-        // Propagated qualifying landings follow the same selected country evidence.
-        sources.filter { it.source.factKind == io.tripventory.shared.domain.footprint.EvidenceSourceKind.FLIGHT }.forEach { evidence ->
-            val landing = landingById[evidence.source.id] ?: return@forEach
-            if (allTime || inPeriod(landingYear(landing.arrivedOn))) landing.destinationIata?.takeIf(String::isNotBlank)?.let { iata ->
-                // A cross-boundary coarse/uncounted row cannot produce a visible country card on its own.
-                countryIds[evidence.entityId]?.let { id -> airportsByCountry.getOrPut(id) { mutableSetOf() }.add(iata) }
-            }
+        val airportsByCountry = overviewAirportIatas(landings, sources, countryIds) { date ->
+            allTime || inPeriod(landingYear(date))
         }
         val (total, visited) = phase(phaseObserver, "country-catalog") {
             countries.overviewCountries(userId, acceptLanguage, countryOptions, landings,
@@ -231,4 +220,30 @@ class OverviewStatsService(
         require(trimmed.length <= 80) { "Time zone identifier is too long" }
         return try { ZoneId.of(trimmed) } catch (_: DateTimeException) { throw IllegalArgumentException("Unsupported IANA time zone: $trimmed") }
     }
+}
+
+/** Index only the requested period. Each flight has one landing, but can credit several ancestors. */
+internal fun overviewAirportIatas(
+    landings: List<FlightLanding>,
+    sources: List<AnalyticsEvidence>,
+    countryIds: Map<String, UUID>,
+    includes: (String) -> Boolean,
+): Map<UUID, Set<String>> {
+    val result = mutableMapOf<UUID, MutableSet<String>>()
+    val destinations = HashMap<String, String>()
+    for (landing in landings) {
+        val raw = landing.destinationIata ?: continue
+        if (raw.isBlank() || !includes(landing.arrivedOn)) continue
+        val iata = raw.trim().uppercase()
+        result.getOrPut(landing.countryId) { mutableSetOf() }.add(iata)
+        landing.constituentId?.let { result.getOrPut(it) { mutableSetOf() }.add(iata) }
+        destinations[landing.flightId.toString()] = raw
+    }
+    for (event in sources) {
+        if (event.source.factKind != EvidenceSourceKind.FLIGHT) continue
+        val country = countryIds[event.entityId] ?: continue
+        val iata = destinations[event.source.id] ?: continue
+        result.getOrPut(country) { mutableSetOf() }.add(iata)
+    }
+    return result
 }
