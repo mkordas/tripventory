@@ -20,6 +20,14 @@ class ScreenshotSelectionTest(unittest.TestCase):
         self.assertEqual(unknown, [])
         self.assertEqual(screens.select("auto", ["backend/src/main/Foo.kt"]), ([], []))
 
+    def test_atlas_country_card_paths_have_real_feature_evidence(self):
+        names, unknown = screens.select("auto", ["composeApp/src/commonMain/kotlin/io/tripventory/compose/CountryDefinitionSection.kt"])
+        self.assertEqual(names, [n for n, _ in screens.VIEWS["overview-country-card"]])
+        self.assertEqual(unknown, [])
+        selected, unknown = screens.select("overview-country-card, country-card-summary-phone, overview-flag-shelf, quick-capture-wide, quick-capture-phone, overview-atlas-after-zoom-wide, overview-atlas-after-zoom-phone", [])
+        self.assertEqual(len(selected), 11)
+        self.assertFalse(unknown)
+
     def test_auto_flight_route_map_keeps_flight_detail_evidence(self):
         path = "composeApp/src/commonMain/kotlin/io/tripventory/compose/map/FlightZoomedRouteMap.kt"
         names, unknown = screens.select("auto", [path])

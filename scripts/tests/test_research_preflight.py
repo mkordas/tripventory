@@ -133,6 +133,219 @@ class NativeExaEvidenceTest(unittest.TestCase):
                 self.assertEqual([], probe.native_exa_evidence("\n".join(map(json.dumps, events)),
                                                                 sample=["alpha", "beta", "gamma"]))
 
+    def test_literal_fetch_fallback_requires_explicit_agent_quotations(self):
+        events = list(map(json.loads, native_trace().splitlines()))
+        lines = []
+        for event in events:
+            item = event.get("item", {})
+            if item.get("tool") == "web_fetch_exa":
+                url = item["arguments"]["urls"][0]
+                subject = url.rsplit("/", 1)[-1]
+                lines.append(f"- EVIDENCE | <{url}> | “An official description of {subject} for visitors”")
+        events[-2]["item"]["text"] = "```text\n" + "\n".join(lines) + "\n```"
+        raw = "\n".join(map(json.dumps, events))
+        evidence = probe.native_exa_evidence(raw)
+        self.assertEqual(3, len(evidence))
+        self.assertEqual([f"An official description of {subject} for visitors"
+                          for subject in ("alpha", "beta", "gamma")],
+                         [entry["checked_source_text"] for entry in evidence])
+        self.assertEqual([], probe.native_exa_evidence(raw, sample=["alpha", "beta", "gamma"]))
+        for attack in ("missing_turn", "wrong_order", "fake_url", "duplicate_host", "extra_call",
+                       "no_final_message", "declared_failure", "mixed_failure", "wrong_query",
+                       "wrong_quote", "boilerplate"):
+            changed = list(map(json.loads, raw.splitlines()))
+            if attack == "missing_turn":
+                changed.pop()
+            elif attack == "wrong_order":
+                changed[0], changed[1] = changed[1], changed[0]
+            elif attack == "fake_url":
+                changed[1]["item"]["arguments"]["urls"] = ["https://unrelated.example.org/"]
+            elif attack == "duplicate_host":
+                changed = json.loads(json.dumps(changed).replace("authority1.example.org", "authority0.example.org"))
+            elif attack == "extra_call":
+                extra = json.loads(json.dumps(changed[0]))
+                extra["item"]["id"] = "extra-search"
+                changed.insert(-1, extra)
+            elif attack == "no_final_message":
+                changed.pop(-2)
+            elif attack == "declared_failure":
+                changed[-2]["item"]["text"] = "No relevant sources were found; cannot produce evidence."
+            elif attack == "mixed_failure":
+                changed[-2]["item"]["text"] += "\nNo relevant sources were found."
+            elif attack == "wrong_query":
+                for event in changed:
+                    if event.get("item", {}).get("tool") == "web_search_exa":
+                        event["item"]["arguments"]["query"] = "unrelated query"
+            elif attack == "wrong_quote":
+                changed[-2]["item"]["text"] = changed[-2]["item"]["text"].replace(
+                    "An official description of alpha for visitors", "An invented description of alpha for visitors")
+            else:
+                cookie_lines = []
+                for event in changed:
+                    item = event.get("item", {})
+                    if item.get("tool") == "web_fetch_exa":
+                        url = item["arguments"]["urls"][0]
+                        subject = url.rsplit("/", 1)[-1]
+                        cookie = f"We use cookies to improve your browsing experience on {subject}."
+                        item["result"]["content"][0]["text"] += "\n" + cookie
+                        cookie_lines.append(f"EVIDENCE | {url} | {cookie}")
+                changed[-2]["item"]["text"] = "\n".join(cookie_lines)
+            with self.subTest(attack=attack):
+                self.assertEqual([], probe.native_exa_evidence("\n".join(map(json.dumps, changed))))
+
+    def test_canonical_native_quotations_require_relevant_nonboilerplate_evidence(self):
+        events = list(map(json.loads, native_trace().splitlines()))
+        lines = []
+        for event in events:
+            item = event.get("item", {})
+            if item.get("tool") == "web_fetch_exa":
+                url = item["arguments"]["urls"][0]
+                subject = url.rsplit("/", 1)[-1]
+                lines.append(f"EVIDENCE\t{url}\tAn official description of {subject} for visitors")
+        events[-2]["item"]["text"] = "\n".join(lines)
+        raw = "\n".join(map(json.dumps, events))
+        self.assertEqual(3, len(probe.native_exa_evidence(raw)))
+        for event in events:
+            item = event.get("item", {})
+            if item.get("tool") == "web_search_exa":
+                item["arguments"]["query"] = "unrelated query"
+        self.assertEqual([], probe.native_exa_evidence("\n".join(map(json.dumps, events))))
+        cookie_lines, coordinate_lines = [], []
+        for event in events:
+            item = event.get("item", {})
+            if item.get("tool") == "web_search_exa":
+                subject = item["id"].rsplit("-", 1)[-1]
+                item["arguments"]["query"] = ("alpha", "beta", "gamma")[int(subject)] + " official"
+            if item.get("tool") == "web_fetch_exa":
+                url = item["arguments"]["urls"][0]
+                subject = url.rsplit("/", 1)[-1]
+                cookie = f"We use cookies to improve your browsing experience on {subject}."
+                item["result"]["content"][0]["text"] += "\n" + cookie
+                cookie_lines.append(f"EVIDENCE\t{url}\t{cookie}")
+                coordinate_lines.append(f"EVIDENCE\t{subject}\t{url}\t{cookie}")
+        events[-2]["item"]["text"] = "\n".join(cookie_lines)
+        self.assertEqual([], probe.native_exa_evidence("\n".join(map(json.dumps, events))))
+        events[-2]["item"]["text"] = "\n".join(coordinate_lines)
+        self.assertEqual([], probe.native_exa_evidence("\n".join(map(json.dumps, events)),
+                                                        sample=["alpha", "beta", "gamma"]))
+
+    def test_native_attraction_proof_binds_stable_ids_queries_facts_and_cache(self):
+        from copy import deepcopy
+        sample = {"candidate:yosemite-falls": ("Yosemite Falls", "", ()),
+                  "candidate:detti-foss": ("Dettifoss", "", ()),
+                  "candidate:svartifoss": ("Svartifoss", "", ())}
+        events = list(map(json.loads, native_trace().splitlines()))
+        lines = []
+        for i, (subject, (name, _, _)) in enumerate(sample.items()):
+            search, fetch = events[2*i]["item"], events[2*i+1]["item"]
+            search["arguments"]["query"] = name + " official"
+            url = fetch["arguments"]["urls"][0]
+            fact = name + " has a marked walking path beside the waterfall"
+            fetch["result"]["content"][0]["text"] = f"# Title\nURL: {url}\n\n{fact}"
+            lines.append(f"EVIDENCE\t{subject}\t{url}\t{fact}")
+        events[-2]["item"]["text"] = "\n".join(lines)
+        raw = lambda values: "\n".join(map(json.dumps, values))
+        evidence = probe.native_exa_evidence(raw(events), sample=sample)
+        self.assertEqual(list(sample), [item["place_slug"] for item in evidence])
+        self.assertTrue(probe.valid_cached_evidence(evidence, distinct_hosts=True, sample=sample))
+        legacy = [{k: v for k, v in item.items() if k != "place_slug"} for item in evidence]
+        self.assertFalse(probe.valid_cached_evidence(legacy, distinct_hosts=True, sample=sample))
+        for mode in ("unknown-id", "duplicate-id", "partial-query", "unrelated-fact",
+                     "boilerplate", "legacy-shape", "combined-query", "too-little-fact", "scattered-query", "scattered-fact"):
+            with self.subTest(mode=mode):
+                modified = deepcopy(events)
+                answer = modified[-2]["item"]["text"].splitlines()
+                if mode == "unknown-id":
+                    answer[0] = answer[0].replace("candidate:yosemite-falls", "candidate:unrelated")
+                elif mode == "duplicate-id":
+                    answer[1] = answer[1].replace("candidate:detti-foss", "candidate:yosemite-falls")
+                elif mode == "partial-query":
+                    modified[0]["item"]["arguments"]["query"] = "Yosemite official"
+                elif mode == "scattered-query":
+                    modified[0]["item"]["arguments"]["query"] = "Yosemite National Park small falls official"
+                elif mode == "combined-query":
+                    modified[0]["item"]["arguments"]["query"] = "Yosemite Falls Dettifoss official"
+                elif mode == "legacy-shape":
+                    answer = ["EVIDENCE\t" + line.split("\t", 2)[2] for line in answer]
+                else:
+                    fact = {"unrelated-fact": "A nearby village has a marked walking path",
+                            "boilerplate": "Yosemite Falls privacy policy and visitor terms",
+                            "too-little-fact": "Yosemite Falls official visitor information",
+                            "scattered-fact": "Yosemite National Park has small falls beside a walking path"}[mode]
+                    fetch = modified[1]["item"]
+                    url = fetch["arguments"]["urls"][0]
+                    fetch["result"]["content"][0]["text"] = f"# Title\nURL: {url}\n\n{fact}"
+                    answer[0] = answer[0].rsplit("\t", 1)[0] + "\t" + fact
+                modified[-2]["item"]["text"] = "\n".join(answer)
+                self.assertEqual([], probe.native_exa_evidence(raw(modified), sample=sample))
+        for bad in ("A different waterfall has a marked walking path",
+                    "Yosemite National Park has small falls beside a walking path",
+                    "Yosemite Falls uses cookies on this website"):
+            modified = deepcopy(evidence)
+            modified[0]["checked_source_text"] = bad
+            self.assertFalse(probe.valid_cached_evidence(modified, distinct_hosts=True, sample=sample))
+        self.assertFalse(probe.valid_cached_evidence(
+            evidence, distinct_hosts=True,
+            sample={**sample, "candidate:yosemite-falls": ("Niagara Falls", "", ())}))
+
+        # Re-run the actual native trace with an ambiguous cross-country name.
+        qualified = {**sample, "candidate:yosemite-falls":
+                     ("Blue Falls", "United States", ("Canada",))}
+        modified = deepcopy(events)
+        modified[0]["item"]["arguments"]["query"] = "Blue Falls, United States official site"
+        url = modified[1]["item"]["arguments"]["urls"][0]
+        fact = "Blue Falls, United States, has a marked walking path"
+        modified[1]["item"]["result"]["content"][0]["text"] = f"# Title\nURL: {url}\n\n{fact}"
+        answer = modified[-2]["item"]["text"].splitlines()
+        answer[0] = answer[0].rsplit("\t", 1)[0] + "\t" + fact
+        modified[-2]["item"]["text"] = "\n".join(answer)
+        qualified_evidence = probe.native_exa_evidence(raw(modified), sample=qualified)
+        self.assertEqual(3, len(qualified_evidence))
+        for spoof in ("Blue Falls in Canada has a path across from the United States",
+                      "Blue Falls has a marked path. Another site is in the United States."):
+            wrong = deepcopy(modified)
+            wrong[1]["item"]["result"]["content"][0]["text"] = f"# Title\nURL: {url}\n\n{spoof}"
+            altered_answer = answer[:]
+            altered_answer[0] = altered_answer[0].rsplit("\t", 1)[0] + "\t" + spoof
+            wrong[-2]["item"]["text"] = "\n".join(altered_answer)
+            self.assertEqual([], probe.native_exa_evidence(raw(wrong), sample=qualified))
+            old = deepcopy(qualified_evidence)
+            old[0]["checked_source_text"] = spoof
+            self.assertFalse(probe.valid_cached_evidence(old, distinct_hosts=True, sample=qualified))
+
+    def test_ordered_full_name_and_ambiguous_country_require_real_identity(self):
+        sample = {"candidate:royal-botanical-garden": ("Royal Botanical Garden", "", ()),
+                  "candidate:blue-falls": ("Blue Falls", "United States", ("Canada",)),
+                  "candidate:detti-foss": ("Dettifoss", "", ())}
+        self.assertFalse(probe.subject_query_ok(sample, "candidate:royal-botanical-garden",
+            "Royal Palace and Botanical Garden official"))
+        self.assertFalse(probe.subject_fact_ok(sample, "candidate:royal-botanical-garden",
+            "The Royal Palace stands beside a Botanical Garden with exotic trees"))
+        self.assertTrue(probe.subject_fact_ok(sample, "candidate:royal-botanical-garden",
+            "The Royal Botanical Garden contains exotic trees"))
+        self.assertTrue(probe.subject_fact_ok(sample, "candidate:blue-falls",
+            "Blue Falls, United States, has a marked walking path."))
+        self.assertFalse(probe.subject_fact_ok(sample, "candidate:blue-falls",
+            "Blue Falls has a marked path. Another site is in the United States."))
+        self.assertFalse(probe.subject_fact_ok(sample, "candidate:blue-falls",
+            "Blue Falls in Canada has a marked path across from the United States"))
+        # Preserve the pre-existing coordinate proof token-subset semantics.
+        self.assertTrue(probe.subject_query_ok(["royal-garden"], "royal-garden",
+            "Royal Palace and Botanical Garden official"))
+
+    def test_cache_lock_is_bounded_and_can_resume_after_release(self):
+        import tempfile
+        import time
+        with tempfile.TemporaryDirectory() as tmp:
+            lock = Path(tmp) / "probe.lock"
+            with lock.open("w") as first, lock.open("w") as second:
+                self.assertTrue(probe.acquire_cache_lock(first, 0))
+                start = time.monotonic()
+                self.assertFalse(probe.acquire_cache_lock(second, 0.05))
+                self.assertLess(time.monotonic() - start, 1)
+                probe.fcntl.flock(first, probe.fcntl.LOCK_UN)
+                self.assertTrue(probe.acquire_cache_lock(second, 0))
+
     def test_positive_cache_revalidates_schema_source_dates_and_subject(self):
         from copy import deepcopy
         import datetime
@@ -218,6 +431,82 @@ class ResearchPreflightTest(unittest.TestCase):
         ledger.parent.mkdir(parents=True)
         ledger.write_text(json.dumps({"records": records}))
         return records
+
+    def test_attraction_probe_supplies_only_bounded_in_batch_names(self):
+        import tempfile
+        packet = "**PLANNED** · Med · Lanes: data/ratings/attractions-32\n"
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            data = root / "docs/research/top-1000"
+            (data / "ratings").mkdir(parents=True)
+            manifest = data / "ratings/manifest.tsv"
+            manifest.write_text("attractions-31\tcandidate:0\n" + "".join(
+                f"attractions-32\tcandidate:{i}\n" for i in range(1, 106)))
+            shortlist = data / "shortlist.tsv"
+            shortlist.write_text("".join(
+                f"{i}\tPark {i}\tUSA\tpeak\thttps://example.org/{i}\n" for i in range(106)))
+            sample = probe.attraction_context(packet, root)
+            context = probe.attraction_prompt(sample)
+            self.assertEqual(len(sample), 100)
+            self.assertEqual(("Park 100", "", ()), sample["candidate:100"])
+            self.assertNotIn("candidate:0", sample)
+            self.assertNotIn("candidate:101", sample)
+            self.assertNotIn("https", context)
+            self.assertIn('"candidate:100": ["Park 100"]', context)
+            self.assertIsNone(probe.attraction_context("Other research", root))
+            shortlist.write_text("1\tPeak\tUSA\n2\tPeak\tUSA\n3\tPark\tUSA\n4\thttps://example.org\tUSA\n")
+            with self.assertRaises(ValueError):
+                probe.attraction_context(packet, root)
+
+    def test_attraction_subject_country_qualification_and_duplicate_policy(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            data = root / "docs/research/top-1000"
+            (data / "ratings").mkdir(parents=True)
+            keys = ("north-falls", "south-falls", "other-falls", "garden", "bridge", "coast")
+            (data / "ratings/manifest.tsv").write_text("".join(
+                f"attractions-32\tcandidate:{key}\n" for key in keys))
+            (data / "shortlist.tsv").write_text(
+                "north-falls\tBlue Falls\tUSA\n"
+                "south-falls\tBlue Falls\tCAN\n"
+                "other-falls\tBlue Falls\tCAN\n"
+                "garden\tRoyal Garden\tUSA\nbridge\tStone Bridge\tCAN\n"
+                "coast\tCoastal Cove\tCAN\n")
+            country = root / "composeApp/src/commonMain/composeResources/files/country/choices.tsv"
+            country.parent.mkdir(parents=True)
+            country.write_text("USA\tUS\tUSD\tzone\t1\t1\tA\tUnited States\n"
+                               "CAN\tCA\tCAD\tzone\t1\t1\tA\tCanada\n")
+            sample = probe.attraction_sample("attractions-32", root)
+            self.assertEqual(("Blue Falls", "United States", ("Canada",)), sample["candidate:north-falls"])
+            self.assertNotIn("candidate:south-falls", sample)
+            self.assertNotIn("candidate:other-falls", sample)
+            self.assertEqual(("Royal Garden", "", ()), sample["candidate:garden"])
+            self.assertFalse(probe.subject_fact_ok(sample, "candidate:north-falls",
+                "Blue Falls has a paved viewing path in Canada"))
+            self.assertTrue(probe.subject_fact_ok(sample, "candidate:north-falls",
+                "Blue Falls has a paved viewing path in the United States"))
+            for spoof in (
+                "Blue Falls in Canada has a paved path. The United States has other parks.",
+                "Blue Falls has a paved path; other sites are in the United States.",
+                "Blue Falls in Canada has a path while the United States has other falls.",
+                "Blue Falls in the United States has a path, unlike Canada.",
+            ):
+                self.assertFalse(probe.subject_fact_ok(sample, "candidate:north-falls", spoof))
+                self.assertFalse(probe.subject_query_ok(sample, "candidate:north-falls", spoof))
+            self.assertTrue(probe.subject_query_ok(sample, "candidate:north-falls",
+                "Blue Falls, United States official site"))
+            self.assertEqual(sample, probe.attraction_context(
+                "**PLANNED** · Med · Lanes: research/a, data/ratings/attractions-32 · P1", root))
+            with self.assertRaises(ValueError):
+                probe.attraction_batch(["data/ratings/attractions-32", "data/ratings/attractions-33"])
+            # A transboundary homonym overlaps both single-country candidates.
+            with (data / "ratings/manifest.tsv").open("a") as out:
+                out.write("attractions-32\tcandidate:border-falls\n")
+            with (data / "shortlist.tsv").open("a") as out:
+                out.write("border-falls\tBlue Falls\tUSA|CAN\n")
+            ambiguous = probe.attraction_sample("attractions-32", root)
+            self.assertEqual({"candidate:garden", "candidate:bridge", "candidate:coast"}, set(ambiguous))
 
     def test_coordinate_samples_are_bounded_and_contain_only_public_slugs(self):
         import tempfile
@@ -308,6 +597,11 @@ class ResearchPreflightTest(unittest.TestCase):
         self.assertEqual("provider_transport", probe.probe_failure("", "ECONNRESET", 1))
         self.assertEqual("provider_transport", probe.probe_failure(
             json.dumps({"type": "error", "error": {"message": "Timed out waiting for response data"}}), "", 1))
+        for detail, expected in (("deadline exceeded", "tool_timeout"), ("permission denied", "tool_permission"),
+                                 ("source unavailable", "source_access")):
+            event = {"type": "item.completed", "item": {"type": "mcp_tool_call", "server": probe.NATIVE_EXA_SERVER,
+                     "tool": "web_fetch_exa", "status": "failed", "error": detail}}
+            self.assertEqual(expected, probe.probe_failure(json.dumps(event), "", 0, native=True))
         self.assertEqual("insufficient_evidence", probe.probe_failure("", "", 0))
         self.assertEqual("provider_error", probe.probe_failure("", "secret raw text", 1))
         self.assertEqual("native_cli_configuration", probe.probe_failure(
@@ -333,6 +627,7 @@ class ResearchPreflightTest(unittest.TestCase):
                 "p=Path(sys.argv[1]); n=int(p.read_text()) if p.exists() else 0\n"
                 "p.write_text(str(n+1))\n"
                 "if n == 0: print('ECONNRESET', file=sys.stderr); sys.exit(1)\n"
+                "if os.environ.get('FAIL_PROBE'): print('{}'); sys.exit(0)\n"
                 "print(" + repr(trace()) + ")\n"
             )
             env = dict(isolated_tripventory_env(), TRIPVENTORY_RESEARCH_CACHE_DIR=str(root / "cache"),
@@ -347,6 +642,8 @@ class ResearchPreflightTest(unittest.TestCase):
             self.assertEqual("2", count.read_text())
             self.assertIn("cache", run("second").stderr)
             self.assertEqual("2", count.read_text())
+            run("resume-positive", TRIPVENTORY_RESEARCH_RETRY_NEGATIVE="1")
+            self.assertEqual("2", count.read_text())
             run("other-effort", "gemini-helium#high")
             self.assertEqual("3", count.read_text())
             run("other-revision", TRIPVENTORY_RESEARCH_CACHE_REVISION="b" * 40)
@@ -354,6 +651,18 @@ class ResearchPreflightTest(unittest.TestCase):
             packet.write_text("### TV-28 - Other research")
             run("other-packet")
             self.assertEqual("5", count.read_text())
+            negative_env = dict(env, TRIPVENTORY_RESEARCH_CACHE_REVISION="c" * 40, FAIL_PROBE="1")
+            def failed(name):
+                return subprocess.run([sys.executable, probe.__file__, str(packet),
+                    str(root / name), sys.executable, str(fake), str(count), "--model", "gemini-helium#medium"],
+                    env=negative_env, capture_output=True, text=True)
+            self.assertEqual(1, failed("negative").returncode)
+            self.assertEqual("6", count.read_text())
+            self.assertRegex(failed("negative-cached").stderr, r"cache, bez nowej próby\. Wynik wygaśnie za [0-9]+ s")
+            self.assertEqual("6", count.read_text())
+            run("retry-negative", TRIPVENTORY_RESEARCH_CACHE_REVISION="c" * 40,
+                TRIPVENTORY_RESEARCH_RETRY_NEGATIVE="1")
+            self.assertEqual("7", count.read_text())
 
     def test_exact_discovery_open_and_source_text(self):
         self.assertEqual(3, len(probe.evidence_from_events(trace())))

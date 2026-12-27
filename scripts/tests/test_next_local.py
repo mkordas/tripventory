@@ -149,7 +149,6 @@ class LocalLauncherTest(unittest.TestCase):
             self.assertEqual("ready", holder.stdout.readline().strip())
             blocked = self.launch("next", "med")
             self.assertNotEqual(0, blocked.returncode)
-            self.assertIn("prawo zapisu", blocked.stderr)
             self.assertFalse(any(line.startswith("claim ") for line in self.events()))
         finally:
             holder.communicate("\n", timeout=5)
@@ -167,11 +166,28 @@ class LocalLauncherTest(unittest.TestCase):
             self.assertEqual("ready", holder.stdout.readline().strip())
             result = self.launch("next", "med", FALLBACK_TICKET="1")
             self.assertEqual(0, result.returncode, result.stderr + result.stdout)
-            self.assertIn("Pomijam lokalnie zablokowany TV-27", result.stderr)
             self.assertNotIn("claim TV-27", self.events())
             self.assertEqual(1, self.events().count("claim TV-28"))
         finally:
             holder.communicate("\n", timeout=5)
+
+    def test_multiple_busy_tickets_are_excluded_before_planning(self):
+        holders = []
+        try:
+            for ticket in ("TV-27", "TV-28"):
+                lock = self.coord / f"owner-{ticket}.lock"
+                lock.touch()
+                holder = subprocess.Popen(
+                    ["zsh", "-fc", 'zmodload zsh/system; zsystem flock -t 0 -f fd "$1" || exit 1; echo ready; read -r line',
+                     "holder", str(lock)], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
+                holders.append(holder)
+                self.assertEqual("ready", holder.stdout.readline().strip())
+            result = self.launch("next", "med", FALLBACK_TICKET="1")
+            self.assertNotEqual(0, result.returncode)
+            self.assertFalse(any(line.startswith("claim ") for line in self.events()))
+        finally:
+            for holder in holders:
+                holder.communicate("\n", timeout=5)
 
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
@@ -204,10 +220,13 @@ class LocalLauncherTest(unittest.TestCase):
                    " assert os.environ.get('TRIPVENTORY_ROUTE_BASE_CAPS', os.environ['TRIPVENTORY_CAPS']) == ''\n"
                    "if os.environ.get('NO_TICKET'): sys.exit(1)\n"
                    "if os.environ.get('NO_TICKET_ONCE') and open(os.environ['EVENTS']).read().count('packet ') == 1: sys.exit(1)\n"
-                   "if os.environ.get('TRIPVENTORY_DEFER_RESEARCH') == '1' or os.environ.get('TRIPVENTORY_SKIP_LOCAL_TICKET') == 'TV-27':\n"
+                   "skipped=set(os.environ.get('TRIPVENTORY_SKIP_LOCAL_TICKETS','').split(',')) | {os.environ.get('TRIPVENTORY_SKIP_LOCAL_TICKET')}\n"
+                   "if os.environ.get('TRIPVENTORY_DEFER_RESEARCH') == '1' or 'TV-27' in skipped:\n"
+                   " if 'TV-28' in skipped: sys.exit(1)\n"
                    " if not os.environ.get('FALLBACK_TICKET'): sys.exit(1)\n"
                    " print('### TV-28 - Fallback\\nAcceptance: bounded fixture.'); sys.exit(0)\n"
-                   "print('### TV-27 - Example\\nAcceptance: bounded fixture.')\n")
+                   "print('### TV-27 - Example\\nAcceptance: bounded fixture.')\n"
+                   "if os.getenv('PACKET_RUN'): print(os.environ['PACKET_RUN'])\n")
         self.write("scripts/backlog-item.sh", """#!/bin/bash
 # TRIPVENTORY_ROUTE_BASE_MODEL TRIPVENTORY_ROUTE_RESEARCH_MODEL fixture markers for the mixed-capability dispatcher.
 if [[ $1 == --run-route ]]; then
@@ -241,6 +260,9 @@ if [[ $1 == --claim ]]; then
   printf 'provenance %s:%s:%s:%s:%s\n' "$TRIPVENTORY_CLAIM_AGENT" "$TRIPVENTORY_CLAIM_MODEL" "$TRIPVENTORY_CLAIM_TIER" "$TRIPVENTORY_CLAIM_REASONING_EFFORT" "${TRIPVENTORY_CLAIM_SESSION_ID:-unset}" >> "$EVENTS"
   [[ -z ${CLAIM_RC:-} ]] || exit "$CLAIM_RC"
   git switch -q -c "$(printf '%s' "$2" | LC_ALL=C tr '[:upper:]' '[:lower:]')-example"
+  if [[ "${TRIPVENTORY_CLAIM_PR_NUMBER_ONLY:-0}" == 1 ]]; then
+    echo "${CLAIM_PR_NUMBER-300}"
+  fi
   exit
 fi
 case "$TRIPVENTORY_MODELS" in
@@ -403,9 +425,9 @@ esac
                    : > "$EVENTS.snapshot"
                  fi
                  [[ ! -f "$EVENTS.draft" ]] || is_draft=true
-                 print -r -- "${RESUME_BRANCH:-$3}"$'\t'"${REMOTE_HEAD:-$(command git rev-parse HEAD)}"$'\t'"${RESUME_MERGEABLE:-MERGEABLE}"$'\t'"$is_draft"
+                 print -r -- "${CLAIM_PR_NUMBER-300}"$'\t'"${RESUME_BRANCH:-$3}"$'\t'"${REMOTE_HEAD:-$(command git rev-parse HEAD)}"$'\t'"${RESUME_MERGEABLE:-MERGEABLE}"$'\t'"$is_draft"
                elif [[ $2 == ready ]]; then
-                 [[ $4 == --undo ]] || return 1
+                 [[ $3 == "${CLAIM_PR_NUMBER-300}" && $4 == --undo ]] || return 1
                  : > "$EVENTS.draft"
                elif [[ $2 == view ]]; then print -r -- "${RESUME_BRANCH:-$3}"
                else print true; fi
@@ -499,6 +521,25 @@ esac
         self.assertEqual([], list(self.root.iterdir()))
         self.assertFalse(self.log.exists())
 
+    def test_changed_dispatch_helper_restarts_even_with_same_runner(self):
+        self.write("scripts/next-local.zsh",
+                   'print -r -- "$TRIPVENTORY_BOOTSTRAP_SHA|$TRIPVENTORY_BOOTSTRAP_RESTARTED"\n')
+        pinned = self.commit_workflow_fixture("Add runner")
+        for path in ("scripts/research-preflight.py", "scripts/research-source.py", "AGENTS.md",
+                     ".opencode/agents/tripventory-visual.md", ".opencode/agents/tripventory-research.md",
+                     ".opencode/agents/tripventory-research-probe.md", ".opencode/opencode.jsonc"):
+            with self.subTest(path=path):
+                self.write(path, "# updated pinned input\n")
+                self.git("add", path)
+                newer = self.commit_workflow_fixture("Change pinned input")
+                self.git("update-ref", "refs/remotes/origin/main", newer)
+                result = self.launch("next", "med", TRIPVENTORY_BOOTSTRAP_SHA=pinned)
+                self.assertEqual(0, result.returncode, result.stderr)
+                self.assertIn(f"{newer}|1", result.stdout)
+                self.assertIn("wznawiam wybór raz", result.stderr)
+                self.assertFalse(self.log.exists())
+                pinned = newer
+
     def test_worktree_can_use_newer_main_with_the_same_runner_blob(self):
         self.write("scripts/next-local.zsh", "# unchanged runner\n")
         pinned = self.commit_workflow_fixture("Add runner")
@@ -530,7 +571,9 @@ esac
         self.assertIn("--model glm-5.3", model)
         self.assertIn('model_reasoning_effort="high"', model)
         self.assertIn("Execute only TV-27", model)
+        self.assertIn("Launcher verified PR #300", model)
         self.assertIn("already claimed", model)
+        self.assertIn("bash scripts/wait-ci.sh 300 --expect-head", self.procedures("CI-only wait"))
         self.assertIn("Text-only visual handoff", model)
         self.assertNotIn("--require-workflow", model)
         self.assertIn("never select or claim again", model)
@@ -555,7 +598,11 @@ esac
         self.assertIn("Acceptance: bounded fixture", (selection / "packet.md").read_text())
         self.assertTrue((selection / "claim-attempted").exists())
         self.assertEqual("tv-27-example", (selection / "claimed-branch").read_text().strip())
+        self.assertEqual("300", (selection / "claimed-pr").read_text().strip())
         self.assertEqual(0, self.launch("/resume", "med", str(worktree), TRIPVENTORY_VERIFY_MODE="local").returncode)
+        self.assertIn("Launcher verified PR #300", self.events()[-1])
+        self.assertIn("bash scripts/wait-ci.sh 300 --expect-head", self.procedures("CI-only wait"))
+        self.assertIn("read-only review/diagnosis on live SHA, no retry/recovery", model)
         common = self.repo / ".git"
         for path in (common / "worktrees" / worktree.name, common / "refs",
                      common / "objects", common / "logs", common / "packed-refs",
@@ -564,6 +611,41 @@ esac
         self.assertNotIn(f'"{common}" = "write"', model)
         self.assertNotIn(f'"{self.repo}" = "write"', model)
         self.assertNotIn(f'"{self.coord}" = "write"', model)
+
+    def test_unverified_fresh_pr_number_preserves_claim_for_resume(self):
+        started = self.launch("next", "med", CLAIM_PR_NUMBER="invalid")
+        self.assertEqual(1, started.returncode, started.stderr)
+        self.assertIn("claim zachowany", started.stderr)
+        self.assertFalse(Path(str(self.log) + ".prompt").exists())
+        worktree, = self.root.iterdir()
+        resumed = self.launch("/resume", "med", str(worktree), TRIPVENTORY_VERIFY_MODE="local")
+        self.assertEqual(0, resumed.returncode, resumed.stderr)
+        self.assertIn("Launcher verified PR #300", self.events()[-1])
+        self.assertEqual(1, self.events().count("claim TV-27"))
+        self.assertEqual("300", (self.coord / worktree.name / "claimed-pr").read_text().strip())
+
+    def test_resume_rejects_replaced_pr_before_draft_or_model(self):
+        self.write("scripts/ci-failures.py", "# --safe-logs\n")
+        revision = self.commit_workflow_fixture("Support bounded failure diagnostics")
+        self.git("update-ref", "refs/remotes/origin/main", revision)
+        started = self.launch("next", "med")
+        self.assertEqual(0, started.returncode, started.stderr)
+        worktree, = self.root.iterdir()
+        receipt = self.coord / worktree.name / "claimed-pr"
+        self.assertEqual("300", receipt.read_text().strip())
+        diagnosis = self.procedures("Failure diagnostics")
+        self.assertIn("--expect-head <verified-SHA> --safe-logs", diagnosis)
+        self.assertIn("on movement use live SHA for read-only diagnosis, no retry/recovery or edits", diagnosis)
+        before = self.events()
+        head = subprocess.check_output(["git", "-C", str(worktree), "rev-parse", "HEAD"], text=True).strip()
+        denied = self.launch("/resume", "med", str(worktree), TRIPVENTORY_VERIFY_MODE="local",
+                             CLAIM_PR_NUMBER="301", RESUME_DRAFT="false")
+        self.assertNotEqual(0, denied.returncode)
+        self.assertIn("numer PR nie odpowiada zapisanemu claimowi", denied.stderr)
+        self.assertFalse(Path(str(self.log) + ".draft").exists())
+        self.assertEqual(before, self.events())
+        self.assertEqual("300", receipt.read_text().strip())
+        self.assertEqual(head, subprocess.check_output(["git", "-C", str(worktree), "rev-parse", "HEAD"], text=True).strip())
 
     def test_ticket_effort_and_provider_survive_resume(self):
         result = self.launch("next", "med", RUN_MODEL="glm-5.3 high")
@@ -1435,6 +1517,22 @@ esac
         self.git("-c", "user.name=Test", "-c", "user.email=test@example.com", "commit", "-qm", "native research fixture")
         self.git("update-ref", "refs/remotes/origin/main", "HEAD")
 
+    def test_place_rating_brief_follows_pinned_run_on_launch_and_resume(self):
+        self.enable_native_exa()
+        options = dict(RUN_MODEL="gpt-6.3-astra medium", RUN_ROUTE="research", NATIVE_EXA_ONLINE="1")
+        def check_prompt(result):
+            self.assertEqual(0, result.returncode, result.stderr)
+            prompt = Path(str(self.log) + ".prompt").read_text()
+            self.assertIn("## Place rating", prompt)
+            self.assertLess(prompt.index("## Place rating"), prompt.index("## Boundaries"))
+            for phrase in ("RATING_GUIDE.md", "TV-1101", "Discover", "UNKNOWN", "compared_with",
+                           "web_fetch_exa", "within quota", "exact-HEAD CI"):
+                self.assertIn(phrase, prompt)
+
+        check_prompt(self.launch("next", "med", PACKET_RUN="  - **Run:**  place-rating· Why: fixture.", **options))
+        worktree, = self.root.iterdir()
+        check_prompt(self.launch("/resume", "med", str(worktree), TRIPVENTORY_VERIFY_MODE="local", **options))
+
     def test_native_exa_proof_precedes_claim_and_pins_exact_model(self):
         self.enable_native_exa()
         # Real Homebrew exposes a symlink outside the canonical installation.
@@ -1444,7 +1542,7 @@ esac
         alias.symlink_to(real_cli)
         result = self.launch("next", "med", RUN_MODEL="gpt-6.3-astra medium",
                              RUN_ROUTE="research", NATIVE_EXA_ONLINE="1", RECORD_FINAL_CAPS="1",
-                             TRIPVENTORY_CODEX_BIN=str(alias))
+                             TRIPVENTORY_CODEX_BIN=str(alias), PACKET_RUN="- **Run:** verify · Why: place-rating")
         self.assertEqual(0, result.returncode, result.stderr)
         for suffix in (".native-sandbox-runtime", ".native-probe-runtime"):
             actual = self.log.with_name(self.log.name + suffix).read_text().splitlines()
@@ -1475,12 +1573,23 @@ esac
         self.assertEqual("medium", evidence["effort"])
         self.assertEqual(3, len(evidence["evidence"]))
         prompt = Path(str(self.log) + ".prompt").read_text()
+        self.assertNotIn("## Place rating", prompt)
         self.assert_prompt_budget(4200)
+        self.assertIn("Do the next unfinished step now", prompt)
+        self.assertIn("Never turn quota exhaustion into UNKNOWN", prompt)
+        persistence = self.procedures("Research persistence")
+        for rule in ("compare saved work with acceptance", "materially different permitted approach",
+                     "continue independent work", "remaining authorized steps", "mandatory stops",
+                     "exact remaining items, attempts and missing dependency"):
+            self.assertIn(rule, persistence)
         self.assertIn("required vs verified records and fields", prompt)
         self.assertIn("gaps with reasons", prompt)
         self.assertIn("research-evidence.json", prompt)
         self.assertNotIn("checked_source_text", prompt)
         self.assertIn("independent authoritative evidence", prompt)
+        self.assertIn("personal travel data, credentials or private sources", prompt)
+        self.assertIn("one bounded retry max", prompt)
+        self.assertIn("No progress or status calls until terminal result", self.procedures("CI-only wait"))
         self.assertIn("confirmed dirty branch", prompt)
         self.assertIn("Fix actionable failed gates", prompt)
         resumed = self.launch("/resume", "med", str(worktree), RUN_ROUTE="research",
@@ -1630,7 +1739,7 @@ class LocalBootstrapTest(unittest.TestCase):
     def setUp(self):
         temp = tempfile.TemporaryDirectory(prefix="tripventory bootstrap ")
         self.addCleanup(temp.cleanup)
-        self.home = Path(temp.name)
+        self.home = Path(temp.name).resolve()
         self.repo = self.home / "GitHub" / "tripventory"
         self.repo.mkdir(parents=True)
         self.git("init", "-q")

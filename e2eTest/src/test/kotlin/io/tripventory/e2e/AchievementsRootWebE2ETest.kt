@@ -1,7 +1,5 @@
 package io.tripventory.e2e
 
-import com.google.gson.JsonArray
-import com.google.gson.JsonObject
 import com.microsoft.playwright.Locator
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -19,6 +17,11 @@ class AchievementsRootWebE2ETest : WebE2ESupport() {
         val blockedTrophies = blockStandaloneTrophyArtwork()
         openLoadedAchievements()
         captureEvidence("achievements-phone")
+        page.locator("#global-quick-capture").tapComposeInMainList()
+        val sheet = page.locator("#quick-capture-sheet")
+        assertThat(sheet).isVisible()
+        sheet.locator("#quick-capture-close").tapCompose(bottomInset = 0.0, minimumStableMillis = 350L)
+        assertThat(sheet).hasCount(0)
         verifyAirlineCabinet(touch = true)
         captureEvidence("achievements-airlines-phone", stable = true)
         verifyTravelPatternCabinet(touch = true)
@@ -61,6 +64,10 @@ class AchievementsRootWebE2ETest : WebE2ESupport() {
             flights.tapComposeInMainList()
         } else flights.clickComposeInMainList()
         assertThat(flights).hasAttribute("aria-selected", "true")
+        val toggle = cabinet.locator("#cabinet-filters-toggle")
+        if (touch) toggle.tapComposeInMainList() else toggle.clickComposeInMainList()
+        assertThat(flights).hasCount(0)
+        assertThat(cabinet.locator("#cabinet-clear")).isVisible()
         val family = cabinet.locator("#trophy-family-continental_weave")
         val card = family.locator("[id^='trophy-continental_weave-']").first()
         val nav = if (touch) checkNotNull(page.locator("#navigation-achievements").boundingBox()) else null
@@ -79,6 +86,12 @@ class AchievementsRootWebE2ETest : WebE2ESupport() {
 
     private fun verifyAircraftCabinet(touch: Boolean, capture50: () -> Unit, capture5: () -> Unit, captureDetail50: () -> Unit) {
         val cabinet = page.locator("#trophy-cabinet")
+        val clear = cabinet.locator("#cabinet-clear")
+        if (touch) clear.tapComposeInMainList() else clear.clickComposeInMainList()
+        assertThat(clear).hasCount(0)
+        val toggle = cabinet.locator("#cabinet-filters-toggle")
+        if (touch) toggle.tapComposeInMainList() else toggle.clickComposeInMainList()
+        assertThat(cabinet.locator("#cabinet-domain-all")).hasAttribute("aria-selected", "true")
         val aircraft = cabinet.locator("#cabinet-domain-aircraft")
         cabinet.locator("#cabinet-filter-all").scrollComposeInMainList()
         if (touch) {
@@ -161,44 +174,19 @@ class AchievementsRootWebE2ETest : WebE2ESupport() {
         assertThat(airlineDomain).hasAttribute("aria-selected", "true")
     }
 
-    /** The domain chips form a horizontal Compose scroller, not the vertical main list. */
+    /** All domains must wrap within the phone. No sideways gesture to uncover a clipped target. */
     private fun revealDomainOnPhone(target: Locator) {
-        val width = requireNotNull(page.viewportSize()).width.toDouble()
-        val devtools = context.newCDPSession(page)
-        try {
-            repeat(4) {
-                val box = requireNotNull(target.boundingBox())
-                if (box.x >= 0.0 && box.x + box.width <= width) return
-                val y = box.y + box.height / 2.0
-                val from = if (box.x < 0.0) width * 0.15 else width * 0.85
-                val to = width - from
-                fun dispatch(type: String, x: Double? = null) {
-                    devtools.send("Input.dispatchTouchEvent", JsonObject().apply {
-                        addProperty("type", type)
-                        add("touchPoints", JsonArray().apply {
-                            if (x != null) add(JsonObject().apply {
-                                addProperty("x", x)
-                                addProperty("y", y)
-                            })
-                        })
-                    })
-                }
-                dispatch("touchStart", from)
-                try {
-                    for (step in 1..8) {
-                        dispatch("touchMove", from + (to - from) * step / 8.0)
-                        page.evaluate("() => new Promise(requestAnimationFrame)")
-                    }
-                } finally {
-                    dispatch("touchEnd")
-                }
-                page.waitForCondition { target.boundingBox()?.let { kotlin.math.abs(it.x - box.x) > 1.0 } == true }
-                page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+        target.scrollComposeInMainList(minimumStableMillis = 350L)
+        val list = checkNotNull(page.locator("#main-scroll-list").boundingBox())
+        val nav = checkNotNull(page.locator("#navigation-achievements").boundingBox())
+        val box = checkNotNull(target.boundingBox())
+        check(box.y >= list.y && box.y + box.height <= nav.y) { "Selected filter is obscured" }
+        val domains = page.locator("[id^='cabinet-domain-']")
+        for (index in 0 until domains.count()) {
+            val bounds = checkNotNull(domains.nth(index).boundingBox())
+            check(bounds.x >= list.x && bounds.x + bounds.width <= list.x + list.width) {
+                "Domain filter $index is clipped horizontally"
             }
-            val box = requireNotNull(target.boundingBox())
-            check(box.x >= 0.0 && box.x + box.width <= width) { "Airline domain was never revealed by the horizontal touch gesture" }
-        } finally {
-            devtools.detach()
         }
     }
 
@@ -210,6 +198,9 @@ class AchievementsRootWebE2ETest : WebE2ESupport() {
         check(response.ok()) { "Achievements API returned HTTP ${response.status()}" }
         val root = page.locator("#achievements-page")
         root.locator("#achievements-tp").waitFor()
+        assertThat(page.locator("#global-header #global-quick-capture")).hasCount(1)
+        assertThat(page.locator("#global-quick-capture")).hasCount(1)
+        assertThat(page.locator("#global-action-dock")).hasCount(0)
         val wrapped = root.locator("#wrapped-open")
         assertThat(wrapped).isVisible()
         assertThat(wrapped).hasText("Travel Wrapped")

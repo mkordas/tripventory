@@ -35,31 +35,36 @@ internal fun CardDetailsDisclosure(
     identity: String,
     tag: String,
     label: String = LocalUiStrings.current.text(UiTextSightAchievements.DETAILS),
+    leading: (@Composable () -> Unit)? = null,
     content: @Composable () -> Unit
 ) {
     val strings = LocalUiStrings.current
     val triggerFocus = remember(identity) { FocusRequester() }
     var expanded by remember(identity) { mutableStateOf(false) }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        TextButton(
-            onClick = {
-                // The trigger remains mounted. Keep actual Compose focus here, including when
-                // activation came through a pointer or an accessibility action instead of a key.
-                // This also moves focus out of a descendant before its subtree is removed.
-                triggerFocus.requestFocus()
-                expanded = !expanded
-            },
-            contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp),
-            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).focusRequester(triggerFocus).testTag(tag).semantics {
-                stateDescription = strings.text(if (expanded) UiTextWorld.OVERVIEW_FLAGS_SHOW_LESS else UiTextEntity.SET_SHOW_MORE)
-            }
-        ) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(label, modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelLarge)
-                Icon(
-                    if (expanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
-                    contentDescription = null, modifier = Modifier.size(20.dp)
-                )
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            if (leading != null) Column(Modifier.weight(1f)) { leading() }
+            TextButton(
+                onClick = {
+                    // The trigger remains mounted. Keep actual Compose focus here, including when
+                    // activation came through a pointer or an accessibility action instead of a key.
+                    // This also moves focus out of a descendant before its subtree is removed.
+                    triggerFocus.requestFocus()
+                    expanded = !expanded
+                },
+                contentPadding = PaddingValues(horizontal = 4.dp, vertical = 0.dp),
+                modifier = (if (leading == null) Modifier.fillMaxWidth().heightIn(min = 48.dp) else Modifier.size(48.dp))
+                    .focusRequester(triggerFocus).testTag(tag).semantics {
+                        stateDescription = strings.text(if (expanded) UiTextWorld.OVERVIEW_FLAGS_SHOW_LESS else UiTextEntity.SET_SHOW_MORE)
+                    }
+            ) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
+                    if (leading == null) Text(label, modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelLarge)
+                    Icon(
+                        if (expanded) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
+                        contentDescription = if (leading != null) label else null, modifier = Modifier.size(20.dp)
+                    )
+                }
             }
         }
         if (expanded) Column(

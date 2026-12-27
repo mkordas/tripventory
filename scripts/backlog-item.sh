@@ -80,6 +80,10 @@ if [ "${1:-}" = "--recover-closed" ]; then
 fi
 
 if [ "${1:-}" = "--claim" ] || [ "${1:-}" = "--claim-direct" ]; then
+  # The pinned launcher consumes only the verified number on stdout.
+  if [ "${TRIPVENTORY_CLAIM_PR_NUMBER_ONLY:-0}" = 1 ]; then
+    exec 3>&1 1>&2
+  fi
   tid="${2:-}"
   case "$tid" in TV-[0-9]*) ;; *) echo "Usage: backlog-item.sh $1 TV-xxx [branch]" >&2; exit 2 ;; esac
   # Direct and pinned claims alike: a malformed capability or model declaration stops before any Git work.
@@ -217,6 +221,9 @@ $metadata" --jq .html_url)"; then
   printf 'Draft created for %s: %s\n' "$tid" "$url"
   echo "Claimed $tid on branch $branch (draft PR open). Continue with the shared next workflow."
   printf 'Publish the implementation: git push origin HEAD:refs/heads/%s\n' "$branch"
+  if [ "${TRIPVENTORY_CLAIM_PR_NUMBER_ONLY:-0}" = 1 ]; then
+    printf '%s\n' "$number" >&3
+  fi
   exit 0
 fi
 
@@ -919,6 +926,9 @@ def native_exa_proof_ok(it, model, effort):
                       and isinstance(e.get("place_slug"), str)
                       and re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", e["place_slug"])
                       and bounds[0] <= e["place_slug"][0] <= bounds[1]}
+        else:
+            batch = verifier["attraction_batch"](it["lanes"])
+            sample = verifier["attraction_sample"](batch, root)
         return verifier["valid_cached_evidence"](evidence, distinct_hosts=airport_work,
               sample=sample, max_age_days=None)
     except (OSError, ValueError, TypeError, KeyError, AttributeError, ImportError):
@@ -1326,6 +1336,7 @@ def dispatchable_items(tier=""):
             if lanes_available(it["lanes"], busy_lanes)
             and profile_ok(it) and caps_ok(it) and model_ok(it)
             and it["id"] != os.environ.get("TRIPVENTORY_SKIP_LOCAL_TICKET")
+            and it["id"] not in set(filter(None, os.environ.get("TRIPVENTORY_SKIP_LOCAL_TICKETS", "").split(",")))
             and not (os.environ.get("TRIPVENTORY_DEFER_RESEARCH") == "1"
                      and "web-research" in effective_needs(it))]
 
@@ -1385,7 +1396,7 @@ def explain_tier(tier, output=sys.stderr, compact=False):
             reasons.append("verification only (see --verification)")
         if tid in unreviewed:
             reasons.append("review prior acceptance before dispatch; missing PR, head or remaining scope")
-        if tid == os.environ.get("TRIPVENTORY_SKIP_LOCAL_TICKET"):
+        if tid == os.environ.get("TRIPVENTORY_SKIP_LOCAL_TICKET") or tid in os.environ.get("TRIPVENTORY_SKIP_LOCAL_TICKETS", "").split(","):
             reasons.append("local owner lock unavailable in this invocation")
         if tid in claimed_ids:
             reasons.append("already claimed: " + ticket_ref(tid))

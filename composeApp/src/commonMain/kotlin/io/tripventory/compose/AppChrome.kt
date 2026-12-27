@@ -2,17 +2,26 @@ package io.tripventory.compose
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Place
+import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
@@ -22,7 +31,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.tripventory.shared.domain.AppRoute
 
@@ -50,7 +62,7 @@ internal fun AppRoute.destination(): AppDestination = when (this) {
     AppRoute.RoadTrips, AppRoute.Logbook, is AppRoute.RoadTripDetail, is AppRoute.JourneyDetail -> AppDestination.ROAD_TRIPS
     is AppRoute.Explore, is AppRoute.StampAlbum, is AppRoute.EntityCard, is AppRoute.CountryProfile -> AppDestination.EXPLORE
     AppRoute.Achievements, is AppRoute.WrappedJourney, AppRoute.WrappedWorldmark -> AppDestination.ACHIEVEMENTS
-    AppRoute.Trash, is AppRoute.TravelStory, is AppRoute.Settings, is AppRoute.SharedSnapshot -> AppDestination.OVERVIEW
+    AppRoute.Trash, is AppRoute.TravelStory, is AppRoute.Settings, is AppRoute.SharedSnapshot, is AppRoute.LiveOdyssey -> AppDestination.OVERVIEW
 }
 
 internal data class AppChromeLayout(
@@ -90,13 +102,14 @@ internal fun resolveAppChromeLayout(
         (route as? AppRoute.Explore)?.let {
             it.section == null || it.section.equals("map", ignoreCase = true)
         } == true
-    val focusedNarrowDetail = !expandedLayout && (route is AppRoute.FlightDetail || route is AppRoute.EntityCard || route is AppRoute.CountryProfile)
-    val captureInHeader = isLogbook || inFlightJourney ||
+    val focusedNarrowDetail = !expandedLayout && (route == AppRoute.FlightImport || route is AppRoute.FlightDetail || route is AppRoute.EntityCard || route is AppRoute.CountryProfile)
+    val captureInHeader = route == AppRoute.Overview || isLogbook || inFlightJourney ||
         route == AppRoute.Flights ||
+        route == AppRoute.Achievements ||
         route is AppRoute.FlightDetail ||
         route is AppRoute.CountryProfile ||
         selectedDestination == AppDestination.EXPLORE
-    val suppressCapture = inWrappedStudio || focusedNarrowDetail || inFlightJourney || isStoryTaskRoute
+    val suppressCapture = route == AppRoute.FlightImport || inWrappedStudio || focusedNarrowDetail || inFlightJourney || isStoryTaskRoute
     val showCaptureDock = !isSettings && (
         hasSyncConflicts || (!suppressCapture && !captureInHeader && bodyWidthDp < mainContentMaxWidthDp + 128f)
     )
@@ -104,7 +117,7 @@ internal fun resolveAppChromeLayout(
     val showFloatingCapture = !isSettings && !showCaptureDock && !captureInHeader && !suppressCapture
     return AppChromeLayout(
         focusedNarrowDetail = focusedNarrowDetail,
-        showGlobalHeader = !isLogbook && !inFlightJourney && !isStoryTaskRoute && route !is AppRoute.FlightDetail && route !is AppRoute.CountryProfile && !isExploreMapPhone && !focusedNarrowDetail,
+        showGlobalHeader = route != AppRoute.FlightImport && !isLogbook && !inFlightJourney && !isStoryTaskRoute && route !is AppRoute.FlightDetail && route !is AppRoute.CountryProfile && !isExploreMapPhone && !focusedNarrowDetail,
         showBottomNavigation = !expandedLayout && !isSettings && !focusedNarrowDetail && !inFlightJourney && !isStoryTaskRoute,
         showFloatingCapture = showFloatingCapture,
         showCaptureDock = showCaptureDock,
@@ -166,6 +179,55 @@ internal fun MessageCard(message: String, strings: UiStrings, isError: Boolean, 
         Row(Modifier.fillMaxWidth().padding(12.dp), horizontalArrangement = Arrangement.SpaceBetween) {
             Text(message, modifier = Modifier.weight(1f), color = if (isError) MaterialTheme.colorScheme.onErrorContainer else MaterialTheme.colorScheme.onSurface)
             TextButton(onClick = onDismiss) { Text(uiText(UiText.DISMISS)) }
+        }
+    }
+}
+
+/** Trailing Quick Capture and Settings actions in the global header, keeping sibling route order and semantics identical. */
+@Composable
+internal fun GlobalHeaderActions(
+    route: AppRoute,
+    selectedDestination: AppDestination,
+    expandedLayout: Boolean,
+    inWrappedStudio: Boolean,
+    isFirstRunOverview: Boolean,
+    strings: UiStrings,
+    onQuickCapture: () -> Unit,
+    onOpenSettings: () -> Unit,
+) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        if (selectedDestination == AppDestination.EXPLORE) {
+            FilledTonalButton(
+                onClick = onQuickCapture,
+                modifier = Modifier.heightIn(min = 48.dp)
+                    .testTag("global-quick-capture"),
+                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp)
+            ) {
+                Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(20.dp))
+                Spacer(Modifier.width(6.dp))
+                Text(strings.text(UiTextQuickCapture.ACTION),
+                    style = MaterialTheme.typography.labelLarge,
+                    maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
+            }
+        }
+        if (route == AppRoute.Flights || (route == AppRoute.Achievements && !inWrappedStudio)) {
+            IconButton(
+                onClick = onQuickCapture,
+                modifier = Modifier.testTag("global-quick-capture")
+            ) {
+                Icon(Icons.Filled.Add, contentDescription = strings.text(UiTextQuickCapture.TITLE))
+            }
+        }
+        if (route == AppRoute.Overview && !isFirstRunOverview) {
+            OverviewQuickCaptureAction(strings, onQuickCapture)
+        }
+        if (!expandedLayout) {
+            IconButton(
+                onClick = onOpenSettings,
+                modifier = Modifier.testTag("navigation-options")
+            ) {
+                Icon(Icons.Filled.Settings, contentDescription = strings.text(UiText.SETTINGS_TITLE))
+            }
         }
     }
 }

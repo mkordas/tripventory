@@ -118,9 +118,12 @@ class FlightPresentationTest {
             AppRoute.EntityCard("3f2c9a52-7b1e-4c1a-9d57-0d3a1f0c6a11"),
             AppRoute.Trash,
             AppRoute.SharedSnapshot("tvs_AbC-123_def456GHI789jkl"),
+            AppRoute.LiveOdyssey("AbC-123_def456GHI789jklMNO0pqrstuv"),
             AppRoute.FlightDetail("0a1b2c3d-4e5f"),
             AppRoute.RoadTripDetail("0a1b2c3d-4e5f")
         ).forEach { assertEquals(it, AppRoutes.parse(AppRoutes.toHash(it))) }
+        assertEquals(AppRoute.Overview, AppRoutes.parse("#/live/short"))
+        assertEquals(AppRoute.Overview, AppRoutes.parse("#/live/bad token with spaces and more chars"))
         assertEquals(AppRoute.Explore(), AppRoutes.parse("#/explore/something"))
         assertEquals(AppRoute.Overview, AppRoutes.parse(""))
         assertEquals(AppRoute.Overview, AppRoutes.parse("#/nonsense"))
