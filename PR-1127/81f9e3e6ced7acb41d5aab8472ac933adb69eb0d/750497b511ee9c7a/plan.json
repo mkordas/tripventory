@@ -1,0 +1,23 @@
+{
+  "pr": 1127,
+  "head": "81f9e3e6ced7acb41d5aab8472ac933adb69eb0d",
+  "revision": "81f9e3e6ced7acb41d5aab8472ac933adb69eb0d",
+  "spec": "auto",
+  "views": [
+    "country-card-definition-phone",
+    "atlas-country-summary-wide",
+    "country-card-definition-wide",
+    "country-card-profile-facts-wide"
+  ],
+  "unmapped": [
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/AppOrchestration.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/AppSessionController.kt"
+  ],
+  "viewports": {
+    "country-card-definition-phone": "mobile",
+    "atlas-country-summary-wide": "desktop",
+    "country-card-definition-wide": "desktop",
+    "country-card-profile-facts-wide": "desktop"
+  },
+  "key": "750497b511ee9c7a"
+}
