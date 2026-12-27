@@ -1,0 +1,292 @@
+place_key	factor	polarity	severity	detail_key	source	verified_on	fact_state	measurement	variant_id
+curated:sheikh-zayed-mosque	ADMISSION_PRICE	CONDITION	LOW		https://www.szgmc.gov.ae/en/worshippers/en-to-faqs	2026-12-27	PRESENT		
+curated:sheikh-zayed-mosque	TOURIST_PRICING	CONDITION	LOW		https://www.szgmc.gov.ae/en/worshippers/en-to-faqs	2026-12-27	PRESENT		
+curated:sheikh-zayed-mosque	DRESS_CODE	CONDITION	HIGH		https://www.szgmc.gov.ae/en/worshippers/en-to-faqs	2026-12-27	PRESENT		
+curated:sheikh-zayed-mosque	GUIDE_OPTIONAL	ENHANCES	LOW		https://www.szgmc.gov.ae/en/worshippers/en-to-faqs	2026-12-27	PRESENT		
+curated:sheikh-zayed-mosque	PHOTO_ALLOWED	ENHANCES	LOW		https://www.szgmc.gov.ae/en/worshippers/en-to-faqs	2026-12-27	PRESENT		
+curated:sheikh-zayed-mosque	PHOTO_RESTRICTED	CONDITION	LOW		https://www.szgmc.gov.ae/en/worshippers/en-to-faqs	2026-12-27	PRESENT		
+curated:sheikh-zayed-mosque	FILMING_POLICY	CONDITION	MODERATE		https://www.szgmc.gov.ae/en/worshippers/en-to-faqs	2026-12-27	PRESENT		
+curated:sheikh-zayed-mosque	PARTIAL_STEP_FREE_ACCESS	ENHANCES	LOW		https://www.szgmc.gov.ae/en/worshippers/en-to-faqs	2026-12-27	PRESENT		
+curated:sheikh-zayed-mosque	TOILET_ACCESS	ENHANCES	LOW		https://www.szgmc.gov.ae/en/worshippers/en-to-faqs	2026-12-27	PRESENT		
+curated:sheikh-zayed-mosque	LANGUAGE_ACCESS	CONDITION	LOW		https://www.szgmc.gov.ae/en/worshippers/en-to-faqs	2026-12-27	PRESENT		
+curated:petronas-towers	ADMISSION_PRICE	CONDITION	MODERATE		https://www.petronastwintowers.com.my/plan-your-visit/admission-ticketing/	2026-12-27	PRESENT		
+curated:petronas-towers	TOURIST_PRICING	CONDITION	MODERATE		https://www.petronastwintowers.com.my/plan-your-visit/admission-ticketing/	2026-12-27	PRESENT		
+curated:petronas-towers	DYNAMIC_PRICING	CONDITION	LOW		https://www.petronastwintowers.com.my/plan-your-visit/admission-ticketing/	2026-12-27	PRESENT		
+curated:petronas-towers	RESERVATION_DEMAND	CONDITION	MODERATE		https://www.petronastwintowers.com.my/plan-your-visit/admission-ticketing/	2026-12-27	PRESENT		
+curated:petronas-towers	PAID_EXTRAS	CONDITION	LOW		https://www.petronastwintowers.com.my/plan-your-visit/admission-ticketing/	2026-12-27	PRESENT		
+curated:marina-bay-sands	ADMISSION_PRICE	CONDITION	MODERATE		https://www.marinabaysands.com/attractions/skypark-observation-deck.html	2026-12-27	PRESENT		
+curated:marina-bay-sands	DYNAMIC_PRICING	CONDITION	LOW		https://www.marinabaysands.com/attractions/skypark-observation-deck.html	2026-12-27	PRESENT		
+curated:marina-bay-sands	TIMED_ENTRY_REQUIRED	CONDITION	MODERATE		https://www.marinabaysands.com/attractions/skypark-observation-deck.html	2026-12-27	PRESENT		
+curated:marina-bay-sands	RESERVATION_DEMAND	CONDITION	MODERATE		https://www.marinabaysands.com/attractions/skypark-observation-deck.html	2026-12-27	PRESENT		
+curated:marina-bay-sands	WEATHER_ACCESS_LIMITED	DIMINISHES	MODERATE		https://www.marinabaysands.com/attractions/skypark-observation-deck.html	2026-12-27	PRESENT		
+curated:marina-bay-sands	WEATHER_SENSITIVE	CONDITION	MODERATE		https://www.marinabaysands.com/attractions/skypark-observation-deck.html	2026-12-27	PRESENT		
+curated:marina-bay-sands	PARTIAL_ACCESS	CONDITION	LOW		https://www.marinabaysands.com/attractions/skypark-observation-deck.html	2026-12-27	PRESENT		
+curated:marina-bay-sands	PAID_EXTRAS	CONDITION	LOW		https://www.marinabaysands.com/attractions/skypark-observation-deck.html	2026-12-27	PRESENT		
+curated:gardens-by-the-bay	PAID_EXTRAS	CONDITION	MODERATE		https://www.gardensbythebay.com.sg/en/plan-your-visit/opening-hours.html	2026-12-27	PRESENT		
+curated:gardens-by-the-bay	SEASONAL_VARIABILITY	CONDITION	LOW		https://www.gardensbythebay.com.sg/en/plan-your-visit/opening-hours.html	2026-12-27	PRESENT		
+curated:gardens-by-the-bay	PARTIAL_STEP_FREE_ACCESS	ENHANCES	LOW		https://www.gardensbythebay.com.sg/en/plan-your-visit/opening-hours.html	2026-12-27	PRESENT		
+curated:gardens-by-the-bay	PUBLIC_TRANSPORT	ENHANCES	LOW		https://www.gardensbythebay.com.sg/en/plan-your-visit/visitor-information.html	2026-12-27	PRESENT		
+curated:gardens-by-the-bay	DIFFICULT_PARKING	DIMINISHES	LOW		https://www.gardensbythebay.com.sg/en/plan-your-visit/visitor-information.html	2026-12-27	PRESENT		
+curated:gardens-by-the-bay	FREE_SHUTTLE	ENHANCES	LOW		https://www.gardensbythebay.com.sg/en/plan-your-visit/opening-hours.html	2026-12-27	PRESENT		
+curated:grand-palace-bangkok	ADMISSION_PRICE	CONDITION	MODERATE		https://www.royalgrandpalace.th/en/visit/practical-information	2026-12-27	PRESENT		
+curated:grand-palace-bangkok	TOURIST_PRICING	CONDITION	MODERATE		https://www.royalgrandpalace.th/en/visit/practical-information	2026-12-27	PRESENT		
+curated:grand-palace-bangkok	DRESS_CODE	CONDITION	HIGH		https://www.royalgrandpalace.th/en/visit/practical-information	2026-12-27	PRESENT		
+curated:grand-palace-bangkok	DRONE_PROHIBITED	CONDITION	MODERATE		https://www.royalgrandpalace.th/en/visit/practical-information	2026-12-27	PRESENT		
+curated:grand-palace-bangkok	SHORT_OPENING_HOURS	CONDITION	MODERATE		https://www.royalgrandpalace.th/en/visit/practical-information	2026-12-27	PRESENT		
+curated:grand-palace-bangkok	PUBLIC_TRANSPORT	ENHANCES	LOW		https://www.royalgrandpalace.th/en/visit/practical-information	2026-12-27	PRESENT		
+curated:wat-arun	ADMISSION_PRICE	CONDITION	LOW		https://www.tourismthailand.org/Attraction/wat-arun-ratchawararam-ratchawaramahawihan	2026-12-27	PRESENT		
+curated:wat-arun	TOILET_ACCESS	ENHANCES	LOW		https://www.tourismthailand.org/Attraction/wat-arun-ratchawararam-ratchawaramahawihan	2026-12-27	PRESENT		
+curated:borobudur	ADMISSION_PRICE	CONDITION	MODERATE		https://ticket.borobudurpark.com/en/borobudur-temple/	2026-12-27	PRESENT		
+curated:borobudur	GUIDE_REQUIRED	CONDITION	MODERATE		https://ticket.borobudurpark.com/en/borobudur-temple/	2026-12-27	PRESENT		
+curated:borobudur	SEASONAL_VARIABILITY	CONDITION	LOW		https://ticket.borobudurpark.com/en/borobudur-temple/	2026-12-27	PRESENT		
+curated:prambanan	ADMISSION_PRICE	CONDITION	MODERATE		https://ticket.borobudurpark.com/en/prambanan-temple/	2026-12-27	PRESENT		
+curated:shwedagon-pagoda	ADMISSION_PRICE	CONDITION	MODERATE		https://www.shwedagonpagoda.org.mm/mm/announcement/	2026-12-27	PRESENT		
+curated:shwedagon-pagoda	TOURIST_PRICING	CONDITION	MODERATE		https://www.shwedagonpagoda.org.mm/mm/announcement/	2026-12-27	PRESENT		
+curated:shwedagon-pagoda	DRESS_CODE	CONDITION	HIGH		https://www.shwedagonpagoda.org.mm/mm/announcement/	2026-12-27	PRESENT		
+curated:shwedagon-pagoda	DRONE_PROHIBITED	CONDITION	MODERATE		https://www.shwedagonpagoda.org.mm/mm/announcement/	2026-12-27	PRESENT		
+curated:shwedagon-pagoda	FILMING_POLICY	CONDITION	MODERATE		https://www.shwedagonpagoda.org.mm/mm/announcement/	2026-12-27	PRESENT		
+curated:shwedagon-pagoda	PHOTO_RESTRICTED	CONDITION	MODERATE		https://www.shwedagonpagoda.org.mm/mm/announcement/	2026-12-27	PRESENT		
+curated:shwedagon-pagoda	CORE_ACCESS_RESTRICTED	CONDITION	HIGH		https://www.shwedagonpagoda.org.mm/mm/announcement/	2026-12-27	PRESENT		
+curated:shwedagon-pagoda	ACCESS_ELIGIBILITY_RESTRICTED	CONDITION	HIGH		https://www.shwedagonpagoda.org.mm/mm/announcement/	2026-12-27	PRESENT		
+curated:shwedagon-pagoda	GUIDE_POLICY	CONDITION	LOW		https://www.shwedagonpagoda.org.mm/mm/announcement/	2026-12-27	PRESENT		
+curated:forbidden-city	ADMISSION_PRICE	CONDITION	MODERATE		https://www.dpm.org.cn/Visit.html?lang=en	2026-12-27	PRESENT		
+curated:forbidden-city	PAID_EXTRAS	CONDITION	LOW		https://www.dpm.org.cn/Visit.html?lang=en	2026-12-27	PRESENT		
+curated:forbidden-city	WEEKLY_CLOSURE	CONDITION	HIGH		https://www.dpm.org.cn/Visit.html?lang=en	2026-12-27	PRESENT		
+curated:forbidden-city	ADVANCE_BOOKING_REQUIRED	CONDITION	HIGH		https://www.dpm.org.cn/Visit.html?lang=en	2026-12-27	PRESENT		
+curated:forbidden-city	ID_REQUIRED	CONDITION	HIGH		https://www.dpm.org.cn/Visit.html?lang=en	2026-12-27	PRESENT		
+curated:forbidden-city	FIXED_ROUTE	CONDITION	MODERATE		https://www.dpm.org.cn/Visit.html?lang=en	2026-12-27	PRESENT		
+curated:forbidden-city	FLASH_PROHIBITED	CONDITION	MODERATE		https://www.dpm.org.cn/Visit.html?lang=en	2026-12-27	PRESENT		
+curated:forbidden-city	TRIPOD_PROHIBITED	CONDITION	MODERATE		https://www.dpm.org.cn/Visit.html?lang=en	2026-12-27	PRESENT		
+curated:forbidden-city	PET_POLICY	CONDITION	MODERATE		https://www.dpm.org.cn/Visit.html?lang=en	2026-12-27	PRESENT		
+curated:forbidden-city	PICKPOCKET_RISK	DIMINISHES	MODERATE		https://www.dpm.org.cn/Visit.html?lang=en	2026-12-27	PRESENT		
+curated:forbidden-city	SCAM_RISK	DIMINISHES	MODERATE		https://www.dpm.org.cn/Visit.html?lang=en	2026-12-27	PRESENT		
+curated:forbidden-city	DIFFICULT_PARKING	DIMINISHES	LOW		https://www.dpm.org.cn/Visit.html?lang=en	2026-12-27	PRESENT		
+curated:forbidden-city	PUBLIC_TRANSPORT	ENHANCES	LOW		https://www.dpm.org.cn/Visit.html?lang=en	2026-12-27	PRESENT		
+curated:forbidden-city	SEASONAL_VARIABILITY	CONDITION	LOW		https://www.dpm.org.cn/Visit.html?lang=en	2026-12-27	PRESENT		
+curated:forbidden-city	PARTIAL_RENOVATION	CONDITION	LOW		https://www.dpm.org.cn/Visit.html?lang=en	2026-12-27	PRESENT		
+curated:terracotta-army	ADMISSION_PRICE	CONDITION	MODERATE		https://www.bmy.com.cn/jingtai/bmyweb/ticketing.html	2026-12-27	PRESENT		
+curated:terracotta-army	ADVANCE_BOOKING_REQUIRED	CONDITION	HIGH		https://www.bmy.com.cn/jingtai/bmyweb/ticketing.html	2026-12-27	PRESENT		
+curated:terracotta-army	TIMED_ENTRY_REQUIRED	CONDITION	HIGH		https://www.bmy.com.cn/jingtai/bmyweb/ticketing.html	2026-12-27	PRESENT		
+curated:terracotta-army	ID_REQUIRED	CONDITION	HIGH		https://www.bmy.com.cn/jingtai/bmyweb/ticketing.html	2026-12-27	PRESENT		
+curated:terracotta-army	FREE_SHUTTLE	ENHANCES	LOW		https://www.bmy.com.cn/jingtai/bmyweb/ticketing.html	2026-12-27	PRESENT		
+curated:terracotta-army	FIXED_ROUTE	CONDITION	MODERATE		https://www.bmy.com.cn/jingtai/bmyweb/ticketing.html	2026-12-27	PRESENT		
+curated:terracotta-army	AVAILABILITY_CAP	CONDITION	MODERATE		https://www.bmy.com.cn/jingtai/bmyweb/ticketing.html	2026-12-27	PRESENT		
+curated:terracotta-army	SEASONAL_VARIABILITY	CONDITION	LOW		https://www.bmy.com.cn/jingtai/bmyweb/ticketing.html	2026-12-27	PRESENT		
+curated:potala-palace	ADMISSION_PRICE	CONDITION	MODERATE		https://wlt.xizang.gov.cn/xwzx_69/tzgg/202604/t20260424_536658.html|https://wlt.xizang.gov.cn/xccx/lytg/202612/t20261211_572983.html	2026-12-27	PRESENT		
+curated:potala-palace	ADVANCE_BOOKING_REQUIRED	CONDITION	HIGH		https://wlt.xizang.gov.cn/xwzx_69/tzgg/202604/t20260424_536658.html|https://wlt.xizang.gov.cn/xccx/lytg/202612/t20261211_572983.html	2026-12-27	PRESENT		
+curated:potala-palace	BOOKING_LEAD_TIME	CONDITION	HIGH		https://wlt.xizang.gov.cn/xwzx_69/tzgg/202604/t20260424_536658.html	2026-12-27	PRESENT	DAYS:10:10	
+curated:potala-palace	ID_REQUIRED	CONDITION	HIGH		https://wlt.xizang.gov.cn/xccx/lytg/202612/t20261211_572983.html	2026-12-27	PRESENT		
+curated:potala-palace	WEEKLY_CLOSURE	CONDITION	HIGH		https://wlt.xizang.gov.cn/xccx/lytg/202612/t20261211_572983.html	2026-12-27	PRESENT		
+curated:potala-palace	DRESS_CODE	CONDITION	MODERATE		https://wlt.xizang.gov.cn/xccx/lytg/202612/t20261211_572983.html	2026-12-27	PRESENT		
+curated:potala-palace	PHOTO_PROHIBITED_CORE	CONDITION	HIGH		https://wlt.xizang.gov.cn/xccx/lytg/202612/t20261211_572983.html	2026-12-27	PRESENT		
+curated:potala-palace	SEASONAL_VARIABILITY	CONDITION	MODERATE		https://wlt.xizang.gov.cn/xwzx_69/tzgg/202604/t20260424_536658.html|https://wlt.xizang.gov.cn/xccx/lytg/202612/t20261211_572983.html	2026-12-27	PRESENT		
+curated:bund-shanghai	FREE_ENTRY	ENHANCES	LOW		https://english.shanghai.gov.cn/en-ScenicSpots/20231205/584672cc6d044eabb5f7f6fc9049a19f.html	2026-12-27	PRESENT		
+curated:bund-shanghai	PUBLIC_TRANSPORT	ENHANCES	LOW		https://english.shanghai.gov.cn/en-ScenicSpots/20231205/584672cc6d044eabb5f7f6fc9049a19f.html	2026-12-27	PRESENT		
+curated:bund-shanghai	LONG_WALK	CONDITION	LOW		https://english.shanghai.gov.cn/en-ScenicSpots/20231205/584672cc6d044eabb5f7f6fc9049a19f.html	2026-12-27	PRESENT	METRES:1500:1500	
+curated:fushimi-inari	DRONE_PROHIBITED	CONDITION	MODERATE		https://inari.jp/en/request/	2026-12-27	PRESENT		
+curated:fushimi-inari	PET_POLICY	CONDITION	MODERATE		https://inari.jp/en/request/	2026-12-27	PRESENT		
+curated:fushimi-inari	PHOTO_RESTRICTED	CONDITION	MODERATE		https://inari.jp/en/request/	2026-12-27	PRESENT		
+curated:fushimi-inari	LONG_WALK	CONDITION	MODERATE		https://ja.kyoto.travel/tourism/single01.php?category_id=7&tourism_id=448	2026-12-27	PRESENT	METRES:4000:4000	
+curated:fushimi-inari	PUBLIC_TRANSPORT	ENHANCES	LOW		https://ja.kyoto.travel/tourism/single01.php?category_id=7&tourism_id=448	2026-12-27	PRESENT		
+curated:kinkaku-ji	ADMISSION_PRICE	CONDITION	LOW		https://www.shokoku-ji.jp/en/kinkakuji/access/	2026-12-27	PRESENT		
+curated:kinkaku-ji	PARKING_COST	CONDITION	LOW		https://www.shokoku-ji.jp/en/kinkakuji/access/	2026-12-27	PRESENT		
+curated:kinkaku-ji	PUBLIC_TRANSPORT	ENHANCES	LOW		https://www.shokoku-ji.jp/en/kinkakuji/access/	2026-12-27	PRESENT		
+curated:kinkaku-ji	SEASONAL_VARIABILITY	CONDITION	LOW		https://www.shokoku-ji.jp/en/kinkakuji/access/	2026-12-27	PRESENT		
+curated:itsukushima-shrine	ADMISSION_PRICE	CONDITION	LOW		https://www.itsukushimajinja.jp/en/admission.html	2026-12-27	PRESENT		
+curated:itsukushima-shrine	PAID_EXTRAS	CONDITION	LOW		https://www.itsukushimajinja.jp/en/admission.html	2026-12-27	PRESENT		
+curated:itsukushima-shrine	SEASONAL_VARIABILITY	CONDITION	LOW		https://www.itsukushimajinja.jp/en/admission.html	2026-12-27	PRESENT		
+curated:itsukushima-shrine	TIDE_DEPENDENT	CONDITION	LOW		https://www.itsukushimajinja.jp/en/admission.html	2026-12-27	PRESENT		
+curated:himeji-castle	ADMISSION_PRICE	CONDITION	MODERATE		https://www.himejicastle.jp/en/index.php/	2026-12-27	PRESENT		
+curated:himeji-castle	SEASONAL_CLOSURE	CONDITION	MODERATE		https://www.himejicastle.jp/en/index.php/	2026-12-27	PRESENT		
+curated:himeji-castle	MANY_STAIRS	CONDITION	HIGH		https://www.himejicastle.jp/en/index.php/	2026-12-27	PRESENT		
+curated:himeji-castle	PHYSICAL_DEMAND	CONDITION	HIGH		https://www.himejicastle.jp/en/index.php/	2026-12-27	PRESENT		
+curated:himeji-castle	WHEELCHAIR_MOBILITY	DIMINISHES	HIGH		https://www.himejicastle.jp/en/index.php/	2026-12-27	PRESENT		
+curated:himeji-castle	DRONE_PROHIBITED	CONDITION	MODERATE		https://www.himejicastle.jp/en/index.php/	2026-12-27	PRESENT		
+curated:himeji-castle	RAIL_ACCESS	ENHANCES	LOW		https://www.himejicastle.jp/en/index.php/	2026-12-27	PRESENT		
+curated:senso-ji	PARTIAL_ACCESS	CONDITION	MODERATE		https://www.senso-ji.jp/english/	2026-12-27	PRESENT		
+curated:senso-ji	DIFFICULT_PARKING	DIMINISHES	LOW		https://www.senso-ji.jp/access/	2026-12-27	PRESENT		
+curated:senso-ji	PUBLIC_TRANSPORT	ENHANCES	LOW		https://www.senso-ji.jp/access/	2026-12-27	PRESENT		
+curated:senso-ji	SEASONAL_VARIABILITY	CONDITION	LOW		https://www.senso-ji.jp/access/	2026-12-27	PRESENT		
+curated:gyeongbokgung	WEEKLY_CLOSURE	CONDITION	HIGH		https://royal.khs.go.kr/ROYAL/contents/R702000000.do?schGroupCode=gbg	2026-12-27	PRESENT		
+curated:gyeongbokgung	SEASONAL_VARIABILITY	CONDITION	LOW		https://royal.khs.go.kr/ROYAL/contents/R702000000.do?schGroupCode=gbg	2026-12-27	PRESENT		
+curated:sydney-opera-house	ADMISSION_PRICE	CONDITION	MODERATE		https://www.sydneyoperahouse.com/tours/sydney-opera-house-tour	2026-12-27	PRESENT		
+curated:sydney-opera-house	RESERVATION_DEMAND	CONDITION	MODERATE		https://www.sydneyoperahouse.com/tours/sydney-opera-house-tour	2026-12-27	PRESENT		
+curated:sydney-opera-house	PAID_EXTRAS	CONDITION	MODERATE		https://www.sydneyoperahouse.com/tours/sydney-opera-house-tour	2026-12-27	PRESENT		
+curated:sydney-opera-house	PUBLIC_TRANSPORT	ENHANCES	LOW		https://www.sydneyoperahouse.com/tours/sydney-opera-house-tour	2026-12-27	PRESENT		
+curated:sydney-opera-house	MANY_STAIRS	CONDITION	HIGH		https://www.sydneyoperahouse.com/tours/sydney-opera-house-tour	2026-12-27	PRESENT	COUNT:300:300	tour
+curated:sydney-opera-house	PHYSICAL_DEMAND	CONDITION	HIGH		https://www.sydneyoperahouse.com/tours/sydney-opera-house-tour	2026-12-27	PRESENT		tour
+curated:sydney-opera-house	WHEELCHAIR_MOBILITY	DIMINISHES	HIGH		https://www.sydneyoperahouse.com/tours/sydney-opera-house-tour	2026-12-27	PRESENT		tour
+curated:sydney-opera-house	GUIDE_REQUIRED	CONDITION	MODERATE		https://www.sydneyoperahouse.com/tours/sydney-opera-house-tour	2026-12-27	PRESENT		tour
+curated:sydney-opera-house	VIDEO_PROHIBITED	CONDITION	MODERATE		https://www.sydneyoperahouse.com/tours/sydney-opera-house-tour	2026-12-27	PRESENT		tour
+curated:sydney-opera-house	BAG_POLICY	CONDITION	MODERATE		https://www.sydneyoperahouse.com/tours/sydney-opera-house-tour	2026-12-27	PRESENT		tour
+curated:sydney-opera-house	LONG_WALK	CONDITION	MODERATE		https://www.sydneyoperahouse.com/tours/sydney-opera-house-tour	2026-12-27	PRESENT	METRES:2500:2500	tour
+curated:sydney-opera-house	AVAILABILITY_CAP	CONDITION	LOW		https://www.sydneyoperahouse.com/tours/sydney-opera-house-tour	2026-12-27	PRESENT		tour
+curated:sydney-harbour-bridge	LONG_WALK	CONDITION	LOW		https://www.transport.nsw.gov.au/projects/current-projects/riding-and-walking-across-sydney-harbour-bridge	2026-12-27	PRESENT	METRES:1600:1600	
+curated:sydney-harbour-bridge	PARTIAL_STEP_FREE_ACCESS	ENHANCES	LOW		https://www.transport.nsw.gov.au/projects/current-projects/riding-and-walking-across-sydney-harbour-bridge	2026-12-27	PRESENT		
+curated:uluru	CORE_ACCESS_RESTRICTED	CONDITION	CRITICAL		https://uluru.gov.au/discover/history/uluru-climb-closure/	2026-12-27	PRESENT		
+curated:great-barrier-reef	LONG_WALK	CONDITION	MODERATE		https://parks.qld.gov.au/parks/whitsunday-islands/journeys/hill-inlet-lookout-track	2026-12-27	PRESENT	METRES:1300:1300	
+curated:great-barrier-reef	PHYSICAL_DEMAND	CONDITION	MODERATE		https://parks.qld.gov.au/parks/whitsunday-islands/journeys/hill-inlet-lookout-track	2026-12-27	PRESENT		
+curated:great-barrier-reef	WHEELCHAIR_MOBILITY	DIMINISHES	HIGH		https://parks.qld.gov.au/parks/whitsunday-islands/journeys/hill-inlet-lookout-track	2026-12-27	PRESENT		
+curated:great-barrier-reef	TIDE_DEPENDENT	CONDITION	MODERATE		https://parks.qld.gov.au/parks/whitsunday-islands/journeys/hill-inlet-lookout-track	2026-12-27	PRESENT		
+curated:great-barrier-reef	SAFETY_LOGISTICS	CONDITION	HIGH		https://parks.qld.gov.au/parks/whitsunday-islands/journeys/hill-inlet-lookout-track	2026-12-27	PRESENT		
+curated:great-barrier-reef	TRANSPORT_REACHABILITY	CONDITION	MODERATE		https://parks.qld.gov.au/parks/whitsunday-islands/journeys/hill-inlet-lookout-track	2026-12-27	PRESENT		
+curated:great-barrier-reef	AVAILABILITY_CAP	CONDITION	LOW		https://www.gbrmpa.gov.au/access/locations/townsvillewhitsundays-site-specific-management	2026-12-27	PRESENT		
+curated:milford-sound	REMOTE_LOCATION	CONDITION	HIGH		https://www.doc.govt.nz/parks-and-recreation/places-to-go/fiordland/places/fiordland-national-park/places-to-go/milford-sound-piopiotahi-area	2026-12-27	PRESENT		
+curated:milford-sound	LONG_TRANSFER	CONDITION	MODERATE		https://www.doc.govt.nz/parks-and-recreation/places-to-go/fiordland/places/fiordland-national-park/places-to-go/milford-sound-piopiotahi-area	2026-12-27	PRESENT	MINUTES:120:120	
+curated:milford-sound	RAIN_RISK	CONDITION	HIGH		https://www.doc.govt.nz/parks-and-recreation/places-to-go/fiordland/places/fiordland-national-park/places-to-go/milford-sound-piopiotahi-area	2026-12-27	PRESENT		
+curated:milford-sound	WEATHER_ACCESS_LIMITED	DIMINISHES	HIGH		https://www.doc.govt.nz/parks-and-recreation/places-to-go/fiordland/places/fiordland-national-park/places-to-go/milford-sound-piopiotahi-area	2026-12-27	PRESENT		
+curated:milford-sound	SAFETY_LOGISTICS	CONDITION	HIGH		https://www.doc.govt.nz/parks-and-recreation/places-to-go/fiordland/places/fiordland-national-park/places-to-go/milford-sound-piopiotahi-area	2026-12-27	PRESENT		
+curated:milford-sound	DRONE_PROHIBITED	CONDITION	MODERATE		https://www.doc.govt.nz/parks-and-recreation/places-to-go/fiordland/places/fiordland-national-park/places-to-go/milford-sound-piopiotahi-area	2026-12-27	PRESENT		
+curated:milford-sound	PARKING_COST	CONDITION	LOW		https://www.doc.govt.nz/parks-and-recreation/places-to-go/fiordland/places/fiordland-national-park/places-to-go/milford-sound-piopiotahi-area	2026-12-27	PRESENT		
+curated:milford-sound	LIMITED_RESCUE_ACCESS	CONDITION	MODERATE		https://www.doc.govt.nz/parks-and-recreation/places-to-go/fiordland/places/fiordland-national-park/places-to-go/milford-sound-piopiotahi-area	2026-12-27	PRESENT		
+curated:hobbiton	ADMISSION_PRICE	CONDITION	MODERATE		https://www.hobbitontours.com/experiences/hobbiton-movie-set-tour/	2026-12-27	PRESENT		
+curated:hobbiton	GUIDE_REQUIRED	CONDITION	HIGH		https://www.hobbitontours.com/experiences/hobbiton-movie-set-tour/	2026-12-27	PRESENT		
+curated:hobbiton	NO_FREE_ROAM	CONDITION	HIGH		https://www.hobbitontours.com/experiences/hobbiton-movie-set-tour/	2026-12-27	PRESENT		
+curated:hobbiton	GROUP_ONLY	CONDITION	HIGH		https://www.hobbitontours.com/experiences/hobbiton-movie-set-tour/	2026-12-27	PRESENT		
+curated:hobbiton	RESERVATION_DEMAND	CONDITION	MODERATE		https://www.hobbitontours.com/experiences/hobbiton-movie-set-tour/	2026-12-27	PRESENT		
+curated:hobbiton	TICKETS_SELL_OUT	CONDITION	MODERATE		https://www.hobbitontours.com/experiences/hobbiton-movie-set-tour/	2026-12-27	PRESENT		
+curated:hobbiton	DRONE_PROHIBITED	CONDITION	MODERATE		https://www.hobbitontours.com/experiences/hobbiton-movie-set-tour/	2026-12-27	PRESENT		
+curated:hobbiton	TRIPOD_PROHIBITED	CONDITION	MODERATE		https://www.hobbitontours.com/experiences/hobbiton-movie-set-tour/	2026-12-27	PRESENT		
+curated:hobbiton	ID_REQUIRED	CONDITION	LOW		https://www.hobbitontours.com/experiences/hobbiton-movie-set-tour/	2026-12-27	PRESENT		
+curated:hobbiton	PARTIAL_ACCESS	CONDITION	LOW		https://www.hobbitontours.com/experiences/hobbiton-movie-set-tour/	2026-12-27	PRESENT		
+curated:statue-of-liberty	FREE_ENTRY	ENHANCES	LOW		https://www.nps.gov/stli/planyourvisit/fees.htm	2026-12-27	PRESENT		
+curated:statue-of-liberty	TRANSPORT_COST	CONDITION	MODERATE		https://www.nps.gov/stli/planyourvisit/fees.htm	2026-12-27	PRESENT	CURRENCY_MINOR:2600:2600:USD:2	
+curated:statue-of-liberty	SCAM_RISK	DIMINISHES	HIGH		https://www.nps.gov/stli/planyourvisit/fees.htm|https://www.nps.gov/stli/planyourvisit/visit-the-crown.htm	2026-12-27	PRESENT		
+curated:statue-of-liberty	ADVANCE_BOOKING_REQUIRED	CONDITION	HIGH		https://www.nps.gov/stli/planyourvisit/visit-the-crown.htm	2026-12-27	PRESENT		crown
+curated:statue-of-liberty	ID_REQUIRED	CONDITION	HIGH		https://www.nps.gov/stli/planyourvisit/visit-the-crown.htm	2026-12-27	PRESENT		crown
+curated:statue-of-liberty	MANY_STAIRS	CONDITION	HIGH		https://www.nps.gov/stli/planyourvisit/visit-the-crown.htm	2026-12-27	PRESENT	COUNT:162:162	crown
+curated:statue-of-liberty	PHYSICAL_DEMAND	CONDITION	HIGH		https://www.nps.gov/stli/planyourvisit/visit-the-crown.htm	2026-12-27	PRESENT		crown
+curated:statue-of-liberty	TIME_LIMIT_INSIDE	CONDITION	MODERATE		https://www.nps.gov/stli/planyourvisit/visit-the-crown.htm	2026-12-27	PRESENT	MINUTES:10:10	crown
+curated:statue-of-liberty	TRIPOD_PROHIBITED	CONDITION	MODERATE		https://www.nps.gov/stli/planyourvisit/visit-the-crown.htm	2026-12-27	PRESENT		crown
+curated:statue-of-liberty	BAG_POLICY	CONDITION	HIGH		https://www.nps.gov/stli/planyourvisit/visit-the-crown.htm	2026-12-27	PRESENT		crown
+curated:statue-of-liberty	AGE_RESTRICTION	CONDITION	MODERATE		https://www.nps.gov/stli/planyourvisit/visit-the-crown.htm	2026-12-27	PRESENT		crown
+curated:statue-of-liberty	HEALTH_RESTRICTION	CONDITION	MODERATE		https://www.nps.gov/stli/planyourvisit/visit-the-crown.htm	2026-12-27	PRESENT		crown
+curated:golden-gate-bridge	DRONE_PROHIBITED	CONDITION	MODERATE		https://www.goldengate.org/bridge/visiting-the-bridge/bikes-pedestrians/	2026-12-27	PRESENT		
+curated:golden-gate-bridge	PET_POLICY	CONDITION	MODERATE		https://www.goldengate.org/bridge/visiting-the-bridge/bikes-pedestrians/	2026-12-27	PRESENT		
+curated:golden-gate-bridge	PARTIAL_STEP_FREE_ACCESS	ENHANCES	LOW		https://www.goldengate.org/bridge/visiting-the-bridge/bikes-pedestrians/	2026-12-27	PRESENT		
+curated:golden-gate-bridge	SEASONAL_VARIABILITY	CONDITION	LOW		https://www.goldengate.org/bridge/visiting-the-bridge/bikes-pedestrians/	2026-12-27	PRESENT		
+curated:golden-gate-bridge	WIND_RISK	CONDITION	LOW		https://www.goldengate.org/bridge/visiting-the-bridge/bikes-pedestrians/	2026-12-27	PRESENT		
+curated:mount-rushmore	FREE_ENTRY	ENHANCES	LOW		https://www.nps.gov/moru/planyourvisit/fees.htm|https://www.nps.gov/moru/planyourvisit/parking.htm	2026-12-27	PRESENT		
+curated:mount-rushmore	PARKING_COST	CONDITION	LOW		https://www.nps.gov/moru/planyourvisit/parking.htm	2026-12-27	PRESENT	CURRENCY_MINOR:1000:1000:USD:2	
+curated:mount-rushmore	ADVANCE_BOOKING_REQUIRED	CONDITION	LOW		https://www.nps.gov/moru/planyourvisit/fees.htm	2026-12-27	ABSENT		
+curated:mount-rushmore	SEASONAL_VARIABILITY	CONDITION	LOW		https://www.nps.gov/moru/planyourvisit/hours.htm	2026-12-27	PRESENT		
+curated:times-square	COMMERCIALIZATION_TOUTS	DIMINISHES	LOW		https://www.timessquarenyc.org/times-square-alliance/visitor-faq	2026-12-27	PRESENT		
+curated:white-house	FREE_ENTRY	ENHANCES	LOW		https://www.nps.gov/whho/planyourvisit/basicinfo.htm	2026-12-27	PRESENT		
+curated:white-house	EXTERIOR_ONLY	CONDITION	MODERATE		https://www.nps.gov/whho/planyourvisit/the-white-house-tour.htm	2026-12-27	PRESENT		
+curated:white-house	ADVANCE_BOOKING_REQUIRED	CONDITION	HIGH		https://www.nps.gov/whho/planyourvisit/the-white-house-tour.htm	2026-12-27	PRESENT		tour
+curated:white-house	BOOKING_LEAD_TIME	CONDITION	HIGH		https://www.nps.gov/whho/planyourvisit/the-white-house-tour.htm	2026-12-27	PRESENT	DAYS:21:90	tour
+curated:white-house	FREE_ENTRY	ENHANCES	LOW		https://www.nps.gov/whho/planyourvisit/the-white-house-tour.htm	2026-12-27	PRESENT		tour
+curated:white-house	ACCESS_ELIGIBILITY_RESTRICTED	CONDITION	HIGH		https://www.nps.gov/whho/planyourvisit/the-white-house-tour.htm	2026-12-27	PRESENT		tour
+curated:white-house	UNPREDICTABLE_CLOSURE	CONDITION	MODERATE		https://www.nps.gov/whho/planyourvisit/the-white-house-tour.htm	2026-12-27	PRESENT		tour
+curated:lincoln-memorial	FREE_ENTRY	ENHANCES	LOW		https://www.nps.gov/linc/planyourvisit/visit-the-lincoln-memorial-chamber.htm	2026-12-27	PRESENT		
+curated:lincoln-memorial	PAID_EXTRAS	CONDITION	LOW		https://www.nps.gov/linc/planyourvisit/visit-the-lincoln-memorial-chamber.htm	2026-12-27	PRESENT		
+curated:space-needle	ADMISSION_PRICE	CONDITION	MODERATE		https://www.spaceneedle.com/plan-your-visit	2026-12-27	PRESENT	CURRENCY_MINOR:3500:5500:USD:2	
+curated:space-needle	DYNAMIC_PRICING	CONDITION	LOW		https://www.spaceneedle.com/plan-your-visit	2026-12-27	PRESENT		
+curated:space-needle	TIMED_ENTRY_REQUIRED	CONDITION	MODERATE		https://www.spaceneedle.com/plan-your-visit	2026-12-27	PRESENT		
+curated:space-needle	BAG_POLICY	CONDITION	MODERATE		https://www.spaceneedle.com/plan-your-visit	2026-12-27	PRESENT		
+curated:space-needle	PET_POLICY	CONDITION	MODERATE		https://www.spaceneedle.com/plan-your-visit	2026-12-27	PRESENT		
+curated:space-needle	PAID_EXTRAS	CONDITION	LOW		https://www.spaceneedle.com/plan-your-visit	2026-12-27	PRESENT		
+curated:space-needle	DIFFICULT_PARKING	DIMINISHES	LOW		https://www.spaceneedle.com/plan-your-visit	2026-12-27	PRESENT		
+curated:space-needle	PUBLIC_TRANSPORT	ENHANCES	LOW		https://www.spaceneedle.com/plan-your-visit	2026-12-27	PRESENT		
+curated:hollywood-sign	CORE_ACCESS_RESTRICTED	CONDITION	HIGH		https://www.hollywoodsign.org/hiking	2026-12-27	PRESENT		
+curated:hollywood-sign	DISTANT_VIEW	CONDITION	MODERATE		https://www.hollywoodsign.org/hiking	2026-12-27	PRESENT		
+curated:hollywood-sign	LONG_WALK	CONDITION	MODERATE		https://www.hollywoodsign.org/hiking	2026-12-27	PRESENT		
+curated:hollywood-sign	SAFETY_LOGISTICS	CONDITION	MODERATE		https://www.hollywoodsign.org/hiking	2026-12-27	PRESENT		
+curated:alcatraz	FREE_ENTRY	ENHANCES	LOW		https://www.nps.gov/alca/planyourvisit/fees.htm	2026-12-27	PRESENT		
+curated:alcatraz	TRANSPORT_COST	CONDITION	HIGH		https://www.nps.gov/alca/planyourvisit/fees.htm	2026-12-27	PRESENT	CURRENCY_MINOR:4795:4795:USD:2	
+curated:alcatraz	RESERVATION_DEMAND	CONDITION	HIGH		https://www.nps.gov/alca/planyourvisit/fees.htm	2026-12-27	PRESENT		
+curated:alcatraz	AUDIOGUIDE_INCLUDED	ENHANCES	LOW		https://www.nps.gov/alca/planyourvisit/fees.htm	2026-12-27	PRESENT		
+curated:alcatraz	AUDIOGUIDE_LANGUAGES	ENHANCES	LOW		https://www.nps.gov/alca/planyourvisit/fees.htm	2026-12-27	PRESENT	COUNT:11:11	
+curated:alcatraz	PHYSICAL_DEMAND	CONDITION	HIGH		https://alcatrazcitycruises.com/tickets/alcatraz-day-tour	2026-12-27	PRESENT		
+curated:alcatraz	ELEVATION_GAIN	CONDITION	MODERATE		https://alcatrazcitycruises.com/tickets/alcatraz-day-tour	2026-12-27	PRESENT	METRES:40:40	
+curated:alcatraz	LONG_WALK	CONDITION	MODERATE		https://alcatrazcitycruises.com/tickets/alcatraz-day-tour	2026-12-27	PRESENT	METRES:400:400	
+curated:alcatraz	WHEELCHAIR_MOBILITY	DIMINISHES	MODERATE		https://alcatrazcitycruises.com/tickets/alcatraz-day-tour	2026-12-27	PRESENT		
+curated:alcatraz	WEATHER_SENSITIVE	CONDITION	LOW		https://alcatrazcitycruises.com/tickets/alcatraz-day-tour	2026-12-27	PRESENT		
+curated:cn-tower	ADMISSION_PRICE	CONDITION	MODERATE		https://www.cntower.ca/plan-your-visit/tickets-and-hours/tickets	2026-12-27	PRESENT		
+curated:cn-tower	TIMED_ENTRY_REQUIRED	CONDITION	MODERATE		https://www.cntower.ca/plan-your-visit/tickets-and-hours/tickets	2026-12-27	PRESENT		
+curated:cn-tower	PAID_EXTRAS	CONDITION	LOW		https://www.cntower.ca/plan-your-visit/tickets-and-hours/tickets	2026-12-27	PRESENT		
+curated:cn-tower	DYNAMIC_PRICING	CONDITION	LOW		https://www.cntower.ca/plan-your-visit/tickets-and-hours/tickets	2026-12-27	PRESENT		
+curated:chichen-itza	ADMISSION_PRICE	CONDITION	MODERATE		https://www.inah.gob.mx/zonas/146-zona-arqueologica-de-chichen-itza	2026-12-27	PRESENT		
+curated:chichen-itza	TOURIST_PRICING	CONDITION	MODERATE		https://www.inah.gob.mx/zonas/146-zona-arqueologica-de-chichen-itza	2026-12-27	PRESENT		
+curated:chichen-itza	HIDDEN_FEES	DIMINISHES	MODERATE		https://www.inah.gob.mx/zonas/146-zona-arqueologica-de-chichen-itza	2026-12-27	PRESENT		
+curated:chichen-itza	PAID_EXTRAS	CONDITION	LOW		https://www.inah.gob.mx/zonas/146-zona-arqueologica-de-chichen-itza	2026-12-27	PRESENT		
+curated:chichen-itza	PUBLIC_TRANSPORT	ENHANCES	LOW		https://www.inah.gob.mx/zonas/146-zona-arqueologica-de-chichen-itza	2026-12-27	PRESENT		
+curated:teotihuacan	ADMISSION_PRICE	CONDITION	MODERATE		https://www.inah.gob.mx/zonas/23-zona-arqueologica-de-teotihuacan	2026-12-27	PRESENT		
+curated:teotihuacan	TOURIST_PRICING	CONDITION	MODERATE		https://www.inah.gob.mx/zonas/23-zona-arqueologica-de-teotihuacan	2026-12-27	PRESENT		
+curated:tikal	ADMISSION_PRICE	CONDITION	MODERATE		https://boletos.culturaguate.gob.gt/en/access-hours-and-types-of-admission-to-tikal-national-park/	2026-12-27	PRESENT		
+curated:tikal	FREE_ROAM	ENHANCES	LOW		https://boletos.culturaguate.gob.gt/en/access-hours-and-types-of-admission-to-tikal-national-park/	2026-12-27	PRESENT		
+curated:tikal	PAID_EXTRAS	CONDITION	LOW		https://boletos.culturaguate.gob.gt/en/access-hours-and-types-of-admission-to-tikal-national-park/	2026-12-27	PRESENT		
+curated:christ-the-redeemer	ADMISSION_PRICE	CONDITION	MODERATE		https://www.tremdocorcovado.rio/en/institucional/informacoes-uteis	2026-12-27	PRESENT		
+curated:christ-the-redeemer	RAIL_ACCESS	ENHANCES	LOW		https://www.tremdocorcovado.rio/en/institucional/informacoes-uteis	2026-12-27	PRESENT		
+curated:christ-the-redeemer	WEATHER_ACCESS_LIMITED	DIMINISHES	MODERATE		https://www.tremdocorcovado.rio/en/institucional/informacoes-uteis	2026-12-27	PRESENT		
+curated:christ-the-redeemer	ID_REQUIRED	CONDITION	LOW		https://www.tremdocorcovado.rio/en/institucional/informacoes-uteis	2026-12-27	PRESENT		
+curated:christ-the-redeemer	PARTIAL_STEP_FREE_ACCESS	ENHANCES	LOW		https://www.tremdocorcovado.rio/en/institucional/informacoes-uteis	2026-12-27	PRESENT		
+curated:sugarloaf-mountain	ADMISSION_PRICE	CONDITION	MODERATE		https://bondinho.com.br/ingresso-bondinho	2026-12-27	PRESENT		
+curated:sugarloaf-mountain	DRONE_PROHIBITED	CONDITION	MODERATE		https://bondinho.com.br/ingresso-bondinho	2026-12-27	PRESENT		
+curated:sugarloaf-mountain	TRIPOD_PROHIBITED	CONDITION	MODERATE		https://bondinho.com.br/ingresso-bondinho	2026-12-27	PRESENT		
+curated:sugarloaf-mountain	PRO_EQUIPMENT_RESTRICTED	CONDITION	MODERATE		https://bondinho.com.br/ingresso-bondinho	2026-12-27	PRESENT		
+curated:sugarloaf-mountain	PET_POLICY	CONDITION	MODERATE		https://bondinho.com.br/ingresso-bondinho	2026-12-27	PRESENT		
+curated:sugarloaf-mountain	BAG_POLICY	CONDITION	LOW		https://bondinho.com.br/ingresso-bondinho	2026-12-27	PRESENT		
+curated:sugarloaf-mountain	DRESS_CODE	CONDITION	LOW		https://bondinho.com.br/ingresso-bondinho	2026-12-27	PRESENT		
+curated:sugarloaf-mountain	PUBLIC_TRANSPORT	ENHANCES	LOW		https://bondinho.com.br/ingresso-bondinho	2026-12-27	PRESENT		
+curated:easter-island-moai	ADMISSION_PRICE	CONDITION	MODERATE		https://www.sfgp.gob.cl/servicios/descubre-el-parque-nacional-rapa-nui|https://www.conaf.cl/parque_nacionales/parque-nacional-rapa-nui/	2026-12-27	PRESENT		
+curated:easter-island-moai	GUIDE_REQUIRED	CONDITION	HIGH		https://www.sfgp.gob.cl/servicios/descubre-el-parque-nacional-rapa-nui	2026-12-27	PRESENT		
+curated:easter-island-moai	REMOTE_LOCATION	CONDITION	HIGH		https://www.sfgp.gob.cl/servicios/descubre-el-parque-nacional-rapa-nui	2026-12-27	PRESENT		
+curated:easter-island-moai	PET_POLICY	CONDITION	MODERATE		https://www.conaf.cl/parque_nacionales/parque-nacional-rapa-nui/	2026-12-27	PRESENT		
+curated:easter-island-moai	DRONE_PROHIBITED	CONDITION	MODERATE		https://www.conaf.cl/parque_nacionales/parque-nacional-rapa-nui/	2026-12-27	PRESENT		
+curated:easter-island-moai	CORE_ACCESS_RESTRICTED	CONDITION	HIGH		https://www.conaf.cl/parque_nacionales/parque-nacional-rapa-nui/	2026-12-27	PRESENT		
+curated:easter-island-moai	FIXED_ROUTE	CONDITION	MODERATE		https://www.conaf.cl/parque_nacionales/parque-nacional-rapa-nui/	2026-12-27	PRESENT		
+curated:salar-de-uyuni	SEASONAL_VARIABILITY	CONDITION	MODERATE		https://conocebolivia.turismoyculturas.gob.bo/wp-content/uploads/2025/11/P-BoliviaTeEspera.pdf	2026-12-27	PRESENT		
+curated:salar-de-uyuni	WATER_FLOW_VARIABILITY	CONDITION	MODERATE		https://conocebolivia.turismoyculturas.gob.bo/wp-content/uploads/2025/11/P-BoliviaTeEspera.pdf	2026-12-27	PRESENT		
+curated:nazca-lines	ADMISSION_PRICE	CONDITION	HIGH		https://www.peru.travel/stories/everything-you-need-to-know-to-fly-over-the-lines-and-geoglyphs-of-nasca-and-palpa	2026-12-27	PRESENT	CURRENCY_MINOR:7000:18000:USD:2	
+curated:nazca-lines	HIDDEN_FEES	DIMINISHES	LOW		https://www.peru.travel/stories/everything-you-need-to-know-to-fly-over-the-lines-and-geoglyphs-of-nasca-and-palpa	2026-12-27	PRESENT	CURRENCY_MINOR:1000:1000:USD:2	
+curated:nazca-lines	ID_REQUIRED	CONDITION	HIGH		https://www.peru.travel/stories/everything-you-need-to-know-to-fly-over-the-lines-and-geoglyphs-of-nasca-and-palpa	2026-12-27	PRESENT		
+curated:nazca-lines	WEATHER_ACCESS_LIMITED	DIMINISHES	HIGH		https://www.peru.travel/stories/everything-you-need-to-know-to-fly-over-the-lines-and-geoglyphs-of-nasca-and-palpa	2026-12-27	PRESENT		
+curated:nazca-lines	FOG_RISK	CONDITION	MODERATE		https://www.peru.travel/stories/everything-you-need-to-know-to-fly-over-the-lines-and-geoglyphs-of-nasca-and-palpa	2026-12-27	PRESENT		
+curated:nazca-lines	RESERVATION_DEMAND	CONDITION	MODERATE		https://www.peru.travel/stories/everything-you-need-to-know-to-fly-over-the-lines-and-geoglyphs-of-nasca-and-palpa	2026-12-27	PRESENT		
+curated:nazca-lines	PAID_EXTRAS	CONDITION	LOW		https://www.peru.travel/stories/everything-you-need-to-know-to-fly-over-the-lines-and-geoglyphs-of-nasca-and-palpa	2026-12-27	PRESENT		
+curated:lake-titicaca	ALTITUDE_EXPOSURE	CONDITION	HIGH		https://www.peru.travel/attractions/uros-islands	2026-12-27	PRESENT	METRES:3815:3815	
+curated:lake-titicaca	COLD_EXPOSURE	CONDITION	MODERATE		https://www.peru.travel/attractions/uros-islands	2026-12-27	PRESENT		
+curated:lake-titicaca	TRANSPORT_REACHABILITY	CONDITION	MODERATE		https://www.peru.travel/attractions/uros-islands	2026-12-27	PRESENT		
+curated:cartagena-old-town	FREE_ENTRY	ENHANCES	LOW		https://fortificacionescartagena.com.co/es/planee-su-visita/murallas-de-cartagena/	2026-12-27	PRESENT		
+curated:pyramids-of-meroe	REMOTE_LOCATION	CONDITION	MODERATE		https://whc.unesco.org/en/list/1336/	2026-12-27	PRESENT		
+curated:lalibela	REMOTE_LOCATION	CONDITION	MODERATE		https://whc.unesco.org/en/list/18/	2026-12-27	PRESENT		
+curated:lalibela	PARTIAL_RENOVATION	CONDITION	MODERATE		https://whc.unesco.org/en/list/18/	2026-12-27	PRESENT		
+curated:great-mosque-djenne	AUTHENTICITY_INTEGRITY	CONDITION	LOW		https://whc.unesco.org/en/list/116/	2026-12-27	PRESENT		
+curated:table-mountain	ADMISSION_PRICE	CONDITION	MODERATE		https://www.tablemountain.net/plan-your-visit/ticket-prices	2026-12-27	PRESENT		
+curated:table-mountain	WEATHER_ACCESS_LIMITED	DIMINISHES	HIGH		https://www.tablemountain.net/plan-your-visit/operating-hours|https://www.tablemountain.net/plan-your-visit/ticket-prices	2026-12-27	PRESENT		
+curated:table-mountain	RESERVATION_DEMAND	CONDITION	LOW		https://www.tablemountain.net/plan-your-visit/ticket-prices	2026-12-27	PRESENT		
+curated:table-mountain	SEASONAL_VARIABILITY	CONDITION	LOW		https://www.tablemountain.net/plan-your-visit/operating-hours	2026-12-27	PRESENT		
+curated:robben-island	ADMISSION_PRICE	CONDITION	HIGH		https://www.robben-island.org.za/tour-types/	2026-12-27	PRESENT		
+curated:robben-island	TOURIST_PRICING	CONDITION	MODERATE		https://www.robben-island.org.za/tour-types/	2026-12-27	PRESENT		
+curated:robben-island	GUIDE_REQUIRED	CONDITION	HIGH		https://www.robben-island.org.za/tour-types/	2026-12-27	PRESENT		
+curated:robben-island	WEATHER_ACCESS_LIMITED	DIMINISHES	HIGH		https://www.robben-island.org.za/tour-types/	2026-12-27	PRESENT		
+curated:robben-island	RESERVATION_DEMAND	CONDITION	MODERATE		https://www.robben-island.org.za/frequently-asked-questions/	2026-12-27	PRESENT		
+curated:robben-island	ID_REQUIRED	CONDITION	HIGH		https://www.robben-island.org.za/frequently-asked-questions/	2026-12-27	PRESENT		
+curated:robben-island	DRONE_PROHIBITED	CONDITION	MODERATE		https://www.robben-island.org.za/frequently-asked-questions/	2026-12-27	PRESENT		
+curated:robben-island	TRIPOD_PROHIBITED	CONDITION	MODERATE		https://www.robben-island.org.za/frequently-asked-questions/	2026-12-27	PRESENT		
+curated:robben-island	LANGUAGE_ACCESS	CONDITION	LOW		https://www.robben-island.org.za/frequently-asked-questions/	2026-12-27	PRESENT		
+curated:hassan-ii-mosque	ADMISSION_PRICE	CONDITION	MODERATE		https://www.fmh2.ma/en/mosque/visits/paid-guided-tour	2026-12-27	PRESENT		
+curated:hassan-ii-mosque	TOURIST_PRICING	CONDITION	MODERATE		https://www.fmh2.ma/en/mosque/visits/paid-guided-tour	2026-12-27	PRESENT		
+curated:hassan-ii-mosque	GUIDE_REQUIRED	CONDITION	HIGH		https://www.fmh2.ma/en/mosque/visits/paid-guided-tour	2026-12-27	PRESENT		
+curated:hassan-ii-mosque	DRESS_CODE	CONDITION	HIGH		https://www.fmh2.ma/en/mosque/visits/paid-guided-tour	2026-12-27	PRESENT		
+curated:hassan-ii-mosque	VIDEO_PROHIBITED	CONDITION	MODERATE		https://www.fmh2.ma/en/mosque/visits/paid-guided-tour	2026-12-27	PRESENT		
+curated:hassan-ii-mosque	TIMED_ENTRY_REQUIRED	CONDITION	MODERATE		https://www.fmh2.ma/en/mosque/visits/paid-guided-tour	2026-12-27	PRESENT		
+curated:jemaa-el-fnaa	STAGED_SHOW	ENHANCES	LOW		https://ich.unesco.org/en/RL/cultural-space-of-jemaa-el-fna-square-00014	2026-12-27	PRESENT		
+curated:fatehpur-sikri	ADMISSION_PRICE	CONDITION	MODERATE		https://asi.nic.in/pages/WorldHeritageFatehpurSikri	2026-12-27	PRESENT		
+curated:fatehpur-sikri	TOURIST_PRICING	CONDITION	MODERATE		https://asi.nic.in/pages/WorldHeritageFatehpurSikri	2026-12-27	PRESENT		
+curated:fatehpur-sikri	GUIDE_OPTIONAL	ENHANCES	LOW		https://asi.nic.in/pages/WorldHeritageFatehpurSikri	2026-12-27	PRESENT		
+curated:amber-fort	ADMISSION_PRICE	CONDITION	MODERATE		https://museumsrajasthan.rajasthan.gov.in/monument/amber-palace-on-hill/tickets	2026-12-27	PRESENT		
+curated:amber-fort	TOURIST_PRICING	CONDITION	MODERATE		https://museumsrajasthan.rajasthan.gov.in/monument/amber-palace-on-hill/tickets	2026-12-27	PRESENT		
+curated:amber-fort	PAID_EXTRAS	CONDITION	LOW		https://museumsrajasthan.rajasthan.gov.in/monument/amber-palace-on-hill/tickets	2026-12-27	PRESENT		
+curated:amber-fort	SEASONAL_CLOSURE	CONDITION	LOW		https://museumsrajasthan.rajasthan.gov.in/monument/amber-palace-on-hill/tickets	2026-12-27	PRESENT		
+curated:golden-temple-amritsar	FREE_ENTRY	ENHANCES	LOW		https://www.goldentempleamritsar.org/darbar-sahib/golden-temple/visitor-facts/	2026-12-27	PRESENT		
+curated:golden-temple-amritsar	DRESS_CODE	CONDITION	HIGH		https://www.goldentempleamritsar.org/darbar-sahib/golden-temple/visitor-facts/|https://www.goldentempleamritsar.org/travel/visit-golden-temple-india/dress-code.php	2026-12-27	PRESENT		
+curated:varanasi-ghats	LIGHT_TIMING_SENSITIVITY	ENHANCES	LOW		https://kashi.gov.in/listing-details/ganga-aarti	2026-12-27	PRESENT		
+curated:varanasi-ghats	CROWD_PRESSURE	CONDITION	MODERATE		https://kashi.gov.in/listing-details/ganga-aarti	2026-12-27	PRESENT		
+curated:varanasi-ghats	SEASONAL_VARIABILITY	CONDITION	LOW		https://www.incredibleindia.gov.in/en/uttar-pradesh/varanasi	2026-12-27	PRESENT		
+curated:sigiriya	MANY_STAIRS	CONDITION	HIGH		https://whc.unesco.org/en/list/202/	2026-12-27	PRESENT		
+curated:sigiriya	PHYSICAL_DEMAND	CONDITION	HIGH		https://whc.unesco.org/en/list/202/	2026-12-27	PRESENT		
+curated:tiger-nest-monastery	GUIDE_REQUIRED	CONDITION	HIGH		https://bhutan.travel/faqs	2026-12-27	PRESENT		
+curated:tiger-nest-monastery	PERMIT_REQUIRED	CONDITION	HIGH		https://bhutan.travel/faqs	2026-12-27	PRESENT		
+curated:tiger-nest-monastery	ADMISSION_PRICE	CONDITION	MODERATE		https://bhutan.travel/faqs	2026-12-27	PRESENT		
