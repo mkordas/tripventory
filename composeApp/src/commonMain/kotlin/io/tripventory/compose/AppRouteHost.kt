@@ -1,5 +1,6 @@
 package io.tripventory.compose
 
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import io.tripventory.compose.common.ErrorBanner
 import io.tripventory.compose.common.UserFacingError
 import io.tripventory.compose.explore.lens.rememberTripSourcesValue
@@ -496,7 +497,11 @@ internal fun AppRouteHost(
                         ActivityTrashPage(
                             api = activeTravelDataApi, strings = strings,
                             onBack = { navigate(AppRoute.Overview) },
-                            onRestored = { readCache.remove(OfflineReadCache.KEY_ON_THIS_DAY); controller.launchLoads(listOf(AppLoad.DASHBOARD)) }
+                            onRestored = {
+                                overviewVisitRevision++
+                                readCache.remove(OfflineReadCache.KEY_ON_THIS_DAY)
+                                controller.launchLoads(reloadsAfterTrashRestore())
+                            }
                         )
                     }
                 }
@@ -622,10 +627,7 @@ internal fun AppRouteHost(
                 }
                 if (route == AppRoute.FlightImport) {
                     item {
-                        TextButton(
-                            onClick = { navigate(AppRoute.Flights) },
-                            modifier = Modifier.testTag("flight-import-back")
-                        ) { Text(strings.text(UiTextWorld.EXPLORE_BACK_TO_FLIGHTS)) }
+                        io.tripventory.compose.imports.FlightImportBack(strings) { navigate(AppRoute.Flights) }
                     }
                     item {
                         io.tripventory.compose.imports.FlightImportHubScreen(
