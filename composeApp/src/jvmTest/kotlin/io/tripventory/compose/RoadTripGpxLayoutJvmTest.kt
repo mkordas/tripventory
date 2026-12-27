@@ -96,6 +96,45 @@ class RoadTripGpxLayoutJvmTest {
     }
 
     @Test
+    fun `short localized starred route and distance fit the compact itinerary`() {
+        val strings = UiStrings(UiLanguages.fromTag("pl"))
+        val density = Density(1f)
+        val trip = RoadTripDto(id = "short-trip", activityId = "activity", title = "Paryż → Frankfurt",
+            captureMode = "HISTORICAL_CITIES", status = "COMPLETED", rowVersion = 0,
+            createdAt = "2026-07-01T10:00:00Z", startsOn = "2026-07-01", endsOn = "2026-07-04",
+            travelMode = "CAR", distanceKm = 477.9, customTitle = false,
+            countriesVisited = listOf("Francja", "Niemcy"), firstTimeCountries = listOf("Francja", "Niemcy"),
+            cityStops = listOf(
+                RoadTripCityStopDto("stop-0", 0, "geo-0", "Paryż", countryNames = listOf("Francja")),
+                RoadTripCityStopDto("stop-1", 1, "geo-1", "Frankfurt", countryNames = listOf("Niemcy")),
+            ))
+        val scene = ImageComposeScene(width = 390, height = 844, density = density) {
+            TripventoryTheme {
+                CompositionLocalProvider(LocalDensity provides density, LocalUiStrings provides strings) {
+                    Column(Modifier.fillMaxWidth().padding(14.dp)) {
+                        RoadTripListItem(trip, strings, onOpen = {}, onEdit = {}, onDelete = {})
+                    }
+                }
+            }
+        }
+        try {
+            scene.render(0L).close()
+            scene.render(32_000_000L).close()
+            val nodes = scene.semanticsOwners.flatMap { it.unmergedRootSemanticsNode.subtree().toList() }
+            fun bounds(tag: String) = nodes.single { it.config.getOrNull(SemanticsProperties.TestTag) == tag }.boundsInRoot
+            val card = bounds("road-trip-item-short-trip")
+            val first = bounds("road-trip-country-fresh-short-trip-0")
+            val second = bounds("road-trip-country-fresh-short-trip-1")
+            val distance = bounds("road-trip-distance-short-trip")
+            assertTrue(card.height <= 120f, "Compact itinerary must retain its height: $card")
+            assertTrue(first.right <= second.left && second.right <= distance.left &&
+                distance.right <= card.right, "Both country labels and distance must fit in one real row")
+            assertTrue(first.top < distance.bottom && distance.top < first.bottom &&
+                second.top < distance.bottom && distance.top < second.bottom, "The trailing distance must share the country row")
+        } finally { scene.close() }
+    }
+
+    @Test
     fun `compact long trip shows every first recorded country beyond two lines`() =
         assertLongTripCountries(390, 1f)
 
@@ -137,10 +176,23 @@ class RoadTripGpxLayoutJvmTest {
                     node.config.getOrNull(SemanticsProperties.Text)?.any { it.text == "United Kingdom," } == true
                 }
                 for (country in starred) {
+                    val index = countries.indexOf(country)
+                    val label = if (index < countries.lastIndex) "$country," else country
+                    val group = nodes.single { it.config.getOrNull(SemanticsProperties.TestTag) ==
+                        "road-trip-country-fresh-${trip.id}-$index" }
+                    val star = nodes.single { it.config.getOrNull(SemanticsProperties.TestTag) ==
+                        "road-trip-country-star-${trip.id}-$index" }
                     val node = nodes.single { item ->
-                        item.config.getOrNull(SemanticsProperties.Text)?.any { it.text.startsWith("★ $country") } == true
+                        item.config.getOrNull(SemanticsProperties.Text)?.any { it.text == label } == true
                     }
-                    val bounds = node.boundsInRoot
+                    val bounds = group.boundsInRoot
+                    val glyph = star.boundsInRoot
+                    val nameBounds = node.boundsInRoot
+                    assertTrue(star.config.getOrNull(SemanticsProperties.Text)?.any { it.text == "★" } == true)
+                    assertTrue(glyph.width > 0f && glyph.height > 0f && glyph.left >= bounds.left &&
+                        glyph.right <= nameBounds.left && nameBounds.right <= bounds.right &&
+                        nameBounds.width > 0f && nameBounds.height > 0f && nameBounds.bottom <= bounds.bottom,
+                        "The actual star must sit beside the first line of its country: $country $glyph $nameBounds")
                     assertTrue(bounds.width > 0f && bounds.height > 0f && bounds.left >= 0f &&
                         bounds.right <= width.toFloat() && bounds.bottom <= height.toFloat(),
                         "The actual first recorded country is clipped at $width / $fontScale: $country $bounds")
@@ -154,10 +206,16 @@ class RoadTripGpxLayoutJvmTest {
                     assertTrue(bounds.top >= first.boundsInRoot.top + 2 * first.boundsInRoot.height,
                         "The fixture must exercise a star beyond the old two-line cap")
                     assertTrue(strings.text(UiTextWorld.ROAD_FIRST_TIME, country) in
-                        node.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty())
+                        group.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty())
                     val layouts = mutableListOf<TextLayoutResult>()
                     assertTrue(node.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(layouts) == true)
                     val layout = layouts.single()
+                    val starLayouts = mutableListOf<TextLayoutResult>()
+                    assertTrue(star.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(starLayouts) == true)
+                    val starLayout = starLayouts.single()
+                    assertTrue(!starLayout.hasVisualOverflow && starLayout.lineCount == 1)
+                    assertTrue(kotlin.math.abs(glyph.top + starLayout.firstBaseline - nameBounds.top - layout.firstBaseline) <= 2f,
+                        "The star and actual name first baseline must align: $country")
                     assertTrue(!layout.hasVisualOverflow,
                         "$country must be readable, not ellipsized ($width / $fontScale): width=${layout.didOverflowWidth}, height=${layout.didOverflowHeight}, size=${layout.size}, constraints=${layout.layoutInput.constraints}, lines=${layout.lineCount}")
                     if (fontScale <= 1.25f && country == "South Africa") {

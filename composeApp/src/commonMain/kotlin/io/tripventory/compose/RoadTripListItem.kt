@@ -53,6 +53,8 @@ internal fun RoadTripListItem(trip: RoadTripDto, strings: UiStrings, onOpen: () 
             // A flag-only row cannot show which country earns the recorded-first star.
             val useFlags = trip.firstTimeCountries.isEmpty() && compact && flags.size in 1..3 && maxWidth >= 280.dp &&
                 androidx.compose.ui.platform.LocalDensity.current.fontScale <= 1.15f
+            val flowFreshDistance = !wide && compact && trip.countriesVisited.isNotEmpty() && trip.firstTimeCountries.isNotEmpty() &&
+                androidx.compose.ui.platform.LocalDensity.current.fontScale <= 1.25f
             val distance: @Composable () -> Unit = {
                 trip.distanceKm?.let { km ->
                     Row(Modifier.widthIn(max = 220.dp).padding(end = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -98,13 +100,14 @@ internal fun RoadTripListItem(trip: RoadTripDto, strings: UiStrings, onOpen: () 
                         } else TripCountriesRow(trip, strings, MaterialTheme.typography.bodySmall,
                             Modifier.weight(1f).padding(end = 6.dp).then(fresh),
                             // Preserve route order, but never cap a row that carries a first-visit star.
-                            maxLines = if (trip.firstTimeCountries.isEmpty()) 2 else Int.MAX_VALUE)
+                            maxLines = if (trip.firstTimeCountries.isEmpty()) 2 else Int.MAX_VALUE,
+                            trailingContent = { if (flowFreshDistance) distance() })
                     }
                 } else if (isGps) {
                     Text(strings.text(UiTextWorld.GPS_POINTS_SAVED, trip.trackPointCount), style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                if (!wide && (!useFlags || trip.countriesVisited.isEmpty())) distance()
+                if (!wide && !flowFreshDistance && (!useFlags || trip.countriesVisited.isEmpty())) distance()
             }
         }
     }

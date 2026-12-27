@@ -46,9 +46,11 @@ class FlightsWebE2ETest : WebE2ESupport() {
         revealBelow(historicalRow)
         assertThat(historicalRow).containsText("★ Germany")
         assertThat(historicalRow).not().containsText("00:00")
-        assertThat(page.locator("#flight-first-time-$historical")).containsText("★ Germany")
+        // The clickable card merges the first-recorded country mark into its
+        // accessible name; the visual child has no independent Web semantics node.
+        assertThat(historicalRow).hasAccessibleName("First recorded visit: Germany")
         captureResponsiveEvidence("first-landing-wide", "first-landing-phone",
-            page.locator("#flight-first-time-$historical"), phoneBottomInset = 88.0, phoneFrame = historicalRow)
+            historicalRow, phoneBottomInset = 88.0)
     }
 
     /** Lazy Compose rows have no DOM node until they are composed near the viewport. */
