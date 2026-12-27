@@ -14,6 +14,36 @@ import java.time.ZoneId
 import java.util.regex.Pattern
 
 class LogbookWebE2ETest : WebE2ESupport() {
+    @Test
+    @Tag("smoke")
+    fun `private list entries can be edited and explicitly erased`() = withFailureArtifact {
+        val path = "/api/v1/account/memories"
+        fun request(method: String, button: String) {
+            val response = page.waitForResponse({ response ->
+                response.request().method() == method && response.url().contains(path)
+            }) { page.locator("#$button").clickComposeInMainList() }
+            assertEquals(if (method == "DELETE") 204 else 200, response.status())
+        }
+        page.navigate("$webBaseUrl/#/trips?view=logbook")
+        request("GET", "memory-toggle")
+        val note = page.locator("#memory-text")
+        page.locator("#memory-new").clickComposeInMainList()
+        page.fillCompose("Private note", "Sunrise by the river", "memory-note", inMainList = true)
+        page.fillCompose("List name (optional)", "Quiet mornings", "memory-list", inMainList = true)
+        captureResponsiveEvidence("logbook-memory-wide", "logbook-memory-phone", page.locator("#memory-toggle"))
+        request("PUT", "memory-save")
+        assertThat(note).hasText("Sunrise by the river")
+        page.locator("#memory-edit").clickComposeInMainList()
+        page.fillCompose("Private note", "Sunrise by the lake", "memory-note", inMainList = true)
+        request("PUT", "memory-save")
+        assertThat(note).hasText("Sunrise by the lake")
+        page.locator("#memory-delete").clickComposeInMainList()
+        assertThat(note).hasCount(1)
+        request("DELETE", "memory-confirm")
+        assertThat(page.locator("#memory-new")).isVisible()
+        assertThat(note).hasCount(0)
+    }
+
     private fun seedHistory() {
         val today = LocalDate.now(ZoneId.of("Europe/Warsaw"))
         val anniversary = today.minusYears(4)

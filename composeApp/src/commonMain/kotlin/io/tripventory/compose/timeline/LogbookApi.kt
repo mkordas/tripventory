@@ -6,6 +6,14 @@ import io.ktor.client.plugins.ClientRequestException
 import io.ktor.client.plugins.ServerResponseException
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.client.request.get
+import io.ktor.client.request.put
+import io.ktor.client.request.delete
+import io.ktor.client.request.setBody
+import io.ktor.http.ContentType
+import io.ktor.http.contentType
+import io.tripventory.shared.api.PrivateMemoriesDto
+import io.tripventory.shared.api.PrivateMemoryDto
+import io.tripventory.shared.api.SavePrivateMemoryDto
 import io.ktor.client.request.header
 import io.ktor.client.request.parameter
 import io.ktor.client.statement.bodyAsText
@@ -38,6 +46,31 @@ class KtorLogbookApi(
     private val accessTokens: AccessTokenProvider? = null,
     private val languageTag: String = "en"
 ) : LogbookApi {
+    private val memoriesUrl get() = "$baseUrl/api/v1/account/memories"
+
+    internal suspend fun memories(): PrivateMemoriesDto = call { token ->
+        http.get(memoriesUrl) {
+            token?.let { header(HttpHeaders.Authorization, "Bearer $it") }
+        }.body()
+    }
+
+    internal suspend fun saveMemory(id: String, request: SavePrivateMemoryDto): PrivateMemoryDto = call { token ->
+        http.put("$memoriesUrl/$id") {
+            token?.let { header(HttpHeaders.Authorization, "Bearer $it") }
+            contentType(ContentType.Application.Json)
+            setBody(request)
+        }.body()
+    }
+
+    internal suspend fun deleteMemory(id: String, version: Long) {
+        call { token ->
+            http.delete("$memoriesUrl/$id") {
+                token?.let { header(HttpHeaders.Authorization, "Bearer $it") }
+                parameter("expectedVersion", version)
+            }
+        }
+    }
+
 
     override suspend fun page(cursor: String?, year: Int?, limit: Int): LogbookPageDto = call { token ->
         http.get("$baseUrl/api/v1/logbook") {

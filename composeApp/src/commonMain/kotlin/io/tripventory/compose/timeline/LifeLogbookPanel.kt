@@ -166,6 +166,7 @@ internal fun LifeLogbookPanel(api: LogbookApi, onWrapUp: ((from: String, to: Str
 
     Column(Modifier.fillMaxWidth().testTag("logbook-panel"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(strings.text(UiTextWorld.LOGBOOK_SUBTITLE), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (api is KtorLogbookApi && !wrapExpanded) PrivateMemories(api)
         if (onWrapUp != null && (state.loaded || state.entries.isNotEmpty())) {
             DisableSelection {
                 androidx.compose.material3.FilledTonalButton(
