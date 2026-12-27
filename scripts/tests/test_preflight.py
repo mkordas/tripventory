@@ -370,13 +370,13 @@ if [ "${FAIL_GRADLE:-0}" = 1 ]; then echo 'e: could not compile backend tests'; 
         self.assertIn("CI_ONLY JVM compilation/tests", output)
         self.assertIn("CI_ONLY Wasm build and E2E compilation", output)
         self.assertIn("CI_ONLY Chromium smoke", output)
-        self.assertIn("draft push only", output)
+        self.assertIn("PR push only", output)
         log = self.private_log(output).read_text()
         self.assertIn("digest-executed", log)
         self.assertNotIn("unexpected-gradle", log)
         self.assertNotIn("unexpected-smoke", log)
         with patch.dict(os.environ, {"TRIPVENTORY_VERIFY_MODE": "ci-only"}):
-            self.assertIn("draft push only", self.preflight(0, "--ci-integration"))
+            self.assertIn("PR push only", self.preflight(0, "--ci-integration"))
             guarded = subprocess.run(["bash", "scripts/check.sh", "composeApp"],
                                      cwd=self.repo, capture_output=True, text=True)
             self.assertEqual(2, guarded.returncode)
