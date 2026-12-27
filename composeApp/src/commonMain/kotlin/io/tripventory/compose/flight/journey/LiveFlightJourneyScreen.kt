@@ -28,6 +28,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -36,6 +37,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -50,6 +52,12 @@ import io.tripventory.compose.AirportChipDialog
 import io.tripventory.compose.FlightApi
 import io.tripventory.compose.TripventoryIcons
 import io.tripventory.compose.UiStrings
+import io.tripventory.compose.OfflineMode
+import io.tripventory.compose.briefingHistoryWasDenied
+import io.tripventory.compose.privateHistoryFrame
+import io.tripventory.compose.privateFlightProjectionKeys
+import io.tripventory.compose.isAuthoritativeDenial
+import io.tripventory.compose.isRetryableForOfflineRead
 import io.tripventory.compose.common.LoadingState
 import io.tripventory.compose.common.RetryState
 import io.tripventory.compose.common.rememberReducedMotion
@@ -94,11 +102,32 @@ internal fun LiveFlightJourneyScreen(
     onBack: () -> Unit,
     airportsByIata: Map<String, AirportSnapshotEntryDto> = emptyMap(),
     distanceUnit: DistanceUnit = DistanceUnit.KILOMETERS,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    briefingBlockedByPendingCorrection: Boolean,
+    canReadBriefing: () -> Boolean,
 ) {
+    val historyScopes = privateFlightProjectionKeys + io.tripventory.shared.offline.OfflineReadCache.KEY_FLIGHT_BRIEFING_HISTORY_SCOPE
+    val readScopes = journeyPrivateScopes(flightId)
+    val historyFrame = privateHistoryFrame(readCache, historyScopes)
+    val routeFrame = privateHistoryFrame(readCache, readScopes)
+    val disconnected by OfflineMode.disconnected.collectAsState()
+    val packAccess by readCache.flightPackAccess.collectAsState()
     var journey by remember(flightId, readCache) {
         mutableStateOf(readCache.preparedJourney(flightId)?.restoreEstimate())
     }
+    var journeyStamp by remember(flightId, readCache) { mutableStateOf(readCache.privateReadRevocations.value) }
+    var fromPreparedPack by remember(flightId, readCache) { mutableStateOf(journey != null) }
+    var preparedGeneration by remember(flightId, readCache) { mutableStateOf(packAccess.generation) }
+    val activeCache by rememberUpdatedState(readCache)
+    val activeId by rememberUpdatedState(flightId)
+    val activeCanRead by rememberUpdatedState(canReadBriefing)
+    val activeBlocked by rememberUpdatedState(briefingBlockedByPendingCorrection)
+    fun historyCurrent() = activeCache === readCache && activeId == flightId && !activeBlocked && activeCanRead() &&
+        !briefingHistoryWasDenied(readCache) && historyScopes.none(readCache::privateReadDenied)
+    fun routeAuthorizationCurrent(): Boolean = historyCurrent() && readScopes.all {
+        !readCache.privateReadDenied(it) && journeyStamp.currentFor(readCache.privateReadRevocations.value, it)
+    }
+    fun currentJourneyAllowed(): Boolean = journeyActionCanStart(readCache, fromPreparedPack, preparedGeneration, routeAuthorizationCurrent())
     var offlineNotice by remember(flightId, readCache) { mutableStateOf<JourneyOfflineNotice?>(null) }
     var airportCardIata by remember(flightId, readCache) { mutableStateOf<String?>(null) }
     var loading by remember(flightId, readCache) { mutableStateOf(true) }
@@ -120,7 +149,6 @@ internal fun LiveFlightJourneyScreen(
     var replayProgress by remember(flightId, readCache) { mutableDoubleStateOf(1.0) }
     var replaySpeedIndex by remember(flightId, readCache) { mutableIntStateOf(1) } // default 4x
     val replaySpeed = REPLAY_SPEED_OPTIONS[replaySpeedIndex]
-    val offlineScope = rememberCoroutineScope()
     val foreground = rememberMotionAppLifecycle()
     val reducedMotion = rememberReducedMotion() || platformPrefersReducedMotion()
 
@@ -131,53 +159,87 @@ internal fun LiveFlightJourneyScreen(
         replayPlaying = true
     }
 
-    // Load & adaptively poll journey payload; guard stale responses by flightId.
-    LaunchedEffect(flightId, readCache, api, reloadNonce) {
+    // One current, exact-flight route read. History denial and own-journey denial hide
+    // archived bytes without deleting the user's saved flight track.
+    LaunchedEffect(flightId, readCache, api, reloadNonce, historyFrame.key, historyFrame.denied, disconnected, briefingBlockedByPendingCorrection) {
+        val scope = io.tripventory.shared.offline.OfflineReadCache.flightJourneyReadScope(flightId)
+        if (!historyCurrent() || disconnected) {
+            loading = false
+            if (!currentJourneyAllowed()) { journey = null; replayPlaying = false; isReplaying = false }
+            return@LaunchedEffect
+        }
         if (journey == null) loading = true
         loadError = null
         var retryMs = 2_000L
         while (true) {
+            if (!historyCurrent() || OfflineMode.disconnected.value) break
+            val stamp = readCache.privateReadRevocations.value
+            val attempt = readCache.beginPrivateRead(scope)
+            fun current() = historyCurrent() && readCache.currentPrivateRead(scope, attempt) &&
+                readScopes.all { stamp.currentFor(readCache.privateReadRevocations.value, it) }
             try {
                 val fetched = api.flightJourney(flightId)
                 currentCoroutineContext().ensureActive()
+                if (!current()) return@LaunchedEffect
+                if (fetched == null || fetched.flightId != flightId) {
+                    // Runtime Ktor converts authoritative 404 to null. Keep archive bytes, but
+                    // persist the exact route refusal; a wrong-ID payload is not authorization.
+                    if (fetched == null) readCache.authorizeJourneyResponse(flightId, attempt, null, ::historyCurrent)
+                    journey = null
+                    loading = false
+                    break
+                }
+                if (!readCache.authorizeJourneyResponse(flightId, attempt, fetched, ::historyCurrent) || !current()) {
+                    journey = null
+                    loading = false
+                    break
+                }
+                currentCoroutineContext().ensureActive()
+                if (!current()) return@LaunchedEffect
                 retryMs = 2_000L
                 ageSinceFetchSeconds = 0L
                 liveRefreshFailed = false
-                val previous = journey
-                if (previous != null && (fetched == null || fetched.status == "CANCELLED" ||
-                        !previous.sameJourneyRoute(fetched) ||
-                        (previous.archiveState == "SAVED" && (fetched.archiveState != "SAVED" ||
-                            !previous.isCurrentPreparationTarget(fetched))))) {
-                    removePreparedJourney(readCache, flightId)
-                }
+                journeyStamp = stamp
+                fromPreparedPack = false
                 journey = fetched
                 loading = false
                 loadError = null
-                val nextPollSec = fetched?.pollAfterSeconds ?: break
+                val nextPollSec = fetched.pollAfterSeconds ?: break
                 delay(nextPollSec.coerceIn(30, 900) * 1000L)
             } catch (error: Throwable) {
-                // Ktor/Wasm transport failures are not always Kotlin Exceptions.
                 if (error is CancellationException) throw error
                 currentCoroutineContext().ensureActive()
+                if (!current()) return@LaunchedEffect
                 loading = false
-                val retryable = io.tripventory.compose.isRetryableForOffline(error)
-                if (!retryable) {
-                    // A permission denial is not an offline outage. Do not display a stale private track.
-                    if ((error as? io.tripventory.compose.ApiCallException)?.statusCode in setOf(401, 403, 404)) {
-                        removePreparedJourney(readCache, flightId)
-                    }
+                if (isAuthoritativeDenial(error)) {
+                    journey = null
+                    replayPlaying = false
+                    isReplaying = false
+                    liveRefreshFailed = false
+                    readCache.recordJourneyDenial(flightId, attempt, error)
+                } else if (!isRetryableForOfflineRead(error) && !OfflineMode.disconnected.value) {
                     journey = null
                     liveRefreshFailed = false
                 }
-                if (journey == null) {
+                if (journey == null || !currentJourneyAllowed()) {
                     loadError = io.tripventory.compose.common.userFacingError(error, strings.text(UiTextFlightJourney.ERROR_LOAD))
                     break
                 }
                 liveRefreshFailed = true
-                if (journey?.archiveState == "SAVED") break
+                if (journey?.archiveState == "SAVED" || OfflineMode.disconnected.value) break
                 delay(retryMs)
                 retryMs = (retryMs * 2).coerceAtMost(60_000L)
             }
+        }
+    }
+
+    // A successful local collection replacement may advance a prepared estimate's generation.
+    // Adopt only the newly confirmed pack, never re-stamp the old remembered route.
+    LaunchedEffect(packAccess, routeFrame.key) {
+        if (fromPreparedPack && packAccess.allowed && preparedGeneration != packAccess.generation && routeAuthorizationCurrent()) {
+            val replacement = readCache.preparedJourney(flightId)
+            preparedGeneration = packAccess.generation
+            journey = replacement?.restoreEstimate()
         }
     }
 
@@ -214,9 +276,8 @@ internal fun LiveFlightJourneyScreen(
         }
     }
 
-    val currentJourney = remember(journey, ageSinceFetchSeconds) {
-        journey?.advanceEstimate(ageSinceFetchSeconds)
-    }
+    val visibleJourney = journey?.takeIf { !routeFrame.denied && currentJourneyAllowed() }
+    val currentJourney = remember(visibleJourney, ageSinceFetchSeconds) { visibleJourney?.advanceEstimate(ageSinceFetchSeconds) }
     if (loading && currentJourney == null) {
         Box(modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).padding(20.dp)) {
             Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -352,7 +413,7 @@ internal fun LiveFlightJourneyScreen(
                 flight = currentJourney,
                 cache = readCache,
                 strings = strings,
-                scope = offlineScope,
+                scope = rememberCoroutineScope(),
                 preparePlaces = {
                     io.tripventory.compose.cancellableRunCatching {
                         placeCatalogue.ensureAvailable()
@@ -361,12 +422,18 @@ internal fun LiveFlightJourneyScreen(
                 },
                 download = { api.downloadFlightTrack(flightId) },
                 identify = { api.identifyFlightAircraft(flightId) },
-                onNotice = { offlineNotice = it },
-                currentFlight = { journey },
+                onNotice = { if (routeAuthorizationCurrent()) offlineNotice = it },
+                onDenied = { journey = null; loading = false; replayPlaying = false; isReplaying = false; offlineNotice = null },
+                currentFlight = { journey?.takeIf { routeAuthorizationCurrent() } },
+                canStart = ::currentJourneyAllowed,
                 onSaved = {
-                    isReplaying = false
-                    replayPlaying = false
-                    journey = it
+                    if (routeAuthorizationCurrent()) {
+                        fromPreparedPack = readCache.preparedJourney(flightId) == it
+                        preparedGeneration = readCache.flightPackAccess.value.generation
+                        isReplaying = false
+                        replayPlaying = false
+                        journey = it
+                    }
                 }
             )
         }

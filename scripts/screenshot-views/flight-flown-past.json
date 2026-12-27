@@ -1,0 +1,32 @@
+{
+  "checkpoints": [
+    [
+      "flight-flown-past-recorded-fixture-wide",
+      "desktop"
+    ],
+    [
+      "flight-flown-past-recorded-fixture-phone",
+      "mobile"
+    ],
+    [
+      "flight-flown-past-missing-altitude-fixture-phone",
+      "mobile"
+    ]
+  ],
+  "paths": [
+    "e2eTest/src/test/kotlin/io/tripventory/e2e/FlownPastWebE2ETest.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/flight/preview/FlownPastCard.kt",
+    "composeApp/src/jvmTest/kotlin/io/tripventory/compose/FlownPastCardJvmTest.kt",
+    "backend/src/main/kotlin/io/tripventory/backend/LocalRecordedTrackE2eSupportController.kt"
+  ],
+  "rules": [
+    {
+      "priority": 125,
+      "order": 0,
+      "patterns": [
+        "*flownpast*",
+        "*localrecordedtracke2esupport*"
+      ]
+    }
+  ]
+}

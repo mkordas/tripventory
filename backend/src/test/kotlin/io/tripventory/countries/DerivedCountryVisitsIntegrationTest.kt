@@ -7,6 +7,9 @@ import io.tripventory.aviation.domain.FlightStatus
 import io.tripventory.backend.TripventoryApplication
 import io.tripventory.common.ConflictException
 import io.tripventory.countries.application.CountryCatalogService
+import io.tripventory.countries.application.CountryEvidenceReader
+import io.tripventory.footprint.application.UserFootprintService
+import io.tripventory.shared.domain.footprint.EvidenceSourceKind
 import io.tripventory.roadtrips.application.HistoricalCityStopInput
 import io.tripventory.roadtrips.application.RoadTripService
 import io.tripventory.shared.domain.TravelMode
@@ -40,6 +43,8 @@ import java.util.UUID
 class DerivedCountryVisitsIntegrationTest {
     @Autowired private lateinit var jdbc: JdbcTemplate
     @Autowired private lateinit var countries: CountryCatalogService
+    @Autowired private lateinit var evidenceReader: CountryEvidenceReader
+    @Autowired private lateinit var footprint: UserFootprintService
     @Autowired private lateinit var flights: ManualFlightService
     @Autowired private lateinit var roadTrips: RoadTripService
     @Autowired private lateinit var visits: VisitEpisodeService
@@ -62,6 +67,61 @@ class DerivedCountryVisitsIntegrationTest {
 
     private fun visited(iso2: String): Boolean =
         countries.progress(userId, "en").countries.single { it.isoAlpha2 == iso2 }.visited
+
+    @Test
+    fun `country-only grouped read preserves actual source IDs dates and manual marking policy`() {
+        val paris = cityId("Paris")
+        val france = countryId("FR").toString()
+        val germany = countryId("DE").toString()
+        val day = LocalDate.of(2016, 3, 10)
+        visits.create(userId, CreateVisitCommand(paris, VisitDatePrecision.EXACT_DAY, day, day, UUID.randomUUID()))
+        visits.create(userId, CreateVisitCommand(paris, VisitDatePrecision.MONTH, LocalDate.of(2017, 4, 1),
+            LocalDate.of(2017, 4, 30), UUID.randomUUID()))
+        visits.create(userId, CreateVisitCommand(paris, VisitDatePrecision.UNKNOWN, stayGroupId = UUID.randomUUID()))
+        roadTrips.createHistorical(userId, null, LocalDate.of(2018, 2, 1), LocalDate.of(2018, 2, 2),
+            listOf(HistoricalCityStopInput(paris)), null, TravelMode.CAR)
+        roadTrips.createHistorical(userId, null, null, null,
+            listOf(HistoricalCityStopInput(paris)), null, TravelMode.TRAIN)
+        fly("KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
+        countries.updateIncludedCategories(userId, setOf("UN_MEMBER_STATE"), null, "en", allowManualCountryMarking = true)
+        visits.create(userId, CreateVisitCommand(countryId("DE"), VisitDatePrecision.UNKNOWN))
+        val (options, overview) = countries.overviewFlights(userId)
+        val full = footprint.analyticsProjection(userId)
+        for (manual in listOf(true, false)) {
+            val policy = options.copy(allowManualCountryMarking = manual)
+            val expected = evidenceReader.read(userId, policy, overview.landings, full)
+            val grouped = evidenceReader.read(userId, policy, overview.landings)
+            assertEquals(expected.toSet(), grouped.toSet())
+            assertEquals(expected.size, grouped.size)
+            val french = grouped.filter { it.entityId == france }
+            assertEquals(3, french.count { it.source.factKind == EvidenceSourceKind.DIRECT_VISIT })
+            assertEquals(2, french.count { it.source.factKind == EvidenceSourceKind.TRIP_STOP })
+            assertEquals(5, french.map { it.source.id }.distinct().size)
+            val german = grouped.filter { it.entityId == germany }
+            assertEquals(if (manual) 1 else 0, german.count { it.source.factKind == EvidenceSourceKind.DIRECT_VISIT })
+            assertEquals(1, german.count { it.source.factKind == EvidenceSourceKind.FLIGHT })
+        }
+    }
+
+    @Test
+    fun `narrow analytics country metadata matches Overview category and replacement selection`() {
+        val candidates = jdbc.queryForList("SELECT geo_entity_id FROM territorial_unit_detail", UUID::class.java)
+            .map { requireNotNull(it) { "territorial_unit_detail.geo_entity_id must not be null" } }.toSet()
+        val original = countries.progress(userId, "en").categoryProgress.filter { it.included }.map { it.code }.toSet()
+        try {
+            val all = countries.progress(userId, "en").categoryProgress.map { it.code }.toSet()
+            for (codes in listOf(emptySet(), setOf("UN_MEMBER_STATE"), original, all)) {
+                countries.updateIncludedCategories(userId, codes, null, "en")
+                val (options, flights) = countries.overviewFlights(userId)
+                val rich = countries.overviewCountries(userId, null, options, flights.landings, candidates,
+                    includeStoredVisits = false, readLifetimeLastVisit = false).countries
+                val lean = countries.analyticsCountryMetadata(userId, options, flights.landings, candidates)
+                assertEquals(rich.associate { it.geoEntityId to it.isoAlpha3 }, lean.associate { it.geoEntityId to it.isoAlpha3 })
+            }
+        } finally {
+            countries.updateIncludedCategories(userId, original, null, "en")
+        }
+    }
 
     @Test
     fun `the last landing counts its country but the take-off country does not`() {

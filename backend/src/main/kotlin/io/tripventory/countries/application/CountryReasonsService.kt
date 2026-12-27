@@ -23,11 +23,19 @@ class CountryReasonsService(
     private val footprint: UserFootprintService
 ) {
     fun reasons(userId: UUID, acceptLanguage: String?): List<CountryReasons> {
-        val sources = footprint.nonFlightSources(userId)
+        val (progress, landings, evidence) = countries.progressWithEvidence(userId, acceptLanguage)
+        val sources = evidence.mapNotNull { item ->
+            val kind = when (item.source.factKind) {
+                io.tripventory.shared.domain.footprint.EvidenceSourceKind.DIRECT_VISIT -> io.tripventory.shared.domain.footprint.BecauseKind.DIRECT_VISIT
+                io.tripventory.shared.domain.footprint.EvidenceSourceKind.TRIP_STOP -> io.tripventory.shared.domain.footprint.BecauseKind.TRIP_STOP
+                else -> return@mapNotNull null
+            }
+            item.entityId to io.tripventory.footprint.application.CountrySource(kind, item.source.id, item.span?.start?.takeIf { item.exactDays })
+        }.groupBy({ it.first }, { it.second })
         val labels = footprint.labels(userId, sources.values.flatten())
-        val (progress, landings) = countries.progressWithLandings(userId, acceptLanguage)
-        val flights = landings.filter { it.counted }
-            .flatMap { landing -> landing.countryEntityIds.map { it to landing } }.groupBy({ it.first }, { it.second })
+        val landingById = landings.associateBy { it.flightId.toString() }
+        val flights = evidence.filter { it.source.factKind == io.tripventory.shared.domain.footprint.EvidenceSourceKind.FLIGHT }
+            .mapNotNull { item -> landingById[item.source.id]?.let { UUID.fromString(item.entityId) to it } }.groupBy({ it.first }, { it.second })
         return progress.countries
             .filter { it.visited }
             .map { country ->

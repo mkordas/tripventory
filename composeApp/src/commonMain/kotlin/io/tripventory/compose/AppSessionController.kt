@@ -34,7 +34,9 @@ import io.tripventory.shared.offline.SyncSummary
 import io.tripventory.shared.offline.PendingMutation
 import io.tripventory.shared.offline.store.LocalWriteResult
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
@@ -85,7 +87,7 @@ internal class AppSessionController(
     private var briefingPendingHydrated = false
     private var briefingHistoryDenied = briefingHistoryWasDenied(readCache)
     private fun updateBriefingAccess() {
-        _briefingAccessAllowed.value = briefingHistoryResolved && briefingPendingHydrated && !briefingHistoryDenied
+        _briefingAccessAllowed.value = briefingHistoryResolved && briefingPendingHydrated && !briefingHistoryDenied && !briefingPrivateHistoryDenied(readCache)
     }
     private val _briefingMutations = MutableStateFlow<Set<String>>(emptySet())
     private val _state = MutableStateFlow(initialFlightState())
@@ -94,14 +96,31 @@ internal class AppSessionController(
     private val _pendingMutations = MutableStateFlow(emptyList<PendingMutation>())
     private val _syncMessage = MutableStateFlow<String?>(null)
     private val _selectedRecapYear = MutableStateFlow<Int?>(null)
+    private var recapSelectionGeneration = 0L
+    private var recapSessionGeneration = 0L
+    private var controllerClosed = false
+    private val ownedSessionJobs = MutableStateFlow<Set<Job>>(emptySet())
+    private fun sessionActive(generation: Long) = !controllerClosed && generation == recapSessionGeneration
 
     val state: StateFlow<AddFlightState> = _state.asStateFlow()
     val flightHistoryAvailability: StateFlow<FlightHistoryAvailability> = _flightHistoryAvailability.asStateFlow()
     val briefingAccessAllowed = _briefingAccessAllowed.asStateFlow()
     val briefingMutations = _briefingMutations.asStateFlow()
     fun canReadFlightBriefing(flightId: String): Boolean =
-        _briefingAccessAllowed.value && flightId !in _briefingMutations.value &&
+        !controllerClosed && _briefingAccessAllowed.value && !briefingPrivateHistoryDenied(readCache) && flightId !in _briefingMutations.value &&
             !hasPendingBriefingCorrection(_pendingMutations.value, flightId)
+    /** A file handoff must still belong to the complete, current, authorized history shown to the traveller. */
+    fun flightHistoryExportGuard(rows: List<SavedFlightOption>): () -> Boolean {
+        val session = recapSessionGeneration
+        val stamp = readCache.privateReadRevocations.value
+        return {
+            sessionActive(session) && _flightHistoryAvailability.value.hasKnownTotal &&
+                _state.value.savedFlights == rows && !briefingPrivateHistoryDenied(readCache) &&
+                (privateFlightProjectionKeys + FLIGHT_BRIEFING_HISTORY_SCOPE).all {
+                    !readCache.privateReadDenied(it) && stamp.currentFor(readCache.privateReadRevocations.value, it)
+                }
+        }
+    }
     val dashboard: StateFlow<DashboardUiState> = _dashboard.asStateFlow()
     val flightStats: StateFlow<FlightStatisticsUiState> = _flightStats.asStateFlow()
     val pendingMutations: StateFlow<List<PendingMutation>> = _pendingMutations.asStateFlow()
@@ -113,10 +132,10 @@ internal class AppSessionController(
     private var flightSearchJob: Job? = null
 
     private fun cachedFlightsOrNull(): List<FlightActivityDto>? =
-        readCache.load(OfflineReadCache.KEY_FLIGHTS, ListSerializer(FlightActivityDto.serializer()))
+        readCache.load(OfflineReadCache.KEY_FLIGHTS, ListSerializer(FlightActivityDto.serializer())).takeUnless { readCache.privateReadDenied(OfflineReadCache.KEY_FLIGHTS) }
 
     private fun cachedDateOnlyFlightsOrNull(): List<DateOnlyFlightDto>? =
-        readCache.load(OfflineReadCache.KEY_DATE_ONLY_FLIGHTS, ListSerializer(DateOnlyFlightDto.serializer()))
+        readCache.load(OfflineReadCache.KEY_DATE_ONLY_FLIGHTS, ListSerializer(DateOnlyFlightDto.serializer())).takeUnless { readCache.privateReadDenied(OfflineReadCache.KEY_DATE_ONLY_FLIGHTS) }
 
     private fun cachedFlights(): List<FlightActivityDto> = cachedFlightsOrNull().orEmpty()
 
@@ -134,17 +153,42 @@ internal class AppSessionController(
     }
 
     private fun initialDashboard(): DashboardUiState {
-        val cached = readCache.load(OfflineReadCache.KEY_DASHBOARD_SUMMARY, DashboardSummaryDto.serializer())
+        val cached = readCache.load(OfflineReadCache.KEY_DASHBOARD_SUMMARY, DashboardSummaryDto.serializer()).takeUnless { readCache.privateReadDenied(OfflineReadCache.KEY_DASHBOARD_SUMMARY) }
         return if (cached != null) DashboardUiState(summary = cached, loading = false) else DashboardUiState(loading = true)
     }
 
     private fun initialFlightStats(): FlightStatisticsUiState {
-        val cached = readCache.load(OfflineReadCache.KEY_FLIGHT_STATISTICS, FlightStatisticsDto.serializer())
+        val cached = readCache.load(OfflineReadCache.KEY_FLIGHT_STATISTICS, FlightStatisticsDto.serializer()).takeUnless { readCache.privateReadDenied(OfflineReadCache.KEY_FLIGHT_STATISTICS) }
         return if (cached != null) FlightStatisticsUiState(statistics = cached, loading = false) else FlightStatisticsUiState(loading = true)
     }
 
-    /** Cancels this controller's searches. */
+    /**
+     * Bind queued work to the controller session before dispatch. Reads and automatic durable
+     * sync jobs are cancelled on disposal. A direct, potentially non-idempotent mutation already
+     * in progress is not blindly cancelled after a possible server commit; its reloads are fenced.
+     */
+    private fun launchForSession(cancelOnClose: Boolean = false, block: suspend CoroutineScope.() -> Unit): Job {
+        val generation = recapSessionGeneration
+        val job = scope.launch(start = CoroutineStart.LAZY) {
+            if (sessionActive(generation)) block()
+        }
+        if (cancelOnClose) {
+            ownedSessionJobs.update { it + job }
+            job.invokeOnCompletion { ownedSessionJobs.update { it - job } }
+        }
+        if (sessionActive(generation)) job.start() else job.cancel()
+        return job
+    }
+
+    /** Disposes owned reads, searches and durable sync, not the shared app scope. */
     fun close() {
+        controllerClosed = true
+        _briefingAccessAllowed.value = false
+        recapSessionGeneration++
+        recapSelectionGeneration++
+        val reads = ownedSessionJobs.value
+        ownedSessionJobs.value = emptySet()
+        reads.forEach { it.cancel() }
         originSearchJob?.cancel()
         destinationSearchJob?.cancel()
         flightSearchJob?.cancel()
@@ -155,8 +199,12 @@ internal class AppSessionController(
      * runs the independent startup requests side by side. The Overview and Flights screens load their own extras
      * through [loadForDestination].
      */
-    suspend fun start() = coroutineScope {
-        close() // searches started under the previous user's token
+    private var startupRemotePending = false
+
+    suspend fun start(offline: Boolean = false, onStarted: () -> Unit = {}) = coroutineScope {
+        close() // discard work launched under the previous session
+        controllerClosed = false
+        val session = recapSessionGeneration
         briefingHistoryResolved = false
         briefingPendingHydrated = false
         briefingHistoryDenied = briefingHistoryWasDenied(readCache)
@@ -167,25 +215,45 @@ internal class AppSessionController(
         _state.value = initialFlightState()
         _selectedRecapYear.value = null
         _dashboard.value = DashboardReducer.reduce(_dashboard.value, DashboardEvent.AccountReset)
-        readCache.load(OfflineReadCache.KEY_DASHBOARD_SUMMARY, DashboardSummaryDto.serializer())?.let { cached ->
+        readCache.load(OfflineReadCache.KEY_DASHBOARD_SUMMARY, DashboardSummaryDto.serializer()).takeUnless { readCache.privateReadDenied(OfflineReadCache.KEY_DASHBOARD_SUMMARY) }?.let { cached ->
             _dashboard.value = DashboardReducer.reduce(_dashboard.value, DashboardEvent.LoadSucceeded(cached))
         }
         _flightStats.value = FlightStatisticsReducer.reduce(_flightStats.value, FlightStatisticsEvent.AccountReset)
-        readCache.load(OfflineReadCache.KEY_FLIGHT_STATISTICS, FlightStatisticsDto.serializer())?.let { cached ->
+        readCache.load(OfflineReadCache.KEY_FLIGHT_STATISTICS, FlightStatisticsDto.serializer()).takeUnless { readCache.privateReadDenied(OfflineReadCache.KEY_FLIGHT_STATISTICS) }?.let { cached ->
             _flightStats.value = FlightStatisticsReducer.reduce(_flightStats.value, FlightStatisticsEvent.LoadSucceeded(cached))
         }
         _pendingMutations.value = emptyList()
         _syncMessage.value = null
-        launch { loadMyFlights() }
+        startupRemotePending = offline
+        onStarted()
         launch {
+            if (!sessionActive(session)) return@launch
             refreshPendingMutations()
-            scope.launch { performOfflineSync() }
+            if (!offline && sessionActive(session)) launchForSession(cancelOnClose = true) { performOfflineSync() }
         }
+        if (!offline) launch { if (sessionActive(session)) loadMyFlights() }
+    }
+
+    /** Flags mid-session disconnection so the next online transition re-syncs flights and queued writes once. */
+    fun markDisconnected() {
+        if (!controllerClosed) startupRemotePending = true
+    }
+
+    /** A reconnect belongs to the account session, not the route effect that first noticed it. */
+    suspend fun resumeWhenOnline() {
+        if (controllerClosed || !startupRemotePending) return
+        val session = recapSessionGeneration
+        startupRemotePending = false
+        val history = launchForSession(cancelOnClose = true) { if (sessionActive(session)) loadMyFlights() }
+        val sync = launchForSession(cancelOnClose = true) { if (sessionActive(session)) performOfflineSync() }
+        sync.join()
+        history.join()
     }
 
     /** Loads what opening [destination] needs, side by side. */
     suspend fun loadForDestination(destination: AppDestination) = coroutineScope {
-        loadsOnOpen(destination).forEach { load -> launch { runLoads(listOf(load)) } }
+        val session = recapSessionGeneration
+        loadsOnOpen(destination).forEach { load -> launch { if (sessionActive(session)) runLoads(listOf(load)) } }
     }
 
     fun dispatch(event: AddFlightEvent) {
@@ -198,7 +266,9 @@ internal class AppSessionController(
     }
 
     suspend fun runLoads(loads: List<AppLoad>) {
+        val session = recapSessionGeneration
         loads.forEach { load ->
+            if (!sessionActive(session)) return
             when (load) {
                 AppLoad.FLIGHTS -> loadMyFlights()
                 AppLoad.DASHBOARD -> loadDashboardSummary()
@@ -208,94 +278,220 @@ internal class AppSessionController(
     }
 
     fun launchLoads(loads: List<AppLoad>) {
-        scope.launch { runLoads(loads) }
+        launchForSession(cancelOnClose = true) { runLoads(loads) }
     }
 
     fun selectRecapYear(year: Int?) {
+        if (controllerClosed) return
+        if (_selectedRecapYear.value != year) {
+            // Previous year's values are not an offline copy of the newly selected year.
+            _dashboard.value = DashboardUiState(loading = true)
+            _flightStats.value = FlightStatisticsUiState(loading = true)
+        }
         _selectedRecapYear.value = year
-        scope.launch { loadFlightStatistics(yearOverride = year); loadDashboardSummary(yearOverride = year) }
+        val selection = ++recapSelectionGeneration
+        val session = recapSessionGeneration
+        launchForSession(cancelOnClose = true) {
+            if (!sessionActive(session) || selection != recapSelectionGeneration) return@launchForSession
+            loadFlightStatistics(yearOverride = year)
+            if (!sessionActive(session) || selection != recapSelectionGeneration) return@launchForSession
+            loadDashboardSummary(yearOverride = year)
+        }
     }
 
     suspend fun loadDashboardSummary(yearOverride: Int? = _selectedRecapYear.value) {
-        _dashboard.value = DashboardReducer.reduce(_dashboard.value, DashboardEvent.LoadStarted)
+        if (controllerClosed) return
+        val key = OfflineReadCache.KEY_DASHBOARD_SUMMARY
+        val scope = if (yearOverride == null) key else "$key:$yearOverride"
+        val attempt = readCache.beginPrivateRead(scope)
+        val session = recapSessionGeneration
+        val selection = recapSelectionGeneration
+        fun currentView() = session == recapSessionGeneration && selection == recapSelectionGeneration &&
+            yearOverride == _selectedRecapYear.value
+        if (currentView()) _dashboard.value = DashboardReducer.reduce(_dashboard.value, DashboardEvent.LoadStarted)
         val timeZoneId = runCatching { platformTimeZoneId() }.getOrDefault("UTC")
-        runCatching { flightApi.dashboardSummary(timeZoneId = timeZoneId, year = yearOverride) }
-            .onSuccess { summary ->
-                if (yearOverride == null) {
-                    readCache.save(OfflineReadCache.KEY_DASHBOARD_SUMMARY, DashboardSummaryDto.serializer(), summary)
+        val response = cancellableRunCatching { flightApi.dashboardSummary(timeZoneId = timeZoneId, year = yearOverride) }
+        kotlinx.coroutines.currentCoroutineContext().ensureActive()
+        if (session != recapSessionGeneration || !readCache.currentPrivateRead(scope, attempt)) return
+        val summary = response.getOrNull()
+        if (summary != null) {
+            if (!readCache.resolvePrivateRead(scope, attempt, true, if (yearOverride == null) listOf(key) else emptyList())) return
+            kotlinx.coroutines.currentCoroutineContext().ensureActive()
+            if (session != recapSessionGeneration || !readCache.currentPrivateRead(scope, attempt)) return
+            if (yearOverride == null) readCache.save(key, DashboardSummaryDto.serializer(), summary)
+            if (currentView()) _dashboard.value = DashboardReducer.reduce(_dashboard.value, DashboardEvent.LoadSucceeded(summary))
+        } else {
+            val error = strings().text(UiTextWorld.DASHBOARD_ERROR)
+            val failure = response.exceptionOrNull()
+            val denied = isAuthoritativeDenial(failure)
+            val retryable = failure?.let(::isRetryableForOfflineRead) == true
+            if (denied || !retryable || (yearOverride == null && readCache.privateReadDenied(key))) {
+                if (currentView()) _dashboard.value = DashboardUiState(loading = false, errorMessage = error)
+                if (denied && yearOverride == null) {
+                    if (readCache.resolvePrivateRead(scope, attempt, false, listOf(key)) &&
+                        session == recapSessionGeneration && readCache.currentPrivateRead(scope, attempt)) readCache.remove(key)
                 }
-                _dashboard.value = DashboardReducer.reduce(_dashboard.value, DashboardEvent.LoadSucceeded(summary))
-            }
-            .onFailure {
-                _dashboard.value = DashboardReducer.reduce(
-                    _dashboard.value,
-                    DashboardEvent.LoadFailed(strings().text(UiTextWorld.DASHBOARD_ERROR))
-                )
-            }
+            } else if (currentView()) _dashboard.value = DashboardReducer.reduce(_dashboard.value, DashboardEvent.LoadFailed(error))
+        }
     }
 
     suspend fun loadFlightStatistics(yearOverride: Int? = _selectedRecapYear.value) {
-        _flightStats.value = FlightStatisticsReducer.reduce(_flightStats.value, FlightStatisticsEvent.LoadStarted)
+        if (controllerClosed) return
+        val key = OfflineReadCache.KEY_FLIGHT_STATISTICS
+        val scope = if (yearOverride == null) key else "$key:$yearOverride"
+        val attempt = readCache.beginPrivateRead(scope)
+        val session = recapSessionGeneration
+        val selection = recapSelectionGeneration
+        fun currentView() = session == recapSessionGeneration && selection == recapSelectionGeneration &&
+            yearOverride == _selectedRecapYear.value
+        if (currentView()) _flightStats.value = FlightStatisticsReducer.reduce(_flightStats.value, FlightStatisticsEvent.LoadStarted)
         val timeZoneId = runCatching { platformTimeZoneId() }.getOrDefault("UTC")
-        runCatching { flightApi.flightStatistics(timeZoneId = timeZoneId, year = yearOverride) }
-            .onSuccess { stats ->
-                if (yearOverride == null) {
-                    readCache.save(OfflineReadCache.KEY_FLIGHT_STATISTICS, FlightStatisticsDto.serializer(), stats)
+        val response = cancellableRunCatching { flightApi.flightStatistics(timeZoneId = timeZoneId, year = yearOverride) }
+        kotlinx.coroutines.currentCoroutineContext().ensureActive()
+        if (session != recapSessionGeneration || !readCache.currentPrivateRead(scope, attempt)) return
+        val stats = response.getOrNull()
+        if (stats != null) {
+            if (!readCache.resolvePrivateRead(scope, attempt, true, if (yearOverride == null) listOf(key) else emptyList())) return
+            kotlinx.coroutines.currentCoroutineContext().ensureActive()
+            if (session != recapSessionGeneration || !readCache.currentPrivateRead(scope, attempt)) return
+            if (yearOverride == null) readCache.save(key, FlightStatisticsDto.serializer(), stats)
+            if (currentView()) _flightStats.value = FlightStatisticsReducer.reduce(_flightStats.value, FlightStatisticsEvent.LoadSucceeded(stats))
+        } else {
+            val error = strings().text(UiTextAviation.FLIGHT_STATS_ERROR)
+            val failure = response.exceptionOrNull()
+            val denied = isAuthoritativeDenial(failure)
+            val retryable = failure?.let(::isRetryableForOfflineRead) == true
+            if (denied || !retryable || (yearOverride == null && readCache.privateReadDenied(key))) {
+                if (currentView()) _flightStats.value = FlightStatisticsUiState(loading = false, errorMessage = error)
+                if (denied && yearOverride == null) {
+                    if (readCache.resolvePrivateRead(scope, attempt, false, listOf(key)) &&
+                        session == recapSessionGeneration && readCache.currentPrivateRead(scope, attempt)) readCache.remove(key)
                 }
-                _flightStats.value = FlightStatisticsReducer.reduce(_flightStats.value, FlightStatisticsEvent.LoadSucceeded(stats))
-            }
-            .onFailure {
-                _flightStats.value = FlightStatisticsReducer.reduce(
-                    _flightStats.value,
-                    FlightStatisticsEvent.LoadFailed(strings().text(UiTextAviation.FLIGHT_STATS_ERROR))
-                )
-            }
+            } else if (currentView()) _flightStats.value = FlightStatisticsReducer.reduce(_flightStats.value, FlightStatisticsEvent.LoadFailed(error))
+        }
     }
 
-    suspend fun loadMyFlights() = historyLoadMutex.withLock {
+    suspend fun loadMyFlights() = loadMyFlightsForSession(recapSessionGeneration)
+
+    private suspend fun loadMyFlightsForSession(session: Long) = historyLoadMutex.withLock {
+        if (!sessionActive(session)) return@withLock
         if (_flightHistoryAvailability.value == FlightHistoryAvailability.UNAVAILABLE) {
             _flightHistoryAvailability.value = FlightHistoryAvailability.LOADING
         }
         // Each source is independent; a failed refresh must not erase the other source or its cached rows.
-        val timed = runCatching { flightApi.myFlights() }.onFailure { if (it is CancellationException) throw it }
-        // An authoritative rejection must take effect before the independent date-only source returns.
-        val historyError = timed.exceptionOrNull()
-        if (historyError != null && !isRetryableForOffline(historyError)) {
+        val timedKey = OfflineReadCache.KEY_FLIGHTS
+        val dateKey = OfflineReadCache.KEY_DATE_ONLY_FLIGHTS
+        val briefingAttempt = readCache.beginPrivateRead(FLIGHT_BRIEFING_HISTORY_SCOPE)
+        // Older installs may have only the compatibility marker or a source-specific
+        // denial. Establish the durable pair before a successful single source can
+        // lift its own marker and expose an old briefing after another restart.
+        if (briefingHistoryWasDenied(readCache) && !readCache.privateReadDenied(FLIGHT_BRIEFING_HISTORY_SCOPE)) {
             briefingHistoryDenied = true
             updateBriefingAccess()
-            persistBriefingHistoryDenial(readCache)
+            setBriefingHistoryDenied(readCache, true)
+            if (!readCache.resolvePrivateRead(
+                    FLIGHT_BRIEFING_HISTORY_SCOPE, briefingAttempt, false,
+                    listOf(OfflineReadCache.KEY_FLIGHT_BRIEFINGS),
+                )) return@withLock
+            kotlinx.coroutines.currentCoroutineContext().ensureActive()
+            if (!sessionActive(session)) return@withLock
         }
-        val dates = runCatching { flightApi.myDateOnlyFlights() }.onFailure { if (it is CancellationException) throw it }
+        val timedAttempt = readCache.beginPrivateRead(timedKey)
+        val timed = cancellableRunCatching { flightApi.myFlights() }
+        val timedRecovery = readCache.privateReadDenied(timedKey) || readCache.privateReadDenied(FLIGHT_BRIEFING_HISTORY_SCOPE)
+        kotlinx.coroutines.currentCoroutineContext().ensureActive()
+        if (!sessionActive(session)) return@withLock
+        // An authoritative rejection must take effect before the independent date-only source returns.
+        val historyError = timed.exceptionOrNull()
+        if (isAuthoritativeDenial(historyError)) {
+            briefingHistoryDenied = true
+            updateBriefingAccess()
+            setBriefingHistoryDenied(readCache, true)
+            timedHistoryKnown = false
+            _state.update { AddFlightReducer.reduce(it, FlightsLoaded(it.savedFlights.filter { row -> row.dateOnly })) }
+            _flightHistoryAvailability.value = cachedHistoryAvailability()
+            if (!readCache.resolvePrivateRead(
+                    timedKey, timedAttempt, false, listOf(timedKey, OfflineReadCache.KEY_FLIGHT_BRIEFINGS),
+                    relatedDenial = FLIGHT_BRIEFING_HISTORY_SCOPE to briefingAttempt,
+                )) return@withLock
+            kotlinx.coroutines.currentCoroutineContext().ensureActive()
+            if (!sessionActive(session)) return@withLock
+            persistBriefingHistoryDenial(readCache)
+        } else if (timed.isSuccess && !readCache.grantTimedFlightHistory(timedAttempt, timed.getOrThrow())) return@withLock
+        kotlinx.coroutines.currentCoroutineContext().ensureActive()
+        if (!sessionActive(session)) return@withLock
+        if (!readCache.currentPrivateRead(timedKey, timedAttempt)) return@withLock
+        val dateAttempt = readCache.beginPrivateRead(dateKey)
+        val dates = cancellableRunCatching { flightApi.myDateOnlyFlights() }
+        val dateRecovery = readCache.privateReadDenied(dateKey) || readCache.privateReadDenied(FLIGHT_BRIEFING_HISTORY_SCOPE)
+        kotlinx.coroutines.currentCoroutineContext().ensureActive()
+        if (!sessionActive(session)) return@withLock
+        val dateError = dates.exceptionOrNull()
+        if (isAuthoritativeDenial(dateError)) {
+            briefingHistoryDenied = true
+            updateBriefingAccess()
+            setBriefingHistoryDenied(readCache, true)
+            dateOnlyHistoryKnown = false
+            _state.update { AddFlightReducer.reduce(it, FlightsLoaded(it.savedFlights.filterNot { row -> row.dateOnly })) }
+            _flightHistoryAvailability.value = cachedHistoryAvailability()
+            if (!readCache.resolvePrivateRead(
+                    dateKey, dateAttempt, false, listOf(dateKey, OfflineReadCache.KEY_FLIGHT_BRIEFINGS),
+                    relatedDenial = FLIGHT_BRIEFING_HISTORY_SCOPE to briefingAttempt,
+                )) return@withLock
+            kotlinx.coroutines.currentCoroutineContext().ensureActive()
+            if (!sessionActive(session)) return@withLock
+            persistBriefingHistoryDenial(readCache)
+        } else if (dates.isSuccess && !readCache.grantDateOnlyFlightHistory(dateAttempt, dates.getOrThrow())) return@withLock
+        kotlinx.coroutines.currentCoroutineContext().ensureActive()
+        if (!sessionActive(session)) return@withLock
+        if (!readCache.currentPrivateRead(timedKey, timedAttempt) ||
+            !readCache.currentPrivateRead(dateKey, dateAttempt)) return@withLock
         timed.getOrNull()?.let { flights ->
-            readCache.save(OfflineReadCache.KEY_FLIGHTS, ListSerializer(FlightActivityDto.serializer()), flights)
+            if (!timedRecovery) readCache.save(OfflineReadCache.KEY_FLIGHTS, ListSerializer(FlightActivityDto.serializer()), flights)
             pruneFlightBriefings(readCache, flights)
             timedHistoryKnown = true
         }
         dates.getOrNull()?.let { flights ->
             val serializer = ListSerializer(DateOnlyFlightDto.serializer())
             val changed = cachedDateOnlyFlightsOrNull() != flights
-            val stored = readCache.save(OfflineReadCache.KEY_DATE_ONLY_FLIGHTS, serializer, flights)
+            val stored = if (!dateRecovery) readCache.save(OfflineReadCache.KEY_DATE_ONLY_FLIGHTS, serializer, flights) else null
             // A successful IndexedDB enqueue does not mean the new history survives immediate reload.
             // Publish the refreshed date only after the changed cache generation has finished flushing.
             // A failed cache write still exposes authoritative server data and the existing offline-copy warning.
             if (changed && stored == LocalWriteResult.Stored) {
                 readCache.confirmsPersisted(OfflineReadCache.KEY_DATE_ONLY_FLIGHTS, serializer, flights)
             }
+            if (!sessionActive(session)) return@withLock
             dateOnlyHistoryKnown = true
         }
+        kotlinx.coroutines.currentCoroutineContext().ensureActive()
+        if (!sessionActive(session)) return@withLock
+        if (!readCache.currentPrivateRead(timedKey, timedAttempt) ||
+            !readCache.currentPrivateRead(dateKey, dateAttempt)) return@withLock
         _state.update { current ->
-            val timedRows = timed.getOrNull()?.map { it.toSavedOption() } ?: current.savedFlights.filterNot { it.dateOnly }
-            val dateRows = dates.getOrNull()?.map { it.toSavedOption() } ?: current.savedFlights.filter { it.dateOnly }
+            val timedRows = timed.getOrNull()?.map { it.toSavedOption() } ?: current.savedFlights.filterNot { it.dateOnly }.takeUnless { readCache.privateReadDenied(timedKey) }.orEmpty()
+            val dateRows = dates.getOrNull()?.map { it.toSavedOption() } ?: current.savedFlights.filter { it.dateOnly }.takeUnless { readCache.privateReadDenied(dateKey) }.orEmpty()
             val rows = if (dateRows.isEmpty()) timedRows else (timedRows + dateRows).sortedByDescending {
                 (it.actualDepartureLocal ?: it.scheduledDepartureLocal).orEmpty().take(10)
             }
             AddFlightReducer.reduce(current, FlightsLoaded(rows))
         }
-        if (timed.isSuccess) {
-            briefingHistoryDenied = false
-            setBriefingHistoryDenied(readCache, false)
+        if (timed.isSuccess && dates.isSuccess) {
+            val granted = !readCache.privateReadDenied(FLIGHT_BRIEFING_HISTORY_SCOPE) ||
+                readCache.grantFlightBriefingHistory(
+                    briefingAttempt, timedAttempt, dateAttempt, timed.getOrThrow(), dates.getOrThrow(),
+                )
+            kotlinx.coroutines.currentCoroutineContext().ensureActive()
+            if (!sessionActive(session) || !readCache.currentPrivateRead(timedKey, timedAttempt) ||
+                !readCache.currentPrivateRead(dateKey, dateAttempt) ||
+                !readCache.currentPrivateRead(FLIGHT_BRIEFING_HISTORY_SCOPE, briefingAttempt)) return@withLock
+            if (granted && !briefingPrivateHistoryDenied(readCache)) {
+                briefingHistoryDenied = false
+                setBriefingHistoryDenied(readCache, false)
+            }
         }
-        briefingHistoryResolved = true
+        briefingHistoryResolved = briefingHistoryResolved || readCache.privateFlightHistoryStorageAvailable ||
+            (timed.isSuccess && dates.isSuccess)
         updateBriefingAccess()
         _flightHistoryAvailability.value = when {
             timed.isSuccess && dates.isSuccess -> FlightHistoryAvailability.READY
@@ -331,7 +527,7 @@ internal class AppSessionController(
         val number = _state.value.originInput
         if (_state.value.departureDate.isBlank()) return // the number is looked up as soon as a date is chosen
         dispatch(SearchStarted)
-        flightSearchJob = scope.launch {
+        flightSearchJob = launchForSession(cancelOnClose = true) {
             delay(300)
             runCatching { flightApi.searchFlightsByNumber(FlightNumberSearchRequest(FlightNumberInput.normalize(number), _state.value.departureDate)) }
                 .onSuccess { found -> if (_state.value.originInput == number) dispatch(SearchCompleted(found.map { it.toOption(strings()) })) }
@@ -348,7 +544,7 @@ internal class AppSessionController(
             if (origin) _state.value.originInput.trim().equals(normalized, ignoreCase = true)
             else _state.value.destinationInput.trim().equals(normalized, ignoreCase = true)
         }
-        val job = scope.launch {
+        val job = launchForSession(cancelOnClose = true) {
             delay(220) // Debounce keystrokes; the server remains the source of truth.
             runCatching { flightApi.searchAirports(normalized) }
                 .onSuccess { airports ->
@@ -382,7 +578,7 @@ internal class AppSessionController(
             Triple(_state.value.selectedOrigin?.iataCode, _state.value.selectedDestination?.iataCode, _state.value.departureDate) == criteriaKey
         }
         dispatch(SearchStarted)
-        flightSearchJob = scope.launch {
+        flightSearchJob = launchForSession(cancelOnClose = true) {
             runCatching { flightApi.searchFlights(request) }
                 .onSuccess { candidates ->
                     if (stillCurrent()) dispatch(SearchCompleted(candidates.map { it.toOption(strings()) }))
@@ -394,10 +590,13 @@ internal class AppSessionController(
     }
 
     fun addFlight(option: FlightOption) {
+        if (controllerClosed) return
+        val session = recapSessionGeneration
         dispatch(SelectionStarted(option.candidateId))
-        scope.launch {
+        launchForSession {
             runCatching { flightApi.selectFlight(SelectFlightRequest(option.providerCode, option.candidateId)) }
                 .onSuccess { saved ->
+                    if (!sessionActive(session)) return@onSuccess
                     val savedFlight = saved.toSavedOption()
                     _state.value = AddFlightReducer.reduce(_state.value, FlightSaved(savedFlight)).copy(
                         noticeMessage = strings().text(UiTextAviation.FLIGHT_ADDED, savedFlight.flightNumber)
@@ -405,6 +604,7 @@ internal class AppSessionController(
                     runLoads(reloadsAfterFlightChange())
                 }
                 .onFailure { error ->
+                    if (!sessionActive(session)) return@onFailure
                     if (isRetryableForOffline(error)) {
                         val payload = FlightSelectionOfflinePayload(option.providerCode, option.candidateId)
                         outbox.enqueue(
@@ -432,21 +632,32 @@ internal class AppSessionController(
     }
 
     suspend fun refreshPendingMutations() {
-        _pendingMutations.value = outbox.pending()
+        val session = recapSessionGeneration
+        if (!sessionActive(session)) return
+        val pending = outbox.pending()
+        if (!sessionActive(session)) return
+        _pendingMutations.value = pending
         briefingPendingHydrated = true
         updateBriefingAccess()
     }
 
     suspend fun performOfflineSync(explicitManualFlightId: String? = null): SyncSummary {
+        val session = recapSessionGeneration
+        if (!sessionActive(session)) throw CancellationException("controller session closed")
         val summary = if (explicitManualFlightId == null) syncOffline() else offlineSync.syncOnce(explicitManualFlightId)
+        if (!sessionActive(session)) return summary
         refreshPendingMutations()
+        if (!sessionActive(session)) return summary
         if (summary.applied > 0 || summary.conflicts > 0 || summary.discarded > 0) onOfflineSynced()
+        if (!sessionActive(session)) return summary
         _syncMessage.value = syncMessage(summary).render(strings())
         runLoads(reloadsAfterSync(summary))
         return summary
     }
 
     fun saveFlightCorrection(flight: SavedFlightOption, input: FlightCompletionInput) {
+        if (controllerClosed) return
+        val session = recapSessionGeneration
         if (flight.id in _briefingMutations.value) return
         _briefingMutations.update { it + flight.id }
         forgetFlightBriefing(readCache, flight.id)
@@ -459,14 +670,16 @@ internal class AppSessionController(
             actualAircraftRegistration = input.aircraftRegistration.takeIf(String::isNotBlank),
             actualDestinationIata = input.actualDestinationIata.takeIf(String::isNotBlank)
         )
-        scope.launch {
+        launchForSession {
             try {
                 runCatching { flightApi.correctFlight(flight.id, request) }
                     .onSuccess {
+                        if (!sessionActive(session)) return@onSuccess
                         _state.value = _state.value.copy(noticeMessage = strings().text(UiTextAviation.FLIGHT_CORRECTION_SAVED), errorMessage = null)
                         runLoads(reloadsAfterFlightChange())
                     }
                     .onFailure { error ->
+                        if (!sessionActive(session)) return@onFailure
                         val isRetryable = error !is ApiCallException || error.statusCode == 429 || error.statusCode >= 500
                         if (isRetryable) {
                             val payload = FlightCorrectionSyncPayload(flight.id, request)
@@ -488,18 +701,22 @@ internal class AppSessionController(
     }
 
     fun cancelFlight(flight: SavedFlightOption) {
+        if (controllerClosed) return
+        val session = recapSessionGeneration
         if (flight.id in _briefingMutations.value) return
         _briefingMutations.update { it + flight.id }
         forgetFlightBriefing(readCache, flight.id)
         val request = FlightCorrectionRequestDto(expectedVersion = flight.rowVersion, status = "CANCELLED")
-        scope.launch {
+        launchForSession {
             try {
                 runCatching { flightApi.correctFlight(flight.id, request) }
                     .onSuccess {
+                        if (!sessionActive(session)) return@onSuccess
                         runLoads(reloadsAfterFlightChange())
                         _state.value = _state.value.copy(noticeMessage = strings().text(UiTextAviation.FLIGHT_CANCELLED), errorMessage = null)
                     }
                     .onFailure { error ->
+                        if (!sessionActive(session)) return@onFailure
                         val isRetryable = error !is ApiCallException || error.statusCode == 429 || error.statusCode >= 500
                         if (isRetryable) {
                             val payload = FlightCorrectionSyncPayload(flight.id, request)

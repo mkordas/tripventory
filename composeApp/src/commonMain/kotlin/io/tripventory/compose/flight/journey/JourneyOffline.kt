@@ -37,8 +37,11 @@ import kotlin.time.Instant
 private val packs = ListSerializer(FlightJourneyDto.serializer())
 
 internal fun OfflineReadCache.currentPreparedFlight(): FlightJourneyDto? {
+    if (io.tripventory.compose.briefingHistoryWasDenied(this)) return null
     val now = Clock.System.now()
-    return load(OfflineReadCache.KEY_FLIGHT_PACKS, packs).orEmpty().singleOrNull { it.isActivePreparedEstimate(now) }
+    return load(OfflineReadCache.KEY_FLIGHT_PACKS, packs).orEmpty().singleOrNull {
+        journeyPrivateScopes(it.flightId).none(::privateReadDenied) && it.isActivePreparedEstimate(now)
+    }
 }
 
 internal fun FlightJourneyDto.isActivePreparedEstimate(now: Instant): Boolean =
@@ -49,25 +52,66 @@ internal fun FlightJourneyDto.isActivePreparedEstimate(now: Instant): Boolean =
             now >= departure && now < arrival
         }.getOrDefault(false)
 
-internal fun OfflineReadCache.preparedJourney(id: String): FlightJourneyDto? =
-    load(OfflineReadCache.KEY_FLIGHT_PACKS, packs)?.firstOrNull { it.flightId == id }
+internal fun journeyPrivateScopes(id: String): List<String> = io.tripventory.compose.privateFlightProjectionKeys +
+    listOf(OfflineReadCache.KEY_FLIGHT_BRIEFING_HISTORY_SCOPE, OfflineReadCache.flightJourneyReadScope(id))
 
-internal fun removePreparedJourney(cache: OfflineReadCache, id: String) {
+internal fun OfflineReadCache.preparedJourney(id: String): FlightJourneyDto? =
+    if (journeyPrivateScopes(id).any(::privateReadDenied) || io.tripventory.compose.briefingHistoryWasDenied(this)) null
+    else load(OfflineReadCache.KEY_FLIGHT_PACKS, packs)?.firstOrNull { it.flightId == id }
+
+/** Only an authoritative response for this exact journey can lift its own denial. */
+internal suspend fun OfflineReadCache.authorizeJourneyResponse(id: String, attempt: Long, fetched: FlightJourneyDto?, canRead: () -> Boolean = { true }): Boolean {
+    val scope = OfflineReadCache.flightJourneyReadScope(id)
+    if (!canRead() || !currentPrivateRead(scope, attempt)) return false
+    if (fetched == null) {
+        resolvePrivateRead(scope, attempt, false)
+        return false
+    }
+    if (fetched.flightId != id) return false
+    val wasDenied = privateReadDenied(scope)
+    return grantFlightJourneyRead(scope, attempt, canRead) {
+        // Read the collection without granting this individual route. Unknown
+        // storage is not proof that a denied old archive is absent.
+        val existing = load(OfflineReadCache.KEY_FLIGHT_PACKS, packs)
+        val prior = existing?.firstOrNull { it.flightId == id }
+        if (prior == null) existing != null || !wasDenied || canInitializeFlightPacks()
+        else if (fetched.status == "CANCELLED" || !prior.sameJourneyRoute(fetched) ||
+            (prior.archiveState == "SAVED" && (fetched.archiveState != "SAVED" || !prior.isCurrentPreparationTarget(fetched)))) {
+            writeJourney(id, null)
+        } else true
+    } && currentPrivateRead(scope, attempt) && !privateReadDenied(scope)
+}
+
+internal suspend fun OfflineReadCache.recordJourneyDenial(id: String, attempt: Long, error: Throwable): Boolean =
+    (io.tripventory.compose.isAuthoritativeDenial(error) || (error as? io.tripventory.compose.ApiCallException)?.statusCode == 404) &&
+        resolvePrivateRead(OfflineReadCache.flightJourneyReadScope(id), attempt, false)
+
+/** Retire exactly one obsolete archive. An uncertain replacement never deletes unrelated pack bytes. */
+internal suspend fun removePreparedJourney(cache: OfflineReadCache, id: String) {
     val key = OfflineReadCache.KEY_FLIGHT_PACKS
     val current = cache.load(key, packs) ?: return
     if (current.none { it.flightId == id }) return
     val left = current.filterNot { it.flightId == id }
-    if (left.isEmpty() || cache.save(key, packs, left) != io.tripventory.shared.offline.store.LocalWriteResult.Stored) {
-        cache.remove(key)
+    if (left.isEmpty()) cache.remove(key)
+    else if (cache.save(key, packs, left) == io.tripventory.shared.offline.store.LocalWriteResult.Stored) {
+        cache.confirmsPersisted(key, packs, left)
     }
 }
 
 internal suspend fun OfflineReadCache.writeJourney(id: String, snapshot: FlightJourneyDto?): Boolean {
     val key = OfflineReadCache.KEY_FLIGHT_PACKS
-    val entries = load(key, packs).orEmpty().filterNot { it.flightId == id } + listOfNotNull(snapshot)
+    val existing = load(key, packs)
+    if (existing == null && !canInitializeFlightPacks()) return false
+    val entries = existing.orEmpty().filterNot { it.flightId == id } + listOfNotNull(snapshot)
     if (save(key, packs, entries) != io.tripventory.shared.offline.store.LocalWriteResult.Stored) return false
     return confirmsPersisted(key, packs, entries)
 }
+
+/** Reject captured prepared-pack controls against the live generation, not a rendered snapshot. */
+internal fun journeyActionCanStart(
+    cache: OfflineReadCache, fromPreparedPack: Boolean, preparedGeneration: Long, routeAllowed: Boolean,
+): Boolean = routeAllowed && (!fromPreparedPack ||
+    cache.flightPackAccess.value.let { it.allowed && it.generation == preparedGeneration })
 
 /** Stable itinerary identity, independent of progress, localization or refreshed telemetry. */
 internal fun FlightJourneyDto.sameJourneyRoute(other: FlightJourneyDto): Boolean {
@@ -202,7 +246,9 @@ internal fun JourneyOfflineActions(
     identify: suspend () -> FlightJourneyDto?,
     onNotice: (JourneyOfflineNotice?) -> Unit,
     currentFlight: () -> FlightJourneyDto?,
-    onSaved: (FlightJourneyDto) -> Unit
+    onSaved: (FlightJourneyDto) -> Unit,
+    onDenied: () -> Unit,
+    canStart: () -> Boolean,
 ) {
     val focusManager = LocalFocusManager.current
     var busy by remember(cache, flight.flightId) { mutableStateOf(false) }
@@ -214,14 +260,22 @@ internal fun JourneyOfflineActions(
     }
     val id = flight.flightId
     fun perform(remove: Boolean, link: Boolean = false) {
-        if (busy) return
-        val requested = currentFlight() ?: flight
+        if (busy || !canStart()) return
+        val requested = currentFlight() ?: return
         val historical = requested.replayAvailable
-        fun stillCurrent() = requested.isCurrentPreparationTarget(currentFlight())
+        val routeScope = OfflineReadCache.flightJourneyReadScope(id)
+        val networkAction = !remove && (link || (historical && requested.archiveState != "SAVED"))
+        if (networkAction && io.tripventory.compose.OfflineMode.disconnected.value) {
+            onNotice(JourneyOfflineNotice("network_error"))
+            return
+        }
+        val attempt = if (networkAction) cache.beginPrivateRead(routeScope) else null
+        fun stillCurrent() = requested.isCurrentPreparationTarget(currentFlight()) &&
+            (attempt == null || cache.currentPrivateRead(routeScope, attempt))
         busy = true
         scope.launch {
             try {
-                if (!remove && !stillCurrent()) {
+                if (!canStart() || !stillCurrent()) {
                     onNotice(JourneyOfflineNotice("flight_changed"))
                     return@launch
                 }
@@ -232,7 +286,7 @@ internal fun JourneyOfflineActions(
                     else -> requested
                 }
                 currentCoroutineContext().ensureActive()
-                if (!remove && (!stillCurrent() || (result != null && !requested.isCurrentPreparationTarget(result)))) {
+                if (!canStart() || !stillCurrent() || (!remove && result != null && !requested.isCurrentPreparationTarget(result))) {
                     onNotice(JourneyOfflineNotice("flight_changed"))
                     return@launch
                 }
@@ -287,9 +341,15 @@ internal fun JourneyOfflineActions(
                 ))
             } catch (e: CancellationException) {
                 throw e
-            } catch (_: Throwable) {
+            } catch (error: Throwable) {
                 currentCoroutineContext().ensureActive()
-                onNotice(JourneyOfflineNotice("network_error"))
+                if (stillCurrent()) {
+                    if (attempt != null && (io.tripventory.compose.isAuthoritativeDenial(error) ||
+                            (error as? io.tripventory.compose.ApiCallException)?.statusCode == 404)) {
+                        onDenied()
+                        cache.recordJourneyDenial(id, attempt, error)
+                    } else onNotice(JourneyOfflineNotice("network_error"))
+                }
             } finally {
                 busy = false
             }
@@ -300,6 +360,7 @@ internal fun JourneyOfflineActions(
     val downloadLabel = label(if (historical) "archive_download" else "prepare")
     IconButton(
         onClick = {
+            if (!canStart() || currentFlight() == null) return@IconButton
             focusManager.clearFocus(force = true)
             if (stored != null) {
                 val canLink = flight.archiveState in setOf("LINK_AVAILABLE", "CAN_QUEUE")

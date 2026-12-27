@@ -1282,6 +1282,114 @@ PYTHON
   export TRIPVENTORY_MODELS=glm-5.3 TRIPVENTORY_CAPS=none
   if dispatch --run-model TV-818 >/dev/null 2>&1; then echo 'GLM claimed LOW'; exit 1; fi
 )
+# Owner-approved follow-up wave: same exact model/effort across both tiers.
+(
+  export MODEL_GUIDE_FILE="$root/docs/agent/MODEL_GUIDE.md"
+  export BACKLOG_FILE="$tmp/rating-wave.md"
+  unset TRIPVENTORY_LOCAL_MODEL_POLICY TRIPVENTORY_NATIVE_EXA_ROUTE TRIPVENTORY_NATIVE_EXA_EVIDENCE_FILE TRIPVENTORY_NATIVE_EXA_EXPECTED_REVISION
+  unset TRIPVENTORY_FIXED_EFFORT TRIPVENTORY_FIXED_EFFORT_MODEL TRIPVENTORY_ROUTE_BASE_MODEL TRIPVENTORY_ROUTE_VISUAL_MODEL TRIPVENTORY_ROUTE_LIGHT_MODEL TRIPVENTORY_ROUTE_RESEARCH_MODEL TRIPVENTORY_ROUTE_BASE_CAPS
+  for n in {1270..1288}; do
+    tier=Med; profile=place-rating
+    [[ "$n" != 1285 && "$n" != 1287 ]] || tier=High
+    [[ "$n" != 1286 ]] || profile=source-research
+    printf '### TV-%s - Follow-up %s\n**PLANNED** · %s · S · P0 · Depends: none · Lanes: fixture/wave-%s\n- **Run:** %s · Needs: web-research · Why: fixture.\n\n' "$n" "$n" "$tier" "$n" "$profile"
+  done > "$BACKLOG_FILE"
+  export TRIPVENTORY_MODELS=gpt-6.3-astra TRIPVENTORY_CAPS=vision,web-research
+  for n in {1271..1287}; do
+    ticket="TV-$n"
+    [[ "$(dispatch --run-model "$ticket")" == 'gpt-6.3-astra medium' ]]
+    dispatch "$ticket" | grep -q 'GPT-6.3 Astra · medium; owner-approved exact slot, no fallback'
+    dispatch --claimable "$ticket" >/dev/null
+    for mode in direct launcher; do
+      mode_arg=; [[ "$mode" != direct ]] || mode_arg=direct
+      TRIPVENTORY_CLAIM_MODEL=gpt-6.3-astra TRIPVENTORY_CLAIM_REASONING_EFFORT=medium dispatch --claim-metadata "$ticket" ${mode_arg:+--direct} >/dev/null
+      for effort in low high xhigh max unknown; do
+        if TRIPVENTORY_CLAIM_MODEL=gpt-6.3-astra TRIPVENTORY_CLAIM_REASONING_EFFORT="$effort" dispatch --claim-metadata "$ticket" ${mode_arg:+--direct} >/dev/null 2>&1; then echo "$ticket accepted incorrect effort $effort"; exit 1; fi
+      done
+      if TRIPVENTORY_CLAIM_MODEL=gpt-6.3-astra TRIPVENTORY_CLAIM_REASONING_EFFORT=medium TRIPVENTORY_CAPS=vision,web dispatch --claim-metadata "$ticket" ${mode_arg:+--direct} >/dev/null 2>&1; then echo "$ticket accepted known-URL web instead of discovery"; exit 1; fi
+      if [[ "$n" != 1286 ]]; then
+        if TRIPVENTORY_CLAIM_MODEL=gpt-6.3-astra TRIPVENTORY_CLAIM_REASONING_EFFORT=medium TRIPVENTORY_CAPS=web-research dispatch --claim-metadata "$ticket" ${mode_arg:+--direct} >/dev/null 2>&1; then echo "$ticket accepted rating without vision"; exit 1; fi
+      else
+        TRIPVENTORY_CLAIM_MODEL=gpt-6.3-astra TRIPVENTORY_CLAIM_REASONING_EFFORT=medium TRIPVENTORY_CAPS=web-research dispatch --claim-metadata "$ticket" ${mode_arg:+--direct} >/dev/null
+      fi
+    done
+    for effort in low high; do
+      if TRIPVENTORY_FIXED_EFFORT="$effort" dispatch --run-model "$ticket" >/dev/null 2>&1; then echo "$ticket selected incorrect fixed effort"; exit 1; fi
+    done
+    if TRIPVENTORY_CAPS=web dispatch --run-model "$ticket" >/dev/null 2>&1; then echo "$ticket selected without discovery"; exit 1; fi
+  done
+  [[ "$(dispatch --next high | sed -n '1p')" == '### TV-1285 - Follow-up 1285' ]]
+  # Boundary tickets keep the old broad rating policy; mixed available models
+  # must not steal a follow-up ticket from the exact selected model.
+  export TRIPVENTORY_MODELS=gpt-6.3-astra,claude-sonnet
+  [[ "$(dispatch --run-model TV-1285)" == 'gpt-6.3-astra medium' ]]
+  for model in gpt-6 gpt-6-luna gpt-6-astra gpt-6.2-astra claude-sonnet gemini-4-neon glm-5.3; do
+    for ticket in TV-1271 TV-1285 TV-1286 TV-1287; do
+      if TRIPVENTORY_MODELS="$model" dispatch --run-model "$ticket" >/dev/null 2>&1; then echo "$ticket selected wrong model $model"; exit 1; fi
+      if TRIPVENTORY_MODELS="$model" TRIPVENTORY_CLAIM_MODEL="$model" TRIPVENTORY_CLAIM_REASONING_EFFORT=medium dispatch --claim-metadata "$ticket" --direct >/dev/null 2>&1; then echo "$ticket claimed wrong model $model"; exit 1; fi
+    done
+  done
+  export TRIPVENTORY_MODELS=claude-sonnet
+  for ticket in TV-1270 TV-1288; do
+    [[ "$(dispatch --run-model "$ticket")" == 'claude-sonnet high' ]]
+    TRIPVENTORY_CLAIM_MODEL=claude-sonnet TRIPVENTORY_CLAIM_REASONING_EFFORT=high dispatch --claim-metadata "$ticket" --direct >/dev/null
+  done
+  if dispatch --next high >/dev/null 2>&1; then echo 'wrong model auto-selected scoped HIGH'; exit 1; fi
+  # Native OAuth route still requires exact source proof; ordinary portable
+  # direct clients keep their existing declaration and implementation evidence gates.
+  export TRIPVENTORY_LOCAL_MODEL_POLICY=astra TRIPVENTORY_NATIVE_EXA_ROUTE=oauth
+  export TRIPVENTORY_MODELS=gpt-6-astra,gpt-6.3-astra
+  export TRIPVENTORY_CLAIM_MODEL=gpt-6.3-astra TRIPVENTORY_CLAIM_REASONING_EFFORT=medium
+  [[ "$(dispatch --run-model TV-1285)" == 'gpt-6.3-astra medium' ]]
+  [[ "$(dispatch --run-route TV-1285)" == 'research' ]]
+  if dispatch --claim-metadata TV-1285 --direct >/dev/null 2>&1; then echo 'native scoped claim without proof'; exit 1; fi
+  export TRIPVENTORY_NATIVE_EXA_EXPECTED_REVISION=0123456789abcdef0123456789abcdef01234567
+  export TRIPVENTORY_NATIVE_EXA_EVIDENCE_FILE="$tmp/rating-wave-proof.json"
+  python3 - <<'PYTHON'
+import datetime, json, os
+from pathlib import Path
+p = Path(os.environ["TRIPVENTORY_NATIVE_EXA_EVIDENCE_FILE"])
+p.write_text(json.dumps({"runtime":"codex-exa-oauth","ticket":"TV-1285",
+ "model":"gpt-6.3-astra", "effort":"medium","revision":os.environ["TRIPVENTORY_NATIVE_EXA_EXPECTED_REVISION"],
+ "evidence":[{"url":f"https://authority{i}.example.org/","checked_source_text":f"Verified public source fact #{i}","checked_date":datetime.datetime.now(datetime.timezone.utc).date().isoformat()} for i in range(3)]}))
+p.chmod(0o600)
+PYTHON
+  dispatch --claim-metadata TV-1285 --direct >/dev/null
+  if dispatch --claim-metadata TV-1287 --direct >/dev/null 2>&1; then echo 'native proof crossed scoped ticket boundary'; exit 1; fi
+  if TRIPVENTORY_NATIVE_EXA_ROUTE= dispatch --claim-metadata TV-1285 --direct >/dev/null 2>&1; then echo 'native scoped claim without OAuth'; exit 1; fi
+  # The actual assigned union must revalidate exact unique subject IDs and
+  # facts, not accept an unrelated legacy generic cache.
+  python3 - "$root" <<'PYTHON'
+import datetime, json, os, runpy, sys
+from pathlib import Path
+root = Path(sys.argv[1])
+backlog = Path(os.environ["BACKLOG_FILE"])
+backlog.write_text(backlog.read_text().replace("fixture/wave-1272",
+    "data/ratings/attractions-04, data/ratings/attractions-06"))
+probe = runpy.run_path(str(root / "scripts/research-preflight.py"))
+sample = probe["attraction_sample"](("attractions-04", "attractions-06"), root)
+p = Path(os.environ["TRIPVENTORY_NATIVE_EXA_EVIDENCE_FILE"])
+payload = {"runtime": "codex-exa-oauth", "ticket": "TV-1272", "model": "gpt-6.3-astra",
+    "effort": "medium", "revision": os.environ["TRIPVENTORY_NATIVE_EXA_EXPECTED_REVISION"],
+    "evidence": [{"url": f"https://authority{i}.example.org/",
+        "checked_source_text": f"{name} {country} has a marked walking path beside its viewpoint",
+        "checked_date": datetime.datetime.now(datetime.timezone.utc).date().isoformat(),
+        "place_slug": key} for i, (key, (name, country, _)) in enumerate(list(sample.items())[:3])]}
+p.write_text(json.dumps(payload))
+p.chmod(0o600)
+PYTHON
+  dispatch --claim-metadata TV-1272 --direct >/dev/null
+  python3 - <<'PYTHON'
+import json, os
+from pathlib import Path
+p = Path(os.environ["TRIPVENTORY_NATIVE_EXA_EVIDENCE_FILE"])
+v = json.loads(p.read_text())
+v["evidence"][0]["place_slug"] = "candidate:unassigned-fixture"
+p.write_text(json.dumps(v))
+PYTHON
+  if dispatch --claim-metadata TV-1272 --direct >/dev/null 2>&1; then echo 'multi-batch proof accepted unassigned subject'; exit 1; fi
+)
+
 # Editorial place-rating is fail-closed, including explicit claims and overrides.
 (
   export MODEL_GUIDE_FILE="$root/docs/agent/MODEL_GUIDE.md"

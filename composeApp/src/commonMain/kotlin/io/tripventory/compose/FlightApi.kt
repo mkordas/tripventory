@@ -48,6 +48,10 @@ import io.tripventory.shared.api.FlightTimelinePageDto
 import io.tripventory.shared.api.ResolveFlightQualityIssueRequestDto
 import io.tripventory.shared.api.SelectFlightRequest
 import kotlinx.serialization.json.Json
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.io.IOException
 
 interface FlightApi {
     suspend fun searchAirports(query: String): List<AirportDto>
@@ -85,6 +89,10 @@ interface FlightApi {
     /** null when the flight has not landed yet or the server cannot answer. */
     suspend fun flightLanding(flightId: String): FlightLandingDto? = null
     suspend fun refreshDetailTimes(flightId: String): io.tripventory.shared.api.FlightDetailTimesDto? = null
+    /** Bind journey transport through decorators as well as a direct network client.
+     * Local injected/test implementations have no account-token transport to bind.
+     */
+    fun forJourneyAccount(account: String, canRead: () -> Boolean = { true }): FlightApi = this
     /** Live or historical flight journey telemetry and route state; null when unavailable/404. */
     suspend fun identifyFlightAircraft(flightId: String): io.tripventory.shared.api.FlightJourneyDto? = null
     suspend fun downloadFlightTrack(flightId: String): io.tripventory.shared.api.FlightJourneyDto? = null
@@ -168,7 +176,9 @@ class KtorFlightApi(
     private val http: HttpClient,
     private val baseUrl: String,
     private val accessTokens: AccessTokenProvider? = null,
-    private val languageTag: String = "en"
+    private val languageTag: String = "en",
+    private val journeyExpectedAccount: String? = null,
+    private val journeyAccessCurrent: () -> Boolean = { true }
 ) : FlightApi {
     override suspend fun searchAirports(query: String): List<AirportDto> = call { token ->
         http.get("$baseUrl/api/v1/airports") {
@@ -323,18 +333,18 @@ class KtorFlightApi(
             .body<io.tripventory.shared.api.FlightDetailTimesDto>()
     }
 
-    override suspend fun identifyFlightAircraft(flightId: String): io.tripventory.shared.api.FlightJourneyDto = call { token ->
+    override suspend fun identifyFlightAircraft(flightId: String): io.tripventory.shared.api.FlightJourneyDto = journeyCall { token ->
         http.post("$baseUrl/api/v1/flights/$flightId/journey/identify") { authed(token) }
             .body<io.tripventory.shared.api.FlightJourneyDto>()
     }
 
-    override suspend fun downloadFlightTrack(flightId: String): io.tripventory.shared.api.FlightJourneyDto = call { token ->
+    override suspend fun downloadFlightTrack(flightId: String): io.tripventory.shared.api.FlightJourneyDto = journeyCall { token ->
         http.post("$baseUrl/api/v1/flights/$flightId/journey/archive") { authed(token) }
             .body<io.tripventory.shared.api.FlightJourneyDto>()
     }
 
     override suspend fun flightJourney(flightId: String): io.tripventory.shared.api.FlightJourneyDto? = try {
-        call { token ->
+        journeyCall { token ->
             http.get("$baseUrl/api/v1/flights/$flightId/journey") { authed(token) }
                 .body<io.tripventory.shared.api.FlightJourneyDto>()
         }
@@ -497,6 +507,39 @@ class KtorFlightApi(
         header(HttpHeaders.AcceptLanguage, languageTag)
     }
 
+    override fun forJourneyAccount(account: String, canRead: () -> Boolean): KtorFlightApi =
+        KtorFlightApi(http, baseUrl, accessTokens, languageTag, account, canRead)
+
+    private suspend fun checkJourneyAccount(expected: String) {
+        currentCoroutineContext().ensureActive()
+        val owner = when (val provider = accessTokens) {
+            is GoogleAuthProvider -> provider.currentAccountOrNull()?.subject
+            null -> previewAccountNamespace(baseUrl) ?: "local"
+            else -> null
+        }
+        if (owner != expected) throw ApiCallException(403, "Flight journey account unavailable")
+        if (!journeyAccessCurrent()) throw CancellationException("Flight journey access changed")
+    }
+
+    private suspend fun <T> journeyCall(block: suspend (token: String?) -> T): T {
+        val expected = journeyExpectedAccount ?: return call(block)
+        checkJourneyAccount(expected)
+        return try {
+            if (OfflineMode.disconnected.value) throw IOException("Flight journey is offline")
+            val token = accessTokens?.accessTokenOrNull()
+            checkJourneyAccount(expected)
+            if (accessTokens != null && token == null) throw ApiCallException(401, "Flight journey account unavailable")
+            if (OfflineMode.disconnected.value) throw IOException("Flight journey is offline")
+            block(token)
+        } catch (error: ClientRequestException) {
+            throw apiCallException(error.response.status.value, error.response.bodyAsText())
+        } catch (error: ServerResponseException) {
+            throw apiCallException(error.response.status.value, error.response.bodyAsText())
+        } finally {
+            checkJourneyAccount(expected)
+        }
+    }
+
     private suspend fun <T> call(block: suspend (token: String?) -> T): T = try {
         withAccessTokenRetry(accessTokens, block)
     } catch (error: ClientRequestException) {
@@ -515,6 +558,7 @@ class KtorFlightApi(
             }
             val http = HttpClient {
                 expectSuccess = true
+                observeConnectivity()
                 install(ContentNegotiation) { json(json) }
             }
             return KtorFlightApi(http, platformApiBaseUrl(), accessTokens, languageTag)

@@ -2,6 +2,7 @@ package io.tripventory.compose
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -14,7 +15,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.CancellationException
 import com.russhwolf.settings.Settings
 import io.tripventory.shared.api.AirportSnapshotEntryDto
-import io.tripventory.shared.api.CreateVisitRequestDto
 import io.tripventory.shared.api.ManualFlightDto
 import io.tripventory.shared.common.bestEffort
 import io.tripventory.shared.domain.AirportOption
@@ -57,7 +57,10 @@ internal fun rememberAirportCatalogueRefresh(
 ): Boolean {
     val urgent by rememberUpdatedState(immediateWhenMissing)
     var pending by remember(catalogue, accountNamespace, previewScoped) { mutableStateOf(true) }
-    LaunchedEffect(catalogue, accountNamespace, previewScoped) {
+    val disconnected by OfflineMode.disconnected.collectAsState()
+    LaunchedEffect(catalogue, accountNamespace, previewScoped, disconnected) {
+        pending = !disconnected
+        if (disconnected) return@LaunchedEffect
         catalogue.refreshForSession(previewScoped, snapshotFlow { urgent }) { pending = it }
     }
     return pending
@@ -114,15 +117,6 @@ internal suspend fun OfflineOutbox.enqueueManualFlight(flight: ManualFlightDto, 
     return mutation
 }
 
-/** An airport visit is stored for the airport only: no stay group, so nothing propagates to a city or country. */
-internal suspend fun OfflineOutbox.enqueueAirportVisit(airport: AirportSnapshotEntryDto, date: String) {
-    enqueue(
-        mutationType = "VISIT_CREATE",
-        payloadJson = Json.encodeToString(VisitCreateOfflinePayload(CreateVisitRequestDto(airport.geoEntityId, "EXACT_DAY", date, date))),
-        createdAtEpochMillis = Clock.System.now().toEpochMilliseconds()
-    )
-}
-
 /**
  * Offline-first host for the capture panel: an edit is queued on the device at once, then [afterQueued] refreshes the
  * pending list and syncs in the background, so a weak connection never blocks the user.
@@ -141,20 +135,6 @@ internal fun OfflineAirportCaptureHost(
     key(outbox) {
         val scope = rememberCoroutineScope()
         var notice by remember { mutableStateOf<String?>(null) }
-        fun queue(done: String, enqueue: suspend () -> Unit) {
-            scope.launch {
-                try {
-                    enqueue()
-                } catch (cancelled: CancellationException) {
-                    throw cancelled
-                } catch (_: Exception) {
-                    notice = strings.text(UiText.GENERIC_ERROR)
-                    return@launch
-                }
-                notice = done
-                afterQueued()
-            }
-        }
         OfflineAirportCapturePanel(
             catalogue, notice, outbox::newClientMutationId,
             { flight, clientMutationId ->
@@ -188,7 +168,6 @@ internal fun OfflineAirportCaptureHost(
                     true
                 }
             },
-            { airport, date -> queue(strings.text(UiTextAviation.MF_VISIT_SAVED_QUEUED)) { outbox.enqueueAirportVisit(airport, date) } },
             api
         )
     }

@@ -28,6 +28,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.FlightDetailPanel
 import io.tripventory.compose.UiStrings
+import io.tripventory.compose.privateHistoryFrame
+import io.tripventory.compose.briefingHistoryWasDenied
+import io.tripventory.compose.flight.journey.journeyPrivateScopes
 import io.tripventory.compose.flight.journey.preparedJourney
 import io.tripventory.shared.api.FlightJourneyDto
 import io.tripventory.shared.api.FlightTrackPointDto
@@ -48,6 +51,11 @@ import io.tripventory.shared.offline.OfflineReadCache
 import io.tripventory.shared.offline.places.PlaceOfflineCatalogue
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.UtcOffset
+import kotlinx.datetime.toInstant
 import kotlin.math.roundToInt
 import kotlin.time.Instant
 
@@ -93,7 +101,9 @@ internal fun buildFlownPastTrackParts(track: List<FlightTrackPointDto>): FlownPa
     if (validPoints.size - start >= 2) parts.add(validPoints.subList(start, validPoints.size))
     if (parts.isEmpty()) return null
 
-    val hasObservedAltitude = parts.flatten().any { (it.altitudeMeters ?: 0) > 0 }
+    val hasObservedAltitude = parts.any { part ->
+        part.zipWithNext().any { (a, b) -> (a.altitudeMeters ?: 0) > 0 && (b.altitudeMeters ?: 0) > 0 }
+    }
     return FlownPastTrackParts(parts, hasGaps, hasObservedAltitude)
 }
 
@@ -107,10 +117,7 @@ internal fun observedTelemetryAt(
         Geodesic.distanceMeters(rawPoints[it], rawPoints[it + 1]).let { d -> if (d <= 1e-6) 0.0 else d }
     }
     val total = segDistances.sum()
-    if (total <= 0.0) {
-        val frame = FlightJourneyEngine.prepareReplay(listOf(part.first(), part.last()), emptyList(), emptySet())(0.0)
-        return frame?.altitudeMeters?.toDouble() to frame?.recordedAtUtc?.let { runCatching { Instant.parse(it) }.getOrNull() }
-    }
+    if (total <= 0.0) return null to null
     val target = distanceAlongMeters.coerceIn(0.0, total)
     var cumulative = 0.0
     for (i in segDistances.indices) {
@@ -118,9 +125,25 @@ internal fun observedTelemetryAt(
         val next = cumulative + span
         if (target <= next || i == segDistances.lastIndex) {
             val localF = if (span <= 0.0) 0.0 else ((target - cumulative) / span).coerceIn(0.0, 1.0)
-            val frame = FlightJourneyEngine.prepareReplay(listOf(part[i], part[i + 1]), emptyList(), emptySet())(localF)
-            val altitude = frame?.altitudeMeters?.takeIf { !frame.inGap && frame.fromRecordedTrack }?.toDouble()
-            val utc = frame?.recordedAtUtc?.takeIf { !frame.inGap }?.let { runCatching { Instant.parse(it) }.getOrNull() }
+            val first = part[i]
+            val second = part[i + 1]
+            val a = first.altitudeMeters?.takeIf { it > 0 }?.toDouble()
+            val b = second.altitudeMeters?.takeIf { it > 0 }?.toDouble()
+            val startUtc = runCatching { Instant.parse(first.recordedAtUtc) }.getOrNull()
+            val endUtc = runCatching { Instant.parse(second.recordedAtUtc) }.getOrNull()
+            if (startUtc == null || endUtc == null) return null to null
+            val startMs = startUtc.toEpochMilliseconds()
+            val spanMs = endUtc.toEpochMilliseconds() - startMs
+            if (spanMs !in 1L..600_000L || span <= 0.0) return null to null
+            // Replay may use nearest-endpoint fallback for its telemetry display. A sight
+            // interior to a segment needs two observed positive heights, never that fallback.
+            val altitude = when {
+                localF == 0.0 -> a
+                localF == 1.0 -> b
+                a != null && b != null -> a + (b - a) * localF
+                else -> null
+            }
+            val utc = Instant.fromEpochMilliseconds(startMs + (spanMs * localF).toLong())
             return altitude to utc
         }
         cumulative = next
@@ -128,22 +151,45 @@ internal fun observedTelemetryAt(
     return null to null
 }
 
-private fun FlightJourneyDto.matchesFlight(flight: SavedFlightOption): Boolean {
-    if (status == "CANCELLED") return false
-    if (origin?.iataCode != flight.originIata) return false
-    if (destination?.iataCode != flight.destinationIata) return false
-    if (flight.status == "DIVERTED" && flight.actualDestinationIata != null &&
-        actualDestination?.iataCode != flight.actualDestinationIata
-    ) {
-        return false
-    }
-    if (flight.scheduledDepartureInstant != null && scheduledDepartureUtc != null &&
-        scheduledDepartureUtc != flight.scheduledDepartureInstant
-    ) {
-        return false
-    }
-    return true
+private fun canonicalCode(code: String?): String? = code?.trim()?.uppercase()?.takeIf {
+    it.matches(Regex("[A-Z0-9]{3,4}"))
 }
+
+private fun sameInstant(a: String?, b: String?): Boolean {
+    if (a == null || b == null) return a == b
+    val first = runCatching { Instant.parse(a) }.getOrNull() ?: return false
+    val second = runCatching { Instant.parse(b) }.getOrNull() ?: return false
+    return first == second
+}
+
+private fun localClockMatches(local: String?, offset: String?, utc: String?): Boolean {
+    if (local == null && offset == null) return utc == null
+    if (local == null || offset == null || utc == null) return false
+    val instant = runCatching { LocalDateTime.parse(local).toInstant(UtcOffset.parse(offset)) }.getOrNull() ?: return false
+    return sameInstant(instant.toString(), utc)
+}
+
+internal fun FlightJourneyDto.matchesFlight(flight: SavedFlightOption): Boolean {
+    if (flight.dateOnly || status == "CANCELLED" || flight.status == "CANCELLED" || phase == "CANCELLED") return false
+    if (flightId != flight.id || flightNumber != flight.flightNumber) return false
+    if (canonicalCode(flight.originIata) == null || canonicalCode(origin?.iataCode) != canonicalCode(flight.originIata)) return false
+    if (canonicalCode(flight.destinationIata) == null || canonicalCode(destination?.iataCode) != canonicalCode(flight.destinationIata)) return false
+    if (flight.status == "DIVERTED" || status == "DIVERTED") {
+        if (flight.status != "DIVERTED" || status != "DIVERTED") return false
+        val current = canonicalCode(flight.actualDestinationIata) ?: return false
+        if (current == canonicalCode(flight.destinationIata) || canonicalCode(actualDestination?.iataCode) != current) return false
+    } else if (flight.actualDestinationIata != null || actualDestination != null) return false
+    if (!sameInstant(scheduledDepartureUtc, flight.scheduledDepartureInstant) ||
+        !sameInstant(scheduledArrivalUtc, flight.scheduledArrivalInstant) ||
+        scheduledDepartureUtc == null || scheduledArrivalUtc == null) return false
+    if (!localClockMatches(flight.actualDepartureLocal, flight.actualDepartureOffset, actualDepartureUtc) ||
+        !localClockMatches(flight.actualArrivalLocal, flight.actualArrivalOffset, actualArrivalUtc)) return false
+    if (flight.status in setOf("COMPLETED", "DIVERTED") && status != flight.status) return false
+    return flight.status in setOf("COMPLETED", "DIVERTED") ||
+        (flight.actualArrivalLocal != null && actualArrivalUtc != null && phase == "LANDED")
+}
+
+internal fun flownPastPrivateScopes(flightId: String) = journeyPrivateScopes(flightId)
 
 internal suspend fun loadFlownPast(
     flight: SavedFlightOption,
@@ -151,24 +197,18 @@ internal suspend fun loadFlownPast(
     catalogue: PlaceOfflineCatalogue?,
     language: String,
 ): FlownPastModel? {
-    if (flight.status == "CANCELLED") return null
+    if (flight.status == "CANCELLED" || !cache.flightPackAccess.value.allowed || briefingHistoryWasDenied(cache)) return null
+    val stamp = cache.privateReadRevocations.value
+    val packAccess = cache.flightPackAccess.value
+    fun current() = cache.flightPackAccess.value == packAccess && packAccess.allowed && !briefingHistoryWasDenied(cache) &&
+        flownPastPrivateScopes(flight.id).all { stamp.currentFor(cache.privateReadRevocations.value, it) && !cache.privateReadDenied(it) }
     val journey = cache.preparedJourney(flight.id) ?: return null
-    if (!journey.matchesFlight(flight)) return null
-    val landed = flight.status in setOf("COMPLETED", "DIVERTED") ||
-        flight.actualArrivalLocal != null ||
-        journey.phase == "LANDED" ||
-        journey.actualArrivalUtc != null
-    if (!landed) return null
-    if (journey.archiveState != "SAVED") return null
-    if (journey.positionSource == "ESTIMATED" || journey.positionSource == "UNAVAILABLE") return null
-    if (journey.isSynthetic) return null
+    if (!current() || !journey.matchesFlight(flight)) return null
+    if (journey.archiveState != "SAVED" || journey.providerCode != "WINGBITS" || journey.isSynthetic ||
+        journey.positionSource != "RECORDED_TRAJECTORY") return null
 
     val originDto = journey.origin ?: return null
-    val destinationDto = (if (flight.status == "DIVERTED" || journey.status == "DIVERTED") {
-        journey.actualDestination ?: journey.destination
-    } else {
-        journey.destination
-    }) ?: return null
+    val destinationDto = (if (flight.status == "DIVERTED") journey.actualDestination else journey.destination) ?: return null
     val origin = PreviewAirport(originDto.iataCode.trim().uppercase(), GeoPoint(originDto.latitude, originDto.longitude))
     val destination = PreviewAirport(destinationDto.iataCode.trim().uppercase(), GeoPoint(destinationDto.latitude, destinationDto.longitude))
     if (!origin.point.isValid || !destination.point.isValid) return null
@@ -196,6 +236,8 @@ internal suspend fun loadFlownPast(
             observedUtcAt = { telemetry(it).second },
         )
     }
+    currentCoroutineContext().ensureActive()
+    if (!current()) return null
     return FlownPastModel(
         sights = sights,
         hasGaps = trackParts.hasGaps,
@@ -209,12 +251,20 @@ internal fun FlownPastCard(
     cache: OfflineReadCache?,
     strings: UiStrings,
     onOpenPlace: ((String) -> Unit)?,
+    canRead: () -> Boolean,
 ) {
-    if (cache == null || flight.status == "CANCELLED") return
+    if (cache == null || flight.status == "CANCELLED" || !canRead()) return
+    val privateFrame = privateHistoryFrame(cache, flownPastPrivateScopes(flight.id))
+    val observedPackAccess by cache.flightPackAccess.collectAsState()
+    val packAccess = cache.flightPackAccess.value.let { if (it == observedPackAccess) observedPackAccess else it }
+    if (privateFrame.denied || !cache.flightPackAccess.value.allowed || briefingHistoryWasDenied(cache)) return
+    val stamp = cache.privateReadRevocations.value
+    fun current() = canRead() && cache.flightPackAccess.value == packAccess && packAccess.allowed && !briefingHistoryWasDenied(cache) &&
+        flownPastPrivateScopes(flight.id).all { stamp.currentFor(cache.privateReadRevocations.value, it) && !cache.privateReadDenied(it) }
     val catalogue = LocalWindowCatalogue.current
     val revision = catalogue?.snapshotUpdates?.collectAsState()?.value
-    key(cache, catalogue, revision, strings.language) {
-        FlownPastContent(flight, strings, onOpenPlace) {
+    key(cache, privateFrame.key, packAccess, catalogue, revision, strings.language) {
+        FlownPastContent(flight, strings, onOpenPlace?.let { open -> { id: String -> if (current()) open(id) } }, ::current) {
             withContext(Dispatchers.Default) { loadFlownPast(flight, cache, catalogue, strings.language.code) }
         }
     }
@@ -225,13 +275,16 @@ internal fun FlownPastContent(
     flight: SavedFlightOption,
     strings: UiStrings,
     onOpenPlace: ((String) -> Unit)?,
+    isCurrent: () -> Boolean = { true },
     load: suspend () -> FlownPastModel?,
 ) {
     key(flight) {
         val model by produceState<FlownPastModel?>(null) {
-            value = load()
+            val loaded = load()
+            currentCoroutineContext().ensureActive()
+            value = loaded.takeIf { isCurrent() }
         }
-        model?.let { FlownPastPanel(it, strings, onOpenPlace) }
+        model?.takeIf { isCurrent() }?.let { FlownPastPanel(it, strings, onOpenPlace) }
     }
 }
 
@@ -269,7 +322,7 @@ internal fun FlownPastPanel(
             }
         }
         if (sights.isEmpty()) {
-            if (!model.hasGaps) {
+            if (!model.hasGaps || !model.hasObservedAltitude) {
                 val emptyKey = if (model.hasObservedAltitude) "flown_past.empty" else "flown_past.missing_altitude"
                 Text(
                     strings.text(emptyKey),

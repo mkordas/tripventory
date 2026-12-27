@@ -21,6 +21,15 @@ import io.tripventory.compose.flight.preview.FlownPastContent
 import io.tripventory.compose.flight.preview.FlownPastModel
 import io.tripventory.compose.flight.preview.FlownPastPanel
 import io.tripventory.compose.flight.preview.loadFlownPast
+import io.tripventory.compose.flight.preview.observedTelemetryAt
+import io.tripventory.compose.flight.journey.preparedJourney
+import io.tripventory.compose.flight.journey.journeyActionCanStart
+import io.tripventory.compose.flight.journey.removePreparedJourney
+import io.tripventory.compose.flight.journey.writeJourney
+import io.tripventory.compose.flight.journey.authorizeJourneyResponse
+import io.tripventory.compose.flight.journey.recordJourneyDenial
+import io.tripventory.shared.explore.GeoPoint
+import io.tripventory.shared.explore.Geodesic
 import io.tripventory.compose.flight.preview.windowDeadline
 import io.tripventory.shared.api.ExploreEdition
 import io.tripventory.shared.api.ExploreMetadata
@@ -33,6 +42,7 @@ import io.tripventory.shared.api.PlaceSnapshotEntryDto
 import io.tripventory.shared.domain.SavedFlightOption
 import io.tripventory.shared.offline.OfflineCacheStorage
 import io.tripventory.shared.offline.OfflineReadCache
+import io.tripventory.shared.offline.store.LocalWriteResult
 import io.tripventory.shared.offline.places.PlaceCatalogSync
 import io.tripventory.shared.offline.places.PlaceLocalStore
 import io.tripventory.shared.offline.places.PlaceOfflineCatalogue
@@ -102,7 +112,7 @@ class FlownPastCardJvmTest {
         flightId: String = "TEST-1",
         status: String = "COMPLETED",
         archiveState: String = "SAVED",
-        positionSource: String = "LIVE_OBSERVED",
+        positionSource: String = "RECORDED_TRAJECTORY",
         isSynthetic: Boolean = false,
         dest: FlightJourneyAirportDto = destination,
         actualDest: FlightJourneyAirportDto? = null,
@@ -121,6 +131,7 @@ class FlownPastCardJvmTest {
         actualDestination = actualDest,
         flownTrack = track,
         scheduledDepartureUtc = scheduledDep,
+        scheduledArrivalUtc = "2026-06-15T11:00:00Z",
         actualArrivalUtc = actualArr,
         progress = FlightJourneyProgressDto(distanceBasis = "RECORDED_TRACK"),
         evaluatedAtUtc = "2026-06-15T11:10:00Z",
@@ -146,7 +157,9 @@ class FlownPastCardJvmTest {
         destinationIata = destIata,
         actualDestinationIata = actualDestIata,
         scheduledDepartureInstant = scheduledDep,
+        scheduledArrivalInstant = "2026-06-15T11:00:00Z",
         actualArrivalLocal = actualArrLocal,
+        actualArrivalOffset = "+02:00".takeIf { actualArrLocal != null },
     )
 
     private fun completeAlpineTrack(altitudeMeters: Int? = 10_200): List<FlightTrackPointDto> = listOf(
@@ -175,7 +188,7 @@ class FlownPastCardJvmTest {
         val (data, storage) = memoryStorage()
         val cache = OfflineReadCache(storage)
         val catalogue = catalogueOf(storage, alpinePlaces())
-        cache.save(OfflineReadCache.KEY_FLIGHT_PACKS, ListSerializer(FlightJourneyDto.serializer()), listOf(journey()))
+        cache.saveConfirmedPack(OfflineReadCache.KEY_FLIGHT_PACKS, ListSerializer(FlightJourneyDto.serializer()), listOf(journey()))
         val before = data.toMap()
 
         val model = assertNotNull(loadFlownPast(savedFlight(), cache, catalogue, "en"))
@@ -188,6 +201,198 @@ class FlownPastCardJvmTest {
 
         // Verify BestWindowCard stays hidden once landed even if status is still PLANNED.
         assertNull(savedFlight(status = "PLANNED", actualArrLocal = "2026-06-15T13:05").windowDeadline("UTC", null))
+    }
+
+    @Test
+    fun exactArchiveIdentityRejectsCorrectedClocksAndUnsupportedSource() = runBlocking {
+        val (_, storage) = memoryStorage()
+        val cache = OfflineReadCache(storage)
+        val catalogue = catalogueOf(storage, alpinePlaces())
+        val serializer = ListSerializer(FlightJourneyDto.serializer())
+        val flight = savedFlight()
+        cache.saveConfirmedPack(OfflineReadCache.KEY_FLIGHT_PACKS, serializer, listOf(journey()))
+        assertNotNull(loadFlownPast(flight, cache, catalogue, "en"))
+        for (corrected in listOf(
+            flight.copy(flightNumber = "LX563"),
+            flight.copy(scheduledDepartureInstant = null),
+            flight.copy(scheduledArrivalInstant = "2026-06-15T12:00:00Z"),
+            flight.copy(actualArrivalLocal = "2026-06-15T13:06"),
+            flight.copy(actualArrivalOffset = null),
+            flight.copy(actualDepartureLocal = "2026-06-15T12:00", actualDepartureOffset = "+02:00"),
+        )) assertNull(loadFlownPast(corrected, cache, catalogue, "en"))
+        for (unsupported in listOf(journey().copy(providerCode = "OTHER"), journey(positionSource = "UNKNOWN"))) {
+            cache.saveConfirmedPack(OfflineReadCache.KEY_FLIGHT_PACKS, serializer, listOf(unsupported))
+            assertNull(loadFlownPast(flight, cache, catalogue, "en"))
+        }
+    }
+
+    @Test
+    fun interiorPassRequiresBothObservedHeightsAndValidRecordedClock() {
+        val a = FlightTrackPointDto("2026-06-15T10:00:00Z", 47.0, 8.0, altitudeMeters = 10_000)
+        val b = FlightTrackPointDto("2026-06-15T10:10:00Z", 46.5, 8.0, altitudeMeters = 6_000)
+        val distance = Geodesic.distanceMeters(GeoPoint(a.latitude, a.longitude), GeoPoint(b.latitude, b.longitude))
+        assertEquals(9_000.0, observedTelemetryAt(listOf(a,b), distance / 4).first)
+        assertEquals(Instant.parse("2026-06-15T10:02:30Z"), observedTelemetryAt(listOf(a,b), distance / 4).second)
+        assertNull(observedTelemetryAt(listOf(a,b.copy(altitudeMeters = null)), distance / 4).first)
+        assertNull(observedTelemetryAt(listOf(a.copy(altitudeMeters = null),b), distance * 3 / 4).first)
+        assertNull(observedTelemetryAt(listOf(a,b.copy(altitudeMeters = 0)), distance / 4).first)
+        assertEquals(10_000.0, observedTelemetryAt(listOf(a,b.copy(altitudeMeters = null)), 0.0).first)
+        assertEquals(6_000.0, observedTelemetryAt(listOf(a.copy(altitudeMeters = null),b), distance).first)
+        assertEquals(null to null, observedTelemetryAt(listOf(a,b.copy(recordedAtUtc = "invalid")), distance / 2))
+        assertEquals(null to null, observedTelemetryAt(listOf(a,b.copy(recordedAtUtc = "2026-06-15T10:11:00Z")), distance / 2))
+    }
+
+    @Test
+    fun revokedHistoryAndRemovedArchiveInvalidateRecordedProjection() = runBlocking {
+        val (_, storage) = memoryStorage()
+        val cache = OfflineReadCache(storage)
+        val catalogue = catalogueOf(storage, alpinePlaces())
+        val serializer = ListSerializer(FlightJourneyDto.serializer())
+        cache.saveConfirmedPack(OfflineReadCache.KEY_FLIGHT_PACKS, serializer, listOf(journey()))
+        assertNotNull(loadFlownPast(savedFlight(), cache, catalogue, "en"))
+        val pack = cache.flightPackAccess.value
+        val stamp = cache.privateReadRevocations.value
+        val scope = OfflineReadCache.KEY_FLIGHTS
+        assertTrue(cache.resolvePrivateRead(scope, cache.beginPrivateRead(scope), false, listOf(scope)))
+        assertNull(loadFlownPast(savedFlight(), cache, catalogue, "en"))
+        val grant = cache.beginPrivateRead(scope)
+        assertTrue(cache.grantTimedFlightHistory(grant, emptyList()))
+        assertFalse(stamp.currentFor(cache.privateReadRevocations.value, scope))
+        // Archive data itself is preserved across a history denial, but a retained projection
+        // is not current. Explicit archive removal additionally invalidates its generation.
+        cache.remove(OfflineReadCache.KEY_FLIGHT_PACKS)
+        assertFalse(cache.flightPackAccess.value.allowed)
+        assertTrue(pack != cache.flightPackAccess.value)
+        assertNull(loadFlownPast(savedFlight(), cache, catalogue, "en"))
+    }
+
+    private suspend fun OfflineReadCache.saveConfirmedPack(
+        key: String, serializer: kotlinx.serialization.KSerializer<List<FlightJourneyDto>>, value: List<FlightJourneyDto>,
+    ) {
+        assertEquals(LocalWriteResult.Stored, save(key, serializer, value))
+        assertFalse(flightPackAccess.value.allowed)
+        assertTrue(confirmsPersisted(key, serializer, value))
+    }
+
+    @Test
+    fun journeyAccessDenialRetainsOtherAndOwnArchiveBytesAcrossRestart() = runBlocking {
+        val (_, storage) = memoryStorage()
+        val cache = OfflineReadCache(storage)
+        val catalogue = catalogueOf(storage, alpinePlaces())
+        val serializer = ListSerializer(FlightJourneyDto.serializer())
+        val first = journey()
+        val other = journey(flightId = "OTHER")
+        cache.saveConfirmedPack(OfflineReadCache.KEY_FLIGHT_PACKS, serializer, listOf(first, other))
+        val scope = OfflineReadCache.flightJourneyReadScope(first.flightId)
+        assertTrue(cache.recordJourneyDenial(first.flightId, cache.beginPrivateRead(scope), ApiCallException(404, "absent")))
+        assertNull(cache.preparedJourney(first.flightId))
+        assertEquals(other, cache.preparedJourney(other.flightId))
+        assertTrue(cache.authorizeJourneyResponse(first.flightId, cache.beginPrivateRead(scope), first))
+        assertFalse(cache.authorizeJourneyResponse(first.flightId, cache.beginPrivateRead(scope), null))
+        assertNull(cache.preparedJourney(first.flightId))
+        assertTrue(cache.recordJourneyDenial(first.flightId, cache.beginPrivateRead(scope), ApiCallException(403, "denied")))
+        assertNull(cache.preparedJourney(first.flightId))
+        assertEquals(other, cache.preparedJourney(other.flightId))
+        val restarted = OfflineReadCache(storage)
+        assertNull(loadFlownPast(savedFlight(), restarted, catalogue, "en"))
+        assertEquals(listOf(first, other), restarted.load(OfflineReadCache.KEY_FLIGHT_PACKS, serializer))
+        assertFalse(restarted.authorizeJourneyResponse(first.flightId, restarted.beginPrivateRead(scope), other))
+        assertNull(restarted.preparedJourney(first.flightId))
+        assertFalse(restarted.authorizeJourneyResponse(first.flightId, restarted.beginPrivateRead(scope), first) { false })
+        assertNull(restarted.preparedJourney(first.flightId))
+        assertTrue(restarted.authorizeJourneyResponse(first.flightId, restarted.beginPrivateRead(scope), first))
+        assertNotNull(loadFlownPast(savedFlight(), restarted, catalogue, "en"))
+        removePreparedJourney(restarted, first.flightId)
+        assertNull(restarted.preparedJourney(first.flightId))
+        assertEquals(other, OfflineReadCache(storage).preparedJourney(other.flightId))
+    }
+
+    @Test
+    fun capturedPreparedActionRejectsRetiredGenerationBeforeRecomposition() = runBlocking {
+        val (_, storage) = memoryStorage()
+        val cache = OfflineReadCache(storage)
+        val serializer = ListSerializer(FlightJourneyDto.serializer())
+        val first = journey()
+        val other = journey(flightId = "OTHER")
+        cache.saveConfirmedPack(OfflineReadCache.KEY_FLIGHT_PACKS, serializer, listOf(first, other))
+        val originalGeneration = cache.flightPackAccess.value.generation
+        var transportStarts = 0
+        var saves = 0
+        suspend fun capturedAction(generation: Long, flight: FlightJourneyDto) {
+            if (!journeyActionCanStart(cache, true, generation, routeAllowed = true)) return
+            transportStarts++
+            if (cache.writeJourney(flight.flightId, flight)) saves++
+        }
+        // Real storage replacement has been staged, but the last rendered callback
+        // still holds the old generation. It must not start network or write.
+        assertEquals(LocalWriteResult.Stored, cache.save(OfflineReadCache.KEY_FLIGHT_PACKS, serializer, listOf(other)))
+        capturedAction(originalGeneration, first)
+        assertEquals(0, transportStarts)
+        assertEquals(0, saves)
+        assertTrue(cache.confirmsPersisted(OfflineReadCache.KEY_FLIGHT_PACKS, serializer, listOf(other)))
+        assertNull(cache.preparedJourney(first.flightId))
+        capturedAction(cache.flightPackAccess.value.generation, other)
+        assertEquals(1, transportStarts)
+        assertEquals(1, saves)
+        assertEquals(other, cache.preparedJourney(other.flightId))
+    }
+
+    @Test
+    fun failedPackReplacementNeverDiscardsOtherStoredArchivesOnRetry() = runBlocking {
+        val (_, backing) = memoryStorage()
+        var fail = false
+        val key = OfflineReadCache.KEY_FLIGHT_PACKS
+        val storage = object : OfflineCacheStorage by backing {
+            override fun putString(key: String, value: String) {
+                if (fail && key.contains(OfflineReadCache.KEY_FLIGHT_PACKS) && !key.contains("retirement")) error("Cannot replace pack")
+                backing.putString(key, value)
+            }
+        }
+        val first = journey()
+        val other = journey(flightId = "OTHER")
+        val serializer = ListSerializer(FlightJourneyDto.serializer())
+        val writer = OfflineReadCache(storage)
+        writer.saveConfirmedPack(key, serializer, listOf(first, other))
+        fail = true
+        assertFalse(writer.writeJourney(first.flightId, null))
+        fail = false
+        val reopened = OfflineReadCache(storage)
+        assertFalse(reopened.flightPackAccess.value.allowed)
+        // Cannot seed a single new archive while the old multi-pack replacement is uncertain.
+        assertFalse(reopened.writeJourney("NEW", journey(flightId = "NEW")))
+        // Explicit complete repair retains the distinct archive.
+        reopened.saveConfirmedPack(key, serializer, listOf(other))
+        assertEquals(other, OfflineReadCache(storage).preparedJourney(other.flightId))
+    }
+
+    @Test
+    fun failedPhysicalArchiveRemovalNeverRepublishesOldTrackAfterRestart() = runBlocking {
+        val (data, backing) = memoryStorage()
+        var refuse = false
+        val storage = object : OfflineCacheStorage by backing {
+            override fun remove(key: String) {
+                if (refuse && key.contains(OfflineReadCache.KEY_FLIGHT_PACKS)) error("Synthetic storage refusal")
+                backing.remove(key)
+            }
+        }
+        val cache = OfflineReadCache(storage)
+        val catalogue = catalogueOf(storage, alpinePlaces())
+        val serializer = ListSerializer(FlightJourneyDto.serializer())
+        cache.saveConfirmedPack(OfflineReadCache.KEY_FLIGHT_PACKS, serializer, listOf(journey()))
+        assertNotNull(loadFlownPast(savedFlight(), cache, catalogue, "en"))
+        refuse = true
+        cache.remove(OfflineReadCache.KEY_FLIGHT_PACKS)
+        assertTrue(data.keys.any { it.contains(OfflineReadCache.KEY_FLIGHT_PACKS) })
+        assertFalse(cache.flightPackAccess.value.allowed)
+        assertNull(loadFlownPast(savedFlight(), cache, catalogue, "en"))
+        val restarted = OfflineReadCache(storage)
+        assertFalse(restarted.flightPackAccess.value.allowed)
+        assertNull(loadFlownPast(savedFlight(), restarted, catalogue, "en"))
+        // Only a new independently confirmed replacement may reauthorize this local archive.
+        assertEquals(LocalWriteResult.Stored, restarted.save(OfflineReadCache.KEY_FLIGHT_PACKS, serializer, listOf(journey())))
+        assertFalse(restarted.flightPackAccess.value.allowed)
+        assertTrue(restarted.confirmsPersisted(OfflineReadCache.KEY_FLIGHT_PACKS, serializer, listOf(journey())))
+        assertNotNull(loadFlownPast(savedFlight(), OfflineReadCache(storage), catalogue, "en"))
     }
 
     @Test
@@ -208,7 +413,7 @@ class FlownPastCardJvmTest {
             FlightTrackPointDto("2026-06-15T10:41:00Z", 44.5000, 7.4500, altitudeMeters = 10_000),
             FlightTrackPointDto("2026-06-15T10:49:00Z", 43.6584, 7.2159, altitudeMeters = 10_000),
         )
-        cache.save(OfflineReadCache.KEY_FLIGHT_PACKS, ListSerializer(FlightJourneyDto.serializer()), listOf(journey(track = gappedTrack)))
+        cache.saveConfirmedPack(OfflineReadCache.KEY_FLIGHT_PACKS, ListSerializer(FlightJourneyDto.serializer()), listOf(journey(track = gappedTrack)))
 
         val model = assertNotNull(loadFlownPast(savedFlight(), cache, catalogue, "en"))
         assertTrue(model.hasGaps)
@@ -228,7 +433,7 @@ class FlownPastCardJvmTest {
             FlightTrackPointDto("2026-06-15T10:20:00Z", 46.2500, 6.2000, altitudeMeters = 8_000),
             FlightTrackPointDto("2026-06-15T10:30:00Z", 45.7256, 5.0811, altitudeMeters = 8_000),
         )
-        cache.save(
+        cache.saveConfirmedPack(
             OfflineReadCache.KEY_FLIGHT_PACKS,
             ListSerializer(FlightJourneyDto.serializer()),
             listOf(journey(status = "DIVERTED", actualDest = divertedDest, track = divertedTrack)),
@@ -239,6 +444,11 @@ class FlownPastCardJvmTest {
 
         // Mismatched actual destination rejects stale saved track.
         assertNull(loadFlownPast(flight.copy(actualDestinationIata = "GVA"), cache, catalogue, "en"))
+        assertNull(loadFlownPast(flight.copy(actualDestinationIata = null), cache, catalogue, "en"))
+        cache.saveConfirmedPack(OfflineReadCache.KEY_FLIGHT_PACKS, ListSerializer(FlightJourneyDto.serializer()),
+            listOf(journey(status = "DIVERTED", actualDest = null, track = divertedTrack)))
+        assertNull(loadFlownPast(flight, cache, catalogue, "en"))
+        assertNull(loadFlownPast(flight.copy(actualDestinationIata = null), cache, catalogue, "en"))
     }
 
     @Test
@@ -255,6 +465,9 @@ class FlownPastCardJvmTest {
             journey(archiveState = "RESTRICTED"),
             journey(archiveState = "SESSION"),
             journey(archiveState = "NONE"),
+            journey(positionSource = "ESTIMATED_HISTORICAL_ROUTE"),
+            journey(positionSource = "LIVE_OBSERVED"),
+            journey(positionSource = "LAST_KNOWN"),
             journey(positionSource = "ESTIMATED"),
             journey(positionSource = "UNAVAILABLE"),
             journey(isSynthetic = true),
@@ -262,17 +475,17 @@ class FlownPastCardJvmTest {
             journey(status = "CANCELLED"),
         )
         for (pack in rejected) {
-            cache.save(OfflineReadCache.KEY_FLIGHT_PACKS, ListSerializer(FlightJourneyDto.serializer()), listOf(pack))
+            cache.saveConfirmedPack(OfflineReadCache.KEY_FLIGHT_PACKS, ListSerializer(FlightJourneyDto.serializer()), listOf(pack))
             assertNull(loadFlownPast(flight, cache, catalogue, "en"), "Expected null for $pack")
         }
 
         // Not landed yet
-        cache.save(
+        cache.saveConfirmedPack(
             OfflineReadCache.KEY_FLIGHT_PACKS,
             ListSerializer(FlightJourneyDto.serializer()),
             listOf(journey(status = "IN_FLIGHT", actualArr = null).copy(phase = "CRUISE")),
         )
-        assertNull(loadFlownPast(flight.copy(status = "PLANNED", actualArrivalLocal = null), cache, catalogue, "en"))
+        assertNull(loadFlownPast(flight.copy(status = "PLANNED", actualArrivalLocal = null, actualArrivalOffset = null), cache, catalogue, "en"))
     }
 
     @Test
@@ -283,7 +496,7 @@ class FlownPastCardJvmTest {
         val catalogue = catalogueOf(storage, listOf(peakDto("far-peak", "Far Peak", 46.15, 6.86, prominence = 100)))
 
         // Low observed altitude: horizon < 90 km so sight is absent.
-        cache.save(
+        cache.saveConfirmedPack(
             OfflineReadCache.KEY_FLIGHT_PACKS,
             ListSerializer(FlightJourneyDto.serializer()),
             listOf(journey(track = completeAlpineTrack(altitudeMeters = 500))),
@@ -292,7 +505,7 @@ class FlownPastCardJvmTest {
         assertTrue(assertNotNull(low.sights).isEmpty())
 
         // High observed altitude: horizon > 120 km so sight is included.
-        cache.save(
+        cache.saveConfirmedPack(
             OfflineReadCache.KEY_FLIGHT_PACKS,
             ListSerializer(FlightJourneyDto.serializer()),
             listOf(journey(track = completeAlpineTrack(altitudeMeters = 10_200))),
@@ -301,7 +514,7 @@ class FlownPastCardJvmTest {
         assertEquals(listOf("far-peak"), assertNotNull(high.sights).map { it.place.id })
 
         // Missing observed altitude: never substituted with typical cruise height.
-        cache.save(
+        cache.saveConfirmedPack(
             OfflineReadCache.KEY_FLIGHT_PACKS,
             ListSerializer(FlightJourneyDto.serializer()),
             listOf(journey(track = completeAlpineTrack(altitudeMeters = null))),
@@ -364,7 +577,7 @@ class FlownPastCardJvmTest {
         val (_, storage) = memoryStorage()
         val cache = OfflineReadCache(storage)
         val catalogue = catalogueOf(storage, alpinePlaces())
-        cache.save(OfflineReadCache.KEY_FLIGHT_PACKS, ListSerializer(FlightJourneyDto.serializer()), listOf(journey()))
+        cache.saveConfirmedPack(OfflineReadCache.KEY_FLIGHT_PACKS, ListSerializer(FlightJourneyDto.serializer()), listOf(journey()))
         val complete = assertNotNull(loadFlownPast(savedFlight(), cache, catalogue, "en"))
         val gapped = complete.copy(hasGaps = true)
         val emptyNoAlt = FlownPastModel(emptyList(), hasGaps = false, hasObservedAltitude = false)
