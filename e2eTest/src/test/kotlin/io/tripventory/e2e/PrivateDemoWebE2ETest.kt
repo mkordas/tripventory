@@ -11,12 +11,29 @@ import org.junit.jupiter.api.Assertions.assertTrue
 
 class PrivateDemoWebE2ETest : WebE2ESupport() {
     @Test @Tag("smoke") @Tag("mobile")
-    fun phone() = withFailureArtifact { exercise("phone") }
+    fun phone() = withFailureArtifact {
+        exercise(
+            entryEvidence = { captureEvidence("demo-entry-phone") },
+            errorEvidence = { captureEvidence("demo-error-phone") },
+            historyEvidence = { captureEvidence("demo-history-phone") },
+            logoutEvidence = { captureEvidence("demo-logout-phone") },
+        )
+    }
 
     @Test @Tag("smoke")
-    fun desktop() = withFailureArtifact { exercise("wide") }
+    fun desktop() = withFailureArtifact {
+        exercise(
+            entryEvidence = { captureEvidence("demo-entry-wide") },
+            errorEvidence = { captureEvidence("demo-error-wide") },
+            historyEvidence = { captureEvidence("demo-history-wide") },
+            logoutEvidence = { captureEvidence("demo-logout-wide") },
+        )
+    }
 
-    private fun exercise(size: String) {
+    private fun exercise(
+        entryEvidence: () -> Unit, errorEvidence: () -> Unit,
+        historyEvidence: () -> Unit, logoutEvidence: () -> Unit,
+    ) {
         seedManualFlight("ZZ123", "WAW", "LHR", "2020-04-04T10:00:00", "2020-04-04T13:00:00")
         page.emulateMedia(Page.EmulateMediaOptions().setReducedMotion(ReducedMotion.REDUCE))
         page.addInitScript("""(() => {
@@ -58,7 +75,7 @@ class PrivateDemoWebE2ETest : WebE2ESupport() {
         assertThat(entry).isVisible()
         assertThat(page.locator("#google-sign-in-button")).isVisible()
         aboveBottom("#demo-code-entry")
-        captureEvidence("demo-entry-$size")
+        entryEvidence()
         entry.clickCompose()
         val field = page.locator("#private-demo-code")
         assertThat(field).hasAttribute("autocomplete", "current-password")
@@ -68,19 +85,19 @@ class PrivateDemoWebE2ETest : WebE2ESupport() {
         field.press("Enter")
         assertThat(page.getByRole(com.microsoft.playwright.options.AriaRole.ALERT)).containsText("Try again")
         aboveBottom("#private-demo-dialog button[type=submit]")
-        captureEvidence("demo-error-$size")
+        errorEvidence()
         field.fill("SYNTH-DEMO-OK")
         field.press("Enter")
         assertThat(page.locator("#demo-mode")).containsText("Demo account")
         assertThat(page.locator("#flight-history-total")).hasText("1 flight")
         aboveBottom("#demo-sign-out")
-        captureEvidence("demo-history-$size")
+        historyEvidence()
         page.locator("#demo-sign-out").clickCompose()
         assertThat(page.locator("#google-sign-in-button")).isVisible()
         assertThat(entry).isVisible()
         assertTrue(!signedIn)
         aboveBottom("#google-sign-in-button")
-        captureEvidence("demo-logout-$size")
+        logoutEvidence()
         assertEquals(32, (page.evaluate("parseFloat(getComputedStyle(document.documentElement).fontSize)") as Number).toInt())
     }
 
