@@ -1,4 +1,1 @@
-{
-  "schema": 1,
-  "leases": {}
-}
+{"schema":1,"leases":{"merge:main":{"owner":"dot-d0713-main-retry","expectedHead":"ab0ca3454b5a878249fea10f79400bb94c7b2d7e","baseHead":"ab0ca3454b5a878249fea10f79400bb94c7b2d7e","leaseUntil":"2026-12-27T06:20:30.806Z"}}}
