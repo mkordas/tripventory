@@ -166,6 +166,10 @@ class MotionEncodingProbeWebTest {
                         output(frame) {
                             if (++seen === 2) {
                                 const canvas = new OffscreenCanvas(160, 120);
+                                // An uninitialized OffscreenCanvas is not a valid VideoFrame source in Chrome.
+                                // Draw this real decoded frame at the deliberately wrong display size first.
+                                const context = canvas.getContext("2d");
+                                context.drawImage(frame, 0, 0, 160, 120);
                                 const wrong = new VideoFrame(canvas, {timestamp: frame.timestamp, duration: frame.duration ?? 16667});
                                 frame.close(); init.output(wrong);
                             } else init.output(frame);
@@ -183,6 +187,8 @@ class MotionEncodingProbeWebTest {
         assertEquals(60, (case["decodedFrames"] as Number).toInt())
         assertEquals(true, case["decodedCadenceExact"])
         assertEquals(false, case["decodedDimensionsExact"])
+        assertEquals(setOf("320x240", "160x120"), (case["decodedDisplaySizes"] as List<*>).toSet())
+        assertEquals(60, (case["decodedDistinctTimestamps"] as Number).toInt())
     }
 
     @Test
