@@ -230,6 +230,9 @@ internal fun FlightDetailPage(
                         io.tripventory.compose.flight.preview.BestWindowCard(
                             flight, airports, briefingReadCache, strings, onOpenPlace,
                         )
+                        io.tripventory.compose.flight.preview.FlownPastCard(
+                            flight, briefingReadCache, strings, onOpenPlace,
+                        )
                         FlightDetailPanel(
                             Modifier.testTag("flight-detail-comparison-panel"), title = strings.text(UiTextAviation.FLIGHTD_SHARE_TITLE), icon = TripventoryIcons.Flight,
                             headerAction = { FlightDetailProvenance(flight, strings) }
