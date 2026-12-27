@@ -23,6 +23,14 @@
     [
       "earth-hybrid-unavailable-phone",
       "mobile"
+    ],
+    [
+      "earth-mid-pan-wide",
+      "desktop"
+    ],
+    [
+      "earth-mid-pan-phone",
+      "mobile"
     ]
   ],
   "paths": [

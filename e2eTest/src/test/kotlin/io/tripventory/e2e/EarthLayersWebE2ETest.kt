@@ -141,11 +141,39 @@ class EarthLayersWebE2ETest : WebE2ESupport() {
 
     private fun showActualCredit() {
         credit.clickComposeInMainList(minimumStableMillis = 350L)
+        assertActualCredit()
+    }
+
+    private fun assertActualCredit() {
         val details = page.locator("#earth-credit-details")
         assertThat(details).containsText("Tripventory generated test image")
         assertThat(details).containsText("not satellite data")
         assertThat(details).containsText("no geographic measurements")
         assertThat(details).containsText("Local synthetic fixture (no network)")
+    }
+
+    private fun expireWhilePanning(baseline: Double, capture: () -> Unit) {
+        map.scrollComposeIntoView()
+        val box = checkNotNull(map.boundingBox())
+        val y = box.y + box.height * 0.5
+        val before = map.screenshot()
+        page.mouse().move(box.x + box.width * 0.65, y)
+        page.mouse().down()
+        try {
+            page.mouse().move(box.x + box.width * 0.42, y, Mouse.MoveOptions().setSteps(12))
+            page.waitForCondition { !map.screenshot().contentEquals(before) && terrainFraction() > baseline + 0.08 }
+            // Withdraw permission on the local fixture while the pointer is still down.
+            page.evaluate("window.TRIPVENTORY_SYNTHETIC_EARTH.expired=true")
+            assertThat(page.locator("#explore-layer-chooser")).hasCount(0)
+            assertThat(credit).hasCount(0)
+            assertThat(page.locator("#earth-synthetic-label")).hasCount(0)
+            page.waitForCondition { terrainFraction() <= baseline + 0.05 }
+            assertThat(map).isVisible()
+            capture()
+        } finally {
+            page.mouse().up()
+        }
+        assertTrue(externalRequests.isEmpty())
     }
 
     private fun returnAtlas(baseline: Double) {
@@ -167,6 +195,11 @@ class EarthLayersWebE2ETest : WebE2ESupport() {
         awaitDrawn(baseline)
         captureEvidence("earth-hybrid-synthetic-wide")
         showActualCredit()
+        // Escape must return keyboard focus to the opener. Reopen without a second pointer action.
+        page.keyboard().press("Escape")
+        assertThat(page.locator("#earth-credit-details")).hasCount(0)
+        page.keyboard().press("Enter")
+        assertActualCredit()
         captureEvidence("earth-hybrid-credit-wide")
         page.locator("#earth-credit-close").clickCompose(bottomInset = 0.0, requireWholeBounds = true, minimumStableMillis = 350L)
         assertThat(page.locator("#earth-credit-details")).hasCount(0)
@@ -181,6 +214,9 @@ class EarthLayersWebE2ETest : WebE2ESupport() {
         page.waitForCondition { !map.screenshot().contentEquals(prePan) }
         awaitDrawn(baseline)
         returnAtlas(baseline)
+        enableHybrid()
+        awaitDrawn(baseline)
+        expireWhilePanning(baseline) { captureEvidence("earth-mid-pan-wide") }
     }
 
     @Test
@@ -209,14 +245,7 @@ class EarthLayersWebE2ETest : WebE2ESupport() {
         returnAtlas(baseline)
         enableHybrid()
         awaitDrawn(baseline)
-        // Advance only the local test fixture's clock; no production clock or provider is modified.
-        page.evaluate("window.TRIPVENTORY_SYNTHETIC_EARTH.expired=true")
-        assertThat(page.locator("#explore-layer-chooser")).hasCount(0)
-        assertThat(credit).hasCount(0)
-        assertThat(page.locator("#earth-synthetic-label")).hasCount(0)
-        map.scrollComposeIntoView()
-        page.waitForCondition { terrainFraction() <= baseline + 0.05 }
-        assertTrue(externalRequests.isEmpty())
+        expireWhilePanning(baseline) { captureEvidence("earth-mid-pan-phone") }
     }
 
     @Test
