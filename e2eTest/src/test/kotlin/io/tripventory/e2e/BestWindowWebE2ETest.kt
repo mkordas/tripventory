@@ -267,6 +267,15 @@ class BestWindowWebE2ETest : WebE2ESupport() {
         selected.scrollComposeInMainList(minimumStableMillis = 350L)
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.getByText("Which flight?")).isVisible()
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#flight-window-planned")).hasCount(0)
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(offers).hasCount(2)
+        val nav = page.locator("#main-bottom-navigation")
+        page.waitForCondition {
+            val bottom = nav.boundingBox()?.y ?: return@waitForCondition false
+            (0..1).all { index ->
+                val box = offers.nth(index).boundingBox() ?: return@all false
+                box.y >= 0 && box.y + box.height <= bottom
+            }
+        }
         captureEvidence("flight-handoff-offer-phone")
         assertTrue(writes.isEmpty(), "Offering a route must not write visits or call the journey provider")
         // Recreate Flight Mode while genuinely offline, not merely choose an already computed offer.
@@ -286,6 +295,11 @@ class BestWindowWebE2ETest : WebE2ESupport() {
             sameSight.waitFor()
             assertTrue(sameSight.isVisible, "The exact previewed sight must appear in Coming up")
             sameSight.scrollComposeInMainList(minimumStableMillis = 350L)
+            page.waitForCondition {
+                val box = sameSight.boundingBox() ?: return@waitForCondition false
+                val bottom = nav.boundingBox()?.y ?: return@waitForCondition false
+                box.y >= 0 && box.y + box.height <= bottom
+            }
             captureEvidence("flight-handoff-coming-phone", stable = true)
             assertTrue(writes.isEmpty(), "Handoff must not write visits or call the journey provider")
             org.junit.jupiter.api.Assertions.assertEquals(gpsBefore, (page.evaluate("() => window.handoffGpsRequests") as Number).toInt(),

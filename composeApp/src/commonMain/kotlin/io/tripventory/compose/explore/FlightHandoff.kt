@@ -8,6 +8,7 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -207,7 +208,7 @@ internal fun PlannedHandoff(
     fun text(key: String, vararg args: Any) = strings.text("flight_journey.$key", *args)
     if (chosen == null) {
         if (routes.isEmpty()) return
-        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             if (routes.size > 1) {
                 Text(text("planned_which"), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
@@ -221,9 +222,9 @@ internal fun PlannedHandoff(
                         .testTag("flight-window-planned-offer"),
                 ) {
                     Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
-                        Text(text("planned_offer"), style = MaterialTheme.typography.titleSmall,
+                        Text(route.label(), style = MaterialTheme.typography.titleSmall,
                             fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
-                        Text(route.label(), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(text("planned_offer"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                 }
             }
@@ -248,12 +249,32 @@ internal fun PlannedHandoff(
             )
             is HandoffView.Coming -> {
                 if (view.approximate) {
-                    Text(text("planned_approx"), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.primary)
+                    Text(text("planned_approx"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
                 }
                 if (view.sights.isEmpty()) {
                     Text(text("planned_none"), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                view.sights.take(MAX_PLANNED_ROWS).forEach { PlannedRow(it, view.approximate, strings, open) }
+                val sights = view.sights.take(MAX_PLANNED_ROWS)
+                if (sights.isNotEmpty()) {
+                    BoxWithConstraints(Modifier.fillMaxWidth()) {
+                        val columns = if (maxWidth >= 640.dp * LocalDensity.current.fontScale) 2 else 1
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            sights.chunked(columns).forEach { group ->
+                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                    group.forEach { item ->
+                                        Surface(Modifier.weight(1f), shape = RoundedCornerShape(12.dp),
+                                            color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+                                            Box(Modifier.padding(horizontal = 12.dp, vertical = 6.dp)) {
+                                                PlannedRow(item, view.approximate, strings, open)
+                                            }
+                                        }
+                                    }
+                                    if (group.size < columns) Spacer(Modifier.weight(1f))
+                                }
+                            }
+                        }
+                    }
+                }
             }
         }
     }
