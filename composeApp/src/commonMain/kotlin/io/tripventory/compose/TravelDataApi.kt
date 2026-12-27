@@ -1094,7 +1094,7 @@ class KtorTravelDataApi(
         header(HttpHeaders.AcceptLanguage, preferredLanguage)
     }
 
-    /** A Settings coroutine may outlive its account while a token refresh is suspended. */
+    /** Pin sharing across token refresh. */
     private suspend fun <T> sharingCall(block: suspend (token: String?) -> T): T {
         val expected = sharingExpectedAccount ?: return call(block = block)
         suspend fun checkAccount() {
@@ -1102,7 +1102,7 @@ class KtorTravelDataApi(
             val current = when (val provider = accessTokens) {
                 is GoogleAuthProvider -> provider.currentAccountOrNull()?.subject
                 null -> previewAccountNamespace(baseUrl) ?: "local"
-                else -> null // A dynamic provider without an authenticated subject cannot authorize this private route.
+                else -> null // Unbound provider cannot authorize sharing.
             }
             if (current != expected) throw CancellationException("Sharing account changed")
         }
@@ -1129,7 +1129,7 @@ class KtorTravelDataApi(
                 try {
                     block(token)
                 } finally {
-                    // Both a success and an error belong to the same account as the request.
+                    // Fence success and failure.
                     checkAccount()
                 }
             }
@@ -1138,8 +1138,7 @@ class KtorTravelDataApi(
         }
     }
 
-    /** A confirmed boarding-pass handoff can suspend before token lookup, during refresh or in the HTTP response.
-     * Check the original login, not just its subject, at every boundary of the whole import workflow. */
+    /** Pin the original login (not just subject) across token lookup, refresh and response. */
     private suspend fun <T> boardingPassCall(generation: GoogleLoginGeneration, block: suspend (String?) -> T): T {
         val provider = accessTokens as? GoogleAuthProvider ?: throw CancellationException("Import login unavailable")
         suspend fun checkLogin() = ensureBoardingPassLogin(generation)
