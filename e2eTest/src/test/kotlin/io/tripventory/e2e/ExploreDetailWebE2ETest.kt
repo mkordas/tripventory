@@ -1246,13 +1246,17 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
         page.waitForCondition { want.isEnabled() && want.getAttribute("aria-selected") != "true" }
         // Selection is optimistic. Let the server accept Go again before installing
         // the conflict route, so the first edit cannot consume the injected 409.
+        fun isWantAction(request: com.microsoft.playwright.Request, action: String): Boolean {
+            if (request.method() != "POST" || !request.url().endsWith("/api/v1/sync/mutations")) return false
+            return runCatching {
+                val command = com.google.gson.JsonParser.parseString(request.postData().orEmpty()).asJsonObject
+                val wantMutation = command.getAsJsonObject("wantMutation")
+                command.get("mutationType").asString == "WANT_MUTATE" &&
+                    wantMutation.get("geoEntityId").asString == id && wantMutation.get("action").asString == action
+            }.getOrDefault(false)
+        }
         val goAgain = page.waitForResponse(
-            { response ->
-                val request = response.request()
-                val body = request.postData().orEmpty()
-                request.method() == "POST" && response.url().endsWith("/api/v1/sync/mutations") &&
-                    body.contains("WANT_MUTATE") && body.contains(id)
-            },
+            { response -> isWantAction(response.request(), "SET") },
             { want.clickComposeInMainList() },
         )
         assertTrue(goAgain.ok(), "The server must accept Go again before testing a conflict")
@@ -1264,7 +1268,7 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
         val mutationRoute = "**/api/v1/sync/mutations"
         var injected = 0
         page.route(mutationRoute) { route ->
-            if (route.request().method() == "POST" && route.request().postData().orEmpty().contains("WANT_MUTATE")) {
+            if (isWantAction(route.request(), "CLEAR")) {
                 injected++
                 route.fulfill(com.microsoft.playwright.Route.FulfillOptions()
                     .setStatus(409).setContentType("application/json")

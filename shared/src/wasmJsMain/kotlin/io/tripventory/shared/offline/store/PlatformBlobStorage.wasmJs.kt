@@ -61,7 +61,9 @@ private fun idbWrite(name: String, key: String, value: String?, onDone: (String?
  */
 actual class PlatformBlobStorage actual constructor(private val name: String) : OfflineCacheStorage {
     private val memory = HashMap<String, String>()
-    private val queue = ArrayDeque<Pair<String, String?>>()
+    private data class Write(val sequence: Long, val key: String, val value: String?)
+    private val queue = ArrayDeque<Write>()
+    private val writeFence = PendingWriteFence()
     private var flushing = false
     private val persistenceWaiters = mutableListOf<() -> Unit>()
     private var opened = false
@@ -93,6 +95,8 @@ actual class PlatformBlobStorage actual constructor(private val name: String) : 
         }
     }
 
+    override suspend fun awaitPersistenceFor(keys: Set<String>): Boolean = writeFence.await(keys)
+
     actual override fun getStringOrNull(key: String): String? = memory[key]
 
     actual override fun putString(key: String, value: String) {
@@ -115,12 +119,12 @@ actual class PlatformBlobStorage actual constructor(private val name: String) : 
     }
 
     private fun enqueue(key: String, value: String?) {
-        queue.addLast(key to value)
+        queue.addLast(Write(writeFence.enqueue(key), key, value))
         if (!flushing) flushNext()
     }
 
     private fun flushNext() {
-        val (key, value) = queue.removeFirstOrNull() ?: run {
+        val (sequence, key, value) = queue.removeFirstOrNull() ?: run {
             flushing = false
             val waiters = persistenceWaiters.toList()
             persistenceWaiters.clear()
@@ -136,6 +140,7 @@ actual class PlatformBlobStorage actual constructor(private val name: String) : 
                 if (inPut && queue.isEmpty()) failureDuringCall = error
                 else onDeferredFailure?.invoke(key, error)
             }
+            writeFence.complete(key, sequence)
             flushNext()
         }
     }
