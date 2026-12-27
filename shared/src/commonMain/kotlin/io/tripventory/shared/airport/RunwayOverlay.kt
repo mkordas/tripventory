@@ -1,0 +1,243 @@
+package io.tripventory.shared.airport
+
+import io.tripventory.shared.api.AirportRunwayDto
+import io.tripventory.shared.api.AirportRunwayEndDto
+import io.tripventory.shared.explore.GeoPoint
+import io.tripventory.shared.explore.Geodesic
+import kotlin.math.PI
+import kotlin.math.abs
+import kotlin.math.asin
+import kotlin.math.atan2
+import kotlin.math.cos
+import kotlin.math.hypot
+import kotlin.math.sin
+
+/** Screen-space point in the current camera's logical pixels. */
+data class RunwayScreenPoint(val x: Double, val y: Double)
+
+/**
+ * Current camera transform. Markers and labels must use the same instance so they stay aligned
+ * after pan, zoom or antimeridian wrap.
+ */
+fun interface RunwayCameraTransform {
+    fun project(point: GeoPoint): RunwayScreenPoint
+}
+
+/** Physical end identity. Never a magnetic or painted designator treated as a true bearing. */
+enum class RunwayEndIdentity { LE, HE }
+
+enum class RunwayHeadingSource { TRUE_HEADING, GEODESIC_ENDPOINTS }
+
+data class RunwayOverlayMarker(
+    val identity: RunwayEndIdentity,
+    val designator: String?,
+    val geographic: GeoPoint,
+    val position: RunwayScreenPoint,
+    val label: RunwayScreenPoint
+)
+
+data class RunwayOverlayTick(
+    val identity: RunwayEndIdentity,
+    val geographic: GeoPoint,
+    val from: RunwayScreenPoint,
+    val to: RunwayScreenPoint
+)
+
+/**
+ * Projected runway strip. [outline] is null when width is unknown, so the strip stays a centreline.
+ * [centreline] is ordered from the selected end toward the opposite end.
+ */
+data class RunwayOverlayGeometry(
+    val runwayId: String,
+    val sourceEdition: String,
+    val selected: RunwayEndIdentity,
+    val headingDegrees: Double,
+    val headingSource: RunwayHeadingSource,
+    val start: GeoPoint,
+    val end: GeoPoint,
+    val centreline: List<RunwayScreenPoint>,
+    val outline: List<RunwayScreenPoint>?,
+    val thresholdTicks: List<RunwayOverlayTick>,
+    val markers: List<RunwayOverlayMarker>
+) {
+    val widthKnown: Boolean get() = outline != null
+}
+
+/**
+ * TV-1216: turn a validated paired runway row into camera-projected outlines and headings.
+ * Missing coordinates stay missing; airport centroids are never substituted.
+ */
+object RunwayOverlay {
+    private const val DEG_TO_RAD = PI / 180.0
+    private const val RAD_TO_DEG = 180.0 / PI
+    private const val UNKNOWN_WIDTH_TICK_HALF_M = 8.0
+
+    fun project(
+        runway: AirportRunwayDto,
+        selected: RunwayEndIdentity,
+        camera: RunwayCameraTransform
+    ): RunwayOverlayGeometry? {
+        if (runway.closed == true) return null
+        val le = pointOf(runway.le) ?: return null
+        val he = pointOf(runway.he) ?: return null
+        if (Geodesic.distanceMeters(le, he) <= 1e-3) return null
+
+        val start = if (selected == RunwayEndIdentity.LE) le else he
+        val end = if (selected == RunwayEndIdentity.LE) he else le
+        val selectedEnd = if (selected == RunwayEndIdentity.LE) runway.le else runway.he
+        val heading = headingOf(selectedEnd, start, end)
+        val headingSource = if (selectedEnd.trueHeadingDegrees != null) {
+            RunwayHeadingSource.TRUE_HEADING
+        } else {
+            RunwayHeadingSource.GEODESIC_ENDPOINTS
+        }
+
+        val startPx = camera.project(start)
+        val endPx = camera.project(end)
+        val width = runway.widthMeters?.takeIf { it.isFinite() && it > 0.0 }
+        val outline = width?.let { outlineOf(start, end, heading.degrees, it, camera) }
+        val ticks = listOf(
+            tickOf(RunwayEndIdentity.LE, runway.le, le, he, width, camera),
+            tickOf(RunwayEndIdentity.HE, runway.he, he, le, width, camera)
+        )
+        val markers = listOf(
+            markerOf(RunwayEndIdentity.LE, runway.le, le, camera),
+            markerOf(RunwayEndIdentity.HE, runway.he, he, camera)
+        )
+        return RunwayOverlayGeometry(
+            runwayId = runway.runwayId,
+            sourceEdition = runway.sourceEdition,
+            selected = selected,
+            headingDegrees = heading.degrees,
+            headingSource = headingSource,
+            start = start,
+            end = end,
+            centreline = listOf(startPx, endPx),
+            outline = outline,
+            thresholdTicks = ticks,
+            markers = markers
+        )
+    }
+
+    fun project(
+        runway: AirportRunwayDto,
+        selectedDesignator: String,
+        camera: RunwayCameraTransform
+    ): RunwayOverlayGeometry? {
+        val identity = identityOf(runway, selectedDesignator) ?: return null
+        return project(runway, identity, camera)
+    }
+
+    fun projectAll(
+        runways: List<AirportRunwayDto>,
+        selected: RunwayEndIdentity,
+        camera: RunwayCameraTransform
+    ): List<RunwayOverlayGeometry> = runways.mapNotNull { project(it, selected, camera) }
+
+    fun identityOf(runway: AirportRunwayDto, designator: String): RunwayEndIdentity? {
+        val wanted = designator.trim()
+        if (wanted.isEmpty()) return null
+        val le = runway.le.designator?.trim()
+        val he = runway.he.designator?.trim()
+        return when {
+            le != null && le.equals(wanted, ignoreCase = true) -> RunwayEndIdentity.LE
+            he != null && he.equals(wanted, ignoreCase = true) -> RunwayEndIdentity.HE
+            else -> null
+        }
+    }
+
+    internal fun destination(from: GeoPoint, bearingDegrees: Double, distanceMeters: Double): GeoPoint {
+        if (!distanceMeters.isFinite() || abs(distanceMeters) < 1e-9) return from.normalized()
+        val angular = distanceMeters / Geodesic.EARTH_RADIUS_M
+        val bearing = wrapHeading(bearingDegrees) * DEG_TO_RAD
+        val lat1 = from.lat * DEG_TO_RAD
+        val lon1 = from.lon * DEG_TO_RAD
+        val sinLat2 = sin(lat1) * cos(angular) + cos(lat1) * sin(angular) * cos(bearing)
+        val lat2 = asin(sinLat2.coerceIn(-1.0, 1.0))
+        val lon2 = lon1 + atan2(
+            sin(bearing) * sin(angular) * cos(lat1),
+            cos(angular) - sin(lat1) * sin(lat2)
+        )
+        return GeoPoint(lat2 * RAD_TO_DEG, Geodesic.normalizeLon(lon2 * RAD_TO_DEG))
+    }
+
+    private data class Heading(val degrees: Double)
+
+    private fun headingOf(selectedEnd: AirportRunwayEndDto, start: GeoPoint, end: GeoPoint): Heading {
+        val published = selectedEnd.trueHeadingDegrees
+        val degrees = if (published != null) wrapHeading(published) else Geodesic.initialBearingDegrees(start, end)
+        return Heading(degrees)
+    }
+
+    private fun outlineOf(
+        start: GeoPoint,
+        end: GeoPoint,
+        headingDegrees: Double,
+        widthMeters: Double,
+        camera: RunwayCameraTransform
+    ): List<RunwayScreenPoint> {
+        val half = widthMeters * 0.5
+        val left = wrapHeading(headingDegrees - 90.0)
+        val right = wrapHeading(headingDegrees + 90.0)
+        val corners = listOf(
+            destination(start, left, half),
+            destination(end, left, half),
+            destination(end, right, half),
+            destination(start, right, half)
+        )
+        return corners.map(camera::project)
+    }
+
+    private fun tickOf(
+        identity: RunwayEndIdentity,
+        end: AirportRunwayEndDto,
+        physical: GeoPoint,
+        opposite: GeoPoint,
+        widthMeters: Double?,
+        camera: RunwayCameraTransform
+    ): RunwayOverlayTick {
+        val travel = end.trueHeadingDegrees?.let(::wrapHeading)
+            ?: Geodesic.initialBearingDegrees(physical, opposite)
+        val displaced = end.displacedThresholdMeters?.takeIf { it.isFinite() && it > 0.0 } ?: 0.0
+        val threshold = destination(physical, travel, displaced)
+        val half = widthMeters?.let { it * 0.5 } ?: UNKNOWN_WIDTH_TICK_HALF_M
+        val from = destination(threshold, wrapHeading(travel - 90.0), half)
+        val to = destination(threshold, wrapHeading(travel + 90.0), half)
+        return RunwayOverlayTick(
+            identity = identity,
+            geographic = threshold,
+            from = camera.project(from),
+            to = camera.project(to)
+        )
+    }
+
+    private fun markerOf(
+        identity: RunwayEndIdentity,
+        end: AirportRunwayEndDto,
+        geographic: GeoPoint,
+        camera: RunwayCameraTransform
+    ): RunwayOverlayMarker {
+        val projected = camera.project(geographic)
+        return RunwayOverlayMarker(
+            identity = identity,
+            designator = end.designator,
+            geographic = geographic,
+            position = projected,
+            label = projected
+        )
+    }
+
+    private fun pointOf(end: AirportRunwayEndDto): GeoPoint? {
+        val lat = end.latitude ?: return null
+        val lon = end.longitude ?: return null
+        val point = GeoPoint(lat, lon)
+        return if (point.isValid) point.normalized() else null
+    }
+
+    private fun wrapHeading(degrees: Double): Double {
+        val wrapped = (degrees % 360.0 + 360.0) % 360.0
+        return if (wrapped >= 360.0) 0.0 else wrapped
+    }
+}
+
+internal fun RunwayScreenPoint.distanceTo(other: RunwayScreenPoint): Double = hypot(x - other.x, y - other.y)
