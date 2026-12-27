@@ -1502,7 +1502,7 @@ for GATE_MODE in '' --direct; do
   gate 4 'forbidden for this tier or effective Needs' TRIPVENTORY_CLAIM_MODEL='Gemini 4 Carbon' TRIPVENTORY_CLAIM_REASONING_EFFORT=high
   gate 0 '' TRIPVENTORY_CLAIM_AGENT=codex
 done
-# Real guide: Opus below High and Haiku outside LOW are never fresh MED claims; Opus Medium is accepted for HIGH work.
+# Real guide: Opus below High and Haiku outside LOW are never fresh MED claims; Opus Medium is accepted for HIGH work only.
 (
   export MODEL_GUIDE_FILE="$root/docs/agent/MODEL_GUIDE.md" BACKLOG_FILE="$tmp/tier-efforts.md"
   printf '### TV-9902 - Med UI Opus\n**PLANNED** · Med · S · P1 · Depends: none\n- **Run:** ui · Why: Opus below High is not a Med slot.\n' >"$BACKLOG_FILE"
@@ -1510,19 +1510,25 @@ done
   printf '\n### TV-9904 - Med art Sonnet\n**PLANNED** · Med · S · P1 · Depends: none\n- **Run:** art · Why: Sonnet at Medium.\n' >>"$BACKLOG_FILE"
   printf '\n### TV-9905 - Med code Haiku\n**PLANNED** · Med · S · P1 · Depends: none\n- **Run:** code · Why: Haiku is LOW only.\n' >>"$BACKLOG_FILE"
   printf '\n### TV-9906 - Low code Haiku\n**PLANNED** · Low · XS · P1 · Depends: none\n- **Run:** code · Why: Haiku is LOW work.\n' >>"$BACKLOG_FILE"
+  n=20
+  for p in art research source-research; do
+    printf '\n### TV-99%02d - Med %s Opus\n**PLANNED** · Med · S · P1 · Depends: none\n- **Run:** %s · Why: Opus below High is not a Med slot.\n' "$n" "$p" "$p" >>"$BACKLOG_FILE"
+    printf '\n### TV-99%02d - High %s Opus\n**PLANNED** · High · S · P1 · Depends: none\n- **Run:** %s · Why: Opus medium is the High-tier slot.\n' "$((n + 1))" "$p" "$p" >>"$BACKLOG_FILE"
+    n=$((n + 2))
+  done
   for GATE_MODE in '' --direct; do
     GATE_TICKET=TV-9902
-    gate 4 'is not recommended for a fresh claim' TRIPVENTORY_MODELS=claude-opus-5-6 TRIPVENTORY_CAPS=vision,render \
+    gate 4 'is not recommended for a fresh claim' TRIPVENTORY_MODELS=claude-opus-5-6 TRIPVENTORY_CAPS=web-research,vision,render \
       TRIPVENTORY_CLAIM_MODEL=claude-opus-5-6 TRIPVENTORY_CLAIM_REASONING_EFFORT=medium
     GATE_TICKET=TV-9903
-    gate 0 '' TRIPVENTORY_MODELS=claude-opus-5-6 TRIPVENTORY_CAPS=vision,render \
+    gate 0 '' TRIPVENTORY_MODELS=claude-opus-5-6 TRIPVENTORY_CAPS=web-research,vision,render \
       TRIPVENTORY_CLAIM_MODEL=claude-opus-5-6 TRIPVENTORY_CLAIM_REASONING_EFFORT=medium
-    gate 4 'effort low is below the recommended medium' TRIPVENTORY_MODELS=claude-opus-5-6 TRIPVENTORY_CAPS=vision,render \
+    gate 4 'effort low is below the recommended medium' TRIPVENTORY_MODELS=claude-opus-5-6 TRIPVENTORY_CAPS=web-research,vision,render \
       TRIPVENTORY_CLAIM_MODEL=claude-opus-5-6 TRIPVENTORY_CLAIM_REASONING_EFFORT=low
     GATE_TICKET=TV-9904
-    gate 0 '' TRIPVENTORY_MODELS=claude-sonnet TRIPVENTORY_CAPS=vision,render \
+    gate 0 '' TRIPVENTORY_MODELS=claude-sonnet TRIPVENTORY_CAPS=web-research,vision,render \
       TRIPVENTORY_CLAIM_MODEL=claude-sonnet TRIPVENTORY_CLAIM_REASONING_EFFORT=medium
-    gate 4 'effort low is below the recommended medium' TRIPVENTORY_MODELS=claude-sonnet TRIPVENTORY_CAPS=vision,render \
+    gate 4 'effort low is below the recommended medium' TRIPVENTORY_MODELS=claude-sonnet TRIPVENTORY_CAPS=web-research,vision,render \
       TRIPVENTORY_CLAIM_MODEL=claude-sonnet TRIPVENTORY_CLAIM_REASONING_EFFORT=low
     GATE_TICKET=TV-9905
     gate 4 'forbidden for this tier or effective Needs' TRIPVENTORY_MODELS=claude-haiku-5-5 \
@@ -1530,7 +1536,23 @@ done
     GATE_TICKET=TV-9906
     gate 0 '' TRIPVENTORY_MODELS=claude-haiku-5-5 \
       TRIPVENTORY_CLAIM_MODEL=claude-haiku-5-5 TRIPVENTORY_CLAIM_REASONING_EFFORT=high
+    for GATE_TICKET in TV-9920 TV-9922 TV-9924; do
+      gate 4 'is not recommended for a fresh claim' TRIPVENTORY_MODELS=claude-opus-5-6 TRIPVENTORY_CAPS=web-research,vision,render \
+        TRIPVENTORY_CLAIM_MODEL=claude-opus-5-6 TRIPVENTORY_CLAIM_REASONING_EFFORT=medium
+    done
+    for GATE_TICKET in TV-9921 TV-9923 TV-9925; do
+      gate 0 '' TRIPVENTORY_MODELS=claude-opus-5-6 TRIPVENTORY_CAPS=web-research,vision,render \
+        TRIPVENTORY_CLAIM_MODEL=claude-opus-5-6 TRIPVENTORY_CLAIM_REASONING_EFFORT=medium
+      gate 4 'effort low is below the recommended medium' TRIPVENTORY_MODELS=claude-opus-5-6 TRIPVENTORY_CAPS=web-research,vision,render \
+        TRIPVENTORY_CLAIM_MODEL=claude-opus-5-6 TRIPVENTORY_CLAIM_REASONING_EFFORT=low
+    done
   done
+  # The High-tier floor: a table slot below Medium is never a fresh claim, even on HIGH work.
+  sed '/^| ui | /s/Claude Opus 5.6 · medium/Claude Opus 5.6 · low/' "$root/docs/agent/MODEL_GUIDE.md" >"$tmp/opus-low-guide.md"
+  grep -q 'Claude Opus 5.6 · low' "$tmp/opus-low-guide.md"
+  GATE_TICKET=TV-9903 GATE_MODE=--direct
+  MODEL_GUIDE_FILE="$tmp/opus-low-guide.md" gate 4 'is not recommended for a fresh claim' TRIPVENTORY_MODELS=claude-opus-5-6 \
+    TRIPVENTORY_CAPS=web-research,vision,render TRIPVENTORY_CLAIM_MODEL=claude-opus-5-6 TRIPVENTORY_CLAIM_REASONING_EFFORT=low
 )
 # Legacy LOW direct claims cannot bypass the economical policy via unknown/premium provenance.
 printf '\n### TV-989 - Legacy LOW\n**PLANNED** · Low · XS · P1 · Depends: none\n' >>"$BACKLOG_FILE"

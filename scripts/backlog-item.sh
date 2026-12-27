@@ -607,8 +607,10 @@ CLAUDE_HAIKU = {"claude-haiku-5-5", "claude-haiku-4-5"}
 
 
 def opus_effort_ok(it, model_id, effort):
-    # Opus below High is an approved economical choice for HIGH work only; MED and LOW keep High.
-    return model_id not in CLAUDE_OPUS or it["tier"] == "high" or effort_at_least(effort, "high")
+    # Opus is approved at Medium or above for HIGH work only; MED and LOW keep High.
+    if model_id not in CLAUDE_OPUS:
+        return True
+    return effort_at_least(effort, "medium" if it["tier"] == "high" else "high")
 
 
 def fresh_model_allowed(it, model_id):
