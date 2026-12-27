@@ -3426,8 +3426,9 @@ Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVI
 - **Verify:** `scripts/check.sh shared '*MemoryScan*'` && `scripts/check.sh composeApp '*MemoryScan*'`
 
 ### TV-880 - Raise the hundred best-known places to hero plates
-**PLANNED** · Med · M · P1 · Depends: TV-817 · Lanes: catalogue-art/hero
+**PLANNED** · High · M · P1 · Depends: TV-817 · Lanes: catalogue-art/hero
 - **Run:** art · Needs: vision, render · Why: hero plates for signature places.
+- **Tier:** High. Art direction across a hundred signature plates must survive parallax, ink animation and poster export while preserving small icons.
 - **Contract:** [Signature art](../product/EXPLORE_LIVING_ATLAS.md#signature-art)
 - **Touch:** `hero = true` sources and briefs only.
 - **Spec:** Second pass over the hero places: richer PLATE backdrop and detail layers, layer separation that reads well in parallax and stroke-by-stroke ink-in, checked at poster size (9:16 export). Owner reviews the hero contact sheet in the PR.
@@ -3753,8 +3754,9 @@ Forty disjoint drawing batches, all P1 since the TV-1000 reset (beyond the featu
 - **Verify:** scripts/check.sh shared '*Explore*' && scripts/check.sh composeApp '*Explore*'
 
 ### TV-892 - Create the Travel Masterpiece and reusable discovery posters
-**PLANNED** · Med · M · P2 · Depends: TV-835, TV-883 · Lanes: compose-ui/studio/explore-posters
-- **Run:** ui · Why: Implement the pinned feature and verify actual UI and interactions.
+**PLANNED** · High · M · P2 · Depends: TV-835, TV-883 · Lanes: compose-ui/studio/explore-posters
+- **Run:** design · Why: original composition and pagination for the Masterpiece poster.
+- **Tier:** High. Design a coherent poster hierarchy from a single miniature to 1,600 places across paginated print and vertical exports.
 - **Priority note:** Optional Explore follow-on beyond R0; implement when higher-priority eligible work is exhausted.
 - **Contract:** [Additional discovery and export contracts](../architecture/EXPLORE_ARCHITECTURE.md#additional-discovery-and-export-contracts).
 - **Spec:** Masterpiece composition for collected art; Atlas of Dreams reuses the Dream Map poster; Today's Discoveries reuses the day recap. Bounded deterministic poster layouts with readable pagination for large collections; explicit preview and export through existing Studio and PlaceArt, no new renderer.
@@ -4095,9 +4097,9 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Verify:** `scripts/check.sh composeApp '*Explore*'`; `TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh`.
 
 ### TV-1023 - Rebuild Overview hierarchy and an honest first-run state
-**PLANNED** · Med · L · P1 · Depends: TV-1001, TV-1002, TV-1136 · Lanes: compose-ui/overview/hierarchy, file/overview-travel-card
+**PLANNED** · High · L · P1 · Depends: TV-1001, TV-1002, TV-1136 · Lanes: compose-ui/overview/hierarchy, file/overview-travel-card
 - **Run:** ui · Why: hierarchy pinned by the defect register, period rules pinned by the travel analytics contract, judged on captures.
-- **Tier:** Med, because the defect register (D8–D12) pins the headline rule, the single tonal surface, the Edit placement, the empty state and the wide map share, and the [travel analytics](../architecture/TRAVEL_ANALYTICS.md) contract pins every period figure.
+- **Tier:** High. Reconcile first-run and returning layouts with period comparisons, partial date precision and the map hierarchy across screen sizes.
 - **Contract:** [Design audit — Overview](../product/DESIGN_AUDIT_2026-12-19.md#overview), defects D8–D12; [travel analytics](../architecture/TRAVEL_ANALYTICS.md) periods, comparison and presentation; TV-332/TV-370 own the First Stamp moment; TV-1024 owns partial-number rules; TV-1137 owns the drill-down.
 - **Spec:**
   - **D8:** Returning users see a state headline: counted countries and continents, from the existing footprint read. "Collect the world." appears only in the empty state.

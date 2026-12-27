@@ -147,7 +147,7 @@ and reasons over images; `no` also covers "not confirmed", so unconfirmed models
 ## Profiles
 
 `Requires` lists needs every model in the row must meet and every ticket of the profile inherits.
-Economical alternatives may be separated by semicolons; tier, capability and effort rules apply to each choice. The primary and fallback remain single models.
+Economical alternatives may be separated by semicolons; tier, capability and effort rules apply to each choice. Opus entries apply exclusively to HIGH tickets, even when a profile is shared across tiers.
 
 <!-- profiles:start -->
 | Profile | Use for | Requires | Primary | Effort | Economical alternatives | Stronger fallback |
@@ -219,9 +219,11 @@ migration with a specified identity and conflict rule may need little design wor
 surviving identity or a new conflict rule can still require architectural judgement. Preserve
 the migration tests, evidence and independent review in either case.
 
-For fresh claims, GPT-6.3 Astra Medium can take `arch` and Opus 5.6 Medium can take MED
-`code`, `ops`, `ui`, `ui-lite`, `art`, `research` and `source-research`. Sonnet Medium can take MED art.
-Haiku is LOW only. Luna cannot take HIGH and Opus cannot take LOW. Grok 4.7 requires High or above on HIGH.
+Opus is HIGH only, including manual assignments, legacy tickets and escalation.
+Medium effort on Opus 5.6 is valid for HIGH work where the profile permits it.
+Neither High nor Max effort makes an Opus session eligible for MED work.
+GPT-6.3 Astra Medium can take `arch`. Sonnet Medium can take MED art.
+Haiku is LOW only. Luna cannot take HIGH. Grok 4.7 requires High or above on HIGH.
 Security, rating, vision and research gates remain binding.
 These alternatives leave primary recommendations and existing claim provenance unchanged.
 
@@ -269,7 +271,7 @@ A launcher exports `TRIPVENTORY_MODELS` (and, when known, `TRIPVENTORY_CAPS`). T
 base model pinned to the requested tier, plus separately authorized visual and research routes. Selection then returns only tickets whose Run line names the routed model
 in an eligible fresh slot. The launcher takes the effort from that slot with
 `TRIPVENTORY_MODELS=<id> scripts/backlog-item.sh --run-model TV-xxx` (prints `<model> <effort>`), refuses a
-ticket that recommends another model, and records the same model and effort in the claim. For ordinary work, eligible Opus, Sonnet and Astra 6.3 fallback slots rank last unless promoted by the HIGH policy.
+ticket that recommends another model, and records the same model and effort in the claim. For ordinary work, eligible Sonnet and Astra 6.3 fallback slots rank last. Opus slots apply only to HIGH.
 Keep explicit overrides, specialist security and rating rules, and the LOW ceiling intact.
 
 For an operator with a verified Google AI Ultra OpenCode login, enable the owner-owned regular file
