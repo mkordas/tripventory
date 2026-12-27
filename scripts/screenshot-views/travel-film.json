@@ -3,13 +3,15 @@
     ["travel-film-wide", "desktop"],
     ["travel-film-phone", "mobile"],
     ["travel-film-highlight-wide", "desktop"],
-    ["travel-film-highlight-phone", "mobile"]
+    ["travel-film-highlight-phone", "mobile"],
+    ["travel-film-day-wide", "desktop"]
   ],
   "paths": [
     "composeApp/src/**/wrapped/film/**",
     "composeApp/src/**/globe/GlobeFilmLayer.kt",
     "composeApp/src/**/globe/GlobeRenderer.kt",
     "composeApp/src/**/globe/GlobeScene.kt",
+    "composeApp/src/**/globe/GlobeTheme.kt",
     "composeApp/src/**/UiTextTravelFilm.kt",
     "e2eTest/src/**/TravelFilmWebE2ETest.kt"
   ]

@@ -12,8 +12,12 @@ class TravelFilmWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     fun `travel film of a year plays from Wrapped Studio on a desktop`() = withFailureArtifact {
-        watchFilm(phone = false) { highlight ->
-            if (highlight) captureEvidence("travel-film-highlight-wide", stable = true) else captureEvidence("travel-film-wide", stable = true)
+        watchFilm(phone = false) { story ->
+            when (story) {
+                "year" -> captureEvidence("travel-film-wide", stable = true)
+                "highlight" -> captureEvidence("travel-film-highlight-wide", stable = true)
+                "day" -> captureEvidence("travel-film-day-wide", stable = true)
+            }
         }
     }
 
@@ -21,12 +25,15 @@ class TravelFilmWebE2ETest : WebE2ESupport() {
     @Tag("smoke")
     @Tag("mobile")
     fun `travel film fits a phone above the navigation bar`() = withFailureArtifact {
-        watchFilm(phone = true) { highlight ->
-            if (highlight) captureEvidence("travel-film-highlight-phone", stable = true) else captureEvidence("travel-film-phone", stable = true)
+        watchFilm(phone = true) { story ->
+            when (story) {
+                "year" -> captureEvidence("travel-film-phone", stable = true)
+                "highlight" -> captureEvidence("travel-film-highlight-phone", stable = true)
+            }
         }
     }
 
-    private fun watchFilm(phone: Boolean, capture: (highlight: Boolean) -> Unit) {
+    private fun watchFilm(phone: Boolean, capture: (story: String) -> Unit) {
         seedManualFlight("LH1363", "KRK", "FRA", "2025-05-01T08:00", "2025-05-01T09:40")
         seedManualFlight("LH1034", "FRA", "CDG", "2025-05-02T10:00", "2025-05-02T11:15")
         seedManualFlight("LH1035", "CDG", "FRA", "2025-05-20T12:00", "2025-05-20T13:15")
@@ -64,7 +71,7 @@ class TravelFilmWebE2ETest : WebE2ESupport() {
         page.locator("#travel-film-counter").filter(Locator.FilterOptions().setHasText(Pattern.compile("0:0[67] / 0:08"))).waitFor()
         page.locator("#travel-film-play").waitFor()
         page.locator("#travel-film-preview").scrollComposeIntoView(bottomInset = inset)
-        capture(false)
+        capture("year")
         // The first recorded year with three short flights: only the longest of them has a story of its own.
         assertEquals(0, page.locator("#travel-film-highlight-new_places").count(), "A first year has nothing to compare with")
         assertEquals(0, page.locator("#travel-film-highlight-peak_month").count(), "One month is not a record")
@@ -75,14 +82,14 @@ class TravelFilmWebE2ETest : WebE2ESupport() {
         page.locator("#travel-film-counter").filter(Locator.FilterOptions().setHasText(Pattern.compile("0:(09|1[0-2]) / 0:1[0-3]"))).waitFor()
         page.locator("#travel-film-play").waitFor()
         page.locator("#travel-film-preview").scrollComposeIntoView(bottomInset = inset)
-        capture(true)
+        capture("highlight")
         // The look is a choice of the person: another story keeps it.
         tap("travel-film-theme-day")
         page.locator("#travel-film-theme-day[aria-selected=true]").waitFor()
         tap("travel-film-flags")
         page.locator("#travel-film-flags[aria-selected=true]").waitFor()
         page.locator("#travel-film-preview").scrollComposeIntoView(bottomInset = inset)
-        if (!phone) captureEvidence("travel-film-day-wide", stable = true)
+        capture("day")
         tap("travel-film-highlight-year")
         page.locator("#travel-film-theme-day[aria-selected=true]").waitFor()
         assertThat(summary).containsText("Flights: 3 · Ferries: 0 · Length: 0:08")
