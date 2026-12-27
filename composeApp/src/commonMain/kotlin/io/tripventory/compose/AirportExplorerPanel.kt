@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Surface
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.selected
@@ -44,9 +43,7 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
-import io.tripventory.shared.api.AirportBoardFlightDto
 import io.tripventory.shared.api.AirportDirectoryItemDto
 import io.tripventory.shared.api.AirportKnowledgeDto
 import io.tripventory.shared.api.AirportProfileDto
@@ -276,6 +273,7 @@ fun AirportExplorerPanel(
             (profile?.takeUnless { profileScope != null && profileScope in denials } ?: selected?.takeIf { useLocal }?.localProfile(collectorView?.airport))?.let { current ->
                 AirportProfileContent(
                     profile = current,
+                    radarApi = api.takeUnless { disconnected || privateDenied },
                     connections = {
                         if (!privateDenied) AirportConnectionsSection(api, collector, current.airport.geoEntityId, current.airport.iataCode, accountNamespace)
                     },
@@ -307,6 +305,7 @@ internal fun airportKnowledgeIata(
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 private fun AirportProfileContent(
+    radarApi: AirportDirectoryApi?,
     connections: @Composable () -> Unit,
     profile: AirportProfileDto,
     selectedBoardTab: String,
@@ -327,32 +326,8 @@ private fun AirportProfileContent(
             }
             if (showBoard) {
                 Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    board.delayIndex?.let { delay ->
-                        Text(strings.text(UiTextAviation.AIRPORT_DELAY_INDEX), style = MaterialTheme.typography.titleSmall)
-                        val severity = when (delay.level) {
-                            "LOW" -> UiTextAviation.AIRPORT_DELAY_LOW
-                            "MODERATE" -> UiTextAviation.AIRPORT_DELAY_MODERATE
-                            "HIGH" -> UiTextAviation.AIRPORT_DELAY_HIGH
-                            else -> null
-                        }
-                        if (severity != null) {
-                            Text(strings.text(severity), color = when (delay.level) {
-                                "LOW" -> MaterialTheme.colorScheme.onSurface
-                                "MODERATE" -> TripventorySemanticColors.warning
-                                else -> MaterialTheme.colorScheme.error
-                            }, fontWeight = FontWeight.SemiBold)
-                        }
-                        if (delay.totalFlights > 0) AirportMeter(delay.disruptedFlights.toFloat() / delay.totalFlights)
-                        Text(strings.text(UiTextAviation.AIRPORT_DELAY_SUMMARY, delay.disruptedPercentage, delay.disruptedFlights, delay.totalFlights),
-                            style = MaterialTheme.typography.bodyMedium)
-                        delay.averageDelayMinutes?.let {
-                            Text(strings.text(UiTextAviation.AIRPORT_AVERAGE_DELAY, it), style = MaterialTheme.typography.bodySmall)
-                        }
-                        delay.methodology.takeIf { it.isNotBlank() }?.let {
-                            Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                    }
-                    AirportBoardSegments(selectedBoardTab) {
+                    board.delayIndex?.let { DisruptionGauge(it) }
+                    AirportBoardSegments(selectedBoardTab, board.departures.size, board.arrivals.size) {
                         focus.clearFocus(force = true)
                         onBoardTabChanged(it)
                     }
@@ -360,9 +335,8 @@ private fun AirportProfileContent(
                     if (flights.isEmpty()) {
                         Text(strings.text(UiTextAviation.AIRPORT_BOARD_EMPTY), style = MaterialTheme.typography.bodySmall)
                     } else {
-                        flights.take(30).forEachIndexed { index, flight ->
-                            if (index > 0) HorizontalDivider()
-                            AirportBoardFlightRow(flight)
+                        androidx.compose.runtime.key(profile.airport.geoEntityId, selectedBoardTab, board.refreshedAt) {
+                            AirportBoardRows(flights, profile.airport, radarApi, selectedBoardTab == "DEPARTURES")
                         }
                     }
                     Text(
@@ -377,40 +351,46 @@ private fun AirportProfileContent(
 }
 
 @Composable
-private fun AirportBoardSegments(current: String, onSelect: (String) -> Unit) {
+private fun AirportBoardSegments(current: String, outbound: Int, inbound: Int, onSelect: (String) -> Unit) {
     val strings = LocalUiStrings.current
+    val colors = MaterialTheme.colorScheme
     BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val inline = maxWidth.value / LocalDensity.current.fontScale.coerceAtLeast(1f) >= 268f
-        val segment: @Composable (Modifier, String, String) -> Unit = { modifier, key, title ->
+        val width = maxWidth.value / LocalDensity.current.fontScale.coerceAtLeast(1f)
+        val inline = width >= 265f
+        val segment: @Composable (Modifier, String, String, Int) -> Unit = { modifier, key, title, count ->
             val active = key == current
-            androidx.compose.foundation.layout.Box(
-                modifier.heightIn(min = 48.dp).semantics { selected = active }
-                    .clickable(role = androidx.compose.ui.semantics.Role.Tab) { onSelect(key) },
-                contentAlignment = Alignment.Center
+            val ink = if (active) colors.primary else colors.onSurfaceVariant
+            Surface(
+                modifier = modifier.semantics { selected = active },
+                shape = MaterialTheme.shapes.medium,
+                color = if (active) colors.primary.copy(alpha = .16f) else androidx.compose.ui.graphics.Color.Transparent
             ) {
-                Surface(
-                    modifier = Modifier.fillMaxWidth(),
-                    shape = RoundedCornerShape(50),
-                    color = if (active) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh
-                ) {
-                    androidx.compose.foundation.layout.Box(Modifier.padding(horizontal = 8.dp, vertical = 7.dp), contentAlignment = Alignment.Center) {
-                        Text(title, style = MaterialTheme.typography.labelLarge, fontWeight = if (active) FontWeight.Bold else FontWeight.Normal)
+                Row(Modifier.clickable(role = androidx.compose.ui.semantics.Role.Tab) { onSelect(key) }
+                    .heightIn(min = 48.dp).padding(horizontal = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally)) {
+                    if (width >= 330f || !inline) {
+                        Icon(if (key == "DEPARTURES") StatIcons.FlightTakeoff else StatIcons.FlightLand,
+                            null, Modifier.size(18.dp), tint = ink)
                     }
+                    Text(title, style = MaterialTheme.typography.labelLarge, color = ink,
+                        fontWeight = if (active) FontWeight.Bold else FontWeight.Medium)
+                    Text(count.toString(), style = MaterialTheme.typography.labelSmall, color = ink)
                 }
             }
         }
         val departures = strings.text(UiTextAviation.AIRPORT_DEPARTURES)
         val arrivals = strings.text(UiTextAviation.AIRPORT_ARRIVALS)
-        Surface(shape = if (inline) RoundedCornerShape(50) else MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
+        Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceContainerHigh) {
             if (inline) {
-                Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp)) {
-                    segment(Modifier.weight(1f), "DEPARTURES", departures)
-                    segment(Modifier.weight(1f), "ARRIVALS", arrivals)
+                Row(Modifier.fillMaxWidth().padding(4.dp)) {
+                    segment(Modifier.weight(1f), "DEPARTURES", departures, outbound)
+                    segment(Modifier.weight(1f), "ARRIVALS", arrivals, inbound)
                 }
             } else {
-                Column(Modifier.fillMaxWidth().padding(horizontal = 6.dp)) {
-                    segment(Modifier.fillMaxWidth(), "DEPARTURES", departures)
-                    segment(Modifier.fillMaxWidth(), "ARRIVALS", arrivals)
+                Column(Modifier.fillMaxWidth().padding(4.dp)) {
+                    segment(Modifier.fillMaxWidth(), "DEPARTURES", departures, outbound)
+                    segment(Modifier.fillMaxWidth(), "ARRIVALS", arrivals, inbound)
                 }
             }
         }
@@ -441,52 +421,6 @@ internal fun AirportPassengerStatisticsCard(profile: AirportProfileDto, onOpenUr
             }
         }
     }
-}
-
-@Composable
-private fun AirportBoardFlightRow(flight: AirportBoardFlightDto) {
-    val strings = LocalUiStrings.current
-    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            val scheduled = airportBoardTime(flight.scheduledTimeLocal)
-            val estimated = airportBoardTime(flight.estimatedTimeLocal)
-            if (estimated != null && scheduled != null && estimated != scheduled) {
-                Text(scheduled, textDecoration = TextDecoration.LineThrough, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Text(estimated, modifier = Modifier.weight(1f), color = MaterialTheme.colorScheme.error, fontWeight = FontWeight.SemiBold)
-            } else {
-                Text(estimated ?: scheduled ?: strings.text(UiTextAviation.AIRPORT_UNKNOWN), modifier = Modifier.weight(1f), fontWeight = FontWeight.SemiBold)
-            }
-            Text(flight.flightNumber, fontWeight = FontWeight.SemiBold)
-        }
-        flight.airlineName?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-        val airportName = flight.otherAirportName?.trim()?.takeIf { it.isNotEmpty() }
-        val airportCode = flight.otherAirportCode?.trim()?.takeIf { it.isNotEmpty() }
-        val airportLabel = airportName ?: airportCode
-        Text(
-            airportLabel ?: strings.text(UiTextAviation.AIRPORT_UNKNOWN),
-            style = MaterialTheme.typography.bodyMedium
-        )
-        val details = buildList {
-            airportCode?.takeUnless { it.equals(airportLabel, ignoreCase = true) }?.let(::add)
-            flight.status?.let(::add)
-            flight.terminal?.let { add("${strings.text(UiTextAviation.AIRPORT_TERMINAL)} $it") }
-            flight.gate?.let { add("${strings.text(UiTextAviation.AIRPORT_GATE)} $it") }
-
-        }
-        if (details.isNotEmpty()) Text(details.joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        flight.delayMinutes?.takeIf { it > 0 }?.let {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                Icon(TripventoryIcons.Schedule, null, Modifier.size(16.dp), tint = TripventorySemanticColors.warning)
-                Text("$it min", color = TripventorySemanticColors.warning)
-            }
-        }
-    }
-}
-
-private fun airportBoardTime(value: String?): String? {
-    if (value.isNullOrBlank()) return null
-    val time = if ('T' in value) value.substringAfter('T') else value.substringAfter(' ', value)
-    return time.take(5)
 }
 
 /** Where the explorer finds the user's own airport history: the on-device catalogue, cached flights/visits and the pending queue. */

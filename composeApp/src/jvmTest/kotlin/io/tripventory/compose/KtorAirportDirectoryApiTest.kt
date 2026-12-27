@@ -1,5 +1,8 @@
 package io.tripventory.compose
 
+import io.tripventory.shared.api.BoardRadarDto
+import io.tripventory.shared.flight.journey.PositionSource
+import kotlin.time.Instant
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
@@ -16,6 +19,38 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 
 class KtorAirportDirectoryApiTest {
+    @Test
+    fun `board radar uses departure identity for an inbound overnight flight`() = runBlocking {
+        val client = testClient(MockEngine { request ->
+            assertEquals("/api/v1/airports/board/radar", request.url.encodedPath)
+            assertEquals("WAW", request.url.parameters["destination"])
+            assertEquals("BCN", request.url.parameters["origin"])
+            assertEquals("LO9001", request.url.parameters["number"])
+            assertEquals("2026-12-22 22:00Z", request.url.parameters["departure"])
+            respond("""{"status":"Expected","arrivalLocal":"2026-12-23 01:45+01:00"}""",
+                headers = headersOf(HttpHeaders.ContentType, "application/json"))
+        })
+        try {
+            val result = KtorAirportDirectoryApi(client, "https://api.example.test")
+                .boardRadar("BCN", "WAW", "LO9001", "2026-12-22 22:00Z")
+            assertEquals("airport.board_expected", boardStatusKey(result.status))
+            assertEquals("01:45", boardTime(result.arrivalLocal))
+        } finally {
+            client.close()
+        }
+    }
+
+    @Test
+    fun `radar never presents stale missing invalid or future measurements as live`() {
+        val point = BoardRadarDto(latitude = 52.0, longitude = 21.0, observedAt = "2026-12-22T10:00:00Z")
+        val now = Instant.parse("2026-12-22T10:05:00Z")
+        assertEquals(PositionSource.LIVE_OBSERVED, point.positionSourceAt(now))
+        assertEquals(PositionSource.LAST_KNOWN, point.positionSourceAt(Instant.parse("2026-12-22T10:05:01Z")))
+        assertEquals(PositionSource.UNAVAILABLE, point.copy(observedAt = null).positionSourceAt(now))
+        assertEquals(PositionSource.UNAVAILABLE, point.copy(latitude = 91.0).positionSourceAt(now))
+        assertEquals(PositionSource.UNAVAILABLE, point.copy(observedAt = "2026-12-23T00:00:00Z").positionSourceAt(now))
+    }
+
     @Test
     fun `searchDirectory sends query, limit and Accept-Language and decodes IATA-less airports`() = runBlocking {
         var path = ""

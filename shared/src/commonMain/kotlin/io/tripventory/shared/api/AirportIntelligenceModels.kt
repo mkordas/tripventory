@@ -92,7 +92,10 @@ data class AirportBoardFlightDto(
     val gate: String? = null,
     val status: String? = null,
     val delayMinutes: Int? = null,
-    val isCodeshare: Boolean = false
+    val isCodeshare: Boolean = false,
+    val scheduledDepartureUtc: String? = null,
+    val departureLocal: String? = null,
+    val arrivalLocal: String? = null
 )
 
 @Serializable
@@ -173,4 +176,27 @@ data class LostToTimeShelfDto(
     val items: List<LostToTimeContactDto> = emptyList(),
     /** Contacts beyond the bounded [items] list. */
     val remaining: Int = 0
+)
+
+/** Read-only snapshot. An unmatched leg can still show its airport pair. */
+@Serializable
+data class BoardRadarDto(
+    val origin: FlightJourneyAirportDto? = null,
+    val destination: FlightJourneyAirportDto? = null,
+    val refreshedAt: String? = null,
+    val status: String? = null,
+    val departureLocal: String? = null,
+    val arrivalLocal: String? = null,
+    val departureGate: String? = null,
+    val arrivalGate: String? = null,
+    val aircraft: String? = null,
+    val diversion: String? = null,
+    val actualDestination: FlightJourneyAirportDto? = null,
+    val observedAt: String? = null,
+    val latitude: Double? = null,
+    val longitude: Double? = null,
+    val heading: Double? = null,
+    val altitudeMeters: Int? = null,
+    val speedKmh: Int? = null,
+    val automaticRefresh: Boolean = false
 )

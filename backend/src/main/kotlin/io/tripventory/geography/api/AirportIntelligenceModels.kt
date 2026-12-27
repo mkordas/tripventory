@@ -100,7 +100,10 @@ data class AirportBoardFlightResponse(
     val gate: String?,
     val status: String?,
     val delayMinutes: Int?,
-    val isCodeshare: Boolean = false
+    val isCodeshare: Boolean = false,
+    val scheduledDepartureUtc: String? = null,
+    val departureLocal: String? = null,
+    val arrivalLocal: String? = null
 )
 
 data class AirportDelayIndexResponse(

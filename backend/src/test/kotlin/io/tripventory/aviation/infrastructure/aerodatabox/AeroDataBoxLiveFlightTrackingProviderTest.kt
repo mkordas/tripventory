@@ -36,6 +36,27 @@ class AeroDataBoxLiveFlightTrackingProviderTest {
     )
 
     @Test
+    fun `board lookup returns revised local time and timestamped position for the selected leg`() {
+        val builder = RestClient.builder().baseUrl("https://api.example.test")
+        val server = MockRestServiceServer.bindTo(builder).build()
+        server.expect(method(HttpMethod.GET)).andRespond(withSuccess(
+            """[{"number":"AY 1654","status":"EnRoute",
+                "departure":{"airport":{"iata":"BCN"},"scheduledTime":{"utc":"2026-12-22 10:00Z"},"gate":"G8"},
+                "arrival":{"airport":{"iata":"HEL"},"revisedTime":{"local":"2026-12-22 16:15+02:00"}},
+                "location":{"lat":48.85,"lon":8.12,"reportedAtUtc":"2026-12-22T12:00:00Z"}}]""",
+            MediaType.APPLICATION_JSON
+        ))
+        val provider = AeroDataBoxLiveFlightTrackingProvider(fakeAeroDataBoxClient(builder.build()))
+        val radar = assertNotNull(provider.boardRadar(context.key, context.departureLocalDate))
+        assertEquals("G8", radar.departureGate)
+        assertEquals("2026-12-22 16:15+02:00", radar.arrivalLocal)
+        assertEquals("2026-12-22T12:00:00Z", radar.observedAt)
+        assertEquals(48.85, radar.latitude)
+        assertEquals(false, radar.automaticRefresh)
+        server.verify()
+    }
+
+    @Test
     fun `parses live aircraft position, telemetry, registration and revised arrival`() {
         val builder = RestClient.builder().baseUrl("https://api.aerodatabox.com")
         val server = MockRestServiceServer.bindTo(builder).build()

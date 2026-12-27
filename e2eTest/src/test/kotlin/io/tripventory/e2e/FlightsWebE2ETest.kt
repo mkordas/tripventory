@@ -2400,8 +2400,9 @@ class FlightsWebE2ETest : WebE2ESupport() {
             profile.add("flightBoard", JsonParser.parseString(
                 """{
                     "sourceCode":"Demo","refreshedAt":"2025-03-12T08:00:00Z",
-                    "departures":[{"flightNumber":"LO9001","direction":"DEPARTURE","otherAirportCode":"FRA","otherAirportName":"Frankfurt Airport","scheduledTimeLocal":"2025-03-12T09:00:00"}],
-                    "arrivals":[{"flightNumber":"LO9002","direction":"ARRIVAL","otherAirportCode":"CDG","scheduledTimeLocal":"2025-03-12T10:00:00"}]
+                    "delayIndex":{"level":"HIGH","disruptedPercentage":50,"disruptedFlights":1,"totalFlights":2,"averageDelayMinutes":25,"methodology":"Provider copy"},
+                    "departures":[{"flightNumber":"LO9001","status":"Delayed","delayMinutes":25,"estimatedTimeLocal":"2025-03-12T09:25:00","direction":"DEPARTURE","otherAirportCode":"FRA","otherAirportName":"Frankfurt Airport","scheduledTimeLocal":"2025-03-12T09:00:00"}],
+                    "arrivals":[{"flightNumber":"LO9002","status":"Expected","direction":"ARRIVAL","otherAirportCode":"CDG","scheduledTimeLocal":"2025-03-12T10:00:00"}]
                 }""".trimIndent(),
             ))
             route.fulfill(Route.FulfillOptions()
@@ -2424,22 +2425,43 @@ class FlightsWebE2ETest : WebE2ESupport() {
         page.locator("#airport-result-KRK").clickComposeInMainList()
 
         val board = page.locator("#airport-board-toggle")
-        val departure = page.getByText("LO9001", Page.GetByTextOptions().setExact(true))
-        val arrival = page.getByText("LO9002", Page.GetByTextOptions().setExact(true))
-        val arrivals = page.getByText("Arrivals", Page.GetByTextOptions().setExact(true))
+        val row = page.locator("#airport-board-flight-0")
+        val departure = row.filter(Locator.FilterOptions().setHasText("LO9001"))
+        val arrival = row.filter(Locator.FilterOptions().setHasText("LO9002"))
+        val arrivals = page.getByText("Arrivals")
         revealBelow(board, frame = false)
         assertThat(board).isVisible()
         assertThat(arrivals).hasCount(0)
 
         board.clickComposeInMainList()
         assertThat(departure).isVisible()
-        assertThat(page.getByText("Frankfurt Airport", Page.GetByTextOptions().setExact(true))).isVisible()
-        assertThat(page.getByText("FRA", Page.GetByTextOptions().setExact(true))).hasCount(1)
+        assertThat(departure).containsText("Frankfurt Airport")
+        assertThat(departure).containsText("FRA")
+        assertThat(departure).containsText("+25 min")
         assertThat(arrival).hasCount(0)
+        val info = page.locator("#airport-board-info")
+        assertThat(page.locator("#airport-board-method")).hasCount(0)
+        info.clickComposeInMainList()
+        assertThat(page.locator("#airport-board-method")).containsText("15 minutes")
+        info.clickComposeInMainList()
+        fun inspectFlight(origin: String, destination: String, number: String) {
+            val result = page.waitForResponse({
+                it.request().method() == "GET" && it.url().contains("/api/v1/airports/board/radar?") &&
+                    it.url().contains("origin=$origin") && it.url().contains("destination=$destination") &&
+                    it.url().contains("number=$number")
+            }, { page.locator("#airport-board-flight-0").clickComposeInMainList() })
+            assertTrue(result.ok(), "Flight radar should resolve both airports")
+            assertThat(page.locator("#airport-board-radar")).isVisible()
+            assertThat(page.locator("#flight-journey-map")).isVisible()
+            page.locator("#airport-radar-close").clickCompose(requireWholeBounds = true)
+            assertThat(page.locator("#airport-board-radar")).hasCount(0)
+        }
+        inspectFlight("KRK", "FRA", "LO9001")
         arrivals.clickComposeInMainList()
         assertThat(arrival).isVisible()
-        assertThat(page.getByText("CDG", Page.GetByTextOptions().setExact(true))).hasCount(1)
+        assertThat(arrival).containsText("CDG")
         assertThat(departure).hasCount(0)
+        inspectFlight("CDG", "KRK", "LO9002")
         if (evidenceRequested("airport-board-wide")) {
             arrival.scrollComposeInMainList()
             captureEvidence("airport-board-wide", stable = true)

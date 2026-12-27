@@ -122,6 +122,13 @@ class AeroDataBoxConfiguration {
         }
 
     @Bean
+    @ConditionalOnProperty(prefix = "tripventory.flight.aerodatabox", name = ["journey-only"], havingValue = "false", matchIfMissing = true)
+    fun boardRadarProvider(client: AeroDataBoxClient, properties: AeroDataBoxProperties): io.tripventory.aviation.application.BoardRadarProvider {
+        val radar = AeroDataBoxLiveFlightTrackingProvider(client, properties.journeyAutomaticRefresh)
+        return io.tripventory.aviation.application.BoardRadarProvider(radar::boardRadar)
+    }
+
+    @Bean
     fun aeroDataBoxAirportFlightBoardProvider(client: AeroDataBoxClient): AirportFlightBoardProvider =
         AeroDataBoxAirportFlightBoardProvider(client)
 

@@ -11,6 +11,7 @@ import io.ktor.client.request.parameter
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.HttpHeaders
 import io.ktor.serialization.kotlinx.json.json
+import io.tripventory.shared.api.BoardRadarDto
 import io.tripventory.shared.api.AirportConnectionFlightsPageDto
 import io.tripventory.shared.api.AirportConnectionsDto
 import io.tripventory.shared.api.AirportDirectoryItemDto
@@ -21,6 +22,7 @@ import kotlinx.serialization.json.Json
 interface AirportDirectoryApi {
     suspend fun searchDirectory(query: String, limit: Int = 15): List<AirportDirectoryItemDto>
     suspend fun airportProfile(identifier: String): AirportProfileDto
+    suspend fun boardRadar(origin: String, destination: String, number: String, departure: String?): BoardRadarDto? = null
     /** TV-358: the signed-in user's own top direct connections at one airport; throws offline so the caller falls back to its cache. */
     suspend fun airportConnections(airportId: String): AirportConnectionsDto =
         throw UnsupportedOperationException("Airport connections are not supported by this AirportDirectoryApi")
@@ -47,6 +49,16 @@ class KtorAirportDirectoryApi(
 
     override suspend fun airportProfile(identifier: String): AirportProfileDto = call { token ->
         http.get("$baseUrl/api/v1/airports/$identifier") { auth(token) }.body()
+    }
+
+    override suspend fun boardRadar(origin: String, destination: String, number: String, departure: String?): BoardRadarDto = call { token ->
+        http.get("$baseUrl/api/v1/airports/board/radar") {
+            auth(token)
+            parameter("origin", origin)
+            parameter("destination", destination)
+            parameter("number", number)
+            departure?.let { parameter("departure", it) }
+        }.body()
     }
 
     override suspend fun airportConnections(airportId: String): AirportConnectionsDto = call { token ->

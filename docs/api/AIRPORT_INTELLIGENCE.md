@@ -35,3 +35,11 @@ The weather and board fields are nullable. Missing provider configuration, stati
 ## Collector facets (`TV-220`, no API change yet)
 
 `airport_detail` now stores nullable Collector inputs: `scheduled_service`, `elevation_meters`, `shortest_commercial_runway_meters` (longest open runway), `unusual_surface_code`, `within_150km_major_hub`, `special_approach_code`, `vaulted_historic_tier`/`vaulted_source`. They are not exposed on any DTO until AirportRarity v2 and the TVAP3 snapshot (`TV-221`). `NULL` means unknown.
+
+## Board flight details
+
+`GET /api/v1/airports/board/radar?origin=KRK&destination=FRA&number=LO9001&departure=2026-12-22T10%3A00%3A00Z`
+
+Use the origin and destination IATA codes in flight order for both tabs. Send the normalized flight number and the board row’s optional `scheduledDepartureUtc`, including for arrivals. The server determines the local date at the origin and uses the existing AeroDataBox quota and unique leg matching rules. No saved flight or passenger record is created.
+
+The response can contain airport coordinates alone. Missing or out-of-window departure times, an unavailable provider or an ambiguous match leave `refreshedAt` unset. A matched response can include revised local times, gates, status, aircraft registration, diversion and telemetry. A position requires valid coordinates and a measurement timestamp (`observedAt`). The client distinguishes measurements older than five minutes from live positions. Automatic refresh requires the provider’s `automaticRefresh` flag and an active foreground follow view. The endpoint sends `Cache-Control: no-store`.
