@@ -4,10 +4,13 @@
     ["mappa-visits-phone", "mobile"],
     ["mappa-country-phone", "mobile"],
     ["mappa-days-phone", "mobile"],
+    ["mappa-bubbles-phone", "mobile"],
+    ["mappa-globe-phone", "mobile"],
     ["mappa-entry-wide", "desktop"],
     ["mappa-visits-wide", "desktop"],
     ["mappa-discoveries-wide", "desktop"],
     ["mappa-zoom-wide", "desktop"],
+    ["mappa-globe-wide", "desktop"],
     ["mappa-empty-phone", "mobile"]
   ],
   "paths": [

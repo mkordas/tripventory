@@ -1,6 +1,8 @@
 package io.tripventory.compose.mappamundi
 
 import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -10,31 +12,24 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.lerp
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.*
-import androidx.compose.ui.text.drawText
-import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.*
 import io.tripventory.compose.common.rememberReducedMotion
-import io.tripventory.shared.domain.CountryRarity
 import io.tripventory.shared.domain.TravelContinent
-import kotlin.math.hypot
 import kotlin.math.roundToInt
 
 @Composable
@@ -51,6 +46,9 @@ internal fun continentColors(): Map<String, Color> {
     )
 }
 
+private const val WORLD_FIT = 0.94f
+
+/** Zoom 1 fits the whole world. On a tall canvas the resting view closes in on the travelled [frame]. */
 internal class MappaCamera {
     var zoom by mutableFloatStateOf(1f)
         private set
@@ -58,38 +56,58 @@ internal class MappaCamera {
         private set
     var size by mutableStateOf(IntSize.Zero)
         private set
+    private var frame: Rect? = null
 
     fun resize(value: IntSize) {
         size = value
         reset()
     }
 
+    fun frame(value: Rect?) {
+        if (value == frame) return
+        frame = value
+        reset()
+    }
+
     fun reset() {
-        pan = Offset.Zero
+        val target = frame
         zoom = 1f
+        pan = Offset.Zero
+        if (target == null || size.width == 0 || size.height == 0) return
+        // Use spare height only: never crop the world vertically or push a circle outside.
+        val home = minOf(size.height / base, size.width / (target.width * base * WORLD_FIT))
+        if (home <= 1f) return
+        zoom = home
+        pan = clamp(Offset((1f - target.center.x) * scale, 0f), home)
     }
 
     fun move(factor: Float, focus: Offset = center, delta: Offset = Offset.Zero) {
         val next = (zoom * factor).coerceIn(1f, 16f)
         val change = next / zoom
         val shift = (focus - center) * (1f - change) + pan * change + delta
-        val limit = center * (next - 1f)
-        pan = Offset(shift.x.coerceIn(-limit.x, limit.x), shift.y.coerceIn(-limit.y, limit.y))
+        pan = clamp(shift, next)
         zoom = next
     }
 
+    private fun clamp(value: Offset, zoom: Float): Offset {
+        val x = (base * zoom - center.x).coerceAtLeast(0f)
+        val y = (base * zoom / 2f - center.y).coerceAtLeast(0f)
+        return Offset(value.x.coerceIn(-x, x), value.y.coerceIn(-y, y))
+    }
+
+    private val base get() = minOf(size.width / 2f, size.height.toFloat())
     private val center get() = Offset(size.width / 2f, size.height / 2f)
-    val scale get() = minOf(size.width / 2f, size.height.toFloat()) * 0.94f * zoom
+    val scale get() = base * WORLD_FIT * zoom
     val origin get() = center + pan - Offset(1f, 0.5f) * scale
     fun project(point: Offset) = origin + point * scale
 }
 
 @Composable
-internal fun MappaZoom(camera: MappaCamera) {
+internal fun MappaZoom(zoom: (Float) -> Unit, fit: () -> Unit) {
     val strings = LocalUiStrings.current
-    AtlasButton(TripventoryIcons.Remove, strings.text(UiTextWorld.COUNTRY_MAP_ZOOM_OUT), "mappa-out") { camera.move(0.7f) }
-    AtlasButton(TripventoryIcons.CenterFocusStrong, strings.text(UiTextWorld.COUNTRY_MAP_ZOOM_RESET), "mappa-fit", camera::reset)
-    AtlasButton(Icons.Default.Add, strings.text(UiTextWorld.COUNTRY_MAP_ZOOM_IN), "mappa-in") { camera.move(1.45f) }
+    AtlasButton(TripventoryIcons.Remove, strings.text(UiTextWorld.COUNTRY_MAP_ZOOM_OUT), "mappa-out") { zoom(0.7f) }
+    AtlasButton(TripventoryIcons.CenterFocusStrong, strings.text(UiTextWorld.COUNTRY_MAP_ZOOM_RESET), "mappa-fit", fit)
+    AtlasButton(Icons.Default.Add, strings.text(UiTextWorld.COUNTRY_MAP_ZOOM_IN), "mappa-in") { zoom(1.45f) }
 }
 
 // Opt-in local test probe. Keep draw history outside Compose snapshot state so
@@ -107,50 +125,71 @@ private class MappaDrawHistory {
     }
 }
 
+/**
+ * Where one country is drawn right now. [lift] is 0 for its true outline on the map and 1 for its own place;
+ * [bubble] is 0 for a floating outline and 1 for a circle.
+ */
+internal class MappaPose(val center: Offset, val radius: Float, val lift: Float, val bubble: Float)
+
+/** One transition between two layouts: the opening, where countries break away from the real map, or a later change. */
+internal class MappaMorph(val marks: List<MappaMark>, private val from: Map<String, MappaPose>, still: Boolean) {
+    val opening = from.isEmpty()
+    val progress = Animatable(if (still || marks.isEmpty()) 1f else 0f)
+    private val wave = if (opening) 0.9f else 0.2f
+    // A west to east wave lets the eye follow countries as they detach.
+    private val turn = marks.sortedWith(compareBy({ it.start.x }, { it.country.key }))
+        .mapIndexed { i, mark -> mark.country.key to i.toFloat() / maxOf(1, marks.size - 1) }.toMap()
+
+    fun pose(mark: MappaMark): MappaPose {
+        val own = (progress.value * (1 + wave) - wave * turn.getValue(mark.country.key)).coerceIn(0f, 1f)
+        val t = FastOutSlowInEasing.transform(own)
+        val bubble = if (mark.bubble) 1f else 0f
+        val old = from[mark.country.key] ?: MappaPose(mark.start, 0f, 0f, bubble)
+        fun mix(a: Float, b: Float) = a + (b - a) * t
+        return MappaPose(lerp(old.center, mark.center, t), mix(old.radius, mark.radius), mix(old.lift, 1f), mix(old.bubble, bubble))
+    }
+}
+
+private class MorphHistory {
+    private var last: MappaMorph? = null
+    fun next(marks: List<MappaMark>, still: Boolean): MappaMorph {
+        val from = last?.let { old -> old.marks.associate { it.country.key to old.pose(it) } }.orEmpty()
+        return MappaMorph(marks, from, still).also { last = it }
+    }
+}
+
 @Composable
 internal fun MappaMundiCanvas(
     world: MappaWorld,
     marks: List<MappaMark>,
     labels: Map<String, String>,
+    values: Map<String, String>,
     showDots: Boolean,
     selected: String?,
     camera: MappaCamera,
+    aspect: Float,
     onSelect: (String) -> Unit,
 ) {
     val drawHistory = remember(camera) {
         if (platformMappaDrawProbeEnabled()) MappaDrawHistory() else null
     }
-    val land = remember(world) {
-        Path().apply {
-            for (outline in world.outlines) {
-                moveTo(outline[0], outline[1])
-                for (i in 2 until outline.size step 2) lineTo(outline[i], outline[i + 1])
-                close()
-            }
-        }
-    }
     val reduced = rememberReducedMotion() || platformPrefersReducedMotion()
-    val progress = remember(world) { Animatable(if (reduced) 1f else 0f) }
-    LaunchedEffect(progress, reduced) {
-        if (reduced || marks.isEmpty()) progress.snapTo(1f) else progress.animateTo(1f, tween(900))
+    val history = remember(world) { MorphHistory() }
+    val morph = remember(history, marks) {
+        androidx.compose.runtime.snapshots.Snapshot.withoutReadObservation { history.next(marks, reduced) }
     }
-    val theme = MaterialTheme.colorScheme
-    val palette = continentColors()
-    val textMeasurer = rememberTextMeasurer()
-    val style = MaterialTheme.typography.titleSmall.copy(color = theme.background)
-    val names = remember(marks, textMeasurer, style) {
-        marks.map { textMeasurer.measure(it.country.name, style, softWrap = false) }
+    val progress = morph.progress
+    remember(camera, marks) { camera.also { it.frame(marks.frame()) } }
+    LaunchedEffect(morph, reduced) {
+        if (reduced) progress.snapTo(1f)
+        else if (progress.value < 1f) progress.animateTo(1f, tween(if (morph.opening) 2000 else 750, easing = LinearEasing))
     }
-    val dots = remember(marks, world) {
-        val visited = marks.mapTo(hashSetOf()) { it.country.key }
-        world.anchors.filterKeys { it !in visited }.values.map { Offset(it.x.toFloat(), it.y.toFloat()) }
-    }
-    val rings = remember(marks, theme) {
-        marks.map { CountryRarity.of(it.country.annualVisitors)?.accent() ?: theme.onSurfaceVariant }
-    }
+    val art = rememberMappaArt(world, marks, values)
+    val backdrop = remember(camera) { MappaBackdrop() }
+    val background = MaterialTheme.colorScheme.background
     val select by rememberUpdatedState(onSelect)
     val target = with(LocalDensity.current) { 24.dp.roundToPx() }
-    Box(Modifier.fillMaxWidth().aspectRatio(2f).clipToBounds().onSizeChanged(camera::resize)
+    Box(Modifier.fillMaxWidth().aspectRatio(aspect).clipToBounds().onSizeChanged(camera::resize)
         .testTag("mappa-canvas")
         .pointerInput(camera) {
             detectTransformGestures { focus, pan, zoom, _ -> camera.move(zoom, focus, pan) }
@@ -168,54 +207,38 @@ internal fun MappaMundiCanvas(
                 }
             }
         }
-        .pointerInput(camera, marks, target) {
+        .pointerInput(camera, morph, target) {
             detectTapGestures { point ->
                 // Prefer an actual hit to a neighbouring microstate's expanded touch target.
-                val hit = marks.minByOrNull {
-                    val distance = (camera.project(lerp(it.start, it.center, progress.value)) - point).getDistance()
-                    val radius = it.radius * camera.scale * progress.value
-                    when {
+                val hit = marks.map { mark ->
+                    val pose = morph.pose(mark)
+                    val distance = (camera.project(pose.center) - point).getDistance()
+                    val radius = pose.radius * camera.scale
+                    val shape = world.shapes[mark.country.key]
+                    val touched = mark.bubble || shape == null || radius <= 0f || (point - camera.project(pose.center)).let {
+                        shape.contains(it.x / radius, it.y / radius)
+                    }
+                    mark to when {
+                        !touched -> if (distance <= target) distance else Float.POSITIVE_INFINITY
                         distance <= radius -> distance - radius
                         distance <= target -> distance
                         else -> Float.POSITIVE_INFINITY
                     }
-                }
-                if (hit != null) {
-                    val distance = (camera.project(lerp(hit.start, hit.center, progress.value)) - point).getDistance()
-                    if (distance <= maxOf(target.toFloat(), hit.radius * camera.scale * progress.value)) select(hit.country.key)
-                }
+                }.minByOrNull { it.second }
+                if (hit != null && hit.second.isFinite()) select(hit.first.country.key)
             }
         }) {
         Canvas(Modifier.matchParentSize()) {
-            val t = progress.value
             val unit = camera.scale
             val origin = camera.origin
-            withTransform({
-                translate(origin.x, origin.y)
-                scale(unit, unit, pivot = Offset.Zero)
-            }) {
-                drawPath(land, theme.primary.copy(alpha = 0.08f + (1f - t) * 0.44f))
-            }
-            if (showDots) dots.forEach { drawCircle(theme.onSurface.copy(alpha = 0.46f), 1.dp.toPx(), origin + it * unit) }
-            marks.forEachIndexed { index, mark ->
-                val center = origin + lerp(mark.start, mark.center, t) * unit
-                val radius = mark.radius * unit * t
-                val ring = rings[index]
-                val fill = palette[mark.country.mappa?.continent] ?: theme.secondary
-                if (mark.radius == 0f) {
-                    drawCircle(ring, 3.dp.toPx(), center, style = Stroke(1.5.dp.toPx()))
-                } else if (radius > 0f) {
-                    val stroke = minOf(3.dp.toPx(), radius * 0.14f)
-                    drawCircle(fill, radius, center)
-                    drawCircle(theme.background, radius - stroke * 0.65f, center, style = Stroke(stroke * 1.3f))
-                    drawCircle(ring, radius - stroke * 0.4f, center, style = Stroke(stroke * 0.8f))
-                    val name = names[index]
-                    if (hypot(name.size.width.toFloat(), name.size.height.toFloat()) < (radius - stroke * 2) * 1.84f) {
-                        drawText(name, topLeft = center - Offset(name.size.width / 2f, name.size.height / 2f))
-                    }
-                }
-                if (selected == mark.country.key) {
-                    drawCircle(theme.onSurface, radius + 4.dp.toPx(), center, style = Stroke(1.5.dp.toPx()))
+            val poses = marks.map(morph::pose)
+            val key = if (progress.value == 1f) listOf(art, size, unit, showDots, selected) else null
+            val calm = if (marks.firstOrNull()?.bubble != false) 0f
+                else poses.fold(0f) { sum, pose -> sum + pose.lift } / poses.size
+            backdrop.draw(this, key, origin, background) { at ->
+                with(art) {
+                    drawWorld(at, unit, calm, showDots)
+                    drawMarks(marks, poses, selected, at, unit)
                 }
             }
             if (drawHistory?.changed(origin, unit) == true) platformRecordMappaMovingDraw()

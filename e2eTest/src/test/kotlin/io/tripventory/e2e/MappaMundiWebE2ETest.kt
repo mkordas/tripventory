@@ -75,6 +75,16 @@ class MappaMundiWebE2ETest : WebE2ESupport() {
         page.locator("#mappa-circle-ITA[aria-label^='Italy, 3 days, ']").waitFor()
         visible("mappa-canvas", 96.0)
         captureEvidence("mappa-days-phone", stable = true)
+        page.locator("#mappa-mode-bubbles").tapComposeInMainList()
+        page.locator("#mappa-circle-ITA[aria-label^='Italy, 3 days, ']").waitFor()
+        visible("mappa-canvas", 96.0)
+        captureEvidence("mappa-bubbles-phone", stable = true)
+        page.locator("#mappa-mode-globe").tapComposeInMainList()
+        // Reduced motion shows the finished globe, turned to the country with the highest total.
+        page.locator("#mappa-circle-ITA[aria-label^='Italy, 3 days, ']").waitFor()
+        assertEquals(0, page.locator("#mappa-spin").count())
+        visible("mappa-canvas", 96.0)
+        captureEvidence("mappa-globe-phone", stable = true)
         page.locator("#mappa-back").tapComposeInMainList()
         page.waitForCondition { page.url().endsWith("#/overview") }
     }
@@ -283,6 +293,13 @@ class MappaMundiWebE2ETest : WebE2ESupport() {
         // Wait for the same exact pixels; do not mask differences or relax equality.
         page.waitForCondition { start.contentEquals(page.screenshot(interior)) }
         assertTrue(start.contentEquals(page.screenshot(interior)), "Fit restores the original map")
+        page.locator("#mappa-mode-globe").clickCompose()
+        page.locator("#mappa-year").waitFor()
+        page.locator("#mappa-spin").clickCompose()
+        page.mouse().move(x, y)
+        // The button's tooltip may still be closing; a turning globe would never give two equal frames.
+        page.waitForCondition { page.screenshot(interior).also { frames() }.contentEquals(page.screenshot(interior)) }
+        captureEvidence("mappa-globe-wide")
         assertEquals(1, reads.size, "The atlas hands off its existing footprint; actual GET queries: $reads")
         assertEquals(listOf(200), responses, "The handoff does not need another backend response")
     }

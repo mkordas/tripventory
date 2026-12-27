@@ -1,5 +1,7 @@
 package io.tripventory.compose.mappamundi
 
+import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -8,11 +10,19 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.selection.DisableSelection
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.DrawScope
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
@@ -20,6 +30,7 @@ import androidx.compose.ui.semantics.*
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.*
+import io.tripventory.compose.explore.Segments
 import io.tripventory.compose.explore.ledgerPluralKey
 import io.tripventory.compose.map.WorldMapData
 import io.tripventory.shared.api.CountryProgressDto
@@ -27,6 +38,7 @@ import io.tripventory.shared.api.OverviewStatsCountryDto
 import io.tripventory.shared.api.OverviewStatsDto
 import io.tripventory.shared.domain.AppRoute
 import io.tripventory.shared.domain.CountryRarity
+import io.tripventory.shared.domain.TravelContinent
 import io.tripventory.shared.mappamundi.MappaMeasure
 import io.tripventory.shared.mappamundi.offersDays
 import io.tripventory.shared.offline.OfflineReadCache
@@ -34,6 +46,9 @@ import io.tripventory.shared.offline.PendingMutation
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.sin
 
 /** Compose's route source must never survive a change of identity or language. */
 internal class MappaOwnerKey(
@@ -109,13 +124,58 @@ internal fun MappaEntry(enabled: Boolean = true, open: () -> Unit) {
     val focus = LocalFocusManager.current
     val strings = LocalUiStrings.current
     val loading = strings.text(UiText.STATE_LOADING)
-    TextButton(onClick = { focus.clearFocus(force = true); open() }, enabled = enabled,
-        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("overview-mappa")
+    val theme = MaterialTheme.colorScheme
+    Surface(onClick = { focus.clearFocus(force = true); open() }, enabled = enabled,
+        shape = MaterialTheme.shapes.large, color = theme.primary.copy(alpha = 0.10f), contentColor = theme.onSurface,
+        border = BorderStroke(1.dp, theme.primary.copy(alpha = 0.28f)),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp).testTag("overview-mappa")
             .then(if (enabled) Modifier else Modifier.semantics { stateDescription = loading })) {
-        if (enabled) Icon(TripventoryIcons.Public, null, Modifier.size(20.dp))
-        else CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
-        Spacer(Modifier.width(8.dp))
-        Text(strings.text("mappa.open"), style = MaterialTheme.typography.titleSmall)
+        Row(Modifier.heightIn(min = 64.dp).padding(horizontal = 12.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            MappaEmblem(Modifier.size(56.dp, 44.dp))
+            Column(Modifier.weight(1f)) {
+                Text(strings.text("mappa.open"), style = MaterialTheme.typography.titleSmall)
+                Text(strings.text("mappa.caption"), style = MaterialTheme.typography.bodySmall, color = theme.onSurfaceVariant)
+            }
+            if (enabled) Icon(Icons.AutoMirrored.Filled.ArrowForward, null, Modifier.size(20.dp), tint = theme.primary)
+            else CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+        }
+    }
+}
+
+/** Abstract drifting islands in continent colours; they show no real place or total. */
+@Composable
+private fun MappaEmblem(modifier: Modifier) {
+    val palette = continentColors()
+    val deep = MaterialTheme.colorScheme.background
+    val inks = remember(palette, deep) {
+        listOf(TravelContinent.EU, TravelContinent.AS, TravelContinent.NA, TravelContinent.SA)
+            .map { MappaInk(palette.getValue(it.name), deep) }
+    }
+    val island = remember {
+        Path().apply {
+            val reach = floatArrayOf(1f, 0.74f, 0.95f, 0.70f, 0.98f, 0.82f, 0.66f, 0.92f)
+            val points = reach.mapIndexed { i, r -> Offset(r * cos(i * PI.toFloat() / 4), r * sin(i * PI.toFloat() / 4)) }
+            fun middle(i: Int) = (points[i % 8] + points[(i + 1) % 8]) / 2f
+            moveTo(middle(0).x, middle(0).y)
+            for (i in 1..8) quadraticTo(points[i % 8].x, points[i % 8].y, middle(i).x, middle(i).y)
+            close()
+        }
+    }
+    val spots = listOf(Triple(0.46f, 0.50f, 0.40f), Triple(0.85f, 0.32f, 0.25f), Triple(0.12f, 0.26f, 0.20f), Triple(0.17f, 0.78f, 0.18f))
+    Canvas(modifier) {
+        spots.forEachIndexed { i, (x, y, r) ->
+            fun at(drop: Float, block: DrawScope.() -> Unit) = withTransform({
+                translate(size.width * x, size.height * y + drop)
+                rotate(70f * i, pivot = Offset.Zero)
+                scale(size.height * r, size.height * r, pivot = Offset.Zero)
+            }) { block() }
+            at(3.dp.toPx()) { drawPath(island, inks[i].side) }
+            at(0f) {
+                drawPath(island, inks[i].body)
+                drawPath(island, inks[i].edge, style = Stroke(0.05f))
+            }
+        }
     }
 }
 
@@ -194,6 +254,9 @@ internal fun MappaMundiScreen(source: MappaSource, refreshKey: Any?, api: Travel
     }
 }
 
+/** Three views of the same totals. Every one works with every measure. */
+internal enum class MappaMode(val id: String) { ATLAS("atlas"), BUBBLES("bubbles"), GLOBE("globe") }
+
 internal fun UiStrings.measureText(measure: MappaMeasure, value: Int): String {
     val prefix = "mappa." + measure.name.lowercase()
     val key = ledgerPluralKey(value, language.code, "$prefix.one", "$prefix.few", "$prefix.many")
@@ -202,7 +265,7 @@ internal fun UiStrings.measureText(measure: MappaMeasure, value: Int): String {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun MappaContent(countries: List<OverviewStatsCountryDto>, world: MappaWorld) {
+internal fun MappaContent(countries: List<OverviewStatsCountryDto>, world: MappaWorld, initial: MappaMode = MappaMode.ATLAS) {
     val strings = LocalUiStrings.current
     val theme = MaterialTheme.colorScheme
     val focus = LocalFocusManager.current
@@ -210,11 +273,16 @@ private fun MappaContent(countries: List<OverviewStatsCountryDto>, world: MappaW
         val days = offersDays(countries.mapNotNull { it.mappa })
         MappaMeasure.entries.filter { it != MappaMeasure.DAYS || days }
     }
+    var mode by remember { mutableStateOf(initial) }
     var measure by remember { mutableStateOf(MappaMeasure.VISITS) }
+    var measureChosen by remember { mutableStateOf(false) }
     var showDots by remember { mutableStateOf(true) }
     var selected by remember { mutableStateOf<String?>(null) }
-    val marks = remember(world, countries, measure) { world.marks(countries, measure) }
+    val marks = remember(world, countries, measure, mode) {
+        if (mode == MappaMode.ATLAS) world.floating(countries, measure) else world.marks(countries, measure)
+    }
     val camera = remember(world) { MappaCamera() }
+    val orbit = remember(world) { GlobeOrbit() }
     val values = remember(countries, measure, strings) {
         countries.associate { it.key to strings.measureText(measure, measure.value(requireNotNull(it.mappa))) }
     }
@@ -234,19 +302,23 @@ private fun MappaContent(countries: List<OverviewStatsCountryDto>, world: MappaW
         val wide = maxWidth.value / LocalDensity.current.fontScale >= 860f
         val map: @Composable () -> Unit = {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (countries.isNotEmpty()) FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    measures.forEach { option ->
-                        val tag = "mappa-" + option.name.lowercase()
-                        FilterChip(
-                            selected = measure == option, onClick = { measure = option; camera.reset() },
-                            label = { Text(strings.text("mappa." + option.name.lowercase())) },
-                            modifier = Modifier.heightIn(min = 48.dp).testTag(tag)
-                        )
-                    }
+                if (countries.isNotEmpty()) Segments(
+                    MappaMode.entries.map { it.id to strings.text("mappa.mode_" + it.id) }, mode.id, "mappa-mode"
+                ) { id ->
+                    mode = MappaMode.entries.first { it.id == id }
+                    camera.reset()
+                    // Height reads best as time spent; an explicit choice of measure always wins.
+                    if (mode == MappaMode.GLOBE && !measureChosen && MappaMeasure.DAYS in measures) measure = MappaMeasure.DAYS
                 }
-                Surface(shape = MaterialTheme.shapes.large, color = theme.surfaceContainerLow) {
+                Surface(shape = MaterialTheme.shapes.extraLarge, color = theme.background,
+                    border = BorderStroke(1.dp, theme.outlineVariant.copy(alpha = 0.6f))) {
                     Column {
-                        MappaMundiCanvas(world, marks, labels, showDots, selected, camera, choose)
+                        if (countries.isNotEmpty()) Text(strings.text("mappa.view_" + mode.id), style = MaterialTheme.typography.titleSmall,
+                            modifier = Modifier.padding(start = 18.dp, end = 18.dp, top = 12.dp, bottom = 8.dp).testTag("mappa-view"))
+                        // A taller canvas than the 2:1 world lets the resting view close in on the travelled part.
+                        val aspect = if (countries.isEmpty()) 2f else if (wide) 1.5f else if (mode == MappaMode.GLOBE) 1.1f else 1.35f
+                        if (mode == MappaMode.GLOBE) MappaGlobe(world, marks, measure, labels, values, showDots, selected, orbit, aspect, choose)
+                        else MappaMundiCanvas(world, marks, labels, values, showDots, selected, camera, aspect, choose)
                         FlowRow(Modifier.fillMaxWidth().padding(horizontal = 8.dp),
                             horizontalArrangement = Arrangement.SpaceBetween, itemVerticalAlignment = Alignment.CenterVertically) {
                             Row(Modifier.heightIn(min = 48.dp).toggleable(showDots, role = Role.Checkbox) { showDots = it }
@@ -254,21 +326,27 @@ private fun MappaContent(countries: List<OverviewStatsCountryDto>, world: MappaW
                                 Checkbox(showDots, onCheckedChange = null, modifier = Modifier.padding(8.dp))
                                 Text(strings.text(UiTextWorld.COUNTRY_MAP_LEGEND_UNVISITED), style = MaterialTheme.typography.labelLarge)
                             }
-                            Row { MappaZoom(camera) }
+                            Row {
+                                if (mode == MappaMode.GLOBE) MappaZoom(orbit::zoomBy, orbit::reset)
+                                else MappaZoom({ camera.move(it) }, camera::reset)
+                            }
                         }
                     }
                 }
-                if (countries.isEmpty()) Text(strings.text("mappa.empty"), Modifier.testTag("mappa-empty"))
-                else if (marks.none { it.radius > 0f }) Text(strings.text("mappa.no_values"))
-                FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    countries.mapNotNull { it.mappa?.continent }.distinct().sorted().forEach { code ->
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Box(Modifier.size(10.dp).background(palette[code] ?: theme.secondary, CircleShape))
-                            Text(strings.text("explore.continent_" + code.lowercase()), style = MaterialTheme.typography.labelMedium,
-                                color = theme.onSurfaceVariant)
-                        }
+                if (countries.isEmpty()) Surface(shape = MaterialTheme.shapes.large, color = theme.surfaceContainerLow,
+                    modifier = Modifier.fillMaxWidth()) {
+                    Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                        MappaEmblem(Modifier.size(56.dp, 44.dp))
+                        Text(strings.text("mappa.empty"), Modifier.weight(1f).testTag("mappa-empty"),
+                            style = MaterialTheme.typography.titleMedium)
                     }
-                }
+                } else if (marks.none { it.radius > 0f }) Text(strings.text("mappa.no_values"))
+                if (countries.isNotEmpty()) Segments(
+                    measures.map { it.name.lowercase() to strings.text("mappa." + it.name.lowercase()) },
+                    measure.name.lowercase(), "mappa"
+                ) { id -> measure = measures.first { it.name.lowercase() == id }; measureChosen = true; camera.reset() }
+                ContinentShares(countries, measure)
             }
         }
         val details: @Composable () -> Unit = {
@@ -281,23 +359,37 @@ private fun MappaContent(countries: List<OverviewStatsCountryDto>, world: MappaW
                         measureLine = if (year != null && measure == MappaMeasure.VISITS) strings.text("mappa.since", value, year) else value)
                 }
                 var expanded by remember { mutableStateOf(false) }
-                ranking.take(if (expanded) ranking.size else 5).forEach { item ->
-                    val active = item.key == selected
-                    Row(Modifier.fillMaxWidth().clip(MaterialTheme.shapes.medium)
-                        .background(if (active) theme.primaryContainer else theme.surfaceContainerLow)
-                        .clickable { choose(item.key) }.heightIn(min = 56.dp).padding(horizontal = 12.dp, vertical = 8.dp)
-                        .testTag("mappa-row-" + item.key).clearAndSetSemantics {
-                            contentDescription = labels.getValue(item.key)
-                            role = Role.Button
-                            this.selected = active
-                            onClick { choose(item.key); true }
-                        }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                        CountryFlag(item.toCountryItem(), Modifier.size(36.dp, 28.dp))
-                        Column(Modifier.weight(1f)) {
-                            Text(item.name, style = MaterialTheme.typography.titleSmall)
-                            Text(values.getValue(item.key), style = MaterialTheme.typography.bodySmall, color = theme.onSurfaceVariant)
+                val top = ranking.firstOrNull()?.let { measure.value(requireNotNull(it.mappa)) } ?: 0
+                Surface(shape = MaterialTheme.shapes.large, color = theme.surfaceContainerLow) {
+                    Column {
+                        ranking.take(if (expanded) ranking.size else 5).forEach { item ->
+                            val active = item.key == selected
+                            val color = palette[item.mappa?.continent] ?: theme.secondary
+                            Row(Modifier.fillMaxWidth()
+                                .background(if (active) theme.primaryContainer else Color.Transparent)
+                                .clickable { choose(item.key) }.heightIn(min = 60.dp).padding(horizontal = 14.dp, vertical = 8.dp)
+                                .testTag("mappa-row-" + item.key).clearAndSetSemantics {
+                                    contentDescription = labels.getValue(item.key)
+                                    role = Role.Button
+                                    this.selected = active
+                                    onClick { choose(item.key); true }
+                                }, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                CountryFlag(item.toCountryItem(), Modifier.size(36.dp, 28.dp))
+                                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
+                                        itemVerticalAlignment = Alignment.Bottom) {
+                                        Text(item.name, style = MaterialTheme.typography.titleSmall)
+                                        Text(values.getValue(item.key), style = MaterialTheme.typography.labelMedium, color = theme.onSurfaceVariant)
+                                    }
+                                    val share = if (top == 0) 0f else measure.value(requireNotNull(item.mappa)).toFloat() / top
+                                    Box(Modifier.fillMaxWidth().height(4.dp).clip(CircleShape).background(theme.onSurface.copy(alpha = 0.08f))) {
+                                        if (share > 0f) Box(Modifier.fillMaxWidth(share).fillMaxHeight().clip(CircleShape)
+                                            .background(Brush.horizontalGradient(listOf(color.copy(alpha = 0.55f), color))))
+                                    }
+                                }
+                                CountryRarity.of(item.annualVisitors)?.let { RarityBadge(it.tier) }
+                            }
                         }
-                        CountryRarity.of(item.annualVisitors)?.let { RarityBadge(it.tier) }
                     }
                 }
                 if (ranking.size > 5) TextButton(onClick = { expanded = !expanded }) {
@@ -307,9 +399,41 @@ private fun MappaContent(countries: List<OverviewStatsCountryDto>, world: MappaW
         }
         if (wide && countries.isNotEmpty()) {
             Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
-                Box(Modifier.weight(2f)) { map() }
+                Box(Modifier.weight(2.2f)) { map() }
                 Box(Modifier.weight(1f)) { details() }
             }
         } else Column(verticalArrangement = Arrangement.spacedBy(16.dp)) { map(); details() }
+    }
+}
+
+/** The legend doubles as each continent's share of the chosen measure. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ContinentShares(countries: List<OverviewStatsCountryDto>, measure: MappaMeasure) {
+    val strings = LocalUiStrings.current
+    val theme = MaterialTheme.colorScheme
+    val palette = continentColors()
+    val shares = remember(countries, measure) {
+        countries.mapNotNull { it.mappa }.filter { it.continent != null }.groupBy { it.continent.orEmpty() }
+            .map { (code, totals) -> code to totals.sumOf { measure.value(it).toLong() } }
+            .sortedWith(compareByDescending<Pair<String, Long>> { it.second }.thenBy { it.first })
+    }
+    if (shares.isEmpty()) return
+    Column(Modifier.padding(horizontal = 4.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        if (shares.any { it.second > 0 }) Row(Modifier.fillMaxWidth().height(8.dp).clip(CircleShape),
+            horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+            shares.filter { it.second > 0 }.forEach { (code, total) ->
+                Box(Modifier.weight(total.toFloat()).fillMaxHeight().background(palette[code] ?: theme.secondary))
+            }
+        }
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(16.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            shares.forEach { (code, _) ->
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Box(Modifier.size(10.dp).background(palette[code] ?: theme.secondary, CircleShape))
+                    Text(strings.text("explore.continent_" + code.lowercase()), style = MaterialTheme.typography.labelMedium,
+                        color = theme.onSurfaceVariant)
+                }
+            }
+        }
     }
 }

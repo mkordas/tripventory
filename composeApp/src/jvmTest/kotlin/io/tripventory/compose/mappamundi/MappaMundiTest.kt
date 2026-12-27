@@ -1,6 +1,7 @@
 package io.tripventory.compose.mappamundi
 
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.unit.IntSize
 import io.tripventory.compose.UiLanguages
 import io.tripventory.compose.UiStrings
@@ -137,6 +138,85 @@ class MappaMundiTest {
         camera.reset()
         assertEquals(Offset.Zero, camera.pan)
         assertEquals(screen, camera.project(anchor))
+    }
+
+    @Test
+    fun tallCanvasRestsOnTheTravelledPartAndStillZoomsOutToTheWorld() {
+        val camera = MappaCamera()
+        camera.resize(IntSize(400, 300))
+        val whole = camera.scale
+        val frame = Rect(0.5f, 0.1f, 1.7f, 0.8f)
+        camera.frame(frame)
+        assertTrue(camera.scale > whole)
+        assertTrue(camera.project(frame.topLeft).x >= 0f && camera.project(frame.bottomRight).x <= 400f)
+        assertTrue(camera.project(Offset.Zero).y >= 0f && camera.project(Offset(0f, 1f)).y <= 300f, "Never crop the poles")
+        val home = camera.origin
+        camera.move(0.1f)
+        assertEquals(whole, camera.scale)
+        camera.reset()
+        assertEquals(home, camera.origin)
+        camera.resize(IntSize(400, 200))
+        assertEquals(1f, camera.zoom, "A 2:1 canvas has no spare height")
+    }
+
+    @Test
+    fun countryOutlinesFillAUnitCircleAndKeepOnlyNearbyParts() = runTest {
+        val world = projectWorld(WorldMapData.ensureLoaded())
+        for ((key, shape) in world.shapes) {
+            val reach = shape.outlines.maxOf { ring -> ring.indices.step(2).maxOf { kotlin.math.hypot(ring[it], ring[it + 1]) } }
+            assertTrue(reach in 0.9f..1.01f, "$key: $reach")
+            // The way back must land on the country's real place, so the opening starts from the true map.
+            val back = shape.toWorld
+            val anchor = world.anchors.getValue(key)
+            val (u, v) = shape.outlines.first()
+            val x = anchor.x + back.xx * (u + back.mx) + back.xy * (v + back.my)
+            val y = anchor.y + back.yy * (v + back.my)
+            assertTrue(world.rings.any { ring -> ring.countryKey == key && ring.coordinates.indices.step(2).any {
+                val (px, py) = equalEarth(ring.coordinates[it].toDouble(), ring.coordinates[it + 1].toDouble())
+                kotlin.math.hypot(px - x, py - y) < 1e-4
+            } }, key)
+        }
+        assertTrue(world.shapes.getValue("JPN").outlines.size > 2)
+    }
+
+    @Test
+    fun floatingCountriesKeepProportionalAreasForAnyNumberOfCountries() = runTest {
+        val world = projectWorld(WorldMapData.ensureLoaded())
+        val countries = world.anchors.keys.filter { it.length == 3 }.sorted().mapIndexed { index, code ->
+            val n = 1 + index % 4
+            OverviewStatsCountryDto(name = code, mapKey = code, mappa = MappaMundiTotals(n, n, 0, 0, 0, null, null))
+        }
+        for (size in listOf(0, 1, 2, 60, 249)) {
+            val marks = world.floating(countries.take(size), MappaMeasure.VISITS)
+            assertEquals(size, marks.size)
+            assertEquals(marks, world.floating(countries.take(size).reversed(), MappaMeasure.VISITS))
+            val perVisit = marks.map {
+                world.shapes.getValue(it.country.key).area * it.radius * it.radius / it.country.mappa!!.visits
+            }
+            if (size > 0) assertEquals(1.0, perVisit.max() / perVisit.min(), 1e-4)
+        }
+    }
+
+    @Test
+    fun globeStoryIsChronologicalAndEndsWithEveryCountryRaised() {
+        fun mark(key: String, year: Int?) = MappaMark(OverviewStatsCountryDto(name = key, mapKey = key,
+            mappa = MappaMundiTotals(1, 1, 0, 0, 0, year, null)), Offset.Zero, Offset.Zero, 0.1f)
+        val story = GlobeStory(listOf(mark("A", null), mark("B", 2015), mark("C", 2004)))
+        assertEquals(listOf("C", "B", "A"), story.order.map { it.country.key })
+        assertEquals("C", story.current(0f)?.country?.key)
+        assertTrue(story.rise("C", 500f) > story.rise("B", 500f))
+        assertNull(story.current(story.length))
+        assertTrue(listOf("A", "B", "C").all { story.rise(it, story.length) == 1f })
+    }
+
+    @Test
+    fun globeViewPicksWhatItProjects() {
+        val view = GlobeView(lon = 12f, lat = 40f)
+        val rome = io.tripventory.compose.globe.GlobeVector.of(41.9, 12.5)
+        val back = checkNotNull(view.pick(view.x(rome), view.y(rome))).toCoordinate()
+        assertEquals(41.9, back.latitude, 0.01)
+        assertEquals(12.5, back.longitude, 0.01)
+        assertNull(view.pick(0.9f, 0.9f))
     }
 
     @Test
