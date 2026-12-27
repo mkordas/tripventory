@@ -113,20 +113,31 @@ class FlightsWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     fun `desktop Records keeps keyboard focus during the real elevation refresh`() = withFailureArtifact {
-        var held: Route? = null
+        val held = mutableListOf<Route>()
+        var releasing = false
         page.route("**/api/v1/sights/achievement-elevations") { route ->
-            if (route.request().method() == "GET" && held == null) held = route else route.resume()
+            if (route.request().method() == "GET" && !releasing) held += route else route.resume()
         }
         openPersonalElevationRecords(bottomInset = 24.0, keyboard = true, afterRecordsOpen = {
-            page.waitForCondition { held != null }
+            page.waitForCondition { held.isNotEmpty() }
             assertThat(page.locator("#record-observed-highest")).hasCount(0)
             tabTo("record-airport-north")
             assertThat(page.locator("#record-airport-north-focused")).isVisible()
-            // Release the real backend request only after the user has focused the
-            // already-rendered cached airport record. The production response is unchanged.
+            // Initial overview loading can supersede an earlier elevation GET. Hold
+            // every generation until focus, rather than releasing a newer response
+            // and then waiting for the already-cancelled first request.
+            assertThat(page.locator("#record-observed-highest")).hasCount(0)
+            assertThat(page.locator("#record-observed-lowest")).hasCount(0)
+            val pending = held.asReversed().filter { it.request().failure() == null }
+            assertTrue(pending.isNotEmpty(), "Expected an in-flight real elevation refresh after reaching the focused record")
             val response = page.waitForResponse(
                 { it.request().method() == "GET" && it.url().endsWith("/api/v1/sights/achievement-elevations") },
-                { requireNotNull(held).resume() },
+                {
+                    releasing = true
+                    // Continue the newest request first. Known cancelled reads must
+                    // not be the only release; newly requested generations proceed normally.
+                    pending.forEach { it.resume() }
+                },
             )
             assertTrue(response.ok(), "The real observed-elevation refresh must succeed")
             page.locator("#personal-records-data-settled").waitFor()
