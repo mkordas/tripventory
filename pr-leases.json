@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:1065": {
+      "owner": "dot-a1500-flight-gpu",
+      "expectedHead": "bf282dce37b6eb25636a735969e26705f5c2e74e",
+      "baseHead": "f6810e7f903db758cf60e89588e717e30bcaee89",
+      "leaseUntil": "2026-12-27T14:05:25.508Z"
+    }
+  }
 }
