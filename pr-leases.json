@@ -1,11 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:1145": {
-      "owner": "dot-d1727-roadtrip-layout-budget",
-      "expectedHead": "c7ce5245f9a84edf833563a04ba56c9d99b8f751",
-      "baseHead": "f6810e7f903db758cf60e89588e717e30bcaee89",
-      "leaseUntil": "2026-12-27T16:32:23.467Z"
-    }
-  }
+  "leases": {}
 }
