@@ -59,6 +59,14 @@ internal fun DrawScope.drawCollectorShape(shape: PlacedShape, accent: Color, s: 
     val r = shape.rect
     val radius = CornerRadius(shape.radius)
     when (shape.role) {
+        ShapeRole.CORNER_MARK -> {
+            // The Worldmark in miniature: nested rings around a solid core, drawn without any travel data.
+            val outer = minOf(r.width, r.height) / 2f
+            listOf(1f to 0.45f, 0.68f to 0.7f, 0.38f to 0.95f).forEach { (size, alpha) ->
+                drawCircle(accent.copy(alpha = alpha), outer * size, r.center, style = Stroke(3f * s))
+            }
+            drawCircle(accent, outer * 0.12f, r.center)
+        }
         ShapeRole.LOGO -> drawRoundRect(Brush.linearGradient(listOf(Color.White, accent), r.topLeft, r.bottomRight), r.topLeft, r.size, radius)
         ShapeRole.PILL -> {
             drawRoundRect(accent.copy(alpha = 0.14f), r.topLeft, r.size, radius)

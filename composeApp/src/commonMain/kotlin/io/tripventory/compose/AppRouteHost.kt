@@ -1,5 +1,6 @@
 package io.tripventory.compose
 
+import io.tripventory.compose.records.marginaliaShelf
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import io.tripventory.compose.common.ErrorBanner
 import io.tripventory.compose.common.UserFacingError
@@ -186,6 +187,11 @@ internal fun AppRouteHost(
     var selectedAirport by remember(accountNamespace, showFlightTools, route == AppRoute.Flights) {
         mutableStateOf<AirportDirectoryItemDto?>(null)
     }
+    val marginalia = io.tripventory.compose.records.rememberMarginaliaShelf(
+        activeTravelDataApi, accountNamespace, state.savedFlights to pendingMutations,
+        enabled = route == AppRoute.Flights && showFlightTools, strings = strings,
+    )
+    io.tripventory.compose.records.MarginaliaShareDialog(marginalia, strings)
     LaunchedEffect(selectedAirport?.geoEntityId) {
         if (selectedAirport != null) {
             androidx.compose.runtime.withFrameNanos { }
@@ -722,6 +728,7 @@ internal fun AppRouteHost(
                                 onFirstRecordFocusChanged = { firstRecordFocus = it },
                             )
                         }
+                        if (selectedAirport == null) marginaliaShelf(marginalia, strings, navigate)
                         if (selectedAirport == null) item { OfflineAirportCaptureHost(
                             airportCatalogue, offlineOutbox, strings, activeFlightApi, funnelTelemetry,
                             syncManualFlight = { id ->

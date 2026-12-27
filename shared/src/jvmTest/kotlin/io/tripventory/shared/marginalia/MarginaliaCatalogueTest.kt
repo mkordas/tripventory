@@ -21,6 +21,7 @@ import kotlin.time.TimeSource
 /** Validates the shipped manifest and its seven locale files against the engine; the working directory is the `shared` module. */
 class MarginaliaCatalogueTest {
     private val catalogueDir = File("../backend/src/main/resources/catalogue").canonicalFile
+    private val templateDir = File("../composeApp/src/commonMain/composeResources/files/catalogue/marginalia-i18n").canonicalFile
     private val today = LocalDate(2026, 12, 12)
     private val fx = JourneyFactsFixture
 
@@ -28,7 +29,7 @@ class MarginaliaCatalogueTest {
         .jsonObject.getValue("facts").jsonArray.map { it.jsonObject }
     private val manifestFacts = allFacts.filter { it.getValue("ticket").jsonPrimitive.content == "TV-383" }
 
-    private fun templates(locale: String) = Utf8Properties.parseStrict(File(catalogueDir, "marginalia-i18n/$locale.properties").readText())
+    private fun templates(locale: String) = Utf8Properties.parseStrict(File(templateDir, "$locale.properties").readText())
 
     @Test fun engineSpecMatchesTheTv383ManifestEntriesInOrder() {
         val fromManifest = manifestFacts.map { it.getValue("id").jsonPrimitive.content to MarginGroup.valueOf(it.getValue("group").jsonPrimitive.content) }
