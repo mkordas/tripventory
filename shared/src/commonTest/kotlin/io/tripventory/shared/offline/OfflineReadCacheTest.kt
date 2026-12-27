@@ -23,6 +23,8 @@ import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.async
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.currentCoroutineContext
 
 private class InMemoryCacheStorage : OfflineCacheStorage {
     private val map = linkedMapOf<String, String>()
@@ -80,6 +82,57 @@ class OfflineReadCacheTest {
         val next = a.beginPrivateRead(scope)
         assertFalse(a.currentPrivateRead(scope, stale))
         assertTrue(a.currentPrivateRead(scope, next))
+    }
+
+    @Test
+    fun `already authorized fresh record does not wait for unrelated durable marker and stale work cannot replace it`() = runTest {
+        val blocked = CompletableDeferred<Unit>()
+        val release = CompletableDeferred<Unit>()
+        val storage = object : OfflineCacheStorage {
+            val values = mutableMapOf<String, String>()
+            var hold = false
+            override fun getStringOrNull(key: String) = values[key]
+            override fun putString(key: String, value: String) { values[key] = value }
+            override fun remove(key: String) { values.remove(key) }
+            override suspend fun awaitPersistence() {
+                if (hold) { blocked.complete(Unit); release.await() }
+            }
+        }
+        val cache = OfflineReadCache(storage, namespace = "independent-record")
+        val key = OfflineReadCache.KEY_TOP_SIGHTS
+        val codec = ListSerializer(io.tripventory.shared.api.SightCatalogItemDto.serializer())
+        val old = io.tripventory.shared.api.SightCatalogItemDto(
+            "catalogue", "sight", 1, "NATURE", "Sight", visited = false)
+        val fresh = listOf(old.copy(visited = true))
+        cache.save(key, codec, listOf(old))
+        storage.hold = true
+        val unrelated = "entity:other"
+        val denial = async { cache.resolvePrivateRead(unrelated, cache.beginPrivateRead(unrelated), false) }
+        blocked.await()
+        try {
+            val stale = cache.beginPrivateRead(key)
+            val attempt = cache.beginPrivateRead(key)
+            assertFalse(cache.grantTopSights(stale, listOf(old)))
+            val granted = async { cache.grantTopSights(attempt, fresh) }
+            runCurrent()
+            assertTrue(granted.isCompleted, "Fresh permitted source must not wait for another marker")
+            assertTrue(granted.await())
+            assertEquals(fresh, cache.load(key, codec))
+            val cancelledAttempt = cache.beginPrivateRead(key)
+            val cancelled = launch {
+                currentCoroutineContext().cancel()
+                cache.grantTopSights(cancelledAttempt, listOf(old))
+            }
+            cancelled.join()
+            assertEquals(fresh, cache.load(key, codec))
+            assertTrue(cache.privateReadDenied(unrelated))
+        } finally {
+            release.complete(Unit)
+        }
+        assertTrue(denial.await())
+        val restored = OfflineReadCache(storage, namespace = "independent-record")
+        assertTrue(restored.privateReadDenied(unrelated))
+        assertEquals(fresh, restored.load(key, codec))
     }
 
     @Test

@@ -166,15 +166,22 @@ class OfflineReadCache(
 
     private suspend fun <T> grantRecordSource(key: String, attempt: Long, serializer: KSerializer<T>, fresh: T): Boolean {
         val epoch = cacheEpoch
-        val recovering = privateReadDenied(key)
-        val encoded = if (recovering) {
-            runCatching { json.encodeToString(serializer, fresh) }.getOrNull() ?: return false
-        } else null
+        currentCoroutineContext().ensureActive()
+        if (cacheEpoch != epoch || !currentPrivateRead(key, attempt)) return false
+        if (!privateReadDenied(key)) {
+            // A current authoritative response for an already allowed scope does
+            // not change any refusal marker. Do not wait for an unrelated scope's
+            // storage transaction before publishing it. A surviving durable
+            // refusal (if storage was uncertain) remains fail-closed on restart.
+            save(key, serializer, fresh)
+            return cacheEpoch == epoch && currentPrivateRead(key, attempt) && !privateReadDenied(key)
+        }
+        // Only recovery of a previously denied scope needs durable replacement,
+        // retirement of derived aggregates and serialized marker clearance.
+        val encoded = runCatching { json.encodeToString(serializer, fresh) }.getOrNull() ?: return false
         if (!resolvePrivateReadInternal(key, attempt, true, listOf(key), null,
                 countryProgress = null, recordRecovery = encoded)) return false
         currentCoroutineContext().ensureActive()
-        if (cacheEpoch != epoch || !currentPrivateRead(key, attempt) || privateReadDenied(key)) return false
-        if (!recovering) save(key, serializer, fresh)
         return cacheEpoch == epoch && currentPrivateRead(key, attempt) && !privateReadDenied(key)
     }
 

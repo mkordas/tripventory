@@ -151,8 +151,15 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
         page.onRequest { request ->
             if (request.method() == "GET" && request.url().endsWith("/api/v1/entities/$sightId")) detailRequests++
         }
-        page.locator("#navigation-overview").clickCompose()
-        val sights = page.locator("#home-sights-browse-all")
+        val refreshedSights = page.waitForResponse(
+            { it.request().method() == "GET" && it.url().substringBefore('?').endsWith("/api/v1/sights/top-1000") },
+        ) { page.locator("#navigation-overview").clickCompose() }
+        assertTrue(refreshedSights.ok(), "Overview must read current sight progress after the saved visit")
+        val rows = com.google.gson.JsonParser.parseString(refreshedSights.text()).asJsonArray
+        val collected = rows.map { it.asJsonObject }.filter { it.get("visited").asBoolean }
+        assertEquals(listOf(sightId), collected.map { it.get("geoEntityId").asString },
+            "The actual fresh catalogue response must contain the saved canonical sight")
+        val sights = page.locator("#home-sights-progress")
         val layers = page.locator("#atlas-layers")
         val landmarks = page.locator("#atlas-layer-SIGHTS")
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(sights).containsText("1 /")

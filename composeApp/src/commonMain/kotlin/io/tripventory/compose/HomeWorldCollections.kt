@@ -84,12 +84,22 @@ internal fun rememberOverviewSights(
         val attempt = readCache.beginPrivateRead(key)
         val result = cancellableRunCatching { api.listTopSights() }
         kotlinx.coroutines.currentCoroutineContext().ensureActive()
-        if (!readCache.currentPrivateRead(key, attempt)) return@LaunchedEffect
+        if (!readCache.currentPrivateRead(key, attempt)) {
+            // A newer authority attempt owns the source. Never present an older
+            // count as the result of this refresh; an explicit retry can recover.
+            sights = null
+            loadError = true
+            return@LaunchedEffect
+        }
         val fresh = result.getOrNull()
         if (fresh != null) {
             val sorted = fresh.sortedBy(SightCatalogItemDto::rank)
-            if (!readCache.grantTopSights(attempt, sorted)) return@LaunchedEffect
-            if (!readCache.currentPrivateRead(key, attempt) || readCache.privateReadDenied(key)) return@LaunchedEffect
+            if (!readCache.grantTopSights(attempt, sorted) ||
+                !readCache.currentPrivateRead(key, attempt) || readCache.privateReadDenied(key)) {
+                sights = null
+                loadError = true
+                return@LaunchedEffect
+            }
             sights = sorted
         } else if (isAuthoritativeDenial(result.exceptionOrNull())) {
             sights = null
