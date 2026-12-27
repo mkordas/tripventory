@@ -484,6 +484,90 @@ class ExploreViewModelTest {
     }
 
     @Test
+    fun `offline catalogue mount never fetches and reconnect revalidates the saved edition`() = runTest {
+        var calls = 0
+        var online = false
+        val (cat, _) = testCatalogue {
+            calls++
+            PlaceSnapshotFetch.Updated(validSnapshot("v$calls", basePlaces()))
+        }
+        val vm = ExploreViewModel("acct-offline-catalogue")
+        vm.loadCatalogue(cat, "en", canRefresh = { online })
+        assertEquals(0, calls)
+        assertNull(vm.uiState.value.catalogue)
+        assertTrue(vm.uiState.value.catalogueOffline)
+        assertFalse(vm.uiState.value.catalogueLoading)
+
+        online = true
+        vm.loadCatalogue(cat, "en", canRefresh = { online })
+        assertEquals(1, calls)
+        assertEquals("v1", vm.uiState.value.catalogue?.version)
+        assertTrue(vm.uiState.value.catalogueFresh)
+
+        online = false
+        vm.loadCatalogue(cat, "en", forceRefresh = true, canRefresh = { online })
+        assertEquals(1, calls)
+        assertEquals("v1", vm.uiState.value.catalogue?.version)
+        assertTrue(vm.uiState.value.catalogueOffline)
+        assertFalse(vm.uiState.value.catalogueFresh)
+
+        online = true
+        vm.loadCatalogue(cat, "en", canRefresh = { online })
+        assertEquals(2, calls)
+        assertEquals("v2", vm.uiState.value.catalogue?.version)
+        assertTrue(vm.uiState.value.catalogueFresh)
+    }
+
+    @Test
+    fun `forced reconnect queued behind a cancelled catalogue refresh is not dropped`() = runTest {
+        val gate = CompletableDeferred<PlaceSnapshotFetch>()
+        var calls = 0
+        val (cat, _) = testCatalogue {
+            calls++
+            if (calls == 1) gate.await() else PlaceSnapshotFetch.Updated(validSnapshot("v2", basePlaces()))
+        }
+        val vm = ExploreViewModel("acct-queued-reconnect")
+        val first = launch(start = CoroutineStart.UNDISPATCHED) { vm.loadCatalogue(cat, "en", canRefresh = { true }) }
+        assertEquals(1, calls)
+        val reconnect = launch(start = CoroutineStart.UNDISPATCHED) {
+            vm.loadCatalogue(cat, "en", forceRefresh = true, canRefresh = { true })
+        }
+        assertEquals(1, calls)
+        first.cancel()
+        first.join()
+        reconnect.join()
+        assertEquals(2, calls)
+        assertEquals("v2", vm.uiState.value.catalogue?.version)
+        assertTrue(vm.uiState.value.catalogueFresh)
+    }
+
+    @Test
+    fun `queued force after cached-only load cannot reuse an old confirmation`() = runTest {
+        val store = PlaceLocalStore(ExploreVmTestStorage())
+        var calls = 0
+        val sync = PlaceCatalogSync({ _ ->
+            calls++
+            PlaceSnapshotFetch.Updated(validSnapshot("v$calls", basePlaces()))
+        }, store)
+        val immediate = PlaceOfflineCatalogue(store, sync, dispatcher = Dispatchers.Unconfined)
+        val queued = PlaceOfflineCatalogue(store, sync, dispatcher = StandardTestDispatcher(testScheduler))
+        val vm = ExploreViewModel("acct-queued-warm-force")
+        vm.loadCatalogue(immediate, "en", canRefresh = { true })
+        assertEquals(1, calls)
+        val cachedOnly = launch(start = CoroutineStart.UNDISPATCHED) {
+            vm.loadCatalogue(queued, "en", canRefresh = { true })
+        }
+        val forced = launch(start = CoroutineStart.UNDISPATCHED) {
+            vm.loadCatalogue(queued, "en", forceRefresh = true, canRefresh = { true })
+        }
+        cachedOnly.join()
+        forced.join()
+        assertEquals(2, calls)
+        assertEquals("v2", vm.uiState.value.catalogue?.version)
+        assertTrue(vm.uiState.value.catalogueFresh)
+    }
+
+    @Test
     fun `loads only validated exploreCatalogue and retains previous valid copy on refresh failure or incomplete edition`() = runTest {
         val legacyOnly = PlaceSnapshotDto(version = "v-legacy", places = basePlaces(), exploreEdition = null)
         val (cat, setFetch) = testCatalogue { PlaceSnapshotFetch.Updated(legacyOnly) }

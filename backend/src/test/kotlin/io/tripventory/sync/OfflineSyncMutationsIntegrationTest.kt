@@ -39,10 +39,14 @@ import java.util.UUID
 @ActiveProfiles("local")
 class OfflineSyncMutationsIntegrationTest {
     @Autowired private lateinit var jdbc: JdbcTemplate
+    @Autowired private lateinit var trips: io.tripventory.roadtrips.application.RoadTripService
     @Autowired private lateinit var sync: SyncMutationService
     @Autowired private lateinit var collections: CollectionService
     @Autowired private lateinit var explore: ExploreService
     @Autowired private lateinit var snapshots: PlaceSnapshotService
+    @Autowired private lateinit var visits: io.tripventory.visits.application.VisitEpisodeService
+    @Autowired private lateinit var timeline: io.tripventory.visits.application.VisitTimelineService
+    @Autowired private lateinit var autoVisits: io.tripventory.visits.application.AutoVisitCommitService
 
     private val userId: UUID = UUID.fromString("44444444-4444-4444-8444-444444444462")
     private val otherUserId: UUID = UUID.fromString("44444444-4444-4444-8444-444444444463")
@@ -69,6 +73,32 @@ class OfflineSyncMutationsIntegrationTest {
 
     private fun cmd(type: String, build: SyncMutationCommand.() -> SyncMutationCommand) =
         SyncMutationCommand(UUID.randomUUID(), type).build()
+
+    @Test
+    fun `direct manual visit and offline replay share the same receipt and do not duplicate or update the episode`() {
+        val place = entity("ATTRACTION", "Synthetic receipt test")
+        val date = LocalDate.of(2025, 5, 1)
+        val mutationId = UUID.randomUUID()
+        val principal = object : io.tripventory.identity.CurrentUserProvider {
+            override fun requireUserId(): UUID = userId
+        }
+        val controller = io.tripventory.visits.api.VisitController(visits, timeline, principal, autoVisits, sync)
+        val request = io.tripventory.visits.api.CreateVisitRequest(place, VisitDatePrecision.EXACT_DAY, date, date)
+        val first = controller.create(request, "en", mutationId)
+        val replay = sync.apply(userId, SyncMutationCommand(mutationId, "VISIT_CREATE",
+            visit = SyncVisitPayload(place, VisitDatePrecision.EXACT_DAY, date, date)))
+        assertEquals(first.id.toString(), replay["id"].asString())
+        assertEquals(first, controller.create(request, "en", mutationId))
+        org.junit.jupiter.api.Assertions.assertThrows(io.tripventory.common.ConflictException::class.java) {
+            controller.create(request.copy(notes = "changed"), "en", mutationId)
+        }
+        org.junit.jupiter.api.Assertions.assertThrows(io.tripventory.common.ConflictException::class.java) {
+            sync.apply(userId, SyncMutationCommand(mutationId, "VISIT_CREATE",
+                visit = SyncVisitPayload(place, VisitDatePrecision.EXACT_DAY, date.plusDays(1), date.plusDays(1))))
+        }
+        assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM visit_episode WHERE user_id = ? AND geo_entity_id = ?", Int::class.java, userId, place))
+        assertEquals(0L, jdbc.queryForObject("SELECT row_version FROM visit_episode WHERE id = ?", Long::class.java, first.id))
+    }
 
     @Test
     fun `visit update then soft delete keep the activity row and are idempotent`() {
@@ -115,6 +145,24 @@ class OfflineSyncMutationsIntegrationTest {
     }
 
     @Test
+    fun `lost online creation response and later offline autosaves produce a single trip`() {
+        val city = entity("CITY", "Sample City")
+        val queued = cmd("TRIP_HISTORICAL_UPSERT") {
+            copy(tripHistoricalUpsert = SyncTripUpsertPayload(title = "Latest", cityStops = listOf(SyncTripCityStop(city))))
+        }
+        val direct = trips.createHistorical(
+            userId, "First", null, null,
+            listOf(io.tripventory.roadtrips.application.HistoricalCityStopInput(city, null, null, null, false)),
+            null, io.tripventory.shared.domain.TravelMode.CAR, creationId = queued.clientMutationId
+        )
+        val result = sync.apply(userId, queued)
+        assertEquals(direct.id.toString(), result["id"].asString())
+        assertEquals(result, sync.apply(userId, queued))
+        assertEquals("Latest", trips.get(userId, direct.id).title)
+        assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM activity WHERE user_id = ?", Int::class.java, userId))
+    }
+
+    @Test
     fun `historical trip upsert creates then replaces the same trip`() {
         val city = entity("CITY", "Tripton")
         val created = sync.apply(userId, cmd("TRIP_HISTORICAL_UPSERT") {
@@ -124,12 +172,21 @@ class OfflineSyncMutationsIntegrationTest {
             ))
         })
         val tripId = UUID.fromString(created["id"].asString())
-        val updated = sync.apply(userId, cmd("TRIP_HISTORICAL_UPSERT") {
+        val update = cmd("TRIP_HISTORICAL_UPSERT") {
             copy(tripHistoricalUpsert = SyncTripUpsertPayload(
-                tripId = tripId, title = "Renamed", startsOn = LocalDate.of(2025, 6, 1), endsOn = LocalDate.of(2025, 6, 3),
+                tripId = tripId, expectedRowVersion = 0L, title = "Renamed", startsOn = LocalDate.of(2025, 6, 1), endsOn = LocalDate.of(2025, 6, 3),
                 cityStops = listOf(SyncTripCityStop(city))
             ))
-        })
+        }
+        val updated = sync.apply(userId, update)
+        assertEquals(updated, sync.apply(userId, update))
+        assertEquals(updated, sync.apply(userId, update.copy(clientMutationId = UUID.randomUUID())))
+        val stale = update.copy(
+            clientMutationId = UUID.randomUUID(),
+            tripHistoricalUpsert = requireNotNull(update.tripHistoricalUpsert).copy(title = "Different")
+        )
+        assertThrows(ConflictException::class.java) { sync.apply(userId, stale) }
+        assertEquals(1L, trips.get(userId, tripId).rowVersion)
         assertEquals(tripId.toString(), updated["id"].asString())
         assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM activity WHERE user_id = ?", Int::class.java, userId))
     }

@@ -74,8 +74,15 @@ internal fun hasPendingBriefingCorrection(pending: List<PendingMutation>, flight
     }
 
 
+internal const val FLIGHT_BRIEFING_HISTORY_SCOPE = OfflineReadCache.KEY_FLIGHT_BRIEFING_HISTORY_SCOPE
+
+internal fun briefingPrivateHistoryDenied(cache: OfflineReadCache): Boolean =
+    cache.privateReadDenied(FLIGHT_BRIEFING_HISTORY_SCOPE) ||
+        cache.privateReadDenied(OfflineReadCache.KEY_FLIGHTS) || cache.privateReadDenied(OfflineReadCache.KEY_DATE_ONLY_FLIGHTS)
+
 internal fun briefingHistoryWasDenied(cache: OfflineReadCache): Boolean =
-    cache.load(OfflineReadCache.KEY_FLIGHT_BRIEFING_DENIED, Boolean.serializer()) == true
+    briefingPrivateHistoryDenied(cache) ||
+        cache.load(OfflineReadCache.KEY_FLIGHT_BRIEFING_DENIED, Boolean.serializer()) == true
 
 internal fun setBriefingHistoryDenied(cache: OfflineReadCache, denied: Boolean) {
     if (denied) {

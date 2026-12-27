@@ -24,6 +24,208 @@ class OverviewWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
+    fun `overview previews three unvisited airports and opens a ranked airport`() = withFailureArtifact {
+        val panel = openRankedAirports()
+        panel.scrollComposeInMainList(minimumStableMillis = 350L)
+        captureEvidence("overview-unvisited-airports-wide")
+        openFourthRankedAirport()
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `phone overview shows the three ranked airports before expanding`() = withFailureArtifact {
+        page.setViewportSize(390, 844)
+        val panel = openRankedAirports()
+        panel.scrollComposeInMainList(browserBottomInset = 90.0, minimumStableMillis = 350L)
+        val bounds = requireNotNull(panel.boundingBox())
+        val nav = requireNotNull(page.locator("#navigation-overview").boundingBox())
+        assertTrue(bounds.y >= 0.0 && bounds.y + bounds.height <= nav.y,
+            "The complete three-airport preview must be visible above navigation")
+        captureEvidence("overview-unvisited-airports-phone")
+        openFourthRankedAirport()
+    }
+
+    /** A deterministic, test-only expansion fixture; all ordinary flight/visit reads remain real. */
+    private fun installRankingFixture() {
+        page.route("**/api/v1/airports/snapshot") { route ->
+            val response = route.fetch()
+            assertTrue(response.ok(), "Airport fixture source returned ${response.status()}")
+            val snapshot = com.google.gson.JsonParser.parseString(response.text()).asJsonObject
+            val airports = snapshot.getAsJsonArray("airports")
+            val rows = airports.map { it.asJsonObject }
+            val realPreview = setOf("CDG", "SIN", "KRK")
+            for (code in realPreview) {
+                val row = rows.single { it.get("iataCode").asString == code }
+                assertTrue((row.get("annualPassengers")?.takeUnless { it.isJsonNull }?.asLong ?: 0L) > 2_000_000L)
+            }
+            // Keep the real top-three reference figures and identities. The remaining two
+            // counts are synthetic UI fixture data, never catalogue assertions.
+            val frankfurt = rows.single { it.get("iataCode").asString == "FRA" }
+            for (row in rows) {
+                if (row.get("iataCode").asString !in realPreview) {
+                    row.remove("annualPassengers")
+                    row.remove("passengersYear")
+                }
+            }
+            frankfurt.addProperty("annualPassengers", 2_000_000L)
+            frankfurt.addProperty("passengersYear", 2025)
+            assertTrue(rows.none { it.get("iataCode").asString == "QZZ" })
+            airports.add(com.google.gson.JsonParser.parseString(
+                """{"geoEntityId":"30000000-0000-4000-8000-000000009064","iataCode":"QZZ",
+                    "name":"Ranking fixture airport","lifecycleStatus":"ACTIVE",
+                    "annualPassengers":1000000,"passengersYear":2025}"""
+            ))
+            snapshot.addProperty("version", "ranking-test-fixture-v1")
+            val headers = response.headers().filterKeys {
+                it.lowercase() !in setOf("etag", "content-length", "content-encoding")
+            }
+            route.fulfill(Route.FulfillOptions().setResponse(response).setHeaders(headers).setBody(snapshot.toString()))
+        }
+    }
+
+    private fun assertRankedPreview(panel: Locator, codes: List<String>) {
+        assertThat(panel.locator("[id^='unvisited-rank-']")).hasCount(codes.size)
+        codes.forEachIndexed { index, code ->
+            assertThat(panel.locator("#unvisited-rank-${index + 1}")).containsText(code)
+        }
+    }
+
+    private fun openRankedAirports(): Locator {
+        installRankingFixture()
+        page.navigate("$webBaseUrl/#/overview")
+        dismissFirstAtlasForEmptyAccount()
+        val list = page.locator("#main-scroll-list")
+        val toggle = page.locator("#unvisited-toggle")
+        // Scroll the gutter until the lazy list composes the last section.
+        page.waitForCondition {
+            if (toggle.count() > 0) return@waitForCondition true
+            val viewport = list.boundingBox() ?: return@waitForCondition false
+            page.mouse().move(viewport.x + 8.0, viewport.y + viewport.height / 2.0)
+            page.mouse().wheel(0.0, viewport.height * 0.7)
+            false
+        }
+        val panel = page.locator("#unvisited-airports")
+        assertThat(panel).containsText("Largest unvisited airports")
+        assertRankedPreview(panel, listOf("CDG", "SIN", "KRK"))
+        return panel
+    }
+
+    private fun openFourthRankedAirport() {
+        page.locator("#unvisited-toggle").clickComposeInMainList(minimumStableMillis = 350L)
+        val fourth = page.locator("#unvisited-rank-4")
+        fourth.clickComposeInMainList(minimumStableMillis = 350L)
+        val card = page.locator("#discovery-airport-card")
+        assertThat(card).isVisible()
+        assertThat(card).containsText("FRA")
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `unvisited airport ranking hides denied visits until an explicit fresh retry`() = withFailureArtifact {
+        installRankingFixture()
+        val timelineRoute = "**/api/v1/visits/timeline"
+        var rejectedUrl: String? = null
+        var rejectedReads = 0
+        page.route(timelineRoute) { route ->
+            if (route.request().method() == "GET") {
+                rejectedUrl = route.request().url()
+                expectedForbiddenResourceUrls += requireNotNull(rejectedUrl)
+                rejectedReads++
+                route.fulfill(Route.FulfillOptions().setStatus(403).setContentType("application/problem+json")
+                    .setBody("""{"title":"Forbidden","status":403}"""))
+            } else route.resume()
+        }
+        page.navigate("$webBaseUrl/#/overview")
+        dismissFirstAtlasForEmptyAccount()
+        val list = page.locator("#main-scroll-list")
+        val retry = page.locator("#unvisited-history-retry")
+        page.waitForCondition {
+            if (retry.count() > 0) return@waitForCondition true
+            val viewport = list.boundingBox() ?: return@waitForCondition false
+            page.mouse().move(viewport.x + 8.0, viewport.y + viewport.height / 2.0)
+            page.mouse().wheel(0.0, viewport.height * 0.7)
+            false
+        }
+        val panel = page.locator("#unvisited-airports")
+        assertThat(panel).containsText("Your flight and visit history is incomplete")
+        assertThat(panel.locator("[id^='unvisited-rank-']")).hasCount(0)
+        val actualUrl = checkNotNull(rejectedUrl)
+        assertEquals(1, rejectedReads, "a definitive refusal cannot trigger an automatic retry")
+        page.unroute(timelineRoute)
+        val recovered = page.waitForResponse({ response ->
+            response.request().method() == "GET" && response.url() == actualUrl && response.ok()
+        }) {
+            retry.clickComposeInMainList()
+        }
+        assertTrue(recovered.ok(), "the explicit retry must read the real authorized timeline")
+        panel.scrollComposeInMainList(minimumStableMillis = 350L)
+        assertRankedPreview(panel, listOf("CDG", "SIN", "KRK"))
+        assertThat(panel.locator("#unvisited-history-retry")).hasCount(0)
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `unvisited airport ranking waits for both flight histories and retries`() = withFailureArtifact {
+        seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
+        installRankingFixture()
+        val historicalRoute = "**/api/v1/flights/date-only"
+        val abortMessage = "Failed to load resource: net::ERR_FAILED"
+        var abortedUrl: String? = null
+        var expectedConsoleErrors = 0
+        page.onConsoleMessage { message ->
+            val source = message.location().replace(Regex(":\\d+:\\d+$"), "")
+            if (message.type() == "error" && message.text() == abortMessage && source == abortedUrl) {
+                expectedConsoleErrors++
+            }
+        }
+        page.route(historicalRoute) { route ->
+            if (route.request().method() == "GET" && abortedUrl == null) {
+                abortedUrl = route.request().url()
+                route.abort()
+            } else {
+                route.resume()
+            }
+        }
+        page.navigate("$webBaseUrl/#/overview")
+        val list = page.locator("#main-scroll-list")
+        val retry = page.locator("#unvisited-history-retry")
+        page.waitForCondition {
+            if (retry.count() > 0) return@waitForCondition true
+            val viewport = list.boundingBox() ?: return@waitForCondition false
+            page.mouse().move(viewport.x + 8.0, viewport.y + viewport.height / 2.0)
+            page.mouse().wheel(0.0, viewport.height * 0.7)
+            false
+        }
+        val panel = page.locator("#unvisited-airports")
+        assertThat(panel).containsText("Your flight and visit history is incomplete")
+        assertThat(panel.locator("[id^='unvisited-rank-']")).hasCount(0)
+        panel.scrollComposeInMainList(minimumStableMillis = 350L)
+        captureEvidence("overview-unvisited-history-incomplete-wide")
+        val rejectedUrl = checkNotNull(abortedUrl)
+        val expectedFailure = "GET $rejectedUrl: net::ERR_FAILED"
+        page.waitForCondition { expectedFailure in failedApiRequests }
+        page.unroute(historicalRoute)
+        val recovered = page.waitForResponse({ response ->
+            response.request().method() == "GET" && response.url() == rejectedUrl && response.ok()
+        }) {
+            retry.clickComposeInMainList()
+        }
+        assertTrue(recovered.ok(), "The real historical flight retry must succeed")
+        panel.scrollComposeInMainList(minimumStableMillis = 350L)
+        assertRankedPreview(panel, listOf("CDG", "SIN", "QZZ"))
+        assertThat(panel).not().containsText("KRK")
+        assertThat(panel).not().containsText("FRA")
+        // Consume only the single intentionally aborted GET and console message
+        // attributed to that exact observed URL; all other errors stay fatal.
+        assertEquals(1, failedApiRequests.count { it == expectedFailure })
+        assertTrue(failedApiRequests.remove(expectedFailure))
+        assertTrue(expectedConsoleErrors in 0..1, "Unexpected repeated console failure for $rejectedUrl")
+        repeat(expectedConsoleErrors) { assertTrue(consoleErrors.remove(abortMessage)) }
+    }
+
+    @Test
+    @Tag("smoke")
     fun `quick city check in saves one explicitly reviewed attraction`() = withFailureArtifact {
         verifyReviewedCityCheckIn { banner ->
             banner.scrollComposeInMainList()
@@ -51,7 +253,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#entity-name")).hasText("Siena")
         val writes = mutableListOf<String>()
         page.onRequest { request ->
-            if (request.method() == "POST" && request.url().endsWith("/api/v1/visits")) writes += request.postData().orEmpty()
+            if (request.method() == "POST" && request.url().substringBefore('?').endsWith("/api/v1/visits")) writes += request.postData().orEmpty()
         }
         val equivalentResponse = page.waitForResponse({ response ->
             response.url().contains("/api/v1/places/city-equivalents") && response.url().contains(cityId)
@@ -69,10 +271,11 @@ class OverviewWebE2ETest : WebE2ESupport() {
         assertThat(toggle).containsText("Just the town")
         assertTrue(writes.isEmpty(), "Preview and opt-out changes must not save any visit")
         capture(sheet.locator("#city-equivalent-$cityId"))
-        val response = page.waitForResponse({ it.url().endsWith("/api/v1/visits") && it.request().method() == "POST" }) {
+        val response = page.waitForResponse({ it.url().substringBefore('?').endsWith("/api/v1/visits") && it.request().method() == "POST" }) {
             sheet.locator("#checkin-confirm").clickComposeInMainList()
         }
         assertTrue(response.ok(), "Visit create failed: ${response.status()} ${response.text()}")
+        requireManualVisitMutationId(response.request().url())
         val body = com.google.gson.JsonParser.parseString(response.request().postData()).asJsonObject
         assertEquals(attractionId, body.get("geoEntityId").asString)
         assertEquals("UNKNOWN", body.get("precision").asString)
@@ -299,16 +502,23 @@ class OverviewWebE2ETest : WebE2ESupport() {
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
         page.navigate(webBaseUrl)
         page.getByText("Twoje podróże w liczbach", Page.GetByTextOptions().setExact(true)).waitFor()
-        val dock = page.locator("#global-action-dock")
+        val nav = page.locator("#main-bottom-navigation")
         val list = page.locator("#main-scroll-list")
-        val capture = page.locator("#global-quick-capture")
-        dock.waitFor()
-        page.waitForCondition {
-            val viewport = list.boundingBox() ?: return@waitForCondition false
-            val action = capture.boundingBox() ?: return@waitForCondition false
-            viewport.y + viewport.height <= action.y - 7.0 &&
-                action.width in 48.0..64.0 && action.height in 48.0..64.0
-        }
+        val capture = page.locator("#global-header #global-quick-capture")
+        nav.waitFor()
+        assertEquals(0, page.locator("#global-action-dock").count())
+        capture.waitFor()
+        val listBox = checkNotNull(list.boundingBox())
+        val action = checkNotNull(capture.boundingBox())
+        val settings = checkNotNull(page.locator("#global-header #navigation-options").boundingBox())
+        val bar = checkNotNull(nav.boundingBox())
+        assertEquals(bar.y, listBox.y + listBox.height, 1.0, "No gap above compact navigation")
+        assertTrue(action.x >= listBox.x + listBox.width * 0.65 && action.y < listBox.y + 80,
+            "Quick Capture must be in the top right at ${action.x}, ${action.y}")
+        assertTrue(action.x + action.width <= settings.x + 1.0,
+            "Quick Capture must sit before Settings: ${action.x}..${action.x + action.width} vs ${settings.x}")
+        assertTrue(action.width in 48.0..56.0 && action.height in 48.0..56.0,
+            "Quick Capture target is ${action.width} × ${action.height}")
         val period = page.locator("#atlas-period")
         val slider = page.locator("#overview-era-slider")
         period.waitFor()
@@ -454,10 +664,13 @@ class OverviewWebE2ETest : WebE2ESupport() {
         }
         page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
         val rows = page.locator("[id^='overview-rarest-find-']")
-        val first = rows.first()
+        // The first currently attached DOM row could be the second or third
+        // trophy when the canvas has retained a scroll position across resize.
+        val first = page.locator("#overview-rarest-find-${expectedIds.first()}")
         val band = page.locator("#overview-band-rarity-vault")
+        val nextBand = page.locator("#unvisited-airports")
         val list = page.locator("#main-scroll-list")
-        fun revealShelf() {
+        fun revealShelf(retained: Boolean = false) {
             list.waitFor()
             // The central map consumes wheel events. Scroll the outer list gutter, not the map or the DOM overlay.
             fun shelfInViewport(): Boolean {
@@ -466,7 +679,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
                 val section = band.boundingBox() ?: return false
                 val row = first.boundingBox() ?: return false
                 val bottom = viewport.y + viewport.height
-                return row.y >= viewport.y && row.y + row.height <= bottom &&
+                return row.height >= 87.0 && row.y >= viewport.y && row.y + row.height <= bottom &&
                     (section.height > viewport.height || (section.y >= viewport.y && section.y + section.height <= bottom))
             }
             fun shelfSettled(): Boolean {
@@ -474,10 +687,37 @@ class OverviewWebE2ETest : WebE2ESupport() {
                 page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
                 return shelfInViewport()
             }
+            if (shelfSettled()) return
+            if (retained) {
+                // Browser Back must restore the actual Overview anchor without
+                // a hidden scroll from this test.
+                page.waitForCondition({ shelfSettled() }, Page.WaitForConditionOptions().setTimeout(5000.0))
+                return
+            }
             for (step in 1..35) {
+                if (shelfSettled()) return
                 val viewport = checkNotNull(list.boundingBox()) { "Overview list is not laid out" }
-                page.mouse().move(viewport.x + 8.0, viewport.y + viewport.height / 2.0)
-                page.mouse().wheel(0.0, 800.0)
+                val middle = viewport.y + viewport.height / 2.0
+                val row = if (first.count() > 0) first.boundingBox() else null
+                val section = if (band.count() > 0) band.boundingBox() else null
+                val after = if (nextBand.count() > 0) nextBand.boundingBox() else null
+                // Compose reports only the visible piece of a clipped semantic
+                // node. A short first trophy at the upper edge is ABOVE us.
+                // If it is no longer composed, the next real band is a
+                // similarly reliable sign that we have overshot.
+                val delta = when {
+                    row != null && row.height < 87.0 && row.y <= viewport.y + 1.0 -> -viewport.height * 0.35
+                    row != null -> {
+                        val target = section?.takeIf { it.height > 0.0 && it.height <= viewport.height } ?: row
+                        (target.y + target.height / 2.0 - middle).coerceIn(-viewport.height * 0.6, viewport.height * 0.6)
+                    }
+                    section != null && section.y > middle -> viewport.height * 0.35
+                    after != null && after.y < viewport.y + viewport.height && after.y + after.height > viewport.y -> -viewport.height * 0.45
+                    section != null -> -viewport.height * 0.35
+                    else -> viewport.height * 0.55
+                }
+                page.mouse().move(viewport.x + 8.0, middle)
+                page.mouse().wheel(0.0, delta)
                 val revealed = runCatching {
                     page.waitForCondition({ shelfInViewport() }, Page.WaitForConditionOptions().setTimeout(1000.0))
                 }.isSuccess
@@ -490,10 +730,10 @@ class OverviewWebE2ETest : WebE2ESupport() {
             val bottom get() = y + height
         }
         // One browser evaluation samples the actual list, all cards in DOM order and
-        // the mobile dock from the same layout frame. Sequential boundingBox calls
+        // the navigation bar from the same layout frame. Sequential boundingBox calls
         // can straddle the Compose canvas wheel animation and invent a non-aligned row.
         fun shelfFrame(): List<ShelfBounds> = (page.locator(
-            "#main-scroll-list, [id^='overview-rarest-find-'], #global-action-dock #global-quick-capture"
+            "#main-scroll-list, [id^='overview-rarest-find-'], #main-bottom-navigation"
         ).evaluateAll("""nodes => nodes.map(n => {
             const r = n.getBoundingClientRect();
             return { id: n.id, x: r.x, y: r.y, width: r.width, height: r.height };
@@ -529,7 +769,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.goBack()
         page.waitForCondition { page.url().endsWith("#/overview") }
         page.locator("#entity-back").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
-        revealShelf()
+        revealShelf(retained = true)
         assertEquals(expectedIds, rows.evaluateAll("nodes => nodes.map(n => n.id.slice('overview-rarest-find-'.length))"))
         page.goForward()
         page.waitForCondition { page.url().endsWith("#/explore/$id?overviewRoot=$id") }
@@ -540,12 +780,12 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.locator("#entity-back").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         page.setViewportSize(390, 844)
         // Do not scroll the desktop list's retained accessibility coordinates during resize.
-        // Wait for the actual narrow-layout dock outside the scroll viewport first.
-        val capture = page.locator("#global-action-dock #global-quick-capture")
+        // Wait for the compact navigation bar to meet the scroll viewport.
+        val navigation = page.locator("#main-bottom-navigation")
         page.waitForCondition {
             val viewport = list.boundingBox() ?: return@waitForCondition false
-            val fab = capture.boundingBox() ?: return@waitForCondition false
-            viewport.width in 1.0..390.0 && viewport.y + viewport.height <= fab.y - 7.0
+            val bar = navigation.boundingBox() ?: return@waitForCondition false
+            viewport.width in 1.0..390.0 && kotlin.math.abs(viewport.y + viewport.height - bar.y) <= 1.0
         }
         revealShelf()
         // A partially clipped Compose semantics node can report only its visible rectangle.
@@ -555,21 +795,21 @@ class OverviewWebE2ETest : WebE2ESupport() {
         val phoneViewport = checkNotNull(list.boundingBox())
         page.mouse().move(phoneViewport.x + 8.0, phoneViewport.y + phoneViewport.height / 2.0)
         page.mouse().wheel(0.0, phoneViewport.height * 0.6)
-        val dockInset = requireNotNull(page.viewportSize()).height - checkNotNull(capture.boundingBox()).y + 8.0
-        rows.last().scrollComposeInMainList(verticalInset = 12.0, browserBottomInset = dockInset, minimumStableMillis = 350L, minimumTargetHeight = 87.0)
+        val navigationInset = requireNotNull(page.viewportSize()).height - checkNotNull(navigation.boundingBox()).y + 8.0
+        rows.last().scrollComposeInMainList(verticalInset = 12.0, browserBottomInset = navigationInset, minimumStableMillis = 350L, minimumTargetHeight = 87.0)
         val phoneFrame = shelfFrame()
         val phoneCards = cards(phoneFrame)
         assertEquals(3, phoneCards.size, "Phone trophy geometry: $phoneFrame")
         assertEquals(expectedIds, phoneCards.map { it.id.removePrefix("overview-rarest-find-") }, "Phone lifetime finds retain server rank order: $phoneFrame")
         assertTrue(phoneCards.all { kotlin.math.abs(it.x - phoneCards.first().x) <= 1.0 && it.width >= 300.0 }, "Phone trophies must occupy a full-width column: $phoneFrame")
         assertTrue(phoneCards.zipWithNext().all { (above, below) -> below.y >= above.bottom - 1.0 }, "Phone trophies must not overlap: $phoneFrame")
-        val fabBounds = phoneFrame.single { it.id == "global-quick-capture" }
+        val navBounds = phoneFrame.single { it.id == "main-bottom-navigation" }
         val viewportBounds = phoneFrame.single { it.id == "main-scroll-list" }
         val lastCard = phoneCards.last()
         assertTrue(lastCard.height >= 87.0 && lastCard.y >= viewportBounds.y && lastCard.bottom <= viewportBounds.bottom,
             "The last trophy must be fully visible after scrolling: $phoneFrame")
-        assertTrue(lastCard.bottom <= fabBounds.y - 8.0,
-            "The last trophy must clear the floating capture action by at least 8 px: $phoneFrame")
+        assertTrue(lastCard.bottom <= navBounds.y - 8.0,
+            "The last trophy must clear the bottom navigation by at least 8 px: $phoneFrame")
         captureEvidence("rarest-finds-phone-dark")
     }
 
@@ -601,14 +841,14 @@ class OverviewWebE2ETest : WebE2ESupport() {
                 if (width == 390) b.width <= 391 else b.width > 390
             }
             val bottomInset = if (width == 390) {
-                val capture = page.locator("#global-action-dock #global-quick-capture")
-                capture.waitFor()
+                val navigation = page.locator("#main-bottom-navigation")
+                navigation.waitFor()
                 page.waitForCondition {
                     val viewport = list.boundingBox() ?: return@waitForCondition false
-                    val fab = capture.boundingBox() ?: return@waitForCondition false
-                    viewport.width in 1.0..390.0 && viewport.y + viewport.height <= fab.y - 7.0
+                    val bar = navigation.boundingBox() ?: return@waitForCondition false
+                    viewport.width in 1.0..390.0 && kotlin.math.abs(viewport.y + viewport.height - bar.y) <= 1.0
                 }
-                height - checkNotNull(capture.boundingBox()).y + 8.0
+                height - checkNotNull(navigation.boundingBox()).y + 8.0
             } else 0.0
             // Overview's atlas consumes wheel gestures; use the actual outer list gutter.
             for (step in 1..35) {
@@ -825,7 +1065,6 @@ class OverviewWebE2ETest : WebE2ESupport() {
             }
         }
         page.navigate(webBaseUrl)
-        page.locator("#first-atlas-entry").waitFor()
         dismissFirstAtlasForEmptyAccount()
         page.getByText("Your travel in numbers").waitFor()
         page.waitForCondition { catalogueResponses > 0 }
@@ -955,7 +1194,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         visit.clickComposeInMainList(minimumStableMillis = 350L)
         val sheet = page.locator("#checkin-sheet")
         assertThat(sheet).containsText("Stonehenge")
-        val response = page.waitForResponse({ it.url().endsWith("/api/v1/visits") && it.request().method() == "POST" }) {
+        val response = page.waitForResponse({ it.url().substringBefore('?').endsWith("/api/v1/visits") && it.request().method() == "POST" }) {
             sheet.locator("#checkin-confirm").clickComposeInMainList(minimumStableMillis = 350L)
         }
         assertEquals(201, response.status(), response.text())

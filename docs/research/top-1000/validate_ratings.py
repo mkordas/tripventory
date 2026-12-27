@@ -5,6 +5,7 @@ Read-only: it never edits ratings, seeds, rarity or published rankings.
 """
 import argparse
 import csv
+import json
 import re
 import sys
 from pathlib import Path
@@ -29,6 +30,13 @@ NOMINATIONS_FILE = "airport-nominations.tsv"
 NOMINATIONS_HEADER = ["iata", "reason_kind", "reason", "source"]
 AIRPORT_POOL_HEADER = ["iata", "name", "country", "passengers", "rarity_tier", "aviation_traits", "vaulted"]
 NOMINATION_REASON_KINDS = {"APPROACH", "SETTING", "ARCHITECTURE", "HISTORY"}
+CROWN_JEWELS_EDITION_ID = "1"
+CROWN_JEWELS_FILE = f"crown-jewels-edition-{CROWN_JEWELS_EDITION_ID}.tsv"
+CROWN_JEWELS_HEADER = ["iata", "rarity_tier", "wow", "total", "reason_kind", "reason", "source"]
+CROWN_JEWELS_TIERS = {"RARE", "EPIC", "LEGENDARY", "MYTHIC"}
+CROWN_JEWELS_MAX = 40
+CROWN_JEWELS_MIN_WOW = 800
+CROWN_JEWELS_MIN_TOTAL = 800  # hundredths; 8.00
 
 
 class RatingError(ValueError):
@@ -207,7 +215,7 @@ JUDGEMENT_FORBIDDEN = re.compile(
 
 def batch_files(ratings_dir):
     # TV-1045 supplies screening candidates and TV-1046 supplies nominations, not scored batches; judgement files are optional user copy.
-    excluded = {"manifest.tsv", "airport-pool.tsv", NOMINATIONS_FILE, *JUDGEMENT_FILES.values()}
+    excluded = {"manifest.tsv", "airport-pool.tsv", NOMINATIONS_FILE, CROWN_JEWELS_FILE, *JUDGEMENT_FILES.values()}
     return sorted(path for path in ratings_dir.glob("*.tsv") if path.name not in excluded)
 
 
@@ -346,6 +354,97 @@ def load_airport_nominations(ratings_dir, owner):
     return entries
 
 
+def valid_https_url(source):
+    try:
+        url = urlsplit(source)
+        return (url.scheme == "https" and bool(url.hostname) and url.username is None and
+                url.password is None and not any(c.isspace() or ord(c) < 32 or ord(c) == 127 for c in source))
+    except ValueError:
+        return False
+
+
+def total_hundredths(value):
+    if not re.fullmatch(r"\d+\.\d{2}", value):
+        raise RatingError(f"total must use two decimals, found {value!r}")
+    whole, frac = value.split(".")
+    return int(whole) * 100 + int(frac)
+
+
+def load_airport_pool(ratings_dir):
+    path = ratings_dir / "airport-pool.tsv"
+    if not path.is_file():
+        raise RatingError(f"{CROWN_JEWELS_FILE}: missing airport-pool.tsv")
+    pool = {}
+    for row in read_tsv(path, AIRPORT_POOL_HEADER):
+        code = row["iata"]
+        if not KEY_PATTERNS["airport"].fullmatch(f"airport:{code}") or code in pool:
+            raise RatingError(f"airport-pool.tsv: invalid or duplicate IATA {code!r}")
+        pool[code] = row
+    if not pool:
+        raise RatingError("airport-pool.tsv: empty airport pool")
+    return pool
+
+
+def load_crown_jewels(root, rows):
+    """Re-check Crown Jewels edition 1 against the frozen pool and airport ratings."""
+    ratings_dir = root / "ratings"
+    extra = sorted(path.name for path in ratings_dir.glob("crown-jewels-edition-*.tsv")
+                   if path.name != CROWN_JEWELS_FILE)
+    if extra:
+        raise RatingError(f"edition ID is immutable; unexpected files {', '.join(extra)}")
+    path = ratings_dir / CROWN_JEWELS_FILE
+    if not path.is_file():
+        raise RatingError(f"{CROWN_JEWELS_FILE}: missing edition file")
+    pool = load_airport_pool(ratings_dir)
+    rated = {}
+    for row in rows:
+        if row["subject"] != "airport":
+            continue
+        iata = row["place_key"].split(":", 1)[1]
+        if iata in rated:
+            raise RatingError(f"{CROWN_JEWELS_FILE}: duplicate rating for {iata}")
+        rated[iata] = row
+    members = []
+    seen = set()
+    for row in read_tsv(path, CROWN_JEWELS_HEADER):
+        iata = row["iata"]
+        if not KEY_PATTERNS["airport"].fullmatch(f"airport:{iata}"):
+            raise RatingError(f"{CROWN_JEWELS_FILE}: invalid iata {iata!r}")
+        if iata in seen:
+            raise RatingError(f"{CROWN_JEWELS_FILE}: duplicate iata {iata}")
+        seen.add(iata)
+        pool_row = pool.get(iata)
+        if pool_row is None:
+            raise RatingError(f"{CROWN_JEWELS_FILE}: {iata} is not in the rarity pool")
+        if pool_row["vaulted"] != "0":
+            raise RatingError(f"{CROWN_JEWELS_FILE}: {iata} is vaulted")
+        if pool_row["rarity_tier"] not in CROWN_JEWELS_TIERS:
+            raise RatingError(f"{CROWN_JEWELS_FILE}: {iata} rarity {pool_row['rarity_tier']} is below RARE")
+        if row["rarity_tier"] != pool_row["rarity_tier"]:
+            raise RatingError(f"{CROWN_JEWELS_FILE}: {iata} rarity_tier does not match the pool")
+        rating = rated.get(iata)
+        if rating is None or rating["status"] != "RATED":
+            raise RatingError(f"{CROWN_JEWELS_FILE}: {iata} has no RATED airport row")
+        if row["wow"] != rating["wow"] or row["total"] != rating["total"]:
+            raise RatingError(f"{CROWN_JEWELS_FILE}: {iata} wow/total does not match the rating row")
+        if int(rating["wow"]) < CROWN_JEWELS_MIN_WOW:
+            raise RatingError(f"{CROWN_JEWELS_FILE}: {iata} wow {rating['wow']} is below {CROWN_JEWELS_MIN_WOW}")
+        if total_hundredths(rating["total"]) < CROWN_JEWELS_MIN_TOTAL:
+            raise RatingError(f"{CROWN_JEWELS_FILE}: {iata} total {rating['total']} is below 8.00")
+        kind = row["reason_kind"].strip()
+        reason = row["reason"].strip()
+        if kind not in NOMINATION_REASON_KINDS:
+            raise RatingError(f"{CROWN_JEWELS_FILE}: {iata} has invalid reason_kind {kind!r}")
+        if not reason:
+            raise RatingError(f"{CROWN_JEWELS_FILE}: {iata} has empty reason")
+        if not valid_https_url(row["source"]):
+            raise RatingError(f"{CROWN_JEWELS_FILE}: {iata} source must use a valid https:// URL")
+        members.append(row)
+    if len(members) > CROWN_JEWELS_MAX:
+        raise RatingError(f"{CROWN_JEWELS_FILE}: exceeds {CROWN_JEWELS_MAX} members")
+    return members
+
+
 def validate(root=ROOT, seed_catalogue=None):
     anchor_ids, anchors = load_anchors(root / "rating-anchors-v04.tsv")
     owner = load_manifest(root / "ratings" / "manifest.tsv")
@@ -390,14 +489,21 @@ def rated_retired_scopes(rows, audit_path):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--coverage", action="store_true", help="emit offline coverage and publication diagnostics as JSON")
     mode.add_argument("--rank", choices=sorted(KEY_PATTERNS), help="print the ranking of one subject")
     mode.add_argument("--scope-audit", type=Path, help="list rated retired keys from the official sight scope audit TSV")
+    mode.add_argument("--crown-jewels", action="store_true",
+                      help="re-check Crown Jewels edition 1 against the pool and airport ratings")
     parser.add_argument("--batch", help="require complete coverage of one delivered manifest batch")
     args = parser.parse_args(argv)
     try:
         owner, rows = validate()
         if args.batch:
             check_batch_coverage(owner, rows, args.batch)
+        if args.coverage:
+            import rating_coverage
+            print(json.dumps(rating_coverage.report(ROOT, owner, rows), sort_keys=True, indent=2))
+            return 0
         if args.scope_audit:
             matches = rated_retired_scopes(rows, args.scope_audit)
             print("rated_previous_key\tscoped_subject_for_review")
@@ -408,7 +514,19 @@ def main(argv=None):
             for rank, key, total in ranking(rows, owner, args.rank):
                 print(f"{rank}\t{key}\t{total}")
             return 0
-    except RatingError as error:
+        if args.crown_jewels:
+            members = load_crown_jewels(ROOT, rows)
+            print(f"crown jewels edition {CROWN_JEWELS_EDITION_ID}: {len(members)} members")
+            return 0
+    except ValueError as error:
+        if args.coverage:
+            import rating_coverage
+            details = {"error": str(error)}
+            try:
+                details.update(rating_coverage.diagnostics(ROOT))
+            except ValueError:
+                pass  # The original structural error takes precedence.
+            print(json.dumps(details, sort_keys=True))
         print(f"error: {error}", file=sys.stderr)
         return 1
     batches = sorted(set(owner.values()))

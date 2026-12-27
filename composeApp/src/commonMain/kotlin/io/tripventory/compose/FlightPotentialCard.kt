@@ -399,7 +399,7 @@ internal fun FlightPotentialCard(
                         potential?.variants?.forEachIndexed { variantIndex, variant ->
                             if (variantIndex > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                             Text(
-                                assumptionText(variant.assumption, strings),
+                                flightPotentialAssumptionText(variant.assumption, strings),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.primary,
                                 modifier = Modifier.testTag("flight-potential-assumption-${variant.assumption.lowercase()}")
@@ -533,7 +533,7 @@ internal fun isConfirmedFirst(kind: FlightPotentialBriefingRowKind, briefing: Fl
 }
 
 @Composable
-private fun FlightPotentialRowView(
+internal fun FlightPotentialRowView(
     row: FlightPotentialRow,
     strings: UiStrings,
     fallbackAirports: Map<String, AirportSnapshotEntryDto>,
@@ -621,7 +621,7 @@ private fun rowTitle(kind: FlightPotentialRowKind, strings: UiStrings) = when (k
     FlightPotentialRowKind.SET_PROGRESS -> strings.text(UiTextAviation.FLIGHTD_POTENTIAL_SET_TITLE)
 }
 
-private fun assumptionText(assumption: String, strings: UiStrings) = when (assumption) {
+internal fun flightPotentialAssumptionText(assumption: String, strings: UiStrings) = when (assumption) {
     "CALCULATED" -> strings.text(UiTextAviation.FLIGHTD_POTENTIAL_ASSUMPTION_CALCULATED)
     "TRANSIT_ASSUMED" -> strings.text(UiTextAviation.FLIGHTD_POTENTIAL_ASSUMPTION_TRANSIT)
     "STAY_ASSUMED" -> strings.text(UiTextAviation.FLIGHTD_POTENTIAL_ASSUMPTION_STAY)

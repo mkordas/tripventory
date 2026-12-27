@@ -179,6 +179,7 @@ internal fun MotionCompositionPlayer(
     fps: Int = MotionOutputProfile.NATIVE_FPS,
     modifier: Modifier = Modifier,
     showNoExportNote: Boolean = true,
+    previewHeightLimit: Dp? = null,
 ) {
     key(accountNamespace, renderer) {
         val strings = LocalUiStrings.current
@@ -203,9 +204,10 @@ internal fun MotionCompositionPlayer(
 
         BoxWithConstraints(modifier.fillMaxWidth().testTag("motion-v2-player")) {
             val sideBySide = maxWidth >= 760.dp
-            val widePreviewWidth = minOf(400.dp, maxWidth * 0.53f)
+            val maximumWidth = previewHeightLimit?.times(ratio)
+            val widePreviewWidth = minOf(400.dp, maxWidth * 0.53f, maximumWidth ?: 400.dp)
             val mobileHeight = if (windowHeight > 0.dp) (windowHeight - 292.dp).coerceAtLeast(160.dp) else 400.dp
-            val mobilePreviewWidth = minOf(306.dp, mobileHeight * ratio, maxWidth)
+            val mobilePreviewWidth = minOf(306.dp, mobileHeight * ratio, maxWidth, maximumWidth ?: 306.dp)
 
             @Composable
             fun PreviewSurface(maxPreviewWidth: Dp) {

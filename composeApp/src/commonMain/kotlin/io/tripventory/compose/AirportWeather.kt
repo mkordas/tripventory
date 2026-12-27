@@ -153,7 +153,12 @@ internal fun AutoWeatherLine(
 ) {
     // null = still loading; a present value with null weather = unavailable.
     var result by remember(latitude, longitude) { mutableStateOf<Pair<AirportWeather?, Boolean>?>(null) }
-    LaunchedEffect(latitude, longitude, source) {
+    val offline = LocalOffline.current
+    LaunchedEffect(latitude, longitude, source, offline) {
+        if (offline) {
+            result = null to true
+            return@LaunchedEffect
+        }
         result = null
         observeAirportWeather(source, latitude, longitude) { result = it to true }
     }

@@ -34,7 +34,7 @@ else
   exit 1
 fi
 
-# Fast editor check only; the default and every CI invocation still run all integrity suites.
+# Context-only check for editors and verified initial claim-only PRs; normal CI runs all integrity suites.
 if [[ "${1:-}" == "--context-only" ]]; then exit 0; fi
 
 python3 "$root/scripts/check-postgis-demo-seed.py"
@@ -59,6 +59,7 @@ python3 -m unittest discover -s "$root/scripts/tests" -p test_next_packet.py
 python3 -m unittest discover -s "$root/scripts/tests" -p test_coordinate_research.py
 python3 -m unittest discover -s "$root/scripts/tests" -p test_golden_art_packet.py
 python3 -m unittest discover -s "$root/scripts/tests" -p test_ci_failures.py
+python3 -m unittest discover -s "$root/scripts/tests" -p test_ci_claim_only.py
 python3 -m unittest discover -s "$root/scripts/tests" -p test_next_local.py
 # These exact suites replace platform builds for narrowly classified tooling changes.
 # A missing or entirely skipped suite is not evidence.
