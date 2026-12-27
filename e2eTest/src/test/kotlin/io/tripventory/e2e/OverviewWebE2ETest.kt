@@ -1064,8 +1064,17 @@ class OverviewWebE2ETest : WebE2ESupport() {
                 catalogueResponses++
             }
         }
-        page.navigate(webBaseUrl)
-        dismissFirstAtlasForEmptyAccount()
+        // Exercise the dashboard with a real saved flight. First-run controls
+        // are covered separately and need not appear on an existing dashboard.
+        seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
+        val summary = page.waitForResponse({ response ->
+            response.request().method() == "GET" && response.url().substringBefore('?').endsWith("/api/v1/dashboard/summary")
+        }) {
+            page.navigate(webBaseUrl)
+        }
+        check(summary.ok()) { "Expected live dashboard summary" }
+        assertEquals(1, com.google.gson.JsonParser.parseString(summary.text()).asJsonObject.get("totalFlights").asInt)
+        page.locator("#overview-stats").waitFor()
         page.getByText("Your travel in numbers").waitFor()
         page.waitForCondition { catalogueResponses > 0 }
         page.locator("#home-sights-browse-all").waitFor()
