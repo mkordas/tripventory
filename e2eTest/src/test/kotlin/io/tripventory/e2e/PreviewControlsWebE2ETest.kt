@@ -37,6 +37,9 @@ class PreviewControlsWebE2ETest : WebE2ESupport() {
         )
         var manageRequests = 0
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
+        if (evidenceRequested("airport-jewel-shelf-phone")) {
+            seedManualFlight("WM401", "KRK", "SAB", "2020-05-04T08:00", "2020-05-04T12:15")
+        }
         context.route("$originUrl/**") { route ->
             if (!route.request().url().startsWith("$preview/")) {
                 route.fulfill(Route.FulfillOptions().setStatus(404).setBody("Expired preview"))
