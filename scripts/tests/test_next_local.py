@@ -1713,6 +1713,50 @@ esac
             self.git("worktree", "remove", "--force", str(worktree))
             self.git("branch", "-D", "tv-27-example")
 
+    def test_owner_rating_wave_high_pins_astra_medium_before_claim(self):
+        self.enable_native_exa()
+        # The real launcher must enforce the selected ticket at the boundary,
+        # even if a stale or faulty dispatcher supplied a mismatched model.
+        for path in ("scripts/next-packet.py", "scripts/backlog-item.sh"):
+            fixture = (self.repo / path).read_text()
+            self.write(path, fixture.replace("TV-27", "TV-1285").replace("tv-27", "tv-1285"))
+        revision = self.commit_workflow_fixture("Scoped rating follow-up fixture")
+        self.git("update-ref", "refs/remotes/origin/main", revision)
+        common = dict(RUN_ROUTE="research", NATIVE_EXA_ONLINE="1", FIXTURE_TIER="High")
+        for run in ("gpt-6-astra high", "gpt-6.3-astra high"):
+            result = self.launch("next", "high", RUN_MODEL=run, **common)
+            self.assertNotEqual(0, result.returncode)
+            self.assertNotIn("claim TV-1285", self.events())
+            self.assertNotIn("native-exa-probe", self.events())
+        result = self.launch("next", "high", RUN_MODEL="gpt-6.3-astra medium", **common)
+        self.assertEqual(0, result.returncode, result.stderr)
+        events = self.events()
+        self.assertLess(events.index("native-exa-probe"), events.index("claim TV-1285"))
+        self.assertIn("provenance codex:gpt-6.3-astra:high:medium:unset", events)
+        self.assertIn("--model gpt-6.3-astra", events[-1])
+        self.assertIn('model_reasoning_effort="medium"', events[-1])
+        self.assertTrue(any("models=gpt-6-astra,gpt-6.3-astra" in row for row in self.run_events()))
+        worktree, = self.root.iterdir()
+        import json
+        proof = json.loads((self.coord / worktree.name / "research-evidence.json").read_text())
+        self.assertEqual(("TV-1285", "gpt-6.3-astra", "medium"),
+                         (proof["ticket"], proof["model"], proof["effort"]))
+
+        # Legacy worktrees may lack the ticket file. The canonical branch
+        # still identifies this scope, so wrong runtime and route must stop.
+        selection = self.coord / worktree.name
+        (selection / "ticket").unlink()
+        (selection / "runtime").write_text("gpt-6-astra high\n")
+        refused = self.launch("/resume", "high", str(worktree), **common)
+        self.assertNotEqual(0, refused.returncode)
+        self.assertIn("nie zmieniam modelu", refused.stderr)
+        (selection / "runtime").write_text("gpt-6.3-astra medium\n")
+        (selection / "route").write_text("base\n")
+        refused = self.launch("/resume", "high", str(worktree), **common)
+        self.assertNotEqual(0, refused.returncode)
+        self.assertIn("recorded verified research route", refused.stderr)
+        self.assertEqual(1, self.events().count("claim TV-1285"))
+
     def test_owner_local_astra_low_helium_and_invalid_marker(self):
         marker = self.enable_astra()
         self.enable_visual()
