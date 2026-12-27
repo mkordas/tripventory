@@ -155,9 +155,16 @@ class MarginaliaResponsiveLayoutTest {
         // pixels cannot pass this negative control.
         val full = measurer.measure(AnnotatedString("Teilen"), TextStyle(fontSize = 32.sp),
             constraints = Constraints(maxWidth = 300, maxHeight = 160))
-        assertTrue(full.inkFits(full.size), "The complete glyph raster must fit")
-        assertFalse(full.inkFits(IntSize(full.size.width, full.size.height / 2)), "A partially cropped glyph height must fail")
-        assertFalse(full.inkFits(IntSize(full.size.width / 2, full.size.height)), "A partially cropped glyph width must fail")
+        // An arbitrary default 32sp font may have genuine ink overhang outside
+        // its natural layout size. Give this positive control an intentional
+        // interior origin, unlike the zero-inset production geometry checks.
+        val inset = 16
+        val padded = IntSize(full.size.width + 2 * inset, full.size.height + 2 * inset)
+        assertTrue(full.inkFits(padded, paintInset = inset), "The complete inset glyph raster must fit: ${full.size}")
+        assertFalse(full.inkFits(IntSize(padded.width, inset + full.size.height / 2), paintInset = inset),
+            "A partially cropped glyph height must fail")
+        assertFalse(full.inkFits(IntSize(inset + full.size.width / 2, padded.height), paintInset = inset),
+            "A partially cropped glyph width must fail")
     }
 
     private fun ImageComposeScene.nodes() = semanticsOwners.flatMap { it.unmergedRootSemanticsNode.subtree().toList() }
@@ -202,12 +209,12 @@ class MarginaliaResponsiveLayoutTest {
     }
 
     /** Paint the same laid-out paragraph, with no TextPainter/node clipping, into a padded Skia bitmap. */
-    private fun TextLayoutResult.inkFits(viewport: IntSize): Boolean {
+    private fun TextLayoutResult.inkFits(viewport: IntSize, paintInset: Int = 0): Boolean {
         if (layoutInput.text.text.all(Char::isWhitespace)) return true
         // The pad is for inspecting overflow, not a permitted spill tolerance.
         val pad = 64
-        val width = maxOf(size.width, viewport.width, ceil(multiParagraph.width).toInt()) + 2 * pad
-        val height = maxOf(size.height, viewport.height, ceil(multiParagraph.height).toInt()) + 2 * pad
+        val width = maxOf(size.width + paintInset, viewport.width, ceil(multiParagraph.width).toInt() + paintInset) + 2 * pad
+        val height = maxOf(size.height + paintInset, viewport.height, ceil(multiParagraph.height).toInt() + paintInset) + 2 * pad
         val bitmap = ImageBitmap(width, height)
         val canvas = Canvas(bitmap)
         CanvasDrawScope().draw(Density(1f), LayoutDirection.Ltr, canvas, Size(width.toFloat(), height.toFloat())) {
@@ -215,7 +222,7 @@ class MarginaliaResponsiveLayoutTest {
         }
         canvas.save()
         try {
-            canvas.translate(pad.toFloat(), pad.toFloat())
+            canvas.translate((pad + paintInset).toFloat(), (pad + paintInset).toFloat())
             multiParagraph.paint(canvas, color = Color.White)
         } finally { canvas.restore() }
         val pixels = bitmap.toPixelMap()
