@@ -1,0 +1,34 @@
+{
+  "pr": 1098,
+  "head": "28639af698bb6d8a613db6320c6d123d226ad107",
+  "revision": "28639af698bb6d8a613db6320c6d123d226ad107",
+  "spec": "flight-handoff",
+  "views": [
+    "flight-handoff-offer-phone",
+    "flight-handoff-coming-phone",
+    "flight-handoff-coming-wide",
+    "flight-handoff-off-route-wide",
+    "flight-handoff-denied-wide"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "flight-handoff-offer-phone": "mobile",
+    "flight-handoff-coming-phone": "mobile",
+    "flight-handoff-coming-wide": "desktop",
+    "flight-handoff-off-route-wide": "desktop",
+    "flight-handoff-denied-wide": "desktop"
+  },
+  "merge": {
+    "revision": "df32ece82204d6f9e75162e3b41e0aab2ff751b8",
+    "base": "f6810e7f903db758cf60e89588e717e30bcaee89",
+    "run": 52117386624,
+    "attempt": 1,
+    "job": 161158621428,
+    "artifacts": {
+      "web-e2e-wasm-dist": 17980701274,
+      "web-e2e-backend-jar": 17979873573,
+      "web-e2e-revision": 17979414379
+    }
+  },
+  "key": "048e044e53bff449"
+}
