@@ -132,16 +132,15 @@ class OverviewStatsService(
         }
         val years = flightStats.availableYears.toMutableSet()
         (sources + airportEvidence).mapNotNull { it.span }.forEach { span -> years += (span.start.year..span.end.year).filter { it in 1900..2200 } }
-        val airportRows = TravelAnalytics.items(AnalyticsFacts(evidence = airportEvidence), period, AnalyticsItemKind.AIRPORT, AnalyticsStatus.ALL)
-            .map { it as AnalyticsEntityItem }
+        val airportMovements = TravelAnalytics.airportMovements(AnalyticsFacts(evidence = airportEvidence), period)
         val iataById = buildMap {
             flightOverview.flights.forEach { flight ->
                 flight.origin?.let { put(it.id.toString(), it.iata) }
                 flight.destination?.let { put(it.id.toString(), it.iata) }
             }
         }
-        val topAirport = airportRows.mapNotNull { row ->
-            iataById[row.entityId]?.takeIf(String::isNotBlank)?.let { it to checkNotNull(row.movements) }
+        val topAirport = airportMovements.mapNotNull { (id, movements) ->
+            iataById[id]?.takeIf(String::isNotBlank)?.let { it to movements }
         }.groupingBy { it.first }.fold(0) { count, item -> count + item.second }.entries
             .minWithOrNull(compareByDescending<Map.Entry<String, Int>> { it.value }.thenBy { it.key })
             ?.let { OverviewTop(it.key, it.value) }
@@ -194,7 +193,7 @@ class OverviewStatsService(
             flights = flightStats.flights,
             distanceKm = flightStats.distanceKm,
             distanceCoverage = flightStats.distanceCoverage,
-            airports = airportRows.size,
+            airports = airportMovements.size,
             minutesInAir = flightStats.minutesInAir,
             timeInAirCoverage = flightStats.timeInAirCoverage,
             airlines = flightStats.airlines,

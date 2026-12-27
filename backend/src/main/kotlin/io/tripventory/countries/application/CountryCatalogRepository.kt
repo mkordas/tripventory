@@ -30,6 +30,14 @@ interface CountryCatalogRepository {
         userId: UUID, options: CountryCountingOptions, language: LanguagePreferences, landings: List<FlightLanding>,
         candidateIds: Set<UUID>, includeStoredVisits: Boolean, readLifetimeLastVisit: Boolean = true
     ): OverviewCountryCatalog
+    /** Same category/replacement lens as Overview, but only metadata the analytics reducer uses. */
+    fun findAnalyticsCountryMetadata(
+        userId: UUID, options: CountryCountingOptions, landings: List<FlightLanding>, candidateIds: Set<UUID>,
+    ): List<AnalyticsCountryMetadata> = findOverviewCountries(
+        userId, options, LanguagePreferences.fromAcceptLanguage(null), landings, candidateIds,
+        includeStoredVisits = false, readLifetimeLastVisit = false,
+    ).countries.map { AnalyticsCountryMetadata(it.geoEntityId, it.isoAlpha3) }
+
     fun findFirstTimeWinners(
         userId: UUID, includedCodes: List<String>, options: CountryCountingOptions, language: LanguagePreferences
     ): List<FirstTimeCountryWinner>
@@ -37,6 +45,8 @@ interface CountryCatalogRepository {
     fun upsertCountingOptions(userId: UUID, options: CountryCountingOptions)
     fun upsertCategoryPreferences(userId: UUID, includedByCode: Map<String, Boolean>)
 }
+
+data class AnalyticsCountryMetadata(val geoEntityId: UUID, val isoAlpha3: String?)
 
 data class CountryCountingOptions(
     val countWesternSaharaCityVisits: Boolean = true,

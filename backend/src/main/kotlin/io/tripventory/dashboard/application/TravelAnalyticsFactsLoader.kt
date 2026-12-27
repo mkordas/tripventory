@@ -55,11 +55,8 @@ class TravelAnalyticsFactsLoader(
         }
         val countryEvents = countryEvidence.read(userId, options, flightRead.landings, projection)
         val countryIds = countryEvents.mapTo(hashSetOf()) { it.entityId }.mapTo(hashSetOf(), UUID::fromString)
-        // Reuse the Countries reader's exact categories and replacements, but not its date aggregate.
-        val visibleCountries = countries.overviewCountries(
-            userId, null, options, flightRead.landings, countryIds,
-            includeStoredVisits = false, readLifetimeLastVisit = false,
-        ).countries
+        // Same included-country SQL as Overview, without loading localized names, flags or other unused metadata.
+        val visibleCountries = countries.analyticsCountryMetadata(userId, options, flightRead.landings, countryIds)
         val countryKeys = visibleCountries.mapTo(hashSetOf()) { it.geoEntityId.toString() }
         val visibleCities = visibleCities(projection.result.cities.keys)
         val memberships = attractionMemberships(projection.result.places.keys)

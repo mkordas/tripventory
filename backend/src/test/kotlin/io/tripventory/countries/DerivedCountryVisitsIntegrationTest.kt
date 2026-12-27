@@ -64,6 +64,25 @@ class DerivedCountryVisitsIntegrationTest {
         countries.progress(userId, "en").countries.single { it.isoAlpha2 == iso2 }.visited
 
     @Test
+    fun `narrow analytics country metadata matches Overview category and replacement selection`() {
+        val candidates = jdbc.queryForList("SELECT geo_entity_id FROM territorial_unit_detail", UUID::class.java).toSet()
+        val original = countries.progress(userId, "en").categoryProgress.filter { it.included }.map { it.code }.toSet()
+        try {
+            val all = countries.progress(userId, "en").categoryProgress.map { it.code }.toSet()
+            for (codes in listOf(emptySet(), setOf("UN_MEMBER_STATE"), original, all)) {
+                countries.updateIncludedCategories(userId, codes, null, "en")
+                val (options, flights) = countries.overviewFlights(userId)
+                val rich = countries.overviewCountries(userId, null, options, flights.landings, candidates,
+                    includeStoredVisits = false, readLifetimeLastVisit = false).countries
+                val lean = countries.analyticsCountryMetadata(userId, options, flights.landings, candidates)
+                assertEquals(rich.associate { it.geoEntityId to it.isoAlpha3 }, lean.associate { it.geoEntityId to it.isoAlpha3 })
+            }
+        } finally {
+            countries.updateIncludedCategories(userId, original, null, "en")
+        }
+    }
+
+    @Test
     fun `the last landing counts its country but the take-off country does not`() {
         fly("KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
         assertTrue(visited("DE"))

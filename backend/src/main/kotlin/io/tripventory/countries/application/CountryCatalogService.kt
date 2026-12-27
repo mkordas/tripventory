@@ -210,6 +210,10 @@ class CountryCatalogService(
         userId, options, LanguagePreferences.fromAcceptLanguage(acceptLanguage), landings, candidateIds, includeStoredVisits, readLifetimeLastVisit
     )
 
+    fun analyticsCountryMetadata(
+        userId: UUID, options: CountryCountingOptions, landings: List<FlightLanding>, candidateIds: Set<UUID>,
+    ): List<AnalyticsCountryMetadata> = repository.findAnalyticsCountryMetadata(userId, options, landings, candidateIds)
+
     private fun progress(
         userId: UUID, acceptLanguage: String?, options: CountryCountingOptions, landings: List<FlightLanding>,
         evidence: List<AnalyticsEvidence> = countryEvidence.read(userId, options, landings),

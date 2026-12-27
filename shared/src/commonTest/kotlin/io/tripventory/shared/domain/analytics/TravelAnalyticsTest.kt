@@ -14,6 +14,53 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class TravelAnalyticsTest : FunSpec({
+    test("lean airport movement projection equals full items across exact coarse undated and circular facts") {
+        val evidence = listOf(
+            airportEvidence("A", "2024-01-01", "same-flight"),
+            airportEvidence("A", "2024-01-01", "same-flight"),
+            airportEvidence("A", "2023-12-31", "prior"),
+            airportEvidence("B", "2024-01-10", "inside"),
+            airportEvidence("B", "2024-01-10", "coarse").copy(span = WrappedSpan.month(2024, 1), exactDays = false),
+            airportEvidence("C", "2024-01-01").copy(span = null, exactDays = false),
+            airportEvidence("D", "2024-01-01").copy(
+                span = WrappedSpan(LocalDate(2023, 12, 31), LocalDate(2024, 1, 1)), exactDays = false),
+            countryEvidence("2020-01-01"),
+        )
+        val facts = AnalyticsFacts(evidence = evidence)
+        for (period in listOf(AnalyticsPeriod.Lifetime, AnalyticsPeriod.Year(2024), AnalyticsPeriod.Month(2024, 1),
+            AnalyticsPeriod.Through(2024), AnalyticsPeriod.Through(2019),
+            AnalyticsPeriod.Range(LocalDate(2024, 1, 5), LocalDate(2024, 1, 15)))) {
+            val full = TravelAnalytics.items(facts, period, AnalyticsKind.AIRPORT, AnalyticsStatus.ALL)
+                .map { it as AnalyticsEntityItem }.associate { it.entityId to checkNotNull(it.movements) }
+            assertEquals(full, TravelAnalytics.airportMovements(facts, period))
+        }
+    }
+
+    test("incremental duplicate accumulator matches literal pair enumeration in mixed histories") {
+        for (seed in 0..40) {
+            val rows = (0..39).map { i ->
+                val day = LocalDate(2024, 1, 1 + (i * (seed + 1)) % 7)
+                val number = listOf(null, "LO1", " lo1 ", "LO2", "")[(i + seed) % 5]
+                flight("f$i", day, number = number).copy(
+                    originAirportId = "A" + (i % 2),
+                    destinationAirportId = if (i % 13 == 0) null else "B" + (i % 3),
+                )
+            }
+            val expected = rows.indices.sumOf { a -> (a + 1 until rows.size).count { b ->
+                val x = rows[a]
+                val y = rows[b]
+                val nx = x.flightNumber?.trim()?.uppercase()?.takeIf(String::isNotEmpty)
+                val ny = y.flightNumber?.trim()?.uppercase()?.takeIf(String::isNotEmpty)
+                x.destinationAirportId != null && x.originAirportId == y.originAirportId &&
+                    x.destinationAirportId == y.destinationAirportId && x.departureSpan.start == y.departureSpan.start &&
+                    (nx == null || ny == null || nx == ny)
+            } }
+            assertEquals(expected, TravelAnalytics.summarize(
+                AnalyticsFacts(flights = rows), AnalyticsPeriod.Lifetime, today = LocalDate(2025, 1, 1),
+            ).flights.possibleDuplicates)
+        }
+    }
+
     test("annual buckets agree with year reads across ties, coarse overlaps and gaps") {
         val today = LocalDate(2025, 6, 1)
         val facts = AnalyticsFacts(

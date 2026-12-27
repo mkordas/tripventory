@@ -42,6 +42,8 @@ class CountryEvidenceReader(private val footprint: UserFootprintService, private
             "SELECT geo_entity_id FROM territorial_unit_detail WHERE iso_3166_1_alpha2 = 'EH'",
             { rs, _ -> rs.getString(1) },
         ).toSet()
+        // Each identical geography path has the same allowed ancestry; fact dates and IDs remain distinct.
+        val allowedPaths = mutableMapOf<List<String>, Boolean>()
         val events = buildList<AnalyticsEvidence> {
             units.forEach { (id, reasons) ->
                 reasons.forEach reasonLoop@ { because ->
@@ -54,8 +56,12 @@ class CountryEvidenceReader(private val footprint: UserFootprintService, private
                     // First hop is the actual FootprintPolicy country attribution (including
                     // explicit sides and inherited city location); subsequent territory hops
                     // must obey the same relation types/overseas setting as Countries.
-                    val territoryPath = if (directTerritory) because.path else because.path.drop(1)
-                    if (territoryPath.zipWithNext().any { it !in allowedEdges }) return@reasonLoop
+                    if (!allowedPaths.getOrPut(because.path) {
+                            val start = if (directTerritory) 0 else 1
+                            (start until because.path.lastIndex).all { index ->
+                                (because.path[index] to because.path[index + 1]) in allowedEdges
+                            }
+                        }) return@reasonLoop
                     val date = when (because.sourceKind) {
                         EvidenceSourceKind.DIRECT_VISIT -> visits[because.sourceId]?.let(::visitFactDate)
                         EvidenceSourceKind.TRIP_STOP -> stops[because.sourceId]?.let(::stopFactDate)

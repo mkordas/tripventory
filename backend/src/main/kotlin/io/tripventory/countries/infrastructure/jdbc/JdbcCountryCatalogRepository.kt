@@ -2,6 +2,7 @@ package io.tripventory.countries.infrastructure.jdbc
 
 import io.tripventory.common.tripStopCountryOrigin
 import io.tripventory.common.regionalFlagEmoji
+import io.tripventory.countries.application.AnalyticsCountryMetadata
 import io.tripventory.countries.application.AirportContactRead
 import io.tripventory.countries.application.ConstituentAirportLinker
 import io.tripventory.countries.application.CountryCatalogRepository
@@ -196,24 +197,7 @@ class JdbcCountryCatalogRepository(private val jdbc: JdbcTemplate) : CountryCata
     ): OverviewCountryCatalog {
         require(!includeStoredVisits || readLifetimeLastVisit)
         val includedIds = jdbc.query(
-            """WITH enabled_categories AS (
-                   SELECT c.category_code
-                     FROM country_category c
-                     LEFT JOIN user_country_category_preference p ON p.category_code = c.category_code AND p.user_id = ?
-                    WHERE COALESCE(p.included, c.default_included)
-               )
-               SELECT e.id
-                 FROM territorial_unit_detail unit
-                 JOIN geo_entity e ON e.id = unit.geo_entity_id
-                WHERE $COUNTRY_CATALOGUE_FILTER
-                  AND EXISTS (
-                      SELECT 1 FROM geo_entity_country_category m JOIN enabled_categories c USING (category_code)
-                       WHERE m.geo_entity_id = e.id
-                  )
-                  AND NOT EXISTS (
-                      SELECT 1 FROM country_category_replacement r JOIN enabled_categories c USING (category_code)
-                       WHERE r.geo_entity_id = e.id
-                  )""".trimIndent(),
+            includedCountriesSql("e.id"),
             { rs, _ -> rs.getObject(1, UUID::class.java) }, userId
         )
         if (includedIds.isEmpty()) return OverviewCountryCatalog(0, emptyList())
@@ -228,6 +212,39 @@ class JdbcCountryCatalogRepository(private val jdbc: JdbcTemplate) : CountryCata
         )
         return OverviewCountryCatalog(includedIds.size, countries)
     }
+
+    override fun findAnalyticsCountryMetadata(
+        userId: UUID, options: CountryCountingOptions, landings: List<FlightLanding>, candidateIds: Set<UUID>,
+    ): List<AnalyticsCountryMetadata> {
+        if (candidateIds.isEmpty()) return emptyList()
+        return jdbc.query(
+            includedCountriesSql("e.id, unit.iso_3166_1_alpha3", "AND e.id = ANY(?::uuid[])"),
+            { rs, _ -> AnalyticsCountryMetadata(rs.getObject("id", UUID::class.java),
+                rs.getString("iso_3166_1_alpha3")?.trim()?.takeIf(String::isNotBlank)) },
+            userId, candidateIds.toTypedArray(),
+        )
+    }
+
+    /** One shared inclusion/replacement query for rich Overview cards and narrow analytics metadata. */
+    private fun includedCountriesSql(columns: String, restriction: String = "") =
+        """WITH enabled_categories AS (
+                   SELECT c.category_code
+                     FROM country_category c
+                     LEFT JOIN user_country_category_preference p ON p.category_code = c.category_code AND p.user_id = ?
+                    WHERE COALESCE(p.included, c.default_included)
+               )
+               SELECT $columns
+                 FROM territorial_unit_detail unit
+                 JOIN geo_entity e ON e.id = unit.geo_entity_id
+                WHERE $COUNTRY_CATALOGUE_FILTER
+                  AND EXISTS (
+                      SELECT 1 FROM geo_entity_country_category m JOIN enabled_categories c USING (category_code)
+                       WHERE m.geo_entity_id = e.id
+                  )
+                  AND NOT EXISTS (
+                      SELECT 1 FROM country_category_replacement r JOIN enabled_categories c USING (category_code)
+                       WHERE r.geo_entity_id = e.id
+                  ) $restriction""".trimIndent()
 
     private data class OverviewSelection(val included: List<UUID>, val candidates: List<UUID>, val includeStoredVisits: Boolean)
 
