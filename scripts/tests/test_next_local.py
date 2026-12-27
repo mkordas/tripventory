@@ -424,11 +424,15 @@ esac
                    fi
                    : > "$EVENTS.snapshot"
                  fi
-                 [[ ! -f "$EVENTS.draft" ]] || is_draft=true
+                 if [[ ${READY_AFTER_SNAPSHOT:-0} == 1 ]]; then
+                   [[ ! -f "$EVENTS.ready-snapshot" ]] || is_draft=false
+                   : > "$EVENTS.ready-snapshot"
+                 fi
                  print -r -- "${CLAIM_PR_NUMBER-300}"$'\t'"${RESUME_BRANCH:-$3}"$'\t'"${REMOTE_HEAD:-$(command git rev-parse HEAD)}"$'\t'"${RESUME_MERGEABLE:-MERGEABLE}"$'\t'"$is_draft"
                elif [[ $2 == ready ]]; then
-                 [[ $3 == "${CLAIM_PR_NUMBER-300}" && $4 == --undo ]] || return 1
+                 # A writer must never automatically reverse Ready.
                  : > "$EVENTS.draft"
+                 return 99
                elif [[ $2 == view ]]; then print -r -- "${RESUME_BRANCH:-$3}"
                else print true; fi
              }
@@ -1074,29 +1078,88 @@ esac
         self.assertFalse((self.coord / worktree.name / "claim-attempted").exists())
         self.assertEqual(["packet --next med"], self.events())
 
-    def test_resume_ready_restores_draft_before_model(self):
+    def test_fresh_claim_ready_or_moved_before_model_preserves_receipt_without_inference(self):
+        for scenario in ("ready", "moved"):
+            with self.subTest(scenario=scenario):
+                self.log.unlink(missing_ok=True)
+                extras = {"RESUME_DRAFT": "false"} if scenario == "ready" else {"REMOTE_HEAD": "b" * 40}
+                blocked = self.launch("next", "med", **extras)
+                self.assertEqual(1, blocked.returncode, blocked.stderr)
+                self.assertIn("PR #300 jest Ready" if scenario == "ready" else "claim zmienił się przed modelem",
+                              blocked.stderr)
+                worktree, = self.root.iterdir()
+                receipt = self.coord / worktree.name / "claimed-pr"
+                self.assertEqual("300", receipt.read_text().strip())
+                self.assertEqual(1, self.events().count("claim TV-27"))
+                self.assertFalse(Path(str(self.log) + ".prompt").exists())
+                self.assertFalse(Path(str(self.log) + ".draft").exists())
+                self.git("worktree", "remove", str(worktree))
+                self.git("branch", "-D", "tv-27-example")
+
+    def test_resume_ready_is_read_only_and_owner_restored_draft_can_resume(self):
         self.assertEqual(0, self.launch("next", "med").returncode)
         worktree = next(self.root.iterdir())
+        def local_git(*args):
+            return subprocess.check_output(["git", "-C", str(worktree), *args], text=True).strip()
+        (worktree / "owner-work.txt").write_text("unpublished owner work")
+        head, status, events = local_git("rev-parse", "HEAD"), local_git("status", "--porcelain"), self.events()
+        receipt = self.coord / worktree.name / "claimed-pr"
         resumed = self.launch("/resume", "med", str(worktree), TRIPVENTORY_VERIFY_MODE="local",
-                              RESUME_DRAFT="false")
-        self.assertEqual(0, resumed.returncode, resumed.stderr)
-        self.assertTrue(Path(str(self.log) + ".draft").is_file())
+                              RESUME_DRAFT="false", RESUME_MERGEABLE="CONFLICTING")
+        self.assertEqual(1, resumed.returncode, resumed.stderr)
+        self.assertIn("PR #300 jest Ready", resumed.stderr)
+        self.assertIn("tripventory /ci 300 " + head, resumed.stderr)
+        self.assertIn("tripventory /wait 300 " + head, resumed.stderr)
+        self.assertFalse(Path(str(self.log) + ".draft").exists())
+        self.assertEqual(events, self.events(), "No model, repair, or second claim on Ready")
+        self.assertEqual(head, local_git("rev-parse", "HEAD"))
+        self.assertEqual(status, local_git("status", "--porcelain"))
+        self.assertEqual("300", receipt.read_text().strip())
+        self.assertNotEqual(0, subprocess.run(["git", "-C", str(worktree), "rev-parse", "-q", "--verify", "MERGE_HEAD"],
+                                             capture_output=True).returncode)
+        # The owner, not this launcher, may choose to return the PR to draft.
+        (worktree / "owner-work.txt").unlink()
+        restored = self.launch("/resume", "med", str(worktree), TRIPVENTORY_VERIFY_MODE="local", RESUME_DRAFT="true")
+        self.assertEqual(0, restored.returncode, restored.stderr)
         self.assertEqual(1, self.events().count("claim TV-27"))
+        self.assertFalse(Path(str(self.log) + ".draft").exists())
+
+    def test_resume_ready_transition_during_preparation_stops_before_model(self):
+        self.assertEqual(0, self.launch("next", "med").returncode)
+        worktree = next(self.root.iterdir())
+        events = self.events()
+        resumed = self.launch("/resume", "med", str(worktree), TRIPVENTORY_VERIFY_MODE="local",
+                              READY_AFTER_SNAPSHOT="1")
+        self.assertEqual(1, resumed.returncode, resumed.stderr)
+        self.assertIn("PR #300 jest Ready", resumed.stderr)
+        self.assertEqual(events, self.events())
+        self.assertFalse(Path(str(self.log) + ".draft").exists())
+
+    def test_clean_resume_rechecks_remote_head_immediately_before_model(self):
+        self.assertEqual(0, self.launch("next", "med").returncode)
+        worktree = next(self.root.iterdir())
+        events = self.events()
+        resumed = self.launch("/resume", "med", str(worktree), TRIPVENTORY_VERIFY_MODE="local",
+                              MOVE_AFTER_SNAPSHOT="b" * 40)
+        self.assertEqual(1, resumed.returncode, resumed.stderr)
+        self.assertIn("claim zmienił się przed modelem", resumed.stderr)
+        self.assertEqual(events, self.events())
+        self.assertFalse(Path(str(self.log) + ".draft").exists())
 
     def test_resume_pins_github_host_and_repo_without_logging_credentials(self):
         self.assertEqual(0, self.launch("next", "med").returncode)
         worktree = next(self.root.iterdir())
         resumed = self.launch(
             "/resume", "med", str(worktree), TRIPVENTORY_VERIFY_MODE="local",
-            RESUME_DRAFT="false", ASSERT_CANONICAL_GH="1", GH_HOST="enterprise.invalid",
+            ASSERT_CANONICAL_GH="1", GH_HOST="enterprise.invalid",
             GH_REPO="foreign/clone", GITHUB_REPOSITORY="foreign/clone", GH_TOKEN="fixture-token",
         )
         self.assertEqual(0, resumed.returncode, resumed.stderr)
-        self.assertEqual(["api user", "api repos/mkordas/tripventory", "pr view", "pr ready", "pr view"],
+        self.assertEqual(["api user", "api repos/mkordas/tripventory", "pr view", "pr view"],
                          Path(str(self.log) + ".gh").read_text().splitlines())
         self.assertNotIn("fixture-token", resumed.stdout + resumed.stderr)
         self.assertNotIn("enterprise.invalid", resumed.stdout + resumed.stderr)
-        self.assertTrue(Path(str(self.log) + ".draft").is_file())
+        self.assertFalse(Path(str(self.log) + ".draft").exists())
         self.assertEqual(1, self.events().count("claim TV-27"))
 
     def test_wait_is_model_free_and_bounded(self):
