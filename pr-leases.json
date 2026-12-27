@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:1135": {
+      "owner": "dot-d1824-experience-budget",
+      "expectedHead": "158a83fc3d5fe6435b874c075ca6fe403d49ce99",
+      "baseHead": "f6810e7f903db758cf60e89588e717e30bcaee89",
+      "leaseUntil": "2026-12-27T17:28:36.550Z"
+    }
+  }
 }
