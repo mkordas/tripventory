@@ -811,6 +811,36 @@ class OverviewWebE2ETest : WebE2ESupport() {
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
         seedManualFlight("LH1364", "FRA", "KRK", "2019-06-02", "2019-06-02", timePrecision = "DATE_ONLY")
         seedManualFlight("LH1365", "KRK", "FRA", "2019-06-03", "2019-06-03", timePrecision = "DATE_ONLY")
+        // A flight is not a collected attraction. Seed one real canonical sight
+        // before opening Overview so the rarity badge has qualifying evidence.
+        val catalogue = httpClient.send(
+            backendRequest("/api/v1/sights/top-1000").header("Accept-Language", "en").GET().build(),
+            HttpResponse.BodyHandlers.ofString(),
+        )
+        assertEquals(200, catalogue.statusCode())
+        val sight = com.google.gson.JsonParser.parseString(catalogue.body()).asJsonArray
+            .map { it.asJsonObject }.single { it.get("geoEntityId").asString == "feb9e266-fcc5-88e6-e0a6-0403282e5f6e" }
+        val sightId = sight.get("geoEntityId").asString
+        assertEquals("Stonehenge", sight.get("name").asString)
+        val expectedTier = requireNotNull(sight.get("rarityTier")?.takeUnless { it.isJsonNull }) {
+            "Stonehenge fixture must have a qualifying catalogue rarity"
+        }.asString.lowercase()
+        val visit = httpClient.send(
+            backendRequest("/api/v1/visits").timeout(Duration.ofSeconds(10))
+                .header("Content-Type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString("""{"geoEntityId":"$sightId","precision":"UNKNOWN"}""")).build(),
+            HttpResponse.BodyHandlers.ofString(),
+        )
+        assertEquals(201, visit.statusCode(), visit.body())
+        val timeline = httpClient.send(
+            backendRequest("/api/v1/visits/timeline").header("Accept-Language", "en").GET().build(),
+            HttpResponse.BodyHandlers.ofString(),
+        )
+        assertEquals(200, timeline.statusCode())
+        val attraction = com.google.gson.JsonParser.parseString(timeline.body()).asJsonArray
+            .map { it.asJsonObject }.single { it.get("geoEntityId").asString == sightId && it.get("entityType").asString == "ATTRACTION" }
+        assertEquals("Stonehenge", attraction.get("placeName").asString)
+        assertEquals(expectedTier, attraction.get("rarityTier").asString.lowercase())
         page.navigate("$webBaseUrl/#/overview")
         page.locator("#personal-records-data-settled").waitFor()
         val average = page.locator("#overview-stat-average")
@@ -823,11 +853,13 @@ class OverviewWebE2ETest : WebE2ESupport() {
         assertThat(airTime).containsText("Flights without times: 2")
         val rarestPlace = page.locator("#record-rarest-place")
         rarestPlace.scrollComposeIntoView()
+        assertThat(rarestPlace).containsText("Stonehenge")
         val badge = rarestPlace.locator("[id^=rarity-badge-]")
         assertThat(badge).hasCount(1)
         // The real catalogue tier may change; its accessible name must still match its visual-tier identity.
         val tier = requireNotNull(badge.getAttribute("id")).removePrefix("rarity-badge-")
         assertTrue(tier in setOf("common","uncommon","rare","epic","legendary","mythic"))
+        assertEquals(expectedTier, tier, "The visited canonical sight's catalogue rarity must match its rendered badge")
         val tierLabel = tier.replaceFirstChar { it.uppercase() }
         assertThat(badge).hasAccessibleName(tierLabel)
         assertThat(rarestPlace.getByText(tierLabel, Locator.GetByTextOptions().setExact(true))).hasCount(0)
