@@ -332,7 +332,7 @@ for pattern in ("test_data_doctor.py", "test_validate_coordinate_provenance.py",
         if incomplete:
             return 2
         if ci_only:
-            report("PASS", "lightweight preflight; draft push only, exact CI/review still required")
+            report("PASS", "lightweight preflight; PR push only, exact CI/review still required")
         else:
             report("PASS", "local preflight; CI/review still required")
         return 0
@@ -353,7 +353,7 @@ def main():
     parser.add_argument("--summary-only", action="store_true", help="print verdicts; retain complete local stdout/stderr")
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--ci-only", action="store_true",
-                      help="no local Gradle or Chromium; require equivalent exact-merge CI before Ready")
+                      help="no local Gradle or Chromium; require equivalent exact-merge CI before merge")
     mode.add_argument("--ci-integration", action="store_true",
                         help="compile backend tests locally; require backend/PostGIS and UI smoke in CI")
     mode.add_argument("--compile-only", action="store_true",
