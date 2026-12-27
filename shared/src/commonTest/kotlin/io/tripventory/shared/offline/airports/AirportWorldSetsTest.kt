@@ -64,7 +64,7 @@ class AirportWorldSetsTest {
             AirportWorldSet.EXTREME_APPROACHES_STOL to (listOf(polarExtreme) to listOf(polarExtreme)),
             AirportWorldSet.POLAR_RUNWAYS to (listOf(polarExtreme) to listOf(polarExtreme)),
             AirportWorldSet.VAULTED_LEGENDS to (listOf(old) to listOf(old)),
-            AirportWorldSet.CROWN_JEWELS to (emptyList() to emptyList())
+            AirportWorldSet.CROWN_JEWELS to (emptyList<AirportSnapshotEntryDto>() to emptyList<AirportSnapshotEntryDto>())
         )
         for ((set, lists) in expected) {
             assertEquals(lists.first, bySet.getValue(set).members)
