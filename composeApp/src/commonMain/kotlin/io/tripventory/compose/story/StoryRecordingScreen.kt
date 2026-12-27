@@ -174,7 +174,7 @@ internal fun StoryRecordingScreen(
                 }
 
                 if (!failedBeforeRecording) {
-                    EarthHorizonArt(height = if (shortRec) 62.dp else 108.dp, shallow = true, modifier = Modifier.fillMaxWidth())
+                    if (!largeText) EarthHorizonArt(height = if (shortRec) 62.dp else 108.dp, shallow = true, modifier = Modifier.fillMaxWidth())
 
                     Column(
                         modifier = Modifier.widthIn(max = 680.dp).fillMaxWidth().padding(horizontal = 20.dp),
