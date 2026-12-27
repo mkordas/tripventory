@@ -1,1 +1,1 @@
-{"schema":1,"leases":{}}
+{"schema":1,"leases":{"pr:1069":{"owner":"dot-A1015-1069","expectedHead":"8781d06dd491630adb0ac4cc6cb5f22a7cfeb88e","baseHead":"78b795f9fbd4d09612d83ebc8614de5c5cecd02c","leaseUntil":"2026-12-27T09:21:12.793Z"},"merge:main":{"owner":"dot-A1015-1069","expectedHead":"8781d06dd491630adb0ac4cc6cb5f22a7cfeb88e","baseHead":"78b795f9fbd4d09612d83ebc8614de5c5cecd02c","leaseUntil":"2026-12-27T09:21:12.793Z"}}}
