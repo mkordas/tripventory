@@ -44,6 +44,86 @@ class LogbookWebE2ETest : WebE2ESupport() {
         assertThat(note).hasCount(0)
     }
 
+    @Test
+    @Tag("smoke")
+    fun `failed save requires a fresh read and retains the same draft without duplicate writes`() = withFailureArtifact {
+        val path = Pattern.compile(".*/api/v1/account/memories/[^/?]+$")
+        val attempts = mutableListOf<Pair<String, String>>()
+        var realWrites = 0
+        val expectedErrors = mutableListOf<String>()
+        val observedErrors = mutableListOf<String>()
+        val expectedMessages = setOf(
+            "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+            "Failed to load resource: the server responded with a status of 503 ()"
+        )
+        page.onConsoleMessage { message ->
+            val url = expectedErrors.firstOrNull {
+                it !in observedErrors || expectedErrors.count { expected -> expected == it } > observedErrors.count { observed -> observed == it }
+            }
+            if (url != null && message.type() == "error" && message.text() in expectedMessages &&
+                (message.location() == url || message.location().startsWith("$url:")) &&
+                consoleErrors.lastOrNull() == message.text()) {
+                consoleErrors.removeAt(consoleErrors.lastIndex)
+                observedErrors += url
+            }
+        }
+        page.route(path) { route ->
+            if (route.request().method() != "PUT") route.resume()
+            else {
+                val url = route.request().url()
+                attempts += url to checkNotNull(route.request().postData())
+                if (attempts.size == 2) {
+                    // The actual backend commits; the browser receives a failed response.
+                    val response = route.fetch()
+                    assertEquals(200, response.status())
+                    realWrites++
+                }
+                expectedErrors += url
+                route.fulfill(Route.FulfillOptions().setStatus(503).setContentType("application/problem+json")
+                    .setBody("""{"status":503,"detail":"Temporary failure"}"""))
+            }
+        }
+        page.navigate("$webBaseUrl/#/trips?view=logbook")
+        page.locator("#memory-toggle").clickComposeInMainList()
+        page.locator("#memory-new").clickComposeInMainList()
+        page.fillCompose("Private note", "Recovered private draft", "memory-note", inMainList = true)
+        val save = page.locator("#memory-save")
+        // Deliver the actual browser connectivity event while keeping transport
+        // reachable: a wrongly sent PUT would be counted by the interceptor.
+        page.evaluate("window.dispatchEvent(new Event('offline'))")
+        try {
+            assertThat(page.locator("#offline-mode")).isVisible()
+            save.clickComposeInMainList()
+            assertThat(page.locator("#memory-note")).isVisible()
+            assertThat(save).isEnabled()
+            assertEquals(0, attempts.size)
+        } finally {
+            page.evaluate("window.dispatchEvent(new Event('online'))")
+        }
+        save.clickComposeInMainList()
+        val retry = page.locator("#memory-refresh")
+        assertThat(retry).hasText("Try again")
+        assertThat(page.locator("#memory-note")).hasCount(0)
+        assertEquals(1, attempts.size)
+        assertEquals(0, realWrites)
+        retry.clickComposeInMainList()
+        assertThat(save).isEnabled()
+        assertEquals(1, attempts.size)
+        // Do not refill the editor: its retained draft must produce the exact same request.
+        save.clickComposeInMainList()
+        assertThat(retry).hasText("Try again")
+        assertEquals(2, attempts.size)
+        assertEquals(attempts[0], attempts[1])
+        assertEquals(1, realWrites)
+        retry.clickComposeInMainList()
+        assertThat(page.locator("#memory-text")).hasText("Recovered private draft")
+        assertThat(page.locator("#memory-note")).hasCount(0)
+        assertEquals(2, attempts.size)
+        page.waitForCondition { observedErrors.size >= 2 }
+        assertEquals(expectedErrors.sorted(), observedErrors.sorted())
+        expectedErrors.forEach { url -> assertTrue(serverErrorResponses.remove("503 PUT $url")) }
+    }
+
     private fun seedHistory() {
         val today = LocalDate.now(ZoneId.of("Europe/Warsaw"))
         val anniversary = today.minusYears(4)

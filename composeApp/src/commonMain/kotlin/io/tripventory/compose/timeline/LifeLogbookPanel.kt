@@ -100,9 +100,12 @@ internal fun LogbookHeader(
 
 /** Keep the route adapter out of App.kt and reset private state when the account cache changes. */
 @Composable
-internal fun LogbookRoutePanel(api: LogbookApi, readCache: OfflineReadCache, memory: LogbookMemoryNavigation, navigate: (AppRoute) -> Unit) {
-    key(readCache, api) {
-        LifeLogbookPanel(api,
+internal fun LogbookRoutePanel(api: LogbookApi, readCache: OfflineReadCache, memory: LogbookMemoryNavigation, navigate: (AppRoute) -> Unit, accountNamespace: String) {
+    key(readCache, api, accountNamespace) {
+        val boundApi = remember(api, accountNamespace) {
+            if (api is KtorLogbookApi) api.forMemoryAccount(accountNamespace) else api
+        }
+        LifeLogbookPanel(boundApi,
             onWrapUp = { from, to -> navigate(AppRoute.WrappedJourney(from, to)) },
             readCache = readCache, onOpenMemory = navigate, memory = memory)
     }

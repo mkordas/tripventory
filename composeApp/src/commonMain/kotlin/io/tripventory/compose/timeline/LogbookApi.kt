@@ -20,6 +20,13 @@ import io.ktor.client.statement.bodyAsText
 import io.ktor.http.HttpHeaders
 import io.ktor.serialization.kotlinx.json.json
 import io.tripventory.compose.AccessTokenProvider
+import io.tripventory.compose.ApiCallException
+import io.tripventory.compose.GoogleAuthProvider
+import io.tripventory.compose.OfflineMode
+import kotlinx.io.IOException
+import io.tripventory.compose.previewAccountNamespace
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import io.tripventory.compose.apiCallException
 import io.tripventory.compose.platformApiBaseUrl
 import io.tripventory.compose.platformLanguageTag
@@ -44,17 +51,21 @@ class KtorLogbookApi(
     private val http: HttpClient,
     private val baseUrl: String,
     private val accessTokens: AccessTokenProvider? = null,
-    private val languageTag: String = "en"
+    private val languageTag: String = "en",
+    private val memoryExpectedAccount: String? = null
 ) : LogbookApi {
     private val memoriesUrl get() = "$baseUrl/api/v1/account/memories"
 
-    internal suspend fun memories(): PrivateMemoriesDto = call { token ->
+    internal fun forMemoryAccount(accountNamespace: String): KtorLogbookApi =
+        KtorLogbookApi(http, baseUrl, accessTokens, languageTag, accountNamespace)
+
+    internal suspend fun memories(): PrivateMemoriesDto = memoryCall { token ->
         http.get(memoriesUrl) {
             token?.let { header(HttpHeaders.Authorization, "Bearer $it") }
         }.body()
     }
 
-    internal suspend fun saveMemory(id: String, request: SavePrivateMemoryDto): PrivateMemoryDto = call { token ->
+    internal suspend fun saveMemory(id: String, request: SavePrivateMemoryDto): PrivateMemoryDto = memoryCall { token ->
         http.put("$memoriesUrl/$id") {
             token?.let { header(HttpHeaders.Authorization, "Bearer $it") }
             contentType(ContentType.Application.Json)
@@ -63,7 +74,7 @@ class KtorLogbookApi(
     }
 
     internal suspend fun deleteMemory(id: String, version: Long) {
-        call { token ->
+        memoryCall { token ->
             http.delete("$memoriesUrl/$id") {
                 token?.let { header(HttpHeaders.Authorization, "Bearer $it") }
                 parameter("expectedVersion", version)
@@ -92,6 +103,46 @@ class KtorLogbookApi(
         }.body()
     }
 
+    // Never replay a private write after an unauthorized response. Pin the owner
+    // around token acquisition and response publication, as for Settings sharing.
+    private suspend fun checkMemoryAccount() {
+        currentCoroutineContext().ensureActive()
+        val current = when (val provider = accessTokens) {
+            is GoogleAuthProvider -> provider.currentAccountOrNull()?.subject
+            null -> previewAccountNamespace(baseUrl) ?: "local"
+            else -> null
+        }
+        if (memoryExpectedAccount == null || current != memoryExpectedAccount) {
+            throw ApiCallException(403, "Private memory account unavailable")
+        }
+    }
+
+    private fun requireMemoryOnline() {
+        if (OfflineMode.disconnected.value) throw IOException("Private memory is offline")
+    }
+
+    private suspend fun <T> memoryCall(block: suspend (token: String?) -> T): T {
+        checkMemoryAccount()
+        return try {
+            requireMemoryOnline()
+            val token = accessTokens?.accessTokenOrNull()
+            checkMemoryAccount()
+            if (accessTokens != null && token == null) throw ApiCallException(401, "Private memory account unavailable")
+            requireMemoryOnline()
+            block(token)
+        } catch (error: ClientRequestException) {
+            throw apiCallException(error.response.status.value, error.response.bodyAsText())
+        } catch (error: ServerResponseException) {
+            throw apiCallException(error.response.status.value, error.response.bodyAsText())
+        } catch (error: Error) {
+            normalizeMemoryFetchFailure(error)
+        } finally {
+            // Errors are also account-scoped: never retain an old draft on a
+            // transport failure observed after a different owner arrived.
+            checkMemoryAccount()
+        }
+    }
+
     private suspend fun <T> call(block: suspend (token: String?) -> T): T = try {
         withAccessTokenRetry(accessTokens, block)
     } catch (error: ClientRequestException) {
@@ -111,4 +162,11 @@ class KtorLogbookApi(
             return KtorLogbookApi(client, platformApiBaseUrl(), accessTokens, languageTag)
         }
     }
+}
+
+// Ktor Wasm commonFetch can reject with a plain Kotlin Error, not Exception.
+// Treat only that transport signature as uncertain and require a fresh read.
+internal fun normalizeMemoryFetchFailure(error: Error): Nothing {
+    if (error::class != Error::class || error.message != "Fail to fetch") throw error
+    throw IllegalStateException(error.message, error)
 }

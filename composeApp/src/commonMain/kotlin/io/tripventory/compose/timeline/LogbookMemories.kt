@@ -13,6 +13,8 @@ import io.tripventory.shared.domain.PrivateMemoryPolicy
 import io.tripventory.shared.offline.PrivateMemorySession
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlin.uuid.Uuid
@@ -39,6 +41,29 @@ internal fun WhenPick.memoryContent(text: String, list: String, now: LocalDate):
         dayValue?.toString() ?: partial, endDay?.toString())
 }
 
+/** A sent draft may only be revealed again after a fresh same-owner version check. */
+internal data class PendingMemorySave(val id: String, val request: SavePrivateMemoryDto) {
+    override fun toString() = "PendingMemorySave(redacted)"
+
+    fun confirmed(entries: List<PrivateMemoryDto>): Boolean {
+        val current = entries.filter { it.id == id }.singleOrNull() ?: return false
+        // Sealed content cannot be compared; do not claim a matching write without evidence.
+        return current.version == request.expectedVersion + 1 && !current.locked &&
+            current.content == request.content && current.unlockOn == request.unlockOn && current.unlockZone == request.unlockZone
+    }
+
+    fun recover(entries: List<PrivateMemoryDto>): PrivateMemoryDto? {
+        val matches = entries.filter { it.id == id }
+        if (matches.size > 1) return null
+        val current = matches.singleOrNull()
+        if (request.expectedVersion == 0L) {
+            if (current != null) return null
+        } else if (current == null || current.locked || current.content == null ||
+            current.version != request.expectedVersion) return null
+        return PrivateMemoryDto(id, request.expectedVersion, false, request.content, request.unlockOn, request.unlockZone)
+    }
+}
+
 // The route keys this composition by account cache and API. Never save drafts or projections to disk.
 @Composable
 internal fun PrivateMemories(api: KtorLogbookApi) {
@@ -51,11 +76,19 @@ internal fun PrivateMemories(api: KtorLogbookApi) {
     var busy by remember { mutableStateOf(false) }
     var failed by remember { mutableStateOf(false) }
     var edit by remember { mutableStateOf<PrivateMemoryDto?>(null) }
+    var pending by remember { mutableStateOf<PendingMemorySave?>(null) }
     var deleting by remember { mutableStateOf<String?>(null) }
     DisposableEffect(session) { onDispose { session.clear() } }
 
-    fun sync(write: (suspend () -> Unit)? = null) {
+    fun sync(draft: PendingMemorySave? = null, write: (suspend () -> Unit)? = null) {
         if (busy) return
+        // A known disconnect is not an uncertain write: retain the editor and
+        // do not enter busy, queue a request, or clear its visible draft.
+        if (OfflineMode.disconnected.value) {
+            failed = true
+            return
+        }
+        if (draft != null) pending = draft
         busy = true
         failed = false
         deleting = null
@@ -65,18 +98,30 @@ internal fun PrivateMemories(api: KtorLogbookApi) {
                     // A lost response may have sealed or deleted an entry. Drop stale projections first.
                     session.clear()
                     entries = emptyList()
-                    write()
                     edit = null
+                    write()
+                    currentCoroutineContext().ensureActive()
+                    pending = null
                 }
                 val result = api.memories()
+                currentCoroutineContext().ensureActive()
                 val id = owner ?: result.userId
+                if (!session.refresh(id) { result }) throw ApiCallException(403, "Private memory account unavailable")
                 owner = id
-                check(session.refresh(id) { result })
                 entries = session.offline(id)
+                pending?.let { saved ->
+                    // Explicit Retry only reads. Never automatically repeat a mutation.
+                    edit = saved.recover(entries)
+                    failed = edit == null && !saved.confirmed(entries)
+                    pending = null
+                }
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (error: Exception) {
-                if (error is ApiCallException && error.statusCode in listOf(401, 403)) session.clear()
+                if (error is ApiCallException && error.statusCode in listOf(401, 403)) {
+                    session.clear()
+                    pending = null
+                }
                 entries = owner?.let(session::offline).orEmpty()
                 failed = true
                 edit = null
@@ -88,7 +133,7 @@ internal fun PrivateMemories(api: KtorLogbookApi) {
 
     FilledTonalButton(onClick = {
         open = !open
-        if (open) sync() else { edit = null; deleting = null }
+        if (open) sync() else { edit = null; pending = null; deleting = null; session.clear(); entries = emptyList() }
     }, enabled = !busy, modifier = Modifier.fillMaxWidth().testTag("memory-toggle")) {
         Text(s.text(UiTextWorld.MEMORIES))
         Spacer(Modifier.width(8.dp))
@@ -102,7 +147,9 @@ internal fun PrivateMemories(api: KtorLogbookApi) {
             if (failed) Text(s.text(UiTextWorld.MEMORY_ERROR), color = MaterialTheme.colorScheme.error)
             val draft = edit
             if (draft != null && !busy) {
-                MemoryEditor(draft, { edit = null }) { request -> sync { api.saveMemory(draft.id, request) } }
+                MemoryEditor(draft, { edit = null }) { request ->
+                    sync(PendingMemorySave(draft.id, request)) { api.saveMemory(draft.id, request) }
+                }
             } else if (!busy) {
                 if (!failed && entries.isEmpty()) Text(s.text(UiTextWorld.MEMORY_EMPTY))
                 if (!failed) Button(onClick = {
@@ -111,6 +158,9 @@ internal fun PrivateMemories(api: KtorLogbookApi) {
                 }, modifier = Modifier.testTag("memory-new")) { Text(s.text(UiTextWorld.MEMORY_NEW)) }
                 TextButton(onClick = { sync() }, modifier = Modifier.testTag("memory-refresh")) {
                     Text(s.text(if (failed) UiText.STATE_RETRY else UiTextWorld.MEMORY_REFRESH))
+                }
+                if (pending != null) TextButton(onClick = { pending = null }, modifier = Modifier.testTag("memory-discard-draft")) {
+                    Text(s.text(UiText.COMMON_CANCEL))
                 }
                 entries.forEach { entry ->
                     HorizontalDivider()
