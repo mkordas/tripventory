@@ -1,7 +1,7 @@
 {
   "pr": 1058,
-  "head": "73022249eacf20ee51c17b20ae4470c82360a531",
-  "revision": "73022249eacf20ee51c17b20ae4470c82360a531",
+  "head": "789e1a2e93f27d0df7c63bee5aa40ba37eb9f4a7",
+  "revision": "789e1a2e93f27d0df7c63bee5aa40ba37eb9f4a7",
   "spec": "airport-offline-history",
   "views": [
     "airport-offline-phone",
@@ -28,5 +28,17 @@
     "airport-history-restored-phone": "mobile",
     "airport-history-restored-wide": "desktop"
   },
-  "key": "b733b61eb8049ab1"
+  "merge": {
+    "revision": "c5e6d17a2bfadce9c4f7f041bc8f9648bd01717e",
+    "base": "c30f28c4163bf98f3e0bc2f42840aa52a2e92215",
+    "run": 52046072020,
+    "attempt": 1,
+    "job": 160927020647,
+    "artifacts": {
+      "web-e2e-wasm-dist": 17951335642,
+      "web-e2e-revision": 17950986810,
+      "web-e2e-backend-jar": 17950689116
+    }
+  },
+  "key": "b62096cdda96c30e"
 }
