@@ -68,13 +68,14 @@ class FlightModeHandoffJvmTest {
             scene.render(64_000_000L).close()
             val onRoute = text(assertNotNull(find(scene, "flight-window-planned")))
             assertTrue("Alpha" !in onRoute && "Beta" in onRoute && "Right" in onRoute && "Approximate" !in onRoute, onRoute)
-            find(scene, "flight-window-planned-sight")!!.config[SemanticsActions.OnClick].action?.invoke()
+            find(scene, "flight-window-planned-sight-b")!!.config[SemanticsActions.OnClick].action?.invoke()
             assertEquals("b", opened)
             // 60 km off the route.
             position.value = GeoPoint(0.54, 5.0)
             scene.render(96_000_000L).close()
             assertNotNull(find(scene, "flight-window-planned-off-route"))
-            assertNull(find(scene, "flight-window-planned-sight"))
+            assertNull(find(scene, "flight-window-planned-sight-a"))
+            assertNull(find(scene, "flight-window-planned-sight-b"))
         } finally {
             scene.close()
         }

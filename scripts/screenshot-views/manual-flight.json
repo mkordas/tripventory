@@ -1,0 +1,26 @@
+{
+  "checkpoints": [
+    [
+      "manual-flight-route-wide",
+      "desktop"
+    ],
+    [
+      "manual-flight-day-phone",
+      "mobile"
+    ],
+    [
+      "manual-flight-save-failed-phone",
+      "mobile"
+    ]
+  ],
+  "paths": [],
+  "rules": [
+    {
+      "priority": 135,
+      "order": 0,
+      "patterns": [
+        "*offlineairportcapturepanel*"
+      ]
+    }
+  ]
+}

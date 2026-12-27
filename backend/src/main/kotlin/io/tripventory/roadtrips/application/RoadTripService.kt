@@ -131,7 +131,9 @@ class RoadTripService(
         languageTag: String = "en",
         startTime: LocalTime? = null,
         endTime: LocalTime? = null,
-        timeZoneId: String? = null
+        timeZoneId: String? = null,
+        creationId: UUID? = null,
+        replayOfflineDraft: Boolean = false
     ): RoadTripDetails {
         RoadTripRules.validateHistorical(title, startsOn, endsOn, cityStops.map { it.geoEntityId }, notes)
         validateCityStopDates(cityStops, startsOn, endsOn)
@@ -141,7 +143,16 @@ class RoadTripService(
         val resolvedTitle = resolveHistoricalTitle(title, cityStops, cityRows)
         val schedule = RoadTripClock.resolve(startsOn, endsOn, startTime, endTime, timeZoneId)
 
-        val id = UUID.randomUUID()
+        // The direct POST and a queued fallback share a device-generated key. Serialize
+        // both, including undated trips. A lost POST response must not create two trips.
+        val id = creationId?.let { UUID.nameUUIDFromBytes("road-trip:$userId:$it".toByteArray()) } ?: UUID.randomUUID()
+        if (creationId != null || schedule?.range != null) timelineLock.lock(userId)
+        if (creationId != null && repository.hasTripEntry(userId, id)) {
+            if (!replayOfflineDraft) return get(userId, id, languageTag = languageTag)
+            // Autosave may have added stops after the POST. Only replace the untouched original.
+            return updateHistorical(userId, id, title, startsOn, endsOn, cityStops, notes, travelMode,
+                languageTag, startTime, endTime, timeZoneId, expectedRowVersion = 0L)
+        }
         val activityId = UUID.randomUUID()
         // Untimed historical trips also contribute country and collection presence.
         timelineLock.lock(userId)
@@ -170,7 +181,8 @@ class RoadTripService(
         languageTag: String = "en",
         startTime: LocalTime? = null,
         endTime: LocalTime? = null,
-        timeZoneId: String? = null
+        timeZoneId: String? = null,
+        expectedRowVersion: Long? = null
     ): RoadTripDetails {
         RoadTripRules.validateHistorical(title, startsOn, endsOn, cityStops.map { it.geoEntityId }, notes)
         validateCityStopDates(cityStops, startsOn, endsOn)
@@ -179,8 +191,28 @@ class RoadTripService(
         val schedule = RoadTripClock.resolve(startsOn, endsOn, startTime, endTime, timeZoneId)
         timelineLock.lock(userId)
 
-        val (activityId, captureMode) = repository.lockHistoricalTrip(tripId, userId) ?: throw NotFoundException("Road trip was not found")
+        val (activityId, captureMode, rowVersion) = repository.lockHistoricalTrip(tripId, userId) ?: throw NotFoundException("Road trip was not found")
         require(captureMode == "HISTORICAL_CITIES") { "Only historical city trips can be updated via this endpoint" }
+        if (expectedRowVersion != null && expectedRowVersion != rowVersion) {
+            // The original PUT may have committed just before losing its response.
+            // Acknowledge identical content without changing an already newer version.
+            val current = get(userId, tripId, languageTag = languageTag)
+            val reconciled = runCatching {
+                RoadTripVisitTargetPolicy.preserveOccurrences(cityStops, current.cityStops)
+            }.getOrNull() ?: cityStops
+            if (current.title == resolvedTitle && current.customTitle == isCustomTitle(title) &&
+                current.startsOn == startsOn && current.endsOn == endsOn && current.notes == notes &&
+                current.travelMode == travelMode.name && current.startTime == schedule?.startTime &&
+                current.endTime == schedule?.endTime && current.timeZoneId == schedule?.zone?.id &&
+                current.cityStops.size == cityStops.size && current.cityStops.zip(reconciled).all { (saved, input) ->
+                    (input.stopId == null || input.stopId == saved.id) && input.geoEntityId == saved.geoEntityId &&
+                        input.arrivalOn == saved.arrivalOn && input.departureOn == saved.departureOn &&
+                        input.note == saved.note && input.transit == saved.transit &&
+                        input.visitTargetId?.takeUnless { it == input.geoEntityId } == saved.visitTargetId
+                }
+            ) return current
+            throw ConflictException("This trip has changed. Review the latest version before saving your edits.")
+        }
         val previous = repository.findCityStops(userId, tripId, "en", "en")
         val reconciled = RoadTripVisitTargetPolicy.preserveOccurrences(cityStops, previous)
         val resolvedStops = resolveVisitTargets(reconciled, startsOn)

@@ -15,7 +15,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.UiStrings
 import io.tripventory.compose.flight.journey.UiTextFlightJourney
-import io.tripventory.compose.flight.journey.preparedJourney
+import io.tripventory.compose.briefingHistoryWasDenied
+import io.tripventory.shared.api.FlightJourneyDto
+import io.tripventory.shared.domain.SavedFlightOption
 import io.tripventory.shared.api.AirportSnapshotEntryDto
 import io.tripventory.shared.api.FlightActivityDto
 import io.tripventory.shared.explore.GeoPoint
@@ -28,6 +30,9 @@ import io.tripventory.shared.flight.preview.PreviewInputResult
 import io.tripventory.shared.flight.preview.WindowAdviceCatalogue
 import io.tripventory.shared.flight.preview.WindowAdviceSide
 import io.tripventory.shared.offline.OfflineReadCache
+import io.tripventory.shared.offline.PrivateReadRevocations
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import io.tripventory.shared.offline.airports.AirportOfflineCatalogue
 import io.tripventory.shared.offline.places.PlaceOfflineCatalogue
 import kotlinx.coroutines.Dispatchers
@@ -35,12 +40,56 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.builtins.ListSerializer
 import kotlin.math.roundToInt
 import kotlin.time.Clock
-import kotlin.time.Duration.Companion.hours
 import kotlin.time.Instant
 import kotlinx.datetime.Instant as DateTimeInstant
 
 /** Largest planned list shown in the compact panel. */
 private const val MAX_PLANNED_ROWS = 5
+
+internal val handoffPrivateScopes = listOf(
+    OfflineReadCache.KEY_FLIGHTS, OfflineReadCache.KEY_DATE_ONLY_FLIGHTS,
+    OfflineReadCache.KEY_FLIGHT_BRIEFING_HISTORY_SCOPE,
+)
+
+internal fun handoffReadCurrent(cache: OfflineReadCache, stamp: PrivateReadRevocations): Boolean =
+    !briefingHistoryWasDenied(cache) && handoffPrivateScopes.all {
+        stamp.currentFor(cache.privateReadRevocations.value, it) && !cache.privateReadDenied(it)
+    }
+
+/** The actual list is authorized under its producing cache and scope epochs, never a later render's stamp. */
+internal data class HandoffProjection(
+    val owner: OfflineReadCache,
+    val stamp: PrivateReadRevocations,
+    val routes: List<HandoffRoute>,
+) {
+    fun visible(cache: OfflineReadCache, now: Instant): List<HandoffRoute> =
+        if (owner !== cache || !handoffReadCurrent(cache, stamp)) emptyList()
+        else routes.filter { it.inCurrentWindow(now) }
+
+    fun canChoose(cache: OfflineReadCache, route: HandoffRoute, now: Instant): Boolean =
+        route in visible(cache, now)
+
+    fun canOpen(cache: OfflineReadCache, route: HandoffRoute, placeId: String, now: Instant): Boolean =
+        canChoose(cache, route, now) && route.sights.any { it.placeId == placeId }
+}
+
+internal fun HandoffRoute.inCurrentWindow(now: Instant): Boolean = input.utcBounds?.let {
+    val millis = now.toEpochMilliseconds()
+    millis >= it.departureUtc.toEpochMilliseconds() && millis < it.arrivalUtc.toEpochMilliseconds()
+} == true
+
+internal suspend fun loadHandoffProjection(
+    cache: OfflineReadCache,
+    stamp: PrivateReadRevocations,
+    source: suspend () -> List<HandoffRoute>,
+): HandoffProjection? {
+    currentCoroutineContext().ensureActive()
+    if (!handoffReadCurrent(cache, stamp)) return null
+    val routes = source()
+    currentCoroutineContext().ensureActive()
+    if (!handoffReadCurrent(cache, stamp)) return null
+    return HandoffProjection(cache, stamp, routes)
+}
 
 private fun AirportSnapshotEntryDto.point() = latitude?.let { lat -> longitude?.let { GeoPoint(lat, it) } }
 
@@ -53,9 +102,42 @@ internal suspend fun loadHandoffRoutes(
     airports: AirportOfflineCatalogue?,
     places: PlaceOfflineCatalogue?,
     language: String,
+    candidates: List<SavedFlightOption>,
     now: Instant = Clock.System.now(),
 ): List<HandoffRoute> = withContext(Dispatchers.Default) {
-    loadRoutes(cache, airports, places, language, now)
+    val stamp = cache.privateReadRevocations.value
+    if (!handoffReadCurrent(cache, stamp)) return@withContext emptyList()
+    val routes = loadRoutes(cache, airports, places, language, candidates, now)
+    currentCoroutineContext().ensureActive()
+    routes.takeIf { handoffReadCurrent(cache, stamp) }.orEmpty()
+}
+
+/** Resolve only current timed history. Prepared packs are optional evidence, not authority to
+ * resurrect a cancelled/revised/diverted flight or its old endpoint. */
+internal fun handoffInput(
+    flight: FlightActivityDto,
+    prepared: FlightJourneyDto?,
+    airportPoint: (String) -> GeoPoint?,
+): PreviewInput? {
+    fun code(value: String?) = value?.trim()?.uppercase()?.takeIf(String::isNotEmpty)
+    // A completed or actually arrived flight has no forthcoming window sights.
+    // A known diversion can still be followed before arrival, using its current endpoint.
+    if (flight.status !in setOf("PLANNED", "DIVERTED") || flight.actualArrival != null) return null
+    val origin = code(flight.flight.originIata) ?: return null
+    val scheduledDestination = code(flight.flight.destinationIata) ?: return null
+    val actualDestination = code(flight.actualDestinationIata)
+    val destination = if (flight.status == "DIVERTED") actualDestination ?: return null else scheduledDestination
+    val journey = prepared?.takeIf {
+        !it.isSynthetic && it.flightId == flight.id && it.status == flight.status && it.flightNumber == flight.flight.flightNumber &&
+            code(it.origin?.iataCode) == origin && code(it.destination?.iataCode) == scheduledDestination &&
+            code(it.actualDestination?.iataCode) == actualDestination &&
+            it.scheduledDepartureUtc == flight.flight.scheduledDeparture.instantUtc &&
+            it.scheduledArrivalUtc == flight.flight.scheduledArrival.instantUtc &&
+            it.actualDepartureUtc == flight.actualDeparture?.instantUtc && it.actualArrivalUtc == flight.actualArrival?.instantUtc
+    }
+    val result = journey?.let { PreviewInput.from(it) as? PreviewInputResult.Ready }
+        ?: PreviewInput.from(flight, airportPoint(origin), airportPoint(destination)) as? PreviewInputResult.Ready
+    return result?.input?.takeIf { it.origin.iataCode == origin && it.destination.iataCode == destination }
 }
 
 private suspend fun loadRoutes(
@@ -63,40 +145,53 @@ private suspend fun loadRoutes(
     airports: AirportOfflineCatalogue?,
     places: PlaceOfflineCatalogue?,
     language: String,
+    candidates: List<SavedFlightOption>,
     now: Instant,
 ): List<HandoffRoute> {
+    if (candidates.isEmpty() || briefingHistoryWasDenied(cache)) return emptyList()
     val flights = cache.load(OfflineReadCache.KEY_FLIGHTS, ListSerializer(FlightActivityDto.serializer())).orEmpty()
-    val nearNow = flights.filter { flight ->
-        val dep = flight.flight.scheduledDeparture.instantUtc?.let { runCatching { Instant.parse(it) }.getOrNull() }
-        val arr = flight.flight.scheduledArrival.instantUtc?.let { runCatching { Instant.parse(it) }.getOrNull() }
-        // Revised times may move the window; the exact check follows once the input is built.
-        dep != null && arr != null && now >= dep - 24.hours && now <= arr + 24.hours
+    val current = candidates.groupBy { it.id }.mapNotNull { (id, rows) -> rows.singleOrNull()?.let { id to it } }.toMap()
+    val packs = cache.load(OfflineReadCache.KEY_FLIGHT_PACKS, ListSerializer(FlightJourneyDto.serializer())).orEmpty()
+        .groupBy { it.flightId }
+    fun containsNow(from: String?, through: String?): Boolean = runCatching {
+        val start = Instant.parse(from.orEmpty())
+        val end = Instant.parse(through.orEmpty())
+        now >= start && now < end
+    }.getOrDefault(false)
+    val eligible = flights.groupBy { it.id }.values.mapNotNull { rows ->
+        val flight = rows.singleOrNull() ?: return@mapNotNull null
+        val saved = current[flight.id] ?: return@mapNotNull null
+        if (saved.dateOnly || saved.rowVersion != flight.rowVersion || saved.status != flight.status ||
+            saved.originIata != flight.flight.originIata || saved.destinationIata != flight.flight.destinationIata ||
+            saved.actualDestinationIata != flight.actualDestinationIata ||
+            saved.scheduledDepartureInstant != flight.flight.scheduledDeparture.instantUtc ||
+            saved.scheduledArrivalInstant != flight.flight.scheduledArrival.instantUtc) return@mapNotNull null
+        val pack = packs[flight.id]?.singleOrNull()
+        // Cheap clock prefilter before route geometry/catalogue advice. The exact validated
+        // pack or current itinerary bounds still decide eligibility in inWindow below.
+        if (!containsNow(flight.flight.scheduledDeparture.instantUtc, flight.flight.scheduledArrival.instantUtc) &&
+            !containsNow(pack?.revisedDepartureUtc, pack?.revisedArrivalUtc)) return@mapNotNull null
+        flight to pack
     }
-    if (nearNow.isEmpty()) return emptyList()
-    val byIata = airports?.all().orEmpty().associateBy { it.iataCode.uppercase() }
-    val inputs = nearNow.mapNotNull { flight ->
-        val journey = cache.preparedJourney(flight.id)?.takeIf {
-            it.origin?.iataCode == flight.flight.originIata && it.scheduledDepartureUtc == flight.flight.scheduledDeparture.instantUtc
-        }
-        val result = journey?.let { PreviewInput.from(it) as? PreviewInputResult.Ready }
-            ?: PreviewInput.from(
-                flight,
-                byIata[flight.flight.originIata.uppercase()]?.point(),
-                byIata[(flight.actualDestinationIata?.takeIf { flight.status == "DIVERTED" } ?: flight.flight.destinationIata).uppercase()]?.point(),
-            ) as? PreviewInputResult.Ready
-        result?.input
+    if (eligible.isEmpty()) return emptyList()
+    // Do not guess reassigned IATA codes; a prepared pack with exact current identity can still identify its endpoint.
+    val byIata = airports?.all().orEmpty().groupBy { it.iataCode.trim().uppercase() }
+    val inputs = eligible.mapNotNull { (flight, pack) ->
+        handoffInput(flight, pack) { code -> byIata[code]?.singleOrNull()?.point() }
     }
     val active = PreviewHandoff.inWindow(inputs, DateTimeInstant.fromEpochMilliseconds(now.toEpochMilliseconds()))
     if (active.isEmpty()) return emptyList()
-    val advice = places?.let { local ->
-        val explore = local.exploreCatalogue(language) ?: return@let null
-        val cities = local.curatedCities(explore.version) ?: return@let null
-        WindowAdviceCatalogue(explore.places, cities)
-    }
-    return active.map { input -> advice?.let { PreviewHandoff.plan(input, it.advice(input)) } ?: HandoffRoute(input, emptyList()) }
+    // Unknown catalogue coverage is not a verified empty list of sights.
+    val local = places ?: return emptyList()
+    val explore = local.exploreCatalogue(language) ?: return emptyList()
+    val cities = local.curatedCities(explore.version) ?: return emptyList()
+    val advice = WindowAdviceCatalogue(explore.places, cities)
+    if (briefingHistoryWasDenied(cache)) return emptyList()
+    return active.map { input -> PreviewHandoff.plan(input, advice.advice(input)).copy(flightNumber = current[input.flightId]?.flightNumber) }
 }
 
-private fun HandoffRoute.label() = "${input.origin.iataCode} → ${input.destination.iataCode}"
+private fun HandoffRoute.label() = listOfNotNull(flightNumber?.takeIf(String::isNotBlank),
+    "${input.origin.iataCode} → ${input.destination.iataCode}").joinToString(" · ")
 
 /** Opt-in offer, then the planned list "Coming up". The live position, never the plan, decides side and removal. */
 @Composable
@@ -173,7 +268,7 @@ private fun PlannedRow(item: HandoffSight, approximate: Boolean, strings: UiStri
         else -> null
     }
     val detail = when {
-        item.aheadMeters != null ->
+        (item.aheadMeters ?: 0.0) > 0.0 ->
             strings.text("flight_journey.planned_ahead", ((item.aheadMeters ?: 0.0) / 1000).roundToInt().toString())
         approximate && sight.approximateUtc != null -> {
             val hhmm = sight.approximateUtc.toString().substring(11, 16)
@@ -183,7 +278,7 @@ private fun PlannedRow(item: HandoffSight, approximate: Boolean, strings: UiStri
     }
     Column(
         Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.Button) { open(sight.placeId) }
-            .testTag("flight-window-planned-sight"),
+            .testTag("flight-window-planned-sight-${sight.placeId}"),
         verticalArrangement = Arrangement.Center,
     ) {
         Text(sight.name, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)

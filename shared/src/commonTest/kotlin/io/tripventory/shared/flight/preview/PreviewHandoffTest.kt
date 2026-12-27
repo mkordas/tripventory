@@ -1,6 +1,8 @@
 package io.tripventory.shared.flight.preview
 
 import io.tripventory.shared.explore.GeoPoint
+import io.tripventory.shared.explore.ExplorePlace
+import io.tripventory.shared.explore.AutoVisitMode
 import kotlinx.datetime.Instant
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -42,6 +44,8 @@ class PreviewHandoffTest {
         val now = Instant.parse("2026-12-26T11:00:00Z")
         assertEquals(listOf("in"), PreviewHandoff.inWindow(inputs, now).map { it.flightId })
         assertEquals(emptyList(), PreviewHandoff.inWindow(inputs, Instant.parse("2026-12-26T09:00:00Z")))
+        assertEquals(listOf("in"), PreviewHandoff.inWindow(inputs, departure).map { it.flightId })
+        assertEquals(emptyList(), PreviewHandoff.inWindow(inputs, arrival))
         val twoFlights = listOf(input("b"), input("a"))
         assertEquals(listOf("a", "b"), PreviewHandoff.inWindow(twoFlights, now).map { it.flightId }.sorted())
     }
@@ -83,6 +87,24 @@ class PreviewHandoffTest {
         assertEquals(null, coming.sights[0].aheadMeters)
         assertNotNull(PreviewHandoff.locate(route.input, GeoPoint(0.0, 3.0)))
         assertEquals(null, PreviewHandoff.locate(route.input, GeoPoint(95.0, 3.0)))
+    }
+
+    @Test
+    fun productionAdvicePlanKeepsRealSightPointsAndOrdersByPassDistance() {
+        fun peak(id: String, lat: Double, lon: Double) = ExplorePlace(
+            id = id, name = id, lat = lat, lon = lon, categoryCode = "PEAK", unescoKind = null,
+            rarity = null, prominence = 100, countryIso3 = emptyList(), setCodes = emptyList(),
+            artKey = null, componentCount = 0, componentPoints = emptyList(), autoVisit = AutoVisitMode.OFF,
+        )
+        val input = input(bounds = PreviewUtcBounds(Instant.parse("2026-06-26T10:00:00Z"), Instant.parse("2026-06-26T12:00:00Z")))
+        val later = peak("later", -0.3, 7.0)
+        val earlier = peak("earlier", 0.3, 2.0)
+        val advice = WindowAdviceCatalogue(listOf(later, earlier), emptyList()).advice(input)
+        val planned = PreviewHandoff.plan(input, advice)
+        assertEquals(listOf("earlier", "later"), planned.sights.map { it.placeId })
+        assertEquals(listOf(GeoPoint(0.3, 2.0), GeoPoint(-0.3, 7.0)), planned.sights.map { it.point })
+        assertEquals(listOf(WindowAdviceSide.LEFT, WindowAdviceSide.RIGHT), planned.sights.map { it.plannedSide })
+        assertTrue(planned.sights.all { it.approximateUtc != null })
     }
 
     @Test

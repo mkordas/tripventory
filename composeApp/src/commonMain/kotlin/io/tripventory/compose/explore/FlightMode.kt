@@ -45,6 +45,7 @@ import io.tripventory.compose.flight.journey.restoreEstimate
 import io.tripventory.shared.explore.*
 import io.tripventory.shared.flight.preview.HandoffRoute
 import io.tripventory.shared.offline.OfflineReadCache
+import io.tripventory.shared.offline.PrivateReadRevocations
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withTimeoutOrNull
@@ -104,6 +105,17 @@ internal fun WindowPanel(
     fun label(key: String) = strings.text("flight_journey." + key)
     var preferred by remember(session) { mutableStateOf<WindowSide?>(null) }
     var retry by remember(session) { mutableIntStateOf(0) }
+    val privateFrame = io.tripventory.compose.privateHistoryFrame(cache, handoffPrivateScopes)
+    var estimateStamp by remember(session, cache) { mutableStateOf<PrivateReadRevocations?>(null) }
+    LaunchedEffect(session, cache, privateFrame.key, privateFrame.denied) {
+        if (session.estimated && estimateStamp?.let { handoffReadCurrent(cache, it) } != true) {
+            session.position = null
+            session.course = null
+            session.selected = null
+            session.estimated = false
+            estimateStamp = null
+        }
+    }
     LaunchedEffect(session, retry) {
         var previous: DeviceLocationSample? = null
         var hadFix = false
@@ -127,8 +139,11 @@ internal fun WindowPanel(
                 session.needsFix = true
                 session.speed = null
                 session.height = null
-                val itinerary = cache.currentPreparedFlight()
+                val historyStamp = cache.privateReadRevocations.value
+                val itinerary = if (handoffReadCurrent(cache, historyStamp)) cache.currentPreparedFlight() else null
                 val estimate = itinerary?.restoreEstimate()?.currentPosition
+                    ?.takeIf { handoffReadCurrent(cache, historyStamp) }
+                estimateStamp = historyStamp.takeIf { estimate != null }
                 session.position = estimate?.let { GeoPoint(it.latitude, it.longitude) }
                 session.course = estimate?.headingDegrees
                 session.estimated = estimate != null
@@ -145,8 +160,10 @@ internal fun WindowPanel(
                 if (itinerary != null && estimate != null && arrival != null) {
                     while (Clock.System.now() < arrival) {
                         delay(15_000L)
+                        if (!handoffReadCurrent(cache, historyStamp)) break
                         val next = cache.currentPreparedFlight()?.takeIf { it.flightId == itinerary.flightId }
-                            ?.restoreEstimate()?.currentPosition ?: break
+                            ?.restoreEstimate()?.currentPosition
+                            ?.takeIf { handoffReadCurrent(cache, historyStamp) } ?: break
                         session.position = GeoPoint(next.latitude, next.longitude)
                         session.course = next.headingDegrees
                     }
@@ -186,13 +203,38 @@ internal fun WindowPanel(
             delay(15_000L)
         }
     }
-    // Opt-in handoff of one flight's planned sights. In memory only: no GPS starts here, no visit is credited.
-    var handoffRoutes by remember(session) { mutableStateOf(emptyList<HandoffRoute>()) }
-    var handoffChosen by remember(session) { mutableStateOf<HandoffRoute?>(null) }
-    LaunchedEffect(session, handoffSource) {
-        handoffRoutes = handoffSource?.let { runCatching { it() }.getOrNull() }.orEmpty()
+    // A changed access/history/catalogue key invalidates the consented route synchronously.
+    // Neither a cancelled load nor an expired itinerary can publish a stale choice.
+    val handoffLoadStamp = cache.privateReadRevocations.value
+    val latestHandoffSource by rememberUpdatedState(handoffSource)
+    var handoffProjection by remember(session, cache, handoffSource, privateFrame.key, privateFrame.denied) {
+        mutableStateOf<HandoffProjection?>(null)
     }
-    val point = session.position
+    var handoffChosen by remember(session, cache, handoffSource, privateFrame.key, privateFrame.denied) { mutableStateOf<HandoffRoute?>(null) }
+    LaunchedEffect(session, cache, handoffSource, privateFrame.key, privateFrame.denied) {
+        handoffProjection = handoffSource?.takeUnless { privateFrame.denied }?.let { source ->
+            io.tripventory.compose.cancellableRunCatching {
+                loadHandoffProjection(cache, handoffLoadStamp, source)
+            }.getOrNull()
+        }
+        while (true) {
+            val projection = handoffProjection ?: break
+            val now = Clock.System.now()
+            val routes = projection.visible(cache, now)
+            if (routes.isEmpty()) {
+                handoffProjection = null
+                handoffChosen = null
+                break
+            }
+            if (routes != projection.routes) handoffProjection = projection.copy(routes = routes)
+            handoffChosen?.let { if (it !in routes) handoffChosen = null }
+            val earliest = routes.minOf { it.input.utcBounds!!.arrivalUtc.toEpochMilliseconds() }
+            delay((earliest - now.toEpochMilliseconds()).coerceIn(1L, 60_000L))
+        }
+    }
+    val point = session.position.takeUnless {
+        session.estimated && estimateStamp?.let { handoffReadCurrent(cache, it) } != true
+    }
     val choices = remember(index, point, session.course, session.speed, preferred, session.height) {
         if (point == null) emptyList() else index?.windowViews(point, session.course, session.speed, session.height, preferred.takeIf { session.course != null }).orEmpty()
     }
@@ -236,7 +278,7 @@ internal fun WindowPanel(
                 if (session.needsFix) {
                     TextButton(
                         onClick = { focusManager.clearFocus(force = true); retry++ },
-                        modifier = Modifier.heightIn(min = 48.dp)
+                        modifier = Modifier.heightIn(min = 48.dp).testTag("flight-window-retry")
                     ) { Text(label("retry")) }
                 }
                 if (point != null) {
@@ -416,15 +458,29 @@ internal fun WindowPanel(
             }
 
             val liveFix = !session.needsFix && !session.estimated
-            PlannedHandoff(
-                routes = handoffRoutes,
-                chosen = handoffChosen,
-                onChoose = { handoffChosen = it },
-                position = point.takeIf { liveFix },
-                course = session.course.takeIf { liveFix },
-                strings = strings,
-                open = open,
-            )
+            val projection = handoffProjection
+            val visibleRoutes = projection?.visible(cache, Clock.System.now()).orEmpty()
+            val visibleChoice = handoffChosen?.takeIf { it in visibleRoutes }
+            if (projection != null && visibleRoutes.isNotEmpty()) {
+                PlannedHandoff(
+                    routes = visibleRoutes,
+                    chosen = visibleChoice,
+                    onChoose = { route ->
+                        if (latestHandoffSource === handoffSource && handoffProjection === projection &&
+                            (route == null || projection.canChoose(cache, route, Clock.System.now()))) {
+                            handoffChosen = route
+                        }
+                    },
+                    position = point.takeIf { liveFix },
+                    course = session.course.takeIf { liveFix },
+                    strings = strings,
+                    open = { id ->
+                        if (latestHandoffSource === handoffSource && handoffProjection === projection &&
+                            visibleChoice != null && handoffChosen == visibleChoice &&
+                            projection.canOpen(cache, visibleChoice, id, Clock.System.now())) open(id)
+                    },
+                )
+            }
 
             if (point != null) SolarStrip(point, session.height)
         }

@@ -29,6 +29,7 @@ import io.tripventory.shared.flight.preview.*
 import io.tripventory.shared.offline.OfflineReadCache
 import io.tripventory.shared.offline.places.PlaceOfflineCatalogue
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.*
@@ -128,9 +129,17 @@ internal fun BestWindowCard(
     if (cache == null || flight.status in setOf("CANCELLED", "COMPLETED", "DIVERTED")) return
     val catalogue = LocalWindowCatalogue.current
     val revision = catalogue?.snapshotUpdates?.collectAsState()?.value
-    key(airports, cache, catalogue, revision, strings.language) {
+    val scopes = io.tripventory.compose.explore.handoffPrivateScopes
+    val frame = io.tripventory.compose.privateHistoryFrame(cache, scopes)
+    val stamp = cache.privateReadRevocations.value
+    if (frame.denied || !io.tripventory.compose.explore.handoffReadCurrent(cache, stamp)) return
+    key(airports, cache, catalogue, revision, strings.language, frame.key) {
         WindowContent(flight, strings, onOpenPlace) {
-            withContext(Dispatchers.Default) { loadWindow(flight, airports, cache, catalogue, strings.language.code) }
+            withContext(Dispatchers.Default) {
+                val result = loadWindow(flight, airports, cache, catalogue, strings.language.code)
+                kotlinx.coroutines.currentCoroutineContext().ensureActive()
+                result.takeIf { io.tripventory.compose.explore.handoffReadCurrent(cache, stamp) }
+            }
         }
     }
 }

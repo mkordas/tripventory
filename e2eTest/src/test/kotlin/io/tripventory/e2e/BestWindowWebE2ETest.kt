@@ -150,4 +150,183 @@ class BestWindowWebE2ETest : WebE2ESupport() {
         frameCard()
         captureEvidence("flight-best-window-depends-phone")
     }
+
+    /** Ordinary history/catalogue reads, synthetic geometry and explicit browser location fixture. */
+    private fun openHandoffMap(overlap: Boolean, offRoute: Boolean): String {
+        installTestRoute()
+        page.clock().setFixedTime("2032-06-18T10:00:00Z")
+        page.addInitScript("""localStorage.setItem("tripventory.ui.language", "en");""")
+        page.addInitScript("""window.handoffGpsRequests = 0; Object.defineProperty(navigator.geolocation, 'getCurrentPosition', {configurable: true,
+            value: (success, failure) => queueMicrotask(() => {
+              window.handoffGpsRequests++;
+              if ($offRoute) success({timestamp: Date.now(), coords: {latitude: 0.54, longitude: -20,
+                accuracy: 10, speed: 220, heading: 90, altitude: 10000}});
+              else failure({code: 1});
+            })});""")
+        val selectedFlight = seedManualFlight("LO3004", "KRK", "CDG", "2032-06-18T13:00", "2032-06-18T15:00", status = "PLANNED")
+        val flightId = JsonParser.parseString(selectedFlight).asJsonObject.get("id").asString
+        if (overlap) seedManualFlight("LO3005", "KRK", "CDG", "2032-06-18T13:15", "2032-06-18T15:15", status = "PLANNED")
+        // Open the actual pre-flight card while it is still before scheduled departure.
+        // Capture the real stable place identity, not a guessed name or generic nearby card.
+        // The ordinary Flight Detail page also requests provider times. Keep that
+        // unrelated endpoint inert in this fixture; the Best Window calculation
+        // must use the actual locally loaded itinerary and catalogue, not a provider.
+        page.route("**/api/v1/flights/*/detail-times") { route ->
+            route.fulfill(Route.FulfillOptions().setStatus(200).setContentType("application/json").setBody("{}"))
+        }
+        // Fail closed on any unexpected journey transport before it can hit a provider.
+        page.route("**/api/v1/flights/*/journey**") { route ->
+            route.fulfill(Route.FulfillOptions().setStatus(200).setContentType("application/json").setBody("{}"))
+        }
+        page.route("**/api/v1/flights/$flightId/potential") { route ->
+            val response = route.fetch()
+            val potential = JsonParser.parseString(response.text()).asJsonObject
+            val briefing = potential.getAsJsonObject("briefing")
+            briefing.getAsJsonObject("distanceKilometers").addProperty("value", 1111.95)
+            briefing.getAsJsonObject("distanceEarthSharePercent").addProperty("value", 1111.95 / 400.3)
+            route.fulfill(Route.FulfillOptions().setResponse(response).setBody(potential.toString()))
+        }
+        page.navigate("$webBaseUrl/#/flights/$flightId")
+        val preview = page.locator("[id^='flight-best-window-sight-']").first()
+        preview.waitFor()
+        val sightId = checkNotNull(preview.getAttribute("id")).removePrefix("flight-best-window-sight-")
+        assertTrue(sightId.isNotBlank())
+        preview.clickComposeInMainList(minimumStableMillis = 350L)
+        page.waitForCondition { page.url().endsWith("#/explore/$sightId") }
+        page.locator("#entity-card").waitFor()
+        // The real app route moves to Explore as the simulated flight begins.
+        page.clock().setFixedTime("2032-06-18T12:00:00Z")
+        page.navigate("$webBaseUrl/#/explore")
+        page.locator("#explore-sight-map").waitFor()
+        page.locator("#explore-flight-mode").clickCompose()
+        val offers = page.locator("#flight-window-planned-offer")
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(offers).hasCount(if (overlap) 2 else 1)
+        return sightId
+    }
+
+    private fun auditHandoffTraffic(): MutableList<String> = mutableListOf<String>().also { observed ->
+        page.onRequest { request ->
+            val path = java.net.URI(request.url()).path
+            if ((path.startsWith("/api/v1/visits") && request.method() != "GET") || path.contains("/journey")) {
+                observed.add(path)
+            }
+        }
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun phonePlannedHandoffAsksWhichFlightAndDoesNotPersistConsent() = withFailureArtifact {
+        page.setViewportSize(390, 844)
+        val writes = auditHandoffTraffic()
+        val sightId = openHandoffMap(overlap = true, offRoute = false)
+        val offers = page.locator("#flight-window-planned-offer")
+        val selected = offers.filter(com.microsoft.playwright.Locator.FilterOptions().setHasText("LO3004"))
+        selected.scrollComposeInMainList(minimumStableMillis = 350L)
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.getByText("Which flight?")).isVisible()
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#flight-window-planned")).hasCount(0)
+        captureEvidence("flight-handoff-offer-phone")
+        assertTrue(writes.isEmpty(), "Offering a route must not write visits or call the journey provider")
+        // Recreate Flight Mode while genuinely offline, not merely choose an already computed offer.
+        page.locator("#flight-window-close").tapComposeInMainList(minimumStableMillis = 350L)
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(offers).hasCount(0)
+        context.setOffline(true)
+        try {
+            page.locator("#explore-flight-mode").tapComposeInMainList(minimumStableMillis = 350L)
+            com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(offers).hasCount(2)
+            page.locator("#flight-window-retry").waitFor()
+            val gpsBefore = (page.evaluate("() => window.handoffGpsRequests") as Number).toInt()
+            assertTrue(gpsBefore > 0, "Flight Mode requested location and the explicit fixture denied it")
+            selected.tapComposeInMainList(minimumStableMillis = 350L)
+            val coming = page.locator("#flight-window-planned")
+            com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(coming).containsText("Approximate times from the schedule")
+            val sameSight = page.locator("[id='flight-window-planned-sight-$sightId']")
+            sameSight.waitFor()
+            assertTrue(sameSight.isVisible, "The exact previewed sight must appear in Coming up")
+            sameSight.scrollComposeInMainList(minimumStableMillis = 350L)
+            captureEvidence("flight-handoff-coming-phone", stable = true)
+            assertTrue(writes.isEmpty(), "Handoff must not write visits or call the journey provider")
+            org.junit.jupiter.api.Assertions.assertEquals(gpsBefore, (page.evaluate("() => window.handoffGpsRequests") as Number).toInt(),
+                "Choosing a plan must not request GPS")
+        } finally {
+            context.setOffline(false)
+        }
+        page.reload()
+        page.locator("#explore-flight-mode").waitFor()
+        page.locator("#explore-flight-mode").clickCompose()
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#flight-window-planned-offer")).hasCount(2)
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#flight-window-planned")).hasCount(0)
+        assertTrue(writes.isEmpty(), "Restart must not write visits or call the journey provider")
+    }
+
+    @Test
+    @Tag("smoke")
+    fun widePlannedHandoffCarriesTheExactPreviewedSight() = withFailureArtifact {
+        val writes = auditHandoffTraffic()
+        val sightId = openHandoffMap(overlap = false, offRoute = false)
+        page.locator("#flight-window-planned-offer").clickComposeInMainList(minimumStableMillis = 350L)
+        val coming = page.locator("#flight-window-planned")
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(coming).containsText("Approximate times from the schedule")
+        val sameSight = page.locator("[id='flight-window-planned-sight-$sightId']")
+        sameSight.waitFor()
+        sameSight.scrollComposeInMainList(minimumStableMillis = 350L)
+        captureEvidence("flight-handoff-coming-wide", stable = true)
+        sameSight.clickComposeInMainList(minimumStableMillis = 350L)
+        page.waitForCondition { page.url().endsWith("#/explore/$sightId") }
+        page.locator("#entity-card").waitFor()
+        assertTrue(writes.isEmpty(), "Preview and handoff must not write visits or call the journey provider")
+    }
+
+    @Test
+    @Tag("smoke")
+    fun widePlannedHandoffHidesSightsWhenLiveFixIsSixtyKmOffRoute() = withFailureArtifact {
+        val writes = auditHandoffTraffic()
+        openHandoffMap(overlap = false, offRoute = true)
+        assertTrue(writes.isEmpty(), "Offering a route must not call the journey provider")
+        page.locator("#flight-window-planned-offer").clickComposeInMainList(minimumStableMillis = 350L)
+        val offRoute = page.locator("#flight-window-planned-off-route")
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(offRoute).hasText("Your flight is on a different route")
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("[id^='flight-window-planned-sight-']")).hasCount(0)
+        page.locator("#flight-window-planned").scrollComposeInMainList(minimumStableMillis = 350L)
+        captureEvidence("flight-handoff-off-route-wide")
+        assertTrue(writes.isEmpty(), "Off-route handoff must not write visits or call the journey provider")
+    }
+
+    @Test
+    @Tag("smoke")
+    fun wideHandoffDoesNotExposePreviouslyAuthorizedSightAfterHistoryDenial() = withFailureArtifact {
+        val writes = auditHandoffTraffic()
+        val sightId = openHandoffMap(overlap = false, offRoute = false)
+        val offer = page.locator("#flight-window-planned-offer")
+        offer.clickComposeInMainList(minimumStableMillis = 350L)
+        page.locator("[id='flight-window-planned-sight-$sightId']").waitFor()
+        page.locator("#flight-window-close").clickComposeInMainList(minimumStableMillis = 350L)
+        val history = "**/api/v1/flights"
+        var denied = 0
+        page.route(history) { route ->
+            if (route.request().method() != "GET") route.resume()
+            else {
+                denied++
+                expectedForbiddenResourceUrls += route.request().url()
+                route.fulfill(Route.FulfillOptions().setStatus(403).setContentType("application/problem+json")
+                    .setBody("""{"title":"Forbidden","status":403}"""))
+            }
+        }
+        // Reload the actual history route to force a definitive denied read, then
+        // retain the mounted account/controller when returning via the Explore URL.
+        page.navigate("$webBaseUrl/#/flights")
+        page.reload()
+        page.locator("#flight-history-retry").waitFor()
+        assertTrue(denied > 0, "A genuine HTTP 403 must precede the absence of private offers")
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.getByText("LO3004")).hasCount(0)
+        page.navigate("$webBaseUrl/#/explore")
+        page.locator("#explore-sight-map").waitFor()
+        page.locator("#explore-flight-mode").clickCompose()
+        page.locator("#flight-window-retry").waitFor()
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(offer).hasCount(0)
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#flight-window-planned")).hasCount(0)
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("[id^='flight-window-planned-sight-']")).hasCount(0)
+        captureEvidence("flight-handoff-denied-wide", stable = true)
+        assertTrue(writes.isEmpty(), "Definitive history denial must not trigger visits or journey provider calls")
+    }
 }

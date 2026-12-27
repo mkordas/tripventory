@@ -437,5 +437,86 @@ class JudgementCompanionTest(unittest.TestCase):
                     ratings.validate(self.root, seed_catalogue=None)
 
 
+
+class CrownJewelsEditionTest(unittest.TestCase):
+    POOL_HEADER = "\t".join(ratings.AIRPORT_POOL_HEADER)
+    EDITION_HEADER = "\t".join(ratings.CROWN_JEWELS_HEADER)
+
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        (self.root / "ratings").mkdir()
+        self.write_pool(
+            "LUA\tTenzing-Hillary Airport\tNepal\t1\tEPIC\tSHORT_RUNWAY\t0",
+            "KCG\tKake Airport\tUnited States\t1\tMYTHIC\tSHORT_RUNWAY\t0",
+            "SIN\tSingapore Changi Airport\tSingapore\t1\tCOMMON\t\t0",
+        )
+        self.rows = [
+            self.rating("LUA", "990", "9.23"),
+            self.rating("KCG", "710", "6.02"),
+            self.rating("SIN", "930", "9.45"),
+        ]
+        self.write_edition(
+            "LUA\tEPIC\t990\t9.23\tAPPROACH\tA 527 m mountain runway at Lukla.\thttps://example.org/lukla",
+        )
+
+    def write_pool(self, *rows):
+        text = "\n".join(["# pool", self.POOL_HEADER, *rows]) + "\n"
+        (self.root / "ratings" / "airport-pool.tsv").write_text(text, encoding="utf-8")
+
+    def write_edition(self, *rows):
+        text = "\n".join([self.EDITION_HEADER, *rows]) + "\n"
+        (self.root / "ratings" / ratings.CROWN_JEWELS_FILE).write_text(text, encoding="utf-8")
+
+    def rating(self, iata, wow, total):
+        return {
+            "place_key": f"airport:{iata}",
+            "subject": "airport",
+            "status": "RATED",
+            "wow": wow,
+            "total": total,
+        }
+
+    def members(self):
+        return ratings.load_crown_jewels(self.root, self.rows)
+
+    def fails(self, message):
+        with self.assertRaisesRegex(ratings.RatingError, message):
+            self.members()
+
+    def test_lukla_is_included_when_both_gates_pass(self):
+        members = self.members()
+        self.assertEqual(["LUA"], [row["iata"] for row in members])
+
+    def test_rare_but_bland_airport_is_excluded(self):
+        self.write_edition(
+            "LUA\tEPIC\t990\t9.23\tAPPROACH\tA 527 m mountain runway at Lukla.\thttps://example.org/lukla",
+            "KCG\tMYTHIC\t710\t6.02\tSETTING\tA remote strip with little to see.\thttps://example.org/kcg",
+        )
+        self.fails("KCG wow 710 is below 800")
+
+    def test_common_but_superb_changi_is_excluded(self):
+        self.write_edition(
+            "LUA\tEPIC\t990\t9.23\tAPPROACH\tA 527 m mountain runway at Lukla.\thttps://example.org/lukla",
+            "SIN\tCOMMON\t930\t9.45\tARCHITECTURE\tJewel and indoor gardens.\thttps://example.org/sin",
+        )
+        self.fails("SIN rarity COMMON is below RARE")
+
+    def test_edition_id_stays_immutable(self):
+        (self.root / "ratings" / "crown-jewels-edition-2.tsv").write_text("iata\n", encoding="utf-8")
+        self.fails("edition ID is immutable")
+
+    def test_committed_edition_keeps_lukla_and_drops_changi_and_bland_rares(self):
+        _, rows = ratings.validate(ROOT, seed_catalogue=None)
+        members = ratings.load_crown_jewels(ROOT, rows)
+        iatas = {row["iata"] for row in members}
+        self.assertIn("LUA", iatas)
+        self.assertNotIn("SIN", iatas)
+        self.assertNotIn("KCG", iatas)
+        self.assertLessEqual(len(members), ratings.CROWN_JEWELS_MAX)
+        self.assertTrue(all(row["reason"] and row["source"].startswith("https://") for row in members))
+
+
 if __name__ == "__main__":
     unittest.main()

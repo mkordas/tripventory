@@ -21,6 +21,7 @@ data class PlannedSight(
 data class HandoffRoute(
     val input: PreviewInput,
     val sights: List<PlannedSight>,
+    val flightNumber: String? = null,
 )
 
 /** Live position projected onto the planned route. */
@@ -52,7 +53,7 @@ object PreviewHandoff {
 
     /** Flights whose scheduled window contains [now]; needs UTC bounds, so date-only flights never qualify. */
     fun inWindow(inputs: List<PreviewInput>, now: Instant): List<PreviewInput> = inputs
-        .filter { input -> input.utcBounds?.let { now >= it.departureUtc && now <= it.arrivalUtc } == true }
+        .filter { input -> input.utcBounds?.let { now >= it.departureUtc && now < it.arrivalUtc } == true }
         .distinctBy { it.flightId }
         .sortedWith(compareBy({ it.utcBounds?.departureUtc }, { it.flightId }))
 
@@ -111,7 +112,7 @@ object PreviewHandoff {
             route.sights.map { HandoffSight(it, it.plannedSide, null) }, approximate = true,
         )
         if (location.offRouteMeters > OFF_ROUTE_METERS) return HandoffView.OffRoute
-        val course = liveCourseDegrees ?: location.courseDegrees
+        val course = liveCourseDegrees?.takeIf { it.isFinite() && it >= 0.0 && it < 360.0 } ?: location.courseDegrees
         val coming = route.sights
             .filter { location.alongRouteMeters - it.alongRouteMeters < PASSED_METERS }
             .map { sight ->
@@ -119,7 +120,12 @@ object PreviewHandoff {
                 val delta = FlightJourneyEngine.signedAngleDelta(course, bearing)
                 HandoffSight(
                     sight = sight,
-                    side = if (delta < 0) WindowAdviceSide.LEFT else WindowAdviceSide.RIGHT,
+                    side = when {
+                        !delta.isFinite() || Geodesic.distanceMeters(position, sight.point) < 1.0 ||
+                            kotlin.math.abs(delta) < 1e-6 || kotlin.math.abs(delta) > 180.0 - 1e-6 -> null
+                        delta < 0 -> WindowAdviceSide.LEFT
+                        else -> WindowAdviceSide.RIGHT
+                    },
                     aheadMeters = (sight.alongRouteMeters - location.alongRouteMeters).coerceAtLeast(0.0),
                 )
             }
