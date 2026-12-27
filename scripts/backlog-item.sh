@@ -613,6 +613,8 @@ def fresh_model_allowed(it, model_id):
         return False
     if model_id in RETIRED_MODELS:
         return False
+    if model_id.startswith("claude-opus-") and it["tier"] != "high":
+        return False
     # Claude Haiku is an economical model for LOW work only.
     if model_id in CLAUDE_HAIKU and it["tier"] != "low":
         return False
@@ -1082,29 +1084,18 @@ def run_summary(it):
 def run_expansion(it):
     if not it["profile"]:
         return "*(Run: none declared; automatic dispatch skips this ticket. See docs/agent/MODEL_GUIDE.md.)*"
-    p = (profiles or {}).get(it["profile"])
-    primary = it["model"] or (p["primary"] if p else "see docs/agent/MODEL_GUIDE.md")
-    if it.get("override") and it["override"][0]["id"] == "gemini-helium":
-        model, effort = it["override"]
-        primary = f"{model['name']} {helium_effort_floor(it, model['id'], effort)}"
     if rating_wave(it):
         text = f"*(Run: {it['profile']} → GPT-6.3 Astra · medium; owner-approved exact slot, no fallback"
-    elif it["tier"] in {"low", "high"}:
-        # HIGH can promote a fallback and raise its effort. Display the same slots as --run-model.
-        allowed = [f"{m['name']} · {effort}" for _, m, effort in fresh_model_slots(it)]
+    else:
+        # Report the same ordered options used by --run-model on every tier.
+        slots = fresh_model_slots(it)
+        allowed = [f"{m['name']} · {effort}" for _, m, effort in slots if m["id"] not in unavailable]
         text = f"*(Run: {it['profile']} → " + ("; ".join(allowed) or "no eligible model under the active policy")
         for role, m, effort in model_slots(it):
-            if role == "fallback" and (role, m, effort) not in fresh_model_slots(it):
+            if (role == "fallback" and (role, m, effort) not in slots
+                    and fresh_model_allowed(it, m["id"]) and m["id"] not in unavailable):
                 text += f"; stronger fallback after claim only: {m['name']} · {effort}"
-    else:
-        text = f"*(Run: {it['profile']} → {primary}"
-        if p:
-            text += f"; economical: {p['economical']}; stronger fallback: {p['fallback']}"
     text += f"; needs: {', '.join(effective_needs(it)) or 'none'}"
-    if it["tier"] == "med" and any(not fresh_model_allowed(it, model["id"])
-                                   for role, model, _ in model_slots(it) if role != "fallback"):
-        allowed = ", ".join(f"{m['id']} {e}" for _, m, e in fresh_model_slots(it))
-        text += f"; eligible fresh slots after tier/needs restrictions: {allowed or 'none'}"
     if agent_models:
         slot = agent_slot(it)
         text += f"; this agent runs: {slot[1]['name']} · {slot[2]} ({slot[0]})" if slot else \
@@ -1533,7 +1524,7 @@ def explain_tier(tier, output=sys.stderr, compact=False):
                     for role, m, effort in fresh_model_slots(it)]
         fallback = [f"{m['id']} {effort}"
                     for role, m, effort in model_slots(it) if role == "fallback"
-                    and (role, m, effort) not in fresh_model_slots(it)]
+                    and fresh_model_allowed(it, m["id"]) and (role, m, effort) not in fresh_model_slots(it)]
         print("  Fresh-claim models (minimum effort): " + (csv_names(eligible) if eligible else "not specified"), file=output)
         if fallback:
             print("  Escalation only: " + csv_names(fallback), file=output)

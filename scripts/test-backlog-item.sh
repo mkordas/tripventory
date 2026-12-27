@@ -649,8 +649,8 @@ EOT
 export SKIP_GH=1 OPEN_PRS_TEXT='' STATUS_DIR="$tmp/status" BACKLOG_FILE="$tmp/backlog.md" MODEL_GUIDE_FILE="$tmp/guide.md"
 dispatch() { bash "$root/scripts/backlog-item.sh" "$@"; }
 cp "$tmp/tickets.md" "$BACKLOG_FILE"
-[[ "$(dispatch TV-980)" == *'*(Run: research → Model D · medium; economical: Model A · high; stronger fallback: Model C · high; needs: web; eligible fresh slots after tier/needs restrictions: claude-sonnet-5-5 medium)*'* ]]
-[[ "$(dispatch TV-981)" == *'*(Run: code → Model X medium; economical: Model B · medium;'* ]]
+[[ "$(dispatch TV-980)" == *'*(Run: research → Model D · medium; stronger fallback after claim only: Model C · high; needs: web)*'* ]]
+[[ "$(dispatch TV-981)" == *'*(Run: code → Model X · medium; Model B · medium;'* ]]
 [[ "$(dispatch TV-982)" == *'Run: none declared'* ]]
 # Unprofiled tickets stay visible in the inventory but are never auto-dispatched.
 [[ "$(dispatch --ready med)" == *'TV-982 - Unprofiled ticket [med · S · lane:code/c · run:none]'* ]]
@@ -758,8 +758,12 @@ dispatch --claimable TV-982
 if dispatch --doctor >"$tmp/err" 2>&1; then echo 'duplicate sprint accepted'; exit 1; else [[ "$?" == 2 ]]; fi
 # Current model labels normalize to allowlisted public IDs, Gemini included, for pinned and direct claims.
 cp "$tmp/tickets.md" "$BACKLOG_FILE"
-metadata="$(TRIPVENTORY_CLAIM_MODEL='Claude Opus 5.5' TRIPVENTORY_CLAIM_REASONING_EFFORT=high dispatch --claim-metadata TV-982)"
-[[ "$metadata" == *'- model: `claude-opus-5-5`'* ]]
+# Unprofiled MED work also rejects Opus, including the native display label.
+if TRIPVENTORY_CLAIM_MODEL='Claude Opus 5.5' TRIPVENTORY_CLAIM_REASONING_EFFORT=high dispatch --claim-metadata TV-982; then
+  exit 1
+else
+  [[ "$?" == 4 ]]
+fi
 metadata="$(TRIPVENTORY_CLAIM_MODEL='gpt-6-luna' dispatch --claim-metadata TV-982)"
 [[ "$metadata" == *'- model: `gpt-6-luna`'* ]]
 for label in 'Gemini 4 Hydrogen:gemini-4-hydrogen' 'gemini-neon:gemini-4-neon' \
@@ -1007,7 +1011,7 @@ EOT
   [[ "$(dispatch --run-model TV-986)" == 'gemini-helium high' ]]
   [[ "$(dispatch --run-model TV-987)" == 'gemini-helium high' ]]
   [[ "$(dispatch --run-model TV-988)" == 'gemini-helium high' ]]
-  [[ "$(dispatch TV-988)" == *'Run: code → Gemini Helium high'* ]]
+  [[ "$(dispatch TV-988)" == *'Run: code → Gemini Helium · high'* ]]
   if TRIPVENTORY_CLAIM_MODEL=gemini-helium TRIPVENTORY_CLAIM_REASONING_EFFORT=medium dispatch --claim-metadata TV-988 --direct >/dev/null 2>&1; then echo 'MED developer override weakened High floor'; exit 1; fi
   [[ "$(dispatch --run-route TV-987)" == visual ]]
   TRIPVENTORY_CLAIM_MODEL=gemini-helium TRIPVENTORY_CLAIM_REASONING_EFFORT=high dispatch --claim-metadata TV-986 --direct >/dev/null
@@ -1055,6 +1059,16 @@ EOT
   unset TRIPVENTORY_ROUTE_BASE_MODEL TRIPVENTORY_ROUTE_VISUAL_MODEL TRIPVENTORY_ROUTE_LIGHT_MODEL TRIPVENTORY_ROUTE_BASE_CAPS
   unset TRIPVENTORY_FIXED_EFFORT TRIPVENTORY_FIXED_EFFORT_MODEL
   export TRIPVENTORY_MODELS=claude-opus-5-6 TRIPVENTORY_CAPS=web-research,vision,render
+  # A high security effort cannot override the MED tier. Verify the same
+  # profile and native Opus alias on a HIGH fixture as a positive control.
+  if dispatch --run-model TV-975 >/dev/null 2>&1; then exit 1; else [[ "$?" == 4 ]]; fi
+  if TRIPVENTORY_CLAIM_MODEL=claude-opus-5.6 TRIPVENTORY_CLAIM_REASONING_EFFORT=high dispatch --claim-metadata TV-975 --direct >/dev/null 2>&1; then
+    exit 1
+  else
+    [[ "$?" == 4 ]]
+  fi
+  printf '### TV-975 - Security research\n**PLANNED** · High · S · P0 · Depends: none\n- **Run:** secure · Needs: web-research · Why: unresolved security.\n' >"$tmp/high-security.md"
+  export BACKLOG_FILE="$tmp/high-security.md"
   [[ "$(dispatch --run-model TV-975)" == 'claude-opus-5-6 high' ]]
   TRIPVENTORY_CLAIM_MODEL=claude-opus-5.6 TRIPVENTORY_CLAIM_REASONING_EFFORT=high dispatch --claim-metadata TV-975 --direct >"$tmp/opus56"
   grep -Fxq -- '- model: `claude-opus-5-6`' "$tmp/opus56"
@@ -1474,7 +1488,7 @@ gate() {
 for GATE_MODE in '' --direct; do
   GATE_TICKET=TV-981
   gate 4 'declare TRIPVENTORY_CLAIM_MODEL' TRIPVENTORY_CLAIM_AGENT=codex
-  gate 4 'declare TRIPVENTORY_CLAIM_MODEL' TRIPVENTORY_CLAIM_MODEL=claude-opus-5-5 TRIPVENTORY_CLAIM_REASONING_EFFORT=high
+  gate 4 'forbidden for this tier' TRIPVENTORY_CLAIM_MODEL=claude-opus-5-5 TRIPVENTORY_CLAIM_REASONING_EFFORT=high
   gate 4 'not recommended for a fresh claim' TRIPVENTORY_CLAIM_MODEL=gpt-6.2-sol TRIPVENTORY_CLAIM_REASONING_EFFORT=high
   gate 4 'declare TRIPVENTORY_CLAIM_REASONING_EFFORT' TRIPVENTORY_CLAIM_MODEL=gemini-4-hydrogen
   gate 4 'declare TRIPVENTORY_CLAIM_REASONING_EFFORT' TRIPVENTORY_CLAIM_MODEL=gpt-6-luna TRIPVENTORY_CLAIM_REASONING_EFFORT=low
@@ -1503,7 +1517,7 @@ for GATE_MODE in '' --direct; do
   gate 4 'forbidden for this tier or effective Needs' TRIPVENTORY_CLAIM_MODEL='Gemini 4 Carbon' TRIPVENTORY_CLAIM_REASONING_EFFORT=high
   gate 0 '' TRIPVENTORY_CLAIM_AGENT=codex
 done
-# Real guide: Opus Medium works on bounded MED and HIGH profiles. Haiku stays LOW only.
+# Real guide: Opus is HIGH only, regardless of effort. Haiku stays LOW only.
 (
   export MODEL_GUIDE_FILE="$root/docs/agent/MODEL_GUIDE.md" BACKLOG_FILE="$tmp/tier-efforts.md"
   printf '### TV-9902 - Med UI Opus\n**PLANNED** · Med · S · P1 · Depends: none\n- **Run:** ui · Why: Bounded Medium work.\n' >"$BACKLOG_FILE"
@@ -1519,7 +1533,7 @@ done
   done
   for GATE_MODE in '' --direct; do
     GATE_TICKET=TV-9902
-    gate 0 '' TRIPVENTORY_MODELS=claude-opus-5-6 TRIPVENTORY_CAPS=web-research,vision,render \
+    gate 4 'forbidden for this tier' TRIPVENTORY_MODELS=claude-opus-5-6 TRIPVENTORY_CAPS=web-research,vision,render \
       TRIPVENTORY_CLAIM_MODEL=claude-opus-5-6 TRIPVENTORY_CLAIM_REASONING_EFFORT=medium
     GATE_TICKET=TV-9903
     gate 0 '' TRIPVENTORY_MODELS=claude-opus-5-6 TRIPVENTORY_CAPS=web-research,vision,render \
@@ -1538,7 +1552,7 @@ done
     gate 0 '' TRIPVENTORY_MODELS=claude-haiku-5-5 \
       TRIPVENTORY_CLAIM_MODEL=claude-haiku-5-5 TRIPVENTORY_CLAIM_REASONING_EFFORT=high
     for GATE_TICKET in TV-9920 TV-9922 TV-9924; do
-      gate 0 '' TRIPVENTORY_MODELS=claude-opus-5-6 TRIPVENTORY_CAPS=web-research,vision,render \
+      gate 4 'forbidden for this tier' TRIPVENTORY_MODELS=claude-opus-5-6 TRIPVENTORY_CAPS=web-research,vision,render \
         TRIPVENTORY_CLAIM_MODEL=claude-opus-5-6 TRIPVENTORY_CLAIM_REASONING_EFFORT=medium
     done
     for GATE_TICKET in TV-9921 TV-9923 TV-9925; do

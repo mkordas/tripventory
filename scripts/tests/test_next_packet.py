@@ -333,7 +333,15 @@ class PacketTest(unittest.TestCase):
                                                           "### TV-98766 - Code\n**IMPLEMENTED**"))
             self.assertTrue(run(plan).startswith("### TV-98767 -"))
             env.update(TRIPVENTORY_CAPS="vision,render", TRIPVENTORY_MODELS="claude-opus-5-5")
-            self.assertEqual("claude-opus-5-5 high", run(dispatch + ["--run-model", "TV-98765"]))
+            run(dispatch + ["--run-model", "TV-98765"], 4)
+            self.assertNotIn("Claude Opus", run(dispatch + ["TV-98765"]))
+            for model in ("claude-opus-5-5", "claude-opus-5-6"):
+                env.update(TRIPVENTORY_MODELS=model, TRIPVENTORY_CLAIM_MODEL=model,
+                           TRIPVENTORY_CLAIM_REASONING_EFFORT="high", TRIPVENTORY_FIXED_EFFORT="high")
+                run(plan, 1)
+                run(dispatch + ["--claim-metadata", "TV-98765", "--direct"], 4)
+            env.update(TRIPVENTORY_MODELS="claude-opus-5-6,grok-4.7", TRIPVENTORY_FIXED_EFFORT="medium")
+            self.assertEqual("grok-4.7 medium", run(dispatch + ["--run-model", "TV-98765"]))
 
     def test_native_effort_is_scoped_to_the_current_executor(self):
         for model, expected in (("claude-sonnet-5-6", "high"), ("composer-2.5", "fixed"),
@@ -361,11 +369,11 @@ class PacketTest(unittest.TestCase):
                 ("med", "secure", "grok-4.7", "none", False),
                 ("med", "art", "claude-sonnet-5.6", "vision,render", True),
                 ("low", "ui-lite", "claude-opus-5-6", "vision,render", False),
-                ("med", "ui-lite", "claude-opus-5-6", "vision,render", True),
+                ("med", "ui-lite", "claude-opus-5-6", "vision,render", False),
                 ("med", "ui", "claude-opus-5-6", "render", False),
-                ("med", "ui", "claude-opus-5-6", "vision,render", True),
-                ("med", "code", "claude-opus-5-6", "none", True),
-                ("med", "ops", "claude-opus-5-6", "none", True),
+                ("med", "ui", "claude-opus-5-6", "vision,render", False),
+                ("med", "code", "claude-opus-5-6", "none", False),
+                ("med", "ops", "claude-opus-5-6", "none", False),
                 ("med", "secure", "claude-opus-5-6", "none", False),
                 ("high", "arch", "claude-opus-5-6", "none", False),
                 ("high", "arch", "gpt-6.3-astra", "none", True),
