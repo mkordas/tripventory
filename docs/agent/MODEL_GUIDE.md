@@ -105,7 +105,7 @@ satisfy `vision`, so the doctor rejects a profile or ticket that would hand visi
   - the effort is unsupported by the model or below the recommended effort;
   - the model lacks `vision` for a vision ticket, is GLM with any effective vision/web/research need, is Helium on HIGH, or is retired Carbon.
 
-  Unset is never read as "can do everything". Tickets without `Run:` keep explicit legacy claims, with the economical model/effort requirement for LOW.
+  Unset is never read as "can do everything". Tickets without `Run:` keep explicit legacy claims, with a known model and supported effort required for LOW.
 
 ## Models
 
