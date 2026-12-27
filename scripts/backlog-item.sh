@@ -594,6 +594,8 @@ LOW_FRESH_MAX_EFFORT = {
 
 
 def low_model_effort_ok(model_id, effort, it):
+    if model_id == "grok-4.7":
+        return it["profile"] in {"mech", "code-low"} and effort == "medium"
     if model_id == "claude-sonnet" and it["profile"] == "code-low":
         return effort == "medium"
     ceiling = LOW_FRESH_MAX_EFFORT.get(model_id)
@@ -1049,17 +1051,19 @@ def run_expansion(it):
         primary = f"{model['name']} {helium_effort_floor(it, model['id'], effort)}"
     if rating_wave(it):
         text = f"*(Run: {it['profile']} → GPT-6.3 Astra · medium; owner-approved exact slot, no fallback"
-    elif it["tier"] == "low":
+    elif it["tier"] in {"low", "high"}:
+        # HIGH can promote a fallback and raise its effort. Display the same slots as --run-model.
         allowed = [f"{m['name']} · {effort}" for _, m, effort in fresh_model_slots(it)]
-        text = f"*(Run: {it['profile']} → " + ("; ".join(allowed) or "no approved LOW model; re-tier or adjust the profile")
-        if p:
-            text += f"; stronger fallback after claim only: {p['fallback']}"
+        text = f"*(Run: {it['profile']} → " + ("; ".join(allowed) or "no eligible model under the active policy")
+        for role, m, effort in model_slots(it):
+            if role == "fallback":
+                text += f"; stronger fallback after claim only: {m['name']} · {effort}"
     else:
         text = f"*(Run: {it['profile']} → {primary}"
         if p:
             text += f"; economical: {p['economical']}; stronger fallback: {p['fallback']}"
     text += f"; needs: {', '.join(effective_needs(it)) or 'none'}"
-    if any(not fresh_model_allowed(it, model["id"]) for role, model, _ in model_slots(it) if role != "fallback"):
+    if it["tier"] == "med" and any(not fresh_model_allowed(it, model["id"]) for role, model, _ in model_slots(it) if role != "fallback"):
         allowed = ", ".join(f"{m['id']} {e}" for _, m, e in fresh_model_slots(it))
         text += f"; eligible fresh slots after tier/needs restrictions: {allowed or 'none'}"
     if agent_models:
@@ -1400,10 +1404,14 @@ def explain_tier(tier, output=sys.stderr, compact=False):
     def csv_names(values):
         return ", ".join(values) or "none"
 
+    if compact:
+        # Keep recovery details in --explain-tier. A reservation is not a model failure.
+        pending = [it for it in pending if it["status"] == "PLANNED" and it["id"] not in claimed_ids]
     status_counts = {}
     for it in pending:
         status_counts[it["status"]] = status_counts.get(it["status"], 0) + 1
-    print(f"=== {tier.upper()} unfinished tickets: {len(pending)} ===", file=output)
+    label = "unclaimed planned" if compact else "unfinished"
+    print(f"=== {tier.upper()} {label} tickets: {len(pending)} ===", file=output)
     print("Backlog states: " + (", ".join(f"{status}={count}" for status, count in sorted(status_counts.items())) or "none"), file=output)
     print("Declared local models: " + (csv_names(sorted(agent_models)) if agent_models is not None else "not declared"), file=output)
     print("Declared capabilities: " + (csv_names(sorted(agent_caps)) if agent_caps is not None else "not declared"), file=output)
@@ -1453,15 +1461,17 @@ def explain_tier(tier, output=sys.stderr, compact=False):
                               and not lanes_available(it["lanes"], by_id[other]["lanes"]))
         if lane_holders:
             reasons.append("write lane busy: " + ", ".join(ticket_ref(other) for other in lane_holders))
-        if not profile_ok(it):
+        # On idle runs, explain routing only for otherwise available work.
+        if (not compact or not reasons) and not profile_ok(it):
             if it["tier"] == "low" and it["profile"] and not it["run_errors"] and not fresh_model_slots(it):
-                reasons.append("LOW has no approved economical fresh-claim model; re-tier or specify a bounded LOW profile")
+                reasons.append("no eligible LOW model under the active policy; check the profile and launcher filters")
             else:
                 reasons.append("missing/invalid Run profile: " + (csv_names(it["run_errors"]) if it["run_errors"] else "not declared"))
-        if not caps_ok(it):
-            reasons.append("missing capabilities: " + csv_names(missing))
-        if not model_ok(it):
-            reasons.append("no compatible routed model/effort for a fresh claim")
+        if not compact or not reasons:
+            if not caps_ok(it):
+                reasons.append("missing capabilities: " + csv_names(missing))
+            if not model_ok(it):
+                reasons.append("no compatible routed model/effort for a fresh claim")
         if compact:
             for dep in blocked:
                 dependency_blockers[dep] = dependency_blockers.get(dep, 0) + 1

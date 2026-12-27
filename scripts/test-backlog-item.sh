@@ -665,7 +665,7 @@ if TRIPVENTORY_CAPS=vision dispatch --claimable TV-980 2>"$tmp/err"; then echo '
 grep -Fq 'TV-980 needs web' "$tmp/err"
 TRIPVENTORY_CAPS=web dispatch --claimable TV-980
 TRIPVENTORY_CAPS=vision dispatch --doctor | grep -Fq 'capabilities vision hide: TV-980'
-# Empty selection explains every unfinished ticket, independently of why it is blocked.
+# Idle output lists only unclaimed PLANNED work. Explicit diagnostics retain recovery details.
 (
   cat >>"$BACKLOG_FILE" <<'EOT'
 ### TV-983 - Dependent Code
@@ -686,7 +686,8 @@ EOT
   if dispatch --next med >"$tmp/explain.out" 2>"$tmp/explain.err"; then echo 'FAIL empty diagnostic selected a ticket'; exit 1; else [[ "$?" = 1 ]]; fi
   [[ ! -s "$tmp/explain.out" ]]
   grep -Fq 'No ready unclaimed tickets for med.' "$tmp/explain.err"
-  grep -Fq 'MED unfinished tickets: 6' "$tmp/explain.err"
+  grep -Fq 'MED unclaimed planned tickets: 4' "$tmp/explain.err"
+  if grep -Eq 'TV-981|TV-984' "$tmp/explain.err"; then echo 'FAIL idle list included reserved or deferred work'; exit 1; fi
   grep -Fq 'Ready: 0; reasons overlap:' "$tmp/explain.err"
   grep -Fq 'missing capabilities:' "$tmp/explain.err"
   grep -Fq 'Top dependency blockers' "$tmp/explain.err"

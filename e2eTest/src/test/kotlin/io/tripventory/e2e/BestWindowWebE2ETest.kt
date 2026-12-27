@@ -255,8 +255,11 @@ class BestWindowWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     @Tag("mobile")
+    @Tag("touch")
     fun phonePlannedHandoffAsksWhichFlightAndDoesNotPersistConsent() = withFailureArtifact {
         page.setViewportSize(390, 844)
+        assertTrue((page.evaluate("() => navigator.maxTouchPoints") as Number).toInt() > 0,
+            "This phone scenario must use a real touch-enabled context")
         val writes = auditHandoffTraffic()
         val sightId = openHandoffMap(overlap = true, offRoute = false)
         val offers = page.locator("#flight-window-planned-offer")
