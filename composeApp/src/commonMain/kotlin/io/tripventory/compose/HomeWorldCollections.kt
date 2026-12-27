@@ -40,6 +40,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.tripventory.shared.api.SightCatalogItemDto
@@ -150,11 +151,15 @@ internal fun OverviewSightsMapControl(state: OverviewSightsState, lifetimeOutsid
                 val title: @Composable () -> Unit = {
                     Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
                         Text(strings.text(UiTextWorld.HOME_TOP_SIGHTS_TITLE), style = MaterialTheme.typography.labelLarge)
-                        androidx.compose.material3.LinearProgressIndicator(
-                            progress = { visitedSights.size.toFloat() / sights.size.coerceAtLeast(1) },
-                            drawStopIndicator = {},
-                            modifier = Modifier.fillMaxWidth()
-                        )
+                        // The button already announces the localized collected/total count.
+                        // Keep the decorative graphic without a duplicate raw fractional value.
+                        Box(Modifier.fillMaxWidth().clearAndSetSemantics {}) {
+                            androidx.compose.material3.LinearProgressIndicator(
+                                progress = { visitedSights.size.toFloat() / sights.size.coerceAtLeast(1) },
+                                drawStopIndicator = {},
+                                modifier = Modifier.fillMaxWidth()
+                            )
+                        }
                         if (lifetimeOutsidePeriod) {
                             Text(strings.text(UiTextWorld.OVERVIEW_STATS_ALL_TIME), style = MaterialTheme.typography.labelSmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant)
