@@ -1,24 +1,26 @@
 {
   "pr": 1046,
-  "head": "3005429145c928f47763328a117678feb8c9fe41",
-  "revision": "3005429145c928f47763328a117678feb8c9fe41",
-  "spec": "editorial-motion-storyboard-wide, editorial-motion-studio-wide, editorial-motion-studio-approved-wide, editorial-motion-studio-fact-wide, editorial-motion-studio-credits-wide, editorial-motion-studio-phone",
+  "head": "31c70f979cc64365013bb3118b288976161d7c2f",
+  "revision": "31c70f979cc64365013bb3118b288976161d7c2f",
+  "spec": "editorial-motion-storyboard-wide, editorial-motion-studio-wide, editorial-motion-studio-approved-wide, editorial-motion-studio-fact-wide, editorial-motion-studio-credits-wide, editorial-motion-studio-phone, editorial-motion-reopened-storyboard-wide",
   "views": [
     "editorial-motion-storyboard-wide",
     "editorial-motion-studio-wide",
     "editorial-motion-studio-approved-wide",
     "editorial-motion-studio-fact-wide",
     "editorial-motion-studio-credits-wide",
-    "editorial-motion-studio-phone"
+    "editorial-motion-studio-phone",
+    "editorial-motion-reopened-storyboard-wide"
   ],
   "unmapped": [],
   "viewports": {
     "editorial-motion-storyboard-wide": "desktop",
+    "editorial-motion-reopened-storyboard-wide": "desktop",
     "editorial-motion-studio-phone": "mobile",
     "editorial-motion-studio-wide": "desktop",
     "editorial-motion-studio-approved-wide": "desktop",
     "editorial-motion-studio-fact-wide": "desktop",
     "editorial-motion-studio-credits-wide": "desktop"
   },
-  "key": "9c6ec57963b7197e"
+  "key": "cd43dae9a0267536"
 }
