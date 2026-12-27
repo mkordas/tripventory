@@ -42,9 +42,8 @@ internal object JourneyCollectorRules {
                 TravelMode.CAR, TravelMode.BUS, TravelMode.CAMPER, TravelMode.MOTORCYCLE -> Mode.ROAD
                 TravelMode.TRAIN -> Mode.RAIL
                 TravelMode.FERRY -> Mode.SEA
-                TravelMode.HELICOPTER -> Mode.AIR
                 TravelMode.BICYCLE, TravelMode.WALKING, TravelMode.HIKING -> Mode.HUMAN
-                TravelMode.OTHER, TravelMode.UNKNOWN -> continue
+                TravelMode.HELICOPTER, TravelMode.OTHER, TravelMode.UNKNOWN -> continue
             }
             add(to, mode)
         }
