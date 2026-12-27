@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:1137": {
+      "owner": "dot-direct-1417-gmail-attachment",
+      "expectedHead": "6881a5e08e0459e9f3474bdb9fdb15e48891b953",
+      "baseHead": "1a8935b36338e43d7751066eb5fe8a89ea5e31a8",
+      "leaseUntil": "2026-12-27T13:22:47.103Z"
+    }
+  }
 }
