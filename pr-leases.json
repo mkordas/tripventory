@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:1126": {
+      "owner": "dot-D-0213-film-privacy-hold",
+      "expectedHead": "e7bb9fa92b523422510952b79e7dd7fd2ec0b883",
+      "baseHead": "a673e25dfdbfd156cf0cf9ae4c65f6b2f03a6db9",
+      "leaseUntil": "2026-12-27T01:19:21.792Z"
+    }
+  }
 }
