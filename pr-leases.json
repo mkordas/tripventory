@@ -1,1 +1,4 @@
-{"schema":1,"leases":{"pr:1058":{"owner":"dot-C-0338-red-unavailable-private-cache","expectedHead":"857abc4e98610b9e5c0710aff0d87cbf69cc2751","baseHead":"c30f28c4163bf98f3e0bc2f42840aa52a2e92215","leaseUntil":"2026-12-27T02:48:36.245Z"}}}
+{
+  "schema": 1,
+  "leases": {}
+}
