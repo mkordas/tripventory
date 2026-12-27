@@ -5,6 +5,7 @@ import io.tripventory.shared.domain.wrapped.TravelFilmFile
 import java.io.File
 import java.nio.file.Files
 import java.nio.file.FileAlreadyExistsException
+import java.nio.file.StandardCopyOption
 import java.security.MessageDigest
 import java.util.concurrent.CancellationException
 
@@ -42,14 +43,21 @@ class TravelFilmHost(private val encoder: MotionLocalEncoder, private val profil
                 if (cancelled()) throw CancellationException()
                 val target = generateSequence(1) { it + 1 }
                     .map { File(outDir, "$name${if (it == 1) "" else "-$it"}.mp4") }.first { candidate ->
-                        // Publish the completed file without replacing a concurrent export.
+                        // Reserve the name first, so a concurrent export picks another one. Hard links
+                        // would do this in one step, but exFAT and some network drives have none.
                         try {
-                            Files.createLink(candidate.toPath(), temp)
+                            Files.createFile(candidate.toPath())
                             true
                         } catch (_: FileAlreadyExistsException) {
                             false
                         }
                     }
+                try {
+                    Files.move(temp, target.toPath(), StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE)
+                } catch (e: Exception) {
+                    Files.deleteIfExists(target.toPath())
+                    throw e
+                }
                 MotionHostResult.Saved(target, manifest, total, null)
             } catch (_: CancellationException) {
                 MotionHostResult.Refused(MotionHostRefusal.CANCELLED)
