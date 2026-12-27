@@ -51,7 +51,6 @@ internal fun rememberPlaceContentRenderer(
     placeCatalogue: PlaceOfflineCatalogue,
     captureFocus: QuickCaptureTarget?,
     onQuickCaptureHandled: () -> Unit,
-    captureCheckInSearch: Boolean,
     onCheckInEntity: (String) -> Unit,
     searchEditorObscured: Boolean,
     isExploreMapPhone: Boolean,
@@ -100,11 +99,8 @@ internal fun rememberPlaceContentRenderer(
                     openPlace(id)
                     onCheckInEntity(id)
                 },
-                onSearchEntity = { id ->
-                    val checkIn = captureCheckInSearch
-                    openPlace(id)
-                    if (checkIn) onCheckInEntity(id)
-                },
+                onSearchEntity = openPlace,
+                pendingVisits = pendingMutations.count { it.isPendingManualVisit() },
                 quickCapture = captureFocus == QuickCaptureTarget.CHECK_IN,
                 onQuickCaptureHandled = onQuickCaptureHandled,
                 searchEditorObscured = searchEditorObscured,

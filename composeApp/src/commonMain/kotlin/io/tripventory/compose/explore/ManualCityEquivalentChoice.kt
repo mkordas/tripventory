@@ -9,6 +9,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -18,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
+import io.tripventory.compose.OfflineMode
 import io.tripventory.compose.TravelDataApi
 import io.tripventory.compose.UiText
 import io.tripventory.compose.story.CityEquivalentBanner
@@ -33,6 +35,7 @@ internal data class ManualCityEquivalentChoice(
     val historicalOnlyTown: Boolean,
     val toggleTown: () -> Unit,
     val retry: () -> Unit,
+    val retryAvailable: Boolean = true,
 )
 
 @Composable
@@ -42,20 +45,29 @@ internal fun rememberManualCityEquivalentChoice(
     entityId: String?,
     entityType: String?,
     dates: CheckInDates?,
+    justTownOverride: Boolean? = null,
+    onTownChanged: ((Boolean) -> Unit)? = null,
+    allowOfflineCity: Boolean = true,
 ): ManualCityEquivalentChoice {
     val language = LocalUiStrings.current.language.code
+    val disconnected by OfflineMode.disconnected.collectAsState()
     val isCity = entityId != null && entityType == "CITY"
     // A changed identity, language or account must not briefly reuse the previous lookup.
-    var resolution by remember(api, accountNamespace, entityId, entityType, language) {
+    var resolution by remember(api, accountNamespace, entityId, entityType, language, disconnected, allowOfflineCity) {
         mutableStateOf<ManualCityEquivalent>(
-            if (isCity) ManualCityEquivalent.Loading else ManualCityEquivalent.None,
+            when {
+                !isCity -> ManualCityEquivalent.None
+                disconnected -> offlineCityResolution(allowOfflineCity)
+                else -> ManualCityEquivalent.Loading
+            },
         )
     }
-    var justTown by remember(api, accountNamespace, entityId, entityType) { mutableStateOf(false) }
+    var localJustTown by remember(api, accountNamespace, entityId, entityType) { mutableStateOf(false) }
+    val justTown = justTownOverride ?: localJustTown
     var attempt by remember(api, accountNamespace, entityId, entityType, language) { mutableIntStateOf(0) }
-    LaunchedEffect(api, accountNamespace, entityId, entityType, language, attempt) {
+    LaunchedEffect(api, accountNamespace, entityId, entityType, language, attempt, disconnected, allowOfflineCity) {
         if (entityId != null && entityType == "CITY") {
-            resolution = resolveManualCityEquivalent(api, entityId, entityType)
+            resolution = resolveManualCityEquivalent(api, entityId, entityType, allowOfflineCity = allowOfflineCity)
         }
     }
     val historicalOnlyTown = resolution is ManualCityEquivalent.Mapped && dates != null &&
@@ -66,11 +78,14 @@ internal fun rememberManualCityEquivalentChoice(
         attraction = resolution.selectedAttraction(justTown, dates),
         ready = resolution.canConfirm(justTown),
         historicalOnlyTown = historicalOnlyTown,
-        toggleTown = { justTown = !justTown },
+        toggleTown = { if (onTownChanged != null) onTownChanged(!justTown) else localJustTown = !justTown },
         retry = {
-            resolution = ManualCityEquivalent.Loading
-            attempt++
+            if (!OfflineMode.disconnected.value) {
+                resolution = ManualCityEquivalent.Loading
+                attempt++
+            }
         },
+        retryAvailable = !disconnected,
     )
 }
 
@@ -106,7 +121,7 @@ internal fun ManualCityEquivalentControl(cityName: String, choice: ManualCityEqu
                 TextButton(enabled = enabled, onClick = choice.toggleTown, modifier = Modifier.testTag("manual-equivalent-town$occurrenceSuffix")) {
                     Text(strings.text(if (choice.justTheTown) UiTextStory.REVIEW_SHOW_ATTRACTION else UiTextStory.REVIEW_JUST_THE_TOWN))
                 }
-                if (!loading) TextButton(enabled = enabled, onClick = choice.retry, modifier = Modifier.testTag("manual-equivalent-retry$occurrenceSuffix")) {
+                if (!loading) TextButton(enabled = enabled && choice.retryAvailable, onClick = choice.retry, modifier = Modifier.testTag("manual-equivalent-retry$occurrenceSuffix")) {
                     Text(strings.text(UiText.STATE_RETRY))
                 }
             }

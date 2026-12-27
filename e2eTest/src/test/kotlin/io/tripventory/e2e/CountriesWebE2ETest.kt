@@ -24,8 +24,14 @@ class CountriesWebE2ETest : WebE2ESupport() {
     fun `manual visit uses one reviewed attraction or the explicit town`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/explore/visits")
         val writes = mutableListOf<String>()
+        val mutationIds = mutableSetOf<String>()
+        val offlineEquivalentReads = mutableListOf<String>()
+        var auditOfflineEquivalent = false
         page.onRequest { request ->
-            if (request.method() == "POST" && request.url().endsWith("/api/v1/visits")) {
+            if (auditOfflineEquivalent && request.method() == "GET" && request.url().substringBefore('?').endsWith("/api/v1/places/city-equivalents")) {
+                offlineEquivalentReads += request.url()
+            }
+            if (request.method() == "POST" && request.url().substringBefore('?').endsWith("/api/v1/visits")) {
                 writes += request.postData().orEmpty()
             }
         }
@@ -54,7 +60,40 @@ class CountriesWebE2ETest : WebE2ESupport() {
             assertThat(banner).containsText(equivalent.get("attractionName").asString)
             assertEquals(if (justTown) 1 else 0, writes.size, "Lookup must not write a visit")
             if (justTown) {
-                banner.locator("#city-equivalent-toggle-$cityId").clickComposeInMainList()
+                // An online-selected city is not silently downgraded to town-only when its form remounts offline.
+                page.locator("#trips-journeys").clickComposeInMainList()
+                assertThat(banner).hasCount(0)
+                auditOfflineEquivalent = true
+                context.setOffline(true)
+                try {
+                    assertThat(page.locator("#offline-mode")).isVisible()
+                    page.locator("#trips-visits").clickComposeInMainList()
+                    val town = page.locator("#manual-equivalent-town")
+                    assertThat(town).isVisible()
+                    assertThat(page.locator("#manual-equivalent-retry")).isDisabled()
+                    assertThat(page.locator("#visit-save")).isDisabled()
+                    assertTrue(offlineEquivalentReads.isEmpty(), "Known offline must not read city-equivalent authority")
+                    town.clickComposeInMainList()
+                    assertThat(town).containsText("Show attraction")
+                    assertEquals(1, writes.size, "Choosing the town still does not write")
+                    val refreshed = page.waitForResponse({ response ->
+                        response.request().method() == "GET" &&
+                            response.url().contains("/api/v1/places/city-equivalents") && response.url().contains(cityId)
+                    }) {
+                        auditOfflineEquivalent = false
+                        context.setOffline(false)
+                    }
+                    assertTrue(refreshed.ok())
+                    assertThat(banner).containsText(city)
+                    assertThat(banner).containsText("Show attraction")
+                    assertTrue(offlineEquivalentReads.isEmpty())
+                } finally {
+                    auditOfflineEquivalent = false
+                    context.setOffline(false)
+                }
+                // The explicit city-only choice belongs to the account draft, not this route's composition.
+                page.locator("#trips-journeys").clickComposeInMainList()
+                page.locator("#trips-visits").clickComposeInMainList()
                 assertThat(banner).containsText(city)
                 assertThat(banner).containsText("Show attraction")
             } else {
@@ -65,10 +104,11 @@ class CountriesWebE2ETest : WebE2ESupport() {
             page.locator("#visit-when-done").clickComposeAndDismiss()
             val save = page.locator("#visit-save")
             assertThat(save).isEnabled()
-            val response = page.waitForResponse({ it.url().endsWith("/api/v1/visits") && it.request().method() == "POST" }) {
+            val response = page.waitForResponse({ it.url().substringBefore('?').endsWith("/api/v1/visits") && it.request().method() == "POST" }) {
                 save.clickComposeInMainList()
             }
             assertTrue(response.ok(), "Visit create failed: ${response.status()} ${response.text()}")
+            assertTrue(mutationIds.add(requireManualVisitMutationId(response.request().url())), "Separate visits must have separate intent IDs")
             val body = com.google.gson.JsonParser.parseString(response.request().postData()).asJsonObject
             assertEquals(if (justTown) cityId else attractionId, body.get("geoEntityId").asString)
             assertEquals("YEAR", body.get("precision").asString)
@@ -80,6 +120,7 @@ class CountriesWebE2ETest : WebE2ESupport() {
         record("Siena", "717", false)
         record("Assisi", "990", true)
         assertEquals(2, writes.size, "Each explicit save creates one visit; no second city/attraction write")
+        assertEquals(2, mutationIds.size)
     }
 
     @Test
@@ -87,8 +128,8 @@ class CountriesWebE2ETest : WebE2ESupport() {
     fun `visit save survives switching to journeys while the real write is in flight`() = withFailureArtifact {
         var held: com.microsoft.playwright.Route? = null
         var writes = 0
-        page.route("**/api/v1/visits") { route ->
-            if (route.request().method() == "POST") {
+        page.route("**/api/v1/visits*") { route ->
+            if (route.request().method() == "POST" && route.request().url().substringBefore('?').endsWith("/api/v1/visits")) {
                 writes++
                 if (writes == 1) held = route else route.resume()
             } else route.resume()
@@ -108,11 +149,13 @@ class CountriesWebE2ETest : WebE2ESupport() {
         try {
             page.locator("#trips-journeys").clickComposeInMainList()
             assertThat(save).hasCount(0)
-            val response = page.waitForResponse({ it.url().endsWith("/api/v1/visits") && it.request().method() == "POST" }) {
+            val intentId = requireManualVisitMutationId(checkNotNull(held).request().url())
+            val response = page.waitForResponse({ it.url().substringBefore('?').endsWith("/api/v1/visits") && it.request().method() == "POST" }) {
                 checkNotNull(held).resume()
                 held = null
             }
             assertTrue(response.ok(), "Visit write must survive leaving the visit form")
+            assertEquals(intentId, requireManualVisitMutationId(response.request().url()))
             val requestBody = com.google.gson.JsonParser.parseString(response.request().postData()).asJsonObject
             assertEquals("YEAR", requestBody.get("precision").asString)
             assertEquals("2025-01-01", requestBody.get("startsOn").asString)
@@ -131,6 +174,11 @@ class CountriesWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     fun `visits capture keeps year precision and shows a populated history`() = withFailureArtifact {
+        val mutationIds = mutableSetOf<String>()
+        var writes = 0
+        page.onRequest { request ->
+            if (request.method() == "POST" && request.url().substringBefore('?').endsWith("/api/v1/visits")) writes++
+        }
         page.navigate("$webBaseUrl/#/explore/visits")
         val search = page.locator("#visit-place-search")
         search.waitFor()
@@ -143,10 +191,11 @@ class CountriesWebE2ETest : WebE2ESupport() {
                 Page.GetByRoleOptions().setName("Save visit").setExact(true))
             com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(save).isEnabled()
             val response = page.waitForResponse(
-                { it.url().endsWith("/api/v1/visits") && it.request().method() == "POST" },
+                { it.url().substringBefore('?').endsWith("/api/v1/visits") && it.request().method() == "POST" },
                 { save.clickCompose() }
             )
             assertTrue(response.ok(), "Visit create failed: ${response.status()} ${response.text()}")
+            assertTrue(mutationIds.add(requireManualVisitMutationId(response.request().url())), "Separate visits must have separate intent IDs")
             val body = response.request().postData().orEmpty()
             assertTrue(body.contains("\"precision\":\"$expectedPrecision\""), body)
             assertTrue(body.contains("\"startsOn\":\"$start\""), body)
@@ -176,6 +225,8 @@ class CountriesWebE2ETest : WebE2ESupport() {
         val sight = page.locator("[id^='visit-timeline-entry-']").filter(com.microsoft.playwright.Locator.FilterOptions().setHasText("Colosseum"))
         sight.waitFor()
         page.getByText("June 15, 2026", Page.GetByTextOptions().setExact(true)).waitFor()
+        assertEquals(2, writes, "Each explicit save creates exactly one visit")
+        assertEquals(2, mutationIds.size)
         if (evidenceRequested("visits-filled-wide") || evidenceRequested("visits-filled-phone")) {
             // Keep the captured timeline clear of transient success feedback.
             page.locator("#visit-feedback").waitFor(com.microsoft.playwright.Locator.WaitForOptions()
@@ -331,7 +382,7 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
 
         fun saveVisit(buttonLabel: String): String {
             val response = page.waitForResponse(
-                { it.url().endsWith("/api/v1/visits") && it.request().method() == "POST" },
+                { it.url().substringBefore('?').endsWith("/api/v1/visits") && it.request().method() == "POST" },
                 {
                     page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
                         Page.GetByRoleOptions().setName(buttonLabel).setExact(true)).clickCompose()

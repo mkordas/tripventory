@@ -104,6 +104,8 @@ import kotlinx.coroutines.withContext
 import kotlin.coroutines.ContinuationInterceptor
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
@@ -463,7 +465,7 @@ fun App(
     }
     val tripSyncRevision = remember(offlineOutbox) { kotlinx.coroutines.flow.MutableStateFlow(0L) }
     val offlineTransport = remember(tokenProvider, offlineOutbox, autoVisit) {
-        KtorOfflineMutationTransport.create(tokenProvider, onAutomaticDiscarded = autoVisit::onMutationDiscarded, maySendAutomatic = autoVisit::maySendAutomatic) { mutation, body ->
+        KtorOfflineMutationTransport.create(tokenProvider, expectedAccount = accountNamespace, onAutomaticDiscarded = autoVisit::onMutationDiscarded, maySendAutomatic = autoVisit::maySendAutomatic) { mutation, body ->
             readCache.invalidateRegionalCollection()
             io.tripventory.compose.explore.ExploreStateStore.onWantMutationApplied(offlineOutbox, mutation, body)
             autoVisit.onMutationApplied(mutation, body)
@@ -523,11 +525,14 @@ fun App(
     }
     var firstAtlasDismissed by firstAtlasDismissedState
     val pendingMutations by controller.pendingMutations.collectAsState()
+    LaunchedEffect(controller, offlineOutbox) {
+        offlineOutbox.changes.collect { controller.refreshPendingMutations() }
+    }
     // Pending edits retry once connectivity returns, without cancelling a send because its own
     // acknowledgement changed the queue. Historical road-trip drafts have their existing dedicated driver.
     LaunchedEffect(controller) {
         retryPendingOfflineWork(controller.pendingMutations, OfflineMode.disconnected) {
-            cancellableRunCatching { controller.performOfflineSync() }
+            controller.performOfflineSync()
         }
     }
     val selectedRecapYear by controller.selectedRecapYear.collectAsState()
@@ -540,7 +545,6 @@ fun App(
     var capturePending by remember(accountNamespace) { mutableStateOf<QuickCaptureTarget?>(null) }
     val captureFocusState = remember(accountNamespace) { mutableStateOf<QuickCaptureTarget?>(null) }
     var captureFocus by captureFocusState
-    var captureCheckInSearch by remember(accountNamespace) { mutableStateOf(false) }
     val captureCheckInEntityState = remember(accountNamespace) { mutableStateOf<String?>(null) }
     var captureCheckInEntity by captureCheckInEntityState
     val showFlightEditorState = remember(accountNamespace) { mutableStateOf(false) }
@@ -552,7 +556,6 @@ fun App(
         showFlightTools = false
         capturePending = null
         captureFocus = null
-        captureCheckInSearch = false
         captureCheckInEntity = null
     }
     val roadTripToEditState = remember { mutableStateOf<String?>(null) }
@@ -644,7 +647,6 @@ fun App(
         navigate(target.route)
         capturePending = target
         showFlightEditor = target == QuickCaptureTarget.FLIGHT
-        captureCheckInSearch = target == QuickCaptureTarget.CHECK_IN
     }
     // Resolve the destination's scroll state after navigation, never the list captured by the old click handler.
     LaunchedEffect(route, capturePending) {
@@ -799,7 +801,6 @@ fun App(
         onLeaveSettings = { navigate(settingsOriginRoute ?: AppRoute.Overview) },
         openCapture = ::openCapture,
         reloadsAfterFlightChange = ::reloadsAfterFlightChange,
-        captureCheckInSearch = captureCheckInSearch,
         captureCheckInEntityState = captureCheckInEntityState,
         captureFocusState = captureFocusState,
         countryPrefsVersionState = countryPrefsVersionState,
@@ -831,9 +832,15 @@ internal suspend fun retryPendingOfflineWork(
     disconnected: StateFlow<Boolean>,
     sync: suspend () -> Unit,
 ) {
-    fun hasPendingWork(rows: List<io.tripventory.shared.offline.PendingMutation>): Boolean = rows.any {
-        it.state == io.tripventory.shared.offline.MutationState.PENDING &&
-            it.mutationType != io.tripventory.shared.offline.QueuedPastTrips.MUTATION_TYPE
+    fun hasPendingWork(rows: List<io.tripventory.shared.offline.PendingMutation>): Boolean {
+        val blocked = mutableSetOf<io.tripventory.shared.offline.MutationStream>()
+        for (row in rows) {
+            val stream = io.tripventory.shared.offline.streamOf(row)
+            if (row.state == io.tripventory.shared.offline.MutationState.CONFLICT) blocked += stream
+            if (row.state == io.tripventory.shared.offline.MutationState.PENDING && stream !in blocked &&
+                row.mutationType != io.tripventory.shared.offline.QueuedPastTrips.MUTATION_TYPE) return true
+        }
+        return false
     }
     var delayMillis = 15_000L
     val readiness = combine(pending, disconnected) { queue, offline -> queue to offline }
@@ -844,7 +851,7 @@ internal suspend fun retryPendingOfflineWork(
             continue
         }
         if (disconnected.value || pending.value != queue) continue
-        sync()
+        cancellableRunCatching { sync() }
         delayMillis = if (pending.value != queue) 15_000L else (delayMillis * 2).coerceAtMost(120_000L)
     }
 }

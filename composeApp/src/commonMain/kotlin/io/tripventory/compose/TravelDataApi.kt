@@ -104,6 +104,7 @@ import io.tripventory.shared.api.VisitTimelineEntryDto
 import io.tripventory.shared.offline.places.PlaceSnapshotFetch
 import io.ktor.client.plugins.RedirectResponseException
 import io.ktor.http.HttpStatusCode
+import kotlinx.coroutines.ensureActive
 import kotlinx.serialization.json.Json
 
 interface TravelDataApi {
@@ -213,6 +214,8 @@ interface TravelDataApi {
     suspend fun listVisits(): List<VisitEpisodeDto>
     suspend fun listVisitTimeline(): List<VisitTimelineEntryDto>
     suspend fun createVisit(request: CreateVisitRequestDto): VisitEpisodeDto
+    suspend fun createVisitIdempotent(request: CreateVisitRequestDto, clientMutationId: String, expectedAccount: String? = null): VisitEpisodeDto =
+        throw UnsupportedOperationException("Idempotent visit capture not configured")
     suspend fun updateVisit(visitId: String, request: UpdateVisitRequestDto): VisitEpisodeDto
     suspend fun deleteVisit(visitId: String)
     suspend fun restoreActivity(activityId: String)
@@ -606,6 +609,8 @@ class KtorTravelDataApi(
     override suspend fun lookupCityEquivalents(cityIds: List<String>): List<CityEquivalentDto> {
         if (cityIds.isEmpty()) return emptyList()
         return call { token ->
+            // The token provider can suspend after the caller last checked connectivity.
+            if (OfflineMode.disconnected.value) throw kotlinx.io.IOException("Browser offline")
             http.get("$baseUrl/api/v1/places/city-equivalents") {
                 auth(token); parameter("cityIds", cityIds.joinToString(","))
             }.body()
@@ -613,6 +618,8 @@ class KtorTravelDataApi(
     }
 
     override suspend fun entityDetail(entityId: String): EntityDetailDto? = call { token ->
+        // Do not turn a known disconnect after token acquisition into a remote read.
+        if (OfflineMode.disconnected.value) throw kotlinx.io.IOException("Browser offline")
         try {
             http.get("$baseUrl/api/v1/entities/$entityId") { auth(token) }.body<EntityDetailDto>()
         } catch (error: ClientRequestException) {
@@ -679,6 +686,29 @@ class KtorTravelDataApi(
 
     override suspend fun createVisit(request: CreateVisitRequestDto): VisitEpisodeDto = call { token ->
         http.post("$baseUrl/api/v1/visits") { auth(token); contentType(ContentType.Application.Json); setBody(request) }.body()
+    }
+
+    override suspend fun createVisitIdempotent(request: CreateVisitRequestDto, clientMutationId: String, expectedAccount: String?): VisitEpisodeDto = call { token ->
+        kotlinx.coroutines.currentCoroutineContext().ensureActive()
+        val authProvider = accessTokens as? GoogleAuthProvider
+        if (authProvider != null && (expectedAccount == null || authProvider.currentAccountOrNull()?.subject != expectedAccount)) {
+            throw kotlinx.coroutines.CancellationException("Manual visit account changed")
+        }
+        try {
+            // Access-token acquisition can suspend after the durable sender checked connectivity.
+            if (OfflineMode.disconnected.value) throw kotlinx.io.IOException("Browser offline")
+            http.post("$baseUrl/api/v1/visits") {
+                auth(token)
+                parameter("clientMutationId", clientMutationId)
+                contentType(ContentType.Application.Json)
+                setBody(request)
+            }.body<VisitEpisodeDto>()
+        } finally {
+            kotlinx.coroutines.currentCoroutineContext().ensureActive()
+            if (authProvider != null && (expectedAccount == null || authProvider.currentAccountOrNull()?.subject != expectedAccount)) {
+                throw kotlinx.coroutines.CancellationException("Manual visit account changed")
+            }
+        }
     }
 
     override suspend fun updateVisit(visitId: String, request: UpdateVisitRequestDto): VisitEpisodeDto = call { token ->

@@ -84,6 +84,7 @@ internal fun PlaceContent(
     onCheckInPlace: ((String) -> Unit)? = null,
     exploreStore: ExploreStateStore? = null,
     onSearchEntity: ((String) -> Unit)? = onOpenEntity,
+    pendingVisits: Int = 0,
     quickCapture: Boolean = false,
     onQuickCaptureHandled: () -> Unit = {},
     placeCatalogue: PlaceOfflineCatalogue? = null,
@@ -169,6 +170,11 @@ internal fun PlaceContent(
             offlineOutbox = offlineOutbox,
             accountNamespace = accountNamespace,
             active = true,
+            readCache = readCache,
+            pendingVisits = pendingVisits,
+            exploreStore = exploreStore,
+            requestFocus = quickCapture,
+            onFocusHandled = onQuickCaptureHandled,
             placeCatalogue = placeCatalogue,
             refreshOfflineQueue = refreshOfflineQueue,
         )
@@ -206,7 +212,6 @@ internal fun PlaceContent(
     }
     if (section != ExploreSection.MAP) return
 
-    var quickCheckInOpen by remember(accountNamespace) { mutableStateOf(false) }
     var candidatePreviewOpen by remember(accountNamespace) { mutableStateOf(false) }
     val disconnected by io.tripventory.compose.OfflineMode.disconnected.collectAsState()
     var pilotAccess by remember(accountNamespace, api, allowCandidatePreview) { mutableStateOf(false) }
@@ -218,12 +223,6 @@ internal fun PlaceContent(
         }
     }
     val canOpenCandidatePreview = shouldExposeCandidatePreview(allowCandidatePreview, pilotAccess)
-    LaunchedEffect(quickCapture) {
-        if (quickCapture) {
-            quickCheckInOpen = true
-        }
-    }
-    val showQuickCheckIn = quickCheckInOpen || quickCapture
     val compactHeader = onQuickCapture != null || onOpenSettings != null
     Column(verticalArrangement = Arrangement.spacedBy(if (compactHeader) 6.dp else 10.dp)) {
         if (compactHeader) {
@@ -256,56 +255,38 @@ internal fun PlaceContent(
             }
         }
 
-        if (showQuickCheckIn) {
-            ExploreQuickCheckInSearch(
-                api = api,
-                airportCatalogue = airportCatalogue,
-                placeCatalogue = placeCatalogue,
-                readCache = readCache,
-                offlineOutbox = offlineOutbox,
-                accountNamespace = accountNamespace,
-                countryPrefsVersion = countryPrefsVersion,
-                requestFocus = quickCapture,
-                onFocusHandled = onQuickCaptureHandled,
-                onSelectEntity = { id ->
-                    quickCheckInOpen = false
-                    (onSearchEntity ?: onOpenEntity)?.invoke(id)
-                },
-                onClose = { quickCheckInOpen = false },
-            )
-        } else {
-            if (candidatePreviewOpen) {
-                TextButton(
-                    onClick = {
-                        focusManager.clearFocus(force = true)
-                        candidatePreviewOpen = false
-                    },
-                    modifier = Modifier.testTag("explore-candidate-preview-toggle"),
-                ) {
-                    Text(strings.text(UiTextWorld.EXPLORE_PREVIEW_BACK))
-                }
-                CandidatePreviewScreen(api, readCache, accountNamespace)
-            } else ExploreMapScreen(
-                viewModel = exploreViewModel,
-                api = api,
-                placeCatalogue = placeCatalogue,
-                airportCatalogue = airportCatalogue,
-                readCache = readCache,
-                offlineOutbox = offlineOutbox,
-                accountNamespace = accountNamespace,
-                countryPrefsVersion = countryPrefsVersion,
-                active = true,
-                initialAreaLink = areaLink,
-                searchEditorObscured = searchEditorObscured,
-                onOpenEntity = { id -> onOpenEntity?.invoke(id) },
-                onCheckIn = { id -> (onCheckInPlace ?: onOpenEntity)?.invoke(id) },
-                onOpenCandidatePreview = if (canOpenCandidatePreview) ({
+        // Quick capture navigates directly to the Visits form. The Map never mounts a second editor.
+        if (candidatePreviewOpen) {
+            TextButton(
+                onClick = {
                     focusManager.clearFocus(force = true)
-                    candidatePreviewOpen = true
-                }) else null,
-                sharedStore = exploreStore,
-                refreshOfflineQueue = refreshOfflineQueue,
-            )
-        }
+                    candidatePreviewOpen = false
+                },
+                modifier = Modifier.testTag("explore-candidate-preview-toggle"),
+            ) {
+                Text(strings.text(UiTextWorld.EXPLORE_PREVIEW_BACK))
+            }
+            CandidatePreviewScreen(api, readCache, accountNamespace)
+        } else ExploreMapScreen(
+            viewModel = exploreViewModel,
+            api = api,
+            placeCatalogue = placeCatalogue,
+            airportCatalogue = airportCatalogue,
+            readCache = readCache,
+            offlineOutbox = offlineOutbox,
+            accountNamespace = accountNamespace,
+            countryPrefsVersion = countryPrefsVersion,
+            active = true,
+            initialAreaLink = areaLink,
+            searchEditorObscured = searchEditorObscured,
+            onOpenEntity = { id -> onOpenEntity?.invoke(id) },
+            onCheckIn = { id -> (onCheckInPlace ?: onOpenEntity)?.invoke(id) },
+            onOpenCandidatePreview = if (canOpenCandidatePreview) ({
+                focusManager.clearFocus(force = true)
+                candidatePreviewOpen = true
+            }) else null,
+            sharedStore = exploreStore,
+            refreshOfflineQueue = refreshOfflineQueue,
+        )
     }
 }

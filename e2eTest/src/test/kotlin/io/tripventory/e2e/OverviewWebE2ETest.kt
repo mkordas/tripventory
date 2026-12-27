@@ -253,7 +253,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#entity-name")).hasText("Siena")
         val writes = mutableListOf<String>()
         page.onRequest { request ->
-            if (request.method() == "POST" && request.url().endsWith("/api/v1/visits")) writes += request.postData().orEmpty()
+            if (request.method() == "POST" && request.url().substringBefore('?').endsWith("/api/v1/visits")) writes += request.postData().orEmpty()
         }
         val equivalentResponse = page.waitForResponse({ response ->
             response.url().contains("/api/v1/places/city-equivalents") && response.url().contains(cityId)
@@ -271,10 +271,11 @@ class OverviewWebE2ETest : WebE2ESupport() {
         assertThat(toggle).containsText("Just the town")
         assertTrue(writes.isEmpty(), "Preview and opt-out changes must not save any visit")
         capture(sheet.locator("#city-equivalent-$cityId"))
-        val response = page.waitForResponse({ it.url().endsWith("/api/v1/visits") && it.request().method() == "POST" }) {
+        val response = page.waitForResponse({ it.url().substringBefore('?').endsWith("/api/v1/visits") && it.request().method() == "POST" }) {
             sheet.locator("#checkin-confirm").clickComposeInMainList()
         }
         assertTrue(response.ok(), "Visit create failed: ${response.status()} ${response.text()}")
+        requireManualVisitMutationId(response.request().url())
         val body = com.google.gson.JsonParser.parseString(response.request().postData()).asJsonObject
         assertEquals(attractionId, body.get("geoEntityId").asString)
         assertEquals("UNKNOWN", body.get("precision").asString)
@@ -688,7 +689,8 @@ class OverviewWebE2ETest : WebE2ESupport() {
             }
             if (shelfSettled()) return
             if (retained) {
-                // A browser Back restores the Overview list; prove that anchor before sending any wheel.
+                // Browser Back must restore the actual Overview anchor without
+                // a hidden scroll from this test.
                 page.waitForCondition({ shelfSettled() }, Page.WaitForConditionOptions().setTimeout(5000.0))
                 return
             }
@@ -1191,7 +1193,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         visit.clickComposeInMainList(minimumStableMillis = 350L)
         val sheet = page.locator("#checkin-sheet")
         assertThat(sheet).containsText("Stonehenge")
-        val response = page.waitForResponse({ it.url().endsWith("/api/v1/visits") && it.request().method() == "POST" }) {
+        val response = page.waitForResponse({ it.url().substringBefore('?').endsWith("/api/v1/visits") && it.request().method() == "POST" }) {
             sheet.locator("#checkin-confirm").clickComposeInMainList(minimumStableMillis = 350L)
         }
         assertEquals(201, response.status(), response.text())
