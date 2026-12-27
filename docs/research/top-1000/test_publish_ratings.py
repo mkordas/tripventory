@@ -177,6 +177,27 @@ class PublishRatingsTest(unittest.TestCase):
         publish_ratings.publish_airports(self.airport_seed_path, self.airport_root)
         self.assertEqual(first_output, self.airport_seed_path.read_bytes())
 
+    def test_airport_generator_requires_existing_changi_anchor_before_writing(self):
+        rows = [airport_row("airport:SIN"), airport_row("airport:ABC"), airport_row("airport:XYZ", "UNKNOWN")]
+        self.setUpAirports(rows)
+        self.airport_seed_path.write_bytes(self.airport_seed_path.read_bytes().splitlines(keepends=True)[0])
+        before = self.airport_seed_path.read_bytes()
+
+        with self.assertRaisesRegex(publish_ratings.PublishError, "existing rated Changi anchor is required"):
+            publish_ratings.publish_airports(self.airport_seed_path, self.airport_root)
+        self.assertEqual(before, self.airport_seed_path.read_bytes())
+
+    def test_airport_generator_refuses_rating_drift_from_existing_changi_anchor(self):
+        rows = [airport_row("airport:SIN"), airport_row("airport:ABC"), airport_row("airport:XYZ", "UNKNOWN")]
+        rows[0]["wow"] = "929"
+        rows[0]["total"] = ratings.display_total(tuple(rows[0][d] for d in ratings.DIMENSIONS))
+        self.setUpAirports(rows)
+        before = self.airport_seed_path.read_bytes()
+
+        with self.assertRaisesRegex(publish_ratings.PublishError, "rating differs from the preserved Changi anchor"):
+            publish_ratings.publish_airports(self.airport_seed_path, self.airport_root)
+        self.assertEqual(before, self.airport_seed_path.read_bytes())
+
     def test_airport_generator_requires_complete_ranking_before_writing(self):
         rows = [airport_row("airport:SIN"), airport_row("airport:XYZ", "UNKNOWN")]
         self.setUpAirports(rows)

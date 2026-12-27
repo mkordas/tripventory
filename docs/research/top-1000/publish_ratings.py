@@ -121,6 +121,11 @@ def publish_airports(seed_path, root=ROOT):
         raise PublishError(f"{seed_path.name}: duplicate seed place_key")
     unknown_keys = {key for key, row in by_key.items() if row["status"] == "UNKNOWN"}
     rated_keys = {key for key, row in by_key.items() if row["status"] == "RATED"}
+    anchor_key = "airport:SIN"
+    if anchor_key not in seed_by_key or anchor_key not in rated_keys:
+        raise PublishError("airport:SIN: existing rated Changi anchor is required")
+    if any(seed_by_key[anchor_key][dimension] != by_key[anchor_key][dimension] for dimension in ratings.DIMENSIONS):
+        raise PublishError("airport:SIN: rating differs from the preserved Changi anchor")
     if not set(seed_by_key) <= rated_keys | unknown_keys:
         stale = sorted(set(seed_by_key) - rated_keys - unknown_keys)
         raise PublishError(f"{seed_path.name}: seed key is not in the airport manifest ({stale[0]})")
@@ -128,7 +133,7 @@ def publish_airports(seed_path, root=ROOT):
     published = []
     for key in sorted(rated_keys):
         rating = by_key[key]
-        if key == "airport:SIN" and key in seed_by_key:
+        if key == anchor_key:
             published.append(seed_by_key[key])
             continue
         if key not in judgements:
