@@ -1,4 +1,1 @@
-{
-  "schema": 1,
-  "leases": {}
-}
+{"schema":1,"leases":{"pr:1061":{"owner":"dot-b0403-export-hold","expectedHead":"7eb06a887b915ae70f540cee2649158ff5635dc0","baseHead":"e3ac571389de801665b031e48dfca7194226da4c","leaseUntil":"2026-12-27T03:10:31.801Z"}}}
