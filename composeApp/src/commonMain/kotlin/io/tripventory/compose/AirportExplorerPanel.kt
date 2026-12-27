@@ -133,6 +133,10 @@ fun AirportExplorerPanel(
     val privateDenied = (entityScope != null && entityScope in denials) ||
         (profileScope != null && profileScope in denials) || privateAirportHistoryKeys.any { it in denials }
     val collectorView = rememberAirportPassport(selected?.geoEntityId?.takeUnless { privateDenied }, collector).data
+    var crownJewelReason by remember(collectorView?.airport?.iataCode, strings.language.code) { mutableStateOf<String?>(null) }
+    LaunchedEffect(collectorView?.airport?.iataCode, strings.language.code) {
+        crownJewelReason = collectorView?.airport?.iataCode?.let { loadAirportCrownJewelReason(it, strings.language.code) }
+    }
     val identifier = selected?.lookupIdentifier
     var useLocal by remember(accountNamespace, selected) { mutableStateOf(false) }
     LaunchedEffect(identifier, selected?.geoEntityId, api, accountNamespace, disconnected, readCache) {
@@ -284,6 +288,7 @@ fun AirportExplorerPanel(
                     onOpenUrl = { url -> try { uriHandler.openUri(url) } catch (_: Throwable) {} },
                     onOpenFlights = onOpenFlights.takeUnless { privateDenied },
                     collectorView = collectorView?.takeIf { it.airport.geoEntityId == current.airport.geoEntityId },
+                    crownJewelReason = crownJewelReason.takeIf { collectorView?.airport?.geoEntityId == current.airport.geoEntityId },
                     knowledge = knowledge?.takeIf { knowledgeAirport != null && it.airportId == current.airport.geoEntityId },
                 )
                 if (current.flightBoard != null && !privateDenied) {
@@ -315,6 +320,7 @@ private fun AirportProfileContent(
     collectorView: AirportPassportData? = null,
     onOpenFlights: ((SavedFlightFilter) -> Unit)? = null,
     knowledge: AirportKnowledgeDto? = null,
+    crownJewelReason: String? = null,
 ) {
     val strings = LocalUiStrings.current
     val focus = androidx.compose.ui.platform.LocalFocusManager.current
@@ -373,7 +379,8 @@ private fun AirportProfileContent(
                 }
             }
         }
-    }, extraDetails = { AirportPassengerStatisticsCard(profile, onOpenUrl) }, knowledge = knowledge, onOpenUrl = onOpenUrl)
+    }, extraDetails = { AirportPassengerStatisticsCard(profile, onOpenUrl) }, knowledge = knowledge,
+        crownJewelReason = crownJewelReason, onOpenUrl = onOpenUrl)
 }
 
 @Composable
