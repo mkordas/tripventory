@@ -133,9 +133,14 @@ fun AirportExplorerPanel(
     val privateDenied = (entityScope != null && entityScope in denials) ||
         (profileScope != null && profileScope in denials) || privateAirportHistoryKeys.any { it in denials }
     val collectorView = rememberAirportPassport(selected?.geoEntityId?.takeUnless { privateDenied }, collector).data
-    var crownJewelReason by remember(collectorView?.airport?.iataCode, strings.language.code) { mutableStateOf<String?>(null) }
-    LaunchedEffect(collectorView?.airport?.iataCode, strings.language.code) {
-        crownJewelReason = collectorView?.airport?.iataCode?.let { loadAirportCrownJewelReason(it, strings.language.code) }
+    var crownJewelReason by remember(selected?.geoEntityId, strings.language.code) { mutableStateOf<String?>(null) }
+    LaunchedEffect(selected?.geoEntityId, strings.language.code, collector) {
+        crownJewelReason = null
+        val selectedAirport = selected ?: return@LaunchedEffect
+        val snapshotAirport = collector?.catalogue?.all()?.firstOrNull { it.geoEntityId == selectedAirport.geoEntityId }
+        val iata = snapshotAirport?.iataCode?.takeIf { it == selectedAirport.iataCode } ?: return@LaunchedEffect
+        val editionIatas = loadAirportCrownJewels().mapTo(mutableSetOf()) { it.iata }
+        if (iata in editionIatas) crownJewelReason = loadAirportCrownJewelReason(iata, strings.language.code)
     }
     val identifier = selected?.lookupIdentifier
     var useLocal by remember(accountNamespace, selected) { mutableStateOf(false) }
