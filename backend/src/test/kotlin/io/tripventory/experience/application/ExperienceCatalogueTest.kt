@@ -49,6 +49,31 @@ class ExperienceCatalogueTest {
     }
 
     @Test
+    fun `shipped anchors expose independently scoped Eiffel Skocjan and Matterhorn variants`() {
+        val source = ExperienceCatalogueSource()
+        val today = LocalDate.now(ZoneOffset.UTC)
+        val eiffel = requireNotNull(source.buildGuide(UUID.fromString("e2a21283-f9b7-26e7-864c-b426d39a2a7e"), "en", today))
+        assertEquals(
+            setOf("stairs-second-floor", "summit-lift", "stairs-summit"),
+            eiffel.variants.map { it.variantId }.toSet(),
+        )
+        assertEquals(674L, eiffel.variants.single { it.variantId == "stairs-second-floor" }
+            .factors.single { it.code == ExperienceFactorCode.MANY_STAIRS }.measurement?.maximum)
+        val skocjan = requireNotNull(source.buildGuide(UUID.fromString("f1b367c8-b64e-36ad-daa2-088da0a4e92c"), "en", today))
+        assertEquals(setOf("standard", "extended"), skocjan.variants.map { it.variantId }.toSet())
+        assertEquals(150, skocjan.variants.single { it.variantId == "extended" }.typicalDuration?.minMinutes)
+        val matterhorn = requireNotNull(source.buildGuide(UUID.fromString("d6347f0c-a9dc-8e1b-dc49-837ce4a3035e"), "pl", today))
+        assertEquals(setOf("viewing", "hoernli-ascent"), matterhorn.variants.map { it.variantId }.toSet())
+        assertEquals(
+            4478L,
+            matterhorn.variants.single { it.variantId == "hoernli-ascent" }
+                .factors.single { it.code == ExperienceFactorCode.ALTITUDE_EXPOSURE }.measurement?.maximum,
+        )
+        val trevi = requireNotNull(source.buildGuide(UUID.fromString("4efda03a-e00f-a1c5-67b1-ef8b0f0333be"), "en", today))
+        assertEquals(setOf("exterior", "basin"), trevi.variants.map { it.variantId }.toSet())
+    }
+
+    @Test
     fun `reusable variant label requires a variant identity and can be its only profile field`() {
         val fields = listOf("curated:alpha") + List(9) { "" } + listOf(
             "https://example.org/a", "2026-12-01", "arena", "SPECIAL_ACCESS", "ARENA_ACCESS",
