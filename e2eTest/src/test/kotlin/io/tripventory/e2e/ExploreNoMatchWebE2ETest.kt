@@ -111,7 +111,12 @@ class ExploreNoMatchWebE2ETest : WebE2ESupport() {
         page.locator("#explore-facet-country").clickComposeInMainList()
         page.fillCompose("Find an option", "France", testTagOverride = "explore-facet-search")
         page.locator("#explore-filter-country-FRA").clickComposeInMainList()
-        page.locator("#explore-facet-done").clickComposeInMainList()
+        // The clear action moves Done after selection. Confirm the applied scope
+        // and the restored map viewport before entering the no-match query.
+        assertThat(page.locator("#explore-filter-bar #explore-filter-clear")).isVisible()
+        page.locator("#explore-facet-done").clickComposeInMainList(minimumStableMillis = 350L)
+        assertThat(page.locator("#explore-filter-bar")).isHidden()
+        assertThat(page.locator("#explore-compact-filter-summary")).containsText("France")
         page.fillCompose("Search countries, cities, sights or airports", "no match xvzz0")
         // Assert the exact user-visible message, which Web Compose exports as
         // text even when the generic EmptyState test-tag is not exported.

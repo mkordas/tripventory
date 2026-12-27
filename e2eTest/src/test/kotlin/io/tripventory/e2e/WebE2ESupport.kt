@@ -723,7 +723,11 @@ abstract class WebE2ESupport {
         }
         reveal(opened = false)
         if (!contentMounted()) {
-            toggle.clickComposeInMainList(minimumStableMillis = 350L)
+            // The first row can be flush with the list edge. Require its entire
+            // 40 dp target and a stable center before the single physical click.
+            val box = toggle.settleInMainList(verticalInset = 0.0, minimumStableMillis = 350L, minimumTargetHeight = 40.0)
+            check(toggle.isEnabled()) { "Overview disclosure is disabled: $toggle" }
+            mouse().click(box.x + box.width / 2.0, box.y + box.height / 2.0)
         }
         // Exactly one physical disclosure click; never toggle again or DOM-click.
         reveal(opened = true)
