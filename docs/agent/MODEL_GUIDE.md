@@ -18,7 +18,7 @@ and effort, economical alternative and stronger fallback. `--ready` and `--wave`
 recommendation in their compact inventory. `--doctor` rejects a
 malformed `Run:` line, or one that hands the work to a model that cannot do it, and reports missing profiles
 for remaining legacy tickets. Unprofiled tickets stay in the inventory and are still claimable explicitly after
-checking their requirements; LOW explicit claims also need a known approved economical model and effort; automatic dispatch skips them. Existing reservations are unchanged. Add a profile
+checking their requirements; LOW explicit claims also need a known model and supported effort; automatic dispatch skips them. Existing reservations are unchanged. Add a profile
 before returning a legacy ticket to automatic selection. An optional `Model: <name> <effort>` clause overrides
 the recommended primary for that ticket only; the name must be in the model table.
 
@@ -147,7 +147,7 @@ and reasons over images; `no` also covers "not confirmed", so unconfirmed models
 ## Profiles
 
 `Requires` lists needs every model in the row must meet and every ticket of the profile inherits.
-Economical alternatives may be separated by semicolons; tier, capability and effort rules apply to each choice. Opus entries apply exclusively to HIGH tickets, even when a profile is shared across tiers.
+Economical alternatives may be separated by semicolons; tier, capability and effort rules apply to each choice.
 
 <!-- profiles:start -->
 | Profile | Use for | Requires | Primary | Effort | Economical alternatives | Stronger fallback |
@@ -206,8 +206,10 @@ ratings: use the same blinded anchor sample and independent global calibration t
   The API confirms 4.7 image input, but the Build model card does not confirm actual screenshot
   inspection. Only declare vision when this executor can inspect images and require render separately. GLM-5.3 remains text-only.
 - Sol, Sonnet and Neon cover architecture, complex UI and review as appropriate (see AGENTS.md Independent review).
-  Use premium Astra, Opus, Fable, Argon or Wonder only for demanding work, not mechanical edits.
-  LOW fresh claims are limited to the explicit economical ceiling in `scripts/backlog-item.sh` (GLM up to Medium; Helium up to High for development and up to Medium for research-only profiles (Hydrogen is a legacy fallback); bounded Haiku/Luna/Ember/Flash/Terra, fixed Composer, Grok 4.7 Medium and Sonnet up to Medium on `mech`, `code-low`, `verify` and `ui-lite`). Premium model slots may remain available for other tiers or post-claim escalation, but the selector and claim gate never accept them as LOW fresh work. LOW must not use the secure or secure-pinned profile; re-tier security work rather than lowering the required model or weakening verification. TV-1050 has a fixed pure eligibility contract and uses MED secure-pinned; consent persistence, transactional outbox and automatic location-sharing effects retain MED secure. Open-ended security alternatives remain limited to strong models at high effort. Neon Medium is approved for the pinned MED profile; Neon XHigh is an approved stronger alternative for unresolved security work. No secure primary or evidence gate is weakened. Require a separate risk-based security/privacy review of the exact PR head and adversarial tests before readiness, preferably independently. Escalate unresolved security policy or material correctness risk rather than guessing; follow AGENTS.md review modes.
+  Prefer economical slots when choosing from a pool. A user-selected model can spend included
+  quota on cheaper work, including a two-tier drop. The cost thresholds in `scripts/backlog-item.sh`
+  control ranking and `COST_WARNING`. Show the warning once and proceed without confirmation.
+  LOW must not use the secure or secure-pinned profile; re-tier security work rather than lowering the required model or weakening verification. TV-1050 has a fixed pure eligibility contract and uses MED secure-pinned; consent persistence, transactional outbox and automatic location-sharing effects retain MED secure. Open-ended security alternatives remain limited to strong models at high effort. Neon Medium is approved for the pinned MED profile; Neon XHigh is an approved stronger alternative for unresolved security work. No secure primary or evidence gate is weakened. Require a separate risk-based security/privacy review of the exact PR head and adversarial tests before readiness, preferably independently. Escalate unresolved security policy or material correctness risk rather than guessing; follow AGENTS.md review modes.
 - The owner already has GLM via OpenCode Go; don't remove that route. Existing primary changes require
   the outcome evidence rule below. Superseded, niche/API-only models and unidentifiable automatic
   routers are not new routes: use the actual named model shown by the client.
@@ -219,11 +221,12 @@ migration with a specified identity and conflict rule may need little design wor
 surviving identity or a new conflict rule can still require architectural judgement. Preserve
 the migration tests, evidence and independent review in either case.
 
-Opus is HIGH only, including manual assignments, legacy tickets and escalation.
+Opus 5.5, Opus 5.6 and Astra 6.3 can also start ordinary LOW and MED work.
+For example, `/next medium` on Opus High and `/next low` on Astra Medium warn and continue.
+Honor higher profile floors, exact rating slots and specialist restrictions.
 For HIGH `ui`, `art` and `design`, prefer eligible Opus choices after any ticket override.
 If they are unavailable, continue through the remaining choices in profile order.
 Medium effort on Opus 5.6 is valid for HIGH work where the profile permits it.
-Neither High nor Max effort makes an Opus session eligible for MED work.
 GPT-6.3 Astra Medium can take `arch`. Sonnet Medium can take MED art.
 Haiku is LOW only. Luna cannot take HIGH. Grok 4.7 requires High or above on HIGH.
 Security, rating, vision and research gates remain binding.
@@ -273,8 +276,8 @@ A launcher exports `TRIPVENTORY_MODELS` (and, when known, `TRIPVENTORY_CAPS`). T
 base model pinned to the requested tier, plus separately authorized visual and research routes. Selection then returns only tickets whose Run line names the routed model
 in an eligible fresh slot. The launcher takes the effort from that slot with
 `TRIPVENTORY_MODELS=<id> scripts/backlog-item.sh --run-model TV-xxx` (prints `<model> <effort>`), refuses a
-ticket that recommends another model, and records the same model and effort in the claim. For ordinary work, eligible Sonnet and Astra 6.3 fallback slots rank last. Opus slots apply only to HIGH.
-Keep explicit overrides, specialist security and rating rules, and the LOW ceiling intact.
+ticket that recommends another model, and records the same model and effort in the claim. For ordinary work, prefer economical options before premium alternatives.
+Keep explicit overrides, specialist security and rating rules, and effort floors intact.
 
 For an operator with a verified Google AI Ultra OpenCode login, enable the owner-owned regular file
 `~/Library/Application Support/Tripventory CLI/google-ai-ultra.enabled`.
