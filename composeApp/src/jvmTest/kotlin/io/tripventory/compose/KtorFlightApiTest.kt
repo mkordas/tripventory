@@ -78,7 +78,7 @@ class KtorFlightApiTest {
             hold = false
             owner = "account-a"
             assertEquals(401, assertFailsWith<ApiCallException> { api.downloadFlightTrack("first") }.statusCode)
-            assertEquals(listOf("Bearer token-account-a"), requests)
+            assertEquals(listOf<String?>("Bearer token-account-a"), requests)
             assertEquals(0, refreshes)
         } finally {
             OfflineMode.disconnected.value = previousOffline
