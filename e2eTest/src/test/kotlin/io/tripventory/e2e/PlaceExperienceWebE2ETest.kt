@@ -48,7 +48,7 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
         captureEvidence("place-experience-variants-phone")
         closeVariantsAndOpenOptimizer(phone = true)
         captureEvidence("place-experience-optimizer-phone")
-        closeOptimizerAndOpenFit()
+        closeOptimizerAndOpenFit(phone = true)
         closeFitAndVerifyNotesAndSources(phone = true)
         captureEvidence("place-experience-notes-phone")
         openRatedFit(phone = true, captureDialog = { captureEvidence("place-personal-fit-dialog-phone", stable = true) })
@@ -193,21 +193,54 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
         frameGroupOrChild(page.locator("#experience-optimizer-content"), chart, phone)
     }
 
-    private fun closeOptimizerAndOpenFit() {
-        page.locator("#experience-variant-arena").clickComposeInMainList()
-        page.locator("#experience-optimizer-toggle").clickComposeInMainList()
+    /** Allow the real Compose canvas to catch up with its semantic mirror after
+     * an accordion or selected variant changes height. On phones keep a full
+     * touch-target's clearance from the usable bottom, not just its center.
+     */
+    private fun clickSettledExperienceControl(target: Locator, phone: Boolean, horizontalFraction: Double = 0.5) {
+        val bottomInset = if (phone) {
+            (requireNotNull(page.viewportSize()).height - phoneUsableBottom()).coerceAtLeast(0.0) + 48.0
+        } else 0.0
+        target.clickComposeInMainList(horizontalFraction = horizontalFraction,
+            browserBottomInset = bottomInset, minimumStableMillis = 350L)
+    }
+
+    private fun assertSourcesClosed() {
+        assertThat(page.locator("#place-experience-sources")).hasCount(0)
+        assertThat(page.locator("#place-experience-sources-toggle")).containsText("Show sources")
+    }
+
+    private fun closeOptimizerAndOpenFit(phone: Boolean = false) {
+        assertSourcesClosed()
+        val arena = page.locator("#experience-variant-arena")
+        clickSettledExperienceControl(arena, phone)
+        assertThat(arena).hasAttribute("aria-selected", "true")
+        clickSettledExperienceControl(page.locator("#experience-optimizer-toggle"), phone, horizontalFraction = 0.94)
         assertThat(page.locator("#experience-optimizer-season-chart")).hasCount(0)
         assertThat(page.locator("#experience-season-chart")).isVisible()
         val toggle = page.locator("#experience-fit-toggle")
-        toggle.clickComposeInMainList()
-        assertThat(page.locator("#experience-variant-arena")).isVisible()
+        clickSettledExperienceControl(toggle, phone, horizontalFraction = 0.94)
+        assertThat(arena).isVisible()
         assertThat(page.locator("#experience-fit-constraints-toggle")).hasCount(0)
         assertThat(page.locator("#experience-admission-budget")).hasCount(0)
-        page.locator("#experience-variant-default").clickComposeInMainList()
-        assertThat(page.locator("#experience-interest-spectacle_first")).isVisible()
-        page.locator("#experience-interest-spectacle_first").clickComposeInMainList()
-        page.locator("#experience-interest-calm_atmosphere").clickComposeInMainList()
-        toggle.scrollComposeInMainList()
+        val overview = page.locator("#experience-variant-default")
+        clickSettledExperienceControl(overview, phone)
+        assertThat(overview).hasAttribute("aria-selected", "true")
+        assertSourcesClosed()
+
+        // Each physical click must actually select its intended interest before
+        // measuring the next one. An accidental disclosure click must fail here,
+        // not be silently repaired later while collecting Notes screenshots.
+        for (id in listOf("experience-interest-spectacle_first", "experience-interest-calm_atmosphere")) {
+            val interest = page.locator("#" + id)
+            assertThat(interest).hasAttribute("aria-selected", "false")
+            clickSettledExperienceControl(interest, phone)
+            assertThat(interest).hasAttribute("aria-selected", "true")
+            assertSourcesClosed()
+        }
+        assertThat(page.locator("#experience-interest-spectacle_first")).hasAttribute("aria-selected", "true")
+        assertThat(page.locator("#experience-interest-calm_atmosphere")).hasAttribute("aria-selected", "true")
+        toggle.scrollComposeInMainList(minimumStableMillis = 350L)
     }
 
     private fun closeFitAndVerifyNotesAndSources(phone: Boolean = false) {
@@ -216,24 +249,30 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
         // the next disclosure; collapsing Fit shifts the entire notes row.
         val interest = page.locator("#experience-interest-spectacle_first")
         assertThat(interest).isVisible()
-        page.locator("#experience-fit-toggle").clickComposeInMainList()
+        assertThat(interest).hasAttribute("aria-selected", "true")
+        assertThat(page.locator("#experience-interest-calm_atmosphere")).hasAttribute("aria-selected", "true")
+        val fit = page.locator("#experience-fit-toggle")
+        clickSettledExperienceControl(fit, phone, horizontalFraction = 0.94)
         assertThat(interest).hasCount(0)
         assertThat(page.locator("#experience-admission-budget")).hasCount(0)
+        assertThat(fit).containsText("2")
+        assertSourcesClosed()
 
         val notes = page.locator("#place-experience-notes-toggle")
         val proTip = page.locator("#place-experience-pro-tip")
         assertThat(proTip).hasCount(0)
         frameEvidence(notes, phone)
-        notes.clickComposeInMainList()
+        clickSettledExperienceControl(notes, phone, horizontalFraction = 0.94)
         assertThat(proTip).isVisible()
 
         val sourcesToggle = page.locator("#place-experience-sources-toggle")
         val sources = page.locator("#place-experience-sources")
-        assertThat(sources).hasCount(0)
+        assertSourcesClosed()
         frameEvidence(sourcesToggle, phone)
-        sourcesToggle.clickComposeInMainList()
+        clickSettledExperienceControl(sourcesToggle, phone, horizontalFraction = 0.94)
         assertThat(sources).isVisible()
         assertThat(sources).containsText("colosseo.it")
+        assertThat(sourcesToggle).containsText("Hide sources")
         frameEvidence(sourcesToggle, phone)
     }
 
