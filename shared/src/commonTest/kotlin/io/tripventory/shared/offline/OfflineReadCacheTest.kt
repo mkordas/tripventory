@@ -376,9 +376,15 @@ class OfflineReadCacheTest {
         val cache = OfflineReadCache(MigratingStorage(primary(), legacy), namespace)
         // Missing primary chunks do not borrow the older Settings generation even before recovery.
         assertNull(cache.load(key, codec))
+        val sightCodec = TopSightsProgressDto.serializer()
+        val sightsKey = OfflineReadCache.KEY_TOP_SIGHTS
+        val primarySight = TopSightsProgressDto("TOP_1000_SIGHTS", 1, listOf("private-primary"))
+        assertEquals(LocalWriteResult.Stored, cache.save(sightsKey, sightCodec, primarySight))
         assertTrue(cache.resolvePrivateRead(key, cache.beginPrivateRead(key), false, listOf(key)))
         assertTrue(cache.grantCountryProgress(cache.beginPrivateRead(key), fresh))
-        assertEquals(fresh, OfflineReadCache(MigratingStorage(primary(), legacy), namespace).load(key, codec))
+        val recovered = OfflineReadCache(MigratingStorage(primary(), legacy), namespace)
+        assertEquals(fresh, recovered.load(key, codec))
+        assertEquals(primarySight, recovered.load(sightsKey, sightCodec), "Country recovery leaves separately authorized records alone")
         // Simulate later eviction/corruption of the primary generation, with old copies still present.
         primaryDisk.keys.filter { it.startsWith(prefix) }.forEach { primaryDisk.remove(it) }
         assertTrue(primaryDisk[legacyKey] != null)
@@ -389,10 +395,22 @@ class OfflineReadCacheTest {
         assertNull(unavailable.load(key, codec))
         assertTrue(unavailable.save(key, codec, fresh) is LocalWriteResult.Failed)
         assertEquals(old, OfflineReadCache(legacy, namespace).load(key, codec), "standalone direct store still supports its own chunked data")
-        // Other domains keep Settings fallback rather than silently losing their offline behavior.
-        val sight = TopSightsProgressDto("TOP_1000_SIGHTS", 1, listOf("private"))
-        assertEquals(LocalWriteResult.Stored, unavailable.save(OfflineReadCache.KEY_TOP_SIGHTS, TopSightsProgressDto.serializer(), sight))
-        assertEquals(sight, unavailable.load(OfflineReadCache.KEY_TOP_SIGHTS, TopSightsProgressDto.serializer()))
+        // Top sights are now a typed sensitive record domain. The independently
+        // existing legacy bytes are not proof that the unavailable primary allowed them.
+        val legacySight = TopSightsProgressDto("TOP_1000_SIGHTS", 1, listOf("private-legacy"))
+        val standalone = OfflineReadCache(legacy, namespace)
+        assertEquals(LocalWriteResult.Stored, standalone.save(sightsKey, sightCodec, legacySight))
+        assertEquals(legacySight, standalone.load(sightsKey, sightCodec))
+        assertNull(unavailable.load(sightsKey, sightCodec))
+        assertFalse(unavailable.confirmsPersisted(sightsKey, sightCodec, legacySight), "Matching legacy bytes are not a persisted private copy")
+        assertTrue(unavailable.save(sightsKey, sightCodec, primarySight) is LocalWriteResult.Failed)
+        assertEquals(legacySight, standalone.load(sightsKey, sightCodec), "An inaccessible private save cannot overwrite Settings")
+        // The genuinely public country directory still uses ordinary fallback.
+        val directoryKey = OfflineReadCache.KEY_COUNTRY_DIRECTORY
+        val directory = "ABW\tAW\tAWG\tAmerica/Puerto_Rico\t127\t127\tA,B,F\tAruba\tAruba\tAruba\tAruba\tAruba\tAruba\tAruba\tAruba"
+        assertEquals(LocalWriteResult.Stored, unavailable.save(directoryKey, String.serializer(), directory))
+        assertEquals(directory, unavailable.load(directoryKey, String.serializer()))
+        assertTrue(unavailable.confirmsPersisted(directoryKey, String.serializer(), directory))
     }
 
     @Test

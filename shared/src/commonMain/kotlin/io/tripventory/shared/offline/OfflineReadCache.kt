@@ -641,9 +641,21 @@ class OfflineReadCache(
         (key in RECORD_RECOVERY_SCOPES && privateReadDenied(key)) ||
             (key == KEY_WRAPPED_ACHIEVEMENTS && WORLDMARK_EVIDENCE_SCOPES.any(::privateReadDenied))
 
+    // If the current platform store is inaccessible its unseen private marker
+    // may contain a newer refusal. Neither loading nor claiming a saved copy
+    // from the old Settings fallback can establish durable authorization.
+    private fun unavailablePrivatePayload(key: String): Boolean =
+        !privateFlightHistoryStorageAvailable && (key == KEY_COUNTRIES_PROGRESS || key in FLIGHT_SOURCE_KEYS ||
+            key == KEY_FLIGHT_BRIEFINGS || key == KEY_VISIT_TIMELINE || key == KEY_VISITS || key in RECORD_RECOVERY_SCOPES)
+
     fun <T> save(key: String, serializer: KSerializer<T>, value: T): LocalWriteResult {
         if ((key in GUARDED_COUNTRY_PAYLOADS && privateReadDenied(key)) || flightPayloadDenied(key) || visitPayloadDenied(key) || recordPayloadDenied(key))
             return LocalWriteResult.Failed("denied")
+        if (unavailablePrivatePayload(key)) {
+            val result = LocalWriteResult.Failed("platform-storage-unavailable")
+            onSave?.invoke(key, result)
+            return result
+        }
         return saveInternal(key, serializer, value)
     }
 
@@ -668,6 +680,7 @@ class OfflineReadCache(
 
     /** A successful synchronous save is insufficient on Wasm until the IndexedDB queue drains. */
     suspend fun <T> confirmsPersisted(key: String, serializer: KSerializer<T>, value: T): Boolean {
+        if (unavailablePrivatePayload(key)) return false
         storage.awaitPersistence()
         val expected = json.encodeToString(serializer, value)
         return store(key).read() == expected
@@ -675,10 +688,9 @@ class OfflineReadCache(
 
     fun <T> load(key: String, serializer: KSerializer<T>): T? {
         if ((key in GUARDED_COUNTRY_PAYLOADS && privateReadDenied(key)) || flightPayloadDenied(key) || visitPayloadDenied(key) || recordPayloadDenied(key)) return null
-        // A missing platform store cannot authorize any private flight payload from its
-        // older Settings copy. Genuine current online responses remain usable in memory.
-        if (!privateFlightHistoryStorageAvailable && (key in FLIGHT_SOURCE_KEYS || key == KEY_FLIGHT_BRIEFINGS ||
-            key == KEY_VISIT_TIMELINE || key == KEY_VISITS || key in RECORD_RECOVERY_SCOPES)) return null
+        // Genuine current online responses remain usable in memory, but not as
+        // an authorization to recover a possibly revoked older offline copy.
+        if (unavailablePrivatePayload(key)) return null
         val raw = store(key).read()
             ?: (if (key == KEY_PRIVATE_READ_DENIALS && storage is MigratingStorage)
                 fallbackMarkerStore(storage.countryFallbackMarkerStorage()).read() else null)
