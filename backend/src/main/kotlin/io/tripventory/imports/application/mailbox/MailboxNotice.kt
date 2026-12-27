@@ -26,7 +26,9 @@ internal data class MailSuggestion(
 )
 
 /** Immutable Tier C version. A change can be reviewed even without a new itinerary. */
-internal class MailReview(val id: UUID, val created: Instant, val suggestion: MailSuggestion) {
+internal class MailReview(
+    val id: UUID, val created: Instant, val suggestion: MailSuggestion, val historical: Boolean = false
+) {
     val requiresPassengerConfirmation = true
     fun flight(): StagedProposal? = suggestion.leg?.let {
         StagedProposal(
