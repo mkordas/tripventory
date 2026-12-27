@@ -1,11 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:1097": {
-      "owner": "dot-direct-1416-mobile-motion",
-      "expectedHead": "7db391db87393a473e237cfb8cb5107f2f2be7fd",
-      "baseHead": "1a8935b36338e43d7751066eb5fe8a89ea5e31a8",
-      "leaseUntil": "2026-12-27T13:21:03.919Z"
-    }
-  }
+  "leases": {}
 }
