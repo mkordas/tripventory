@@ -33,13 +33,12 @@ CYQB	Québec City Jean Lesage	Québec City Jean Lesage	Québec City Jean Lesage	
 6077243	Montréal	Montreal	Montreal	Montreal	Montréal	Montréal	Montreal
 6325494	Québec City	Quebec	Québec	Quebec	Québec	Québec	Quebec
 CYQM	Greater Moncton	Greater Moncton	Greater Moncton	Greater Moncton	Grand Moncton	Greater Moncton	Greater Moncton
-CYFC	Fredericton	Fredericton	Fredericton	Fredericton	Fredericton	Fredericton	Fredericton
 EBCI	Charleroi	Charleroi	Charleroi	Charleroi	Charleroi	Charleroi	Charleroi
 EBLG	Liège	Liège	Lüttich	Lieja	Liège	Liegi	Liège
 2800866	Brussels	Bruksela	Brüssel	Bruselas	Bruxelles	Bruxelles	Bruxelas
 LSGG	Geneva	Genewa	Genf	Ginebra	Genève	Ginevra	Genebra
 2660646	Geneva	Genewa	Genf	Ginebra	Genève	Ginevra	Genebra
-LIMW	Aosta	Aosta	Aosta	Aosta	Aoste	Aosta	Aosta
+LIMW	Aosta airport (no scheduled flights)	Lotnisko Aosta (bez lotów rejsowych)	Flughafen Aosta (keine Linienflüge)	Aeropuerto de Aosta (sin vuelos regulares)	Aéroport d’Aoste (sans vols réguliers)	Aeroporto di Aosta (senza voli di linea)	Aeroporto de Aosta (sem voos regulares)
 HK	Hong Kong	Hongkong	Hongkong	Hong Kong	Hong Kong	Hong Kong	Hong Kong
 1819729	Hong Kong	Hongkong	Hongkong	Hong Kong	Hong Kong	Hong Kong	Hong Kong
 VHHH	Hong Kong International	Hongkong International	Hongkong International	Hong Kong Internacional	Hong Kong International	Hong Kong Internazionale	Hong Kong Internacional
@@ -70,7 +69,7 @@ EGPO	Stornoway	Stornoway	Stornoway	Stornoway	Stornoway	Stornoway	Stornoway
 EGPL	Benbecula	Benbecula	Benbecula	Benbecula	Benbecula	Benbecula	Benbecula
 EGPR	Barra	Barra	Barra	Barra	Barra	Barra	Barra
 EGFF	Cardiff	Cardiff	Cardiff	Cardiff	Cardiff	Cardiff	Cardiff
-EGOV	Anglesey	Anglesey	Anglesey	Anglesey	Anglesey	Anglesey	Anglesey
+EGOV	Anglesey (former passenger airport)	Anglesey (dawne lotnisko pasażerskie)	Anglesey (ehemaliger Passagierflughafen)	Anglesey (antiguo aeropuerto de pasajeros)	Anglesey (ancien aéroport de passagers)	Anglesey (ex aeroporto passeggeri)	Anglesey (antigo aeroporto de passageiros)
 IM	Isle of Man	Wyspa Man	Isle of Man	Isla de Man	Île de Man	Isola di Man	Ilha de Man
 EGNS	Isle of Man	Wyspa Man	Isle of Man	Isla de Man	Île de Man	Isola di Man	Ilha de Man
 LFRQ	Quimper–Cornouaille	Quimper–Cornouaille	Quimper–Cornouaille	Quimper–Cornouaille	Quimper–Cornouaille	Quimper–Cornouaille	Quimper–Cornouaille

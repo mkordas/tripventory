@@ -20,7 +20,7 @@ import java.util.UUID
 class RegionalExpansionCatalogueTest {
     private val manifest = RegionalExpansionCatalogue.load()
     private val day = LocalDate(2026, 12, 27)
-    private val reviewedExpansionCodes = listOf(
+    private val stagedExpansionCodes = listOf(
         "french-footsteps",
         "cantonese-arc",
         "tamil-triangle",
@@ -31,7 +31,7 @@ class RegionalExpansionCatalogueTest {
     private fun fakeId(target: RegionalExpansionCatalogue.TargetRow): UUID =
         target.expectedId ?: UUID.nameUUIDFromBytes("TEST:ISO:${target.countryAlpha2}".toByteArray())
 
-    private fun resolveEdition(code: String) = RegionalExpansionCatalogue.resolve(code, manifest) { t, _ ->
+    private fun resolveStagedEdition(code: String) = RegionalExpansionCatalogue.resolveStagedCriteria(code, manifest) { t, _ ->
         listOf(fakeId(t))
     }
 
@@ -62,10 +62,19 @@ class RegionalExpansionCatalogueTest {
         assertEquals(27, manifest.allowlist.size)
         assertTrue(manifest.allowlist.none { it.published })
         assertEquals(
-            setOf("catalan-quartet") + reviewedExpansionCodes,
+            setOf("catalan-quartet", "cantonese-arc", "papiamento-trio", "tamil-triangle", "celtic-six", "french-footsteps"),
             manifest.allowlist.filter { it.status == RegionalAllowlistStatus.REVIEWED_UNPUBLISHED }.map { it.code }.toSet(),
         )
         assertEquals(6, manifest.descriptions.size)
+        assertEquals(23, manifest.scopes.size)
+        assertTrue(manifest.scopes.all { it.boundaryReviewed })
+        assertEquals(manifest.reviews.map { it.code to it.criterion }.toSet(),
+            manifest.scopes.map { it.code to it.criterion }.toSet())
+        for (row in manifest.allowlist.filter { it.status == RegionalAllowlistStatus.WITHHELD && it.edition != null }) {
+            assertThrows(IllegalArgumentException::class.java) {
+                RegionalExpansionCatalogue.resolve(row.code, manifest) { t, _ -> listOf(fakeId(t)) }
+            }
+        }
         assertTrue(manifest.descriptions.values.all { it.en.isNotBlank() && it.pl.isNotBlank() })
         assertTrue(manifest.labels.values.all { it.size == 7 && it.values.all(String::isNotBlank) })
 
@@ -73,13 +82,13 @@ class RegionalExpansionCatalogueTest {
         assertEquals(RegionalAllowlistStatus.WITHHELD, german.status)
         assertEquals(3, german.denominator)
         assertThrows(IllegalArgumentException::class.java) {
-            resolveEdition("german-trails")
+            RegionalExpansionCatalogue.resolve("german-trails", manifest) { t, _ -> listOf(fakeId(t)) }
         }
     }
 
     @Test
     fun torontoDoesNotQualifyQuebecAndBrusselsAirportDoesNotQualifyWalloniaOrBrussels() {
-        val cat = resolveEdition("french-footsteps")
+        val cat = resolveStagedEdition("french-footsteps")
         val nodes = nodesFor(
             "french-footsteps",
             extra = listOf(
@@ -120,6 +129,24 @@ class RegionalExpansionCatalogueTest {
     }
 
     @Test
+    fun frederictonDoesNotQualifyGreaterMonctonWhileDieppeStayDoes() {
+        val cat = resolveStagedEdition("french-footsteps")
+        val cyfc = RegionalExpansionCatalogue.deterministicUuid("OURAIRPORTS:CYFC").toString()
+        val nodes = nodesFor("french-footsteps", listOf(
+            GeoNode(cyfc, GeoType.AIRPORT, territorialUnitIds = listOf("COUNTRY:CAN")),
+            GeoNode("ORIGIN", GeoType.AIRPORT, territorialUnitIds = listOf("COUNTRY:POL")),
+        ))
+        val negative = listOf(FlightSegmentFact("f", "ORIGIN", cyfc, FlightPrecision.DATE_ONLY, day, day))
+        val negativeFootprint = FootprintPolicy.evaluate(negative, emptyList(), emptyList(), nodes)
+        assertTrue(RegionalPresenceEvaluator.evaluate(cat.criteria, negativeFootprint, negative).none { it.collected })
+        val cyqm = targetUuid("french-footsteps", "CYQM")
+        val positive = listOf(FlightSegmentFact("m", "ORIGIN", cyqm, FlightPrecision.DATE_ONLY, day, day))
+        val positiveFootprint = FootprintPolicy.evaluate(positive, emptyList(), emptyList(), nodes)
+        assertEquals(listOf("new-brunswick"), RegionalPresenceEvaluator.evaluate(cat.criteria, positiveFootprint, positive)
+            .filter { it.collected }.map { it.criterionId })
+    }
+
+    @Test
     fun romeDoesNotQualifySouthTyrolWhileBolzanoStayDoes() {
         val staged = resolveStaged("german-trails")
         assertEquals(listOf("south-tyrol", "german-switzerland"), staged.criteria.map { it.id })
@@ -148,7 +175,7 @@ class RegionalExpansionCatalogueTest {
 
     @Test
     fun hongKongDoesNotQualifyGuangdongWhileGuangzhouStayDoes() {
-        val cat = resolveEdition("cantonese-arc")
+        val cat = resolveStagedEdition("cantonese-arc")
         val hk = targetUuid("cantonese-arc", "HK")
         val hkCity = targetUuid("cantonese-arc", "1819729")
         val vhhh = targetUuid("cantonese-arc", "VHHH")
@@ -184,7 +211,7 @@ class RegionalExpansionCatalogueTest {
 
     @Test
     fun sabaAndBesNeverQualifyBonaireWhileFlamingoStayDoes() {
-        val cat = resolveEdition("papiamento-trio")
+        val cat = resolveStagedEdition("papiamento-trio")
         val tncb = targetUuid("papiamento-trio", "TNCB")
         val nodes = nodesFor(
             "papiamento-trio",
@@ -207,7 +234,7 @@ class RegionalExpansionCatalogueTest {
 
     @Test
     fun newDelhiAndColomboDoNotQualifyTamilSlotsWhileVommAndVccjDo() {
-        val cat = resolveEdition("tamil-triangle")
+        val cat = resolveStagedEdition("tamil-triangle")
         val nodes = nodesFor(
             "tamil-triangle",
             extra = listOf(
@@ -239,7 +266,7 @@ class RegionalExpansionCatalogueTest {
 
     @Test
     fun celticSixRejectsDublinAndLondonAndRequiresStayNeverGroundOnlyOrTransit() {
-        val cat = resolveEdition("celtic-six")
+        val cat = resolveStagedEdition("celtic-six")
         val nodes = nodesFor(
             "celtic-six",
             extra = listOf(
@@ -258,8 +285,8 @@ class RegionalExpansionCatalogueTest {
         assertTrue(RegionalPresenceEvaluator.evaluate(cat.criteria, negFp, negFlights).none { it.collected })
 
         // Verify every airport across all 5 reviewed expansion editions requires STAY (not TRANSIT or ground-only)
-        for (code in reviewedExpansionCodes) {
-            val edition = resolveEdition(code)
+        for (code in stagedExpansionCodes) {
+            val edition = resolveStagedEdition(code)
             val editionNodes = nodesFor(
                 code,
                 extra = listOf(
@@ -269,8 +296,10 @@ class RegionalExpansionCatalogueTest {
             )
             for (target in manifest.targets.filter { it.code == code && it.type == GeoType.AIRPORT }) {
                 val id = fakeId(target).toString()
-                val inbound = FlightSegmentFact("in", "ORIGIN", id, FlightPrecision.DATE_ONLY, day, day)
-                val onward = FlightSegmentFact("out", id, "DEST", FlightPrecision.DATE_ONLY, day, day)
+                // Anglesey civil airport is closed; test a genuine historical date, not current travel.
+                val evidenceDay = if (target.key in setOf("EGOV", "LIMW")) LocalDate(2019, 6, 15) else day
+                val inbound = FlightSegmentFact("in", "ORIGIN", id, FlightPrecision.DATE_ONLY, evidenceDay, evidenceDay)
+                val onward = FlightSegmentFact("out", id, "DEST", FlightPrecision.DATE_ONLY, evidenceDay, evidenceDay)
 
                 val stayFp = FootprintPolicy.evaluate(listOf(inbound), emptyList(), emptyList(), editionNodes)
                 assertEquals(LandingClass.STAY, stayFp.landings["in"])
@@ -297,6 +326,7 @@ class RegionalExpansionCatalogueTest {
         val lbl = RegionalExpansionCatalogue.resource("expansion-labels")
         val wh = RegionalExpansionCatalogue.resource("withheld")
         val desc = RegionalExpansionCatalogue.resource("descriptions-en-pl")
+        val scopes = RegionalExpansionCatalogue.resource("criterion-scope")
 
         fun reject(
             a: List<String> = allow,
@@ -305,16 +335,34 @@ class RegionalExpansionCatalogueTest {
             l: List<String> = lbl,
             w: List<String> = wh,
             d: List<String> = desc,
+            s: List<String> = scopes,
         ) {
             assertThrows(IllegalArgumentException::class.java) {
-                RegionalExpansionCatalogue.load(a, r, t, l, w, d)
+                RegionalExpansionCatalogue.load(a, r, t, l, w, d, s)
             }
         }
 
         // Cannot mark published=true
         reject(a = allow.map { if (it.startsWith("cantonese-arc\t")) it.replace("\tfalse\t", "\ttrue\t") else it })
-        // Cannot silently shrink denominator
+        // Cannot silently shrink denominator, even by removing the entire review/target block.
         reject(r = rev.filterNot { it.contains("\tguangdong\t") })
+        reject(r = rev.filterNot { it.startsWith("cantonese-arc\t") },
+            t = tgt.filterNot { it.startsWith("cantonese-arc\t") })
+        reject(a = allow.filterNot { it.startsWith("basque-trails\t") })
+        reject(a = allow.map { if (it.startsWith("cantonese-arc\t"))
+            it.replace("\t3\thong-kong,macau,guangdong\t", "\t2\thong-kong,macau\t") else it },
+            r = rev.filterNot { it.contains("\tguangdong\t") },
+            t = tgt.filterNot { it.startsWith("cantonese-arc\tguangdong\t") })
+        // A canonical country must never stand in for a cultural subregion.
+        val badCanada = "french-footsteps\tquebec\tTERRITORIAL_UNIT\tCA\t-\tCA\tCAN\t-\t-\t-\thttps://unstats.un.org/unsd/methodology/m49/overview/"
+        reject(r = rev.map { if (it.contains("\tquebec\t")) it.replace("6325494\t", "6325494,CA\t") else it },
+            t = tgt + badCanada, l = lbl + "CA\tCanada\tCanada\tCanada\tCanada\tCanada\tCanada\tCanada")
+        // Missing or unreviewed scope cannot produce a reviewed edition.
+        reject(s = scopes.filterNot { it.startsWith("cantonese-arc\tguangdong\t") })
+        reject(s = scopes.map { if (it.startsWith("cantonese-arc\tguangdong\t"))
+            it.replace("\ttrue\t", "\tfalse\t") else it })
+        reject(s = scopes.map { if (it.startsWith("cantonese-arc\tguangdong\t"))
+            it.replace("\tCHN\t", "\tHKG\t") else it })
         // Cannot omit locale label
         reject(l = lbl.dropLast(1))
         // Cannot blank out a label

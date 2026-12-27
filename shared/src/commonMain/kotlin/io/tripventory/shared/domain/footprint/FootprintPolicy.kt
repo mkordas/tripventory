@@ -51,7 +51,9 @@ object FootprintPolicy {
 
         fun addUnit(unitId: String, because: Because) { units.getOrPut(unitId) { mutableListOf() } += because }
 
-        // Walks a unit and its ancestors; the visited set stops cycles in bad data.
+        // Repeated facts at the same geography share immutable path templates, never fact IDs or dates.
+        // Resolve each distinct path once per evaluation, retaining the original DFS order and cycle guard.
+        val unitPaths = mutableMapOf<List<String>, List<List<String>>>()
         fun propagateUnit(
             unitId: String,
             kind: BecauseKind,
@@ -61,13 +63,18 @@ object FootprintPolicy {
             quarterKnown: Boolean = on != null,
             sourceKind: EvidenceSourceKind = kind.defaultSourceKind(),
         ) {
-            val seen = mutableSetOf<String>()
-            fun walk(id: String, p: List<String>) {
-                if (!seen.add(id)) return
-                addUnit(id, Because(kind, source, p, on, quarterKnown, sourceKind))
-                nodes[id]?.territorialUnitIds?.forEach { walk(it, p + it) }
+            val paths = unitPaths.getOrPut(path) {
+                val seen = mutableSetOf<String>()
+                buildList {
+                    fun walk(id: String, p: List<String>) {
+                        if (!seen.add(id)) return
+                        add(p)
+                        nodes[id]?.territorialUnitIds?.forEach { walk(it, p + it) }
+                    }
+                    walk(unitId, path)
+                }
             }
-            walk(unitId, path)
+            paths.forEach { p -> addUnit(p.last(), Because(kind, source, p, on, quarterKnown, sourceKind)) }
         }
 
         // Every explicitly selected country side of a transboundary entity (one visit can span several); none selected stays unresolved.

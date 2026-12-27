@@ -30,6 +30,55 @@ internal enum class RegionalAllowlistStatus {
  */
 internal object RegionalExpansionCatalogue {
     private val locales = WorldSetCatalogLoader.SUPPORTED_LOCALES
+    // Frozen criterion identities for the actual reviewed/staged first edition.
+    // Updating these requires an explicit reviewed catalogue edition, not a row deletion.
+    private val firstEditionCriteria = mapOf(
+        "catalan-quartet" to listOf("catalonia", "andorra", "valencia", "balearics"),
+        "celtic-six" to listOf("irish-gaeltacht", "scottish-gaelic", "wales-welsh", "isle-of-man", "brittany", "cornwall"),
+        "french-footsteps" to listOf("quebec", "new-brunswick", "wallonia", "brussels", "romandy", "aosta-valley"),
+        "cantonese-arc" to listOf("hong-kong", "macau", "guangdong"),
+        "tamil-triangle" to listOf("tamil-nadu-puducherry", "sri-lanka-tamil", "singapore"),
+        "papiamento-trio" to listOf("aruba", "curacao", "bonaire"),
+        "german-trails" to listOf("south-tyrol", "german-switzerland", "german-speaking-belgium"),
+    )
+    private val candidateCodes = setOf(
+        "catalan-quartet",
+        "celtic-six",
+        "french-footsteps",
+        "cantonese-arc",
+        "tamil-triangle",
+        "papiamento-trio",
+        "german-trails",
+        "low-countries-caribbean-voices",
+        "basque-trails",
+        "galician-roots",
+        "occitan-arc",
+        "italian-echoes",
+        "dutch-and-frisian",
+        "sami-north",
+        "nordic-island-voices",
+        "mandarin-trails",
+        "bengali-trails",
+        "punjabi-trails",
+        "himalayan-voices",
+        "kurdish-arc",
+        "amazigh-trails",
+        "andean-voices",
+        "mayan-voices",
+        "pacific-voices",
+        "creole-crossroads",
+        "borderland-voices",
+        "african-language-trails",
+    )
+    // Only whole-unit criteria can accept independent fixed-ISO evidence.
+    private val wholeTerritoryCriteria = mapOf(
+        ("cantonese-arc" to "hong-kong") to "HK",
+        ("cantonese-arc" to "macau") to "MO",
+        ("tamil-triangle" to "singapore") to "SG",
+        ("papiamento-trio" to "aruba") to "AW",
+        ("papiamento-trio" to "curacao") to "CW",
+        ("celtic-six" to "isle-of-man") to "IM",
+    )
     private val jsonMapper = JsonMapper.builder()
         .enable(DeserializationFeature.FAIL_ON_READING_DUP_TREE_KEY)
         .build()
@@ -69,6 +118,18 @@ internal object RegionalExpansionCatalogue {
         val source: String,
     )
 
+    /** Fixed editorial scope; a source candidate is not a reviewed boundary. */
+    internal data class CriterionScope(
+        val code: String,
+        val criterion: String,
+        val languageTag: String,
+        val jurisdictionIso3: String,
+        val region: String,
+        val boundaryVersion: String,
+        val boundaryReviewed: Boolean,
+        val evidence: String,
+    )
+
     internal data class WithheldRow(
         val code: String,
         val criterion: String?,
@@ -90,6 +151,7 @@ internal object RegionalExpansionCatalogue {
         val labels: Map<String, Map<String, String>>,
         val withheld: List<WithheldRow>,
         val descriptions: Map<String, DescriptionRow>,
+        val scopes: List<CriterionScope>,
     )
 
     fun resource(name: String): List<String> =
@@ -119,10 +181,15 @@ internal object RegionalExpansionCatalogue {
         labelRows: List<String> = resource("expansion-labels"),
         withheldRows: List<String> = resource("withheld"),
         descriptionRows: List<String> = resource("descriptions-en-pl"),
+        scopeRows: List<String> = resource("criterion-scope"),
     ): LoadedManifest {
         val allowlist = parseAllowlist(allowlistRows)
         val allowlistByCode = allowlist.associateBy { it.code }
         require(allowlistByCode.size == allowlist.size) { "Duplicate edition code in allowlist" }
+        require(allowlistByCode.keys == candidateCodes) { "Candidate series must not silently disappear" }
+        for ((code, criteria) in firstEditionCriteria) {
+            require(allowlistByCode.getValue(code).criteria == criteria) { "Frozen criterion set changed for $code" }
+        }
         val pilot = requireNotNull(allowlistByCode["catalan-quartet"]) { "Missing catalan-quartet in allowlist" }
         require(pilot.edition == CatalanQuartet.EDITION && pilot.denominator == 4 && !pilot.published) {
             "Unexpected catalan-quartet allowlist entry"
@@ -133,12 +200,18 @@ internal object RegionalExpansionCatalogue {
         val targets = parseTargets(targetRows)
         val withheld = parseWithheld(withheldRows)
         val descriptions = parseDescriptions(descriptionRows)
+        val scopes = parseScopes(scopeRows)
+        val scopesByCriterion = scopes.associateBy { it.code to it.criterion }
+        require(scopesByCriterion.size == scopes.size && scopesByCriterion.keys == reviews.map { it.code to it.criterion }.toSet()) {
+            "Each staged criterion needs exactly one fixed language/boundary scope"
+        }
 
         val iso = isoTerritories()
         val world = WorldSetCatalogLoader().load()
 
         // Every reviewed edition (including TV-600 pilot) must have EN + PL staged descriptions.
-        for (row in allowlist.filter { it.status == RegionalAllowlistStatus.REVIEWED_UNPUBLISHED }) {
+        for (row in allowlist.filter { it.status == RegionalAllowlistStatus.REVIEWED_UNPUBLISHED ||
+            (it.code in firstEditionCriteria && it.code != "german-trails") }) {
             require(row.code in descriptions) { "Missing EN/PL description for reviewed edition ${row.code}" }
             require(row.emblem != null && row.emblem == row.code) { "Missing or mismatched emblem for ${row.code}" }
         }
@@ -151,6 +224,11 @@ internal object RegionalExpansionCatalogue {
         // Validate expansion reviews and targets (catalan-quartet remains in TV-600 files).
         val reviewsByCode = reviews.groupBy { it.code }
         val targetsByCodeAndCrit = targets.groupBy { it.code to it.criterion }
+        for (row in allowlist.filter { it.status == RegionalAllowlistStatus.REVIEWED_UNPUBLISHED && it.code != "catalan-quartet" }) {
+            require(reviewsByCode[row.code].orEmpty().map { it.criterion } == row.criteria) {
+                "Reviewed edition ${row.code} has missing or reordered criteria"
+            }
+        }
 
         for ((code, codeReviews) in reviewsByCode) {
             val allow = requireNotNull(allowlistByCode[code]) { "Unknown edition $code in expansion-review" }
@@ -173,12 +251,22 @@ internal object RegionalExpansionCatalogue {
             val iatas = mutableSetOf<String>()
             val expectedIds = mutableSetOf<UUID>()
             for (rev in codeReviews) {
+                val scope = scopesByCriterion.getValue(code to rev.criterion)
+                require(scope.boundaryVersion == rev.edition && scope.jurisdictionIso3 in iso.values) {
+                    "Invalid fixed boundary version or jurisdiction for $code/${rev.criterion}"
+                }
+                require(allow.status != RegionalAllowlistStatus.REVIEWED_UNPUBLISHED || scope.boundaryReviewed) {
+                    "Unverified boundary for reviewed edition $code/${rev.criterion}"
+                }
                 require(rev.criterion in labels) { "Missing label row for criterion ${rev.criterion}" }
                 val critTargets = targetsByCodeAndCrit[code to rev.criterion].orEmpty()
                 require(critTargets.map { it.key } == rev.keys) {
                     "Target keys mismatch for $code/${rev.criterion}"
                 }
                 for (t in critTargets) {
+                    require(t.countryAlpha3 == scope.jurisdictionIso3) {
+                        "Target jurisdiction mismatch for $code/${rev.criterion}/${t.key}"
+                    }
                     validateTarget(t, labels, iso, world, iatas, expectedIds)
                 }
             }
@@ -190,7 +278,7 @@ internal object RegionalExpansionCatalogue {
             }
         }
 
-        return LoadedManifest(allowlist, reviews, targets, labels, withheld, descriptions)
+        return LoadedManifest(allowlist, reviews, targets, labels, withheld, descriptions, scopes)
     }
 
     private fun validateTarget(
@@ -244,6 +332,9 @@ internal object RegionalExpansionCatalogue {
                 require(expectedIds.add(expected)) { "Duplicate target UUID in ${t.code}: $expected" }
             }
             GeoType.TERRITORIAL_UNIT -> {
+                require(wholeTerritoryCriteria[t.code to t.criterion] == t.key) {
+                    "Whole-territory evidence is not authorized for ${t.code}/${t.criterion}"
+                }
                 require(t.iata == "-" && t.latitude == "-" && t.longitude == "-") {
                     "Territorial unit must not carry IATA/coords: ${t.key}"
                 }
@@ -273,6 +364,10 @@ internal object RegionalExpansionCatalogue {
         require(code != "catalan-quartet") { "Use CatalanQuartet.resolve for catalan-quartet" }
         return resolveStagedCriteria(code, manifest, lookup)
     }
+
+    /** Test/review only: use actual canonical database resolution even for a withheld edition. */
+    internal fun resolveStagedCriteria(code: String, jdbc: JdbcTemplate): RegionalCatalogue =
+        resolveStagedCriteria(code, load()) { entry, reviewedOn -> lookup(jdbc, entry, reviewedOn) }
 
     internal fun resolveStagedCriteria(
         code: String,
@@ -430,6 +525,17 @@ internal object RegionalExpansionCatalogue {
             require(map.put(c[0], locales.zip(c.drop(1)).toMap()) == null) { "Duplicate label id ${c[0]}" }
         }
         return map
+    }
+
+    private fun parseScopes(rows: List<String>): List<CriterionScope> {
+        require(rows.firstOrNull() == "code\tcriterion\tlanguage_tag\tjurisdiction_iso3\tregion\tboundary_version\tboundary_reviewed\tevidence")
+        return rows.drop(1).map { line ->
+            val c = strictCells(line, 8)
+            require(c[2].matches(Regex("[a-z]{2,3}")) && c[3].matches(Regex("[A-Z]{3}")))
+            require(c[6] == "true" || c[6] == "false") { "Invalid boundary review status" }
+            require(c[7].startsWith("https://") && c[7].length > 8) { "Missing boundary evidence source" }
+            CriterionScope(c[0], c[1], c[2], c[3], c[4], c[5], c[6] == "true", c[7])
+        }
     }
 
     private fun parseWithheld(rows: List<String>): List<WithheldRow> {
