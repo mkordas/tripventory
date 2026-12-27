@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:1098": {
+      "owner": "dot-a2002-best-window-baseline-retry",
+      "expectedHead": "28639af698bb6d8a613db6320c6d123d226ad107",
+      "baseHead": "f6810e7f903db758cf60e89588e717e30bcaee89",
+      "leaseUntil": "2026-12-27T19:07:12.575Z"
+    }
+  }
 }
