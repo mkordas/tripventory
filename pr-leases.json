@@ -1,11 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:1065": {
-      "owner": "dot-d1914-airport-shelves",
-      "expectedHead": "a000fc02359aa63fa08ce75a99accfce5110760a",
-      "baseHead": "f6810e7f903db758cf60e89588e717e30bcaee89",
-      "leaseUntil": "2026-12-27T18:19:32.403Z"
-    }
-  }
+  "leases": {}
 }
