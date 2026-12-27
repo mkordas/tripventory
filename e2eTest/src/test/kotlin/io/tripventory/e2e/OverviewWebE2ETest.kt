@@ -1057,7 +1057,6 @@ class OverviewWebE2ETest : WebE2ESupport() {
             }
         }
         page.navigate(webBaseUrl)
-        page.locator("#first-atlas-entry").waitFor()
         dismissFirstAtlasForEmptyAccount()
         page.getByText("Your travel in numbers").waitFor()
         page.waitForCondition { catalogueResponses > 0 }

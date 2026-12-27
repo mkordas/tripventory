@@ -502,7 +502,7 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
     @Tag("mobile")
     fun `a saved city trip retains localized route labels after refresh`() = withFailureArtifact {
         page.navigate(webBaseUrl)
-        page.locator("#first-atlas-entry").waitFor()
+        page.locator("#navigation-road_trips").waitFor()
         if (URI.create(webBaseUrl).host in setOf("127.0.0.1", "localhost")) {
             page.locator("#dev-build-badge").waitFor()
         }

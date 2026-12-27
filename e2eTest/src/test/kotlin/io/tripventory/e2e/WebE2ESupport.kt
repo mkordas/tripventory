@@ -514,14 +514,23 @@ abstract class WebE2ESupport {
         page().mouse().click(box.x + box.width / 2.0, box.y + box.height / 2.0)
     }
 
+    /** The first-atlas layout container is not reliably exported by Compose Web semantics.
+     * Require actual first-run controls instead; neither exists on the standard Overview.
+     */
+    protected fun waitForFirstAtlasControls() {
+        page.locator("#first-atlas-import").waitFor()
+        page.locator("#first-atlas-skip").waitFor()
+    }
+
     /** A reset account lands on the real first-atlas entry. Skip using its actual control,
      * then wait for the standard Overview; never inject preferences or hidden navigation.
      */
     protected fun dismissFirstAtlasForEmptyAccount() {
-        val entry = page.locator("#first-atlas-entry")
-        entry.waitFor()
-        page.locator("#first-atlas-skip").clickCompose(requireWholeBounds = true, minimumStableMillis = 350L)
-        entry.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+        waitForFirstAtlasControls()
+        val skip = page.locator("#first-atlas-skip")
+        skip.clickCompose(requireWholeBounds = true, minimumStableMillis = 350L)
+        skip.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+        page.locator("#first-atlas-import").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         page.locator("#overview-stats").waitFor()
     }
 
