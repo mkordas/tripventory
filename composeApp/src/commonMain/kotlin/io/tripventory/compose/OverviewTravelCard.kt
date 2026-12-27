@@ -138,6 +138,7 @@ internal fun OverviewTravelCard(
     onOpenMarginNoteRoute: (io.tripventory.shared.domain.AppRoute) -> Unit = {},
     aircraftTypeApi: AircraftTypeApi?,
     roadTripApi: RoadTripApi,
+    timelineReader: UnvisitedTimelineReader? = null,
     onOpenRecord: (io.tripventory.shared.domain.AppRoute.EntityCard) -> Unit,
 ) {
     val strings = LocalUiStrings.current
@@ -585,6 +586,7 @@ internal fun OverviewTravelCard(
                 sights = sightsState.sourceProjection,
                 readCache = readCache, accountNamespace = accountNamespace, aircraftTypeApi = aircraftTypeApi, strings = strings, refreshKey = flightProjectionRefreshKey,
                 travelDataApi = api, roadTripApi = roadTripApi, onOpenEntity = onOpenRecord,
+                timelineReader = timelineReader,
             )
             OverviewSightsMapControl(sightsState, lifetimeOutsidePeriod = year != null || through != null)
             io.tripventory.compose.overview.MarginNoteCard(

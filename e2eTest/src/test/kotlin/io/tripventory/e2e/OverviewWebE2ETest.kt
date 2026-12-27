@@ -854,7 +854,22 @@ class OverviewWebE2ETest : WebE2ESupport() {
         assertEquals("Stonehenge", attraction.get("placeName").asString)
         assertEquals(expectedTier, attraction.get("rarityTier").asString.lowercase())
         page.navigate("$webBaseUrl/#/overview")
-        // This is a semantic readiness marker in a large lazy card, not a clickable visible target.
+        // The lifetime Records item is lazy; reveal its parent before waiting for its own data.
+        val records = page.locator("#personal-records")
+        val list = page.locator("#main-scroll-list")
+        list.waitFor()
+        val revealDeadline = System.nanoTime() + Duration.ofSeconds(15).toNanos()
+        while (records.count() == 0 && System.nanoTime() < revealDeadline) {
+            val viewport = checkNotNull(list.boundingBox()) { "Overview list is not laid out" }
+            page.mouse().move(viewport.x + 8.0, viewport.y + viewport.height / 2.0)
+            page.mouse().wheel(0.0, viewport.height * 0.4)
+            try {
+                page.waitForCondition({ records.count() == 1 }, Page.WaitForConditionOptions().setTimeout(1000.0))
+            } catch (_: com.microsoft.playwright.TimeoutError) {
+                // The next bounded physical wheel may be needed to compose the lazy item.
+            }
+        }
+        assertThat(records).hasCount(1)
         page.locator("#personal-records-data-settled").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.ATTACHED))
         val average = page.locator("#overview-stat-average")
         average.scrollComposeIntoView()
@@ -964,6 +979,9 @@ class OverviewWebE2ETest : WebE2ESupport() {
         val country = com.google.gson.JsonParser.parseString(countries.body()).asJsonObject.getAsJsonArray("countries")
             .map { it.asJsonObject }.single { it.get("isoAlpha2")?.takeUnless { value -> value.isJsonNull }?.asString == "NR" }
         val id = country.get("geoEntityId").asString
+        // The UN-standard short name changed on 26 June 2026; preserve the canonical identity.
+        val countryName = "Naoero"
+        assertEquals(countryName, country.get("name").asString)
         val visit = httpClient.send(backendRequest("/api/v1/visits").header("Content-Type", "application/json")
             .POST(HttpRequest.BodyPublishers.ofString("""{"geoEntityId":"$id","precision":"UNKNOWN"}""")).build(),
             HttpResponse.BodyHandlers.ofString())
@@ -993,7 +1011,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.locator("#overview-rarity-predecessors-settled").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.ATTACHED))
         assertThat(page.locator("#personal-fleet")).hasCount(0)
         row.scrollComposeInMainList(verticalInset = 12.0, minimumStableMillis = 350L, minimumTargetHeight = 87.0)
-        assertThat(row).containsText("Nauru")
+        assertThat(row).containsText(countryName)
         row.clickComposeInMainList(minimumStableMillis = 350L)
         page.waitForCondition { page.url().endsWith("#/explore/$id?overviewRoot=$id") }
         page.locator("#entity-back").waitFor()
@@ -1008,7 +1026,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
             val box = row.boundingBox() ?: return@waitForCondition false
             box.height >= 87.0 && box.y >= viewport.y && box.y + box.height <= viewport.y + viewport.height
         }
-        assertThat(row).containsText("Nauru")
+        assertThat(row).containsText(countryName)
         assertThat(page.locator("#personal-fleet")).hasCount(0)
     }
 

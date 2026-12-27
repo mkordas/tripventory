@@ -122,9 +122,16 @@ internal fun LazyListScope.unvisitedAirportsItem(
 @Composable
 internal fun rememberUnvisitedTimelineReader(
     cache: OfflineReadCache, api: TravelDataApi, account: String, active: Boolean,
-): UnvisitedTimelineReader = key(cache, api, account, active) {
+    googleAuthProvider: GoogleAuthProvider?, googleAccountState: MutableState<GoogleAccount?>,
+): UnvisitedTimelineReader = key(cache, api, account, active, googleAuthProvider) {
     val scope = rememberCoroutineScope()
-    remember { UnvisitedTimelineReader(cache, scope) }
+    remember {
+        UnvisitedTimelineReader(cache, scope) {
+            captureAirportHistoryOwnerFence(account.takeIf { googleAuthProvider != null }) {
+                googleAuthProvider?.currentAccountOrNull()?.takeIf { googleAccountState.value?.subject == it.subject }
+            }
+        }
+    }
 }
 
 /**
@@ -136,6 +143,7 @@ internal fun rememberUnvisitedTimelineReader(
 internal class UnvisitedTimelineReader(
     private val cache: OfflineReadCache,
     private val scope: CoroutineScope,
+    private val captureOwner: () -> (() -> Boolean) = { { true } },
 ) {
     private var request: Deferred<PrivateHistoryProjection<List<VisitTimelineEntryDto>>?>? = null
     private var requestRetry: Any? = null
@@ -147,15 +155,40 @@ internal class UnvisitedTimelineReader(
         sameOwner: () -> Boolean,
         connected: () -> Boolean = { !OfflineMode.disconnected.value },
         fetch: suspend () -> List<VisitTimelineEntryDto>,
+    ): PrivateHistoryProjection<List<VisitTimelineEntryDto>>? =
+        readInternal(stamp, scopes, retry, sameOwner, connected, false, fetch)
+
+    /** Overview consumers share the same route-owned admission; only the explicit ranking action can retry a refusal. */
+    suspend fun readAutomatic(
+        stamp: PrivateReadRevocations,
+        refreshExisting: Boolean = false,
+        connected: () -> Boolean = { !OfflineMode.disconnected.value },
+        fetch: suspend () -> List<VisitTimelineEntryDto>,
+    ): PrivateHistoryProjection<List<VisitTimelineEntryDto>>? =
+        readInternal(stamp, listOf(OfflineReadCache.KEY_VISIT_TIMELINE), null, captureOwner(), connected, refreshExisting, fetch)
+
+    private suspend fun readInternal(
+        stamp: PrivateReadRevocations,
+        scopes: List<String>,
+        retry: Any?,
+        sameOwner: () -> Boolean,
+        connected: () -> Boolean,
+        refreshExisting: Boolean,
+        fetch: suspend () -> List<VisitTimelineEntryDto>,
     ): PrivateHistoryProjection<List<VisitTimelineEntryDto>>? {
         val key = OfflineReadCache.KEY_VISIT_TIMELINE
         fun current() = sameOwner() && scopes.all { stamp.currentFor(cache.privateReadRevocations.value, it) }
+        suspend fun awaitCurrent(read: Deferred<PrivateHistoryProjection<List<VisitTimelineEntryDto>>?>): PrivateHistoryProjection<List<VisitTimelineEntryDto>>? {
+            val result = read.await()
+            coroutineContext.ensureActive()
+            return result.takeIf { current() }
+        }
         while (true) {
             coroutineContext.ensureActive()
             if (!current() || !connected()) return null
             val previous = request
             if (previous != null && !previous.isCompleted) {
-                if (retry == null || requestRetry === retry) return previous.await()
+                if (retry == null || requestRetry === retry) return awaitCurrent(previous)
                 // An explicit new action waits for the earlier refusal to finish persisting;
                 // it does not supersede that attempt or reuse its rejected response.
                 previous.await()
@@ -164,7 +197,7 @@ internal class UnvisitedTimelineReader(
             if (retry != null && requestRetry === retry) return null
             val denied = cache.privateReadDenied(key)
             if ((denied && retry == null) || scopes.any { it != key && cache.privateReadDenied(it) }) return null
-            if (!denied && (cache.load(key, ListSerializer(VisitTimelineEntryDto.serializer())) != null ||
+            if (!denied && !refreshExisting && (cache.load(key, ListSerializer(VisitTimelineEntryDto.serializer())) != null ||
                     cache.load(OfflineReadCache.KEY_VISITS, ListSerializer(VisitEpisodeDto.serializer())) != null)) return null
 
             val next = scope.async(start = CoroutineStart.LAZY) {
@@ -193,7 +226,7 @@ internal class UnvisitedTimelineReader(
             requestRetry = retry
             request = next
             next.start()
-            return next.await()
+            return awaitCurrent(next)
         }
     }
 }
