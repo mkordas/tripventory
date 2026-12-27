@@ -117,12 +117,15 @@ internal fun StoryVisitDraftDto.selectExchangeCandidate(place: StoryCandidatePla
     )
 }
 
+internal fun StoryFlightDraftDto.exchangeArrivalUnresolved(): Boolean =
+    portableFlight?.arrivalDateNeedsReview == true && arrivalDate == null
+
+internal fun StoryFlightDraftDto.exchangeAirportIdentityUnresolved(): Boolean =
+    originAirportId == null || (!exchangeArrivalUnresolved() && destinationAirportId == null) ||
+        (portableFlight?.let { it.actualDestinationCode != null && it.actualDestinationAirportId == null } == true)
+
 internal fun StoryFlightDraftDto.exchangeEndpointUnresolved(): Boolean =
-    originAirportId == null || destinationAirportId == null ||
-        (portableFlight?.let {
-            (it.actualDestinationCode != null && it.actualDestinationAirportId == null) ||
-                (it.arrivalDateNeedsReview && arrivalDate == null)
-        } == true)
+    exchangeArrivalUnresolved() || exchangeAirportIdentityUnresolved()
 
 /** Arrival-day choices contain the date-specific airport identity; never reuse an old date's selection. */
 internal fun StoryFlightDraftDto.selectExchangeArrivalDate(option: StoryFlightArrivalDateOptionDto): StoryFlightDraftDto {
@@ -552,13 +555,20 @@ internal fun TripExchangeCard(api: StoryApi, state: TripExchangeState, onSaved: 
                 } else {
                     val projection = remember(review) { runCatching { review.selectedJourneys() } }
                     val selected = projection.getOrDefault(emptyList())
+                    val unresolvedIdentities = selected.sumOf { j ->
+                        j.visits.count { it.needsResolution || it.geoEntityId == null } +
+                            j.flights.count { it.exchangeAirportIdentityUnresolved() }
+                    }
+                    val missingArrivalDates = selected.sumOf { j -> j.flights.count { it.exchangeArrivalUnresolved() } }
                     val unresolved = selected.sumOf { j ->
                         j.visits.count { it.needsResolution || it.geoEntityId == null } +
                             j.flights.count { it.exchangeEndpointUnresolved() }
                     }
                     val flights = selected.sumOf { it.flights.size }
-                    Text(strings.text("exchange.summary",selected.size,selected.sumOf { it.visits.size },flights),
-                        style = type.titleSmall,color = colors.primary)
+                    val groupedTrips = selected.count { !it.clientKey.startsWith("standalone-") }
+                    Text(strings.text("exchange.summary",groupedTrips,selected.sumOf { it.visits.size },flights),
+                        style = type.titleSmall,color = colors.primary,
+                        modifier = Modifier.testTag("exchange-summary"))
                     val j = review.journeys[page]
                     if (review.journeys.size > 1) FlowRow {
                         TextButton(onClick = { page-- },enabled = page > 0 && !busy) { Text(strings.text("wrapped.prev")) }
@@ -566,18 +576,22 @@ internal fun TripExchangeCard(api: StoryApi, state: TripExchangeState, onSaved: 
                         TextButton(onClick = { page++ },enabled = page < review.journeys.lastIndex && !busy) { Text(strings.text("wrapped.next")) }
                     }
                     Text(j.title,style = type.titleLarge)
-                    Text(strings.text(when (j.orderMode) {
-                        "ORDERED" -> "exchange.order_recorded"
-                        "PARTIAL" -> "exchange.order_some"
-                        else -> "exchange.order_unknown"
-                    }),style = type.labelLarge,color = colors.onSurfaceVariant)
-                    val journeyPeriod = formatStoryPeriod(j.time,strings)
-                    if (journeyPeriod.isNotEmpty()) Text(journeyPeriod,style = type.bodyMedium)
-                    val selectedJourney = selected.firstOrNull { it.clientKey == j.clientKey }
-                    val group = selectedJourney?.let { exchangeOrderGroup(it, strings) }
-                    if (group == null) MultimodalTransportStages(j.legs,j.originLabel,j.returnLabel)
-                    val relations = selectedJourney?.let { exchangeOrderEdgeLabels(it, strings) }.orEmpty()
-                    ExchangeOrderReview(group, relations, review.operationId + j.clientKey)
+                    // A standalone record is not a journey and has no travel sequence to review.
+                    if (!j.clientKey.startsWith("standalone-")) {
+                        Text(strings.text(when (j.orderMode) {
+                            "ORDERED" -> "exchange.order_recorded"
+                            "PARTIAL" -> "exchange.order_some"
+                            else -> "exchange.order_unknown"
+                        }),style = type.labelLarge,color = colors.onSurfaceVariant,
+                            modifier = Modifier.testTag("exchange-order-status"))
+                        val journeyPeriod = formatStoryPeriod(j.time,strings)
+                        if (journeyPeriod.isNotEmpty()) Text(journeyPeriod,style = type.bodyMedium)
+                        val selectedJourney = selected.firstOrNull { it.clientKey == j.clientKey }
+                        val group = selectedJourney?.let { exchangeOrderGroup(it, strings) }
+                        if (group == null) MultimodalTransportStages(j.legs,j.originLabel,j.returnLabel)
+                        val relations = selectedJourney?.let { exchangeOrderEdgeLabels(it, strings) }.orEmpty()
+                        ExchangeOrderReview(group, relations, review.operationId + j.clientKey)
+                    }
                     j.visits.forEach { v ->
                         fun update(next: StoryVisitDraftDto) {
                             preview = review.copy(journeys = review.journeys.mapIndexed { idx, current ->
@@ -695,7 +709,10 @@ internal fun TripExchangeCard(api: StoryApi, state: TripExchangeState, onSaved: 
                         Checkbox(checked = passenger,onCheckedChange = null,enabled = !busy)
                         Text(strings.text("exchange.passenger"))
                     }
-                    if (unresolved > 0) Text(strings.text("exchange.resolve",unresolved),color = colors.error)
+                    if (unresolvedIdentities > 0) Text(strings.text("exchange.resolve",unresolvedIdentities),
+                        color = colors.error, modifier = Modifier.testTag("exchange-resolution-required"))
+                    if (missingArrivalDates > 0) Text(strings.text("exchange.arrival_required",missingArrivalDates),
+                        color = colors.error, modifier = Modifier.testTag("exchange-arrival-required"))
                     if (projection.isFailure) Text(strings.text("exchange.order_selection_too_complex"), color = colors.error)
                     Button(enabled = !busy && projection.isSuccess && selected.isNotEmpty() && unresolved == 0 && (flights == 0 || passenger),
                         modifier = Modifier.fillMaxWidth().testTag("exchange-confirm"),onClick = {
