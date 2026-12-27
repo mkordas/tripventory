@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:1112": {
+      "owner": "dot-d1945-trips-gpu-v5",
+      "expectedHead": "a695031b298147f39da921f0fd21f45ac90e8c0e",
+      "baseHead": "f6810e7f903db758cf60e89588e717e30bcaee89",
+      "leaseUntil": "2026-12-27T18:50:10.708Z"
+    }
+  }
 }
