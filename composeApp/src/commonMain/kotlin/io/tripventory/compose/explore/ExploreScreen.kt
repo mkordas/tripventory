@@ -21,6 +21,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -93,6 +94,7 @@ internal fun ExploreScreen(
     onCheckInPlace: ((String) -> Unit)? = null,
     exploreStore: ExploreStateStore? = null,
     onSearchEntity: ((String) -> Unit)? = onOpenEntity,
+    pendingVisits: Int = 0,
     quickCapture: Boolean = false,
     onQuickCaptureHandled: () -> Unit = {},
     placeCatalogue: PlaceOfflineCatalogue? = null,
@@ -136,28 +138,20 @@ internal fun ExploreScreen(
     }
 
     val exploreViewModel = remember(accountNamespace) { ExploreViewModelStore.getOrCreate(accountNamespace) }
-    var quickCheckInOpen by remember(accountNamespace) { mutableStateOf(false) }
     var candidatePreviewOpen by remember(accountNamespace) { mutableStateOf(false) }
+    val disconnected by io.tripventory.compose.OfflineMode.disconnected.collectAsState()
     var pilotAccess by remember(accountNamespace, api, allowCandidatePreview) { mutableStateOf(false) }
-    LaunchedEffect(accountNamespace, api, allowCandidatePreview) {
-        pilotAccess = if (allowCandidatePreview) {
+    LaunchedEffect(accountNamespace, api, allowCandidatePreview, disconnected) {
+        pilotAccess = if (allowCandidatePreview && !disconnected) {
             io.tripventory.compose.cancellableRunCatching { api.candidatePilotAccess() }.getOrNull() == true
         } else {
             false
         }
     }
     val canOpenCandidatePreview = shouldExposeCandidatePreview(allowCandidatePreview, pilotAccess)
-    LaunchedEffect(quickCapture) {
-        if (quickCapture) {
-            quickCheckInOpen = true
-        }
-    }
-    val showQuickCheckIn = selectedSection == ExploreSection.MAP && (quickCheckInOpen || quickCapture)
-
     fun selectSection(target: ExploreSection) {
         collectionsEnteredByTab = target == ExploreSection.COLLECTIONS
         focusManager.clearFocus(force = true)
-        quickCheckInOpen = false
         candidatePreviewOpen = false
         if (target != ExploreSection.MAP) {
             openedSections = openedSections + target
@@ -256,24 +250,7 @@ internal fun ExploreScreen(
             tabsRow(Modifier.fillMaxWidth())
         }
 
-        if (showQuickCheckIn) {
-            ExploreQuickCheckInSearch(
-                api = api,
-                airportCatalogue = airportCatalogue,
-                placeCatalogue = placeCatalogue,
-                readCache = readCache,
-                offlineOutbox = offlineOutbox,
-                accountNamespace = accountNamespace,
-                countryPrefsVersion = countryPrefsVersion,
-                requestFocus = quickCapture,
-                onFocusHandled = onQuickCaptureHandled,
-                onSelectEntity = { id ->
-                    quickCheckInOpen = false
-                    (onSearchEntity ?: onOpenEntity)?.invoke(id)
-                },
-                onClose = { quickCheckInOpen = false },
-            )
-        } else if (selectedSection == ExploreSection.MAP) {
+        if (selectedSection == ExploreSection.MAP) {
             if (candidatePreviewOpen) {
                 TextButton(
                     onClick = {
@@ -348,6 +325,7 @@ internal fun ExploreScreen(
                                         it == ExploreSection.COLLECTIONS.routeSegment && collectionsEnteredByTab
                                     },
                                     onOpenVisits = { selectSection(ExploreSection.VISITS) },
+                                    onCountryMemories = { onSectionChanged?.invoke("country-memories") },
                                     onOpenRoadTrips = onOpenRoadTrips,
                                     onOpenFlights = onOpenFlights,
                                     onOpenFlight = onOpenFlight,
@@ -370,6 +348,11 @@ internal fun ExploreScreen(
                                     onOpenEvidenceTarget = onOpenEvidenceTarget,
                                 )
                                 ExploreSection.VISITS -> VisitHistoryCard(
+                                    pendingVisits = pendingVisits,
+                                    readCache = readCache,
+                                    exploreStore = exploreStore,
+                                    requestFocus = quickCapture && tab == selectedSection,
+                                    onFocusHandled = onQuickCaptureHandled,
                                     api = api,
                                     offlineOutbox = offlineOutbox,
                                     accountNamespace = accountNamespace,

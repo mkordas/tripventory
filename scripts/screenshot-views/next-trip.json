@@ -1,0 +1,44 @@
+{
+  "checkpoints": [
+    [
+      "next-trip-chip-wide",
+      "desktop"
+    ],
+    [
+      "next-trip-chip-phone",
+      "mobile"
+    ],
+    [
+      "next-trip-results-wide",
+      "desktop"
+    ],
+    [
+      "next-trip-results-phone",
+      "mobile"
+    ],
+    [
+      "next-trip-flight-wide",
+      "desktop"
+    ],
+    [
+      "next-trip-flight-phone",
+      "mobile"
+    ],
+    [
+      "next-trip-stops-wide",
+      "desktop"
+    ],
+    [
+      "next-trip-stops-phone",
+      "mobile"
+    ],
+    [
+      "next-trip-track-phone",
+      "mobile"
+    ]
+  ],
+  "paths": [
+    "composeApp/src/**/NextTripLens.kt",
+    "e2eTest/src/**/NextTripWebE2ETest.kt"
+  ]
+}

@@ -25,6 +25,21 @@ env:
 jobs:
   changes:
     name: Select jobs for this change
+    # Initial claim draft: PR checks proves the exact one-commit status marker.
+    # Synchronize, reopen, Ready and main always retain normal selection.
+    if: >-
+      ${{ !(
+        github.event_name == 'pull_request' &&
+        github.event.action == 'opened' &&
+        github.event.pull_request.draft == true &&
+        github.event.pull_request.commits == 1 &&
+        github.event.pull_request.changed_files == 1 &&
+        github.event.pull_request.head.repo.full_name == github.repository &&
+        github.event.pull_request.base.ref == 'main' &&
+        startsWith(github.event.pull_request.head.ref, 'tv-') &&
+        startsWith(github.event.pull_request.title, 'chore(workflow): ') &&
+        contains(github.event.pull_request.body, 'Work in progress: claim marker only, nothing user-visible yet. The final description replaces this when the ticket is implemented.')
+      ) }}
     permissions:
       actions: read
       contents: read

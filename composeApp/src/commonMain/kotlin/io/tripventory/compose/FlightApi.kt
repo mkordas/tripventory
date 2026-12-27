@@ -79,6 +79,8 @@ interface FlightApi {
     suspend fun flightCountryImpact(request: ManualFlightRequestDto): FlightCountryImpactDto? = null
     /** Private read-only preview for one planned flight; a failure never blocks the saved flight. */
     suspend fun flightPotential(flightId: String): FlightPotentialDto? = null
+    /** All versions belong to one read-only preview. Never enqueue or cache it. */
+    suspend fun flightPlanPotential(versions: Map<String, Long>): FlightPotentialDto? = null
     suspend fun countryFlightReasons(): List<CountryFlightReasonsDto> = emptyList()
     /** null when the flight has not landed yet or the server cannot answer. */
     suspend fun flightLanding(flightId: String): FlightLandingDto? = null
@@ -298,6 +300,14 @@ class KtorFlightApi(
         http.get("$baseUrl/api/v1/flights/$flightId/potential") { authed(token) }.body()
     }
 
+    override suspend fun flightPlanPotential(versions: Map<String, Long>): FlightPotentialDto = call { token ->
+        http.post("$baseUrl/api/v1/flights/potential") {
+            authed(token)
+            contentType(ContentType.Application.Json)
+            setBody(FlightPlanRequest(versions.keys.toList(), versions))
+        }.body()
+    }
+
     override suspend fun countryFlightReasons(): List<CountryFlightReasonsDto> = call { token ->
         http.get("$baseUrl/api/v1/countries/flight-reasons") { authed(token) }.body()
     }
@@ -505,6 +515,7 @@ class KtorFlightApi(
             }
             val http = HttpClient {
                 expectSuccess = true
+                observeConnectivity()
                 install(ContentNegotiation) { json(json) }
             }
             return KtorFlightApi(http, platformApiBaseUrl(), accessTokens, languageTag)
@@ -528,3 +539,6 @@ fun isRetryableForOffline(error: Throwable): Boolean {
 }
 
 expect fun platformApiBaseUrl(): String
+
+@kotlinx.serialization.Serializable
+private data class FlightPlanRequest(val flightIds: List<String>, val expectedVersions: Map<String, Long>)

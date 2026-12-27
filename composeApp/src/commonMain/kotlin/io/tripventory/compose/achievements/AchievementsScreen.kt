@@ -4,7 +4,6 @@ import androidx.compose.foundation.text.selection.DisableSelection
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -17,7 +16,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -42,7 +40,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -53,6 +50,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -77,6 +75,10 @@ import io.tripventory.compose.labelKey
 import io.tripventory.compose.wrapped.WrappedOpenAction
 import io.tripventory.compose.wrapped.WrappedStudioScreen
 import io.tripventory.compose.wrapped.loadWrappedInput
+import io.tripventory.compose.wrapped.worldmarkPrivateScopes
+import io.tripventory.compose.privateHistoryFrame
+import io.tripventory.compose.isAuthoritativeDenial
+import io.tripventory.compose.OfflineMode
 import io.tripventory.shared.api.AchievementsDto
 import io.tripventory.shared.api.TpScoreDto
 import io.tripventory.shared.domain.RarityTier
@@ -125,56 +127,81 @@ private fun AccountAchievementsScreen(
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
     val language = strings.language.code
-    var data by remember(accountNamespace, readCache, language) {
+    val achievementsKey = OfflineReadCache.KEY_WRAPPED_ACHIEVEMENTS
+    val privateFrame = privateHistoryFrame(readCache, worldmarkPrivateScopes)
+    val screenStamp = readCache.privateReadRevocations.value
+    fun currentPrivate() = worldmarkPrivateScopes.all {
+        !readCache.privateReadDenied(it) && screenStamp.currentFor(readCache.privateReadRevocations.value, it)
+    }
+    var data by remember(accountNamespace, readCache, language, privateFrame.key) {
         val cached = readCache.load(OfflineReadCache.KEY_WRAPPED_ACHIEVEMENTS, AchievementsDto.serializer())
         mutableStateOf(
             if (cached == null || cached.checklistLanguage == language) cached
             else cached.copy(families = cached.families.map { it.copy(checklist = emptyList()) })
         )
     }
-    var failed by remember(accountNamespace) { mutableStateOf(false) }
+    var failed by remember(accountNamespace, readCache, privateFrame.key) { mutableStateOf(privateFrame.denied) }
     // A refresh that failed while saved data is on screen: the data stays, flagged as possibly out of date.
     var refreshFailed by remember(accountNamespace) { mutableStateOf(false) }
     // True until the first network answer: a saved copy shown meanwhile is not proof of an empty cabinet.
     var fetched by remember(accountNamespace) { mutableStateOf(false) }
     var wrappedFailed by remember(accountNamespace) { mutableStateOf(false) }
-    var toasts by remember(accountNamespace) { mutableStateOf<List<Trophy>>(emptyList()) }
+    var toasts by remember(accountNamespace, readCache, privateFrame.key) { mutableStateOf<List<Trophy>>(emptyList()) }
     var filter by remember { mutableStateOf<RarityTier?>(null) }
-    var wrapped by remember(accountNamespace) { mutableStateOf<WrappedInput?>(null) }
+    var wrapped by remember(accountNamespace, readCache, privateFrame.key) { mutableStateOf<WrappedInput?>(null) }
     var preparingWrapped by remember { mutableStateOf(false) }
 
     suspend fun load() {
+        if (OfflineMode.disconnected.value || worldmarkPrivateScopes.filterNot { it == achievementsKey }.any(readCache::privateReadDenied)) {
+            if (data == null) failed = true
+            return
+        }
+        val stamp = readCache.privateReadRevocations.value
+        val attempt = readCache.beginPrivateRead(achievementsKey)
+        fun current() = readCache.currentPrivateRead(achievementsKey, attempt) && worldmarkPrivateScopes.all {
+            stamp.currentFor(readCache.privateReadRevocations.value, it)
+        }
         cancellableRunCatching { api.achievements() }
             .onSuccess { dto ->
+                if (!current()) return@onSuccess
                 fetched = true
                 if (dto == null) { if (data == null) failed = true else refreshFailed = true; return@onSuccess }
+                if (!readCache.grantWrappedAchievements(attempt, dto.copy(checklistLanguage = language)) || !current()) return@onSuccess
                 failed = false
                 refreshFailed = false
-                readCache.save(OfflineReadCache.KEY_WRAPPED_ACHIEVEMENTS, AchievementsDto.serializer(), dto.copy(checklistLanguage = language))
                 val seen = readCache.load(OfflineReadCache.KEY_ACHIEVEMENTS_SEEN_UNLOCKS, ListSerializer(String.serializer()))?.toSet()
                 toasts = AchievementsLogic.newHighUnlocks(seen, dto.families)
                 // Remember what was shown so a trophy is announced once; the first load only seeds the baseline.
                 readCache.save(OfflineReadCache.KEY_ACHIEVEMENTS_SEEN_UNLOCKS, ListSerializer(String.serializer()), AchievementsLogic.unlockedKeys(dto.families).sorted())
                 data = dto
             }
-            .onFailure { fetched = true; if (data == null) failed = true else refreshFailed = true }
+            .onFailure {
+                if (!current()) return@onFailure
+                if (isAuthoritativeDenial(it)) {
+                    data = null; wrapped = null; toasts = emptyList()
+                    readCache.resolvePrivateRead(achievementsKey, attempt, false, listOf(achievementsKey))
+                }
+                fetched = true; if (data == null) failed = true else refreshFailed = true
+            }
     }
-    LaunchedEffect(api, accountNamespace, language) { load() }
+    LaunchedEffect(api, accountNamespace, language, readCache, privateFrame.key, privateFrame.denied) {
+        if (!privateFrame.denied) load()
+    }
 
     // A journey link (#/achievements?wrapped=from..to) opens the Studio on that range as soon as the data is ready.
     // The link is used once: after Back, the normal Open button starts on All time again.
     var pendingJourney by remember(journey) { mutableStateOf(journey) }
     var pendingWorldmark by remember(worldmark) { mutableStateOf(worldmark) }
-    LaunchedEffect(pendingJourney, pendingWorldmark, data) {
+    LaunchedEffect(pendingJourney, pendingWorldmark, data, privateFrame.key, privateFrame.denied) {
         // The Worldmark deep link is a snapshot of the local history and must not wait for a network request.
         val dto = data ?: AchievementsDto().takeIf { pendingWorldmark }
-        if ((pendingJourney != null || pendingWorldmark) && dto != null && wrapped == null) {
+        if (currentPrivate() && (pendingJourney != null || pendingWorldmark) && dto != null && wrapped == null) {
             cancellableRunCatching { loadWrappedInput(dto, readCache, airportCatalogue, if (pendingWorldmark) null else aircraftTypeApi) }
-                .onSuccess { wrapped = it }
+                .onSuccess { if (currentPrivate()) wrapped = it }
                 .onFailure { wrappedFailed = true; pendingJourney = null; pendingWorldmark = false }
         }
     }
-    wrapped?.let {
+    wrapped?.takeIf { currentPrivate() }?.let {
         // Keep the unrelated global capture action out of the studio while retaining sync-conflict access.
         DisposableEffect(accountNamespace) {
             onWrappedVisibilityChanged(true)
@@ -191,7 +218,7 @@ private fun AccountAchievementsScreen(
         return
     }
     Column(Modifier.fillMaxWidth().testTag("achievements-page"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        toasts.firstOrNull()?.let { trophy ->
+        toasts.firstOrNull()?.takeIf { currentPrivate() }?.let { trophy ->
             Card(
                 Modifier.fillMaxWidth().testTag("achievement-toast"),
                 shape = RoundedCornerShape(16.dp),
@@ -206,17 +233,18 @@ private fun AccountAchievementsScreen(
                 }
             }
         }
-        val dto = data
+        val dto = data.takeIf { currentPrivate() }
         when (AchievementsStates.resolve(dto?.families?.size, loading = !failed, failed = failed)) {
             ScreenStateKind.ERROR -> RetryState(UserFacingError(strings.text(UiTextAchievements.LOAD_FAILED)), onRetry = { scope.launch { failed = false; load() } })
             ScreenStateKind.LOADING, ScreenStateKind.UNKNOWN -> LoadingState(tag = "achievements-loading")
             else -> if (dto != null) {
                 val openWrapped: () -> Unit = {
                     scope.launch {
+                        if (!currentPrivate()) return@launch
                         preparingWrapped = true
                         wrappedFailed = false
                         cancellableRunCatching { loadWrappedInput(dto, readCache, airportCatalogue, aircraftTypeApi) }
-                            .onSuccess { wrapped = it; onWrappedOpenedByUser() }
+                            .onSuccess { if (currentPrivate()) { wrapped = it; onWrappedOpenedByUser() } }
                             .onFailure { wrappedFailed = true }
                         preparingWrapped = false
                     }
@@ -317,7 +345,7 @@ private fun TrophyDisclosure(label: String, tag: String, expanded: Boolean, togg
 }
 
 /** Decorative globe and a departure arc, clipped to the edge of the score card. */
-private fun DrawScope.drawFlightGlobe(gold: Color, blue: Color) {
+internal fun DrawScope.drawFlightGlobe(gold: Color, blue: Color) {
     val wide = size.width > 920.dp.toPx()
     val r = (if (wide) 108.dp else 96.dp).toPx()
     val c = Offset(size.width - r * (if (wide) 0.68f else -0.22f), r * 0.92f)
@@ -387,23 +415,7 @@ private fun ScoreMedallion(score: TpScoreDto) {
     }
 }
 
-/** Fade clipped labels at either edge without taking space from the chips. */
-@Composable
-private fun Modifier.scrollBadgeFilters(): Modifier {
-    val scroll = rememberScrollState()
-    val background = MaterialTheme.colorScheme.background
-    return drawWithContent {
-        drawContent()
-        val edge = 30.dp.toPx()
-        if (scroll.canScrollBackward) {
-            drawRect(Brush.horizontalGradient(listOf(background, Color.Transparent), endX = edge))
-        }
-        if (scroll.canScrollForward) {
-            drawRect(Brush.horizontalGradient(listOf(Color.Transparent, background), startX = size.width - edge, endX = size.width))
-        }
-    }.horizontalScroll(scroll)
-}
-
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun TrophyCabinet(dto: AchievementsDto, filter: RarityTier?, api: TravelDataApi, readCache: OfflineReadCache, onFilter: (RarityTier?) -> Unit) {
     val strings = LocalUiStrings.current
@@ -434,7 +446,8 @@ private fun TrophyCabinet(dto: AchievementsDto, filter: RarityTier?, api: Travel
         progress.takeUnless { it == CabinetProgress.ALL }?.labelKey,
         domain?.labelKey, filter?.labelKey(),
     )
-    Column(Modifier.fillMaxWidth().testTag("trophy-cabinet"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+    val focus = LocalFocusManager.current
+    Column(Modifier.fillMaxWidth().padding(bottom = 24.dp).testTag("trophy-cabinet"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(strings.text(UiTextAchievements.CABINET_TITLE), modifier = Modifier.weight(1f),
                 style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
@@ -445,61 +458,63 @@ private fun TrophyCabinet(dto: AchievementsDto, filter: RarityTier?, api: Travel
             ) { filtersExpanded = !filtersExpanded }
         }
         if (active.isNotEmpty()) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                Text(active.joinToString(" · ") { strings.text(it) }, modifier = Modifier.weight(1f),
-                    style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
-                TextButton(onClick = { domain = null; progress = CabinetProgress.ALL; onFilter(null) },
-                    modifier = Modifier.testTag("cabinet-clear")) {
-                    Text(strings.text("explore.album_clear_filters"), style = MaterialTheme.typography.labelMedium)
+            FlowRow(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Text(active.joinToString(" · ") { strings.text(it) }, modifier = Modifier.align(Alignment.CenterVertically),
+                    style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
+                TextButton(
+                    onClick = {
+                        focus.clearFocus(force = true)
+                        domain = null
+                        progress = CabinetProgress.ALL
+                        onFilter(null)
+                    },
+                    modifier = Modifier.testTag("cabinet-clear")
+                ) {
+                    Text(strings.text("explore.album_clear_filters"), style = MaterialTheme.typography.labelLarge)
                 }
             }
         }
         if (filtersExpanded) {
-            // Compact segmented progress selector
-            Row(
-                modifier = Modifier
-                    .scrollBadgeFilters()
-                    .padding(vertical = 1.dp),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
+            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 CabinetProgress.entries.forEach { phase ->
                     FilterChip(
                         selected = progress == phase,
                         onClick = { progress = phase },
-                        label = { Text(strings.text(phase.labelKey), style = MaterialTheme.typography.labelMedium) },
+                        label = { Text(strings.text(phase.labelKey), style = MaterialTheme.typography.labelLarge) },
                         modifier = Modifier.testTag("cabinet-filter-${phase.name.lowercase()}"),
                     )
                 }
             }
-            Row(
-                modifier = Modifier.scrollBadgeFilters(),
-                horizontalArrangement = Arrangement.spacedBy(6.dp),
-            ) {
+            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FilterChip(
                     selected = domain == null,
                     onClick = { domain = null },
-                    label = { Text(strings.text(UiTextAchievements.FILTER_ALL), style = MaterialTheme.typography.labelMedium) },
+                    label = { Text(strings.text(UiTextAchievements.FILTER_ALL), style = MaterialTheme.typography.labelLarge) },
                     modifier = Modifier.testTag("cabinet-domain-all"),
                 )
                 VaultDomain.entries.forEach { choice ->
                     FilterChip(
                         selected = domain == choice,
                         onClick = { domain = choice },
-                        label = { Text(strings.text(choice.labelKey), style = MaterialTheme.typography.labelMedium) },
+                        label = { Text(strings.text(choice.labelKey), style = MaterialTheme.typography.labelLarge) },
                         modifier = Modifier.testTag("cabinet-domain-${choice.name.lowercase()}"),
                     )
                 }
             }
-            Row(Modifier.scrollBadgeFilters(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 FilterChip(
                     selected = filter == null, onClick = { onFilter(null) },
-                    label = { Text(strings.text("achievements.filter_any_rarity"), style = MaterialTheme.typography.labelMedium) },
+                    label = { Text(strings.text("achievements.filter_any_rarity"), style = MaterialTheme.typography.labelLarge) },
                     modifier = Modifier.testTag("cabinet-filter-any-rarity")
                 )
                 RarityTier.entries.forEach { tier ->
                     FilterChip(
                         selected = filter == tier, onClick = { onFilter(tier) },
-                        label = { Text(strings.text(tier.labelKey()), style = MaterialTheme.typography.labelMedium) },
+                        label = { Text(strings.text(tier.labelKey()), style = MaterialTheme.typography.labelLarge) },
                         modifier = Modifier.testTag("cabinet-filter-${tier.name.lowercase()}")
                     )
                 }
@@ -511,14 +526,13 @@ private fun TrophyCabinet(dto: AchievementsDto, filter: RarityTier?, api: Travel
             BoxWithConstraints(Modifier.fillMaxWidth()) {
                 val scaledWidth = maxWidth / LocalDensity.current.fontScale.coerceAtLeast(1f)
                 val columns = when {
-                    scaledWidth >= 1040.dp -> 6
-                    scaledWidth >= 820.dp -> 5
-                    scaledWidth >= 620.dp -> 4
-                    scaledWidth >= 450.dp -> 3
-                    scaledWidth >= 250.dp -> 2
+                    scaledWidth >= 920.dp -> 5
+                    scaledWidth >= 720.dp -> 4
+                    scaledWidth >= 520.dp -> 3
+                    scaledWidth >= 300.dp -> 2
                     else -> 1
                 }
-                val gap = if (columns >= 4) 10.dp else 8.dp
+                val gap = if (columns >= 4) 16.dp else 12.dp
                 val shown = groups.take(visibleCount)
                 Column(
                     modifier = Modifier.fillMaxWidth(),

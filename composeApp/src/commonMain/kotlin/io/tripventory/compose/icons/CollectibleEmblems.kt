@@ -200,12 +200,26 @@ internal object CollectibleEmblems {
     private val ParkLakes = emblem("ParkLakes",
         "M2 13L7 4L12 12L16 6L22 13Z M2 16Q7 13 12 16Q17 19 22 16V18Q17 21 12 18Q7 15 2 18Z M2 20H22V22H2Z")
 
+    // Small habitat emblems for roster rows without published place art.
+    private val BroadleafForest = emblem("BroadleafForest",
+        "M5 18C0 18 0 11 3 10C2 6 6 4 9 5Q12 0 15 5C19 4 22 7 21 11C25 14 22 18 19 18H14V14L18 10H16L12 13L9 9H7L11 15V18Z M11 17H14V22H11Z")
+    private val Woodland = emblem("Woodland",
+        "M1 19L5 12H3L7 5L10 10L7 15H9L7 19Z M7 21L12 13H10L15 2L20 13H18L23 21Z")
+    private val Wetland = emblem("Wetland",
+        "M2 17Q7 15 12 17T22 17V19Q17 21 12 19T2 19Z M2 21H22V23H2Z M6 15Q6 10 2 7Q8 8 9 15Z M10 15V10Q8 10 8 8V3Q10 1 12 3V8Q12 10 11 10V15Z M13 15Q14 8 21 5Q17 9 16 15Z")
+    private val RiverPlain = emblem("RiverPlain",
+        "M1 12L6 6L10 10L15 5L23 12Z M1 14H11Q5 16 10 18L15 22H1Z M15 14H23V22H20L14 18Q10 16 15 14Z")
+
     /** Select by canonical catalogue key, never by translated text or a guessed visit. */
     fun collectionPictogram(artKey: String?): ImageVector? = when (artKey) {
         "sight-pyramids-giza" -> Pyramids
         "sight-colosseum" -> Amphitheatre
         "sight-angkor-wat" -> KhmerTemple
         "sight-sagrada-familia" -> BasilicaSpire
+        "sight-bialowieza" -> BroadleafForest
+        "sight-bwindi", "sight-jim-corbett" -> Woodland
+        "sight-everglades", "sight-okavango-delta", "sight-kakadu" -> Wetland
+        "sight-chitwan" -> RiverPlain
         "sight-arches" -> RockArch
         "sight-amboseli" -> Amboseli
         "sight-big-ben" -> ClockTower

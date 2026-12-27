@@ -1,0 +1,13 @@
+{
+  "checkpoints": [
+    ["flight-csv-export-wide", "desktop"],
+    ["flight-csv-export-phone", "mobile"]
+  ],
+  "paths": [
+    "composeapp/src/*/kotlin/io/tripventory/compose/flightcsvexport.kt",
+    "e2etest/src/*/kotlin/io/tripventory/e2e/flightcsvexportwebe2etest.kt"
+  ],
+  "rules": [
+    { "priority": 150, "order": 0, "patterns": ["*flightcsvexport*"] }
+  ]
+}
