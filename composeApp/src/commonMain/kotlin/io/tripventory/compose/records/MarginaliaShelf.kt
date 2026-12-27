@@ -204,7 +204,12 @@ internal fun MarginNoteRow(note: MarginNoteUi, strings: UiStrings, onOpen: (AppR
                         modifier = Modifier.heightIn(min = 48.dp).testTag("marginalia-evidence-${note.id}"),
                     ) { Text(strings.text(evidenceLabel(evidence.kind)), color = MaterialTheme.colorScheme.onSurfaceVariant) }
                 }
-                TextButton(onClick = onShare, modifier = Modifier.heightIn(min = 48.dp).testTag("marginalia-share-${note.id}")) {
+                TextButton(
+                    onClick = onShare,
+                    // No inner padding, so it stays on the card's edge when it wraps under the link.
+                    contentPadding = PaddingValues(0.dp),
+                    modifier = Modifier.heightIn(min = 48.dp).testTag("marginalia-share-${note.id}"),
+                ) {
                     Text(strings.text(UiTextMarginalia.SHARE))
                 }
             }
