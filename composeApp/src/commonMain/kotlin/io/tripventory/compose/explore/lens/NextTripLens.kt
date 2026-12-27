@@ -221,7 +221,10 @@ private fun TripDialog(
     }
     TripWindow(close) {
         val focus = LocalFocusManager.current
-        Surface(shape = MaterialTheme.shapes.extraLarge, modifier = Modifier.fillMaxWidth().heightIn(max = 680.dp)) {
+        // Reserve the same bounded window before and after the asynchronous catalogue/airport load.
+        // Apply the cap before filling: a short viewport supplies the smaller height.
+        Surface(shape = MaterialTheme.shapes.extraLarge,
+            modifier = Modifier.fillMaxWidth().heightIn(max = 680.dp).fillMaxHeight()) {
             Column(Modifier.padding(16.dp).testTag("next-trip-dialog")) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -238,10 +241,12 @@ private fun TripDialog(
                     val state = rememberLazyListState()
                     val scope = rememberCoroutineScope()
                     var selected by remember { mutableStateOf<String?>(null) }
-                    LazyColumn(state = state, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    LazyColumn(modifier = Modifier.weight(1f), state = state, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         item { Column(content = choices) }
                         when {
-                            search == null || (catalogue == null && ui.catalogueLoading) -> item { Text(strings.text(UiText.STATE_LOADING)) }
+                            search == null || (catalogue == null && ui.catalogueLoading) -> item {
+                                Text(strings.text(UiText.STATE_LOADING), Modifier.testTag("next-trip-loading"))
+                            }
                             catalogue == null || search.points.isEmpty() -> item {
                                 Text(strings.text(UiTextWorld.TRIP_UNKNOWN))
                                 TextButton({ if (search?.points?.isEmpty() == true) retryAirport() else retry++ }) { Text(strings.text(UiText.STATE_RETRY)) }
