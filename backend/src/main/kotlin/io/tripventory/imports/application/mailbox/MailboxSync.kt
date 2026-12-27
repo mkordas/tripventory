@@ -53,12 +53,13 @@ internal class MailboxSync(
 
     /**
      * One explicit choice of range under the current scope-of-use text. It needs a started connection
-     * and adds no provider scope. An unfinished search must be finished or cancelled first.
+     * and adds no provider scope. The previous search and its results must be removed first, so every
+     * undecided historical result always belongs to a search that can still be withdrawn.
      */
     fun searchHistory(owner: MailboxOwner, range: HistoryRange, disclosure: Int): Boolean {
         if (!historyApproved || disclosure != HistoryScan.DISCLOSURE) return false
         return store.locked(owner) {
-            if (state.result in stopped || state.history?.unfinished() == true) return@locked false
+            if (state.result in stopped || state.history != null) return@locked false
             state = state.copy(history = HistoryScan.open(range, now))
             true
         } ?: false
@@ -141,6 +142,12 @@ internal class MailboxSync(
         if (state.lease != null || state.quietUntil > now || !runnable(lane, state.history?.id)) return null
         val nextRun = if (lane == MailLane.DAILY) state.nextRun else checkNotNull(state.history).nextRun
         if (nextRun > now) return null
+        if (lane == MailLane.HISTORICAL) {
+            val history = checkNotNull(state.history)
+            val attempt = history.attempt(now)
+            state = state.copy(history = attempt ?: history.copy(result = SyncResult.STALLED))
+            if (attempt == null) return null
+        }
         val lease = UUID.randomUUID()
         state = state.copy(lease = lease, leaseLane = lane, deadline = now + 120)
         return MailPermit(
@@ -159,6 +166,7 @@ internal class MailboxSync(
         private var pages = 5
         private var bodies = 50
         private var requests = 500
+        private var spent = false
         private val deadline = permit.deadline
         private val owner = permit.owner
 
@@ -176,6 +184,7 @@ internal class MailboxSync(
                 if (permit.lane == MailLane.HISTORICAL) throw Yield()
                 throw MailFailure.Temporary()
             }
+            spent = true
             guarded {
                 // A changing token or a cycle longer than the recent page history must also terminate.
                 // Historical slices have their own page and pass limits.
@@ -320,8 +329,11 @@ internal class MailboxSync(
             return commit(scan, records, next, shared, advance = true)
         }
 
-        private fun fetch(ids: Set<String>, window: ReceiptWindow, records: MutableList<MailRecord>) {
+        private fun fetch(
+            ids: Set<String>, window: ReceiptWindow, records: MutableList<MailRecord>, before: (String) -> Unit = {}
+        ) {
             for (id in ids) {
+                before(id)
                 val meta = request(MailMethod.METADATA) { port.metadata(id, window, deadline) } ?: continue
                 if (!template.eligible(meta, window)) continue
                 if (bodies == 0) throw Budget()
@@ -370,9 +382,14 @@ internal class MailboxSync(
             SyncResult.PARTIAL
         } catch (_: Yield) {
             // Daily scans keep the remaining quota. Waiting for a refill is not a failed attempt.
+            // Paying for the same requests again without advancing is one.
             guarded {
+                val scan = checkNotNull(state.history)
                 state = state.copy(
-                    history = checkNotNull(state.history).copy(result = SyncResult.WAITING, nextRun = now + 60)
+                    history = scan.copy(
+                        result = SyncResult.WAITING, nextRun = maxOf(scan.nextRun, now + 60),
+                        idle = if (spent) scan.idle else maxOf(0, scan.idle - 1)
+                    )
                 )
                 SyncResult.WAITING
             }
@@ -385,19 +402,36 @@ internal class MailboxSync(
             if (cursor.pages >= HistoryScan.SLICE_PAGES) throw MailFailure.InvalidPage()
             val page = request(MailMethod.SEARCH) { port.search(window, cursor.page, 100, deadline) }
             validate(page, cursor.page)
-            val ids = page.items.toCollection(linkedSetOf())
-            val unseen = ids - guarded { seen(ids) }
+            val listing = guarded { witness(page.items) }
+            val ids = page.items.distinct()
+            val skip = if (cursor.listing == listing) cursor.done else 0
+            val rest = ids.drop(skip).toCollection(linkedSetOf())
+            val unseen = rest - guarded { seen(rest) }
             val records = mutableListOf<MailRecord>()
+            var open: String? = null
             try {
-                fetch(unseen, window, records)
+                fetch(unseen, window, records) {
+                    open = it
+                    // Leave time to save this run's work before the lease ends.
+                    if (clock.instant().epochSecond >= deadline - SAVE_MARGIN) throw Budget()
+                }
             } catch (e: Exception) {
-                if (e !is LostLease && e !is MailFailure.Revoked) record(scan, records) { this }
+                if (e !is LostLease && e !is MailFailure.Revoked) {
+                    val done = open?.let { ids.indexOf(it) } ?: skip
+                    // A listing that keeps changing is not progress, or it could restart forever.
+                    val moved = done > skip && (cursor.listing == null || cursor.listing == listing)
+                    record(scan, records, moved) { copy(cursor = cursor.copy(done = done, listing = listing)) }
+                }
                 throw e
             }
             val chain = guarded { witness(listOfNotNull(cursor.chain) + page.items) }
             return when {
                 page.next != null -> record(scan, records) {
-                    copy(cursor = cursor.copy(page = page.next, pages = cursor.pages + 1, chain = chain))
+                    copy(
+                        cursor = cursor.copy(
+                            page = page.next, pages = cursor.pages + 1, chain = chain, done = 0, listing = null
+                        )
+                    )
                 }
                 cursor.page == null || chain == cursor.previousPass -> record(scan, records) { settle(complete = true, it) }
                 cursor.pass >= HistoryScan.MAX_PASSES -> {
@@ -411,13 +445,15 @@ internal class MailboxSync(
         }
 
         private fun record(
-            scan: HistoryScan, records: List<MailRecord>, next: HistoryScan.(now: Long) -> HistoryScan
+            scan: HistoryScan, records: List<MailRecord>, moved: Boolean = true,
+            next: HistoryScan.(now: Long) -> HistoryScan
         ): HistoryScan = guarded {
             // Cleanup may have dropped an expired continuation since the page was requested.
             if (state.history != scan) throw LostLease()
             records.forEach { record(it, scan.id) }
             if (clock.instant().epochSecond >= deadline) throw LostLease()
-            val updated = scan.next(now).let { if (it.unfinished()) it.copy(result = SyncResult.PARTIAL) else it }
+            val position = scan.next(now).let { if (moved || records.isNotEmpty()) it.advanced(now) else it }
+            val updated = if (position.result in searching) position.copy(result = SyncResult.PARTIAL) else position
             state = state.copy(history = updated)
             updated
         }
@@ -507,6 +543,8 @@ internal class MailboxSync(
     }
 
     companion object {
+        // Half of the lease. One slow message started before it can still be saved.
+        private const val SAVE_MARGIN = 60L
         private val active = setOf(SyncResult.COMPLETE, SyncResult.PARTIAL, SyncResult.BACKOFF)
         private val searching = setOf(SyncResult.PARTIAL, SyncResult.BACKOFF, SyncResult.WAITING)
         private val stopped = setOf(SyncResult.PAUSED, SyncResult.RECONNECT_REQUIRED)

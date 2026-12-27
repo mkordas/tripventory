@@ -94,6 +94,34 @@ class MailboxHistoryTest {
         assertTrue(scan.copy(disclosure = HistoryScan.DISCLOSURE + 1).lapsed(now))
         assertTrue(scan.copy(version = MailboxTemplate.VERSION + 1).lapsed(now))
         assertFalse(scan.copy(result = SyncResult.COMPLETE).lapsed(now + 365 * DAY))
+        // Reopening gaps under changed terms would make a finished search lapse with its results.
+        val finished = scan.copy(result = SyncResult.COMPLETE, gaps = scan.pending, pending = emptyList())
+        assertNotNull(finished.resume(now))
+        assertNull(finished.copy(disclosure = HistoryScan.DISCLOSURE + 1).resume(now))
+        assertNull(finished.copy(version = MailboxTemplate.VERSION + 1).resume(now))
+    }
+
+    @Test
+    fun `runs without progress wait longer and then stop while an expired token shrinks the window`() {
+        var scan = HistoryScan.open(HistoryRange.YEAR, now)
+        var time = now
+        var runs = 0
+        while (true) {
+            scan = scan.attempt(time) ?: break
+            runs++
+            time = maxOf(time, scan.nextRun)
+        }
+        assertEquals(HistoryScan.MAX_IDLE, runs)
+        assertTrue(time - now in DAY / 2..2 * DAY)
+        assertEquals(0, assertNotNull(scan.advanced(time).attempt(time)).nextRun)
+        assertEquals(0, assertNotNull(scan.copy(result = SyncResult.STALLED).resume(time)).idle)
+
+        val open = HistoryScan.open(HistoryRange.YEAR, now).copy(cursor = HistoryCursor(now, "token"))
+        val restarted = open.expireCursor(now)
+        assertNull(restarted.cursor)
+        assertEquals(HistoryScan.SLICE / 2, restarted.window().run { until - from })
+        val paused = open.copy(result = SyncResult.PAUSED).expireCursor(now)
+        assertEquals(SyncResult.PAUSED to 0, paused.result to paused.splits)
     }
 
     @Test

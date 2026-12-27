@@ -46,6 +46,7 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -74,9 +75,10 @@ internal fun GmailSettingsSection(accountNamespace: String) {
     var preview by remember(accountNamespace) { mutableStateOf(GmailImportPreview()) }
     val focus = LocalFocusManager.current
     val current = preview
-    fun update(next: GmailImportPreview) {
+    fun update(next: GmailImportPreview, keepFocus: Boolean = false) {
         if (preview !== current) return
-        focus.clearFocus(force = true)
+        // A choice stays on screen, so keyboard focus stays on it.
+        if (!keepFocus) focus.clearFocus(force = true)
         preview = next
     }
     val panel = remember { BringIntoViewRequester() }
@@ -93,8 +95,8 @@ internal fun GmailSettingsSection(accountNamespace: String) {
     }
     Box(Modifier.fillMaxWidth().bringIntoViewRequester(panel).padding(bottom = 16.dp)) {
         GmailPreviewCard(
-            current, { update(current.act(it)) }, { update(current.review(it)) },
-            choose = { update(current.choose(it)) }, olderSearch = Modifier.bringIntoViewRequester(older),
+            current, { update(current.act(it), keepFocus = it == PreviewAction.PASSENGER) }, { update(current.review(it)) },
+            choose = { update(current.choose(it), keepFocus = true) }, olderSearch = Modifier.bringIntoViewRequester(older),
         )
     }
 }
@@ -245,10 +247,11 @@ private fun removalLabel(search: SampleSearch?) =
 @Composable
 private fun PeriodChoice(state: GmailImportPreview, act: (PreviewAction) -> Unit, choose: (SamplePeriod) -> Unit) {
     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-    Status(uiText(GmailText.HISTORY_TITLE), "period")
+    Status(uiText(GmailText.HISTORY_TITLE), "period", Modifier.semantics { heading() })
     Detail(uiText(GmailText.HISTORY_USE))
     // No preselection: the period is part of the consent.
-    Column(Modifier.fillMaxWidth().selectableGroup()) {
+    val choice = uiText(GmailText.HISTORY_OPEN)
+    Column(Modifier.fillMaxWidth().selectableGroup().semantics { contentDescription = choice }) {
         SamplePeriod.entries.forEach { period ->
             val selected = state.period == period
             Row(
@@ -367,10 +370,10 @@ private fun Review(state: GmailImportPreview, act: (PreviewAction) -> Unit) {
 }
 
 @Composable
-private fun Status(text: String, tag: String) {
+private fun Status(text: String, tag: String, modifier: Modifier = Modifier) {
     Text(
         text, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.fillMaxWidth().testTag("gmail-$tag").semantics { liveRegion = LiveRegionMode.Polite },
+        modifier = modifier.fillMaxWidth().testTag("gmail-$tag").semantics { liveRegion = LiveRegionMode.Polite },
     )
 }
 

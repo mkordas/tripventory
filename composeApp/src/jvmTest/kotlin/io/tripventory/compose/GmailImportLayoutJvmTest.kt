@@ -13,6 +13,7 @@ import androidx.compose.ui.platform.clearSkikoComposeImplementation
 import androidx.compose.ui.platform.registerSkikoComposeImplementation
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
@@ -21,6 +22,7 @@ import io.tripventory.compose.imports.gmail.PreviewAction
 import io.tripventory.compose.imports.gmail.SampleNotice
 import io.tripventory.compose.imports.gmail.SamplePeriod
 import io.tripventory.compose.settings.gmail.GmailPreviewCard
+import io.tripventory.compose.settings.gmail.GmailSettingsSection
 import io.tripventory.compose.settings.gmail.GmailText
 import kotlin.test.Test
 import kotlin.test.assertTrue
@@ -78,6 +80,40 @@ class GmailImportLayoutJvmTest {
                 }
             }
         } finally {
+            clearSkikoComposeImplementation()
+        }
+    }
+
+    @Test
+    fun choosingAPeriodKeepsKeyboardFocusOnIt() {
+        registerSkikoComposeImplementation()
+        val scene = ImageComposeScene(width = 600, height = 1200, density = Density(1f)) {
+            TripventoryTheme {
+                CompositionLocalProvider(LocalUiStrings provides UiStrings(UiLanguages.fromTag("en"))) {
+                    GmailSettingsSection("focus-test")
+                }
+            }
+        }
+        try {
+            var time = 0L
+            fun node(tag: String): SemanticsNode {
+                repeat(3) { scene.render(time).close(); time += 32_000_000L }
+                fun find(node: SemanticsNode): SemanticsNode? =
+                    if (node.config.getOrNull(SemanticsProperties.TestTag) == tag) node
+                    else node.children.firstNotNullOfOrNull(::find)
+                return scene.semanticsOwners.firstNotNullOf { find(it.rootSemanticsNode) }
+            }
+            fun click(tag: String) = assertTrue(node(tag).config[SemanticsActions.OnClick].action!!.invoke())
+            fun focused(tag: String) = node(tag).config.getOrNull(SemanticsProperties.Focused) == true
+            for (tag in listOf("gmail-open", "gmail-allow", "gmail-start", "gmail-older")) click(tag)
+            val period = "gmail-period-five_years"
+            node(period).config[SemanticsActions.RequestFocus].action!!.invoke()
+            assertTrue(focused(period))
+            click(period)
+            assertTrue(node(period).config[SemanticsProperties.Selected])
+            assertTrue(focused(period), "The choice stays on screen and keeps focus")
+        } finally {
+            scene.close()
             clearSkikoComposeImplementation()
         }
     }

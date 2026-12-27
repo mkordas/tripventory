@@ -371,6 +371,7 @@ class MailboxHistoryIntegrationTest {
         // Retry-After applies to the mailbox, not to the scan that happened to receive it.
         assertTrue(sync.start(owner))
         port.events = { _, _ -> MailPage(emptyList()) }
+        assertTrue(sync.cancelHistory(owner))
         assertTrue(approve())
         port.listed = { _, _ -> throw MailFailure.Temporary(900) }
         assertEquals(SyncResult.BACKOFF, search())
@@ -401,6 +402,79 @@ class MailboxHistoryIntegrationTest {
         assertEquals(SyncResult.COMPLETE, progress().result)
     }
 
+    /** Runs whenever the search says it may. Returns the number of runs until it stops asking. */
+    private fun patient(limit: Int): Int {
+        repeat(limit) { run ->
+            if (progress().result !in setOf(SyncResult.PARTIAL, SyncResult.WAITING)) return run
+            clock.second = maxOf(clock.second + 60, assertNotNull(state().history).nextRun)
+            search()
+        }
+        fail("Still ${progress().result} after $limit runs")
+    }
+
+    @Test
+    fun `a small quota resumes inside a page and does not pay twice for mail outside the template`() {
+        quota = MailboxQuota(clock, 8, 8, MailMethod.entries.associateWith { 1 })
+        worker()
+        assertTrue(sync.start(owner))
+        repeat(30) { mail["other-$it"] = (clock.second - 100 * DAY - it) to "Hello" }
+        arrive("wanted", 101)
+        port.headers = { id -> mail[id]?.let { if (id == "wanted") metadata(it.first) else null } }
+        assertTrue(approve())
+        patient(120)
+        assertEquals(SyncResult.COMPLETE, progress().result)
+        assertEquals(1, reviews().size)
+        assertEquals(listOf("wanted"), port.fetched)
+        assertEquals(30, port.checked.count { it != "wanted" })
+    }
+
+    @Test
+    fun `a quota too small for one message stalls visibly instead of repeating or erasing itself`() {
+        quota = MailboxQuota(clock, 5, 5, MailMethod.entries.associateWith { if (it == MailMethod.BODY) 5 else 1 })
+        worker()
+        assertTrue(sync.start(owner))
+        arrive("blocked", 1)
+        assertTrue(approve())
+        patient(HistoryScan.MAX_IDLE + 5)
+        assertEquals(SyncResult.STALLED, progress().result)
+        assertTrue(progress().covered.isEmpty() && progress().unchecked.isNotEmpty())
+        assertTrue(port.pages <= HistoryScan.MAX_IDLE)
+        assertEquals(SyncResult.UNAVAILABLE, search())
+        assertTrue(sync.resumeHistory(owner))
+    }
+
+    @Test
+    fun `a slow provider saves each run before its lease ends`() {
+        assertTrue(sync.start(owner))
+        repeat(9) { arrive("slow-$it", 2L + it) }
+        assertTrue(approve())
+        port.payload = { id ->
+            clock.second += 30
+            mail[id]?.let { inline(it.second) }
+        }
+        patient(40)
+        assertEquals(SyncResult.COMPLETE, progress().result)
+        assertEquals(9, reviews().size)
+        assertEquals(9, port.fetched.size)
+    }
+
+    @Test
+    fun `gaps cannot be reopened under changed terms and the finished results stay`() {
+        assertTrue(sync.start(owner))
+        arrive("old", 200)
+        assertTrue(approve())
+        assertEquals(SyncResult.COMPLETE, finish())
+        store.locked(owner) {
+            val done = checkNotNull(state.history)
+            state = state.copy(history = done.copy(gaps = done.covered, covered = emptyList(), disclosure = HistoryScan.DISCLOSURE + 1))
+        }
+        assertFalse(sync.resumeHistory(owner))
+        assertEquals(1, reviews().size)
+        assertEquals(1, progress().gaps.size)
+        assertTrue(sync.cancelHistory(owner))
+        assertTrue(reviews().isEmpty())
+    }
+
     @Test
     fun `a booking found after its later change is never offered as a clean match`() {
         assertTrue(sync.start(owner))
@@ -420,7 +494,11 @@ class MailboxHistoryIntegrationTest {
         arrive("old", 100)
         assertTrue(approve())
         assertEquals(SyncResult.COMPLETE, finish())
-        assertTrue(approve(HistoryRange.FIVE_YEARS), "A finished search can be followed by a new choice")
+        assertFalse(approve(HistoryRange.FIVE_YEARS), "Its results would lose the control that removes them")
+        assertEquals(1, reviews().size)
+        assertTrue(sync.cancelHistory(owner))
+        assertTrue(reviews().isEmpty())
+        assertTrue(approve(HistoryRange.FIVE_YEARS))
         port.listed = { _, _ -> throw MailFailure.Revoked() }
         assertEquals(SyncResult.RECONNECT_REQUIRED, search())
         assertNull(sync.history(owner))

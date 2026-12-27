@@ -122,7 +122,7 @@ internal class MailboxQuota(
             val current = now
             remaining = minOf(limit.toDouble(), remaining + maxOf(0L, current - updated) * (limit / 60.0))
             updated = current
-            // A full bucket always admits one call, so a small limit cannot block a search forever.
+            // A full bucket admits any single call. A search that still cannot advance stalls by itself.
             val reserve = if (lane == MailLane.DAILY) 0.0 else minOf(limit / 2.0, maxOf(0.0, limit.toDouble() - cost))
             return remaining >= cost + reserve
         }

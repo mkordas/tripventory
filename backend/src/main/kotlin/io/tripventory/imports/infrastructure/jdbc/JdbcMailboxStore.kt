@@ -92,7 +92,7 @@ internal class JdbcMailboxStore(
                 if (history.lapsed(now)) cancelHistory()
                 else if (history.cursor?.let { it.issued + 7 * DAY <= now } == true) {
                     // Only the open slice restarts. It was never reported as covered.
-                    state = state.copy(history = history.copy(cursor = null))
+                    state = state.copy(history = history.expireCursor(now))
                 }
             }
             if (state.lease != null && state.deadline <= now) state = state.copy(lease = null)
@@ -100,7 +100,10 @@ internal class JdbcMailboxStore(
                 "SELECT DISTINCT key_version FROM mailbox_receipt WHERE connection_id = ?", { rs, _ -> rs.getInt(1) }, connection
             )
             if (versions.any { version -> keys.readable.none { it.version == version } }) {
-                state = state.copy(result = SyncResult.RECONNECT_REQUIRED, lease = null, scan = null, checkpoint = null)
+                state = state.copy(
+                    result = SyncResult.RECONNECT_REQUIRED, lease = null, scan = null, checkpoint = null,
+                    history = state.history?.copy(cursor = null)
+                )
             }
             return true
         }
