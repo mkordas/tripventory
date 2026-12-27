@@ -82,6 +82,23 @@ class FirstRecordedVisitStarsTest {
     }
 
     @Test
+    fun `transitive overlap does not make a definitely later source earliest`() {
+        val stars = FirstRecordedVisitStars.byCountry(listOf(
+            trip("2019-03-01", "2019-03-05", "early"),
+            trip("2019-03-04", "2019-03-10", "overlap"),
+            trip("2019-03-08", "2019-03-12", "late"),
+        )).getValue(COUNTRY)
+        assertEquals(setOf("early", "overlap"), stars.stopIds)
+    }
+
+    @Test
+    fun `many same-day landings preserve every possible earliest source`() {
+        val rows = (1..2000).map { flight("2019-03-04", "flight-$it") }
+        val stars = FirstRecordedVisitStars.byCountry(rows).getValue(COUNTRY)
+        assertEquals((1..2000).mapTo(linkedSetOf()) { "flight-$it" }, stars.flightIds)
+    }
+
+    @Test
     fun `a wholly undated source cannot earn a dated star`() {
         val stars = FirstRecordedVisitStars.byCountry(listOf(trip(null, null, "undated-stop")))
         assertTrue(stars.isEmpty())

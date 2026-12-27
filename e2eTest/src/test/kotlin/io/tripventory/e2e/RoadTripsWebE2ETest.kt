@@ -315,9 +315,15 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
         val saved = page.locator("[id^='road-trip-item-']").filter(
             com.microsoft.playwright.Locator.FilterOptions().setHasText("Paris → Frankfurt"))
         assertThat(saved).containsText("★ France")
+        val originalViewport = requireNotNull(page.viewportSize())
+        page.setViewportSize(390, 844)
+        saved.scrollComposeInMainList()
+        assertThat(saved).containsText("★ France")
+        page.setViewportSize(originalViewport.width, originalViewport.height)
         saved.clickComposeInMainList(horizontalFraction = 0.25)
         page.locator("#road-trip-detail-page").waitFor()
         page.locator("#road-trip-detail-map").waitFor()
+        assertThat(page.locator("#road-trip-detail-first-time")).containsText("First recorded visit")
         // The actual dated city trip has no attraction-bound experience summary.
         // Unknown timing must not invent a warning or recommendation.
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(

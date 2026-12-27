@@ -1,9 +1,12 @@
 package io.tripventory.countries
 
+import io.tripventory.aviation.application.FlightFirstTimeService
+import io.tripventory.aviation.application.FlightHistoryReadService
 import io.tripventory.aviation.application.ManualFlightCommand
 import io.tripventory.aviation.application.ManualFlightMoment
 import io.tripventory.aviation.application.ManualFlightService
 import io.tripventory.aviation.domain.FlightStatus
+import io.tripventory.aviation.domain.FlightTimePrecision
 import io.tripventory.backend.TripventoryApplication
 import io.tripventory.countries.application.CountryCatalogService
 import io.tripventory.roadtrips.application.HistoricalCityStopInput
@@ -15,8 +18,10 @@ import io.tripventory.visits.application.UpdateVisitCommand
 import io.tripventory.visits.application.VisitEpisodeService
 import io.tripventory.visits.domain.VisitDatePrecision
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import org.springframework.aop.support.AopUtils
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.jdbc.core.JdbcTemplate
@@ -24,6 +29,8 @@ import org.springframework.test.context.ActiveProfiles
 import org.springframework.test.context.DynamicPropertyRegistry
 import org.springframework.test.context.DynamicPropertySource
 import org.springframework.test.context.TestPropertySource
+import org.springframework.transaction.TransactionDefinition
+import org.springframework.transaction.annotation.AnnotationTransactionAttributeSource
 import org.testcontainers.junit.jupiter.Testcontainers
 import java.time.LocalDate
 import java.util.UUID
@@ -40,6 +47,8 @@ class FirstTimeCountryCatalogIntegrationTest {
     @Autowired private lateinit var jdbc: JdbcTemplate
     @Autowired private lateinit var countries: CountryCatalogService
     @Autowired private lateinit var flights: ManualFlightService
+    @Autowired private lateinit var firstTime: FlightFirstTimeService
+    @Autowired private lateinit var flightHistory: FlightHistoryReadService
     @Autowired private lateinit var roadTrips: RoadTripService
     @Autowired private lateinit var visits: VisitEpisodeService
 
@@ -185,6 +194,43 @@ class FirstTimeCountryCatalogIntegrationTest {
 
         visits.softDelete(userId, earlier.id)
         assertEquals(listOf("Portugal"), tripStars(trip.id))
+    }
+
+    @Test
+    fun `flight history service opens one repeatable read snapshot for rows and stars`() {
+        // Inspect the actual Spring-advised bean, not just a source annotation
+        // on the inner marks service. The latter is too late to include list/get.
+        assertTrue(AopUtils.isAopProxy(flightHistory))
+        val target = AopUtils.getTargetClass(flightHistory)
+        val attributes = AnnotationTransactionAttributeSource()
+        for (name in listOf("list", "listDateOnly", "detail")) {
+            val method = target.methods.single { it.name == name }
+            val tx = requireNotNull(attributes.getTransactionAttribute(method, target))
+            assertTrue(tx.isReadOnly, "$name must be read only")
+            assertEquals(TransactionDefinition.ISOLATION_REPEATABLE_READ, tx.isolationLevel, name)
+            assertEquals(TransactionDefinition.PROPAGATION_REQUIRED, tx.propagationBehavior, name)
+        }
+    }
+
+    @Test
+    fun `a dated untimed landing earns its own star rather than a later timed flight`() {
+        val historical = flights.create(userId, ManualFlightCommand(
+            UUID.randomUUID(), "XX101", "KRK", "LIS",
+            ManualFlightMoment("2018-03-04"), ManualFlightMoment("2018-03-04"),
+            FlightStatus.COMPLETED, FlightTimePrecision.DATE_ONLY,
+        )).id
+        val later = flyLisbon("2019-03-04")
+        assertEquals(listOf("Portugal"), flightStars(historical))
+        assertEquals(emptyList<String>(), flightStars(later))
+        assertEquals(mapOf(historical to listOf("Portugal")),
+            firstTime.dateOnlyCountryMarks(userId, setOf(historical), "en"))
+        assertEquals(emptyMap<UUID, List<String>>(),
+            firstTime.dateOnlyCountryMarks(userId, setOf(later), "en"))
+        assertEquals(listOf("Portugal"), flightHistory.listDateOnly(userId, "en")
+            .single { it.flight.id == historical }.countries)
+        assertEquals(emptyList<String>(), flightHistory.list(userId, "en")
+            .single { it.flight.id == later }.marks?.firstTimeCountries.orEmpty())
+        assertEquals(emptyList<String>(), flightHistory.detail(userId, later, "en").marks?.firstTimeCountries.orEmpty())
     }
 
     private fun lisbonTrip(startsOn: LocalDate, endsOn: LocalDate) = roadTrips.createHistorical(

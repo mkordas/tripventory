@@ -25,6 +25,8 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.timeline.LogbookRow
 import io.tripventory.shared.api.LogbookEntryDto
+import io.tripventory.shared.api.RoadTripCityStopDto
+import io.tripventory.shared.api.RoadTripDto
 import java.lang.reflect.Proxy
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -90,6 +92,58 @@ class RoadTripGpxLayoutJvmTest {
             } finally {
                 scene.close()
             }
+        }
+    }
+
+    @Test
+    fun `compact long trip shows every first recorded country beyond two lines`() {
+        val countries = listOf("United Kingdom", "Czech Republic", "United Arab Emirates",
+            "Bosnia and Herzegovina", "North Macedonia", "Saudi Arabia", "South Africa", "Trinidad and Tobago")
+        val starred = countries.takeLast(2)
+        val trip = RoadTripDto(id = "long-trip", activityId = "activity", title = "Long trip",
+            captureMode = "HISTORICAL_CITIES", status = "COMPLETED", rowVersion = 0,
+            createdAt = "2024-01-01T10:00:00Z", customTitle = true,
+            countriesVisited = countries, firstTimeCountries = starred,
+            cityStops = countries.mapIndexed { index, country ->
+                RoadTripCityStopDto("stop-$index", index, "geo-$index", "City $index", countryNames = listOf(country))
+            })
+        val strings = UiStrings(UiLanguages.fromTag("en"))
+        for ((width, fontScale) in listOf(390 to 1f, 320 to 2f)) {
+            val height = 1400
+            val density = Density(1f, fontScale)
+            val scene = ImageComposeScene(width = width, height = height, density = density) {
+                TripventoryTheme {
+                    CompositionLocalProvider(LocalDensity provides density, LocalUiStrings provides strings) {
+                        Column(Modifier.fillMaxWidth().padding(16.dp)) {
+                            RoadTripListItem(trip, strings, onOpen = {}, onEdit = {}, onDelete = {})
+                        }
+                    }
+                }
+            }
+            try {
+                scene.render(0L).close()
+                scene.render(32_000_000L).close()
+                val nodes = scene.semanticsOwners.flatMap { it.unmergedRootSemanticsNode.subtree().toList() }
+                val first = nodes.single { node ->
+                    node.config.getOrNull(SemanticsProperties.Text)?.any { it.text == "United Kingdom," } == true
+                }
+                for (country in starred) {
+                    val node = nodes.single { item ->
+                        item.config.getOrNull(SemanticsProperties.Text)?.any { it.text.startsWith("★ $country") } == true
+                    }
+                    val bounds = node.boundsInRoot
+                    assertTrue(bounds.width > 0f && bounds.height > 0f && bounds.left >= 0f &&
+                        bounds.right <= width.toFloat() && bounds.bottom <= height.toFloat(),
+                        "The actual first recorded country is clipped at $width / $fontScale: $country $bounds")
+                    assertTrue(bounds.top >= first.boundsInRoot.top + 2 * first.boundsInRoot.height,
+                        "The fixture must exercise a star beyond the old two-line cap")
+                    assertTrue(strings.text(UiTextWorld.ROAD_FIRST_TIME, country) in
+                        node.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty())
+                    val layouts = mutableListOf<TextLayoutResult>()
+                    assertTrue(node.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(layouts) == true)
+                    assertTrue(!layouts.single().hasVisualOverflow, "$country must be readable, not ellipsized")
+                }
+            } finally { scene.close() }
         }
     }
 

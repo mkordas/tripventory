@@ -28,9 +28,10 @@ internal object FirstRecordedVisitStars {
     private fun stars(evidence: List<AnalyticsEvidence>): CountryStars? {
         val dated = evidence.filter { it.span != null }
         if (dated.isEmpty()) return null
-        val candidates = dated.filter { item ->
-            dated.none { other -> other.span!!.end < item.span!!.start }
-        }
+        // A plausible earliest source has no other interval ending before it starts.
+        // Compare all starts to the minimum end once, including same-day ties.
+        val earliestEnd = dated.minOf { it.span!!.end }
+        val candidates = dated.filter { it.span!!.start <= earliestEnd }
         if (candidates.isEmpty()) return null
         val period = AnalyticsPeriod.Range(
             candidates.minOf { it.span!!.start },
