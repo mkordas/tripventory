@@ -1,5 +1,8 @@
 package io.tripventory.compose
 
+import io.tripventory.compose.records.MarginaliaShareDialog
+import io.tripventory.compose.records.rememberMarginaliaRouteShelf
+import io.tripventory.compose.records.marginaliaShelf
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import io.tripventory.compose.common.ErrorBanner
 import io.tripventory.compose.common.UserFacingError
@@ -185,6 +188,10 @@ internal fun AppRouteHost(
     var selectedAirport by remember(accountNamespace, showFlightTools, route == AppRoute.Flights) {
         mutableStateOf<AirportDirectoryItemDto?>(null)
     }
+    val marginalia = rememberMarginaliaRouteShelf(activeTravelDataApi, accountNamespace, readCache, controller,
+        offlineCopyStatus, googleAuthProvider, googleAccountState, routeState, showFlightToolsState,
+        overviewVisitRevisionState, countryPrefsVersionState, { selectedAirport == null },
+        route == AppRoute.Flights && showFlightTools && selectedAirport == null, strings)
     LaunchedEffect(selectedAirport?.geoEntityId) {
         if (selectedAirport != null) {
             androidx.compose.runtime.withFrameNanos { }
@@ -203,6 +210,7 @@ internal fun AppRouteHost(
     val isSettings = route is AppRoute.Settings
     val uiStrings = strings
 
+    val storyScope = io.tripventory.compose.story.LocalStoryScope.current
     val activeStoryDraftId = io.tripventory.compose.story.rememberActiveStoryDraftId(
         storyApi = activeStoryApi,
         accountNamespace = accountNamespace,
@@ -216,6 +224,7 @@ internal fun AppRouteHost(
         LocalUiStrings provides uiStrings,
         rememberTripSourcesValue(accountNamespace, state.savedFlights, airportCatalogue, placeCatalogue, exploreStore, activeTravelDataApi),
         io.tripventory.compose.flight.preview.LocalWindowCatalogue provides placeCatalogue,
+        io.tripventory.compose.globe.LocalGlobeLook provides remember { io.tripventory.compose.globe.GlobeLook() },
         LocalOfflineCopyStatus provides offlineCopyStatus,
         LocalAccountReadCache provides (accountNamespace to readCache),
         io.tripventory.compose.explore.LocalOpenPersonalFitSettings provides {
@@ -226,6 +235,7 @@ internal fun AppRouteHost(
         },
     ) {
     TripventoryTheme {
+        MarginaliaShareDialog(marginalia, strings)
         Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             io.tripventory.compose.explore.InkInMomentHost(accountNamespace, route, activeTravelDataApi, exploreStore) {
             io.tripventory.compose.autovisit.AutoVisitArrivalEffect(placeCatalogue, activeLanguageTag)
@@ -281,8 +291,7 @@ internal fun AppRouteHost(
                                     selected = !isSettings && selectedDestination == destination,
                                     onClick = { navigateTo(destination) },
                                     icon = { AppDestinationIcon(destination) },
-                                    // Ellipsize long labels within the rail.
-                                    label = { Text(strings.text(destination.labelKey), style = MaterialTheme.typography.labelSmall, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis) },
+                                                        label = { Text(strings.text(destination.labelKey), style = MaterialTheme.typography.labelSmall, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis) },
                                     alwaysShowLabel = true,
                                     modifier = Modifier.testTag("navigation-${destination.name.lowercase()}")
                                 )
@@ -356,8 +365,7 @@ internal fun AppRouteHost(
                     onCountryPreferencesChanged = { countryPrefsVersion++ },
                     onAccountErased = {
                         funnelTelemetry.withAccountBoundary {
-                            // Remote erasure has succeeded. Attempt each local cleanup even
-                            // if another fails; never leave the old authenticated session active.
+                            // End session even if cleanup fails.
                             io.tripventory.compose.settings.cleanUpErasedAccount(
                                 accountNamespace, onAccountCleanup, readCache, offlineOutbox,
                                 eraseMotion = { motionExportController?.eraseAccount(accountNamespace) },
@@ -429,9 +437,7 @@ internal fun AppRouteHost(
                 contentPadding = listLayout.padding,
                 verticalArrangement = Arrangement.spacedBy(listLayout.itemSpacing)
             ) {
-                // The first-run and normal header have different lazy content insets.
-                // Recreate the header's semantics with the actual layout instead of retaining
-                // a stale accessibility target when the welcome screen is dismissed.
+                // First-run insets require fresh semantics.
                 if (chrome.showGlobalHeader) item(key = if (isFirstRunOverview) "first-atlas-header" else "global-header") {
                     Column(
                         modifier = (if (isFirstRunOverview) Modifier.padding(horizontal = 20.dp) else Modifier)
@@ -526,9 +532,9 @@ internal fun AppRouteHost(
                   funnelTelemetry.onOnboardingDismissed()
                 },
                 onStartVoiceStory = if (storyVoiceCapability.offersVoiceEntry) {
-                  { navigate(AppRoute.TravelStory(startVoice = true)) }
+                  { if (storyScope?.requestVoiceEntry() != false) navigate(AppRoute.TravelStory(startVoice = true)) }
                 } else null,
-                onStartTextStory = { navigate(AppRoute.TravelStory()) },
+                onStartTextStory = { if (storyScope?.current() != false) navigate(AppRoute.TravelStory()) },
                 viewportHeight = viewportHeight,
                 onFirstAtlasPresented = { funnelTelemetry.onOnboardingSourceChooserShown(isFirstRunFlow = true) },
                 telemetryConsentSlot = {
@@ -631,7 +637,8 @@ internal fun AppRouteHost(
                                 readCache.remove(OfflineReadCache.KEY_ON_THIS_DAY)
                                 controller.launchLoads(reloadsAfterFlightChange())
                             },
-                            onOpenJourney = { id -> navigate(AppRoute.FlightJourney(id)) }
+                            onOpenJourney = { id -> navigate(AppRoute.FlightJourney(id)) },
+                            filmOwnerCurrent = rememberFilmOwner(accountNamespace, googleAuthProvider, googleAccountState, routeState),
                         )
                     }
                 }
@@ -678,7 +685,7 @@ internal fun AppRouteHost(
                             },
                             onImport = { focus.clearFocus(force = true); navigate(AppRoute.FlightImport) },
                             onTools = {
-                                // Keep focus on the disclosure that stays mounted for keyboard users.
+                                // Keep disclosure focus.
                                 if (showFlightEditor) focus.clearFocus(force = true)
                                 showFlightEditor = false
                                 captureFocus = null
@@ -723,8 +730,7 @@ internal fun AppRouteHost(
                         ) { controller.refreshPendingMutations(); controller.performOfflineSync() } }
                     }
                     if (showFlightTools) {
-                        // A record is a directly actionable destination, not a control buried after the
-                        // long offline entry form and the combined airport-insights lazy item.
+                        // Keep records above entry and airports.
                         if (selectedAirport == null) item(key = "flight-tools-personal-records") {
                             PersonalRecordsCard(
                                 airportCatalogue, readCache, offlineOutbox, activeAircraftTypeApi,
@@ -734,7 +740,8 @@ internal fun AppRouteHost(
                                 onFirstRecordFocusChanged = { firstRecordFocus = it },
                             )
                         }
-                        if (selectedAirport == null) item { OfflineAirportCaptureHost(
+                        if (selectedAirport == null) marginaliaShelf(marginalia, strings, navigate)
+                        if (selectedAirport == null) item(key = "flight-tools-offline-capture") { OfflineAirportCaptureHost(
                             airportCatalogue, offlineOutbox, strings, activeFlightApi, funnelTelemetry,
                             syncManualFlight = { id ->
                                 controller.refreshPendingMutations()
@@ -795,7 +802,7 @@ internal fun AppRouteHost(
                 }
                 if (route == AppRoute.Logbook) {
                     item {
-                        io.tripventory.compose.timeline.LogbookRoutePanel(activeLogbookApi, readCache, logbookMemory, navigate)
+                        io.tripventory.compose.timeline.LogbookRoutePanel(activeLogbookApi, readCache, logbookMemory, navigate, accountNamespace)
                     }
                 }
         if (selectedDestination == AppDestination.ROAD_TRIPS && route !is AppRoute.RoadTripDetail && route !is AppRoute.JourneyDetail && route != AppRoute.Logbook) {
@@ -827,7 +834,7 @@ internal fun AppRouteHost(
                         ) { controller.performOfflineSync() }
                     }
           item {
-            io.tripventory.compose.story.SavedJourneysCard(activeStoryApi, { navigate(AppRoute.JourneyDetail(it)) })
+            io.tripventory.compose.story.SavedJourneysCard(activeStoryApi, { if (storyScope?.current() != false) navigate(AppRoute.JourneyDetail(it)) })
           }
                 }
                 (route as? AppRoute.EntityCard)?.let { card ->
@@ -860,14 +867,6 @@ internal fun AppRouteHost(
                 }
                 if (selectedDestination == AppDestination.ACHIEVEMENTS) {
                     item {
-                        val filmRoute = route
-                        val filmOwnerCurrent = remember(accountNamespace, googleAuthProvider, googleAccount, filmRoute) {
-                            val owner = captureAirportHistoryOwnerFence(accountNamespace.takeIf { googleAuthProvider != null }) {
-                                googleAuthProvider?.currentAccountOrNull()?.takeIf { googleAccountState.value?.subject == it.subject }
-                            }
-                            val current: () -> Boolean = { routeState.value == filmRoute && owner() }
-                            current
-                        }
                         io.tripventory.compose.achievements.AchievementsScreen(
                             api = activeTravelDataApi,
                             readCache = readCache,
@@ -879,7 +878,7 @@ internal fun AppRouteHost(
                             placeCatalogue = placeCatalogue,
                             exploreStore = exploreStore,
                             exportController = motionExportController,
-                            filmOwnerCurrent = filmOwnerCurrent,
+                            filmOwnerCurrent = rememberFilmOwner(accountNamespace, googleAuthProvider, googleAccountState, routeState),
                             onWrappedVisibilityChanged = { visible ->
                                 wrappedStudioOpen = visible
                                 if (!visible) funnelTelemetry.onFeatureSurfaceLeft(FunnelEvent.FEATURE_OPENED_WRAPPED)
@@ -1024,7 +1023,7 @@ internal fun AppRouteHost(
                     onChoice = { mutation, choice ->
                         scope.launch {
                             bestEffort {
-                                // Edit Times is handled by the drawer's own editor (onSaveTimes); only Save Date-Only / Discard arrive here.
+                                // Time edits stay in drawer.
                                 if (choice != io.tripventory.shared.offline.ConflictChoice.EDIT_TIMES) io.tripventory.shared.offline.ConflictResolution.apply(offlineOutbox, mutation, choice)
                             }
                             controller.refreshPendingMutations()
@@ -1043,8 +1042,10 @@ internal fun AppRouteHost(
                     api = activeFlightApi,
                     onPasted = { controller.launchLoads(reloadsAfterFlightChange()) },
                     onOpenTravelStory = { draftId ->
-                        showQuickCapture = false
-                        navigate(AppRoute.TravelStory(draftId = draftId))
+                        if (storyScope?.current() != false) {
+                            showQuickCapture = false
+                            navigate(AppRoute.TravelStory(draftId = draftId))
+                        }
                     },
                     activeDraftId = activeStoryDraftId
                 )

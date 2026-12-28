@@ -4,7 +4,8 @@
     ["flight-marks-phone", "mobile"],
     ["flight-after-wide", "desktop"],
     ["flight-after-phone", "mobile"],
-    ["flight-map-globe", "desktop"]
+    ["flight-map-globe", "desktop"],
+    ["flight-map-globe-day", "desktop"]
   ],
   "paths": [
     "composeApp/src/commonMain/kotlin/io/tripventory/compose/map/FlightZoomedRouteMap.kt",
