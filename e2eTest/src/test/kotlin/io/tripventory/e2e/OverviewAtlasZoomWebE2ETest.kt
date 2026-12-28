@@ -131,9 +131,10 @@ class OverviewAtlasZoomWebE2ETest : WebE2ESupport() {
         openPopulatedAtlas()
         val atlas = page.locator("#country-map-canvas")
         val panel = page.locator("#atlas-country")
-        atlas.scrollComposeIntoView(bottomInset = 20.0)
+        atlas.scrollComposeIntoView(bottomInset = 20.0, minimumStableMillis = 350L)
         val bounds = checkNotNull(atlas.boundingBox())
-        page.mouse().click(bounds.x + bounds.width * 0.365, bounds.y + bounds.height * 0.803)
+        // Interior of the Falklands polygon in the bundled Robinson projection.
+        page.mouse().click(bounds.x + bounds.width * 0.3618587, bounds.y + bounds.height * 0.8026088)
         val link = panel.locator("#overview-country-open-profile")
         assertThat(link).containsText("Falkland")
         assertThat(panel.locator("#overview-country-population")).containsText("Population")
@@ -175,7 +176,9 @@ class OverviewAtlasZoomWebE2ETest : WebE2ESupport() {
     @Tag("smoke")
     fun `Overview atlas visibly zooms rather than scrolling the page`() = withFailureArtifact {
         openPopulatedAtlas()
+        assertThat(page.locator("#first-atlas-header")).isHidden()
         val map = page.locator("#country-map-canvas")
+        map.waitFor()
         map.scrollComposeIntoView(bottomInset = 20.0)
         val bounds = checkNotNull(map.boundingBox())
         val viewport = checkNotNull(page.viewportSize())

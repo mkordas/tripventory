@@ -214,7 +214,9 @@ data class WrappedInput(
     /** Same deduplicated segments as videoFlightCountsByYear; null/missing year means unknown distance. */
     val videoFlightDistancesByYear: Map<Int, Double?> = emptyMap(),
     /** The offline fleet checklist. Empty on read failure, null for inputs without a checklist. */
-    val aircraftCatalogue: Set<String>? = null
+    val aircraftCatalogue: Set<String>? = null,
+    /** Local Travel film by year: every qualifying flight and ferry leg. Never part of a shared snapshot. Null when not loaded. */
+    val travelFilms: TravelFilmHistory? = null
 )
 
 /**
