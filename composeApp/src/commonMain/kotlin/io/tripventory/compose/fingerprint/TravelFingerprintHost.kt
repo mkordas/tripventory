@@ -60,17 +60,9 @@ internal class TravelFingerprintHost(private val cache: OfflineReadCache, var na
         private set
 
     private val ledger = FingerprintLedgerStore(cache)
-    var mode by mutableStateOf(FingerprintMode.of(cache.load(OfflineReadCache.KEY_TRAVEL_FINGERPRINT_VIEW, kotlinx.serialization.serializer<String>())))
-        private set
-    val view = FingerprintViewState(mode, 0)
+    val view = FingerprintViewState(0)
 
     fun retry() { reloads++ }
-
-    fun choose(mode: FingerprintMode) {
-        this.mode = mode
-        view.show(mode)
-        cache.save(OfflineReadCache.KEY_TRAVEL_FINGERPRINT_VIEW, kotlinx.serialization.serializer<String>(), mode.storageKey)
-    }
 
     /** Starts a waiting reveal. It is recorded as seen first, so nothing can show it a second time by itself. */
     fun reveal(reducedMotion: Boolean) {
@@ -126,7 +118,7 @@ internal class TravelFingerprintHost(private val cache: OfflineReadCache, var na
         if (piece?.source === wanted && piece?.countries?.isNotEmpty() == true && built == strings.language.code) return
         TerritoryNames.ensureLoaded(strings.language)
         val rings = FingerprintRings.load()
-        val made = withContext(Dispatchers.Default) { TravelFingerprint.of(wanted, rings, strings).also { (news ?: latest)?.let(it::performance) } }
+        val made = withContext(Dispatchers.Default) { TravelFingerprint.of(wanted, rings, strings) }
         built = strings.language.code
         piece = made
         view.setClock(made.evenClock, made.size)
@@ -141,7 +133,7 @@ internal object FingerprintRings {
 
     suspend fun load(): Map<String, List<WorldMapRing>> {
         byKey?.let { return it }
-        // A missing map leaves plain rings; the countries, their order and their number stay right.
+        // A missing map leaves plain circles; the countries, their order and their number stay right.
         val rings = cancellableRunCatching { WorldMapData.ensureLoaded(); WorldMapData.rings }.getOrNull().orEmpty()
         return withContext(Dispatchers.Default) { rings.groupBy { it.countryKey.uppercase() } }.also { if (it.isNotEmpty()) byKey = it }
     }

@@ -13,7 +13,6 @@ import kotlin.math.min
 import kotlin.math.round
 import kotlin.math.sin
 import kotlin.math.sqrt
-import kotlin.math.tan
 
 /**
  * One territory outline prepared for the fingerprint: projected about its own centre (equal area, north up, y down),
@@ -21,16 +20,12 @@ import kotlin.math.tan
  *
  * @property rings closed polygons as x/y pairs, the main landmass first.
  * @property seams per ring, true where an edge starts on a cut the map data makes (180° or the pole), not on a coast.
- * @property radial distance from the centre to the outermost coast of the main landmass, at [FingerprintGeometry.SAMPLES] angles.
- * @property approximate no bundled outline exists for the territory, so a plain ring stands in for it.
+ * @property approximate no bundled outline exists for the territory, so a plain circle stands in for it.
  */
 internal class FingerprintOutline(
     val key: String,
     val rings: List<FloatArray>,
     val seams: List<BooleanArray>,
-    val radial: FloatArray,
-    val longitude: Double,
-    val latitude: Double,
     val approximate: Boolean,
 ) {
     /** Middle and half size of the whole outline, for holding it up inside a frame. */
@@ -49,18 +44,15 @@ internal class FingerprintOutline(
 }
 
 internal object FingerprintGeometry {
-    const val SAMPLES = 720
+    private const val SAMPLES = 720
     private const val TAU = 2 * PI
     private const val TOLERANCE = 0.012
-    private const val ANGLE_STEP = 0.02
     private const val LENGTH_STEP = 0.05
     /** Overseas parts are drawn no farther than this from the centre, in radii of the main landmass. */
     private const val REACH = 1.9
 
-    fun angle(sample: Int): Double = (sample + 0.5) / SAMPLES * TAU - PI
-
     /** Value of a periodic angular profile at [theta], linearly interpolated. */
-    fun at(profile: FloatArray, theta: Double): Float {
+    private fun at(profile: FloatArray, theta: Double): Float {
         val position = (theta + PI) / TAU * SAMPLES - 0.5
         val floor = kotlin.math.floor(position)
         val low = floor.toInt().mod(SAMPLES)
@@ -86,7 +78,7 @@ internal object FingerprintGeometry {
     fun placeholder(key: String): FingerprintOutline {
         val count = 180
         val ring = FloatArray(count * 2) { val t = (it / 2).toDouble() / count * TAU; (if (it % 2 == 0) cos(t) else sin(t)).toFloat() }
-        return FingerprintOutline(key, listOf(ring), listOf(BooleanArray(count)), FloatArray(SAMPLES) { 1f }, 0.0, 0.0, true)
+        return FingerprintOutline(key, listOf(ring), listOf(BooleanArray(count)), true)
     }
 
     private fun build(key: String, rings: List<Ring>, main: Ring): FingerprintOutline? {
@@ -126,7 +118,7 @@ internal object FingerprintGeometry {
         return FingerprintOutline(
             key,
             nearby.map { ring -> FloatArray(ring.x.size * 2) { (if (it % 2 == 0) ring.x[it / 2] else ring.y[it / 2]).toFloat() } },
-            nearby.map { it.seam }, radial, lon0, lat0, false,
+            nearby.map { it.seam }, false,
         )
     }
 
@@ -275,7 +267,7 @@ internal object FingerprintGeometry {
                 Ring(DoubleArray(kept.size) { x[kept[it]] }, DoubleArray(kept.size) { y[kept[it]] }, BooleanArray(kept.size) { seam[kept[it]] })
         }
 
-        /** Even steps in angle as well as length: a long straight border still has to bend around the rings below it. */
+        /** Even steps, so that a line is drawn at an even pace and the light changes gradually along it. */
         fun densified(): Ring {
             val outX = ArrayList<Double>(x.size * 2)
             val outY = ArrayList<Double>(x.size * 2)
@@ -283,20 +275,8 @@ internal object FingerprintGeometry {
             for (i in x.indices) {
                 val j = (i + 1) % x.size
                 val dx = x[j] - x[i]; val dy = y[j] - y[i]
-                val turn = abs(wrap(atan2(y[j], x[j]) - atan2(y[i], x[i])))
-                val steps = max(1.0, kotlin.math.ceil(max(hypot(dx, dy) / LENGTH_STEP, turn / ANGLE_STEP))).toInt().coerceAtMost(400)
-                val length = hypot(dx, dy)
-                val byAngle = turn / ANGLE_STEP > length / LENGTH_STEP && length > 1e-9
-                // Foot of the perpendicular from the centre: a coast that passes close to it sweeps most of its angle there.
-                val foot = if (byAngle) -(x[i] * dx + y[i] * dy) / length else 0.0
-                val clearance = if (byAngle) abs(x[i] * dy - y[i] * dx) / length else 0.0
-                val from = atan2(-foot, clearance)
-                val until = atan2(length - foot, clearance)
-                for (s in 0 until steps) {
-                    val share = s.toDouble() / steps
-                    val t = if (byAngle && s > 0) ((foot + clearance * tan(from + (until - from) * share)) / length).coerceIn(0.0, 1.0) else share
-                    outX += x[i] + dx * t; outY += y[i] + dy * t; outSeam += seam[i]
-                }
+                val steps = kotlin.math.ceil(hypot(dx, dy) / LENGTH_STEP).toInt().coerceIn(1, 400)
+                for (s in 0 until steps) { outX += x[i] + dx * s / steps; outY += y[i] + dy * s / steps; outSeam += seam[i] }
             }
             return Ring(outX.toDoubleArray(), outY.toDoubleArray(), outSeam.toBooleanArray())
         }
@@ -315,7 +295,7 @@ internal object FingerprintGeometry {
 
     private fun radians(degrees: Double) = degrees * PI / 180
 
-    fun wrap(angle: Double): Double = (angle + PI).mod(TAU) - PI
+    private fun wrap(angle: Double): Double = (angle + PI).mod(TAU) - PI
 
     private fun area(x: DoubleArray, y: DoubleArray): Double {
         var sum = 0.0
@@ -387,34 +367,5 @@ internal object FingerprintGeometry {
             for (k in a + 1 until b) result[k % SAMPLES] = result[a] + (result[b % SAMPLES] - result[a]) * (k - a) / (b - a)
         }
         return result
-    }
-
-    /** Screen direction of the great circle that leaves [from] for [to], north up. */
-    fun bearing(from: FingerprintOutline, to: FingerprintOutline): Double {
-        val l1 = radians(from.latitude); val l2 = radians(to.latitude)
-        val d = radians(to.longitude - from.longitude)
-        val b = atan2(sin(d) * cos(l2), cos(l1) * sin(l2) - sin(l1) * cos(l2) * cos(d))
-        return atan2(-cos(b), sin(b))
-    }
-
-    /**
-     * Gaussian blur of a periodic profile. [sigma] multiplies the harmonic number, so the kernel width in radians equals
-     * [sigma]; done with a direct kernel because it stays short for every value used here.
-     */
-    fun smooth(profile: FloatArray, sigma: Double): FloatArray {
-        val width = sigma / TAU * SAMPLES
-        if (width < 0.15) return profile.copyOf()
-        val reach = min(kotlin.math.ceil(width * 3.2).toInt(), SAMPLES / 2 - 1)
-        val kernel = FloatArray(reach + 1) { exp(-0.5 * (it / width) * (it / width)).toFloat() }
-        val total = kernel[0] + 2 * (1..reach).sumOf { kernel[it].toDouble() }.toFloat()
-        return FloatArray(SAMPLES) { i ->
-            var sum = profile[i] * kernel[0]
-            for (k in 1..reach) {
-                var a = i - k; if (a < 0) a += SAMPLES
-                var b = i + k; if (b >= SAMPLES) b -= SAMPLES
-                sum += (profile[a] + profile[b]) * kernel[k]
-            }
-            sum / total
-        }
     }
 }

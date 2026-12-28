@@ -2,26 +2,14 @@ package io.tripventory.compose.fingerprint
 
 import kotlin.math.PI
 
-/** Equal ways to look at the same countries: rings from above, rings from the side, and a pile of unchanged outlines. */
-internal enum class FingerprintMode(val storageKey: String, val tilt: Float, val yaw: Float, val pile: Float = 0f) {
-    FINGERPRINT("fingerprint", 0f, 0f),
-    SCULPTURE("sculpture", 0.94f, 0.42f),
-    OUTLINES("outlines", 0f, 0f, 1f);
-
-    companion object {
-        fun of(key: String?): FingerprintMode = entries.firstOrNull { it.storageKey == key } ?: FINGERPRINT
-    }
-}
-
 /**
  * Everything that decides one picture. Screens, celebrations, films and exports all evaluate the same function of it.
  *
- * @property count revealed layers; the fraction belongs to the ring being drawn.
- * @property tilt 0 looks straight down (fingerprint), [FingerprintMode.SCULPTURE] looks at the vessel from the side.
+ * @property count revealed layers; the fraction belongs to the one being drawn.
+ * @property tilt 0 looks straight down, [SIDE] looks at the stack from the side.
  * @property arrival countries that are joining right now.
  * @property focus layer whose true outline is held up, with [focusAmount] from 0 to 1.
- * @property sheen place of a light that runs once around the newest ring, 0 to 1; negative without one.
- * @property pile 0 shows the rings, 1 the pile of true outlines ([FingerprintPile]); between them the rings unbend.
+ * @property sheen place of a light that runs once around the newest outline, 0 to 1; negative without one.
  * @property presence overall strength of the light, for fades.
  */
 internal data class FingerprintPose(
@@ -36,20 +24,15 @@ internal data class FingerprintPose(
     val arrival: FingerprintArrival? = null,
     val presence: Float = 1f,
     val sheen: Float = -1f,
-    val pile: Float = 0f,
 ) {
     companion object {
         const val MAX_TILT = 1.35f
         const val MIN_ZOOM = 0.8f
         const val MAX_ZOOM = 9f
 
-        fun of(mode: FingerprintMode, count: Int) = FingerprintPose(count.toFloat(), mode.tilt, mode.yaw, pile = mode.pile)
+        const val SIDE = 1.05f
 
-        fun blend(a: FingerprintPose, b: FingerprintPose, t: Float): FingerprintPose = b.copy(
-            count = mix(a.count, b.count, t), tilt = mix(a.tilt, b.tilt, t), yaw = mix(a.yaw, nearest(a.yaw, b.yaw), t),
-            zoom = mix(a.zoom, b.zoom, t), panX = mix(a.panX, b.panX, t), panY = mix(a.panY, b.panY, t),
-            focusAmount = mix(a.focusAmount, b.focusAmount, t), presence = mix(a.presence, b.presence, t), pile = mix(a.pile, b.pile, t),
-        )
+        fun whole(count: Int) = FingerprintPose(count.toFloat())
 
         /** The same heading as [yaw], reached from [from] by the shorter way. */
         fun nearest(from: Float, yaw: Float): Float {

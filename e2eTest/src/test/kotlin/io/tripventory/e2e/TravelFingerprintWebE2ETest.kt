@@ -6,7 +6,7 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 
-/** The Travel Fingerprint in the real app: counted countries of the account, both views, one ring and the way back. */
+/** The Travel Fingerprint in the real app: counted countries of the account, one of them alone and the way back. */
 class TravelFingerprintWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
@@ -18,23 +18,18 @@ class TravelFingerprintWebE2ETest : WebE2ESupport() {
         val summary = page.locator("#travel-fingerprint-summary")
         summary.scrollComposeInMainList(verticalInset = 24.0)
         assertThat(summary).hasText("${4 + INVENTED.size} countries · 6 continents")
-        page.locator("#travel-fingerprint-mode-sculpture").clickComposeInMainList()
-        page.locator("#travel-fingerprint-mode-fingerprint").clickComposeInMainList()
         captureEvidence("travel-fingerprint-overview-wide")
 
         page.locator("#travel-fingerprint-open").clickComposeInMainList()
         page.locator("#travel-fingerprint-canvas").waitFor()
         assertTrue(page.url().endsWith("#/overview/fingerprint"), page.url())
-        page.locator("#travel-fingerprint-mode-sculpture").clickCompose()
         captureEvidence("travel-fingerprint-full-wide", stable = true)
-        page.locator("#travel-fingerprint-mode-outlines").clickCompose()
-        captureEvidence("travel-fingerprint-outlines-wide", stable = true)
         page.locator("#travel-fingerprint-row-3").clickCompose()
         assertThat(page.locator("#travel-fingerprint-number")).hasText("Country #3")
         page.setViewportSize(390, 844)
         page.waitForCondition { (page.locator("#travel-fingerprint-canvas").boundingBox()?.width ?: 999.0) <= 390.0 }
         captureEvidence("travel-fingerprint-focus-phone", stable = true)
-        // A refresh returns to the same place, and the chosen view is remembered.
+        // A refresh returns to the same place.
         page.reload()
         page.locator("#travel-fingerprint-canvas").waitFor()
         page.locator("#travel-fingerprint-back").clickCompose()

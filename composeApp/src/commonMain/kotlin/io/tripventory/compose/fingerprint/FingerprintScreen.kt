@@ -81,7 +81,7 @@ internal fun TravelFingerprintScreen(modifier: Modifier = Modifier) {
     val strings = LocalUiStrings.current
     val focus = LocalFocusManager.current
     fun back() { focus.clearFocus(force = true); host.navigate(AppRoute.Overview) }
-    DisposableEffect(host) { onDispose { host.view.focusOn(-1); host.view.seek(1f); host.view.show(host.mode) } }
+    DisposableEffect(host) { onDispose { host.view.focusOn(-1); host.view.seek(1f); host.view.reset() } }
     Box(modifier.fillMaxSize().testTag("travel-fingerprint-screen")
         .onKeyEvent { if (it.type == KeyEventType.KeyDown && it.key == Key.Escape) { back(); true } else false }.safeDrawingPadding()) {
         val piece = host.piece
@@ -143,10 +143,7 @@ private fun Piece(host: TravelFingerprintHost, piece: TravelFingerprint, onBack:
         val chosen = view.focus
         if (chosen >= 0) Info(piece, chosen, { view.focusOn(-1) }, ::step)
         if (panel == Panel.SHARE) FingerprintShare(piece)
-        else if (chosen < 0 || wide) {
-            FingerprintModes(host, Modifier.widthIn(max = 480.dp))
-            Timeline(host, piece)
-        }
+        else if (chosen < 0 || wide) Timeline(host, piece)
         FingerprintCopyNote(host)
     }
 
@@ -175,7 +172,7 @@ private fun Piece(host: TravelFingerprintHost, piece: TravelFingerprint, onBack:
     }
 }
 
-/** Facts of one ring, only what the records support. */
+/** Facts of one country, only what the records support. */
 @Composable
 private fun Info(piece: TravelFingerprint, index: Int, onClose: () -> Unit, onStep: (Int) -> Unit) {
     val strings = LocalUiStrings.current
@@ -215,7 +212,7 @@ private fun Flag(country: FingerprintCountry) = with(country.facts) {
         flagEmoji = flagEmoji, flagAssetKey = flagAssetKey), Modifier.size(width = 34.dp, height = 28.dp))
 }
 
-/** The same order as the rings, readable without seeing them. */
+/** The same order as the stack, readable without seeing it. */
 @Composable
 private fun Order(piece: TravelFingerprint, chosen: Int, modifier: Modifier, onChoose: (Int) -> Unit) {
     val strings = LocalUiStrings.current

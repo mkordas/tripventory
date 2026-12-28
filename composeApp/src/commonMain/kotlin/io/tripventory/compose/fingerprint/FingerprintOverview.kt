@@ -129,7 +129,6 @@ private fun Words(host: TravelFingerprintHost, piece: TravelFingerprint, centred
         if (news != null) FingerprintNewsText(host, piece, news, aligned)
         Text(strings.fingerprintSummary(piece.size, piece.continents), style = MaterialTheme.typography.titleMedium,
             modifier = Modifier.testTag("travel-fingerprint-summary"))
-        FingerprintModes(host, Modifier.widthIn(max = 360.dp))
         FingerprintCopyNote(host)
         TextButton({ host.navigate(AppRoute.TravelFingerprint) }, Modifier.heightIn(min = 48.dp).testTag("travel-fingerprint-open")) {
             Text(strings.text(UiTextFingerprint.OPEN))
@@ -170,7 +169,7 @@ private fun BeforeAndAfter(piece: TravelFingerprint, performance: FingerprintPer
     val strings = LocalUiStrings.current
     val density = LocalDensity.current.density
     val side = 120.dp
-    val today = FingerprintPose.of(FingerprintMode.FINGERPRINT, piece.size)
+    val today = FingerprintPose.whole(piece.size)
     for ((count, pose) in listOf(performance.earlier to performance.before(today), piece.size to today)) {
         val image by produceState<ImageBitmap?>(null, piece, count, density) {
             val px = (side.value * density).toInt()
@@ -188,29 +187,6 @@ private fun BeforeAndAfter(piece: TravelFingerprint, performance: FingerprintPer
 internal fun rememberCalm() = produceState(platformPrefersReducedMotion()) {
     val scale = coroutineContext[MotionDurationScale] ?: return@produceState
     androidx.compose.runtime.snapshotFlow { scale.scaleFactor }.collect { value = it == 0f || platformPrefersReducedMotion() }
-}
-
-@Composable
-internal fun FingerprintModes(host: TravelFingerprintHost, modifier: Modifier = Modifier) {
-    val strings = LocalUiStrings.current
-    val segments = FingerprintMode.entries.map { mode ->
-        StudioSegment(strings.text(mode.labelKey), null, host.view.mode == mode, "travel-fingerprint-mode-${mode.storageKey}") { host.choose(mode) }
-    }
-    val measurer = rememberTextMeasurer()
-    val style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold)
-    BoxWithConstraints(modifier) {
-        // 24 dp are the paddings and gaps of three segments in a row; each has 16 dp of its own.
-        val room = with(LocalDensity.current) { ((maxWidth - 24.dp) / segments.size - 16.dp).toPx() }
-        val fits = segments.all { measurer.measure(it.label, style, maxLines = 1, softWrap = false).size.width <= room }
-        // Large text: one below the other instead of words broken in the middle.
-        if (fits) StudioSegments(segments) else Column(verticalArrangement = Arrangement.spacedBy(4.dp)) { segments.forEach { StudioSegments(listOf(it)) } }
-    }
-}
-
-private val FingerprintMode.labelKey: String get() = when (this) {
-    FingerprintMode.FINGERPRINT -> UiTextFingerprint.MODE_FINGERPRINT
-    FingerprintMode.SCULPTURE -> UiTextFingerprint.MODE_SCULPTURE
-    FingerprintMode.OUTLINES -> UiTextFingerprint.MODE_OUTLINES
 }
 
 /** How current the picture is, only when it may not be. */

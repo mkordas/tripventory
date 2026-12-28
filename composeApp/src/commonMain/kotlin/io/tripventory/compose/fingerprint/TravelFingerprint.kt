@@ -9,7 +9,7 @@ import io.tripventory.shared.api.TravelFingerprintCountryDto
 import io.tripventory.shared.api.TravelFingerprintDto
 import kotlinx.datetime.LocalDate
 
-/** One ring with the facts that belong to it. */
+/** One country with the facts that belong to it. */
 internal class FingerprintCountry(val facts: TravelFingerprintCountryDto, val name: String, val key: String) {
     /** The earliest possible first day, by which the server orders. */
     val day: LocalDate? = facts.firstFrom?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
@@ -25,7 +25,7 @@ internal class TravelFingerprint(val source: TravelFingerprintDto, val layout: F
     val calendarClock: FingerprintClock? = if (countries.mapNotNull { it.day }.distinct().size < 2) null
         else FingerprintClock.calendar(countries.map { it.day?.toEpochDays()?.toInt() })
 
-    /** Rings at which a continent begins. A single continent is no milestone. */
+    /** Countries at which a continent begins. A single continent is no milestone. */
     val continentStarts: Map<Int, String> = buildMap {
         val seen = hashSetOf<String>()
         countries.forEachIndexed { index, country -> country.facts.continent?.let { if (seen.add(it)) put(index, it) } }
@@ -37,17 +37,13 @@ internal class TravelFingerprint(val source: TravelFingerprintDto, val layout: F
 
     fun indexOf(entityId: String): Int = countries.indexOfFirst { it.facts.geoEntityId == entityId }
 
-    private var prepared: Pair<FingerprintNews, FingerprintPerformance?>? = null
-
-    /** Made once for the same news. The host asks first, off the frame, because the former piece may have to be laid again. */
     fun performance(news: FingerprintNews): FingerprintPerformance? {
-        prepared?.let { (known, performance) -> if (known == news) return performance }
         val newcomers = news.countryIds.map(::indexOf).filter { it >= 0 }.distinct().sorted()
-        return (if (newcomers.isEmpty()) null else FingerprintPerformance(FingerprintJoin(layout, newcomers.toIntArray()))).also { prepared = news to it }
+        return if (newcomers.isEmpty()) null else FingerprintPerformance(FingerprintJoin(size, newcomers.toIntArray()))
     }
 
     companion object {
-        /** The key that finds the outline; a country without any still gets its own ring. */
+        /** The key that finds the outline; a country without any still gets its own circle. */
         fun outlineKey(country: TravelFingerprintCountryDto): String =
             (country.mapKey ?: country.isoAlpha3 ?: country.geoEntityId).uppercase()
 

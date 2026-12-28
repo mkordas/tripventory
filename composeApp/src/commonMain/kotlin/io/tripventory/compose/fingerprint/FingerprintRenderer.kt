@@ -17,9 +17,9 @@ import kotlin.math.sqrt
 /** Where the piece sits: [radius] pixels around the centre hold a fingerprint of any size. */
 internal data class FingerprintViewport(val centreX: Float, val centreY: Float, val radius: Float, val density: Float = 1f)
 
-/** A country's true outline is held up at this share of the radius. */
+/** A held outline is shown at this share of the radius. */
 private const val FRONT_SCALE = 0.74f
-private const val PERSPECTIVE = 0.24f
+private const val PERSPECTIVE = 0.2f
 
 /**
  * Turns a pose into lit wire. One instance keeps its buffers, so a moving picture allocates almost nothing;
@@ -27,16 +27,13 @@ private const val PERSPECTIVE = 0.24f
  */
 internal class FingerprintRenderer(val layout: FingerprintLayout) {
     private val mesh = WireMesh()
-    private val pile by lazy { FingerprintPile(layout) }
     private var sx = FloatArray(1024)
     private var sy = FloatArray(1024)
-    private var depth = FloatArray(1024)
     private var wx = FloatArray(1024)
     private var wy = FloatArray(1024)
     private var wz = FloatArray(1024)
     private var alpha = FloatArray(1024)
     private var part = FloatArray(1024)
-    private val identity = arrayOfNulls<Array<IntArray>>(layout.size)
 
     /** Screen point of every vertex drawn last time, for touch: layer index with its polyline range. */
     private var pickX = FloatArray(0)
@@ -49,8 +46,7 @@ internal class FingerprintRenderer(val layout: FingerprintLayout) {
         private set
 
     /**
-     * @param quality pixels a simplified ring may stray from its exact course: small at rest, larger while moving.
-     * @param solid gives the sculpture dark walls between its wires; off for transparent backgrounds.
+     * @param quality pixels a simplified outline may stray from its exact course: small at rest, larger while moving.
      * @param weight multiplies the wire width; exports for print use more.
      */
     fun draw(
@@ -61,62 +57,31 @@ internal class FingerprintRenderer(val layout: FingerprintLayout) {
         quality: Float = REST_QUALITY,
         weight: Float = 1f,
         pick: Boolean = false,
-        solid: Boolean = true,
     ) {
         drawnPoints = 0
         pickCount = 0
-        if (layout.size == 0 || pose.count <= 0f || pose.presence <= 0f) return
         val join = pose.arrival?.join
-        val room = pose.arrival?.room ?: 1f
-        val frame = if (join == null) layout.frame(max(pose.count, 1f)) else frame(join, room)
-        val perUnit = view.radius * pose.zoom / frame.extent
-        val shown = if (pose.arrival != null) layout.size else min(kotlin.math.ceil(pose.count).toInt(), layout.size)
-        val counted = if (join == null) shown.toFloat() else pose.count
-        val width = wireWidth(view, pose, counted) * weight
-        val pileExtent = if (pose.pile <= 0f) 1f else if (join == null || join.before == 0) pile.extent(pose.count)
-            else mix(join.previousPile.extent(join.before.toFloat()), pile.extent(join.total.toFloat()), room)
-        val state = State(pose, view, frame, material, width, shown, counted, pileExtent, quality / (view.radius * pose.zoom), room)
-        val level = FingerprintLayout.TOLERANCES.indexOfLast { it * perUnit <= quality }.coerceAtLeast(0)
+        if (layout.size == 0 || join == null && pose.count <= 0f || pose.presence <= 0f) return
+        val shown = if (join != null) layout.size else min(kotlin.math.ceil(pose.count).toInt(), layout.size)
+        val counted = max(1f, if (join == null) shown.toFloat() else pose.count)
+        val state = State(pose, view, material, wireWidth(view, pose, counted) * weight, shown, counted, quality)
         mesh.begin()
-        val tilted = pose.tilt > 0.02f && pose.pile < 0.5f
-        // The first country is the top of the pile of true outlines.
-        val order = if (pose.pile >= 0.5f) (0 until shown).reversed() else 0 until shown
-        // Painter's order: the far wall from the foot up, then the near wall over it, then whatever is held in front.
-        val walls = tilted && solid && material.gloss > 0f && frame.openness < 0.99f && pose.pile <= 0f
-        // The walls are smooth and dark, so movement needs far fewer ribs.
-        val ribs = if (quality >= ECONOMY_QUALITY) 4 else if (quality >= MOVING_QUALITY) 2 else 1
-        for (layer in order) {
-            if (walls && layer > 0) walls(state, layer, -1, ribs)
-            if (state.front(layer) < 0.02f) ring(state, layer, level, if (tilted) -1 else 0, pick)
-        }
-        if (tilted) for (layer in 0 until shown) {
-            if (walls && layer > 0) walls(state, layer, 1, ribs)
-            if (state.front(layer) < 0.02f) ring(state, layer, level, 1, false)
-        }
-        // Closed rings lie side by side and would only burn out; crossing outlines glint.
-        val glow = pose.pile > 0.5f && material.gloss > 0f
-        // So does a stack of newcomers, until each of them has become a ring.
-        val stack = join != null && join.newcomers.size > 1 && material.gloss > 0f && !glow
-        for (layer in 0 until shown) if (state.front(layer) >= 0.02f) ring(state, layer, 0, 0, pick, if (stack) 1f - smooth(state.front(layer) * 1.4f) else 1f)
-        mesh.flush(canvas, glow)
+        // The first country is the top of the stack; what is held up comes last.
+        for (layer in shown - 1 downTo 0) if (state.front(layer) <= 0f) outline(state, layer, pick)
+        for (layer in 0 until shown) if (state.front(layer) > 0f) outline(state, layer, pick)
+        // Light adds up where outlines cross; ink stays one colour.
+        mesh.flush(canvas, glow = material.gloss > 0f)
         drawnPoints = mesh.points
-        if (stack) {
-            mesh.begin()
-            for (layer in join!!.newcomers) if (state.front(layer) >= 0.02f) ring(state, layer, 0, 0, false, smooth(state.front(layer) * 1.4f))
-            mesh.flush(canvas, glow = true)
-            drawnPoints += mesh.points
-        }
     }
 
-    /** The former piece and the new one differ in size and centre; the picture moves from one to the other. */
-    private fun frame(join: FingerprintJoin, room: Float): FingerprintFrame {
-        val b = layout.frame(join.total.toFloat())
-        if (join.before == 0) return b
-        val a = join.previous.frame(join.before.toFloat())
-        return FingerprintFrame(mix(a.centreX, b.centreX, room), mix(a.centreY, b.centreY, room), mix(a.extent, b.extent, room), mix(a.openness, b.openness, room))
+    /** Middle of a country on the screen, top to bottom, as last drawn with `pick`. */
+    fun middle(layer: Int): Float {
+        var low = Float.MAX_VALUE; var high = -Float.MAX_VALUE
+        for (i in 0 until pickCount) if (pickLayer[i] == layer) { low = min(low, pickY[i]); high = max(high, pickY[i]) }
+        return (low + high) / 2
     }
 
-    /** Index of the ring closest to a point of the last frame drawn with `pick`, or -1 beyond [reach] pixels. */
+    /** Index of the country closest to a point of the last frame drawn with `pick`, or -1 beyond [reach] pixels. */
     fun hit(x: Float, y: Float, reach: Float): Int {
         var best = reach * reach
         var result = -1
@@ -133,213 +98,113 @@ internal class FingerprintRenderer(val layout: FingerprintLayout) {
         return result
     }
 
-    private class State(
-        val pose: FingerprintPose, val view: FingerprintViewport, val frame: FingerprintFrame,
-        val material: FingerprintMaterial, val width: Float, val shown: Int, val counted: Float,
-        /** Size of the pile of true outlines, and how far its lines may stray, in the same unit. */
-        val pileExtent: Float, val pileError: Float,
-        /** 0 while the older rings are where they were before newcomers, 1 where they belong now. */
-        val room: Float,
+    private inner class State(
+        val pose: FingerprintPose, val view: FingerprintViewport, val material: FingerprintMaterial, val width: Float, val shown: Int,
+        /** Countries in the stack; a fraction while newcomers find their places. */
+        val counted: Float, val quality: Float,
     ) {
-        val gathered = pose.arrival?.let { it.join.gathered(it.at) } ?: 0f
+        val arrival = pose.arrival
+        val room = arrival?.room ?: 1f
+        val gathered = arrival?.let { it.join.gathered(it.at) } ?: 0f
         val cosYaw = cos(pose.yaw); val sinYaw = sin(pose.yaw)
         val cosTilt = cos(pose.tilt); val sinTilt = sin(pose.tilt)
-        val solid = (pose.tilt / FingerprintMode.SCULPTURE.tilt).coerceIn(0f, 1f)
-        val scale = view.radius * pose.zoom * (1f - 0.06f * solid)
+        val solid = (pose.tilt / FingerprintPose.SIDE).coerceIn(0f, 1f)
+        val extent = layout.extent(if (arrival == null) max(1f, pose.count) else counted)
+        val scale = view.radius * pose.zoom * (1f - 0.08f * solid)
         val cx = view.centreX + pose.panX
         val cy = view.centreY + pose.panY
 
+        /** Place in the order, on its way from the former one to the present one while newcomers arrive. */
+        fun place(layer: Int): Float {
+            val was = arrival?.join?.earlier(layer) ?: -1
+            return if (was < 0) layer.toFloat() else mix(was.toFloat(), layer.toFloat(), room)
+        }
+
         fun front(layer: Int): Float {
             val held = if (layer == pose.focus) pose.focusAmount else 0f
-            val arrival = pose.arrival
-            val place = arrival?.join?.arriving(layer) ?: -1
-            val arriving = if (place >= 0) 1f - arrival!!.join.settle(place, arrival.at) else 0f
-            return max(held, arriving)
+            val j = arrival?.join?.arriving(layer) ?: -1
+            return if (j >= 0) max(held, 1f - arrival!!.join.settle(j, arrival.at)) else held
         }
     }
 
-    private fun wireWidth(view: FingerprintViewport, pose: FingerprintPose, shown: Float): Float {
+    private fun wireWidth(view: FingerprintViewport, pose: FingerprintPose, counted: Float): Float {
         // A few countries make bold strokes, two hundred a fine engraving; zooming in thickens it only a little.
-        val spacing = view.radius * 2 / (shown + 3)
+        val spacing = view.radius * 2 / (counted + 3)
         val zoom = sqrt(pose.zoom)
         return (spacing * 0.3f * zoom).coerceIn(0.62f * view.density, 1.9f * view.density * min(zoom, 1.6f)) *
             max(1f, view.radius / view.density / 340f).let { if (it > 1f) sqrt(it) else 1f }
     }
 
-    /**
-     * @param side -1 draws only the far half, 1 only the near half, 0 all of it.
-     * @param share of its strength, for a line that is drawn twice.
-     */
-    private fun ring(state: State, index: Int, level: Int, side: Int, pick: Boolean, share: Float = 1f) {
+    private fun outline(state: State, index: Int, pick: Boolean) {
         val layer = layout.layers[index]
         val pose = state.pose
-        val frame = state.frame
-        if (share <= 0f) return
-        val join = pose.arrival?.join
-        val place = join?.arriving(index) ?: -1
-        val arrival = pose.arrival?.takeIf { place >= 0 }
-        // Where an older ring was before the newcomers, as an offset between the vertices of the two pieces.
-        val was = join?.earlier(index) ?: -1
-        val moves = was >= 0 && state.room < 1f && join!!.previous !== layout
-        val drop = if (arrival != null) join!!.drop(place, arrival.at) else 1f
+        val arrival = state.arrival
+        val join = arrival?.join
+        val newcomer = join?.arriving(index) ?: -1
         val front = state.front(index)
-        val open = frame.openness
-        val radius = if (moves) mix(join!!.previous.layers[was].radius, layer.radius, state.room) else layer.radius
-        val trueScale = radius * FingerprintLayout.OPEN_SCALE
-        val inverse = 1f / frame.extent
-        val contact = pose.arrival?.let { it.join.ripple(it.at) } ?: -1f
-        // The wave runs from the newest ring towards the centre and fades on the way.
+        val drop = if (newcomer >= 0) join!!.drop(newcomer, arrival.at) else 1f
+        val emerging = if (join == null && index == state.shown - 1) (pose.count - (state.shown - 1)).coerceIn(0f, 1f) else 1f
+        val trace = ease(min(1f, min(drop, emerging) * 1.15f))
+        if (trace <= 0f) return
+        val place = state.place(index)
+        val scale = FingerprintLayout.size(place) / state.extent
+        val contact = arrival?.let { it.join.ripple(it.at) } ?: -1f
+        // The wave runs from the newest country to the first and fades on the way.
         val wave = if (contact in 0f..1f) {
             val away = (state.shown - 1 - index) / max(6f, state.shown * 0.55f) - contact * 1.25f
             exp(-away * away * 60f) * (1f - contact)
         } else 0f
-        val piled = pose.pile
-        val pileScale = if (piled <= 0f) 0f else pile.scale(index, state.pileExtent)
-            .let { if (moves) mix(join!!.previousPile.scale(was, state.pileExtent), it, state.room) else it }
-        val pileHeight = if (piled <= 0f) 0f else pile.height(index, state.pileExtent)
-            .let { if (moves) mix(join!!.previousPile.height(was, state.pileExtent), it, state.room) else it }
-        val height = mix(fingerprintHeight(radius, frame.extent), pileHeight, piled) + wave * 0.035f
-        val emerging = if (join == null && index == state.shown - 1) (pose.count - (state.shown - 1)).coerceIn(0f, 1f) else 1f
-        val trace = if (arrival != null) ease(drop * 1.15f) else ease(min(1f, emerging * 1.15f))
-        if (trace <= 0f) return
+        val height = FingerprintLayout.height(place, state.counted) + wave * 0.035f
+        // The country that has just landed is the brightest of the newcomers.
+        val fresh = if (newcomer < 0 || join!!.newcomers.size == 1) 1f else exp(-max(0f, state.gathered - newcomer - 1f) / 2f)
+        val shine = if (newcomer >= 0) join!!.shine(arrival.at) * (1f - front) * min(1f, 3.5f / sqrt(join.newcomers.size.toFloat())) else 0f
         val dimmed = if (pose.focus in layout.layers.indices && index != pose.focus) 1f - 0.68f * pose.focusAmount else 1f
-        val held = if (join == null || arrival != null) 1f else 1f - 0.62f * join.hush(pose.arrival.at)
-        val settledAge = if (state.shown <= 1) 1f else index / (state.shown - 1f)
-        val age = if (was < 0) settledAge else mix(if (join!!.before <= 1) 1f else was / (join.before - 1f), settledAge, state.room)
-        // The country that has just landed is the brightest one of the stack.
-        val fresh = if (arrival == null || join!!.newcomers.size == 1) 1f else exp(-max(0f, state.gathered - place - 1f) / 2f)
-        val depthTone = 1f - state.solid * 0.34f * (1f - age)
-        val lift = if (index == pose.focus) pose.focusAmount * 0.3f else front * 0.24f * fresh
+        val hushed = if (join == null || newcomer >= 0) 1f else 1f - 0.5f * join.hush(arrival.at)
+        val age = if (state.counted <= 1f) 1f else min(1f, place / (state.counted - 1f))
         // Many crossing lines stay readable when the later, larger ones step back.
-        val pileTone = 1f + piled * (1f - front) * (if (state.counted > 1f) 0.45f * smooth(piled * 2f - 1f) - 0.8f * sqrt(age) else 0f)
-        val layerTone = depthTone * dimmed * pileTone * (if (arrival != null) 1f else held)
-        val crowd = if (arrival == null || join!!.newcomers.size < 2) 1f else mix(1f, mix((2.2f / sqrt(max(1f, state.gathered))).coerceIn(0.13f, 0.85f), 1f, fresh), front)
-        val strength = pose.presence * share * crowd * smooth(drop * 3f) * (if (arrival == null) min(1f, emerging * 3f) else 1f) *
-            // The glow begins as strong as the plain wire it replaces.
-            (if (piled > 0.5f && state.material.gloss > 0f && front <= 0f) mix(0.5f, 1f, smooth(piled * 2f - 1f)) else 1f) *
-            mix(1f, (4f / sqrt(state.counted)).coerceIn(0.45f, 1f), piled * (1f - lift.coerceIn(0f, 0.24f) / 0.24f))
+        val crossing = if (state.counted > 1f) 1.45f - 0.8f * sqrt(age) else 1f
+        val tone = dimmed * hushed * mix(mix(crossing, 1.3f, shine), 1f, front) * (1f - state.solid * 0.2f * (1f - age))
+        val lift = if (index == pose.focus) pose.focusAmount * 0.3f else front * 0.24f * fresh + 0.12f * shine
+        val many = (4f / sqrt(state.counted)).coerceIn(0.45f, 1f)
+        val waiting = if (newcomer < 0) 1f else if (join!!.newcomers.size < 2) 1f else mix((2.2f / sqrt(max(1f, state.gathered))).coerceIn(0.13f, 0.85f), 1f, fresh)
+        val strength = pose.presence * min(1f, emerging * 3f) * smooth(drop * 3f) * mix(mix(many, 1f, 0.7f * shine), waiting, front)
         val persp = PERSPECTIVE * state.solid
-        val exact = level == 0 || open > 0f || front > 0f
-        val lines = if (arrival != null && front >= 0.02f) pile.lines(index, state.pileError * pose.zoom / FRONT_SCALE) else if (piled > 0f && front <= 0f) pile.lines(index, state.pileExtent, state.pileError) else if (exact) exactIndices(index)
-            else if (moves && state.room < 0.5f) formerDetail(join!!, index, was)[level] else layer.detail[level]
+        // Newcomers fall from close to the eye onto their stack, which draws together before it goes.
+        val near = if (newcomer < 0) 1f else join!!.size(newcomer) * (1f + 0.4f * (1f - ease(drop))) * (1f - 0.1f * join.press(arrival.at))
+        val frontScale = FRONT_SCALE * state.view.radius * near
+        val lines = layout.lines(index, state.quality / max(scale * state.view.radius * pose.zoom, if (front > 0f) frontScale else 0f))
         for (c in layer.contours.indices) {
             val contour = layer.contours[c]
-            if (!contour.inArtwork && !moves && open <= 0f && front <= 0f && piled <= 0f) continue
             val vertices = lines[c]
             val n = vertices.size
             reserve(n + 1)
-            // Newcomers fall from close to the eye onto the stack, which draws together before it sinks.
-            val near = if (arrival == null) 1f else join!!.size(place) * (1f + 0.4f * (1f - ease(drop))) * (1f - 0.1f * join.press(arrival.at))
-            val frontScale = FRONT_SCALE * state.view.radius * near / layer.outline.reach
-            val offset = if (moves) 2 * (join!!.previous.layers[was].contours[c].first - contour.first) else 0
-            val fx = state.view.centreX
-            val fy = state.view.centreY
             for (i in 0 until n) {
                 val v = vertices[i]
                 val ux = layout.shape[2 * v]; val uy = layout.shape[2 * v + 1]
-                var ax = layout.art[2 * v]; var ay = layout.art[2 * v + 1]
-                if (moves) {
-                    val art = join!!.previous.art
-                    ax = mix(art[2 * v + offset], ax, state.room); ay = mix(art[2 * v + 1 + offset], ay, state.room)
-                }
-                val px = mix((ax + (ux * trueScale - ax) * open - frame.centreX) * inverse, (ux - layer.outline.middleX) * pileScale, piled)
-                val py = mix((ay + (uy * trueScale - ay) * open - frame.centreY) * inverse, (uy - layer.outline.middleY) * pileScale, piled)
-                val rx = px * state.cosYaw - py * state.sinYaw
-                val ry = px * state.sinYaw + py * state.cosYaw
-                // Seen from above the height has no effect at all: the fingerprint is the sculpture, looked at from the top.
+                val rx = (ux * state.cosYaw - uy * state.sinYaw) * scale
+                val ry = (ux * state.sinYaw + uy * state.cosYaw) * scale
+                // Seen from above the height has no effect at all.
                 val vy = ry * state.cosTilt - height * state.sinTilt
                 val vz = ry * state.sinTilt + height * state.cosTilt
-                val k = 1f / (1f - persp * vz)
-                val x3 = state.cx + rx * k * state.scale
-                val y3 = state.cy + vy * k * state.scale
-                val flat = front
-                sx[i] = x3 + (fx + (ux - layer.outline.middleX) * frontScale - x3) * flat
-                sy[i] = y3 + (fy + (uy - layer.outline.middleY) * frontScale - y3) * flat
-                wx[i] = rx; wy[i] = vy; wz[i] = vz * (1f - flat)
-                depth[i] = ry
-                val bits = layout.hidden[v].toInt()
-                val shape = max(piled, max(open, front))
-                var a = strength
-                val hidden = if (moves) mix((join!!.previous.hidden[v + offset / 2].toInt() and 1).toFloat(), (bits and 1).toFloat(), state.room) else (bits and 1).toFloat()
-                if (hidden > 0f) a *= mix(1f, shape, hidden)
-                if (bits and 2 != 0) a *= 1f - shape
-                alpha[i] = a
+                val k = state.scale / (1f - persp * vz)
+                val x3 = state.cx + rx * k
+                val y3 = state.cy + vy * k
+                sx[i] = mix(x3, state.view.centreX + ux * frontScale, front)
+                sy[i] = mix(y3, state.view.centreY + uy * frontScale, front)
+                wx[i] = rx; wy[i] = vy; wz[i] = vz * (1f - front)
+                alpha[i] = if (layout.seam[v]) 0f else strength
                 part[i] = (v - contour.first).toFloat() / contour.size
             }
-            sx[n] = sx[0]; sy[n] = sy[0]; wx[n] = wx[0]; wy[n] = wy[0]; wz[n] = wz[0]; depth[n] = depth[0]; alpha[n] = alpha[0]; part[n] = 1f
-            if (pick && (contour.inArtwork || front > 0f || piled > 0f)) remember(index, n + 1)
-            emit(state, n, side, trace, if (trace < 1f) (if (arrival != null) 0.9f else 0.6f) else 0f, layerTone, wave, lift, front * fresh, if (index == state.shown - 1) pose.sheen else -1f)
+            sx[n] = sx[0]; sy[n] = sy[0]; wx[n] = wx[0]; wy[n] = wy[0]; wz[n] = wz[0]; alpha[n] = alpha[0]; part[n] = 1f
+            if (pick) remember(index, n + 1)
+            emit(state, n, trace, if (trace < 1f) (if (newcomer >= 0) 0.9f else 0.6f) else 0f, tone, wave, lift, front * fresh + 0.5f * shine, if (index == state.shown - 1) pose.sheen else -1f)
         }
     }
 
-    /** Dark metal between a ring and the one below it, so the near side of the vessel covers what is behind it. */
-    private fun walls(state: State, index: Int, side: Int, stride: Int) {
-        val arrival = state.pose.arrival ?: return wall(state, index, index - 1, side, stride, (state.pose.count - index).coerceIn(0f, 1f))
-        val join = arrival.join
-        // Only rings that have nearly arrived can hold a wall.
-        val settled = smooth(1f - 2f * max(state.front(index), state.front(index - 1)))
-        // Between two older rings the newcomers have not split the wall yet.
-        val below = join.below(index)
-        if (join.arriving(index) < 0 && below >= 0 && settled < 1f) wall(state, index, below, side, stride, 1f - settled)
-        wall(state, index, index - 1, side, stride, settled)
-    }
-
-    private fun rim(state: State, index: Int, sample: Int): Float {
-        val now = layout.layers[index].rim[sample]
-        val join = state.pose.arrival?.join ?: return now
-        val was = join.earlier(index)
-        return if (was < 0) now else mix(join.previous.layers[was].rim[sample], now, state.room)
-    }
-
-    private fun wall(state: State, index: Int, under: Int, side: Int, stride: Int, grown: Float) {
-        if (grown <= 0f) return
-        val frame = state.frame
-        val fade = state.solid * state.pose.presence * (1f - frame.openness) * grown * grown
-        val age = index / max(1f, state.shown - 1f)
-        val h1 = fingerprintHeight(radius(state, index), frame.extent)
-        val h0 = fingerprintHeight(radius(state, under), frame.extent)
-        val dimmed = if (state.pose.focus >= 0) 1f - 0.5f * state.pose.focusAmount else 1f
-        mesh.lift()
-        for (n in 0..FingerprintLayer.RIM_SAMPLES step stride) {
-            val s = n % FingerprintLayer.RIM_SAMPLES
-            val c = RIM_COS[s]; val d = RIM_SIN[s]
-            val r0 = rim(state, under, s); val r1 = rim(state, index, s)
-            val turn = c * state.sinYaw + d * state.cosYaw
-            if (side < 0 && turn > 0.03f || side > 0 && turn < -0.03f) { mesh.lift(); continue }
-            project(state, (r0 * c - frame.centreX) / frame.extent, (r0 * d - frame.centreY) / frame.extent, h0)
-            val x0 = outX; val y0 = outY
-            project(state, (r1 * c - frame.centreX) / frame.extent, (r1 * d - frame.centreY) / frame.extent, h1)
-            val across = c * state.cosYaw - d * state.sinYaw
-            // The inside catches the light opposite to it, the outside stays in shadow; the sides pass from one to the other.
-            val inside = 0.09f + 0.21f * smooth(0.5f + 0.5f * across) * (0.35f + 0.65f * age)
-            val outside = 0.01f + 0.07f * smooth(0.5f - 0.5f * across)
-            val light = mix(inside, outside, smooth(0.5f + turn * 1.6f))
-            mesh.wall(x0, y0, outX, outY, fade * (if (side < 0) 0.55f else 0.72f), state.material.rgb(light * dimmed))
-        }
-        mesh.lift()
-    }
-
-    private fun radius(state: State, index: Int): Float {
-        val now = layout.layers[index].radius
-        val join = state.pose.arrival?.join ?: return now
-        val was = join.earlier(index)
-        return if (was < 0) now else mix(join.previous.layers[was].radius, now, state.room)
-    }
-
-    private var outX = 0f
-    private var outY = 0f
-
-    private fun project(state: State, px: Float, py: Float, height: Float) {
-        val ry = px * state.sinYaw + py * state.cosYaw
-        val k = state.scale / (1f - PERSPECTIVE * state.solid * (ry * state.sinTilt + height * state.cosTilt))
-        outX = state.cx + (px * state.cosYaw - py * state.sinYaw) * k
-        outY = state.cy + (ry * state.cosTilt - height * state.sinTilt) * k
-    }
-
-    private fun emit(state: State, n: Int, side: Int, trace: Float, glow: Float, layerTone: Float, wave: Float, lift: Float, front: Float, sheen: Float) {
+    private fun emit(state: State, n: Int, trace: Float, glow: Float, layerTone: Float, wave: Float, lift: Float, front: Float, sheen: Float) {
         val material = state.material
         val view = state.view
-        val width = state.width * (1f + 0.55f * front) * (1f - 0.35f * state.pose.pile * (1f - front))
+        val width = state.width * (1f + 0.55f * front) * (1f - 0.35f * (1f - front))
         // Bends finer than the wire itself would fold its edges over each other.
         val step = max(1f, width) * 0.8f
         var lastX = 0f
@@ -347,16 +212,8 @@ internal class FingerprintRenderer(val layout: FingerprintLayout) {
         var started = false
         mesh.lift()
         for (i in 0..n) {
-            // Slightly past the end, so a closed ring overlaps its own start.
+            // Slightly past the end, so a closed line overlaps its own start.
             if (part[i] > trace + 1e-4f && !(i == n && trace >= 1f)) { mesh.lift(); break }
-            val near = depth[i]
-            if (side != 0 && (if (side < 0) near > 0f else near <= 0f)) {
-                // Keep one point of the other half, so the halves meet without a gap.
-                val previous = if (i > 0) depth[i - 1] else depth[max(0, n - 1)]
-                val next = if (i < n) depth[i + 1] else depth[min(1, n)]
-                val joins = if (side < 0) previous <= 0f || next <= 0f else previous > 0f || next > 0f
-                if (!joins) { mesh.lift(); started = false; continue }
-            }
             if (started && i < n && hypot(sx[i] - lastX, sy[i] - lastY) < step) continue
             var ahead = if (i < n) i + 1 else 1
             while (ahead < n && hypot(sx[ahead] - sx[i], sy[ahead] - sy[i]) < step) ahead++
@@ -375,9 +232,7 @@ internal class FingerprintRenderer(val layout: FingerprintLayout) {
             val gleam = across * across * sqrt(sqrt(across))
             val toLight = ((sx[i] - view.centreX) * LIGHT_X + (sy[i] - view.centreY) * LIGHT_Y) / view.radius
             val lit = 0.5f + 0.5f * (toLight * 1.7f / (1f + abs(toLight * 1.7f)))
-            // Outside of the near wall turns away from the light.
-            val wall = 1f - 0.24f * state.solid * (1f - front) * smooth((near + 0.12f) * 3f)
-            var tone = (material.ambient + material.gloss * gleam * (0.5f + 0.5f * lit)) * layerTone * wall + lift
+            var tone = (material.ambient + material.gloss * gleam * (0.5f + 0.5f * lit)) * layerTone + lift
             tone += wave * 0.5f
             val tip = (trace - part[i])
             if (glow > 0f && trace < 1f && tip >= 0f) tone += glow * exp(-tip * 22f)
@@ -386,7 +241,7 @@ internal class FingerprintRenderer(val layout: FingerprintLayout) {
                 tone += 0.8f * exp(-apart * apart * 500f) * min(1f, min(sheen, 1f - sheen) * 8f)
             }
             // Dark metal is thin air on a dark page: fade it as well as darkening it.
-            val opacity = alpha[i] * (if (material.gloss == 0f) 0.55f + 0.45f * layerTone * wall else 1f)
+            val opacity = alpha[i] * (if (material.gloss == 0f) 0.55f + 0.45f * layerTone else 1f)
             mesh.point(sx[i], sy[i], sx[ahead] - backX, sy[ahead] - backY, width * (1f + 0.35f * min(1f, wave)),
                 opacity, material.rgb(tone.coerceIn(0f, 1f)))
         }
@@ -395,27 +250,10 @@ internal class FingerprintRenderer(val layout: FingerprintLayout) {
 
     private fun smooth(t: Float): Float { val x = t.coerceIn(0f, 1f); return x * x * (3 - 2 * x) }
 
-    private fun exactIndices(index: Int): Array<IntArray> = identity[index] ?: layout.layers[index].contours
-        .map { c -> IntArray(c.size) { c.first + it } }.toTypedArray().also { identity[index] = it }
-
-    private var formerJoin: FingerprintJoin? = null
-    private var former = emptyArray<Array<Array<IntArray>>?>()
-
-    /** The simplified lines of the former piece, as vertices of this one, so that a reveal starts without a jump. */
-    private fun formerDetail(join: FingerprintJoin, index: Int, was: Int): Array<Array<IntArray>> {
-        if (formerJoin !== join) { formerJoin = join; former = arrayOfNulls(layout.size) }
-        return former[index] ?: join.previous.layers[was].let { old ->
-            Array(old.detail.size) { level -> Array(old.contours.size) { c ->
-                val shift = layout.layers[index].contours[c].first - old.contours[c].first
-                old.detail[level][c].let { v -> IntArray(v.size) { v[it] + shift } }
-            } }
-        }.also { former[index] = it }
-    }
-
     private fun reserve(n: Int) {
         if (sx.size >= n) return
         val size = max(n, sx.size * 2)
-        sx = FloatArray(size); sy = FloatArray(size); depth = FloatArray(size); wx = FloatArray(size)
+        sx = FloatArray(size); sy = FloatArray(size); wx = FloatArray(size)
         wy = FloatArray(size); wz = FloatArray(size); alpha = FloatArray(size); part = FloatArray(size)
     }
 
@@ -432,11 +270,8 @@ internal class FingerprintRenderer(val layout: FingerprintLayout) {
 
     companion object {
         const val REST_QUALITY = 0.16f
-        const val MOVING_QUALITY = 0.5f
+        const val MOVING_QUALITY = 0.8f
         const val ECONOMY_QUALITY = 1.1f
-        private val RIM_COS = FloatArray(FingerprintLayer.RIM_SAMPLES) { cos(rimAngle(it)).toFloat() }
-        private val RIM_SIN = FloatArray(FingerprintLayer.RIM_SAMPLES) { sin(rimAngle(it)).toFloat() }
-        private fun rimAngle(sample: Int) = FingerprintGeometry.angle(sample * FingerprintGeometry.SAMPLES / FingerprintLayer.RIM_SAMPLES)
         private val LIGHT_X = cos(-0.9076f)
         private val LIGHT_Y = sin(-0.9076f)
     }
@@ -477,12 +312,6 @@ private class WireMesh {
         val rim = max(width, 1f) / 2 + 0.5f
         val a = (opacity * min(width, 1f) * 255f).toInt().coerceIn(0, 255)
         row(x - nx * rim, y - ny * rim, x - nx * core, y - ny * core, x + nx * core, y + ny * core, x + nx * rim, y + ny * rim, rgb, (a shl 24) or rgb)
-    }
-
-    /** One rib of a filled band from the lower ring to the upper one. */
-    fun wall(x0: Float, y0: Float, x1: Float, y1: Float, opacity: Float, rgb: Int) {
-        val colour = ((opacity * 255f).toInt().coerceIn(0, 255) shl 24) or rgb
-        row(x0, y0, x0, y0, x1, y1, x1, y1, colour, colour)
     }
 
     private fun row(x0: Float, y0: Float, x1: Float, y1: Float, x2: Float, y2: Float, x3: Float, y3: Float, rimColour: Int, solid: Int) {

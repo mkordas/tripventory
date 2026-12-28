@@ -67,7 +67,7 @@ import kotlin.coroutines.coroutineContext
 import kotlin.math.abs
 import kotlin.math.min
 
-/** Share of the shorter side that the radius takes; the rest is air, and room for a tilted rim. */
+/** Share of the shorter side that the radius takes; the rest is air, and room for a tilted stack. */
 internal const val FINGERPRINT_FILL = 0.455f
 
 internal fun fingerprintViewport(size: Size, density: Float) =
@@ -140,7 +140,7 @@ internal fun fingerprintStill(layout: FingerprintLayout, pose: FingerprintPose, 
 internal fun DrawScope.drawFingerprint(renderer: FingerprintRenderer, pose: FingerprintPose, view: FingerprintViewport, quality: Float, pick: Boolean = false) =
     drawIntoCanvas { renderer.draw(it, pose, view, quality = quality, pick = pick) }
 
-/** The piece in the hand: drag, flick, pinch, wheel, double tap, tap on a ring, and the same from a keyboard. */
+/** The piece in the hand: drag, flick, pinch, wheel, double tap, tap on a line, and the same from a keyboard. */
 @Composable
 internal fun FingerprintCanvas(
     layout: FingerprintLayout,
