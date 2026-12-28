@@ -1,0 +1,20 @@
+{
+  "pr": 1173,
+  "head": "ecefc818b56be548d5aadcfe8ecc50583e4805ba",
+  "revision": "ecefc818b56be548d5aadcfe8ecc50583e4805ba",
+  "spec": "airport-card-phone, airport-card-wide, airport-score-phone, airport-score-wide",
+  "views": [
+    "airport-card-phone",
+    "airport-card-wide",
+    "airport-score-phone",
+    "airport-score-wide"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "airport-card-wide": "desktop",
+    "airport-card-phone": "mobile",
+    "airport-score-wide": "desktop",
+    "airport-score-phone": "mobile"
+  },
+  "key": "af48a219a63f7792"
+}
