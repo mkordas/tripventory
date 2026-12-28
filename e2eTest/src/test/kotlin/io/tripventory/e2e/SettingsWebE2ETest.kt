@@ -67,7 +67,10 @@ class SettingsWebE2ETest : WebE2ESupport() {
     @Tag("mobile")
     fun `settings opens from the gear as full screen, navigates to privacy, and returns to origin`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/overview")
-        page.locator("#navigation-options").clickCompose()
+        // The empty account replaces the loading header with the inset first-atlas
+        // header. Wait for the real entry and click its painted gear only once.
+        page.locator("#first-atlas-skip").waitFor()
+        page.locator("#navigation-options").clickPaintedControl("main-scroll-list")
         page.waitForCondition { page.url().endsWith("#/settings") }
 
         assertThat(page.locator("#settings-screen")).isVisible()
@@ -80,7 +83,7 @@ class SettingsWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#settings-group-danger-zone")).isVisible()
         captureEvidence("settings-phone")
 
-        page.locator("#settings-group-privacy").clickCompose()
+        page.locator("#settings-group-privacy").clickPaintedControl("settings-group-list")
         page.waitForCondition { page.url().endsWith("#/settings/privacy") }
         val privacy = page.locator("#privacy-settings-section")
         assertThat(privacy).isVisible()
