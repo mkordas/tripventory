@@ -9,6 +9,16 @@ import org.junit.jupiter.api.Test
 
 class OverviewFailureDiagnosticsTest {
     @Test
+    fun `only ordinary Tripventory CI has the temporary Overview allowance`() {
+        assertEquals(60.0, overviewP95Limit("true", "Tripventory CI", false))
+        assertEquals(50.0, overviewP95Limit("true", "Tripventory CI", true))
+        assertEquals(50.0, overviewP95Limit("true", "Continuous performance comparison", false))
+        assertEquals(50.0, overviewP95Limit(null, "Tripventory CI", false))
+        assertEquals(50.0, overviewP95Limit("true", null, false))
+        assertEquals(50.0, overviewP95Limit(null, null, false))
+    }
+
+    @Test
     fun `only an ordinary miss runs diagnostics and every path retains original assertion`() {
         val cases = listOf(true to false, true to true, false to true, false to false)
         for ((withinBudget, paired) in cases) {
