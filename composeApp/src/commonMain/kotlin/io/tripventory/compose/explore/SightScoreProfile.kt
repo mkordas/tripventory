@@ -1,6 +1,7 @@
 package io.tripventory.compose.explore
 
 import io.tripventory.compose.UiTextWorld
+import io.tripventory.compose.UiTextAviation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -47,6 +48,23 @@ internal fun SightScoreDimension.labelKey(): String = when (this) {
     SightScoreDimension.EXPERIENCE -> UiTextWorld.SIGHT_SCORE_EXPERIENCE
 }
 
+/** Airports reuse the five stored criteria, but two of them mean something else (TV-1033). */
+internal fun SightScoreDimension.airportLabelKey(): String = when (this) {
+    SightScoreDimension.SIGNIFICANCE -> UiTextAviation.AIRPORT_SCORE_DISCOVER
+    SightScoreDimension.EXPERIENCE -> UiTextAviation.AIRPORT_SCORE_COMFORT
+    else -> labelKey()
+}
+
+internal fun SightScoreDimension.airportHelpKey(): String = when (this) {
+    SightScoreDimension.SIGNIFICANCE -> UiTextAviation.AIRPORT_SCORE_DISCOVER_HELP
+    SightScoreDimension.EXPERIENCE -> UiTextAviation.AIRPORT_SCORE_COMFORT_HELP
+    else -> helpKey()
+}
+
+/** Airport totals are published to two decimals (half-up), e.g. 9.45. */
+internal fun SightScore.airportTotal(strings: UiStrings): String =
+    strings.decimal(((totalTenThousandths + 50) / 100) / 100.0, 2)
+
 private fun SightScoreDimension.helpKey(): String = when (this) {
     SightScoreDimension.WOW -> UiTextWorld.SIGHT_SCORE_WOW_HELP
     SightScoreDimension.UNIQUENESS -> UiTextWorld.SIGHT_SCORE_UNIQUE_HELP
@@ -61,10 +79,10 @@ internal fun SightScore.display(strings: UiStrings, dimension: SightScoreDimensi
     strings.decimal(displayedTenths(dimension) / 10.0, 1)
 
 @Composable
-internal fun SightScoreBadge(score: SightScore, dimension: SightScoreDimension? = null) {
+internal fun SightScoreBadge(score: SightScore, dimension: SightScoreDimension? = null, airport: Boolean = false) {
     val strings = LocalUiStrings.current
     Surface(color = MaterialTheme.colorScheme.secondaryContainer, shape = RoundedCornerShape(12.dp)) {
-        Text(score.display(strings, dimension), modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+        Text(if (airport && dimension == null) score.airportTotal(strings) else score.display(strings, dimension), modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
             color = MaterialTheme.colorScheme.onSecondaryContainer,
             style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
     }
@@ -79,6 +97,7 @@ internal fun SightScoreProfile(
     personalInterests: Set<io.tripventory.shared.experience.TravelerInterestPreset> = emptySet(),
     preferredCurrency: String? = null,
     onTogglePersonalInterest: ((io.tripventory.shared.experience.TravelerInterestPreset) -> Unit)? = null,
+    airport: Boolean = false,
 ) {
     val strings = LocalUiStrings.current
     var explanation by remember(score) { mutableStateOf(false) }
@@ -87,9 +106,9 @@ internal fun SightScoreProfile(
         if (showSummary) Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Text(heading ?: strings.text(UiTextWorld.SIGHT_SCORE_TITLE), modifier = Modifier.weight(1f),
                 style = MaterialTheme.typography.titleMedium)
-            Box(Modifier.testTag("sight-score-ranked-total")) { SightScoreBadge(score) }
+            Box(Modifier.testTag("sight-score-ranked-total")) { SightScoreBadge(score, airport = airport) }
         }
-        if (onTogglePersonalInterest != null) {
+        if (!airport && onTogglePersonalInterest != null) {
             Row(
                 Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
@@ -122,8 +141,9 @@ internal fun SightScoreProfile(
             val effectiveWidth = maxWidth.value / LocalDensity.current.fontScale.coerceAtLeast(1f)
             val wide = effectiveWidth >= 504f
             val accents = scoreAxisAccents()
+            // Intrinsic and realistic-visit summaries describe attractions, not airports.
             val summary: @Composable () -> Unit = {
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                if (!airport) Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     ExperienceScorePair(score)
                     if (score.hasMaterialRealityGap) {
                         Text(
@@ -153,7 +173,7 @@ internal fun SightScoreProfile(
                                 Text((dimension.ordinal + 1).toString(), style = MaterialTheme.typography.labelSmall,
                                     fontWeight = FontWeight.Bold)
                             }
-                            Text(strings.text(dimension.labelKey()), modifier = Modifier.weight(1f),
+                            Text(strings.text(if (airport) dimension.airportLabelKey() else dimension.labelKey()), modifier = Modifier.weight(1f),
                                 style = MaterialTheme.typography.labelLarge)
                             Text(score.display(strings, dimension), style = MaterialTheme.typography.labelLarge.copy(fontFeatureSettings = "tnum"),
                                 fontWeight = FontWeight.Bold)
@@ -203,7 +223,9 @@ internal fun SightScoreProfile(
         }
         if (explanation) {
             SightScoreDimension.entries.forEach { dimension ->
-                Text("${strings.text(dimension.labelKey())} · ${dimension.weight}% — ${strings.text(dimension.helpKey())}",
+                val label = strings.text(if (airport) dimension.airportLabelKey() else dimension.labelKey())
+                val help = strings.text(if (airport) dimension.airportHelpKey() else dimension.helpKey())
+                Text("$label · ${dimension.weight}% — $help",
                     style = MaterialTheme.typography.bodySmall)
             }
             score.explanationFor(strings.language.code)?.let { copy ->

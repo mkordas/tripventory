@@ -2,19 +2,22 @@ package io.tripventory.shared.offline.airports
 
 import io.tripventory.shared.api.AirportSnapshotDto
 import io.tripventory.shared.api.AirportSnapshotEntryDto
+import io.tripventory.shared.api.PublishedSightScore
+import kotlinx.serialization.json.Json
 
 /**
  * Compact, deterministic text form of the airport snapshot used for local storage (a few hundred KB for ~9k airports).
  *
- * Line 1: `TVAP4<TAB>version<TAB>count`; then one tab-separated line per airport. `\N` is null, `\\`, `\t`, `\n` and `\r`
- * escape the separators inside text. TVAP3 (16 columns, no elevation), TVAP2 (12 columns, no rarity v2) and TVAP1 (10 columns, no passenger figures) copies are still readable. TVAP4 appends `elevationMeters`. [decode] is strict and returns null for anything malformed, so a damaged copy is never half-used.
+ * Line 1: `TVAP5<TAB>version<TAB>count`; then one tab-separated line per airport. `\N` is null, `\\`, `\t`, `\n` and `\r`
+ * escape the separators inside text. TVAP4 (17 columns, no score), TVAP3 (16 columns, no elevation), TVAP2 (12 columns, no rarity v2) and TVAP1 (10 columns, no passenger figures) copies are still readable. TVAP4 appends `elevationMeters`, TVAP5 the published score as JSON. [decode] is strict and returns null for anything malformed, so a damaged copy is never half-used.
  */
 object AirportSnapshotCodec {
-    private const val MAGIC = "TVAP4"
+    private const val MAGIC = "TVAP5"
+    private const val TVAP4 = "TVAP4"
     private const val TVAP3 = "TVAP3"
     private const val TVAP2 = "TVAP2"
     private const val TVAP1 = "TVAP1"
-    private val FIELD_COUNTS = mapOf(MAGIC to 17, TVAP3 to 16, TVAP2 to 12, TVAP1 to 10)
+    private val FIELD_COUNTS = mapOf(MAGIC to 18, TVAP4 to 17, TVAP3 to 16, TVAP2 to 12, TVAP1 to 10)
 
     fun encode(snapshot: AirportSnapshotDto): String = buildString {
         append(MAGIC).append('\t').append(escape(snapshot.version)).append('\t').append(snapshot.airports.size).append('\n')
@@ -24,7 +27,8 @@ object AirportSnapshotCodec {
                 a.latitude?.toString(), a.longitude?.toString(), a.timeZoneId, a.lifecycleStatus,
                 a.annualPassengers?.toString(), a.passengersYear?.toString(),
                 a.rarityTier, if (a.isVaulted) "1" else "0", a.aviationTraits.joinToString(","), a.rarityExplanation,
-                a.elevationMeters?.toString()
+                a.elevationMeters?.toString(),
+                a.score?.let { Json.encodeToString(PublishedSightScore.serializer(), it) }
             ).joinTo(this, "\t") { it?.let(::escape) ?: NULL }
             append('\n')
         }
@@ -67,9 +71,18 @@ object AirportSnapshotCodec {
             isVaulted = when (f.getOrNull(13)) { null, "0" -> false; "1" -> true; else -> return null },
             aviationTraits = f.getOrNull(14)?.split(',')?.filter { it.isNotEmpty() } ?: emptyList(),
             rarityExplanation = f.getOrNull(15),
-            elevationMeters = f.getOrNull(16)?.let { it.toIntOrNull() ?: return null }
+            elevationMeters = f.getOrNull(16)?.let { it.toIntOrNull() ?: return null },
+            score = f.getOrNull(17)?.let { decodeScore(it) ?: return null }
         )
     }
+
+    private fun decodeScore(value: String): PublishedSightScore? =
+        // Serialization and the DTO's own `require` checks both report an IllegalArgumentException.
+        try {
+            Json.decodeFromString(PublishedSightScore.serializer(), value)
+        } catch (_: IllegalArgumentException) {
+            null
+        }
 
     private const val NULL = "\\N"
 

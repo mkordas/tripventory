@@ -52,3 +52,9 @@ Each entry also carries the server-computed `AirportRarityV2` result: `rarityTie
 Local copies are stored as `TVAP3` (16 columns: the 12 of `TVAP2`, then tier, `1`/`0` vaulted flag, comma-joined traits, explanation). `TVAP2` and `TVAP1` copies stay readable with default rarity fields. The v1 `AirportRarity` enum is unchanged; the UI reads the v2 fields (TV-222) and falls back to v1 for older copies.
 
 **Limit:** the hub cap uses proximity only; the same-landmass exemption (e.g. islands near a hub) needs a landmass dataset and is not applied yet.
+
+## Published scores and TVAP5 (TV-1097)
+
+Each entry carries nullable `score` (`PublishedSightScore`, the shape attraction cards use): the five criteria, competition rank, ordinal, rated-airport count, review date, methodology and cached public explanations with attribution. `null` or absent means not rated; no zero is ever sent for a missing score. Old clients ignore the field. Airport axes are WOW, Unique, Discover (stored in `significance`), Vibe and Comfort (stored in `experience`). The server reads all scores from `current_airport_score` in one query, and they are part of the version digest.
+
+Local copies are stored as `TVAP5`: `TVAP4` plus one column holding the score as JSON. Older copies stay readable without scores.

@@ -1,6 +1,7 @@
 package io.tripventory.geography.application
 
 import io.tripventory.geography.domain.Airport
+import io.tripventory.shared.api.PublishedSightScore
 import io.tripventory.shared.domain.RarityTier
 import io.tripventory.shared.offline.airports.AirportRarityAssessment
 import io.tripventory.shared.offline.airports.AirportRarityInputs
@@ -8,16 +9,22 @@ import io.tripventory.shared.offline.airports.AirportRarityV2
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
 import java.security.MessageDigest
+import java.util.UUID
 
 /** All airports usable as flight endpoints, with a content-derived [version] so clients can skip an unchanged download. */
-data class AirportSnapshot(val version: String, val airports: List<Airport>)
+data class AirportSnapshot(
+    val version: String,
+    val airports: List<Airport>,
+    val scores: Map<UUID, PublishedSightScore> = emptyMap()
+)
 
 @Service
 class AirportSnapshotService(
     private val catalog: AirportCatalog,
     /** How long a built snapshot is reused; 0 disables the cache. Imports and passenger reconciles invalidate it at once. */
     @org.springframework.beans.factory.annotation.Value("\${tripventory.airports.snapshot-cache-seconds:60}")
-    private val cacheSeconds: Long = 0
+    private val cacheSeconds: Long = 0,
+    private val airportScores: AirportScores = AirportScores { emptyMap() }
 ) {
     private data class Cached(val snapshot: AirportSnapshot, val builtAtNanos: Long)
 
@@ -36,7 +43,8 @@ class AirportSnapshotService(
         val airports = catalog.listIataAirports()
             .filter { !it.iataCode.isNullOrBlank() }
             .sortedWith(compareBy({ it.iataCode }, { it.geoEntityId }))
-        return AirportSnapshot(versionOf(airports), airports).also { cached = Cached(it, now) }
+        val scores = airportScores.published()
+        return AirportSnapshot(versionOf(airports, scores), airports, scores).also { cached = Cached(it, now) }
     }
 
     /** The IATA airports with these IDs, looked up by ID instead of building the full snapshot (`O(touched)`). */
@@ -62,7 +70,7 @@ class AirportSnapshotService(
         )
 
         /** First 16 hex characters of SHA-256 over every snapshot field, so any change to a listed airport changes the version. */
-        fun versionOf(airports: List<Airport>): String {
+        fun versionOf(airports: List<Airport>, scores: Map<UUID, PublishedSightScore> = emptyMap()): String {
             val digest = MessageDigest.getInstance("SHA-256")
             airports.forEach { airport ->
                 listOf(
@@ -71,7 +79,8 @@ class AirportSnapshotService(
                     airport.annualPassengers, airport.passengersYear,
                     airport.annualEnplanements, airport.enplanementsYear, airport.enplanementsSource,
                     airport.scheduledService, airport.elevationMeters, airport.shortestCommercialRunwayMeters, airport.unusualSurfaceCode,
-                    airport.within150kmMajorHub, airport.specialApproachCode, airport.vaultedHistoricTier
+                    airport.within150kmMajorHub, airport.specialApproachCode, airport.vaultedHistoricTier,
+                    scores[airport.geoEntityId]?.toString()
                 ).forEach { field ->
                     // null and "" must differ, and length-prefixing keeps field boundaries unambiguous.
                     val encoded = field?.toString()?.let { "=${it.length}:$it" } ?: "~"

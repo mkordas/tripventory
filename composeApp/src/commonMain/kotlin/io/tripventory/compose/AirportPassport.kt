@@ -57,6 +57,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import io.tripventory.compose.explore.SightScoreProfile
 import io.tripventory.shared.api.AirportKnowledgeDto
 import io.tripventory.shared.api.AirportProfileDto
 import io.tripventory.shared.api.AirportSnapshotEntryDto
@@ -190,6 +191,7 @@ internal fun AirportPassport(
                         }
                         Column(Modifier.weight(0.4f).testTag("airport-passport-right"), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                             AirportPassportStrip(profile, weather, hasClock)
+                            AirportPassportScore(data?.airport)
                             if (hasVisits) AirportPassportKnowledge(knowledgeGroups, onOpenUrl, resetKey = knowledge)
                             if (profile.flightBoard == null) connections()
                         }
@@ -197,6 +199,7 @@ internal fun AirportPassport(
                 } else {
                     Column(Modifier.fillMaxWidth().testTag("airport-passport-left"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         identity()
+                        AirportPassportScore(data?.airport)
                         AirportPassportKnowledge(knowledgeGroups, onOpenUrl, resetKey = knowledge)
                         AirportPassportStrip(profile, weather, hasClock)
                     }
@@ -216,6 +219,43 @@ internal fun AirportPassport(
                 }
                 if (!wide && profile.flightBoard == null) connections()
             }
+        }
+    }
+}
+
+/** Slot 3. Without a catalogue row the score is unknown, so nothing is claimed either way. */
+@Composable
+private fun AirportPassportScore(airport: AirportSnapshotEntryDto?) {
+    if (airport == null) return
+    val strings = LocalUiStrings.current
+    val published = airport.score
+    if (published == null) {
+        // One line that still says what is not rated.
+        Text(
+            strings.text(UiTextAviation.AIRPORT_SCORE_TITLE) + " · " + strings.text(UiTextAviation.AIRPORT_SCORE_UNRATED),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.testTag("airport-passport-unrated")
+        )
+        return
+    }
+    Surface(
+        modifier = Modifier.fillMaxWidth().testTag("airport-passport-score"),
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surfaceContainerLow
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(strings.text(UiTextAviation.AIRPORT_SCORE_TITLE), style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.SemiBold)
+            SightScoreProfile(
+                score = published.score,
+                heading = strings.text(
+                    UiTextAviation.AIRPORT_SCORE_RANK,
+                    strings.integer(published.rank.toLong()),
+                    strings.integer(published.rankedCount.toLong())
+                ),
+                airport = true
+            )
         }
     }
 }

@@ -2572,6 +2572,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
                 kotlin.math.abs(headerBounds.y - stripBounds.y) <= 2 &&
                 detailsBounds.y >= maxOf(leftBounds.y + leftBounds.height, rightBounds.y + rightBounds.height) - 1
         }
+        assertThat(page.locator("#airport-passport-unrated")).containsText("Not rated yet")
         captureEvidence("airport-card-wide")
         if (evidenceRequested("airport-weather-wide")) {
             revealBelow(strip)

@@ -75,6 +75,7 @@ import io.tripventory.compose.rememberAirportPassport
 import io.tripventory.compose.cancellableRunCatching
 import io.tripventory.compose.TravelDataApi
 import io.tripventory.compose.UiText
+import io.tripventory.compose.UiTextAviation
 import io.tripventory.compose.UiTextEntity
 import io.tripventory.compose.UiTextVisitEdit
 import io.tripventory.compose.VisitEditSheet
@@ -470,13 +471,17 @@ internal fun EntityDetailPage(
                                                 ) {
                                                     Text(card.name, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, modifier = Modifier.testTag("entity-name"))
                                                     card.publishedScore?.let { published ->
+                                                        val total = if (card.entityType == "AIRPORT") published.score.airportTotal(strings)
+                                                            else published.score.display(strings)
+                                                        val scoreTitle = strings.text(if (card.entityType == "AIRPORT")
+                                                            UiTextAviation.AIRPORT_SCORE_TITLE else UiTextWorld.SIGHT_SCORE_TITLE)
                                                         Text(
-                                                            published.score.display(strings),
+                                                            total,
                                                             style = MaterialTheme.typography.headlineMedium,
                                                             fontWeight = FontWeight.Bold,
                                                             color = MaterialTheme.colorScheme.primary,
                                                             modifier = Modifier.testTag("entity-hero-score").semantics {
-                                                                contentDescription = strings.text(UiTextWorld.SIGHT_SCORE_TITLE) + " " + published.score.display(strings)
+                                                                contentDescription = "$scoreTitle $total"
                                                             },
                                                         )
                                                     }
@@ -702,7 +707,7 @@ internal fun EntityDetailPage(
                     PlaceExperienceCard(
                         guide,
                         modifier = Modifier.bringIntoViewRequester(experiencePosition),
-                        score = card.publishedScore?.score,
+                        score = card.publishedScore?.score?.takeUnless { card.entityType == "AIRPORT" },
                         currentMonth = today.monthNumber,
                         exploreStore = exploreStore,
                         onOpenEntity = onOpenEntity,
@@ -750,22 +755,24 @@ internal fun EntityDetailPage(
                     )
                 }
                 card.publishedScore?.let { published ->
+                    val airportScore = card.entityType == "AIRPORT"
                     val unrankedTotal: (@Composable () -> Unit)? = if (published.officialRank) null else {
                         {
                             Box(Modifier.testTag("sight-score-unranked-total")) { SightScoreBadge(published.score) }
                         }
                     }
-                    EntitySection(strings.text(UiTextWorld.SIGHT_SCORE_TITLE), trailing = unrankedTotal) {
+                    EntitySection(strings.text(if (airportScore) UiTextAviation.AIRPORT_SCORE_TITLE else UiTextWorld.SIGHT_SCORE_TITLE), trailing = unrankedTotal) {
                         val detailInterests = exploreStore?.personalInterests?.collectAsState()?.value.orEmpty()
                         val detailCurrency = exploreStore?.personalConstraints?.collectAsState()?.value?.admissionCurrency
                         SightScoreProfile(
                             score = published.score,
                             showSummary = published.officialRank,
                             heading = if (published.officialRank) strings.text(
-                                UiTextWorld.SIGHT_SCORE_RANK,
+                                if (airportScore) UiTextAviation.AIRPORT_SCORE_RANK else UiTextWorld.SIGHT_SCORE_RANK,
                                 strings.integer(published.rank.toLong()),
                                 strings.integer(published.rankedCount.toLong()),
                             ) else null,
+                            airport = airportScore,
                             personalInterests = detailInterests,
                             preferredCurrency = detailCurrency,
                             onTogglePersonalInterest = if (exploreStore != null) { preset ->

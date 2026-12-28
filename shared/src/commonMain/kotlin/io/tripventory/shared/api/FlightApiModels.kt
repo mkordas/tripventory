@@ -44,7 +44,9 @@ data class AirportSnapshotEntryDto(
     /** `AirportRarityExplanation` name. */
     val rarityExplanation: String? = null,
     /** Field elevation in metres above sea level (TVAP4); null when unknown (Tier E). */
-    val elevationMeters: Int? = null
+    val elevationMeters: Int? = null,
+    /** Published editorial airport score (TVAP5); null means not rated. */
+    val score: PublishedSightScore? = null
 )
 
 /** Local airport time; [utcOffset] is only sent when the local time is ambiguous because of a clock change. */

@@ -1,5 +1,6 @@
 package io.tripventory.geography.api
 
+import io.tripventory.shared.api.PublishedSightScore
 import io.tripventory.geography.application.AirportCatalogService
 import io.tripventory.geography.application.AirportIntelligenceService
 import io.tripventory.geography.application.AirportSnapshot
@@ -98,7 +99,8 @@ data class AirportSnapshotEntryResponse(
     val isVaulted: Boolean,
     val aviationTraits: List<String>,
     val rarityExplanation: String,
-    val elevationMeters: Int? = null
+    val elevationMeters: Int? = null,
+    val score: PublishedSightScore? = null
 )
 
 private fun AirportSnapshot.toResponse() = AirportSnapshotResponse(
@@ -109,7 +111,7 @@ private fun AirportSnapshot.toResponse() = AirportSnapshotResponse(
             it.geoEntityId, requireNotNull(it.iataCode), it.icaoCode, it.name, it.cityName, it.countryName,
             it.latitude, it.longitude, it.timeZoneId, it.lifecycleStatus, it.annualPassengers, it.passengersYear,
             rarity.tier?.name, rarity.isVaulted, rarity.traits.map { t -> t.name }.sorted(), rarity.explanationCode.name,
-            it.elevationMeters
+            it.elevationMeters, scores[it.geoEntityId]
         )
     }
 )
