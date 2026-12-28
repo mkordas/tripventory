@@ -15,6 +15,7 @@ import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.clearSkikoComposeImplementation
 import androidx.compose.ui.platform.registerSkikoComposeImplementation
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -46,7 +47,9 @@ class AppPrimaryNavigationLayoutJvmTest {
 
     @Test
     fun ordinaryPhoneKeepsOneRowWithFiveDestinations() = runBlocking {
-        verify(390, 844, "en", 1f, rail = false)
+        for (language in listOf("de", "en", "es", "fr", "it", "pl", "pt")) {
+            verify(390, 844, language, 1f, rail = false)
+        }
     }
 
     private suspend fun verify(width: Int, height: Int, language: String, fontScale: Float, rail: Boolean) {
@@ -91,6 +94,7 @@ class AppPrimaryNavigationLayoutJvmTest {
                     b.top >= dock.top - 1f && b.bottom <= dock.bottom + 1f,
                     "Unavailable navigation action: ${target.config} $b in $dock")
                 assertNotNull(target.config.getOrNull(SemanticsActions.OnClick))
+                assertEquals(Role.Tab, target.config.getOrNull(SemanticsProperties.Role))
             }
             fun readable(target: SemanticsNode, text: String) {
                 val leaf = target.subtree().single {
@@ -103,7 +107,7 @@ class AppPrimaryNavigationLayoutJvmTest {
                 assertTrue(leaf.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(layouts) == true)
                 val layout = layouts.single()
                 assertTrue(!layout.hasVisualOverflow && layout.lineCount == 1 && !layout.isLineEllipsized(0),
-                    "Broken navigation label $text: ${layout.size} ${layout.lineCount}")
+                    "Broken navigation label $text at ${width}px/$language/$fontScale: ${layout.size} lines=${layout.lineCount}, overflow=${layout.hasVisualOverflow}, ellipsis=${layout.isLineEllipsized(0)}")
             }
             fun tap(target: SemanticsNode) {
                 scene.sendPointerEvent(PointerEventType.Press, target.boundsInRoot.center, type = PointerType.Touch)
@@ -113,7 +117,8 @@ class AppPrimaryNavigationLayoutJvmTest {
             }
             val initialRows = AppDestination.entries.map { node("navigation-${it.name.lowercase()}").boundsInRoot.top }.distinct()
             if (!rail && fontScale == 1f) assertEquals(1, initialRows.size)
-            if (!rail && fontScale == 2f) assertTrue(initialRows.size in 2..3)
+            if (!rail && fontScale == 2f) assertTrue(initialRows.size in 2..3,
+                "Unexpected navigation rows ${initialRows.size}: $language, ${width}px, font scale $fontScale")
             if (rail && fontScale == 2f) assertTrue(node(region).boundsInRoot.width > 96f)
             for (destination in AppDestination.entries) {
                 val tag = "navigation-${destination.name.lowercase()}"
