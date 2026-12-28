@@ -583,7 +583,9 @@ fun App(
     val overviewRefreshKey = listOf(state.savedFlights, pendingMutations, overviewVisitRevision)
     val overviewSights = rememberOverviewSights(
         api = activeTravelDataApi, readCache = readCache, languageTag = activeLanguageTag,
-        accountNamespace = accountNamespace, refreshKey = overviewRefreshKey, enabled = showingOverview
+        // Flight history arrives independently on startup. It must not restart the visit catalogue request.
+        accountNamespace = accountNamespace, refreshKey = pendingMutations to overviewVisitRevision,
+        enabled = showingOverview
     )
     val rarestFinds = rememberRarestFinds(
         api = activeTravelDataApi, readCache = readCache, accountNamespace = accountNamespace,
