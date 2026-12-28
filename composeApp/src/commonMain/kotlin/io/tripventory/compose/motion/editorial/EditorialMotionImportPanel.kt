@@ -21,6 +21,9 @@ import io.tripventory.compose.rememberSaveTextFile
 import io.tripventory.shared.domain.motion.MotionLimits
 import kotlinx.coroutines.launch
 
+/** Browser clipboard reads are asynchronous and require an explicit user gesture. */
+internal expect suspend fun readEditorialPaste(maxChars: Int, nativeRead: () -> String): String
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun EditorialMotionImportPanel(controller: EditorialMotionStudioController) {
@@ -64,8 +67,18 @@ internal fun EditorialMotionImportPanel(controller: EditorialMotionStudioControl
 
         OutlinedButton(
             onClick = {
-                val pasted = clipboard.getText()?.text.orEmpty()
-                controller.importMotionScript(pasted)
+                val previous = controller.scriptJson
+                scope.launch(start = kotlinx.coroutines.CoroutineStart.UNDISPATCHED) {
+                    val pasted = io.tripventory.compose.cancellableRunCatching {
+                        readEditorialPaste(EditorialMotionImport.MAX_BYTES) { clipboard.getText()?.text.orEmpty() }
+                    }.getOrNull()
+                    if (controller.scriptJson != previous || !controller.canEdit) return@launch
+                    if (pasted == null) {
+                        controller.reportImportFailure(strings.text(UiTextMotion.EDITORIAL_IMPORT_FAILED, "CLIPBOARD"))
+                    } else {
+                        controller.importMotionScript(pasted)
+                    }
+                }
             },
             enabled = controller.canEdit,
             modifier = Modifier.testTag("editorial-paste-script"),
