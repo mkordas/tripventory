@@ -125,8 +125,12 @@ class OverviewAtlasZoomWebE2ETest : WebE2ESupport() {
         }
         check(summary.ok()) { "Expected the real populated dashboard before opening the atlas country card" }
         check(JsonParser.parseString(summary.text()).asJsonObject.get("totalFlights").asInt == 1)
-        page.locator("#overview-worldmark").waitFor()
+        // The verified populated dashboard and the actual atlas are the prerequisites,
+        // not the independent Worldmark header semantics.
+        assertThat(page.locator("#overview-stats-flights")).hasText(java.util.regex.Pattern.compile("^1\\s*Flights flown$"))
+        assertThat(page.locator("#first-atlas-header")).isHidden()
         val atlas = page.locator("#country-map-canvas")
+        atlas.waitFor()
         val panel = page.locator("#atlas-country")
         atlas.scrollComposeIntoView(bottomInset = 20.0)
         val bounds = checkNotNull(atlas.boundingBox())
