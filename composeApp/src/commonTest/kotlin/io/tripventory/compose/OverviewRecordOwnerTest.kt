@@ -1,6 +1,6 @@
 package io.tripventory.compose
 
-import com.russhwolf.settings.MapSettings
+import io.tripventory.compose.autovisit.MapSettings
 import io.tripventory.shared.api.CountryItemDto
 import io.tripventory.shared.api.CountryProgressDto
 import io.tripventory.shared.offline.OfflineReadCache

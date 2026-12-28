@@ -172,7 +172,7 @@ class KtorBoardingPassLoginTest {
         val entered = CompletableDeferred<Unit>()
         val proceed = CompletableDeferred<Unit>()
         provider.onAccess = { entered.complete(Unit); proceed.await(); provider.token }
-        val cache = io.tripventory.shared.offline.OfflineReadCache(com.russhwolf.settings.MapSettings(), "held-record-action")
+        val cache = io.tripventory.shared.offline.OfflineReadCache(io.tripventory.compose.autovisit.MapSettings(), "held-record-action")
         val key = io.tripventory.shared.offline.OfflineReadCache.KEY_COUNTRIES_PROGRESS
         val progress = io.tripventory.shared.api.CountryProgressDto(0, emptyList(), emptyList())
         kotlin.test.assertTrue(cache.grantCountryProgress(cache.beginPrivateRead(key), progress))
