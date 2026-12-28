@@ -17,19 +17,27 @@ class ConnectSettingsWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     fun `wide Settings describes Connect as off`() = withFailureArtifact {
-        prepareConnectOff()
+        prepareConnectOff(populated = true)
         captureEvidence("connect-settings-off-wide")
     }
 
-    private fun prepareConnectOff() {
-        page.navigate("$webBaseUrl/#/overview")
+    private fun prepareConnectOff(populated: Boolean = false) {
+        if (populated) {
+            // Settings/Connect is not an onboarding test. Enter from a real saved dashboard.
+            seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
+            val summary = page.waitForResponse({ response ->
+                response.request().method() == "GET" && response.url().substringBefore('?').endsWith("/api/v1/dashboard/summary")
+            }) { page.navigate("$webBaseUrl/#/overview") }
+            check(summary.ok()) { "Expected live dashboard summary" }
+            check(com.google.gson.JsonParser.parseString(summary.text()).asJsonObject.get("totalFlights").asInt == 1)
+        } else page.navigate("$webBaseUrl/#/overview")
         // The local backend's DEV status arrives asynchronously and inserts a
         // header row above the phone gear. Wait for the real local chrome and
         // loaded Overview before measuring the canvas coordinate, not a delay.
         if (java.net.URI(webBaseUrl).host in setOf("127.0.0.1", "localhost")) {
             page.locator("#dev-build-badge").waitFor()
         }
-        dismissFirstAtlasForEmptyAccount()
+        if (!populated) dismissFirstAtlasForEmptyAccount()
         assertThat(page.locator("#overview-stats")).isVisible()
         // The normal header is a distinct semantics/layout node from the welcome header.
         // On wide screens Settings lives in the fixed rail at y=940..996, not in scrollable content.

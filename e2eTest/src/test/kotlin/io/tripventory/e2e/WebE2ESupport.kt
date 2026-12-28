@@ -423,20 +423,55 @@ abstract class WebE2ESupport {
             minimumTargetHeight = minimumTargetHeight)
     }
 
+    private data class MainListBounds(val x: Double, val y: Double, val width: Double, val height: Double)
+
     private fun Locator.settleInMainList(
         horizontalFraction: Double = 0.5,
         verticalInset: Double = 8.0,
         browserBottomInset: Double = 0.0,
         minimumStableMillis: Long = 0L,
         minimumTargetHeight: Double = 0.0,
-    ): com.microsoft.playwright.options.BoundingBox {
+    ): MainListBounds {
         val list = page().locator("#main-scroll-list")
         list.waitFor()
         waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.ATTACHED))
         val deadline = System.nanoTime() + Duration.ofSeconds(15).toNanos()
-        var previous: com.microsoft.playwright.options.BoundingBox? = null
-        var previousViewport: com.microsoft.playwright.options.BoundingBox? = null
-        fun unchanged(before: com.microsoft.playwright.options.BoundingBox?, after: com.microsoft.playwright.options.BoundingBox) =
+        val targetAndList = or(list)
+        // Playwright's locator union pierces Compose's open shadow roots. Read both
+        // rectangles on the same display frame, without separate element-handle RPCs.
+        // Slow browser transports previously exhausted the deadline after only three
+        // valid samples, even though the entire target already fit in its viewport.
+        fun sample(): Pair<MainListBounds, MainListBounds>? {
+            val raw = targetAndList.evaluateAll(
+                """nodes => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => {
+                    const lists = nodes.filter(node => node.id === 'main-scroll-list');
+                    const targets = nodes.filter(node => node.id !== 'main-scroll-list');
+                    if (lists.length !== 1 || targets.length !== 1 ||
+                        !lists[0].isConnected || !targets[0].isConnected) {
+                        resolve([]);
+                        return;
+                    }
+                    const visible = node => node.getClientRects().length > 0 &&
+                        getComputedStyle(node).visibility === 'visible';
+                    if (!visible(lists[0]) || !visible(targets[0])) {
+                        resolve([]);
+                        return;
+                    }
+                    const rect = node => {
+                        const b = node.getBoundingClientRect();
+                        return [b.x, b.y, b.width, b.height];
+                    };
+                    resolve([...rect(lists[0]), ...rect(targets[0])]);
+                })))""",
+            ) as? List<*> ?: return null
+            if (raw.size != 8) return null
+            val values = raw.map { (it as? Number)?.toDouble()?.takeIf { it.isFinite() } ?: return null }
+            fun bounds(offset: Int) = MainListBounds(values[offset], values[offset + 1], values[offset + 2], values[offset + 3])
+            return bounds(0) to bounds(4)
+        }
+        var previous: MainListBounds? = null
+        var previousViewport: MainListBounds? = null
+        fun unchanged(before: MainListBounds?, after: MainListBounds) =
             before != null && kotlin.math.abs(before.x - after.x) < 1.0 &&
                 kotlin.math.abs(before.y - after.y) < 1.0 && kotlin.math.abs(before.width - after.width) < 1.0 &&
                 kotlin.math.abs(before.height - after.height) < 1.0
@@ -446,9 +481,10 @@ abstract class WebE2ESupport {
         var attempts = 0
         var lastBounds = "unavailable"
         while (System.nanoTime() < deadline) {
-            val viewport = list.boundingBox()
-            val target = boundingBox()
-            if (viewport != null && target != null) {
+            val geometry = sample()
+            if (System.nanoTime() >= deadline) break
+            if (geometry != null) {
+                val (viewport, target) = geometry
                 val top = viewport.y + verticalInset
                 val listBottom = viewport.y + viewport.height - verticalInset
                 // Keep mobile chrome clear without adding a matching inset at the top of the list.
@@ -488,7 +524,7 @@ abstract class WebE2ESupport {
                     page().mouse().wheel(0.0, delta)
                     runCatching {
                         page().waitForCondition({
-                            val moved = boundingBox()
+                            val moved = sample()?.second
                             moved != null && kotlin.math.abs(moved.y - target.y) >= 1.0
                         }, Page.WaitForConditionOptions().setTimeout(650.0))
                     }
@@ -498,9 +534,8 @@ abstract class WebE2ESupport {
                 previousViewport = null
                 stableFrames = 0
             }
-            page().evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
         }
-        error("Compose control never settled inside the main scroll viewport: $this, last bounds=$lastBounds")
+        error("Compose control never settled inside the main scroll viewport: $this, last bounds=$lastBounds, unchangedSamples=$stableFrames")
     }
 
     protected fun Locator.tapCompose(bottomInset: Double, minimumStableMillis: Long = 0L) {
