@@ -2197,8 +2197,20 @@ class FlightsWebE2ETest : WebE2ESupport() {
         page.locator("#flight-history-header").waitFor()
         page.openAirportTools()
         page.locator("#airport-search").scrollComposeInMainList()
-        page.fillCompose("Search airports", "SAB")
-        page.locator("#airport-result-SAB").clickComposeInMainList()
+        val directory = page.waitForResponse(
+            { it.request().method() == "GET" && it.url().contains("/api/v1/airports/directory?") &&
+                it.url().substringAfter('?').split('&').contains("query=SAB") },
+            { page.fillCompose("Search airports", "SAB") },
+        )
+        assertTrue(directory.ok(), "Airport search must return a successful response for SAB")
+        val result = page.locator("#airport-result-SAB")
+        revealBelow(result, frame = false)
+        val profile = page.waitForResponse(
+            { it.request().method() == "GET" && it.url().substringBefore('?').endsWith("/api/v1/airports/SAB") },
+            { result.clickComposeInMainList(horizontalFraction = 0.25, minimumStableMillis = 350L) },
+        )
+        assertTrue(profile.ok(), "Saba passport must load successfully")
+        assertThat(page.locator("#airport-passport-header")).containsText("Juancho")
         val jewel = page.locator("#airport-passport-crown-jewel")
         assertThat(jewel).containsText("Airport Crown Jewels")
         assertThat(jewel).containsText("Saba's 400 m runway")

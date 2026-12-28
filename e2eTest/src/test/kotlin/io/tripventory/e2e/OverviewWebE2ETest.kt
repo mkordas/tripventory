@@ -636,7 +636,11 @@ class OverviewWebE2ETest : WebE2ESupport() {
         assertEquals(200, shelf.statusCode(), shelf.body())
         val expectedIds = page.evaluate("raw => JSON.parse(raw).items.map(x => x.geoEntityId)", shelf.body()) as List<*>
         assertEquals(countryIds.toSet(), expectedIds.toSet(), shelf.body())
+        // Lay out the populated dashboard before measuring its wide and phone headers.
+        page.setViewportSize(1280, 900)
         page.navigate(webBaseUrl)
+        page.locator("#overview-stats").waitFor()
+        page.setViewportSize(1440, 1000)
         page.getByText("Your travel in numbers").waitFor()
         page.locator("#overview-worldmark").waitFor()
         val sightsAction = page.locator("#home-sights-browse-all")
@@ -1099,8 +1103,10 @@ class OverviewWebE2ETest : WebE2ESupport() {
             };
             """.trimIndent()
         )
+        // The quota banner is independent of first-run dismissal.
+        seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
         page.navigate(webBaseUrl)
-        dismissFirstAtlasForEmptyAccount()
+        page.locator("#overview-stats").waitFor()
         val warning = page.getByText("Offline copy not updated: device storage is full.")
         val hidden = Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN)
         val exact = Page.GetByTextOptions().setExact(true)
