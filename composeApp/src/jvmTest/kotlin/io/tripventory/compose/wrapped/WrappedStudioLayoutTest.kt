@@ -114,6 +114,29 @@ class WrappedStudioLayoutTest {
         try { Studio(scene, width).check() } finally { scene.close() }
     }
 
+    @Test
+    fun videoActionAnnouncesBothTheStoryAndTheFormatAtLargeText() {
+        val density = Density(1f, 2f)
+        val scene = ImageComposeScene(320, 320, density) {
+            TripventoryTheme {
+                CompositionLocalProvider(LocalDensity provides density, LocalUiStrings provides UiStrings(UiLanguages.fromTag("pl"))) {
+                    Box(Modifier.padding(16.dp)) {
+                        MotionShareAction(true, MotionShareLabels.JOURNEY, "flight-share-video", activityStory("flight"))
+                    }
+                }
+            }
+        }
+        try {
+            with(Studio(scene, 320)) {
+                val button = until("flight-share-video")
+                assertEquals(listOf("Udostępnij tę podróż, Film"), button.config.getOrNull(SemanticsProperties.ContentDescription))
+                assertNotNull(button.config.getOrNull(SemanticsActions.OnClick))
+                assertFits("flight share")
+                save("flight-share")
+            }
+        } finally { scene.close() }
+    }
+
     private fun Studio.tour(name: String) {
         until("wrapped-preview"); frames(4)
         save("$name-cards"); assertFits("$name cards")

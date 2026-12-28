@@ -13,6 +13,8 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.UiTextMotion
@@ -36,6 +38,8 @@ internal fun MotionShareAction(
 ) {
     if (!visible) return
     val strings = LocalUiStrings.current
+    val label = strings.text(labelKey)
+    val video = strings.text(UiTextMotion.TAB_VIDEO)
     val focus = LocalFocusManager.current
     val open = LocalOpenMotionStory.current
     OutlinedButton(
@@ -44,11 +48,12 @@ internal fun MotionShareAction(
             open(launch)
             onOpened()
         },
-        modifier = modifier.fillMaxWidth().heightIn(min = 48.dp).testTag(testTag),
+        modifier = modifier.fillMaxWidth().heightIn(min = 48.dp).testTag(testTag)
+            .semantics { contentDescription = "$label, $video" },
     ) {
-        Icon(JourneyGlobeIcons.Film, contentDescription = strings.text(UiTextMotion.TAB_VIDEO), modifier = Modifier.size(20.dp))
+        Icon(JourneyGlobeIcons.Film, contentDescription = null, modifier = Modifier.size(20.dp))
         Spacer(Modifier.width(8.dp))
-        Text(strings.text(labelKey))
+        Text(label)
     }
 }
 
