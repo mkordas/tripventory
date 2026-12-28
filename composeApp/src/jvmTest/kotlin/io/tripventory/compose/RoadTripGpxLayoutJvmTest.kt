@@ -213,7 +213,8 @@ class RoadTripGpxLayoutJvmTest {
                     val starLayouts = mutableListOf<TextLayoutResult>()
                     assertTrue(star.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(starLayouts) == true)
                     val starLayout = starLayouts.single()
-                    assertTrue(!starLayout.hasVisualOverflow && starLayout.lineCount == 1)
+                    assertTrue(!starLayout.hasVisualOverflow && starLayout.lineCount == 1,
+                        "Star must fit at $width / $fontScale for $country: size=${starLayout.size}, paragraph width=${starLayout.multiParagraph.width}")
                     assertTrue(kotlin.math.abs(glyph.top + starLayout.firstBaseline - nameBounds.top - layout.firstBaseline) <= 2f,
                         "The star and actual name first baseline must align: $country")
                     assertTrue(!layout.hasVisualOverflow,

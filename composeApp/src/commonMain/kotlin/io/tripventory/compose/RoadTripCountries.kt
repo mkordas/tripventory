@@ -3,8 +3,10 @@ package io.tripventory.compose
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.text.selection.DisableSelection
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -60,9 +62,9 @@ internal fun TripCountriesRow(
                     Row(freshWidth.testTag("road-trip-country-fresh-${trip.id}-$index")
                         .semantics(mergeDescendants = true) { contentDescription = description },
                         horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text("★", Modifier.alignByBaseline().testTag("road-trip-country-star-${trip.id}-$index"),
+                        Text("★", Modifier.width(IntrinsicSize.Max).alignByBaseline().testTag("road-trip-country-star-${trip.id}-$index"),
                             style = freshStyle, color = color)
-                        Text(label, Modifier.alignByBaseline(), style = freshStyle, color = color)
+                        Text(label, Modifier.width(IntrinsicSize.Max).alignByBaseline(), style = freshStyle, color = color)
                     }
                 }
             } else {
