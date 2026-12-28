@@ -239,6 +239,22 @@ class OfflineReadCacheTest {
         assertFalse(cache.privateReadDenied(key))
         assertEquals(fresh, cache.load(key, codec))
 
+        // Delayed success clears only the warning for the original receipt.
+        for (retire in listOf(false, true)) {
+            events.clear()
+            storage.gate = CompletableDeferred()
+            var late: (suspend () -> Unit)? = null
+            assertFalse(cache.confirmsDateOnlyHistoryGeneration(fresh) { late = it })
+            assertEquals(listOf<LocalWriteResult>(LocalWriteResult.Failed("generation-unconfirmed")), events)
+            val receipt = async { checkNotNull(late).invoke() }
+            runCurrent()
+            if (retire) cache.beginPrivateRead(key)
+            storage.gate.complete(true)
+            receipt.await()
+            if (retire) assertEquals(1, events.size)
+            else assertEquals(LocalWriteResult.Stored, events.last())
+        }
+
         // External cancellation remains cancellation, not a synthesized write warning.
         events.clear()
         storage.started = CompletableDeferred()
