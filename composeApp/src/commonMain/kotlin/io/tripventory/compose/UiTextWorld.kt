@@ -37,6 +37,7 @@ object UiTextWorld {
     const val ROAD_ONLY_THIS_TRIP = "road.only_this_trip"
     const val ROAD_ONLY_THIS_TRIP_HELP = "road.only_this_trip_help"
     const val ROAD_ONLY_THIS_TRIP_FROM = "road.only_this_trip_from"
+    const val ROAD_ONLY_THIS_TRIP_STOP = "road.only_this_trip_stop"
     const val ROAD_ONLY_THIS_TRIP_FAILED = "road.only_this_trip_failed"
     const val ROAD_ZOOM_IN = "road.zoom_in"
     const val ROAD_ZOOM_OUT = "road.zoom_out"
