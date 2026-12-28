@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:1164": {
+      "owner": "dot-d1213-flight-receipt",
+      "expectedHead": "8f3769623b88e3d51f1a92c9d53db06b0b1c6557",
+      "baseHead": "4ba3b4bffd40ca2b0ac4deab1ec13a14aa7bc048",
+      "leaseUntil": "2026-12-28T11:20:30.045Z"
+    }
+  }
 }
