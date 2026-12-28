@@ -99,7 +99,9 @@ elif "/contents/PR-" in endpoint:
         ["git", "--git-dir", os.environ["FAKE_EVIDENCE_REMOTE"], "show", ref + ":" + path]))
 elif "/contents/scripts/screenshot-views" in endpoint:
     directory = Path(os.environ["FAKE_REGISTRY"]).parent / "screenshot-views"
-    manifests = {file.name: file.read_bytes() for file in directory.glob("*.json")}
+    manifests = {} if state.get("fixture_only") else {
+        file.name: file.read_bytes() for file in directory.glob("*.json")
+    }
     manifests.update({name: source.encode() for name, source in state.get("manifests", {}).items()})
     name = endpoint.split("?")[0].rsplit("/", 1)[-1]
     if name == "screenshot-views":
@@ -394,6 +396,9 @@ class ScreenshotWorkflowTest(unittest.TestCase):
                         GIT_CONFIG_VALUE_0="https://github.com/owner/repo.git",
                         GIT_ALLOW_PROTOCOL="file", XDG_CACHE_HOME=str(self.root / "cache"))
         self.data["pr"].update(mergeable=False, merge_commit_sha=None)
+        # This fake revision contains only the gallery under test. Adding it to
+        # the live catalogue would exhaust MAX_GROUPS as real views are added.
+        self.data["fixture_only"] = True
         self.data["manifests"] = {f"overflow-{group}.json": json.dumps({
             "checkpoints": [[f"overflow-{group}-phone-{i}", "mobile"] for i in range(count)],
             "paths": ["composeApp/src/**/OverflowScreen.kt"],
@@ -938,8 +943,8 @@ class ScreenshotWorkflowTest(unittest.TestCase):
         self.assertIn("needs.render-merge.result != 'success'", caller)
         self.assertIn("needs.render-merge.outputs.rendered != 'true' && needs.render-merge.outputs.obsolete != 'true'", caller)
         self.assertIn("needs.render-head.result == 'success' && needs.render-head.outputs.rendered == 'true'", caller)
-        self.assertIn("inputs.mode == 'merge' && 5 || 45", renderer)
-        self.assertIn("(inputs.mode == 'merge' || steps.late.outputs.selected == 'true') && 3 || 30", renderer)
+        self.assertIn("inputs.mode == 'merge' && 9 || 45", renderer)
+        self.assertIn("(inputs.mode == 'merge' || steps.late.outputs.selected == 'true') && (fromJSON(steps.preflight.outputs.count || '0') >= 10 && 6 || 3) || 30", renderer)
         self.assertIn('if [[ "$SOURCE_MODE" == merge ]]; then export CI=false; fi', renderer)
         self.assertIn("steps.build.outputs.obsolete || steps.capture.outputs.obsolete", renderer)
         self.assertIn("steps.head-cache.outputs.hit != 'true'", renderer)
