@@ -1415,9 +1415,11 @@ class FlightsWebE2ETest : WebE2ESupport() {
 
         page.setViewportSize(390, 844)
         revealBelow(addTrip, frame = false)
-        // The global phone dock can cover an otherwise visible Compose target.
-        // Frame the actual whole action above it, then use one physical click.
-        addTrip.clickComposeInMainList(browserBottomInset = 96.0, minimumStableMillis = 350L)
+        // Flight detail reclaims the phone dock area. At the end of the list
+        // reserving another 96px makes the final action impossible to frame.
+        assertThat(page.locator("#main-bottom-navigation")).hasCount(0)
+        assertThat(page.locator("#global-action-dock")).hasCount(0)
+        addTrip.clickComposeInMainList(minimumStableMillis = 350L)
         val editor = page.locator("#road-trip-editor")
         editor.waitFor()
         val start = editor.getByText("1. CDG", Locator.GetByTextOptions().setExact(true))
