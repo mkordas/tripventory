@@ -15,6 +15,7 @@ import androidx.lifecycle.LifecycleOwner
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import java.io.File
+import java.util.UUID
 import java.util.concurrent.Executors
 import kotlin.math.min
 
@@ -26,34 +27,42 @@ import kotlin.math.min
 object AndroidStoryAudioHost {
     private var activity: ComponentActivity? = null
     private var permissionLauncher: ActivityResultLauncher<String>? = null
-    private var pendingPermission: ((Boolean) -> Unit)? = null
-    private var pendingPermissionOwner: Any? = null
+    private val permissions = StoryPermissionSlot()
+    private var permissionGeneration: Any? = null
     private var activeSession: AndroidStoryAudioSession? = null
 
     fun install(host: ComponentActivity) {
+        // Each registry installation has a distinct result key. A result restored
+        // from a destroyed/recreated activity cannot fulfill a fresh gesture.
+        val generation = Any()
+        val previous = permissionGeneration
+        permissionGeneration = generation
+        permissionLauncher = null
         activity = host
+        previous?.let(permissions::retire)
         host.lifecycle.addObserver(object : DefaultLifecycleObserver {
             override fun onStop(owner: LifecycleOwner) {
-                if (!host.isChangingConfigurations) {
+                if (permissionGeneration === generation && !host.isChangingConfigurations) {
                     activeSession?.onBackgrounded()
                 }
             }
 
             override fun onDestroy(owner: LifecycleOwner) {
-                if (!host.isChangingConfigurations) {
-                    activeSession?.discard()
-                }
-                if (activity === host) {
+                // Retire even on configuration recreation: the new unique key
+                // deliberately does not inherit a microphone permission gesture.
+                if (permissionGeneration === generation) {
                     activity = null
                     permissionLauncher = null
+                    permissionGeneration = null
+                    if (!host.isChangingConfigurations) activeSession?.discard()
                 }
+                permissions.retire(generation)
             }
         })
-        permissionLauncher = host.registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-            val cb = pendingPermission
-            pendingPermission = null
-            pendingPermissionOwner = null
-            cb?.invoke(granted)
+        permissionLauncher = host.activityResultRegistry.register(
+            "story-audio-permission-${UUID.randomUUID()}", host, ActivityResultContracts.RequestPermission()
+        ) { granted ->
+            permissions.complete(generation, granted)
         }
     }
 
@@ -77,34 +86,41 @@ object AndroidStoryAudioHost {
     internal fun requestPermission(owner: Any, callback: (Boolean) -> Unit) {
         val host = activity
         val launcher = permissionLauncher
-        if (host == null || launcher == null) {
+        val generation = permissionGeneration
+        if (host == null || launcher == null || generation == null) {
             callback(false)
             return
         }
         if (host.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+            // A fresh admitted gesture with permission already granted needs no
+            // registry result. It cannot consume the old canceled slot; a new
+            // permission request below still waits for that slot's own result.
             callback(true)
         } else {
             // Do not silently overwrite an existing in-flight permission request.
-            if (pendingPermission != null) {
+            if (!permissions.begin(generation, owner, callback)) {
                 callback(false)
                 return
             }
-            pendingPermissionOwner = owner
-            pendingPermission = callback
-            launcher.launch(Manifest.permission.RECORD_AUDIO)
+            try {
+                launcher.launch(Manifest.permission.RECORD_AUDIO)
+            } catch (_: IllegalStateException) {
+                permissions.complete(generation, false)
+            }
         }
     }
 
     internal fun cancelPendingPermission(owner: Any) {
-        if (pendingPermissionOwner === owner) {
-            pendingPermissionOwner = null
-            pendingPermission = null
-        }
+        permissions.cancel(owner)
     }
 
     internal fun currentActivity(): ComponentActivity? = activity
-    internal fun registerSession(session: AndroidStoryAudioSession?) {
+    internal fun registerSession(session: AndroidStoryAudioSession) {
         activeSession = session
+    }
+
+    internal fun unregisterSession(session: AndroidStoryAudioSession) {
+        if (activeSession === session) activeSession = null
     }
 }
 
@@ -112,9 +128,9 @@ actual fun platformStoryVoiceCapability(): StoryVoiceCapability = AndroidStoryAu
 
 actual fun platformStoryAudioSupported(): Boolean = AndroidStoryAudioHost.supported()
 
-actual fun createPlatformStoryAudioSession(): StoryAudioSession = AndroidStoryAudioSession()
+actual fun createPlatformStoryAudioSession(loginCurrent: () -> Boolean): StoryAudioSession = AndroidStoryAudioSession(StoryAudioAdmission(loginCurrent))
 
-internal class AndroidStoryAudioSession : StoryAudioSession {
+internal class AndroidStoryAudioSession(private val admission: StoryAudioAdmission) : StoryAudioSession {
     private val mainHandler = Handler(Looper.getMainLooper())
     private val _state = MutableStateFlow(StoryRecordingState.IDLE)
     override val state: StateFlow<StoryRecordingState> = _state
@@ -139,6 +155,7 @@ internal class AndroidStoryAudioSession : StoryAudioSession {
 
     private val meterRunnable = object : Runnable {
         override fun run() {
+            if (!admission.current()) { discard(); return }
             if (_state.value != StoryRecordingState.RECORDING) return
             val amp = runCatching { recorder?.maxAmplitude ?: 0 }.getOrDefault(0)
             // Real normalized amplitude from microphone input (never synthetic).
@@ -149,6 +166,7 @@ internal class AndroidStoryAudioSession : StoryAudioSession {
 
     private val clockRunnable = object : Runnable {
         override fun run() {
+            if (!admission.current()) { discard(); return }
             if (_state.value != StoryRecordingState.RECORDING) return
             val next = _elapsed.value + 1
             _elapsed.value = next
@@ -170,6 +188,7 @@ internal class AndroidStoryAudioSession : StoryAudioSession {
     }
 
     override fun start(onChunk: (StoryAudioChunk) -> Unit, onStarted: (Boolean) -> Unit, initialChunkIndex: Int) {
+        if (!admission.current()) { onStarted(false); return }
         val token = ++sessionToken
         mainHandler.removeCallbacks(meterRunnable)
         mainHandler.removeCallbacks(clockRunnable)
@@ -183,13 +202,14 @@ internal class AndroidStoryAudioSession : StoryAudioSession {
         _noticeCode.value = null
         AndroidStoryAudioHost.registerSession(this)
         AndroidStoryAudioHost.requestPermission(this) { granted ->
-            if (token != sessionToken) return@requestPermission
+            if (!admission.completePermission(token == sessionToken) { discard(); onStarted(false) }) return@requestPermission
             if (!granted) {
                 _error.value = StoryRecorderError.PERMISSION_DENIED
                 onStarted(false)
                 return@requestPermission
             }
             val ok = startSegment()
+            if (!admission.current()) { discard(); onStarted(false); return@requestPermission }
             if (ok) {
                 _state.value = StoryRecordingState.RECORDING
                 mainHandler.post(meterRunnable)
@@ -215,12 +235,14 @@ internal class AndroidStoryAudioSession : StoryAudioSession {
     }
 
     override fun resume() {
+        if (!admission.current()) { discard(); return }
         if (_state.value != StoryRecordingState.PAUSED) return
         val resumed = if (recorder != null && Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
             runCatching { recorder?.resume() }.isSuccess
         } else {
             startSegment()
         }
+        if (!admission.current()) { discard(); return }
         if (resumed) {
             _state.value = StoryRecordingState.RECORDING
             mainHandler.post(meterRunnable)
@@ -238,7 +260,7 @@ internal class AndroidStoryAudioSession : StoryAudioSession {
         rotateChunk(restart = false) {
             if (token == sessionToken) {
                 _state.value = StoryRecordingState.STOPPED
-                AndroidStoryAudioHost.registerSession(null)
+                AndroidStoryAudioHost.unregisterSession(this)
             }
             onComplete()
         }
@@ -257,7 +279,7 @@ internal class AndroidStoryAudioSession : StoryAudioSession {
         _error.value = null
         _notice.value = null
         _noticeCode.value = null
-        AndroidStoryAudioHost.registerSession(null)
+        AndroidStoryAudioHost.unregisterSession(this)
     }
 
     override fun clearForAccountSwitch() = discard()
@@ -287,6 +309,7 @@ internal class AndroidStoryAudioSession : StoryAudioSession {
     }
 
     private fun startSegment(): Boolean {
+        if (!admission.current()) return false
         val host = AndroidStoryAudioHost.currentActivity() ?: return false
         val outFile = File(host.cacheDir, "story-chunk-${System.nanoTime()}.m4a")
         val mr = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) MediaRecorder(host) else @Suppress("DEPRECATION") MediaRecorder()
@@ -299,6 +322,7 @@ internal class AndroidStoryAudioSession : StoryAudioSession {
             mr.setAudioChannels(1)
             mr.setOutputFile(outFile.absolutePath)
             mr.prepare()
+            check(admission.current())
             mr.start()
             recorder = mr
             chunkFile = outFile
@@ -312,6 +336,7 @@ internal class AndroidStoryAudioSession : StoryAudioSession {
     }
 
     private fun rotateChunk(restart: Boolean, onDone: (() -> Unit)? = null) {
+        if (!admission.current()) { discard(); onDone?.invoke(); return }
         val token = sessionToken
         val finishedRecorder = recorder
         val finishedFile = chunkFile
@@ -360,7 +385,7 @@ internal class AndroidStoryAudioSession : StoryAudioSession {
                 fileToEncode.delete()
             }
             mainHandler.post {
-                if (token == sessionToken && encoded != null) {
+                if (token == sessionToken && admission.current() && encoded != null) {
                     cb?.invoke(StoryAudioChunk(idx, "audio/mp4", encoded, duration))
                 }
                 onDone?.invoke()

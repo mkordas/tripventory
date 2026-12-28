@@ -95,6 +95,7 @@ internal class StorySessionController(
     startVoice: Boolean = false,
     private val debounceMs: Long = 1200L,
     private val saveTimeoutMs: Long = 25_000L,
+    private val loginCurrent: () -> Boolean = { true },
     private val onSavedRefresh: () -> Unit = {}
 ) {
     private val _state = MutableStateFlow(
@@ -118,11 +119,14 @@ internal class StorySessionController(
     private var recomputeJob: Job? = null
     private val reviewRevision = StoryReviewRevision()
 
+    private fun currentGeneration(generation: Int): Boolean = loginCurrent() && generation == draftGeneration
+
     fun initialize(startVoice: Boolean) {
+        if (!loginCurrent()) return
         val gen = draftGeneration
         scope.launch {
             runCatchingCancellable { api.status() }.onSuccess { status ->
-                if (gen == draftGeneration) _state.update { it.copy(aiAvailable = status.available) }
+                if (currentGeneration(gen)) _state.update { it.copy(aiAvailable = status.available) }
             }
             val currentDraftId = _state.value.activeDraftId
             val existing = if (currentDraftId != null) {
@@ -130,7 +134,7 @@ internal class StorySessionController(
             } else {
                 runCatchingCancellable { api.getActiveDraft() }.getOrNull()
             }
-            if (existing != null && gen == draftGeneration && _state.value.stage == StoryStage.WRITE && !_state.value.finalizing) {
+            if (existing != null && currentGeneration(gen) && _state.value.stage == StoryStage.WRITE && !_state.value.finalizing) {
                 applyDraftSnapshot(existing, fillTranscriptIfBlank = false)
             }
         }
@@ -142,19 +146,20 @@ internal class StorySessionController(
     }
 
     fun onTranscriptChanged(next: String) {
+        if (!loginCurrent()) return
         transcriptDirty = true
         _state.update { it.copy(transcript = next) }
         debounceSaveJob?.cancel()
         val gen = draftGeneration
         debounceSaveJob = scope.launch {
             delay(debounceMs)
-            if (gen != draftGeneration || _state.value.stage != StoryStage.WRITE) return@launch
+            if (!currentGeneration(gen) || _state.value.stage != StoryStage.WRITE) return@launch
             val dId = _state.value.activeDraftId
             if (dId == null) {
                 if (next.isBlank()) return@launch
                 try {
                     val created = api.createDraft(CreateStoryDraftRequestDto(transcript = next, optedIn = true))
-                    if (gen == draftGeneration && _state.value.activeDraftId == null) {
+                    if (currentGeneration(gen) && _state.value.activeDraftId == null) {
                         _state.update {
                             it.copy(
                                 activeDraftId = created.id,
@@ -178,17 +183,17 @@ internal class StorySessionController(
                     dId,
                     UpdateStoryDraftRequestDto(transcript = next, expectedRowVersion = expectedVersion)
                 )
-                if (gen == draftGeneration && _state.value.activeDraftId == dId) {
+                if (currentGeneration(gen) && _state.value.activeDraftId == dId) {
                     _state.update { it.copy(draftRowVersion = saved.rowVersion) }
                     if (_state.value.transcript == next) transcriptDirty = false
                 }
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (err: ApiCallException) {
-                if (err.statusCode == 409 && gen == draftGeneration && _state.value.activeDraftId == dId) {
+                if (err.statusCode == 409 && currentGeneration(gen) && _state.value.activeDraftId == dId) {
                     // Reload authoritative draft on cross-device conflict instead of silently clobbering edits.
                     runCatchingCancellable { api.getDraft(dId) }.onSuccess { latest ->
-                        if (gen == draftGeneration && _state.value.activeDraftId == dId) {
+                        if (currentGeneration(gen) && _state.value.activeDraftId == dId) {
                             applyDraftSnapshot(latest, fillTranscriptIfBlank = true, overwriteTranscript = true)
                             transcriptDirty = false
                             _state.update { it.copy(errorMsg = err.message.ifBlank { null }) }
@@ -205,14 +210,14 @@ internal class StorySessionController(
     // a pending debounce must not disappear when WRITE changes to RECORD/REVIEW.
     private suspend fun confirmedDraft(generation: Int): StoryDraftDto {
         debounceSaveJob?.cancelAndJoin()
-        if (generation != draftGeneration) throw CancellationException("Draft changed")
+        if (!currentGeneration(generation)) throw CancellationException("Draft changed")
         val current = _state.value
         val existing = current.activeDraftId?.let { api.getDraft(it) }
             ?: if (!transcriptDirty && current.transcript.isBlank()) api.getActiveDraft() else null
-        if (generation != draftGeneration) throw CancellationException("Draft changed")
+        if (!currentGeneration(generation)) throw CancellationException("Draft changed")
         if (existing == null) {
             return api.createDraft(CreateStoryDraftRequestDto(transcript = current.transcript, optedIn = true))
-                .also { if (generation == draftGeneration) transcriptDirty = false }
+                .also { if (currentGeneration(generation)) transcriptDirty = false }
         }
         if (!transcriptDirty || existing.transcript == current.transcript) {
             transcriptDirty = false
@@ -225,14 +230,16 @@ internal class StorySessionController(
         }
         return api.updateDraft(existing.id, UpdateStoryDraftRequestDto(
             transcript = current.transcript, expectedRowVersion = current.draftRowVersion
-        )).also { if (generation == draftGeneration) transcriptDirty = false }
+        )).also { if (currentGeneration(generation)) transcriptDirty = false }
     }
 
     fun onBookingChanged(booking: Boolean) {
+        if (!loginCurrent()) return
         _state.update { it.copy(booking = booking) }
     }
 
     fun startRecording(unavailableFallbackMessage: String = "") {
+        if (!loginCurrent()) return
         if (_state.value.finalizing || failedUploads.value.isNotEmpty()) return
         val gen = draftGeneration
         _state.update { it.copy(stage = StoryStage.RECORD, finalizing = true, errorMsg = null) }
@@ -243,7 +250,7 @@ internal class StorySessionController(
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (err: Exception) {
-                if (gen == draftGeneration) {
+                if (currentGeneration(gen)) {
                     _state.update {
                         it.copy(
                             finalizing = false,
@@ -254,7 +261,7 @@ internal class StorySessionController(
                 }
                 return@launch
             }
-            if (gen != draftGeneration) return@launch
+            if (!currentGeneration(gen)) return@launch
             applyDraftSnapshot(draft, fillTranscriptIfBlank = true, overwriteTranscript = true)
             val draftId = draft.id
             val startIndex = draft.nextChunkIndex
@@ -262,7 +269,7 @@ internal class StorySessionController(
             audioSession.start(
                 initialChunkIndex = startIndex,
                 onChunk = { chunk ->
-                    if (gen != draftGeneration || draftId != _state.value.activeDraftId) return@start
+                    if (!currentGeneration(gen) || draftId != _state.value.activeDraftId) return@start
                     _state.update {
                         it.copy(
                             nextChunkIndex = maxOf(it.nextChunkIndex, chunk.chunkIndex + 1),
@@ -278,9 +285,10 @@ internal class StorySessionController(
                         overlapMs = chunk.overlapMs
                     )
                     val job = scope.launch {
+                        if (!currentGeneration(gen)) return@launch
                         try {
                             val res = api.uploadChunk(draftId, request)
-                            if (gen == draftGeneration && draftId == _state.value.activeDraftId) {
+                            if (currentGeneration(gen) && draftId == _state.value.activeDraftId) {
                                 _state.update {
                                     it.copy(
                                         transcript = if ((res.rowVersion ?: Long.MAX_VALUE) >= it.draftRowVersion) res.fullTranscript else it.transcript,
@@ -294,7 +302,7 @@ internal class StorySessionController(
                         } catch (cancelled: CancellationException) {
                             throw cancelled
                         } catch (err: Exception) {
-                            if (gen == draftGeneration && draftId == _state.value.activeDraftId) {
+                            if (currentGeneration(gen) && draftId == _state.value.activeDraftId) {
                                 failedUploads.update { it + (chunk.chunkIndex to request) }
                                 // Prevent an unattended outage from accumulating a recording in memory.
                                 audioSession.pause()
@@ -305,7 +313,7 @@ internal class StorySessionController(
                                 }
                             }
                         } finally {
-                            if (gen == draftGeneration) {
+                            if (currentGeneration(gen)) {
                                 _state.update { it.copy(pendingUploadsCount = (it.pendingUploadsCount - 1).coerceAtLeast(0)) }
                             }
                         }
@@ -318,12 +326,14 @@ internal class StorySessionController(
         }
     }
 
-    fun pauseRecording() = audioSession.pause()
+    fun pauseRecording() { if (loginCurrent()) audioSession.pause() }
     fun resumeRecording() {
+        if (!loginCurrent()) return
         if (failedUploads.value.isEmpty()) audioSession.resume()
     }
 
     fun retryFailedChunk(chunkIndex: Int) {
+        if (!loginCurrent()) return
         val dId = _state.value.activeDraftId ?: return
         val gen = draftGeneration
         if (chunkIndex !in _state.value.failedChunkIndices) return
@@ -338,7 +348,7 @@ internal class StorySessionController(
         val job = scope.launch {
             try {
                 val res = if (retained != null) api.uploadChunk(dId, retained) else api.retryChunk(dId, chunkIndex)
-                if (gen == draftGeneration && dId == _state.value.activeDraftId) {
+                if (currentGeneration(gen) && dId == _state.value.activeDraftId) {
                     failedUploads.update { it - chunkIndex }
                     _state.update {
                         val nextFailed = it.failedChunkIndices - chunkIndex
@@ -356,11 +366,11 @@ internal class StorySessionController(
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (err: Exception) {
-                if (gen == draftGeneration && dId == _state.value.activeDraftId) {
+                if (currentGeneration(gen) && dId == _state.value.activeDraftId) {
                     _state.update { it.copy(errorMsg = err.message) }
                 }
             } finally {
-                if (gen == draftGeneration) {
+                if (currentGeneration(gen)) {
                     retryingChunks.update { it - chunkIndex }
                     _state.update { it.copy(pendingUploadsCount = (it.pendingUploadsCount - 1).coerceAtLeast(0)) }
                 }
@@ -372,17 +382,19 @@ internal class StorySessionController(
 
     // Stop releases the microphone but keeps the transcript open for review.
     fun stopRecording() {
+        if (!loginCurrent()) return
         if (_state.value.finalizing || audioSession.state.value !in
             listOf(StoryRecordingState.RECORDING, StoryRecordingState.PAUSED)
         ) return
         val gen = draftGeneration
         _state.update { it.copy(finalizing = true) }
         audioSession.finish {
-            if (gen == draftGeneration) _state.update { it.copy(finalizing = false) }
+            if (currentGeneration(gen)) _state.update { it.copy(finalizing = false) }
         }
     }
 
     fun finishRecording(allowPartial: Boolean = false) {
+        if (!loginCurrent()) return
         if (_state.value.finalizing) return
         val gen = draftGeneration
         val dId = _state.value.activeDraftId
@@ -391,7 +403,7 @@ internal class StorySessionController(
             scope.launch {
                 // Always await ALL in-flight chunk uploads before finalizing or leaving RECORD.
                 inFlightChunkJobs.value.joinAll()
-                if (gen != draftGeneration) {
+                if (!currentGeneration(gen)) {
                     return@launch
                 }
                 val current = _state.value
@@ -406,7 +418,7 @@ internal class StorySessionController(
                 }
                 try {
                     val finalized = api.finalizeDraft(dId, allowPartial = allowPartial)
-                    if (gen == draftGeneration && dId == _state.value.activeDraftId) {
+                    if (currentGeneration(gen) && dId == _state.value.activeDraftId) {
                         // Explicit partial acceptance is the only path that drops unsent audio.
                         if (allowPartial) failedUploads.value = emptyMap()
                         applyDraftSnapshot(finalized, fillTranscriptIfBlank = true, overwriteTranscript = true)
@@ -422,7 +434,7 @@ internal class StorySessionController(
                 } catch (cancelled: CancellationException) {
                     throw cancelled
                 } catch (err: Exception) {
-                    if (gen == draftGeneration) {
+                    if (currentGeneration(gen)) {
                         // Stay on RECORD — never transition to editing after failed finalization.
                         _state.update { it.copy(finalizing = false, errorMsg = err.message) }
                     }
@@ -434,6 +446,7 @@ internal class StorySessionController(
     }
 
     fun proceedWithPartialDraft() {
+        if (!loginCurrent()) return
         finishRecording(allowPartial = true)
     }
 
@@ -454,11 +467,12 @@ internal class StorySessionController(
     }
 
     fun resumeDraft() {
+        if (!loginCurrent()) return
         val id = _state.value.activeDraftId ?: return
         val gen = draftGeneration
         scope.launch {
             runCatchingCancellable { api.getDraft(id) }.onSuccess { draft ->
-                if (gen == draftGeneration) {
+                if (currentGeneration(gen)) {
                     applyDraftSnapshot(draft, fillTranscriptIfBlank = true, overwriteTranscript = true)
                     transcriptDirty = false
                 }
@@ -467,12 +481,14 @@ internal class StorySessionController(
     }
 
     fun discardDraft() {
+        if (!loginCurrent()) return
         val id = _state.value.activeDraftId
         resetSessionState()
         if (id != null) scope.launch { runCatchingCancellable { api.deleteDraft(id) } }
     }
 
     fun reconstruct() {
+        if (!loginCurrent()) return
         val current = _state.value
         if (current.transcript.isBlank()) return
         parseJob?.cancel()
@@ -482,7 +498,7 @@ internal class StorySessionController(
             try {
                 val draft = if (transcriptDirty || current.activeDraftId == null) confirmedDraft(gen)
                     else api.getDraft(current.activeDraftId)
-                if (gen != draftGeneration) return@launch
+                if (!currentGeneration(gen)) return@launch
                 applyDraftSnapshot(draft, fillTranscriptIfBlank = false)
                 if (draft.transcript != current.transcript) {
                     transcriptDirty = true
@@ -497,7 +513,7 @@ internal class StorySessionController(
                         allowPartialDraft = current.allowPartialDraft
                     )
                 )
-                if (gen == draftGeneration) {
+                if (currentGeneration(gen)) {
                     recomputeJob?.cancel()
                     reviewRevision.invalidate()
                     _state.update {
@@ -520,11 +536,11 @@ internal class StorySessionController(
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (err: Exception) {
-                if (gen == draftGeneration) {
+                if (currentGeneration(gen)) {
                     _state.update { it.copy(errorMsg = err.message) }
                 }
             } finally {
-                if (gen == draftGeneration) {
+                if (currentGeneration(gen)) {
                     _state.update { it.copy(processingKey = null) }
                 }
             }
@@ -818,12 +834,14 @@ internal class StorySessionController(
     }
 
     fun commit() {
+        if (!loginCurrent()) return
         val snapshot = _state.value
         val current = snapshot.reconstruction ?: return
         if (snapshot.saving || !reviewRevision.canSave || current.hasUnresolvedSelectedVisit()) return
         _state.update { it.copy(saving = true, saveError = null) }
         val gen = draftGeneration
         scope.launch {
+            if (!currentGeneration(gen)) return@launch
             try {
                 val res = withTimeoutOrNull(saveTimeoutMs) {
                     api.commit(
@@ -838,19 +856,19 @@ internal class StorySessionController(
                         )
                     )
                 } ?: throw ApiCallException(408, "") // Preserve edits and the idempotent operation ID for retry.
-                if (gen == draftGeneration) {
+                if (currentGeneration(gen)) {
                     _state.update { it.copy(commitReveal = res, activeDraftId = null, saving = false) }
                     onSavedRefresh()
                 }
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (err: Exception) {
-                if (gen == draftGeneration) {
+                if (currentGeneration(gen)) {
                     val transient = err is ApiCallException && (err.statusCode == 0 || err.statusCode == 408 || err.statusCode >= 500)
                     _state.update { it.copy(saveError = if (transient) "" else (err.message ?: ""), saving = false) }
                 }
             } finally {
-                if (gen == draftGeneration) _state.update { it.copy(saving = false) }
+                if (currentGeneration(gen)) _state.update { it.copy(saving = false) }
             }
         }
     }
@@ -928,7 +946,7 @@ internal class StorySessionController(
                         unresolvedMentions = current.unresolvedMentions
                     )
                 )
-                if (gen == draftGeneration && reviewRevision.succeed(token)) {
+                if (currentGeneration(gen) && reviewRevision.succeed(token)) {
                     _state.update {
                         it.copy(
                             reconstruction = updated,
@@ -940,7 +958,7 @@ internal class StorySessionController(
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (err: Exception) {
-                if (gen == draftGeneration && reviewRevision.fail(token, err.message.orEmpty())) {
+                if (currentGeneration(gen) && reviewRevision.fail(token, err.message.orEmpty())) {
                     _state.update {
                         it.copy(
                             recomputing = reviewRevision.pending,
