@@ -1131,13 +1131,21 @@ class FlightsWebE2ETest : WebE2ESupport() {
         assertThat(header).hasText("2024")
         assertThat(page.locator("#flight-detail-duration")).hasCount(0)
         assertThat(page.locator("#flight-detail-countdown")).hasCount(0)
+        // Require the real route projection before locating Edit: the narrow map
+        // mounts above it and must not receive the historical precision click.
+        page.locator("#flight-detail-map").waitFor()
+        page.locator("#flight-map-label-CDG").waitFor()
+        assertThat(page.locator("#flight-detail-map-loading")).hasCount(0)
         captureEvidence("flight-historical-year-phone")
         val edit = page.locator("#flight-detail-edit-historical")
         revealBelow(edit, frame = false)
         // The narrow flight detail keeps laying out after the scroll reveals the
         // editor action (including asynchronously loaded cards). Wait for the
         // actual button and viewport to settle before the one physical click.
+        assertThat(page.locator("#flight-route-globe")).hasCount(0)
         edit.clickComposeInMainList(browserBottomInset = 88.0, minimumStableMillis = 350L)
+        assertThat(page.locator("#flight-route-globe")).hasCount(0)
+        assertThat(page.locator("#flight-historical-editor")).isVisible()
         val precisionMonth = page.locator("#historical-edit-precision-month")
         assertThat(precisionMonth).isVisible()
         precisionMonth.clickComposeInMainList(browserBottomInset = 88.0, minimumStableMillis = 250L)
