@@ -22,14 +22,21 @@ class ConnectSettingsWebE2ETest : WebE2ESupport() {
     }
 
     private fun prepareConnectOff() {
-        page.navigate("$webBaseUrl/#/overview")
+        // Connect settings are independent of the first-launch flow.
+        seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
+        val summary = page.waitForResponse(
+            { it.request().method() == "GET" && it.url().substringBefore('?').endsWith("/api/v1/dashboard/summary") },
+            { page.navigate("$webBaseUrl/#/overview") },
+        )
+        check(summary.ok())
+        check(com.google.gson.JsonParser.parseString(summary.text()).asJsonObject.get("totalFlights").asInt == 1)
         // The local backend's DEV status arrives asynchronously and inserts a
         // header row above the phone gear. Wait for the real local chrome and
         // loaded Overview before measuring the canvas coordinate, not a delay.
         if (java.net.URI(webBaseUrl).host in setOf("127.0.0.1", "localhost")) {
             page.locator("#dev-build-badge").waitFor()
         }
-        dismissFirstAtlasForEmptyAccount()
+        assertThat(page.locator("#first-atlas-skip")).hasCount(0)
         assertThat(page.locator("#overview-stats")).isVisible()
         // The normal header is a distinct semantics/layout node from the welcome header.
         // On wide screens Settings lives in the fixed rail at y=940..996, not in scrollable content.
