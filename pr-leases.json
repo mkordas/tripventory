@@ -1,11 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:1163": {
-      "owner": "dot-d0713-manifest-quota-proof",
-      "expectedHead": "251651f021af9041f6d66f2278cb4a534c8bb73c",
-      "baseHead": "73a690d813bd2d735b56f8e70b59c821b76a9e00",
-      "leaseUntil": "2026-12-28T06:18:08.174Z"
-    }
-  }
+  "leases": {}
 }
