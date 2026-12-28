@@ -814,6 +814,8 @@ jobs:
           else
             # Preserve the original invocation and full target graph on cache miss.
             # Omitting E2E classes did not pass the strict paired byte comparison.
+            # Production linking exhausted the 3 GiB Kotlin daemon heap (PR 1179).
+            scope+=(-Pkotlin.daemon.jvmargs=-Xmx4g)
             tasks+=(:e2eTest:testClasses :composeApp:wasmJsBrowserDistribution)
           fi
           SECONDS=0
@@ -908,7 +910,7 @@ jobs:
     timeout-minutes: 45
     strategy:
       fail-fast: false
-      max-parallel: 4
+      max-parallel: ${{ github.event_name == 'pull_request' && 2 || 4 }}
       matrix:
         # Three Chromium shards and one WebKit recovery check reuse the same production bundle.
         # Full/cross-browser runs retain their original unsharded coverage.

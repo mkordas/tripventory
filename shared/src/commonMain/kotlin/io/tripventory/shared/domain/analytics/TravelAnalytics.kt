@@ -150,7 +150,7 @@ object TravelAnalytics {
         val flightSummary = flightSummary(facts, range)
         return AnalyticsSummary(
             period = period,
-            recordsStart = recordsStart(facts),
+            recordsStart = if (lifetime != null) lifetime.recordsStart else recordsStart(facts),
             kinds = kindSummaries,
             continents = lifetime?.continents ?: continentSummary(facts, range, period),
             flights = flightSummary,
@@ -347,12 +347,14 @@ object TravelAnalytics {
     }
 
     private class LifetimeSummary(
+        val recordsStart: LocalDate?,
         val kinds: List<AnalyticsKindSummary>,
         val continents: AnalyticsContinents,
         val years: List<AnalyticsYear>,
     )
 
     private fun lifetimeSummary(facts: AnalyticsFacts): LifetimeSummary {
+        var earliest: LocalDate? = null
         val years = hashSetOf<Int>()
         val continents = hashSetOf<String>()
         val countryEvents = hashMapOf<String, MutableList<AnalyticsEvidence>>()
@@ -364,6 +366,7 @@ object TravelAnalytics {
                 continents.addAll(facts.continentsOf[event.entityId].orEmpty())
             }
             val span = event.span ?: continue
+            if (earliest == null || span.start < earliest) earliest = span.start
             dated[event.kind.ordinal].add(event.entityId)
             years.add(span.start.year)
             if (span.end.year != span.start.year) years.add(span.end.year)
@@ -375,7 +378,17 @@ object TravelAnalytics {
             val count = present[kind.ordinal].size
             AnalyticsKindSummary(kind, count, 0, 0, 0, 0, count - dated[kind.ordinal].size)
         }
-        return LifetimeSummary(kinds, AnalyticsContinents(continents.size, 0), byYear(facts, years, countryEvents.values))
+        val flightsByYear = mutableMapOf<Int, Int>()
+        for (flight in facts.flights) {
+            val span = flight.departureSpan
+            if (earliest == null || span.start < earliest) earliest = span.start
+            val year = span.start.year
+            years.add(year)
+            if (year == span.end.year) flightsByYear[year] = (flightsByYear[year] ?: 0) + 1
+            else years.add(span.end.year)
+        }
+        return LifetimeSummary(earliest, kinds, AnalyticsContinents(continents.size, 0),
+            byYear(flightsByYear, years, countryEvents.values))
     }
 
     private fun kindSummary(
@@ -496,7 +509,23 @@ object TravelAnalytics {
         }
     }
 
+    // A duplicate needs a shared departure day. A 4 KiB bitmap can rule this
+    // out without allocating route keys. Repeated days and modulo collisions
+    // both fall back to the exact route, date and flight-number comparison.
+    private fun distinctDepartureDays(flights: List<AnalyticsFlight>): Boolean {
+        val seen = IntArray(1024)
+        for (flight in flights) {
+            val day = flight.departureSpan.start.toEpochDays().toInt() and 0x7fff
+            val word = day ushr 5
+            val bit = 1 shl (day and 31)
+            if ((seen[word] and bit) != 0) return false
+            seen[word] = seen[word] or bit
+        }
+        return true
+    }
+
     private fun possibleDuplicateCount(flights: List<AnalyticsFlight>): Int {
+        if (flights.size >= 128 && distinctDepartureDays(flights)) return 0
         val firstOrLastByKey = mutableMapOf<Triple<String, String?, LocalDate>, AnalyticsFlight>()
         val duplicates = mutableMapOf<Triple<String, String?, LocalDate>, DuplicateCounts>()
         var pairs = 0
@@ -615,22 +644,15 @@ object TravelAnalytics {
     ): Int = groups.count { boundedEntityStatus(it, range) == AnalyticsStatus.NEW }
 
     private fun byYear(
-        facts: AnalyticsFacts,
-        years: MutableSet<Int>,
+        flights: Map<Int, Int>,
+        years: Set<Int>,
         countryEvents: Collection<List<AnalyticsEvidence>>,
     ): List<AnalyticsYear> {
         // A country may appear in many years, but only its earliest wholly contained
         // year can be new. Keep crossing evidence for the shared first-time classifier.
         val countries = mutableMapOf<Int, Int>()
         val newCountries = mutableMapOf<Int, Int>()
-        val flights = mutableMapOf<Int, Int>()
         fun MutableMap<Int, Int>.increment(year: Int) { this[year] = (this[year] ?: 0) + 1 }
-        facts.flights.forEach { flight ->
-            val span = flight.departureSpan
-            years.add(span.start.year)
-            years.add(span.end.year)
-            if (span.start.year == span.end.year) flights.increment(span.start.year)
-        }
         countryEvents.forEach { events ->
             val contained = mutableSetOf<Int>()
             events.forEach { event ->

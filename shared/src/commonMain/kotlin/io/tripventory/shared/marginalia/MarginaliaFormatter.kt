@@ -6,7 +6,7 @@ import kotlin.math.floor
 
 /**
  * Renders a [MarginFact] into a sentence in the user's locale and distance unit (`TV-383`). Templates and the weekday/month
- * names come from the seven `marginalia-i18n/<locale>.properties` files (`marginalia.<id>[.<variant>]`, `marginalia.weekday.N`,
+ * names come from the seven `composeResources/files/catalogue/marginalia-i18n/<locale>.properties` files (`marginalia.<id>[.<variant>]`, `marginalia.weekday.N`,
  * `marginalia.month.N`). Distances render with their unit, so templates use `{km}` and never hard-code "km".
  */
 object MarginaliaFormatter {
