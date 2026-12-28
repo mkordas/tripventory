@@ -589,6 +589,15 @@ fun App(
         enabled = route == AppRoute.Overview && overviewPrefs.showRarityVaultPreview,
         refreshKey = listOf(state.savedFlights, pendingMutations, countryPrefsVersion, overviewVisitRevision, overviewFindReload, disconnected)
     )
+    val fingerprintTarget = remember { mutableStateOf<(AppRoute) -> Unit>({}) }
+    val fingerprintNavigation = remember { { target: AppRoute -> fingerprintTarget.value(target) } }
+    val fingerprint = io.tripventory.compose.fingerprint.rememberTravelFingerprint(
+        api = activeTravelDataApi, readCache = readCache, accountNamespace = accountNamespace, strings = strings,
+        enabled = route == AppRoute.TravelFingerprint || route == AppRoute.Overview && overviewPrefs.showTravelFingerprint,
+        pendingEdits = pendingMutations.isNotEmpty(),
+        refreshKey = listOf(state.savedFlights, pendingMutations, countryPrefsVersion, overviewVisitRevision),
+        navigate = fingerprintNavigation,
+    )
     // One scroll state per screen: a scroll index left over from a longer screen must not be applied to a shorter list.
     val scrollDestination = if (route is AppRoute.Settings) {
         settingsOriginRoute?.destination() ?: AppDestination.OVERVIEW
@@ -640,6 +649,7 @@ fun App(
         captureFocus = target.takeUnless { it == QuickCaptureTarget.IMPORT }
         capturePending = null
     }
+    fingerprintTarget.value = ::navigateFeature
     LaunchedEffect(accountNamespace) {
         // The address bar is the source of truth, so Back/Forward, a pasted link and a refresh all land on the same screen.
         val initialHash = AppRoutes.toHash(route)
@@ -732,6 +742,7 @@ fun App(
     val signOutProvider = remember(googleAuthProvider) { googleAuthProvider?.let(::AutoVisitAuthProvider) }
     CompositionLocalProvider(
         LocalAutoVisitEngine provides autoVisit,
+        io.tripventory.compose.fingerprint.LocalTravelFingerprint provides fingerprint,
         LocalOffline provides (disconnected || unreachable),
         io.tripventory.compose.imports.boardingpass.LocalBoardingPassLogin provides boardingPassLogin,
         io.tripventory.compose.story.LocalStoryScope provides storyScope,

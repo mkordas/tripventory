@@ -383,6 +383,8 @@ internal fun AppRouteHost(
                     onShareSnapshotCreated = { funnelTelemetry.onShareSnapshotCreated() },
                     storyApi = activeStoryApi
                 )
+            } else if (route == AppRoute.TravelFingerprint) {
+                FingerprintRoute()
             } else if (inFlightJourney) {
                 val journeyRoute = route as AppRoute.FlightJourney
                 io.tripventory.compose.flight.journey.LiveFlightJourneyScreen(
@@ -570,23 +572,24 @@ internal fun AppRouteHost(
                   onOpenMarginNoteRoute = { navigate(it) }
               )
           }
+          overviewFingerprint(!isFirstRunOverview && overviewPrefs.showTravelFingerprint)
           if (!showFirstAtlasFirst) emitDashboardPanel()
-                    if (!isFirstRunOverview && overviewPrefs.showRarityVaultPreview) {
-                        item {
-                            OverviewRarestFindsBand(
-                                state = rarestFinds, pendingEdits = pendingMutations.isNotEmpty(),
-                                onRetry = { overviewFindReload++ },
-                                onOpen = { id -> navigate(AppRoute.EntityCard(id, overviewRoot = id)) }
-                            )
-                        }
-                    }
-                    if (!isFirstRunOverview) unvisitedAirportsItem(
-                        airportCatalogue, readCache, offlineOutbox, strings, overviewRefreshKey, flightHistoryAvailability,
-                        flightHistoryAllowed = briefingAccessAllowed, state.savedFlights, activeTravelDataApi,
-                        accountNamespace, googleAuthProvider, googleAccountState,
-                        onRetryHistory = { controller.launchLoads(listOf(AppLoad.FLIGHTS)) },
-                        timelineReader = unvisitedTimeline,
-                    )
+          if (!isFirstRunOverview && overviewPrefs.showRarityVaultPreview) {
+              item {
+                  OverviewRarestFindsBand(
+                      state = rarestFinds, pendingEdits = pendingMutations.isNotEmpty(),
+                      onRetry = { overviewFindReload++ },
+                      onOpen = { id -> navigate(AppRoute.EntityCard(id, overviewRoot = id)) }
+                  )
+              }
+          }
+          if (!isFirstRunOverview) unvisitedAirportsItem(
+              airportCatalogue, readCache, offlineOutbox, strings, overviewRefreshKey, flightHistoryAvailability,
+              flightHistoryAllowed = briefingAccessAllowed, state.savedFlights, activeTravelDataApi,
+              accountNamespace, googleAuthProvider, googleAccountState,
+              onRetryHistory = { controller.launchLoads(listOf(AppLoad.FLIGHTS)) },
+              timelineReader = unvisitedTimeline,
+          )
                 }
                 (route as? AppRoute.FlightDetail)?.let { detail ->
                     item {
