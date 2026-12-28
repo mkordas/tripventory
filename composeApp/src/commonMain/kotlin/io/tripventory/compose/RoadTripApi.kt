@@ -27,6 +27,7 @@ import io.tripventory.shared.api.RoadTripTrackPointRequestDto
 import io.tripventory.shared.api.StartRoadTripRecordingRequestDto
 import io.tripventory.shared.api.TrackAppendResultDto
 import kotlinx.serialization.json.Json
+import kotlinx.coroutines.ensureActive
 
 interface RoadTripApi {
     suspend fun searchCities(query: String): List<PlaceDto>
@@ -35,6 +36,7 @@ interface RoadTripApi {
     suspend fun startRecording(request: StartRoadTripRecordingRequestDto): RoadTripDto
     suspend fun appendPoints(tripId: String, points: List<RoadTripTrackPointRequestDto>): TrackAppendResultDto
     suspend fun stopRecording(tripId: String): RoadTripDto
+    suspend fun listForRecordLogin(generation: GoogleLoginGeneration): List<RoadTripDto>? = null
     suspend fun list(): List<RoadTripDto>
     /** One trip with its GPS track points (for the map). */
     suspend fun get(tripId: String): RoadTripDto
@@ -78,6 +80,34 @@ class KtorRoadTripApi(
 
     override suspend fun stopRecording(tripId: String): RoadTripDto = call { token ->
         http.post("$baseUrl/api/v1/road-trips/$tripId/stop") { auth(token) }.body()
+    }
+
+    override suspend fun listForRecordLogin(generation: GoogleLoginGeneration): List<RoadTripDto>? {
+        val provider = accessTokens as? GoogleAuthProvider ?: return null
+        suspend fun checkLogin() {
+            kotlinx.coroutines.currentCoroutineContext().ensureActive()
+            if (provider.loginGeneration?.value !== generation) throw kotlinx.coroutines.CancellationException("Record login changed")
+        }
+        checkLogin()
+        try {
+            val scoped = object : AccessTokenProvider {
+                override suspend fun accessTokenOrNull(): String? {
+                    checkLogin()
+                    return provider.accessTokenOrNull().also { checkLogin() }
+                }
+                override suspend fun refreshAccessTokenAfterUnauthorized(failedToken: String?): String? {
+                    checkLogin()
+                    return provider.refreshAccessTokenAfterUnauthorized(failedToken).also { checkLogin() }
+                }
+            }
+            return KtorRoadTripApi(http, baseUrl, scoped, languageTag).call { token ->
+                checkLogin()
+                if (token == null) throw kotlinx.coroutines.CancellationException("Record login unavailable")
+                http.get("$baseUrl/api/v1/road-trips") { auth(token) }.body<List<RoadTripDto>>()
+            }
+        } finally {
+            checkLogin()
+        }
     }
 
     override suspend fun list(): List<RoadTripDto> = call { token -> http.get("$baseUrl/api/v1/road-trips") { auth(token) }.body() }

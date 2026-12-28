@@ -426,6 +426,14 @@ fun App(
     }
     val tokenProvider = googleAuthProvider ?: accessTokenProvider
     val accountNamespace = googleAccount?.subject ?: previewAccountNamespace(platformApiBaseUrl()) ?: "local"
+    val loginGeneration = googleAuthProvider?.loginGeneration?.collectAsState()?.value
+    val boardingPassLogin = remember(googleAuthProvider, loginGeneration, accountNamespace) {
+        loginGeneration?.takeIf { it.subject == accountNamespace }?.let { expected ->
+            io.tripventory.compose.imports.boardingpass.BoardingPassLogin(expected) {
+                googleAuthProvider?.loginGeneration?.value === expected
+            }
+        }
+    }
     var previousAccountNamespace by remember { mutableStateOf(accountNamespace) }
     LaunchedEffect(accountNamespace) {
         if (previousAccountNamespace != accountNamespace) {
@@ -448,10 +456,18 @@ fun App(
     val readCache = remember(accountNamespace) {
         OfflineReadCache(namespace = accountNamespace, onSave = offlineCopyStatus::record)
     }
+    LaunchedEffect(readCache, offlineCopyStatus) {
+        readCache.dateOnlyReceipt.collect(offlineCopyStatus::recordDateOnlyReceipt)
+    }
     val activeTravelDataApi = remember(baseTravelDataApi, readCache) { baseTravelDataApi.invalidateRegionalAfterWrites(readCache) }
     val activeFlightApi = remember(baseFlightApi, readCache) { baseFlightApi.invalidateRegionalAfterWrites(readCache) }
     val activeRoadTripApi = remember(baseRoadTripApi, readCache) { baseRoadTripApi.invalidateRegionalAfterWrites(readCache) }
-    val activeStoryApi = remember(baseStoryApi, readCache) { baseStoryApi.invalidateRegionalAfterWrites(readCache) }
+    val storyScope = remember(googleAuthProvider, loginGeneration, accountNamespace) {
+        googleAuthProvider?.let { io.tripventory.compose.story.StoryScope(it, loginGeneration, accountNamespace) }
+    }
+    val activeStoryApi = remember(baseStoryApi, readCache, storyScope) {
+        (storyScope?.let(baseStoryApi::forStoryScope) ?: baseStoryApi).invalidateRegionalAfterWrites(readCache)
+    }
     val entityDetailApi = remember(activeTravelDataApi, readCache) {
         activeTravelDataApi.invalidateObservedElevationsAfterAchievementWrites(readCache)
     }
@@ -503,10 +519,12 @@ fun App(
             onStarted = { controllerStarted = true },
         )
     }
-    LaunchedEffect(controller, activeRoadTripApi, disconnected) {
+    LaunchedEffect(controller, activeRoadTripApi, disconnected, storyScope) {
         if (!disconnected) {
             tripSyncRevision.collect {
-                refreshOfflineRoadTrips(readCache, offlineCopyStatus) { activeRoadTripApi.list() }
+                refreshOfflineRoadTrips(readCache, offlineCopyStatus, ownerCurrent = { storyScope?.current() != false }) {
+                    if (storyScope == null) activeRoadTripApi.list() else storyScope.recordRoadTrips(activeRoadTripApi)
+                }
             }
         }
     }
@@ -717,7 +735,12 @@ fun App(
     }
 
     val signOutProvider = remember(googleAuthProvider) { googleAuthProvider?.let(::AutoVisitAuthProvider) }
-    CompositionLocalProvider(LocalAutoVisitEngine provides autoVisit, LocalOffline provides (disconnected || unreachable)) {
+    CompositionLocalProvider(
+        LocalAutoVisitEngine provides autoVisit,
+        LocalOffline provides (disconnected || unreachable),
+        io.tripventory.compose.imports.boardingpass.LocalBoardingPassLogin provides boardingPassLogin,
+        io.tripventory.compose.story.LocalStoryScope provides storyScope,
+    ) {
     AppRouteHost(
         accountNamespace = accountNamespace,
         motionExportController = motionExportController,

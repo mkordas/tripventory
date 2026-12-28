@@ -26,6 +26,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import io.tripventory.compose.story.LocalStoryScope
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -123,12 +124,21 @@ internal fun LazyListScope.unvisitedAirportsItem(
 internal fun rememberUnvisitedTimelineReader(
     cache: OfflineReadCache, api: TravelDataApi, account: String, active: Boolean,
     googleAuthProvider: GoogleAuthProvider?, googleAccountState: MutableState<GoogleAccount?>,
-): UnvisitedTimelineReader = key(cache, api, account, active, googleAuthProvider) {
-    val scope = rememberCoroutineScope()
-    remember {
-        UnvisitedTimelineReader(cache, scope) {
-            captureAirportHistoryOwnerFence(account.takeIf { googleAuthProvider != null }) {
-                googleAuthProvider?.currentAccountOrNull()?.takeIf { googleAccountState.value?.subject == it.subject }
+): UnvisitedTimelineReader {
+    val login = LocalStoryScope.current
+    return key(cache, api, account, active, googleAuthProvider, login) {
+        val scope = rememberCoroutineScope()
+        remember {
+            val scopedApi = if (login == null) api else login.reviewApi(api)
+            val ownedFetch: (suspend () -> List<VisitTimelineEntryDto>?)? =
+                if (googleAuthProvider == null) null else ({ scopedApi?.listVisitTimeline() })
+            UnvisitedTimelineReader(cache, scope, ownedFetch = ownedFetch,
+                sessionCurrent = { login?.current() ?: (googleAuthProvider == null) }) {
+                val accountFence = captureAirportHistoryOwnerFence(account.takeIf { googleAuthProvider != null }) {
+                    googleAuthProvider?.currentAccountOrNull()?.takeIf { googleAccountState.value?.subject == it.subject }
+                }
+                val current: () -> Boolean = { accountFence() && (login?.current() ?: (googleAuthProvider == null)) }
+                current
             }
         }
     }
@@ -143,6 +153,8 @@ internal fun rememberUnvisitedTimelineReader(
 internal class UnvisitedTimelineReader(
     private val cache: OfflineReadCache,
     private val scope: CoroutineScope,
+    private val ownedFetch: (suspend () -> List<VisitTimelineEntryDto>?)? = null,
+    private val sessionCurrent: () -> Boolean = { true },
     private val captureOwner: () -> (() -> Boolean) = { { true } },
 ) {
     private var request: Deferred<PrivateHistoryProjection<List<VisitTimelineEntryDto>>?>? = null
@@ -177,7 +189,8 @@ internal class UnvisitedTimelineReader(
         fetch: suspend () -> List<VisitTimelineEntryDto>,
     ): PrivateHistoryProjection<List<VisitTimelineEntryDto>>? {
         val key = OfflineReadCache.KEY_VISIT_TIMELINE
-        fun current() = sameOwner() && scopes.all { stamp.currentFor(cache.privateReadRevocations.value, it) }
+        fun ownerCurrent() = sessionCurrent() && sameOwner()
+        fun current() = ownerCurrent() && scopes.all { stamp.currentFor(cache.privateReadRevocations.value, it) }
         suspend fun awaitCurrent(read: Deferred<PrivateHistoryProjection<List<VisitTimelineEntryDto>>?>): PrivateHistoryProjection<List<VisitTimelineEntryDto>>? {
             val result = read.await()
             coroutineContext.ensureActive()
@@ -203,12 +216,12 @@ internal class UnvisitedTimelineReader(
             val next = scope.async(start = CoroutineStart.LAZY) {
                 if (!current() || !connected()) return@async null
                 val attempt = cache.beginPrivateRead(key)
-                val result = cancellableRunCatching { fetch() }
+                val result = cancellableRunCatching { if (ownedFetch == null) fetch() else ownedFetch.invoke() }
                 if (isAuthoritativeDenial(result.exceptionOrNull())) {
                     // A received definitive refusal is valid for this exact owner/attempt
                     // even if an unrelated flight projection changed or a waiter disappeared.
                     withContext(NonCancellable) {
-                        if (sameOwner() && stamp.accountEpoch == cache.privateReadRevocations.value.accountEpoch &&
+                        if (ownerCurrent() && stamp.accountEpoch == cache.privateReadRevocations.value.accountEpoch &&
                             cache.currentPrivateRead(key, attempt)) {
                             cache.resolvePrivateRead(key, attempt, false, listOf(key, OfflineReadCache.KEY_VISITS))
                         }
@@ -218,7 +231,7 @@ internal class UnvisitedTimelineReader(
                 coroutineContext.ensureActive()
                 if (!current() || !cache.currentPrivateRead(key, attempt)) return@async null
                 val fresh = result.getOrNull() ?: return@async null
-                val granted = cancellableRunCatching { cache.grantVisitTimeline(attempt, fresh) }.getOrDefault(false)
+                val granted = cancellableRunCatching { cache.grantVisitTimeline(attempt, fresh, ::ownerCurrent) }.getOrDefault(false)
                 coroutineContext.ensureActive()
                 if (!granted || !current() || !cache.currentPrivateRead(key, attempt)) return@async null
                 PrivateHistoryProjection(cache, stamp, fresh)
@@ -266,6 +279,8 @@ internal fun UnvisitedAirportsPanel(
     onRetryHistory: () -> Unit,
     timelineReader: UnvisitedTimelineReader,
 ) {
+    val login = LocalStoryScope.current
+    fun ownerCurrent() = login?.current() != false
     val revision by catalogue.revision.collectAsState()
     var limit by rememberSaveable(readCache) { mutableStateOf(PREVIEW_SIZE) }
     var retry by remember(timelineReader) { mutableStateOf<Any?>(null) }
@@ -276,20 +291,20 @@ internal fun UnvisitedAirportsPanel(
         readCache.privateReadDenied(OfflineReadCache.KEY_FLIGHT_BRIEFING_HISTORY_SCOPE) || briefingHistoryWasDenied(readCache)
     val flightGate = unvisitedHistoryGate(historyAvailability, flightHistoryAllowed, flightHistoryDenied)
     val historyGate = if (privateFrame.denied) UnvisitedHistoryGate.DENIED else flightGate
-    var ranking by remember(catalogue, readCache, outbox, historyAccountNamespace) {
+    var ranking by remember(catalogue, readCache, outbox, historyAccountNamespace, login) {
         mutableStateOf<PrivateHistoryProjection<AirportRankingSnapshot>?>(null)
     }
-    var figuresLoaded by remember(catalogue, readCache, outbox, historyAccountNamespace) { mutableStateOf(false) }
-    var hasFigures by remember(catalogue, readCache, outbox, historyAccountNamespace) { mutableStateOf(false) }
+    var figuresLoaded by remember(catalogue, readCache, outbox, historyAccountNamespace, login) { mutableStateOf(false) }
+    var hasFigures by remember(catalogue, readCache, outbox, historyAccountNamespace, login) { mutableStateOf(false) }
     val travelRevision = LocalOfflineCopyStatus.current?.worldmarkRevision
     LaunchedEffect(
         catalogue, revision, readCache, outbox, refreshKey, travelRevision, historyAvailability,
         flightHistoryAllowed, flightGate, currentSavedFlights, travelDataApi, retry,
-        privateFrame.key, privateFrame.denied, disconnected, historyAccountNamespace
+        privateFrame.key, privateFrame.denied, disconnected, historyAccountNamespace, login, timelineReader
     ) {
         val sameOwner = captureAirportHistoryOwnerFence(historyAccountNamespace, currentHistoryAccount)
         val stamp = readCache.privateReadRevocations.value
-        fun currentOwner() = sameOwner() && scopes.all {
+        fun currentOwner() = ownerCurrent() && sameOwner() && scopes.all {
             stamp.currentFor(readCache.privateReadRevocations.value, it)
         }
         if (!currentOwner()) return@LaunchedEffect
@@ -342,7 +357,7 @@ internal fun UnvisitedAirportsPanel(
         ))
         if (next.visible(readCache, scopes) != null) ranking = next
     }
-    val visible = ranking?.visible(readCache, scopes)
+    val visible = ranking?.takeIf { ownerCurrent() }?.visible(readCache, scopes)
     val rows = visible?.rows
     val historyKnown = visible?.complete == true
     val visibleRows = rows?.takeIf {
@@ -382,9 +397,11 @@ internal fun UnvisitedAirportsPanel(
             Text(strings.text(UiTextAviation.UV_HISTORY_INCOMPLETE),
                 style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
             TextButton(onClick = {
-                if (!readCache.privateReadDenied(OfflineReadCache.KEY_VISIT_TIMELINE) || flightGate != UnvisitedHistoryGate.ALLOWED)
-                    onRetryHistory()
-                retry = Any()
+                if (ownerCurrent()) {
+                    if (!readCache.privateReadDenied(OfflineReadCache.KEY_VISIT_TIMELINE) || flightGate != UnvisitedHistoryGate.ALLOWED)
+                        onRetryHistory()
+                    retry = Any()
+                }
             }, modifier = Modifier.testTag("unvisited-history-retry")) {
                 Text(strings.text(UiText.STATE_RETRY))
             }
@@ -397,7 +414,7 @@ internal fun UnvisitedAirportsPanel(
         if (!historyKnown) {
             Text(strings.text(UiTextAviation.UV_HISTORY_INCOMPLETE),
                 style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
-            TextButton(onClick = { onRetryHistory(); retry = Any() }, modifier = Modifier.testTag("unvisited-history-retry")) {
+            TextButton(onClick = { if (ownerCurrent()) { onRetryHistory(); retry = Any() } }, modifier = Modifier.testTag("unvisited-history-retry")) {
                 Text(strings.text(UiText.STATE_RETRY))
             }
             return@Column
@@ -407,7 +424,7 @@ internal fun UnvisitedAirportsPanel(
                 style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
             return@Column
         }
-        var selection by remember(readCache, privateFrame.key, rows) { mutableStateOf<AirportSnapshotEntryDto?>(null) }
+        var selection by remember(readCache, privateFrame.key, rows, login) { mutableStateOf<AirportSnapshotEntryDto?>(null) }
         selection?.let { airport ->
             AirportChipDialog(airport.iataCode, mapOf(airport.iataCode to airport), strings) { selection = null }
         }
@@ -429,7 +446,7 @@ internal fun UnvisitedAirportsPanel(
                             RankedAirport(
                                 airport, line * columns + offset + 1, peak, gallery || stacked,
                                 Modifier.weight(1f).fillMaxHeight()
-                            ) { selection = airport }
+                            ) { if (ownerCurrent() && ranking?.visible(readCache, scopes)?.rows?.contains(airport) == true) selection = airport }
                         }
                         repeat(columns - group.size) { Spacer(Modifier.weight(1f)) }
                     }

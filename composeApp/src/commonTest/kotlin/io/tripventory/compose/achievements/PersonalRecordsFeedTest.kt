@@ -288,6 +288,46 @@ class PersonalRecordsFeedTest {
 
     @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
     @Test
+    fun `same-subject relogin retires held record success and refusal without poisoning fresh reads`() = runTest {
+        val key = OfflineReadCache.KEY_TOP_SIGHTS
+        val serializer = ListSerializer(SightCatalogItemDto.serializer())
+        val old = listOf(SightCatalogItemDto(catalogEntryId = "c1", geoEntityId = "old", rank = 1,
+            categoryCode = "PEAK", name = "Old sight", visited = true, latitude = 46.0, longitude = 8.0))
+        val fresh = listOf(old.single().copy(geoEntityId = "fresh", name = "Fresh sight", visited = false))
+        for (refused in listOf(false, true)) {
+            val storage = MapSettings()
+            val cache = OfflineReadCache(storage, "same-subject-record-$refused")
+            val retired = GoogleLoginGeneration("same-owner")
+            var current = retired
+            val entered = CompletableDeferred<Unit>()
+            val release = CompletableDeferred<Unit>()
+            val pending = async {
+                readRecordPrivateSource(cache, key, serializer, null,
+                    grantFresh = { attempt, value -> cache.grantTopSights(attempt, value) { current === retired } },
+                    ownerCurrent = { current === retired }) {
+                    entered.complete(Unit)
+                    release.await()
+                    if (refused) throw ApiCallException(403, "denied")
+                    old
+                }
+            }
+            entered.await()
+            current = GoogleLoginGeneration(retired.subject)
+            // No new cache or attempt: the old login alone must retire the result.
+            release.complete(Unit)
+            assertNull(pending.await().value)
+            assertFalse(cache.privateReadDenied(key))
+            assertNull(cache.load(key, serializer))
+            val newLogin = current
+            val allowed = readRecordPrivateSource(cache, key, serializer, null,
+                grantFresh = { attempt, value -> cache.grantTopSights(attempt, value) { current === newLogin } },
+                ownerCurrent = { current === newLogin }) { fresh }
+            assertEquals(fresh, allowed.value)
+            assertEquals(fresh, OfflineReadCache(storage, "same-subject-record-$refused").load(key, serializer))
+        }
+    }
+
+    @Test
     fun `received top sights refusal survives cancellation only for its current owner and attempt`() = runTest {
         val key = OfflineReadCache.KEY_TOP_SIGHTS
         val serializer = ListSerializer(SightCatalogItemDto.serializer())

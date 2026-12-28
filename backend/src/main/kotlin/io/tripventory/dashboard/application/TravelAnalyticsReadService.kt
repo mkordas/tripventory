@@ -17,6 +17,7 @@ import java.time.ZoneId
 import java.time.ZoneOffset
 import java.util.Base64
 import java.util.UUID
+import java.util.function.BiConsumer
 
 @Service
 class TravelAnalyticsReadService(private val loader: TravelAnalyticsFactsLoader, private val footprint: UserFootprintService) {
@@ -25,6 +26,16 @@ class TravelAnalyticsReadService(private val loader: TravelAnalyticsFactsLoader,
         val zone = analyticsZone(timeZone)
         val today = java.time.LocalDate.now(zone).toKotlinLocalDate()
         return TravelAnalytics.summarize(loader.load(userId), period, compare, today).toDto()
+    }
+
+    /** Separate opt-in timing probe. Never invoked by an API request or a budget sample. */
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
+    fun summaryWithPhases(
+        userId: UUID, period: AnalyticsPeriod, compare: Boolean, timeZone: String?, observer: BiConsumer<String, Long>,
+    ): TravelAnalyticsDto {
+        val today = java.time.LocalDate.now(analyticsZone(timeZone)).toKotlinLocalDate()
+        val facts = loader.loadWithPhases(userId, observer)
+        return analyticsPhase(observer, "summary") { TravelAnalytics.summarize(facts, period, compare, today).toDto() }
     }
 
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
@@ -40,7 +51,9 @@ class TravelAnalyticsReadService(private val loader: TravelAnalyticsFactsLoader,
         val page = rows.drop(start).take(limit)
         val names = footprint.describeEntities(page.filterIsInstance<AnalyticsEntityItem>().mapTo(hashSetOf()) { it.entityId },
             LanguagePreferences.fromAcceptLanguage(language).exactTag)
-        val flights = snapshot.facts.flights.associateBy { it.segmentId }
+        val flights = if (kind == AnalyticsItemKind.FLIGHT) {
+            snapshot.facts.flights.associateBy { it.segmentId }
+        } else emptyMap()
         val items = page.map { row ->
             when (row) {
                 is AnalyticsEntityItem -> TravelAnalyticsItemDto(row.kind.name, row.status.name,

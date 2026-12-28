@@ -30,6 +30,7 @@ import kotlinx.coroutines.ensureActive
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
+import io.tripventory.compose.story.LocalStoryScope
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -65,19 +66,22 @@ internal fun rememberOverviewSights(
     refreshKey: Any?,
     enabled: Boolean = true
 ): OverviewSightsState {
+    val login = LocalStoryScope.current
+    fun ownerCurrent() = login?.current() != false
+    val recordApi = remember(login, api) { if (login == null) api else login.reviewApi(api) }
     val serializer = ListSerializer(SightCatalogItemDto.serializer())
     val key = OfflineReadCache.KEY_TOP_SIGHTS
     val frame = privateHistoryFrame(readCache, listOf(key))
     val disconnected by OfflineMode.disconnected.collectAsState()
-    var projection by remember(accountNamespace, readCache, languageTag) {
+    var projection by remember(accountNamespace, readCache, languageTag, login) {
         mutableStateOf(readCache.load(key, serializer).takeUnless { readCache.privateReadDenied(key) }
             ?.let { PrivateHistoryProjection(readCache, readCache.privateReadRevocations.value, it) })
     }
-    var loadError by remember(accountNamespace, readCache, languageTag) { mutableStateOf(false) }
-    var retryTick by remember(accountNamespace, readCache) { mutableIntStateOf(0) }
+    var loadError by remember(accountNamespace, readCache, languageTag, login) { mutableStateOf(false) }
+    var retryTick by remember(accountNamespace, readCache, login) { mutableIntStateOf(0) }
 
-    LaunchedEffect(api, accountNamespace, readCache, languageTag, refreshKey, retryTick, enabled, disconnected) {
-        if (!enabled) return@LaunchedEffect
+    LaunchedEffect(recordApi, accountNamespace, readCache, languageTag, refreshKey, retryTick, enabled, disconnected, login) {
+        if (!enabled || !ownerCurrent()) return@LaunchedEffect
         loadError = false
         if (disconnected) {
             if (projection?.visible(readCache, listOf(key)) == null) projection = null
@@ -89,9 +93,11 @@ internal fun rememberOverviewSights(
         // is not published until a denied older offline copy has been replaced durably.
         val fallback = projection?.takeIf { it.visible(readCache, listOf(key)) != null }
         val result = readRecordPrivateSource(readCache, key, serializer, fallback?.value,
-            expectedAccountEpoch = epoch, grantFresh = readCache::grantTopSights) { api.listTopSights().sortedBy(SightCatalogItemDto::rank) }
+            expectedAccountEpoch = epoch,
+            grantFresh = { attempt, value -> readCache.grantTopSights(attempt, value, ::ownerCurrent) },
+            ownerCurrent = ::ownerCurrent) { recordApi?.listTopSights()?.sortedBy(SightCatalogItemDto::rank) }
         kotlinx.coroutines.currentCoroutineContext().ensureActive()
-        if (epoch != readCache.privateReadRevocations.value.accountEpoch) return@LaunchedEffect
+        if (!ownerCurrent() || epoch != readCache.privateReadRevocations.value.accountEpoch) return@LaunchedEffect
         val value = result.value
         val stamp = result.freshRevocation
         // Only a normal read failure may return the same previously authorized
@@ -106,9 +112,9 @@ internal fun rememberOverviewSights(
         }
         loadError = projection == null
     }
-    val visible = projection?.takeIf { !frame.denied && it.visible(readCache, listOf(key)) != null }
+    val visible = projection?.takeIf { ownerCurrent() && !frame.denied && it.visible(readCache, listOf(key)) != null }
     return OverviewSightsState(visible?.value, loadError || frame.denied || (projection != null && visible == null),
-        retry = { retryTick++ }, sourceProjection = visible)
+        retry = { if (ownerCurrent()) retryTick++ }, sourceProjection = visible)
 
 }
 

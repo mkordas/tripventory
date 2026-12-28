@@ -1,5 +1,6 @@
 package io.tripventory.achievements.application
 
+import io.tripventory.aviation.application.AircraftCatalog
 import io.tripventory.aviation.application.AircraftTypeEntry
 import io.tripventory.aviation.application.AirlineEntry
 import io.tripventory.countries.application.CountryMemberFact
@@ -26,6 +27,38 @@ class AviationCollectorMembershipTest {
         CompletedFlightFact(
             if (reverse) b else a, if (reverse) a else b, null, id, op, marketing, year, 12, actual,
         )
+
+    @Test
+    fun `first flights follow catalogue makers and require unambiguous completed segments`() {
+        val catalogue = checkNotNull(javaClass.getResourceAsStream("/catalogue/aircraft-types.tsv"))
+            .bufferedReader().use { AircraftCatalog.parse(it.readText()) }
+        val collector = AviationCollectorMembership(catalogue, emptyList())
+        val examples = mapOf(
+            "A320" to "FLOWN_MAKER_AIRBUS",
+            "B738" to "FLOWN_MAKER_BOEING",
+            "E190" to "FLOWN_MAKER_EMBRAER",
+            "DH8D" to "FLOWN_MAKER_DHC",
+            "AT72" to "FLOWN_MAKER_ATR",
+            "CRJ9" to "FLOWN_MAKER_BOMBARDIER",
+            "MD82" to "FLOWN_MAKER_MCDONNELL_DOUGLAS",
+            "C172" to "FLOWN_MAKER_CESSNA",
+            "F100" to "FLOWN_MAKER_FOKKER",
+            "SF34" to "FLOWN_MAKER_SAAB",
+            "B190" to "FLOWN_MAKER_BEECHCRAFT",
+            "B462" to "FLOWN_MAKER_BAE_SYSTEMS",
+        )
+        fun flight(id: String, code: String?) = fact(id, 2024, null).copy(aircraftTypeCode = code)
+        fun awards(vararg flights: CompletedFlightFact) =
+            collector.resolve(AchievementInputs(completedFlightFacts = flights.toList()))
+                .filterKeys { it.startsWith("FLOWN_MAKER_") }
+        val all = awards(*examples.keys.map { flight(it, it) }.toTypedArray())
+        assertEquals(examples.entries.associate { (code, set) -> set to setOf(code) }, all)
+        val first = flight("a", " a320 ")
+        val repeated = awards(first, first, flight("b", "A321"), flight("c", "ZZZZ"), flight("d", null))
+        assertEquals(mapOf("FLOWN_MAKER_AIRBUS" to setOf("a")), repeated.filterValues { it.isNotEmpty() })
+        assertEquals(awards(), awards(first, flight("a", "B738")))
+        assertFalse("FLOWN_MAKER_AIRBUS" in collector.resolve(AchievementInputs(aircraftTypeIds = setOf("A320"))))
+    }
 
     @Test
     fun `calendar counts each eligible segment once across years and preserves missing history`() {

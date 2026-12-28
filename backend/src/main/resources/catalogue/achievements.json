@@ -288,6 +288,66 @@
       "total": 1
     },
     {
+      "id": "FLOWN_MAKER_AIRBUS",
+      "description": "First completed flight on an aircraft manufactured by Airbus",
+      "total": 1
+    },
+    {
+      "id": "FLOWN_MAKER_BOEING",
+      "description": "First completed flight on an aircraft manufactured by Boeing",
+      "total": 1
+    },
+    {
+      "id": "FLOWN_MAKER_EMBRAER",
+      "description": "First completed flight on an aircraft manufactured by Embraer",
+      "total": 1
+    },
+    {
+      "id": "FLOWN_MAKER_DHC",
+      "description": "First completed flight on an aircraft manufactured by de Havilland Canada",
+      "total": 1
+    },
+    {
+      "id": "FLOWN_MAKER_ATR",
+      "description": "First completed flight on an aircraft manufactured by ATR",
+      "total": 1
+    },
+    {
+      "id": "FLOWN_MAKER_BOMBARDIER",
+      "description": "First completed flight on an aircraft manufactured by Bombardier",
+      "total": 1
+    },
+    {
+      "id": "FLOWN_MAKER_MCDONNELL_DOUGLAS",
+      "description": "First completed flight on an aircraft manufactured by McDonnell Douglas",
+      "total": 1
+    },
+    {
+      "id": "FLOWN_MAKER_CESSNA",
+      "description": "First completed flight on an aircraft manufactured by Cessna",
+      "total": 1
+    },
+    {
+      "id": "FLOWN_MAKER_FOKKER",
+      "description": "First completed flight on an aircraft manufactured by Fokker",
+      "total": 1
+    },
+    {
+      "id": "FLOWN_MAKER_SAAB",
+      "description": "First completed flight on an aircraft manufactured by Saab",
+      "total": 1
+    },
+    {
+      "id": "FLOWN_MAKER_BEECHCRAFT",
+      "description": "First completed flight on an aircraft manufactured by Beechcraft",
+      "total": 1
+    },
+    {
+      "id": "FLOWN_MAKER_BAE_SYSTEMS",
+      "description": "First completed flight on an aircraft manufactured by BAE Systems",
+      "total": 1
+    },
+    {
       "id": "FLOWN_AIRCRAFT_SEATS_LT_15",
       "description": "Completed flight on a reviewed aircraft type whose maximum passenger seat bound is strictly below 15",
       "total": 1
@@ -1953,6 +2013,150 @@
       "tiers": [
         {
           "tier": "EPIC",
+          "threshold": 1
+        }
+      ],
+      "oneShot": true
+    },
+    {
+      "id": "first_airbus",
+      "titleKey": "achievement.family.first_airbus.title",
+      "setId": "FLOWN_MAKER_AIRBUS",
+      "tiers": [
+        {
+          "tier": "COMMON",
+          "threshold": 1
+        }
+      ],
+      "oneShot": true
+    },
+    {
+      "id": "first_boeing",
+      "titleKey": "achievement.family.first_boeing.title",
+      "setId": "FLOWN_MAKER_BOEING",
+      "tiers": [
+        {
+          "tier": "COMMON",
+          "threshold": 1
+        }
+      ],
+      "oneShot": true
+    },
+    {
+      "id": "first_embraer",
+      "titleKey": "achievement.family.first_embraer.title",
+      "setId": "FLOWN_MAKER_EMBRAER",
+      "tiers": [
+        {
+          "tier": "COMMON",
+          "threshold": 1
+        }
+      ],
+      "oneShot": true
+    },
+    {
+      "id": "first_dhc",
+      "titleKey": "achievement.family.first_dhc.title",
+      "setId": "FLOWN_MAKER_DHC",
+      "tiers": [
+        {
+          "tier": "COMMON",
+          "threshold": 1
+        }
+      ],
+      "oneShot": true
+    },
+    {
+      "id": "first_atr",
+      "titleKey": "achievement.family.first_atr.title",
+      "setId": "FLOWN_MAKER_ATR",
+      "tiers": [
+        {
+          "tier": "COMMON",
+          "threshold": 1
+        }
+      ],
+      "oneShot": true
+    },
+    {
+      "id": "first_bombardier",
+      "titleKey": "achievement.family.first_bombardier.title",
+      "setId": "FLOWN_MAKER_BOMBARDIER",
+      "tiers": [
+        {
+          "tier": "COMMON",
+          "threshold": 1
+        }
+      ],
+      "oneShot": true
+    },
+    {
+      "id": "first_mcdonnell_douglas",
+      "titleKey": "achievement.family.first_mcdonnell_douglas.title",
+      "setId": "FLOWN_MAKER_MCDONNELL_DOUGLAS",
+      "tiers": [
+        {
+          "tier": "COMMON",
+          "threshold": 1
+        }
+      ],
+      "oneShot": true
+    },
+    {
+      "id": "first_cessna",
+      "titleKey": "achievement.family.first_cessna.title",
+      "setId": "FLOWN_MAKER_CESSNA",
+      "tiers": [
+        {
+          "tier": "COMMON",
+          "threshold": 1
+        }
+      ],
+      "oneShot": true
+    },
+    {
+      "id": "first_fokker",
+      "titleKey": "achievement.family.first_fokker.title",
+      "setId": "FLOWN_MAKER_FOKKER",
+      "tiers": [
+        {
+          "tier": "COMMON",
+          "threshold": 1
+        }
+      ],
+      "oneShot": true
+    },
+    {
+      "id": "first_saab",
+      "titleKey": "achievement.family.first_saab.title",
+      "setId": "FLOWN_MAKER_SAAB",
+      "tiers": [
+        {
+          "tier": "COMMON",
+          "threshold": 1
+        }
+      ],
+      "oneShot": true
+    },
+    {
+      "id": "first_beechcraft",
+      "titleKey": "achievement.family.first_beechcraft.title",
+      "setId": "FLOWN_MAKER_BEECHCRAFT",
+      "tiers": [
+        {
+          "tier": "COMMON",
+          "threshold": 1
+        }
+      ],
+      "oneShot": true
+    },
+    {
+      "id": "first_bae_systems",
+      "titleKey": "achievement.family.first_bae_systems.title",
+      "setId": "FLOWN_MAKER_BAE_SYSTEMS",
+      "tiers": [
+        {
+          "tier": "COMMON",
           "threshold": 1
         }
       ],

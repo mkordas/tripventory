@@ -26,6 +26,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import io.tripventory.compose.story.LocalStoryScope
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -57,6 +58,8 @@ import io.tripventory.shared.offline.airports.AirportWorldSets
 import io.tripventory.shared.offline.airports.RarestVisitedAirports
 import io.tripventory.shared.offline.OfflineOutbox
 import io.tripventory.shared.offline.OfflineReadCache
+import io.tripventory.shared.offline.OverviewReadGrant
+import io.tripventory.shared.offline.PrivateReadRevocations
 import io.tripventory.shared.offline.airports.AirportOfflineCatalogue
 import io.tripventory.shared.api.UpdateCountryCategoryPreferencesDto
 import kotlin.time.Clock
@@ -67,6 +70,8 @@ import io.tripventory.shared.api.DateOnlyFlightDto
 import io.tripventory.shared.api.VisitTimelineEntryDto
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
 
 internal data class OverviewAirportProjection(
     val rarest: AirportSnapshotEntryDto?,
@@ -142,10 +147,16 @@ internal fun OverviewTravelCard(
     onOpenRecord: (io.tripventory.shared.domain.AppRoute.EntityCard) -> Unit,
 ) {
     val strings = LocalUiStrings.current
+    val login = LocalStoryScope.current
+    fun ownerCurrent() = login?.current() != false
+    val recordApi = remember(login, api) { if (login == null) api else login.reviewApi(api) }
     val scope = rememberCoroutineScope()
     val landmarkPins = remember(sightsState.sights) { collectedLandmarkPins(sightsState.sights.orEmpty()) }
-    var years by remember(accountNamespace) { mutableStateOf<List<Int>>(emptyList()) }
-    var eraYears by remember(accountNamespace) { mutableStateOf<List<Int>>(emptyList()) }
+    var years by remember(accountNamespace, readCache, login) { mutableStateOf<List<Int>>(emptyList()) }
+    var yearsStamp by remember(accountNamespace, readCache, login) { mutableStateOf(readCache.privateReadRevocations.value) }
+    var yearsSource by remember(accountNamespace, readCache, login) { mutableStateOf<String?>(null) }
+    var eraYears by remember(accountNamespace, readCache, login) { mutableStateOf<List<Int>>(emptyList()) }
+    var erasStamp by remember(accountNamespace, readCache, login) { mutableStateOf(readCache.privateReadRevocations.value) }
     // Era scrubber position: cumulative "up to the end of this year", only in the all-time view; null is all time itself.
     var through by remember(accountNamespace, year) { mutableStateOf<Int?>(null) }
     var requestedThrough by remember(accountNamespace, year) { mutableStateOf<Int?>(null) }
@@ -160,38 +171,46 @@ internal fun OverviewTravelCard(
     // Hydrating an empty lane or clearing a legacy-only denial may leave savedFlights unchanged.
     val flightProjectionRefreshKey = recordFlightRefreshKey(refreshKey, flightHistoryKnown, flightPairAllowed)
     val privateHistoryDenied = airportHistoryFrame.denied
-    var stats by remember(accountNamespace, readCache, year) {
+    var stats by remember(accountNamespace, readCache, year, login) {
         mutableStateOf<OverviewStatsDto?>(readCache.load(statsKey(year, through), OverviewStatsDto.serializer())
             .takeUnless { readCache.privateReadDenied(overviewScope) })
     }
+    var statsStamp by remember(accountNamespace, readCache, year, login) { mutableStateOf(readCache.privateReadRevocations.value) }
+    fun overviewStampCurrent(stamp: PrivateReadRevocations, periodKey: String? = null): Boolean =
+        overviewRecordProjectionCurrent(readCache, stamp, periodKey, ::ownerCurrent)
     var atlasHeroVisible by remember(accountNamespace, year, through) { mutableStateOf(false) }
-    var progress by remember(readCache) { mutableStateOf(readCache.load(countryScope, CountryProgressDto.serializer())
+    var progress by remember(readCache, login) { mutableStateOf(readCache.load(countryScope, CountryProgressDto.serializer())
         .takeUnless { readCache.privateReadDenied(countryScope) }) }
-    var progressRevision by remember(readCache) { mutableStateOf(readCache.privateReadRevocations.value) }
-    fun countryReadCurrent(stamp: io.tripventory.shared.offline.PrivateReadRevocations): Boolean =
-        !readCache.privateReadDenied(countryScope) && stamp.currentFor(readCache.privateReadRevocations.value, countryScope)
-    // The marker is authoritative in this composition, before a clearing effect can run.
+    var progressRevision by remember(readCache, login) { mutableStateOf(readCache.privateReadRevocations.value) }
+    fun countryReadCurrent(stamp: PrivateReadRevocations): Boolean = countryRecordActionCurrent(readCache, stamp, ::ownerCurrent)
+    fun countryActionApi(stamp: PrivateReadRevocations): TravelDataApi? =
+        if (login == null) api.takeIf { countryReadCurrent(stamp) }
+        else login.recordActionApi(api) { countryReadCurrent(stamp) }
+    // Bind visible values and callbacks to the same rendered immutable authority.
+    val renderedProgressRevision = progressRevision
     val visibleProgress = progress.takeIf { countryScope !in denials &&
-        progressRevision.currentFor(revocations, countryScope) && countryReadCurrent(progressRevision) }
+        renderedProgressRevision.currentFor(revocations, countryScope) && countryReadCurrent(renderedProgressRevision) }
 
     var reload by remember { mutableIntStateOf(0) }
-    var freshAtlasStats by remember(accountNamespace, year, through, refreshKey, reload, countryPrefsVersion) { mutableStateOf(false) }
-    var selectedId by remember(accountNamespace, year) { mutableStateOf<String?>(null) }
-    var selectionRevision by remember { mutableIntStateOf(0) }
-    var marking by remember { mutableStateOf(false) }
-    var showUnvisited by remember { mutableStateOf(false) }
-    var airportProjection by remember(catalogue, accountNamespace, readCache, outbox) {
+    var freshAtlasStats by remember(accountNamespace, year, through, refreshKey, reload, countryPrefsVersion, login) { mutableStateOf(false) }
+    var selectedId by remember(accountNamespace, year, login) { mutableStateOf<String?>(null) }
+    var selectionRevision by remember(login) { mutableIntStateOf(0) }
+    var marking by remember(login, renderedProgressRevision) { mutableStateOf(false) }
+    var showUnvisited by remember(login) { mutableStateOf(false) }
+    var airportProjection by remember(catalogue, accountNamespace, readCache, outbox, login) {
         mutableStateOf<PrivateHistoryProjection<OverviewAirportProjection>?>(null)
     }
     var recordAirportEntries by remember(catalogue) { mutableStateOf(emptyList<AirportSnapshotEntryDto>()) }
     var airportCatalogueAvailable by remember(catalogue, accountNamespace) { mutableStateOf(false) }
     val catalogueRevision by catalogue.revision.collectAsState()
     LaunchedEffect(catalogue, accountNamespace, catalogueRevision, readCache, outbox, flightProjectionRefreshKey,
-        airportHistoryFrame.key, privateHistoryDenied, airportRecordFrame.key, airportRecordFrame.denied) {
+        airportHistoryFrame.key, privateHistoryDenied, airportRecordFrame.key, airportRecordFrame.denied, login) {
+        if (!ownerCurrent()) return@LaunchedEffect
         val stamp = readCache.privateReadRevocations.value
         val recordsAuthorizedAtRead = !briefingHistoryWasDenied(readCache)
         val airports = catalogue.all()
         kotlinx.coroutines.currentCoroutineContext().ensureActive()
+        if (!ownerCurrent()) return@LaunchedEffect
         recordAirportEntries = airports
         airportCatalogueAvailable = airports.isNotEmpty()
         if (privateHistoryDenied || privateAirportHistoryKeys.any(readCache::privateReadDenied)) {
@@ -211,12 +230,12 @@ internal fun OverviewTravelCard(
         val next = PrivateHistoryProjection(readCache, stamp,
             buildOverviewAirportProjection(airports, visitedIds, timedKnown && historicalKnown && visitsKnown,
                 recordsAuthorized = recordsCurrent))
-        if (next.visible(readCache, privateAirportHistoryKeys) != null) airportProjection = next
+        if (ownerCurrent() && next.visible(readCache, privateAirportHistoryKeys) != null) airportProjection = next
     }
-    val visibleAirportProjection = airportProjection?.visible(readCache, privateAirportHistoryKeys)
+    val visibleAirportProjection = airportProjection?.takeIf { ownerCurrent() }?.visible(readCache, privateAirportHistoryKeys)
     // The existing positive-airport shelf remains based on its independent
     // authorized sources. Lifetime records additionally require the flight pair.
-    val airportRecordProjection = airportProjection?.takeUnless { briefingHistoryWasDenied(readCache) }
+    val airportRecordProjection = airportProjection?.takeUnless { !ownerCurrent() || briefingHistoryWasDenied(readCache) }
         ?.takeIf { !airportRecordFrame.denied && it.visible(readCache, recordAirportScopes) != null }
     val rarestAirport = airportRecordProjection?.value?.rarest
     val airportSets = visibleAirportProjection?.sets.orEmpty()
@@ -230,97 +249,128 @@ internal fun OverviewTravelCard(
         if (countryPrefsVersion > 0 && countryReadCurrent(progressRevision))
             readCache.load(countryScope, CountryProgressDto.serializer())?.let { progress = it }
     }
-    LaunchedEffect(api, accountNamespace, readCache, year, requestedThrough, refreshKey, reload, countryPrefsVersion, disconnected) {
+    LaunchedEffect(recordApi, accountNamespace, readCache, year, requestedThrough, refreshKey, reload, countryPrefsVersion, disconnected, login) {
+        if (!ownerCurrent() || recordApi == null) return@LaunchedEffect
         val target = requestedThrough
         val periodKey = statsKey(year, target)
-        val cached = readCache.load(periodKey, OverviewStatsDto.serializer()).takeUnless {
-            readCache.privateReadDenied(overviewScope) || readCache.privateReadDenied(periodKey)
+        val cachedStamp = readCache.privateReadRevocations.value
+        val cached = readCache.load(periodKey, OverviewStatsDto.serializer()).takeIf { overviewStampCurrent(cachedStamp, periodKey) }
+        fun publishCached() {
+            stats = cached.takeIf { overviewStampCurrent(cachedStamp, periodKey) }
+            statsStamp = cachedStamp
         }
         if (cached != null && target != through) {
-            stats = cached
+            publishCached()
             through = target
         }
         freshAtlasStats = false
         if (disconnected) {
             through = target
-            stats = cached ?: stats?.takeIf { it.year == year && it.through == target &&
-                !readCache.privateReadDenied(overviewScope) && !readCache.privateReadDenied(periodKey) }
+            if (cached != null) publishCached()
+            else stats = stats?.takeIf { it.year == year && it.through == target && overviewStampCurrent(statsStamp, periodKey) }
             return@LaunchedEffect
         }
         val attempt = readCache.beginPrivateRead(overviewScope)
         val periodAttempt = readCache.beginPrivateRead(periodKey)
         val zone = runCatching { platformTimeZoneId() }.getOrDefault("UTC")
-        val response = cancellableRunCatching { api.overviewStats(year, zone, target) }
+        fun readCurrent() = ownerCurrent() && readCache.currentPrivateRead(overviewScope, attempt) &&
+            readCache.currentPrivateRead(periodKey, periodAttempt)
+        val response = cancellableRunCatching { recordApi.overviewStats(year, zone, target) }
+        if (isAuthoritativeDenial(response.exceptionOrNull())) {
+            withContext(NonCancellable) {
+                if (readCurrent()) {
+                    val keys = readCache.overviewPeriodKeys().toList() + listOf(statsKey(null), periodKey)
+                    readCache.resolvePrivateRead(overviewScope, attempt, false, keys)
+                    if (readCurrent())
+                        readCache.resolvePrivateRead(periodKey, periodAttempt, false, listOf(periodKey))
+                }
+            }
+            return@LaunchedEffect
+        }
         kotlinx.coroutines.currentCoroutineContext().ensureActive()
-        if (!readCache.currentPrivateRead(overviewScope, attempt) ||
-            !readCache.currentPrivateRead(periodKey, periodAttempt)) return@LaunchedEffect
+        if (!readCurrent()) return@LaunchedEffect
         through = target
         val loaded = response.getOrNull()
         val fresh = loaded?.takeIf { it.year == year && it.through == target }
         if (fresh != null) {
-            if (!readCache.resolvePrivateRead(periodKey, periodAttempt, true, listOf(periodKey)) ||
-                !readCache.resolvePrivateRead(overviewScope, attempt, true, readCache.overviewPeriodKeys().toList() + periodKey)) return@LaunchedEffect
+            val grant = readCache.grantOverviewRead(periodKey, attempt, periodAttempt, fresh, ::readCurrent)
             kotlinx.coroutines.currentCoroutineContext().ensureActive()
+            if (grant == OverviewReadGrant.Rejected || !readCurrent()) return@LaunchedEffect
+            statsStamp = readCache.privateReadRevocations.value
             stats = fresh
             freshAtlasStats = true
-            cache(readCache, year, target, fresh)
-            if (fresh.availableYears.isNotEmpty()) years = fresh.availableYears
+            // Typed recovery already committed the exact replacement and index.
+            if (grant == OverviewReadGrant.Ordinary) cache(readCache, year, target, fresh, ::readCurrent)
+            if (readCurrent() && overviewStampCurrent(statsStamp, periodKey) && fresh.availableYears.isNotEmpty()) {
+                years = fresh.availableYears
+                yearsStamp = statsStamp
+                yearsSource = periodKey
+            }
         } else {
             val error = response.exceptionOrNull()
-            val denied = isAuthoritativeDenial(error)
             val retryable = error?.let(::isRetryableForOfflineRead) == true
-            if (denied) {
-                val keys = readCache.overviewPeriodKeys().toList() + listOf(statsKey(null), periodKey)
-                stats = null; years = emptyList(); eraYears = emptyList()
-                if (readCache.resolvePrivateRead(overviewScope, attempt, false, keys)) keys.distinct().forEach(readCache::remove)
-                readCache.resolvePrivateRead(periodKey, periodAttempt, false, listOf(periodKey))
-            } else if (!retryable) {
+            if (!retryable) {
                 // Mismatched period, null, 4xx validation, or decode failure must not display wrong figures or deny cached history.
-                stats = cached.takeUnless { readCache.privateReadDenied(overviewScope) || readCache.privateReadDenied(periodKey) }
-            } else stats = (cached ?: stats?.takeIf { it.year == year && it.through == target })
-                .takeUnless { readCache.privateReadDenied(overviewScope) || readCache.privateReadDenied(periodKey) }
+                publishCached()
+            } else if (cached != null) publishCached()
+            else stats = stats?.takeIf { it.year == year && it.through == target && overviewStampCurrent(statsStamp, periodKey) }
         }
     }
-    LaunchedEffect(logbook, accountNamespace, refreshKey, disconnected, overviewScope in denials) {
-        if (disconnected || overviewScope in denials) return@LaunchedEffect
-        val eras = logbook?.let { cancellableRunCatching { it.eras() }.getOrNull() } ?: return@LaunchedEffect
+    LaunchedEffect(logbook, accountNamespace, refreshKey, disconnected, overviewScope in denials, login) {
+        if (!ownerCurrent() || disconnected || overviewScope in denials) return@LaunchedEffect
+        val stamp = readCache.privateReadRevocations.value
+        val eras = logbook?.let { api ->
+            cancellableRunCatching { if (login == null) api.eras() else login.recordEras(api) }.getOrNull()
+        } ?: return@LaunchedEffect
         kotlinx.coroutines.currentCoroutineContext().ensureActive()
-        if (!readCache.privateReadDenied(overviewScope)) eraYears = eras.map { it.year }
+        if (overviewStampCurrent(stamp)) {
+            erasStamp = stamp
+            eraYears = eras.map { it.year }
+        }
     }
     LaunchedEffect(denials) {
-        if (overviewScope in denials) { stats = null; years = emptyList(); eraYears = emptyList() }
+        if (readCache.privateReadDenied(overviewScope)) { stats = null; years = emptyList(); eraYears = emptyList() }
         if (readCache.privateReadDenied(countryScope)) progress = null
     }
-    val eraStops = remember(eraYears, years) { EraStops.of(eraYears, years) }
+    val visibleYears = years.takeIf { overviewStampCurrent(yearsStamp, yearsSource) }.orEmpty()
+    val visibleEras = eraYears.takeIf { overviewStampCurrent(erasStamp) }.orEmpty()
+    val eraStops = remember(visibleEras, visibleYears) { EraStops.of(visibleEras, visibleYears) }
     // A refresh can drop the chosen year from the stops; the scrubber then goes back to all time instead of disagreeing with the figures.
     LaunchedEffect(eraStops) { requestedThrough?.let { if (eraStops.years.isNotEmpty() && it !in eraStops.years) requestedThrough = null } }
-    LaunchedEffect(api, readCache, refreshKey, reload, countryPrefsVersion, disconnected) {
+    LaunchedEffect(recordApi, readCache, refreshKey, reload, countryPrefsVersion, disconnected, login) {
+        if (!ownerCurrent() || recordApi == null) return@LaunchedEffect
         if (disconnected) {
             if (readCache.privateReadDenied(countryScope)) progress = null
             return@LaunchedEffect
         }
         if (progressRevision.accountEpoch != readCache.privateReadRevocations.value.accountEpoch) return@LaunchedEffect
         val attempt = readCache.beginPrivateRead(countryScope)
-        val result = cancellableRunCatching { api.countriesProgress() }
+        val result = cancellableRunCatching { recordApi.countriesProgress() }
+        if (isAuthoritativeDenial(result.exceptionOrNull())) {
+            withContext(NonCancellable) {
+                if (ownerCurrent() && readCache.currentPrivateRead(countryScope, attempt) &&
+                    progressRevision.accountEpoch == readCache.privateReadRevocations.value.accountEpoch)
+                    readCache.resolvePrivateRead(countryScope, attempt, false, listOf(countryScope))
+            }
+            return@LaunchedEffect
+        }
         kotlinx.coroutines.currentCoroutineContext().ensureActive()
-        if (!readCache.currentPrivateRead(countryScope, attempt)) return@LaunchedEffect
+        if (!ownerCurrent() || !readCache.currentPrivateRead(countryScope, attempt)) return@LaunchedEffect
         val fresh = result.getOrNull()
         if (fresh != null) {
-            if (!readCache.grantCountryProgress(attempt, fresh)) return@LaunchedEffect
+            if (!readCache.grantCountryProgress(attempt, fresh, ::ownerCurrent)) return@LaunchedEffect
             kotlinx.coroutines.currentCoroutineContext().ensureActive()
-            if (!readCache.currentPrivateRead(countryScope, attempt) || readCache.privateReadDenied(countryScope)) return@LaunchedEffect
+            if (!ownerCurrent() || !readCache.currentPrivateRead(countryScope, attempt) || readCache.privateReadDenied(countryScope)) return@LaunchedEffect
             progressRevision = readCache.privateReadRevocations.value
             progress = fresh
-        } else if (isAuthoritativeDenial(result.exceptionOrNull())) {
-            progress = null
-            readCache.resolvePrivateRead(countryScope, attempt, false, listOf(countryScope))
         }
     }
 
     // Only the flights of the chosen year are drawn, like the figures above them.
-    val routes = if (privateHistoryDenied) null else rememberFlightRouteMap(catalogue, readCache, outbox, flightProjectionRefreshKey, year, through)
+    val routes = if (!ownerCurrent() || privateHistoryDenied) null else rememberFlightRouteMap(catalogue, readCache, outbox, flightProjectionRefreshKey, year, through)
     val selection = remember(visibleProgress) { CountryCategorySelection.fromProgress(visibleProgress) }
-    val current = stats.takeUnless { overviewScope in denials || statsKey(year, through) in denials }
+    val current = stats.takeIf { overviewStampCurrent(statsStamp, statsKey(year, through)) &&
+        overviewScope !in denials && statsKey(year, through) !in denials }
     LaunchedEffect(atlasHeroVisible, freshAtlasStats, current, year, through, funnelTelemetry) {
         // This is the rendered all-time atlas, not a precomposed placeholder or cached summary.
         if (atlasHeroVisible && freshAtlasStats && year == null && through == null && current != null) {
@@ -342,8 +392,8 @@ internal fun OverviewTravelCard(
     // A tier switched on earlier may have no country in the chosen period; it is then not shown in the legend and must not
     // keep emptying the shelf and the map, so only tiers that exist in this period filter.
     val benchmarks = remember(visibleProgress) { visibleProgress?.countries?.let { CountryBenchmarks.of(it) } }
-    var definitionBusy by remember { mutableStateOf(false) }
-    var definitionFailed by remember(selectedId, selectionRevision) { mutableStateOf(false) }
+    var definitionBusy by remember(login, renderedProgressRevision) { mutableStateOf(false) }
+    var definitionFailed by remember(selectedId, selectionRevision, login, renderedProgressRevision) { mutableStateOf(false) }
     // Splitting a group (Svalbard and Jan Mayen) removes the joined entry and merging removes the parts, so the open card moves to the entry that now exists.
     fun reselectAfter(action: DefinitionAction, updated: CountryProgressDto) {
         val (composite, units) = WorldMapData.ISO_EXPANDED_GROUPS[action.group ?: return] ?: return
@@ -352,30 +402,35 @@ internal fun OverviewTravelCard(
     }
     fun markVisited(geoEntityId: String, year: Int?, manualMarkingOptedIn: Boolean) {
         // Use the all-time authoritative progress, not the selected period or optimistic map state.
-        val actionRevision = progressRevision
+        val actionRevision = renderedProgressRevision
+        val scopedApi = countryActionApi(actionRevision) ?: return
         if (!countryReadCurrent(actionRevision) || visibleProgress == null) return
         val wasUnvisited = visibleProgress.countries.firstOrNull { it.geoEntityId == geoEntityId }?.visited == false
         val capturedEpoch = funnelTelemetry?.captureOnboardingFactEpoch()
         marking = true
         scope.launch {
-            if (!countryReadCurrent(actionRevision)) { marking = false; return@launch }
-            val request = if (year == null) CreateVisitRequestDto(geoEntityId = geoEntityId, precision = "UNKNOWN")
-            else CreateVisitRequestDto(geoEntityId = geoEntityId, precision = "YEAR", startsOn = "$year-01-01", endsOn = "$year-12-31")
-            cancellableRunCatching { api.createVisit(request) }.onSuccess { visit ->
-                // The server rejects duplicate direct visits and checks the account's manual-marking permission.
-                if (countryReadCurrent(actionRevision)) funnelTelemetry?.onManualCountryCommitSucceeded(
-                    capturedEpoch, manualMarkingOptedIn,
-                    newlyMarked = wasUnvisited && visit.geoEntityId == geoEntityId && visit.source == "MANUAL_USER"
-                )
-            }
-            marking = false
-            reload++
-            onVisitsChanged()
+            try {
+                if (!countryReadCurrent(actionRevision)) return@launch
+                val request = if (year == null) CreateVisitRequestDto(geoEntityId = geoEntityId, precision = "UNKNOWN")
+                else CreateVisitRequestDto(geoEntityId = geoEntityId, precision = "YEAR", startsOn = "$year-01-01", endsOn = "$year-12-31")
+                cancellableRunCatching { scopedApi.createVisit(request) }.onSuccess { visit ->
+                    // The server rejects duplicate direct visits and checks manual-marking permission.
+                    if (countryReadCurrent(actionRevision)) funnelTelemetry?.onManualCountryCommitSucceeded(
+                        capturedEpoch, manualMarkingOptedIn,
+                        newlyMarked = wasUnvisited && visit.geoEntityId == geoEntityId && visit.source == "MANUAL_USER"
+                    )
+                }
+                if (countryReadCurrent(actionRevision)) {
+                    reload++
+                    onVisitsChanged()
+                }
+            } finally { marking = false }
         }
     }
     fun applyDefinition(action: DefinitionAction) {
         val before = visibleProgress ?: return
-        val actionRevision = progressRevision
+        val actionRevision = renderedProgressRevision
+        val scopedApi = countryActionApi(actionRevision) ?: return
         if (!countryReadCurrent(actionRevision)) return
         val originalId = selectedId
         val next = normalizedPreferenceCodes(action.apply(selection.includedCodes).toList())
@@ -383,32 +438,38 @@ internal fun OverviewTravelCard(
         definitionBusy = true
         definitionFailed = false
         scope.launch {
-            if (!countryReadCurrent(actionRevision)) { definitionBusy = false; return@launch }
-            cancellableRunCatching { api.updateCountryCategoryPreferences(request) }
-                .onSuccess {
-                    if (!countryReadCurrent(actionRevision)) return@onSuccess
-                    progress = it
-                    readCache.save(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer(), it)
-                    if (selectedId == originalId) reselectAfter(action, it)
-                    onCountryPreferencesChanged()
-                }
-                .onFailure { error ->
-                    if (isRetryableForOffline(error) && countryReadCurrent(actionRevision)) {
-                        // Offline: show the new definition at once and send it when the connection returns, like the settings do.
-                        val optimistic = before.withPendingPreferences(next, request)
-                        progress = optimistic
-                        if (selectedId == originalId) reselectAfter(action, optimistic)
-                        readCache.save(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer(), optimistic)
-                        runCatching {
-                            outbox.enqueue(
-                                mutationType = "COUNTRY_PREFERENCES_UPDATE",
-                                payloadJson = Json.encodeToString(CountryPreferencesOfflinePayload(request)),
-                                createdAtEpochMillis = Clock.System.now().toEpochMilliseconds()
-                            )
-                        }.onSuccess { onCountryPreferencesChanged() }.onFailure { definitionFailed = true }
-                    } else definitionFailed = true
-                }
-            definitionBusy = false
+            try {
+                if (!countryReadCurrent(actionRevision)) return@launch
+                cancellableRunCatching { scopedApi.updateCountryCategoryPreferences(request) }
+                    .onSuccess {
+                        if (!countryReadCurrent(actionRevision)) return@onSuccess
+                        progress = it
+                        readCache.save(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer(), it)
+                        if (!countryReadCurrent(actionRevision)) return@onSuccess
+                        if (selectedId == originalId) reselectAfter(action, it)
+                        onCountryPreferencesChanged()
+                    }
+                    .onFailure { error ->
+                        if (!countryReadCurrent(actionRevision)) return@onFailure
+                        if (isRetryableForOffline(error)) {
+                            val optimistic = before.withPendingPreferences(next, request)
+                            val queued = cancellableRunCatching {
+                                outbox.enqueueCountryPreferencesIfCurrent(
+                                    payloadJson = Json.encodeToString(CountryPreferencesOfflinePayload(request)),
+                                    createdAtEpochMillis = Clock.System.now().toEpochMilliseconds(),
+                                    stillCurrent = { countryReadCurrent(actionRevision) }
+                                )
+                            }.getOrNull()
+                            // Publish optimism only for an admitted edit, never a retired waiter.
+                            if (!countryReadCurrent(actionRevision)) return@onFailure
+                            if (queued == null) { definitionFailed = true; return@onFailure }
+                            progress = optimistic
+                            if (selectedId == originalId) reselectAfter(action, optimistic)
+                            readCache.save(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer(), optimistic)
+                            if (countryReadCurrent(actionRevision)) onCountryPreferencesChanged()
+                        } else definitionFailed = true
+                    }
+            } finally { definitionBusy = false }
         }
     }
     val presentTiers = remember(current) { current?.countries.orEmpty().mapNotNullTo(hashSetOf()) { CountryRarity.of(it.annualVisitors) } }
@@ -483,14 +544,15 @@ internal fun OverviewTravelCard(
                             marking = marking,
                             manualAllowed = manualMarking,
                             onAllowManualAndMark = {
-                                val actionRevision = progressRevision
+                                val actionRevision = renderedProgressRevision
                                 scope.launch {
+                                    val scopedApi = countryActionApi(actionRevision) ?: return@launch
                                     if (!countryReadCurrent(actionRevision)) return@launch
                                     // Allow marking by hand once; the explaining dialog then never shows again.
                                     val request = UpdateCountryCategoryPreferencesDto(
                                         includedCategoryCodes = normalizedPreferenceCodes(selection.includedCodes.toList()), allowManualCountryMarking = true
                                     )
-                                    cancellableRunCatching { api.updateCountryCategoryPreferences(request) }.onSuccess {
+                                    cancellableRunCatching { scopedApi.updateCountryCategoryPreferences(request) }.onSuccess {
                                         if (!countryReadCurrent(actionRevision)) return@onSuccess
                                         progress = it
                                         readCache.save(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer(), it)
@@ -620,8 +682,21 @@ internal fun OverviewTravelCard(
     }
 }
 
-private fun statsKey(year: Int?, through: Int? = null) =
+internal fun overviewRecordProjectionCurrent(cache: OfflineReadCache, stamp: PrivateReadRevocations,
+    periodKey: String?, ownerCurrent: () -> Boolean): Boolean =
+    ownerCurrent() && !cache.privateReadDenied("overview-stats") &&
+        stamp.currentFor(cache.privateReadRevocations.value, "overview-stats") &&
+        (periodKey == null || (!cache.privateReadDenied(periodKey) &&
+            stamp.currentFor(cache.privateReadRevocations.value, periodKey)))
+
+internal fun countryRecordActionCurrent(cache: OfflineReadCache, rendered: PrivateReadRevocations,
+    ownerCurrent: () -> Boolean): Boolean = ownerCurrent() &&
+    !cache.privateReadDenied(OfflineReadCache.KEY_COUNTRIES_PROGRESS) &&
+    rendered.currentFor(cache.privateReadRevocations.value, OfflineReadCache.KEY_COUNTRIES_PROGRESS)
+
+private fun statsKey(year: Int?, through: Int? = null): String =
     if (through != null) "overview_stats_v3_through_$through" else "overview_stats_v3_${year ?: "all"}"
 
-private suspend fun cache(readCache: OfflineReadCache, year: Int?, through: Int?, stats: OverviewStatsDto) =
-    readCache.saveOverviewPeriod(statsKey(year, through), OverviewStatsDto.serializer(), stats)
+private suspend fun cache(readCache: OfflineReadCache, year: Int?, through: Int?, stats: OverviewStatsDto,
+    stillCurrent: () -> Boolean = { true }) =
+    readCache.saveOverviewPeriod(statsKey(year, through), OverviewStatsDto.serializer(), stats, stillCurrent)
