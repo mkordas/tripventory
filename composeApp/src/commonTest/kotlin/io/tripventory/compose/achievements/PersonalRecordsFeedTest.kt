@@ -1,5 +1,7 @@
 package io.tripventory.compose
 
+import io.tripventory.shared.api.RarestFindsCacheDto
+import io.tripventory.shared.api.RarestFindsDto
 import androidx.compose.ui.focus.FocusRequester
 import io.tripventory.shared.api.AchievementElevationExtremaDto
 import io.tripventory.shared.api.AchievementElevationExtremeDto
@@ -76,24 +78,30 @@ class PersonalRecordsFeedTest {
     fun `overlapping denied record source cannot be republished by a stale success`() = runTest {
         val cache = OfflineReadCache(MapSettings(), "record-race-account")
         val key = OfflineReadCache.KEY_RAREST_FINDS
-        val serializer = String.serializer()
-        cache.save(key, serializer, "old visit data")
-        val old = CompletableDeferred<String>()
-        val pending = async { readRecordPrivateSource(cache, key, serializer, "old visit data") { old.await() } }
+        val serializer = RarestFindsCacheDto.serializer()
+        fun snapshot(day: Int) = RarestFindsCacheDto("en", "2026-01-0${day}T00:00:00Z", RarestFindsDto(emptyList()))
+        cache.save(key, serializer, snapshot(1))
+        val old = CompletableDeferred<RarestFindsCacheDto>()
+        val pending = async { readRecordPrivateSource(cache, key, serializer, snapshot(1)) { old.await() } }
         runCurrent()
-        val denied = readRecordPrivateSource(cache, key, serializer, "old visit data") {
+        val denied = readRecordPrivateSource(cache, key, serializer, snapshot(1)) {
             throw ApiCallException(403, "denied")
         }
         assertNull(denied.value)
         assertTrue(cache.privateReadDenied(key))
-        old.complete("stale success")
+        old.complete(snapshot(2))
         assertNull(pending.await().value)
         assertNull(cache.load(key, serializer))
-        val restored = readRecordPrivateSource(cache, key, serializer, null) { "fresh authorized data" }
-        assertEquals("fresh authorized data", restored.value)
+        // An ordinary successful read must not undo the durable denial.
+        assertNull(readRecordPrivateSource(cache, key, serializer, null) { snapshot(3) }.value)
+        assertTrue(cache.privateReadDenied(key))
+        val restored = readRecordPrivateSource(cache, key, serializer, null, grantFresh = cache::grantRarestFinds) {
+            snapshot(4)
+        }
+        assertEquals(snapshot(4), restored.value)
         assertFalse(cache.privateReadDenied(key))
         assertEquals(cache.privateReadRevocations.value, restored.freshRevocation)
-        assertEquals("fresh authorized data", cache.load(key, serializer))
+        assertEquals(snapshot(4), cache.load(key, serializer))
     }
 
     @Test

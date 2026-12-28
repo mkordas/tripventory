@@ -2,9 +2,13 @@ package io.tripventory.compose.motion.editorial
 
 import io.tripventory.compose.UiStrings
 import io.tripventory.compose.UiTextMotion
+import io.tripventory.compose.motion.CollectorMotion
+import io.tripventory.compose.motion.MotionFrameRegistry
+import io.tripventory.compose.motion.MotionUnsupportedReason
 import io.tripventory.compose.motion.composition.MotionCompositionPreparation
 import io.tripventory.compose.motion.composition.MotionCompositionRegistry
 import io.tripventory.compose.motion.scenes.MotionSceneEnvironment
+import io.tripventory.compose.motion.scenes.MotionSceneRegistry
 import io.tripventory.shared.api.MotionEditorialFactAttributionDto
 import io.tripventory.shared.domain.motion.MotionCanonical
 import io.tripventory.shared.domain.motion.MotionColor
@@ -24,9 +28,12 @@ import io.tripventory.shared.domain.motion.MotionPlacement
 import io.tripventory.shared.domain.motion.MotionPrivacyPolicy
 import io.tripventory.shared.domain.motion.MotionPrivacyPreset
 import io.tripventory.shared.domain.motion.MotionPurpose
+import io.tripventory.shared.domain.motion.MotionScript
 import io.tripventory.shared.domain.motion.MotionScriptDecoder
 import io.tripventory.shared.domain.motion.MotionTextSpan
 import io.tripventory.shared.domain.motion.MotionTextStyle
+import io.tripventory.shared.domain.motion.MotionTimeline
+import io.tripventory.shared.domain.motion.MotionTimelineCompiler
 import io.tripventory.shared.domain.motion.MotionTransition
 import io.tripventory.shared.domain.motion.StoryContext
 import io.tripventory.shared.domain.motion.StoryContextKind
@@ -331,12 +338,19 @@ internal object EditorialMotionScriptBuilder {
 internal sealed interface EditorialPreviewPreparation {
     data object NeedsFacts : EditorialPreviewPreparation
     data class Ready(val preparation: MotionCompositionPreparation.Ready) : EditorialPreviewPreparation
+    data class LegacyReady(
+        val script: MotionScript,
+        val snapshot: MotionFactSnapshot,
+        val registry: MotionFrameRegistry,
+        val timeline: MotionTimeline,
+    ) : EditorialPreviewPreparation
     data class Invalid(val detail: String) : EditorialPreviewPreparation
 }
 
 /**
- * Prepares live local vector playback (60 fps) directly from an editorial MotionScript v2 JSON and
- * its resolved public [MotionFactSnapshot], with zero video codec or encoder dependency.
+ * Prepares live local vector playback from an editorial MotionScript JSON.
+ * v2 uses the 60 fps composition renderer; v1 keeps the existing 30 fps reader.
+ * Fact-free scripts preview from an empty public snapshot. No codec or encoder.
  */
 internal object EditorialMotionPreviewBuilder {
     fun prepare(
@@ -345,25 +359,83 @@ internal object EditorialMotionPreviewBuilder {
         env: MotionSceneEnvironment,
         registry: MotionCompositionRegistry = MotionCompositionRegistry(),
     ): EditorialPreviewPreparation {
-        if (snapshot == null || scriptJson.isBlank()) return EditorialPreviewPreparation.NeedsFacts
+        if (scriptJson.isBlank()) return EditorialPreviewPreparation.NeedsFacts
         val bindings = MotionCompositionBindings(
-            facts = snapshot.facts.associate { it.id to it.kind },
+            facts = snapshot?.facts.orEmpty().associate { it.id to it.kind },
             assets = registry.assetBindings,
         )
         return when (val decoded = MotionScriptDecoder.decodeVersioned(scriptJson, bindings = bindings)) {
             is MotionDocumentResult.Failure -> EditorialPreviewPreparation.Invalid(
                 decoded.errors.firstOrNull()?.let { "${it.path}: ${it.code.name}" } ?: "Invalid script",
             )
-            is MotionDocumentResult.Legacy -> EditorialPreviewPreparation.Invalid("Editorial preview requires MotionScript v2")
+            is MotionDocumentResult.Legacy -> prepareLegacy(decoded.result.script, snapshot, env)
             is MotionDocumentResult.Composition -> {
-                if (decoded.script.purpose != MotionPurpose.EDITORIAL_PUBLIC) {
+                val script = decoded.script
+                if (script.purpose != MotionPurpose.EDITORIAL_PUBLIC) {
                     return EditorialPreviewPreparation.Invalid("Editorial preview accepts EDITORIAL_PUBLIC scripts only")
                 }
-                when (val prepared = registry.prepare(decoded, env, snapshot)) {
+                val resolved = matchingSnapshot(snapshot, script.locale, script.purpose, script.privacy)
+                    ?: return EditorialPreviewPreparation.NeedsFacts
+                when (val prepared = registry.prepare(decoded, env, resolved)) {
                     is MotionCompositionPreparation.Ready -> EditorialPreviewPreparation.Ready(prepared)
-                    is MotionCompositionPreparation.Unsupported -> EditorialPreviewPreparation.Invalid("${prepared.path}: ${prepared.detail}")
+                    is MotionCompositionPreparation.Unsupported -> {
+                        if (snapshot == null && prepared.detail.contains("fact", ignoreCase = true)) {
+                            EditorialPreviewPreparation.NeedsFacts
+                        } else {
+                            EditorialPreviewPreparation.Invalid("${prepared.path}: ${prepared.detail}")
+                        }
+                    }
                 }
             }
         }
+    }
+
+    private fun prepareLegacy(
+        script: MotionScript,
+        snapshot: MotionFactSnapshot?,
+        env: MotionSceneEnvironment,
+    ): EditorialPreviewPreparation {
+        if (script.purpose != MotionPurpose.EDITORIAL_PUBLIC) {
+            return EditorialPreviewPreparation.Invalid("Editorial preview accepts EDITORIAL_PUBLIC scripts only")
+        }
+        val resolved = matchingSnapshot(snapshot, script.locale, script.purpose, script.privacy)
+            ?: return EditorialPreviewPreparation.NeedsFacts
+        val frames = MotionSceneRegistry.preview(env)
+        val unsupported = frames.firstUnsupported(
+            script.scenes,
+            script.format,
+            CollectorMotion.STANDARD,
+            resolved,
+        )
+        if (unsupported != null) {
+            return if (snapshot == null && unsupported.second.reason == MotionUnsupportedReason.MISSING_FACTS) {
+                EditorialPreviewPreparation.NeedsFacts
+            } else {
+                EditorialPreviewPreparation.Invalid("${unsupported.first}: ${unsupported.second.reason}")
+            }
+        }
+        return EditorialPreviewPreparation.LegacyReady(
+            script = script,
+            snapshot = resolved,
+            registry = frames,
+            timeline = MotionTimelineCompiler.compile(script),
+        )
+    }
+
+    private fun matchingSnapshot(
+        snapshot: MotionFactSnapshot?,
+        locale: String,
+        purpose: MotionPurpose,
+        privacy: MotionPrivacyPolicy,
+    ): MotionFactSnapshot? {
+        if (snapshot != null) {
+            return snapshot.takeIf { it.locale == locale && it.purpose == purpose }
+        }
+        return MotionFactSnapshot(
+            purpose = purpose,
+            locale = locale,
+            privacy = privacy,
+            facts = emptyList(),
+        )
     }
 }

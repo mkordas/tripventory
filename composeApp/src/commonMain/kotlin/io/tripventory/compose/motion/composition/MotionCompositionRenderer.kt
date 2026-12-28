@@ -62,6 +62,9 @@ internal class MotionCompositionRenderer(
 ) {
     val format = document.script.format
     val totalFrames = document.timeline.totalFrames
+    val needsWorldMap = document.script.scenes.any { scene ->
+        scene.nodes.any { it.content is MotionNodeContent.MapBackground || it.content is MotionNodeContent.RankedRouteMap }
+    }
 
     private val canvas = Rect(Offset.Zero, Size(format.width.toFloat(), format.height.toFloat()))
     private val safeArea = MotionSafeArea.REELS_V1.bounds(canvas.size)
