@@ -63,7 +63,7 @@ internal fun WrappedMotionExportPanel(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = strings.text(UiTextMotion.EXPORT_TITLE),
+                    text = strings.text(if (state.capability.isMobile) UiTextMotion.EXPORT_MOBILE_TITLE else UiTextMotion.EXPORT_TITLE),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
                 )
@@ -92,7 +92,7 @@ internal fun WrappedMotionExportPanel(
                     )
                     Text(
                         text = strings.text(
-                            UiTextMotion.EXPORT_RESOURCES,
+                            if (state.capability.isMobile) UiTextMotion.EXPORT_MOBILE_RESOURCES else UiTextMotion.EXPORT_RESOURCES,
                             state.resourceEstimate.estimatedPeakMemoryMiB,
                             state.resourceEstimate.estimatedDiskScratchMiB,
                         ),
@@ -101,7 +101,7 @@ internal fun WrappedMotionExportPanel(
                         modifier = Modifier.testTag("motion-export-resources"),
                     )
                     Text(
-                        text = strings.text(UiTextMotion.EXPORT_SILENT_LOCAL_NOTE),
+                        text = strings.text(if (state.capability.isMobile) UiTextMotion.EXPORT_MOBILE_SILENT_LOCAL_NOTE else UiTextMotion.EXPORT_SILENT_LOCAL_NOTE),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

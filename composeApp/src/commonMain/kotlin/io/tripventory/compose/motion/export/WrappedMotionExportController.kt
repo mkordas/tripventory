@@ -69,7 +69,7 @@ internal sealed interface WrappedMotionExportJobPhase {
 }
 
 internal data class WrappedMotionExportUiState(
-    /** True ONLY for a server-authorized owner on desktop. Never true on Web/Android/iOS or non-owner accounts. */
+    /** Only for a server-authorized owner on a supported target. Mobile also requires qualification and clearance. */
     val visible: Boolean = false,
     val ownerAccess: MotionOwnerAccessResult = MotionOwnerAccessResult.Denied,
     val capability: MotionLocalEncoderCapability,
