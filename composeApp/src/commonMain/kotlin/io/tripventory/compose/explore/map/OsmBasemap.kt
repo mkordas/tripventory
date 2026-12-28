@@ -115,7 +115,7 @@ internal fun OsmBasemap(
     }
 }
 
-private fun visibleTiles(camera: MapCameraState): List<PlacedTile> = placeVisibleTiles(
+internal fun visibleTiles(camera: MapCameraState): List<PlacedTile> = placeVisibleTiles(
     centerMercatorX = MapCameraState.lonToMercatorX(camera.center.lon),
     centerMercatorY = MapCameraState.latToMercatorY(camera.center.lat),
     worldSizePx = camera.worldSizePx,
