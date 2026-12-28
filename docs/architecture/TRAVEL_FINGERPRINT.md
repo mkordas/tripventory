@@ -61,6 +61,8 @@ Every reveal has the same choreography (`FingerprintJoin`), for one country or t
 
 With several countries they come from both sides, each following the one before faster. It takes 4.0 s for one, 6.2 s for 20 and never more than 6.5 s. With more than three countries, a line counts along and names the one that has just landed.
 
+The reveal plays where the piece is: in the Overview section once most of it is on screen, or at once in the full view. After a flight, a visit or an import elsewhere in the app, a small bar (`FingerprintNewsBar`) offers it: "New countries: 20 · See it". The bar opens the full view. It comes once for each piece of news, takes neither focus nor screen, leaves after 12 seconds, waits for a saved-visit message, and stays away from stories, journeys and films. A person who ignores it finds the reveal on the Overview later. Hiding the section turns the bar off too.
+
 Until the reveal begins, the Overview draws the piece without its newcomers. The reveal is recorded as shown before it starts, runs only when the section is on screen and no other moment is open, and can be skipped or watched again. With reduced motion it is a before and after picture. A second device has its own ledger, so it can show the same news once more.
 
 ## Sharing

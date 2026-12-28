@@ -125,6 +125,8 @@ internal fun InkInMomentHost(
             api = api,
             dockHeight = measuredDock,
         )
+        // One message at a time: a saved visit speaks first.
+        io.tripventory.compose.fingerprint.FingerprintNewsBar(route, measuredDock, waiting = controller.visible || liveSnackbar.current != null)
     }
 }
 

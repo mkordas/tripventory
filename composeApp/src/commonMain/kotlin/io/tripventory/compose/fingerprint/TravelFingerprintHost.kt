@@ -23,6 +23,7 @@ import io.tripventory.shared.api.TravelFingerprintDto
 import io.tripventory.shared.domain.AppRoute
 import io.tripventory.shared.offline.OfflineReadCache
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import kotlinx.datetime.TimeZone
@@ -53,6 +54,9 @@ internal class TravelFingerprintHost(private val cache: OfflineReadCache, var na
     var pendingEdits by mutableStateOf(false)
     var news: FingerprintNews? by mutableStateOf(null)
         private set
+    /** News of this session that a small bar may offer anywhere in the app; it is offered once and taken back when the news are shown. */
+    var offer: FingerprintNews? by mutableStateOf(null)
+        private set
     /** Shown news stay on screen until the person leaves, and can be watched again. */
     var latest: FingerprintNews? by mutableStateOf(null)
         private set
@@ -69,10 +73,13 @@ internal class TravelFingerprintHost(private val cache: OfflineReadCache, var na
         val waiting = news ?: return
         val piece = piece ?: return
         news = null
+        offer = null
         if (!ledger.shown(waiting)) return
         latest = waiting
         if (!reducedMotion) replay()
     }
+
+    fun withdrawOffer() { offer = null }
 
     fun replay() {
         val shown = latest ?: return
@@ -82,7 +89,7 @@ internal class TravelFingerprintHost(private val cache: OfflineReadCache, var na
     private val key = OfflineReadCache.KEY_TRAVEL_FINGERPRINT
 
     fun clear() {
-        source = null; piece = null; news = null; latest = null; savedCopyFrom = null; loading = false; failed = true
+        source = null; piece = null; news = null; offer = null; latest = null; savedCopyFrom = null; loading = false; failed = true
     }
 
     suspend fun load(api: TravelDataApi, disconnected: Boolean) {
@@ -100,7 +107,9 @@ internal class TravelFingerprintHost(private val cache: OfflineReadCache, var na
             if (!cache.resolvePrivateRead(key, attempt, true, listOf(key))) return
             cache.save(key, FingerprintCache.serializer(), FingerprintCache(Clock.System.now().toString(), fresh))
             // Only an answer of the server for this account can hold news. Copies, retries and older answers never do.
+            val waiting = ledger.waiting()
             news = ledger.observe(fresh, Clock.System.todayIn(TimeZone.currentSystemDefault()))
+            offer = if (news != waiting) news else offer?.takeIf { it == news }
             source = fresh; savedCopyFrom = null; loading = false; unsupported = false
             return
         }
@@ -141,18 +150,32 @@ internal object FingerprintRings {
 
 internal val LocalTravelFingerprint = staticCompositionLocalOf<TravelFingerprintHost?> { null }
 
-/** @param refreshKey changes after every write that can change the counted countries. */
+/**
+ * @param enabled the fingerprint can be on screen now.
+ * @param watching away from it, a write is still checked for new countries, so that they can be offered at once.
+ * @param refreshKey changes after every write that can change the counted countries.
+ */
 @Composable
 internal fun rememberTravelFingerprint(
-    api: TravelDataApi, readCache: OfflineReadCache, accountNamespace: String, strings: UiStrings, enabled: Boolean,
+    api: TravelDataApi, readCache: OfflineReadCache, accountNamespace: String, strings: UiStrings, enabled: Boolean, watching: Boolean,
     pendingEdits: Boolean, refreshKey: Any?,
 ): TravelFingerprintHost {
     val host = remember(accountNamespace, readCache, api) { TravelFingerprintHost(readCache) }
     host.pendingEdits = pendingEdits
     val disconnected by OfflineMode.disconnected.collectAsState()
     val denied by readCache.privateReadDenials.collectAsState()
-    LaunchedEffect(host, enabled, refreshKey, disconnected, host.reloads) { if (enabled) host.load(api, disconnected) }
-    LaunchedEffect(host, host.source, strings, enabled) { if (enabled) host.build(strings) }
+    val checked = remember(host) { arrayOf(refreshKey) }
+    LaunchedEffect(host, enabled, watching, refreshKey, disconnected, host.reloads) {
+        if (enabled) { checked[0] = refreshKey; host.load(api, disconnected) }
+        else if (watching && !disconnected && !pendingEdits && checked[0] != refreshKey) {
+            // An import changes several things in a row; one question afterwards is enough.
+            delay(1200)
+            checked[0] = refreshKey
+            host.load(api, disconnected = false)
+        }
+    }
+    val wanted = enabled || host.offer != null
+    LaunchedEffect(host, host.source, strings, wanted) { if (wanted) host.build(strings) }
     LaunchedEffect(host, denied) { if (OfflineReadCache.KEY_TRAVEL_FINGERPRINT in denied) host.clear() }
     return host
 }

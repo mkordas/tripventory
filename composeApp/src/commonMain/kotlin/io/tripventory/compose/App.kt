@@ -594,6 +594,7 @@ fun App(
     val fingerprint = io.tripventory.compose.fingerprint.rememberTravelFingerprint(
         api = activeTravelDataApi, readCache = readCache, accountNamespace = accountNamespace, strings = strings,
         enabled = route == AppRoute.TravelFingerprint || route == AppRoute.Overview && overviewPrefs.showTravelFingerprint,
+        watching = overviewPrefs.showTravelFingerprint,
         pendingEdits = pendingMutations.isNotEmpty(),
         refreshKey = listOf(state.savedFlights, pendingMutations, countryPrefsVersion, overviewVisitRevision),
     )
