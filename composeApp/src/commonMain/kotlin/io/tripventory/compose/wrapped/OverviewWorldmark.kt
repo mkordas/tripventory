@@ -69,7 +69,7 @@ internal val worldmarkPrivateScopes = privateAirportHistoryKeys + listOf(
 
 @Composable
 internal fun OverviewTitle(
-    /** A returning traveller's recorded state (D8); null shows the tagline of the empty state. */
+    /** A returning traveller's recorded state (D8), blank while unknown; null shows the tagline of the empty state. */
     headline: String?,
     edit: @Composable () -> Unit = {},
     worldmark: @Composable () -> Unit,
