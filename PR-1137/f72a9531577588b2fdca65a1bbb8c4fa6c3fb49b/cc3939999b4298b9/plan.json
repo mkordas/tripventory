@@ -1,7 +1,7 @@
 {
   "pr": 1137,
-  "head": "54f3cf068f63fa79a6958d76cece37cef7bb17b1",
-  "revision": "54f3cf068f63fa79a6958d76cece37cef7bb17b1",
+  "head": "f72a9531577588b2fdca65a1bbb8c4fa6c3fb49b",
+  "revision": "f72a9531577588b2fdca65a1bbb8c4fa6c3fb49b",
   "spec": "gmail-attachments-consent-phone, gmail-attachments-consent-wide, gmail-attachments-controls-phone, gmail-attachments-controls-wide, gmail-attachments-inbox-phone, gmail-attachments-inbox-wide, gmail-attachments-review-phone, gmail-attachments-review-wide, gmail-attachments-revoked-phone, gmail-attachments-revoked-wide",
   "views": [
     "gmail-attachments-consent-phone",
@@ -28,5 +28,5 @@
     "gmail-attachments-revoked-phone": "mobile",
     "gmail-attachments-revoked-wide": "desktop"
   },
-  "key": "54c26213c1056557"
+  "key": "cc3939999b4298b9"
 }
