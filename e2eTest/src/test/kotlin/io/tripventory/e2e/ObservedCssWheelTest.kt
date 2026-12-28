@@ -2,8 +2,10 @@ package io.tripventory.e2e
 
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 
+@Tag("smoke")
 class ObservedCssWheelTest {
     private fun frame(y: Double, anchor: Double = y - 609.0, dpr: Double = 3.0,
                       paneY: Double = 32.0, anchorHeight: Double = 1949.0) =
