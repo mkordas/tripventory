@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.selection.DisableSelection
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
@@ -28,7 +29,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
@@ -110,48 +113,74 @@ internal fun OverviewPeriodSelector(
         }
     }
 
-    if (sheet) ModalBottomSheet(
-        onDismissRequest = { sheet = false },
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        containerColor = MaterialTheme.colorScheme.surfaceContainer,
-        modifier = Modifier.testTag("overview-period-sheet"),
-    ) {
-        var from by remember { mutableStateOf((period as? OverviewPeriod.Range)?.from?.toString().orEmpty()) }
-        var to by remember { mutableStateOf((period as? OverviewPeriod.Range)?.to?.toString().orEmpty()) }
-        Column(
-            Modifier.widthIn(max = 480.dp).fillMaxWidth().align(Alignment.CenterHorizontally)
-                .verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp),
+    if (!sheet) return
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val scope = rememberCoroutineScope()
+    var closing by remember { mutableStateOf(false) }
+    // Keep popup text out of the parent page's selection hierarchy on Web.
+    DisableSelection {
+        ModalBottomSheet(
+            onDismissRequest = { sheet = false },
+            sheetState = sheetState,
+            containerColor = MaterialTheme.colorScheme.surfaceContainer,
+            modifier = Modifier.testTag("overview-period-sheet"),
         ) {
-            Text(strings.text(UiTextWorld.OVERVIEW_PERIOD_CHOOSE), style = MaterialTheme.typography.titleLarge,
-                fontWeight = FontWeight.SemiBold, modifier = Modifier.semantics { heading() })
-            StepMonthField(
-                value = (period as? OverviewPeriod.Month)?.let { "${it.year}-${it.month.toString().padStart(2, '0')}" }.orEmpty(),
-                onValueChange = { value -> OverviewPeriod.month(value)?.let(::choose) },
-                label = strings.text(UiTextWorld.OVERVIEW_PERIOD_MONTH),
-                tag = "overview-period-month",
-            )
-            StepDateRangeField(
-                from = from, to = to,
-                onChange = { nextFrom, nextTo -> from = nextFrom; to = nextTo },
-                label = strings.text(UiTextWorld.OVERVIEW_PERIOD_RANGE),
-                tag = "overview-period-range",
-            )
-            OverviewPeriod.range(from, to)?.let { range ->
-                Button(
-                    onClick = { choose(range) },
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("overview-period-range-apply"),
-                ) { Text(strings.text(UiTextWorld.OVERVIEW_PERIOD_SHOW, overviewPeriodName(strings, range))) }
+            // A modal has its own focus hierarchy on Web. Release that focus and
+            // finish the hide animation before replacing controls in the page.
+            val sheetFocus = LocalFocusManager.current
+            fun selectPeriod(next: OverviewPeriod) {
+                if (closing) return
+                closing = true
+                sheetFocus.clearFocus(force = true)
+                scope.launch {
+                    try {
+                        sheetState.hide()
+                        if (!sheetState.isVisible) {
+                            sheet = false
+                            onSelect(next)
+                        }
+                    } finally {
+                        closing = false
+                    }
+                }
             }
-            years.sortedByDescending { it.year }.forEach { row ->
-                val tag = if (row.year in quickYears) "overview-period-year-${row.year}" else "overview-stats-year-${row.year}"
-                TextButton(
-                    onClick = { choose(OverviewPeriod.Year(row.year)) },
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag(tag),
-                ) {
-                    Text(row.year.toString(), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
-                    Text(strings.text(UiTextWorld.OVERVIEW_PERIOD_COUNTRIES, strings.integer(row.countries.toLong())),
-                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+            var from by remember { mutableStateOf((period as? OverviewPeriod.Range)?.from?.toString().orEmpty()) }
+            var to by remember { mutableStateOf((period as? OverviewPeriod.Range)?.to?.toString().orEmpty()) }
+            Column(
+                Modifier.widthIn(max = 480.dp).fillMaxWidth().align(Alignment.CenterHorizontally)
+                    .verticalScroll(rememberScrollState()).padding(horizontal = 20.dp).padding(bottom = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text(strings.text(UiTextWorld.OVERVIEW_PERIOD_CHOOSE), style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.SemiBold, modifier = Modifier.semantics { heading() })
+                StepMonthField(
+                    value = (period as? OverviewPeriod.Month)?.let { "${it.year}-${it.month.toString().padStart(2, '0')}" }.orEmpty(),
+                    onValueChange = { value -> OverviewPeriod.month(value)?.let(::selectPeriod) },
+                    label = strings.text(UiTextWorld.OVERVIEW_PERIOD_MONTH),
+                    tag = "overview-period-month",
+                )
+                StepDateRangeField(
+                    from = from, to = to,
+                    onChange = { nextFrom, nextTo -> from = nextFrom; to = nextTo },
+                    label = strings.text(UiTextWorld.OVERVIEW_PERIOD_RANGE),
+                    tag = "overview-period-range",
+                )
+                OverviewPeriod.range(from, to)?.let { range ->
+                    Button(
+                        onClick = { selectPeriod(range) },
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("overview-period-range-apply"),
+                    ) { Text(strings.text(UiTextWorld.OVERVIEW_PERIOD_SHOW, overviewPeriodName(strings, range))) }
+                }
+                years.sortedByDescending { it.year }.forEach { row ->
+                    val tag = if (row.year in quickYears) "overview-period-year-${row.year}" else "overview-stats-year-${row.year}"
+                    TextButton(
+                        onClick = { selectPeriod(OverviewPeriod.Year(row.year)) },
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag(tag),
+                    ) {
+                        Text(row.year.toString(), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+                        Text(strings.text(UiTextWorld.OVERVIEW_PERIOD_COUNTRIES, strings.integer(row.countries.toLong())),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
                 }
             }
         }
