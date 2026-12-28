@@ -16,6 +16,7 @@ import io.tripventory.shared.domain.TimelineValidator
 import io.tripventory.shared.domain.TravelMode
 import io.tripventory.shared.domain.UserId
 import org.springframework.stereotype.Service
+import org.springframework.transaction.annotation.Isolation
 import org.springframework.transaction.annotation.Transactional
 import java.time.Instant
 import java.time.LocalDate
@@ -368,14 +369,14 @@ class RoadTripService(
         return get(userId, tripId, languageTag = languageTag)
     }
 
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     fun list(userId: UUID, languageTag: String = "en"): List<RoadTripDetails> {
         val ids = repository.listTripIds(userId)
         val firstTime = countries.firstTimeCountriesByTrip(userId, languageTag)
         return ids.map { withFirstTime(load(userId, it, includePoints = false, languageTag = languageTag), firstTime) }
     }
 
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     fun get(userId: UUID, tripId: UUID, includePoints: Boolean = true, languageTag: String = "en", withFirstTime: Boolean = false): RoadTripDetails {
         val details = load(userId, tripId, includePoints, languageTag)
         // The first-time lookup scans the whole history, so mutations (autosave) skip it; read endpoints ask for it.
