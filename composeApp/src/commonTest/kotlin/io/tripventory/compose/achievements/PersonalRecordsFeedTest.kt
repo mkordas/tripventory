@@ -286,6 +286,75 @@ class PersonalRecordsFeedTest {
         }
     }
 
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    @Test
+    fun `received top sights refusal survives cancellation only for its current owner and attempt`() = runTest {
+        val key = OfflineReadCache.KEY_TOP_SIGHTS
+        val serializer = ListSerializer(SightCatalogItemDto.serializer())
+        val old = listOf(SightCatalogItemDto(catalogEntryId = "c1", geoEntityId = "old", rank = 1,
+            categoryCode = "PEAK", name = "Old sight", visited = true, latitude = 46.0, longitude = 8.0))
+        val fresh = listOf(old.single().copy(geoEntityId = "fresh", name = "Fresh sight", visited = false))
+        for (supersede in listOf("none", "attempt", "account")) {
+            val storage = MapSettings()
+            val namespace = "top-sights-refusal-$supersede"
+            val cache = OfflineReadCache(storage, namespace)
+            val timelineKey = OfflineReadCache.KEY_VISIT_TIMELINE
+            val timelineSerializer = ListSerializer(VisitTimelineEntryDto.serializer())
+            val payloadPrefix = "tripventory.store.cache.$namespace.$key."
+            val legacyKey = "tripventory.cache.$namespace.$key"
+            fun payloadKeys() = storage.keys.filter { it.startsWith(payloadPrefix) || it == legacyKey }
+            assertTrue(cache.grantTopSights(cache.beginPrivateRead(key), old))
+            cache.save(timelineKey, timelineSerializer, emptyList())
+            assertEquals(old, cache.load(key, serializer))
+            assertTrue(payloadKeys().isNotEmpty())
+            val reply = CompletableDeferred<Unit>()
+            val entered = CompletableDeferred<Unit>()
+            val pending = async {
+                readRecordPrivateSource(cache, key, serializer, old, grantFresh = cache::grantTopSights) {
+                    entered.complete(Unit)
+                    reply.await()
+                    // A real authoritative refusal can arrive as the old composition retires.
+                    currentCoroutineContext().cancel()
+                    throw ApiCallException(403, "denied")
+                }
+            }
+            runCurrent()
+            assertTrue(entered.isCompleted)
+            when (supersede) {
+                "attempt" -> assertTrue(cache.grantTopSights(cache.beginPrivateRead(key), fresh))
+                "account" -> {
+                    cache.clearAll()
+                    assertTrue(cache.grantTopSights(cache.beginPrivateRead(key), fresh))
+                }
+            }
+            reply.complete(Unit)
+            pending.join()
+            assertTrue(pending.isCancelled)
+            val restarted = OfflineReadCache(storage, namespace)
+            if (supersede == "none") {
+                assertTrue(cache.privateReadDenied(key))
+                assertTrue(restarted.privateReadDenied(key))
+                assertNull(cache.load(key, serializer))
+                assertNull(restarted.load(key, serializer))
+                assertTrue(payloadKeys().isEmpty(), "Denied top sights' physical payload must be removed")
+                assertEquals(emptyList(), restarted.load(timelineKey, timelineSerializer))
+                // Only a subsequent fresh typed response can authorize this scope again.
+                val recovered = readRecordPrivateSource(restarted, key, serializer, null,
+                    grantFresh = restarted::grantTopSights) { fresh }
+                assertEquals(fresh, recovered.value)
+                assertFalse(restarted.privateReadDenied(key))
+                val recoveredCold = OfflineReadCache(storage, namespace)
+                assertFalse(recoveredCold.privateReadDenied(key))
+                assertEquals(fresh, recoveredCold.load(key, serializer))
+            } else {
+                assertFalse(cache.privateReadDenied(key))
+                assertFalse(restarted.privateReadDenied(key))
+                assertEquals(fresh, cache.load(key, serializer))
+                assertEquals(fresh, restarted.load(key, serializer))
+            }
+        }
+    }
+
     @Test
     fun `automatic record timeline never retries durable refusal`() = runTest {
         val storage = MapSettings()

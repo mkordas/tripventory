@@ -323,10 +323,11 @@ internal suspend fun <T : Any> readRecordPrivateSource(
     if (key == OfflineReadCache.KEY_VISIT_TIMELINE && cache.privateReadDenied(key)) return RecordSourceRead(null)
     val attempt = cache.beginPrivateRead(key)
     val result = cancellableRunCatching { fetch() }
-    if ((key == OfflineReadCache.KEY_VISIT_TIMELINE || key == OfflineReadCache.KEY_OBSERVED_ELEVATIONS) &&
+    if ((key == OfflineReadCache.KEY_VISIT_TIMELINE || key == OfflineReadCache.KEY_OBSERVED_ELEVATIONS ||
+            key == OfflineReadCache.KEY_TOP_SIGHTS) &&
         isAuthoritativeDenial(result.exceptionOrNull())) {
         // A definitive response from a current owner/attempt must survive loss of
-        // the presentation waiter. Elevation is an independent typed source.
+        // the presentation waiter. Elevations and top sights are independent typed sources.
         val evict = if (key == OfflineReadCache.KEY_VISIT_TIMELINE) listOf(key, OfflineReadCache.KEY_VISITS) else listOf(key)
         withContext(NonCancellable) {
             if (cache.privateReadRevocations.value.accountEpoch == expectedAccountEpoch && cache.currentPrivateRead(key, attempt))
