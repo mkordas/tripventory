@@ -455,6 +455,8 @@ private fun SightMapViewer(name: String, shape: SightShape, onClose: () -> Unit)
                         basemap = earth.requestedBasemap,
                         osmBasemapContent = earth.basemapSlot,
                         contextLayer = { cam, layerModifier -> SightOutline(cam, shape, layerModifier) },
+                        // With no nodes this adds only the Atlas country names, for orientation.
+                        showSinglePlaceLabel = true,
                     )
                 }
                 Row(Modifier.align(Alignment.CenterHorizontally)) {
