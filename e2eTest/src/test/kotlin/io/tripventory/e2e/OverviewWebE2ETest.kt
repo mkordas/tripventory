@@ -538,6 +538,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.locator("[id^=explore-result-]").first().waitFor()
         page.getByLabel("Szukaj atrakcji i miejsc UNESCO").waitFor()
         assertTrue((page.evaluate("document.documentElement.scrollWidth") as Number).toInt() <= 390)
+        assertThat(page.getByText("Kopia offline nie została zaktualizowana")).hasCount(0)
         captureEvidence("explore-polish-phone")
         page.openOverviewDetails()
         page.getByLabel("Szukaj krajów, miast, atrakcji lub lotnisk").waitFor()

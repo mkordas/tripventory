@@ -841,7 +841,10 @@ class OfflineReadCache(
      * A legacy Settings copy cannot witness a new primary generation. Privacy recovery still uses its stricter
      * existing full persistence and marker protocol.
      */
-    suspend fun confirmsDateOnlyHistoryGeneration(value: List<DateOnlyFlightDto>): Boolean {
+    suspend fun confirmsDateOnlyHistoryGeneration(
+        value: List<DateOnlyFlightDto>,
+        scheduleLateReceipt: ((suspend () -> Unit) -> Unit)? = null,
+    ): Boolean {
         val key = KEY_DATE_ONLY_FLIGHTS
         if (unavailablePrivatePayload(key) || flightPayloadDenied(key)) return false
         val epoch = cacheEpoch
@@ -850,14 +853,26 @@ class OfflineReadCache(
         // This is the ordinary permitted online refresh receipt, not a denial recovery.
         // A stalled earlier IndexedDB write must not hold the authoritative UI forever.
         // The same exact manifest/chunks are still required for a successful receipt.
-        val confirmed = withTimeoutOrNull(2_000L) {
-            ChunkedLocalStore(primary, "tripventory.store.cache.$namespace.$key")
-                .confirmsGeneration(json.encodeToString(ListSerializer(DateOnlyFlightDto.serializer()), value))
-        } == true
+        val prefix = "tripventory.store.cache.$namespace.$key"
+        val copy = ChunkedLocalStore(primary, prefix)
+        val expected = json.encodeToString(ListSerializer(DateOnlyFlightDto.serializer()), value)
+        fun currentManifest() = runCatching { primary.getStringOrNull("$prefix.manifest") }.getOrNull()
+        val manifest = currentManifest()
+        fun current() = cacheEpoch == epoch && readGenerations[key] == attempt && !flightPayloadDenied(key)
+        val confirmed = withTimeoutOrNull(2_000L) { copy.confirmsGeneration(expected) }
         currentCoroutineContext().ensureActive()
-        if (cacheEpoch != epoch || readGenerations[key] != attempt || flightPayloadDenied(key)) return false
-        if (!confirmed) onSave?.invoke(key, LocalWriteResult.Failed("generation-unconfirmed"))
-        return confirmed
+        if (!current()) return false
+        if (confirmed != true) onSave?.invoke(key, LocalWriteResult.Failed("generation-unconfirmed"))
+        // An IndexedDB transaction can commit after the UI deadline. Keep the warning
+        // until the very same manifest and chunks are durable, without retrying a write.
+        if (confirmed == null && manifest != null) scheduleLateReceipt?.invoke {
+            fun sameCopy() = current() && currentManifest() == manifest
+            if (sameCopy() && withTimeoutOrNull(15_000L) { copy.confirmsGeneration(expected) } == true) {
+                currentCoroutineContext().ensureActive()
+                if (sameCopy()) onSave?.invoke(key, LocalWriteResult.Stored)
+            }
+        }
+        return confirmed == true
     }
 
     fun <T> load(key: String, serializer: KSerializer<T>): T? {
