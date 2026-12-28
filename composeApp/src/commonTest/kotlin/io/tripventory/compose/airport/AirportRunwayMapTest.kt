@@ -1,5 +1,6 @@
 package io.tripventory.compose.airport
 
+import androidx.compose.ui.geometry.Rect
 import io.tripventory.shared.airport.RunwayEndIdentity
 import io.tripventory.shared.airport.RunwayOverlay
 import io.tripventory.shared.api.AirportRunwayDto
@@ -64,6 +65,18 @@ class AirportRunwayMapTest {
 
         assertEquals(RunwayEndChoice("2", RunwayEndIdentity.LE), nearestRunwayEnd(shapes, north.x + 5, north.y, 28.0))
         assertNull(nearestRunwayEnd(shapes, 200.0, 125.0, 28.0))
+    }
+
+    @Test
+    fun displacedLabelTakesPriorityOverNearbyPhysicalEndpoint() {
+        val frame = assertNotNull(RunwayFrame.fit(listOf(eastWest, crossing), 400.0, 250.0, 40.0))
+        val shapes = listOf(eastWest, crossing).mapNotNull { RunwayOverlay.project(it, RunwayEndIdentity.LE, frame) }
+        val north = frame.project(GeoPoint(50.01, 20.0))
+        val displayed = RunwayEndChoice("1", RunwayEndIdentity.HE)
+        val labels = listOf(Rect(180f, 20f, 220f, 60f) to displayed)
+        assertEquals(displayed, nearestRunwayEnd(shapes, north.x, north.y, 32.0, labels))
+        assertEquals(displayed, nearestRunwayEnd(shapes, 181.0, 21.0, 8.0, labels))
+        assertNull(nearestRunwayEnd(shapes, 200.0, 125.0, 32.0, labels))
     }
 
     @Test

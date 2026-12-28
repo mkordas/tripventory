@@ -402,6 +402,9 @@ private fun RunwayCanvas(
                 RunwayOverlay.project(runway, identity, frame)
             }
         }
+        // The label may move away from its physical end to clear another label.
+        // Keep the exact painted boxes for pointer input, in draw order.
+        val labels = remember(shapes) { mutableListOf<Pair<Rect, RunwayEndChoice>>() }
         val frameShape = MaterialTheme.shapes.medium
         Canvas(
             Modifier.fillMaxWidth().height(height).clip(frameShape)
@@ -415,7 +418,7 @@ private fun RunwayCanvas(
                 }
                 .pointerInput(shapes) {
                     detectTapGestures { tap ->
-                        nearestRunwayEnd(shapes, tap.x.toDouble(), tap.y.toDouble(), 32.dp.toPx().toDouble())
+                        nearestRunwayEnd(shapes, tap.x.toDouble(), tap.y.toDouble(), 32.dp.toPx().toDouble(), labels)
                             ?.let(latestOnChoose)
                     }
                 },
@@ -473,6 +476,7 @@ private fun RunwayCanvas(
                 colors.tertiary,
             )
             drawText(north, topLeft = compass - Offset(north.size.width / 2f, north.size.height / 2f - 4.dp.toPx()))
+            labels.clear()
             val used = mutableListOf(
                 Rect(scaleAt, Size(maxOf(scaleText.size.width.toFloat(), barWidth), bar.y + barHeight - scaleAt.y)),
                 Rect(compass, 16.dp.toPx()),
@@ -502,7 +506,9 @@ private fun RunwayCanvas(
                     }
                     val topLeft = candidates.firstOrNull { candidate -> used.none { it.overlaps(Rect(candidate, box)) } }
                         ?: candidates.first()
-                    used += Rect(topLeft, box)
+                    val bounds = Rect(topLeft, box)
+                    used += bounds
+                    labels += bounds to RunwayEndChoice(shape.runwayId, marker.identity)
                     val corner = CornerRadius(box.height / 2)
                     drawRoundRect(
                         if (starts) colors.primary else colors.surfaceContainerLowest.copy(alpha = 0.88f),
@@ -588,7 +594,10 @@ internal fun nearestRunwayEnd(
     x: Double,
     y: Double,
     radius: Double,
-): RunwayEndChoice? = shapes.flatMap { shape ->
+    labels: List<Pair<Rect, RunwayEndChoice>> = emptyList(),
+): RunwayEndChoice? = labels.lastOrNull { (bounds, _) ->
+    bounds.contains(Offset(x.toFloat(), y.toFloat()))
+}?.second ?: shapes.flatMap { shape ->
     shape.markers.filter { !it.designator.isNullOrBlank() }.map { marker ->
         RunwayEndChoice(shape.runwayId, marker.identity) to hypot(marker.position.x - x, marker.position.y - y)
     }

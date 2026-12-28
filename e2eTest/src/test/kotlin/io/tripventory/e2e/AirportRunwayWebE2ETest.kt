@@ -31,6 +31,10 @@ class AirportRunwayWebE2ETest : WebE2ESupport() {
         assertThat(map).isVisible()
         assertThat(page.locator("#airport-runway-missing")).containsText("position is unknown: 1")
 
+        // Tap the eastern label on the synthetic 07/25 strip, then reverse via the list.
+        val diagram = checkNotNull(map.boundingBox())
+        page.mouse().click(diagram.x + diagram.width - 28.0, diagram.y + diagram.height * 0.32)
+        assertThat(page.locator("#airport-runway-direction")).containsText("From 25 towards 07")
         val end = page.locator("#airport-runway-end-07")
         end.scrollComposeInMainList(verticalInset = 88.0)
         end.clickComposeInMainList()
@@ -47,7 +51,9 @@ class AirportRunwayWebE2ETest : WebE2ESupport() {
 
     /** Frames the diagram with the chosen direction above the phone navigation. */
     private fun frameRunways() {
-        page.locator("#airport-runway-map").scrollComposeInMainList(verticalInset = 88.0)
+        page.locator("#airport-runways").scrollComposeInMainList(browserBottomInset = 96.0, minimumStableMillis = 350L)
+        val note = checkNotNull(page.locator("#airport-runway-missing").boundingBox())
+        check(note.y + note.height <= checkNotNull(page.viewportSize()).height - 96.0)
     }
 
     // The E2E catalogue has no runway rows, so add synthetic intersecting strips to the real profile.
