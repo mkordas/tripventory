@@ -1,0 +1,20 @@
+{
+  "pr": 1150,
+  "head": "9d7f2bcb04a52262e621d3ffd76b4b26b6644617",
+  "revision": "9d7f2bcb04a52262e621d3ffd76b4b26b6644617",
+  "spec": "trip-helicopter-wide, trip-helicopter-phone, chopok-wide, chopok-phone",
+  "views": [
+    "trip-helicopter-wide",
+    "trip-helicopter-phone",
+    "chopok-wide",
+    "chopok-phone"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "trip-helicopter-wide": "desktop",
+    "trip-helicopter-phone": "mobile",
+    "chopok-wide": "desktop",
+    "chopok-phone": "mobile"
+  },
+  "key": "34419d21aeb02189"
+}
