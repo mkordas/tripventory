@@ -616,7 +616,6 @@ abstract class WebE2ESupport {
         // earlier cards hydrate, moving its search above the current viewport.
         // Reacquire from the real current geometry, not an always-downward wheel.
         fun reveal(opened: Boolean) {
-            fun ready() = contentMounted() || (!opened && toggle.count() == 1)
             val deadline = System.nanoTime() + Duration.ofSeconds(30).toNanos()
             // These are direction witnesses, not action targets. A lazy semantic node
             // can disappear between count and bounds; never wait a fresh 30s for it.
@@ -630,6 +629,15 @@ abstract class WebE2ESupport {
                     null
                 }
             }
+            // Lazy precomposition can export an unplaced button at the list origin.
+            // It needs a downward wheel before the generic framing helper can use it.
+            fun placedToggle(): com.microsoft.playwright.options.BoundingBox? {
+                val viewport = witness(list) ?: return null
+                return witness(toggle)?.takeUnless {
+                    kotlin.math.abs(it.x - viewport.x) < 1 && kotlin.math.abs(it.y - viewport.y) < 1
+                }
+            }
+            fun ready() = contentMounted() || (!opened && placedToggle() != null)
             fun unchanged(before: com.microsoft.playwright.options.BoundingBox?, after: com.microsoft.playwright.options.BoundingBox) =
                 before != null && kotlin.math.abs(before.x - after.x) < 1.0 &&
                     kotlin.math.abs(before.y - after.y) < 1.0 && kotlin.math.abs(before.width - after.width) < 1.0 &&
@@ -688,7 +696,7 @@ abstract class WebE2ESupport {
                 stableTarget = null
                 stableViewport = null
                 stableFrames = 0
-                val trigger = witness(toggle)
+                val trigger = placedToggle()
                 val ledgerBounds = witness(ledger) ?: witness(ledgerLoading)
                 val ledgerInView = ledgerBounds != null && ledgerBounds.y < viewport.y + viewport.height &&
                     ledgerBounds.y + ledgerBounds.height > viewport.y

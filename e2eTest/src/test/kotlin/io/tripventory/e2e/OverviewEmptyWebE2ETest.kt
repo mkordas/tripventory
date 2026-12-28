@@ -43,7 +43,7 @@ class OverviewEmptyWebE2ETest : WebE2ESupport() {
                 { held.toList().forEach { it.resume() }; held.clear() },
             )
             assertTrue(response.ok(), "The real empty dashboard response must succeed")
-            assertThat(page.locator("#first-atlas-entry")).isVisible()
+            waitForFirstAtlasControls()
             assertThat(page.locator("#overview-sets")).hasCount(0)
             assertThat(page.locator("#overview-countries")).hasCount(0)
             // The loading panel may have required scrolling. Restore the actual welcome header
