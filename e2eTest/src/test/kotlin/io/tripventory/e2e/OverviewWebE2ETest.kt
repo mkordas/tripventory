@@ -137,7 +137,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
             } else route.resume()
         }
         page.navigate("$webBaseUrl/#/overview")
-        dismissFirstAtlasForEmptyAccount()
+        dismissFirstAtlasIfShown()
         val list = page.locator("#main-scroll-list")
         val retry = page.locator("#unvisited-history-retry")
         page.waitForCondition {
