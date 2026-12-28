@@ -268,13 +268,13 @@ internal fun FlightDetailPage(
                             FlightAircraftCard(flight, strings, names)
                         }
                         if (!wide) FlightWeatherCard(origin, shownDestination, airports, weatherSource, strings)
-                        io.tripventory.compose.wrapped.MotionShareAction(
-                            visible = io.tripventory.shared.domain.motion.MotionShareEligibility.completedFlight(flight.status),
-                            labelKey = io.tripventory.compose.wrapped.MotionShareLabels.JOURNEY,
-                            testTag = "flight-share-video",
-                            launch = io.tripventory.compose.wrapped.activityStory(flight.id),
-                        )
                         FlightDetailPanel(Modifier.testTag("flight-detail-actions-panel"), title = strings.text(UiTextAviation.FLIGHTD_ACTIONS_TITLE), icon = TripventoryIcons.Tune) {
+                            io.tripventory.compose.wrapped.MotionShareAction(
+                                visible = io.tripventory.shared.domain.motion.MotionShareEligibility.completedFlight(flight.status),
+                                labelKey = io.tripventory.compose.wrapped.MotionShareLabels.JOURNEY,
+                                testTag = "flight-share-video",
+                                launch = io.tripventory.compose.wrapped.activityStory(flight.id),
+                            )
                             FlightActionsRow(flight, origin, shownDestination, departureLocal, arrivalLocal, airports, api, strings, onRemoved, onCancel)
                         }
                     }
