@@ -24,7 +24,7 @@ class SettingsWebE2ETest : WebE2ESupport() {
         }
         // The desktop gear is in the fixed rail, four pixels above the viewport edge.
         // No bottom dock overlaps that rail. Require the complete control on both layouts.
-        val inset = if (requireNotNull(page.viewportSize()).width >= 1000) 0.0 else bottomNavigationInset()
+        val inset = if (requireNotNull(page.viewportSize()).width >= 840) 0.0 else bottomNavigationInset()
         page.locator("#navigation-options").clickCompose(
             bottomInset = inset, requireWholeBounds = true, minimumStableMillis = 350L,
         )
