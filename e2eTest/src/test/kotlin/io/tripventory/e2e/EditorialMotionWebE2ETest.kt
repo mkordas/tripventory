@@ -321,6 +321,20 @@ class EditorialMotionWebE2ETest : WebE2ESupport() {
             }
             clickAuthoring("editorial-dry-run")
             page.locator("#motion-preview").waitFor()
+            // The first frame has no text or pins yet. Its upper half must already contain the atlas.
+            val preview = page.locator("#motion-preview")
+            assertThat(page.locator("#motion-counter")).hasText("0:00 / 0:45")
+            page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+            val bounds = requireNotNull(preview.boundingBox())
+            val clip = com.microsoft.playwright.Page.ScreenshotOptions().setClip(
+                bounds.x + 2, bounds.y + 2, bounds.width - 4, bounds.height / 2 - 4,
+            )
+            val opening = javax.imageio.ImageIO.read(page.screenshot(clip).inputStream())
+            val pixels = opening.getRGB(0, 0, opening.width, opening.height, null, 0, opening.width)
+            assertTrue(pixels.count { it != pixels.first() } > pixels.size / 100, "Imported map is blank")
+            page.locator("#motion-scrub").clickCompose(requireWholeBounds = true)
+            assertThat(page.locator("#motion-counter")).hasText(java.util.regex.Pattern.compile("0:2[12] / 0:45"))
+            assertThat(preview).hasAccessibleName(java.util.regex.Pattern.compile("Synthetic data"))
             captureEvidence("editorial-motion-import-wide", stable = true)
             assertThat(page.locator("#motion-preview")).isVisible()
             assertThat(page.locator("#motion-no-export")).hasCount(0)

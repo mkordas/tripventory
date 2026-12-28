@@ -46,6 +46,12 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.UiTextMotion
+import io.tripventory.compose.UiTextWorld
+import io.tripventory.compose.cancellableRunCatching
+import io.tripventory.compose.common.LoadingState
+import io.tripventory.compose.common.RetryState
+import io.tripventory.compose.common.UserFacingError
+import io.tripventory.compose.map.WorldMapData
 import io.tripventory.compose.motion.composition.MotionCompositionCanvas
 import io.tripventory.compose.motion.composition.MotionCompositionRenderer
 import io.tripventory.shared.domain.motion.MotionOutputProfile
@@ -183,6 +189,25 @@ internal fun MotionCompositionPlayer(
 ) {
     key(accountNamespace, renderer) {
         val strings = LocalUiStrings.current
+        // Wasm has no synchronous resource read. Never cache an empty map frame on a cold import.
+        if (renderer.needsWorldMap) {
+            var ready by remember { mutableStateOf<Boolean?>(if (WorldMapData.isLoaded) true else null) }
+            if (ready == null) {
+                LaunchedEffect(Unit) {
+                    ready = cancellableRunCatching { WorldMapData.ensureLoaded().isNotEmpty() }.getOrDefault(false)
+                }
+                LoadingState(tag = "motion-map-loading")
+                return@key
+            }
+            if (ready == false) {
+                RetryState(
+                    error = UserFacingError(strings.text(UiTextWorld.EXPLORE_MAP_CATALOGUE_UNAVAILABLE)),
+                    onRetry = { ready = null },
+                    tag = "motion-map-unavailable", actionTag = "motion-map-retry", quiet = true,
+                )
+                return@key
+            }
+        }
         val lifecycle = rememberMotionAppLifecycle()
         var systemReduced by remember { mutableStateOf(false) }
         LaunchedEffect(Unit) {

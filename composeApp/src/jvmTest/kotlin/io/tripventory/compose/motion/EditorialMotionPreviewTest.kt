@@ -112,6 +112,13 @@ class EditorialMotionPreviewTest {
             EditorialMotionPreviewBuilder.prepare(example, snapshot = null, env),
         )
         assertTrue(ready.preparation.renderer.totalFrames >= 600, "Pack example must keep its authored duration")
+        val renderer = ready.preparation.renderer
+        assertTrue(renderer.needsWorldMap)
+        kotlinx.coroutines.runBlocking { io.tripventory.compose.map.WorldMapData.ensureLoaded() }
+        val first = renderFrame(renderer, 0)
+        val middle = renderFrame(renderer, renderer.totalFrames / 2)
+        assertTrue(first.toSet().size > 4, "The map must be visible even before the first route starts")
+        assertTrue(!middle.contentEquals(first), "Seeking must reveal the ranked routes and labels")
         val v1 = """
             {"schemaVersion":1,"purpose":"EDITORIAL_PUBLIC","format":"STORY_9_16","locale":"en",
             "theme":"TRIPVENTORY","fps":30,"seed":1,"context":{"kind":"EDITORIAL_TOPIC","ref":"benelux"},
