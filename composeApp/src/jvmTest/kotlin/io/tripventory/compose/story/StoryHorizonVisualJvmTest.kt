@@ -150,6 +150,38 @@ class StoryHorizonVisualJvmTest {
     }
 
     @Test
+    fun `recording controls stay reachable above a long transcript at double font size`() {
+        runBlocking { WorldMapData.ensureLoaded() }
+        for (state in listOf(StoryRecordingState.RECORDING, StoryRecordingState.PAUSED, StoryRecordingState.STOPPED)) {
+            renderAndVerify("recording-$state-pl-large", 320, 640, fontScale = 2f, strings = plStrings) {
+                StoryRecordingScreen(
+                    recordingState = state,
+                    elapsedSeconds = 83,
+                    amplitude = 0f,
+                    transcriptPreview = "Pamiętam podróż do Sieny. ".repeat(80),
+                    recorderError = null,
+                    backgroundNotice = null,
+                    completedChunksCount = 2,
+                    onPause = {}, onResume = {}, onStop = {}, onFinish = {}, onDiscardConfirmed = {}, onPasteInstead = {}
+                )
+            }.use { ctx ->
+                assertEquals(0, ctx.countByTag("story-record-sync-status"))
+                val actions = mutableListOf("discard", "finish", "paste-instead")
+                if (state != StoryRecordingState.STOPPED) {
+                    actions += "stop"
+                    actions += if (state == StoryRecordingState.PAUSED) "resume" else "pause"
+                }
+                for (action in actions) {
+                    val bounds = checkNotNull(ctx.findByTag("story-record-$action")).boundsInRoot
+                    assertTrue(bounds.width >= 48f && bounds.height >= 48f, "$state $action too small $bounds")
+                    assertTrue(bounds.left >= 0 && bounds.right <= 320 && bounds.top >= 0 && bounds.bottom <= 640,
+                        "$state $action clipped $bounds")
+                }
+            }
+        }
+    }
+
+    @Test
     fun `renders orbital horizon hero recording and writing states for visual review`() {
         runBlocking { WorldMapData.ensureLoaded() }
         renderAndVerify("horizon-390x200", 390, 200, fontScale = 1f, strings = enStrings) {
@@ -166,7 +198,7 @@ class StoryHorizonVisualJvmTest {
                 transcriptPreview = "",
                 recorderError = null,
                 backgroundNotice = null,
-                onPause = {}, onResume = {}, onFinish = {}, onDiscardConfirmed = {}, onPasteInstead = {}
+                onPause = {}, onResume = {}, onStop = {}, onFinish = {}, onDiscardConfirmed = {}, onPasteInstead = {}
             )
         }.close()
         renderAndVerify("recording-paused-390x844", 390, 844, fontScale = 1f, strings = enStrings) {
@@ -178,7 +210,7 @@ class StoryHorizonVisualJvmTest {
                 recorderError = null,
                 backgroundNotice = null,
                 completedChunksCount = 2,
-                onPause = {}, onResume = {}, onFinish = {}, onDiscardConfirmed = {}, onPasteInstead = {}
+                onPause = {}, onResume = {}, onStop = {}, onFinish = {}, onDiscardConfirmed = {}, onPasteInstead = {}
             )
         }.close()
         renderAndVerify("recording-unavailable-390x844", 390, 844, fontScale = 1f, strings = enStrings) {
@@ -189,7 +221,7 @@ class StoryHorizonVisualJvmTest {
                 transcriptPreview = "",
                 recorderError = StoryRecorderError.UNAVAILABLE,
                 backgroundNotice = null,
-                onPause = {}, onResume = {}, onFinish = {}, onDiscardConfirmed = {}, onPasteInstead = {}
+                onPause = {}, onResume = {}, onStop = {}, onFinish = {}, onDiscardConfirmed = {}, onPasteInstead = {}
             )
         }.close()
         renderAndVerify("story-write-390x844", 390, 844, fontScale = 1f, strings = enStrings) {
@@ -224,7 +256,7 @@ class StoryHorizonVisualJvmTest {
                 transcriptPreview = "",
                 recorderError = null,
                 backgroundNotice = null,
-                onPause = {}, onResume = {}, onFinish = {}, onDiscardConfirmed = {}, onPasteInstead = {}
+                onPause = {}, onResume = {}, onStop = {}, onFinish = {}, onDiscardConfirmed = {}, onPasteInstead = {}
             )
         }.close()
         renderAndVerify("story-write-wide-1280x800", 1280, 800, fontScale = 1f, strings = enStrings) {
