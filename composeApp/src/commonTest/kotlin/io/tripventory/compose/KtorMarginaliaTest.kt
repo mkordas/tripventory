@@ -118,7 +118,7 @@ class KtorMarginaliaTest {
                 responseRelease.complete(Unit)
                 assertIs<CancellationException>(stale.await().exceptionOrNull())
                 val fresh = requireNotNull(api.forBoardingPassLogin(latest)).forSharingAccount(subject)
-                assertEquals(MarginaliaAvailability.EMPTY, fresh.marginalia().availability)
+                assertEquals(MarginaliaAvailability.EMPTY, requireNotNull(fresh.marginalia()).availability)
                 assertEquals(2, requests)
             } finally { OfflineMode.disconnected.value = previous }
         } finally { http.close() }
