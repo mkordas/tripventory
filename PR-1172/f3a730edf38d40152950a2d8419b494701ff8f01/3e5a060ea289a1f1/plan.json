@@ -1,0 +1,32 @@
+{
+  "pr": 1172,
+  "head": "f3a730edf38d40152950a2d8419b494701ff8f01",
+  "revision": "f3a730edf38d40152950a2d8419b494701ff8f01",
+  "spec": "sight-map-entry-phone, sight-map-mountain-wide, sight-map-city-wide, sight-map-island-phone, sight-map-imagery-phone, sight-map-missing-wide, earth-hybrid-synthetic-wide, earth-hybrid-synthetic-phone, earth-hybrid-partial-wide, earth-hybrid-unavailable-phone",
+  "views": [
+    "sight-map-entry-phone",
+    "sight-map-mountain-wide",
+    "sight-map-city-wide",
+    "sight-map-island-phone",
+    "sight-map-imagery-phone",
+    "sight-map-missing-wide",
+    "earth-hybrid-synthetic-wide",
+    "earth-hybrid-synthetic-phone",
+    "earth-hybrid-partial-wide",
+    "earth-hybrid-unavailable-phone"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "earth-hybrid-synthetic-wide": "desktop",
+    "earth-hybrid-synthetic-phone": "mobile",
+    "earth-hybrid-partial-wide": "desktop",
+    "earth-hybrid-unavailable-phone": "mobile",
+    "sight-map-entry-phone": "mobile",
+    "sight-map-mountain-wide": "desktop",
+    "sight-map-city-wide": "desktop",
+    "sight-map-island-phone": "mobile",
+    "sight-map-imagery-phone": "mobile",
+    "sight-map-missing-wide": "desktop"
+  },
+  "key": "3e5a060ea289a1f1"
+}
