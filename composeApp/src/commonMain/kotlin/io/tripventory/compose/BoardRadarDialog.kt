@@ -2,6 +2,7 @@ package io.tripventory.compose
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.selection.DisableSelection
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
@@ -128,7 +129,11 @@ internal fun BoardRadarDialog(
         }
     }
     val focus = LocalFocusManager.current
-    Dialog(onDismissRequest = { focus.clearFocus(force = true); close() }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+    // This dialog is opened from the app's SelectionContainer, but its layout
+    // has a different root on Web. Never register its selectable labels with
+    // the parent selection registrar (a desktop click can otherwise throw
+    // "layouts are not part of the same hierarchy").
+    DisableSelection { Dialog(onDismissRequest = { focus.clearFocus(force = true); close() }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         val dialogFocus = LocalFocusManager.current
         Surface(Modifier.padding(12.dp).widthIn(max = 680.dp).fillMaxWidth().testTag("airport-board-radar"),
             shape = MaterialTheme.shapes.extraLarge, color = colors.surfaceContainer) {
@@ -194,7 +199,7 @@ internal fun BoardRadarDialog(
                 }
             }
         }
-    }
+    } }
 }
 
 /** Keep the deliberate refresh outside the scroll/gesture area on every screen size. */

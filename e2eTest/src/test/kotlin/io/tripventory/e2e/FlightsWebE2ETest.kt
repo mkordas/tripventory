@@ -2548,12 +2548,16 @@ class FlightsWebE2ETest : WebE2ESupport() {
                         it.request().method() == "GET" && it.url().contains("/api/v1/airports/board/radar?") &&
                             it.url().contains("origin=$origin") && it.url().contains("destination=$destination") &&
                             it.url().contains("number=$number")
-                    }, { activateDialog(refresh) })
+                    }, {
+                        activateDialog(refresh)
+                        assertTrue(pageErrors.isEmpty(), "A real radar refresh click must not crash the dialog layout")
+                    })
                 } catch (failure: Throwable) {
                     println("AIRPORT-RADAR refresh did not complete: requestsBefore=$before requestsAfter=$radarRequests")
                     throw failure
                 }
                 assertTrue(refreshed.ok(), "The explicit refresh must resolve the same flight")
+                assertTrue(pageErrors.isEmpty(), "Radar refresh must complete without browser errors")
                 assertThat(radar).containsText("Synthetic radar fixture")
                 assertEquals(before + 1, radarRequests, "Only the explicit refresh requests another observation")
             }
