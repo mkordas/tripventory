@@ -1009,6 +1009,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
     }
 
     @Test
+    @Tag("smoke")
     @Tag("mobile")
     fun `period sheet, a past year and a month each update the whole travel card`() = withFailureArtifact {
         seedManualFlight("LH1363", "KRK", "FRA", "2023-05-01T08:00", "2023-05-01T09:40")
@@ -1043,8 +1044,11 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.locator("#overview-period-range-year-2024").clickCompose()
         page.locator("#overview-period-range-month-7").clickCompose()
         page.locator("#overview-period-range-day-1").clickCompose()
-        page.locator("#overview-period-range-done").clickCompose()
-        page.locator("#overview-period-range-apply").clickCompose()
+        // One day is a complete range; the apply button sits under the open picker.
+        val apply = page.locator("#overview-period-range-apply")
+        apply.waitFor()
+        apply.scrollComposeIntoView()
+        apply.clickCompose()
         page.locator("#overview-period-sheet").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         assertThat(flights).hasAttribute("aria-label", java.util.regex.Pattern.compile("2024"))
         flights.scrollComposeInMainList(verticalInset = 24.0)
