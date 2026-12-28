@@ -69,6 +69,7 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.BinaryFile
 import io.tripventory.compose.LocalUiStrings
@@ -726,7 +727,7 @@ internal fun WrappedStudioScreen(
                 val width = if (maxWidth < 480.dp) 280.dp else 360.dp
                 if (maxWidth >= 760.dp) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(28.dp)) {
                     StudioStage(340.dp) {
-                        Text(strings.text(UiTextWrapped.KEYS_HINT), Modifier.testTag("wrapped-cards-keyboard-tip"),
+                        Text(strings.text(UiTextWrapped.KEYS_HINT), Modifier.fillMaxWidth().testTag("wrapped-cards-keyboard-tip"), textAlign = TextAlign.Center,
                             style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         WrappedPreview(model, format, fonts, Modifier.fillMaxWidth().testTag("wrapped-preview"))
                         Pager(Modifier)
