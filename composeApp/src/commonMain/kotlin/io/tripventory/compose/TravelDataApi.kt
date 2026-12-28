@@ -130,7 +130,7 @@ interface TravelDataApi {
     suspend fun updateTravellerSettings(
         settings: io.tripventory.shared.countryprofile.TravellerSettingsDto
     ): io.tripventory.shared.countryprofile.TravellerSettingsDto = settings
-    /** Overview strip figures for all time (`year` null), one calendar year, or cumulative up to [through] (Era scrubber). */
+    /** Overview figures: all time, one [year], up to [through], or [from]..[to]. */
     suspend fun overviewStats(year: Int?, timeZoneId: String?, through: Int? = null,
         from: String? = null, to: String? = null): OverviewStatsDto? = null
     suspend fun travelAnalytics(period: io.tripventory.shared.api.TravelAnalyticsPeriodRequest, compare: Boolean = false,
@@ -398,8 +398,7 @@ class KtorTravelDataApi(
             auth(token)
             year?.let { parameter("year", it) }
             through?.let { parameter("through", it) }
-            from?.let { parameter("from", it) }
-            to?.let { parameter("to", it) }
+            from?.let { parameter("from", it) }; to?.let { parameter("to", it) }
             timeZoneId?.takeIf(String::isNotBlank)?.let { parameter("timeZone", it) }
         }.body<OverviewStatsDto>()
     }

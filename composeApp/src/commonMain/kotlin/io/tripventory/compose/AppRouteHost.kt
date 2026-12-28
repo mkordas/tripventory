@@ -488,18 +488,8 @@ internal fun AppRouteHost(
                                 }
                             }
                             if (googleAuthProvider != null && googleAccount != null) {
-                                OverviewAccountRow(googleAccount) {
-                                    val boundary = funnelTelemetry.beginAccountBoundary()
-                                    scope.launch {
-                                        funnelTelemetry.withAccountBoundary(boundary) {
-                                            try {
-                                                runCatching { motionExportController?.eraseAccount(accountNamespace) }
-                                            } finally {
-                                                try { googleAuthProvider.signOut() } finally { googleAccount = null }
-                                            }
-                                        }
-                                    }
-                                }
+                                OverviewAccountRow(googleAccount, googleAuthProvider, funnelTelemetry, scope,
+                                    { motionExportController?.eraseAccount(accountNamespace) }) { googleAccount = null }
                             }
                         }
                     }
