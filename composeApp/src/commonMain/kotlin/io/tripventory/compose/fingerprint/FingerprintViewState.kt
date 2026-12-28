@@ -249,6 +249,9 @@ internal class FingerprintPerformance(val news: FingerprintNews, val first: Int,
     val seconds: Float = if (arrives) FingerprintCelebration.SECONDS else 3.4f
     val contact: Float = if (arrives) FingerprintCelebration.CONTACT else 2.9f
 
+    /** The piece without its new outer rings, for the time before the reveal; null when older rings change too. */
+    fun before(home: FingerprintPose): FingerprintPose? = if (arrives) pose(0f, home) else null
+
     fun pose(at: Float, home: FingerprintPose): FingerprintPose =
         if (arrives) FingerprintCelebration.pose(at, first, total, home)
         else home.copy(

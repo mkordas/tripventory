@@ -17,6 +17,7 @@ One geometry (`FingerprintLayout`) serves both views, all animations, films and 
 2. Rings are draped like growth rings. A ring starts from the softened relief of the one below, adds the relief of its own outline and leans towards where that country lies from the previous one. A smooth maximum keeps it outside the ring below, so rings never cross.
 3. A ring depends only on earlier ones. A new country adds a ring and changes none; the same history always gives the same coordinates. A backfilled country changes the rings after its place.
 4. Up to five countries are too few for a ring pattern, so true outlines show through (`openness`).
+5. Small islands sit beside their ring. Longer separate parts would become slivers there, so only the true outline shows them.
 
 Rejected after rendering all of them with the same histories: nesting the raw outlines, rotating each by the golden angle, and relaxing overlaps radially. All three cross into a tangle from about 15 countries.
 
@@ -29,6 +30,16 @@ Rejected after rendering all of them with the same histories: nesting the raw ou
 - Simplified vertex lists are made once for each layout and picked by the error in pixels: fine at rest, coarser while moving, coarser still when `GlobePace` finds the device too slow.
 - The Overview shows a bitmap made off the frame. It draws live only while something moves. Nothing asks for frames at rest, in the background or off screen.
 - Materials: champagne gold (default), silver, white line, black line.
+
+Measured on 2026-12-28 on the JVM (4 shared cores, 1080 × 1080, median):
+
+| Countries | Outlines + layout, once, off the frame | Moving frame, geometry and draw calls only |
+| --- | --- | --- |
+| 35 | 62 ms | 1.0–1.2 ms |
+| 133 | 212 ms | 3.1–4.2 ms |
+| 200 | 263 ms | 3.9–5.5 ms |
+
+These numbers leave out filling the pixels, which is the work of the GPU. No phone and no computer with a GPU has been measured yet.
 
 ## News
 
@@ -43,7 +54,7 @@ Rejected after rendering all of them with the same histories: nesting the raw ou
 | Older, undated or mixed additions | reveal, "Your travel history has a new chapter." |
 | Several at once | one reveal |
 
-The reveal is recorded as shown before it starts, runs only when the section is on screen and no other moment is open, and can be skipped or watched again. With reduced motion it is a before and after picture. A second device has its own ledger, so it can show the same news once more.
+Until the reveal begins, the Overview draws the piece without its new outer rings. The reveal is recorded as shown before it starts, runs only when the section is on screen and no other moment is open, and can be skipped or watched again. With reduced motion it is a before and after picture. A second device has its own ledger, so it can show the same news once more.
 
 ## Sharing
 

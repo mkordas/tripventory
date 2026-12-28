@@ -75,12 +75,14 @@ internal class FingerprintRenderer(val layout: FingerprintLayout) {
         val tilted = pose.tilt > 0.02f
         // Painter's order: the far wall from the foot up, then the near wall over it, then whatever is held in front.
         val walls = tilted && solid && material.gloss > 0f && frame.openness < 0.99f
+        // The walls are smooth and dark, so movement needs far fewer ribs.
+        val ribs = if (quality >= ECONOMY_QUALITY) 4 else if (quality >= MOVING_QUALITY) 2 else 1
         for (layer in 0 until shown) {
-            if (walls && layer > 0) wall(state, layer, -1)
+            if (walls && layer > 0) wall(state, layer, -1, ribs)
             if (state.front(layer) < 0.02f) ring(state, layer, level, if (tilted) -1 else 0, pick)
         }
         if (tilted) for (layer in 0 until shown) {
-            if (walls && layer > 0) wall(state, layer, 1)
+            if (walls && layer > 0) wall(state, layer, 1, ribs)
             if (state.front(layer) < 0.02f) ring(state, layer, level, 1, false)
         }
         for (layer in 0 until shown) if (state.front(layer) >= 0.02f) ring(state, layer, 0, 0, pick)
@@ -208,7 +210,7 @@ internal class FingerprintRenderer(val layout: FingerprintLayout) {
     }
 
     /** Dark metal between a ring and the one below it, so the near side of the vessel covers what is behind it. */
-    private fun wall(state: State, index: Int, side: Int) {
+    private fun wall(state: State, index: Int, side: Int, stride: Int) {
         val frame = state.frame
         val upper = layout.layers[index]
         val lower = layout.layers[index - 1]
@@ -219,7 +221,7 @@ internal class FingerprintRenderer(val layout: FingerprintLayout) {
         val h0 = fingerprintHeight(lower.radius, frame.extent)
         val dimmed = if (state.pose.focus >= 0) 1f - 0.5f * state.pose.focusAmount else 1f
         mesh.lift()
-        for (n in 0..FingerprintLayer.RIM_SAMPLES) {
+        for (n in 0..FingerprintLayer.RIM_SAMPLES step stride) {
             val s = n % FingerprintLayer.RIM_SAMPLES
             val c = RIM_COS[s]; val d = RIM_SIN[s]
             val turn = c * state.sinYaw + d * state.cosYaw
@@ -447,5 +449,8 @@ private class WireMesh {
         }
     }
 
-    private companion object { const val POINTS = 4096 }
+    private companion object {
+        /** Arrays go to the canvas whole, on the Web value by value: small chunks keep the unused end short. */
+        const val POINTS = 1024
+    }
 }

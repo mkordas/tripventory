@@ -194,4 +194,13 @@ class FingerprintMotionTest {
             assertEquals(n, stages.last())
         }
     }
+
+    @Test
+    fun newOuterRingsStayHiddenUntilTheirRevealAndOlderOnesDoNot() {
+        val home = FingerprintPose.of(FingerprintMode.FINGERPRINT, 40)
+        val arrival = FingerprintPerformance(FingerprintNews(listOf("a"), true), 39, 40)
+        assertEquals(arrival.pose(0f, home), arrival.before(home))
+        assertEquals(0f, arrival.before(home)?.arrival?.trace)
+        assertEquals(null, FingerprintPerformance(FingerprintNews(listOf("a"), false), 5, 40).before(home))
+    }
 }

@@ -103,7 +103,8 @@ private fun Artwork(host: TravelFingerprintHost, piece: TravelFingerprint, modif
         delay(600)
         host.reveal(coroutineContext[MotionDurationScale]?.scaleFactor == 0f || platformPrefersReducedMotion())
     }
-    FingerprintPreview(piece.layout, host.view, modifier.testTag("travel-fingerprint-artwork")
+    val waiting = remember(piece, host.news) { host.news?.let(piece::performance) }
+    FingerprintPreview(piece.layout, host.view, waiting = waiting, modifier = modifier.testTag("travel-fingerprint-artwork")
         .onGloballyPositioned { place ->
             val shown = place.boundsInWindow()
             visible = shown.height >= place.size.height * 0.7f && place.size.height > 0

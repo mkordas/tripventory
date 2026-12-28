@@ -59,7 +59,8 @@ internal class FingerprintLayout private constructor(
         val low = clamped.toInt()
         val a = frames[low]
         val b = frames[min(low + 1, size)]
-        val t = clamped - low
+        // True outlines differ a lot in size, so the picture makes room before the next one is drawn into it.
+        val t = (clamped - low).let { if (low < 6) 1f - (1f - it) * (1f - it) * (1f - it) else it }
         return FingerprintFrame(a.centreX + (b.centreX - a.centreX) * t, a.centreY + (b.centreY - a.centreY) * t,
             a.extent + (b.extent - a.extent) * t, a.openness + (b.openness - a.openness) * t)
     }

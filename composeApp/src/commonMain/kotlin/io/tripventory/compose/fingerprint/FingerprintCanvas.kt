@@ -102,23 +102,25 @@ internal fun FingerprintMotion(state: FingerprintViewState, pace: GlobePace? = n
  * moves, the same renderer draws the same pose live, so the change between the two cannot be seen.
  */
 @Composable
-internal fun FingerprintPreview(layout: FingerprintLayout, state: FingerprintViewState, modifier: Modifier = Modifier) {
+internal fun FingerprintPreview(layout: FingerprintLayout, state: FingerprintViewState, modifier: Modifier = Modifier, waiting: FingerprintPerformance? = null) {
     FingerprintMotion(state)
     val density = LocalDensity.current.density
     var size by remember { mutableStateOf(IntSize.Zero) }
     val renderer = remember(layout) { FingerprintRenderer(layout) }
     val resting = !state.isMoving
-    val still by produceState<Pair<FingerprintPose, ImageBitmap>?>(null, layout, size, resting, density) {
+    // Unseen news stay out of the picture until their reveal begins.
+    fun shown() = waiting?.takeIf { resting }?.before(state.pose) ?: state.pose
+    val still by produceState<Pair<FingerprintPose, ImageBitmap>?>(null, layout, size, resting, density, waiting) {
         if (!resting || size.width < 2 || size.height < 2) return@produceState
-        val pose = state.pose
+        val pose = shown()
         value = pose to withContext(Dispatchers.Default) { fingerprintStill(layout, pose, size, density) }
     }
     Box(modifier.onSizeChanged { size = it }) {
-        val image = still?.takeIf { resting && it.first == state.pose && it.second.width == size.width && it.second.height == size.height }?.second
+        val image = still?.takeIf { resting && it.first == shown() && it.second.width == size.width && it.second.height == size.height }?.second
         if (image != null) Image(image, contentDescription = null, contentScale = ContentScale.FillBounds, modifier = Modifier.fillMaxSize())
         else Canvas(Modifier.fillMaxSize()) {
             // The first still of a screen simply appears; only movement is drawn live.
-            if (state.isMoving || still != null) drawFingerprint(renderer, state.pose, fingerprintViewport(this.size, density), FingerprintRenderer.MOVING_QUALITY)
+            if (state.isMoving || still != null) drawFingerprint(renderer, shown(), fingerprintViewport(this.size, density), FingerprintRenderer.MOVING_QUALITY)
         }
     }
 }
