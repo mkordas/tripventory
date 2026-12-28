@@ -102,6 +102,9 @@ class ExplorerRankCalibrationIntegrationTest {
             "DELETE FROM geo_entity_relationship WHERE child_geo_entity_id = ANY(?::uuid[]) OR parent_geo_entity_id = ANY(?::uuid[])",
             syntheticAirports, syntheticAirports,
         )
+        // The new complete score seed also publishes FRA/CDG under the local stub identities.
+        // Remove those fixture-only rows before replacing the stub entities; the real import reconciles scores again.
+        jdbc.update("DELETE FROM airport_score WHERE geo_entity_id = ANY(?::uuid[])", syntheticAirports)
         jdbc.update("DELETE FROM airport_detail WHERE geo_entity_id = ANY(?::uuid[])", syntheticAirports)
         jdbc.update("DELETE FROM geo_entity WHERE id = ANY(?::uuid[])", syntheticAirports)
 

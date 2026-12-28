@@ -54,7 +54,199 @@ class GmailImportWebE2ETest : WebE2ESupport() {
         )
     }
 
-    private fun control(tag: String) = page.locator("#gmail-$tag")
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun phoneAttachmentPreview() = withFailureArtifact {
+        attachments(
+            { captureEvidence("gmail-attachments-consent-phone", stable = true) },
+            { captureEvidence("gmail-attachments-controls-phone", stable = true) },
+            { captureEvidence("gmail-attachments-inbox-phone", stable = true) },
+            { captureEvidence("gmail-attachments-review-phone", stable = true) },
+            { captureEvidence("gmail-attachments-revoked-phone", stable = true) },
+        )
+    }
+
+    @Test
+    @Tag("smoke")
+    fun wideAttachmentPreview() = withFailureArtifact {
+        attachments(
+            { captureEvidence("gmail-attachments-consent-wide", stable = true) },
+            { captureEvidence("gmail-attachments-controls-wide", stable = true) },
+            { captureEvidence("gmail-attachments-inbox-wide", stable = true) },
+            { captureEvidence("gmail-attachments-review-wide", stable = true) },
+            { captureEvidence("gmail-attachments-revoked-wide", stable = true) },
+            wide = true,
+        )
+    }
+
+    private fun attachments(
+        consent: () -> Unit, controls: () -> Unit, inbox: () -> Unit, review: () -> Unit, revoked: () -> Unit,
+        wide: Boolean = false,
+    ) = withoutProviderAccess {
+        page.navigate("$webBaseUrl/#/settings/privacy")
+        click("open")
+        click("allow")
+        click("start")
+        assertThat(control("row-attached_outbound")).hasCount(0)
+        assertThat(control("active")).containsText("Daily sync")
+        assertThat(control("attachments-off")).containsText("Off")
+        // The first sync scrolls the panel into view. Let that settle before the next action.
+        frame("attachments-open", "attachments-off")
+        click("attachments-open")
+        assertThat(control("attachments-scope")).containsText("PDF and calendar")
+        frame("attachments-deny", "attachments-scope", "attachments-allow")
+        consent()
+        click("attachments-deny")
+        assertThat(control("attachments-off")).isVisible()
+        assertThat(control("row-attached_outbound")).hasCount(0)
+        frame("attachments-open", "attachments-off")
+        click("attachments-open")
+        click("attachments-allow")
+        assertThat(control("attachments-unread")).containsText("couldn’t be read")
+        assertThat(control("attachments-on")).containsText("Sample preview")
+        assertThat(control("attachments-stop")).containsText("sample suggestions")
+        assertThat(control("review-heading")).containsText("sample notice")
+        // Frame the active permission and its revoke controls before the notice list, not the last row.
+        frame("attachments-stop", "attachments-on")
+        val pane = requireNotNull(page.locator("#settings-detail-pane").boundingBox())
+        val status = requireNotNull(control("attachments-on").boundingBox())
+        page.mouse().move(pane.x + pane.width / 2, pane.y + pane.height / 2)
+        // Wide controls evidence starts higher in the panel than the inbox: include the
+        // actual accessible attachment heading and keep the last attachment row below
+        // the pane so the subsequent inbox framing must reveal more content.
+        page.mouse().wheel(0.0, status.y - pane.y - if (wide) 250.0 else 12.0)
+        val requiredControls = mutableListOf("attachments-on", "attachments-stop", "disconnect", "close", "attachments-unread", "review-heading")
+        if (wide) requiredControls.add(0, "attachments-heading")
+        frame("row-booking", *requiredControls.toTypedArray())
+        if (wide) {
+            val area = requireNotNull(page.locator("#settings-detail-pane").boundingBox())
+            val heading = requireNotNull(control("attachments-heading").boundingBox())
+            val bottom = minOf(requireNotNull(page.viewportSize()).height - 12.0, area.y + area.height)
+            assertTrue(heading.y >= maxOf(0.0, area.y) && heading.y + heading.height <= bottom)
+            val lastAttachment = control("row-attached_return").boundingBox()
+            assertTrue(lastAttachment == null || lastAttachment.y + lastAttachment.height > bottom,
+                "Wide controls evidence must frame permission and leave a distinct inbox reveal")
+        }
+        val ordered = listOf("attachments-on", "attachments-stop", "disconnect", "close", "attachments-unread", "review-heading", "row-booking")
+        ordered.zipWithNext().forEach { (earlier, later) ->
+            val a = requireNotNull(control(earlier).boundingBox())
+            val b = requireNotNull(control(later).boundingBox())
+            assertTrue(a.y + a.height <= b.y, "$earlier must appear above $later without overlap")
+        }
+        assertTrue(requireNotNull(control("attachments-stop").boundingBox()).height >= 48)
+        assertTrue(requireNotNull(control("disconnect").boundingBox()).height >= 48)
+        page.mouse().move(1.0, 1.0)
+        controls()
+        // The unread notice and permission are proven above; these are the two
+        // actual legs, separately framed without cropping behind the fixed toolbar.
+        val outbound = control("row-attached_outbound")
+        val inbound = control("row-attached_return")
+        assertThat(outbound).hasCount(1)
+        assertThat(inbound).hasCount(1)
+        assertThat(outbound).containsText("ZZ 311")
+        assertThat(inbound).containsText("ZZ 312")
+        assertThat(outbound).containsText("From a sample attachment")
+        assertThat(inbound).containsText("From a sample attachment")
+        frame("row-attached_return", "row-attached_outbound")
+        assertTrue(requireNotNull(outbound.boundingBox()).height >= 48)
+        assertTrue(requireNotNull(inbound.boundingBox()).height >= 48)
+        page.mouse().move(1.0, 1.0)
+        inbox()
+        click("row-attached_return")
+        assertThat(control("source")).containsText("From a sample attachment")
+        assertThat(control("plan")).isDisabled()
+        click("passenger")
+        frame("cancel", "selected", "source", "passenger", "plan")
+        review()
+        click("plan")
+        assertThat(control("planned-attached_return")).containsText("ZZ 312")
+        assertThat(control("row-attached_return")).hasCount(0)
+        assertThat(control("row-attached_outbound")).isVisible()
+        click("attachments-stop")
+        assertThat(control("row-attached_outbound")).hasCount(0)
+        assertThat(control("attachments-unread")).hasCount(0)
+        assertThat(control("active")).isVisible()
+        assertThat(control("row-booking")).isVisible()
+        assertThat(control("planned-attached_return")).containsText("ZZ 312")
+        // Revocation keeps the explicitly planned sample leg but disposed attachments never replay.
+        assertThat(control("attachments-off")).containsText("Off")
+        frame("attachments-open", "attachments-off")
+        page.mouse().move(1.0, 1.0)
+        revoked()
+        click("attachments-open")
+        click("attachments-allow")
+        assertThat(control("row-attached_outbound")).hasCount(0)
+        assertThat(control("row-attached_return")).hasCount(0)
+        assertThat(control("planned-attached_return")).containsText("ZZ 312")
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `sample attachment revocation and older search deletion never remove each other or approved plans`() = withFailureArtifact {
+        withoutProviderAccess {
+            page.navigate("$webBaseUrl/#/settings/privacy")
+            click("open")
+            click("allow")
+            click("start")
+            assertThat(control("row-attached_outbound")).hasCount(0)
+            assertThat(control("row-older_past")).hasCount(0)
+            click("attachments-open")
+            click("attachments-allow")
+            click("older")
+            click("period-five_years")
+            click("search")
+            assertThat(control("search-status")).containsText("Sample search")
+            assertThat(control("attachments-on")).containsText("Sample preview")
+            assertBefore("remove-search", "row-booking")
+            click("row-attached_outbound")
+            assertThat(control("source")).containsText("From a sample attachment")
+            click("passenger")
+            click("plan")
+            click("row-older_upcoming")
+            click("passenger")
+            click("plan")
+            assertThat(control("planned-attached_outbound")).containsText("ZZ 311")
+            assertThat(control("planned-older_upcoming")).containsText("ZZ 318")
+            click("remove-search")
+            click("delete-search")
+            assertThat(control("search-status")).hasCount(0)
+            assertThat(control("row-older_past")).hasCount(0)
+            assertThat(control("row-attached_return")).hasCount(1)
+            assertThat(control("attachments-on")).containsText("Sample preview")
+            assertThat(control("planned-older_upcoming")).hasCount(1)
+            click("older")
+            click("period-all")
+            click("search")
+            assertThat(control("row-older_upcoming")).hasCount(0)
+            assertThat(control("row-older_past")).hasCount(1)
+            click("attachments-stop")
+            assertThat(control("row-attached_return")).hasCount(0)
+            assertThat(control("attachments-unread")).hasCount(0)
+            assertThat(control("search-status")).containsText("Sample search")
+            assertThat(control("row-older_past")).hasCount(1)
+            assertThat(control("row-booking")).hasCount(1)
+            assertThat(control("active")).containsText("Daily sync")
+            assertThat(control("planned-attached_outbound")).hasCount(1)
+            assertThat(control("planned-older_upcoming")).hasCount(1)
+            click("attachments-open")
+            click("attachments-allow")
+            assertThat(control("row-attached_outbound")).hasCount(0)
+            assertThat(control("row-attached_return")).hasCount(0)
+            assertThat(control("search-status")).containsText("Sample search")
+            click("disconnect")
+            assertThat(control("purge")).containsText("No requests were sent to Google.")
+            click("erase")
+            assertThat(control("planned-attached_outbound")).hasCount(0)
+            assertThat(control("planned-older_upcoming")).hasCount(0)
+            assertThat(control("search-status")).hasCount(0)
+            assertThat(control("attachments-on")).hasCount(0)
+        }
+    }
+
+    private fun control(tag: String) = if (tag == "attachments-heading") {
+        page.getByRole(com.microsoft.playwright.options.AriaRole.HEADING, Page.GetByRoleOptions().setName("Booking attachments").setExact(true))
+    } else page.locator("#gmail-$tag")
 
     private fun click(tag: String) {
         control(tag).clickCompose(bottomInset = 12.0, requireWholeBounds = true, minimumStableMillis = 200L)
@@ -232,6 +424,8 @@ class GmailImportWebE2ETest : WebE2ESupport() {
         click("dismiss")
         assertThat(control("planned-booking")).containsText("planned")
         click("disconnect")
+        assertThat(control("purge")).containsText("No requests were sent to Google.")
+        assertThat(control("revoke")).containsText("For a future real connection")
         click("cancel")
         assertThat(control("row-rebooking")).isVisible()
         click("disconnect")
