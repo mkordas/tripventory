@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:1164": {
+      "owner": "dot-f0623-airport-radar-redfix",
+      "expectedHead": "dd4a3672df82a91f9e23b86371ca0d4d50eff399",
+      "baseHead": "60876e416abf1d0ba65a34b0131ebb8ebe88047a",
+      "leaseUntil": "2026-12-28T05:28:06.641Z"
+    }
+  }
 }
