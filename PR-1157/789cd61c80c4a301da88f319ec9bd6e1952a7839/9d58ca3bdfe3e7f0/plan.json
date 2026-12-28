@@ -1,0 +1,32 @@
+{
+  "pr": 1157,
+  "head": "789cd61c80c4a301da88f319ec9bd6e1952a7839",
+  "revision": "789cd61c80c4a301da88f319ec9bd6e1952a7839",
+  "spec": "airport-directory-empty-phone, rarest-airport-summary-phone, manual-flight-route-wide, manual-flight-day-phone",
+  "views": [
+    "airport-directory-empty-phone",
+    "rarest-airport-summary-phone",
+    "manual-flight-route-wide",
+    "manual-flight-day-phone"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "airport-directory-empty-phone": "mobile",
+    "rarest-airport-summary-phone": "mobile",
+    "manual-flight-route-wide": "desktop",
+    "manual-flight-day-phone": "mobile"
+  },
+  "merge": {
+    "revision": "e127ac3f1327593bbf6fc85eaec534a132d97525",
+    "base": "518c300d1b4c7a2b16be177d3019f2c96f384a75",
+    "run": 52251994398,
+    "attempt": 1,
+    "job": 161595135683,
+    "artifacts": {
+      "web-e2e-backend-jar": 18036065649,
+      "web-e2e-revision": 18035980759,
+      "web-e2e-wasm-dist": 18035172019
+    }
+  },
+  "key": "9d58ca3bdfe3e7f0"
+}
