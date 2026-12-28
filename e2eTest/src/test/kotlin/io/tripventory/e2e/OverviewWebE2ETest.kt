@@ -640,6 +640,11 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.setViewportSize(1280, 900)
         page.navigate(webBaseUrl)
         page.locator("#overview-stats").waitFor()
+        // The stats shell precedes the country progress used by the Worldmark.
+        // Resize only after the atlas renders all three actual seeded visits.
+        for (iso in listOf("NR", "TV", "KI")) {
+            page.locator("#overview-flag-$iso").waitFor()
+        }
         page.setViewportSize(1440, 1000)
         page.getByText("Your travel in numbers").waitFor()
         page.locator("#overview-worldmark").waitFor()
