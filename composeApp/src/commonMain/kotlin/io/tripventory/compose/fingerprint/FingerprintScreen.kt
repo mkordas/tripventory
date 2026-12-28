@@ -1,11 +1,12 @@
 package io.tripventory.compose.fingerprint
 
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -256,6 +257,7 @@ private fun Order(piece: TravelFingerprint, chosen: Int, modifier: Modifier, onC
 }
 
 /** Growth from the first country to today, by country or by the calendar, forwards and backwards. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Timeline(host: TravelFingerprintHost, piece: TravelFingerprint) {
     if (piece.size < 2) return
@@ -281,19 +283,21 @@ private fun Timeline(host: TravelFingerprintHost, piece: TravelFingerprint) {
             onReplay = { view.seek(0f); view.togglePlay() }, chapters = marks) {
             StudioIconAction(TripventoryIcons.CenterFocusStrong, strings.text(UiTextFingerprint.RESET), "travel-fingerprint-reset") { view.seek(1f); view.reset() }
         }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            // Keep the year picker reachable even when large text makes the playback choices scroll.
-            Row(Modifier.weight(1f, fill = false).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                if (piece.calendarClock != null) {
-                    for (real in listOf(false, true)) WrappedChip(strings.text(if (real) UiTextFingerprint.PACE_CALENDAR else UiTextFingerprint.PACE_ORDER), null,
-                        calendar == real, if (real) "travel-fingerprint-calendar" else "travel-fingerprint-order") {
-                        calendar = real
-                        view.setClock((if (real) piece.calendarClock else piece.evenClock), piece.size)
-                    }
+        // A large text setting must never leave part of a choice cut off at the edge.
+        FlowRow(
+            Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            if (piece.calendarClock != null) {
+                for (real in listOf(false, true)) WrappedChip(strings.text(if (real) UiTextFingerprint.PACE_CALENDAR else UiTextFingerprint.PACE_ORDER), null,
+                    calendar == real, if (real) "travel-fingerprint-calendar" else "travel-fingerprint-order") {
+                    calendar = real
+                    view.setClock((if (real) piece.calendarClock else piece.evenClock), piece.size)
                 }
-                val calm by rememberCalm()
-                if (!calm) WrappedChip(strings.text(UiTextFingerprint.TURN), null, view.turning, "travel-fingerprint-turn") { view.toggleTurning() }
             }
+            val calm by rememberCalm()
+            if (!calm) WrappedChip(strings.text(UiTextFingerprint.TURN), null, view.turning, "travel-fingerprint-turn") { view.toggleTurning() }
             if (piece.years.isNotEmpty()) {
                 var open by remember(piece) { mutableStateOf(false) }
                 val caption = strings.text(UiText.YEAR)
