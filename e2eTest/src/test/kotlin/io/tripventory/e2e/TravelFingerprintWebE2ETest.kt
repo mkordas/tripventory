@@ -29,6 +29,7 @@ class TravelFingerprintWebE2ETest : WebE2ESupport() {
         picker.clickCompose(requireWholeBounds = true)
         page.locator("#travel-fingerprint-year-2023").clickCompose(requireWholeBounds = true)
         assertThat(picker).hasText("2023")
+        assertThat(page.locator("#travel-fingerprint-year-2023")).hasCount(0)
         page.locator("#travel-fingerprint-reset").clickCompose()
         assertThat(picker).hasText("2024")
         page.locator("#travel-fingerprint-row-3").clickCompose()
