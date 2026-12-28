@@ -190,4 +190,44 @@ class FingerprintArtworkTest {
         val storeys = (0 until 12).map(::middle)
         assertEquals(storeys.sorted(), storeys)
     }
+
+    @Test
+    fun theStackOpensAWideGapForANewcomerAndFoldsAgain() {
+        val join = FingerprintJoin(40, intArrayOf(20))
+        fun tower(at: Float) = FingerprintArrival.pose(join, at, FingerprintPose.whole(40)).let { FingerprintTower(it.arrival!!, it.count) }
+        val landing = tower(join.contact).height
+        val ordinary = landing[4] - landing[5]
+        assertTrue(landing[19] - landing[21] > ordinary * 12, "${landing[19] - landing[21]} against $ordinary")
+        assertEquals((landing[19] + landing[21]) / 2, landing[20], 0.03f)
+        val end = tower(join.seconds)
+        for (i in 0 until 40) { assertEquals(i.toFloat(), end.place[i], 1e-3f); assertEquals(FingerprintLayout.height(i.toFloat(), 40f), end.height[i], 1e-3f) }
+    }
+
+    @Test
+    fun aNewcomerTravelsToItsPlaceWithoutAJump() {
+        val layout = layout(FingerprintFixtures.world(41)); val renderer = FingerprintRenderer(layout); val canvas = androidx.compose.ui.graphics.Canvas(ImageBitmap(400, 400))
+        for (newcomers in listOf(intArrayOf(40), intArrayOf(10), IntArray(5) { 4 + it * 8 })) {
+            val performance = FingerprintPerformance(FingerprintJoin(41, newcomers)); val last = FloatArray(41) { Float.NaN }
+            for (frame in 0..(performance.seconds * 60).toInt()) {
+                renderer.draw(canvas, performance.pose(frame / 60f, FingerprintPose.whole(41)), FingerprintViewport(200f, 200f, 180f), pick = true)
+                for (layer in 0 until 41) {
+                    val now = renderer.middle(layer)
+                    if (!now.isNaN() && !last[layer].isNaN()) assertTrue(abs(now - last[layer]) < 9f, "layer $layer jumps ${now - last[layer]} of 400 at frame $frame")
+                    last[layer] = now
+                }
+            }
+        }
+    }
+
+    @Test
+    fun nothingLeavesTheFrameDuringAReveal() {
+        for ((total, newcomers) in listOf(41 to intArrayOf(40), 41 to intArrayOf(10), 4 to intArrayOf(1, 3), 41 to IntArray(5) { 4 + it * 8 }, 60 to IntArray(20) { it * 3 })) {
+            val layout = layout(FingerprintFixtures.world(total)); val performance = FingerprintPerformance(FingerprintJoin(total, newcomers))
+            for (i in 0..24) {
+                val pixels = still(layout, performance.pose(performance.seconds * i / 24, FingerprintPose.whole(total))).toPixelMap()
+                val cut = (0 until 240).count { pixels[it, 0].alpha > 0f || pixels[0, it].alpha > 0f || pixels[it, 239].alpha > 0f || pixels[239, it].alpha > 0f }
+                assertEquals(0, cut, "${newcomers.size} of $total at $i of 24")
+            }
+        }
+    }
 }

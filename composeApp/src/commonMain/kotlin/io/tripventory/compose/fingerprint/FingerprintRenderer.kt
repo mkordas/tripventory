@@ -74,11 +74,11 @@ internal class FingerprintRenderer(val layout: FingerprintLayout) {
         drawnPoints = mesh.points
     }
 
-    /** Middle of a country on the screen, top to bottom, as last drawn with `pick`. */
+    /** Middle of a country on the screen, top to bottom, as last drawn with `pick`; NaN when it was not drawn. */
     fun middle(layer: Int): Float {
         var low = Float.MAX_VALUE; var high = -Float.MAX_VALUE
         for (i in 0 until pickCount) if (pickLayer[i] == layer) { low = min(low, pickY[i]); high = max(high, pickY[i]) }
-        return (low + high) / 2
+        return if (low > high) Float.NaN else (low + high) / 2
     }
 
     /** Index of the country closest to a point of the last frame drawn with `pick`, or -1 beyond [reach] pixels. */
@@ -104,26 +104,20 @@ internal class FingerprintRenderer(val layout: FingerprintLayout) {
         val counted: Float, val quality: Float,
     ) {
         val arrival = pose.arrival
-        val room = arrival?.room ?: 1f
-        val gathered = arrival?.let { it.join.gathered(it.at) } ?: 0f
+        val tower = arrival?.let { FingerprintTower(it, counted) }
+        val flying = arrival?.let { it.join.flying(it.at) } ?: 0f
         val cosYaw = cos(pose.yaw); val sinYaw = sin(pose.yaw)
         val cosTilt = cos(pose.tilt); val sinTilt = sin(pose.tilt)
         val solid = (pose.tilt / FingerprintPose.SIDE).coerceIn(0f, 1f)
         val extent = layout.extent(if (arrival == null) max(1f, pose.count) else counted)
-        val scale = view.radius * pose.zoom * (1f - 0.08f * solid)
+        val scale = view.radius * pose.zoom * (1f - 0.08f * solid) * (1f - 0.2f * (tower?.open ?: 0f).coerceIn(0f, 1f))
         val cx = view.centreX + pose.panX
         val cy = view.centreY + pose.panY
 
-        /** Place in the order, on its way from the former one to the present one while newcomers arrive. */
-        fun place(layer: Int): Float {
-            val was = arrival?.join?.earlier(layer) ?: -1
-            return if (was < 0) layer.toFloat() else mix(was.toFloat(), layer.toFloat(), room)
-        }
-
+        /** 1 while an outline is held up or on its way through the air: it is drawn after the stack. */
         fun front(layer: Int): Float {
-            val held = if (layer == pose.focus) pose.focusAmount else 0f
             val j = arrival?.join?.arriving(layer) ?: -1
-            return if (j >= 0) max(held, 1f - arrival!!.join.settle(j, arrival.at)) else held
+            return if (j >= 0) 1f - arrival!!.join.travel(j, arrival.at) else if (layer == pose.focus) pose.focusAmount else 0f
         }
     }
 
@@ -141,38 +135,52 @@ internal class FingerprintRenderer(val layout: FingerprintLayout) {
         val arrival = state.arrival
         val join = arrival?.join
         val newcomer = join?.arriving(index) ?: -1
-        val front = state.front(index)
-        val drop = if (newcomer >= 0) join!!.drop(newcomer, arrival.at) else 1f
+        val travel = if (newcomer >= 0) join!!.travel(newcomer, arrival.at) else 1f
+        val held = if (index == pose.focus) pose.focusAmount else 0f
         val emerging = if (join == null && index == state.shown - 1) (pose.count - (state.shown - 1)).coerceIn(0f, 1f) else 1f
-        val trace = ease(min(1f, min(drop, emerging) * 1.15f))
+        val trace = ease(min(1f, min(travel * 2.1f, emerging) * 1.15f))
         if (trace <= 0f) return
-        val place = state.place(index)
-        val scale = FingerprintLayout.size(place) / state.extent
-        val contact = arrival?.let { it.join.ripple(it.at) } ?: -1f
-        // The wave runs from the newest country to the first and fades on the way.
-        val wave = if (contact in 0f..1f) {
-            val away = (state.shown - 1 - index) / max(6f, state.shown * 0.55f) - contact * 1.25f
-            exp(-away * away * 60f) * (1f - contact)
-        } else 0f
-        val height = FingerprintLayout.height(place, state.counted) + wave * 0.035f
-        // The country that has just landed is the brightest of the newcomers.
-        val fresh = if (newcomer < 0 || join!!.newcomers.size == 1) 1f else exp(-max(0f, state.gathered - newcomer - 1f) / 2f)
-        val shine = if (newcomer >= 0) join!!.shine(arrival.at) * (1f - front) * min(1f, 3.5f / sqrt(join.newcomers.size.toFloat())) else 0f
-        val dimmed = if (pose.focus in layout.layers.indices && index != pose.focus) 1f - 0.68f * pose.focusAmount else 1f
-        val hushed = if (join == null || newcomer >= 0) 1f else 1f - 0.5f * join.hush(arrival.at)
+        val place = state.tower?.place?.get(index) ?: index.toFloat()
+        val height = state.tower?.height?.get(index) ?: FingerprintLayout.height(place, state.counted)
         val age = if (state.counted <= 1f) 1f else min(1f, place / (state.counted - 1f))
+        val wave = if (join == null) 0f else wave(join, arrival.at, place, age, state)
+        val many = (4f / sqrt(state.counted)).coerceIn(0.45f, 1f)
+        val crowd = if (join == null) 1f else min(1f, 3.5f / sqrt(join.newcomers.size.toFloat()))
+        // A newcomer is bright in the air, flashes when it lands and stays brighter than its neighbours until the end.
+        val flash = if (newcomer >= 0 && travel >= 1f) exp(-(arrival!!.at - join!!.landing(newcomer)) * 4f) else 0f
+        val shine = if (newcomer < 0) 0f else if (travel < 1f) 1f else join!!.shine(arrival.at) * max(crowd, flash)
+        val dimmed = if (pose.focus in layout.layers.indices && index != pose.focus) 1f - 0.68f * pose.focusAmount else 1f
+        val hushed = if (join == null || newcomer >= 0) 1f else 1f - 0.55f * join.hush(arrival.at)
         // Many crossing lines stay readable when the later, larger ones step back.
         val crossing = if (state.counted > 1f) 1.45f - 0.8f * sqrt(age) else 1f
-        val tone = dimmed * hushed * mix(mix(crossing, 1.3f, shine), 1f, front) * (1f - state.solid * 0.2f * (1f - age))
-        val lift = if (index == pose.focus) pose.focusAmount * 0.3f else front * 0.24f * fresh + 0.12f * shine
-        val many = (4f / sqrt(state.counted)).coerceIn(0.45f, 1f)
-        val waiting = if (newcomer < 0) 1f else if (join!!.newcomers.size < 2) 1f else mix((2.2f / sqrt(max(1f, state.gathered))).coerceIn(0.13f, 0.85f), 1f, fresh)
-        val strength = pose.presence * min(1f, emerging * 3f) * smooth(drop * 3f) * mix(mix(many, 1f, 0.7f * shine), waiting, front)
+        val tone = dimmed * hushed * mix(mix(crossing, 1.3f, shine), 1f, held) * (1f - state.solid * 0.2f * (1f - age))
+        val lift = 0.3f * held + 0.16f * shine + 0.2f * flash
+        val air = if (travel < 1f) (2.6f / sqrt(max(1f, state.flying))).coerceIn(0.35f, 1f) else 1f
+        val strength = pose.presence * min(1f, emerging * 3f) * smooth(travel * 6f) * mix(mix(many, air, shine), 1f, held)
+        val scale = FingerprintLayout.size(place) / state.extent
+
+        // A newcomer is one stiff outline all the way: it faces the eye, lies down in front of its gap and slides in.
+        val turn = phase(travel, 0.36f, 0.76f)
+        val slide = phase(travel, 0.56f, 1f)
+        val alone = newcomer < 0 || join!!.newcomers.size == 1
+        val side = if (alone) 0f else if (newcomer % 2 == 0) 1f else -1f
+        val far = 1f - slide
+        val size = mix(if (alone) 0.6f else 0.5f - 0.24f * min(1f, (join!!.newcomers.size - 1) / 6f), scale, turn)
+        val pitch = pose.tilt * turn
+        val heading = pose.yaw * turn
+        val cosYaw = if (travel < 1f) cos(heading) else state.cosYaw; val sinYaw = if (travel < 1f) sin(heading) else state.sinYaw
+        val cosTilt = if (travel < 1f) cos(pitch) else state.cosTilt; val sinTilt = if (travel < 1f) sin(pitch) else state.sinTilt
+        // Towards the viewer is down on the screen, so the lowest storeys leave less of a way.
+        val out = (if (alone) 1.4f else 0.7f) * far * (1f - 0.7f * (-height / 0.9f).coerceIn(0f, 1f))
+        val spread = if (alone) 0f else 0.5f + 0.14f * ((newcomer * 5 % 7) / 6f)
+        val ax = mix(side * spread, side * 0.85f * far * (1f - 0.6f * scale), turn)
+        val ay = mix(if (alone) 0f else 0.55f * ((newcomer * 3 % 5) / 2f - 1f), out * state.cosTilt - height * state.sinTilt, turn)
+        val az = mix(0.9f, out * state.sinTilt + height * state.cosTilt, turn)
+
         val persp = PERSPECTIVE * state.solid
-        // Newcomers fall from close to the eye onto their stack, which draws together before it goes.
-        val near = if (newcomer < 0) 1f else join!!.size(newcomer) * (1f + 0.4f * (1f - ease(drop))) * (1f - 0.1f * join.press(arrival.at))
-        val frontScale = FRONT_SCALE * state.view.radius * near
-        val lines = layout.lines(index, state.quality / max(scale * state.view.radius * pose.zoom, if (front > 0f) frontScale else 0f))
+        val heldScale = FRONT_SCALE * state.view.radius
+        val lines = layout.lines(index, state.quality / max(max(scale, size) * state.view.radius * pose.zoom, if (held > 0f) heldScale else 0f))
+        val shade = 0.62f * state.solid * turn * (1f - held)
         for (c in layer.contours.indices) {
             val contour = layer.contours[c]
             val vertices = lines[c]
@@ -181,24 +189,41 @@ internal class FingerprintRenderer(val layout: FingerprintLayout) {
             for (i in 0 until n) {
                 val v = vertices[i]
                 val ux = layout.shape[2 * v]; val uy = layout.shape[2 * v + 1]
-                val rx = (ux * state.cosYaw - uy * state.sinYaw) * scale
-                val ry = (ux * state.sinYaw + uy * state.cosYaw) * scale
+                val rx = (ux * cosYaw - uy * sinYaw) * size
+                val near = ux * sinYaw + uy * cosYaw
+                val ry = near * size
                 // Seen from above the height has no effect at all.
-                val vy = ry * state.cosTilt - height * state.sinTilt
-                val vz = ry * state.sinTilt + height * state.cosTilt
+                val x = ax + rx
+                val vy = ay + ry * cosTilt
+                val vz = az + ry * sinTilt
                 val k = state.scale / (1f - persp * vz)
-                val x3 = state.cx + rx * k
-                val y3 = state.cy + vy * k
-                sx[i] = mix(x3, state.view.centreX + ux * frontScale, front)
-                sy[i] = mix(y3, state.view.centreY + uy * frontScale, front)
-                wx[i] = rx; wy[i] = vy; wz[i] = vz * (1f - front)
-                alpha[i] = if (layout.seam[v]) 0f else strength
+                sx[i] = mix(state.cx + x * k, state.view.centreX + ux * heldScale, held)
+                sy[i] = mix(state.cy + vy * k, state.view.centreY + uy * heldScale, held)
+                wx[i] = rx; wy[i] = vy; wz[i] = vz * (1f - held)
+                // The far side of the stack is dimmer, which is what makes it a body.
+                alpha[i] = if (layout.seam[v]) 0f else strength * (1f - shade * smooth(0.5f - 0.6f * near))
                 part[i] = (v - contour.first).toFloat() / contour.size
             }
             sx[n] = sx[0]; sy[n] = sy[0]; wx[n] = wx[0]; wy[n] = wy[0]; wz[n] = wz[0]; alpha[n] = alpha[0]; part[n] = 1f
             if (pick) remember(index, n + 1)
-            emit(state, n, trace, if (trace < 1f) (if (newcomer >= 0) 0.9f else 0.6f) else 0f, tone, wave, lift, front * fresh + 0.5f * shine, if (index == state.shown - 1) pose.sheen else -1f)
+            emit(state, n, trace, if (trace < 1f) (if (newcomer >= 0) 0.9f else 0.6f) else 0f, tone, wave, lift, max(held, shine * (if (travel < 1f) 1f - 0.5f * slide else 0.5f)), if (index == state.shown - 1) pose.sheen else -1f)
         }
+    }
+
+    /** Light that leaves the place of every landing in both directions, and once more runs out from the centre at the end. */
+    private fun wave(join: FingerprintJoin, at: Float, place: Float, age: Float, state: State): Float {
+        var sum = 0f
+        val power = min(1f, 1.8f / sqrt(join.newcomers.size.toFloat()))
+        val reach = max(6f, state.counted * 0.8f)
+        for (j in join.newcomers.indices) {
+            val since = (at - join.landing(j)) / 0.7f
+            if (since <= 0f || since >= 1f) continue
+            val away = abs(place - state.tower!!.place[join.newcomers[j]]) / reach - since
+            sum += power * exp(-away * away * 90f) * (1f - since)
+        }
+        val last = join.ripple(at)
+        if (last in 0f..1f) { val away = age - last * 1.3f; sum += exp(-away * away * 40f) * (1f - last) }
+        return min(1f, sum)
     }
 
     private fun emit(state: State, n: Int, trace: Float, glow: Float, layerTone: Float, wave: Float, lift: Float, front: Float, sheen: Float) {

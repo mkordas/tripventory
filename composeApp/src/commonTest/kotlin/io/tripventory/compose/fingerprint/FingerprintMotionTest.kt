@@ -142,8 +142,7 @@ class FingerprintMotionTest {
                 assertEquals(home.tilt, end.tilt, 1e-4f); assertEquals(home.yaw, end.yaw, 1e-4f)
                 val arrival = end.arrival!!
                 assertEquals(newcomers.size, arrival.landed)
-                assertEquals(1f, arrival.room, 1e-4f)
-                for (j in newcomers.indices) assertEquals(1f, arrival.join.settle(j, performance.contact), 1e-4f)
+                for (j in newcomers.indices) assertEquals(1f, arrival.join.travel(j, performance.contact), 1e-4f)
             }
         }
     }
@@ -158,7 +157,7 @@ class FingerprintMotionTest {
         for (join in joins.filter { it.newcomers.size > 2 }) {
             val gaps = (1 until join.newcomers.size).map { join.landing(it) - join.landing(it - 1) }
             gaps.zipWithNext().forEach { (a, b) -> assertTrue(b < a + 1e-4f, "each one follows faster") }
-            for (j in join.newcomers.indices) assertEquals(1f, join.drop(j, join.landing(j)), 1e-3f)
+            for (j in join.newcomers.indices) assertEquals(1f, join.travel(j, join.landing(j)), 1e-3f)
         }
     }
 
@@ -238,7 +237,7 @@ class FingerprintMotionTest {
             assertEquals(performance.pose(0f, home), before)
             assertEquals(40f - newcomers.size, before.count)
             assertEquals(0, before.arrival?.landed)
-            for (j in newcomers.indices) assertEquals(0f, before.arrival!!.join.drop(j, 0f))
+            for (j in newcomers.indices) assertEquals(0f, before.arrival!!.join.travel(j, 0f))
         }
     }
 }

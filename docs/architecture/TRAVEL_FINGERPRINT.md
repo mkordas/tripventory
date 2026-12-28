@@ -54,11 +54,12 @@ These numbers leave out filling the pixels, which is the work of the GPU. No pho
 
 Every reveal has the same choreography (`FingerprintJoin`), for one country or two hundred, wherever they belong in the order:
 
-1. The piece steps back. The new outlines are drawn one after another and fall onto a stack in front of it.
-2. The camera sinks to the side, where every country has its own storey, and the older countries open a free place wherever a new one belongs.
-3. Each new outline goes into its place, unchanged. Contact sends a light wave through the stack and the camera returns.
+1. The camera goes to the side and the stack opens into a tall tower, every country on its own storey (`FingerprintTower`).
+2. A new country is drawn facing the viewer. The tower splits where it belongs: the countries above move up, those below move down.
+3. The outline lies down in front of its gap and slides in. It stays stiff all the way; light leaves its place in both directions.
+4. The tower folds a little too far, springs back, and the camera returns above it.
 
-The more countries, the faster each follows the one before, so it takes 4.0 s for one, 5.8 s for 20 and never more than 6.5 s. With more than three countries, a line counts along and names the one that has just landed.
+With several countries they come from both sides, each following the one before faster. It takes 4.0 s for one, 6.2 s for 20 and never more than 6.5 s. With more than three countries, a line counts along and names the one that has just landed.
 
 Until the reveal begins, the Overview draws the piece without its newcomers. The reveal is recorded as shown before it starts, runs only when the section is on screen and no other moment is open, and can be skipped or watched again. With reduced motion it is a before and after picture. A second device has its own ledger, so it can show the same news once more.
 
