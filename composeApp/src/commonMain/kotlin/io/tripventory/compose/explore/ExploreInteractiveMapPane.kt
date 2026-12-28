@@ -230,7 +230,8 @@ internal fun ExploreInteractiveMapPane(
         )
     }
 
-    val earth = rememberEarthLayerSession(active, windowMode, uiState.territoryOptions)
+    var mapControlsBounds by remember { mutableStateOf<Rect?>(null) }
+    val earth = rememberEarthLayerSession(active, windowMode, uiState.territoryOptions, mapControlsBounds)
     val densityMode = uiState.densityVisible && windowMode == null
     val densityCells = remember(
         densityMode,
@@ -257,7 +258,6 @@ internal fun ExploreInteractiveMapPane(
     fun MapViewport(viewportModifier: Modifier) {
         BoxWithConstraints(modifier = viewportModifier.clip(RoundedCornerShape(20.dp))) {
             val widthDp = maxWidth.value
-            var mapControlsBounds by remember { mutableStateOf<Rect?>(null) }
             var densityExitBounds by remember { mutableStateOf<Rect?>(null) }
             LaunchedEffect(viewModel.camera.viewportSize, widthDp) {
                 if (viewModel.camera.viewportSize.width > 0 && viewModel.camera.viewportSize.height > 0) {

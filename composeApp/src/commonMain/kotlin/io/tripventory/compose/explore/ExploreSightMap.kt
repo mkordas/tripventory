@@ -504,10 +504,10 @@ private fun SightOutline(camera: MapCameraState, shape: SightShape, modifier: Mo
             drawPath(path, Color.White, style = Stroke(width = 4.dp.toPx()))
             drawPath(path, accent, style = Stroke(width = 2.dp.toPx()))
         }
-        shape.markers.forEach { point ->
-            val at = camera.project(point)
-            drawCircle(Color.White, 8.dp.toPx(), at)
-            drawCircle(accent, 5.dp.toPx(), at)
-        }
+        // Draw the casings first so neighbouring components share a continuous
+        // outline at country scale without obscuring one another's centres.
+        val centres = shape.markers.map { camera.project(it) }
+        centres.forEach { drawCircle(Color.White, 8.dp.toPx(), it) }
+        centres.forEach { drawCircle(accent, 5.dp.toPx(), it) }
     }
 }

@@ -18,6 +18,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
@@ -99,6 +100,7 @@ internal fun rememberEarthLayerSession(
     active: Boolean,
     windowMode: Any?,
     territoryOptions: AtlasTerritoryOptions,
+    mapControlsBounds: Rect? = null,
 ): EarthLayerSession {
     val inFlight = windowMode != null
     val osmTiles = if (!inFlight) rememberOsmTileController() else null
@@ -161,6 +163,7 @@ internal fun rememberEarthLayerSession(
                     modifier = slotModifier,
                     showCountryLabels = true,
                     labelsOnly = true,
+                    mapControlsBounds = mapControlsBounds,
                 )
             }
         }
