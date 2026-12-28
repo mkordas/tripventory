@@ -131,6 +131,7 @@ internal fun FlightDetailPage(
     briefingBlockedByPendingCorrection: Boolean = false,
     canReadBriefing: () -> Boolean = { true },
     onFlightLiveUpdated: () -> Unit = {},
+    onOpenAircraft: ((String) -> Unit)? = null,
 ) {
     Column(Modifier.fillMaxWidth().testTag("flight-detail-page"), verticalArrangement = Arrangement.spacedBy(if (compactDetail) 8.dp else 12.dp)) {
         Row(Modifier.fillMaxWidth().testTag("flight-detail-navigation"), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
@@ -264,8 +265,8 @@ internal fun FlightDetailPage(
                         }
                         FlightCountryStayCard(flight, api, strings, stayRevision, onStayChanged, compactDesktop = heroWide)
                         FlightTimeZoneCard(flight, strings, airports)
-                        if (flight.dateOnly && (!flight.aircraftTypeCode.isNullOrBlank() || !flight.actualAircraftRegistration.isNullOrBlank())) {
-                            FlightAircraftCard(flight, strings, names)
+                        if (!flight.aircraftTypeCode.isNullOrBlank() || !flight.actualAircraftRegistration.isNullOrBlank()) {
+                            io.tripventory.compose.aviation.FlightDetailAircraftPanel(flight, strings, names, onOpenAircraft)
                         }
                         if (!wide) FlightWeatherCard(origin, shownDestination, airports, weatherSource, strings)
                         FlightDetailPanel(Modifier.testTag("flight-detail-actions-panel"), title = strings.text(UiTextAviation.FLIGHTD_ACTIONS_TITLE), icon = TripventoryIcons.Tune) {
@@ -710,28 +711,6 @@ private fun FlightTimeZoneCard(flight: SavedFlightOption, strings: UiStrings, ai
     val facts = flightTimeZoneFacts(flight) ?: return
     FlightDetailPanel(Modifier.testTag("flight-detail-timezones"), strings.text(UiTextAviation.FLIGHTD_TZ_TITLE), TripventoryIcons.Schedule) {
         FlightZoneClocks(flight, facts, airports, strings)
-    }
-}
-
-@Composable
-private fun FlightAircraftCard(flight: SavedFlightOption, strings: UiStrings, namesLoaded: Boolean) {
-    val type = flight.aircraftTypeCode?.takeIf(String::isNotBlank)
-    val registration = flight.actualAircraftRegistration?.trim()?.takeIf(String::isNotEmpty)
-    FlightDetailPanel(Modifier.testTag("flight-detail-aircraft"), strings.text(UiTextAviation.FLIGHTD_PLANE_TITLE), TripventoryIcons.Flight) {
-        if (type == null && registration == null) {
-            Text(strings.text(UiTextAviation.FLIGHTD_PLANE_UNKNOWN), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        type?.let { FlightDetailValue(strings.text(UiTextAviation.FLIGHTD_PLANE_TYPE), (if (namesLoaded) FlightReferenceNames.aircraftName(it) else null) ?: it) }
-        // A date-only row can display and copy a recorded value without an edit path.
-        registration?.let { value ->
-            FlightAircraftRegistrationCopyRow(value, strings) { display, action ->
-                Column {
-                    Text(strings.text(UiTextAviation.FLIGHTD_PLANE_REGISTRATION),
-                        style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text(display, modifier = action, style = MaterialTheme.typography.bodyMedium)
-                }
-            }
-        }
     }
 }
 

@@ -598,6 +598,12 @@ internal fun ExploreCollectionsHub(
             }
         }
 
+        io.tripventory.compose.aviation.ExploreAviationPreview(
+            airports = airports,
+            visitedAirportIds = visitedAirportIds,
+            onOpenCollection = onOpenFlights,
+        )
+
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(
                 modifier = Modifier.fillMaxWidth(),

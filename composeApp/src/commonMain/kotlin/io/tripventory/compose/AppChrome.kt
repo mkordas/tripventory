@@ -59,7 +59,7 @@ internal fun AppDestination.route(): AppRoute = when (this) {
 
 internal fun AppRoute.destination(): AppDestination = when (this) {
     AppRoute.Overview -> AppDestination.OVERVIEW
-    AppRoute.Flights, AppRoute.FlightImport, is AppRoute.FlightDetail, is AppRoute.FlightJourney -> AppDestination.FLIGHTS
+    AppRoute.Flights, is AppRoute.FlightsCollection, is AppRoute.AircraftPassport, AppRoute.FlightImport, is AppRoute.FlightDetail, is AppRoute.FlightJourney -> AppDestination.FLIGHTS
     AppRoute.RoadTrips, AppRoute.Logbook, is AppRoute.RoadTripDetail, is AppRoute.JourneyDetail -> AppDestination.ROAD_TRIPS
     is AppRoute.Explore, is AppRoute.StampAlbum, is AppRoute.EntityCard, is AppRoute.CountryProfile -> AppDestination.EXPLORE
     AppRoute.Achievements, is AppRoute.WrappedJourney, AppRoute.WrappedWorldmark -> AppDestination.ACHIEVEMENTS
@@ -103,11 +103,19 @@ internal fun resolveAppChromeLayout(
         (route as? AppRoute.Explore)?.let {
             it.section == null || it.section.equals("map", ignoreCase = true)
         } == true
-    val focusedNarrowDetail = !expandedLayout && (route == AppRoute.FlightImport || route is AppRoute.FlightDetail || route is AppRoute.EntityCard || route is AppRoute.CountryProfile)
+    val focusedNarrowDetail = !expandedLayout && (
+        route == AppRoute.FlightImport ||
+            route is AppRoute.FlightDetail ||
+            route is AppRoute.AircraftPassport ||
+            route is AppRoute.EntityCard ||
+            route is AppRoute.CountryProfile
+    )
     val captureInHeader = route == AppRoute.Overview || isLogbook || inFlightJourney ||
         route == AppRoute.Flights ||
+        route is AppRoute.FlightsCollection ||
         route == AppRoute.Achievements ||
         route is AppRoute.FlightDetail ||
+        route is AppRoute.AircraftPassport ||
         route is AppRoute.CountryProfile ||
         selectedDestination == AppDestination.EXPLORE
     val suppressCapture = route == AppRoute.FlightImport || inWrappedStudio || focusedNarrowDetail || inFlightJourney || isStoryTaskRoute
@@ -118,14 +126,14 @@ internal fun resolveAppChromeLayout(
     val showFloatingCapture = !isSettings && !showCaptureDock && !captureInHeader && !suppressCapture
     return AppChromeLayout(
         focusedNarrowDetail = focusedNarrowDetail,
-        showGlobalHeader = route != AppRoute.FlightImport && !isLogbook && !inFlightJourney && !isStoryTaskRoute && route !is AppRoute.FlightDetail && route !is AppRoute.CountryProfile && !isExploreMapPhone && !focusedNarrowDetail,
+        showGlobalHeader = route != AppRoute.FlightImport && !isLogbook && !inFlightJourney && !isStoryTaskRoute && route !is AppRoute.FlightDetail && route !is AppRoute.AircraftPassport && route !is AppRoute.CountryProfile && !isExploreMapPhone && !focusedNarrowDetail,
         showBottomNavigation = !expandedLayout && !isSettings && !focusedNarrowDetail && !inFlightJourney && !isStoryTaskRoute,
         showFloatingCapture = showFloatingCapture,
         showCaptureDock = showCaptureDock,
         showCaptureInDock = showCaptureInDock,
         showFlightDetailHeaderCapture = route is AppRoute.FlightDetail && expandedLayout,
         showFlightDetailHeaderOptions = false,
-        compactTopPadding = isLogbook || route == AppRoute.Flights || isExploreMapPhone || focusedNarrowDetail,
+        compactTopPadding = isLogbook || route == AppRoute.Flights || route is AppRoute.FlightsCollection || isExploreMapPhone || focusedNarrowDetail,
     )
 }
 

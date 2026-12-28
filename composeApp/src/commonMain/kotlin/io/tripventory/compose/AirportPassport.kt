@@ -283,6 +283,15 @@ private fun AirportPassportHeader(profile: AirportProfileDto, data: AirportPassp
                     }
                     Text(airport.name, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     val facts = data?.facts
+                    val snap = data?.airport ?: AirportSnapshotEntryDto(
+                        geoEntityId = airport.geoEntityId,
+                        iataCode = airport.iataCode.orEmpty(),
+                        name = airport.name,
+                        lifecycleStatus = airport.lifecycleStatus,
+                    )
+                    if (snap.displayRarity() != null) {
+                        AirportRarityBadge(snap)
+                    }
                     facts?.personalOrdinal?.let { ordinal ->
                         Text(
                             strings.text(UiTextAviation.AIRPORT_PASSPORT_ORDINAL, ordinal),
@@ -291,6 +300,42 @@ private fun AirportPassportHeader(profile: AirportProfileDto, data: AirportPassp
                             fontWeight = FontWeight.SemiBold,
                             modifier = Modifier.testTag("airport-passport-ordinal")
                         )
+                    }
+                    if (facts?.firstVisitOn != null || facts?.latestVisitOn != null) {
+                        val dateLine = listOfNotNull(
+                            facts.firstVisitOn?.let { "${strings.text(io.tripventory.compose.aviation.UiTextAviationCollection.PASSPORT_AIRPORT_FIRST)} $it" },
+                            facts.latestVisitOn?.takeIf { it != facts.firstVisitOn }?.let { "${strings.text(io.tripventory.compose.aviation.UiTextAviationCollection.PASSPORT_AIRPORT_LATEST)} $it" },
+                        ).joinToString(" · ")
+                        if (dateLine.isNotEmpty()) {
+                            Text(
+                                dateLine,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.testTag("airport-passport-dates"),
+                            )
+                        }
+                    }
+                    val albumIds = remember(snap) { io.tripventory.shared.flight.AviationAlbums.albumIdsForAirportEntry(snap) }
+                    if (albumIds.isNotEmpty()) {
+                        FlowRow(
+                            horizontalArrangement = Arrangement.spacedBy(6.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp),
+                            modifier = Modifier.testTag("airport-passport-albums"),
+                        ) {
+                            albumIds.forEach { albumId ->
+                                Surface(
+                                    shape = androidx.compose.foundation.shape.RoundedCornerShape(50),
+                                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                ) {
+                                    Text(
+                                        strings.text(albumId.titleKey),
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
+                                    )
+                                }
+                            }
+                        }
                     }
                 }
             }
