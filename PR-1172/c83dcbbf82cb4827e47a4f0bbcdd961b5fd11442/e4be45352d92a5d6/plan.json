@@ -1,7 +1,7 @@
 {
   "pr": 1172,
-  "head": "f3a730edf38d40152950a2d8419b494701ff8f01",
-  "revision": "f3a730edf38d40152950a2d8419b494701ff8f01",
+  "head": "c83dcbbf82cb4827e47a4f0bbcdd961b5fd11442",
+  "revision": "c83dcbbf82cb4827e47a4f0bbcdd961b5fd11442",
   "spec": "sight-map-entry-phone, sight-map-mountain-wide, sight-map-city-wide, sight-map-island-phone, sight-map-imagery-phone, sight-map-missing-wide, earth-hybrid-synthetic-wide, earth-hybrid-synthetic-phone, earth-hybrid-partial-wide, earth-hybrid-unavailable-phone",
   "views": [
     "sight-map-entry-phone",
@@ -28,5 +28,5 @@
     "sight-map-imagery-phone": "mobile",
     "sight-map-missing-wide": "desktop"
   },
-  "key": "3e5a060ea289a1f1"
+  "key": "e4be45352d92a5d6"
 }
