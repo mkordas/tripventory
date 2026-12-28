@@ -224,6 +224,7 @@ internal fun AppRouteHost(
         LocalUiStrings provides uiStrings,
         rememberTripSourcesValue(accountNamespace, state.savedFlights, airportCatalogue, placeCatalogue, exploreStore, activeTravelDataApi),
         io.tripventory.compose.flight.preview.LocalWindowCatalogue provides placeCatalogue,
+        io.tripventory.compose.globe.LocalGlobeLook provides remember { io.tripventory.compose.globe.GlobeLook() },
         LocalOfflineCopyStatus provides offlineCopyStatus,
         LocalAccountReadCache provides (accountNamespace to readCache),
         io.tripventory.compose.explore.LocalOpenPersonalFitSettings provides {
@@ -636,7 +637,8 @@ internal fun AppRouteHost(
                                 readCache.remove(OfflineReadCache.KEY_ON_THIS_DAY)
                                 controller.launchLoads(reloadsAfterFlightChange())
                             },
-                            onOpenJourney = { id -> navigate(AppRoute.FlightJourney(id)) }
+                            onOpenJourney = { id -> navigate(AppRoute.FlightJourney(id)) },
+                            filmOwnerCurrent = rememberFilmOwner(accountNamespace, googleAuthProvider, googleAccountState, routeState),
                         )
                     }
                 }
@@ -865,14 +867,6 @@ internal fun AppRouteHost(
                 }
                 if (selectedDestination == AppDestination.ACHIEVEMENTS) {
                     item {
-                        val filmRoute = route
-                        val filmOwnerCurrent = remember(accountNamespace, googleAuthProvider, googleAccount, filmRoute) {
-                            val owner = captureAirportHistoryOwnerFence(accountNamespace.takeIf { googleAuthProvider != null }) {
-                                googleAuthProvider?.currentAccountOrNull()?.takeIf { googleAccountState.value?.subject == it.subject }
-                            }
-                            val current: () -> Boolean = { routeState.value == filmRoute && owner() }
-                            current
-                        }
                         io.tripventory.compose.achievements.AchievementsScreen(
                             api = activeTravelDataApi,
                             readCache = readCache,
@@ -884,7 +878,7 @@ internal fun AppRouteHost(
                             placeCatalogue = placeCatalogue,
                             exploreStore = exploreStore,
                             exportController = motionExportController,
-                            filmOwnerCurrent = filmOwnerCurrent,
+                            filmOwnerCurrent = rememberFilmOwner(accountNamespace, googleAuthProvider, googleAccountState, routeState),
                             onWrappedVisibilityChanged = { visible ->
                                 wrappedStudioOpen = visible
                                 if (!visible) funnelTelemetry.onFeatureSurfaceLeft(FunnelEvent.FEATURE_OPENED_WRAPPED)

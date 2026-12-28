@@ -6,6 +6,7 @@ import com.microsoft.playwright.Page
 import com.microsoft.playwright.Route
 import com.microsoft.playwright.TimeoutError
 import com.microsoft.playwright.options.BoundingBox
+import com.microsoft.playwright.options.WaitForSelectorState
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -885,6 +886,11 @@ class FlightsWebE2ETest : WebE2ESupport() {
         page.locator("#flight-detail-map").clickCompose()
         page.locator("#flight-route-globe").waitFor()
         captureEvidence("flight-map-globe", stable = true)
+        page.locator("#flight-globe-style").clickCompose()
+        page.locator("#journey-style-day").clickCompose()
+        page.locator("#journey-style-day").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+        page.locator("#flight-globe-flags").clickCompose()
+        captureEvidence("flight-map-globe-day", stable = true)
         page.locator("#flight-globe-zoom-in").clickCompose()
         page.locator("#flight-globe-zoom-fit").clickCompose()
         page.locator("#flight-globe-close").clickCompose()
