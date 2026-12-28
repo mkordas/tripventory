@@ -149,6 +149,11 @@ while IFS= read -r f; do
     scripts/place-art.sh)
       need_compose_art=true
       ;;
+    .github/workflows/render-pr-screenshots.yml)
+      # Same web-only scope as ci-changes.sh. Product inputs still add their own jobs.
+      need_screenshot_tests=true
+      need_wasm=true
+      ;;
     scripts/pr-screenshots.py|scripts/publish-evidence.sh|scripts/request-pr-screenshots.sh|scripts/reuse-screenshot-bundle.sh|scripts/late-screenshot-bundle.sh|scripts/screenshot-views/*.json|.github/workflows/pr-screenshots.yml|scripts/tests/test_pr_screenshots.py|scripts/tests/test_pr_screenshot_workflow.py|scripts/screenshots.sh|scripts/screenshot-access.py|scripts/tests/test_pr_screenshot_access.py)
       need_screenshot_tests=true
       ;;
