@@ -205,7 +205,7 @@ class ExploreFiltersWebE2ETest : WebE2ESupport() {
     private fun openEmptyCountrySearch() {
         page.navigate("$webBaseUrl/#/explore/map")
         page.locator("[id^='explore-result-']").first().waitFor()
-        page.locator("#explore-filter-toggle").clickComposeInMainList()
+        page.clickVisibleExploreTool("explore-filter-toggle")
         page.locator("#explore-facet-country").clickComposeInMainList()
         page.fillCompose("Find an option", "France", testTagOverride = "explore-facet-search")
         page.locator("#explore-filter-country-FRA").clickComposeInMainList()

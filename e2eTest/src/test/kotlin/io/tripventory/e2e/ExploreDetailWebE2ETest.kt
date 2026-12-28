@@ -250,7 +250,7 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
 
     private fun openCollectedCountryFixtureSight() {
         // These scenarios need a visit-capable fixture, not a particular map viewport.
-        page.locator("#explore-toggle-map").clickCompose()
+        page.clickVisibleExploreTool("explore-toggle-map")
         val fullList = page.locator("#explore-full-list-mode")
         assertThat(fullList).isVisible()
         page.fillCompose("Search countries, cities, sights or airports", "Colosseum")
