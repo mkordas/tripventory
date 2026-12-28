@@ -302,6 +302,13 @@ class EditorialMotionStudioTest {
         assertFalse(controller.importMotionScript("{}", tooLarge = true))
         val personal = v1.replace("\"ref\":\"benelux\"", "\"ref\":\"user:private-trip\"")
         assertFalse(controller.importMotionScript(personal))
+        val previous = controller.scriptJson
+        assertFalse(controller.importMotionScript(" ".repeat(EditorialMotionImport.MAX_BYTES) + v2))
+        val padded = "\u2003".repeat(EditorialMotionImport.MAX_BYTES / 3 + 1) + v2
+        assertTrue(padded.length < EditorialMotionImport.MAX_BYTES)
+        assertFalse(controller.importMotionScript(padded))
+        assertEquals(previous, controller.scriptJson)
+        assertTrue(controller.importedLegacy)
     }
 
     @Test

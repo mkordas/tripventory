@@ -305,7 +305,6 @@ internal class EditorialMotionStudioController(
         if (!canEdit) return false
         return when (val inspected = EditorialMotionImport.inspect(raw, tooLarge)) {
             is EditorialImportInspection.Rejected -> {
-                importedLegacy = false
                 errorMessage = if (inspected.code == "TOO_LARGE") {
                     strings.text(UiTextMotion.EDITORIAL_IMPORT_TOO_LARGE, EditorialMotionImport.MAX_BYTES)
                 } else {

@@ -42,12 +42,12 @@ internal object EditorialMotionImport {
     }
 
     fun inspect(raw: String, tooLarge: Boolean = false): EditorialImportInspection {
-        if (tooLarge) return EditorialImportInspection.Rejected("$", "TOO_LARGE")
-        val json = unwrap(raw)
-        if (json.isEmpty()) return EditorialImportInspection.Rejected("$", "EMPTY")
-        if (json.encodeToByteArray().size > MAX_BYTES || json.length > MAX_BYTES) {
+        // Enforce the same UTF-8 limit for paste and file import before stripping wrappers.
+        if (tooLarge || raw.length > MAX_BYTES || raw.encodeToByteArray().size > MAX_BYTES) {
             return EditorialImportInspection.Rejected("$", "TOO_LARGE")
         }
+        val json = unwrap(raw)
+        if (json.isEmpty()) return EditorialImportInspection.Rejected("$", "EMPTY")
         if (json.any { it == '<' || it == '>' }) {
             return EditorialImportInspection.Rejected("$", "UNSAFE_REFERENCE")
         }
