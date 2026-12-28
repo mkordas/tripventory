@@ -101,24 +101,39 @@ class OverviewWebE2ETest : WebE2ESupport() {
         for (field in listOf("totalFlights", "visitedPlaces", "visitedCountries", "totalRoadTrips", "activeRecordings")) {
             assertEquals(0, body.get(field).asInt, "Ranking fixture must start with zero $field")
         }
-        // A reset account may already use the standard Overview; only dismiss
-        // the welcome if its real, physically enabled control is shown.
-        dismissFirstAtlasIfShown()
+        // The verified reset account can briefly mount ordinary Overview during
+        // hydration. It must finish the actual first-atlas interaction before
+        // ranking scrolls; a transient stats container cannot admit this test.
+        dismissFirstAtlasForEmptyAccount()
+    }
+
+    /** One physical gutter gesture at a time; a lazy target may not be composed yet. */
+    private fun revealRankingControl(control: Locator) {
+        val list = page.locator("#main-scroll-list")
+        val deadline = System.nanoTime() + 30_000_000_000L
+        var lastWheel = 0L
+        var steps = 0
+        page.waitForCondition({
+            if (System.nanoTime() >= deadline) return@waitForCondition false
+            if (control.count() == 1) return@waitForCondition true
+            if (lastWheel != 0L && System.nanoTime() - lastWheel < 650_000_000L)
+                return@waitForCondition false
+            val viewport = list.boundingBox(Locator.BoundingBoxOptions().setTimeout(1000.0))
+                ?: return@waitForCondition false
+            check(steps < 20) { "Ranking control was not composed after 20 real gutter gestures: $control" }
+            val x = if (steps++ % 2 == 0) viewport.x + 8.0 else viewport.x + viewport.width - 8.0
+            page.mouse().move(x, viewport.y + viewport.height / 2.0)
+            if (System.nanoTime() >= deadline) return@waitForCondition false
+            page.mouse().wheel(0.0, viewport.height * 0.7)
+            lastWheel = System.nanoTime()
+            false
+        }, com.microsoft.playwright.Page.WaitForConditionOptions().setTimeout(30_000.0))
     }
 
     private fun openRankedAirports(): Locator {
         installRankingFixture()
         openRealEmptyRankingOverview()
-        val list = page.locator("#main-scroll-list")
-        val toggle = page.locator("#unvisited-toggle")
-        // Scroll the gutter until the lazy list composes the last section.
-        page.waitForCondition {
-            if (toggle.count() > 0) return@waitForCondition true
-            val viewport = list.boundingBox() ?: return@waitForCondition false
-            page.mouse().move(viewport.x + 8.0, viewport.y + viewport.height / 2.0)
-            page.mouse().wheel(0.0, viewport.height * 0.7)
-            false
-        }
+        revealRankingControl(page.locator("#unvisited-toggle"))
         val panel = page.locator("#unvisited-airports")
         assertThat(panel).containsText("Largest unvisited airports")
         assertRankedPreview(panel, listOf("CDG", "SIN", "KRK"))
@@ -151,15 +166,8 @@ class OverviewWebE2ETest : WebE2ESupport() {
             } else route.resume()
         }
         openRealEmptyRankingOverview()
-        val list = page.locator("#main-scroll-list")
         val retry = page.locator("#unvisited-history-retry")
-        page.waitForCondition {
-            if (retry.count() > 0) return@waitForCondition true
-            val viewport = list.boundingBox() ?: return@waitForCondition false
-            page.mouse().move(viewport.x + 8.0, viewport.y + viewport.height / 2.0)
-            page.mouse().wheel(0.0, viewport.height * 0.7)
-            false
-        }
+        revealRankingControl(retry)
         val panel = page.locator("#unvisited-airports")
         assertThat(panel).containsText("Your flight and visit history is incomplete")
         assertThat(panel.locator("[id^='unvisited-rank-']")).hasCount(0)
@@ -201,15 +209,8 @@ class OverviewWebE2ETest : WebE2ESupport() {
             }
         }
         page.navigate("$webBaseUrl/#/overview")
-        val list = page.locator("#main-scroll-list")
         val retry = page.locator("#unvisited-history-retry")
-        page.waitForCondition {
-            if (retry.count() > 0) return@waitForCondition true
-            val viewport = list.boundingBox() ?: return@waitForCondition false
-            page.mouse().move(viewport.x + 8.0, viewport.y + viewport.height / 2.0)
-            page.mouse().wheel(0.0, viewport.height * 0.7)
-            false
-        }
+        revealRankingControl(retry)
         val panel = page.locator("#unvisited-airports")
         assertThat(panel).containsText("Your flight and visit history is incomplete")
         assertThat(panel.locator("[id^='unvisited-rank-']")).hasCount(0)

@@ -151,48 +151,78 @@ class WebPerformanceSmokeTest : WebE2ESupport() {
                 kotlin.math.abs(a.listX-b.listX) <= 1.0 && kotlin.math.abs(a.listY-b.listY) <= 1.0 &&
                 kotlin.math.abs(a.listW-b.listW) <= 1.0 && kotlin.math.abs(a.listH-b.listH) <= 1.0 &&
                 a.vw == b.vw && a.vh == b.vh && a.reset == b.reset
-        var anchor: Geometry? = null
-        var stableSince = 0L
-        page.waitForCondition {
-            val current = geometry() ?: return@waitForCondition false
-            val visibleWidth = minOf(current.vw, current.x+current.w, current.listX+current.listW)-maxOf(0.0, current.x, current.listX)
-            val visibleHeight = minOf(current.vh, current.y+current.h, current.listY+current.listH)-maxOf(0.0, current.y, current.listY)
-            if (visibleWidth < 160.0 || visibleHeight < 120.0 || current.reset != 0.0) {
-                anchor = null
-                return@waitForCondition false
-            }
-            if (anchor?.let { same(it, current) } != true) {
-                anchor = current
-                stableSince = System.nanoTime()
-            }
-            System.nanoTime()-stableSince >= 700_000_000L
+        data class Crop(val offsetX: Double, val offsetY: Double, val width: Double, val height: Double)
+        data class Painted(val geometry: Geometry, val crop: Crop, val pixels: ByteArray)
+        fun crop(g: Geometry): Crop? {
+            val left = maxOf(0.0, g.x, g.listX)
+            val top = maxOf(0.0, g.y, g.listY)
+            val width = minOf(g.vw, g.x + g.w, g.listX + g.listW) - left
+            val height = minOf(g.vh, g.y + g.h, g.listY + g.listH) - top
+            if (width < 160.0 || height < 120.0) return null
+            val ix = minOf(width * 0.1, (width - 160.0) / 2.0)
+            val iy = minOf(height * 0.15, (height - 120.0) / 2.0)
+            return Crop(left - g.x + ix, top - g.y + iy, width - 2 * ix, height - 2 * iy)
         }
-        val bounds = checkNotNull(anchor)
-        // Crop the same map-local pixels before and after the wheel. An unrelated
-        // global receipt banner may shift both the map and its scrolling viewport.
-        // Leave an inset so the crop remains actually visible after such a shift.
-        val visibleLeft = maxOf(0.0, bounds.x, bounds.listX)
-        val visibleTop = maxOf(0.0, bounds.y, bounds.listY)
-        val visibleWidth = minOf(bounds.vw, bounds.x+bounds.w, bounds.listX+bounds.listW)-visibleLeft
-        val visibleHeight = minOf(bounds.vh, bounds.y+bounds.h, bounds.listY+bounds.listH)-visibleTop
-        val insetX = minOf(visibleWidth * 0.1, (visibleWidth - 160.0) / 2.0)
-        val insetY = minOf(visibleHeight * 0.15, (visibleHeight - 120.0) / 2.0)
-        val cropW = visibleWidth - 2*insetX
-        val cropH = visibleHeight - 2*insetY
-        val offsetX = visibleLeft-bounds.x+insetX
-        val offsetY = visibleTop-bounds.y+insetY
-        fun screenshot(g: Geometry): ByteArray {
-            val left = g.x+offsetX
-            val top = g.y+offsetY
-            assertTrue(left >= maxOf(0.0,g.listX) && top >= maxOf(0.0,g.listY) &&
-                left+cropW <= minOf(g.vw,g.listX+g.listW) && top+cropH <= minOf(g.vh,g.listY+g.listH),
-                "The same map-local crop must remain visible")
-            return page.screenshot(Page.ScreenshotOptions().setClip(left, top, cropW, cropH))
+        fun visible(g: Geometry, c: Crop): Boolean {
+            val left = g.x + c.offsetX
+            val top = g.y + c.offsetY
+            return left >= maxOf(0.0, g.listX) && top >= maxOf(0.0, g.listY) &&
+                left + c.width <= minOf(g.vw, g.listX + g.listW) &&
+                top + c.height <= minOf(g.vh, g.listY + g.listH)
         }
-        page.mouse().move(bounds.x+offsetX+cropW/2.0, bounds.y+offsetY+cropH/2.0)
-        nextFrame()
-        val before = screenshot(bounds)
-        assertTrue(same(bounds, checkNotNull(geometry())), "Pre-wheel map geometry must be stable")
+        // A receipt/header reflow can occur between an otherwise settled semantic
+        // frame and screenshot. Before either measurement, reacquire the exact
+        // painted map in a bounded window, without sending any wheel retries.
+        fun settlePainted(expectedReset: Double, fixedCrop: Crop? = null): Painted {
+            val deadline = System.nanoTime() + 30_000_000_000L
+            var anchor: Geometry? = null
+            var stableSince = 0L
+            var samples = 0
+            var result: Painted? = null
+            page.waitForCondition({
+                if (System.nanoTime() >= deadline) return@waitForCondition false
+                val current = geometry()
+                val c = current?.let { fixedCrop ?: crop(it) }
+                if (current == null || c == null || current.reset != expectedReset || !visible(current, c)) {
+                    anchor = null; samples = 0
+                    return@waitForCondition false
+                }
+                if (anchor?.let { same(it, current) } != true) {
+                    anchor = current; stableSince = System.nanoTime(); samples = 0
+                    return@waitForCondition false
+                }
+                samples++
+                if (samples < 2 || System.nanoTime() - stableSince < 700_000_000L)
+                    return@waitForCondition false
+                page.mouse().move(current.x + c.offsetX + c.width / 2.0, current.y + c.offsetY + c.height / 2.0)
+                val beforeCapture = geometry()
+                if (beforeCapture == null || !same(current, beforeCapture) || !visible(beforeCapture, c)) {
+                    anchor = null; samples = 0
+                    return@waitForCondition false
+                }
+                val remaining = ((deadline - System.nanoTime()) / 1e6).coerceAtMost(2500.0)
+                if (remaining <= 0.0) return@waitForCondition false
+                val pixels = try {
+                    page.screenshot(Page.ScreenshotOptions().setTimeout(remaining)
+                        .setClip(beforeCapture.x + c.offsetX, beforeCapture.y + c.offsetY, c.width, c.height))
+                } catch (_: com.microsoft.playwright.TimeoutError) {
+                    anchor = null; samples = 0
+                    return@waitForCondition false
+                }
+                val afterCapture = geometry()
+                if (afterCapture == null || !same(beforeCapture, afterCapture) ||
+                    !same(current, afterCapture) || !visible(afterCapture, c) || System.nanoTime() >= deadline) {
+                    anchor = null; samples = 0
+                    return@waitForCondition false
+                }
+                result = Painted(afterCapture, c, pixels)
+                true
+            }, Page.WaitForConditionOptions().setTimeout(30_000.0))
+            return checkNotNull(result) { "A stable painted map crop was never captured for reset=$expectedReset" }
+        }
+        val baseline = settlePainted(expectedReset = 0.0)
+        val bounds = baseline.geometry
+        val before = baseline.pixels
         startFrames()
         repeat(8) {
             page.mouse().wheel(0.0, -120.0)
@@ -201,15 +231,15 @@ class WebPerformanceSmokeTest : WebE2ESupport() {
         val zoomed = stopFrames()
         // The real reset button exists only after zoom > 1, an independent witness.
         page.waitForCondition { geometry()?.reset == 1.0 }
-        val afterBounds = checkNotNull(geometry())
+        val zoomFrame = settlePainted(expectedReset = 1.0, fixedCrop = baseline.crop)
+        val afterBounds = zoomFrame.geometry
         assertTrue(kotlin.math.abs((afterBounds.y-afterBounds.listY) - (bounds.y-bounds.listY)) <= 2.0 &&
             kotlin.math.abs((afterBounds.x-afterBounds.listX) - (bounds.x-bounds.listX)) <= 2.0 &&
             kotlin.math.abs(afterBounds.w-bounds.w) <= 2.0 && kotlin.math.abs(afterBounds.h-bounds.h) <= 2.0,
             "Wheel interaction must zoom the map rather than scroll its viewport")
-        val after = screenshot(afterBounds)
-        assertTrue(same(afterBounds, checkNotNull(geometry())), "Post-wheel map geometry must be stable")
-        assertTrue(!before.contentEquals(after), "Zoom interaction must visibly change the rendered map")
-        page.mouse().move(afterBounds.x+offsetX+cropW/2.0, afterBounds.y+offsetY+cropH/2.0)
+        assertTrue(!before.contentEquals(zoomFrame.pixels), "Zoom interaction must visibly change the rendered map")
+        page.mouse().move(afterBounds.x+baseline.crop.offsetX+baseline.crop.width/2.0,
+            afterBounds.y+baseline.crop.offsetY+baseline.crop.height/2.0)
         startFrames()
         repeat(8) {
             page.mouse().wheel(0.0, 120.0)
