@@ -37,6 +37,50 @@ private class InMemoryCacheStorage : OfflineCacheStorage {
 
 class OfflineReadCacheTest {
     @Test
+    fun `flight pack retirement and travel film write witness are independent in the same cache`() = runTest {
+        val primary = InMemoryCacheStorage()
+        val fallback = InMemoryCacheStorage()
+        val namespace = "independent-pack-film"
+        val storage = MigratingStorage(primary, fallback)
+        val cache = OfflineReadCache(storage, namespace)
+        val packKey = OfflineReadCache.KEY_FLIGHT_PACKS
+        val packCodec = ListSerializer(String.serializer())
+        val archive = listOf("private-track")
+        val filmKey = OfflineReadCache.KEY_DATE_ONLY_FLIGHTS
+        val filmCodec = ListSerializer(io.tripventory.shared.api.DateOnlyFlightDto.serializer())
+        val film = emptyList<io.tripventory.shared.api.DateOnlyFlightDto>()
+        assertEquals(LocalWriteResult.Stored, cache.save(filmKey, filmCodec, film))
+        assertTrue(cache.travelFilmHistoryWritesCurrent)
+        val filmRevision = cache.travelFilmHistoryRevision.value
+
+        assertEquals(LocalWriteResult.Stored, cache.save(packKey, packCodec, archive))
+        OfflineStorageProvider.reportDeferredFailure(
+            "tripventory.store.cache.$namespace.$packKey.manifest", LocalWriteResult.Failed("deferred"))
+        assertFalse(cache.flightPackAccess.value.allowed)
+        assertFalse(cache.confirmsPersisted(packKey, packCodec, archive))
+        assertTrue(cache.travelFilmHistoryWritesCurrent)
+        assertEquals(filmRevision, cache.travelFilmHistoryRevision.value)
+        assertEquals(film, cache.load(filmKey, filmCodec))
+
+        assertEquals(LocalWriteResult.Stored, cache.save(packKey, packCodec, archive))
+        assertTrue(cache.confirmsPersisted(packKey, packCodec, archive))
+        val packGeneration = cache.flightPackAccess.value.generation
+        OfflineStorageProvider.reportDeferredFailure(
+            "tripventory.store.cache.$namespace.$filmKey.manifest", LocalWriteResult.Failed("deferred"))
+        assertFalse(cache.travelFilmHistoryWritesCurrent)
+        assertTrue(cache.travelFilmHistoryRevision.value > filmRevision)
+        assertEquals(packGeneration, cache.flightPackAccess.value.generation)
+        assertEquals(archive, cache.load(packKey, packCodec))
+
+        val reopened = OfflineReadCache(storage, namespace)
+        assertFalse(reopened.travelFilmHistoryWritesCurrent)
+        assertEquals(archive, reopened.load(packKey, packCodec))
+        reopened.remove(packKey)
+        assertFalse(reopened.flightPackAccess.value.allowed)
+        assertFalse(reopened.travelFilmHistoryWritesCurrent, "Archive retirement cannot clear film refusal")
+    }
+
+    @Test
     fun `explicit archive retirement survives failed primary deletion and replacement until confirmed`() = runTest {
         val primary = InMemoryCacheStorage()
         val legacy = InMemoryCacheStorage()
@@ -902,6 +946,54 @@ class OfflineReadCacheTest {
         val reopened = OfflineReadCache(storage, "country-cancel")
         assertTrue(reopened.privateReadDenied(key))
         assertNull(reopened.load(key, CountryProgressDto.serializer()))
+    }
+
+    @Test
+    fun `overview index exact receipt does not wait behind unrelated later writes and false receipt never saves a snapshot`() = runTest {
+        val relevant = CompletableDeferred<Boolean>()
+        val unrelated = CompletableDeferred<Unit>()
+        val receiptEntered = CompletableDeferred<Unit>()
+        val storage = object : OfflineCacheStorage {
+            val values = mutableMapOf<String, String>()
+            var receipt: CompletableDeferred<Boolean> = relevant
+            var entered = receiptEntered
+            override fun getStringOrNull(key: String) = values[key]
+            override fun putString(key: String, value: String) { values[key] = value }
+            override fun remove(key: String) { values.remove(key) }
+            override suspend fun awaitPersistence() { unrelated.await() }
+            override suspend fun awaitPersistenceFor(keys: Set<String>): Boolean {
+                assertTrue(keys.all { it.startsWith("tripventory.store.cache.A.overview_period_keys.") })
+                assertTrue(keys.any { it.endsWith(".manifest") } && keys.any { it.endsWith(".c0") })
+                entered.complete(Unit)
+                return receipt.await()
+            }
+        }
+        val events = mutableListOf<LocalWriteResult>()
+        val key = "overview_stats_v3_all"
+        val payload = TopSightsProgressDto("TOP_1000_SIGHTS", 1, listOf("private"))
+        val codec = TopSightsProgressDto.serializer()
+        val cache = OfflineReadCache(MigratingStorage(storage, InMemoryCacheStorage()), namespace = "A",
+            onSave = { eventKey, result -> if (eventKey == key) events += result })
+        val failed = async { cache.saveOverviewPeriod(key, codec, payload) }
+        receiptEntered.await()
+        assertTrue(storage.values.keys.none { it.contains(key) })
+        relevant.complete(false)
+        assertEquals(LocalWriteResult.Failed("period-index"), failed.await())
+        assertNull(cache.load(key, codec))
+        assertEquals(listOf(LocalWriteResult.Failed("period-index")), events)
+
+        storage.receipt = CompletableDeferred()
+        storage.entered = CompletableDeferred()
+        val recovered = async { cache.saveOverviewPeriod(key, codec, payload) }
+        storage.entered.await()
+        assertNull(cache.load(key, codec))
+        storage.receipt.complete(true)
+        assertEquals(LocalWriteResult.Stored, recovered.await())
+        assertEquals(payload, cache.load(key, codec))
+        assertTrue(key in cache.overviewPeriodKeys())
+        assertEquals(LocalWriteResult.Stored, events.last())
+        assertFalse(unrelated.isCompleted)
+        unrelated.complete(Unit)
     }
 
     @Test

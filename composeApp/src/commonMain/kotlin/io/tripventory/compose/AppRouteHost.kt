@@ -260,7 +260,7 @@ internal fun AppRouteHost(
                 val isFirstRunOverview = selectedDestination == AppDestination.OVERVIEW &&
                     route == AppRoute.Overview &&
                     io.tripventory.compose.overview.firstAtlasEntryVisible(dashboardState, firstAtlasDismissed)
-                val openRarityFind = rememberOverviewRarityNavigation(accountNamespace, readCache, routeState, mainListState,
+                val rarityNavigation = rememberOverviewRarityNavigation(accountNamespace, readCache, routeState, mainListState,
                     !isFirstRunOverview && overviewPrefs.showRarityVaultPreview, rarestFinds, navigate)
                 val safeInsets = WindowInsets.safeDrawing.asPaddingValues()
                 Row(modifier = Modifier.fillMaxSize()) {
@@ -419,7 +419,7 @@ internal fun AppRouteHost(
             val compactTrips = listLayout.compactTrips
             androidx.compose.foundation.text.selection.SelectionContainer { LazyColumn(
                 state = mainListState,
-                modifier = Modifier.widthIn(max = mainContentMaxWidth).fillMaxSize().testTag("main-scroll-list"),
+                modifier = Modifier.widthIn(max = mainContentMaxWidth).fillMaxSize().testTag("main-scroll-list").then(rarityNavigation.listModifier),
                 contentPadding = listLayout.padding,
                 verticalArrangement = Arrangement.spacedBy(listLayout.itemSpacing)
             ) {
@@ -569,7 +569,7 @@ internal fun AppRouteHost(
                             OverviewRarestFindsBand(
                                 state = rarestFinds, pendingEdits = pendingMutations.isNotEmpty(),
                                 onRetry = { overviewFindReload++ },
-                                onOpen = openRarityFind
+                                onOpen = rarityNavigation.open
                             )
                         }
                     }
@@ -856,6 +856,14 @@ internal fun AppRouteHost(
                 }
                 if (selectedDestination == AppDestination.ACHIEVEMENTS) {
                     item {
+                        val filmRoute = route
+                        val filmOwnerCurrent = remember(accountNamespace, googleAuthProvider, googleAccount, filmRoute) {
+                            val owner = captureAirportHistoryOwnerFence(accountNamespace.takeIf { googleAuthProvider != null }) {
+                                googleAuthProvider?.currentAccountOrNull()?.takeIf { googleAccountState.value?.subject == it.subject }
+                            }
+                            val current: () -> Boolean = { routeState.value == filmRoute && owner() }
+                            current
+                        }
                         io.tripventory.compose.achievements.AchievementsScreen(
                             api = activeTravelDataApi,
                             readCache = readCache,
@@ -867,6 +875,7 @@ internal fun AppRouteHost(
                             placeCatalogue = placeCatalogue,
                             exploreStore = exploreStore,
                             exportController = motionExportController,
+                            filmOwnerCurrent = filmOwnerCurrent,
                             onWrappedVisibilityChanged = { visible ->
                                 wrappedStudioOpen = visible
                                 if (!visible) funnelTelemetry.onFeatureSurfaceLeft(FunnelEvent.FEATURE_OPENED_WRAPPED)

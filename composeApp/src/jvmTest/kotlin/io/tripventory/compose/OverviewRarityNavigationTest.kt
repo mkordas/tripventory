@@ -6,6 +6,12 @@ import io.tripventory.shared.api.RarestFindsDto
 import io.tripventory.shared.domain.RarityTier
 import io.tripventory.shared.offline.OfflineCacheStorage
 import io.tripventory.shared.offline.OfflineReadCache
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.snapshots.Snapshot
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import kotlinx.coroutines.async
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertFalse
@@ -97,6 +103,55 @@ class OverviewRarityNavigationTest {
         assertFalse(mayOpenOverviewRarity(true, true, true, true))
         assertFalse(mayOpenOverviewRarity(true, false, false, true))
         assertFalse(mayOpenOverviewRarity(true, false, true, false))
+    }
+
+    @Test
+    fun `return waits for real mount despite detached geometry changing but user gesture retires it`() = runTest {
+        val mounted = mutableStateOf(false)
+        val oldPosition = mutableStateOf(OverviewRarityScrollPosition(5, 120))
+        val gesture = mutableStateOf(0L)
+        val authorized = mutableStateOf(true)
+        val waiting = async { awaitOverviewRarityLayout({ mounted.value }, { authorized.value && gesture.value == 0L }) }
+        runCurrent()
+        Snapshot.withMutableSnapshot { oldPosition.value = OverviewRarityScrollPosition(0, 0) }
+        runCurrent()
+        assertFalse(waiting.isCompleted, "Detached geometry changes are not a mounted layout or user gesture")
+        Snapshot.withMutableSnapshot { mounted.value = true }
+        assertTrue(waiting.await())
+        assertEquals(OverviewRarityScrollPosition(0, 0), oldPosition.value)
+
+        Snapshot.withMutableSnapshot { mounted.value = false }
+        val userMoved = async { awaitOverviewRarityLayout({ mounted.value }, { authorized.value && gesture.value == 0L }) }
+        runCurrent()
+        Snapshot.withMutableSnapshot { gesture.value++ }
+        assertFalse(userMoved.await())
+        Snapshot.withMutableSnapshot { mounted.value = true }
+        assertFalse(awaitOverviewRarityLayout({ mounted.value }, { gesture.value == 0L }))
+
+        Snapshot.withMutableSnapshot { mounted.value = false; gesture.value = 0L }
+        val keyboard = async { awaitOverviewRarityLayout({ mounted.value }, { authorized.value && gesture.value == 0L }) }
+        runCurrent()
+        assertTrue(overviewRarityScrollKey(Key.PageDown, KeyEventType.KeyDown))
+        assertTrue(overviewRarityScrollKey(Key.MoveHome, KeyEventType.KeyDown))
+        assertTrue(overviewRarityScrollKey(Key.MoveEnd, KeyEventType.KeyDown))
+        assertTrue(overviewRarityScrollKey(Key.DirectionUp, KeyEventType.KeyDown))
+        assertFalse(overviewRarityScrollKey(Key.PageDown, KeyEventType.KeyUp))
+        Snapshot.withMutableSnapshot { if (overviewRarityScrollKey(Key.PageDown, KeyEventType.KeyDown)) gesture.value++ }
+        assertFalse(keyboard.await())
+
+        Snapshot.withMutableSnapshot { mounted.value = false; gesture.value = 0L }
+        val revoked = async { awaitOverviewRarityLayout({ mounted.value }, { authorized.value }) }
+        runCurrent()
+        Snapshot.withMutableSnapshot { authorized.value = false }
+        assertFalse(revoked.await())
+    }
+
+    @Test
+    fun `saved shelf offset stays visible when the pane changes size`() {
+        assertEquals(800, overviewRarityOffset(800, 0, 968, 150))
+        assertEquals(550, overviewRarityOffset(800, 0, 700, 150))
+        assertEquals(-150, overviewRarityOffset(-200, 0, 700, 850))
+        assertEquals(0, overviewRarityOffset(20, 0, 700, 850))
     }
 
     @Test
