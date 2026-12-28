@@ -286,10 +286,10 @@ interface TravelDataApi {
         io.tripventory.shared.api.SharingCirclesResponseDto()
     /** Bind only the owner Settings sharing calls to their immutable account, not other API consumers. */
     fun forSharingAccount(accountNamespace: String): TravelDataApi = this
-    /** One explicit first-visit action: bind original login and private read generation. */
+    /** Bind login and read generation for a first visit. */
     fun forExploreQuickVisit(accountNamespace: String, allowed: () -> Boolean): TravelDataApi? = null
     fun isExploreQuickVisitCurrent(): Boolean = false
-    /** Bind owner-only Explore reads, including reauthorization of a denied cached state. */
+    /** Bind private Explore reads and reauthorization. */
     fun forExploreStateRead(accountNamespace: String, allowed: () -> Boolean): TravelDataApi? = null
     fun isExploreStateReadCurrent(): Boolean = false
     /** Circle and live-link management for Settings (sharing endpoints under `/api/v1/sharing`, TV-1051/TV-1052/TV-1054). */
@@ -733,7 +733,7 @@ class KtorTravelDataApi(
             throw kotlinx.coroutines.CancellationException("Manual visit account changed")
         }
         try {
-            // Access-token acquisition can suspend after the durable sender checked connectivity.
+            // Recheck connectivity after token lookup.
             if (OfflineMode.disconnected.value) throw kotlinx.io.IOException("Browser offline")
             http.post("$baseUrl/api/v1/visits") {
                 auth(token)
@@ -1135,7 +1135,7 @@ class KtorTravelDataApi(
             { tokens, request -> call(tokens, request) }, block)
     }
 
-    // Only the detail, first-visit POST and resulting same-owner Explore refresh use this scope.
+    // Scope detail, visit and refresh to one owner.
     private suspend fun <T> quickVisitCall(block: suspend (token: String?) -> T): T {
         if (quickVisitNamespace == null) return call(block = block)
         return scopedTravelRequest(accessTokens, { checkExploreAccount(::isExploreStateReadCurrent) }, "Explore visit login unavailable",
