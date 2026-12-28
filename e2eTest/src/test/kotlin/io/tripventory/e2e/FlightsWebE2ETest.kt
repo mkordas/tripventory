@@ -1891,10 +1891,17 @@ class FlightsWebE2ETest : WebE2ESupport() {
         // Use the shared input helper (real framed canvas click and keyboard,
         // waiting for Compose's backing input to settle before typing). Also
         // distinguish a missing search request or server result from missing UI.
+        // A single letter reveals Destination without starting the two-character
+        // airport search. Verify the mobile reflow before the KRK response arrives.
+        page.fillCompose("Origin airport", "K", inMainList = true)
+        assertThat(origin).hasText("K")
+        val destination = page.getByLabel("Destination airport")
+        assertThat(destination).isVisible()
+        departureDate.scrollComposeInMainList(browserBottomInset = 112.0, minimumStableMillis = 350L)
         val airportSearch = page.waitForResponse(
             { it.request().method() == "GET" && it.url().substringBefore('?').endsWith("/api/v1/airports") &&
                 it.url().substringAfter('?').split('&').contains("query=KRK") },
-            { page.fillCompose("Origin airport", "KRK", inMainList = true) },
+            { page.keyboard().insertText("RK") },
         )
         assertTrue(airportSearch.ok(), "Airport search must return a successful response for KRK")
         val airports = JsonParser.parseString(airportSearch.text()).asJsonArray
@@ -1903,11 +1910,6 @@ class FlightsWebE2ETest : WebE2ESupport() {
         assertEquals("Kraków John Paul II International Airport", requireNotNull(krk).asJsonObject.get("name").asString,
             "The live catalogue must return the name displayed by the editor")
         assertThat(origin).hasText("KRK")
-        // The successful HTTP response precedes Compose's asynchronous option
-        // dispatch and the Destination reveal. Keep the actual date immediately
-        // above the suggestion framed instead of sending downward wheel events
-        // before the option exists (which can unmount the entire editor card).
-        departureDate.scrollComposeInMainList(browserBottomInset = 112.0, minimumStableMillis = 350L)
         val suggestion = page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("KRK · Kraków John Paul II International Airport"))
         // Same named real option, same physical click and selected-value assertion.
@@ -1918,7 +1920,6 @@ class FlightsWebE2ETest : WebE2ESupport() {
 
         // A second independent airport selection exercises the same actionable label
         // after changing focus. Do not retry the first click or replace it with a DOM action.
-        val destination = page.getByLabel("Destination airport")
         val destinationSearch = page.waitForResponse(
             { it.request().method() == "GET" && it.url().substringBefore('?').endsWith("/api/v1/airports") &&
                 it.url().substringAfter('?').split('&').contains("query=FRA") },

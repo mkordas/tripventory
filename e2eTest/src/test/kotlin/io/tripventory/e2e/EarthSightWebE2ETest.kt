@@ -112,6 +112,25 @@ class EarthSightWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
+    fun `incomplete imagery on a sight discloses partial coverage`() = withFailureArtifact {
+        context.addInitScript(
+            "window.TRIPVENTORY_SYNTHETIC_EARTH={marker:'TV-1229-SYNTHETIC',jpeg:'${generatedJpeg()}',mode:'partial'};",
+        )
+        val id = openSight("Matterhorn")
+        openViewer()
+        assertThat(page.locator("#sight-map-viewer")).containsText("Matterhorn")
+        page.locator("#explore-layer-satellite").clickCompose(
+            bottomInset = 0.0, requireWholeBounds = true, minimumStableMillis = 350L)
+        page.locator("#earth-layer-confirm").clickCompose(
+            bottomInset = 0.0, requireWholeBounds = true, minimumStableMillis = 350L)
+        assertThat(page.locator("#earth-credit")).isVisible()
+        assertThat(page.locator("#explore-layer-partial")).isVisible()
+        closeViewer()
+        assertTrue(page.url().endsWith("#/explore/$id"))
+    }
+
+    @Test
+    @Tag("smoke")
     fun `a sight without geometry offers no full-screen map`() = withFailureArtifact {
         context.route("**/api/v1/entities/*") { route ->
             val response = route.fetch()
