@@ -21,6 +21,52 @@ class WrappedWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
+    fun `flight recap uses only the requested flight and returns to detail`() = withFailureArtifact {
+        flightRecap(phone = false) { captureEvidence("wrapped-flight-recap-wide", stable = true) }
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `phone flight recap keeps playback above navigation`() = withFailureArtifact {
+        flightRecap(phone = true) { captureEvidence("wrapped-flight-recap-phone", stable = true) }
+    }
+
+    private fun flightRecap(phone: Boolean, capture: () -> Unit) {
+        val flight = seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
+        val id = JsonParser.parseString(flight).asJsonObject.get("id").asString
+        seedManualFlight("LH1034", "FRA", "CDG", "2020-05-02T10:00", "2020-05-02T11:15")
+        page.navigate("$webBaseUrl/#/flights/$id")
+        val writes = mutableListOf<String>()
+        page.onRequest { if (it.method() == "POST" && "/api/v1/motion/" in it.url()) writes += it.url() }
+        val response = page.waitForResponse(
+            { "/api/v1/motion/export-facts?" in it.url() && "ref=$id" in it.url() },
+            { page.locator("#flight-share-video").clickComposeInMainList() },
+        )
+        assertTrue(response.ok())
+        val facts = JsonParser.parseString(response.text()).asJsonObject.getAsJsonObject("snapshot").getAsJsonArray("facts")
+        assertEquals(1, facts.size())
+        assertEquals("motion.fact.selectedFlights", facts[0].asJsonObject.get("labelKey").asString)
+        assertEquals(1, facts[0].asJsonObject.getAsJsonObject("value").get("n").asInt)
+        page.locator("#wrapped-tab-video[aria-selected=true]").waitFor()
+        page.locator("#motion-play").waitFor()
+        val inset = bottomNavigationInset()
+        page.locator("#motion-scrub").clickComposeInMainList(horizontalFraction = 0.5, browserBottomInset = inset)
+        page.locator("#motion-player").scrollComposeIntoView(bottomInset = inset)
+        if (phone) {
+            val preview = requireNotNull(page.locator("#motion-preview").boundingBox())
+            val scrub = requireNotNull(page.locator("#motion-scrub").boundingBox())
+            assertTrue(preview.y >= -1.0 && scrub.y + scrub.height <= requireNotNull(page.viewportSize()).height - inset)
+        }
+        capture()
+        assertTrue(writes.isEmpty(), "Preview must not start a render or create a project")
+        page.locator("#wrapped-back").clickComposeInMainList()
+        page.waitForCondition { page.url().endsWith("#/flights/$id") }
+        page.locator("#flight-detail-number").waitFor()
+    }
+
+    @Test
+    @Tag("smoke")
     fun `desktop Achievements has one page heading`() = withFailureArtifact {
         verifySingleAchievementsHeading()
         captureEvidence("awards-heading-wide")
