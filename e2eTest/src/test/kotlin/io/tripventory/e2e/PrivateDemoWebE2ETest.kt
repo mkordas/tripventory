@@ -34,7 +34,7 @@ class PrivateDemoWebE2ETest : WebE2ESupport() {
         entryEvidence: () -> Unit, errorEvidence: () -> Unit,
         historyEvidence: () -> Unit, logoutEvidence: () -> Unit,
     ) {
-        seedManualFlight("ZZ123", "WAW", "LHR", "2020-04-04T10:00:00", "2020-04-04T13:00:00")
+        seedManualFlight("ZZ123", "KRK", "FRA", "2020-04-04T10:00:00", "2020-04-04T13:00:00")
         page.emulateMedia(Page.EmulateMediaOptions().setReducedMotion(ReducedMotion.REDUCE))
         page.addInitScript("""(() => {
             const apply = () => {
