@@ -5,7 +5,7 @@ package io.tripventory.shared.domain.motion
  * The v1 script schema and its 30 fps canonical hash are untouched; a profile only says how a script is
  * sampled into output frames.
  */
-enum class MotionOutputKind { LEGACY_1080_30, NATIVE_4K_60 }
+enum class MotionOutputKind { LEGACY_1080_30, NATIVE_4K_60, TRAVEL_FILM }
 
 data class MotionOutputProfile(
     val id: String,
@@ -38,6 +38,18 @@ data class MotionOutputProfile(
             "native-4k60-portrait-4-5", 1, MotionOutputKind.NATIVE_4K_60, MotionFormat.PORTRAIT_4_5,
             2160, 2700, NATIVE_FPS, NATIVE_MIN_FRAMES, NATIVE_MAX_FRAMES,
         )
+
+        /**
+         * The travel film, at most a minute long. Every variant samples the same continuous axis, so none is a resampled copy of
+         * another. These are not script profiles: [native] and the resolver never offer them.
+         */
+        fun travelFilm(ultraHd: Boolean, fps: Int): MotionOutputProfile {
+            require(fps == 30 || fps == NATIVE_FPS)
+            return MotionOutputProfile(
+                "travel-film-${if (ultraHd) "4k" else "1080p"}$fps-story-9-16", 1, MotionOutputKind.TRAVEL_FILM, MotionFormat.STORY_9_16,
+                if (ultraHd) 2160 else 1080, if (ultraHd) 3840 else 1920, fps, 1, 60 * fps,
+            )
+        }
 
         fun legacy(format: MotionFormat) = MotionOutputProfile(
             "legacy-1080p30-${format.name.lowercase().replace('_', '-')}", 1, MotionOutputKind.LEGACY_1080_30, format,

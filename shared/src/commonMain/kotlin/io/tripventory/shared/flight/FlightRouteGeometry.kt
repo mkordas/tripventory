@@ -127,6 +127,21 @@ data class FlightRouteMap(
     val airspaceUnavailable: Boolean = false
 )
 
+/** Estimates of one drawing, worked out once per pair of airports and policy. Every surface that draws flights shares this rule. */
+internal class FlightRoutePredictions(private val airspace: FlightAirspace?) {
+    private val known = mutableMapOf<Triple<String, String, FlightAirspace.Profile>, List<GeoCoordinate>?>()
+
+    /** Runs from the alphabetically first airport. Null allows a direct line; an empty path means that no route may be drawn. */
+    fun canonicalPath(flight: FlightRouteInput, origin: String, destination: String, from: GeoCoordinate, to: GeoCoordinate): List<GeoCoordinate>? {
+        val model = airspace ?: return null
+        val reversed = origin > destination
+        val profile = model.profile(flight, from, to, reversed)
+        val key = if (reversed) Triple(destination, origin, profile) else Triple(origin, destination, profile)
+        if (key !in known) known[key] = if (reversed) model.predict(to, from, profile) else model.predict(from, to, profile)
+        return known[key]
+    }
+}
+
 object FlightRouteMapBuilder {
     /**
      * Builds the map of [flights]; with a [year], only flights that departed in that calendar year are drawn or counted; with
@@ -143,7 +158,7 @@ object FlightRouteMapBuilder {
         coordinateOf: (String) -> GeoCoordinate?
     ): FlightRouteMap {
         data class Key(val a: String, val b: String, val style: FlightRouteStyle)
-        val predictions = mutableMapOf<Pair<Key, FlightAirspace.Profile>, List<GeoCoordinate>?>()
+        val predictions = FlightRoutePredictions(airspace)
         val routes = linkedMapOf<Pair<Key, List<GeoCoordinate>?>, FlightRoute>()
         var unplottable = 0
         var airspaceOmitted = 0
@@ -173,13 +188,7 @@ object FlightRouteMapBuilder {
             }
             // Predict once per policy and pair. Merge identical paths even across eras and operators.
             val key = Key(minOf(origin, destination), maxOf(origin, destination), style)
-            val profile = airspace?.profile(flight, from, to, origin != key.a) ?: FlightAirspace.Profile()
-            val lookup = key to profile
-            if (lookup !in predictions) {
-                predictions[lookup] = if (origin == key.a) airspace?.predict(from, to, profile)
-                    else airspace?.predict(to, from, profile)
-            }
-            val path = predictions[lookup]
+            val path = predictions.canonicalPath(flight, origin, destination, from, to)
             // Null allows a direct estimate. An empty path means no drawable route.
             if (path != null && path.isEmpty()) {
                 airspaceOmitted++
