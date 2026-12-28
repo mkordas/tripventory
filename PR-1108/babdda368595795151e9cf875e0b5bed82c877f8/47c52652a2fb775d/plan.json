@@ -1,0 +1,28 @@
+{
+  "pr": 1108,
+  "head": "babdda368595795151e9cf875e0b5bed82c877f8",
+  "revision": "babdda368595795151e9cf875e0b5bed82c877f8",
+  "spec": "earth-layers",
+  "views": [
+    "earth-hybrid-synthetic-wide",
+    "earth-hybrid-synthetic-phone",
+    "earth-hybrid-credit-wide",
+    "earth-hybrid-credit-phone",
+    "earth-hybrid-partial-wide",
+    "earth-hybrid-unavailable-phone",
+    "earth-mid-pan-wide",
+    "earth-mid-pan-phone"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "earth-hybrid-synthetic-wide": "desktop",
+    "earth-hybrid-synthetic-phone": "mobile",
+    "earth-hybrid-credit-wide": "desktop",
+    "earth-hybrid-credit-phone": "mobile",
+    "earth-hybrid-partial-wide": "desktop",
+    "earth-hybrid-unavailable-phone": "mobile",
+    "earth-mid-pan-wide": "desktop",
+    "earth-mid-pan-phone": "mobile"
+  },
+  "key": "47c52652a2fb775d"
+}
