@@ -187,6 +187,10 @@ class StartupWebE2ETest : WebE2ESupport() {
                             const nodes = root.querySelectorAll('#' + id);
                             return nodes.length === 1 && nodes[0].isConnected ? rect(nodes[0]) : null;
                         };
+                        // Summary and period analytics arrive independently. A mounted tile
+                        // with Unknown is not ready to measure. Keep the same settle deadline.
+                        const tile = root.getElementById('overview-stats-flights');
+                        if (tile && tile.getAttribute('aria-label') !== 'Flights flown, All time: 1') return null;
                         return {pane: rect(pane), tile: box('overview-stats-flights'),
                             anchors: ['overview-stats', 'overview-worldmark', 'overview-worldmark-rings'].map(box),
                             viewport: [innerWidth, innerHeight]};
