@@ -107,25 +107,89 @@ class OverviewWebE2ETest : WebE2ESupport() {
         dismissFirstAtlasForEmptyAccount()
     }
 
-    /** One physical gutter gesture at a time; a lazy target may not be composed yet. */
-    private fun revealRankingControl(control: Locator) {
-        val list = page.locator("#main-scroll-list")
+    private data class RankingPane(val x: Double, val y: Double, val width: Double, val height: Double)
+    private data class RankingFrame(val pane: RankingPane, val controlAttached: Boolean)
+
+    /**
+     * Read the actual Compose root and clipped list in one browser frame. The root
+     * need not exist immediately after navigate() returns; absence is a sample,
+     * not a nested selector wait that escapes the outer readiness deadline.
+     */
+    private fun rankingFrame(controlId: String): RankingFrame? {
+        val raw = page.evaluate("""
+            id => {
+                const app = document.getElementById('tripventory-app');
+                if (!app || document.getElementById('tripventory-startup') ||
+                    (location.hash !== '#/overview' && location.hash !== '')) return null;
+                const hosts = Array.from(app.querySelectorAll('compose-component'));
+                const roots = [...new Set([app, ...hosts.map(h =>
+                    h.shadowRoot ?? h.firstElementChild?.shadowRoot)].filter(Boolean))];
+                const find = id => roots.flatMap(root => Array.from(root.querySelectorAll('#' + id)));
+                const box = node => {
+                    if (!node?.isConnected || !node.getClientRects().length) return null;
+                    for (let p = node; p; p = p.parentElement ?? p.getRootNode().host ?? null) {
+                        const style = getComputedStyle(p);
+                        if (p.matches('[inert],[hidden],[aria-hidden="true"]') ||
+                            style.display === 'none' || style.visibility !== 'visible') return null;
+                    }
+                    const r = node.getBoundingClientRect();
+                    return r.width > 0 && r.height > 0 && [r.x,r.y,r.width,r.height].every(Number.isFinite)
+                        ? [r.x,r.y,r.width,r.height] : null;
+                };
+                if (['first-atlas-entry','first-atlas-skip','first-atlas-import'].some(id => find(id).length)) return null;
+                const lists = find('main-scroll-list'), navs = find('main-bottom-navigation');
+                const list = lists.length === 1 ? box(lists[0]) : null;
+                const nav = navs.length === 1 ? box(navs[0]) : null;
+                if (!list || navs.length > 1 || (navs.length === 1 && !nav)) return null;
+                const left = Math.max(0, list[0]), top = Math.max(0, list[1]);
+                const right = Math.min(innerWidth, list[0] + list[2]);
+                let bottom = Math.min(innerHeight, list[1] + list[3]);
+                if (nav && nav[1] > top && nav[0] < right && nav[0] + nav[2] > left)
+                    bottom = Math.min(bottom, nav[1]);
+                if (right - left <= 16 || bottom <= top) return null;
+                const controls = find(id);
+                return { pane: [left,top,right-left,bottom-top],
+                    controlAttached: controls.length === 1 && !!box(controls[0]) };
+            }
+        """.trimIndent(), controlId) as? Map<*, *> ?: return null
+        val pane = (raw["pane"] as? List<*>)?.takeIf { it.size == 4 }
+            ?.map { (it as Number).toDouble() } ?: return null
+        return RankingFrame(RankingPane(pane[0], pane[1], pane[2], pane[3]), raw["controlAttached"] == true)
+    }
+
+    /** One physical gutter gesture at a time; a lazy target and even its list may not be composed yet. */
+    private fun revealRankingControl(controlId: String) {
         val deadline = System.nanoTime() + 30_000_000_000L
         var lastWheel = 0L
         var steps = 0
+        var anchor: RankingPane? = null
+        var stableSince = 0L
+        var samples = 0
         page.waitForCondition({
             if (System.nanoTime() >= deadline) return@waitForCondition false
-            if (control.count() == 1) return@waitForCondition true
-            if (lastWheel != 0L && System.nanoTime() - lastWheel < 650_000_000L)
+            val frame = rankingFrame(controlId)
+            if (frame == null) {
+                anchor = null; samples = 0
                 return@waitForCondition false
-            val viewport = list.boundingBox(Locator.BoundingBoxOptions().setTimeout(1000.0))
-                ?: return@waitForCondition false
-            check(steps < 20) { "Ranking control was not composed after 20 real gutter gestures: $control" }
+            }
+            if (frame.controlAttached) return@waitForCondition true
+            val viewport = frame.pane
+            val now = System.nanoTime()
+            val old = anchor
+            if (old == null || kotlin.math.abs(old.x - viewport.x) >= 1.0 ||
+                kotlin.math.abs(old.y - viewport.y) >= 1.0 || kotlin.math.abs(old.width - viewport.width) >= 1.0 ||
+                kotlin.math.abs(old.height - viewport.height) >= 1.0) {
+                anchor = viewport; stableSince = now; samples = 0
+            } else samples++
+            if (samples < 2 || now - stableSince < 350_000_000L ||
+                (lastWheel != 0L && now - lastWheel < 650_000_000L)) return@waitForCondition false
+            check(steps < 20) { "Ranking control was not composed after 20 real gutter gestures: #$controlId" }
             val x = if (steps++ % 2 == 0) viewport.x + 8.0 else viewport.x + viewport.width - 8.0
             page.mouse().move(x, viewport.y + viewport.height / 2.0)
             if (System.nanoTime() >= deadline) return@waitForCondition false
             page.mouse().wheel(0.0, viewport.height * 0.7)
             lastWheel = System.nanoTime()
+            anchor = null; samples = 0
             false
         }, com.microsoft.playwright.Page.WaitForConditionOptions().setTimeout(30_000.0))
     }
@@ -133,7 +197,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
     private fun openRankedAirports(): Locator {
         installRankingFixture()
         openRealEmptyRankingOverview()
-        revealRankingControl(page.locator("#unvisited-toggle"))
+        revealRankingControl("unvisited-toggle")
         val panel = page.locator("#unvisited-airports")
         assertThat(panel).containsText("Largest unvisited airports")
         assertRankedPreview(panel, listOf("CDG", "SIN", "KRK"))
@@ -167,7 +231,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         }
         openRealEmptyRankingOverview()
         val retry = page.locator("#unvisited-history-retry")
-        revealRankingControl(retry)
+        revealRankingControl("unvisited-history-retry")
         val panel = page.locator("#unvisited-airports")
         assertThat(panel).containsText("Your flight and visit history is incomplete")
         assertThat(panel.locator("[id^='unvisited-rank-']")).hasCount(0)
@@ -208,9 +272,12 @@ class OverviewWebE2ETest : WebE2ESupport() {
                 route.resume()
             }
         }
+        // The actual test page is still unmounted: the same sampler used by
+        // reveal must return absence immediately, never throw a selector timeout.
+        assertTrue(rankingFrame("unvisited-history-retry") == null)
         page.navigate("$webBaseUrl/#/overview")
         val retry = page.locator("#unvisited-history-retry")
-        revealRankingControl(retry)
+        revealRankingControl("unvisited-history-retry")
         val panel = page.locator("#unvisited-airports")
         assertThat(panel).containsText("Your flight and visit history is incomplete")
         assertThat(panel.locator("[id^='unvisited-rank-']")).hasCount(0)
