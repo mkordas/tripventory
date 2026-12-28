@@ -19,7 +19,6 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.contentType
 import io.ktor.http.encodeURLPathPart
 import io.ktor.serialization.kotlinx.json.json
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ensureActive
 import io.tripventory.shared.api.MarginaliaSummaryDto
 import io.tripventory.shared.domain.wrapped.WrappedRange
@@ -1143,48 +1142,15 @@ class KtorTravelDataApi(
             { tokens, request -> call(tokens, request) }, block)
     }
 
-    /** Pin the original login (not just subject) across token lookup, refresh and response. */
-    private suspend fun <T> boardingPassCall(generation: GoogleLoginGeneration, block: suspend (String?) -> T): T {
-        val provider = accessTokens as? GoogleAuthProvider ?: throw CancellationException("Import login unavailable")
-        suspend fun checkLogin() = ensureBoardingPassLogin(generation)
-        checkLogin()
-        val scopedTokens = object : AccessTokenProvider {
-            override suspend fun accessTokenOrNull(): String? {
-                checkLogin()
-                val token = provider.accessTokenOrNull()
-                checkLogin()
-                return token ?: throw CancellationException("Import login unavailable")
-            }
-            override suspend fun refreshAccessTokenAfterUnauthorized(failedToken: String?): String? {
-                checkLogin()
-                val token = provider.refreshAccessTokenAfterUnauthorized(failedToken)
-                checkLogin()
-                return token
-            }
-        }
-        try {
-            return withAccessTokenRetry(scopedTokens) { token ->
-                checkLogin()
-                try { block(token) } finally { checkLogin() }
-            }
-        } finally { checkLogin() }
-    }
-
-    private suspend fun ensureBoardingPassLogin(generation: GoogleLoginGeneration) {
-        kotlinx.coroutines.currentCoroutineContext().ensureActive()
-        if ((accessTokens as? GoogleAuthProvider)?.loginGeneration?.value !== generation)
-            throw CancellationException("Import login changed")
-    }
-
     private suspend fun <T> call(tokens: AccessTokenProvider? = accessTokens, block: suspend (token: String?) -> T): T = try {
         val generation = boardingPassLogin
-        if (generation == null) withAccessTokenRetry(tokens, block) else boardingPassCall(generation, block)
+        if (generation == null) withAccessTokenRetry(tokens, block) else boardingPassCall(accessTokens, generation, block)
     } catch (error: ClientRequestException) {
         throw apiCallException(error.response.status.value, error.response.bodyAsText())
     } catch (error: ServerResponseException) {
         throw apiCallException(error.response.status.value, error.response.bodyAsText())
     } finally {
-        boardingPassLogin?.let { ensureBoardingPassLogin(it) }
+        boardingPassLogin?.let { ensureBoardingPassLogin(accessTokens, it) }
     }
 
 

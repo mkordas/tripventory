@@ -85,3 +85,36 @@ internal suspend fun <T> scopedTravelRequest(
         }
     } finally { checkCurrent() }
 }
+
+/** Pin the original login (not just subject) across token lookup, refresh and response. */
+internal suspend fun <T> boardingPassCall(accessTokens: AccessTokenProvider?, generation: GoogleLoginGeneration, block: suspend (String?) -> T): T {
+    val provider = accessTokens as? GoogleAuthProvider ?: throw CancellationException("Import login unavailable")
+    suspend fun checkLogin() = ensureBoardingPassLogin(accessTokens, generation)
+    checkLogin()
+    val scopedTokens = object : AccessTokenProvider {
+        override suspend fun accessTokenOrNull(): String? {
+            checkLogin()
+            val token = provider.accessTokenOrNull()
+            checkLogin()
+            return token ?: throw CancellationException("Import login unavailable")
+        }
+        override suspend fun refreshAccessTokenAfterUnauthorized(failedToken: String?): String? {
+            checkLogin()
+            val token = provider.refreshAccessTokenAfterUnauthorized(failedToken)
+            checkLogin()
+            return token
+        }
+    }
+    try {
+        return withAccessTokenRetry(scopedTokens) { token ->
+            checkLogin()
+            try { block(token) } finally { checkLogin() }
+        }
+    } finally { checkLogin() }
+}
+
+internal suspend fun ensureBoardingPassLogin(accessTokens: AccessTokenProvider?, generation: GoogleLoginGeneration) {
+    currentCoroutineContext().ensureActive()
+    if ((accessTokens as? GoogleAuthProvider)?.loginGeneration?.value !== generation)
+        throw CancellationException("Import login changed")
+}
