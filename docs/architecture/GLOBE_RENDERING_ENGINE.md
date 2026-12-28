@@ -58,7 +58,11 @@ Scores are the implementer's judgement on a 0–10 scale, not measurements. A an
 
 ### Cinematic camera and motion
 
-`GlobeRouteFilm.poseAt(progress, position, heading)` is a pure function, so the same input gives the same pose. TV-1194 is to use it in the Motion Engine. **No video export was built or tested.** The film is not offered when the system asks for reduced motion; then every camera change is immediate. The shared `platformPrefersReducedMotion()` API complements Compose motion scale on all targets (including Android's animator fallback and guarded browser query). `MotionForegroundState` retires camera motion and the explicit replay clock on a background transition, even between rendered frames. On return the free pose stays put and track/fit/script resolve from the current input; replay requires a new Play action. See the [interactive 3D contract](DESIGN_SYSTEM.md#interactive-3d-surfaces--shared-rendering-contract).
+`GlobeRouteFilm.poseAt(progress, position, heading)` is a pure function, so the same input gives the same pose. TV-1194 is to use it in the Motion Engine. The flight replay has no video export. The film is not offered when the system asks for reduced motion; then every camera change is immediate. The shared `platformPrefersReducedMotion()` API complements Compose motion scale on all targets (including Android's animator fallback and guarded browser query). `MotionForegroundState` retires camera motion and the explicit replay clock on a background transition, even between rendered frames. On return the free pose stays put and track/fit/script resolve from the current input; replay requires a new Play action. See the [interactive 3D contract](DESIGN_SYSTEM.md#interactive-3d-surfaces--shared-rendering-contract).
+
+### Travel film
+
+`GlobeScene.film` adds a `GlobeFilmLayer` to the same renderer: finished arcs, the route being drawn, place lights and rings. Arcs are raised only for the picture and never stand for altitude. `TravelFilmCamera` prepares one pose for every 1/60 s from the film axis and interpolates between them; `TravelFilmPainter` draws any moment at any size, so the Studio preview and the exported frames share one composition. Reduced motion shows one still view per leg. Export, routes and privacy: [MOTION_LOCAL_EXPORT](MOTION_LOCAL_EXPORT.md#travel-film-personal-owner-request-of-2026-12-26). The pictures' resolution also limits the film: 4K sharpens routes, borders and text, not the ground.
 
 ## Bundled imagery
 

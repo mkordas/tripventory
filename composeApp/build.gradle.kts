@@ -208,11 +208,14 @@ tasks.withType<Test>().configureEach {
 
 if (!webOnly && !iosSimOnly) {
     // Local Motion Studio export host (TV-542): ./gradlew :composeApp:runMotionHost --args="--handoff h.json --script s.json --out out --authorize --fake-encoder"
+    // Travel film to MP4: ./gradlew :composeApp:runMotionHost --args="--film film.json --ffmpeg /path/to/ffmpeg --out out --authorize"
     val jvmMain = kotlin.targets.getByName("jvm").compilations.getByName("main")
     tasks.register<JavaExec>("runMotionHost") {
         group = "application"
-        description = "Runs the local Motion export host (synthetic fake encoder until TV-514)."
+        description = "Runs the local Motion export host: scripts with the synthetic fake encoder (until TV-514), Travel films with the user's own FFmpeg."
         mainClass.set("io.tripventory.compose.motion.host.MotionHostMainKt")
+        // Several 4K frames are drawn at the same time.
+        maxHeapSize = "3g"
         javaLauncher.set(javaToolchains.launcherFor { languageVersion.set(JavaLanguageVersion.of(21)) })
         classpath = files(jvmMain.output.allOutputs, jvmMain.runtimeDependencyFiles)
     }
