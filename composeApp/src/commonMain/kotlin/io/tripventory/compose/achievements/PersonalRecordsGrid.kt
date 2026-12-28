@@ -203,7 +203,7 @@ internal fun PersonalRecordsCard(
             } else {
                 PersonalRecordsGrid(r, strings, onOpenEntity, entryFocusRequester, onFirstRecordFocusChanged)
                 io.tripventory.compose.wrapped.MotionShareAction(
-                    visible = io.tripventory.shared.domain.motion.MotionShareEligibility.personalRecords(!r.isEmpty),
+                    visible = io.tripventory.shared.domain.motion.MotionShareEligibility.personalRecords(r.longestFlight != null),
                     labelKey = io.tripventory.compose.wrapped.MotionShareLabels.RECORD,
                     testTag = "records-share-video",
                     launch = io.tripventory.compose.wrapped.recordStory(),

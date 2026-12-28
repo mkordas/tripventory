@@ -306,7 +306,9 @@ internal fun WorldSetCard(
             }
             WorldSetProgressBar(summary.fraction(), tint)
             io.tripventory.compose.wrapped.MotionShareAction(
-                visible = io.tripventory.shared.domain.motion.MotionShareEligibility.setProgress(summary.collected),
+                visible = io.tripventory.shared.domain.motion.MotionShareEligibility.setProgress(
+                    summary.collected, summary.id, collectionId,
+                ),
                 labelKey = io.tripventory.compose.wrapped.MotionShareLabels.SET,
                 testTag = "world-set-share-${summary.id}",
                 launch = io.tripventory.compose.wrapped.setStory(collectionId ?: summary.id),

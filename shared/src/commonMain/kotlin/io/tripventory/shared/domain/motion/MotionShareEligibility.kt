@@ -4,7 +4,8 @@ package io.tripventory.shared.domain.motion
 object MotionShareEligibility {
     fun collectedEntity(visited: Boolean): Boolean = visited
 
-    fun setProgress(collected: Int): Boolean = collected > 0
+    fun setProgress(collected: Int, setId: String, collectionId: String?): Boolean =
+        collected > 0 && (setId == "countries" || !collectionId.isNullOrBlank())
 
     fun trophy(unlocked: Boolean): Boolean = unlocked
 
@@ -19,5 +20,5 @@ object MotionShareEligibility {
 
     fun overviewPeriod(eraThrough: Int?): Boolean = eraThrough == null
 
-    fun personalRecords(hasAnyRecord: Boolean): Boolean = hasAnyRecord
+    fun personalRecords(hasLongestFlight: Boolean): Boolean = hasLongestFlight
 }

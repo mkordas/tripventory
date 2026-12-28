@@ -24,7 +24,12 @@ class MotionShareEligibilityTest {
         assertTrue(MotionShareEligibility.importReveal(hasHighlights = true, batchId = "batch-1"))
         assertFalse(MotionShareEligibility.overviewPeriod(eraThrough = 2020))
         assertTrue(MotionShareEligibility.overviewPeriod(eraThrough = null))
-        assertFalse(MotionShareEligibility.setProgress(0))
-        assertTrue(MotionShareEligibility.setProgress(2))
+        assertFalse(MotionShareEligibility.setProgress(0, "countries", null))
+        assertTrue(MotionShareEligibility.setProgress(2, "countries", null))
+        assertFalse(MotionShareEligibility.setProgress(2, "airports-mega_hubs", null))
+        assertFalse(MotionShareEligibility.setProgress(2, "unesco-heritage", null))
+        assertTrue(MotionShareEligibility.setProgress(2, "unesco-heritage", "collection-id"))
+        assertFalse(MotionShareEligibility.personalRecords(hasLongestFlight = false))
+        assertTrue(MotionShareEligibility.personalRecords(hasLongestFlight = true))
     }
 }
