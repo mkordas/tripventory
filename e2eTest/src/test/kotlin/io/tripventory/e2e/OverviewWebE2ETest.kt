@@ -501,7 +501,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
     fun `Polish mobile and desktop collections have readable copy and unobstructed controls`() = withFailureArtifact {
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
         page.navigate(webBaseUrl)
-        page.getByText("Twoje podróże w liczbach", Page.GetByTextOptions().setExact(true)).waitFor()
+        page.getByText("Twoje podróże w liczbach · Cała historia", Page.GetByTextOptions().setExact(true)).waitFor()
         val nav = page.locator("#main-bottom-navigation")
         val list = page.locator("#main-scroll-list")
         val capture = page.locator("#global-header #global-quick-capture")
@@ -1010,6 +1010,29 @@ class OverviewWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
+    fun `departure year follows local travel dates in Warsaw`() = checkDepartureYear("Europe/Warsaw")
+
+    @Test
+    @Tag("smoke")
+    @Tag("honolulu")
+    fun `departure year follows local travel dates in Honolulu`() = checkDepartureYear("Pacific/Honolulu")
+
+    private fun checkDepartureYear(zone: String) = withFailureArtifact {
+        assertEquals(zone, page.evaluate("Intl.DateTimeFormat().resolvedOptions().timeZone"))
+        // Midnight in Kraków is still the previous calendar year in Honolulu.
+        seedManualFlight("LH1363", "KRK", "FRA", "2024-01-01T00:15", "2024-01-01T01:55")
+        seedManualFlight("LO331", "KRK", "CDG", "2023-07-01T08:00", "2023-07-01T10:30")
+        page.navigate(webBaseUrl)
+        val flights = page.locator("#overview-stats-flights")
+        assertThat(flights).hasAttribute("aria-label", "Flights flown, All time: 2")
+        page.locator("#overview-period-more").clickComposeInMainList()
+        page.locator("#overview-period-sheet").waitFor()
+        page.locator("#overview-stats-year-2024").clickCompose()
+        assertThat(flights).hasAttribute("aria-label", "Flights flown, 2024: 1")
+    }
+
+    @Test
+    @Tag("smoke")
     @Tag("mobile")
     fun `period sheet, a past year and a month each update the whole travel card`() = withFailureArtifact {
         seedManualFlight("LH1363", "KRK", "FRA", "2023-05-01T08:00", "2023-05-01T09:40")
@@ -1148,7 +1171,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
             frame.y + frame.height <= minOf(browser.height - bottomInset, list.y + list.height),
             "The live flight count must be fully inside the main viewport")
         assertThat(tile).isVisible()
-        assertThat(tile).hasText(Pattern.compile("^1\\s*Flights flown$"))
+        assertThat(tile).hasAttribute("aria-label", "Flights flown, All time: 1")
         assertThat(page.locator("#first-atlas-import, #first-atlas-skip")).hasCount(0)
         page.locator("#home-sights-browse-all").waitFor()
         assertEquals(1, catalogueRequests, "Overview should fetch the catalogue once, not once per consumer")

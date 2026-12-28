@@ -162,7 +162,7 @@ abstract class WebE2ESupport {
             .setViewportSize(if (narrowMobile) 320 else if (mobile) 390 else 1440, if (mobile) 844 else 1000)
             .setDeviceScaleFactor(if (hiDpi) 3.0 else 1.0)
             .setLocale(if ("polish" in testInfo.tags) "pl-PL" else "en-GB")
-            .setTimezoneId("Europe/Warsaw")
+            .setTimezoneId(if ("honolulu" in testInfo.tags) "Pacific/Honolulu" else "Europe/Warsaw")
             .setColorScheme(com.microsoft.playwright.options.ColorScheme.LIGHT)
             .setReducedMotion(
                 if (recordBrowserEvidence) com.microsoft.playwright.options.ReducedMotion.REDUCE
