@@ -636,7 +636,11 @@ class OverviewWebE2ETest : WebE2ESupport() {
         assertEquals(200, shelf.statusCode(), shelf.body())
         val expectedIds = page.evaluate("raw => JSON.parse(raw).items.map(x => x.geoEntityId)", shelf.body()) as List<*>
         assertEquals(countryIds.toSet(), expectedIds.toSet(), shelf.body())
+        // Lay out the populated dashboard before measuring its wide and phone headers.
+        page.setViewportSize(1280, 900)
         page.navigate(webBaseUrl)
+        page.locator("#overview-stats").waitFor()
+        page.setViewportSize(1440, 1000)
         page.getByText("Your travel in numbers").waitFor()
         page.locator("#overview-worldmark").waitFor()
         val sightsAction = page.locator("#home-sights-browse-all")
@@ -895,8 +899,10 @@ class OverviewWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     fun `overview is the default screen and each section keeps its address after a refresh`() = withFailureArtifact {
+        // Keep visits empty while exercising routes on an established dashboard.
+        seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
         page.navigate(webBaseUrl)
-        dismissFirstAtlasForEmptyAccount()
+        page.locator("#overview-stats").waitFor()
         page.getByText("Your travel in numbers").waitFor()
         page.waitForCondition { page.url().endsWith("#/overview") }
         // WebE2ESupport deliberately starts with a light system preference.
@@ -1064,8 +1070,17 @@ class OverviewWebE2ETest : WebE2ESupport() {
                 catalogueResponses++
             }
         }
-        page.navigate(webBaseUrl)
-        dismissFirstAtlasForEmptyAccount()
+        // Exercise the dashboard with a real saved flight. First-run controls
+        // are covered separately and need not appear on an existing dashboard.
+        seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
+        val summary = page.waitForResponse({ response ->
+            response.request().method() == "GET" && response.url().substringBefore('?').endsWith("/api/v1/dashboard/summary")
+        }) {
+            page.navigate(webBaseUrl)
+        }
+        check(summary.ok()) { "Expected live dashboard summary" }
+        assertEquals(1, com.google.gson.JsonParser.parseString(summary.text()).asJsonObject.get("totalFlights").asInt)
+        page.locator("#overview-stats").waitFor()
         page.getByText("Your travel in numbers").waitFor()
         page.waitForCondition { catalogueResponses > 0 }
         page.locator("#home-sights-browse-all").waitFor()
@@ -1088,8 +1103,10 @@ class OverviewWebE2ETest : WebE2ESupport() {
             };
             """.trimIndent()
         )
+        // The quota banner is independent of first-run dismissal.
+        seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
         page.navigate(webBaseUrl)
-        dismissFirstAtlasForEmptyAccount()
+        page.locator("#overview-stats").waitFor()
         val warning = page.getByText("Offline copy not updated: device storage is full.")
         val hidden = Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN)
         val exact = Page.GetByTextOptions().setExact(true)
