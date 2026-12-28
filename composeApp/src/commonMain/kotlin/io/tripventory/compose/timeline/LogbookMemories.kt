@@ -89,7 +89,7 @@ internal data class PendingMemorySave(val id: String, val request: SavePrivateMe
 
 // The route keys this composition by account cache and API. Never save drafts or projections to disk.
 @Composable
-internal fun PrivateMemories(api: KtorLogbookApi) {
+internal fun PrivateMemories(api: KtorLogbookApi, onInUse: (Boolean) -> Unit) {
     val s = LocalUiStrings.current
     val session = remember { PrivateMemorySession() }
     val scope = rememberCoroutineScope()
@@ -154,10 +154,14 @@ internal fun PrivateMemories(api: KtorLogbookApi) {
         }
     }
 
+    // Closing either panel disposes the editor and its session-owned write.
+    // Require explicit save, cancellation or discard first.
+    val inUse = busy || edit != null || pending != null
+    androidx.compose.runtime.SideEffect { onInUse(inUse) }
     FilledTonalButton(onClick = {
         open = !open
         if (open) sync() else { edit = null; pending = null; deleting = null; session.clear(); entries = emptyList() }
-    }, enabled = !busy, modifier = Modifier.fillMaxWidth().testTag("memory-toggle")) {
+    }, enabled = !inUse, modifier = Modifier.fillMaxWidth().testTag("memory-toggle")) {
         Text(s.text(UiTextWorld.MEMORIES))
         Spacer(Modifier.width(8.dp))
         TripChevron(open)
