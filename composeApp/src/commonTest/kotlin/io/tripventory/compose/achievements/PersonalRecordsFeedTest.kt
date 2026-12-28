@@ -10,6 +10,8 @@ import io.tripventory.shared.api.CountryItemDto
 import io.tripventory.shared.api.CountryProgressDto
 import io.tripventory.shared.api.RoadTripDistanceMethodology
 import io.tripventory.shared.api.RoadTripDto
+import io.tripventory.shared.api.RarestFindsCacheDto
+import io.tripventory.shared.api.RarestFindsDto
 import io.tripventory.shared.api.SightCatalogItemDto
 import io.tripventory.shared.api.VisitTimelineEntryDto
 import io.tripventory.shared.domain.RarityTier
@@ -24,6 +26,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.builtins.serializer
+import kotlinx.serialization.builtins.ListSerializer
 import io.tripventory.shared.offline.OfflineReadCache
 import io.tripventory.compose.autovisit.MapSettings
 import kotlin.test.assertEquals
@@ -75,24 +78,49 @@ class PersonalRecordsFeedTest {
     fun `overlapping denied record source cannot be republished by a stale success`() = runTest {
         val cache = OfflineReadCache(MapSettings(), "record-race-account")
         val key = OfflineReadCache.KEY_RAREST_FINDS
-        val serializer = String.serializer()
-        cache.save(key, serializer, "old visit data")
-        val old = CompletableDeferred<String>()
-        val pending = async { readRecordPrivateSource(cache, key, serializer, "old visit data") { old.await() } }
+        val serializer = RarestFindsCacheDto.serializer()
+        fun payload(label: String) = RarestFindsCacheDto("en", label, RarestFindsDto(emptyList()))
+        val oldData = payload("2020-05-01T10:00:00Z")
+        val freshData = payload("2020-05-02T10:00:00Z")
+        cache.save(key, serializer, oldData)
+        val old = CompletableDeferred<RarestFindsCacheDto>()
+        val pending = async { readRecordPrivateSource(cache, key, serializer, oldData, grantFresh = cache::grantRarestFinds) { old.await() } }
         runCurrent()
-        val denied = readRecordPrivateSource(cache, key, serializer, "old visit data") {
+        val denied = readRecordPrivateSource(cache, key, serializer, oldData, grantFresh = cache::grantRarestFinds) {
             throw ApiCallException(403, "denied")
         }
         assertNull(denied.value)
         assertTrue(cache.privateReadDenied(key))
-        old.complete("stale success")
+        old.complete(payload("2020-05-01T11:00:00Z"))
         assertNull(pending.await().value)
         assertNull(cache.load(key, serializer))
-        val restored = readRecordPrivateSource(cache, key, serializer, null) { "fresh authorized data" }
-        assertEquals("fresh authorized data", restored.value)
+        val restored = readRecordPrivateSource(cache, key, serializer, null, grantFresh = cache::grantRarestFinds) { freshData }
+        assertEquals(freshData, restored.value)
         assertFalse(cache.privateReadDenied(key))
         assertEquals(cache.privateReadRevocations.value, restored.freshRevocation)
-        assertEquals("fresh authorized data", cache.load(key, serializer))
+        assertEquals(freshData, cache.load(key, serializer))
+    }
+
+    @Test
+    fun `automatic record timeline never retries durable refusal`() = runTest {
+        val storage = MapSettings()
+        val cache = OfflineReadCache(storage, "records-timeline-denied")
+        val key = OfflineReadCache.KEY_VISIT_TIMELINE
+        val serializer = ListSerializer(VisitTimelineEntryDto.serializer())
+        var calls = 0
+        val refusal = readRecordPrivateSource(cache, key, serializer, emptyList(), grantFresh = cache::grantVisitTimeline) {
+            calls++
+            throw ApiCallException(403, "denied")
+        }
+        assertNull(refusal.value)
+        val restarted = OfflineReadCache(storage, "records-timeline-denied")
+        assertTrue(restarted.privateReadDenied(key))
+        val repeated = readRecordPrivateSource(restarted, key, serializer, emptyList(), grantFresh = restarted::grantVisitTimeline) {
+            calls++
+            emptyList()
+        }
+        assertNull(repeated.value)
+        assertEquals(1, calls)
     }
 
     @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)

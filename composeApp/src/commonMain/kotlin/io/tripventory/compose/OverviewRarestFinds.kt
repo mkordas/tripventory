@@ -3,6 +3,7 @@ package io.tripventory.compose
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -23,6 +24,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -30,7 +33,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
@@ -47,24 +52,178 @@ import io.tripventory.compose.explore.entityKindLabel
 import io.tripventory.compose.explore.UnescoKindLabel
 import io.tripventory.compose.explore.unescoKind
 import io.tripventory.compose.icons.CollectibleCategory
+import io.tripventory.shared.domain.AppRoute
+import io.tripventory.shared.domain.AppRoutes
 import io.tripventory.shared.api.CountryItemDto
 import io.tripventory.shared.api.RarestFindDto
 import io.tripventory.shared.api.RarestFindKind
-import io.tripventory.shared.api.RarestFindsDto
+import io.tripventory.shared.api.RarestFindsCacheDto
 import io.tripventory.shared.offline.OfflineReadCache
-import kotlinx.serialization.Serializable
+import io.tripventory.shared.offline.PrivateReadRevocations
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
 import kotlin.time.Clock
 
-@Serializable
-internal data class RarestFindsCache(val language: String, val fetchedAt: String, val result: RarestFindsDto)
+internal const val OVERVIEW_RARITY_ITEM_KEY = "overview-rarity-vault"
+
+internal data class OverviewRarityAnchor(
+    val root: String,
+    val index: Int,
+    val offset: Int,
+    val owner: OfflineReadCache,
+    val stamp: PrivateReadRevocations,
+) {
+    fun currentFor(cache: OfflineReadCache): Boolean =
+        owner === cache && !cache.privateReadDenied(OfflineReadCache.KEY_RAREST_FINDS) &&
+            stamp.currentFor(cache.privateReadRevocations.value, OfflineReadCache.KEY_RAREST_FINDS)
+}
+
+internal data class OverviewRarityScrollPosition(val index: Int, val offset: Int)
+
+internal fun mayRestoreOverviewRarity(
+    current: Boolean,
+    scrolling: Boolean,
+    expected: OverviewRarityScrollPosition?,
+    actual: OverviewRarityScrollPosition,
+): Boolean = current && !scrolling && (expected == null || expected == actual)
+
+internal fun mayOpenOverviewRarity(currentOwnerRoute: Boolean, denied: Boolean, rootVisible: Boolean, stampCurrent: Boolean): Boolean =
+    currentOwnerRoute && !denied && rootVisible && stampCurrent
+
+internal fun LazyListState.captureOverviewRarityAnchor(root: String, cache: OfflineReadCache, stamp: PrivateReadRevocations): OverviewRarityAnchor? =
+    layoutInfo.visibleItemsInfo.firstOrNull { it.key == OVERVIEW_RARITY_ITEM_KEY }
+        ?.let { OverviewRarityAnchor(root, it.index, it.offset, cache, stamp) }
+
+/** Browser Back and the explicit Overview link restore the real trophy item, not an earlier
+ * large card whose height may have changed while the detail route was open. */
+internal suspend fun LazyListState.restoreOverviewRarityAnchor(anchor: OverviewRarityAnchor, current: () -> Boolean) {
+    fun position() = OverviewRarityScrollPosition(firstVisibleItemIndex, firstVisibleItemScrollOffset)
+    var expected = position().takeIf { layoutInfo.totalItemsCount > 0 }
+    fun allowed() = mayRestoreOverviewRarity(current(), isScrollInProgress, expected, position())
+    suspend fun move(index: Int, offset: Int = 0): Boolean {
+        currentCoroutineContext().ensureActive()
+        if (!allowed()) return false
+        scrollToItem(index, offset)
+        currentCoroutineContext().ensureActive()
+        if (!current() || isScrollInProgress) return false
+        expected = position()
+        return true
+    }
+    if (!allowed()) return
+    withFrameNanos { }
+    currentCoroutineContext().ensureActive()
+    if (!allowed()) return
+    expected = position()
+    val old = position()
+    val total = layoutInfo.totalItemsCount
+    if (total == 0) return
+    val visible = layoutInfo.visibleItemsInfo.firstOrNull { it.key == OVERVIEW_RARITY_ITEM_KEY }
+    if (visible != null) {
+        move(visible.index, -anchor.offset)
+        return
+    }
+    // A session banner or dynamic preceding section can move the item's index. Verify
+    // the actual stable key before committing its saved visual offset.
+    for (index in listOf(anchor.index, anchor.index - 1, anchor.index + 1, anchor.index - 2, anchor.index + 2).distinct()) {
+        if (!allowed()) return
+        if (index !in 0 until total) continue
+        if (!move(index)) return
+        withFrameNanos { }
+        currentCoroutineContext().ensureActive()
+        if (!allowed()) return
+        val found = layoutInfo.visibleItemsInfo.firstOrNull { it.key == OVERVIEW_RARITY_ITEM_KEY } ?: continue
+        move(found.index, -anchor.offset)
+        return
+    }
+    if (allowed()) move(old.index.coerceIn(0, (layoutInfo.totalItemsCount - 1).coerceAtLeast(0)), old.offset)
+}
+
+/** A captured anchor belongs to one account/cache and one detail round trip. Consume it
+ * on return, never on a later refresh/regrant, and do not interrupt a current user scroll. */
+@Composable
+internal fun rememberOverviewRarityNavigation(
+    accountNamespace: String,
+    readCache: OfflineReadCache,
+    routeState: State<AppRoute>,
+    list: LazyListState,
+    shelfVisible: Boolean,
+    state: RarestFindsState,
+    navigate: (AppRoute) -> Unit,
+): (String) -> Unit {
+    val route = routeState.value
+    var anchor by remember(accountNamespace, readCache) { mutableStateOf<OverviewRarityAnchor?>(null) }
+    val ownerActive = remember(accountNamespace, readCache) { mutableStateOf(true) }
+    DisposableEffect(accountNamespace, readCache) {
+        ownerActive.value = true
+        onDispose { ownerActive.value = false }
+    }
+    val visibleNow by rememberUpdatedState(shelfVisible)
+    val findsNow by rememberUpdatedState(state)
+    fun onOverview(): Boolean = routeState.value == AppRoute.Overview &&
+        platformRouteHash().let { it.isBlank() || AppRoutes.parse(it) == AppRoute.Overview }
+    fun canRestore(captured: OverviewRarityAnchor): Boolean =
+        ownerActive.value && onOverview() && visibleNow && captured.currentFor(readCache) &&
+            findsNow.payloadCurrent(readCache) && findsNow.cached?.result?.items?.any { it.geoEntityId == captured.root } == true
+    LaunchedEffect(route, readCache) {
+        val captured = anchor ?: return@LaunchedEffect
+        if (route == AppRoute.Overview) {
+            anchor = null
+            if (canRestore(captured)) list.restoreOverviewRarityAnchor(captured) { canRestore(captured) }
+        } else if ((route as? AppRoute.EntityCard)?.overviewRoot != captured.root) {
+            anchor = null
+        }
+    }
+    val rendered = state
+    return open@{ root ->
+        val stamp = rendered.cachedStamp ?: return@open
+        if (!mayOpenOverviewRarity(ownerActive.value && onOverview(),
+                readCache.privateReadDenied(OfflineReadCache.KEY_RAREST_FINDS),
+                visibleNow && rendered.cached?.result?.items?.any { it.geoEntityId == root } == true &&
+                    findsNow.payloadCurrent(readCache) && findsNow.cached?.result?.items?.any { it.geoEntityId == root } == true,
+                rendered.payloadCurrent(readCache))) return@open
+        // Navigation is valid even if the lazy anchor moved out of the composed region.
+        anchor = list.captureOverviewRarityAnchor(root, readCache, stamp)
+        navigate(AppRoute.EntityCard(root, overviewRoot = root))
+    }
+}
+
+internal typealias RarestFindsCache = RarestFindsCacheDto
 
 internal data class RarestFindsState(
     val cached: RarestFindsCache? = null,
     val fresh: Boolean = false,
     val loading: Boolean = true,
-    val failed: Boolean = false
-)
+    val failed: Boolean = false,
+    val cachedOwner: OfflineReadCache? = null,
+    val cachedStamp: PrivateReadRevocations? = null,
+) {
+    fun payloadCurrent(cache: OfflineReadCache, observed: PrivateReadRevocations = cache.privateReadRevocations.value): Boolean {
+        val key = OfflineReadCache.KEY_RAREST_FINDS
+        val stamp = cachedStamp ?: return false
+        return cached != null && cachedOwner === cache && !cache.privateReadDenied(key) &&
+            stamp.currentFor(observed, key) && stamp.currentFor(cache.privateReadRevocations.value, key)
+    }
+
+    fun visibleFor(cache: OfflineReadCache, observed: PrivateReadRevocations = cache.privateReadRevocations.value): RarestFindsState =
+        if (cache.privateReadDenied(OfflineReadCache.KEY_RAREST_FINDS) || (cached != null && !payloadCurrent(cache, observed)))
+            RarestFindsState(loading = false, failed = true) else this
+}
+
+internal fun stampedRarestFinds(cache: OfflineReadCache, value: RarestFindsCache, stamp: PrivateReadRevocations, fresh: Boolean): RarestFindsState? =
+    RarestFindsState(cached = value, fresh = fresh, loading = !fresh, cachedOwner = cache, cachedStamp = stamp)
+        .takeIf { it.payloadCurrent(cache) }
+
+/** A cold authorized copy can seed a new owner. A revoked in-process cache must not
+ * relabel an unversioned older disk payload with the new authorization stamp. */
+internal fun loadRarestFindsCache(cache: OfflineReadCache, languageTag: String): RarestFindsState? {
+    val key = OfflineReadCache.KEY_RAREST_FINDS
+    val stamp = cache.privateReadRevocations.value
+    if (stamp.accountEpoch != 0L || key in stamp.scopes || cache.privateReadDenied(key)) return null
+    val cached = cache.load(key, RarestFindsCache.serializer())?.takeIf { it.language == languageTag } ?: return null
+    return stampedRarestFinds(cache, cached, stamp, fresh = false)
+}
 
 /** Hoisted above the lazy list: scrolling, changing the recap year or recomposition never reloads this lifetime shelf. */
 @Composable
@@ -78,35 +237,52 @@ internal fun rememberRarestFinds(
 ): RarestFindsState {
     val key = OfflineReadCache.KEY_RAREST_FINDS
     val denied by readCache.privateReadDenials.collectAsState()
+    val revocations by readCache.privateReadRevocations.collectAsState()
     val disconnected by OfflineMode.disconnected.collectAsState()
     var state by remember(api, accountNamespace, languageTag, readCache) { mutableStateOf(RarestFindsState()) }
+    // Observe revocations synchronously in rendering, but do not make a refusal
+    // itself start another automatic request.
     LaunchedEffect(api, readCache, accountNamespace, languageTag, enabled, refreshKey, disconnected) {
         if (!enabled) return@LaunchedEffect
-        val cached = if (readCache.privateReadDenied(key)) null else
-            (state.cached ?: readCache.load(key, RarestFindsCache.serializer()))?.takeIf { it.language == languageTag }
+        val initial = readCache.privateReadRevocations.value
+        val cached = state.takeIf { it.payloadCurrent(readCache) } ?: loadRarestFindsCache(readCache, languageTag)
         if (disconnected) {
-            state = RarestFindsState(cached = cached, loading = false, failed = cached == null)
+            state = cached?.copy(fresh = false, loading = false, failed = false)
+                ?: RarestFindsState(loading = false, failed = true)
             return@LaunchedEffect
         }
-        state = RarestFindsState(cached = cached, loading = true)
+        state = cached?.copy(fresh = false, loading = true, failed = false) ?: RarestFindsState()
         val attempt = readCache.beginPrivateRead(key)
+        fun current() = readCache.currentPrivateRead(key, attempt) &&
+            initial.currentFor(readCache.privateReadRevocations.value, key)
         val response = cancellableRunCatching { api.rarestFinds() }
-        kotlinx.coroutines.currentCoroutineContext().ensureActive()
-        if (!readCache.currentPrivateRead(key, attempt)) return@LaunchedEffect
+        val rejected = isAuthoritativeDenial(response.exceptionOrNull())
+        if (rejected) {
+            withContext(NonCancellable) {
+                if (current()) readCache.resolvePrivateRead(key, attempt, false, listOf(key))
+            }
+            currentCoroutineContext().ensureActive()
+            if (readCache.currentPrivateRead(key, attempt))
+                state = RarestFindsState(loading = false, failed = true)
+            return@LaunchedEffect
+        }
+        currentCoroutineContext().ensureActive()
+        if (!current()) return@LaunchedEffect
         val fresh = response.getOrNull()
         if (fresh != null) {
-            if (!readCache.resolvePrivateRead(key, attempt, true, listOf(key))) return@LaunchedEffect
             val next = RarestFindsCache(languageTag, Clock.System.now().toString(), fresh)
-            readCache.save(key, RarestFindsCache.serializer(), next)
-            state = RarestFindsState(cached = next, fresh = true, loading = false)
+            if (!readCache.grantRarestFinds(attempt, next)) return@LaunchedEffect
+            currentCoroutineContext().ensureActive()
+            if (!current() || readCache.privateReadDenied(key)) return@LaunchedEffect
+            val stamp = readCache.privateReadRevocations.value
+            val projection = stampedRarestFinds(readCache, next, stamp, fresh = true)
+            if (current() && projection != null) state = projection
         } else {
-            val rejected = isAuthoritativeDenial(response.exceptionOrNull())
-            state = RarestFindsState(cached = cached.takeUnless { rejected || readCache.privateReadDenied(key) },
-                loading = false, failed = true)
-            if (rejected && readCache.resolvePrivateRead(key, attempt, false, listOf(key))) readCache.remove(key)
+            state = cached?.takeIf { it.payloadCurrent(readCache) }?.copy(fresh = false, loading = false, failed = true)
+                ?: RarestFindsState(loading = false, failed = true)
         }
     }
-    return if (key in denied) RarestFindsState(loading = false, failed = true) else state
+    return if (key in denied) RarestFindsState(loading = false, failed = true) else state.visibleFor(readCache, revocations)
 }
 
 @Composable

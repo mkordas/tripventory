@@ -1075,39 +1075,76 @@ class OverviewWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     fun `full browser storage shows a dismissible warning that clears when the copy saves`() = withFailureArtifact {
+        // This is a storage test, not onboarding. A real recorded flight selects
+        // the normal Overview without needing the first-atlas controls beneath an error banner.
+        seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
         page.addInitScript(
             """
             window.rejectOfflineOverviewSave = true;
+            window.rejectedOverviewPuts = 0;
+            window.committedOverviewManifests = 0;
             // The offline cache lives in IndexedDB, so a full browser is simulated on IDBObjectStore.put.
             const originalPut = IDBObjectStore.prototype.put;
             IDBObjectStore.prototype.put = function (value, key) {
-                if (window.rejectOfflineOverviewSave && String(key).startsWith("tripventory.store.cache.local.overview_stats_")) {
+                const storageKey = String(key);
+                const snapshotKey = storageKey.startsWith("tripventory.store.cache.local.overview_stats_");
+                // The period cache must index the snapshot before writing it. A full store
+                // can reject this first write just as well as a snapshot chunk or manifest.
+                const periodIndexKey = storageKey.startsWith("tripventory.store.cache.local.overview_period_keys.");
+                if (window.rejectOfflineOverviewSave && (snapshotKey || periodIndexKey)) {
+                    window.rejectedOverviewPuts++;
                     throw new DOMException("Test storage quota exceeded", "QuotaExceededError");
                 }
-                return originalPut.apply(this, arguments);
+                const request = originalPut.apply(this, arguments);
+                if (snapshotKey && storageKey.endsWith(".manifest")) {
+                    // Count only a committed generation manifest, never an attempted put.
+                    this.transaction.addEventListener("complete", () => window.committedOverviewManifests++, { once: true });
+                }
+                return request;
             };
             """.trimIndent()
         )
-        page.navigate(webBaseUrl)
-        dismissFirstAtlasForEmptyAccount()
+        fun openAndRequireLiveOverview(open: () -> Unit) {
+            val response = page.waitForResponse({ response ->
+                response.request().method() == "GET" && response.url().substringBefore('?').endsWith("/api/v1/dashboard/overview-stats")
+            }) { open() }
+            assertTrue(response.ok(), "The real overview-period response must succeed")
+            assertEquals(1, com.google.gson.JsonParser.parseString(response.text()).asJsonObject.get("flights").asInt)
+            assertThat(page.locator("#overview-stats-flights")).hasText(Pattern.compile("^1\\s*Flights flown$"))
+        }
+        openAndRequireLiveOverview { page.navigate("$webBaseUrl/#/overview") }
         val warning = page.getByText("Offline copy not updated: device storage is full.")
         val hidden = Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN)
         val exact = Page.GetByTextOptions().setExact(true)
+        fun rejectedPuts() = (page.evaluate("window.rejectedOverviewPuts") as Number).toInt()
+        fun committedManifests() = (page.evaluate("window.committedOverviewManifests") as Number).toInt()
 
+        page.waitForCondition { rejectedPuts() > 0 }
         warning.waitFor()
+        assertTrue(rejectedPuts() > 0, "A real Overview storage write must fail")
         page.getByText("Dismiss", exact).clickCompose()
         warning.waitFor(hidden)
 
-        fun reopenOverview() {
+        fun leaveOverview() {
             page.locator("#navigation-road_trips").clickCompose()
             page.locator("#road-trip-city-search").waitFor()
-            page.locator("#navigation-overview").clickCompose()
         }
 
+        fun reopenOverview() {
+            openAndRequireLiveOverview { page.locator("#navigation-overview").clickCompose() }
+        }
+
+        leaveOverview()
+        val failuresBeforeReopen = rejectedPuts()
         reopenOverview()
+        page.waitForCondition { rejectedPuts() > failuresBeforeReopen }
         warning.waitFor()
+
+        leaveOverview()
+        val commitsBeforeRecovery = committedManifests()
         page.evaluate("window.rejectOfflineOverviewSave = false")
         reopenOverview()
+        page.waitForCondition { committedManifests() > commitsBeforeRecovery }
         warning.waitFor(hidden)
     }
 

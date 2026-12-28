@@ -1,0 +1,225 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>TV-543 synthetic encoding probe</title>
+<!--
+  Dev/test-only capability probe (TV-543). Not shipped, not referenced by the product bundle.
+  Synthetic numbered frames only: no user data, no network, no muxer, no dependency.
+  Output is a plain JSON report on window.__probeReport; the encoded chunks are discarded and never leave the page.
+-->
+<script>
+"use strict";
+const MICROS = 1000000;
+const CODEC = "avc1.640034"; // H.264 High, level 5.2: covers 2160x3840 at 60 fps (macroblock rate <= 2,073,600/s).
+
+// Network guard: any attempt to send frames anywhere is recorded; the host test asserts zero.
+window.__networkAttempts = [];
+for (const name of ["fetch", "XMLHttpRequest", "WebSocket", "Worker", "EventSource"]) {
+  const original = window[name];
+  if (!original) continue;
+  window[name] = function () { window.__networkAttempts.push(name); throw new Error("network blocked by probe: " + name); };
+}
+navigator.sendBeacon = function () { window.__networkAttempts.push("sendBeacon"); return false; };
+
+const tsFor = (i, fps) => Math.round(i * MICROS / fps);
+
+function heap() {
+  // performance.memory is Chromium-only and coarse; absent means "unavailable", never a guess.
+  return performance.memory ? performance.memory.usedJSHeapSize : null;
+}
+
+function drawFrame(ctx, w, h, index) {
+  // Distinct, deterministic content per frame; the number is rendered and also encoded as a colour.
+  ctx.fillStyle = "hsl(" + (index * 7 % 360) + ",60%,35%)";
+  ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = "#fff";
+  ctx.font = "bold " + Math.round(h / 8) + "px sans-serif";
+  ctx.textAlign = "center";
+  ctx.fillText(String(index), w / 2, h / 2);
+  ctx.fillRect((index * 13) % (w - 40), h - 80, 40, 40);
+  // A robust machine-readable 12-bit visual number, with white/black sentinels.
+  // High-contrast square blocks survive H.264 compression; no OCR or RGB equality.
+  const block = Math.floor(Math.min(w / 16, h / 4));
+  for (let bit = 0; bit < 14; bit++) {
+    const white = bit === 0 || (bit >= 2 && ((index >> (bit - 2)) & 1) !== 0);
+    ctx.fillStyle = white ? "#fff" : "#000";
+    ctx.fillRect((bit + 1) * block, block, block, block);
+  }
+}
+
+function inspectFrame(f, width, height, index, fps, sample) {
+  const sizeOk = f.displayWidth === width && f.displayHeight === height;
+  const timestampOk = f.timestamp === tsFor(index, fps);
+  if (!sizeOk) return { sizeOk, timestampOk, visualId: null };
+  const block = Math.floor(Math.min(width / 16, height / 4));
+  sample.drawImage(f, block, block, block * 14, block, 0, 0, 14, 1);
+  const bytes = sample.getImageData(0, 0, 14, 1).data;
+  const bits = [];
+  for (let n = 0; n < 14; n++) {
+    const v = (bytes[n * 4] + bytes[n * 4 + 1] + bytes[n * 4 + 2]) / 3;
+    if (v > 192) bits.push(1);
+    else if (v < 64) bits.push(0);
+    else return { sizeOk, timestampOk, visualId: null };
+  }
+  if (bits[0] !== 1 || bits[1] !== 0) return { sizeOk, timestampOk, visualId: null };
+  return { sizeOk, timestampOk, visualId: bits.slice(2).reduce((id, bit, n) => id | (bit << n), 0) };
+}
+
+async function probeCase(spec) {
+  const { name, width, height, fps, frames, cancelAfter } = spec;
+  const report = {
+    name, width, height, fps, requestedFrames: frames, cancelAfter: cancelAfter ?? null,
+    codec: CODEC, container: "annexb elementary stream chunks (no MP4 muxing attempted)",
+    status: "INCONCLUSIVE", reason: "", encodedFrames: 0, decodedFrames: 0, distinctTimestamps: 0,
+    dropped: null, duplicated: null, cadenceMicros: null, cadenceOk: null,
+    decodedDimensionsExact: false, decodedCadenceExact: false, decodedIdentityExact: false,
+    decodedDistinctVisualIds: 0, decodedDistinctTimestamps: 0, decodedDisplaySizes: [], decoderConfigExact: true,
+    elapsedMs: null, heapBefore: heap(), heapPeak: null, cancel: null,
+  };
+  if (typeof VideoEncoder === "undefined" || typeof VideoFrame === "undefined" || typeof VideoDecoder === "undefined" || typeof OffscreenCanvas === "undefined") {
+    report.status = "UNSUPPORTED"; report.reason = "WebCodecs or OffscreenCanvas API missing"; return report;
+  }
+  const config = {
+    codec: CODEC, width, height, framerate: fps, bitrate: 20_000_000,
+    hardwareAcceleration: "no-preference", latencyMode: "quality", avc: { format: "annexb" },
+  };
+  let support;
+  try { support = await VideoEncoder.isConfigSupported(config); }
+  catch (e) { report.status = "UNSUPPORTED"; report.reason = "isConfigSupported threw: " + e.name; return report; }
+  if (!support.supported) { report.status = "UNSUPPORTED"; report.reason = "isConfigSupported=false"; return report; }
+  const approved = support.config;
+  if (!approved || approved.codec?.toLowerCase() !== CODEC || approved.width !== width ||
+      approved.height !== height || approved.framerate !== fps || approved.avc?.format !== "annexb") {
+    report.reason = "supported configuration differs from the requested profile"; return report;
+  }
+  if (frames === 0) { report.reason = "capability only (isConfigSupported=true); not encoded"; return report; }
+
+  const chunks = []; // timestamps and sizes only; payloads are kept just for the decode check then dropped
+  let encoderError = null, closedAt = null, afterClose = 0;
+  const encoder = new VideoEncoder({
+    output: (chunk, meta) => {
+      if (closedAt !== null) { afterClose++; return; }
+      // Annex-B carries its own codec config; when metadata exists it must not contradict the requested codec.
+      if (meta?.decoderConfig?.codec && meta.decoderConfig.codec.toLowerCase() !== CODEC) report.decoderConfigExact = false;
+      const data = new Uint8Array(chunk.byteLength); chunk.copyTo(data);
+      chunks.push({ ts: chunk.timestamp, type: chunk.type, duration: chunk.duration, data });
+    },
+    error: (e) => { encoderError = e; },
+  });
+  const canvas = new OffscreenCanvas(width, height);
+  const ctx = canvas.getContext("2d");
+  const t0 = performance.now();
+  let peak = report.heapBefore;
+  try {
+    encoder.configure(config);
+    const limit = cancelAfter ?? frames;
+    for (let i = 0; i < limit; i++) {
+      while (encoder.encodeQueueSize > 3) await new Promise((r) => setTimeout(r, 1));
+      if (encoderError) throw encoderError;
+      drawFrame(ctx, width, height, i);
+      const frame = new VideoFrame(canvas, { timestamp: tsFor(i, fps), duration: tsFor(i + 1, fps) - tsFor(i, fps) });
+      try { encoder.encode(frame, { keyFrame: i % fps === 0 }); } finally { frame.close(); }
+      const h = heap(); if (h !== null && (peak === null || h > peak)) peak = h;
+    }
+    if (cancelAfter != null) {
+      closedAt = chunks.length;
+      encoder.close();
+      chunks.length = 0;
+      await new Promise((r) => setTimeout(r, 300)); // no partial pickup: nothing is handed to any consumer
+      report.cancel = { closedState: encoder.state, outputsAfterClose: afterClose, retainedChunks: chunks.length };
+      report.status = encoder.state === "closed" && afterClose === 0 ? "CANCELLED_CLEAN" : "CANCEL_LEAK";
+      report.elapsedMs = Math.round(performance.now() - t0); report.heapPeak = peak;
+      return report;
+    }
+    await encoder.flush();
+  } catch (e) {
+    report.status = "INCONCLUSIVE"; report.reason = "encode failed: " + (e && e.name) + ": " + (e && e.message);
+    report.elapsedMs = Math.round(performance.now() - t0);
+    try { encoder.close(); } catch (_) {}
+    chunks.length = 0;
+    return report;
+  }
+  encoder.close();
+  report.elapsedMs = Math.round(performance.now() - t0);
+  report.heapPeak = peak;
+  report.encodedFrames = chunks.length;
+  const stamps = chunks.map((c) => c.ts);
+  const distinct = new Set(stamps);
+  report.distinctTimestamps = distinct.size;
+  report.duplicated = stamps.length - distinct.size;
+  let missing = 0; for (let i = 0; i < frames; i++) if (!distinct.has(tsFor(i, fps))) missing++;
+  report.dropped = missing;
+  const sorted = [...distinct].sort((a, b) => a - b);
+  const deltas = new Set(); for (let i = 1; i < sorted.length; i++) deltas.add(sorted[i] - sorted[i - 1]);
+  report.cadenceMicros = [...deltas].sort((a, b) => a - b);
+  report.cadenceOk = sorted.length === frames && sorted.every((ts, i) => ts === tsFor(i, fps));
+
+  // Inspect decoded content, display size and presentation timestamps, not just output callback count.
+  let decoded = 0, decodeError = null, decoder = null;
+  let dimensionsExact = true, cadenceExact = true, identityExact = true;
+  const visualIds = new Set(), decodedTimestamps = new Set(), displaySizes = new Set();
+  try {
+    const sample = new OffscreenCanvas(14, 1).getContext("2d", { willReadFrequently: true });
+    sample.imageSmoothingEnabled = false;
+    decoder = new VideoDecoder({
+      output: (f) => {
+        try {
+          displaySizes.add(f.displayWidth + "x" + f.displayHeight);
+          const observed = inspectFrame(f, width, height, decoded, fps, sample);
+          dimensionsExact &&= observed.sizeOk;
+          cadenceExact &&= observed.timestampOk && !decodedTimestamps.has(f.timestamp);
+          identityExact &&= observed.visualId === decoded && !visualIds.has(observed.visualId);
+          if (observed.visualId !== null) visualIds.add(observed.visualId);
+          decodedTimestamps.add(f.timestamp);
+        } catch (e) { decodeError = e; } finally { decoded++; f.close(); }
+      },
+      error: (e) => { decodeError = e; },
+    });
+    decoder.configure({ codec: CODEC, codedWidth: width, codedHeight: height, optimizeForLatency: false });
+    for (const c of chunks) {
+      while (!decodeError && decoder.decodeQueueSize > 8) await new Promise((r) => setTimeout(r, 1));
+      if (decodeError) break;
+      decoder.decode(new EncodedVideoChunk({ type: c.type, timestamp: c.ts,
+        ...(c.duration == null ? {} : { duration: c.duration }), data: c.data }));
+    }
+    if (!decodeError) await decoder.flush();
+  } catch (e) { decodeError = e; }
+  finally {
+    if (decoder && decoder.state !== "closed") decoder.close();
+    chunks.length = 0;
+  }
+  report.decodedFrames = decoded;
+  report.decodedDistinctVisualIds = visualIds.size;
+  report.decodedDistinctTimestamps = decodedTimestamps.size;
+  report.decodedDisplaySizes = [...displaySizes];
+  report.decodedDimensionsExact = !decodeError && decoded === frames && dimensionsExact;
+  report.decodedCadenceExact = !decodeError && decoded === frames && cadenceExact;
+  report.decodedIdentityExact = !decodeError && decoded === frames && identityExact;
+  if (decodeError) report.reason = "decode failed: " + decodeError.name;
+  if (!report.reason && !report.decoderConfigExact) report.reason = "codec changed during encoding";
+  if (!report.reason && !report.decodedDimensionsExact) report.reason = "decoded display dimensions differ";
+  if (!report.reason && !report.decodedCadenceExact) report.reason = "decoded timestamp order or cadence differs";
+  if (!report.reason && !report.decodedIdentityExact) report.reason = "decoded visual number differs or repeats";
+
+  const nativeProfile = width === 2160 && (height === 3840 || height === 2700) &&
+    fps === 60 && frames >= 600 && frames <= 3600;
+  const exact = nativeProfile && !decodeError && report.decoderConfigExact && report.encodedFrames === frames &&
+    report.dropped === 0 && report.duplicated === 0 && report.cadenceOk &&
+    report.decodedDimensionsExact && report.decodedCadenceExact && report.decodedIdentityExact;
+  report.status = exact ? "VERIFIED" : "INCONCLUSIVE";
+  if (!exact && !report.reason) report.reason = nativeProfile
+    ? "frame count or cadence did not match the native profile" : "not a qualifying native-profile run";
+  return report;
+}
+
+window.runProbe = async function (specs) {
+  const environment = {
+    userAgent: navigator.userAgent, platform: navigator.platform,
+    hardwareConcurrency: navigator.hardwareConcurrency, deviceMemoryGb: navigator.deviceMemory ?? null,
+    secureContext: window.isSecureContext, crossOriginIsolated: window.crossOriginIsolated,
+  };
+  const cases = [];
+  for (const spec of specs) cases.push(await probeCase(spec));
+  window.__probeReport = { environment, cases, networkAttempts: window.__networkAttempts.slice() };
+  return window.__probeReport;
+};
+</script>

@@ -197,6 +197,9 @@ internal fun AppRouteHost(
     val funnelConsentState by funnelTelemetry.consentState.collectAsState()
     val disconnected by OfflineMode.disconnected.collectAsState()
     val selectedDestination = route.destination()
+    val unvisitedTimeline = rememberUnvisitedTimelineReader(readCache, activeTravelDataApi, accountNamespace,
+        selectedDestination == AppDestination.OVERVIEW && route != AppRoute.Trash && route !is AppRoute.TravelStory,
+        googleAuthProvider, googleAccountState)
     val isSettings = route is AppRoute.Settings
     val uiStrings = strings
 
@@ -257,6 +260,8 @@ internal fun AppRouteHost(
                 val isFirstRunOverview = selectedDestination == AppDestination.OVERVIEW &&
                     route == AppRoute.Overview &&
                     io.tripventory.compose.overview.firstAtlasEntryVisible(dashboardState, firstAtlasDismissed)
+                val openRarityFind = rememberOverviewRarityNavigation(accountNamespace, readCache, routeState, mainListState,
+                    !isFirstRunOverview && overviewPrefs.showRarityVaultPreview, rarestFinds, navigate)
                 val safeInsets = WindowInsets.safeDrawing.asPaddingValues()
                 Row(modifier = Modifier.fillMaxSize()) {
                     if (expandedLayout) {
@@ -380,27 +385,9 @@ internal fun AppRouteHost(
                     storyApi = activeStoryApi
                 )
             } else if (inFlightJourney) {
-                val journeyRoute = route as AppRoute.FlightJourney
-                val journeyApi = remember(activeFlightApi, accountNamespace, controller, journeyRoute.flightId) {
-                    activeFlightApi.forJourneyAccount(accountNamespace) {
-                        controller.canReadFlightBriefing(journeyRoute.flightId)
-                    }
-                }
-                val pendingJourneyCorrection = journeyRoute.flightId in briefingMutations ||
-                    hasPendingBriefingCorrection(pendingMutations, journeyRoute.flightId)
-                io.tripventory.compose.flight.journey.LiveFlightJourneyScreen(
-                    flightId = journeyRoute.flightId,
-                    readCache = readCache,
-                    placeCatalogue = placeCatalogue,
-                    api = journeyApi,
-                    briefingBlockedByPendingCorrection = !briefingAccessAllowed || pendingJourneyCorrection,
-                    briefingPendingCorrection = pendingJourneyCorrection,
-                    canReadBriefing = { controller.canReadFlightBriefing(journeyRoute.flightId) },
-                    strings = strings,
-                    airportsByIata = airportsByIata,
-                    onBack = { navigate(AppRoute.FlightDetail(journeyRoute.flightId)) },
-                    modifier = Modifier.fillMaxSize()
-                )
+                FlightJourneyRouteContent(route as AppRoute.FlightJourney, activeFlightApi, accountNamespace,
+                    controller, readCache, placeCatalogue, briefingMutations, pendingMutations,
+                    briefingAccessAllowed, strings, airportsByIata, navigate)
     } else if (isStoryTaskRoute) {
       androidx.compose.foundation.text.selection.SelectionContainer {
         io.tripventory.compose.story.StoryFocusedHost(
@@ -474,7 +461,7 @@ internal fun AppRouteHost(
                                     io.tripventory.compose.wrapped.OverviewWorldmark(
                                         api = activeTravelDataApi, readCache = readCache, accountNamespace = accountNamespace, airportCatalogue = airportCatalogue,
                                         aircraftTypeApi = activeAircraftTypeApi, refreshKey = listOf(state.savedFlights, dashboardState.summary, pendingMutations),
-                                        cataloguePending = airportCatalogueRefreshPending,
+                                        cataloguePending = airportCatalogueRefreshPending, timelineReader = unvisitedTimeline,
                                         hasVisits = (dashboardState.summary?.visitedPlaces ?: 0) > 0,
                                         localRevision = offlineCopyStatus.worldmarkRevision,
                                         showLabel = expandedLayout, worldmark = worldmark,
@@ -578,11 +565,11 @@ internal fun AppRouteHost(
           }
           if (!showFirstAtlasFirst) emitDashboardPanel()
                     if (!isFirstRunOverview && overviewPrefs.showRarityVaultPreview) {
-                        item {
+                        item(OVERVIEW_RARITY_ITEM_KEY) {
                             OverviewRarestFindsBand(
                                 state = rarestFinds, pendingEdits = pendingMutations.isNotEmpty(),
                                 onRetry = { overviewFindReload++ },
-                                onOpen = { id -> navigate(AppRoute.EntityCard(id, overviewRoot = id)) }
+                                onOpen = openRarityFind
                             )
                         }
                     }
@@ -591,6 +578,7 @@ internal fun AppRouteHost(
                         flightHistoryAllowed = briefingAccessAllowed, state.savedFlights, activeTravelDataApi,
                         accountNamespace, googleAuthProvider, googleAccountState,
                         onRetryHistory = { controller.launchLoads(listOf(AppLoad.FLIGHTS)) },
+                        timelineReader = unvisitedTimeline,
                     )
                 }
                 (route as? AppRoute.FlightDetail)?.let { detail ->

@@ -31,6 +31,8 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.key
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -49,6 +51,13 @@ import io.tripventory.shared.api.ManualFlightDto
 import io.tripventory.shared.api.VisitTimelineEntryDto
 import io.tripventory.shared.api.VisitEpisodeDto
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Deferred
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.async
+import kotlinx.coroutines.withContext
+import io.tripventory.shared.offline.PrivateReadRevocations
 import kotlin.coroutines.coroutineContext
 import io.tripventory.shared.domain.parseInstantMillis
 import io.tripventory.shared.domain.SavedFlightOption
@@ -88,6 +97,7 @@ internal fun LazyListScope.unvisitedAirportsItem(
     googleAuthProvider: GoogleAuthProvider?,
     googleAccountState: MutableState<GoogleAccount?>,
     onRetryHistory: () -> Unit,
+    timelineReader: UnvisitedTimelineReader,
 ) {
     item(key = "unvisited-airports") {
         UnvisitedAirportsPanel(
@@ -103,7 +113,121 @@ internal fun LazyListScope.unvisitedAirportsItem(
                 }
             },
             onRetryHistory = onRetryHistory,
+            timelineReader = timelineReader,
         )
+    }
+}
+
+/** A route-owned request survives lazy ranking recomputations, but never a route/account/API change. */
+@Composable
+internal fun rememberUnvisitedTimelineReader(
+    cache: OfflineReadCache, api: TravelDataApi, account: String, active: Boolean,
+    googleAuthProvider: GoogleAuthProvider?, googleAccountState: MutableState<GoogleAccount?>,
+): UnvisitedTimelineReader = key(cache, api, account, active, googleAuthProvider) {
+    val scope = rememberCoroutineScope()
+    remember {
+        UnvisitedTimelineReader(cache, scope) {
+            captureAirportHistoryOwnerFence(account.takeIf { googleAuthProvider != null }) {
+                googleAuthProvider?.currentAccountOrNull()?.takeIf { googleAccountState.value?.subject == it.subject }
+            }
+        }
+    }
+}
+
+/**
+ * The ranking's catalogue, cached history and outbox may all change while its one
+ * timeline read is in flight. They must not cancel that read and start another one
+ * before its authoritative refusal is recorded. Admission is on the UI dispatcher;
+ * the independent request belongs to the surrounding route, not a lazy item.
+ */
+internal class UnvisitedTimelineReader(
+    private val cache: OfflineReadCache,
+    private val scope: CoroutineScope,
+    private val captureOwner: () -> (() -> Boolean) = { { true } },
+) {
+    private var request: Deferred<PrivateHistoryProjection<List<VisitTimelineEntryDto>>?>? = null
+    private var requestRetry: Any? = null
+
+    suspend fun read(
+        stamp: PrivateReadRevocations,
+        scopes: List<String>,
+        retry: Any?,
+        sameOwner: () -> Boolean,
+        connected: () -> Boolean = { !OfflineMode.disconnected.value },
+        fetch: suspend () -> List<VisitTimelineEntryDto>,
+    ): PrivateHistoryProjection<List<VisitTimelineEntryDto>>? =
+        readInternal(stamp, scopes, retry, sameOwner, connected, false, fetch)
+
+    /** Overview consumers share the same route-owned admission; only the explicit ranking action can retry a refusal. */
+    suspend fun readAutomatic(
+        stamp: PrivateReadRevocations,
+        refreshExisting: Boolean = false,
+        connected: () -> Boolean = { !OfflineMode.disconnected.value },
+        fetch: suspend () -> List<VisitTimelineEntryDto>,
+    ): PrivateHistoryProjection<List<VisitTimelineEntryDto>>? =
+        readInternal(stamp, listOf(OfflineReadCache.KEY_VISIT_TIMELINE), null, captureOwner(), connected, refreshExisting, fetch)
+
+    private suspend fun readInternal(
+        stamp: PrivateReadRevocations,
+        scopes: List<String>,
+        retry: Any?,
+        sameOwner: () -> Boolean,
+        connected: () -> Boolean,
+        refreshExisting: Boolean,
+        fetch: suspend () -> List<VisitTimelineEntryDto>,
+    ): PrivateHistoryProjection<List<VisitTimelineEntryDto>>? {
+        val key = OfflineReadCache.KEY_VISIT_TIMELINE
+        fun current() = sameOwner() && scopes.all { stamp.currentFor(cache.privateReadRevocations.value, it) }
+        suspend fun awaitCurrent(read: Deferred<PrivateHistoryProjection<List<VisitTimelineEntryDto>>?>): PrivateHistoryProjection<List<VisitTimelineEntryDto>>? {
+            val result = read.await()
+            coroutineContext.ensureActive()
+            return result.takeIf { current() }
+        }
+        while (true) {
+            coroutineContext.ensureActive()
+            if (!current() || !connected()) return null
+            val previous = request
+            if (previous != null && !previous.isCompleted) {
+                if (retry == null || requestRetry === retry) return awaitCurrent(previous)
+                // An explicit new action waits for the earlier refusal to finish persisting;
+                // it does not supersede that attempt or reuse its rejected response.
+                previous.await()
+                continue
+            }
+            if (retry != null && requestRetry === retry) return null
+            val denied = cache.privateReadDenied(key)
+            if ((denied && retry == null) || scopes.any { it != key && cache.privateReadDenied(it) }) return null
+            if (!denied && !refreshExisting && (cache.load(key, ListSerializer(VisitTimelineEntryDto.serializer())) != null ||
+                    cache.load(OfflineReadCache.KEY_VISITS, ListSerializer(VisitEpisodeDto.serializer())) != null)) return null
+
+            val next = scope.async(start = CoroutineStart.LAZY) {
+                if (!current() || !connected()) return@async null
+                val attempt = cache.beginPrivateRead(key)
+                val result = cancellableRunCatching { fetch() }
+                if (isAuthoritativeDenial(result.exceptionOrNull())) {
+                    // A received definitive refusal is valid for this exact owner/attempt
+                    // even if an unrelated flight projection changed or a waiter disappeared.
+                    withContext(NonCancellable) {
+                        if (sameOwner() && stamp.accountEpoch == cache.privateReadRevocations.value.accountEpoch &&
+                            cache.currentPrivateRead(key, attempt)) {
+                            cache.resolvePrivateRead(key, attempt, false, listOf(key, OfflineReadCache.KEY_VISITS))
+                        }
+                    }
+                    return@async null
+                }
+                coroutineContext.ensureActive()
+                if (!current() || !cache.currentPrivateRead(key, attempt)) return@async null
+                val fresh = result.getOrNull() ?: return@async null
+                val granted = cancellableRunCatching { cache.grantVisitTimeline(attempt, fresh) }.getOrDefault(false)
+                coroutineContext.ensureActive()
+                if (!granted || !current() || !cache.currentPrivateRead(key, attempt)) return@async null
+                PrivateHistoryProjection(cache, stamp, fresh)
+            }
+            requestRetry = retry
+            request = next
+            next.start()
+            return awaitCurrent(next)
+        }
     }
 }
 
@@ -140,10 +264,11 @@ internal fun UnvisitedAirportsPanel(
     historyAccountNamespace: String?,
     currentHistoryAccount: () -> GoogleAccount?,
     onRetryHistory: () -> Unit,
+    timelineReader: UnvisitedTimelineReader,
 ) {
     val revision by catalogue.revision.collectAsState()
     var limit by rememberSaveable(readCache) { mutableStateOf(PREVIEW_SIZE) }
-    var retry by remember(readCache, outbox) { mutableStateOf(0) }
+    var retry by remember(timelineReader) { mutableStateOf<Any?>(null) }
     val scopes = privateAirportHistoryKeys + OfflineReadCache.KEY_FLIGHT_BRIEFING_HISTORY_SCOPE
     val privateFrame = privateHistoryFrame(readCache, scopes)
     val disconnected by OfflineMode.disconnected.collectAsState()
@@ -156,7 +281,6 @@ internal fun UnvisitedAirportsPanel(
     }
     var figuresLoaded by remember(catalogue, readCache, outbox, historyAccountNamespace) { mutableStateOf(false) }
     var hasFigures by remember(catalogue, readCache, outbox, historyAccountNamespace) { mutableStateOf(false) }
-    var recoveredRetry by remember(readCache, historyAccountNamespace) { mutableStateOf(0) }
     val travelRevision = LocalOfflineCopyStatus.current?.worldmarkRevision
     LaunchedEffect(
         catalogue, revision, readCache, outbox, refreshKey, travelRevision, historyAvailability,
@@ -182,7 +306,7 @@ internal fun UnvisitedAirportsPanel(
         }
         val timelineKey = OfflineReadCache.KEY_VISIT_TIMELINE
         val timelineDenied = readCache.privateReadDenied(timelineKey)
-        if (timelineDenied && (disconnected || retry <= recoveredRetry)) {
+        if (timelineDenied && (disconnected || retry == null)) {
             ranking = null
             return@LaunchedEffect
         }
@@ -194,27 +318,18 @@ internal fun UnvisitedAirportsPanel(
         // Explicit Retry may reauthorize the rejected timeline; never publish an old cache or
         // repeatedly retry an authoritative rejection just because its generation changed.
         if (!snapshot.visitsKnown && !disconnected && !OfflineMode.disconnected.value) {
-            val attempt = readCache.beginPrivateRead(timelineKey)
-            val result = cancellableRunCatching { travelDataApi.listVisitTimeline() }
+            val onlineTimeline = timelineReader.read(stamp, scopes, retry, sameOwner) {
+                travelDataApi.listVisitTimeline()
+            }?.visible(readCache, scopes)
             coroutineContext.ensureActive()
-            if (!currentOwner() || !readCache.currentPrivateRead(timelineKey, attempt)) return@LaunchedEffect
-            if (isAuthoritativeDenial(result.exceptionOrNull())) {
+            if (!currentOwner()) return@LaunchedEffect
+            if (readCache.privateReadDenied(timelineKey)) {
                 ranking = null
-                recoveredRetry = retry
-                readCache.resolvePrivateRead(timelineKey, attempt, false, listOf(timelineKey, OfflineReadCache.KEY_VISITS))
                 return@LaunchedEffect
             }
-            val onlineTimeline = result.getOrNull()
-            if (onlineTimeline != null) {
-                val granted = readCache.grantVisitTimeline(attempt, onlineTimeline)
-                coroutineContext.ensureActive()
-                if (!currentOwner() || !readCache.currentPrivateRead(timelineKey, attempt)) return@LaunchedEffect
-                if (timelineDenied) recoveredRetry = retry
-                if (!granted) return@LaunchedEffect
-                snapshot = loadAirportFactSnapshot(readCache, outbox, onlineTimeline, currentSavedFlights)
-            } else if (timelineDenied) {
-                recoveredRetry = retry
-            }
+            // Another waiter may already have populated the cache; never keep the
+            // pre-request unknown snapshot after a joined or freshly completed read.
+            snapshot = loadAirportFactSnapshot(readCache, outbox, onlineTimeline, currentSavedFlights)
         }
         coroutineContext.ensureActive()
         if (!currentOwner()) return@LaunchedEffect
@@ -269,7 +384,7 @@ internal fun UnvisitedAirportsPanel(
             TextButton(onClick = {
                 if (!readCache.privateReadDenied(OfflineReadCache.KEY_VISIT_TIMELINE) || flightGate != UnvisitedHistoryGate.ALLOWED)
                     onRetryHistory()
-                retry++
+                retry = Any()
             }, modifier = Modifier.testTag("unvisited-history-retry")) {
                 Text(strings.text(UiText.STATE_RETRY))
             }
@@ -282,7 +397,7 @@ internal fun UnvisitedAirportsPanel(
         if (!historyKnown) {
             Text(strings.text(UiTextAviation.UV_HISTORY_INCOMPLETE),
                 style = MaterialTheme.typography.bodyMedium, color = colors.onSurfaceVariant)
-            TextButton(onClick = { onRetryHistory(); retry++ }, modifier = Modifier.testTag("unvisited-history-retry")) {
+            TextButton(onClick = { onRetryHistory(); retry = Any() }, modifier = Modifier.testTag("unvisited-history-retry")) {
                 Text(strings.text(UiText.STATE_RETRY))
             }
             return@Column
