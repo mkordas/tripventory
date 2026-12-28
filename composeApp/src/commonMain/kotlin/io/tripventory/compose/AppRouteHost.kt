@@ -205,6 +205,7 @@ internal fun AppRouteHost(
     val isSettings = route is AppRoute.Settings
     val uiStrings = strings
 
+    val storyScope = io.tripventory.compose.story.LocalStoryScope.current
     val activeStoryDraftId = io.tripventory.compose.story.rememberActiveStoryDraftId(
         storyApi = activeStoryApi,
         accountNamespace = accountNamespace,
@@ -520,6 +521,8 @@ internal fun AppRouteHost(
                   dashboardState, strings, controller, navigate, navigateTo,
                   firstAtlasDismissedState, preferences, accountNamespace,
                   storyVoiceCapability.offersVoiceEntry, viewportHeight, funnelTelemetry,
+                  onStartVoiceStory = { if (storyScope?.requestVoiceEntry() != false) navigate(AppRoute.TravelStory(startVoice = true)) },
+                  onStartTextStory = { if (storyScope?.current() != false) navigate(AppRoute.TravelStory()) },
                   needsConsentPrompt = { funnelConsentState.needsOnboardingPrompt },
                   disconnected = disconnected,
               )
@@ -811,7 +814,7 @@ internal fun AppRouteHost(
                         ) { controller.performOfflineSync() }
                     }
           item {
-            io.tripventory.compose.story.SavedJourneysCard(activeStoryApi, { navigate(AppRoute.JourneyDetail(it)) })
+            io.tripventory.compose.story.SavedJourneysCard(activeStoryApi, { if (storyScope?.current() != false) navigate(AppRoute.JourneyDetail(it)) })
           }
                 }
                 (route as? AppRoute.EntityCard)?.let { card ->
@@ -1027,8 +1030,10 @@ internal fun AppRouteHost(
                     api = activeFlightApi,
                     onPasted = { controller.launchLoadsAfterHistoryMutation(reloadsAfterFlightChange()) },
                     onOpenTravelStory = { draftId ->
-                        showQuickCapture = false
-                        navigate(AppRoute.TravelStory(draftId = draftId))
+                        if (storyScope?.current() != false) {
+                            showQuickCapture = false
+                            navigate(AppRoute.TravelStory(draftId = draftId))
+                        }
                     },
                     activeDraftId = activeStoryDraftId
                 )

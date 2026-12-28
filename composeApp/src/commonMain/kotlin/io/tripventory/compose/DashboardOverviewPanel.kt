@@ -46,6 +46,8 @@ internal fun androidx.compose.foundation.lazy.LazyListScope.overviewDashboardIte
     offersVoiceEntry: Boolean,
     viewportHeight: androidx.compose.ui.unit.Dp,
     funnelTelemetry: io.tripventory.shared.telemetry.FunnelTelemetryController,
+    onStartVoiceStory: () -> Unit,
+    onStartTextStory: () -> Unit,
     needsConsentPrompt: () -> Boolean,
     disconnected: Boolean,
 ) {
@@ -63,10 +65,8 @@ internal fun androidx.compose.foundation.lazy.LazyListScope.overviewDashboardIte
                 preferences.putBoolean("tripventory.first_atlas.dismissed.$accountNamespace", true)
                 funnelTelemetry.onOnboardingDismissed()
             },
-            onStartVoiceStory = if (offersVoiceEntry) {
-                { navigate(io.tripventory.shared.domain.AppRoute.TravelStory(startVoice = true)) }
-            } else null,
-            onStartTextStory = { navigate(io.tripventory.shared.domain.AppRoute.TravelStory()) },
+            onStartVoiceStory = if (offersVoiceEntry) onStartVoiceStory else null,
+            onStartTextStory = onStartTextStory,
             viewportHeight = viewportHeight,
             onFirstAtlasPresented = { funnelTelemetry.onOnboardingSourceChooserShown(isFirstRunFlow = true) },
             telemetryConsentSlot = {
