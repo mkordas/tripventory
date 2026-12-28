@@ -32,9 +32,7 @@ class QuickCaptureWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#global-action-dock")).hasCount(0)
         // A disappearing save notice moves the Worldmark into the old capture hit area.
         assertThat(page.getByText("Offline copy not updated. Retry to save a fresh copy.")).hasCount(0)
-        page.locator("#global-header #global-quick-capture").clickCompose(
-            requireWholeBounds = true, minimumStableMillis = 350L,
-        )
+        page.locator("#global-header #global-quick-capture").clickPaintedControl(page.locator("#global-header"))
         assertThat(page.locator("#quick-capture-sheet")).isVisible()
     }
 

@@ -1016,13 +1016,19 @@ abstract class WebE2ESupport {
      * identical painted target frames over at least 350 ms, and re-read the complete geometry
      * after each capture. This runs even when no screenshot publication was requested.
      */
+    protected fun Locator.clickPaintedControl(container: Locator) {
+        val box = requireStablePaintedBounds(verticalInset = 0.0, container = container)
+        check(isEnabled()) { "Compose target is disabled: $this" }
+        page().mouse().click(box.x + box.width / 2.0, box.y + box.height / 2.0)
+    }
+
     protected fun Locator.requireStablePaintedBounds(
         browserBottomInset: Double = 0.0,
         verticalInset: Double = 8.0,
         minimumTargetHeight: Double = 0.0,
         minimumColors: Int = 8,
+        container: Locator = page().locator("#main-scroll-list"),
     ): com.microsoft.playwright.options.BoundingBox {
-        val list = page().locator("#main-scroll-list")
         val deadline = System.nanoTime() + Duration.ofSeconds(30).toNanos()
         var previousFrame: ByteArray? = null
         var previousTarget: com.microsoft.playwright.options.BoundingBox? = null
@@ -1038,7 +1044,7 @@ abstract class WebE2ESupport {
         }
         page().waitForCondition({
             val target = paintBounds(deadline)
-            val pane = list.paintBounds(deadline)
+            val pane = container.paintBounds(deadline)
             val viewport = checkNotNull(page().viewportSize())
             if (target == null || pane == null || target.width <= 0.0 || target.height <= 0.0 ||
                 target.height < minimumTargetHeight || target.x < maxOf(0.0, pane.x) ||
@@ -1050,7 +1056,7 @@ abstract class WebE2ESupport {
             }
             val frame = page().paintFrame(deadline, target)
             val currentTarget = paintBounds(deadline)
-            val currentList = list.paintBounds(deadline)
+            val currentList = container.paintBounds(deadline)
             if (frame == null || currentTarget == null || currentList == null || !same(target, currentTarget) || !same(pane, currentList)) {
                 reset(); return@waitForCondition false
             }

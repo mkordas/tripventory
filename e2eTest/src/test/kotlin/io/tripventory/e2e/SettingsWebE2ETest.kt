@@ -164,7 +164,7 @@ class SettingsWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#settings-detail-account")).isVisible()
         captureEvidence("settings-wide")
 
-        page.locator("#settings-group-privacy").clickCompose()
+        page.locator("#settings-group-privacy").clickPaintedControl(page.locator("#settings-group-list"))
         page.waitForCondition { page.url().endsWith("#/settings/privacy") }
         assertThat(page.locator("#privacy-settings-section")).isVisible()
         val wrappedAction = page.locator("#privacy-create-wrapped-link")
