@@ -265,6 +265,8 @@ internal fun AppRouteHost(
                 val isFirstRunOverview = selectedDestination == AppDestination.OVERVIEW &&
                     route == AppRoute.Overview &&
                     io.tripventory.compose.overview.firstAtlasEntryVisible(dashboardState, firstAtlasDismissed)
+                val rarityNavigation = rememberOverviewRarityNavigation(accountNamespace, readCache, routeState, mainListState,
+                    !isFirstRunOverview && overviewPrefs.showRarityVaultPreview, rarestFinds, navigate)
                 val safeInsets = WindowInsets.safeDrawing.asPaddingValues()
                 Row(modifier = Modifier.fillMaxSize()) {
                     if (expandedLayout) {
@@ -394,7 +396,7 @@ internal fun AppRouteHost(
             val compactTrips = listLayout.compactTrips
             androidx.compose.foundation.text.selection.SelectionContainer { LazyColumn(
                 state = mainListState,
-                modifier = Modifier.widthIn(max = mainContentMaxWidth).fillMaxSize().testTag("main-scroll-list"),
+                modifier = Modifier.widthIn(max = mainContentMaxWidth).fillMaxSize().testTag("main-scroll-list").then(rarityNavigation.listModifier),
                 contentPadding = listLayout.padding,
                 verticalArrangement = Arrangement.spacedBy(listLayout.itemSpacing)
             ) {
@@ -534,11 +536,11 @@ internal fun AppRouteHost(
           }
           if (!showFirstAtlasFirst) emitDashboardPanel()
                     if (!isFirstRunOverview && overviewPrefs.showRarityVaultPreview) {
-                        item {
+                        item(OVERVIEW_RARITY_ITEM_KEY) {
                             OverviewRarestFindsBand(
                                 state = rarestFinds, pendingEdits = pendingMutations.isNotEmpty(),
                                 onRetry = { overviewFindReload++ },
-                                onOpen = { id -> navigate(AppRoute.EntityCard(id, overviewRoot = id)) }
+                                onOpen = rarityNavigation.open
                             )
                         }
                     }

@@ -21,6 +21,7 @@ import io.tripventory.compose.motion.editorial.EditorialPreviewPreparation
 import io.tripventory.compose.motion.scenes.MotionSceneEnvironment
 import io.tripventory.compose.motion.scenes.MotionSceneText
 import io.tripventory.shared.domain.motion.MotionFormat
+import java.io.File
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -102,5 +103,32 @@ class EditorialMotionPreviewTest {
                 assertTrue(endTranscript.contains(attrs.first().credit), "Missing source credit in closing transcript: $endTranscript")
             }
         }
+    }
+
+    @Test
+    fun `imported pack example and v1 editorial preset preview without a loaded fact snapshot`() {
+        val example = File("../docs/api/motion/editorial.motion.json").readText()
+        val ready = assertIs<EditorialPreviewPreparation.Ready>(
+            EditorialMotionPreviewBuilder.prepare(example, snapshot = null, env),
+        )
+        assertTrue(ready.preparation.renderer.totalFrames >= 600, "Pack example must keep its authored duration")
+        val renderer = ready.preparation.renderer
+        assertTrue(renderer.needsWorldMap)
+        kotlinx.coroutines.runBlocking { io.tripventory.compose.map.WorldMapData.ensureLoaded() }
+        val first = renderFrame(renderer, 0)
+        val middle = renderFrame(renderer, renderer.totalFrames / 2)
+        assertTrue(first.toSet().size > 4, "The map must be visible even before the first route starts")
+        assertTrue(!middle.contentEquals(first), "Seeking must reveal the ranked routes and labels")
+        val v1 = """
+            {"schemaVersion":1,"purpose":"EDITORIAL_PUBLIC","format":"STORY_9_16","locale":"en",
+            "theme":"TRIPVENTORY","fps":30,"seed":1,"context":{"kind":"EDITORIAL_TOPIC","ref":"benelux"},
+            "privacy":{"preset":"AGGREGATE","showNames":false,"showDates":false,"showIdentifiers":false},
+            "scenes":[{"type":"HOOK","id":"a","frames":300,"headlineKey":"motion.travel.demo.hook"},
+            {"type":"END_CARD","id":"b","frames":300,"headlineKey":"motion.travel.demo.end"}]}
+        """.trimIndent()
+        val legacy = assertIs<EditorialPreviewPreparation.LegacyReady>(
+            EditorialMotionPreviewBuilder.prepare(v1, snapshot = null, env),
+        )
+        assertTrue(legacy.timeline.totalFrames >= 600)
     }
 }
