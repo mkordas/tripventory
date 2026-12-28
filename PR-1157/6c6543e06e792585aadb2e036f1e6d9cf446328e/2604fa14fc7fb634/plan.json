@@ -1,7 +1,7 @@
 {
   "pr": 1157,
-  "head": "2c04f268336753207328062bb98490e0c6748759",
-  "revision": "2c04f268336753207328062bb98490e0c6748759",
+  "head": "6c6543e06e792585aadb2e036f1e6d9cf446328e",
+  "revision": "6c6543e06e792585aadb2e036f1e6d9cf446328e",
   "spec": "airport-directory-empty-phone, rarest-airport-summary-phone, manual-flight-route-wide, manual-flight-day-phone",
   "views": [
     "airport-directory-empty-phone",
@@ -16,17 +16,5 @@
     "manual-flight-route-wide": "desktop",
     "manual-flight-day-phone": "mobile"
   },
-  "merge": {
-    "revision": "e695d98c0ccca145efd88251a5516f8b7312cb4d",
-    "base": "d894c6dfb6fbd7fa21b8fcc1c6ae8884e051cf0b",
-    "run": 52320160521,
-    "attempt": 1,
-    "job": 161816778035,
-    "artifacts": {
-      "web-e2e-wasm-dist": 18064096407,
-      "web-e2e-revision": 18063187474,
-      "web-e2e-backend-jar": 18062658376
-    }
-  },
-  "key": "80f70f964310eca2"
+  "key": "2604fa14fc7fb634"
 }
