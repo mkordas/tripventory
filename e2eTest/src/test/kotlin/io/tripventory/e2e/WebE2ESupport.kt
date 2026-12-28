@@ -1069,23 +1069,6 @@ abstract class WebE2ESupport {
         return checkNotNull(result)
     }
 
-    /** One physical gutter scroll must change both painted pixels and this target's position. */
-    protected fun Locator.advancePaintedList(delta: Double) {
-        val list = page().locator("#main-scroll-list")
-        val deadline = System.nanoTime() + Duration.ofSeconds(15).toNanos()
-        val pane = checkNotNull(list.paintBounds(deadline))
-        val before = checkNotNull(paintBounds(deadline))
-        val frame = checkNotNull(page().paintFrame(deadline))
-        page().mouse().move(pane.x + 12.0, pane.y + pane.height / 2.0)
-        val towardCenter = if (before.y + before.height / 2.0 >= pane.y + pane.height / 2.0) delta else -delta
-        page().mouse().wheel(0.0, towardCenter)
-        page().waitForCondition({
-            val moved = paintBounds(deadline)
-            if (moved == null || kotlin.math.abs(moved.y - before.y) < 1.0) return@waitForCondition false
-            val painted = page().paintFrame(deadline) ?: return@waitForCondition false
-            System.nanoTime() < deadline && !frame.contentEquals(painted)
-        }, Page.WaitForConditionOptions().setTimeout(checkNotNull(remainingPaintRpcMillis(deadline, 15_000.0))))
-    }
 
     protected fun captureEvidence(view: String, stable: Boolean = false) {
         if (!evidenceRequested(view)) return
