@@ -2,7 +2,6 @@ package io.tripventory.e2e
 
 import com.google.gson.JsonArray
 import com.google.gson.JsonObject
-import com.google.gson.JsonParser
 import com.microsoft.playwright.Page
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -113,19 +112,23 @@ class OverviewAtlasZoomWebE2ETest : WebE2ESupport() {
         assertTrue(page.url().contains("#/country/FLK"))
     }
 
-    @Test
-    @Tag("smoke")
-    fun `desktop country card reveals verified facts and opens the same country profile`() = withFailureArtifact {
-        // Country-card navigation does not require an empty first-run account.
+    private fun openPopulatedAtlas() {
+        // Both desktop interactions require a real populated dashboard, not onboarding or
+        // the separate Worldmark semantics node (which can be absent while the icon is painted).
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
         val summary = page.waitForResponse({ response ->
             response.request().method() == "GET" && response.url().substringBefore('?').endsWith("/api/v1/dashboard/summary")
-        }) {
-            page.navigate("$webBaseUrl/#/overview")
-        }
-        check(summary.ok()) { "Expected the real populated dashboard before opening the atlas country card" }
-        check(JsonParser.parseString(summary.text()).asJsonObject.get("totalFlights").asInt == 1)
-        page.locator("#overview-worldmark").waitFor()
+        }) { page.navigate("$webBaseUrl/#/overview") }
+        assertTrue(summary.ok(), "Expected live dashboard summary")
+        assertTrue(com.google.gson.JsonParser.parseString(summary.text()).asJsonObject.get("totalFlights").asInt == 1,
+            "The live dashboard must contain the seeded flight")
+        assertThat(page.locator("#overview-stats-flights")).hasText(java.util.regex.Pattern.compile("^1\\s*Flights flown$"))
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `desktop country card reveals verified facts and opens the same country profile`() = withFailureArtifact {
+        openPopulatedAtlas()
         val atlas = page.locator("#country-map-canvas")
         val panel = page.locator("#atlas-country")
         atlas.scrollComposeIntoView(bottomInset = 20.0)
@@ -171,10 +174,7 @@ class OverviewAtlasZoomWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     fun `Overview atlas visibly zooms rather than scrolling the page`() = withFailureArtifact {
-        seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
-        page.navigate("$webBaseUrl/#/overview")
-        // The seeded flight supplies a Worldmark. Require the populated header before input.
-        page.locator("#overview-worldmark").waitFor()
+        openPopulatedAtlas()
         val map = page.locator("#country-map-canvas")
         map.scrollComposeIntoView(bottomInset = 20.0)
         val bounds = checkNotNull(map.boundingBox())
