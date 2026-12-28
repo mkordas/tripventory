@@ -263,12 +263,19 @@ class EditorialMotionWebE2ETest : WebE2ESupport() {
                 }
                 error("Could not reach authoring control: $tag")
             }
-            fun clickAuthoring(tag: String) {
+            fun clickAuthoring(tag: String, afterReveal: (() -> Unit)? = null) {
                 val control = page.locator("#$tag")
                 assertThat(control).isEnabled()
                 val t = revealAuthoring(tag)
+                afterReveal?.invoke()
                 assertThat(control).isEnabled()
-                page.mouse().click(t.x + t.width / 2, t.y + t.height / 2)
+                val current = if (afterReveal == null) t else requireNotNull(control.boundingBox()).also { now ->
+                    // The extra state witness must not silently relocate the physical target.
+                    assertTrue(kotlin.math.abs(t.x - now.x) < 1 && kotlin.math.abs(t.y - now.y) < 1 &&
+                        kotlin.math.abs(t.width - now.width) < 1 && kotlin.math.abs(t.height - now.height) < 1,
+                        "Authoring target moved after framing: $tag")
+                }
+                page.mouse().click(current.x + current.width / 2, current.y + current.height / 2)
             }
 
             fun assertStoryboardWorkspace(reopened: Boolean) {
@@ -389,10 +396,28 @@ class EditorialMotionWebE2ETest : WebE2ESupport() {
             val daocheng = "f22222222222222222222"
             val elAlto = "f33333333333333333333"
             checkStory(originalScript, 1, daocheng, elAlto, 240, 240)
+            val scene0 = page.locator("#editorial-scene-0")
+            val scene1 = page.locator("#editorial-scene-1")
+            val earlier = page.locator("#editorial-earlier")
+            val later = page.locator("#editorial-later")
+            val counter = page.locator("#motion-counter")
+            assertThat(scene0).containsText("Daocheng Yading")
             clickAuthoring("editorial-scene-0")
+            assertThat(earlier).isDisabled()
+            assertThat(later).isEnabled()
             clickAuthoring("editorial-later")
+            assertThat(scene0).containsText("El Alto")
+            assertThat(scene1).containsText("Daocheng Yading")
+            assertThat(earlier).isEnabled()
+            assertThat(later).isDisabled()
             clickAuthoring("editorial-duration-6")
-            clickAuthoring("editorial-save")
+            assertThat(scene1).containsText("6 s")
+            assertThat(counter).containsText("/ 0:16")
+            // A real edited composition must survive moving the authoring pane
+            // to Save. Never infer draft state from an offscreen enabled node alone.
+            clickAuthoring("editorial-save") {
+                assertThat(counter).containsText("/ 0:16")
+            }
             assertThat(page.locator("#editorial-revision-status")).containsText("Unapproved")
             assertThat(page.locator("#editorial-revision-status")).containsText("v2")
             assertEquals(listOf(1), revisionBarriers)
