@@ -6,6 +6,7 @@ import io.tripventory.shared.api.SessionDeliveryMode
 import io.tripventory.shared.auth.SessionTokenRules
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlin.time.Clock
@@ -58,6 +59,9 @@ class FirstPartySessionAuthProvider(
 ) : GoogleAuthProvider {
     private val mutex = Mutex()
     private var account: GoogleAccount? = null
+    private var loginSessionId: String? = null
+    private val _loginGeneration = MutableStateFlow<GoogleLoginGeneration?>(null)
+    override val loginGeneration = _loginGeneration.asStateFlow()
     private var accessToken: String? = null
     private var accessTokenExpiresAtMillis: Long? = null
     private val onSessionExpired = MutableStateFlow<(suspend () -> Unit)?>(null)
@@ -116,7 +120,7 @@ class FirstPartySessionAuthProvider(
                 clientPlatform = clientPlatform,
                 deliveryMode = deliveryMode
             )
-            applySession(exchanged)
+            applySession(exchanged, newLogin = true)
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (_: Exception) {
@@ -132,7 +136,7 @@ class FirstPartySessionAuthProvider(
             clientPlatform = clientPlatform,
             deliveryMode = deliveryMode
         )
-        return mutex.withLock { applySession(exchanged) }
+        return mutex.withLock { applySession(exchanged, newLogin = true) }
     }
 
     override suspend fun accessTokenOrNull(): String? {
@@ -227,12 +231,15 @@ class FirstPartySessionAuthProvider(
         }
     }
 
-    private fun applySession(session: AuthSessionResponseDto): GoogleAccount {
+    private fun applySession(session: AuthSessionResponseDto, newLogin: Boolean = false): GoogleAccount {
         val signedIn = GoogleAccount(
             subject = session.account.subject,
             displayName = session.account.displayName,
             email = session.account.email
         )
+        val previous = _loginGeneration.value
+        val replaceLogin = newLogin || previous?.subject != signedIn.subject || loginSessionId != session.sessionId
+        if (replaceLogin) _loginGeneration.value = null
         accessToken = session.accessToken
         accessTokenExpiresAtMillis = SessionTokenRules.parseIsoUtcEpochMillis(session.accessTokenExpiresAt)
         account = signedIn
@@ -241,10 +248,14 @@ class FirstPartySessionAuthProvider(
                 ?: error("Session response omitted refresh token in BODY delivery mode")
             refreshTokenStore.write(rotatedRefresh)
         }
+        loginSessionId = session.sessionId
+        if (replaceLogin) _loginGeneration.value = GoogleLoginGeneration(signedIn.subject)
         return signedIn
     }
 
     private fun clearLocalSession(clearStoredRefreshToken: Boolean) {
+        _loginGeneration.value = null
+        loginSessionId = null
         accessToken = null
         accessTokenExpiresAtMillis = null
         account = null
