@@ -476,6 +476,7 @@ class AppSessionControllerTest {
 
     @Test
     fun `current authoritative flight history appears after a stalled ordinary storage receipt`() = runTest {
+        var activeReceipts = 0
         val receiptStarted = CompletableDeferred<Unit>()
         val held = CompletableDeferred<Boolean>()
         val storage = object : OfflineCacheStorage by MapStorage() {
@@ -483,7 +484,8 @@ class AppSessionControllerTest {
                 assertTrue(keys.all { it.startsWith("tripventory.store.cache.acct-a.flights_date_only.") })
                 assertTrue(keys.any { it.endsWith(".manifest") } && keys.any { it.endsWith(".c0") })
                 receiptStarted.complete(Unit)
-                return held.await()
+                activeReceipts++
+                return try { held.await() } finally { activeReceipts-- }
             }
         }
         val events = mutableListOf<LocalWriteResult>()
@@ -515,10 +517,14 @@ class AppSessionControllerTest {
         advanceTimeBy(2_000)
         runCurrent()
         assertTrue(refresh.isCompleted)
+        advanceTimeBy(16_000)
+        runCurrent()
+        assertEquals(1, activeReceipts, "Only the latest generation may remain under observation")
         assertEquals(listOf<LocalWriteResult>(LocalWriteResult.Failed("generation-unconfirmed")), events)
         held.complete(true)
         runCurrent()
         assertEquals(listOf<LocalWriteResult>(LocalWriteResult.Failed("generation-unconfirmed"), LocalWriteResult.Stored), events)
+        assertEquals(0, activeReceipts)
         s.controller.close()
     }
 

@@ -249,6 +249,11 @@ class OfflineReadCacheTest {
             val receipt = async { checkNotNull(late).invoke() }
             runCurrent()
             if (retire) cache.beginPrivateRead(key)
+            // A busy event loop can delay IndexedDB past the old late timer.
+            advanceTimeBy(16_000)
+            runCurrent()
+            assertFalse(receipt.isCompleted)
+            assertEquals(listOf<LocalWriteResult>(LocalWriteResult.Failed("generation-unconfirmed")), events)
             storage.gate.complete(true)
             receipt.await()
             if (retire) assertEquals(1, events.size)

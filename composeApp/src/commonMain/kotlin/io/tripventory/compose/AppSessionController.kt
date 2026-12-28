@@ -80,6 +80,7 @@ internal class AppSessionController(
     private var timedHistoryKnown = cachedFlightsOrNull() != null
     private var dateOnlyHistoryKnown = cachedDateOnlyFlightsOrNull() != null
     private val historyLoadMutex = Mutex()
+    private var lateDateReceipt: Job? = null
     private val _flightHistoryAvailability = MutableStateFlow(cachedHistoryAvailability())
     private val _briefingAccessAllowed = MutableStateFlow(false)
     private var briefingHistoryResolved = false
@@ -188,6 +189,7 @@ internal class AppSessionController(
         val reads = ownedSessionJobs.value
         ownedSessionJobs.value = emptySet()
         reads.forEach { it.cancel() }
+        lateDateReceipt = null
         originSearchJob?.cancel()
         destinationSearchJob?.cancel()
         flightSearchJob?.cancel()
@@ -420,6 +422,9 @@ internal class AppSessionController(
         kotlinx.coroutines.currentCoroutineContext().ensureActive()
         if (!sessionActive(session)) return@withLock
         if (!readCache.currentPrivateRead(timedKey, timedAttempt)) return@withLock
+        // Retire the previous generation before opening a new date-only attempt.
+        lateDateReceipt?.cancel()
+        lateDateReceipt = null
         val dateAttempt = readCache.beginPrivateRead(dateKey)
         val dates = cancellableRunCatching { flightApi.myDateOnlyFlights() }
         val dateRecovery = readCache.privateReadDenied(dateKey) || readCache.privateReadDenied(FLIGHT_BRIEFING_HISTORY_SCOPE)
@@ -452,7 +457,7 @@ internal class AppSessionController(
         }
         dates.getOrNull()?.let { flights ->
             if (!dateRecovery) readCache.saveDateOnlyHistory(flights) { confirm ->
-                if (sessionActive(session)) launchForSession(cancelOnClose = true) {
+                if (sessionActive(session)) lateDateReceipt = launchForSession(cancelOnClose = true) {
                     if (sessionActive(session)) confirm()
                 }
             }

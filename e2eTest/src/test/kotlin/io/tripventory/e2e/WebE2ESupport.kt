@@ -540,17 +540,89 @@ abstract class WebE2ESupport {
     /** A reset account lands on the real first-atlas entry. Skip using its actual control,
      * then wait for the standard Overview; never inject preferences or hidden navigation.
      */
-    protected fun dismissFirstAtlasForEmptyAccount() {
-        // This helper dismisses the welcome, it does not exercise Import. Its
-        // sibling import tile may be painted without a matching semantic node.
-        // The dedicated first-atlas tests still require both actual controls.
-        val skip = page.locator("#first-atlas-skip")
-        skip.waitFor()
-        skip.clickCompose(requireWholeBounds = true, minimumStableMillis = 350L)
-        skip.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
-        page.locator("#first-atlas-import").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
-        page.locator("#overview-stats").waitFor()
+    protected fun dismissFirstAtlasForEmptyAccount() = dismissFirstAtlasIfShown(requireChooser = true)
+
+    /** Non-onboarding tests require a real ready Overview, with a physical skip only if the chooser is shown. */
+    protected fun dismissFirstAtlasIfShown(requireChooser: Boolean = false) {
+        // The real chooser may already be painted while a standalone Playwright
+        // selector is unable to resolve the Compose shadow mirror. Observe the
+        // same real semantic nodes atomically; never inject a dismissal.
+        data class Bounds(val x: Double, val y: Double, val width: Double, val height: Double)
+        data class State(val skip: Bounds?, val ready: Boolean)
+        fun sample(): State? {
+            val result = page.evaluate(
+                """
+                () => {
+                    const app = document.getElementById('tripventory-app');
+                    const hosts = Array.from(app?.querySelectorAll('compose-component') ?? []);
+                    const roots = [...new Set([app, ...hosts.map(h =>
+                        h.shadowRoot ?? h.firstElementChild?.shadowRoot)].filter(Boolean))];
+                    const find = id => roots.flatMap(root => Array.from(root.querySelectorAll('#' + id)));
+                    const box = node => {
+                        if (!node?.isConnected || !node.getClientRects().length ||
+                            getComputedStyle(node).visibility !== 'visible') return null;
+                        const r = node.getBoundingClientRect();
+                        return r.width > 0 && r.height > 0 && [r.x,r.y,r.width,r.height].every(Number.isFinite)
+                            ? [r.x,r.y,r.width,r.height] : null;
+                    };
+                    const skip = find('first-atlas-skip');
+                    const target = skip.length === 1 ? box(skip[0]) : null;
+                    const enabled = skip.length === 1 && skip[0].getAttribute('role') === 'button' &&
+                        !skip[0].matches(':disabled,[aria-disabled="true"]');
+                    const inside = target && target[0] >= 0 && target[1] >= 0 &&
+                        target[0] + target[2] <= innerWidth && target[1] + target[3] <= innerHeight;
+                    const overview = find('overview-stats');
+                    const ready = overview.length === 1 && !!box(overview[0]) &&
+                        !document.getElementById('tripventory-startup') &&
+                        skip.length === 0 && find('first-atlas-entry').length === 0 &&
+                        find('first-atlas-import').length === 0 && (location.hash === '#/overview' || location.hash === '');
+                    return {skip: enabled && inside ? target : null, ready};
+                }
+                """.trimIndent(),
+            ) as? Map<*, *> ?: return null
+            val v = result["skip"] as? List<*>
+            val bounds = v?.takeIf { it.size == 4 }?.map { (it as Number).toDouble() }
+                ?.let { Bounds(it[0], it[1], it[2], it[3]) }
+            return State(bounds, result["ready"] == true)
+        }
+        fun same(a: Bounds?, b: Bounds) = a != null &&
+            kotlin.math.abs(a.x - b.x) < 1 && kotlin.math.abs(a.y - b.y) < 1 &&
+            kotlin.math.abs(a.width - b.width) < 1 && kotlin.math.abs(a.height - b.height) < 1
+        val deadline = System.nanoTime() + Duration.ofSeconds(30).toNanos()
+        var anchor: Bounds? = null
+        var stableSince = 0L
+        var stableSamples = 0
+        var clicked = false
+        var readySince = 0L
+        page.waitForCondition({
+            if (System.nanoTime() >= deadline) return@waitForCondition false
+            val state = sample() ?: return@waitForCondition false
+            val target = state.skip
+            if (target != null && !clicked) {
+                readySince = 0L
+                if (!same(anchor, target)) {
+                    anchor = target
+                    stableSince = System.nanoTime()
+                    stableSamples = 0
+                } else stableSamples++
+                if (stableSamples >= 2 && System.nanoTime() - stableSince >= 350_000_000L &&
+                    System.nanoTime() < deadline) {
+                    page.mouse().click(target.x + target.width / 2, target.y + target.height / 2)
+                    clicked = true
+                }
+                return@waitForCondition false
+            }
+            anchor = null
+            stableSamples = 0
+            if (!state.ready || (requireChooser && !clicked)) {
+                readySince = 0L
+                return@waitForCondition false
+            }
+            if (readySince == 0L) readySince = System.nanoTime()
+            System.nanoTime() - readySince >= 350_000_000L && System.nanoTime() < deadline
+        }, Page.WaitForConditionOptions().setTimeout(30_000.0))
     }
+
 
     /**
      * Clicks a transient Compose suggestion or dropdown option and waits for it to disappear from
@@ -1049,8 +1121,11 @@ abstract class WebE2ESupport {
         val deadline = System.nanoTime() + Duration.ofSeconds(30).toNanos()
         // The storage receipt banner appears asynchronously and shifts the content by
         // a full row. An extra match invalidates the entire sample until it clears.
-        val transientNotice = page().getByText(java.util.regex.Pattern.compile(
-            "Offline copy not updated|Kopia offline nie została zaktualizowana"))
+        // Search the banner message only. Repeated full-page text scans can monopolize
+        // the browser thread while the IndexedDB completion callbacks are pending.
+        val transientNotice = page().locator("#error-banner-message").filter(
+            Locator.FilterOptions().setHasText(java.util.regex.Pattern.compile(
+                "Offline copy not updated|Kopia offline nie została zaktualizowana")))
         val pair = this.or(page().locator("#$containerId")).or(transientNotice)
         var previousFrame: ByteArray? = null
         var previousTarget: PaintBounds? = null

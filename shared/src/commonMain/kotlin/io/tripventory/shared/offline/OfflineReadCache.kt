@@ -831,7 +831,9 @@ class OfflineReadCache(
         // until the very same manifest and chunks are durable, without retrying a write.
         if (confirmed == null && manifest != null) scheduleLateReceipt?.invoke {
             fun sameCopy() = current() && currentManifest() == manifest
-            if (sameCopy() && withTimeoutOrNull(15_000L) { copy.confirmsGeneration(expected) } == true) {
+            // The controller owns exactly one late observation until replacement or logout.
+            // A second timer can strand a warning even after the exact commit succeeds.
+            if (sameCopy() && copy.confirmsGeneration(expected)) {
                 currentCoroutineContext().ensureActive()
                 if (sameCopy()) onSave?.invoke(key, LocalWriteResult.Stored)
             }
