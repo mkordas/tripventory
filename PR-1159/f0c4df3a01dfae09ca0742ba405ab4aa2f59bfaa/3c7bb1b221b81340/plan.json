@@ -1,0 +1,18 @@
+{
+  "pr": 1159,
+  "head": "f0c4df3a01dfae09ca0742ba405ab4aa2f59bfaa",
+  "revision": "f0c4df3a01dfae09ca0742ba405ab4aa2f59bfaa",
+  "spec": "travel-story-recording-phone, travel-story-recording-unavailable-phone, travel-story-transcript-phone",
+  "views": [
+    "travel-story-recording-phone",
+    "travel-story-recording-unavailable-phone",
+    "travel-story-transcript-phone"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "travel-story-recording-phone": "mobile",
+    "travel-story-recording-unavailable-phone": "mobile",
+    "travel-story-transcript-phone": "mobile"
+  },
+  "key": "3c7bb1b221b81340"
+}
