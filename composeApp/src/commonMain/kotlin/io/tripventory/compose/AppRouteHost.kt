@@ -5,8 +5,6 @@ import io.tripventory.compose.common.UserFacingError
 import io.tripventory.compose.explore.lens.rememberTripSourcesValue
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.material3.NavigationRailItem
-import androidx.compose.material3.NavigationRail
 import androidx.compose.material3.NavigationBarItem
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -272,40 +270,7 @@ internal fun AppRouteHost(
                 val safeInsets = WindowInsets.safeDrawing.asPaddingValues()
                 Row(modifier = Modifier.fillMaxSize()) {
                     if (expandedLayout) {
-                        NavigationRail(
-                            modifier = Modifier.width(railWidth),
-                            containerColor = MaterialTheme.colorScheme.surface,
-                            header = {
-                                Text(
-                                    "T",
-                                    modifier = Modifier.padding(vertical = 18.dp),
-                                    color = MaterialTheme.colorScheme.primary,
-                                    style = MaterialTheme.typography.headlineMedium,
-                                    fontWeight = FontWeight.Black
-                                )
-                            }
-                        ) {
-                            AppDestination.entries.forEach { destination ->
-                                NavigationRailItem(
-                                    selected = !isSettings && selectedDestination == destination,
-                                    onClick = { navigateTo(destination) },
-                                    icon = { AppDestinationIcon(destination) },
-                                    // Ellipsize long labels within the rail.
-                                    label = { Text(strings.text(destination.labelKey), style = MaterialTheme.typography.labelSmall, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis) },
-                                    alwaysShowLabel = true,
-                                    modifier = Modifier.testTag("navigation-${destination.name.lowercase()}")
-                                )
-                            }
-                            Spacer(Modifier.weight(1f))
-                            NavigationRailItem(
-                                selected = isSettings,
-                                onClick = { if (!isSettings) navigate(AppRoute.Settings()) },
-                                icon = { Icon(Icons.Filled.Settings, contentDescription = strings.text(UiText.SETTINGS_TITLE)) },
-                                label = { Text(strings.text(UiText.SETTINGS_TITLE)) },
-                                alwaysShowLabel = true,
-                                modifier = Modifier.testTag("navigation-options")
-                            )
-                        }
+                        AppNavigationRail(railWidth, selectedDestination, isSettings, strings, navigateTo, navigate)
                     }
                     Column(modifier = Modifier.weight(1f).fillMaxSize()) {
                         OfflineModeNotice()
