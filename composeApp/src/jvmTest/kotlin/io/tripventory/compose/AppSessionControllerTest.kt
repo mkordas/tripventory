@@ -474,6 +474,39 @@ class AppSessionControllerTest {
     }
 
     @Test
+    fun `current authoritative flight history appears after a stalled ordinary storage receipt`() = runTest {
+        val receiptStarted = CompletableDeferred<Unit>()
+        val held = CompletableDeferred<Boolean>()
+        val storage = object : OfflineCacheStorage by MapStorage() {
+            override suspend fun awaitPersistenceFor(keys: Set<String>): Boolean {
+                assertTrue(keys.all { it.startsWith("tripventory.store.cache.acct-a.flights_date_only.") })
+                assertTrue(keys.any { it.endsWith(".manifest") } && keys.any { it.endsWith(".c0") })
+                receiptStarted.complete(Unit)
+                return held.await()
+            }
+        }
+        val s = setup(storage = storage)
+        s.api.flights = listOf(flight("timed"))
+        s.api.dateOnlyFlights = listOf(DateOnlyFlightDto(
+            id = "date", flightNumber = null, originIata = "KRK", destinationIata = "FRA",
+            departureDate = "2020-05-01", arrivalDate = "2020-05-01"
+        ))
+        val loading = launch { s.controller.loadMyFlights() }
+        receiptStarted.await()
+        assertFalse(s.controller.flightHistoryAvailability.value.hasKnownTotal)
+        advanceTimeBy(1_999)
+        runCurrent()
+        assertFalse(loading.isCompleted)
+        advanceTimeBy(1)
+        runCurrent()
+        assertTrue(loading.isCompleted)
+        assertFalse(held.isCompleted, "Authoritative online rows are not proof that the held disk write completed")
+        assertEquals(FlightHistoryAvailability.READY, s.controller.flightHistoryAvailability.value)
+        assertEquals(setOf("timed", "date"), s.controller.state.value.savedFlights.map { it.id }.toSet())
+        s.controller.close()
+    }
+
+    @Test
     fun `definitively denied flight history stays hidden through offline restart until fresh authorization`() = runTest {
         val storage = MapStorage()
         val cache = OfflineReadCache(storage, "acct-a")

@@ -1,0 +1,153 @@
+package io.tripventory.compose.wrapped
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.ImageComposeScene
+import androidx.compose.ui.InternalComposeUiApi
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.text.TextLayoutResult
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
+import io.tripventory.compose.LocalUiStrings
+import io.tripventory.compose.TravelDataApi
+import io.tripventory.compose.TripventoryTheme
+import io.tripventory.compose.UiLanguages
+import io.tripventory.compose.UiStrings
+import io.tripventory.compose.wrapped.film.TravelFilmFixture
+import io.tripventory.shared.domain.wrapped.TravelFilmHistory
+import io.tripventory.shared.domain.wrapped.WrappedAirport
+import io.tripventory.shared.domain.wrapped.WrappedCountry
+import io.tripventory.shared.domain.wrapped.WrappedFlight
+import io.tripventory.shared.domain.wrapped.WrappedInput
+import io.tripventory.shared.domain.wrapped.WrappedMotionCoverage
+import io.tripventory.shared.domain.wrapped.WrappedReadCoverage
+import org.jetbrains.skia.EncodedImageFormat
+import java.io.File
+import java.lang.reflect.Proxy
+import io.tripventory.compose.motion.LocalMotionAppInForeground
+import androidx.compose.ui.platform.registerSkikoComposeImplementation
+import androidx.compose.ui.platform.clearSkikoComposeImplementation
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+/** The whole Studio at the widths and text sizes that the repository requires, with synthetic journeys. */
+@OptIn(ExperimentalComposeUiApi::class, InternalComposeUiApi::class)
+class WrappedStudioLayoutTest {
+    @BeforeTest fun start() = registerSkikoComposeImplementation()
+    @AfterTest fun stop() = clearSkikoComposeImplementation()
+
+    private val input = WrappedInput(
+        flights = List(6) { WrappedFlight(2026, it + 1, "KRK", "FRA", "LH1363", airline = "Lufthansa", aircraftType = "A320", distanceKm = 800.0) },
+        airports = listOf(WrappedAirport("KRK", "Kraków"), WrappedAirport("FRA", "Frankfurt")),
+        countries = listOf(WrappedCountry("Poland"), WrappedCountry("Germany")), countriesVisited = 2,
+        motionCoverage = WrappedMotionCoverage(timedFlights = WrappedReadCoverage.CACHED), videoFlightCountsByYear = mapOf(2026 to 6L), travelFilms = TravelFilmHistory(mapOf(2026 to TravelFilmFixture.year)),
+    )
+
+    private class Studio(val scene: ImageComposeScene, val width: Int) {
+        private var time = 0L
+        fun nodes(): List<SemanticsNode> {
+            fun SemanticsNode.all(): List<SemanticsNode> = listOf(this) + children.flatMap { it.all() }
+            return scene.semanticsOwners.flatMap { it.unmergedRootSemanticsNode.all() }
+        }
+        fun find(tag: String) = nodes().firstOrNull { it.config.getOrNull(SemanticsProperties.TestTag) == tag }
+        fun frames(n: Int) = repeat(n) { time += 16_666_667; scene.render(time).close(); Thread.sleep(2) }
+        fun until(tag: String): SemanticsNode {
+            repeat(400) { find(tag)?.let { return it }; frames(1); Thread.sleep(10) }
+            save("missing-$tag")
+            error("$tag never appeared among ${nodes().mapNotNull { it.config.getOrNull(SemanticsProperties.TestTag) }}")
+        }
+        fun click(tag: String) { assertNotNull(until(tag).config.getOrNull(SemanticsActions.OnClick), tag).action!!.invoke(); frames(4) }
+        fun top(tag: String) = until(tag).boundsInRoot.top
+        fun save(name: String) {
+            val dir = System.getenv("TRIPVENTORY_FILM_STILLS")?.takeIf { it.isNotBlank() }?.let(::File) ?: return
+            dir.mkdirs()
+            scene.render(time).use { image -> File(dir, "studio-$name.png").writeBytes(checkNotNull(image.encodeToData(EncodedImageFormat.PNG)).bytes) }
+        }
+        /** Nothing leaves the screen and no text is cut. */
+        fun assertFits(name: String) {
+            for (node in nodes()) {
+                val layouts = mutableListOf<TextLayoutResult>()
+                node.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(layouts)
+                for (layout in layouts) assertTrue(!layout.didOverflowHeight && (0 until layout.lineCount).none { layout.getLineRight(it) - layout.getLineLeft(it) > layout.size.width + 1 },
+                    "$name: ${layout.layoutInput.text}")
+                assertTrue(node.boundsInRoot.right <= width + 0.5f, "$name: ${node.config} leaves the screen")
+            }
+        }
+    }
+
+    private fun studio(width: Int, height: Int, scale: Float = 1f, locale: String = "pl", owner: Boolean = false, check: Studio.() -> Unit) {
+        val api = Proxy.newProxyInstance(javaClass.classLoader, arrayOf(TravelDataApi::class.java)) { self, method, arguments ->
+            when (method.name) {
+                "editorialMotionAccess" -> owner
+                "equals" -> self === arguments[0]
+                "hashCode" -> System.identityHashCode(self)
+                else -> throw UnsupportedOperationException(method.name)
+            }
+        } as TravelDataApi
+        val density = Density(1f, scale)
+        val scene = ImageComposeScene(width, height, density) {
+            TripventoryTheme {
+                CompositionLocalProvider(LocalDensity provides density, LocalUiStrings provides UiStrings(UiLanguages.fromTag(locale)), LocalMotionAppInForeground provides true) {
+                    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+                        Box(Modifier.verticalScroll(rememberScrollState()).padding(16.dp)) { WrappedStudioScreen(input, api, onBack = {}) }
+                    }
+                }
+            }
+        }
+        try { Studio(scene, width).check() } finally { scene.close() }
+    }
+
+    private fun Studio.tour(name: String) {
+        until("wrapped-preview"); frames(4)
+        save("$name-cards"); assertFits("$name cards")
+        click("wrapped-tab-video")
+        until("motion-scrub"); frames(4)
+        save("$name-recap"); assertFits("$name recap")
+        if (width < 760) click("motion-settings-toggle")
+        save("$name-recap-settings"); assertFits("$name recap settings")
+        click("wrapped-video-travel-film")
+        until("travel-film-scrub"); frames(4)
+        save("$name-film"); assertFits("$name film")
+        assertNull(find("wrapped-period-lifetime"), "A film tells one year.")
+        assertEquals(true, until("wrapped-period-2026").config.getOrNull(SemanticsProperties.Selected))
+    }
+
+    @Test
+    fun aPhoneShowsThePictureBeforeTheSettings() = studio(390, 1500) {
+        tour("phone")
+        assertTrue(top("travel-film-preview") < top("travel-film-scrub") && top("travel-film-scrub") < top("travel-film-summary"))
+        click("wrapped-tab-cards")
+        assertTrue(top("wrapped-preview") < top("wrapped-share") && top("wrapped-share") < top("wrapped-controls"))
+    }
+
+    @Test
+    fun aDesktopPutsTheSettingsBesideThePicture() = studio(1180, 1000, owner = true) {
+        tour("wide")
+        val stage = until("travel-film-preview").boundsInRoot
+        assertTrue(until("travel-film-scrub").boundsInRoot.bottom <= 1000f, "Picture and player share one screen.")
+        assertTrue(until("travel-film-save-file").boundsInRoot.left > stage.right)
+    }
+
+    @Test
+    fun longWordsAndLargeTextStillFit() {
+        studio(360, 3600, locale = "de") { tour("small-de") }
+        studio(360, 5200, scale = 2f) { tour("large-pl") }
+    }
+}

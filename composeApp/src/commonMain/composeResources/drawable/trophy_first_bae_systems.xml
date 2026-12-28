@@ -1,0 +1,39 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="80dp" android:height="64dp" android:viewportWidth="80" android:viewportHeight="64">
+    <path android:fillColor="#2F4762" android:pathData="M0 0H80V64H0Z"/>
+    <path android:fillColor="#5D7F97" android:pathData="M0 15Q37 2 80 13V64H0Z"/>
+    <path android:fillColor="#B9BCAF" android:pathData="M0 33Q40 13 80 22V64H0Z"/>
+    <path android:fillColor="#FFBE56" android:pathData="M52 13a10 10 0 1 0 20 0a10 10 0 1 0 -20 0Z"/>
+    <path android:fillColor="#FFF1CE" android:pathData="M54.5 13a7.5 7.5 0 1 0 15 0a7.5 7.5 0 1 0 -15 0Z"/>
+    <path android:fillColor="#587386" android:pathData="M0 59V44H6V38H13V51H22V48H28V50H47V44H53V48H58V42H68V46H80V64H0Z"/>
+    <path android:fillColor="#253D58" android:pathData="M0 64V53H8V42L12 34 16 42V53H24V49H29V53H43V51H54V58H80V64Z"/>
+    <path android:fillColor="#FFF1CE" android:pathData="M8.2 46a3.8 3.8 0 1 0 7.6 0a3.8 3.8 0 1 0 -7.6 0Z"/>
+    <path android:fillColor="#142F48" android:pathData="M11.5 43H12.5V46L14 48 13 49 11.5 46Z"/>
+    <path android:fillColor="#FFF1CE" android:pathData="M51 48H69Q78 46 76 52Q75 56 68 56L65 59H56Q51 56 51 48ZM47 60H73L70 62H50Z"/>
+    <path android:fillColor="#253D58" android:pathData="M69.7 52a2.3 2.3 0 1 0 4.6 0a2.3 2.3 0 1 0 -4.6 0Z"/>
+    <path android:fillColor="#C76A3F" android:pathData="M52 49H69L68 51H53Z"/>
+    <path android:fillColor="#142F48" android:pathData="M36 29L37 10 40 7 43 10 44 29Z M24 15L40 11 56 15 56 17 40 15 24 17Z"/>
+    <path android:fillColor="#CB393D" android:pathData="M38 28L39 11 41 11 42 28Z"/>
+    <path android:fillColor="#142F48" android:pathData="M3 25L38 22 77 25 76 29 40 31 4 29Z"/>
+    <path android:fillColor="#FFF1CE" android:pathData="M5 26L40 23.5 75 26 75 27 40 28 5 27Z"/>
+    <path android:fillColor="#142F48" android:pathData="M6.4 33a5.6 5.6 0 1 0 11.2 0a5.6 5.6 0 1 0 -11.2 0Z"/>
+    <path android:fillColor="#CB393D" android:pathData="M7.4 33a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0 -9.2 0Z"/>
+    <path android:fillColor="#142F48" android:pathData="M8.6 33a3.4 3.4 0 1 0 6.8 0a3.4 3.4 0 1 0 -6.8 0Z"/>
+    <path android:fillColor="#FFBE56" android:pathData="M10.5 33a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0Z"/>
+    <path android:fillColor="#142F48" android:pathData="M18.4 33a5.6 5.6 0 1 0 11.2 0a5.6 5.6 0 1 0 -11.2 0Z"/>
+    <path android:fillColor="#CB393D" android:pathData="M19.4 33a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0 -9.2 0Z"/>
+    <path android:fillColor="#142F48" android:pathData="M20.6 33a3.4 3.4 0 1 0 6.8 0a3.4 3.4 0 1 0 -6.8 0Z"/>
+    <path android:fillColor="#FFBE56" android:pathData="M22.5 33a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0Z"/>
+    <path android:fillColor="#142F48" android:pathData="M50.4 33a5.6 5.6 0 1 0 11.2 0a5.6 5.6 0 1 0 -11.2 0Z"/>
+    <path android:fillColor="#CB393D" android:pathData="M51.4 33a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0 -9.2 0Z"/>
+    <path android:fillColor="#142F48" android:pathData="M52.6 33a3.4 3.4 0 1 0 6.8 0a3.4 3.4 0 1 0 -6.8 0Z"/>
+    <path android:fillColor="#FFBE56" android:pathData="M54.5 33a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0Z"/>
+    <path android:fillColor="#142F48" android:pathData="M62.4 33a5.6 5.6 0 1 0 11.2 0a5.6 5.6 0 1 0 -11.2 0Z"/>
+    <path android:fillColor="#CB393D" android:pathData="M63.4 33a4.6 4.6 0 1 0 9.2 0a4.6 4.6 0 1 0 -9.2 0Z"/>
+    <path android:fillColor="#142F48" android:pathData="M64.6 33a3.4 3.4 0 1 0 6.8 0a3.4 3.4 0 1 0 -6.8 0Z"/>
+    <path android:fillColor="#FFBE56" android:pathData="M66.5 33a1.5 1.5 0 1 0 3 0a1.5 1.5 0 1 0 -3 0Z"/>
+    <path android:fillColor="#142F48" android:pathData="M28.4 33a11.6 11.6 0 1 0 23.2 0a11.6 11.6 0 1 0 -23.2 0Z"/>
+    <path android:fillColor="#FFF1CE" android:pathData="M30 33a10 10 0 1 0 20 0a10 10 0 1 0 -20 0Z"/>
+    <path android:fillColor="#839CAE" android:pathData="M30 33Q39 42 50 33Q48 43 40 43Q32 43 30 33Z"/>
+    <path android:fillColor="#CB393D" android:pathData="M30 33Q40 39 50 33L49 36Q40 41 31 36Z"/>
+    <path android:fillColor="#142F48" android:pathData="M32 30L35 27 39.5 27V31L33 32ZM40.5 27H45L48 30 47 32 40.5 31Z"/>
+</vector>
