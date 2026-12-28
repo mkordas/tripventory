@@ -84,7 +84,9 @@ class StorySessionControllerTest {
 
         override fun pause() { _state.value = StoryRecordingState.PAUSED }
         override fun resume() { _state.value = StoryRecordingState.RECORDING }
+        var finishCalls = 0
         override fun finish(onComplete: () -> Unit) {
+            finishCalls++
             _state.value = StoryRecordingState.STOPPED
             onComplete()
         }
@@ -228,6 +230,30 @@ class StorySessionControllerTest {
         assertEquals(StoryStage.WRITE, controller.state.value.stage)
         assertEquals("hello tail", controller.state.value.transcript)
         assertFalse(controller.state.value.finalizing)
+    }
+
+    @Test
+    fun `stop from pause releases microphone and waits for explicit send without stopping twice`() = runTest {
+        val audio = FakeAudioSession()
+        val api = FakeStoryApi()
+        var sends = 0
+        api.finalizeHandler = { _, _ -> sends++; api.draft.copy(status = "EDITING") }
+        val controller = StorySessionController(this, api, audio, audioSupported = true, initialDraftId = "draft-1", debounceMs = 10L)
+        controller.startRecording()
+        advanceUntilIdle()
+        controller.pauseRecording()
+        controller.stopRecording()
+        advanceUntilIdle()
+        assertEquals(StoryRecordingState.STOPPED, audio.state.value)
+        assertEquals(StoryStage.RECORD, controller.state.value.stage)
+        assertEquals(0, sends)
+        assertFalse(controller.state.value.finalizing)
+        controller.finishRecording()
+        controller.finishRecording()
+        advanceUntilIdle()
+        assertEquals(1, audio.finishCalls)
+        assertEquals(1, sends)
+        assertEquals(StoryStage.WRITE, controller.state.value.stage)
     }
 
     @Test
