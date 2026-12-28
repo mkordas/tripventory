@@ -7,7 +7,7 @@ actual fun platformStoryVoiceCapability(): StoryVoiceCapability = StoryVoiceCapa
 
 actual fun platformStoryAudioSupported(): Boolean = false
 
-actual fun createPlatformStoryAudioSession(): StoryAudioSession = JvmNoOpStoryAudioSession()
+actual fun createPlatformStoryAudioSession(loginCurrent: () -> Boolean): StoryAudioSession = JvmNoOpStoryAudioSession()
 
 internal class JvmNoOpStoryAudioSession : StoryAudioSession {
     private val _state = MutableStateFlow(StoryRecordingState.IDLE)

@@ -207,6 +207,7 @@ internal fun AppRouteHost(
     val isSettings = route is AppRoute.Settings
     val uiStrings = strings
 
+    val storyScope = io.tripventory.compose.story.LocalStoryScope.current
     val activeStoryDraftId = io.tripventory.compose.story.rememberActiveStoryDraftId(
         storyApi = activeStoryApi,
         accountNamespace = accountNamespace,
@@ -291,7 +292,6 @@ internal fun AppRouteHost(
                                     selected = !isSettings && selectedDestination == destination,
                                     onClick = { navigateTo(destination) },
                                     icon = { AppDestinationIcon(destination) },
-                                    // Ellipsize long labels within the rail.
                                     label = { Text(strings.text(destination.labelKey), style = MaterialTheme.typography.labelSmall, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis) },
                                     alwaysShowLabel = true,
                                     modifier = Modifier.testTag("navigation-${destination.name.lowercase()}")
@@ -486,9 +486,7 @@ internal fun AppRouteHost(
                 contentPadding = listLayout.padding,
                 verticalArrangement = Arrangement.spacedBy(listLayout.itemSpacing)
             ) {
-                // The first-run and normal header have different lazy content insets.
-                // Recreate the header's semantics with the actual layout instead of retaining
-                // a stale accessibility target when the welcome screen is dismissed.
+                // Recreate semantics when first-run header insets change.
                 if (chrome.showGlobalHeader) item(key = if (isFirstRunOverview) "first-atlas-header" else "global-header") {
                     Column(
                         modifier = (if (isFirstRunOverview) Modifier.padding(horizontal = 20.dp) else Modifier)
@@ -519,7 +517,7 @@ internal fun AppRouteHost(
                             )
                         }
           if (isOverviewPage && route !is AppRoute.TravelStory && !isFirstRunOverview) {
-                            // The first-run hero already presents the tagline, including on deep Overview routes.
+                            // The welcome hero already shows the tagline.
                             if (!showFirstAtlasFirst) io.tripventory.compose.wrapped.OverviewTitle {
                                 if (route != AppRoute.Trash) {
                                     io.tripventory.compose.wrapped.OverviewWorldmark(
@@ -583,9 +581,9 @@ internal fun AppRouteHost(
                   funnelTelemetry.onOnboardingDismissed()
                 },
                 onStartVoiceStory = if (storyVoiceCapability.offersVoiceEntry) {
-                  { navigate(AppRoute.TravelStory(startVoice = true)) }
+                  { if (storyScope?.requestVoiceEntry() != false) navigate(AppRoute.TravelStory(startVoice = true)) }
                 } else null,
-                onStartTextStory = { navigate(AppRoute.TravelStory()) },
+                onStartTextStory = { if (storyScope?.current() != false) navigate(AppRoute.TravelStory()) },
                 viewportHeight = viewportHeight,
                 onFirstAtlasPresented = { funnelTelemetry.onOnboardingSourceChooserShown(isFirstRunFlow = true) },
                 telemetryConsentSlot = {
@@ -715,7 +713,6 @@ internal fun AppRouteHost(
                                 openEntity = { id -> navigate(AppRoute.EntityCard(id)) }
                             )
                         )
-                        // The expanded export controls belong to the current account only.
                         androidx.compose.runtime.key(accountNamespace, readCache, controller) {
                             FlightCsvExportAction(state.savedFlights, flightHistoryAvailability, strings, readCache,
                                 controller.flightHistoryExportGuard(state.savedFlights))
@@ -893,7 +890,7 @@ internal fun AppRouteHost(
                         ) { controller.performOfflineSync() }
                     }
           item {
-            io.tripventory.compose.story.SavedJourneysCard(activeStoryApi, { navigate(AppRoute.JourneyDetail(it)) })
+            io.tripventory.compose.story.SavedJourneysCard(activeStoryApi, { if (storyScope?.current() != false) navigate(AppRoute.JourneyDetail(it)) })
           }
                 }
                 (route as? AppRoute.EntityCard)?.let { card ->
@@ -1055,8 +1052,10 @@ internal fun AppRouteHost(
                     api = activeFlightApi,
                     onPasted = { controller.launchLoads(reloadsAfterFlightChange()) },
                     onOpenTravelStory = { draftId ->
-                        showQuickCapture = false
-                        navigate(AppRoute.TravelStory(draftId = draftId))
+                        if (storyScope?.current() != false) {
+                            showQuickCapture = false
+                            navigate(AppRoute.TravelStory(draftId = draftId))
+                        }
                     },
                     activeDraftId = activeStoryDraftId
                 )
