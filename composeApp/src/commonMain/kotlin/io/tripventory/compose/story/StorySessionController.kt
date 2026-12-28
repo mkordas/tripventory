@@ -2,6 +2,7 @@ package io.tripventory.compose.story
 
 import io.tripventory.compose.ApiCallException
 import io.tripventory.compose.platform.StoryAudioSession
+import io.tripventory.compose.platform.StoryRecordingState
 import io.tripventory.shared.api.CreateStoryDraftRequestDto
 import io.tripventory.shared.api.PlaceDto
 import io.tripventory.shared.api.StoryCandidatePlaceDto
@@ -369,11 +370,24 @@ internal class StorySessionController(
         job.invokeOnCompletion { inFlightChunkJobs.update { list -> list - job } }
     }
 
+    // Stop releases the microphone but keeps the transcript open for review.
+    fun stopRecording() {
+        if (_state.value.finalizing || audioSession.state.value !in
+            listOf(StoryRecordingState.RECORDING, StoryRecordingState.PAUSED)
+        ) return
+        val gen = draftGeneration
+        _state.update { it.copy(finalizing = true) }
+        audioSession.finish {
+            if (gen == draftGeneration) _state.update { it.copy(finalizing = false) }
+        }
+    }
+
     fun finishRecording(allowPartial: Boolean = false) {
+        if (_state.value.finalizing) return
         val gen = draftGeneration
         val dId = _state.value.activeDraftId
         _state.update { it.copy(finalizing = true, errorMsg = null) }
-        audioSession.finish {
+        val send: () -> Unit = {
             scope.launch {
                 // Always await ALL in-flight chunk uploads before finalizing or leaving RECORD.
                 inFlightChunkJobs.value.joinAll()
@@ -415,6 +429,8 @@ internal class StorySessionController(
                 }
             }
         }
+        // A stopped browser recorder will never call a second finish callback.
+        if (audioSession.state.value == StoryRecordingState.STOPPED) send() else audioSession.finish(send)
     }
 
     fun proceedWithPartialDraft() {
