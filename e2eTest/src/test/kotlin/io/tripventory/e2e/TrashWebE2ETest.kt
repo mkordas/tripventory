@@ -49,9 +49,17 @@ class TrashWebE2ETest : WebE2ESupport() {
             if (viaSettings) {
                 // In the real entry path a pointer interaction activates the Compose keyboard surface.
                 page.navigate("$webBaseUrl/#/overview")
-                page.locator("#navigation-options").clickCompose()
-                page.locator("#settings-group-data").clickCompose()
-                page.locator("#open-trash").clickCompose()
+                dismissFirstAtlasForEmptyAccount()
+                assertThat(page.locator("#overview-stats")).isVisible()
+                val inset = if (requireNotNull(page.viewportSize()).width >= 840) 0.0 else bottomNavigationInset()
+                page.locator("#navigation-options").clickCompose(
+                    bottomInset = inset, requireWholeBounds = true, minimumStableMillis = 350L,
+                )
+                page.waitForCondition { page.url().endsWith("#/settings") }
+                // During Settings layout changes the next row (About) can move under the pointer.
+                assertThat(page.getByText("Offline copy not updated. Retry to save a fresh copy.")).hasCount(0)
+                page.locator("#settings-group-data").clickCompose(requireWholeBounds = true, minimumStableMillis = 350L)
+                page.locator("#open-trash").clickCompose(requireWholeBounds = true, minimumStableMillis = 350L)
                 page.waitForCondition { page.url().endsWith("#/trash") }
             } else {
                 page.navigate("$webBaseUrl/#/trash")
