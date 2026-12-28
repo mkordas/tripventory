@@ -9,7 +9,20 @@ import org.junit.jupiter.api.Test
 
 class OverviewFailureDiagnosticsTest {
     @Test
-    fun `only ordinary Tripventory CI has the temporary Overview allowance`() {
+    fun `paired allowance requires the hosted comparison workflow`() {
+        val workflow = "Continuous performance comparison"
+        assertEquals(60.0, analyticsP95Limit("true", workflow, true))
+        assertEquals(60.0, overviewP95Limit("true", workflow, true))
+        assertEquals(50.0, analyticsP95Limit("true", workflow, false))
+        assertEquals(50.0, analyticsP95Limit(null, workflow, true))
+        assertEquals(50.0, analyticsP95Limit("true", null, true))
+        assertEquals(50.0, analyticsP95Limit(null, null, true))
+        assertEquals(50.0, overviewP95Limit(null, null, true))
+    }
+
+    @Test
+    fun `ordinary CI allowance is limited to Overview`() {
+        assertEquals(50.0, analyticsP95Limit("true", "Tripventory CI", false))
         assertEquals(60.0, overviewP95Limit("true", "Tripventory CI", false))
         assertEquals(50.0, overviewP95Limit("true", "Tripventory CI", true))
         assertEquals(50.0, overviewP95Limit("true", "Continuous performance comparison", false))
