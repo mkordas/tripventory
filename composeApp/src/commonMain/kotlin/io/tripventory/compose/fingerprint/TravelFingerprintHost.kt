@@ -35,7 +35,7 @@ internal data class FingerprintCache(val fetchedAt: String, val result: TravelFi
 
 /** One for each account and session, above the screens, so the Overview and the full view share data, artwork and state. */
 @Stable
-internal class TravelFingerprintHost(private val cache: OfflineReadCache, val navigate: (AppRoute) -> Unit) {
+internal class TravelFingerprintHost(private val cache: OfflineReadCache, var navigate: (AppRoute) -> Unit = {}) {
     var source: TravelFingerprintDto? by mutableStateOf(null)
         private set
     var piece: TravelFingerprint? by mutableStateOf(null)
@@ -153,9 +153,9 @@ internal val LocalTravelFingerprint = staticCompositionLocalOf<TravelFingerprint
 @Composable
 internal fun rememberTravelFingerprint(
     api: TravelDataApi, readCache: OfflineReadCache, accountNamespace: String, strings: UiStrings, enabled: Boolean,
-    pendingEdits: Boolean, refreshKey: Any?, navigate: (AppRoute) -> Unit,
+    pendingEdits: Boolean, refreshKey: Any?,
 ): TravelFingerprintHost {
-    val host = remember(accountNamespace, readCache, api) { TravelFingerprintHost(readCache, navigate) }
+    val host = remember(accountNamespace, readCache, api) { TravelFingerprintHost(readCache) }
     host.pendingEdits = pendingEdits
     val disconnected by OfflineMode.disconnected.collectAsState()
     val denied by readCache.privateReadDenials.collectAsState()

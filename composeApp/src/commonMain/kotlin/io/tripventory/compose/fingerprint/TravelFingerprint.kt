@@ -11,7 +11,8 @@ import kotlinx.datetime.LocalDate
 
 /** One ring with the facts that belong to it. */
 internal class FingerprintCountry(val facts: TravelFingerprintCountryDto, val name: String, val key: String) {
-    val day: LocalDate? = facts.firstUntil?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+    /** The earliest possible first day, by which the server orders. */
+    val day: LocalDate? = facts.firstFrom?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
 }
 
 /** A finished artwork and everything the screens say about it. Building it takes a while, so it happens off the frame. */

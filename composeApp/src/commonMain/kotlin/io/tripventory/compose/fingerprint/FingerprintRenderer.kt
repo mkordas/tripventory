@@ -251,6 +251,11 @@ internal class FingerprintRenderer(val layout: FingerprintLayout) {
         val material = state.material
         val view = state.view
         val width = state.width * (1f + 0.55f * front)
+        // Bends finer than the wire itself would fold its edges over each other.
+        val step = max(1f, width) * 0.8f
+        var lastX = 0f
+        var lastY = 0f
+        var started = false
         mesh.lift()
         for (i in 0..n) {
             // Slightly past the end, so a closed ring overlaps its own start.
@@ -261,8 +266,16 @@ internal class FingerprintRenderer(val layout: FingerprintLayout) {
                 val previous = if (i > 0) depth[i - 1] else depth[max(0, n - 1)]
                 val next = if (i < n) depth[i + 1] else depth[min(1, n)]
                 val joins = if (side < 0) previous <= 0f || next <= 0f else previous > 0f || next > 0f
-                if (!joins) { mesh.lift(); continue }
+                if (!joins) { mesh.lift(); started = false; continue }
             }
+            if (started && i < n && hypot(sx[i] - lastX, sy[i] - lastY) < step) continue
+            var ahead = if (i < n) i + 1 else 1
+            while (ahead < n && hypot(sx[ahead] - sx[i], sy[ahead] - sy[i]) < step) ahead++
+            var behind = if (i > 0) i - 1 else n - 1
+            if (!started) while (behind > 0 && hypot(sx[behind] - sx[i], sy[behind] - sy[i]) < step) behind--
+            val backX = if (started) lastX else sx[behind]
+            val backY = if (started) lastY else sy[behind]
+            lastX = sx[i]; lastY = sy[i]; started = true
             val a = if (i > 0) i - 1 else n - 1
             val b = if (i < n) i + 1 else 1
             val tx = wx[b] - wx[a]; val ty = wy[b] - wy[a]; val tz = wz[b] - wz[a]
@@ -285,7 +298,7 @@ internal class FingerprintRenderer(val layout: FingerprintLayout) {
             }
             // Dark metal is thin air on a dark page: fade it as well as darkening it.
             val opacity = alpha[i] * (if (material.gloss == 0f) 0.55f + 0.45f * layerTone * wall else 1f)
-            mesh.point(sx[i], sy[i], sx[b] - sx[a], sy[b] - sy[a], width * (1f + 0.35f * min(1f, wave)),
+            mesh.point(sx[i], sy[i], sx[ahead] - backX, sy[ahead] - backY, width * (1f + 0.35f * min(1f, wave)),
                 opacity, material.rgb(tone.coerceIn(0f, 1f)))
         }
         mesh.lift()

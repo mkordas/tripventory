@@ -74,6 +74,17 @@ class TravelFingerprintIntegrationTest {
     }
 
     @Test
+    fun `milestones are the steps of the territory ladder and nothing else`() {
+        jdbc.update("INSERT INTO user_country_counting_options(user_id, allow_manual_country_marking) VALUES (?, TRUE)", userId)
+        for ((index, name) in listOf("Portugal", "Spain", "Italy", "Greece", "Norway").withIndex()) {
+            val country = jdbc.queryForObject("SELECT id FROM geo_entity WHERE entity_type = 'TERRITORIAL_UNIT' AND canonical_name = ?", UUID::class.java, name)!!
+            val day = LocalDate.of(2021, 1 + index, 1)
+            visits.create(userId, CreateVisitCommand(country, VisitDatePrecision.EXACT_DAY, day, day, UUID.randomUUID()))
+        }
+        assertEquals(listOf(null, null, null, null, 5), fingerprint.read(userId, "en").countries.map { it.milestone })
+    }
+
+    @Test
     fun `layers are the counted countries once each in order of the first visit`() {
         fly("FRA", "KRK", "2020-06-01T08:00", "2020-06-01T09:40")
         fly("KRK", "CDG", "2021-07-01T08:00", "2021-07-01T10:30")

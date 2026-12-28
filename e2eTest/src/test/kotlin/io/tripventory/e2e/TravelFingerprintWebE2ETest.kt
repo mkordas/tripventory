@@ -1,0 +1,63 @@
+package io.tripventory.e2e
+
+import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Tag
+import org.junit.jupiter.api.Test
+
+/** The Travel Fingerprint in the real app: counted countries of the account, both views, one ring and the way back. */
+class TravelFingerprintWebE2ETest : WebE2ESupport() {
+    @Test
+    @Tag("smoke")
+    fun `the fingerprint shows the counted countries and opens one of them`() = withFailureArtifact {
+        val trips = listOf("FRA" to "2016-03-04", "CDG" to "2017-05-06", "SIN" to "2018-02-03", "FMN" to "2019-06-07")
+        trips.forEachIndexed { index, (airport, day) -> seedManualFlight("TV${100 + index}", "KRK", airport, "${day}T08:00", "${day}T20:00") }
+        addInventedCountries()
+        page.navigate("$webBaseUrl/#/overview")
+        val summary = page.locator("#travel-fingerprint-summary")
+        summary.scrollComposeInMainList(verticalInset = 24.0)
+        assertThat(summary).hasText("${4 + INVENTED.size} countries · 6 continents")
+        page.locator("#travel-fingerprint-mode-sculpture").clickComposeInMainList()
+        page.locator("#travel-fingerprint-mode-fingerprint").clickComposeInMainList()
+        captureEvidence("travel-fingerprint-overview-wide")
+
+        page.locator("#travel-fingerprint-open").clickComposeInMainList()
+        page.locator("#travel-fingerprint-canvas").waitFor()
+        assertTrue(page.url().endsWith("#/overview/fingerprint"), page.url())
+        page.locator("#travel-fingerprint-mode-sculpture").clickCompose()
+        captureEvidence("travel-fingerprint-full-wide", stable = true)
+        page.locator("#travel-fingerprint-row-3").clickCompose()
+        assertThat(page.locator("#travel-fingerprint-number")).hasText("Country #3")
+        page.setViewportSize(390, 844)
+        page.waitForCondition { (page.locator("#travel-fingerprint-canvas").boundingBox()?.width ?: 999.0) <= 390.0 }
+        captureEvidence("travel-fingerprint-focus-phone", stable = true)
+        // A refresh returns to the same place, and the chosen view is remembered.
+        page.reload()
+        page.locator("#travel-fingerprint-canvas").waitFor()
+        page.locator("#travel-fingerprint-back").clickCompose()
+        page.locator("#travel-fingerprint-summary").waitFor()
+        assertEquals("#/overview", page.evaluate("() => location.hash"))
+    }
+
+    /** The seeded account keeps its own four countries; a longer invented history follows them, so the picture is worth looking at. */
+    private fun addInventedCountries() = page.route("**/api/v1/dashboard/travel-fingerprint") { route ->
+        val response = route.fetch()
+        val real = response.text()
+        assertEquals(4, Regex("\"geoEntityId\"").findAll(real).count(), real)
+        val more = INVENTED.entries.withIndex().joinToString(",") { (index, country) ->
+            val day = java.time.LocalDate.of(2020, 1, 10).plusDays(index * 45L)
+            """{"geoEntityId":"00000000-0000-4000-8000-${index.toString().padStart(12, '0')}","name":"${country.key}","mapKey":"${country.key}","isoAlpha3":"${country.key}","continent":"${country.value}","firstFrom":"$day","firstUntil":"$day","orderCertain":true,"visits":1}"""
+        }
+        val end = real.indexOf("],", real.indexOf("\"countries\""))
+        assertTrue(end > 0, real)
+        route.fulfill(com.microsoft.playwright.Route.FulfillOptions().setResponse(response).setBody(real.substring(0, end) + ",$more" + real.substring(end)))
+    }
+
+    private companion object {
+        val INVENTED = mapOf("CZE" to "EU", "ITA" to "EU", "HRV" to "EU", "GRC" to "EU", "ESP" to "EU", "GBR" to "EU", "EGY" to "AF", "TUR" to "AS", "THA" to "AS",
+            "NOR" to "EU", "ISL" to "EU", "JPN" to "AS", "MEX" to "NA", "PER" to "SA", "CHL" to "SA", "MAR" to "AF", "IND" to "AS", "LKA" to "AS", "IDN" to "AS",
+            "ZAF" to "AF", "NAM" to "AF", "VNM" to "AS", "AUS" to "OC", "NZL" to "OC", "CUB" to "NA", "BRA" to "SA", "ARG" to "SA", "GEO" to "AS", "JOR" to "AS",
+            "KEN" to "AF", "MDG" to "AF", "CAN" to "NA", "KOR" to "AS", "FJI" to "OC", "IRL" to "EU", "PRT" to "EU")
+    }
+}

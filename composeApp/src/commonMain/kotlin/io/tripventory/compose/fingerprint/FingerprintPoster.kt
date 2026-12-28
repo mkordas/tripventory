@@ -190,7 +190,7 @@ internal class FingerprintPoster(
 /** Four stages, all different, the last one complete. */
 internal fun fingerprintStages(total: Int): List<Int> {
     val wanted = listOf(0.12f, 0.35f, 0.65f, 1f).map { (total * it).toInt().coerceIn(1, total) }.toMutableList()
-    for (i in wanted.lastIndex - 1 downTo 0) wanted[i] = wanted[i].coerceAtMost(wanted[i + 1] - 1).coerceAtLeast(1)
+    for (i in wanted.lastIndex - 1 downTo 0) wanted[i] = wanted[i].coerceAtMost(wanted[i + 1] - 1).coerceAtLeast(i + 1)
     return wanted
 }
 

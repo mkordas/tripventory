@@ -118,7 +118,7 @@ internal class TravelFilmFrameSource(
 
     companion object {
         @OptIn(InternalComposeUiApi::class)
-        private fun registerCompose() = registerSkikoComposeImplementation()
+        internal fun registerCompose() = registerSkikoComposeImplementation()
 
         fun filmFonts(): TravelFilmFonts {
             fun font(name: String, weight: FontWeight) =

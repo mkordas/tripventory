@@ -47,7 +47,7 @@ internal data class FingerprintLedger(
             val all = ids.filter { it in fresh || it in waiting?.countryIds.orEmpty() }
             val newest = current.countries.takeLast(all.size)
             val discovery = waiting?.discovery != false && newest.map { it.geoEntityId } == all && newest.all { country ->
-                val day = country.firstUntil?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+                val day = country.firstFrom?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
                 day != null && day.daysUntil(today) in -1..RECENT_DAYS
             }
             return previous.copy(known = known, pending = FingerprintNews(all, discovery))

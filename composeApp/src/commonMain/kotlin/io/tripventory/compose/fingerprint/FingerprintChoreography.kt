@@ -100,7 +100,7 @@ internal class FingerprintReel(private val total: Int) {
     val seconds: Float = when { total <= 3 -> 10f; total < 12 -> 12f; else -> 15f }
 
     private val open = if (total <= 3) 1.2f else 1.7f
-    private val built = if (total <= 1) open else seconds * 0.47f
+    private val built = seconds * (if (total <= 1) 0.3f else 0.47f)
     private val walked = seconds * 0.67f
     private val risen = seconds * 0.845f
     private val dive = seconds - 1.25f

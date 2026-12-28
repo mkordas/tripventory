@@ -1,0 +1,11 @@
+{
+  "checkpoints": [
+    ["travel-fingerprint-overview-wide", "desktop"],
+    ["travel-fingerprint-full-wide", "desktop"],
+    ["travel-fingerprint-focus-phone", "mobile"]
+  ],
+  "paths": [
+    "composeApp/src/**/fingerprint/*.kt",
+    "e2eTest/src/**/TravelFingerprintWebE2ETest.kt"
+  ]
+}

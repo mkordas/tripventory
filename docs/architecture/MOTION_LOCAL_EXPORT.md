@@ -40,6 +40,16 @@ The Travel film in Wrapped Studio shows every completed or diverted flight and e
 
   The encoder is an FFmpeg program that the person installed. Tripventory ships none, so TV-514 (built-in encoder) and TV-547 (codec clearance) stay open, and there is no one-click MP4 in the app. Cancelling or failing removes the unfinished file. The finished MP4 belongs to the person: the app does not manage or expire it.
 
+## Travel Fingerprint loop
+
+"Moving loop" in the Travel Fingerprint saves `tripventory.travel-fingerprint.v1`: the map keys of the counted countries in order of discovery, the number of continents, the material and the language. It has no dates, visits, routes or record identifiers. The same local host turns it into a silent 1080 × 1920 MP4 of 10–15 seconds without a cut where it repeats:
+
+```
+./gradlew :composeApp:runMotionHost --args="--fingerprint tripventory-fingerprint-loop.json --ffmpeg /path/to/ffmpeg --out out --authorize"
+```
+
+The rules of the Travel film apply: the person's own FFmpeg, an explicit start, nothing uploaded, no unfinished file left behind. There is no one-click MP4 in the app. See [Travel Fingerprint](TRAVEL_FINGERPRINT.md).
+
 ## Release gate
 
 TV-518 base and TV-531 creator verify the runnable TV-542 host and qualified desktop 4K/60 targets, 30/60-second representative scenes, actual frame cadence, file size, memory, thermals/battery/disk, background/interrupt/cancel, seven-day lifecycle, offline/identity change, privacy/rights, source evidence, no audio, local file shares, 7 locale/200% font, 9:16/4:5 and preview/encoded parity. Independently TV-541 implements and verifies mobile vector playback (no MP4 export) using exact-revision native CI and visual evidence; TV-1189 requires positive physical Android/iOS evidence before enabling mobile playback in a release, without a desktop dependency. TV-543/546 optional browser export. Test no frame upload, no paid provider, no accidental public link. Device-local diagnostic measurements are opt-in and sanitized; production anonymous funnels only under OP-02 approved audit. Record actual results; mark blocked capability honestly rather than silently substitute 1080p/30 or cloud rendering. Production activation needs TV-547 and relevant platform release/signing; no deployment expenditure implied.

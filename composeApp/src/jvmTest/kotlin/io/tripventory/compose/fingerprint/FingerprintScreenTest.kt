@@ -1,0 +1,247 @@
+package io.tripventory.compose.fingerprint
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.ImageComposeScene
+import androidx.compose.ui.InternalComposeUiApi
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.clearSkikoComposeImplementation
+import androidx.compose.ui.platform.registerSkikoComposeImplementation
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.dp
+import io.tripventory.compose.ApiCallException
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.mock.MockEngine
+import io.tripventory.compose.KtorTravelDataApi
+import io.tripventory.compose.LocalUiStrings
+import io.tripventory.compose.TravelDataApi
+import io.tripventory.compose.TripventoryTheme
+import io.tripventory.compose.UiLanguages
+import io.tripventory.compose.UiStrings
+import io.tripventory.compose.autovisit.MapSettings
+import io.tripventory.compose.countryprofile.LocalOpenCountryProfile
+import io.tripventory.compose.motion.LocalMotionAppInForeground
+import io.tripventory.shared.api.TravelFingerprintCountryDto
+import io.tripventory.shared.api.TravelFingerprintDto
+import io.tripventory.shared.domain.AppRoute
+import io.tripventory.shared.offline.OfflineReadCache
+import kotlinx.coroutines.runBlocking
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.minus
+import kotlinx.datetime.plus
+import kotlinx.datetime.todayIn
+import org.jetbrains.skia.EncodedImageFormat
+import java.io.File
+import kotlin.time.Clock
+import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+/** The Overview section and the full view, in their states and sizes. Set `TRIPVENTORY_FINGERPRINT_STILLS` to keep pictures. */
+@OptIn(ExperimentalComposeUiApi::class, InternalComposeUiApi::class)
+class FingerprintScreenTest {
+    @BeforeTest fun start() = registerSkikoComposeImplementation()
+    @AfterTest fun stop() = clearSkikoComposeImplementation()
+
+    private val today = Clock.System.todayIn(TimeZone.currentSystemDefault())
+
+    /** Invented history: the last country was visited a few days ago, the first two have no date. */
+    private fun history(count: Int, undated: Int = 0): TravelFingerprintDto {
+        val continents = listOf("EU", "AF", "AS", "NA", "SA", "OC")
+        return TravelFingerprintDto(FingerprintFixtures.world(count).mapIndexed { i, key ->
+            val day = if (i == count - 1) today.minus(4, DateTimeUnit.DAY) else LocalDate(2004, 5, 1).plus(i * 50, DateTimeUnit.DAY)
+            TravelFingerprintCountryDto("id-$key", key, mapKey = key, isoAlpha3 = key, continent = continents[(i / 5) % 6], flagEmoji = "🏳️",
+                firstFrom = day.toString().takeIf { i >= undated }, firstUntil = day.toString().takeIf { i >= undated }, orderCertain = i >= undated,
+                visits = 1 + i % 4, milestone = 25.takeIf { i == 24 })
+        }, "v1")
+    }
+
+    private class Panel(val scene: ImageComposeScene, val host: TravelFingerprintHost, val routes: List<AppRoute>, val profiles: List<String>) {
+        private var time = 0L
+        fun nodes(): List<SemanticsNode> {
+            fun SemanticsNode.all(): List<SemanticsNode> = listOf(this) + children.flatMap { it.all() }
+            return scene.semanticsOwners.flatMap { it.unmergedRootSemanticsNode.all() }
+        }
+        fun find(tag: String) = nodes().firstOrNull { it.config.getOrNull(SemanticsProperties.TestTag) == tag }
+        fun frames(n: Int) = repeat(n) { time += 16_666_667; scene.render(time).close(); Thread.sleep(1) }
+        fun until(tag: String): SemanticsNode {
+            repeat(400) { find(tag)?.let { return it }; frames(1); Thread.sleep(8) }
+            error("$tag never appeared: ${nodes().mapNotNull { it.config.getOrNull(SemanticsProperties.TestTag) }}")
+        }
+        fun untilGone(tag: String) { repeat(400) { if (find(tag) == null) return; frames(1); Thread.sleep(8) }; error("$tag stays") }
+        fun click(tag: String) { assertNotNull(until(tag).config.getOrNull(SemanticsActions.OnClick), tag).action!!.invoke(); frames(3) }
+        fun texts(tag: String): String {
+            fun SemanticsNode.words(): List<String> = config.getOrNull(SemanticsProperties.Text).orEmpty().map { it.text } + children.flatMap { it.words() }
+            return until(tag).words().joinToString("\n")
+        }
+        fun spoken(tag: String) = until(tag).config.getOrNull(SemanticsProperties.ContentDescription)!!.joinToString()
+        fun settle() { repeat(400) { frames(1); if (!host.view.isMoving) { frames(3); Thread.sleep(250); frames(3); return } }; error("still moving") }
+        fun save(name: String) {
+            val dir = System.getenv("TRIPVENTORY_FINGERPRINT_STILLS")?.takeIf { it.isNotBlank() }?.let(::File) ?: return
+            dir.mkdirs()
+            scene.render(time).use { image -> File(dir, "$name.png").writeBytes(checkNotNull(image.encodeToData(EncodedImageFormat.PNG)).bytes) }
+        }
+    }
+
+    private val nothing = KtorTravelDataApi(HttpClient(MockEngine { error("nothing else is read") }), "https://api.tripventory.test")
+    private fun api(answer: () -> TravelFingerprintDto?): TravelDataApi = object : TravelDataApi by nothing {
+        override suspend fun travelFingerprint() = answer()
+    }
+
+    private fun panel(width: Int, height: Int, data: TravelFingerprintDto? = history(41), before: TravelFingerprintDto? = null, full: Boolean = false, scale: Float = 1f,
+                      locale: String = "en", pixels: Float = 1f, error: Throwable? = null, disconnected: Boolean = false, check: Panel.() -> Unit) {
+        val density = Density(pixels, scale)
+        val routes = mutableListOf<AppRoute>()
+        val profiles = mutableListOf<String>()
+        val strings = UiStrings(UiLanguages.fromTag(locale))
+        val cache = OfflineReadCache(MapSettings(), "synthetic")
+        val host = TravelFingerprintHost(cache) { routes += it }
+        runBlocking {
+            if (before != null) { host.load(api { before }, false); host.build(strings) }
+            host.load(api { error?.let { throw it }; data }, disconnected)
+            host.build(strings)
+        }
+        val scene = ImageComposeScene((width * pixels).toInt(), (height * pixels).toInt(), density) {
+            TripventoryTheme {
+                CompositionLocalProvider(LocalDensity provides density, LocalUiStrings provides strings, LocalMotionAppInForeground provides true,
+                    LocalTravelFingerprint provides host, LocalOpenCountryProfile provides { key -> profiles += key }) {
+                    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+                        if (full) Box { TravelFingerprintScreen() }
+                        else LazyColumn(contentPadding = PaddingValues(if (width >= 840) 40.dp else 16.dp)) { travelFingerprintItem() }
+                    }
+                }
+            }
+        }
+        try { Panel(scene, host, routes, profiles).check() } finally { scene.close() }
+    }
+
+    @Test
+    fun theOverviewShowsTheWholeLifeAndOpensIt() = panel(390, 760) {
+        assertEquals("41 countries · 6 continents", texts("travel-fingerprint-summary"))
+        assertEquals("Travel Fingerprint. 41 countries, 6 continents.", spoken("travel-fingerprint-artwork"))
+        assertNull(find("travel-fingerprint-news"), "the first sight of a history is quiet")
+        click("travel-fingerprint-mode-sculpture"); settle()
+        assertEquals(FingerprintMode.SCULPTURE, host.mode)
+        click("travel-fingerprint-open")
+        assertEquals(listOf<AppRoute>(AppRoute.TravelFingerprint), routes)
+    }
+
+    @Test
+    fun everyWidthKeepsTheSectionReadable() {
+        for ((width, height) in listOf(360 to 720, 390 to 760, 412 to 800, 800 to 700, 1280 to 760)) panel(width, height, history(133), pixels = 2f) {
+            until("travel-fingerprint-summary"); settle(); save("overview-$width")
+            val art = until("travel-fingerprint-artwork").boundsInRoot
+            val words = until("travel-fingerprint-summary").boundsInRoot
+            assertTrue(art.width in 300f..1290f && art.right <= width * 2f && words.right <= width * 2f, "$width")
+            if (width >= 800) assertTrue(words.left >= art.right, "a wide window sets the words beside the piece")
+        }
+    }
+
+    @Test
+    fun anEmptyOrUnknownHistoryAddsNothing() {
+        panel(390, 600, history(0)) { frames(5); assertNull(find("overview-band-travel-fingerprint")) }
+        panel(390, 600, data = null) { frames(5); assertNull(find("overview-band-travel-fingerprint")) }
+        panel(390, 600, error = ApiCallException(404, "none")) { frames(5); assertNull(find("overview-band-travel-fingerprint")) }
+    }
+
+    @Test
+    fun aFailureOffersAnotherTryAndASavedCopySaysHowOldItIs() {
+        panel(390, 600, error = ApiCallException(503, "later")) { until("travel-fingerprint-failed"); click("travel-fingerprint-retry"); assertEquals(1, host.reloads) }
+        panel(390, 900, before = history(41), error = ApiCallException(503, "later")) { until("travel-fingerprint-summary") }
+    }
+
+    @Test
+    fun aNewCountryIsRevealedOnceAndCanBeWatchedAgain() = panel(390, 860, history(41), before = history(41).let { it.copy(countries = it.countries.dropLast(1)) }) {
+        assertEquals(listOf("id-CHN").size, host.news?.countryIds?.size)
+        until("travel-fingerprint-news")
+        assertTrue("Your fingerprint just changed." in texts("travel-fingerprint-news"))
+        until("travel-fingerprint-skip")
+        for (i in 0 until 6) { frames(45); save("reveal-$i") }
+        settle()
+        assertEquals(41f, host.view.count)
+        assertNull(host.news)
+        click("travel-fingerprint-replay-news")
+        assertNotNull(host.view.performance)
+        click("travel-fingerprint-skip"); settle()
+        assertEquals(41f, host.view.count)
+    }
+
+    @Test
+    fun theFullViewExplainsARingAndLeadsToTheCountry() = panel(390, 844, history(41, undated = 2), full = true) {
+        until("travel-fingerprint-canvas"); settle(); save("full-phone")
+        click("travel-fingerprint-list-open"); save("full-phone-list")
+        assertTrue("2" in texts("travel-fingerprint-list"))
+        click("travel-fingerprint-row-3"); settle(); save("full-phone-focus")
+        assertEquals("Country #3", texts("travel-fingerprint-number"))
+        assertTrue("First visit: August 9, 2004" in texts("travel-fingerprint-info"), texts("travel-fingerprint-info"))
+        click("travel-fingerprint-open-country")
+        assertEquals(1, profiles.size)
+        click("travel-fingerprint-previous")
+        val uncertain = texts("travel-fingerprint-info")
+        assertTrue("First visit date unknown" in uncertain && "do not prove" in uncertain, uncertain)
+        click("travel-fingerprint-info-close"); settle()
+        assertNull(find("travel-fingerprint-info"))
+        click("travel-fingerprint-back")
+        assertEquals(listOf<AppRoute>(AppRoute.Overview), routes)
+    }
+
+    @Test
+    fun timeRunsForwardStopsAndGoesBack() = panel(390, 844, history(41), full = true) {
+        click("travel-fingerprint-play"); frames(60)
+        assertTrue(host.view.playing && host.view.count < 41f)
+        click("travel-fingerprint-pause")
+        val at = host.view.count
+        frames(20); assertEquals(at, host.view.count)
+        click("travel-fingerprint-calendar"); frames(3)
+        click("travel-fingerprint-year-2005"); frames(5)
+        assertEquals("2005", texts("travel-fingerprint-counter").substringAfter("· "))
+        save("full-phone-2005")
+        click("travel-fingerprint-reset"); settle()
+        assertEquals(41f, host.view.count)
+    }
+
+    @Test
+    fun theArtworkCanStandAlone() = panel(390, 844, full = true) {
+        click("travel-fingerprint-clean"); settle()
+        assertNull(find("travel-fingerprint-back"))
+        click("travel-fingerprint-controls")
+        assertNotNull(find("travel-fingerprint-back"))
+    }
+
+    @Test
+    fun everyDesignCanBeChosenAndTheLoopSaysWhatItIs() = panel(390, 1400, full = true) {
+        click("travel-fingerprint-share")
+        assertNull(find("travel-fingerprint-canvas"), "the picture takes the place of the piece")
+        for (design in FingerprintDesign.entries) { click("travel-fingerprint-design-${design.id}"); frames(2); save("share-${design.id}") }
+        click("travel-fingerprint-material-black"); click("travel-fingerprint-format-1x1"); frames(2); save("share-black-square")
+        click("travel-fingerprint-design-loop"); frames(3)
+        assertTrue("15 seconds" in texts("travel-fingerprint-share-panel"))
+        assertNotNull(find("travel-fingerprint-save-loop"))
+        assertNull(find("travel-fingerprint-send"))
+    }
+
+    @Test
+    fun largeTextSmallAndWideWindowsKeepTheirControls() {
+        panel(360, 740, full = true, scale = 2f, locale = "de") { until("travel-fingerprint-play"); settle(); save("full-large-text"); assertTrue(until("travel-fingerprint-canvas").size.height > 180) }
+        panel(844, 390, full = true) { until("travel-fingerprint-play"); settle(); save("full-landscape") }
+        panel(1280, 800, history(133), full = true, pixels = 2f) { until("travel-fingerprint-play"); settle(); save("full-desktop"); click("travel-fingerprint-mode-sculpture"); settle(); save("full-desktop-sculpture") }
+        panel(360, 760, scale = 2f, locale = "pl") { until("travel-fingerprint-open"); settle(); save("overview-large-text") }
+    }
+}

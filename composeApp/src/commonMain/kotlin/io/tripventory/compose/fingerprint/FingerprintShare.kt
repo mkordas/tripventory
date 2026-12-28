@@ -102,21 +102,6 @@ internal fun FingerprintShare(piece: TravelFingerprint) {
             .testTag("travel-fingerprint-share-preview").semantics { contentDescription = label }) {
             with(poster) { if (loop) loop(second(), spec.material, 0.7f) else still(spec, piece) }
         }
-        WrappedFilterGroup(strings.text(UiTextFingerprint.SHARE_DESIGN)) {
-            for (design in fingerprintDesigns(piece)) WrappedChip(strings.text(design.labelKey), null, !loop && spec.design == design, "travel-fingerprint-design-${design.id}") { choose(spec.copy(design = design)) }
-            WrappedChip(strings.text(UiTextFingerprint.SHARE_LOOP), null, loop, "travel-fingerprint-design-loop") { loop = true; status = null }
-        }
-        if (!loop && spec.design == FingerprintDesign.YEAR) Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            for ((year, _) in piece.years.asReversed()) WrappedChip("$year", null, spec.year == year, "travel-fingerprint-share-year-$year") { choose(spec.copy(year = year)) }
-        }
-        WrappedFilterGroup(strings.text(UiTextFingerprint.SHARE_MATERIAL)) {
-            for ((material, key) in FINGERPRINT_MATERIALS) WrappedChip(strings.text(key), null, spec.material === material, "travel-fingerprint-material-${material.id}") { spec = spec.copy(material = material); status = null }
-        }
-        if (!loop) WrappedFilterGroup(strings.text(UiTextFingerprint.SHARE_FORMAT)) {
-            for (each in FingerprintFormat.entries) WrappedChip(each.label.ifEmpty { strings.text(UiTextFingerprint.SHARE_WALLPAPER) }, null, spec.format == each, "travel-fingerprint-format-${each.id}") { choose(spec.copy(format = each)) }
-            WrappedChip(strings.text(UiTextFingerprint.SHARE_NO_TEXT), null, !spec.text, "travel-fingerprint-no-text") { choose(spec.copy(text = !spec.text)) }
-            WrappedChip(strings.text(UiTextFingerprint.SHARE_TRANSPARENT), null, spec.transparent, "travel-fingerprint-transparent") { choose(spec.copy(transparent = !spec.transparent)) }
-        }
         FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             if (loop) Button({
                 val file = FingerprintLoopFile(locale = strings.language.code, countries = piece.countries.map { it.key }, continents = piece.continents, material = spec.material.id)
@@ -134,6 +119,21 @@ internal fun FingerprintShare(piece: TravelFingerprint) {
             }
         }
         status?.let { Text(strings.text(it), modifier = Modifier.testTag("travel-fingerprint-share-status").semantics { liveRegion = LiveRegionMode.Polite }) }
+        WrappedFilterGroup(strings.text(UiTextFingerprint.SHARE_DESIGN)) {
+            for (design in fingerprintDesigns(piece)) WrappedChip(strings.text(design.labelKey), null, !loop && spec.design == design, "travel-fingerprint-design-${design.id}") { choose(spec.copy(design = design)) }
+            WrappedChip(strings.text(UiTextFingerprint.SHARE_LOOP), null, loop, "travel-fingerprint-design-loop") { loop = true; status = null }
+        }
+        if (!loop && spec.design == FingerprintDesign.YEAR) Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            for ((year, _) in piece.years.asReversed()) WrappedChip("$year", null, spec.year == year, "travel-fingerprint-share-year-$year") { choose(spec.copy(year = year)) }
+        }
+        WrappedFilterGroup(strings.text(UiTextFingerprint.SHARE_MATERIAL)) {
+            for ((material, key) in FINGERPRINT_MATERIALS) WrappedChip(strings.text(key), null, spec.material === material, "travel-fingerprint-material-${material.id}") { spec = spec.copy(material = material); status = null }
+        }
+        if (!loop) WrappedFilterGroup(strings.text(UiTextFingerprint.SHARE_FORMAT)) {
+            for (each in FingerprintFormat.entries) WrappedChip(each.label.ifEmpty { strings.text(UiTextFingerprint.SHARE_WALLPAPER) }, null, spec.format == each, "travel-fingerprint-format-${each.id}") { choose(spec.copy(format = each)) }
+            WrappedChip(strings.text(UiTextFingerprint.SHARE_NO_TEXT), null, !spec.text, "travel-fingerprint-no-text") { choose(spec.copy(text = !spec.text)) }
+            WrappedChip(strings.text(UiTextFingerprint.SHARE_TRANSPARENT), null, spec.transparent, "travel-fingerprint-transparent") { choose(spec.copy(transparent = !spec.transparent)) }
+        }
         if (loop) StudioNote(strings.text(UiTextFingerprint.SHARE_LOOP_HELP, poster.seconds.toInt()), "travel-fingerprint-loop-help")
         else StudioNote(strings.text(UiTextFingerprint.SHARE_PRIVACY), "travel-fingerprint-share-privacy")
     }

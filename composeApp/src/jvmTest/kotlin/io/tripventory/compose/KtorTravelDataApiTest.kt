@@ -46,6 +46,28 @@ class KtorTravelDataApiTest {
     }
 
     @Test
+    fun `the travel fingerprint keeps the order and the honesty of its dates`() = runBlocking {
+        val engine = MockEngine { request ->
+            assertEquals("/api/v1/dashboard/travel-fingerprint", request.url.encodedPath)
+            assertEquals("pl-PL", request.headers[HttpHeaders.AcceptLanguage])
+            respond(
+                content = """{"countries":[{"geoEntityId":"b","name":"B"},{"geoEntityId":"a","name":"A","mapKey":"AAA","firstFrom":"2020-01-01","firstUntil":"2020-01-31","orderCertain":true}],"countingVersion":"v"}""",
+                status = HttpStatusCode.OK,
+                headers = headersOf(HttpHeaders.ContentType, "application/json")
+            )
+        }
+        val client = testClient(engine)
+        try {
+            val result = KtorTravelDataApi(client, "https://api.tripventory.test", languageTag = "pl-PL").travelFingerprint()
+            assertEquals(listOf("b", "a"), result.countries.map { it.geoEntityId })
+            assertEquals(listOf(false, true), result.countries.map { it.orderCertain })
+            assertEquals(null, result.countries.first().firstFrom)
+        } finally {
+            client.close()
+        }
+    }
+
+    @Test
     fun `set member pages send filters and cursors and decode the backend response`() = runBlocking {
         val engine = MockEngine { request ->
             assertEquals("/api/v1/collections/set-1/members", request.url.encodedPath)

@@ -78,6 +78,7 @@ internal class FingerprintLayout private constructor(
         private const val KNEE = 0.3
         private const val BLUR = 0.012
         private const val COAST = 0.3
+        private const val LONGEST_ISLAND = 2.4
         /** True outlines of small collections are drawn at this share of the ring they would become. */
         const val OPEN_SCALE = 0.86f
 
@@ -150,8 +151,9 @@ internal class FingerprintLayout private constructor(
                                 low = min(low, turn); high = max(high, turn)
                             }
                         }
-                        // Specks would only be dust between the rings, and a part that surrounds the centre would cut across them.
-                        artwork = max(x1 - x0, y1 - y0) * radius >= 0.6 && high - low <= 1.4
+                        // Specks would only be dust between the rings, and a long part has no room there except as a
+                        // sliver beside its own ring. The true outline always has all of them.
+                        artwork = max(x1 - x0, y1 - y0) * radius >= 0.6 && (high - low) * (1 + base) * radius <= LONGEST_ISLAND
                     }
                     for (i in 0 until n) {
                         val x = points[2 * i]; val y = points[2 * i + 1]
@@ -160,7 +162,7 @@ internal class FingerprintLayout private constructor(
                         val coast = FingerprintGeometry.at(outline.radial, theta)
                         val edge = FingerprintGeometry.at(drawn, theta)
                         val rho = if (r == 0) edge - 0.4f * tanh((coast - distance) * 2)
-                            else edge + 0.35f + 0.8f * tanh((distance - coast - base) * radius.toFloat() / 3)
+                            else edge + 0.35f + 0.8f * tanh((distance - coast - base) * radius.toFloat() / 1.2f)
                         val v = first + i
                         art[2 * v] = (rho * cos(theta)).toFloat()
                         art[2 * v + 1] = (rho * sin(theta)).toFloat()

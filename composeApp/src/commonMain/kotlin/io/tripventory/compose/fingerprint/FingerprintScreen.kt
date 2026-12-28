@@ -81,7 +81,7 @@ internal fun TravelFingerprintScreen(modifier: Modifier = Modifier) {
     val strings = LocalUiStrings.current
     val focus = LocalFocusManager.current
     fun back() { focus.clearFocus(force = true); host.navigate(AppRoute.Overview) }
-    DisposableEffect(host) { onDispose { host.view.focusOn(-1); host.view.seek(1f); if (host.view.turning) host.view.toggleTurning(); host.view.reset() } }
+    DisposableEffect(host) { onDispose { host.view.focusOn(-1); host.view.seek(1f); host.view.show(host.mode) } }
     Box(modifier.fillMaxSize().testTag("travel-fingerprint-screen")
         .onKeyEvent { if (it.type == KeyEventType.KeyDown && it.key == Key.Escape) { back(); true } else false }.safeDrawingPadding()) {
         val piece = host.piece
@@ -118,22 +118,23 @@ private fun Piece(host: TravelFingerprintHost, piece: TravelFingerprint, onBack:
             modifier = Modifier.fillMaxSize().testTag("travel-fingerprint-canvas").semantics {
                 contentDescription = view.focus.takeIf { it >= 0 }?.let { piece.countries[it].name } ?: strings.fingerprintSpoken(piece.size, piece.continents)
             })
-        if (clean) StudioIconActionAt(Modifier.align(Alignment.TopEnd)) {
-            StudioIconAction(TripventoryIcons.Collapse, strings.text(UiTextFingerprint.CONTROLS), "travel-fingerprint-controls") { focus.clearFocus(force = true); clean = false }
+        // The same corner takes the controls away and brings them back.
+        Box(Modifier.align(Alignment.TopEnd).padding(4.dp)) {
+            if (clean) StudioIconAction(TripventoryIcons.Collapse, strings.text(UiTextFingerprint.CONTROLS), "travel-fingerprint-controls") { focus.clearFocus(force = true); clean = false }
+            else StudioIconAction(TripventoryIcons.Expand, strings.text(UiTextFingerprint.CLEAN), "travel-fingerprint-clean") { focus.clearFocus(force = true); clean = true }
         }
     }
 
     @Composable
-    fun Bar() = Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+    fun Bar(wide: Boolean) = Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         StudioIconAction(Icons.AutoMirrored.Filled.ArrowBack, strings.text(UiTextFingerprint.BACK), "travel-fingerprint-back", onBack)
         Column(Modifier.weight(1f).padding(horizontal = 4.dp)) {
-            Text(strings.text(UiTextFingerprint.TITLE), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, maxLines = 1,
-                overflow = TextOverflow.Ellipsis, modifier = Modifier.semantics { heading() })
+            Text(strings.text(UiTextFingerprint.TITLE), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold,
+                modifier = Modifier.semantics { heading() })
             Text(strings.fingerprintSummary(piece.size, piece.continents), style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        StudioIconAction(Icons.AutoMirrored.Filled.List, strings.text(UiTextFingerprint.LIST), "travel-fingerprint-list-open") { open(Panel.LIST) }
-        StudioIconAction(TripventoryIcons.Expand, strings.text(UiTextFingerprint.CLEAN), "travel-fingerprint-clean") { focus.clearFocus(force = true); clean = true }
+        if (!wide || panel == Panel.SHARE) StudioIconAction(Icons.AutoMirrored.Filled.List, strings.text(UiTextFingerprint.LIST), "travel-fingerprint-list-open") { open(Panel.LIST) }
         StudioIconAction(Icons.Filled.Share, strings.text(UiTextFingerprint.SHARE), "travel-fingerprint-share") { open(Panel.SHARE) }
     }
 
@@ -155,23 +156,24 @@ private fun Piece(host: TravelFingerprintHost, piece: TravelFingerprint, onBack:
         if (maxWidth >= 840.dp || maxWidth > maxHeight && maxWidth >= 600.dp) Row(Modifier.fillMaxSize()) {
             Art(Modifier.weight(1f).fillMaxHeight())
             Column(Modifier.width(if (this@BoxWithConstraints.maxWidth >= 840.dp) 400.dp else 300.dp).fillMaxHeight()) {
-                Bar()
-                if (panel == Panel.LIST) Order(piece, view.focus, Modifier.weight(1f)) { view.focusOn(it) }
-                Column(Modifier.then(if (panel == Panel.LIST) Modifier.heightIn(max = half) else Modifier.weight(1f)).verticalScroll(rememberScrollState())
+                Bar(wide = true)
+                val sharing = panel == Panel.SHARE
+                // A tall window has room for the order beside the piece; a phone on its side does not.
+                val roomForOrder = this@BoxWithConstraints.maxHeight >= 640.dp && !sharing
+                Column(Modifier.then(if (roomForOrder) Modifier.heightIn(max = this@BoxWithConstraints.maxHeight * 0.6f) else Modifier.weight(1f)).verticalScroll(rememberScrollState())
                     .padding(horizontal = 16.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) { Below(wide = true) }
+                if (roomForOrder) Order(piece, view.focus, Modifier.weight(1f)) { view.focusOn(it) }
             }
         } else Column(Modifier.fillMaxSize()) {
-            Bar()
-            Art(Modifier.weight(1f).fillMaxWidth())
+            Bar(wide = false)
+            // The picture that is being made takes the place of the piece.
+            if (panel != Panel.SHARE) Art(Modifier.weight(1f).fillMaxWidth())
             if (panel == Panel.LIST) Order(piece, view.focus, Modifier.heightIn(max = half)) { panel = Panel.TIME; view.focusOn(it) }
-            else Column(Modifier.fillMaxWidth().heightIn(max = half).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp),
+            else Column(Modifier.fillMaxWidth().then(if (panel == Panel.SHARE) Modifier.weight(1f) else Modifier.heightIn(max = half)).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp),
                 horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) { Below(wide = false) }
         }
     }
 }
-
-@Composable
-private fun StudioIconActionAt(modifier: Modifier, content: @Composable () -> Unit) = Box(modifier.padding(8.dp)) { content() }
 
 /** Facts of one ring, only what the records support. */
 @Composable

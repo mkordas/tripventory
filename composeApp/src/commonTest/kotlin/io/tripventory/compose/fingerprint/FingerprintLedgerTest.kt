@@ -82,6 +82,13 @@ class FingerprintLedgerTest {
     }
 
     @Test
+    fun aVisitKnownOnlyByItsMonthIsStillRecentWhileThatMonthLasts() {
+        val base = FingerprintLedger.next(null, history(*old), today)
+        val grown = history(*old).let { it.copy(countries = it.countries + TravelFingerprintCountryDto("c", "c", firstFrom = "2026-06-01", firstUntil = "2026-06-30")) }
+        assertEquals(FingerprintNews(listOf("c"), true), FingerprintLedger.next(base, grown, today).pending)
+    }
+
+    @Test
     fun waitingNewsGrowIntoOneRevealInsteadOfAQueue() {
         val store = OfflineReadCache(settings(), "one").ledger()
         store.observe(history(*old), today)
