@@ -62,8 +62,15 @@ class LogbookWebE2ETest : WebE2ESupport() {
         hint.scrollComposeInMainList()
         assertThat(hint).isVisible()
         page.selectDate("memory-unlock", day.toString(), openFromMainList = true)
+        // The inline calendar collapses after selecting the day. The Save button
+        // moves by the height of that grid; do not click its old physical position.
+        val hidden = Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN)
+        page.locator("#memory-unlock-day-${day.dayOfMonth}").waitFor(hidden)
+        page.locator("#memory-unlock-step-year").waitFor(hidden)
+        val selectedDay = day.format(java.time.format.DateTimeFormatter.ofPattern("MMMM d, uuuu", java.util.Locale.ENGLISH))
+        assertThat(page.locator("#memory-unlock")).containsText(selectedDay)
         val response = page.waitForResponse({ it.request().method() == "PUT" && it.url().contains("$path/") }) {
-            page.locator("#memory-save").clickComposeInMainList()
+            page.locator("#memory-save").clickComposeInMainList(minimumStableMillis = 350L)
         }
         assertEquals(200, response.status())
         val sent = JsonParser.parseString(response.request().postData()).asJsonObject

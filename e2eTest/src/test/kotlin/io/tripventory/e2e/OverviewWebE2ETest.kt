@@ -1059,6 +1059,14 @@ class OverviewWebE2ETest : WebE2ESupport() {
         // This verifies the live Overview, not empty-account onboarding.
         // Seed an actual flight so the normal dashboard is selected directly.
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
+        installRankingFixture() // Only airport directory figures; history and visit reads remain real.
+        // Deliberately hold the real cold flight-list request until the independent catalogue responds.
+        val timedHistoryRoute = "**/api/v1/flights"
+        var heldTimedHistory: Route? = null
+        page.route(timedHistoryRoute) { route ->
+            if (route.request().method() == "GET" && heldTimedHistory == null) heldTimedHistory = route
+            else route.resume()
+        }
         var catalogueRequests = 0
         var catalogueResponses = 0
         var summaryResponses = 0
@@ -1086,7 +1094,13 @@ class OverviewWebE2ETest : WebE2ESupport() {
         // The flight tile is inside the mounted, non-lazy Overview stats card.
         // Confirm live responses before framing it with real list scrolling.
         page.locator("#overview-stats").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.ATTACHED))
-        page.waitForCondition { catalogueResponses > 0 && summaryResponses > 0 }
+        page.waitForCondition { catalogueResponses > 0 && summaryResponses > 0 && heldTimedHistory != null }
+        assertEquals(1, catalogueRequests, "The catalogue does not wait for or duplicate the cold flight read")
+        val held = checkNotNull(heldTimedHistory)
+        val heldRequest = held.request()
+        val timed = page.waitForResponse({ response -> response.request() === heldRequest }) { held.resume() }
+        assertTrue(timed.ok(), "The real seeded flight history must complete after the catalogue")
+        page.unroute(timedHistoryRoute)
         val tile = page.locator("#overview-stats-flights")
         tile.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.ATTACHED))
         val browser = checkNotNull(page.viewportSize())
@@ -1103,6 +1117,23 @@ class OverviewWebE2ETest : WebE2ESupport() {
         assertThat(tile).hasText(Pattern.compile("^1\\s*Flights flown$"))
         assertThat(page.locator("#first-atlas-import, #first-atlas-skip")).hasCount(0)
         page.locator("#home-sights-browse-all").waitFor()
+        // The ranked shelf is gated on the controller's published current history (READY),
+        // not merely HTTP completion. Its three remaining rows prove KRK and FRA were
+        // consumed from the real seeded flight, after the date-only lane has settled.
+        val listViewport = page.locator("#main-scroll-list")
+        val ranking = page.locator("#unvisited-airports")
+        page.waitForCondition {
+            if (ranking.count() > 0) return@waitForCondition true
+            val bounds = listViewport.boundingBox() ?: return@waitForCondition false
+            page.mouse().move(bounds.x + 8.0, bounds.y + bounds.height / 2.0)
+            page.mouse().wheel(0.0, bounds.height * 0.65)
+            false
+        }
+        ranking.locator("#unvisited-rank-3").waitFor()
+        ranking.locator("#unvisited-rank-3").scrollComposeInMainList(
+            browserBottomInset = bottomInset, minimumStableMillis = 350L)
+        assertRankedPreview(ranking, listOf("CDG", "SIN", "QZZ"))
+        assertTrue(page.url().endsWith("#/overview"), "History witness must remain on Overview")
         assertEquals(1, catalogueRequests, "Overview should fetch the catalogue once, not once per consumer")
     }
 

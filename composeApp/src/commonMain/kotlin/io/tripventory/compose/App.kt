@@ -581,7 +581,8 @@ fun App(
     val overviewRefreshKey = listOf(state.savedFlights, pendingMutations, overviewVisitRevision)
     val overviewSights = rememberOverviewSights(
         api = activeTravelDataApi, readCache = readCache, languageTag = activeLanguageTag,
-        accountNamespace = accountNamespace, refreshKey = overviewRefreshKey, enabled = route == AppRoute.Overview
+        // Sight visits are driven by visit/achievement writes, not by cold flight-list hydration.
+        accountNamespace = accountNamespace, refreshKey = listOf(pendingMutations, overviewVisitRevision), enabled = route == AppRoute.Overview
     )
     val rarestFinds = rememberRarestFinds(
         api = activeTravelDataApi, readCache = readCache, accountNamespace = accountNamespace,
