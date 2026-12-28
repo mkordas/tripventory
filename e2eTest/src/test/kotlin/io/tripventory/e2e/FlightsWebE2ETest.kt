@@ -1414,9 +1414,12 @@ class FlightsWebE2ETest : WebE2ESupport() {
         captureEvidence("flight-open-jaw-prompt-wide")
 
         page.setViewportSize(390, 844)
-        revealBelow(addTrip)
-        addTrip.clickCompose()
+        revealBelow(addTrip, frame = false)
+        // The global phone dock can cover an otherwise visible Compose target.
+        // Frame the actual whole action above it, then use one physical click.
+        addTrip.clickComposeInMainList(browserBottomInset = 96.0, minimumStableMillis = 350L)
         val editor = page.locator("#road-trip-editor")
+        editor.waitFor()
         val start = editor.getByText("1. CDG", Locator.GetByTextOptions().setExact(true))
         val end = editor.getByText("2. FRA", Locator.GetByTextOptions().setExact(true))
         revealBelow(end)
