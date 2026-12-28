@@ -1086,13 +1086,23 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.addInitScript(
             """
             window.rejectOfflineOverviewSave = true;
-            // The offline cache lives in IndexedDB, so a full browser is simulated on IDBObjectStore.put.
+            window.overviewQuotaAudit = { rejected: 0, lastReject: 0, committedManifests: 0 };
+            // Only the real Overview cache writes are fault-injected. Count actual
+            // rejected puts and successful manifest transactions, never payloads.
             const originalPut = IDBObjectStore.prototype.put;
             IDBObjectStore.prototype.put = function (value, key) {
-                if (window.rejectOfflineOverviewSave && String(key).startsWith("tripventory.store.cache.local.overview_stats_")) {
+                const name = String(key);
+                const targeted = name.startsWith("tripventory.store.cache.local.overview_stats_");
+                if (targeted && window.rejectOfflineOverviewSave) {
+                    window.overviewQuotaAudit.rejected++;
+                    window.overviewQuotaAudit.lastReject = performance.now();
                     throw new DOMException("Test storage quota exceeded", "QuotaExceededError");
                 }
-                return originalPut.apply(this, arguments);
+                const request = originalPut.apply(this, arguments);
+                if (name === "tripventory.store.cache.local.overview_stats_v3_all.manifest") {
+                    this.transaction.addEventListener("complete", () => window.overviewQuotaAudit.committedManifests++, { once: true });
+                }
+                return request;
             };
             """.trimIndent()
         )
@@ -1102,20 +1112,97 @@ class OverviewWebE2ETest : WebE2ESupport() {
         val hidden = Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN)
         val exact = Page.GetByTextOptions().setExact(true)
 
-        warning.waitFor()
-        page.getByText("Dismiss", exact).clickCompose()
-        warning.waitFor(hidden)
+        fun rejectedWrites(): Int =
+            (page.evaluate("() => window.overviewQuotaAudit.rejected") as Number).toInt()
+        fun committedManifests(): Int =
+            (page.evaluate("() => window.overviewQuotaAudit.committedManifests") as Number).toInt()
+        fun awaitRejectedCopy(after: Int) {
+            // A logical generation can emit multiple deferred quota failures.
+            // Test Dismiss after a real failed write and a quiet observed
+            // failure interval, not immediately after the first queued chunk.
+            page.waitForCondition {
+                page.evaluate(
+                    "after => window.overviewQuotaAudit.rejected > after && performance.now() - window.overviewQuotaAudit.lastReject >= 700",
+                    after,
+                ) == true
+            }
+            warning.waitFor()
+        }
+
+        awaitRejectedCopy(after = 0)
+        val beforeDismiss = rejectedWrites()
+        val dismissRoute = page.url()
+        page.getByText("Dismiss", exact).clickCompose(requireWholeBounds = true, minimumStableMillis = 350L)
+        try {
+            warning.waitFor(hidden)
+            val hiddenSince = System.nanoTime()
+            page.waitForCondition {
+                assertEquals(dismissRoute, page.url(), "Dismiss must not navigate away from Overview")
+                assertTrue(!warning.isVisible, "Dismissed warning must stay hidden on the current Overview")
+                assertEquals(beforeDismiss, rejectedWrites(), "No further quota rejection may reassert the dismissed warning")
+                System.nanoTime() - hiddenSince >= 700_000_000L
+            }
+        } catch (failure: Throwable) {
+            val afterDismiss = runCatching { rejectedWrites() }.getOrNull()
+            println("OVERVIEW-QUOTA dismiss did not stay hidden: rejectedBefore=$beforeDismiss rejectedAfter=$afterDismiss")
+            throw failure
+        }
 
         fun reopenOverview() {
             page.locator("#navigation-road_trips").clickCompose()
             page.locator("#road-trip-city-search").waitFor()
-            page.locator("#navigation-overview").clickCompose()
+            val response = page.waitForResponse({ response ->
+                response.request().method() == "GET" &&
+                    java.net.URI(response.url()).path == "/api/v1/dashboard/overview-stats"
+            }) {
+                page.locator("#navigation-overview").clickCompose()
+            }
+            assertTrue(response.ok(), "Overview must reload from the real backend")
         }
 
+        val beforeSecondFailure = rejectedWrites()
         reopenOverview()
-        warning.waitFor()
+        awaitRejectedCopy(after = beforeSecondFailure)
+        val beforeRecovery = committedManifests()
         page.evaluate("window.rejectOfflineOverviewSave = false")
         reopenOverview()
+        page.waitForCondition { committedManifests() > beforeRecovery }
+        // Confirm the actual all-time generation and each referenced chunk in a
+        // read-only transaction. A manifest commit alone may follow an older
+        // rejected chunk; optimistic UI state is not persistence evidence.
+        page.waitForCondition {
+            page.evaluate(
+                """
+                () => new Promise(resolve => {
+                    const db = globalThis.__tvIdb?.['tripventory-offline'];
+                    if (!db) { resolve(false); return; }
+                    const prefix = 'tripventory.store.cache.local.overview_stats_v3_all';
+                    try {
+                        const tx = db.transaction('kv', 'readonly');
+                        const store = tx.objectStore('kv');
+                        let valid = false;
+                        tx.oncomplete = () => resolve(valid);
+                        tx.onerror = tx.onabort = () => resolve(false);
+                        const request = store.get(prefix + '.manifest');
+                        request.onsuccess = () => {
+                            const raw = request.result;
+                            if (typeof raw !== 'string') return;
+                            const generation = raw.match(/"generation"\s*:\s*([1-9]\d*)/);
+                            let manifest;
+                            try { manifest = JSON.parse(raw); } catch (_) { return; }
+                            if (!generation || !Number.isInteger(manifest.chunks) || manifest.chunks < 1 ||
+                                manifest.chunks > 10000 || typeof manifest.checksum !== 'string' || !manifest.checksum) return;
+                            valid = true;
+                            for (let i = 0; i < manifest.chunks; i++) {
+                                const chunk = store.getKey(prefix + '.g' + generation[1] + '.c' + i);
+                                chunk.onsuccess = () => { if (chunk.result === undefined) valid = false; };
+                            }
+                        };
+                    } catch (_) { resolve(false); }
+                })
+                """.trimIndent(),
+            ) == true
+        }
         warning.waitFor(hidden)
     }
 
