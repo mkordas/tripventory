@@ -26,16 +26,20 @@ retained for seven days. No AI, secrets, paid service or external benchmark stor
   Backend retains its 200k alias fixture, 100 samples and now 30 warmup reads.
   Both suites log raw samples, p25/p75, p50 and p95. The established relative gates are Explore p50
   and backend p95; companion percentiles are diagnostic. Explore's existing generous absolute
-  ceilings now apply to p95 rather than a single sample. Ordinary backend p95 must still be <50 ms.
+  ceilings now apply to p95 rather than a single sample. Local backend p95 must stay below 50 ms.
+  Under #1165, hosted Tripventory CI temporarily allows Overview p95 below 60 ms.
+  Hosted paired comparisons use the same 60 ms limit for Overview and for the three
+  period analytics reads (lifetime, year.compare, items) on both revisions. Period
+  analytics still has a direct absolute assertion per run. Other backend limits stay at 50 ms.
 - The paired runner uses the same candidate benchmark sources on both revisions when different.
   Correctness/index assertions are always strict. Missing, skipped, failed or incompatible baseline
   or candidate results block the comparison (changed harness incompatible with baseline is
   `BASELINE_NOT_COMPARABLE`).
 - Four balanced pairs (AB, BA, BA, AB). Three of four material regressions (>30% and >=1 ms)
-  or new paired 50 ms backend breaches trigger exactly two predeclared confirmation pairs
+  or new paired backend budget breaches trigger exactly two predeclared confirmation pairs
   (BA, AB). All six pairs are retained; hard relative regression requires five of six material
   regressions and a median ratio >1.30. A new absolute breach requires five of six pairs to
-  cross from below 50 ms to at least 50 ms. One outlier cannot veto confirmation; median delta
+  cross from below the metric limit to at least that limit. One outlier cannot veto confirmation; median delta
   >10% warns and other mixed evidence is inconclusive. Ordinary CI's absolute gate stays strict.
 - On changes to the comparison script or Explore benchmark harness, run separate real A/A and
   controlled A/B calibration on identical candidate revisions. A/B adds an actual temporary
