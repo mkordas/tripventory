@@ -162,6 +162,23 @@ class TravelAnalyticsTest : FunSpec({
         }
     }
 
+    test("lifetime continents include undated countries and annual buckets include non-country evidence") {
+        val events = listOf(
+            countryEvidence(null, entityId = "undated"),
+            countryEvidence(null, entityId = "repeat"),
+            countryEvidence("2022-01-01", entityId = "repeat"),
+            countryEvidence("2022-04-01", entityId = "repeat"),
+            airportEvidence("airfield", "2017-01-01"),
+        )
+        val facts = AnalyticsFacts(evidence = events, continentsOf = mapOf(
+            "undated" to setOf("EU", "AS"), "repeat" to setOf("AS"), "airfield" to setOf("AF"),
+        ))
+        val result = TravelAnalytics.summarize(facts, AnalyticsPeriod.Lifetime, today = LocalDate(2025, 6, 1))
+        assertEquals(AnalyticsContinents(2, 0), result.continents)
+        assertEquals(AnalyticsKindSummary(AnalyticsKind.COUNTRY, 2, 0, 0, 0, 0, 1), result.kind(AnalyticsKind.COUNTRY))
+        assertEquals(listOf(AnalyticsYear(2017, 0, 0, 0), AnalyticsYear(2022, 1, 1, 0)), result.byYear)
+    }
+
     test("annual buckets agree with year reads across ties, coarse overlaps and gaps") {
         val today = LocalDate(2025, 6, 1)
         val facts = AnalyticsFacts(
