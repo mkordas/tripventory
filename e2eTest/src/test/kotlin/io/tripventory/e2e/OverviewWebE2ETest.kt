@@ -1144,6 +1144,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
             """.trimIndent()
         )
         page.navigate("$webBaseUrl/#/overview")
+        page.locator("#overview-stats").waitFor()
         val warning = page.getByText("Offline copy not updated: device storage is full.")
         val hidden = Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN)
         val exact = Page.GetByTextOptions().setExact(true)
