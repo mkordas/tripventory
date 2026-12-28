@@ -19,7 +19,7 @@ data class FingerprintLoopFile(
     val material: String,
     val fps: Int = 60,
 ) {
-    val profile: MotionOutputProfile get() = MotionOutputProfile.travelFilm(ultraHd = false, fps = fps)
+    val profile: MotionOutputProfile get() = MotionOutputProfile.travelFilm(label = "1080p", width = 1080, fps = fps)
 
     companion object {
         const val SCHEMA = "tripventory.travel-fingerprint.v1"

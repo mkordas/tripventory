@@ -47,7 +47,7 @@ class TravelAnalyticsFactsLoader(
     fun load(userId: UUID): AnalyticsFacts = facts(userId)
 
     private fun facts(userId: UUID): AnalyticsFacts {
-        val (options, flightRead) = countries.overviewFlights(userId)
+        val (options, flightRead) = countries.analyticsFlights(userId)
         // Geography depends on entity and explicit sides, not on the number of repeated visits.
         // Expand each original typed source below, using its own authoritative dates.
         val projection = footprint.countryAnalyticsProjection(userId)
