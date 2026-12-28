@@ -45,7 +45,7 @@ actual fun platformStoryVoiceCapability(): StoryVoiceCapability = when (AVAudioS
 
 actual fun platformStoryAudioSupported(): Boolean = platformStoryVoiceCapability().offersVoiceEntry
 
-actual fun createPlatformStoryAudioSession(): StoryAudioSession = IosStoryAudioSession()
+actual fun createPlatformStoryAudioSession(loginCurrent: () -> Boolean): StoryAudioSession = IosStoryAudioSession(StoryAudioAdmission(loginCurrent))
 
 /**
  * iOS long-session chunked AAC recorder (≥ 30 min, §7).
@@ -53,7 +53,7 @@ actual fun createPlatformStoryAudioSession(): StoryAudioSession = IosStoryAudioS
  * Temporary segment files are removed immediately after reading or on discard/account switch.
  */
 @OptIn(ExperimentalForeignApi::class, BetaInteropApi::class)
-internal class IosStoryAudioSession : StoryAudioSession {
+internal class IosStoryAudioSession(private val admission: StoryAudioAdmission) : StoryAudioSession {
     private val _state = MutableStateFlow(StoryRecordingState.IDLE)
     override val state: StateFlow<StoryRecordingState> = _state
     private val _elapsed = MutableStateFlow(0)
@@ -81,6 +81,7 @@ internal class IosStoryAudioSession : StoryAudioSession {
     private var interruptionObserver: Any? = null
 
     override fun start(onChunk: (StoryAudioChunk) -> Unit, onStarted: (Boolean) -> Unit, initialChunkIndex: Int) {
+        if (!admission.current()) { onStarted(false); return }
         val token = ++sessionToken
         stopTimers()
         removeInterruptionObserver()
@@ -100,7 +101,7 @@ internal class IosStoryAudioSession : StoryAudioSession {
         val session = AVAudioSession.sharedInstance()
         session.requestRecordPermission { granted ->
             dispatch_async(dispatch_get_main_queue()) {
-                if (token != sessionToken) return@dispatch_async
+                if (!admission.completePermission(token == sessionToken) { discard(); onStarted(false) }) return@dispatch_async
                 if (!granted) {
                     _error.value = StoryRecorderError.PERMISSION_DENIED
                     onStarted(false)
@@ -108,6 +109,7 @@ internal class IosStoryAudioSession : StoryAudioSession {
                 }
                 installInterruptionObserver(token)
                 val ok = startSegment(session)
+                if (!admission.current()) { discard(); onStarted(false); return@dispatch_async }
                 if (ok) {
                     _state.value = StoryRecordingState.RECORDING
                     startTimers(token)
@@ -129,12 +131,15 @@ internal class IosStoryAudioSession : StoryAudioSession {
     }
 
     override fun resume() {
+        if (!admission.current()) { discard(); return }
         if (_state.value != StoryRecordingState.PAUSED) return
         val session = AVAudioSession.sharedInstance()
         val activeOk = memScoped {
             session.setActive(true, error = alloc<ObjCObjectVar<NSError?>>().ptr)
         }
-        val ok = activeOk && (recorder?.record() ?: startSegment(session))
+        if (activeOk) activeOwner = this@IosStoryAudioSession
+        val ok = activeOk && admission.current() && (recorder?.record() ?: startSegment(session))
+        if (!admission.current()) { discard(); return }
         if (ok) {
             _state.value = StoryRecordingState.RECORDING
             startTimers(sessionToken)
@@ -206,9 +211,11 @@ internal class IosStoryAudioSession : StoryAudioSession {
     }
 
     private fun startSegment(session: AVAudioSession): Boolean = memScoped {
+        if (!admission.current()) return@memScoped false
         val err = alloc<ObjCObjectVar<NSError?>>()
         if (!session.setCategory(AVAudioSessionCategoryPlayAndRecord, error = err.ptr)) return@memScoped false
-        if (!session.setActive(true, error = err.ptr)) return@memScoped false
+        if (!admission.current() || !session.setActive(true, error = err.ptr)) return@memScoped false
+        activeOwner = this@IosStoryAudioSession
         val url = NSURL.fileURLWithPath(NSTemporaryDirectory() + "tripventory-story-" + NSUUID().UUIDString + ".m4a")
         val settings: Map<Any?, *> = mapOf(
             AVFormatIDKey to NSNumber(unsignedInt = kAudioFormatMPEG4AAC),
@@ -218,8 +225,9 @@ internal class IosStoryAudioSession : StoryAudioSession {
         )
         val created = AVAudioRecorder(uRL = url, settings = settings, error = err.ptr) ?: return@memScoped false
         created.meteringEnabled = true
-        if (!created.prepareToRecord() || !created.record()) {
+        if (!admission.current() || !created.prepareToRecord() || !admission.current() || !created.record()) {
             created.stop()
+            url.path?.let { NSFileManager.defaultManager.removeItemAtPath(it, error = null) }
             return@memScoped false
         }
         recorder = created
@@ -229,6 +237,7 @@ internal class IosStoryAudioSession : StoryAudioSession {
     }
 
     private fun rotateChunk(restart: Boolean, onDone: (() -> Unit)? = null) {
+        if (!admission.current()) { discard(); onDone?.invoke(); return }
         val token = sessionToken
         val active = recorder
         val url = file
@@ -256,7 +265,7 @@ internal class IosStoryAudioSession : StoryAudioSession {
                 } else null
                 dispatch_async(dispatch_get_main_queue()) {
                     if (token == sessionToken) {
-                        if (base64 != null) {
+                        if (admission.current() && base64 != null) {
                             cb(StoryAudioChunk(idx, "audio/mp4", base64, duration))
                         }
                         pendingIoCount = (pendingIoCount - 1).coerceAtLeast(0)
@@ -288,6 +297,7 @@ internal class IosStoryAudioSession : StoryAudioSession {
         stopTimers()
         meterTimer = NSTimer.scheduledTimerWithTimeInterval(0.1, true) { _ ->
             if (token != sessionToken) { stopTimers(); return@scheduledTimerWithTimeInterval }
+            if (!admission.current()) { discard(); return@scheduledTimerWithTimeInterval }
             val rec = recorder ?: return@scheduledTimerWithTimeInterval
             rec.updateMeters()
             val db = rec.averagePowerForChannel(0u).toDouble()
@@ -297,6 +307,7 @@ internal class IosStoryAudioSession : StoryAudioSession {
         }
         clockTimer = NSTimer.scheduledTimerWithTimeInterval(1.0, true) { _ ->
             if (token != sessionToken) { stopTimers(); return@scheduledTimerWithTimeInterval }
+            if (!admission.current()) { discard(); return@scheduledTimerWithTimeInterval }
             val next = _elapsed.value + 1
             _elapsed.value = next
             if (next >= 30 * 60) {
@@ -322,9 +333,15 @@ internal class IosStoryAudioSession : StoryAudioSession {
     }
 
     private fun deactivate() = memScoped {
+        if (activeOwner !== this@IosStoryAudioSession) return@memScoped
+        activeOwner = null
         AVAudioSession.sharedInstance().setActive(
             false, withOptions = AVAudioSessionSetActiveOptionNotifyOthersOnDeactivation,
             error = alloc<ObjCObjectVar<NSError?>>().ptr
         )
+    }
+
+    companion object {
+        private var activeOwner: IosStoryAudioSession? = null
     }
 }
