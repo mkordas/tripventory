@@ -1,0 +1,16 @@
+{
+  "pr": 1171,
+  "head": "4a1d48f7fc2e2c3dd0fb59cd8429e64e1bd4d194",
+  "revision": "4a1d48f7fc2e2c3dd0fb59cd8429e64e1bd4d194",
+  "spec": "road-trip-unique-wide, road-trip-unique-phone",
+  "views": [
+    "road-trip-unique-wide",
+    "road-trip-unique-phone"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "road-trip-unique-wide": "desktop",
+    "road-trip-unique-phone": "mobile"
+  },
+  "key": "388c4e097ac933f5"
+}
