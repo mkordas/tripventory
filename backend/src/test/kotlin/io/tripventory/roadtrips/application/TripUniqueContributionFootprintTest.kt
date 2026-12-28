@@ -6,9 +6,12 @@ import io.tripventory.footprint.application.SourceLabel
 import io.tripventory.footprint.application.UserFootprintFacts
 import io.tripventory.footprint.application.UserFootprintRepository
 import io.tripventory.shared.domain.footprint.DirectVisitFact
+import io.tripventory.shared.domain.footprint.FlightPrecision
+import io.tripventory.shared.domain.footprint.FlightSegmentFact
 import io.tripventory.shared.domain.footprint.GeoNode
 import io.tripventory.shared.domain.footprint.GeoType
 import io.tripventory.shared.domain.footprint.TripStopFact
+import kotlinx.datetime.LocalDate
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -29,10 +32,25 @@ class TripUniqueContributionFootprintTest {
     private val stopParis = "30000000-0000-4000-8000-000000000001"
     private val stopLyon = "30000000-0000-4000-8000-000000000002"
 
+    private val berlin = "10000000-0000-4000-8000-000000000003"
+    private val germany = "20000000-0000-4000-8000-000000000002"
+    private val stopBerlin = "30000000-0000-4000-8000-000000000003"
+    private val rome = "10000000-0000-4000-8000-000000000004"
+    private val italy = "20000000-0000-4000-8000-000000000003"
+    private val stopRome = "30000000-0000-4000-8000-000000000004"
+    private val cdg = "40000000-0000-4000-8000-000000000001"
+    private val fco = "40000000-0000-4000-8000-000000000002"
+
     private val nodes = mapOf(
         france to GeoNode(france, GeoType.TERRITORIAL_UNIT, countsAsCountry = true),
+        germany to GeoNode(germany, GeoType.TERRITORIAL_UNIT, countsAsCountry = true),
+        italy to GeoNode(italy, GeoType.TERRITORIAL_UNIT, countsAsCountry = true),
         paris to GeoNode(paris, GeoType.CITY, territorialUnitIds = listOf(france)),
         lyon to GeoNode(lyon, GeoType.CITY, territorialUnitIds = listOf(france)),
+        berlin to GeoNode(berlin, GeoType.CITY, territorialUnitIds = listOf(germany)),
+        rome to GeoNode(rome, GeoType.CITY, territorialUnitIds = listOf(italy)),
+        cdg to GeoNode(cdg, GeoType.AIRPORT, territorialUnitIds = listOf(france)),
+        fco to GeoNode(fco, GeoType.AIRPORT, territorialUnitIds = listOf(italy)),
     )
 
     @Test
@@ -51,6 +69,20 @@ class TripUniqueContributionFootprintTest {
     }
 
     @Test
+    fun `equal remaining country count still reports the lost country id`() {
+        val facts = facts(
+            TripStopFact(stopParis, paris, roadTripId = tripA.toString()),
+            TripStopFact(stopBerlin, berlin, roadTripId = tripB.toString()),
+        )
+        val onlyA = service(trip(tripA, "COMPLETED"), facts).evaluate(userId, tripA, "en")
+        val onlyB = service(trip(tripB, "COMPLETED"), facts).evaluate(userId, tripB, "en")
+        assertEquals(listOf(france), onlyA.countries.map { it.entityId })
+        assertEquals(listOf(germany), onlyB.countries.map { it.entityId })
+        assertEquals(1, onlyA.countries.size)
+        assertEquals(onlyA.countries.size, onlyB.countries.size)
+    }
+
+    @Test
     fun `independent visit keeps city and country credit`() {
         val service = service(
             trip(tripA, "COMPLETED"),
@@ -65,8 +97,37 @@ class TripUniqueContributionFootprintTest {
     }
 
     @Test
+    fun `independent stay flight keeps country credit`() {
+        val day = LocalDate(2025, 3, 1)
+        val service = service(
+            trip(tripA, "COMPLETED"),
+            facts(
+                TripStopFact(stopRome, rome, roadTripId = tripA.toString()),
+                flights = listOf(
+                    FlightSegmentFact("in", cdg, fco, FlightPrecision.TIMED, day, day, 0, 2 * 60 * 60_000L),
+                    FlightSegmentFact("out", fco, cdg, FlightPrecision.TIMED, day, day, 10 * 60 * 60_000L, 12 * 60 * 60_000L),
+                ),
+            ),
+        )
+        val result = service.evaluate(userId, tripA, "en")
+        assertTrue(result.countries.none { it.entityId == italy })
+        assertEquals(listOf(rome), result.cities.map { it.entityId })
+    }
+
+    @Test
     fun `trip with no eligible stop returns empty contribution`() {
         val service = service(trip(tripA, "COMPLETED"), facts())
+        val result = service.evaluate(userId, tripA, "en")
+        assertTrue(result.countries.isEmpty())
+        assertTrue(result.cities.isEmpty())
+    }
+
+    @Test
+    fun `planned trip returns empty contribution`() {
+        val service = service(
+            trip(tripA, "PLANNED"),
+            facts(TripStopFact(stopParis, paris, roadTripId = tripA.toString())),
+        )
         val result = service.evaluate(userId, tripA, "en")
         assertTrue(result.countries.isEmpty())
         assertTrue(result.cities.isEmpty())
@@ -94,8 +155,12 @@ class TripUniqueContributionFootprintTest {
         }),
     )
 
-    private fun facts(vararg stops: TripStopFact, visits: List<DirectVisitFact> = emptyList()) = UserFootprintFacts(
-        flights = emptyList(), stops = stops.toList(), visits = visits, transitThresholdMinutes = 360,
+    private fun facts(
+        vararg stops: TripStopFact,
+        visits: List<DirectVisitFact> = emptyList(),
+        flights: List<FlightSegmentFact> = emptyList(),
+    ) = UserFootprintFacts(
+        flights = flights, stops = stops.toList(), visits = visits, transitThresholdMinutes = 360,
     )
 
     private fun trip(id: UUID, status: String) = RoadTripRow(

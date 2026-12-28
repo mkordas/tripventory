@@ -333,6 +333,7 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
     }
 
     @Test
+    @Tag("smoke")
     fun `a completed trip shows places only that trip added`() = withFailureArtifact {
         page.navigate(webBaseUrl)
         page.locator("#navigation-road_trips").clickCompose()
@@ -347,9 +348,14 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
             com.microsoft.playwright.Locator.FilterOptions().setHasText("Ljubljana"))
         saved.clickComposeInMainList(horizontalFraction = 0.25)
         page.locator("#road-trip-detail-page").waitFor()
-        page.locator("#road-trip-unique-contribution").waitFor()
+        val card = page.locator("#road-trip-unique-contribution")
+        card.waitFor()
         page.getByText("Only this trip", Page.GetByTextOptions().setExact(true)).waitFor()
+        page.locator("[id^='road-trip-unique-country-']").first().waitFor()
         page.locator("[id^='road-trip-unique-city-']").first().waitFor()
+        assertThat(card).containsText("Ljubljana")
+        assertThat(card).containsText("From Ljubljana")
+        captureResponsiveEvidence("road-trip-unique-wide", "road-trip-unique-phone", card, phoneBottomInset = 112.0)
         page.locator("#road-trip-detail-back").clickComposeInMainList()
         assertThat(saved).isVisible()
     }

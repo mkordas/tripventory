@@ -34,15 +34,17 @@ class TripUniqueContributionTest {
     fun equalNetCountryCountStillReportsTheLostCountryId() {
         val stops = listOf(stop("s-paris", "PARIS", "trip-a"), stop("s-berlin", "BERLIN", "trip-b"))
         val onlyA = TripUniqueContribution.evaluate("trip-a", emptyList(), stops, emptyList(), nodes)
+        val onlyB = TripUniqueContribution.evaluate("trip-b", emptyList(), stops, emptyList(), nodes)
+        val afterA = FootprintPolicy.evaluate(emptyList(), stops.filter { it.roadTripId != "trip-a" }, emptyList(), nodes)
+        val afterB = FootprintPolicy.evaluate(emptyList(), stops.filter { it.roadTripId != "trip-b" }, emptyList(), nodes)
+        // Removing either trip leaves one country, but the lost IDs differ.
+        assertEquals(afterA.countedCountries.size, afterB.countedCountries.size)
+        assertEquals(setOf("DE"), afterA.countedCountries)
+        assertEquals(setOf("FR"), afterB.countedCountries)
         assertEquals(listOf(TripUniqueItem("FR", "s-paris")), onlyA.countries)
+        assertEquals(listOf(TripUniqueItem("DE", "s-berlin")), onlyB.countries)
         assertEquals(listOf(TripUniqueItem("PARIS", "s-paris")), onlyA.cities)
-        val before = FootprintPolicy.evaluate(emptyList(), stops, emptyList(), nodes)
-        val after = FootprintPolicy.evaluate(emptyList(), stops.filter { it.roadTripId != "trip-a" }, emptyList(), nodes)
-        assertEquals(setOf("FR", "DE"), before.countedCountries)
-        assertEquals(setOf("DE"), after.countedCountries)
-        assertEquals(setOf("FR"), before.countedCountries - after.countedCountries)
-        // Count-only comparison would hide a same-size ID swap; unique credit is the lost ID.
-        assertEquals(1, (before.countedCountries - after.countedCountries).size)
+        assertEquals(listOf(TripUniqueItem("BERLIN", "s-berlin")), onlyB.cities)
     }
 
     @Test
