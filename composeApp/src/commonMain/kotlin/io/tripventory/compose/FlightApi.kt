@@ -229,6 +229,7 @@ class KtorFlightApi(
 
     override suspend fun myDateOnlyFlights(): List<DateOnlyFlightDto> = call { token ->
         http.get("$baseUrl/api/v1/flights/date-only") {
+            header(HttpHeaders.AcceptLanguage, languageTag)
             token?.let { header(HttpHeaders.Authorization, "Bearer $it") }
         }.body()
     }

@@ -21,6 +21,38 @@ import java.util.regex.Pattern
 // Keep the other long class (Overview) at the front and Flights at the back.
 @Order(Int.MAX_VALUE)
 class FlightsWebE2ETest : WebE2ESupport() {
+    @Test
+    @Tag("smoke")
+    fun `dated historical first recorded landing shows its country star without invented times`() = withFailureArtifact {
+        val historical = com.google.gson.JsonParser.parseString(seedManualFlight(
+            "LH1363", "KRK", "FRA", "1999-05-01", "1999-05-01", timePrecision = "DATE_ONLY",
+        )).asJsonObject.get("id").asString
+        val later = com.google.gson.JsonParser.parseString(seedManualFlight(
+            "LH1364", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40",
+        )).asJsonObject.get("id").asString
+        val response = httpClient.send(backendRequest("/api/v1/flights/date-only")
+            .header("Accept-Language", "en").GET().build(), HttpResponse.BodyHandlers.ofString())
+        assertEquals(200, response.statusCode())
+        val row = com.google.gson.JsonParser.parseString(response.body()).asJsonArray
+            .map { it.asJsonObject }.single { it.get("id").asString == historical }
+        assertEquals("DATE_ONLY", row.get("timePrecision").asString)
+        assertEquals(listOf("Germany"), row.getAsJsonArray("firstTimeCountries").map { it.asString })
+        page.navigate("$webBaseUrl/#/flights")
+        page.waitForReadyFlightHistory()
+        val laterRow = page.locator("#flight-item-$later")
+        revealBelow(laterRow)
+        assertThat(laterRow).not().containsText("★ Germany")
+        val historicalRow = page.locator("#flight-item-$historical")
+        revealBelow(historicalRow)
+        assertThat(historicalRow).containsText("★ Germany")
+        assertThat(historicalRow).not().containsText("00:00")
+        // The clickable card merges the first-recorded country mark into its
+        // accessible name; the visual child has no independent Web semantics node.
+        assertThat(historicalRow).hasAccessibleName("First recorded visit: Germany")
+        captureResponsiveEvidence("first-landing-wide", "first-landing-phone",
+            historicalRow, phoneBottomInset = 88.0)
+    }
+
     /** Lazy Compose rows have no DOM node until they are composed near the viewport. */
     private fun revealBelow(locator: Locator, frame: Boolean = true) {
         // Field entry performs its own Compose framing before the real pointer tap.
@@ -615,6 +647,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         val firstCountryMark = page.locator("[id^='flight-first-time-']").first()
         val bookingAction = page.locator("#flight-detail-booking-edit")
         firstCountryMark.waitFor()
+        assertThat(page.locator("#flight-detail-first-recorded-legend")).containsText("First recorded visit")
         page.getByText("Booking code", Page.GetByTextOptions().setExact(true)).waitFor()
         bookingAction.waitFor()
         // The catalogue, booking lookup and Compose semantics can settle on different frames.
