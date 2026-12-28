@@ -36,6 +36,7 @@ internal enum class FingerprintFormat(val id: String, val width: Int, val height
 internal enum class FingerprintDesign(val id: String, val labelKey: String) {
     FINGERPRINT("fingerprint", UiTextFingerprint.MODE_FINGERPRINT),
     SCULPTURE("sculpture", UiTextFingerprint.MODE_SCULPTURE),
+    OUTLINES("outlines", UiTextFingerprint.MODE_OUTLINES),
     BOTH("both", UiTextFingerprint.SHARE_BOTH),
     EVOLUTION("evolution", UiTextFingerprint.SHARE_EVOLUTION),
     NEWEST("newest", UiTextFingerprint.SHARE_NEWEST),
@@ -91,6 +92,7 @@ internal class FingerprintPoster(
         when (spec.design) {
             FingerprintDesign.FINGERPRINT -> art(FingerprintPose.of(FingerprintMode.FINGERPRINT, total), area)
             FingerprintDesign.SCULPTURE -> art(FingerprintPose.of(FingerprintMode.SCULPTURE, total), area)
+            FingerprintDesign.OUTLINES -> art(FingerprintPose.of(FingerprintMode.OUTLINES, total), area)
             FingerprintDesign.BOTH -> {
                 val wide = area.width > area.height * 0.9f
                 val boxes = if (wide) listOf(Rect(area.left, area.top, area.center.x, area.bottom), Rect(area.center.x, area.top, area.right, area.bottom))
@@ -234,6 +236,31 @@ internal object FingerprintVector {
                 }
                 if (closed) append('Z')
                 else if (pen && shown(contour.first)) append('L').append(short(x(contour.first, layer))).append(' ').append(short(y(contour.first, layer)))
+            }
+            append("\"/>")
+        }
+        append("</g></svg>")
+    }
+
+    /** The pile of unchanged outlines: one path without a fill for each country. */
+    fun outlines(layout: FingerprintLayout, title: String, material: FingerprintMaterial): String = buildString {
+        val pile = FingerprintPile(layout)
+        val extent = pile.extent(layout.size.toFloat())
+        append("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 2000 2000\"><title>").append(escape(title)).append("</title>")
+        append("<g fill=\"none\" stroke-linejoin=\"round\" stroke=\"#").append(material.rgb(if (material.gloss > 0f) 0.62f else 1f).toString(16).padStart(6, '0'))
+            .append("\" stroke-width=\"").append(short((90f / (layout.size + 10)).coerceIn(1.2f, 6f))).append("\">")
+        layout.layers.forEachIndexed { index, layer ->
+            val o = layer.outline
+            val scale = pile.scale(index, extent) * 950f
+            append("<path id=\"country-").append(index + 1).append("\" d=\"")
+            o.rings.forEachIndexed { which, r ->
+                var pen = false
+                for (k in 0..r.size / 2) {
+                    val v = k % (r.size / 2)
+                    append(if (pen) 'L' else 'M').append(short(1000f + (r[2 * v] - o.middleX) * scale)).append(' ').append(short(1000f + (r[2 * v + 1] - o.middleY) * scale))
+                    // An edge that only the map makes is not a coast.
+                    pen = !o.seams[which][v]
+                }
             }
             append("\"/>")
         }

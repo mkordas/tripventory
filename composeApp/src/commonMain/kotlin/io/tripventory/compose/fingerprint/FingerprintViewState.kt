@@ -67,6 +67,7 @@ internal class FingerprintViewState(mode: FingerprintMode, count: Int) {
     private val panX = Glide(0f, 7f)
     private val panY = Glide(0f, 7f)
     private val held = Glide(0f, 5.5f)
+    private val pile = Glide(mode.pile, PACE)
     private var spin = 0f
     private var shownFocus = -1
     private var touching = false
@@ -83,6 +84,7 @@ internal class FingerprintViewState(mode: FingerprintMode, count: Int) {
         spin = 0f
         turning = false
         tilt.target = mode.tilt
+        pile.target = mode.pile
         yaw.target = FingerprintPose.nearest(yaw.value, mode.yaw)
         zoom.target = 1f; panX.target = 0f; panY.target = 0f
         wake()
@@ -163,8 +165,9 @@ internal class FingerprintViewState(mode: FingerprintMode, count: Int) {
         if (zoom.value <= 1.35f) {
             spin = if (reducedMotion) 0f else (-velocityX / radius * 1.15f).coerceIn(-7f, 7f)
             // The hand decided between the two views; the selector follows it.
-            mode = if (tilt.value < FingerprintMode.SCULPTURE.tilt * 0.45f) FingerprintMode.FINGERPRINT else FingerprintMode.SCULPTURE
-            tilt.target = if (mode == FingerprintMode.FINGERPRINT) 0f else tilt.value.coerceAtLeast(0.7f)
+            val flat = tilt.value < FLAT
+            follow(flat)
+            tilt.target = if (flat) 0f else tilt.value.coerceAtLeast(0.7f)
         }
         touching = false
         wake()
@@ -184,8 +187,13 @@ internal class FingerprintViewState(mode: FingerprintMode, count: Int) {
     fun nudge(turn: Float, lean: Float) {
         yaw.target += turn
         tilt.target = (tilt.target + lean).coerceIn(0f, FingerprintPose.MAX_TILT)
-        mode = if (tilt.target < FingerprintMode.SCULPTURE.tilt * 0.45f) FingerprintMode.FINGERPRINT else FingerprintMode.SCULPTURE
+        follow(tilt.target < FLAT)
         wake()
+    }
+
+    /** Tilting the rings leads from one view to the other; the pile of outlines stays itself from every side. */
+    private fun follow(flat: Boolean) {
+        if (mode != FingerprintMode.OUTLINES) mode = if (flat) FingerprintMode.FINGERPRINT else FingerprintMode.SCULPTURE
     }
 
     private fun wake() { isMoving = true }
@@ -195,7 +203,7 @@ internal class FingerprintViewState(mode: FingerprintMode, count: Int) {
         val time = dt.coerceIn(0f, 0.1f)
         var contact = false
         if (reducedMotion) {
-            listOf(tilt, yaw, zoom, panX, panY, held).forEach { it.snap(it.target) }
+            listOf(tilt, yaw, zoom, panX, panY, held, pile).forEach { it.snap(it.target) }
             spin = 0f; turning = false; performance = null
             if (playing) { playing = false; progress = 1f }
         } else {
@@ -206,7 +214,7 @@ internal class FingerprintViewState(mode: FingerprintMode, count: Int) {
             }
             tilt.step(time)
             if (spin == 0f) yaw.step(time)
-            zoom.step(time); panX.step(time); panY.step(time); held.step(time)
+            zoom.step(time); panX.step(time); panY.step(time); held.step(time); pile.step(time)
             if (playing) {
                 progress = (progress + time / clock.seconds).coerceAtMost(1f)
                 if (progress >= 1f) playing = false
@@ -222,11 +230,11 @@ internal class FingerprintViewState(mode: FingerprintMode, count: Int) {
         val home = FingerprintPose(
             count = if (progress >= 1f) total.toFloat() else clock.count(progress),
             tilt = tilt.value, yaw = yaw.value, zoom = zoom.value, panX = panX.value, panY = panY.value,
-            focus = shownFocus, focusAmount = held.value,
+            focus = shownFocus, focusAmount = held.value, pile = pile.value.coerceIn(0f, 1f),
         )
         pose = performance?.pose(performed, home) ?: home
         isMoving = touching || playing || turning || spin != 0f || performance != null ||
-            !(tilt.settled && yaw.settled && zoom.settled && panX.settled && panY.settled && held.settled)
+            !(tilt.settled && yaw.settled && zoom.settled && panX.settled && panY.settled && held.settled && pile.settled)
         if (!isMoving) normaliseYaw()
         return contact
     }
@@ -239,7 +247,11 @@ internal class FingerprintViewState(mode: FingerprintMode, count: Int) {
     /** Pose of the settled piece, for stills. */
     fun restingPose(): FingerprintPose = FingerprintPose.of(mode, total)
 
-    private companion object { const val PACE = 4.6f }
+    private companion object {
+        const val PACE = 4.6f
+        /** Less tilt than this is the view from above. */
+        val FLAT = FingerprintMode.SCULPTURE.tilt * 0.45f
+    }
 }
 
 /** What a reveal shows; [first] is the earliest ring that changes. */

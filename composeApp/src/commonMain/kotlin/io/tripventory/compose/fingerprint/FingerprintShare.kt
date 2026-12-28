@@ -110,10 +110,14 @@ internal fun FingerprintShare(piece: TravelFingerprint) {
             else {
                 Button({ picture(share = true) }, Modifier.heightIn(min = 48.dp).testTag("travel-fingerprint-send"), enabled = !working) { Text(strings.text(UiTextFingerprint.SHARE_SEND)) }
                 OutlinedButton({ picture(share = false) }, Modifier.heightIn(min = 48.dp).testTag("travel-fingerprint-save-png"), enabled = !working) { Text(strings.text(UiTextFingerprint.SHARE_PNG)) }
-                if (spec.design == FingerprintDesign.FINGERPRINT || spec.design == FingerprintDesign.EMBLEM) OutlinedButton({
+                if (spec.design in setOf(FingerprintDesign.FINGERPRINT, FingerprintDesign.OUTLINES, FingerprintDesign.EMBLEM)) OutlinedButton({
                     val material = spec.material
-                    deliver("tripventory-fingerprint-${material.id}.svg", "image/svg+xml", false, UiTextFingerprint.SHARE_DONE) {
-                        withContext(Dispatchers.Default) { FingerprintVector.svg(piece.layout, strings.text(UiTextFingerprint.TITLE), material).encodeToByteArray() }
+                    val outlines = spec.design == FingerprintDesign.OUTLINES
+                    deliver("tripventory-fingerprint${if (outlines) "-outlines" else ""}-${material.id}.svg", "image/svg+xml", false, UiTextFingerprint.SHARE_DONE) {
+                        withContext(Dispatchers.Default) {
+                            val title = strings.text(UiTextFingerprint.TITLE)
+                            (if (outlines) FingerprintVector.outlines(piece.layout, title, material) else FingerprintVector.svg(piece.layout, title, material)).encodeToByteArray()
+                        }
                     }
                 }, Modifier.heightIn(min = 48.dp).testTag("travel-fingerprint-save-svg"), enabled = !working) { Text(strings.text(UiTextFingerprint.SHARE_SVG)) }
             }

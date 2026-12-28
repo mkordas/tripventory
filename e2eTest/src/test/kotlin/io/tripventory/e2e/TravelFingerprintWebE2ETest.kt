@@ -27,6 +27,8 @@ class TravelFingerprintWebE2ETest : WebE2ESupport() {
         assertTrue(page.url().endsWith("#/overview/fingerprint"), page.url())
         page.locator("#travel-fingerprint-mode-sculpture").clickCompose()
         captureEvidence("travel-fingerprint-full-wide", stable = true)
+        page.locator("#travel-fingerprint-mode-outlines").clickCompose()
+        captureEvidence("travel-fingerprint-outlines-wide", stable = true)
         page.locator("#travel-fingerprint-row-3").clickCompose()
         assertThat(page.locator("#travel-fingerprint-number")).hasText("Country #3")
         page.setViewportSize(390, 844)

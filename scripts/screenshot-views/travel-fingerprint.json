@@ -2,6 +2,7 @@
   "checkpoints": [
     ["travel-fingerprint-overview-wide", "desktop"],
     ["travel-fingerprint-full-wide", "desktop"],
+    ["travel-fingerprint-outlines-wide", "desktop"],
     ["travel-fingerprint-focus-phone", "mobile"]
   ],
   "paths": [

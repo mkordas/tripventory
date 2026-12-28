@@ -7,6 +7,7 @@ object UiTextFingerprint {
     const val SPOKEN = "fingerprint.spoken"
     const val MODE_FINGERPRINT = "fingerprint.mode.fingerprint"
     const val MODE_SCULPTURE = "fingerprint.mode.sculpture"
+    const val MODE_OUTLINES = "fingerprint.mode.outlines"
     const val OPEN = "fingerprint.open"
     const val BACK = "fingerprint.back"
     const val NUMBER = "fingerprint.number"

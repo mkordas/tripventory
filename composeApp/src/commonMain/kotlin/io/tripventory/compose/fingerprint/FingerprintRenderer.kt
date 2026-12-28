@@ -27,6 +27,7 @@ private const val PERSPECTIVE = 0.24f
  */
 internal class FingerprintRenderer(val layout: FingerprintLayout) {
     private val mesh = WireMesh()
+    private val pile by lazy { FingerprintPile(layout) }
     private var sx = FloatArray(1024)
     private var sy = FloatArray(1024)
     private var depth = FloatArray(1024)
@@ -69,15 +70,17 @@ internal class FingerprintRenderer(val layout: FingerprintLayout) {
         val perUnit = view.radius * pose.zoom / frame.extent
         val shown = if (pose.arrival != null) layout.size else min(kotlin.math.ceil(pose.count).toInt(), layout.size)
         val width = wireWidth(view, pose, shown) * weight
-        val state = State(pose, view, frame, material, width, shown)
+        val state = State(pose, view, frame, material, width, shown, if (pose.pile > 0f) pile.extent(pose.count) else 1f, quality / (view.radius * pose.zoom))
         val level = FingerprintLayout.TOLERANCES.indexOfLast { it * perUnit <= quality }.coerceAtLeast(0)
         mesh.begin()
-        val tilted = pose.tilt > 0.02f
+        val tilted = pose.tilt > 0.02f && pose.pile < 0.5f
+        // The first country is the top of the pile of true outlines.
+        val order = if (pose.pile >= 0.5f) (0 until shown).reversed() else 0 until shown
         // Painter's order: the far wall from the foot up, then the near wall over it, then whatever is held in front.
-        val walls = tilted && solid && material.gloss > 0f && frame.openness < 0.99f
+        val walls = tilted && solid && material.gloss > 0f && frame.openness < 0.99f && pose.pile <= 0f
         // The walls are smooth and dark, so movement needs far fewer ribs.
         val ribs = if (quality >= ECONOMY_QUALITY) 4 else if (quality >= MOVING_QUALITY) 2 else 1
-        for (layer in 0 until shown) {
+        for (layer in order) {
             if (walls && layer > 0) wall(state, layer, -1, ribs)
             if (state.front(layer) < 0.02f) ring(state, layer, level, if (tilted) -1 else 0, pick)
         }
@@ -86,7 +89,8 @@ internal class FingerprintRenderer(val layout: FingerprintLayout) {
             if (state.front(layer) < 0.02f) ring(state, layer, level, 1, false)
         }
         for (layer in 0 until shown) if (state.front(layer) >= 0.02f) ring(state, layer, 0, 0, pick)
-        mesh.flush(canvas)
+        // Closed rings lie side by side and would only burn out; crossing outlines glint.
+        mesh.flush(canvas, glow = pose.pile > 0.5f && material.gloss > 0f)
         drawnPoints = mesh.points
     }
 
@@ -110,6 +114,8 @@ internal class FingerprintRenderer(val layout: FingerprintLayout) {
     private class State(
         val pose: FingerprintPose, val view: FingerprintViewport, val frame: FingerprintFrame,
         val material: FingerprintMaterial, val width: Float, val shown: Int,
+        /** Size of the pile of true outlines, and how far its lines may stray, in the same unit. */
+        val pileExtent: Float, val pileError: Float,
     ) {
         val cosYaw = cos(pose.yaw); val sinYaw = sin(pose.yaw)
         val cosTilt = cos(pose.tilt); val sinTilt = sin(pose.tilt)
@@ -149,7 +155,9 @@ internal class FingerprintRenderer(val layout: FingerprintLayout) {
             val away = (state.shown - 1 - index) / max(6f, state.shown * 0.55f) - contact * 1.25f
             exp(-away * away * 60f) * (1f - contact)
         } else 0f
-        val height = fingerprintHeight(layer.radius, frame.extent) + wave * 0.035f
+        val piled = pose.pile
+        val pileScale = if (piled > 0f) pile.scale(index, state.pileExtent) else 0f
+        val height = mix(fingerprintHeight(layer.radius, frame.extent), if (piled > 0f) pile.height(index, state.pileExtent) else 0f, piled) + wave * 0.035f
         val emerging = if (arrival == null && index == state.shown - 1) (pose.count - (state.shown - 1)).coerceIn(0f, 1f) else 1f
         val trace = arrival?.trace ?: ease(min(1f, emerging * 1.15f))
         if (trace <= 0f) return
@@ -158,15 +166,20 @@ internal class FingerprintRenderer(val layout: FingerprintLayout) {
         val age = if (state.shown <= 1) 1f else index / (state.shown - 1f)
         val depthTone = 1f - state.solid * 0.34f * (1f - age)
         val lift = if (index == pose.focus) pose.focusAmount * 0.3f else front * 0.24f
-        val layerTone = depthTone * dimmed * (if (arrival != null) 1f else held)
-        val strength = pose.presence * (if (arrival == null) min(1f, emerging * 3f) else 1f)
+        // Many crossing lines stay readable when the later, larger ones step back.
+        val pileTone = 1f + piled * (1f - front) * (if (state.shown > 1) 0.45f * smooth(piled * 2f - 1f) - 0.8f * sqrt(age) else 0f)
+        val layerTone = depthTone * dimmed * pileTone * (if (arrival != null) 1f else held)
+        val strength = pose.presence * (if (arrival == null) min(1f, emerging * 3f) else 1f) *
+            // The glow begins as strong as the plain wire it replaces.
+            (if (piled > 0.5f && state.material.gloss > 0f && front <= 0f) mix(0.5f, 1f, smooth(piled * 2f - 1f)) else 1f) *
+            mix(1f, (4f / sqrt(state.shown.toFloat())).coerceIn(0.45f, 1f), piled * (1f - lift.coerceIn(0f, 0.24f) / 0.24f))
         val several = if (arrival != null) (state.shown - arrival.first).coerceAtLeast(1) else 1
         val persp = PERSPECTIVE * state.solid
         val exact = level == 0 || open > 0f || front > 0f
-        val lines = if (exact) exactIndices(index) else layer.detail[level]
+        val lines = if (piled > 0f && front <= 0f) pile.lines(index, state.pileExtent, state.pileError) else if (exact) exactIndices(index) else layer.detail[level]
         for (c in layer.contours.indices) {
             val contour = layer.contours[c]
-            if (!contour.inArtwork && open <= 0f && front <= 0f) continue
+            if (!contour.inArtwork && open <= 0f && front <= 0f && piled <= 0f) continue
             val vertices = lines[c]
             val n = vertices.size
             reserve(n + 1)
@@ -180,8 +193,8 @@ internal class FingerprintRenderer(val layout: FingerprintLayout) {
                 val v = vertices[i]
                 val ux = layout.shape[2 * v]; val uy = layout.shape[2 * v + 1]
                 val ax = layout.art[2 * v]; val ay = layout.art[2 * v + 1]
-                val px = (ax + (ux * trueScale - ax) * open - frame.centreX) * inverse
-                val py = (ay + (uy * trueScale - ay) * open - frame.centreY) * inverse
+                val px = mix((ax + (ux * trueScale - ax) * open - frame.centreX) * inverse, (ux - layer.outline.middleX) * pileScale, piled)
+                val py = mix((ay + (uy * trueScale - ay) * open - frame.centreY) * inverse, (uy - layer.outline.middleY) * pileScale, piled)
                 val rx = px * state.cosYaw - py * state.sinYaw
                 val ry = px * state.sinYaw + py * state.cosYaw
                 // Seen from above the height has no effect at all: the fingerprint is the sculpture, looked at from the top.
@@ -196,7 +209,7 @@ internal class FingerprintRenderer(val layout: FingerprintLayout) {
                 wx[i] = rx; wy[i] = vy; wz[i] = vz * (1f - flat)
                 depth[i] = ry
                 val bits = layout.hidden[v].toInt()
-                val shape = max(open, front)
+                val shape = max(piled, max(open, front))
                 var a = strength
                 if (bits and 1 != 0) a *= shape
                 if (bits and 2 != 0) a *= 1f - shape
@@ -204,7 +217,7 @@ internal class FingerprintRenderer(val layout: FingerprintLayout) {
                 part[i] = (v - contour.first).toFloat() / contour.size
             }
             sx[n] = sx[0]; sy[n] = sy[0]; wx[n] = wx[0]; wy[n] = wy[0]; wz[n] = wz[0]; depth[n] = depth[0]; alpha[n] = alpha[0]; part[n] = 1f
-            if (pick && contour.inArtwork || pick && front > 0f) remember(index, n + 1)
+            if (pick && (contour.inArtwork || front > 0f || piled > 0f)) remember(index, n + 1)
             emit(state, n, side, trace, arrival?.glow ?: (if (trace < 1f) 0.6f else 0f), layerTone, wave, lift, front, if (index == state.shown - 1) pose.sheen else -1f)
         }
     }
@@ -252,7 +265,7 @@ internal class FingerprintRenderer(val layout: FingerprintLayout) {
     private fun emit(state: State, n: Int, side: Int, trace: Float, glow: Float, layerTone: Float, wave: Float, lift: Float, front: Float, sheen: Float) {
         val material = state.material
         val view = state.view
-        val width = state.width * (1f + 0.55f * front)
+        val width = state.width * (1f + 0.55f * front) * (1f - 0.35f * state.pose.pile * (1f - front))
         // Bends finer than the wire itself would fold its edges over each other.
         val step = max(1f, width) * 0.8f
         var lastX = 0f
@@ -417,12 +430,12 @@ private class WireMesh {
         joined = true
     }
 
-    fun flush(canvas: Canvas) {
+    fun flush(canvas: Canvas, glow: Boolean) {
         for (n in 0..current) {
             val chunk = chunks[n]
             if (chunk.used == 0) continue
             chunk.indices.fill(0, chunk.used, chunk.indices.size)
-            if (!canvas.drawColourMesh(chunk.positions, chunk.colours, chunk.indices)) lines(canvas, chunk)
+            if (!canvas.drawColourMesh(chunk.positions, chunk.colours, chunk.indices, glow)) lines(canvas, chunk)
         }
     }
 

@@ -221,7 +221,7 @@ internal class FingerprintLayout private constructor(
             return listOf(result.first()) + result
         }
 
-        private fun simplify(art: FloatArray, contour: FingerprintContour, tolerance: Float): IntArray {
+        internal fun simplify(art: FloatArray, contour: FingerprintContour, tolerance: Float): IntArray {
             val n = contour.size
             if (n < 8) return IntArray(n) { contour.first + it }
             val keep = BooleanArray(n + 1)

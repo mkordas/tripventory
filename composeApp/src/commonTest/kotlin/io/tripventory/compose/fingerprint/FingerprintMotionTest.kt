@@ -203,4 +203,16 @@ class FingerprintMotionTest {
         assertEquals(0f, arrival.before(home)?.arrival?.trace)
         assertEquals(null, FingerprintPerformance(FingerprintNews(listOf("a"), false), 5, 40).before(home))
     }
+
+    @Test
+    fun theOutlinesStayThemselvesWhenTheyAreTurnedAndLeadBackToTheRings() {
+        val view = view()
+        view.show(FingerprintMode.OUTLINES); view.run(4f)
+        assertEquals(FingerprintPose.of(FingerprintMode.OUTLINES, 40), view.pose)
+        view.touch(true); view.drag(20f, -200f, 200f); view.release(0f, 200f); view.run(4f)
+        assertEquals(FingerprintMode.OUTLINES, view.mode)
+        assertTrue(view.pose.tilt > 0.5f)
+        view.show(FingerprintMode.FINGERPRINT); view.run(4f)
+        assertEquals(0f, view.pose.pile); assertEquals(0f, view.pose.tilt)
+    }
 }

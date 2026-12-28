@@ -113,14 +113,16 @@ class FingerprintArtworkTest {
     }
 
     @Test
-    fun touchFindsTheRingUnderTheFingerInBothViews() {
+    fun touchFindsTheCountryUnderTheFingerInEveryView() {
         val layout = layout(FingerprintFixtures.world(12))
         for (mode in FingerprintMode.entries) {
             val renderer = FingerprintRenderer(layout)
             val view = FingerprintViewport(200f, 200f, 180f)
             renderer.draw(androidx.compose.ui.graphics.Canvas(ImageBitmap(400, 400)), FingerprintPose.of(mode, 12), view, pick = true)
             assertEquals(-1, renderer.hit(2f, 2f, 10f))
-            val found = (0 until 400 step 2).map { renderer.hit(it.toFloat(), 200f, 6f) }.filter { it >= 0 }.toSet()
+            // One line crosses every ring, but not every outline.
+            val lines = if (mode == FingerprintMode.OUTLINES) (0 until 400 step 8).toList() else listOf(200)
+            val found = lines.flatMap { y -> (0 until 400 step 2).map { renderer.hit(it.toFloat(), y.toFloat(), 6f) } }.filter { it >= 0 }.toSet()
             assertTrue(found.size >= 8, "$mode reaches $found")
         }
     }
@@ -163,5 +165,32 @@ class FingerprintArtworkTest {
     @Test
     fun differentHistoriesAreToldApart() {
         assertNotEquals(layout(FingerprintFixtures.world(15, 1)).art.toList(), layout(FingerprintFixtures.world(15, 2)).art.toList())
+    }
+
+    @Test
+    fun outlinesKeepEveryCountryAsItIsAndANewCountryMovesNoOther() {
+        val keys = FingerprintFixtures.world(60)
+        val large = layout(keys); val pile = FingerprintPile(large); val before = FingerprintPile(layout(keys.take(59)))
+        for (i in 0 until 59) {
+            // One enlargement for the whole outline, and the same proportion to the first country as before.
+            assertEquals(before.scale(i, 1f), pile.scale(i, 1f))
+            assertTrue(pile.scale(i, 1f) * large.layers[i].outline.reach < pile.scale(i + 1, 1f) * large.layers[i + 1].outline.reach)
+        }
+        val path = Regex("id=\"country-3\"[^>]* d=\"M([^L]+)L([^L]+)L").find(FingerprintVector.outlines(large, "x", FingerprintMaterial.CHAMPAGNE))!!
+        val drawn = path.groupValues.drop(1).flatMap { it.trim().split(' ').map(String::toFloat) }
+        val true3 = large.layers[2].outline.rings[0]; val scale = pile.scale(2, pile.extent(60f)) * 950f
+        assertEquals((true3[2] - true3[0]) * scale, drawn[2] - drawn[0], 0.11f)
+        assertEquals((true3[3] - true3[1]) * scale, drawn[3] - drawn[1], 0.11f)
+    }
+
+    @Test
+    fun everyCountDrawsAsOutlinesInsideItsFrame() {
+        val order = FingerprintFixtures.world(200)
+        for (n in listOf(1, 2, 3, 5, 10, 35, 133, 200)) {
+            val pixels = still(layout(order.take(n)), FingerprintPose.of(FingerprintMode.OUTLINES, n)).toPixelMap()
+            val ink = (0 until 240 * 240).count { pixels[it % 240, it / 240].alpha > 0.2f }
+            assertTrue(ink > 400, "$n: $ink")
+            assertTrue((0 until 240).all { pixels[it, 0].alpha == 0f && pixels[0, it].alpha == 0f && pixels[it, 239].alpha == 0f && pixels[239, it].alpha == 0f }, "$n is cut off")
+        }
     }
 }

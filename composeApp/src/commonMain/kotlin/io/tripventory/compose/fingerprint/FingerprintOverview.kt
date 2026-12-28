@@ -38,6 +38,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
@@ -182,10 +183,24 @@ internal fun rememberCalm() = produceState(platformPrefersReducedMotion()) {
 @Composable
 internal fun FingerprintModes(host: TravelFingerprintHost, modifier: Modifier = Modifier) {
     val strings = LocalUiStrings.current
-    StudioSegments(FingerprintMode.entries.map { mode ->
-        StudioSegment(strings.text(if (mode == FingerprintMode.FINGERPRINT) UiTextFingerprint.MODE_FINGERPRINT else UiTextFingerprint.MODE_SCULPTURE),
-            null, host.view.mode == mode, "travel-fingerprint-mode-${mode.storageKey}") { host.choose(mode) }
-    }, modifier)
+    val segments = FingerprintMode.entries.map { mode ->
+        StudioSegment(strings.text(mode.labelKey), null, host.view.mode == mode, "travel-fingerprint-mode-${mode.storageKey}") { host.choose(mode) }
+    }
+    val measurer = rememberTextMeasurer()
+    val style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold)
+    BoxWithConstraints(modifier) {
+        // 24 dp are the paddings and gaps of three segments in a row; each has 16 dp of its own.
+        val room = with(LocalDensity.current) { ((maxWidth - 24.dp) / segments.size - 16.dp).toPx() }
+        val fits = segments.all { measurer.measure(it.label, style, maxLines = 1, softWrap = false).size.width <= room }
+        // Large text: one below the other instead of words broken in the middle.
+        if (fits) StudioSegments(segments) else Column(verticalArrangement = Arrangement.spacedBy(4.dp)) { segments.forEach { StudioSegments(listOf(it)) } }
+    }
+}
+
+private val FingerprintMode.labelKey: String get() = when (this) {
+    FingerprintMode.FINGERPRINT -> UiTextFingerprint.MODE_FINGERPRINT
+    FingerprintMode.SCULPTURE -> UiTextFingerprint.MODE_SCULPTURE
+    FingerprintMode.OUTLINES -> UiTextFingerprint.MODE_OUTLINES
 }
 
 /** How current the picture is, only when it may not be. */

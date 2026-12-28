@@ -1,6 +1,6 @@
 # Travel Fingerprint
 
-A drawing made from the real outlines of every country a person has visited, one ring for each, laid around each other in the order of the first visit. It has two equal views of the same object: the **Fingerprint** from above and the **Sculpture** from the side.
+A drawing made from the real outlines of every country a person has visited, one ring for each, laid around each other in the order of the first visit. It has two equal views of the same object: the **Fingerprint** from above and the **Sculpture** from the side. A third view, **Outlines**, stacks the unchanged outlines.
 
 ## Data
 
@@ -11,7 +11,7 @@ A drawing made from the real outlines of every country a person has visited, one
 
 ## Geometry
 
-One geometry (`FingerprintLayout`) serves both views, all animations, films and exports.
+One geometry (`FingerprintLayout`) serves the two ring views, their animations, films and exports.
 
 1. `FingerprintGeometry` takes the rings of `world_territories.bin`, joins pieces of one country that share a border (including at 180°), projects them around the country's own centre with equal area, and brings remote islands closer without overlaps. A country missing from the map gets a plain ring, marked in the app.
 2. Rings are draped like growth rings. A ring starts from the softened relief of the one below, adds the relief of its own outline and leans towards where that country lies from the previous one. A smooth maximum keeps it outside the ring below, so rings never cross.
@@ -22,6 +22,12 @@ One geometry (`FingerprintLayout`) serves both views, all animations, films and 
 Rejected after rendering all of them with the same histories: nesting the raw outlines, rotating each by the golden angle, and relaxing overlaps radially. All three cross into a tangle from about 15 countries.
 
 `FingerprintPose` is the whole state of a picture: revealed rings, tilt, turn, zoom, focus, arrival. At tilt 0 height has no effect, so the Fingerprint *is* the Sculpture seen from above, and changing the view only moves the camera. Focusing a ring blends it into its true, undistorted outline.
+
+### Outlines
+
+`FingerprintPile` puts the true outlines on top of each other: north up, never bent, only enlarged as a whole, without a fill. Outline *i* is `1 + 0.5 · i^0.6` times the size of the first, so a new country changes no other. Sizes follow the order of discovery, not the area of the country; at true scale small countries would be dots. The product owner chose bare outlines over filled sheets on 2026-12-28.
+
+The lines are the same lit wire as the rings, so changing the view unbends every ring into its country (`FingerprintPose.pile`). Light adds up where outlines cross; ink stays one colour. The first countries are brightest. Tilting shows the pile from the side.
 
 ## Drawing
 
@@ -58,4 +64,4 @@ Until the reveal begins, the Overview draws the piece without its new outer ring
 
 ## Sharing
 
-PNG in 9:16, 4:5, 1:1 and wallpaper size, with or without text and background; SVG line art of the Fingerprint; and a loop file for the [local exporter](MOTION_LOCAL_EXPORT.md#travel-fingerprint-loop). Everything is drawn on the device. Pictures hold no dates, except the year in "One year", and no country name, except in "Newest country".
+PNG in 9:16, 4:5, 1:1 and wallpaper size, with or without text and background; SVG of the Fingerprint and the Outlines; and a loop file for the [local exporter](MOTION_LOCAL_EXPORT.md#travel-fingerprint-loop). Everything is drawn on the device. Pictures hold no dates, except the year in "One year", and no country name, except in "Newest country".
