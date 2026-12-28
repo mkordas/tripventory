@@ -179,7 +179,9 @@ class OverviewAtlasZoomWebE2ETest : WebE2ESupport() {
     @Tag("smoke")
     fun `Overview atlas visibly zooms rather than scrolling the page`() = withFailureArtifact {
         openPopulatedAtlas()
+        assertThat(page.locator("#first-atlas-header")).isHidden()
         val map = page.locator("#country-map-canvas")
+        map.waitFor()
         map.scrollComposeIntoView(bottomInset = 20.0)
         val bounds = checkNotNull(map.boundingBox())
         val viewport = checkNotNull(page.viewportSize())
