@@ -470,6 +470,7 @@ internal fun EditorialMotionStudioPanel(
                         fontWeight = FontWeight.SemiBold,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                    EditorialMotionImportPanel(controller)
                     if (!controller.customScriptMode) {
                         if (!storyboardFirst) Storyboard(controller)
                         StoryCopy(controller.headline, 120, UiTextMotion.EDITORIAL_HEADLINE, "headline", controller.canEdit, controller::updateHeadline)
@@ -633,6 +634,12 @@ internal fun EditorialMotionStudioPanel(
                                 renderer = preview.preparation.renderer,
                                 accountNamespace = accountNamespace,
                                 showNoExportNote = false,
+                                previewHeightLimit = previewHeight,
+                            )
+                        }
+                        is EditorialPreviewPreparation.LegacyReady -> {
+                            EditorialMotionLegacyPlayer(
+                                preparation = preview,
                                 previewHeightLimit = previewHeight,
                             )
                         }
