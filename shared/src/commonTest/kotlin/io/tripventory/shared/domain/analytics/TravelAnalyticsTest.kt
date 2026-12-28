@@ -14,6 +14,20 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class TravelAnalyticsTest : FunSpec({
+    test("a prior visit wins over a crossing and only independent sources make first visits uncertain") {
+        val range = AnalyticsPeriod.Year(2024).range()
+        val inside = countryEvidence("2024-01-03")
+        val same = countryEvidence(WrappedSpan(LocalDate(2023, 12, 31), LocalDate(2024, 1, 2)))
+        val other = countryEvidence(same.span!!, id = "independent")
+        val earlier = countryEvidence("2023-02-01")
+        fun status(vararg rows: AnalyticsEvidence) = TravelAnalytics.boundedEntityStatus(rows.toList(), range)
+        assertEquals(AnalyticsStatus.NEW, status(same, inside))
+        assertEquals(AnalyticsStatus.POSSIBLE, status(other))
+        assertEquals(AnalyticsStatus.FIRST_UNKNOWN, status(inside, other))
+        assertEquals(AnalyticsStatus.REVISITED, status(other, earlier, inside))
+        assertEquals(AnalyticsStatus.REVISITED, status(inside, other, earlier))
+    }
+
     test("lean country cards equal full item stays and independently selected exact dates across periods") {
         val evidence = listOf(
             countryEvidence("2023-12-30", id = "prior"),
