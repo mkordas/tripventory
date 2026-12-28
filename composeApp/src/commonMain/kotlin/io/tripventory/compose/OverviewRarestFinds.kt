@@ -163,17 +163,34 @@ internal suspend fun LazyListState.restoreOverviewRarityAnchor(anchor: OverviewR
         // list index and scroll offset do not guarantee a stable shelf offset.
         // Observe remeasurement only inside the existing restoration budget.
         // Retire immediately on input, ownership loss or an unrelated scroll.
-        val drifted = snapshotFlow {
-            if (!allowed()) return@snapshotFlow false
+        var lastIndex = visible.index
+        while (allowed()) {
+            val drifted = snapshotFlow {
+                if (!allowed()) return@snapshotFlow false
+                val frame = layoutInfo
+                val shelf = frame.visibleItemsInfo.firstOrNull { it.key == OVERVIEW_RARITY_ITEM_KEY }
+                    ?: return@snapshotFlow true
+                if (overviewRarityClipped(shelf.offset, shelf.size, frame.viewportStartOffset, frame.viewportEndOffset)) true else null
+            }.first { it != null }
+            if (drifted != true || !allowed()) break
+            if (layoutInfo.visibleItemsInfo.none { it.key == OVERVIEW_RARITY_ITEM_KEY }) {
+                // A late section can displace the whole shelf. Never apply
+                // the saved offset to a different item at the previous index.
+                val before = position()
+                if (lastIndex !in 0 until layoutInfo.totalItemsCount || !move(lastIndex)) break
+                withFrameNanos { }
+                if (!allowed()) break
+                if (layoutInfo.visibleItemsInfo.none { it.key == OVERVIEW_RARITY_ITEM_KEY }) {
+                    move(before.index, before.offset)
+                    break
+                }
+            }
             val frame = layoutInfo
-            val shelf = frame.visibleItemsInfo.firstOrNull { it.key == OVERVIEW_RARITY_ITEM_KEY }
-                ?: return@snapshotFlow null
-            if (overviewRarityClipped(shelf.offset, shelf.size, frame.viewportStartOffset, frame.viewportEndOffset)) true else null
-        }.first { it != null }
-        if (drifted == true && allowed()) {
-            val frame = layoutInfo
-            val shelf = frame.visibleItemsInfo.firstOrNull { it.key == OVERVIEW_RARITY_ITEM_KEY } ?: return true
-            move(shelf.index, -overviewRarityOffset(anchor.offset, frame.viewportStartOffset, frame.viewportEndOffset, shelf.size))
+            val shelf = frame.visibleItemsInfo.firstOrNull { it.key == OVERVIEW_RARITY_ITEM_KEY } ?: break
+            lastIndex = shelf.index
+            val target = overviewRarityOffset(anchor.offset, frame.viewportStartOffset, frame.viewportEndOffset, shelf.size)
+            if (shelf.offset != target && !move(lastIndex, -target)) break
+            withFrameNanos { }
         }
         return true
     }
