@@ -111,12 +111,17 @@ class PrivateDemoWebE2ETest : WebE2ESupport() {
         field.press("Enter")
         assertThat(page.getByRole(com.microsoft.playwright.options.AriaRole.ALERT)).containsText("Try again")
         aboveBottom("#private-demo-dialog button[type=submit]")
+        assertEquals("rgb(16, 21, 34)", page.locator("#private-demo-dialog").evaluate(
+            "dialog => getComputedStyle(dialog, '::backdrop').backgroundColor"))
         errorEvidence()
         field.fill("SYNTH-DEMO-OK")
         field.press("Enter")
         assertThat(page.locator("#demo-mode")).containsText("Demo account")
         assertThat(page.locator("#flight-history-total")).hasText("1 flight")
         aboveBottom("#demo-sign-out")
+        val account = checkNotNull(page.locator("#demo-mode").boundingBox())
+        val signOut = checkNotNull(page.locator("#demo-sign-out").boundingBox())
+        assertTrue(account.x + account.width <= signOut.x + 1.0, "Demo label must leave room to sign out")
         val card = page.locator("#flight-item-$flightId")
         // At 200% the seeded route initially sits below the dock. Reveal its
         // complete real card by scrolling the actual main list, not a DOM jump.

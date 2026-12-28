@@ -142,7 +142,7 @@ private fun demoForm(label: String, submit: String, cancel: String, failure: Str
     const dialog = document.createElement('dialog');
     dialog.id = 'private-demo-dialog';
     dialog.setAttribute('aria-labelledby','private-demo-label');
-    dialog.style.cssText = 'background:#182029;color:#f2f5f8;border:1px solid #536474;border-radius:20px;padding:clamp(12px,4vw,24px);width:min(26rem,calc(100% - 24px));max-height:calc(100dvh - 24px);overflow:auto;overflow-wrap:anywhere;box-sizing:border-box;font:1rem/1.5 system-ui';
+    dialog.style.cssText = 'background:#1c2535;color:#e8ebf5;border:1px solid #343d52;border-radius:20px;padding:clamp(12px,4vw,24px);width:min(26rem,calc(100% - 24px));max-height:calc(100dvh - 24px);overflow:auto;overflow-wrap:anywhere;box-sizing:border-box;font:1rem/1.5 system-ui';
     const form = document.createElement('form');
     form.style.cssText='display:grid;grid-template-columns:minmax(0,1fr);gap:clamp(8px,2vh,16px)';
     const title = document.createElement('label');
@@ -153,11 +153,11 @@ private fun demoForm(label: String, submit: String, cancel: String, failure: Str
     const input = document.createElement('input');
     input.type = 'password'; input.autocomplete = 'current-password'; input.id = 'private-demo-code';
     input.name = 'demo-code'; input.required = true; input.maxLength = 128;
-    input.style.cssText='min-width:0;background:#111820;color:inherit;border:1px solid #9aaeba;border-radius:.65rem;padding:.75rem;font:inherit';
-    const error = document.createElement('div'); error.setAttribute('role','alert'); error.hidden = true;
+    input.style.cssText='min-width:0;background:#101522;color:inherit;border:1px solid #77839a;border-radius:.65rem;padding:.75rem;font:inherit';
+    const error = document.createElement('div'); error.setAttribute('role','alert'); error.hidden = true; error.style.color='#ffb4ab';
     const enter = document.createElement('button'); enter.type='submit'; enter.textContent = submit;
     const back = document.createElement('button'); back.type='button'; back.textContent = cancel;
-    for (const b of [enter,back]) b.style.cssText='border:0;border-radius:2rem;padding:.75rem;font:inherit;font-weight:600;cursor:pointer;background:#a5d6e6;color:#10242e';
+    for (const b of [enter,back]) b.style.cssText='border:0;border-radius:2rem;padding:.75rem;font:inherit;font-weight:600;cursor:pointer;background:#879cf3;color:#101522';
     back.style.background='transparent'; back.style.color='inherit';
     const close = (success) => { input.value=''; dialog.close(); dialog.remove(); done(success); };
     back.onclick=() => close(false);

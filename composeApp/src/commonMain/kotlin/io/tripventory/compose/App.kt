@@ -834,17 +834,25 @@ fun App(
     ) {
     Column(Modifier.fillMaxSize()) {
     if (googleAccount?.isDemo == true && signOutProvider != null) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(uiStrings.text(UiText.DEMO_MODE), modifier = Modifier.testTag("demo-mode"),
-                style = MaterialTheme.typography.labelLarge)
-            TextButton(onClick = {
-                scope.launch {
-                    funnelTelemetry.withAccountBoundary { endBrowserSession() }
+        TripventoryTheme {
+            Surface(color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.fillMaxWidth()) {
+                Column(Modifier.padding(horizontal = 16.dp)) {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Text(uiStrings.text(UiText.DEMO_MODE), modifier = Modifier.weight(1f).testTag("demo-mode"),
+                            style = MaterialTheme.typography.labelLarge)
+                        TextButton(onClick = {
+                            scope.launch {
+                                funnelTelemetry.withAccountBoundary { endBrowserSession() }
+                            }
+                        }, modifier = Modifier.testTag("demo-sign-out")) { Text(uiStrings.text(UiText.AUTH_SIGN_OUT)) }
+                    }
+                    googleAuthError?.let {
+                        Text(it, color = MaterialTheme.colorScheme.error,
+                            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Assertive })
+                    }
                 }
-            }, modifier = Modifier.testTag("demo-sign-out")) { Text(uiStrings.text(UiText.AUTH_SIGN_OUT)) }
+            }
         }
-        googleAuthError?.let { Text(it, modifier = Modifier.semantics { liveRegion = LiveRegionMode.Assertive }) }
     }
     AppRouteHost(
         accountNamespace = accountNamespace,
