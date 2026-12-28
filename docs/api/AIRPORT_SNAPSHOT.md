@@ -57,4 +57,4 @@ Local copies are stored as `TVAP3` (16 columns: the 12 of `TVAP2`, then tier, `1
 
 Each entry carries nullable `score` (`PublishedSightScore`, the shape attraction cards use): the five criteria, competition rank, ordinal, rated-airport count, review date, methodology and cached public explanations with attribution. `null` or absent means not rated; no zero is ever sent for a missing score. Old clients ignore the field. Airport axes are WOW, Unique, Discover (stored in `significance`), Vibe and Comfort (stored in `experience`). The server reads all scores from `current_airport_score` in one query, and they are part of the version digest.
 
-Local copies are stored as `TVAP5`: `TVAP4` plus one column holding the score as JSON. Older copies stay readable without scores.
+Local copies are stored as `TVAP5`: `TVAP4` plus one column holding the score as JSON. Older copies stay readable without scores, but their version is not sent as `If-None-Match`, so the next refresh downloads and rewrites them.

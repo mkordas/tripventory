@@ -134,7 +134,8 @@ internal fun SightScoreProfile(
                 onDismiss = { showFitDialog = false },
             )
         }
-        if (explanation) {
+        // The note promises one-decimal rounding, which airport totals do not use.
+        if (explanation && !airport) {
             Text(strings.text(UiTextWorld.SIGHT_SCORE_EXACT_NOTE), style = MaterialTheme.typography.bodySmall)
         }
         androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth()) {

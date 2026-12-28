@@ -34,6 +34,9 @@ object AirportSnapshotCodec {
         }
     }
 
+    /** False for a readable older copy, which lacks columns this client stores. */
+    fun isCurrentFormat(text: String): Boolean = text.startsWith("$MAGIC\t")
+
     fun decode(text: String): AirportSnapshotDto? {
         val lines = text.split('\n')
         if (lines.isEmpty()) return null

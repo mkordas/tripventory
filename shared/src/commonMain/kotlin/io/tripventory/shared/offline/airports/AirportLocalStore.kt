@@ -31,6 +31,9 @@ class AirportLocalStore(
         return snapshot.takeIf { it.version == version && (count.isEmpty() || it.airports.size.toString() == count) }
     }
 
+    /** Whether the stored text was written by this codec version, so its version may be reported to the server. */
+    fun hasCurrentFormat(): Boolean = store.read()?.let(AirportSnapshotCodec::isCurrentFormat) == true
+
     /** Returns true when the new copy is stored; on false the previous copy (if any) is still readable. */
     fun save(snapshot: AirportSnapshotDto): Boolean {
         val label = "${snapshot.version}$LABEL_SEPARATOR${snapshot.airports.size}"
