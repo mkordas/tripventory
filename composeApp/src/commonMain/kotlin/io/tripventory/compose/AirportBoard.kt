@@ -57,7 +57,7 @@ internal fun DisruptionGauge(index: AirportDelayIndexDto) {
             }
         }
         val info: @Composable () -> Unit = {
-            IconButton(onClick = { help = !help }, modifier = Modifier.testTag("airport-board-info")) {
+            IconButton(onClick = { help = !help }, modifier = Modifier.size(48.dp).testTag("airport-board-info")) {
                 Icon(StatIcons.Info, strings.text(if (help) "common.dismiss" else UiTextAviation.AIRPORT_DELAY_INDEX),
                     Modifier.size(20.dp), tint = if (help) colors.primary else colors.onSurfaceVariant)
             }

@@ -132,71 +132,98 @@ internal fun BoardRadarDialog(
         val dialogFocus = LocalFocusManager.current
         Surface(Modifier.padding(12.dp).widthIn(max = 680.dp).fillMaxWidth().testTag("airport-board-radar"),
             shape = MaterialTheme.shapes.extraLarge, color = colors.surfaceContainer) {
-            Column(Modifier.padding(16.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(flight.flightNumber, Modifier.weight(1f), style = type.titleLarge, fontWeight = FontWeight.Bold)
-                    IconButton(onClick = { dialogFocus.clearFocus(force = true); close() }, modifier = Modifier.testTag("airport-radar-close")) {
-                        Icon(Icons.Filled.Close, strings.text("common.dismiss"))
+            BoardRadarFrame(
+                title = flight.flightNumber,
+                onClose = { dialogFocus.clearFocus(force = true); close() },
+                showRefresh = canQuery,
+                refreshEnabled = !loading && foreground && !disconnected,
+                onRefresh = { automaticRevision = null; revision++ },
+            ) {
+                Text(listOfNotNull(flight.airlineName, data.aircraft, strings.text(status)).joinToString(" · "),
+                    style = type.bodyMedium, color = colors.onSurfaceVariant)
+                Text(route, style = type.headlineSmall, fontWeight = FontWeight.Bold, color = colors.primary)
+                flight.otherAirportName?.let { Text(it, style = type.bodyMedium) }
+                if (diverted) Text("${strings.text(Journey.PHASE_DIVERTED)} → ${actualArrivalCode ?: strings.text(UiTextAviation.AIRPORT_UNKNOWN)}", color = colors.error)
+                val dep = data.departureLocal ?: (if (departures) flight.estimatedTimeLocal ?: flight.scheduledTimeLocal else null) ?: flight.departureLocal
+                val arr = if (diverted) data.arrivalLocal.takeIf { actualArrivalCode != null } else data.arrivalLocal ?:
+                    (if (!departures) flight.estimatedTimeLocal ?: flight.scheduledTimeLocal else null) ?: flight.arrivalLocal
+                @Composable fun endpoint(code: String?, time: String?, gate: String?, local: Boolean) {
+                    val line = listOfNotNull(
+                        time?.let { strings.dateTime(it.replace(' ', 'T')) },
+                        flight.terminal?.takeIf { local }?.let { "${strings.text(UiTextAviation.AIRPORT_TERMINAL)} $it" },
+                        (gate ?: flight.gate?.takeIf { local })?.let { "${strings.text(UiTextAviation.AIRPORT_GATE)} $it" }
+                    )
+                    if (line.isNotEmpty()) Text((listOfNotNull(code) + line).joinToString(" · "), style = type.bodyMedium)
+                }
+                endpoint(from, dep, data.departureGate, departures)
+                endpoint(actualArrivalCode, arr, data.arrivalGate.takeIf { actualArrivalCode != null }, !departures && !diverted)
+                if (loading) LinearProgressIndicator(Modifier.fillMaxWidth())
+                if (data.origin != null && data.destination != null || source != PositionSource.UNAVAILABLE) {
+                    BoardMap(data, source, mode, route, diverted) { mode = JourneyCameraMode.FREE_EXPLORE }
+                }
+                if (source != PositionSource.UNAVAILABLE) {
+                    val live = source == PositionSource.LIVE_OBSERVED
+                    Text(strings.text(if (live) Journey.SOURCE_LIVE else Journey.SOURCE_LAST_KNOWN) +
+                        " · " + strings.dateTime(data.observedAt.orEmpty()) + " UTC", style = type.labelLarge,
+                        color = if (live) TripventorySemanticColors.success else colors.onSurfaceVariant)
+                    val telemetry = listOfNotNull(
+                        data.altitudeMeters?.let { "${strings.text(Journey.ALTITUDE)} $it m" },
+                        data.speedKmh?.let { "${strings.text(Journey.SPEED)} $it km/h" }
+                    )
+                    if (telemetry.isNotEmpty()) Text(telemetry.joinToString(" · "), style = type.bodySmall)
+                } else if (!loading) Text(strings.text("airport.board_no_position"), style = type.bodySmall)
+                if (mode != JourneyCameraMode.FIT_ROUTE || source != PositionSource.UNAVAILABLE && !ended) {
+                    TextButton(onClick = {
+                        mode = if (mode == JourneyCameraMode.FIT_ROUTE) JourneyCameraMode.FOLLOW_AIRCRAFT else JourneyCameraMode.FIT_ROUTE
+                    }) {
+                        val label = when {
+                            mode != JourneyCameraMode.FIT_ROUTE -> Journey.FIT_ROUTE
+                            data.automaticRefresh && !failed && canQuery -> Journey.FOLLOW
+                            else -> "airport.board_position"
+                        }
+                        Text(strings.text(label))
                     }
                 }
-                Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(listOfNotNull(flight.airlineName, data.aircraft, strings.text(status)).joinToString(" · "),
-                        style = type.bodyMedium, color = colors.onSurfaceVariant)
-                    Text(route, style = type.headlineSmall, fontWeight = FontWeight.Bold, color = colors.primary)
-                    flight.otherAirportName?.let { Text(it, style = type.bodyMedium) }
-                    if (diverted) Text("${strings.text(Journey.PHASE_DIVERTED)} → ${actualArrivalCode ?: strings.text(UiTextAviation.AIRPORT_UNKNOWN)}", color = colors.error)
-                    val dep = data.departureLocal ?: (if (departures) flight.estimatedTimeLocal ?: flight.scheduledTimeLocal else null) ?: flight.departureLocal
-                    val arr = if (diverted) data.arrivalLocal.takeIf { actualArrivalCode != null } else data.arrivalLocal ?:
-                        (if (!departures) flight.estimatedTimeLocal ?: flight.scheduledTimeLocal else null) ?: flight.arrivalLocal
-                    @Composable fun endpoint(code: String?, time: String?, gate: String?, local: Boolean) {
-                        val line = listOfNotNull(
-                            time?.let { strings.dateTime(it.replace(' ', 'T')) },
-                            flight.terminal?.takeIf { local }?.let { "${strings.text(UiTextAviation.AIRPORT_TERMINAL)} $it" },
-                            (gate ?: flight.gate?.takeIf { local })?.let { "${strings.text(UiTextAviation.AIRPORT_GATE)} $it" }
-                        )
-                        if (line.isNotEmpty()) Text((listOfNotNull(code) + line).joinToString(" · "), style = type.bodyMedium)
-                    }
-                    endpoint(from, dep, data.departureGate, departures)
-                    endpoint(actualArrivalCode, arr, data.arrivalGate.takeIf { actualArrivalCode != null }, !departures && !diverted)
-                    if (loading) LinearProgressIndicator(Modifier.fillMaxWidth())
-                    if (data.origin != null && data.destination != null || source != PositionSource.UNAVAILABLE) {
-                        BoardMap(data, source, mode, route, diverted) { mode = JourneyCameraMode.FREE_EXPLORE }
-                    }
-                    if (source != PositionSource.UNAVAILABLE) {
-                        val live = source == PositionSource.LIVE_OBSERVED
-                        Text(strings.text(if (live) Journey.SOURCE_LIVE else Journey.SOURCE_LAST_KNOWN) +
-                            " · " + strings.dateTime(data.observedAt.orEmpty()) + " UTC", style = type.labelLarge,
-                            color = if (live) TripventorySemanticColors.success else colors.onSurfaceVariant)
-                        val telemetry = listOfNotNull(
-                            data.altitudeMeters?.let { "${strings.text(Journey.ALTITUDE)} $it m" },
-                            data.speedKmh?.let { "${strings.text(Journey.SPEED)} $it km/h" }
-                        )
-                        if (telemetry.isNotEmpty()) Text(telemetry.joinToString(" · "), style = type.bodySmall)
-                    } else if (!loading) Text(strings.text("airport.board_no_position"), style = type.bodySmall)
-                    if (mode != JourneyCameraMode.FIT_ROUTE || source != PositionSource.UNAVAILABLE && !ended) {
-                        TextButton(onClick = {
-                            mode = if (mode == JourneyCameraMode.FIT_ROUTE) JourneyCameraMode.FOLLOW_AIRCRAFT else JourneyCameraMode.FIT_ROUTE
-                        }) {
-                            val label = when {
-                                mode != JourneyCameraMode.FIT_ROUTE -> Journey.FIT_ROUTE
-                                data.automaticRefresh && !failed && canQuery -> Journey.FOLLOW
-                                else -> "airport.board_position"
-                            }
-                            Text(strings.text(label))
-                        }
-                    }
-                    if (!loading && (failed || !canQuery || disconnected)) Text(strings.text("flight_journey.offline_status"), style = type.bodySmall,
-                        color = TripventorySemanticColors.warning)
+                if (!loading && (failed || !canQuery || disconnected)) Text(strings.text("flight_journey.offline_status"), style = type.bodySmall,
+                    color = TripventorySemanticColors.warning)
+                data.sourceCode?.takeIf { it.isNotBlank() }?.let { sourceCode ->
                     data.refreshedAt?.let {
-                        Text(strings.text(UiTextAviation.AIRPORT_SOURCE_NOTE, "AeroDataBox", strings.dateTime(it) + " UTC"),
+                        Text(strings.text(UiTextAviation.AIRPORT_SOURCE_NOTE, sourceCode, strings.dateTime(it) + " UTC"),
                             style = type.labelSmall, color = colors.onSurfaceVariant)
                     }
-                    if (canQuery) OutlinedButton(onClick = { automaticRevision = null; revision++ }, enabled = !loading && foreground && !disconnected,
-                        modifier = Modifier.fillMaxWidth().testTag("airport-radar-refresh")) {
-                        Text(strings.text("motion.editorial.refresh"))
-                    }
                 }
+            }
+        }
+    }
+}
+
+/** Keep the deliberate refresh outside the scroll/gesture area on every screen size. */
+@Composable
+internal fun BoardRadarFrame(
+    title: String,
+    onClose: () -> Unit,
+    showRefresh: Boolean,
+    refreshEnabled: Boolean,
+    onRefresh: () -> Unit,
+    content: @Composable ColumnScope.() -> Unit,
+) {
+    val strings = LocalUiStrings.current
+    Column(Modifier.padding(16.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(title, Modifier.weight(1f), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            IconButton(onClick = onClose, modifier = Modifier.size(48.dp).testTag("airport-radar-close")) {
+                Icon(Icons.Filled.Close, strings.text("common.dismiss"))
+            }
+        }
+        Box(Modifier.weight(1f, fill = false).fillMaxWidth().testTag("airport-radar-content")) {
+            Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp), content = content)
+        }
+        if (showRefresh) {
+            Spacer(Modifier.height(8.dp))
+            OutlinedButton(onClick = onRefresh, enabled = refreshEnabled,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("airport-radar-refresh")) {
+                Text(strings.text("motion.editorial.refresh"))
             }
         }
     }

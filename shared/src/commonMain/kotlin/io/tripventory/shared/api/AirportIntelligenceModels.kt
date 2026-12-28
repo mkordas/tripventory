@@ -201,5 +201,7 @@ data class BoardRadarDto(
     val heading: Double? = null,
     val altitudeMeters: Int? = null,
     val speedKmh: Int? = null,
-    val automaticRefresh: Boolean = false
+    val automaticRefresh: Boolean = false,
+    /** Provider identity from the server response; catalogue-only fallback has no source. */
+    val sourceCode: String? = null
 )

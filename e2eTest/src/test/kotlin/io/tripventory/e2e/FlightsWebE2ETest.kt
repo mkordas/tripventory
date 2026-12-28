@@ -2460,6 +2460,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
             val radar = JsonParser.parseString(response.text()).asJsonObject
             if (route.request().url().contains("number=LO9001")) {
                 radar.addProperty("status", "EnRoute")
+                radar.addProperty("sourceCode", "Synthetic radar fixture")
                 radar.addProperty("refreshedAt", java.time.Instant.now().toString())
                 radar.addProperty("observedAt", java.time.Instant.now().minusSeconds(30).toString())
                 radar.addProperty("latitude", 50.0)
@@ -2527,10 +2528,33 @@ class FlightsWebE2ETest : WebE2ESupport() {
             if (simulatedPosition) {
                 val before = radarRequests
                 assertThat(radar).containsText("UTC")
+                assertThat(radar).containsText("Synthetic radar fixture")
                 radarEvidence()
-                val refresh = page.locator("#airport-radar-refresh")
-                page.waitForResponse({ it.request().method() == "GET" && it.url().contains("/api/v1/airports/board/radar?") },
-                    { activateDialog(refresh) })
+                val refresh = radar.locator("#airport-radar-refresh")
+                val content = radar.locator("#airport-radar-content")
+                val close = radar.locator("#airport-radar-close")
+                assertThat(refresh).isEnabled()
+                val dialogBox = checkNotNull(radar.boundingBox())
+                val bodyBox = checkNotNull(content.boundingBox())
+                val refreshBox = checkNotNull(refresh.boundingBox())
+                val closeBox = checkNotNull(close.boundingBox())
+                assertTrue(refreshBox.width >= 48 && refreshBox.height >= 48 && closeBox.width >= 48 && closeBox.height >= 48)
+                assertTrue(refreshBox.x >= dialogBox.x && refreshBox.x + refreshBox.width <= dialogBox.x + dialogBox.width + 1 &&
+                    closeBox.y + closeBox.height <= bodyBox.y + 1 && bodyBox.y + bodyBox.height <= refreshBox.y + 1 &&
+                    refreshBox.y + refreshBox.height <= dialogBox.y + dialogBox.height + 1,
+                    "The real refresh and close actions must fit outside the scrolling radar content")
+                val refreshed = try {
+                    page.waitForResponse({
+                        it.request().method() == "GET" && it.url().contains("/api/v1/airports/board/radar?") &&
+                            it.url().contains("origin=$origin") && it.url().contains("destination=$destination") &&
+                            it.url().contains("number=$number")
+                    }, { activateDialog(refresh) })
+                } catch (failure: Throwable) {
+                    println("AIRPORT-RADAR refresh did not complete: requestsBefore=$before requestsAfter=$radarRequests")
+                    throw failure
+                }
+                assertTrue(refreshed.ok(), "The explicit refresh must resolve the same flight")
+                assertThat(radar).containsText("Synthetic radar fixture")
                 assertEquals(before + 1, radarRequests, "Only the explicit refresh requests another observation")
             }
             activateDialog(page.locator("#airport-radar-close"))

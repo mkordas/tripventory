@@ -33,17 +33,19 @@ class BoardRadarServiceTest {
             assertEquals(departure.atZone(ZoneOffset.UTC).toLocalDate(), key.departureDateUtc)
             assertEquals("NRT", key.originIata)
             assertEquals("WAW", key.destinationIata)
-            BoardRadarDto(diversion = "KRK", status = "DIVERTED", automaticRefresh = true)
+            BoardRadarDto(diversion = "KRK", status = "DIVERTED", automaticRefresh = true, sourceCode = "Sample provider")
         })
         val service = BoardRadarService(catalog, beans.getBeanProvider(BoardRadarProvider::class.java))
         val response = service.lookup("NRT", "WAW", "LO9002", departure.toString())
         assertEquals("KRK", response.actualDestination?.iataCode)
         assertEquals("WAW", response.destination?.iataCode)
         assertEquals(true, response.automaticRefresh)
+        assertEquals("Sample provider", response.sourceCode)
         for (invalid in listOf(null, "not-a-date", "2000-01-01T22:00Z", "2100-01-01T22:00Z")) {
             val fallback = service.lookup("NRT", "WAW", "LO9002", invalid)
             assertEquals("NRT", fallback.origin?.iataCode)
             assertNull(fallback.refreshedAt)
+            assertNull(fallback.sourceCode)
         }
         // A stale client requesting automatic refresh cannot bypass the server provider setting.
         assertNull(service.lookup("NRT", "WAW", "LO9002", departure.toString(), automatic = true).refreshedAt)

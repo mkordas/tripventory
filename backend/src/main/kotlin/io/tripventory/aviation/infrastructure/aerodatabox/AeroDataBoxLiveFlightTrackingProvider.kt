@@ -40,7 +40,8 @@ class AeroDataBoxLiveFlightTrackingProvider(
             observedAt = point.observedAt?.toString(), latitude = point.latitude, longitude = point.longitude,
             heading = point.headingDegrees?.takeIf { it in 0.0..360.0 }, altitudeMeters = point.altitudeMeters,
             speedKmh = point.groundSpeedKmh?.takeIf { it >= 0 },
-            automaticRefresh = automaticRefresh
+            automaticRefresh = automaticRefresh,
+            sourceCode = "AeroDataBox"
         )
     }
 

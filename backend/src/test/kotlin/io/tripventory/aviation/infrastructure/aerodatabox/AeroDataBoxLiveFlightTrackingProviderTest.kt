@@ -53,6 +53,7 @@ class AeroDataBoxLiveFlightTrackingProviderTest {
         assertEquals("2026-12-22T12:00:00Z", radar.observedAt)
         assertEquals(48.85, radar.latitude)
         assertEquals(false, radar.automaticRefresh)
+        assertEquals("AeroDataBox", radar.sourceCode)
         server.verify()
     }
 
