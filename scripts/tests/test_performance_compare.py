@@ -14,6 +14,16 @@ spec.loader.exec_module(perf)
 
 
 class VerdictTest(unittest.TestCase):
+    @patch.dict(perf.os.environ, {"GITHUB_ACTIONS": "true", "GITHUB_WORKFLOW": "Continuous performance comparison"})
+    def test_hosted_overview_budget(self):
+        for metric in ("overview.all.p95", "overview.year.p95", "overview.era.p95"):
+            self.assertEqual("within budget", perf.budget_verdict([49] * 4, [59.99] * 4, metric))
+            self.assertEqual("NEW BUDGET BREACH", perf.budget_verdict([59] * 6, [60] * 5 + [59], metric))
+            self.assertEqual("60 ms misses: base 4/4, PR 0/4", perf.budget_verdict([60] * 4, [59] * 4, metric))
+        self.assertEqual("NEW BUDGET BREACH", perf.budget_verdict([49] * 4, [50] * 4, "logbook.first.p95"))
+        with patch.dict(perf.os.environ, {}, clear=True):
+            self.assertEqual("NEW BUDGET BREACH", perf.budget_verdict([49] * 4, [50] * 4, "overview.all.p95"))
+
     def test_confirmed_regression(self):
         self.assertEqual("REGRESSION", perf.verdict([10, 11, 9, 10], [15, 16, 14, 15])[0])
 
