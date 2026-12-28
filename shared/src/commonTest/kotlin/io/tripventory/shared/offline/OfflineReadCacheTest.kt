@@ -235,7 +235,7 @@ class OfflineReadCacheTest {
         advanceTimeBy(1)
         runCurrent()
         assertFalse(waiting.await())
-        assertEquals(listOf(LocalWriteResult.Failed("generation-unconfirmed")), events)
+        assertEquals(listOf<LocalWriteResult>(LocalWriteResult.Failed("generation-unconfirmed")), events)
         assertFalse(cache.privateReadDenied(key))
         assertEquals(fresh, cache.load(key, codec))
 
