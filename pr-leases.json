@@ -1,11 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:1065": {
-      "owner": "dot-b0703-atlas-zoom-redfix",
-      "expectedHead": "800e3f183d4f1b9a0a6ce055a254592246760ea3",
-      "baseHead": "73a690d813bd2d735b56f8e70b59c821b76a9e00",
-      "leaseUntil": "2026-12-28T06:09:49.486Z"
-    }
-  }
+  "leases": {}
 }
