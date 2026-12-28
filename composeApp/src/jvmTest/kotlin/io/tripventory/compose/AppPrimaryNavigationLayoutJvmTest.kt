@@ -93,6 +93,8 @@ class AppPrimaryNavigationLayoutJvmTest {
                     b.left >= dock.left - 1f && b.right <= dock.right + 1f &&
                     b.top >= dock.top - 1f && b.bottom <= dock.bottom + 1f,
                     "Unavailable navigation action: ${target.config} $b in $dock")
+                if (!rail || fontScale >= 1.5f) assertTrue(b.height >= 80f,
+                    "Custom navigation target must keep its actual 80dp min height: $b")
                 assertNotNull(target.config.getOrNull(SemanticsActions.OnClick))
                 assertEquals(Role.Tab, target.config.getOrNull(SemanticsProperties.Role))
             }
@@ -107,7 +109,9 @@ class AppPrimaryNavigationLayoutJvmTest {
                 assertTrue(leaf.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(layouts) == true)
                 val layout = layouts.single()
                 assertTrue(!layout.hasVisualOverflow && layout.lineCount == 1 && !layout.isLineEllipsized(0),
-                    "Broken navigation label $text at ${width}px/$language/$fontScale: ${layout.size} lines=${layout.lineCount}, overflow=${layout.hasVisualOverflow}, ellipsis=${layout.isLineEllipsized(0)}")
+                    "Broken navigation label $text at ${width}px/$language/$fontScale: ${layout.size} " +
+                        "paragraph=${layout.multiParagraph.width}x${layout.multiParagraph.height}, lines=${layout.lineCount}, " +
+                        "overflowWidth=${layout.didOverflowWidth}, overflowHeight=${layout.didOverflowHeight}, ellipsis=${layout.isLineEllipsized(0)}")
             }
             fun tap(target: SemanticsNode) {
                 scene.sendPointerEvent(PointerEventType.Press, target.boundsInRoot.center, type = PointerType.Touch)

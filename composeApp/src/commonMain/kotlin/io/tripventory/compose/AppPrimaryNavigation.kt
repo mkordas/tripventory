@@ -134,10 +134,11 @@ internal fun AppPrimaryBottomNavigation(
     val measurer = rememberTextMeasurer()
     val destinations = AppDestination.entries.toList()
     val minWidths = destinations.map { destination ->
-        val textWidth = measurer.measure(
+        val measured = measurer.measure(
             AnnotatedString(destination.compactNavigationLabel(strings)),
             style, softWrap = false, maxLines = 1,
-        ).size.width
+        )
+        val textWidth = maxOf(measured.size.width, kotlin.math.ceil(measured.multiParagraph.width).toInt())
         // Four dp of content padding on each side and two dp for pixel rounding.
         maxOf(48.dp, with(density) { textWidth.toDp() } + 10.dp)
     }
@@ -199,6 +200,16 @@ private fun PrimaryNavigationTab(
     modifier: Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
+    val density = LocalDensity.current
+    val labelStyle = MaterialTheme.typography.labelSmall
+    val measured = rememberTextMeasurer().measure(AnnotatedString(label), labelStyle, softWrap = false, maxLines = 1)
+    // The title should use the spare width already allocated to its tab, not
+    // shrink-wrap back to an intrinsic integer pixel boundary. Desktop font
+    // fallback can also produce fractional paragraph height; afford real
+    // space for the entire paragraph without changing font scale or glyphs.
+    val minLabelHeight = with(density) {
+        (maxOf(measured.size.height, kotlin.math.ceil(measured.multiParagraph.height).toInt()) + 2).toDp()
+    }
     Column(
         modifier = modifier.heightIn(min = 80.dp)
             .selectable(selected = selected, onClick = onClick, role = Role.Tab)
@@ -218,9 +229,9 @@ private fun PrimaryNavigationTab(
                 content = icon,
             )
         }
-        Text(label, modifier = Modifier.padding(top = 4.dp),
+        Text(label, modifier = Modifier.fillMaxWidth().padding(top = 4.dp).heightIn(min = minLabelHeight),
             color = if (selected) colors.onSurface else colors.onSurfaceVariant,
-            style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center,
+            style = labelStyle, textAlign = TextAlign.Center,
             // At extreme sizes a title wider than the full screen can still wrap.
             // At measured widths the entire title fits without shrinking or ellipsis.
             softWrap = true, overflow = TextOverflow.Clip)
