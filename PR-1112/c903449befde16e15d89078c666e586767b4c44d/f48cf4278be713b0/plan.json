@@ -1,7 +1,7 @@
 {
   "pr": 1112,
-  "head": "90a35ccceb532fc2bd32145b5fb3c044f3b165c1",
-  "revision": "90a35ccceb532fc2bd32145b5fb3c044f3b165c1",
+  "head": "c903449befde16e15d89078c666e586767b4c44d",
+  "revision": "c903449befde16e15d89078c666e586767b4c44d",
   "spec": "trip-exchange-export-gpx-wide, trip-exchange-export-gpx-phone, trip-exchange-review-wide, trip-exchange-review-phone, trip-exchange-confirm-phone, trip-exchange-legacy-arrival-required-wide, trip-exchange-legacy-arrival-selected-wide, trip-exchange-legacy-arrival-required-phone, trip-exchange-legacy-arrival-selected-phone",
   "views": [
     "trip-exchange-export-gpx-wide",
@@ -26,5 +26,17 @@
     "trip-exchange-legacy-arrival-required-phone": "mobile",
     "trip-exchange-legacy-arrival-selected-phone": "mobile"
   },
-  "key": "07a18f17b31f1cc0"
+  "merge": {
+    "revision": "4f360ab60c0eefa28dd9435f1aca076fa4a02078",
+    "base": "518c300d1b4c7a2b16be177d3019f2c96f384a75",
+    "run": 52264817654,
+    "attempt": 1,
+    "job": 161629099662,
+    "artifacts": {
+      "web-e2e-wasm-dist": 18039131479,
+      "web-e2e-revision": 18039131469,
+      "web-e2e-backend-jar": 18038304696
+    }
+  },
+  "key": "f48cf4278be713b0"
 }
