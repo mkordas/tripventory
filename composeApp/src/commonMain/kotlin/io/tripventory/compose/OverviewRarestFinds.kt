@@ -235,8 +235,15 @@ internal fun rememberOverviewRarityNavigation(
             anchor = null
             // Compare with the pre-navigation gesture epoch, not the later effect start.
             // A user wheel immediately after Back must still retire this restoration.
-            fun current() = canRestore(captured) && userScrollEpoch.longValue == captured.userScrollEpoch && !list.isScrollInProgress
-            if (awaitOverviewRarityLayout({ positioned.value && list.layoutInfo.totalItemsCount > 0 }, ::current) && current()) {
+            fun active() = ownerActive.value && onOverview() && captured.currentFor(readCache) &&
+                userScrollEpoch.longValue == captured.userScrollEpoch && !list.isScrollInProgress
+            fun current() = active() && canRestore(captured)
+            // A returning dashboard can mount before the authorized shelf is
+            // composed. Wait for its data as well as layout, but retire on any
+            // gesture, route change or revocation, including revoke/regrant.
+            if (awaitOverviewRarityLayout({
+                    positioned.value && list.layoutInfo.totalItemsCount > 0 && canRestore(captured)
+                }, ::active) && current()) {
                 withTimeoutOrNull(900L) { list.restoreOverviewRarityAnchor(captured, ::current) }
             }
         } else if ((route as? AppRoute.EntityCard)?.overviewRoot != captured.root) {

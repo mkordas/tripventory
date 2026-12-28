@@ -608,14 +608,18 @@ class OfflineReadCache(
         return denialPersistence.withLock {
             if (cacheEpoch != epoch) return@withLock LocalWriteResult.Failed("account-reset")
             if (privateReadDenied("overview-stats") || privateReadDenied(key)) return@withLock LocalWriteResult.Failed("denied")
-            val keys = load(KEY_OVERVIEW_PERIOD_KEYS, denialSerializer).orEmpty() + key
-            val stored = save(KEY_OVERVIEW_PERIOD_KEYS, denialSerializer, keys)
-            // The index must be durable before its snapshot, but unrelated later
-            // queued writes cannot witness or hold this exact manifest/chunks.
+            val previous = load(KEY_OVERVIEW_PERIOD_KEYS, denialSerializer).orEmpty()
+            val keys = previous + key
+            val encoded = json.encodeToString(denialSerializer, keys)
             val primary = (storage as? MigratingStorage)?.primaryPrivateMarkerStorage() ?: storage
+            val index = ChunkedLocalStore(primary, "tripventory.store.cache.$namespace.$KEY_OVERVIEW_PERIOD_KEYS")
+            // Refreshing a known period need not queue a new generation behind
+            // unrelated writes. Only reuse a complete primary copy, never a
+            // legacy fallback, and still require its exact persistence receipt.
+            val reuse = key in previous && index.read() == encoded
+            val stored = if (reuse) LocalWriteResult.Stored else save(KEY_OVERVIEW_PERIOD_KEYS, denialSerializer, keys)
             val confirmed = stored == LocalWriteResult.Stored && withTimeoutOrNull(2_000L) {
-                ChunkedLocalStore(primary, "tripventory.store.cache.$namespace.$KEY_OVERVIEW_PERIOD_KEYS")
-                    .confirmsGeneration(json.encodeToString(denialSerializer, keys))
+                index.confirmsGeneration(encoded)
             } == true
             kotlinx.coroutines.currentCoroutineContext().ensureActive()
             if (cacheEpoch != epoch) {
@@ -628,10 +632,11 @@ class OfflineReadCache(
                 // A failed exact receipt must not make the optimistic index save
                 // appear to have updated the offline snapshot. A later real save
                 // clears this snapshot's warning; an actual quota event retains its own key.
-                val failure = LocalWriteResult.Failed("period-index")
+                val failure = if (stored == LocalWriteResult.QuotaExceeded) stored else LocalWriteResult.Failed("period-index")
                 onSave?.invoke(key, failure)
                 return@withLock failure
             }
+            if (reuse) onSave?.invoke(KEY_OVERVIEW_PERIOD_KEYS, LocalWriteResult.Stored)
             save(key, serializer, value)
         }
     }

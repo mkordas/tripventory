@@ -949,6 +949,26 @@ class OfflineReadCacheTest {
     }
 
     @Test
+    fun `period index quota failure is preserved for the snapshot and blocks publication`() = runTest {
+        val backing = InMemoryCacheStorage()
+        val storage = object : OfflineCacheStorage by backing {
+            override fun putString(key: String, value: String) {
+                if (key.endsWith(".overview_period_keys.manifest")) error("Storage quota exceeded")
+                backing.putString(key, value)
+            }
+        }
+        val key = "overview_stats_v3_all"
+        val events = mutableListOf<LocalWriteResult>()
+        val cache = OfflineReadCache(storage, namespace = "A",
+            onSave = { eventKey, result -> if (eventKey == key) events += result })
+        val codec = TopSightsProgressDto.serializer()
+        val result = cache.saveOverviewPeriod(key, codec, TopSightsProgressDto("TOP_1000_SIGHTS", 1, listOf("private")))
+        assertEquals<LocalWriteResult>(LocalWriteResult.QuotaExceeded, result)
+        assertEquals(listOf<LocalWriteResult>(LocalWriteResult.QuotaExceeded), events)
+        assertNull(cache.load(key, codec))
+    }
+
+    @Test
     fun `overview index exact receipt does not wait behind unrelated later writes and false receipt never saves a snapshot`() = runTest {
         val relevant = CompletableDeferred<Boolean>()
         val unrelated = CompletableDeferred<Unit>()
@@ -992,6 +1012,15 @@ class OfflineReadCacheTest {
         assertEquals(payload, cache.load(key, codec))
         assertTrue(key in cache.overviewPeriodKeys())
         assertEquals(LocalWriteResult.Stored, events.last())
+        val indexBefore = storage.values.filterKeys { it.contains(".overview_period_keys.") }
+        storage.receipt = CompletableDeferred()
+        storage.entered = CompletableDeferred()
+        val refresh = async { cache.saveOverviewPeriod(key, codec, payload) }
+        storage.entered.await()
+        assertFalse(refresh.isCompleted)
+        assertEquals(indexBefore, storage.values.filterKeys { it.contains(".overview_period_keys.") })
+        storage.receipt.complete(true)
+        assertEquals(LocalWriteResult.Stored, refresh.await())
         assertFalse(unrelated.isCompleted)
         unrelated.complete(Unit)
     }

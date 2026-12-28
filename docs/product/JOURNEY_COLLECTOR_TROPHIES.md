@@ -10,7 +10,7 @@ Owner-selected follow-up to the [travel patterns](TRAVEL_PATTERN_TROPHIES.md). E
 | Waymarked World | 2/3/4/5/6/8 named trails fully completed; an exact full-route milestone or all reviewed stage milestones counts the trail once, even across trips. |
 | Roads with a Name | Three full named road routes from the four-member reviewed edition, confirmed independently of generic place visits. |
 | Gateway Constellation | 3/5/10/20/30/40 foreign ISO territories directly connected to one physical airport, inbound or outbound. Actual completed endpoints only; return legs and repeat countries do not add another member. Select the greatest roster, tie-break by stable airport ID. |
-| Regional Flyer / Small Cabin / Intimate Skies / Flying Minibus / Pocket Wings | Five independent strict one-shot bounds (100/50/25/15/5; UNCOMMON/RARE/EPIC/LEGENDARY/MYTHIC), each evidenced by a real completed flight on a type with a reviewed maximum seat bound below that number. |
+| Regional Flyer / Small Cabin / Intimate Skies / Sky Taxi / Pocket Wings | Five independent strict one-shot bounds (100/50/25/15/5; UNCOMMON/RARE/EPIC/LEGENDARY/MYTHIC), each evidenced by a real completed flight on a type with a reviewed maximum seat bound below that number. |
 
 ## Evidence and edition
 
