@@ -553,8 +553,7 @@ fun App(
     val overviewRefreshKey = listOf(state.savedFlights, pendingMutations, overviewVisitRevision)
     val overviewSights = rememberOverviewSights(
         api = activeTravelDataApi, readCache = readCache, languageTag = activeLanguageTag,
-        // Hydrating the flight list does not change sight visits. Keep the catalogue request
-        // alive across that first emission, but refresh on visit changes and outbox updates.
+        // Flight history arrives independently on startup. It must not restart the visit catalogue request.
         accountNamespace = accountNamespace, refreshKey = pendingMutations to overviewVisitRevision,
         enabled = route == AppRoute.Overview
     )
