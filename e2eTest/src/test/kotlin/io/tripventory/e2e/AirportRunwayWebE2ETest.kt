@@ -11,7 +11,8 @@ class AirportRunwayWebE2ETest : WebE2ESupport() {
     @Tag("smoke")
     fun `airport runways highlight a chosen direction on desktop`() = withFailureArtifact {
         chooseAndResetDirection()
-        captureRunways("airport-runway-wide")
+        frameRunways()
+        captureEvidence("airport-runway-wide", stable = true)
     }
 
     @Test
@@ -19,7 +20,8 @@ class AirportRunwayWebE2ETest : WebE2ESupport() {
     @Tag("mobile")
     fun `airport runways highlight a chosen direction on phone`() = withFailureArtifact {
         chooseAndResetDirection()
-        captureRunways("airport-runway-phone")
+        frameRunways()
+        captureEvidence("airport-runway-phone", stable = true)
     }
 
     private fun chooseAndResetDirection() {
@@ -44,11 +46,8 @@ class AirportRunwayWebE2ETest : WebE2ESupport() {
     }
 
     /** Frames the diagram with the chosen direction above the phone navigation. */
-    private fun captureRunways(view: String) {
-        if (!evidenceRequested(view)) return
-        val map = page.locator("#airport-runway-map")
-        map.scrollComposeInMainList(verticalInset = 88.0)
-        captureEvidence(view, stable = true)
+    private fun frameRunways() {
+        page.locator("#airport-runway-map").scrollComposeInMainList(verticalInset = 88.0)
     }
 
     // The E2E catalogue has no runway rows, so add synthetic intersecting strips to the real profile.
