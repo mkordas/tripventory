@@ -305,7 +305,10 @@ class FlightsWebE2ETest : WebE2ESupport() {
         val lowest = records.locator("#record-observed-lowest")
         records.waitFor()
         afterRecordsOpen()
-        page.locator("#personal-records-data-settled").waitFor()
+        // The aggregate readiness marker is not a visual control. The actual signed tiles
+        // and keyboard/touch interactions below remain mandatory after the refresh settles.
+        page.locator("#personal-records-data-settled").waitFor(Locator.WaitForOptions().setState(
+            com.microsoft.playwright.options.WaitForSelectorState.ATTACHED))
         assertThat(highest).containsText("Highest you recorded")
         assertThat(highest).containsText("0 m · recorded by you")
         assertThat(lowest).containsText("Lowest you recorded")
