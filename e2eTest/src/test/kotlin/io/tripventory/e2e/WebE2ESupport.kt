@@ -262,6 +262,13 @@ abstract class WebE2ESupport {
         settleComposeTarget(bottomInset, requireWholeBounds = true, minimumStableMillis = minimumStableMillis)
     }
 
+    /** Height that the bottom navigation of a phone really covers; a wide window has its navigation at the side. */
+    protected fun bottomNavigationInset(): Double {
+        val height = requireNotNull(page.viewportSize()).height
+        val top = requireNotNull(page.locator("#navigation-achievements").boundingBox()).y
+        return if (top > height / 2) height - top else 10.0
+    }
+
     private fun Locator.settleComposeTarget(
         bottomInset: Double,
         requireWholeBounds: Boolean,
@@ -410,17 +417,19 @@ abstract class WebE2ESupport {
         }
     }
 
-    /** Frame the real canvas viewport, including the bottom navigation clearance. */
+    /** Frame the real canvas viewport, including the bottom navigation clearance.
+     * [timeout] bounds software-rendered 3x canvases, whose every frame can take half a second in CI. */
     protected fun Locator.scrollComposeInMainList(
         verticalInset: Double = 8.0,
         browserBottomInset: Double = 0.0,
         minimumStableMillis: Long = 0L,
         minimumTargetHeight: Double = 0.0,
+        timeout: Duration = Duration.ofSeconds(15),
     ) {
         require(browserBottomInset.isFinite() && browserBottomInset >= 0.0 && minimumStableMillis >= 0L)
         require(minimumTargetHeight.isFinite() && minimumTargetHeight >= 0.0)
         settleInMainList(verticalInset = verticalInset, browserBottomInset = browserBottomInset, minimumStableMillis = minimumStableMillis,
-            minimumTargetHeight = minimumTargetHeight)
+            minimumTargetHeight = minimumTargetHeight, timeout = timeout)
     }
 
     private fun Locator.settleInMainList(
@@ -429,11 +438,12 @@ abstract class WebE2ESupport {
         browserBottomInset: Double = 0.0,
         minimumStableMillis: Long = 0L,
         minimumTargetHeight: Double = 0.0,
+        timeout: Duration = Duration.ofSeconds(15),
     ): com.microsoft.playwright.options.BoundingBox {
         val list = page().locator("#main-scroll-list")
         list.waitFor()
         waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.ATTACHED))
-        val deadline = System.nanoTime() + Duration.ofSeconds(15).toNanos()
+        val deadline = System.nanoTime() + timeout.toNanos()
         var previous: com.microsoft.playwright.options.BoundingBox? = null
         var previousViewport: com.microsoft.playwright.options.BoundingBox? = null
         fun unchanged(before: com.microsoft.playwright.options.BoundingBox?, after: com.microsoft.playwright.options.BoundingBox) =
@@ -1033,6 +1043,46 @@ abstract class WebE2ESupport {
             for (let depth = 0; depth < 12 && focus?.shadowRoot?.activeElement; depth++) {
                 focus = focus.shadowRoot.activeElement;
             }
+            // Compose 1.13 creates its eagerly enabled semantics mirror in an open
+            // shadow root; paint can succeed before this DOM is populated. Count the
+            // mirror and exact public controls, without recording text or arbitrary IDs.
+            const startupIds = new Set([
+                'first-atlas-entry', 'first-atlas-story-voice', 'first-atlas-story-text',
+                'first-atlas-import', 'first-atlas-add-manual', 'first-atlas-skip',
+                'navigation-overview', 'navigation-flights', 'navigation-road_trips',
+                'navigation-explore', 'navigation-achievements', 'navigation-settings',
+                'main-bottom-navigation', 'main-scroll-list',
+                'overview-worldmark', 'overview-worldmark-rings', 'overview-stats',
+                'home-sights-browse-all', 'country-map-canvas'
+            ]);
+            const startupControls = Object.fromEntries(Array.from(startupIds, id => [id, {count: 0, matches: []}]));
+            const worldmarkNameMatches = [];
+            let worldmarkNameCount = 0;
+            const composeRoots = [];
+            const composeRootByElement = new Map();
+            const canvasFrames = [];
+            let composeHosts = 0, composeRootCount = 0, canvasCount = 0, openShadows = 0;
+            let shadowDepthTruncated = false;
+            const rect = node => {
+                const box = node.getBoundingClientRect();
+                return [box.x, box.y, box.width, box.height].map(value =>
+                    Number.isFinite(value) ? Math.round(value * 10) / 10 : null);
+            };
+            const ancestry = node => {
+                let inert = false, ariaHidden = false, layoutHidden = false, depth = 0;
+                let current = node;
+                for (; current && depth < 64; depth++) {
+                    inert ||= current.hasAttribute('inert');
+                    ariaHidden ||= current.getAttribute('aria-hidden') === 'true';
+                    const style = getComputedStyle(current);
+                    layoutHidden ||= current.hasAttribute('hidden') || style.display === 'none' ||
+                        style.visibility === 'hidden' || style.visibility === 'collapse';
+                    current = current.parentElement ?? current.getRootNode().host ?? null;
+                }
+                // Opacity zero is intentional for the Compose semantics mirror, not
+                // evidence that its nodes are unavailable to accessibility tools.
+                return { inert, ariaHidden, layoutHidden, ancestryTruncated: current !== null };
+            };
             const findMarked = '[aria-selected="true"][id], [aria-checked="true"][id], [aria-pressed="true"][id]';
             const selected = [];
             const recordFocus = [];
@@ -1044,6 +1094,58 @@ abstract class WebE2ESupport {
                 const node = stack[stack.length - 1].nextNode();
                 if (!node) { stack.pop(); continue; }
                 visited++;
+                if (node.localName === 'compose-component') composeHosts++;
+                if (node.id === 'cmp_a11y_root') {
+                    composeRootCount++;
+                    if (composeRoots.length < 4) {
+                        const report = {
+                            children: node.childElementCount, descendantsVisited: 0,
+                            roles: {}, bounds: rect(node), ...ancestry(node)
+                        };
+                        composeRoots.push(report);
+                        composeRootByElement.set(node, report);
+                    }
+                } else {
+                    const owner = composeRootByElement.get(node.closest('#cmp_a11y_root'));
+                    if (owner) {
+                        owner.descendantsVisited++;
+                        const role = node.getAttribute('role');
+                        if (role !== null) {
+                            const bucket = known(roles, role) ?? 'other';
+                            owner.roles[bucket] = (owner.roles[bucket] ?? 0) + 1;
+                        }
+                    }
+                }
+                // Match only the known English UI title, never report an arbitrary
+                // accessibility label (it may include a private travel summary).
+                const label = node.getAttribute('aria-label') ?? '';
+                if (label === 'Your Worldmark' || label.startsWith('Your Worldmark. ')) {
+                    worldmarkNameCount++;
+                    if (worldmarkNameMatches.length < 2) worldmarkNameMatches.push({
+                        expectedId: node.id === 'overview-worldmark',
+                        tag: known(tags, node.localName), role: known(roles, node.getAttribute('role')),
+                        bounds: rect(node), ...ancestry(node),
+                        inComposeRoot: node.closest('#cmp_a11y_root') !== null
+                    });
+                }
+                if (startupIds.has(node.id)) {
+                    const report = startupControls[node.id];
+                    report.count++;
+                    if (report.matches.length < 2) {
+                        report.matches.push({
+                            tag: known(tags, node.localName), role: known(roles, node.getAttribute('role')),
+                            bounds: rect(node), ...ancestry(node),
+                            inComposeRoot: node.closest('#cmp_a11y_root') !== null
+                        });
+                    }
+                }
+                if (node.localName === 'canvas') {
+                    canvasCount++;
+                    if (canvasFrames.length < 4) canvasFrames.push({
+                        width: node.width, height: node.height, clientWidth: node.clientWidth,
+                        clientHeight: node.clientHeight, bounds: rect(node)
+                    });
+                }
                 if (knownIds.has(node.id) && node.id.endsWith('-focused') && recordFocus.length < 12) {
                     recordFocus.push(describe(node));
                 }
@@ -1054,9 +1156,24 @@ abstract class WebE2ESupport {
                     const control = describe(node);
                     if (control.id !== null) selected.push(control);
                 }
-                if (node.shadowRoot && stack.length < 12) stack.push(walker(node.shadowRoot));
+                if (node.shadowRoot) {
+                    openShadows++;
+                    if (stack.length < 12) stack.push(walker(node.shadowRoot));
+                    else shadowDepthTruncated = true;
+                }
             }
-            return JSON.stringify({ focus: describe(focus), selected, recordFocus, recordState });
+            return JSON.stringify({
+                focus: describe(focus), selected, recordFocus, recordState,
+                startup: {
+                    visibility: known(new Set(['visible', 'hidden', 'prerender']), document.visibilityState),
+                    focused: document.hasFocus(), dpr: window.devicePixelRatio,
+                    viewport: [window.innerWidth, window.innerHeight], visited,
+                    truncated: stack.length > 0 || shadowDepthTruncated,
+                    openShadows, composeHosts, composeRootCount, composeRoots,
+                    canvasCount, canvasFrames, controls: startupControls,
+                    worldmarkNameCount, worldmarkNameMatches
+                }
+            });
         }
         """.trimIndent(),
     ) as String

@@ -212,6 +212,18 @@ internal object TripventoryIcons {
         fromPath("Downloaded", "M9 14l-4-4-1.4 1.4L9 17 20.4 5.6 19 4.2zM4 19h16v2H4z")
     }
 
+    val Replay: ImageVector by lazy {
+        fromPath("Replay", "M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z")
+    }
+
+    val Expand: ImageVector by lazy {
+        fromPath("Expand", "M7 14H5v5h5v-2H7zM5 10h2V7h3V5H5zM17 17h-3v2h5v-5h-2zM14 5v2h3v3h2V5z")
+    }
+
+    val Collapse: ImageVector by lazy {
+        fromPath("Collapse", "M5 16h3v3h2v-5H5zM8 8H5v2h5V5H8zM14 19h2v-3h3v-2h-5zM16 8V5h-2v5h5V8z")
+    }
+
     val Pause: ImageVector by lazy {
         fromPath("Pause", "M6 5h4v14H6zM14 5h4v14h-4z")
     }

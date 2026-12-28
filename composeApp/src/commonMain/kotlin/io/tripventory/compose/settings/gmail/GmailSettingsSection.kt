@@ -151,10 +151,11 @@ internal fun GmailPreviewCard(
                     Secondary(GmailText.HISTORY_KEEP, "cancel") { act(PreviewAction.CANCEL) }
                 }
                 PreviewStep.REVIEW -> Review(state, act)
+                PreviewStep.ATTACHMENTS -> AttachmentConsent(act)
                 PreviewStep.ERASE -> {
                     Status(uiText(GmailText.DISCONNECT), "confirm")
-                    Detail(uiText(GmailText.PURGE))
-                    Detail(uiText(GmailText.REVOKE))
+                    Detail(uiText(GmailText.PURGE), Modifier.testTag("gmail-purge"))
+                    Detail(uiText(GmailText.REVOKE), Modifier.testTag("gmail-revoke"))
                     Primary(GmailText.ERASE, "erase") { act(PreviewAction.ERASE) }
                     Secondary(UiText.COMMON_CANCEL, "cancel") { act(PreviewAction.CANCEL) }
                 }
@@ -185,6 +186,8 @@ private fun Account(
     } else {
         Primary(GmailText.START, "start") { act(PreviewAction.START) }
     }
+    // Revoking active attachment access must not require scrolling past either notice source.
+    if (state.attachments) AccountAccessControls(state, act)
     if (state.scanned) {
         // Keep a running or finished historical search in view, before its
         // suggestions. The initial daily inbox still comes first.
@@ -192,11 +195,12 @@ private fun Account(
             HistoricalSearchSection(state, act, olderSearch)
         }
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+        if (state.unread) Status(uiText(GmailText.ATTACHMENTS_UNREAD), "attachments-unread")
         state.planned.forEach { Status(uiText(GmailText.PLANNED, it.flight), "planned-${it.name.lowercase()}") }
         if (state.inbox.isEmpty()) {
             Detail(uiText(GmailText.EMPTY))
         } else {
-            Text(uiText(GmailText.REVIEW), Modifier.fillMaxWidth(), style = MaterialTheme.typography.titleSmall)
+            Text(uiText(GmailText.REVIEW), Modifier.fillMaxWidth().testTag("gmail-review-heading"), style = MaterialTheme.typography.titleSmall)
             Column(Modifier.fillMaxWidth().testTag("gmail-inbox")) {
                 state.inbox.forEach { notice ->
                     Row(
@@ -214,6 +218,7 @@ private fun Account(
                                 style = MaterialTheme.typography.labelLarge,
                             )
                             Detail("${notice.flight} · ${strings.date(notice.departure)}")
+                            if (notice.attachment) Detail(uiText(GmailText.ATTACHMENTS_SOURCE))
                         }
                         Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null)
                     }
@@ -223,8 +228,15 @@ private fun Account(
         if (state.search == null && state.canSearch) {
             HistoricalSearchSection(state, act, olderSearch)
         }
-        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
     }
+    if (!state.attachments) AccountAccessControls(state, act)
+}
+
+@Composable
+private fun AccountAccessControls(state: GmailImportPreview, act: (PreviewAction) -> Unit) {
+    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+    AttachmentAccess(state, act)
+    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
     Secondary(GmailText.DISCONNECT, "disconnect") { act(PreviewAction.DISCONNECT) }
     Secondary(GmailText.CLOSE, "close") { act(PreviewAction.CLOSE) }
 }
@@ -238,7 +250,7 @@ private fun HistoricalSearchSection(state: GmailImportPreview, act: (PreviewActi
 }
 
 private fun SampleNotice.label() = when (this) {
-    SampleNotice.BOOKING -> GmailText.BOOKING
+    SampleNotice.BOOKING, SampleNotice.ATTACHED_OUTBOUND, SampleNotice.ATTACHED_RETURN -> GmailText.BOOKING
     SampleNotice.POSSIBLE_MATCH -> GmailText.MATCH
     SampleNotice.REBOOKING -> GmailText.CHANGE
     SampleNotice.CANCELLATION -> GmailText.CANCELLATION
@@ -355,8 +367,12 @@ private fun Review(state: GmailImportPreview, act: (PreviewAction) -> Unit) {
     val notice = requireNotNull(state.selected)
     Status(uiText(notice.label()), "selected")
     // Unverified sample codes have no canonical airport identity or detail destination.
-    Text("WAW → LIS", Modifier.fillMaxWidth(), style = MaterialTheme.typography.headlineSmall)
-    Detail("${notice.flight} · ${LocalUiStrings.current.date(notice.departure)}")
+    Text(notice.route, Modifier.fillMaxWidth(), style = MaterialTheme.typography.headlineSmall)
+    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Detail("${notice.flight} · ${LocalUiStrings.current.date(notice.departure)}")
+        if (notice.attachment) Detail(uiText(GmailText.ATTACHMENTS_SOURCE), Modifier.testTag("gmail-source"))
+    }
+    if (notice.attachment) Detail(uiText(GmailText.ATTACHMENTS_LEGS))
     if (notice.bookable) {
         if (notice.past) Detail(uiText(GmailText.HISTORY_PAST), Modifier.testTag("gmail-past"))
         else Detail(uiText(GmailText.PLAN_NOTE))
@@ -380,7 +396,7 @@ private fun Review(state: GmailImportPreview, act: (PreviewAction) -> Unit) {
 }
 
 @Composable
-private fun Status(text: String, tag: String, modifier: Modifier = Modifier) {
+internal fun Status(text: String, tag: String, modifier: Modifier = Modifier) {
     Text(
         text, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary,
         modifier = modifier.fillMaxWidth().testTag("gmail-$tag").semantics { liveRegion = LiveRegionMode.Polite },
@@ -388,7 +404,7 @@ private fun Status(text: String, tag: String, modifier: Modifier = Modifier) {
 }
 
 @Composable
-private fun Detail(text: String, modifier: Modifier = Modifier) {
+internal fun Detail(text: String, modifier: Modifier = Modifier) {
     Text(
         text, modifier = modifier.fillMaxWidth(),
         style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -405,21 +421,21 @@ private fun ActionLabel(label: String) {
 }
 
 @Composable
-private fun Primary(label: String, tag: String, enabled: Boolean = true, click: () -> Unit) {
+internal fun Primary(label: String, tag: String, enabled: Boolean = true, click: () -> Unit) {
     Button(click, modifier = actionBounds(tag), enabled = enabled, shape = MaterialTheme.shapes.medium) {
         ActionLabel(label)
     }
 }
 
 @Composable
-private fun Outlined(label: String, tag: String, click: () -> Unit) {
+internal fun Outlined(label: String, tag: String, click: () -> Unit) {
     OutlinedButton(click, modifier = actionBounds(tag), shape = MaterialTheme.shapes.medium) {
         ActionLabel(label)
     }
 }
 
 @Composable
-private fun Secondary(label: String, tag: String, click: () -> Unit) {
+internal fun Secondary(label: String, tag: String, click: () -> Unit) {
     TextButton(click, modifier = actionBounds(tag), shape = MaterialTheme.shapes.medium) {
         ActionLabel(label)
     }

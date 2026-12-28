@@ -48,6 +48,14 @@ internal class AviationCollectorMembership(
         // ID-only consumers cannot manufacture event counts. Real history and event-aware reveals pass the same facts.
         val events = inputs.completedFlightFacts ?: return@buildMap
         requireNotNull(uniqueEvents)
+        // One deterministic segment per maker, even across several models and repeated imports.
+        val makerWitnesses = mutableMapOf<String, String>()
+        for (flight in uniqueEvents) {
+            val type = types[flight.aircraftTypeCode?.trim()?.uppercase(Locale.ROOT)] ?: continue
+            val setId = makerSets[type.manufacturer] ?: continue
+            makerWitnesses.merge(setId, requireNotNull(flight.segmentId), ::minOf)
+        }
+        makerSets.values.forEach { id -> put(id, setOfNotNull(makerWitnesses[id])) }
         put("COMPLETED_FLIGHTS", uniqueEvents.mapNotNullTo(linkedSetOf()) { it.segmentId })
         val distanceWitnesses = measuredFlights(events)
         if (events.isEmpty() || distanceWitnesses.isNotEmpty()) {
@@ -96,11 +104,26 @@ internal class AviationCollectorMembership(
     companion object {
         const val DISTANCE_SET = "FLOWN_DISTANCE_KM"
 
+        private val makerSets = mapOf(
+            "Airbus" to "FLOWN_MAKER_AIRBUS",
+            "Boeing" to "FLOWN_MAKER_BOEING",
+            "Embraer" to "FLOWN_MAKER_EMBRAER",
+            "de Havilland Canada" to "FLOWN_MAKER_DHC",
+            "ATR" to "FLOWN_MAKER_ATR",
+            "Bombardier" to "FLOWN_MAKER_BOMBARDIER",
+            "McDonnell Douglas" to "FLOWN_MAKER_MCDONNELL_DOUGLAS",
+            "Cessna" to "FLOWN_MAKER_CESSNA",
+            "Fokker" to "FLOWN_MAKER_FOKKER",
+            "Saab" to "FLOWN_MAKER_SAAB",
+            "Beechcraft" to "FLOWN_MAKER_BEECHCRAFT",
+            "BAE Systems" to "FLOWN_MAKER_BAE_SYSTEMS",
+        )
+
         val SET_IDS = setOf(
             "KNOWN_AIRCRAFT_TYPES", "AIRCRAFT_FAMILIES", "AIRCRAFT_MANUFACTURERS", "PROPELLER_FAMILIES",
             "CLASSIC_AIRCRAFT", "FLOWN_AIRPORTS", "COMPLETED_FLIGHTS", "FLOWN_ROUTES", "RECORDED_CARRIERS",
             "CARRIER_COUNTRIES", "HISTORICAL_CARRIERS", "MULTI_CARRIER_ROUTES", "FLIGHT_MONTHS", "FLIGHT_YEARS", DISTANCE_SET,
-        )
+        ) + makerSets.values
 
         fun fromCatalogue(aircraft: List<AircraftTypeEntry>): AviationCollectorMembership {
             val text = checkNotNull(AviationCollectorMembership::class.java.classLoader.getResourceAsStream("catalogue/airlines.tsv"))
