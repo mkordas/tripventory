@@ -459,7 +459,12 @@ fun App(
     val activeTravelDataApi = remember(baseTravelDataApi, readCache) { baseTravelDataApi.invalidateRegionalAfterWrites(readCache) }
     val activeFlightApi = remember(baseFlightApi, readCache) { baseFlightApi.invalidateRegionalAfterWrites(readCache) }
     val activeRoadTripApi = remember(baseRoadTripApi, readCache) { baseRoadTripApi.invalidateRegionalAfterWrites(readCache) }
-    val activeStoryApi = remember(baseStoryApi, readCache) { baseStoryApi.invalidateRegionalAfterWrites(readCache) }
+    val storyScope = remember(googleAuthProvider, loginGeneration, accountNamespace) {
+        googleAuthProvider?.let { io.tripventory.compose.story.StoryScope(it, loginGeneration, accountNamespace) }
+    }
+    val activeStoryApi = remember(baseStoryApi, readCache, storyScope) {
+        (storyScope?.let(baseStoryApi::forStoryScope) ?: baseStoryApi).invalidateRegionalAfterWrites(readCache)
+    }
     val entityDetailApi = remember(activeTravelDataApi, readCache) {
         activeTravelDataApi.invalidateObservedElevationsAfterAchievementWrites(readCache)
     }
@@ -729,6 +734,7 @@ fun App(
         LocalAutoVisitEngine provides autoVisit,
         LocalOffline provides (disconnected || unreachable),
         io.tripventory.compose.imports.boardingpass.LocalBoardingPassLogin provides boardingPassLogin,
+        io.tripventory.compose.story.LocalStoryScope provides storyScope,
     ) {
     AppRouteHost(
         accountNamespace = accountNamespace,

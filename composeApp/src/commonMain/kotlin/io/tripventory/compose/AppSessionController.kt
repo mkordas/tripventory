@@ -456,10 +456,10 @@ internal class AppSessionController(
             val changed = cachedDateOnlyFlightsOrNull() != flights
             val stored = if (!dateRecovery) readCache.save(OfflineReadCache.KEY_DATE_ONLY_FLIGHTS, serializer, flights) else null
             // A successful IndexedDB enqueue does not mean the new history survives immediate reload.
-            // Publish the refreshed date only after the changed cache generation has finished flushing.
+            // Confirm the changed generation, not unrelated later writes in the shared IndexedDB queue.
             // A failed cache write still exposes authoritative server data and the existing offline-copy warning.
             if (changed && stored == LocalWriteResult.Stored) {
-                readCache.confirmsPersisted(OfflineReadCache.KEY_DATE_ONLY_FLIGHTS, serializer, flights)
+                readCache.confirmsDateOnlyHistoryGeneration(flights)
             }
             if (!sessionActive(session)) return@withLock
             dateOnlyHistoryKnown = true

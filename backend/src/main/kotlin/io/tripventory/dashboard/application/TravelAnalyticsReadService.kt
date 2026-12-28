@@ -40,7 +40,9 @@ class TravelAnalyticsReadService(private val loader: TravelAnalyticsFactsLoader,
         val page = rows.drop(start).take(limit)
         val names = footprint.describeEntities(page.filterIsInstance<AnalyticsEntityItem>().mapTo(hashSetOf()) { it.entityId },
             LanguagePreferences.fromAcceptLanguage(language).exactTag)
-        val flights = snapshot.facts.flights.associateBy { it.segmentId }
+        val flights = if (kind == AnalyticsItemKind.FLIGHT) {
+            snapshot.facts.flights.associateBy { it.segmentId }
+        } else emptyMap()
         val items = page.map { row ->
             when (row) {
                 is AnalyticsEntityItem -> TravelAnalyticsItemDto(row.kind.name, row.status.name,
