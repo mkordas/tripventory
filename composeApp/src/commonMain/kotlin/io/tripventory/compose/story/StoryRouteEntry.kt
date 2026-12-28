@@ -124,6 +124,7 @@ private fun TravelStoryFlow(
             onProceedPartial = controller::proceedWithPartialDraft,
             onPause = controller::pauseRecording,
             onResume = controller::resumeRecording,
+            onStop = controller::stopRecording,
             onFinish = { controller.finishRecording(allowPartial = false) },
             onDiscardConfirmed = controller::discardRecording,
             onPasteInstead = controller::pasteInstead

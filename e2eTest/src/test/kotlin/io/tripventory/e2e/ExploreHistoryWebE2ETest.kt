@@ -34,6 +34,14 @@ class ExploreHistoryWebE2ETest : WebE2ESupport() {
                     '<button id="record-observed-lowest-focused">sensitive-record</button>' +
                     '<button id="record-private-account-focused">sensitive-record</button>';
                 nested.appendChild(fixture.content);
+                const compose = nested.appendChild(document.createElement('compose-component')).attachShadow({mode: 'open'});
+                compose.innerHTML = '<canvas width="780" height="1688" style="width:390px;height:844px"></canvas>'
+                    + '<div id="cmp_a11y_root" style="opacity:0">'
+                    + '<button id="first-atlas-import" role="button" style="width:120px;height:48px">sensitive-import</button>'
+                    + '<div inert aria-hidden="true"><button id="first-atlas-skip" role="button">sensitive-skip</button></div>'
+                    + '<button id="navigation-overview" role="private-role">sensitive-navigation</button>'
+                    + '<div id="private-ignored">sensitive-noncontrol</div>'
+                    + '<button id="private-worldmark" role="button" aria-label="Your Worldmark. sensitive-summary"></button></div>';
                 nested.querySelector('#explore-facet-search').focus();
             </script>
             """.trimIndent(),
@@ -44,6 +52,32 @@ class ExploreHistoryWebE2ETest : WebE2ESupport() {
         assertEquals(11, Regex(""""id":"explore-filter-country"""").findAll(result).count())
         assertTrue(result.contains(""""recordFocus":[{"tag":"button","id":"record-observed-lowest-focused","role":null}]"""))
         assertTrue(result.contains(""""recordState":["personal-records-data-settled"]"""))
+        val startup = com.google.gson.JsonParser.parseString(result).asJsonObject.getAsJsonObject("startup")
+        assertEquals(1, startup.get("composeHosts").asInt)
+        assertEquals(1, startup.get("composeRootCount").asInt)
+        val mirror = startup.getAsJsonArray("composeRoots")[0].asJsonObject
+        assertEquals(5, mirror.get("children").asInt)
+        assertEquals(6, mirror.get("descendantsVisited").asInt)
+        assertEquals(3, mirror.getAsJsonObject("roles").get("button").asInt)
+        assertEquals(1, mirror.getAsJsonObject("roles").get("other").asInt)
+        val controls = startup.getAsJsonObject("controls")
+        val importControl = controls.getAsJsonObject("first-atlas-import").getAsJsonArray("matches")[0].asJsonObject
+        assertTrue(importControl.get("inComposeRoot").asBoolean)
+        assertTrue(!importControl.get("layoutHidden").asBoolean, "Intentional opacity zero is not layout hiding")
+        assertEquals(120.0, importControl.getAsJsonArray("bounds")[2].asDouble)
+        val skip = controls.getAsJsonObject("first-atlas-skip").getAsJsonArray("matches")[0].asJsonObject
+        assertTrue(skip.get("inert").asBoolean && skip.get("ariaHidden").asBoolean)
+        assertEquals(0, controls.getAsJsonObject("navigation-flights").get("count").asInt)
+        assertEquals(0, controls.getAsJsonObject("overview-worldmark").get("count").asInt)
+        assertEquals(1, startup.get("worldmarkNameCount").asInt)
+        val worldmark = startup.getAsJsonArray("worldmarkNameMatches")[0].asJsonObject
+        assertTrue(!worldmark.get("expectedId").asBoolean)
+        assertEquals("button", worldmark.get("role").asString)
+        assertTrue(worldmark.get("inComposeRoot").asBoolean)
+        assertEquals(1, startup.get("canvasCount").asInt)
+        val canvas = startup.getAsJsonArray("canvasFrames")[0].asJsonObject
+        assertEquals(780, canvas.get("width").asInt)
+        assertEquals(390, canvas.get("clientWidth").asInt)
         assertTrue("sensitive-" !in result && "private-" !in result, "Diagnostics must not include private DOM content")
 
         page.evaluate(
@@ -53,6 +87,17 @@ class ExploreHistoryWebE2ETest : WebE2ESupport() {
         val unknownFocus = page.collectFailureSemantics()
         assertTrue(unknownFocus.contains("""{"tag":"input","id":null,"role":null}"""))
         assertTrue("private-" !in unknownFocus, "An arbitrary focused identifier or role must not be logged")
+
+        page.evaluate(
+            """() => document.querySelector('#semantic-shell').shadowRoot.querySelector('section')
+                .shadowRoot.querySelector('compose-component').shadowRoot.querySelector('#cmp_a11y_root').replaceChildren()"""
+        )
+        val empty = com.google.gson.JsonParser.parseString(page.collectFailureSemantics())
+            .asJsonObject.getAsJsonObject("startup")
+        assertEquals(1, empty.get("composeRootCount").asInt)
+        assertEquals(0, empty.getAsJsonArray("composeRoots")[0].asJsonObject.get("descendantsVisited").asInt)
+        assertEquals(0, empty.getAsJsonObject("controls").getAsJsonObject("first-atlas-import").get("count").asInt)
+        assertEquals(0, empty.get("worldmarkNameCount").asInt)
     }
 
     @Test
