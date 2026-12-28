@@ -730,7 +730,22 @@ class OfflineReadCache(
         !privateFlightHistoryStorageAvailable && (key == KEY_COUNTRIES_PROGRESS || key in FLIGHT_SOURCE_KEYS ||
             key == KEY_FLIGHT_BRIEFINGS || key == KEY_VISIT_TIMELINE || key == KEY_VISITS || key in RECORD_RECOVERY_SCOPES)
 
-    fun <T> save(key: String, serializer: KSerializer<T>, value: T): LocalWriteResult {
+    fun <T> save(key: String, serializer: KSerializer<T>, value: T): LocalWriteResult =
+        saveChecked(key, serializer, value, reportStored = true)
+
+    /** An in-memory match may still be waiting for IndexedDB. Never clear a warning on enqueue. */
+    suspend fun saveDateOnlyHistory(
+        flights: List<DateOnlyFlightDto>,
+        scheduleLateReceipt: (suspend () -> Unit) -> Unit,
+    ) {
+        val key = KEY_DATE_ONLY_FLIGHTS
+        val stored = saveChecked(key, ListSerializer(DateOnlyFlightDto.serializer()), flights, reportStored = false)
+        if (stored == LocalWriteResult.Stored && confirmsDateOnlyHistoryGeneration(flights, scheduleLateReceipt)) {
+            onSave?.invoke(key, LocalWriteResult.Stored)
+        }
+    }
+
+    private fun <T> saveChecked(key: String, serializer: KSerializer<T>, value: T, reportStored: Boolean): LocalWriteResult {
         if ((key in GUARDED_COUNTRY_PAYLOADS && privateReadDenied(key)) || flightPayloadDenied(key) || visitPayloadDenied(key) || recordPayloadDenied(key))
             return LocalWriteResult.Failed("denied")
         if (unavailablePrivatePayload(key)) {
@@ -738,10 +753,10 @@ class OfflineReadCache(
             onSave?.invoke(key, result)
             return result
         }
-        return saveInternal(key, serializer, value)
+        return saveInternal(key, serializer, value, reportStored)
     }
 
-    private fun <T> saveInternal(key: String, serializer: KSerializer<T>, value: T): LocalWriteResult {
+    private fun <T> saveInternal(key: String, serializer: KSerializer<T>, value: T, reportStored: Boolean = true): LocalWriteResult {
         // Encoding can fail (for example on a NaN Double); that must not escape into the caller's UI code.
         var filmChanged = false
         var witnessRecorded = true
@@ -774,7 +789,7 @@ class OfflineReadCache(
         reportFilmWrite(key, if (witnessRecorded) result else LocalWriteResult.Failed("film-witness"),
             filmChanged && result == LocalWriteResult.Stored)
         if (result == LocalWriteResult.Stored) removeMigratedLegacyEntry(key)
-        onSave?.invoke(key, result)
+        if (reportStored || result != LocalWriteResult.Stored) onSave?.invoke(key, result)
         return result
     }
 

@@ -32,7 +32,6 @@ import io.tripventory.shared.offline.OfflineReadCache
 import io.tripventory.shared.offline.OfflineSyncEngine
 import io.tripventory.shared.offline.SyncSummary
 import io.tripventory.shared.offline.PendingMutation
-import io.tripventory.shared.offline.store.LocalWriteResult
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.CoroutineScope
@@ -452,17 +451,9 @@ internal class AppSessionController(
             timedHistoryKnown = true
         }
         dates.getOrNull()?.let { flights ->
-            val serializer = ListSerializer(DateOnlyFlightDto.serializer())
-            val changed = cachedDateOnlyFlightsOrNull() != flights
-            val stored = if (!dateRecovery) readCache.save(OfflineReadCache.KEY_DATE_ONLY_FLIGHTS, serializer, flights) else null
-            // A successful IndexedDB enqueue does not mean the new history survives immediate reload.
-            // Confirm the changed generation, not unrelated later writes in the shared IndexedDB queue.
-            // A failed cache write still exposes authoritative server data and the existing offline-copy warning.
-            if (changed && stored == LocalWriteResult.Stored) {
-                readCache.confirmsDateOnlyHistoryGeneration(flights) { confirm ->
-                    if (sessionActive(session)) launchForSession(cancelOnClose = true) {
-                        if (sessionActive(session)) confirm()
-                    }
+            if (!dateRecovery) readCache.saveDateOnlyHistory(flights) { confirm ->
+                if (sessionActive(session)) launchForSession(cancelOnClose = true) {
+                    if (sessionActive(session)) confirm()
                 }
             }
             if (!sessionActive(session)) return@withLock
