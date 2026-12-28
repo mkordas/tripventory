@@ -10,6 +10,19 @@ import org.junit.jupiter.api.Test
 /** Full-screen Settings destination (`#/settings` and `#/settings/<group>`, TV-1021), captured for the screenshot registry. */
 class SettingsWebE2ETest : WebE2ESupport() {
 
+    private fun openSettingsFromOverview() {
+        val summary = page.waitForResponse({ response ->
+            response.request().method() == "GET" && response.url().substringBefore('?').endsWith("/api/v1/dashboard/summary")
+        }) { page.navigate("$webBaseUrl/#/overview") }
+        assertTrue(summary.ok(), "Overview must load before opening Settings")
+        // The DEV row and first-run header both change the gear's canvas position.
+        if (java.net.URI(webBaseUrl).host in setOf("127.0.0.1", "localhost")) {
+            page.locator("#dev-build-badge").waitFor()
+        }
+        page.locator("#navigation-options").clickCompose(requireWholeBounds = true, minimumStableMillis = 350L)
+        page.waitForCondition { page.url().endsWith("#/settings") }
+    }
+
     private fun openWithUnverifiableLocalStorage() {
         // Simulate failure of one genuine browser storage read, not account deletion.
         // A test-only session flag permits the actual app to recover on reload.
@@ -66,9 +79,7 @@ class SettingsWebE2ETest : WebE2ESupport() {
     @Tag("smoke")
     @Tag("mobile")
     fun `settings opens from the gear as full screen, navigates to privacy, and returns to origin`() = withFailureArtifact {
-        page.navigate("$webBaseUrl/#/overview")
-        page.locator("#navigation-options").clickCompose()
-        page.waitForCondition { page.url().endsWith("#/settings") }
+        openSettingsFromOverview()
 
         assertThat(page.locator("#settings-screen")).isVisible()
         assertThat(page.locator("#settings-group-account")).isVisible()
@@ -155,9 +166,7 @@ class SettingsWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     fun `wide settings shows two panes with group list on left and selected group on right`() = withFailureArtifact {
-        page.navigate("$webBaseUrl/#/overview")
-        page.locator("#navigation-options").clickCompose()
-        page.waitForCondition { page.url().endsWith("#/settings") }
+        openSettingsFromOverview()
 
         assertThat(page.locator("#settings-two-pane")).isVisible()
         assertThat(page.locator("#settings-group-list")).isVisible()
