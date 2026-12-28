@@ -73,6 +73,19 @@ class ChunkedLocalStore(
         return text.takeIf { checksum(it) == manifest.checksum }
     }
 
+    /** A receipt belongs to this exact manifest and its immutable chunks. Do not accept a newer in-memory copy. */
+    suspend fun confirmsGeneration(expected: String): Boolean {
+        val before = manifest() ?: return false
+        if (read() != expected) return false
+        val keys = buildSet {
+            add(manifestKey)
+            repeat(before.chunks) { add(chunkKey(before.generation, it)) }
+        }
+        val receipt = storage.awaitPersistenceFor(keys) ?: run { storage.awaitPersistence(); true }
+        if (!receipt) return false
+        return manifest() == before && read() == expected
+    }
+
     /**
      * Stores [text] as the new copy. When the first attempt fails and an older copy exists, that copy is dropped to free
      * its space and the write is retried; if the retry also fails the older copy is written back (best effort).
