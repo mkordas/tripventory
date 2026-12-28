@@ -448,6 +448,9 @@ fun App(
     val readCache = remember(accountNamespace) {
         OfflineReadCache(namespace = accountNamespace, onSave = offlineCopyStatus::record)
     }
+    LaunchedEffect(readCache, offlineCopyStatus) {
+        readCache.dateOnlyReceipt.collect(offlineCopyStatus::recordDateOnlyReceipt)
+    }
     val activeTravelDataApi = remember(baseTravelDataApi, readCache) { baseTravelDataApi.invalidateRegionalAfterWrites(readCache) }
     val activeFlightApi = remember(baseFlightApi, readCache) { baseFlightApi.invalidateRegionalAfterWrites(readCache) }
     val activeRoadTripApi = remember(baseRoadTripApi, readCache) { baseRoadTripApi.invalidateRegionalAfterWrites(readCache) }

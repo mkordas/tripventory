@@ -118,13 +118,21 @@ class OverviewAtlasZoomWebE2ETest : WebE2ESupport() {
     fun `desktop country card reveals verified facts and opens the same country profile`() = withFailureArtifact {
         // Country-card navigation does not require an empty first-run account.
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
-        val summary = page.waitForResponse({ response ->
-            response.request().method() == "GET" && response.url().substringBefore('?').endsWith("/api/v1/dashboard/summary")
+        lateinit var summary: com.microsoft.playwright.Response
+        val progress = page.waitForResponse({ response ->
+            response.request().method() == "GET" && response.url().substringBefore('?').endsWith("/api/v1/countries")
         }) {
-            page.navigate("$webBaseUrl/#/overview")
+            summary = page.waitForResponse({ response ->
+                response.request().method() == "GET" && response.url().substringBefore('?').endsWith("/api/v1/dashboard/summary")
+            }) { page.navigate("$webBaseUrl/#/overview") }
         }
         check(summary.ok()) { "Expected the real populated dashboard before opening the atlas country card" }
         check(JsonParser.parseString(summary.text()).asJsonObject.get("totalFlights").asInt == 1)
+        check(progress.ok()) { "Expected the real country progress response, not just numeric dashboard statistics" }
+        val countries = JsonParser.parseString(progress.text()).asJsonObject.getAsJsonArray("countries").map { it.asJsonObject }
+        assertTrue(countries.any { it.get("mapKey").asString == "FLK" }, "Canonical Falkland map identity must be available")
+        assertTrue(countries.any { it.get("mapKey").asString == "DEU" && it.get("visited").asBoolean },
+            "Real saved landing supplies Germany's visited map ink")
         // The verified populated dashboard and the actual atlas are the prerequisites,
         // not the independent Worldmark header semantics.
         assertThat(page.locator("#overview-stats-flights")).hasText(java.util.regex.Pattern.compile("^1\\s*Flights flown$"))
@@ -132,9 +140,25 @@ class OverviewAtlasZoomWebE2ETest : WebE2ESupport() {
         val atlas = page.locator("#country-map-canvas")
         atlas.waitFor()
         val panel = page.locator("#atlas-country")
-        atlas.scrollComposeIntoView(bottomInset = 20.0)
-        val bounds = checkNotNull(atlas.boundingBox())
-        page.mouse().click(bounds.x + bounds.width * 0.365, bounds.y + bounds.height * 0.803)
+        atlas.scrollComposeIntoView(bottomInset = 20.0, minimumStableMillis = 350L)
+        val bounds = atlas.requireStablePaintedBounds(browserBottomInset = 20.0, verticalInset = 0.0,
+            minimumTargetHeight = 120.0, minimumColors = 24,
+            requiredPaint = { frame ->
+                // Actual Robinson interior of Germany (9.5E/51.2N). The dark
+                // Overview's visited land is #248875; an all-grey atlas can be
+                // stable before the canonical country model has been admitted.
+                val x = (frame.width * 0.5220137).toInt()
+                val y = (frame.height * 0.1998798).toInt()
+                var visitedPixels = 0
+                for (py in (y - 5).coerceAtLeast(0)..(y + 5).coerceAtMost(frame.height - 1))
+                    for (px in (x - 5).coerceAtLeast(0)..(x + 5).coerceAtMost(frame.width - 1))
+                        if ((frame.getRGB(px, py) and 0xffffff) == 0x248875) visitedPixels++
+                visitedPixels >= 4
+            })
+        assertTrue(bounds.width >= 160.0, "The atlas must be visibly painted before a country hit")
+        // Interior point in the bundled FLK ring (-59.81694, -51.64175), projected by
+        // the Robinson table in WorldMapProjection. The old point was near the coast.
+        page.mouse().click(bounds.x + bounds.width * 0.3618587, bounds.y + bounds.height * 0.8026088)
         val link = panel.locator("#overview-country-open-profile")
         assertThat(link).containsText("Falkland")
         assertThat(panel.locator("#overview-country-population")).containsText("Population")
@@ -176,10 +200,18 @@ class OverviewAtlasZoomWebE2ETest : WebE2ESupport() {
     @Tag("smoke")
     fun `Overview atlas visibly zooms rather than scrolling the page`() = withFailureArtifact {
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
-        page.navigate("$webBaseUrl/#/overview")
-        // The seeded flight supplies a Worldmark. Require the populated header before input.
-        page.locator("#overview-worldmark").waitFor()
+        val summary = page.waitForResponse({ response ->
+            response.request().method() == "GET" && response.url().substringBefore('?').endsWith("/api/v1/dashboard/summary")
+        }) {
+            page.navigate("$webBaseUrl/#/overview")
+        }
+        check(summary.ok()) { "Expected the real populated dashboard before atlas input" }
+        check(JsonParser.parseString(summary.text()).asJsonObject.get("totalFlights").asInt == 1)
+        // The tested target is the populated atlas, not the independent Worldmark header.
+        page.locator("#overview-stats").waitFor()
+        assertThat(page.locator("#first-atlas-header")).isHidden()
         val map = page.locator("#country-map-canvas")
+        map.waitFor()
         map.scrollComposeIntoView(bottomInset = 20.0)
         val bounds = checkNotNull(map.boundingBox())
         val viewport = checkNotNull(page.viewportSize())

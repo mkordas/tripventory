@@ -268,13 +268,13 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
         comparisonSearch("Acropolis")
         val acropolis = panel.locator("[id^='canonical-score-compare-choice-']")
             .filter(Locator.FilterOptions().setHasText("Acropolis")).first()
-        assertThat(acropolis).isVisible()
+        assertThat(acropolis).hasText("Acropolis of Athens")
         val acropolisId = checkNotNull(acropolis.getAttribute("id")).removePrefix("canonical-score-compare-choice-")
-        acropolis.clickComposeInMainList()
+        acropolis.clickComposeInMainList(minimumStableMillis = 350L)
         assertThat(panel.locator("[id='canonical-score-compare-picked-$acropolisId']")).hasText("Acropolis of Athens")
         comparisonSearch("Technik Museum Sinsheim")
         val sinsheim = "sight:technik-museum-sinsheim"
-        panel.locator("[id='canonical-score-compare-choice-$sinsheim']").clickComposeInMainList()
+        panel.locator("[id='canonical-score-compare-choice-$sinsheim']").clickComposeInMainList(minimumStableMillis = 350L)
         assertThat(panel.locator("[id='canonical-score-compare-picked-$sinsheim']")).hasText("Technik Museum Sinsheim")
 
         val comparison = panel.locator("#sight-score-comparison")

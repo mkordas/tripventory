@@ -262,6 +262,13 @@ abstract class WebE2ESupport {
         settleComposeTarget(bottomInset, requireWholeBounds = true, minimumStableMillis = minimumStableMillis)
     }
 
+    /** Height that the bottom navigation of a phone really covers; a wide window has its navigation at the side. */
+    protected fun bottomNavigationInset(): Double {
+        val height = requireNotNull(page.viewportSize()).height
+        val top = requireNotNull(page.locator("#navigation-achievements").boundingBox()).y
+        return if (top > height / 2) height - top else 10.0
+    }
+
     private fun Locator.settleComposeTarget(
         bottomInset: Double,
         requireWholeBounds: Boolean,
@@ -410,17 +417,19 @@ abstract class WebE2ESupport {
         }
     }
 
-    /** Frame the real canvas viewport, including the bottom navigation clearance. */
+    /** Frame the real canvas viewport, including the bottom navigation clearance.
+     * [timeout] bounds software-rendered 3x canvases, whose every frame can take half a second in CI. */
     protected fun Locator.scrollComposeInMainList(
         verticalInset: Double = 8.0,
         browserBottomInset: Double = 0.0,
         minimumStableMillis: Long = 0L,
         minimumTargetHeight: Double = 0.0,
+        timeout: Duration = Duration.ofSeconds(15),
     ) {
         require(browserBottomInset.isFinite() && browserBottomInset >= 0.0 && minimumStableMillis >= 0L)
         require(minimumTargetHeight.isFinite() && minimumTargetHeight >= 0.0)
         settleInMainList(verticalInset = verticalInset, browserBottomInset = browserBottomInset, minimumStableMillis = minimumStableMillis,
-            minimumTargetHeight = minimumTargetHeight)
+            minimumTargetHeight = minimumTargetHeight, timeout = timeout)
     }
 
     private fun Locator.settleInMainList(
@@ -429,11 +438,12 @@ abstract class WebE2ESupport {
         browserBottomInset: Double = 0.0,
         minimumStableMillis: Long = 0L,
         minimumTargetHeight: Double = 0.0,
+        timeout: Duration = Duration.ofSeconds(15),
     ): com.microsoft.playwright.options.BoundingBox {
         val list = page().locator("#main-scroll-list")
         list.waitFor()
         waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.ATTACHED))
-        val deadline = System.nanoTime() + Duration.ofSeconds(15).toNanos()
+        val deadline = System.nanoTime() + timeout.toNanos()
         var previous: com.microsoft.playwright.options.BoundingBox? = null
         var previousViewport: com.microsoft.playwright.options.BoundingBox? = null
         fun unchanged(before: com.microsoft.playwright.options.BoundingBox?, after: com.microsoft.playwright.options.BoundingBox) =
@@ -838,6 +848,46 @@ abstract class WebE2ESupport {
             for (let depth = 0; depth < 12 && focus?.shadowRoot?.activeElement; depth++) {
                 focus = focus.shadowRoot.activeElement;
             }
+            // Compose 1.13 creates its eagerly enabled semantics mirror in an open
+            // shadow root; paint can succeed before this DOM is populated. Count the
+            // mirror and exact public controls, without recording text or arbitrary IDs.
+            const startupIds = new Set([
+                'first-atlas-entry', 'first-atlas-story-voice', 'first-atlas-story-text',
+                'first-atlas-import', 'first-atlas-add-manual', 'first-atlas-skip',
+                'navigation-overview', 'navigation-flights', 'navigation-road_trips',
+                'navigation-explore', 'navigation-achievements', 'navigation-settings',
+                'main-bottom-navigation', 'main-scroll-list',
+                'overview-worldmark', 'overview-worldmark-rings', 'overview-stats',
+                'home-sights-browse-all', 'country-map-canvas'
+            ]);
+            const startupControls = Object.fromEntries(Array.from(startupIds, id => [id, {count: 0, matches: []}]));
+            const worldmarkNameMatches = [];
+            let worldmarkNameCount = 0;
+            const composeRoots = [];
+            const composeRootByElement = new Map();
+            const canvasFrames = [];
+            let composeHosts = 0, composeRootCount = 0, canvasCount = 0, openShadows = 0;
+            let shadowDepthTruncated = false;
+            const rect = node => {
+                const box = node.getBoundingClientRect();
+                return [box.x, box.y, box.width, box.height].map(value =>
+                    Number.isFinite(value) ? Math.round(value * 10) / 10 : null);
+            };
+            const ancestry = node => {
+                let inert = false, ariaHidden = false, layoutHidden = false, depth = 0;
+                let current = node;
+                for (; current && depth < 64; depth++) {
+                    inert ||= current.hasAttribute('inert');
+                    ariaHidden ||= current.getAttribute('aria-hidden') === 'true';
+                    const style = getComputedStyle(current);
+                    layoutHidden ||= current.hasAttribute('hidden') || style.display === 'none' ||
+                        style.visibility === 'hidden' || style.visibility === 'collapse';
+                    current = current.parentElement ?? current.getRootNode().host ?? null;
+                }
+                // Opacity zero is intentional for the Compose semantics mirror, not
+                // evidence that its nodes are unavailable to accessibility tools.
+                return { inert, ariaHidden, layoutHidden, ancestryTruncated: current !== null };
+            };
             const findMarked = '[aria-selected="true"][id], [aria-checked="true"][id], [aria-pressed="true"][id]';
             const selected = [];
             const recordFocus = [];
@@ -849,6 +899,58 @@ abstract class WebE2ESupport {
                 const node = stack[stack.length - 1].nextNode();
                 if (!node) { stack.pop(); continue; }
                 visited++;
+                if (node.localName === 'compose-component') composeHosts++;
+                if (node.id === 'cmp_a11y_root') {
+                    composeRootCount++;
+                    if (composeRoots.length < 4) {
+                        const report = {
+                            children: node.childElementCount, descendantsVisited: 0,
+                            roles: {}, bounds: rect(node), ...ancestry(node)
+                        };
+                        composeRoots.push(report);
+                        composeRootByElement.set(node, report);
+                    }
+                } else {
+                    const owner = composeRootByElement.get(node.closest('#cmp_a11y_root'));
+                    if (owner) {
+                        owner.descendantsVisited++;
+                        const role = node.getAttribute('role');
+                        if (role !== null) {
+                            const bucket = known(roles, role) ?? 'other';
+                            owner.roles[bucket] = (owner.roles[bucket] ?? 0) + 1;
+                        }
+                    }
+                }
+                // Match only the known English UI title, never report an arbitrary
+                // accessibility label (it may include a private travel summary).
+                const label = node.getAttribute('aria-label') ?? '';
+                if (label === 'Your Worldmark' || label.startsWith('Your Worldmark. ')) {
+                    worldmarkNameCount++;
+                    if (worldmarkNameMatches.length < 2) worldmarkNameMatches.push({
+                        expectedId: node.id === 'overview-worldmark',
+                        tag: known(tags, node.localName), role: known(roles, node.getAttribute('role')),
+                        bounds: rect(node), ...ancestry(node),
+                        inComposeRoot: node.closest('#cmp_a11y_root') !== null
+                    });
+                }
+                if (startupIds.has(node.id)) {
+                    const report = startupControls[node.id];
+                    report.count++;
+                    if (report.matches.length < 2) {
+                        report.matches.push({
+                            tag: known(tags, node.localName), role: known(roles, node.getAttribute('role')),
+                            bounds: rect(node), ...ancestry(node),
+                            inComposeRoot: node.closest('#cmp_a11y_root') !== null
+                        });
+                    }
+                }
+                if (node.localName === 'canvas') {
+                    canvasCount++;
+                    if (canvasFrames.length < 4) canvasFrames.push({
+                        width: node.width, height: node.height, clientWidth: node.clientWidth,
+                        clientHeight: node.clientHeight, bounds: rect(node)
+                    });
+                }
                 if (knownIds.has(node.id) && node.id.endsWith('-focused') && recordFocus.length < 12) {
                     recordFocus.push(describe(node));
                 }
@@ -859,9 +961,24 @@ abstract class WebE2ESupport {
                     const control = describe(node);
                     if (control.id !== null) selected.push(control);
                 }
-                if (node.shadowRoot && stack.length < 12) stack.push(walker(node.shadowRoot));
+                if (node.shadowRoot) {
+                    openShadows++;
+                    if (stack.length < 12) stack.push(walker(node.shadowRoot));
+                    else shadowDepthTruncated = true;
+                }
             }
-            return JSON.stringify({ focus: describe(focus), selected, recordFocus, recordState });
+            return JSON.stringify({
+                focus: describe(focus), selected, recordFocus, recordState,
+                startup: {
+                    visibility: known(new Set(['visible', 'hidden', 'prerender']), document.visibilityState),
+                    focused: document.hasFocus(), dpr: window.devicePixelRatio,
+                    viewport: [window.innerWidth, window.innerHeight], visited,
+                    truncated: stack.length > 0 || shadowDepthTruncated,
+                    openShadows, composeHosts, composeRootCount, composeRoots,
+                    canvasCount, canvasFrames, controls: startupControls,
+                    worldmarkNameCount, worldmarkNameMatches
+                }
+            });
         }
         """.trimIndent(),
     ) as String
@@ -869,6 +986,113 @@ abstract class WebE2ESupport {
     /** Permanent, reusable review checkpoint. No request means no review images. */
     protected fun evidenceRequested(view: String): Boolean =
         System.getenv("TRIPVENTORY_SCREENSHOT_VIEWS").orEmpty().split(",").contains(view)
+
+    private fun remainingPaintRpcMillis(deadline: Long, capMillis: Double): Double? {
+        val remaining = (deadline - System.nanoTime()) / 1_000_000.0
+        return if (remaining > 0.0) minOf(capMillis, remaining).coerceAtLeast(1.0) else null
+    }
+
+    private fun Locator.paintedGeometry(deadline: Long): Pair<com.microsoft.playwright.options.BoundingBox, com.microsoft.playwright.options.BoundingBox>? {
+        if (System.nanoTime() >= deadline) return null
+        // One locator-union sample pierces Compose's open shadow roots and reads both
+        // rectangles in the same browser turn. Separate 500ms element-handle RPCs previously
+        // timed out after resolving visible nodes on a loaded runner.
+        val raw = or(page().locator("#main-scroll-list")).evaluateAll(
+            """nodes => {
+                const lists = nodes.filter(node => node.id === 'main-scroll-list');
+                const targets = nodes.filter(node => node.id !== 'main-scroll-list');
+                if (lists.length !== 1 || targets.length !== 1 ||
+                    !lists[0].isConnected || !targets[0].isConnected) return [];
+                const visible = node => node.getClientRects().length > 0 &&
+                    getComputedStyle(node).visibility === 'visible';
+                if (!visible(lists[0]) || !visible(targets[0])) return [];
+                const rect = node => {
+                    const b = node.getBoundingClientRect();
+                    return [b.x, b.y, b.width, b.height];
+                };
+                return [...rect(targets[0]), ...rect(lists[0])];
+            }""",
+        ) as? List<*> ?: return null
+        if (System.nanoTime() >= deadline || raw.size != 8) return null
+        val values = raw.map { (it as? Number)?.toDouble()?.takeIf { it.isFinite() } ?: return null }
+        fun bounds(offset: Int) = com.microsoft.playwright.options.BoundingBox().apply {
+            x = values[offset]; y = values[offset + 1]; width = values[offset + 2]; height = values[offset + 3]
+        }
+        return bounds(0) to bounds(4)
+    }
+
+    private fun Page.paintFrame(deadline: Long, clip: com.microsoft.playwright.options.BoundingBox? = null): ByteArray? {
+        // GPU screenshot encoding can take longer than a geometry RPC, but must
+        // never outlive the one end-to-end admission deadline.
+        val timeout = remainingPaintRpcMillis(deadline, 2500.0) ?: return null
+        val options = Page.ScreenshotOptions().setTimeout(timeout)
+        clip?.let { options.setClip(it.x, it.y, it.width, it.height) }
+        return try { screenshot(options) }
+        catch (_: com.microsoft.playwright.TimeoutError) { null }
+    }
+
+    /**
+     * A semantic rectangle can remain unchanged while the Compose canvas is one layout behind.
+     * For the few map-adjacent actions with a demonstrated stale hit, require three actual
+     * identical painted target frames over at least 350 ms, and re-read the complete geometry
+     * after each capture. This runs even when no screenshot publication was requested.
+     */
+    protected fun Locator.requireStablePaintedBounds(
+        browserBottomInset: Double = 0.0,
+        verticalInset: Double = 8.0,
+        minimumTargetHeight: Double = 0.0,
+        minimumColors: Int = 8,
+        requiredPaint: ((java.awt.image.BufferedImage) -> Boolean)? = null,
+    ): com.microsoft.playwright.options.BoundingBox {
+        val deadline = System.nanoTime() + Duration.ofSeconds(30).toNanos()
+        var previousFrame: ByteArray? = null
+        var previousTarget: com.microsoft.playwright.options.BoundingBox? = null
+        var previousList: com.microsoft.playwright.options.BoundingBox? = null
+        var result: com.microsoft.playwright.options.BoundingBox? = null
+        var equalFrames = 0
+        var stableSince = 0L
+        fun same(a: com.microsoft.playwright.options.BoundingBox?, b: com.microsoft.playwright.options.BoundingBox) =
+            a != null && kotlin.math.abs(a.x - b.x) < 1.0 && kotlin.math.abs(a.y - b.y) < 1.0 &&
+                kotlin.math.abs(a.width - b.width) < 1.0 && kotlin.math.abs(a.height - b.height) < 1.0
+        fun reset() {
+            previousFrame = null; previousTarget = null; previousList = null; equalFrames = 0
+        }
+        page().waitForCondition({
+            val geometry = paintedGeometry(deadline)
+            val target = geometry?.first
+            val pane = geometry?.second
+            val viewport = checkNotNull(page().viewportSize())
+            if (target == null || pane == null || target.width <= 0.0 || target.height <= 0.0 ||
+                target.height < minimumTargetHeight || target.x < maxOf(0.0, pane.x) ||
+                target.x + target.width > minOf(viewport.width.toDouble(), pane.x + pane.width) ||
+                target.y < maxOf(0.0, pane.y + verticalInset) ||
+                target.y + target.height > minOf(pane.y + pane.height - verticalInset, viewport.height - browserBottomInset)
+            ) {
+                reset(); return@waitForCondition false
+            }
+            val frame = page().paintFrame(deadline, target)
+            val currentGeometry = paintedGeometry(deadline)
+            val currentTarget = currentGeometry?.first
+            val currentList = currentGeometry?.second
+            if (frame == null || currentTarget == null || currentList == null || !same(target, currentTarget) || !same(pane, currentList)) {
+                reset(); return@waitForCondition false
+            }
+            val matches = same(previousTarget, target) && same(previousList, pane) && previousFrame?.contentEquals(frame) == true
+            if (matches) equalFrames++ else { equalFrames = 0; stableSince = System.nanoTime() }
+            previousFrame = frame; previousTarget = target; previousList = pane
+            if (equalFrames < 2 || System.nanoTime() - stableSince < 350_000_000L) return@waitForCondition false
+            val painted = javax.imageio.ImageIO.read(frame.inputStream()) ?: return@waitForCondition false
+            val colors = mutableSetOf<Int>()
+            for (y in 0 until painted.height step 2) {
+                for (x in 0 until painted.width step 2) colors.add(painted.getRGB(x, y))
+            }
+            if (colors.size < minimumColors || requiredPaint?.invoke(painted) == false) return@waitForCondition false
+            if (System.nanoTime() >= deadline) return@waitForCondition false
+            result = currentTarget
+            true
+        }, Page.WaitForConditionOptions().setTimeout(30_000.0))
+        return checkNotNull(result)
+    }
 
     protected fun captureEvidence(view: String, stable: Boolean = false) {
         if (!evidenceRequested(view)) return

@@ -153,7 +153,8 @@ class AppSessionControllerTest {
     private class Setup(
         val controller: AppSessionController,
         val api: FakeFlightApi,
-        val outbox: OfflineOutbox
+        val outbox: OfflineOutbox,
+        val cache: OfflineReadCache,
     )
 
     private fun TestScope.setup(
@@ -167,7 +168,7 @@ class AppSessionControllerTest {
         val outbox = OfflineOutbox(settings, namespace)
         val cache = OfflineReadCache(storage, namespace)
         val controller = AppSessionController(api, outbox, cache, OfflineSyncEngine(outbox, transport), this, { strings }, fallback)
-        return Setup(controller, api, outbox)
+        return Setup(controller, api, outbox, cache)
     }
 
     private suspend fun OfflineOutbox.enqueueOne() {
@@ -470,6 +471,63 @@ class AppSessionControllerTest {
         assertEquals(listOf("timed"), s.controller.state.value.savedFlights.map { it.id })
         assertFalse(unrelated.isCompleted)
         unrelated.complete(Unit)
+        s.controller.close()
+    }
+
+    @Test
+    fun `current authoritative flight history appears after a stalled ordinary storage receipt`() = runTest {
+        var receiptStarted = CompletableDeferred<Unit>()
+        var held = CompletableDeferred<Boolean>()
+        var receiptKeys = emptySet<String>()
+        val storage = object : OfflineCacheStorage by MapStorage() {
+            override suspend fun awaitPersistenceFor(keys: Set<String>): Boolean {
+                assertTrue(keys.all { it.startsWith("tripventory.store.cache.acct-a.flights_date_only.") })
+                assertTrue(keys.any { it.endsWith(".manifest") } && keys.any { it.endsWith(".c0") })
+                receiptKeys = keys
+                receiptStarted.complete(Unit)
+                return held.await()
+            }
+        }
+        val s = setup(storage = storage)
+        s.api.flights = listOf(flight("timed"))
+        s.api.dateOnlyFlights = listOf(DateOnlyFlightDto(
+            id = "date", flightNumber = null, originIata = "KRK", destinationIata = "FRA",
+            departureDate = "2020-05-01", arrivalDate = "2020-05-01"
+        ))
+        val loading = launch { s.controller.loadMyFlights() }
+        receiptStarted.await()
+        assertFalse(s.controller.flightHistoryAvailability.value.hasKnownTotal)
+        advanceTimeBy(1_999)
+        runCurrent()
+        assertFalse(loading.isCompleted)
+        advanceTimeBy(1)
+        runCurrent()
+        assertTrue(loading.isCompleted)
+        assertFalse(held.isCompleted, "Authoritative online rows are not proof that the held disk write completed")
+        assertEquals(FlightHistoryAvailability.READY, s.controller.flightHistoryAvailability.value)
+        assertEquals(setOf("timed", "date"), s.controller.state.value.savedFlights.map { it.id }.toSet())
+        assertEquals(io.tripventory.shared.offline.DateOnlyReceiptStatus.Pending, s.cache.dateOnlyReceipt.value.status)
+        held.complete(true)
+        runCurrent()
+        assertEquals(io.tripventory.shared.offline.DateOnlyReceiptStatus.None, s.cache.dateOnlyReceipt.value.status)
+        val firstKeys = receiptKeys
+
+        // Equal rows still produce new chunk/manifest keys; prove the new write, too.
+        receiptStarted = CompletableDeferred()
+        held = CompletableDeferred()
+        val reload = launch { s.controller.loadMyFlights() }
+        receiptStarted.await()
+        assertTrue(firstKeys != receiptKeys)
+        advanceTimeBy(2_000)
+        runCurrent()
+        assertTrue(reload.isCompleted)
+        assertEquals(io.tripventory.shared.offline.DateOnlyReceiptStatus.Pending, s.cache.dateOnlyReceipt.value.status)
+        s.controller.start(offline = true)
+        runCurrent()
+        assertEquals(io.tripventory.shared.offline.DateOnlyReceiptStatus.Unconfirmed, s.cache.dateOnlyReceipt.value.status)
+        held.complete(true)
+        runCurrent()
+        assertEquals(io.tripventory.shared.offline.DateOnlyReceiptStatus.Unconfirmed, s.cache.dateOnlyReceipt.value.status)
         s.controller.close()
     }
 

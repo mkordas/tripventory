@@ -116,7 +116,20 @@ internal class JdbcMailboxStore(
 
         override fun witness(parts: List<String>) = keys.current.witness(connection, parts)
 
-        override fun seen(ids: Set<String>) = stored(ids, "TRUE")
+        override fun seen(ids: Set<String>): Set<String> {
+            val found = stored(ids, "TRUE")
+            val missing = (ids - found).filterNot { '\u0000' in it }
+            if (missing.isEmpty()) return found
+            // A cancelled historical search may have discarded the root but
+            // retained a dismissed derived leg. Do not reopen that message: its
+            // other legs were intentionally deleted and their order may change.
+            val children = missing.associateWith { id ->
+                (1 until BookingDocuments.MAX_LEGS).map { "$id\u0000$it" }
+            }
+            val barriers = stored(children.values.flatten().toSet(),
+                "outcome IN ('$DISMISSED', '$DOCUMENT_LEG_DISMISSED')")
+            return found + children.filterValues { legs -> legs.any { it in barriers } }.keys
+        }
         override fun historical(ids: Set<String>) = stored(ids, "history_id IS NOT NULL")
 
         private fun stored(ids: Set<String>, condition: String): Set<String> {
@@ -136,19 +149,33 @@ internal class JdbcMailboxStore(
         }
 
         override fun adopt(ids: Set<String>): Boolean = ids.count { id ->
-            keys.readable.sumOf { key ->
+            val adopted = keys.readable.sumOf { key ->
                 jdbc.update(
                     """UPDATE mailbox_receipt SET history_id = NULL
                        WHERE connection_id = ? AND key_version = ? AND message_digest = ?""",
                     connection, key.version, key.message(connection, id)
                 )
             } > 0
+            // The daily scan adopts the entire already-checked message, including
+            // additional attachment legs, but never reopens the body or files.
+            if (adopted) for (key in keys.readable) {
+                val digests = (1 until BookingDocuments.MAX_LEGS).map { key.message(connection, "$id\u0000$it") }
+                if (digests.isNotEmpty()) {
+                    val placeholders = digests.joinToString { "?" }
+                    jdbc.update(
+                        """UPDATE mailbox_receipt SET history_id = NULL
+                           WHERE connection_id = ? AND key_version = ? AND message_digest IN ($placeholders)""",
+                        connection, key.version, *digests.toTypedArray()
+                    )
+                }
+            }
+            adopted
         } == ids.size
 
         override fun cancelHistory() {
             val history = state.history ?: return
             val removed = jdbc.query(
-                """DELETE FROM mailbox_receipt WHERE connection_id = ? AND history_id = ? AND outcome <> '$DISMISSED'
+                """DELETE FROM mailbox_receipt WHERE connection_id = ? AND history_id = ? AND outcome NOT IN ('$DISMISSED', '$DOCUMENT_DISMISSED', '$DOCUMENT_LEG_DISMISSED')
                    RETURNING id""",
                 { rs, _ -> rs.getObject(1, UUID::class.java) }, connection, history.id
             ).toSet()
@@ -167,7 +194,16 @@ internal class JdbcMailboxStore(
         }
 
         override fun record(record: MailRecord, history: UUID?) {
-            val notice = record.extraction.notice
+            insert(record.id, record.extraction.outcome, record.extraction.notice, history)
+            // A dismissed child may outlive the cancelled historical root. It is
+            // still an opaque replay barrier, including across key rotation.
+            record.more.forEachIndexed { index, notice ->
+                val derived = "${record.id}\u0000${index + 1}"
+                if (seen(setOf(derived)).isEmpty()) insert(derived, MailOutcome.DOCUMENT_LEG, notice, history)
+            }
+        }
+
+        private fun insert(message: String, outcome: MailOutcome, notice: MailNotice?, history: UUID?) {
             val key = keys.current
             val id = UUID.randomUUID()
             val booking = notice?.reference
@@ -177,11 +213,11 @@ internal class JdbcMailboxStore(
                    (id, connection_id, key_version, message_digest, booking_digest, segment_digest,
                     event_order, ambiguous, kind, outcome, suggestion, recorded_at, history_id)
                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
-                id, connection, key.version, key.message(connection, record.id),
+                id, connection, key.version, key.message(connection, message),
                 booking?.let { key.booking(connection, it) },
                 booking?.let { ref -> notice.segment?.let { key.segment(connection, ref, it) } },
                 notice?.order, notice?.let { it.group || !it.suggestion.authenticated } ?: false,
-                suggestion?.kind?.name, record.extraction.outcome.name,
+                suggestion?.kind?.name, outcome.name,
                 suggestion?.let { keys.seal(owner, id, it) }, now, history
             )
         }
@@ -246,8 +282,37 @@ internal class JdbcMailboxStore(
             }, connection
         )
 
+        override fun unreadDocuments(): Int = jdbc.queryForObject(
+            """SELECT count(*) FROM mailbox_receipt
+               WHERE connection_id = ? AND outcome LIKE 'DOCUMENT%' AND outcome NOT IN ('DOCUMENT_PROPOSED', 'DOCUMENT_LEG', '$DOCUMENT_DISMISSED', '$DOCUMENT_LEG_DISMISSED')""",
+            Int::class.java, connection
+        ) ?: 0
+
+        override fun eraseDocuments() {
+            val gone = jdbc.queryForList(
+                "SELECT id FROM mailbox_receipt WHERE connection_id = ? AND outcome LIKE 'DOCUMENT%'",
+                UUID::class.java, connection
+            ).filterNotNull().toSet()
+            // An ordinary notice may point at an erased item, even a dismissed one. It can no longer claim a certain relation.
+            for (item in review()) if (item.id !in gone && item.suggestion.related.any { it in gone }) {
+                val unlinked = item.suggestion.copy(link = ReviewLink.POSSIBLE_MATCH, related = emptyList())
+                jdbc.update("UPDATE mailbox_receipt SET suggestion = ? WHERE connection_id = ? AND id = ?", keys.seal(owner, item.id, unlinked), connection, item.id)
+            }
+            jdbc.update("DELETE FROM mailbox_receipt WHERE connection_id = ? AND outcome = 'DOCUMENT_LEG'", connection)
+            jdbc.update(
+                """UPDATE mailbox_receipt SET outcome = CASE WHEN outcome IN ('$DOCUMENT_DISMISSED', '$DOCUMENT_LEG_DISMISSED')
+                       THEN '$DISMISSED' ELSE 'UNSUPPORTED' END, suggestion = NULL, booking_digest = NULL,
+                   segment_digest = NULL, event_order = NULL, kind = NULL, ambiguous = FALSE, history_id = NULL
+                   WHERE connection_id = ? AND outcome LIKE 'DOCUMENT%'""",
+                connection
+            )
+        }
+
         override fun dismiss(id: UUID): Boolean = jdbc.update(
-            """UPDATE mailbox_receipt SET suggestion = NULL, outcome = '$DISMISSED'
+            """UPDATE mailbox_receipt SET suggestion = NULL, outcome = CASE
+                   WHEN outcome = 'DOCUMENT_PROPOSED' THEN '$DOCUMENT_DISMISSED'
+                   WHEN outcome = 'DOCUMENT_LEG' THEN '$DOCUMENT_LEG_DISMISSED'
+                   ELSE '$DISMISSED' END
                WHERE connection_id = ? AND id = ? AND suggestion IS NOT NULL""",
             connection, id
         ) == 1
@@ -260,5 +325,7 @@ internal class JdbcMailboxStore(
 
     private companion object {
         const val DISMISSED = "DISMISSED"
+        const val DOCUMENT_DISMISSED = "DOCUMENT_DISMISSED"
+        const val DOCUMENT_LEG_DISMISSED = "DOCUMENT_LEG_DISMISSED"
     }
 }
