@@ -178,6 +178,7 @@ burlington-arcade	tower-bridge	APPROVED_DISTINCT	Distinct named experiences and 
 burlington-arcade	tower-of-london	APPROVED_DISTINCT	Distinct visitor destinations: covered shopping arcade; historic fortress on the Thames.
 burlington-arcade	westminster-abbey	APPROVED_DISTINCT	Westminster Abbey and Burlington Arcade are distinct buildings with separate identities and entries.
 butrint	ksamil-islands	APPROVED_DISTINCT	Distinct visitor destinations or visible features: inland archaeological complex on a separate peninsula; offshore islets reached from Ksamil.
+cadini-di-misurina	tre-cime-di-lavaredo	APPROVED_DISTINCT	The Cadini walk branches south from Rifugio Auronzo. The Tre Cime circuit follows the other side of the trailhead.
 cappadocia-fairy-chimneys	goreme-open-air-museum	APPROVED_DISTINCT	Göreme’s rock-cut church museum and the independently selected Fairy Chimneys site are neither the same feature nor the same marker.
 carbet-falls	la-soufriere-guadeloupe	APPROVED_DISTINCT	Distinct visitor destinations or visible features: waterfalls in the Grand Carbet river valley; distinct volcanic summit and visible subject.
 carthage	sidi-bou-said	APPROVED_DISTINCT	Distinct visitor destinations: ancient archaeological site; distinct hillside village.
@@ -269,6 +270,7 @@ diamond-falls	tet-paul-nature-trail	APPROVED_DISTINCT	Diamond Falls and Tet Paul
 diamond-hill-connemara	kylemore-abbey	APPROVED_DISTINCT	Diamond Hill’s summit in Connemara and Kylemore Abbey's building are geographically and editorially distinct.
 dingle-slea-head	dunquin-pier	APPROVED_DISTINCT	Slea Head is the natural promontory; Dún Chaoin Pier is a specific separate coastal structure.
 doges-palace	grand-canal-venice	APPROVED_DISTINCT	The Grand Canal is a separate public waterway experience; the Doge’s Palace is a specific building.
+doges-palace	venice-scuola-grande-di-san-rocco	APPROVED_DISTINCT	Ducal apartments and the San Rocco confraternity are independent admissions in different districts.
 doges-palace	venice-st-mark-s-basilica	APPROVED_DISTINCT	St Mark’s Basilica and the separate Doge’s Palace have distinct building footprints and visitor entries on the same piazza.
 dolina-pieciu-stawow-polskich	morskie-oko	APPROVED_DISTINCT	Dolina Pięciu Stawów Polskich and Morskie Oko occupy separate named lake basins; the former’s reference is on the other side of the intervening ridge.
 dolina-pieciu-stawow-polskich	rysy	APPROVED_DISTINCT	Rysy is a separately named mountain summit, not a feature of the Five Lakes valley.
@@ -350,6 +352,7 @@ gold-museum-bogota	monserrate-sanctuary-bogota	APPROVED_DISTINCT	Distinct visito
 golden-waterfall-taiwan	jiufen	APPROVED_DISTINCT	Distinct visitor destinations: waterfall in the Jinguashi area; historical settlement and old street.
 grand-bazaar-istanbul	hagia-sophia	APPROVED_DISTINCT	Distinct visitor destinations or visible features: covered historic market precinct; former Byzantine basilica and later mosque.
 grand-bazaar-istanbul	topkap-palace	APPROVED_DISTINCT	Distinct named experiences and separate visitor locations: Grand Bazaar Istanbul and Topkapı Palace. Neither point implies a visit to the other.
+grand-canal-venice	venice-scuola-grande-di-san-rocco	APPROVED_DISTINCT	The canal journey and the confraternity’s indoor Tintoretto cycle have separate routes.
 grand-canal-venice	venice-st-mark-s-basilica	APPROVED_DISTINCT	The named waterway and St Mark’s Basilica building are separate Venice features.
 grand-central-terminal	guggenheim-museum-new-york	APPROVED_DISTINCT	Distinct visitor destinations or visible features: operating railway terminal on 42nd Street; art museum on Museum Mile.
 grand-central-terminal	high-line	APPROVED_DISTINCT	Distinct visitor destinations: railway terminal on 42nd Street; linear elevated park on the West Side.
@@ -460,10 +463,12 @@ maho-beach	mullet-bay	APPROVED_DISTINCT	Distinct experiences at separate places:
 maiden-tower-baku	old-city-baku	APPROVED_DISTINCT	Distinct experiences at separate places: the standalone Maiden Tower visit and a district-scale walk through Icherisheher.
 makli-necropolis	shah-jahan-mosque-thatta	APPROVED_DISTINCT	Distinct named experiences and separate locations: Makli Necropolis and Shah Jahan Mosque Thatta. Neither point is used to infer a visit to the other.
 mansudae-grand-monument	pyongyang-arch-of-triumph	APPROVED_DISTINCT	Distinct experiences at separate places: the monument at Mansu Hill and the separately located Arch of Triumph.
+mantua-camera-degli-sposi	mantua-palazzo-te	APPROVED_DISTINCT	The Camera degli Sposi is in Castello di San Giorgio. Palazzo Te houses the separate Giants cycle.
 maracana-stadium	unesco-1548	APPROVED_DISTINCT	Distinct visitor destinations or visible features: football stadium; archaeological wharf site in the port area.
 marina-bay-sands	national-gallery-singapore	APPROVED_DISTINCT	Distinct experiences at separate places: the integrated resort and its own observation experience and the former City Hall and Supreme Court art museum.
 marina-bay-sands	singapore-flyer	APPROVED_DISTINCT	The Marina Bay Sands resort is on a different footprint from the independently accessed Singapore Flyer.
 masmak-fortress	saudi-national-museum	APPROVED_DISTINCT	Separate visitor venues: the historic Masmak fort in ad-Dirah and the Saudi National Museum at the King Abdulaziz Historical Centre.
+mausoleum-of-galla-placidia	ravenna-san-vitale-basilica	APPROVED_DISTINCT	Separate Ravenna monuments: the starred mausoleum vault (788-001) and San Vitale basilica (788-002).
 mayreau-salt-whistle-bay	tobago-cays	APPROVED_DISTINCT	Salt Whistle Bay is on Mayreau. Tobago Cays refers to the distinct adjacent offshore cay group, not another name for the bay.
 meads-bay	rendezvous-bay	APPROVED_DISTINCT	Meads Bay and Rendezvous Bay are distinct named bays in Anguilla, not alternate labels.
 meiji-shrine	shibuya-crossing	APPROVED_DISTINCT	Distinct named experiences and separate locations: Meiji Jingu and Shibuya Crossing. Neither point is used to infer a visit to the other.
@@ -623,6 +628,7 @@ trafalgar-falls	unesco-814	APPROVED_DISTINCT	Distinct named experiences and sepa
 tsim-sha-tsui-waterfront	victoria-peak	APPROVED_DISTINCT	Distinct named locations: the Hong Kong Island summit visitor experience, separate from the central court precinct and the Kowloon waterfront and Tsim Sha Tsui Waterfront. No visit propagation.
 us-capitol	washington-monument	APPROVED_DISTINCT	Distinct named locations: the US Capitol at the eastern end of the Mall and the stand-alone Washington Monument obelisk and grounds. No visit propagation.
 us-capitol	white-house	APPROVED_DISTINCT	Distinct named locations: the US Capitol at the eastern end of the Mall and The White House. No visit propagation.
+venice-scuola-grande-di-san-rocco	venice-st-mark-s-basilica	APPROVED_DISTINCT	San Rocco’s painted chapter hall and St Mark’s basilica mosaics are in separate buildings.
 villa-adriana	villa-d-este-tivoli	APPROVED_DISTINCT	Distinct visitor destinations: Hadrian’s archaeological villa; Renaissance villa and gardens.
 washington-monument	white-house	APPROVED_DISTINCT	Distinct named locations: the stand-alone Washington Monument obelisk and grounds and The White House. No visit propagation.
 wat-arun	wat-pho	APPROVED_DISTINCT	Distinct named locations: the reclining Buddha temple south of the Grand Palace with its own entrance and Wat Arun. No visit propagation.

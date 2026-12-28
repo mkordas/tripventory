@@ -366,7 +366,7 @@ berijam-lake	Berijam Lake	IND	NATURAL_SITE	nomination:editorial							lake
 berlin-tv-tower	Berlin TV Tower	DEU	LANDMARK	https://www.visitberlin.de/en/berlin-television-tower	Berliner Fernsehturm						observation-deck|observation-tower
 bernardo-o-higgins-national-park	Bernardo O'Higgins National Park	CHL	NATURAL_SITE	nomination:editorial							national-park
 bernina-pass	Bernina Pass	CHE	NATURAL_SITE	nomination:editorial							mountain-pass
-bernina-railway	Bernina Railway	CHE|ITA	LANDMARK	https://whc.unesco.org/en/list/1276							mountain-railway|scenic-railway
+bernina-railway	Bernina Railway	CHE|ITA	LANDMARK	https://www.rhb.ch/en/news/difference-bernina-express-regional-train/	Ferrovia del Bernina|Berninabahn						mountain-railway|scenic-railway
 besseggen-ridge	Besseggen Ridge	NOR	NATURAL_SITE	https://en.wikipedia.org/?curid=9950269							mountain-ridge
 betla-national-park	Betla National Park	IND	NATURAL_SITE	nomination:editorial							national-park
 bezeklik-thousand-buddha-caves	Bezeklik Thousand Buddha Caves	CHN	LANDMARK	https://en.wikipedia.org/wiki/Bezeklik_Thousand_Buddha_Caves							archaeology
@@ -457,6 +457,7 @@ boipeba-morere	Boipeba Moreré	BRA	NATURAL_SITE	nomination:editorial							beach
 bolo-haouz-mosque	Bolo Haouz Mosque	UZB	LANDMARK	nomination:editorial							mosque
 bologna-two-towers	Bologna Two Towers	ITA	LANDMARK	nomination:editorial							historic-tower
 bolshoi-theatre	Bolshoi Theatre	RUS	LANDMARK	nomination:editorial							opera-house
+bolzano-otzi-museum	South Tyrol Museum of Archaeology	ITA	LANDMARK	https://www.iceman.it/en/the-museum/the-permanent-exhibition	Ötzi the Iceman|Museo Archeologico dell’Alto Adige|Südtiroler Archäologiemuseum						archaeology|museum
 bom-jesus-do-monte	Bom Jesus do Monte	PRT	LANDMARK	nomination:editorial							church|religious-shrine
 bom-jesus-funicular-braga	Bom Jesus Funicular Braga	PRT	LANDMARK	https://www.visitportugal.com/pt-pt/content/santu%C3%A1rio-do-bom-jesus-do-monte							funicular
 bomburu-ella	Bomburu Ella	LKA	NATURAL_SITE	nomination:editorial							waterfall
@@ -550,7 +551,7 @@ cachoeira-do-santuario	Cachoeira do Santuário	BRA	NATURAL_SITE	nomination:edito
 cachoeira-do-tabuleiro	Cachoeira do Tabuleiro	BRA	NATURAL_SITE	nomination:editorial							waterfall
 caddo-lake	Caddo Lake	USA	NATURAL_SITE	nomination:editorial							lake
 cades-cove	Cades Cove	USA	NATURAL_SITE	nomination:editorial							bay
-cadini-di-misurina	Cadini di Misurina	ITA	NATURAL_SITE	https://en.wikipedia.org/?curid=61475555							natural-viewpoint
+cadini-di-misurina	Cadini di Misurina	ITA	NATURAL_SITE	https://www.app-montana.it/it/attivi-in-val-casies/attivita-estive/escursioni/cadini-di-misurina/	Cadini di Misurina Viewpoint						natural-viewpoint
 caernarfon-castle	Caernarfon Castle	GBR	LANDMARK	https://cadw.gov.wales/visit/places-to-visit/castell-caernarfon							castle
 cafayate-amphitheatre	Cafayate Amphitheatre	ARG	NATURAL_SITE	nomination:editorial							rock-formation
 cahokia-mounds	Cahokia Mounds	USA	LANDMARK	https://whc.unesco.org/en/list/198/							earthworks
@@ -798,6 +799,7 @@ cienfuegos-palacio-de-valle	Cienfuegos Palacio de Valle	CUB	LANDMARK	nomination:
 cies-islands	Cíes Islands	ESP	NATURAL_SITE	nomination:editorial							archipelago
 cijin-island	Cijin Island	TWN	NATURAL_SITE	nomination:editorial							island-landscape
 cilo-mountains	Cilo Mountains	TUR	NATURAL_SITE	nomination:editorial							mountain-landform
+cima-capi-via-ferrata-fausto-susatti	Cima Capi – Via Ferrata Fausto Susatti	ITA	LANDMARK	https://www.gardatrentino.it/it/activity/via-ferrata-fausto-susatti-cima-capi-da-riva-del-garda-_8176	Ferrata Susatti						military-heritage|scenic-trail
 cinque-torri	Cinque Torri	ITA	NATURAL_SITE	nomination:editorial							rock-formation
 ciqikou-ancient-town	Ciqikou Ancient Town	CHN	LANDMARK	nomination:editorial							historic-village
 circuito-chico-llao-llao	Circuito Chico Llao Llao	ARG	NATURAL_SITE	nomination:editorial							scenic-road
@@ -2251,6 +2253,7 @@ lac-d-annecy	Lac d'Annecy	FRA	NATURAL_SITE	https://en.wikipedia.org/?curid=28827
 lac-de-moiry	Lac de Moiry	CHE	NATURAL_SITE	nomination:editorial							lake
 lachen-valley	Lachen Valley	IND	NATURAL_SITE	nomination:editorial							valley
 lachung-bhim-nala-falls	Lachung Bhim Nala Falls	IND	NATURAL_SITE	nomination:editorial							waterfall
+lagazuoi-mine-tunnel	Lagazuoi Mine Tunnel	ITA	LANDMARK	https://lagazuoi.it/IT/percorso6-La-Galleria-di-Mina	Galleria del Lagazuoi|Gallerie del Piccolo Lagazuoi						military-heritage|scenic-trail
 lago-argentino	Lago Argentino	ARG	NATURAL_SITE	nomination:editorial							lake
 lago-buenos-aires	Lago Buenos Aires	ARG	NATURAL_SITE	nomination:editorial							lake
 lago-correntoso	Lago Correntoso	ARG	NATURAL_SITE	nomination:editorial							lake
@@ -2266,7 +2269,7 @@ lago-di-tovel	Lago di Tovel	ITA	NATURAL_SITE	nomination:editorial							lake
 lago-espejo	Lago Espejo	ARG	NATURAL_SITE	nomination:editorial							lake
 lago-fagnano	Lago Fagnano	ARG	NATURAL_SITE	nomination:editorial							lake
 lago-huechulafquen	Lago Huechulafquen	ARG	NATURAL_SITE	nomination:editorial							lake
-lago-maggiore-borromean-islands	Lago Maggiore Borromean Islands	ITA	NATURAL_SITE	https://en.wikipedia.org/?curid=1575776							garden
+lago-maggiore-borromean-islands	Lago Maggiore Borromean Islands	ITA	NATURAL_SITE	https://terreborromeo.it/en/isola-bella							garden
 lago-pehoe	Lago Pehoé	CHL	NATURAL_SITE	nomination:editorial							lake
 lago-roca-el-calafate	Lago Roca El Calafate	ARG	NATURAL_SITE	nomination:editorial							lake
 lago-todos-los-santos	Lago Todos los Santos	CHL	NATURAL_SITE	nomination:editorial							lake
@@ -2478,6 +2481,7 @@ machalilla-los-frailes-beach	Machalilla Los Frailes Beach	ECU	NATURAL_SITE	nomin
 machapuchare	Machapuchare	NPL	NATURAL_SITE	https://en.wikipedia.org/?curid=2357167							mountain-peak
 madhabkunda-falls	Madhabkunda Falls	BGD	NATURAL_SITE	nomination:editorial							waterfall
 madmaheshwar-valley	Madmaheshwar Valley	IND	NATURAL_SITE	nomination:editorial							valley
+madonna-della-corona	Santuario Madonna della Corona	ITA	LANDMARK	https://www.madonnadellacorona.it/presentazione-e-storia/	Santuario della Madonna della Corona						religious-shrine
 madu-river-mangroves	Madu River Mangroves	LKA	NATURAL_SITE	nomination:editorial							wetland
 madurai-meenakshi-temple	Madurai Meenakshi Temple	IND	LANDMARK	nomination:editorial							temple
 maduru-oya-national-park	Maduru Oya National Park	LKA	NATURAL_SITE	nomination:editorial							national-park
@@ -2511,6 +2515,7 @@ makli-necropolis	Makli Necropolis	PAK	LANDMARK	https://whc.unesco.org/en/list/14
 malacara-canyon	Malacara Canyon	BRA	NATURAL_SITE	nomination:editorial							canyon
 malampuzha-rock-garden	Malampuzha Rock Garden	IND	NATURAL_SITE	nomination:editorial							garden
 malana-village	Malana Village	IND	NATURAL_SITE	nomination:editorial							historic-village
+malcesine-scaliger-castle	Malcesine Scaliger Castle	ITA	LANDMARK	https://www.visitmalcesine.com/en/the-scaliger-castle-of-malcesine	Castello Scaligero di Malcesine						castle
 malham-cove	Malham Cove	GBR	NATURAL_SITE	nomination:editorial							bay
 maligawila-buddha	Maligawila Buddha	LKA	LANDMARK	nomination:editorial							monumental-statue
 maligne-canyon	Maligne Canyon	CAN	CANYON	https://www.parks.canada.ca/pn-np/ab/jasper/activ/itineraires-itineraires/canyon-maligne							canyon
@@ -2559,7 +2564,9 @@ mannar-adam-s-bridge-sandbanks	Mannar Adam's Bridge Sandbanks	LKA	NATURAL_SITE	n
 mannavanur-lake	Mannavanur Lake	IND	NATURAL_SITE	nomination:editorial							lake
 manpupuner-rock-formations	Manpupuner Rock Formations	RUS	NATURAL_SITE	https://tourism.rkomi.ru/en/treasures/manpupnyo	Manpupuner Weathering Pillars						rock-formation
 manta-point-lankanfinolhu	Manta Point Lankanfinolhu	MDV	NATURAL_SITE	nomination:editorial							ray-watching
+mantua-camera-degli-sposi	Camera degli Sposi	ITA	LANDMARK	https://mantovaducale.cultura.gov.it/percorsi/il-castello/	Camera Picta|Bridal Chamber of Mantua						palace
 mantua-ducal-palace	Mantua Ducal Palace	ITA	LANDMARK	nomination:editorial							palace
+mantua-palazzo-te	Palazzo Te	ITA	LANDMARK	https://turismo.mantova.it/risorse-turistiche/879/museo-di-palazzo-te	Palazzo del Te|Camera dei Giganti|Sala dei Giganti						palace
 many-glacier-swiftcurrent-lake	Many Glacier Swiftcurrent Lake	USA	NATURAL_SITE	nomination:editorial							lake
 maolin-purple-butterfly-valley	Maolin Purple Butterfly Valley	TWN	NATURAL_SITE	nomination:editorial							valley
 maple-pass-loop	Maple Pass Loop	USA	NATURAL_SITE	nomination:editorial							scenic-trail
@@ -2613,7 +2620,7 @@ mattancherry-palace	Mattancherry Palace	IND	LANDMARK	nomination:editorial							
 mattupetty-dam	Mattupetty Dam	IND	NATURAL_SITE	nomination:editorial							dam
 mauna-kea-summit	Mauna Kea Summit	USA	NATURAL_SITE	nomination:editorial							mountain-peak
 mauna-loa	Mauna Loa	USA	VOLCANO	https://volcano.si.edu/volcanolist_holocene.cfm							mountain-peak|volcanic-landform
-mausoleum-of-galla-placidia	Mausoleum of Galla Placidia	ITA	LANDMARK	nomination:editorial							ancient-rome|mausoleum
+mausoleum-of-galla-placidia	Mausoleum of Galla Placidia	ITA	LANDMARK	https://www.turismo.ra.it/en/culture-and-history/unesco-world-heritage/mausoleum-of-galla-placidia	Mausoleo di Galla Placidia						ancient-rome|mausoleum
 mawlynnong-living-root-bridge	Mawlynnong Living Root Bridge	IND	NATURAL_SITE	nomination:editorial							bridge|engineering
 mawlynnong-sky-walk	Mawlynnong Sky Walk	IND	NATURAL_SITE	nomination:editorial							scenic-trail
 mawphlang-sacred-forest	Mawphlang Sacred Forest	IND	NATURAL_SITE	nomination:editorial							forest
@@ -3200,6 +3207,7 @@ parc-national-de-la-jacques-cartier	Parc national de la Jacques-Cartier	CAN	NATU
 paricutin-volcano	Paricutín Volcano	MEX	NATURAL_SITE	https://en.wikipedia.org/?curid=358810							mountain-peak|volcanic-landform
 parinacota-volcano	Parinacota Volcano	CHL	NATURAL_SITE	nomination:editorial							volcanic-landform
 parliament-hill-ottawa	Parliament Hill, Ottawa	CAN	LANDMARK	https://www.canada.ca/en/services/culture/events-celebrations-commemorations/experience-canada-capital/parliament-hill.html							architecture
+parma-teatro-farnese	Teatro Farnese	ITA	LANDMARK	https://complessopilotta.it/teatro-farnese/	Farnese Theatre						performing-arts-venue
 paro-taktsang-tiger-s-nest	Paro Taktsang Tiger's Nest	BTN	LANDMARK	nomination:editorial							buddhist-temple|monastery
 parrot-island	Parrot Island	IND	NATURAL_SITE	nomination:editorial							island-landscape
 parthenon	Parthenon	GRC	LANDMARK	nomination:editorial							ancient-greece|ancient-temple
@@ -3212,6 +3220,7 @@ pasikuda-bay	Pasikuda Bay	LKA	NATURAL_SITE	nomination:editorial							bay
 passage-des-panoramas	Passage des Panoramas	FRA	LANDMARK	https://parisjetaime.com/eng/culture/passage-des-panoramas-p1582							shopping-arcade
 passage-du-grand-cerf	Passage du Grand-Cerf	FRA	LANDMARK	https://parisjetaime.com/eng/article/unusual-paris-the-covered-passages-a1801							shopping-arcade
 passo-giau	Passo Giau	ITA	NATURAL_SITE	nomination:editorial							mountain-pass
+pasubio-strada-delle-52-gallerie	Strada delle 52 Gallerie	ITA	LANDMARK	https://www.visitschio.it/it/scopri/13/strada-delle-52-gallerie	Strada della Prima Armata|Road of 52 Tunnels						military-heritage|scenic-trail
 patagonia-national-park-chacabuco	Patagonia National Park Chacabuco	CHL	NATURAL_SITE	https://www.conaf.cl/parque_nacionales/parque-nacional-patagonia/							protected-area
 patan-durbar-square	Patan Durbar Square	NPL	LANDMARK	https://whc.unesco.org/en/list/121							city-square
 patan-patola-museum	Patan Patola Museum	IND	LANDMARK	nomination:editorial							museum
@@ -3756,7 +3765,7 @@ schwerin-castle	Schwerin Castle	DEU	LANDMARK	nomination:editorial							castle
 se-cathedral-goa	Se Cathedral Goa	IND	LANDMARK	nomination:editorial							cathedral
 sea-to-sky-gondola	Sea to Sky Gondola	CAN	NATURAL_SITE	nomination:editorial							aerial-cableway
 seattle-space-needle	Seattle Space Needle	USA	LANDMARK	nomination:editorial							modern-architecture|observation-deck|observation-tower
-seceda	Seceda	ITA	NATURAL_SITE	https://www.seceda.it/en/winter							mountain-ridge
+seceda	Seceda	ITA	NATURAL_SITE	https://www.valgardena.it/it/vacanze-estive-dolomiti/escursioni-val-gardena/seceda/ridge-line/							mountain-ridge
 sechin	Cerro Sechín	PER	LANDMARK	https://consultasenlinea.mincetur.gob.pe/fichaInventario/index.aspx?cod_Ficha=223							archaeology
 sedona-cathedral-rock	Sedona Cathedral Rock	USA	NATURAL_SITE	https://en.wikipedia.org/?curid=31319336							rock-formation
 seealpsee	Seealpsee	CHE	NATURAL_SITE	nomination:editorial							lake
@@ -4014,7 +4023,7 @@ staubbach-falls	Staubbach Falls	CHE	NATURAL_SITE	nomination:editorial							wate
 stawamus-chief	Stawamus Chief	CAN	NATURAL_SITE	nomination:editorial							cliff|mountain-peak
 steall-falls	Steall Falls	GBR	NATURAL_SITE	nomination:editorial							waterfall
 steamboat-geyser-norris-basin	Steamboat Geyser Norris Basin	USA	NATURAL_SITE	nomination:editorial							geyser
-stelvio-pass	Stelvio Pass	ITA	NATURAL_SITE	https://www.suedtirol.info/en/en/information/mobility/mountain-passes-in-south-tyrol	Passo dello Stelvio|Stilfser Joch						mountain-pass|scenic-road
+stelvio-pass	Stelvio Pass	ITA	NATURAL_SITE	https://www.suedtirol.info/en/en/experiences-and-events/plp-experiences/experiences-south-tyrol/pdp-experience.smgpoib8a2e02bf6dc7a1084d666d69ff384d3.easy-stelvio-trail.passo-stelvio-stilfserjoch	Passo dello Stelvio|Stilfser Joch						mountain-pass|scenic-road
 stirling-castle	Stirling Castle	GBR	LANDMARK	https://www.historicenvironment.scot/visit/all/stirling-castle/plan-your-visit							castle
 stok-palace	Stok Palace	IND	LANDMARK	nomination:editorial							palace
 stokksnes	Stokksnes	ISL	NATURAL_SITE	nomination:editorial							coastal-landscape
@@ -4501,7 +4510,7 @@ vaishno-devi-shrine	Vaishno Devi Shrine	IND	LANDMARK	nomination:editorial							
 vajrai-waterfall	Vajrai Waterfall	IND	NATURAL_SITE	nomination:editorial							waterfall
 vakil-mosque	Vakil Mosque	IRN	LANDMARK	nomination:editorial							mosque
 val-d-orcia-chapel-of-vitaleta	Chapel of the Madonna di Vitaleta	ITA	LANDMARK	https://www.visittuscany.com/en/attractions/chapel-madonna-vitaleta/							church
-val-di-funes-santa-maddalena	Val di Funes Santa Maddalena	ITA	NATURAL_SITE	https://www.neverendingtravel.pl/2023/01/24/santa-maddalena-dolomity-punkt-widokowy/							valley
+val-di-funes-santa-maddalena	Val di Funes Santa Maddalena	ITA	NATURAL_SITE	https://www.suedtirol.info/it/it/esperienze-eventi/plp-esperienze/esperienze-alto-adige/pdp-esperienze.smgpoi48acc63fe1421483734b750f6788ced9.escursione-circolare-s--maddalena.s--maddalena---funes							valley
 val-verzasca-ponte-dei-salti	Ponte dei Salti, Verzasca	CHE	LANDMARK	https://www.myswitzerland.com/en-us/experiences/ponte-dei-salti-steeped-in-history/							bridge
 valdez-columbia-glacier	Valdez Columbia Glacier	USA	NATURAL_SITE	nomination:editorial							glacier
 vale-da-lua	Vale da Lua	BRA	NATURAL_SITE	nomination:editorial							rock-formation
@@ -4537,6 +4546,7 @@ velas-turtle-beach	Velas Turtle Beach	IND	NATURAL_SITE	nomination:editorial					
 velavadar-blackbuck-national-park	Velavadar Blackbuck National Park	IND	NATURAL_SITE	nomination:editorial							national-park
 velgam-vehera	Velgam Vehera	LKA	LANDMARK	nomination:editorial							buddhist-temple
 veliky-novgorod-kremlin	Veliky Novgorod Kremlin	RUS	LANDMARK	nomination:editorial							fortress
+venice-scuola-grande-di-san-rocco	Scuola Grande di San Rocco	ITA	LANDMARK	https://www.scuolagrandesanrocco.org/tintoretto/sala-capitolare/	Scuola Grande di San Rocco Venezia						art-museum
 venice-st-mark-s-basilica	Venice St Mark's Basilica	ITA	LANDMARK	https://whc.unesco.org/en/list/394/							basilica
 vercors-combe-laval	Vercors Combe Laval	FRA	NATURAL_SITE	nomination:editorial							engineering|scenic-road
 vereda-do-larano	Vereda do Larano	PRT	NATURAL_SITE	nomination:editorial							scenic-trail
@@ -4545,7 +4555,7 @@ vermont-quechee-gorge	Vermont Quechee Gorge	USA	NATURAL_SITE	nomination:editoria
 vernazza	Vernazza	ITA	LANDMARK	https://whc.unesco.org/en/list/826/							historic-quarter
 verona-arena	Verona Arena	ITA	LANDMARK	https://www.arena.it/en							ancient-rome|ancient-theatre
 vibhooti-falls	Vibhooti Falls	IND	NATURAL_SITE	nomination:editorial							waterfall
-vicenza-teatro-olimpico	Vicenza Teatro Olimpico	ITA	LANDMARK	nomination:editorial							performing-arts-venue
+vicenza-teatro-olimpico	Vicenza Teatro Olimpico	ITA	LANDMARK	https://www.teatrolimpicovicenza.it/il-teatro/presentazione	Teatro Olimpico di Vicenza						performing-arts-venue
 viceregal-lodge-shimla	Viceregal Lodge Shimla	IND	LANDMARK	nomination:editorial							historic-house
 vienna-giant-ferris-wheel	Vienna Giant Ferris Wheel	AUT	LANDMARK	nomination:editorial							observation-wheel
 vijay-vilas-palace-mandvi	Vijay Vilas Palace Mandvi	IND	LANDMARK	nomination:editorial							palace

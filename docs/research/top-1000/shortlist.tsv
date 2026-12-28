@@ -279,6 +279,7 @@ berat-castle	Berat Castle	ALB	LANDMARK	https://whc.unesco.org/en/list/569/						
 berg-lake	Berg Lake	CAN	NATURAL_SITE	https://bcparks.ca/mount-robson-park/berg-lake-trail/							lake
 berlin-cathedral	Berlin Cathedral	DEU	LANDMARK	https://www.berlinerdom.de/en/visiting/service/visitors-service/							cathedral
 berlin-tv-tower	Berlin TV Tower	DEU	LANDMARK	https://www.visitberlin.de/en/berlin-television-tower	Berliner Fernsehturm						observation-deck|observation-tower
+bernina-railway	Bernina Railway	CHE|ITA	LANDMARK	https://www.rhb.ch/en/news/difference-bernina-express-regional-train/	Ferrovia del Bernina|Berninabahn						mountain-railway|scenic-railway
 besakih-temple	Besakih Temple	IDN	LANDMARK	https://www.indonesia.travel/id/en/travel-ideas/pilgrimage/pura-besakih	Pura Besakih						hindu-temple
 besseggen-ridge	Besseggen Ridge	NOR	NATURAL_SITE	https://en.wikipedia.org/?curid=9950269							mountain-ridge
 beth-she-an-ruins	Beth She'an Ruins	ISR	LANDMARK	https://www.wikidata.org/wiki/Q11811439#P625							ancient-rome|ancient-settlement
@@ -335,6 +336,7 @@ bois-cheri-tea-museum	Bois Chéri Tea Museum	MUS	LANDMARK	https://groupe-saintau
 bojnice-castle	Bojnice Castle	SVK	LANDMARK	https://en.wikipedia.org/wiki/Bojnice_Castle							castle
 bok-tower-gardens	Bok Tower Gardens	USA	LANDMARK	https://boktowergardens.org/plan-your-visit./							
 bolaven-plateau-tad-fane	Bolaven Plateau Tad Fane	LAO	WATERFALL	https://www.openstreetmap.org/node/653299798							waterfall
+bolzano-otzi-museum	South Tyrol Museum of Archaeology	ITA	LANDMARK	https://www.iceman.it/en/the-museum/the-permanent-exhibition	Ötzi the Iceman|Museo Archeologico dell’Alto Adige|Südtiroler Archäologiemuseum						archaeology|museum
 bonaire-salt-pans	Bonaire Salt Pans	BES	NATURAL_SITE	https://bonaire.com/en/sightseeing/red-saltpan/							salt-flat|saltworks
 bonampak-murals	Bonampak Murals	MEX	LANDMARK	https://www.atlasobscura.com/places/murals-of-bonampak							maya-civilization
 bonaventure-island-gannet-colony	Bonaventure Island Gannet Colony	CAN	NATURAL_SITE	https://pmc.ncbi.nlm.nih.gov/articles/PMC13613985/							seabird-colony
@@ -399,7 +401,7 @@ cabo-pulmo-national-park	Cabo Pulmo National Park	MEX	PARK	https://cabo-pulmo.co
 cabo-rojo-los-morrillos	Cabo Rojo Los Morrillos	PRI	NATURAL_SITE	https://www.openstreetmap.org/way/206528023							coastal-landscape
 cabot-trail	Cabot Trail	CAN	NATURAL_SITE	https://parks.canada.ca/voyage-travel/region/atl/itin/itin3							scenic-road
 cachoeira-da-fumaca	Cachoeira da Fumaça	BRA	WATERFALL	https://en.wikipedia.org/?curid=3214089							waterfall
-cadini-di-misurina	Cadini di Misurina	ITA	NATURAL_SITE	https://en.wikipedia.org/?curid=61475555							natural-viewpoint
+cadini-di-misurina	Cadini di Misurina	ITA	NATURAL_SITE	https://www.app-montana.it/it/attivi-in-val-casies/attivita-estive/escursioni/cadini-di-misurina/	Cadini di Misurina Viewpoint						natural-viewpoint
 caernarfon-castle	Caernarfon Castle	GBR	LANDMARK	https://cadw.gov.wales/visit/places-to-visit/castell-caernarfon							castle
 caesarea	Caesarea Archaeological Park	ISR	LANDMARK	https://en.parks.org.il/new/caesarea-national-park-must-see/	Caesarea|Caesarea Maritima						ancient-settlement
 cahokia-mounds	Cahokia Mounds	USA	LANDMARK	https://whc.unesco.org/en/list/198/							earthworks
@@ -552,6 +554,7 @@ chureito-pagoda	Chureito Pagoda	JPN	LANDMARK	https://www.city.fujiyoshida.yamana
 chutes-de-kambadaga	Chutes de Kambadaga	GIN	WATERFALL	https://www.herbierguinee.org/uploads/2/6/3/0/26303479/7._evaluation_de_ztip_kambadga.pdf#page=2							waterfall
 chuuk-lagoon	Chuuk Lagoon	FSM	NATURAL_SITE	https://en.wikipedia.org/?curid=842773							lagoon
 cidade-velha	Cidade Velha	CPV	LANDMARK	https://whc.unesco.org/en/list/1310/							historic-quarter
+cima-capi-via-ferrata-fausto-susatti	Cima Capi – Via Ferrata Fausto Susatti	ITA	LANDMARK	https://www.gardatrentino.it/it/activity/via-ferrata-fausto-susatti-cima-capi-da-riva-del-garda-_8176	Ferrata Susatti						military-heritage|scenic-trail
 cirque-de-gavarnie	Cirque de Gavarnie	FRA	NATURAL_SITE	https://whc.unesco.org/en/list/773/							glacial-valley
 cirque-de-moureze	Cirque de Mourèze	FRA	NATURAL_SITE	https://geoparc.herault.fr/1974-cirque-de-moureze.htm							
 citadel-of-saladin	Citadel of Saladin	EGY	LANDMARK	https://egymonuments.gov.eg/en/archaeological-sites/cairo-citadel/							fortress
@@ -1414,11 +1417,12 @@ la-venta-olmec-park	La Venta Park Museum	MEX	LANDMARK	https://sic.cultura.gob.mx
 laas-geel-rock-art	Laas Geel Rock Art	SOM	LANDMARK	https://en.wikipedia.org/?curid=6657204							cave-art
 lac-blanc-chamonix	Lac Blanc Chamonix	FRA	NATURAL_SITE	https://en.wikipedia.org/?curid=21607888							lake
 lac-d-annecy	Lac d'Annecy	FRA	NATURAL_SITE	https://en.wikipedia.org/?curid=288274							lake
+lagazuoi-mine-tunnel	Lagazuoi Mine Tunnel	ITA	LANDMARK	https://lagazuoi.it/IT/percorso6-La-Galleria-di-Mina	Galleria del Lagazuoi|Gallerie del Piccolo Lagazuoi						military-heritage|scenic-trail
 lago-di-braies	Lago di Braies	ITA	NATURAL_SITE	https://en.wikipedia.org/?curid=22508808							lake
 lago-di-como-villa-del-balbianello	Lago di Como Villa del Balbianello	ITA	NATURAL_SITE	https://en.wikipedia.org/?curid=4738012							architecture|garden
 lago-di-sorapis	Lago di Sorapis	ITA	NATURAL_SITE	https://en.wikipedia.org/?curid=64706181							lake
 lago-enriquillo	Lago Enriquillo	DOM	NATURAL_SITE	https://en.wikipedia.org/?curid=2473614							lake
-lago-maggiore-borromean-islands	Lago Maggiore Borromean Islands	ITA	NATURAL_SITE	https://en.wikipedia.org/?curid=1575776							garden
+lago-maggiore-borromean-islands	Lago Maggiore Borromean Islands	ITA	NATURAL_SITE	https://terreborromeo.it/en/isola-bella							garden
 lagoa-do-fogo	Lagoa do Fogo	PRT	NATURAL_SITE	https://www.visitazores.com/en/explore/fogo-lake							caldera|lake
 laguna-69	Laguna 69	PER	NATURAL_SITE	https://www.peru.travel/es/inspirate/laguna-69-un-espejo-cristalino-bajo-el-cielo-peruano							lake
 laguna-brava-yolnabaj	Laguna Brava Yolnabaj	GTM	NATURAL_SITE	https://es.wikipedia.org/?curid=2546759							lake
@@ -1579,6 +1583,7 @@ machu-picchu	Machu Picchu	PER	LANDMARK	catalogue:machu-picchu							ancient-sett
 madaba-st-george-mosaic-map	Madaba St George Mosaic Map	JOR	LANDMARK	https://en.wikipedia.org/?curid=6207282							church
 madidi-national-park	Madidi National Park	BOL	PARK	https://en.wikipedia.org/?curid=4198765							national-park|wildlife-site
 madikwe-game-reserve	Madikwe Game Reserve	ZAF	PARK	https://en.wikipedia.org/?curid=4572541							protected-area|safari-site
+madonna-della-corona	Santuario Madonna della Corona	ITA	LANDMARK	https://www.madonnadellacorona.it/presentazione-e-storia/	Santuario della Madonna della Corona						religious-shrine
 madrid-royal-palace	Royal Palace of Madrid	ESP	LANDMARK	https://www.patrimonionacional.es/en/visita/royal-palace-madrid	Palacio Real de Madrid						palace
 mae-fah-luang-art-and-culture-park	Mae Fah Luang Art and Culture Park	THA	LANDMARK	https://www.maefahluang.org/en/mae-fah-luang-art-and-cultural-park/							
 mafia-island-marine-park	Mafia Island Marine Park	TZA	PARK	https://en.wikipedia.org/?curid=22238360							dive-site|marine-protected-area
@@ -1600,6 +1605,7 @@ makkah-clock-tower-museum	Makkah Clock Tower Museum	SAU	LANDMARK	https://www.nus
 makli-necropolis	Makli Necropolis	PAK	LANDMARK	https://whc.unesco.org/en/list/143							necropolis
 malapascua-kimud-shoal	Kimud Shoal, Malapascua	PHL	NATURAL_SITE	https://cebu.travel/diving/sites/kimud-shoal							dive-site|shark-watching
 malbork-castle	Malbork Castle	POL	LANDMARK	https://whc.unesco.org/en/list/847/	Castle of the Teutonic Order in Malbork						castle
+malcesine-scaliger-castle	Malcesine Scaliger Castle	ITA	LANDMARK	https://www.visitmalcesine.com/en/the-scaliger-castle-of-malcesine	Castello Scaligero di Malcesine						castle
 male-atoll-banana-reef	Male Atoll Banana Reef	MDV	NATURAL_SITE	https://fisheries.gov.mv/images/Environment%20Management%20Framework%20-%20TransFORM%2C%20SWIOFish5%20%20November%202003-1719308497229.pdf#page=59							coral-reef
 maletsunyane-falls	Maletsunyane Falls	LSO	WATERFALL	https://en.wikipedia.org/?curid=10061374							waterfall
 maligne-canyon	Maligne Canyon	CAN	CANYON	https://www.parks.canada.ca/pn-np/ab/jasper/activ/itineraires-itineraires/canyon-maligne							canyon
@@ -1619,6 +1625,8 @@ manhyia-palace-museum	Manhyia Palace Museum	GHA	LANDMARK	https://visitghana.com/
 manjanggul-lava-tube	Manjanggul Lava Tube	KOR	CAVE	https://en.wikipedia.org/?curid=33701860							cave
 manpupuner-rock-formations	Manpupuner Rock Formations	RUS	NATURAL_SITE	https://tourism.rkomi.ru/en/treasures/manpupnyo	Manpupuner Weathering Pillars						rock-formation
 mansudae-grand-monument	Mansudae Grand Monument	PRK	LANDMARK	https://en.wikipedia.org/?curid=42589475							monument|monumental-statue
+mantua-camera-degli-sposi	Camera degli Sposi	ITA	LANDMARK	https://mantovaducale.cultura.gov.it/percorsi/il-castello/	Camera Picta|Bridal Chamber of Mantua						palace
+mantua-palazzo-te	Palazzo Te	ITA	LANDMARK	https://turismo.mantova.it/risorse-turistiche/879/museo-di-palazzo-te	Palazzo del Te|Camera dei Giganti|Sala dei Giganti						palace
 manuel-antonio-national-park	Manuel Antonio National Park	CRI	PARK	https://www.sinac.go.cr/ES/turismo/Paginas/parquesnacionales.aspx							national-park|wildlife-site
 mapu-a-vaea-blowholes	Mapu'a Vaea Blowholes	TON	NATURAL_SITE	https://en.wikipedia.org/?curid=1708669							coastal-blowhole
 mapungubwe-hill	Mapungubwe Hill	ZAF	LANDMARK	https://whc.unesco.org/en/list/1099/							archaeology
@@ -1662,6 +1670,7 @@ matterhorn	Matterhorn	CHE|ITA	PEAK	catalogue:matterhorn							mountain-peak
 mauna-kea	Mauna Kea	USA	VOLCANO	catalogue:mauna-kea							mountain-peak
 mauna-loa	Mauna Loa	USA	VOLCANO	https://volcano.si.edu/volcanolist_holocene.cfm							mountain-peak|volcanic-landform
 maupiti	Maupiti	PYF	NATURAL_SITE	https://en.wikipedia.org/?curid=2680108							island-landscape
+mausoleum-of-galla-placidia	Mausoleum of Galla Placidia	ITA	LANDMARK	https://www.turismo.ra.it/en/culture-and-history/unesco-world-heritage/mausoleum-of-galla-placidia	Mausoleo di Galla Placidia						ancient-rome|mausoleum
 mavrovo-national-park	Mavrovo National Park	MKD	PARK	https://en.wikipedia.org/?curid=33471177							national-park
 mayfield-falls	Mayfield Falls	JAM	WATERFALL	https://en.wikipedia.org/?curid=36401737							waterfall
 mayon-volcano	Mayon Volcano	PHL	VOLCANO	https://volcano.si.edu/volcanolist_holocene.cfm							mountain-peak
@@ -2033,12 +2042,14 @@ paricutin-volcano	Paricutín Volcano	MEX	NATURAL_SITE	https://en.wikipedia.org/?
 paris-catacombs	Paris Catacombs	FRA	LANDMARK	https://www.catacombes.paris.fr/en							archaeology
 park-guell	Park Güell	ESP	LANDMARK	catalogue:park-guell							urban-park
 parliament-hill-ottawa	Parliament Hill, Ottawa	CAN	LANDMARK	https://www.canada.ca/en/services/culture/events-celebrations-commemorations/experience-canada-capital/parliament-hill.html							architecture
+parma-teatro-farnese	Teatro Farnese	ITA	LANDMARK	https://complessopilotta.it/teatro-farnese/	Farnese Theatre						performing-arts-venue
 parnidis-dune	Parnidis Dune	LTU	NATURAL_SITE	https://en.wikipedia.org/?curid=72109254							dune
 pasargadae-tomb-of-cyrus	Pasargadae Tomb of Cyrus	IRN	LANDMARK	https://whc.unesco.org/en/list/1106/							achaemenid-persia|archaeological-tomb
 pashupatinath-temple	Pashupatinath Temple	NPL	LANDMARK	https://whc.unesco.org/en/list/121							hindu-temple
 passage-des-panoramas	Passage des Panoramas	FRA	LANDMARK	https://parisjetaime.com/eng/culture/passage-des-panoramas-p1582							shopping-arcade
 passu-cones	Passu Cones	PAK	NATURAL_SITE	https://www.geonames.org/7427775/tupopdan.html	Tupopdan|Passu Cathedral						mountain-landform
 pastoruri-glacier	Pastoruri Glacier	PER	NATURAL_SITE	https://en.wikipedia.org/?curid=25010318							glacier
+pasubio-strada-delle-52-gallerie	Strada delle 52 Gallerie	ITA	LANDMARK	https://www.visitschio.it/it/scopri/13/strada-delle-52-gallerie	Strada della Prima Armata|Road of 52 Tunnels						military-heritage|scenic-trail
 patagonia-national-park-chacabuco	Patagonia National Park Chacabuco	CHL	NATURAL_SITE	https://www.conaf.cl/parque_nacionales/parque-nacional-patagonia/							protected-area
 patan-durbar-square	Patan Durbar Square	NPL	LANDMARK	https://whc.unesco.org/en/list/121							city-square
 path-of-the-gods-amalfi	Path of the Gods Amalfi	ITA	NATURAL_SITE	https://whc.unesco.org/en/list/830/							natural-viewpoint
@@ -2370,7 +2381,7 @@ scmaglev-railway-park	SCMAGLEV and Railway Park	JPN	LANDMARK	https://museum.jr-c
 scoresby-sund	Scoresby Sund	GRL	NATURAL_SITE	https://en.wikipedia.org/?curid=1583284							fjord
 scottish-seabird-centre	Scottish Seabird Centre	GBR	LANDMARK	https://www.seabird.org/plan-your-visit							
 sea-lion-island	Sea Lion Island	FLK	NATURAL_SITE	https://en.wikipedia.org/?curid=741523							island-landscape|pinniped-watching
-seceda	Seceda	ITA	NATURAL_SITE	https://www.seceda.it/en/winter							mountain-ridge
+seceda	Seceda	ITA	NATURAL_SITE	https://www.valgardena.it/it/vacanze-estive-dolomiti/escursioni-val-gardena/seceda/ridge-line/							mountain-ridge
 sechin	Cerro Sechín	PER	LANDMARK	https://consultasenlinea.mincetur.gob.pe/fichaInventario/index.aspx?cod_Ficha=223							archaeology
 sedona-cathedral-rock	Sedona Cathedral Rock	USA	NATURAL_SITE	https://en.wikipedia.org/?curid=31319336							rock-formation
 segovia-aqueduct	Segovia Aqueduct	ESP	LANDMARK	https://whc.unesco.org/en/list/311							ancient-rome|aqueduct|engineering
@@ -2520,7 +2531,7 @@ st-peters-basilica	St. Peter's Basilica	VAT	LANDMARK	catalogue:st-peters-basilic
 st-stephen-s-cathedral-vienna	St Stephen's Cathedral Vienna	AUT	LANDMARK	https://en.wikipedia.org/?curid=214393							cathedral
 statue-of-liberty	Statue of Liberty	USA	LANDMARK	catalogue:statue-of-liberty							monumental-statue
 statue-of-unity	Statue of Unity	IND	LANDMARK	https://gujarattourism.com/central-zone/narmada/statue-of-unity.html							monumental-statue
-stelvio-pass	Stelvio Pass	ITA	NATURAL_SITE	https://www.suedtirol.info/en/en/information/mobility/mountain-passes-in-south-tyrol	Passo dello Stelvio|Stilfser Joch						mountain-pass|scenic-road
+stelvio-pass	Stelvio Pass	ITA	NATURAL_SITE	https://www.suedtirol.info/en/en/experiences-and-events/plp-experiences/experiences-south-tyrol/pdp-experience.smgpoib8a2e02bf6dc7a1084d666d69ff384d3.easy-stelvio-trail.passo-stelvio-stilfserjoch	Passo dello Stelvio|Stilfser Joch						mountain-pass|scenic-road
 sterkfontein-caves	Sterkfontein Caves	ZAF	CAVE	https://sterkfonteincaves.wits.ac.za/caves/sterkfontein-caves/							cave|prehistoric-site
 stingray-city-antigua	Stingray City Antigua	ATG	NATURAL_SITE	https://www.openstreetmap.org/node/3914600035							ray-watching
 stingray-city-cayman	Stingray City Cayman	CYM	NATURAL_SITE	https://en.wikipedia.org/?curid=6731838							ray-watching
@@ -3178,7 +3189,7 @@ uxmal	Uxmal	MEX	LANDMARK	https://whc.unesco.org/en/list/791/							ancient-settl
 uzgen-minaret	Uzgen Minaret	KGZ	LANDMARK	https://www.openstreetmap.org/way/439923722							historic-tower
 v-ringfossen	Vøringfossen	NOR	WATERFALL	https://en.wikipedia.org/?curid=5818811							waterfall
 vaavu-atoll-alimatha-shark-reef	Vaavu Atoll Alimatha Shark Reef	MDV	NATURAL_SITE	https://www.openstreetmap.org/node/9569446458							coral-reef|shark-watching
-val-di-funes-santa-maddalena	Val di Funes Santa Maddalena	ITA	NATURAL_SITE	https://www.neverendingtravel.pl/2023/01/24/santa-maddalena-dolomity-punkt-widokowy/							valley
+val-di-funes-santa-maddalena	Val di Funes Santa Maddalena	ITA	NATURAL_SITE	https://www.suedtirol.info/it/it/esperienze-eventi/plp-esperienze/esperienze-alto-adige/pdp-esperienze.smgpoi48acc63fe1421483734b750f6788ced9.escursione-circolare-s--maddalena.s--maddalena---funes							valley
 val-verzasca-ponte-dei-salti	Ponte dei Salti, Verzasca	CHE	LANDMARK	https://www.myswitzerland.com/en-us/experiences/ponte-dei-salti-steeped-in-history/							bridge
 valbona-pass	Valbona Pass	ALB	NATURAL_SITE	https://www.geonames.org/3183797/qafa-e-valbones.html							mountain-pass
 vale-do-pati	Vale do Pati	BRA	NATURAL_SITE	https://www.openstreetmap.org/node/2083488700							valley
@@ -3198,6 +3209,7 @@ vasa-museum	Vasa Museum	SWE	LANDMARK	https://en.wikipedia.org/?curid=833528					
 vatnajokull	Vatnajökull National Park	ISL	PARK	catalogue:vatnajokull	Vatnajökull National Park - Dynamic Nature of Fire and Ice						ice-feature|national-park
 vava-u-islands	Vava'u Islands	TON	ISLAND	https://mapcarta.com/20410138							archipelago
 velika-planina	Velika Planina	SVN	NATURAL_SITE	https://en.wikipedia.org/?curid=20555528							cultural-landscape
+venice-scuola-grande-di-san-rocco	Scuola Grande di San Rocco	ITA	LANDMARK	https://www.scuolagrandesanrocco.org/tintoretto/sala-capitolare/	Scuola Grande di San Rocco Venezia						art-museum
 venice-st-mark-s-basilica	Venice St Mark's Basilica	ITA	LANDMARK	https://whc.unesco.org/en/list/394/							basilica
 vernazza	Vernazza	ITA	LANDMARK	https://whc.unesco.org/en/list/826/							historic-quarter
 verona-arena	Verona Arena	ITA	LANDMARK	https://www.arena.it/en							ancient-rome|ancient-theatre
@@ -3206,6 +3218,7 @@ very-large-array	Very Large Array Visitor Center	USA	LANDMARK	https://public.nra
 vestrahorn	Vestrahorn	ISL	NATURAL_SITE	https://visitguide.is/place/vestrahorn-and-stokksnes							mountain-peak
 vesuvius	Mount Vesuvius	ITA	VOLCANO	catalogue:vesuvius							mountain-peak
 vianden-castle	Vianden Castle	LUX	LANDMARK	https://en.wikipedia.org/?curid=13607104							castle
+vicenza-teatro-olimpico	Vicenza Teatro Olimpico	ITA	LANDMARK	https://www.teatrolimpicovicenza.it/il-teatro/presentazione	Teatro Olimpico di Vicenza						performing-arts-venue
 victoria-falls	Victoria Falls	ZMB|ZWE	WATERFALL	catalogue:victoria-falls							waterfall
 victoria-peak	Victoria Peak	HKG	LANDMARK	https://en.wikipedia.org/?curid=267239							natural-viewpoint
 vienna-state-opera	Vienna State Opera	AUT	LANDMARK	https://www.wikidata.org/wiki/Q209937							opera-house
