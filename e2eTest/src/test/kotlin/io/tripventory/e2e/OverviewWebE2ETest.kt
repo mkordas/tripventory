@@ -91,14 +91,37 @@ class OverviewWebE2ETest : WebE2ESupport() {
         }
     }
 
+    private fun openRealEmptyRankingOverview() {
+        val summary = page.waitForResponse({ response ->
+            response.request().method() == "GET" &&
+                java.net.URI(response.url()).path == "/api/v1/dashboard/summary"
+        }) { page.navigate("$webBaseUrl/#/overview") }
+        assertTrue(summary.ok(), "Ranking requires the real reset account")
+        val body = com.google.gson.JsonParser.parseString(summary.text()).asJsonObject
+        for (field in listOf("totalFlights", "visitedPlaces", "visitedCountries", "totalRoadTrips", "activeRecordings")) {
+            assertEquals(0, body.get(field).asInt, "Ranking fixture must start with zero $field")
+        }
+        // A reset account may already be on the ordinary empty Overview.
+        // If a chooser appears, perform the real dismissal before scrolling.
+        dismissFirstAtlasIfShown()
+    }
+
+    // A delayed empty dashboard can replace the temporary stats after the first
+    // stable layout. Never send wheel events to the full-screen chooser.
+    private fun dismissLateRankingChooser(): Boolean {
+        if (page.locator("#first-atlas-entry, #first-atlas-skip").count() == 0) return false
+        dismissFirstAtlasForEmptyAccount()
+        return true
+    }
+
     private fun openRankedAirports(): Locator {
         installRankingFixture()
-        page.navigate("$webBaseUrl/#/overview")
-        dismissFirstAtlasForEmptyAccount()
+        openRealEmptyRankingOverview()
         val list = page.locator("#main-scroll-list")
         val toggle = page.locator("#unvisited-toggle")
         // Scroll the gutter until the lazy list composes the last section.
         page.waitForCondition {
+            if (dismissLateRankingChooser()) return@waitForCondition false
             if (toggle.count() > 0) return@waitForCondition true
             val viewport = list.boundingBox() ?: return@waitForCondition false
             page.mouse().move(viewport.x + 8.0, viewport.y + viewport.height / 2.0)
@@ -136,11 +159,11 @@ class OverviewWebE2ETest : WebE2ESupport() {
                     .setBody("""{"title":"Forbidden","status":403}"""))
             } else route.resume()
         }
-        page.navigate("$webBaseUrl/#/overview")
-        dismissFirstAtlasForEmptyAccount()
+        openRealEmptyRankingOverview()
         val list = page.locator("#main-scroll-list")
         val retry = page.locator("#unvisited-history-retry")
         page.waitForCondition {
+            if (dismissLateRankingChooser()) return@waitForCondition false
             if (retry.count() > 0) return@waitForCondition true
             val viewport = list.boundingBox() ?: return@waitForCondition false
             page.mouse().move(viewport.x + 8.0, viewport.y + viewport.height / 2.0)
@@ -508,10 +531,22 @@ class OverviewWebE2ETest : WebE2ESupport() {
         nav.waitFor()
         assertEquals(0, page.locator("#global-action-dock").count())
         capture.waitFor()
-        val listBox = checkNotNull(list.boundingBox())
-        val action = checkNotNull(capture.boundingBox())
-        val settings = checkNotNull(page.locator("#global-header #navigation-options").boundingBox())
-        val bar = checkNotNull(nav.boundingBox())
+        capture.requireStablePaintedBounds(verticalInset = 0.0, containerId = "global-header")
+        // Read all four rectangles on a single layout, never across banner reflows.
+        val rects = capture.evaluate(
+            """button => ['main-scroll-list', 'global-quick-capture', 'navigation-options', 'main-bottom-navigation']
+                .map(id => {
+                    const nodes = button.getRootNode().querySelectorAll('#' + id);
+                    if (nodes.length !== 1) throw Error('Expected one ' + id);
+                    const b = nodes[0].getBoundingClientRect();
+                    if (b.width <= 0 || b.height <= 0) throw Error('Empty bounds: ' + id);
+                    return [b.x, b.y, b.width, b.height];
+                })"""
+        ) as List<*>
+        val (listBox, action, settings, bar) = rects.map { row ->
+            val values = (row as List<*>).map { (it as Number).toDouble() }
+            PaintBounds(values[0], values[1], values[2], values[3])
+        }
         assertEquals(bar.y, listBox.y + listBox.height, 1.0, "No gap above compact navigation")
         assertTrue(action.x >= listBox.x + listBox.width * 0.65 && action.y < listBox.y + 80,
             "Quick Capture must be in the top right at ${action.x}, ${action.y}")
@@ -1141,7 +1176,9 @@ class OverviewWebE2ETest : WebE2ESupport() {
         )
         page.navigate("$webBaseUrl/#/overview")
         page.locator("#overview-stats").waitFor()
-        val warning = page.getByText("Offline copy not updated: device storage is full.")
+        val warning = page.locator("#error-banner-message").filter(Locator.FilterOptions().setHasText(
+            "Offline copy not updated: device storage is full. Free up space and retry."
+        ))
         val hidden = Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN)
         val exact = Page.GetByTextOptions().setExact(true)
         fun rejectedPuts() = (page.evaluate("window.rejectedOverviewPuts") as Number).toInt()
