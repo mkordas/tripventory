@@ -46,7 +46,9 @@ class EarthSightWebE2ETest : WebE2ESupport() {
 
     private fun openCaptureAndReturn(name: String, capture: () -> Unit) {
         val id = openSight(name)
-        expand.scrollComposeInMainList()
+        // This button loads late, above the map; measure only once it has pushed the map down.
+        page.locator("#entity-setup-live-sharing").waitFor()
+        expand.scrollComposeInMainList(minimumStableMillis = 350L)
         val map = page.locator("#entity-geometry-map")
         val before = checkNotNull(map.boundingBox())
         openViewer()
