@@ -1,11 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:1131": {
-      "owner": "dot-a1230-marginalia-test",
-      "expectedHead": "e14d468b0067549cc23251198bcae03b4209f936",
-      "baseHead": "4ba3b4bffd40ca2b0ac4deab1ec13a14aa7bc048",
-      "leaseUntil": "2026-12-28T11:38:34.203Z"
-    }
-  }
+  "leases": {}
 }
