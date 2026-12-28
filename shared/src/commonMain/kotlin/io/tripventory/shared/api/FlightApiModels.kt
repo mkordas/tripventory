@@ -151,6 +151,7 @@ data class DateOnlyFlightDto(
     val departureSpanEnd: String? = null,
     val actualDestinationIata: String? = null,
     val rowVersion: Long = 0,
+    val firstTimeCountries: List<String> = emptyList(),
 )
 
 /** Source of each actual value: PROVIDER, CSV_IMPORT or MANUAL_USER; null when no actual value is recorded. */

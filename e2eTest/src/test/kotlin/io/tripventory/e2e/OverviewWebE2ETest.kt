@@ -636,7 +636,16 @@ class OverviewWebE2ETest : WebE2ESupport() {
         assertEquals(200, shelf.statusCode(), shelf.body())
         val expectedIds = page.evaluate("raw => JSON.parse(raw).items.map(x => x.geoEntityId)", shelf.body()) as List<*>
         assertEquals(countryIds.toSet(), expectedIds.toSet(), shelf.body())
+        // Lay out the populated dashboard before measuring its wide and phone headers.
+        page.setViewportSize(1280, 900)
         page.navigate(webBaseUrl)
+        page.locator("#overview-stats").waitFor()
+        // The stats shell precedes the country progress used by the Worldmark.
+        // Resize only after the atlas renders all three actual seeded visits.
+        for (iso in listOf("NR", "TV", "KI")) {
+            page.locator("#overview-flag-$iso").waitFor()
+        }
+        page.setViewportSize(1440, 1000)
         page.getByText("Your travel in numbers").waitFor()
         page.locator("#overview-worldmark").waitFor()
         val sightsAction = page.locator("#home-sights-browse-all")
