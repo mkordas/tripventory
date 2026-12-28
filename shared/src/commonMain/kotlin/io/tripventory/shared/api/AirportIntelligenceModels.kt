@@ -44,8 +44,11 @@ data class AirportProfileDto(
     val enplanements: AirportEnplanementsDto? = null,
     /** TV-1215: optional runway strips; null on older responses. Corrupt rows are dropped, never fatal. */
     @Serializable(with = AirportRunwayListSerializer::class)
-    val runways: List<AirportRunwayDto>? = null
-)
+    val runways: List<AirportRunwayDto>? = null,
+    val flightBoardAvailable: Boolean = false
+) {
+    val hasFlightBoard: Boolean get() = flightBoardAvailable || flightBoard != null
+}
 
 @Serializable
 data class AirportEnplanementsDto(val boardings: Long, val year: Int, val sourceUrl: String? = null)

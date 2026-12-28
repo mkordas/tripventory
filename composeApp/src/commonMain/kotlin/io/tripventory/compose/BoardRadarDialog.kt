@@ -31,6 +31,7 @@ import io.tripventory.shared.flight.journey.LIVE_POSITION_FRESHNESS_SECONDS
 import io.tripventory.shared.flight.journey.PositionSource
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlin.time.Clock
 import kotlin.time.Instant
 
@@ -45,7 +46,7 @@ internal fun BoardRadarDto.positionSourceAt(now: Instant): PositionSource {
 @Composable
 internal fun BoardRadarDialog(
     airport: AirportDirectoryItemDto, flight: AirportBoardFlightDto, departures: Boolean,
-    api: AirportDirectoryApi?, dismiss: () -> Unit
+    api: AirportDirectoryApi?, expectedOwner: String? = null, canUseBoard: () -> Boolean = { true }, dismiss: () -> Unit
 ) {
     val strings = LocalUiStrings.current
     val type = MaterialTheme.typography
@@ -55,16 +56,29 @@ internal fun BoardRadarDialog(
     val to = if (departures) flight.otherAirportCode else home
     val route = "${from ?: "—"}  →  ${to ?: "—"}"
     val number = flight.flightNumber.uppercase().filterNot(Char::isWhitespace)
-    val canQuery = api != null && from?.length == 3 && to?.length == 3 && number.matches(Regex("[A-Z0-9]{2,9}"))
+    val canQuery = api != null && airport.lifecycleStatus == "ACTIVE" &&
+        from?.matches(Regex("[A-Z0-9]{3}")) == true && to?.matches(Regex("[A-Z0-9]{3}")) == true && number.matches(Regex("[A-Z0-9]{2,9}"))
+    val disconnected by OfflineMode.disconnected.collectAsState()
+    val requestGate = remember { ExplicitBoardRequestGate() }
+    val currentApi by rememberUpdatedState(api)
+    val currentAuthority by rememberUpdatedState(canUseBoard)
+    var open by remember { mutableStateOf(true) }
+    fun close() { open = false; dismiss() }
+    DisposableEffect(Unit) { onDispose { open = false } }
     var snapshot by remember { mutableStateOf(BoardRadarDto()) }
     var loading by remember { mutableStateOf(false) }
     var failed by remember { mutableStateOf(false) }
     var revision by remember { mutableStateOf(0) }
+    var automaticRevision by remember { mutableStateOf<Int?>(null) }
     var mode by remember { mutableStateOf(JourneyCameraMode.FIT_ROUTE) }
-    val foreground = rememberMotionAppLifecycle().current.inForeground
+    val lifecycle = rememberMotionAppLifecycle()
+    val foregroundFrame = lifecycle.current
+    val foreground = foregroundFrame.inForeground
     val data = snapshot
     val status = boardStatusKey(data.status ?: flight.status)
     val ended = status in setOf(Journey.PHASE_LANDED, Journey.PHASE_CANCELLED)
+    val diverted = status == Journey.PHASE_DIVERTED || data.diversion != null
+    val actualArrivalCode = data.arrivalCode(to, diverted)
     var now by remember { mutableStateOf(Clock.System.now()) }
     LaunchedEffect(foreground, data.observedAt) {
         while (foreground) {
@@ -73,15 +87,24 @@ internal fun BoardRadarDialog(
         }
     }
     val measured = data.positionSourceAt(now)
-    val source = if (measured == PositionSource.LIVE_OBSERVED && (ended || failed || api == null))
+    val source = if (measured == PositionSource.LIVE_OBSERVED && (ended || failed || api == null || disconnected || !foreground))
         PositionSource.LAST_KNOWN else measured
     val following = mode == JourneyCameraMode.FOLLOW_AIRCRAFT
-    LaunchedEffect(api, revision, foreground) {
+    LaunchedEffect(api, revision, foregroundFrame, disconnected) {
         loading = false
-        if (!canQuery || !foreground) return@LaunchedEffect
+        if (!requestGate.consume(revision, canQuery, lifecycle.canAdvance(foregroundFrame.pauseGeneration), OfflineMode.disconnected.value)) return@LaunchedEffect
+        val requestRevision = revision
+        val requestApi = requireNotNull(api)
+        val automatic = automaticRevision == requestRevision
+        fun current(): Boolean = open && revision == requestRevision && currentApi === requestApi &&
+            currentAuthority() && !OfflineMode.disconnected.value && lifecycle.canAdvance(foregroundFrame.pauseGeneration) &&
+            (!automatic || snapshot.allowsAutomatic(mode, failed, flight.status))
         loading = true
         try {
-            val result = api.boardRadar(from, to, number, flight.scheduledDepartureUtc)
+            val result = requestApi.boardRadarGuarded(requireNotNull(from), requireNotNull(to), number,
+                flight.scheduledDepartureUtc, automatic = automatic, expectedOwner = expectedOwner, current = ::current)
+            kotlinx.coroutines.currentCoroutineContext().ensureActive()
+            if (!current()) return@LaunchedEffect
             failed = result?.refreshedAt == null
             if (result != null && (!failed || snapshot.refreshedAt == null)) snapshot = result
         } catch (cancelled: CancellationException) {
@@ -92,21 +115,27 @@ internal fun BoardRadarDialog(
             loading = false
         }
     }
-    LaunchedEffect(following, revision, loading, foreground, api, data) {
-        if (following && foreground && canQuery && !loading && !ended && data.automaticRefresh && !failed) {
+    LaunchedEffect(following, revision, loading, foregroundFrame, disconnected, api, data) {
+        if (following && foreground && !disconnected && canQuery && !loading && !ended && data.automaticRefresh && !failed) {
+            val scheduledRevision = revision
             delay(60_000)
-            revision++
+            if (open && revision == scheduledRevision && currentApi === api && currentAuthority() &&
+                !loading && snapshot.allowsAutomatic(mode, failed, flight.status) &&
+                !OfflineMode.disconnected.value && lifecycle.canAdvance(foregroundFrame.pauseGeneration)) {
+                automaticRevision = revision + 1
+                revision++
+            }
         }
     }
     val focus = LocalFocusManager.current
-    Dialog(onDismissRequest = { focus.clearFocus(force = true); dismiss() }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+    Dialog(onDismissRequest = { focus.clearFocus(force = true); close() }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         val dialogFocus = LocalFocusManager.current
         Surface(Modifier.padding(12.dp).widthIn(max = 680.dp).fillMaxWidth().testTag("airport-board-radar"),
             shape = MaterialTheme.shapes.extraLarge, color = colors.surfaceContainer) {
             Column(Modifier.padding(16.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(flight.flightNumber, Modifier.weight(1f), style = type.titleLarge, fontWeight = FontWeight.Bold)
-                    IconButton(onClick = { dialogFocus.clearFocus(force = true); dismiss() }, modifier = Modifier.testTag("airport-radar-close")) {
+                    IconButton(onClick = { dialogFocus.clearFocus(force = true); close() }, modifier = Modifier.testTag("airport-radar-close")) {
                         Icon(Icons.Filled.Close, strings.text("common.dismiss"))
                     }
                 }
@@ -116,9 +145,9 @@ internal fun BoardRadarDialog(
                         style = type.bodyMedium, color = colors.onSurfaceVariant)
                     Text(route, style = type.headlineSmall, fontWeight = FontWeight.Bold, color = colors.primary)
                     flight.otherAirportName?.let { Text(it, style = type.bodyMedium) }
-                    data.diversion?.let { Text("${strings.text(Journey.PHASE_DIVERTED)} → $it", color = colors.error) }
+                    if (diverted) Text("${strings.text(Journey.PHASE_DIVERTED)} → ${actualArrivalCode ?: strings.text(UiTextAviation.AIRPORT_UNKNOWN)}", color = colors.error)
                     val dep = data.departureLocal ?: (if (departures) flight.estimatedTimeLocal ?: flight.scheduledTimeLocal else null) ?: flight.departureLocal
-                    val arr = data.arrivalLocal ?: if (data.diversion != null) null else
+                    val arr = if (diverted) data.arrivalLocal.takeIf { actualArrivalCode != null } else data.arrivalLocal ?:
                         (if (!departures) flight.estimatedTimeLocal ?: flight.scheduledTimeLocal else null) ?: flight.arrivalLocal
                     @Composable fun endpoint(code: String?, time: String?, gate: String?, local: Boolean) {
                         val line = listOfNotNull(
@@ -129,10 +158,10 @@ internal fun BoardRadarDialog(
                         if (line.isNotEmpty()) Text((listOfNotNull(code) + line).joinToString(" · "), style = type.bodyMedium)
                     }
                     endpoint(from, dep, data.departureGate, departures)
-                    endpoint(data.diversion ?: to, arr, data.arrivalGate, !departures && data.diversion == null)
+                    endpoint(actualArrivalCode, arr, data.arrivalGate.takeIf { actualArrivalCode != null }, !departures && !diverted)
                     if (loading) LinearProgressIndicator(Modifier.fillMaxWidth())
                     if (data.origin != null && data.destination != null || source != PositionSource.UNAVAILABLE) {
-                        BoardMap(data, source, mode, route) { mode = JourneyCameraMode.FREE_EXPLORE }
+                        BoardMap(data, source, mode, route, diverted) { mode = JourneyCameraMode.FREE_EXPLORE }
                     }
                     if (source != PositionSource.UNAVAILABLE) {
                         val live = source == PositionSource.LIVE_OBSERVED
@@ -157,13 +186,13 @@ internal fun BoardRadarDialog(
                             Text(strings.text(label))
                         }
                     }
-                    if (!loading && (failed || !canQuery)) Text(strings.text("flight_journey.offline_status"), style = type.bodySmall,
+                    if (!loading && (failed || !canQuery || disconnected)) Text(strings.text("flight_journey.offline_status"), style = type.bodySmall,
                         color = TripventorySemanticColors.warning)
                     data.refreshedAt?.let {
                         Text(strings.text(UiTextAviation.AIRPORT_SOURCE_NOTE, "AeroDataBox", strings.dateTime(it) + " UTC"),
                             style = type.labelSmall, color = colors.onSurfaceVariant)
                     }
-                    if (canQuery) OutlinedButton(onClick = { revision++ }, enabled = !loading,
+                    if (canQuery) OutlinedButton(onClick = { automaticRevision = null; revision++ }, enabled = !loading && foreground && !disconnected,
                         modifier = Modifier.fillMaxWidth().testTag("airport-radar-refresh")) {
                         Text(strings.text("motion.editorial.refresh"))
                     }
@@ -173,19 +202,33 @@ internal fun BoardRadarDialog(
     }
 }
 
+internal fun BoardRadarDto.mapDestination(diverted: Boolean) = destination.takeUnless { diverted && actualDestination == null }
+
+/** Only a verified physical arrival can carry the provider's diverted clock or gate. */
+internal fun BoardRadarDto.arrivalCode(planned: String?, diverted: Boolean): String? =
+    if (diverted) actualDestination?.iataCode else planned
+
+internal fun BoardRadarDto.allowsAutomatic(mode: JourneyCameraMode, failed: Boolean, fallbackStatus: String?): Boolean =
+    mode == JourneyCameraMode.FOLLOW_AIRCRAFT && !failed && automaticRefresh &&
+        boardStatusKey(status ?: fallbackStatus) !in setOf(Journey.PHASE_LANDED, Journey.PHASE_CANCELLED)
+
 @Composable
-private fun BoardMap(data: BoardRadarDto, source: PositionSource, mode: JourneyCameraMode, route: String, onGesture: () -> Unit) {
+private fun BoardMap(data: BoardRadarDto, source: PositionSource, mode: JourneyCameraMode, route: String, diverted: Boolean, onGesture: () -> Unit) {
     val camera = remember { MapCameraState(zoom = 2.5, preventRepeatedWorld = false) }
     val point = GeoCoordinate.fromNullable(data.latitude, data.longitude)?.takeUnless { source == PositionSource.UNAVAILABLE }
-    val bounds = remember(data.origin, data.destination, data.actualDestination, point) {
+    val destination = data.mapDestination(diverted)
+    val bounds = remember(data.origin, destination, data.actualDestination, point) {
         val start = data.origin?.let { GeoCoordinate.fromNullable(it.latitude, it.longitude) }
-        val end = data.destination?.let { GeoCoordinate.fromNullable(it.latitude, it.longitude) }
+        val end = (data.actualDestination ?: destination)?.let { GeoCoordinate.fromNullable(it.latitude, it.longitude) }
         val arc = if (start != null && end != null) FlightRouteGeometry.greatCircle(start, end, maxStepDegrees = 2.0)
             else listOfNotNull(start, end)
-        journeyBounds(arc, listOfNotNull(point, data.actualDestination?.let { GeoCoordinate.fromNullable(it.latitude, it.longitude) }))
+        val scheduled = destination?.let { GeoCoordinate.fromNullable(it.latitude, it.longitude) }
+        val plannedArc = if (data.actualDestination != null && start != null && scheduled != null)
+            FlightRouteGeometry.greatCircle(start, scheduled, maxStepDegrees = 2.0) else emptyList()
+        journeyBounds(arc + plannedArc, listOfNotNull(point, scheduled))
     }
     LiveFlightMapCanvas(
-        origin = data.origin, destination = data.destination.takeUnless { data.diversion != null && data.actualDestination == null },
+        origin = data.origin, destination = destination,
         actualDestination = data.actualDestination,
         aircraftPosition = point, aircraftHeading = data.heading, flownSegments = emptyList(),
         routeBounds = bounds, positionSource = source, camera = camera, cameraMode = mode,

@@ -38,7 +38,8 @@ class AeroDataBoxLiveFlightTrackingProvider(
             departureGate = text(item.path("departure"), "gate"), arrivalGate = text(item.path("arrival"), "gate"),
             aircraft = point.aircraftRegistration, diversion = point.actualDestinationIata,
             observedAt = point.observedAt?.toString(), latitude = point.latitude, longitude = point.longitude,
-            heading = point.headingDegrees, altitudeMeters = point.altitudeMeters, speedKmh = point.groundSpeedKmh,
+            heading = point.headingDegrees?.takeIf { it in 0.0..360.0 }, altitudeMeters = point.altitudeMeters,
+            speedKmh = point.groundSpeedKmh?.takeIf { it >= 0 },
             automaticRefresh = automaticRefresh
         )
     }

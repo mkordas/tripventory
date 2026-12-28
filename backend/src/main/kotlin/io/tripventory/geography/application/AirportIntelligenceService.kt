@@ -2,6 +2,7 @@ package io.tripventory.geography.application
 
 import io.tripventory.common.regionalFlagEmoji
 import io.tripventory.geography.api.AirportDirectoryItemResponse
+import io.tripventory.geography.api.AirportFlightBoardResponse
 import io.tripventory.geography.api.AirportCountryFlagResponse
 import io.tripventory.geography.api.AirportEnplanementsResponse
 import io.tripventory.geography.api.AirportProfileResponse
@@ -37,7 +38,9 @@ class AirportIntelligenceService(
             mapUrl = mapUrl,
             runways = runways.forAirport(airport.geoEntityId).takeIf { it.isNotEmpty() },
             weather = weather.current(airport),
-            flightBoard = runCatching { flightBoards.getIfAvailable()?.load(airport) }.getOrNull(),
+            // Profile/search/Connect reads must not spend a provider request. The drawer requests its own board.
+            flightBoard = null,
+            flightBoardAvailable = boardEligible(airport) && flightBoards.getIfAvailable() != null,
             enplanements = airport.annualEnplanements?.let { boardings ->
                 airport.enplanementsYear?.let { year ->
                     AirportEnplanementsResponse(boardings, year, airport.enplanementsSource?.takeIf {
@@ -52,6 +55,16 @@ class AirportIntelligenceService(
             }
         )
     }
+
+    fun board(identifier: String, airportId: UUID, languageTag: String): AirportFlightBoardResponse? {
+        val airport = airports.requireByIdentifier(identifier, languageTag)
+        if (airport.geoEntityId != airportId || !boardEligible(airport)) return null
+        return runCatching { flightBoards.getIfAvailable()?.load(airport) }.getOrNull()
+    }
+
+    private fun boardEligible(airport: Airport): Boolean =
+        airport.lifecycleStatus == "ACTIVE" && (airport.icaoCode != null || airport.iataCode != null) &&
+            airport.timeZoneId?.let { runCatching { java.time.ZoneId.of(it) }.isSuccess } == true
 
     fun directoryItem(airport: Airport): AirportDirectoryItemResponse = airport.toDirectoryItem()
 

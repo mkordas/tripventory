@@ -16,6 +16,7 @@ import java.time.ZoneOffset
 
 fun interface BoardRadarProvider {
     fun lookup(key: LiveFlightKey, date: LocalDate): BoardRadarDto?
+    val automaticRefreshAllowed: Boolean get() = false
 }
 
 @Service
@@ -23,7 +24,7 @@ class BoardRadarService(
     private val airports: AirportCatalogService,
     private val providers: ObjectProvider<BoardRadarProvider>
 ) {
-    fun lookup(origin: String, destination: String, number: String, departure: String?): BoardRadarDto {
+    fun lookup(origin: String, destination: String, number: String, departure: String?, automatic: Boolean = false): BoardRadarDto {
         require(number.matches(Regex("[A-Z0-9]{2,9}")))
         val from = airports.requireByIataCode(origin)
         val to = airports.requireByIataCode(destination)
@@ -32,24 +33,27 @@ class BoardRadarService(
         val now = Instant.now()
         // The FIDS window includes inbound flights that departed the previous day.
         val snapshot = if (schedule != null && zone != null && schedule >= now.minusSeconds(36 * 3600L) &&
-            schedule <= now.plusSeconds(12 * 3600L) && from.iataCode == origin && to.iataCode == destination
+            schedule <= now.plusSeconds(12 * 3600L) && from.iataCode == origin && to.iataCode == destination &&
+            from.lifecycleStatus == "ACTIVE" && to.lifecycleStatus == "ACTIVE"
         ) {
             val key = LiveFlightKey(number, schedule.atZone(ZoneOffset.UTC).toLocalDate(), origin, destination, schedule)
             try {
-                providers.getIfAvailable()?.lookup(key, schedule.atZone(zone).toLocalDate())
+                providers.getIfAvailable()?.takeIf { !automatic || it.automaticRefreshAllowed }
+                    ?.lookup(key, schedule.atZone(zone).toLocalDate())
             } catch (_: ServiceUnavailableException) {
                 null
             }
         } else null
-        val diverted = snapshot?.diversion?.takeIf { it.matches(Regex("[A-Z0-9]{3}")) }?.let {
+        val reportedDiversion = snapshot?.diversion?.takeIf { it.matches(Regex("[A-Z0-9]{3}")) }
+        val diverted = reportedDiversion?.let {
             try {
-                airports.requireByIataCode(it).endpoint()
+                airports.requireByIataCode(it).takeIf { airport -> airport.lifecycleStatus == "ACTIVE" && airport.iataCode == it }?.endpoint()
             } catch (_: NotFoundException) {
                 null
             }
         }
         return (snapshot ?: BoardRadarDto()).copy(
-            origin = from.endpoint(), destination = to.endpoint(), actualDestination = diverted
+            origin = from.endpoint(), destination = to.endpoint(), diversion = reportedDiversion, actualDestination = diverted
         )
     }
 

@@ -16,7 +16,7 @@ import kotlin.test.assertNull
 class BoardRadarServiceTest {
     private val catalog = AirportCatalogService(object : AirportCatalog {
         override fun findByIataCode(iataCode: String) = Airport(
-            UUID.randomUUID(), iataCode, null, iataCode, null, null, 50.0, 20.0, "ACTIVE",
+            UUID.randomUUID(), iataCode, null, iataCode, null, null, 50.0, 20.0, if (iataCode == "OLD") "CLOSED" else "ACTIVE",
             if (iataCode == "NRT") "Asia/Tokyo" else "Europe/Warsaw"
         )
         override fun search(query: String, limit: Int, languageTag: String) = emptyList<Airport>()
@@ -45,6 +45,20 @@ class BoardRadarServiceTest {
             assertEquals("NRT", fallback.origin?.iataCode)
             assertNull(fallback.refreshedAt)
         }
+        // A stale client requesting automatic refresh cannot bypass the server provider setting.
+        assertNull(service.lookup("NRT", "WAW", "LO9002", departure.toString(), automatic = true).refreshedAt)
+        assertNull(service.lookup("OLD", "WAW", "LO9002", departure.toString()).refreshedAt)
         assertEquals(1, calls)
+    }
+
+    @Test
+    fun `explicit diversion with no canonical actual airport never invents destination`() {
+        val beans = StaticListableBeanFactory()
+        beans.addBean("radar", BoardRadarProvider { _, _ -> BoardRadarDto(status = "DIVERTED", diversion = "???") })
+        val service = BoardRadarService(catalog, beans.getBeanProvider(BoardRadarProvider::class.java))
+        val result = service.lookup("NRT", "WAW", "LO9002", Instant.now().toString())
+        assertEquals("DIVERTED", result.status)
+        assertNull(result.diversion)
+        assertNull(result.actualDestination)
     }
 }

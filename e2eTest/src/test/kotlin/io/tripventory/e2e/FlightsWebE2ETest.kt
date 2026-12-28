@@ -2392,93 +2392,175 @@ class FlightsWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     fun `airport flight board opens switches to distinct arrivals and closes`() = withFailureArtifact {
+        exerciseAirportBoard(false,
+            { captureEvidence("airport-board-wide", stable = true) },
+            { captureEvidence("airport-board-radar-wide", stable = true) })
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    @Tag("touch")
+    fun `phone airport board and radar require explicit touch actions`() = withFailureArtifact {
+        exerciseAirportBoard(true,
+            { captureEvidence("airport-board-phone", stable = true) },
+            { captureEvidence("airport-board-radar-phone", stable = true) })
+    }
+
+    private fun exerciseAirportBoard(touch: Boolean, boardEvidence: () -> Unit, radarEvidence: () -> Unit) {
+        var airportId: String? = null
+        var boardRequests = 0
+        var radarRequests = 0
+        var historyWrites = 0
+        page.onRequest { request ->
+            val path = java.net.URI.create(request.url()).path
+            if (request.method() != "GET" && (path.startsWith("/api/v1/flights") ||
+                    path.startsWith("/api/v1/imports/flights"))) historyWrites++
+        }
         page.route("**/api/v1/airports/KRK") { route ->
-            // Keep the real airport response and replace only the live provider's board.
+            // The real profile contains capability only; no provider call or board payload until explicit entry.
             val response = route.fetch()
             assertTrue(response.ok(), "The seeded KRK profile must load")
             val profile = JsonParser.parseString(response.text()).asJsonObject
-            profile.add("flightBoard", JsonParser.parseString(
-                """{
-                    "sourceCode":"Demo","refreshedAt":"2025-03-12T08:00:00Z",
-                    "delayIndex":{"level":"HIGH","disruptedPercentage":50,"disruptedFlights":1,"totalFlights":2,"averageDelayMinutes":25,"methodology":"Provider copy"},
-                    "departures":[{"flightNumber":"LO9001","status":"Delayed","delayMinutes":25,"estimatedTimeLocal":"2025-03-12T09:25:00","direction":"DEPARTURE","otherAirportCode":"FRA","otherAirportName":"Frankfurt Airport","scheduledTimeLocal":"2025-03-12T09:00:00"}],
-                    "arrivals":[{"flightNumber":"LO9002","status":"Expected","direction":"ARRIVAL","otherAirportCode":"CDG","scheduledTimeLocal":"2025-03-12T10:00:00"}]
-                }""".trimIndent(),
-            ))
+            airportId = profile.getAsJsonObject("airport").get("geoEntityId").asString
+            assertTrue(!profile.has("flightBoard") || profile.get("flightBoard").isJsonNull)
+            profile.addProperty("flightBoardAvailable", true)
             route.fulfill(Route.FulfillOptions()
                 .setStatus(response.status())
                 .setHeaders(response.headers().filterKeys {
                     it.lowercase() !in setOf("content-length", "content-encoding", "transfer-encoding")
                 })
-                .setContentType("application/json")
-                .setBody(profile.toString()))
+                .setContentType("application/json").setBody(profile.toString()))
+        }
+        val day = java.time.LocalDate.now(java.time.ZoneOffset.UTC).toString()
+        page.route("**/api/v1/airports/KRK/board?**") { route ->
+            if (route.request().method() != "GET") return@route route.resume()
+            assertTrue(route.request().url().contains("airportId=${requireNotNull(airportId)}"))
+            boardRequests++
+            route.fulfill(Route.FulfillOptions().setStatus(200).setContentType("application/json")
+                .setHeaders(mapOf("Access-Control-Allow-Origin" to webBaseUrl, "Access-Control-Allow-Credentials" to "true")).setBody(
+                """{
+                    "sourceCode":"Sample board","refreshedAt":"${java.time.Instant.now()}",
+                    "delayIndex":{"level":"HIGH","disruptedPercentage":50,"disruptedFlights":1,"totalFlights":2,"averageDelayMinutes":25,"methodology":"Synthetic provider fixture"},
+                    "departures":[{"flightNumber":"LO9001","status":"Delayed","delayMinutes":25,"estimatedTimeLocal":"${day}T09:25:00","direction":"DEPARTURE","otherAirportCode":"FRA","otherAirportName":"Frankfurt Airport","scheduledTimeLocal":"${day}T09:00:00"}],
+                    "arrivals":[{"flightNumber":"LO9002","status":"Expected","direction":"ARRIVAL","otherAirportCode":"CDG","scheduledTimeLocal":"${day}T10:00:00"}]
+                }""".trimIndent(),
+            ))
+        }
+        page.route("**/api/v1/airports/board/radar?**") { route ->
+            if (route.request().method() != "GET") return@route route.resume()
+            radarRequests++
+            // No departure identity is provided by these synthetic rows: the real backend resolves
+            // the catalogue pair only and cannot call the paid provider. Add simulated telemetry
+            // solely to the outbound response to exercise the actual visual and refresh behavior.
+            assertTrue(!route.request().url().contains("departure="))
+            assertTrue(!route.request().url().contains("automatic=true"))
+            val response = route.fetch()
+            assertTrue(response.ok())
+            val radar = JsonParser.parseString(response.text()).asJsonObject
+            if (route.request().url().contains("number=LO9001")) {
+                radar.addProperty("status", "EnRoute")
+                radar.addProperty("refreshedAt", java.time.Instant.now().toString())
+                radar.addProperty("observedAt", java.time.Instant.now().minusSeconds(30).toString())
+                radar.addProperty("latitude", 50.0)
+                radar.addProperty("longitude", 12.0)
+                radar.addProperty("automaticRefresh", false)
+            }
+            route.fulfill(Route.FulfillOptions().setStatus(response.status())
+                .setHeaders(response.headers().filterKeys { it.lowercase() !in setOf("content-length", "content-encoding", "transfer-encoding") })
+                .setContentType("application/json").setBody(radar.toString()))
+        }
+        fun activate(locator: Locator) {
+            if (touch) locator.tapComposeInMainList(minimumStableMillis = 350L)
+            else locator.clickComposeInMainList(minimumStableMillis = 350L)
+        }
+        fun activateDialog(locator: Locator) {
+            if (touch) locator.tapCompose(bottomInset = 8.0, minimumStableMillis = 350L)
+            else locator.clickCompose(requireWholeBounds = true, minimumStableMillis = 350L)
         }
         page.navigate("$webBaseUrl/#/flights")
-        // The freshly loaded history can move Airport Tools while the Flights shell settles.
         page.locator("#flight-history-header").waitFor()
         assertThat(page.locator("#flight-history-total")).isVisible()
+        assertEquals(0, boardRequests)
+        assertEquals(0, radarRequests)
         page.openAirportTools()
         val search = page.locator("#airport-search")
         assertThat(search).isVisible()
         search.scrollComposeInMainList()
         page.fillCompose("Search airports", "EPKK")
-        page.locator("#airport-result-KRK").clickComposeInMainList()
+        activate(page.locator("#airport-result-KRK"))
 
         val board = page.locator("#airport-board-toggle")
         val row = page.locator("#airport-board-flight-0")
         val departure = row.filter(Locator.FilterOptions().setHasText("LO9001"))
         val arrival = row.filter(Locator.FilterOptions().setHasText("LO9002"))
-        val arrivals = page.getByText("Arrivals")
+        val arrivals = page.getByRole(com.microsoft.playwright.options.AriaRole.TAB, Page.GetByRoleOptions().setName("Arrivals"))
         revealBelow(board, frame = false)
         assertThat(board).isVisible()
         assertThat(arrivals).hasCount(0)
+        assertEquals(0, boardRequests, "Collapsed airport profile must never request the board")
+        assertEquals(0, radarRequests)
 
-        board.clickComposeInMainList()
+        activate(board)
         assertThat(departure).isVisible()
         assertThat(departure).containsText("Frankfurt Airport")
         assertThat(departure).containsText("FRA")
         assertThat(departure).containsText("+25 min")
         assertThat(arrival).hasCount(0)
+        assertEquals(1, boardRequests)
+        assertEquals(0, radarRequests)
         val info = page.locator("#airport-board-info")
         assertThat(page.locator("#airport-board-method")).hasCount(0)
-        info.clickComposeInMainList()
+        activate(info)
         assertThat(page.locator("#airport-board-method")).containsText("15 minutes")
-        info.clickComposeInMainList()
-        fun inspectFlight(origin: String, destination: String, number: String) {
+        activate(info)
+        fun inspectFlight(origin: String, destination: String, number: String, simulatedPosition: Boolean) {
             val result = page.waitForResponse({
                 it.request().method() == "GET" && it.url().contains("/api/v1/airports/board/radar?") &&
                     it.url().contains("origin=$origin") && it.url().contains("destination=$destination") &&
                     it.url().contains("number=$number")
-            }, { page.locator("#airport-board-flight-0").clickComposeInMainList() })
+            }, { activate(page.locator("#airport-board-flight-0")) })
             assertTrue(result.ok(), "Flight radar should resolve both airports")
-            assertThat(page.locator("#airport-board-radar")).isVisible()
+            val radar = page.locator("#airport-board-radar")
+            assertThat(radar).isVisible()
             assertThat(page.locator("#flight-journey-map")).isVisible()
-            page.locator("#airport-radar-close").clickCompose(requireWholeBounds = true)
-            assertThat(page.locator("#airport-board-radar")).hasCount(0)
+            if (simulatedPosition) {
+                val before = radarRequests
+                assertThat(radar).containsText("UTC")
+                radarEvidence()
+                val refresh = page.locator("#airport-radar-refresh")
+                page.waitForResponse({ it.request().method() == "GET" && it.url().contains("/api/v1/airports/board/radar?") },
+                    { activateDialog(refresh) })
+                assertEquals(before + 1, radarRequests, "Only the explicit refresh requests another observation")
+            }
+            activateDialog(page.locator("#airport-radar-close"))
+            assertThat(radar).hasCount(0)
         }
-        inspectFlight("KRK", "FRA", "LO9001")
-        arrivals.clickComposeInMainList()
+        inspectFlight("KRK", "FRA", "LO9001", simulatedPosition = true)
+        activate(arrivals)
+        assertThat(arrivals).hasAttribute("aria-selected", "true")
         assertThat(arrival).isVisible()
         assertThat(arrival).containsText("CDG")
         assertThat(departure).hasCount(0)
-        inspectFlight("CDG", "KRK", "LO9002")
-        if (evidenceRequested("airport-board-wide")) {
-            arrival.scrollComposeInMainList()
-            captureEvidence("airport-board-wide", stable = true)
+        assertEquals(1, boardRequests, "Switching tabs shares the single loaded board")
+        inspectFlight("CDG", "KRK", "LO9002", simulatedPosition = false)
+        arrival.scrollComposeInMainList(verticalInset = if (touch) 104.0 else 8.0)
+        page.waitForCondition {
+            val area = page.locator("#main-scroll-list").boundingBox() ?: return@waitForCondition false
+            val bounds = arrival.boundingBox() ?: return@waitForCondition false
+            val bottom = if (touch) page.locator("#navigation-flights").boundingBox()?.y
+                ?: return@waitForCondition false else requireNotNull(page.viewportSize()).height.toDouble()
+            bounds.height >= 48 && bounds.y >= area.y && bounds.y + bounds.height <= bottom - 8
         }
-        if (evidenceRequested("airport-board-phone")) {
-            val wide = requireNotNull(page.viewportSize())
-            page.setViewportSize(390, 844)
-            arrival.scrollComposeInMainList(verticalInset = 104.0)
-            page.locator("#airport-drawers").scrollComposeInMainList(verticalInset = 16.0)
-            captureEvidence("airport-board-phone", stable = true)
-            page.setViewportSize(wide.width, wide.height)
-        }
+        boardEvidence()
 
-        board.clickComposeInMainList()
+        activate(board)
         assertThat(board).isVisible()
         assertThat(arrivals).hasCount(0)
         assertThat(arrival).hasCount(0)
+        assertEquals(1, boardRequests)
+        assertEquals(3, radarRequests)
+        assertEquals(0, historyWrites, "Read-only radar must never create or change flight history")
     }
 
     @Test

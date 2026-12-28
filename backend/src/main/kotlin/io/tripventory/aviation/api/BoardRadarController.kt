@@ -15,7 +15,8 @@ class BoardRadarController(private val radar: BoardRadarService) {
         @RequestParam origin: String,
         @RequestParam destination: String,
         @RequestParam number: String,
-        @RequestParam(required = false) departure: String?
+        @RequestParam(required = false) departure: String?,
+        @RequestParam(defaultValue = "false") automatic: Boolean
     ): ResponseEntity<BoardRadarDto> = ResponseEntity.ok().cacheControl(CacheControl.noStore())
-        .body(radar.lookup(origin, destination, number, departure))
+        .body(radar.lookup(origin, destination, number, departure, automatic))
 }

@@ -11,14 +11,149 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
 import io.ktor.serialization.kotlinx.json.json
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
+import io.tripventory.compose.flight.journey.JourneyCameraMode
 import kotlinx.serialization.json.Json
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import kotlin.test.assertFalse
+import io.tripventory.shared.api.FlightJourneyAirportDto
 
 class KtorAirportDirectoryApiTest {
+    @Test
+    fun `board admission never replays on reconnect resume or same revision`() {
+        val gate = ExplicitBoardRequestGate()
+        assertTrue(gate.consume(0, true, true, false))
+        assertFalse(gate.consume(0, true, false, false))
+        assertFalse(gate.consume(0, true, true, false))
+        assertFalse(gate.consume(1, true, true, true))
+        assertFalse(gate.consume(1, true, true, false))
+        assertFalse(gate.consume(2, true, false, false))
+        assertFalse(gate.consume(2, true, true, false))
+        assertTrue(gate.consume(3, true, true, false))
+    }
+
+    @Test
+    fun `unknown diverted arrival drops planned map endpoint and malformed local times`() {
+        val endpoint = FlightJourneyAirportDto("WAW", "Warsaw", "Warsaw", 52.0, 21.0, "Europe/Warsaw")
+        val route = BoardRadarDto(destination = endpoint, status = "DIVERTED")
+        assertNull(route.mapDestination(true))
+        assertNull(route.copy(diversion = "ZZZ", arrivalLocal = "2026-12-05T09:00", arrivalGate = "A1").arrivalCode("WAW", true))
+        assertEquals("WAW", route.copy(actualDestination = endpoint).arrivalCode("OLD", true))
+        assertEquals("WAW", route.arrivalCode("WAW", false))
+        assertEquals(endpoint, route.mapDestination(false))
+        assertEquals(endpoint, route.copy(actualDestination = endpoint).mapDestination(true))
+        assertEquals("01:45", boardTime("2026-12-23 01:45+01:00"))
+        assertEquals("09:00", boardTime("2026-12-05T09:00:00"))
+        for (invalid in listOf("nonsense", "2026-02-31T12:00", "2026-12-05T25:00", "2026-12-05T10:00:99")) assertNull(boardTime(invalid))
+    }
+
+    @Test
+    fun `held token cannot send a retired board or radar and owner switch is fenced`() = runBlocking {
+        val originalOffline = OfflineMode.disconnected.value
+        OfflineMode.disconnected.value = false
+        try {
+            for (scenario in listOf("board-close", "radar-background", "radar-owner", "board-offline")) {
+                var requests = 0
+                var current = true
+                var owner = GoogleAccount("owner-a", null, null)
+                val entered = CompletableDeferred<Unit>()
+                val release = CompletableDeferred<Unit>()
+                val auth = object : GoogleAuthProvider {
+                    override suspend fun restoreSession() = owner
+                    override suspend fun signIn(languageTag: String) = owner
+                    override suspend fun signOut() = Unit
+                    override fun currentAccountOrNull() = owner
+                    override suspend fun accessTokenOrNull(): String {
+                        entered.complete(Unit)
+                        release.await()
+                        return "fixture-token"
+                    }
+                }
+                val client = testClient(MockEngine {
+                    requests++
+                    error("Retired board request must not reach HTTP")
+                })
+                try {
+                    val api = KtorAirportDirectoryApi(client, "https://api.example.test", accessTokens = auth)
+                    val response = async {
+                        runCatching {
+                            if (scenario.startsWith("board")) api.airportBoardGuarded("KRK", "krk-id", expectedOwner = "owner-a") { current }
+                            else api.boardRadarGuarded("KRK", "FRA", "LO9001", null, automatic = true, expectedOwner = "owner-a") { current }
+                        }
+                    }
+                    entered.await()
+                    when (scenario) {
+                        "radar-owner" -> owner = GoogleAccount("owner-b", null, null)
+                        "board-offline" -> OfflineMode.disconnected.value = true
+                        else -> current = false
+                    }
+                    release.complete(Unit)
+                    assertTrue(response.await().exceptionOrNull() is CancellationException, scenario)
+                    assertEquals(0, requests, scenario)
+                    if (scenario == "radar-owner") {
+                        // A retained old UI may call after the new subject is already installed.
+                        assertFailsWith<CancellationException> {
+                            api.airportBoardGuarded("KRK", "krk-id", expectedOwner = "owner-a") { true }
+                        }
+                        assertEquals(0, requests)
+                    }
+                } finally {
+                    OfflineMode.disconnected.value = false
+                    client.close()
+                }
+            }
+        } finally { OfflineMode.disconnected.value = originalOffline }
+    }
+
+    @Test
+    fun `automatic follow checks current mode provider flag and terminal state`() {
+        val current = BoardRadarDto(status = "EnRoute", automaticRefresh = true)
+        assertTrue(current.allowsAutomatic(JourneyCameraMode.FOLLOW_AIRCRAFT, false, null))
+        assertFalse(current.allowsAutomatic(JourneyCameraMode.FIT_ROUTE, false, null))
+        assertFalse(current.allowsAutomatic(JourneyCameraMode.FREE_EXPLORE, false, null))
+        assertFalse(current.allowsAutomatic(JourneyCameraMode.FOLLOW_AIRCRAFT, true, null))
+        assertFalse(current.copy(automaticRefresh = false).allowsAutomatic(JourneyCameraMode.FOLLOW_AIRCRAFT, false, null))
+        assertFalse(current.copy(status = "Landed").allowsAutomatic(JourneyCameraMode.FOLLOW_AIRCRAFT, false, null))
+    }
+
+    @Test
+    fun `explicit board uses exact airport identity and no-content is unavailable not empty`() = runBlocking {
+        var requests = 0
+        val client = testClient(MockEngine { request ->
+            requests++
+            assertEquals("/api/v1/airports/KRK/board", request.url.encodedPath)
+            assertEquals("krk-id", request.url.parameters["airportId"])
+            if (requests == 1) respond("", HttpStatusCode.NoContent)
+            else respond("""{"sourceCode":"Fixture","refreshedAt":"2026-12-05T10:00:00Z"}""",
+                headers = headersOf(HttpHeaders.ContentType, "application/json"))
+        })
+        try {
+            val api = KtorAirportDirectoryApi(client, "https://api.example.test")
+            assertNull(api.airportBoard("KRK", "krk-id"))
+            assertTrue(api.airportBoard("KRK", "krk-id")!!.departures.isEmpty())
+            assertEquals(2, requests)
+        } finally { client.close() }
+    }
+
+    @Test
+    fun `automatic radar request is explicit in the transport`() = runBlocking {
+        val client = testClient(MockEngine { request ->
+            assertEquals("true", request.url.parameters["automatic"])
+            respond("{}", headers = headersOf(HttpHeaders.ContentType, "application/json"))
+        })
+        try {
+            KtorAirportDirectoryApi(client, "https://api.example.test").boardRadar("BCN", "WAW", "LO9001",
+                "2026-12-22 22:00Z", automatic = true)
+        } finally { client.close() }
+    }
+
     @Test
     fun `board radar uses departure identity for an inbound overnight flight`() = runBlocking {
         val client = testClient(MockEngine { request ->

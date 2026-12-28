@@ -36,7 +36,8 @@ data class AirportProfileResponse(
     val flightBoard: AirportFlightBoardResponse?,
     val passengerStatistics: AirportPassengerStatisticsResponse? = null,
     val enplanements: AirportEnplanementsResponse? = null,
-    val runways: List<AirportRunwayResponse>? = null
+    val runways: List<AirportRunwayResponse>? = null,
+    val flightBoardAvailable: Boolean = false
 )
 
 data class AirportRunwayResponse(

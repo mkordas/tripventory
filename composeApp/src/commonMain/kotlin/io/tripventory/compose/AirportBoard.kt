@@ -26,6 +26,7 @@ import io.tripventory.compose.flight.journey.UiTextFlightJourney as Journey
 import io.tripventory.shared.api.AirportBoardFlightDto
 import io.tripventory.shared.api.AirportDelayIndexDto
 import io.tripventory.shared.api.AirportDirectoryItemDto
+import kotlinx.datetime.LocalDateTime
 
 @Composable
 internal fun DisruptionGauge(index: AirportDelayIndexDto) {
@@ -109,12 +110,29 @@ internal fun boardStatusKey(status: String?): String =
         else -> Journey.PHASE_UNKNOWN
     }
 
-internal fun boardTime(value: String?): String? = value?.takeIf { it.isNotBlank() }
-    ?.let { it.substringAfter('T', it.substringAfter(' ')).take(5) }
+private val BOARD_LOCAL_TIME = Regex("""^(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2})(?::([0-5]\d)(?:\.\d{1,9})?)?(?:Z|[+-]\d{2}:\d{2})?$""")
+
+internal fun boardTime(value: String?): String? {
+    val match = value?.let(BOARD_LOCAL_TIME::matchEntire) ?: return null
+    val date = match.groupValues[1]
+    val time = match.groupValues[2]
+    return runCatching { LocalDateTime.parse("$date${'T'}$time"); time }.getOrNull()
+}
+
+/** One request per deliberate revision, consumed even if unavailable or interrupted. */
+internal class ExplicitBoardRequestGate {
+    private var consumed = -1
+    fun consume(revision: Int, canQuery: Boolean, foreground: Boolean, disconnected: Boolean): Boolean {
+        if (revision <= consumed) return false
+        consumed = revision
+        return canQuery && foreground && !disconnected
+    }
+}
 
 @Composable
 internal fun AirportBoardRows(
-    flights: List<AirportBoardFlightDto>, airport: AirportDirectoryItemDto, api: AirportDirectoryApi?, departures: Boolean
+    flights: List<AirportBoardFlightDto>, airport: AirportDirectoryItemDto, api: AirportDirectoryApi?, departures: Boolean,
+    expectedOwner: String? = null, canUseBoard: () -> Boolean = { true },
 ) {
     val focus = LocalFocusManager.current
     var count by remember { mutableStateOf(30) }
@@ -139,7 +157,7 @@ internal fun AirportBoardRows(
                     else -> colors.onSurfaceVariant
                 }
                 if (index > 0) HorizontalDivider(color = colors.outlineVariant.copy(alpha = .45f))
-                Row(Modifier.fillMaxWidth().testTag("airport-board-flight-$index")
+                Row(Modifier.fillMaxWidth().testTag("airport-board-flight-$index").heightIn(min = 48.dp)
                     .clickable(role = Role.Button) { focus.clearFocus(force = true); selected = flight }
                     .padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                     val time: @Composable () -> Unit = {
@@ -193,6 +211,6 @@ internal fun AirportBoardRows(
         }
     }
     selected?.let { flight ->
-        BoardRadarDialog(airport, flight, departures, api) { selected = null }
+        BoardRadarDialog(airport, flight, departures, api, expectedOwner = expectedOwner, canUseBoard = { selected == flight && canUseBoard() }) { selected = null }
     }
 }
