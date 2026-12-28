@@ -2,10 +2,28 @@ package io.tripventory.exchange
 
 import io.tripventory.shared.api.*
 import org.junit.jupiter.api.Test
+import io.tripventory.geography.application.IataHolding
+import java.time.LocalDate
+import java.util.UUID
 import java.util.Base64
 import kotlin.test.*
 
 class ExchangeCodecTest {
+    @Test fun datedLegRequiresContinuousAirportIdentity() {
+        val id = UUID.randomUUID()
+        val start = LocalDate.of(2021, 1, 1)
+        val end = LocalDate.of(2021, 12, 31)
+        val first = IataHolding(id, "ABC", "TEST", "Sample", start, start.plusMonths(6).minusDays(1), "TEST")
+        val second = first.copy(validFrom = start.plusMonths(6), validTo = null)
+        assertTrue(coversTvxLeg(emptyList(), id, start, end))
+        assertTrue(coversTvxLeg(listOf(first), id, start, requireNotNull(first.validTo)))
+        assertTrue(coversTvxLeg(listOf(first, second), id, start, end))
+        assertFalse(coversTvxLeg(listOf(first), id, start.minusDays(1), start.minusDays(1)))
+        assertFalse(coversTvxLeg(listOf(first), id, start, end))
+        assertFalse(coversTvxLeg(listOf(first, second.copy(validFrom = start.plusMonths(6).plusDays(1))), id, start, end))
+        assertFalse(coversTvxLeg(listOf(first, second.copy(airportId = UUID.randomUUID())), id, start, end))
+    }
+
     private val italy = requireNotNull(javaClass.getResource("/exchange/italy.tvx.json")).readText()
     private fun read(name: String, data: String) = readExchange(name,data.toByteArray())
     private fun roundTrip(format: String, trips: List<StoryJourneyDraftDto>): List<StoryJourneyDraftDto> {

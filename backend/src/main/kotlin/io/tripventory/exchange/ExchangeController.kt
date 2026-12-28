@@ -5,6 +5,7 @@ import io.tripventory.common.ApiErrorMessages
 import io.tripventory.common.NotFoundException
 import io.tripventory.geography.application.AirportCodeLineage
 import io.tripventory.geography.application.HistoricalAirportResolver
+import io.tripventory.geography.application.IataHolding
 import io.tripventory.identity.CurrentUserProvider
 import io.tripventory.roadtrips.infrastructure.jdbc.JdbcGpxCityCandidateRepository
 import io.tripventory.shared.api.*
@@ -26,6 +27,24 @@ import java.time.LocalDate
 import java.time.YearMonth
 import java.util.Base64
 import java.util.UUID
+
+/** TVX legs require a single physical airport throughout the inclusive span.
+ * Flight entry separately permits a catalogue fallback before the first known assignment. */
+internal fun coversTvxLeg(
+    holdings: List<IataHolding>, airportId: UUID, start: LocalDate, end: LocalDate,
+): Boolean {
+    if (end < start) return false
+    if (holdings.isEmpty()) return true
+    var next = start
+    for (row in holdings) {
+        if ((row.validTo ?: LocalDate.MAX) < start || (row.validFrom ?: LocalDate.MIN) > end) continue
+        if (row.airportId != airportId || !row.covers(next)) return false
+        val last = row.validTo ?: LocalDate.MAX
+        if (last >= end) return true
+        next = last.plusDays(1)
+    }
+    return false
+}
 
 internal fun isPortableCountrySideCode(code: String): Boolean =
     code.matches(Regex("(?:[A-Z]{2,3}|MAP:[A-Z0-9_-]{1,80})"))
@@ -262,6 +281,14 @@ class ExchangeController(
             require(!end.isBefore(start))
             requireNotNull(resolveAirportEndpoint(ref.iata, start to end, "Leg").first) {
                 "Ambiguous airport on the recorded dates"
+            }.also { resolved ->
+                val airportId = UUID.fromString(resolved)
+                require(coversTvxLeg(airportLineage.holdings(ref.iata), airportId, start, end)) {
+                    "Airport code is not assigned throughout the recorded dates"
+                }
+                require(airportLineage.closure(airportId)?.closedOn?.isBefore(end) != true) {
+                    "Airport closed before the end of the recorded dates"
+                }
             }
         } else ref.id
         fun matches(point: StoryCandidatePlaceDto): Boolean =
