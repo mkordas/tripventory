@@ -46,7 +46,9 @@ class WorldmarkWebE2ETest : WebE2ESupport() {
         val sights = seedSights(12).map { it.asJsonObject }.sortedBy { it["name"].asString.lowercase() }
         page.setViewportSize(390, 844)
         page.navigate("$webBaseUrl/#/overview")
-        page.locator("#overview-worldmark").clickCompose()
+        assertThat(page.locator("#overview-stats")).isVisible()
+        assertThat(page.getByText("Offline copy not updated. Retry to save a fresh copy.")).hasCount(0)
+        page.locator("#overview-worldmark").clickPaintedControl("main-scroll-list")
         val header = page.locator("#worldmark-ring-PLACES")
         header.clickCompose()
         val third = member("PLACES-2", sights[2]["name"].asString)

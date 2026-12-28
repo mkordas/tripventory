@@ -103,7 +103,7 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
         page.navigate(webBaseUrl)
         page.locator("#navigation-road_trips").clickCompose()
         page.locator("#road-trip-city-search").waitFor()
-        page.selectDate("road-trip-dates", "2025-03-08")
+        page.selectDate("road-trip-dates", "2025-03-08", openFromMainList = true)
         var tripId: String? = null
         val expected = mutableListOf<Pair<String, String>>()
         for ((city, justTown) in listOf("Siena" to false, "Assisi" to true)) {
@@ -363,7 +363,7 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
         page.navigate(webBaseUrl)
         page.locator("#navigation-road_trips").clickCompose()
         page.locator("#road-trip-city-search").waitFor()
-        page.selectDate("road-trip-dates", "2025-03-08")
+        page.selectDate("road-trip-dates", "2025-03-08", openFromMainList = true)
         page.fillCompose("Find a place", "Paris")
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("+ Paris · France")).clickComposeAndDismiss()
@@ -510,7 +510,8 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
         page.waitForCondition { page.url().endsWith("#/trips") }
         val editor = page.locator("#road-trip-editor")
         editor.waitFor()
-        editor.clickComposeInMainList()
+        assertThat(page.getByText("Kopia offline nie została zaktualizowana")).hasCount(0)
+        editor.clickPaintedControl("main-scroll-list")
         page.locator("#road-trip-city-search").waitFor()
         page.selectDate("road-trip-dates", "2026-07-01", until = "2026-07-04", closesOnEndSelection = true)
         val cities = listOf(

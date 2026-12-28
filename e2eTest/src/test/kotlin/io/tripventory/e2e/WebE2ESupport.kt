@@ -992,15 +992,32 @@ abstract class WebE2ESupport {
         return if (remaining > 0.0) minOf(capMillis, remaining).coerceAtLeast(1.0) else null
     }
 
-    private fun Locator.paintBounds(deadline: Long): com.microsoft.playwright.options.BoundingBox? {
-        // A busy Wasm frame can take several seconds. Avoid queuing stale 500 ms
-        // bounding-box requests while preserving the single end-to-end deadline.
-        val timeout = remainingPaintRpcMillis(deadline, 3000.0) ?: return null
-        return try { boundingBox(Locator.BoundingBoxOptions().setTimeout(timeout)) }
-        catch (_: com.microsoft.playwright.TimeoutError) { null }
+    protected data class PaintBounds(val x: Double, val y: Double, val width: Double, val height: Double)
+
+    // One browser snapshot avoids four independent element-handle lookups per frame.
+    // Locator unions preserve Playwright's traversal of Compose's open shadow roots.
+    private fun Locator.paintBounds(containerId: String, deadline: Long): Pair<PaintBounds, PaintBounds>? {
+        if (System.nanoTime() >= deadline) return null
+        val raw = evaluateAll(
+            """(nodes, containerId) => {
+                if (nodes.length !== 2 || nodes.some(n => !n.id || !n.isConnected || !n.getClientRects().length ||
+                    getComputedStyle(n).visibility !== 'visible')) return [];
+                const containers = nodes.filter(n => n.id === containerId);
+                if (containers.length !== 1) return [];
+                const rect = n => {
+                    const b = n.getBoundingClientRect();
+                    return [b.x, b.y, b.width, b.height];
+                };
+                return [...rect(nodes.find(n => n.id !== containerId)), ...rect(containers[0])];
+            }""", containerId,
+        ) as? List<*> ?: return null
+        if (raw.size != 8 || System.nanoTime() >= deadline) return null
+        val values = raw.map { (it as? Number)?.toDouble()?.takeIf { it.isFinite() } ?: return null }
+        fun bounds(i: Int) = PaintBounds(values[i], values[i + 1], values[i + 2], values[i + 3])
+        return bounds(0) to bounds(4)
     }
 
-    private fun Page.paintFrame(deadline: Long, clip: com.microsoft.playwright.options.BoundingBox? = null): ByteArray? {
+    private fun Page.paintFrame(deadline: Long, clip: PaintBounds? = null): ByteArray? {
         // GPU screenshot encoding can take longer than a geometry RPC, but must
         // never outlive the one end-to-end admission deadline.
         val timeout = remainingPaintRpcMillis(deadline, 2500.0) ?: return null
@@ -1016,9 +1033,9 @@ abstract class WebE2ESupport {
      * identical painted target frames over at least 350 ms, and re-read the complete geometry
      * after each capture. This runs even when no screenshot publication was requested.
      */
-    protected fun Locator.clickPaintedControl(container: Locator) {
-        val box = requireStablePaintedBounds(verticalInset = 0.0, container = container)
+    protected fun Locator.clickPaintedControl(containerId: String) {
         check(isEnabled()) { "Compose target is disabled: $this" }
+        val box = requireStablePaintedBounds(verticalInset = 0.0, containerId = containerId)
         page().mouse().click(box.x + box.width / 2.0, box.y + box.height / 2.0)
     }
 
@@ -1027,26 +1044,32 @@ abstract class WebE2ESupport {
         verticalInset: Double = 8.0,
         minimumTargetHeight: Double = 0.0,
         minimumColors: Int = 8,
-        container: Locator = page().locator("#main-scroll-list"),
-    ): com.microsoft.playwright.options.BoundingBox {
+        containerId: String = "main-scroll-list",
+    ): PaintBounds {
         val deadline = System.nanoTime() + Duration.ofSeconds(30).toNanos()
+        // The storage receipt banner appears asynchronously and shifts the content by
+        // a full row. An extra match invalidates the entire sample until it clears.
+        val transientNotice = page().getByText(java.util.regex.Pattern.compile(
+            "Offline copy not updated|Kopia offline nie została zaktualizowana"))
+        val pair = this.or(page().locator("#$containerId")).or(transientNotice)
         var previousFrame: ByteArray? = null
-        var previousTarget: com.microsoft.playwright.options.BoundingBox? = null
-        var previousList: com.microsoft.playwright.options.BoundingBox? = null
-        var result: com.microsoft.playwright.options.BoundingBox? = null
+        var previousTarget: PaintBounds? = null
+        var previousList: PaintBounds? = null
+        var result: PaintBounds? = null
         var equalFrames = 0
         var stableSince = 0L
-        fun same(a: com.microsoft.playwright.options.BoundingBox?, b: com.microsoft.playwright.options.BoundingBox) =
+        fun same(a: PaintBounds?, b: PaintBounds) =
             a != null && kotlin.math.abs(a.x - b.x) < 1.0 && kotlin.math.abs(a.y - b.y) < 1.0 &&
                 kotlin.math.abs(a.width - b.width) < 1.0 && kotlin.math.abs(a.height - b.height) < 1.0
         fun reset() {
             previousFrame = null; previousTarget = null; previousList = null; equalFrames = 0
         }
         page().waitForCondition({
-            val target = paintBounds(deadline)
-            val pane = container.paintBounds(deadline)
+            val (target, pane) = pair.paintBounds(containerId, deadline) ?: run {
+                reset(); return@waitForCondition false
+            }
             val viewport = checkNotNull(page().viewportSize())
-            if (target == null || pane == null || target.width <= 0.0 || target.height <= 0.0 ||
+            if (target.width <= 0.0 || target.height <= 0.0 ||
                 target.height < minimumTargetHeight || target.x < maxOf(0.0, pane.x) ||
                 target.x + target.width > minOf(viewport.width.toDouble(), pane.x + pane.width) ||
                 target.y < maxOf(0.0, pane.y + verticalInset) ||
@@ -1055,9 +1078,10 @@ abstract class WebE2ESupport {
                 reset(); return@waitForCondition false
             }
             val frame = page().paintFrame(deadline, target)
-            val currentTarget = paintBounds(deadline)
-            val currentList = container.paintBounds(deadline)
-            if (frame == null || currentTarget == null || currentList == null || !same(target, currentTarget) || !same(pane, currentList)) {
+            val (currentTarget, currentList) = pair.paintBounds(containerId, deadline) ?: run {
+                reset(); return@waitForCondition false
+            }
+            if (frame == null || !same(target, currentTarget) || !same(pane, currentList)) {
                 reset(); return@waitForCondition false
             }
             val matches = same(previousTarget, target) && same(previousList, pane) && previousFrame?.contentEquals(frame) == true
