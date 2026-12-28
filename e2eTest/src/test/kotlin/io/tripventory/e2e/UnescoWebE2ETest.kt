@@ -738,6 +738,10 @@ class UnescoWebE2ETest : WebE2ESupport() {
         page.setViewportSize(1440, 1000)
         page.navigate("$webBaseUrl/#/explore/map")
         page.locator("#explore-place-list [id^='explore-result-']").first().waitFor()
+        // An offline failure resizes the map and changes its geographic bounds.
+        // Require the loaded counter and an unobstructed toolbar before measuring either.
+        assertThat(page.locator("#explore-counter-complete")).isVisible()
+        assertThat(page.getByText("Offline copy not updated. Retry to save a fresh copy.")).hasCount(0)
         val filters = page.locator("#explore-filter-toggle")
         // The desktop toolbar starts above the map. Wait for the whole button
         // to settle in the browser without scrolling the newly mounted results.
@@ -783,13 +787,12 @@ class UnescoWebE2ETest : WebE2ESupport() {
         page.setViewportSize(1440, 1000)
         page.navigate("$webBaseUrl/#/explore/map")
         page.locator("#explore-place-list [id^='explore-result-']").first().waitFor()
-        val counter = page.locator("#explore-counter-line")
-        // Visited state alone is not authoritative: supplemental editorial places may still arrive.
-        // Wait for the actual rendered count with both catalogue sources and personal state ready.
-        // The count and ordered IDs below must remain equal across both real layer toggles.
+        // An offline failure resizes the map and changes its geographic bounds.
+        // Require the loaded counter and an unobstructed toolbar before measuring either.
         assertThat(page.locator("#explore-counter-complete")).isVisible()
+        assertThat(page.getByText("Offline copy not updated. Retry to save a fresh copy.")).hasCount(0)
+        val counter = page.locator("#explore-counter-line")
         assertThat(counter).containsText("Visited ")
-        val before = counter.textContent()
         // A virtualized LazyColumn may mount a different number of prefetch rows.
         // Check a fixed visible prefix with the actual Compose accessibility root;
         // document.getElementById cannot find semantics inside its shadow root.
@@ -831,6 +834,7 @@ class UnescoWebE2ETest : WebE2ESupport() {
             return snapshot
         }
         val rowsBefore = settledDesktopResultIdentities()
+        val before = counter.textContent()
         assertEquals(3, rowsBefore.size)
         assertEquals(rowsBefore.size, rowsBefore.toSet().size)
         val pins = page.locator("[id^='explore-map-node-'], [id^='explore-map-art-'], [id^='explore-map-cluster-art-'], [id^='explore-map-overlap-art-']")
