@@ -15,6 +15,15 @@ import org.junit.jupiter.api.Assertions.assertTrue
 /** After-only evidence from the real Compose UI and seeded PostGIS catalogue. No personal account data. */
 class UnescoWebE2ETest : WebE2ESupport() {
 
+    private fun awaitOfflineReceipt() {
+        // The ordinary IndexedDB write may settle during its 15 s late receipt.
+        // Never dismiss the notice or proceed with an unconfirmed offline copy.
+        val warning = page.getByText("Offline copy not updated. Retry to save a fresh copy.")
+        warning.waitFor(Locator.WaitForOptions().setState(
+            com.microsoft.playwright.options.WaitForSelectorState.HIDDEN).setTimeout(15_000.0))
+        assertThat(warning).hasCount(0)
+    }
+
     @Test
     @Tag("smoke")
     fun `Dream Map distinguishes saved and fulfilled places on desktop and phone`() = withFailureArtifact {
@@ -663,7 +672,7 @@ class UnescoWebE2ETest : WebE2ESupport() {
         mixed.waitFor()
         mixed.scrollComposeIntoView()
         captureEvidence("unesco-collection-desktop")
-        mixed.clickComposeInMainList()
+        mixed.clickComposeInMainList(minimumStableMillis = 350L)
         page.locator("#unesco-filter-mixed[aria-selected=true]").waitFor()
         page.locator("#unesco-browse-explore").clickComposeInMainList()
         page.waitForCondition { page.url().endsWith("#/explore") }
@@ -741,7 +750,7 @@ class UnescoWebE2ETest : WebE2ESupport() {
         // An offline failure resizes the map and changes its geographic bounds.
         // Require the loaded counter and an unobstructed toolbar before measuring either.
         assertThat(page.locator("#explore-counter-complete")).isVisible()
-        assertThat(page.getByText("Offline copy not updated. Retry to save a fresh copy.")).hasCount(0)
+        awaitOfflineReceipt()
         val filters = page.locator("#explore-filter-toggle")
         // The desktop toolbar starts above the map. Wait for the whole button
         // to settle in the browser without scrolling the newly mounted results.
@@ -790,7 +799,7 @@ class UnescoWebE2ETest : WebE2ESupport() {
         // An offline failure resizes the map and changes its geographic bounds.
         // Require the loaded counter and an unobstructed toolbar before measuring either.
         assertThat(page.locator("#explore-counter-complete")).isVisible()
-        assertThat(page.getByText("Offline copy not updated. Retry to save a fresh copy.")).hasCount(0)
+        awaitOfflineReceipt()
         val counter = page.locator("#explore-counter-line")
         assertThat(counter).containsText("Visited ")
         // A virtualized LazyColumn may mount a different number of prefetch rows.
@@ -1094,7 +1103,7 @@ class UnescoWebE2ETest : WebE2ESupport() {
             page.waitForCondition { held.isNotEmpty() }
             val surprise = page.locator("#explore-lens-surprise")
             assertThat(surprise).isDisabled()
-            page.locator("#explore-lens-around").clickComposeInMainList()
+            page.clickVisibleExploreTool("explore-lens-around")
             assertThat(page.locator("#explore-around-source")).hasText("Using your current location once")
             val nearbyRows = page.locator("#explore-around-results [id^='explore-around-place-']")
             val nearby = nearbyRows.filter(Locator.FilterOptions().setHasText("Taj Mahal"))
