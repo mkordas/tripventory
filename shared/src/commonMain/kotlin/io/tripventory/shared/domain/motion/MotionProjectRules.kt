@@ -81,8 +81,8 @@ object MotionProjectRules {
         ) {
             if (purpose != MotionPurpose.PERSONAL_PRIVATE) {
                 err("$.purpose", MotionErrorCode.INVALID_CONTEXT, "personal projects only")
-            } else if (context.kind != StoryContextKind.LIFETIME && context.kind != StoryContextKind.YEAR) {
-                err("$.context.kind", MotionErrorCode.INVALID_CONTEXT, "LIFETIME or YEAR required")
+            } else if (!context.kind.personal) {
+                err("$.context.kind", MotionErrorCode.INVALID_CONTEXT, "personal story context required")
             }
             if (snapshot == null) return
             if (locale != snapshot.locale) err("$.locale", MotionErrorCode.INVALID_CONTEXT, "approved facts use another locale")

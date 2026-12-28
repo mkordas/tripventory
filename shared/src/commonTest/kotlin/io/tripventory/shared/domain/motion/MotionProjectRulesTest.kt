@@ -110,9 +110,10 @@ class MotionProjectRulesTest {
         fun changed(change: (MotionComposition) -> MotionComposition) = codes(composition(text, change))
         assertEquals("$.locale" to MotionErrorCode.INVALID_CONTEXT, changed { it.copy(locale = "pl") }.single())
         assertEquals("$.privacy" to MotionErrorCode.PRIVACY_VIOLATION, changed { it.copy(privacy = MotionPrivacyPolicy(MotionPrivacyPreset.PRIVATE_PREVIEW)) }.single())
+        valid(composition(text) { it.copy(context = StoryContext(StoryContextKind.TROPHY, ref = "gold")) })
         assertEquals(
             "$.context.kind" to MotionErrorCode.INVALID_CONTEXT,
-            changed { it.copy(context = StoryContext(StoryContextKind.TROPHY, ref = "gold")) }.single(),
+            changed { it.copy(context = StoryContext(StoryContextKind.EDITORIAL_TOPIC, ref = "topic")) }.single(),
         )
         val editorial = changed {
             it.copy(purpose = MotionPurpose.EDITORIAL_PUBLIC, context = StoryContext(StoryContextKind.EDITORIAL_TOPIC, ref = "topic"))
