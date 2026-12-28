@@ -2,6 +2,7 @@ package io.tripventory.e2e
 
 import com.google.gson.JsonArray
 import com.google.gson.JsonObject
+import com.google.gson.JsonParser
 import com.microsoft.playwright.Page
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -115,8 +116,16 @@ class OverviewAtlasZoomWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     fun `desktop country card reveals verified facts and opens the same country profile`() = withFailureArtifact {
-        page.navigate("$webBaseUrl/#/overview")
-        dismissFirstAtlasForEmptyAccount()
+        // Country-card navigation does not require an empty first-run account.
+        seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
+        val summary = page.waitForResponse({ response ->
+            response.request().method() == "GET" && response.url().substringBefore('?').endsWith("/api/v1/dashboard/summary")
+        }) {
+            page.navigate("$webBaseUrl/#/overview")
+        }
+        check(summary.ok()) { "Expected the real populated dashboard before opening the atlas country card" }
+        check(JsonParser.parseString(summary.text()).asJsonObject.get("totalFlights").asInt == 1)
+        page.locator("#overview-worldmark").waitFor()
         val atlas = page.locator("#country-map-canvas")
         val panel = page.locator("#atlas-country")
         atlas.scrollComposeIntoView(bottomInset = 20.0)

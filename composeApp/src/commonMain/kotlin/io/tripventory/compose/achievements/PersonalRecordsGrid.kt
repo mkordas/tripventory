@@ -81,6 +81,8 @@ import io.tripventory.shared.domain.records.RecordTrip
 import io.tripventory.shared.offline.OfflineOutbox
 import io.tripventory.shared.offline.OfflineReadCache
 import io.tripventory.shared.offline.PrivateReadRevocations
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.serialization.KSerializer
@@ -110,10 +112,12 @@ internal fun PersonalRecordsCard(
     val disconnected by OfflineMode.disconnected.collectAsState()
     val observedDenials by readCache.privateReadDenials.collectAsState()
     val observedRevocations by readCache.privateReadRevocations.collectAsState()
+    val timelineFrame = privateHistoryFrame(readCache, listOf(OfflineReadCache.KEY_VISIT_TIMELINE))
     var projection by remember(readCache) { mutableStateOf<PersonalRecordProjection?>(null) }
     var loadedOnce by remember(readCache) { mutableStateOf(false) }
     var refreshComplete by remember(readCache) { mutableStateOf(false) }
-    LaunchedEffect(catalogue, readCache, outbox, aircraftTypeApi, travelDataApi, roadTripApi, refreshKey, disconnected) {
+    LaunchedEffect(catalogue, readCache, outbox, aircraftTypeApi, travelDataApi, roadTripApi, refreshKey,
+        disconnected, timelineFrame.key, timelineFrame.denied) {
         refreshComplete = false
         val initial = readCache.privateReadRevocations.value
         val freshScopes = mutableMapOf<String, PrivateReadRevocations>()
@@ -260,8 +264,16 @@ internal suspend fun <T : Any> readRecordPrivateSource(
     currentCoroutineContext().ensureActive()
     if (cache.privateReadRevocations.value.accountEpoch != expectedAccountEpoch) return RecordSourceRead(null)
     if (OfflineMode.disconnected.value) return RecordSourceRead(fallback.takeUnless { cache.privateReadDenied(key) })
+    if (key == OfflineReadCache.KEY_VISIT_TIMELINE && cache.privateReadDenied(key)) return RecordSourceRead(null)
     val attempt = cache.beginPrivateRead(key)
     val result = cancellableRunCatching { fetch() }
+    if (key == OfflineReadCache.KEY_VISIT_TIMELINE && isAuthoritativeDenial(result.exceptionOrNull())) {
+        withContext(NonCancellable) {
+            if (cache.privateReadRevocations.value.accountEpoch == expectedAccountEpoch && cache.currentPrivateRead(key, attempt))
+                cache.resolvePrivateRead(key, attempt, false, listOf(key, OfflineReadCache.KEY_VISITS))
+        }
+        return RecordSourceRead(null)
+    }
     currentCoroutineContext().ensureActive()
     if (!cache.currentPrivateRead(key, attempt) || cache.privateReadRevocations.value.accountEpoch != expectedAccountEpoch) return RecordSourceRead(null)
     val fresh = result.getOrNull()

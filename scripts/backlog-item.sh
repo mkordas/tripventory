@@ -388,7 +388,7 @@ CLAIM_ALIASES = {
               "gemini-carbon": "gemini-4-carbon", "gemini-4-helium": "gemini-helium",
               "muse-wonder": "muse-wonder-1.0", "gemini-argon": "gemini-4-argon", "gemini-4.0-hydrogen": "gemini-4-hydrogen",
               "gemini-4.0-neon": "gemini-4-neon", "gemini-4.0-carbon": "gemini-4-carbon"},
-    "reasoning_effort": {"med": "medium", "extra-high": "xhigh", "extrahigh": "xhigh"},
+    "reasoning_effort": {"med": "medium", "x-high": "xhigh", "extra-high": "xhigh", "extrahigh": "xhigh"},
 }
 
 def claim_label(key, raw):
@@ -469,6 +469,8 @@ def load_guide(path):
         for role, text in recommendations:
             if role == "economical" and text.startswith("("):
                 continue  # Deliberately no slot, for example no economising on security work.
+            if role == "fallback" and text == "—":
+                continue
             model_name, _, effort = text.rpartition(" · ")
             model = models.get(model_name.lower())
             if model is None:
