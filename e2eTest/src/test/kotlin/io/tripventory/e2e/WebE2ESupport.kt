@@ -993,7 +993,9 @@ abstract class WebE2ESupport {
     }
 
     private fun Locator.paintBounds(deadline: Long): com.microsoft.playwright.options.BoundingBox? {
-        val timeout = remainingPaintRpcMillis(deadline, 500.0) ?: return null
+        // A busy Wasm frame can take several seconds. Avoid queuing stale 500 ms
+        // bounding-box requests while preserving the single end-to-end deadline.
+        val timeout = remainingPaintRpcMillis(deadline, 3000.0) ?: return null
         return try { boundingBox(Locator.BoundingBoxOptions().setTimeout(timeout)) }
         catch (_: com.microsoft.playwright.TimeoutError) { null }
     }
