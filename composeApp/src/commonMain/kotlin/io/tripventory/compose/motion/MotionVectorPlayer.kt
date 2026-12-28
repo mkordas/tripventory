@@ -173,6 +173,27 @@ internal fun MotionPlaybackEffect(
     }
 }
 
+/** Wasm has no synchronous resource read. Never cache an empty map frame on a cold import. */
+@Composable
+private fun motionMapReady(accountNamespace: String, renderer: MotionCompositionRenderer): Boolean {
+    var ready by remember(accountNamespace, renderer) { mutableStateOf<Boolean?>(if (WorldMapData.isLoaded) true else null) }
+    when (ready) {
+        null -> {
+            LaunchedEffect(accountNamespace, renderer) {
+                ready = cancellableRunCatching { WorldMapData.ensureLoaded().isNotEmpty() }.getOrDefault(false)
+            }
+            LoadingState(tag = "motion-map-loading")
+        }
+        false -> RetryState(
+            error = UserFacingError(LocalUiStrings.current.text(UiTextWorld.EXPLORE_MAP_CATALOGUE_UNAVAILABLE)),
+            onRetry = { ready = null },
+            tag = "motion-map-unavailable", actionTag = "motion-map-retry", quiet = true,
+        )
+        true -> return true
+    }
+    return false
+}
+
 /**
  * Live in-app vector player for prepared MotionScript v2 compositions (60 fps).
  * No MP4 fetch, no native encoder, no codec dependency and no mobile export button (TV-541).
@@ -187,27 +208,9 @@ internal fun MotionCompositionPlayer(
     showNoExportNote: Boolean = true,
     previewHeightLimit: Dp? = null,
 ) {
+    if (renderer.needsWorldMap && !motionMapReady(accountNamespace, renderer)) return
     key(accountNamespace, renderer) {
         val strings = LocalUiStrings.current
-        // Wasm has no synchronous resource read. Never cache an empty map frame on a cold import.
-        if (renderer.needsWorldMap) {
-            var ready by remember { mutableStateOf<Boolean?>(if (WorldMapData.isLoaded) true else null) }
-            if (ready == null) {
-                LaunchedEffect(Unit) {
-                    ready = cancellableRunCatching { WorldMapData.ensureLoaded().isNotEmpty() }.getOrDefault(false)
-                }
-                LoadingState(tag = "motion-map-loading")
-                return@key
-            }
-            if (ready == false) {
-                RetryState(
-                    error = UserFacingError(strings.text(UiTextWorld.EXPLORE_MAP_CATALOGUE_UNAVAILABLE)),
-                    onRetry = { ready = null },
-                    tag = "motion-map-unavailable", actionTag = "motion-map-retry", quiet = true,
-                )
-                return@key
-            }
-        }
         val lifecycle = rememberMotionAppLifecycle()
         var systemReduced by remember { mutableStateOf(false) }
         LaunchedEffect(Unit) {
