@@ -895,8 +895,10 @@ class OverviewWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     fun `overview is the default screen and each section keeps its address after a refresh`() = withFailureArtifact {
+        // Keep visits empty while exercising routes on an established dashboard.
+        seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
         page.navigate(webBaseUrl)
-        dismissFirstAtlasForEmptyAccount()
+        page.locator("#overview-stats").waitFor()
         page.getByText("Your travel in numbers").waitFor()
         page.waitForCondition { page.url().endsWith("#/overview") }
         // WebE2ESupport deliberately starts with a light system preference.
@@ -1072,7 +1074,14 @@ class OverviewWebE2ETest : WebE2ESupport() {
                 summaryResponses++
             }
         }
-        page.navigate(webBaseUrl)
+        val summary = page.waitForResponse({ response ->
+            response.request().method() == "GET" && response.url().substringBefore('?').endsWith("/api/v1/dashboard/summary")
+        }) {
+            page.navigate(webBaseUrl)
+        }
+        check(summary.ok()) { "Expected live dashboard summary" }
+        assertEquals(1, com.google.gson.JsonParser.parseString(summary.text()).asJsonObject.get("totalFlights").asInt)
+        page.locator("#overview-stats").waitFor()
         page.getByText("Your travel in numbers").waitFor()
         // The flight tile is inside the mounted, non-lazy Overview stats card.
         // Confirm live responses before framing it with real list scrolling.
