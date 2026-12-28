@@ -78,15 +78,26 @@ interface StoryApi {
     fun close() {}
 }
 
-class KtorStoryApi(
+class KtorStoryApi private constructor(
     private val http: HttpClient,
     private val baseUrl: String,
-    private val accessTokens: AccessTokenProvider? = null,
-    private val languageTag: String = "en"
+    private val accessTokens: AccessTokenProvider?,
+    private val languageTag: String,
+    private val storyScope: StoryScope?,
+    private val ownsHttp: Boolean,
 ) : StoryApi {
+    constructor(http: HttpClient, baseUrl: String, accessTokens: AccessTokenProvider? = null, languageTag: String = "en") :
+        this(http, baseUrl, accessTokens, languageTag, null, true)
+
+    /** The root client owns the shared transport; a route-bound clone never closes it. */
+    internal fun forStoryScope(scope: StoryScope): KtorStoryApi {
+        check(storyScope == null) { "A scoped story client cannot be rebound" }
+        check(scope.owns(accessTokens)) { "Story scope must use the root login provider" }
+        return KtorStoryApi(http, baseUrl, accessTokens, languageTag, scope, false)
+    }
 
     override fun close() {
-        http.close()
+        if (ownsHttp) http.close()
     }
 
     override suspend fun status(): TravelParserStatusDto = call { token ->
@@ -235,7 +246,14 @@ class KtorStoryApi(
     }
 
     private suspend fun <T> call(block: suspend (token: String?) -> T): T = try {
-        withAccessTokenRetry(accessTokens, block)
+        val scope = storyScope
+        if (scope == null) withAccessTokenRetry(accessTokens, block) else {
+            scope.ensureCurrent()
+            withAccessTokenRetry(scope.tokens) { token ->
+                scope.ensureCurrent()
+                try { block(token) } finally { scope.ensureCurrent() }
+            }
+        }
     } catch (cancelled: kotlinx.coroutines.CancellationException) {
         throw cancelled
     } catch (error: io.tripventory.compose.ApiCallException) {
@@ -250,6 +268,8 @@ class KtorStoryApi(
         // Wrap platform transport errors (e.g., WasmJS JsException on CORS/network failures)
         // so callers' Exception catches release loading state instead of crashing the scope.
         throw io.tripventory.compose.ApiCallException(0, error.message ?: "")
+    } finally {
+        storyScope?.ensureCurrent()
     }
 
     companion object {
