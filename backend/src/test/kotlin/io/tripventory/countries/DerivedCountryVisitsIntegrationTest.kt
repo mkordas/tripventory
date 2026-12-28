@@ -9,6 +9,9 @@ import io.tripventory.common.ConflictException
 import io.tripventory.countries.application.CountryCatalogService
 import io.tripventory.countries.application.CountryEvidenceReader
 import io.tripventory.footprint.application.UserFootprintService
+import io.tripventory.footprint.infrastructure.jdbc.footprintVisitDate
+import io.tripventory.footprint.infrastructure.jdbc.footprintVisitEpochDaySql
+import io.tripventory.visits.domain.recordedSpan
 import io.tripventory.shared.domain.footprint.EvidenceSourceKind
 import io.tripventory.roadtrips.application.HistoricalCityStopInput
 import io.tripventory.roadtrips.application.RoadTripService
@@ -67,6 +70,83 @@ class DerivedCountryVisitsIntegrationTest {
 
     private fun visited(iso2: String): Boolean =
         countries.progress(userId, "en").countries.single { it.isoAlpha2 == iso2 }.visited
+
+    @Test
+    fun `visit epoch day decoder preserves legacy nullable and exceptional dates`() {
+        val rows = jdbc.query(
+            """SELECT v.starts_on, v.ends_on, v.fast,
+                      ${footprintVisitEpochDaySql("starts_on")} AS starts_epoch_day,
+                      ${footprintVisitEpochDaySql("ends_on")} AS ends_epoch_day
+                 FROM (VALUES
+                     (DATE '1900-01-01', DATE '2200-12-31', TRUE),
+                     (DATE '1969-12-31', DATE '1970-01-01', TRUE),
+                     (DATE '2000-02-29', DATE '2024-02-29', TRUE),
+                     (DATE '1899-12-31', DATE '2201-01-01', FALSE),
+                     (DATE '0001-01-01 BC', DATE '1500-01-01', FALSE),
+                     (DATE 'infinity', DATE '-infinity', FALSE),
+                     (NULL::date, NULL::date, FALSE)
+                 ) AS v(starts_on, ends_on, fast)""".trimIndent(),
+            { rs, _ ->
+                for ((column, epochColumn) in listOf("starts_on" to "starts_epoch_day", "ends_on" to "ends_epoch_day")) {
+                    val legacy = runCatching { rs.getDate(column)?.toLocalDate() }
+                    val fast = rs.getBoolean("fast")
+                    assertEquals(fast, rs.getObject(epochColumn) != null)
+                    if (fast) assertTrue(legacy.isSuccess)
+                    for (useEpochDay in listOf(true, false)) {
+                        val decoded = runCatching { rs.footprintVisitDate(column, epochColumn, useEpochDay) }
+                        assertEquals(legacy.isSuccess, decoded.isSuccess)
+                        if (legacy.isSuccess) assertEquals(legacy.getOrNull(), decoded.getOrNull())
+                        else assertEquals(legacy.exceptionOrNull()!!::class, decoded.exceptionOrNull()!!::class)
+                    }
+                }
+                true
+            },
+        )
+        assertEquals(7, rows.size)
+    }
+
+    @Test
+    fun `all visit precisions retain their stored fact fields with the epoch day read`() {
+        val place = cityId("Paris")
+        fun day(value: String?) = value?.let(LocalDate::parse)
+        val ranges = mapOf(
+            VisitDatePrecision.EXACT_DAY to ("2000-02-29" to "2000-02-29"),
+            VisitDatePrecision.DATE_RANGE to ("2001-01-02" to "2001-01-05"),
+            VisitDatePrecision.MONTH to ("2002-02-01" to "2002-02-28"),
+            VisitDatePrecision.MONTH_RANGE to ("2003-01-01" to "2003-03-31"),
+            VisitDatePrecision.YEAR to ("2004-01-01" to "2004-12-31"),
+            VisitDatePrecision.YEAR_RANGE to ("2005-01-01" to "2006-12-31"),
+            VisitDatePrecision.SEASON to ("2007-03-01" to "2007-05-31"),
+            VisitDatePrecision.DECADE to ("1980-01-01" to "1989-12-31"),
+            VisitDatePrecision.APPROXIMATE to ("2008-05-01" to "2008-06-01"),
+            VisitDatePrecision.OPEN_ENDED to ("2009-01-01" to null),
+            VisitDatePrecision.UNKNOWN to (null to null),
+        )
+        assertEquals(VisitDatePrecision.entries.toSet(), ranges.keys)
+        val expected = ranges.map { (precision, dates) ->
+            val start = day(dates.first)
+            val end = day(dates.second)
+            val visit = visits.create(userId, CreateVisitCommand(place, precision, start, end, UUID.randomUUID()))
+            visit.id.toString() to Triple(precision, start, end)
+        }.toMap()
+        val actual = footprint.analyticsProjection(userId).facts.visits.associateBy { it.id }
+        assertEquals(expected.keys, actual.keys)
+        fun LocalDate.toKx() = kotlinx.datetime.LocalDate(year, monthValue, dayOfMonth)
+        for ((id, item) in expected) {
+            val (precision, start, end) = item
+            val fact = actual.getValue(id)
+            assertEquals(place.toString(), fact.entityId)
+            assertEquals(precision.name, fact.precision)
+            assertEquals(start?.toKx(), fact.occurredOn)
+            assertEquals(end?.toKx(), fact.endsOn)
+            assertEquals(recordedSpan(precision.name, start, end), fact.recordedSpan)
+            assertEquals(
+                precision in setOf(VisitDatePrecision.EXACT_DAY, VisitDatePrecision.MONTH, VisitDatePrecision.DATE_RANGE),
+                fact.quarterKnown,
+            )
+            assertEquals("MANUAL_USER", fact.visitSource)
+        }
+    }
 
     @Test
     fun `country-only grouped read preserves actual source IDs dates and manual marking policy`() {
