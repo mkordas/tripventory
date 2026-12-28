@@ -31,6 +31,7 @@ import org.springframework.transaction.annotation.Isolation
 import org.springframework.transaction.annotation.Transactional
 import java.time.Duration
 import java.util.UUID
+import java.util.function.BiConsumer
 
 /** One owner-scoped snapshot; the source readers remain the authorities for eligibility and credit. */
 @Service
@@ -46,46 +47,55 @@ class TravelAnalyticsFactsLoader(
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     fun load(userId: UUID): AnalyticsFacts = facts(userId)
 
-    private fun facts(userId: UUID): AnalyticsFacts {
-        val (options, flightRead) = countries.overviewFlights(userId)
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
+    fun loadWithPhases(userId: UUID, observer: BiConsumer<String, Long>): AnalyticsFacts = facts(userId, observer)
+
+    private fun facts(userId: UUID, observer: BiConsumer<String, Long>? = null): AnalyticsFacts {
+        val (options, flightRead) = analyticsPhase(observer, "flight-read") { countries.analyticsFlights(userId) }
         // Geography depends on entity and explicit sides, not on the number of repeated visits.
         // Expand each original typed source below, using its own authoritative dates.
-        val projection = footprint.countryAnalyticsProjection(userId)
-        val routeDistances = mutableMapOf<Pair<UUID?, UUID?>, Double?>()
-        // A passenger usually revisits the same airport IDs many times. Keep one canonical
-        // string per endpoint for this owner-scoped snapshot, never a cross-request cache.
-        val airportKeys = HashMap<UUID, String>()
-        val flightFacts = flightRead.flights.map { row ->
-            val key = row.originAirportId to row.destinationAirportId
-            if (!routeDistances.containsKey(key)) routeDistances[key] = flightDistance(row)
-            analyticsFlight(row, routeDistances[key], airportKeys)
+        val projection = analyticsPhase(observer, "non-flight-sources") { footprint.countryAnalyticsProjection(userId) }
+        val flightFacts = analyticsPhase(observer, "flight-facts") {
+            val routeDistances = mutableMapOf<Pair<UUID?, UUID?>, Double?>()
+            // A passenger usually revisits the same airport IDs many times. Keep one canonical
+            // string per endpoint for this owner-scoped snapshot, never a cross-request cache.
+            val airportKeys = HashMap<UUID, String>()
+            flightRead.flights.map { row ->
+                val key = row.originAirportId to row.destinationAirportId
+                if (!routeDistances.containsKey(key)) routeDistances[key] = flightDistance(row)
+                analyticsFlight(row, routeDistances[key], airportKeys)
+            }
         }
-        val countryEvents = countryEvidence.readSources(options, flightRead.landings, projection)
-        val countryIds = countryEvents.mapTo(hashSetOf()) { it.entityId }.mapTo(hashSetOf(), UUID::fromString)
-        // Same included-country SQL as Overview, without loading localized names, flags or other unused metadata.
-        val visibleCountries = countries.analyticsCountryMetadata(userId, options, flightRead.landings, countryIds)
-        val countryKeys = visibleCountries.mapTo(hashSetOf()) { it.geoEntityId.toString() }
-        val visibleCities = visibleCities(projection.result.cities.keys)
-        val memberships = attractionMemberships(projection.result.places.keys)
-        val evidence = buildList {
-            addAll(airportAnalyticsEvidence(flightRead, flightFacts))
-            countryEvents.filterTo(this) { it.entityId in countryKeys }
-            if (visibleCities.isNotEmpty() || memberships.isNotEmpty()) {
-                placeEvidence(projection).forEach { item ->
-                    if (item.kind == AnalyticsKind.CITY) {
-                        if (item.entityId in visibleCities) add(item)
-                    } else {
-                        memberships[item.entityId].orEmpty().forEach { kind ->
-                            add(item.copy(kind = kind, source = item.source.copy(kind = kind)))
+        val countryEvents = analyticsPhase(observer, "country-evidence") { countryEvidence.readSources(options, flightRead.landings, projection) }
+        val visibleCountries = analyticsPhase(observer, "country-metadata") {
+            val countryIds = countryEvents.mapTo(hashSetOf()) { it.entityId }.mapTo(hashSetOf(), UUID::fromString)
+            // Same included-country SQL as Overview, without loading localized names, flags or other unused metadata.
+            countries.analyticsCountryMetadata(userId, options, flightRead.landings, countryIds)
+        }
+        val visibleCities = analyticsPhase(observer, "city-membership") { visibleCities(projection.result.cities.keys) }
+        val memberships = analyticsPhase(observer, "attraction-membership") { attractionMemberships(projection.result.places.keys) }
+        return analyticsPhase(observer, "assembly") {
+            val countryKeys = visibleCountries.mapTo(hashSetOf()) { it.geoEntityId.toString() }
+            val evidence = buildList {
+                addAll(airportAnalyticsEvidence(flightRead, flightFacts))
+                countryEvents.filterTo(this) { it.entityId in countryKeys }
+                if (visibleCities.isNotEmpty() || memberships.isNotEmpty()) {
+                    placeEvidence(projection).forEach { item ->
+                        if (item.kind == AnalyticsKind.CITY) {
+                            if (item.entityId in visibleCities) add(item)
+                        } else {
+                            memberships[item.entityId].orEmpty().forEach { kind ->
+                                add(item.copy(kind = kind, source = item.source.copy(kind = kind)))
+                            }
                         }
                     }
                 }
             }
+            val continentsOf = visibleCountries.associate { country ->
+                country.geoEntityId.toString() to setOfNotNull(country.isoAlpha3?.let { continents.assignmentOf(it)?.productContinent?.name })
+            }
+            AnalyticsFacts(evidence, flightFacts, continentsOf)
         }
-        val continentsOf = visibleCountries.associate { country ->
-            country.geoEntityId.toString() to setOfNotNull(country.isoAlpha3?.let { continents.assignmentOf(it)?.productContinent?.name })
-        }
-        return AnalyticsFacts(evidence, flightFacts, continentsOf)
     }
 
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
@@ -144,6 +154,14 @@ class TravelAnalyticsFactsLoader(
             ids.map(UUID::fromString).toTypedArray(),
         ).groupBy({ it.first }, { it.second }).mapValues { it.value.toSet() }
     }
+}
+
+internal inline fun <T> analyticsPhase(observer: BiConsumer<String, Long>?, phase: String, read: () -> T): T {
+    if (observer == null) return read()
+    val start = System.nanoTime()
+    val result = read()
+    observer.accept(phase, System.nanoTime() - start)
+    return result
 }
 
 private fun flightDistance(row: OverviewFlightRead): Double? = FlightDistanceCalculator.tryGreatCircleKm(

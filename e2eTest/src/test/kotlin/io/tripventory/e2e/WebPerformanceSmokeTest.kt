@@ -118,39 +118,84 @@ class WebPerformanceSmokeTest : WebE2ESupport() {
         overviewReady()
         val map = page.locator("#country-map-canvas")
         map.waitFor()
-        page.waitForCondition {
-            val box = map.boundingBox() ?: return@waitForCondition false
-            val viewport = checkNotNull(page.viewportSize())
-            val left = maxOf(0.0, box.x)
-            val top = maxOf(0.0, box.y)
-            val right = minOf(viewport.width.toDouble(), box.x + box.width)
-            val bottom = minOf(viewport.height.toDouble(), box.y + box.height)
-            right - left >= 160.0 && bottom - top >= 120.0
+        data class Geometry(val x: Double, val y: Double, val w: Double, val h: Double,
+                            val listX: Double, val listY: Double, val vw: Double, val vh: Double)
+        fun geometry(): Geometry? {
+            // Read the map and its actual scroll viewport in a single painted frame.
+            val raw = page.evaluate("""
+                () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => {
+                    const m = document.getElementById('country-map-canvas');
+                    const l = document.getElementById('main-scroll-list');
+                    if (!m?.getClientRects().length || !l?.getClientRects().length) { resolve(null); return; }
+                    const a = m.getBoundingClientRect(), b = l.getBoundingClientRect();
+                    resolve([a.x,a.y,a.width,a.height,b.x,b.y,innerWidth,innerHeight]);
+                })))
+            """.trimIndent()) as? List<*> ?: return null
+            val v = raw.map { (it as? Number)?.toDouble()?.takeIf(Double::isFinite) ?: return null }
+            if (v.size != 8 || v[2] <= 0 || v[3] <= 0) return null
+            return Geometry(v[0],v[1],v[2],v[3],v[4],v[5],v[6],v[7])
         }
+        fun same(a: Geometry, b: Geometry) =
+            kotlin.math.abs(a.x-b.x) <= 1.0 && kotlin.math.abs(a.y-b.y) <= 1.0 &&
+                kotlin.math.abs(a.w-b.w) <= 1.0 && kotlin.math.abs(a.h-b.h) <= 1.0 &&
+                kotlin.math.abs(a.listX-b.listX) <= 1.0 && kotlin.math.abs(a.listY-b.listY) <= 1.0 &&
+                a.vw == b.vw && a.vh == b.vh
+        var anchor: Geometry? = null
+        var stableSince = 0L
+        page.waitForCondition {
+            val current = geometry() ?: return@waitForCondition false
+            val visibleWidth = minOf(current.vw, current.x+current.w)-maxOf(0.0, current.x)
+            val visibleHeight = minOf(current.vh, current.y+current.h)-maxOf(0.0, current.y)
+            if (visibleWidth < 160.0 || visibleHeight < 120.0) {
+                anchor = null
+                return@waitForCondition false
+            }
+            if (anchor?.let { same(it, current) } != true) {
+                anchor = current
+                stableSince = System.nanoTime()
+            }
+            System.nanoTime()-stableSince >= 700_000_000L
+        }
+        val bounds = checkNotNull(anchor)
+        // Crop the same map-local pixels before and after the wheel. An unrelated
+        // global receipt banner may shift both the map and its scrolling viewport.
+        // Leave an inset so the crop remains actually visible after such a shift.
+        val visibleLeft = maxOf(0.0, bounds.x)
+        val visibleTop = maxOf(0.0, bounds.y)
+        val visibleWidth = minOf(bounds.vw, bounds.x+bounds.w)-visibleLeft
+        val visibleHeight = minOf(bounds.vh, bounds.y+bounds.h)-visibleTop
+        val insetX = minOf(visibleWidth * 0.1, (visibleWidth - 160.0) / 2.0)
+        val insetY = minOf(visibleHeight * 0.15, (visibleHeight - 120.0) / 2.0)
+        val cropW = visibleWidth - 2*insetX
+        val cropH = visibleHeight - 2*insetY
+        val offsetX = visibleLeft-bounds.x+insetX
+        val offsetY = visibleTop-bounds.y+insetY
+        fun screenshot(g: Geometry): ByteArray {
+            val left = g.x+offsetX
+            val top = g.y+offsetY
+            assertTrue(left >= 0 && top >= 0 && left+cropW <= g.vw && top+cropH <= g.vh,
+                "The same map-local crop must remain visible")
+            return page.screenshot(Page.ScreenshotOptions().setClip(left, top, cropW, cropH))
+        }
+        page.mouse().move(bounds.x+offsetX+cropW/2.0, bounds.y+offsetY+cropH/2.0)
         nextFrame()
-        val bounds = checkNotNull(map.boundingBox()) { "Overview atlas must be laid out" }
-        val viewport = checkNotNull(page.viewportSize())
-        val left = maxOf(0.0, bounds.x)
-        val top = maxOf(0.0, bounds.y)
-        val right = minOf(viewport.width.toDouble(), bounds.x + bounds.width)
-        val bottom = minOf(viewport.height.toDouble(), bounds.y + bounds.height)
-        val x = (left + right) / 2.0
-        val y = (top + bottom) / 2.0
-        val clip = Page.ScreenshotOptions().setClip(left, top, right - left, bottom - top)
-        page.mouse().move(x, y)
-        nextFrame()
-        val before = page.screenshot(clip)
+        val before = screenshot(bounds)
+        assertTrue(same(bounds, checkNotNull(geometry())), "Pre-wheel map geometry must be stable")
         startFrames()
         repeat(8) {
             page.mouse().wheel(0.0, -120.0)
             nextFrame()
         }
         val zoomed = stopFrames()
-        val afterBounds = checkNotNull(map.boundingBox())
-        assertTrue(kotlin.math.abs(afterBounds.y - bounds.y) <= 2.0 && kotlin.math.abs(afterBounds.x - bounds.x) <= 2.0,
-            "Wheel interaction must zoom the map rather than scroll the page")
-        val after = page.screenshot(clip)
+        val afterBounds = checkNotNull(geometry())
+        assertTrue(kotlin.math.abs((afterBounds.y-afterBounds.listY) - (bounds.y-bounds.listY)) <= 2.0 &&
+            kotlin.math.abs((afterBounds.x-afterBounds.listX) - (bounds.x-bounds.listX)) <= 2.0 &&
+            kotlin.math.abs(afterBounds.w-bounds.w) <= 2.0 && kotlin.math.abs(afterBounds.h-bounds.h) <= 2.0,
+            "Wheel interaction must zoom the map rather than scroll its viewport")
+        val after = screenshot(afterBounds)
+        assertTrue(same(afterBounds, checkNotNull(geometry())), "Post-wheel map geometry must be stable")
         assertTrue(!before.contentEquals(after), "Zoom interaction must visibly change the rendered map")
+        page.mouse().move(afterBounds.x+offsetX+cropW/2.0, afterBounds.y+offsetY+cropH/2.0)
         startFrames()
         repeat(8) {
             page.mouse().wheel(0.0, 120.0)

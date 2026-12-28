@@ -1,5 +1,6 @@
 package io.tripventory.e2e
 
+import com.microsoft.playwright.Locator
 import com.microsoft.playwright.Route
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -67,7 +68,10 @@ class SettingsWebE2ETest : WebE2ESupport() {
     @Tag("mobile")
     fun `settings opens from the gear as full screen, navigates to privacy, and returns to origin`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/overview")
-        page.locator("#navigation-options").clickCompose()
+        // The asynchronous storage receipt can insert a banner above the gear.
+        // Sample stable physical coordinates rather than clicking the initial semantic frame.
+        page.locator("#tripventory-startup").waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.DETACHED))
+        page.locator("#navigation-options").clickCompose(requireWholeBounds = true, minimumStableMillis = 700L)
         page.waitForCondition { page.url().endsWith("#/settings") }
 
         assertThat(page.locator("#settings-screen")).isVisible()
