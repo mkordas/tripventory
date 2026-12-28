@@ -161,11 +161,12 @@ class AppSessionControllerTest {
         settings: Settings = MapSettings(),
         storage: OfflineCacheStorage = MapStorage(),
         namespace: String = "acct-a",
+        onSave: ((String, LocalWriteResult) -> Unit)? = null,
         transport: MutationTransport = MutationTransport { MutationSendResult.Applied },
         fallback: suspend (String) -> List<AirportOption> = { emptyList() }
     ): Setup {
         val outbox = OfflineOutbox(settings, namespace)
-        val cache = OfflineReadCache(storage, namespace)
+        val cache = OfflineReadCache(storage, namespace, onSave = onSave)
         val controller = AppSessionController(api, outbox, cache, OfflineSyncEngine(outbox, transport), this, { strings }, fallback)
         return Setup(controller, api, outbox)
     }
@@ -485,7 +486,10 @@ class AppSessionControllerTest {
                 return held.await()
             }
         }
-        val s = setup(storage = storage)
+        val events = mutableListOf<LocalWriteResult>()
+        val s = setup(storage = storage, onSave = { key, result ->
+            if (key == OfflineReadCache.KEY_DATE_ONLY_FLIGHTS) events += result
+        })
         s.api.flights = listOf(flight("timed"))
         s.api.dateOnlyFlights = listOf(DateOnlyFlightDto(
             id = "date", flightNumber = null, originIata = "KRK", destinationIata = "FRA",
@@ -503,6 +507,18 @@ class AppSessionControllerTest {
         assertFalse(held.isCompleted, "Authoritative online rows are not proof that the held disk write completed")
         assertEquals(FlightHistoryAvailability.READY, s.controller.flightHistoryAvailability.value)
         assertEquals(setOf("timed", "date"), s.controller.state.value.savedFlights.map { it.id }.toSet())
+        assertEquals(LocalWriteResult.Failed("generation-unconfirmed"), events.last())
+        events.clear()
+        val refresh = launch { s.controller.loadMyFlights() }
+        runCurrent()
+        assertTrue(events.isEmpty(), "Re-enqueuing the same rows cannot clear the warning")
+        advanceTimeBy(2_000)
+        runCurrent()
+        assertTrue(refresh.isCompleted)
+        assertEquals(listOf<LocalWriteResult>(LocalWriteResult.Failed("generation-unconfirmed")), events)
+        held.complete(true)
+        runCurrent()
+        assertEquals(listOf<LocalWriteResult>(LocalWriteResult.Failed("generation-unconfirmed"), LocalWriteResult.Stored), events)
         s.controller.close()
     }
 
