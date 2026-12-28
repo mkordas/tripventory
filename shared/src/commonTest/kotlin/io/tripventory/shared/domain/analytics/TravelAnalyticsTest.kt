@@ -14,6 +14,20 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class TravelAnalyticsTest : FunSpec({
+    test("a prior visit wins over a crossing and only independent sources make first visits uncertain") {
+        val range = AnalyticsPeriod.Year(2024).range()
+        val inside = countryEvidence("2024-01-03")
+        val same = countryEvidence(WrappedSpan(LocalDate(2023, 12, 31), LocalDate(2024, 1, 2)))
+        val other = countryEvidence(same.span!!, id = "independent")
+        val earlier = countryEvidence("2023-02-01")
+        fun status(vararg rows: AnalyticsEvidence) = TravelAnalytics.boundedEntityStatus(rows.toList(), range)
+        assertEquals(AnalyticsStatus.NEW, status(same, inside))
+        assertEquals(AnalyticsStatus.POSSIBLE, status(other))
+        assertEquals(AnalyticsStatus.FIRST_UNKNOWN, status(inside, other))
+        assertEquals(AnalyticsStatus.REVISITED, status(other, earlier, inside))
+        assertEquals(AnalyticsStatus.REVISITED, status(inside, other, earlier))
+    }
+
     test("lean country cards equal full item stays and independently selected exact dates across periods") {
         val evidence = listOf(
             countryEvidence("2023-12-30", id = "prior"),
@@ -102,6 +116,49 @@ class TravelAnalyticsTest : FunSpec({
             assertEquals(expected, TravelAnalytics.summarize(
                 AnalyticsFacts(flights = rows), AnalyticsPeriod.Lifetime, today = LocalDate(2025, 1, 1),
             ).flights.possibleDuplicates)
+        }
+    }
+
+    test("singleton duplicate buckets promote once and preserve flight counts in every order") {
+        val today = LocalDate(2025, 1, 1)
+        val day = LocalDate(2024, 1, 1)
+        val unique = (0 until 3000).map { index ->
+            flight("unique-$index", day.plusDays(index), number = if (index % 2 == 0) null else "LO1")
+        }
+        fun summary(rows: List<AnalyticsFlight>, period: AnalyticsPeriod = AnalyticsPeriod.Lifetime) =
+            TravelAnalytics.summarize(AnalyticsFacts(flights = rows), period, today = today).flights
+        assertEquals(3000, summary(unique).count)
+        assertEquals(0, summary(unique).possibleDuplicates)
+
+        val repeated = listOf(
+            flight("a", day, number = " LO1 "),
+            flight("b", day, number = "lo1"),
+            flight("c", day, number = "LO2"),
+            flight("d", day, number = null),
+            flight("e", day, number = " "),
+        )
+        val excluded = listOf(
+            flight("other-route", day).copy(originAirportId = "other"),
+            flight("unknown-endpoint", day).copy(destinationAirportId = null),
+            flight("coarse", day, precision = AnalyticsDatePrecision.MONTH, span = WrappedSpan.month(2024, 1)),
+            flight("other-year", "2023-01-01"),
+        )
+        // 1 same-known pair + 6 known/unknown pairs + 1 unknown/unknown pair.
+        for (shift in repeated.indices) {
+            val rotated = repeated.drop(shift) + repeated.take(shift)
+            for (ordered in listOf(rotated, rotated.reversed())) {
+                val rows = ordered + excluded
+                val lifetime = summary(rows)
+                assertEquals(9, lifetime.count)
+                assertEquals(8, lifetime.possibleDuplicates)
+                val year = summary(rows, AnalyticsPeriod.Year(2024))
+                assertEquals(8, year.count)
+                assertEquals(8, year.possibleDuplicates)
+                val flagged = TravelAnalytics.items(AnalyticsFacts(flights = rows), AnalyticsPeriod.Lifetime,
+                    AnalyticsItemKind.FLIGHT, AnalyticsStatus.ALL).filterIsInstance<AnalyticsFlightItem>()
+                    .filter { it.possibleDuplicate }.map { it.segmentId }.toSet()
+                assertEquals(repeated.map { it.segmentId }.toSet(), flagged)
+            }
         }
     }
 

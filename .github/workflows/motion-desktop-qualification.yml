@@ -1,0 +1,119 @@
+name: Motion desktop qualification
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+    paths:
+      - '.github/workflows/motion-desktop-qualification.yml'
+      - 'composeApp/src/jvmTest/kotlin/io/tripventory/compose/motion/MotionDesktopQualification*.kt'
+permissions:
+  contents: read
+concurrency:
+  group: motion-desktop-qualification-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  qualify:
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.base.ref == 'main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: true
+      - name: Build and verify owner-approved isolated encoder
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/tv540-evidence" "$RUNNER_TEMP/tv540-encoder"
+          git rev-parse HEAD > "$RUNNER_TEMP/tv540-evidence/revision.txt"
+          test "$(git rev-parse HEAD)" = "$EXPECTED_HEAD"
+          docker info --format '{{.ServerVersion}}' > "$RUNNER_TEMP/tv540-evidence/docker-version.txt"
+          cat > "$RUNNER_TEMP/tv540-encoder/Dockerfile" <<'EOF'
+          FROM debian@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0
+          RUN apt-get update && apt-get install -y --no-install-recommends ffmpeg=7:7.1.6-0+deb13u1 time=1.9-0.2 && rm -rf /var/lib/apt/lists/*
+          EOF
+          docker build --platform linux/amd64 -t tripventory-motion-spike:7.1.6 "$RUNNER_TEMP/tv540-encoder"
+          docker image inspect --format '{{.Id}}' tripventory-motion-spike:7.1.6 > "$RUNNER_TEMP/tv540-evidence/image-id.txt"
+          image="$(cat "$RUNNER_TEMP/tv540-evidence/image-id.txt")"
+          baseline_containers="$(docker ps -aq --filter "ancestor=$image")"
+          test -z "$baseline_containers"
+          touch "$RUNNER_TEMP/tv540-evidence/empty-container-baseline"
+          docker run --rm --pull=never --network=none --read-only --cap-drop=ALL --security-opt=no-new-privileges --user=65532:65532 --memory=3072m --memory-swap=3072m --cpus=4 --pids-limit=64 --entrypoint=/bin/sh tripventory-motion-spike:7.1.6 -ec '
+            printf "%s\\n" "51ed6e2755d9e0a99607670e0783784be02bde417c933e7fc41ec5693b450983  /usr/bin/ffmpeg" "026397cbb06826b42acfaf121526b77b4b08645ef4dd394a43ac0d0b8233f5b1  /usr/bin/ffprobe" "2965dc6471b4f72884fa17fc9c9ff8f43b604a0c6d7a2364ff40040e7181d9f6  /usr/lib/x86_64-linux-gnu/libx264.so.164" | sha256sum -c -
+            test "$(dpkg-query -W -f="\${Version}" libx264-164)" = "2:0.164.3108+git31e19f9-2+b1"
+            ffmpeg -version
+            ffmpeg -buildconf
+            ffprobe -version
+            dpkg-query -W libx264-164 libavcodec61
+          ' | tee "$RUNNER_TEMP/tv540-evidence/encoder-build.txt"
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          ffmpeg -version > "$RUNNER_TEMP/tv540-evidence/host-analysis-build.txt"
+          ffprobe -version >> "$RUNNER_TEMP/tv540-evidence/host-analysis-build.txt"
+        env:
+          EXPECTED_HEAD: ${{ github.event.pull_request.head.sha }}
+      - name: Run both isolated 60-second native profiles
+        shell: bash
+        env:
+          TRIPVENTORY_MOTION_4K_IMAGE: tripventory-motion-spike:7.1.6
+          TRIPVENTORY_MOTION_4K_SECONDS: '60'
+          CHECK_RERUN: '1'
+          JAVA_TOOL_OPTIONS: -Djava.io.tmpdir=/tmp
+        run: |
+          set -euo pipefail
+          rm -f /tmp/tv540-report.md
+          ./gradlew :composeApp:jvmTest --rerun --tests '*MotionDesktopQualificationTest*'
+          test -s /tmp/tv540-report.md
+          cp /tmp/tv540-report.md "$RUNNER_TEMP/tv540-evidence/report.md"
+          grep -F '2160x3840@60 60s: 3600 frames' /tmp/tv540-report.md
+          grep -F '2160x2700@60 60s: 3600 frames' /tmp/tv540-report.md
+          grep -F 'cancellation after 30 frames:' /tmp/tv540-report.md
+          python3 - <<'PY'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          files = list(Path("composeApp/build/test-results/jvmTest").glob("TEST-*MotionDesktopQualificationTest.xml"))
+          assert len(files) == 1
+          root = ET.parse(files[0]).getroot()
+          assert root.attrib["tests"] == "5"
+          assert all(root.attrib.get(key, "0") == "0" for key in ("failures", "errors", "skipped"))
+          PY
+      - name: Verify isolation cleanup
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          evidence="$RUNNER_TEMP/tv540-evidence"
+          # Never remove any pre-existing container or claim a clean qualification without a baseline.
+          if [[ ! -f "$evidence/empty-container-baseline" ]]; then exit 0; fi
+          image="$(cat "$evidence/image-id.txt")"
+          containers="$(docker ps -aq --filter "ancestor=$image")"
+          if [[ -z "$containers" ]]; then
+            printf 'No retained encoder container\\n' > "$evidence/container-cleanup.txt"
+          else
+            printf 'Qualification failed: retained container after harness exit\\n' > "$evidence/container-cleanup.txt"
+            while IFS= read -r container; do
+              [[ -n "$container" ]] || continue
+              [[ "$(docker inspect --type container --format '{{.Image}}' "$container")" == "$image" ]] || continue
+              docker rm -f "$container"
+            done <<< "$containers"
+            exit 1
+          fi
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: tv540-native-qualification-${{ github.event.pull_request.head.sha }}
+          path: |
+            ${{ runner.temp }}/tv540-evidence
+            /tmp/tv540-report.md
+            composeApp/build/test-results/jvmTest/TEST-*MotionDesktopQualificationTest.xml
+          if-no-files-found: error
+          retention-days: 7

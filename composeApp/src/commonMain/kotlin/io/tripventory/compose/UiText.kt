@@ -18,6 +18,8 @@ object UiText {
     const val OFFLINE_QUEUED = "offline.queued"
     const val OFFLINE_COPY_STORAGE_FULL = "offline.copy_storage_full"
     const val OFFLINE_COPY_FAILED = "offline.copy_failed"
+    const val OFFLINE_COPY_PENDING = "offline.copy_pending"
+    const val OFFLINE_COPY_UNCONFIRMED = "offline.copy_unconfirmed"
     const val SYNC_NOW = "offline.sync_now"
     const val OFFLINE_CONFLICT = "offline.conflict"
     const val CONFLICT_REVIEW = "offline.conflict_review"

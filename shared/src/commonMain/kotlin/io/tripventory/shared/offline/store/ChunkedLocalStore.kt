@@ -7,6 +7,8 @@ import kotlinx.serialization.json.Json
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.random.Random
 
+internal enum class GenerationReceiptOutcome { Confirmed, Failed, Superseded }
+
 /** Outcome of a [ChunkedLocalStore.write]. A failed write never leaves a half-written copy readable. */
 sealed interface LocalWriteResult {
     /** The new copy is stored and is what [ChunkedLocalStore.read] returns now. */
@@ -71,6 +73,29 @@ class ChunkedLocalStore(
             }
         }
         return text.takeIf { checksum(it) == manifest.checksum }
+    }
+
+    /** A receipt belongs to this exact manifest and its immutable chunks. Do not accept a newer in-memory copy. */
+    suspend fun confirmsGeneration(expected: String): Boolean =
+        generationReceipt(expected)?.invoke() == GenerationReceiptOutcome.Confirmed
+
+    /** Capture once, so resumed observation after a bounded timeout cannot accept a newer identical payload. */
+    internal fun generationReceipt(expected: String): (suspend () -> GenerationReceiptOutcome)? {
+        val before = manifest() ?: return null
+        if (read() != expected) return null
+        val keys = buildSet {
+            add(manifestKey)
+            repeat(before.chunks) { add(chunkKey(before.generation, it)) }
+        }
+        return suspend {
+            val receipt = storage.awaitPersistenceFor(keys) ?: run { storage.awaitPersistence(); true }
+            val after = manifest()
+            when {
+                after != null && after != before -> GenerationReceiptOutcome.Superseded
+                receipt && after == before && read() == expected -> GenerationReceiptOutcome.Confirmed
+                else -> GenerationReceiptOutcome.Failed
+            }
+        }
     }
 
     /**

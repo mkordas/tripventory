@@ -5,6 +5,7 @@ package io.tripventory.compose
 @OptIn(ExperimentalWasmJsInterop::class)
 @JsFun("""() => {
     if (typeof location === 'undefined') return '';
+    if (location.origin === 'https://tripventory-test-424715901681.europe-west3.run.app') return location.origin;
     const localPreview = (location.hostname === 'localhost' || location.hostname === '127.0.0.1') && location.port === '8081';
     const codespacePreview = location.protocol === 'https:' && /^[a-z0-9-]+-8081[.]app[.]github[.]dev$/.test(location.hostname);
     if (!localPreview && !codespacePreview) return '';

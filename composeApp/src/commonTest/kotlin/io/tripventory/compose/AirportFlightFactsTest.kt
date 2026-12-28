@@ -15,6 +15,9 @@ import io.tripventory.shared.offline.OfflineOutbox
 import io.tripventory.shared.offline.store.LocalWriteResult
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.async
+import kotlinx.coroutines.cancelAndJoin
 import io.tripventory.shared.offline.MutationState
 import io.tripventory.shared.offline.PendingMutation
 import io.tripventory.shared.offline.airports.FlightEndpoints
@@ -118,6 +121,168 @@ class AirportFlightFactsTest {
         assertFalse(complete(FlightEndpoints("DIVERTED", "KRK", "FRA", "MLH"), airports + airport("conflict", "MLH")))
         assertFalse(complete(FlightEndpoints("DIVERTED", "KRK", "FRA", "EAP"), airports + airport("reused", "BSL")))
         assertTrue(complete(FlightEndpoints("PLANNED", "unknown", "unknown")))
+    }
+
+    @Test
+    fun rankingTimelineRefusalSurvivesRecompositionAndOnlyExplicitRetryReadsAgain() = runTest {
+        val settings = MapSettings()
+        val cache = OfflineReadCache(settings, "ranking-timeline")
+        val key = OfflineReadCache.KEY_VISIT_TIMELINE
+        val scopes = listOf(key)
+        val reader = UnvisitedTimelineReader(cache, backgroundScope)
+        val started = CompletableDeferred<Unit>()
+        val release = CompletableDeferred<Unit>()
+        var calls = 0
+        suspend fun refusal(): List<VisitTimelineEntryDto> {
+            calls++
+            started.complete(Unit)
+            release.await()
+            throw ApiCallException(403, "Forbidden")
+        }
+        val stamp = cache.privateReadRevocations.value
+        val first = async { reader.read(stamp, scopes, null, { true }, { true }, ::refusal) }
+        started.await()
+        // The lazy effect is replaced while the HTTP request is still in flight.
+        first.cancelAndJoin()
+        val replacement = async { reader.read(stamp, scopes, null, { true }, { true }, ::refusal) }
+        testScheduler.runCurrent()
+        assertEquals(1, calls, "The route-owned request must survive replacement of a ranking waiter")
+        release.complete(Unit)
+        assertNull(replacement.await())
+        assertTrue(cache.privateReadDenied(key))
+        assertTrue(OfflineReadCache(settings, "ranking-timeline").privateReadDenied(key))
+
+        val rejected = cache.privateReadRevocations.value
+        suspend fun fresh(): List<VisitTimelineEntryDto> { calls++; return emptyList() }
+        assertNull(reader.read(rejected, scopes, null, { true }, { true }, ::fresh))
+        assertEquals(1, calls, "A definitive refusal must not automatically retry")
+        val retry = Any()
+        val restored = reader.read(rejected, scopes, retry, { true }, { true }, ::fresh)
+        assertEquals(emptyList(), restored?.visible(cache, scopes))
+        assertFalse(cache.privateReadDenied(key))
+        assertFalse(OfflineReadCache(settings, "ranking-timeline").privateReadDenied(key))
+        assertEquals(2, calls)
+        assertNull(reader.read(rejected, scopes, retry, { true }, { true }, ::fresh))
+        assertEquals(2, calls, "The same explicit action cannot issue another request")
+    }
+
+    @Test
+    fun overviewRecordAndWorldmarkTimelineShareRefusalAcrossFirstAtlasRemount() = runTest {
+        val settings = MapSettings()
+        val cache = OfflineReadCache(settings, "overview-shared-timeline")
+        val key = OfflineReadCache.KEY_VISIT_TIMELINE
+        val scopes = listOf(key)
+        val reader = UnvisitedTimelineReader(cache, backgroundScope)
+        val started = CompletableDeferred<Unit>()
+        val release = CompletableDeferred<Unit>()
+        var calls = 0
+        suspend fun refusal(): List<VisitTimelineEntryDto> {
+            calls++
+            started.complete(Unit)
+            release.await()
+            throw ApiCallException(403, "Forbidden")
+        }
+        val stamp = cache.privateReadRevocations.value
+        // Records can begin during Overview loading, then disappear when the first atlas is shown.
+        val records = async { reader.readAutomatic(stamp, refreshExisting = true, connected = { true }, fetch = ::refusal) }
+        started.await()
+        records.cancelAndJoin()
+        val worldmark = async { reader.readAutomatic(stamp, connected = { true }, fetch = ::refusal) }
+        val ranking = async { reader.read(stamp, scopes, null, { true }, { true }, ::refusal) }
+        testScheduler.runCurrent()
+        assertEquals(1, calls, "The other Overview consumers must join the original request")
+        release.complete(Unit)
+        assertNull(worldmark.await())
+        assertNull(ranking.await())
+        assertTrue(cache.privateReadDenied(key))
+        assertTrue(OfflineReadCache(settings, "overview-shared-timeline").privateReadDenied(key))
+        val denied = cache.privateReadRevocations.value
+        suspend fun fresh(): List<VisitTimelineEntryDto> { calls++; return emptyList() }
+        assertNull(reader.readAutomatic(denied, refreshExisting = true, connected = { true }, fetch = ::fresh))
+        assertNull(reader.readAutomatic(denied, connected = { true }, fetch = ::fresh))
+        assertEquals(1, calls, "Neither remounted automatic consumer may retry the definitive refusal")
+        val explicit = reader.read(denied, scopes, Any(), { true }, { true }, ::fresh)
+        assertEquals(emptyList(), explicit?.visible(cache, scopes))
+        assertEquals(2, calls)
+        assertFalse(cache.privateReadDenied(key))
+    }
+
+    @Test
+    fun automaticTimelineResponseFromRetiredOwnerCannotGrantOrDeny() = runTest {
+        val key = OfflineReadCache.KEY_VISIT_TIMELINE
+        val serializer = ListSerializer(VisitTimelineEntryDto.serializer())
+        for (refused in listOf(false, true)) {
+            val cache = OfflineReadCache(MapSettings(), "retired-overview-$refused")
+            var ownerCurrent = true
+            val reader = UnvisitedTimelineReader(cache, backgroundScope) { { ownerCurrent } }
+            val started = CompletableDeferred<Unit>()
+            val release = CompletableDeferred<Unit>()
+            val stamp = cache.privateReadRevocations.value
+            val pending = async {
+                reader.readAutomatic(stamp, refreshExisting = true, connected = { true }) {
+                    started.complete(Unit)
+                    release.await()
+                    if (refused) throw ApiCallException(403, "Forbidden")
+                    emptyList()
+                }
+            }
+            started.await()
+            ownerCurrent = false
+            release.complete(Unit)
+            assertNull(pending.await())
+            assertNull(cache.load(key, serializer), "Retired owner cannot grant cached history")
+            assertFalse(cache.privateReadDenied(key), "Retired owner cannot deny the current scope")
+        }
+    }
+
+    @Test
+    fun joiningAutomaticTimelineWaiterRechecksItsOwnOwnerAfterAwait() = runTest {
+        val cache = OfflineReadCache(MapSettings(), "retired-overview-waiter")
+        val key = OfflineReadCache.KEY_VISIT_TIMELINE
+        val scopes = listOf(key)
+        var waiterCurrent = true
+        val reader = UnvisitedTimelineReader(cache, backgroundScope) { { waiterCurrent } }
+        val started = CompletableDeferred<Unit>()
+        val release = CompletableDeferred<Unit>()
+        val stamp = cache.privateReadRevocations.value
+        var calls = 0
+        suspend fun fetch(): List<VisitTimelineEntryDto> {
+            calls++
+            started.complete(Unit)
+            release.await()
+            return emptyList()
+        }
+        val active = async { reader.read(stamp, scopes, null, { true }, { true }, ::fetch) }
+        started.await()
+        val retired = async { reader.readAutomatic(stamp, refreshExisting = true, connected = { true }, fetch = ::fetch) }
+        testScheduler.runCurrent()
+        assertEquals(1, calls)
+        waiterCurrent = false
+        release.complete(Unit)
+        assertEquals(emptyList(), active.await()?.visible(cache, scopes))
+        assertNull(retired.await(), "A joined waiter must not receive another owner's authorized result")
+        assertEquals(1, calls)
+    }
+
+    @Test
+    fun worldmarkAutomaticReadStillFetchesModernTimelineWhenOnlyLegacyCacheExists() = runTest {
+        val cache = OfflineReadCache(MapSettings(), "worldmark-legacy-timeline")
+        val key = OfflineReadCache.KEY_VISIT_TIMELINE
+        val modern = ListSerializer(VisitTimelineEntryDto.serializer())
+        val legacy = ListSerializer(io.tripventory.shared.api.VisitEpisodeDto.serializer())
+        cache.save(OfflineReadCache.KEY_VISITS, legacy, emptyList())
+        assertEquals(emptyList(), cache.load(OfflineReadCache.KEY_VISITS, legacy))
+        assertNull(cache.load(key, modern))
+        val reader = UnvisitedTimelineReader(cache, backgroundScope)
+        var calls = 0
+        suspend fun fetch(): List<VisitTimelineEntryDto> { calls++; return emptyList() }
+        val stamp = cache.privateReadRevocations.value
+        assertNull(reader.readAutomatic(stamp, connected = { true }, fetch = ::fetch))
+        assertEquals(0, calls, "Ranking's cached legacy shortcut remains unchanged")
+        val fresh = reader.readAutomatic(stamp, refreshExisting = true, connected = { true }, fetch = ::fetch)
+        assertEquals(emptyList(), fresh?.visible(cache, listOf(key)))
+        assertEquals(emptyList(), cache.load(key, modern))
+        assertEquals(1, calls, "Worldmark still requests actual timeline when only legacy visits exist")
     }
 
     @Test

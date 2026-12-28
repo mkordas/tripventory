@@ -3426,8 +3426,9 @@ Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVI
 - **Verify:** `scripts/check.sh shared '*MemoryScan*'` && `scripts/check.sh composeApp '*MemoryScan*'`
 
 ### TV-880 - Raise the hundred best-known places to hero plates
-**PLANNED** · Med · M · P1 · Depends: TV-817 · Lanes: catalogue-art/hero
+**PLANNED** · High · M · P1 · Depends: TV-817 · Lanes: catalogue-art/hero
 - **Run:** art · Needs: vision, render · Why: hero plates for signature places.
+- **Tier:** High. Art direction across a hundred signature plates must survive parallax, ink animation and poster export while preserving small icons.
 - **Contract:** [Signature art](../product/EXPLORE_LIVING_ATLAS.md#signature-art)
 - **Touch:** `hero = true` sources and briefs only.
 - **Spec:** Second pass over the hero places: richer PLATE backdrop and detail layers, layer separation that reads well in parallax and stroke-by-stroke ink-in, checked at poster size (9:16 export). Owner reviews the hero contact sheet in the PR.
@@ -3753,8 +3754,9 @@ Forty disjoint drawing batches, all P1 since the TV-1000 reset (beyond the featu
 - **Verify:** scripts/check.sh shared '*Explore*' && scripts/check.sh composeApp '*Explore*'
 
 ### TV-892 - Create the Travel Masterpiece and reusable discovery posters
-**PLANNED** · Med · M · P2 · Depends: TV-835, TV-883 · Lanes: compose-ui/studio/explore-posters
-- **Run:** ui · Why: Implement the pinned feature and verify actual UI and interactions.
+**PLANNED** · High · M · P2 · Depends: TV-835, TV-883 · Lanes: compose-ui/studio/explore-posters
+- **Run:** design · Why: original composition and pagination for the Masterpiece poster.
+- **Tier:** High. Design a coherent poster hierarchy from a single miniature to 1,600 places across paginated print and vertical exports.
 - **Priority note:** Optional Explore follow-on beyond R0; implement when higher-priority eligible work is exhausted.
 - **Contract:** [Additional discovery and export contracts](../architecture/EXPLORE_ARCHITECTURE.md#additional-discovery-and-export-contracts).
 - **Spec:** Masterpiece composition for collected art; Atlas of Dreams reuses the Dream Map poster; Today's Discoveries reuses the day recap. Bounded deterministic poster layouts with readable pagination for large collections; explicit preview and export through existing Studio and PlaceArt, no new renderer.
@@ -4095,9 +4097,9 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Verify:** `scripts/check.sh composeApp '*Explore*'`; `TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh`.
 
 ### TV-1023 - Rebuild Overview hierarchy and an honest first-run state
-**PLANNED** · Med · L · P1 · Depends: TV-1001, TV-1002, TV-1136 · Lanes: compose-ui/overview/hierarchy, file/overview-travel-card
+**PLANNED** · High · L · P1 · Depends: TV-1001, TV-1002, TV-1136 · Lanes: compose-ui/overview/hierarchy, file/overview-travel-card
 - **Run:** ui · Why: hierarchy pinned by the defect register, period rules pinned by the travel analytics contract, judged on captures.
-- **Tier:** Med, because the defect register (D8–D12) pins the headline rule, the single tonal surface, the Edit placement, the empty state and the wide map share, and the [travel analytics](../architecture/TRAVEL_ANALYTICS.md) contract pins every period figure.
+- **Tier:** High. Reconcile first-run and returning layouts with period comparisons, partial date precision and the map hierarchy across screen sizes.
 - **Contract:** [Design audit — Overview](../product/DESIGN_AUDIT_2026-12-19.md#overview), defects D8–D12; [travel analytics](../architecture/TRAVEL_ANALYTICS.md) periods, comparison and presentation; TV-332/TV-370 own the First Stamp moment; TV-1024 owns partial-number rules; TV-1137 owns the drill-down.
 - **Spec:**
   - **D8:** Returning users see a state headline: counted countries and continents, from the existing footprint read. "Collect the world." appears only in the empty state.
@@ -5847,6 +5849,15 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Spec:** Reconcile shortlist, manifest, seeds, all deltas, explicit aliases, preview and coordinates to proposed publication keys. Count discovery and reserve separately. Compare against TV-1285 and TV-1286 decisions and actual published seeds. Verify the Kourion territory hold remains enforced unless an owner decision supersedes it. Check changes since the reviews first, then all unresolved flags. Use v0.4 cross-batch review on high-risk comparisons, starting with three, reusing prior evidence. Record exact inputs and findings in the ticket status. Coordinate any required row fixes under the corresponding file lanes and rerun after changes.
 - **Accept:** Every selected key has one owner and a reviewed decision. Report direct, alias, numeric, canonical and public counts with explicit denominators, plus per-key dispositions for all omissions. No invalid aliases, duplicate places, disputed subjects, unattempted evidence or unexplained losses. Documented UNKNOWNs remain eligible decisions. No numeric quota. Independent reviewer checks all remaining anomalies, ties, high-risk peers and publication exclusions.
 - **Verify:** TV-1271 suite, all attraction batches, `validate_ratings.py --rank attraction`, scope audit, `audit_coordinates.py`, `audit_duplicates.py` and `publication_review.py`. Distinguish edition-only findings from score blockers. Reconcile ranked keys with the proposed TV-1094 output.
+
+### TV-1288 - Open a private editable demo from the Google sign-in screen
+**PLANNED** · High · L · P1 · Depends: none · Lanes: backend/identity, compose-ui/sign-in, data/demo-import
+- **Run:** secure · Needs: vision · Why: separate browser access to private history and verify account isolation.
+- **Spec:** On the web welcome screen keep Google primary and offer “Enter demo code” only when configured. Mask the pasteable code, allow password managers, show a generic accessible error, label demo mode and offer sign-out. Use seven locales. No change to Google identity or native login. Default off. No general password accounts.
+- **Security:** Exchange a random 256-bit bearer code via same-origin HTTPS POST with CSRF protection, durable throttling coordinated with TV-1006, constant-time digest comparison and no-store. Keep only a verifier in Google Cloud Secret Manager. Never expose credentials in URLs, logs, analytics or browser storage. Issue short-lived revocable Secure HttpOnly SameSite browser sessions bound only to the isolated demo principal. Reject expired, rotated or disabled access. Allow full editing of demo history and profile through normal authorized APIs, including creation, import, updates, deletion and restore. Enforce CSRF and account scope on writes. Deny bulk export, public sharing, Google linking, credential administration and access to other accounts. Clear account caches on switching and logout.
+- **Data:** Provide an idempotent operator import for private byAir JSON and TVX journeys using existing validation, passenger confirmation, timeline and projection rules. Separate UUID and display name, no Google binding. Minimize to display facts, exclude booking identifiers, notes and raw files. Reconcile accepted, duplicate and rejected counts before enabling. Only synthetic fixtures in Git and CI.
+- **Accept:** Test disabled, invalid, throttled, expired, revoked and successful sessions, logout, full create-edit-delete-restore flows with persistence after re-login, cross-account API denial and Google/demo isolation in both directions. Verify phone and desktop entry, error, history and return to Google at 200% text and reduced motion. Document Cloud Run setup, rotation and rollback. Production activation and private import follow merge under owner control.
+- **Verify:** Backend integration tests, import replay and overlap tests, Wasm browser sign-in tests and registered phone/desktop visual review.
 
 ### TV-1155 - Copy only the dates of a saved trip
 **IMPLEMENTED** · Med · S · P2 · Lanes: compose-ui/trips/date-copy
