@@ -3,6 +3,9 @@ package io.tripventory.compose
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateMapOf
@@ -14,10 +17,14 @@ import androidx.compose.ui.semantics.semantics
 import io.tripventory.compose.common.ErrorBanner
 import io.tripventory.compose.common.UserFacingError
 import io.tripventory.shared.offline.OfflineReadCache
+import io.tripventory.shared.offline.DateOnlyReceiptState
+import io.tripventory.shared.offline.DateOnlyReceiptStatus
 import io.tripventory.shared.offline.store.LocalWriteResult
 
 internal class OfflineCopyStatus {
     private val failures = mutableStateMapOf<String, LocalWriteResult>()
+    private var dateOnlyReceipt by mutableStateOf(DateOnlyReceiptState())
+    fun recordDateOnlyReceipt(receipt: DateOnlyReceiptState) { dateOnlyReceipt = receipt }
     var worldmarkRevision by mutableIntStateOf(0)
         private set
 
@@ -30,7 +37,9 @@ internal class OfflineCopyStatus {
     val messageKey: String?
         get() = when {
             LocalWriteResult.QuotaExceeded in failures.values -> UiText.OFFLINE_COPY_STORAGE_FULL
-            failures.isNotEmpty() -> UiText.OFFLINE_COPY_FAILED
+            failures.isNotEmpty() || dateOnlyReceipt.status == DateOnlyReceiptStatus.Failed -> UiText.OFFLINE_COPY_FAILED
+            dateOnlyReceipt.status == DateOnlyReceiptStatus.Unconfirmed -> UiText.OFFLINE_COPY_UNCONFIRMED
+            dateOnlyReceipt.status == DateOnlyReceiptStatus.Pending -> UiText.OFFLINE_COPY_PENDING
             else -> null
         }
 
@@ -50,6 +59,7 @@ internal class OfflineCopyStatus {
 
     fun dismiss() {
         failures.clear()
+        dateOnlyReceipt = dateOnlyReceipt.copy(status = DateOnlyReceiptStatus.None)
     }
 }
 
@@ -69,6 +79,12 @@ internal fun rememberOfflineReadCache(accountNamespace: String): OfflineReadCach
 @Composable
 internal fun OfflineCopyNotice(status: OfflineCopyStatus, modifier: Modifier = Modifier) {
     val messageKey = status.messageKey ?: return
+    if (messageKey == UiText.OFFLINE_COPY_PENDING) {
+        Text(LocalUiStrings.current.text(messageKey),
+            modifier = modifier.semantics { liveRegion = LiveRegionMode.Polite },
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
+        return
+    }
     ErrorBanner(
         error = UserFacingError(LocalUiStrings.current.text(messageKey)),
         modifier = modifier.semantics { liveRegion = LiveRegionMode.Polite },

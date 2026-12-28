@@ -475,13 +475,14 @@ internal class AppSessionController(
         }
         dates.getOrNull()?.let { flights ->
             val serializer = ListSerializer(DateOnlyFlightDto.serializer())
-            val changed = cachedDateOnlyFlightsOrNull() != flights
             val stored = if (!dateRecovery) readCache.save(OfflineReadCache.KEY_DATE_ONLY_FLIGHTS, serializer, flights) else null
             // A successful IndexedDB enqueue does not mean the new history survives immediate reload.
-            // Confirm the changed generation, not unrelated later writes in the shared IndexedDB queue.
-            // A failed cache write still exposes authoritative server data and the existing offline-copy warning.
-            if (changed && stored == LocalWriteResult.Stored) {
-                readCache.confirmsDateOnlyHistoryGeneration(flights)
+            // Even equal content is written as a fresh generation; confirm its exact manifest/chunks,
+            // not unrelated later writes. An unconfirmed cache never hides authoritative online data.
+            if (stored == LocalWriteResult.Stored) {
+                readCache.confirmsDateOnlyHistoryGeneration(flights, ownerCurrent = { sessionActive(session) }) { observe ->
+                    launchForSession(cancelOnClose = true) { observe() }
+                }
             }
             if (!sessionActive(session)) return@withLock
             dateOnlyHistoryKnown = true
