@@ -44,6 +44,7 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
         artwork.scrollComposeInMainList()
         edit.scrollComposeInMainList()
         var offlineSnapshotRequests = 0
+        var offlineFlightHistoryRequests = 0
         var auditingOffline = true
         var auditingReconnect = false
         val expectedHistoryReads = setOf("/api/v1/flights", "/api/v1/flights/date-only")
@@ -57,10 +58,14 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
             }
         }
         page.onRequest { request ->
-            if (auditingReconnect && request.method() == "GET" &&
-                java.net.URI.create(request.url()).path in expectedHistoryReads) reconnectRequests += request
-            if (auditingOffline && request.method() == "GET" &&
-                request.url().substringBefore('?').endsWith("/api/v1/places/snapshot")) offlineSnapshotRequests++
+            if (request.method() == "GET") {
+                val path = java.net.URI.create(request.url()).path
+                if (auditingReconnect && path in expectedHistoryReads) reconnectRequests += request
+                if (auditingOffline) {
+                    if (path == "/api/v1/places/snapshot") offlineSnapshotRequests++
+                    if (path in expectedHistoryReads) offlineFlightHistoryRequests++
+                }
+            }
         }
         context.setOffline(true)
         try {
@@ -80,9 +85,9 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
             assertEquals(403, response.status())
             assertThat(edit).hasCount(0)
             assertThat(page.locator("[id^='entity-visit-delete-']")).hasCount(0)
-            // Reconnect deliberately starts an account-owned, sequential two-lane history refresh.
-            // Finish those actual requests before the second deliberate network cut.
-            page.waitForCondition { reconnectHistory == expectedHistoryReads }
+            // Both current reconnect GETs must have completed successfully, not
+            // just received headers or a previous request's cached response.
+            page.waitForCondition { reconnectHistory == expectedHistoryReads && reconnectRequests.isEmpty() }
             auditingReconnect = false
             auditingOffline = true
             context.setOffline(true)
@@ -95,6 +100,7 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
             assertThat(edit).hasCount(0)
             assertThat(page.locator("[id^='entity-visit-delete-']")).hasCount(0)
             assertEquals(0, offlineSnapshotRequests, "Known offline Explore must not request the place snapshot")
+            assertEquals(0, offlineFlightHistoryRequests, "Known offline Explore must not request flight history")
             auditingOffline = false
             page.unroute("**/api/v1/entities/$placeId")
             val restored = page.waitForResponse(
@@ -1301,7 +1307,22 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(want).containsText("Go again")
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#explore-actions-$id").getByText("Log another visit")).hasCount(0)
         page.waitForCondition { want.isEnabled() && want.getAttribute("aria-selected") != "true" }
-        want.clickComposeInMainList()
+        // Selection is optimistic. Let the server accept Go again before installing
+        // the conflict route, so the first edit cannot consume the injected 409.
+        fun isWantAction(request: com.microsoft.playwright.Request, action: String): Boolean {
+            if (request.method() != "POST" || !request.url().endsWith("/api/v1/sync/mutations")) return false
+            return runCatching {
+                val command = com.google.gson.JsonParser.parseString(request.postData().orEmpty()).asJsonObject
+                val wantMutation = command.getAsJsonObject("wantMutation")
+                command.get("mutationType").asString == "WANT_MUTATE" &&
+                    wantMutation.get("geoEntityId").asString == id && wantMutation.get("action").asString == action
+            }.getOrDefault(false)
+        }
+        val goAgain = page.waitForResponse(
+            { response -> isWantAction(response.request(), "SET") },
+            { want.clickComposeInMainList() },
+        )
+        assertTrue(goAgain.ok(), "The server must accept Go again before testing a conflict")
         page.waitForCondition { want.isEnabled() && want.getAttribute("aria-selected") == "true" }
         want.scrollComposeIntoView(bottomInset = 90.0)
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(firstMoment).hasCount(0)
@@ -1310,13 +1331,14 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
         val mutationRoute = "**/api/v1/sync/mutations"
         var injected = 0
         page.route(mutationRoute) { route ->
-            if (route.request().method() == "POST" && route.request().postData().orEmpty().contains("WANT_MUTATE")) {
+            if (isWantAction(route.request(), "CLEAR")) {
                 injected++
                 route.fulfill(com.microsoft.playwright.Route.FulfillOptions()
                     .setStatus(409).setContentType("application/json")
                     .setBody("""{"detail":"Want intent changed. Refresh Explore state before retrying."}"""))
             } else route.resume()
         }
+        page.waitForCondition { want.isEnabled() && want.getAttribute("aria-selected") == "true" }
         want.clickComposeInMainList()
         val conflict = page.locator("#explore-want-conflict-$id")
         conflict.waitFor()

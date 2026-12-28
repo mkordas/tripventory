@@ -100,13 +100,14 @@ internal fun AchievementsScreen(api: TravelDataApi, readCache: OfflineReadCache,
     exploreStore: io.tripventory.compose.explore.ExploreStateStore? = null,
     story: io.tripventory.shared.domain.wrapped.WrappedStoryLaunch? = null,
     onStoryClosed: () -> Unit = {},
+    filmOwnerCurrent: () -> Boolean = { true },
 ) {
     // All screen state AND its coroutine scope belong to the same account. Disposing this key
     // cancels pending Wrapped loads, even if the new account happens to have identical inputs.
     AccountScopedAchievements(accountNamespace) {
         AccountAchievementsScreen(api, readCache, accountNamespace, airportCatalogue, aircraftTypeApi,
             journey, worldmark, onWrappedVisibilityChanged, onWrappedOpenedByUser, placeCatalogue, exportController, exploreStore,
-            story, onStoryClosed)
+            story, onStoryClosed, filmOwnerCurrent)
     }
 }
 
@@ -128,6 +129,7 @@ private fun AccountAchievementsScreen(
     exploreStore: io.tripventory.compose.explore.ExploreStateStore?,
     story: io.tripventory.shared.domain.wrapped.WrappedStoryLaunch?,
     onStoryClosed: () -> Unit,
+    filmOwnerCurrent: () -> Boolean,
 ) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
@@ -208,6 +210,11 @@ private fun AccountAchievementsScreen(
         }
     }
     wrapped?.takeIf { currentPrivate() }?.let {
+        val openedInput = it
+        val openFilmCurrent = remember(openedInput, filmOwnerCurrent, privateFrame.key) {
+            { wrapped === openedInput && currentPrivate() && filmOwnerCurrent() }
+        }
+        val filmProjection = io.tripventory.compose.wrapped.film.rememberTravelFilms(readCache, airportCatalogue, openFilmCurrent)
         // Keep the unrelated global capture action out of the studio while retaining sync-conflict access.
         DisposableEffect(accountNamespace) {
             onWrappedVisibilityChanged(true)
@@ -227,6 +234,9 @@ private fun AccountAchievementsScreen(
             hostExportController = exportController,
             exploreStore = exploreStore,
             initialStory = pendingStory,
+            travelFilms = filmProjection?.visible(readCache),
+            filmSourceCurrent = { filmProjection?.visible(readCache) != null },
+            filmCanSave = { filmProjection?.visible(readCache) != null },
         )
         return
     }
