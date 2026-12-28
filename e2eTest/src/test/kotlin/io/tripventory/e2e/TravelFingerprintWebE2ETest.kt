@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
+import java.util.Locale
 
 /** The Travel Fingerprint in the real app: counted countries of the account, both views, one ring and the way back. */
 class TravelFingerprintWebE2ETest : WebE2ESupport() {
@@ -29,6 +30,12 @@ class TravelFingerprintWebE2ETest : WebE2ESupport() {
         captureEvidence("travel-fingerprint-full-wide", stable = true)
         page.locator("#travel-fingerprint-mode-outlines").clickCompose()
         captureEvidence("travel-fingerprint-outlines-wide", stable = true)
+        val picker = page.locator("#travel-fingerprint-year-picker")
+        picker.clickCompose(requireWholeBounds = true)
+        page.locator("#travel-fingerprint-year-2023").clickCompose(requireWholeBounds = true)
+        assertThat(picker).hasText("2023")
+        page.locator("#travel-fingerprint-reset").clickCompose()
+        assertThat(picker).hasText("2024")
         page.locator("#travel-fingerprint-row-3").clickCompose()
         assertThat(page.locator("#travel-fingerprint-number")).hasText("Country #3")
         page.setViewportSize(390, 844)
@@ -47,9 +54,12 @@ class TravelFingerprintWebE2ETest : WebE2ESupport() {
         val response = route.fetch()
         val real = response.text()
         assertEquals(4, Regex("\"geoEntityId\"").findAll(real).count(), real)
+        val alpha2 = Locale.getISOCountries().associateBy { Locale.forLanguageTag("und-$it").getISO3Country() }
         val more = INVENTED.entries.withIndex().joinToString(",") { (index, country) ->
+            val code = alpha2.getValue(country.key)
+            val flag = code.map { Character.toChars(0x1F1E6 + (it - 'A')).concatToString() }.joinToString("")
             val day = java.time.LocalDate.of(2020, 1, 10).plusDays(index * 45L)
-            """{"geoEntityId":"00000000-0000-4000-8000-${index.toString().padStart(12, '0')}","name":"${country.key}","mapKey":"${country.key}","isoAlpha3":"${country.key}","continent":"${country.value}","firstFrom":"$day","firstUntil":"$day","orderCertain":true,"visits":1}"""
+            """{"geoEntityId":"00000000-0000-4000-8000-${index.toString().padStart(12, '0')}","name":"${country.key}","mapKey":"${country.key}","isoAlpha3":"${country.key}","isoAlpha2":"$code","flagEmoji":"$flag","continent":"${country.value}","firstFrom":"$day","firstUntil":"$day","orderCertain":true,"visits":1}"""
         }
         val end = real.indexOf("],", real.indexOf("\"countries\""))
         assertTrue(end > 0, real)

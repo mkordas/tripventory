@@ -24,10 +24,15 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.List
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Share
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -52,6 +57,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -60,6 +66,7 @@ import androidx.compose.ui.unit.dp
 import io.tripventory.compose.CountryFlag
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.TripventoryIcons
+import io.tripventory.compose.UiText
 import io.tripventory.compose.UiTextFingerprint
 import io.tripventory.compose.common.LoadingState
 import io.tripventory.compose.countryprofile.LocalOpenCountryProfile
@@ -269,17 +276,38 @@ private fun Timeline(host: TravelFingerprintHost, piece: TravelFingerprint) {
             onReplay = { view.seek(0f); view.togglePlay() }, chapters = marks) {
             StudioIconAction(TripventoryIcons.CenterFocusStrong, strings.text(UiTextFingerprint.RESET), "travel-fingerprint-reset") { view.seek(1f); view.reset() }
         }
-        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (piece.calendarClock != null) {
-                for (real in listOf(false, true)) WrappedChip(strings.text(if (real) UiTextFingerprint.PACE_CALENDAR else UiTextFingerprint.PACE_ORDER), null,
-                    calendar == real, if (real) "travel-fingerprint-calendar" else "travel-fingerprint-order") {
-                    calendar = real
-                    view.setClock((if (real) piece.calendarClock else piece.evenClock), piece.size)
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            // Keep the year picker reachable even when large text makes the playback choices scroll.
+            Row(Modifier.weight(1f, fill = false).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (piece.calendarClock != null) {
+                    for (real in listOf(false, true)) WrappedChip(strings.text(if (real) UiTextFingerprint.PACE_CALENDAR else UiTextFingerprint.PACE_ORDER), null,
+                        calendar == real, if (real) "travel-fingerprint-calendar" else "travel-fingerprint-order") {
+                        calendar = real
+                        view.setClock((if (real) piece.calendarClock else piece.evenClock), piece.size)
+                    }
+                }
+                val calm by rememberCalm()
+                if (!calm) WrappedChip(strings.text(UiTextFingerprint.TURN), null, view.turning, "travel-fingerprint-turn") { view.toggleTurning() }
+            }
+            if (piece.years.isNotEmpty()) {
+                var open by remember(piece) { mutableStateOf(false) }
+                val caption = strings.text(UiText.YEAR)
+                Box(Modifier.semantics { contentDescription = "$caption · $year" }) {
+                    WrappedChip(newest.day?.year?.toString() ?: caption, Icons.Filled.KeyboardArrowDown,
+                        false, "travel-fingerprint-year-picker") { open = true }
+                    DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+                        for ((label, count) in piece.years.asReversed()) {
+                            val current = shown == count
+                            DropdownMenuItem(
+                                text = { Text("$label") },
+                                trailingIcon = { if (current) Icon(Icons.Filled.Check, null) },
+                                modifier = Modifier.testTag("travel-fingerprint-year-$label").semantics { selected = current },
+                                onClick = { open = false; view.seekCount(count) },
+                            )
+                        }
+                    }
                 }
             }
-            val calm by rememberCalm()
-            if (!calm) WrappedChip(strings.text(UiTextFingerprint.TURN), null, view.turning, "travel-fingerprint-turn") { view.toggleTurning() }
-            for ((label, count) in piece.years.asReversed()) WrappedChip("$label", null, view.progress < 1f && shown == count, "travel-fingerprint-year-$label") { view.seekCount(count) }
         }
     }
 }

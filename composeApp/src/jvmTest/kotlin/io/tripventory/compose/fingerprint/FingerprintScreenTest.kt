@@ -210,7 +210,11 @@ class FingerprintScreenTest {
         val at = host.view.count
         frames(20); assertEquals(at, host.view.count)
         click("travel-fingerprint-calendar"); frames(3)
+        assertNull(find("travel-fingerprint-year-2005"))
+        click("travel-fingerprint-year-picker")
         click("travel-fingerprint-year-2005"); frames(5)
+        untilGone("travel-fingerprint-year-2005")
+        assertEquals("2005", texts("travel-fingerprint-year-picker"))
         assertEquals("2005", texts("travel-fingerprint-counter").substringAfter("· "))
         save("full-phone-2005")
         click("travel-fingerprint-reset"); settle()
