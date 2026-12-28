@@ -1,0 +1,20 @@
+{
+  "pr": 1186,
+  "head": "ff884ac8dfe41aac56721515aebad14067fd1167",
+  "revision": "ff884ac8dfe41aac56721515aebad14067fd1167",
+  "spec": "earth-hybrid-synthetic-wide, earth-hybrid-credit-wide, earth-hybrid-synthetic-phone, earth-hybrid-credit-phone",
+  "views": [
+    "earth-hybrid-synthetic-wide",
+    "earth-hybrid-credit-wide",
+    "earth-hybrid-synthetic-phone",
+    "earth-hybrid-credit-phone"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "earth-hybrid-synthetic-wide": "desktop",
+    "earth-hybrid-synthetic-phone": "mobile",
+    "earth-hybrid-credit-wide": "desktop",
+    "earth-hybrid-credit-phone": "mobile"
+  },
+  "key": "5017eb6815e3176c"
+}
