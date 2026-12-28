@@ -36,8 +36,11 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -154,9 +157,7 @@ internal fun WorldmarkCard(
                             }
                             Row(Modifier.fillMaxWidth().padding(horizontal = 20.dp),
                                 verticalAlignment = Alignment.CenterVertically) {
-                                Text(worldmarkRingDescription(rings[selected], strings),
-                                    Modifier.weight(1f).testTag("worldmark-selected"),
-                                    style = MaterialTheme.typography.titleMedium, color = accent)
+                                WorldmarkSelectedSummary(rings[selected], accent, Modifier.weight(1f))
                                 TextButton(onClick = { motion.playing = !motion.playing },
                                     modifier = Modifier.testTag("worldmark-playback"),
                                     border = BorderStroke(1.dp, accent.copy(alpha = 0.42f)),
@@ -250,6 +251,17 @@ private fun WorldmarkMemberRow(member: WorldmarkMember, accent: Color, tag: Stri
         if (route != null) Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null,
             Modifier.size(18.dp), tint = colors.onSurfaceVariant)
     }
+}
+
+/** The same visible selected total is also one live, unambiguous accessibility label. */
+@Composable
+internal fun WorldmarkSelectedSummary(ring: AtlasRing, accent: Color, modifier: Modifier = Modifier) {
+    val description = worldmarkRingDescription(ring, LocalUiStrings.current)
+    Text(description, modifier.clearAndSetSemantics {
+        testTag = "worldmark-selected"
+        contentDescription = description
+        liveRegion = LiveRegionMode.Polite
+    }, style = MaterialTheme.typography.titleMedium, color = accent)
 }
 
 @Composable

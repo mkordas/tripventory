@@ -13,6 +13,7 @@ import org.junit.jupiter.api.Test
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse
 import java.time.Duration
+import java.util.regex.Pattern
 
 class WorldmarkWebE2ETest : WebE2ESupport() {
     private fun member(id: String, expected: String): Locator {
@@ -21,6 +22,15 @@ class WorldmarkWebE2ETest : WebE2ESupport() {
         val label = row.getAttribute("aria-label").orEmpty() + " " + row.textContent().orEmpty()
         assertTrue(label.contains(expected), "Expected $expected in $label")
         return row
+    }
+
+    private fun assertSelectedAirports(count: Int) {
+        // The selected title is one rendered, live accessibility label. Match
+        // the exact count and a real denominator instead of unscoped text.
+        val selected = page.locator("#worldmark-selected")
+        assertThat(selected).hasAttribute("aria-label",
+            Pattern.compile("^Airports:[\\s\\u00a0\\u202f]*$count[\\s\\u00a0\\u202f]*/[\\s\\u00a0\\u202f]*[1-9][0-9]*$"))
+        assertThat(selected).isVisible()
     }
 
     private fun seedSights(count: Int): List<com.google.gson.JsonElement> {
@@ -123,7 +133,7 @@ class WorldmarkWebE2ETest : WebE2ESupport() {
         try {
             page.touchscreen().tap(x + box.width * 0.366, y - box.width * 0.091)
             page.getByText("Every airport you visit counts").waitFor()
-            page.getByText("Airports: 2 /").waitFor()
+            assertSelectedAirports(2)
             val initial = globe.screenshot()
             gesture(listOf(0.0), listOf(68.0))
             page.waitForCondition { !globe.screenshot().contentEquals(initial) }
@@ -220,7 +230,7 @@ class WorldmarkWebE2ETest : WebE2ESupport() {
         val storyBounds = checkNotNull(airportStory.boundingBox())
         assertTrue(storyBounds.y >= 0 && storyBounds.y + storyBounds.height <= 844)
         assertEquals(overviewUrl, page.url())
-        page.getByText("Airports: 3 /").waitFor()
+        assertSelectedAirports(3)
         assertThat(card.locator("[aria-label^='2 / ']").first()).isVisible()
         captureEvidence("worldmark-card-phone-dark", stable = true)
         fun toggle(domain: String) = page.locator("#worldmark-ring-$domain").clickCompose(requireWholeBounds = true)
