@@ -333,6 +333,28 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
     }
 
     @Test
+    fun `a completed trip shows places only that trip added`() = withFailureArtifact {
+        page.navigate(webBaseUrl)
+        page.locator("#navigation-road_trips").clickCompose()
+        page.locator("#road-trip-city-search").waitFor()
+        page.selectDate("road-trip-dates", "1998-04-12")
+        page.fillCompose("Find a place", "Ljubljana")
+        page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
+            Page.GetByRoleOptions().setName("+ Ljubljana · Slovenia")).clickComposeAndDismiss()
+        page.getByText("Past trip saved").waitFor()
+        page.locator("#road-trip-done").clickComposeInMainList()
+        val saved = page.locator("[id^='road-trip-item-']").filter(
+            com.microsoft.playwright.Locator.FilterOptions().setHasText("Ljubljana"))
+        saved.clickComposeInMainList(horizontalFraction = 0.25)
+        page.locator("#road-trip-detail-page").waitFor()
+        page.locator("#road-trip-unique-contribution").waitFor()
+        page.getByText("Only this trip", Page.GetByTextOptions().setExact(true)).waitFor()
+        page.locator("[id^='road-trip-unique-city-']").first().waitFor()
+        page.locator("#road-trip-detail-back").clickComposeInMainList()
+        assertThat(saved).isVisible()
+    }
+
+    @Test
     fun `a trip can be named, and a deleted trip comes back with undo`() = withFailureArtifact {
         page.navigate(webBaseUrl)
         page.locator("#navigation-road_trips").clickCompose()

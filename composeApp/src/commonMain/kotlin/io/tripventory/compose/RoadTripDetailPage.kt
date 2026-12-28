@@ -41,7 +41,9 @@ import io.tripventory.compose.map.RoadTripMapStop
 import io.tripventory.shared.api.AirportSnapshotEntryDto
 import io.tripventory.shared.api.ExperienceSummaryDto
 import io.tripventory.shared.api.PlaceDto
+import io.tripventory.compose.roadtrip.TripUniqueContributionCard
 import io.tripventory.shared.api.RoadTripDto
+import io.tripventory.shared.api.TripUniqueContributionDto
 import io.tripventory.shared.domain.GeoCoordinate
 import io.tripventory.shared.domain.TravelMode
 import io.tripventory.shared.experience.TripTimingAdvisor
@@ -90,6 +92,8 @@ internal fun RoadTripDetailPage(
     var stayRevision by remember(tripId) { mutableStateOf(0) }
     var stopSummaries by remember(tripId, accountNamespace) { mutableStateOf<Map<String, ExperienceSummaryDto?>>(emptyMap()) }
     var creditedPlaceNames by remember(tripId, accountNamespace) { mutableStateOf<Map<String, String>>(emptyMap()) }
+    var uniqueContribution by remember(tripId, accountNamespace) { mutableStateOf<TripUniqueContributionDto?>(null) }
+    var uniqueContributionFailed by remember(tripId, accountNamespace) { mutableStateOf(false) }
     @Suppress("DEPRECATION")
     val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
     val saveFile = rememberSaveTextFile()
@@ -203,6 +207,34 @@ internal fun RoadTripDetailPage(
                             Text(localizedDistanceMethodology(strings, trip), style = MaterialTheme.typography.bodySmall, modifier = Modifier.testTag("road-trip-detail-distance-note"))
                         }
                         if (isGps) Text(strings.text(UiTextWorld.GPS_POINTS_SAVED, trip.trackPointCount), style = MaterialTheme.typography.bodySmall)
+                    }
+                }
+
+                if (trip.status == "COMPLETED") {
+                    LaunchedEffect(trip.id, trip.rowVersion, accountNamespace, attempt) {
+                        uniqueContributionFailed = false
+                        if (OfflineMode.disconnected.value) {
+                            uniqueContribution = null
+                            return@LaunchedEffect
+                        }
+                        val result = cancellableRunCatching { api.uniqueContribution(trip.id) }
+                        kotlinx.coroutines.currentCoroutineContext().ensureActive()
+                        val fresh = result.getOrNull()
+                        if (fresh != null && fresh.tripId == trip.id) {
+                            uniqueContribution = fresh
+                        } else if (result.exceptionOrNull() != null) {
+                            uniqueContribution = null
+                            uniqueContributionFailed = true
+                        }
+                    }
+                    uniqueContribution?.let { TripUniqueContributionCard(it, strings, onOpenPlace) }
+                    if (uniqueContributionFailed) {
+                        Text(
+                            strings.text(UiTextWorld.ROAD_ONLY_THIS_TRIP_FAILED),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier.testTag("road-trip-unique-contribution-failed"),
+                        )
                     }
                 }
 
