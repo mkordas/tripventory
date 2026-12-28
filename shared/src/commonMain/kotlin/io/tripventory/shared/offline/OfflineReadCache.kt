@@ -46,6 +46,8 @@ interface OfflineCacheStorage {
     fun remove(key: String)
     /** Wait until previously accepted writes are persisted (IndexedDB queues them asynchronously). */
     suspend fun awaitPersistence() = Unit
+    /** Optional exact-key receipt; null means the caller must use the existing full persistence barrier. */
+    suspend fun awaitPersistenceFor(keys: Set<String>): Boolean? = null
 }
 
 class SettingsCacheStorage(private val settings: Settings = Settings()) : OfflineCacheStorage {
@@ -691,6 +693,22 @@ class OfflineReadCache(
         storage.awaitPersistence()
         val expected = json.encodeToString(serializer, value)
         return store(key).read() == expected
+    }
+
+    /** Confirm only the just-written ordinary historical flight generation, not unrelated later catalogue writes.
+     * A legacy Settings copy cannot witness a new primary generation. Privacy recovery still uses its stricter
+     * existing full persistence and marker protocol.
+     */
+    suspend fun confirmsDateOnlyHistoryGeneration(value: List<DateOnlyFlightDto>): Boolean {
+        val key = KEY_DATE_ONLY_FLIGHTS
+        if (unavailablePrivatePayload(key) || flightPayloadDenied(key)) return false
+        val epoch = cacheEpoch
+        val primary = (storage as? MigratingStorage)?.primaryPrivateMarkerStorage() ?: storage
+        val confirmed = ChunkedLocalStore(primary, "tripventory.store.cache.$namespace.$key")
+            .confirmsGeneration(json.encodeToString(ListSerializer(DateOnlyFlightDto.serializer()), value))
+        if (cacheEpoch != epoch || flightPayloadDenied(key)) return false
+        if (!confirmed) onSave?.invoke(key, LocalWriteResult.Failed("generation-unconfirmed"))
+        return confirmed
     }
 
     fun <T> load(key: String, serializer: KSerializer<T>): T? {
