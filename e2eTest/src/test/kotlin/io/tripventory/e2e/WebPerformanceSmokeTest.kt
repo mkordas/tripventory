@@ -118,22 +118,17 @@ class WebPerformanceSmokeTest : WebE2ESupport() {
         overviewReady()
         val map = page.locator("#country-map-canvas")
         map.waitFor()
-        page.waitForCondition {
-            val box = map.boundingBox() ?: return@waitForCondition false
-            val viewport = checkNotNull(page.viewportSize())
-            val left = maxOf(0.0, box.x)
-            val top = maxOf(0.0, box.y)
-            val right = minOf(viewport.width.toDouble(), box.x + box.width)
-            val bottom = minOf(viewport.height.toDouble(), box.y + box.height)
-            right - left >= 160.0 && bottom - top >= 120.0
-        }
-        nextFrame()
-        val bounds = checkNotNull(map.boundingBox()) { "Overview atlas must be laid out" }
+        // The initial offline notice can move the canvas while the map is already visible.
+        assertThat(page.getByText("Offline copy not updated. Retry to save a fresh copy.")).hasCount(0)
+        map.scrollComposeIntoView(bottomInset = 20.0, minimumStableMillis = 350L)
+        val bounds = map.requireStablePaintedBounds(browserBottomInset = 20.0, verticalInset = 0.0,
+            minimumTargetHeight = 120.0, minimumColors = 24)
         val viewport = checkNotNull(page.viewportSize())
         val left = maxOf(0.0, bounds.x)
         val top = maxOf(0.0, bounds.y)
         val right = minOf(viewport.width.toDouble(), bounds.x + bounds.width)
         val bottom = minOf(viewport.height.toDouble(), bounds.y + bounds.height)
+        assertTrue(right - left >= 160.0 && bottom - top >= 120.0, "Atlas must be visibly rendered before wheel input")
         val x = (left + right) / 2.0
         val y = (top + bottom) / 2.0
         val clip = Page.ScreenshotOptions().setClip(left, top, right - left, bottom - top)

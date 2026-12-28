@@ -188,8 +188,11 @@ class OverviewAtlasZoomWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#first-atlas-header")).isHidden()
         val map = page.locator("#country-map-canvas")
         map.waitFor()
-        map.scrollComposeIntoView(bottomInset = 20.0)
-        val bounds = checkNotNull(map.boundingBox())
+        // The initial offline notice can move the canvas while the map is already visible.
+        assertThat(page.getByText("Offline copy not updated. Retry to save a fresh copy.")).hasCount(0)
+        map.scrollComposeIntoView(bottomInset = 20.0, minimumStableMillis = 350L)
+        val bounds = map.requireStablePaintedBounds(browserBottomInset = 20.0, verticalInset = 0.0,
+            minimumTargetHeight = 120.0, minimumColors = 24)
         val viewport = checkNotNull(page.viewportSize())
         val left = maxOf(0.0, bounds.x)
         val top = maxOf(0.0, bounds.y)
