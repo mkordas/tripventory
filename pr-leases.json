@@ -1,11 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:1097": {
-      "owner": "dot-b0633-atlas-ready",
-      "expectedHead": "b141dd4f33577813830d72334cca3740428dc71d",
-      "baseHead": "60876e416abf1d0ba65a34b0131ebb8ebe88047a",
-      "leaseUntil": "2026-12-28T05:39:19.054Z"
-    }
-  }
+  "leases": {}
 }
