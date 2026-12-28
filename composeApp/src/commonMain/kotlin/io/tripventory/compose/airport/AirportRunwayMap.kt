@@ -1,7 +1,9 @@
 package io.tripventory.compose.airport
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -9,13 +11,18 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -29,11 +36,17 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
@@ -47,8 +60,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
+import io.tripventory.compose.TripventoryIcons
 import io.tripventory.shared.airport.RunwayCameraTransform
 import io.tripventory.shared.airport.RunwayEndIdentity
 import io.tripventory.shared.airport.RunwayOverlay
@@ -58,6 +73,7 @@ import io.tripventory.shared.api.AirportRunwayDto
 import io.tripventory.shared.explore.GeoPoint
 import io.tripventory.shared.explore.Geodesic
 import kotlin.math.PI
+import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.min
@@ -159,11 +175,9 @@ internal class RunwayFrame private constructor(
  * TV-1217: offline runway diagram on the airport profile. A choice only highlights a direction for
  * this view; it is never stored and never presented as an assigned runway.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun AirportRunwayMap(airportId: String, runways: List<AirportRunwayDto>) {
     val strings = LocalUiStrings.current
-    val focus = LocalFocusManager.current
     val drawable = remember(runways) { drawableRunways(runways) }
     val missing = remember(runways) { unmappedRunwayCount(runways) }
     if (drawable.isEmpty() && missing == 0) return
@@ -171,87 +185,190 @@ internal fun AirportRunwayMap(airportId: String, runways: List<AirportRunwayDto>
     var choice by remember(airportId, runways) { mutableStateOf<RunwayEndChoice?>(null) }
     Surface(
         modifier = Modifier.fillMaxWidth().testTag("airport-runways"),
-        shape = MaterialTheme.shapes.medium,
+        shape = MaterialTheme.shapes.large,
         color = MaterialTheme.colorScheme.surfaceContainer,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     ) {
         Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             Text(
                 strings.text(UiTextRunway.TITLE), Modifier.semantics { heading() },
-                style = MaterialTheme.typography.titleMedium,
+                style = MaterialTheme.typography.titleLarge,
             )
-            if (drawable.isNotEmpty()) {
-                RunwayCanvas(drawable, choice) { choice = it }
-                val selected = choice?.let { picked -> drawable.firstOrNull { it.runwayId == picked.runwayId } }
-                Box(Modifier.fillMaxWidth().heightIn(min = 48.dp), contentAlignment = Alignment.CenterStart) {
-                    if (selected == null) {
-                        Text(
-                            strings.text(UiTextRunway.PICK), style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    } else {
-                        val from = choice!!.identity
-                        val to = if (from == RunwayEndIdentity.LE) RunwayEndIdentity.HE else RunwayEndIdentity.LE
-                        FlowRow(
-                            Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            itemVerticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            Column(Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite }) {
-                                Text(
-                                    strings.text(
-                                        UiTextRunway.SELECTED,
-                                        designatorOf(selected, from) ?: "?", designatorOf(selected, to) ?: "?",
-                                    ),
-                                    Modifier.testTag("airport-runway-direction"),
-                                    style = MaterialTheme.typography.titleSmall,
-                                )
-                                Text(
-                                    strings.text(UiTextRunway.SIMULATED), Modifier.testTag("airport-runway-simulated-note"),
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.tertiary,
-                                )
-                            }
-                            TextButton(
-                                onClick = { focus.clearFocus(force = true); choice = null },
-                                modifier = Modifier.heightIn(min = 48.dp).testTag("airport-runway-reset"),
-                            ) { Text(strings.text(UiTextRunway.RESET)) }
-                        }
-                    }
+            val missingNote: @Composable () -> Unit = {
+                if (missing > 0) {
+                    Text(
+                        strings.text(UiTextRunway.MISSING, missing), Modifier.testTag("airport-runway-missing"),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
+            }
+            if (drawable.isEmpty()) {
+                missingNote()
+                return@Column
+            }
+            val controls: @Composable () -> Unit = {
+                RunwayDirection(drawable, choice) { choice = null }
+                val longest = drawable.mapNotNull { it.lengthMeters }.maxOfOrNull { it.toDouble() }
                 drawable.forEach { runway ->
-                    FlowRow(
-                        Modifier.widthIn(max = 420.dp).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        itemVerticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        Column(Modifier.weight(1f)) {
-                            Text(runwayName(runway), style = MaterialTheme.typography.titleSmall)
-                            Text(
-                                runway.lengthMeters?.let { strings.text(UiTextRunway.LENGTH, strings.decimal(it, 0)) }
-                                    ?: strings.text(UiTextRunway.LENGTH_UNKNOWN),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                        RunwayEndIdentity.entries.forEach { identity ->
-                            designatorOf(runway, identity)?.let { designator ->
-                                val picked = RunwayEndChoice(runway.runwayId, identity)
-                                FilterChip(
-                                    selected = choice == picked,
-                                    onClick = { choice = picked },
-                                    label = { Text(designator) },
-                                    modifier = Modifier.heightIn(min = 48.dp)
-                                        .testTag(runwayEndTag(drawable, runway, identity)),
-                                )
-                            }
-                        }
+                    RunwayRow(drawable, runway, longest, choice) { choice = it }
+                }
+                missingNote()
+            }
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                if (maxWidth >= 720.dp && LocalDensity.current.fontScale <= 1.25f) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                        Box(Modifier.weight(1.4f)) { RunwayCanvas(drawable, choice) { choice = it } }
+                        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) { controls() }
+                    }
+                } else {
+                    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                        RunwayCanvas(drawable, choice) { choice = it }
+                        controls()
                     }
                 }
             }
-            if (missing > 0) {
+        }
+    }
+}
+
+private fun RunwayEndIdentity.opposite() =
+    if (this == RunwayEndIdentity.LE) RunwayEndIdentity.HE else RunwayEndIdentity.LE
+
+/** Compass bearing of travel from the chosen end, used to point the aircraft glyph. */
+private fun travelBearing(runway: AirportRunwayDto, from: RunwayEndIdentity): Float {
+    val start = if (from == RunwayEndIdentity.LE) runway.le else runway.he
+    val end = if (from == RunwayEndIdentity.LE) runway.he else runway.le
+    val lat = start.latitude ?: return 0f
+    val east = Geodesic.normalizeLon((end.longitude ?: return 0f) - (start.longitude ?: return 0f)) * cos(lat * PI / 180.0)
+    val north = (end.latitude ?: return 0f) - lat
+    return (atan2(east, north) * 180.0 / PI).toFloat()
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun RunwayDirection(drawable: List<AirportRunwayDto>, choice: RunwayEndChoice?, onReset: () -> Unit) {
+    val strings = LocalUiStrings.current
+    val focus = LocalFocusManager.current
+    val selected = choice?.let { picked -> drawable.firstOrNull { it.runwayId == picked.runwayId } }
+    val colors = MaterialTheme.colorScheme
+    // A fixed minimum keeps the runway rows from jumping when a direction is chosen.
+    Surface(
+        modifier = Modifier.fillMaxWidth().heightIn(min = 76.dp),
+        shape = MaterialTheme.shapes.medium,
+        color = if (selected == null) colors.surfaceContainerLow else colors.primaryContainer,
+    ) {
+        Box(Modifier.padding(horizontal = 12.dp, vertical = 10.dp), contentAlignment = Alignment.CenterStart) {
+            if (selected == null || choice == null) {
                 Text(
-                    strings.text(UiTextRunway.MISSING, missing), Modifier.testTag("airport-runway-missing"),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    strings.text(UiTextRunway.PICK), style = MaterialTheme.typography.bodyMedium,
+                    color = colors.onSurfaceVariant,
                 )
+            } else {
+                val from = choice.identity
+                FlowRow(
+                    Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    itemVerticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Box(
+                        Modifier.size(40.dp).clip(CircleShape).background(colors.primary),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            TripventoryIcons.Flight, null,
+                            Modifier.size(24.dp).rotate(travelBearing(selected, from)), tint = colors.onPrimary,
+                        )
+                    }
+                    Column(Modifier.weight(1f).semantics { liveRegion = LiveRegionMode.Polite }) {
+                        Text(
+                            strings.text(
+                                UiTextRunway.SELECTED,
+                                designatorOf(selected, from) ?: "?",
+                                designatorOf(selected, from.opposite()) ?: "?",
+                            ),
+                            Modifier.testTag("airport-runway-direction"),
+                            style = MaterialTheme.typography.titleSmall,
+                            color = colors.onPrimaryContainer,
+                        )
+                        Text(
+                            strings.text(UiTextRunway.SIMULATED), Modifier.testTag("airport-runway-simulated-note"),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = colors.tertiary,
+                        )
+                    }
+                    TextButton(
+                        onClick = { focus.clearFocus(force = true); onReset() },
+                        modifier = Modifier.heightIn(min = 48.dp).testTag("airport-runway-reset"),
+                        colors = ButtonDefaults.textButtonColors(contentColor = colors.onPrimaryContainer),
+                    ) { Text(strings.text(UiTextRunway.RESET)) }
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun RunwayRow(
+    drawable: List<AirportRunwayDto>,
+    runway: AirportRunwayDto,
+    longest: Double?,
+    choice: RunwayEndChoice?,
+    onChoose: (RunwayEndChoice) -> Unit,
+) {
+    val strings = LocalUiStrings.current
+    val colors = MaterialTheme.colorScheme
+    val active = choice?.runwayId == runway.runwayId
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.medium,
+        color = colors.surfaceContainerHigh,
+        border = BorderStroke(1.dp, if (active) colors.primary else colors.outlineVariant),
+    ) {
+        Column(Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            FlowRow(
+                Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp),
+                itemVerticalAlignment = Alignment.CenterVertically,
+            ) {
+                Column(Modifier.weight(1f)) {
+                    Text(runwayName(runway), style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        runway.lengthMeters?.let { strings.text(UiTextRunway.LENGTH, strings.decimal(it, 0)) }
+                            ?: strings.text(UiTextRunway.LENGTH_UNKNOWN),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = colors.onSurfaceVariant,
+                    )
+                }
+                RunwayEndIdentity.entries.forEach { identity ->
+                    designatorOf(runway, identity)?.let { designator ->
+                        val picked = RunwayEndChoice(runway.runwayId, identity)
+                        FilterChip(
+                            selected = choice == picked,
+                            onClick = { onChoose(picked) },
+                            label = {
+                                Text(
+                                    designator, Modifier.widthIn(min = 28.dp), textAlign = TextAlign.Center,
+                                    style = MaterialTheme.typography.titleSmall,
+                                )
+                            },
+                            shape = CircleShape,
+                            colors = FilterChipDefaults.filterChipColors(
+                                selectedContainerColor = colors.primary, selectedLabelColor = colors.onPrimary,
+                            ),
+                            modifier = Modifier.heightIn(min = 48.dp).testTag(runwayEndTag(drawable, runway, identity)),
+                        )
+                    }
+                }
+            }
+            // Relative length, so the strips compare at a glance.
+            val length = runway.lengthMeters?.toDouble()
+            if (length != null && longest != null && longest > 0.0) {
+                Box(Modifier.fillMaxWidth().height(4.dp).clip(CircleShape).background(colors.outlineVariant)) {
+                    Box(
+                        Modifier.fillMaxWidth((length / longest).toFloat().coerceIn(0.05f, 1f)).height(4.dp)
+                            .clip(CircleShape).background(if (active) colors.primary else colors.outline),
+                    )
+                }
             }
         }
     }
@@ -264,23 +381,18 @@ private fun RunwayCanvas(
     onChoose: (RunwayEndChoice) -> Unit,
 ) {
     val strings = LocalUiStrings.current
+    val colors = MaterialTheme.colorScheme
     val measurer = rememberTextMeasurer(cacheSize = 24)
-    val labelStyle = MaterialTheme.typography.labelMedium.copy(
-        color = MaterialTheme.colorScheme.onSurface, fontWeight = FontWeight.SemiBold,
-    )
-    val scaleStyle = MaterialTheme.typography.labelSmall.copy(color = MaterialTheme.colorScheme.onSurfaceVariant)
-    val strip = MaterialTheme.colorScheme.outline
-    val ink = MaterialTheme.colorScheme.onSurfaceVariant
-    val accent = MaterialTheme.colorScheme.primary
-    val plate = MaterialTheme.colorScheme.surfaceContainerHigh
+    val labelStyle = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold)
+    val smallStyle = MaterialTheme.typography.labelSmall.copy(color = colors.onSurfaceVariant)
     val latestOnChoose by rememberUpdatedState(onChoose)
     BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val height = (maxWidth * 0.62f).coerceIn(220.dp, 320.dp)
+        val height = (maxWidth * 0.78f).coerceIn(240.dp, 380.dp)
         val density = LocalDensity.current
         val widthPx = with(density) { maxWidth.toPx() }.toDouble()
         val heightPx = with(density) { height.toPx() }.toDouble()
-        // The margin keeps end labels and the scale bar inside the canvas.
-        val padding = with(density) { 40.dp.toPx() }.toDouble()
+        // The margin keeps end labels, the north mark and the scale bar inside the canvas.
+        val padding = with(density) { 52.dp.toPx() }.toDouble()
         val frame = remember(runways, widthPx, heightPx, padding) {
             RunwayFrame.fit(runways, widthPx, heightPx, padding)
         } ?: return@BoxWithConstraints
@@ -290,8 +402,11 @@ private fun RunwayCanvas(
                 RunwayOverlay.project(runway, identity, frame)
             }
         }
+        val frameShape = MaterialTheme.shapes.medium
         Canvas(
-            Modifier.fillMaxWidth().height(height).clip(RoundedCornerShape(12.dp)).background(plate)
+            Modifier.fillMaxWidth().height(height).clip(frameShape)
+                .background(Brush.radialGradient(listOf(colors.surfaceContainerHighest, colors.surfaceContainerLowest)))
+                .border(1.dp, colors.outlineVariant, frameShape)
                 .testTag("airport-runway-map")
                 .semantics {
                     contentDescription = strings.text(
@@ -300,102 +415,158 @@ private fun RunwayCanvas(
                 }
                 .pointerInput(shapes) {
                     detectTapGestures { tap ->
-                        nearestRunwayEnd(shapes, tap.x.toDouble(), tap.y.toDouble(), 28.dp.toPx().toDouble())
+                        nearestRunwayEnd(shapes, tap.x.toDouble(), tap.y.toDouble(), 32.dp.toPx().toDouble())
                             ?.let(latestOnChoose)
                     }
                 },
         ) {
             fun RunwayScreenPoint.offset() = Offset(x.toFloat(), y.toFloat())
+            drawDotGrid(colors.outline.copy(alpha = 0.22f))
             val ordered = shapes.sortedBy { it.runwayId == choice?.runwayId }
             ordered.forEach { shape ->
                 val selected = shape.runwayId == choice?.runwayId
-                val color = if (selected) accent else strip
-                shape.outline?.let { corners ->
-                    val path = Path()
-                    corners.forEachIndexed { index, corner ->
-                        val point = corner.offset()
-                        if (index == 0) path.moveTo(point.x, point.y) else path.lineTo(point.x, point.y)
-                    }
-                    path.close()
-                    drawPath(path, color)
-                }
-                // A minimum stroke keeps a narrow or unknown-width strip visible.
-                drawLine(
-                    color, shape.centreline.first().offset(), shape.centreline.last().offset(),
-                    if (selected) 5.dp.toPx() else 3.dp.toPx(), StrokeCap.Butt,
+                drawStrip(
+                    shape.centreline.first().offset(), shape.centreline.last().offset(), selected,
+                    edge = if (selected) colors.primary else colors.outline,
+                    surface = if (selected) colors.primary else colors.outlineVariant,
+                    paint = if (selected) colors.onPrimary else colors.onSurfaceVariant,
                 )
-                shape.thresholdTicks.filter { it.from != it.to }.forEach { tick ->
-                    drawLine(plate, tick.from.offset(), tick.to.offset(), 2.dp.toPx())
-                }
-                if (selected) {
-                    val start = shape.centreline.first().offset()
-                    val end = shape.centreline.last().offset()
-                    val length = (end - start).getDistance()
-                    if (length > 0f) {
-                        val along = (end - start) / length
-                        val across = Offset(-along.y, along.x)
-                        listOf(0.35f, 0.65f).forEach { fraction ->
-                            val tip = start + (end - start) * fraction + along * 7.dp.toPx()
-                            val back = tip - along * 14.dp.toPx()
-                            val arrow = Path().apply {
-                                moveTo(tip.x, tip.y)
-                                (back + across * 8.dp.toPx()).let { lineTo(it.x, it.y) }
-                                (back - across * 8.dp.toPx()).let { lineTo(it.x, it.y) }
-                                close()
-                            }
-                            drawPath(arrow, accent)
-                        }
-                    }
-                    drawCircle(accent, 9.dp.toPx(), start, style = Stroke(2.dp.toPx()))
-                }
             }
-            // Scale bar first, so end labels keep clear of it.
+            // Scale bar and north mark first, so end labels keep clear of them.
             val meters = frame.scaleMeters(size.width * 0.3)
-            val scaleText = measurer.measure(strings.text(UiTextRunway.LENGTH, strings.decimal(meters.toDouble(), 0)), scaleStyle)
-            val barStart = Offset(12.dp.toPx(), size.height - 12.dp.toPx())
-            val barEnd = barStart + Offset((meters * frame.pixelsPerMeter).toFloat(), 0f)
-            drawLine(ink, barStart, barEnd, 2.dp.toPx())
-            listOf(barStart, barEnd).forEach { drawLine(ink, it, it - Offset(0f, 5.dp.toPx()), 2.dp.toPx()) }
-            val scaleAt = Offset(barStart.x, barStart.y - scaleText.size.height - 5.dp.toPx())
+            val scaleText = measurer.measure(strings.text(UiTextRunway.LENGTH, strings.decimal(meters.toDouble(), 0)), smallStyle)
+            val barWidth = (meters * frame.pixelsPerMeter).toFloat()
+            val bar = Offset(14.dp.toPx(), size.height - 18.dp.toPx())
+            val barHeight = 4.dp.toPx()
+            repeat(4) { index ->
+                drawRect(
+                    if (index % 2 == 0) colors.onSurfaceVariant else colors.outlineVariant,
+                    bar + Offset(barWidth / 4 * index, 0f), Size(barWidth / 4, barHeight),
+                )
+            }
+            val scaleAt = Offset(bar.x, bar.y - scaleText.size.height - 4.dp.toPx())
             drawText(scaleText, topLeft = scaleAt)
             // North is always up; say so on the drawing, not only to screen readers.
-            val north = measurer.measure("N ↑", scaleStyle)
-            val northAt = Offset(size.width - north.size.width - 12.dp.toPx(), 10.dp.toPx())
-            drawText(north, topLeft = northAt)
+            val north = measurer.measure("N", smallStyle)
+            val compass = Offset(size.width - 24.dp.toPx(), 28.dp.toPx())
+            drawCircle(colors.surfaceContainerLowest.copy(alpha = 0.7f), 16.dp.toPx(), compass)
+            drawCircle(colors.outlineVariant, 16.dp.toPx(), compass, style = Stroke(1.dp.toPx()))
+            drawPath(
+                Path().apply {
+                    moveTo(compass.x, compass.y - 12.dp.toPx())
+                    lineTo(compass.x + 4.dp.toPx(), compass.y - 4.dp.toPx())
+                    lineTo(compass.x - 4.dp.toPx(), compass.y - 4.dp.toPx())
+                    close()
+                },
+                colors.tertiary,
+            )
+            drawText(north, topLeft = compass - Offset(north.size.width / 2f, north.size.height / 2f - 4.dp.toPx()))
             val used = mutableListOf(
-                Rect(scaleAt, Size(maxOf(scaleText.size.width.toFloat(), barEnd.x - barStart.x), barStart.y - scaleAt.y)),
-                Rect(northAt, Size(north.size.width.toFloat(), north.size.height.toFloat())),
+                Rect(scaleAt, Size(maxOf(scaleText.size.width.toFloat(), barWidth), bar.y + barHeight - scaleAt.y)),
+                Rect(compass, 16.dp.toPx()),
             )
             ordered.asReversed().forEach { shape ->
                 val points = shape.markers.associate { it.identity to it.position.offset() }
                 shape.markers.forEach labels@{ marker ->
                     val name = marker.designator?.takeIf { it.isNotBlank() } ?: return@labels
                     val end = points.getValue(marker.identity)
-                    val other = points.getValue(
-                        if (marker.identity == RunwayEndIdentity.LE) RunwayEndIdentity.HE else RunwayEndIdentity.LE,
-                    )
+                    val other = points.getValue(marker.identity.opposite())
                     val outward = (end - other).let { it / it.getDistance().coerceAtLeast(1f) }
-                    val label = measurer.measure(name, labelStyle)
-                    val box = Size(label.size.width.toFloat(), label.size.height.toFloat())
-                    // The chosen start carries a ring; its label sits clear of it.
-                    val ringed = choice == RunwayEndChoice(shape.runwayId, marker.identity)
-                    val gap = if (ringed) 24.dp.toPx() else 16.dp.toPx()
-                    // Step further along the strip's own axis until the label is free.
-                    val topLeft = (0..3).map { step ->
-                        val centre = end + outward * (gap + step * box.height)
+                    val onRunway = choice?.runwayId == shape.runwayId
+                    val starts = onRunway && choice?.identity == marker.identity
+                    val label = measurer.measure(
+                        name, labelStyle.copy(color = if (starts) colors.onPrimary else colors.onSurface),
+                    )
+                    val box = Size(
+                        maxOf(label.size.width + 16.dp.toPx(), 36.dp.toPx()), label.size.height + 6.dp.toPx(),
+                    )
+                    // Step further along the strip's own axis until the pill is free.
+                    val candidates = (0..3).map { step ->
+                        val centre = end + outward * (24.dp.toPx() + step * box.height)
                         Offset(
                             (centre.x - box.width / 2).coerceIn(2f, (size.width - box.width - 2f).coerceAtLeast(2f)),
                             (centre.y - box.height / 2).coerceIn(2f, (size.height - box.height - 2f).coerceAtLeast(2f)),
                         )
-                    }.let { candidates ->
-                        candidates.firstOrNull { candidate -> used.none { it.overlaps(Rect(candidate, box)) } }
-                            ?: candidates.first()
                     }
+                    val topLeft = candidates.firstOrNull { candidate -> used.none { it.overlaps(Rect(candidate, box)) } }
+                        ?: candidates.first()
                     used += Rect(topLeft, box)
-                    drawText(label, topLeft = topLeft)
+                    val corner = CornerRadius(box.height / 2)
+                    drawRoundRect(
+                        if (starts) colors.primary else colors.surfaceContainerLowest.copy(alpha = 0.88f),
+                        topLeft, box, corner,
+                    )
+                    drawRoundRect(
+                        if (onRunway) colors.primary else colors.outlineVariant, topLeft, box, corner,
+                        style = Stroke(if (onRunway) 1.5.dp.toPx() else 1.dp.toPx()),
+                    )
+                    drawText(
+                        label,
+                        topLeft = topLeft + Offset(
+                            (box.width - label.size.width) / 2, (box.height - label.size.height) / 2,
+                        ),
+                    )
                 }
             }
         }
+    }
+}
+
+/** A faint survey grid gives the diagram depth without imagery. */
+private fun DrawScope.drawDotGrid(color: Color) {
+    val step = 24.dp.toPx()
+    var y = step / 2
+    while (y < size.height) {
+        var x = step / 2
+        while (x < size.width) {
+            drawCircle(color, 1.dp.toPx(), Offset(x, y))
+            x += step
+        }
+        y += step
+    }
+}
+
+/** A schematic strip: lit edge, surface, threshold bars and centreline, or chevrons when chosen. */
+private fun DrawScope.drawStrip(
+    start: Offset,
+    end: Offset,
+    selected: Boolean,
+    edge: Color,
+    surface: Color,
+    paint: Color,
+) {
+    val length = (end - start).getDistance()
+    if (length <= 0f) return
+    val along = (end - start) / length
+    val across = Offset(-along.y, along.x)
+    if (selected) {
+        drawLine(edge.copy(alpha = 0.12f), start, end, 38.dp.toPx(), StrokeCap.Round)
+        drawLine(edge.copy(alpha = 0.22f), start, end, 26.dp.toPx(), StrokeCap.Round)
+    }
+    drawLine(edge, start, end, 16.dp.toPx(), StrokeCap.Butt)
+    drawLine(surface, start + along * 1.dp.toPx(), end - along * 1.dp.toPx(), 13.dp.toPx(), StrokeCap.Butt)
+    listOf(start to along, end to -along).forEach { (threshold, inward) ->
+        listOf(-4.2f, -1.4f, 1.4f, 4.2f).forEach { offset ->
+            val from = threshold + across * offset.dp.toPx() + inward * 4.dp.toPx()
+            drawLine(paint, from, from + inward * 9.dp.toPx(), 1.4.dp.toPx())
+        }
+    }
+    val inset = 20.dp.toPx()
+    if (length <= 2 * inset) return
+    if (!selected) {
+        drawLine(
+            paint.copy(alpha = 0.7f), start + along * inset, end - along * inset, 1.2.dp.toPx(),
+            pathEffect = PathEffect.dashPathEffect(floatArrayOf(7.dp.toPx(), 6.dp.toPx())),
+        )
+        return
+    }
+    var distance = inset + 6.dp.toPx()
+    while (distance < length - inset) {
+        val tip = start + along * distance
+        val back = tip - along * 6.dp.toPx()
+        drawLine(paint, back + across * 3.5.dp.toPx(), tip, 2.dp.toPx(), StrokeCap.Round)
+        drawLine(paint, back - across * 3.5.dp.toPx(), tip, 2.dp.toPx(), StrokeCap.Round)
+        distance += 18.dp.toPx()
     }
 }
 
