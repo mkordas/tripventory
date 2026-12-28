@@ -1,0 +1,28 @@
+{
+  "pr": 1170,
+  "head": "d6e09f48fbc223126ed764e00592318d32087339",
+  "revision": "d6e09f48fbc223126ed764e00592318d32087339",
+  "spec": "editorial-motion-import-wide, editorial-motion-studio-wide, editorial-motion-studio-phone, editorial-motion-storyboard-wide, editorial-motion-reopened-storyboard-wide, editorial-motion-studio-approved-wide, editorial-motion-studio-fact-wide, editorial-motion-studio-credits-wide",
+  "views": [
+    "editorial-motion-import-wide",
+    "editorial-motion-studio-wide",
+    "editorial-motion-studio-phone",
+    "editorial-motion-storyboard-wide",
+    "editorial-motion-reopened-storyboard-wide",
+    "editorial-motion-studio-approved-wide",
+    "editorial-motion-studio-fact-wide",
+    "editorial-motion-studio-credits-wide"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "editorial-motion-storyboard-wide": "desktop",
+    "editorial-motion-reopened-storyboard-wide": "desktop",
+    "editorial-motion-studio-phone": "mobile",
+    "editorial-motion-studio-wide": "desktop",
+    "editorial-motion-import-wide": "desktop",
+    "editorial-motion-studio-approved-wide": "desktop",
+    "editorial-motion-studio-fact-wide": "desktop",
+    "editorial-motion-studio-credits-wide": "desktop"
+  },
+  "key": "4d24bc85d6199f2f"
+}
