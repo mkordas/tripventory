@@ -431,6 +431,18 @@ private fun RunwayCanvas(
                     surface = if (selected) colors.primary else colors.outlineVariant,
                     paint = if (selected) colors.onPrimary else colors.onSurfaceVariant,
                 )
+                // A displaced threshold gets its own bar, distinct from the physical end of the strip.
+                val start = shape.centreline.first().offset()
+                val end = shape.centreline.last().offset()
+                val across = (end - start).let { Offset(-it.y, it.x) / it.getDistance().coerceAtLeast(1f) }
+                shape.thresholdTicks.forEach { tick ->
+                    val at = frame.project(tick.geographic).offset()
+                    if ((at - start).getDistance() > 1f && (at - end).getDistance() > 1f) {
+                        drawLine(
+                            colors.tertiary, at - across * 8.dp.toPx(), at + across * 8.dp.toPx(), 2.5.dp.toPx(),
+                        )
+                    }
+                }
             }
             // Scale bar and north mark first, so end labels keep clear of them.
             val meters = frame.scaleMeters(size.width * 0.3)
