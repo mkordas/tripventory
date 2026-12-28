@@ -7,12 +7,16 @@ import org.junit.jupiter.api.Test
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
 
 class QuickCaptureWebE2ETest : WebE2ESupport() {
-    private fun openOverviewCapture() {
+    private fun openOverviewCapture(withSavedFlight: Boolean = false) {
+        if (withSavedFlight) {
+            // Passenger review starts from an established dashboard. Exercise onboarding separately.
+            seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
+        }
         page.navigate("$webBaseUrl/#/overview")
         if (java.net.URI(webBaseUrl).host in setOf("127.0.0.1", "localhost")) {
             page.locator("#dev-build-badge").waitFor()
         }
-        dismissFirstAtlasForEmptyAccount()
+        if (!withSavedFlight) dismissFirstAtlasForEmptyAccount()
         assertThat(page.locator("#overview-stats")).isVisible()
         assertThat(page.locator("#global-quick-capture")).hasCount(1)
         assertThat(page.locator("#global-action-dock")).hasCount(0)
@@ -46,7 +50,7 @@ class QuickCaptureWebE2ETest : WebE2ESupport() {
                 .setContentType("application/json").setHeaders(mapOf("Access-Control-Allow-Origin" to "*"))
                 .setBody("""{"available":true,"flightLookupAvailable":false}"""))
         }
-        openOverviewCapture()
+        openOverviewCapture(withSavedFlight = true)
         val story = page.locator("#quick-capture-paste-text")
         // The story row is mounted only after the asynchronous parser availability check.
         story.waitFor()
@@ -81,7 +85,7 @@ class QuickCaptureWebE2ETest : WebE2ESupport() {
                     .setContentType("application/json").setBody("""{"proposals":[],"skipped":0}"""))
             }
         }
-        openOverviewCapture()
+        openOverviewCapture(withSavedFlight = true)
         val story = page.locator("#quick-capture-paste-text")
         story.waitFor()
         story.clickCompose()
@@ -130,7 +134,7 @@ class QuickCaptureWebE2ETest : WebE2ESupport() {
                 .setHeaders(mapOf("Access-Control-Allow-Origin" to "*"))
                 .setBody("""{"available":true,"flightLookupAvailable":false}"""))
         }
-        openOverviewCapture()
+        openOverviewCapture(withSavedFlight = true)
         val story = page.locator("#quick-capture-paste-text")
         story.waitFor()
         story.clickCompose()
@@ -198,7 +202,7 @@ class QuickCaptureWebE2ETest : WebE2ESupport() {
             route.fulfill(com.microsoft.playwright.Route.FulfillOptions().setStatus(204).setHeaders(headers))
         }
 
-        openOverviewCapture()
+        openOverviewCapture(withSavedFlight = true)
         page.locator("#quick-capture-paste-text").clickCompose()
         val matched = page.locator("#travel-proposal-passenger-match")
         val other = page.locator("#travel-proposal-passenger-other")
