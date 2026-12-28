@@ -22,6 +22,7 @@ data class MotionExportFactsDto(
     val timeZonePolicy: String,
     val rulesVersion: String,
     val catalogueVersion: String,
+    val snapshot: kotlinx.serialization.json.JsonElement? = null,
 )
 
 /** Verified server-authorized project revision whose script, facts and manifest hashes all matched locally. */

@@ -226,7 +226,7 @@ internal fun AppRouteHost(
             navigate(AppRoute.CountryProfile(key))
         },
         io.tripventory.compose.wrapped.LocalOpenMotionStory provides { launch ->
-            navigate(AppRoute.WrappedStory(launch.copy(origin = launch.origin ?: io.tripventory.shared.domain.AppRoutes.toHash(route))))
+            navigate(AppRoute.WrappedStory(launch.copy(origin = launch.origin ?: AppRoutes.toHash(route))))
         },
     ) {
     TripventoryTheme {
@@ -864,14 +864,6 @@ internal fun AppRouteHost(
                 }
                 if (selectedDestination == AppDestination.ACHIEVEMENTS) {
                     item {
-                        val filmRoute = route
-                        val filmOwnerCurrent = remember(accountNamespace, googleAuthProvider, googleAccount, filmRoute) {
-                            val owner = captureAirportHistoryOwnerFence(accountNamespace.takeIf { googleAuthProvider != null }) {
-                                googleAuthProvider?.currentAccountOrNull()?.takeIf { googleAccountState.value?.subject == it.subject }
-                            }
-                            val current: () -> Boolean = { routeState.value == filmRoute && owner() }
-                            current
-                        }
                         io.tripventory.compose.achievements.AchievementsScreen(
                             api = activeTravelDataApi,
                             readCache = readCache,
@@ -883,12 +875,12 @@ internal fun AppRouteHost(
                             story = (route as? AppRoute.WrappedStory)?.launch,
                             onStoryClosed = {
                                 val origin = (route as? AppRoute.WrappedStory)?.launch?.origin
-                                navigate(origin?.let(io.tripventory.shared.domain.AppRoutes::parse) ?: AppRoute.Achievements)
+                                navigate(origin?.let(AppRoutes::parse) ?: AppRoute.Achievements)
                             },
                             placeCatalogue = placeCatalogue,
                             exploreStore = exploreStore,
                             exportController = motionExportController,
-                            filmOwnerCurrent = filmOwnerCurrent,
+                            filmOwnerCurrent = rememberFilmOwner(accountNamespace, googleAuthProvider, googleAccountState, routeState),
                             onWrappedVisibilityChanged = { visible ->
                                 wrappedStudioOpen = visible
                                 if (!visible) funnelTelemetry.onFeatureSurfaceLeft(FunnelEvent.FEATURE_OPENED_WRAPPED)

@@ -402,7 +402,15 @@ internal fun WrappedStudioScreen(
                     exportEnvironment = exportEnvironment,
                     hostExportController = hostExportController,
                     saveExportFile = saveFile,
-                    storyContext = initialStory?.toContext(),
+                    storyApi = api,
+                    storyContext = when {
+                        year != null -> null
+                        rangeMode && range != null && initialStory?.from != null ->
+                            periodStory(range.start.toString(), range.end.toString()).toContext()
+                        rangeMode || initialStory?.from != null -> null
+                        initialStory?.kind?.needsRef == true -> initialStory.toContext()
+                        else -> null
+                    },
                 )
             } else if (slides.isEmpty()) {
             Text(strings.text(if (rangeMode) UiTextWrapped.EMPTY_RANGE else UiTextWrapped.EMPTY), modifier = Modifier.testTag("wrapped-empty"))

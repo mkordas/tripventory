@@ -138,7 +138,20 @@ class MotionExportFactsIntegrationTest {
         val owner = user()
         val other = user()
         val flightId = addFlight(owner, "2021-03-01T11:00", "2021-03-01T13:00")
+        addFlight(owner, "2021-03-02T11:00", "2021-03-02T13:00")
         val owned = facts.preview(owner, null, "en", "SELECTED_ACTIVITIES", flightId.toString())
+        assertEquals(MotionFactValue.Count(1), owned.snapshot.facts.single().value)
+        assertFalse(flightId.toString() in MotionFactValidator.canonicalJson(owned.snapshot))
+        val period = facts.preview(owner, null, "en", "SELECTED_ACTIVITIES", "2021-03-01_2021-03-02")
+        assertEquals(MotionFactValue.Count(2), period.snapshot.facts.single().value)
+        for (invalid in listOf("2021-02-31_2021-03-02", "2021-03-01_2021-03-01", "2021-03-02_2021-03-01")) {
+            assertFailsWith<io.tripventory.common.NotFoundException> {
+                facts.preview(owner, null, "en", "SELECTED_ACTIVITIES", invalid)
+            }
+        }
+        assertFailsWith<io.tripventory.common.NotFoundException> {
+            facts.preview(other, null, "en", "SELECTED_ACTIVITIES", "2021-03-01_2021-03-02")
+        }
         assertNotEquals(owned.privacySnapshotHash, facts.preview(owner, null, "en").privacySnapshotHash)
         assertFailsWith<io.tripventory.common.NotFoundException> {
             facts.preview(other, null, "en", "SELECTED_ACTIVITIES", flightId.toString())

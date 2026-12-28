@@ -77,21 +77,22 @@ class MotionExportFactsService(
     private fun resolve(ownerId: UUID, year: Int?, locale: String, context: String?, ref: String?): MotionExportFacts {
         require(year == null || year in 1900..2200) { "Year must be between 1900 and 2200" }
         require(locale in MotionLimits.locales) { "Unsupported Motion locale" }
-        val story = stories.resolve(ownerId, context, ref, year)
-        val scopedYear = if (story.kind == io.tripventory.shared.domain.motion.StoryContextKind.YEAR) story.year else year.takeIf {
-            story.kind == io.tripventory.shared.domain.motion.StoryContextKind.LIFETIME || context.isNullOrBlank()
+        val story = stories.resolve(context, ref, year)
+        val contextual = story.kind != io.tripventory.shared.domain.motion.StoryContextKind.LIFETIME &&
+            story.kind != io.tripventory.shared.domain.motion.StoryContextKind.YEAR
+        val snapshot = if (contextual) {
+            stories.selected(ownerId, story, locale, catalogueVersion)
+        } else {
+            val periodInput = if (story.year == null) lifetimeInput(ownerId) else WrappedInput()
+            val input = periodInput.copy(
+                flights = flights.timedFlownSegments(ownerId, story.year),
+                motionCoverage = periodInput.motionCoverage.copy(timedFlights = WrappedReadCoverage.SUPPLIED)
+            )
+            WrappedMotionSnapshot.buildExportFacts(input, story.year, locale, catalogueVersion)
         }
-        val periodInput = if (scopedYear == null) lifetimeInput(ownerId) else WrappedInput()
-        val input = periodInput.copy(
-            flights = flights.timedFlownSegments(ownerId, scopedYear),
-            motionCoverage = periodInput.motionCoverage.copy(timedFlights = WrappedReadCoverage.SUPPLIED)
-        )
-        val snapshot = WrappedMotionSnapshot.buildExportFacts(input, scopedYear, locale, catalogueVersion)
         // The canonical snapshot includes the redaction preset and fact values. Bind approval to the owner
         // and methodology as well, even when two accounts' redacted previews are byte-for-byte identical.
         val snapshotHash = MotionFactValidator.hash(snapshot)
-        val contextual = story.kind != io.tripventory.shared.domain.motion.StoryContextKind.LIFETIME &&
-            story.kind != io.tripventory.shared.domain.motion.StoryContextKind.YEAR
         val bound = if (!contextual) snapshotHash else "$snapshotHash\u0000${story.kind}\u0000${story.ref.orEmpty()}\u0000${story.year ?: ""}"
         val hash = motionApprovalHash(ownerId, TIME_ZONE_POLICY, RULES_VERSION, catalogueVersion, bound)
         return MotionExportFacts(snapshot, hash, TIME_ZONE_POLICY, RULES_VERSION, catalogueVersion)
