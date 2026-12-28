@@ -186,6 +186,7 @@ The reads are owner-scoped through `CurrentUserProvider`. An inaccessible ID beh
 
   Names are localized only for the rows returned.
 - `GET /api/v1/dashboard/overview-stats` keeps its shape and reads the same summary:
+  - `from` and `to` (inclusive ISO days, both together, not with `year` or `through`) select a month or custom range and are echoed in the response; a month or year precision record counts only when its whole span fits
   - its flight figures include DATE_ONLY, MONTH and YEAR flights
   - years come from the flight date defined above
   - a country's `visits` carries its stays

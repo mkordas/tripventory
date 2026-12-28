@@ -1001,10 +1001,54 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.getByText("All time", Page.GetByTextOptions().setExact(true)).first().waitFor()
         page.getByText("Time in the air").waitFor()
         page.getByText("Airlines", Page.GetByTextOptions().setExact(true)).first().waitFor()
-        page.locator("#atlas-period").clickCompose()
+        page.locator("#overview-period-more").clickComposeInMainList()
+        page.locator("#overview-period-sheet").waitFor()
         page.locator("#overview-stats-year-2020").clickCompose()
         page.getByText("1 of ", Page.GetByTextOptions().setExact(false)).first().waitFor()
         page.getByText("Flights by month · 2020").waitFor()
+    }
+
+    @Test
+    @Tag("mobile")
+    fun `period sheet, a past year and a month each update the whole travel card`() = withFailureArtifact {
+        seedManualFlight("LH1363", "KRK", "FRA", "2023-05-01T08:00", "2023-05-01T09:40")
+        seedManualFlight("LO331", "KRK", "CDG", "2024-07-01T08:00", "2024-07-01T10:30")
+        page.setViewportSize(390, 844)
+        page.navigate(webBaseUrl)
+        val flights = page.locator("#overview-stats-flights")
+        flights.waitFor()
+
+        page.locator("#overview-period-more").clickComposeInMainList()
+        page.locator("#overview-period-sheet").waitFor()
+        page.locator("#overview-stats-year-2024").waitFor()
+        captureEvidence("overview-period-sheet-phone")
+        page.locator("#overview-stats-year-2024").clickCompose()
+        page.locator("#overview-period-sheet").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+        page.locator("#overview-period-comparison").waitFor()
+        assertThat(flights).hasAttribute("aria-label", java.util.regex.Pattern.compile("2024"))
+        flights.scrollComposeInMainList(verticalInset = 24.0)
+        captureEvidence("overview-year-phone")
+
+        // A month takes the place of More, names itself on every tile and can be cleared.
+        page.locator("#overview-period-clear").clickComposeInMainList()
+        page.locator("#overview-period-more").clickComposeInMainList()
+        page.locator("#overview-period-month").clickCompose()
+        page.locator("#overview-period-month-year-2024").clickCompose()
+        page.locator("#overview-period-month-month-7").clickCompose()
+        page.locator("#overview-period-sheet").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+        assertThat(flights).hasAttribute("aria-label", java.util.regex.Pattern.compile("July 2024"))
+
+        page.locator("#overview-period-more").clickComposeInMainList()
+        page.locator("#overview-period-range").clickCompose()
+        page.locator("#overview-period-range-year-2024").clickCompose()
+        page.locator("#overview-period-range-month-7").clickCompose()
+        page.locator("#overview-period-range-day-1").clickCompose()
+        page.locator("#overview-period-range-done").clickCompose()
+        page.locator("#overview-period-range-apply").clickCompose()
+        page.locator("#overview-period-sheet").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+        assertThat(flights).hasAttribute("aria-label", java.util.regex.Pattern.compile("2024"))
+        flights.scrollComposeInMainList(verticalInset = 24.0)
+        captureEvidence("overview-range-phone")
     }
 
     @Test
@@ -1042,7 +1086,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.getByText("Source: Your correction").first().waitFor()
 
         page.locator("#navigation-overview").clickCompose()
-        page.getByText("Flights flown", Page.GetByTextOptions().setExact(true)).first().waitFor()
+        assertThat(page.locator("#overview-stats-flights")).hasAttribute("aria-label", Pattern.compile("^Flights flown, All time: 1(\\.|$)"))
 
 
         // The figures, the all-years month chart and the extra tiles live in the one travel card; the old recap is gone.

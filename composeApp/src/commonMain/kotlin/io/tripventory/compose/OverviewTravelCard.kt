@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
@@ -125,16 +127,28 @@ internal fun OverviewTravelCard(
     /** Offline place catalogue behind the pending-edit Footprint/TP hint (TV-295); null hides the hint. */
     placeCatalogue: io.tripventory.shared.offline.places.PlaceOfflineCatalogue? = null,
     /** Opens the screen that owns a Margin Note fact (TV-396). */
-    onOpenMarginNoteRoute: (io.tripventory.shared.domain.AppRoute) -> Unit = {}
+    onOpenMarginNoteRoute: (io.tripventory.shared.domain.AppRoute) -> Unit = {},
+    /** The lifetime figures behind the headline, the sheet's year list and the All time view. */
+    lifetime: io.tripventory.shared.api.TravelAnalyticsDto? = null,
+    /** An account with no travel gets one invitation and the map, with no period row or figures (D11). */
+    emptyAccount: Boolean = false,
+    onCapture: () -> Unit = {},
 ) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
     val landmarkPins = remember(sightsState.sights) { collectedLandmarkPins(sightsState.sights.orEmpty()) }
     var years by remember(accountNamespace) { mutableStateOf<List<Int>>(emptyList()) }
     var eraYears by remember(accountNamespace) { mutableStateOf<List<Int>>(emptyList()) }
+    // A month or custom range lives with this screen; a year stays with the app session as before.
+    var savedCustom by rememberSaveable(accountNamespace) { mutableStateOf("") }
+    val custom = OverviewPeriod.decodeCustom(savedCustom)
+    val days = custom?.days()
+    val from = days?.start?.toString()
+    val to = days?.endInclusive?.toString()
+    val selectedPeriod = custom ?: year?.let { OverviewPeriod.Year(it) } ?: OverviewPeriod.AllTime
     // Era scrubber position: cumulative "up to the end of this year", only in the all-time view; null is all time itself.
-    var through by remember(accountNamespace, year) { mutableStateOf<Int?>(null) }
-    var requestedThrough by remember(accountNamespace, year) { mutableStateOf<Int?>(null) }
+    var through by remember(accountNamespace, year, savedCustom) { mutableStateOf<Int?>(null) }
+    var requestedThrough by remember(accountNamespace, year, savedCustom) { mutableStateOf<Int?>(null) }
     // Figures of another period are never shown for the chosen one: the state restarts from this period's cache on a period change.
     val overviewScope = "overview-stats"
     val countryScope = OfflineReadCache.KEY_COUNTRIES_PROGRESS
@@ -143,11 +157,11 @@ internal fun OverviewTravelCard(
     val disconnected by OfflineMode.disconnected.collectAsState()
     val airportHistoryFrame = privateHistoryFrame(readCache, privateAirportHistoryKeys)
     val privateHistoryDenied = airportHistoryFrame.denied
-    var stats by remember(accountNamespace, readCache, year) {
-        mutableStateOf<OverviewStatsDto?>(readCache.load(statsKey(year, through), OverviewStatsDto.serializer())
+    var stats by remember(accountNamespace, readCache, year, savedCustom) {
+        mutableStateOf<OverviewStatsDto?>(readCache.load(statsKey(year, through, custom), OverviewStatsDto.serializer())
             .takeUnless { readCache.privateReadDenied(overviewScope) })
     }
-    var atlasHeroVisible by remember(accountNamespace, year, through) { mutableStateOf(false) }
+    var atlasHeroVisible by remember(accountNamespace, year, savedCustom, through) { mutableStateOf(false) }
     var progress by remember(readCache) { mutableStateOf(readCache.load(countryScope, CountryProgressDto.serializer())
         .takeUnless { readCache.privateReadDenied(countryScope) }) }
     var progressRevision by remember(readCache) { mutableStateOf(readCache.privateReadRevocations.value) }
@@ -158,8 +172,8 @@ internal fun OverviewTravelCard(
         progressRevision.currentFor(revocations, countryScope) && countryReadCurrent(progressRevision) }
 
     var reload by remember { mutableIntStateOf(0) }
-    var freshAtlasStats by remember(accountNamespace, year, through, refreshKey, reload, countryPrefsVersion) { mutableStateOf(false) }
-    var selectedId by remember(accountNamespace, year) { mutableStateOf<String?>(null) }
+    var freshAtlasStats by remember(accountNamespace, year, savedCustom, through, refreshKey, reload, countryPrefsVersion) { mutableStateOf(false) }
+    var selectedId by remember(accountNamespace, year, savedCustom) { mutableStateOf<String?>(null) }
     var selectionRevision by remember { mutableIntStateOf(0) }
     var marking by remember { mutableStateOf(false) }
     var showUnvisited by remember { mutableStateOf(false) }
@@ -201,9 +215,9 @@ internal fun OverviewTravelCard(
         if (countryPrefsVersion > 0 && countryReadCurrent(progressRevision))
             readCache.load(countryScope, CountryProgressDto.serializer())?.let { progress = it }
     }
-    LaunchedEffect(api, accountNamespace, readCache, year, requestedThrough, refreshKey, reload, countryPrefsVersion, disconnected) {
+    LaunchedEffect(api, accountNamespace, readCache, year, savedCustom, requestedThrough, refreshKey, reload, countryPrefsVersion, disconnected) {
         val target = requestedThrough
-        val periodKey = statsKey(year, target)
+        val periodKey = statsKey(year, target, custom)
         val cached = readCache.load(periodKey, OverviewStatsDto.serializer()).takeUnless {
             readCache.privateReadDenied(overviewScope) || readCache.privateReadDenied(periodKey)
         }
@@ -214,27 +228,27 @@ internal fun OverviewTravelCard(
         freshAtlasStats = false
         if (disconnected) {
             through = target
-            stats = cached ?: stats?.takeIf { it.year == year && it.through == target &&
+            stats = cached ?: stats?.takeIf { it.year == year && it.through == target && it.from == from && it.to == to &&
                 !readCache.privateReadDenied(overviewScope) && !readCache.privateReadDenied(periodKey) }
             return@LaunchedEffect
         }
         val attempt = readCache.beginPrivateRead(overviewScope)
         val periodAttempt = readCache.beginPrivateRead(periodKey)
         val zone = runCatching { platformTimeZoneId() }.getOrDefault("UTC")
-        val response = cancellableRunCatching { api.overviewStats(year, zone, target) }
+        val response = cancellableRunCatching { api.overviewStats(year, zone, target, from, to) }
         kotlinx.coroutines.currentCoroutineContext().ensureActive()
         if (!readCache.currentPrivateRead(overviewScope, attempt) ||
             !readCache.currentPrivateRead(periodKey, periodAttempt)) return@LaunchedEffect
         through = target
         val loaded = response.getOrNull()
-        val fresh = loaded?.takeIf { it.year == year && it.through == target }
+        val fresh = loaded?.takeIf { it.year == year && it.through == target && it.from == from && it.to == to }
         if (fresh != null) {
             if (!readCache.resolvePrivateRead(periodKey, periodAttempt, true, listOf(periodKey)) ||
                 !readCache.resolvePrivateRead(overviewScope, attempt, true, readCache.overviewPeriodKeys().toList() + periodKey)) return@LaunchedEffect
             kotlinx.coroutines.currentCoroutineContext().ensureActive()
             stats = fresh
             freshAtlasStats = true
-            cache(readCache, year, target, fresh)
+            readCache.saveOverviewPeriod(periodKey, OverviewStatsDto.serializer(), fresh)
             if (fresh.availableYears.isNotEmpty()) years = fresh.availableYears
         } else {
             val error = response.exceptionOrNull()
@@ -248,7 +262,7 @@ internal fun OverviewTravelCard(
             } else if (!retryable) {
                 // Mismatched period, null, 4xx validation, or decode failure must not display wrong figures or deny cached history.
                 stats = cached.takeUnless { readCache.privateReadDenied(overviewScope) || readCache.privateReadDenied(periodKey) }
-            } else stats = (cached ?: stats?.takeIf { it.year == year && it.through == target })
+            } else stats = (cached ?: stats?.takeIf { it.year == year && it.through == target && it.from == from && it.to == to })
                 .takeUnless { readCache.privateReadDenied(overviewScope) || readCache.privateReadDenied(periodKey) }
         }
     }
@@ -289,19 +303,33 @@ internal fun OverviewTravelCard(
     }
 
     // Only the flights of the chosen year are drawn, like the figures above them.
-    val routes = if (privateHistoryDenied) null else rememberFlightRouteMap(catalogue, readCache, outbox, refreshKey, year, through)
+    val routes = if (privateHistoryDenied) null else rememberFlightRouteMap(catalogue, readCache, outbox, refreshKey, year, through, days)
     val selection = remember(visibleProgress) { CountryCategorySelection.fromProgress(visibleProgress) }
-    val current = stats.takeUnless { overviewScope in denials || statsKey(year, through) in denials }
+    val current = stats.takeUnless { overviewScope in denials || statsKey(year, through, custom) in denials }
+    val figuresPeriod = through?.let { OverviewPeriod.Through(it) } ?: selectedPeriod
+    val figures = if (figuresPeriod == OverviewPeriod.AllTime) lifetime else rememberTravelAnalytics(
+        api, readCache, accountNamespace, figuresPeriod, compare = true,
+        refreshKey = listOf(refreshKey, reload, countryPrefsVersion),
+    )
+    // Cumulative views have no New split, like all time.
+    val cumulative = figuresPeriod == OverviewPeriod.AllTime || figuresPeriod is OverviewPeriod.Through
+    val periodName = overviewPeriodName(strings, figuresPeriod)
+    val today = rememberToday()
+    fun selectPeriod(next: OverviewPeriod) {
+        selectedId = null
+        savedCustom = if (next is OverviewPeriod.Month || next is OverviewPeriod.Range) next.encode() else ""
+        onYearSelected((next as? OverviewPeriod.Year)?.year)
+    }
     LaunchedEffect(atlasHeroVisible, freshAtlasStats, current, year, through, funnelTelemetry) {
         // This is the rendered all-time atlas, not a precomposed placeholder or cached summary.
-        if (atlasHeroVisible && freshAtlasStats && year == null && through == null && current != null) {
+        if (atlasHeroVisible && freshAtlasStats && year == null && custom == null && through == null && current != null) {
             funnelTelemetry?.onPersonalAtlasPresented(current.visitedCountries > 0 || current.flights > 0)
         }
     }
     // In a single-year (or Era) view the map highlights the countries of that period, not everything ever visited.
-    val mapCountries = remember(visibleProgress, current, year, through) {
+    val mapCountries = remember(visibleProgress, current, year, savedCustom, through) {
         val all = visibleProgress?.countries.orEmpty()
-        if (year == null && through == null) all
+        if (year == null && savedCustom.isEmpty() && through == null) all
         // While a period's figures load (or offline without a copy), nothing is shown as visited rather than every visit ever.
         else if (current == null) all.map { it.copy(visited = false) }
         else {
@@ -413,7 +441,9 @@ internal fun OverviewTravelCard(
                 val allTime = allTimeById[selectedCountry.geoEntityId]
                 val period = year ?: through
                 val inOtherYear = period != null && !selectedCountry.visited && allTime?.visited == true
-                val country = if (inOtherYear) selectedCountry.copy(lastVisitedOn = allTime.lastVisitedOn) else selectedCountry
+                // A month or range has no "visited in another year" wording; its card shows the all-time record.
+                val country = if (custom != null && allTime != null) allTime
+                    else if (inOtherYear) selectedCountry.copy(lastVisitedOn = allTime.lastVisitedOn) else selectedCountry
                 androidx.compose.runtime.key(country.geoEntityId, selectionRevision) {
                     CountryInfoCard(
                         country = country,
@@ -488,8 +518,8 @@ internal fun OverviewTravelCard(
                 controls = controls,
                 focusedAirports = focusedAirports,
                 countryPanel = countryPanel,
-                history = remember(historyFlights, year, through, onOpenAtlasFlight) {
-                    AtlasHistory(historyFlights, year, through, onOpenAtlasFlight)
+                history = remember(historyFlights, year, savedCustom, through, onOpenAtlasFlight) {
+                    AtlasHistory(historyFlights, year, through, onOpenAtlasFlight, days)
                 },
                 clearCountry = { selectedId = null },
                 onSelect = {
@@ -499,13 +529,30 @@ internal fun OverviewTravelCard(
             )
         }
         val timeline: @Composable () -> Unit = {
-            AtlasTime(eraStops, years, year, requestedThrough, through, current != null && requestedThrough == through,
-                changeYear = { selectedId = null; onYearSelected(it) },
-                changeThrough = { selectedId = null; requestedThrough = it })
+            // The Era scrubber stays inside All time.
+            if (selectedPeriod == OverviewPeriod.AllTime) {
+                AtlasTime(eraStops, requestedThrough, through, current != null && requestedThrough == through,
+                    changeThrough = { selectedId = null; requestedThrough = it })
+            }
+        }
+        val title = if (emptyAccount) strings.text(UiTextWorld.OVERVIEW_STATS_TITLE)
+            else "${strings.text(UiTextWorld.OVERVIEW_STATS_TITLE)} · $periodName"
+        if (emptyAccount) {
+            OverviewEmptyInvitation(onCapture)
+        } else {
+            OverviewPeriodSelector(selectedPeriod, today.year, lifetime?.byYear.orEmpty(), ::selectPeriod,
+                Modifier.padding(horizontal = 14.dp, vertical = 8.dp))
         }
         Surface(color = androidx.compose.ui.graphics.Color(0xFF0D1D30)) {
             Column {
-                AtlasHeader(current, controls)
+                AtlasHeader(title, controls)
+                if (disconnected && !emptyAccount) {
+                    Text(strings.text(UiText.STATE_OFFLINE), Modifier.padding(horizontal = 14.dp),
+                        style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                if (!emptyAccount) {
+                    OverviewPeriodHeadline(figures, cumulative, Modifier.padding(horizontal = 14.dp).padding(bottom = 10.dp))
+                }
                 if (!controls.full) {
                     atlas()
                     io.tripventory.compose.map.FlightRouteAirspaceNotice(
@@ -520,7 +567,7 @@ internal fun OverviewTravelCard(
             Dialog(onDismissRequest = { controls.full = false }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
                 Surface(Modifier.fillMaxSize(), color = androidx.compose.ui.graphics.Color(0xFF0D1D30)) {
                     Column(horizontalAlignment = androidx.compose.ui.Alignment.CenterHorizontally) {
-                        AtlasHeader(current, controls)
+                        AtlasHeader(title, controls)
                         Box(Modifier.weight(1f), contentAlignment = androidx.compose.ui.Alignment.Center) { atlas() }
                         timeline()
                     }
@@ -528,22 +575,28 @@ internal fun OverviewTravelCard(
             }
         }
         Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-            if (current != null) FlagCollection(current.countries, tiers, onActiveTiersChange = {
+            if (!emptyAccount) {
+                OverviewPeriodTiles(figures, figuresPeriod, periodName, cumulative)
+                if (figuresPeriod == OverviewPeriod.AllTime) {
+                    OverviewByYear(figures?.byYear.orEmpty(), onSelect = { selectPeriod(OverviewPeriod.Year(it)) })
+                }
+            }
+            if (current != null && !emptyAccount) FlagCollection(current.countries, tiers, onActiveTiersChange = {
                 activeTiers = it
                 selectedId = null
             }, onOpenProfile = io.tripventory.compose.countryprofile.LocalOpenCountryProfile.current)
-            if (current != null) {
+            if (current != null && !emptyAccount) {
                 WorldHero(current, onOpenUnvisited = { showUnvisited = true }, modifier = Modifier.onGloballyPositioned { coordinates ->
                     atlasHeroVisible = coordinates.isAttached && !coordinates.boundsInWindow().isEmpty
                 })
-                if (year == null && through == null && !privateHistoryDenied) {
+                if (selectedPeriod == OverviewPeriod.AllTime && through == null && !privateHistoryDenied) {
                     androidx.compose.runtime.key(readCache, airportHistoryFrame.key) {
                         io.tripventory.compose.offline.OfflineFootprintHost(current, placeCatalogue, readCache, outbox, refreshKey)
                     }
                 }
                 OverviewStatTiles(current, rarestAirport = rarestAirport.takeUnless { privateHistoryDenied })
             }
-            OverviewSightsMapControl(sightsState, lifetimeOutsidePeriod = year != null || through != null)
+            OverviewSightsMapControl(sightsState, lifetimeOutsidePeriod = figuresPeriod != OverviewPeriod.AllTime)
             io.tripventory.compose.overview.MarginNoteCard(
                 accountNamespace = accountNamespace,
                 enabled = sectionPrefs.showMarginNote,
@@ -552,7 +605,7 @@ internal fun OverviewTravelCard(
             val bandEnter = fadeIn(tween(180)) + expandVertically(tween(220))
             val bandExit = fadeOut(tween(140)) + shrinkVertically(tween(180))
             if (!sectionPrefs.showActiveWorldSets) {
-                RestoreAirportCollections(sectionPrefs, onToggleSection)
+                RestoreAirportCollections(onToggleSection)
             } else {
                 OverviewActiveWorldSetsBand(
                     airportSets.takeUnless { privateHistoryDenied }.orEmpty(),
@@ -565,7 +618,9 @@ internal fun OverviewTravelCard(
                 )
             }
             // Figures cached by an older version have no months yet; the chart waits for the refresh instead of claiming no flights.
-            val showChart = current != null && sectionPrefs.showMonthlyChart && (current.monthly.isNotEmpty() || current.flights == 0)
+            // Twelve month columns describe a year or all years, not one month or an arbitrary range.
+            val showChart = !emptyAccount && custom == null && current != null && sectionPrefs.showMonthlyChart &&
+                (current.monthly.isNotEmpty() || current.flights == 0)
             AnimatedVisibility(visible = showChart, enter = bandEnter, exit = bandExit) {
                 current?.let { OverviewMonthlyChart(it.monthly, year) }
             }
@@ -575,8 +630,24 @@ internal fun OverviewTravelCard(
     }
 }
 
-private fun statsKey(year: Int?, through: Int? = null) =
-    if (through != null) "overview_stats_v3_through_$through" else "overview_stats_v3_${year ?: "all"}"
+private fun statsKey(year: Int?, through: Int? = null, custom: OverviewPeriod? = null) = when {
+    through != null -> "overview_stats_v3_through_$through"
+    custom != null -> "overview_stats_v3_${custom.encode()}"
+    else -> "overview_stats_v3_${year ?: "all"}"
+}
 
-private suspend fun cache(readCache: OfflineReadCache, year: Int?, through: Int?, stats: OverviewStatsDto) =
-    readCache.saveOverviewPeriod(statsKey(year, through), OverviewStatsDto.serializer(), stats)
+/** D11: one invitation with the capture action, instead of rows of zeros. */
+@Composable
+private fun OverviewEmptyInvitation(onCapture: () -> Unit) {
+    val strings = LocalUiStrings.current
+    Column(Modifier.fillMaxWidth().padding(16.dp).testTag("overview-empty-invitation"),
+        verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text(strings.text(UiTextWorld.OVERVIEW_EMPTY_TITLE), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+        Text(strings.text(UiTextWorld.OVERVIEW_EMPTY_BODY), style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
+        androidx.compose.material3.Button(onClick = onCapture,
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("overview-empty-capture")) {
+            Text(strings.text(UiTextWorld.OVERVIEW_EMPTY_CAPTURE))
+        }
+    }
+}

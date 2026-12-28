@@ -197,6 +197,14 @@ internal fun AppRouteHost(
     val funnelConsentState by funnelTelemetry.consentState.collectAsState()
     val disconnected by OfflineMode.disconnected.collectAsState()
     val selectedDestination = route.destination()
+    // One read: headline, sheet, All time.
+    val overviewLifetime = rememberOverviewLifetime(activeTravelDataApi, readCache, accountNamespace,
+        selectedDestination == AppDestination.OVERVIEW && route != AppRoute.Trash && route !is AppRoute.TravelStory,
+        listOf(overviewRefreshKey, countryPrefsVersion, overviewVisitRevision))
+    val toggleOverviewSection: (OverviewSection) -> Unit = { section ->
+        overviewPrefs = overviewPrefs.toggled(section)
+        overviewPrefsStore.save(accountNamespace, overviewPrefs)
+    }
     val unvisitedTimeline = rememberUnvisitedTimelineReader(readCache, activeTravelDataApi, accountNamespace,
         selectedDestination == AppDestination.OVERVIEW && route != AppRoute.Trash && route !is AppRoute.TravelStory,
         googleAuthProvider, googleAccountState)
@@ -462,7 +470,10 @@ internal fun AppRouteHost(
                             )
                         }
           if (selectedDestination == AppDestination.OVERVIEW && route !is AppRoute.TravelStory && !isFirstRunOverview) {
-                            io.tripventory.compose.wrapped.OverviewTitle {
+                            io.tripventory.compose.wrapped.OverviewTitle(
+                                headline = overviewHeadline(strings, overviewLifetime).takeIf { dashboardState.summary?.isGenuinelyEmpty == false },
+                                edit = { OverviewSectionMenu(overviewPrefs, toggleOverviewSection) },
+                            ) {
                                 if (route != AppRoute.Trash) {
                                     io.tripventory.compose.wrapped.OverviewWorldmark(
                                         api = activeTravelDataApi, readCache = readCache, accountNamespace = accountNamespace, airportCatalogue = airportCatalogue,
@@ -476,20 +487,17 @@ internal fun AppRouteHost(
                                 }
                             }
                             if (googleAuthProvider != null && googleAccount != null) {
-                                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                                    Text(googleAccount?.email ?: googleAccount?.displayName ?: strings.text(UiText.AUTH_GOOGLE_ACCOUNT), style = MaterialTheme.typography.bodySmall)
-                                    TextButton(onClick = {
-                                        val boundary = funnelTelemetry.beginAccountBoundary()
-                                        scope.launch {
-                                            funnelTelemetry.withAccountBoundary(boundary) {
-                                                try {
-                                                    runCatching { motionExportController?.eraseAccount(accountNamespace) }
-                                                } finally {
-                                                    try { googleAuthProvider.signOut() } finally { googleAccount = null }
-                                                }
+                                OverviewAccountRow(googleAccount) {
+                                    val boundary = funnelTelemetry.beginAccountBoundary()
+                                    scope.launch {
+                                        funnelTelemetry.withAccountBoundary(boundary) {
+                                            try {
+                                                runCatching { motionExportController?.eraseAccount(accountNamespace) }
+                                            } finally {
+                                                try { googleAuthProvider.signOut() } finally { googleAccount = null }
                                             }
                                         }
-                                    }) { Text(strings.text(UiText.AUTH_SIGN_OUT)) }
+                                    }
                                 }
                             }
                         }
@@ -561,12 +569,11 @@ internal fun AppRouteHost(
                   sectionPrefs = overviewPrefs,
                   onVisitsChanged = { overviewVisitRevision++ },
                   funnelTelemetry = funnelTelemetry,
-                  onToggleSection = { section ->
-                      overviewPrefs = overviewPrefs.toggled(section)
-                      overviewPrefsStore.save(accountNamespace, overviewPrefs)
-                  },
+                  onToggleSection = toggleOverviewSection,
                   placeCatalogue = placeCatalogue,
-                  onOpenMarginNoteRoute = { navigate(it) }
+                  onOpenMarginNoteRoute = { navigate(it) },
+                  lifetime = overviewLifetime,
+                  emptyAccount = dashboardState.summary?.isGenuinelyEmpty == true, onCapture = { showQuickCapture = true },
               )
           }
           if (!showFirstAtlasFirst) emitDashboardPanel()

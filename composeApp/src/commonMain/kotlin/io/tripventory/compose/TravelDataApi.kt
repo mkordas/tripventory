@@ -131,7 +131,8 @@ interface TravelDataApi {
         settings: io.tripventory.shared.countryprofile.TravellerSettingsDto
     ): io.tripventory.shared.countryprofile.TravellerSettingsDto = settings
     /** Overview strip figures for all time (`year` null), one calendar year, or cumulative up to [through] (Era scrubber). */
-    suspend fun overviewStats(year: Int?, timeZoneId: String?, through: Int? = null): OverviewStatsDto? = null
+    suspend fun overviewStats(year: Int?, timeZoneId: String?, through: Int? = null,
+        from: String? = null, to: String? = null): OverviewStatsDto? = null
     suspend fun travelAnalytics(period: io.tripventory.shared.api.TravelAnalyticsPeriodRequest, compare: Boolean = false,
         timeZoneId: String? = null): io.tripventory.shared.api.TravelAnalyticsDto? = null
     suspend fun travelAnalyticsItems(period: io.tripventory.shared.api.TravelAnalyticsPeriodRequest,
@@ -381,11 +382,14 @@ class KtorTravelDataApi(
         http.get("$baseUrl/api/v1/dashboard/rarest-finds") { auth(token) }.body()
     }
 
-    override suspend fun overviewStats(year: Int?, timeZoneId: String?, through: Int?): OverviewStatsDto? = call { token ->
+    override suspend fun overviewStats(year: Int?, timeZoneId: String?, through: Int?,
+        from: String?, to: String?): OverviewStatsDto? = call { token ->
         http.get("$baseUrl/api/v1/dashboard/overview-stats") {
             auth(token)
             year?.let { parameter("year", it) }
             through?.let { parameter("through", it) }
+            from?.let { parameter("from", it) }
+            to?.let { parameter("to", it) }
             timeZoneId?.takeIf(String::isNotBlank)?.let { parameter("timeZone", it) }
         }.body<OverviewStatsDto>()
     }

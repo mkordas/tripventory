@@ -1,5 +1,7 @@
 package io.tripventory.compose
 
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -19,7 +21,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
-import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.IconButton
@@ -75,14 +76,15 @@ private fun AirportWorldSet.overviewAccent(): Color = when (this) {
 
 /** Secondary sections stay configurable even when the collections band is hidden. */
 @Composable
-private fun OverviewSectionMenu(prefs: OverviewSectionPrefs, onToggle: (OverviewSection) -> Unit) {
+internal fun OverviewSectionMenu(prefs: OverviewSectionPrefs, onToggle: (OverviewSection) -> Unit) {
     val strings = LocalUiStrings.current
     var expanded by remember { mutableStateOf(false) }
     Box {
-        IconButton(onClick = { expanded = true }, modifier = Modifier.size(48.dp).testTag("overview-section-switches")) {
-            Icon(Icons.Filled.MoreVert, contentDescription = strings.text(UiTextWorld.OVERVIEW_SECTIONS_LABEL),
-                tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
-        }
+        androidx.compose.material3.TextButton(
+            onClick = { expanded = true },
+            modifier = Modifier.heightIn(min = 48.dp).testTag("overview-section-switches")
+                .semantics { contentDescription = strings.text(UiTextWorld.OVERVIEW_SECTIONS_LABEL) },
+        ) { Text(strings.text(UiText.EDIT)) }
         DropdownMenu(modifier = Modifier.widthIn(min = 224.dp), expanded = expanded, onDismissRequest = { expanded = false }) {
             OverviewSection.entries.forEach { section ->
                 val selected = prefs.isVisible(section)
@@ -105,7 +107,7 @@ private fun OverviewSectionMenu(prefs: OverviewSectionPrefs, onToggle: (Overview
 }
 
 @Composable
-internal fun RestoreAirportCollections(prefs: OverviewSectionPrefs, onToggle: (OverviewSection) -> Unit) {
+internal fun RestoreAirportCollections(onToggle: (OverviewSection) -> Unit) {
     val section = OverviewSection.ACTIVE_WORLD_SETS
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         androidx.compose.material3.TextButton(
@@ -116,7 +118,6 @@ internal fun RestoreAirportCollections(prefs: OverviewSectionPrefs, onToggle: (O
             Text(LocalUiStrings.current.text(section.labelKey), style = MaterialTheme.typography.labelMedium,
                 modifier = Modifier.padding(start = 6.dp))
         }
-        OverviewSectionMenu(prefs, onToggle)
     }
 }
 
@@ -329,7 +330,6 @@ private fun BandHeader(
                     Icon(TripventoryIcons.Remove, contentDescription = LocalUiStrings.current.text(UiTextWorld.EXPLORE_LEDGER_SHOW_LESS),
                         tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(16.dp))
                 }
-                OverviewSectionMenu(prefs, onToggle)
             }
         }
     }

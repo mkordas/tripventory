@@ -252,7 +252,8 @@ class StartupWebE2ETest : WebE2ESupport() {
                 box[0] >= maxOf(0.0, pane[0]) && box[0] + box[2] <= minOf(viewport[0], pane[0] + pane[2]) &&
                 box[1] >= top && box[1] + box[3] <= bottom
             ) {
-                assertThat(flightCount).hasText(Pattern.compile("^1\\s*Flights flown$"))
+                // The tile speaks its figure and period as one label (TV-1023).
+                assertThat(flightCount).hasAttribute("aria-label", Pattern.compile("^Flights flown, All time: 1$"))
                 return
             }
             val limit = (bottom - top) * 0.45
