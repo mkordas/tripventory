@@ -1,6 +1,7 @@
 package io.tripventory.roadtrips.application
 
 import io.tripventory.common.NotFoundException
+import io.tripventory.footprint.application.DescribedEntity
 import io.tripventory.footprint.application.NonFlightFootprintFacts
 import io.tripventory.footprint.application.SourceLabel
 import io.tripventory.footprint.application.UserFootprintFacts
@@ -17,8 +18,6 @@ import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import org.mockito.Mockito.mock
-import org.mockito.stubbing.Answer
-import org.springframework.jdbc.core.JdbcTemplate
 import java.time.Instant
 import java.util.UUID
 
@@ -66,6 +65,7 @@ class TripUniqueContributionFootprintTest {
         assertTrue(result.countries.isEmpty())
         assertEquals(listOf(paris), result.cities.map { it.entityId })
         assertEquals(stopParis, result.cities.single().stopId)
+        assertEquals("Paris", result.cities.single().stopName)
     }
 
     @Test
@@ -149,10 +149,10 @@ class TripUniqueContributionFootprintTest {
                 NonFlightFootprintFacts(facts.stops, facts.visits, emptySet())
             override fun loadNodes(userId: UUID, entityIds: Set<String>) = nodes
             override fun describeSources(userId: UUID, factIds: Set<String>) = emptyMap<String, SourceLabel>()
+            override fun describeEntities(entityIds: Set<String>, languageTag: String) = entityIds.associateWith {
+                DescribedEntity(it, "CITY", if (it == paris) "Paris" else "Fixture")
+            }
         },
-        jdbc = mock(JdbcTemplate::class.java, Answer { invocation ->
-            if (invocation.method.name.startsWith("query")) emptyList<Any>() else null
-        }),
     )
 
     private fun facts(

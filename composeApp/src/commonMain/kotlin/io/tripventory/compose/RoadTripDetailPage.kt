@@ -92,8 +92,6 @@ internal fun RoadTripDetailPage(
     var stayRevision by remember(tripId) { mutableStateOf(0) }
     var stopSummaries by remember(tripId, accountNamespace) { mutableStateOf<Map<String, ExperienceSummaryDto?>>(emptyMap()) }
     var creditedPlaceNames by remember(tripId, accountNamespace) { mutableStateOf<Map<String, String>>(emptyMap()) }
-    var uniqueContribution by remember(tripId, accountNamespace) { mutableStateOf<TripUniqueContributionDto?>(null) }
-    var uniqueContributionFailed by remember(tripId, accountNamespace) { mutableStateOf(false) }
     @Suppress("DEPRECATION")
     val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
     val saveFile = rememberSaveTextFile()
@@ -210,20 +208,19 @@ internal fun RoadTripDetailPage(
                     }
                 }
 
-                if (trip.status == "COMPLETED") {
-                    LaunchedEffect(trip.id, trip.rowVersion, accountNamespace, attempt) {
-                        uniqueContributionFailed = false
-                        if (OfflineMode.disconnected.value) {
-                            uniqueContribution = null
-                            return@LaunchedEffect
-                        }
+                if (trip.status == "COMPLETED" && !tripsFrame.denied && !OfflineMode.disconnected.collectAsState().value) {
+                    val request = listOf(trip.id, trip.rowVersion, accountNamespace, tripsFrame.key, strings.language, attempt)
+                    var uniqueContribution by remember(request) { mutableStateOf<TripUniqueContributionDto?>(null) }
+                    var uniqueContributionFailed by remember(request) { mutableStateOf(false) }
+                    LaunchedEffect(request) {
+                        val stamp = readCache.privateReadRevocations.value
                         val result = cancellableRunCatching { api.uniqueContribution(trip.id) }
                         kotlinx.coroutines.currentCoroutineContext().ensureActive()
+                        if (!stamp.currentFor(readCache.privateReadRevocations.value, tripsKey)) return@LaunchedEffect
                         val fresh = result.getOrNull()
                         if (fresh != null && fresh.tripId == trip.id) {
                             uniqueContribution = fresh
-                        } else if (result.exceptionOrNull() != null) {
-                            uniqueContribution = null
+                        } else {
                             uniqueContributionFailed = true
                         }
                     }
