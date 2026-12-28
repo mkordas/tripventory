@@ -302,6 +302,26 @@ class EditorialMotionWebE2ETest : WebE2ESupport() {
             // Fixture 1: Benelux — load public facts and verify live vector preview + provenance
             clickAuthoring("editorial-load-facts")
             page.locator("#motion-v2-player").waitFor()
+            assertThat(page.locator("#editorial-import-panel")).isVisible()
+            assertThat(page.locator("#editorial-download-pack")).isVisible()
+            assertThat(page.locator("#editorial-import-file")).isVisible()
+            assertThat(page.locator("#editorial-paste-script")).isVisible()
+            context.grantPermissions(listOf("clipboard-read", "clipboard-write"))
+            val packExample = listOf(
+                java.io.File("docs/api/motion/editorial.motion.json"),
+                java.io.File("../docs/api/motion/editorial.motion.json"),
+            ).first { it.isFile }.readText()
+            page.evaluate("value => navigator.clipboard.writeText(value)", packExample)
+            clickAuthoring("editorial-paste-script")
+            val topicField = page.locator("#editorial-topic-ref")
+            if (topicField.evaluate("element => element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement") == true) {
+                assertThat(topicField).hasValue("synthetic-ranked-route-reel")
+            } else {
+                assertThat(topicField).containsText("synthetic-ranked-route-reel")
+            }
+            clickAuthoring("editorial-dry-run")
+            page.locator("#motion-preview").waitFor()
+            captureEvidence("editorial-motion-import-wide", stable = true)
             assertThat(page.locator("#motion-preview")).isVisible()
             assertThat(page.locator("#motion-no-export")).hasCount(0)
             assertThat(page.locator("#editorial-preview-note")).containsText("Saving images or video is not available yet.")
