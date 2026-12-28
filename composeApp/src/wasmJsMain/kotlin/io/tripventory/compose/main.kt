@@ -15,6 +15,12 @@ import io.tripventory.compose.resources.offlineTrophies
 import io.tripventory.compose.explore.BrowserExploreSearchEditor
 import io.tripventory.compose.explore.LocalExploreWebSearchEditor
 import io.tripventory.compose.explore.map.OsmBasemapRuntime
+import io.tripventory.compose.explore.map.LocalSyntheticEarthFixture
+import io.tripventory.compose.explore.map.SyntheticEarthFixture
+import kotlin.io.encoding.Base64
+import kotlin.io.encoding.ExperimentalEncodingApi
+import kotlin.time.Clock
+import kotlin.time.Duration.Companion.minutes
 import io.tripventory.compose.map.TerritoryNames
 import io.tripventory.shared.offline.store.OfflineStorageProvider
 import kotlinx.browser.document
@@ -38,6 +44,33 @@ private external fun finishStartup()
 @JsFun("() => (typeof window.TRIPVENTORY_MAP_TILE_KEY === 'string' ? window.TRIPVENTORY_MAP_TILE_KEY : '')")
 private external fun mapTileKey(): String
 
+// Evidence-only local texture injection. The runtime cannot name a provider, URL, key, or registry selection.
+@OptIn(ExperimentalWasmJsInterop::class)
+@JsFun("() => { const f=window.TRIPVENTORY_SYNTHETIC_EARTH; return (['localhost','127.0.0.1','[::1]'].includes(location.hostname) && f?.marker === 'TV-1229-SYNTHETIC' && typeof f.jpeg === 'string' && f.jpeg.length <= 174764) ? f.jpeg : ''; }")
+private external fun syntheticEarthJpeg(): String
+
+@OptIn(ExperimentalWasmJsInterop::class)
+@JsFun("() => window.TRIPVENTORY_SYNTHETIC_EARTH?.expired === true")
+private external fun syntheticEarthExpired(): Boolean
+
+@OptIn(ExperimentalWasmJsInterop::class)
+@JsFun("() => window.TRIPVENTORY_SYNTHETIC_EARTH?.mode === 'failed'")
+private external fun syntheticEarthFailed(): Boolean
+
+@OptIn(ExperimentalWasmJsInterop::class)
+@JsFun("() => window.TRIPVENTORY_SYNTHETIC_EARTH?.mode === 'partial'")
+private external fun syntheticEarthPartial(): Boolean
+
+@OptIn(ExperimentalEncodingApi::class)
+private fun localEarthEvidenceFixture(): SyntheticEarthFixture? {
+    val encoded = syntheticEarthJpeg().takeIf { it.isNotEmpty() } ?: return null
+    val decoded = runCatching { Base64.decode(encoded) }.getOrNull()?.takeIf { it.isNotEmpty() && it.size <= 128 * 1024 }
+        ?: return null
+    val expiry = Clock.System.now() + 5.minutes
+    return SyntheticEarthFixture(decoded, { if (syntheticEarthExpired()) expiry else Clock.System.now() },
+        expiry, failTiles = syntheticEarthFailed(), partialTiles = syntheticEarthPartial())
+}
+
 @OptIn(ExperimentalWasmJsInterop::class)
 @JsFun("() => { window.dispatchEvent(new Event('tripventory-startup-failed')); }")
 private external fun failStartup()
@@ -48,7 +81,8 @@ fun main() {
     OfflineMode.browserOnline(window.navigator.onLine)
     window.addEventListener("offline", { OfflineMode.browserOnline(false) })
     window.addEventListener("online", { OfflineMode.browserOnline(true) })
-    OsmBasemapRuntime.configure(mapTileKey())
+    val earthEvidence = localEarthEvidenceFixture()
+    OsmBasemapRuntime.configure(if (earthEvidence == null) mapTileKey() else "")
     val preferredLanguage = Settings().getStringOrNull("tripventory.ui.language") ?: UiLanguages.SYSTEM
     val initialLanguage = UiLanguages.fromCode(preferredLanguage, platformLanguageTag())
     MainScope().launch {
@@ -85,6 +119,7 @@ fun main() {
                         CompositionLocalProvider(
                             LocalExploreWebSearchEditor provides BrowserExploreSearchEditor,
                             LocalOfflineTrophies provides offlineTrophies,
+                            LocalSyntheticEarthFixture provides earthEvidence,
                         ) {
                             App(googleAuthProvider = platformGoogleAuthProvider())
                         }

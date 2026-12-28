@@ -79,6 +79,18 @@ import io.tripventory.compose.resources.trophy_cabin_under_50
 import io.tripventory.compose.resources.trophy_cabin_under_100
 import io.tripventory.compose.resources.trophy_cabin_under_25
 import io.tripventory.compose.resources.trophy_cabin_under_15
+import io.tripventory.compose.resources.trophy_first_airbus
+import io.tripventory.compose.resources.trophy_first_boeing
+import io.tripventory.compose.resources.trophy_first_embraer
+import io.tripventory.compose.resources.trophy_first_dhc
+import io.tripventory.compose.resources.trophy_first_atr
+import io.tripventory.compose.resources.trophy_first_bombardier
+import io.tripventory.compose.resources.trophy_first_mcdonnell_douglas
+import io.tripventory.compose.resources.trophy_first_cessna
+import io.tripventory.compose.resources.trophy_first_fokker
+import io.tripventory.compose.resources.trophy_first_saab
+import io.tripventory.compose.resources.trophy_first_beechcraft
+import io.tripventory.compose.resources.trophy_first_bae_systems
 import io.tripventory.compose.resources.trophy_cabin_under_5
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.ExperimentalResourceApi
@@ -164,6 +176,18 @@ internal fun TrophyIllustration(
         "cabin_under_100" -> Res.drawable.trophy_cabin_under_100
         "cabin_under_25" -> Res.drawable.trophy_cabin_under_25
         "cabin_under_15" -> Res.drawable.trophy_cabin_under_15
+        "first_airbus" -> Res.drawable.trophy_first_airbus
+        "first_boeing" -> Res.drawable.trophy_first_boeing
+        "first_embraer" -> Res.drawable.trophy_first_embraer
+        "first_dhc" -> Res.drawable.trophy_first_dhc
+        "first_atr" -> Res.drawable.trophy_first_atr
+        "first_bombardier" -> Res.drawable.trophy_first_bombardier
+        "first_mcdonnell_douglas" -> Res.drawable.trophy_first_mcdonnell_douglas
+        "first_cessna" -> Res.drawable.trophy_first_cessna
+        "first_fokker" -> Res.drawable.trophy_first_fokker
+        "first_saab" -> Res.drawable.trophy_first_saab
+        "first_beechcraft" -> Res.drawable.trophy_first_beechcraft
+        "first_bae_systems" -> Res.drawable.trophy_first_bae_systems
         "cabin_under_5" -> Res.drawable.trophy_cabin_under_5
         else -> Res.drawable.trophy_extended_atlas
     }

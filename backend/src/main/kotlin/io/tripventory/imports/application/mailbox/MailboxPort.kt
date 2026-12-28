@@ -50,6 +50,27 @@ internal interface MailboxPort {
     fun cancelOutstanding()
 }
 
+/** One leaf part as declared by the provider. Everything here is untrusted, transient and never logged. */
+internal class MailPart(
+    val id: String,
+    val contentType: String,
+    val name: String,
+    val size: Long,
+    val depth: Int,
+    /** Inside a forwarded or embedded message. Never opened. */
+    val embedded: Boolean = false
+)
+
+/**
+ * Optional capability, off by default. A plain [MailboxPort] cannot list or open attachments, so the
+ * initial release has no path to them. Both calls bind to the message revision; null means gone.
+ * [open] must stop the transfer after [limit] bytes and enforce the deadline.
+ */
+internal interface AttachmentPort : MailboxPort {
+    fun parts(id: String, revision: String, deadline: Long): List<MailPart>?
+    fun open(id: String, revision: String, part: String, limit: Int, deadline: Long): InputStream?
+}
+
 internal sealed class MailFailure : RuntimeException() {
     class Revoked : MailFailure()
     class ExpiredHistory : MailFailure()
