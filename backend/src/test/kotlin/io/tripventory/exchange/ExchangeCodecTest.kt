@@ -2,15 +2,76 @@ package io.tripventory.exchange
 
 import io.tripventory.shared.api.*
 import org.junit.jupiter.api.Test
+import io.tripventory.geography.application.IataHolding
+import java.time.LocalDate
+import java.util.UUID
 import java.util.Base64
 import kotlin.test.*
 
 class ExchangeCodecTest {
+    @Test fun datedLegRequiresContinuousAirportIdentity() {
+        val id = UUID.randomUUID()
+        val start = LocalDate.of(2021, 1, 1)
+        val end = LocalDate.of(2021, 12, 31)
+        val first = IataHolding(id, "ABC", "TEST", "Sample", start, start.plusMonths(6).minusDays(1), "TEST")
+        val second = first.copy(validFrom = start.plusMonths(6), validTo = null)
+        assertTrue(coversTvxLeg(emptyList(), id, start, end))
+        assertTrue(coversTvxLeg(listOf(first), id, start, requireNotNull(first.validTo)))
+        assertTrue(coversTvxLeg(listOf(first, second), id, start, end))
+        assertFalse(coversTvxLeg(listOf(first), id, start.minusDays(1), start.minusDays(1)))
+        assertFalse(coversTvxLeg(listOf(first), id, start, end))
+        assertFalse(coversTvxLeg(listOf(first, second.copy(validFrom = start.plusMonths(6).plusDays(1))), id, start, end))
+        assertFalse(coversTvxLeg(listOf(first, second.copy(airportId = UUID.randomUUID())), id, start, end))
+    }
+
     private val italy = requireNotNull(javaClass.getResource("/exchange/italy.tvx.json")).readText()
     private fun read(name: String, data: String) = readExchange(name,data.toByteArray())
     private fun roundTrip(format: String, trips: List<StoryJourneyDraftDto>): List<StoryJourneyDraftDto> {
         val file = writeExchange(format,trips)
         return readExchange(file.name,Base64.getDecoder().decode(file.base64))
+    }
+
+    @Test fun curatedReferencesAreSharedByVisitsAndLegs() {
+        val input = """{"format":"tripventory","schemaVersion":"1.1","journeys":[{
+            "id":"a","title":"Hill","visits":[{"id":"v","place":{"type":"ATTRACTION","name":"Hill","catalogueId":"curated:hill"}}],
+            "legs":[{"id":"l","originLabel":"Base","destination":{"name":"Hill","catalogueId":"curated:hill","type":"ATTRACTION"}}]
+        }]}"""
+        val refs = mapOf("tripventory_curated_sight" to "hill")
+        val trips = readExchange("trip.json", input.toByteArray()) { if (it == refs) "first" else null }
+        val export = tvx(trips, mapOf("first" to refs)).toString()
+        assertFalse("first" in export)
+        val restored = readExchange("trip.json", export.toByteArray()) { if (it == refs) "second" else null }.single()
+        assertEquals("second", restored.visits.single().geoEntityId)
+        assertEquals("second", restored.legs.single().destinationGeoEntityId)
+        assertEquals("Base", restored.legs.single().originLabel)
+        assertFails { read("trip.json", input) }
+    }
+
+    @Test fun canonicalNamesUseTheCatalogueCharacterLimit() {
+        for (name in listOf("A".repeat(201), "B".repeat(239) + "🌍")) {
+            val legacy = """{"format":"tripventory","schemaVersion":"1.0","journeys":[{"id":"j","title":"Visit",
+                "visits":[{"id":"v","place":{"name":"$name","geoEntityId":"local"}}]}]}"""
+            assertEquals("local", read("trip.json", legacy).single().visits.single().geoEntityId)
+            val transfer = """{"format":"tripventory","schemaVersion":"1.1","journeys":[{"id":"j","title":"Transfer",
+                "legs":[{"id":"l","origin":{"name":"$name"},"destinationLabel":"Pier"}]}]}"""
+            assertEquals(name, read("trip.json", transfer).single().legs.single().originLabel)
+            assertFails { read("trip.json", transfer.replace(name, "A".repeat(241))) }
+        }
+    }
+
+    @Test fun endpointConflictsAndUntrustedFlatIds() {
+        val legacy = """{"format":"tripventory","schemaVersion":"1.0","journeys":[{"id":"j","title":"Transfer",
+            "legs":[{"id":"l","originGeoEntityId":"untrusted","origin":{"countryCode":"IT"},"destinationLabel":"Pier"}]}]}"""
+        val leg = read("trip.json", legacy).single().legs.single()
+        assertNull(leg.originGeoEntityId)
+        assertEquals("IT", leg.originLabel)
+        assertEquals("Pier", leg.destinationLabel)
+        for (invalid in listOf(
+            """"catalogueId":"curated:hill","geoEntityId":"ambiguous" """,
+            """"type":"CITY","iata":"ABC" """,
+            """"externalIds":{"unknown":"1"} """,
+            """"geometry":{"type":"Point","coordinates":[10,100]} """
+        )) assertFails { read("trip.json", legacy.replace(""""countryCode":"IT" """.trim(), invalid)) }
     }
 
     @Test fun partialOrder() {

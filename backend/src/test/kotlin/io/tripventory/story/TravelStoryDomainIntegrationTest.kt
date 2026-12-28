@@ -140,6 +140,37 @@ class TravelStoryDomainIntegrationTest {
     }
 
     @Test
+    fun `transport endpoints retain identity across preview commit and export without creating visits or flights`() {
+        val hub = UUID.randomUUID()
+        insertEntity(hub, "TRANSPORT_HUB", "Sample pier")
+        ownedEntityIds += hub
+        link(italyId, hub)
+        val controller = io.tripventory.exchange.ExchangeController(
+            object : io.tripventory.identity.CurrentUserProvider { override fun requireUserId() = userId },
+            exchange, candidates, nearby, jdbc, historicalAirports, airportLineage, objectMapper
+        )
+        val input = """{"format":"tripventory","schemaVersion":"1.1","journeys":[{
+            "id":"j","title":"Transfer","legs":[{"id":"l","travelMode":"BUS","time":{"value":"2021-08-03"},
+            "origin":{"type":"TRANSPORT_HUB","countryCode":"IT","name":"Pier","geoEntityId":"$hub"},
+            "destination":{"type":"AIRPORT","countryCode":"IT","iata":"FCO"}}]}]}"""
+        fun preview(raw: String) = controller.previewFile(io.tripventory.shared.api.ExchangeFile(
+            "trip.tvx.json", java.util.Base64.getEncoder().encodeToString(raw.toByteArray())))
+        assertFailsWith<IllegalArgumentException> { preview(input.replace("TRANSPORT_HUB", "CITY")) }
+        assertFailsWith<IllegalArgumentException> { preview(input.replace("FCO", "WAW")) }
+        assertFailsWith<IllegalArgumentException> { preview(input.replace("2021-08-03", "--08")) }
+        val result = preview(input)
+        val first = result.journeys.single().legs.single()
+        assertEquals(hub.toString(), first.originGeoEntityId)
+        assertEquals(fcoId.toString(), first.destinationGeoEntityId)
+        assertEquals("FCO", first.destinationLabel)
+        commits.commit(userId, StoryCommitRequestDto(operationId = result.operationId, journeys = result.journeys))
+        val restored = controller.previewFile(exchange.export(userId, "tvx")).journeys.single()
+        assertTrue(restored.visits.isEmpty() && restored.flights.isEmpty())
+        assertEquals(hub.toString(), restored.legs.single().originGeoEntityId)
+        assertEquals(fcoId.toString(), restored.legs.single().destinationGeoEntityId)
+    }
+
+    @Test
     fun `exchange preview is read only and resolves codes on the destination server`() {
         val controller = io.tripventory.exchange.ExchangeController(
             object : io.tripventory.identity.CurrentUserProvider { override fun requireUserId() = userId },

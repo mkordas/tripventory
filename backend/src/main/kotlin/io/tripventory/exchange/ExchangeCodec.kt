@@ -96,9 +96,10 @@ private fun JsonObject.event(): JsonObject = JsonObject(this - "clientKey" + ("i
 internal typealias ExternalIds = Map<String,String>
 internal typealias PlaceLookup = (ExternalIds) -> String?
 
-internal fun tvx(journeys: List<StoryJourneyDraftDto>, externalIds: Map<String,ExternalIds>) = buildJsonObject {
+internal fun tvx(journeys: List<StoryJourneyDraftDto>, externalIds: Map<String,ExternalIds>,
+                 metadata: Map<String, EndpointMetadata> = emptyMap()) = buildJsonObject {
     put("format", "tripventory")
-    put("schemaVersion", "1.0")
+    put("schemaVersion", "1.1")
     putJsonArray("journeys") {
         journeys.forEach { j ->
             addJsonObject {
@@ -118,9 +119,7 @@ internal fun tvx(journeys: List<StoryJourneyDraftDto>, externalIds: Map<String,E
                                 put("name", v.rawMention)
                                 v.countryCode?.let { put("countryCode", it) }
                                 v.entityType?.let { put("type", it) }
-                                val references = externalIds[v.geoEntityId]
-                                if (references != null) put("externalIds",json.encodeToJsonElement(references))
-                                else v.geoEntityId?.let { put("geoEntityId",it) }
+                                putIdentity(v.geoEntityId, externalIds[v.geoEntityId])
                                 if (v.longitude != null && v.latitude != null) {
                                     putJsonObject("geometry") {
                                         put("type", "Point")
@@ -141,7 +140,12 @@ internal fun tvx(journeys: List<StoryJourneyDraftDto>, externalIds: Map<String,E
                     j.legs.forEach { leg ->
                         val fields = json.encodeToJsonElement(leg.copy(originGeoEntityId = null, destinationGeoEntityId = null))
                             .jsonObject.event()
-                        add(leg.time?.let { JsonObject(fields + ("time" to it.portable())) } ?: fields)
+                        addJsonObject {
+                            fields.forEach { (key, value) -> put(key, value) }
+                            leg.time?.let { put("time", it.portable()) }
+                            putEndpoint("origin", leg.originGeoEntityId, leg.originLabel, externalIds, metadata)
+                            putEndpoint("destination", leg.destinationGeoEntityId, leg.destinationLabel, externalIds, metadata)
+                        }
                     }
                 }
                 putJsonArray("flights") {
@@ -178,26 +182,19 @@ internal fun legacyPortableFlightFacts(status: String, precision: String, arriva
         legacyScheduledOnly = true, arrivalDateNeedsReview = precision == "DATE_ONLY" && arrivalDate == null
     ) else null
 
-private fun readTvx(root: JsonObject, lookup: PlaceLookup): List<StoryJourneyDraftDto> {
-    require(root.str("format") == "tripventory" && root.str("schemaVersion") == "1.0")
+private fun readTvx(root: JsonObject, lookup: PlaceLookup, endpoints: EndpointLookup): List<StoryJourneyDraftDto> {
+    require(root.str("format") == "tripventory" && root.str("schemaVersion") in setOf("1.0", "1.1"))
     val journeys = root.rows("journeys")
     require(journeys.distinctBy { it.str("id") }.size == journeys.size)
     return journeys.map { j ->
         val rawVisits = j.rows("visits")
         require(rawVisits.size <= 2000)
         val visits = rawVisits.map { v ->
-            val p = v.obj("place")
-            val xy = p.obj("geometry")["coordinates"]?.jsonArray
-            if (xy != null) require(xy.size == 2 && p.obj("geometry").str("type") == "Point")
-            require(!("externalIds" in p && "geoEntityId" in p)) { "Conflicting explicit place identifiers" }
-            val external = p.obj("externalIds").mapValues { it.value.jsonPrimitive.content }
-            val localId = if (external.isEmpty()) p.str("geoEntityId") else requireNotNull(lookup(external)) {
-                "Explicit external place identity cannot be resolved in this catalogue"
-            }
+            val p = v.getValue("place").jsonObject.placeReference(lookup, endpoint = false)
             require(!("countrySideIds" in v && "countrySideCodes" in v)) { "Conflicting country side identity formats" }
-            visit(v.getValue("id").jsonPrimitive.content, p.str("name"), country = p.str("countryCode"),
-                lat = xy?.get(1)?.jsonPrimitive?.double, lon = xy?.get(0)?.jsonPrimitive?.double).copy(
-                time = v.time(), geoEntityId = localId, entityType = p.str("type"),
+            visit(v.getValue("id").jsonPrimitive.content, p.name, country = p.country,
+                lat = p.latitude, lon = p.longitude).copy(
+                time = v.time(), geoEntityId = p.id, entityType = p.type,
                 groupLabel = v.str("groupLabel"), notes = v.str("notes"), orderRank = v.str("orderRank")?.toInt(),
                 countrySideIds = v["countrySideIds"]?.jsonArray?.map { it.jsonPrimitive.content }.orEmpty(),
                 countrySideCodes = v["countrySideCodes"]?.jsonArray?.map { it.jsonPrimitive.content }.orEmpty())
@@ -208,10 +205,20 @@ private fun readTvx(root: JsonObject, lookup: PlaceLookup): List<StoryJourneyDra
         val legs = rawLegs.map { l ->
             val key = requireNotNull(l.str("id") ?: l.str("clientKey"))
             val leg = json.decodeFromJsonElement<StoryLegDraftDto>(JsonObject(l + ("clientKey" to JsonPrimitive(key)) - "time"))
-            leg.copy(originGeoEntityId = null, destinationGeoEntityId = null,
-                originLabel = leg.originLabel ?: l.obj("origin").str("countryCode"),
-                destinationLabel = leg.destinationLabel ?: l.obj("destination").str("countryCode"),
-                time = if (l["time"] is JsonObject) l.time() else null)
+            val time = if (l["time"] is JsonObject) l.time() else null
+            val span = time ?: j.time()
+            fun endpoint(key: String, label: String?): Pair<String?, String?> {
+                val place = l[key]?.jsonObject?.placeReference(lookup, endpoint = true)
+                    ?: return null to label
+                val id = endpoints(place, span)
+                val display = place.name ?: place.iata ?: label ?: place.country
+                return id to display
+            }
+            val (fromId, fromLabel) = endpoint("origin", leg.originLabel)
+            val (toId, toLabel) = endpoint("destination", leg.destinationLabel)
+            // Flat DTO IDs from untrusted files never bypass the endpoint resolver.
+            leg.copy(originGeoEntityId = fromId, destinationGeoEntityId = toId,
+                originLabel = fromLabel, destinationLabel = toLabel, time = time)
         }
         val flights = rawFlights.map { f ->
             val key = requireNotNull(f.str("id") ?: f.str("clientKey"))
@@ -239,7 +246,15 @@ private fun readTvx(root: JsonObject, lookup: PlaceLookup): List<StoryJourneyDra
     }
 }
 
-internal fun readExchange(name: String, bytes: ByteArray, lookup: PlaceLookup = { null }): List<StoryJourneyDraftDto> {
+internal fun readExchange(name: String, bytes: ByteArray, lookup: PlaceLookup = { null }): List<StoryJourneyDraftDto> =
+    readExchangeWithEndpoints(name, bytes, { ref, _ ->
+        require(ref.iata == null) { "IATA requires dated airport resolution" }
+        ref.id
+    }, lookup)
+
+internal fun readExchangeWithEndpoints(
+    name: String, bytes: ByteArray, endpoints: EndpointLookup, lookup: PlaceLookup,
+): List<StoryJourneyDraftDto> {
     require(bytes.size in 1..LIMIT)
     val ext = name.substringAfterLast('.').lowercase()
     val raw by lazy { bytes.decodeToString(throwOnInvalidSequence = true).removePrefix("\uFEFF").trim() }
@@ -269,7 +284,7 @@ internal fun readExchange(name: String, bytes: ByteArray, lookup: PlaceLookup = 
             when {
                 "history.tvx.json" in files -> readTvx(
                     json.parseToJsonElement(files.getValue("history.tvx.json").decodeToString(throwOnInvalidSequence = true)).jsonObject,
-                    lookup
+                    lookup, endpoints
                 )
                 "visits.csv" in files -> readTables(
                     files.filterKeys { it in tableNames }.mapValues { it.value.decodeToString(throwOnInvalidSequence = true) }, lookup
@@ -278,7 +293,7 @@ internal fun readExchange(name: String, bytes: ByteArray, lookup: PlaceLookup = 
                     val fileExt = file.substringAfterLast('.').lowercase()
                     file != "datapackage.json" && fileExt in setOf("kml","gpx","json","csv","ics","tcx","fit") &&
                         data.isNotEmpty() && (fileExt == "fit" || data.decodeToString(throwOnInvalidSequence = true).isNotBlank())
-                }.flatMap { (file, data) -> readExchange(file, data, lookup) }
+                }.flatMap { (file, data) -> readExchangeWithEndpoints(file, data, endpoints, lookup) }
             }
         }
         "csv" -> readTables(mapOf("visits.csv" to raw), lookup)
@@ -286,7 +301,7 @@ internal fun readExchange(name: String, bytes: ByteArray, lookup: PlaceLookup = 
         "gpx", "xml", "kml", "tcx" -> readXml(bytes)
         "json", "geojson" -> {
             val root = json.parseToJsonElement(raw)
-            if ((root as? JsonObject)?.str("format") == "tripventory") readTvx(root,lookup) else readLocations(root)
+            if ((root as? JsonObject)?.str("format") == "tripventory") readTvx(root,lookup,endpoints) else readLocations(root)
         }
         else -> error("Unsupported file")
     }

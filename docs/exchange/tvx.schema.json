@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Tripventory travel exchange 1.0",
+  "title": "Tripventory travel exchange 1.1",
   "type": "object",
   "required": [
     "format",
@@ -12,7 +12,10 @@
       "const": "tripventory"
     },
     "schemaVersion": {
-      "const": "1.0"
+      "enum": [
+        "1.0",
+        "1.1"
+      ]
     },
     "journeys": {
       "type": "array",
@@ -98,91 +101,34 @@
           "type": "integer"
         },
         "place": {
-          "type": "object",
-          "anyOf": [
+          "allOf": [
             {
-              "required": [
-                "name"
-              ]
+              "$ref": "#/$defs/placeReference"
             },
             {
-              "required": [
-                "geometry"
-              ]
-            }
-          ],
-          "properties": {
-            "name": {
-              "$ref": "#/$defs/key"
-            },
-            "type": {
-              "enum": [
-                "CITY",
-                "ATTRACTION",
-                "TERRITORIAL_UNIT"
-              ]
-            },
-            "countryCode": {
-              "type": "string",
-              "pattern": "^[A-Z]{2,3}$"
-            },
-            "geometry": {
-              "type": "object",
-              "required": [
-                "type",
-                "coordinates"
+              "anyOf": [
+                {
+                  "required": [
+                    "name"
+                  ]
+                },
+                {
+                  "required": [
+                    "geometry"
+                  ]
+                }
               ],
               "properties": {
                 "type": {
-                  "const": "Point"
-                },
-                "coordinates": {
-                  "type": "array",
-                  "minItems": 2,
-                  "maxItems": 2,
-                  "prefixItems": [
-                    {
-                      "type": "number",
-                      "minimum": -180,
-                      "maximum": 180
-                    },
-                    {
-                      "type": "number",
-                      "minimum": -90,
-                      "maximum": 90
-                    }
+                  "enum": [
+                    "CITY",
+                    "ATTRACTION",
+                    "TERRITORIAL_UNIT"
                   ]
                 }
               }
-            },
-            "externalIds": {
-              "type": "object",
-              "minProperties": 1,
-              "maxProperties": 3,
-              "additionalProperties": false,
-              "properties": {
-                "geonames": {
-                  "type": "string",
-                  "minLength": 1,
-                  "maxLength": 120
-                },
-                "unesco_whc": {
-                  "type": "string",
-                  "minLength": 1,
-                  "maxLength": 120
-                },
-                "wikidata": {
-                  "type": "string",
-                  "minLength": 1,
-                  "maxLength": 120
-                }
-              }
-            },
-            "geoEntityId": {
-              "type": "string",
-              "format": "uuid"
             }
-          }
+          ]
         },
         "countrySideCodes": {
           "type": "array",
@@ -233,6 +179,12 @@
         },
         "time": {
           "$ref": "#/$defs/time"
+        },
+        "origin": {
+          "$ref": "#/$defs/placeReference"
+        },
+        "destination": {
+          "$ref": "#/$defs/placeReference"
         }
       }
     },
@@ -525,6 +477,185 @@
           "$ref": "#/$defs/portableFlight"
         }
       }
+    },
+    "placeReference": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "$ref": "#/$defs/key"
+        },
+        "type": {
+          "enum": [
+            "CITY",
+            "ATTRACTION",
+            "TERRITORIAL_UNIT",
+            "AIRPORT",
+            "TRANSPORT_HUB"
+          ]
+        },
+        "countryCode": {
+          "type": "string",
+          "pattern": "^[A-Z]{2,3}$"
+        },
+        "geometry": {
+          "type": "object",
+          "required": [
+            "type",
+            "coordinates"
+          ],
+          "properties": {
+            "type": {
+              "const": "Point"
+            },
+            "coordinates": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 2,
+              "prefixItems": [
+                {
+                  "type": "number",
+                  "minimum": -180,
+                  "maximum": 180
+                },
+                {
+                  "type": "number",
+                  "minimum": -90,
+                  "maximum": 90
+                }
+              ]
+            }
+          }
+        },
+        "externalIds": {
+          "type": "object",
+          "minProperties": 1,
+          "maxProperties": 3,
+          "additionalProperties": false,
+          "properties": {
+            "geonames": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "unesco_whc": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            },
+            "wikidata": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 120
+            }
+          }
+        },
+        "geoEntityId": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "catalogueId": {
+          "type": "string",
+          "pattern": "^(curated|airport):[A-Za-z0-9._-]{1,120}$"
+        },
+        "iata": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        }
+      },
+      "allOf": [
+        {
+          "not": {
+            "anyOf": [
+              {
+                "required": [
+                  "catalogueId",
+                  "externalIds"
+                ]
+              },
+              {
+                "required": [
+                  "catalogueId",
+                  "geoEntityId"
+                ]
+              },
+              {
+                "required": [
+                  "catalogueId",
+                  "iata"
+                ]
+              },
+              {
+                "required": [
+                  "externalIds",
+                  "geoEntityId"
+                ]
+              },
+              {
+                "required": [
+                  "externalIds",
+                  "iata"
+                ]
+              },
+              {
+                "required": [
+                  "geoEntityId",
+                  "iata"
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "if": {
+            "anyOf": [
+              {
+                "required": [
+                  "iata"
+                ]
+              },
+              {
+                "required": [
+                  "catalogueId"
+                ],
+                "properties": {
+                  "catalogueId": {
+                    "pattern": "^airport:"
+                  }
+                }
+              }
+            ]
+          },
+          "then": {
+            "required": [
+              "type"
+            ],
+            "properties": {
+              "type": {
+                "const": "AIRPORT"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "catalogueId"
+            ],
+            "properties": {
+              "catalogueId": {
+                "pattern": "^curated:"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "type": {
+                "const": "ATTRACTION"
+              }
+            }
+          }
+        }
+      ]
     }
   }
 }
