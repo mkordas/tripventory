@@ -1140,7 +1140,9 @@ class OverviewWebE2ETest : WebE2ESupport() {
         )
         page.navigate("$webBaseUrl/#/overview")
         page.locator("#overview-stats").waitFor()
-        val warning = page.getByText("Offline copy not updated: device storage is full.")
+        val warning = page.locator("#error-banner-message").filter(Locator.FilterOptions().setHasText(
+            "Offline copy not updated: device storage is full. Free up space and retry."
+        ))
         val hidden = Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN)
         val exact = Page.GetByTextOptions().setExact(true)
         fun rejectedPuts() = (page.evaluate("window.rejectedOverviewPuts") as Number).toInt()
