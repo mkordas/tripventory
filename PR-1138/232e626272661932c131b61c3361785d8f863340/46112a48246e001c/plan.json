@@ -1,7 +1,7 @@
 {
   "pr": 1138,
-  "head": "cde4ed814659d65bfe92eac6955748bdabfad099",
-  "revision": "cde4ed814659d65bfe92eac6955748bdabfad099",
+  "head": "232e626272661932c131b61c3361785d8f863340",
+  "revision": "232e626272661932c131b61c3361785d8f863340",
   "spec": "flight-import-hub-wide, flight-import-hub-phone",
   "views": [
     "flight-import-hub-wide",
@@ -12,5 +12,5 @@
     "flight-import-hub-wide": "desktop",
     "flight-import-hub-phone": "mobile"
   },
-  "key": "49ac7d663aeb7c41"
+  "key": "46112a48246e001c"
 }
