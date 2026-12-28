@@ -47,6 +47,22 @@
     [
       "achievements-cabin-detail-50-wide",
       "desktop"
+    ],
+    [
+      "achievements-airbus-phone",
+      "mobile"
+    ],
+    [
+      "achievements-airbus-wide",
+      "desktop"
+    ],
+    [
+      "achievements-boeing-detail-phone",
+      "mobile"
+    ],
+    [
+      "achievements-boeing-detail-wide",
+      "desktop"
     ]
   ],
   "paths": [],

@@ -14,6 +14,20 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class TravelAnalyticsTest : FunSpec({
+    test("a prior visit wins over a crossing and only independent sources make first visits uncertain") {
+        val range = AnalyticsPeriod.Year(2024).range()
+        val inside = countryEvidence("2024-01-03")
+        val same = countryEvidence(WrappedSpan(LocalDate(2023, 12, 31), LocalDate(2024, 1, 2)))
+        val other = countryEvidence(same.span!!, id = "independent")
+        val earlier = countryEvidence("2023-02-01")
+        fun status(vararg rows: AnalyticsEvidence) = TravelAnalytics.boundedEntityStatus(rows.toList(), range)
+        assertEquals(AnalyticsStatus.NEW, status(same, inside))
+        assertEquals(AnalyticsStatus.POSSIBLE, status(other))
+        assertEquals(AnalyticsStatus.FIRST_UNKNOWN, status(inside, other))
+        assertEquals(AnalyticsStatus.REVISITED, status(other, earlier, inside))
+        assertEquals(AnalyticsStatus.REVISITED, status(inside, other, earlier))
+    }
+
     test("lean country cards equal full item stays and independently selected exact dates across periods") {
         val evidence = listOf(
             countryEvidence("2023-12-30", id = "prior"),
@@ -146,6 +160,23 @@ class TravelAnalyticsTest : FunSpec({
                 assertEquals(repeated.map { it.segmentId }.toSet(), flagged)
             }
         }
+    }
+
+    test("lifetime continents include undated countries and annual buckets include non-country evidence") {
+        val events = listOf(
+            countryEvidence(null, entityId = "undated"),
+            countryEvidence(null, entityId = "repeat"),
+            countryEvidence("2022-01-01", entityId = "repeat"),
+            countryEvidence("2022-04-01", entityId = "repeat"),
+            airportEvidence("airfield", "2017-01-01"),
+        )
+        val facts = AnalyticsFacts(evidence = events, continentsOf = mapOf(
+            "undated" to setOf("EU", "AS"), "repeat" to setOf("AS"), "airfield" to setOf("AF"),
+        ))
+        val result = TravelAnalytics.summarize(facts, AnalyticsPeriod.Lifetime, today = LocalDate(2025, 6, 1))
+        assertEquals(AnalyticsContinents(2, 0), result.continents)
+        assertEquals(AnalyticsKindSummary(AnalyticsKind.COUNTRY, 2, 0, 0, 0, 0, 1), result.kind(AnalyticsKind.COUNTRY))
+        assertEquals(listOf(AnalyticsYear(2017, 0, 0, 0), AnalyticsYear(2022, 1, 1, 0)), result.byYear)
     }
 
     test("annual buckets agree with year reads across ties, coarse overlaps and gaps") {

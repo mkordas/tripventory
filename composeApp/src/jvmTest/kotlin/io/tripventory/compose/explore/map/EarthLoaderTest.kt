@@ -120,6 +120,61 @@ class EarthLoaderTest {
     }
 
     @Test
+    fun revokedLayerConsentBeforeQueuedPermitPreventsNewFetchAndLatePixels() = runTest {
+        val loader = loader()
+        val gate = CompletableDeferred<Unit>()
+        var selected = ExploreLayer.HYBRID
+        var accepted = setOf(descriptor)
+        val calls = mutableListOf<Int>()
+        val jobs = (0..5).map { x ->
+            val original = job(x) {
+                calls += x
+                gate.await()
+                EarthResponse(200, byteArrayOf(1))
+            }
+            EarthJob(original.decision, {
+                earthLayerRequestAllowed(original.decision.descriptor, selected, accepted, setOf(descriptor),
+                    active = true, disconnected = false, now = Instant.fromEpochMilliseconds(now))
+            }, original.fetch)
+        }
+        loader.request(jobs, true)
+        runCurrent()
+        assertEquals(listOf(0, 1, 2, 3), calls) // all four permits occupied; two queued
+        accepted = emptySet()
+        selected = ExploreLayer.ATLAS
+        // Intentionally do not dispose/re-request: revocation must stop work at admission.
+        gate.complete(Unit)
+        advanceUntilIdle()
+        assertEquals(listOf(0, 1, 2, 3), calls)
+        jobs.forEach { assertEquals(EarthTexture.Unavailable, loader.peek(it.decision.request)) }
+        assertEquals(0L, budget.used)
+        loader.close()
+    }
+
+    @Test
+    fun requestedPixelIsPendingOnlyUntilRealAdmissionOrFailure() = runTest {
+        val loader = loader()
+        val gate = CompletableDeferred<Unit>()
+        val pending = job(1) { gate.await(); EarthResponse(200,byteArrayOf(1)) }
+        val failed = job(2) { EarthResponse() }
+        loader.request(listOf(pending,failed),true)
+        runCurrent()
+        assertTrue(loader.pending(pending.decision.request))
+        assertEquals(EarthTexture.Unavailable,loader.peek(pending.decision.request))
+        assertFalse(loader.pending(failed.decision.request))
+        assertEquals(EarthTexture.Unavailable,loader.peek(failed.decision.request))
+        gate.complete(Unit)
+        advanceUntilIdle()
+        assertFalse(loader.pending(pending.decision.request))
+        assertIs<EarthTexture.Ready<Int>>(loader.peek(pending.decision.request))
+        now = 100_000
+        assertEquals(EarthTexture.Unavailable,loader.peek(pending.decision.request))
+        assertFalse(loader.pending(pending.decision.request))
+        assertEquals(0L,budget.used)
+        loader.close()
+    }
+
+    @Test
     fun cancelledPredecessorCannotReplaceOrUnregisterSameKey() = runTest {
         val loader = loader()
         val old = CompletableDeferred<Unit>()

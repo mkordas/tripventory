@@ -44,6 +44,7 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
         artwork.scrollComposeInMainList()
         edit.scrollComposeInMainList()
         var offlineSnapshotRequests = 0
+        var offlineFlightHistoryRequests = 0
         var auditingOffline = true
         var auditingReconnect = false
         val expectedHistoryReads = setOf("/api/v1/flights", "/api/v1/flights/date-only")
@@ -57,10 +58,14 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
             }
         }
         page.onRequest { request ->
-            if (auditingReconnect && request.method() == "GET" &&
-                java.net.URI.create(request.url()).path in expectedHistoryReads) reconnectRequests += request
-            if (auditingOffline && request.method() == "GET" &&
-                request.url().substringBefore('?').endsWith("/api/v1/places/snapshot")) offlineSnapshotRequests++
+            if (request.method() == "GET") {
+                val path = java.net.URI.create(request.url()).path
+                if (auditingReconnect && path in expectedHistoryReads) reconnectRequests += request
+                if (auditingOffline) {
+                    if (path == "/api/v1/places/snapshot") offlineSnapshotRequests++
+                    if (path in expectedHistoryReads) offlineFlightHistoryRequests++
+                }
+            }
         }
         context.setOffline(true)
         try {
@@ -80,9 +85,9 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
             assertEquals(403, response.status())
             assertThat(edit).hasCount(0)
             assertThat(page.locator("[id^='entity-visit-delete-']")).hasCount(0)
-            // Reconnect deliberately starts an account-owned, sequential two-lane history refresh.
-            // Finish those actual requests before the second deliberate network cut.
-            page.waitForCondition { reconnectHistory == expectedHistoryReads }
+            // Both current reconnect GETs must have completed successfully, not
+            // just received headers or a previous request's cached response.
+            page.waitForCondition { reconnectHistory == expectedHistoryReads && reconnectRequests.isEmpty() }
             auditingReconnect = false
             auditingOffline = true
             context.setOffline(true)
@@ -95,6 +100,7 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
             assertThat(edit).hasCount(0)
             assertThat(page.locator("[id^='entity-visit-delete-']")).hasCount(0)
             assertEquals(0, offlineSnapshotRequests, "Known offline Explore must not request the place snapshot")
+            assertEquals(0, offlineFlightHistoryRequests, "Known offline Explore must not request flight history")
             auditingOffline = false
             page.unroute("**/api/v1/entities/$placeId")
             val restored = page.waitForResponse(
@@ -725,6 +731,8 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
         page.setViewportSize(1440, 1000)
         page.navigate("$webBaseUrl/#/explore")
         var previousQuery: String? = null
+        var previousViewportWidth: Int? = null
+        var previousLayout: List<Double>? = null
         for ((width, height, query) in listOf(
             Triple(1440, 1000, "Sagrada"),
             Triple(390, 844, "Matterhorn"),
@@ -734,8 +742,63 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
         )) {
             page.setViewportSize(width, height)
             val phoneToolbar = page.locator("#explore-phone-toolbar")
-            if (width == 390) assertThat(phoneToolbar).isVisible()
-            if (width == 1440) assertThat(phoneToolbar).hasCount(0)
+            // Compose's accessibility mirror can briefly retain the retired toolbar during resize.
+            // Wait for the actual new layout and exactly one native owner, not a first/nth match.
+            var lastFrame: List<Double>? = null
+            var stableFrames = 0
+            page.waitForCondition({
+                val frame = (page.evaluate("""() => new Promise(resolve => requestAnimationFrame(() => {
+                    const roots = [document], search = [], toolbars = [], lists = [], owners = [], labelled = [];
+                    for (let i = 0; i < roots.length; i++) {
+                        for (const node of roots[i].querySelectorAll('*')) {
+                            if (node.shadowRoot) roots.push(node.shadowRoot);
+                            if (node.id === 'explore-omni-search') search.push(node);
+                            if (node.id === 'explore-phone-toolbar') toolbars.push(node);
+                            if (node.id === 'main-scroll-list') lists.push(node);
+                            if (node instanceof HTMLInputElement && node.getAttribute('aria-label') === 'Search sights and UNESCO places') {
+                                labelled.push(node);
+                                if (!node.disabled && node.getAttribute('aria-hidden') !== 'true') owners.push(node);
+                            }
+                        }
+                    }
+                    const nativeIds = search.filter(node => node instanceof HTMLInputElement);
+                    const result = [nativeIds.length, owners.length, toolbars.length, labelled.length];
+                    const box = node => { const r = node.getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; };
+                    const valid = rect => rect[2] > 0 && rect[3] > 0;
+                    if (innerWidth === $width && innerHeight === $height && search.length === 1 && owners.length === 1
+                        && labelled.length === 1 && search[0] === owners[0] && lists.length === 1 && toolbars.length <= 1) {
+                        const layout = box(lists[0]), editor = box(search[0]);
+                        const toolbar = toolbars.length === 1 ? box(toolbars[0]) : [];
+                        if (valid(layout) && valid(editor) && (!toolbar.length || valid(toolbar))
+                            && editor[0] >= 0 && editor[1] >= 0 && editor[0] + editor[2] <= innerWidth + 1
+                            && editor[1] + editor[3] <= innerHeight + 1) result.push(...layout, ...editor, ...toolbar);
+                    }
+                    resolve(result);
+                }))""") as List<*>).map { (it as Number).toDouble() }
+                assertTrue(frame[0] <= 1 && frame[1] <= 1, "Resize exposed multiple native search owners: $frame")
+                // At 1100 CSS px, the 96dp rail and 40dp list padding leave 964dp, still desktop.
+                val expectedToolbar = if (width == 390) 1.0 else 0.0
+                val geometry = frame.drop(4)
+                val newLayout = geometry.take(4)
+                fun same(a: List<Double>, b: List<Double>): Boolean =
+                    a.size == b.size && a.zip(b).all { (x, y) -> kotlin.math.abs(x - y) < 1.0 }
+                val remeasured = previousViewportWidth == null || previousViewportWidth == width ||
+                    previousLayout?.let { !same(it, newLayout) } == true
+                val settled = geometry.size >= 8 && frame[2] == expectedToolbar && frame[3] == 1.0 && remeasured
+                stableFrames = if (settled && lastFrame?.let { same(it, geometry) } == true) stableFrames + 1 else if (settled) 1 else 0
+                lastFrame = geometry.takeIf { settled }
+                if (stableFrames >= 3) {
+                    previousLayout = newLayout
+                    previousViewportWidth = width
+                    true
+                } else false
+            }, Page.WaitForConditionOptions().setTimeout(5000.0))
+            if (width == 390) {
+                assertThat(phoneToolbar).hasCount(1)
+                assertThat(phoneToolbar).isVisible()
+            }
+            if (width != 390) assertThat(phoneToolbar).hasCount(0)
+            assertThat(page.locator("input[aria-label='Search sights and UNESCO places']")).hasCount(1)
             assertThat(search).hasCount(1)
             assertThat(search).isVisible()
             assertThat(search).isEnabled()
@@ -1244,7 +1307,22 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(want).containsText("Go again")
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#explore-actions-$id").getByText("Log another visit")).hasCount(0)
         page.waitForCondition { want.isEnabled() && want.getAttribute("aria-selected") != "true" }
-        want.clickComposeInMainList()
+        // Selection is optimistic. Let the server accept Go again before installing
+        // the conflict route, so the first edit cannot consume the injected 409.
+        fun isWantAction(request: com.microsoft.playwright.Request, action: String): Boolean {
+            if (request.method() != "POST" || !request.url().endsWith("/api/v1/sync/mutations")) return false
+            return runCatching {
+                val command = com.google.gson.JsonParser.parseString(request.postData().orEmpty()).asJsonObject
+                val wantMutation = command.getAsJsonObject("wantMutation")
+                command.get("mutationType").asString == "WANT_MUTATE" &&
+                    wantMutation.get("geoEntityId").asString == id && wantMutation.get("action").asString == action
+            }.getOrDefault(false)
+        }
+        val goAgain = page.waitForResponse(
+            { response -> isWantAction(response.request(), "SET") },
+            { want.clickComposeInMainList() },
+        )
+        assertTrue(goAgain.ok(), "The server must accept Go again before testing a conflict")
         page.waitForCondition { want.isEnabled() && want.getAttribute("aria-selected") == "true" }
         want.scrollComposeIntoView(bottomInset = 90.0)
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(firstMoment).hasCount(0)
@@ -1253,13 +1331,14 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
         val mutationRoute = "**/api/v1/sync/mutations"
         var injected = 0
         page.route(mutationRoute) { route ->
-            if (route.request().method() == "POST" && route.request().postData().orEmpty().contains("WANT_MUTATE")) {
+            if (isWantAction(route.request(), "CLEAR")) {
                 injected++
                 route.fulfill(com.microsoft.playwright.Route.FulfillOptions()
                     .setStatus(409).setContentType("application/json")
                     .setBody("""{"detail":"Want intent changed. Refresh Explore state before retrying."}"""))
             } else route.resume()
         }
+        page.waitForCondition { want.isEnabled() && want.getAttribute("aria-selected") == "true" }
         want.clickComposeInMainList()
         val conflict = page.locator("#explore-want-conflict-$id")
         conflict.waitFor()

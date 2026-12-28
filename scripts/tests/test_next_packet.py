@@ -507,10 +507,11 @@ class PacketTest(unittest.TestCase):
                 ("med", "ui", "claude-opus-5-6", "vision,render", True),
                 ("med", "code", "claude-opus-5-6", "none", True),
                 ("med", "ops", "claude-opus-5-6", "none", True),
-                ("med", "secure", "claude-opus-5-6", "none", False),
                 ("high", "arch", "claude-opus-5-6", "none", False),
                 ("high", "arch", "gpt-6.3-astra", "none", True),
-                ("high", "secure", "gpt-6.3-astra", "none", False),
+                *((tier, profile, model, "none", True)
+                  for tier, profile in (("med", "secure"), ("high", "secure"), ("med", "secure-pinned"))
+                  for model in ("gpt-6.3-astra", "claude-opus-5-5", "claude-opus-5-6")),
             ):
                 with self.subTest(tier=tier, profile=profile, model=model, caps=caps):
                     fixture.write_text(
@@ -526,13 +527,14 @@ class PacketTest(unittest.TestCase):
                         result = subprocess.run(["bash", str(SCRIPTS / "backlog-item.sh"), *args],
                                                 env=env, capture_output=True, text=True, timeout=30)
                         self.assertEqual(0 if allowed else refused, result.returncode, result.stderr)
-                        if allowed and args == ["--next", "high"]:
+                        if allowed and args == ["--next", "high"] and profile == "arch":
                             self.assertIn("GPT-6.3 Astra · medium", result.stdout)
                             self.assertIn("Claude Opus 5.6 · high", result.stdout)
                             self.assertNotIn("fallback after claim only: Claude Opus 5.6", result.stdout)
                         if allowed and args[0] == "--claim-metadata":
                             canonical = "claude-sonnet" if model == "claude-sonnet-5.6" else model
                             self.assertIn(f"- model: `{canonical}`", result.stdout)
+                            self.assertIn("- reasoning_effort: `medium`", result.stdout)
 
     def test_read_only_plan_with_unknown_effort_never_grants_claim(self):
         with tempfile.TemporaryDirectory() as td:

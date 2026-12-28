@@ -9,6 +9,29 @@ import org.junit.jupiter.api.Test
 
 class OverviewFailureDiagnosticsTest {
     @Test
+    fun `paired allowance requires the hosted comparison workflow`() {
+        val workflow = "Continuous performance comparison"
+        assertEquals(60.0, analyticsP95Limit("true", workflow, true))
+        assertEquals(60.0, overviewP95Limit("true", workflow, true))
+        assertEquals(50.0, analyticsP95Limit("true", workflow, false))
+        assertEquals(50.0, analyticsP95Limit(null, workflow, true))
+        assertEquals(50.0, analyticsP95Limit("true", null, true))
+        assertEquals(50.0, analyticsP95Limit(null, null, true))
+        assertEquals(50.0, overviewP95Limit(null, null, true))
+    }
+
+    @Test
+    fun `ordinary CI allowance is limited to Overview`() {
+        assertEquals(50.0, analyticsP95Limit("true", "Tripventory CI", false))
+        assertEquals(60.0, overviewP95Limit("true", "Tripventory CI", false))
+        assertEquals(50.0, overviewP95Limit("true", "Tripventory CI", true))
+        assertEquals(50.0, overviewP95Limit("true", "Continuous performance comparison", false))
+        assertEquals(50.0, overviewP95Limit(null, "Tripventory CI", false))
+        assertEquals(50.0, overviewP95Limit("true", null, false))
+        assertEquals(50.0, overviewP95Limit(null, null, false))
+    }
+
+    @Test
     fun `only an ordinary miss runs diagnostics and every path retains original assertion`() {
         val cases = listOf(true to false, true to true, false to true, false to false)
         for ((withinBudget, paired) in cases) {
