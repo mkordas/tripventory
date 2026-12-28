@@ -190,7 +190,7 @@ class OverviewAtlasZoomWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#first-atlas-header")).isHidden()
         val map = page.locator("#country-map-canvas")
         map.waitFor()
-        map.scrollComposeIntoView(bottomInset = 20.0)
+        map.scrollComposeIntoView(bottomInset = 20.0, minimumStableMillis = 350L)
         val bounds = checkNotNull(map.boundingBox())
         val viewport = checkNotNull(page.viewportSize())
         val left = maxOf(0.0, bounds.x)
