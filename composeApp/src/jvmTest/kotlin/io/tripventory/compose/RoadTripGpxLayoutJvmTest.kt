@@ -23,6 +23,7 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import io.tripventory.compose.map.TerritoryNames
 import io.tripventory.compose.timeline.LogbookRow
 import io.tripventory.shared.api.LogbookEntryDto
 import io.tripventory.shared.api.RoadTripCityStopDto
@@ -142,10 +143,24 @@ class RoadTripGpxLayoutJvmTest {
     fun `compact long trip keeps every first recorded country readable at 200 percent`() =
         assertLongTripCountries(320, 2f)
 
-    private fun assertLongTripCountries(width: Int, fontScale: Float) {
-        val countries = listOf("United Kingdom", "Czech Republic", "United Arab Emirates",
+    @Test
+    fun `compact long trip keeps real Polish country names readable at 200 percent`() {
+        val language = UiLanguages.fromTag("pl")
+        val names = TerritoryNames.allFor(language)
+        val countries = listOf("GBR", "CZE", "ARE", "BIH", "MKD", "SAU", "ZAF", "TTO", "COD").map(names::getValue)
+        // The bundled long sovereign-country name, not a fabricated oversized string or fallback key.
+        assertTrue(countries.last() == "Demokratyczna Republika Konga")
+        assertLongTripCountries(320, 2f, languageTag = "pl", countries = countries)
+    }
+
+    private fun assertLongTripCountries(
+        width: Int,
+        fontScale: Float,
+        languageTag: String = "en",
+        countries: List<String> = listOf("United Kingdom", "Czech Republic", "United Arab Emirates",
             "Bosnia and Herzegovina", "North Macedonia", "Saudi Arabia", "South Africa", "Trinidad and Tobago",
-            "Saint Helena, Ascension and Tristan da Cunha")
+            "Saint Helena, Ascension and Tristan da Cunha"),
+    ) {
         val starred = countries.takeLast(3)
         val trip = RoadTripDto(id = "long-trip", activityId = "activity", title = "Long trip",
             captureMode = "HISTORICAL_CITIES", status = "COMPLETED", rowVersion = 0,
@@ -154,7 +169,7 @@ class RoadTripGpxLayoutJvmTest {
             cityStops = countries.mapIndexed { index, country ->
                 RoadTripCityStopDto("stop-$index", index, "geo-$index", "City $index", countryNames = listOf(country))
             })
-        val strings = UiStrings(UiLanguages.fromTag("en"))
+        val strings = UiStrings(UiLanguages.fromTag(languageTag))
         run {
             val height = 1400
             val density = Density(1f, fontScale)
@@ -173,7 +188,7 @@ class RoadTripGpxLayoutJvmTest {
                 val nodes = scene.semanticsOwners.flatMap { it.unmergedRootSemanticsNode.subtree().toList() }
                 val countryRow = nodes.single { it.config.getOrNull(SemanticsProperties.TestTag) == "road-trip-first-time-${trip.id}" }
                 val first = nodes.single { node ->
-                    node.config.getOrNull(SemanticsProperties.Text)?.any { it.text == "United Kingdom," } == true
+                    node.config.getOrNull(SemanticsProperties.Text)?.any { it.text == "${countries.first()}," } == true
                 }
                 for (country in starred) {
                     val index = countries.indexOf(country)

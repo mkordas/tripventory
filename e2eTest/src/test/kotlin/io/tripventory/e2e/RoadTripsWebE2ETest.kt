@@ -298,6 +298,7 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
     }
 
     @Test
+    @Tag("smoke")
     fun `a trip opens on its own page with a map and a shareable summary`() = withFailureArtifact {
         page.navigate(webBaseUrl)
         page.locator("#navigation-road_trips").clickCompose()
