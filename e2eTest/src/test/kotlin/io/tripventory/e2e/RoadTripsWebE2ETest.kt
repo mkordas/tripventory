@@ -304,7 +304,8 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
         page.locator("#navigation-road_trips").clickCompose()
         page.locator("#road-trip-city-search").waitFor()
         // Dated far before every other E2E trip: the first-time chip is server-side and counts the whole history.
-        page.selectDate("road-trip-dates", "2000-07-01")
+        // Stops without their own dates inherit only a bounded trip interval (stopFactDate).
+        page.selectDate("road-trip-dates", "2000-07-01", until = "2000-07-04", closesOnEndSelection = true)
         page.locator("#road-trip-city-search").waitFor()
         for ((query, label) in listOf("Paris" to "+ Paris · France", "Frankfurt" to "+ Frankfurt · Germany")) {
             page.fillCompose("Find a place", query)
