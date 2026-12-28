@@ -129,6 +129,10 @@ class TravelAnalyticsTest : FunSpec({
             TravelAnalytics.summarize(AnalyticsFacts(flights = rows), period, today = today).flights
         assertEquals(3000, summary(unique).count)
         assertEquals(0, summary(unique).possibleDuplicates)
+        assertEquals(0, summary(unique.reversed() + flight("collision", day.plusDays(32768))).possibleDuplicates)
+        assertEquals(1, summary(unique + flight("repeat", day)).possibleDuplicates)
+        assertEquals(day, TravelAnalytics.summarize(AnalyticsFacts(flights = unique.reversed()),
+            AnalyticsPeriod.Lifetime, today = today).recordsStart)
 
         val repeated = listOf(
             flight("a", day, number = " LO1 "),
