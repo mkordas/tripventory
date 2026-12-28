@@ -394,7 +394,7 @@ internal fun PastTripsRouteContent(
         placeCatalogue = placeCatalogue, airportCatalogue = airportCatalogue,
         airportDirectory = airportDirectoryApi,
         toolbar = { primaryAction ->
-            key(accountNamespace) {
+            key(accountNamespace, storyApi) {
                 TripExchangeCard(storyApi, exchangeState) {
                     exchangeState.savedRevision++
                     onChanged()
@@ -422,7 +422,7 @@ internal fun PastTripsSavedJourneysSection(
     exchangeRevision: Int,
     onOpenJourney: (String) -> Unit
 ) {
-    key(accountNamespace, exchangeRevision) {
+    key(accountNamespace, storyApi, exchangeRevision) {
         SavedJourneysCard(storyApi, onOpenJourney)
     }
 }

@@ -196,7 +196,7 @@ internal fun AppRouteHost(
     var wrappedStudioOpen by wrappedStudioOpenState
     val funnelConsentState by funnelTelemetry.consentState.collectAsState()
     val disconnected by OfflineMode.disconnected.collectAsState()
-    val exchangeState = remember(accountNamespace,route) { TripExchangeState() }
+    val exchangeState = remember(accountNamespace, route, activeStoryApi) { TripExchangeState() }
     val selectedDestination = route.destination()
     val unvisitedTimeline = rememberUnvisitedTimelineReader(readCache, activeTravelDataApi, accountNamespace,
         selectedDestination == AppDestination.OVERVIEW && route != AppRoute.Trash && route !is AppRoute.TravelStory,
@@ -204,6 +204,7 @@ internal fun AppRouteHost(
     val isSettings = route is AppRoute.Settings
     val uiStrings = strings
 
+    val storyScope = io.tripventory.compose.story.LocalStoryScope.current
     val activeStoryDraftId = io.tripventory.compose.story.rememberActiveStoryDraftId(
         storyApi = activeStoryApi,
         accountNamespace = accountNamespace,
@@ -527,9 +528,9 @@ internal fun AppRouteHost(
                   funnelTelemetry.onOnboardingDismissed()
                 },
                 onStartVoiceStory = if (storyVoiceCapability.offersVoiceEntry) {
-                  { navigate(AppRoute.TravelStory(startVoice = true)) }
+                  { if (storyScope?.requestVoiceEntry() != false) navigate(AppRoute.TravelStory(startVoice = true)) }
                 } else null,
-                onStartTextStory = { navigate(AppRoute.TravelStory()) },
+                onStartTextStory = { if (storyScope?.current() != false) navigate(AppRoute.TravelStory()) },
                 viewportHeight = viewportHeight,
                 onFirstAtlasPresented = { funnelTelemetry.onOnboardingSourceChooserShown(isFirstRunFlow = true) },
                 telemetryConsentSlot = {
@@ -813,7 +814,7 @@ internal fun AppRouteHost(
                     }, { controller.performOfflineSync() }
                 )
             }
-            item { PastTripsSavedJourneysSection(activeStoryApi, accountNamespace, exchangeState.savedRevision) { navigate(AppRoute.JourneyDetail(it)) } }
+            item { PastTripsSavedJourneysSection(activeStoryApi, accountNamespace, exchangeState.savedRevision) { if (storyScope?.current() != false) navigate(AppRoute.JourneyDetail(it)) } }
         }
                 (route as? AppRoute.EntityCard)?.let { card ->
                     item {
@@ -1028,8 +1029,10 @@ internal fun AppRouteHost(
                     api = activeFlightApi,
                     onPasted = { controller.launchLoads(reloadsAfterFlightChange()) },
                     onOpenTravelStory = { draftId ->
-                        showQuickCapture = false
-                        navigate(AppRoute.TravelStory(draftId = draftId))
+                        if (storyScope?.current() != false) {
+                            showQuickCapture = false
+                            navigate(AppRoute.TravelStory(draftId = draftId))
+                        }
                     },
                     activeDraftId = activeStoryDraftId
                 )
