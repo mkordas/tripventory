@@ -29,7 +29,7 @@ class AirportRunwayWebE2ETest : WebE2ESupport() {
         val map = page.locator("#airport-runway-map")
         map.scrollComposeInMainList(verticalInset = 88.0)
         assertThat(map).isVisible()
-        assertThat(page.locator("#airport-runway-missing")).containsText("position is unknown: 1")
+        assertThat(page.locator("#airport-runway-missing")).containsText("Hidden runways (position unknown): 1")
 
         // Tap the eastern label on the synthetic 07/25 strip, then reverse via the list.
         val diagram = checkNotNull(map.boundingBox())
