@@ -1,0 +1,16 @@
+{
+  "pr": 1184,
+  "head": "ca0216df9c7f5a608ed394273cb4d0647bb821ec",
+  "revision": "ca0216df9c7f5a608ed394273cb4d0647bb821ec",
+  "spec": "atlas-header-wide-dark, atlas-header-phone-dark",
+  "views": [
+    "atlas-header-wide-dark",
+    "atlas-header-phone-dark"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "atlas-header-wide-dark": "desktop",
+    "atlas-header-phone-dark": "mobile"
+  },
+  "key": "37563c34bbb568ac"
+}
