@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:1131": {
+      "owner": "dot-f1123-1131-auth-integration",
+      "expectedHead": "73148409e39bef4c13133541bf8c1956e90ba1b6",
+      "baseHead": "4ba3b4bffd40ca2b0ac4deab1ec13a14aa7bc048",
+      "leaseUntil": "2026-12-28T10:28:48.233Z"
+    }
+  }
 }
