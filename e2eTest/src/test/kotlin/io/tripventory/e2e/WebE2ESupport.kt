@@ -540,16 +540,121 @@ abstract class WebE2ESupport {
     /** A reset account lands on the real first-atlas entry. Skip using its actual control,
      * then wait for the standard Overview; never inject preferences or hidden navigation.
      */
-    protected fun dismissFirstAtlasForEmptyAccount() {
-        // This helper dismisses the welcome, it does not exercise Import. Its
-        // sibling import tile may be painted without a matching semantic node.
-        // The dedicated first-atlas tests still require both actual controls.
-        val skip = page.locator("#first-atlas-skip")
-        skip.waitFor()
-        skip.clickCompose(requireWholeBounds = true, minimumStableMillis = 350L)
-        skip.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
-        page.locator("#first-atlas-import").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
-        page.locator("#overview-stats").waitFor()
+    protected fun dismissFirstAtlasForEmptyAccount() = dismissFirstAtlasIfShown(requireChooser = true)
+
+    protected fun dismissFirstAtlasIfShown(requireChooser: Boolean = false) {
+        data class Bounds(val x: Double, val y: Double, val width: Double, val height: Double)
+        data class State(val skip: Bounds?, val pane: Bounds?, val dpr: Double, val ready: Boolean)
+        fun sample(): State? {
+            val result = page.evaluate(
+                """
+        () => {
+            const app = document.getElementById('tripventory-app');
+            const hosts = Array.from(app?.querySelectorAll('compose-component') ?? []);
+            const roots = [...new Set([app, ...hosts.map(h =>
+                h.shadowRoot ?? h.firstElementChild?.shadowRoot)].filter(Boolean))];
+            const find = id => roots.flatMap(root => Array.from(root.querySelectorAll('#' + id)));
+            const box = node => {
+                if (!node?.isConnected || !node.getClientRects().length) return null;
+                for (let p = node; p; p = p.parentElement ?? p.getRootNode().host ?? null) {
+                    const style = getComputedStyle(p);
+                    if (p.matches('[inert],[hidden],[aria-hidden="true"]') ||
+                        style.display === 'none' || style.visibility !== 'visible') return null;
+                }
+                const r = node.getBoundingClientRect();
+                return r.width > 0 && r.height > 0 && [r.x,r.y,r.width,r.height].every(Number.isFinite)
+                    ? [r.x,r.y,r.width,r.height] : null;
+            };
+            const skip = find('first-atlas-skip');
+            const enabled = skip.length === 1 && skip[0].getAttribute('role') === 'button' &&
+                !skip[0].matches(':disabled,[aria-disabled="true"]');
+            const lists = find('main-scroll-list');
+            const list = lists.length === 1 ? box(lists[0]) : null;
+            const navs = find('main-bottom-navigation');
+            const nav = navs.length === 1 ? box(navs[0]) : null;
+            let pane = null;
+            if (list) {
+                const left = Math.max(0, list[0]), top = Math.max(0, list[1]);
+                const right = Math.min(innerWidth, list[0] + list[2]);
+                let bottom = Math.min(innerHeight, list[1] + list[3]);
+                if (nav && nav[1] > top && nav[0] < right && nav[0] + nav[2] > left)
+                    bottom = Math.min(bottom, nav[1]);
+                if (right > left && bottom > top) pane = [left,top,right-left,bottom-top];
+            }
+            const overview = find('overview-stats');
+            const ready = overview.length === 1 && !!box(overview[0]) &&
+                !document.getElementById('tripventory-startup') &&
+                skip.length === 0 && find('first-atlas-entry').length === 0 &&
+                find('first-atlas-import').length === 0 && (location.hash === '#/overview' || location.hash === '');
+            return {skip: enabled ? box(skip[0]) : null, pane, dpr: devicePixelRatio, ready};
+        }
+                """.trimIndent(),
+            ) as? Map<*, *> ?: return null
+            fun bounds(key: String) = (result[key] as? List<*>)?.takeIf { it.size == 4 }
+                ?.map { (it as Number).toDouble() }?.let { Bounds(it[0], it[1], it[2], it[3]) }
+            val dpr = (result["dpr"] as? Number)?.toDouble()?.takeIf { it.isFinite() && it > 0 } ?: return null
+            return State(bounds("skip"), bounds("pane"), dpr, result["ready"] == true)
+        }
+        fun same(a: Bounds?, b: Bounds) = a != null &&
+            kotlin.math.abs(a.x - b.x) < 1 && kotlin.math.abs(a.y - b.y) < 1 &&
+            kotlin.math.abs(a.width - b.width) < 1 && kotlin.math.abs(a.height - b.height) < 1
+        val deadline = System.nanoTime() + Duration.ofSeconds(30).toNanos()
+        var anchor: Bounds? = null
+        var oldPane: Bounds? = null
+        var stable = 0L
+        var samples = 0
+        var lastWheel: Bounds? = null
+        var wheelAt = 0L
+        var step = 0
+        var clicked = false
+        var readyAt = 0L
+        page.waitForCondition({
+            if (System.nanoTime() >= deadline) return@waitForCondition false
+            val state = sample() ?: return@waitForCondition false
+            val target = state.skip
+            val pane = state.pane
+            if (target != null && pane != null && !clicked) {
+                readyAt = 0L
+                val inside = target.x >= pane.x && target.y >= pane.y &&
+                    target.x + target.width <= pane.x + pane.width && target.y + target.height <= pane.y + pane.height
+                if (!inside) {
+                    anchor = null
+                    oldPane = null
+                    samples = 0
+                    if (!same(lastWheel, target) || System.nanoTime() - wheelAt >= 650_000_000L) {
+                        val delta = (target.y + target.height / 2 - (pane.y + pane.height / 2))
+                            .coerceIn(-pane.height * 0.6, pane.height * 0.6)
+                        val x = if (step++ % 2 == 0) pane.x + 8.0 else pane.x + pane.width - 8.0
+                        page.mouse().move(x, pane.y + pane.height / 2)
+                        page.mouse().wheel(0.0, delta * state.dpr.coerceIn(1.0, 3.0))
+                        lastWheel = target
+                        wheelAt = System.nanoTime()
+                    }
+                } else {
+                    if (!same(anchor, target) || !same(oldPane, pane)) {
+                        anchor = target
+                        oldPane = pane
+                        stable = System.nanoTime()
+                        samples = 0
+                    } else samples++
+                    if (samples >= 2 && System.nanoTime() - stable >= 350_000_000L &&
+                        System.nanoTime() < deadline) {
+                        page.mouse().click(target.x + target.width / 2, target.y + target.height / 2)
+                        clicked = true
+                    }
+                }
+                return@waitForCondition false
+            }
+            anchor = null
+            oldPane = null
+            samples = 0
+            if (!state.ready || (requireChooser && !clicked)) {
+                readyAt = 0L
+                return@waitForCondition false
+            }
+            if (readyAt == 0L) readyAt = System.nanoTime()
+            System.nanoTime() - readyAt >= 350_000_000L && System.nanoTime() < deadline
+        }, Page.WaitForConditionOptions().setTimeout(30_000.0))
     }
 
     /**

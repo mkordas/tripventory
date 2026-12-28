@@ -116,37 +116,48 @@ class WebPerformanceSmokeTest : WebE2ESupport() {
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
         page.navigate("$webBaseUrl/#/overview")
         overviewReady()
-        val map = page.locator("#country-map-canvas")
-        map.waitFor()
         data class Geometry(val x: Double, val y: Double, val w: Double, val h: Double,
-                            val listX: Double, val listY: Double, val vw: Double, val vh: Double)
+                            val listX: Double, val listY: Double, val listW: Double, val listH: Double,
+                            val vw: Double, val vh: Double, val reset: Double)
         fun geometry(): Geometry? {
             // Read the map and its actual scroll viewport in a single painted frame.
             val raw = page.evaluate("""
                 () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => {
-                    const m = document.getElementById('country-map-canvas');
-                    const l = document.getElementById('main-scroll-list');
-                    if (!m?.getClientRects().length || !l?.getClientRects().length) { resolve(null); return; }
+                    // Compose Web accessibility nodes live under its open shadow
+                    // root. A document-only lookup never sees the painted map.
+                    const app = document.getElementById('tripventory-app');
+                    const hosts = Array.from(app?.querySelectorAll('compose-component') ?? []);
+                    const roots = [...new Set([app, ...hosts.map(h =>
+                        h.shadowRoot ?? h.firstElementChild?.shadowRoot)].filter(Boolean))];
+                    const find = id => roots.flatMap(root => Array.from(root.querySelectorAll('#' + id)));
+                    const maps = find('country-map-canvas'), lists = find('main-scroll-list');
+                    if (maps.length !== 1 || lists.length !== 1) { resolve(null); return; }
+                    const [m] = maps, [l] = lists;
+                    if (!m.isConnected || !l.isConnected || !m.getClientRects().length || !l.getClientRects().length ||
+                        getComputedStyle(m).visibility !== 'visible' ||
+                        getComputedStyle(l).visibility !== 'visible') { resolve(null); return; }
                     const a = m.getBoundingClientRect(), b = l.getBoundingClientRect();
-                    resolve([a.x,a.y,a.width,a.height,b.x,b.y,innerWidth,innerHeight]);
+                    const reset = find('atlas-reset').filter(n => n.isConnected && n.getClientRects().length);
+                    resolve([a.x,a.y,a.width,a.height,b.x,b.y,b.width,b.height,innerWidth,innerHeight,reset.length]);
                 })))
             """.trimIndent()) as? List<*> ?: return null
             val v = raw.map { (it as? Number)?.toDouble()?.takeIf(Double::isFinite) ?: return null }
-            if (v.size != 8 || v[2] <= 0 || v[3] <= 0) return null
-            return Geometry(v[0],v[1],v[2],v[3],v[4],v[5],v[6],v[7])
+            if (v.size != 11 || v[2] <= 0 || v[3] <= 0 || v[6] <= 0 || v[7] <= 0) return null
+            return Geometry(v[0],v[1],v[2],v[3],v[4],v[5],v[6],v[7],v[8],v[9],v[10])
         }
         fun same(a: Geometry, b: Geometry) =
             kotlin.math.abs(a.x-b.x) <= 1.0 && kotlin.math.abs(a.y-b.y) <= 1.0 &&
                 kotlin.math.abs(a.w-b.w) <= 1.0 && kotlin.math.abs(a.h-b.h) <= 1.0 &&
                 kotlin.math.abs(a.listX-b.listX) <= 1.0 && kotlin.math.abs(a.listY-b.listY) <= 1.0 &&
-                a.vw == b.vw && a.vh == b.vh
+                kotlin.math.abs(a.listW-b.listW) <= 1.0 && kotlin.math.abs(a.listH-b.listH) <= 1.0 &&
+                a.vw == b.vw && a.vh == b.vh && a.reset == b.reset
         var anchor: Geometry? = null
         var stableSince = 0L
         page.waitForCondition {
             val current = geometry() ?: return@waitForCondition false
-            val visibleWidth = minOf(current.vw, current.x+current.w)-maxOf(0.0, current.x)
-            val visibleHeight = minOf(current.vh, current.y+current.h)-maxOf(0.0, current.y)
-            if (visibleWidth < 160.0 || visibleHeight < 120.0) {
+            val visibleWidth = minOf(current.vw, current.x+current.w, current.listX+current.listW)-maxOf(0.0, current.x, current.listX)
+            val visibleHeight = minOf(current.vh, current.y+current.h, current.listY+current.listH)-maxOf(0.0, current.y, current.listY)
+            if (visibleWidth < 160.0 || visibleHeight < 120.0 || current.reset != 0.0) {
                 anchor = null
                 return@waitForCondition false
             }
@@ -160,10 +171,10 @@ class WebPerformanceSmokeTest : WebE2ESupport() {
         // Crop the same map-local pixels before and after the wheel. An unrelated
         // global receipt banner may shift both the map and its scrolling viewport.
         // Leave an inset so the crop remains actually visible after such a shift.
-        val visibleLeft = maxOf(0.0, bounds.x)
-        val visibleTop = maxOf(0.0, bounds.y)
-        val visibleWidth = minOf(bounds.vw, bounds.x+bounds.w)-visibleLeft
-        val visibleHeight = minOf(bounds.vh, bounds.y+bounds.h)-visibleTop
+        val visibleLeft = maxOf(0.0, bounds.x, bounds.listX)
+        val visibleTop = maxOf(0.0, bounds.y, bounds.listY)
+        val visibleWidth = minOf(bounds.vw, bounds.x+bounds.w, bounds.listX+bounds.listW)-visibleLeft
+        val visibleHeight = minOf(bounds.vh, bounds.y+bounds.h, bounds.listY+bounds.listH)-visibleTop
         val insetX = minOf(visibleWidth * 0.1, (visibleWidth - 160.0) / 2.0)
         val insetY = minOf(visibleHeight * 0.15, (visibleHeight - 120.0) / 2.0)
         val cropW = visibleWidth - 2*insetX
@@ -173,7 +184,8 @@ class WebPerformanceSmokeTest : WebE2ESupport() {
         fun screenshot(g: Geometry): ByteArray {
             val left = g.x+offsetX
             val top = g.y+offsetY
-            assertTrue(left >= 0 && top >= 0 && left+cropW <= g.vw && top+cropH <= g.vh,
+            assertTrue(left >= maxOf(0.0,g.listX) && top >= maxOf(0.0,g.listY) &&
+                left+cropW <= minOf(g.vw,g.listX+g.listW) && top+cropH <= minOf(g.vh,g.listY+g.listH),
                 "The same map-local crop must remain visible")
             return page.screenshot(Page.ScreenshotOptions().setClip(left, top, cropW, cropH))
         }
@@ -187,6 +199,8 @@ class WebPerformanceSmokeTest : WebE2ESupport() {
             nextFrame()
         }
         val zoomed = stopFrames()
+        // The real reset button exists only after zoom > 1, an independent witness.
+        page.waitForCondition { geometry()?.reset == 1.0 }
         val afterBounds = checkNotNull(geometry())
         assertTrue(kotlin.math.abs((afterBounds.y-afterBounds.listY) - (bounds.y-bounds.listY)) <= 2.0 &&
             kotlin.math.abs((afterBounds.x-afterBounds.listX) - (bounds.x-bounds.listX)) <= 2.0 &&

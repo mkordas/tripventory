@@ -157,6 +157,8 @@ class OfflineReadCache(
         return recorded
     }
 
+    private var overviewIndexFailureRevision = 0L
+
     init {
         // Observe queued platform rejections as well as synchronous write failures.
         if (onSave != null || storage is MigratingStorage) {
@@ -166,6 +168,7 @@ class OfflineReadCache(
                     val key = rest.removeSuffix(".manifest").replace(CHUNK_SUFFIX, "")
                     if (key in TRAVEL_FILM_HISTORY_KEYS) recordFilmWitness(key, "blocked")
                     reportFilmWrite(key, result)
+                    if (key == KEY_OVERVIEW_PERIOD_KEYS && result != LocalWriteResult.Stored) overviewIndexFailureRevision++
                     onSave?.invoke(key, result)
                 }
             }
@@ -537,8 +540,23 @@ class OfflineReadCache(
             if (cacheEpoch != epoch) return@withLock LocalWriteResult.Failed("account-reset")
             if (privateReadDenied("overview-stats") || privateReadDenied(key)) return@withLock LocalWriteResult.Failed("denied")
             val keys = load(KEY_OVERVIEW_PERIOD_KEYS, denialSerializer).orEmpty() + key
-            if (save(KEY_OVERVIEW_PERIOD_KEYS, denialSerializer, keys) != LocalWriteResult.Stored ||
-                !confirmsPersisted(KEY_OVERVIEW_PERIOD_KEYS, denialSerializer, keys)) return@withLock LocalWriteResult.Failed("period-index")
+            val failureRevision = overviewIndexFailureRevision
+            if (saveChecked(KEY_OVERVIEW_PERIOD_KEYS, denialSerializer, keys, reportStored = false) != LocalWriteResult.Stored)
+                return@withLock LocalWriteResult.Failed("period-index")
+            // Confirm the exact newly written index generation, not all later
+            // unrelated catalogue/flight writes. A legacy copy cannot witness
+            // the new primary receipt, and an unconfirmed index must still
+            // prevent the period payload from being published.
+            val primary = (storage as? MigratingStorage)?.primaryPrivateMarkerStorage() ?: storage
+            val indexReceipt = ChunkedLocalStore(primary, "tripventory.store.cache.$namespace.$KEY_OVERVIEW_PERIOD_KEYS")
+                .generationReceipt(json.encodeToString(denialSerializer, keys))
+            val confirmed = try {
+                indexReceipt?.invoke() == GenerationReceiptOutcome.Confirmed
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Throwable) {
+                false
+            }
             kotlinx.coroutines.currentCoroutineContext().ensureActive()
             if (cacheEpoch != epoch) {
                 remove(key)
@@ -546,6 +564,10 @@ class OfflineReadCache(
                 return@withLock LocalWriteResult.Failed("account-reset")
             }
             if (privateReadDenied("overview-stats") || privateReadDenied(key)) return@withLock LocalWriteResult.Failed("denied")
+            // Do not replace a more recent deferred failure (especially QuotaExceeded).
+            if (overviewIndexFailureRevision == failureRevision) onSave?.invoke(KEY_OVERVIEW_PERIOD_KEYS,
+                if (confirmed) LocalWriteResult.Stored else LocalWriteResult.Failed("period-index-receipt"))
+            if (!confirmed) return@withLock LocalWriteResult.Failed("period-index")
             save(key, serializer, value)
         }
     }
@@ -756,7 +778,10 @@ class OfflineReadCache(
         !privateFlightHistoryStorageAvailable && (key == KEY_COUNTRIES_PROGRESS || key in FLIGHT_SOURCE_KEYS ||
             key == KEY_FLIGHT_BRIEFINGS || key == KEY_VISIT_TIMELINE || key == KEY_VISITS || key in RECORD_RECOVERY_SCOPES)
 
-    fun <T> save(key: String, serializer: KSerializer<T>, value: T): LocalWriteResult {
+    fun <T> save(key: String, serializer: KSerializer<T>, value: T): LocalWriteResult =
+        saveChecked(key, serializer, value, reportStored = true)
+
+    private fun <T> saveChecked(key: String, serializer: KSerializer<T>, value: T, reportStored: Boolean): LocalWriteResult {
         if ((key in GUARDED_COUNTRY_PAYLOADS && privateReadDenied(key)) || flightPayloadDenied(key) || visitPayloadDenied(key) || recordPayloadDenied(key))
             return LocalWriteResult.Failed("denied")
         if (unavailablePrivatePayload(key)) {
@@ -764,10 +789,10 @@ class OfflineReadCache(
             onSave?.invoke(key, result)
             return result
         }
-        return saveInternal(key, serializer, value)
+        return saveInternal(key, serializer, value, reportStored)
     }
 
-    private fun <T> saveInternal(key: String, serializer: KSerializer<T>, value: T): LocalWriteResult {
+    private fun <T> saveInternal(key: String, serializer: KSerializer<T>, value: T, reportStored: Boolean = true): LocalWriteResult {
         if (key == KEY_DATE_ONLY_FLIGHTS) dateOnlyWriteRevision++
         // Encoding can fail (for example on a NaN Double); that must not escape into the caller's UI code.
         var filmChanged = false
@@ -801,7 +826,7 @@ class OfflineReadCache(
         reportFilmWrite(key, if (witnessRecorded) result else LocalWriteResult.Failed("film-witness"),
             filmChanged && result == LocalWriteResult.Stored)
         if (result == LocalWriteResult.Stored) removeMigratedLegacyEntry(key)
-        onSave?.invoke(key, result)
+        if (reportStored || result != LocalWriteResult.Stored) onSave?.invoke(key, result)
         return result
     }
 

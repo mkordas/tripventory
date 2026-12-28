@@ -91,10 +91,24 @@ class OverviewWebE2ETest : WebE2ESupport() {
         }
     }
 
+    private fun openRealEmptyRankingOverview() {
+        val summary = page.waitForResponse({ response ->
+            response.request().method() == "GET" &&
+                java.net.URI(response.url()).path == "/api/v1/dashboard/summary"
+        }) { page.navigate("$webBaseUrl/#/overview") }
+        assertTrue(summary.ok(), "Ranking requires the real reset account")
+        val body = com.google.gson.JsonParser.parseString(summary.text()).asJsonObject
+        for (field in listOf("totalFlights", "visitedPlaces", "visitedCountries", "totalRoadTrips", "activeRecordings")) {
+            assertEquals(0, body.get(field).asInt, "Ranking fixture must start with zero $field")
+        }
+        // A reset account may already use the standard Overview; only dismiss
+        // the welcome if its real, physically enabled control is shown.
+        dismissFirstAtlasIfShown()
+    }
+
     private fun openRankedAirports(): Locator {
         installRankingFixture()
-        page.navigate("$webBaseUrl/#/overview")
-        dismissFirstAtlasForEmptyAccount()
+        openRealEmptyRankingOverview()
         val list = page.locator("#main-scroll-list")
         val toggle = page.locator("#unvisited-toggle")
         // Scroll the gutter until the lazy list composes the last section.
@@ -136,8 +150,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
                     .setBody("""{"title":"Forbidden","status":403}"""))
             } else route.resume()
         }
-        page.navigate("$webBaseUrl/#/overview")
-        dismissFirstAtlasForEmptyAccount()
+        openRealEmptyRankingOverview()
         val list = page.locator("#main-scroll-list")
         val retry = page.locator("#unvisited-history-retry")
         page.waitForCondition {
@@ -1151,6 +1164,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
             """
             window.rejectOfflineOverviewSave = false;
             window.overviewQuotaAudit = { rejected: 0, committedManifests: 0,
+                indexPuts: 0, indexCommits: 0, manifestPuts: 0,
                 rejectedGenerations: new Set(), committedGenerations: new Set(), recoveryBaseline: new Set() };
             // Refuse the final all-time manifest put once for each armed phase.
             // A generation's chunks may have been queued much earlier; failing
@@ -1158,8 +1172,12 @@ class OverviewWebE2ETest : WebE2ESupport() {
             // quiet period between unrelated per-chunk storage errors.
             const originalPut = IDBObjectStore.prototype.put;
             const manifestKey = "tripventory.store.cache.local.overview_stats_v3_all.manifest";
+            const indexKey = "tripventory.store.cache.local.overview_period_keys.manifest";
             IDBObjectStore.prototype.put = function (value, key) {
                 const targeted = String(key) === manifestKey;
+                const index = String(key) === indexKey;
+                if (targeted) window.overviewQuotaAudit.manifestPuts++;
+                if (index) window.overviewQuotaAudit.indexPuts++;
                 const generation = targeted && typeof value === "string" ?
                     value.match(/"generation"\s*:\s*([1-9]\d*)/)?.[1] : null;
                 if (targeted && window.rejectOfflineOverviewSave && generation) {
@@ -1170,6 +1188,9 @@ class OverviewWebE2ETest : WebE2ESupport() {
                     throw new DOMException("Test storage quota exceeded", "QuotaExceededError");
                 }
                 const request = originalPut.apply(this, arguments);
+                if (index) this.transaction.addEventListener("complete", () => {
+                    window.overviewQuotaAudit.indexCommits++;
+                }, { once: true });
                 if (targeted && generation) {
                     this.transaction.addEventListener("complete", () => {
                         window.overviewQuotaAudit.committedManifests++;
@@ -1237,7 +1258,22 @@ class OverviewWebE2ETest : WebE2ESupport() {
         }
 
         fun awaitCommittedCopy(after: Int): String {
-            page.waitForCondition { committedManifests() > after }
+            try {
+                page.waitForCondition { committedManifests() > after }
+            } catch (failure: com.microsoft.playwright.TimeoutError) {
+                // Diagnose which real publication boundary was reached, without
+                // logging any payload, generation identifiers, or account data.
+                val audit = page.evaluate("""
+                    () => {
+                        const a = window.overviewQuotaAudit;
+                        return {platformOpened: !!globalThis.__tvIdb?.['tripventory-offline'],
+                            indexPuts: a.indexPuts, indexCommits: a.indexCommits,
+                            manifestPuts: a.manifestPuts, committedManifests: a.committedManifests,
+                            rejected: a.rejected, armed: window.rejectOfflineOverviewSave};
+                    }
+                    """.trimIndent())
+                throw AssertionError("Overview durable publication did not commit: $audit", failure)
+            }
             // Read the exact current generation's chunks in one read-only transaction.
             // A committed tombstone, rejected/missing chunk, wrong checksum or wrong
             // period/value is not durable evidence of the seeded all-time Overview.
