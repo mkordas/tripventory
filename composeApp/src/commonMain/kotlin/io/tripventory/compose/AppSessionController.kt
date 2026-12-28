@@ -460,7 +460,9 @@ internal class AppSessionController(
             // A failed cache write still exposes authoritative server data and the existing offline-copy warning.
             if (changed && stored == LocalWriteResult.Stored) {
                 readCache.confirmsDateOnlyHistoryGeneration(flights) { confirm ->
-                    launchForSession(cancelOnClose = true) { confirm() }
+                    if (sessionActive(session)) launchForSession(cancelOnClose = true) {
+                        if (sessionActive(session)) confirm()
+                    }
                 }
             }
             if (!sessionActive(session)) return@withLock
