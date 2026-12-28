@@ -156,7 +156,7 @@ class PreviewControlsWebE2ETest : WebE2ESupport() {
         }
         val catalogueCount = "Airports in this catalogue category:"
         assertEquals(0, airportSets.getByText(catalogueCount).count())
-        megaHubs.clickComposeInMainList(browserBottomInset = 104.0)
+        megaHubs.clickComposeInMainList(browserBottomInset = 104.0, minimumStableMillis = 350L)
         val details = page.locator("#overview-airport-highlight")
         val visitedAirport = details.locator("#overview-airport-${checkNotNull(visitedAirportId)}")
         visitedAirport.waitFor()
