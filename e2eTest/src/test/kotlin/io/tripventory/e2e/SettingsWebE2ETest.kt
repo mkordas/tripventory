@@ -11,15 +11,23 @@ import org.junit.jupiter.api.Test
 class SettingsWebE2ETest : WebE2ESupport() {
 
     private fun openSettingsFromOverview() {
+        seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
         val summary = page.waitForResponse({ response ->
             response.request().method() == "GET" && response.url().substringBefore('?').endsWith("/api/v1/dashboard/summary")
         }) { page.navigate("$webBaseUrl/#/overview") }
         assertTrue(summary.ok(), "Overview must load before opening Settings")
-        // The DEV row and first-run header both change the gear's canvas position.
+        assertEquals(1, com.google.gson.JsonParser.parseString(summary.text()).asJsonObject.get("totalFlights").asInt)
+        page.locator("#overview-stats").waitFor()
+        assertThat(page.locator("#first-atlas-skip")).hasCount(0)
         if (java.net.URI(webBaseUrl).host in setOf("127.0.0.1", "localhost")) {
             page.locator("#dev-build-badge").waitFor()
         }
-        page.locator("#navigation-options").clickCompose(requireWholeBounds = true, minimumStableMillis = 350L)
+        // The desktop gear is in the fixed rail, four pixels above the viewport edge.
+        // No bottom dock overlaps that rail. Require the complete control on both layouts.
+        val inset = if (requireNotNull(page.viewportSize()).width >= 1000) 0.0 else bottomNavigationInset()
+        page.locator("#navigation-options").clickCompose(
+            bottomInset = inset, requireWholeBounds = true, minimumStableMillis = 350L,
+        )
         page.waitForCondition { page.url().endsWith("#/settings") }
     }
 
