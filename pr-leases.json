@@ -1,4 +1,17 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:1108": {
+      "owner": "dot-a0700-hybrid-map-merge",
+      "expectedHead": "babdda368595795151e9cf875e0b5bed82c877f8",
+      "baseHead": "560b3cdea7f593f283483fbcaf156f67de944158",
+      "leaseUntil": "2026-12-28T06:08:07.960Z"
+    },
+    "merge:main": {
+      "owner": "dot-a0700-hybrid-map-merge",
+      "expectedHead": "babdda368595795151e9cf875e0b5bed82c877f8",
+      "baseHead": "560b3cdea7f593f283483fbcaf156f67de944158",
+      "leaseUntil": "2026-12-28T06:08:07.960Z"
+    }
+  }
 }
