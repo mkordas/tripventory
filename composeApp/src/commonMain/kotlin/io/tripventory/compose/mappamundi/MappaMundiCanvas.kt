@@ -31,6 +31,7 @@ import io.tripventory.compose.*
 import io.tripventory.compose.common.rememberReducedMotion
 import io.tripventory.shared.domain.TravelContinent
 import kotlin.math.roundToInt
+import kotlin.time.TimeSource
 
 @Composable
 internal fun continentColors(): Map<String, Color> {
@@ -123,6 +124,18 @@ private class MappaDrawHistory {
         lastScale = scale
         return oldOrigin != null && (oldOrigin != origin || oldScale != scale)
     }
+}
+
+/** Local-only synchronous draw-stage diagnostics; GPU completion is not inferred from these CPU durations. */
+private class MappaProbeFrame {
+    private val start = TimeSource.Monotonic.markNow()
+    var posesMs = 0.0
+    var geometryMs = 0.0
+    var overlayMs = 0.0
+    var geometryCalls = 0
+    fun posesReady() { posesMs = elapsedMs() }
+    fun elapsedMs(): Double = start.elapsedNow().inWholeNanoseconds / 1_000_000.0
+    fun record() = platformRecordMappaMovingDraw(posesMs, geometryMs, overlayMs, elapsedMs(), geometryCalls)
 }
 
 /**
@@ -231,19 +244,28 @@ internal fun MappaMundiCanvas(
         Canvas(Modifier.matchParentSize()) {
             val unit = camera.scale
             val origin = camera.origin
+            val probe = if (drawHistory?.changed(origin, unit) == true) MappaProbeFrame() else null
             val poses = marks.map(morph::pose)
+            probe?.posesReady()
             val key = if (progress.value == 1f) listOf(art, size, unit, showDots, selected) else null
             val calm = if (marks.firstOrNull()?.bubble != false) 0f
                 else poses.fold(0f) { sum, pose -> sum + pose.lift } / poses.size
             backdrop.draw(this, key, origin, background, content = { at ->
+                val stageStart = probe?.elapsedMs()
                 with(art) {
                     drawWorld(at, unit, calm, showDots)
                     drawMarks(marks, poses, selected, at, unit)
                 }
+                if (probe != null && stageStart != null) {
+                    probe.geometryMs += probe.elapsedMs() - stageStart
+                    probe.geometryCalls++
+                }
             }, overlay = { at ->
+                val stageStart = probe?.elapsedMs()
                 with(art) { drawFloatingLabels(marks, poses, at, unit) }
+                if (probe != null && stageStart != null) probe.overlayMs += probe.elapsedMs() - stageStart
             })
-            if (drawHistory?.changed(origin, unit) == true) platformRecordMappaMovingDraw()
+            probe?.record()
         }
         // Semantics follow the map without remeasuring text or rerunning the solver during a gesture.
         val settled by remember(progress) { derivedStateOf { progress.value == 1f } }

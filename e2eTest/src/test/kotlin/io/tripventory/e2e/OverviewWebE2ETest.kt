@@ -137,7 +137,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
             } else route.resume()
         }
         page.navigate("$webBaseUrl/#/overview")
-        dismissFirstAtlasForEmptyAccount()
+        dismissFirstAtlasIfShown()
         val list = page.locator("#main-scroll-list")
         val retry = page.locator("#unvisited-history-retry")
         page.waitForCondition {
@@ -871,10 +871,9 @@ class OverviewWebE2ETest : WebE2ESupport() {
                 "The full card must clear the navigation")
             if (width == 390) captureEvidence("rarest-airport-country-phone", stable = true)
             else captureEvidence("rarest-airport-country-wide", stable = true)
-            // The accessibility row can still name an earlier canvas position.
-            // Move the real list, then revalidate actual painted geometry before
-            // the one physical click and exact route assertion.
-            row.advancePaintedList(160.0)
+            // Revalidate the actual painted geometry before the one physical
+            // click. A fully framed card does not need a forced list move that
+            // can fail at the end of the scroll range.
             row.scrollComposeInMainList(verticalInset = 12.0, browserBottomInset = bottomInset,
                 minimumStableMillis = 350L, minimumTargetHeight = 87.0)
             val hit = row.requireStablePaintedBounds(browserBottomInset = bottomInset, verticalInset = 12.0,

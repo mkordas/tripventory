@@ -587,6 +587,88 @@ abstract class WebE2ESupport {
         page.locator("#overview-stats").waitFor()
     }
 
+    /** Non-onboarding tests require a real ready Overview, with a physical skip only if the chooser is shown. */
+    protected fun dismissFirstAtlasIfShown() {
+        // The real chooser may already be painted while a standalone Playwright
+        // selector is unable to resolve the Compose shadow mirror. Observe the
+        // same real semantic nodes atomically; never inject a dismissal.
+        data class Bounds(val x: Double, val y: Double, val width: Double, val height: Double)
+        data class State(val skip: Bounds?, val ready: Boolean)
+        fun sample(): State? {
+            val result = page.evaluate(
+                """
+                () => {
+                    const app = document.getElementById('tripventory-app');
+                    const hosts = Array.from(app?.querySelectorAll('compose-component') ?? []);
+                    const roots = [...new Set([app, ...hosts.map(h =>
+                        h.shadowRoot ?? h.firstElementChild?.shadowRoot)].filter(Boolean))];
+                    const find = id => roots.flatMap(root => Array.from(root.querySelectorAll('#' + id)));
+                    const box = node => {
+                        if (!node?.isConnected || !node.getClientRects().length ||
+                            getComputedStyle(node).visibility !== 'visible') return null;
+                        const r = node.getBoundingClientRect();
+                        return r.width > 0 && r.height > 0 && [r.x,r.y,r.width,r.height].every(Number.isFinite)
+                            ? [r.x,r.y,r.width,r.height] : null;
+                    };
+                    const skip = find('first-atlas-skip');
+                    const target = skip.length === 1 ? box(skip[0]) : null;
+                    const enabled = skip.length === 1 && skip[0].getAttribute('role') === 'button' &&
+                        !skip[0].matches(':disabled,[aria-disabled="true"]');
+                    const inside = target && target[0] >= 0 && target[1] >= 0 &&
+                        target[0] + target[2] <= innerWidth && target[1] + target[3] <= innerHeight;
+                    const overview = find('overview-stats');
+                    const ready = overview.length === 1 && !!box(overview[0]) &&
+                        !document.getElementById('tripventory-startup') &&
+                        skip.length === 0 && find('first-atlas-entry').length === 0 &&
+                        find('first-atlas-import').length === 0 && (location.hash === '#/overview' || location.hash === '');
+                    return {skip: enabled && inside ? target : null, ready};
+                }
+                """.trimIndent(),
+            ) as? Map<*, *> ?: return null
+            val v = result["skip"] as? List<*>
+            val bounds = v?.takeIf { it.size == 4 }?.map { (it as Number).toDouble() }
+                ?.let { Bounds(it[0], it[1], it[2], it[3]) }
+            return State(bounds, result["ready"] == true)
+        }
+        fun same(a: Bounds?, b: Bounds) = a != null &&
+            kotlin.math.abs(a.x - b.x) < 1 && kotlin.math.abs(a.y - b.y) < 1 &&
+            kotlin.math.abs(a.width - b.width) < 1 && kotlin.math.abs(a.height - b.height) < 1
+        val deadline = System.nanoTime() + Duration.ofSeconds(30).toNanos()
+        var anchor: Bounds? = null
+        var stableSince = 0L
+        var stableSamples = 0
+        var clicked = false
+        var readySince = 0L
+        page.waitForCondition({
+            if (System.nanoTime() >= deadline) return@waitForCondition false
+            val state = sample() ?: return@waitForCondition false
+            val target = state.skip
+            if (target != null && !clicked) {
+                readySince = 0L
+                if (!same(anchor, target)) {
+                    anchor = target
+                    stableSince = System.nanoTime()
+                    stableSamples = 0
+                } else stableSamples++
+                if (stableSamples >= 2 && System.nanoTime() - stableSince >= 350_000_000L &&
+                    System.nanoTime() < deadline) {
+                    page.mouse().click(target.x + target.width / 2, target.y + target.height / 2)
+                    clicked = true
+                }
+                return@waitForCondition false
+            }
+            anchor = null
+            stableSamples = 0
+            if (!state.ready) {
+                readySince = 0L
+                return@waitForCondition false
+            }
+            if (readySince == 0L) readySince = System.nanoTime()
+            System.nanoTime() - readySince >= 350_000_000L && System.nanoTime() < deadline
+        }, Page.WaitForConditionOptions().setTimeout(30_000.0))
+    }
+
+
     /**
      * Clicks a transient Compose suggestion or dropdown option and waits for it to disappear from
      * the accessibility DOM so post-collapse sibling coordinates are flushed before the next click.
@@ -1054,7 +1136,9 @@ abstract class WebE2ESupport {
         verticalInset: Double = 8.0,
         minimumTargetHeight: Double = 0.0,
         minimumColors: Int = 8,
+        minimumStableMillis: Long = 350L,
     ): com.microsoft.playwright.options.BoundingBox {
+        require(minimumStableMillis >= 0L)
         val list = page().locator("#main-scroll-list")
         val deadline = System.nanoTime() + Duration.ofSeconds(30).toNanos()
         var previousFrame: ByteArray? = null
@@ -1090,7 +1174,7 @@ abstract class WebE2ESupport {
             val matches = same(previousTarget, target) && same(previousList, pane) && previousFrame?.contentEquals(frame) == true
             if (matches) equalFrames++ else { equalFrames = 0; stableSince = System.nanoTime() }
             previousFrame = frame; previousTarget = target; previousList = pane
-            if (equalFrames < 2 || System.nanoTime() - stableSince < 350_000_000L) return@waitForCondition false
+            if (equalFrames < 2 || System.nanoTime() - stableSince < minimumStableMillis * 1_000_000L) return@waitForCondition false
             val painted = javax.imageio.ImageIO.read(frame.inputStream()) ?: return@waitForCondition false
             val colors = mutableSetOf<Int>()
             for (y in 0 until painted.height step 2) {

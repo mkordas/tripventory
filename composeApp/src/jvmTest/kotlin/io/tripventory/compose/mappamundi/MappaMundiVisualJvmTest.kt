@@ -248,6 +248,52 @@ class MappaMundiVisualJvmTest {
         assertTrue(settled == render("phone-again", 390, 844, few, at = 2_400), "Nothing may move at rest")
     }
 
+    @Test
+    @OptIn(ExperimentalComposeUiApi::class, InternalComposeUiApi::class)
+    fun entryReadinessReplacesTheDisabledNodeWithoutBypassingThePhysicalGate() = runBlocking<Unit> {
+        registerSkikoComposeImplementation()
+        val tag = UiLanguages.fromTag("en")
+        UiStrings.ensureLoaded(tag)
+        val enabled = mutableStateOf(false)
+        var opened = 0
+        val scene = ImageComposeScene(390, 240, Density(1f)) {
+            TripventoryTheme {
+                CompositionLocalProvider(LocalUiStrings provides UiStrings(tag)) {
+                    MappaEntry(enabled.value) { opened++ }
+                }
+            }
+        }
+        try {
+            var clock = 0L
+            fun frame() { scene.render(clock).close(); clock += 50_000_000L }
+            fun entry() = scene.semanticsOwners.flatMap { it.unmergedRootSemanticsNode.subtree().toList() }
+                .single { it.config.getOrNull(SemanticsProperties.TestTag) == "overview-mappa" }
+            fun tap() {
+                val center = entry().boundsInRoot.center
+                scene.sendPointerEvent(PointerEventType.Press, center, type = PointerType.Touch)
+                scene.sendPointerEvent(PointerEventType.Release, center, type = PointerType.Touch)
+                frame(); frame()
+            }
+            frame()
+            val disabledId = entry().id
+            assertNotNull(entry().config.getOrNull(SemanticsProperties.Disabled))
+            tap()
+            assertEquals(0, opened)
+            enabled.value = true
+            frame(); frame()
+            assertNotNull(entry().config.getOrNull(SemanticsActions.OnClick))
+            assertEquals(null, entry().config.getOrNull(SemanticsProperties.Disabled))
+            assertTrue(entry().id != disabledId, "A new enabled semantic node must replace the retired disabled control")
+            tap()
+            assertEquals(1, opened)
+            enabled.value = false
+            frame(); frame()
+            assertNotNull(entry().config.getOrNull(SemanticsProperties.Disabled))
+            tap()
+            assertEquals(1, opened)
+        } finally { scene.close() }
+    }
+
     /** A tall render alone does not establish that the real 200% phone controls can be reached or operated. */
     @Test
     @OptIn(ExperimentalComposeUiApi::class, InternalComposeUiApi::class)

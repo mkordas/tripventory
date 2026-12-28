@@ -136,20 +136,25 @@ internal fun MappaEntry(enabled: Boolean = true, open: () -> Unit) {
     val strings = LocalUiStrings.current
     val loading = strings.text(UiText.STATE_LOADING)
     val theme = MaterialTheme.colorScheme
-    Surface(onClick = { focus.clearFocus(force = true); open() }, enabled = enabled,
-        shape = MaterialTheme.shapes.large, color = theme.primary.copy(alpha = 0.10f), contentColor = theme.onSurface,
-        border = BorderStroke(1.dp, theme.primary.copy(alpha = 0.28f)),
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp).testTag("overview-mappa")
-            .then(if (enabled) Modifier else Modifier.semantics { stateDescription = loading })) {
-        Row(Modifier.heightIn(min = 64.dp).padding(horizontal = 12.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            MappaEmblem(Modifier.size(56.dp, 44.dp))
-            Column(Modifier.weight(1f)) {
-                Text(strings.text("mappa.open"), style = MaterialTheme.typography.titleSmall)
-                Text(strings.text("mappa.caption"), style = MaterialTheme.typography.bodySmall, color = theme.onSurfaceVariant)
+    // A disabled Compose Web Surface may retain its aria-disabled DOM state
+    // after the read settles. Recreate only this control when its admission
+    // changes; the same authoritative gate still controls the actual action.
+    key(enabled) {
+        Surface(onClick = { focus.clearFocus(force = true); open() }, enabled = enabled,
+            shape = MaterialTheme.shapes.large, color = theme.primary.copy(alpha = 0.10f), contentColor = theme.onSurface,
+            border = BorderStroke(1.dp, theme.primary.copy(alpha = 0.28f)),
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 10.dp).testTag("overview-mappa")
+                .then(if (enabled) Modifier else Modifier.semantics { stateDescription = loading })) {
+            Row(Modifier.heightIn(min = 64.dp).padding(horizontal = 12.dp, vertical = 8.dp),
+                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                MappaEmblem(Modifier.size(56.dp, 44.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(strings.text("mappa.open"), style = MaterialTheme.typography.titleSmall)
+                    Text(strings.text("mappa.caption"), style = MaterialTheme.typography.bodySmall, color = theme.onSurfaceVariant)
+                }
+                if (enabled) Icon(Icons.AutoMirrored.Filled.ArrowForward, null, Modifier.size(20.dp), tint = theme.primary)
+                else CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
             }
-            if (enabled) Icon(Icons.AutoMirrored.Filled.ArrowForward, null, Modifier.size(20.dp), tint = theme.primary)
-            else CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
         }
     }
 }

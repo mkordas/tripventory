@@ -63,8 +63,9 @@ class MappaMundiWebE2ETest : WebE2ESupport() {
         page.navigate("$webBaseUrl/#/overview")
         val entry = visible("overview-mappa", 96.0)
         page.waitForCondition { entry.isEnabled() }
+        assertThat(entry).isEnabled()
         captureEvidence("mappa-entry-phone")
-        entry.tapComposeInMainList(browserBottomInset = 96.0)
+        entry.tapComposeInMainList(browserBottomInset = 96.0, minimumStableMillis = 350L)
         ready()
         visible("mappa-canvas", 96.0)
         captureEvidence("mappa-visits-phone", stable = true)
@@ -96,7 +97,7 @@ class MappaMundiWebE2ETest : WebE2ESupport() {
     @Tag("native-cdp-input")
     fun `wide lifetime atlas changes measure hides dots and pans at display cadence`() = withFailureArtifact {
         seedAtlas()
-        page.addInitScript("window.__tvMappaMovingDraws = { samples: [], frames: [], moves: [], capturing: false };")
+        page.addInitScript("window.__tvMappaMovingDraws = { samples: [], stages: [], frames: [], moves: [], capturing: false };")
         fun isAtlasRead(url: String, method: String) =
             method == "GET" && URI.create(url).path == "/api/v1/dashboard/overview-stats"
         val reads = mutableListOf<String>()
@@ -204,6 +205,7 @@ class MappaMundiWebE2ETest : WebE2ESupport() {
             page.evaluate("""() => {
                 const s = window.__tvMappaMovingDraws;
                 s.samples.length = 0;
+                s.stages.length = 0;
                 s.frames.length = 0;
                 s.moves.length = 0;
                 s.capturing = true;
@@ -222,7 +224,7 @@ class MappaMundiWebE2ETest : WebE2ESupport() {
                 frames()
                 driverTimes += nativeMouse.drag(x, y, steps = 120, frequencyHz = 120, deltaX = 120.0, deltaY = 60.0)
                 frames()
-                page.evaluate("() => ({ samples: window.__tvMappaMovingDraws.samples.slice(), frames: window.__tvMappaMovingDraws.frames.slice(), moves: window.__tvMappaMovingDraws.moves.slice() })") as Map<*, *>
+                page.evaluate("() => ({ samples: window.__tvMappaMovingDraws.samples.slice(), stages: window.__tvMappaMovingDraws.stages.slice(), frames: window.__tvMappaMovingDraws.frames.slice(), moves: window.__tvMappaMovingDraws.moves.slice() })") as Map<*, *>
             } finally {
                 page.evaluate("""() => {
                     const s = window.__tvMappaMovingDraws;
@@ -236,6 +238,18 @@ class MappaMundiWebE2ETest : WebE2ESupport() {
         }
         fun numbers(key: String) = (evidence[key] as List<*>).map { (it as Number).toDouble() }
         val raw = numbers("samples")
+        // Diagnostic only: this is synchronous CPU submission, not display cadence or GPU completion.
+        val stages = (evidence["stages"] as? List<*>)?.mapNotNull { item ->
+            (item as? List<*>)?.mapNotNull { (it as? Number)?.toDouble() }?.takeIf { it.size == 5 && it.all { value -> value.isFinite() } }
+        }.orEmpty()
+        if (stages.size == raw.size && stages.isNotEmpty()) {
+            fun durations(index: Int): String {
+                val sorted = stages.map { it[index] }.sorted()
+                return "median=${sorted[sorted.size / 2]}ms, p95=${sorted[((sorted.size * 0.95).toInt()).coerceAtMost(sorted.lastIndex)]}ms"
+            }
+            println("Mappa synchronous draw stages: n=${stages.size}, geometry draws=${stages.count { it[4] > 0 }}, " +
+                "poses ${durations(0)}, geometry ${durations(1)}, floating labels ${durations(2)}, total CPU ${durations(3)}")
+        }
         val displayFrames = numbers("frames")
         val pointerMoves = numbers("moves")
         fun intervals(times: List<Double>) = times.zipWithNext { a, b -> b - a }.sorted()

@@ -30,7 +30,16 @@ class LogbookWebE2ETest : WebE2ESupport() {
         seedHistory()
         page.navigate(webBaseUrl)
         page.locator("#navigation-road_trips").tapCompose(bottomInset = 0.0)
-        page.locator("#open-logbook").tapComposeInMainList(browserBottomInset = 156.0)
+        // The real receipt/banner transition can move this header after the
+        // semantic node is attached. Require the actual painted button to
+        // remain framed for 700ms, then send exactly one physical touch.
+        val logbook = page.locator("#open-logbook")
+        logbook.scrollComposeInMainList(browserBottomInset = 156.0, minimumStableMillis = 350L)
+        val hit = logbook.requireStablePaintedBounds(browserBottomInset = 156.0,
+            minimumTargetHeight = 47.0, minimumStableMillis = 700L)
+        assertTrue(logbook.isEnabled())
+        page.touchscreen().tap(hit.x + hit.width / 2.0, hit.y + hit.height / 2.0)
+        page.waitForCondition { page.url().endsWith("#/trips?view=logbook") }
         val rows = page.locator("[id='logbook-entry']")
         assertThat(rows).hasCount(2)
         page.locator("#logbook-wrap-toggle").tapComposeInMainList()
