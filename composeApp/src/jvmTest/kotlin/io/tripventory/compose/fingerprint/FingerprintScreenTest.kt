@@ -137,8 +137,6 @@ class FingerprintScreenTest {
         assertEquals("41 countries · 6 continents", texts("travel-fingerprint-summary"))
         assertEquals("Travel Fingerprint. 41 countries, 6 continents.", spoken("travel-fingerprint-artwork"))
         assertNull(find("travel-fingerprint-news"), "the first sight of a history is quiet")
-        click("travel-fingerprint-mode-sculpture"); settle()
-        assertEquals(FingerprintMode.SCULPTURE, host.mode)
         click("travel-fingerprint-open")
         assertEquals(listOf<AppRoute>(AppRoute.TravelFingerprint), routes)
     }
@@ -184,7 +182,25 @@ class FingerprintScreenTest {
     }
 
     @Test
-    fun theFullViewExplainsARingAndLeadsToTheCountry() = panel(390, 844, history(41, undated = 2), full = true) {
+    fun anImportOfOldFlightsIsCountedAlongAndEndsWithEverybody() {
+        val all = history(41)
+        val news = all.countries.filterIndexed { i, _ -> i % 4 == 2 }
+        panel(390, 860, all, before = all.copy(countries = all.countries - news.toSet())) {
+            until("travel-fingerprint-skip")
+            assertEquals(news.map { it.geoEntityId }, host.latest?.countryIds)
+            val seen = linkedSetOf<Int>()
+            var i = 0
+            while (host.view.performance != null && i++ < 600) { host.view.pose.arrival?.landed?.let(seen::add); frames(1) }
+            assertTrue(seen.size > 5 && seen.last() == news.size, "$seen")
+            settle()
+            assertEquals(41f, host.view.count)
+            assertNull(host.view.pose.arrival)
+            until("travel-fingerprint-replay-news")
+        }
+    }
+
+    @Test
+    fun theFullViewExplainsACountryAndLeadsToTheCountry() = panel(390, 844, history(41, undated = 2), full = true) {
         until("travel-fingerprint-canvas"); settle(); save("full-phone")
         click("travel-fingerprint-list-open"); save("full-phone-list")
         assertTrue("2" in texts("travel-fingerprint-list"))
@@ -245,7 +261,7 @@ class FingerprintScreenTest {
     fun largeTextSmallAndWideWindowsKeepTheirControls() {
         panel(360, 740, full = true, scale = 2f, locale = "de") { until("travel-fingerprint-play"); settle(); save("full-large-text"); assertTrue(until("travel-fingerprint-canvas").size.height > 180) }
         panel(844, 390, full = true) { until("travel-fingerprint-play"); settle(); save("full-landscape") }
-        panel(1280, 800, history(133), full = true, pixels = 2f) { until("travel-fingerprint-play"); settle(); save("full-desktop"); click("travel-fingerprint-mode-sculpture"); settle(); save("full-desktop-sculpture") }
+        panel(1280, 800, history(133), full = true, pixels = 2f) { until("travel-fingerprint-play"); settle(); save("full-desktop"); click("travel-fingerprint-turn"); frames(150); click("travel-fingerprint-turn"); save("full-desktop-side") }
         panel(360, 760, scale = 2f, locale = "pl") { until("travel-fingerprint-open"); settle(); save("overview-large-text") }
     }
 }

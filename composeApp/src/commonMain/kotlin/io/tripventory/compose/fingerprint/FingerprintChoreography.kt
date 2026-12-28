@@ -6,43 +6,11 @@ import kotlin.math.min
 
 private const val TURN = (2 * PI).toFloat()
 
-/**
- * New countries join the piece. The true outline is drawn in front of it, the camera tilts, the outline sinks into its
- * ring, contact sends a light wave through the older rings, and the camera returns to where it was.
- */
-internal object FingerprintCelebration {
-    const val SECONDS = 4.6f
-    /** The moment the outline touches the piece: haptics and the ripple belong here. */
-    const val CONTACT = 3.0f
-
-    fun pose(seconds: Float, first: Int, total: Int, home: FingerprintPose): FingerprintPose {
-        val t = seconds.coerceIn(0f, SECONDS)
-        val away = phase(t, 0.9f, 2.2f) * (1f - phase(t, 3.15f, SECONDS))
-        val settle = phase(t, 1.9f, CONTACT)
-        // The old piece fits the frame until the new ring needs the room.
-        val count = mix(max(first, 1).toFloat(), total.toFloat(), settle)
-        return home.copy(
-            count = count,
-            tilt = mix(home.tilt, if (home.tilt < 0.5f) 0.82f else 0.62f, away),
-            yaw = home.yaw + 0.3f * away,
-            zoom = home.zoom,
-            focus = -1, focusAmount = 0f,
-            arrival = FingerprintArrival(
-                first = first,
-                trace = phase(t, 0.15f, 1.5f),
-                front = 1f - settle,
-                glow = 0.9f * (1f - phase(t, 1.4f, 1.8f)),
-                ripple = if (t < CONTACT) -1f else (t - CONTACT) / (SECONDS - CONTACT),
-            ),
-        )
-    }
-}
-
 /** Where playback stands between the first and the newest country. */
 internal class FingerprintClock(private val moments: FloatArray, val seconds: Float) {
     val size: Int get() = moments.size
 
-    /** Revealed layers at [progress] from 0 to 1; the fraction belongs to the ring being drawn. */
+    /** Revealed layers at [progress] from 0 to 1; the fraction belongs to the one being drawn. */
     fun count(progress: Float): Float {
         if (moments.isEmpty()) return 0f
         val p = progress.coerceIn(0f, 1f)
@@ -58,7 +26,7 @@ internal class FingerprintClock(private val moments: FloatArray, val seconds: Fl
     fun progress(count: Int): Float = if (moments.isEmpty() || count <= 0) 0f else moments[min(count, moments.size) - 1]
 
     companion object {
-        /** Longest share of the playback in which one ring is drawn. */
+        /** Longest share of the playback in which one outline is drawn. */
         private const val DRAW = 0.05f
 
         private fun length(size: Int): Float = (3f + size * 0.12f).coerceIn(4f, 18f)
@@ -67,7 +35,7 @@ internal class FingerprintClock(private val moments: FloatArray, val seconds: Fl
         fun even(size: Int) = FingerprintClock(FloatArray(size) { (it + 1f) / size }, length(size))
 
         /**
-         * Quiet years pass without a new ring and busy months come in a rush. [days] are the earliest recorded days in
+         * Quiet years pass without a new country and busy months come in a rush. [days] are the earliest recorded days in
          * order; undated countries stand at the start, before the calendar begins.
          */
         fun calendar(days: List<Int?>): FingerprintClock {
@@ -93,7 +61,7 @@ internal class FingerprintClock(private val moments: FloatArray, val seconds: Fl
 
 /**
  * The vertical film. It starts on the first country, grows the piece while the camera sinks to its side, walks around it,
- * rises to the fingerprint, shows the title and dives through the rings back to the first country, which is also its
+ * rises above it, shows the title and dives back to the first country, which is also its
  * first frame: played in a loop it has no cut.
  */
 internal class FingerprintReel(private val total: Int) {
@@ -119,7 +87,7 @@ internal class FingerprintReel(private val total: Int) {
         val yaw = TURN * ease(((t - open) / (risen - open)).coerceIn(0f, 1f))
         return FingerprintPose(
             count = count.coerceIn(min(1f, total.toFloat()), total.toFloat()),
-            tilt = FingerprintMode.SCULPTURE.tilt * side,
+            tilt = FingerprintPose.SIDE * side,
             yaw = yaw,
             zoom = 1f + 0.06f * side,
             sheen = if (t < open + 0.6f) t / (open + 0.6f) else -1f,

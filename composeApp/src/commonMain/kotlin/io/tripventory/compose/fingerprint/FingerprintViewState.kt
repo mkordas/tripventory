@@ -39,14 +39,12 @@ internal class Glide(value: Float, private val pace: Float) {
  * [isMoving], so a still picture costs nothing.
  */
 @Stable
-internal class FingerprintViewState(mode: FingerprintMode, count: Int) {
+internal class FingerprintViewState(count: Int) {
     var total by mutableIntStateOf(count)
-        private set
-    var mode by mutableStateOf(mode)
         private set
     var focus by mutableIntStateOf(-1)
         private set
-    var pose by mutableStateOf(FingerprintPose.of(mode, count))
+    var pose by mutableStateOf(FingerprintPose.whole(count))
         private set
     var isMoving by mutableStateOf(false)
         private set
@@ -61,13 +59,12 @@ internal class FingerprintViewState(mode: FingerprintMode, count: Int) {
         private set
     private var clock = FingerprintClock.even(count)
 
-    private val tilt = Glide(mode.tilt, PACE)
-    private val yaw = Glide(mode.yaw, PACE)
+    private val tilt = Glide(0f, PACE)
+    private val yaw = Glide(0f, PACE)
     private val zoom = Glide(1f, 7f)
     private val panX = Glide(0f, 7f)
     private val panY = Glide(0f, 7f)
     private val held = Glide(0f, 5.5f)
-    private val pile = Glide(mode.pile, PACE)
     private var spin = 0f
     private var shownFocus = -1
     private var touching = false
@@ -79,21 +76,18 @@ internal class FingerprintViewState(mode: FingerprintMode, count: Int) {
 
     val count: Float get() = pose.count
 
-    fun show(mode: FingerprintMode) {
-        this.mode = mode
+    /** Back to the view from above, north up. */
+    fun reset() {
         spin = 0f
         turning = false
-        tilt.target = mode.tilt
-        pile.target = mode.pile
-        yaw.target = FingerprintPose.nearest(yaw.value, mode.yaw)
+        tilt.target = 0f
+        yaw.target = FingerprintPose.nearest(yaw.value, 0f)
         zoom.target = 1f; panX.target = 0f; panY.target = 0f
         wake()
     }
 
-    fun reset() = show(mode)
-
     fun setClock(clock: FingerprintClock, total: Int) {
-        // The same number of rings stays in view when only the pace of time changes.
+        // The same number of countries stays in view when only the pace of time changes.
         val shown = this.clock.count(progress).toInt()
         val atEnd = progress >= 1f || this.total == 0
         this.clock = clock
@@ -128,7 +122,16 @@ internal class FingerprintViewState(mode: FingerprintMode, count: Int) {
         wake()
     }
 
-    fun toggleTurning() { turning = !turning; spin = 0f; wake() }
+    /** Turning shows most from the side, so a piece seen from above leans over first. */
+    fun toggleTurning() {
+        turning = !turning
+        spin = 0f
+        if (turning && tilt.target < FLAT) lean()
+        wake()
+    }
+
+    /** The stack from the side, every country on its own storey. */
+    fun lean() { tilt.target = FingerprintPose.SIDE; wake() }
 
     fun perform(performance: FingerprintPerformance) {
         focusOn(-1)
@@ -164,10 +167,8 @@ internal class FingerprintViewState(mode: FingerprintMode, count: Int) {
     fun release(velocityX: Float, radius: Float) {
         if (zoom.value <= 1.35f) {
             spin = if (reducedMotion) 0f else (-velocityX / radius * 1.15f).coerceIn(-7f, 7f)
-            // The hand decided between the two views; the selector follows it.
-            val flat = tilt.value < FLAT
-            follow(flat)
-            tilt.target = if (flat) 0f else tilt.value.coerceAtLeast(0.7f)
+            // A slight lean falls back, a clear one stays.
+            tilt.target = if (tilt.value < FLAT) 0f else tilt.value.coerceAtLeast(0.7f)
         }
         touching = false
         wake()
@@ -187,23 +188,17 @@ internal class FingerprintViewState(mode: FingerprintMode, count: Int) {
     fun nudge(turn: Float, lean: Float) {
         yaw.target += turn
         tilt.target = (tilt.target + lean).coerceIn(0f, FingerprintPose.MAX_TILT)
-        follow(tilt.target < FLAT)
         wake()
-    }
-
-    /** Tilting the rings leads from one view to the other; the pile of outlines stays itself from every side. */
-    private fun follow(flat: Boolean) {
-        if (mode != FingerprintMode.OUTLINES) mode = if (flat) FingerprintMode.FINGERPRINT else FingerprintMode.SCULPTURE
     }
 
     private fun wake() { isMoving = true }
 
-    /** Advances everything by [dt] seconds. Returns true in the one frame in which a new ring touches the piece. */
+    /** Advances everything by [dt] seconds. Returns true in the one frame in which the newcomers have reached their places. */
     fun step(dt: Float): Boolean {
         val time = dt.coerceIn(0f, 0.1f)
         var contact = false
         if (reducedMotion) {
-            listOf(tilt, yaw, zoom, panX, panY, held, pile).forEach { it.snap(it.target) }
+            listOf(tilt, yaw, zoom, panX, panY, held).forEach { it.snap(it.target) }
             spin = 0f; turning = false; performance = null
             if (playing) { playing = false; progress = 1f }
         } else {
@@ -214,7 +209,7 @@ internal class FingerprintViewState(mode: FingerprintMode, count: Int) {
             }
             tilt.step(time)
             if (spin == 0f) yaw.step(time)
-            zoom.step(time); panX.step(time); panY.step(time); held.step(time); pile.step(time)
+            zoom.step(time); panX.step(time); panY.step(time); held.step(time)
             if (playing) {
                 progress = (progress + time / clock.seconds).coerceAtMost(1f)
                 if (progress >= 1f) playing = false
@@ -230,11 +225,11 @@ internal class FingerprintViewState(mode: FingerprintMode, count: Int) {
         val home = FingerprintPose(
             count = if (progress >= 1f) total.toFloat() else clock.count(progress),
             tilt = tilt.value, yaw = yaw.value, zoom = zoom.value, panX = panX.value, panY = panY.value,
-            focus = shownFocus, focusAmount = held.value, pile = pile.value.coerceIn(0f, 1f),
+            focus = shownFocus, focusAmount = held.value,
         )
         pose = performance?.pose(performed, home) ?: home
         isMoving = touching || playing || turning || spin != 0f || performance != null ||
-            !(tilt.settled && yaw.settled && zoom.settled && panX.settled && panY.settled && held.settled && pile.settled)
+            !(tilt.settled && yaw.settled && zoom.settled && panX.settled && panY.settled && held.settled)
         if (!isMoving) normaliseYaw()
         return contact
     }
@@ -245,31 +240,24 @@ internal class FingerprintViewState(mode: FingerprintMode, count: Int) {
     }
 
     /** Pose of the settled piece, for stills. */
-    fun restingPose(): FingerprintPose = FingerprintPose.of(mode, total)
+    fun restingPose(): FingerprintPose = FingerprintPose.whole(total)
 
     private companion object {
         const val PACE = 4.6f
         /** Less tilt than this is the view from above. */
-        val FLAT = FingerprintMode.SCULPTURE.tilt * 0.45f
+        val FLAT = FingerprintPose.SIDE * 0.4f
     }
 }
 
-/** What a reveal shows; [first] is the earliest ring that changes. */
-internal class FingerprintPerformance(val news: FingerprintNews, val first: Int, private val total: Int) {
-    /** A handful of new outer rings arrive as outlines. Otherwise the piece grows again from the first ring that changed. */
-    private val arrives = total - first == news.countryIds.size && news.countryIds.size <= MOST_ARRIVALS
-    val seconds: Float = if (arrives) FingerprintCelebration.SECONDS else 3.4f
-    val contact: Float = if (arrives) FingerprintCelebration.CONTACT else 2.9f
+/** A reveal of new countries, however many and wherever in the order they belong. */
+internal class FingerprintPerformance(private val join: FingerprintJoin) {
+    val seconds: Float get() = join.seconds
+    val contact: Float get() = join.contact
+    /** Number of countries that the piece had before. */
+    val earlier: Int get() = join.before
 
-    /** The piece without its new outer rings, for the time before the reveal; null when older rings change too. */
-    fun before(home: FingerprintPose): FingerprintPose? = if (arrives) pose(0f, home) else null
+    /** The piece without its newcomers, for the time before the reveal. */
+    fun before(home: FingerprintPose): FingerprintPose = pose(0f, home)
 
-    fun pose(at: Float, home: FingerprintPose): FingerprintPose =
-        if (arrives) FingerprintCelebration.pose(at, first, total, home)
-        else home.copy(
-            count = mix(first.coerceAtLeast(1).toFloat(), total.toFloat(), phase(at, 0.3f, contact)),
-            focusAmount = 0f, sheen = if (at > contact) (at - contact) / (seconds - contact) else -1f,
-        )
-
-    private companion object { const val MOST_ARRIVALS = 5 }
+    fun pose(at: Float, home: FingerprintPose): FingerprintPose = FingerprintArrival.pose(join, at, home)
 }

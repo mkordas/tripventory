@@ -34,10 +34,7 @@ internal enum class FingerprintFormat(val id: String, val width: Int, val height
 }
 
 internal enum class FingerprintDesign(val id: String, val labelKey: String) {
-    FINGERPRINT("fingerprint", UiTextFingerprint.MODE_FINGERPRINT),
-    SCULPTURE("sculpture", UiTextFingerprint.MODE_SCULPTURE),
-    OUTLINES("outlines", UiTextFingerprint.MODE_OUTLINES),
-    BOTH("both", UiTextFingerprint.SHARE_BOTH),
+    OUTLINES("outlines", UiTextFingerprint.SHARE_OUTLINES),
     EVOLUTION("evolution", UiTextFingerprint.SHARE_EVOLUTION),
     NEWEST("newest", UiTextFingerprint.SHARE_NEWEST),
     YEAR("year", UiTextFingerprint.SHARE_YEAR),
@@ -45,7 +42,7 @@ internal enum class FingerprintDesign(val id: String, val labelKey: String) {
 }
 
 internal data class FingerprintPosterSpec(
-    val design: FingerprintDesign = FingerprintDesign.FINGERPRINT,
+    val design: FingerprintDesign = FingerprintDesign.OUTLINES,
     val format: FingerprintFormat = FingerprintFormat.STORY,
     val material: FingerprintMaterial = FingerprintMaterial.CHAMPAGNE,
     val text: Boolean = true,
@@ -84,22 +81,13 @@ internal class FingerprintPoster(
         }
         fun art(pose: FingerprintPose, box: Rect, fill: Float = FINGERPRINT_FILL) = drawIntoCanvas {
             renderer.draw(it, pose, FingerprintViewport(box.center.x, box.center.y, min(box.width, box.height) * fill, unit * 2.4f),
-                material, quality = 0.3f, solid = !spec.transparent)
+                material, quality = 0.3f)
         }
         val total = layout.size
         var title = words.title
         var line = words.summary
         when (spec.design) {
-            FingerprintDesign.FINGERPRINT -> art(FingerprintPose.of(FingerprintMode.FINGERPRINT, total), area)
-            FingerprintDesign.SCULPTURE -> art(FingerprintPose.of(FingerprintMode.SCULPTURE, total), area)
-            FingerprintDesign.OUTLINES -> art(FingerprintPose.of(FingerprintMode.OUTLINES, total), area)
-            FingerprintDesign.BOTH -> {
-                val wide = area.width > area.height * 0.9f
-                val boxes = if (wide) listOf(Rect(area.left, area.top, area.center.x, area.bottom), Rect(area.center.x, area.top, area.right, area.bottom))
-                else listOf(Rect(area.left, area.top, area.right, area.center.y), Rect(area.left, area.center.y, area.right, area.bottom))
-                art(FingerprintPose.of(FingerprintMode.FINGERPRINT, total), boxes[0])
-                art(FingerprintPose.of(FingerprintMode.SCULPTURE, total), boxes[1])
-            }
+            FingerprintDesign.OUTLINES -> art(FingerprintPose.whole(total), area)
             FingerprintDesign.EVOLUTION -> {
                 val gap = 24f * unit
                 val labels = if (spec.text) 52f * unit else 0f
@@ -108,7 +96,7 @@ internal class FingerprintPoster(
                 val top = area.center.y - cell - labels - gap / 2
                 fingerprintStages(total).forEachIndexed { i, count ->
                     val box = Rect(Offset(left + (i % 2) * (cell + gap), top + (i / 2) * (cell + labels + gap)), Size(cell, cell))
-                    art(FingerprintPose.of(FingerprintMode.FINGERPRINT, count), box)
+                    art(FingerprintPose.whole(count), box)
                     if (spec.text) label(words.integer(count), box.center.x, box.bottom + 4 * unit, cell, 30f * unit, muted(material), FontWeight.Medium)
                 }
             }
@@ -122,11 +110,11 @@ internal class FingerprintPoster(
                 val at = piece.years.indexOfFirst { it.first == spec.year }.takeIf { it >= 0 } ?: piece.years.lastIndex
                 val (year, count) = piece.years[at]
                 val before = if (at > 0) piece.years[at - 1].second else piece.undated
-                art(FingerprintPose.of(FingerprintMode.FINGERPRINT, count), area)
+                art(FingerprintPose.whole(count), area)
                 title = words.added(year, count - before)
                 line = words.fingerprintSummary(count, piece.source.countries.take(count).mapNotNull { it.continent }.distinct().size)
             }
-            FingerprintDesign.EMBLEM -> art(FingerprintPose.of(FingerprintMode.FINGERPRINT, total), area, 0.3f)
+            FingerprintDesign.EMBLEM -> art(FingerprintPose.whole(total), area, 0.3f)
         }
         if (spec.text && spec.format != FingerprintFormat.WALLPAPER) caption(title, line, unit, material, 1f)
     }
@@ -207,68 +195,29 @@ internal class FingerprintWords(private val strings: UiStrings, countries: Int, 
     fun added(year: Int, count: Int) = strings.text(UiTextFingerprint.SHARE_YEAR_ADDED, year, strings.fingerprintCountries(count))
 }
 
-/** The fingerprint as line art: one path for each country, in order of discovery, for engraving and print. */
+/** The stack as line art: one path without a fill for each country, in order of discovery, for engraving and print. */
 internal object FingerprintVector {
     fun svg(layout: FingerprintLayout, title: String, material: FingerprintMaterial): String = buildString {
-        val frame = layout.frame(layout.size.toFloat())
-        val half = 1000f
-        val scale = half * 0.95f / frame.extent
-        fun x(v: Int, layer: FingerprintLayer) = half + (blend(layout.art[2 * v], layout.shape[2 * v], layer, frame) - frame.centreX) * scale
-        fun y(v: Int, layer: FingerprintLayer) = half + (blend(layout.art[2 * v + 1], layout.shape[2 * v + 1], layer, frame) - frame.centreY) * scale
-        val stroke = (half * 2 / (layout.size + 3) * 0.24f).coerceIn(1.2f, 9f)
-        val colour = material.rgb(if (material.gloss > 0f) 0.62f else 1f).toString(16).padStart(6, '0')
-        append("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 2000 2000\"><title>").append(escape(title)).append("</title>")
-        append("<g fill=\"none\" stroke=\"#").append(colour).append("\" stroke-width=\"").append(short(stroke))
-            .append("\" stroke-linejoin=\"round\" stroke-linecap=\"round\">")
-        layout.layers.forEachIndexed { index, layer ->
-            append("<path id=\"country-").append(index + 1).append("\" d=\"")
-            val open = frame.openness > 0.5f
-            for (contour in layer.contours) {
-                if (!contour.inArtwork && !open) continue
-                val hiddenBit = if (open) 2 else 1
-                fun shown(v: Int) = layout.hidden[v].toInt() and hiddenBit == 0
-                var pen = false
-                var closed = true
-                for (v in contour.first until contour.last) {
-                    if (!shown(v)) { pen = false; closed = false; continue }
-                    append(if (pen) 'L' else 'M').append(short(x(v, layer))).append(' ').append(short(y(v, layer)))
-                    pen = true
-                }
-                if (closed) append('Z')
-                else if (pen && shown(contour.first)) append('L').append(short(x(contour.first, layer))).append(' ').append(short(y(contour.first, layer)))
-            }
-            append("\"/>")
-        }
-        append("</g></svg>")
-    }
-
-    /** The pile of unchanged outlines: one path without a fill for each country. */
-    fun outlines(layout: FingerprintLayout, title: String, material: FingerprintMaterial): String = buildString {
-        val pile = FingerprintPile(layout)
-        val extent = pile.extent(layout.size.toFloat())
+        val extent = layout.extent(layout.size.toFloat())
         append("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 2000 2000\"><title>").append(escape(title)).append("</title>")
         append("<g fill=\"none\" stroke-linejoin=\"round\" stroke=\"#").append(material.rgb(if (material.gloss > 0f) 0.62f else 1f).toString(16).padStart(6, '0'))
             .append("\" stroke-width=\"").append(short((90f / (layout.size + 10)).coerceIn(1.2f, 6f))).append("\">")
         layout.layers.forEachIndexed { index, layer ->
-            val o = layer.outline
-            val scale = pile.scale(index, extent) * 950f
+            val scale = FingerprintLayout.size(index.toFloat()) / extent * 950f
             append("<path id=\"country-").append(index + 1).append("\" d=\"")
-            o.rings.forEachIndexed { which, r ->
+            for (contour in layer.contours) {
                 var pen = false
-                for (k in 0..r.size / 2) {
-                    val v = k % (r.size / 2)
-                    append(if (pen) 'L' else 'M').append(short(1000f + (r[2 * v] - o.middleX) * scale)).append(' ').append(short(1000f + (r[2 * v + 1] - o.middleY) * scale))
+                for (k in 0..contour.size) {
+                    val v = contour.first + k % contour.size
+                    append(if (pen) 'L' else 'M').append(short(1000f + layout.shape[2 * v] * scale)).append(' ').append(short(1000f + layout.shape[2 * v + 1] * scale))
                     // An edge that only the map makes is not a coast.
-                    pen = !o.seams[which][v]
+                    pen = !layout.seam[v]
                 }
             }
             append("\"/>")
         }
         append("</g></svg>")
     }
-
-    private fun blend(art: Float, shape: Float, layer: FingerprintLayer, frame: FingerprintFrame) =
-        art + (shape * layer.radius * FingerprintLayout.OPEN_SCALE - art) * frame.openness
 
     private fun short(value: Float): String {
         val tenths = kotlin.math.round(value * 10).toInt()

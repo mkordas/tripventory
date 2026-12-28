@@ -10,6 +10,7 @@ import androidx.compose.foundation.gestures.calculatePan
 import androidx.compose.foundation.gestures.calculateZoom
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -29,6 +30,7 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Canvas as GraphicsCanvas
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -65,7 +67,7 @@ import kotlin.coroutines.coroutineContext
 import kotlin.math.abs
 import kotlin.math.min
 
-/** Share of the shorter side that the radius takes; the rest is air, and room for a tilted rim. */
+/** Share of the shorter side that the radius takes; the rest is air, and room for a tilted stack. */
 internal const val FINGERPRINT_FILL = 0.455f
 
 internal fun fingerprintViewport(size: Size, density: Float) =
@@ -108,12 +110,14 @@ internal fun FingerprintPreview(layout: FingerprintLayout, state: FingerprintVie
     var size by remember { mutableStateOf(IntSize.Zero) }
     val renderer = remember(layout) { FingerprintRenderer(layout) }
     val resting = !state.isMoving
+    // Light adds up differently on nothing than on the page, so the still has the page behind it, like the live picture.
+    val page = MaterialTheme.colorScheme.background
     // Unseen news stay out of the picture until their reveal begins.
-    fun shown() = waiting?.takeIf { resting }?.before(state.pose) ?: state.pose
-    val still by produceState<Pair<FingerprintPose, ImageBitmap>?>(null, layout, size, resting, density, waiting) {
+    fun shown() = if (waiting != null && resting) waiting.before(state.pose) else state.pose
+    val still by produceState<Pair<FingerprintPose, ImageBitmap>?>(null, layout, size, resting, density, waiting, page) {
         if (!resting || size.width < 2 || size.height < 2) return@produceState
         val pose = shown()
-        value = pose to withContext(Dispatchers.Default) { fingerprintStill(layout, pose, size, density) }
+        value = pose to withContext(Dispatchers.Default) { fingerprintStill(layout, pose, size, density, page) }
     }
     Box(modifier.onSizeChanged { size = it }) {
         val image = still?.takeIf { resting && it.first == shown() && it.second.width == size.width && it.second.height == size.height }?.second
@@ -125,16 +129,18 @@ internal fun FingerprintPreview(layout: FingerprintLayout, state: FingerprintVie
     }
 }
 
-internal fun fingerprintStill(layout: FingerprintLayout, pose: FingerprintPose, size: IntSize, density: Float): ImageBitmap {
+internal fun fingerprintStill(layout: FingerprintLayout, pose: FingerprintPose, size: IntSize, density: Float, page: Color = Color.Transparent): ImageBitmap {
     val image = ImageBitmap(size.width, size.height)
-    FingerprintRenderer(layout).draw(GraphicsCanvas(image), pose, fingerprintViewport(Size(size.width.toFloat(), size.height.toFloat()), density))
+    val canvas = GraphicsCanvas(image)
+    if (page.alpha > 0f) canvas.drawRect(0f, 0f, size.width.toFloat(), size.height.toFloat(), Paint().apply { color = page })
+    FingerprintRenderer(layout).draw(canvas, pose, fingerprintViewport(Size(size.width.toFloat(), size.height.toFloat()), density))
     return image
 }
 
 internal fun DrawScope.drawFingerprint(renderer: FingerprintRenderer, pose: FingerprintPose, view: FingerprintViewport, quality: Float, pick: Boolean = false) =
     drawIntoCanvas { renderer.draw(it, pose, view, quality = quality, pick = pick) }
 
-/** The piece in the hand: drag, flick, pinch, wheel, double tap, tap on a ring, and the same from a keyboard. */
+/** The piece in the hand: drag, flick, pinch, wheel, double tap, tap on a line, and the same from a keyboard. */
 @Composable
 internal fun FingerprintCanvas(
     layout: FingerprintLayout,
