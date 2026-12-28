@@ -381,7 +381,13 @@ class UnescoWebE2ETest : WebE2ESupport() {
     fun `rejected collection cursor recovers without trapping pagination`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/explore/collections")
         val parks = page.locator("#collection-select-WORLD_NATIONAL_PARKS")
-        parks.clickComposeInMainList()
+        val initialPage = page.waitForResponse(
+            { it.request().method() == "GET" && it.url().contains("/api/v1/collections/") &&
+                it.url().contains("/members?") && !it.url().contains("cursor=") },
+            { parks.clickComposeInMainList(minimumStableMillis = 350L) },
+        )
+        assertTrue(initialPage.ok(), "The first page of National Parks must load")
+        assertThat(page.locator("#collection-picker")).containsText("National Parks")
         parks.waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
         val rows = page.locator("[id^=collection-member-row-]")
         assertThat(rows).hasCount(30)
@@ -733,7 +739,9 @@ class UnescoWebE2ETest : WebE2ESupport() {
         page.navigate("$webBaseUrl/#/explore/map")
         page.locator("#explore-place-list [id^='explore-result-']").first().waitFor()
         val filters = page.locator("#explore-filter-toggle")
-        filters.clickComposeInMainList()
+        // The desktop toolbar starts above the map. Wait for the whole button
+        // to settle in the browser without scrolling the newly mounted results.
+        filters.clickCompose(requireWholeBounds = true, minimumStableMillis = 350L)
         page.locator("#explore-facet-country").clickComposeInMainList()
         page.fillCompose("Find an option", "France", testTagOverride = "explore-facet-search")
         page.locator("#explore-filter-country-FRA").clickComposeInMainList()

@@ -1131,6 +1131,9 @@ class FlightsWebE2ETest : WebE2ESupport() {
         assertThat(header).hasText("2024")
         assertThat(page.locator("#flight-detail-duration")).hasCount(0)
         assertThat(page.locator("#flight-detail-countdown")).hasCount(0)
+        // The route map mounts above Edit and can otherwise receive its click.
+        page.locator("#flight-detail-map").waitFor()
+        page.locator("#flight-map-label-CDG").waitFor()
         captureEvidence("flight-historical-year-phone")
         val edit = page.locator("#flight-detail-edit-historical")
         revealBelow(edit, frame = false)
