@@ -125,12 +125,16 @@ class OverviewAtlasZoomWebE2ETest : WebE2ESupport() {
         }
         check(summary.ok()) { "Expected the real populated dashboard before opening the atlas country card" }
         check(JsonParser.parseString(summary.text()).asJsonObject.get("totalFlights").asInt == 1)
-        page.locator("#overview-worldmark").waitFor()
+        // Worldmark is an independent private-history projection, not the atlas readiness signal.
         val atlas = page.locator("#country-map-canvas")
         val panel = page.locator("#atlas-country")
-        atlas.scrollComposeIntoView(bottomInset = 20.0)
-        val bounds = checkNotNull(atlas.boundingBox())
-        page.mouse().click(bounds.x + bounds.width * 0.365, bounds.y + bounds.height * 0.803)
+        atlas.scrollComposeIntoView(bottomInset = 20.0, minimumStableMillis = 350L)
+        val bounds = atlas.requireStablePaintedBounds(browserBottomInset = 20.0, verticalInset = 0.0,
+            minimumTargetHeight = 120.0, minimumColors = 24)
+        assertTrue(bounds.width >= 160.0, "The atlas must be visibly painted before a country hit")
+        // Interior point in the bundled FLK ring (-59.81694, -51.64175), projected by
+        // the Robinson table in WorldMapProjection. The old point was near the coast.
+        page.mouse().click(bounds.x + bounds.width * 0.3618587, bounds.y + bounds.height * 0.8026088)
         val link = panel.locator("#overview-country-open-profile")
         assertThat(link).containsText("Falkland")
         assertThat(panel.locator("#overview-country-population")).containsText("Population")
