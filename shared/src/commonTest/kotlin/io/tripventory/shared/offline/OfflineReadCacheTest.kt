@@ -980,7 +980,7 @@ class OfflineReadCacheTest {
         relevant.complete(false)
         assertEquals(LocalWriteResult.Failed("period-index"), failed.await())
         assertNull(cache.load(key, codec))
-        assertEquals(listOf(LocalWriteResult.Failed("period-index")), events)
+        assertEquals(listOf<LocalWriteResult>(LocalWriteResult.Failed("period-index")), events)
 
         storage.receipt = CompletableDeferred()
         storage.entered = CompletableDeferred()
