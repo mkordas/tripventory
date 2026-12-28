@@ -260,13 +260,10 @@ class StartupWebE2ETest : WebE2ESupport() {
                 (box[1] + box[3] / 2.0 - (top + bottom) / 2.0).coerceIn(-limit, limit)
             val gutter = if (step++ % 2 == 0) pane[0] + 12.0 else pane[0] + pane[2] - 12.0
             page.mouse().move(gutter, (top + bottom) / 2.0)
-            // The observed Compose wheel path operates in physical pixels: at
-            // DPR3 the list moved delta/3 CSS px. Scale the real wheel by the
-            // sampled DPR, including DPR2 after the GPU recovery. Unchanged
-            // physical tile framing, stable frames and absolute deadline.
-            val dpr = state.get("dpr").asDouble
-            check(dpr.isFinite() && dpr > 0.0)
-            page.mouse().wheel(0.0, delta * dpr.coerceIn(1.0, 3.0))
+            // Wheel input uses CSS pixels even on the initial 3x canvas. A DPR
+            // multiplier made the tile oscillate between y=801 and y=-164.
+            // Recompute the next bounded step from actual settled bounds.
+            page.mouse().wheel(0.0, delta)
             state = settle(state)
         }
         error("The actual flight-count tile never became fully visible: $lastBounds")
