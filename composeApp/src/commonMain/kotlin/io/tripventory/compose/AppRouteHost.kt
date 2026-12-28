@@ -198,7 +198,8 @@ internal fun AppRouteHost(
     val disconnected by OfflineMode.disconnected.collectAsState()
     val selectedDestination = route.destination()
     val unvisitedTimeline = rememberUnvisitedTimelineReader(readCache, activeTravelDataApi, accountNamespace,
-        selectedDestination == AppDestination.OVERVIEW && route != AppRoute.Trash && route !is AppRoute.TravelStory)
+        selectedDestination == AppDestination.OVERVIEW && route != AppRoute.Trash && route !is AppRoute.TravelStory,
+        googleAuthProvider, googleAccountState)
     val isSettings = route is AppRoute.Settings
     val uiStrings = strings
 
@@ -466,7 +467,7 @@ internal fun AppRouteHost(
                                     io.tripventory.compose.wrapped.OverviewWorldmark(
                                         api = activeTravelDataApi, readCache = readCache, accountNamespace = accountNamespace, airportCatalogue = airportCatalogue,
                                         aircraftTypeApi = activeAircraftTypeApi, refreshKey = listOf(state.savedFlights, dashboardState.summary, pendingMutations),
-                                        cataloguePending = airportCatalogueRefreshPending,
+                                        cataloguePending = airportCatalogueRefreshPending, timelineReader = unvisitedTimeline,
                                         hasVisits = (dashboardState.summary?.visitedPlaces ?: 0) > 0,
                                         localRevision = offlineCopyStatus.worldmarkRevision,
                                         showLabel = expandedLayout, worldmark = worldmark,

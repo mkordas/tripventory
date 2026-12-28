@@ -37,6 +37,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.TravelDataApi
+import io.tripventory.compose.UnvisitedTimelineReader
 import io.tripventory.compose.UiText
 import io.tripventory.compose.UiTextWrapped
 import io.tripventory.compose.cancellableRunCatching
@@ -94,7 +95,8 @@ internal fun OverviewWorldmark(
     api: TravelDataApi, readCache: OfflineReadCache, accountNamespace: String, airportCatalogue: AirportOfflineCatalogue?,
     aircraftTypeApi: io.tripventory.compose.AircraftTypeApi?, refreshKey: Any?,
     cataloguePending: Boolean, hasVisits: Boolean, localRevision: Int = 0, showLabel: Boolean = false,
-    worldmark: WorldmarkReturn, navigate: (AppRoute) -> Unit
+    worldmark: WorldmarkReturn, navigate: (AppRoute) -> Unit,
+    timelineReader: UnvisitedTimelineReader? = null,
 ) {
     val strings = LocalUiStrings.current
     val timelineKey = OfflineReadCache.KEY_VISIT_TIMELINE
@@ -153,11 +155,17 @@ internal fun OverviewWorldmark(
     var showCard by remember(accountNamespace) { mutableStateOf(worldmark.position != null) }
     // A ground visit may be the only evidence for showing the emblem, even before History is opened.
     if (showCard || hasVisits) {
-        LaunchedEffect(accountNamespace, readCache, api, refreshKey, privateFrame.key) {
+        LaunchedEffect(accountNamespace, readCache, api, refreshKey, privateFrame.key, timelineReader) {
             val serializer = ListSerializer(VisitTimelineEntryDto.serializer())
             val key = OfflineReadCache.KEY_VISIT_TIMELINE
             if (readCache.load(key, serializer) == null && !readCache.privateReadDenied(key) && !OfflineMode.disconnected.value) {
                 val stamp = readCache.privateReadRevocations.value
+                if (timelineReader != null) {
+                    val read = timelineReader.readAutomatic(stamp, refreshExisting = true) { api.listVisitTimeline() }
+                    kotlinx.coroutines.currentCoroutineContext().ensureActive()
+                    if (read?.visible(readCache, listOf(key)) != null) catalogueRevision++
+                    return@LaunchedEffect
+                }
                 val attempt = readCache.beginPrivateRead(key)
                 val result = cancellableRunCatching { api.listVisitTimeline() }
                 kotlinx.coroutines.currentCoroutineContext().ensureActive()
