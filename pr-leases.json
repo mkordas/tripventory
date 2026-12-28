@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:1164": {
+      "owner": "dot-a1700-flight-interactions",
+      "expectedHead": "7d6d8d8205040643e8671fb3cb3e339ff56beab8",
+      "baseHead": "d894c6dfb6fbd7fa21b8fcc1c6ae8884e051cf0b",
+      "leaseUntil": "2026-12-28T16:03:07.732Z"
+    }
+  }
 }
