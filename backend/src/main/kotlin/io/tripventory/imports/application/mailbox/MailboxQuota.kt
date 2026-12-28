@@ -3,7 +3,7 @@ package io.tripventory.imports.application.mailbox
 import java.time.Clock
 import java.util.UUID
 
-internal enum class MailMethod { PROFILE, SEARCH, HISTORY, METADATA, BODY }
+internal enum class MailMethod { PROFILE, SEARCH, HISTORY, METADATA, BODY, ATTACHMENT }
 
 /** The daily scan and a separately approved historical search. They share a connection, not a fate. */
 internal enum class MailLane { DAILY, HISTORICAL }

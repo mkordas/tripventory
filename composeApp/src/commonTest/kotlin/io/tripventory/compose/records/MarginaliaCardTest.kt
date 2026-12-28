@@ -3,6 +3,9 @@ package io.tripventory.compose.records
 import io.tripventory.compose.UiLanguages
 import io.tripventory.compose.ApiCallException
 import io.tripventory.compose.OfflineMode
+import io.tripventory.compose.GoogleLoginGeneration
+import io.tripventory.shared.offline.OfflineCacheStorage
+import io.tripventory.shared.offline.SettingsCacheStorage
 import io.tripventory.shared.api.MarginaliaSummaryDto
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
@@ -170,25 +173,63 @@ class MarginaliaCardTest {
         val reader = MarginaliaReader(cache, backgroundScope)
         val entered = CompletableDeferred<Unit>()
         val release = CompletableDeferred<Unit>()
-        var owner = true
+        val oldLogin = GoogleLoginGeneration("same-subject")
+        var login = oldLogin
+        fun owner() = login === oldLogin
         val oldDisconnected = OfflineMode.disconnected.value
         OfflineMode.disconnected.value = false
         try {
             val old = async {
-                reader.read(Any(), null, cache.privateReadRevocations.value, { owner }, { owner }) {
+                reader.read(Any(), null, cache.privateReadRevocations.value, { owner() }, { owner() }) {
                     entered.complete(Unit)
                     release.await()
                     throw ApiCallException(403, "Forbidden")
                 }
             }
             entered.await()
-            owner = false
+            login = GoogleLoginGeneration("same-subject")
             release.complete(Unit)
             assertEquals(MarginaliaLoad.Failed, old.await())
             assertFalse(cache.privateReadDenied(MARGINALIA_SCOPE))
         } finally {
             OfflineMode.disconnected.value = oldDisconnected
         }
+    }
+
+    @Test fun retiredLoginCannotClearDurableMarginaliaDenialDuringMarkerConfirmation() = runTest {
+        val settings = MapSettings()
+        val backing = SettingsCacheStorage(settings)
+        val entered = CompletableDeferred<Unit>()
+        val proceed = CompletableDeferred<Unit>()
+        var hold = false
+        val storage = object : OfflineCacheStorage by backing {
+            override suspend fun awaitPersistence() {
+                if (hold) {
+                    hold = false
+                    entered.complete(Unit)
+                    proceed.await()
+                }
+            }
+        }
+        val cache = OfflineReadCache(storage, "marginalia-marker-login")
+        assertTrue(cache.resolvePrivateRead(MARGINALIA_SCOPE, cache.beginPrivateRead(MARGINALIA_SCOPE), false))
+        val oldLogin = GoogleLoginGeneration("same-subject")
+        var login = oldLogin
+        hold = true
+        val grant = async {
+            cache.resolvePrivateRead(MARGINALIA_SCOPE, cache.beginPrivateRead(MARGINALIA_SCOPE), true,
+                grantCurrent = { login === oldLogin })
+        }
+        entered.await()
+        login = GoogleLoginGeneration("same-subject")
+        proceed.complete(Unit)
+        assertFalse(grant.await())
+        assertTrue(cache.privateReadDenied(MARGINALIA_SCOPE))
+        assertTrue(OfflineReadCache(settings, "marginalia-marker-login").privateReadDenied(MARGINALIA_SCOPE))
+        val current = login
+        assertTrue(cache.resolvePrivateRead(MARGINALIA_SCOPE, cache.beginPrivateRead(MARGINALIA_SCOPE), true,
+            grantCurrent = { login === current }))
+        assertFalse(OfflineReadCache(settings, "marginalia-marker-login").privateReadDenied(MARGINALIA_SCOPE))
     }
 
     @Test fun evidenceOpensItsOwnRecord() {

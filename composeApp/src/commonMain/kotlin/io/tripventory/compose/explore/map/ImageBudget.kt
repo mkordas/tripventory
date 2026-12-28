@@ -127,6 +127,7 @@ internal class ImageLru<K, T : Any>(
 /** Register before starting even on Main.immediate. A cancelled predecessor cannot remove its replacement. */
 internal class VisibleLoads<K>(private val scope: CoroutineScope) {
     private val jobs = mutableMapOf<K, Job>()
+    fun contains(key: K): Boolean = key in jobs
     fun retain(keys: Set<K>) {
         (jobs.keys - keys).forEach { jobs.remove(it)?.cancel() }
     }

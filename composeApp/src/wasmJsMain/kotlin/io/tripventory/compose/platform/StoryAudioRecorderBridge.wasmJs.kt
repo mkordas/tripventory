@@ -9,7 +9,7 @@ actual fun platformStoryVoiceCapability(): StoryVoiceCapability =
 
 actual fun platformStoryAudioSupported(): Boolean = platformStoryVoiceCapability().offersVoiceEntry
 
-actual fun createPlatformStoryAudioSession(): StoryAudioSession = WasmStoryAudioSession()
+actual fun createPlatformStoryAudioSession(loginCurrent: () -> Boolean): StoryAudioSession = WasmStoryAudioSession(StoryAudioAdmission(loginCurrent))
 
 private fun browserHasSupportedStoryRecorder(): Boolean = js("""(() => {
     try {
@@ -29,7 +29,7 @@ private fun browserHasSupportedStoryRecorder(): Boolean = js("""(() => {
  * Uses `MediaRecorder` codec negotiation (`audio/webm;codecs=opus` → `audio/mp4` → `audio/ogg;codecs=opus`)
  * and `AudioContext`/`AnalyserNode` real RMS amplitude.
  */
-internal class WasmStoryAudioSession : StoryAudioSession {
+internal class WasmStoryAudioSession(private val admission: StoryAudioAdmission) : StoryAudioSession {
     private val _state = MutableStateFlow(StoryRecordingState.IDLE)
     override val state: StateFlow<StoryRecordingState> = _state
     private val _elapsed = MutableStateFlow(0)
@@ -46,6 +46,7 @@ internal class WasmStoryAudioSession : StoryAudioSession {
     private var sessionToken = 0
 
     override fun start(onChunk: (StoryAudioChunk) -> Unit, onStarted: (Boolean) -> Unit, initialChunkIndex: Int) {
+        if (!admission.current()) { onStarted(false); return }
         val token = ++nextGlobalToken
         sessionToken = token
         browserStoryDiscard(token)
@@ -55,6 +56,7 @@ internal class WasmStoryAudioSession : StoryAudioSession {
         _elapsed.value = 0
         browserStoryStart(
             token = token,
+            loginCurrent = admission::current,
             initialChunkIndex = initialChunkIndex.coerceAtLeast(0),
             onReady = { ok, errCode ->
                 if (token == sessionToken) {
@@ -106,14 +108,16 @@ internal class WasmStoryAudioSession : StoryAudioSession {
 
     override fun pause() {
         if (_state.value != StoryRecordingState.RECORDING) return
-        browserStoryPause()
+        if (!admission.current()) { discard(); return }
+        browserStoryPause(sessionToken)
         _amplitude.value = 0f
         _state.value = StoryRecordingState.PAUSED
     }
 
     override fun resume() {
+        if (!admission.current()) { discard(); return }
         if (_state.value != StoryRecordingState.PAUSED) return
-        if (browserStoryResume()) {
+        if (browserStoryResume(sessionToken)) {
             _state.value = StoryRecordingState.RECORDING
         } else {
             _error.value = StoryRecorderError.INTERRUPTED
@@ -123,7 +127,8 @@ internal class WasmStoryAudioSession : StoryAudioSession {
     override fun finish(onComplete: () -> Unit) {
         val token = sessionToken
         _amplitude.value = 0f
-        browserStoryFinish {
+        if (!admission.current()) { discard(); onComplete(); return }
+        browserStoryFinish(token) {
             if (token == sessionToken) {
                 _state.value = StoryRecordingState.STOPPED
             }
@@ -132,9 +137,10 @@ internal class WasmStoryAudioSession : StoryAudioSession {
     }
 
     override fun discard() {
+        val retired = sessionToken
         val invalidated = ++nextGlobalToken
         sessionToken = invalidated
-        browserStoryDiscard(invalidated)
+        browserStoryDiscardOwned(retired, invalidated)
         _amplitude.value = 0f
         _elapsed.value = 0
         _state.value = StoryRecordingState.IDLE
@@ -152,6 +158,7 @@ internal class WasmStoryAudioSession : StoryAudioSession {
 
 private fun browserStoryStart(
     token: Int,
+    loginCurrent: () -> Boolean,
     initialChunkIndex: Int,
     onReady: (Boolean, String) -> Unit,
     onAmplitude: (Float) -> Unit,
@@ -162,7 +169,8 @@ private fun browserStoryStart(
     onLimitReached: () -> Unit
 ): Unit = js("""(() => {
     globalThis.__tvStoryRecToken = token;
-    const isCurrent = () => globalThis.__tvStoryRecToken === token;
+    const isCurrent = () => globalThis.__tvStoryRecToken === token && loginCurrent();
+    if (!isCurrent()) return;
     if (typeof MediaRecorder === 'undefined' || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         onReady(false, 'UNAVAILABLE');
         return;
@@ -220,6 +228,30 @@ private fun browserStoryStart(
             try { stream.getTracks().forEach((t) => t.stop()); } catch (_) {}
             try { audioCtx.close(); } catch (_) {}
         };
+        const retireMedia = () => {
+            if (discarded) return;
+            discarded = true;
+            finishing = true;
+            rotating = false;
+            finishWaiter = null;
+            if (globalThis.__tvStoryRec && globalThis.__tvStoryRec.token === token) globalThis.__tvStoryRec = null;
+            const r = currentRec;
+            currentRec = null;
+            try {
+                if (r) {
+                    r.ondataavailable = null;
+                    r.onstop = null;
+                    r.onerror = null;
+                    if (r.state !== 'inactive') r.stop();
+                }
+            } catch (_) {}
+            releaseMedia();
+        };
+        const liveOrRetire = () => {
+            if (isCurrent()) return true;
+            retireMedia();
+            return false;
+        };
         const maybeNotifyDone = () => {
             if (finishWaiter && activeStops === 0 && pendingReads === 0) {
                 const cb = finishWaiter;
@@ -266,7 +298,7 @@ private fun browserStoryStart(
         // Start a brand-new MediaRecorder per 30 s segment so every emitted chunk
         // is a self-contained container file with its own header (no headerless slices).
         const startSegment = () => {
-            if (discarded || !isCurrent() || paused || finishing || errored) return false;
+            if (discarded || !liveOrRetire() || paused || finishing || errored) return false;
             let rec;
             try {
                 rec = new MediaRecorder(stream, { mimeType: chosenMime, audioBitsPerSecond: 32000 });
@@ -295,6 +327,7 @@ private fun browserStoryStart(
                     emitBlob(blob, segmentMime, dur);
                 }
                 activeStops = Math.max(0, activeStops - 1);
+                if (!liveOrRetire()) return;
                 if (rotating) {
                     rotating = false;
                     if (!discarded && isCurrent() && !paused && !finishing && !errored) {
@@ -307,6 +340,7 @@ private fun browserStoryStart(
                 maybeNotifyDone();
             };
             try {
+                if (!liveOrRetire()) return false;
                 rec.start();
                 currentRec = rec;
                 return true;
@@ -344,7 +378,7 @@ private fun browserStoryStart(
             maybeNotifyDone();
         };
         ampTimer = setInterval(() => {
-            if (discarded || !isCurrent()) return;
+            if (discarded || !liveOrRetire()) return;
             if (paused) { onAmplitude(0); return; }
             analyser.getByteTimeDomainData(data);
             let sum = 0;
@@ -356,7 +390,7 @@ private fun browserStoryStart(
             onAmplitude(Math.min(1, rms * 3.0));
         }, 100);
         clockTimer = setInterval(() => {
-            if (discarded || !isCurrent() || paused || finishing || errored) return;
+            if (discarded || !liveOrRetire() || paused || finishing || errored) return;
             elapsed += 1;
             onTick(elapsed);
             if (elapsed >= 1800) {
@@ -370,7 +404,7 @@ private fun browserStoryStart(
             }
         }, 1000);
         onVis = () => {
-            if (discarded || !isCurrent() || finishing || errored) return;
+            if (discarded || !liveOrRetire() || finishing || errored) return;
             if (document.hidden && !paused) onBackgroundNotice();
         };
         document.addEventListener('visibilitychange', onVis);
@@ -386,34 +420,17 @@ private fun browserStoryStart(
                 try { if (currentRec && currentRec.state === 'recording') currentRec.pause(); } catch (_) {}
             },
             resume: () => {
-                if (discarded || finishing || errored || !isCurrent()) return false;
+                if (discarded || finishing || errored || !liveOrRetire()) return false;
                 paused = false;
                 if (currentRec && currentRec.state === 'paused') {
-                    try { currentRec.resume(); return true; } catch (_) { return false; }
+                    try { if (!liveOrRetire()) return false; currentRec.resume(); return true; } catch (_) { return false; }
                 }
                 if (currentRec && currentRec.state === 'recording') return true;
                 if (rotating || activeStops > 0) return true;
                 return startSegment();
             },
             finish: (cb) => beginFinish(cb),
-            discard: () => {
-                discarded = true;
-                finishing = true;
-                rotating = false;
-                finishWaiter = null;
-                clearTimersAndListeners();
-                const r = currentRec;
-                currentRec = null;
-                try {
-                    if (r) {
-                        r.ondataavailable = null;
-                        r.onstop = null;
-                        r.onerror = null;
-                        if (r.state !== 'inactive') r.stop();
-                    }
-                } catch (_) {}
-                releaseMedia();
-            }
+            discard: retireMedia
         };
         onReady(true, '');
     }).catch((err) => {
@@ -423,21 +440,21 @@ private fun browserStoryStart(
     });
 })()""")
 
-private fun browserStoryPause(): Unit = js("""(() => {
+private fun browserStoryPause(token: Int): Unit = js("""(() => {
     const s = globalThis.__tvStoryRec;
-    if (!s) return;
+    if (!s || s.token !== token) return;
     s.pause();
 })()""")
 
-private fun browserStoryResume(): Boolean = js("""(() => {
+private fun browserStoryResume(token: Int): Boolean = js("""(() => {
     const s = globalThis.__tvStoryRec;
-    if (!s) return false;
+    if (!s || s.token !== token) return false;
     return !!s.resume();
 })()""")
 
-private fun browserStoryFinish(done: () -> Unit): Unit = js("""(() => {
+private fun browserStoryFinish(token: Int, done: () -> Unit): Unit = js("""(() => {
     const s = globalThis.__tvStoryRec;
-    if (!s) { done(); return; }
+    if (!s || s.token !== token) { done(); return; }
     s.finish(done);
 })()""")
 
@@ -447,4 +464,12 @@ private fun browserStoryDiscard(nextToken: Int): Unit = js("""(() => {
     globalThis.__tvStoryRec = null;
     if (!s) return;
     s.discard();
+})()""")
+
+private fun browserStoryDiscardOwned(ownerToken: Int, nextToken: Int): Unit = js("""(() => {
+    if (globalThis.__tvStoryRecToken !== ownerToken) return;
+    globalThis.__tvStoryRecToken = nextToken;
+    const s = globalThis.__tvStoryRec;
+    globalThis.__tvStoryRec = null;
+    if (s) s.discard();
 })()""")

@@ -158,7 +158,7 @@ internal class MarginaliaReader(private val cache: OfflineReadCache, private val
             if (!current()) return MarginaliaLoad.Failed
             val previous = request
             if (previous != null) {
-                if (requestKey === presentationKey) return previous.await()
+                if (requestKey === presentationKey) return previous.await().takeIf { current() } ?: MarginaliaLoad.Failed
                 if (!previous.isCompleted) {
                     // New history/refresh keys must await the earlier refusal, not supersede it.
                     previous.await()
@@ -183,7 +183,7 @@ internal class MarginaliaReader(private val cache: OfflineReadCache, private val
                 if (!current() || !cache.currentPrivateRead(key, attempt)) return@async MarginaliaLoad.Failed
                 val summary = result.getOrNull()
                     ?: return@async if (result.isSuccess) MarginaliaLoad.Unsupported else MarginaliaLoad.Failed
-                if (!cache.resolvePrivateRead(key, attempt, true)) return@async MarginaliaLoad.Failed
+                if (!cache.resolvePrivateRead(key, attempt, true, grantCurrent = ::current)) return@async MarginaliaLoad.Failed
                 currentCoroutineContext().ensureActive()
                 if (!current() || !cache.currentPrivateRead(key, attempt) || cache.privateReadDenied(key))
                     return@async MarginaliaLoad.Failed
@@ -192,14 +192,14 @@ internal class MarginaliaReader(private val cache: OfflineReadCache, private val
             requestKey = presentationKey
             request = next
             next.start()
-            return next.await()
+            return next.await().takeIf { current() } ?: MarginaliaLoad.Failed
         }
     }
 }
 
 @Composable
-private fun rememberMarginaliaReader(cache: OfflineReadCache, api: TravelDataApi?, account: String, enabled: Boolean): MarginaliaReader =
-    key(cache, api, account, enabled) {
+private fun rememberMarginaliaReader(cache: OfflineReadCache, api: TravelDataApi?, account: String, enabled: Boolean, ownerKey: Any?): MarginaliaReader =
+    key(cache, api, account, enabled, ownerKey) {
         val scope = rememberCoroutineScope()
         remember { MarginaliaReader(cache, scope) }
     }
@@ -215,15 +215,16 @@ internal fun rememberMarginaliaShelf(
     ownerCurrent: () -> Boolean,
     enabled: Boolean,
     strings: UiStrings,
+    ownerKey: Any?,
 ): MarginaliaShelfState {
     val frame = privateHistoryFrame(cache, marginaliaSourceScopes)
     val observedOwnDenials by cache.privateReadDenials.collectAsState()
     val observedOwnRevocations by cache.privateReadRevocations.collectAsState()
     val disconnected by OfflineMode.disconnected.collectAsState()
-    val reader = rememberMarginaliaReader(cache, api, accountKey, enabled)
+    val reader = rememberMarginaliaReader(cache, api, accountKey, enabled, ownerKey)
     var retry by remember(reader) { mutableStateOf<Any?>(null) }
     val language = strings.language.code
-    val state = remember(api, accountKey, cache, refreshKey, enabled, frame.key, frame.denied, disconnected, retry, language) {
+    val state = remember(api, accountKey, cache, refreshKey, enabled, frame.key, frame.denied, disconnected, retry, language, ownerKey) {
         MarginaliaShelfState(cache, cache.privateReadRevocations.value, { ownerCurrent() && liveSource() }, enabled) { retry = Any() }
     }
     DisposableEffect(state) { onDispose { state.retire() } }
@@ -233,7 +234,7 @@ internal fun rememberMarginaliaShelf(
         if (!state.enabled || api == null || !state.sourceCurrent()) return@LaunchedEffect
         load = MarginaliaLoad.Loading
         val result = reader.read(state, retry, cache.privateReadRevocations.value, ownerCurrent, state::sourceCurrent) {
-            api.marginaliaForAccount(accountKey)
+            api.marginalia()
         }
         currentCoroutineContext().ensureActive()
         if (!state.sourceCurrent()) return@LaunchedEffect

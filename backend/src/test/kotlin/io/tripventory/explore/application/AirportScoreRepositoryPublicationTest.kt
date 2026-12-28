@@ -36,6 +36,8 @@ class AirportScoreRepositoryPublicationTest {
     @Test
     @org.springframework.transaction.annotation.Transactional
     fun `airport methodology follows actual stored review rather than latest default`() {
+        assertEquals("TV-1096 rating guide v0.4 airports", ApprovedAirportScoreSeeds.REVIEW_REFERENCE)
+        assertEquals("0.4", PublishedScoreMethodology.forReviewReference(ApprovedAirportScoreSeeds.REVIEW_REFERENCE))
         val id = changiId()
         val projection = JdbcPublishedAirportScores(jdbc)
         assertEquals("0.4", projection.forEntities(listOf(id)).getValue(id).score.methodology)
@@ -64,9 +66,32 @@ class AirportScoreRepositoryPublicationTest {
         assertEquals(1, published.getValue(changi).rank)
         assertEquals("AIRPORT", row["entity_type"])
         assertEquals(94500, row["weighted_total"])
+        assertEquals("2026-12-25", row["reviewed_on"].toString())
+        assertEquals("TV-1033 current Changi calibration anchor v0.4 (TV-1048)", row["review_reference"])
         assertEquals(1L, row["score_rank"])
         assertEquals(1L, row["score_ordinal"])
-        assertEquals(1L, row["ranked_count"])
+        // The isolated local profile now has three authoritative, active seed targets.
+        assertEquals(3L, row["ranked_count"])
+        assertEquals(setOf("CDG", "FRA", "SIN"), publishedIata())
+        // The new ratings carry their own reviewed date/reference, not the retained anchor's provenance.
+        val batchReviews = jdbc.query(
+            """SELECT upper(btrim(a.current_iata_code)), s.reviewed_on::text, s.review_reference
+               FROM current_airport_score s JOIN airport_detail a ON a.geo_entity_id = s.geo_entity_id
+               WHERE a.current_iata_code IN ('CDG', 'FRA')""",
+            { rs, _ -> rs.getString(1) to (rs.getString(2) to rs.getString(3)) },
+        ).toMap()
+        assertEquals(mapOf(
+            "CDG" to ("2026-12-27" to "TV-1096 rating guide v0.4 airports"),
+            "FRA" to ("2026-12-27" to "TV-1096 rating guide v0.4 airports"),
+        ), batchReviews)
+        // Closing a scored airport excludes it from ranking without deleting its stored score.
+        val frankfurt = requireNotNull(jdbc.queryForObject(
+            "SELECT geo_entity_id FROM airport_detail WHERE current_iata_code = 'FRA'", UUID::class.java,
+        ))
+        assertEquals(1, jdbc.update("UPDATE geo_entity SET lifecycle_status = 'CLOSED' WHERE id = ?", frankfurt))
+        assertEquals(setOf("CDG", "SIN"), publishedIata())
+        assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM airport_score WHERE geo_entity_id = ?", Int::class.java, frankfurt))
+        assertEquals(2L, jdbc.queryForObject("SELECT ranked_count FROM current_airport_score WHERE geo_entity_id = ?", Long::class.java, changi))
     }
 
     @Test
@@ -134,7 +159,7 @@ class AirportScoreRepositoryPublicationTest {
     fun `a non-airport seed key fails startup validation`() {
         val line = "candidate:eiffel-tower\t\tNon-airport subject.\t500\t500\t500\t500\t500" +
             "\tcatalogue:synthetic-non-airport\tSynthetic non-airport fixture."
-        val valid = ApprovedAirportScoreSeeds.entries.single()
+        val valid = ApprovedAirportScoreSeeds.entries.single { it.iata == "SIN" }
         val exception = assertThrows<IllegalArgumentException> {
             ApprovedAirportScoreSeeds.parse(
                 listOf(
@@ -154,7 +179,7 @@ class AirportScoreRepositoryPublicationTest {
     @Test
     @Transactional
     fun `startup tolerates not yet imported airports and publishes the known anchor`() {
-        val known = ApprovedAirportScoreSeeds.entries.single()
+        val known = ApprovedAirportScoreSeeds.entries.single { it.iata == "SIN" }
         scoreSeeder.publish(listOf(known, known.copy(iata = "ZZZ")), reconcileSnapshot = true)
         assertEquals(setOf(changiId()), JdbcPublishedAirportScores(jdbc).forEntities(listOf(changiId())).keys)
         assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM current_airport_score", Int::class.java))
@@ -163,9 +188,7 @@ class AirportScoreRepositoryPublicationTest {
     @Test
     @Transactional
     fun `a complete seed snapshot removes repository rows absent from the file`() {
-        val stale = jdbc.queryForObject(
-            "SELECT geo_entity_id FROM airport_detail WHERE current_iata_code = 'FRA'", UUID::class.java,
-        )!!
+        val stale = unseededAirport()
         jdbc.update(
             """INSERT INTO airport_score(geo_entity_id, wow, uniqueness, significance, atmosphere, experience,
                                          rationale, source, reviewed_on, review_reference, repository_managed)
@@ -177,15 +200,13 @@ class AirportScoreRepositoryPublicationTest {
         assertEquals(0, jdbc.queryForObject(
             "SELECT count(*) FROM airport_score WHERE geo_entity_id = ?", Int::class.java, stale,
         ))
-        assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM current_airport_score", Int::class.java))
+        assertEquals(setOf("CDG", "FRA", "SIN"), publishedIata())
     }
 
     @Test
     @Transactional
     fun `a guarded write that fails to publish the requested seed cannot delete stale scores`() {
-        val stale = jdbc.queryForObject(
-            "SELECT geo_entity_id FROM airport_detail WHERE current_iata_code = 'FRA'", UUID::class.java,
-        )!!
+        val stale = unseededAirport()
         jdbc.update(
             """INSERT INTO airport_score(geo_entity_id, wow, uniqueness, significance, atmosphere, experience,
                                          rationale, source, reviewed_on, review_reference, repository_managed)
@@ -193,7 +214,7 @@ class AirportScoreRepositoryPublicationTest {
                        '2026-01-01', 'SYNTH/EXAMPLE/TEST stale airport score', TRUE)""",
             stale,
         )
-        val anchor = ApprovedAirportScoreSeeds.entries.single()
+        val anchor = ApprovedAirportScoreSeeds.entries.single { it.iata == "SIN" }
         // The trigger models a write skipped after preflight, without sleeps or a second transaction.
         jdbc.execute("""CREATE FUNCTION test_skip_airport_score_update() RETURNS trigger
             LANGUAGE plpgsql AS $$ BEGIN RETURN NULL; END; $$""")
@@ -208,6 +229,22 @@ class AirportScoreRepositoryPublicationTest {
             "SELECT count(*) FROM airport_score WHERE geo_entity_id = ?", Int::class.java, stale,
         ))
     }
+
+    /** A dedicated active fixture absent from the complete reviewed seed, not a scored real airport. */
+    private fun unseededAirport(): UUID {
+        val iata = "ZZZ"
+        assertTrue(ApprovedAirportScoreSeeds.entries.none { it.iata == iata })
+        val id = UUID.randomUUID()
+        jdbc.update("INSERT INTO geo_entity(id, entity_type, canonical_name) VALUES (?, 'AIRPORT', 'Synthetic stale-score airport')", id)
+        jdbc.update("INSERT INTO airport_detail(geo_entity_id, current_iata_code, latitude, longitude) VALUES (?, ?, 0, 0)", id, iata)
+        return id
+    }
+
+    private fun publishedIata(): Set<String> = jdbc.query(
+        """SELECT upper(btrim(a.current_iata_code)) FROM current_airport_score s
+           JOIN airport_detail a ON a.geo_entity_id = s.geo_entity_id""",
+        { rs, _ -> rs.getString(1) },
+    ).toSet()
 
     private fun changiId(): UUID = requireNotNull(jdbc.query(
         """SELECT a.geo_entity_id FROM airport_detail a

@@ -185,7 +185,7 @@ class WrappedWebE2ETest : WebE2ESupport() {
         selectYear(2025)
         assertThat(summary).containsText("Average catalogue Tripventory Score: 9.1/10")
         assertThat(summary).containsText("Rated: 1 of 1 visited")
-        summary.scrollComposeIntoView(bottomInset = 112.0)
+        summary.scrollComposeIntoView(bottomInset = bottomNavigationInset())
         capture()
         selectYear(2020)
         assertThat(summary).containsText("Average catalogue Tripventory Score: 9.2/10")
@@ -526,7 +526,6 @@ class WrappedWebE2ETest : WebE2ESupport() {
         page.locator("#wrapped-open").clickComposeInMainList()
         enterVideoFromCards()
         page.locator("#motion-preview").waitFor()
-        page.locator("#motion-settings-toggle").clickComposeInMainList()
         page.locator("#motion-geography").clickComposeInMainList()
         page.locator("#motion-geography[aria-selected=true]").waitFor()
         page.locator("#motion-preview").waitFor()
@@ -707,8 +706,6 @@ class WrappedWebE2ETest : WebE2ESupport() {
         page.locator("#motion-counter").filter(Locator.FilterOptions().setHasText("0:15 / 0:15"))
             .waitFor(Locator.WaitForOptions().setTimeout(25000.0))
         page.locator("#motion-play").waitFor()
-        assertEquals(0, page.locator("#motion-replay").count())
-        page.locator("#motion-settings-toggle").clickComposeInMainList()
         page.locator("#motion-replay").clickComposeInMainList()
         page.locator("#motion-pause").waitFor()
         page.locator("#motion-counter").filter(Locator.FilterOptions().setHasText(Pattern.compile("0:0[0-2] / 0:15"))).waitFor()
@@ -777,7 +774,8 @@ class WrappedWebE2ETest : WebE2ESupport() {
             requireNotNull(page.viewportSize()).height - navTop
         } else 10.0
         fun tap(tag: String) = page.locator("#$tag").clickComposeInMainList(browserBottomInset = inset)
-        tap("motion-settings-toggle")
+        // A phone folds the settings under the film; a desktop shows them beside it.
+        if (phone) tap("motion-settings-toggle") else assertThat(page.locator("#motion-settings-toggle")).hasCount(0)
         // The desktop test has just exercised reduced motion in the personal film.
         if (!phone) {
             tap("motion-reduced")
@@ -832,9 +830,8 @@ class WrappedWebE2ETest : WebE2ESupport() {
         // state before measuring the canvas target, then require a real mode transition.
         page.locator("#wrapped-preview").waitFor()
         page.locator("#wrapped-tab-cards[aria-selected=true]").waitFor()
-        // Cards takes focus on entry. Its bring-into-view scroll can start after the
-        // chips have held still for several frames below the Achievements header.
-        // Wait for the studio title row at the top of the list before measuring Video.
+        // Cards takes focus for its keys on entry, but must not scroll its own title away.
+        // Require the whole title row inside the list before measuring Video.
         // Compose semantics live in a shadow root. Resolve them with Playwright locators,
         // then sample both bounds atomically in the same frame.
         val headerNodes = listOf(
@@ -848,14 +845,14 @@ class WrappedWebE2ETest : WebE2ESupport() {
                     const list = listNode.getBoundingClientRect();
                     const back = backNode.getBoundingClientRect();
                     return list.height > 0 && back.height > 0 &&
-                        back.top >= list.top && back.top <= list.top + back.height;
+                        back.height > 0 && back.top >= list.top && back.bottom <= list.bottom;
                 }""", headerNodes
             ).dispose()
         } finally {
             headerNodes.forEach { it.dispose() }
         }
         val videoTab = page.locator("#wrapped-tab-video")
-        videoTab.clickComposeInMainList()
+        videoTab.clickComposeInMainList(minimumStableMillis = 350L)
         try {
             page.locator("#wrapped-tab-video[aria-selected=true]").waitFor()
         } catch (failure: com.microsoft.playwright.TimeoutError) {
@@ -890,10 +887,9 @@ class WrappedWebE2ETest : WebE2ESupport() {
         captureEvidence("wrapped-studio-cards-wide")
         page.locator("#wrapped-tab-video").clickCompose()
         page.locator("#motion-studio").waitFor()
-        page.getByText("Play", Page.GetByTextOptions().setExact(true)).waitFor()
-        assertEquals(0, page.locator("#motion-no-export").count())
-        assertEquals(0, page.locator("#motion-replay").count())
-        assertEquals(0, page.locator("#motion-expand").count())
+        assertThat(page.locator("#motion-play")).hasAccessibleName("Play")
+        assertThat(page.locator("#motion-replay")).hasAccessibleName("Replay")
+        assertThat(page.locator("#motion-expand")).hasAccessibleName("Larger preview")
         assertEquals(0, page.locator("#motion-scene-details").count())
         assertEquals(0, page.getByText("Save video", Page.GetByTextOptions().setExact(false)).count())
         page.locator("#motion-play").clickCompose()
@@ -901,19 +897,15 @@ class WrappedWebE2ETest : WebE2ESupport() {
         page.locator("#motion-counter").filter(Locator.FilterOptions().setHasText(Pattern.compile("0:0[1-9] / 0:15"))).waitFor()
         page.locator("#motion-pause").clickCompose()
         page.locator("#motion-play").waitFor()
-        page.locator("#motion-settings-toggle").clickComposeInMainList()
         page.locator("#motion-no-export").waitFor()
         page.locator("#motion-replay").clickComposeInMainList()
         page.locator("#motion-pause").waitFor()
         page.locator("#motion-pause").clickCompose()
         page.locator("#motion-play").waitFor()
-        page.locator("#motion-settings-toggle").clickComposeInMainList()
-        page.locator("#wrapped-controls").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         if (evidenceRequested("wrapped-studio-video-wide")) {
             page.locator("#motion-preview").scrollComposeIntoView()
             captureEvidence("wrapped-studio-video-wide")
         }
-        page.locator("#motion-settings-toggle").clickComposeInMainList()
         page.locator("#motion-length-30").clickComposeInMainList()
         page.locator("#motion-counter").filter(Locator.FilterOptions().setHasText("0:00 / 0:30")).waitFor()
         page.locator("#motion-reduced").clickComposeInMainList()
@@ -929,8 +921,6 @@ class WrappedWebE2ETest : WebE2ESupport() {
         page.locator("#motion-geography-notice").waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
         page.locator("#motion-length-15").clickComposeInMainList()
         page.locator("#motion-counter").filter(Locator.FilterOptions().setHasText("0:00 / 0:15")).waitFor()
-        page.locator("#motion-settings-toggle").clickComposeInMainList()
-        page.locator("#wrapped-controls").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         // Closing the settings changes the actual Compose clip/scroll viewport.
         // Settle the slider within that viewport before sending the single real pointer action.
         page.locator("#motion-scrub").clickComposeInMainList(horizontalFraction = 0.55)
@@ -981,7 +971,8 @@ class WrappedWebE2ETest : WebE2ESupport() {
         assertTrue(Files.size(all.path()) > 5_000, "the zip has content")
         page.getByText("slides", Page.GetByTextOptions().setExact(false)).filter(Locator.FilterOptions().setHasText("Saved")).first().waitFor()
 
-        page.getByText("Back to achievements", Page.GetByTextOptions().setExact(true)).clickCompose()
+        assertThat(page.locator("#wrapped-back")).hasAccessibleName("Back to achievements")
+        page.locator("#wrapped-back").clickComposeInMainList()
         page.getByText("Trophy Cabinet").waitFor()
         page.locator("#global-quick-capture").waitFor()
     }
