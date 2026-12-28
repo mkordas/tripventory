@@ -10,6 +10,7 @@ import io.tripventory.shared.api.SightCatalogItemDto
 import io.tripventory.shared.api.RoadTripDto
 import io.tripventory.shared.api.AchievementElevationExtremaDto
 import io.tripventory.shared.api.AchievementsDto
+import io.tripventory.shared.api.RarestFindsCacheDto
 import io.tripventory.shared.common.bestEffort
 import io.tripventory.shared.domain.motion.Sha256
 import io.tripventory.shared.offline.store.ChunkedLocalStore
@@ -175,10 +176,10 @@ class OfflineReadCache(
     private val denialPersistence = Mutex()
 
     suspend fun resolvePrivateRead(scope: String, attempt: Long, allowed: Boolean, evictOnFailure: List<String> = emptyList(),
-        relatedDenial: Pair<String, Long>? = null): Boolean =
+        relatedDenial: Pair<String, Long>? = null, grantCurrent: () -> Boolean = { true }): Boolean =
         resolvePrivateReadInternal(scope, attempt, allowed,
             if (scope == KEY_VISIT_TIMELINE) (evictOnFailure + KEY_VISITS).distinct() else evictOnFailure,
-            relatedDenial, countryProgress = null)
+            relatedDenial, countryProgress = null, grantCurrent = grantCurrent)
 
     /**
      * A fresh, authoritative country response may restore this exact denied payload.
@@ -224,6 +225,9 @@ class OfflineReadCache(
 
     suspend fun grantWrappedAchievements(attempt: Long, fresh: AchievementsDto): Boolean =
         grantRecordSource(KEY_WRAPPED_ACHIEVEMENTS, attempt, AchievementsDto.serializer(), fresh)
+
+    suspend fun grantRarestFinds(attempt: Long, fresh: RarestFindsCacheDto): Boolean =
+        grantRecordSource(KEY_RAREST_FINDS, attempt, RarestFindsCacheDto.serializer(), fresh)
 
     private suspend fun <T> grantRecordSource(key: String, attempt: Long, serializer: KSerializer<T>, fresh: T): Boolean {
         val epoch = cacheEpoch
@@ -287,8 +291,10 @@ class OfflineReadCache(
         flightRecovery: FlightRecovery? = null,
         visitTimelineRecovery: String? = null,
         recordRecovery: String? = null,
+        grantCurrent: () -> Boolean = { true },
     ): Boolean {
         require(!allowed || relatedDenial == null)
+        if (allowed && !grantCurrent()) return false
         if (!currentPrivateRead(scope, attempt) || relatedDenial?.let { !currentPrivateRead(it.first, it.second) } == true) return false
         val epoch = cacheEpoch
         fun recoveryCurrent() = flightRecovery?.sourceAttempts?.all { (key, generation) ->
@@ -309,7 +315,7 @@ class OfflineReadCache(
         }
         return try {
             denialPersistence.withLock {
-                if (cacheEpoch != epoch) return@withLock false
+                if (cacheEpoch != epoch || (allowed && !grantCurrent())) return@withLock false
                 val current = currentPrivateRead(scope, attempt)
                 // A paired denial was installed while this attempt was authoritative, before
                 // it could suspend on the mutex. A later begin does not undo that refusal.
@@ -411,6 +417,7 @@ class OfflineReadCache(
                 }
                 // Another scope can be revoked while the country write is flushing. Read
                 // the live marker set only now, so that its denial is not dropped.
+                if (allowed && !grantCurrent()) return@withLock false
                 val old = _privateReadDenials.value
                 val next = if (allowed) old - scope else if (current) old + scope + listOfNotNull(relatedDenial?.first) else old
                 if (allowed && old == next && persistedDenials?.let { scope !in it && it == next } == true) return@withLock true
@@ -452,7 +459,7 @@ class OfflineReadCache(
                     persistedDenials = null
                     return@withLock false
                 }
-                if (!currentPrivateRead(scope, attempt) || !recoveryCurrent()) {
+                if (!currentPrivateRead(scope, attempt) || !recoveryCurrent() || (allowed && !grantCurrent())) {
                     if (allowed) restoreDenialMarker()
                     else if (relatedDenial != null) {
                         if (persisted) persistedDenials = next
@@ -910,7 +917,7 @@ class OfflineReadCache(
 
         const val KEY_OBSERVED_ELEVATIONS = "records.observed-elevations"
 
-        private val RECORD_RECOVERY_SCOPES = setOf(KEY_TOP_SIGHTS, KEY_ROAD_TRIPS, KEY_OBSERVED_ELEVATIONS, KEY_WRAPPED_ACHIEVEMENTS)
+        private val RECORD_RECOVERY_SCOPES = setOf(KEY_TOP_SIGHTS, KEY_ROAD_TRIPS, KEY_OBSERVED_ELEVATIONS, KEY_WRAPPED_ACHIEVEMENTS, KEY_RAREST_FINDS)
         private val WORLDMARK_EVIDENCE_SCOPES = FLIGHT_RECOVERY_SCOPES + setOf(KEY_VISITS, KEY_VISIT_TIMELINE,
             KEY_COUNTRIES_PROGRESS, KEY_TOP_SIGHTS, KEY_ROAD_TRIPS)
 
