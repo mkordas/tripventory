@@ -22,6 +22,7 @@ import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.StepDateField
 import io.tripventory.compose.UiTextImportCleanup
+import io.tripventory.shared.domain.FlightNumberInput
 
 /** Largest pasted route text read at all (5 MB of characters), checked before any tokenising. */
 internal const val ROUTE_PASTE_MAX_CHARS = 5_000_000
@@ -34,8 +35,8 @@ private const val ROUTE_SEPARATORS = "-–→>"
 
 internal data class RouteLeg(val origin: String, val destination: String)
 
-/** One leg being dated by the user. [date] is an ISO `yyyy-MM-dd` day, blank until picked. */
-internal data class RouteLegDraft(val origin: String, val destination: String, val date: String = "")
+/** One leg being dated by the user. [date] is an ISO `yyyy-MM-dd` day, blank until picked. [flightNumber] is blank when unknown. */
+internal data class RouteLegDraft(val origin: String, val destination: String, val date: String = "", val flightNumber: String = "")
 
 internal sealed interface RouteChainParse {
     data class Legs(val legs: List<RouteLeg>) : RouteChainParse
@@ -69,15 +70,23 @@ internal fun parseRouteChain(text: String): RouteChainParse {
 
 /**
  * The reviewed legs as the existing OpenFlights-style CSV (`Date,From,To,Flight_Number`, one `yyyy-MM-dd,AAA,BBB,` row each).
- * Returns null while any leg is undated, so nothing is sent until every leg has its own day. No flight numbers or times are added.
+ * Returns null while any leg is undated, so nothing is sent until every leg has its own day. Unknown flight numbers stay empty and no times are added.
  */
 internal fun routeLegsToCsv(legs: List<RouteLegDraft>): String? {
-    if (legs.isEmpty() || legs.any { !isIsoDay(it.date) }) return null
+    if (legs.isEmpty() || legs.any { !isIsoDay(it.date) || !canonicalImportAirport(it.origin) ||
+            !canonicalImportAirport(it.destination) ||
+            (it.flightNumber.isNotEmpty() && !canonicalImportFlightNumber(it.flightNumber)) }) return null
     return buildString {
         append(ROUTE_CSV_HEADER).append('\n')
-        legs.forEach { leg -> append(leg.date).append(',').append(leg.origin).append(',').append(leg.destination).append(",\n") }
+        legs.forEach { leg -> append(leg.date).append(',').append(leg.origin).append(',').append(leg.destination).append(',').append(leg.flightNumber).append('\n') }
     }
 }
+
+internal fun canonicalImportAirport(code: String): Boolean =
+    code.length == 3 && code.all { it in 'A'..'Z' }
+
+internal fun canonicalImportFlightNumber(number: String): Boolean =
+    number.all { it in 'A'..'Z' || it in '0'..'9' } && FlightNumberInput.isFlightNumber(number)
 
 private fun isIataCodeAt(s: String, start: Int): Boolean {
     if (start + 3 > s.length) return false

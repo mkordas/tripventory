@@ -2,6 +2,11 @@ package io.tripventory.compose.imports
 
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.runtime.key
+import io.tripventory.compose.imports.boardingpass.BoardingPassImportSection
+import io.tripventory.compose.imports.boardingpass.BoardingPassLogin
+import io.tripventory.compose.imports.boardingpass.LocalBoardingPassLogin
+import io.tripventory.compose.imports.ocr.BoardingPassAdapter
+import io.tripventory.compose.imports.ocr.productionBoardingPassAdapter
 import io.tripventory.compose.csvPageWindow
 import io.tripventory.compose.isDateOnlyCsvRow
 import io.tripventory.compose.UiTextVisitEdit
@@ -102,7 +107,33 @@ fun FlightImportHubScreen(
     onFlightChanged: (() -> Unit)? = null,
     discoveryNavigation: io.tripventory.compose.DiscoveryNavigation? = null,
     funnelTelemetry: FunnelTelemetryController? = null,
-) = key(accountNamespace, api) {
+) {
+    val login = LocalBoardingPassLogin.current
+    val adapter = productionBoardingPassAdapter
+    val guardedApi = remember(api, login, adapter) {
+        if (adapter != null && login != null && login.isCurrent()) api.forBoardingPassLogin(login.generation)
+        else null
+    }
+    // No real reader or live-login-bound API means no scanner. The ordinary import
+    // path is unchanged while the reader is unapproved.
+    FlightImportHub(guardedApi ?: api, accountNamespace, flightApi, airports, onOpenFlight, onFlightChanged,
+        discoveryNavigation, funnelTelemetry, adapter.takeIf { guardedApi != null }, login.takeIf { guardedApi != null })
+}
+
+/** Everything below belongs to one signed-in account and is dropped when it changes. Tests supply [boardingPassAdapter]. */
+@Composable
+internal fun FlightImportHub(
+    api: TravelDataApi,
+    accountNamespace: String,
+    flightApi: FlightApi?,
+    airports: Map<String, AirportSnapshotEntryDto>,
+    onOpenFlight: ((String) -> Unit)?,
+    onFlightChanged: (() -> Unit)?,
+    discoveryNavigation: io.tripventory.compose.DiscoveryNavigation?,
+    funnelTelemetry: FunnelTelemetryController?,
+    boardingPassAdapter: BoardingPassAdapter?,
+    boardingPassLogin: BoardingPassLogin?,
+) = key(accountNamespace, api, boardingPassLogin) {
     val lifetime = rememberCoroutineScope()
     val strings = LocalUiStrings.current
     val readCache = rememberOfflineReadCache(accountNamespace)
@@ -133,6 +164,17 @@ fun FlightImportHubScreen(
         ImportSources(activeTab, recovery.pending == null) { activeTab = it }
         ImportFileBanner(activeTab == FlightImportSourceTab.CSV, pickFile, recovery.pending == null)
         pickError?.let { Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
+        BoardingPassImportSection(
+            adapter = boardingPassAdapter,
+            airports = airports,
+            enabled = recovery.pending == null,
+            login = boardingPassLogin,
+            onReview = { csv ->
+                activeTab = FlightImportSourceTab.CSV
+                pendingImport = PendingImportText(ImportSourceKind.CSV, csv)
+            },
+            onAddFlight = discoveryNavigation?.addFlight,
+        )
 
         when (activeTab) {
             FlightImportSourceTab.CSV -> CsvFlightImportCard(
