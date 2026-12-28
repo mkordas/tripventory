@@ -260,8 +260,16 @@ class OfflineReadCache(
         grantFlightHistory(KEY_DATE_ONLY_FLIGHTS, attempt, ListSerializer(DateOnlyFlightDto.serializer()), fresh)
 
     private suspend fun <T> grantFlightHistory(key: String, attempt: Long, serializer: KSerializer<T>, fresh: T): Boolean {
+        // A current response to an already authorized source changes no refusal marker.
+        // As with other permitted record sources, do not queue it behind unrelated
+        // durable denial/repair work. The controller still owns the ordinary save and
+        // exact date-only persistence receipt. Any surviving cold refusal remains closed.
+        currentCoroutineContext().ensureActive()
+        val epoch = cacheEpoch
+        if (!currentPrivateRead(key, attempt)) return false
         if (!privateReadDenied(key) && !privateReadDenied(KEY_FLIGHT_BRIEFING_HISTORY_SCOPE))
-            return resolvePrivateRead(key, attempt, true, listOf(key))
+            return cacheEpoch == epoch && currentPrivateRead(key, attempt) &&
+                !privateReadDenied(key) && !privateReadDenied(KEY_FLIGHT_BRIEFING_HISTORY_SCOPE)
         val encoded = runCatching { json.encodeToString(serializer, fresh) }.getOrNull() ?: return false
         return resolvePrivateReadInternal(key, attempt, true, listOf(key), null, countryProgress = null,
             flightRecovery = FlightRecovery(key, encoded))
@@ -782,16 +790,38 @@ class OfflineReadCache(
      * A legacy Settings copy cannot witness a new primary generation. Privacy recovery still uses its stricter
      * existing full persistence and marker protocol.
      */
-    suspend fun confirmsDateOnlyHistoryGeneration(value: List<DateOnlyFlightDto>): Boolean {
+    suspend fun confirmsDateOnlyHistoryGeneration(
+        value: List<DateOnlyFlightDto>,
+        scheduleLateReceipt: ((suspend () -> Unit) -> Unit)? = null,
+    ): Boolean {
         val key = KEY_DATE_ONLY_FLIGHTS
         if (unavailablePrivatePayload(key) || flightPayloadDenied(key)) return false
         val epoch = cacheEpoch
+        val attempt = readGenerations[key]
         val primary = (storage as? MigratingStorage)?.primaryPrivateMarkerStorage() ?: storage
-        val confirmed = ChunkedLocalStore(primary, "tripventory.store.cache.$namespace.$key")
-            .confirmsGeneration(json.encodeToString(ListSerializer(DateOnlyFlightDto.serializer()), value))
-        if (cacheEpoch != epoch || flightPayloadDenied(key)) return false
-        if (!confirmed) onSave?.invoke(key, LocalWriteResult.Failed("generation-unconfirmed"))
-        return confirmed
+        // This is the ordinary permitted online refresh receipt, not a denial recovery.
+        // A stalled earlier IndexedDB write must not hold the authoritative UI forever.
+        // The same exact manifest/chunks are still required for a successful receipt.
+        val prefix = "tripventory.store.cache.$namespace.$key"
+        val copy = ChunkedLocalStore(primary, prefix)
+        val expected = json.encodeToString(ListSerializer(DateOnlyFlightDto.serializer()), value)
+        fun currentManifest() = runCatching { primary.getStringOrNull("$prefix.manifest") }.getOrNull()
+        val manifest = currentManifest()
+        fun current() = cacheEpoch == epoch && readGenerations[key] == attempt && !flightPayloadDenied(key)
+        val confirmed = withTimeoutOrNull(2_000L) { copy.confirmsGeneration(expected) }
+        currentCoroutineContext().ensureActive()
+        if (!current()) return false
+        if (confirmed != true) onSave?.invoke(key, LocalWriteResult.Failed("generation-unconfirmed"))
+        // An IndexedDB transaction can commit after the UI deadline. Keep the warning
+        // until the very same manifest and chunks are durable, without retrying a write.
+        if (confirmed == null && manifest != null) scheduleLateReceipt?.invoke {
+            fun sameCopy() = current() && currentManifest() == manifest
+            if (sameCopy() && withTimeoutOrNull(15_000L) { copy.confirmsGeneration(expected) } == true) {
+                currentCoroutineContext().ensureActive()
+                if (sameCopy()) onSave?.invoke(key, LocalWriteResult.Stored)
+            }
+        }
+        return confirmed == true
     }
 
     fun <T> load(key: String, serializer: KSerializer<T>): T? {

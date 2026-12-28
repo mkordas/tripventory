@@ -136,6 +136,157 @@ class OfflineReadCacheTest {
     }
 
     @Test
+    fun `authorized flight lanes do not wait on unrelated denial persistence but denied lanes still recover durably`() = runTest {
+        val blocked = CompletableDeferred<Unit>()
+        val release = CompletableDeferred<Unit>()
+        val storage = object : OfflineCacheStorage {
+            val values = mutableMapOf<String, String>()
+            var hold = false
+            override fun getStringOrNull(key: String) = values[key]
+            override fun putString(key: String, value: String) { values[key] = value }
+            override fun remove(key: String) { values.remove(key) }
+            override suspend fun awaitPersistence() {
+                if (hold) { blocked.complete(Unit); release.await() }
+            }
+        }
+        val cache = OfflineReadCache(storage, namespace = "independent-flight-grants")
+        val timed = OfflineReadCache.KEY_FLIGHTS
+        val dates = OfflineReadCache.KEY_DATE_ONLY_FLIGHTS
+        val pair = OfflineReadCache.KEY_FLIGHT_BRIEFING_HISTORY_SCOPE
+        val other = "entity:other"
+        storage.hold = true
+        val unrelated = async { cache.resolvePrivateRead(other, cache.beginPrivateRead(other), false) }
+        blocked.await()
+        try {
+            val staleTimed = cache.beginPrivateRead(timed)
+            val freshTimed = cache.beginPrivateRead(timed)
+            val freshDates = cache.beginPrivateRead(dates)
+            assertFalse(cache.grantTimedFlightHistory(staleTimed, emptyList()))
+            val grantedTimed = async { cache.grantTimedFlightHistory(freshTimed, emptyList()) }
+            val grantedDates = async { cache.grantDateOnlyFlightHistory(freshDates, emptyList()) }
+            runCurrent()
+            assertTrue(grantedTimed.isCompleted && grantedDates.isCompleted, "Permitted history must not wait behind another marker")
+            assertTrue(grantedTimed.await())
+            assertTrue(grantedDates.await())
+            val cancelled = launch {
+                currentCoroutineContext().cancel()
+                cache.grantDateOnlyFlightHistory(cache.beginPrivateRead(dates), emptyList())
+                error("Cancelled flight grant must not return success")
+            }
+            cancelled.join()
+            // A paired denial takes effect synchronously before its durable write obtains
+            // the same mutex. A now-denied flight grant must not take the fast path.
+            val denial = async { cache.resolvePrivateRead(pair, cache.beginPrivateRead(pair), false) }
+            runCurrent()
+            assertTrue(cache.privateReadDenied(pair))
+            val recovered = async { cache.grantTimedFlightHistory(cache.beginPrivateRead(timed), emptyList()) }
+            runCurrent()
+            assertFalse(recovered.isCompleted)
+            release.complete(Unit)
+            assertTrue(denial.await())
+            assertTrue(recovered.await())
+            assertTrue(cache.privateReadDenied(pair), "One source cannot lift the paired briefing refusal")
+            val retired = cache.beginPrivateRead(timed)
+            assertTrue(cache.resolvePrivateRead(timed, cache.beginPrivateRead(timed), false, listOf(timed)))
+            assertFalse(cache.grantTimedFlightHistory(retired, emptyList()))
+            assertTrue(cache.privateReadDenied(timed), "An older success cannot clear a direct source refusal")
+        } finally {
+            release.complete(Unit)
+        }
+        assertTrue(unrelated.await())
+        val reopened = OfflineReadCache(storage, namespace = "independent-flight-grants")
+        assertTrue(reopened.privateReadDenied(other))
+        assertTrue(reopened.privateReadDenied(pair))
+        assertTrue(reopened.privateReadDenied(timed))
+    }
+
+    @Test
+    fun `ordinary date-only receipt times out with a cache warning and preserves cancellation and current attempts`() = runTest {
+        val storage = object : OfflineCacheStorage {
+            val values = mutableMapOf<String, String>()
+            var gate = CompletableDeferred<Boolean>()
+            var started = CompletableDeferred<Unit>()
+            override fun getStringOrNull(key: String) = values[key]
+            override fun putString(key: String, value: String) { values[key] = value }
+            override fun remove(key: String) { values.remove(key) }
+            override suspend fun awaitPersistenceFor(keys: Set<String>): Boolean? {
+                assertTrue(keys.any { it.endsWith(".manifest") })
+                assertTrue(keys.size > 1, "The exact receipt includes referenced chunks")
+                started.complete(Unit)
+                return gate.await()
+            }
+            override suspend fun awaitPersistence() { error("Exact receipt must not fall back to a full queue") }
+        }
+        val events = mutableListOf<LocalWriteResult>()
+        val key = OfflineReadCache.KEY_DATE_ONLY_FLIGHTS
+        val cache = OfflineReadCache(storage, namespace = "ordinary-receipt", onSave = { eventKey, result ->
+            if (eventKey == key) events += result
+        })
+        val codec = ListSerializer(io.tripventory.shared.api.DateOnlyFlightDto.serializer())
+        val fresh = emptyList<io.tripventory.shared.api.DateOnlyFlightDto>()
+        cache.beginPrivateRead(key)
+        assertEquals(LocalWriteResult.Stored, cache.save(key, codec, fresh))
+        events.clear()
+        val waiting = async { cache.confirmsDateOnlyHistoryGeneration(fresh) }
+        storage.started.await()
+        advanceTimeBy(1_999)
+        runCurrent()
+        assertFalse(waiting.isCompleted)
+        advanceTimeBy(1)
+        runCurrent()
+        assertFalse(waiting.await())
+        assertEquals(listOf<LocalWriteResult>(LocalWriteResult.Failed("generation-unconfirmed")), events)
+        assertFalse(cache.privateReadDenied(key))
+        assertEquals(fresh, cache.load(key, codec))
+
+        // Delayed success clears only the warning for the original receipt.
+        for (retire in listOf(false, true)) {
+            events.clear()
+            storage.gate = CompletableDeferred()
+            var late: (suspend () -> Unit)? = null
+            assertFalse(cache.confirmsDateOnlyHistoryGeneration(fresh) { late = it })
+            assertEquals(listOf<LocalWriteResult>(LocalWriteResult.Failed("generation-unconfirmed")), events)
+            val receipt = async { checkNotNull(late).invoke() }
+            runCurrent()
+            if (retire) cache.beginPrivateRead(key)
+            storage.gate.complete(true)
+            receipt.await()
+            if (retire) assertEquals(1, events.size)
+            else assertEquals(LocalWriteResult.Stored, events.last())
+        }
+
+        // External cancellation remains cancellation, not a synthesized write warning.
+        events.clear()
+        storage.started = CompletableDeferred()
+        storage.gate = CompletableDeferred()
+        val cancelled = async { cache.confirmsDateOnlyHistoryGeneration(fresh) }
+        storage.started.await()
+        cancelled.cancel()
+        cancelled.join()
+        assertTrue(cancelled.isCancelled)
+        assertTrue(events.isEmpty())
+
+        // A superseded attempt must not report a warning for the newer generation.
+        storage.started = CompletableDeferred()
+        storage.gate = CompletableDeferred()
+        val retired = async { cache.confirmsDateOnlyHistoryGeneration(fresh) }
+        storage.started.await()
+        cache.beginPrivateRead(key)
+        advanceTimeBy(2_000)
+        runCurrent()
+        assertFalse(retired.await())
+        assertTrue(events.isEmpty())
+
+        storage.started = CompletableDeferred()
+        storage.gate = CompletableDeferred()
+        val exact = async { cache.confirmsDateOnlyHistoryGeneration(fresh) }
+        storage.started.await()
+        storage.gate.complete(true)
+        assertTrue(exact.await())
+        assertTrue(events.isEmpty())
+    }
+
+    @Test
     fun `authorization restoration stays denied until its marker is durable`() = runTest {
         val storage = object : OfflineCacheStorage {
             val values = mutableMapOf<String, String>()
