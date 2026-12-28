@@ -114,12 +114,31 @@ class FlightsWebE2ETest : WebE2ESupport() {
     @Tag("smoke")
     fun `desktop Records keeps keyboard focus during the real elevation refresh`() = withFailureArtifact {
         val held = mutableListOf<Route>()
+        val heldTimeline = mutableListOf<Route>()
         var releasing = false
+        var releasingTimeline = false
         page.route("**/api/v1/sights/achievement-elevations") { route ->
             if (route.request().method() == "GET" && !releasing) held += route else route.resume()
         }
+        page.route("**/api/v1/visits/timeline") { route ->
+            if (route.request().method() == "GET" && !releasingTimeline) heldTimeline += route else route.resume()
+        }
         openPersonalElevationRecords(bottomInset = 24.0, keyboard = true, afterRecordsOpen = {
-            page.waitForCondition { held.isNotEmpty() }
+            // The elevation GET must start while the unrelated real timeline is
+            // still withheld. The old serial refresh never made that request.
+            page.waitForCondition {
+                held.any { it.request().failure() == null } &&
+                    heldTimeline.any { it.request().failure() == null }
+            }
+            assertThat(page.locator("#personal-records-data-loading")).hasCount(1)
+            val timelineResponse = page.waitForResponse(
+                { it.request().method() == "GET" && it.url().endsWith("/api/v1/visits/timeline") },
+                {
+                    releasingTimeline = true
+                    heldTimeline.asReversed().filter { it.request().failure() == null }.forEach { it.resume() }
+                },
+            )
+            assertTrue(timelineResponse.ok(), "The real visit timeline must succeed before the focus check")
             assertThat(page.locator("#record-observed-highest")).hasCount(0)
             tabTo("record-airport-north")
             assertThat(page.locator("#record-airport-north-focused")).isVisible()

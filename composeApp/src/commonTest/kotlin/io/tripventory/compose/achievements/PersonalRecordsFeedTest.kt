@@ -25,6 +25,8 @@ import kotlin.test.Test
 import kotlin.test.assertFalse
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.builtins.serializer
@@ -225,6 +227,63 @@ class PersonalRecordsFeedTest {
         assertFalse(cache.privateReadDenied(key))
         assertEquals(cache.privateReadRevocations.value, restored.freshRevocation)
         assertEquals("fresh authorized data", cache.load(key, serializer))
+    }
+
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    @Test
+    fun `received elevation refusal survives cancellation only for its current owner and attempt`() = runTest {
+        val key = OfflineReadCache.KEY_OBSERVED_ELEVATIONS
+        val serializer = AchievementElevationExtremaDto.serializer()
+        val old = AchievementElevationExtremaDto(highest = AchievementElevationExtremeDto(1900, 1,
+            listOf(AchievementElevationSiteDto("old", "Old"))))
+        val fresh = AchievementElevationExtremaDto(highest = AchievementElevationExtremeDto(0, 1,
+            listOf(AchievementElevationSiteDto("fresh", "Fresh"))))
+        for (supersede in listOf("none", "attempt", "account")) {
+            val storage = MapSettings()
+            val namespace = "observed-refusal-$supersede"
+            val cache = OfflineReadCache(storage, namespace)
+            val timelineKey = OfflineReadCache.KEY_VISIT_TIMELINE
+            val timelineSerializer = ListSerializer(VisitTimelineEntryDto.serializer())
+            cache.save(key, serializer, old)
+            cache.save(timelineKey, timelineSerializer, emptyList())
+            val reply = CompletableDeferred<Unit>()
+            val entered = CompletableDeferred<Unit>()
+            val pending = async {
+                readRecordPrivateSource(cache, key, serializer, old, grantFresh = cache::grantObservedElevations) {
+                    entered.complete(Unit)
+                    reply.await()
+                    // Model a received HTTP refusal concurrent with retiring the
+                    // composition's child; the response itself is not a cancellation.
+                    currentCoroutineContext().cancel()
+                    throw ApiCallException(403, "denied")
+                }
+            }
+            runCurrent()
+            assertTrue(entered.isCompleted)
+            when (supersede) {
+                "attempt" -> assertTrue(cache.grantObservedElevations(cache.beginPrivateRead(key), fresh))
+                "account" -> {
+                    cache.clearAll()
+                    assertTrue(cache.grantObservedElevations(cache.beginPrivateRead(key), fresh))
+                }
+            }
+            reply.complete(Unit)
+            pending.join()
+            assertTrue(pending.isCancelled)
+            val restarted = OfflineReadCache(storage, namespace)
+            if (supersede == "none") {
+                assertTrue(cache.privateReadDenied(key))
+                assertTrue(restarted.privateReadDenied(key))
+                assertNull(cache.load(key, serializer))
+                assertNull(restarted.load(key, serializer))
+                assertEquals(emptyList(), restarted.load(timelineKey, timelineSerializer))
+            } else {
+                assertFalse(cache.privateReadDenied(key))
+                assertFalse(restarted.privateReadDenied(key))
+                assertEquals(fresh, cache.load(key, serializer))
+                assertEquals(fresh, restarted.load(key, serializer))
+            }
+        }
     }
 
     @Test

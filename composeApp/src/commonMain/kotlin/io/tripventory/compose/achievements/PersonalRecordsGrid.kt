@@ -57,6 +57,7 @@ import io.tripventory.shared.domain.records.RecordSite
 import io.tripventory.shared.domain.records.RecordTrip
 import io.tripventory.shared.offline.OfflineReadCache
 import io.tripventory.compose.UnvisitedTimelineReader
+import kotlinx.coroutines.async
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 import io.tripventory.shared.offline.PrivateReadRevocations
@@ -170,6 +171,21 @@ internal fun OverviewStatsWithRecords(
             refreshComplete = true
             return@LaunchedEffect
         }
+        // Elevation is an independent private source. A held visit timeline or
+        // aircraft catalogue must not delay starting this read. The child belongs
+        // to the current effect; its typed grant and account epoch are unchanged.
+        val observedRead = travelDataApi?.let { api ->
+            val retainCached = !loadedOnce
+            val fallback = observed.takeIf { retainCached }
+            async {
+                readRecordPrivateSource(readCache, OfflineReadCache.KEY_OBSERVED_ELEVATIONS,
+                    AchievementElevationExtremaDto.serializer(), fallback,
+                    discardOnFailure = !retainCached, expectedAccountEpoch = initial.accountEpoch,
+                    grantFresh = readCache::grantObservedElevations) {
+                    api.attractionElevationExtrema()
+                }
+            }
+        }
         val types = if (OfflineMode.disconnected.value) emptyList() else cancellableRunCatching { aircraftTypeApi?.types().orEmpty() }.getOrDefault(emptyList())
         if (travelDataApi != null) {
             val timelineKey = OfflineReadCache.KEY_VISIT_TIMELINE
@@ -185,17 +201,19 @@ internal fun OverviewStatsWithRecords(
                 if (visible != null && fresh != null) freshScopes[timelineKey] = fresh.stamp
                 (visible ?: cached(timelineKey, timelineSerializer)).orEmpty()
             }
-            observed = refresh(OfflineReadCache.KEY_OBSERVED_ELEVATIONS, AchievementElevationExtremaDto.serializer(),
-                observed.takeUnless { loadedOnce }, discardOnFailure = loadedOnce,
-                grantFresh = readCache::grantObservedElevations) {
-                travelDataApi.attractionElevationExtrema()
-            }
         }
         if (roadTripApi != null) {
             trips = refresh(OfflineReadCache.KEY_ROAD_TRIPS, ListSerializer(RoadTripDto.serializer()), trips,
                 grantFresh = readCache::grantRoadTrips) {
                 roadTripApi.list()
             }.orEmpty()
+        }
+        // Merge only after the parent has awaited the independently fenced read.
+        // Do not share the mutable stamps map with the child coroutine.
+        observedRead?.await()?.let { result ->
+            currentCoroutineContext().ensureActive()
+            observed = result.value
+            result.freshRevocation?.let { freshScopes[OfflineReadCache.KEY_OBSERVED_ELEVATIONS] = it }
         }
         currentCoroutineContext().ensureActive()
         if (initial.accountEpoch != readCache.privateReadRevocations.value.accountEpoch) return@LaunchedEffect
@@ -305,10 +323,14 @@ internal suspend fun <T : Any> readRecordPrivateSource(
     if (key == OfflineReadCache.KEY_VISIT_TIMELINE && cache.privateReadDenied(key)) return RecordSourceRead(null)
     val attempt = cache.beginPrivateRead(key)
     val result = cancellableRunCatching { fetch() }
-    if (key == OfflineReadCache.KEY_VISIT_TIMELINE && isAuthoritativeDenial(result.exceptionOrNull())) {
+    if ((key == OfflineReadCache.KEY_VISIT_TIMELINE || key == OfflineReadCache.KEY_OBSERVED_ELEVATIONS) &&
+        isAuthoritativeDenial(result.exceptionOrNull())) {
+        // A definitive response from a current owner/attempt must survive loss of
+        // the presentation waiter. Elevation is an independent typed source.
+        val evict = if (key == OfflineReadCache.KEY_VISIT_TIMELINE) listOf(key, OfflineReadCache.KEY_VISITS) else listOf(key)
         withContext(NonCancellable) {
             if (cache.privateReadRevocations.value.accountEpoch == expectedAccountEpoch && cache.currentPrivateRead(key, attempt))
-                cache.resolvePrivateRead(key, attempt, false, listOf(key, OfflineReadCache.KEY_VISITS))
+                cache.resolvePrivateRead(key, attempt, false, evict)
         }
         return RecordSourceRead(null)
     }
