@@ -736,7 +736,7 @@ internal fun WrappedStudioScreen(
  * card can be selected and copied. The PNG export draws the identical layout (text included) onto a bitmap.
  */
 @Composable
-private fun WrappedPreview(model: WrappedRenderModel, format: WrappedFormat, fonts: FontFamily, modifier: Modifier) {
+internal fun WrappedPreview(model: WrappedRenderModel, format: WrappedFormat, fonts: FontFamily, modifier: Modifier) {
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
     val direction = LocalLayoutDirection.current

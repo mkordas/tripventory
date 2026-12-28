@@ -61,7 +61,10 @@ import io.tripventory.compose.motion.LocalMotionForegroundState
 import io.tripventory.compose.motion.rememberMotionAppLifecycle
 import io.tripventory.compose.globe.GlobeCameraState
 import io.tripventory.compose.globe.GlobeShaders
+import io.tripventory.compose.globe.GlobeLook
 import io.tripventory.compose.globe.GlobeStyle
+import io.tripventory.compose.globe.LocalGlobeLook
+import io.tripventory.compose.globe.rememberGlobeFlags
 import io.tripventory.shared.api.AirportSnapshotEntryDto
 import io.tripventory.shared.api.FlightJourneyDto
 import io.tripventory.shared.api.FlightJourneyPositionDto
@@ -110,7 +113,10 @@ internal fun LiveFlightJourneyScreen(
     var cameraMode by remember(flightId, readCache) { mutableStateOf(JourneyCameraMode.FIT_ROUTE) }
     var view by remember(flightId, readCache) { mutableStateOf(JourneyView.MAP) }
     val globeCamera = remember(flightId, readCache) { GlobeCameraState() }
-    var globeStyle by remember(flightId, readCache) { mutableStateOf(GlobeStyle.ATLAS) }
+    val look = LocalGlobeLook.current ?: remember { GlobeLook() }
+    // Offline the pictures may be missing here, but the choice stays for the next globe.
+    var pictureless by remember(flightId, readCache) { mutableStateOf(false) }
+    val globeStyle = look.style?.takeUnless { pictureless } ?: GlobeStyle.ATLAS
     var topChromeHeight by remember(flightId, readCache) { mutableStateOf(116.dp) }
     val density = LocalDensity.current
     var showDayNight by remember(flightId, readCache) { mutableStateOf(true) }
@@ -405,6 +411,10 @@ internal fun LiveFlightJourneyScreen(
         journeyDisplayedPath(recordedTrackCoords, fallbackGreatCircle, gaps, source, isSynthetic, isReplaying,
             replayFrame, displayedProgress, cancelled = currentJourney.status == "CANCELLED")
     }
+    val airports = listOfNotNull(currentJourney.origin, currentJourney.destination, currentJourney.actualDestination).map { it.iataCode }.distinct()
+    val countryOf = airports.mapNotNull { code -> airportsByIata[code]?.countryName?.let { code to it } }.toMap()
+    val countryFlags = rememberGlobeFlags(countryOf.values.toSet())
+    val flags = remember(countryOf, countryFlags) { countryOf.mapNotNull { (code, country) -> countryFlags[country]?.let { code to it } }.toMap() }
     val globe: @Composable () -> Unit = {
         CompositionLocalProvider(LocalMotionForegroundState provides foreground) {
             FlightJourneyGlobe(
@@ -416,7 +426,8 @@ internal fun LiveFlightJourneyScreen(
                 track = recordedTrackCoords,
                 camera = globeCamera,
                 style = globeStyle,
-                onStyleUnavailable = { globeStyle = GlobeStyle.ATLAS },
+                onStyleUnavailable = { pictureless = true },
+                flags = if (look.flags) flags else emptyMap(),
                 cameraMode = cameraMode,
                 onCameraMode = { cameraMode = it },
                 replayProgress = replayProgress.takeIf { isReplaying },
@@ -444,7 +455,9 @@ internal fun LiveFlightJourneyScreen(
                 if (it == JourneyView.MAP) cameraMode = cameraMode.onFlatMap()
             },
             style = globeStyle.takeIf { GlobeShaders.isSupported },
-            onStyle = { globeStyle = it },
+            onStyle = { pictureless = false; look.style = it },
+            flags = look.flags,
+            onFlags = if (flags.isEmpty()) null else ({ look.flags = !look.flags }),
             dayNightAvailable = globeInstant != null,
             showDayNight = showDayNight,
             onToggleDayNight = { showDayNight = !showDayNight },

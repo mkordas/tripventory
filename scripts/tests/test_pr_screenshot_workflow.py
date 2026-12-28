@@ -944,7 +944,7 @@ class ScreenshotWorkflowTest(unittest.TestCase):
         self.assertIn("needs.render-merge.outputs.rendered != 'true' && needs.render-merge.outputs.obsolete != 'true'", caller)
         self.assertIn("needs.render-head.result == 'success' && needs.render-head.outputs.rendered == 'true'", caller)
         self.assertIn("inputs.mode == 'merge' && 9 || 45", renderer)
-        self.assertIn("(inputs.mode == 'merge' || steps.late.outputs.selected == 'true') && (fromJSON(steps.preflight.outputs.count || '0') >= 10 && 6 || 3) || 30", renderer)
+        self.assertIn("(inputs.mode == 'merge' || steps.late.outputs.selected == 'true') && (fromJSON(steps.preflight.outputs.count || '0') >= 10 && 6 || 5) || 30", renderer)
         self.assertIn('if [[ "$SOURCE_MODE" == merge ]]; then export CI=false; fi', renderer)
         self.assertIn("steps.build.outputs.obsolete || steps.capture.outputs.obsolete", renderer)
         self.assertIn("steps.head-cache.outputs.hit != 'true'", renderer)

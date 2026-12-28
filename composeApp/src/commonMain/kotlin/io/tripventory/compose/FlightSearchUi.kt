@@ -137,6 +137,7 @@ internal fun DateOnlyFlightDto.toSavedOption() = SavedFlightOption(
     timePrecision = timePrecision,
     departureSpanStart = departureSpanStart,
     departureSpanEnd = departureSpanEnd,
+    firstTimeCountries = firstTimeCountries,
 )
 
 /** Timed and untimed historical flights in one list, newest departure span key first; ties keep the server order. */

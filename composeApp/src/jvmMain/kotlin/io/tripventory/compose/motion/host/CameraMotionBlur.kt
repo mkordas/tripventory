@@ -77,7 +77,7 @@ internal class CameraMotionBlur(private val width: Int, private val height: Int)
         return top + (bottom - top) * fy
     }
 
-    /** Beside the globe the nearest ground at the limb decides, so the movement has no edge there. */
+    /** Beside the globe the nearest ground at the limb decides, so the movement has no edge there. It fades with the air: the sky and the words in it stand still. */
     private fun travel(x: Double, y: Double, open: GlobeView, middle: GlobeView, close: GlobeView, k: Int) {
         val ray = (middle.look * middle.focalPx + middle.right * (x - middle.opticalCenter.x) - middle.up * (y - middle.opticalCenter.y)).normalized()
         val b = middle.eye dot ray
@@ -86,8 +86,10 @@ internal class CameraMotionBlur(private val width: Int, private val height: Int)
         val from = open.project(ground)
         val to = close.project(ground)
         val still = b >= 0 || from == null || to == null
-        dx[k] = if (still) 0f else to!!.x - from!!.x
-        dy[k] = if (still) 0f else to!!.y - from!!.y
+        val above = if (inside >= 0) 0.0 else (sqrt((middle.eye dot middle.eye) - b * b) - 1) * middle.focalPx / -b
+        val air = (1 - above / (AIR_SHARE * width)).coerceIn(0.0, 1.0).toFloat()
+        dx[k] = if (still) 0f else (to!!.x - from!!.x) * air
+        dy[k] = if (still) 0f else (to!!.y - from!!.y) * air
         val length = hypot(dx[k], dy[k])
         // A fast zoom may cross a large part of the picture near its edges; beyond this the samples would show as copies.
         val limit = MAX_SHARE * width
@@ -103,6 +105,8 @@ internal class CameraMotionBlur(private val width: Int, private val height: Int)
         const val BITS = 21
         const val MASK = (1L shl BITS) - 1
         const val MAX_SHARE = 0.045f
+        /** Height of the moving air above the limb, as a part of the width of the picture. */
+        const val AIR_SHARE = 0.07
         const val LEVELS = 4096
         val RED = LongArray(256) { ((it / 255.0).let { c -> if (c <= 0.04045) c / 12.92 else ((c + 0.055) / 1.055).pow(2.4) } * (LEVELS - 1)).roundToLong() }
         val GREEN = LongArray(256) { RED[it] shl BITS }

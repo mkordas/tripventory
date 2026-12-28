@@ -67,6 +67,11 @@ object UiTextFlightJourney {
     const val STYLE_ATLAS = "flight_journey.style_atlas"
     const val STYLE_SATELLITE = "flight_journey.style_satellite"
     const val STYLE_NIGHT = "flight_journey.style_night"
+    const val STYLE_DAY = "flight_journey.style_day"
+    const val STYLE_SUNSET = "flight_journey.style_sunset"
+    const val STYLE_SHORT_DAY = "flight_journey.style_short_day"
+    const val STYLE_SHORT_SUNSET = "flight_journey.style_short_sunset"
+    const val FLAGS = "flight_journey.flags"
     const val MAP_DESCRIPTION = "flight_journey.map_description"
 
     const val STYLE_SHORT_ATLAS = "flight_journey.style_short_atlas"
