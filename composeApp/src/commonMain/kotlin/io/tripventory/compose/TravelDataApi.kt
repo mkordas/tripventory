@@ -19,6 +19,7 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.contentType
 import io.ktor.http.encodeURLPathPart
 import io.ktor.serialization.kotlinx.json.json
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ensureActive
 import io.tripventory.shared.api.MarginaliaSummaryDto
 import io.tripventory.shared.domain.wrapped.WrappedRange
@@ -146,6 +147,8 @@ interface TravelDataApi {
         limit: Int,
     ): io.tripventory.shared.api.CsvImportRowPageDto = throw UnsupportedOperationException("Import paging unavailable")
 
+    /** Private import surface bound to the exact login that owned a boarding pass; unsupported adapters fail closed. */
+    fun forBoardingPassLogin(generation: GoogleLoginGeneration): TravelDataApi? = null
     suspend fun previewFlightCsv(csvText: String): CsvImportPreviewDto
     suspend fun getFlightCsvPreview(batchId: String): CsvImportPreviewDto
     suspend fun reviewFlightCsv(batchId: String, request: CsvReviewRequestDto): CsvImportPreviewDto
@@ -337,10 +340,18 @@ class KtorTravelDataApi(
     private val quickVisitAllowed: (() -> Boolean)? = null,
     private val quickVisitWriteAllowed: Boolean = false,
     private val exploreConnectionEpoch: Long? = null,
+    private val boardingPassLogin: GoogleLoginGeneration? = null,
 ) : TravelDataApi {
 
     override fun forSharingAccount(accountNamespace: String): TravelDataApi =
-        KtorTravelDataApi(http, baseUrl, accessTokens, languageTag, accountNamespace)
+        KtorTravelDataApi(http, baseUrl, accessTokens, languageTag, accountNamespace, boardingPassLogin = boardingPassLogin)
+
+    override fun forBoardingPassLogin(generation: GoogleLoginGeneration): TravelDataApi? {
+        val provider = accessTokens as? GoogleAuthProvider ?: return null
+        if (provider.loginGeneration?.value !== generation ||
+            (boardingPassLogin != null && boardingPassLogin !== generation)) return null
+        return KtorTravelDataApi(http, baseUrl, accessTokens, languageTag, sharingExpectedAccount, boardingPassLogin = generation)
+    }
 
     override fun forExploreQuickVisit(accountNamespace: String, allowed: () -> Boolean): TravelDataApi? =
         bindExploreScope(accountNamespace, allowed, write = true)
@@ -349,7 +360,7 @@ class KtorTravelDataApi(
         bindExploreScope(accountNamespace, allowed, write = false)
 
     private fun bindExploreScope(accountNamespace: String, allowed: () -> Boolean, write: Boolean): TravelDataApi? {
-        if (quickVisitNamespace != null) return null
+        if (quickVisitNamespace != null || boardingPassLogin != null) return null
         val binding = captureExploreRequestBinding(accessTokens, baseUrl, accountNamespace, allowed) ?: return null
         return KtorTravelDataApi(http, baseUrl, accessTokens, languageTag, sharingExpectedAccount,
             accountNamespace, binding.login, allowed, write, binding.connectionEpoch).takeIf { it.isExploreStateReadCurrent() }
@@ -1118,7 +1129,7 @@ class KtorTravelDataApi(
         header(HttpHeaders.AcceptLanguage, preferredLanguage)
     }
 
-    /** A Settings coroutine may outlive its account while a token refresh is suspended. */
+    /** Pin sharing across token refresh. */
     private suspend fun <T> sharingCall(block: suspend (token: String?) -> T): T {
         val expected = sharingExpectedAccount ?: return call(block = block)
         return scopedTravelRequest(accessTokens, { checkSharingAccount(accessTokens, baseUrl, expected) }, "Sharing account unavailable",
@@ -1132,12 +1143,48 @@ class KtorTravelDataApi(
             { tokens, request -> call(tokens, request) }, block)
     }
 
+    /** Pin the original login (not just subject) across token lookup, refresh and response. */
+    private suspend fun <T> boardingPassCall(generation: GoogleLoginGeneration, block: suspend (String?) -> T): T {
+        val provider = accessTokens as? GoogleAuthProvider ?: throw CancellationException("Import login unavailable")
+        suspend fun checkLogin() = ensureBoardingPassLogin(generation)
+        checkLogin()
+        val scopedTokens = object : AccessTokenProvider {
+            override suspend fun accessTokenOrNull(): String? {
+                checkLogin()
+                val token = provider.accessTokenOrNull()
+                checkLogin()
+                return token ?: throw CancellationException("Import login unavailable")
+            }
+            override suspend fun refreshAccessTokenAfterUnauthorized(failedToken: String?): String? {
+                checkLogin()
+                val token = provider.refreshAccessTokenAfterUnauthorized(failedToken)
+                checkLogin()
+                return token
+            }
+        }
+        try {
+            return withAccessTokenRetry(scopedTokens) { token ->
+                checkLogin()
+                try { block(token) } finally { checkLogin() }
+            }
+        } finally { checkLogin() }
+    }
+
+    private suspend fun ensureBoardingPassLogin(generation: GoogleLoginGeneration) {
+        kotlinx.coroutines.currentCoroutineContext().ensureActive()
+        if ((accessTokens as? GoogleAuthProvider)?.loginGeneration?.value !== generation)
+            throw CancellationException("Import login changed")
+    }
+
     private suspend fun <T> call(tokens: AccessTokenProvider? = accessTokens, block: suspend (token: String?) -> T): T = try {
-        withAccessTokenRetry(tokens, block)
+        val generation = boardingPassLogin
+        if (generation == null) withAccessTokenRetry(tokens, block) else boardingPassCall(generation, block)
     } catch (error: ClientRequestException) {
         throw apiCallException(error.response.status.value, error.response.bodyAsText())
     } catch (error: ServerResponseException) {
         throw apiCallException(error.response.status.value, error.response.bodyAsText())
+    } finally {
+        boardingPassLogin?.let { ensureBoardingPassLogin(it) }
     }
 
 

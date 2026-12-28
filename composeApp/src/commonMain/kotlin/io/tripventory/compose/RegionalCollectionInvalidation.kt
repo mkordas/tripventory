@@ -22,6 +22,8 @@ private fun <T> OfflineReadCache.changed(result: T): T = result.also { invalidat
 internal fun TravelDataApi.invalidateRegionalAfterWrites(cache: OfflineReadCache): TravelDataApi {
     val api = this
     return object : TravelDataApi by api {
+        override fun forBoardingPassLogin(generation: GoogleLoginGeneration): TravelDataApi? =
+            api.forBoardingPassLogin(generation)?.invalidateRegionalAfterWrites(cache)
         override suspend fun recordHereNow(request: HereNowRequestDto) = cache.changed(api.recordHereNow(request))
         override fun forExploreQuickVisit(accountNamespace: String, allowed: () -> Boolean): TravelDataApi? =
             api.forExploreQuickVisit(accountNamespace, allowed)?.invalidateRegionalAfterWrites(cache)
