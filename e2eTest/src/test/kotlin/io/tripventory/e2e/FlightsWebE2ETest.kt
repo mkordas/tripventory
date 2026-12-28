@@ -2595,7 +2595,8 @@ class FlightsWebE2ETest : WebE2ESupport() {
 
         val viewport = requireNotNull(page.viewportSize())
         page.setViewportSize(390, 844)
-        passport.scrollComposeInMainList(verticalInset = 16.0)
+        // The score slot makes the whole collapsed passport nearly as tall as the phone list.
+        passport.scrollComposeInMainList()
         page.waitForCondition {
             val headerBounds = header.boundingBox()
             val visitBounds = visits.boundingBox()
