@@ -4,9 +4,9 @@
 Source: Natural Earth 1:10m (public domain), https://naturalearth.s3.amazonaws.com/
 10m_physical/ne_10m_land.zip and 10m_cultural/ne_10m_admin_0_boundary_lines_land.zip
 
-Format, little endian: "TVC1", then three lists: small islands, larger land cut into squares of TILE degrees, borders. A list is a
-uint16 count; an entry is uint16 points, int32 longitude and latitude of the first point in 1e-4 degrees, then the difference to the
-previous point as two zigzag varints. Corners of a square lie exactly on its sides.
+Format, little endian: "TVC2", then three lists: small islands, larger land cut into squares of TILE degrees, borders. A list is a
+uint16 count and a uint16 number of units in one degree; an entry is the number of points and then longitude and latitude of each
+point as the difference to the previous one, all as varints (differences zigzag). The first point differs from 0, 0. Corners of a square lie exactly on its sides.
 
 Usage: build-coasts.py ne_10m_land.zip ne_10m_admin_0_boundary_lines_land.zip coasts.bin
 """
@@ -19,9 +19,15 @@ ISLAND_SPAN = 1.5
 MIN_SPAN = 0.008
 SOUTH, NORTH = -60, 76
 TILE = 4
-ISLAND_TOLERANCE = 0.0018
-LAND_TOLERANCE = 0.005
-BORDER_TOLERANCE = 0.005
+# In degrees of latitude, so the same distance on the ground everywhere; three times as much beyond FAR degrees north or south.
+ISLAND_TOLERANCE = 0.003
+LAND_TOLERANCE = 0.007
+BORDER_TOLERANCE = 0.007
+FAR = 60
+ISLAND_UNITS = 2000
+LAND_UNITS = 1000
+# One bundled file, see docs/architecture/STATIC_DATA_STORAGE.md.
+MAX_BYTES = 512 * 1024
 
 
 def shapes(source):
@@ -49,13 +55,14 @@ def simplified(line, tolerance):
     while stack:
         a, b = stack.pop()
         (ax, ay), (bx, by) = line[a], line[b]
-        dx, dy = bx - ax, by - ay
-        size = dx * dx + dy * dy
         worst, index = 0.0, -1
         for i in range(a + 1, b):
-            px, py = line[i][0] - ax, line[i][1] - ay
+            east = math.cos(math.radians(line[i][1]))
+            dx, dy = (bx - ax) * east, by - ay
+            size = dx * dx + dy * dy
+            px, py = (line[i][0] - ax) * east, line[i][1] - ay
             t = 0 if size == 0 else max(0, min(1, (px * dx + py * dy) / size))
-            d = ((px - t * dx) ** 2 + (py - t * dy) ** 2) ** 0.5
+            d = ((px - t * dx) ** 2 + (py - t * dy) ** 2) ** 0.5 / (3 if abs(line[i][1]) > FAR else 1)
             if d > worst:
                 worst, index = d, i
         if worst > tolerance:
@@ -116,7 +123,6 @@ def joined(pieces):
 
 
 def varint(value):
-    value = value * 2 if value >= 0 else -value * 2 - 1
     out = bytearray()
     while value > 127:
         out.append(value & 127 | 128)
@@ -125,19 +131,23 @@ def varint(value):
     return out
 
 
-def encoded(line, closed):
+def zigzag(value):
+    return varint(value * 2 if value >= 0 else -value * 2 - 1)
+
+
+def encoded(line, closed, units):
     points = []
     for x, y in line:
-        p = (round(x * 1e4), round(y * 1e4))
+        p = (round(x * units), round(y * units))
         if not points or points[-1] != p:
             points.append(p)
     if closed and len(points) > 1 and points[0] == points[-1]:
         points.pop()
     if len(points) < (3 if closed else 2):
         return None
-    data = bytearray(struct.pack("<H2i", len(points), *points[0]))
-    for (ax, ay), (bx, by) in zip(points, points[1:]):
-        data += varint(bx - ax) + varint(by - ay)
+    data = varint(len(points))
+    for (ax, ay), (bx, by) in zip([(0, 0)] + points, points):
+        data += zigzag(bx - ax) + zigzag(by - ay)
     return bytes(data)
 
 
@@ -149,16 +159,18 @@ def main(land, borders, target):
         if span < MIN_SPAN or max(ys) < SOUTH or min(ys) > NORTH:
             continue
         if span <= ISLAND_SPAN:
-            islands.append(encoded(simplified(ring, ISLAND_TOLERANCE), True))
+            islands.append(encoded(simplified(ring, ISLAND_TOLERANCE), True, ISLAND_UNITS))
         else:
             # Simplified before the cut, so both sides of a cut agree.
-            squared += [encoded(tile, True) for tile in squares(simplified(ring, LAND_TOLERANCE))]
-    lines = [encoded(simplified(line, BORDER_TOLERANCE), False) for line in joined(list(shapes(borders)))]
-    out = bytearray(b"TVC1")
-    for entries in (islands, squared, lines):
+            squared += [encoded(tile, True, LAND_UNITS) for tile in squares(simplified(ring, LAND_TOLERANCE))]
+    lines = [encoded(simplified(line, BORDER_TOLERANCE), False, LAND_UNITS) for line in joined(list(shapes(borders)))]
+    out = bytearray(b"TVC2")
+    for units, entries in ((ISLAND_UNITS, islands), (LAND_UNITS, squared), (LAND_UNITS, lines)):
         entries = [entry for entry in entries if entry]
-        out += struct.pack("<H", len(entries)) + b"".join(entries)
+        out += struct.pack("<2H", len(entries), units) + b"".join(entries)
         print(len(entries), sum(map(len, entries)))
+    if len(out) > MAX_BYTES:
+        sys.exit(f"{len(out)} bytes are more than the limit of {MAX_BYTES}")
     with open(target, "wb") as file:
         file.write(out)
     print(len(out), "bytes")

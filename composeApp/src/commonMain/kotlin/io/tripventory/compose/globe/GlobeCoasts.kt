@@ -41,7 +41,6 @@ internal class GlobeCoasts internal constructor(islands: List<FloatArray>, squar
 
     companion object {
         private const val REACH = 7.0
-        private const val UNIT = 1e-4
         /** Sides of the squares in degrees, as in the script. */
         private const val SQUARE = 4
 
@@ -69,26 +68,31 @@ internal class GlobeCoasts internal constructor(islands: List<FloatArray>, squar
         }
 
         internal fun decode(bytes: ByteArray): GlobeCoasts {
-            require(bytes.size > 10 && bytes.decodeToString(0, 4) == "TVC1") { "Not a file of coasts" }
+            require(bytes.size > 10 && bytes.decodeToString(0, 4) == "TVC2") { "Not a file of coasts" }
             var at = 4
             fun byte() = bytes[at++].toInt() and 255
             fun short() = byte() or (byte() shl 8)
-            fun int() = short() or (short() shl 16)
-            fun step(): Int {
+            fun number(): Int {
                 var value = 0
                 var shift = 0
                 while (true) { val next = byte(); value = value or ((next and 127) shl shift); if (next < 128) break; shift += 7 }
-                return (value ushr 1) xor -(value and 1)
+                return value
             }
-            fun list() = List(short()) {
-                val count = short()
-                var x = int()
-                var y = int()
-                FloatArray(count * 2).also { points ->
-                    for (i in 0 until count) {
-                        if (i > 0) { x += step(); y += step() }
-                        points[i * 2] = (x * UNIT).toFloat()
-                        points[i * 2 + 1] = (y * UNIT).toFloat()
+            fun step() = number().let { (it ushr 1) xor -(it and 1) }
+            fun list(): List<FloatArray> {
+                val entries = short()
+                val units = short().toDouble()
+                return List(entries) {
+                    var x = 0
+                    var y = 0
+                    val count = number()
+                    FloatArray(count * 2).also { points ->
+                        for (i in 0 until count) {
+                            x += step()
+                            y += step()
+                            points[i * 2] = (x / units).toFloat()
+                            points[i * 2 + 1] = (y / units).toFloat()
+                        }
                     }
                 }
             }
