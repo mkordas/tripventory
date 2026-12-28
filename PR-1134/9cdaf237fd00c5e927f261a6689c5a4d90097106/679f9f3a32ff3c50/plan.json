@@ -1,7 +1,7 @@
 {
   "pr": 1134,
-  "head": "134e32df21abd42a2b2c35dd0b98ae7ff5237117",
-  "revision": "134e32df21abd42a2b2c35dd0b98ae7ff5237117",
+  "head": "9cdaf237fd00c5e927f261a6689c5a4d90097106",
+  "revision": "9cdaf237fd00c5e927f261a6689c5a4d90097106",
   "spec": "logbook",
   "views": [
     "logbook-memory-wide",
@@ -26,5 +26,5 @@
     "logbook-selection-pl-phone": "mobile",
     "logbook-journey-phone": "mobile"
   },
-  "key": "d843d9074a1a0cc4"
+  "key": "679f9f3a32ff3c50"
 }
