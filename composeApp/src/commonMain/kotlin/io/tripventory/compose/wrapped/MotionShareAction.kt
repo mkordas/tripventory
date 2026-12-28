@@ -1,7 +1,11 @@
 package io.tripventory.compose.wrapped
 
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.Icon
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -11,7 +15,9 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
+import io.tripventory.compose.UiTextMotion
 import io.tripventory.compose.UiTextWrapped
+import io.tripventory.compose.flight.journey.JourneyGlobeIcons
 import io.tripventory.shared.domain.motion.StoryContextKind
 import io.tripventory.shared.domain.wrapped.WrappedStoryLaunch
 
@@ -40,6 +46,8 @@ internal fun MotionShareAction(
         },
         modifier = modifier.fillMaxWidth().heightIn(min = 48.dp).testTag(testTag),
     ) {
+        Icon(JourneyGlobeIcons.Film, contentDescription = strings.text(UiTextMotion.TAB_VIDEO), modifier = Modifier.size(20.dp))
+        Spacer(Modifier.width(8.dp))
         Text(strings.text(labelKey))
     }
 }
