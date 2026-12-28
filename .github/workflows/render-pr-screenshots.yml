@@ -229,8 +229,10 @@ jobs:
         id: capture
         if: steps.preflight.outputs.active == 'true' && steps.late.outputs.obsolete != 'true' && inputs.capture && steps.build.outputs.obsolete != 'true'
         # Large plans can take over four minutes on a prebuilt bundle.
-        # Keep small captures fast to fall back and leave full HEAD builds unchanged.
-        timeout-minutes: ${{ (inputs.mode == 'merge' || steps.late.outputs.selected == 'true') && (fromJSON(steps.preflight.outputs.count || '0') >= 10 && 6 || 3) || 30 }}
+        # The CI bundle contains the app, not JVM test classes. Cold shared and E2E
+        # compilation consumed the old three minutes before Chromium ran (PR 1144).
+        # Keep the nine-minute merge job cap and the same HEAD fallback.
+        timeout-minutes: ${{ (inputs.mode == 'merge' || steps.late.outputs.selected == 'true') && (fromJSON(steps.preflight.outputs.count || '0') >= 10 && 6 || 5) || 30 }}
         env:
           GH_TOKEN: ${{ github.token }}
         working-directory: target
