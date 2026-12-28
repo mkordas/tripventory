@@ -1089,28 +1089,39 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.addInitScript(
             """
             window.rejectOfflineOverviewSave = true;
-            window.overviewQuotaAudit = { rejected: 0, lastReject: 0, committedManifests: 0 };
-            // Only the real Overview cache writes are fault-injected. Count actual
-            // rejected puts and successful manifest transactions, never payloads.
+            window.overviewQuotaAudit = { rejected: 0, committedManifests: 0,
+                rejectedGenerations: new Set(), committedGenerations: new Set() };
+            // Refuse the final all-time manifest put once for each armed phase.
+            // A generation's chunks may have been queued much earlier; failing
+            // the manifest tests one complete publication attempt, not a guessed
+            // quiet period between unrelated per-chunk storage errors.
             const originalPut = IDBObjectStore.prototype.put;
+            const manifestKey = "tripventory.store.cache.local.overview_stats_v3_all.manifest";
             IDBObjectStore.prototype.put = function (value, key) {
-                const name = String(key);
-                const targeted = name.startsWith("tripventory.store.cache.local.overview_stats_");
-                if (targeted && window.rejectOfflineOverviewSave) {
+                const targeted = String(key) === manifestKey;
+                const generation = targeted && typeof value === "string" ?
+                    value.match(/"generation"\s*:\s*([1-9]\d*)/)?.[1] : null;
+                if (targeted && window.rejectOfflineOverviewSave && generation) {
+                    window.rejectOfflineOverviewSave = false;
                     window.overviewQuotaAudit.rejected++;
-                    window.overviewQuotaAudit.lastReject = performance.now();
+                    window.overviewQuotaAudit.rejectedGenerations.add(generation);
+                    // Do not touch the previous manifest or any other stored key.
                     throw new DOMException("Test storage quota exceeded", "QuotaExceededError");
                 }
                 const request = originalPut.apply(this, arguments);
-                if (name === "tripventory.store.cache.local.overview_stats_v3_all.manifest") {
-                    this.transaction.addEventListener("complete", () => window.overviewQuotaAudit.committedManifests++, { once: true });
+                if (targeted && generation) {
+                    this.transaction.addEventListener("complete", () => {
+                        window.overviewQuotaAudit.committedManifests++;
+                        window.overviewQuotaAudit.committedGenerations.add(generation);
+                    }, { once: true });
                 }
                 return request;
             };
             """.trimIndent()
         )
+        seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
         page.navigate(webBaseUrl)
-        dismissFirstAtlasForEmptyAccount()
+        page.locator("#overview-stats").waitFor()
         val warning = page.getByText("Offline copy not updated: device storage is full.")
         val hidden = Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN)
         val exact = Page.GetByTextOptions().setExact(true)
@@ -1120,13 +1131,39 @@ class OverviewWebE2ETest : WebE2ESupport() {
         fun committedManifests(): Int =
             (page.evaluate("() => window.overviewQuotaAudit.committedManifests") as Number).toInt()
         fun awaitRejectedCopy(after: Int) {
-            // A logical generation can emit multiple deferred quota failures.
-            // Test Dismiss after a real failed write and a quiet observed
-            // failure interval, not immediately after the first queued chunk.
+            // A real rejected final manifest is the batch boundary. No delay
+            // guesses how long its preceding chunks take to flush.
+            page.waitForCondition { rejectedWrites() == after + 1 }
+            assertTrue(page.evaluate(
+                """
+                () => !window.rejectOfflineOverviewSave &&
+                    [...window.overviewQuotaAudit.rejectedGenerations].every(
+                        generation => !window.overviewQuotaAudit.committedGenerations.has(generation))
+                """.trimIndent(),
+            ) == true, "A rejected publication must not count as a committed generation")
             page.waitForCondition {
                 page.evaluate(
-                    "after => window.overviewQuotaAudit.rejected > after && performance.now() - window.overviewQuotaAudit.lastReject >= 700",
-                    after,
+                    """
+                    () => new Promise(resolve => {
+                        const db = globalThis.__tvIdb?.['tripventory-offline'];
+                        if (!db) { resolve(false); return; }
+                        try {
+                            const tx = db.transaction('kv', 'readonly');
+                            let valid = false;
+                            tx.oncomplete = () => resolve(valid);
+                            tx.onerror = tx.onabort = () => resolve(false);
+                            const request = tx.objectStore('kv').get('tripventory.store.cache.local.overview_stats_v3_all.manifest');
+                            request.onsuccess = () => {
+                                // A previously committed manifest is allowed to
+                                // remain; the specifically refused generation is not.
+                                if (request.result === undefined) { valid = true; return; }
+                                const generation = typeof request.result === 'string' &&
+                                    request.result.match(/"generation"\s*:\s*([1-9]\d*)/)?.[1];
+                                valid = !!generation && !window.overviewQuotaAudit.rejectedGenerations.has(generation);
+                            };
+                        } catch (_) { resolve(false); }
+                    })
+                    """.trimIndent(),
                 ) == true
             }
             warning.waitFor()
@@ -1142,7 +1179,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
             page.waitForCondition {
                 assertEquals(dismissRoute, page.url(), "Dismiss must not navigate away from Overview")
                 assertTrue(!warning.isVisible, "Dismissed warning must stay hidden on the current Overview")
-                assertEquals(beforeDismiss, rejectedWrites(), "No further quota rejection may reassert the dismissed warning")
+                assertEquals(beforeDismiss, rejectedWrites(), "The armed manifest refusal must happen exactly once")
                 System.nanoTime() - hiddenSince >= 700_000_000L
             }
         } catch (failure: Throwable) {
@@ -1151,9 +1188,12 @@ class OverviewWebE2ETest : WebE2ESupport() {
             throw failure
         }
 
-        fun reopenOverview() {
+        fun reopenOverview(rejectNextManifest: Boolean) {
             page.locator("#navigation-road_trips").clickCompose()
             page.locator("#road-trip-city-search").waitFor()
+            // Arm only the next deliberate Overview reload, after leaving the
+            // original route. Independent later failures are not suppressed.
+            page.evaluate("armed => { window.rejectOfflineOverviewSave = armed; }", rejectNextManifest)
             val response = page.waitForResponse({ response ->
                 response.request().method() == "GET" &&
                     java.net.URI(response.url()).path == "/api/v1/dashboard/overview-stats"
@@ -1164,11 +1204,11 @@ class OverviewWebE2ETest : WebE2ESupport() {
         }
 
         val beforeSecondFailure = rejectedWrites()
-        reopenOverview()
+        reopenOverview(rejectNextManifest = true)
         awaitRejectedCopy(after = beforeSecondFailure)
         val beforeRecovery = committedManifests()
-        page.evaluate("window.rejectOfflineOverviewSave = false")
-        reopenOverview()
+        page.evaluate("window.overviewQuotaAudit.recoveryBaseline = new Set(window.overviewQuotaAudit.committedGenerations)")
+        reopenOverview(rejectNextManifest = false)
         page.waitForCondition { committedManifests() > beforeRecovery }
         // Confirm the actual all-time generation and each referenced chunk in a
         // read-only transaction. A manifest commit alone may follow an older
@@ -1194,7 +1234,10 @@ class OverviewWebE2ETest : WebE2ESupport() {
                             let manifest;
                             try { manifest = JSON.parse(raw); } catch (_) { return; }
                             if (!generation || !Number.isInteger(manifest.chunks) || manifest.chunks < 1 ||
-                                manifest.chunks > 10000 || typeof manifest.checksum !== 'string' || !manifest.checksum) return;
+                                manifest.chunks > 10000 || typeof manifest.checksum !== 'string' || !manifest.checksum ||
+                                window.overviewQuotaAudit.rejectedGenerations.has(generation[1]) ||
+                                !window.overviewQuotaAudit.committedGenerations.has(generation[1]) ||
+                                window.overviewQuotaAudit.recoveryBaseline.has(generation[1])) return;
                             valid = true;
                             for (let i = 0; i < manifest.chunks; i++) {
                                 const chunk = store.getKey(prefix + '.g' + generation[1] + '.c' + i);
