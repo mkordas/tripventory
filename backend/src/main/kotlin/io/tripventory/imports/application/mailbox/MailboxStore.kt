@@ -44,6 +44,8 @@ internal data class MailboxState(
     val nextRun: Long = 0,
     val lastComplete: Long? = null,
     val expires: Long,
+    /** Version of the separate attachment opt-in. Null or outdated means attachments stay closed. */
+    val attachments: Int? = null,
     // Whose lease is running. Stopping a historical search must not interrupt a daily scan.
     val leaseLane: MailLane = MailLane.DAILY,
     // A provider's Retry-After binds every request for this mailbox, whichever scan received it.
@@ -56,7 +58,8 @@ internal class MailPermit(
     val lease: UUID, val deadline: Long, val lane: MailLane, val history: UUID?
 )
 
-internal class MailRecord(val id: String, val extraction: MailExtraction)
+/** [more] holds further legs of the same message. Each becomes its own review item. */
+internal class MailRecord(val id: String, val extraction: MailExtraction, val more: List<MailNotice> = emptyList())
 
 /** All operations except provider I/O run inside a short owner-locked transaction. */
 internal interface MailboxTransaction {
@@ -73,6 +76,13 @@ internal interface MailboxTransaction {
     fun cancelHistory()
     fun review(): List<MailReview>
     fun dismiss(id: UUID): Boolean
+    /** Emails whose attachments could not be read at all. A partly read one says so on its own items. */
+    fun unreadDocuments(): Int
+    /**
+     * Erases everything read from attachments. The message itself stays marked as checked, exactly as
+     * ordinary sync would have left it, so a later opt-in cannot bring anything back.
+     */
+    fun eraseDocuments()
     fun purge()
 }
 

@@ -207,6 +207,12 @@ class CountryCatalogService(
         return options to repository.findFlightOverview(userId, options.transitThresholdMinutes)
     }
 
+    /** Analytics uses canonical endpoint IDs/current airport metadata, not localized historical landing labels. */
+    internal fun analyticsFlights(userId: UUID): Pair<CountryCountingOptions, CountryFlightOverview> {
+        val options = loadCountingOptions(userId)
+        return options to repository.findAnalyticsFlightOverview(userId, options.transitThresholdMinutes)
+    }
+
     fun overviewCountries(
         userId: UUID, acceptLanguage: String?, options: CountryCountingOptions, landings: List<FlightLanding>,
         candidateIds: Set<UUID>, includeStoredVisits: Boolean, readLifetimeLastVisit: Boolean = true

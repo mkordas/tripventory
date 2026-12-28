@@ -161,6 +161,8 @@ fun AtlasBasemap(
     modifier: Modifier = Modifier,
     labelAvoidPoints: List<GeoPoint> = emptyList(),
     showCountryLabels: Boolean = false,
+    /** Hybrid imagery draws only the approved vector labels above the pictures. */
+    labelsOnly: Boolean = false,
 ) {
     val darkTheme = MaterialTheme.colorScheme.surface.luminance() < 0.5f
     val palette = remember(darkTheme) { atlasPaletteFor(darkTheme) }
@@ -201,7 +203,7 @@ fun AtlasBasemap(
     val labelMeasurer = rememberTextMeasurer(cacheSize = 32)
 
     Canvas(modifier = modifier) {
-        drawAtlasBasemap(
+        if (!labelsOnly) drawAtlasBasemap(
             camera = camera,
             geometry = geometry,
             visitedCountryKeys = visitedCountryKeys,

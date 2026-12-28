@@ -125,12 +125,14 @@ class OverviewAtlasZoomWebE2ETest : WebE2ESupport() {
         }
         check(summary.ok()) { "Expected the real populated dashboard before opening the atlas country card" }
         check(JsonParser.parseString(summary.text()).asJsonObject.get("totalFlights").asInt == 1)
-        page.locator("#overview-worldmark").waitFor()
+        page.locator("#overview-stats").waitFor()
+        assertThat(page.locator("#first-atlas-header")).isHidden()
         val atlas = page.locator("#country-map-canvas")
         val panel = page.locator("#atlas-country")
-        atlas.scrollComposeIntoView(bottomInset = 20.0)
+        atlas.scrollComposeIntoView(bottomInset = 20.0, minimumStableMillis = 350L)
         val bounds = checkNotNull(atlas.boundingBox())
-        page.mouse().click(bounds.x + bounds.width * 0.365, bounds.y + bounds.height * 0.803)
+        // Interior of the Falklands polygon in the bundled Robinson projection.
+        page.mouse().click(bounds.x + bounds.width * 0.3618587, bounds.y + bounds.height * 0.8026088)
         val link = panel.locator("#overview-country-open-profile")
         assertThat(link).containsText("Falkland")
         assertThat(panel.locator("#overview-country-population")).containsText("Population")
@@ -172,10 +174,18 @@ class OverviewAtlasZoomWebE2ETest : WebE2ESupport() {
     @Tag("smoke")
     fun `Overview atlas visibly zooms rather than scrolling the page`() = withFailureArtifact {
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
-        page.navigate("$webBaseUrl/#/overview")
-        // The seeded flight supplies a Worldmark. Require the populated header before input.
-        page.locator("#overview-worldmark").waitFor()
+        val summary = page.waitForResponse({ response ->
+            response.request().method() == "GET" && response.url().substringBefore('?').endsWith("/api/v1/dashboard/summary")
+        }) {
+            page.navigate("$webBaseUrl/#/overview")
+        }
+        check(summary.ok()) { "Expected the real populated dashboard before atlas input" }
+        check(JsonParser.parseString(summary.text()).asJsonObject.get("totalFlights").asInt == 1)
+        // The tested target is the populated atlas, not the independent Worldmark header.
+        page.locator("#overview-stats").waitFor()
+        assertThat(page.locator("#first-atlas-header")).isHidden()
         val map = page.locator("#country-map-canvas")
+        map.waitFor()
         map.scrollComposeIntoView(bottomInset = 20.0)
         val bounds = checkNotNull(map.boundingBox())
         val viewport = checkNotNull(page.viewportSize())
