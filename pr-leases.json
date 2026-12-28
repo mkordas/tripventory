@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:1025": {
+      "owner": "dot-b1233-mappa-receipt",
+      "expectedHead": "5c78b14ea9bff2d1717e95ff080869a97ce9156b",
+      "baseHead": "4ba3b4bffd40ca2b0ac4deab1ec13a14aa7bc048",
+      "leaseUntil": "2026-12-28T11:41:57.972Z"
+    }
+  }
 }
