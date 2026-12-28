@@ -6,38 +6,6 @@ import kotlin.math.min
 
 private const val TURN = (2 * PI).toFloat()
 
-/**
- * New countries join the piece. The true outline is drawn in front of it, the camera tilts, the outline sinks into its
- * ring, contact sends a light wave through the older rings, and the camera returns to where it was.
- */
-internal object FingerprintCelebration {
-    const val SECONDS = 4.6f
-    /** The moment the outline touches the piece: haptics and the ripple belong here. */
-    const val CONTACT = 3.0f
-
-    fun pose(seconds: Float, first: Int, total: Int, home: FingerprintPose): FingerprintPose {
-        val t = seconds.coerceIn(0f, SECONDS)
-        val away = phase(t, 0.9f, 2.2f) * (1f - phase(t, 3.15f, SECONDS))
-        val settle = phase(t, 1.9f, CONTACT)
-        // The old piece fits the frame until the new ring needs the room.
-        val count = mix(max(first, 1).toFloat(), total.toFloat(), settle)
-        return home.copy(
-            count = count,
-            tilt = mix(home.tilt, if (home.tilt < 0.5f) 0.82f else 0.62f, away),
-            yaw = home.yaw + 0.3f * away,
-            zoom = home.zoom,
-            focus = -1, focusAmount = 0f,
-            arrival = FingerprintArrival(
-                first = first,
-                trace = phase(t, 0.15f, 1.5f),
-                front = 1f - settle,
-                glow = 0.9f * (1f - phase(t, 1.4f, 1.8f)),
-                ripple = if (t < CONTACT) -1f else (t - CONTACT) / (SECONDS - CONTACT),
-            ),
-        )
-    }
-}
-
 /** Where playback stands between the first and the newest country. */
 internal class FingerprintClock(private val moments: FloatArray, val seconds: Float) {
     val size: Int get() = moments.size

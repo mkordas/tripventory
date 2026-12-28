@@ -14,27 +14,11 @@ internal enum class FingerprintMode(val storageKey: String, val tilt: Float, val
 }
 
 /**
- * Countries that are joining. They stand upright in front of the piece as true outlines, then sink into their rings.
- *
- * @property first index of the first arriving layer; all layers from it to the newest revealed one arrive together.
- * @property trace how much of the outline is drawn, 0 to 1.
- * @property front 1 is the true outline facing the viewer, 0 is the settled ring.
- * @property glow strength of the light that runs at the tip of the trace.
- * @property ripple age of the wave that contact sends inwards, 0 to 1; negative before contact.
- */
-internal data class FingerprintArrival(
-    val first: Int,
-    val trace: Float = 1f,
-    val front: Float = 0f,
-    val glow: Float = 0f,
-    val ripple: Float = -1f,
-)
-
-/**
  * Everything that decides one picture. Screens, celebrations, films and exports all evaluate the same function of it.
  *
  * @property count revealed layers; the fraction belongs to the ring being drawn.
  * @property tilt 0 looks straight down (fingerprint), [FingerprintMode.SCULPTURE] looks at the vessel from the side.
+ * @property arrival countries that are joining right now.
  * @property focus layer whose true outline is held up, with [focusAmount] from 0 to 1.
  * @property sheen place of a light that runs once around the newest ring, 0 to 1; negative without one.
  * @property pile 0 shows the rings, 1 the pile of true outlines ([FingerprintPile]); between them the rings unbend.

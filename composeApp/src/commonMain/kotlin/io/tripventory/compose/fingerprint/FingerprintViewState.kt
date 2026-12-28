@@ -254,22 +254,15 @@ internal class FingerprintViewState(mode: FingerprintMode, count: Int) {
     }
 }
 
-/** What a reveal shows; [first] is the earliest ring that changes. */
-internal class FingerprintPerformance(val news: FingerprintNews, val first: Int, private val total: Int) {
-    /** A handful of new outer rings arrive as outlines. Otherwise the piece grows again from the first ring that changed. */
-    private val arrives = total - first == news.countryIds.size && news.countryIds.size <= MOST_ARRIVALS
-    val seconds: Float = if (arrives) FingerprintCelebration.SECONDS else 3.4f
-    val contact: Float = if (arrives) FingerprintCelebration.CONTACT else 2.9f
+/** A reveal of new countries, however many and wherever in the order they belong. */
+internal class FingerprintPerformance(private val join: FingerprintJoin) {
+    val seconds: Float get() = join.seconds
+    val contact: Float get() = join.contact
+    /** Number of countries that the piece had before. */
+    val earlier: Int get() = join.before
 
-    /** The piece without its new outer rings, for the time before the reveal; null when older rings change too. */
-    fun before(home: FingerprintPose): FingerprintPose? = if (arrives) pose(0f, home) else null
+    /** The piece without its newcomers, for the time before the reveal. */
+    fun before(home: FingerprintPose): FingerprintPose = pose(0f, home)
 
-    fun pose(at: Float, home: FingerprintPose): FingerprintPose =
-        if (arrives) FingerprintCelebration.pose(at, first, total, home)
-        else home.copy(
-            count = mix(first.coerceAtLeast(1).toFloat(), total.toFloat(), phase(at, 0.3f, contact)),
-            focusAmount = 0f, sheen = if (at > contact) (at - contact) / (seconds - contact) else -1f,
-        )
-
-    private companion object { const val MOST_ARRIVALS = 5 }
+    fun pose(at: Float, home: FingerprintPose): FingerprintPose = FingerprintArrival.pose(join, at, home)
 }

@@ -39,11 +39,14 @@ internal class FingerprintPile(private val layout: FingerprintLayout) {
     fun height(layer: Int, extent: Float): Float = HEIGHT * (0.6f - size(layer) / extent)
 
     /** Vertex indices for each contour, straying at most [error] extents from the true outline. */
-    fun lines(layer: Int, extent: Float, error: Float): Array<IntArray> {
+    fun lines(layer: Int, extent: Float, error: Float): Array<IntArray> = lines(layer, error * extent / size(layer))
+
+    /** The same, with [error] as a share of the half size of the outline. */
+    fun lines(layer: Int, error: Float): Array<IntArray> {
         val levels = detail[layer] ?: layout.layers[layer].let { l ->
             Array(TOLERANCES.size) { level -> Array(l.contours.size) { FingerprintLayout.simplify(layout.shape, l.contours[it], TOLERANCES[level] * l.outline.reach) } }
         }.also { detail[layer] = it }
-        return levels[TOLERANCES.indexOfLast { it * size(layer) / extent <= error }.coerceAtLeast(0)]
+        return levels[TOLERANCES.indexOfLast { it <= error }.coerceAtLeast(0)]
     }
 
     private companion object {

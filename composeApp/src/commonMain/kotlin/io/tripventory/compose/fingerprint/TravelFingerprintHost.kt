@@ -126,7 +126,7 @@ internal class TravelFingerprintHost(private val cache: OfflineReadCache, var na
         if (piece?.source === wanted && piece?.countries?.isNotEmpty() == true && built == strings.language.code) return
         TerritoryNames.ensureLoaded(strings.language)
         val rings = FingerprintRings.load()
-        val made = withContext(Dispatchers.Default) { TravelFingerprint.of(wanted, rings, strings) }
+        val made = withContext(Dispatchers.Default) { TravelFingerprint.of(wanted, rings, strings).also { (news ?: latest)?.let(it::performance) } }
         built = strings.language.code
         piece = made
         view.setClock(made.evenClock, made.size)

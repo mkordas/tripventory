@@ -126,24 +126,58 @@ class FingerprintMotionTest {
         }
     }
 
+    /** Plain rings are enough here: only the order counts. */
+    private fun performance(total: Int, vararg newcomers: Int) =
+        FingerprintPerformance(FingerprintJoin(FingerprintLayout.of(List(total) { FingerprintGeometry.placeholder("C$it") }), newcomers))
+
     @Test
-    fun aNewCountrySettlesExactlyIntoTheResultingPiece() {
-        for (total in counts.filter { it > 0 }) {
-            val home = FingerprintPose.of(FingerprintMode.FINGERPRINT, total)
-            val end = FingerprintCelebration.pose(FingerprintCelebration.SECONDS, total - 1, total, home)
-            assertEquals(total.toFloat(), end.count)
-            assertEquals(home.tilt, end.tilt, 1e-4f)
-            assertEquals(home.yaw, end.yaw, 1e-4f)
-            assertEquals(0f, end.arrival!!.front, 1e-4f)
-            assertEquals(1f, end.arrival.trace, 1e-4f)
-            assertEquals(1f, end.arrival.ripple, 1e-4f)
+    fun newCountriesSettleExactlyIntoTheResultingPiece() {
+        for ((total, newcomers) in listOf(1 to intArrayOf(0), 2 to intArrayOf(1), 40 to intArrayOf(39), 40 to intArrayOf(5), 60 to IntArray(20) { it * 3 }, 133 to IntArray(100) { 33 + it })) {
+            for (mode in FingerprintMode.entries) {
+                val home = FingerprintPose.of(mode, total)
+                val performance = performance(total, *newcomers)
+                val end = performance.pose(performance.seconds, home)
+                assertEquals(home.count, end.count, 1e-3f)
+                assertEquals(home.tilt, end.tilt, 1e-4f); assertEquals(home.yaw, end.yaw, 1e-4f)
+                val arrival = end.arrival!!
+                assertEquals(newcomers.size, arrival.landed)
+                assertEquals(1f, arrival.room, 1e-4f)
+                for (j in newcomers.indices) assertEquals(1f, arrival.join.settle(j, performance.contact), 1e-4f)
+            }
+        }
+    }
+
+    @Test
+    fun theMoreCountriesArriveTheFasterTheyFollowAndNobodyWaitsLong() {
+        val sizes = listOf(1, 2, 5, 20, 60, 150, 240)
+        val joins = sizes.map { n -> FingerprintJoin(FingerprintLayout.of(List(n + 1) { FingerprintGeometry.placeholder("C$it") }), IntArray(n) { it + 1 }) }
+        assertTrue(joins.first().seconds < 4.2f)
+        assertTrue(joins.all { it.seconds <= 6.5f }, "${joins.map { it.seconds }}")
+        for ((less, more) in joins.zipWithNext()) assertTrue(more.seconds / more.newcomers.size < less.seconds / less.newcomers.size)
+        for (join in joins.filter { it.newcomers.size > 2 }) {
+            val gaps = (1 until join.newcomers.size).map { join.landing(it) - join.landing(it - 1) }
+            gaps.zipWithNext().forEach { (a, b) -> assertTrue(b < a + 1e-4f, "each one follows faster") }
+            for (j in join.newcomers.indices) assertEquals(1f, join.drop(j, join.landing(j)), 1e-3f)
+        }
+    }
+
+    @Test
+    fun aRevealMovesWithoutAJump() {
+        for (newcomers in listOf(intArrayOf(59), IntArray(20) { it * 3 })) {
+            val performance = performance(60, *newcomers); val home = FingerprintPose.of(FingerprintMode.FINGERPRINT, 60)
+            var last = performance.pose(0f, home)
+            for (i in 1..(performance.seconds * 60).toInt()) {
+                val now = performance.pose(i / 60f, home)
+                assertTrue(abs(now.tilt - last.tilt) < 0.04f && now.count - last.count in 0f..1.2f, "frame $i")
+                last = now
+            }
         }
     }
 
     @Test
     fun aRevealReportsItsContactOnceAndEnds() {
         val view = view()
-        view.perform(FingerprintPerformance(FingerprintNews(listOf("x"), true), 39, 40))
+        view.perform(performance(40, 39))
         var contacts = 0
         repeat(60 * 7) { if (view.step(1f / 60)) contacts++ }
         assertEquals(1, contacts)
@@ -155,7 +189,7 @@ class FingerprintMotionTest {
     @Test
     fun touchingThePieceSkipsTheReveal() {
         val view = view()
-        view.perform(FingerprintPerformance(FingerprintNews(listOf("x"), true), 39, 40))
+        view.perform(performance(40, 39))
         view.run(1f)
         view.touch(true)
         assertEquals(null, view.performance)
@@ -196,12 +230,15 @@ class FingerprintMotionTest {
     }
 
     @Test
-    fun newOuterRingsStayHiddenUntilTheirRevealAndOlderOnesDoNot() {
+    fun newcomersStayHiddenUntilTheirReveal() {
         val home = FingerprintPose.of(FingerprintMode.FINGERPRINT, 40)
-        val arrival = FingerprintPerformance(FingerprintNews(listOf("a"), true), 39, 40)
-        assertEquals(arrival.pose(0f, home), arrival.before(home))
-        assertEquals(0f, arrival.before(home)?.arrival?.trace)
-        assertEquals(null, FingerprintPerformance(FingerprintNews(listOf("a"), false), 5, 40).before(home))
+        for (newcomers in listOf(intArrayOf(39), intArrayOf(5, 20))) {
+            val performance = performance(40, *newcomers); val before = performance.before(home)
+            assertEquals(performance.pose(0f, home), before)
+            assertEquals(40f - newcomers.size, before.count)
+            assertEquals(0, before.arrival?.landed)
+            for (j in newcomers.indices) assertEquals(0f, before.arrival!!.join.drop(j, 0f))
+        }
     }
 
     @Test

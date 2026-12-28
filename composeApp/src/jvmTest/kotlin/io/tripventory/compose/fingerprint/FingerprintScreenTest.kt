@@ -184,6 +184,24 @@ class FingerprintScreenTest {
     }
 
     @Test
+    fun anImportOfOldFlightsIsCountedAlongAndEndsWithEverybody() {
+        val all = history(41)
+        val news = all.countries.filterIndexed { i, _ -> i % 4 == 2 }
+        panel(390, 860, all, before = all.copy(countries = all.countries - news.toSet())) {
+            until("travel-fingerprint-skip")
+            assertEquals(news.map { it.geoEntityId }, host.latest?.countryIds)
+            val seen = linkedSetOf<Int>()
+            var i = 0
+            while (host.view.performance != null && i++ < 600) { host.view.pose.arrival?.landed?.let(seen::add); frames(1) }
+            assertTrue(seen.size > 5 && seen.last() == news.size, "$seen")
+            settle()
+            assertEquals(41f, host.view.count)
+            assertNull(host.view.pose.arrival)
+            until("travel-fingerprint-replay-news")
+        }
+    }
+
+    @Test
     fun theFullViewExplainsARingAndLeadsToTheCountry() = panel(390, 844, history(41, undated = 2), full = true) {
         until("travel-fingerprint-canvas"); settle(); save("full-phone")
         click("travel-fingerprint-list-open"); save("full-phone-list")

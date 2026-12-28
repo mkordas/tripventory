@@ -193,4 +193,20 @@ class FingerprintArtworkTest {
             assertTrue((0 until 240).all { pixels[it, 0].alpha == 0f && pixels[0, it].alpha == 0f && pixels[it, 239].alpha == 0f && pixels[239, it].alpha == 0f }, "$n is cut off")
         }
     }
+
+    @Test
+    fun aRevealBeginsWithTheFormerPictureAndEndsWithTheNewOne() {
+        val keys = FingerprintFixtures.world(30)
+        for (newcomers in listOf(intArrayOf(29), intArrayOf(2, 3, 9, 17, 28), IntArray(20) { it + 10 })) for (mode in FingerprintMode.entries) {
+            val all = layout(keys); val performance = FingerprintPerformance(FingerprintJoin(all, newcomers))
+            val home = FingerprintPose.of(mode, 30); val former = layout(keys.filterIndexed { i, _ -> i !in newcomers })
+            fun close(expected: ImageBitmap, actual: ImageBitmap, what: String) {
+                val a = expected.toPixelMap(); val b = actual.toPixelMap()
+                val off = (0 until 240 * 240).count { kotlin.math.abs(a[it % 240, it / 240].alpha - b[it % 240, it / 240].alpha) > 0.1f }
+                assertTrue(off < 240 * 240 / 200, "$mode ${newcomers.size} $what: $off pixels differ")
+            }
+            close(still(former, FingerprintPose.of(mode, former.size)), still(all, performance.before(home)), "before")
+            close(still(all, home), still(all, performance.pose(performance.seconds, home)), "after")
+        }
+    }
 }

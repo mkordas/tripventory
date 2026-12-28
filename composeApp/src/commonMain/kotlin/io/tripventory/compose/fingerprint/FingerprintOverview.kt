@@ -18,6 +18,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -33,12 +34,16 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
@@ -51,10 +56,10 @@ import io.tripventory.compose.platformPrefersReducedMotion
 import io.tripventory.compose.wrapped.StudioSegment
 import io.tripventory.compose.wrapped.StudioSegments
 import io.tripventory.shared.domain.AppRoute
+import kotlin.coroutines.coroutineContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
-import kotlin.coroutines.coroutineContext
 
 internal fun LazyListScope.travelFingerprintItem() = item(key = "travel-fingerprint") { TravelFingerprintSection() }
 
@@ -137,15 +142,19 @@ private fun Words(host: TravelFingerprintHost, piece: TravelFingerprint, centred
 private fun FingerprintNewsText(host: TravelFingerprintHost, piece: TravelFingerprint, news: FingerprintNews, aligned: Alignment.Horizontal) {
     val strings = LocalUiStrings.current
     val names = remember(news, piece) { news.countryIds.map(piece::indexOf).filter { it >= 0 }.sorted().map { piece.countries[it].name } }
-    val first = remember(news, piece) { piece.performance(news)?.first }
+    val performance = remember(news, piece) { piece.performance(news) }
+    // While many arrive, the line names the one that has just landed, and the first one while it is drawn.
+    val landed by remember(host) { derivedStateOf { host.view.pose.arrival?.landed?.coerceAtLeast(1)?.takeIf { host.view.performance != null } ?: 0 } }
     if (names.isEmpty()) return
     Column(Modifier.fillMaxWidth().testTag("travel-fingerprint-news").semantics { liveRegion = LiveRegionMode.Polite }, horizontalAlignment = aligned) {
         Text(strings.text(if (news.discovery) UiTextFingerprint.NEWS_TITLE else UiTextFingerprint.NEWS_HISTORY),
             style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-        Text(if (names.size > 3) strings.text(UiTextFingerprint.NEWS_SEVERAL, names.size) else names.joinToString(", "),
-            style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        val summary = if (names.size > 3) strings.text(UiTextFingerprint.NEWS_SEVERAL, names.size) else names.joinToString(", ")
+        val running = if (names.size > 3 && landed in 1 until names.size) "${strings.text(UiTextFingerprint.NEWS_SEVERAL, landed)} · ${names[landed - 1]}" else summary
+        Text(running, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = if (names.size > 3) 1 else 3,
+            overflow = TextOverflow.Ellipsis, modifier = Modifier.testTag("travel-fingerprint-news-countries").clearAndSetSemantics { text = AnnotatedString(summary) })
         val calm by rememberCalm()
-        if (calm) { if (first != null && first > 0 && piece.size - first == names.size) BeforeAndAfter(piece, first) }
+        if (calm) { if (performance != null && performance.earlier > 0) BeforeAndAfter(piece, performance) }
         else if (host.view.performance != null) TextButton({ host.view.endPerformance() }, Modifier.heightIn(min = 48.dp).testTag("travel-fingerprint-skip")) {
             Text(strings.text(UiTextFingerprint.NEWS_SKIP))
         } else TextButton({ host.replay() }, Modifier.heightIn(min = 48.dp).testTag("travel-fingerprint-replay-news")) {
@@ -155,16 +164,17 @@ private fun FingerprintNewsText(host: TravelFingerprintHost, piece: TravelFinger
 }
 
 @Composable
-private fun BeforeAndAfter(piece: TravelFingerprint, before: Int) = Row(
+private fun BeforeAndAfter(piece: TravelFingerprint, performance: FingerprintPerformance) = Row(
     Modifier.padding(vertical = 8.dp).testTag("travel-fingerprint-before-after"), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically,
 ) {
     val strings = LocalUiStrings.current
     val density = LocalDensity.current.density
     val side = 120.dp
-    for (count in listOf(before, piece.size)) {
+    val today = FingerprintPose.of(FingerprintMode.FINGERPRINT, piece.size)
+    for ((count, pose) in listOf(performance.earlier to performance.before(today), piece.size to today)) {
         val image by produceState<ImageBitmap?>(null, piece, count, density) {
             val px = (side.value * density).toInt()
-            value = withContext(Dispatchers.Default) { fingerprintStill(piece.layout, FingerprintPose.of(FingerprintMode.FINGERPRINT, count), IntSize(px, px), density) }
+            value = withContext(Dispatchers.Default) { fingerprintStill(piece.layout, pose, IntSize(px, px), density) }
         }
         Column(Modifier.widthIn(max = side), horizontalAlignment = Alignment.CenterHorizontally) {
             image?.let { Image(it, contentDescription = null, modifier = Modifier.fillMaxWidth().aspectRatio(1f)) }

@@ -60,7 +60,15 @@ These numbers leave out filling the pixels, which is the work of the GPU. No pho
 | Older, undated or mixed additions | reveal, "Your travel history has a new chapter." |
 | Several at once | one reveal |
 
-Until the reveal begins, the Overview draws the piece without its new outer rings. The reveal is recorded as shown before it starts, runs only when the section is on screen and no other moment is open, and can be skipped or watched again. With reduced motion it is a before and after picture. A second device has its own ledger, so it can show the same news once more.
+Every reveal has the same choreography (`FingerprintJoin`), for one country or two hundred, wherever they belong in the order:
+
+1. The piece steps back. The new outlines are drawn one after another and fall onto a stack in front of it.
+2. The stack draws together and sinks. Each outline becomes its ring, and older rings make room when a new one belongs between them.
+3. Contact sends a light wave through the rings and the camera returns.
+
+The more countries, the faster each follows the one before, so it takes 3.9 s for one, 5.8 s for 20 and never more than 6.5 s. With more than three countries, a line counts along and names the one that has just landed.
+
+Until the reveal begins, the Overview draws the piece without its newcomers. The reveal is recorded as shown before it starts, runs only when the section is on screen and no other moment is open, and can be skipped or watched again. With reduced motion it is a before and after picture. A second device has its own ledger, so it can show the same news once more.
 
 ## Sharing
 

@@ -37,9 +37,13 @@ internal class TravelFingerprint(val source: TravelFingerprintDto, val layout: F
 
     fun indexOf(entityId: String): Int = countries.indexOfFirst { it.facts.geoEntityId == entityId }
 
+    private var prepared: Pair<FingerprintNews, FingerprintPerformance?>? = null
+
+    /** Made once for the same news. The host asks first, off the frame, because the former piece may have to be laid again. */
     fun performance(news: FingerprintNews): FingerprintPerformance? {
-        val first = news.countryIds.map(::indexOf).filter { it >= 0 }.minOrNull() ?: return null
-        return FingerprintPerformance(news, first, size)
+        prepared?.let { (known, performance) -> if (known == news) return performance }
+        val newcomers = news.countryIds.map(::indexOf).filter { it >= 0 }.distinct().sorted()
+        return (if (newcomers.isEmpty()) null else FingerprintPerformance(FingerprintJoin(layout, newcomers.toIntArray()))).also { prepared = news to it }
     }
 
     companion object {
