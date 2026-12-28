@@ -223,6 +223,10 @@ class ExploreFiltersWebE2ETest : WebE2ESupport() {
         // Do not refocus via fillCompose: the clear action must return keyboard input itself.
         // Send one real input event so the Compose canvas bridge cannot reorder a synthetic zero-delay key burst.
         page.keyboard().insertText("France")
+        // Wait for the filtered lazy list to replace its previous rows before checking the country ID.
+        page.locator("[id^='explore-filter-country-']").filter(
+            com.microsoft.playwright.Locator.FilterOptions().setHasText("France")
+        ).first().waitFor()
         assertThat(page.locator("#explore-filter-country-FRA")).isVisible()
         assertThat(page.locator("#explore-filter-country-ITA")).hasCount(0)
         page.locator("#explore-facet-done").clickComposeInMainList()
