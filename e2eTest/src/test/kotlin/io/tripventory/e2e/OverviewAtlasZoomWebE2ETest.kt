@@ -218,7 +218,10 @@ class OverviewAtlasZoomWebE2ETest : WebE2ESupport() {
         // The seeded flight supplies a Worldmark. Require the populated header before input.
         page.locator("#overview-worldmark").waitFor()
         val map = page.locator("#country-map-canvas")
-        map.scrollComposeIntoView(bottomInset = 96.0)
+        // A transient offline-copy failure can move the canvas by the banner height.
+        // Never dismiss it. Require a clear, stable viewport before measuring zoom.
+        assertThat(page.getByText("Offline copy not updated. Retry to save a fresh copy.")).hasCount(0)
+        map.scrollComposeIntoView(bottomInset = 96.0, minimumStableMillis = 350L)
         val button = page.locator("[aria-label='Zoom in']")
         button.waitFor()
         val bounds = checkNotNull(map.boundingBox())
