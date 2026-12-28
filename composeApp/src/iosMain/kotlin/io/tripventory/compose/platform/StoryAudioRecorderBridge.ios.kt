@@ -137,7 +137,7 @@ internal class IosStoryAudioSession(private val admission: StoryAudioAdmission) 
         val activeOk = memScoped {
             session.setActive(true, error = alloc<ObjCObjectVar<NSError?>>().ptr)
         }
-        if (activeOk) activeOwner = this
+        if (activeOk) activeOwner = this@IosStoryAudioSession
         val ok = activeOk && admission.current() && (recorder?.record() ?: startSegment(session))
         if (!admission.current()) { discard(); return }
         if (ok) {
@@ -215,7 +215,7 @@ internal class IosStoryAudioSession(private val admission: StoryAudioAdmission) 
         val err = alloc<ObjCObjectVar<NSError?>>()
         if (!session.setCategory(AVAudioSessionCategoryPlayAndRecord, error = err.ptr)) return@memScoped false
         if (!admission.current() || !session.setActive(true, error = err.ptr)) return@memScoped false
-        activeOwner = this
+        activeOwner = this@IosStoryAudioSession
         val url = NSURL.fileURLWithPath(NSTemporaryDirectory() + "tripventory-story-" + NSUUID().UUIDString + ".m4a")
         val settings: Map<Any?, *> = mapOf(
             AVFormatIDKey to NSNumber(unsignedInt = kAudioFormatMPEG4AAC),
