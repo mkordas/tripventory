@@ -1,6 +1,5 @@
 package io.tripventory.compose.wrapped
 
-import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -10,15 +9,19 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
@@ -41,8 +44,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.focusTarget
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -52,14 +57,15 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
-import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -72,18 +78,20 @@ import io.tripventory.compose.TravelDataApi
 import io.tripventory.compose.TripventoryIcons
 import io.tripventory.compose.UiText
 import io.tripventory.compose.UiTextMotion
-import io.tripventory.compose.UiTextWrapped
 import io.tripventory.compose.UiTextPrivacy
+import io.tripventory.compose.UiTextTravelFilm
+import io.tripventory.compose.UiTextWrapped
 import io.tripventory.compose.cancellableRunCatching
 import io.tripventory.compose.encodePng
-import io.tripventory.compose.platformCopyTextConfirmed
-import io.tripventory.compose.platformWebBaseUrl
 import io.tripventory.compose.motion.CollectorPreviewContent
 import io.tripventory.compose.motion.collectorFontFamily
 import io.tripventory.compose.motion.editorial.EditorialMotionStudioPanel
 import io.tripventory.compose.motion.export.WrappedMotionExportEnvironment
+import io.tripventory.compose.platformCopyTextConfirmed
+import io.tripventory.compose.platformWebBaseUrl
 import io.tripventory.compose.rememberSaveBinaryFile
 import io.tripventory.compose.rememberSaveBinaryFiles
+import io.tripventory.compose.wrapped.film.TravelFilmPanel
 import io.tripventory.shared.api.CreateRedactedSnapshotRequestDto
 import io.tripventory.shared.api.CreatedRedactedSnapshotDto
 import io.tripventory.shared.api.PrivacyScopeDto
@@ -97,9 +105,9 @@ import io.tripventory.shared.domain.wrapped.WrappedRedaction
 import io.tripventory.shared.domain.wrapped.WrappedSlideKind
 import io.tripventory.shared.offline.places.PlaceOfflineCatalogue
 import kotlinx.coroutines.CoroutineStart
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.launch
 
 /**
  * Travel Wrapped studio (TV-270): pick the period and the 9:16 or 4:5 format, switch redactions on, browse the cards (buttons, or the
@@ -114,6 +122,9 @@ internal fun WrappedStudioScreen(
     exportEnvironment: WrappedMotionExportEnvironment? = null,
     hostExportController: io.tripventory.compose.motion.export.WrappedMotionExportController? = null,
     exploreStore: io.tripventory.compose.explore.ExploreStateStore? = null,
+    travelFilms: io.tripventory.shared.domain.wrapped.TravelFilmHistory? = input.travelFilms,
+    filmSourceCurrent: () -> Boolean = { travelFilms != null },
+    filmCanSave: () -> Boolean = { false },
 ) {
     val strings = LocalUiStrings.current
     val measurer = rememberTextMeasurer()
@@ -136,6 +147,7 @@ internal fun WrappedStudioScreen(
     var coverDomains by remember(input) { mutableStateOf<Set<AtlasRingDomain>?>(null) }
     var pendingKind by remember { mutableStateOf(initialKind) }
     var studioTab by remember(api, accountNamespace) { mutableStateOf(WrappedStudioTab.CARDS) }
+    var travelFilm by remember(api, accountNamespace) { mutableStateOf(false) }
     var videoPreferences by remember(input) { mutableStateOf(WrappedVideoPreferences()) }
     var linkBusy by remember { mutableStateOf(false) }
     var sharedSnapshot by remember { mutableStateOf<CreatedRedactedSnapshotDto?>(null) }
@@ -156,12 +168,20 @@ internal fun WrappedStudioScreen(
     val clipboard = LocalClipboardManager.current
     val atlas = rememberWrappedAtlas(placeCatalogue, exploreStore, accountNamespace, strings.language.code)
     val atlasYears = if (studioTab == WrappedStudioTab.CARDS) atlas.input?.years.orEmpty() else emptyList()
-    val years = remember(input, atlasYears) {
-        (input.flights.map { it.year } + input.places.mapNotNull { it.year } + input.trips.mapNotNull { it.year } +
-            input.countries.mapNotNull { country -> country.lastVisitedOn?.let { date ->
-                runCatching { kotlinx.datetime.LocalDate.parse(date).year }.getOrNull()
-            } } + input.videoFlightCountsByYear?.keys.orEmpty() + atlasYears)
-            .filter { it in 1900..2100 }.distinct().sortedDescending()
+    val filmMode = studioTab == WrappedStudioTab.VIDEO && travelFilm
+    val years = remember(input, atlasYears, filmMode, travelFilms) {
+        val available = if (filmMode) travelFilms?.films?.keys.orEmpty() else
+            input.flights.map { it.year } + input.places.mapNotNull { it.year } + input.trips.mapNotNull { it.year } +
+                input.countries.mapNotNull { country -> country.lastVisitedOn?.let { date ->
+                    runCatching { kotlinx.datetime.LocalDate.parse(date).year }.getOrNull()
+                } } + input.videoFlightCountsByYear?.keys.orEmpty() + atlasYears
+        available.filter { it in 1900..2100 }.distinct().sortedDescending()
+    }
+    LaunchedEffect(filmMode, years) {
+        if (filmMode) {
+            if (years.none { it == year }) year = years.firstOrNull()
+            rangeMode = false
+        }
     }
     // The local studio can have fewer activities than the server's logbook.
     val enoughForJourney = remember(input, range) {
@@ -211,32 +231,38 @@ internal fun WrappedStudioScreen(
     }
 
     @Composable
+    fun Periods() {
+        WrappedFilterGroup(strings.text(UiTextWrapped.GROUP_PERIOD)) {
+            // A film always tells one year.
+            if (studioTab != WrappedStudioTab.VIDEO || !travelFilm) WrappedChip(strings.text(UiTextWrapped.LIFETIME), null, year == null && !rangeMode, "wrapped-period-lifetime") { year = null; rangeMode = false; go(0) }
+            years.forEach { y -> WrappedChip(strings.text(UiTextWrapped.YEAR, y), null, year == y, "wrapped-period-$y") { year = y; rangeMode = false; go(0) } }
+            if (!filmMode && (studioTab == WrappedStudioTab.CARDS || rangeMode)) {
+                WrappedChip(strings.text(UiTextWrapped.RANGE_CHIP), null, rangeMode, "wrapped-period-range") { year = null; rangeMode = true; go(0) }
+            }
+        }
+        if (rangeMode && !filmMode) {
+            StepDateRangeField(
+                from = rangeFrom, to = rangeTo, onChange = { f, t -> rangeFrom = f; rangeTo = t; go(0) },
+                label = strings.text(UiTextWrapped.RANGE_LABEL), tag = "wrapped-range", modifier = Modifier.fillMaxWidth()
+            )
+        }
+    }
+
+    @Composable
     fun PeriodAndFormat() {
         @Composable
         fun Groups() {
-            WrappedFilterGroup(strings.text(UiTextWrapped.GROUP_PERIOD)) {
-                WrappedChip(strings.text(UiTextWrapped.LIFETIME), StatIcons.Public, year == null && !rangeMode, "wrapped-period-lifetime") { year = null; rangeMode = false; go(0) }
-                years.forEach { y -> WrappedChip(strings.text(UiTextWrapped.YEAR, y), StatIcons.CalendarMonth, year == y, "wrapped-period-$y") { year = y; rangeMode = false; go(0) } }
-                if (studioTab == WrappedStudioTab.CARDS || rangeMode) {
-                    WrappedChip(strings.text(UiTextWrapped.RANGE_CHIP), StatIcons.Explore, rangeMode, "wrapped-period-range") { year = null; rangeMode = true; go(0) }
-                }
-            }
-            if (rangeMode) {
-                StepDateRangeField(
-                    from = rangeFrom, to = rangeTo, onChange = { f, t -> rangeFrom = f; rangeTo = t; go(0) },
-                    label = strings.text(UiTextWrapped.RANGE_LABEL), tag = "wrapped-range", modifier = Modifier.fillMaxWidth()
-                )
-            }
+            Periods()
             WrappedFilterGroup(strings.text(UiTextWrapped.GROUP_FORMAT)) {
-                WrappedChip(strings.text(UiTextWrapped.FORMAT_STORY), StatIcons.Straighten, format == WrappedFormat.STORY_9_16, "wrapped-format-story") { format = WrappedFormat.STORY_9_16; message = null }
-                WrappedChip(strings.text(UiTextWrapped.FORMAT_PORTRAIT), StatIcons.Explore, format == WrappedFormat.PORTRAIT_4_5, "wrapped-format-portrait") { format = WrappedFormat.PORTRAIT_4_5; message = null }
+                WrappedChip(strings.text(UiTextWrapped.FORMAT_STORY), null, format == WrappedFormat.STORY_9_16, "wrapped-format-story") { format = WrappedFormat.STORY_9_16; message = null }
+                WrappedChip(strings.text(UiTextWrapped.FORMAT_PORTRAIT), null, format == WrappedFormat.PORTRAIT_4_5, "wrapped-format-portrait") { format = WrappedFormat.PORTRAIT_4_5; message = null }
             }
             if (studioTab == WrappedStudioTab.CARDS) {
                 val on = listOf(redaction.hideDates, redaction.hideFlightNumbers, redaction.numbersOnly).count { it }
                 WrappedFilterGroup(strings.text(UiTextWrapped.GROUP_PRIVACY), "$on/3", on > 0) {
-                    WrappedChip(strings.text(UiTextWrapped.HIDE_DATES), StatIcons.CalendarMonth, redaction.hideDates, "wrapped-hide-dates") { changePrivacy(redaction.copy(hideDates = !redaction.hideDates)) }
-                    WrappedChip(strings.text(UiTextWrapped.HIDE_FLIGHT_NUMBERS), TripventoryIcons.Flight, redaction.hideFlightNumbers, "wrapped-hide-flight-numbers") { changePrivacy(redaction.copy(hideFlightNumbers = !redaction.hideFlightNumbers)) }
-                    WrappedChip(strings.text(UiTextWrapped.FIGURES_ONLY), StatIcons.Shield, redaction.numbersOnly, "wrapped-figures-only") { changePrivacy(redaction.copy(numbersOnly = !redaction.numbersOnly)) }
+                    WrappedChip(strings.text(UiTextWrapped.HIDE_DATES), null, redaction.hideDates, "wrapped-hide-dates") { changePrivacy(redaction.copy(hideDates = !redaction.hideDates)) }
+                    WrappedChip(strings.text(UiTextWrapped.HIDE_FLIGHT_NUMBERS), null, redaction.hideFlightNumbers, "wrapped-hide-flight-numbers") { changePrivacy(redaction.copy(hideFlightNumbers = !redaction.hideFlightNumbers)) }
+                    WrappedChip(strings.text(UiTextWrapped.FIGURES_ONLY), null, redaction.numbersOnly, "wrapped-figures-only") { changePrivacy(redaction.copy(numbersOnly = !redaction.numbersOnly)) }
                 }
             }
         }
@@ -288,35 +314,39 @@ internal fun WrappedStudioScreen(
                         else -> false
                     }
                 }
-                .focusRequester(focus).focusable(),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
+                // Only the keys need this focus. focusable() would also scroll the tall page and hide its title.
+                .focusRequester(focus).focusTarget(),
+            verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(strings.text(UiTextWrapped.TITLE), style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                TextButton(onClick = onBack, modifier = Modifier.testTag("wrapped-back")) { Text(strings.text(UiTextWrapped.BACK)) }
+            StudioHeader(strings.text(UiTextWrapped.INTRO).takeIf { studioTab == WrappedStudioTab.CARDS }, onBack)
+            fun open(tab: WrappedStudioTab) {
+                focusManager.clearFocus(force = true)
+                typing = false
+                studioTab = tab
             }
-            if (studioTab == WrappedStudioTab.CARDS) {
-                Text(strings.text(UiTextWrapped.INTRO), style = MaterialTheme.typography.bodySmall)
-            }
-            WrappedFilterGroup(strings.text(UiTextMotion.GROUP_MODE)) {
-                WrappedChip(strings.text(UiTextMotion.TAB_CARDS), StatIcons.Explore, studioTab == WrappedStudioTab.CARDS, "wrapped-tab-cards") {
-                    focusManager.clearFocus(force = true)
-                    typing = false
-                    studioTab = WrappedStudioTab.CARDS
-                }
-                WrappedChip(strings.text(UiTextMotion.TAB_VIDEO), StatIcons.Public, studioTab == WrappedStudioTab.VIDEO, "wrapped-tab-video") {
-                    focusManager.clearFocus(force = true)
-                    typing = false
-                    studioTab = WrappedStudioTab.VIDEO
-                }
-                if (editorialAccess && isDesktopWidth) {
-                    WrappedChip(strings.text(UiTextMotion.TAB_EDITORIAL), StatIcons.Shield, studioTab == WrappedStudioTab.EDITORIAL, "wrapped-tab-editorial") {
+            @Composable
+            fun Styles() {
+                FlowRow(Modifier.semantics { contentDescription = strings.text(UiTextTravelFilm.STYLE_GROUP) }, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    WrappedChip(strings.text(UiTextTravelFilm.STYLE_RECAP), StatIcons.Timer, !travelFilm, "wrapped-video-recap") { travelFilm = false }
+                    WrappedChip(strings.text(UiTextTravelFilm.STYLE_FILM), TripventoryIcons.Flight, travelFilm, "wrapped-video-travel-film") {
                         focusManager.clearFocus(force = true)
-                        typing = false
-                        studioTab = WrappedStudioTab.EDITORIAL
+                        travelFilm = true
+                        // A film always tells one year; start with the latest that has journeys.
+                        if (year == null) travelFilms?.films?.keys?.maxOrNull()?.let { year = it; rangeMode = false }
                     }
                 }
             }
+            @Composable
+            fun Modes(modifier: Modifier) = StudioSegments(listOfNotNull(
+                StudioSegment(strings.text(UiTextMotion.TAB_CARDS), TripventoryIcons.Dashboard, studioTab == WrappedStudioTab.CARDS, "wrapped-tab-cards") { open(WrappedStudioTab.CARDS) },
+                StudioSegment(strings.text(UiTextMotion.TAB_VIDEO), Icons.Filled.PlayArrow, studioTab == WrappedStudioTab.VIDEO, "wrapped-tab-video") { open(WrappedStudioTab.VIDEO) },
+                StudioSegment(strings.text(UiTextMotion.TAB_EDITORIAL), StatIcons.Shield, studioTab == WrappedStudioTab.EDITORIAL, "wrapped-tab-editorial") { open(WrappedStudioTab.EDITORIAL) }
+                    .takeIf { editorialAccess && isDesktopWidth },
+            ), modifier)
+            if (isDesktopWidth && studioTab == WrappedStudioTab.VIDEO) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(24.dp), verticalAlignment = Alignment.CenterVertically) {
+                Modes(Modifier.weight(1f, fill = false).widthIn(max = 420.dp))
+                Styles()
+            } else Modes(Modifier.widthIn(max = 420.dp))
 
             if (editorialRevoked) {
                 Text(
@@ -325,7 +355,8 @@ internal fun WrappedStudioScreen(
                     modifier = Modifier.testTag("editorial-denied").semantics { liveRegion = LiveRegionMode.Polite },
                 )
             }
-            if (studioTab == WrappedStudioTab.CARDS) {
+            @Composable
+            fun CardSettings() {
                 PeriodAndFormat()
                 atlas.notice?.let { notice ->
                     FlowRow(itemVerticalAlignment = Alignment.CenterVertically) {
@@ -354,7 +385,13 @@ internal fun WrappedStudioScreen(
                     onAccessDenied = { editorialRevoked = true; editorialAccess = false; studioTab = WrappedStudioTab.CARDS },
                 ) }
             } else if (studioTab == WrappedStudioTab.VIDEO) {
-                WrappedVideoPanel(
+                if (!isDesktopWidth) Styles()
+                if (travelFilm) TravelFilmPanel(
+                    history = travelFilms, year = year?.takeIf { it in years }, periods = { Periods() },
+                    saveFilmFile = { name, bytes -> if (filmCanSave()) saveFile(name, "application/json", bytes, false) else false },
+                    sourceCurrent = filmSourceCurrent,
+                    canSave = filmCanSave,
+                ) else WrappedVideoPanel(
                     input = input, year = year, format = format, rangeMode = rangeMode,
                     explorerRankEnabled = false,
                     preferences = videoPreferences,
@@ -367,6 +404,7 @@ internal fun WrappedStudioScreen(
                 )
             } else if (slides.isEmpty()) {
             Text(strings.text(if (rangeMode) UiTextWrapped.EMPTY_RANGE else UiTextWrapped.EMPTY), modifier = Modifier.testTag("wrapped-empty"))
+            CardSettings()
         } else {
             val slide = slides[current]
             val artStore = io.tripventory.compose.art.LocalPlaceArtStore.current
@@ -379,26 +417,29 @@ internal fun WrappedStudioScreen(
             val archiveScope = androidx.compose.runtime.key(slides, format, redaction, shownName, coverDomains, strings) {
                 rememberCoroutineScope()
             }
-            FlowRow(itemVerticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedButton(onClick = { go(current - 1) }, enabled = current > 0, modifier = Modifier.testTag("wrapped-prev")) { Text(strings.text(UiTextWrapped.PREV)) }
-                Text(strings.text(UiTextWrapped.COUNTER, current + 1, slides.size), modifier = Modifier.testTag("wrapped-counter"))
-                OutlinedButton(onClick = { go(current + 1) }, enabled = current < slides.size - 1, modifier = Modifier.testTag("wrapped-next")) { Text(strings.text(UiTextWrapped.NEXT)) }
-                val atlasIndex = slides.indexOfFirst { it.kind == WrappedSlideKind.EXPLORE }
-                if (atlasIndex >= 0) {
-                    TextButton(onClick = { go(atlasIndex) }, enabled = current != atlasIndex,
-                        modifier = Modifier.heightIn(min = 48.dp).testTag("wrapped-atlas")) {
-                        Text(strings.text(WrappedSlideKind.EXPLORE.titleKey()))
-                    }
+            @Composable
+            fun Pager(modifier: Modifier) = Row(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                FilledTonalIconButton(onClick = { go(current - 1) }, enabled = current > 0, modifier = Modifier.size(48.dp).testTag("wrapped-prev")) {
+                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, contentDescription = strings.text(UiTextWrapped.PREV))
+                }
+                Text(strings.text(UiTextWrapped.COUNTER, current + 1, slides.size), style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("wrapped-counter"))
+                FilledTonalIconButton(onClick = { go(current + 1) }, enabled = current < slides.size - 1, modifier = Modifier.size(48.dp).testTag("wrapped-next")) {
+                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = strings.text(UiTextWrapped.NEXT))
                 }
             }
-            if (slide.rings.isNotEmpty() && !redaction.numbersOnly) {
-                OutlinedTextField(
-                    value = displayName, onValueChange = { displayName = limitWorldmarkName(it); message = null }, singleLine = true,
-                    label = { Text(strings.text(UiTextWrapped.DISPLAY_NAME)) }, modifier = Modifier.fillMaxWidth().widthIn(max = 420.dp).onFocusChanged { typing = it.isFocused }.testTag("wrapped-display-name")
-                )
-            }
-            if (slide.rings.isNotEmpty()) {
-                WorldmarkControls(slide, coverDomains) { coverDomains = it; message = null }
+            @Composable
+            fun CardOptions() {
+                val atlasIndex = slides.indexOfFirst { it.kind == WrappedSlideKind.EXPLORE }
+                if (atlasIndex >= 0) WrappedChip(strings.text(WrappedSlideKind.EXPLORE.titleKey()), StatIcons.Explore, current == atlasIndex, "wrapped-atlas") { go(atlasIndex) }
+                if (slide.rings.isNotEmpty() && !redaction.numbersOnly) {
+                    OutlinedTextField(
+                        value = displayName, onValueChange = { displayName = limitWorldmarkName(it); message = null }, singleLine = true,
+                        label = { Text(strings.text(UiTextWrapped.DISPLAY_NAME)) }, modifier = Modifier.fillMaxWidth().widthIn(max = 420.dp).onFocusChanged { typing = it.isFocused }.testTag("wrapped-display-name")
+                    )
+                }
+                if (slide.rings.isNotEmpty()) WorldmarkControls(slide, coverDomains) { coverDomains = it; message = null }
+                CardSettings()
             }
             fun save(share: Boolean) {
                 val bytes = encodePng(renderWrappedBitmap(model, format, measurer, fonts))
@@ -664,35 +705,25 @@ internal fun WrappedStudioScreen(
             }
 
             BoxWithConstraints(Modifier.fillMaxWidth()) {
-                val wide = maxWidth >= 760.dp
-                val previewWidth = if (maxWidth < 480.dp) 264.dp else 360.dp
-                // A Box overlays siblings; keep the hint above the preview in normal layout flow.
-                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    if (wide) {
-                        Text(
-                            strings.text(UiTextWrapped.KEYS_HINT),
-                            modifier = Modifier.testTag("wrapped-cards-keyboard-tip"),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
+                val width = if (maxWidth < 480.dp) 280.dp else 360.dp
+                if (maxWidth >= 760.dp) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(28.dp)) {
+                    StudioStage(340.dp) {
+                        Text(strings.text(UiTextWrapped.KEYS_HINT), Modifier.testTag("wrapped-cards-keyboard-tip"),
+                            style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        WrappedPreview(model, format, fonts, Modifier.fillMaxWidth().testTag("wrapped-preview"))
+                        Pager(Modifier)
                     }
-                    if (wide && webBaseUrl != null && !rangeMode) {
-                        Row(
-                            Modifier.widthIn(max = 820.dp).fillMaxWidth(),
-                            horizontalArrangement = Arrangement.spacedBy(20.dp),
-                            verticalAlignment = Alignment.Top,
-                        ) {
-                            WrappedPreview(model, format, fonts, Modifier.widthIn(max = 320.dp).fillMaxWidth()
-                                .testTag("wrapped-preview"))
-                            CardActions(Modifier.weight(1f))
-                        }
-                    } else {
-                        Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                            WrappedPreview(model, format, fonts, Modifier.align(Alignment.CenterHorizontally)
-                                .widthIn(max = previewWidth).fillMaxWidth().testTag("wrapped-preview"))
-                            CardActions(Modifier.fillMaxWidth())
-                        }
+                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(18.dp)) {
+                        CardActions()
+                        CardOptions()
                     }
+                } else Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(16.dp)) {
+                    StudioStage(null) {
+                        Pager(Modifier.widthIn(max = width))
+                        WrappedPreview(model, format, fonts, Modifier.widthIn(max = width).fillMaxWidth().testTag("wrapped-preview"))
+                    }
+                    CardActions(Modifier.fillMaxWidth())
+                    CardOptions()
                 }
             }
         }
@@ -709,7 +740,7 @@ private fun WrappedPreview(model: WrappedRenderModel, format: WrappedFormat, fon
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
     val direction = LocalLayoutDirection.current
-    BoxWithConstraints(modifier.aspectRatio(format.widthPx.toFloat() / format.heightPx)) {
+    BoxWithConstraints(modifier.aspectRatio(format.widthPx.toFloat() / format.heightPx).clip(MaterialTheme.shapes.large)) {
         val w = constraints.maxWidth.toFloat()
         val h = constraints.maxHeight.toFloat()
         val layout = remember(model, w, h, fonts, density, direction) { layoutWrappedSlide(model, measurer, w, h, density, direction, fonts) }

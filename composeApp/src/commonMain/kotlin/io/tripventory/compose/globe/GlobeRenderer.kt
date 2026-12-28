@@ -71,6 +71,7 @@ internal class GlobeRenderer(
     private val graticule = Path()
     private val fineGraticule = Path()
     private val scratch = Path()
+    private val filmPainter = GlobeFilmPainter()
     private var geographyKey: Any? = null
     private var routeKey: List<GlobeRoute>? = null
     private var preparedRoutes: List<GlobeRoute> = emptyList()
@@ -120,6 +121,7 @@ internal class GlobeRenderer(
 
         val aircraftPx = scene.aircraft?.let { aircraftSizePx(view, it) } ?: 0f
         drawRoutes(scene, palette, detail)
+        scene.film?.let { with(filmPainter) { drawFilm(view, it, palette) } }
         drawMarkers(view, scene, palette)
         scene.aircraft?.let { drawAircraft(view, scene, it, aircraftPx, palette) }
         if (text != null) drawLabels(view, scene, aircraftPx, palette, text, free, pictured != null)
