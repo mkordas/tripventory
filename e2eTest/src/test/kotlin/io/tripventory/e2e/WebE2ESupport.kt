@@ -1182,6 +1182,106 @@ abstract class WebE2ESupport {
     protected fun evidenceRequested(view: String): Boolean =
         System.getenv("TRIPVENTORY_SCREENSHOT_VIEWS").orEmpty().split(",").contains(view)
 
+    private fun remainingPaintRpcMillis(deadline: Long, capMillis: Double): Double? {
+        val remaining = (deadline - System.nanoTime()) / 1_000_000.0
+        return if (remaining > 0.0) minOf(capMillis, remaining).coerceAtLeast(1.0) else null
+    }
+
+    private fun Locator.paintBounds(deadline: Long): com.microsoft.playwright.options.BoundingBox? {
+        val timeout = remainingPaintRpcMillis(deadline, 500.0) ?: return null
+        return try { boundingBox(Locator.BoundingBoxOptions().setTimeout(timeout)) }
+        catch (_: com.microsoft.playwright.TimeoutError) { null }
+    }
+
+    private fun Page.paintFrame(deadline: Long, clip: com.microsoft.playwright.options.BoundingBox? = null): ByteArray? {
+        // GPU screenshot encoding can take longer than a geometry RPC, but must
+        // never outlive the one end-to-end admission deadline.
+        val timeout = remainingPaintRpcMillis(deadline, 2500.0) ?: return null
+        val options = Page.ScreenshotOptions().setTimeout(timeout)
+        clip?.let { options.setClip(it.x, it.y, it.width, it.height) }
+        return try { screenshot(options) }
+        catch (_: com.microsoft.playwright.TimeoutError) { null }
+    }
+
+    /**
+     * A semantic rectangle can remain unchanged while the Compose canvas is one layout behind.
+     * For the few map-adjacent actions with a demonstrated stale hit, require three actual
+     * identical painted target frames over at least 350 ms, and re-read the complete geometry
+     * after each capture. This runs even when no screenshot publication was requested.
+     */
+    protected fun Locator.requireStablePaintedBounds(
+        browserBottomInset: Double = 0.0,
+        verticalInset: Double = 8.0,
+        minimumTargetHeight: Double = 0.0,
+        minimumColors: Int = 8,
+    ): com.microsoft.playwright.options.BoundingBox {
+        val list = page().locator("#main-scroll-list")
+        val deadline = System.nanoTime() + Duration.ofSeconds(30).toNanos()
+        var previousFrame: ByteArray? = null
+        var previousTarget: com.microsoft.playwright.options.BoundingBox? = null
+        var previousList: com.microsoft.playwright.options.BoundingBox? = null
+        var result: com.microsoft.playwright.options.BoundingBox? = null
+        var equalFrames = 0
+        var stableSince = 0L
+        fun same(a: com.microsoft.playwright.options.BoundingBox?, b: com.microsoft.playwright.options.BoundingBox) =
+            a != null && kotlin.math.abs(a.x - b.x) < 1.0 && kotlin.math.abs(a.y - b.y) < 1.0 &&
+                kotlin.math.abs(a.width - b.width) < 1.0 && kotlin.math.abs(a.height - b.height) < 1.0
+        fun reset() {
+            previousFrame = null; previousTarget = null; previousList = null; equalFrames = 0
+        }
+        page().waitForCondition({
+            val target = paintBounds(deadline)
+            val pane = list.paintBounds(deadline)
+            val viewport = checkNotNull(page().viewportSize())
+            if (target == null || pane == null || target.width <= 0.0 || target.height <= 0.0 ||
+                target.height < minimumTargetHeight || target.x < maxOf(0.0, pane.x) ||
+                target.x + target.width > minOf(viewport.width.toDouble(), pane.x + pane.width) ||
+                target.y < maxOf(0.0, pane.y + verticalInset) ||
+                target.y + target.height > minOf(pane.y + pane.height - verticalInset, viewport.height - browserBottomInset)
+            ) {
+                reset(); return@waitForCondition false
+            }
+            val frame = page().paintFrame(deadline, target)
+            val currentTarget = paintBounds(deadline)
+            val currentList = list.paintBounds(deadline)
+            if (frame == null || currentTarget == null || currentList == null || !same(target, currentTarget) || !same(pane, currentList)) {
+                reset(); return@waitForCondition false
+            }
+            val matches = same(previousTarget, target) && same(previousList, pane) && previousFrame?.contentEquals(frame) == true
+            if (matches) equalFrames++ else { equalFrames = 0; stableSince = System.nanoTime() }
+            previousFrame = frame; previousTarget = target; previousList = pane
+            if (equalFrames < 2 || System.nanoTime() - stableSince < 350_000_000L) return@waitForCondition false
+            val painted = javax.imageio.ImageIO.read(frame.inputStream()) ?: return@waitForCondition false
+            val colors = mutableSetOf<Int>()
+            for (y in 0 until painted.height step 2) {
+                for (x in 0 until painted.width step 2) colors.add(painted.getRGB(x, y))
+            }
+            if (colors.size < minimumColors) return@waitForCondition false
+            if (System.nanoTime() >= deadline) return@waitForCondition false
+            result = currentTarget
+            true
+        }, Page.WaitForConditionOptions().setTimeout(30_000.0))
+        return checkNotNull(result)
+    }
+
+    /** One physical gutter scroll must change both painted pixels and this target's position. */
+    protected fun Locator.advancePaintedList(delta: Double) {
+        val list = page().locator("#main-scroll-list")
+        val deadline = System.nanoTime() + Duration.ofSeconds(15).toNanos()
+        val pane = checkNotNull(list.paintBounds(deadline))
+        val before = checkNotNull(paintBounds(deadline))
+        val frame = checkNotNull(page().paintFrame(deadline))
+        page().mouse().move(pane.x + 12.0, pane.y + pane.height / 2.0)
+        val towardCenter = if (before.y + before.height / 2.0 >= pane.y + pane.height / 2.0) delta else -delta
+        page().mouse().wheel(0.0, towardCenter)
+        page().waitForCondition({
+            val moved = paintBounds(deadline)
+            if (moved == null || kotlin.math.abs(moved.y - before.y) < 1.0) return@waitForCondition false
+            val painted = page().paintFrame(deadline) ?: return@waitForCondition false
+            System.nanoTime() < deadline && !frame.contentEquals(painted)
+        }, Page.WaitForConditionOptions().setTimeout(checkNotNull(remainingPaintRpcMillis(deadline, 15_000.0))))
+    }
+
     protected fun captureEvidence(view: String, stable: Boolean = false) {
         if (!evidenceRequested(view)) return
         require(view.matches(Regex("[a-z0-9][a-z0-9-]*")))
