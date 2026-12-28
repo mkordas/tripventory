@@ -112,9 +112,13 @@ private fun Piece(host: TravelFingerprintHost, piece: TravelFingerprint, onBack:
     }
     fun open(next: Panel) { focus.clearFocus(force = true); panel = if (panel == next) Panel.TIME else next; if (panel != Panel.TIME) view.focusOn(-1) }
 
+    // News that nobody has seen yet begin at once here; until then the finished piece would give them away.
+    val calm by rememberCalm()
+    LaunchedEffect(host, piece, host.news, calm) { if (host.news != null && piece.source === host.source) host.reveal(calm) }
+
     @Composable
     fun Art(modifier: Modifier) = Box(modifier) {
-        FingerprintCanvas(piece.layout, view, onTap = { view.focusOn(if (it == view.focus) -1 else it) }, onStep = ::step,
+        if (host.news == null) FingerprintCanvas(piece.layout, view, onTap = { view.focusOn(if (it == view.focus) -1 else it) }, onStep = ::step,
             modifier = Modifier.fillMaxSize().testTag("travel-fingerprint-canvas").semantics {
                 contentDescription = view.focus.takeIf { it >= 0 }?.let { piece.countries[it].name } ?: strings.fingerprintSpoken(piece.size, piece.continents)
             })
@@ -143,7 +147,10 @@ private fun Piece(host: TravelFingerprintHost, piece: TravelFingerprint, onBack:
         val chosen = view.focus
         if (chosen >= 0) Info(piece, chosen, { view.focusOn(-1) }, ::step)
         if (panel == Panel.SHARE) FingerprintShare(piece)
-        else if (chosen < 0 || wide) Timeline(host, piece)
+        else if (chosen < 0 || wide) {
+            host.latest?.let { FingerprintNewsText(host, piece, it, Alignment.CenterHorizontally) }
+            Timeline(host, piece)
+        }
         FingerprintCopyNote(host)
     }
 
@@ -249,7 +256,8 @@ private fun Timeline(host: TravelFingerprintHost, piece: TravelFingerprint) {
     val view = host.view
     var calendar by remember(piece) { mutableStateOf(false) }
     val clock = if (calendar) piece.calendarClock ?: piece.evenClock else piece.evenClock
-    val shown by remember(view, piece) { derivedStateOf { view.count.toInt().coerceIn(1, piece.size) } }
+    // During a reveal the news name the countries; the timeline stays on today.
+    val shown by remember(view, piece) { derivedStateOf { if (view.performance != null) piece.size else view.count.toInt().coerceIn(1, piece.size) } }
     val newest = piece.countries[shown - 1]
     val year = newest.day?.year?.toString() ?: strings.text(UiTextFingerprint.UNDATED_YEARS)
     Column(Modifier.fillMaxWidth().widthIn(max = 560.dp).testTag("travel-fingerprint-timeline")) {

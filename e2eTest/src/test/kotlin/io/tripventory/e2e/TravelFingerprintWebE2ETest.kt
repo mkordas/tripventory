@@ -37,6 +37,39 @@ class TravelFingerprintWebE2ETest : WebE2ESupport() {
         assertEquals("#/overview", page.evaluate("() => location.hash"))
     }
 
+    @Test
+    @Tag("smoke")
+    fun `a flight to a new country offers its reveal where it was added`() = withFailureArtifact {
+        seedManualFlight("TV200", "KRK", "CDG", "2017-05-06T08:00", "2017-05-06T20:00")
+        page.setViewportSize(390, 844)
+        page.navigate("$webBaseUrl/#/overview")
+        page.locator("#travel-fingerprint-summary").scrollComposeInMainList(verticalInset = 24.0)
+        assertThat(page.locator("#travel-fingerprint-summary")).hasText("1 country · 1 continent")
+        assertThat(page.locator("#travel-fingerprint-bar")).hasCount(0)
+
+        page.navigate("$webBaseUrl/#/flights")
+        page.openAirportTools()
+        for ((tag, code) in listOf("manual-origin" to "KRK", "manual-destination" to "FRA")) {
+            page.fillCompose(tag, code, testTagOverride = tag, inMainList = true)
+            page.locator("#$tag-result-$code").clickComposeInMainList(browserBottomInset = 96.0)
+            page.locator("#$tag-selected").waitFor()
+        }
+        for (step in listOf("departure-date-year-2025", "departure-date-month-5", "departure-date-day-12", "arrival-same-day")) {
+            page.locator("#manual-$step").clickComposeInMainList(browserBottomInset = 96.0, minimumStableMillis = 350L)
+        }
+        page.locator("#manual-flight-save").clickComposeInMainList(browserBottomInset = 96.0, minimumStableMillis = 350L)
+
+        assertThat(page.locator("#travel-fingerprint-bar-text")).hasText("New country: Germany",
+            com.microsoft.playwright.assertions.LocatorAssertions.HasTextOptions().setTimeout(20_000.0))
+        assertTrue(page.url().endsWith("#/flights"), page.url())
+        captureEvidence("travel-fingerprint-bar-phone")
+        page.locator("#travel-fingerprint-bar-open").clickCompose()
+        // The browser of these tests asks for less motion, so the news are a picture before and after.
+        page.locator("#travel-fingerprint-before-after").waitFor()
+        assertTrue(page.url().endsWith("#/overview/fingerprint"), page.url())
+        assertThat(page.locator("#travel-fingerprint-bar")).hasCount(0)
+    }
+
     /** The seeded account keeps its own four countries; a longer invented history follows them, so the picture is worth looking at. */
     private fun addInventedCountries() = page.route("**/api/v1/dashboard/travel-fingerprint") { route ->
         val response = route.fetch()

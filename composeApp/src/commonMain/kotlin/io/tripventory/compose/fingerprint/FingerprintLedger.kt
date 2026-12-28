@@ -74,6 +74,8 @@ internal class FingerprintLedgerStore(private val cache: OfflineReadCache) {
         return save(ledger.copy(pending = null, latest = news))
     }
 
+    fun waiting(): FingerprintNews? = load()?.pending
+
     fun latest(): FingerprintNews? = load()?.latest
 
     private fun save(ledger: FingerprintLedger): Boolean =

@@ -2,7 +2,8 @@
   "checkpoints": [
     ["travel-fingerprint-overview-wide", "desktop"],
     ["travel-fingerprint-full-wide", "desktop"],
-    ["travel-fingerprint-focus-phone", "mobile"]
+    ["travel-fingerprint-focus-phone", "mobile"],
+    ["travel-fingerprint-bar-phone", "mobile"]
   ],
   "paths": [
     "composeApp/src/**/fingerprint/*.kt",

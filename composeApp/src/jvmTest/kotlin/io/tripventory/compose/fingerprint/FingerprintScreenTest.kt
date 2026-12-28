@@ -106,7 +106,7 @@ class FingerprintScreenTest {
     }
 
     private fun panel(width: Int, height: Int, data: TravelFingerprintDto? = history(41), before: TravelFingerprintDto? = null, full: Boolean = false, scale: Float = 1f,
-                      locale: String = "en", pixels: Float = 1f, error: Throwable? = null, disconnected: Boolean = false, check: Panel.() -> Unit) {
+                      locale: String = "en", pixels: Float = 1f, error: Throwable? = null, disconnected: Boolean = false, bar: AppRoute? = null, check: Panel.() -> Unit) {
         val density = Density(pixels, scale)
         val routes = mutableListOf<AppRoute>()
         val profiles = mutableListOf<String>()
@@ -123,7 +123,8 @@ class FingerprintScreenTest {
                 CompositionLocalProvider(LocalDensity provides density, LocalUiStrings provides strings, LocalMotionAppInForeground provides true,
                     LocalTravelFingerprint provides host, LocalOpenCountryProfile provides { key -> profiles += key }) {
                     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
-                        if (full) Box { TravelFingerprintScreen() }
+                        if (bar != null) Box { FingerprintNewsBar(bar, 0.dp, waiting = false) }
+                        else if (full) Box { TravelFingerprintScreen() }
                         else LazyColumn(contentPadding = PaddingValues(if (width >= 840) 40.dp else 16.dp)) { travelFingerprintItem() }
                     }
                 }
@@ -259,5 +260,39 @@ class FingerprintScreenTest {
         panel(844, 390, full = true) { until("travel-fingerprint-play"); settle(); save("full-landscape") }
         panel(1280, 800, history(133), full = true, pixels = 2f) { until("travel-fingerprint-play"); settle(); save("full-desktop"); click("travel-fingerprint-turn"); frames(150); click("travel-fingerprint-turn"); save("full-desktop-side") }
         panel(360, 760, scale = 2f, locale = "pl") { until("travel-fingerprint-open"); settle(); save("overview-large-text") }
+    }
+
+    private fun without(count: Int) = history(41).let { it.copy(countries = it.countries.dropLast(count)) }
+
+    @Test
+    fun aBarOffersNewCountriesOnceAndLeadsToTheFullView() {
+        panel(390, 760, history(41), before = without(1), bar = AppRoute.Flights) {
+            assertTrue(texts("travel-fingerprint-bar-text").startsWith("New country: "), texts("travel-fingerprint-bar-text")); save("bar-one")
+            click("travel-fingerprint-bar-open")
+            assertEquals(listOf<AppRoute>(AppRoute.TravelFingerprint), routes)
+            host.reveal(reducedMotion = false); frames(3)
+            assertNull(find("travel-fingerprint-bar"), "watching the reveal takes the offer back")
+        }
+        panel(360, 760, history(41), before = without(12), bar = AppRoute.FlightImport, scale = 2f, locale = "pl") {
+            assertTrue("12" in texts("travel-fingerprint-bar-text")); save("bar-large-text")
+            click("travel-fingerprint-bar-close"); assertNull(find("travel-fingerprint-bar"))
+            assertNotNull(host.news, "the Overview keeps the reveal for later")
+            runBlocking { host.load(api { history(41) }, false) }
+            assertNull(host.offer, "the same news are not offered twice")
+        }
+    }
+
+    @Test
+    fun theBarStaysAwayFromImmersivePlacesAndFromAFirstSight() {
+        panel(390, 760, history(41), before = without(1), bar = AppRoute.TravelStory()) { frames(120); assertNull(find("travel-fingerprint-bar")) }
+        panel(390, 760, history(41), bar = AppRoute.Flights) { assertNull(host.offer); frames(120); assertNull(find("travel-fingerprint-bar")) }
+    }
+
+    @Test
+    fun theFullViewPlaysWaitingNewsAtOnce() = panel(390, 844, history(41), before = without(3), full = true) {
+        until("travel-fingerprint-skip"); frames(100); save("full-reveal")
+        assertNotNull(host.view.performance); assertNull(host.news)
+        settle(); until("travel-fingerprint-replay-news"); save("full-reveal-after")
+        assertEquals(41f, host.view.count)
     }
 }

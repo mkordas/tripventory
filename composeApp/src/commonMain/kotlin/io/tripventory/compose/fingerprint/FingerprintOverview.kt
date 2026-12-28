@@ -138,7 +138,7 @@ private fun Words(host: TravelFingerprintHost, piece: TravelFingerprint, centred
 
 /** What changed, for as long as the person stays: words for everyone, a before and after for people who avoid motion. */
 @Composable
-private fun FingerprintNewsText(host: TravelFingerprintHost, piece: TravelFingerprint, news: FingerprintNews, aligned: Alignment.Horizontal) {
+internal fun FingerprintNewsText(host: TravelFingerprintHost, piece: TravelFingerprint, news: FingerprintNews, aligned: Alignment.Horizontal) {
     val strings = LocalUiStrings.current
     val names = remember(news, piece) { news.countryIds.map(piece::indexOf).filter { it >= 0 }.sorted().map { piece.countries[it].name } }
     val performance = remember(news, piece) { piece.performance(news) }
