@@ -83,7 +83,10 @@ class EarthSightWebE2ETest : WebE2ESupport() {
         val external = mutableSetOf<String>()
         context.onRequest { request ->
             val host = URI(request.url()).host
-            if (host != null && host !in setOf("localhost", "127.0.0.1", "[::1]", "api.open-meteo.com")) {
+            // fonts.gstatic.com serves Compose's fallback glyphs on any page; it is not imagery.
+            if (host != null && host !in
+                setOf("localhost", "127.0.0.1", "[::1]", "api.open-meteo.com", "fonts.gstatic.com")
+            ) {
                 external += host
             }
         }
