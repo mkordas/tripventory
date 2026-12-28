@@ -612,6 +612,38 @@ class AppSessionControllerTest {
     }
 
     @Test
+    fun `historical generation receipt does not wait for unrelated queued writes`() = runTest {
+        val relevant = CompletableDeferred<Unit>()
+        val unrelated = CompletableDeferred<Unit>()
+        val storage = object : OfflineCacheStorage by MapStorage() {
+            override suspend fun awaitPersistence() { unrelated.await() }
+            override suspend fun awaitPersistenceFor(keys: Set<String>): Boolean {
+                assertTrue(keys.isNotEmpty() && keys.all {
+                    it.startsWith("tripventory.store.cache.acct-a.flights_date_only.")
+                }, keys.toString())
+                assertTrue(keys.any { it.endsWith(".manifest") })
+                assertTrue(keys.any { it.endsWith(".c0") })
+                relevant.await()
+                return true
+            }
+        }
+        val s = setup(storage = storage)
+        s.api.flights = listOf(flight("timed"))
+        s.api.dateOnlyFlights = emptyList()
+        val job = launch { s.controller.loadMyFlights() }
+        runCurrent()
+        assertFalse(s.controller.flightHistoryAvailability.value.hasKnownTotal)
+        relevant.complete(Unit)
+        runCurrent()
+        assertTrue(job.isCompleted)
+        assertEquals(FlightHistoryAvailability.READY, s.controller.flightHistoryAvailability.value)
+        assertEquals(listOf("timed"), s.controller.state.value.savedFlights.map { it.id })
+        assertFalse(unrelated.isCompleted)
+        unrelated.complete(Unit)
+        s.controller.close()
+    }
+
+    @Test
     fun `definitively denied flight history stays hidden through offline restart until fresh authorization`() = runTest {
         val storage = MapStorage()
         val cache = OfflineReadCache(storage, "acct-a")

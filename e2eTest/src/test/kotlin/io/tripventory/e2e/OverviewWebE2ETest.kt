@@ -871,8 +871,16 @@ class OverviewWebE2ETest : WebE2ESupport() {
                 "The full card must clear the navigation")
             if (width == 390) captureEvidence("rarest-airport-country-phone", stable = true)
             else captureEvidence("rarest-airport-country-wide", stable = true)
-            row.clickComposeInMainList(browserBottomInset = bottomInset,
-                minimumStableMillis = 350L)
+            // The accessibility row can still name an earlier canvas position.
+            // Move the real list, then revalidate actual painted geometry before
+            // the one physical click and exact route assertion.
+            row.advancePaintedList(160.0)
+            row.scrollComposeInMainList(verticalInset = 12.0, browserBottomInset = bottomInset,
+                minimumStableMillis = 350L, minimumTargetHeight = 87.0)
+            val hit = row.requireStablePaintedBounds(browserBottomInset = bottomInset, verticalInset = 12.0,
+                minimumTargetHeight = 87.0)
+            assertTrue(row.isEnabled())
+            page.mouse().click(hit.x + hit.width / 2.0, hit.y + hit.height / 2.0)
             page.waitForCondition { page.url().endsWith("#/explore/$id?overviewRoot=$id") }
             page.locator("#entity-back").waitFor()
         }

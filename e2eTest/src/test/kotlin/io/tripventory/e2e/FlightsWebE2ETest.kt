@@ -1134,10 +1134,21 @@ class FlightsWebE2ETest : WebE2ESupport() {
         captureEvidence("flight-historical-year-phone")
         val edit = page.locator("#flight-detail-edit-historical")
         revealBelow(edit, frame = false)
-        // The narrow flight detail keeps laying out after the scroll reveals the
-        // editor action (including asynchronously loaded cards). Wait for the
-        // actual button and viewport to settle before the one physical click.
-        edit.clickComposeInMainList(browserBottomInset = 88.0, minimumStableMillis = 350L)
+        // The actual route map may arrive after the edit semantics; it must not
+        // receive the historical edit click. Physically move the list first.
+        val detailMap = page.locator("#flight-detail-map")
+        detailMap.waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.ATTACHED))
+        edit.scrollComposeInMainList(browserBottomInset = 88.0, minimumStableMillis = 350L)
+        edit.advancePaintedList(160.0)
+        edit.scrollComposeInMainList(browserBottomInset = 88.0, minimumStableMillis = 350L)
+        val editBounds = edit.requireStablePaintedBounds(browserBottomInset = 88.0, minimumTargetHeight = 40.0)
+        if (detailMap.count() > 0) {
+            detailMap.boundingBox(Locator.BoundingBoxOptions().setTimeout(500.0))?.let { mapBounds ->
+                assertTrue(editBounds.y >= mapBounds.y + mapBounds.height, "Historical edit must be below the real route map")
+            }
+        }
+        assertTrue(edit.isEnabled())
+        page.mouse().click(editBounds.x + editBounds.width / 2.0, editBounds.y + editBounds.height / 2.0)
         val precisionMonth = page.locator("#historical-edit-precision-month")
         assertThat(precisionMonth).isVisible()
         precisionMonth.clickComposeInMainList(browserBottomInset = 88.0, minimumStableMillis = 250L)

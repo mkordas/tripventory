@@ -136,8 +136,15 @@ object TravelAnalytics {
         today: LocalDate,
     ): AnalyticsSummary {
         val range = effectiveRange(facts, period)
+        val groups = mutableMapOf<AnalyticsKind, MutableMap<String, MutableList<AnalyticsEvidence>>>()
+        if (period !is AnalyticsPeriod.Lifetime) {
+            for (event in facts.evidence) {
+                val entities = groups.getOrPut(event.kind) { mutableMapOf() }
+                entities.getOrPut(event.entityId) { mutableListOf() }.add(event)
+            }
+        }
         val kindSummaries = if (period is AnalyticsPeriod.Lifetime) lifetimeKinds(facts) else AnalyticsKind.entries.map { kind ->
-            kindSummary(facts, kind, period, range)
+            kindSummary(groups[kind]?.values.orEmpty(), kind, period, range)
         }
         val flightSummary = flightSummary(facts, range)
         return AnalyticsSummary(
@@ -146,7 +153,11 @@ object TravelAnalytics {
             kinds = kindSummaries,
             continents = continentSummary(facts, range, period),
             flights = flightSummary,
-            comparison = if (compare) comparison(facts, period, today) else null,
+            comparison = if (compare) comparison(
+                facts, period, today,
+                groups[AnalyticsKind.COUNTRY]?.values.orEmpty(),
+                groups[AnalyticsKind.AIRPORT]?.values.orEmpty(),
+            ) else null,
             byYear = if (period is AnalyticsPeriod.Lifetime) byYear(facts) else emptyList(),
         )
     }
@@ -305,28 +316,33 @@ object TravelAnalytics {
         evidence: List<AnalyticsEvidence>,
         boundedRange: WrappedRange,
     ): AnalyticsStatus? {
-        val inside = evidence.filter { placement(it.span, boundedRange, false) == Placement.INSIDE }
-        if (inside.isNotEmpty()) {
-            if (evidence.any { it.span != null && it.span.end < boundedRange.start }) {
-                return AnalyticsStatus.REVISITED
+        var inside = false
+        var earlier = false
+        var crossing = false
+        var crossesStart = false
+        for (event in evidence) {
+            val span = event.span ?: continue
+            when (placement(span, boundedRange, false)) {
+                Placement.INSIDE -> inside = true
+                Placement.CROSSING -> {
+                    crossing = true
+                    if (span.start < boundedRange.start) crossesStart = true
+                }
+                else -> if (span.end < boundedRange.start) earlier = true
             }
-            val insideSources = inside.map { it.source }.toSet()
-            val independentCrossing = evidence.any {
-                it.span != null &&
-                    it.span.start < boundedRange.start &&
-                    it.span.end >= boundedRange.start &&
-                    it.source !in insideSources
-            }
-            return if (independentCrossing) {
-                AnalyticsStatus.FIRST_UNKNOWN
-            } else {
-                AnalyticsStatus.NEW
-            }
+            if (inside && earlier) return AnalyticsStatus.REVISITED
         }
-        if (evidence.any { placement(it.span, boundedRange, false) == Placement.CROSSING }) {
-            return AnalyticsStatus.POSSIBLE
+        if (!inside) return if (crossing) AnalyticsStatus.POSSIBLE else null
+        if (!crossesStart) return AnalyticsStatus.NEW
+
+        // Only a crossing from an independent source makes the first visit uncertain.
+        val insideSources = evidence.filter { placement(it.span, boundedRange, false) == Placement.INSIDE }
+            .mapTo(hashSetOf()) { it.source }
+        val independent = evidence.any {
+            it.span != null && it.span.start < boundedRange.start &&
+                it.span.end >= boundedRange.start && it.source !in insideSources
         }
-        return null
+        return if (independent) AnalyticsStatus.FIRST_UNKNOWN else AnalyticsStatus.NEW
     }
 
     private fun lifetimeKinds(facts: AnalyticsFacts): List<AnalyticsKindSummary> {
@@ -343,18 +359,16 @@ object TravelAnalytics {
     }
 
     private fun kindSummary(
-        facts: AnalyticsFacts,
+        groups: Collection<List<AnalyticsEvidence>>,
         kind: AnalyticsKind,
         period: AnalyticsPeriod,
         range: WrappedRange?,
     ): AnalyticsKindSummary {
-        val evidence = facts.evidence.filter { it.kind == kind }
-        val groups = evidence.groupBy { it.entityId }
-        val statuses = groups.values.mapNotNull { status(it, range, period) }
+        val statuses = groups.mapNotNull { status(it, range, period) }
         val undatedOnly = when (period) {
             is AnalyticsPeriod.Lifetime,
             is AnalyticsPeriod.Through,
-            -> groups.count { (_, values) -> values.all { it.span == null } }
+            -> groups.count { values -> values.all { it.span == null } }
             else -> 0
         }
         return AnalyticsKindSummary(
@@ -516,6 +530,8 @@ object TravelAnalytics {
         facts: AnalyticsFacts,
         period: AnalyticsPeriod,
         today: LocalDate,
+        countries: Collection<List<AnalyticsEvidence>>,
+        airports: Collection<List<AnalyticsEvidence>>,
     ): AnalyticsComparison? {
         val ranges = when (period) {
             is AnalyticsPeriod.Year -> {
@@ -541,7 +557,7 @@ object TravelAnalytics {
         val earlierRecordsStart = recordsStart?.takeIf { it >= earlierRange.start && it <= earlierRange.end }
         val earlierFullYear = if (period is AnalyticsPeriod.Year && period.year == today.year &&
             recordsStart != null && recordsStart.year <= earlierRange.start.year
-        ) yearSummary(facts, earlierRange.start.year) else null
+        ) yearSummary(facts, countries, earlierRange.start.year) else null
         if (!hasEarlierRecords) {
             return AnalyticsComparison(
                 from = currentRange,
@@ -557,13 +573,13 @@ object TravelAnalytics {
         return AnalyticsComparison(
             from = currentRange,
             to = earlierRange,
-            countries = inPeriodCount(facts, AnalyticsKind.COUNTRY, currentRange) -
-                inPeriodCount(facts, AnalyticsKind.COUNTRY, earlierRange),
-            newCountries = newCount(facts, AnalyticsKind.COUNTRY, currentRange) -
-                newCount(facts, AnalyticsKind.COUNTRY, earlierRange),
+            countries = inPeriodCount(countries, currentRange) -
+                inPeriodCount(countries, earlierRange),
+            newCountries = newCount(countries, currentRange) -
+                newCount(countries, earlierRange),
             flights = flightCount(facts, currentRange) - flightCount(facts, earlierRange),
-            newAirports = newCount(facts, AnalyticsKind.AIRPORT, currentRange) -
-                newCount(facts, AnalyticsKind.AIRPORT, earlierRange),
+            newAirports = newCount(airports, currentRange) -
+                newCount(airports, earlierRange),
             noEarlierRecords = false,
             earlierRecordsStart = earlierRecordsStart,
             earlierFullYear = earlierFullYear,
@@ -574,26 +590,16 @@ object TravelAnalytics {
         facts.flights.count { placement(it.departureSpan, range, false) == Placement.INSIDE }
 
     private fun inPeriodCount(
-        facts: AnalyticsFacts,
-        kind: AnalyticsKind,
+        groups: Collection<List<AnalyticsEvidence>>,
         range: WrappedRange,
-    ): Int = facts.evidence
-        .filter { it.kind == kind }
-        .groupBy { it.entityId }
-        .count { (_, values) ->
-            values.any { placement(it.span, range, false) == Placement.INSIDE }
-        }
+    ): Int = groups.count { values ->
+        values.any { placement(it.span, range, false) == Placement.INSIDE }
+    }
 
     private fun newCount(
-        facts: AnalyticsFacts,
-        kind: AnalyticsKind,
+        groups: Collection<List<AnalyticsEvidence>>,
         range: WrappedRange,
-    ): Int = facts.evidence
-        .filter { it.kind == kind }
-        .groupBy { it.entityId }
-        .count { (_, values) ->
-            status(values, range, AnalyticsPeriod.Range(range.start, range.end)) == AnalyticsStatus.NEW
-        }
+    ): Int = groups.count { boundedEntityStatus(it, range) == AnalyticsStatus.NEW }
 
     private fun byYear(facts: AnalyticsFacts): List<AnalyticsYear> {
         // A country may appear in many years, but only its earliest wholly contained
@@ -629,12 +635,16 @@ object TravelAnalytics {
         }
     }
 
-    private fun yearSummary(facts: AnalyticsFacts, year: Int): AnalyticsYear {
+    private fun yearSummary(
+        facts: AnalyticsFacts,
+        countries: Collection<List<AnalyticsEvidence>>,
+        year: Int,
+    ): AnalyticsYear {
         val range = AnalyticsPeriod.Year(year).range()
         return AnalyticsYear(
             year = year,
-            countries = inPeriodCount(facts, AnalyticsKind.COUNTRY, range),
-            newCountries = newCount(facts, AnalyticsKind.COUNTRY, range),
+            countries = inPeriodCount(countries, range),
+            newCountries = newCount(countries, range),
             flights = flightCount(facts, range),
         )
     }
