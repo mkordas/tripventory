@@ -1063,8 +1063,12 @@ class OverviewWebE2ETest : WebE2ESupport() {
     @Tag("smoke")
     @Tag("cross-browser")
     fun `overview dashboard loads live summary without errors`() = withFailureArtifact {
+        // This verifies the live Overview, not empty-account onboarding.
+        // Seed an actual flight so the normal dashboard is selected directly.
+        seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
         var catalogueRequests = 0
         var catalogueResponses = 0
+        var summaryResponses = 0
         page.onRequest { request ->
             if (request.method() == "GET" && request.url().endsWith("/api/v1/sights/top-1000")) catalogueRequests++
         }
@@ -1072,11 +1076,39 @@ class OverviewWebE2ETest : WebE2ESupport() {
             if (response.ok() && response.request().method() == "GET" && response.url().endsWith("/api/v1/sights/top-1000")) {
                 catalogueResponses++
             }
+            if (response.ok() && response.request().method() == "GET" &&
+                java.net.URI.create(response.url()).path == "/api/v1/dashboard/summary") {
+                summaryResponses++
+            }
         }
-        page.navigate(webBaseUrl)
-        dismissFirstAtlasForEmptyAccount()
+        val summary = page.waitForResponse({ response ->
+            response.request().method() == "GET" && response.url().substringBefore('?').endsWith("/api/v1/dashboard/summary")
+        }) {
+            page.navigate(webBaseUrl)
+        }
+        check(summary.ok()) { "Expected live dashboard summary" }
+        assertEquals(1, com.google.gson.JsonParser.parseString(summary.text()).asJsonObject.get("totalFlights").asInt)
+        page.locator("#overview-stats").waitFor()
         page.getByText("Your travel in numbers").waitFor()
-        page.waitForCondition { catalogueResponses > 0 }
+        // The flight tile is inside the mounted, non-lazy Overview stats card.
+        // Confirm live responses before framing it with real list scrolling.
+        page.locator("#overview-stats").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.ATTACHED))
+        page.waitForCondition { catalogueResponses > 0 && summaryResponses > 0 }
+        val tile = page.locator("#overview-stats-flights")
+        tile.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.ATTACHED))
+        val browser = checkNotNull(page.viewportSize())
+        val bottomInset = if (browser.width < 600) 88.0 else 0.0
+        tile.scrollComposeInMainList(browserBottomInset = bottomInset, minimumStableMillis = 350L)
+        val frame = checkNotNull(tile.boundingBox(Locator.BoundingBoxOptions().setTimeout(1000.0)))
+        val list = checkNotNull(page.locator("#main-scroll-list").boundingBox(Locator.BoundingBoxOptions().setTimeout(1000.0)))
+        assertTrue(frame.width > 0 && frame.height > 0 &&
+            frame.x >= maxOf(0.0, list.x) && frame.y >= maxOf(0.0, list.y) &&
+            frame.x + frame.width <= minOf(browser.width.toDouble(), list.x + list.width) &&
+            frame.y + frame.height <= minOf(browser.height - bottomInset, list.y + list.height),
+            "The live flight count must be fully inside the main viewport")
+        assertThat(tile).isVisible()
+        assertThat(tile).hasText(Pattern.compile("^1\\s*Flights flown$"))
+        assertThat(page.locator("#first-atlas-import, #first-atlas-skip")).hasCount(0)
         page.locator("#home-sights-browse-all").waitFor()
         assertEquals(1, catalogueRequests, "Overview should fetch the catalogue once, not once per consumer")
     }
@@ -1084,39 +1116,65 @@ class OverviewWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     fun `full browser storage shows a dismissible warning that clears when the copy saves`() = withFailureArtifact {
+        // This is a storage test, not onboarding. A real recorded flight selects
+        // the normal Overview without needing the first-atlas controls beneath an error banner.
+        seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
         page.addInitScript(
             """
             window.rejectOfflineOverviewSave = true;
+            window.rejectedOverviewPuts = 0;
+            window.committedOverviewManifests = 0;
             // The offline cache lives in IndexedDB, so a full browser is simulated on IDBObjectStore.put.
             const originalPut = IDBObjectStore.prototype.put;
             IDBObjectStore.prototype.put = function (value, key) {
-                if (window.rejectOfflineOverviewSave && String(key).startsWith("tripventory.store.cache.local.overview_stats_")) {
+                const overviewKey = String(key).startsWith("tripventory.store.cache.local.overview_stats_");
+                if (window.rejectOfflineOverviewSave && overviewKey) {
+                    window.rejectedOverviewPuts++;
                     throw new DOMException("Test storage quota exceeded", "QuotaExceededError");
                 }
-                return originalPut.apply(this, arguments);
+                const request = originalPut.apply(this, arguments);
+                if (overviewKey && String(key).endsWith(".manifest")) {
+                    // Count only a committed generation manifest, never an attempted put.
+                    this.transaction.addEventListener("complete", () => window.committedOverviewManifests++, { once: true });
+                }
+                return request;
             };
             """.trimIndent()
         )
-        page.navigate(webBaseUrl)
-        dismissFirstAtlasForEmptyAccount()
+        page.navigate("$webBaseUrl/#/overview")
+        page.locator("#overview-stats").waitFor()
         val warning = page.getByText("Offline copy not updated: device storage is full.")
         val hidden = Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN)
         val exact = Page.GetByTextOptions().setExact(true)
+        fun rejectedPuts() = (page.evaluate("window.rejectedOverviewPuts") as Number).toInt()
+        fun committedManifests() = (page.evaluate("window.committedOverviewManifests") as Number).toInt()
 
         warning.waitFor()
+        assertTrue(rejectedPuts() > 0, "A real Overview storage write must fail")
         page.getByText("Dismiss", exact).clickCompose()
         warning.waitFor(hidden)
 
-        fun reopenOverview() {
+        fun leaveOverview() {
             page.locator("#navigation-road_trips").clickCompose()
             page.locator("#road-trip-city-search").waitFor()
-            page.locator("#navigation-overview").clickCompose()
         }
 
+        fun reopenOverview() {
+            page.locator("#navigation-overview").clickCompose()
+            page.locator("#overview-stats").waitFor()
+        }
+
+        leaveOverview()
+        val failuresBeforeReopen = rejectedPuts()
         reopenOverview()
+        page.waitForCondition { rejectedPuts() > failuresBeforeReopen }
         warning.waitFor()
+
+        leaveOverview()
+        val commitsBeforeRecovery = committedManifests()
         page.evaluate("window.rejectOfflineOverviewSave = false")
         reopenOverview()
+        page.waitForCondition { committedManifests() > commitsBeforeRecovery }
         warning.waitFor(hidden)
     }
 

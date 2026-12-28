@@ -4,7 +4,10 @@ import io.tripventory.shared.domain.ActivityStatus
 import kotlinx.datetime.LocalDate
 
 /** A closed simulation of the connector-private review queue. Never a source for ordinary imports. */
-internal enum class SampleNotice(val flight: String, val departure: String, val older: Boolean = false) {
+internal enum class SampleNotice(
+    val flight: String, val departure: String, val older: Boolean = false,
+    val route: String = "WAW → LIS", val attachment: Boolean = false,
+) {
     BOOKING("ZZ 105", "2027-03-16"),
     POSSIBLE_MATCH("ZZ 105", "2027-03-16"),
     REBOOKING("ZZ 207", "2027-03-18"),
@@ -12,9 +15,11 @@ internal enum class SampleNotice(val flight: String, val departure: String, val 
     // Received months ago. Only the flight date differs: one trip is ahead, one date has passed.
     OLDER_UPCOMING("ZZ 318", "2027-06-12", older = true),
     OLDER_PAST("ZZ 118", "2026-11-21", older = true),
+    ATTACHED_OUTBOUND("ZZ 311", "2027-04-02", attachment = true),
+    ATTACHED_RETURN("ZZ 312", "2027-04-09", route = "LIS → WAW", attachment = true),
     ;
 
-    val bookable: Boolean get() = this == BOOKING || older
+    val bookable: Boolean get() = this == BOOKING || older || attachment
     val past: Boolean get() = LocalDate.parse(departure) < SAMPLE_TODAY
 }
 
@@ -51,11 +56,12 @@ internal data class SampleSearch(val period: SamplePeriod, val stage: SearchStag
     }
 }
 
-internal enum class PreviewStep { OFF, CONSENT, DENIED, ACCOUNT, REVIEW, ERASE, ERASED, PERIOD, REMOVE_SEARCH }
+internal enum class PreviewStep { OFF, CONSENT, DENIED, ACCOUNT, REVIEW, ERASE, ERASED, PERIOD, REMOVE_SEARCH, ATTACHMENTS }
 
 internal enum class PreviewAction {
     OPEN, DENY, ALLOW, START, PAUSE, DISCONNECT, CANCEL, ERASE, PASSENGER, PLAN, DISMISS, CLOSE,
     CHOOSE_PERIOD, SEARCH, PAUSE_SEARCH, RESUME_SEARCH, FINISH_SEARCH, REMOVE_SEARCH, DELETE_SEARCH,
+    ATTACHMENTS, ATTACHMENTS_ALLOW, ATTACHMENTS_STOP,
 }
 
 /**
@@ -64,7 +70,8 @@ internal enum class PreviewAction {
  * queue. Resuming must never replay disposed notices or infer acceptance from a later change.
  *
  * The older-mail search has its own choice, pause and removal. It never changes the daily sync, and
- * the daily sync never starts it. Pausing the account holds both.
+ * the daily sync never starts it. Pausing the account holds both. Attachment access is a separate
+ * opt-in; its one-time sample check and removal never alter historical search or approved plans.
  */
 internal class GmailImportPreview private constructor(
     val step: PreviewStep,
@@ -77,6 +84,9 @@ internal class GmailImportPreview private constructor(
     private val dismissed: Set<SampleNotice> = emptySet(),
     val period: SamplePeriod? = null,
     private val storedSearch: SampleSearch? = null,
+    val attachments: Boolean = false,
+    val unread: Boolean = false,
+    private val attachmentsChecked: Boolean = false,
 ) {
     constructor() : this(PreviewStep.OFF)
 
@@ -99,9 +109,19 @@ internal class GmailImportPreview private constructor(
         dismissed: Set<SampleNotice> = this.dismissed,
         period: SamplePeriod? = null,
         search: SampleSearch? = storedSearch,
-    ) = GmailImportPreview(
-        step, running, scanned || running, inbox, selected, passenger, planned, dismissed, period, search,
-    )
+        attachments: Boolean = this.attachments,
+        unread: Boolean = this.unread,
+    ): GmailImportPreview {
+        // Only a separately permitted active sample sync can check attachment mail. The
+        // historical search never starts it, and stopping cannot replay disposed attachments.
+        val check = running && attachments && !attachmentsChecked
+        return GmailImportPreview(
+            step, running, scanned || running,
+            if (check) inbox + SampleNotice.entries.filter { it.attachment } else inbox,
+            selected, passenger, planned, dismissed, period, search,
+            attachments, unread || check, attachmentsChecked || check,
+        )
+    }
 
     fun review(notice: SampleNotice): GmailImportPreview =
         if (step == PreviewStep.ACCOUNT && notice in inbox) next(PreviewStep.REVIEW, selected = notice) else this
@@ -135,6 +155,11 @@ internal class GmailImportPreview private constructor(
                 PreviewAction.DELETE_SEARCH -> next(inbox = inbox.filterNot { it.older }, search = null)
                 else -> this
             }
+            PreviewStep.ATTACHMENTS -> when (action) {
+                PreviewAction.ATTACHMENTS_ALLOW -> next(attachments = true)
+                PreviewAction.CANCEL -> next()
+                else -> this
+            }
             PreviewStep.ERASE -> when (action) {
                 PreviewAction.CANCEL -> next()
                 PreviewAction.ERASE -> GmailImportPreview(PreviewStep.ERASED)
@@ -149,10 +174,14 @@ internal class GmailImportPreview private constructor(
         fun move(next: SearchStage) = next(search = storedSearch?.copy(stage = next))
         return when (action) {
             PreviewAction.START -> if (running) this else next(
-                running = true, inbox = if (scanned) inbox else SampleNotice.entries.filterNot { it.older },
+                running = true, inbox = if (scanned) inbox else SampleNotice.entries.filterNot { it.older || it.attachment },
             )
             PreviewAction.PAUSE -> next(running = false)
             PreviewAction.DISCONNECT -> next(PreviewStep.ERASE)
+            PreviewAction.ATTACHMENTS -> if (attachments) this else next(PreviewStep.ATTACHMENTS)
+            PreviewAction.ATTACHMENTS_STOP -> if (attachments) next(
+                inbox = inbox.filterNot { it.attachment }, attachments = false, unread = false,
+            ) else this
             PreviewAction.CHOOSE_PERIOD -> if (canSearch) next(PreviewStep.PERIOD) else this
             PreviewAction.PAUSE_SEARCH -> if (stage == SearchStage.SEARCHING) move(SearchStage.PAUSED) else this
             PreviewAction.RESUME_SEARCH -> when {
