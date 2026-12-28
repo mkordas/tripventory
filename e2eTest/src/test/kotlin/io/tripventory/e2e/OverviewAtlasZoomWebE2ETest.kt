@@ -131,7 +131,10 @@ class OverviewAtlasZoomWebE2ETest : WebE2ESupport() {
         openPopulatedAtlas()
         val atlas = page.locator("#country-map-canvas")
         val panel = page.locator("#atlas-country")
-        atlas.scrollComposeIntoView(bottomInset = 20.0, minimumStableMillis = 350L)
+        // The header can cover part of the browser viewport. Frame the entire map
+        // inside the same list that the painted click verifies, before sampling it.
+        atlas.scrollComposeInMainList(verticalInset = 0.0, browserBottomInset = 20.0,
+            minimumStableMillis = 350L, minimumTargetHeight = 120.0)
         val bounds = atlas.requireStablePaintedBounds(browserBottomInset = 20.0, verticalInset = 0.0,
             minimumTargetHeight = 120.0, minimumColors = 24)
         assertTrue(bounds.width >= 160.0, "The atlas must be visibly painted before a country hit")
