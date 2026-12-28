@@ -90,6 +90,124 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
         assertThat(interest).hasAttribute("aria-selected", "true")
     }
 
+    @Test
+    @Tag("smoke")
+    fun `reviewed experience variants show distinct real options on desktop`() = withFailureArtifact {
+        verifyEiffelVariants()
+        frameReviewedVariant("summit-lift", phone = false)
+        captureEvidence("experience-eiffel-summit-lift-wide", stable = true)
+        frameReviewedVariant("stairs-summit", phone = false)
+        captureEvidence("experience-eiffel-stairs-summit-wide", stable = true)
+        verifySkocjanVariants()
+        frameReviewedVariant("standard", phone = false)
+        captureEvidence("experience-skocjan-standard-wide", stable = true)
+        frameReviewedVariant("extended", phone = false)
+        captureEvidence("experience-skocjan-extension-wide", stable = true)
+        verifyMatterhornVariants()
+        frameReviewedVariant("viewing", phone = false)
+        captureEvidence("experience-matterhorn-viewing-wide", stable = true)
+        frameReviewedVariant("hoernli-ascent", phone = false)
+        captureEvidence("experience-matterhorn-ascent-wide", stable = true)
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `reviewed experience variants show distinct real options on phone`() = withFailureArtifact {
+        verifyEiffelVariants()
+        frameReviewedVariant("stairs-second-floor", phone = true)
+        captureEvidence("experience-eiffel-stairs-phone", stable = true)
+        frameReviewedVariant("lift-second-floor", phone = true)
+        captureEvidence("experience-eiffel-lift-phone", stable = true)
+        verifySkocjanVariants()
+        frameReviewedVariant("extended", phone = true)
+        captureEvidence("experience-skocjan-extension-phone", stable = true)
+        verifyMatterhornVariants()
+        frameReviewedVariant("hoernli-ascent", phone = true)
+        captureEvidence("experience-matterhorn-ascent-phone", stable = true)
+    }
+
+    private fun openReviewedVariants(id: String, expectedName: String, expectedVariants: Set<String>) {
+        // Real shipped catalogue, without route interception or mock variant data.
+        val response = page.waitForResponse(
+            { it.url().endsWith("/api/v1/places/$id/experience") && it.request().method() == "GET" },
+            { page.navigate("$webBaseUrl/#/explore/$id") },
+        )
+        assertTrue(response.ok(), "Expected the shipped experience guide for $expectedName: HTTP ${response.status()}")
+        val actual = JsonParser.parseString(response.text()).asJsonObject.getAsJsonArray("variants")
+        assertTrue(actual.map { it.asJsonObject.get("variantId").asString }.toSet() == expectedVariants &&
+            actual.size() == expectedVariants.size, "Unexpected variants for $expectedName: $actual")
+        assertThat(page.locator("#entity-name")).hasText(expectedName)
+        assertThat(page.locator("#place-experience-card")).isVisible()
+        assertThat(page.locator("#experience-variant-options")).hasCount(0)
+        val toggle = page.locator("#experience-variants-toggle")
+        toggle.clickComposeInMainList(horizontalFraction = 0.94, minimumStableMillis = 350L)
+        assertThat(page.locator("#experience-variant-options")).isVisible()
+        expectedVariants.forEach { variant ->
+            assertThat(page.locator("#experience-option-$variant")).isVisible()
+        }
+    }
+
+    private fun verifyEiffelVariants() {
+        openReviewedVariants(
+            "e2a21283-f9b7-26e7-864c-b426d39a2a7e", "Eiffel Tower",
+            setOf("stairs-second-floor", "lift-second-floor", "summit-lift", "stairs-summit"),
+        )
+        val stairs = page.locator("#experience-option-stairs-second-floor")
+        assertThat(stairs).containsText("Stairs to second floor")
+        assertThat(stairs).containsText("674")
+        assertThat(stairs).containsText("no on-site upgrade to the summit")
+        val lift = page.locator("#experience-option-lift-second-floor")
+        assertThat(lift).containsText("Second floor by lift")
+        assertThat(lift).containsText("Wheelchair access covers the first floor and the lower level of the second floor")
+        val summit = page.locator("#experience-option-summit-lift")
+        assertThat(summit).containsText("Summit by lift")
+        assertThat(summit).containsText("90 days ahead")
+        val hybrid = page.locator("#experience-option-stairs-summit")
+        assertThat(hybrid).containsText("Stairs then summit lift")
+        assertThat(hybrid).containsText("usually buy at the ticket office")
+        assertThat(hybrid).containsText("quieter season")
+    }
+
+    private fun verifySkocjanVariants() {
+        openReviewedVariants(
+            "f1b367c8-b64e-36ad-daa2-088da0a4e92c", "Škocjan Caves",
+            setOf("standard", "extended"),
+        )
+        val standard = page.locator("#experience-option-standard")
+        assertThat(standard).containsText("Standard entry")
+        val extended = page.locator("#experience-option-extended")
+        assertThat(extended).containsText("Extended route")
+        assertThat(extended).containsText("Available in warmer months if open")
+        assertThat(extended).containsText("The underground core is guided; the longer route continues independently")
+    }
+
+    private fun verifyMatterhornVariants() {
+        openReviewedVariants(
+            "d6347f0c-a9dc-8e1b-dc49-837ce4a3035e", "Matterhorn",
+            setOf("viewing", "hoernli-ascent"),
+        )
+        val viewing = page.locator("#experience-option-viewing")
+        assertThat(viewing).containsText("Exterior view")
+        assertThat(viewing).containsText("Riffelsee reflection")
+        val ascent = page.locator("#experience-option-hoernli-ascent")
+        assertThat(ascent).containsText("Summit or climb")
+        assertThat(ascent).containsText("experienced alpinists")
+        assertThat(ascent).containsText("local guide advised")
+    }
+
+    private fun frameReviewedVariant(id: String, phone: Boolean) {
+        val target = page.locator("#experience-option-$id")
+        frameEvidence(target, phone)
+        val box = requireNotNull(target.boundingBox())
+        val viewport = requireNotNull(page.viewportSize())
+        val pane = requireNotNull(page.locator("#main-scroll-list").boundingBox())
+        assertTrue(box.x >= 0 && box.x + box.width <= viewport.width + 1.0 &&
+            box.y >= maxOf(0.0, pane.y) - 1.0 &&
+            box.y + box.height <= minOf(pane.y + pane.height, if (phone) phoneUsableBottom() else viewport.height.toDouble()) + 1.0,
+            "Reviewed variant $id must be fully readable in the actual pane: $box, pane=$pane")
+    }
+
     private fun expandPublicExplanation(phone: Boolean) {
         if (phone) {
             val detail = page.url()

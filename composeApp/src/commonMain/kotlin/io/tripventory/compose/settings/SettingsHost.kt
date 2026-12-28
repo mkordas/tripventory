@@ -144,6 +144,15 @@ internal fun SettingsHost(
     onToggleFunnelConsent: (Boolean) -> Unit = {},
     onShareSnapshotCreated: () -> Unit = {},
 ) {
+    if (io.tripventory.compose.LocalDemoPrivateActionsBlocked.current) {
+        Column(Modifier.fillMaxWidth().padding(16.dp).testTag("demo-settings-limited"),
+            verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(strings.text(UiText.DEMO_MODE), style = MaterialTheme.typography.titleLarge)
+            LanguageSettingsList(selectedCode, strings, onLanguageSelected)
+            TextButton(onClick = onBack) { Text(strings.text(UiTextTrash.BACK)) }
+        }
+        return
+    }
     val readCache = rememberOfflineReadCache(accountNamespace)
     var countryUniverseCount by remember(accountNamespace) {
         val cached = readCache.load(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer())
@@ -160,7 +169,7 @@ internal fun SettingsHost(
 
     val accountDisplayName = googleAccount?.displayName?.takeIf { it.isNotBlank() }
         ?: googleAccount?.email?.takeIf { it.isNotBlank() }
-        ?: strings.text(if (googleAccount?.isDemo == true) io.tripventory.compose.UiText.DEMO_MODE else UiTextSettings.ACCOUNT_LOCAL_SESSION)
+        ?: strings.text(UiTextSettings.ACCOUNT_LOCAL_SESSION)
     val accountSecondary = googleAccount?.email?.takeIf { it.isNotBlank() && it != accountDisplayName }
     val languageValue = if (selectedCode == UiLanguages.SYSTEM) {
         strings.text(UiText.LANGUAGE_SYSTEM)

@@ -60,7 +60,7 @@ class QuickCaptureWebE2ETest : WebE2ESupport() {
                 .setContentType("application/json").setHeaders(mapOf("Access-Control-Allow-Origin" to "*"))
                 .setBody("""{"available":true,"flightLookupAvailable":false}"""))
         }
-        openOverviewCapture()
+        openOverviewCapture(populatedFlightFixture = true)
         val story = page.locator("#quick-capture-paste-text")
         // The story row is mounted only after the asynchronous parser availability check.
         story.waitFor()
@@ -95,7 +95,7 @@ class QuickCaptureWebE2ETest : WebE2ESupport() {
                     .setContentType("application/json").setBody("""{"proposals":[],"skipped":0}"""))
             }
         }
-        openOverviewCapture()
+        openOverviewCapture(populatedFlightFixture = true)
         val story = page.locator("#quick-capture-paste-text")
         story.waitFor()
         story.clickCompose()
@@ -144,7 +144,7 @@ class QuickCaptureWebE2ETest : WebE2ESupport() {
                 .setHeaders(mapOf("Access-Control-Allow-Origin" to "*"))
                 .setBody("""{"available":true,"flightLookupAvailable":false}"""))
         }
-        openOverviewCapture()
+        openOverviewCapture(populatedFlightFixture = true)
         val story = page.locator("#quick-capture-paste-text")
         story.waitFor()
         story.clickCompose()
@@ -340,13 +340,58 @@ class QuickCaptureWebE2ETest : WebE2ESupport() {
             },
         )
         kotlin.test.assertTrue(snapshot.ok() || snapshot.status() == 304)
+        // waitForResponse observes headers, not body decode or the ordered IndexedDB
+        // writes. Only disconnect after both real cache generations have committed
+        // manifests and every referenced chunk key. The actual offline query and
+        // selected-country assertion below still verify their readable contents.
+        page.waitForCondition {
+            page.evaluate(
+                """
+                () => new Promise(resolve => {
+                    const db = globalThis.__tvIdb?.['tripventory-offline'];
+                    if (!db) { resolve(false); return; }
+                    const prefixes = ['tripventory.places.v1', 'tripventory.store.cache.local.countries_progress'];
+                    try {
+                        const tx = db.transaction('kv', 'readonly');
+                        const store = tx.objectStore('kv');
+                        let valid = true;
+                        let manifests = 0;
+                        tx.oncomplete = () => resolve(valid && manifests === prefixes.length);
+                        tx.onerror = tx.onabort = () => resolve(false);
+                        for (const prefix of prefixes) {
+                            const request = store.get(prefix + '.manifest');
+                            request.onsuccess = () => {
+                                const raw = request.result;
+                                if (typeof raw !== 'string') { valid = false; return; }
+                                // Kotlin Long generations exceed JavaScript's exact integer range.
+                                const generation = raw.match(/"generation"\s*:\s*([1-9]\d*)/);
+                                let manifest;
+                                try { manifest = JSON.parse(raw); } catch (_) { valid = false; return; }
+                                if (!generation || !Number.isInteger(manifest.chunks) || manifest.chunks < 1 ||
+                                    manifest.chunks > 10000 || typeof manifest.checksum !== 'string' || !manifest.checksum) {
+                                    valid = false; return;
+                                }
+                                manifests++;
+                                for (let i = 0; i < manifest.chunks; i++) {
+                                    const key = prefix + '.g' + generation[1] + '.c' + i;
+                                    const chunk = store.getKey(key);
+                                    chunk.onsuccess = () => { if (chunk.result === undefined) valid = false; };
+                                }
+                            };
+                        }
+                    } catch (_) { resolve(false); }
+                })
+                """.trimIndent()
+            ) == true
+        }
         var auditingOffline = true
         val offlineRequests = mutableListOf<String>()
         val sentVisitIds = mutableListOf<String>()
         page.onRequest { request ->
             val path = request.url().substringBefore('?')
             if (auditingOffline && request.method() == "GET" &&
-                (path.endsWith("/api/v1/places") || path.contains("/api/v1/entities/") ||
+                (path.endsWith("/api/v1/places") || path.endsWith("/api/v1/places/snapshot") ||
+                    path.endsWith("/api/v1/countries") || path.contains("/api/v1/entities/") ||
                     path.endsWith("/api/v1/visits/timeline"))) offlineRequests += path
             if (request.method() == "POST" && path.endsWith("/api/v1/sync/mutations") &&
                 request.postData().orEmpty().contains("VISIT_CREATE")) {

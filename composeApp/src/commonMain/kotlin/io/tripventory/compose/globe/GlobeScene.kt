@@ -48,6 +48,8 @@ internal data class GlobeScene(
     /** Territory keys to tint, decided by the canonical footprint owner and never by the renderer. */
     val visitedKeys: Set<String> = emptySet(),
     val territoryNames: Map<String, String> = emptyMap(),
+    /** Raised arcs, nodes and the moving silhouette of a film; null everywhere else. */
+    val film: GlobeFilmLayer? = null,
 )
 
 @Immutable

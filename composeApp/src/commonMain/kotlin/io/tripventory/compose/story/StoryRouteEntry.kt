@@ -18,6 +18,7 @@ import io.tripventory.shared.api.SavedJourneyDto
 import io.tripventory.shared.api.UpdateJourneyRequestDto
 import io.tripventory.shared.domain.AppRoute
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.collect
 
 /**
  * Thin Compose route host for `AppRoute.TravelStory` and `AppRoute.JourneyDetail`.
@@ -33,6 +34,12 @@ internal fun StoryRouteEntry(
     onSavedRefresh: () -> Unit,
     accountNamespace: String = ""
 ) {
+    val storyScope = LocalStoryScope.current
+    if (storyScope?.current() == false) return
+    val navigateCurrent: (AppRoute) -> Unit = { target ->
+        if (storyScope?.current() != false) onNavigate(target)
+    }
+    val refreshCurrent: () -> Unit = { if (storyScope?.current() != false) onSavedRefresh() }
     when (route) {
         is AppRoute.TravelStory -> TravelStoryFlow(
             initialDraftId = route.draftId,
@@ -40,17 +47,17 @@ internal fun StoryRouteEntry(
             api = storyApi,
             travelDataApi = travelDataApi,
             accountNamespace = accountNamespace,
-            onNavigate = onNavigate,
-            onSavedRefresh = onSavedRefresh
+            onNavigate = navigateCurrent,
+            onSavedRefresh = refreshCurrent
         )
         is AppRoute.JourneyDetail -> SavedJourneyFlow(
             journeyId = route.journeyId,
             api = storyApi,
-            onBack = { onNavigate(AppRoute.RoadTrips) },
-            onOpenEntity = { entityId -> onNavigate(AppRoute.EntityCard(entityId)) },
+            onBack = { navigateCurrent(AppRoute.RoadTrips) },
+            onOpenEntity = { entityId -> navigateCurrent(AppRoute.EntityCard(entityId)) },
             onDeleted = {
-                onSavedRefresh()
-                onNavigate(AppRoute.RoadTrips)
+                refreshCurrent()
+                navigateCurrent(AppRoute.RoadTrips)
             }
         )
         else -> Unit
@@ -69,17 +76,24 @@ private fun TravelStoryFlow(
 ) {
     val scope = rememberCoroutineScope()
     val strings = LocalUiStrings.current
-    val audioSession = remember(api, accountNamespace, initialDraftId, startVoice) { createPlatformStoryAudioSession() }
-    val audioSupported = remember { platformStoryAudioSupported() }
-    val controller = remember(api, accountNamespace, initialDraftId, startVoice) {
+    val storyScope = LocalStoryScope.current
+    val reviewApi = remember(travelDataApi, storyScope) {
+        if (storyScope == null) travelDataApi else storyScope.reviewApi(travelDataApi)
+    } ?: return
+    val audioSession = remember(api, accountNamespace, initialDraftId, startVoice, storyScope) {
+        createPlatformStoryAudioSession { storyScope?.canRecordVoice() != false }
+    }
+    val audioSupported = remember(storyScope) { storyScope?.canRecordVoice() != false && platformStoryAudioSupported() }
+    val controller = remember(api, accountNamespace, initialDraftId, startVoice, storyScope) {
         StorySessionController(
             scope = scope,
             api = api,
             audioSession = audioSession,
             audioSupported = audioSupported,
             initialDraftId = initialDraftId,
-            startVoice = startVoice,
-            onSavedRefresh = onSavedRefresh
+            startVoice = startVoice && storyScope == null,
+            onSavedRefresh = onSavedRefresh,
+            loginCurrent = { storyScope?.current() != false },
         )
     }
 
@@ -102,8 +116,16 @@ private fun TravelStoryFlow(
         onDispose { controller.dispose() }
     }
 
+    LaunchedEffect(controller, storyScope) {
+        storyScope?.let { captured ->
+            captured.loginChanges?.collect {
+                // Live generation retirement stops the old capture independently of recomposition.
+                if (!captured.current()) controller.clearForAccountSwitch()
+            }
+        }
+    }
     LaunchedEffect(controller, startVoice) {
-        controller.initialize(startVoice = startVoice)
+        controller.initialize(startVoice = automaticStoryVoiceStart(startVoice, storyScope))
     }
 
     when (uiState.stage) {
@@ -124,6 +146,7 @@ private fun TravelStoryFlow(
             onProceedPartial = controller::proceedWithPartialDraft,
             onPause = controller::pauseRecording,
             onResume = controller::resumeRecording,
+            onStop = controller::stopRecording,
             onFinish = { controller.finishRecording(allowPartial = false) },
             onDiscardConfirmed = controller::discardRecording,
             onPasteInstead = controller::pasteInstead
@@ -139,7 +162,10 @@ private fun TravelStoryFlow(
             errorMessage = uiState.errorMsg,
             onTranscriptChanged = controller::onTranscriptChanged,
             onBookingChanged = controller::onBookingChanged,
-            onStartVoice = { controller.startRecording(strings.text(UiTextStory.INPUT_AI_UNAVAILABLE)) },
+            onStartVoice = {
+                if (audioSupported && storyScope?.canRecordVoice() != false)
+                    controller.startRecording(strings.text(UiTextStory.INPUT_AI_UNAVAILABLE))
+            },
             onReconstruct = controller::reconstruct,
             onCancelProcessing = controller::cancelProcessing,
             onResumeDraft = controller::resumeDraft,
@@ -166,7 +192,7 @@ private fun TravelStoryFlow(
                 onToggleFlightIncluded = controller::toggleFlightIncluded,
                 onRemoveAssumption = controller::removeAssumption,
                 onAcceptBirthYear = controller::acceptBirthYear,
-                travelDataApi = travelDataApi,
+                travelDataApi = reviewApi,
                 onAcceptTravelBase = controller::acceptTravelBase,
                 reviewBaseId = uiState.answeredBase?.geoEntityId,
                 onSkipQuestion = controller::skipQuestion,
@@ -237,8 +263,8 @@ private fun SavedJourneyFlow(
     onDeleted: () -> Unit
 ) {
     val scope = rememberCoroutineScope()
-    var journey by remember(journeyId) { mutableStateOf<SavedJourneyDto?>(null) }
-    var errorMsg by remember(journeyId) { mutableStateOf<String?>(null) }
+    var journey by remember(journeyId, api) { mutableStateOf<SavedJourneyDto?>(null) }
+    var errorMsg by remember(journeyId, api) { mutableStateOf<String?>(null) }
 
     LaunchedEffect(journeyId, api) {
         runCatchingCancellable { api.getJourney(journeyId) }

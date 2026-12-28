@@ -3,90 +3,137 @@
 package io.tripventory.compose
 
 import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlin.coroutines.resume
 import kotlin.js.js
 
 private const val MODE = "tripventory-demo-browser"
 
+private val bindingPattern = Regex("[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
+private data class DemoStatus(val account: GoogleAccount, val binding: String)
+private class DemoLogin(val status: DemoStatus, val generation: GoogleLoginGeneration)
+
 internal class DemoBrowserAuth(private val google: GoogleAuthProvider) : GoogleAuthProvider by google, DemoCodeEntry {
-    private var demo: GoogleAccount? = null
+    private var selectedDemo = false
+    private var demo: DemoLogin? = null
+    private val demoGeneration = MutableStateFlow<GoogleLoginGeneration?>(null)
+    override val loginGeneration: StateFlow<GoogleLoginGeneration?>?
+        get() = if (selectedDemo) demoGeneration else google.loginGeneration
     private var expired: (suspend () -> Unit)? = null
     override var demoAvailable = false
         private set
 
-    private suspend fun status(): GoogleAccount? = suspendCancellableCoroutine { continuation ->
-        demoStatus { enabled, id ->
+    private suspend fun status(): DemoStatus? = suspendCancellableCoroutine { continuation ->
+        demoStatus { enabled, id, binding ->
             if (continuation.isActive) {
                 demoAvailable = enabled
-                continuation.resume(id.takeIf(String::isNotBlank)?.let { GoogleAccount("demo-$it", null, null, isDemo = true) })
+                continuation.resume(if (enabled && bindingPattern.matches(id) && bindingPattern.matches(binding)) {
+                    DemoStatus(GoogleAccount("demo-$id", null, null, isDemo = true), binding)
+                } else null)
             }
         }
     }
 
-    override suspend fun restoreSession(): GoogleAccount? {
-        demo = status()
-        return demo ?: google.restoreSession()
+    private fun install(status: DemoStatus): GoogleAccount {
+        // Retire any prior headless/foreground collection before publishing demo login.
+        io.tripventory.compose.autovisit.AutoVisitRuntime.signedOut()
+        selectedDemo = true
+        val login = DemoLogin(status, GoogleLoginGeneration(status.account.subject))
+        demo = login
+        demoGeneration.value = login.generation
+        return status.account
     }
 
-    override fun currentAccountOrNull() = demo ?: google.currentAccountOrNull()
-    override suspend fun accessTokenOrNull() = if (demo != null) MODE else google.accessTokenOrNull()
+    override suspend fun restoreSession(): GoogleAccount? {
+        demo?.let { return it.status.account }
+        if (selectedDemo) return null
+        val status = status()
+        if (status != null) return install(status)
+        return google.restoreSession()
+    }
+
+    override fun currentAccountOrNull() = if (selectedDemo) demo?.status?.account else google.currentAccountOrNull()
+    override suspend fun accessTokenOrNull() =
+        if (selectedDemo) demo?.status?.binding?.let { "$MODE.$it" } else google.accessTokenOrNull()
+
+    override suspend fun signIn(languageTag: String): GoogleAccount {
+        check(demo == null) { "Sign out of demo first" }
+        val account = google.signIn(languageTag)
+        selectedDemo = false
+        return account
+    }
+
     override fun setOnSessionExpired(listener: (suspend () -> Unit)?) {
         expired = listener
-        google.setOnSessionExpired(listener)
+        google.setOnSessionExpired(if (listener == null) null else suspend { if (!selectedDemo) listener() })
     }
 
+    private fun DemoLogin.matches(status: DemoStatus?) =
+        status != null && status.binding == this.status.binding && status.account.subject == this.status.account.subject
+
     override suspend fun refreshAccessTokenAfterUnauthorized(failedToken: String?): String? {
-        if (failedToken != MODE) return google.refreshAccessTokenAfterUnauthorized(failedToken)
-        if (demo != null && status() == null) {
-            try { clearDemo() } finally { expired?.invoke() }
+        if (!selectedDemo) {
+            if (failedToken?.startsWith(MODE) == true) return null
+            return google.refreshAccessTokenAfterUnauthorized(failedToken)
+        }
+        val captured = demo ?: return null
+        if (failedToken != "$MODE.${captured.status.binding}") return null
+        if (!captured.matches(status()) && demo === captured) {
+            try { clearDemo(captured) } finally { if (selectedDemo && demo == null) expired?.invoke() }
         }
         return null
     }
 
     override suspend fun enterDemo(strings: UiStrings): GoogleAccount? {
+        check(currentAccountOrNull() == null) { "Sign out before entering demo" }
         val success = suspendCancellableCoroutine { continuation ->
             demoForm(strings.text(UiText.DEMO_CODE), strings.text(UiText.DEMO_OPEN), strings.text(UiText.AUTH_CANCEL),
                 strings.text(UiText.DEMO_ERROR)) { ok -> if (continuation.isActive) continuation.resume(ok) }
             continuation.invokeOnCancellation { removeDemoForm() }
         }
         if (!success) return null
-        demo = status() ?: error("Demo session unavailable")
-        return demo
+        return install(status() ?: error("Demo session unavailable"))
     }
 
     override suspend fun watchDemoSession() {
-        val account = demo ?: return
-        while (demo == account) {
+        val captured = demo ?: return
+        while (demo === captured) {
             kotlinx.coroutines.delay(15_000)
-            if (demo == account && status() == null && demo == account) {
-                try { clearDemo() } finally { expired?.invoke() }
+            if (demo === captured && !captured.matches(status()) && demo === captured) {
+                try { clearDemo(captured) } finally { if (selectedDemo && demo == null) expired?.invoke() }
             }
         }
     }
 
-    private suspend fun clearDemo() {
-        val account = demo ?: return
+    private suspend fun clearDemo(captured: DemoLogin) {
+        if (demo !== captured) return
         demo = null
-        io.tripventory.compose.autovisit.AutoVisitRuntime.erase(account.subject)
+        demoGeneration.value = null
+        io.tripventory.compose.autovisit.AutoVisitRuntime.erase(captured.status.account.subject)
     }
 
     override suspend fun signOut() {
-        if (demo == null) return google.signOut()
-        val ended = suspendCancellableCoroutine { cont -> demoLogout { if (cont.isActive) cont.resume(it) } }
-        check(ended) { "Demo sign-out unavailable" }
-        clearDemo()
+        if (!selectedDemo) return google.signOut()
+        val captured = demo ?: return
+        val ended = suspendCancellableCoroutine { cont ->
+            demoLogout(captured.status.binding) { if (cont.isActive) cont.resume(it) }
+        }
+        if (!ended && captured.matches(status())) error("Demo sign-out unavailable")
+        clearDemo(captured)
     }
 }
 
-private fun demoStatus(done: (Boolean, String) -> Unit): Unit = js("""(() => {
+private fun demoStatus(done: (Boolean, String, String) -> Unit): Unit = js("""(() => {
     fetch('/api/v1/auth/sessions/demo', {credentials:'same-origin', cache:'no-store', redirect:'error'})
-        .then(r => r.ok ? r.json() : {}).then(v => done(v.enabled === true, v.accountId || ''))
-        .catch(() => done(false, ''));
+        .then(r => r.ok ? r.json() : {}).then(v => done(v.enabled === true,
+            typeof v.accountId === 'string' ? v.accountId : '', typeof v.sessionBinding === 'string' ? v.sessionBinding : ''))
+        .catch(() => done(false, '', ''));
 })()""")
 
-private fun demoLogout(done: (Boolean) -> Unit): Unit = js("""(() => {
+private fun demoLogout(binding: String, done: (Boolean) -> Unit): Unit = js("""(() => {
     fetch('/api/v1/auth/sessions/demo/logout', {method:'POST', credentials:'same-origin', cache:'no-store',
-        redirect:'error', headers:{'X-Tripventory-Session':'1'}}).then(r => done(r.ok)).catch(() => done(false));
+        redirect:'error', headers:{'X-Tripventory-Session':'1','X-Tripventory-Demo-Binding':binding}}).then(r => done(r.ok)).catch(() => done(false));
 })()""")
 
 private fun removeDemoForm(): Unit = js("document.getElementById('private-demo-dialog')?.remove()")

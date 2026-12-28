@@ -6,9 +6,6 @@ import io.tripventory.compose.common.UserFacingError
 import io.tripventory.compose.explore.lens.rememberTripSourcesValue
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.material3.NavigationRailItem
-import androidx.compose.material3.NavigationRail
-import androidx.compose.material3.NavigationBarItem
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -50,9 +47,6 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.foundation.layout.width
 import io.tripventory.shared.api.PlaceDto
 import io.tripventory.shared.common.bestEffort
 import io.tripventory.shared.offline.OfflineOutbox
@@ -199,10 +193,12 @@ internal fun AppRouteHost(
     val disconnected by OfflineMode.disconnected.collectAsState()
     val selectedDestination = route.destination()
     val unvisitedTimeline = rememberUnvisitedTimelineReader(readCache, activeTravelDataApi, accountNamespace,
-        selectedDestination == AppDestination.OVERVIEW && route != AppRoute.Trash && route !is AppRoute.TravelStory)
+        selectedDestination == AppDestination.OVERVIEW && route != AppRoute.Trash && route !is AppRoute.TravelStory,
+        googleAuthProvider, googleAccountState)
     val isSettings = route is AppRoute.Settings
     val uiStrings = strings
 
+    val storyScope = io.tripventory.compose.story.LocalStoryScope.current
     val activeStoryDraftId = io.tripventory.compose.story.rememberActiveStoryDraftId(
         storyApi = activeStoryApi,
         accountNamespace = accountNamespace,
@@ -231,7 +227,7 @@ internal fun AppRouteHost(
             io.tripventory.compose.autovisit.AutoVisitArrivalEffect(placeCatalogue, activeLanguageTag)
             BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
                 val expandedLayout = maxWidth >= 840.dp
-                val railWidth = if (expandedLayout) 96.dp else 0.dp
+                val railWidth = appNavigationRailWidth(expandedLayout, strings)
                 val isLogbook = route == AppRoute.Logbook
                 val inFlightJourney = route is AppRoute.FlightJourney
                 val isStoryTaskRoute = route is AppRoute.TravelStory || route is AppRoute.JourneyDetail
@@ -263,39 +259,8 @@ internal fun AppRouteHost(
                 val safeInsets = WindowInsets.safeDrawing.asPaddingValues()
                 Row(modifier = Modifier.fillMaxSize()) {
                     if (expandedLayout) {
-                        NavigationRail(
-                            modifier = Modifier.width(railWidth),
-                            containerColor = MaterialTheme.colorScheme.surface,
-                            header = {
-                                Text(
-                                    "T",
-                                    modifier = Modifier.padding(vertical = 18.dp),
-                                    color = MaterialTheme.colorScheme.primary,
-                                    style = MaterialTheme.typography.headlineMedium,
-                                    fontWeight = FontWeight.Black
-                                )
-                            }
-                        ) {
-                            AppDestination.entries.forEach { destination ->
-                                NavigationRailItem(
-                                    selected = !isSettings && selectedDestination == destination,
-                                    onClick = { navigateTo(destination) },
-                                    icon = { AppDestinationIcon(destination) },
-                                    // Ellipsize long labels within the rail.
-                                    label = { Text(strings.text(destination.labelKey), style = MaterialTheme.typography.labelSmall, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis) },
-                                    alwaysShowLabel = true,
-                                    modifier = Modifier.testTag("navigation-${destination.name.lowercase()}")
-                                )
-                            }
-                            Spacer(Modifier.weight(1f))
-                            NavigationRailItem(
-                                selected = isSettings,
-                                onClick = { if (!isSettings) navigate(AppRoute.Settings()) },
-                                icon = { Icon(Icons.Filled.Settings, contentDescription = strings.text(UiText.SETTINGS_TITLE)) },
-                                label = { Text(strings.text(UiText.SETTINGS_TITLE)) },
-                                alwaysShowLabel = true,
-                                modifier = Modifier.testTag("navigation-options")
-                            )
+                        AppPrimaryRail(railWidth, strings, selectedDestination, isSettings, navigateTo) {
+                            if (!isSettings) navigate(AppRoute.Settings())
                         }
                     }
                     Column(modifier = Modifier.weight(1f).fillMaxSize()) {
@@ -463,7 +428,7 @@ internal fun AppRouteHost(
                                     io.tripventory.compose.wrapped.OverviewWorldmark(
                                         api = activeTravelDataApi, readCache = readCache, accountNamespace = accountNamespace, airportCatalogue = airportCatalogue,
                                         aircraftTypeApi = activeAircraftTypeApi, refreshKey = listOf(state.savedFlights, dashboardState.summary, pendingMutations),
-                                        cataloguePending = airportCatalogueRefreshPending,
+                                        cataloguePending = airportCatalogueRefreshPending, timelineReader = unvisitedTimeline,
                                         hasVisits = (dashboardState.summary?.visitedPlaces ?: 0) > 0,
                                         localRevision = offlineCopyStatus.worldmarkRevision,
                                         showLabel = expandedLayout, worldmark = worldmark,
@@ -518,9 +483,9 @@ internal fun AppRouteHost(
                   funnelTelemetry.onOnboardingDismissed()
                 },
                 onStartVoiceStory = if (storyVoiceCapability.offersVoiceEntry) {
-                  { navigate(AppRoute.TravelStory(startVoice = true)) }
+                  { if (storyScope?.requestVoiceEntry() != false) navigate(AppRoute.TravelStory(startVoice = true)) }
                 } else null,
-                onStartTextStory = { navigate(AppRoute.TravelStory()) },
+                onStartTextStory = { if (storyScope?.current() != false) navigate(AppRoute.TravelStory()) },
                 viewportHeight = viewportHeight,
                 onFirstAtlasPresented = { funnelTelemetry.onOnboardingSourceChooserShown(isFirstRunFlow = true) },
                 telemetryConsentSlot = {
@@ -819,7 +784,7 @@ internal fun AppRouteHost(
                         ) { controller.performOfflineSync() }
                     }
           item {
-            io.tripventory.compose.story.SavedJourneysCard(activeStoryApi, { navigate(AppRoute.JourneyDetail(it)) })
+            io.tripventory.compose.story.SavedJourneysCard(activeStoryApi, { if (storyScope?.current() != false) navigate(AppRoute.JourneyDetail(it)) })
           }
                 }
                 (route as? AppRoute.EntityCard)?.let { card ->
@@ -852,6 +817,14 @@ internal fun AppRouteHost(
                 }
                 if (selectedDestination == AppDestination.ACHIEVEMENTS) {
                     item {
+                        val filmRoute = route
+                        val filmOwnerCurrent = remember(accountNamespace, googleAuthProvider, googleAccount, filmRoute) {
+                            val owner = captureAirportHistoryOwnerFence(accountNamespace.takeIf { googleAuthProvider != null }) {
+                                googleAuthProvider?.currentAccountOrNull()?.takeIf { googleAccountState.value?.subject == it.subject }
+                            }
+                            val current: () -> Boolean = { routeState.value == filmRoute && owner() }
+                            current
+                        }
                         io.tripventory.compose.achievements.AchievementsScreen(
                             api = activeTravelDataApi,
                             readCache = readCache,
@@ -863,6 +836,7 @@ internal fun AppRouteHost(
                             placeCatalogue = placeCatalogue,
                             exploreStore = exploreStore,
                             exportController = motionExportController,
+                            filmOwnerCurrent = filmOwnerCurrent,
                             onWrappedVisibilityChanged = { visible ->
                                 wrappedStudioOpen = visible
                                 if (!visible) funnelTelemetry.onFeatureSurfaceLeft(FunnelEvent.FEATURE_OPENED_WRAPPED)
@@ -973,21 +947,7 @@ internal fun AppRouteHost(
                             )
                         }
                         if (chrome.showBottomNavigation) {
-                            io.tripventory.compose.explore.InkInNavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
-                                AppDestination.entries.forEach { destination ->
-                                    NavigationBarItem(
-                                        selected = selectedDestination == destination,
-                                        onClick = { navigateTo(destination) },
-                                        icon = { AppDestinationIcon(destination) },
-                                        label = {
-                                            val labelKey = if (destination == AppDestination.ACHIEVEMENTS) UiText.NAV_ACHIEVEMENTS_COMPACT else destination.labelKey
-                                            Text(strings.text(labelKey), style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                                        },
-                                        alwaysShowLabel = true,
-                                        modifier = Modifier.testTag("navigation-${destination.name.lowercase()}")
-                                    )
-                                }
-                            }
+                            AppPrimaryBottomNavigation(bodyWidth, strings, selectedDestination, navigateTo)
                         }
                     }
                 }
@@ -1026,8 +986,10 @@ internal fun AppRouteHost(
                     api = activeFlightApi,
                     onPasted = { controller.launchLoads(reloadsAfterFlightChange()) },
                     onOpenTravelStory = { draftId ->
-                        showQuickCapture = false
-                        navigate(AppRoute.TravelStory(draftId = draftId))
+                        if (storyScope?.current() != false) {
+                            showQuickCapture = false
+                            navigate(AppRoute.TravelStory(draftId = draftId))
+                        }
                     },
                     activeDraftId = activeStoryDraftId
                 )
