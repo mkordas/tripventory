@@ -1,6 +1,8 @@
 package io.tripventory.compose
 
 import kotlinx.coroutines.CancellableContinuation
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.suspendCancellableCoroutine
 import platform.Foundation.NSBundle
 import platform.Foundation.NSNotificationCenter
@@ -17,6 +19,8 @@ object IosGoogleAuthCallbacks {
     private var signInContinuation: CancellableContinuation<GoogleAccount>? = null
     private var idToken: String? = null
     private var account: GoogleAccount? = null
+    private val _loginGeneration = MutableStateFlow<GoogleLoginGeneration?>(null)
+    val loginGeneration = _loginGeneration.asStateFlow()
 
     suspend fun restoreSession(): GoogleAccount? = suspendCancellableCoroutine { continuation ->
         restoreContinuation = continuation
@@ -32,11 +36,16 @@ object IosGoogleAuthCallbacks {
 
     fun completeRestore(idToken: String?, subject: String?, email: String?, displayName: String?, errorMessage: String?) {
         if (errorMessage != null || idToken.isNullOrBlank() || subject.isNullOrBlank()) {
+            _loginGeneration.value = null
             this.idToken = null
             account = null
         } else {
+            val current = _loginGeneration.value
+            val replaceLogin = current?.subject != subject
+            if (replaceLogin) _loginGeneration.value = null
             this.idToken = idToken
             account = GoogleAccount(subject!!, displayName, email)
+            if (replaceLogin) _loginGeneration.value = GoogleLoginGeneration(requireNotNull(subject))
         }
         val continuation = restoreContinuation
         restoreContinuation = null
@@ -52,9 +61,11 @@ object IosGoogleAuthCallbacks {
             }
             return
         }
+        _loginGeneration.value = null
         this.idToken = idToken
         val signedIn = GoogleAccount(subject!!, displayName, email)
         account = signedIn
+        _loginGeneration.value = GoogleLoginGeneration(signedIn.subject)
         if (continuation?.isActive == true) continuation.resume(signedIn)
     }
 
@@ -62,6 +73,7 @@ object IosGoogleAuthCallbacks {
     fun currentIdTokenOrNull(): String? = idToken
 
     fun clearSession() {
+        _loginGeneration.value = null
         idToken = null
         account = null
         NSNotificationCenter.defaultCenter.postNotificationName(SIGN_OUT_REQUEST, null)
@@ -69,6 +81,7 @@ object IosGoogleAuthCallbacks {
 }
 
 private class IosGoogleAuthProvider : GoogleAuthProvider {
+    override val loginGeneration get() = IosGoogleAuthCallbacks.loginGeneration
     override fun currentAccountOrNull(): GoogleAccount? = IosGoogleAuthCallbacks.currentAccountOrNull()
     override suspend fun restoreSession(): GoogleAccount? = IosGoogleAuthCallbacks.restoreSession()
     override suspend fun signIn(languageTag: String): GoogleAccount = IosGoogleAuthCallbacks.signIn()
