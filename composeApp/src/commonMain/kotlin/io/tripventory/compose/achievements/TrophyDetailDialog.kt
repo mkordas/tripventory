@@ -369,7 +369,7 @@ internal fun achievementMetric(setId: String): String? = when (setId) {
         setId in sightEditions -> "places"
         setId.startsWith("UN_CONTINENT_") -> "countries"
         setId.startsWith("AIRPORT_COMPLETION_") -> "airports"
-        setId.startsWith("FLOWN_AIRCRAFT_SEATS_LT_") -> "flights"
+        setId.startsWith("FLOWN_AIRCRAFT_SEATS_LT_") || setId.startsWith("FLOWN_MAKER_") -> "flights"
         else -> null
     }
 }

@@ -22,6 +22,7 @@ import io.ktor.serialization.kotlinx.json.json
 import io.tripventory.compose.AccessTokenProvider
 import io.tripventory.compose.ApiCallException
 import io.tripventory.compose.GoogleAuthProvider
+import io.tripventory.compose.GoogleLoginGeneration
 import io.tripventory.compose.OfflineMode
 import kotlinx.io.IOException
 import io.tripventory.compose.previewAccountNamespace
@@ -52,12 +53,22 @@ class KtorLogbookApi(
     private val baseUrl: String,
     private val accessTokens: AccessTokenProvider? = null,
     private val languageTag: String = "en",
-    private val memoryExpectedAccount: String? = null
+    private val memoryExpectedAccount: String? = null,
+    private val memoryExpectedLogin: GoogleLoginGeneration? = null
 ) : LogbookApi {
     private val memoriesUrl get() = "$baseUrl/api/v1/account/memories"
 
-    internal fun forMemoryAccount(accountNamespace: String): KtorLogbookApi =
-        KtorLogbookApi(http, baseUrl, accessTokens, languageTag, accountNamespace)
+    internal val memoryLoginGenerations get() = (accessTokens as? GoogleAuthProvider)?.loginGeneration
+
+    internal fun forMemoryAccount(
+        accountNamespace: String,
+        generation: GoogleLoginGeneration? = memoryLoginGenerations?.value,
+    ): KtorLogbookApi {
+        // A scoped instance must not be rebound by a stale consumer.
+        if (memoryExpectedAccount != null) return this
+        return KtorLogbookApi(http, baseUrl, accessTokens, languageTag, accountNamespace,
+            generation?.takeIf { it.subject == accountNamespace && memoryLoginGenerations?.value === it })
+    }
 
     internal suspend fun memories(): PrivateMemoriesDto = memoryCall { token ->
         http.get(memoriesUrl) {
@@ -108,7 +119,9 @@ class KtorLogbookApi(
     private suspend fun checkMemoryAccount() {
         currentCoroutineContext().ensureActive()
         val current = when (val provider = accessTokens) {
-            is GoogleAuthProvider -> provider.currentAccountOrNull()?.subject
+            is GoogleAuthProvider -> memoryExpectedLogin?.takeIf {
+                provider.loginGeneration?.value === it && provider.currentAccountOrNull()?.subject == it.subject
+            }?.subject
             null -> previewAccountNamespace(baseUrl) ?: "local"
             else -> null
         }

@@ -34,6 +34,7 @@ import io.tripventory.compose.TripArt
 import io.tripventory.compose.TripGlyph
 import io.tripventory.compose.TripChevron
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -101,9 +102,10 @@ internal fun LogbookHeader(
 /** Keep the route adapter out of App.kt and reset private state when the account cache changes. */
 @Composable
 internal fun LogbookRoutePanel(api: LogbookApi, readCache: OfflineReadCache, memory: LogbookMemoryNavigation, navigate: (AppRoute) -> Unit, accountNamespace: String) {
-    key(readCache, api, accountNamespace) {
-        val boundApi = remember(api, accountNamespace) {
-            if (api is KtorLogbookApi) api.forMemoryAccount(accountNamespace) else api
+    val login = (api as? KtorLogbookApi)?.memoryLoginGenerations?.collectAsState()?.value
+    key(readCache, api, accountNamespace, login) {
+        val boundApi = remember(api, accountNamespace, login) {
+            if (api is KtorLogbookApi) api.forMemoryAccount(accountNamespace, login) else api
         }
         LifeLogbookPanel(boundApi,
             onWrapUp = { from, to -> navigate(AppRoute.WrappedJourney(from, to)) },

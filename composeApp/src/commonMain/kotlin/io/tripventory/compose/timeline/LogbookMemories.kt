@@ -13,9 +13,11 @@ import io.tripventory.shared.domain.PrivateMemoryPolicy
 import io.tripventory.shared.offline.PrivateMemorySession
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.datetime.LocalDate
+import kotlin.time.Clock
 import kotlin.uuid.Uuid
 
 internal fun PrivateMemoryContentDto.memoryPick(): WhenPick {
@@ -38,6 +40,28 @@ internal fun WhenPick.memoryContent(text: String, list: String, now: LocalDate):
     }
     return PrivateMemoryContentDto(text, list.takeUnless(String::isBlank), precision,
         dayValue?.toString() ?: partial, endDay?.toString())
+}
+
+internal fun memoryDateAt(epochMillis: Long, zone: String): LocalDate? =
+    platformDateInZone(epochMillis, zone)?.let { runCatching { LocalDate.parse(it) }.getOrNull() }
+
+internal fun validMemoryDate(pick: WhenPick, original: WhenPick, today: LocalDate?): Boolean {
+    if (pick.today) return today != null
+    if (today == null) return pick == original
+    val year = pick.year ?: return pick.month == null && pick.day == null && pick.endDay == null
+    if (year > today.year) return false
+    if (year == today.year && (pick.month ?: 1) > today.monthNumber) return false
+    return (pick.start?.let { it <= today } ?: (pick.day == null)) &&
+        (pick.endDay?.let { it <= today } ?: true)
+}
+
+internal fun validMemoryUnlockDate(unlock: String, originalUnlock: String?, zone: String?, epochMillis: Long): Boolean {
+    if (unlock.isEmpty()) return zone == null
+    if (zone == null) return false
+    val date = runCatching { LocalDate.parse(unlock) }.getOrNull() ?: return false
+    if (unlock == originalUnlock) return true
+    val today = memoryDateAt(epochMillis, zone) ?: return false
+    return date > today
 }
 
 /** A sent draft may only be revealed again after a fresh same-owner version check. */
@@ -199,28 +223,47 @@ private fun MemoryEditor(entry: PrivateMemoryDto, cancel: () -> Unit, save: (Sav
     val initial = requireNotNull(entry.content)
     var text by remember { mutableStateOf(initial.text) }
     var list by remember { mutableStateOf(initial.listName.orEmpty()) }
-    var pick by remember { mutableStateOf(initial.memoryPick()) }
+    val originalPick = remember { initial.memoryPick() }
+    var pick by remember { mutableStateOf(originalPick) }
     var unlock by remember { mutableStateOf(entry.unlockOn.orEmpty()) }
-    val today = rememberToday()
-    val content = pick.memoryContent(text, list, today)
+    val fallbackToday = rememberToday()
     val deviceZone = remember { platformTimeZoneId() }
+    var nowMillis by remember { mutableLongStateOf(Clock.System.now().toEpochMilliseconds()) }
+    LaunchedEffect(deviceZone) {
+        while (true) {
+            delay(60_000)
+            nowMillis = Clock.System.now().toEpochMilliseconds()
+        }
+    }
+    val localToday = memoryDateAt(nowMillis, deviceZone)
+    val content = pick.memoryContent(text, list, localToday ?: fallbackToday)
     val zone = when (unlock) {
         "" -> null
         entry.unlockOn -> entry.unlockZone
         else -> deviceZone
     }
-    val valid = zone == null || unlock == entry.unlockOn || unlock > today.toString()
+    val valid = validMemoryDate(pick, originalPick, localToday) && validMemoryUnlockDate(unlock, entry.unlockOn, zone, nowMillis)
     OutlinedTextField(text, { if (it.length <= 16384) text = it }, Modifier.fillMaxWidth().testTag("memory-note"),
         label = { Text(s.text(UiTextWorld.MEMORY_NOTE)) }, minLines = 3)
     OutlinedTextField(list, { if (it.length <= 120) list = it }, Modifier.fillMaxWidth().testTag("memory-list"),
         label = { Text(s.text(UiTextWorld.MEMORY_LIST)) }, singleLine = true)
-    StepWhenField(pick, { pick = it }, s.text(UiTextWorld.MEMORY_DATE), "memory-date")
-    StepDateField(unlock, { unlock = it }, s.text(UiTextWorld.MEMORY_UNLOCK), "memory-unlock", allowFuture = true)
+    StepWhenField(pick, { pick = it }, s.text(UiTextWorld.MEMORY_DATE), "memory-date",
+        enabled = localToday != null, todayOverride = localToday)
+    StepDateField(unlock, { unlock = it }, s.text(UiTextWorld.MEMORY_UNLOCK), "memory-unlock", allowFuture = true,
+        todayOverride = localToday, enabled = localToday != null, showToday = false)
     Text(s.text(UiTextWorld.MEMORY_HINT, (zone ?: deviceZone).replace('_', ' ')),
         color = if (valid) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error)
     Row {
-        Button({ save(SavePrivateMemoryDto(entry.version, content, unlock.ifEmpty { null }, zone)) },
-            Modifier.testTag("memory-save"), enabled = valid && PrivateMemoryPolicy.validContent(content)) {
+        Button({
+            // A form can remain open through local midnight; recheck before sending.
+            val clickedAt = Clock.System.now().toEpochMilliseconds()
+            nowMillis = clickedAt
+            val clickedToday = memoryDateAt(clickedAt, deviceZone)
+            if (validMemoryDate(pick, originalPick, clickedToday) && validMemoryUnlockDate(unlock, entry.unlockOn, zone, clickedAt)) {
+                val current = pick.memoryContent(text, list, clickedToday ?: fallbackToday)
+                if (PrivateMemoryPolicy.validContent(current)) save(SavePrivateMemoryDto(entry.version, current, unlock.ifEmpty { null }, zone))
+            }
+        }, Modifier.testTag("memory-save"), enabled = valid && PrivateMemoryPolicy.validContent(content)) {
             Text(s.text(UiTextSightAchievements.SAVE))
         }
         TextButton(cancel) { Text(s.text(UiText.COMMON_CANCEL)) }

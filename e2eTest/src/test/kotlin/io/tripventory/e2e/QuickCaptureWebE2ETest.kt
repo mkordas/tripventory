@@ -60,7 +60,7 @@ class QuickCaptureWebE2ETest : WebE2ESupport() {
                 .setContentType("application/json").setHeaders(mapOf("Access-Control-Allow-Origin" to "*"))
                 .setBody("""{"available":true,"flightLookupAvailable":false}"""))
         }
-        openOverviewCapture()
+        openOverviewCapture(populatedFlightFixture = true)
         val story = page.locator("#quick-capture-paste-text")
         // The story row is mounted only after the asynchronous parser availability check.
         story.waitFor()
@@ -144,7 +144,7 @@ class QuickCaptureWebE2ETest : WebE2ESupport() {
                 .setHeaders(mapOf("Access-Control-Allow-Origin" to "*"))
                 .setBody("""{"available":true,"flightLookupAvailable":false}"""))
         }
-        openOverviewCapture()
+        openOverviewCapture(populatedFlightFixture = true)
         val story = page.locator("#quick-capture-paste-text")
         story.waitFor()
         story.clickCompose()
