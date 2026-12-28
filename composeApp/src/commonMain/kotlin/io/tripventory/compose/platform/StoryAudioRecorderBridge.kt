@@ -83,4 +83,40 @@ expect fun platformStoryVoiceCapability(): StoryVoiceCapability
 
 expect fun platformStoryAudioSupported(): Boolean
 
-expect fun createPlatformStoryAudioSession(): StoryAudioSession
+/** Live permission admission, evaluated on the owning UI thread at each acquisition/start. */
+internal class StoryAudioAdmission(private val loginCurrent: () -> Boolean) {
+    fun current(): Boolean = loginCurrent()
+    fun completePermission(tokenCurrent: Boolean, onRetired: () -> Unit): Boolean {
+        if (!tokenCurrent) return false
+        if (current()) return true
+        onRetired()
+        return false
+    }
+}
+
+/** UI-thread permission slot: cancel leaves a tombstone until its own result.
+ * An installed registry generation is retired only when replaced or destroyed. */
+internal class StoryPermissionSlot {
+    private class Pending(val generation: Any, val owner: Any, var callback: ((Boolean) -> Unit)?)
+    private var pending: Pending? = null
+
+    fun begin(generation: Any, owner: Any, callback: (Boolean) -> Unit): Boolean {
+        if (pending != null) return false
+        pending = Pending(generation, owner, callback)
+        return true
+    }
+
+    fun cancel(owner: Any) {
+        pending?.takeIf { it.owner === owner }?.callback = null
+    }
+
+    fun complete(generation: Any, granted: Boolean) {
+        val current = pending?.takeIf { it.generation === generation } ?: return
+        pending = null
+        current.callback?.invoke(granted)
+    }
+
+    fun retire(generation: Any) = complete(generation, false)
+}
+
+expect fun createPlatformStoryAudioSession(loginCurrent: () -> Boolean = { true }): StoryAudioSession

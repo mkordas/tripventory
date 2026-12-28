@@ -1301,7 +1301,22 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(want).containsText("Go again")
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#explore-actions-$id").getByText("Log another visit")).hasCount(0)
         page.waitForCondition { want.isEnabled() && want.getAttribute("aria-selected") != "true" }
-        want.clickComposeInMainList()
+        // Selection is optimistic. Let the server accept Go again before installing
+        // the conflict route, so the first edit cannot consume the injected 409.
+        fun isWantAction(request: com.microsoft.playwright.Request, action: String): Boolean {
+            if (request.method() != "POST" || !request.url().endsWith("/api/v1/sync/mutations")) return false
+            return runCatching {
+                val command = com.google.gson.JsonParser.parseString(request.postData().orEmpty()).asJsonObject
+                val wantMutation = command.getAsJsonObject("wantMutation")
+                command.get("mutationType").asString == "WANT_MUTATE" &&
+                    wantMutation.get("geoEntityId").asString == id && wantMutation.get("action").asString == action
+            }.getOrDefault(false)
+        }
+        val goAgain = page.waitForResponse(
+            { response -> isWantAction(response.request(), "SET") },
+            { want.clickComposeInMainList() },
+        )
+        assertTrue(goAgain.ok(), "The server must accept Go again before testing a conflict")
         page.waitForCondition { want.isEnabled() && want.getAttribute("aria-selected") == "true" }
         want.scrollComposeIntoView(bottomInset = 90.0)
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(firstMoment).hasCount(0)
@@ -1310,13 +1325,14 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
         val mutationRoute = "**/api/v1/sync/mutations"
         var injected = 0
         page.route(mutationRoute) { route ->
-            if (route.request().method() == "POST" && route.request().postData().orEmpty().contains("WANT_MUTATE")) {
+            if (isWantAction(route.request(), "CLEAR")) {
                 injected++
                 route.fulfill(com.microsoft.playwright.Route.FulfillOptions()
                     .setStatus(409).setContentType("application/json")
                     .setBody("""{"detail":"Want intent changed. Refresh Explore state before retrying."}"""))
             } else route.resume()
         }
+        page.waitForCondition { want.isEnabled() && want.getAttribute("aria-selected") == "true" }
         want.clickComposeInMainList()
         val conflict = page.locator("#explore-want-conflict-$id")
         conflict.waitFor()

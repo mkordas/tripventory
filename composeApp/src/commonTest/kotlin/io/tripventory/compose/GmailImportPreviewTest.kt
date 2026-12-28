@@ -187,4 +187,88 @@ class GmailImportPreviewTest {
         assertEquals(ActivityStatus.PLANNED, plan.receipt)
         assertEquals(listOf(SampleNotice.OLDER_PAST), plan.planned)
     }
+    private val attached = active.act(PreviewAction.ATTACHMENTS).act(PreviewAction.ATTACHMENTS_ALLOW)
+    private val legs = listOf(SampleNotice.ATTACHED_OUTBOUND, SampleNotice.ATTACHED_RETURN)
+
+    @Test
+    fun attachmentsStayClosedUntilTheirOwnOptIn() {
+        assertTrue(active.inbox.none { it.attachment })
+        for (state in listOf(GmailImportPreview(), consent, paused, active)) {
+            assertFalse(state.attachments)
+            assertSame(state, state.act(PreviewAction.ATTACHMENTS_ALLOW))
+            assertSame(state, state.act(PreviewAction.ATTACHMENTS_STOP))
+        }
+        val declined = active.act(PreviewAction.ATTACHMENTS).act(PreviewAction.CANCEL)
+        assertFalse(declined.attachments || declined.unread)
+        assertEquals(active.inbox, declined.inbox)
+        val waiting = paused.act(PreviewAction.ATTACHMENTS).act(PreviewAction.ATTACHMENTS_ALLOW)
+        assertTrue(waiting.attachments && waiting.inbox.isEmpty() && !waiting.running && !waiting.unread)
+        assertEquals(active.inbox + legs, waiting.act(PreviewAction.START).inbox)
+        assertEquals(active.inbox + legs, attached.inbox)
+        assertTrue(attached.unread)
+    }
+
+    @Test
+    fun eachAttachedLegNeedsItsOwnPassengerConfirmation() {
+        val first = attached.review(legs[0])
+        assertSame(first, first.act(PreviewAction.PLAN))
+        val one = first.act(PreviewAction.PASSENGER).act(PreviewAction.PLAN)
+        assertEquals(listOf(legs[0]), one.planned)
+        assertTrue(legs[1] in one.inbox)
+        val second = one.review(legs[1])
+        assertFalse(second.passenger || second.canPlan)
+        assertEquals(legs, second.act(PreviewAction.PASSENGER).act(PreviewAction.PLAN).planned)
+    }
+
+    @Test
+    fun stoppingAttachmentsErasesOnlyUnreviewedOnesAndNeverReplaysThem() {
+        val planned = attached.review(legs[0]).act(PreviewAction.PASSENGER).act(PreviewAction.PLAN)
+        val stopped = planned.act(PreviewAction.ATTACHMENTS_STOP)
+        assertFalse(stopped.attachments || stopped.unread)
+        assertTrue(stopped.running)
+        assertEquals(active.inbox, stopped.inbox)
+        assertEquals(listOf(legs[0]), stopped.planned)
+        val again = stopped.act(PreviewAction.ATTACHMENTS).act(PreviewAction.ATTACHMENTS_ALLOW)
+            .act(PreviewAction.PAUSE).act(PreviewAction.START)
+        assertTrue(again.attachments)
+        assertFalse(again.unread)
+        assertEquals(active.inbox, again.inbox)
+        assertFalse(attached.act(PreviewAction.DISCONNECT).act(PreviewAction.ERASE).attachments)
+    }
+
+    @Test
+    fun historicalAndAttachmentPermissionsAreIndependentAndDisposedRowsNeverReplay() {
+        val both = older().act(PreviewAction.ATTACHMENTS).act(PreviewAction.ATTACHMENTS_ALLOW)
+        assertTrue(both.running && both.attachments && both.unread)
+        assertEquals(SearchStage.SEARCHING, both.search?.stage)
+        assertEquals(active.inbox + listOf(SampleNotice.OLDER_UPCOMING, SampleNotice.OLDER_PAST) + legs, both.inbox)
+        val approved = both.review(SampleNotice.ATTACHED_OUTBOUND).act(PreviewAction.PASSENGER).act(PreviewAction.PLAN)
+            .review(SampleNotice.OLDER_UPCOMING).act(PreviewAction.PASSENGER).act(PreviewAction.PLAN)
+        val plans = listOf(SampleNotice.ATTACHED_OUTBOUND, SampleNotice.OLDER_UPCOMING)
+        assertEquals(plans, approved.planned)
+        val removedSearch = approved.act(PreviewAction.REMOVE_SEARCH).act(PreviewAction.DELETE_SEARCH)
+        assertTrue(removedSearch.running && removedSearch.attachments && removedSearch.unread)
+        assertNull(removedSearch.search)
+        assertEquals(active.inbox + SampleNotice.ATTACHED_RETURN, removedSearch.inbox)
+        assertEquals(plans, removedSearch.planned)
+        val restartedSearch = removedSearch.act(PreviewAction.CHOOSE_PERIOD).choose(SamplePeriod.ALL).act(PreviewAction.SEARCH)
+        assertTrue(SampleNotice.OLDER_PAST in restartedSearch.inbox)
+        assertTrue(SampleNotice.OLDER_UPCOMING !in restartedSearch.inbox)
+        val stopped = restartedSearch.act(PreviewAction.ATTACHMENTS_STOP)
+        assertTrue(stopped.running)
+        assertFalse(stopped.attachments || stopped.unread)
+        assertEquals(SearchStage.SEARCHING, stopped.search?.stage)
+        assertEquals(active.inbox + SampleNotice.OLDER_PAST, stopped.inbox)
+        assertEquals(plans, stopped.planned)
+        val reenabled = stopped.act(PreviewAction.ATTACHMENTS).act(PreviewAction.ATTACHMENTS_ALLOW)
+            .act(PreviewAction.PAUSE).act(PreviewAction.START)
+        assertTrue(reenabled.attachments && reenabled.running)
+        assertFalse(reenabled.unread)
+        assertEquals(stopped.inbox, reenabled.inbox)
+        assertEquals(plans, reenabled.planned)
+        val erased = reenabled.act(PreviewAction.DISCONNECT).act(PreviewAction.ERASE)
+        assertFalse(erased.attachments || erased.running || erased.unread)
+        assertNull(erased.search)
+        assertTrue(erased.inbox.isEmpty() && erased.planned.isEmpty())
+    }
 }

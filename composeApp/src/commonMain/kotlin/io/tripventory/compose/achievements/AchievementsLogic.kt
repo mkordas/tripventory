@@ -91,6 +91,18 @@ internal object AchievementsLogic {
         "cabin_under_100" to VaultDomain.AIRCRAFT,
         "cabin_under_25" to VaultDomain.AIRCRAFT,
         "cabin_under_15" to VaultDomain.AIRCRAFT,
+        "first_airbus" to VaultDomain.AIRCRAFT,
+        "first_boeing" to VaultDomain.AIRCRAFT,
+        "first_embraer" to VaultDomain.AIRCRAFT,
+        "first_dhc" to VaultDomain.AIRCRAFT,
+        "first_atr" to VaultDomain.AIRCRAFT,
+        "first_bombardier" to VaultDomain.AIRCRAFT,
+        "first_mcdonnell_douglas" to VaultDomain.AIRCRAFT,
+        "first_cessna" to VaultDomain.AIRCRAFT,
+        "first_fokker" to VaultDomain.AIRCRAFT,
+        "first_saab" to VaultDomain.AIRCRAFT,
+        "first_beechcraft" to VaultDomain.AIRCRAFT,
+        "first_bae_systems" to VaultDomain.AIRCRAFT,
         "cabin_under_5" to VaultDomain.AIRCRAFT,
     )
 
