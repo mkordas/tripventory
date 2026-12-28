@@ -1,0 +1,16 @@
+{
+  "pr": 1163,
+  "head": "d19ac02ed3bf8d8c3306cde3cfa1790d17c983f6",
+  "revision": "d19ac02ed3bf8d8c3306cde3cfa1790d17c983f6",
+  "spec": "welcome-wide, welcome-phone",
+  "views": [
+    "welcome-wide",
+    "welcome-phone"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "welcome-wide": "desktop",
+    "welcome-phone": "mobile"
+  },
+  "key": "8091b948c4a24b3f"
+}
