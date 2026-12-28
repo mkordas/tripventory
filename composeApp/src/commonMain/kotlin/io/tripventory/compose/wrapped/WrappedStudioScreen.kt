@@ -114,15 +114,16 @@ internal fun WrappedStudioScreen(
     exportEnvironment: WrappedMotionExportEnvironment? = null,
     hostExportController: io.tripventory.compose.motion.export.WrappedMotionExportController? = null,
     exploreStore: io.tripventory.compose.explore.ExploreStateStore? = null,
+    initialStory: io.tripventory.shared.domain.wrapped.WrappedStoryLaunch? = null,
 ) {
     val strings = LocalUiStrings.current
     val measurer = rememberTextMeasurer()
     val fonts = collectorFontFamily()
-    var year by remember { mutableStateOf<Int?>(null) }
+    var year by remember { mutableStateOf(initialStory?.year) }
     // A journey deck (TV-375): the Journey chip shows a date-range picker; a prefilled range (from the Logbook) opens it already set.
-    var rangeMode by remember { mutableStateOf(initialRange != null) }
-    var rangeFrom by remember { mutableStateOf(initialRange?.start?.toString().orEmpty()) }
-    var rangeTo by remember { mutableStateOf(initialRange?.end?.toString().orEmpty()) }
+    var rangeMode by remember { mutableStateOf(initialRange != null || (initialStory?.from != null && initialStory.to != null)) }
+    var rangeFrom by remember { mutableStateOf(initialRange?.start?.toString() ?: initialStory?.from.orEmpty()) }
+    var rangeTo by remember { mutableStateOf(initialRange?.end?.toString() ?: initialStory?.to.orEmpty()) }
     val range = if (rangeMode) WrappedRange.parse(rangeFrom, rangeTo) else null
     val selectedPeriod = year?.toString() ?: range?.let { "${it.start}-to-${it.end}" } ?: if (rangeMode) "journey" else "all-time"
     var format by remember { mutableStateOf(WrappedFormat.STORY_9_16) }
@@ -135,7 +136,7 @@ internal fun WrappedStudioScreen(
     var typing by remember { mutableStateOf(false) }
     var coverDomains by remember(input) { mutableStateOf<Set<AtlasRingDomain>?>(null) }
     var pendingKind by remember { mutableStateOf(initialKind) }
-    var studioTab by remember(api, accountNamespace) { mutableStateOf(WrappedStudioTab.CARDS) }
+    var studioTab by remember(api, accountNamespace) { mutableStateOf(if (initialStory != null) WrappedStudioTab.VIDEO else WrappedStudioTab.CARDS) }
     var videoPreferences by remember(input) { mutableStateOf(WrappedVideoPreferences()) }
     var linkBusy by remember { mutableStateOf(false) }
     var sharedSnapshot by remember { mutableStateOf<CreatedRedactedSnapshotDto?>(null) }
@@ -364,6 +365,7 @@ internal fun WrappedStudioScreen(
                     exportEnvironment = exportEnvironment,
                     hostExportController = hostExportController,
                     saveExportFile = saveFile,
+                    storyContext = initialStory?.toContext(),
                 )
             } else if (slides.isEmpty()) {
             Text(strings.text(if (rangeMode) UiTextWrapped.EMPTY_RANGE else UiTextWrapped.EMPTY), modifier = Modifier.testTag("wrapped-empty"))

@@ -134,6 +134,22 @@ class MotionExportFactsIntegrationTest {
     }
 
     @Test
+    fun `contextual export facts authorize the owner and hide another account`() {
+        val owner = user()
+        val other = user()
+        val flightId = addFlight(owner, "2021-03-01T11:00", "2021-03-01T13:00")
+        val owned = facts.preview(owner, null, "en", "SELECTED_ACTIVITIES", flightId.toString())
+        assertNotEquals(owned.privacySnapshotHash, facts.preview(owner, null, "en").privacySnapshotHash)
+        assertFailsWith<io.tripventory.common.NotFoundException> {
+            facts.preview(other, null, "en", "SELECTED_ACTIVITIES", flightId.toString())
+        }
+        val planned = addFlight(owner, "2021-04-01T11:00", "2021-04-01T13:00", status = FlightStatus.PLANNED)
+        assertFailsWith<io.tripventory.common.NotFoundException> {
+            facts.preview(owner, null, "en", "SELECTED_ACTIVITIES", planned.toString())
+        }
+    }
+
+    @Test
     fun `preview endpoint returns the facts in canonical wire format without caching`() {
         val request = HttpRequest.newBuilder(URI.create("http://localhost:$port/api/v1/motion/export-facts?year=1900&locale=it")).build()
         val response = HttpClient.newHttpClient().send(request, HttpResponse.BodyHandlers.ofString())

@@ -316,7 +316,7 @@ interface TravelDataApi {
     /** Server-verified product-owner desktop export access (TV-515); defaults to false (fail-closed). */
     suspend fun motionExportOwnerAccess(): Boolean = false
     /** Server-resolved authorized aggregate facts for local Motion export (`GET /api/v1/motion/export-facts`, TV-512). */
-    suspend fun motionExportFacts(year: Int?, locale: String): io.tripventory.compose.motion.export.MotionExportFactsDto? = null
+    suspend fun motionExportFacts(year: Int?, locale: String, context: String? = null, ref: String? = null): io.tripventory.compose.motion.export.MotionExportFactsDto? = null
     /** Creates or replays an immutable personal Motion project revision (`POST /api/v1/motion/projects`, TV-513). */
     suspend fun createMotionProject(request: io.tripventory.shared.api.CreateMotionProjectRequestDto): io.tripventory.shared.api.MotionProjectRevisionDto? = null
     /** Reads an immutable personal Motion project revision (`GET /api/v1/motion/projects/{id}`, TV-513). */
@@ -1051,11 +1051,13 @@ class KtorTravelDataApi(
         Unit
     }
 
-    override suspend fun motionExportFacts(year: Int?, locale: String): io.tripventory.compose.motion.export.MotionExportFactsDto? = call { token ->
+    override suspend fun motionExportFacts(year: Int?, locale: String, context: String?, ref: String?): io.tripventory.compose.motion.export.MotionExportFactsDto? = call { token ->
         http.get("$baseUrl/api/v1/motion/export-facts") {
             auth(token)
             year?.let { parameter("year", it) }
             parameter("locale", locale)
+            context?.let { parameter("context", it) }
+            ref?.let { parameter("ref", it) }
         }.body()
     }
 

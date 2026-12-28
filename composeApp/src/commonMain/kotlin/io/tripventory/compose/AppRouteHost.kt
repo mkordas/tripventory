@@ -224,6 +224,9 @@ internal fun AppRouteHost(
         io.tripventory.compose.countryprofile.LocalOpenCountryProfile provides { key ->
             navigate(AppRoute.CountryProfile(key))
         },
+        io.tripventory.compose.wrapped.LocalOpenMotionStory provides { launch ->
+            navigate(AppRoute.WrappedStory(launch.copy(origin = launch.origin ?: io.tripventory.shared.domain.AppRoutes.toHash(route))))
+        },
     ) {
     TripventoryTheme {
         Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
@@ -868,6 +871,11 @@ internal fun AppRouteHost(
                             aircraftTypeApi = activeAircraftTypeApi,
                             journey = (route as? AppRoute.WrappedJourney)?.let { io.tripventory.shared.domain.wrapped.WrappedRange.parse(it.from, it.to) },
                             worldmark = route == AppRoute.WrappedWorldmark,
+                            story = (route as? AppRoute.WrappedStory)?.launch,
+                            onStoryClosed = {
+                                val origin = (route as? AppRoute.WrappedStory)?.launch?.origin
+                                navigate(origin?.let(io.tripventory.shared.domain.AppRoutes::parse) ?: AppRoute.Achievements)
+                            },
                             placeCatalogue = placeCatalogue,
                             exploreStore = exploreStore,
                             exportController = motionExportController,

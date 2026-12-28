@@ -151,6 +151,7 @@ internal fun WrappedVideoPanel(
     exportEnvironment: WrappedMotionExportEnvironment? = null,
     hostExportController: WrappedMotionExportController? = null,
     saveExportFile: ((fileName: String, mimeType: String, bytes: ByteArray, share: Boolean) -> Boolean)? = null,
+    storyContext: io.tripventory.shared.domain.motion.StoryContext? = null,
 ) {
     val strings = LocalUiStrings.current
     val (duration, reduced, safeZone, showGeography) = preferences
@@ -186,9 +187,11 @@ internal fun WrappedVideoPanel(
     var sampleAttempt by remember { mutableIntStateOf(0) }
     val sampleLoad = if (sampleOpen) rememberMiniatureLoad(locale, motionFormat, sampleAttempt) else null
     val sample = (sampleLoad as? MiniatureLoad.Ready)?.preview
-    val personalStory = remember(input, year, locale, duration, motionFormat, explorerRankEnabled, rangeMode, showGeography, atlas, preparingGeography, currentYear) {
-        if (rangeMode || preparingGeography) null else WrappedMotionAssembler.story(input, year, locale, duration, motionFormat, explorerRankEnabled,
-            showGeography = showGeography, atlasAvailable = visibleAtlas.isNotEmpty(), atlasKeys = atlasKeys, currentYear = currentYear)
+    val personalStory = remember(input, year, locale, duration, motionFormat, explorerRankEnabled, rangeMode, showGeography, atlas, preparingGeography, currentYear, storyContext) {
+        if (preparingGeography || (rangeMode && storyContext?.kind != io.tripventory.shared.domain.motion.StoryContextKind.SELECTED_ACTIVITIES)) null
+        else WrappedMotionAssembler.story(input, year, locale, duration, motionFormat, explorerRankEnabled,
+            showGeography = showGeography, atlasAvailable = visibleAtlas.isNotEmpty(), atlasKeys = atlasKeys, currentYear = currentYear,
+            storyContext = storyContext)
     }
     val story = if (sampleOpen) sample?.story else personalStory
     val exportScope = rememberCoroutineScope()

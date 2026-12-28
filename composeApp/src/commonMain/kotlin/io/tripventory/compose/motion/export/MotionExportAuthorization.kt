@@ -171,7 +171,7 @@ internal class TravelDataMotionExportAuthority(
         if (owner is MotionOwnerAccessResult.Denied) return MotionRevisionAuthorizationResult.Unauthorized
         if (owner is MotionOwnerAccessResult.Offline) return MotionRevisionAuthorizationResult.Offline
 
-        val facts = cancellableRunCatching { api.motionExportFacts(year, locale) }.getOrElse {
+        val facts = cancellableRunCatching { api.motionExportFacts(year, locale, script.context.kind.name, script.context.ref) }.getOrElse {
             return MotionRevisionAuthorizationResult.Offline
         } ?: return MotionRevisionAuthorizationResult.Unauthorized
 

@@ -184,6 +184,12 @@ internal fun RoadTripDetailPage(
                             Text(strings.text(UiTextWorld.ROAD_BY_MODE) + ":", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             Text(localizedTravelMode(strings, mode), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
                         }
+                        io.tripventory.compose.wrapped.MotionShareAction(
+                            visible = io.tripventory.shared.domain.motion.MotionShareEligibility.completedTrip(trip.status),
+                            labelKey = io.tripventory.compose.wrapped.MotionShareLabels.JOURNEY,
+                            testTag = "road-trip-share-video",
+                            launch = io.tripventory.compose.wrapped.activityStory(trip.id),
+                        )
                         if (trip.countriesVisited.isNotEmpty()) {
                             TripCountriesRow(trip, strings, MaterialTheme.typography.bodyMedium, Modifier.fillMaxWidth())
                             if (trip.firstTimeCountries.isNotEmpty()) {

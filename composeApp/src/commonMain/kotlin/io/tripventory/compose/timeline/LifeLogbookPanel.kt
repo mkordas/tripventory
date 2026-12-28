@@ -194,6 +194,12 @@ internal fun LifeLogbookPanel(api: LogbookApi, onWrapUp: ((from: String, to: Str
                         },
                         enabled = included.size >= 2, modifier = Modifier.testTag("logbook-wrap-go")
                     ) { Text(strings.text(UiTextWorld.LOGBOOK_WRAP_UP_GO)) }
+                    if (range != null) io.tripventory.compose.wrapped.MotionShareAction(
+                        visible = included.size >= 2,
+                        labelKey = io.tripventory.compose.wrapped.MotionShareLabels.JOURNEY,
+                        testTag = "logbook-share-video",
+                        launch = io.tripventory.compose.wrapped.periodStory(range.start.toString(), range.end.toString()),
+                    )
                 }
             }
         }

@@ -98,12 +98,15 @@ internal fun AchievementsScreen(api: TravelDataApi, readCache: OfflineReadCache,
     placeCatalogue: io.tripventory.shared.offline.places.PlaceOfflineCatalogue? = null,
     exportController: io.tripventory.compose.motion.export.WrappedMotionExportController? = null,
     exploreStore: io.tripventory.compose.explore.ExploreStateStore? = null,
+    story: io.tripventory.shared.domain.wrapped.WrappedStoryLaunch? = null,
+    onStoryClosed: () -> Unit = {},
 ) {
     // All screen state AND its coroutine scope belong to the same account. Disposing this key
     // cancels pending Wrapped loads, even if the new account happens to have identical inputs.
     AccountScopedAchievements(accountNamespace) {
         AccountAchievementsScreen(api, readCache, accountNamespace, airportCatalogue, aircraftTypeApi,
-            journey, worldmark, onWrappedVisibilityChanged, onWrappedOpenedByUser, placeCatalogue, exportController, exploreStore)
+            journey, worldmark, onWrappedVisibilityChanged, onWrappedOpenedByUser, placeCatalogue, exportController, exploreStore,
+            story, onStoryClosed)
     }
 }
 
@@ -123,6 +126,8 @@ private fun AccountAchievementsScreen(
     placeCatalogue: io.tripventory.shared.offline.places.PlaceOfflineCatalogue?,
     exportController: io.tripventory.compose.motion.export.WrappedMotionExportController?,
     exploreStore: io.tripventory.compose.explore.ExploreStateStore?,
+    story: io.tripventory.shared.domain.wrapped.WrappedStoryLaunch?,
+    onStoryClosed: () -> Unit,
 ) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
@@ -192,13 +197,14 @@ private fun AccountAchievementsScreen(
     // The link is used once: after Back, the normal Open button starts on All time again.
     var pendingJourney by remember(journey) { mutableStateOf(journey) }
     var pendingWorldmark by remember(worldmark) { mutableStateOf(worldmark) }
-    LaunchedEffect(pendingJourney, pendingWorldmark, data, privateFrame.key, privateFrame.denied) {
+    var pendingStory by remember(story) { mutableStateOf(story) }
+    LaunchedEffect(pendingJourney, pendingWorldmark, pendingStory, data, privateFrame.key, privateFrame.denied) {
         // The Worldmark deep link is a snapshot of the local history and must not wait for a network request.
         val dto = data ?: AchievementsDto().takeIf { pendingWorldmark }
-        if (currentPrivate() && (pendingJourney != null || pendingWorldmark) && dto != null && wrapped == null) {
+        if (currentPrivate() && (pendingJourney != null || pendingWorldmark || pendingStory != null) && dto != null && wrapped == null) {
             cancellableRunCatching { loadWrappedInput(dto, readCache, airportCatalogue, if (pendingWorldmark) null else aircraftTypeApi) }
                 .onSuccess { if (currentPrivate()) wrapped = it }
-                .onFailure { wrappedFailed = true; pendingJourney = null; pendingWorldmark = false }
+                .onFailure { wrappedFailed = true; pendingJourney = null; pendingWorldmark = false; pendingStory = null }
         }
     }
     wrapped?.takeIf { currentPrivate() }?.let {
@@ -208,12 +214,19 @@ private fun AccountAchievementsScreen(
             onDispose { onWrappedVisibilityChanged(false) }
         }
         WrappedStudioScreen(
-            it, api, onBack = { wrapped = null; pendingJourney = null; pendingWorldmark = false }, initialRange = pendingJourney,
+            it, api, onBack = {
+                wrapped = null; pendingJourney = null; pendingWorldmark = false
+                if (pendingStory != null) { pendingStory = null; onStoryClosed() }
+            }, initialRange = pendingJourney ?: pendingStory?.let { launch ->
+                val from = launch.from; val to = launch.to
+                if (from != null && to != null) io.tripventory.shared.domain.wrapped.WrappedRange.parse(from, to) else null
+            },
             initialKind = if (pendingWorldmark) io.tripventory.shared.domain.wrapped.WrappedSlideKind.WORLDMARK else null,
             placeCatalogue = placeCatalogue,
             accountNamespace = accountNamespace,
             hostExportController = exportController,
             exploreStore = exploreStore,
+            initialStory = pendingStory,
         )
         return
     }
@@ -551,6 +564,12 @@ private fun TrophyCabinet(dto: AchievementsDto, filter: RarityTier?, api: Travel
                                             trophy = group.primary,
                                             modifier = Modifier.fillMaxWidth(),
                                             onClick = { selectedFamilyId = familyId },
+                                        )
+                                        io.tripventory.compose.wrapped.MotionShareAction(
+                                            visible = io.tripventory.shared.domain.motion.MotionShareEligibility.trophy(group.primary.tier.unlocked),
+                                            labelKey = io.tripventory.compose.wrapped.MotionShareLabels.TROPHY,
+                                            testTag = "trophy-share-$familyId",
+                                            launch = io.tripventory.compose.wrapped.trophyStory(familyId),
                                         )
                                     }
                                 }

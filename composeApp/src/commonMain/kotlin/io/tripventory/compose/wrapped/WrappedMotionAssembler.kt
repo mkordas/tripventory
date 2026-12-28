@@ -81,9 +81,10 @@ internal object WrappedMotionAssembler {
         atlasAvailable: Boolean = false,
         atlasKeys: Set<String>? = null,
         currentYear: Int,
+        storyContext: StoryContext? = null,
     ): WrappedMotionStory {
         val preview = WrappedMotionSnapshot.build(input, year, locale, WrappedMotionCatalogue.VERSION, showGeography)
-        val context = if (year == null) {
+        val context = storyContext ?: if (year == null) {
             StoryContext(StoryContextKind.LIFETIME)
         } else {
             StoryContext(StoryContextKind.YEAR, year)
