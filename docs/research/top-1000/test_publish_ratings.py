@@ -3,6 +3,7 @@ import shutil
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 import publish_ratings
 import validate_ratings as ratings
@@ -32,6 +33,17 @@ def seed_row(key, override="", decision="original decision"):
         key, override, decision, "800", "700", "600", "500", "400",
         "https://example.org/old", "Old public rationale.",
     ])
+
+
+def airport_row(key, status="RATED", source="https://example.org/airport"):
+    values = ("930", "920", "1000", "940", "950") if key.endswith("SIN") else ("700", "650", "600", "550", "500")
+    if status == "UNKNOWN":
+        values = ("",) * 5
+    return dict(zip(ratings.HEADER, [
+        key, "airport", "v0.4", status, *values,
+        ratings.display_total(values) if status == "RATED" else "", "changi|lukla", source,
+        "Missing public visit evidence." if status == "UNKNOWN" else "Reviewed airport rating.",
+    ]))
 
 
 class PublishRatingsTest(unittest.TestCase):
@@ -120,6 +132,80 @@ class PublishRatingsTest(unittest.TestCase):
             publish_ratings.publish_seed(self.seed_path, self.root)
         with self.seed_path.open(encoding="utf-8", newline="") as file:
             self.assertEqual(3, len(list(csv.DictReader(file, delimiter="\t"))))
+
+    def setUpAirports(self, rows):
+        owner = {
+            "airport:SIN": "airports-01",
+            "airport:ABC": "airports-01",
+            "airport:XYZ": "airports-02",
+        }
+        self.airport_root = self.root / "airport-fixture"
+        (self.airport_root / "ratings").mkdir(parents=True)
+        self.airport_seed_path = self.airport_root / "approved-airport-score-seeds.tsv"
+        original_changi = Path(__file__).parents[3] / "backend/src/main/resources/catalogue/approved-airport-score-seeds.tsv"
+        original_lines = original_changi.read_bytes().splitlines(keepends=True)
+        self.changi_line = next(line for line in original_lines if line.startswith(b"airport:SIN\t"))
+        self.airport_seed_path.write_bytes(original_lines[0] + self.changi_line)
+        judgement_rows = {
+            "airport:SIN": "Changi's public English judgement.",
+            "airport:ABC": "A distinctive airport visit.",
+        }
+        self.validate_patch = patch.object(publish_ratings.ratings, "validate", return_value=(owner, rows))
+        self.judgements_patch = patch.object(
+            publish_ratings.ratings, "load_judgements", return_value={"en": judgement_rows})
+        self.validate_patch.start()
+        self.judgements_patch.start()
+        self.addCleanup(self.validate_patch.stop)
+        self.addCleanup(self.judgements_patch.stop)
+
+    def test_airport_generator_publishes_rated_rows_and_preserves_changi(self):
+        rows = [airport_row("airport:SIN"), airport_row("airport:ABC"), airport_row("airport:XYZ", "UNKNOWN")]
+        self.setUpAirports(rows)
+
+        published, unknown = publish_ratings.publish_airports(self.airport_seed_path, self.airport_root)
+        first_output = self.airport_seed_path.read_bytes()
+        self.assertEqual(["airport:XYZ"], unknown)
+        self.assertEqual(["airport:ABC", "airport:SIN"], [row["place_key"] for row in published])
+        self.assertIn(self.changi_line, first_output.splitlines(keepends=True))
+        self.assertNotIn(b"airport:XYZ\t", first_output)
+        row = next(row for row in published if row["place_key"] == "airport:ABC")
+        self.assertEqual("TV-1096 rating guide v0.4 airports", row["decision"])
+        self.assertEqual(("700", "650", "600", "550", "500"), tuple(row[d] for d in ratings.DIMENSIONS))
+        self.assertEqual("https://example.org/airport", row["source"])
+        self.assertEqual("A distinctive airport visit.", row["rationale"])
+
+        publish_ratings.publish_airports(self.airport_seed_path, self.airport_root)
+        self.assertEqual(first_output, self.airport_seed_path.read_bytes())
+
+    def test_airport_generator_requires_existing_changi_anchor_before_writing(self):
+        rows = [airport_row("airport:SIN"), airport_row("airport:ABC"), airport_row("airport:XYZ", "UNKNOWN")]
+        self.setUpAirports(rows)
+        self.airport_seed_path.write_bytes(self.airport_seed_path.read_bytes().splitlines(keepends=True)[0])
+        before = self.airport_seed_path.read_bytes()
+
+        with self.assertRaisesRegex(publish_ratings.PublishError, "existing rated Changi anchor is required"):
+            publish_ratings.publish_airports(self.airport_seed_path, self.airport_root)
+        self.assertEqual(before, self.airport_seed_path.read_bytes())
+
+    def test_airport_generator_refuses_rating_drift_from_existing_changi_anchor(self):
+        rows = [airport_row("airport:SIN"), airport_row("airport:ABC"), airport_row("airport:XYZ", "UNKNOWN")]
+        rows[0]["wow"] = "929"
+        rows[0]["total"] = ratings.display_total(tuple(rows[0][d] for d in ratings.DIMENSIONS))
+        self.setUpAirports(rows)
+        before = self.airport_seed_path.read_bytes()
+
+        with self.assertRaisesRegex(publish_ratings.PublishError, "rating differs from the preserved Changi anchor"):
+            publish_ratings.publish_airports(self.airport_seed_path, self.airport_root)
+        self.assertEqual(before, self.airport_seed_path.read_bytes())
+
+    def test_airport_generator_requires_complete_ranking_before_writing(self):
+        rows = [airport_row("airport:SIN"), airport_row("airport:XYZ", "UNKNOWN")]
+        self.setUpAirports(rows)
+        before = self.airport_seed_path.read_bytes()
+
+        with self.assertRaisesRegex(publish_ratings.PublishError, "coverage incomplete"):
+            publish_ratings.publish_airports(self.airport_seed_path, self.airport_root)
+        self.assertEqual(before, self.airport_seed_path.read_bytes())
 
 
 if __name__ == "__main__":

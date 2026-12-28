@@ -26,6 +26,9 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
+import kotlin.test.assertNotNull
+import kotlin.test.assertSame
+import kotlin.test.assertNotSame
 import kotlin.test.assertTrue
 
 class FirstPartySessionAuthTest {
@@ -94,6 +97,31 @@ class FirstPartySessionAuthTest {
         } finally {
             http.close()
         }
+    }
+
+    @Test
+    fun `login generation survives token rotation but never a same-subject relogin`() = runBlocking {
+        val now = SessionTokenRules.parseIsoUtcEpochMillis("2026-12-04T15:00:00Z")!!
+        val identity = FakeGoogleIdentitySource(
+            signInResult = GoogleSignInCredential("google-id", GoogleAccount("sub-a", null, null))
+        )
+        val client = FakeAuthSessionClient(
+            onExchange = { _, _, _ -> sessionResponse("access-first", "2026-12-04T15:15:00Z", "refresh-first") },
+            onRefresh = { _, _ -> sessionResponse("access-rotated", "2026-12-04T15:30:00Z", "refresh-rotated") },
+        )
+        val provider = FirstPartySessionAuthProvider(identity, client, InMemoryRefreshTokenStore(),
+            SessionClientPlatform.ANDROID, SessionDeliveryMode.BODY, { now })
+        provider.signIn()
+        val first = assertNotNull(provider.loginGeneration.value)
+        assertEquals("sub-a", first.subject)
+        assertEquals("access-rotated", provider.refreshAccessTokenAfterUnauthorized("access-first"))
+        assertSame(first, provider.loginGeneration.value)
+        provider.signOut()
+        assertNull(provider.loginGeneration.value)
+        provider.signIn()
+        val second = assertNotNull(provider.loginGeneration.value)
+        assertEquals(first.subject, second.subject)
+        assertNotSame(first, second)
     }
 
     @Test
