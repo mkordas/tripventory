@@ -126,7 +126,8 @@ class ExploreExperienceFiltersWebE2ETest : WebE2ESupport() {
             pane.scrollComposeInMainList(browserBottomInset = bottomInset, minimumStableMillis = 350L)
         }
         openResultPane()
-        val dholavira = pane.locator("[id^='explore-result-d565727b-7fc1-3f0d-922b-69663d4af362']")
+        val dholaviraId = "explore-result-d565727b-7fc1-3f0d-922b-69663d4af362"
+        val dholavira = pane.locator(":is([id='$dholaviraId'],[id^='$dholaviraId-art-ready-'])")
         val rowDeadline = System.nanoTime() + 30_000_000_000L
         fun framed(): Boolean {
             val viewport = bounds(pane, rowDeadline) ?: return false
