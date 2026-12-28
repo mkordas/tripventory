@@ -906,6 +906,23 @@ EOT
   rm "$STATUS_DIR/TV-995.md"
   [[ "$(OPEN_PRS_TEXT=$'#42 example (TV-991)\n#43 example (TV-992)' dispatch --next med | head -n1)" == '### TV-994 - Store preparation without credentials' ]]
   unset TRIPVENTORY_ROUTE_BASE_MODEL TRIPVENTORY_ROUTE_VISUAL_MODEL TRIPVENTORY_ROUTE_LIGHT_MODEL TRIPVENTORY_ROUTE_RESEARCH_MODEL TRIPVENTORY_ROUTE_BASE_CAPS
+  (
+    export TRIPVENTORY_MODELS=gpt-6.3-astra TRIPVENTORY_CLAIM_MODEL=gpt-6.3-astra
+    unset TRIPVENTORY_FIXED_EFFORT TRIPVENTORY_FIXED_EFFORT_MODEL
+    for ticket in TV-991 TV-992; do
+      [[ "$(dispatch --run-model "$ticket")" == 'gpt-6.3-astra medium' ]]
+      for effort in medium high xhigh max; do
+        TRIPVENTORY_CLAIM_REASONING_EFFORT="$effort" dispatch --claim-metadata "$ticket" --direct >"$tmp/astra-security-metadata"
+        grep -Fxq -- "- reasoning_effort: \`$effort\`" "$tmp/astra-security-metadata"
+      done
+      TRIPVENTORY_CLAIM_REASONING_EFFORT=X-High dispatch --claim-metadata "$ticket" --direct >"$tmp/astra-security-metadata"
+      grep -Fxq -- '- reasoning_effort: `xhigh`' "$tmp/astra-security-metadata"
+      if TRIPVENTORY_CLAIM_REASONING_EFFORT=low dispatch --claim-metadata "$ticket" --direct >"$tmp/astra-security-error" 2>&1; then
+        echo "$ticket accepted Astra below Medium"; exit 1
+      fi
+      grep -Fq 'effort low is below the recommended medium' "$tmp/astra-security-error"
+    done
+  )
   export TRIPVENTORY_MODELS=glm-5.3 TRIPVENTORY_CAPS=web
   if dispatch --claimable TV-991 >/dev/null 2>&1; then echo 'GLM-only route claimed pinned security'; exit 1; fi
   printf '\n### TV-996 - Incorrect tier\n**PLANNED** · Low · XS · P1 · Depends: none\n- **Run:** secure-pinned · Why: invalid tier.\n' >>"$BACKLOG_FILE"
@@ -1058,13 +1075,13 @@ EOT
   export TRIPVENTORY_MODELS=claude-opus-5-6 TRIPVENTORY_CAPS=web-research,vision,render
   printf "\n### TV-9998 - Research override\n**PLANNED** · Med · S · P1 · Depends: none\n- **Run:** research · Model: Gemini Helium high · Needs: web-research · Why: reconcile identities.\n" >>"$BACKLOG_FILE"
   [[ "$(TRIPVENTORY_MODELS=claude-opus-5-5 dispatch --run-model TV-9998)" == "claude-opus-5-5 high" ]]
-  [[ "$(dispatch --run-model TV-975)" == 'claude-opus-5-6 high' ]]
-  TRIPVENTORY_CLAIM_MODEL=claude-opus-5.6 TRIPVENTORY_CLAIM_REASONING_EFFORT=high dispatch --claim-metadata TV-975 --direct >/dev/null 2>"$tmp/cost"
+  [[ "$(dispatch --run-model TV-975)" == 'claude-opus-5-6 medium' ]]
+  TRIPVENTORY_CLAIM_MODEL=claude-opus-5.6 TRIPVENTORY_CLAIM_REASONING_EFFORT=medium dispatch --claim-metadata TV-975 --direct >/dev/null 2>"$tmp/cost"
   grep -q COST_WARNING "$tmp/cost"
   printf '### TV-975 - Security research\n**PLANNED** · High · S · P0 · Depends: none\n- **Run:** secure · Needs: web-research · Why: unresolved security.\n' >"$tmp/high-security.md"
   export BACKLOG_FILE="$tmp/high-security.md"
-  [[ "$(dispatch --run-model TV-975)" == 'claude-opus-5-6 high' ]]
-  TRIPVENTORY_CLAIM_MODEL=claude-opus-5.6 TRIPVENTORY_CLAIM_REASONING_EFFORT=high dispatch --claim-metadata TV-975 --direct >"$tmp/opus56"
+  [[ "$(dispatch --run-model TV-975)" == 'claude-opus-5-6 medium' ]]
+  TRIPVENTORY_CLAIM_MODEL=claude-opus-5.6 TRIPVENTORY_CLAIM_REASONING_EFFORT=medium dispatch --claim-metadata TV-975 --direct >"$tmp/opus56"
   grep -Fxq -- '- model: `claude-opus-5-6`' "$tmp/opus56"
 )
 # Luna can gather official sources with discovery tools at High effort.
@@ -1177,8 +1194,9 @@ EOT
   [[ "$(dispatch --run-model TV-811)" == 'gpt-6.3-astra low' ]]
   [[ "$(dispatch --run-model TV-812)" == 'gpt-6.3-astra medium' ]]
   [[ "$(dispatch --run-model TV-813)" == 'gpt-6.3-astra medium' ]]
+  [[ "$(dispatch --run-model TV-814)" == 'gpt-6.3-astra medium' ]]
   [[ "$(dispatch --run-model TV-821)" == 'gpt-6.3-astra medium' ]]
-  for t in TV-814 TV-815 TV-816 TV-820; do
+  for t in TV-815 TV-816 TV-820; do
     if dispatch --run-model "$t" >/dev/null 2>&1; then echo "unsafe Astra MED claim: $t"; exit 1; fi
   done
   if TRIPVENTORY_CAPS=vision,render,web,web-research dispatch --run-model TV-816 >/dev/null 2>&1; then echo 'native discovery bypass'; exit 1; fi
