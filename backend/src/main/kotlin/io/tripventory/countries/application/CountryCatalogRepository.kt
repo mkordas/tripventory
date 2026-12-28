@@ -13,6 +13,9 @@ interface CountryCatalogRepository {
     fun findFlightLanding(userId: UUID, flightId: UUID, thresholdMinutes: Int): FlightLanding? =
         findFlightLandings(userId, thresholdMinutes).firstOrNull { it.flightId == flightId }
     fun findFlightOverview(userId: UUID, thresholdMinutes: Int): CountryFlightOverview
+    /** Exact same flight and landing facts; analytics consumes no date-specific landing labels. */
+    fun findAnalyticsFlightOverview(userId: UUID, thresholdMinutes: Int): CountryFlightOverview =
+        findFlightOverview(userId, thresholdMinutes)
     /** Eligible endpoint contacts of landed flights (`TV-340`); one read, no history scan beyond the user's flights. */
     fun findAirportContacts(userId: UUID, thresholdMinutes: Int): List<AirportContactRead>
     /** Constituent and sovereign country entity IDs of one airport (`O(1)` indexed lookup). */
