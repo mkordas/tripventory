@@ -1,7 +1,7 @@
 {
   "pr": 1175,
-  "head": "18083c2a8921c7b050647e9618289c8416a0d020",
-  "revision": "18083c2a8921c7b050647e9618289c8416a0d020",
+  "head": "42c74052af71ec066747df491d70a2f7906c3569",
+  "revision": "42c74052af71ec066747df491d70a2f7906c3569",
   "spec": "airport-runway-phone, airport-runway-wide",
   "views": [
     "airport-runway-phone",
@@ -12,5 +12,5 @@
     "airport-runway-phone": "mobile",
     "airport-runway-wide": "desktop"
   },
-  "key": "04dfee87170c24f5"
+  "key": "314053a94ff7d5af"
 }
