@@ -12,6 +12,7 @@ import io.tripventory.compose.globe.GlobeView
 import io.tripventory.shared.domain.wrapped.TravelFilmBeat
 import io.tripventory.shared.domain.wrapped.TravelFilmHighlightKind
 import io.tripventory.shared.domain.wrapped.TravelFilmKind
+import io.tripventory.shared.domain.wrapped.TravelFilmLeg
 import io.tripventory.shared.domain.wrapped.TravelFilmPoint
 import io.tripventory.shared.domain.wrapped.TravelFilmTimeline
 import io.tripventory.shared.flight.journey.FlightJourneyEngine
@@ -214,12 +215,12 @@ internal class TravelFilmCamera(private val timeline: TravelFilmTimeline, privat
     }
 
     /** Frames both ends of a short way and lets the camera travel along a long one. */
-    private fun rangeFor(angle: Double, kind: TravelFilmKind): Double {
+    private fun rangeFor(angle: Double, leg: TravelFilmLeg): Double {
         val usual = min(CLOSEST_RANGE + angle * 5.5, min(0.30 + angle * 2.2, 0.50 + angle * 0.72)).coerceAtMost(1.55)
-        if (kind == TravelFilmKind.CAR || !isHop(angle, kind)) return usual
+        if (!isHop(angle, leg)) return usual
         return (angle * HOP_FRAMING).coerceIn(LOWEST_RANGE, usual)
     }
-    private fun isHop(angle: Double, kind: TravelFilmKind) = angle > 0 && (kind.crossing && angle < LONGEST_CROSSING || kind == TravelFilmKind.FLIGHT && angle < LONGEST_HOP) &&
+    private fun isHop(angle: Double, leg: TravelFilmLeg) = angle > 0 && (leg.crossing && angle < LONGEST_CROSSING || leg.kind == TravelFilmKind.FLIGHT && angle < LONGEST_HOP) &&
         timeline.film.highlight?.kind?.oneFlight != true
     /** Low over the ground the camera looks ahead to the horizon; from afar it looks down. */
     private fun tiltFor(range: Double) = 11.0 * ((CLOSEST_RANGE - range) / 0.13).coerceIn(0.0, 1.0) + 50.0 + 5.0 * ((0.4 - range) / 0.2).coerceIn(0.0, 1.0) - 22.0 * ((range - 0.4) / 1.35).coerceIn(0.0, 1.0) - 18.0 * ((range - 1.75) / 1.0).coerceIn(0.0, 1.0)
@@ -229,14 +230,14 @@ internal class TravelFilmCamera(private val timeline: TravelFilmTimeline, privat
         val fallback = known.firstNotNullOfOrNull { it.first ?: it.second } ?: GlobeVector.of(20.0, 12.0)
         var at = fallback
         val angles = beats.indices.map { i -> known[i].let { (from, to) -> arcs[i]?.angle ?: if (from != null && to != null) GlobeVector.angle(from, to) else 0.0 } }
-        val ranges = beats.map { rangeFor(angles[it.index], it.leg.kind) }
+        val ranges = beats.map { rangeFor(angles[it.index], it.leg) }
         return beats.mapIndexed { i, _ ->
             val (from, to) = known[i]
             // The nearest known picture: the other end of this leg, or wherever the camera already is.
             val start = from ?: to ?: at
             val end = to ?: from ?: at
             at = end
-            Stop(start, end, ranges[i], arcs[i], isHop(angles[i], beats[i].leg.kind))
+            Stop(start, end, ranges[i], arcs[i], isHop(angles[i], beats[i].leg))
         }
     }
 
@@ -334,7 +335,7 @@ internal class TravelFilmCamera(private val timeline: TravelFilmTimeline, privat
         private const val LONGEST_CROSSING = 0.055
         private const val LONGEST_HOP = 0.03
         /** Lower than a globe under a finger may go, because the drawn coasts still hold here. */
-        const val LOWEST_RANGE = 0.010
+        const val LOWEST_RANGE = 0.0055
         /** Change of the logarithm of the range in one frame: at the usual pace, and at most in a full year. */
         private const val CLIMB = 0.045
         private const val FASTEST_CLIMB = 0.095

@@ -1,5 +1,9 @@
 package io.tripventory.compose.wrapped.film
 
+import io.tripventory.shared.domain.wrapped.TravelFilmLeg
+import io.tripventory.shared.domain.wrapped.TravelFilmKind
+import io.tripventory.shared.domain.wrapped.TravelFilmCraft
+import io.tripventory.compose.globe.GlobeVehicleShape
 import androidx.compose.ui.geometry.Size
 import io.tripventory.compose.globe.GlobeArc
 import io.tripventory.compose.globe.GlobeVector
@@ -110,7 +114,7 @@ class TravelFilmPictureTest {
         val film = TravelFilmData(2026, listOf(fixture.flight(fixture.KRK, fixture.FRA), fixture.drive(fixture.KRK, fixture.WAW), fixture.helicopter(fixture.WLG, fixture.PCN), fixture.ferry(fixture.PCN, fixture.WLG)))
         val script = TravelFilmScript(film)
         fun layer(i: Int) = script.timeline.beats[i].let { script.layerAt((it.startMicros + it.endMicros) / 2, reduced = false) }
-        assertEquals(listOf(GlobeTravellerKind.PLANE, GlobeTravellerKind.CAR, GlobeTravellerKind.HELICOPTER, GlobeTravellerKind.SHIP), film.legs.indices.map { layer(it).traveller?.kind })
+        assertEquals(listOf(GlobeTravellerKind.PLANE, GlobeTravellerKind.CAR, GlobeTravellerKind.HELICOPTER, GlobeTravellerKind.CATAMARAN), film.legs.indices.map { layer(it).traveller?.kind })
         // On the road and at sea the line stays on the ground and says by its dashes that only the ends are known.
         assertEquals(listOf(false, true, false, true), film.legs.indices.map { layer(it).active?.dashed })
         assertTrue(checkNotNull(layer(1).active).points.all { it.length < 1.002 } && checkNotNull(layer(2).active).points.any { it.length > 1.0015001 })
@@ -118,6 +122,19 @@ class TravelFilmPictureTest {
         assertTrue(first != second, "The rotor turns.")
         val times = script.timeline.beats.map { it.endMicros - it.startMicros }
         assertEquals(times[3], times[2], "A ferry and a helicopter share one pace.")
+    }
+
+    @Test
+    fun everyClassOfCraftHasItsOwnSilhouette() {
+        fun shown(leg: TravelFilmLeg) = TravelFilmScript(TravelFilmData(2026, listOf(leg))).let { s -> s.layerAt(s.timeline.beats.single().let { (it.startMicros + it.endMicros) / 2 }, reduced = false).traveller?.kind }
+        val flight = fixture.flight(fixture.KRK, fixture.WAW)
+        val ferry = fixture.ferry(fixture.WLG, fixture.PCN)
+        val ride = fixture.drive(fixture.KRK, fixture.WAW).copy(kind = TravelFilmKind.MOTORCYCLE)
+        val kinds = TravelFilmCraft.entries.map { shown((if (it.kind == TravelFilmKind.FLIGHT) flight else ferry).copy(craft = it)) } + shown(ride)
+        assertEquals(listOf(GlobeTravellerKind.LIGHT_PLANE, GlobeTravellerKind.TURBOPROP, GlobeTravellerKind.PLANE, GlobeTravellerKind.WIDE_PLANE,
+            GlobeTravellerKind.BOAT, GlobeTravellerKind.CATAMARAN, GlobeTravellerKind.SHIP, GlobeTravellerKind.MOTORCYCLE), kinds)
+        assertEquals(GlobeTravellerKind.WIDE_PLANE, shown(fixture.flight(fixture.LHR, fixture.LAX)), "A long flight without a known type.")
+        for (kind in GlobeTravellerKind.entries) assertTrue(GlobeVehicleShape.of(kind).body.all { it in -1f..1f })
     }
 
     @Test

@@ -9,12 +9,27 @@ import kotlinx.serialization.json.Json
 
 /** How a leg was travelled. A helicopter ride is a trip of its own: it is never counted among the flights of airlines. */
 @Serializable
-enum class TravelFilmKind { FLIGHT, FERRY, CAR, HELICOPTER;
+enum class TravelFilmKind { FLIGHT, FERRY, CAR, MOTORCYCLE, HELICOPTER;
 
     /** Travelled on the surface, so an estimated line only joins two places and is dashed. */
-    val onSurface: Boolean get() = this == FERRY || this == CAR
-    /** Usually from shore to shore: the camera comes down until both ends stand apart. */
-    val crossing: Boolean get() = this == FERRY || this == HELICOPTER
+    val onSurface: Boolean get() = this == FERRY || onRoad
+    val onRoad: Boolean get() = this == CAR || this == MOTORCYCLE
+}
+
+/** A rough class of aircraft or vessel. It only chooses the silhouette and is never shown as a fact about the journey. */
+@Serializable
+enum class TravelFilmCraft(val kind: TravelFilmKind) {
+    LIGHT_AIRCRAFT(TravelFilmKind.FLIGHT), TURBOPROP(TravelFilmKind.FLIGHT), JET(TravelFilmKind.FLIGHT), WIDE_BODY(TravelFilmKind.FLIGHT),
+    BOAT(TravelFilmKind.FERRY), CATAMARAN(TravelFilmKind.FERRY), SHIP(TravelFilmKind.FERRY);
+
+    companion object {
+        /** The usual craft for a distance, or null for a vehicle that has only one silhouette. */
+        fun usual(kind: TravelFilmKind, km: Double?): TravelFilmCraft? = when (kind) {
+            TravelFilmKind.FLIGHT -> when { km == null -> JET; km < 200 -> LIGHT_AIRCRAFT; km < 4_000 -> JET; else -> WIDE_BODY }
+            TravelFilmKind.FERRY -> when { km == null -> SHIP; km < 25 -> BOAT; km < 120 -> CATAMARAN; else -> SHIP }
+            else -> null
+        }
+    }
 }
 
 /** One end of a leg. Anything unknown stays null; the film then says so instead of guessing. */
@@ -58,12 +73,20 @@ data class TravelFilmLeg(
     val track: List<TravelFilmTrackPoint> = emptyList(),
     /** True when no estimate avoids closed airspace. As on the maps, no line is drawn then. */
     val routeWithheld: Boolean = false,
+    /** Known only from a recorded aircraft type; null when nothing is known. */
+    val craft: TravelFilmCraft? = null,
 ) {
+    /** The silhouette to draw: the known craft, or the usual one for this distance. */
+    val drawnCraft: TravelFilmCraft? get() = craft ?: TravelFilmCraft.usual(kind, distanceKm)
+    /** The camera comes down until both ends stand apart: from shore to shore, and for a short ride by road. */
+    val crossing: Boolean get() = kind == TravelFilmKind.FERRY || kind == TravelFilmKind.HELICOPTER || (kind.onRoad && distanceKm != null && distanceKm <= SHORT_RIDE_KM)
     val hasPositions: Boolean get() = from.coordinate != null && to.coordinate != null
     val hasRoute: Boolean get() = hasPositions && !routeWithheld
     /** Kilometres that can be shown: a road is never as short as the straight line. */
-    val shownKm: Double? get() = distanceKm.takeUnless { kind == TravelFilmKind.CAR && distanceEstimated }
+    val shownKm: Double? get() = distanceKm.takeUnless { kind.onRoad && distanceEstimated }
     val incomplete: Boolean get() = !hasRoute || distanceKm == null || from.name == null || to.name == null
+
+    private companion object { const val SHORT_RIDE_KM = 40.0 }
 }
 
 /**
@@ -112,6 +135,7 @@ data class TravelFilmHistory(
 data class TravelFilmStats(
     val flights: Int,
     val ferries: Int,
+    /** By car or motorcycle. */
     val drives: Int,
     val helicopters: Int,
     /** Distinct ends of the legs: "places on the route", not visits. */
@@ -134,7 +158,7 @@ data class TravelFilmStats(
             return TravelFilmStats(
                 flights = film.legs.count { it.kind == TravelFilmKind.FLIGHT },
                 ferries = film.legs.count { it.kind == TravelFilmKind.FERRY },
-                drives = film.legs.count { it.kind == TravelFilmKind.CAR },
+                drives = film.legs.count { it.kind.onRoad },
                 helicopters = film.legs.count { it.kind == TravelFilmKind.HELICOPTER },
                 routePlaces = ends.mapNotNull(::placeKey).distinct().size,
                 routePlacesComplete = ends.all { placeKey(it) != null },
@@ -224,6 +248,7 @@ data class TravelFilmFile(
                 validate(leg.to)
                 require(leg.distanceKm == null || (leg.distanceKm.isFinite() && leg.distanceKm in 0.0..200_000.0))
                 require(leg.track.size <= MAX_TRACK_POINTS)
+                require(leg.craft == null || leg.craft.kind == leg.kind)
                 leg.track.forEach { GeoCoordinate(it.latitude, it.longitude) }
             }
         }

@@ -26,6 +26,8 @@ import io.tripventory.shared.api.CountryProgressDto
 import io.tripventory.shared.api.DateOnlyFlightDto
 import io.tripventory.shared.api.FlightActivityDto
 import io.tripventory.shared.api.RoadTripDto
+import io.tripventory.compose.globe.GlobeAircraftShape
+import io.tripventory.shared.domain.wrapped.TravelFilmCraft
 import io.tripventory.shared.domain.wrapped.TravelFilmHistory
 import io.tripventory.shared.domain.wrapped.TravelFilmPlanner
 import io.tripventory.shared.offline.OfflineReadCache
@@ -46,10 +48,26 @@ internal suspend fun loadTravelFilms(
         .filterValues { it.trim().lowercase() !in known }.map { (key, name) -> CountryItemDto(key, name, mapKey = key, flagEmoji = io.tripventory.compose.globe.isoFlagEmoji(key)) }
     val units = TravelFilmUnits(cancellableRunCatching { WorldMapData.ensureLoaded() }.getOrDefault(emptyList()))
     return if (flightId != null) TravelFilmPlanner.flight(flightId, timed, dateOnly, airports, listed + bundled,
-        RouteAirspace.load(), { it.flight.routeOperator() }, { airlineBrandCode(it.carrierCode, it.flightNumber.orEmpty()) }, units::name)
+        RouteAirspace.load(), { it.flight.routeOperator() }, { airlineBrandCode(it.carrierCode, it.flightNumber.orEmpty()) }, units::name, { travelFilmCraft(it.flight.aircraftTypeCode) })
     else TravelFilmPlanner.plan(timed, dateOnly, trips, airports, listed + bundled,
-        RouteAirspace.load(), { it.flight.routeOperator() }, { airlineBrandCode(it.carrierCode, it.flightNumber.orEmpty()) }, units::name)
+        RouteAirspace.load(), { it.flight.routeOperator() }, { airlineBrandCode(it.carrierCode, it.flightNumber.orEmpty()) }, units::name, { travelFilmCraft(it.flight.aircraftTypeCode) })
 }
+
+/** The class of an ICAO aircraft type, following the shapes of the flight globe. Null for a type they do not know. */
+internal fun travelFilmCraft(designator: String?): TravelFilmCraft? {
+    if (designator?.trim()?.uppercase()?.matches(COMMUTERS) == true) return TravelFilmCraft.LIGHT_AIRCRAFT
+    return when (GlobeAircraftShape.forIcao(designator)) {
+        GlobeAircraftShape.LIGHT_PROPELLER -> TravelFilmCraft.LIGHT_AIRCRAFT
+        GlobeAircraftShape.TURBOPROP -> TravelFilmCraft.TURBOPROP
+        GlobeAircraftShape.AIRBUS_A320, GlobeAircraftShape.BOEING_737, GlobeAircraftShape.REGIONAL_JET -> TravelFilmCraft.JET
+        GlobeAircraftShape.AIRBUS_A330, GlobeAircraftShape.AIRBUS_A350, GlobeAircraftShape.AIRBUS_A380,
+        GlobeAircraftShape.BOEING_747, GlobeAircraftShape.BOEING_777, GlobeAircraftShape.BOEING_787 -> TravelFilmCraft.WIDE_BODY
+        GlobeAircraftShape.GENERIC_JET -> null
+    }
+}
+
+/** Aircraft for up to about 20 people that fly between islands and small airfields. */
+private val COMMUTERS = Regex("DHC[236]|BN2[PT]|TRIS|C402|C404|C408|P212|P68|L410|B190|BE99|SW4|JS31|D228|E110|C2[01]8")
 
 /** Reads the films again with the flights and airports that the device holds now. */
 internal suspend fun loadTravelFilms(readCache: OfflineReadCache, catalogue: AirportOfflineCatalogue): TravelFilmHistory = loadTravelFilms(

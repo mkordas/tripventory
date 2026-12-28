@@ -249,7 +249,7 @@ class TravelFilmPanelTest {
     @Test
     fun missingDataIsExplainedInsteadOfDrawn() {
         panel(360, 640, year = null) { assertEquals("Wybierz rok, aby zobaczyć wszystkie jego podróże na globie.", texts("travel-film-empty")) }
-        panel(360, 640, year = 2020) { assertEquals("Brak ukończonych lotów, promów, przejazdów autem i lotów helikopterem w roku 2020.", texts("travel-film-empty")) }
+        panel(360, 640, year = 2020) { assertEquals("Brak ukończonych lotów, promów, przejazdów autem lub motocyklem i lotów helikopterem w roku 2020.", texts("travel-film-empty")) }
         panel(360, 640, history = null) { until("travel-film-history-note") }
         panel(360, 640, history = history.copy(routesAvailable = false)) {
             until("travel-film-no-routes")

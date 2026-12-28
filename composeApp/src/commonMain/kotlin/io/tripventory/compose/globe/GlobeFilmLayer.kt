@@ -88,8 +88,6 @@ internal class GlobeArc private constructor(private val from: GlobeVector, priva
     }
 }
 
-internal enum class GlobeTravellerKind { PLANE, SHIP, CAR, HELICOPTER }
-
 /** The white silhouette on the active route. [direction] is a tangent of the route, not a compass heading. */
 @Immutable
 internal data class GlobeTraveller(val position: GlobeVector, val direction: GlobeVector, val kind: GlobeTravellerKind, val alpha: Float = 1f,
@@ -239,15 +237,18 @@ internal class GlobeFilmPainter {
         val position = traveller.position
         if (traveller.alpha <= 0f || !view.isVisible(position)) return
         val at = view.project(position) ?: return
-        val sizePx = when (traveller.kind) { GlobeTravellerKind.PLANE -> 34; GlobeTravellerKind.SHIP -> 32; GlobeTravellerKind.CAR -> 27; GlobeTravellerKind.HELICOPTER -> 46 }.dp.toPx()
-            .let { full -> (traveller.route * view.focalPx / view.depth(position) * 0.6).toFloat().coerceIn(full * (if (traveller.kind == GlobeTravellerKind.HELICOPTER) 0.9f else SMALLEST), full) }
+        val shapeOf = GlobeVehicleShape.of(traveller.kind)
+        val full = traveller.kind.sizeDp.dp.toPx()
+        val sizePx = (traveller.route * view.focalPx / view.depth(position) * 0.6).toFloat().coerceIn(full * traveller.kind.smallest, full)
         drawCircle(Brush.radialGradient(listOf(palette.glow.copy(alpha = 0.24f * traveller.alpha), Color.Transparent), at, sizePx), sizePx, at, blendMode = BlendMode.Plus)
         val up = position.normalized()
         val forward = (traveller.direction - up * (traveller.direction dot up)).normalized()
         val right = forward cross up
         val scale = sizePx * view.depth(position) / view.focalPx
-        // The silhouette lies flat along the route, so it always points where the journey goes.
-        fun place(x: Float, y: Float): Offset? = view.project(position + (right * x.toDouble() + forward * y.toDouble()) * scale)
+        val leftward = shapeOf.upright && (view.project(position + forward * scale)?.x ?: at.x) < at.x
+        // A silhouette from above lies flat along the route, so it always points where the journey goes. An upright one stands on it and looks to that side.
+        fun place(x: Float, y: Float): Offset? = if (shapeOf.upright) Offset(at.x + (if (leftward) -x else x) * sizePx, at.y - y * sizePx)
+            else view.project(position + (right * x.toDouble() + forward * y.toDouble()) * scale)
         fun fill(outline: FloatArray, color: Color, grow: Float = 0f) {
             shape.reset()
             for (i in outline.indices step 2) {
@@ -259,41 +260,28 @@ internal class GlobeFilmPainter {
             if (grow > 0f) drawPath(shape, tint, style = Stroke(grow, join = StrokeJoin.Round))
             else { drawPath(shape, tint); drawPath(shape, tint, style = Stroke(0.8.dp.toPx(), join = StrokeJoin.Round)) }
         }
-        when (traveller.kind) {
-            GlobeTravellerKind.PLANE -> {
-                fill(PLANE, palette.night.copy(alpha = 0.40f), 1.6.dp.toPx())
-                fill(PLANE, Color.White)
+        shapeOf.stern?.let { (x, y) ->
+            for (side in listOf(-1f, 1f)) {
+                val a = place(side * x, y)
+                val b = place(side * (x + 0.25f), y - 0.62f)
+                if (a != null && b != null) drawLine(Color.White.copy(alpha = 0.55f * traveller.alpha), a, b, 1.4.dp.toPx(), StrokeCap.Round)
             }
-            GlobeTravellerKind.SHIP -> {
-                for (side in listOf(-1f, 1f)) {
-                    val a = place(side * 0.17f, -0.30f)
-                    val b = place(side * 0.42f, -0.92f)
-                    if (a != null && b != null) drawLine(Color.White.copy(alpha = 0.55f * traveller.alpha), a, b, 1.4.dp.toPx(), StrokeCap.Round)
-                }
-                fill(HULL, palette.night.copy(alpha = 0.55f), 3.dp.toPx())
-                fill(HULL, Color.White)
-                for (deck in DECKS) fill(deck, palette.oceanDeep)
-            }
-            GlobeTravellerKind.CAR -> {
-                fill(CAR, palette.night.copy(alpha = 0.55f), 3.dp.toPx())
-                fill(CAR, Color.White)
-                for (pane in PANES) fill(pane, palette.oceanDeep)
-            }
-            GlobeTravellerKind.HELICOPTER -> {
-                fill(HELICOPTER, palette.night.copy(alpha = 0.50f), 2.6.dp.toPx())
-                fill(HELICOPTER, Color.White)
-                fill(CANOPY, palette.oceanDeep)
-                // The disc shows where the blades are when they are too fast to see.
-                fill(FloatArray(48) { i -> (if (i % 2 == 0) cos(i / 2 * PI / 12) * ROTOR else sin(i / 2 * PI / 12) * ROTOR + HUB).toFloat() }, Color.White.copy(alpha = 0.12f))
-                for (blade in 0..1) {
-                    val angle = traveller.rotor + blade * PI.toFloat() / 2
-                    val a = place(cos(angle) * ROTOR.toFloat(), sin(angle) * ROTOR.toFloat() + HUB.toFloat())
-                    val b = place(-cos(angle) * ROTOR.toFloat(), -sin(angle) * ROTOR.toFloat() + HUB.toFloat())
-                    if (a != null && b != null) {
-                        drawLine(palette.night.copy(alpha = 0.40f * traveller.alpha), a, b, 2.dp.toPx(), StrokeCap.Round)
-                        drawLine(Color.White.copy(alpha = 0.75f * traveller.alpha), a, b, 1.1.dp.toPx(), StrokeCap.Round)
-                    }
-                }
+        }
+        for (part in shapeOf.more + listOf(shapeOf.body)) fill(part, palette.night.copy(alpha = shapeOf.rimAlpha), shapeOf.rim.dp.toPx())
+        for (part in shapeOf.more + listOf(shapeOf.body)) fill(part, Color.White)
+        for (pane in shapeOf.dark) fill(pane, palette.oceanDeep)
+        fun blade(a: Offset?, b: Offset?) {
+            if (a == null || b == null) return
+            drawLine(palette.night.copy(alpha = 0.40f * traveller.alpha), a, b, 2.dp.toPx(), StrokeCap.Round)
+            drawLine(Color.White.copy(alpha = 0.75f * traveller.alpha), a, b, 1.1.dp.toPx(), StrokeCap.Round)
+        }
+        for ((x, y) in shapeOf.propellers) for (side in listOf(-x, x)) blade(place(side - GlobeVehicleShape.BLADE, y), place(side + GlobeVehicleShape.BLADE, y))
+        if (traveller.kind == GlobeTravellerKind.HELICOPTER) {
+            // The disc shows where the blades are when they are too fast to see.
+            fill(FloatArray(48) { i -> (if (i % 2 == 0) cos(i / 2 * PI / 12) * ROTOR else sin(i / 2 * PI / 12) * ROTOR + HUB).toFloat() }, Color.White.copy(alpha = 0.12f))
+            for (turn in 0..1) {
+                val angle = traveller.rotor + turn * PI.toFloat() / 2
+                blade(place(cos(angle) * ROTOR.toFloat(), sin(angle) * ROTOR.toFloat() + HUB.toFloat()), place(-cos(angle) * ROTOR.toFloat(), -sin(angle) * ROTOR.toFloat() + HUB.toFloat()))
             }
         }
     }
@@ -301,40 +289,12 @@ internal class GlobeFilmPainter {
     private companion object {
         val GLOW = listOf(11f to 0.06f, 6f to 0.13f, 3f to 0.28f)
         const val COMET = 8
-        const val SMALLEST = 0.6f
         const val TRAIL = 4
         const val MAX_LIGHTS = 28
         const val MANY = 60
 
-        /** Mirrors the right half (nose to tail) of an outline that points along +y. */
-        fun mirrored(vararg half: Float): FloatArray {
-            val right = half.toList().chunked(2)
-            return (right + right.reversed().map { (x, y) -> listOf(-x, y) }).flatten().toFloatArray()
-        }
-
-        val PLANE = mirrored(
-            0.0f, 0.50f, 0.030f, 0.470f, 0.050f, 0.41f, 0.056f, 0.34f, 0.056f, 0.16f,
-            0.17f, 0.065f, 0.172f, 0.115f, 0.215f, 0.115f, 0.218f, 0.025f, 0.485f, -0.185f, 0.50f, -0.245f, 0.27f, -0.165f, 0.056f, -0.115f,
-            0.044f, -0.33f, 0.185f, -0.435f, 0.19f, -0.485f, 0.035f, -0.445f, 0.0f, -0.48f,
-        )
-        val HULL = mirrored(0.0f, 0.62f, 0.07f, 0.50f, 0.13f, 0.34f, 0.165f, 0.14f, 0.17f, -0.36f, 0.14f, -0.44f)
-        val CAR = mirrored(0.0f, 0.50f, 0.13f, 0.485f, 0.195f, 0.43f, 0.215f, 0.33f, 0.215f, -0.38f, 0.19f, -0.47f, 0.12f, -0.50f, 0.0f, -0.50f)
-        val PANES = listOf(
-            mirrored(0.0f, 0.235f, 0.12f, 0.215f, 0.165f, 0.17f, 0.135f, 0.05f, 0.0f, 0.065f),
-            mirrored(0.0f, -0.27f, 0.13f, -0.255f, 0.155f, -0.36f, 0.0f, -0.385f),
-        )
         /** Radius of the main rotor and its place on the body. */
         const val ROTOR = 0.52
         const val HUB = 0.10
-        val HELICOPTER = mirrored(
-            0.0f, 0.44f, 0.09f, 0.41f, 0.155f, 0.32f, 0.18f, 0.17f, 0.165f, 0.0f, 0.10f, -0.12f, 0.048f, -0.20f, 0.036f, -0.48f,
-            0.15f, -0.50f, 0.15f, -0.57f, 0.034f, -0.59f, 0.026f, -0.68f, 0.0f, -0.69f,
-        )
-        val CANOPY = mirrored(0.0f, 0.385f, 0.07f, 0.36f, 0.115f, 0.28f, 0.10f, 0.21f, 0.0f, 0.195f)
-        val DECKS = listOf(
-            mirrored(0.075f, 0.23f, 0.10f, 0.12f),
-            mirrored(0.10f, 0.04f, 0.10f, -0.05f),
-            mirrored(0.10f, -0.13f, 0.10f, -0.32f),
-        )
     }
 }

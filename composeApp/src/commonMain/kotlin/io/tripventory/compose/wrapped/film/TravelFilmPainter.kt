@@ -238,10 +238,12 @@ internal class TravelFilmPainter(
             else if (timeline.names(beat.leg.from)) beat.originLabelMicros?.let { (from, until) -> drawCode(view, beat.leg.from, beat.leg, timeline.fade(micros, from, until)) }
         }
         // A crossing is about exactly these two places, so both stay named until it arrives.
-        current?.takeIf { naming && it.named && it.leg.kind.crossing && it.leg.hasRoute && micros < it.labelStartMicros }?.let { ride ->
+        current?.takeIf { naming && it.named && it.leg.crossing && it.leg.hasRoute && micros < it.labelStartMicros }?.let { ride ->
             val seen = timeline.fade(micros, ride.startMicros, ride.labelStartMicros)
-            drawCode(view, ride.leg.from, ride.leg, seen, below = isLower(view, ride.leg.from, ride.leg.to))
-            drawCode(view, ride.leg.to, null, seen, below = !isLower(view, ride.leg.from, ride.leg.to))
+            // The motorcycle stands upright, so a name above it needs more room.
+            val rider = ride.leg.kind == TravelFilmKind.MOTORCYCLE
+            drawCode(view, ride.leg.from, ride.leg, seen, below = isLower(view, ride.leg.from, ride.leg.to), rider = rider)
+            drawCode(view, ride.leg.to, null, seen, below = !isLower(view, ride.leg.from, ride.leg.to), rider = rider)
         }
         val span = timeline.countryAt(micros)
         if (naming && span != null) words.country(span.point)?.let { name ->
@@ -264,8 +266,8 @@ internal class TravelFilmPainter(
         if (!timeline.names(beat.leg.to)) return
         val leaving = timeline.beats.getOrNull(beat.index + 1)?.leg
         // The crossing that starts here already names both of its shores.
-        if (current == null || current.index == beat.index || !current.named || !current.leg.kind.crossing || !current.leg.hasRoute)
-            drawCode(view, beat.leg.to, leaving, alpha, below = if (beat.leg.kind.crossing) !isLower(view, beat.leg.from, beat.leg.to) else null)
+        if (current == null || current.index == beat.index || !current.named || !current.leg.crossing || !current.leg.hasRoute)
+            drawCode(view, beat.leg.to, leaving, alpha, below = if (beat.leg.crossing) !isLower(view, beat.leg.from, beat.leg.to) else null, rider = beat.leg.kind == TravelFilmKind.MOTORCYCLE || leaving?.kind == TravelFilmKind.MOTORCYCLE)
         // Only a year and a month add up kilometres flight by flight; the other stories count something else.
         val km = beat.leg.shownKm?.takeIf { kind == null || kind == TravelFilmHighlightKind.PEAK_MONTH }?.let { travelFilmKm(it, beat.leg.distanceEstimated, words.locale) }
         // Never above the name of another country.
@@ -299,7 +301,7 @@ internal class TravelFilmPainter(
     }
 
     /** The airport code beside its light, on the side that the next journey does not cross. */
-    private fun DrawScope.drawCode(view: GlobeView, point: TravelFilmPoint, leaving: TravelFilmLeg?, alpha: Float, below: Boolean? = null) {
+    private fun DrawScope.drawCode(view: GlobeView, point: TravelFilmPoint, leaving: TravelFilmLeg?, alpha: Float, below: Boolean? = null, rider: Boolean = false) {
         val position = point.vector() ?: return
         if (alpha <= 0f || !view.isVisible(position)) return
         val at = view.project(position) ?: return
@@ -318,7 +320,7 @@ internal class TravelFilmPainter(
         val lead = if (flag == null) 0f else 15 * (FLAG + FLAG_GAP) * density
         val wide = text.size.width + lead
         val x = (at.x - wide / 2).coerceIn(edge, (size.width - edge - wide).coerceAtLeast(edge))
-        val y = (if (!(below ?: (southward >= -0.25))) at.y - 20.dp.toPx() - text.size.height else at.y + 20.dp.toPx()).coerceIn(CODES_TOP.dp.toPx(), bottom - text.size.height)
+        val y = (if (!(below ?: (southward >= -0.25))) at.y - (if (rider) 38 else 20).dp.toPx() - text.size.height else at.y + 20.dp.toPx()).coerceIn(CODES_TOP.dp.toPx(), bottom - text.size.height)
         val seen = alpha * inside.coerceAtMost(1f)
         if (flag != null) drawFlag(flag, x / density + 15 * FLAG / 2, (y + text.size.height / 2) / density, 15 * FLAG, seen)
         drawText(text, topLeft = Offset(x + lead, y), alpha = seen)

@@ -18,6 +18,7 @@ import io.tripventory.compose.motion.scenes.MotionNumberFormat
 import io.tripventory.shared.domain.wrapped.TravelFilmBeat
 import io.tripventory.shared.domain.wrapped.TravelFilmData
 import io.tripventory.shared.domain.wrapped.TravelFilmHighlightKind
+import io.tripventory.shared.domain.wrapped.TravelFilmCraft
 import io.tripventory.shared.domain.wrapped.TravelFilmKind
 import io.tripventory.shared.domain.wrapped.TravelFilmLeg
 import io.tripventory.shared.domain.wrapped.TravelFilmPoint
@@ -98,7 +99,7 @@ internal class TravelFilmScript(val film: TravelFilmData) {
             seen[setOf(from, to)] = repeat + 1
             val lift = 1 + 0.16 * (repeat % 5)
             if (leg.track.size >= 2) GlobeArc.along(leg.track.map { GlobeVector.of(it.latitude, it.longitude) }, lift)
-            else GlobeArc.between(from, to, if (leg.kind == TravelFilmKind.CAR) 0.0 else lift, dashed = leg.kind.onSurface)
+            else GlobeArc.between(from, to, if (leg.kind.onRoad) 0.0 else lift, dashed = leg.kind.onSurface)
         }
     }
 
@@ -137,9 +138,19 @@ internal class TravelFilmScript(val film: TravelFilmData) {
     private fun traveller(beat: TravelFilmBeat, progress: Double, alpha: Float): GlobeTraveller? {
         val arc = arcs[beat.index] ?: return null
         val kind = when (beat.leg.kind) {
-            TravelFilmKind.FLIGHT -> GlobeTravellerKind.PLANE
-            TravelFilmKind.FERRY -> GlobeTravellerKind.SHIP
+            TravelFilmKind.FLIGHT -> when (beat.leg.drawnCraft) {
+                TravelFilmCraft.LIGHT_AIRCRAFT -> GlobeTravellerKind.LIGHT_PLANE
+                TravelFilmCraft.TURBOPROP -> GlobeTravellerKind.TURBOPROP
+                TravelFilmCraft.WIDE_BODY -> GlobeTravellerKind.WIDE_PLANE
+                else -> GlobeTravellerKind.PLANE
+            }
+            TravelFilmKind.FERRY -> when (beat.leg.drawnCraft) {
+                TravelFilmCraft.BOAT -> GlobeTravellerKind.BOAT
+                TravelFilmCraft.CATAMARAN -> GlobeTravellerKind.CATAMARAN
+                else -> GlobeTravellerKind.SHIP
+            }
             TravelFilmKind.CAR -> GlobeTravellerKind.CAR
+            TravelFilmKind.MOTORCYCLE -> GlobeTravellerKind.MOTORCYCLE
             TravelFilmKind.HELICOPTER -> GlobeTravellerKind.HELICOPTER
         }
         return GlobeTraveller(arc.at(progress), arc.direction(progress), kind, alpha, route = arc.angle)

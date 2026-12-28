@@ -45,7 +45,7 @@ data class TravelFilmTiming(
     fun legMicros(leg: TravelFilmLeg): Long {
         val km = leg.distanceKm
         val usual = if (km == null || !km.isFinite()) minLegMicros else (km / kmPerSecond * 1_000_000).coerceIn(minLegMicros.toDouble(), maxLegMicros.toDouble()).toLong()
-        return if (leg.kind.crossing) (usual * CROSSING_TIMES).toLong() else usual
+        return if (leg.crossing) (usual * CROSSING_TIMES).toLong() else usual
     }
 
     companion object {
@@ -211,7 +211,7 @@ class TravelFilmTimeline(val film: TravelFilmData, usualTiming: TravelFilmTiming
 
     private fun arrivalMicros(previous: TravelFilmLeg, leg: TravelFilmLeg, timing: TravelFilmTiming): Long = when {
         !continues(previous.to, leg.from, timing) -> timing.repositionMicros
-        leg.kind.crossing != previous.kind.crossing -> timing.approachMicros
+        leg.crossing != previous.crossing -> timing.approachMicros
         else -> 0L
     }
 

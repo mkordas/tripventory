@@ -17,6 +17,7 @@ import io.tripventory.shared.domain.motion.MotionOutputProfile
 import io.tripventory.shared.flight.FlightAirspace
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
@@ -96,6 +97,36 @@ class TravelFilmTest {
         assertEquals(listOf(null, null, 512.0), film.legs.filter { it.kind == TravelFilmKind.CAR }.map { it.shownKm })
         assertNotNull(film.legs[3].shownKm)
         assertEquals(film, TravelFilmFile.decode(TravelFilmFile.encode("pl", film, TravelFilmOutput()))?.film)
+    }
+
+    @Test
+    fun aMotorcycleRideOverABorderIsShownFromCloseAndNeverCounted() {
+        val foz = stop(0, "Foz do Iguaçu", "Brazil", -25.547, -54.588)
+        val este = stop(1, "Ciudad del Este", "Paraguay", -25.510, -54.611)
+        val film = plan(trips = listOf(ferry("a", "2025-07-01", listOf(foz, este), mode = "MOTORCYCLE"),
+            ferry("b", "2025-07-02", listOf(este.copy(ordinal = 0), foz.copy(ordinal = 1)), mode = "MOTORCYCLE"),
+            ferry("c", "2025-07-03", listOf(gdynia, karlskrona), mode = "MOTORCYCLE"))).films.getValue(2025)
+        assertEquals(listOf(TravelFilmKind.MOTORCYCLE), film.legs.map { it.kind }.distinct())
+        assertEquals(listOf("Foz do Iguaçu-Ciudad del Este", "Ciudad del Este-Foz do Iguaçu", "Gdynia-Karlskrona"), names(film))
+        assertEquals(listOf(true, true, false), film.legs.map { it.crossing }, "Only a short ride brings the camera down.")
+        assertTrue(film.legs.all { it.shownKm == null && it.drawnCraft == null })
+        val stats = TravelFilmStats.of(film)
+        assertEquals(listOf(0, 0, 3, 0), listOf(stats.flights, stats.ferries, stats.drives, stats.helicopters))
+        assertEquals(film, TravelFilmFile.decode(TravelFilmFile.encode("pl", film))?.film)
+    }
+
+    @Test
+    fun theCraftFollowsTheRecordedTypeAndOtherwiseTheDistance() {
+        fun drawn(kind: TravelFilmKind, km: Double?) = TravelFilmLeg(kind, at(0.0, 0.0), at(1.0, 1.0), km).drawnCraft
+        assertEquals(listOf(TravelFilmCraft.LIGHT_AIRCRAFT, TravelFilmCraft.JET, TravelFilmCraft.WIDE_BODY, TravelFilmCraft.JET),
+            listOf(46.0, 900.0, 9_000.0, null).map { drawn(TravelFilmKind.FLIGHT, it) })
+        assertEquals(listOf(TravelFilmCraft.BOAT, TravelFilmCraft.CATAMARAN, TravelFilmCraft.SHIP, TravelFilmCraft.SHIP),
+            listOf(7.0, 50.0, 300.0, null).map { drawn(TravelFilmKind.FERRY, it) })
+        val known = TravelFilmPlanner.plan(listOf(flight("a", "KRK", "FRA", "2025-03-01T10:00:00")), emptyList(), emptyList(), airports, countries, airspace,
+            craft = { TravelFilmCraft.TURBOPROP }).films.getValue(2025)
+        assertEquals(TravelFilmCraft.TURBOPROP, known.legs.single().drawnCraft)
+        assertEquals(known, TravelFilmFile.decode(TravelFilmFile.encode("pl", known))?.film)
+        assertFailsWith<IllegalArgumentException> { TravelFilmFile.encode("pl", known.copy(legs = known.legs.map { it.copy(craft = TravelFilmCraft.BOAT) })) }
     }
 
     @Test
