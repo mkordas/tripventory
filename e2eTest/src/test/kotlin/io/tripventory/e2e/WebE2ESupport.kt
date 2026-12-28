@@ -531,8 +531,11 @@ abstract class WebE2ESupport {
      * then wait for the standard Overview; never inject preferences or hidden navigation.
      */
     protected fun dismissFirstAtlasForEmptyAccount() {
-        waitForFirstAtlasControls()
+        // This helper dismisses the welcome, it does not exercise Import. Its
+        // sibling import tile may be painted without a matching semantic node.
+        // The dedicated first-atlas tests still require both actual controls.
         val skip = page.locator("#first-atlas-skip")
+        skip.waitFor()
         skip.clickCompose(requireWholeBounds = true, minimumStableMillis = 350L)
         skip.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         page.locator("#first-atlas-import").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))

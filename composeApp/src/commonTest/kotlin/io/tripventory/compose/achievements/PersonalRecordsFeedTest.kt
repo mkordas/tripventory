@@ -24,6 +24,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.builtins.serializer
+import kotlinx.serialization.builtins.ListSerializer
 import io.tripventory.shared.offline.OfflineReadCache
 import io.tripventory.compose.autovisit.MapSettings
 import kotlin.test.assertEquals
@@ -93,6 +94,28 @@ class PersonalRecordsFeedTest {
         assertFalse(cache.privateReadDenied(key))
         assertEquals(cache.privateReadRevocations.value, restored.freshRevocation)
         assertEquals("fresh authorized data", cache.load(key, serializer))
+    }
+
+    @Test
+    fun `automatic record timeline never retries durable refusal`() = runTest {
+        val storage = MapSettings()
+        val cache = OfflineReadCache(storage, "records-timeline-denied")
+        val key = OfflineReadCache.KEY_VISIT_TIMELINE
+        val serializer = ListSerializer(VisitTimelineEntryDto.serializer())
+        var calls = 0
+        val refusal = readRecordPrivateSource(cache, key, serializer, emptyList(), grantFresh = cache::grantVisitTimeline) {
+            calls++
+            throw ApiCallException(403, "denied")
+        }
+        assertNull(refusal.value)
+        val restarted = OfflineReadCache(storage, "records-timeline-denied")
+        assertTrue(restarted.privateReadDenied(key))
+        val repeated = readRecordPrivateSource(restarted, key, serializer, emptyList(), grantFresh = restarted::grantVisitTimeline) {
+            calls++
+            emptyList()
+        }
+        assertNull(repeated.value)
+        assertEquals(1, calls)
     }
 
     @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
