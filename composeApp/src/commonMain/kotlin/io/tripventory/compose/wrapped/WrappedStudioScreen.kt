@@ -131,6 +131,8 @@ internal fun WrappedStudioScreen(
     val measurer = rememberTextMeasurer()
     val fonts = collectorFontFamily()
     var year by remember { mutableStateOf(initialStory?.year) }
+    val hasSelection = initialStory?.kind?.needsRef == true && initialStory.from == null
+    var useSelection by remember(initialStory) { mutableStateOf(hasSelection) }
     // A journey deck (TV-375): the Journey chip shows a date-range picker; a prefilled range (from the Logbook) opens it already set.
     var rangeMode by remember { mutableStateOf(initialRange != null || (initialStory?.from != null && initialStory.to != null)) }
     var rangeFrom by remember { mutableStateOf(initialRange?.start?.toString() ?: initialStory?.from.orEmpty()) }
@@ -149,6 +151,7 @@ internal fun WrappedStudioScreen(
     var pendingKind by remember { mutableStateOf(initialKind) }
     var studioTab by remember(api, accountNamespace) { mutableStateOf(if (initialStory != null) WrappedStudioTab.VIDEO else WrappedStudioTab.CARDS) }
     var travelFilm by remember(api, accountNamespace) { mutableStateOf(false) }
+    val selectionVisible = useSelection && studioTab == WrappedStudioTab.VIDEO && !travelFilm && year == null && !rangeMode
     var videoPreferences by remember(input) { mutableStateOf(WrappedVideoPreferences()) }
     var linkBusy by remember { mutableStateOf(false) }
     var sharedSnapshot by remember { mutableStateOf<CreatedRedactedSnapshotDto?>(null) }
@@ -234,8 +237,13 @@ internal fun WrappedStudioScreen(
     @Composable
     fun Periods() {
         WrappedFilterGroup(strings.text(UiTextWrapped.GROUP_PERIOD)) {
+            if (hasSelection && studioTab == WrappedStudioTab.VIDEO && !travelFilm) {
+                WrappedChip(strings.text("motion.story.hook.selection"), null, selectionVisible, "wrapped-period-selection") {
+                    year = null; rangeMode = false; useSelection = true; go(0)
+                }
+            }
             // A film always tells one year.
-            if (studioTab != WrappedStudioTab.VIDEO || !travelFilm) WrappedChip(strings.text(UiTextWrapped.LIFETIME), null, year == null && !rangeMode, "wrapped-period-lifetime") { year = null; rangeMode = false; go(0) }
+            if (studioTab != WrappedStudioTab.VIDEO || !travelFilm) WrappedChip(strings.text(UiTextWrapped.LIFETIME), null, year == null && !rangeMode && !selectionVisible, "wrapped-period-lifetime") { useSelection = false; year = null; rangeMode = false; go(0) }
             years.forEach { y -> WrappedChip(strings.text(UiTextWrapped.YEAR, y), null, year == y, "wrapped-period-$y") { year = y; rangeMode = false; go(0) } }
             if (!filmMode && (studioTab == WrappedStudioTab.CARDS || rangeMode)) {
                 WrappedChip(strings.text(UiTextWrapped.RANGE_CHIP), null, rangeMode, "wrapped-period-range") { year = null; rangeMode = true; go(0) }
@@ -408,7 +416,7 @@ internal fun WrappedStudioScreen(
                         rangeMode && range != null && initialStory?.from != null ->
                             periodStory(range.start.toString(), range.end.toString()).toContext()
                         rangeMode || initialStory?.from != null -> null
-                        initialStory?.kind?.needsRef == true -> initialStory.toContext()
+                        selectionVisible -> initialStory?.toContext()
                         else -> null
                     },
                 )

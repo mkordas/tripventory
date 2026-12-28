@@ -154,7 +154,8 @@ internal fun WrappedVideoPanel(
     storyApi: io.tripventory.compose.TravelDataApi? = null,
 ) {
     val strings = LocalUiStrings.current
-    val (duration, reduced, safeZone, showGeography) = preferences
+    val (duration, reduced, safeZone) = preferences
+    val showGeography = storyContext == null && preferences.showGeography
     var systemReduced by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
         val scale = coroutineContext[MotionDurationScale] ?: return@LaunchedEffect
@@ -353,7 +354,7 @@ internal fun WrappedVideoPanel(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             WrappedFilterGroup(strings.text(UiTextMotion.GROUP_PREVIEW)) {
-                WrappedChip(strings.text("motion.geo.toggle"), null, showGeography, "motion-geography") {
+                if (storyContext == null) WrappedChip(strings.text("motion.geo.toggle"), null, showGeography, "motion-geography") {
                     if (!showGeography && atlasStatus != WrappedAtlasStatus.READY) atlasStatus = WrappedAtlasStatus.LOADING
                     onPreferencesChange(preferences.copy(showGeography = !showGeography))
                 }
