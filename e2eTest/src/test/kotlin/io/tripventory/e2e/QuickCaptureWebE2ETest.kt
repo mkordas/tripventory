@@ -7,16 +7,26 @@ import org.junit.jupiter.api.Test
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
 
 class QuickCaptureWebE2ETest : WebE2ESupport() {
-    private fun openOverviewCapture(withSavedFlight: Boolean = false) {
-        if (withSavedFlight) {
-            // Passenger review starts from an established dashboard. Exercise onboarding separately.
+    private fun openOverviewCapture(populatedFlightFixture: Boolean = false) {
+        if (populatedFlightFixture) {
+            // Booking-mode consent is independent of onboarding. A genuine local
+            // completed flight makes this fixture use the ordinary Overview header.
             seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
+            val summary = page.waitForResponse({ response -> response.request().method() == "GET" &&
+                response.url().substringBefore('?').endsWith("/api/v1/dashboard/summary") }) {
+                page.navigate("$webBaseUrl/#/overview")
+            }
+            org.junit.jupiter.api.Assertions.assertTrue(summary.ok())
+            org.junit.jupiter.api.Assertions.assertEquals(1,
+                com.google.gson.JsonParser.parseString(summary.text()).asJsonObject.get("totalFlights").asInt)
+        } else {
+            page.navigate("$webBaseUrl/#/overview")
         }
-        page.navigate("$webBaseUrl/#/overview")
         if (java.net.URI(webBaseUrl).host in setOf("127.0.0.1", "localhost")) {
             page.locator("#dev-build-badge").waitFor()
         }
-        if (!withSavedFlight) dismissFirstAtlasForEmptyAccount()
+        if (populatedFlightFixture) assertThat(page.locator("#first-atlas-skip")).hasCount(0)
+        else dismissFirstAtlasForEmptyAccount()
         assertThat(page.locator("#overview-stats")).isVisible()
         assertThat(page.locator("#global-quick-capture")).hasCount(1)
         assertThat(page.locator("#global-action-dock")).hasCount(0)
@@ -85,7 +95,7 @@ class QuickCaptureWebE2ETest : WebE2ESupport() {
                     .setContentType("application/json").setBody("""{"proposals":[],"skipped":0}"""))
             }
         }
-        openOverviewCapture()
+        openOverviewCapture(populatedFlightFixture = true)
         val story = page.locator("#quick-capture-paste-text")
         story.waitFor()
         story.clickCompose()
@@ -202,7 +212,7 @@ class QuickCaptureWebE2ETest : WebE2ESupport() {
             route.fulfill(com.microsoft.playwright.Route.FulfillOptions().setStatus(204).setHeaders(headers))
         }
 
-        openOverviewCapture(withSavedFlight = true)
+        openOverviewCapture(populatedFlightFixture = true)
         page.locator("#quick-capture-paste-text").clickCompose()
         val matched = page.locator("#travel-proposal-passenger-match")
         val other = page.locator("#travel-proposal-passenger-other")
