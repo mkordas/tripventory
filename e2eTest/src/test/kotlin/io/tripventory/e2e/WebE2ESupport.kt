@@ -1117,6 +1117,7 @@ abstract class WebE2ESupport {
         minimumTargetHeight: Double = 0.0,
         minimumColors: Int = 8,
         containerId: String = "main-scroll-list",
+        paintReady: (java.awt.image.BufferedImage) -> Boolean = { true },
     ): PaintBounds {
         val deadline = System.nanoTime() + Duration.ofSeconds(30).toNanos()
         // The storage receipt banner appears asynchronously and shifts the content by
@@ -1168,7 +1169,7 @@ abstract class WebE2ESupport {
             for (y in 0 until painted.height step 2) {
                 for (x in 0 until painted.width step 2) colors.add(painted.getRGB(x, y))
             }
-            if (colors.size < minimumColors) return@waitForCondition false
+            if (colors.size < minimumColors || !paintReady(painted)) return@waitForCondition false
             if (System.nanoTime() >= deadline) return@waitForCondition false
             result = currentTarget
             true

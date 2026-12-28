@@ -188,11 +188,17 @@ class OfflineReadCache(
     suspend fun grantCountryProgress(attempt: Long, fresh: CountryProgressDto): Boolean {
         val scope = KEY_COUNTRIES_PROGRESS
         val epoch = cacheEpoch
-        val recovering = privateReadDenied(scope)
+        currentCoroutineContext().ensureActive()
+        if (cacheEpoch != epoch || !currentPrivateRead(scope, attempt)) return false
+        if (!privateReadDenied(scope)) {
+            // An ordinary refresh cannot lift a denial. Publish this authorized
+            // result independently of unrelated marker persistence.
+            save(scope, CountryProgressDto.serializer(), fresh)
+            return cacheEpoch == epoch && currentPrivateRead(scope, attempt) && !privateReadDenied(scope)
+        }
+        // A refused scope still requires exact durable replacement under the lock.
         if (!resolvePrivateReadInternal(scope, attempt, true, listOf(scope), null, fresh)) return false
         currentCoroutineContext().ensureActive()
-        if (cacheEpoch != epoch || !currentPrivateRead(scope, attempt) || privateReadDenied(scope)) return false
-        if (!recovering) save(scope, CountryProgressDto.serializer(), fresh)
         return cacheEpoch == epoch && currentPrivateRead(scope, attempt) && !privateReadDenied(scope)
     }
 

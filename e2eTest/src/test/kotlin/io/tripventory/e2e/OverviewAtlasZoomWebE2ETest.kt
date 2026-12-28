@@ -131,7 +131,7 @@ class OverviewAtlasZoomWebE2ETest : WebE2ESupport() {
         val panel = page.locator("#atlas-country")
         atlas.scrollComposeIntoView(bottomInset = 20.0, minimumStableMillis = 350L)
         val bounds = atlas.requireStablePaintedBounds(browserBottomInset = 20.0, verticalInset = 0.0,
-            minimumTargetHeight = 120.0, minimumColors = 24)
+            minimumTargetHeight = 120.0, minimumColors = 24, paintReady = ::hasVisitedGermany)
         assertTrue(bounds.width >= 160.0, "The atlas must be visibly painted before a country hit")
         // Interior point in the bundled FLK ring (-59.81694, -51.64175), projected by
         // the Robinson table in WorldMapProjection. The old point was near the coast.
@@ -171,6 +171,25 @@ class OverviewAtlasZoomWebE2ETest : WebE2ESupport() {
         }
         assertTrue(Regex("\\d").containsMatchIn(population.innerText()), "Falklands population is a known fixture fact")
         captureEvidence("country-card-profile-facts-wide", stable = true)
+    }
+
+    // Stats and the route can both paint before countriesProgress supplies the
+    // interactive country list. A grey atlas ignores taps, even on an island's
+    // exact centre. Require the KRK–FRA destination fill in central Europe on
+    // the same stable canvas used for input (Robinson projection, no legend).
+    private fun hasVisitedGermany(frame: java.awt.image.BufferedImage): Boolean {
+        var tealPixels = 0
+        for (y in frame.height * 16 / 100 until frame.height * 24 / 100) {
+            for (x in frame.width * 51 / 100 until frame.width * 54 / 100) {
+                val color = java.awt.Color(frame.getRGB(x, y))
+                if (color.green > color.red + 50 && color.green > color.blue &&
+                    color.blue > color.red + 30) {
+                    tealPixels++
+                    if (tealPixels >= 12) return true
+                }
+            }
+        }
+        return false
     }
 
     @Test

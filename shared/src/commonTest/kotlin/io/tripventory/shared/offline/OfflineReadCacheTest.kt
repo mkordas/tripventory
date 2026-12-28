@@ -366,6 +366,55 @@ class OfflineReadCacheTest {
         assertTrue(OfflineReadCache(storage, namespace = "A").privateReadDenied(key))
     }
 
+    @Test
+    fun `ordinary country refresh does not wait for unrelated marker persistence`() = runTest {
+        val blocked = CompletableDeferred<Unit>()
+        val release = CompletableDeferred<Unit>()
+        val storage = object : OfflineCacheStorage {
+            val values = mutableMapOf<String, String>()
+            var hold = false
+            override fun getStringOrNull(key: String) = values[key]
+            override fun putString(key: String, value: String) { values[key] = value }
+            override fun remove(key: String) { values.remove(key) }
+            override suspend fun awaitPersistence() {
+                if (hold) { blocked.complete(Unit); release.await() }
+            }
+        }
+        val cache = OfflineReadCache(storage, "independent-country")
+        val key = OfflineReadCache.KEY_COUNTRIES_PROGRESS
+        val codec = CountryProgressDto.serializer()
+        val old = countryProgress("PL")
+        val fresh = countryProgress("DE")
+        cache.save(key, codec, old)
+        storage.hold = true
+        val unrelated = "entity:unrelated-country"
+        val denial = async { cache.resolvePrivateRead(unrelated, cache.beginPrivateRead(unrelated), false) }
+        blocked.await()
+        try {
+            val stale = cache.beginPrivateRead(key)
+            val current = cache.beginPrivateRead(key)
+            assertFalse(cache.grantCountryProgress(stale, old))
+            val granted = async { cache.grantCountryProgress(current, fresh) }
+            runCurrent()
+            assertTrue(granted.isCompleted, "An already authorized country read must not wait for another denial marker")
+            assertTrue(granted.await())
+            assertEquals(fresh, cache.load(key, codec))
+            val cancelled = cache.beginPrivateRead(key)
+            launch {
+                currentCoroutineContext().cancel()
+                cache.grantCountryProgress(cancelled, old)
+            }.join()
+            assertEquals(fresh, cache.load(key, codec))
+            assertFalse(cache.privateReadDenied(key))
+            assertTrue(cache.privateReadDenied(unrelated))
+        } finally { release.complete(Unit) }
+        assertTrue(denial.await())
+        val restored = OfflineReadCache(storage, "independent-country")
+        assertTrue(restored.privateReadDenied(unrelated))
+        assertEquals(fresh, restored.load(key, codec))
+        assertNull(OfflineReadCache(storage, "other-country").load(key, codec))
+    }
+
     private fun countryProgress(code: String) = CountryProgressDto(1, emptyList(),
         listOf(CountryItemDto(geoEntityId = code, name = code, mapKey = code, visited = true)))
 
