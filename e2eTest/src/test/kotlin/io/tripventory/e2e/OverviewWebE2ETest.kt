@@ -1055,7 +1055,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.setViewportSize(390, 844)
         page.navigate(webBaseUrl)
         val flights = page.locator("#overview-stats-flights")
-        flights.waitFor()
+        assertThat(flights).hasAttribute("aria-label", "Flights flown, All time: 2")
 
         page.locator("#overview-period-more").clickComposeInMainList()
         page.locator("#overview-period-sheet").waitFor()
@@ -1064,7 +1064,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.locator("#overview-stats-year-2024").clickCompose()
         page.locator("#overview-period-sheet").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         page.locator("#overview-period-comparison").waitFor()
-        assertThat(flights).hasAttribute("aria-label", java.util.regex.Pattern.compile("2024"))
+        assertThat(flights).hasAttribute("aria-label", "Flights flown, 2024: 1")
         flights.scrollComposeInMainList(verticalInset = 24.0)
         captureEvidence("overview-year-phone")
 
@@ -1075,7 +1075,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.locator("#overview-period-month-year-2024").clickCompose()
         page.locator("#overview-period-month-month-7").clickCompose()
         page.locator("#overview-period-sheet").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
-        assertThat(flights).hasAttribute("aria-label", java.util.regex.Pattern.compile("July 2024"))
+        assertThat(flights).hasAttribute("aria-label", "Flights flown, July 2024: 1")
 
         page.locator("#overview-period-more").clickComposeInMainList()
         page.locator("#overview-period-range").clickCompose()
@@ -1088,7 +1088,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         apply.scrollComposeIntoView()
         apply.clickCompose()
         page.locator("#overview-period-sheet").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
-        assertThat(flights).hasAttribute("aria-label", java.util.regex.Pattern.compile("2024"))
+        assertThat(flights).hasAttribute("aria-label", "Flights flown, July 1, 2024: 1")
         flights.scrollComposeInMainList(verticalInset = 24.0)
         captureEvidence("overview-range-phone")
     }
