@@ -537,6 +537,22 @@ abstract class WebE2ESupport {
         page.locator("#first-atlas-skip").waitFor()
     }
 
+    protected fun openResetOverviewAfterFirstAtlas() {
+        val summary = page.waitForResponse({ response ->
+            response.request().method() == "GET" &&
+                java.net.URI(response.url()).path == "/api/v1/dashboard/summary"
+        }) { page.navigate("$webBaseUrl/#/overview") }
+        assertTrue(summary.ok(), "Expected the real reset account summary")
+        val body = com.google.gson.JsonParser.parseString(summary.text()).asJsonObject
+        for (field in listOf("totalFlights", "visitedPlaces", "visitedCountries", "totalRoadTrips", "activeRecordings")) {
+            assertEquals(0, body.get(field).asInt, "Reset fixture must start with zero $field")
+        }
+        // A fresh browser with the verified empty summary must mount its chooser.
+        // Ordinary stats and even the retry button can appear before hydration
+        // completes. Use the actual Compose shadow-root skip, never that placeholder.
+        dismissFirstAtlasForEmptyAccount()
+    }
+
     /** A reset account lands on the real first-atlas entry. Skip using its actual control,
      * then wait for the standard Overview; never inject preferences or hidden navigation.
      */

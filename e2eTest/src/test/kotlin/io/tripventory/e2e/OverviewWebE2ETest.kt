@@ -91,25 +91,9 @@ class OverviewWebE2ETest : WebE2ESupport() {
         }
     }
 
-    private fun openRealEmptyRankingOverview() {
-        val summary = page.waitForResponse({ response ->
-            response.request().method() == "GET" &&
-                java.net.URI(response.url()).path == "/api/v1/dashboard/summary"
-        }) { page.navigate("$webBaseUrl/#/overview") }
-        assertTrue(summary.ok(), "Ranking requires the real reset account")
-        val body = com.google.gson.JsonParser.parseString(summary.text()).asJsonObject
-        for (field in listOf("totalFlights", "visitedPlaces", "visitedCountries", "totalRoadTrips", "activeRecordings")) {
-            assertEquals(0, body.get(field).asInt, "Ranking fixture must start with zero $field")
-        }
-        // A fresh browser with the verified empty summary must mount its chooser.
-        // Ordinary stats and even the retry button can appear before hydration
-        // completes. Use the actual Compose shadow-root skip, never that placeholder.
-        dismissFirstAtlasForEmptyAccount()
-    }
-
     private fun openRankedAirports(): Locator {
         installRankingFixture()
-        openRealEmptyRankingOverview()
+        openResetOverviewAfterFirstAtlas()
         val list = page.locator("#main-scroll-list")
         val toggle = page.locator("#unvisited-toggle")
         // Scroll the gutter until the lazy list composes the last section.
@@ -151,7 +135,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
                     .setBody("""{"title":"Forbidden","status":403}"""))
             } else route.resume()
         }
-        openRealEmptyRankingOverview()
+        openResetOverviewAfterFirstAtlas()
         val list = page.locator("#main-scroll-list")
         val retry = page.locator("#unvisited-history-retry")
         page.waitForCondition {
@@ -671,9 +655,19 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.setViewportSize(1280, 900)
         page.navigate(webBaseUrl)
         page.locator("#overview-stats").waitFor()
+        // Country flags can paint before the asynchronous Worldmark projection.
+        // Require the three seeded visits on both sides of the layout change.
+        val worldmark = page.locator("#overview-worldmark")
+        val visitedCountries = Pattern.compile("""Countries visited:\s*3\s*/\s*[1-9][0-9]*(?=\.|$)""")
+        fun requirePopulatedWorldmark() {
+            worldmark.waitFor()
+            page.waitForCondition { visitedCountries.matcher(worldmark.getAttribute("aria-label").orEmpty()).find() }
+            assertThat(worldmark).hasAttribute("aria-label", visitedCountries)
+        }
+        requirePopulatedWorldmark()
         page.setViewportSize(1440, 1000)
         page.getByText("Your travel in numbers").waitFor()
-        page.locator("#overview-worldmark").waitFor()
+        requirePopulatedWorldmark()
         val sightsAction = page.locator("#home-sights-browse-all")
         sightsAction.waitFor()
         val action = checkNotNull(sightsAction.boundingBox())
@@ -681,7 +675,6 @@ class OverviewWebE2ETest : WebE2ESupport() {
         assertTrue(action.height in 40.0..64.0 && action.x >= map.x &&
             action.x + action.width <= map.x + map.width && action.width >= map.width * 0.9,
             "Sights progress must stay in one compact row aligned with the desktop atlas")
-        val worldmark = page.locator("#overview-worldmark")
         val wideWidth = checkNotNull(worldmark.boundingBox()).width
         captureEvidence("atlas-header-wide-dark")
         page.setViewportSize(390, 844)
@@ -689,6 +682,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
             val box = worldmark.boundingBox()
             box != null && box.width < wideWidth - 1.0 && box.x >= 0.0 && box.x + box.width <= 390.0
         }
+        requirePopulatedWorldmark()
         captureEvidence("atlas-header-phone-dark")
         page.setViewportSize(1440, 1000)
         // The semantic node survives resizing. Wait for its wide layout rather than clicking stale mobile coordinates.
