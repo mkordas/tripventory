@@ -11,4 +11,35 @@ data class FlightDetailTimesDto(
     val revisedArrival: String? = null,
     val runwayDeparture: String? = null,
     val runwayArrival: String? = null,
+    val departure: FlightStationDto? = null,
+    val arrival: FlightStationDto? = null,
+    val aircraftModel: String? = null,
+    val registration: String? = null,
+    val modeS: String? = null,
+    val photo: FlightPhotoDto? = null,
+    val filedRoute: String? = null,
+    val delaysAvailable: Boolean = false,
+    val delays: List<FlightMedianDto> = emptyList(),
+)
+
+@Serializable
+data class FlightStationDto(
+    val iata: String,
+    val terminal: String? = null,
+    val gate: String? = null,
+    val checkIn: String? = null,
+    val belt: String? = null,
+)
+
+@Serializable
+data class FlightPhotoDto(val page: String, val author: String, val license: String)
+
+@Serializable
+data class FlightMedianDto(
+    val airport: String,
+    val departure: Boolean,
+    val minutes: Int,
+    val sample: Int,
+    val fromUtc: String,
+    val toUtc: String,
 )

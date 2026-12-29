@@ -10,7 +10,7 @@ import java.time.LocalDate
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 
-data class DetailLeg(val number: String, val date: LocalDate, val origin: String, val destination: String, val airportIds: Pair<UUID, UUID>)
+data class DetailLeg(val number: String, val date: LocalDate, val origin: String, val destination: String, val airportIds: Pair<UUID, UUID>, val delays: Boolean = false)
 
 fun interface FlightDetailTimesProvider {
     fun lookup(leg: DetailLeg): FlightDetailTimesDto?
@@ -23,14 +23,14 @@ class FlightDetailTimes(
 ) {
     private val cache = DetailTimesCache()
 
-    fun refresh(userId: UUID, flightId: UUID): FlightDetailTimesDto {
+    fun refresh(userId: UUID, flightId: UUID, delays: Boolean = false): FlightDetailTimesDto {
         // Check ownership on every open, even on a cache hit. No transaction spans the HTTP call.
         fun resolve(number: String, date: LocalDate, origin: String, destination: String): FlightDetailTimesDto {
             val provider = providers.singleOrNull() ?: return FlightDetailTimesDto()
             val normalized = number.filterNot(Char::isWhitespace)
             if (!designator.matches(normalized)) return FlightDetailTimesDto()
             val airports = flights.scheduledAirportIds(userId, flightId) ?: return FlightDetailTimesDto()
-            return cache.get(DetailLeg(normalized.uppercase(), date, origin, destination, airports), provider)
+            return cache.get(DetailLeg(normalized.uppercase(), date, origin, destination, airports, delays), provider)
         }
 
         val timed = flights.findByIdForUser(userId, flightId)

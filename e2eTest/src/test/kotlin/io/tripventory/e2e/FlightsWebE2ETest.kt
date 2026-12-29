@@ -104,7 +104,18 @@ class FlightsWebE2ETest : WebE2ESupport() {
             route.fulfill(Route.FulfillOptions().setStatus(200).setContentType("application/json").setBody(
                 """{"scheduledDeparture":"2020-05-01T08:15","scheduledArrival":"2020-05-01T09:55",
                     "revisedDeparture":"2020-05-01T08:20","revisedArrival":"2020-05-01T10:00",
+                    "departure":{"iata":"KRK","terminal":"1","gate":"A2","checkIn":"11–14"},
+                    "arrival":{"iata":"FRA","terminal":"2","belt":"7"},
+                    "aircraftModel":"Example 200","registration":"SYNTH","modeS":"A12F00",
+                    "filedRoute":"DCT EXAMP","delaysAvailable":true,
                     "runwayDeparture":"2020-05-01T08:27"}"""
+            ))
+        }
+        page.route("**/api/v1/flights/$id/detail-times?delays=true") { route ->
+            assertEquals("POST", route.request().method())
+            route.fulfill(Route.FulfillOptions().setStatus(200).setContentType("application/json").setBody(
+                """{"delaysAvailable":true,"delays":[{"airport":"EDDF","departure":false,"minutes":-4,"sample":27,
+                    "fromUtc":"2020-04-01","toUtc":"2020-05-01"}]}"""
             ))
         }
         openSeededFlight()
@@ -116,7 +127,17 @@ class FlightsWebE2ETest : WebE2ESupport() {
         assertThat(panel).containsText("2020-05-01 08:27 → —")
         page.locator("#airport-card-KRK").waitFor(Locator.WaitForOptions().setTimeout(100_000.0))
         assertThat(page.locator("#flight-zone-FRA")).containsText("09:40")
-        captureResponsiveEvidence("flight-provider-times-wide", "flight-provider-times-phone", panel, phoneBottomInset = 100.0)
+        assertThat(panel).containsText("11–14")
+        assertThat(panel).containsText("Baggage belt")
+        assertThat(panel).containsText("Example 200")
+        assertThat(panel).not().containsText("DCT EXAMP")
+        page.locator("#flight-filed-route").clickComposeInMainList()
+        assertThat(panel).containsText("DCT EXAMP")
+        page.locator("#flight-delay-history").clickComposeInMainList()
+        val result = page.locator("#flight-delay-result")
+        assertThat(result).containsText("-4 min")
+        assertThat(result).containsText("n = 27")
+        captureResponsiveEvidence("flight-provider-times-wide", "flight-provider-times-phone", result, phoneBottomInset = 100.0)
     }
 
     @Test

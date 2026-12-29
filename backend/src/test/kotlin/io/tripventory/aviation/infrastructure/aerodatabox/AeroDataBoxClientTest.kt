@@ -32,6 +32,19 @@ class AeroDataBoxClientTest {
     private val client = fakeAeroDataBoxClient(builder.build(), clock, metrics, quota = 3, circuitThreshold = 2)
 
     @Test
+    fun planReservesTwoUnitsAndLeavesOneForSearch() {
+        server.expect(requestTo("$base/plan")).andRespond(withNoContent())
+        server.expect(requestTo("$base/search")).andRespond(withNoContent())
+        client.get(AeroDataBoxClient.Operation.DETAIL_PLAN) { it.path("/plan").build() }
+        clock.advanceSeconds(1)
+        assertFailsWith<ServiceUnavailableException> {
+            client.get(AeroDataBoxClient.Operation.DETAIL_PLAN) { it.path("/plan").build() }
+        }
+        request("/search")
+        server.verify()
+    }
+
+    @Test
     fun `journey-only mode cannot spend quota on search or boards and denies unreserved tracking`() {
         var reservations = 0
         val safe = AeroDataBoxClient(builder.build(), AeroDataBoxProperties().apply {
