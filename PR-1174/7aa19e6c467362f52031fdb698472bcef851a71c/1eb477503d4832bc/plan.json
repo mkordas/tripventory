@@ -1,0 +1,26 @@
+{
+  "pr": 1174,
+  "head": "7aa19e6c467362f52031fdb698472bcef851a71c",
+  "revision": "7aa19e6c467362f52031fdb698472bcef851a71c",
+  "spec": "dark-only-overview-phone, dark-only-overview-wide, overview-empty-phone, overview-first-atlas-phone, overview-period-sheet-phone, overview-year-phone, overview-range-phone",
+  "views": [
+    "dark-only-overview-phone",
+    "dark-only-overview-wide",
+    "overview-empty-phone",
+    "overview-first-atlas-phone",
+    "overview-period-sheet-phone",
+    "overview-year-phone",
+    "overview-range-phone"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "dark-only-overview-wide": "desktop",
+    "dark-only-overview-phone": "mobile",
+    "overview-empty-phone": "mobile",
+    "overview-period-sheet-phone": "mobile",
+    "overview-year-phone": "mobile",
+    "overview-range-phone": "mobile",
+    "overview-first-atlas-phone": "mobile"
+  },
+  "key": "1eb477503d4832bc"
+}
