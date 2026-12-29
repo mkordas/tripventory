@@ -540,7 +540,7 @@ abstract class WebE2ESupport {
     /** Dismiss the actual first-atlas chooser, never injected preferences or hidden navigation. */
     protected fun dismissFirstAtlasForEmptyAccount() = dismissFirstAtlasIfShown(requireChooser = true)
 
-    protected fun dismissFirstAtlasIfShown(requireChooser: Boolean = false) {
+    protected fun dismissFirstAtlasIfShown(requireChooser: Boolean = false, requireWorldmark: Boolean = false) {
         data class Bounds(val x: Double, val y: Double, val width: Double, val height: Double)
         data class State(val skip: Bounds?, val pane: Bounds?, val dpr: Double, val ready: Boolean)
         fun sample(): State? {
@@ -580,18 +580,23 @@ abstract class WebE2ESupport {
                 if (right > left && bottom > top) pane = [left,top,right-left,bottom-top];
             }
             const overview = find('overview-stats');
-            const ready = overview.length === 1 && !!box(overview[0]) &&
+            const settled = find('overview-first-atlas-decision-settled');
+            const worldmark = find('overview-worldmark');
+            const worldmarkReady = worldmark.length === 1 && !!box(worldmark[0]) &&
+                worldmark[0].getAttribute('role') === 'button';
+            const ready = settled.length === 1 && overview.length === 1 && !!box(overview[0]) &&
                 !document.getElementById('tripventory-startup') &&
                 skip.length === 0 && find('first-atlas-entry').length === 0 &&
                 find('first-atlas-import').length === 0 && (location.hash === '#/overview' || location.hash === '');
-            return {skip: enabled ? box(skip[0]) : null, pane, dpr: devicePixelRatio, ready};
+            return {skip: enabled ? box(skip[0]) : null, pane, dpr: devicePixelRatio, ready, worldmarkReady};
         }
                 """.trimIndent(),
             ) as? Map<*, *> ?: return null
             fun bounds(key: String) = (result[key] as? List<*>)?.takeIf { it.size == 4 }
                 ?.map { (it as Number).toDouble() }?.let { Bounds(it[0], it[1], it[2], it[3]) }
             val dpr = (result["dpr"] as? Number)?.toDouble()?.takeIf { it.isFinite() && it > 0 } ?: return null
-            return State(bounds("skip"), bounds("pane"), dpr, result["ready"] == true)
+            return State(bounds("skip"), bounds("pane"), dpr,
+                result["ready"] == true && (!requireWorldmark || result["worldmarkReady"] == true))
         }
         fun same(a: Bounds?, b: Bounds) = a != null &&
             kotlin.math.abs(a.x - b.x) < 1 && kotlin.math.abs(a.y - b.y) < 1 &&

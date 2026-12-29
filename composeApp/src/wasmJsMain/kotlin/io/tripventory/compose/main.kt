@@ -6,6 +6,8 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.window.ComposeViewport
@@ -30,6 +32,10 @@ import kotlinx.coroutines.MainScope
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import org.w3c.dom.HTMLElement
+
+@OptIn(ExperimentalWasmJsInterop::class)
+@JsFun("() => parseFloat(getComputedStyle(document.documentElement).fontSize) / 16 || 1")
+private external fun preferredBrowserFontScale(): Double
 
 @OptIn(ExperimentalWasmJsInterop::class)
 @JsFun("(name) => performance.mark(name)")
@@ -117,11 +123,15 @@ fun main() {
                         propagateMinConstraints = true,
                     ) {
                         CompositionLocalProvider(
+                            LocalDensity provides Density(
+                                LocalDensity.current.density,
+                                maxOf(LocalDensity.current.fontScale, preferredBrowserFontScale().toFloat()),
+                            ),
                             LocalExploreWebSearchEditor provides BrowserExploreSearchEditor,
                             LocalOfflineTrophies provides offlineTrophies,
                             LocalSyntheticEarthFixture provides earthEvidence,
                         ) {
-                            App(googleAuthProvider = platformGoogleAuthProvider())
+                            App(googleAuthProvider = remember { platformGoogleAuthProvider() })
                         }
                     }
                     LaunchedEffect(drawn) {

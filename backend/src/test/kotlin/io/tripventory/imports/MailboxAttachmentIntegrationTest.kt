@@ -129,11 +129,23 @@ class MailboxAttachmentIntegrationTest {
         nextDay("COPY")
         assertEquals(SyncResult.COMPLETE, runSync())
         assertEquals(2, reviews().count { it.suggestion.link == ReviewLink.POSSIBLE_MATCH })
-        val raw = jdbc.queryForObject(
-            """SELECT string_agg(encode(suggestion,'escape') || encode(message_digest,'escape') || outcome, '')
-               FROM mailbox_receipt WHERE connection_id = ?""", String::class.java, owner.connection
-        ).orEmpty()
-        for (marker in listOf("ABC123", "LEG1", "AB123", "booking.ics", "SYNTH-MAIL", "VCALENDAR")) assertFalse(raw.contains(marker))
+        // A DOCUMENT_LEG outcome followed by a byte '1' in the next receipt would
+        // form LEG1 only in a concatenated string. Inspect every stored field, even
+        // when there is no suggestion, with a one-to-one byte mapping for ASCII.
+        val receipts = jdbc.query(
+            "SELECT suggestion, message_digest, outcome FROM mailbox_receipt WHERE connection_id = ?",
+            { rs, _ ->
+                listOfNotNull(
+                    rs.getBytes("suggestion")?.toString(Charsets.ISO_8859_1),
+                    rs.getBytes("message_digest")?.toString(Charsets.ISO_8859_1),
+                    rs.getString("outcome"),
+                )
+            }, owner.connection
+        )
+        assertTrue(receipts.isNotEmpty())
+        for (marker in listOf("ABC123", "LEG1", "AB123", "AB124", "booking.ics", "SYNTH-MAIL", "VCALENDAR")) {
+            assertFalse(receipts.any { fields -> fields.any { marker in it } }, "Unexpected plaintext marker: $marker")
+        }
         assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM activity WHERE user_id = ?", Int::class.java, user))
         assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM import_staging_proposal WHERE user_id = ?", Int::class.java, user))
     }

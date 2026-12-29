@@ -137,7 +137,9 @@ class OverviewWebE2ETest : WebE2ESupport() {
             } else route.resume()
         }
         page.navigate("$webBaseUrl/#/overview")
-        dismissFirstAtlasIfShown()
+        // This account has no seeded history. Require the actual chooser interaction,
+        // not a transient pre-dashboard Overview while its first-run decision is loading.
+        dismissFirstAtlasIfShown(requireChooser = true)
         val list = page.locator("#main-scroll-list")
         val retry = page.locator("#unvisited-history-retry")
         page.waitForCondition {
