@@ -90,10 +90,22 @@ class HistoricalFlightsWebE2ETest : WebE2ESupport() {
         page.mouse().wheel(0.0, -frame.height * 12)
         // Compose may retain a lazy-list semantics node after its pixels have scrolled
         // out of the viewport. Prove actual departure from the visible list, not disposal.
+        val shelfGeometry = failure.or(page.locator("#main-scroll-list"))
         page.waitForCondition {
-            val viewport = page.locator("#main-scroll-list").boundingBox() ?: return@waitForCondition false
-            val error = if (failure.count() == 0) null else failure.boundingBox()
-            error == null || error.y >= viewport.y + viewport.height || error.y + error.height <= viewport.y
+            // A lazy node can detach between count() and boundingBox(); sample the
+            // actual scroll pane and optional error in one non-waiting browser read.
+            shelfGeometry.evaluateAll("""
+                nodes => new Promise(resolve => requestAnimationFrame(() => {
+                    const lists = nodes.filter(n => n.id === 'main-scroll-list' && n.isConnected);
+                    const errors = nodes.filter(n => n.id === 'lost-to-time-error' && n.isConnected);
+                    if (lists.length !== 1 || errors.length > 1) return resolve(false);
+                    const viewport = lists[0].getBoundingClientRect();
+                    if (viewport.height <= 0) return resolve(false);
+                    if (errors.length === 0) return resolve(true);
+                    const error = errors[0].getBoundingClientRect();
+                    resolve(error.bottom <= viewport.top || error.top >= viewport.bottom);
+                }))
+            """.trimIndent()) == true
         }
         assertEquals(1, requests, "Scrolling the shelf out of view must not retry")
         scrollToExplorer()
