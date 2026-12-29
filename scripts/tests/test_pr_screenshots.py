@@ -435,6 +435,35 @@ class ScreenshotSelectionTest(unittest.TestCase):
                 self.assertIsNone(screens.ready_merge("owner/repo", 42, head, dict(snapshot, mergeable=mergeable)))
             api.assert_not_called()
 
+    def test_large_plans_keep_all_head_views_and_skip_both_merge_probes(self):
+        head = "a" * 40
+        data = {"body": "Screenshots: gallery"}
+        candidate = {"revision": "b" * 40, "base": "c" * 40, "run": 1, "attempt": 1, "job": 2,
+                     "artifacts": {name: i for i, name in enumerate(sorted(screens.BUNDLE_ARTIFACTS), 1)}}
+        for count in (60, 61, 77):
+            views = [(f"view-{i}", "mobile" if i % 2 else "desktop") for i in range(count)]
+            with self.subTest(count=count), tempfile.TemporaryDirectory() as tmp, \
+                 patch.object(screens, "pr_snapshot", return_value=data), \
+                 patch.object(screens, "registry_at", return_value={"gallery": views}), \
+                 patch.object(screens, "ready_merge", return_value=candidate) as probe:
+                plan = screens.head_plan("owner/repo", 42, head)
+                self.assertEqual(plan["views"], [name for name, _ in views])
+                self.assertEqual(plan["viewports"], dict(views))
+                self.assertEqual(screens.selected_source(plan, "head"), {"revision": head})
+                self.assertEqual(plan.get("merge"), candidate if count == 60 else None)
+                # Recreate admission without a bundle, then offer one at render time.
+                probe.return_value = None
+                original = screens.head_plan("owner/repo", 42, head)
+                directory = pathlib.Path(tmp)
+                raw = json.dumps(original).encode()
+                (directory / "plan.json").write_bytes(raw)
+                probe.return_value = candidate
+                out = directory / "late"
+                late = screens.late_merge_plan("owner/repo", 42, head, directory, hashlib.sha256(raw).hexdigest(), out)
+                self.assertEqual(late, candidate if count == 60 else None)
+                self.assertEqual(out.exists(), count == 60)
+                self.assertEqual(probe.call_count, 3 if count == 60 else 0)
+
     def test_auto_plan_uses_pinned_diff_despite_base_advancing(self):
         head, base = "a" * 40, "b" * 40
         data = {"state": "open", "head": {"sha": head, "ref": "feature", "repo": {"full_name": "owner/repo"}},
