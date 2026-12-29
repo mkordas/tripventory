@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:1169": {
+      "owner": "dot-c1408-offline-and-collection",
+      "expectedHead": "5c21d71a4e24fa818dc2e211f2bd606e50305adf",
+      "baseHead": "71d9f58690063281e9789551f86e53466dd2e426",
+      "leaseUntil": "2026-12-29T13:16:06.148Z"
+    }
+  }
 }
