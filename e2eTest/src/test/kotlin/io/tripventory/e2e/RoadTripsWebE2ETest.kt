@@ -709,6 +709,7 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     @Tag("mobile")
+    @Tag("mobile-pinch")
     fun `a recorded antimeridian route keeps its endpoints while zooming`() = withFailureArtifact {
         val client = java.net.http.HttpClient.newHttpClient()
         fun post(path: String, data: String, expected: Int): String {
@@ -766,10 +767,9 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
         val zoomedOut = requireNotNull(horizontalEndpointDistance())
         fun browserScale() = (page.evaluate("() => window.visualViewport?.scale ?? 1") as Number).toDouble()
         val pageScale = browserScale()
-        fun pinch(start: Double, end: Double) {
-            val frame = requireNotNull(map.boundingBox())
-            val cx = frame.x + frame.width / 2.0
-            val cy = frame.y + frame.height / 2.0
+        assertTrue((page.evaluate("() => navigator.maxTouchPoints") as Number).toInt() > 0,
+            "This regression needs actual browser mobile touch emulation")
+        fun pinch(cx: Double, cy: Double, start: Double, end: Double) {
             val touch = context.newCDPSession(page)
             fun send(type: String, radius: Double?) = touch.send("Input.dispatchTouchEvent", com.google.gson.JsonObject().apply {
                 addProperty("type", type)
@@ -791,11 +791,15 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
                 } finally { send("touchEnd", null) }
             } finally { touch.detach() }
         }
-        pinch(36.0, 60.0)
+        fun pinchMap(start: Double, end: Double) {
+            val frame = requireNotNull(map.boundingBox())
+            pinch(frame.x + frame.width / 2.0, frame.y + frame.height / 2.0, start, end)
+        }
+        pinchMap(36.0, 60.0)
         page.waitForCondition { (horizontalEndpointDistance() ?: 0.0) > zoomedOut * 1.25 }
         assertTrue(kotlin.math.abs(browserScale() - pageScale) < 0.01, "Map pinch must not scale the browser viewport")
         captureEvidence("road-trip-pinch-phone", stable = true)
-        pinch(60.0, 36.0)
+        pinchMap(60.0, 36.0)
         page.waitForCondition { horizontalEndpointDistance()?.let { it in zoomedOut * 0.8..zoomedOut * 1.2 } == true }
         assertTrue(kotlin.math.abs(browserScale() - pageScale) < 0.01, "Reverse pinch must keep the browser viewport unchanged")
         page.locator("#next-trip-road").clickComposeInMainList(browserBottomInset = 112.0)
@@ -848,6 +852,19 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(area).hasCount(0)
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#road-trip-detail-title"))
             .hasText("Antimeridian GPS fixture")
+
+        // Positive control in the same mobile browser after leaving the map: a
+        // no-op browser zoom configuration must not make the map assertion pass.
+        page.navigate("$webBaseUrl/#/trips")
+        assertThat(page.locator("#road-trip-list-heading")).isVisible()
+        assertThat(map).hasCount(0)
+        val list = requireNotNull(page.locator("#main-scroll-list").boundingBox())
+        val outsideScale = browserScale()
+        val cx = list.x + list.width / 2.0
+        val cy = list.y + list.height / 2.0
+        assertTrue(list.width > 220.0, "The control gesture must fit entirely inside Trips")
+        pinch(cx, cy, 36.0, 105.0)
+        page.waitForCondition { browserScale() > outsideScale * 1.10 }
     }
 
 }
