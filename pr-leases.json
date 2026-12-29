@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:1065": {
+      "owner": "dot-f1853-flights-integration",
+      "expectedHead": "6a79922d84092b1596121d1dfffd44c9fccdb3ba",
+      "baseHead": "5c5453abd011239bc98ca2f5cbbee53838e0539a",
+      "leaseUntil": "2026-12-29T18:00:12.366Z"
+    }
+  }
 }
