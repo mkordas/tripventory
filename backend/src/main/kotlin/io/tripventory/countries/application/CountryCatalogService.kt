@@ -262,33 +262,58 @@ class CountryCatalogService(
     }
 
     /**
-     * For every country that counts for the user (same categories, replacements, Western Sahara rule, transit limit and flight-stay
-     * logic as [progress]), the earliest source that reached it. Returns the countries whose earliest source is a road trip, keyed by
-     * that trip: "the first time you were in this country was on this trip". A visit or flight on the same day wins a tie, so a trip
-     * never claims a country the user had already reached; a by-hand country mark without a date counts as "been there before" and
-     * wins over any trip; any other undated source ranks after every dated one; among trips the one created first wins. Transit stops and GPS recordings never count.
+     * Countries whose first recorded visit is this road trip (`TV-1139`). Uses the shared [TravelAnalytics] New rule
+     * over the same country facts as Overview: qualifying arrival/visit spans, a joint earliest interval when coarse
+     * records overlap, and no veto from undated evidence alone. Wholly undated trips cannot earn a dated star.
+     * The label is a first recorded visit, not proof of first-ever real-world travel.
      */
-    @Transactional(readOnly = true)
-    fun firstTimeCountriesByTrip(userId: UUID, acceptLanguage: String?): Map<UUID, List<FirstTimeCountry>> {
-        val language = LanguagePreferences.fromAcceptLanguage(acceptLanguage)
-        val includedCodes = includedCodesFor(userId)
-        if (includedCodes.isEmpty()) return emptyMap()
-        val winners = repository.findFirstTimeWinners(userId, includedCodes, loadCountingOptions(userId), language)
-        return winners.filter { it.tripId != null }.groupBy({ it.tripId!! }, { it.country })
-    }
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
+    fun firstTimeCountriesByTrip(userId: UUID, acceptLanguage: String?): Map<UUID, List<FirstTimeCountry>> =
+        firstRecordedVisitStars(userId, acceptLanguage).byTrip
 
     /**
-     * The same earliest-source rule as [firstTimeCountriesByTrip], keyed by the flight whose stay landing was that earliest source:
-     * "your first time in this country was on this flight" (`★` on the flight, matching a trip's `★`).
+     * The same first-recorded-visit rule as [firstTimeCountriesByTrip], keyed by the flight whose stay landing
+     * sits in the country's joint earliest interval (`★` on the flight, matching a trip's `★`).
      */
-    @Transactional(readOnly = true)
-    fun firstTimeCountriesByFlight(userId: UUID, acceptLanguage: String?): Map<UUID, List<FirstTimeCountry>> {
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
+    fun firstTimeCountriesByFlight(userId: UUID, acceptLanguage: String?): Map<UUID, List<FirstTimeCountry>> =
+        firstRecordedVisitStars(userId, acceptLanguage).byFlight
+
+    private fun firstRecordedVisitStars(userId: UUID, acceptLanguage: String?): FirstRecordedVisitStarsResult {
         val language = LanguagePreferences.fromAcceptLanguage(acceptLanguage)
-        val includedCodes = includedCodesFor(userId)
-        if (includedCodes.isEmpty()) return emptyMap()
-        val winners = repository.findFirstTimeWinners(userId, includedCodes, loadCountingOptions(userId), language)
-        return winners.filter { it.flightId != null }.groupBy({ it.flightId!! }, { it.country })
+        val includedCodes = includedCodesFor(userId).toSet()
+        if (includedCodes.isEmpty()) return FirstRecordedVisitStarsResult(emptyMap(), emptyMap())
+        val options = loadCountingOptions(userId)
+        val landings = repository.findFlightLandings(userId, options.transitThresholdMinutes, includeIata = false)
+        val evidence = countryEvidence.read(userId, options, landings)
+        val counting = repository.findCountryCatalogueMetadata(userId, options, language)
+            .filter { it.counts(includedCodes) }
+            .associateBy { it.geoEntityId.toString() }
+        val stars = FirstRecordedVisitStars.byCountry(evidence.filter { it.entityId in counting })
+        if (stars.isEmpty()) return FirstRecordedVisitStarsResult(emptyMap(), emptyMap())
+        val tripByStop = repository.findTripIdsByStopId(userId)
+        val byTrip = mutableMapOf<UUID, MutableList<FirstTimeCountry>>()
+        val byFlight = mutableMapOf<UUID, MutableList<FirstTimeCountry>>()
+        stars.forEach { (countryId, countryStars) ->
+            val country = counting.getValue(countryId)
+            val mark = FirstTimeCountry(country.isoAlpha2, country.name)
+            countryStars.stopIds.mapNotNull(tripByStop::get).distinct().forEach { tripId ->
+                byTrip.getOrPut(tripId) { mutableListOf() }.add(mark)
+            }
+            countryStars.flightIds.forEach { flightId ->
+                byFlight.getOrPut(UUID.fromString(flightId)) { mutableListOf() }.add(mark)
+            }
+        }
+        return FirstRecordedVisitStarsResult(
+            byTrip.mapValues { (_, countries) -> countries.distinctBy { it.isoAlpha2 to it.name } },
+            byFlight.mapValues { (_, countries) -> countries.distinctBy { it.isoAlpha2 to it.name } },
+        )
     }
+
+    private data class FirstRecordedVisitStarsResult(
+        val byTrip: Map<UUID, List<FirstTimeCountry>>,
+        val byFlight: Map<UUID, List<FirstTimeCountry>>,
+    )
 
     @Transactional
     fun updateIncludedCategories(

@@ -21,6 +21,7 @@ import kotlin.time.TimeSource
 /** Validates the shipped manifest and its seven locale files against the engine; the working directory is the `shared` module. */
 class MarginaliaCatalogueTest {
     private val catalogueDir = File("../backend/src/main/resources/catalogue").canonicalFile
+    private val templateDir = File("../composeApp/src/commonMain/composeResources/files/catalogue/marginalia-i18n").canonicalFile
     private val today = LocalDate(2026, 12, 12)
     private val fx = JourneyFactsFixture
 
@@ -28,7 +29,7 @@ class MarginaliaCatalogueTest {
         .jsonObject.getValue("facts").jsonArray.map { it.jsonObject }
     private val manifestFacts = allFacts.filter { it.getValue("ticket").jsonPrimitive.content == "TV-383" }
 
-    private fun templates(locale: String) = Utf8Properties.parseStrict(File(catalogueDir, "marginalia-i18n/$locale.properties").readText())
+    private fun templates(locale: String) = Utf8Properties.parseStrict(File(templateDir, "$locale.properties").readText())
 
     @Test fun engineSpecMatchesTheTv383ManifestEntriesInOrder() {
         val fromManifest = manifestFacts.map { it.getValue("id").jsonPrimitive.content to MarginGroup.valueOf(it.getValue("group").jsonPrimitive.content) }
@@ -169,7 +170,8 @@ class MarginaliaCatalogueTest {
         val fact = MarginFact("EARTH_LAPS", MarginGroup.DISTANCE, mapOf("km" to MarginValue.Distance(12_345.6), "laps" to MarginValue.Number(0.3, 1)), emptyList())
         assertEquals("You have flown 12,346 km: 0.3 times around the Earth.", MarginaliaFormatter.render(fact, templates("en"), "en"))
         assertEquals("You have flown 7,671 mi: 0.3 times around the Earth.", MarginaliaFormatter.render(fact, templates("en"), "en", DistanceUnit.MILES))
-        assertEquals("Sie sind 12.346 km geflogen: 0,3-mal um die Erde.", MarginaliaFormatter.render(fact, templates("de"), "de"))
+        assertEquals("Du bist 12.346 km geflogen: 0,3-mal um die Erde.", MarginaliaFormatter.render(fact, templates("de"), "de"))
+        assertEquals("Du bist 7.671 mi geflogen: 0,3-mal um die Erde.", MarginaliaFormatter.render(fact, templates("de"), "de", DistanceUnit.MILES))
     }
 
     @Test fun tenThousandFlightsComputeUnderBudget() {

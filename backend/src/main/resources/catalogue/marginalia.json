@@ -37,8 +37,8 @@
     {
       "id": "TIME_ALOFT",
       "group": "TIME",
-      "en": "Your recorded flight durations add up to {days} days and {hours} hours, including ground time where applicable.",
-      "pl": "Łączny odnotowany czas lotów (w tym czas na ziemi, jeśli uwzględniony): {days} dni i {hours} godz.",
+      "en": "Your recorded flight durations add up to {days} d {hours} h, including ground time where applicable.",
+      "pl": "Łączny odnotowany czas lotów (w tym czas na ziemi, jeśli uwzględniony): {days} d {hours} godz.",
       "metric": "sum actual block time of timed flights; evidence line names the timed share",
       "showWhen": "hours >= 24",
       "ticket": "TV-383"

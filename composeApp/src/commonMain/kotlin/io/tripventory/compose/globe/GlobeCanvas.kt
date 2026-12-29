@@ -58,11 +58,15 @@ import io.tripventory.compose.map.CountryLabelRegion
 import io.tripventory.compose.map.WorldMapData
 import io.tripventory.compose.map.countryLabelRegions
 import io.tripventory.compose.map.loadFlightRouteBasemap
+import io.tripventory.compose.resources.Res
+import io.tripventory.compose.resources.atlas_flags
+import androidx.compose.ui.text.font.FontFamily
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
 import kotlin.math.abs
+import org.jetbrains.compose.resources.Font
 
 /** Bundled outlines prepared for the sphere once per process: they never change while the app runs. */
 internal object GlobeGeography {
@@ -111,7 +115,9 @@ internal fun GlobeCanvas(
     onUserMove: () -> Unit = {},
 ) {
     val foreground = rememberMotionAppLifecycle()
-    val palette = remember { globePalette() }
+    val palette = style.palette
+    // Only pictures of places need the flag glyphs, and only when flags are asked for.
+    val flags = if (scene.markers.any { it.flag != null }) FontFamily(Font(Res.font.atlas_flags)) else null
     val text = rememberTextMeasurer()
     var rings by remember { mutableStateOf(GlobeGeography.rings) }
     LaunchedEffect(Unit) { if (rings == null) rings = GlobeGeography.ensureLoaded() }
@@ -286,7 +292,7 @@ internal fun GlobeCanvas(
         val shown = camera.aircraft.takeIf { scene.aircraft != null }
         val frame = if (shown == scene.aircraft) scene else scene.copy(aircraft = shown)
         with(renderer) {
-            draw(viewport.view(camera.pose), frame, palette, if (camera.isMoving || camera.isInteracting) pace.detail else GlobeDetail.FINE, text, viewport.safe, style, imagery)
+            draw(viewport.view(camera.pose), frame, palette, if (camera.isMoving || camera.isInteracting) pace.detail else GlobeDetail.FINE, text, viewport.safe, style, imagery, flags = flags)
         }
         if (focused) drawRect(palette.brand.copy(alpha = 0.75f), style = Stroke(1.dp.toPx()))
     }

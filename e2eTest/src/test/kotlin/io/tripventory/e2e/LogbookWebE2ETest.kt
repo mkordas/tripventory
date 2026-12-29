@@ -1,6 +1,8 @@
 package io.tripventory.e2e
 
+import com.google.gson.JsonParser
 import com.microsoft.playwright.Locator
+import com.microsoft.playwright.Page
 import com.microsoft.playwright.options.WaitForSelectorState
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
 import com.microsoft.playwright.Route
@@ -14,6 +16,182 @@ import java.time.ZoneId
 import java.util.regex.Pattern
 
 class LogbookWebE2ETest : WebE2ESupport() {
+    @Test
+    @Tag("smoke")
+    fun `private list entries can be edited and explicitly erased`() = withFailureArtifact {
+        val path = "/api/v1/account/memories"
+        fun request(method: String, button: String) {
+            val response = page.waitForResponse({ response ->
+                response.request().method() == method && response.url().contains(path)
+            }) { page.locator("#$button").clickComposeInMainList() }
+            assertEquals(if (method == "DELETE") 204 else 200, response.status())
+        }
+        page.navigate("$webBaseUrl/#/trips?view=logbook")
+        request("GET", "memory-toggle")
+        val note = page.locator("#memory-text")
+        page.locator("#memory-new").clickComposeInMainList()
+        page.fillCompose("Private note", "Sunrise by the river", "memory-note", inMainList = true)
+        page.fillCompose("List name (optional)", "Quiet mornings", "memory-list", inMainList = true)
+        val wrap = page.locator("#logbook-wrap-toggle")
+        assertThat(wrap).isDisabled()
+        assertThat(page.locator("#memory-toggle")).isDisabled()
+        assertThat(page.locator("#logbook-wrap-range")).hasCount(0)
+        captureResponsiveEvidence("logbook-memory-wide", "logbook-memory-phone", page.locator("#memory-toggle"))
+        request("PUT", "memory-save")
+        assertThat(note).hasText("Sunrise by the river")
+        assertThat(wrap).isEnabled()
+        wrap.clickComposeInMainList()
+        val range = page.locator("#logbook-wrap-range")
+        assertThat(range).isVisible()
+        assertThat(range).not().containsText("Sunrise by the river")
+        assertThat(range).not().containsText("Quiet mornings")
+        assertThat(note).hasCount(0)
+        wrap.clickComposeInMainList()
+        request("GET", "memory-toggle")
+        page.locator("#memory-edit").clickComposeInMainList()
+        page.fillCompose("Private note", "Sunrise by the lake", "memory-note", inMainList = true)
+        request("PUT", "memory-save")
+        assertThat(note).hasText("Sunrise by the lake")
+        page.locator("#memory-delete").clickComposeInMainList()
+        assertThat(note).hasCount(1)
+        request("DELETE", "memory-confirm")
+        assertThat(page.locator("#memory-new")).isVisible()
+        assertThat(note).hasCount(0)
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `a future capsule uses the browser time zone and stays sealed on the server`() = withFailureArtifact {
+        val path = "/api/v1/account/memories"
+        page.navigate("$webBaseUrl/#/trips?view=logbook")
+        val zone = page.evaluate("Intl.DateTimeFormat().resolvedOptions().timeZone") as String
+        val day = LocalDate.now(ZoneId.of(zone)).plusDays(2)
+        page.waitForResponse({ it.request().method() == "GET" && it.url().endsWith(path) }) {
+            page.locator("#memory-toggle").clickComposeInMainList()
+        }
+        page.locator("#memory-new").clickComposeInMainList()
+        page.fillCompose("Private note", "Sealed synthetic note", "memory-note", inMainList = true)
+        val hint = page.getByText("Choose a future day. The note opens at the start of that day in the ${zone.replace('_', ' ')} time zone. No notification will be sent.")
+        hint.scrollComposeInMainList()
+        assertThat(hint).isVisible()
+        page.selectDate("memory-unlock", day.toString(), openFromMainList = true)
+        // The inline calendar collapses after selecting the day. The Save button
+        // moves by the height of that grid; do not click its old physical position.
+        val hidden = Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN)
+        page.locator("#memory-unlock-day-${day.dayOfMonth}").waitFor(hidden)
+        page.locator("#memory-unlock-step-year").waitFor(hidden)
+        val selectedDay = day.format(java.time.format.DateTimeFormatter.ofPattern("MMMM d, uuuu", java.util.Locale.ENGLISH))
+        assertThat(page.locator("#memory-unlock")).containsText(selectedDay)
+        val response = page.waitForResponse({ it.request().method() == "PUT" && it.url().contains("$path/") }) {
+            page.locator("#memory-save").clickComposeInMainList(minimumStableMillis = 350L)
+        }
+        assertEquals(200, response.status())
+        val sent = JsonParser.parseString(response.request().postData()).asJsonObject
+        assertEquals(zone, sent.get("unlockZone").asString)
+        assertEquals(day.toString(), sent.get("unlockOn").asString)
+        val saved = JsonParser.parseString(response.text()).asJsonObject
+        assertTrue(saved.get("locked").asBoolean)
+        assertEquals(zone, saved.get("unlockZone").asString)
+        assertEquals(day.toString(), saved.get("unlockOn").asString)
+        assertEquals(day.atStartOfDay(ZoneId.of(zone)).toInstant(), java.time.Instant.parse(saved.get("unlockAt").asString))
+        assertTrue(!saved.has("content") || saved.get("content").isJsonNull, "Sealed response must not expose its text")
+        val id = saved.get("id").asString
+        assertThat(page.locator("#memory-note")).hasCount(0)
+        assertThat(page.locator("#memory-text")).hasCount(0)
+        val reread = page.waitForResponse({ it.request().method() == "GET" && it.url().endsWith(path) }) {
+            page.locator("#memory-refresh").clickComposeInMainList()
+        }
+        assertEquals(200, reread.status())
+        val current = JsonParser.parseString(reread.text()).asJsonObject.getAsJsonArray("entries")
+            .map { it.asJsonObject }.single { it.get("id").asString == id }
+        assertTrue(current.get("locked").asBoolean)
+        assertEquals(zone, current.get("unlockZone").asString)
+        assertTrue(!current.has("content") || current.get("content").isJsonNull)
+        assertThat(page.locator("#memory-text")).hasCount(0)
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `failed save requires a fresh read and retains the same draft without duplicate writes`() = withFailureArtifact {
+        val path = Pattern.compile(".*/api/v1/account/memories/[^/?]+$")
+        val attempts = mutableListOf<Pair<String, String>>()
+        var realWrites = 0
+        val expectedErrors = mutableListOf<String>()
+        val observedErrors = mutableListOf<String>()
+        val expectedMessages = setOf(
+            "Failed to load resource: the server responded with a status of 503 (Service Unavailable)",
+            "Failed to load resource: the server responded with a status of 503 ()"
+        )
+        page.onConsoleMessage { message ->
+            val url = expectedErrors.firstOrNull {
+                it !in observedErrors || expectedErrors.count { expected -> expected == it } > observedErrors.count { observed -> observed == it }
+            }
+            if (url != null && message.type() == "error" && message.text() in expectedMessages &&
+                (message.location() == url || message.location().startsWith("$url:")) &&
+                consoleErrors.lastOrNull() == message.text()) {
+                consoleErrors.removeAt(consoleErrors.lastIndex)
+                observedErrors += url
+            }
+        }
+        page.route(path) { route ->
+            if (route.request().method() != "PUT") route.resume()
+            else {
+                val url = route.request().url()
+                attempts += url to checkNotNull(route.request().postData())
+                if (attempts.size == 2) {
+                    // The actual backend commits; the browser receives a failed response.
+                    val response = route.fetch()
+                    assertEquals(200, response.status())
+                    realWrites++
+                }
+                expectedErrors += url
+                route.fulfill(Route.FulfillOptions().setStatus(503).setContentType("application/problem+json")
+                    .setBody("""{"status":503,"detail":"Temporary failure"}"""))
+            }
+        }
+        page.navigate("$webBaseUrl/#/trips?view=logbook")
+        page.locator("#memory-toggle").clickComposeInMainList()
+        page.locator("#memory-new").clickComposeInMainList()
+        page.fillCompose("Private note", "Recovered private draft", "memory-note", inMainList = true)
+        val save = page.locator("#memory-save")
+        // Deliver the actual browser connectivity event while keeping transport
+        // reachable: a wrongly sent PUT would be counted by the interceptor.
+        page.evaluate("window.dispatchEvent(new Event('offline'))")
+        try {
+            assertThat(page.locator("#offline-mode")).isVisible()
+            save.clickComposeInMainList()
+            assertThat(page.locator("#memory-note")).isVisible()
+            assertThat(save).isEnabled()
+            assertEquals(0, attempts.size)
+        } finally {
+            page.evaluate("window.dispatchEvent(new Event('online'))")
+        }
+        save.clickComposeInMainList()
+        val retry = page.locator("#memory-refresh")
+        assertThat(retry).hasText("Try again")
+        assertThat(page.locator("#memory-note")).hasCount(0)
+        assertEquals(1, attempts.size)
+        assertEquals(0, realWrites)
+        assertThat(page.locator("#logbook-wrap-toggle")).isDisabled()
+        assertThat(page.locator("#memory-toggle")).isDisabled()
+        retry.clickComposeInMainList()
+        assertThat(save).isEnabled()
+        assertEquals(1, attempts.size)
+        // Do not refill the editor: its retained draft must produce the exact same request.
+        save.clickComposeInMainList()
+        assertThat(retry).hasText("Try again")
+        assertEquals(2, attempts.size)
+        assertEquals(attempts[0], attempts[1])
+        assertEquals(1, realWrites)
+        retry.clickComposeInMainList()
+        assertThat(page.locator("#memory-text")).hasText("Recovered private draft")
+        assertThat(page.locator("#memory-note")).hasCount(0)
+        assertEquals(2, attempts.size)
+        page.waitForCondition { observedErrors.size >= 2 }
+        assertEquals(expectedErrors.sorted(), observedErrors.sorted())
+        expectedErrors.forEach { url -> assertTrue(serverErrorResponses.remove("503 PUT $url")) }
+    }
+
     private fun seedHistory() {
         val today = LocalDate.now(ZoneId.of("Europe/Warsaw"))
         val anniversary = today.minusYears(4)
@@ -50,8 +228,13 @@ class LogbookWebE2ETest : WebE2ESupport() {
         captureEvidence("logbook-selection-pl-phone", stable = true)
         create.tapComposeInMainList()
         assertThat(page.locator("#wrapped-counter")).isVisible()
+        // The collector preview is present before its complete-history projection settles.
+        // Keep the exact Polish screenshot tied to the settled state, not a loading banner.
+        assertThat(page.getByText("Wczytywanie pełnej historii…", Page.GetByTextOptions().setExact(true))).hasCount(0)
+        assertThat(page.getByText("Karty atlasu wymagają pełnej historii wizyt i marzeń.", Page.GetByTextOptions().setExact(true))).hasCount(0)
+        assertThat(page.locator("#wrapped-atlas-retry")).hasCount(0)
         page.locator("#wrapped-preview").scrollComposeIntoView(bottomInset = 90.0)
-        captureEvidence("logbook-journey-phone")
+        captureEvidence("logbook-journey-phone", stable = true)
     }
 
     @Test

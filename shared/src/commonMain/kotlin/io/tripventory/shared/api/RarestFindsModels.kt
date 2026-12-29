@@ -35,3 +35,7 @@ data class RarestFindDto(
 /** Owner-only, all-time, at most three rows; no global popularity or fabricated personal counts. */
 @Serializable
 data class RarestFindsDto(val items: List<RarestFindDto>)
+
+/** Exact language-tagged local copy; the serialized fields match the existing offline shelf. */
+@Serializable
+data class RarestFindsCacheDto(val language: String, val fetchedAt: String, val result: RarestFindsDto)
