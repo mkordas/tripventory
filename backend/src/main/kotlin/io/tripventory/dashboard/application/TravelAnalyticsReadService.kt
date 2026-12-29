@@ -33,7 +33,9 @@ class TravelAnalyticsReadService(private val loader: TravelAnalyticsFactsLoader,
         cursor: String?, limit: Int, language: String?,
     ): TravelAnalyticsItemsDto {
         require(limit in 1..100) { "limit must be between 1 and 100" }
-        val snapshot = loader.loadSnapshot(userId)
+        // Through needs the earliest record of any kind to compute its lower bound.
+        val countriesOnly = kind == AnalyticsItemKind.COUNTRY && period !is AnalyticsPeriod.Through
+        val snapshot = loader.loadSnapshot(userId, countriesOnly)
         val rows = TravelAnalytics.items(snapshot.facts, period, kind, status)
         val scope = analyticsCursorScope(userId, period, kind, status, snapshot.preferencesVersion)
         val start = analyticsPageStart(rows, cursor, scope)

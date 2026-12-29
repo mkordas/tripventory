@@ -90,14 +90,21 @@ class SightScoreRepositoryPublicationTest {
         val jasna = requireNotNull(ApprovedSightScoreSeeds.entries.single {
             it.subjectId == "curated:jasna-chopok"
         }.binding).expectedId
+        val bernina = requireNotNull(ApprovedSightScoreSeeds.entries.single {
+            it.subjectId == "curated:bernina-railway"
+        }.binding).expectedId
         val reviews = jdbc.query(
             "SELECT geo_entity_id, review_reference FROM current_sight_score",
             { rs, _ -> rs.getObject(1, java.util.UUID::class.java) to rs.getString(2) },
         )
         assertTrue(reviews.any { it.first == jasna })
+        assertTrue(reviews.any { it.first == bernina })
         reviews.forEach { (id, reference) ->
-            val expected = if (id == jasna) "Jasná – Chopok rating guide v0.4 re-score"
-                else "TV-1034 rating guide v0.4 re-score"
+            val expected = when (id) {
+                jasna -> "Jasná – Chopok rating guide v0.4 re-score"
+                bernina -> "Bernina Railway rating guide v0.4 review"
+                else -> "TV-1034 rating guide v0.4 re-score"
+            }
             assertEquals(expected, reference, id.toString())
         }
         val entityIds = jdbc.queryForList(

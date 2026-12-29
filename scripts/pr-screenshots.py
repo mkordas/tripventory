@@ -28,6 +28,9 @@ VIEWPORT_SIZES = {"mobile": (390, 844), "mobile-compact": (360, 800), "desktop":
 MAX_GROUPS = 192
 MAX_RULE_ORDER = 128
 MAX_MANIFEST = 16 * 1024
+# Optional merge capture has six minutes including cold JVM compilation.
+# PR #1179 needed 512 seconds for 77 views. Route large plans to full HEAD.
+MAX_MERGE_PREVIEW_VIEWS = 60
 PATH_PATTERN = re.compile(r"[A-Za-z0-9_./*?\-]{1,200}")
 
 
@@ -470,7 +473,7 @@ def head_plan(repo, pr, head):
             "unmapped": unknown, "viewports": viewports}
     # HEAD selection remains the authority even for a merge preview.
     # No selected screenshots means no optional API calls or build.
-    candidate = ready_merge(repo, pr, head, current) if names else None
+    candidate = ready_merge(repo, pr, head, current) if 0 < len(names) <= MAX_MERGE_PREVIEW_VIEWS else None
     if candidate is not None:
         plan["merge"] = candidate
     plan["key"] = hashlib.sha256(json.dumps(plan, sort_keys=True).encode()).hexdigest()[:16]
@@ -493,7 +496,7 @@ def read_plan(directory, digest):
 def late_merge_plan(repo, pr, head, directory, digest, out):
     """Freeze a newly available bundle without changing the existing reservation."""
     original = check_head_plan(repo, pr, head, directory, digest, metadata_only=True)
-    if "merge" in original or not original["views"]:
+    if "merge" in original or not 0 < len(original["views"]) <= MAX_MERGE_PREVIEW_VIEWS:
         return None
     snapshot = pr_snapshot(repo, pr, head)
     if field(snapshot.get("body") or "") != original["spec"]:
@@ -882,6 +885,21 @@ def scenario_filters(root, views):
     return filters_from_owners(scenario_owners(root), views)
 
 
+def capture_budget(filters):
+    """Bound prebuilt capture time by exact unique JUnit methods, not view count."""
+    methods = filters.splitlines()
+    prefix = "io.tripventory.e2e."
+    if not methods or any(
+        not method.startswith(prefix) or not method[len(prefix):].strip()
+        or any(ord(char) < 32 or ord(char) == 127 for char in method)
+        for method in methods
+    ):
+        raise ValueError("Invalid screenshot method filters.")
+    if len(set(methods)) != len(methods):
+        raise ValueError("Duplicate screenshot method filters.")
+    return min(30, 5 + (len(methods) + 1) // 2)
+
+
 def main():
     parser = argparse.ArgumentParser()
     sub = parser.add_subparsers(dest="action", required=True)
@@ -944,8 +962,12 @@ def main():
     cmd = sub.add_parser("filters")
     cmd.add_argument("--plan", required=True, type=Path)
     cmd.add_argument("--root", type=Path, default=Path("e2eTest/src/test/kotlin/io/tripventory/e2e"))
+    cmd = sub.add_parser("capture-budget")
+    cmd.add_argument("--filters", required=True, type=Path)
     args = parser.parse_args()
-    if args.action == "filters":
+    if args.action == "capture-budget":
+        print(capture_budget(args.filters.read_text()))
+    elif args.action == "filters":
         for name in scenario_filters(args.root, json.loads(args.plan.read_text())["views"]):
             print(name)
     elif args.action == "tested-base":

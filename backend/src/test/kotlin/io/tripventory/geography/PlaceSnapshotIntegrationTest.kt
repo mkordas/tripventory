@@ -214,7 +214,10 @@ class PlaceSnapshotIntegrationTest {
         val oldFaithful = expected.single { it.subjectId == "sight:old-faithful-geyser" }
         assertFalse(oldFaithful.canRecordVisit)
         assertNull(oldFaithful.canonicalEntityId)
-        assertEquals(322, expected.size)
+        // Bernina Railway is now a separately reviewed, explicitly published visitor point.
+        assertEquals(323, expected.size)
+        val bernina = expected.single { it.subjectId == "curated:bernina-railway" }
+        assertEquals("Bernina Railway", bernina.place.name)
         assertTrue(expected.none { it.subjectId == "sight:st-stanislaus-church-altos-de-chavon" })
         assertEquals((1..100).toList(), expected.take(100).map { it.publishedScore.ordinal })
         scoreSeeder.publish(listOf(oldYellowstone))

@@ -122,6 +122,9 @@ class OverviewAtlasZoomWebE2ETest : WebE2ESupport() {
         assertTrue(summary.ok(), "Expected live dashboard summary")
         assertTrue(com.google.gson.JsonParser.parseString(summary.text()).asJsonObject.get("totalFlights").asInt == 1,
             "The live dashboard must contain the seeded flight")
+        page.locator("#overview-stats").waitFor()
+        assertThat(page.locator("#overview-stats-flights")).hasText(java.util.regex.Pattern.compile("^1\\s*Flights flown$"))
+        assertThat(page.locator("#first-atlas-header")).isHidden()
         assertThat(page.locator("#overview-stats-flights")).hasText(java.util.regex.Pattern.compile("^1\\s*Flights flown$"))
     }
 

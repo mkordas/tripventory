@@ -48,7 +48,11 @@ internal class MotionArtifactLifecycle(
     private var closed = false
     private val accountsToPurge = mutableSetOf<MotionJobScope>()
 
-    suspend fun activate(accountId: String): Session = lock.withLock {
+    suspend fun activate(
+        accountId: String,
+        beforeForeignAccountPurge: (String) -> Unit = {},
+        afterForeignAccountPurge: (String) -> Unit = {},
+    ): Session = lock.withLock {
         if (closed) artifactFailure(MotionArtifactFailure.STORAGE_UNAVAILABLE)
         require(accountId.isNotBlank())
         val scope = MotionJobScope(accountId, deviceId)
@@ -59,11 +63,16 @@ internal class MotionArtifactLifecycle(
         store.recover()
         val now = nowMs()
         val artifacts = store.list()
+        // Record every discovered foreign owner before the first deletion. If any deletion fails,
+        // the host's durable journal prevents a later cold restart as that owner from resurrecting files.
+        val foreignAccounts = artifacts.map { it.scope.accountId }.filter { it != accountId }.distinct()
+        foreignAccounts.forEach(beforeForeignAccountPurge)
         artifacts.forEach { artifact ->
             if (artifact.scope != scope || artifact.scope in accountsToPurge || now >= artifact.expiresAtMs) {
                 store.delete(artifact.id)
             }
         }
+        foreignAccounts.forEach(afterForeignAccountPurge)
         accountsToPurge.clear()
         val lastRevision = artifacts.filter { it.scope == scope }.maxOfOrNull { it.revision.number } ?: 0
         jobState = MotionJobState(scope, lastRevisionNumber = lastRevision)
