@@ -146,6 +146,7 @@ aral-sea-ship-cemetery	Aral Sea Ship Cemetery	UZB	NATURAL_SITE	43.79013900	59.03
 arashiyama-bamboo-grove	Arashiyama Bamboo Grove	JPN	LANDMARK	35.00946500	135.66677200		
 arc-de-triomphe	Arc de Triomphe	FRA	LANDMARK	48.87377800	2.29502800		
 arches	Arches National Park	USA	PARK	38.73310000	-109.59250000	curated:arches	
+arco-via-ferrata-colodri	Via Ferrata Colodri	ITA	LANDMARK	45.92705200	10.89148900	curated:arco-via-ferrata-colodri	Ferrata dei Colodri|Monte Colodri
 ardastra-gardens	Ardastra Gardens	BHS	LANDMARK	25.07588000	-77.36205000		
 arecibo-observatory-site	Arecibo Observatory Site	PRI	LANDMARK	18.34417000	-66.75278000		
 arenal-volcano	Arenal Volcano	CRI	VOLCANO	10.46250000	-84.70333000		
@@ -279,6 +280,7 @@ berat-castle	Berat Castle	ALB	LANDMARK	40.70800000	19.94500000
 berg-lake	Berg Lake	CAN	NATURAL_SITE	53.14556000	-119.15778000		
 berlin-cathedral	Berlin Cathedral	DEU	LANDMARK	52.51917000	13.40111000		
 berlin-tv-tower	Berlin TV Tower	DEU	LANDMARK	52.52083000	13.40944000		Berliner Fernsehturm
+bernina-railway	Bernina Railway	CHE|ITA	LANDMARK	46.21583300	10.16638900	curated:bernina-railway	Ferrovia del Bernina|Berninabahn
 besakih-temple	Besakih Temple	IDN	LANDMARK	-8.37436800	115.45093600		Pura Besakih
 besseggen-ridge	Besseggen Ridge	NOR	NATURAL_SITE	61.50422000	8.73196000		
 beth-she-an-ruins	Beth She'an Ruins	ISR	LANDMARK	32.50472200	35.50305600		
@@ -335,6 +337,7 @@ bois-cheri-tea-museum	Bois Chéri Tea Museum	MUS	LANDMARK	-20.42639000	57.525890
 bojnice-castle	Bojnice Castle	SVK	LANDMARK	48.78000000	18.57778000		
 bok-tower-gardens	Bok Tower Gardens	USA	LANDMARK	27.93644000	-81.57595000		
 bolaven-plateau-tad-fane	Bolaven Plateau Tad Fane	LAO	WATERFALL	15.18245000	106.12701000		
+bolzano-otzi-museum	South Tyrol Museum of Archaeology	ITA	LANDMARK	46.49986100	11.34953100	curated:bolzano-otzi-museum	Ötzi the Iceman|Museo Archeologico dell’Alto Adige|Südtiroler Archäologiemuseum
 bonaire-salt-pans	Bonaire Salt Pans	BES	NATURAL_SITE	12.02900000	-68.25300000		
 bonampak-murals	Bonampak Murals	MEX	LANDMARK	16.70392700	-91.06464100		
 bonaventure-island-gannet-colony	Bonaventure Island Gannet Colony	CAN	NATURAL_SITE	48.49430000	-64.16080000		
@@ -399,7 +402,7 @@ cabo-pulmo-national-park	Cabo Pulmo National Park	MEX	PARK	23.43718000	-109.4292
 cabo-rojo-los-morrillos	Cabo Rojo Los Morrillos	PRI	NATURAL_SITE	17.93366700	-67.19219400		
 cabot-trail	Cabot Trail	CAN	NATURAL_SITE	46.64641400	-60.95078400		
 cachoeira-da-fumaca	Cachoeira da Fumaça	BRA	WATERFALL	-12.60277778	-41.44777778		
-cadini-di-misurina	Cadini di Misurina	ITA	NATURAL_SITE	46.58328800	12.19139100		
+cadini-di-misurina	Cadini di Misurina	ITA	NATURAL_SITE	46.61222100	12.29583300		Cadini di Misurina Viewpoint
 caernarfon-castle	Caernarfon Castle	GBR	LANDMARK	53.13925000	-4.27706000		
 caesarea	Caesarea Archaeological Park	ISR	LANDMARK	32.50110000	34.89230000		Caesarea|Caesarea Maritima
 cahokia-mounds	Cahokia Mounds	USA	LANDMARK	38.65861000	-90.06139000		
@@ -552,6 +555,8 @@ chureito-pagoda	Chureito Pagoda	JPN	LANDMARK	35.50129000	138.80136000
 chutes-de-kambadaga	Chutes de Kambadaga	GIN	WATERFALL	10.99777800	-12.49194400		
 chuuk-lagoon	Chuuk Lagoon	FSM	NATURAL_SITE	7.41500000	151.73500000		
 cidade-velha	Cidade Velha	CPV	LANDMARK	14.91514000	-23.60519000		
+cima-capi-via-ferrata-fausto-susatti	Cima Capi – Via Ferrata Fausto Susatti	ITA	LANDMARK	45.86956500	10.82858700	curated:cima-capi-via-ferrata-fausto-susatti	Ferrata Susatti
+cima-sat-via-ferrata-dell-amicizia	Via Ferrata dell’Amicizia – Cima SAT	ITA	LANDMARK	45.88563600	10.82175300	curated:cima-sat-via-ferrata-dell-amicizia	Ferrata dell’Amicizia|Via dell’Amicizia|Cima SAT
 cirque-de-gavarnie	Cirque de Gavarnie	FRA	NATURAL_SITE	42.69694400	-0.00805600		
 cirque-de-moureze	Cirque de Mourèze	FRA	NATURAL_SITE	43.62409000	3.36171000		
 citadel-of-saladin	Citadel of Saladin	EGY	LANDMARK	30.02944444	31.26138889		
@@ -1414,6 +1419,7 @@ la-venta-olmec-park	La Venta Park Museum	MEX	LANDMARK	18.00137200	-92.93403100
 laas-geel-rock-art	Laas Geel Rock Art	SOM	LANDMARK	9.78091111	44.44364167		
 lac-blanc-chamonix	Lac Blanc Chamonix	FRA	NATURAL_SITE	45.98222222	6.88944444		
 lac-d-annecy	Lac d'Annecy	FRA	NATURAL_SITE	45.85000000	6.16666667		
+lagazuoi-mine-tunnel	Lagazuoi Mine Tunnel	ITA	LANDMARK	46.52750600	12.00892200	curated:lagazuoi-mine-tunnel	Galleria del Lagazuoi|Gallerie del Piccolo Lagazuoi
 lago-di-braies	Lago di Braies	ITA	NATURAL_SITE	46.69472222	12.08444444		
 lago-di-como-villa-del-balbianello	Lago di Como Villa del Balbianello	ITA	NATURAL_SITE	45.96500000	9.20250000		
 lago-di-sorapis	Lago di Sorapis	ITA	NATURAL_SITE	46.52055556	12.22333333		
@@ -1578,6 +1584,7 @@ machu-picchu	Machu Picchu	PER	LANDMARK	-13.16310000	-72.54500000	unesco:274
 madaba-st-george-mosaic-map	Madaba St George Mosaic Map	JOR	LANDMARK	31.71765000	35.79420000		
 madidi-national-park	Madidi National Park	BOL	PARK	-13.80000000	-67.63333333		
 madikwe-game-reserve	Madikwe Game Reserve	ZAF	PARK	-24.81666667	26.21666667		
+madonna-della-corona	Santuario Madonna della Corona	ITA	LANDMARK	45.64961100	10.85620000	curated:madonna-della-corona	Santuario della Madonna della Corona
 madrid-royal-palace	Royal Palace of Madrid	ESP	LANDMARK	40.41805556	-3.71416667		Palacio Real de Madrid
 mae-fah-luang-art-and-culture-park	Mae Fah Luang Art and Culture Park	THA	LANDMARK	19.90447000	99.79513000		
 mafia-island-marine-park	Mafia Island Marine Park	TZA	PARK	-7.75194444	39.90027778		
@@ -1599,6 +1606,7 @@ makkah-clock-tower-museum	Makkah Clock Tower Museum	SAU	LANDMARK	21.41909100	39.
 makli-necropolis	Makli Necropolis	PAK	LANDMARK	24.76667000	67.90000000		
 malapascua-kimud-shoal	Kimud Shoal, Malapascua	PHL	NATURAL_SITE	11.28005000	124.25315000		
 malbork-castle	Malbork Castle	POL	LANDMARK	54.04100000	19.02972000	unesco:847	Castle of the Teutonic Order in Malbork
+malcesine-scaliger-castle	Malcesine Scaliger Castle	ITA	LANDMARK	45.76630000	10.80879000	curated:malcesine-scaliger-castle	Castello Scaligero di Malcesine
 male-atoll-banana-reef	Male Atoll Banana Reef	MDV	NATURAL_SITE	4.23933000	73.53187000		
 maletsunyane-falls	Maletsunyane Falls	LSO	WATERFALL	-29.86861111	28.05166667		
 maligne-canyon	Maligne Canyon	CAN	CANYON	52.92027778	-118.01083333		
@@ -1618,6 +1626,8 @@ manhyia-palace-museum	Manhyia Palace Museum	GHA	LANDMARK	6.70416000	-1.61594000
 manjanggul-lava-tube	Manjanggul Lava Tube	KOR	CAVE	33.52820000	126.77010000		
 manpupuner-rock-formations	Manpupuner Rock Formations	RUS	NATURAL_SITE	62.25777778	59.29805556		Manpupuner Weathering Pillars
 mansudae-grand-monument	Mansudae Grand Monument	PRK	LANDMARK	39.03194444	125.75333333		
+mantua-camera-degli-sposi	Camera degli Sposi	ITA	LANDMARK	45.16111100	10.80000000	curated:mantua-camera-degli-sposi	Camera Picta|Bridal Chamber of Mantua
+mantua-palazzo-te	Palazzo Te	ITA	LANDMARK	45.14755300	10.78658300	curated:mantua-palazzo-te	Palazzo del Te|Camera dei Giganti|Sala dei Giganti
 manuel-antonio-national-park	Manuel Antonio National Park	CRI	PARK	9.37555556	-84.13583333		
 mapu-a-vaea-blowholes	Mapu'a Vaea Blowholes	TON	NATURAL_SITE	-21.17594444	-175.30677778		
 mapungubwe-hill	Mapungubwe Hill	ZAF	LANDMARK	-22.19250000	29.23889000		
@@ -1661,6 +1671,7 @@ matterhorn	Matterhorn	CHE|ITA	PEAK	45.97660000	7.65850000	curated:matterhorn
 mauna-kea	Mauna Kea	USA	VOLCANO	19.82060000	-155.46810000	curated:mauna-kea	
 mauna-loa	Mauna Loa	USA	VOLCANO	19.47944444	-155.60277778		
 maupiti	Maupiti	PYF	NATURAL_SITE	-16.44008333	-152.27425000		
+mausoleum-of-galla-placidia	Mausoleum of Galla Placidia	ITA	LANDMARK	44.42099000	12.19714000	curated:mausoleum-of-galla-placidia	Mausoleo di Galla Placidia
 mavrovo-national-park	Mavrovo National Park	MKD	PARK	41.68333333	20.70000000		
 mayfield-falls	Mayfield Falls	JAM	WATERFALL	18.35220000	-78.08201000		
 mayon-volcano	Mayon Volcano	PHL	VOLCANO	13.25666667	123.68500000		
@@ -1732,6 +1743,7 @@ monserrate-sanctuary-bogota	Monserrate Sanctuary, Bogotá	COL	LANDMARK	4.6058333
 mont-blanc	Mont Blanc	FRA|ITA	PEAK	45.83260000	6.86520000	curated:mont-blanc	
 mont-saint-michel	Mont-Saint-Michel	FRA	LANDMARK	48.63600000	-1.51150000	unesco:80	
 monte-alban	Monte Albán	MEX	LANDMARK	17.04632000	-96.76813000		
+monte-albano-via-ferrata-marangoni	Via Ferrata Ottorino Marangoni – Monte Albano	ITA	LANDMARK	45.85450900	10.98209000	curated:monte-albano-via-ferrata-marangoni	Ferrata di Mori|Via Ferrata Monte Albano
 monte-alen-national-park	Monte Alen National Park	GNQ	PARK	1.53000000	10.11000000		
 monteverde-cloud-forest	Monteverde Cloud Forest	CRI	NATURAL_SITE	10.30250000	-84.79555556		
 montezuma-waterfall	Montezuma Waterfall	CRI	WATERFALL	9.65224000	-85.07243000		
@@ -2032,12 +2044,14 @@ paricutin-volcano	Paricutín Volcano	MEX	NATURAL_SITE	19.49305556	-102.25111111
 paris-catacombs	Paris Catacombs	FRA	LANDMARK	48.83388889	2.33222222		
 park-guell	Park Güell	ESP	LANDMARK	41.41450000	2.15270000	curated:park-guell	
 parliament-hill-ottawa	Parliament Hill, Ottawa	CAN	LANDMARK	45.42472222	-75.69944444		
+parma-teatro-farnese	Teatro Farnese	ITA	LANDMARK	44.80475000	10.32693000	curated:parma-teatro-farnese	Farnese Theatre
 parnidis-dune	Parnidis Dune	LTU	NATURAL_SITE	55.29493360	20.99063530		
 pasargadae-tomb-of-cyrus	Pasargadae Tomb of Cyrus	IRN	LANDMARK	30.19383000	53.16729000		
 pashupatinath-temple	Pashupatinath Temple	NPL	LANDMARK	27.71052000	85.34884000		
 passage-des-panoramas	Passage des Panoramas	FRA	LANDMARK	48.87111111	2.34166667		
 passu-cones	Passu Cones	PAK	NATURAL_SITE	36.55665000	74.93334000		Tupopdan|Passu Cathedral
 pastoruri-glacier	Pastoruri Glacier	PER	NATURAL_SITE	-9.92000000	-77.18222222		
+pasubio-strada-delle-52-gallerie	Strada delle 52 Gallerie	ITA	LANDMARK	45.77954000	11.22855000	curated:pasubio-strada-delle-52-gallerie	Strada della Prima Armata|Road of 52 Tunnels
 patagonia-national-park-chacabuco	Patagonia National Park Chacabuco	CHL	NATURAL_SITE	-47.11756300	-72.48674700		
 patan-durbar-square	Patan Durbar Square	NPL	LANDMARK	27.67268000	85.32519000		
 path-of-the-gods-amalfi	Path of the Gods Amalfi	ITA	NATURAL_SITE	40.62990000	14.54010000		
@@ -2233,6 +2247,7 @@ rio-dulce-canyon	Río Dulce Canyon	GTM	CANYON	15.65684000	-89.00001000
 rio-frio-cave	Rio Frio Cave	BLZ	CAVE	16.96808000	-89.00340000		
 rio-grande-bamboo-rafting	Rio Grande Bamboo Rafting	JAM	NATURAL_SITE	18.20151000	-76.50789000		
 rio-on-pools	Rio On Pools	BLZ	NATURAL_SITE	16.98694000	-88.98892000		
+rio-sallagoni-via-ferrata	Via Ferrata Rio Sallagoni	ITA	LANDMARK	45.97315400	10.93534900	curated:rio-sallagoni-via-ferrata	Rio Salagoni|Ferrata di Castel Drena
 risin-og-kellingin	Risin og Kellingin	FRO	NATURAL_SITE	62.31666667	-7.10000000		
 roatan-west-bay-reef	Roatán West Bay Reef	HND	NATURAL_SITE	16.27517000	-86.59996000		
 robben-island	Robben Island	ZAF	LANDMARK	-33.80670000	18.36670000	unesco:916	
@@ -3198,6 +3213,7 @@ vasa-museum	Vasa Museum	SWE	LANDMARK	59.32794000	18.09139000
 vatnajokull	Vatnajökull National Park	ISL	PARK	64.40000000	-16.80000000	curated:vatnajokull	Vatnajökull National Park - Dynamic Nature of Fire and Ice
 vava-u-islands	Vava'u Islands	TON	ISLAND	-18.66088000	-173.99576000		
 velika-planina	Velika Planina	SVN	NATURAL_SITE	46.29694444	14.65194444		
+venice-scuola-grande-di-san-rocco	Scuola Grande di San Rocco	ITA	LANDMARK	45.43659000	12.32533000	curated:venice-scuola-grande-di-san-rocco	Scuola Grande di San Rocco Venezia
 venice-st-mark-s-basilica	Venice St Mark's Basilica	ITA	LANDMARK	45.43444400	12.33972200		
 vernazza	Vernazza	ITA	LANDMARK	44.13333333	9.68333333		
 verona-arena	Verona Arena	ITA	LANDMARK	45.43888900	10.99444400		
@@ -3206,6 +3222,7 @@ very-large-array	Very Large Array Visitor Center	USA	LANDMARK	34.07351000	-107.6
 vestrahorn	Vestrahorn	ISL	NATURAL_SITE	64.24081000	-14.96449000		
 vesuvius	Mount Vesuvius	ITA	VOLCANO	40.82130000	14.42630000	curated:vesuvius	
 vianden-castle	Vianden Castle	LUX	LANDMARK	49.93500000	6.20222222		
+vicenza-teatro-olimpico	Vicenza Teatro Olimpico	ITA	LANDMARK	45.55014400	11.54925400	curated:vicenza-teatro-olimpico	Teatro Olimpico di Vicenza
 victoria-falls	Victoria Falls	ZMB|ZWE	WATERFALL	-17.92430000	25.85720000	unesco:509	
 victoria-peak	Victoria Peak	HKG	LANDMARK	22.27555556	114.14388889		
 vienna-state-opera	Vienna State Opera	AUT	LANDMARK	48.20333300	16.36916700		

@@ -90,18 +90,40 @@ class AttractionAchievementCatalogTest {
     @Test
     fun `standalone parents do not alter fixed set membership`() {
         val standalone = sights.standaloneEntries
-        assertEquals(15, standalone.size)
+        assertEquals(32, standalone.size)
         assertEquals("PEAK", standalone.single { it.slug == "jasna-chopok" }.categoryCode)
         assertTrue(standalone.none { parent -> sights.catalogs.any { set -> set.entries.any { it.geoEntityId == parent.geoEntityId } } })
         assertEquals(250, sights.catalog("WORLD_ICONS_250").entries.size)
-        // The canyon overview links two independently visitable entities, never duplicate badges.
-        assertEquals(setOf("antelope-canyon", "jasna-chopok"), standalone.filter { parent ->
+        // Independent visits share their catalogue slug with research and need no synthetic badges.
+        val withoutBadges = setOf(
+            "antelope-canyon",
+            "arco-via-ferrata-colodri",
+            "bernina-railway",
+            "bolzano-otzi-museum",
+            "cima-capi-via-ferrata-fausto-susatti",
+            "cima-sat-via-ferrata-dell-amicizia",
+            "jasna-chopok",
+            "lagazuoi-mine-tunnel",
+            "madonna-della-corona",
+            "malcesine-scaliger-castle",
+            "mantua-camera-degli-sposi",
+            "mantua-palazzo-te",
+            "mausoleum-of-galla-placidia",
+            "monte-albano-via-ferrata-marangoni",
+            "parma-teatro-farnese",
+            "pasubio-strada-delle-52-gallerie",
+            "rio-sallagoni-via-ferrata",
+            "venice-scuola-grande-di-san-rocco",
+            "vicenza-teatro-olimpico",
+        )
+        assertEquals(withoutBadges, standalone.filter { parent ->
             definitions.none { it.parentGeoEntityId == parent.geoEntityId }
         }.map { it.slug }.toSet())
+        assertEquals(listOf("CHE", "ITA"), standalone.single { it.slug == "bernina-railway" }.countryCodes)
         assertEquals(setOf("summit"), definitions.filter { it.parentSlug == "jungfrau" }.map { it.slug }.toSet())
         assertEquals(setOf("station", "sphinx-terrace", "ice-palace", "glacier-plateau"),
             definitions.filter { it.parentSlug == "jungfraujoch" }.map { it.slug }.toSet())
-        standalone.filterNot { it.slug in setOf("antelope-canyon", "jasna-chopok") }.forEach { parent ->
+        standalone.filterNot { it.slug in withoutBadges }.forEach { parent ->
             assertTrue(definitions.any { it.parentGeoEntityId == parent.geoEntityId })
         }
         assertEquals(setOf("alauddin-lakes-v2", "kulikalon-lakes-v2", "chimtarga-pass"),
