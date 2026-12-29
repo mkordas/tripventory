@@ -75,9 +75,13 @@ class CollectorExtensionTest {
         val full = collect(all)
         assertEquals(5, full.getValue("AIRPORT_COMPLETION_NL").size)
         assertEquals(setOf("tokyo"), full.getValue(AirportCollectorEditions.METRO_SET))
-        assertEquals(listOf(RarityTier.UNCOMMON), AchievementEvaluator.evaluate(manifest, full)
-            .single { it.familyId == "airport_completion_nl" }.unlocked)
-        assertEquals(0, AchievementEvaluator.evaluate(manifest, partial)
-            .single { it.familyId == "airport_completion_nl" }.unlocked.size)
+        assertEquals(
+            listOf(RarityTier.COMMON, RarityTier.UNCOMMON, RarityTier.RARE, RarityTier.EPIC, RarityTier.LEGENDARY),
+            AchievementEvaluator.evaluate(manifest, full).single { it.familyId == "airport_completion_nl" }.unlocked,
+        )
+        assertEquals(
+            listOf(RarityTier.COMMON, RarityTier.UNCOMMON, RarityTier.RARE, RarityTier.EPIC),
+            AchievementEvaluator.evaluate(manifest, partial).single { it.familyId == "airport_completion_nl" }.unlocked,
+        )
     }
 }

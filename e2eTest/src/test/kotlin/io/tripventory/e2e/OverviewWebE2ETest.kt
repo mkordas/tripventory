@@ -512,10 +512,12 @@ class OverviewWebE2ETest : WebE2ESupport() {
                     assertEquals("Collected place: $name", it.getAttribute("aria-label"))
                 }
             }
-            // The redesigned tile displays earned/total tiers, not a textual rarity
-            // pill. Verify the actual tier and unlocked fixture via its accessible
-            // action, numeric progress, earned milestone and named collected art.
-            assertThat(trophy.locator("#trophy-tier-count-world_icons")).hasText("1/2")
+            // The redesigned tile displays a faceted TierEmblem and the current tier
+            // label instead of an earned/total numeric pill.
+            assertThat(trophy.locator("#trophy-tier-emblem-world_icons")).isVisible()
+            assertThat(trophy.locator("#trophy-tier-emblem-world_icons"))
+                .hasAttribute("aria-label", "Rare")
+            assertThat(trophy.locator("#trophy-current-tier-world_icons")).hasText("Rare")
             assertThat(trophy.locator("#trophy-open-world_icons-rare"))
                 .hasAttribute("aria-label", "World icons · Rare")
             assertThat(trophy.locator("#trophy-progress-world_icons-rare")).hasCount(0)

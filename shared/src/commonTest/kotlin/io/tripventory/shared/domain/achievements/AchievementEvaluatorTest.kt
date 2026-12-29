@@ -116,4 +116,76 @@ class AchievementEvaluatorTest {
         assertEquals(RarityTier.entries, family.unlocked)
         assertNull(family.next)
     }
+
+    @Test
+    fun fiveItemClosedSetSupportsFiveContiguousTiersRaisingEveryItem() {
+        val fiveTiers = listOf(
+            AchievementTier(RarityTier.COMMON, 1),
+            AchievementTier(RarityTier.UNCOMMON, 2),
+            AchievementTier(RarityTier.RARE, 3),
+            AchievementTier(RarityTier.EPIC, 4),
+            AchievementTier(RarityTier.LEGENDARY, 5),
+        )
+        val fiveManifest = AchievementManifest(
+            version = 2,
+            sets = listOf(AchievementSet("NL5", "Five Dutch airports", total = 5)),
+            families = listOf(AchievementFamily("nl5", "nl5.title", "NL5", fiveTiers)),
+        )
+        fiveManifest.validate()
+        for (n in 1..5) {
+            val p = AchievementEvaluator.evaluate(fiveManifest, mapOf("NL5" to (1..n).map(Int::toString).toSet())).single()
+            assertEquals(n, p.unlocked.size)
+            assertEquals(RarityTier.entries[n - 1], p.highest)
+        }
+    }
+
+    @Test
+    fun fourItemClosedSetSupportsShiftedContiguousSlice() {
+        val fourTiers = listOf(
+            AchievementTier(RarityTier.UNCOMMON, 1),
+            AchievementTier(RarityTier.RARE, 2),
+            AchievementTier(RarityTier.EPIC, 3),
+            AchievementTier(RarityTier.LEGENDARY, 4),
+        )
+        val fourManifest = AchievementManifest(
+            version = 2,
+            sets = listOf(AchievementSet("FOUR", "Four items", total = 4)),
+            families = listOf(AchievementFamily("four", "four.title", "FOUR", fourTiers)),
+        )
+        fourManifest.validate()
+        val p = AchievementEvaluator.evaluate(fourManifest, mapOf("FOUR" to setOf("a", "b"))).single()
+        assertEquals(listOf(RarityTier.UNCOMMON, RarityTier.RARE), p.unlocked)
+        assertEquals(RarityTier.RARE, p.highest)
+    }
+
+    @Test
+    fun rejectsNonContiguousOrWrongSizeSubLadderOnSmallClosedSet() {
+        val skippedRare = listOf(
+            AchievementTier(RarityTier.COMMON, 1),
+            AchievementTier(RarityTier.UNCOMMON, 2),
+            AchievementTier(RarityTier.EPIC, 3),
+            AchievementTier(RarityTier.LEGENDARY, 4),
+            AchievementTier(RarityTier.MYTHIC, 5),
+        )
+        assertFailsWith<IllegalArgumentException> {
+            AchievementManifest(
+                version = 2,
+                sets = listOf(AchievementSet("NL5", "Five", total = 5)),
+                families = listOf(AchievementFamily("nl5", "nl5.title", "NL5", skippedRare)),
+            ).validate()
+        }
+        val wrongSize = listOf(
+            AchievementTier(RarityTier.COMMON, 1),
+            AchievementTier(RarityTier.UNCOMMON, 2),
+            AchievementTier(RarityTier.RARE, 3),
+            AchievementTier(RarityTier.EPIC, 4),
+        )
+        assertFailsWith<IllegalArgumentException> {
+            AchievementManifest(
+                version = 2,
+                sets = listOf(AchievementSet("NL5", "Five", total = 5)),
+                families = listOf(AchievementFamily("nl5", "nl5.title", "NL5", wrongSize)),
+            ).validate()
+        }
+    }
 }
