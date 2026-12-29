@@ -41,7 +41,12 @@ class TripUniqueContributionService(
                 add(stops.getValue(item.stopId))
             }
         }
-        val names = footprint.describeEntities(entityIds, languageTag)
+        val names = if (entityIds.isEmpty()) emptyMap() else footprint.describeEntities(entityIds, languageTag)
+        // The resolver is a batch lookup, not a total map by contract. A missing
+        // catalogue name is an integrity failure, never a UUID or another stop's label.
+        check(entityIds.all { id -> names[id]?.let { it.entityId == id && it.name.isNotBlank() } == true }) {
+            "Unique trip credit catalogue descriptions are incomplete"
+        }
         fun TripUniqueItem.toDto() = TripUniqueItemDto(
             entityId = entityId,
             name = names.getValue(entityId).name,

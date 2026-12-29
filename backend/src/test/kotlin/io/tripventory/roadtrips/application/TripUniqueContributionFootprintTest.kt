@@ -139,7 +139,35 @@ class TripUniqueContributionFootprintTest {
         assertThrows(NotFoundException::class.java) { service.evaluate(userId, tripA, "en") }
     }
 
-    private fun service(trip: RoadTripRow?, facts: UserFootprintFacts) = TripUniqueContributionService(
+    @Test
+    fun `batch resolver receives both credited entity and stop identities and exact requested language`() {
+        val service = service(trip(tripA, "COMPLETED"), facts(TripStopFact(stopParis, paris, roadTripId = tripA.toString()))) { ids, language ->
+            assertEquals(setOf(france, paris), ids)
+            assertEquals("pl-PL", language)
+            mapOf(france to DescribedEntity(france, "TERRITORIAL_UNIT", "Francja"),
+                paris to DescribedEntity(paris, "CITY", "Paryż"))
+        }
+        val result = service.evaluate(userId, tripA, "pl-PL")
+        assertEquals("Francja", result.countries.single().name)
+        assertEquals("Paryż", result.countries.single().stopName)
+        assertEquals("Paryż", result.cities.single().name)
+    }
+
+    @Test
+    fun `incomplete resolver cannot invent a name for credited entity or stop`() {
+        val service = service(trip(tripA, "COMPLETED"), facts(TripStopFact(stopParis, paris, roadTripId = tripA.toString()))) { _, _ ->
+            mapOf(france to DescribedEntity(france, "TERRITORIAL_UNIT", "France"))
+        }
+        val failure = assertThrows(IllegalStateException::class.java) { service.evaluate(userId, tripA, "en") }
+        assertEquals("Unique trip credit catalogue descriptions are incomplete", failure.message)
+    }
+
+    private fun service(
+        trip: RoadTripRow?, facts: UserFootprintFacts,
+        describe: (Set<String>, String) -> Map<String, DescribedEntity> = { ids, _ ->
+            ids.associateWith { DescribedEntity(it, "CITY", if (it == paris) "Paris" else "Fixture") }
+        },
+    ) = TripUniqueContributionService(
         roadTrips = object : RoadTripRepository by mock(RoadTripRepository::class.java) {
             override fun findTrip(userId: UUID, tripId: UUID) = trip?.takeIf { it.id == tripId }
         },
@@ -149,9 +177,7 @@ class TripUniqueContributionFootprintTest {
                 NonFlightFootprintFacts(facts.stops, facts.visits, emptySet())
             override fun loadNodes(userId: UUID, entityIds: Set<String>) = nodes
             override fun describeSources(userId: UUID, factIds: Set<String>) = emptyMap<String, SourceLabel>()
-            override fun describeEntities(entityIds: Set<String>, languageTag: String) = entityIds.associateWith {
-                DescribedEntity(it, "CITY", if (it == paris) "Paris" else "Fixture")
-            }
+            override fun describeEntities(entityIds: Set<String>, languageTag: String) = describe(entityIds, languageTag)
         },
     )
 

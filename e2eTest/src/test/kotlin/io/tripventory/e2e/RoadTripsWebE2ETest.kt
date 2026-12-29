@@ -379,6 +379,16 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
         assertThat(city).containsText("Trip stop")
         assertThat(city).not().containsText("From Paris")
         captureResponsiveEvidence("road-trip-unique-wide", "road-trip-unique-phone", card, phoneBottomInset = 112.0)
+        // The real row opens the credited entity, not its stop or a guessed city identity.
+        val creditedCountry = page.locator("[id^='road-trip-unique-country-']").first()
+        val creditedId = requireNotNull(creditedCountry.getAttribute("id")).removePrefix("road-trip-unique-country-")
+        val stopCityId = requireNotNull(page.locator("[id^='road-trip-unique-city-']").first().getAttribute("id"))
+            .removePrefix("road-trip-unique-city-")
+        assertTrue(creditedId.isNotBlank() && creditedId != stopCityId)
+        creditedCountry.clickComposeInMainList()
+        page.waitForURL(Pattern.compile(".*#/explore/" + Pattern.quote(creditedId) + "$"))
+        page.goBack()
+        page.locator("#road-trip-detail-page").waitFor()
         page.locator("#road-trip-detail-back").clickComposeInMainList()
         assertThat(saved).isVisible()
     }
