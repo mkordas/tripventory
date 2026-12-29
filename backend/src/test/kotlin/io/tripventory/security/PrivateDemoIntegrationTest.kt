@@ -164,10 +164,19 @@ class PrivateDemoIntegrationTest {
         assertEquals("2020-03-03", canonical.path("endsOn").asString())
         // Simulate a row from the earlier deployed schema, then exercise the actual forward migration.
         val journeyId = UUID.fromString(own.substringAfterLast('/'))
+        val migration = org.springframework.core.io.ClassPathResource("db/migration/V1288_1__canonical_journey_leg_time.sql")
+        jdbc.update("""UPDATE travel_journey_leg SET time_meta = NULL, leg_dates = ?::jsonb
+            WHERE journey_id = ? AND user_id = ?""",
+            """{"startsOn":"today","semantics":"POINT"}""", journeyId, account)
+        assertFailsWith<org.springframework.dao.DataAccessException> {
+            jdbc.execute(migration.getContentAsString(java.nio.charset.StandardCharsets.UTF_8))
+        }
+        assertEquals(1, jdbc.queryForObject(
+            "SELECT count(*) FROM travel_journey_leg WHERE journey_id = ? AND user_id = ? AND time_meta IS NULL",
+            Int::class.java, journeyId, account))
         jdbc.update("""UPDATE travel_journey_leg SET time_meta = NULL, leg_dates = ?::jsonb
             WHERE journey_id = ? AND user_id = ?""",
             """{"startsOn":"2020-03-01","endsOn":"2020-03-03","semantics":"WINDOW","approximate":true}""", journeyId, account)
-        val migration = org.springframework.core.io.ClassPathResource("db/migration/V1288_1__canonical_journey_leg_time.sql")
         jdbc.execute(migration.getContentAsString(java.nio.charset.StandardCharsets.UTF_8))
         val recovered = mapper.readTree(call("GET", own, cookie).contentAsString).path("legs")[0].path("time")
         assertEquals("DATE_RANGE", recovered.path("precision").asString())

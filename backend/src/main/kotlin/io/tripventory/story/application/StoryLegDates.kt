@@ -25,27 +25,32 @@ internal fun StoryLegDatesDto.validated(): StoryLegDatesDto {
 /** The first demo format omitted a POINT's redundant end. Do not invent an end for other semantics. */
 internal fun StoryLegDatesDto.toCanonicalTime(): StoryTimeDto {
     validated()
-    val end = endsOn ?: startsOn.takeIf { semantics == "POINT" }
+    val start = LocalDate.parse(startsOn)
+    val end = endsOn?.let(LocalDate::parse) ?: start.takeIf { semantics == "POINT" }
     val precision = when {
         end == null -> VisitDatePrecision.OPEN_ENDED
-        end == startsOn -> VisitDatePrecision.EXACT_DAY
+        end == start -> VisitDatePrecision.EXACT_DAY
         else -> VisitDatePrecision.DATE_RANGE
     }
     return StoryTimeDto(precision = precision.name, semantics = semantics,
-        startsOn = startsOn, endsOn = end, approximate = approximate)
+        startsOn = start.toString(), endsOn = end?.toString(), approximate = approximate)
 }
 
 /** The canonical contract owns writes; accept the earlier input format without discarding evidence. */
 internal fun StoryLegDraftDto.canonicalTime(): StoryTimeDto? {
     val legacy = dates?.toCanonicalTime()
-    require(time == null || legacy == null || time == legacy) { "Conflicting journey leg dates" }
-    return (time ?: legacy)?.also {
+    val canonical = time?.let {
         try {
-            VisitDateRange.normalize(VisitDatePrecision.valueOf(it.precision.uppercase()),
+            val precision = VisitDatePrecision.valueOf(it.precision.uppercase())
+            val semantics = VisitDateSemantics.valueOf(it.semantics.uppercase())
+            val (start, end) = VisitDateRange.normalize(precision,
                 it.startsOn?.let(LocalDate::parse), it.endsOn?.let(LocalDate::parse))
+            it.copy(precision = precision.name, semantics = semantics.name,
+                startsOn = start?.toString(), endsOn = end?.toString())
         } catch (_: java.time.format.DateTimeParseException) {
             throw IllegalArgumentException("Invalid journey leg date")
         }
-        VisitDateSemantics.valueOf(it.semantics.uppercase())
     }
+    require(canonical == null || legacy == null || canonical == legacy) { "Conflicting journey leg dates" }
+    return canonical ?: legacy
 }

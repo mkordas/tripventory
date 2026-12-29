@@ -26,6 +26,10 @@ class StoryLegDatesTest {
         val canonical = legacy.toCanonicalTime()
         assertEquals(canonical, StoryLegDraftDto("leg", dates = legacy).canonicalTime())
         assertEquals(canonical, StoryLegDraftDto("leg", time = canonical, dates = legacy).canonicalTime())
+        assertEquals(canonical, StoryLegDraftDto("leg", time = canonical.copy(
+            precision = "date_range", semantics = "window"), dates = legacy).canonicalTime())
+        assertEquals(canonical.copy(rawExpression = "early March"), StoryLegDraftDto("leg",
+            time = canonical.copy(precision = "date_range", semantics = "window", rawExpression = "early March")).canonicalTime())
         assertFailsWith<IllegalArgumentException> {
             StoryLegDraftDto("leg", time = canonical.copy(endsOn = "2020-03-02"), dates = legacy).canonicalTime()
         }
