@@ -10,12 +10,46 @@ internal class PendingWriteFence {
     private val pending = mutableMapOf<String, Long>()
     private val completed = MutableStateFlow(0L)
 
+    private val finished = mutableMapOf<Long, String>()
+
     fun enqueue(key: String): Long = (++submitted).also { pending[key] = it }
 
     fun complete(key: String, sequence: Long) {
-        check(sequence == completed.value + 1)
-        if (pending[key] == sequence) pending.remove(key)
-        completed.value = sequence
+        // An IndexedDB call can reject synchronously while older transactions
+        // still await their callbacks. Only expose a contiguous committed prefix.
+        check(sequence > completed.value && sequence <= submitted && sequence !in finished)
+        finished[sequence] = key
+        var through = completed.value
+        while (true) {
+            val nextKey = finished.remove(through + 1) ?: break
+            through++
+            if (pending[nextKey] == through) pending.remove(nextKey)
+        }
+        completed.value = through
+    }
+
+    suspend fun awaitAll() {
+        completed.first { it == submitted }
+    }
+
+    /** Dispatch now. IndexedDB serializes read-write transactions on the same store
+     * in creation order, even while the UI thread is busy delivering older callbacks. */
+    fun submit(
+        key: String,
+        issue: ((String?) -> Unit) -> Unit,
+        onFailure: (reason: String, synchronous: Boolean) -> Unit,
+    ) {
+        val sequence = enqueue(key)
+        var synchronous = true
+        issue { error ->
+            try {
+                // A failed older write cannot evict a newer copy, even with identical bytes.
+                if (error != null && pending[key] == sequence) onFailure(error, synchronous)
+            } finally {
+                complete(key, sequence)
+            }
+        }
+        synchronous = false
     }
 
     suspend fun await(keys: Set<String>): Boolean {
