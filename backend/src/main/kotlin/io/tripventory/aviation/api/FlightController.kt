@@ -1,6 +1,7 @@
 package io.tripventory.aviation.api
 
 import io.tripventory.aviation.application.FlightFirstTimeService
+import io.tripventory.aviation.application.FlightHistoryReadService
 import io.tripventory.aviation.application.FlightSearchService
 import io.tripventory.aviation.application.FlightSelectionService
 import io.tripventory.aviation.application.FlightStatisticsService
@@ -43,7 +44,7 @@ class FlightController(
     private val flightSelection: FlightSelectionService,
     private val manualFlights: ManualFlightService,
     private val flightStatistics: FlightStatisticsService,
-    private val firstTime: FlightFirstTimeService,
+    private val flightHistory: FlightHistoryReadService,
     private val currentUser: CurrentUserProvider
 ) {
     @PostMapping("/search")
@@ -78,14 +79,15 @@ class FlightController(
     @GetMapping
     fun list(@RequestHeader(name = "Accept-Language", required = false) acceptLanguage: String?): List<FlightActivityResponse> {
         val userId = currentUser.requireUserId()
-        val flights = flightSelection.list(userId)
-        val marks = firstTime.marks(userId, flights, acceptLanguage)
-        return flights.map { flight -> flight.toResponse().withMarks(marks[flight.id]) }
+        return flightHistory.list(userId, acceptLanguage).map { (flight, marks) -> flight.toResponse().withMarks(marks) }
     }
 
     /** Historical flights saved with dates only (no times, optional number); listed apart so a timed row never carries invented times. */
     @GetMapping("/date-only")
-    fun listDateOnly(): List<DateOnlyFlightResponse> = flightSelection.listDateOnly(currentUser.requireUserId()).map { it.toResponse() }
+    fun listDateOnly(@RequestHeader(name = "Accept-Language", required = false) acceptLanguage: String? = null): List<DateOnlyFlightResponse> {
+        val userId = currentUser.requireUserId()
+        return flightHistory.listDateOnly(userId, acceptLanguage).map { (flight, marks) -> flight.toResponse(marks) }
+    }
 
     @GetMapping("/{flightId}")
     fun detail(
@@ -93,9 +95,8 @@ class FlightController(
         @RequestHeader(name = "Accept-Language", required = false) acceptLanguage: String?
     ): FlightActivityResponse {
         val userId = currentUser.requireUserId()
-        val flight = flightSelection.get(userId, flightId)
-        val marks = firstTime.marks(userId, flightSelection.list(userId), acceptLanguage)
-        return flight.toResponse().withMarks(marks[flight.id])
+        val (flight, marks) = flightHistory.detail(userId, flightId, acceptLanguage)
+        return flight.toResponse().withMarks(marks)
     }
 
     @GetMapping("/statistics")
@@ -307,9 +308,10 @@ data class DateOnlyFlightResponse(
     val departureSpanEnd: String? = null,
     val actualDestinationIata: String? = null,
     val rowVersion: Long = 0,
+    val firstTimeCountries: List<String> = emptyList(),
 )
 
-private fun DateOnlyFlight.toResponse() = DateOnlyFlightResponse(
+private fun DateOnlyFlight.toResponse(firstTimeCountries: List<String> = emptyList()) = DateOnlyFlightResponse(
     id = id,
     status = status.name,
     timePrecision = timePrecision.name,
@@ -324,6 +326,7 @@ private fun DateOnlyFlight.toResponse() = DateOnlyFlightResponse(
     departureSpanEnd = departureSpanEnd?.toString(),
     actualDestinationIata = actualDestinationIata,
     rowVersion = rowVersion,
+    firstTimeCountries = firstTimeCountries,
 )
 
 private fun FlightActivity.toResponse() = FlightActivityResponse(

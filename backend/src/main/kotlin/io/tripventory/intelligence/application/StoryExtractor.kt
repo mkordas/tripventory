@@ -65,7 +65,7 @@ data class ExtractedStoryVisit(
 )
 
 data class ExtractedLeg(
-    val travelMode: String = "UNKNOWN", // CAR | MOTORCYCLE | CAMPER | TRAIN | BUS | FERRY | BICYCLE | WALKING | HIKING | OTHER | UNKNOWN
+    val travelMode: String = "UNKNOWN", // CAR | MOTORCYCLE | CAMPER | TRAIN | BUS | HELICOPTER | FERRY | BICYCLE | WALKING | HIKING | OTHER | UNKNOWN
     val direction: String = "UNSPECIFIED", // OUTBOUND | RETURN | INTERNAL | UNSPECIFIED
     val originPlace: String? = null,
     val originCountry: String? = null,

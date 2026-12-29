@@ -1,6 +1,9 @@
 package io.tripventory.sync.api
 
 import io.tripventory.identity.CurrentUserProvider
+import io.tripventory.identity.demo.isDemoAuthentication
+import org.springframework.http.HttpStatus
+import org.springframework.web.server.ResponseStatusException
 import io.tripventory.sync.application.SyncCountryPreferencesPayload
 import io.tripventory.sync.application.SyncMutationCommand
 import io.tripventory.sync.application.SyncMutationService
@@ -19,6 +22,17 @@ import java.util.UUID
 class SyncMutationController(private val sync: SyncMutationService, private val currentUser: CurrentUserProvider) {
     @PostMapping
     fun apply(@Valid @RequestBody request: SyncMutationRequest): ResponseEntity<tools.jackson.databind.JsonNode> {
+        if (isDemoAuthentication()) {
+            val allowed = request.mutationType in setOf(
+                "FLIGHT_MANUAL_CREATE", "FLIGHT_MANUAL_CORRECTION", "VISIT_CREATE", "VISIT_UPDATE",
+                "COUNTRY_MEMORY", "COUNTRY_MANUAL_MARKING", "COUNTRY_PREFERENCES_UPDATE",
+                "TRIP_HISTORICAL_UPSERT", "ACTIVITY_SOFT_DELETE", "ACTIVITY_RESTORE",
+                "COLLECTION_MEMBER_TOGGLE", "WANT_MUTATE",
+            )
+            val manualVisit = request.mutationType != "VISIT_CREATE" ||
+                (request.visit?.let { it.source == io.tripventory.visits.domain.VisitSource.MANUAL_USER && it.autoVisitReceipt == null } == true)
+            if (!allowed || !manualVisit) throw ResponseStatusException(HttpStatus.FORBIDDEN)
+        }
         var newActualManualFlight = false
         val result = sync.apply(
             currentUser.requireUserId(), SyncMutationCommand(

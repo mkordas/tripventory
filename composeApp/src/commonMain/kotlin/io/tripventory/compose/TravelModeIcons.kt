@@ -32,10 +32,37 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.vector.path
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import io.tripventory.shared.domain.TravelMode
+
+private val helicopterIcon by lazy {
+    ImageVector.Builder("Helicopter", 24.dp, 24.dp, 24f, 24f).apply {
+        path(fill = SolidColor(Color.Black)) {
+            // Main rotor and mast.
+            moveTo(6f, 3f); horizontalLineTo(22f); verticalLineTo(5f)
+            horizontalLineTo(15f); verticalLineTo(7f); horizontalLineTo(13f)
+            verticalLineTo(5f); horizontalLineTo(6f); close()
+            // Tail boom, cabin and open windscreen.
+            moveTo(1f, 7f); horizontalLineTo(3f); lineTo(5f, 10f)
+            horizontalLineTo(9f); lineTo(11f, 7f); horizontalLineTo(16f)
+            curveTo(19f, 7f, 23f, 11f, 23f, 14f)
+            curveTo(23f, 16f, 21f, 17f, 18f, 17f)
+            horizontalLineTo(12f); lineTo(9f, 13f); lineTo(2f, 12f); close()
+            moveTo(15f, 9f); verticalLineTo(13f); horizontalLineTo(20.5f)
+            curveTo(19f, 10f, 17f, 9f, 15f, 9f); close()
+            // Landing skids.
+            moveTo(7f, 19f); horizontalLineTo(12f); verticalLineTo(17f)
+            horizontalLineTo(14f); verticalLineTo(19f); horizontalLineTo(17f)
+            verticalLineTo(17f); horizontalLineTo(19f); verticalLineTo(19f)
+            lineTo(22f, 18f); verticalLineTo(20f); lineTo(19f, 21f)
+            horizontalLineTo(7f); close()
+        }
+    }.build()
+}
 
 /** One vector per transport mode, used by the mode picker and the trip list. */
 internal fun TravelMode.icon(): ImageVector = when (this) {
@@ -44,6 +71,7 @@ internal fun TravelMode.icon(): ImageVector = when (this) {
     TravelMode.CAMPER -> TripventoryIcons.AirportShuttle
     TravelMode.TRAIN -> TripventoryIcons.Train
     TravelMode.BUS -> TripventoryIcons.DirectionsBus
+    TravelMode.HELICOPTER -> helicopterIcon
     TravelMode.FERRY -> TripventoryIcons.DirectionsBoat
     TravelMode.BICYCLE -> TripventoryIcons.PedalBike
     TravelMode.WALKING -> TripventoryIcons.DirectionsWalk
@@ -59,6 +87,7 @@ internal fun TravelMode.accent(): Pair<Color, Color> = when (this) {
     TravelMode.CAMPER -> Color(0xFFFDEBC8) to Color(0xFF7C4A03)
     TravelMode.TRAIN -> Color(0xFFE6DCF7) to Color(0xFF4C1D95)
     TravelMode.BUS -> Color(0xFFD5F0F2) to Color(0xFF0F5961)
+    TravelMode.HELICOPTER -> Color(0xFFFFDFE9) to Color(0xFF812451)
     TravelMode.FERRY -> Color(0xFFD3E8F8) to Color(0xFF0C4A6E)
     TravelMode.BICYCLE -> Color(0xFFD7F0DD) to Color(0xFF14532D)
     TravelMode.WALKING -> Color(0xFFE3F0CF) to Color(0xFF3F6212)

@@ -136,33 +136,42 @@ class JdbcUserFootprintRepository(private val jdbc: JdbcTemplate) : UserFootprin
     )
 
     // Legacy synthetic rows are excluded: a derived visit is never a fact (RV-01).
-    private fun visits(userId: UUID, subjects: Array<UUID>? = null, regional: Boolean = false): List<DirectVisitFact> = jdbc.query(
-        """SELECT v.id, v.geo_entity_id, v.starts_on, v.ends_on, v.date_precision, v.date_semantics, v.source,
-                  (SELECT string_agg(s.country_geo_entity_id::text, ',' ORDER BY s.country_geo_entity_id)
-                     FROM visit_episode_country_scope s WHERE s.visit_episode_id = v.id) AS selected_units
-             FROM visit_episode v
-             JOIN activity a ON a.id = v.activity_id AND a.user_id = v.user_id
-            WHERE v.user_id = ? AND v.source <> 'DERIVED_PROPAGATION'
-              AND $ACTIVE_ACTIVITY AND (NOT ? OR a.status = 'COMPLETED')
-              AND (?::uuid[] IS NULL OR v.geo_entity_id = ANY(?::uuid[]))""".trimIndent(),
-        { rs, _ ->
-            val selected = rs.getString("selected_units")?.split(',').orEmpty()
-            val starts = rs.getDate("starts_on")?.toLocalDate()
-            val ends = rs.getDate("ends_on")?.toLocalDate()
-            val quarterKnown = starts != null && when (rs.getString("date_precision")) {
-                "EXACT_DAY", "MONTH" -> true
-                "DATE_RANGE" -> ends != null && starts.year == ends.year && (starts.monthValue - 1) / 3 == (ends.monthValue - 1) / 3
-                else -> false
-            }
-            DirectVisitFact(
-                rs.getString("id"), rs.getString("geo_entity_id"), selected.firstOrNull(), starts?.toKx(),
-                additionalTerritorialUnitIds = selected.drop(1), quarterKnown = quarterKnown,
-                recordedSpan = recordedSpan(rs.getString("date_precision"), starts, ends),
-                endsOn = ends?.toKx(), precision = rs.getString("date_precision"),
-                dateSemantics = rs.getString("date_semantics"), visitSource = rs.getString("source"),
-            )
-        }, userId, regional, subjects, subjects
-    )
+    private fun visits(userId: UUID, subjects: Array<UUID>? = null, regional: Boolean = false): List<DirectVisitFact> {
+        // A legacy java.sql.Date may depend on the JVM's local calendar around a
+        // skipped civil day. Keep that decoder for time zones with transitions.
+        val useEpochDay = java.time.ZoneId.systemDefault().rules.isFixedOffset
+        return jdbc.query(
+            """SELECT v.id, v.geo_entity_id, v.starts_on, v.ends_on,
+                      ${footprintVisitEpochDaySql("starts_on")} AS starts_epoch_day,
+                      ${footprintVisitEpochDaySql("ends_on")} AS ends_epoch_day,
+                      v.date_precision, v.date_semantics, v.source,
+                      (SELECT string_agg(s.country_geo_entity_id::text, ',' ORDER BY s.country_geo_entity_id)
+                         FROM visit_episode_country_scope s WHERE s.visit_episode_id = v.id) AS selected_units
+                 FROM visit_episode v
+                 JOIN activity a ON a.id = v.activity_id AND a.user_id = v.user_id
+                WHERE v.user_id = ? AND v.source <> 'DERIVED_PROPAGATION'
+                  AND $ACTIVE_ACTIVITY AND (NOT ? OR a.status = 'COMPLETED')
+                  AND (?::uuid[] IS NULL OR v.geo_entity_id = ANY(?::uuid[]))""".trimIndent(),
+            { rs, _ ->
+                val selected = rs.getString("selected_units")?.split(',').orEmpty()
+                val starts = rs.footprintVisitDate("starts_on", "starts_epoch_day", useEpochDay)
+                val ends = rs.footprintVisitDate("ends_on", "ends_epoch_day", useEpochDay)
+                val precision = rs.getString("date_precision")
+                val quarterKnown = starts != null && when (precision) {
+                    "EXACT_DAY", "MONTH" -> true
+                    "DATE_RANGE" -> ends != null && starts.year == ends.year && (starts.monthValue - 1) / 3 == (ends.monthValue - 1) / 3
+                    else -> false
+                }
+                DirectVisitFact(
+                    rs.getString("id"), rs.getString("geo_entity_id"), selected.firstOrNull(), starts?.toKx(),
+                    additionalTerritorialUnitIds = selected.drop(1), quarterKnown = quarterKnown,
+                    recordedSpan = recordedSpan(precision, starts, ends),
+                    endsOn = ends?.toKx(), precision = precision,
+                    dateSemantics = rs.getString("date_semantics"), visitSource = rs.getString("source"),
+                )
+            }, userId, regional, subjects, subjects
+        )
+    }
 
     private fun achievements(userId: UUID, subjects: Array<UUID>? = null): List<AchievementVisitFact> = jdbc.query(
         """SELECT id, parent_geo_entity_id, observed_on, slug
@@ -469,6 +478,22 @@ class JdbcUserFootprintRepository(private val jdbc: JdbcTemplate) : UserFootprin
     ).associateBy { it.id }
 
     private fun java.time.LocalDate.toKx() = LocalDate(year, monthValue, dayOfMonth)
+}
+
+/** Bound the numeric projection to ordinary modern dates. Keep the original DATE column
+ * for null, BC, out-of-range and infinity values; no dates are inferred or normalized here. */
+internal fun footprintVisitEpochDaySql(column: String): String {
+    require(column == "starts_on" || column == "ends_on")
+    return "CASE WHEN v.$column BETWEEN DATE '1900-01-01' AND DATE '2200-12-31' " +
+        "THEN v.$column - DATE '1970-01-01' END"
+}
+
+internal fun ResultSet.footprintVisitDate(column: String, epochDayColumn: String, useEpochDay: Boolean): java.time.LocalDate? {
+    if (useEpochDay) {
+        val epochDay = getLong(epochDayColumn)
+        if (!wasNull()) return java.time.LocalDate.ofEpochDay(epochDay)
+    }
+    return getDate(column)?.toLocalDate()
 }
 
 private const val ACTIVE_ACTIVITY = "a.deleted_at IS NULL AND a.status <> 'SOFT_DELETED'"

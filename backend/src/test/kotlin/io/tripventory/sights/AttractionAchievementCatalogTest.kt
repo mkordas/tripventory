@@ -90,23 +90,29 @@ class AttractionAchievementCatalogTest {
     @Test
     fun `standalone parents do not alter fixed set membership`() {
         val standalone = sights.standaloneEntries
-        assertEquals(27, standalone.size)
+        assertEquals(32, standalone.size)
+        assertEquals("PEAK", standalone.single { it.slug == "jasna-chopok" }.categoryCode)
         assertTrue(standalone.none { parent -> sights.catalogs.any { set -> set.entries.any { it.geoEntityId == parent.geoEntityId } } })
         assertEquals(250, sights.catalog("WORLD_ICONS_250").entries.size)
         // Independent visits share their catalogue slug with research and need no synthetic badges.
         val withoutBadges = setOf(
             "antelope-canyon",
+            "arco-via-ferrata-colodri",
             "bernina-railway",
             "bolzano-otzi-museum",
             "cima-capi-via-ferrata-fausto-susatti",
+            "cima-sat-via-ferrata-dell-amicizia",
+            "jasna-chopok",
             "lagazuoi-mine-tunnel",
             "madonna-della-corona",
             "malcesine-scaliger-castle",
             "mantua-camera-degli-sposi",
             "mantua-palazzo-te",
             "mausoleum-of-galla-placidia",
+            "monte-albano-via-ferrata-marangoni",
             "parma-teatro-farnese",
             "pasubio-strada-delle-52-gallerie",
+            "rio-sallagoni-via-ferrata",
             "venice-scuola-grande-di-san-rocco",
             "vicenza-teatro-olimpico",
         )

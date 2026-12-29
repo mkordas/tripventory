@@ -146,6 +146,7 @@ aral-sea-ship-cemetery	Aral Sea Ship Cemetery	UZB	NATURAL_SITE	43.79013900	59.03
 arashiyama-bamboo-grove	Arashiyama Bamboo Grove	JPN	LANDMARK	35.00946500	135.66677200		
 arc-de-triomphe	Arc de Triomphe	FRA	LANDMARK	48.87377800	2.29502800		
 arches	Arches National Park	USA	PARK	38.73310000	-109.59250000	curated:arches	
+arco-via-ferrata-colodri	Via Ferrata Colodri	ITA	LANDMARK	45.92705200	10.89148900	curated:arco-via-ferrata-colodri	Ferrata dei Colodri|Monte Colodri
 ardastra-gardens	Ardastra Gardens	BHS	LANDMARK	25.07588000	-77.36205000		
 arecibo-observatory-site	Arecibo Observatory Site	PRI	LANDMARK	18.34417000	-66.75278000		
 arenal-volcano	Arenal Volcano	CRI	VOLCANO	10.46250000	-84.70333000		
@@ -555,6 +556,7 @@ chutes-de-kambadaga	Chutes de Kambadaga	GIN	WATERFALL	10.99777800	-12.49194400
 chuuk-lagoon	Chuuk Lagoon	FSM	NATURAL_SITE	7.41500000	151.73500000		
 cidade-velha	Cidade Velha	CPV	LANDMARK	14.91514000	-23.60519000		
 cima-capi-via-ferrata-fausto-susatti	Cima Capi – Via Ferrata Fausto Susatti	ITA	LANDMARK	45.86956500	10.82858700	curated:cima-capi-via-ferrata-fausto-susatti	Ferrata Susatti
+cima-sat-via-ferrata-dell-amicizia	Via Ferrata dell’Amicizia – Cima SAT	ITA	LANDMARK	45.88563600	10.82175300	curated:cima-sat-via-ferrata-dell-amicizia	Ferrata dell’Amicizia|Via dell’Amicizia|Cima SAT
 cirque-de-gavarnie	Cirque de Gavarnie	FRA	NATURAL_SITE	42.69694400	-0.00805600		
 cirque-de-moureze	Cirque de Mourèze	FRA	NATURAL_SITE	43.62409000	3.36171000		
 citadel-of-saladin	Citadel of Saladin	EGY	LANDMARK	30.02944444	31.26138889		
@@ -1742,6 +1744,7 @@ monserrate-sanctuary-bogota	Monserrate Sanctuary, Bogotá	COL	LANDMARK	4.6058333
 mont-blanc	Mont Blanc	FRA|ITA	PEAK	45.83260000	6.86520000	curated:mont-blanc	
 mont-saint-michel	Mont-Saint-Michel	FRA	LANDMARK	48.63600000	-1.51150000	unesco:80	
 monte-alban	Monte Albán	MEX	LANDMARK	17.04632000	-96.76813000		
+monte-albano-via-ferrata-marangoni	Via Ferrata Ottorino Marangoni – Monte Albano	ITA	LANDMARK	45.85450900	10.98209000	curated:monte-albano-via-ferrata-marangoni	Ferrata di Mori|Via Ferrata Monte Albano
 monte-alen-national-park	Monte Alen National Park	GNQ	PARK	1.53000000	10.11000000		
 monteverde-cloud-forest	Monteverde Cloud Forest	CRI	NATURAL_SITE	10.30250000	-84.79555556		
 montezuma-waterfall	Montezuma Waterfall	CRI	WATERFALL	9.65224000	-85.07243000		
@@ -2245,6 +2248,7 @@ rio-dulce-canyon	Río Dulce Canyon	GTM	CANYON	15.65684000	-89.00001000
 rio-frio-cave	Rio Frio Cave	BLZ	CAVE	16.96808000	-89.00340000		
 rio-grande-bamboo-rafting	Rio Grande Bamboo Rafting	JAM	NATURAL_SITE	18.20151000	-76.50789000		
 rio-on-pools	Rio On Pools	BLZ	NATURAL_SITE	16.98694000	-88.98892000		
+rio-sallagoni-via-ferrata	Via Ferrata Rio Sallagoni	ITA	LANDMARK	45.97315400	10.93534900	curated:rio-sallagoni-via-ferrata	Rio Salagoni|Ferrata di Castel Drena
 risin-og-kellingin	Risin og Kellingin	FRO	NATURAL_SITE	62.31666667	-7.10000000		
 roatan-west-bay-reef	Roatán West Bay Reef	HND	NATURAL_SITE	16.27517000	-86.59996000		
 robben-island	Robben Island	ZAF	LANDMARK	-33.80670000	18.36670000	unesco:916	

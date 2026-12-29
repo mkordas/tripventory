@@ -16,9 +16,11 @@ data class LandingDecision(val landingClass: LandingClass, val stayMillis: Long?
  */
 class LandingClassifier(candidates: List<FlightSegmentFact>, private val transitThresholdMinutes: Int) {
     // Coarse MONTH/YEAR flights have no exact day or clock time, so they never act as onward-departure evidence.
-    private val sorted = candidates
-        .filter { it.precision == FlightPrecision.TIMED || it.precision == FlightPrecision.DATE_ONLY }
-        .sortedWith(onwardOrder)
+    private val departures = candidates.filterTo(ArrayList()) {
+        it.precision == FlightPrecision.TIMED || it.precision == FlightPrecision.DATE_ONLY
+    }
+    private val origins = departures.mapTo(hashSetOf()) { it.departureAirportId }
+    private val sorted by lazy { departures.apply { sortWith(onwardOrder) } }
 
     fun classify(f: FlightSegmentFact): LandingClass = decide(f).landingClass
 
@@ -37,7 +39,12 @@ class LandingClassifier(candidates: List<FlightSegmentFact>, private val transit
         if (f.precision == FlightPrecision.MONTH || f.precision == FlightPrecision.YEAR) {
             return LandingDecision(LandingClass.TRANSIT, stayMillis = null)
         }
-        val start = firstOnOrAfter(f.arriveLocalDate)
+        // Both timed and date-only transit require a departure from this airport.
+        // If none exists, there is no measured stay either. Otherwise retain the
+        // global order: an intervening departure elsewhere can change the result.
+        if (f.arrivalAirportId !in origins) return LandingDecision(LandingClass.STAY)
+        val sorted = this.sorted
+        val start = firstOnOrAfter(sorted, f.arriveLocalDate)
         // This is a per-flight hot path: skip the same ordered candidates without
         // allocating a range sequence, mapper and iterator for each landing.
         var next = start
@@ -60,7 +67,7 @@ class LandingClassifier(candidates: List<FlightSegmentFact>, private val transit
         return LandingDecision(LandingClass.STAY)
     }
 
-    private fun firstOnOrAfter(date: kotlinx.datetime.LocalDate): Int {
+    private fun firstOnOrAfter(sorted: List<FlightSegmentFact>, date: kotlinx.datetime.LocalDate): Int {
         var lo = 0
         var hi = sorted.size
         while (lo < hi) {
