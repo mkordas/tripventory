@@ -36,7 +36,7 @@ internal fun MotionShareAction(
     modifier: Modifier = Modifier,
     onOpened: () -> Unit = {},
 ) {
-    if (!visible) return
+    if (!visible || io.tripventory.compose.LocalDemoPrivateActionsBlocked.current) return
     val strings = LocalUiStrings.current
     val label = strings.text(labelKey)
     val video = strings.text(UiTextMotion.TAB_VIDEO)

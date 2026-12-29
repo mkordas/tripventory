@@ -122,6 +122,9 @@ class WrappedStudioLayoutTest {
                 CompositionLocalProvider(LocalDensity provides density, LocalUiStrings provides UiStrings(UiLanguages.fromTag("pl"))) {
                     Box(Modifier.padding(16.dp)) {
                         MotionShareAction(true, MotionShareLabels.JOURNEY, "flight-share-video", activityStory("flight"))
+                        CompositionLocalProvider(io.tripventory.compose.LocalDemoPrivateActionsBlocked provides true) {
+                            MotionShareAction(true, MotionShareLabels.JOURNEY, "demo-flight-share-video", activityStory("flight"))
+                        }
                     }
                 }
             }
@@ -131,6 +134,7 @@ class WrappedStudioLayoutTest {
                 val button = until("flight-share-video")
                 assertEquals(listOf("Udostępnij tę podróż, Film"), button.config.getOrNull(SemanticsProperties.ContentDescription))
                 assertNotNull(button.config.getOrNull(SemanticsActions.OnClick))
+                assertNull(find("demo-flight-share-video"))
                 assertFits("flight share")
                 save("flight-share")
             }
