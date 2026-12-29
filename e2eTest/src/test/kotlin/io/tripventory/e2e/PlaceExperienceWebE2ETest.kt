@@ -198,9 +198,12 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
 
     private fun frameReviewedVariant(id: String, phone: Boolean) {
         val target = page.locator("#experience-option-$id")
-        frameEvidence(target, phone)
-        val box = requireNotNull(target.boundingBox())
         val viewport = requireNotNull(page.viewportSize())
+        // A delayed wheel can move the option above the pane while its bottom
+        // still clears the phone controls. Settle both edges before reading it.
+        val inset = if (phone) (viewport.height - phoneUsableBottom()).coerceAtLeast(0.0) else 0.0
+        target.scrollComposeInMainList(browserBottomInset = inset, minimumStableMillis = 350L)
+        val box = requireNotNull(target.boundingBox())
         val pane = requireNotNull(page.locator("#main-scroll-list").boundingBox())
         assertTrue(box.x >= 0 && box.x + box.width <= viewport.width + 1.0 &&
             box.y >= maxOf(0.0, pane.y) - 1.0 &&
