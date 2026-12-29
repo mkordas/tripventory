@@ -138,7 +138,14 @@ class PrivateDemoWebE2ETest : WebE2ESupport() {
                 page.navigate("$webBaseUrl/#/trips")
             }
             assertTrue(trips.ok(), "Demo may browse saved trips")
-            page.getByText("Add trip", Page.GetByTextOptions().setExact(true)).waitFor()
+            // The empty desktop workspace already opens the genuine editor; on
+            // compact layouts it first offers the actual Add trip action.
+            if (requireNotNull(page.viewportSize()).width <= 600) {
+                val addTrip = page.getByText("Add trip", Page.GetByTextOptions().setExact(true))
+                addTrip.waitFor()
+                addTrip.clickCompose(requireWholeBounds = true, minimumStableMillis = 350L)
+            }
+            assertThat(page.locator("#road-trip-city-search")).isVisible()
             assertThat(page.locator("#main-scroll-list")).isVisible()
             assertThat(page.locator("#trip-exchange")).hasCount(0)
         }
