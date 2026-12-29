@@ -2616,8 +2616,11 @@ class FlightsWebE2ETest : WebE2ESupport() {
         )
         assertTrue(response.ok(), "Airport search must return a successful response for EPKK")
         val result = page.locator("#airport-result-KRK")
-        revealBelow(result, frame = false)
-        result.clickComposeInMainList()
+        // The finder is already framed. The directory response precedes Compose
+        // mounting its first result, so a speculative reveal wheel can still
+        // displace KRK by 400 px after the old click coordinates are measured.
+        result.waitFor()
+        result.clickComposeInMainList(minimumStableMillis = 350L)
 
         val passport = page.locator("#airport-passport")
         passport.waitFor()
