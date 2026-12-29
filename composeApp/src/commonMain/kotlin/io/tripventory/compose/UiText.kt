@@ -124,6 +124,7 @@ object UiText {
     const val MODE_CAMPER = "mode.camper"
     const val MODE_TRAIN = "mode.train"
     const val MODE_BUS = "mode.bus"
+    const val MODE_HELICOPTER = "mode.helicopter"
     const val MODE_FERRY = "mode.ferry"
     const val MODE_BICYCLE = "mode.bicycle"
     const val MODE_WALKING = "mode.walking"
