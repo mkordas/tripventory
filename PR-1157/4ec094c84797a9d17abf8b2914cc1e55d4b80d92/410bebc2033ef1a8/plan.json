@@ -1,7 +1,7 @@
 {
   "pr": 1157,
-  "head": "6c6543e06e792585aadb2e036f1e6d9cf446328e",
-  "revision": "6c6543e06e792585aadb2e036f1e6d9cf446328e",
+  "head": "4ec094c84797a9d17abf8b2914cc1e55d4b80d92",
+  "revision": "4ec094c84797a9d17abf8b2914cc1e55d4b80d92",
   "spec": "airport-directory-empty-phone, rarest-airport-summary-phone, manual-flight-route-wide, manual-flight-day-phone",
   "views": [
     "airport-directory-empty-phone",
@@ -16,5 +16,5 @@
     "manual-flight-route-wide": "desktop",
     "manual-flight-day-phone": "mobile"
   },
-  "key": "2604fa14fc7fb634"
+  "key": "410bebc2033ef1a8"
 }
