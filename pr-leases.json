@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:1025": {
+      "owner": "dot-e0118-mappa-conflict",
+      "expectedHead": "f7f18c94866a11cfaa576b6e49c5d451f4cd8108",
+      "baseHead": "c66eb7b2e55a27d2add404040fc768f97c4a5a57",
+      "leaseUntil": "2026-12-29T00:24:33.358Z"
+    }
+  }
 }
