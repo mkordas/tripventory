@@ -1,0 +1,76 @@
+{
+  "schemaVersion": "1",
+  "airportId": "b13fa82a-c934-3323-ad06-70e24594bf24",
+  "iata": "SUB",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "Juanda International Airport passenger areas",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-sub-main",
+      "airportId": "b13fa82a-c934-3323-ad06-70e24594bf24",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport passenger terminals",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-sub-operating_hours",
+      "placeId": "p-sub-main",
+      "category": "OPERATING_HOURS",
+      "operator": "DGCA Indonesia (Kemenhub)",
+      "instructionKey": "sub.open_24h"
+    }
+  ],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-sub-1",
+      "url": "https://hubud.kemenhub.go.id/posko-nataru-2026",
+      "publisher": "DGCA Indonesia (Kemenhub)",
+      "locator": "Regular ops 04:00-23:00 LT (19h); Standby 24 Jam (Advance/Extend)",
+      "sourceLanguage": "id",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-01-28"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-sub-operating_hours",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-sub-1"
+      ]
+    }
+  ],
+  "copyEn": {
+    "sub.note": "Regular operating hours 04:00-23:00 LT with 24h advance/extend standby. Lounges noted include Majapahit (T1) and Concordia Blue Sky Intl (T2).",
+    "sub.open_24h": "SUB is not open 24 hours a day."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "arrival",
+        "departure",
+        "overnight"
+      ],
+      "topics": [
+        "OPERATING_HOURS"
+      ],
+      "status": "EXPLICIT_NO"
+    }
+  ]
+}

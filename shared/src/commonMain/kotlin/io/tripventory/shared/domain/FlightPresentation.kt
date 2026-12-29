@@ -81,7 +81,7 @@ data class FlightShareFacts(
 object FlightShareText {
     /** Plain text for any messenger. Never contains the user's identity, only the flight facts they typed. */
     fun build(facts: FlightShareFacts): String = buildString {
-        append("✈ ${facts.flightNumber}  ${facts.originIata} → ${facts.destinationIata}\n")
+        append("✈ " + listOf(facts.flightNumber, "${facts.originIata} → ${facts.destinationIata}").filter { it.isNotBlank() }.joinToString("  ") + "\n")
         append("${facts.originName ?: facts.originIata} → ${facts.destinationName ?: facts.destinationIata}\n")
         append("Departs ${facts.departureLocal.replace('T', ' ')} (local)\n")
         append("Arrives ${facts.arrivalLocal.replace('T', ' ')} (local)")
@@ -104,7 +104,7 @@ object FlightCalendarFile {
             add("DTSTAMP:$start")
             add("DTSTART:$start")
             add("DTEND:$end")
-            add("SUMMARY:" + escape("${facts.flightNumber} ${facts.originIata} → ${facts.destinationIata}"))
+            add("SUMMARY:" + escape("${facts.flightNumber} ${facts.originIata} → ${facts.destinationIata}".trim()))
             add("LOCATION:" + escape("${facts.originName ?: facts.originIata} (${facts.originIata})"))
             add("DESCRIPTION:" + escape(buildString {
                 append("${facts.originName ?: facts.originIata} to ${facts.destinationName ?: facts.destinationIata}")

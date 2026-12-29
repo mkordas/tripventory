@@ -1,0 +1,82 @@
+{
+  "schemaVersion": "1",
+  "airportId": "e7a9c16f-859c-35e7-a7c6-f8840fc1cf06",
+  "iata": "WNZ",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "Wenzhou Longwan International Airport passenger areas",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-wnz-rail",
+      "airportId": "e7a9c16f-859c-35e7-a7c6-f8840fc1cf06",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport rail/metro station",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [],
+  "journeys": [
+    {
+      "id": "jrn-wnz-city-rail",
+      "origin": "p-wnz-rail",
+      "destination": "City center",
+      "modes": [
+        "RAIL"
+      ],
+      "instructionKey": "wnz.rail.city",
+      "legs": [
+        {
+          "direction": "WNZ to city center"
+        }
+      ]
+    }
+  ],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-wnz-1",
+      "url": "https://www.ndrc.gov.cn/fggz/zcssfz/dffz/201912/t20191227_1216781.html",
+      "publisher": "NDRC China",
+      "locator": "Wenzhou Rail Transit S1 Line opened 28 Sep 2019 serving Longwan Airport",
+      "sourceLanguage": "zh",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "jrn-wnz-city-rail",
+      "fields": [
+        "origin",
+        "modes",
+        "legs"
+      ],
+      "evidenceIds": [
+        "ev-wnz-1"
+      ]
+    }
+  ],
+  "copyEn": {
+    "wnz.rail.city": "Direct rail link connects WNZ to the city center."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "city_arrival"
+      ],
+      "topics": [
+        "CITY_RAIL"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}

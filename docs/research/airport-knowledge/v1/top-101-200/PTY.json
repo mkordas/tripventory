@@ -1,0 +1,82 @@
+{
+  "schemaVersion": "1",
+  "airportId": "46f04744-1d5c-3ead-8c33-af3baaf29937",
+  "iata": "PTY",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "Tocumen International Airport passenger areas",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-pty-rail",
+      "airportId": "46f04744-1d5c-3ead-8c33-af3baaf29937",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport rail/metro station",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [],
+  "journeys": [
+    {
+      "id": "jrn-pty-city-rail",
+      "origin": "p-pty-rail",
+      "destination": "City center",
+      "modes": [
+        "RAIL"
+      ],
+      "instructionKey": "pty.rail.city",
+      "legs": [
+        {
+          "direction": "PTY to city center"
+        }
+      ]
+    }
+  ],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-pty-1",
+      "url": "https://elmetrodepanama.com/puesta-en-marcha-de-ramal-linea-2-facilita-la-movilidad-de-los-viajeros/",
+      "publisher": "Metro de Panamá",
+      "locator": "Line 2 airport branch to Tocumen",
+      "sourceLanguage": "es",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "jrn-pty-city-rail",
+      "fields": [
+        "origin",
+        "modes",
+        "legs"
+      ],
+      "evidenceIds": [
+        "ev-pty-1"
+      ]
+    }
+  ],
+  "copyEn": {
+    "pty.rail.city": "Direct rail link connects PTY to the city center."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "city_arrival"
+      ],
+      "topics": [
+        "CITY_RAIL"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}

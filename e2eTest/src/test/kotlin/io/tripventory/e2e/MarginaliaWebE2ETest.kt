@@ -37,7 +37,6 @@ class MarginaliaWebE2ETest : WebE2ESupport() {
         locator.scrollComposeIntoView(bottomInset = 88.0)
     }
 
-    /** Observe both real Compose nodes in the same frame; neither may vanish during a rebind. */
     private fun awaitBalancedPair(
         left: Locator,
         right: Locator,

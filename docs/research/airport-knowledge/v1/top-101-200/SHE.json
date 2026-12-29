@@ -1,0 +1,82 @@
+{
+  "schemaVersion": "1",
+  "airportId": "1f3c938f-95d5-36f0-82aa-681dacdc8c64",
+  "iata": "SHE",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "Shenyang Taoxian International Airport passenger areas",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-she-rail",
+      "airportId": "1f3c938f-95d5-36f0-82aa-681dacdc8c64",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport rail/metro station",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [],
+  "journeys": [
+    {
+      "id": "jrn-she-city-rail",
+      "origin": "p-she-rail",
+      "destination": "City center",
+      "modes": [
+        "RAIL"
+      ],
+      "instructionKey": "she.rail.city",
+      "legs": [
+        {
+          "direction": "SHE to city center"
+        }
+      ]
+    }
+  ],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-she-1",
+      "url": "https://www.shenyang.gov.cn/english/aboutshenyang/picnews/202601/t20260126_4976823.html",
+      "publisher": "Shenyang Municipal Government",
+      "locator": "Rail/metro connection to Taoxian Airport",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "jrn-she-city-rail",
+      "fields": [
+        "origin",
+        "modes",
+        "legs"
+      ],
+      "evidenceIds": [
+        "ev-she-1"
+      ]
+    }
+  ],
+  "copyEn": {
+    "she.rail.city": "Direct rail link connects SHE to the city center."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "city_arrival"
+      ],
+      "topics": [
+        "CITY_RAIL"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}

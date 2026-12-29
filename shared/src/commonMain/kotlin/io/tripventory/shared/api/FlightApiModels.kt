@@ -20,7 +20,12 @@ data class AirportDto(
 
 /** Offline copy of the IATA airport catalogue. [version] is the server's ETag value (without quotes). */
 @Serializable
-data class AirportSnapshotDto(val version: String, val airports: List<AirportSnapshotEntryDto>)
+data class AirportSnapshotDto(
+    val version: String,
+    val airports: List<AirportSnapshotEntryDto>,
+    /** True only when the server included its complete published-score projection. */
+    val publishedScoresAvailable: Boolean = false
+)
 
 @Serializable
 data class AirportSnapshotEntryDto(
@@ -44,7 +49,9 @@ data class AirportSnapshotEntryDto(
     /** `AirportRarityExplanation` name. */
     val rarityExplanation: String? = null,
     /** Field elevation in metres above sea level (TVAP4); null when unknown (Tier E). */
-    val elevationMeters: Int? = null
+    val elevationMeters: Int? = null,
+    /** Published editorial airport score (TVAP5); null means not rated. */
+    val score: PublishedSightScore? = null
 )
 
 /** Local airport time; [utcOffset] is only sent when the local time is ambiguous because of a clock change. */

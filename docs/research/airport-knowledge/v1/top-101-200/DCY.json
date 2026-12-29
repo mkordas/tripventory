@@ -1,0 +1,139 @@
+{
+  "schemaVersion": "1",
+  "airportId": "7b8f889e-f234-3af0-a4ff-aba784d8eb40",
+  "iata": "DCY",
+  "terminals": [
+    {
+      "id": "main",
+      "name": "Daocheng Yading Terminal",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "airportId": "7b8f889e-f234-3af0-a4ff-aba784d8eb40",
+      "id": "p-dcy-dep",
+      "terminal": "main",
+      "gateOrLandmark": "Departure waiting area (4,411 m elevation)",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "DOMESTIC"
+    },
+    {
+      "airportId": "7b8f889e-f234-3af0-a4ff-aba784d8eb40",
+      "id": "p-dcy-main",
+      "terminal": "main",
+      "gateOrLandmark": "Main passenger terminal",
+      "flow": "MIXED",
+      "securitySide": "LANDSIDE",
+      "borderSide": "DOMESTIC"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-dcy-water",
+      "placeId": "p-dcy-dep",
+      "category": "WATER_REFILL",
+      "operator": "Daocheng Yading Airport",
+      "instructionKey": "dcy.water"
+    },
+    {
+      "id": "svc-dcy-alt",
+      "placeId": "p-dcy-dep",
+      "category": "SIGNATURE_EXPERIENCE",
+      "operator": "Daocheng Yading Airport",
+      "instructionKey": "dcy.alt"
+    }
+  ],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-dcy-1",
+      "url": "https://www.news.cn/20250202/39126ae07d304f369c0d0935e458754b/c.html",
+      "publisher": "Xinhua News Agency",
+      "locator": "Departure waiting area provides hot drinking water (热水), blankets, and oxygen facilities at 4,411 m elevation",
+      "sourceLanguage": "zh",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    },
+    {
+      "id": "ev-dcy-cctv",
+      "url": "https://city.news.cctv.com/2026/02/02/ARTIwdwStrwKTfh7I5xOfw7E260202.shtml",
+      "publisher": "CCTV",
+      "locator": "Oxygen supply, heaters, blankets, Tibetan-Mandarin bilingual desks, hospital emergency link",
+      "sourceLanguage": "zh",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-dcy-alt",
+      "fields": [
+        "category",
+        "placeId"
+      ],
+      "evidenceIds": [
+        "ev-dcy-1",
+        "ev-dcy-cctv"
+      ]
+    },
+    {
+      "subjectId": "svc-dcy-water",
+      "fields": [
+        "category",
+        "placeId"
+      ],
+      "evidenceIds": [
+        "ev-dcy-1"
+      ]
+    }
+  ],
+  "copyEn": {
+    "dcy.water": "Hot drinking water is provided in the departure waiting area.",
+    "dcy.alt": "World's highest civilian airport (4,411 m, opened 2013-09-16); departure waiting area provides oxygen facilities, blankets, heaters, Tibetan-Mandarin desks, and local hospital emergency link."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "main"
+      ],
+      "scenarios": [
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "WATER_REFILL",
+        "SIGNATURE_EXPERIENCE"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "main"
+      ],
+      "scenarios": [
+        "city_arrival"
+      ],
+      "topics": [
+        "TRANSIT"
+      ],
+      "status": "NO_PUBLIC_DETAIL"
+    },
+    {
+      "terminals": [
+        "main"
+      ],
+      "scenarios": [
+        "overnight"
+      ],
+      "topics": [
+        "REST",
+        "SHOWER",
+        "SLEEP_AREA"
+      ],
+      "status": "NO_PUBLIC_DETAIL"
+    }
+  ]
+}
