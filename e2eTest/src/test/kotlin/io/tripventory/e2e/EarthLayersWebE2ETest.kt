@@ -196,12 +196,20 @@ class EarthLayersWebE2ETest : WebE2ESupport() {
         captureEvidence("earth-hybrid-synthetic-wide")
         showActualCredit()
         // Escape must return keyboard focus to the opener. Reopen without a second pointer action.
+        fun reopenFromRestoredFocus() {
+            assertThat(page.locator("#earth-credit-details")).hasCount(0)
+            // Focus is restored after the dialog's separate composition is
+            // removed. Yield actual frames, not a second click or a focus call.
+            page.evaluate("() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(resolve))))")
+            page.keyboard().press("Enter")
+            assertActualCredit()
+        }
         page.keyboard().press("Escape")
-        assertThat(page.locator("#earth-credit-details")).hasCount(0)
-        page.keyboard().press("Enter")
-        assertActualCredit()
+        reopenFromRestoredFocus()
         captureEvidence("earth-hybrid-credit-wide")
         page.locator("#earth-credit-close").clickCompose(bottomInset = 0.0, requireWholeBounds = true, minimumStableMillis = 350L)
+        reopenFromRestoredFocus()
+        page.keyboard().press("Escape")
         assertThat(page.locator("#earth-credit-details")).hasCount(0)
         map.scrollComposeIntoView()
         val box = checkNotNull(map.boundingBox())

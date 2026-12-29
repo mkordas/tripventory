@@ -163,11 +163,30 @@ class TravelStoryDomainIntegrationTest {
         assertEquals(hub.toString(), first.originGeoEntityId)
         assertEquals(fcoId.toString(), first.destinationGeoEntityId)
         assertEquals("FCO", first.destinationLabel)
+        assertEquals("BUS", first.travelMode)
         commits.commit(userId, StoryCommitRequestDto(operationId = result.operationId, journeys = result.journeys))
         val restored = controller.previewFile(exchange.export(userId, "tvx")).journeys.single()
         assertTrue(restored.visits.isEmpty() && restored.flights.isEmpty())
         assertEquals(hub.toString(), restored.legs.single().originGeoEntityId)
         assertEquals(fcoId.toString(), restored.legs.single().destinationGeoEntityId)
+        assertEquals("BUS", restored.legs.single().travelMode)
+        assertEquals(first.time, restored.legs.single().time)
+
+        val helicopter = input.replace("BUS", "HELICOPTER").replace("Transfer", "Helicopter transfer")
+        val parsed = preview(helicopter)
+        val leg = parsed.journeys.single().legs.single()
+        assertEquals(TravelMode.HELICOPTER.name, leg.travelMode)
+        val created = commits.commit(userId, StoryCommitRequestDto(operationId = parsed.operationId, journeys = parsed.journeys))
+        val id = UUID.fromString(created.createdJourneyIds.single())
+        val before = journeys.get(userId, id)
+        assertEquals(TravelMode.HELICOPTER.name, before.legs.single().travelMode)
+        journeys.update(userId, id, UpdateJourneyRequestDto(before.rowVersion, legs = before.legs))
+        val reread = controller.previewFile(exchange.export(userId, "tvx")).journeys.single { it.title == "Helicopter transfer" }
+        assertTrue(reread.visits.isEmpty() && reread.flights.isEmpty())
+        assertEquals(TravelMode.HELICOPTER.name, reread.legs.single().travelMode)
+        assertEquals(leg.time, reread.legs.single().time)
+        assertEquals(hub.toString(), reread.legs.single().originGeoEntityId)
+        assertEquals(fcoId.toString(), reread.legs.single().destinationGeoEntityId)
     }
 
     @Test
@@ -268,6 +287,7 @@ class TravelStoryDomainIntegrationTest {
         }
         val trip = exportedTrips.single { !it.clientKey.startsWith("standalone-") }
         assertEquals("--07",trip.legs.single().time?.rawExpression)
+        assertEquals("BUS",trip.legs.single().travelMode)
         assertEquals("--08",trip.visits.single().time.rawExpression)
         assertEquals(trip.legs.single().clientKey,trip.orderEdges.single().beforeKey)
         assertEquals(trip.visits.single().clientKey,trip.orderEdges.single().afterKey)

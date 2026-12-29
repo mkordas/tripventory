@@ -1,6 +1,7 @@
 package io.tripventory.exchange
 
 import io.tripventory.shared.api.*
+import io.tripventory.shared.domain.TravelMode
 import org.junit.jupiter.api.Test
 import io.tripventory.geography.application.IataHolding
 import java.time.LocalDate
@@ -29,6 +30,24 @@ class ExchangeCodecTest {
     private fun roundTrip(format: String, trips: List<StoryJourneyDraftDto>): List<StoryJourneyDraftDto> {
         val file = writeExchange(format,trips)
         return readExchange(file.name,Base64.getDecoder().decode(file.base64))
+    }
+
+    @Test fun portableTransportModeNeverSilentlyBecomesOther() {
+        fun input(mode: String) = """{"format":"tripventory","schemaVersion":"1.1","journeys":[{
+            "id":"a","title":"Transfer","legs":[{"id":"l","travelMode":"$mode"}]
+        }]}"""
+        for (mode in TravelMode.entries) {
+            val parsed = read("trip.json", input(mode.name))
+            assertEquals(mode.name, parsed.single().legs.single().travelMode)
+            for (format in listOf("tvx", "zip")) {
+                assertEquals(mode.name, roundTrip(format, parsed).single().legs.single().travelMode)
+            }
+        }
+        assertEquals("BUS", read("trip.json", input("coach")).single().legs.single().travelMode)
+        assertFailsWith<IllegalArgumentException> { read("trip.json", input("unsupported-transport")) }
+        // The canonical helicopter mode is deployed; never silently accept a downgrade.
+        assertEquals(TravelMode.HELICOPTER.name,
+            read("trip.json", input("helicopter")).single().legs.single().travelMode)
     }
 
     @Test fun curatedReferencesAreSharedByVisitsAndLegs() {

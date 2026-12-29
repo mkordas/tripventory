@@ -20,7 +20,7 @@ internal class GlobeRing(
     val key: String,
     val xyz: FloatArray,
     val weights: FloatArray,
-    /** Bit 1: on the antimeridian cut, bit 2: on the polar cut. Edges between two such vertices are not coastline. */
+    /** Bit 1: on the antimeridian cut, bit 2: on the polar cut, bits 3 and 4: on a side of a square. Edges between two such vertices are not coastline. */
     val seams: ByteArray,
     val center: GlobeVector,
     val radius: Double,
@@ -32,11 +32,14 @@ internal object GlobeRings {
     private const val MAX_EDGE_DEGREES = 2.0
     private const val SEAM_ANTIMERIDIAN = 1
     private const val SEAM_POLE = 2
+    private const val SEAM_MERIDIAN = 4
+    private const val SEAM_PARALLEL = 8
 
     /** Converts the canonical territory outlines; keeps their order, keys and every vertex. */
     fun build(rings: List<WorldMapRing>): List<GlobeRing> = rings.mapNotNull(::build)
 
-    fun build(ring: WorldMapRing): GlobeRing? {
+    /** @param square sides in degrees of the squares that larger land is cut into, or 0. An edge along such a side is not coastline. */
+    fun build(ring: WorldMapRing, square: Int = 0): GlobeRing? {
         val source = ring.coordinates
         val n = source.size / 2
         if (n < 3) return null
@@ -46,7 +49,8 @@ internal object GlobeRings {
             val p = GlobeVector.of(lat, lon)
             if (points.isNotEmpty() && (points.last() - p).length < 1e-7) return
             points += p
-            seams += (if (abs(lon) >= 179.99) SEAM_ANTIMERIDIAN else 0) or (if (abs(lat) >= 89.9) SEAM_POLE else 0)
+            seams += (if (abs(lon) >= 179.99) SEAM_ANTIMERIDIAN else 0) or (if (abs(lat) >= 89.9) SEAM_POLE else 0) or
+                (if (square > 0 && lon % square == 0.0) SEAM_MERIDIAN else 0) or (if (square > 0 && lat % square == 0.0) SEAM_PARALLEL else 0)
         }
         for (i in 0 until n) {
             val lon = source[i * 2].toDouble()

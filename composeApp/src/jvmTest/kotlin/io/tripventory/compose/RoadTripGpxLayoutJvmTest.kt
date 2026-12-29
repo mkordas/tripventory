@@ -23,8 +23,11 @@ import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import io.tripventory.compose.map.TerritoryNames
 import io.tripventory.compose.timeline.LogbookRow
 import io.tripventory.shared.api.LogbookEntryDto
+import io.tripventory.shared.api.RoadTripCityStopDto
+import io.tripventory.shared.api.RoadTripDto
 import java.lang.reflect.Proxy
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -90,6 +93,157 @@ class RoadTripGpxLayoutJvmTest {
             } finally {
                 scene.close()
             }
+        }
+    }
+
+    @Test
+    fun `short localized starred route and distance fit the compact itinerary`() {
+        val strings = UiStrings(UiLanguages.fromTag("pl"))
+        val density = Density(1f)
+        val trip = RoadTripDto(id = "short-trip", activityId = "activity", title = "Paryż → Frankfurt",
+            captureMode = "HISTORICAL_CITIES", status = "COMPLETED", rowVersion = 0,
+            createdAt = "2026-07-01T10:00:00Z", startsOn = "2026-07-01", endsOn = "2026-07-04",
+            travelMode = "CAR", distanceKm = 477.9, customTitle = false,
+            countriesVisited = listOf("Francja", "Niemcy"), firstTimeCountries = listOf("Francja", "Niemcy"),
+            cityStops = listOf(
+                RoadTripCityStopDto("stop-0", 0, "geo-0", "Paryż", countryNames = listOf("Francja")),
+                RoadTripCityStopDto("stop-1", 1, "geo-1", "Frankfurt", countryNames = listOf("Niemcy")),
+            ))
+        val scene = ImageComposeScene(width = 390, height = 844, density = density) {
+            TripventoryTheme {
+                CompositionLocalProvider(LocalDensity provides density, LocalUiStrings provides strings) {
+                    Column(Modifier.fillMaxWidth().padding(14.dp)) {
+                        RoadTripListItem(trip, strings, onOpen = {}, onEdit = {}, onDelete = {})
+                    }
+                }
+            }
+        }
+        try {
+            scene.render(0L).close()
+            scene.render(32_000_000L).close()
+            val nodes = scene.semanticsOwners.flatMap { it.unmergedRootSemanticsNode.subtree().toList() }
+            fun bounds(tag: String) = nodes.single { it.config.getOrNull(SemanticsProperties.TestTag) == tag }.boundsInRoot
+            val card = bounds("road-trip-item-short-trip")
+            val first = bounds("road-trip-country-fresh-short-trip-0")
+            val second = bounds("road-trip-country-fresh-short-trip-1")
+            val distance = bounds("road-trip-distance-short-trip")
+            assertTrue(card.height <= 120f, "Compact itinerary must retain its height: $card")
+            assertTrue(first.right <= second.left && second.right <= distance.left &&
+                distance.right <= card.right, "Both country labels and distance must fit in one real row")
+            assertTrue(first.top < distance.bottom && distance.top < first.bottom &&
+                second.top < distance.bottom && distance.top < second.bottom, "The trailing distance must share the country row")
+        } finally { scene.close() }
+    }
+
+    @Test
+    fun `compact long trip shows every first recorded country beyond two lines`() =
+        assertLongTripCountries(390, 1f)
+
+    @Test
+    fun `compact long trip keeps every first recorded country readable at 200 percent`() =
+        assertLongTripCountries(320, 2f)
+
+    @Test
+    fun `compact long trip keeps real Polish country names readable at 200 percent`() {
+        val language = UiLanguages.fromTag("pl")
+        val names = TerritoryNames.allFor(language)
+        val countries = listOf("GBR", "CZE", "ARE", "BIH", "MKD", "SAU", "ZAF", "TTO", "COD").map(names::getValue)
+        // The bundled long sovereign-country name, not a fabricated oversized string or fallback key.
+        assertTrue(countries.last() == "Demokratyczna Republika Konga")
+        assertLongTripCountries(320, 2f, languageTag = "pl", countries = countries)
+    }
+
+    private fun assertLongTripCountries(
+        width: Int,
+        fontScale: Float,
+        languageTag: String = "en",
+        countries: List<String> = listOf("United Kingdom", "Czech Republic", "United Arab Emirates",
+            "Bosnia and Herzegovina", "North Macedonia", "Saudi Arabia", "South Africa", "Trinidad and Tobago",
+            "Saint Helena, Ascension and Tristan da Cunha"),
+    ) {
+        val starred = countries.takeLast(3)
+        val trip = RoadTripDto(id = "long-trip", activityId = "activity", title = "Long trip",
+            captureMode = "HISTORICAL_CITIES", status = "COMPLETED", rowVersion = 0,
+            createdAt = "2024-01-01T10:00:00Z", customTitle = true,
+            countriesVisited = countries, firstTimeCountries = starred,
+            cityStops = countries.mapIndexed { index, country ->
+                RoadTripCityStopDto("stop-$index", index, "geo-$index", "City $index", countryNames = listOf(country))
+            })
+        val strings = UiStrings(UiLanguages.fromTag(languageTag))
+        run {
+            val height = 1400
+            val density = Density(1f, fontScale)
+            val scene = ImageComposeScene(width = width, height = height, density = density) {
+                TripventoryTheme {
+                    CompositionLocalProvider(LocalDensity provides density, LocalUiStrings provides strings) {
+                        Column(Modifier.fillMaxWidth().padding(16.dp)) {
+                            RoadTripListItem(trip, strings, onOpen = {}, onEdit = {}, onDelete = {})
+                        }
+                    }
+                }
+            }
+            try {
+                scene.render(0L).close()
+                scene.render(32_000_000L).close()
+                val nodes = scene.semanticsOwners.flatMap { it.unmergedRootSemanticsNode.subtree().toList() }
+                val countryRow = nodes.single { it.config.getOrNull(SemanticsProperties.TestTag) == "road-trip-first-time-${trip.id}" }
+                val first = nodes.single { node ->
+                    node.config.getOrNull(SemanticsProperties.Text)?.any { it.text == "${countries.first()}," } == true
+                }
+                for (country in starred) {
+                    val index = countries.indexOf(country)
+                    val label = if (index < countries.lastIndex) "$country," else country
+                    val group = nodes.single { it.config.getOrNull(SemanticsProperties.TestTag) ==
+                        "road-trip-country-fresh-${trip.id}-$index" }
+                    val star = nodes.single { it.config.getOrNull(SemanticsProperties.TestTag) ==
+                        "road-trip-country-star-${trip.id}-$index" }
+                    val node = nodes.single { item ->
+                        item.config.getOrNull(SemanticsProperties.Text)?.any { it.text == label } == true
+                    }
+                    val bounds = group.boundsInRoot
+                    val glyph = star.boundsInRoot
+                    val nameBounds = node.boundsInRoot
+                    assertTrue(star.config.getOrNull(SemanticsProperties.Text)?.any { it.text == "★" } == true)
+                    assertTrue(glyph.width > 0f && glyph.height > 0f && glyph.left >= bounds.left &&
+                        glyph.right <= nameBounds.left && nameBounds.right <= bounds.right &&
+                        nameBounds.width > 0f && nameBounds.height > 0f && nameBounds.bottom <= bounds.bottom,
+                        "The actual star must sit beside the first line of its country: $country $glyph $nameBounds")
+                    assertTrue(bounds.width > 0f && bounds.height > 0f && bounds.left >= 0f &&
+                        bounds.right <= width.toFloat() && bounds.bottom <= height.toFloat(),
+                        "The actual first recorded country is clipped at $width / $fontScale: $country $bounds")
+                    if (fontScale > 1.25f) {
+                        assertTrue(bounds.width >= countryRow.boundsInRoot.width - 1f,
+                            "Large text needs the full available width: $country $bounds vs ${countryRow.boundsInRoot}")
+                    } else if (country == "South Africa") {
+                        assertTrue(bounds.width < countryRow.boundsInRoot.width - 1f,
+                            "A short ordinary-size star should remain compact: $bounds")
+                    }
+                    assertTrue(bounds.top >= first.boundsInRoot.top + 2 * first.boundsInRoot.height,
+                        "The fixture must exercise a star beyond the old two-line cap")
+                    assertTrue(strings.text(UiTextWorld.ROAD_FIRST_TIME, country) in
+                        group.config.getOrNull(SemanticsProperties.ContentDescription).orEmpty())
+                    val layouts = mutableListOf<TextLayoutResult>()
+                    assertTrue(node.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(layouts) == true)
+                    val layout = layouts.single()
+                    val starLayouts = mutableListOf<TextLayoutResult>()
+                    assertTrue(star.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(starLayouts) == true)
+                    val starLayout = starLayouts.single()
+                    assertTrue(!starLayout.hasVisualOverflow && starLayout.lineCount == 1,
+                        "Star must fit at $width / $fontScale for $country: size=${starLayout.size}, paragraph width=${starLayout.multiParagraph.width}")
+                    assertTrue(kotlin.math.abs(glyph.top + starLayout.firstBaseline - nameBounds.top - layout.firstBaseline) <= 2f,
+                        "The star and actual name first baseline must align: $country")
+                    assertTrue(!layout.hasVisualOverflow,
+                        "$country must be readable, not ellipsized ($width / $fontScale): width=${layout.didOverflowWidth}, height=${layout.didOverflowHeight}, size=${layout.size}, constraints=${layout.layoutInput.constraints}, lines=${layout.lineCount}")
+                    if (fontScale <= 1.25f && country == "South Africa") {
+                        assertTrue(layout.lineCount == 1, "The ordinary compact star must not wrap")
+                        assertTrue(layout.size.width >= kotlin.math.ceil(layout.multiParagraph.width).toInt(),
+                            "The full ordinary star paragraph needs enough physical pixels")
+                    }
+                    if (fontScale > 1.25f && country == countries.last()) {
+                        assertTrue(layout.lineCount >= 2, "The fixture must exercise actual wrapping of a long country name")
+                    }
+                }
+            } finally { scene.close() }
         }
     }
 

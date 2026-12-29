@@ -1,6 +1,7 @@
 package io.tripventory.exchange
 
 import io.tripventory.shared.api.*
+import io.tripventory.shared.domain.TravelMode
 import io.tripventory.shared.domain.story.OrderEdge
 import io.tripventory.shared.domain.story.OrderGraph
 import io.tripventory.shared.domain.story.OrderValidationResult
@@ -313,6 +314,16 @@ internal fun readExchangeWithEndpoints(
         require(ids.isNotEmpty() && keys.size == ids.size && ids.none { it.isBlank() })
         require(j.orderEdges.size <= 10000)
         require(j.title.isNotBlank() && j.orderMode in setOf("ORDERED", "PARTIAL", "UNORDERED"))
+        // A portable record must never silently become OTHER during commit. Explicit
+        // unsupported modes can be imported once the matching domain/migration exists.
+        val legs = j.legs.map { leg ->
+            val raw = leg.travelMode.trim()
+            val canonical = TravelMode.fromStoryApi(raw)
+            require(canonical != TravelMode.OTHER || raw.equals("OTHER", ignoreCase = true)) {
+                "Unsupported transport mode in travel file"
+            }
+            leg.copy(travelMode = canonical.name)
+        }
         require(j.orderMode != "UNORDERED" || j.orderEdges.isEmpty())
         val ranks = j.visits.mapNotNull { it.orderRank }
         require(j.orderMode != "UNORDERED" || ranks.isEmpty())
@@ -330,7 +341,7 @@ internal fun readExchangeWithEndpoints(
         val edges = (j.orderEdges + rankEdges).distinct().map { StoryOrderEdgeDto(keys.getValue(it.beforeKey), keys.getValue(it.afterKey)) }
         require(OrderGraph.validate(keys.values, edges.map { OrderEdge(it.beforeKey, it.afterKey) }) is OrderValidationResult.Valid)
         j.copy(clientKey = if (j.clientKey.startsWith("standalone-")) "standalone-$i" else "j$i", visits = j.visits.map { it.copy(clientKey = keys.getValue(it.clientKey)) },
-            legs = j.legs.map { it.copy(clientKey = keys.getValue(it.clientKey)) },
+            legs = legs.map { it.copy(clientKey = keys.getValue(it.clientKey)) },
             flights = j.flights.map { it.copy(clientKey = keys.getValue(it.clientKey)) }, orderEdges = edges)
     }
 }

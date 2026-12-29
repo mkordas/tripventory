@@ -306,6 +306,8 @@ class TripExchangeWebE2ETest : WebE2ESupport() {
         places.forEach { assertUnknownYear(it.getAsJsonObject("time"),8) }
         val outbound = legs.single { it.get("direction").asString == "OUTBOUND" }
         val back = legs.single { it.get("direction").asString == "RETURN" }
+        assertEquals("BUS", outbound.get("travelMode").asString)
+        assertEquals("CAR", back.get("travelMode").asString)
         assertUnknownYear(outbound.getAsJsonObject("time"),7)
         assertUnknownYear(back.getAsJsonObject("time"),9)
         val expected = visitKeys.map { outbound.get("id").asString to it }.toSet() +

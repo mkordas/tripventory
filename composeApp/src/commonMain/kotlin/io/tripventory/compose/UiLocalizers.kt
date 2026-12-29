@@ -8,6 +8,7 @@ fun localizedTravelMode(strings: UiStrings, mode: io.tripventory.shared.domain.T
         io.tripventory.shared.domain.TravelMode.TRAIN -> UiText.MODE_TRAIN
         io.tripventory.shared.domain.TravelMode.BUS -> UiText.MODE_BUS
         io.tripventory.shared.domain.TravelMode.FERRY -> UiText.MODE_FERRY
+        io.tripventory.shared.domain.TravelMode.HELICOPTER -> UiText.MODE_HELICOPTER
         io.tripventory.shared.domain.TravelMode.BICYCLE -> UiText.MODE_BICYCLE
         io.tripventory.shared.domain.TravelMode.WALKING -> UiText.MODE_WALKING
         io.tripventory.shared.domain.TravelMode.HIKING -> UiText.MODE_HIKING

@@ -27,7 +27,7 @@ internal data class GlobeRoute(val points: List<GlobeVector>, val kind: GlobeRou
 internal enum class GlobeMarkerKind { ORIGIN, DESTINATION, ABANDONED }
 
 @Immutable
-internal data class GlobeMarker(val position: GlobeVector, val kind: GlobeMarkerKind, val label: String? = null)
+internal data class GlobeMarker(val position: GlobeVector, val kind: GlobeMarkerKind, val label: String? = null, val flag: GlobeFlag? = null)
 
 @Immutable
 internal data class GlobeAircraft(
@@ -69,10 +69,26 @@ internal data class GlobePalette(
     val muted: Color,
     val label: Color,
     val visitedGradientEnd: Color? = null,
-)
+    /** Colours of the sky from top to bottom; null leaves it in [space]. */
+    val sky: List<Color>? = null,
+    /** Words on the sky. [ink] stays for everything that lies on the Earth. */
+    val type: Color = Color.White,
+    val quietType: Color = Color(0xFFD3DCEC),
+    /** Changing colours of a block of codes. */
+    val tints: List<Color> = listOf(Color.White, Color(0xFF8FEFFF), Color(0xFF9CB8FF), Color(0xFFC3A8FF)),
+    /** Start and end colours of film routes. */
+    val arcs: List<Pair<Color, Color>> = listOf(Color(0xFF216BFF) to Color(0xFF73EDFF), Color(0xFF8C5CFF) to Color(0xFF73EDFF), Color(0xFF216BFF) to Color(0xFF8C5CFF)),
+    val glow: Color = Color(0xFF73EDFF),
+    /** Routes add their light to a dark picture; over a bright one they are painted. */
+    val additive: Boolean = true,
+) {
+    val bright: Boolean get() = !additive
+}
 
 /** Atlas: deep ocean, quiet slate land and crisp outlines, so the journey is always the brightest thing on screen. */
-internal fun globePalette(): GlobePalette = GlobePalette(
+internal fun globePalette(): GlobePalette = ATLAS_PALETTE
+
+private val ATLAS_PALETTE = GlobePalette(
     space = Color(0xFF0A0E18),
     oceanDeep = Color(0xFF10304F),
     oceanShelf = Color(0xFF2A6390),
