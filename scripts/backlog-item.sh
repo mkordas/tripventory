@@ -495,7 +495,8 @@ profiles, models, guide_errors = load_guide(os.environ.get("MODEL_GUIDE_FILE", "
 
 # Rating authoring/review is an editorial decision, not a cheap mechanical task.
 # Require the explicit profile for known rating lanes; guard all overrides and even legacy claims.
-PLACE_RATING_MODELS = {
+SEARCH_MAX_MODELS = {"gpt-6-astra", "gpt-6.1-sol"}
+PLACE_RATING_MODELS = SEARCH_MAX_MODELS | {
     "claude-sonnet", "gpt-6.2-sol", "gemini-4-neon",
     "claude-opus-5-6", "claude-opus-5-5", "gpt-6.3-astra", "claude-fable-5-2",
     "gemini-4-argon", "gemini-3.8-flash",
@@ -528,21 +529,19 @@ def rating_wave(it):
     return re.fullmatch(r"TV-12(?:7[1-9]|8[0-7])", it["id"]) is not None
 
 
-def rating_wave_run(model, effort):
-    return model == "gpt-6.3-astra" and effort == "medium"
-
-
-def astra_rating_medium(it, model_id, effort):
-    return ((it["tier"] == "med" or rating_wave(it)) and rating_wave_run(model_id, effort))
+def rating_floor(it, model_id):
+    if model_id in SEARCH_MAX_MODELS:
+        return "max"
+    if model_id == "gpt-6.3-astra" and (it["tier"] == "med" or rating_wave(it)):
+        return "medium"
+    if model_id == "claude-opus-5-5" and it["tier"] == "med":
+        return "medium"
+    return "high"
 
 
 def model_slots(it):
     # Escalation order. A per-ticket Model: override replaces the profile's primary for that ticket only.
     p = (profiles or {}).get(it["profile"])
-    if rating_wave(it):
-        # Both MED and HIGH follow-up tickets use this exact fresh-claim slot.
-        model = (models or {}).get("gpt-6.3-astra")
-        return [("primary", model, "medium")] if p and model and "medium" in model["efforts"] else []
     slots = list(p["slots"]) if p else []
     if it.get("override"):
         override_model, override_effort = it["override"]
@@ -581,14 +580,11 @@ def model_slots(it):
                       and not effort_at_least(effort, "medium") else effort)
                      for role, model, effort in slots]
     if place_rating(it):
-        # Michał explicitly approved the Astra 6.3 Medium floor only for
-        # MED ratings; stronger explicit effort remains binding.
-        slots = [(role, model, "medium" if role != "override" and
-                  astra_rating_medium(it, model["id"], "medium") else effort)
-                 for role, model, effort in slots]
-        slots = [slot for slot in slots if slot[1]["id"] in PLACE_RATING_MODELS and
-                 (slot[2] in ("high", "xhigh", "max") or
-                  astra_rating_medium(it, slot[1]["id"], slot[2]))]
+        # Only the standard High recommendation can have a Medium exception.
+        # Higher recommendations and explicit overrides remain binding.
+        slots = [(role, model, rating_floor(it, model["id"]) if role != "override" and effort == "high" else effort)
+                 for role, model, effort in slots if model["id"] in PLACE_RATING_MODELS
+                 and effort_at_least(effort, rating_floor(it, model["id"]))]
     return [(role, model, helium_effort_floor(it, model["id"], effort))
             for role, model, effort in slots]
 
@@ -679,8 +675,6 @@ def fit(it, slot):
 
 
 def fresh_model_allowed(it, model_id):
-    if rating_wave(it) and model_id != "gpt-6.3-astra":
-        return False
     if model_id in RETIRED_MODELS:
         return False
     # Claude Haiku is an economical model for LOW work only.
@@ -698,7 +692,7 @@ def fresh_model_slots(it, *, for_agent=False):
     slots = []
     candidates = model_slots(it)
     if (it["tier"] in {"low", "med"} and it["profile"] in ASTRA_MED.keys() | {"art", "verify"}
-            and not place_rating(it) and not rating_wave(it)):
+            and not place_rating(it)):
         listed = {model["id"] for _, model, _ in candidates}
         for mid in ("claude-opus-5-6", "claude-opus-5-5", "gpt-6.3-astra"):
             if mid in (models or {}) and mid not in listed and "medium" in models[mid]["efforts"]:
@@ -810,12 +804,12 @@ def parse_run(it):
             it["why"] = value
         else:
             it["run_errors"].append(f"unknown Run: clause {key or part}")
-    if rating_wave(it) and it["override"] and not rating_wave_run(it["override"][0]["id"], it["override"][1]):
-        it["run_errors"].append("rating follow-up requires GPT-6.3 Astra Medium")
+    if (it["profile"] == "source-research" and it["override"]
+            and it["override"][0]["id"] in SEARCH_MAX_MODELS and it["override"][1] != "max"):
+        it["run_errors"].append("this search model requires Max")
     if place_rating(it) and it["override"]:
         model_id, effort = it["override"][0]["id"], it["override"][1]
-        astra_medium = astra_rating_medium(it, model_id, effort)
-        if model_id not in PLACE_RATING_MODELS or (effort not in ("high", "xhigh", "max") and not astra_medium):
+        if model_id not in PLACE_RATING_MODELS or not effort_at_least(effort, rating_floor(it, model_id)):
             it["run_errors"].append("place-rating override requires an approved strong model at its rating floor")
     if it["override"] and it["profile"] in {"secure", "secure-pinned"}:
         # A per-ticket preference may strengthen an approved security slot, never
@@ -1042,10 +1036,10 @@ if fixed_effort_model is not None and (fixed_effort is None or not agent_models 
     sys.exit(2)
 
 def local_policy_slot_ok(it, model_id, effort):
-    if rating_wave(it):
-        return rating_wave_run(model_id, effort)
     if local_model_policy != "astra":
         return True
+    if rating_wave(it):
+        return model_id == "gpt-6.3-astra" and effort == "medium"
     expected = {"low": "gemini-helium", "med": "gpt-6.3-astra", "high": "gpt-6-astra"}
     allowed = {"low": {"medium", "high"}, "med": {"low", "medium"}, "high": {"high"}}
     return model_id == expected.get(it["tier"]) and effort in allowed.get(it["tier"], set())
@@ -1112,7 +1106,7 @@ def effort_hint(it):
     # executor when effort is the remaining mismatch, never a pinned route.
     remaining = set(agent_models or {}) - unavailable
     if (effort_control == "fixed" or len(remaining) != 1
-            or route_enabled or local_model_policy or rating_wave(it) or not profile_ok(it)):
+            or route_enabled or local_model_policy or not profile_ok(it)):
         return None
     mid = next(iter(remaining))
     if not set(effective_needs(it)) <= (agent_caps or set()):
@@ -1183,11 +1177,8 @@ def claim_gate(it, claim_model, claim_effort):
         return "declared effort differs from live CLAUDE_EFFORT. " + (hint or "Refresh the executor before claim")
     if claim_model in unavailable:
         return "model unavailable in this session"
-    if rating_wave(it):
-        if not rating_wave_run(claim_model, claim_effort):
-            return "owner-approved rating follow-up requires exactly GPT-6.3 Astra Medium"
-        if not profile_ok(it):
-            return "invalid or unavailable rating follow-up Run: profile"
+    if rating_wave(it) and not profile_ok(it):
+        return "invalid or unavailable rating follow-up Run: profile"
     if (local_model_policy == "astra" and it["tier"] != "low"
             and "web-research" in effective_needs(it)
             and not native_exa_proof_ok(it, claim_model, claim_effort)):
@@ -1260,17 +1251,14 @@ def run_summary(it):
 def run_expansion(it):
     if not it["profile"]:
         return "*(Run: none declared; automatic dispatch skips this ticket. See docs/agent/MODEL_GUIDE.md.)*"
-    if rating_wave(it):
-        text = f"*(Run: {it['profile']} → GPT-6.3 Astra · medium; owner-approved exact slot, no fallback"
-    else:
-        # Report the same ordered options used by --run-model on every tier.
-        slots = fresh_model_slots(it)
-        allowed = [f"{m['name']} · {effort}" for _, m, effort in slots if m["id"] not in unavailable]
-        text = f"*(Run: {it['profile']} → " + ("; ".join(allowed) or "no eligible model under the active policy")
-        for role, m, effort in model_slots(it):
-            if (role == "fallback" and (role, m, effort) not in slots
-                    and fresh_model_allowed(it, m["id"]) and m["id"] not in unavailable):
-                text += f"; stronger fallback after claim only: {m['name']} · {effort}"
+    # Report the same ordered options used by --run-model on every tier.
+    slots = fresh_model_slots(it)
+    allowed = [f"{m['name']} · {effort}" for _, m, effort in slots if m["id"] not in unavailable]
+    text = f"*(Run: {it['profile']} → " + ("; ".join(allowed) or "no eligible model under the active policy")
+    for role, m, effort in model_slots(it):
+        if (role == "fallback" and (role, m, effort) not in slots
+                and fresh_model_allowed(it, m["id"]) and m["id"] not in unavailable):
+            text += f"; stronger fallback after claim only: {m['name']} · {effort}"
     text += f"; needs: {', '.join(effective_needs(it)) or 'none'}"
     if agent_models:
         slot = agent_slot(it)
