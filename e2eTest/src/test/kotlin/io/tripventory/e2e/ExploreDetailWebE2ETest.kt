@@ -185,8 +185,15 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
         assertThat(sights).hasAccessibleName(expectedSightsName)
         val canvas = page.locator("#country-map-canvas")
         val popup = page.locator("#collected-landmark-popup")
-        fun checkLandmarks(visible: Boolean, toggle: Boolean = false) {
-            layers.clickComposeInMainList()
+        fun checkLandmarks(visible: Boolean, toggle: Boolean = false, afterReload: Boolean = false) {
+            if (afterReload) {
+                // A restored catalogue can render before the offline receipt finishes.
+                // Admit one real click only after pixels and the containing pane settle
+                // across the two-second receipt window; do not retry a wrong click.
+                check(layers.isEnabled())
+                val hit = layers.requirePaintedRouteTarget(paneId = "main-scroll-list", minimumStableMillis = 2500L)
+                page.mouse().click(hit.x + hit.width / 2.0, hit.y + hit.height / 2.0)
+            } else layers.clickComposeInMainList()
             assertThat(landmarks).containsText("Collected landmarks")
             if (toggle) landmarks.clickComposeInMainList()
             assertThat(landmarks).hasAttribute("aria-selected", visible.toString())
@@ -231,7 +238,7 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
         }
         assertThat(sights).isVisible()
         assertThat(sights).hasAccessibleName(expectedSightsName)
-        checkLandmarks(true)
+        checkLandmarks(true, afterReload = true)
         assertEquals(0, detailRequests)
         // The deliberately injected response is not a production error. Remove only matching
         // diagnostics, once per intercepted response; all other errors still fail teardown.
