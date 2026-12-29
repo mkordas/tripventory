@@ -20,6 +20,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -36,6 +37,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -55,6 +57,7 @@ import androidx.compose.ui.unit.sp
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.TripFlagRow
 import io.tripventory.compose.TripventorySemanticColors
+import io.tripventory.compose.UiText
 import io.tripventory.compose.TravelDataApi
 import io.tripventory.compose.UiTextQuickCapture
 import io.tripventory.compose.art.InkState
@@ -62,10 +65,12 @@ import io.tripventory.compose.icons.CollectibleCategory
 import io.tripventory.shared.api.PlaceDto
 import io.tripventory.shared.api.StoryAssumptionDto
 import io.tripventory.shared.api.StoryCandidatePlaceDto
+import io.tripventory.shared.api.StoryFlightDraftDto
 import io.tripventory.shared.api.StoryJourneyDraftDto
 import io.tripventory.shared.api.StoryReconstructionDto
 import io.tripventory.shared.api.StoryVisitDraftDto
 import io.tripventory.shared.domain.GeoCoordinate
+import io.tripventory.shared.flight.needsTimes
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 
@@ -92,6 +97,7 @@ internal fun StoryReviewScreen(
     onUpdateJourney: (journeyKey: String, payload: JourneyEditPayload) -> Unit,
     onUpdateVisit: (journeyKey: String?, updated: StoryVisitDraftDto) -> Unit,
     onToggleFlightIncluded: (journeyKey: String?, flightKey: String) -> Unit,
+    onUpdateFlight: (journeyKey: String?, updated: StoryFlightDraftDto) -> Unit,
     onRemoveAssumption: (assumptionKey: String) -> Unit,
     onAcceptBirthYear: (Int) -> Unit,
     travelDataApi: TravelDataApi,
@@ -124,8 +130,10 @@ internal fun StoryReviewScreen(
     val needsPassenger = includedJourneys.any { j -> j.flights.any { it.included && it.needsPassengerConfirmation } } ||
         reconstruction.standaloneFlights.any { it.included && it.needsPassengerConfirmation }
     val hasUnresolvedSelected = reconstruction.hasUnresolvedSelectedVisit()
+    val includedFlights = includedJourneys.flatMap { it.flights } + reconstruction.standaloneFlights
+    val missingTimes = includedFlights.any { it.included && it.needsTimes }
     val canSave = !saving && !recomputing && recomputeError == null && totalToSave > 0 &&
-        !hasUnresolvedSelected && (!needsPassenger || passengerNameMatches == true)
+        !hasUnresolvedSelected && !missingTimes && (!needsPassenger || passengerNameMatches == true)
 
     Column(modifier = modifier.fillMaxSize().testTag("story-review-screen")) {
         Column(
@@ -160,12 +168,7 @@ internal fun StoryReviewScreen(
                         modifier = Modifier.semantics { heading() }
                     )
                     Text(
-                        text = strings.text(
-                            UiTextStory.REVIEW_SUMMARY,
-                            includedJourneys.size,
-                            includedVisitsCount,
-                            includedFlightsCount
-                        ),
+                        text = storyReviewSummary(strings, includedJourneys.size, includedVisitsCount, includedFlightsCount),
                         style = MaterialTheme.typography.bodySmall,
                         color = scheme.onSurfaceVariant,
                         modifier = Modifier.testTag("story-review-summary")
@@ -403,7 +406,8 @@ internal fun StoryReviewScreen(
                             onStartEditVisit = { v -> editingVisitTarget = active.clientKey to v },
                             onApplyVisit = { u -> onUpdateVisit(active.clientKey, u); editingVisitTarget = null },
                             onCancelVisit = { editingVisitTarget = null },
-                            onToggleFlightIncluded = { fKey -> onToggleFlightIncluded(active.clientKey, fKey) }
+                            onToggleFlightIncluded = { fKey -> onToggleFlightIncluded(active.clientKey, fKey) },
+                            onUpdateFlight = { onUpdateFlight(active.clientKey, it) }
                         )
                     }
                 }
@@ -428,7 +432,8 @@ internal fun StoryReviewScreen(
                             onStartEditVisit = { v -> editingVisitTarget = journey.clientKey to v },
                             onApplyVisit = { u -> onUpdateVisit(journey.clientKey, u); editingVisitTarget = null },
                             onCancelVisit = { editingVisitTarget = null },
-                            onToggleFlightIncluded = { fKey -> onToggleFlightIncluded(journey.clientKey, fKey) }
+                            onToggleFlightIncluded = { fKey -> onToggleFlightIncluded(journey.clientKey, fKey) },
+                            onUpdateFlight = { onUpdateFlight(journey.clientKey, it) }
                         )
                     }
                 }
@@ -443,7 +448,13 @@ internal fun StoryReviewScreen(
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
                 Text(
-                    text = strings.text(UiTextStory.REVIEW_STANDALONE),
+                    text = strings.text(
+                        when {
+                            reconstruction.standaloneFlights.isEmpty() -> if (reconstruction.journeys.isEmpty()) UiTextStory.JOURNEY_PLACES else UiTextStory.REVIEW_STANDALONE
+                            reconstruction.journeys.isEmpty() && reconstruction.standaloneVisits.isEmpty() -> UiTextStory.JOURNEY_FLIGHTS
+                            else -> UiTextStory.REVIEW_STANDALONE
+                        }
+                    ),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
                     modifier = Modifier.semantics { heading() }
@@ -467,7 +478,13 @@ internal fun StoryReviewScreen(
                     )
                 }
                 reconstruction.standaloneFlights.forEach { flight ->
-                    StoryFlightCard(flight = flight, onToggleIncluded = { onToggleFlightIncluded(null, flight.clientKey) })
+                    key(flight.clientKey) {
+                        StoryFlightCard(
+                            flight = flight,
+                            onToggleIncluded = { onToggleFlightIncluded(null, flight.clientKey) },
+                            onUpdate = { onUpdateFlight(null, it) }
+                        )
+                    }
                 }
             }
         }
@@ -562,7 +579,7 @@ internal fun StoryReviewScreen(
                 modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Assertive }.testTag("story-save-error")
             ) {
                 Text(
-                    text = saveError.ifBlank { strings.text(UiTextStory.REVIEW_SAVE_ERROR) },
+                    text = strings.text(saveError.ifBlank { UiTextStory.REVIEW_SAVE_ERROR }),
                     style = MaterialTheme.typography.bodySmall,
                     color = TripventorySemanticColors.onWarningContainer,
                     modifier = Modifier.padding(14.dp)
@@ -570,10 +587,22 @@ internal fun StoryReviewScreen(
             }
         }
 
-        OutlinedButton(
+        if (missingTimes) {
+            Text(
+                text = strings.text(UiTextStory.FLIGHT_TIMES_BEFORE_SAVE),
+                style = MaterialTheme.typography.bodySmall,
+                color = TripventorySemanticColors.warning,
+                modifier = Modifier.fillMaxWidth().testTag("story-flight-times-before-save")
+            )
+        }
+
+        TextButton(
             onClick = { focus.clearFocus(force = true); onEditTranscript() },
-            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
-        ) { Text(strings.text(UiTextStory.REVIEW_EDIT), color = scheme.onSurfaceVariant) }
+            modifier = Modifier.align(Alignment.CenterHorizontally).heightIn(min = 48.dp).testTag("story-review-edit-text")
+        ) {
+            Icon(Icons.Default.Edit, contentDescription = null, modifier = Modifier.padding(end = 8.dp).size(18.dp))
+            Text(strings.text(UiTextStory.REVIEW_EDIT_TEXT))
+        }
         }
 
         // Sticky bottom action bar so primary Save CTA is always reachable without scrolling.
@@ -604,7 +633,6 @@ internal fun StoryReviewScreen(
                         text = when {
                             saving -> strings.text(UiTextStory.REVIEW_SAVING)
                             recomputing -> strings.text(UiTextStory.REVIEW_RECOMPUTING)
-                            totalToSave == 1 -> strings.text(UiTextStory.REVIEW_SAVE_ONE)
                             else -> strings.text(UiTextStory.REVIEW_SAVE, totalToSave)
                         },
                         style = MaterialTheme.typography.titleMedium,
@@ -642,7 +670,7 @@ internal fun StoryReviewScreen(
                 }
             },
             confirmButton = {
-                TextButton(onClick = { candidatePickerTarget = null }) { Text(strings.text(UiTextStory.INPUT_CANCEL)) }
+                TextButton(onClick = { candidatePickerTarget = null }) { Text(strings.text(UiText.COMMON_CANCEL)) }
             }
         )
     }
@@ -840,7 +868,8 @@ private fun StoryJourneyShowcase(
     onStartEditVisit: (StoryVisitDraftDto) -> Unit,
     onApplyVisit: (StoryVisitDraftDto) -> Unit,
     onCancelVisit: () -> Unit,
-    onToggleFlightIncluded: (String) -> Unit
+    onToggleFlightIncluded: (String) -> Unit,
+    onUpdateFlight: (StoryFlightDraftDto) -> Unit
 ) {
     val strings = LocalUiStrings.current
     val scheme = MaterialTheme.colorScheme
@@ -966,7 +995,9 @@ private fun StoryJourneyShowcase(
         }
 
         journey.flights.forEach { flight ->
-            StoryFlightCard(flight = flight, onToggleIncluded = { onToggleFlightIncluded(flight.clientKey) })
+            key(flight.clientKey) {
+                StoryFlightCard(flight = flight, onToggleIncluded = { onToggleFlightIncluded(flight.clientKey) }, onUpdate = onUpdateFlight)
+            }
         }
     }
 }
