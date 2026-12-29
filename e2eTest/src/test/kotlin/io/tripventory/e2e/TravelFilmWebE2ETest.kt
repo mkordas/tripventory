@@ -38,6 +38,7 @@ class TravelFilmWebE2ETest : WebE2ESupport() {
     @Tag("mobile")
     fun `the page of a planned flight shows its own film`() = withFailureArtifact {
         val id = com.google.gson.JsonParser.parseString(seedManualFlight("LO3920", "KRK", "FRA", "2030-06-15T08:00", "2030-06-15T09:40", status = "PLANNED")).asJsonObject.get("id").asString
+        val pictures = serveCraft()
         page.navigate("$webBaseUrl/#/flights/$id")
         // A cold flight header can gain the LOT logo and wrapped airport names after
         // the film button mounts. Wait for the blocks above it before one real click.
@@ -50,6 +51,7 @@ class TravelFilmWebE2ETest : WebE2ESupport() {
         page.locator("#travel-film-preview").waitFor()
         assertEquals(0, page.locator("#travel-film-highlights").count(), "One flight has no other stories")
         assertThat(page.locator("#travel-film-summary")).containsText("Flights: 1 · Length: 0:")
+        page.waitForCondition { pictures.size == 2 }
         page.locator("#travel-film-scrub").clickComposeInMainList(horizontalFraction = 0.9, minimumStableMillis = 180)
         page.locator("#travel-film-play").waitFor()
         page.locator("#travel-film-preview").scrollComposeIntoView()
@@ -59,12 +61,27 @@ class TravelFilmWebE2ETest : WebE2ESupport() {
         page.locator("#flight-detail-page").waitFor()
     }
 
+    /** The pictures of the vehicles as the web server delivers them. Returns the names that the page asked for. */
+    private fun serveCraft(): List<String> {
+        val asked = mutableListOf<String>()
+        page.route("**/craft/**") { route ->
+            val name = route.request().url().substringAfterLast('/')
+            asked += name
+            route.fulfill(com.microsoft.playwright.Route.FulfillOptions().setPath(craft.resolve(name))
+                .setContentType(if (name.endsWith(".json")) "application/json" else "image/webp").setHeaders(mapOf("Access-Control-Allow-Origin" to "*")))
+        }
+        return asked
+    }
+
+    private val craft = listOf("server-assets/craft", "../server-assets/craft").map { java.nio.file.Path.of(it) }.first(java.nio.file.Files::isDirectory)
+
     private fun watchFilm(phone: Boolean, capture: (story: String) -> Unit) {
         seedManualFlight("LH1363", "KRK", "FRA", "2025-05-01T08:00", "2025-05-01T09:40")
         seedManualFlight("LH1034", "FRA", "CDG", "2025-05-02T10:00", "2025-05-02T11:15")
         seedManualFlight("LH1035", "CDG", "FRA", "2025-05-20T12:00", "2025-05-20T13:15")
         val uploads = mutableListOf<String>()
         page.onRequest { if (it.method() != "GET" && it.url().startsWith(backendBaseUrl)) uploads += it.url() }
+        val pictures = serveCraft()
         page.navigate("$webBaseUrl/#/achievements")
         page.locator("#wrapped-open").clickComposeInMainList()
         page.locator("#wrapped-preview").waitFor()
@@ -73,10 +90,11 @@ class TravelFilmWebE2ETest : WebE2ESupport() {
         tap("wrapped-tab-video")
         page.locator("#wrapped-tab-video[aria-selected=true]").waitFor()
         uploads.clear()
+        assertEquals(emptyList<String>(), pictures, "Nothing is fetched before a film opens")
         tap("wrapped-video-travel-film")
         // Without a chosen year the film opens the latest one that has journeys.
         val summary = page.locator("#travel-film-summary")
-        assertThat(summary).containsText("Flights: 3 · Ferries: 0 · Length: 0:08", com.microsoft.playwright.assertions.LocatorAssertions.ContainsTextOptions().setTimeout(60_000.0))
+        assertThat(summary).containsText("Flights: 3 · Length: 0:08", com.microsoft.playwright.assertions.LocatorAssertions.ContainsTextOptions().setTimeout(60_000.0))
         assertThat(page.locator("#wrapped-period-2025[aria-selected=true]")).isVisible()
         // The Studio opens before the first airport catalogue of a new browser; the routes must follow by themselves.
         assertThat(page.locator("#travel-film-note-incomplete")).hasCount(0, com.microsoft.playwright.assertions.LocatorAssertions.HasCountOptions().setTimeout(60_000.0))
@@ -124,7 +142,7 @@ class TravelFilmWebE2ETest : WebE2ESupport() {
         capture("day")
         tap("travel-film-highlight-year")
         page.locator("#travel-film-theme-day[aria-selected=true]").waitFor()
-        assertThat(summary).containsText("Flights: 3 · Ferries: 0 · Length: 0:08")
+        assertThat(summary).containsText("Flights: 3 · Length: 0:08")
         assertTrue(uploads.isEmpty(), "The film stays on the device: $uploads")
         tap("wrapped-video-recap")
         page.locator("#motion-preview").waitFor()
