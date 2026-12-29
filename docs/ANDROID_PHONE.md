@@ -1,4 +1,4 @@
-# Personal Android builds
+# Public Android test builds
 
 After the first successful push CI containing the workflow, run the setup
 script on a trusted owner machine. It creates a main-only android-phone
@@ -20,7 +20,7 @@ Android may require confirmation. Direct downloads are also available on
 Every phone-N prerelease and its assets are public.
 
 The workflow coalesces queued builds and picks the latest successful main
-push by CI creation order. Manual dispatch retries the same selection.
+push by CI creation order and checks it is still an ancestor of main. A green revision from before the personal phone build was introduced is not signed. The unsigned and signed APKs must both declare the personal package and the exact selected CI run number, and must not be debuggable. Manual dispatch retries the same selection.
 If asset upload fails after draft creation, delete only the incomplete draft
 before retrying. Set PHONE_APK_ENABLED to false to pause builds.
 
