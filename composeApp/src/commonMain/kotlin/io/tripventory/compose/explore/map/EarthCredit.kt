@@ -13,11 +13,15 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
@@ -83,13 +87,30 @@ internal fun EarthCredit(entries: List<EarthCreditEntry>, modifier: Modifier = M
     if (entries.isEmpty()) return
     val strings = LocalUiStrings.current
     var open by remember { mutableStateOf(false) }
+    var restoreFocus by remember { mutableStateOf(false) }
+    val opener = remember { FocusRequester() }
+    fun close() {
+        restoreFocus = true
+        open = false
+    }
+    // AlertDialog owns a separate focus scope. Restore the actual opener only
+    // after that scope is removed, never on first composition. If the imagery
+    // expires and this control disappears, the effect is cancelled with it.
+    LaunchedEffect(open, restoreFocus) {
+        if (!open && restoreFocus) {
+            withFrameNanos { }
+            withFrameNanos { }
+            opener.requestFocus()
+            restoreFocus = false
+        }
+    }
     TextButton(
         onClick = { open = true },
-        modifier = modifier.heightIn(min = 48.dp).testTag("earth-credit"),
+        modifier = modifier.focusRequester(opener).heightIn(min = 48.dp).testTag("earth-credit"),
     ) { DisableSelection { Text(strings.text(EarthLayerText.CREDIT_BUTTON), style = MaterialTheme.typography.labelMedium) } }
     if (open) {
         AlertDialog(
-            onDismissRequest = { open = false },
+            onDismissRequest = ::close,
             title = { Text(strings.text(EarthLayerText.CREDIT_TITLE)) },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState()).testTag("earth-credit-details")) {
@@ -115,7 +136,7 @@ internal fun EarthCredit(entries: List<EarthCreditEntry>, modifier: Modifier = M
                 }
             },
             confirmButton = {
-                TextButton(onClick = { open = false }, modifier = Modifier.heightIn(min = 48.dp).testTag("earth-credit-close")) {
+                TextButton(onClick = ::close, modifier = Modifier.heightIn(min = 48.dp).testTag("earth-credit-close")) {
                     DisableSelection { Text(strings.text(EarthLayerText.CLOSE)) }
                 }
             },

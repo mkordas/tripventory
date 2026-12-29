@@ -181,13 +181,13 @@ class OfflineReadCache(
     private val denialPersistence = Mutex()
 
     suspend fun resolvePrivateRead(scope: String, attempt: Long, allowed: Boolean, evictOnFailure: List<String> = emptyList(),
-        relatedDenial: Pair<String, Long>? = null): Boolean =
+        relatedDenial: Pair<String, Long>? = null, grantCurrent: () -> Boolean = { true }): Boolean =
         if (scope.startsWith(FLIGHT_JOURNEY_SCOPE_PREFIX)) {
             require(relatedDenial == null && evictOnFailure.isEmpty())
             if (allowed) false else denyFlightJourneyRead(scope, attempt)
         } else resolvePrivateReadInternal(scope, attempt, allowed,
             if (scope == KEY_VISIT_TIMELINE) (evictOnFailure + KEY_VISITS).distinct() else evictOnFailure,
-            relatedDenial, countryProgress = null)
+            relatedDenial, countryProgress = null, grantCurrent = grantCurrent)
 
     // A journey denial never deletes the user's archive. The fallback witness is
     // independent of the primary marker, including when its write/readback fails.
@@ -393,8 +393,10 @@ class OfflineReadCache(
         flightRecovery: FlightRecovery? = null,
         visitTimelineRecovery: String? = null,
         recordRecovery: String? = null,
+        grantCurrent: () -> Boolean = { true },
     ): Boolean {
         require(!allowed || relatedDenial == null)
+        if (allowed && !grantCurrent()) return false
         if (!currentPrivateRead(scope, attempt) || relatedDenial?.let { !currentPrivateRead(it.first, it.second) } == true) return false
         val epoch = cacheEpoch
         fun recoveryCurrent() = flightRecovery?.sourceAttempts?.all { (key, generation) ->
@@ -415,7 +417,7 @@ class OfflineReadCache(
         }
         return try {
             denialPersistence.withLock {
-                if (cacheEpoch != epoch) return@withLock false
+                if (cacheEpoch != epoch || (allowed && !grantCurrent())) return@withLock false
                 val current = currentPrivateRead(scope, attempt)
                 // A paired denial was installed while this attempt was authoritative, before
                 // it could suspend on the mutex. A later begin does not undo that refusal.
@@ -517,6 +519,7 @@ class OfflineReadCache(
                 }
                 // Another scope can be revoked while the country write is flushing. Read
                 // the live marker set only now, so that its denial is not dropped.
+                if (allowed && !grantCurrent()) return@withLock false
                 val old = _privateReadDenials.value
                 val next = if (allowed) old - scope else if (current) old + scope + listOfNotNull(relatedDenial?.first) else old
                 if (allowed && old == next && persistedDenials?.let { scope !in it && it == next } == true) return@withLock true
@@ -558,7 +561,7 @@ class OfflineReadCache(
                     persistedDenials = null
                     return@withLock false
                 }
-                if (!currentPrivateRead(scope, attempt) || !recoveryCurrent()) {
+                if (!currentPrivateRead(scope, attempt) || !recoveryCurrent() || (allowed && !grantCurrent())) {
                     if (allowed) restoreDenialMarker()
                     else if (relatedDenial != null) {
                         if (persisted) persistedDenials = next

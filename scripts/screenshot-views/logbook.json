@@ -1,6 +1,14 @@
 {
   "checkpoints": [
     [
+      "logbook-memory-wide",
+      "desktop"
+    ],
+    [
+      "logbook-memory-phone",
+      "mobile"
+    ],
+    [
       "logbook-wide-dark",
       "desktop"
     ],

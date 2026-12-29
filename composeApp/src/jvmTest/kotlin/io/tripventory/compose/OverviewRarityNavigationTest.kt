@@ -21,6 +21,14 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class OverviewRarityNavigationTest {
+    @Test
+    fun `return detects a shelf clipped by late atlas growth but preserves a fully visible shelf`() {
+        assertFalse(overviewRarityClipped(484, 150, 0, 880))
+        assertTrue(overviewRarityClipped(780, 150, 0, 880))
+        assertTrue(overviewRarityClipped(-21, 150, -20, 880))
+        assertFalse(overviewRarityClipped(-100, 1100, 0, 880))
+    }
+
     private class MemoryStore : OfflineCacheStorage {
         private val values = mutableMapOf<String, String>()
         var failRarityPayload = false

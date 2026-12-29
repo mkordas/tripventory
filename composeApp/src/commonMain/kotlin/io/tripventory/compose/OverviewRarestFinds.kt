@@ -119,6 +119,9 @@ internal fun overviewRarityOffset(saved: Int, viewportStart: Int, viewportEnd: I
     return saved.coerceIn(minOf(viewportStart, endOffset), maxOf(viewportStart, endOffset))
 }
 
+internal fun overviewRarityClipped(offset: Int, size: Int, start: Int, end: Int): Boolean =
+    overviewRarityOffset(offset, start, end, size) != offset
+
 private enum class RarityLayoutReadiness { WAITING, READY, RETIRED }
 
 /** First real mounted layout, not the detached LazyListState's previous geometry. A live user
@@ -155,7 +158,40 @@ internal suspend fun LazyListState.restoreOverviewRarityAnchor(anchor: OverviewR
         val info = layoutInfo
         val visible = info.visibleItemsInfo.firstOrNull { it.key == OVERVIEW_RARITY_ITEM_KEY } ?: return false
         val offset = overviewRarityOffset(anchor.offset, info.viewportStartOffset, info.viewportEndOffset, visible.size)
-        if (visible.offset != offset) move(visible.index, -offset)
+        if (visible.offset != offset && !move(visible.index, -offset)) return true
+        // The returning atlas can grow after its first layout. A stable first
+        // list index and scroll offset do not guarantee a stable shelf offset.
+        // Observe remeasurement only inside the existing restoration budget.
+        // Retire immediately on input, ownership loss or an unrelated scroll.
+        var lastIndex = visible.index
+        while (allowed()) {
+            val drifted = snapshotFlow {
+                if (!allowed()) return@snapshotFlow false
+                val frame = layoutInfo
+                val shelf = frame.visibleItemsInfo.firstOrNull { it.key == OVERVIEW_RARITY_ITEM_KEY }
+                    ?: return@snapshotFlow true
+                if (overviewRarityClipped(shelf.offset, shelf.size, frame.viewportStartOffset, frame.viewportEndOffset)) true else null
+            }.first { it != null }
+            if (drifted != true || !allowed()) break
+            if (layoutInfo.visibleItemsInfo.none { it.key == OVERVIEW_RARITY_ITEM_KEY }) {
+                // A late section can displace the whole shelf. Never apply
+                // the saved offset to a different item at the previous index.
+                val before = position()
+                if (lastIndex !in 0 until layoutInfo.totalItemsCount || !move(lastIndex)) break
+                withFrameNanos { }
+                if (!allowed()) break
+                if (layoutInfo.visibleItemsInfo.none { it.key == OVERVIEW_RARITY_ITEM_KEY }) {
+                    move(before.index, before.offset)
+                    break
+                }
+            }
+            val frame = layoutInfo
+            val shelf = frame.visibleItemsInfo.firstOrNull { it.key == OVERVIEW_RARITY_ITEM_KEY } ?: break
+            lastIndex = shelf.index
+            val target = overviewRarityOffset(anchor.offset, frame.viewportStartOffset, frame.viewportEndOffset, shelf.size)
+            if (shelf.offset != target && !move(lastIndex, -target)) break
+            withFrameNanos { }
+        }
         return true
     }
     if (!allowed()) return

@@ -1,5 +1,7 @@
 package io.tripventory.compose
 
+import io.tripventory.shared.api.RarestFindsCacheDto
+import io.tripventory.shared.api.RarestFindsDto
 import androidx.compose.ui.focus.FocusRequester
 import io.tripventory.shared.api.AchievementElevationExtremaDto
 import io.tripventory.shared.api.AchievementElevationExtremeDto
@@ -10,8 +12,6 @@ import io.tripventory.shared.api.CountryItemDto
 import io.tripventory.shared.api.CountryProgressDto
 import io.tripventory.shared.api.RoadTripDistanceMethodology
 import io.tripventory.shared.api.RoadTripDto
-import io.tripventory.shared.api.RarestFindsCacheDto
-import io.tripventory.shared.api.RarestFindsDto
 import io.tripventory.shared.api.SightCatalogItemDto
 import io.tripventory.shared.api.VisitTimelineEntryDto
 import io.tripventory.shared.domain.RarityTier
@@ -79,26 +79,29 @@ class PersonalRecordsFeedTest {
         val cache = OfflineReadCache(MapSettings(), "record-race-account")
         val key = OfflineReadCache.KEY_RAREST_FINDS
         val serializer = RarestFindsCacheDto.serializer()
-        fun payload(label: String) = RarestFindsCacheDto("en", label, RarestFindsDto(emptyList()))
-        val oldData = payload("2020-05-01T10:00:00Z")
-        val freshData = payload("2020-05-02T10:00:00Z")
-        cache.save(key, serializer, oldData)
+        fun snapshot(day: Int) = RarestFindsCacheDto("en", "2026-01-0${day}T00:00:00Z", RarestFindsDto(emptyList()))
+        cache.save(key, serializer, snapshot(1))
         val old = CompletableDeferred<RarestFindsCacheDto>()
-        val pending = async { readRecordPrivateSource(cache, key, serializer, oldData, grantFresh = cache::grantRarestFinds) { old.await() } }
+        val pending = async { readRecordPrivateSource(cache, key, serializer, snapshot(1)) { old.await() } }
         runCurrent()
-        val denied = readRecordPrivateSource(cache, key, serializer, oldData, grantFresh = cache::grantRarestFinds) {
+        val denied = readRecordPrivateSource(cache, key, serializer, snapshot(1)) {
             throw ApiCallException(403, "denied")
         }
         assertNull(denied.value)
         assertTrue(cache.privateReadDenied(key))
-        old.complete(payload("2020-05-01T11:00:00Z"))
+        old.complete(snapshot(2))
         assertNull(pending.await().value)
         assertNull(cache.load(key, serializer))
-        val restored = readRecordPrivateSource(cache, key, serializer, null, grantFresh = cache::grantRarestFinds) { freshData }
-        assertEquals(freshData, restored.value)
+        // An ordinary successful read must not undo the durable denial.
+        assertNull(readRecordPrivateSource(cache, key, serializer, null) { snapshot(3) }.value)
+        assertTrue(cache.privateReadDenied(key))
+        val restored = readRecordPrivateSource(cache, key, serializer, null, grantFresh = cache::grantRarestFinds) {
+            snapshot(4)
+        }
+        assertEquals(snapshot(4), restored.value)
         assertFalse(cache.privateReadDenied(key))
         assertEquals(cache.privateReadRevocations.value, restored.freshRevocation)
-        assertEquals(freshData, cache.load(key, serializer))
+        assertEquals(snapshot(4), cache.load(key, serializer))
     }
 
     @Test

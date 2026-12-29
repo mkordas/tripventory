@@ -12,17 +12,47 @@ class TravelFilmWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     fun `travel film of a year plays from Wrapped Studio on a desktop`() = withFailureArtifact {
-        watchFilm(phone = false) { captureEvidence("travel-film-wide", stable = true) }
+        watchFilm(phone = false) { story ->
+            when (story) {
+                "year" -> captureEvidence("travel-film-wide", stable = true)
+                "highlight" -> captureEvidence("travel-film-highlight-wide", stable = true)
+                "day" -> captureEvidence("travel-film-day-wide", stable = true)
+            }
+        }
     }
 
     @Test
     @Tag("smoke")
     @Tag("mobile")
     fun `travel film fits a phone above the navigation bar`() = withFailureArtifact {
-        watchFilm(phone = true) { captureEvidence("travel-film-phone", stable = true) }
+        watchFilm(phone = true) { story ->
+            when (story) {
+                "year" -> captureEvidence("travel-film-phone", stable = true)
+                "highlight" -> captureEvidence("travel-film-highlight-phone", stable = true)
+            }
+        }
     }
 
-    private fun watchFilm(phone: Boolean, capture: () -> Unit) {
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `the page of a planned flight shows its own film`() = withFailureArtifact {
+        val id = com.google.gson.JsonParser.parseString(seedManualFlight("LO3920", "KRK", "FRA", "2030-06-15T08:00", "2030-06-15T09:40", status = "PLANNED")).asJsonObject.get("id").asString
+        page.navigate("$webBaseUrl/#/flights/$id")
+        page.locator("#flight-detail-open-film").clickComposeInMainList(minimumStableMillis = 180)
+        page.locator("#travel-film-preview").waitFor()
+        assertEquals(0, page.locator("#travel-film-highlights").count(), "One flight has no other stories")
+        assertThat(page.locator("#travel-film-summary")).containsText("Flights: 1 · Length: 0:")
+        page.locator("#travel-film-scrub").clickComposeInMainList(horizontalFraction = 0.9, minimumStableMillis = 180)
+        page.locator("#travel-film-play").waitFor()
+        page.locator("#travel-film-preview").scrollComposeIntoView()
+        captureEvidence("flight-film-phone", stable = true)
+        page.locator("#flight-film-close").clickCompose()
+        page.locator("#flight-film").waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
+        page.locator("#flight-detail-page").waitFor()
+    }
+
+    private fun watchFilm(phone: Boolean, capture: (story: String) -> Unit) {
         seedManualFlight("LH1363", "KRK", "FRA", "2025-05-01T08:00", "2025-05-01T09:40")
         seedManualFlight("LH1034", "FRA", "CDG", "2025-05-02T10:00", "2025-05-02T11:15")
         seedManualFlight("LH1035", "CDG", "FRA", "2025-05-20T12:00", "2025-05-20T13:15")
@@ -66,7 +96,28 @@ class TravelFilmWebE2ETest : WebE2ESupport() {
             assertTrue(frame.y >= 0 && frame.y + frame.height <= screen.height - inset,
                 "The film must be fully visible above phone navigation")
         }
-        capture()
+        capture("year")
+        // The first recorded year with three short flights: only the longest of them has a story of its own.
+        assertEquals(0, page.locator("#travel-film-highlight-new_places").count(), "A first year has nothing to compare with")
+        assertEquals(0, page.locator("#travel-film-highlight-peak_month").count(), "One month is not a record")
+        tap("travel-film-highlight-longest_flight")
+        page.locator("#travel-film-highlight-longest_flight[aria-selected=true]").waitFor()
+        assertThat(summary).containsText("Flights: 1 · Length: 0:")
+        page.locator("#travel-film-scrub").clickComposeInMainList(horizontalFraction = 0.9, browserBottomInset = inset, minimumStableMillis = 180)
+        page.locator("#travel-film-counter").filter(Locator.FilterOptions().setHasText(Pattern.compile("0:(09|1[0-2]) / 0:1[0-3]"))).waitFor()
+        page.locator("#travel-film-play").waitFor()
+        page.locator("#travel-film-preview").scrollComposeIntoView(bottomInset = inset)
+        capture("highlight")
+        // The look is a choice of the person: another story keeps it.
+        tap("travel-film-theme-day")
+        page.locator("#travel-film-theme-day[aria-selected=true]").waitFor()
+        tap("travel-film-flags")
+        page.locator("#travel-film-flags[aria-selected=true]").waitFor()
+        page.locator("#travel-film-preview").scrollComposeIntoView(bottomInset = inset)
+        capture("day")
+        tap("travel-film-highlight-year")
+        page.locator("#travel-film-theme-day[aria-selected=true]").waitFor()
+        assertThat(summary).containsText("Flights: 3 · Ferries: 0 · Length: 0:08")
         assertTrue(uploads.isEmpty(), "The film stays on the device: $uploads")
         tap("wrapped-video-recap")
         page.locator("#motion-preview").waitFor()

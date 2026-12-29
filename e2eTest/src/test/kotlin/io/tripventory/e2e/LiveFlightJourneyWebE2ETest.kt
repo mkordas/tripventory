@@ -432,11 +432,18 @@ class LiveFlightJourneyWebE2ETest : WebE2ESupport() {
     fun `phone turns the journey into a globe and flies behind the aircraft`() = withFailureArtifact {
         val id = seedFlightId("LO3004", "KRK", "CDG", "2025-06-15T08:00", "2025-06-15T10:30")
         fulfilRecordedAtlantic(id)
+        // The flight is synthetic, so its airports are too; their countries give the flags.
+        page.route("**/api/v1/airports/snapshot*") { route ->
+            route.fulfill(com.microsoft.playwright.Route.FulfillOptions().setContentType("application/json").setBody("""{"version":"journey-flags","airports":[
+                {"geoEntityId":"30000000-0000-4000-8000-000000001271","lifecycleStatus":"ACTIVE","iataCode":"LHR","name":"London Heathrow","cityName":"London","countryName":"United Kingdom","latitude":51.47,"longitude":-0.4543},
+                {"geoEntityId":"30000000-0000-4000-8000-000000001272","lifecycleStatus":"ACTIVE","iataCode":"JFK","name":"New York JFK","cityName":"New York","countryName":"United States","latitude":40.6413,"longitude":-73.7781}]}"""))
+        }
         // The harness asks for reduced motion when it records evidence; this test needs every control, the film included.
         page.emulateMedia(com.microsoft.playwright.Page.EmulateMediaOptions().setReducedMotion(com.microsoft.playwright.options.ReducedMotion.NO_PREFERENCE))
         page.navigate("$webBaseUrl/#/flights/$id/journey")
         page.locator("#flight-journey-map").waitFor()
         page.locator("#journey-view-globe").tapCompose(bottomInset = 10.0)
+        page.locator("#journey-control-flags").tapCompose(bottomInset = 10.0)
         val cameraButton = page.locator("#journey-control-camera")
         cameraButton.waitFor()
         waitForStillGlobe()
@@ -481,7 +488,7 @@ class LiveFlightJourneyWebE2ETest : WebE2ESupport() {
                 bounds.y >= telemetry.y - 1 && bounds.y + bounds.height <= telemetry.y + telemetry.height + 1,
                 "Telemetry units must fit inside the pill")
         }
-        val controls = listOf("camera", "style", "day-night", "cinematic")
+        val controls = listOf("camera", "style", "day-night", "flags", "cinematic")
             .map { checkNotNull(page.locator("#journey-control-$it").boundingBox()) } + options
         assertTrue(header.y + header.height <= options.y, "View options must not overlap the header")
         assertTrue(controls.all { it.width >= 48 && it.height >= 48 && it.x >= 0 && it.x + it.width <= 360 }, "Every globe control must be a full touch target")
@@ -552,6 +559,11 @@ class LiveFlightJourneyWebE2ETest : WebE2ESupport() {
         captureEvidence("flight-journey-globe-satellite-wide-dark")
         selectGlobeStyle("night")
         page.getByLabel("Globe style: City lights").first().waitFor()
+        assertEquals(0, page.locator("#journey-control-day-night").count(), "Staged light has no hour to switch")
+        selectGlobeStyle("sunset")
+        page.getByLabel("Globe style: Sunset").first().waitFor()
+        waitForStillGlobe()
+        captureEvidence("flight-journey-globe-sunset-wide-dark")
         selectGlobeStyle("atlas")
         page.getByLabel("Globe style: Atlas").first().waitFor()
         waitForStillGlobe()
