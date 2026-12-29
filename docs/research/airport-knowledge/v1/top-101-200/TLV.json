@@ -1,0 +1,82 @@
+{
+  "schemaVersion": "1",
+  "airportId": "a446122d-f5ce-3f6b-8f5f-bd24a605e1b6",
+  "iata": "TLV",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "Ben Gurion International Airport passenger areas",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-tlv-rail",
+      "airportId": "a446122d-f5ce-3f6b-8f5f-bd24a605e1b6",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport rail/metro station",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [],
+  "journeys": [
+    {
+      "id": "jrn-tlv-city-rail",
+      "origin": "p-tlv-rail",
+      "destination": "City center",
+      "modes": [
+        "RAIL"
+      ],
+      "instructionKey": "tlv.rail.city",
+      "legs": [
+        {
+          "direction": "TLV to city center"
+        }
+      ]
+    }
+  ],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-tlv-1",
+      "url": "https://www.iaa.gov.il/en/airports/ben-gurion/directions/train/",
+      "publisher": "Israel Airports Authority",
+      "locator": "Direct Israel Railways station",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "jrn-tlv-city-rail",
+      "fields": [
+        "origin",
+        "modes",
+        "legs"
+      ],
+      "evidenceIds": [
+        "ev-tlv-1"
+      ]
+    }
+  ],
+  "copyEn": {
+    "tlv.rail.city": "Direct rail link connects TLV to the city center."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "city_arrival"
+      ],
+      "topics": [
+        "CITY_RAIL"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}

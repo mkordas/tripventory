@@ -1,0 +1,74 @@
+{
+  "schemaVersion": "1",
+  "airportId": "a5685e01-4c7a-3136-853f-117f734e61a0",
+  "iata": "GDL",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "Guadalajara International Airport passenger areas",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-gdl-main",
+      "airportId": "a5685e01-4c7a-3136-853f-117f734e61a0",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport passenger terminals",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-gdl-lounge",
+      "placeId": "p-gdl-main",
+      "category": "LOUNGE",
+      "operator": "Grupo Aeroportuario del Pacífico (GAP)",
+      "instructionKey": "gdl.airside_lounges"
+    }
+  ],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-gdl-1",
+      "url": "https://www.aeropuertosgap.com.mx/en/guadalajara-3/services/vip-room.html",
+      "publisher": "Grupo Aeroportuario del Pacífico (GAP)",
+      "locator": "2 VIP lounges listed on official GDL page",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-gdl-lounge",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-gdl-1"
+      ]
+    }
+  ],
+  "copyEn": {
+    "gdl.airside_lounges": "2 airside lounges are listed at GDL."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "LOUNGE"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}

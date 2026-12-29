@@ -1,6 +1,9 @@
 package io.tripventory.geography.application
 
 import io.tripventory.geography.domain.Airport
+import io.tripventory.shared.api.PublishedSightScore
+import io.tripventory.shared.api.SightScore
+import io.tripventory.shared.api.SightScoreStatus
 import java.util.UUID
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -107,5 +110,26 @@ class AirportSnapshotServiceTest {
         val closed = airport("THF").copy(lifecycleStatus = "CLOSED", vaultedHistoricTier = "MYTHIC")
         assertEquals(true, AirportSnapshotService.assess(closed).isVaulted)
         assertEquals(false, AirportSnapshotService.assess(closed.copy(vaultedHistoricTier = "BOGUS")).isVaulted)
+    }
+
+    @Test
+    fun `published scores travel with the snapshot and change its version`() {
+        val krk = airport("KRK")
+        val published = PublishedSightScore(
+            SightScore(930, 920, 1000, 940, 950, rationale = "Synthetic rationale", source = "https://example.org/score",
+                status = SightScoreStatus.REVIEWED),
+            rank = 1, ordinal = 1, rankedCount = 1, reviewedOn = "2026-12-01"
+        )
+        val catalogue = object : AirportCatalog {
+            override fun findByIataCode(iataCode: String): Airport? = null
+            override fun search(query: String, limit: Int, languageTag: String): List<Airport> = emptyList()
+            override fun listIataAirports(): List<Airport> = listOf(krk)
+        }
+
+        val rated = AirportSnapshotService(catalogue, airportScores = { mapOf(krk.geoEntityId to published) }).snapshot()
+        val unrated = AirportSnapshotService(catalogue).snapshot()
+
+        assertEquals(published, rated.scores[krk.geoEntityId])
+        assertNotEquals(unrated.version, rated.version)
     }
 }

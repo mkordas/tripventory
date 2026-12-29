@@ -1,0 +1,75 @@
+{
+  "schemaVersion": "1",
+  "airportId": "73a8c944-6223-38ae-83ad-7f074972d9a7",
+  "iata": "TPA",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "Tampa International Airport passenger areas",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-tpa-main",
+      "airportId": "73a8c944-6223-38ae-83ad-7f074972d9a7",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport passenger terminals",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-tpa-wifi",
+      "placeId": "p-tpa-main",
+      "category": "WIFI",
+      "operator": "Tampa International Airport",
+      "instructionKey": "tpa.free_wifi"
+    }
+  ],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-tpa-1",
+      "url": "https://www.tampaairport.com/about-us/airport-faq",
+      "publisher": "Tampa International Airport",
+      "locator": "Free Wi-Fi",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-tpa-wifi",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-tpa-1"
+      ]
+    }
+  ],
+  "copyEn": {
+    "tpa.free_wifi": "Free Wi-Fi is available in passenger areas at TPA."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "arrival",
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "WIFI"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}

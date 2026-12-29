@@ -1,0 +1,75 @@
+{
+  "schemaVersion": "1",
+  "airportId": "e83fc7c7-5cd1-39b0-875b-7e82e70fb002",
+  "iata": "DAC",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "Hazrat Shahjalal International Airport passenger areas",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-dac-main",
+      "airportId": "e83fc7c7-5cd1-39b0-875b-7e82e70fb002",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport passenger terminals",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-dac-wifi",
+      "placeId": "p-dac-main",
+      "category": "WIFI",
+      "operator": "Hazrat Shahjalal International Airport",
+      "instructionKey": "dac.free_wifi"
+    }
+  ],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-dac-1",
+      "url": "https://www.hsia.gov.bd/our-services/free-wi-fi-facility-49",
+      "publisher": "Hazrat Shahjalal International Airport",
+      "locator": "Free Wi-Fi facility",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-dac-wifi",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-dac-1"
+      ]
+    }
+  ],
+  "copyEn": {
+    "dac.free_wifi": "Free Wi-Fi is available in passenger areas at DAC."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "arrival",
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "WIFI"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}

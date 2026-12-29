@@ -1,0 +1,117 @@
+{
+  "schemaVersion": "1",
+  "airportId": "20abbc75-6489-3106-adda-cc266d5889db",
+  "iata": "YYC",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "Calgary International Airport passenger areas",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-yyc-main",
+      "airportId": "20abbc75-6489-3106-adda-cc266d5889db",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport passenger terminals",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-yyc-wifi",
+      "placeId": "p-yyc-main",
+      "category": "WIFI",
+      "operator": "Calgary International Airport",
+      "instructionKey": "yyc.free_wifi"
+    },
+    {
+      "id": "svc-yyc-operating_hours",
+      "placeId": "p-yyc-main",
+      "category": "OPERATING_HOURS",
+      "operator": "Calgary International Airport",
+      "instructionKey": "yyc.open_24h",
+      "hours": "24/7"
+    }
+  ],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-yyc-1",
+      "url": "https://www.yyc.com/en-us/at-the-airport/faqs",
+      "publisher": "Calgary International Airport",
+      "locator": "Free Wi-Fi",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    },
+    {
+      "id": "ev-yyc-2",
+      "url": "https://www.yyc.com/en-us/at-the-airport/faqs",
+      "publisher": "Calgary International Airport",
+      "locator": "Open 24 hours",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-yyc-wifi",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-yyc-1"
+      ]
+    },
+    {
+      "subjectId": "svc-yyc-operating_hours",
+      "fields": [
+        "category",
+        "hours"
+      ],
+      "evidenceIds": [
+        "ev-yyc-2"
+      ]
+    }
+  ],
+  "copyEn": {
+    "yyc.free_wifi": "Free Wi-Fi is available in passenger areas at YYC.",
+    "yyc.open_24h": "YYC operates 24 hours a day."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "arrival",
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "WIFI"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "arrival",
+        "departure",
+        "overnight"
+      ],
+      "topics": [
+        "OPERATING_HOURS"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}

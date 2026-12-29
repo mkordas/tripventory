@@ -1,0 +1,191 @@
+{
+  "schemaVersion": "1",
+  "airportId": "10dabb2f-fcd8-363d-8784-c9829df20f60",
+  "iata": "BNE",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "Brisbane International Airport passenger areas",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-bne-main",
+      "airportId": "10dabb2f-fcd8-363d-8784-c9829df20f60",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport passenger terminals",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-bne-wifi",
+      "placeId": "p-bne-main",
+      "category": "WIFI",
+      "operator": "Brisbane Airport",
+      "instructionKey": "bne.free_wifi"
+    },
+    {
+      "id": "svc-bne-shower",
+      "placeId": "p-bne-main",
+      "category": "SHOWER",
+      "operator": "Brisbane Airport",
+      "instructionKey": "bne.airside_showers"
+    },
+    {
+      "id": "svc-bne-water_refill",
+      "placeId": "p-bne-main",
+      "category": "WATER_REFILL",
+      "operator": "Brisbane Airport",
+      "instructionKey": "bne.water_refill"
+    },
+    {
+      "id": "svc-bne-lounge",
+      "placeId": "p-bne-main",
+      "category": "LOUNGE",
+      "operator": "Brisbane Airport",
+      "instructionKey": "bne.pay_per_use_lounge"
+    }
+  ],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-bne-1",
+      "url": "https://www.bne.com.au/passenger/passenger-information/services-facilities",
+      "publisher": "Brisbane Airport",
+      "locator": "Free Wi-Fi",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    },
+    {
+      "id": "ev-bne-2",
+      "url": "https://www.bne.com.au/passenger/passenger-information/services-facilities",
+      "publisher": "Brisbane Airport",
+      "locator": "Terminal showers available",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    },
+    {
+      "id": "ev-bne-3",
+      "url": "https://www.bne.com.au/passenger/passenger-information/services-facilities",
+      "publisher": "Brisbane Airport",
+      "locator": "Water refill stations",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    },
+    {
+      "id": "ev-bne-4",
+      "url": "https://www.bne.com.au/passenger/passenger-information/services-facilities",
+      "publisher": "Brisbane Airport",
+      "locator": "Pay-per-use lounge access",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-bne-wifi",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-bne-1"
+      ]
+    },
+    {
+      "subjectId": "svc-bne-shower",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-bne-2"
+      ]
+    },
+    {
+      "subjectId": "svc-bne-water_refill",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-bne-3"
+      ]
+    },
+    {
+      "subjectId": "svc-bne-lounge",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-bne-4"
+      ]
+    }
+  ],
+  "copyEn": {
+    "bne.free_wifi": "Free Wi-Fi is available in passenger areas at BNE.",
+    "bne.airside_showers": "Airside showers are available at BNE.",
+    "bne.water_refill": "Drinking water refill is available at BNE.",
+    "bne.pay_per_use_lounge": "Pay-per-use lounge access is available at BNE."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "arrival",
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "WIFI"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "transit"
+      ],
+      "topics": [
+        "SHOWER"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "WATER_REFILL"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "LOUNGE"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}

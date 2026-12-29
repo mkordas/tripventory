@@ -1,0 +1,82 @@
+{
+  "schemaVersion": "1",
+  "airportId": "5e530982-9b97-3cc6-94c6-1497844303fe",
+  "iata": "TNA",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "Jinan Yaoqiang International Airport passenger areas",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-tna-rail",
+      "airportId": "5e530982-9b97-3cc6-94c6-1497844303fe",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport rail/metro station",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [],
+  "journeys": [
+    {
+      "id": "jrn-tna-city-rail",
+      "origin": "p-tna-rail",
+      "destination": "City center",
+      "modes": [
+        "RAIL"
+      ],
+      "instructionKey": "tna.rail.city",
+      "legs": [
+        {
+          "direction": "TNA to city center"
+        }
+      ]
+    }
+  ],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-tna-1",
+      "url": "https://news.cnr.cn/native/gd/kx/20241122/t20241122_526985379.shtml",
+      "publisher": "China National Radio (CNR)",
+      "locator": "Jinan Metro Line 3 Phase 2 opened 22 Nov 2024; Airport South Station 50 m west of T1",
+      "sourceLanguage": "zh",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "jrn-tna-city-rail",
+      "fields": [
+        "origin",
+        "modes",
+        "legs"
+      ],
+      "evidenceIds": [
+        "ev-tna-1"
+      ]
+    }
+  ],
+  "copyEn": {
+    "tna.rail.city": "Direct rail link connects TNA to the city center."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "city_arrival"
+      ],
+      "topics": [
+        "CITY_RAIL"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}
