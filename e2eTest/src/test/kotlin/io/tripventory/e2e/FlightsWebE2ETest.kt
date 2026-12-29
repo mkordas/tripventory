@@ -2086,7 +2086,23 @@ class FlightsWebE2ETest : WebE2ESupport() {
         val day = page.locator("#manual-departure-date")
         day.scrollComposeInMainList(browserBottomInset = 96.0)
         assertThat(day).containsText("2025")
-        captureEvidence("manual-flight-day-phone")
+        page.locator("#flight-impact-gain, #flight-impact-none, #flight-impact-this-transit").first().waitFor()
+        val save = page.locator("#manual-flight-save")
+        assertThat(save).isEnabled()
+        // Scroll only the obscured portion. Centering Save would push the date out of frame.
+        val pane = requireNotNull(page.locator("#main-scroll-list").boundingBox())
+        val bottom = minOf(pane.y + pane.height, requireNotNull(page.viewportSize()).height - 96.0)
+        val button = requireNotNull(save.boundingBox())
+        val overlap = button.y + button.height + 16.0 - bottom
+        if (overlap > 0) {
+            page.mouse().move(pane.x + 12.0, pane.y + pane.height / 2)
+            page.mouse().wheel(0.0, overlap)
+        }
+        save.scrollComposeInMainList(browserBottomInset = 96.0, minimumStableMillis = 350L)
+        val frames = listOf(day, save).map { requireNotNull(it.boundingBox()) }
+        assertTrue(frames.all { it.y >= pane.y && it.y + it.height <= bottom },
+            "Departure date and Save must both fit above phone navigation: $frames")
+        captureEvidence("manual-flight-day-phone", stable = true)
         day.tapComposeInMainList(browserBottomInset = 96.0)
         tap("step-month")
         tap("month-5")
