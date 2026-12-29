@@ -240,13 +240,18 @@ class EarthLayersWebE2ETest : WebE2ESupport() {
         captureEvidence("earth-hybrid-credit-phone")
         page.locator("#earth-credit-close").clickCompose(bottomInset = 0.0, requireWholeBounds = true, minimumStableMillis = 350L)
         assertThat(page.locator("#earth-credit-details")).hasCount(0)
-        context.setOffline(true)
+        // A public catalogue GET can lose its transport before the browser's offline event reaches Compose.
+        // Tolerate only this exact read during the deliberate transition, never after acknowledgement.
+        expectedDisconnectedReadUrl = backendRequest("/api/v1/places/snapshot").build().uri().toString()
         try {
+            context.setOffline(true)
             assertThat(page.locator("#offline-mode")).isVisible()
+            expectedDisconnectedReadUrl = null
             assertThat(credit).hasCount(0)
             map.scrollComposeIntoView()
             page.waitForCondition { terrainFraction() <= baseline + 0.05 }
         } finally {
+            expectedDisconnectedReadUrl = null
             context.setOffline(false)
         }
         awaitDrawn(baseline)
