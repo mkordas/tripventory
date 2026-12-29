@@ -88,7 +88,14 @@ class HistoricalFlightsWebE2ETest : WebE2ESupport() {
         val frame = requireNotNull(page.locator("#main-scroll-list").boundingBox())
         page.mouse().move(frame.x + 12.0, frame.y + frame.height / 2.0)
         page.mouse().wheel(0.0, -frame.height * 12)
-        assertThat(failure).hasCount(0)
+        // Compose may retain a lazy-list semantics node after its pixels have scrolled
+        // out of the viewport. Prove actual departure from the visible list, not disposal.
+        page.waitForCondition {
+            val viewport = page.locator("#main-scroll-list").boundingBox() ?: return@waitForCondition false
+            val error = if (failure.count() == 0) null else failure.boundingBox()
+            error == null || error.y >= viewport.y + viewport.height || error.y + error.height <= viewport.y
+        }
+        assertEquals(1, requests, "Scrolling the shelf out of view must not retry")
         scrollToExplorer()
         assertThat(failure).isVisible()
         if (evidenceRequested("lost-to-time-error-phone")) {

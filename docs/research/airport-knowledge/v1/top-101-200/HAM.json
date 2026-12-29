@@ -1,0 +1,114 @@
+{
+  "schemaVersion": "1",
+  "airportId": "428168c3-d8eb-3578-a6d6-e108eb54d387",
+  "iata": "HAM",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "Hamburg Helmut Schmidt Airport passenger areas",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-ham-main",
+      "airportId": "428168c3-d8eb-3578-a6d6-e108eb54d387",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport passenger terminals",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-ham-wifi",
+      "placeId": "p-ham-main",
+      "category": "WIFI",
+      "operator": "Hamburg Airport",
+      "instructionKey": "ham.free_wifi"
+    },
+    {
+      "id": "svc-ham-water_refill",
+      "placeId": "p-ham-main",
+      "category": "WATER_REFILL",
+      "operator": "Hamburg Airport",
+      "instructionKey": "ham.water_refill"
+    }
+  ],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-ham-1",
+      "url": "https://www.hamburg-airport.de/en/plan-book/services-aufenthalt-93874",
+      "publisher": "Hamburg Airport",
+      "locator": "Free Wi-Fi",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    },
+    {
+      "id": "ev-ham-2",
+      "url": "https://www.hamburg-airport.de/en/plan-book/services-aufenthalt-93874",
+      "publisher": "Hamburg Airport",
+      "locator": "Water refill stations",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-ham-wifi",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-ham-1"
+      ]
+    },
+    {
+      "subjectId": "svc-ham-water_refill",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-ham-2"
+      ]
+    }
+  ],
+  "copyEn": {
+    "ham.free_wifi": "Free Wi-Fi is available in passenger areas at HAM.",
+    "ham.water_refill": "Drinking water refill is available at HAM."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "arrival",
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "WIFI"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "WATER_REFILL"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}

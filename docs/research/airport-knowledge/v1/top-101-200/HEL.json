@@ -1,0 +1,75 @@
+{
+  "schemaVersion": "1",
+  "airportId": "63b39f92-540c-3de4-8ee6-16744e8898ad",
+  "iata": "HEL",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "Helsinki Vantaa Airport passenger areas",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-hel-main",
+      "airportId": "63b39f92-540c-3de4-8ee6-16744e8898ad",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport passenger terminals",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-hel-wifi",
+      "placeId": "p-hel-main",
+      "category": "WIFI",
+      "operator": "Finavia",
+      "instructionKey": "hel.free_wifi"
+    }
+  ],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-hel-1",
+      "url": "https://www.finavia.fi/en/airports/helsinki-airport/airport/services-facilities/wi-fi-helsinki-airport",
+      "publisher": "Finavia",
+      "locator": "Free Wi-Fi",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-hel-wifi",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-hel-1"
+      ]
+    }
+  ],
+  "copyEn": {
+    "hel.free_wifi": "Free Wi-Fi is available in passenger areas at HEL."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "arrival",
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "WIFI"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}

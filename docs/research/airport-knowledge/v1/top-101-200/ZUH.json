@@ -1,0 +1,82 @@
+{
+  "schemaVersion": "1",
+  "airportId": "a9ac74da-97e9-3bc1-89c4-4dd8a03b46bf",
+  "iata": "ZUH",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "Zhuhai Jinwan Airport passenger areas",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-zuh-rail",
+      "airportId": "a9ac74da-97e9-3bc1-89c4-4dd8a03b46bf",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport rail/metro station",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [],
+  "journeys": [
+    {
+      "id": "jrn-zuh-city-rail",
+      "origin": "p-zuh-rail",
+      "destination": "City center",
+      "modes": [
+        "RAIL"
+      ],
+      "instructionKey": "zuh.rail.city",
+      "legs": [
+        {
+          "direction": "ZUH to city center"
+        }
+      ]
+    }
+  ],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-zuh-1",
+      "url": "https://www.gz.gov.cn/guangzhouinternational/home/bulletin/content/post_9825544.html",
+      "publisher": "Guangzhou Municipal Government",
+      "locator": "Intercity rail link to Zhuhai Jinwan Airport",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "jrn-zuh-city-rail",
+      "fields": [
+        "origin",
+        "modes",
+        "legs"
+      ],
+      "evidenceIds": [
+        "ev-zuh-1"
+      ]
+    }
+  ],
+  "copyEn": {
+    "zuh.rail.city": "Direct rail link connects ZUH to the city center."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "city_arrival"
+      ],
+      "topics": [
+        "CITY_RAIL"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}

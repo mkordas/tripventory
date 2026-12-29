@@ -1,0 +1,153 @@
+{
+  "schemaVersion": "1",
+  "airportId": "c2b9d248-cc80-378b-9b30-e561160c834f",
+  "iata": "TEX",
+  "terminals": [
+    {
+      "id": "main",
+      "name": "Telluride Regional Airport Terminal",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "airportId": "c2b9d248-cc80-378b-9b30-e561160c834f",
+      "id": "p-tex-main",
+      "terminal": "main",
+      "gateOrLandmark": "Terminal building (9,070 ft elevation)",
+      "flow": "MIXED",
+      "securitySide": "LANDSIDE",
+      "borderSide": "DOMESTIC"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-tex-hours",
+      "placeId": "p-tex-main",
+      "category": "OPERATING_HOURS",
+      "operator": "Telluride Regional Airport",
+      "hours": "06:00-21:00",
+      "instructionKey": "tex.hours"
+    },
+    {
+      "id": "svc-tex-rest",
+      "placeId": "p-tex-main",
+      "category": "REST_CHECK",
+      "operator": "Telluride Regional Airport",
+      "instructionKey": "tex.rest"
+    }
+  ],
+  "journeys": [
+    {
+      "id": "jrn-tex-ground",
+      "origin": "p-tex-main",
+      "destination": "Telluride / Mountain Village",
+      "modes": [
+        "TAXI",
+        "SHUTTLE"
+      ],
+      "instructionKey": "tex.transit"
+    }
+  ],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-tex-1",
+      "url": "https://tellurideairport.com/",
+      "publisher": "Telluride Regional Airport",
+      "locator": "Published operating hours 06:00-21:00; closed nightly; 9,070 ft elevation",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    },
+    {
+      "id": "ev-tex-transit",
+      "url": "https://tellurideairport.com/ground-transportation/",
+      "publisher": "Telluride Regional Airport",
+      "locator": "Ground transportation options; explicitly no Uber/Lyft rideshare",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-tex-rest",
+      "fields": [
+        "category",
+        "placeId"
+      ],
+      "evidenceIds": [
+        "ev-tex-1"
+      ]
+    },
+    {
+      "subjectId": "jrn-tex-ground",
+      "fields": [
+        "origin",
+        "modes"
+      ],
+      "evidenceIds": [
+        "ev-tex-transit"
+      ]
+    },
+    {
+      "subjectId": "svc-tex-hours",
+      "fields": [
+        "category",
+        "hours"
+      ],
+      "evidenceIds": [
+        "ev-tex-1"
+      ]
+    }
+  ],
+  "copyEn": {
+    "tex.hours": "Not open 24h; operating hours 06:00-21:00 (closed nightly) at 9,070 ft elevation.",
+    "tex.rest": "No overnight airside rest, sleep cabins, or showers published; terminal closes at 21:00.",
+    "tex.transit": "Shuttles, taxis, and rental cars serve Telluride/Mountain Village; airport explicitly notes no Uber/Lyft service."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "main"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival",
+        "overnight"
+      ],
+      "topics": [
+        "OPERATING_HOURS",
+        "REST"
+      ],
+      "status": "EXPLICIT_NO"
+    },
+    {
+      "terminals": [
+        "main"
+      ],
+      "scenarios": [
+        "city_arrival"
+      ],
+      "topics": [
+        "TRANSIT"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "main"
+      ],
+      "scenarios": [
+        "transit"
+      ],
+      "topics": [
+        "SHOWER",
+        "SLEEP_AREA",
+        "LOUNGE"
+      ],
+      "status": "NO_PUBLIC_DETAIL"
+    }
+  ]
+}

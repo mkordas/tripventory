@@ -1,0 +1,75 @@
+{
+  "schemaVersion": "1",
+  "airportId": "0e9fc131-1160-3a4b-93be-8e3d5e948c5e",
+  "iata": "ARN",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "Stockholm-Arlanda Airport passenger areas",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-arn-main",
+      "airportId": "0e9fc131-1160-3a4b-93be-8e3d5e948c5e",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport passenger terminals",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-arn-wifi",
+      "placeId": "p-arn-main",
+      "category": "WIFI",
+      "operator": "Swedavia",
+      "instructionKey": "arn.free_wifi"
+    }
+  ],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-arn-1",
+      "url": "https://www.swedavia.com/arlanda/service/wifi/",
+      "publisher": "Swedavia",
+      "locator": "Free Wi-Fi (3h free session)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-arn-wifi",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-arn-1"
+      ]
+    }
+  ],
+  "copyEn": {
+    "arn.free_wifi": "Free Wi-Fi is available in passenger areas at ARN."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "arrival",
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "WIFI"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}

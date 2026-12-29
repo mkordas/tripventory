@@ -1,0 +1,122 @@
+{
+  "schemaVersion": "1",
+  "airportId": "2197b75e-8277-34fb-a041-38ea21dcb0f2",
+  "iata": "SBH",
+  "terminals": [
+    {
+      "id": "main",
+      "name": "Rémy de Haenen Airport Terminal",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "airportId": "2197b75e-8277-34fb-a041-38ea21dcb0f2",
+      "id": "p-sbh-main",
+      "terminal": "main",
+      "gateOrLandmark": "St Jean bay single terminal",
+      "flow": "MIXED",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-sbh-hours",
+      "placeId": "p-sbh-main",
+      "category": "OPERATING_HOURS",
+      "operator": "Saint-Barthélemy Airport",
+      "hours": "07:00 LT to sunset + 15 min",
+      "instructionKey": "sbh.hours"
+    },
+    {
+      "id": "svc-sbh-rest",
+      "placeId": "p-sbh-main",
+      "category": "REST_CHECK",
+      "operator": "Saint-Barthélemy Airport",
+      "instructionKey": "sbh.rest"
+    }
+  ],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-sbh-1",
+      "url": "https://www.cohor.org/en/airports/saint-barthelemy-airport-sbh-tffj/",
+      "publisher": "COHOR",
+      "locator": "Operating hours 07:00 LT to sunset + 15 min",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-sbh-rest",
+      "fields": [
+        "category",
+        "placeId"
+      ],
+      "evidenceIds": [
+        "ev-sbh-1"
+      ]
+    },
+    {
+      "subjectId": "svc-sbh-hours",
+      "fields": [
+        "category",
+        "hours"
+      ],
+      "evidenceIds": [
+        "ev-sbh-1"
+      ]
+    }
+  ],
+  "copyEn": {
+    "sbh.hours": "Not open 24h; COHOR publishes operating hours 07:00 LT to sunset + 15 minutes.",
+    "sbh.rest": "No overnight airside rest, sleep cabins, lounge, or showers published."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "main"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival",
+        "overnight"
+      ],
+      "topics": [
+        "OPERATING_HOURS",
+        "REST"
+      ],
+      "status": "EXPLICIT_NO"
+    },
+    {
+      "terminals": [
+        "main"
+      ],
+      "scenarios": [
+        "city_arrival"
+      ],
+      "topics": [
+        "TRANSIT"
+      ],
+      "status": "NO_PUBLIC_DETAIL"
+    },
+    {
+      "terminals": [
+        "main"
+      ],
+      "scenarios": [
+        "transit"
+      ],
+      "topics": [
+        "SHOWER",
+        "SLEEP_AREA",
+        "LOUNGE"
+      ],
+      "status": "NO_PUBLIC_DETAIL"
+    }
+  ]
+}

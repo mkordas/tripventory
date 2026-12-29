@@ -1,0 +1,114 @@
+{
+  "schemaVersion": "1",
+  "airportId": "8ffd730e-b687-3174-a1d8-25ffea31f48f",
+  "iata": "HOU",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "William P. Hobby Airport passenger areas",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-hou-main",
+      "airportId": "8ffd730e-b687-3174-a1d8-25ffea31f48f",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport passenger terminals",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-hou-wifi",
+      "placeId": "p-hou-main",
+      "category": "WIFI",
+      "operator": "Houston Airports (Hobby)",
+      "instructionKey": "hou.free_wifi"
+    },
+    {
+      "id": "svc-hou-water_refill",
+      "placeId": "p-hou-main",
+      "category": "WATER_REFILL",
+      "operator": "Houston Airports (Hobby)",
+      "instructionKey": "hou.water_refill"
+    }
+  ],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-hou-1",
+      "url": "https://www.fly2houston.com/hou/visitor-information/services/",
+      "publisher": "Houston Airports (Hobby)",
+      "locator": "Free Wi-Fi",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    },
+    {
+      "id": "ev-hou-2",
+      "url": "https://www.fly2houston.com/hou/visitor-information/services/",
+      "publisher": "Houston Airports (Hobby)",
+      "locator": "Water refill stations",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-hou-wifi",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-hou-1"
+      ]
+    },
+    {
+      "subjectId": "svc-hou-water_refill",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-hou-2"
+      ]
+    }
+  ],
+  "copyEn": {
+    "hou.free_wifi": "Free Wi-Fi is available in passenger areas at HOU.",
+    "hou.water_refill": "Drinking water refill is available at HOU."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "arrival",
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "WIFI"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "WATER_REFILL"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}

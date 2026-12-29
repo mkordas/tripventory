@@ -1,0 +1,82 @@
+{
+  "schemaVersion": "1",
+  "airportId": "f59690ac-f5d1-3655-a442-5dda609187fe",
+  "iata": "KRK",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "Kraków John Paul II International Airport passenger areas",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-krk-rail",
+      "airportId": "f59690ac-f5d1-3655-a442-5dda609187fe",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport rail/metro station",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [],
+  "journeys": [
+    {
+      "id": "jrn-krk-city-rail",
+      "origin": "p-krk-rail",
+      "destination": "City center",
+      "modes": [
+        "RAIL"
+      ],
+      "instructionKey": "krk.rail.city",
+      "legs": [
+        {
+          "direction": "KRK to city center"
+        }
+      ]
+    }
+  ],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-krk-1",
+      "url": "https://krakowairport.pl/en/train-en",
+      "publisher": "Kraków Airport",
+      "locator": "Direct airport train link to Kraków Główny",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "jrn-krk-city-rail",
+      "fields": [
+        "origin",
+        "modes",
+        "legs"
+      ],
+      "evidenceIds": [
+        "ev-krk-1"
+      ]
+    }
+  ],
+  "copyEn": {
+    "krk.rail.city": "Direct rail link connects KRK to the city center."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "city_arrival"
+      ],
+      "topics": [
+        "CITY_RAIL"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}

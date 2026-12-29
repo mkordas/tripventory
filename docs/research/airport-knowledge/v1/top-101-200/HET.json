@@ -1,0 +1,76 @@
+{
+  "schemaVersion": "1",
+  "airportId": "b059f516-ab96-3e73-aad1-e2f52ddbfe3c",
+  "iata": "HET",
+  "terminals": [
+    {
+      "id": "t1",
+      "name": "Hohhot Shengle International Airport Terminal (CN-0418)",
+      "active": true
+    }
+  ],
+  "places": [],
+  "services": [],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-het-1",
+      "url": "https://nmg.news.cn/20261123/56e0045782d04e24987eac347a2765fa/c.html",
+      "publisher": "Xinhua News Agency (Inner Mongolia)",
+      "locator": "Comprehensive ground transit notice lists 4 express bus lines (CNY 25), 6 city bus lines (CNY 5), and 2 shuttles (CNY 1); no direct metro/rail link at opening",
+      "sourceLanguage": "zh",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-01-28"
+    },
+    {
+      "id": "ev-het-mot",
+      "url": "https://www.mot.gov.cn/xinwen/tupianxinwen/202611/t20261127_4228594.html",
+      "publisher": "Ministry of Transport of China",
+      "locator": "Hohhot Shengle opened 2026-11-26 00:00 replacing Baita (ZBHH closed)",
+      "sourceLanguage": "zh",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    },
+    {
+      "id": "ev-het-xinhua",
+      "url": "https://www.news.cn/local/20261126/c1b4aea300fd4bf38b07ab2409f509ba/c.html",
+      "publisher": "Xinhua News Agency",
+      "locator": "320,000 m2 terminal, 2 runways, 130 stands, 4F class",
+      "sourceLanguage": "zh",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [],
+  "copyEn": {
+    "het.transition": "Active entity is CN-0418 (Hohhot Shengle International Airport, HET/ZBHH), opened 2026-11-26 00:00 simultaneously with closure of Hohhot Baita International Airport."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "city_arrival"
+      ],
+      "topics": [
+        "CITY_RAIL"
+      ],
+      "status": "EXPLICIT_NO"
+    },
+    {
+      "terminals": [
+        "t1"
+      ],
+      "scenarios": [
+        "arrival",
+        "departure"
+      ],
+      "topics": [
+        "OPERATIONAL_TRANSITION"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}
