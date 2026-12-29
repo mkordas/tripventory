@@ -7,8 +7,21 @@
     [
       "airport-board-phone",
       "mobile"
+    ],
+    [
+      "airport-board-radar-phone",
+      "mobile"
+    ],
+    [
+      "airport-board-radar-wide",
+      "desktop"
     ]
   ],
-  "paths": [],
+  "paths": [
+    "composeApp/src/**/compose/AirportBoard.kt",
+    "composeApp/src/**/compose/BoardRadarDialog.kt",
+    "composeApp/src/**/compose/AirportExplorerPanel.kt",
+    "composeApp/src/**/compose/AirportPassport.kt"
+  ],
   "rules": []
 }

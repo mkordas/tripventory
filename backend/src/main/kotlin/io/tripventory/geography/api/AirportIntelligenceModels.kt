@@ -36,7 +36,8 @@ data class AirportProfileResponse(
     val flightBoard: AirportFlightBoardResponse?,
     val passengerStatistics: AirportPassengerStatisticsResponse? = null,
     val enplanements: AirportEnplanementsResponse? = null,
-    val runways: List<AirportRunwayResponse>? = null
+    val runways: List<AirportRunwayResponse>? = null,
+    val flightBoardAvailable: Boolean = false
 )
 
 data class AirportRunwayResponse(
@@ -100,7 +101,10 @@ data class AirportBoardFlightResponse(
     val gate: String?,
     val status: String?,
     val delayMinutes: Int?,
-    val isCodeshare: Boolean = false
+    val isCodeshare: Boolean = false,
+    val scheduledDepartureUtc: String? = null,
+    val departureLocal: String? = null,
+    val arrivalLocal: String? = null
 )
 
 data class AirportDelayIndexResponse(

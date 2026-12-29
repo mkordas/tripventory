@@ -116,6 +116,7 @@ class AeroDataBoxAirportFlightBoardProviderTest {
         assertEquals(2, board.departures.size)
         assertFalse(board.departures[0].isCodeshare)
         assertTrue(board.departures[1].isCodeshare)
+        assertEquals("2026-12-05T09:00:00Z", board.departures[0].scheduledDepartureUtc)
         assertEquals(25, board.departures[0].delayMinutes)
         assertEquals("WAW", board.departures[0].otherAirportCode)
         assertEquals("T1", board.departures[0].terminal)

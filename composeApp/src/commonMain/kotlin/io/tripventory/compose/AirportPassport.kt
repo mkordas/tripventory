@@ -196,7 +196,7 @@ internal fun AirportPassport(
                             AirportPassportStrip(profile, weather, hasClock)
                             if (!wideRated) AirportPassportScore(scoreData)
                             if (hasVisits) AirportPassportKnowledge(knowledgeGroups, onOpenUrl, resetKey = knowledge)
-                            if (!wideRated && profile.flightBoard == null) connections()
+                            if (!wideRated && !profile.hasFlightBoard) connections()
                         }
                     }
                 } else {
@@ -218,13 +218,13 @@ internal fun AirportPassport(
                 ) {
                     Column(Modifier.fillMaxWidth()) {
                         AirportPassportDetails(profile, data?.airport, weather, strings, extraDetails)
-                        if (profile.flightBoard != null) {
+                        if (profile.hasFlightBoard) {
                             HorizontalDivider()
                             boardContent()
                         }
                     }
                 }
-                if ((!wide || wideRated) && profile.flightBoard == null) connections()
+                if ((!wide || wideRated) && !profile.hasFlightBoard) connections()
             }
         }
     }
