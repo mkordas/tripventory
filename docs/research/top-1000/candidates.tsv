@@ -2806,7 +2806,6 @@ lavena-coastal-walk	Lavena Coastal Walk	FJI	NATURAL_SITE	nomination:editorial			
 lawachara-national-park	Lawachara National Park	BGD	PARK	https://en.wikipedia.org/?curid=24827364							national-park|wildlife-site
 lawang-sewu-semarang	Lawang Sewu Semarang	IDN	LANDMARK	nomination:editorial							architecture
 laza-waterfalls	Laza Waterfalls	AZE	WATERFALL	https://www.openstreetmap.org/node/3690229716							waterfall
-le-morne-brabant	Le Morne Brabant	MUS	NATURAL_SITE	https://whc.unesco.org/en/list/1259/							mountain-peak
 le-pouce-mountain	Le Pouce Mountain	MUS	NATURAL_SITE	nomination:editorial							mountain-landform
 leang-leang-prehistoric-caves	Leang Leang Prehistoric Caves	IDN	NATURAL_SITE	nomination:editorial							cave
 leaning-tower-pisa	Leaning Tower of Pisa	ITA	LANDMARK	catalogue:leaning-tower-pisa							historic-tower
@@ -5433,6 +5432,7 @@ unesco-1248	South China Karst	CHN	NATURAL_SITE	https://whc.unesco.org/en/list/12
 unesco-1252	Tajik National Park (Mountains of the Pamirs)	TJK	NATURAL_SITE	https://whc.unesco.org/en/list/1252/							mountain-landform
 unesco-1253	Gamzigrad-Romuliana, Palace of Galerius	SRB	LANDMARK	https://whc.unesco.org/en/list/1253/							ancient-rome|palace
 unesco-1257	Rainforests of the Atsinanana	MDG	NATURAL_SITE	https://whc.unesco.org/en/list/1257/							forest
+unesco-1259	Le Morne Brabant	MUS	NATURAL_SITE	https://whc.unesco.org/en/list/1259/	Le Morne Cultural Landscape						mountain-peak
 unesco-1263	Socotra Archipelago	YEM	NATURAL_SITE	https://whc.unesco.org/en/list/1263/							archipelago
 unesco-1267	Surtsey	ISL	NATURAL_SITE	https://whc.unesco.org/en/list/1267/							volcanic-landform
 unesco-1273	Wooden Churches of the Slovak part of the Carpathian Mountain Area	SVK	LANDMARK	https://whc.unesco.org/en/list/1273/							church
