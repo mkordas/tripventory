@@ -1,6 +1,7 @@
 package io.tripventory.identity
 
 import io.tripventory.common.UnauthorizedException
+import io.tripventory.identity.demo.DemoAuthentication
 import io.tripventory.identity.application.GoogleIdTokenVerifier
 import io.tripventory.identity.infrastructure.jdbc.OidcIdentityRepository
 import io.tripventory.identity.security.FirstPartySessionAuthenticationToken
@@ -31,6 +32,7 @@ class LocalCurrentUserProvider(
     }
 
     override fun requireUserId(): UUID {
+        (SecurityContextHolder.getContext().authentication as? DemoAuthentication)?.let { return it.userId }
         if (!e2eParallel) return userId
         val request = (RequestContextHolder.getRequestAttributes() as? ServletRequestAttributes)?.request
             ?: throw UnauthorizedException("Local E2E fixture requires an HTTP request")
@@ -57,6 +59,7 @@ class OidcCurrentUserProvider(
 ) : CurrentUserProvider {
     override fun requireUserId(): UUID {
         return when (val authentication = SecurityContextHolder.getContext().authentication) {
+            is DemoAuthentication -> authentication.userId
             is FirstPartySessionAuthenticationToken -> authentication.sessionPrincipal.userId
             is JwtAuthenticationToken -> {
                 val verified = googleVerifier.verifyJwt(authentication.token)

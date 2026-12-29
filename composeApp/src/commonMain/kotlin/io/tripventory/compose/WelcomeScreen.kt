@@ -26,6 +26,7 @@ import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -36,6 +37,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -56,15 +58,20 @@ internal fun WelcomeScreen(
     blocked: Boolean,
     error: String?,
     onSignIn: () -> Unit,
+    onDemo: (() -> Unit)? = null,
     notice: @Composable () -> Unit,
 ) {
     val strings = LocalUiStrings.current
     val colors = MaterialTheme.colorScheme
     BoxWithConstraints(Modifier.fillMaxSize().background(colors.background).safeDrawingPadding()) {
         val wide = maxWidth >= 860.dp
+        // Preserve the full text scale. Give the actions priority over the decorative
+        // globe when the large-text phone layout has no room for both.
+        val largeText = LocalDensity.current.fontScale >= 1.5f
+        val actionSpace = if (onDemo != null) 452.dp else 380.dp
         val gutter = (maxWidth * .065f).coerceIn(20.dp, 96.dp)
         val globeSize = if (wide) minOf(maxWidth * .49f, maxHeight * .82f, 780.dp)
-            else minOf(maxWidth, maxHeight * .48f, 480.dp, (maxHeight - 380.dp).coerceAtLeast(120.dp))
+            else minOf(maxWidth, maxHeight * .48f, 480.dp, (maxHeight - actionSpace).coerceAtLeast(120.dp))
         Canvas(Modifier.matchParentSize()) {
             val sky = Brush.radialGradient(
                 listOf(colors.primaryContainer.copy(alpha = .64f), Color.Transparent),
@@ -95,7 +102,7 @@ internal fun WelcomeScreen(
             ) {
                 Icon(painterResource(Res.drawable.welcome_plane), null, Modifier.size(30.dp), tint = colors.tertiary)
                 Spacer(Modifier.width(10.dp))
-                Text("Tripventory", Modifier.weight(1f), style = MaterialTheme.typography.titleLarge, color = colors.onBackground)
+                Text("Tripventory", Modifier.weight(1f), style = if (largeText && !wide) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleLarge, color = colors.onBackground)
                 LanguagePicker(selectedCode, language, strings, onLanguage)
             }
             Spacer(Modifier.weight(1f))
@@ -107,7 +114,11 @@ internal fun WelcomeScreen(
                 ) {
                     val align = if (wide) TextAlign.Start else TextAlign.Center
                     Text(strings.text(UiText.APP_TAGLINE), color = colors.onBackground, textAlign = align,
-                        style = if (wide) MaterialTheme.typography.displayLarge else MaterialTheme.typography.displaySmall)
+                        style = when {
+                            largeText -> MaterialTheme.typography.headlineSmall
+                            wide -> MaterialTheme.typography.displayLarge
+                            else -> MaterialTheme.typography.displaySmall
+                        })
                     Text(strings.text(UiText.AUTH_DESCRIPTION), Modifier.widthIn(max = 380.dp),
                         style = MaterialTheme.typography.bodyLarge, color = colors.onSurfaceVariant, textAlign = align)
                     Spacer(Modifier.height(2.dp))
@@ -133,6 +144,16 @@ internal fun WelcomeScreen(
                                     textAlign = TextAlign.Center)
                             }
                         }
+                        if (onDemo != null) {
+                            OutlinedButton(
+                                onClick = onDemo,
+                                enabled = !busy && !blocked,
+                                modifier = Modifier.widthIn(max = 360.dp).fillMaxWidth().heightIn(min = 56.dp)
+                                    .testTag("demo-code-entry"),
+                            ) {
+                                Text(strings.text(UiText.DEMO_ENTER), textAlign = TextAlign.Center)
+                            }
+                        }
                     }
                     notice()
                     error?.let { Text(it, color = colors.error, textAlign = align) }
@@ -145,8 +166,11 @@ internal fun WelcomeScreen(
                     WelcomeEarth(Modifier.size(globeSize))
                 }
             } else {
-                WelcomeEarth(Modifier.size(globeSize))
-                Spacer(Modifier.height(16.dp))
+                if (!largeText) {
+                    WelcomeEarth(Modifier.size(globeSize))
+                    Spacer(Modifier.height(16.dp))
+                }
+
                 introduction()
             }
             Spacer(Modifier.weight(1f))

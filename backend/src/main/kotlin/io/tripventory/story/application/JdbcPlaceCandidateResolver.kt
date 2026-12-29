@@ -65,6 +65,16 @@ class JdbcPlaceCandidateResolver(private val jdbc: JdbcTemplate) {
     fun resolveTerritoryOrCity(name: String, countryHint: String? = null): StoryCandidatePlaceDto? =
         resolve(name, name, countryHint).bestMatch
 
+    /** A structured import may resolve an exact alias but must never choose a fuzzy match. */
+    fun exactImportPlace(name: String, country: String, type: String): String? {
+        if (name.isBlank() || name.length > 120 || !country.matches(Regex("[A-Z]{2}"))) return null
+        val exact = findExact(name.trim(), country.lowercase(), 100)
+        if (exact.size == 100) return null
+        return exact
+            .filter { it.countryCode == country && it.entityType == type }
+            .singleOrNull()?.geoEntityId
+    }
+
     private fun findExact(name: String, countryHintLower: String?, limit: Int): List<StoryCandidatePlaceDto> {
         val artSql = placeArtKeySql("e.id", "pd.unesco_ref")
         val hintClause = countryHintMatchSql()

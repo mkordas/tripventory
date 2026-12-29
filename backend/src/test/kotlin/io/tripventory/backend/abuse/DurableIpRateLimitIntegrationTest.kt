@@ -72,6 +72,21 @@ class DurableIpRateLimitIntegrationTest {
     }
 
     @Test
+    fun `demo code attempts share a deployment wide durable bucket across distinct IPs and replicas`() {
+        val path = io.tripventory.identity.demo.DemoSessions.BASE
+        repeat(properties.authSessions.capacity + 1) { index ->
+            val filter = newFilterInstance()
+            val req = MockHttpServletRequest("POST", path).apply { servletPath = path; remoteAddr = "192.0.2.${index + 1}" }
+            val res = MockHttpServletResponse()
+            filter.doFilter(req, res, MockFilterChain())
+            assertEquals(if (index == properties.authSessions.capacity) 429 else 200, res.status)
+        }
+        assertEquals(1, bucketRowCount(AbuseLimitScope.DEMO_CODE))
+        assertEquals(properties.authSessions.capacity + 1, bucketRowCount(AbuseLimitScope.DEMO_IP))
+        assertEquals(0, bucketRowCount(AbuseLimitScope.AUTH_SESSIONS))
+    }
+
+    @Test
     fun `sign-in limits survive across independent replicas and restarts on real HTTP endpoints`() {
         // Instance 1 (real HTTP server): 2 of 3 allowed requests hit AuthSessionController (401, not 429).
         repeat(2) {
