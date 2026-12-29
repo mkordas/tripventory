@@ -1100,7 +1100,16 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.locator("#overview-period-comparison").waitFor()
         assertThat(flights).hasAttribute("aria-label", "Flights flown, 2024: 1")
         flights.scrollComposeInMainList(verticalInset = 24.0)
-        captureEvidence("overview-year-phone")
+        val comparison = page.locator("#overview-period-comparison")
+        assertThat(comparison).containsText("2024 · Compared with 2023")
+        assertThat(comparison).containsText("Flights 0")
+        val bottom = checkNotNull(page.locator("#main-bottom-navigation").boundingBox()).y
+        val summary = page.locator("#overview-period-summary")
+        summary.scrollComposeInMainList(verticalInset = 12.0, browserBottomInset = 844.0 - bottom + 12.0,
+            minimumStableMillis = 350L, minimumTargetHeight = 320.0)
+        val box = checkNotNull(summary.boundingBox())
+        check(box.y >= 0 && box.y + box.height <= bottom)
+        captureEvidence("overview-year-phone", stable = true)
 
         // A month takes the place of More, names itself on every tile and can be cleared.
         page.locator("#overview-period-clear").clickComposeInMainList()
@@ -1124,7 +1133,16 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.locator("#overview-period-sheet").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         assertThat(flights).hasAttribute("aria-label", "Flights flown, July 1, 2024: 1")
         flights.scrollComposeInMainList(verticalInset = 24.0)
-        captureEvidence("overview-range-phone")
+        page.locator("#overview-period-more").clickComposeInMainList()
+        page.locator("#overview-period-range").clickCompose()
+        page.locator("#overview-period-range-step-end").clickCompose()
+        page.locator("#overview-period-range-end-2024-07-07").clickCompose()
+        apply.scrollComposeIntoView()
+        apply.clickCompose()
+        page.locator("#overview-period-sheet").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+        assertThat(flights).hasAttribute("aria-label", "Flights flown, July 1, 2024 – July 7, 2024: 1")
+        page.locator("#overview-period-more").scrollComposeInMainList(minimumStableMillis = 350L)
+        captureEvidence("overview-range-phone", stable = true)
     }
 
     @Test

@@ -539,6 +539,7 @@ internal fun OverviewTravelCard(
             }
         }
         val title = if (emptyAccount) strings.text(UiTextWorld.OVERVIEW_STATS_TITLE)
+            else if (figuresPeriod is OverviewPeriod.Range) periodName
             else "${strings.text(UiTextWorld.OVERVIEW_STATS_TITLE)} · $periodName"
         if (emptyAccount) {
             OverviewEmptyInvitation(onCapture)
@@ -599,7 +600,7 @@ internal fun OverviewTravelCard(
                 }
                 OverviewStatTiles(current, rarestAirport = rarestAirport.takeUnless { privateHistoryDenied })
             }
-            OverviewSightsMapControl(sightsState, lifetimeOutsidePeriod = figuresPeriod != OverviewPeriod.AllTime)
+            if (!emptyAccount) OverviewSightsMapControl(sightsState, lifetimeOutsidePeriod = figuresPeriod != OverviewPeriod.AllTime)
             io.tripventory.compose.overview.MarginNoteCard(
                 accountNamespace = accountNamespace,
                 enabled = sectionPrefs.showMarginNote,
@@ -607,18 +608,20 @@ internal fun OverviewTravelCard(
             )
             val bandEnter = fadeIn(tween(180)) + expandVertically(tween(220))
             val bandExit = fadeOut(tween(140)) + shrinkVertically(tween(180))
-            if (!sectionPrefs.showActiveWorldSets) {
-                RestoreAirportCollections(onToggleSection)
-            } else {
-                OverviewActiveWorldSetsBand(
-                    airportSets.takeUnless { privateHistoryDenied }.orEmpty(),
-                    emptyCopyKey = overviewWorldSetsEmptyKey(
-                        airportSetsProjectionReady && !privateHistoryDenied, airportCatalogueRefreshPending, airportCatalogueAvailable
-                    ),
-                    historyIncomplete = visibleAirportProjection?.historyIncomplete == true && !privateHistoryDenied,
-                    prefs = sectionPrefs,
-                    onToggle = onToggleSection,
-                )
+            if (!emptyAccount) {
+                if (!sectionPrefs.showActiveWorldSets) {
+                    RestoreAirportCollections(onToggleSection)
+                } else {
+                    OverviewActiveWorldSetsBand(
+                        airportSets.takeUnless { privateHistoryDenied }.orEmpty(),
+                        emptyCopyKey = overviewWorldSetsEmptyKey(
+                            airportSetsProjectionReady && !privateHistoryDenied, airportCatalogueRefreshPending, airportCatalogueAvailable
+                        ),
+                        historyIncomplete = visibleAirportProjection?.historyIncomplete == true && !privateHistoryDenied,
+                        prefs = sectionPrefs,
+                        onToggle = onToggleSection,
+                    )
+                }
             }
             // Figures cached by an older version have no months yet; the chart waits for the refresh instead of claiming no flights.
             // Twelve month columns describe a year or all years, not one month or an arbitrary range.

@@ -44,7 +44,7 @@ private fun TravelAnalyticsDto.kind(name: String) = kinds.firstOrNull { it.kind 
 internal fun overviewHeadline(strings: UiStrings, lifetime: TravelAnalyticsDto?): String? {
     val countries = lifetime?.kind("COUNTRY")?.inPeriod ?: return null
     return strings.text(UiTextWorld.OVERVIEW_HEADLINE, strings.integer(countries.toLong()),
-        strings.integer(lifetime.continents.inPeriod.toLong()))
+        strings.integer(lifetime.continents.inPeriod.toLong())).replace(": ", ":\u00a0")
 }
 
 /** Countries in the period, with how many of them are new in the records. Unknown is never shown as zero. */
@@ -114,7 +114,7 @@ internal fun OverviewPeriodTiles(
         entity("UNESCO", StatIcons.Public, Color(0xFFB9A4FF), UiTextWorld.OVERVIEW_PERIOD_UNESCO, "overview-stats-unesco"),
         entity("SIGHT", StatIcons.Diamond, Color(0xFFF58FBB), UiTextWorld.OVERVIEW_PERIOD_SIGHTS, "overview-stats-sights"),
     )
-    Column(modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(modifier.fillMaxWidth().testTag("overview-period-summary"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainerLow,
             modifier = Modifier.fillMaxWidth().testTag("overview-period-tiles")) {
             BoxWithConstraints(Modifier.padding(vertical = 4.dp)) {
@@ -174,7 +174,7 @@ private fun OverviewPeriodComparison(figures: TravelAnalyticsDto, period: Overvi
                         "${strings.monthName(period.month)} ${period.year - 1}")
                     else -> strings.text(UiTextWorld.OVERVIEW_PERIOD_VS, comparison.to.from.take(4))
                 }
-                add(earlier)
+                add(if (period is OverviewPeriod.Year && !partialYear) "${period.year} · $earlier" else earlier)
                 add(strings.text(UiTextWorld.OVERVIEW_PERIOD_DELTAS, signed(comparison.countries), signed(comparison.newCountries),
                     signed(comparison.flights), signed(comparison.newAirports)))
                 comparison.earlierRecordsStart?.let { add(strings.text(UiTextWorld.OVERVIEW_PERIOD_RECORDS_START, strings.date(it))) }

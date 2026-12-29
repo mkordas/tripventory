@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -18,6 +19,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Button
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -80,7 +82,7 @@ internal fun OverviewPeriodSelector(
 
     FlowRow(
         modifier = modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         quickYears.forEach { year ->
@@ -89,18 +91,20 @@ internal fun OverviewPeriodSelector(
         chip(strings.text(UiTextWorld.OVERVIEW_STATS_ALL_TIME), period == OverviewPeriod.AllTime,
             "overview-stats-year-all", OverviewPeriod.AllTime)
         if (inMore) {
-            FilterChip(
-                selected = true,
-                onClick = { focus.clearFocus(force = true); sheet = true },
-                label = { Text(overviewPeriodName(strings, period)) },
-                modifier = Modifier.heightIn(min = 48.dp).testTag("overview-period-more").semantics { selected = true },
-            )
-            TextButton(
-                onClick = { choose(OverviewPeriod.AllTime) },
-                modifier = Modifier.heightIn(min = 48.dp).testTag("overview-period-clear"),
-            ) {
-                Icon(Icons.Filled.Close, contentDescription = null, modifier = Modifier.size(18.dp))
-                Text(strings.text(UiTextWorld.OVERVIEW_PERIOD_CLEAR), Modifier.padding(start = 4.dp))
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                FilterChip(
+                    selected = true,
+                    onClick = { focus.clearFocus(force = true); sheet = true },
+                    label = { Text(overviewPeriodName(strings, period)) },
+                    modifier = Modifier.weight(1f, fill = false).heightIn(min = 48.dp)
+                        .testTag("overview-period-more").semantics { selected = true },
+                )
+                IconButton(
+                    onClick = { choose(OverviewPeriod.AllTime) },
+                    modifier = Modifier.size(48.dp).testTag("overview-period-clear"),
+                ) {
+                    Icon(Icons.Filled.Close, contentDescription = strings.text(UiTextWorld.OVERVIEW_PERIOD_CLEAR))
+                }
             }
         } else {
             FilterChip(
