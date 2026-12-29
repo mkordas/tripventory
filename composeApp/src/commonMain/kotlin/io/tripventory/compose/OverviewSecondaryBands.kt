@@ -203,12 +203,12 @@ internal fun OverviewActiveWorldSetsBand(
     }
 }
 
-private fun AirportWorldSet.overviewDescriptionKey(): String = when (this) {
+private fun AirportWorldSet.overviewDescriptionKey(): String? = when (this) {
     AirportWorldSet.MEGA_HUBS -> UiTextWorld.OVERVIEW_AIRPORT_HUBS_DESCRIPTION
     AirportWorldSet.EXTREME_APPROACHES_STOL -> UiTextWorld.OVERVIEW_AIRPORT_EXTREME_DESCRIPTION
     AirportWorldSet.POLAR_RUNWAYS -> UiTextWorld.OVERVIEW_AIRPORT_POLAR_DESCRIPTION
     AirportWorldSet.VAULTED_LEGENDS -> UiTextWorld.OVERVIEW_AIRPORT_HISTORIC_DESCRIPTION
-    AirportWorldSet.CROWN_JEWELS -> UiTextWorld.OVERVIEW_AIRPORT_CROWN_JEWELS
+    AirportWorldSet.CROWN_JEWELS -> null
 }
 
 private fun AirportWorldSet.highlightIcon() = when (this) {
@@ -283,8 +283,10 @@ private fun AirportHighlightDetails(set: AirportSetProgress, onClose: () -> Unit
     }
     ChipCardShell(set.set.highlightIcon(), strings.text(set.set.overviewTitleKey()),
         "overview-airport-highlight", strings.text(UiTextDiscovery.CARD_CLOSE), onClose, iconTint = accent) {
-        Text(strings.text(set.set.overviewDescriptionKey()), style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+        set.set.overviewDescriptionKey()?.let { description ->
+            Text(strings.text(description), style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+        }
         Column {
             set.visited.forEach { airport ->
                 Row(

@@ -35,6 +35,7 @@ import io.tripventory.shared.offline.OfflineOutbox
 import io.tripventory.shared.offline.OfflineReadCache
 import io.tripventory.shared.offline.airports.AirportOfflineCatalogue
 import io.tripventory.shared.offline.airports.AirportSetProgress
+import io.tripventory.shared.domain.RarityTier
 import io.tripventory.shared.offline.airports.AirportWorldSet
 import io.tripventory.shared.offline.airports.AirportWorldSets
 import kotlinx.coroutines.currentCoroutineContext
@@ -153,8 +154,10 @@ internal fun AirportWorldSetsCard(catalogue: AirportOfflineCatalogue, readCache:
             sets.filter { it.total > 0 }.forEach { set ->
                 Column(Modifier.testTag("airport-set-${set.set.name.lowercase()}"), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        Text(strings.text(set.set.titleKey()), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
-                        Text(airportSetProgressText(set, strings), style = MaterialTheme.typography.labelMedium)
+                        val accent = if (set.set == AirportWorldSet.CROWN_JEWELS) RarityTier.EPIC.accent()
+                            else androidx.compose.ui.graphics.Color.Unspecified
+                        Text(strings.text(set.set.titleKey()), color = accent, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+                        Text(airportSetProgressText(set, strings), color = accent, style = MaterialTheme.typography.labelMedium)
                     }
                     crownCatalogueNotice(set, strings)?.let {
                         Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

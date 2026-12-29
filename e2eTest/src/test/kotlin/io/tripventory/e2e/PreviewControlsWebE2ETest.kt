@@ -143,15 +143,6 @@ class PreviewControlsWebE2ETest : WebE2ESupport() {
         assertThat(jewel).containsText("SAB")
         assertThat(megaHubs).containsText("KRK")
         assertThat(megaHubs).not().containsText("SAB")
-        if (evidenceRequested("airport-jewel-shelf-phone")) {
-            jewel.scrollComposeInMainList(verticalInset = 88.0)
-            page.waitForCondition {
-                val card = jewel.boundingBox() ?: return@waitForCondition false
-                val nav = page.locator("#main-bottom-navigation").boundingBox() ?: return@waitForCondition false
-                card.y >= 0 && card.y + card.height <= nav.y - 8
-            }
-            captureEvidence("airport-jewel-shelf-phone", stable = true)
-        }
         if (evidenceRequested("overview-airport-highlights-wide")) {
             page.setViewportSize(1440, 1000)
             megaHubs.scrollComposeInMainList(minimumStableMillis = 350L)
@@ -188,6 +179,22 @@ class PreviewControlsWebE2ETest : WebE2ESupport() {
         assertEquals(1, page.locator("#discovery-card-close").count())
         details.locator("#discovery-card-close").clickCompose()
         details.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+        if (evidenceRequested("airport-jewel-shelf-phone")) {
+            page.locator("#navigation-flights").clickCompose()
+            page.openAirportTools()
+            val flightJewel = page.locator("#airport-world-sets #airport-set-crown_jewels")
+            flightJewel.getByText("Airport Crown Jewels").waitFor()
+            flightJewel.getByText("SAB").waitFor()
+            flightJewel.getByText(java.util.regex.Pattern.compile("^1( known)? of 14$")).waitFor()
+            flightJewel.scrollComposeInMainList(browserBottomInset = 104.0, minimumStableMillis = 350L)
+            page.waitForCondition {
+                val card = flightJewel.boundingBox() ?: return@waitForCondition false
+                val nav = page.locator("#main-bottom-navigation").boundingBox() ?: return@waitForCondition false
+                val list = page.locator("#main-scroll-list").boundingBox() ?: return@waitForCondition false
+                card.y >= list.y && card.height > 0 && card.y + card.height <= nav.y - 8
+            }
+            captureEvidence("airport-jewel-shelf-phone", stable = true)
+        }
         page.locator("#manage-preview").clickCompose()
         page.waitForCondition { manageRequests == 1 }
     }
