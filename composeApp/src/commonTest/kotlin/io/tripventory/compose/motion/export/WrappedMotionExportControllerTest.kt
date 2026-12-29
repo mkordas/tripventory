@@ -234,10 +234,13 @@ class WrappedMotionExportControllerTest {
             advanceUntilIdle()
             val ready = assertIs<WrappedMotionExportJobPhase.Ready>(controller.state.value.phase)
 
+            assertTrue(controller.deliverArtifact(share = false) { _, _, _, _ -> true })
+            assertTrue(controller.state.value.exportedCopyDelivered)
             // No share target (e.g. Instagram not installed): copy kept, Save video remains available.
             assertFalse(controller.deliverArtifact(share = true) { _, _, _, _ -> false })
             assertEquals(ready, controller.state.value.phase)
             assertTrue(controller.state.value.shareUnavailableSaveFallback)
+            assertFalse(controller.state.value.exportedCopyDelivered)
 
             assertTrue(controller.deliverArtifact(share = false) { _, mime, bytes, share ->
                 assertEquals("video/mp4", mime)

@@ -656,7 +656,7 @@ internal class WrappedMotionExportController(
                 _state.value = _state.value.copy(exportedCopyDelivered = true, shareUnavailableSaveFallback = false)
             } else if (share && encoder.capability.isMobile) {
                 // No share target (e.g. Instagram/other app missing): keep the verified copy and offer Save video.
-                _state.value = _state.value.copy(shareUnavailableSaveFallback = true)
+                _state.value = _state.value.copy(exportedCopyDelivered = false, shareUnavailableSaveFallback = true)
             } else {
                 _state.value = _state.value.copy(
                     phase = WrappedMotionExportJobPhase.Failed(MotionExportFailureReason.SHARE_FAILED, retryable = true),
