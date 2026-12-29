@@ -8,10 +8,16 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.shared.domain.AppRoute
+import io.tripventory.shared.offline.OfflineReadCache
+import kotlinx.serialization.builtins.SetSerializer
+import kotlinx.serialization.builtins.serializer
 import io.tripventory.shared.flight.AviationAlbumId
 
 /** Only UI choices, scoped to this account and private history generation. */
-internal class CollectionJournal(val navigate: (AppRoute) -> Unit) {
+internal class CollectionJournal(
+    private val cache: OfflineReadCache? = null,
+    val navigate: (AppRoute) -> Unit,
+) {
     val ownershipState = mutableStateOf(AircraftOwnershipFilter.COLLECTED)
     var ownership by ownershipState
     val scopeState = mutableStateOf<io.tripventory.shared.flight.AircraftCollectionScope?>(null)
@@ -26,7 +32,15 @@ internal class CollectionJournal(val navigate: (AppRoute) -> Unit) {
     var query by queryState
     var tier by mutableStateOf<String?>(null)
     var goalOnly by mutableStateOf(false)
-    var goals by mutableStateOf(emptySet<String>())
+    private val goalCodec = SetSerializer(String.serializer())
+    var goals by mutableStateOf(cache?.load(OfflineReadCache.KEY_AIRCRAFT_GOALS, goalCodec).orEmpty())
+        private set
+
+    fun toggleGoal(code: String) {
+        goals = if (code in goals) goals - code else goals + code
+        if (goals.isEmpty()) goalOnly = false
+        cache?.save(OfflineReadCache.KEY_AIRCRAFT_GOALS, goalCodec, goals)
+    }
     var album by mutableStateOf<AviationAlbumId?>(null)
     var airline by mutableStateOf<String?>(null)
     var category by mutableStateOf("aircraft")
@@ -73,8 +87,7 @@ internal fun GoalButton(code: String) {
     FilterChip(
         selected = selected,
         onClick = {
-            journal.goals = if (selected) journal.goals - code else journal.goals + code
-            if (journal.goals.isEmpty()) journal.goalOnly = false
+            journal.toggleGoal(code)
         },
         label = { Text((if (selected) "★ " else "☆ ") + journalText("goal")) },
         modifier = Modifier.testTag("goal-$code"),

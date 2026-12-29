@@ -91,7 +91,7 @@ internal fun rememberAviationCollectionState(
             return@LaunchedEffect
         }
         val stamp = readCache.privateReadRevocations.value
-        FlightReferenceNames.ensureLoaded()
+        cancellableRunCatching { FlightReferenceNames.ensureLoaded() }
         val airports = cancellableRunCatching { airportCatalogue.all() }.getOrDefault(emptyList())
         val airportsByIata = airports
             .filter { it.iataCode.isNotBlank() }
@@ -101,7 +101,7 @@ internal fun rememberAviationCollectionState(
 
         val cachedTypes = readCache.load(OfflineReadCache.KEY_AIRCRAFT_TYPES, ListSerializer(AircraftTypeDto.serializer())).orEmpty()
         val types = if (!disconnected && aircraftTypeApi != null) {
-            cancellableRunCatching { aircraftTypeApi.types() }.getOrNull()?.also { fresh ->
+            cancellableRunCatching { aircraftTypeApi.types() }.getOrNull()?.takeIf { it.isNotEmpty() }?.also { fresh ->
                 if (fresh.isNotEmpty()) {
                     readCache.save(OfflineReadCache.KEY_AIRCRAFT_TYPES, ListSerializer(AircraftTypeDto.serializer()), fresh)
                 }
@@ -123,6 +123,15 @@ internal fun rememberAviationCollectionState(
                 RichFlownFlight(
                     flightId = dto.id,
                     typeCode = dto.flight.aircraftTypeCode,
+                    departureUtc = (dto.actualDeparture ?: dto.flight.scheduledDeparture).instantUtc,
+                    elapsedMinutes = dto.actualDeparture?.let { departure ->
+                        dto.actualArrival?.let { arrival ->
+                            runCatching {
+                                (kotlin.time.Instant.parse(arrival.instantUtc) -
+                                    kotlin.time.Instant.parse(departure.instantUtc)).inWholeMinutes
+                            }.getOrNull()?.takeIf { it > 0L }
+                        }
+                    },
                     registration = dto.actualAircraftRegistration,
                     originIata = dto.flight.originIata,
                     destinationIata = dest,
@@ -155,7 +164,17 @@ internal fun rememberAviationCollectionState(
                 )
             }
 
-        val allFlown = AviationEvidence.unique(timedFlights, dateOnlyFlights)
+        val allFlown = AviationEvidence.unique(timedFlights, dateOnlyFlights).map { f ->
+            val start = airportsByIata[f.originIata]
+            val end = airportsByIata[f.destinationIata]
+            val distance = if (start != null && end != null) runCatching {
+                io.tripventory.shared.domain.FlightDistanceCalculator.greatCircleKm(
+                    io.tripventory.shared.domain.GeoCoordinate(requireNotNull(start.latitude), requireNotNull(start.longitude)),
+                    io.tripventory.shared.domain.GeoCoordinate(requireNotNull(end.latitude), requireNotNull(end.longitude)),
+                )
+            }.getOrNull() else null
+            f.copy(distanceKm = distance)
+        }
         // Do not award ownership for queued writes. Resolve each physical endpoint once.
         val visitedIds = io.tripventory.shared.offline.airports.VisitedAirports.ids(
             airports, allFlown.map { f ->

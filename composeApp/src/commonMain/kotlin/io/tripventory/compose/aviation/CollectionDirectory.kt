@@ -12,6 +12,7 @@ import io.tripventory.compose.map.FlightRouteMapPanel
 import io.tripventory.shared.domain.AppRoute
 import io.tripventory.shared.flight.*
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun AirportDirectory(state: AviationCollectionState, onOpen: (String) -> Unit) {
     var search by remember { mutableStateOf("") }
@@ -34,7 +35,7 @@ internal fun AirportDirectory(state: AviationCollectionState, onOpen: (String) -
     }
     CollectionSearch(search) { search = it }
     RaritySelection()
-    Column {
+    androidx.compose.foundation.layout.FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         AircraftOwnershipFilter.entries.forEach { option ->
             SlimCapsulePill(strings.text(option.labelKey), ownership == option, { ownership = option; limit = 8 })
         }
@@ -124,6 +125,7 @@ internal fun AirlinePassport(
             Text(carrier.name, style = MaterialTheme.typography.headlineSmall)
             Text(strings.text(UiTextAviationCollection.AIRLINES_FLIGHTS, carrier.flights))
             carrier.firstFlownDate?.let { Text(strings.text(UiTextAviationCollection.PASSPORT_FIRST_FLOWN) + " · $it") }
+            JourneyTotals(flights)
             carrier.latestFlownDate?.let { Text(strings.text(UiTextAviationCollection.PASSPORT_LATEST_FLOWN) + " · $it") }
         }
     }
@@ -145,5 +147,20 @@ internal fun AirlinePassport(
         TextButton(onClick = { journal.navigate(AppRoute.FlightDetail(f.flightId)) }) {
             Text(listOfNotNull(f.flownDate, f.originIata, f.destinationIata, f.typeCode).joinToString("  ·  "))
         }
+    }
+}
+
+@Composable
+internal fun JourneyTotals(flights: List<RichFlownFlight>, showDistance: Boolean = true) {
+    if (flights.isEmpty()) return
+    val strings = LocalUiStrings.current
+    val durations = flights.mapNotNull { it.elapsedMinutes }
+    val distances = flights.mapNotNull { it.distanceKm }
+    if (showDistance && distances.size == flights.size) {
+        Text(strings.text(UiTextAviationCollection.PASSPORT_DISTANCE) + " · ${distances.sum().toLong()} km")
+    }
+    if (durations.size == flights.size) {
+        val total = durations.sum()
+        Text("${total / 60} h ${total % 60} min")
     }
 }

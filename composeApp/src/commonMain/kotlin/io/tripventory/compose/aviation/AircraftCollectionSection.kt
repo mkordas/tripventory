@@ -171,6 +171,17 @@ internal fun AircraftCollectionSection(
     Column(verticalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.fillMaxWidth().testTag("aircraft-collection-section")) {
         CollectionSearch(journal.query) { journal.query = it }
         RaritySelection()
+        if (items.isEmpty()) {
+            Text("0 / ${state.catalogEntries.size}", style = MaterialTheme.typography.labelLarge)
+            TextButton(onClick = {
+                journal.query = ""
+                journal.tier = null
+                journal.goalOnly = false
+                selectedMaker = null
+                selectedScope = null
+                ownership = AircraftOwnershipFilter.ALL
+            }) { Text(strings.text(UiTextAviationCollection.FILTER_ALL)) }
+        }
         if (journal.goals.isNotEmpty()) {
             SlimCapsulePill(journalText("goal"), journal.goalOnly, {
                 journal.goalOnly = !journal.goalOnly
@@ -233,6 +244,11 @@ internal fun AircraftCollectionSection(
                         }
                     }
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.25f))
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        io.tripventory.shared.domain.RarityTier.entries.reversed().forEach { level ->
+                            FilterTier(level, journal)
+                        }
+                    }
                     Text(strings.text(UiTextAviationCollection.FILTER_SORT), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                         AircraftSortOrder.entries.forEach { order ->
@@ -260,10 +276,16 @@ internal fun AircraftCollectionSection(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         } else {
-            // Responsive collector grid (2 columns on wide >= 700 dp, 1 compact row-card on phone / 200% font scale)
+            // Keep at least 141 effective dp for each tile, including at larger text scales.
             BoxWithConstraints(Modifier.fillMaxWidth()) {
                 val effective = maxWidth.value / LocalDensity.current.fontScale.coerceAtLeast(1f)
-                val columns = when { effective >= 960f -> 5; effective >= 710f -> 4; effective >= 510f -> 3; effective >= 294f -> 2; else -> 1 }
+                val columns = when {
+                    effective >= 960f -> 5
+                    effective >= 710f -> 4
+                    effective >= 510f -> 3
+                    effective >= 294f -> 2
+                    else -> 1
+                }
                 val spacing = 12.dp
                 val cellWidth = (maxWidth - spacing * (columns - 1)) / columns
                 FlowRow(
@@ -527,5 +549,18 @@ internal fun SlimCapsulePill(
                 overflow = TextOverflow.Ellipsis,
             )
         }
+    }
+}
+
+@Composable
+private fun FilterTier(tier: io.tripventory.shared.domain.RarityTier, journal: CollectionJournal) {
+    val selected = tier.name == journal.tier
+    Surface(
+        modifier = Modifier.heightIn(min = 44.dp).testTag("aircraft-tier-${tier.name}"),
+        color = if (selected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surface,
+        shape = MaterialTheme.shapes.medium,
+        onClick = { journal.tier = if (selected) null else tier.name },
+    ) {
+        Box(Modifier.padding(8.dp), contentAlignment = Alignment.Center) { RarityBadge(tier) }
     }
 }

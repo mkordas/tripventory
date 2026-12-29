@@ -8,6 +8,10 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.clickable
+import io.tripventory.compose.aviation.LocalJournal
+import io.tripventory.shared.domain.AppRoute
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
@@ -139,12 +143,13 @@ fun WorldRevealModal(
                         AirportsRevealSection(
                             newlyUnlockedAirportsCount = reveal.newlyUnlockedAirportsCount,
                             rareAirports = reveal.rareAirports,
+                            dismiss = onDismiss,
                             strings = strings
                         )
                     }
 
                     if (reveal.fleetHighlights.isNotEmpty()) {
-                        FleetRevealSection(fleet = reveal.fleetHighlights, strings = strings)
+                        FleetRevealSection(fleet = reveal.fleetHighlights, strings = strings, dismiss = onDismiss)
                     }
 
                     if (reveal.populatedWorldSets.isNotEmpty()) {
@@ -348,6 +353,7 @@ private fun CountriesRevealSection(
 private fun AirportsRevealSection(
     newlyUnlockedAirportsCount: Int,
     rareAirports: List<RevealAirportDto>,
+    dismiss: () -> Unit,
     strings: UiStrings
 ) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.testTag("world-reveal-airports")) {
@@ -367,13 +373,17 @@ private fun AirportsRevealSection(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
+        val journal = LocalJournal.current
         rareAirports.forEach { airport ->
             val tier = parseTier(airport.rarityTier)
             Surface(
                 shape = RoundedCornerShape(14.dp),
                 color = MaterialTheme.colorScheme.surfaceContainerLow,
                 border = BorderStroke(1.dp, tier?.accent()?.copy(alpha = 0.6f) ?: MaterialTheme.colorScheme.outlineVariant),
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth().then(if (journal == null) Modifier else Modifier.clickable {
+                    dismiss()
+                    journal.navigate(AppRoute.EntityCard(airport.geoEntityId))
+                })
             ) {
                 Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Row(
@@ -431,26 +441,33 @@ private fun AirportsRevealSection(
 }
 
 @Composable
-private fun FleetRevealSection(fleet: List<RevealAircraftDto>, strings: UiStrings) {
+private fun FleetRevealSection(fleet: List<RevealAircraftDto>, strings: UiStrings, dismiss: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.testTag("world-reveal-fleet")) {
         Text(
             text = strings.text(UiTextImportCleanup.WORLD_REVEAL_FLEET_TITLE, fleet.size),
             style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.SemiBold
         )
+        val journal = LocalJournal.current
         fleet.forEach { aircraft ->
             val tier = parseTier(aircraft.rarityTier)
             Surface(
                 shape = RoundedCornerShape(14.dp),
                 color = MaterialTheme.colorScheme.surfaceContainerLow,
                 border = BorderStroke(1.dp, tier?.accent()?.copy(alpha = 0.55f) ?: MaterialTheme.colorScheme.outlineVariant),
-                modifier = Modifier.fillMaxWidth()
+                modifier = Modifier.fillMaxWidth().then(if (journal == null) Modifier else Modifier.clickable {
+                    dismiss()
+                    journal.navigate(AppRoute.AircraftPassport(aircraft.typeCode))
+                })
             ) {
                 Row(
                     modifier = Modifier.padding(12.dp),
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
+                    io.tripventory.compose.aviation.AircraftCardIllustration(
+                        aircraft.typeCode, tier, true, false, Modifier.size(60.dp).padding(end = 8.dp),
+                    )
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
                             text = "${aircraft.typeCode} · ${aircraft.label}",

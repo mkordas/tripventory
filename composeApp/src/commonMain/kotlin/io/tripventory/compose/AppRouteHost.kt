@@ -224,8 +224,9 @@ internal fun AppRouteHost(
     val openEvidenceTarget = evidenceReturnMemory.opener(navigate)
 
     val historyFrame = privateHistoryFrame(readCache, privateFlightProjectionKeys)
-    val journal = remember(accountNamespace, historyFrame.key, historyFrame.denied) {
-        io.tripventory.compose.aviation.CollectionJournal(navigate)
+    val latestNavigation = androidx.compose.runtime.rememberUpdatedState(navigate)
+    val journal = remember(accountNamespace, readCache, historyFrame.key, historyFrame.denied) {
+        io.tripventory.compose.aviation.CollectionJournal(readCache.takeUnless { historyFrame.denied }) { latestNavigation.value(it) }
     }
     CompositionLocalProvider(
         io.tripventory.compose.aviation.LocalJournal provides journal,

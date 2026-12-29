@@ -234,7 +234,8 @@ internal fun AircraftPassportFamilySection(
                                 Icon(Icons.Filled.CheckCircle, contentDescription = null, tint = TripventorySemanticColors.success, modifier = Modifier.size(15.dp))
                             }
                             Text(
-                                variant.model,
+                                if (variant.isCommercialGoal) variant.model else
+                                    variant.model + " · " + strings.text(availabilityLabelKey(variant.availability.name)),
                                 style = MaterialTheme.typography.labelMedium,
                                 fontWeight = if (isCurrent || isCollected) FontWeight.SemiBold else FontWeight.Normal,
                                 color = if (isCurrent) MaterialTheme.colorScheme.primary else if (isCollected) TripventorySemanticColors.success else MaterialTheme.colorScheme.onSurfaceVariant,

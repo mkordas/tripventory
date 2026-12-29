@@ -25,7 +25,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.selection.DisableSelection
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -286,6 +285,7 @@ private fun AirportPassportHeader(profile: AirportProfileDto, data: AirportPassp
                     val snap = data?.airport ?: AirportSnapshotEntryDto(
                         geoEntityId = airport.geoEntityId,
                         iataCode = airport.iataCode.orEmpty(),
+                        icaoCode = airport.icaoCode,
                         name = airport.name,
                         lifecycleStatus = airport.lifecycleStatus,
                     )
@@ -322,8 +322,13 @@ private fun AirportPassportHeader(profile: AirportProfileDto, data: AirportPassp
                             verticalArrangement = Arrangement.spacedBy(4.dp),
                             modifier = Modifier.testTag("airport-passport-albums"),
                         ) {
+                            val journal = io.tripventory.compose.aviation.LocalJournal.current
                             albumIds.forEach { albumId ->
                                 Surface(
+                                    modifier = if (journal == null) Modifier else Modifier.clickable {
+                                        journal.open("airports")
+                                        journal.album = albumId
+                                    },
                                     shape = androidx.compose.foundation.shape.RoundedCornerShape(50),
                                     color = MaterialTheme.colorScheme.surfaceContainerHigh,
                                 ) {

@@ -20,16 +20,22 @@ internal fun FlightDiscoveries(flight: SavedFlightOption, state: AviationCollect
     val planned = flight.status == "PLANNED"
     val strings = LocalUiStrings.current
     val journal = LocalJournal.current ?: return
-    if (state.loading) return
+    if (state.loading || state.denied) return
     val evidence = state.flownFlights.firstOrNull { it.flightId == flight.id }
     if (!planned && evidence == null) return
     val date = evidence?.flownDate
     val code = (if (planned) flight.aircraftTypeCode else evidence?.typeCode)?.trim()?.uppercase()
-    val type = state.catalogByIcao[code]
+    val type = code?.let { state.catalogByIcao[it] }
     val others = remember(state, flight.id) { state.flownFlights.filterNot { it.flightId == flight.id } }
     // Same-day ties and undated records cannot prove who was first.
     val before = remember(others, planned, date) {
-        if (planned || date == null) others else others.filter { it.flownDate.orEmpty() <= date }
+        if (planned || date == null) others else others.filter { previous ->
+            val thisTime = evidence?.departureUtc
+            val thatTime = previous.departureUtc
+            if (thisTime != null && thatTime != null) {
+                runCatching { kotlin.time.Instant.parse(thatTime) <= kotlin.time.Instant.parse(thisTime) }.getOrDefault(true)
+            } else previous.flownDate.orEmpty() <= date
+        }
     }
     val seen = remember(before) { before.mapNotNullTo(mutableSetOf()) { it.typeCode?.trim()?.uppercase() } }
     val fresh = type != null && type.icao !in seen && (planned || date != null)

@@ -101,6 +101,8 @@ data class RichFlownFlight(
     /** Optional precomputed great-circle distance; derived from [airportsByIata] when absent. */
     val distanceKm: Double? = null,
     val carrierEra: CarrierEra? = null,
+    val elapsedMinutes: Long? = null,
+    val departureUtc: String? = null,
 )
 
 /** Collected personal record for one ICAO aircraft type (or an unknown code retained honestly as flight history). */

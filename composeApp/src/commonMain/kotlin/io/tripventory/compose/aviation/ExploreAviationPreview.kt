@@ -1,6 +1,7 @@
 package io.tripventory.compose.aviation
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -38,6 +39,7 @@ internal fun ExploreAviationPreview(
     modifier: Modifier = Modifier,
 ) {
     val strings = LocalUiStrings.current
+    val journal = LocalJournal.current
     val albums = remember(airports, visitedAirportIds) {
         AviationAlbums.buildAirportAlbums(airports, visitedAirportIds).take(3)
     }
@@ -58,7 +60,7 @@ internal fun ExploreAviationPreview(
                     modifier = Modifier.weight(1f),
                 )
                 TextButton(
-                    onClick = onOpenCollection,
+                    onClick = { journal?.open("aircraft") ?: onOpenCollection() },
                     modifier = Modifier.heightIn(min = 40.dp).testTag("explore-aviation-open"),
                 ) {
                     Text(strings.text(UiTextAviationCollection.EXPLORE_AVIATION_OPEN))
@@ -66,7 +68,12 @@ internal fun ExploreAviationPreview(
             }
             albums.forEach { album ->
                 Row(
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().clickable {
+                        if (journal != null) {
+                            journal.open("airports")
+                            journal.album = album.id
+                        } else onOpenCollection()
+                    }.heightIn(min = 48.dp),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
                 ) {

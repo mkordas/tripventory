@@ -87,10 +87,11 @@ internal fun AircraftPassportScreen(
         savedFlights.filter { it.id in ids }
     }
 
-    val routeMap = rememberPassportMap(state, remember(state, record) {
+    val flownByType = remember(state, record) {
         val ids = record?.flightIds?.toSet().orEmpty()
         state.flownFlights.filter { it.flightId in ids }
-    })
+    }
+    val routeMap = rememberPassportMap(state, flownByType)
 
     Column(
         modifier = Modifier.fillMaxWidth().testTag("aircraft-passport-screen"),
@@ -123,8 +124,9 @@ internal fun AircraftPassportScreen(
 
         val hero: @Composable () -> Unit = {
             AircraftPassportHeroCard(normalizedIcao, entry, record, collected)
-            if (entry != null && !collected) GoalButton(normalizedIcao)
+            if (entry != null && (!collected || LocalJournal.current?.goals?.contains(normalizedIcao) == true)) GoalButton(normalizedIcao)
             if (record != null && entry != null) {
+                JourneyTotals(flownByType, showDistance = false)
                 AircraftMilestones(record)
                 AviationStory(entry.label, strings.text(UiTextAviationCollection.FLIGHT_COUNT, record.flights),
                     entry.icao, entry.tier?.accent() ?: MaterialTheme.colorScheme.primary)
