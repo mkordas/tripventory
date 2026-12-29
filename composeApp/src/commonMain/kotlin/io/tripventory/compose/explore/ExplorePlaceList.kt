@@ -49,6 +49,7 @@ import androidx.compose.ui.semantics.testTag as semanticsTestTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -280,6 +281,8 @@ internal fun ExplorePlaceList(
             ScreenStateKind.CONTENT -> {
                 Column(Modifier.fillMaxWidth().weight(1f)) {
                 LocalExploreActions.current?.let { if (uiState.stateKnown || it.selecting) ExploreBulkWantBar(it) }
+                // Keep one resource request and font family across lazy row reuse.
+                val flagFamily = if (phoneRows) placeFlagFamily() else null
                 LazyVerticalGrid(
                     columns = GridCells.Fixed(if (paired) 2 else 1),
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -357,6 +360,7 @@ internal fun ExplorePlaceList(
                                 isSelected = isSelected,
                                 compact = paired || phoneRows || !shouldOpenDirectly,
                                 phoneRows = phoneRows,
+                                flagFamily = flagFamily,
                                 country = place.countryIso3.joinToString(" · ") {
                                     uiState.countryNamesByIso3[it] ?: TerritoryNames.nameFor(it, strings.language)
                                 },
@@ -429,6 +433,7 @@ private fun ExplorePlaceRow(
     unmapped: Boolean = false,
     compact: Boolean = false,
     phoneRows: Boolean = false,
+    flagFamily: FontFamily? = null,
     country: String = "",
     onRowClick: () -> Unit,
     onOpenClick: () -> Unit,
@@ -502,7 +507,7 @@ private fun ExplorePlaceRow(
                         color = MaterialTheme.colorScheme.primary)
                 }
                 place.unescoKind?.let { UnescoBadge(it, place.id) }
-                PlaceFlags(place.countryIso3, country)
+                PlaceFlags(place.countryIso3, country, flagFamily)
                 if (bulkOn) Checkbox(checked = bulkMarked, onCheckedChange = null)
                 else if (model != null && session != null) ExploreRowActions(place, model, session, dense = true)
                 else IconButton(onClick = onOpenClick, modifier = Modifier.size(40.dp).testTag("explore-place-open-${place.id}")) {

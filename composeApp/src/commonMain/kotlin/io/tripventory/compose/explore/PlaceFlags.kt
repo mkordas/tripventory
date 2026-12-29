@@ -26,10 +26,14 @@ internal val LocalPlaceFlagFont = staticCompositionLocalOf<@Composable () -> and
 }
 
 @Composable
-internal fun PlaceFlags(codes: List<String>, country: String) {
-    if (codes.isEmpty()) return
+internal fun placeFlagFamily(): FontFamily? {
     val font = LocalPlaceFlagFont.current()
-    val family = remember(font) { font?.let { FontFamily(it) } }
+    return remember(font) { font?.let { FontFamily(it) } }
+}
+
+@Composable
+internal fun PlaceFlags(codes: List<String>, country: String, family: FontFamily?) {
+    if (codes.isEmpty()) return
     Row(Modifier.clearAndSetSemantics { contentDescription = country },
         verticalAlignment = Alignment.CenterVertically) {
         for (code in codes.take(2)) {
