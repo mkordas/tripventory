@@ -1,7 +1,7 @@
 {
   "pr": 1196,
-  "head": "78b2502d43af7198c109c285b2cf1d980e43b141",
-  "revision": "78b2502d43af7198c109c285b2cf1d980e43b141",
+  "head": "2300f345d4865745c66acbb1afea09bdb3b1099a",
+  "revision": "2300f345d4865745c66acbb1afea09bdb3b1099a",
   "spec": "wrapped-year-phone, wrapped-year-discoveries-phone",
   "views": [
     "wrapped-year-phone",
@@ -12,5 +12,5 @@
     "wrapped-year-phone": "mobile",
     "wrapped-year-discoveries-phone": "mobile"
   },
-  "key": "15d5b61aa7b9d2fc"
+  "key": "aeeab6c3e89d1512"
 }
