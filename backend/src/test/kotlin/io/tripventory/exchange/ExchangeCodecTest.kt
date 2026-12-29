@@ -10,6 +10,26 @@ import java.util.Base64
 import kotlin.test.*
 
 class ExchangeCodecTest {
+    @Test fun portableExportsRespectReaderLimits() {
+        val trip = read("trip.json", """{"format":"tripventory","schemaVersion":"1.1","journeys":[
+            {"id":"a","title":"Transfer","legs":[{"id":"l","travelMode":"BUS"}]}
+        ]}""").single()
+        val leg = trip.legs.single()
+        val pair = trip.copy(legs = listOf(leg, leg.copy(clientKey = "second")))
+        val limit = List(1_000) { pair }
+        for (format in listOf("tvx", "zip")) {
+            assertEquals(2_000, roundTrip(format, limit).sumOf { it.legs.size })
+            assertFailsWith<IllegalArgumentException> { writeExchange(format, List(1_001) { trip }) }
+            assertFailsWith<IllegalArgumentException> {
+                writeExchange(format, limit.dropLast(1) + pair.copy(legs = pair.legs + leg.copy(clientKey = "third")))
+            }
+        }
+        // Highly compressible UTF-8 data must also fit the expanded archive budget.
+        assertFailsWith<IllegalArgumentException> {
+            writeExchange("zip", List(1_000) { trip.copy(title = "ą".repeat(4_200)) })
+        }
+    }
+
     @Test fun datedLegRequiresContinuousAirportIdentity() {
         val id = UUID.randomUUID()
         val start = LocalDate.of(2021, 1, 1)

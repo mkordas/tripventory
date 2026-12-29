@@ -306,8 +306,7 @@ internal fun readExchangeWithEndpoints(
         }
         else -> error("Unsupported file")
     }
-    require(trips.isNotEmpty() && trips.size <= 1000)
-    require(trips.sumOf { it.visits.size + it.flights.size + it.legs.size } <= 2000)
+    requireExchangeSize(trips)
     return trips.mapIndexed { i, j ->
         val ids = j.visits.map { it.clientKey } + j.flights.map { it.clientKey } + j.legs.map { it.clientKey }
         val keys = ids.mapIndexed { n, key -> key to "j$i-$n" }.toMap()
@@ -343,6 +342,13 @@ internal fun readExchangeWithEndpoints(
         j.copy(clientKey = if (j.clientKey.startsWith("standalone-")) "standalone-$i" else "j$i", visits = j.visits.map { it.copy(clientKey = keys.getValue(it.clientKey)) },
             legs = legs.map { it.copy(clientKey = keys.getValue(it.clientKey)) },
             flights = j.flights.map { it.copy(clientKey = keys.getValue(it.clientKey)) }, orderEdges = edges)
+    }
+}
+
+internal fun requireExchangeSize(trips: List<StoryJourneyDraftDto>) {
+    require(trips.size in 1..1_000) { "Expected 1 to 1,000 journeys" }
+    require(trips.sumOf { it.visits.size.toLong() + it.flights.size + it.legs.size } <= 2_000L) {
+        "Exchange exceeds 2,000 events"
     }
 }
 

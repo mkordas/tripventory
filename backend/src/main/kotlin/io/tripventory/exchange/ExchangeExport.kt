@@ -268,6 +268,7 @@ internal fun writeExchange(format: String, trips: List<StoryJourneyDraftDto>, ro
     fun text(ext: String, mime: String, value: String) = file(ext,mime,value.toByteArray())
     require(trips.isNotEmpty() || format == "gpx" && roads.any { it.trackPoints.isNotEmpty() })
     if (format in setOf("tvx","zip")) {
+        requireExchangeSize(trips)
         require(trips.all { it.orderEdges.size <= 10_000 }) { "Exported ordering exceeds 10,000 relations" }
         // The CSV reader bounds each entire table, including order_edges.csv, across journeys.
         require(format != "zip" || trips.sumOf { it.orderEdges.size.toLong() } <= 10_000) {
@@ -280,7 +281,13 @@ internal fun writeExchange(format: String, trips: List<StoryJourneyDraftDto>, ro
             require(visits.isNotEmpty())
             text("csv","text/csv",tables(trips,externalIds).getValue("visits.csv"))
         }
-        "zip" -> file("zip","application/zip",pack(tables(trips,externalIds)))
+        "zip" -> {
+            val files = tables(trips, externalIds)
+            require(files.values.sumOf { it.toByteArray().size.toLong() } <= LIMIT) {
+                "Uncompressed CSV tables exceed 8 MiB"
+            }
+            file("zip", "application/zip", pack(files))
+        }
         "openflights","flightmemory" -> {
             val flown = trips.map { trip -> trip.copy(flights = trip.flights.map { f ->
                 val facts = f.portableFlight
