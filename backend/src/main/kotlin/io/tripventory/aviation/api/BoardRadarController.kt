@@ -1,6 +1,7 @@
 package io.tripventory.aviation.api
 
 import io.tripventory.aviation.application.BoardRadarService
+import io.tripventory.identity.demo.isDemoAuthentication
 import io.tripventory.shared.api.BoardRadarDto
 import org.springframework.http.CacheControl
 import org.springframework.http.ResponseEntity
@@ -18,5 +19,5 @@ class BoardRadarController(private val radar: BoardRadarService) {
         @RequestParam(required = false) departure: String?,
         @RequestParam(defaultValue = "false") automatic: Boolean
     ): ResponseEntity<BoardRadarDto> = ResponseEntity.ok().cacheControl(CacheControl.noStore())
-        .body(radar.lookup(origin, destination, number, departure, automatic))
+        .body(radar.lookup(origin, destination, number, departure, automatic, includeLiveData = !isDemoAuthentication()))
 }

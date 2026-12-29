@@ -50,6 +50,11 @@ class BoardRadarServiceTest {
         // A stale client requesting automatic refresh cannot bypass the server provider setting.
         assertNull(service.lookup("NRT", "WAW", "LO9002", departure.toString(), automatic = true).refreshedAt)
         assertNull(service.lookup("OLD", "WAW", "LO9002", departure.toString()).refreshedAt)
+        val demo = service.lookup("NRT", "WAW", "LO9002", departure.toString(), includeLiveData = false)
+        assertEquals("NRT", demo.origin?.iataCode)
+        assertEquals("WAW", demo.destination?.iataCode)
+        assertNull(demo.sourceCode)
+        assertNull(demo.actualDestination)
         assertEquals(1, calls)
     }
 

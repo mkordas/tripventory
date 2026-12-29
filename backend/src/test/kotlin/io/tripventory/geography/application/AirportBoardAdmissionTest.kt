@@ -40,6 +40,11 @@ class AirportBoardAdmissionTest {
             assertTrue(profile.flightBoardAvailable)
             assertNull(profile.flightBoard)
         }
+        val demoProfile = service.profile("KRK", "en", includeLiveData = false)
+        assertNull(demoProfile.weather)
+        assertNull(demoProfile.flightBoard)
+        assertEquals(false, demoProfile.flightBoardAvailable)
+        assertNull(service.board("KRK", krk.geoEntityId, "en", includeLiveData = false))
         assertNull(service.board("KRK", UUID.randomUUID(), "en"))
         assertNull(service.board("OLD", closed.geoEntityId, "en"))
         assertEquals(0, calls)

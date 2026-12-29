@@ -28,7 +28,7 @@ class AirportIntelligenceService(
     private val weather: AirportWeatherService,
     private val flightBoards: ObjectProvider<AirportFlightBoardProvider>
 ) {
-    fun profile(identifier: String, languageTag: String): AirportProfileResponse {
+    fun profile(identifier: String, languageTag: String, includeLiveData: Boolean = true): AirportProfileResponse {
         val airport = airports.requireByIdentifier(identifier, languageTag)
         val mapUrl = if (airport.latitude != null && airport.longitude != null) {
             "https://www.openstreetmap.org/?mlat=${airport.latitude}&mlon=${airport.longitude}#map=12/${airport.latitude}/${airport.longitude}"
@@ -37,10 +37,11 @@ class AirportIntelligenceService(
             airport = airport.toDirectoryItem(),
             mapUrl = mapUrl,
             runways = runways.forAirport(airport.geoEntityId).takeIf { it.isNotEmpty() },
-            weather = weather.current(airport),
-            // Profile/search/Connect reads must not spend a provider request. The drawer requests its own board.
+            weather = if (includeLiveData) weather.current(airport) else null,
+            // Profile/search/Connect reads never spend a board provider request.
+            // Private demo must not expose or activate paid live data.
             flightBoard = null,
-            flightBoardAvailable = boardEligible(airport) && flightBoards.getIfAvailable() != null,
+            flightBoardAvailable = includeLiveData && boardEligible(airport) && flightBoards.getIfAvailable() != null,
             enplanements = airport.annualEnplanements?.let { boardings ->
                 airport.enplanementsYear?.let { year ->
                     AirportEnplanementsResponse(boardings, year, airport.enplanementsSource?.takeIf {
@@ -56,7 +57,8 @@ class AirportIntelligenceService(
         )
     }
 
-    fun board(identifier: String, airportId: UUID, languageTag: String): AirportFlightBoardResponse? {
+    fun board(identifier: String, airportId: UUID, languageTag: String, includeLiveData: Boolean = true): AirportFlightBoardResponse? {
+        if (!includeLiveData) return null
         val airport = airports.requireByIdentifier(identifier, languageTag)
         if (airport.geoEntityId != airportId || !boardEligible(airport)) return null
         return runCatching { flightBoards.getIfAvailable()?.load(airport) }.getOrNull()

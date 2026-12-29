@@ -773,11 +773,11 @@ abstract class WebE2ESupport {
      */
     protected fun Page.selectDate(
         tag: String, isoDate: String, until: String? = null, closesOnEndSelection: Boolean = false,
-        openFromMainList: Boolean = false,
+        openFromMainList: Boolean = false, openingStableMillis: Long = 200L,
     ) {
         val (year, month, day) = isoDate.split("-").map { it.toInt() }
         val field = locator("#$tag")
-        if (openFromMainList) field.clickComposeInMainList(minimumStableMillis = 200L)
+        if (openFromMainList) field.clickComposeInMainList(minimumStableMillis = openingStableMillis)
         else field.clickCompose()
         locator("#$tag-step-year").clickCompose()
         val yearChip = locator("#$tag-year-$year")

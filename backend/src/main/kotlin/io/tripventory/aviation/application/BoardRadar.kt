@@ -24,7 +24,8 @@ class BoardRadarService(
     private val airports: AirportCatalogService,
     private val providers: ObjectProvider<BoardRadarProvider>
 ) {
-    fun lookup(origin: String, destination: String, number: String, departure: String?, automatic: Boolean = false): BoardRadarDto {
+    fun lookup(origin: String, destination: String, number: String, departure: String?, automatic: Boolean = false,
+        includeLiveData: Boolean = true): BoardRadarDto {
         require(number.matches(Regex("[A-Z0-9]{2,9}")))
         val from = airports.requireByIataCode(origin)
         val to = airports.requireByIataCode(destination)
@@ -32,7 +33,7 @@ class BoardRadarService(
         val zone = from.timeZoneId?.let { runCatching { ZoneId.of(it) }.getOrNull() }
         val now = Instant.now()
         // The FIDS window includes inbound flights that departed the previous day.
-        val snapshot = if (schedule != null && zone != null && schedule >= now.minusSeconds(36 * 3600L) &&
+        val snapshot = if (includeLiveData && schedule != null && zone != null && schedule >= now.minusSeconds(36 * 3600L) &&
             schedule <= now.plusSeconds(12 * 3600L) && from.iataCode == origin && to.iataCode == destination &&
             from.lifecycleStatus == "ACTIVE" && to.lifecycleStatus == "ACTIVE"
         ) {
