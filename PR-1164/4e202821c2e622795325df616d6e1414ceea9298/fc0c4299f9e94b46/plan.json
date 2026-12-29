@@ -1,7 +1,7 @@
 {
   "pr": 1164,
-  "head": "dcfc2d16a5477c0aed75e015d51fdd3b8354dea5",
-  "revision": "dcfc2d16a5477c0aed75e015d51fdd3b8354dea5",
+  "head": "4e202821c2e622795325df616d6e1414ceea9298",
+  "revision": "4e202821c2e622795325df616d6e1414ceea9298",
   "spec": "airport-board-wide, airport-board-phone, airport-board-radar-phone, airport-board-radar-wide",
   "views": [
     "airport-board-wide",
@@ -16,5 +16,5 @@
     "airport-board-radar-phone": "mobile",
     "airport-board-radar-wide": "desktop"
   },
-  "key": "d658205ebeca21d4"
+  "key": "fc0c4299f9e94b46"
 }
