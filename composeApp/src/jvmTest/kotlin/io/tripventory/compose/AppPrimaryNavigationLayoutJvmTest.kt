@@ -123,6 +123,12 @@ class AppPrimaryNavigationLayoutJvmTest {
             if (!rail && fontScale == 1f) assertEquals(1, initialRows.size)
             if (!rail && fontScale == 2f) assertTrue(initialRows.size in 2..3,
                 "Unexpected navigation rows ${initialRows.size}: $language, ${width}px, font scale $fontScale")
+            if (!rail && width == 390 && fontScale == 2f && language == "en") {
+                val sizes = AppDestination.entries.groupingBy {
+                    node("navigation-${it.name.lowercase()}").boundsInRoot.top
+                }.eachCount().values.sorted()
+                assertEquals(listOf(2, 3), sizes, "Avoid a separate row for Awards")
+            }
             if (rail && fontScale == 2f) assertTrue(node(region).boundsInRoot.width > 96f)
             for (destination in AppDestination.entries) {
                 val tag = "navigation-${destination.name.lowercase()}"

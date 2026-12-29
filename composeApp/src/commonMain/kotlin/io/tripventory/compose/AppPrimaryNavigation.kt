@@ -159,6 +159,15 @@ internal fun AppPrimaryBottomNavigation(
                         rows.last().add(index)
                         used += minimum
                     }
+                    // Keep the last destination paired at large text sizes whenever
+                    // both labels still fit, without changing order or adding a row.
+                    if (rows.size > 1 && rows.last().size == 1) {
+                        val previous = rows[rows.lastIndex - 1]
+                        val last = rows.last()
+                        if (previous.size >= 3 && minWidths[previous.last()] + minWidths[last.first()] <= available) {
+                            last.add(0, previous.removeAt(previous.lastIndex))
+                        }
+                    }
                     Column(Modifier.fillMaxWidth()) {
                         rows.forEach { row ->
                             val remaining = (available - row.fold(0.dp) { total, index -> total + minWidths[index] })
