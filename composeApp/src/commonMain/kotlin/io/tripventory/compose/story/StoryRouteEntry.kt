@@ -81,9 +81,9 @@ private fun TravelStoryFlow(
         if (storyScope == null) travelDataApi else storyScope.reviewApi(travelDataApi)
     } ?: return
     val audioSession = remember(api, accountNamespace, initialDraftId, startVoice, storyScope) {
-        createPlatformStoryAudioSession { storyScope?.current() != false }
+        createPlatformStoryAudioSession { storyScope?.canRecordVoice() != false }
     }
-    val audioSupported = remember { platformStoryAudioSupported() }
+    val audioSupported = remember(storyScope) { storyScope?.canRecordVoice() != false && platformStoryAudioSupported() }
     val controller = remember(api, accountNamespace, initialDraftId, startVoice, storyScope) {
         StorySessionController(
             scope = scope,
@@ -162,7 +162,10 @@ private fun TravelStoryFlow(
             errorMessage = uiState.errorMsg,
             onTranscriptChanged = controller::onTranscriptChanged,
             onBookingChanged = controller::onBookingChanged,
-            onStartVoice = { controller.startRecording(strings.text(UiTextStory.INPUT_AI_UNAVAILABLE)) },
+            onStartVoice = {
+                if (audioSupported && storyScope?.canRecordVoice() != false)
+                    controller.startRecording(strings.text(UiTextStory.INPUT_AI_UNAVAILABLE))
+            },
             onReconstruct = controller::reconstruct,
             onCancelProcessing = controller::cancelProcessing,
             onResumeDraft = controller::resumeDraft,
