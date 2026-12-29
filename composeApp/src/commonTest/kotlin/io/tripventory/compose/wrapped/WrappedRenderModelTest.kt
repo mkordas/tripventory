@@ -357,6 +357,7 @@ class WrappedRenderModelTest {
         assertEquals(listOf("4 new"), model.tiles[0].notes)
         assertEquals("Time in the air", model.tiles[1].label)
         assertTrue(model.tiles[1].value.startsWith("At least "), model.tiles[1].value)
+        assertTrue(model.tiles[1].wide, "Lower-bound durations need full tile width on phone cards")
     }
 
     @Test

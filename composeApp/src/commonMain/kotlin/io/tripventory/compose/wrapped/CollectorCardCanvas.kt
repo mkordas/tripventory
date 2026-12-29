@@ -106,7 +106,7 @@ private fun WrappedLine.displayLabel(strings: UiStrings): String {
 private fun WrappedLine.tile(strings: UiStrings) = WrappedTile(
     label = displayLabel(strings), value = value.format(strings), detail = detail,
     notes = notes.map { it.value.format(strings) },
-    wide = value is WrappedValue.Text || value is WrappedValue.TextKey
+    wide = value is WrappedValue.Text || value is WrappedValue.TextKey || value is WrappedValue.AtLeast
 )
 
 /** The achievement catalogue owns all collection title keys. Older Wrapped cards intentionally use
