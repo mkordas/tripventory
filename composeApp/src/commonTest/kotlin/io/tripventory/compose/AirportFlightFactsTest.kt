@@ -105,7 +105,7 @@ class AirportFlightFactsTest {
     }
 
     @Test
-    fun rankingRequiresUniqueCanonicalAndActualDiversionEndpoints() {
+    fun rankingRequiresSafeAliasesAndActualDiversionEndpoints() {
         fun airport(id: String, code: String, icao: String? = null) =
             AirportSnapshotEntryDto(id, code, name = code, icaoCode = icao, lifecycleStatus = "ACTIVE")
         val airports = listOf(airport("origin", "KRK"), airport("planned", "FRA"),
@@ -117,7 +117,14 @@ class AirportFlightFactsTest {
         assertTrue(complete(FlightEndpoints("DIVERTED", "KRK", "unknown", "CDG")))
         assertFalse(complete(FlightEndpoints("DIVERTED", "KRK", "FRA", null)))
         assertFalse(complete(FlightEndpoints("DIVERTED", "KRK", "FRA", " ")))
-        assertFalse(complete(FlightEndpoints("COMPLETED", "KRK", "FRA"), airports + airport("reused", "FRA")))
+        val reused = airports + airport("reused", "FRA")
+        val flight = FlightEndpoints("COMPLETED", "KRK", "FRA")
+        assertTrue(complete(flight, reused))
+        assertEquals(setOf("origin", "planned", "reused"),
+            io.tripventory.shared.offline.airports.VisitedAirports.ids(reused, listOf(flight), emptyList()))
+        assertTrue(complete(FlightEndpoints("COMPLETED", "KRK", " xyz ")))
+        assertFalse(complete(FlightEndpoints("COMPLETED", "KRK", "X1Z")))
+        assertFalse(complete(FlightEndpoints("COMPLETED", "", "FRA")))
         assertFalse(complete(FlightEndpoints("DIVERTED", "KRK", "FRA", "MLH"), airports + airport("conflict", "MLH")))
         assertFalse(complete(FlightEndpoints("DIVERTED", "KRK", "FRA", "EAP"), airports + airport("reused", "BSL")))
         assertTrue(complete(FlightEndpoints("PLANNED", "unknown", "unknown")))
