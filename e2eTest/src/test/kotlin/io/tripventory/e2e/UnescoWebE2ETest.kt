@@ -111,7 +111,9 @@ class UnescoWebE2ETest : WebE2ESupport() {
     fun `curated collection shows bounded read only member rows`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/explore/collections")
         val toggle = page.locator("#world-set-toggle-unesco-heritage")
-        toggle.clickComposeInMainList()
+        // The deep link scrolls after the catalogues and One Away shelf have loaded.
+        waitForCollectionsAnchor(page, mobileNavTop = null)
+        toggle.clickComposeInMainList(minimumStableMillis = 350L)
         val unescoRows = page.locator("[id^=world-set-member-unesco-heritage-]")
         val iconRows = page.locator("[id^=world-set-member-unesco-sights-]")
         assertThat(unescoRows).hasCount(30)
