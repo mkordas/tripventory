@@ -32,7 +32,7 @@ class CanonicalMigrationPreflightTest(unittest.TestCase):
         self.assertIn("attraction_achievement", sql)
         self.assertIn("count(*)", sql)
         self.assertIn("\\gexec", sql)
-        self.assertTrue(sql.endswith("ROLLBACK;\n"))
+        self.assertTrue(sql.endswith("ROLLBACK;\n\\echo PREFLIGHT PASSED\n"))
 
     def test_rejects_malformed_or_empty_rosters(self):
         for rows in ("", "a';DROP TABLE x;\t1\tSAME_ENTITY\tReviewed\n",
@@ -65,7 +65,12 @@ class CanonicalMigrationPreflightTest(unittest.TestCase):
                       "place_want_revision", "collection_member"):
             self.assertIn(table, gate)
         self.assertIn("RAISE EXCEPTION", gate)
-        self.assertTrue(sql.endswith("$preflight$;\nROLLBACK;\n"))
+        # Which identity survives, and any single record is enough to stop.
+        self.assertIn("t.id <> CASE o.relation WHEN 'UNESCO_CANONICAL' THEN o.expected_unesco_id", gate)
+        self.assertIn("ELSE o.expected_curated_id END", gate)
+        self.assertIn("FROM evidence WHERE amount > 0;", gate)
+        self.assertIn("c.system_code IS DISTINCT FROM 'WORLD_UNESCO'", gate)
+        self.assertTrue(gate.endswith("$preflight$;\nROLLBACK;\n\\echo PREFLIGHT PASSED\n"))
 
     def test_rosters_without_a_moved_achievement_stay_valid(self):
         sql = self.generate(HEADER + "yellowstone\t28\tSAME_ENTITY\tReviewed\n")

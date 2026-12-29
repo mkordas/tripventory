@@ -35,12 +35,20 @@ The owner confirmed the application has no users yet and delegated the implement
 From the repository checkout, with PostgreSQL connection settings supplied securely through the usual psql environment (do not put credentials in the repository or PR), run against a representative upgraded database:
 
 ```sh
+set -o pipefail
 python3 docs/research/top-1000/canonical_migration_preflight.py | psql -X -v ON_ERROR_STOP=1
 ```
 
 The generator consumes the reviewed canonical migration roster, computes the two distinct deterministic UUID formats, and lists actual external-ID and place-detail owners. It inventories aggregate counts across direct canonical foreign keys, achievement-parent foreign keys and conventional UUID columns. It runs in a read-only repeatable-read transaction with a statement timeout and reports no personal identifiers. It is not a complete scan of opaque JSON, archives, offline payloads or external clients; those require separate verification. No counts have been collected from a live or staging database in this session. A zero count is not migration authorization.
 
-After the inventory the script fails closed. Any visit (archived included), achievement confirmation (revoked included), Want record or user-owned collection membership on an identity that the roster retires, or any confirmation of an achievement that moved to a surviving UNESCO parent, raises `Canonical migration blocked by user evidence` with counts only and a non-zero `psql` exit. Review that evidence before importing the new catalogue.
+After the inventory the script fails closed. Any visit (archived included), achievement confirmation (revoked included), Want record or collection membership (user-owned, or a system set other than `WORLD_UNESCO`) on an identity that the roster retires, or any confirmation of an achievement that moved to a surviving UNESCO parent, raises `Canonical migration blocked by user evidence` with counts only and a non-zero `psql` exit. Only exit 0 together with the final `PREFLIGHT PASSED` line is a pass; without `pipefail` a failed generator looks like success.
+
+Run it before the first import of a new catalogue edition. A block is a request for review, not an instruction to delete anything:
+
+- **Evidence on a retired identity:** stop. The importer refuses this case for the seven reviewed properties. Resolve ownership explicitly first.
+- **Confirmations of a replaced achievement:** the succession roster keeps their IDs and credit, so nothing needs rewriting. Record the counts and the owner's acceptance in the release notes, then import. Later runs keep reporting these confirmations by design.
+
+The gate does not cover `auto_visit_suppression`, live moments, opaque JSON or offline payloads. The inventory lists the first two if they reference a roster identity.
 
 ## Everest flagship decision
 
@@ -63,5 +71,6 @@ The owner decided on 2026-12-26 that the UNESCO identity survives. This is the r
 | Art | `unesco-1259` reserved in `unesco-cultural/02` | Unchanged. No curated reservation existed. `sight-mauritius` stays with the island |
 
 - An achievement has no ID of its own. Its key is the parent UUID plus the slug, so a new parent means a new key, exactly as for Blue Mountain Peak (UNESCO 1356). Earlier definitions, confirmation IDs and their credit stay under the island parent. Credit moves only when the traveller confirms the new milestone, and returns if they revoke it.
-- The publication gate rejects a curated twin for the slug, a second curated owner of 1259, a returning `le-morne-brabant` research key and a Le Morne achievement under any other parent.
+- Drawings are keyed by the current parent, so an earlier confirmation still shown under the island has the status badge instead of its drawing. Blue Mountain Peak and Jungfraujoch already behave this way.
+- The publication gate rejects a curated twin for the slug, a second curated owner of 1259, a returning `le-morne-brabant` research key and any catalogue where the `le-morne-brabant` achievement is missing or belongs to another parent. It matches that exact slug, not a renamed achievement.
 - `ratings/manifest.tsv` is frozen. Its single `attractions-23` key was replaced in place as a documented exception; batch ownership, order and the rating itself did not change.

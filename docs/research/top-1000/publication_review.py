@@ -89,7 +89,7 @@ def verify_canonical_migrations(root, catalogue, catalogue_dir):
     for slug, row in applied.items():
         ref = row["unesco_ref"]
         if row["relation"] == "UNESCO_CANONICAL":
-            verify_unesco_survivor(root, catalogue, slug, ref, row["reason"])
+            verify_unesco_survivor(root, catalogue, catalogue_dir, slug, ref, row["reason"])
             continue
         curated = catalogue.get("curated:" + slug)
         prop = catalogue.get("unesco:" + ref)
@@ -106,7 +106,7 @@ def verify_canonical_migrations(root, catalogue, catalogue_dir):
     return sorted(applied)
 
 
-def verify_unesco_survivor(root, catalogue, slug, ref, reason):
+def verify_unesco_survivor(root, catalogue, catalogue_dir, slug, ref, reason):
     """The property is the only place: no curated twin, retired research key, one achievement parent."""
     identity = "unesco:" + ref
     owner = "unesco-" + ref
@@ -118,10 +118,11 @@ def verify_unesco_survivor(root, catalogue, slug, ref, reason):
     pool = read_rows(root / "candidates.tsv") | read_rows(root / "reserve.tsv")
     if slug in pool or owner not in pool:
         raise ValueError(f"Research key does not resolve to the UNESCO property: {slug}")
-    strays = [key for key in catalogue if key.startswith("achievement:")
-              and key.endswith("/" + slug) and key != f"achievement:{owner}/{slug}"]
-    if strays:
-        raise ValueError(f"Achievement does not belong to the UNESCO property: {strays}")
+    # Read the roster itself: the catalogue omits achievements without a map point.
+    parents = [r["parent_slug"] for r in tsv(catalogue_dir.parent / "attraction-achievements.tsv")
+               if r["achievement_slug"] == slug]
+    if parents != [owner]:
+        raise ValueError(f"Achievement must belong only to the UNESCO property: {slug} has {parents}")
 
 
 def pending_migrations(root, catalogue, duplicates):

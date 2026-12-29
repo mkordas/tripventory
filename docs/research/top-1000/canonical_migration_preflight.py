@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Generate a read-only PostgreSQL preflight for the reviewed identity migrations.
 
-Pipe into psql -X -v ON_ERROR_STOP=1 against a representative database.
+With pipefail set, pipe into psql -X -v ON_ERROR_STOP=1 against a representative
+database. Only a final PREFLIGHT PASSED line together with exit 0 is a pass.
 The output contains catalogue IDs and aggregate reference counts, no user IDs.
 A zero count is not permission to migrate. User evidence on an identity that the
 migration retires, or on a replaced achievement, makes the script fail.
@@ -163,8 +164,9 @@ LEFT JOIN attraction_achievement a
   ON (a.parent_geo_entity_id, a.slug) = (r.parent_id, r.achievement_slug)
 ORDER BY r.ref, r.parent_slug, r.achievement_slug;
 
--- Fail closed. Same evidence tables as UnescoCatalogImporter.isReferenced;
--- archived visits and revoked confirmations count as evidence too.
+-- Fail closed. Same references as UnescoCatalogImporter.isReferenced, including
+-- its exemption for the curated sets of a related sight (Everest). Archived
+-- visits and revoked confirmations count as evidence too.
 DO $preflight$
 DECLARE blocked text;
 BEGIN
@@ -187,8 +189,10 @@ BEGIN
         SELECT slug || '/' || ref || ' wants', (SELECT count(*) FROM place_want_episode w WHERE w.geo_entity_id = r.id)
             + (SELECT count(*) FROM place_want_revision w WHERE w.geo_entity_id = r.id) FROM retiring r
         UNION ALL
-        SELECT slug || '/' || ref || ' user collections', (SELECT count(*) FROM collection_member m JOIN collection c ON c.id = m.collection_id
-            WHERE m.geo_entity_id = r.id AND c.owner_user_id IS NOT NULL) FROM retiring r
+        SELECT slug || '/' || ref || ' collections', (SELECT count(*) FROM collection_member m JOIN collection c ON c.id = m.collection_id
+            WHERE m.geo_entity_id = r.id AND (c.owner_user_id IS NOT NULL
+              OR (c.system_code IS DISTINCT FROM 'WORLD_UNESCO' AND NOT EXISTS (
+                  SELECT 1 FROM owners o WHERE o.relation = 'RELATED_ONLY' AND o.expected_curated_id = r.id)))) FROM retiring r
         UNION ALL
         SELECT parent_slug || '/' || achievement_slug || ' confirmations', (SELECT count(*) FROM attraction_achievement_confirmation c
             WHERE (c.parent_geo_entity_id, c.slug) = (p.parent_id, p.achievement_slug)) FROM replaced p
@@ -200,6 +204,7 @@ BEGIN
 END
 $preflight$;
 ROLLBACK;
+\\echo PREFLIGHT PASSED
 """
 
 
