@@ -20,11 +20,9 @@ import io.tripventory.shared.offline.store.countryProgressStorage
 import io.tripventory.shared.offline.store.MigratingStorage
 import io.tripventory.shared.offline.store.PlatformUnavailableStorage
 import io.tripventory.shared.offline.store.OfflineStorageProvider
-import io.tripventory.shared.offline.store.GenerationReceiptOutcome
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -50,10 +48,6 @@ data class PrivateReadRevocations(val accountEpoch: Long = 0, val scopes: Map<St
     fun currentFor(other: PrivateReadRevocations, scope: String): Boolean =
         accountEpoch == other.accountEpoch && scopes[scope] == other.scopes[scope]
 }
-
-enum class DateOnlyReceiptStatus { None, Pending, Unconfirmed, Failed }
-
-data class DateOnlyReceiptState(val attempt: Long = 0, val status: DateOnlyReceiptStatus = DateOnlyReceiptStatus.None)
 
 interface OfflineCacheStorage {
     fun getStringOrNull(key: String): String?
