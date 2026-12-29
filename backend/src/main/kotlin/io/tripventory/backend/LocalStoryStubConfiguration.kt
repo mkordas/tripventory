@@ -118,6 +118,19 @@ class LocalDeterministicStoryExtractor(
                     departureDate = "2019", confidence = 1.0))
             )
         }
+        // Flights told from memory: no numbers or times, one already flown and one still ahead.
+        if (lower == "i flew krakow to bergamo yesterday and fly to alicante in three days.") {
+            val today = java.time.LocalDate.parse(todayIso)
+            return ExtractedStory(
+                journeys = emptyList(),
+                standaloneFlights = listOf(
+                    ExtractedFlight(originIata = "KRK", destinationIata = "BGY", flightNumber = "UNKNOWN",
+                        departureDate = today.minusDays(1).toString(), confidence = 1.0),
+                    ExtractedFlight(originIata = "BGY", destinationIata = "ALC", flightNumber = "UNKNOWN",
+                        departureDate = today.plusDays(3).toString(), confidence = 1.0)
+                )
+            )
+        }
         val hasClassicScenario = lower.contains("siena") || lower.contains("mariacel") || lower.contains("1994") || lower.contains("assisi")
         if (!hasClassicScenario) {
             return ExtractedStory(
