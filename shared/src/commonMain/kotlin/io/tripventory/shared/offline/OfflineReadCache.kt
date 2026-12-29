@@ -605,8 +605,14 @@ class OfflineReadCache(
             // A refresh may arrive while the browser is still delivering the first
             // transaction's callback. Never replace an identical primary generation.
             val revision = overviewIndexFailureRevision
-            if (index.read() != encoded &&
-                saveChecked(KEY_OVERVIEW_PERIOD_KEYS, denialSerializer, keys, reportStored = false) != LocalWriteResult.Stored) return failed
+            if (index.read() != encoded) {
+                val result = saveChecked(KEY_OVERVIEW_PERIOD_KEYS, denialSerializer, keys, reportStored = false)
+                if (result != LocalWriteResult.Stored) {
+                    val failure = if (result == LocalWriteResult.QuotaExceeded) result else failed
+                    if (current()) onSave?.invoke(key, failure)
+                    return failure
+                }
+            }
             IndexWitness(encoded, primary.getStringOrNull("$root.manifest") ?: return failed,
                 index.generationReceipt(encoded) ?: return failed, revision)
         }
@@ -625,6 +631,7 @@ class OfflineReadCache(
                 // A stale receipt must never overwrite a later quota or storage failure.
                 if (outcome != GenerationReceiptOutcome.Superseded && overviewIndexFailureRevision == witness.failureRevision)
                     onSave?.invoke(KEY_OVERVIEW_PERIOD_KEYS, LocalWriteResult.Failed("period-index-receipt"))
+                if (current() && primary.getStringOrNull("$root.manifest") == witness.manifest) onSave?.invoke(key, failed)
                 return@withLock failed
             }
             if (overviewIndexFailureRevision == witness.failureRevision) onSave?.invoke(KEY_OVERVIEW_PERIOD_KEYS, LocalWriteResult.Stored)
