@@ -624,7 +624,7 @@ class OfflineReadCache(
             if (primary.getStringOrNull("$root.manifest") != witness.manifest || index.read() != witness.encoded)
                 return@withLock LocalWriteResult.Failed("period-index-superseded")
             val confirmed = outcome == GenerationReceiptOutcome.Confirmed
-            if (overviewFailureRevision(KEY_OVERVIEW_PERIOD_KEYS) == witness.failureRevision)
+            if (outcome != GenerationReceiptOutcome.Superseded && overviewFailureRevision(KEY_OVERVIEW_PERIOD_KEYS) == witness.failureRevision)
                 onSave?.invoke(KEY_OVERVIEW_PERIOD_KEYS,
                     if (confirmed) LocalWriteResult.Stored else LocalWriteResult.Failed("period-index-receipt"))
             if (!confirmed) return@withLock LocalWriteResult.Failed("period-index")

@@ -104,13 +104,12 @@ class MarginaliaWebE2ETest : WebE2ESupport() {
         } finally {
             context.setOffline(false)
         }
-        // Removing the offline dialog can retain the scroll anchor below the
-        // reinserted notes. Start from the real top of Flights, not a series
-        // of downwards wheels through the already visible flight history.
+        // Notes are in Overview on this branch. Recover from the real Overview
+        // anchor after the offline dialog retires, without navigating to Flights.
         val pane = requireNotNull(page.locator("#main-scroll-list").boundingBox())
         page.mouse().move(pane.x + 12.0, pane.y + pane.height / 2.0)
         page.mouse().wheel(0.0, -pane.height * 12)
-        page.locator("#flight-history-header").waitFor()
+        page.locator("#overview-worldmark").scrollComposeInMainList()
         revealBelow(page.locator("#marginalia-note-EARTH_LAPS"))
         page.locator("#marginalia-share-EARTH_LAPS").clickComposeInMainList()
         page.locator("#marginalia-preview").waitFor()

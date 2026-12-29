@@ -571,7 +571,9 @@ abstract class WebE2ESupport {
 
     protected fun dismissFirstAtlasIfShown(requireChooser: Boolean = false) {
         data class Bounds(val x: Double, val y: Double, val width: Double, val height: Double)
-        data class State(val skip: Bounds?, val pane: Bounds?, val dpr: Double, val ready: Boolean)
+        data class State(val skip: Bounds?, val pane: Bounds?, val dpr: Double,
+                         val viewportWidth: Double, val viewportHeight: Double, val ready: Boolean)
+        data class PendingWheel(val before: State, val delta: Double, val sentAt: Long)
         fun sample(): State? {
             val result = page.evaluate(
                 """
@@ -600,7 +602,7 @@ abstract class WebE2ESupport {
             const navs = find('main-bottom-navigation');
             const nav = navs.length === 1 ? box(navs[0]) : null;
             let pane = null;
-            if (list) {
+            if (list && navs.length <= 1) {
                 const left = Math.max(0, list[0]), top = Math.max(0, list[1]);
                 const right = Math.min(innerWidth, list[0] + list[2]);
                 let bottom = Math.min(innerHeight, list[1] + list[3]);
@@ -613,25 +615,50 @@ abstract class WebE2ESupport {
                 !document.getElementById('tripventory-startup') &&
                 skip.length === 0 && find('first-atlas-entry').length === 0 &&
                 find('first-atlas-import').length === 0 && (location.hash === '#/overview' || location.hash === '');
-            return {skip: enabled ? box(skip[0]) : null, pane, dpr: devicePixelRatio, ready};
+            return {skip: enabled ? box(skip[0]) : null, pane, dpr: devicePixelRatio,
+                viewportWidth: innerWidth, viewportHeight: innerHeight, ready};
         }
                 """.trimIndent(),
             ) as? Map<*, *> ?: return null
             fun bounds(key: String) = (result[key] as? List<*>)?.takeIf { it.size == 4 }
                 ?.map { (it as Number).toDouble() }?.let { Bounds(it[0], it[1], it[2], it[3]) }
             val dpr = (result["dpr"] as? Number)?.toDouble()?.takeIf { it.isFinite() && it > 0 } ?: return null
-            return State(bounds("skip"), bounds("pane"), dpr, result["ready"] == true)
+            val width = (result["viewportWidth"] as? Number)?.toDouble()?.takeIf { it.isFinite() && it > 0 } ?: return null
+            val height = (result["viewportHeight"] as? Number)?.toDouble()?.takeIf { it.isFinite() && it > 0 } ?: return null
+            return State(bounds("skip"), bounds("pane"), dpr, width, height, result["ready"] == true)
         }
         fun same(a: Bounds?, b: Bounds) = a != null &&
             kotlin.math.abs(a.x - b.x) < 1 && kotlin.math.abs(a.y - b.y) < 1 &&
             kotlin.math.abs(a.width - b.width) < 1 && kotlin.math.abs(a.height - b.height) < 1
+        fun wheelFrame(state: State): WheelCssFrame {
+            fun Bounds.css() = WheelCssRect(x, y, width, height)
+            return WheelCssFrame(requireNotNull(state.pane).css(), state.viewportWidth, state.viewportHeight,
+                state.dpr, listOf(state.skip?.css()))
+        }
+        fun sameFrame(a: State?, b: State): Boolean = a != null && b.skip != null && b.pane != null &&
+            same(a.skip, b.skip) && same(a.pane, b.pane) && a.dpr == b.dpr &&
+            a.viewportWidth == b.viewportWidth && a.viewportHeight == b.viewportHeight
+        fun moved(a: State, b: State, delta: Double): Boolean {
+            val x = a.skip ?: return false
+            val y = b.skip ?: return false
+            val pa = a.pane ?: return false
+            val pb = b.pane ?: return false
+            val displacement = (x.y - pa.y) - (y.y - pb.y)
+            return same(pa, pb) && a.dpr == b.dpr && a.viewportWidth == b.viewportWidth &&
+                a.viewportHeight == b.viewportHeight && kotlin.math.abs(x.x - y.x) < 1 &&
+                kotlin.math.abs(x.width - y.width) < 1 && kotlin.math.abs(x.height - y.height) < 1 &&
+                kotlin.math.abs(displacement) >= 1 && displacement * delta > 0
+        }
         val deadline = System.nanoTime() + Duration.ofSeconds(30).toNanos()
+        val wheel = ObservedCssWheel()
         var anchor: Bounds? = null
         var oldPane: Bounds? = null
         var stable = 0L
         var samples = 0
-        var lastWheel: Bounds? = null
-        var wheelAt = 0L
+        var pendingWheel: PendingWheel? = null
+        var motionAnchor: State? = null
+        var motionSince = 0L
+        var motionSamples = 0
         var step = 0
         var clicked = false
         var readyAt = 0L
@@ -642,21 +669,39 @@ abstract class WebE2ESupport {
             val pane = state.pane
             if (target != null && pane != null && !clicked) {
                 readyAt = 0L
-                val inside = target.x >= pane.x && target.y >= pane.y &&
-                    target.x + target.width <= pane.x + pane.width && target.y + target.height <= pane.y + pane.height
+                val now = System.nanoTime()
+                pendingWheel?.let { pending ->
+                    if (!sameFrame(motionAnchor, state)) {
+                        motionAnchor = state; motionSince = now; motionSamples = 0
+                    } else motionSamples++
+                    // Wait for this one physical wheel's actual settled CSS motion.
+                    // A no-motion gutter gets 900ms within the existing deadline;
+                    // a responsive reflow is never treated as measured displacement.
+                    if (motionSamples < 2 || now - motionSince < 350_000_000L ||
+                        (!moved(pending.before, state, pending.delta) && now - pending.sentAt < 900_000_000L))
+                        return@waitForCondition false
+                    wheel.observe(wheelFrame(pending.before), wheelFrame(state), pending.delta)
+                    pendingWheel = null; motionAnchor = null; motionSamples = 0
+                }
+                val horizontallyInside = target.x >= pane.x && target.x + target.width <= pane.x + pane.width
+                val inside = horizontallyInside && target.y >= pane.y && target.y + target.height <= pane.y + pane.height
                 if (!inside) {
                     anchor = null
                     oldPane = null
                     samples = 0
-                    if (!same(lastWheel, target) || System.nanoTime() - wheelAt >= 650_000_000L) {
-                        val delta = (target.y + target.height / 2 - (pane.y + pane.height / 2))
-                            .coerceIn(-pane.height * 0.6, pane.height * 0.6)
-                        val x = if (step++ % 2 == 0) pane.x + 8.0 else pane.x + pane.width - 8.0
-                        page.mouse().move(x, pane.y + pane.height / 2)
-                        page.mouse().wheel(0.0, delta * state.dpr.coerceIn(1.0, 3.0))
-                        lastWheel = target
-                        wheelAt = System.nanoTime()
-                    }
+                    // Vertical wheel cannot repair horizontal clipping or a target
+                    // larger than the actual pane. Wait for the real responsive layout.
+                    if (!horizontallyInside || target.height > pane.height) return@waitForCondition false
+                    check(step < 20) { "First-atlas skip never entered the actual list viewport" }
+                    val limit = pane.height * 0.6
+                    val desiredCss = target.y + target.height / 2 - (pane.y + pane.height / 2)
+                    val delta = wheel.command(desiredCss, limit)
+                    if (kotlin.math.abs(delta) < 1.0 || System.nanoTime() >= deadline) return@waitForCondition false
+                    val x = if (step++ % 2 == 0) pane.x + 8.0 else pane.x + pane.width - 8.0
+                    page.mouse().move(x, pane.y + pane.height / 2)
+                    if (System.nanoTime() >= deadline) return@waitForCondition false
+                    page.mouse().wheel(0.0, delta)
+                    pendingWheel = PendingWheel(state, delta, System.nanoTime())
                 } else {
                     if (!same(anchor, target) || !same(oldPane, pane)) {
                         anchor = target
@@ -675,6 +720,8 @@ abstract class WebE2ESupport {
             anchor = null
             oldPane = null
             samples = 0
+            motionAnchor = null
+            motionSamples = 0
             if (!state.ready || (requireChooser && !clicked)) {
                 readyAt = 0L
                 return@waitForCondition false
@@ -748,6 +795,25 @@ abstract class WebE2ESupport {
         locator("#visit-place-search").waitFor()
     }
 
+    /** The actual outlined disclosure has a continuous contrasting rim on both long edges. */
+    private fun hasOverviewDisclosureOutline(image: java.awt.image.BufferedImage): Boolean {
+        val width = image.width
+        val height = image.height
+        if (width < 30 || height < 12) return false
+        fun luma(rgb: Int) = ((rgb shr 16 and 255) * 299 + (rgb shr 8 and 255) * 587 + (rgb and 255) * 114) / 1000
+        val columns = (width * 15 / 100 until width * 85 / 100 step maxOf(1, width / 100)).toList()
+        val edgeRows = 0 until maxOf(2, height / 10)
+        fun edge(bottom: Boolean): Boolean {
+            val interior = if (bottom) height * 84 / 100 else height * 16 / 100
+            return edgeRows.any { distance ->
+                val row = if (bottom) height - 1 - distance else distance
+                columns.count { column -> kotlin.math.abs(luma(image.getRGB(column, row)) -
+                    luma(image.getRGB(column, interior))) >= 10 } * 100 >= columns.size * 85
+            }
+        }
+        return edge(false) && edge(true)
+    }
+
     protected fun Page.openOverviewDetails(countries: Boolean = false) {
         locator("#navigation-overview").clickCompose()
         waitForCondition { url().endsWith("#/overview") }
@@ -788,7 +854,7 @@ abstract class WebE2ESupport {
                     if (!framed) return null;
                     function enabled(node) {
                         for (let parent = node; parent; parent = parent.parentElement || parent.getRootNode()?.host) {
-                            if (parent.matches(':disabled,[aria-disabled="true"]')) return false;
+                            if (parent.matches(':disabled,[aria-disabled="true"],[inert],[aria-hidden="true"]')) return false;
                         }
                         return true;
                     }
@@ -852,6 +918,7 @@ abstract class WebE2ESupport {
             var stableSinceNs = 0L
             var nextWheelNs = 0L
             var lastSample = ""
+            var nudgedUnpaintedTrigger = false
             while (System.nanoTime() < deadline) {
                 val snapshot = sample(deadline)
                 if (snapshot == null) {
@@ -864,6 +931,9 @@ abstract class WebE2ESupport {
                 if (System.nanoTime() >= deadline) break
                 check(snapshot.route == "#/overview") { "Overview disclosure left its route" }
                 val nodes = snapshot.nodes
+                if (opened && nodes.singleOrNull { it.id == "main-scroll-list" }?.enabled == false) {
+                    error("Overview disclosure opened an unrelated modal; the main list is inert")
+                }
                 if (!opened && nodes.contentMounted()) return snapshot
                 if (!opened && nodes.count("first-atlas-skip") == 1) {
                     dismissFirstAtlasForEmptyAccount()
@@ -897,9 +967,32 @@ abstract class WebE2ESupport {
                     if (stableFrames >= 3 && System.nanoTime() - stableSinceNs >= 350_000_000L &&
                         System.nanoTime() < deadline
                     ) {
-                        // Admission, route, geometry and enabled state came from the
-                        // same fresh frame. No intervening locator RPC before clicking.
-                        if (!opened) mouse().click(target.x + target.width / 2.0, target.y + target.height / 2.0)
+                        if (!opened) {
+                            // An Overview disclosure is a full-width outlined button. A stale
+                            // semantics rectangle can overlap an airport card instead; a generic
+                            // nonempty pixel crop cannot distinguish that card from this button.
+                            val pixels = paintFrame(deadline, PaintBounds(target.x, target.y, target.width, target.height))
+                            val painted = pixels?.let { javax.imageio.ImageIO.read(it.inputStream()) }
+                            val live = sample(deadline)
+                            val liveTarget = live?.nodes?.bounds(toggleId)
+                            val liveList = live?.nodes?.bounds("main-scroll-list")
+                            if (painted == null || !hasOverviewDisclosureOutline(painted) || live == null ||
+                                live.route != "#/overview" || liveTarget == null || liveList == null ||
+                                !unchanged(target, liveTarget) || !unchanged(viewport, liveList) ||
+                                live.nodes.singleOrNull { it.id == toggleId }?.enabled != true) {
+                                stableTarget = null; stableViewport = null; stableClip = null; stableFrames = 0
+                                // One bounded real scroll below the preceding airport cards allows the
+                                // layout to rebind; never click an unverified rectangle or retry a click.
+                                if (!nudgedUnpaintedTrigger && toggleId == "overview-sets" && painted != null &&
+                                    !hasOverviewDisclosureOutline(painted) && System.nanoTime() < deadline) {
+                                    mouse().move(viewport.x + 12.0, viewport.y + viewport.height / 2.0)
+                                    mouse().wheel(0.0, minOf(180.0, viewport.height / 5.0))
+                                    nudgedUnpaintedTrigger = true
+                                }
+                                continue
+                            }
+                            mouse().click(liveTarget.x + liveTarget.width / 2.0, liveTarget.y + liveTarget.height / 2.0)
+                        }
                         return snapshot
                     }
                     continue
@@ -948,15 +1041,15 @@ abstract class WebE2ESupport {
      */
     protected fun Page.selectDate(
         tag: String, isoDate: String, until: String? = null, closesOnEndSelection: Boolean = false,
-        openFromMainList: Boolean = false,
+        openFromMainList: Boolean = false, openingStableMillis: Long = 200L,
     ) {
         val (year, month, day) = isoDate.split("-").map { it.toInt() }
         val field = locator("#$tag")
         if (openFromMainList && tag == "road-trip-dates") {
             // A receipt notice can move the picker by a whole row after it scrolls into view.
-            field.scrollComposeInMainList(minimumStableMillis = 200L)
+            field.scrollComposeInMainList(minimumStableMillis = openingStableMillis)
             field.clickPaintedControl("main-scroll-list")
-        } else if (openFromMainList) field.clickComposeInMainList(minimumStableMillis = 200L)
+        } else if (openFromMainList) field.clickComposeInMainList(minimumStableMillis = openingStableMillis)
         else field.clickCompose()
         locator("#$tag-step-year").clickCompose()
         val yearChip = locator("#$tag-year-$year")
@@ -1349,15 +1442,28 @@ abstract class WebE2ESupport {
         if (System.nanoTime() >= deadline) return null
         val raw = evaluateAll(
             """(nodes, containerId) => {
-                if (nodes.length !== 2 || nodes.some(n => !n.id || !n.isConnected || !n.getClientRects().length ||
-                    getComputedStyle(n).visibility !== 'visible')) return [];
+                const notices = nodes.filter(n => n.id === 'offline-copy-notice');
                 const containers = nodes.filter(n => n.id === containerId);
-                if (containers.length !== 1) return [];
-                const rect = n => {
+                const targets = nodes.filter(n => n.id !== containerId && n.id !== 'offline-copy-notice');
+                if (containers.length !== 1 || targets.length !== 1 || notices.length > 1) return [];
+                const visibleRect = n => {
+                    if (!n.id || !n.isConnected || !n.getClientRects().length ||
+                        getComputedStyle(n).visibility !== 'visible') return null;
                     const b = n.getBoundingClientRect();
-                    return [b.x, b.y, b.width, b.height];
+                    return b.width > 0 && b.height > 0 ? b : null;
                 };
-                return [...rect(nodes.find(n => n.id !== containerId)), ...rect(containers[0])];
+                const target = visibleRect(targets[0]);
+                const pane = visibleRect(containers[0]);
+                if (!target || !pane) return [];
+                if (notices.length) {
+                    const notice = visibleRect(notices[0]);
+                    // A persistent storage warning must not disable unrelated actions.
+                    // An unsettled or overlapping warning remains inadmissible.
+                    if (!notice || (notice.left < target.right && notice.right > target.left &&
+                        notice.top < target.bottom && notice.bottom > target.top)) return [];
+                }
+                const rect = b => [b.x, b.y, b.width, b.height];
+                return [...rect(target), ...rect(pane)];
             }""", containerId,
         ) as? List<*> ?: return null
         if (raw.size != 8 || System.nanoTime() >= deadline) return null
@@ -1409,10 +1515,9 @@ abstract class WebE2ESupport {
         paintReady: (java.awt.image.BufferedImage) -> Boolean = { true },
     ): PaintBounds {
         val deadline = System.nanoTime() + Duration.ofSeconds(30).toNanos()
-        // The storage receipt banner appears asynchronously and shifts the content by
-        // a full row. An extra match invalidates the entire sample until it clears.
-        // A pending receipt is neutral. It can still move a painted action.
-        // Observe the whole notice in any language, including quota and failure.
+        // Storage warnings can persist. Sample the notice atomically with the target
+        // and reject overlap; do not require a distant warning to disappear.
+        // Geometry and three identical painted frames still gate the physical click.
         val transientNotice = page().locator("#offline-copy-notice")
         val pair = this.or(page().locator("#$containerId")).or(transientNotice)
         var previousFrame: ByteArray? = null

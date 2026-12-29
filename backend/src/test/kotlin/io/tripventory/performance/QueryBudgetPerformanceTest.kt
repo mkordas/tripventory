@@ -386,7 +386,6 @@ internal fun reportOverviewFailurePhases(
     }
 }
 
-
 private const val PERIOD_DIAGNOSTIC_PREFIX = "TRIPVENTORY_PERIOD_FAILURE_DIAGNOSTIC"
 private val PERIOD_DIAGNOSTIC_PHASES = setOf("flight-read", "non-flight-sources", "flight-facts",
     "country-evidence", "country-metadata", "city-membership", "attraction-membership", "assembly", "summary")
