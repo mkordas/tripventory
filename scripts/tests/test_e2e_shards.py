@@ -104,7 +104,7 @@ class E2EShardsTest(unittest.TestCase):
         self.assertEqual({"smoke-explore", "journeys", "discovery"}, {row["shard"] for row in smoke})
         self.assertEqual(3, len(smoke))
         job = workflow.split("  verify-browser:\n", 1)[1]
-        self.assertIn("max-parallel: 4", job)
+        self.assertIn("max-parallel: ${{ github.event_name == 'pull_request' && 2 || 4 }}", job)
         self.assertEqual({"chromium"}, {row["browser"] for row in smoke})
         self.assertEqual(3, len({row["artifact"] for row in smoke}))
         self.assertEqual("2", next(row["workers"] for row in smoke if row["shard"] == "smoke-explore"))
