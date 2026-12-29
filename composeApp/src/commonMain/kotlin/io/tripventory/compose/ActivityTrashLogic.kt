@@ -19,7 +19,7 @@ internal object ActivityTrashLogic {
     fun typeKey(activityType: String): String = when (activityType) {
         "VISIT" -> UiTextTrash.TYPE_VISIT
         "FLIGHT" -> UiTextTrash.TYPE_FLIGHT
-        "CAR_TRIP", "TRAIN_RIDE", "BUS_RIDE", "FERRY_RIDE", "OTHER_TRANSPORT", "TREKKING" -> UiTextTrash.TYPE_TRIP
+        "CAR_TRIP", "TRAIN_RIDE", "BUS_RIDE", "FERRY_RIDE", "HELICOPTER_RIDE", "OTHER_TRANSPORT", "TREKKING" -> UiTextTrash.TYPE_TRIP
         else -> UiTextTrash.TYPE_OTHER
     }
 

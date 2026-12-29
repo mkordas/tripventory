@@ -76,7 +76,7 @@ class PlaceSnapshotIntegrationTest {
             val updatedPreview = editorialScores.current()
             assertEquals(startingPreview.getValue("matterhorn").rationale, updatedPreview.getValue("matterhorn").rationale)
             val official = editorialScores.official(io.tripventory.explore.application.CandidatePreviewCatalogue().snapshot)
-            for (slug in listOf("upper-antelope-canyon", "jungfraujoch", "four-corners-monument")) {
+            for (slug in listOf("upper-antelope-canyon", "jungfraujoch", "four-corners-monument", "jasna-chopok")) {
                 val visitor = official.single { it.subjectId == "curated:$slug" }
                 assertEquals(visitor.subjectId, visitor.place.canonicalIdentity)
                 assertTrue(visitor.canRecordVisit)
@@ -214,7 +214,7 @@ class PlaceSnapshotIntegrationTest {
         val oldFaithful = expected.single { it.subjectId == "sight:old-faithful-geyser" }
         assertFalse(oldFaithful.canRecordVisit)
         assertNull(oldFaithful.canonicalEntityId)
-        assertEquals(321, expected.size)
+        assertEquals(322, expected.size)
         assertTrue(expected.none { it.subjectId == "sight:st-stanislaus-church-altos-de-chavon" })
         assertEquals((1..100).toList(), expected.take(100).map { it.publishedScore.ordinal })
         scoreSeeder.publish(listOf(oldYellowstone))
