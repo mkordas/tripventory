@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:1164": {
+      "owner": "dot-f1923-board-integration",
+      "expectedHead": "dcfc2d16a5477c0aed75e015d51fdd3b8354dea5",
+      "baseHead": "5c5453abd011239bc98ca2f5cbbee53838e0539a",
+      "leaseUntil": "2026-12-29T18:33:21.772Z"
+    }
+  }
 }
