@@ -302,12 +302,24 @@ private fun ManualFlightForm(
                 }
             }
         }
-        CaptureField(number, { number = it }, strings.text(UiTextAviation.MF_FLIGHT_NUMBER), "manual-flight-number")
+        BoxWithConstraints(Modifier.fillMaxWidth()) {
+            val wide = maxWidth >= 680.dp * androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceAtLeast(1f)
+            FlowRow(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                val field = if (wide) Modifier.weight(1f) else Modifier.fillMaxWidth()
+                CaptureField(number, { number = it }, strings.text(UiTextAviation.MF_FLIGHT_NUMBER),
+                    "manual-flight-number", modifier = field)
+                if (!hasTimes && (number.isBlank() || carrier.isNotBlank())) {
+                    CaptureField(carrier, { carrier = it }, strings.text(UiTextAviation.MF_CARRIER),
+                        "manual-flight-carrier", modifier = field)
+                }
+            }
+        }
         if (!hasTimes && number.isBlank()) {
             Text(strings.text(UiTextAviation.MF_NUMBER_OPTIONAL), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        if (!hasTimes && (number.isBlank() || carrier.isNotBlank())) {
-            CaptureField(carrier, { carrier = it }, strings.text(UiTextAviation.MF_CARRIER), "manual-flight-carrier")
         }
         if (plan is ManualFlightPlan.Ready) {
             Text(
@@ -413,11 +425,12 @@ private fun LocalClock(
 
 @Composable
 private fun CaptureField(
-    value: String, change: (String) -> Unit, label: String, tag: String, searchHint: String? = null
+    value: String, change: (String) -> Unit, label: String, tag: String, searchHint: String? = null,
+    modifier: Modifier = Modifier.fillMaxWidth()
 ) {
     val fill = MaterialTheme.colorScheme.surfaceContainerHigh
     TextField(
-        value, change, singleLine = true, modifier = Modifier.fillMaxWidth().testTag(tag),
+        value, change, singleLine = true, modifier = modifier.testTag(tag),
         shape = MaterialTheme.shapes.medium,
         colors = TextFieldDefaults.colors(
             focusedContainerColor = fill, unfocusedContainerColor = fill,
