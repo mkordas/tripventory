@@ -9,7 +9,7 @@ import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
 class QuickCaptureWebE2ETest : WebE2ESupport() {
     private fun openOverviewCapture(populatedFlightFixture: Boolean = false) {
         if (populatedFlightFixture) {
-            // Passenger-verdict and booking-mode consent are independent of onboarding. A genuine local
+            // Booking-mode consent is independent of onboarding. A genuine local
             // completed flight makes this fixture use the ordinary Overview header.
             seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
             val summary = page.waitForResponse({ response -> response.request().method() == "GET" &&
@@ -30,7 +30,9 @@ class QuickCaptureWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#overview-stats")).isVisible()
         assertThat(page.locator("#global-quick-capture")).hasCount(1)
         assertThat(page.locator("#global-action-dock")).hasCount(0)
-        page.locator("#global-header #global-quick-capture").clickCompose(minimumStableMillis = 350L)
+        // A disappearing save notice moves the Worldmark into the old capture hit area.
+        assertThat(page.getByText("Offline copy not updated. Retry to save a fresh copy.")).hasCount(0)
+        page.locator("#global-header #global-quick-capture").clickPaintedControl("global-header")
         assertThat(page.locator("#quick-capture-sheet")).isVisible()
     }
 
