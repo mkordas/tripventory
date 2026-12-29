@@ -329,11 +329,16 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
         captureResponsiveEvidence("first-road-visit-wide", "first-road-visit-phone",
             saved, phoneBottomInset = 88.0)
         val originalViewport = requireNotNull(page.viewportSize())
+        val originalWidth = checkNotNull(saved.boundingBox()).width
         page.setViewportSize(390, 844)
+        page.waitForCondition { saved.boundingBox()?.width?.let { it in 1.0..390.0 } == true }
         saved.scrollComposeInMainList(browserBottomInset = 88.0, minimumStableMillis = 350L)
         assertFranceFirstVisit()
         page.setViewportSize(originalViewport.width, originalViewport.height)
-        saved.clickComposeInMainList(horizontalFraction = 0.25)
+        // The viewport changes before Compose remeasures this card. A stable
+        // phone rectangle is not a valid pointer target on the desktop canvas.
+        page.waitForCondition { saved.boundingBox()?.let { kotlin.math.abs(it.width - originalWidth) < 1.0 } == true }
+        saved.clickComposeInMainList(horizontalFraction = 0.25, minimumStableMillis = 350L)
         page.locator("#road-trip-detail-page").waitFor()
         page.locator("#road-trip-detail-map").waitFor()
         assertThat(page.locator("#road-trip-detail-first-time")).containsText("First recorded visit")
