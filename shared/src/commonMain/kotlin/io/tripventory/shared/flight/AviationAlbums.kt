@@ -99,6 +99,8 @@ data class AviationAlbumMember(
     /** Canonical GeoEntity ID for airports; null for aircraft or when absent from local snapshot. */
     val entityId: String? = null,
     val isFamily: Boolean = false,
+    val familyKey: String? = null,
+    val variantCodes: Set<String> = emptySet(),
     val isLegacy: Boolean = false,
 )
 
@@ -123,12 +125,11 @@ data class AviationAlmostCompleteItem(
 
 /** Unified album builder reusing canonical aircraft catalogue, AirportWorldSets, and fixed country editions. */
 object AviationAlbums {
-    // Fixed published rosters mirroring backend/src/main/resources/catalogue/airport-collector-editions.tsv (2026 edition).
-    private val POLISH_AIRPORTS_2026 = listOf(
-        "WAW", "KRK", "GDN", "KTW", "WRO", "POZ", "RZE", "SZZ",
-        "LCJ", "BZG", "IEG", "WMI", "LUZ", "SZY", "RDO",
-    )
-    private val DUTCH_AIRPORTS_2026 = listOf("AMS", "EIN", "RTM", "MST", "GRQ")
+    private val countryEditions = editionRows.lines().map { it.split('\t') }
+        .filter { it[1] == "COUNTRY" }.associate { it.first() to it[2].split(',') }
+
+    private fun roster(id: AviationAlbumId) = countryEditions.getValue(id.name)
+    private fun pair(a: AirportSnapshotEntryDto) = "${a.icaoCode}:${a.iataCode}".uppercase()
 
     private val ESSENTIALS_FAMILIES = listOf(
         "Airbus:A220", "Airbus:A320", "Airbus:A330", "Airbus:A350", "Airbus:A380",
@@ -166,13 +167,15 @@ object AviationAlbums {
             val familyName = key.substringAfter(':')
             val variants = catalogue.filter { it.familyKey == key && !it.isNonPassenger }
             val repIcao = variants.firstOrNull { it.icao in collectedIcaos }?.icao
-                ?: variants.firstOrNull()?.icao
+                ?: variants.firstOrNull { it.isCommercialGoal }?.icao ?: variants.firstOrNull()?.icao
                 ?: familyName
             AviationAlbumMember(
                 key = repIcao,
                 label = familyName,
                 collected = key in collectedFamilies,
                 isFamily = true,
+                familyKey = key,
+                variantCodes = variants.mapTo(linkedSetOf()) { it.icao },
                 isLegacy = variants.isNotEmpty() && variants.all { it.isLegacy },
             )
         }
@@ -205,10 +208,10 @@ object AviationAlbums {
         airports: List<AirportSnapshotEntryDto>,
         visitedIds: Set<String>,
     ): List<AviationAlbumProgress> {
-        val activeByIata = airports
+        val activeByPair = airports
             .filter { !it.isVaulted && it.lifecycleStatus == "ACTIVE" && it.iataCode.isNotBlank() }
-            .groupBy { it.iataCode.trim().uppercase() }
-            .mapValues { (_, list) -> list.first() }
+            .groupBy(::pair)
+            .mapValues { (_, list) -> list.distinctBy { it.geoEntityId }.singleOrNull() }
 
         fun worldSetAlbum(id: AviationAlbumId, set: AirportWorldSet): AviationAlbumProgress {
             val members = AirportWorldSets.members(set, airports).map { a ->
@@ -239,8 +242,9 @@ object AviationAlbums {
         }
 
         fun fixedEditionAlbum(id: AviationAlbumId, codes: List<String>): AviationAlbumProgress {
-            val members = codes.map { iata ->
-                val a = activeByIata[iata]
+            val members = codes.map { code ->
+                val iata = code.substringAfter(':')
+                val a = activeByPair[code]
                 AviationAlbumMember(
                     key = iata,
                     label = a?.cityName?.takeIf(String::isNotBlank) ?: a?.name ?: iata,
@@ -256,8 +260,8 @@ object AviationAlbums {
             worldSetAlbum(AviationAlbumId.EXTREME_APPROACHES_STOL, AirportWorldSet.EXTREME_APPROACHES_STOL),
             highAltitudeAlbum(),
             worldSetAlbum(AviationAlbumId.POLAR_RUNWAYS, AirportWorldSet.POLAR_RUNWAYS),
-            fixedEditionAlbum(AviationAlbumId.AIRPORT_COMPLETION_PL, POLISH_AIRPORTS_2026),
-            fixedEditionAlbum(AviationAlbumId.AIRPORT_COMPLETION_NL, DUTCH_AIRPORTS_2026),
+            fixedEditionAlbum(AviationAlbumId.AIRPORT_COMPLETION_PL, roster(AviationAlbumId.AIRPORT_COMPLETION_PL)),
+            fixedEditionAlbum(AviationAlbumId.AIRPORT_COMPLETION_NL, roster(AviationAlbumId.AIRPORT_COMPLETION_NL)),
             worldSetAlbum(AviationAlbumId.VAULTED_LEGENDS, AirportWorldSet.VAULTED_LEGENDS),
         ).filter { it.total > 0 }
     }
@@ -266,7 +270,7 @@ object AviationAlbums {
     fun albumsForAircraft(icao: String, albums: List<AviationAlbumProgress>): List<AviationAlbumProgress> {
         val code = icao.trim().uppercase()
         return albums.filter { album ->
-            album.id.category == AviationAlbumCategory.AIRCRAFT && album.members.any { it.key.equals(code, ignoreCase = true) }
+            album.id.category == AviationAlbumCategory.AIRCRAFT && album.members.any { if (it.isFamily) code in it.variantCodes else it.key.equals(code, ignoreCase = true) }
         }
     }
 
@@ -282,13 +286,13 @@ object AviationAlbums {
             return@buildList
         }
         if (airport.lifecycleStatus != "ACTIVE") return@buildList
-        val iata = airport.iataCode.trim().uppercase()
+        val iata = pair(airport)
         val extreme = setOf(AviationTrait.SPECIAL_APPROACH.name, AviationTrait.SHORT_RUNWAY.name)
         if (airport.aviationTraits.any { it in extreme }) add(AviationAlbumId.EXTREME_APPROACHES_STOL)
         if (AviationTrait.HIGH_ELEVATION.name in airport.aviationTraits) add(AviationAlbumId.HIGH_ALTITUDE_AIRPORTS)
         if ((airport.latitude?.let { kotlin.math.abs(it) } ?: 0.0) >= AirportWorldSets.POLAR_LATITUDE) add(AviationAlbumId.POLAR_RUNWAYS)
-        if (iata in POLISH_AIRPORTS_2026) add(AviationAlbumId.AIRPORT_COMPLETION_PL)
-        if (iata in DUTCH_AIRPORTS_2026) add(AviationAlbumId.AIRPORT_COMPLETION_NL)
+        if (iata in roster(AviationAlbumId.AIRPORT_COMPLETION_PL)) add(AviationAlbumId.AIRPORT_COMPLETION_PL)
+        if (iata in roster(AviationAlbumId.AIRPORT_COMPLETION_NL)) add(AviationAlbumId.AIRPORT_COMPLETION_NL)
     }
 }
 
@@ -300,7 +304,9 @@ object AviationAlmostComplete {
                 !album.id.isLegacy &&
                     !album.isComplete &&
                     album.done > 0 &&
-                    album.remaining in 1..4 &&
+                    album.remaining in 1..4 && album.nextMissing.size == album.remaining &&
+                    album.nextMissing.all { !it.isFamily || it.variantCodes.isNotEmpty() } &&
+                    (album.id.category != AviationAlbumCategory.AIRPORT || album.nextMissing.all { it.entityId != null }) &&
                     album.total >= 2
             }
             .map { album ->

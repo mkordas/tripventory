@@ -134,6 +134,7 @@ internal fun FlightDetailPage(
     canReadBriefing: () -> Boolean = { true },
     onFlightLiveUpdated: () -> Unit = {},
     onOpenAircraft: ((String) -> Unit)? = null,
+    discoveries: (@Composable (SavedFlightOption) -> Unit)? = null,
 ) {
     Column(Modifier.fillMaxWidth().testTag("flight-detail-page"), verticalArrangement = Arrangement.spacedBy(if (compactDetail) 8.dp else 12.dp)) {
         Row(Modifier.fillMaxWidth().testTag("flight-detail-navigation"), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
@@ -271,6 +272,10 @@ internal fun FlightDetailPage(
                             ) {
                                 CachedFlightBriefingCard(flight, briefingReadCache, strings, airports)
                             }
+                        }
+                        if (!briefingBlockedByPendingCorrection && potentialHistoryAvailability == FlightHistoryAvailability.READY &&
+                            flight.status in setOf("PLANNED", "COMPLETED", "DIVERTED")) {
+                            discoveries?.invoke(flight)
                         }
                         FlightCountryStayCard(flight, api, strings, stayRevision, onStayChanged, compactDesktop = heroWide)
                         FlightTimeZoneCard(flight, strings, airports)

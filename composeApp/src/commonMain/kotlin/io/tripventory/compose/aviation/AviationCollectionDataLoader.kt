@@ -11,10 +11,9 @@ import io.tripventory.compose.AircraftTypeApi
 import io.tripventory.compose.FlightReferenceNames
 import io.tripventory.compose.OfflineMode
 import io.tripventory.compose.PrivateHistoryProjection
-import io.tripventory.compose.airlineBrandCode
+import io.tripventory.shared.flight.AviationEvidence
 import io.tripventory.compose.airlineDepartureDate
 import io.tripventory.compose.cancellableRunCatching
-import io.tripventory.compose.loadVisitedAirportIds
 import io.tripventory.compose.privateFlightProjectionKeys
 import io.tripventory.compose.privateHistoryFrame
 import io.tripventory.shared.api.AircraftTypeDto
@@ -41,6 +40,7 @@ import kotlinx.serialization.builtins.ListSerializer
 /** Unified, offline-capable snapshot backing Flights Collection, Aircraft Passport, and Explore aviation shelves. */
 internal data class AviationCollectionState(
     val loading: Boolean = true,
+    val denied: Boolean = false,
     val catalogueAvailable: Boolean = false,
     val catalogEntries: List<AircraftCatalogEntry> = emptyList(),
     val catalogByIcao: Map<String, AircraftCatalogEntry> = emptyMap(),
@@ -96,8 +96,8 @@ internal fun rememberAviationCollectionState(
         val airportsByIata = airports
             .filter { it.iataCode.isNotBlank() }
             .groupBy { it.iataCode.trim().uppercase() }
-            .mapValues { (_, list) -> list.firstOrNull { it.lifecycleStatus != "CLOSED" } ?: list.first() }
-        val visitedIds = cancellableRunCatching { loadVisitedAirportIds(airports, readCache, outbox) }.getOrDefault(emptySet())
+            .mapNotNull { (code, matches) -> matches.distinctBy { it.geoEntityId }.singleOrNull()?.let { code to it } }.toMap()
+
 
         val cachedTypes = readCache.load(OfflineReadCache.KEY_AIRCRAFT_TYPES, ListSerializer(AircraftTypeDto.serializer())).orEmpty()
         val types = if (!disconnected && aircraftTypeApi != null) {
@@ -116,17 +116,19 @@ internal fun rememberAviationCollectionState(
             .map { dto ->
                 val depLocal = (dto.actualDeparture ?: dto.flight.scheduledDeparture).localDateTime
                 val depDate = airlineDepartureDate(depLocal)
-                val dest = dto.actualDestinationIata?.takeIf { dto.status == "DIVERTED" } ?: dto.flight.destinationIata
-                val code = airlineBrandCode(dto.flight.operatingCarrierCode ?: dto.flight.marketingCarrierCode, dto.flight.flightNumber)
-                val resolvedAirline = code?.let { FlightReferenceNames.airlineIdentity(it, dto.flight.flightNumber, depDate) }
+                val dest = AviationEvidence.destination(dto.status, dto.actualDestinationIata, dto.flight.destinationIata)
+                val era = AviationEvidence.carrier(
+                    dto.flight.operatingCarrierCode?.takeIf(String::isNotBlank) ?: dto.flight.marketingCarrierCode, depDate?.year,
+                )
                 RichFlownFlight(
                     flightId = dto.id,
                     typeCode = dto.flight.aircraftTypeCode,
                     registration = dto.actualAircraftRegistration,
                     originIata = dto.flight.originIata,
                     destinationIata = dest,
-                    airlineCode = resolvedAirline?.code ?: code,
-                    airlineName = resolvedAirline?.name ?: code,
+                    airlineCode = era?.code,
+                    airlineName = era?.name,
+                    carrierEra = era,
                     flownDate = depLocal.take(10).takeIf { it.length == 10 },
                 )
             }
@@ -136,22 +138,32 @@ internal fun rememberAviationCollectionState(
             .map { dto ->
                 val depLocal = dto.departureDate ?: dto.departureSpanStart
                 val depDate = airlineDepartureDate(depLocal)
-                val dest = dto.actualDestinationIata?.takeIf { dto.status == "DIVERTED" } ?: dto.destinationIata
-                val code = airlineBrandCode(dto.carrierCode, dto.flightNumber.orEmpty())
-                val resolvedAirline = code?.let { FlightReferenceNames.airlineIdentity(it, dto.flightNumber.orEmpty(), depDate) }
+                val dest = AviationEvidence.destination(dto.status, dto.actualDestinationIata, dto.destinationIata)
+                val era = AviationEvidence.carrier(
+                    dto.carrierCode, depDate?.year,
+                )
                 RichFlownFlight(
                     flightId = dto.id,
                     typeCode = null,
                     registration = null,
                     originIata = dto.originIata,
                     destinationIata = dest,
-                    airlineCode = resolvedAirline?.code ?: code,
-                    airlineName = resolvedAirline?.name ?: code,
+                    airlineCode = era?.code,
+                    airlineName = era?.name,
+                    carrierEra = era,
                     flownDate = dto.departureDate?.take(10)?.takeIf { it.length == 10 },
                 )
             }
 
-        val allFlown = timedFlights + dateOnlyFlights
+        val allFlown = AviationEvidence.unique(timedFlights, dateOnlyFlights)
+        // Do not award ownership for queued writes. Resolve each physical endpoint once.
+        val visitedIds = io.tripventory.shared.offline.airports.VisitedAirports.ids(
+            airports, allFlown.map { f ->
+                io.tripventory.shared.offline.airports.FlightEndpoints(
+                    "COMPLETED", f.originIata.orEmpty(), f.destinationIata.orEmpty(),
+                )
+            }, emptySet(),
+        ).intersect(airportsByIata.values.mapTo(hashSetOf()) { it.geoEntityId })
         val records = AircraftCollectionBuilder.buildRecords(allFlown, catalogByIcao, airportsByIata)
         val recordsByIcao = records.associateBy { it.typeCode }
         val families = AircraftCollectionBuilder.buildFamilies(catalogEntries, recordsByIcao)
@@ -160,6 +172,7 @@ internal fun rememberAviationCollectionState(
         val aircraftAlbums = AviationAlbums.buildAircraftAlbums(catalogEntries, collectedIcaos)
         val airportAlbums = AviationAlbums.buildAirportAlbums(airports, visitedIds)
         val summary = AircraftCollectionBuilder.buildSummary(allFlown, records, airlines, aircraftAlbums + airportAlbums)
+            .copy(distinctAirports = visitedIds.size)
 
         currentCoroutineContext().ensureActive()
         val state = AviationCollectionState(
@@ -183,6 +196,7 @@ internal fun rememberAviationCollectionState(
         if (next.visible(readCache, privateFlightProjectionKeys) != null) projection = next
     }
 
+    if (privateFrame.denied) return AviationCollectionState(loading = false, denied = true)
     return projection?.visible(readCache, privateFlightProjectionKeys) ?: AviationCollectionState(loading = true)
 }
 

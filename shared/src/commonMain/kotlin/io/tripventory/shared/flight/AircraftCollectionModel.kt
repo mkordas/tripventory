@@ -56,6 +56,8 @@ data class AircraftCatalogEntry(
     val rarity: AircraftRarity? get() = AircraftRarity.of(produced, classic)
     val tier: RarityTier? get() = rarity?.tier
     val familyKey: String get() = "${manufacturer.ifBlank { "Unknown" }}:${family.ifBlank { icao }}"
+    val isCommercialGoal: Boolean get() = scope in setOf(AircraftCollectionScope.COMMERCIAL, AircraftCollectionScope.ESSENTIALS) &&
+        availability.isActivelyFlownByPassengers
     val isLegacy: Boolean get() = scope == AircraftCollectionScope.LEGACY || availability == AircraftAvailability.HISTORICAL
     val isNonPassenger: Boolean get() = scope == AircraftCollectionScope.NON_PASSENGER || availability == AircraftAvailability.NON_PASSENGER
 }
@@ -98,6 +100,7 @@ data class RichFlownFlight(
     val flownDate: String?,
     /** Optional precomputed great-circle distance; derived from [airportsByIata] when absent. */
     val distanceKm: Double? = null,
+    val carrierEra: CarrierEra? = null,
 )
 
 /** Collected personal record for one ICAO aircraft type (or an unknown code retained honestly as flight history). */
@@ -137,8 +140,8 @@ data class AircraftFamilyProgress(
     val collectedIcaos: Set<String>,
     val totalFlights: Int,
 ) {
-    val collectedCount: Int get() = variants.count { it.icao in collectedIcaos }
-    val totalCount: Int get() = variants.size
+    val collectedCount: Int get() = variants.count { it.isCommercialGoal && it.icao in collectedIcaos }
+    val totalCount: Int get() = variants.count { it.isCommercialGoal }
     val isStarted: Boolean get() = collectedCount > 0
     val isComplete: Boolean get() = totalCount > 0 && collectedCount == totalCount
 }
@@ -153,6 +156,8 @@ data class CollectedAirlineRecord(
     val aircraftTypes: List<String>,
     val airports: List<String>,
     val isHistorical: Boolean = false,
+    val eraKey: String = code,
+    val country: String? = null,
 )
 
 /** Portfolio-level aviation accomplishment summary (avoids demotivating global denominators). */
@@ -271,8 +276,10 @@ object AircraftCollectionBuilder {
     fun buildAirlines(flown: List<RichFlownFlight>): List<CollectedAirlineRecord> =
         flown.mapNotNull { flight ->
             val code = flight.airlineCode?.trim()?.uppercase()?.takeIf(String::isNotEmpty) ?: return@mapNotNull null
-            code to flight
-        }.groupBy({ it.first }, { it.second }).map { (code, flights) ->
+            (flight.carrierEra?.key ?: code) to flight
+        }.groupBy({ it.first }, { it.second }).map { (eraKey, flights) ->
+            val era = flights.first().carrierEra
+            val code = era?.iata ?: flights.first().airlineCode.orEmpty().trim().uppercase()
             val dates = flights.mapNotNull { it.flownDate?.take(10)?.takeIf { d -> d.length == 10 } }.sorted()
             val name = flights.firstNotNullOfOrNull { it.airlineName?.takeIf(String::isNotBlank) } ?: code
             val types = flights.mapNotNullTo(linkedSetOf()) { it.typeCode?.trim()?.uppercase()?.takeIf(String::isNotEmpty) }.sorted()
@@ -290,6 +297,9 @@ object AircraftCollectionBuilder {
                 latestFlownDate = dates.lastOrNull(),
                 aircraftTypes = types,
                 airports = airports,
+                eraKey = eraKey,
+                country = era?.country,
+                isHistorical = era?.end != null,
             )
         }.sortedWith(compareByDescending<CollectedAirlineRecord> { it.flights }.thenBy { it.name })
 

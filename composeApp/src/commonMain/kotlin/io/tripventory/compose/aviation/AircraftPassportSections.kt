@@ -123,7 +123,7 @@ internal fun AircraftPassportPersonalSection(
                 HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.20f))
                 Text(strings.text(UiTextAviationCollection.PASSPORT_AIRPORTS), style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    record.airports.take(18).forEach { (iata, count) ->
+                    record.airports.forEach { (iata, count) ->
                         val entityId = airportsByIata[iata]?.geoEntityId
                         val chipLabel = if (count > 1) "$iata ×$count" else iata
                         if (entityId != null) {
@@ -195,7 +195,9 @@ internal fun AircraftPassportFamilySection(
                     modifier = Modifier.weight(1f),
                 )
                 Text(
-                    strings.text(UiTextAviationCollection.ALBUM_PROGRESS, family.collectedCount, family.totalCount),
+                    if (family.totalCount == 0) strings.text(UiTextAviationCollection.SCOPE_EXTENDED)
+                    else strings.text(UiTextAviationCollection.SCOPE_COMMERCIAL) + " · " +
+                        strings.text(UiTextAviationCollection.ALBUM_PROGRESS, family.collectedCount, family.totalCount),
                     style = MaterialTheme.typography.labelLarge,
                     fontWeight = FontWeight.Bold,
                     color = if (family.isComplete) TripventorySemanticColors.achievement else MaterialTheme.colorScheme.primary,
@@ -310,7 +312,7 @@ internal fun AircraftPassportFlightsSection(
     ) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(strings.text(UiTextAviationCollection.PASSPORT_FLIGHTS), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-            flights.take(20).forEachIndexed { index, flight ->
+            flights.forEachIndexed { index, flight ->
                 if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.18f))
                 Row(
                     modifier = Modifier.fillMaxWidth().clickable { onOpenFlight(flight.id) }.heightIn(min = 48.dp).padding(vertical = 4.dp),

@@ -72,7 +72,14 @@ internal fun FlightsCollectionScreen(
 ) {
     val strings = LocalUiStrings.current
     val state = rememberAviationCollectionState(airportCatalogue, readCache, outbox, aircraftTypeApi, refreshKey)
+    val journal = LocalJournal.current ?: remember { CollectionJournal {} }
     var category by remember(initialCategory) { mutableStateOf(AviationCollectionCategory.fromRoute(initialCategory)) }
+    val selectedAlbum = state.allAlbums.firstOrNull {
+        it.id == journal.album && when (it.id.category) {
+            AviationAlbumCategory.AIRCRAFT -> category == AviationCollectionCategory.AIRCRAFT
+            AviationAlbumCategory.AIRPORT -> category == AviationCollectionCategory.AIRPORTS
+        }
+    }
     val almostComplete = remember(state.aircraftAlbums, state.airportAlbums) {
         AviationAlmostComplete.rank(state.allAlbums, limit = 3)
     }
@@ -81,13 +88,40 @@ internal fun FlightsCollectionScreen(
         modifier = Modifier.fillMaxWidth().testTag("flights-collection-screen"),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
+        if (state.denied) {
+            Text(journalText("unknown"))
+            return@Column
+        }
         if (state.loading) {
             LoadingState(tag = "flights-collection-loading")
             return@Column
         }
 
+        if (selectedAlbum != null) {
+            androidx.compose.material3.TextButton(onClick = { journal.album = null }) {
+                Text(strings.text(UiTextAviationCollection.PASSPORT_BACK_COLLECTION))
+            }
+            AviationAlbumCard(selectedAlbum, initiallyExpanded = true, onMemberClick = { member ->
+                if (selectedAlbum.id.category == AviationAlbumCategory.AIRCRAFT) onOpenAircraft(member.key)
+                else member.entityId?.let(onOpenAirport)
+            })
+            return@Column
+        }
+        val carrier = state.airlines.firstOrNull { category == AviationCollectionCategory.AIRLINES && it.eraKey == journal.airline }
+        if (carrier != null) {
+            AirlinePassport(state, carrier, journal, onOpenAirport, onOpenAircraft)
+            return@Column
+        }
         // Accomplishment Hero Strip: earned totals only (no demotivating global denominators)
         CollectionSummaryHero(state)
+        if (state.aircraftRecords.isNotEmpty()) {
+            val representative = state.aircraftRecords.filter { it.isKnownType }.minByOrNull { it.rarity?.ordinal ?: Int.MAX_VALUE }
+            if (representative != null) {
+                AviationStory(strings.text(UiTextAviationCollection.EXPLORE_AVIATION_TITLE),
+                    strings.text(UiTextAviationCollection.AIRLINES_TYPES, state.summary.distinctKnownTypes),
+                    representative.typeCode, MaterialTheme.colorScheme.primary)
+            }
+        }
 
         // Friendly empty state for 0 flights inviting first flight capture or import
         if (state.summary.totalFlights == 0) {
@@ -131,6 +165,7 @@ internal fun FlightsCollectionScreen(
                             val album = item.album
                             Surface(
                                 onClick = {
+                                    journal.album = album.id
                                     category = when (album.id.category) {
                                         AviationAlbumCategory.AIRCRAFT -> AviationCollectionCategory.AIRCRAFT
                                         AviationAlbumCategory.AIRPORT -> AviationCollectionCategory.AIRPORTS
@@ -184,7 +219,7 @@ internal fun FlightsCollectionScreen(
                 AviationCollectionCategory.entries.forEach { tab ->
                     val selected = tab == category
                     Surface(
-                        onClick = { category = tab },
+                        onClick = { category = tab; journal.open(tab.routeKey) },
                         shape = RoundedCornerShape(50),
                         color = if (selected) MaterialTheme.colorScheme.primary.copy(alpha = 0.22f) else androidx.compose.ui.graphics.Color.Transparent,
                         modifier = Modifier.weight(1f).heightIn(min = 40.dp).testTag("collection-tab-${tab.routeKey}"),
@@ -208,6 +243,9 @@ internal fun FlightsCollectionScreen(
             }
         }
 
+        if (category == AviationCollectionCategory.AIRCRAFT) {
+            NextDiscovery(state, onOpenAircraft)
+        }
         when (category) {
             AviationCollectionCategory.AIRCRAFT -> AircraftCollectionSection(state, onOpenAircraft)
             AviationCollectionCategory.AIRPORTS -> AirportCollectionSection(state, onOpenAirport)

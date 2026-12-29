@@ -35,6 +35,7 @@ internal fun AirlineCollectionSection(
     onFilterByAirline: (String) -> Unit,
 ) {
     val strings = LocalUiStrings.current
+    val journal = LocalJournal.current
     Column(verticalArrangement = Arrangement.spacedBy(12.dp), modifier = Modifier.fillMaxWidth().testTag("airline-collection-section")) {
         if (state.airlines.isEmpty()) {
             Surface(
@@ -52,6 +53,7 @@ internal fun AirlineCollectionSection(
             return@Column
         }
 
+        AirlineAlbums(state)
         BoxWithConstraints(Modifier.fillMaxWidth()) {
             val effective = maxWidth.value / LocalDensity.current.fontScale.coerceAtLeast(1f)
             val columns = if (effective >= 880f) 3 else if (effective >= 560f) 2 else 1
@@ -64,9 +66,9 @@ internal fun AirlineCollectionSection(
                 state.airlines.forEach { airline ->
                     val latestDate = airlineDepartureDate(airline.latestFlownDate)
                     val resolved = FlightReferenceNames.airlineIdentity(airline.code, "", latestDate)
-                    val isCeased = resolved?.identity?.ceased != null
+                    val isCeased = airline.isHistorical
                     Surface(
-                        onClick = { onFilterByAirline(airline.code) },
+                        onClick = { if (journal != null) journal.airline = airline.eraKey else onFilterByAirline(airline.code) },
                         shape = MaterialTheme.shapes.medium,
                         color = MaterialTheme.colorScheme.surface,
                         border = BorderStroke(

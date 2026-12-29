@@ -20,6 +20,28 @@ if (enableCoverage && !webOnly && !backendOnly && !iosSimOnly) {
     apply(plugin = libs.plugins.kover.get().pluginId)
 }
 
+// Project the same versioned source rows used by the server into all offline targets.
+val aviationCatalogues = tasks.register("generateAviationCatalogues") {
+    val source = rootProject.layout.projectDirectory.dir("backend/src/main/resources/catalogue")
+    val output = layout.buildDirectory.dir("generated/aviation/commonMain")
+    val carriers = source.file("airlines.tsv")
+    val editions = source.file("airport-collector-editions.tsv")
+    inputs.files(carriers, editions)
+    outputs.dir(output)
+    doLast {
+        fun rows(input: File, width: Int): String = input.readLines()
+            .filter { it.isNotBlank() && !it.startsWith("#") }.drop(1)
+            .joinToString("\n") { it.split('\t').take(width).joinToString("\t") }
+            .also { require('$' !in it && '"' !in it && '\\' !in it) }
+        val file = output.get().file("AviationSourceRows.kt").asFile
+        file.parentFile.mkdirs()
+        val quote = "\"".repeat(3)
+        file.writeText("package io.tripventory.shared.flight\n" +
+            "internal const val carrierRows = " + quote + rows(carriers.asFile, 6) + quote + "\n" +
+            "internal const val editionRows = " + quote + rows(editions.asFile, 3) + quote + "\n")
+    }
+}
+
 kotlin {
     jvmToolchain(21)
     compilerOptions {
@@ -50,6 +72,7 @@ kotlin {
     }
 
     sourceSets {
+        commonMain.get().kotlin.srcDir(aviationCatalogues)
         commonMain.dependencies {
             implementation(libs.kotlinx.serialization.json)
             implementation(libs.multiplatform.settings.no.arg)

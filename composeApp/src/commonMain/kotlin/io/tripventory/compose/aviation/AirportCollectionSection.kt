@@ -113,6 +113,7 @@ internal fun AirportCollectionSection(
             }
         }
 
+        AirportDirectory(state, onOpenAirport)
         if (state.airportAlbums.isNotEmpty()) {
             Text(
                 strings.text(UiTextAviationCollection.ALBUMS_TITLE),

@@ -223,7 +223,12 @@ internal fun AppRouteHost(
     val evidenceReturnMemory = remember(accountNamespace) { io.tripventory.compose.explore.EvidenceReturnMemory() }
     val openEvidenceTarget = evidenceReturnMemory.opener(navigate)
 
+    val historyFrame = privateHistoryFrame(readCache, privateFlightProjectionKeys)
+    val journal = remember(accountNamespace, historyFrame.key, historyFrame.denied) {
+        io.tripventory.compose.aviation.CollectionJournal(navigate)
+    }
     CompositionLocalProvider(
+        io.tripventory.compose.aviation.LocalJournal provides journal,
         LocalUiStrings provides uiStrings,
         rememberTripSourcesValue(accountNamespace, state.savedFlights, airportCatalogue, placeCatalogue, exploreStore, activeTravelDataApi),
         io.tripventory.compose.flight.preview.LocalWindowCatalogue provides placeCatalogue,
@@ -606,6 +611,12 @@ internal fun AppRouteHost(
                             },
                             onOpenJourney = { id -> navigate(AppRoute.FlightJourney(id)) },
                             onOpenAircraft = { code -> navigate(AppRoute.AircraftPassport(code, detail.flightId)) },
+                            discoveries = { segment ->
+                                io.tripventory.compose.aviation.FlightDiscoveries(segment,
+                                    io.tripventory.compose.aviation.rememberAviationCollectionState(
+                                        airportCatalogue, readCache, offlineOutbox, activeAircraftTypeApi, overviewRefreshKey,
+                                    ))
+                            },
                             filmOwnerCurrent = rememberFilmOwner(accountNamespace, googleAuthProvider, googleAccountState, routeState),
                         )
                     }

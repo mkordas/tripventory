@@ -86,11 +86,12 @@ internal fun AircraftCollectionSection(
 ) {
     val strings = LocalUiStrings.current
     val focus = LocalFocusManager.current
-    var ownership by remember { mutableStateOf(AircraftOwnershipFilter.COLLECTED) }
-    var selectedScope by remember { mutableStateOf<AircraftCollectionScope?>(null) }
-    var sortOrder by remember { mutableStateOf(AircraftSortOrder.RAREST) }
-    var selectedMaker by remember { mutableStateOf<String?>(null) }
-    var filtersExpanded by remember { mutableStateOf(false) }
+    val journal = LocalJournal.current ?: remember { CollectionJournal {} }
+    var ownership by journal.ownershipState
+    var selectedScope by journal.scopeState
+    var sortOrder by journal.sortState
+    var selectedMaker by journal.makerState
+    var filtersExpanded by journal.filtersState
 
     // Default to All when user hasn't collected any aircraft yet so they can explore what exists.
     val effectiveOwnership = remember(ownership, state.aircraftRecords.size) {
@@ -103,7 +104,9 @@ internal fun AircraftCollectionSection(
         state.catalogEntries.mapNotNull { it.manufacturer.takeIf(String::isNotBlank) }.distinct().sorted()
     }
 
-    val items = remember(state, effectiveOwnership, selectedScope, sortOrder, selectedMaker) {
+    val query = journal.query.trim()
+    val tier = journal.tier
+    val items = remember(state, effectiveOwnership, selectedScope, sortOrder, selectedMaker, query, tier, journal.goalOnly, journal.goals) {
         val base: List<AircraftGridItem> = when (effectiveOwnership) {
             AircraftOwnershipFilter.COLLECTED -> state.aircraftRecords.map { rec ->
                 AircraftGridItem(
@@ -135,7 +138,10 @@ internal fun AircraftCollectionSection(
         val filtered = base.filter { item ->
             val scopeMatch = selectedScope == null || item.entry?.scope == selectedScope
             val makerMatch = selectedMaker == null || item.manufacturer == selectedMaker
-            scopeMatch && makerMatch
+            scopeMatch && makerMatch && (tier == null || item.entry?.tier?.name == tier) &&
+                (!journal.goalOnly || item.icao in journal.goals) &&
+                (query.isBlank() || listOf(item.icao, item.label, item.manufacturer, item.family)
+                    .any { it.contains(query, ignoreCase = true) })
         }
         when (sortOrder) {
             AircraftSortOrder.RAREST -> filtered.sortedWith(
@@ -163,6 +169,14 @@ internal fun AircraftCollectionSection(
     }
 
     Column(verticalArrangement = Arrangement.spacedBy(14.dp), modifier = Modifier.fillMaxWidth().testTag("aircraft-collection-section")) {
+        CollectionSearch(journal.query) { journal.query = it }
+        RaritySelection()
+        if (journal.goals.isNotEmpty()) {
+            SlimCapsulePill(journalText("goal"), journal.goalOnly, {
+                journal.goalOnly = !journal.goalOnly
+                if (journal.goalOnly) ownership = AircraftOwnershipFilter.ALL
+            }, tag = "aircraft-goals")
+        }
         // Slim capsule filter bar with progressive disclosure for scope/sort/manufacturer
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -230,7 +244,7 @@ internal fun AircraftCollectionSection(
                         Text(strings.text(UiTextAviationCollection.FILTER_MAKER), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                             SlimCapsulePill(strings.text(UiTextAviationCollection.FILTER_MAKER_ALL), selectedMaker == null, { selectedMaker = null })
-                            manufacturers.take(10).forEach { maker ->
+                            manufacturers.forEach { maker ->
                                 SlimCapsulePill(maker, selectedMaker == maker, { selectedMaker = maker })
                             }
                         }
@@ -249,7 +263,7 @@ internal fun AircraftCollectionSection(
             // Responsive collector grid (2 columns on wide >= 700 dp, 1 compact row-card on phone / 200% font scale)
             BoxWithConstraints(Modifier.fillMaxWidth()) {
                 val effective = maxWidth.value / LocalDensity.current.fontScale.coerceAtLeast(1f)
-                val columns = if (effective >= 880f) 3 else if (effective >= 560f) 2 else 1
+                val columns = when { effective >= 960f -> 5; effective >= 710f -> 4; effective >= 510f -> 3; effective >= 294f -> 2; else -> 1 }
                 val spacing = 12.dp
                 val cellWidth = (maxWidth - spacing * (columns - 1)) / columns
                 FlowRow(
@@ -257,7 +271,7 @@ internal fun AircraftCollectionSection(
                     verticalArrangement = Arrangement.spacedBy(spacing),
                     modifier = Modifier.fillMaxWidth(),
                 ) {
-                    items.take(60).forEach { item ->
+                    items.take(journal.limit).forEach { item ->
                         AircraftCollectorCard(
                             item = item,
                             onClick = { onOpenAircraft(item.icao) },
@@ -265,6 +279,12 @@ internal fun AircraftCollectionSection(
                         )
                     }
                 }
+            }
+        }
+
+        if (items.size > journal.limit) {
+            androidx.compose.material3.TextButton(onClick = { journal.limit += 12 }, modifier = Modifier.fillMaxWidth()) {
+                Text(journalText("more") + " · ${journal.limit} / ${items.size}")
             }
         }
 
@@ -302,7 +322,6 @@ private fun AircraftCollectorCard(
         tier != null -> tier.accent()
         else -> MaterialTheme.colorScheme.outlineVariant
     }
-    val repeatTail = item.record?.repeatTails?.firstOrNull()
     Surface(
         onClick = onClick,
         shape = MaterialTheme.shapes.medium,
@@ -310,63 +329,26 @@ private fun AircraftCollectorCard(
         border = BorderStroke(1.dp, if (item.collected) accent.copy(alpha = 0.45f) else MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.28f)),
         modifier = modifier.heightIn(min = 96.dp).testTag("aircraft-card-${item.icao}"),
     ) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(10.dp),
+            verticalArrangement = Arrangement.spacedBy(5.dp),
         ) {
             AircraftCardIllustration(
-                icao = item.icao,
-                rarity = tier,
-                collected = item.collected,
+                icao = item.icao, rarity = tier, collected = item.collected,
                 isLegacy = item.entry?.isLegacy == true,
-                modifier = Modifier.size(width = 76.dp, height = 64.dp),
+                modifier = Modifier.fillMaxWidth().height(112.dp),
             )
-            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(
-                        item.label,
-                        style = MaterialTheme.typography.titleSmall,
-                        fontWeight = FontWeight.SemiBold,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f),
-                    )
-                    if (tier != null) RarityBadge(tier)
-                }
-                val subtitle = listOfNotNull(
-                    item.manufacturer.takeIf(String::isNotBlank),
-                    item.icao,
-                ).joinToString(" · ").ifBlank { strings.text(UiTextAviationCollection.UNKNOWN_TYPE) }
-                Text(
-                    subtitle,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
-                if (item.collected && item.record != null) {
-                    val tailNote = repeatTail?.let { " · ${it.first} ×${it.second}" }.orEmpty()
-                    Text(
-                        strings.text(UiTextAviationCollection.FLIGHT_COUNT, item.record.flights) + tailNote,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = TripventorySemanticColors.success,
-                        fontWeight = FontWeight.Medium,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                } else {
-                    val avail = item.entry?.availability?.name?.let { strings.text(availabilityLabelKey(it)) }
-                        ?: strings.text(UiTextAviationCollection.MISSING_STATUS)
-                    Text(
-                        avail,
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-            }
+            Text(item.icao, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(item.label, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold,
+                minLines = 2, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            if (tier != null) RarityBadge(tier)
+            val count = item.record?.flights
+            Text(
+                if (count != null) strings.text(UiTextAviationCollection.FLIGHT_COUNT, count)
+                else strings.text(UiTextAviationCollection.MISSING_STATUS),
+                style = MaterialTheme.typography.labelMedium,
+                color = if (item.collected) TripventorySemanticColors.success else MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
     }
 }
@@ -375,12 +357,13 @@ private fun AircraftCollectorCard(
 @Composable
 internal fun AviationAlbumCard(
     album: AviationAlbumProgress,
+    initiallyExpanded: Boolean = false,
     onMemberClick: (io.tripventory.shared.flight.AviationAlbumMember) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val strings = LocalUiStrings.current
     val focus = LocalFocusManager.current
-    var expanded by remember { mutableStateOf(false) }
+    var expanded by remember(album.id, initiallyExpanded) { mutableStateOf(initiallyExpanded) }
     val barColor = when {
         album.isComplete -> TripventorySemanticColors.achievement
         album.id.isLegacy -> TripventorySemanticColors.achievement.copy(alpha = 0.7f)
@@ -465,6 +448,14 @@ internal fun AviationAlbumCard(
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                     modifier = Modifier.padding(top = 4.dp),
                 ) {
+                    if (album.isComplete) {
+                        Column {
+                            Text(journalText("complete"), color = TripventorySemanticColors.achievement)
+                            AviationStory(strings.text(album.id.titleKey), journalText("complete"),
+                                album.members.firstOrNull { album.id.category == io.tripventory.shared.flight.AviationAlbumCategory.AIRCRAFT }?.key,
+                                TripventorySemanticColors.achievement)
+                        }
+                    }
                     album.members.forEach { member ->
                         val chipColor = when {
                             member.collected -> TripventorySemanticColors.success.copy(alpha = 0.16f)
@@ -476,6 +467,8 @@ internal fun AviationAlbumCard(
                         }
                         Surface(
                             onClick = { onMemberClick(member) },
+                            enabled = (!member.isFamily || member.variantCodes.isNotEmpty()) &&
+                                (album.id.category == io.tripventory.shared.flight.AviationAlbumCategory.AIRCRAFT || member.entityId != null),
                             shape = RoundedCornerShape(50),
                             color = chipColor,
                             border = BorderStroke(

@@ -54,4 +54,35 @@ class AviationAlbumsTest {
         assertEquals(listOf(AviationAlbumId.VAULTED_LEGENDS), AviationAlbums.albumIdsForAirportEntry(airports[3]))
         assertFalse(AviationAlbumId.MEGA_HUBS_30 in AviationAlbums.albumIdsForAirportEntry(airports[0]))
     }
+
+    @Test
+    fun membershipIsIndependentOfTheRepresentativeAircraft() {
+        val albums = AviationAlbums.buildAircraftAlbums(catalog, setOf("B788", "B789"))
+        for (code in listOf("B788", "B789", "B78X")) {
+            assertTrue(AviationAlbums.albumsForAircraft(code, albums).any { it.id == AviationAlbumId.BOEING_FAMILIES })
+        }
+        val variants = catalog.filter { it.family == "787" } + catalog.last().copy(family = "787")
+        val family = AircraftFamilyProgress("Boeing:787", "Boeing", "787", variants, setOf("B788", "B789", "B78X"), 3)
+        assertEquals(3, family.totalCount)
+        assertTrue(family.isComplete)
+    }
+
+    @Test
+    fun rejectWrongAirportAndUnconfirmedDestinations() {
+        val old = AirportSnapshotEntryDto("other", "WAW", "ZZZZ", "Other", lifecycleStatus = "ACTIVE")
+        assertFalse(AviationAlbumId.AIRPORT_COMPLETION_PL in AviationAlbums.albumIdsForAirportEntry(old))
+        assertEquals(null, AviationEvidence.destination("DIVERTED", null, "WAW"))
+        assertEquals("KRK", AviationEvidence.destination("DIVERTED", "krk", "WAW"))
+        assertEquals("WAW", AviationEvidence.destination("COMPLETED", null, "WAW"))
+    }
+
+    @Test
+    fun carrierIdentityRequiresRecordedYearAndUniqueEra() {
+        assertEquals(null, AviationEvidence.carrier("LO", null))
+        assertEquals(null, AviationEvidence.carrier("LO", 1900))
+        assertEquals("LOT:1929", AviationEvidence.carrier("LO", 2024)?.key)
+        assertEquals(AviationEvidence.carrier("LOT", 2024), AviationEvidence.carrier("LO", 2024))
+        val timed = RichFlownFlight("same", "B788", null, "KRK", "WAW", "LO", null, "2024-01-02")
+        assertEquals(listOf(timed), AviationEvidence.unique(listOf(timed), listOf(timed.copy(typeCode = null))))
+    }
 }

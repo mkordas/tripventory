@@ -111,6 +111,7 @@ internal fun LazyListScope.aircraftPassportItem(
     onNavigate: (AppRoute) -> Unit,
 ) {
     item(key = "aircraft-passport-${passport.icao}") {
+        val journal = LocalJournal.current
         AircraftPassportScreen(
             icao = passport.icao,
             fromFlightId = passport.fromFlightId,
@@ -122,7 +123,7 @@ internal fun LazyListScope.aircraftPassportItem(
             refreshKey = overviewRefreshKey,
             onBack = {
                 val back = passport.fromFlightId?.let { AppRoute.FlightDetail(it) }
-                    ?: AppRoute.FlightsCollection("aircraft")
+                    ?: AppRoute.FlightsCollection(journal?.category ?: "aircraft")
                 onNavigate(back)
             },
             onOpenAircraft = { code -> onNavigate(AppRoute.AircraftPassport(code, passport.fromFlightId)) },
@@ -193,6 +194,7 @@ internal fun LazyListScope.flightsHistoryModeBar(
     onNavigate: (AppRoute) -> Unit,
 ) {
     item("flights-mode-bar") {
+        val journal = LocalJournal.current
         FlightsModeBar(
             selectedMode = if (toolsOpen) FlightsMode.TOOLS else FlightsMode.HISTORY,
             onSelect = { mode ->
@@ -200,7 +202,7 @@ internal fun LazyListScope.flightsHistoryModeBar(
                     FlightsMode.HISTORY -> onShowTools(false)
                     FlightsMode.COLLECTION -> {
                         onShowTools(false)
-                        onNavigate(AppRoute.FlightsCollection())
+                        journal?.open("aircraft") ?: onNavigate(AppRoute.FlightsCollection())
                     }
                     FlightsMode.TOOLS -> onShowTools(true)
                 }

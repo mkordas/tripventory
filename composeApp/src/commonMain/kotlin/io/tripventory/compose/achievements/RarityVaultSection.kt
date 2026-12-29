@@ -1,5 +1,6 @@
 package io.tripventory.compose.achievements
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -20,6 +21,7 @@ import io.tripventory.compose.UiTextAchievements
 @Composable
 internal fun RarityVaultSection(vault: Map<VaultDomain, List<VaultEntry>>, modifier: Modifier = Modifier) {
     val strings = LocalUiStrings.current
+    val journal = io.tripventory.compose.aviation.LocalJournal.current
     Column(modifier.fillMaxWidth().testTag("rarity-vault"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         VaultDomain.entries.forEach { domain ->
             val entries = vault[domain].orEmpty()
@@ -27,7 +29,15 @@ internal fun RarityVaultSection(vault: Map<VaultDomain, List<VaultEntry>>, modif
             Column(Modifier.testTag("vault-domain-${domain.name.lowercase()}"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Text(strings.text(domain.labelKey), style = MaterialTheme.typography.labelLarge)
                 entries.forEach { entry ->
-                    Row(Modifier.fillMaxWidth().padding(start = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    val target = when (domain) {
+                        VaultDomain.AIRCRAFT -> "aircraft"
+                        VaultDomain.AIRPORTS -> "airports"
+                        else -> null
+                    }
+                    val action = if (target != null && journal != null) Modifier.clickable {
+                        journal.open(target, entry.tier.name)
+                    } else Modifier
+                    Row(Modifier.fillMaxWidth().then(action).padding(start = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                         RarityBadge(entry.tier)
                         Text(strings.text(entry.family.titleKey), modifier = Modifier.weight(1f))
                         if (entry.vaulted) Text(strings.text(UiTextAchievements.VAULTED), style = MaterialTheme.typography.labelMedium)

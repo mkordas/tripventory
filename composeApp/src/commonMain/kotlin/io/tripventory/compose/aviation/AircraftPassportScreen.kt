@@ -84,38 +84,13 @@ internal fun AircraftPassportScreen(
     }
     val matchingFlights = remember(savedFlights, record, normalizedIcao) {
         val ids = record?.flightIds?.toSet().orEmpty()
-        savedFlights.filter { it.id in ids || it.aircraftTypeCode?.trim()?.uppercase() == normalizedIcao }
+        savedFlights.filter { it.id in ids }
     }
 
-    var airspace by remember { mutableStateOf(RouteAirspace.current) }
-    LaunchedEffect(Unit) { airspace = RouteAirspace.load() }
-    val routeMap = remember(record, airspace, state.airportsByIata) {
-        if (record == null || record.routes.isEmpty()) null
-        else FlightRouteMapBuilder.build(
-            state.flownFlights
-                .filter { it.typeCode?.trim()?.uppercase() == normalizedIcao }
-                .mapNotNull { f ->
-                    val o = f.originIata?.takeIf(String::isNotBlank) ?: return@mapNotNull null
-                    val d = f.destinationIata?.takeIf(String::isNotBlank) ?: return@mapNotNull null
-                    FlightRouteInput(
-                        status = "COMPLETED",
-                        originIata = o,
-                        destinationIata = d,
-                        actualDestinationIata = null,
-                        departureYear = f.flownDate?.take(4)?.toIntOrNull(),
-                    )
-                },
-            airspace = airspace,
-            labelOf = { code -> state.airportsByIata[code]?.let { "${it.cityName ?: it.name} ($code)" } },
-            coordinateOf = { code ->
-                state.airportsByIata[code]?.let { a ->
-                    val lat = a.latitude
-                    val lon = a.longitude
-                    if (lat != null && lon != null) GeoCoordinate(lat, lon) else null
-                }
-            },
-        )
-    }
+    val routeMap = rememberPassportMap(state, remember(state, record) {
+        val ids = record?.flightIds?.toSet().orEmpty()
+        state.flownFlights.filter { it.flightId in ids }
+    })
 
     Column(
         modifier = Modifier.fillMaxWidth().testTag("aircraft-passport-screen"),
@@ -137,6 +112,10 @@ internal fun AircraftPassportScreen(
             )
         }
 
+        if (state.denied) {
+            Text(journalText("unknown"))
+            return@Column
+        }
         if (state.loading) {
             LoadingState(tag = "aircraft-passport-loading")
             return@Column
@@ -144,6 +123,12 @@ internal fun AircraftPassportScreen(
 
         val hero: @Composable () -> Unit = {
             AircraftPassportHeroCard(normalizedIcao, entry, record, collected)
+            if (entry != null && !collected) GoalButton(normalizedIcao)
+            if (record != null && entry != null) {
+                AircraftMilestones(record)
+                AviationStory(entry.label, strings.text(UiTextAviationCollection.FLIGHT_COUNT, record.flights),
+                    entry.icao, entry.tier?.accent() ?: MaterialTheme.colorScheme.primary)
+            }
         }
         val personal: @Composable () -> Unit = {
             AircraftPassportPersonalSection(record, state.airportsByIata, onOpenAirport)
@@ -325,4 +310,40 @@ private fun AircraftPassportHeroCard(
             }
         }
     }
+}
+
+@Composable
+internal fun rememberPassportMap(
+    state: AviationCollectionState,
+    flights: List<io.tripventory.shared.flight.RichFlownFlight>,
+): io.tripventory.shared.flight.FlightRouteMap? {
+    var airspace by remember { mutableStateOf(RouteAirspace.current) }
+    LaunchedEffect(Unit) { airspace = RouteAirspace.load() }
+    val routeMap = remember(flights, airspace, state.airportsByIata) {
+        if (flights.isEmpty()) null
+        else FlightRouteMapBuilder.build(
+            flights
+                .mapNotNull { f ->
+                    val o = f.originIata?.takeIf(String::isNotBlank) ?: return@mapNotNull null
+                    val d = f.destinationIata?.takeIf(String::isNotBlank) ?: return@mapNotNull null
+                    FlightRouteInput(
+                        status = "COMPLETED",
+                        originIata = o,
+                        destinationIata = d,
+                        actualDestinationIata = null,
+                        departureYear = f.flownDate?.take(4)?.toIntOrNull(),
+                    )
+                },
+            airspace = airspace,
+            labelOf = { code -> state.airportsByIata[code]?.let { "${it.cityName ?: it.name} ($code)" } },
+            coordinateOf = { code ->
+                state.airportsByIata[code]?.let { a ->
+                    val lat = a.latitude
+                    val lon = a.longitude
+                    if (lat != null && lon != null) GeoCoordinate(lat, lon) else null
+                }
+            },
+        )
+    }
+    return routeMap
 }

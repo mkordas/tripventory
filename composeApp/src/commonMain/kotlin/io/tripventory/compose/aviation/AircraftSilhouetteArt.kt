@@ -58,7 +58,17 @@ internal enum class AircraftIllustrationProfile(
     B787(GlobeAircraftShape.BOEING_787),
     B777(GlobeAircraftShape.BOEING_777),
     A330(GlobeAircraftShape.AIRBUS_A330),
+    A220(GlobeAircraftShape.AIRBUS_A320),
+    E_JET(GlobeAircraftShape.REGIONAL_JET),
+    E2(GlobeAircraftShape.REGIONAL_JET),
+    A320_NEO(GlobeAircraftShape.AIRBUS_A320),
     A320(GlobeAircraftShape.AIRBUS_A320),
+    CLASSIC(GlobeAircraftShape.BOEING_737),
+    MAX(GlobeAircraftShape.BOEING_737),
+    B757(GlobeAircraftShape.GENERIC_JET),
+    B767(GlobeAircraftShape.GENERIC_JET),
+    ATR(GlobeAircraftShape.TURBOPROP, isHighWing = true, isTTail = true, isTurboprop = true),
+    DASH(GlobeAircraftShape.TURBOPROP, isHighWing = true, isTTail = true, isTurboprop = true),
     B737(GlobeAircraftShape.BOEING_737),
     REGIONAL_JET(GlobeAircraftShape.REGIONAL_JET, isRearEngine = true, isTTail = true),
     TURBOPROP(GlobeAircraftShape.TURBOPROP, isHighWing = true, isTTail = true, isTurboprop = true),
@@ -77,9 +87,18 @@ internal enum class AircraftIllustrationProfile(
                 code.matches(Regex("B78[89X]")) -> B787
                 code.matches(Regex("B77[23LWFX]|B77[89]")) -> B777
                 code in setOf("A332", "A333", "A337", "A338", "A339") -> A330
-                code in setOf("A318", "A319", "A320", "A321", "A19N", "A20N", "A21N", "BCS1", "BCS3") -> A320
-                code.matches(Regex("B7(3[1-9]|3[6-9]M)|B3[789]M|B3XM")) -> B737
-                code in setOf("E170", "E75S", "E190", "E195", "E290", "E295") -> A320
+                code in setOf("BCS1", "BCS3") -> A220
+                code in setOf("A19N", "A20N", "A21N") -> A320_NEO
+                code in setOf("A318", "A319", "A320", "A321") -> A320
+                code in setOf("B37M", "B38M", "B39M", "B3XM") -> MAX
+                code.matches(Regex("B73[1-5]")) -> CLASSIC
+                code.matches(Regex("B73[6-9]")) -> B737
+                code.startsWith("B75") -> B757
+                code.startsWith("B76") -> B767
+                code in setOf("E170", "E75L", "E75S", "E175", "E190", "E195") -> E_JET
+                code in setOf("E275", "E290", "E295") -> E2
+                code.startsWith("AT4") || code.startsWith("AT7") -> ATR
+                code.startsWith("DH8") -> DASH
                 else -> when (GlobeAircraftShape.forIcao(code)) {
                     GlobeAircraftShape.REGIONAL_JET -> REGIONAL_JET
                     GlobeAircraftShape.TURBOPROP -> TURBOPROP
@@ -236,7 +255,7 @@ private fun DrawScope.drawBlueprintGrid(color: Color, stepCount: Int) {
     }
 }
 
-private fun DrawScope.drawAircraftPlanform(
+internal fun DrawScope.drawAircraftPlanform(
     profile: AircraftIllustrationProfile,
     center: Offset,
     radius: Float,
@@ -262,7 +281,9 @@ private fun DrawScope.drawAircraftPlanform(
     val strokeEffect = if (collected) null else PathEffect.dashPathEffect(floatArrayOf(5f, 4f))
     val rimStroke = Stroke(width = if (collected) 1.4.dp.toPx() else 1.2.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round, pathEffect = strokeEffect)
 
+    val geometry = profile.geometry()
     val wingSpan = when {
+        geometry != null -> geometry.span
         profile.isDelta -> 0.56f
         profile.isDoubleDeck -> 1.08f
         profile.isTurboprop -> 0.94f
@@ -271,6 +292,7 @@ private fun DrawScope.drawAircraftPlanform(
         else -> 0.96f
     }
     val bodyW = when {
+        geometry != null -> geometry.width
         profile.isDoubleDeck -> 0.155f
         profile.isHump || profile == AircraftIllustrationProfile.A350 || profile == AircraftIllustrationProfile.B787 || profile == AircraftIllustrationProfile.B777 || profile == AircraftIllustrationProfile.A330 || profile == AircraftIllustrationProfile.A340 -> 0.115f
         profile.isDelta -> 0.068f
@@ -294,7 +316,7 @@ private fun DrawScope.drawAircraftPlanform(
             lineTo(pt(-wingSpan * 0.92f, 0.08f).x, pt(-wingSpan * 0.92f, 0.08f).y)
             close()
         } else {
-            val sweepBack = if (profile.isHump) 0.42f else if (profile.isDoubleDeck) 0.36f else 0.28f
+            val sweepBack = geometry?.sweep ?: if (profile.isHump) 0.42f else if (profile.isDoubleDeck) 0.36f else 0.28f
             val rootFront = if (profile.isRearEngine) 0.02f else -0.26f
             val rootBack = if (profile.isRearEngine) 0.32f else if (profile.isDoubleDeck) 0.26f else 0.16f
             moveTo(pt(0f, rootFront).x, pt(0f, rootFront).y)
@@ -306,7 +328,21 @@ private fun DrawScope.drawAircraftPlanform(
             close()
         }
     }
-    drawPath(wingPath, color = wingColor)
+    drawPath(wingPath, brush = Brush.linearGradient(
+        listOf(wingColor.copy(alpha = wingColor.alpha * .62f), bodyColor, wingColor),
+        start = pt(0f, -.34f), end = pt(0f, .28f),
+    ))
+    if (geometry != null && geometry.tip > 0f) {
+        for (sign in listOf(-1f, 1f)) {
+            val x = sign * wingSpan
+            val y = geometry.sweep - .105f
+            drawLine(accent, pt(x * .975f, y), pt(x * 1.035f, y + geometry.tip),
+                strokeWidth = radius * .036f, cap = StrokeCap.Round)
+            if (profile == AircraftIllustrationProfile.MAX) {
+                drawLine(accent, pt(x * .975f, y), pt(x * 1.04f, y - .09f), strokeWidth = radius * .03f)
+            }
+        }
+    }
     drawPath(wingPath, color = accent.copy(alpha = if (collected) 0.65f else 0.55f), style = rimStroke)
 
     // Horizontal stabilizers (non-delta)
@@ -335,12 +371,16 @@ private fun DrawScope.drawAircraftPlanform(
         else -> listOf(-0.34f to -0.18f, 0.34f to -0.18f)
     }
     for ((nx, ny) in nacelleOffsets) {
-        val p = pt(nx, ny)
-        val rx = radius * if (profile.isLightProp) 0.12f else if (profile.isQuadEngine) 0.068f else 0.058f
+        val rx = radius * (geometry?.pod ?: if (profile.isLightProp) 0.12f else if (profile.isQuadEngine) 0.068f else 0.058f)
         if (profile.isTurboprop || profile.isLightProp) {
             drawLine(accent.copy(alpha = 0.85f), pt(nx - 0.11f, ny), pt(nx + 0.11f, ny), strokeWidth = 1.6.dp.toPx(), cap = StrokeCap.Round)
         } else {
-            drawLine(accent.copy(alpha = if (collected) 0.90f else 0.55f), pt(nx, ny - 0.09f), pt(nx, ny + 0.07f), strokeWidth = rx * 1.45f, cap = StrokeCap.Round)
+            val front = pt(nx, ny - .105f)
+            val rear = pt(nx, ny + .09f)
+            drawLine(Brush.linearGradient(listOf(bodyColor, accent, wingColor), front, rear),
+                front, rear, strokeWidth = rx * 1.65f, cap = StrokeCap.Round)
+            drawLine(Color(0xFF142133), pt(nx - .036f, ny - .105f), pt(nx + .036f, ny - .105f),
+                strokeWidth = radius * .026f, cap = StrokeCap.Round)
         }
     }
 
@@ -361,7 +401,9 @@ private fun DrawScope.drawAircraftPlanform(
         quadraticTo(shoulderR.x, noseTip.y + (shoulderR.y - noseTip.y) * 0.45f, noseTip.x, noseTip.y)
         close()
     }
-    drawPath(fuselage, color = bodyColor)
+    drawPath(fuselage, brush = Brush.linearGradient(
+        listOf(wingColor, bodyColor, wingColor), pt(-bodyW, 0f), pt(bodyW, 0f),
+    ))
     drawPath(fuselage, color = accent.copy(alpha = if (collected) 0.9f else 0.7f), style = rimStroke)
 
     // Subtle cockpit glazing accent on collected aircraft
@@ -371,7 +413,7 @@ private fun DrawScope.drawAircraftPlanform(
     }
 }
 
-private fun DrawScope.drawSideElevation(
+internal fun DrawScope.drawSideElevation(
     profile: AircraftIllustrationProfile,
     center: Offset,
     length: Float,
@@ -380,7 +422,9 @@ private fun DrawScope.drawSideElevation(
     collected: Boolean,
 ) {
     val half = length * 0.5f
+    val geometry = profile.geometry()
     val thickness = when {
+        geometry != null -> length * geometry.width * .82f
         profile.isDoubleDeck -> length * 0.115f
         profile.isHump -> length * 0.095f
         profile.isLightProp -> length * 0.085f
@@ -416,7 +460,10 @@ private fun DrawScope.drawSideElevation(
         quadraticTo(noseX + length * 0.03f, yBase, noseX, center.y + thickness * 0.05f)
         close()
     }
-    drawPath(fuselage, color = bodyColor)
+    drawPath(fuselage, brush = Brush.verticalGradient(
+        listOf(bodyColor, bodyColor, accent.copy(alpha = bodyColor.alpha * .68f)),
+        center.y - thickness, yBase,
+    ))
     drawPath(fuselage, color = accent.copy(alpha = if (collected) 0.85f else 0.6f), style = rim)
 
     // Cockpit windshield glazing accent
@@ -458,11 +505,20 @@ private fun DrawScope.drawSideElevation(
         drawRoundRect(
             color = if (collected) accent.copy(alpha = 0.88f) else accent.copy(alpha = 0.42f),
             topLeft = Offset(center.x - length * 0.12f, yBase - thickness * 0.04f),
-            size = Size(length * 0.10f, thickness * 0.46f),
+            size = Size(length * 0.10f, length * (geometry?.pod ?: .064f) * .63f),
             cornerRadius = CornerRadius(6f, 6f),
         )
     }
 
+    if (profile.isRearEngine) {
+        drawLine(accent, Offset(tailX - length * .24f, center.y), Offset(tailX - length * .16f, center.y),
+            strokeWidth = thickness * .55f, cap = StrokeCap.Round)
+    }
+    if (profile.isTurboprop) {
+        val x = center.x - length * .12f
+        drawLine(accent, Offset(x, center.y - thickness * 1.2f), Offset(x, yBase + thickness * .45f),
+            strokeWidth = length * .009f, cap = StrokeCap.Round)
+    }
     // Side wing chord highlight
     val wingY = if (profile.isHighWing) center.y - thickness * 0.55f else center.y + thickness * 0.10f
     drawRoundRect(
@@ -489,4 +545,26 @@ private fun DrawScope.drawSideElevation(
         end = Offset(tailX + 10f, yBase + thickness * 0.55f),
         strokeWidth = 1f,
     )
+}
+
+/** Optical proportions within the collector plate, deliberately independent of globe LOD. */
+private data class WingGeometry(val span: Float, val width: Float, val sweep: Float, val pod: Float, val tip: Float)
+private fun AircraftIllustrationProfile.geometry(): WingGeometry? = when (this) {
+    AircraftIllustrationProfile.A220 -> WingGeometry(.94f, .094f, .25f, .081f, .14f)
+    AircraftIllustrationProfile.A320_NEO -> WingGeometry(.95f, .102f, .32f, .083f, .16f)
+    AircraftIllustrationProfile.A320 -> WingGeometry(.91f, .102f, .32f, .066f, .045f)
+    AircraftIllustrationProfile.E_JET -> WingGeometry(.79f, .079f, .23f, .055f, .11f)
+    AircraftIllustrationProfile.E2 -> WingGeometry(.87f, .076f, .30f, .074f, 0f)
+    AircraftIllustrationProfile.CLASSIC -> WingGeometry(.88f, .107f, .30f, .056f, 0f)
+    AircraftIllustrationProfile.B737 -> WingGeometry(.91f, .092f, .34f, .064f, .125f)
+    AircraftIllustrationProfile.MAX -> WingGeometry(.92f, .092f, .34f, .078f, .105f)
+    AircraftIllustrationProfile.B757 -> WingGeometry(.80f, .076f, .37f, .061f, .08f)
+    AircraftIllustrationProfile.B767 -> WingGeometry(.86f, .093f, .39f, .073f, 0f)
+    AircraftIllustrationProfile.A350 -> WingGeometry(.97f, .092f, .46f, .082f, .12f)
+    AircraftIllustrationProfile.A330 -> WingGeometry(.99f, .095f, .39f, .071f, .09f)
+    AircraftIllustrationProfile.B787 -> WingGeometry(1.02f, .098f, .49f, .079f, 0f)
+    AircraftIllustrationProfile.B777 -> WingGeometry(.88f, .091f, .42f, .093f, 0f)
+    AircraftIllustrationProfile.ATR -> WingGeometry(1.015f, .112f, .02f, .064f, 0f)
+    AircraftIllustrationProfile.DASH -> WingGeometry(.87f, .086f, .01f, .058f, 0f)
+    else -> null
 }
