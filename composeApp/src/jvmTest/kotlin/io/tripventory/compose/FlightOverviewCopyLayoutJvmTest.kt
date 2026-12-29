@@ -1,5 +1,7 @@
 package io.tripventory.compose
 
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -149,21 +151,47 @@ class FlightOverviewCopyLayoutJvmTest {
         val progress = io.tripventory.shared.offline.airports.AirportWorldSets.progress(
             listOf(visited), setOf(visited.geoEntityId), edition, crownHistoryKnown = false,
         ).single { it.set == AirportWorldSet.CROWN_JEWELS }
+        val scroll = ScrollState(0)
         withPhoneScene(content = {
             OverviewActiveWorldSetsBand(listOf(progress), UiTextWorld.OVERVIEW_WORLD_SETS_EMPTY_SETTLED,
                 historyIncomplete = true)
-        }) { nodes ->
-            for (label in listOf(
+        }, scroll = scroll) { nodes ->
+            val labels = listOf(
                 strings.text(UiTextAviation.CROWN_CATALOGUE_PARTIAL, 1, 14),
                 strings.text(UiTextAviation.CROWN_KNOWN_PROGRESS, 1, 14),
                 strings.text(UiTextWorld.OVERVIEW_AIRPORT_HISTORY_INCOMPLETE),
                 strings.text(UiTextWorld.OVERVIEW_AIRPORT_CROWN_JEWELS),
                 "SAB",
-            )) {
-                val node = nodes.single { it.config.getOrNull(SemanticsProperties.Text)?.any { text -> text.text == label } == true }
-                assertFullyReadable(node, label)
+            )
+            // At 200% the actual Overview is vertically scrollable. Measure the same
+            // narrow 320x640 viewport rather than requiring every large label to fit
+            // simultaneously. Every label must still be fully readable after scrolling.
+            val remaining = labels.toMutableSet()
+            var current = nodes
+            var frame = 32_000_000L
+            for (attempt in 0 until 12) {
+                for (label in remaining.toList()) {
+                    val node = current.single { it.config.getOrNull(SemanticsProperties.Text)?.any { text -> text.text == label } == true }
+                    val layouts = mutableListOf<TextLayoutResult>()
+                    assertTrue(node.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(layouts) == true,
+                        "$label has no rendered text layout")
+                    val layout = layouts.single()
+                    assertTrue(!layout.hasVisualOverflow, "$label overflows: ${layout.size}, ${layout.lineCount} lines")
+                    val box = node.boundsInRoot
+                    if (box.width + 1f >= layout.size.width && box.height + 1f >= layout.size.height &&
+                        box.width > 0f && box.height > 0f) {
+                        assertFullyReadable(node, label)
+                        remaining.remove(label)
+                    }
+                }
+                if (remaining.isEmpty() || scroll.value >= scroll.maxValue) break
+                assertTrue(scroll.dispatchRawDelta(160f) > 0f, "The Overview must scroll to reveal large copy")
+                frame += 32_000_000L
+                render(frame).close()
+                current = semanticsOwners.flatMap { it.unmergedRootSemanticsNode.subtree().toList() }
             }
-            assertTrue(nodes.none { it.config.getOrNull(SemanticsProperties.Text)?.any { text -> text.text == "1" } == true },
+            assertTrue(remaining.isEmpty(), "Not fully readable in the scrollable phone viewport: $remaining")
+            assertTrue(current.none { it.config.getOrNull(SemanticsProperties.Text)?.any { text -> text.text == "1" } == true },
                 "The partial Crown card should not duplicate the known progress as a bare count")
         }
     }
@@ -189,12 +217,14 @@ class FlightOverviewCopyLayoutJvmTest {
 
     private fun withPhoneScene(
         content: @Composable () -> Unit,
+        scroll: ScrollState? = null,
         test: ImageComposeScene.(List<SemanticsNode>) -> Unit,
     ) {
         val scene = ImageComposeScene(width = width, height = height, density = density) {
             TripventoryTheme {
                 CompositionLocalProvider(LocalDensity provides density, LocalUiStrings provides strings) {
-                    Column(Modifier.fillMaxWidth().padding(16.dp)) { content() }
+                    val viewport = Modifier.fillMaxWidth().padding(16.dp)
+                    Column(if (scroll == null) viewport else viewport.verticalScroll(scroll)) { content() }
                 }
             }
         }
