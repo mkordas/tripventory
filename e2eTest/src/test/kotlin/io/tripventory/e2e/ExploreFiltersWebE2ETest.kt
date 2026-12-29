@@ -148,7 +148,7 @@ class ExploreFiltersWebE2ETest : WebE2ESupport() {
         // Match the actual viewport continuously before issuing one pointer click.
         val nav = checkNotNull(page.locator("#navigation-explore").boundingBox())
         val bottomInset = requireNotNull(page.viewportSize()).height - nav.y + 8.0
-        waitForCollectionsAnchor(nav.y)
+        waitForCollectionsAnchor(page, nav.y)
         // One Away lives above the legacy anchor. A real user scroll is needed;
         // the bounded helper checks the resulting canvas position before clicking.
         val collectionsViewport = checkNotNull(mapList.boundingBox())
@@ -280,40 +280,6 @@ class ExploreFiltersWebE2ETest : WebE2ESupport() {
         assertThat(undo).isVisible()
         assertThat(summary).isHidden()
         assertThat(searchClear).hasCount(0)
-    }
-
-    private fun waitForCollectionsAnchor(mobileNavTop: Double?) {
-        val list = page.locator("#main-scroll-list")
-        // A direct Collections hash intentionally brings the legacy section heading
-        // into view (normal tab entry opens the hub at the top). Wait for that real
-        // anchor to settle before any wheel input; otherwise its delayed bringIntoView
-        // can undo the user's scroll and move the click onto a different card.
-        val anchor = page.locator("#explore-section-collections")
-        val header = page.locator("#global-header")
-        var priorAnchorY: Double? = null
-        var stableAnchorSince = 0L
-        page.waitForCondition {
-            val viewport = list.boundingBox()
-            val bounds = if (anchor.count() == 1) anchor.boundingBox() else null
-            val headerBounds = if (header.count() == 1) header.boundingBox() else null
-            val bottom = viewport?.let { minOf(it.y + it.height, mobileNavTop ?: Double.POSITIVE_INFINITY) }
-            // The legacy section label must actually be on screen, not just mounted
-            // in the accessibility tree. On a phone the top header must be out of view.
-            if (viewport == null || bounds == null || bottom == null || bounds.height <= 0.0 ||
-                bounds.y < viewport.y - 1.0 || bounds.y + bounds.height > bottom + 1.0 ||
-                (mobileNavTop != null && headerBounds != null && headerBounds.y + headerBounds.height > viewport.y + 1.0)
-            ) {
-                priorAnchorY = null
-                stableAnchorSince = 0L
-                false
-            } else {
-                if (priorAnchorY == null || kotlin.math.abs(requireNotNull(priorAnchorY) - bounds.y) >= 1.0) {
-                    priorAnchorY = bounds.y
-                    stableAnchorSince = System.nanoTime()
-                }
-                System.nanoTime() - stableAnchorSince >= 350_000_000L
-            }
-        }
     }
 
     private fun openMissingWorldIconsOnMap() {
