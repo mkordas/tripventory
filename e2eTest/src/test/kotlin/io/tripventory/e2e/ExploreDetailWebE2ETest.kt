@@ -1342,10 +1342,14 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
         // The global Full list toggle is folded into the phone filter sheet (TV-1022 D3).
         // Measure the real canvas target after the map and its mobile layout are mounted.
         page.clickVisibleExploreTool("explore-filter-toggle")
-        page.locator("#explore-toggle-map").clickComposeInMainList()
-        page.locator("#explore-filter-toggle").clickComposeInMainList()
-        page.locator("#explore-full-list-mode").waitFor()
+        val sheet = page.locator("#explore-phone-filter-sheet-controls")
+        sheet.waitFor()
+        val fullListToggle = sheet.locator("#explore-toggle-map")
+        fullListToggle.scrollComposeInMainList(browserBottomInset = 88.0, minimumStableMillis = 350L)
+        fullListToggle.clickPaintedControl("main-scroll-list")
         map.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+        page.clickVisibleExploreTool("explore-filter-toggle")
+        page.locator("#explore-full-list-mode").waitFor()
         page.fillCompose("Search sights and UNESCO places", "Machu Picchu")
         val row = page.locator("[id^='explore-result-']").filter(Locator.FilterOptions().setHasText("Machu Picchu")).first()
         // The freshly filtered list can relocate while the search keyboard closes.
@@ -1575,8 +1579,11 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
     fun `a border sight can be marked visited in both countries as one visit that can be edited`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/explore")
         page.fillCompose("Search countries, cities, sights or airports", "Matterhorn")
-        page.locator("[id^='explore-result-']").filter(Locator.FilterOptions().setHasText("Matterhorn")).first().clickCompose()
-        page.waitForCondition { Regex("#/explore/[0-9a-f-]{36}$").containsMatchIn(page.url()) }
+        val borderRow = page.catalogueExploreResult("Matterhorn")
+        val borderId = checkNotNull(borderRow.getAttribute("id")).removePrefix("explore-result-")
+        val borderOpen = borderRow.exploreOpenButton(borderId)
+        borderOpen.clickComposeInMainList(minimumStableMillis = 350L)
+        assertThat(page).hasURL("$webBaseUrl/#/explore/$borderId")
         page.locator("#entity-no-visits").waitFor()
         page.locator("#entity-place-art-ready-ghost").waitFor()
         captureEvidence("signature-matterhorn-ghost-detail-dark")
