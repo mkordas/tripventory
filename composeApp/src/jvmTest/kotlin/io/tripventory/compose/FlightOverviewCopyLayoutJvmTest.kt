@@ -186,6 +186,21 @@ class FlightOverviewCopyLayoutJvmTest {
         }
     }
 
+    @Test
+    fun `maximum airport score is fully readable at 200 percent`() {
+        val score = PublishedSightScore(
+            SightScore(1000, 1000, 1000, 1000, 1000, rationale = "Synthetic", source = "TEST", status = SightScoreStatus.REVIEWED),
+            rank = 1, ordinal = 1, rankedCount = 168, reviewedOn = "2026-12-01"
+        )
+        val entry = AirportSnapshotEntryDto("airport", "KRK", name = "Test Airport", lifecycleStatus = "ACTIVE", score = score)
+        withPhoneScene(sceneHeight = 1600, content = {
+            AirportPassportScore(AirportPassportData(entry, AirportPassportFacts(), publishedScoresAvailable = true))
+        }) { nodes ->
+            val total = nodes.single { it.config.getOrNull(SemanticsProperties.Text)?.any { text -> text.text == "10,00" } == true }
+            assertFullyReadable(total, "Maximum airport score total", sceneHeight = 1600)
+        }
+    }
+
     private fun withPhoneScene(
         sceneHeight: Int = height,
         content: @Composable () -> Unit,

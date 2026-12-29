@@ -10,6 +10,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalDensity
@@ -33,6 +34,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.AttributedCatalogueTextView
 import io.tripventory.compose.LocalUiStrings
@@ -81,8 +83,12 @@ internal fun SightScore.display(strings: UiStrings, dimension: SightScoreDimensi
 @Composable
 internal fun SightScoreBadge(score: SightScore, dimension: SightScoreDimension? = null, airport: Boolean = false) {
     val strings = LocalUiStrings.current
+    val largeAirportTotal = airport && dimension == null && LocalDensity.current.fontScale >= 1.5f
+    val numberWidth = if (largeAirportTotal) Modifier.widthIn(min = (64 * LocalDensity.current.fontScale).dp) else Modifier
     Surface(color = MaterialTheme.colorScheme.secondaryContainer, shape = RoundedCornerShape(12.dp)) {
-        Text(if (airport && dimension == null) score.airportTotal(strings) else score.display(strings, dimension), modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
+        Text(if (airport && dimension == null) score.airportTotal(strings) else score.display(strings, dimension),
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp).then(numberWidth),
+            textAlign = TextAlign.Center,
             color = MaterialTheme.colorScheme.onSecondaryContainer,
             style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
     }
@@ -103,10 +109,19 @@ internal fun SightScoreProfile(
     var explanation by remember(score) { mutableStateOf(false) }
     var showFitDialog by remember(score) { mutableStateOf(false) }
     Column(modifier.fillMaxWidth().testTag("sight-score-profile"), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-        if (showSummary) Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text(heading ?: strings.text(UiTextWorld.SIGHT_SCORE_TITLE), modifier = Modifier.weight(1f),
-                style = MaterialTheme.typography.titleMedium)
-            Box(Modifier.testTag("sight-score-ranked-total")) { SightScoreBadge(score, airport = airport) }
+        if (showSummary) {
+            val title = heading ?: strings.text(UiTextWorld.SIGHT_SCORE_TITLE)
+            if (airport && LocalDensity.current.fontScale >= 1.5f) {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    Text(title, style = MaterialTheme.typography.titleMedium)
+                    Box(Modifier.testTag("sight-score-ranked-total")) { SightScoreBadge(score, airport = airport) }
+                }
+            } else {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text(title, modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+                    Box(Modifier.testTag("sight-score-ranked-total")) { SightScoreBadge(score, airport = airport) }
+                }
+            }
         }
         if (!airport && onTogglePersonalInterest != null) {
             Row(
