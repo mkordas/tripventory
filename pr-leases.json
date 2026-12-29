@@ -1,11 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:1208": {
-      "owner": "dot-f1223-phone-package",
-      "expectedHead": "ae5c4425d66008106ac469b8a716cece81f91da7",
-      "baseHead": "048b8773393bdcce123353d3780f9cd2d86c4fa9",
-      "leaseUntil": "2026-12-29T11:27:48.218Z"
-    }
-  }
+  "leases": {}
 }
