@@ -383,14 +383,14 @@ class AirportDirectoryEmptyWebE2ETest : WebE2ESupport() {
                 }) audit.reads++
         }
         // Browser transport can be interrupted before Compose observes the offline event.
-        // Keep the exception to the one public snapshot read during that transition only.
+        // Label that exact read in diagnostics without suppressing any failures.
         disconnect.enterDisconnect()
-        expectedDisconnectedReadUrl = backendRequest("/api/v1/places/snapshot").build().uri().toString()
+        disconnectSnapshotUrl = backendRequest("/api/v1/places/snapshot").build().uri().toString()
         try {
             page.context().setOffline(true)
             assertThat(page.locator("#offline-mode")).containsText("You're offline")
         } finally {
-            expectedDisconnectedReadUrl = null
+            disconnectSnapshotUrl = null
         }
         disconnect.enterOffline()
         page.locator("#airport-search-clear").clickComposeInMainList()

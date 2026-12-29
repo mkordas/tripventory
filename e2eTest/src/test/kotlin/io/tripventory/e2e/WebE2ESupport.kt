@@ -36,11 +36,11 @@ internal fun isSupersededApiRead(method: String, url: String, failure: String?):
     ))
 }
 
-/** A deliberately interrupted, exact read may fail before the offline UI acknowledges the transition. */
-internal fun isExpectedDisconnectedRead(method: String, url: String, failure: String?, expectedUrl: String?): Boolean =
+/** Identify interrupted reads during disconnect for diagnostics. They still fail the test. */
+internal fun isDisconnectedSnapshotRead(method: String, url: String, failure: String?, expectedUrl: String?): Boolean =
     expectedUrl != null && url == expectedUrl && method == "GET" && failure == "net::ERR_INTERNET_DISCONNECTED"
 
-internal fun isExpectedDisconnectedConsole(url: String, message: String, expectedUrl: String?): Boolean =
+internal fun isDisconnectedSnapshotConsole(url: String, message: String, expectedUrl: String?): Boolean =
     expectedUrl != null && url == expectedUrl && message == "Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
 
 /**
@@ -130,7 +130,7 @@ abstract class WebE2ESupport {
     private val apiConflicts = ApiConflictDiagnostics()
     protected var allowExpectedConflictConsoleError = false
     // Only the test that deliberately cuts the connection sets this, and only until offline UI acknowledgement.
-    protected var expectedDisconnectedReadUrl: String? = null
+    protected var disconnectSnapshotUrl: String? = null
 
     /** Console fragments a test deliberately provokes (e.g. a blocked third-party host); API failures stay fatal. */
     protected val allowedConsoleErrorFragments = mutableSetOf<String>()
@@ -154,7 +154,7 @@ abstract class WebE2ESupport {
         serverErrorResponses.clear()
         apiConflicts.clear()
         allowExpectedConflictConsoleError = false
-        expectedDisconnectedReadUrl = null
+        disconnectSnapshotUrl = null
         allowedConsoleErrorFragments.clear()
         allowedServerErrorFragments.clear()
         expectedNotFoundResourceUrls.clear()
@@ -1071,8 +1071,9 @@ abstract class WebE2ESupport {
                     message.text().startsWith("Failed to load resource: the server responded with a status of 404 ")
                 val expectedForbidden = sourceUrl in expectedForbiddenResourceUrls &&
                     message.text().startsWith("Failed to load resource: the server responded with a status of 403 ")
-                val expectedDisconnect = isExpectedDisconnectedConsole(sourceUrl, message.text(), expectedDisconnectedReadUrl)
-                if (!expectedNotFound && !expectedForbidden && !expectedDisconnect) consoleErrors += message.text()
+                val snapshotDisconnected = isDisconnectedSnapshotConsole(sourceUrl, message.text(), disconnectSnapshotUrl)
+                if (snapshotDisconnected) println("AIRPORT_OFFLINE_SNAPSHOT_CONSOLE phase=disconnecting")
+                if (!expectedNotFound && !expectedForbidden) consoleErrors += message.text()
                 Files.writeString(artifacts.resolve("console-errors.log"), message.text() + "\n", java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.APPEND)
             }
         }
@@ -1084,9 +1085,10 @@ abstract class WebE2ESupport {
             // Closing a context intentionally cancels outstanding requests; other errors and all 5xx still fail.
             if (request.url().contains("/api/") && !supersededRead && !cancelledByClose) {
                 val detail = "${request.method()} ${request.url()}: ${request.failure()}"
-                if (!isExpectedDisconnectedRead(request.method(), request.url(), request.failure(), expectedDisconnectedReadUrl)) {
-                    failedApiRequests += detail
+                if (isDisconnectedSnapshotRead(request.method(), request.url(), request.failure(), disconnectSnapshotUrl)) {
+                    println("AIRPORT_OFFLINE_SNAPSHOT_FAILED phase=disconnecting")
                 }
+                failedApiRequests += detail
                 Files.writeString(artifacts.resolve("failed-api-requests.log"), detail + "\n", java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.APPEND)
             }
         }
