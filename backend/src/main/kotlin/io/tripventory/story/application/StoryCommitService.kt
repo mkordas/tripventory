@@ -369,16 +369,16 @@ class StoryCommitService(
                          id, journey_id, user_id, travel_mode, direction,
                          origin_geo_entity_id, origin_raw_label, origin_inferred, origin_source, origin_reason,
                          destination_geo_entity_id, destination_raw_label, destination_inferred, destination_source,
-                         after_member_group, before_member_group, order_rank, notes)
-                       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""".trimIndent(),
-                    legId, journeyId, userId, mode.name, dir,
+                         after_member_group, before_member_group, order_rank, notes, leg_dates)
+                       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?::jsonb)""".trimIndent(),
+                    legId, journeyId, userId, if (leg.travelMode == "HELICOPTER") "HELICOPTER" else mode.name, dir,
                     if (clearLegOrigin) null else leg.originGeoEntityId?.let(UUID::fromString),
                     if (clearLegOrigin) null else leg.originLabel?.take(200),
                     if (clearLegOrigin) false else leg.originInferred,
                     legOriginSource,
                     if (clearLegOrigin) null else leg.originReason?.take(240),
                     leg.destinationGeoEntityId?.let(UUID::fromString), leg.destinationLabel?.take(200), leg.destinationInferred, legDestSource,
-                    leg.afterMemberGroup?.take(80), leg.beforeMemberGroup?.take(80), leg.orderRank, leg.notes?.take(1000)
+                    leg.afterMemberGroup?.take(80), leg.beforeMemberGroup?.take(80), leg.orderRank, leg.notes?.take(1000), leg.dates?.let { objectMapper.writeValueAsString(it.validated()) }
                 )
                 keyToNodeId[leg.clientKey] = legId
             }
