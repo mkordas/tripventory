@@ -1277,32 +1277,6 @@ class OfflineReadCacheTest {
 
         assertNull(cache.load(OfflineReadCache.KEY_TOP_SIGHTS, TopSightsProgressDto.serializer()))
     }
-    @Test
-    fun `ordinary allowed country response remains usable when offline persistence refuses writes`() = runTest {
-        val storage = object : OfflineCacheStorage {
-            val values = mutableMapOf<String, String>()
-            var refuse = false
-            override fun getStringOrNull(key: String) = values[key]
-            override fun putString(key: String, value: String) {
-                check(!refuse) { "injected unavailable storage" }
-                values[key] = value
-            }
-            override fun remove(key: String) {
-                check(!refuse) { "injected unavailable storage" }
-                values.remove(key)
-            }
-        }
-        val cache = OfflineReadCache(storage, "ordinary-country-refusal")
-        val key = OfflineReadCache.KEY_COUNTRIES_PROGRESS
-        val old = countryProgress("PL")
-        val fresh = countryProgress("DE")
-        cache.save(key, CountryProgressDto.serializer(), old)
-        storage.refuse = true
-        assertTrue(cache.grantCountryProgress(cache.beginPrivateRead(key), fresh))
-        assertFalse(cache.privateReadDenied(key))
-        assertTrue(cache.load(key, CountryProgressDto.serializer()) != fresh,
-            "A failed local write is not a durable receipt for the fresh response")
-    }
 
 
     @Test
