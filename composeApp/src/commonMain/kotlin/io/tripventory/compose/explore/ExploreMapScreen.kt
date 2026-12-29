@@ -1024,7 +1024,7 @@ private fun PhoneExploreSheetLayout(
 
     Column(
         modifier = Modifier.fillMaxWidth().testTag("explore-phone-sheet-host"),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(if (phoneRows) 4.dp else 6.dp),
     ) {
         if (!uiState.mapHidden && uiState.sheetStop != ExploreSheetStop.FULL) {
             val selected = uiState.selectedPlaceId?.let { uiState.catalogue?.index?.findById(it) }
@@ -1037,8 +1037,8 @@ private fun PhoneExploreSheetLayout(
                 // Keep the first pair of actions visible below the enlarged counter and title.
                 showList && LocalDensity.current.fontScale >= 1.5f -> 336.dp
                 // Reserve ten complete rows below the map, including the actual app tabs and navigation.
-                // Keep the existing row/action targets; reclaim 20 dp only from the ordinary compact map.
-                phoneRows && showList -> (windowHeightDp - 706f).coerceIn(132f, 308f).dp
+                // Preserve the usable map height and reclaim space in the surrounding gutters.
+                phoneRows && showList -> (windowHeightDp - 694f).coerceIn(150f, 308f).dp
                 !showList -> 466.dp
                 else -> 248.dp
             }

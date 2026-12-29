@@ -227,7 +227,7 @@ internal fun PlaceContent(
     }
     val canOpenCandidatePreview = shouldExposeCandidatePreview(allowCandidatePreview, pilotAccess)
     val compactHeader = onQuickCapture != null || onOpenSettings != null
-    Column(verticalArrangement = Arrangement.spacedBy(if (compactHeader) 6.dp else 10.dp)) {
+    Column(verticalArrangement = Arrangement.spacedBy(if (compactHeader) 2.dp else 10.dp)) {
         if (compactHeader) {
             Column(modifier = Modifier.fillMaxWidth()) {
                 Row(

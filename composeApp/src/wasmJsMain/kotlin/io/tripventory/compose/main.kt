@@ -11,7 +11,11 @@ import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.window.ComposeViewport
 import com.russhwolf.settings.Settings
 import io.tripventory.compose.achievements.LocalOfflineTrophies
+import io.tripventory.compose.resources.Res
+import io.tripventory.compose.resources.atlas_flags
 import io.tripventory.compose.resources.offlineTrophies
+import io.tripventory.compose.explore.LocalPlaceFlagFont
+import org.jetbrains.compose.resources.preloadFont
 import io.tripventory.compose.explore.BrowserExploreSearchEditor
 import io.tripventory.compose.explore.LocalExploreWebSearchEditor
 import io.tripventory.compose.explore.map.OsmBasemapRuntime
@@ -118,6 +122,7 @@ fun main() {
                     ) {
                         CompositionLocalProvider(
                             LocalExploreWebSearchEditor provides BrowserExploreSearchEditor,
+                            LocalPlaceFlagFont provides { preloadFont(Res.font.atlas_flags).value },
                             LocalOfflineTrophies provides offlineTrophies,
                             LocalSyntheticEarthFixture provides earthEvidence,
                         ) {
