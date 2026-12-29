@@ -76,6 +76,9 @@ class AirportKnowledgeCatalogueTest {
         val catalogue = shipped(::classpath, isActiveIata = { it in shippedBindings })
         assertEquals(changiCodes, catalogue.factsOf("SIN").map { it.code }.toSet())
         assertEquals(shippedBindings.keys, catalogue.recordedIataCodes)
+        // Boryspil passenger flights are suspended; historical infrastructure is not a current passenger amenity.
+        assertFalse("KBP" in shippedBindings)
+        assertTrue(catalogue.factsOf("KBP").isEmpty())
     }
 
     @Test

@@ -14,6 +14,7 @@ from urllib.parse import urlparse
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 IDENTITIES_TSV = REPO_ROOT / "backend/src/main/resources/catalogue/airport-knowledge-identities.tsv"
+WITHHELD_IDENTITIES_TSV = REPO_ROOT / "docs/research/airport-knowledge/withheld-identities.tsv"
 DEFAULT_RESEARCH_DIR = REPO_ROOT / "docs/research/airport-knowledge/v1"
 
 REQUIRED_TOP_KEYS = {
@@ -76,6 +77,8 @@ def load_identities(path: Path = IDENTITIES_TSV) -> dict[str, str]:
         if not line.strip():
             continue
         iata, geo_id = line.split("\t")
+        if not IATA_RE.fullmatch(iata) or not UUID_RE.fullmatch(geo_id) or iata in identities or geo_id in identities.values():
+            raise ValueError(f"{path}: invalid or duplicate airport identity: {line}")
         identities[iata] = geo_id
     return identities
 
@@ -112,6 +115,7 @@ def validate_record(
     seen_iatas: set[str],
     as_of: dt.date,
     label: str,
+    withheld_identities: dict[str, str] | None = None,
 ) -> list[str]:
     errors: list[str] = []
     if not isinstance(doc, dict):
@@ -139,7 +143,8 @@ def validate_record(
             f"{label}: airportId {airport_id} does not match canonical identity {identities[iata]} for {iata}"
         )
     elif iata not in identities:
-        errors.append(f"{label}: {iata} is missing from airport-knowledge-identities.tsv")
+        if (withheld_identities or {}).get(iata) != airport_id:
+            errors.append(f"{label}: {iata} is missing from canonical runtime or withheld identities")
 
     if iata in seen_iatas:
         errors.append(f"{label}: duplicate iata {iata} across shards/files")
@@ -155,6 +160,16 @@ def validate_record(
         errors.append(f"{label}: copyEn must be an object")
     if errors:
         return errors
+
+    if iata in (withheld_identities or {}):
+        if iata in identities:
+            errors.append(f"{label}: withheld identity is also bound to runtime")
+        if not doc["coverage"] or any(not isinstance(cov, dict) or cov.get("status") != "BLOCKED" for cov in doc["coverage"]):
+            errors.append(f"{label}: withheld identity requires BLOCKED-only coverage")
+        if any(doc[key] for key in ("places", "services", "journeys", "offers", "claims")) or any(
+            not isinstance(t, dict) or t.get("active") is not False for t in doc["terminals"]
+        ):
+            errors.append(f"{label}: withheld identity cannot contain current passenger facts or active terminals")
 
     all_ids: set[str] = {iata}
     terminal_ids: set[str] = set()
@@ -422,6 +437,10 @@ def main(argv: list[str] | None = None) -> int:
 
     as_of = dt.date.fromisoformat(args.as_of)
     identities = load_identities()
+    withheld = load_identities(WITHHELD_IDENTITIES_TSV)
+    if set(identities) & set(withheld) or set(identities.values()) & set(withheld.values()):
+        print("FAIL: withheld airport identities overlap runtime identities", file=sys.stderr)
+        return 1
     seen_airports: set[str] = set()
     seen_iatas: set[str] = set()
     all_errors: list[str] = []
@@ -435,13 +454,16 @@ def main(argv: list[str] | None = None) -> int:
             all_errors.append(f"{path}: failed to parse JSON: {exc}")
             continue
         expected_iata = path.stem if len(path.stem) == 3 and path.stem.isupper() else None
-        errs = validate_record(doc, expected_iata, identities, seen_airports, seen_iatas, as_of, str(path))
+        errs = validate_record(doc, expected_iata, identities, seen_airports, seen_iatas, as_of, str(path), withheld)
         all_errors.extend(errs)
         if isinstance(doc.get("iata"), str):
             records[doc["iata"]] = doc
 
     for sc_path in sorted(args.dir.rglob("pilot-scenarios.json")):
         all_errors.extend(validate_scenarios(sc_path, records))
+
+    if args.dir.resolve() == DEFAULT_RESEARCH_DIR.resolve() and set(withheld) - set(records):
+        all_errors.append(f"Missing withheld research records: {sorted(set(withheld) - set(records))}")
 
     if all_errors:
         print(f"FAIL: {len(all_errors)} validation error(s):", file=sys.stderr)
