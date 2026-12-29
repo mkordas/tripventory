@@ -230,7 +230,9 @@ class FlightOverviewCopyLayoutJvmTest {
         assertTrue(target.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(layouts) == true,
             "$surface has no rendered text layout")
         val layout = layouts.single()
-        assertTrue(!layout.hasVisualOverflow, "$surface overflows: ${layout.size}, ${layout.lineCount} lines")
+        assertTrue(!layout.hasVisualOverflow, "$surface overflows: ${layout.size}, ${layout.lineCount} lines, " +
+            "width=${layout.didOverflowWidth}, height=${layout.didOverflowHeight}, " +
+            "paragraph=${layout.multiParagraph.width} x ${layout.multiParagraph.height}")
     }
 
     private fun SemanticsNode.subtree(): Sequence<SemanticsNode> = sequence {

@@ -18,6 +18,7 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -84,10 +85,14 @@ internal fun SightScore.display(strings: UiStrings, dimension: SightScoreDimensi
 internal fun SightScoreBadge(score: SightScore, dimension: SightScoreDimension? = null, airport: Boolean = false) {
     val strings = LocalUiStrings.current
     val largeAirportTotal = airport && dimension == null && LocalDensity.current.fontScale >= 1.5f
-    val numberWidth = if (largeAirportTotal) Modifier.widthIn(min = (64 * LocalDensity.current.fontScale).dp) else Modifier
+    val scale = LocalDensity.current.fontScale
+    // Bold numerals may have a fractional descent beyond the nominal line height in Skia.
+    // Keep an explicit font-scaled vertical budget, not a smaller text scale or clipped glyphs.
+    val numberBounds = if (largeAirportTotal) Modifier.widthIn(min = (64 * scale).dp)
+        .heightIn(min = (32 * scale).dp) else Modifier
     Surface(color = MaterialTheme.colorScheme.secondaryContainer, shape = RoundedCornerShape(12.dp)) {
         Text(if (airport && dimension == null) score.airportTotal(strings) else score.display(strings, dimension),
-            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp).then(numberWidth),
+            modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp).then(numberBounds),
             textAlign = TextAlign.Center,
             color = MaterialTheme.colorScheme.onSecondaryContainer,
             style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
