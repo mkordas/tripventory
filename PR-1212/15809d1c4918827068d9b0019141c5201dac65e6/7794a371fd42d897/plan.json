@@ -1,0 +1,20 @@
+{
+  "pr": 1212,
+  "head": "15809d1c4918827068d9b0019141c5201dac65e6",
+  "revision": "15809d1c4918827068d9b0019141c5201dac65e6",
+  "spec": "travel-film-day-wide, travel-film-phone, travel-film-highlight-phone, flight-film-phone",
+  "views": [
+    "travel-film-day-wide",
+    "travel-film-phone",
+    "travel-film-highlight-phone",
+    "flight-film-phone"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "travel-film-phone": "mobile",
+    "travel-film-highlight-phone": "mobile",
+    "travel-film-day-wide": "desktop",
+    "flight-film-phone": "mobile"
+  },
+  "key": "7794a371fd42d897"
+}
