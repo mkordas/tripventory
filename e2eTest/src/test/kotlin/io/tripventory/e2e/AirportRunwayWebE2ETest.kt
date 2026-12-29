@@ -71,7 +71,7 @@ class AirportRunwayWebE2ETest : WebE2ESupport() {
         assertThat(misaligned).isVisible()
         assertThat(misaligned).containsText("42 m")
         assertThat(misaligned).containsText("15 m")
-        assertTrue(externalRequests.isEmpty(), "Synthetic imagery must never contact an external provider")
+        assertTrue(externalRequests.isEmpty(), "Synthetic imagery must never contact an external provider: $externalRequests")
         captureEvidence("airport-runway-misaligned-wide", stable = true)
     }
 
@@ -83,7 +83,7 @@ class AirportRunwayWebE2ETest : WebE2ESupport() {
         layerContainer.scrollComposeInMainList(verticalInset = 88.0)
         assertThat(layerContainer).isVisible()
         assertThat(page.locator("#explore-layer-atlas")).hasAttribute("aria-selected", "true")
-        assertTrue(externalRequests.isEmpty(), "Cold open must make zero external tile requests")
+        assertTrue(externalRequests.isEmpty(), "Cold open must make zero external tile requests: $externalRequests")
 
         // Switch to Hybrid imagery after disclosure consent; camera stays at the same runway framing.
         page.locator("#explore-layer-hybrid").clickComposeInMainList(minimumStableMillis = 350L)
@@ -103,7 +103,7 @@ class AirportRunwayWebE2ETest : WebE2ESupport() {
         end.scrollComposeInMainList(verticalInset = 88.0)
         end.clickComposeInMainList()
         assertThat(page.locator("#airport-runway-direction")).containsText("From 07 towards 25")
-        assertTrue(externalRequests.isEmpty(), "Synthetic imagery must never contact an external provider")
+        assertTrue(externalRequests.isEmpty(), "Synthetic imagery must never contact an external provider: $externalRequests")
     }
 
     private fun chooseAndResetDirection() {

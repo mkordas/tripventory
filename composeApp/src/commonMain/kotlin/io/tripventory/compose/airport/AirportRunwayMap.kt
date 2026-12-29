@@ -19,6 +19,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -48,6 +50,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -250,13 +253,13 @@ internal fun AirportRunwayMap(
                     style = MaterialTheme.typography.titleLarge,
                 )
                 if (drawable.isNotEmpty()) {
-                    RunwayZoomButton("+", strings.text(UiTextWorld.COUNTRY_MAP_ZOOM_IN), "airport-runway-zoom-in") {
+                    RunwayZoomButton(Icons.Filled.Add, strings.text(UiTextWorld.COUNTRY_MAP_ZOOM_IN), "airport-runway-zoom-in") {
                         camera.moveTo(camera.center, (camera.zoom + 1.5).coerceAtMost(MapCameraState.MAX_ZOOM))
                     }
-                    RunwayZoomButton("−", strings.text(UiTextWorld.COUNTRY_MAP_ZOOM_OUT), "airport-runway-zoom-out") {
+                    RunwayZoomButton(TripventoryIcons.Remove, strings.text(UiTextWorld.COUNTRY_MAP_ZOOM_OUT), "airport-runway-zoom-out") {
                         camera.moveTo(camera.center, (camera.zoom - 1.5).coerceAtLeast(camera.minimumZoom))
                     }
-                    RunwayZoomButton("↺", strings.text(UiTextWorld.COUNTRY_MAP_ZOOM_RESET), "airport-runway-zoom-reset") {
+                    RunwayZoomButton(TripventoryIcons.CenterFocusStrong, strings.text(UiTextWorld.COUNTRY_MAP_ZOOM_RESET), "airport-runway-zoom-reset") {
                         fitSnapshot?.let { (c, z) -> camera.moveTo(c, z) }
                     }
                 }
@@ -339,12 +342,12 @@ internal fun AirportRunwayMap(
 }
 
 @Composable
-private fun RunwayZoomButton(symbol: String, label: String, tag: String, onClick: () -> Unit) {
+private fun RunwayZoomButton(icon: ImageVector, label: String, tag: String, onClick: () -> Unit) {
     IconButton(
         onClick = onClick,
         modifier = Modifier.size(48.dp).semantics { contentDescription = label }.testTag(tag),
     ) {
-        Text(symbol, style = MaterialTheme.typography.titleMedium)
+        Icon(icon, contentDescription = null, modifier = Modifier.size(20.dp))
     }
 }
 
