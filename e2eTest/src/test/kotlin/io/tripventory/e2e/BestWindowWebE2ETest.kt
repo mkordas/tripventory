@@ -306,8 +306,10 @@ class BestWindowWebE2ETest : WebE2ESupport() {
             context.setOffline(false)
         }
         page.reload()
-        page.locator("#explore-flight-mode").waitFor()
-        page.locator("#explore-flight-mode").clickCompose()
+        page.locator("#explore-sight-map").waitFor()
+        // Reopen with the same real touch gesture used by the successful offline leg.
+        // On reload, a semantic button can appear before its map controls finish settling.
+        page.locator("#explore-flight-mode").tapComposeInMainList(minimumStableMillis = 350L)
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#flight-window-planned-offer")).hasCount(2)
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#flight-window-planned")).hasCount(0)
         assertTrue(writes.isEmpty(), "Restart must not write visits or call the journey provider")
