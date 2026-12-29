@@ -529,7 +529,7 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
         page.waitForCondition { page.url().endsWith("#/trips") }
         val editor = page.locator("#road-trip-editor")
         editor.waitFor()
-        editor.clickComposeInMainList()
+        editor.clickComposeInMainList(minimumStableMillis = 350L)
         page.locator("#road-trip-city-search").waitFor()
         page.selectDate("road-trip-dates", "2026-07-01", until = "2026-07-04", closesOnEndSelection = true)
         val cities = listOf(

@@ -174,12 +174,13 @@ def main():
                 slug = line.split("\t")[0]
                 parents[slug] = slug
     standalone = (CATALOGUE / "standalone-sights.tsv").read_text(encoding="utf-8").splitlines()
-    standalone_rows = [line.split("\t") for line in standalone[1:] if line.strip()]
+    standalone_rows = [line.split("\t") for line in standalone[1:] if line]
     if standalone[0] != "slug\trank\tcategory\tcountries\tlatitude\tlongitude\televation_m\tillustration_key":
         raise ValueError("Unexpected standalone-sights.tsv header")
     standalone_slugs = set()
     for rank, row in enumerate(standalone_rows, 1):
-        if (len(row) != 8 or not SLUG.fullmatch(row[0]) or row[0] in parents
+        if (len(row) != 8 or any(field != field.strip() for field in row)
+                or not SLUG.fullmatch(row[0]) or row[0] in parents
                 or row[0] in standalone_slugs or re.fullmatch(r"unesco-[0-9]+", row[0])
                 or row[1] != str(rank) or not all(row[4:6])):
             raise ValueError(f"Invalid standalone sight: {row}")

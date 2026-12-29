@@ -49,7 +49,7 @@ object PersonalArchiveValidator {
     private val allowedTimePrecisions = setOf("EXACT_INSTANT", "DATE_ONLY", "MONTH", "YEAR")
     private val allowedCaptureModes = setOf("HISTORICAL_CITIES", "GPS_RECORDING")
     private val allowedTravelModes = setOf(
-        "CAR", "MOTORCYCLE", "CAMPER", "TRAIN", "BUS", "FERRY", "BICYCLE", "WALKING", "HIKING", "OTHER"
+        "CAR", "MOTORCYCLE", "CAMPER", "TRAIN", "BUS", "FERRY", "HELICOPTER", "BICYCLE", "WALKING", "HIKING", "OTHER"
     )
     private val allowedVisitPrecisions = setOf("EXACT_DAY", "DATE_RANGE", "MONTH", "YEAR", "UNKNOWN", "UNDATED")
     private val allowedStayOverrideModes = setOf("COUNT", "TRANSIT")

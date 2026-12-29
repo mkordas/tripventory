@@ -1,0 +1,8 @@
+{
+  "checkpoints": [
+    ["trip-helicopter-wide", "desktop"], ["trip-helicopter-phone", "mobile"],
+    ["chopok-wide", "desktop"], ["chopok-phone", "mobile"]
+  ],
+  "paths": ["e2eTest/src/test/kotlin/io/tripventory/e2e/HelicopterTripWebE2ETest.kt"],
+  "rules": [{"priority": 150, "order": 0, "patterns": ["*helicoptertrip*"]}]
+}
