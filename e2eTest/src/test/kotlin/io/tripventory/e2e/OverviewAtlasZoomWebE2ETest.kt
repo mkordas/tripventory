@@ -129,7 +129,8 @@ class OverviewAtlasZoomWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#first-atlas-header")).isHidden()
         val atlas = page.locator("#country-map-canvas")
         val panel = page.locator("#atlas-country")
-        atlas.scrollComposeIntoView(bottomInset = 20.0, minimumStableMillis = 350L)
+        // At the top of the desktop list the whole map must already fit. Verify its
+        // actual painted pane and target together, without a separate geometry loop.
         val bounds = atlas.requireStablePaintedBounds(browserBottomInset = 20.0, verticalInset = 0.0,
             minimumTargetHeight = 120.0, minimumColors = 24, paintReady = ::hasVisitedGermany)
         assertTrue(bounds.width >= 160.0, "The atlas must be visibly painted before a country hit")
@@ -209,9 +210,10 @@ class OverviewAtlasZoomWebE2ETest : WebE2ESupport() {
         val map = page.locator("#country-map-canvas")
         map.waitFor()
         assertThat(page.getByText("Offline copy not updated. Retry to save a fresh copy.")).hasCount(0)
-        map.scrollComposeIntoView(bottomInset = 20.0, minimumStableMillis = 350L)
+        // At the top of the desktop list the whole map must already fit. Verify its
+        // actual painted pane and target together, without a separate geometry loop.
         val bounds = map.requireStablePaintedBounds(browserBottomInset = 20.0, verticalInset = 0.0,
-            minimumTargetHeight = 120.0, minimumColors = 24)
+            minimumTargetHeight = 120.0, minimumColors = 24, paintReady = ::hasVisitedGermany)
         val viewport = checkNotNull(page.viewportSize())
         val left = maxOf(0.0, bounds.x)
         val top = maxOf(0.0, bounds.y)
