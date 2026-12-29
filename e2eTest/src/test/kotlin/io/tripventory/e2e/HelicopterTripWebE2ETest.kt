@@ -28,7 +28,9 @@ class HelicopterTripWebE2ETest : WebE2ESupport() {
         assertThat(saved).containsText("Helicopter")
         saved.clickComposeInMainList(horizontalFraction = 0.25)
         page.locator("#road-trip-detail-title").waitFor()
-        page.locator("#road-trip-detail-edit").clickComposeInMainList()
+        val edit = page.locator("#road-trip-detail-edit")
+        edit.scrollComposeInMainList(minimumStableMillis = 350L)
+        edit.clickPaintedControl("main-scroll-list")
         assertThat(mode).containsText("Helicopter")
         captureResponsiveEvidence("trip-helicopter-wide", "trip-helicopter-phone", mode, phoneBottomInset = 156.0)
     }
