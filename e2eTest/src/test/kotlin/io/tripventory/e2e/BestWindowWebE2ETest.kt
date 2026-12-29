@@ -56,7 +56,7 @@ class BestWindowWebE2ETest : WebE2ESupport() {
 
     // The small E2E reference seed lacks ZRH and NCE. Supply the Flight preview
     // fixture through the ordinary history and airport reads, keeping the real place catalogue.
-    private fun installAlpineRoute(id: String) {
+    private fun installAlpineRoute(id: String, otherId: String? = null) {
         page.route("**/api/v1/airports/snapshot*") { route ->
             val snapshot = """{"version":"TEST-alps","airports":[
                 {"geoEntityId":"30000000-0000-4000-8000-000000001261","iataCode":"ZRH","icaoCode":"LSZH",
@@ -69,14 +69,29 @@ class BestWindowWebE2ETest : WebE2ESupport() {
             route.fulfill(Route.FulfillOptions().setStatus(200).setContentType("application/json").setBody(snapshot))
         }
         page.route("**/api/v1/flights") { route ->
+            if (route.request().method() != "GET") {
+                route.resume()
+                return@route
+            }
             val response = route.fetch()
+            assertTrue(response.status() == 200, "Expected real flight history, HTTP ${response.status()}")
             val history = JsonParser.parseString(response.text()).asJsonArray
-            val row = history.map { it.asJsonObject }.single { it.get("id").asString == id }
-            val segment = row.getAsJsonObject("flight")
-            segment.addProperty("originIata", "ZRH")
-            segment.addProperty("destinationIata", "NCE")
-            segment.getAsJsonObject("scheduledDeparture").addProperty("timeZoneId", "Europe/Zurich")
-            route.fulfill(Route.FulfillOptions().setResponse(response).setBody(history.toString()))
+            val rows = history.map { it.asJsonObject }
+            val selected = rows.single { it.get("id").asString == id }.getAsJsonObject("flight")
+            selected.addProperty("originIata", "ZRH")
+            selected.addProperty("destinationIata", "NCE")
+            selected.getAsJsonObject("scheduledDeparture").addProperty("timeZoneId", "Europe/Zurich")
+            if (otherId != null) {
+                val other = rows.single { it.get("id").asString == otherId }.getAsJsonObject("flight")
+                assertTrue(selected.get("flightNumber").asString == "LX560" && other.get("flightNumber").asString == "LX562")
+                for (field in listOf("originIata", "destinationIata", "scheduledDeparture", "scheduledArrival")) {
+                    other.add(field, selected.get(field).deepCopy())
+                }
+            }
+            val headers = response.headers().filterKeys {
+                it.lowercase() !in setOf("etag", "last-modified", "content-length", "content-encoding")
+            }
+            route.fulfill(Route.FulfillOptions().setResponse(response).setHeaders(headers).setBody(history.toString()))
         }
     }
 
@@ -163,48 +178,29 @@ class BestWindowWebE2ETest : WebE2ESupport() {
         captureEvidence("flight-best-window-depends-phone")
     }
 
-    /** Ordinary history/catalogue reads, synthetic geometry and explicit browser location fixture. */
+    /** Ordinary history reads, real Alpine geography and explicit browser location fixture. */
     private fun openHandoffMap(overlap: Boolean, offRoute: Boolean): String {
-        installTestRoute()
+        // Use the real Alpine catalogue for evidence.
         page.clock().setFixedTime("2032-06-18T10:00:00Z")
         page.addInitScript("""localStorage.setItem("tripventory.ui.language", "en");""")
         page.addInitScript("""window.handoffGpsRequests = 0; Object.defineProperty(navigator.geolocation, 'getCurrentPosition', {configurable: true,
             value: (success, failure) => queueMicrotask(() => {
               window.handoffGpsRequests++;
-              if ($offRoute) success({timestamp: Date.now(), coords: {latitude: 0.54, longitude: -20,
-                accuracy: 10, speed: 220, heading: 90, altitude: 10000}});
+              if ($offRoute) success({timestamp: Date.now(), coords: {latitude: 45.47, longitude: 8.6205,
+                accuracy: 10, speed: 220, heading: 194, altitude: 10000}});
               else failure({code: 1});
             })});""")
-        val selectedFlight = seedManualFlight("LO3004", "KRK", "CDG", "2032-06-18T13:00", "2032-06-18T15:00", status = "PLANNED")
+        val selectedFlight = seedManualFlight("LX560", "KRK", "CDG", "2032-06-18T13:00", "2032-06-18T15:00", status = "PLANNED")
         val flightId = JsonParser.parseString(selectedFlight).asJsonObject.get("id").asString
         if (overlap) {
             // Manual creation correctly rejects overlapping activities. Seed a second ordinary,
             // non-overlapping plan, then simulate ambiguous imported history in this browser only.
-            // Both real IDs and flight numbers survive; only the second returned schedule is
+            // Both real IDs and flight numbers survive. On the Alpine route the second schedule is
             // replaced with the first complete local/zone/UTC tuple. Never bypass backend overlap.
-            val second = seedManualFlight("LO3005", "KRK", "CDG", "2032-06-19T13:15", "2032-06-19T15:15", status = "PLANNED")
+            val second = seedManualFlight("LX562", "KRK", "CDG", "2032-06-19T13:15", "2032-06-19T15:15", status = "PLANNED")
             val otherId = JsonParser.parseString(second).asJsonObject.get("id").asString
-            page.route("**/api/v1/flights") { route ->
-                if (route.request().method() != "GET") {
-                    route.resume()
-                    return@route
-                }
-                val response = route.fetch()
-                assertTrue(response.status() == 200, "Expected real two-plan history, HTTP ${response.status()}")
-                val history = JsonParser.parseString(response.text()).asJsonArray
-                val rows = history.map { it.asJsonObject }
-                val selected = rows.single { it.get("id").asString == flightId }.getAsJsonObject("flight")
-                val other = rows.single { it.get("id").asString == otherId }.getAsJsonObject("flight")
-                assertTrue(selected.get("flightNumber").asString == "LO3004" && other.get("flightNumber").asString == "LO3005")
-                for (field in listOf("scheduledDeparture", "scheduledArrival")) {
-                    other.add(field, selected.getAsJsonObject(field).deepCopy())
-                }
-                val headers = response.headers().filterKeys {
-                    it.lowercase() !in setOf("etag", "last-modified", "content-length", "content-encoding")
-                }
-                route.fulfill(Route.FulfillOptions().setResponse(response).setHeaders(headers).setBody(history.toString()))
-            }
-        }
+            installAlpineRoute(flightId, otherId)
+        } else installAlpineRoute(flightId)
         // Open the actual pre-flight card while it is still before scheduled departure.
         // Capture the real stable place identity, not a guessed name or generic nearby card.
         // The ordinary Flight Detail page also requests provider times. Keep that
@@ -221,8 +217,8 @@ class BestWindowWebE2ETest : WebE2ESupport() {
             val response = route.fetch()
             val potential = JsonParser.parseString(response.text()).asJsonObject
             val briefing = potential.getAsJsonObject("briefing")
-            briefing.getAsJsonObject("distanceKilometers").addProperty("value", 1111.95)
-            briefing.getAsJsonObject("distanceEarthSharePercent").addProperty("value", 1111.95 / 400.3)
+            briefing.getAsJsonObject("distanceKilometers").addProperty("value", 435.76)
+            briefing.getAsJsonObject("distanceEarthSharePercent").addProperty("value", 435.76 / 400.3)
             route.fulfill(Route.FulfillOptions().setResponse(response).setBody(potential.toString()))
         }
         page.navigate("$webBaseUrl/#/flights/$flightId")
@@ -240,6 +236,8 @@ class BestWindowWebE2ETest : WebE2ESupport() {
         page.locator("#explore-flight-mode").clickCompose()
         val offers = page.locator("#flight-window-planned-offer")
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(offers).hasCount(if (overlap) 2 else 1)
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(offers.first()).containsText("ZRH")
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(offers.first()).containsText("NCE")
         return sightId
     }
 
@@ -263,7 +261,7 @@ class BestWindowWebE2ETest : WebE2ESupport() {
         val writes = auditHandoffTraffic()
         val sightId = openHandoffMap(overlap = true, offRoute = false)
         val offers = page.locator("#flight-window-planned-offer")
-        val selected = offers.filter(com.microsoft.playwright.Locator.FilterOptions().setHasText("LO3004"))
+        val selected = offers.filter(com.microsoft.playwright.Locator.FilterOptions().setHasText("LX560"))
         selected.scrollComposeInMainList(minimumStableMillis = 350L)
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.getByText("Which flight?")).isVisible()
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#flight-window-planned")).hasCount(0)
@@ -374,7 +372,7 @@ class BestWindowWebE2ETest : WebE2ESupport() {
         page.reload()
         page.locator("#flight-history-retry").waitFor()
         assertTrue(denied > 0, "A genuine HTTP 403 must precede the absence of private offers")
-        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.getByText("LO3004")).hasCount(0)
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.getByText("LX560")).hasCount(0)
         page.navigate("$webBaseUrl/#/explore")
         page.locator("#explore-sight-map").waitFor()
         page.locator("#explore-flight-mode").clickCompose()
