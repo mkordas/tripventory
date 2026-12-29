@@ -116,6 +116,9 @@ class CountriesWebE2ETest : WebE2ESupport() {
             assertEquals("2025-12-31", body.get("endsOn").asString)
             page.getByText("Visit saved").waitFor()
             save.waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
+            // Success clears the form before the save coroutine finishes refreshing the shared history.
+            // Wait for the real next-entry admission instead of clicking a still-disabled field.
+            assertThat(page.locator("#visit-place-search")).isEnabled()
         }
         record("Siena", "717", false)
         record("Assisi", "990", true)
