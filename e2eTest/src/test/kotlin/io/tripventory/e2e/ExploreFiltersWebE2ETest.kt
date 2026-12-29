@@ -175,7 +175,7 @@ class ExploreFiltersWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     @Tag("mobile")
-    fun `country deep link waits for late editable collection members`() = withFailureArtifact {
+    fun `country deep link settles after a late shelf before opening editable collection members`() = withFailureArtifact {
         exerciseDelayedCountryAnchor(interrupt = false)
     }
 
@@ -215,35 +215,50 @@ class ExploreFiltersWebE2ETest : WebE2ESupport() {
         page.route("**/api/v1/collections/$collectionId/members*") { route ->
             if (route.request().method() == "GET" && heldPage == null) heldPage = route else route.resume()
         }
+        // Country links now leave personal collections collapsed. The real One Away
+        // shelf can still move the country heading while the link is being resolved.
+        val heldId = seedOneAwayNationalPark()
+        var heldShelf: com.microsoft.playwright.Route? = null
+        page.route("**/api/v1/collections/last-members") { route ->
+            if (route.request().method() == "GET" && heldShelf == null) heldShelf = route else route.resume()
+        }
         page.navigate("$webBaseUrl/#/explore/countries")
-        page.waitForCondition { heldPage != null }
+        page.waitForCondition { heldShelf != null }
         val country = page.locator("#explore-section-countries")
-        country.waitFor(com.microsoft.playwright.Locator.WaitForOptions()
-            .setState(com.microsoft.playwright.options.WaitForSelectorState.ATTACHED))
+        val list = page.locator("#main-scroll-list")
+        val sets = page.locator("#overview-sets")
+        page.waitForCondition {
+            val box = country.boundingBox() ?: return@waitForCondition false
+            val scroll = list.boundingBox() ?: return@waitForCondition false
+            val nav = page.locator("#main-bottom-navigation").boundingBox() ?: return@waitForCondition false
+            box.height > 0 && box.y >= scroll.y && box.y + box.height <= nav.y
+        }
+        assertThat(page.locator("#explore-section-collections")).hasCount(0)
+        assertTrue(heldPage == null, "A country link must not load collapsed collection members")
         if (interrupt) {
-            val marker = page.locator("#explore-world-collections-title")
-            val scroll = requireNotNull(page.locator("#main-scroll-list").boundingBox())
-            val before = requireNotNull(marker.boundingBox()).y
-            // A real wheel movement while the member response is held, not a
-            // programmatic scroll or a synthetic Compose callback.
-            page.mouse().move(scroll.x + scroll.width / 2.0, scroll.y + scroll.height / 2.0)
-            page.mouse().wheel(0.0, 160.0)
-            page.waitForCondition { marker.boundingBox()?.let { kotlin.math.abs(it.y - before) > 10.0 } == true }
+            val marker = requireNotNull(country.boundingBox())
+            val scroll = requireNotNull(list.boundingBox())
+            // Send real wheel input inside the hub and move the heading above
+            // the viewport while its predecessor is still loading.
+            page.mouse().move(marker.x + marker.width / 2.0, marker.y + marker.height / 2.0)
+            page.mouse().wheel(0.0, marker.y - scroll.y + scroll.height * 0.6)
+            page.waitForCondition { country.boundingBox()?.let { it.y + it.height < scroll.y } == true }
         }
-        val response = page.waitForResponse({ it.request() === requireNotNull(heldPage).request() }) {
-            requireNotNull(heldPage).resume()
-        }
-        assertTrue(response.ok(), "Real collection page must be loaded")
-        val pageBody = JsonParser.parseString(response.text()).asJsonObject
-        assertEquals(4, pageBody.getAsJsonArray("items").size())
+        val shelf = requireNotNull(heldShelf)
+        val shelfResponse = page.waitForResponse({ it.request() === shelf.request() }) { shelf.resume() }
+        assertTrue(shelfResponse.ok(), "The real One Away shelf must load")
+        assertTrue(JsonParser.parseString(shelfResponse.text()).asJsonArray.any {
+            it.asJsonObject.get("geoEntityId").asString == heldId
+        }, "The delayed shelf must contain the seeded Yellowstone visit")
+        page.locator("#explore-last-members-show-map").waitFor()
         var previous: Double? = null
         var since = 0L
         page.waitForCondition {
             val box = country.boundingBox() ?: return@waitForCondition false
-            val list = page.locator("#main-scroll-list").boundingBox() ?: return@waitForCondition false
+            val pane = list.boundingBox() ?: return@waitForCondition false
             val nav = page.locator("#main-bottom-navigation").boundingBox() ?: return@waitForCondition false
             val current = box.y
-            val inView = box.height > 0 && current >= maxOf(0.0, list.y) && current + box.height <= nav.y
+            val inView = box.height > 0 && current >= maxOf(0.0, pane.y) && current + box.height <= nav.y
             if (inView == interrupt) {
                 previous = null
                 return@waitForCondition false
@@ -252,6 +267,15 @@ class ExploreFiltersWebE2ETest : WebE2ESupport() {
             previous = current
             System.nanoTime() - since >= 700_000_000L
         }
+
+        // The user can still expand the separate disclosure and load all four members.
+        sets.clickComposeInMainList(minimumStableMillis = 350L)
+        page.waitForCondition { heldPage != null }
+        val memberPage = requireNotNull(heldPage)
+        val response = page.waitForResponse({ it.request() === memberPage.request() }) { memberPage.resume() }
+        assertTrue(response.ok(), "Real collection page must be loaded")
+        val pageBody = JsonParser.parseString(response.text()).asJsonObject
+        assertEquals(4, pageBody.getAsJsonArray("items").size())
     }
 
     /** Use the published collection and normal visit API, never a fabricated shelf or catalogue. */
