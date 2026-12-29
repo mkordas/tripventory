@@ -72,6 +72,15 @@ class HistoricalFlightsWebE2ETest : WebE2ESupport() {
     @Tag("mobile")
     fun `an unread historical shelf can retry without losing the saved flight`() = withFailureArtifact {
         seedManualFlight("TV347", "KRK", "X0Z", "1998-07-04T08:00", "1998-07-04T09:40")
+        // Margin notes load above the explorer and can push it out of composition; scrolling back would refetch
+        // the shelf on its own. Keep them empty so only the explicit retry can issue the second request.
+        page.route("**/api/v1/achievements/marginalia") { route ->
+            route.fulfill(Route.FulfillOptions().setStatus(200).setContentType("application/json").setBody(
+                """{"availability":"EMPTY","asOf":"2000-01-01","coverage":{"eligibleFlights":0,"resolvedFlights":0,""" +
+                    """"timedFlights":0,"airports":0,"airportsWithCountry":0,"airportsWithIsland":0,""" +
+                    """"airportsWithCityAndContinent":0},"facts":[]}"""
+            ))
+        }
         var requests = 0
         page.route("**/api/v1/airports/lost-to-time") { route ->
             if (++requests == 1) {

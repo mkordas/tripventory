@@ -96,6 +96,22 @@ class LandingClassifierTest {
     }
 
     @Test
+    fun missing_onward_origin_preserves_overrides_and_later_classification() {
+        val arrival = timed("one", "X", "Y", 0, 10 * min)
+        val onward = timed("two", "X", "Z", 30 * min, 50 * min)
+        val candidates = mutableListOf(onward, arrival)
+        val classifier = LandingClassifier(candidates, 360)
+        candidates.clear()
+        assertEquals(LandingDecision(LandingClass.STAY), classifier.decide(arrival))
+        assertEquals(LandingDecision(LandingClass.STAY), classifier.decide(dateOnly("date", "X", "Y")))
+        assertEquals(LandingDecision(LandingClass.TRANSIT),
+            classifier.decide(arrival.copy(landingOverride = LandingOverride.TRANSIT)))
+        // The queried arrival need not be in the candidate list.
+        assertEquals(LandingDecision(LandingClass.TRANSIT, 20 * min),
+            classifier.decide(timed("external", "W", "X", 0, 10 * min)))
+    }
+
+    @Test
     fun onward_scan_preserves_same_day_order_and_measured_stay() {
         val arrival = timed("own", "X", "Y", 0, 60 * min)
         val before = timed("before", "Y", "Z", 30 * min, 45 * min)

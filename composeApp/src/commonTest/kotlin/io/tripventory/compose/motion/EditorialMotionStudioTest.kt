@@ -6,6 +6,7 @@ import io.tripventory.compose.UiLanguages
 import io.tripventory.compose.UiStrings
 import io.tripventory.compose.UiTextMotion
 import io.tripventory.compose.motion.editorial.EditorialFixturePreset
+import io.tripventory.compose.motion.editorial.EditorialMotionImport
 import io.tripventory.compose.motion.editorial.EditorialMotionScriptBuilder
 import io.tripventory.compose.motion.editorial.EditorialMotionStudioController
 import io.tripventory.compose.motion.editorial.EditorialMotionSubjectPolicy
@@ -274,6 +275,43 @@ class EditorialMotionStudioTest {
     }
 
     @Test
+    fun `import dry-run accepts v2 and v1 scripts and rejects oversized private or coded input`() = runTest {
+        val controller = EditorialMotionStudioController(FakeEditorialTravelApi(true), "en", en)
+        controller.selectPreset(EditorialFixturePreset.BENELUX)
+        assertTrue(controller.loadFacts())
+        val v2 = controller.scriptJson
+        assertTrue(controller.importMotionScript("```json\n$v2\n```"))
+        assertTrue(controller.customScriptMode)
+        assertFalse(controller.importedLegacy)
+        assertEquals("benelux", controller.topicRef)
+        assertEquals(MotionFormat.STORY_9_16, controller.format)
+        assertTrue(controller.dryRunScript())
+        val v1 = """
+            {"schemaVersion":1,"purpose":"EDITORIAL_PUBLIC","format":"STORY_9_16","locale":"en",
+            "theme":"TRIPVENTORY","fps":30,"seed":1,"context":{"kind":"EDITORIAL_TOPIC","ref":"benelux"},
+            "privacy":{"preset":"AGGREGATE","showNames":false,"showDates":false,"showIdentifiers":false},
+            "scenes":[{"type":"HOOK","id":"a","frames":300,"headlineKey":"motion.a.b"},
+            {"type":"END_CARD","id":"b","frames":300,"headlineKey":"motion.a.c"}]}
+        """.trimIndent()
+        assertTrue(controller.importMotionScript(v1))
+        assertTrue(controller.importedLegacy)
+        assertTrue(controller.dryRunScript())
+        assertFalse(controller.importMotionScript("x".repeat(EditorialMotionImport.MAX_BYTES + 1)))
+        assertFalse(controller.importMotionScript("""{"schemaVersion":2,"purpose":"PERSONAL"}"""))
+        assertFalse(controller.importMotionScript("<script>alert(1)</script>"))
+        assertFalse(controller.importMotionScript("{}", tooLarge = true))
+        val personal = v1.replace("\"ref\":\"benelux\"", "\"ref\":\"user:private-trip\"")
+        assertFalse(controller.importMotionScript(personal))
+        val previous = controller.scriptJson
+        assertFalse(controller.importMotionScript(" ".repeat(EditorialMotionImport.MAX_BYTES) + v2))
+        val padded = "\u2003".repeat(EditorialMotionImport.MAX_BYTES / 3 + 1) + v2
+        assertTrue(padded.length < EditorialMotionImport.MAX_BYTES)
+        assertFalse(controller.importMotionScript(padded))
+        assertEquals(previous, controller.scriptJson)
+        assertTrue(controller.importedLegacy)
+    }
+
+    @Test
     fun `ordered approved scenes survive reopening and undo stages a separate unapproved revision`() = runTest {
         val api = FakeEditorialTravelApi(true)
         val editor = EditorialMotionStudioController(api, "en", en)
@@ -454,7 +492,17 @@ class EditorialMotionStudioTest {
             UiTextMotion.EDITORIAL_CONFLICT,
             UiTextMotion.EDITORIAL_PLAIN,
             UiTextMotion.EDITORIAL_FIX,
-
+            UiTextMotion.EDITORIAL_DOWNLOAD_PACK,
+            UiTextMotion.EDITORIAL_IMPORT_FILE,
+            UiTextMotion.EDITORIAL_PASTE_SCRIPT,
+            UiTextMotion.EDITORIAL_DRY_RUN,
+            UiTextMotion.EDITORIAL_DOWNLOAD_SCRIPT,
+            UiTextMotion.EDITORIAL_IMPORT_OK,
+            UiTextMotion.EDITORIAL_IMPORT_FAILED,
+            UiTextMotion.EDITORIAL_IMPORT_TOO_LARGE,
+            UiTextMotion.EDITORIAL_IMPORT_V1,
+            UiTextMotion.EDITORIAL_PACK_FAILED,
+            UiTextMotion.EDITORIAL_DOWNLOAD_FAILED,
         )
         UiLanguages.supported.forEach { lang ->
             val strings = UiStrings(lang)

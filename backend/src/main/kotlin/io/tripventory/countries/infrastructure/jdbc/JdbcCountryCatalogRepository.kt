@@ -12,8 +12,6 @@ import io.tripventory.countries.application.CountryCountingOptions
 import io.tripventory.countries.application.CountryFlightOverview
 import io.tripventory.countries.application.CountryItem
 import io.tripventory.countries.application.CountryPopulation
-import io.tripventory.countries.application.FirstTimeCountryWinner
-import io.tripventory.countries.application.FirstTimeCountry
 import io.tripventory.countries.application.FlightLanding
 import io.tripventory.countries.application.OverviewCountryCatalog
 import io.tripventory.countries.application.TerritorySovereigns
@@ -89,13 +87,16 @@ class JdbcCountryCatalogRepository(private val jdbc: JdbcTemplate) : CountryCata
     override fun findFlightOverview(userId: UUID, thresholdMinutes: Int, includeMeasuredStays: Boolean): CountryFlightOverview =
         flightLandings.find(userId, thresholdMinutes, includeIata = true, includeOverview = true, includeMeasuredStays = includeMeasuredStays)
 
+    override fun findAnalyticsFlightOverview(userId: UUID, thresholdMinutes: Int): CountryFlightOverview =
+        flightLandings.find(userId, thresholdMinutes, includeIata = false, includeOverview = true, includeMeasuredStays = false)
+
     override fun findAirportContacts(userId: UUID, thresholdMinutes: Int): List<AirportContactRead> =
         flightLandings.find(userId, thresholdMinutes, includeIata = false, includeContacts = true).contacts
 
-    private fun flightStayArgs(landings: List<FlightLanding>, keepFlightIds: Boolean = false): List<Any> {
+    private fun flightStayArgs(landings: List<FlightLanding>): List<Any> {
         val counted = landings.filter { it.counted }
         // Progress and counts need one visit per landing unit with its latest local date.
-        val projected = if (keepFlightIds) counted else counted.groupingBy { it.constituentId ?: it.countryId }
+        val projected = counted.groupingBy { it.constituentId ?: it.countryId }
             .reduce { _, latest, candidate -> if (candidate.arrivedOn > latest.arrivedOn) candidate else latest }.values
         return listOf(
             projected.map { it.constituentId ?: it.countryId }.toTypedArray(),
@@ -401,92 +402,17 @@ class JdbcCountryCatalogRepository(private val jdbc: JdbcTemplate) : CountryCata
         ids.toTypedArray()
     )
 
-    override fun findFirstTimeWinners(
-        userId: UUID, includedCodes: List<String>, options: CountryCountingOptions, language: LanguagePreferences
-    ): List<FirstTimeCountryWinner> {
-        val placeholders = includedCodes.joinToString(",") { "?" }
-        val args = buildList<Any> {
-            add(userId); add(userId)
-            addAll(flightStayArgs(findFlightLandings(userId, options.transitThresholdMinutes, includeIata = false), keepFlightIds = true))
-            add(options.countIntegralOverseasInSovereign)
-            add(language.exactTag); add(language.baseTag); add(language.exactTag); add(language.baseTag)
-            addAll(includedCodes)
-            addAll(includedCodes)
-            add(options.countWesternSaharaCityVisits)
-        }
-        return jdbc.query(
-            """WITH RECURSIVE raw_user_visit_locations AS (
-                       SELECT visit.geo_entity_id, visit.ends_on AS visited_on,
-                              visited_entity.entity_type AS origin_entity_type,
-                              0 AS source_rank, NULL::uuid AS source_id, NULL::timestamptz AS source_created_at
-                         FROM visit_episode visit
-                         JOIN activity visit_activity
-                           ON visit_activity.id = visit.activity_id AND visit_activity.user_id = visit.user_id
-                          AND visit_activity.deleted_at IS NULL AND visit_activity.status <> 'SOFT_DELETED'
-                         JOIN geo_entity visited_entity ON visited_entity.id = visit.geo_entity_id
-                        WHERE visit.user_id = ?
-                          AND visited_entity.entity_type IN ('TERRITORIAL_UNIT','CITY','ATTRACTION')
-                       UNION ALL
-                       SELECT ${tripStopCountryOrigin("place")} AS geo_entity_id,
-                              COALESCE(stop.departure_on, stop.arrival_on, trip.ends_on, trip.starts_on) AS visited_on,
-                              place.entity_type::varchar AS origin_entity_type,
-                              2 AS source_rank, trip.id AS source_id, trip.created_at AS source_created_at
-                         FROM road_trip_city_stop stop
-                         JOIN geo_entity place ON place.id = stop.city_geo_entity_id AND place.entity_type IN ('CITY', 'ATTRACTION')
-                         JOIN road_trip_entry trip
-                           ON trip.id = stop.road_trip_id AND trip.user_id = stop.user_id
-                         JOIN activity trip_activity
-                           ON trip_activity.id = trip.activity_id AND trip_activity.user_id = trip.user_id
-                          AND trip_activity.deleted_at IS NULL AND trip_activity.status <> 'SOFT_DELETED'
-                        WHERE stop.user_id = ?
-                          AND trip.capture_mode = 'HISTORICAL_CITIES'
-                          AND trip.status = 'COMPLETED'
-                          AND NOT stop.is_transit
-                       UNION ALL
-                       SELECT flight_stay.geo_entity_id, flight_stay.visited_on, flight_stay.origin_entity_type,
-                              1 AS source_rank, flight_stay.flight_id AS source_id, NULL::timestamptz AS source_created_at
-                         FROM ($FLIGHT_STAY_SQL) flight_stay
-                   ),
-                   user_visit_locations AS (
-                       SELECT geo_entity_id, visited_on, origin_entity_type, source_rank, source_id, source_created_at
-                         FROM raw_user_visit_locations
-                       UNION
-                       SELECT relation.parent_geo_entity_id, visited.visited_on, visited.origin_entity_type,
-                              visited.source_rank, visited.source_id, visited.source_created_at
-                         FROM user_visit_locations visited
-                         $VISITED_PARENT_LOOKUP
-                   )
-                 SELECT DISTINCT ON (e.id) e.id, unit.iso_3166_1_alpha2,
-                        COALESCE((SELECT n.name FROM geo_entity_name n
-                                   WHERE n.geo_entity_id = e.id AND lower(n.language_tag) IN (?, ?, 'en')
-                                   ORDER BY CASE lower(n.language_tag) WHEN ? THEN 0 WHEN ? THEN 1 ELSE 2 END,
-                                            n.is_preferred_name DESC, n.name_type, n.name LIMIT 1), e.canonical_name) AS display_name,
-                        CASE WHEN visit.source_rank = 2 THEN visit.source_id END AS trip_id,
-                        CASE WHEN visit.source_rank = 1 THEN visit.source_id END AS flight_id
-                   FROM geo_entity e
-                   JOIN territorial_unit_detail unit ON unit.geo_entity_id = e.id
-                   JOIN user_visit_locations visit ON visit.geo_entity_id = e.id
-                  WHERE e.entity_type = 'TERRITORIAL_UNIT'
-                    AND e.lifecycle_status IN ('ACTIVE','HISTORICAL','CLOSED')
-                    AND EXISTS(SELECT 1 FROM geo_entity_country_category m
-                                WHERE m.geo_entity_id = e.id AND m.category_code IN ($placeholders))
-                    AND NOT EXISTS(
-                        SELECT 1 FROM country_category_replacement replaced
-                         WHERE replaced.geo_entity_id = e.id AND replaced.category_code IN ($placeholders)
-                    )
-                    AND (unit.iso_3166_1_alpha2 IS DISTINCT FROM 'EH' OR ? = TRUE OR visit.origin_entity_type <> 'CITY')
-                  ORDER BY e.id, (visit.source_rank = 0 AND visit.visited_on IS NULL) DESC, visit.visited_on ASC NULLS LAST, visit.source_rank ASC,
-                           visit.source_created_at ASC NULLS LAST, visit.source_id ASC NULLS LAST""".trimIndent(),
-            { rs, _ ->
-                FirstTimeCountryWinner(
-                    FirstTimeCountry(rs.getString("iso_3166_1_alpha2")?.trim()?.uppercase()?.takeIf(String::isNotBlank), rs.getString("display_name")),
-                    rs.getObject("trip_id", UUID::class.java),
-                    rs.getObject("flight_id", UUID::class.java)
-                )
-            },
-            *args.toTypedArray()
-        )
-    }
+    override fun findTripIdsByStopId(userId: UUID): Map<String, UUID> = jdbc.query(
+        """SELECT s.id, s.road_trip_id
+             FROM road_trip_city_stop s
+             JOIN road_trip_entry trip ON trip.id = s.road_trip_id AND trip.user_id = s.user_id
+             JOIN activity trip_activity
+               ON trip_activity.id = trip.activity_id AND trip_activity.user_id = trip.user_id
+              AND trip_activity.deleted_at IS NULL AND trip_activity.status <> 'SOFT_DELETED'
+            WHERE s.user_id = ? AND NOT s.is_transit AND trip.status = 'COMPLETED'""".trimIndent(),
+        { rs, _ -> rs.getString("id") to rs.getObject("road_trip_id", UUID::class.java) },
+        userId,
+    ).toMap()
 
     override fun findCategoryCodes(): Set<String> =
         jdbc.query("SELECT category_code FROM country_category") { rs, _ -> rs.getString(1) }.toSet()

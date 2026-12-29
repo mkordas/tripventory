@@ -44,6 +44,7 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
         artwork.scrollComposeInMainList()
         edit.scrollComposeInMainList()
         var offlineSnapshotRequests = 0
+        var offlineFlightHistoryRequests = 0
         var auditingOffline = true
         var auditingReconnect = false
         val expectedHistoryReads = setOf("/api/v1/flights", "/api/v1/flights/date-only")
@@ -57,10 +58,14 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
             }
         }
         page.onRequest { request ->
-            if (auditingReconnect && request.method() == "GET" &&
-                java.net.URI.create(request.url()).path in expectedHistoryReads) reconnectRequests += request
-            if (auditingOffline && request.method() == "GET" &&
-                request.url().substringBefore('?').endsWith("/api/v1/places/snapshot")) offlineSnapshotRequests++
+            if (request.method() == "GET") {
+                val path = java.net.URI.create(request.url()).path
+                if (auditingReconnect && path in expectedHistoryReads) reconnectRequests += request
+                if (auditingOffline) {
+                    if (path == "/api/v1/places/snapshot") offlineSnapshotRequests++
+                    if (path in expectedHistoryReads) offlineFlightHistoryRequests++
+                }
+            }
         }
         context.setOffline(true)
         try {
@@ -80,9 +85,9 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
             assertEquals(403, response.status())
             assertThat(edit).hasCount(0)
             assertThat(page.locator("[id^='entity-visit-delete-']")).hasCount(0)
-            // Reconnect deliberately starts an account-owned, sequential two-lane history refresh.
-            // Finish those actual requests before the second deliberate network cut.
-            page.waitForCondition { reconnectHistory == expectedHistoryReads }
+            // Both current reconnect GETs must have completed successfully, not
+            // just received headers or a previous request's cached response.
+            page.waitForCondition { reconnectHistory == expectedHistoryReads && reconnectRequests.isEmpty() }
             auditingReconnect = false
             auditingOffline = true
             context.setOffline(true)
@@ -95,6 +100,7 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
             assertThat(edit).hasCount(0)
             assertThat(page.locator("[id^='entity-visit-delete-']")).hasCount(0)
             assertEquals(0, offlineSnapshotRequests, "Known offline Explore must not request the place snapshot")
+            assertEquals(0, offlineFlightHistoryRequests, "Known offline Explore must not request flight history")
             auditingOffline = false
             page.unroute("**/api/v1/entities/$placeId")
             val restored = page.waitForResponse(

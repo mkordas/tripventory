@@ -13,6 +13,9 @@ interface CountryCatalogRepository {
     fun findFlightLanding(userId: UUID, flightId: UUID, thresholdMinutes: Int): FlightLanding? =
         findFlightLandings(userId, thresholdMinutes).firstOrNull { it.flightId == flightId }
     fun findFlightOverview(userId: UUID, thresholdMinutes: Int, includeMeasuredStays: Boolean = true): CountryFlightOverview
+    /** Exact same flight and landing facts; analytics consumes neither date-specific labels nor measured stay ends. */
+    fun findAnalyticsFlightOverview(userId: UUID, thresholdMinutes: Int): CountryFlightOverview =
+        findFlightOverview(userId, thresholdMinutes, includeMeasuredStays = false)
     /** Eligible endpoint contacts of landed flights (`TV-340`); one read, no history scan beyond the user's flights. */
     fun findAirportContacts(userId: UUID, thresholdMinutes: Int): List<AirportContactRead>
     /** Constituent and sovereign country entity IDs of one airport (`O(1)` indexed lookup). */
@@ -38,9 +41,8 @@ interface CountryCatalogRepository {
         includeStoredVisits = false, readLifetimeLastVisit = false,
     ).countries.map { AnalyticsCountryMetadata(it.geoEntityId, it.isoAlpha3) }
 
-    fun findFirstTimeWinners(
-        userId: UUID, includedCodes: List<String>, options: CountryCountingOptions, language: LanguagePreferences
-    ): List<FirstTimeCountryWinner>
+    /** Completed non-transit stop IDs to their road-trip IDs, for first-recorded-visit stars (`TV-1139`). */
+    fun findTripIdsByStopId(userId: UUID): Map<String, UUID>
     fun findCategoryCodes(): Set<String>
     fun upsertCountingOptions(userId: UUID, options: CountryCountingOptions)
     fun upsertCategoryPreferences(userId: UUID, includedByCode: Map<String, Boolean>)
@@ -61,12 +63,6 @@ data class CountryCategoryDefinition(
     val descriptionKey: String,
     val defaultIncluded: Boolean
 )
-
-/**
- * The earliest source that reached a country. [tripId] is set only when that source is a road trip; [flightId] only when it is a
- * flight stay landing (take-offs never count a country).
- */
-data class FirstTimeCountryWinner(val country: FirstTimeCountry, val tripId: UUID?, val flightId: UUID? = null)
 
 data class CountryFlightOverview(
     val landings: List<FlightLanding>,
