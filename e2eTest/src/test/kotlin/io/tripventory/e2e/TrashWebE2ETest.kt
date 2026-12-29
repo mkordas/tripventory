@@ -49,7 +49,7 @@ class TrashWebE2ETest : WebE2ESupport() {
             if (viaSettings) {
                 // In the real entry path a pointer interaction activates the Compose keyboard surface.
                 page.navigate("$webBaseUrl/#/overview")
-                dismissFirstAtlasIfShown()
+                dismissFirstAtlasForEmptyAccount()
                 assertThat(page.locator("#overview-stats")).isVisible()
                 val inset = if (requireNotNull(page.viewportSize()).width >= 840) 0.0 else bottomNavigationInset()
                 page.locator("#navigation-options").clickCompose(
