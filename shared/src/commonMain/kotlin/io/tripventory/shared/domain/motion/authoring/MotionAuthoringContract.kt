@@ -85,6 +85,7 @@ object MotionAuthoringLimits {
         "set:",
         "airport:",
         "entity:",
+        "route:",
     )
 }
 
@@ -92,6 +93,7 @@ object MotionAuthoringLimits {
 object MotionAuthoringTextPolicy {
     private val AIRPORT_SUBJECT = Regex("[A-Z0-9-]{1,16}")
     private val SET_SUBJECT = Regex("[A-Za-z0-9_-]{1,60}")
+    private val ROUTE_SUBJECT = Regex("[A-Za-z0-9_-]{1,60}")
     private val ENTITY_SUBJECT = Regex("[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}")
 
     fun isBidiControl(c: Char): Boolean =
@@ -172,6 +174,7 @@ object MotionAuthoringTextPolicy {
         return when {
             subject.startsWith("airport:") -> AIRPORT_SUBJECT.matches(subject.substringAfter(':'))
             subject.startsWith("set:") -> SET_SUBJECT.matches(subject.substringAfter(':'))
+            subject.startsWith("route:") -> ROUTE_SUBJECT.matches(subject.substringAfter(':'))
             subject.startsWith("entity:") -> ENTITY_SUBJECT.matches(subject.substringAfter(':'))
             else -> false
         }
