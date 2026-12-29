@@ -26,6 +26,7 @@ class AbuseLimitFilter(
         return when {
             path == LIVE_PATH && (method == "GET" || method == "HEAD") -> false
             path.startsWith("/api/v1/public/snapshots/") && (method == "GET" || method == "HEAD") -> false
+            path == io.tripventory.identity.demo.DemoSessions.BASE && method == "POST" -> false
             path == "/api/v1/auth/sessions/google" && method == "POST" -> false
             path == "/api/v1/auth/sessions/refresh" && method == "POST" -> false
             path == "/api/v1/auth/sessions/logout" && method == "POST" -> false
@@ -64,6 +65,17 @@ class AbuseLimitFilter(
             writeTooManyRequests(response, request, retryAfter)
             return
         }
+        // A distributed attempt stream must not bypass the deployment-wide demo-code budget.
+        // Never derive this bucket from the supplied code or store any credential material.
+        if (request.servletPath == io.tripventory.identity.demo.DemoSessions.BASE) {
+            val demoKey = TokenBucketIpLimiter.hashClientIdentity(
+                AbuseLimitScope.DEMO_CODE.storageKey, "demo-code", properties.hashKey,
+            )
+            limiter.tryConsume(AbuseLimitScope.DEMO_CODE, demoKey, properties.authSessions)?.let {
+                writeTooManyRequests(response, request, it)
+                return
+            }
+        }
         if (live) {
             // Reject the wrong authentication channel even without a JWT decoder.
             if (request.getHeaders("Authorization").asSequence().any {
@@ -95,6 +107,7 @@ class AbuseLimitFilter(
 
     private fun resolveScopeAndLimits(path: String): Pair<AbuseLimitScope, AbuseLimitProperties.IpBucketLimits> =
         when {
+            path == io.tripventory.identity.demo.DemoSessions.BASE -> AbuseLimitScope.DEMO_IP to properties.authSessions
             path == LIVE_PATH -> AbuseLimitScope.LIVE_IP to properties.publicSnapshots
             path.startsWith("/api/v1/public/snapshots/") -> AbuseLimitScope.PUBLIC_SNAPSHOTS to properties.publicSnapshots
             path == "/mcp" || path == "/oauth2/register" || path == "/oauth2/token" ->

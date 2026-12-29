@@ -1,6 +1,8 @@
 package io.tripventory.visits.api
 
 import io.tripventory.identity.CurrentUserProvider
+import io.tripventory.identity.demo.isDemoAuthentication
+import org.springframework.web.server.ResponseStatusException
 import io.tripventory.sync.application.SyncMutationCommand
 import io.tripventory.sync.application.SyncMutationService
 import io.tripventory.sync.application.SyncVisitPayload
@@ -52,6 +54,9 @@ class VisitController(
     ): VisitEpisodeResponse {
         val userId = currentUser.requireUserId()
         val source = request.source ?: VisitSource.MANUAL_USER
+        if (isDemoAuthentication() && (source != VisitSource.MANUAL_USER || request.autoVisitReceipt != null)) {
+            throw ResponseStatusException(HttpStatus.FORBIDDEN)
+        }
         val episode = if (clientMutationId != null) {
             require(source == VisitSource.MANUAL_USER && request.autoVisitReceipt == null) {
                 "Client mutation IDs on this endpoint are for manual visits only"
