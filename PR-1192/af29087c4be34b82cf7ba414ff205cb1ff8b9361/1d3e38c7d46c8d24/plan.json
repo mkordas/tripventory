@@ -1,0 +1,20 @@
+{
+  "pr": 1192,
+  "head": "af29087c4be34b82cf7ba414ff205cb1ff8b9361",
+  "revision": "af29087c4be34b82cf7ba414ff205cb1ff8b9361",
+  "spec": "offline-receipt, dark-only-overview-phone, dark-only-overview-wide",
+  "views": [
+    "offline-receipt-wide",
+    "offline-receipt-phone",
+    "dark-only-overview-phone",
+    "dark-only-overview-wide"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "offline-receipt-wide": "desktop",
+    "offline-receipt-phone": "mobile",
+    "dark-only-overview-wide": "desktop",
+    "dark-only-overview-phone": "mobile"
+  },
+  "key": "1d3e38c7d46c8d24"
+}
