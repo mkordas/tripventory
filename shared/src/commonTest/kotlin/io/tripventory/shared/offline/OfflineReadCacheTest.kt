@@ -987,6 +987,46 @@ class OfflineReadCacheTest {
     }
 
     @Test
+    fun `only the precise primary index receipt permits a period write during other catalogue work`() = runTest {
+        var gate = CompletableDeferred<Boolean>()
+        val storage = object : OfflineCacheStorage by InMemoryCacheStorage() {
+            var confirm = false
+            override suspend fun awaitPersistenceFor(keys: Set<String>): Boolean {
+                assertTrue(keys.all { it.startsWith("tripventory.store.cache.A.overview_period_keys.") })
+                assertTrue(keys.any { it.endsWith(".manifest") } && keys.any { it.endsWith(".c0") })
+                return if (confirm) true else gate.await()
+            }
+            override suspend fun awaitPersistence() { error("Unrelated transaction queue must not be awaited") }
+        }
+        val cache = OfflineReadCache(MigratingStorage(storage, InMemoryCacheStorage()), namespace = "A")
+        val key = "overview_stats_v3_all"
+        val payload = TopSightsProgressDto("TOP_1000_SIGHTS", 1, listOf("private"))
+        val codec = TopSightsProgressDto.serializer()
+        val writing = async { cache.saveOverviewPeriod(key, codec, payload) }
+        runCurrent()
+        assertFalse(writing.isCompleted)
+        assertNull(cache.load(key, codec))
+        gate.complete(false)
+        assertEquals(LocalWriteResult.Failed("period-index"), writing.await())
+        assertNull(cache.load(key, codec))
+        gate = CompletableDeferred()
+        val stalled = async { cache.saveOverviewPeriod(key, codec, payload) }
+        advanceTimeBy(1_999)
+        runCurrent()
+        assertFalse(stalled.isCompleted)
+        advanceTimeBy(1)
+        runCurrent()
+        assertTrue(stalled.isCompleted, "A hung index must release the shared lock after two seconds")
+        assertEquals(LocalWriteResult.Failed("period-index"), stalled.await())
+        gate.complete(true)
+        runCurrent()
+        assertNull(cache.load(key, codec), "A late index callback cannot authorize the abandoned payload")
+        storage.confirm = true
+        assertEquals(LocalWriteResult.Stored, cache.saveOverviewPeriod(key, codec, payload))
+        assertEquals(payload, cache.load(key, codec))
+    }
+
+    @Test
     fun `account cleanup fences a suspended overview period save`() = runTest {
         val gate = CompletableDeferred<Unit>()
         val storage = object : OfflineCacheStorage {

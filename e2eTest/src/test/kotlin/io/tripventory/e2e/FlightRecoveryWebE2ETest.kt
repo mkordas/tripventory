@@ -12,6 +12,8 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
+import java.net.http.HttpRequest
+import java.net.http.HttpResponse
 import java.util.regex.Pattern
 
 /** Screenshots and interaction checks for recovery states, not just loaded lists. */
@@ -20,6 +22,19 @@ class FlightRecoveryWebE2ETest : WebE2ESupport() {
     @Tag("smoke")
     fun `Overview replaces catalogue loading with settled empty airport sets`() = withFailureArtifact {
         page.setViewportSize(1440, 1000)
+        // Holding the catalogue can also delay the empty-account chooser. A real
+        // country visit keeps Overview open without contributing any airport.
+        enableManualCountryMarking()
+        val countries = httpClient.send(backendRequest("/api/v1/countries").GET().build(), HttpResponse.BodyHandlers.ofString())
+        assertEquals(200, countries.statusCode())
+        val italy = JsonParser.parseString(countries.body()).asJsonObject.getAsJsonArray("countries")
+            .first { it.asJsonObject.get("isoAlpha2")?.takeIf { code -> code.isJsonPrimitive }?.asString == "IT" }.asJsonObject.get("geoEntityId").asString
+        val visit = httpClient.send(
+            backendRequest("/api/v1/visits").header("Content-Type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString("""{"geoEntityId":"$italy","precision":"UNKNOWN"}""")).build(),
+            HttpResponse.BodyHandlers.ofString()
+        )
+        assertEquals(201, visit.statusCode(), visit.body())
         val snapshotPath = "**/api/v1/airports/snapshot"
         var pending: Route? = null
         page.route(snapshotPath) { route -> pending = route }
@@ -28,7 +43,6 @@ class FlightRecoveryWebE2ETest : WebE2ESupport() {
             val loading = page.getByText("Airport sets appear once the offline catalogue loads.", com.microsoft.playwright.Page.GetByTextOptions().setExact(true))
             val empty = page.getByText("Standout airports from your travels will appear here.", com.microsoft.playwright.Page.GetByTextOptions().setExact(true))
             page.waitForCondition { pending != null }
-            dismissFirstAtlasForEmptyAccount()
             assertThat(loading).isVisible()
             assertThat(empty).hasCount(0)
 

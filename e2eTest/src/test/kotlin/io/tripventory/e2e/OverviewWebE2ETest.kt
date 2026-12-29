@@ -101,17 +101,10 @@ class OverviewWebE2ETest : WebE2ESupport() {
         for (field in listOf("totalFlights", "visitedPlaces", "visitedCountries", "totalRoadTrips", "activeRecordings")) {
             assertEquals(0, body.get(field).asInt, "Ranking fixture must start with zero $field")
         }
-        // A reset account may already be on the ordinary empty Overview.
-        // If a chooser appears, perform the real dismissal before scrolling.
-        dismissFirstAtlasIfShown()
-    }
-
-    // A delayed empty dashboard can replace the temporary stats after the first
-    // stable layout. Never send wheel events to the full-screen chooser.
-    private fun dismissLateRankingChooser(): Boolean {
-        if (page.locator("#first-atlas-entry, #first-atlas-skip").count() == 0) return false
+        // A fresh browser with the verified empty summary must mount its chooser.
+        // Ordinary stats and even the retry button can appear before hydration
+        // completes. Use the actual Compose shadow-root skip, never that placeholder.
         dismissFirstAtlasForEmptyAccount()
-        return true
     }
 
     private fun openRankedAirports(): Locator {
@@ -121,7 +114,6 @@ class OverviewWebE2ETest : WebE2ESupport() {
         val toggle = page.locator("#unvisited-toggle")
         // Scroll the gutter until the lazy list composes the last section.
         page.waitForCondition {
-            if (dismissLateRankingChooser()) return@waitForCondition false
             if (toggle.count() > 0) return@waitForCondition true
             val viewport = list.boundingBox() ?: return@waitForCondition false
             page.mouse().move(viewport.x + 8.0, viewport.y + viewport.height / 2.0)
@@ -163,7 +155,6 @@ class OverviewWebE2ETest : WebE2ESupport() {
         val list = page.locator("#main-scroll-list")
         val retry = page.locator("#unvisited-history-retry")
         page.waitForCondition {
-            if (dismissLateRankingChooser()) return@waitForCondition false
             if (retry.count() > 0) return@waitForCondition true
             val viewport = list.boundingBox() ?: return@waitForCondition false
             page.mouse().move(viewport.x + 8.0, viewport.y + viewport.height / 2.0)
@@ -1193,6 +1184,9 @@ class OverviewWebE2ETest : WebE2ESupport() {
         fun rejectedPuts() = (page.evaluate("window.rejectedOverviewPuts") as Number).toInt()
         fun committedManifests() = (page.evaluate("window.committedOverviewManifests") as Number).toInt()
 
+        // The dashboard mounts before the durable period index. First prove
+        // that the payload reached the actual rejection, then require its message.
+        page.waitForCondition { rejectedPuts() > 0 }
         warning.waitFor()
         assertTrue(rejectedPuts() > 0, "A real Overview storage write must fail")
         page.getByText("Dismiss", exact).clickCompose()
