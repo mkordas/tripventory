@@ -148,9 +148,14 @@ actual suspend fun platformCopyTextConfirmed(text: String): Boolean? =
     browserCopyConfirmed(text).await().toBoolean()
 
 @androidx.compose.runtime.Composable
-actual fun rememberSaveTextFile(): (String, String, String) -> Boolean = { fileName, mimeType, content ->
-    browserDownload(fileName, mimeType, content)
-    true
+actual fun rememberSaveTextFile(): (String, String, String) -> Boolean {
+    val blocked = LocalDemoPrivateActionsBlocked.current
+    return { fileName, mimeType, content ->
+        if (blocked) false else {
+            browserDownload(fileName, mimeType, content)
+            true
+        }
+    }
 }
 
 @androidx.compose.runtime.Composable
@@ -178,8 +183,11 @@ actual fun rememberOpenTextFile(
 
 @OptIn(kotlin.io.encoding.ExperimentalEncodingApi::class)
 @androidx.compose.runtime.Composable
-actual fun rememberSaveBinaryFiles(): (List<io.tripventory.compose.BinaryFile>, String, String) -> Boolean = { files, _, archiveName ->
-    files.isNotEmpty() && browserSaveBytes(archiveName, "application/zip", kotlin.io.encoding.Base64.encode(io.tripventory.compose.ZipArchive.build(files)), false)
+actual fun rememberSaveBinaryFiles(): (List<io.tripventory.compose.BinaryFile>, String, String) -> Boolean {
+    val blocked = LocalDemoPrivateActionsBlocked.current
+    return { files, _, archiveName ->
+        !blocked && files.isNotEmpty() && browserSaveBytes(archiveName, "application/zip", kotlin.io.encoding.Base64.encode(io.tripventory.compose.ZipArchive.build(files)), false)
+    }
 }
 
 actual fun encodePng(image: androidx.compose.ui.graphics.ImageBitmap): ByteArray? =
@@ -187,8 +195,11 @@ actual fun encodePng(image: androidx.compose.ui.graphics.ImageBitmap): ByteArray
 
 @OptIn(kotlin.io.encoding.ExperimentalEncodingApi::class)
 @androidx.compose.runtime.Composable
-actual fun rememberSaveBinaryFile(): (String, String, ByteArray, Boolean) -> Boolean = { fileName, mimeType, bytes, share ->
-    browserSaveBytes(fileName, mimeType, kotlin.io.encoding.Base64.encode(bytes), share)
+actual fun rememberSaveBinaryFile(): (String, String, ByteArray, Boolean) -> Boolean {
+    val blocked = LocalDemoPrivateActionsBlocked.current
+    return { fileName, mimeType, bytes, share ->
+        !blocked && browserSaveBytes(fileName, mimeType, kotlin.io.encoding.Base64.encode(bytes), share)
+    }
 }
 
 /** Opens the point in Google Maps in a new tab. */
