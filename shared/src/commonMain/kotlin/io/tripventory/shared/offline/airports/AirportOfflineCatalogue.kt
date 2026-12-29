@@ -20,8 +20,14 @@ class AirportOfflineCatalogue(
     private val dispatcher: CoroutineDispatcher = Dispatchers.Default
 ) {
     private val lock = Mutex()
-    private var index: AirportSearchIndex? = null
-    private var indexVersion: String? = null
+    private data class IndexedCopy(
+        val index: AirportSearchIndex,
+        val version: String?,
+        val publishedScoresAvailable: Boolean,
+        val currentFormat: Boolean
+    )
+
+    private var cached: IndexedCopy? = null
     private val _revision = MutableStateFlow(0L)
 
     /** Changes only after a new verified snapshot invalidates the index. Active readers can reload their projections. */
@@ -29,13 +35,21 @@ class AirportOfflineCatalogue(
 
     /** Empty when no verified local copy exists yet. */
     suspend fun search(query: String, limit: Int = 8): List<AirportSnapshotEntryDto> =
-        withContext(dispatcher) { index().search(query, limit) }
+        withContext(dispatcher) { indexedCopy().index.search(query, limit) }
 
     /** Every airport of the local copy (empty without one); used by rankings that need the whole catalogue. */
-    suspend fun all(): List<AirportSnapshotEntryDto> = withContext(dispatcher) { index().all() }
+    suspend fun all(): List<AirportSnapshotEntryDto> = catalogueCopy().airports
+
+    /** Score provenance and rows come from the same verified indexed generation, never separate storage reads. */
+    data class CatalogueCopy(val airports: List<AirportSnapshotEntryDto>, val publishedScoresAvailable: Boolean)
+
+    suspend fun catalogueCopy(): CatalogueCopy = withContext(dispatcher) {
+        val copy = indexedCopy()
+        CatalogueCopy(copy.index.all(), copy.publishedScoresAvailable)
+    }
 
     /** True when a verified local copy with at least one airport exists. */
-    suspend fun isAvailable(): Boolean = withContext(dispatcher) { index().size > 0 }
+    suspend fun isAvailable(): Boolean = withContext(dispatcher) { indexedCopy().index.size > 0 }
 
     /** Refreshes from the server; a changed copy invalidates the in-memory index so the next search reloads it. */
     suspend fun refresh(): AirportRefreshResult = withContext(dispatcher) {
@@ -47,10 +61,12 @@ class AirportOfflineCatalogue(
         if (result !is AirportRefreshResult.Failed) withContext(NonCancellable) {
             lock.withLock {
                 if (result is AirportRefreshResult.Updated ||
-                    (result is AirportRefreshResult.Unchanged && index != null && indexVersion != result.version)
+                    (result is AirportRefreshResult.Unchanged && cached?.let {
+                        it.version != result.version || !it.currentFormat ||
+                            it.publishedScoresAvailable != result.publishedScoresAvailable
+                    } == true)
                 ) {
-                    index = null
-                    indexVersion = null
+                    cached = null
                     _revision.value++
                 }
             }
@@ -58,12 +74,13 @@ class AirportOfflineCatalogue(
         result
     }
 
-    private suspend fun index(): AirportSearchIndex = lock.withLock {
-        index ?: store.load().let { snapshot ->
-            AirportSearchIndex(snapshot?.airports.orEmpty()).also {
-                index = it
-                indexVersion = snapshot?.version
-            }
+    private suspend fun indexedCopy(): IndexedCopy = lock.withLock {
+        cached ?: store.loadVerifiedCopy().let { stored ->
+            val snapshot = stored?.snapshot
+            IndexedCopy(
+                AirportSearchIndex(snapshot?.airports.orEmpty()), snapshot?.version,
+                snapshot?.publishedScoresAvailable == true, stored?.currentFormat == true
+            ).also { cached = it }
         }
     }
 }
