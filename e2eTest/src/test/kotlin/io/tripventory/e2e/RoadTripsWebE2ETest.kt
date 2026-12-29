@@ -326,10 +326,10 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
             assertThat(labelled.first()).isVisible()
         }
         assertFranceFirstVisit()
+        val originalWidth = checkNotNull(saved.boundingBox()).width
         captureResponsiveEvidence("first-road-visit-wide", "first-road-visit-phone",
             saved, phoneBottomInset = 88.0)
         val originalViewport = requireNotNull(page.viewportSize())
-        val originalWidth = checkNotNull(saved.boundingBox()).width
         page.setViewportSize(390, 844)
         page.waitForCondition { saved.boundingBox()?.width?.let { it in 1.0..390.0 } == true }
         saved.scrollComposeInMainList(browserBottomInset = 88.0, minimumStableMillis = 350L)
