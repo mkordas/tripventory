@@ -52,6 +52,7 @@ internal data class AppliedBulkWant(val placeId: String, val operationId: String
 internal class ExploreActionSession(
     private val store: ExploreStateStore,
     private val scope: CoroutineScope,
+    private val visitSaveScope: CoroutineScope = scope,
 ) {
     var onBeen: (String) -> Unit = {}
     var afterChange: suspend () -> Unit = {}
@@ -72,10 +73,13 @@ internal class ExploreActionSession(
     val snapshot = store.snapshot
 
     private val sessionEpoch = snapshot.value.accessEpoch()
-    fun launch(block: suspend () -> Unit) {
+    fun launch(block: suspend () -> Unit) = launchIn(scope, block)
+    fun launchVisit(block: suspend () -> Unit) = launchIn(visitSaveScope, block)
+
+    private fun launchIn(owner: CoroutineScope, block: suspend () -> Unit) {
         val epoch = snapshot.value.accessEpoch()
         if (epoch == null || epoch != sessionEpoch) return
-        scope.launch {
+        owner.launch {
             if (snapshot.value.accessEpoch() == epoch) block()
         }
     }

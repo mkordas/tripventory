@@ -285,6 +285,7 @@ internal fun PlaceContent(
             onOpenEntity = { id -> onOpenEntity?.invoke(id) },
             onCheckIn = { id -> (onCheckInPlace ?: onOpenEntity)?.invoke(id) },
             onVisitsChanged = onVisitsChanged,
+            visitSaveScope = visitSaveScope,
             wideRouteContentHeight = wideRouteContentHeight,
             onOpenCandidatePreview = if (canOpenCandidatePreview) ({
                 focusManager.clearFocus(force = true)

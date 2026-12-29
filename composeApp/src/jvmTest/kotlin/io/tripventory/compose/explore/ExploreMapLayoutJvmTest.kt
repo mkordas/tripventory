@@ -416,6 +416,7 @@ class ExploreMapLayoutJvmTest {
                             ) {
                                 Box(Modifier.fillMaxSize().padding(12.dp)) {
                                     ExploreMapScreen(
+                                        visitSaveScope = androidx.compose.runtime.rememberCoroutineScope(),
                                         viewModel = vm,
                                         api = api,
                                         placeCatalogue = catalogue,

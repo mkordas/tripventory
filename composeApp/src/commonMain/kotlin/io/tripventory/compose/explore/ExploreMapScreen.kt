@@ -120,6 +120,7 @@ internal fun ExploreMapScreen(
     refreshOfflineQueue: suspend () -> Unit = {},
     sharedStore: ExploreStateStore? = null,
     onOpenCandidatePreview: (() -> Unit)? = null,
+    visitSaveScope: kotlinx.coroutines.CoroutineScope,
     onVisitsChanged: () -> Unit = {},
     wideRouteContentHeight: Dp? = null,
 ) {
@@ -221,10 +222,8 @@ internal fun ExploreMapScreen(
         viewModel.selectPlace(id)
         onOpenEntity(id)
     }
-    val actionSession = remember(exploreStore, scope, exploreSnapshot.accessEpoch()) { ExploreActionSession(exploreStore, scope) }
-    val refreshVisits: () -> Unit = {
-        visitRevision++
-        onVisitsChanged()
+    val actionSession = remember(exploreStore, scope, visitSaveScope, exploreSnapshot.accessEpoch()) {
+        ExploreActionSession(exploreStore, scope, visitSaveScope)
     }
     actionSession.onBeen = visit@{ id ->
         if (OfflineMode.disconnected.value) { actionSession.quickVisitUnavailableOffline(); return@visit }
@@ -235,10 +234,12 @@ internal fun ExploreMapScreen(
             val current = readCache.privateReadRevocations.value
             keys.all { stamp.currentFor(current, it) && !readCache.privateReadDenied(it) }
         }
-        actionSession.launch {
-            actionSession.quickVisit(id, scopedApi, onReconciled = refreshVisits) {
+        actionSession.launchVisit {
+            actionSession.quickVisit(id, scopedApi, onReconciled = { visitRevision++ }) {
                 if (viewModel.uiState.value.timeMachineActive) QuickVisitResult.CHOICE_REQUIRED
-                else markFirstExploreVisit(requireNotNull(scopedApi), id, onCheckIn) { }
+                else markFirstExploreVisit(requireNotNull(scopedApi), id, { target ->
+                    if (scope.coroutineContext[kotlinx.coroutines.Job]?.isActive == true) onCheckIn(target)
+                }) { onVisitsChanged() }
             }
         }
     }

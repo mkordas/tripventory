@@ -124,6 +124,8 @@ class ExploreQuickVisitAccountTest {
     fun currentQuickVisitUsesFirstVisitPostAndScopedRefreshWithoutSendingPendingWant() = runTest {
         val provider = QuickVisitLoginProvider()
         val requests = mutableListOf<String>()
+        val refreshing = CompletableDeferred<Unit>()
+        val release = CompletableDeferred<Unit>()
         val engine = MockEngine { request ->
             assertEquals("Bearer token-a", request.headers[HttpHeaders.Authorization])
             requests += request.method.value + " " + request.url.encodedPath
@@ -135,7 +137,11 @@ class ExploreQuickVisitAccountTest {
                     assertEquals(CreateVisitRequestDto("place", "UNKNOWN", firstVisitOnly = true), data)
                     respond(visit, HttpStatusCode.Created, jsonHeaders)
                 }
-                "/api/v1/explore/state" -> respond("""{"catalogueEdition":"ed","revision":"after","places":[]}""", headers = jsonHeaders)
+                "/api/v1/explore/state" -> {
+                    refreshing.complete(Unit)
+                    release.await()
+                    respond("""{"catalogueEdition":"ed","revision":"after","places":[]}""", headers = jsonHeaders)
+                }
                 else -> error("Unexpected request")
             }
         }
@@ -151,10 +157,19 @@ class ExploreQuickVisitAccountTest {
                 OfflineReadCache(TestCacheStorage(), "account-a"), outbox, sync)
             store.refresh()
             store.enqueueWant("other", WantAction.SET)
-            val session = ExploreActionSession(store, this)
+            val route = kotlinx.coroutines.Job()
+            val session = ExploreActionSession(store, kotlinx.coroutines.CoroutineScope(coroutineContext + route), this)
+            val reconciled = CompletableDeferred<Unit>()
             var saved = false
-            session.quickVisit("place", api) { markFirstExploreVisit(api, "place", { error("Unexpected choice") }) { saved = true } }
+            session.launchVisit {
+                session.quickVisit("place", api) { markFirstExploreVisit(api, "place", { error("Unexpected choice") }) { saved = true } }
+                reconciled.complete(Unit)
+            }
+            refreshing.await()
+            route.cancel()
             assertTrue(saved)
+            release.complete(Unit)
+            reconciled.await()
             assertFalse(session.failed)
             assertEquals("after", store.snapshot.value.serverRevision)
             assertEquals(0, sends)
