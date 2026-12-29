@@ -6,6 +6,12 @@
       "expectedHead": "dec3875e89201ac1c39ab6f5d2c3e009fbd86007",
       "baseHead": "dec3875e89201ac1c39ab6f5d2c3e009fbd86007",
       "leaseUntil": "2026-12-29T20:57:31.074Z"
+    },
+    "pr:1217": {
+      "owner": "dot-apk-format",
+      "expectedHead": "dd0ae407ded4cf3314b0e681e6232cb24a87dae2",
+      "baseHead": "dec3875e89201ac1c39ab6f5d2c3e009fbd86007",
+      "leaseUntil": "2026-12-29T21:02:23.069Z"
     }
   }
 }
