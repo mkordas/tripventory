@@ -190,12 +190,12 @@ internal fun AirportPassport(
                             identity()
                             // When there is no personal history, practical airport information
                             // belongs under the identity instead of leaving an empty primary column.
-                            if (!hasVisits && !wideRated) AirportPassportKnowledge(knowledgeGroups, onOpenUrl, resetKey = knowledge)
+                            if (!hasVisits) AirportPassportKnowledge(knowledgeGroups, onOpenUrl, resetKey = knowledge)
                         }
                         Column(Modifier.weight(0.4f).testTag("airport-passport-right"), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                             AirportPassportStrip(profile, weather, hasClock)
                             if (!wideRated) AirportPassportScore(scoreData)
-                            if (hasVisits || wideRated) AirportPassportKnowledge(knowledgeGroups, onOpenUrl, resetKey = knowledge)
+                            if (hasVisits) AirportPassportKnowledge(knowledgeGroups, onOpenUrl, resetKey = knowledge)
                             if (!wideRated && profile.flightBoard == null) connections()
                         }
                     }
