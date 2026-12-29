@@ -79,7 +79,14 @@ class PlaceCoordinateCopyWebE2ETest : WebE2ESupport() {
             val value = (it as Number).toDouble()
             BigDecimal.valueOf(kotlin.math.round(value * 1_000_000) / 1_000_000).stripTrailingZeros().toPlainString()
         }
-        page.locator("#entity-coordinate-copy").clickComposeInMainList()
+        // The live-sharing control loads asynchronously above the map on phones.
+        // Wait for this fixture's no-consent state before measuring the copy target.
+        page.locator("#entity-setup-live-sharing").waitFor()
+        page.locator("#sight-map-expand").waitFor()
+        page.locator("#entity-coordinate-copy").clickComposeInMainList(
+            browserBottomInset = if (checkNotNull(page.viewportSize()).width < 600) 96.0 else 0.0,
+            minimumStableMillis = 350L,
+        )
         assertThat(page.locator("#entity-coordinate-copy-result")).hasText("Coordinates copied")
         assertThat(page.locator("#entity-location")).isVisible()
         assertEquals(exact, page.evaluate("() => navigator.clipboard.readText()"), "Copy the exact loaded pin, not a nearby or rounded point")
