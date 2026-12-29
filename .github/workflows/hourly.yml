@@ -22,13 +22,19 @@ jobs:
       (github.event_name != 'workflow_run' ||
        (github.event.workflow_run.event == 'push' &&
         github.event.workflow_run.conclusion == 'success' &&
-        github.event.workflow_run.head_repository.full_name == github.repository &&
-        github.event.workflow_run.head_sha == github.sha))
+        github.event.workflow_run.head_repository.full_name == github.repository))
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:
       run_id: ${{ steps.compare.outputs.run_id }}
+      target_sha: ${{ steps.compare.outputs.target_sha }}
     steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+          sparse-checkout: deploy/test
+      - name: Verify deployment selection contract
+        run: cd deploy/test && python3 -m unittest -v test_revision.py
       - id: compare
         env:
           GH_TOKEN: ${{ github.token }}
@@ -40,33 +46,22 @@ jobs:
             echo "Outside deployment hours (Europe/Warsaw)." >> "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
-          # A successful skipped workflow is not evidence that this SHA was deployed.
+          # Preserve the hourly throttle for catch-up events, but not manual dispatch.
           id=$(gh api "repos/$GITHUB_REPOSITORY/deployments?environment=tripventory-test&per_page=1" --jq '.[0].id // empty')
-          deployed=""
-          if [[ -n "$id" ]]; then
+          if [[ "$GITHUB_EVENT_NAME" == workflow_run && -n "$id" ]]; then
             state=$(gh api "repos/$GITHUB_REPOSITORY/deployments/$id/statuses" --jq '.[0].state // empty')
             if [[ "$state" == success ]]; then
-              deployed=$(gh api "repos/$GITHUB_REPOSITORY/deployments/$id" --jq '.sha')
+              finished=$(gh api "repos/$GITHUB_REPOSITORY/deployments/$id/statuses" --jq '.[0].created_at')
+              if (( $(date +%s) - $(date -d "$finished" +%s) < 3600 )); then
+                echo "Recent successful deployment. Leave the next update to cron." >> "$GITHUB_STEP_SUMMARY"
+                exit 0
+              fi
             fi
           fi
-          # The catch-up path should not turn fast merges into a deploy per push.
-          if [[ "$GITHUB_EVENT_NAME" == workflow_run && -n "$deployed" ]]; then
-            finished=$(gh api "repos/$GITHUB_REPOSITORY/deployments/$id/statuses" --jq '.[0].created_at')
-            if (( $(date +%s) - $(date -d "$finished" +%s) < 3600 )); then
-              echo "Recent successful deployment. Leave the next update to cron." >> "$GITHUB_STEP_SUMMARY"
-              exit 0
-            fi
-          fi
-          if [[ "$deployed" != "$GITHUB_SHA" || "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
-            run=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/runs?branch=main&event=push&head_sha=$GITHUB_SHA&per_page=1" --jq '.workflow_runs[0]')
-            if ! jq -e --arg sha "$GITHUB_SHA" '.head_sha == $sha and .conclusion == "success"' <<< "$run" >/dev/null; then
-              echo "Waiting for passing main CI on $GITHUB_SHA." >> "$GITHUB_STEP_SUMMARY"
-              exit 0
-            fi
-            echo "run_id=$(jq -r .id <<< "$run")" >> "$GITHUB_OUTPUT"
-          else
-            echo "$GITHUB_SHA already deployed." >> "$GITHUB_STEP_SUMMARY"
-          fi
+          # Select the newest deployable green main ancestor, not the current tip.
+          # The live revision endpoint is authoritative; environment records reflect the workflow SHA.
+          python3 deploy/test/revision.py select
+
   deploy:
     needs: check
     if: needs.check.outputs.run_id != ''
@@ -82,6 +77,8 @@ jobs:
       REGION: europe-west3
       URL: ${{ vars.TEST_ORIGIN }}
       CLIENT: ${{ vars.TEST_GOOGLE_CLIENT }}
+      DEPLOY_SHA: ${{ needs.check.outputs.target_sha }}
+      DEPLOY_RUN_ID: ${{ needs.check.outputs.run_id }}
     steps:
       - uses: actions/checkout@v5
         with:
@@ -109,8 +106,9 @@ jobs:
         run: |
           set -euo pipefail
           [[ "$PROJECT" == tripventory-test && "$URL" == https://tripventory-test-424715901681.europe-west3.run.app ]]
+          python3 deploy/test/revision.py validate "$DEPLOY_SHA" "$DEPLOY_RUN_ID"
           host="$REGION-docker.pkg.dev"
-          image="$host/$PROJECT/tripventory-test/app:$GITHUB_SHA"
+          image="$host/$PROJECT/tripventory-test/app:$DEPLOY_SHA"
           gcloud auth configure-docker "$host" --quiet
           docker tag test-app "$image"
           docker push "$image"
@@ -119,11 +117,10 @@ jobs:
             echo "Deployment deferred until the next daytime run."
             exit 1
           fi
-          if [[ "$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)" != "$GITHUB_SHA" ]]; then
-            echo "main changed during build. The next run will deploy the newer revision."
-            exit 1
-          fi
+          # A newer pending main must not cancel an already qualified deployment.
+          # Recheck exact CI, ancestry and monotonic progression immediately before mutation.
+          python3 deploy/test/revision.py validate "$DEPLOY_SHA" "$DEPLOY_RUN_ID"
           gcloud run services update tripventory-test --project="$PROJECT" --region="$REGION" --image="$image" \
             --startup-probe='httpGet.path=/actuator/health,httpGet.port=8080,periodSeconds=10,timeoutSeconds=5,failureThreshold=24' --quiet
           curl -fsS --max-time 60 "$URL/actuator/health" | jq -e '.status == "UP"'
-          test "$(curl -fsS --max-time 30 "$URL/revision.txt")" = "$GITHUB_SHA"
+          test "$(curl -fsS --max-time 30 "$URL/revision.txt")" = "$DEPLOY_SHA"

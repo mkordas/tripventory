@@ -241,8 +241,13 @@ class ExploreFiltersWebE2ETest : WebE2ESupport() {
             // Send real wheel input inside the hub and move the heading above
             // the viewport while its predecessor is still loading.
             page.mouse().move(marker.x + marker.width / 2.0, marker.y + marker.height / 2.0)
-            page.mouse().wheel(0.0, marker.y - scroll.y + scroll.height * 0.6)
-            page.waitForCondition { country.boundingBox()?.let { it.y + it.height < scroll.y } == true }
+            // Leave enough actual clearance for the delayed shelf to insert above the
+            // country section. A small scroll can expose the heading through ordinary
+            // layout growth, even if the user's anchor cancellation worked correctly.
+            page.mouse().wheel(0.0, marker.y - scroll.y + scroll.height * 1.8)
+            page.waitForCondition {
+                country.boundingBox()?.let { it.y + it.height < scroll.y - scroll.height } == true
+            }
         }
         val shelf = requireNotNull(heldShelf)
         val shelfResponse = page.waitForResponse({ it.request() === shelf.request() }) { shelf.resume() }

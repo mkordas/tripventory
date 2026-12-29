@@ -282,7 +282,7 @@ Other airports stay unrated and are shown as "not rated", never as a low score. 
 
 ### Files
 
-- `ratings/manifest.tsv` (`batch`, `place_key`) freezes which batch owns each place. It was generated once by `generate_rating_manifest.py --seeds <TV-902 seed file>` from PR #344's head. Later shortlist additions go into a new delta batch and never reshuffle frozen batches. If PR #344 changes its seed list before merging, TV-1030 to TV-1032 correct their own `reseed-*` rows.
+- `ratings/manifest.tsv` (`batch`, `place_key`) freezes which batch owns each place. It was generated once by `generate_rating_manifest.py --seeds <TV-902 seed file>` from PR #344's head. Later shortlist additions go into a new delta batch and never reshuffle frozen batches. The only key change since the freeze is TV-1270: `candidate:le-morne-brabant` became `candidate:unesco-1259` in place in `attractions-23`, because the owner kept the UNESCO identity. Do not regenerate the file. If PR #344 changes its seed list before merging, TV-1030 to TV-1032 correct their own `reseed-*` rows.
 - A shortlist place that is one of the seeds under another key (`sight:`, `unesco:` or `curated:`) is marked `SEEDED` in its attraction batch, with its `seed:<seed key>` named in the note. Where the reviewed seed catalogue is present, the validator enforces explicit preview ID overrides, canonical curated slugs, exact same candidate keys and exact UNESCO-ID shortlist keys. These are reviewed identity matches, not fuzzy matches; other aliases still need scope review.
 - Each batch writes one file, `ratings/<batch>.tsv`, with this exact header:
   `place_key	subject	rubric	status	wow	uniqueness	significance	atmosphere	experience	total	compared_with	source	note`

@@ -36,6 +36,13 @@ internal fun isSupersededApiRead(method: String, url: String, failure: String?):
     ))
 }
 
+/** Identify interrupted reads during disconnect for diagnostics. They still fail the test. */
+internal fun isDisconnectedSnapshotRead(method: String, url: String, failure: String?, expectedUrl: String?): Boolean =
+    expectedUrl != null && url == expectedUrl && method == "GET" && failure == "net::ERR_INTERNET_DISCONNECTED"
+
+internal fun isDisconnectedSnapshotConsole(url: String, message: String, expectedUrl: String?): Boolean =
+    expectedUrl != null && url == expectedUrl && message == "Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+
 /**
  * Browser E2E for the actual Compose Multiplatform Wasm UI. Android and iOS reuse this same App()
  * composable and shared reducer/API client; this suite verifies the shared UI flow through a real browser.
@@ -122,6 +129,8 @@ abstract class WebE2ESupport {
     protected val serverErrorResponses = mutableListOf<String>()
     private val apiConflicts = ApiConflictDiagnostics()
     protected var allowExpectedConflictConsoleError = false
+    // Only the test that deliberately cuts the connection sets this, and only until offline UI acknowledgement.
+    protected var disconnectSnapshotUrl: String? = null
 
     /** Console fragments a test deliberately provokes (e.g. a blocked third-party host); API failures stay fatal. */
     protected val allowedConsoleErrorFragments = mutableSetOf<String>()
@@ -145,6 +154,7 @@ abstract class WebE2ESupport {
         serverErrorResponses.clear()
         apiConflicts.clear()
         allowExpectedConflictConsoleError = false
+        disconnectSnapshotUrl = null
         allowedConsoleErrorFragments.clear()
         allowedServerErrorFragments.clear()
         expectedNotFoundResourceUrls.clear()
@@ -703,6 +713,25 @@ abstract class WebE2ESupport {
         locator("#visit-place-search").waitFor()
     }
 
+    /** The actual outlined disclosure has a continuous contrasting rim on both long edges. */
+    private fun hasOverviewDisclosureOutline(image: java.awt.image.BufferedImage): Boolean {
+        val width = image.width
+        val height = image.height
+        if (width < 30 || height < 12) return false
+        fun luma(rgb: Int) = ((rgb shr 16 and 255) * 299 + (rgb shr 8 and 255) * 587 + (rgb and 255) * 114) / 1000
+        val columns = (width * 15 / 100 until width * 85 / 100 step maxOf(1, width / 100)).toList()
+        val edgeRows = 0 until maxOf(2, height / 10)
+        fun edge(bottom: Boolean): Boolean {
+            val interior = if (bottom) height * 84 / 100 else height * 16 / 100
+            return edgeRows.any { distance ->
+                val row = if (bottom) height - 1 - distance else distance
+                columns.count { column -> kotlin.math.abs(luma(image.getRGB(column, row)) -
+                    luma(image.getRGB(column, interior))) >= 10 } * 100 >= columns.size * 85
+            }
+        }
+        return edge(false) && edge(true)
+    }
+
     protected fun Page.openOverviewDetails(countries: Boolean = false) {
         locator("#navigation-overview").clickCompose()
         waitForCondition { url().endsWith("#/overview") }
@@ -743,7 +772,7 @@ abstract class WebE2ESupport {
                     if (!framed) return null;
                     function enabled(node) {
                         for (let parent = node; parent; parent = parent.parentElement || parent.getRootNode()?.host) {
-                            if (parent.matches(':disabled,[aria-disabled="true"]')) return false;
+                            if (parent.matches(':disabled,[aria-disabled="true"],[inert],[aria-hidden="true"]')) return false;
                         }
                         return true;
                     }
@@ -807,6 +836,7 @@ abstract class WebE2ESupport {
             var stableSinceNs = 0L
             var nextWheelNs = 0L
             var lastSample = ""
+            var nudgedUnpaintedTrigger = false
             while (System.nanoTime() < deadline) {
                 val snapshot = sample(deadline)
                 if (snapshot == null) {
@@ -819,6 +849,9 @@ abstract class WebE2ESupport {
                 if (System.nanoTime() >= deadline) break
                 check(snapshot.route == "#/overview") { "Overview disclosure left its route" }
                 val nodes = snapshot.nodes
+                if (opened && nodes.singleOrNull { it.id == "main-scroll-list" }?.enabled == false) {
+                    error("Overview disclosure opened an unrelated modal; the main list is inert")
+                }
                 if (!opened && nodes.contentMounted()) return snapshot
                 if (!opened && nodes.count("first-atlas-skip") == 1) {
                     dismissFirstAtlasForEmptyAccount()
@@ -852,9 +885,32 @@ abstract class WebE2ESupport {
                     if (stableFrames >= 3 && System.nanoTime() - stableSinceNs >= 350_000_000L &&
                         System.nanoTime() < deadline
                     ) {
-                        // Admission, route, geometry and enabled state came from the
-                        // same fresh frame. No intervening locator RPC before clicking.
-                        if (!opened) mouse().click(target.x + target.width / 2.0, target.y + target.height / 2.0)
+                        if (!opened) {
+                            // An Overview disclosure is a full-width outlined button. A stale
+                            // semantics rectangle can overlap an airport card instead; a generic
+                            // nonempty pixel crop cannot distinguish that card from this button.
+                            val pixels = paintFrame(deadline, PaintBounds(target.x, target.y, target.width, target.height))
+                            val painted = pixels?.let { javax.imageio.ImageIO.read(it.inputStream()) }
+                            val live = sample(deadline)
+                            val liveTarget = live?.nodes?.bounds(toggleId)
+                            val liveList = live?.nodes?.bounds("main-scroll-list")
+                            if (painted == null || !hasOverviewDisclosureOutline(painted) || live == null ||
+                                live.route != "#/overview" || liveTarget == null || liveList == null ||
+                                !unchanged(target, liveTarget) || !unchanged(viewport, liveList) ||
+                                live.nodes.singleOrNull { it.id == toggleId }?.enabled != true) {
+                                stableTarget = null; stableViewport = null; stableClip = null; stableFrames = 0
+                                // One bounded real scroll below the preceding airport cards allows the
+                                // layout to rebind; never click an unverified rectangle or retry a click.
+                                if (!nudgedUnpaintedTrigger && toggleId == "overview-sets" && painted != null &&
+                                    !hasOverviewDisclosureOutline(painted) && System.nanoTime() < deadline) {
+                                    mouse().move(viewport.x + 12.0, viewport.y + viewport.height / 2.0)
+                                    mouse().wheel(0.0, minOf(180.0, viewport.height / 5.0))
+                                    nudgedUnpaintedTrigger = true
+                                }
+                                continue
+                            }
+                            mouse().click(liveTarget.x + liveTarget.width / 2.0, liveTarget.y + liveTarget.height / 2.0)
+                        }
                         return snapshot
                     }
                     continue
@@ -1061,6 +1117,8 @@ abstract class WebE2ESupport {
                     message.text().startsWith("Failed to load resource: the server responded with a status of 404 ")
                 val expectedForbidden = sourceUrl in expectedForbiddenResourceUrls &&
                     message.text().startsWith("Failed to load resource: the server responded with a status of 403 ")
+                val snapshotDisconnected = isDisconnectedSnapshotConsole(sourceUrl, message.text(), disconnectSnapshotUrl)
+                if (snapshotDisconnected) println("AIRPORT_OFFLINE_SNAPSHOT_CONSOLE phase=disconnecting")
                 if (!expectedNotFound && !expectedForbidden) consoleErrors += message.text()
                 Files.writeString(artifacts.resolve("console-errors.log"), message.text() + "\n", java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.APPEND)
             }
@@ -1073,6 +1131,9 @@ abstract class WebE2ESupport {
             // Closing a context intentionally cancels outstanding requests; other errors and all 5xx still fail.
             if (request.url().contains("/api/") && !supersededRead && !cancelledByClose) {
                 val detail = "${request.method()} ${request.url()}: ${request.failure()}"
+                if (isDisconnectedSnapshotRead(request.method(), request.url(), request.failure(), disconnectSnapshotUrl)) {
+                    println("AIRPORT_OFFLINE_SNAPSHOT_FAILED phase=disconnecting")
+                }
                 failedApiRequests += detail
                 Files.writeString(artifacts.resolve("failed-api-requests.log"), detail + "\n", java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.APPEND)
             }
