@@ -38,36 +38,6 @@ import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
 
-enum class DateOnlyReceiptStatus { None, Pending, Unconfirmed, Failed }
-
-data class DateOnlyReceiptState(val attempt: Long = 0, val status: DateOnlyReceiptStatus = DateOnlyReceiptStatus.None)
-
-/** Monotonic in-memory revocations distinguish a new authorization from stale rendered data. */
-data class PrivateReadRevocations(val accountEpoch: Long = 0, val scopes: Map<String, Long> = emptyMap()) {
-    fun currentFor(other: PrivateReadRevocations, scope: String): Boolean =
-        accountEpoch == other.accountEpoch && scopes[scope] == other.scopes[scope]
-}
-
-interface OfflineCacheStorage {
-    fun getStringOrNull(key: String): String?
-    fun putString(key: String, value: String)
-    fun remove(key: String)
-    /** Wait until previously accepted writes are persisted (IndexedDB queues them asynchronously). */
-    suspend fun awaitPersistence() = Unit
-    /** Optional exact-key receipt; null means the caller must use the existing full persistence barrier. */
-    suspend fun awaitPersistenceFor(keys: Set<String>): Boolean? = null
-}
-
-class SettingsCacheStorage(private val settings: Settings = Settings()) : OfflineCacheStorage {
-    override fun getStringOrNull(key: String): String? = settings.getStringOrNull(key)
-    override fun putString(key: String, value: String) {
-        settings.putString(key, value)
-    }
-    override fun remove(key: String) {
-        settings.remove(key)
-    }
-}
-
 /**
  * Account-partitioned local read cache backed by multiplatform [Settings].
  *
@@ -669,46 +639,20 @@ class OfflineReadCache(
     /** The pre-chunking single-entry key, read once for migration and then deleted. */
     private fun legacyStorageKey(key: String): String = "tripventory.cache.$namespace.$key"
 
-    private data class LegacyCountryMarkers(val chunked: Set<String>?, val single: Set<String>?) {
-        val scopes: Set<String> get() = chunked.orEmpty() + single.orEmpty()
-    }
-
     private fun fallbackMarkerStore(legacy: OfflineCacheStorage) =
         ChunkedLocalStore(legacy, "tripventory.store.cache.$namespace.$KEY_PRIVATE_READ_DENIALS")
-
-    private fun readLegacyCountryMarkers(legacy: OfflineCacheStorage): LegacyCountryMarkers {
-        val raw = fallbackMarkerStore(legacy).read()
-        // A present but corrupt marker is not evidence that the refusal was lifted.
-        check(raw != null || legacy.getStringOrNull("tripventory.store.cache.$namespace.$KEY_PRIVATE_READ_DENIALS.manifest") == null)
-        val single = legacy.getStringOrNull(legacyStorageKey(KEY_PRIVATE_READ_DENIALS))
-        return LegacyCountryMarkers(
-            raw?.let { checkNotNull(decode(denialSerializer, it)) },
-            single?.let { checkNotNull(decode(denialSerializer, it)) },
-        )
-    }
 
     private fun legacySensitiveDenials(): Set<String> {
         val legacy = (storage as? MigratingStorage)?.countryFallbackMarkerStorage() ?: return emptySet()
         val sensitive = FLIGHT_RECOVERY_SCOPES + KEY_COUNTRIES_PROGRESS + KEY_VISIT_TIMELINE + RECORD_RECOVERY_SCOPES
-        return runCatching { readLegacyCountryMarkers(legacy).scopes.filterTo(mutableSetOf()) { it in sensitive || overviewReadScope(it) } }
+        return runCatching { readLegacyCountryMarkers(legacy, namespace, json, denialSerializer).scopes.filterTo(mutableSetOf()) { it in sensitive || overviewReadScope(it) } }
             .getOrDefault(sensitive + OVERVIEW_READ_SCOPE)
     }
 
     /** Under the denial mutex, only after the exact replacement is independently durable. */
     private suspend fun clearLegacyDenial(scope: String): Boolean {
         val legacy = (storage as? MigratingStorage)?.countryFallbackMarkerStorage() ?: return true
-        val old = readLegacyCountryMarkers(legacy)
-        if (scope !in old.scopes && old.single == null) return true
-        // Retain all other scopes even when the single-entry marker differs from chunks.
-        val chunked = old.scopes - scope
-        val single = old.single?.minus(scope)
-        if (chunked != old.chunked &&
-            fallbackMarkerStore(legacy).write(json.encodeToString(denialSerializer, chunked)) != LocalWriteResult.Stored) return false
-        if (single != old.single) legacy.putString(legacyStorageKey(KEY_PRIVATE_READ_DENIALS),
-            json.encodeToString(denialSerializer, checkNotNull(single)))
-        legacy.awaitPersistence()
-        val confirmed = readLegacyCountryMarkers(legacy)
-        return scope !in confirmed.scopes && confirmed.chunked == chunked && confirmed.single == single
+        return clearLegacyCountryDenial(legacy, namespace, json, denialSerializer, scope)
     }
 
     /** An absent aggregate need not produce a new write. Retain the old physical bytes while
@@ -727,71 +671,22 @@ class OfflineReadCache(
 
     /** Confirm exact primary/fallback bytes and tombstones; null is unavailable, not empty history. */
     private suspend fun persistFlightRecovery(replacement: FlightRecovery, reportStored: Boolean = true,
-        exactOrdinaryTombstone: Boolean = false): Boolean {
-        require(!exactOrdinaryTombstone || (overviewPeriodStorageKey(replacement.key) && replacement.encoded == "null" &&
-            replacement.expectedSources.isEmpty() && !reportStored))
-        if (storage is PlatformUnavailableStorage) return false
-        val primary = (storage as? MigratingStorage)?.primaryPrivateMarkerStorage() ?: storage
-        val fallback = (storage as? MigratingStorage)?.countryFallbackMarkerStorage()
-        fun direct(target: OfflineCacheStorage, key: String) =
-            ChunkedLocalStore(target, "tripventory.store.cache.$namespace.$key")
-        if (replacement.expectedSources.any { (key, expected) -> direct(primary,key).read() != expected }) return false
-        val key = replacement.key
-        val value = replacement.encoded
-        val tombstone = if (key == KEY_FLIGHT_BRIEFINGS) "[]" else "null"
-        val primaryCopy = direct(primary,key)
-        val changed = primaryCopy.read() != value
-        if (key in MEMORY_HISTORY_KEYS && changed) {
-            remove(KEY_ON_THIS_DAY)
-            invalidateRegionalCollection()
-        }
-        val witnessRecorded = key !in TRAVEL_FILM_HISTORY_KEYS || recordFilmWitness(key, filmDigest(value), retireOnFailure = changed)
-        val result = primaryCopy.write(value)
-        if (exactOrdinaryTombstone) recordOverviewWriteFailure(key, result)
-        if (reportStored || result != LocalWriteResult.Stored) onSave?.invoke(key,result)
-        if (result != LocalWriteResult.Stored) {
-            reportFilmWrite(key, result)
-            return false
-        }
-        val singleKey = legacyStorageKey(key)
-        // Ordinary unindexed Overview retirement must replace even a legacy key
-        // forgotten from optimistic memory after a failed browser write.
-        // Privacy recovery keeps its existing full-store confirmation protocol.
-        val ordinaryReceipt = if (exactOrdinaryTombstone) primaryCopy.generationReceipt(value) else null
-        if (exactOrdinaryTombstone && ordinaryReceipt == null) return false
-        // A previous unchunked entry must not reappear if the new manifest later disappears.
-        if (exactOrdinaryTombstone || primary.getStringOrNull(singleKey) != null) primary.putString(singleKey,tombstone)
-        if (fallback != null) {
-            val oldCopy = direct(fallback,key)
-            val manifestKey = "tripventory.store.cache.$namespace.$key.manifest"
-            if (oldCopy.read() != null || fallback.getStringOrNull(manifestKey) != null) {
-                if (oldCopy.write(tombstone) != LocalWriteResult.Stored) return false
-            }
-            if (fallback.getStringOrNull(singleKey) != null) fallback.putString(singleKey,tombstone)
-        }
-        if (exactOrdinaryTombstone) {
-            // The exact primary manifest and its referenced chunks, plus the
-            // independently written legacy key, must all have crossed the FIFO
-            // transaction boundary. Later unrelated writes cannot delay them.
-            if (ordinaryReceipt?.invoke() != GenerationReceiptOutcome.Confirmed) return false
-            val singleConfirmed = primary.awaitPersistenceFor(setOf(singleKey)) ?: run {
-                primary.awaitPersistence()
-                true
-            }
-            if (!singleConfirmed || primary.getStringOrNull(singleKey) != tombstone) return false
-        } else primary.awaitPersistence()
-        fallback?.awaitPersistence()
-        if (primaryCopy.read() != value || primary.getStringOrNull(singleKey).let { it != null && it != tombstone }) return false
-        if (replacement.expectedSources.any { (source, expected) -> direct(primary,source).read() != expected }) return false
-        if (fallback != null) {
-            val old = direct(fallback,key).read()
-            val manifest = fallback.getStringOrNull("tripventory.store.cache.$namespace.$key.manifest")
-            if ((old != null && old != tombstone) || (old == null && manifest != null) ||
-                fallback.getStringOrNull(singleKey).let { it != null && it != tombstone }) return false
-        }
-        reportFilmWrite(key, if (witnessRecorded) LocalWriteResult.Stored else LocalWriteResult.Failed("film-witness"), changed)
-        return true
-    }
+        exactOrdinaryTombstone: Boolean = false): Boolean =
+        persistFlightRecoveryBytes(storage, namespace, replacement.key, replacement.encoded,
+            replacement.expectedSources, reportStored, exactOrdinaryTombstone,
+            beforeWrite = { key, value, changed ->
+                if (key in MEMORY_HISTORY_KEYS && changed) {
+                    remove(KEY_ON_THIS_DAY)
+                    invalidateRegionalCollection()
+                }
+                key !in TRAVEL_FILM_HISTORY_KEYS || recordFilmWitness(key, filmDigest(value), retireOnFailure = changed)
+            },
+            onWrite = { key, result ->
+                if (exactOrdinaryTombstone) recordOverviewWriteFailure(key, result)
+                if (reportStored || result != LocalWriteResult.Stored) onSave?.invoke(key, result)
+                if (result != LocalWriteResult.Stored) reportFilmWrite(key, result)
+            },
+            onConfirmed = ::reportFilmWrite)
 
     // A single, account-scoped last-read edition. Superseded requests cannot repopulate
     // the copy after a history change, a preference change, or account cleanup.
