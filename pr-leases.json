@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:android-phone-signature-format": {
+      "owner": "dot-apk-format",
+      "expectedHead": "dec3875e89201ac1c39ab6f5d2c3e009fbd86007",
+      "baseHead": "dec3875e89201ac1c39ab6f5d2c3e009fbd86007",
+      "leaseUntil": "2026-12-29T20:57:31.074Z"
+    }
+  }
 }
