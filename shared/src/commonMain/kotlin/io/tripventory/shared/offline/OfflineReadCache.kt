@@ -10,6 +10,7 @@ import io.tripventory.shared.api.SightCatalogItemDto
 import io.tripventory.shared.api.RoadTripDto
 import io.tripventory.shared.api.AchievementElevationExtremaDto
 import io.tripventory.shared.api.AchievementsDto
+import io.tripventory.shared.api.RarestFindsCacheDto
 import io.tripventory.shared.common.bestEffort
 import io.tripventory.shared.domain.motion.Sha256
 import io.tripventory.shared.offline.store.ChunkedLocalStore
@@ -224,6 +225,9 @@ class OfflineReadCache(
 
     suspend fun grantWrappedAchievements(attempt: Long, fresh: AchievementsDto): Boolean =
         grantRecordSource(KEY_WRAPPED_ACHIEVEMENTS, attempt, AchievementsDto.serializer(), fresh)
+
+    suspend fun grantRarestFinds(attempt: Long, fresh: RarestFindsCacheDto): Boolean =
+        grantRecordSource(KEY_RAREST_FINDS, attempt, RarestFindsCacheDto.serializer(), fresh)
 
     private suspend fun <T> grantRecordSource(key: String, attempt: Long, serializer: KSerializer<T>, fresh: T): Boolean {
         val epoch = cacheEpoch
@@ -915,7 +919,7 @@ class OfflineReadCache(
 
         const val KEY_OBSERVED_ELEVATIONS = "records.observed-elevations"
 
-        private val RECORD_RECOVERY_SCOPES = setOf(KEY_TOP_SIGHTS, KEY_ROAD_TRIPS, KEY_OBSERVED_ELEVATIONS, KEY_WRAPPED_ACHIEVEMENTS)
+        private val RECORD_RECOVERY_SCOPES = setOf(KEY_TOP_SIGHTS, KEY_ROAD_TRIPS, KEY_OBSERVED_ELEVATIONS, KEY_WRAPPED_ACHIEVEMENTS, KEY_RAREST_FINDS)
         private val WORLDMARK_EVIDENCE_SCOPES = FLIGHT_RECOVERY_SCOPES + setOf(KEY_VISITS, KEY_VISIT_TIMELINE,
             KEY_COUNTRIES_PROGRESS, KEY_TOP_SIGHTS, KEY_ROAD_TRIPS)
 

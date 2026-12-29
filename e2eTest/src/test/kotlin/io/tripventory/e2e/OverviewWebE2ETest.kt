@@ -806,6 +806,10 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.mouse().wheel(0.0, phoneViewport.height * 0.6)
         val navigationInset = requireNotNull(page.viewportSize()).height - checkNotNull(navigation.boundingBox()).y + 8.0
         rows.last().scrollComposeInMainList(verticalInset = 12.0, browserBottomInset = navigationInset, minimumStableMillis = 350L, minimumTargetHeight = 87.0)
+        // A wheel gesture can take the first trophy above the viewport. Frame the
+        // entire column, leaving room for its heading above the first card.
+        first.scrollComposeInMainList(verticalInset = 64.0, browserBottomInset = navigationInset,
+            minimumStableMillis = 350L, minimumTargetHeight = 87.0)
         val phoneFrame = shelfFrame()
         val phoneCards = cards(phoneFrame)
         assertEquals(3, phoneCards.size, "Phone trophy geometry: $phoneFrame")
@@ -814,6 +818,8 @@ class OverviewWebE2ETest : WebE2ESupport() {
         assertTrue(phoneCards.zipWithNext().all { (above, below) -> below.y >= above.bottom - 1.0 }, "Phone trophies must not overlap: $phoneFrame")
         val navBounds = phoneFrame.single { it.id == "main-bottom-navigation" }
         val viewportBounds = phoneFrame.single { it.id == "main-scroll-list" }
+        assertTrue(phoneCards.all { it.height >= 87.0 && it.y >= viewportBounds.y && it.bottom <= viewportBounds.bottom },
+            "Every phone trophy must be fully visible: $phoneFrame")
         val lastCard = phoneCards.last()
         assertTrue(lastCard.height >= 87.0 && lastCard.y >= viewportBounds.y && lastCard.bottom <= viewportBounds.bottom,
             "The last trophy must be fully visible after scrolling: $phoneFrame")
