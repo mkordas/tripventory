@@ -240,7 +240,7 @@ internal fun OverviewDiscovery(
     // Wait for the first settled layout, including failed/empty responses. Reloads
     // must not pull the user back to the heading after they have scrolled away.
     val sectionsReady by rememberUpdatedState(setsSettled && !unescoLoading && lastMembers != null)
-    LaunchedEffect(focusSegment, active, accountNamespace, showSets, showCountries) {
+    LaunchedEffect(focusSegment, active, accountNamespace, showCountries, showSets) {
         if (!active || restoringEvidence) return@LaunchedEffect
         val target = when (focusSegment) {
             "countries" -> if (showCountries) countriesInView else return@LaunchedEffect
