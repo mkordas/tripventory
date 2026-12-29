@@ -4,8 +4,8 @@
     "pr:1217": {
       "owner": "dot-c0008-apk",
       "expectedHead": "f32d653ad16a0b0b7bf6acde0d7de2a3ddc4e8ff",
-      "baseHead": "18cd6b26df9b6eb0d768e85c757913b8ee357a89",
-      "leaseUntil": "2026-12-29T23:18:55.706Z"
+      "baseHead": "111ec7b64c025182829bf21a70e7b5569805d543",
+      "leaseUntil": "2026-12-29T23:19:25.734Z"
     }
   }
 }
