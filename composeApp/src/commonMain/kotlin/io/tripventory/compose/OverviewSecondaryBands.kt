@@ -140,6 +140,7 @@ internal fun OverviewActiveWorldSetsBand(
     historyIncomplete: Boolean = false,
     prefs: OverviewSectionPrefs = OverviewSectionPrefs(),
     onToggle: ((OverviewSection) -> Unit)? = null,
+    crownPartialCatalogue: AirportSetProgress? = null,
 ) {
     val strings = LocalUiStrings.current
     val accent = MaterialTheme.colorScheme.secondary
@@ -164,8 +165,16 @@ internal fun OverviewActiveWorldSetsBand(
             if (historyIncomplete) {
                 BandCallout(strings.text(UiTextWorld.OVERVIEW_AIRPORT_HISTORY_INCOMPLETE))
             }
+            val crownNotice = (crownPartialCatalogue ?: sets.firstOrNull { it.set == AirportWorldSet.CROWN_JEWELS })
+                ?.let { crownCatalogueNotice(it, strings) }
+            crownNotice?.let {
+                val hasActiveCrown = sets.any { set -> set.set == AirportWorldSet.CROWN_JEWELS }
+                BandCallout(if (hasActiveCrown) it else "${strings.text(UiTextAviation.SET_CROWN_JEWELS)}: $it")
+            }
             if (sets.isEmpty()) {
-                if (!historyIncomplete) BandCallout(strings.text(emptyCopyKey))
+                // A catalogue gap leaves the absence of Crown visits unknown; do
+                // not turn it into the settled-empty state or force a zero card.
+                if (!historyIncomplete && crownNotice == null) BandCallout(strings.text(emptyCopyKey))
             } else {
                 BoxWithConstraints(Modifier.fillMaxWidth()) {
                     val capacity = (maxWidth / (244.dp * LocalDensity.current.fontScale)).toInt().coerceAtLeast(1)
@@ -231,6 +240,10 @@ private fun AirportHighlight(set: AirportSetProgress, modifier: Modifier, onClic
                 modifier = Modifier.fillMaxWidth(),
                 style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = if (stacked) Int.MAX_VALUE else 2, overflow = TextOverflow.Ellipsis)
+            if (set.crownCoverage != null) {
+                Text(airportSetProgressText(set, LocalUiStrings.current), style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
         }
     }
     if (stacked) {
@@ -293,7 +306,18 @@ private fun AirportHighlightDetails(set: AirportSetProgress, onClose: () -> Unit
                 }
             }
         }
-        Text(strings.text(UiTextWorld.OVERVIEW_AIRPORT_CATALOGUE_COUNT, set.total),
+        if (set.crownCoverage != null) {
+            Text(airportSetProgressText(set, strings),
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center)
+            crownCatalogueNotice(set, strings)?.let {
+                Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center)
+            }
+            if (!set.historyKnown) Text(strings.text(UiTextWorld.OVERVIEW_AIRPORT_HISTORY_INCOMPLETE),
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center)
+        } else Text(strings.text(UiTextWorld.OVERVIEW_AIRPORT_CATALOGUE_COUNT, set.total),
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center)
     }

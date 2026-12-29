@@ -142,6 +142,47 @@ class FlightOverviewCopyLayoutJvmTest {
         }
     }
 
+    @Test
+    fun `partial crown edition shows known progress against the fixed fourteen at 200 percent`() {
+        val visited = AirportSnapshotEntryDto("00000000-0000-4000-8000-000000000301", "SAB", name = "Saba", lifecycleStatus = "ACTIVE")
+        val edition = setOf("BRR", "CVU", "DCY", "GIB", "HGL", "IXL", "LDH", "LUA", "LZY", "MAU", "SAB", "SBH", "SVJ", "TEX")
+        val progress = io.tripventory.shared.offline.airports.AirportWorldSets.progress(
+            listOf(visited), setOf(visited.geoEntityId), edition, crownHistoryKnown = false,
+        ).single { it.set == AirportWorldSet.CROWN_JEWELS }
+        withPhoneScene(content = {
+            OverviewActiveWorldSetsBand(listOf(progress), UiTextWorld.OVERVIEW_WORLD_SETS_EMPTY_SETTLED,
+                historyIncomplete = true)
+        }) { nodes ->
+            for (label in listOf(
+                strings.text(UiTextAviation.CROWN_CATALOGUE_PARTIAL, 1, 14),
+                strings.text(UiTextAviation.CROWN_KNOWN_PROGRESS, 1, 14),
+                strings.text(UiTextWorld.OVERVIEW_AIRPORT_HISTORY_INCOMPLETE),
+            )) {
+                val node = nodes.single { it.config.getOrNull(SemanticsProperties.Text)?.any { text -> text.text == label } == true }
+                assertFullyReadable(node, label)
+            }
+        }
+    }
+
+    @Test
+    fun `missing crown coverage shows one notice even with no active airport cards`() {
+        val edition = setOf("BRR", "CVU", "DCY", "GIB", "HGL", "IXL", "LDH", "LUA", "LZY", "MAU", "SAB", "SBH", "SVJ", "TEX")
+        val sab = AirportSnapshotEntryDto("00000000-0000-4000-8000-000000000301", "SAB", name = "Saba", lifecycleStatus = "ACTIVE")
+        val projection = buildOverviewAirportProjection(listOf(sab), emptySet(), historyKnown = true, crownJewelIatas = edition)
+        assertTrue(projection.sets.isEmpty())
+        assertEquals(14, projection.crownPartialCatalogue?.total)
+        withPhoneScene(content = {
+            OverviewActiveWorldSetsBand(projection.sets, UiTextWorld.OVERVIEW_WORLD_SETS_EMPTY_SETTLED,
+                crownPartialCatalogue = projection.crownPartialCatalogue)
+        }) { nodes ->
+            val copy = "${strings.text(UiTextAviation.SET_CROWN_JEWELS)}: ${strings.text(UiTextAviation.CROWN_CATALOGUE_PARTIAL, 1, 14)}"
+            val notice = nodes.single { it.config.getOrNull(SemanticsProperties.Text)?.any { text -> text.text == copy } == true }
+            assertFullyReadable(notice, copy)
+            val settled = strings.text(UiTextWorld.OVERVIEW_WORLD_SETS_EMPTY_SETTLED)
+            assertTrue(nodes.none { it.config.getOrNull(SemanticsProperties.Text)?.any { text -> text.text == settled } == true })
+        }
+    }
+
     private fun withPhoneScene(
         content: @Composable () -> Unit,
         test: ImageComposeScene.(List<SemanticsNode>) -> Unit,

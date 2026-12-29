@@ -125,7 +125,8 @@ internal data class WorldSetSummary(
     val category: CollectibleCategory,
     val accentTier: RarityTier? = null,
     val members: List<WorldSetMemberPreview> = emptyList(),
-    val actionLabel: String? = null
+    val actionLabel: String? = null,
+    val progressPartial: Boolean = false,
 ) {
     fun fraction(): Float = if (total <= 0) 0f else (collected.toFloat() / total).coerceIn(0f, 1f)
 }
@@ -296,15 +297,19 @@ internal fun WorldSetCard(
                         fontSize = countStyle.fontSize, fontWeight = FontWeight.Bold)) { append(summary.collected.toString()) }
                     append(" / ${summary.total}")
                 }
-                Text(count, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                val progressDescription = if (summary.progressPartial)
+                    strings.text(io.tripventory.compose.UiTextAviation.CROWN_KNOWN_PROGRESS, summary.collected, summary.total)
+                else strings.text(UiTextWorld.EXPLORE_SET_PROGRESS, summary.collected, summary.total)
+                Text(if (summary.progressPartial) androidx.compose.ui.text.AnnotatedString(progressDescription) else count,
+                    style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.semantics {
-                        stateDescription = strings.text(UiTextWorld.EXPLORE_SET_PROGRESS, summary.collected, summary.total)
+                        stateDescription = progressDescription
                     }.testTag("world-set-progress-${summary.id}"))
-                Text("${(summary.fraction() * 100).roundToInt()}%",
+                if (!summary.progressPartial) Text("${(summary.fraction() * 100).roundToInt()}%",
                     style = MaterialTheme.typography.labelLarge,
                     color = if (summary.collected == 0) MaterialTheme.colorScheme.onSurfaceVariant else tint)
             }
-            WorldSetProgressBar(summary.fraction(), tint)
+            if (!summary.progressPartial) WorldSetProgressBar(summary.fraction(), tint)
 
             if (classified && expanded) {
                 val counts = remember(summary.members) {

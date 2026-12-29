@@ -78,7 +78,8 @@ internal data class AirportPassportFacts(
 
 internal data class AirportPassportData(
     val airport: AirportSnapshotEntryDto,
-    val facts: AirportPassportFacts
+    val facts: AirportPassportFacts,
+    val crownJewelIata: String? = null,
 )
 
 internal fun airportPassportFacts(iata: String, flights: List<SavedFlightOption>, historyComplete: Boolean = true): AirportPassportFacts {

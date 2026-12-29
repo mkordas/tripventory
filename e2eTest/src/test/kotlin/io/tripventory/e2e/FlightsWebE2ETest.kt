@@ -2259,6 +2259,13 @@ class FlightsWebE2ETest : WebE2ESupport() {
     }
 
     private fun openSabaPassport(): Locator {
+        // Simulate first-use failure of the optional catalogue resource, without
+        // masking the real directory/profile response or altering browser evidence.
+        var reasonRequests = 0
+        page.route("**/files/catalogue/airport-crown-jewels-1-i18n/**") { route ->
+            reasonRequests++
+            route.abort()
+        }
         page.navigate("$webBaseUrl/#/flights")
         page.locator("#flight-history-header").waitFor()
         page.openAirportTools()
@@ -2280,6 +2287,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         val jewel = page.locator("#airport-passport-crown-jewel")
         assertThat(jewel).containsText("Airport Crown Jewels")
         assertThat(jewel).containsText("Saba's 400 m runway")
+        assertEquals(0, reasonRequests, "Crown Jewels copy must be embedded and require no resource request")
         return jewel
     }
 

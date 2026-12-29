@@ -86,21 +86,28 @@ internal fun rememberAirportPassport(id: String?, collector: AirportCollectorSou
             return@LaunchedEffect
         }
         val facts = airportPassportFacts(entry.iataCode, collector.flights, collector.historyComplete)
-        lookup = AirportPassportLookup(data = AirportPassportData(entry, facts))
+        val crown = io.tripventory.shared.offline.airports.AirportWorldSets.resolveCrownJewels(
+            airports, loadAirportCrownJewels().mapTo(mutableSetOf()) { it.iata },
+        ).member(entry.iataCode, entry.geoEntityId)?.iataCode
+        if (collector.catalogue.revision.value != revision) return@LaunchedEffect
+        lookup = AirportPassportLookup(data = AirportPassportData(entry, facts, crown))
         val counters = loadAirportCounters(airports, collector.readCache, collector.outbox)[id]
         currentCoroutineContext().ensureActive()
-        lookup = AirportPassportLookup(data = AirportPassportData(entry, facts.copy(counters = counters)))
+        if (collector.catalogue.revision.value != revision) return@LaunchedEffect
+        lookup = AirportPassportLookup(data = AirportPassportData(entry, facts.copy(counters = counters), crown))
     }
-    return if (allowed) lookup else AirportPassportLookup()
+    return if (allowed && collector?.catalogue?.revision?.value == revision) lookup else AirportPassportLookup()
 }
 
 @Composable
 internal fun OfflineAirportPassport(data: AirportPassportData) {
     val strings = LocalUiStrings.current
-    var crownJewelReason by remember(data.airport.iataCode, strings.language.code) { mutableStateOf<String?>(null) }
-    LaunchedEffect(data.airport.iataCode, strings.language.code) {
-        val iata = data.airport.iataCode
-        crownJewelReason = loadAirportCrownJewelReason(iata, strings.language.code)
+    var crownJewelReason by remember(data.airport.geoEntityId, data.crownJewelIata, strings.language.code) { mutableStateOf<String?>(null) }
+    LaunchedEffect(data.airport.geoEntityId, data.crownJewelIata, strings.language.code) {
+        val iata = data.crownJewelIata ?: return@LaunchedEffect
+        val reason = loadAirportCrownJewelReason(iata, strings.language.code)
+        currentCoroutineContext().ensureActive()
+        crownJewelReason = reason
     }
     val profile = data.airport.directoryItem().localProfile(data.airport)
     AirportPassport(
