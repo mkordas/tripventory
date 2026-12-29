@@ -1,7 +1,7 @@
 {
   "pr": 1169,
-  "head": "19dfc3cd9b8e6d26affdda829e5b48126cc2bcb1",
-  "revision": "19dfc3cd9b8e6d26affdda829e5b48126cc2bcb1",
+  "head": "2e0af971ea6dcf00a0a1373c7c0fabe8b3927ad1",
+  "revision": "2e0af971ea6dcf00a0a1373c7c0fabe8b3927ad1",
   "spec": "wrapped-flight-recap-wide, wrapped-flight-recap-phone, wrapped-studio-video-wide, wrapped-studio-video-phone, achievements-wide, achievements-phone, dark-only-overview-wide, dark-only-overview-phone, flight-detail-wide-dark, flight-detail-phone-dark, personal-records-elevation-wide, personal-records-elevation-phone, logbook-wide-dark, logbook-phone-dark, collections-wide, collections-phone",
   "views": [
     "wrapped-flight-recap-wide",
@@ -40,5 +40,5 @@
     "wrapped-studio-video-wide": "desktop",
     "wrapped-studio-video-phone": "mobile"
   },
-  "key": "33ed7d8be806e964"
+  "key": "a5dab3e82f53616d"
 }
