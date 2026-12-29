@@ -26,7 +26,7 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.currentCoroutineContext
 
-private class InMemoryCacheStorage : OfflineCacheStorage {
+internal class InMemoryCacheStorage : OfflineCacheStorage {
     private val map = linkedMapOf<String, String>()
     override fun getStringOrNull(key: String): String? = map[key]
     override fun putString(key: String, value: String) { map[key] = value }
@@ -136,6 +136,234 @@ class OfflineReadCacheTest {
     }
 
     @Test
+    fun `authorized flight lanes do not wait on unrelated denial persistence but denied lanes still recover durably`() = runTest {
+        val blocked = CompletableDeferred<Unit>()
+        val release = CompletableDeferred<Unit>()
+        val storage = object : OfflineCacheStorage {
+            val values = mutableMapOf<String, String>()
+            var hold = false
+            override fun getStringOrNull(key: String) = values[key]
+            override fun putString(key: String, value: String) { values[key] = value }
+            override fun remove(key: String) { values.remove(key) }
+            override suspend fun awaitPersistence() {
+                if (hold) { blocked.complete(Unit); release.await() }
+            }
+        }
+        val cache = OfflineReadCache(storage, namespace = "independent-flight-grants")
+        val timed = OfflineReadCache.KEY_FLIGHTS
+        val dates = OfflineReadCache.KEY_DATE_ONLY_FLIGHTS
+        val pair = OfflineReadCache.KEY_FLIGHT_BRIEFING_HISTORY_SCOPE
+        val other = "entity:other"
+        storage.hold = true
+        val unrelated = async { cache.resolvePrivateRead(other, cache.beginPrivateRead(other), false) }
+        blocked.await()
+        try {
+            val staleTimed = cache.beginPrivateRead(timed)
+            val freshTimed = cache.beginPrivateRead(timed)
+            val freshDates = cache.beginPrivateRead(dates)
+            assertFalse(cache.grantTimedFlightHistory(staleTimed, emptyList()))
+            val grantedTimed = async { cache.grantTimedFlightHistory(freshTimed, emptyList()) }
+            val grantedDates = async { cache.grantDateOnlyFlightHistory(freshDates, emptyList()) }
+            runCurrent()
+            assertTrue(grantedTimed.isCompleted && grantedDates.isCompleted, "Permitted history must not wait behind another marker")
+            assertTrue(grantedTimed.await())
+            assertTrue(grantedDates.await())
+            val cancelled = launch {
+                currentCoroutineContext().cancel()
+                cache.grantDateOnlyFlightHistory(cache.beginPrivateRead(dates), emptyList())
+                error("Cancelled flight grant must not return success")
+            }
+            cancelled.join()
+            // A paired denial takes effect synchronously before its durable write obtains
+            // the same mutex. A now-denied flight grant must not take the fast path.
+            val denial = async { cache.resolvePrivateRead(pair, cache.beginPrivateRead(pair), false) }
+            runCurrent()
+            assertTrue(cache.privateReadDenied(pair))
+            val recovered = async { cache.grantTimedFlightHistory(cache.beginPrivateRead(timed), emptyList()) }
+            runCurrent()
+            assertFalse(recovered.isCompleted)
+            release.complete(Unit)
+            assertTrue(denial.await())
+            assertTrue(recovered.await())
+            assertTrue(cache.privateReadDenied(pair), "One source cannot lift the paired briefing refusal")
+            val retired = cache.beginPrivateRead(timed)
+            assertTrue(cache.resolvePrivateRead(timed, cache.beginPrivateRead(timed), false, listOf(timed)))
+            assertFalse(cache.grantTimedFlightHistory(retired, emptyList()))
+            assertTrue(cache.privateReadDenied(timed), "An older success cannot clear a direct source refusal")
+        } finally {
+            release.complete(Unit)
+        }
+        assertTrue(unrelated.await())
+        val reopened = OfflineReadCache(storage, namespace = "independent-flight-grants")
+        assertTrue(reopened.privateReadDenied(other))
+        assertTrue(reopened.privateReadDenied(pair))
+        assertTrue(reopened.privateReadDenied(timed))
+    }
+
+    @Test
+    fun `ordinary date-only receipt distinguishes pending late exact success failure and retirement`() = runTest {
+        val storage = object : OfflineCacheStorage {
+            val values = mutableMapOf<String, String>()
+            var gate = CompletableDeferred<Boolean>()
+            var started = CompletableDeferred<Unit>()
+            var allowMarkerPersistence = false
+            override fun getStringOrNull(key: String) = values[key]
+            override fun putString(key: String, value: String) { values[key] = value }
+            override fun remove(key: String) { values.remove(key) }
+            override suspend fun awaitPersistenceFor(keys: Set<String>): Boolean? {
+                assertTrue(keys.any { it.endsWith(".manifest") })
+                assertTrue(keys.size > 1, "The exact receipt includes referenced chunks")
+                started.complete(Unit)
+                return gate.await()
+            }
+            override suspend fun awaitPersistence() {
+                check(allowMarkerPersistence) { "Exact receipt must not fall back to a full queue" }
+            }
+        }
+        val events = mutableListOf<LocalWriteResult>()
+        val key = OfflineReadCache.KEY_DATE_ONLY_FLIGHTS
+        val cache = OfflineReadCache(storage, namespace = "ordinary-receipt", onSave = { eventKey, result ->
+            if (eventKey == key) events += result
+        })
+        val codec = ListSerializer(io.tripventory.shared.api.DateOnlyFlightDto.serializer())
+        val fresh = emptyList<io.tripventory.shared.api.DateOnlyFlightDto>()
+        val observerScope = this
+        var lateJob: kotlinx.coroutines.Job? = null
+        fun observe(block: suspend () -> Unit): kotlinx.coroutines.Job =
+            observerScope.launch { block() }.also { lateJob = it }
+        fun newWrite() {
+            storage.started = CompletableDeferred()
+            storage.gate = CompletableDeferred()
+            cache.beginPrivateRead(key)
+            assertEquals(LocalWriteResult.Stored, cache.save(key, codec, fresh))
+            events.clear()
+        }
+        newWrite()
+        val waiting = async { cache.confirmsDateOnlyHistoryGeneration(fresh, launchLateReceipt = ::observe) }
+        storage.started.await()
+        advanceTimeBy(1_999)
+        runCurrent()
+        assertFalse(waiting.isCompleted)
+        advanceTimeBy(1)
+        runCurrent()
+        assertFalse(waiting.await())
+        assertEquals(DateOnlyReceiptStatus.Pending, cache.dateOnlyReceipt.value.status)
+        assertTrue(events.isEmpty(), "A timeout alone is not a storage failure")
+        assertFalse(cache.privateReadDenied(key))
+        assertEquals(fresh, cache.load(key, codec))
+        storage.gate.complete(true)
+        runCurrent()
+        assertTrue(lateJob?.isCompleted == true)
+        assertEquals(DateOnlyReceiptStatus.None, cache.dateOnlyReceipt.value.status)
+        assertTrue(events.isEmpty(), "Late confirmation must not emit Stored over another storage warning")
+
+        newWrite()
+        val failed = async { cache.confirmsDateOnlyHistoryGeneration(fresh, launchLateReceipt = ::observe) }
+        storage.started.await()
+        storage.gate.complete(false)
+        assertFalse(failed.await())
+        assertEquals(DateOnlyReceiptStatus.Failed, cache.dateOnlyReceipt.value.status)
+
+        // External cancellation remains cancellation, not a synthesized write warning.
+        newWrite()
+        val beforeCancel = cache.dateOnlyReceipt.value
+        val cancelled = async { cache.confirmsDateOnlyHistoryGeneration(fresh, launchLateReceipt = ::observe) }
+        storage.started.await()
+        cancelled.cancel()
+        cancelled.join()
+        assertTrue(cancelled.isCancelled)
+        assertEquals(beforeCancel, cache.dateOnlyReceipt.value)
+        assertTrue(events.isEmpty())
+
+        // An older late observer cannot clear the new generation's failure, even for equal bytes.
+        newWrite()
+        val retired = async { cache.confirmsDateOnlyHistoryGeneration(fresh, launchLateReceipt = ::observe) }
+        storage.started.await()
+        advanceTimeBy(2_000)
+        runCurrent()
+        assertFalse(retired.await())
+        assertEquals(DateOnlyReceiptStatus.Pending, cache.dateOnlyReceipt.value.status)
+        val oldGate = storage.gate
+        val oldObserver = lateJob
+        newWrite()
+        val newer = async { cache.confirmsDateOnlyHistoryGeneration(fresh, launchLateReceipt = ::observe) }
+        storage.started.await()
+        storage.gate.complete(false)
+        assertFalse(newer.await())
+        val newerFailure = cache.dateOnlyReceipt.value
+        assertEquals(DateOnlyReceiptStatus.Failed, newerFailure.status)
+        oldGate.complete(true)
+        runCurrent()
+        assertTrue(oldObserver?.isCompleted == true)
+        assertEquals(newerFailure, cache.dateOnlyReceipt.value)
+        assertTrue(events.isEmpty())
+
+        // The owner may cancel before or during a late observation. Retirement changes
+        // only that exact Pending status, and never reports a definitive write failure.
+        newWrite()
+        val cancelledLate = async { cache.confirmsDateOnlyHistoryGeneration(fresh, launchLateReceipt = ::observe) }
+        storage.started.await()
+        advanceTimeBy(2_000)
+        runCurrent()
+        assertFalse(cancelledLate.await())
+        assertEquals(DateOnlyReceiptStatus.Pending, cache.dateOnlyReceipt.value.status)
+        lateJob!!.cancel()
+        lateJob!!.join()
+        assertEquals(DateOnlyReceiptStatus.Unconfirmed, cache.dateOnlyReceipt.value.status)
+        assertTrue(events.isEmpty())
+
+        // Bound Pending, then keep observing the same exact write until it commits.
+        newWrite()
+        val stalled = async { cache.confirmsDateOnlyHistoryGeneration(fresh, launchLateReceipt = ::observe) }
+        storage.started.await()
+        advanceTimeBy(2_000)
+        runCurrent()
+        assertFalse(stalled.await())
+        assertEquals(DateOnlyReceiptStatus.Pending, cache.dateOnlyReceipt.value.status)
+        advanceTimeBy(2_000)
+        runCurrent()
+        assertEquals(DateOnlyReceiptStatus.Unconfirmed, cache.dateOnlyReceipt.value.status)
+        assertTrue(events.isEmpty())
+        advanceTimeBy(16_000)
+        runCurrent()
+        assertTrue(lateJob?.isActive == true)
+        storage.gate.complete(true)
+        runCurrent()
+        assertTrue(lateJob?.isCompleted == true)
+        assertEquals(DateOnlyReceiptStatus.None, cache.dateOnlyReceipt.value.status)
+
+        newWrite()
+        val exact = async { cache.confirmsDateOnlyHistoryGeneration(fresh, launchLateReceipt = ::observe) }
+        storage.started.await()
+        storage.gate.complete(true)
+        assertTrue(exact.await())
+        assertEquals(DateOnlyReceiptStatus.None, cache.dateOnlyReceipt.value.status)
+
+        // A denial retires the pending receipt before its durable marker completes. Its late
+        // success cannot re-open that source or write over the retired receipt state.
+        newWrite()
+        val deniedPending = async { cache.confirmsDateOnlyHistoryGeneration(fresh, launchLateReceipt = ::observe) }
+        storage.started.await()
+        advanceTimeBy(2_000)
+        runCurrent()
+        assertFalse(deniedPending.await())
+        assertEquals(DateOnlyReceiptStatus.Pending, cache.dateOnlyReceipt.value.status)
+        val deniedObserver = lateJob
+        val deniedGate = storage.gate
+        storage.allowMarkerPersistence = true
+        assertTrue(cache.resolvePrivateRead(key, cache.beginPrivateRead(key), false, listOf(key)))
+        val deniedState = cache.dateOnlyReceipt.value
+        deniedGate.complete(true)
+        runCurrent()
+        assertTrue(deniedObserver?.isCompleted == true)
+        assertEquals(deniedState, cache.dateOnlyReceipt.value)
+        assertTrue(cache.privateReadDenied(key))
+        assertTrue(OfflineReadCache(storage, namespace = "ordinary-receipt").privateReadDenied(key))
+        assertNull(cache.load(key, codec))
+
+    }
+
+    @Test
     fun `authorization restoration stays denied until its marker is durable`() = runTest {
         val storage = object : OfflineCacheStorage {
             val values = mutableMapOf<String, String>()
@@ -208,6 +436,55 @@ class OfflineReadCacheTest {
         cancelledGate.complete(Unit)
         job.join()
         assertTrue(OfflineReadCache(storage, namespace = "A").privateReadDenied(key))
+    }
+
+    @Test
+    fun `ordinary country refresh does not wait for unrelated marker persistence`() = runTest {
+        val blocked = CompletableDeferred<Unit>()
+        val release = CompletableDeferred<Unit>()
+        val storage = object : OfflineCacheStorage {
+            val values = mutableMapOf<String, String>()
+            var hold = false
+            override fun getStringOrNull(key: String) = values[key]
+            override fun putString(key: String, value: String) { values[key] = value }
+            override fun remove(key: String) { values.remove(key) }
+            override suspend fun awaitPersistence() {
+                if (hold) { blocked.complete(Unit); release.await() }
+            }
+        }
+        val cache = OfflineReadCache(storage, "independent-country")
+        val key = OfflineReadCache.KEY_COUNTRIES_PROGRESS
+        val codec = CountryProgressDto.serializer()
+        val old = countryProgress("PL")
+        val fresh = countryProgress("DE")
+        cache.save(key, codec, old)
+        storage.hold = true
+        val unrelated = "entity:unrelated-country"
+        val denial = async { cache.resolvePrivateRead(unrelated, cache.beginPrivateRead(unrelated), false) }
+        blocked.await()
+        try {
+            val stale = cache.beginPrivateRead(key)
+            val current = cache.beginPrivateRead(key)
+            assertFalse(cache.grantCountryProgress(stale, old))
+            val granted = async { cache.grantCountryProgress(current, fresh) }
+            runCurrent()
+            assertTrue(granted.isCompleted, "An already authorized country read must not wait for another denial marker")
+            assertTrue(granted.await())
+            assertEquals(fresh, cache.load(key, codec))
+            val cancelled = cache.beginPrivateRead(key)
+            launch {
+                currentCoroutineContext().cancel()
+                cache.grantCountryProgress(cancelled, old)
+            }.join()
+            assertEquals(fresh, cache.load(key, codec))
+            assertFalse(cache.privateReadDenied(key))
+            assertTrue(cache.privateReadDenied(unrelated))
+        } finally { release.complete(Unit) }
+        assertTrue(denial.await())
+        val restored = OfflineReadCache(storage, "independent-country")
+        assertTrue(restored.privateReadDenied(unrelated))
+        assertEquals(fresh, restored.load(key, codec))
+        assertNull(OfflineReadCache(storage, "other-country").load(key, codec))
     }
 
     private fun countryProgress(code: String) = CountryProgressDto(1, emptyList(),
@@ -707,6 +984,46 @@ class OfflineReadCacheTest {
         val reopened = OfflineReadCache(storage, "country-cancel")
         assertTrue(reopened.privateReadDenied(key))
         assertNull(reopened.load(key, CountryProgressDto.serializer()))
+    }
+
+    @Test
+    fun `only the precise primary index receipt permits a period write during other catalogue work`() = runTest {
+        var gate = CompletableDeferred<Boolean>()
+        val storage = object : OfflineCacheStorage by InMemoryCacheStorage() {
+            var confirm = false
+            override suspend fun awaitPersistenceFor(keys: Set<String>): Boolean {
+                assertTrue(keys.all { it.startsWith("tripventory.store.cache.A.overview_period_keys.") })
+                assertTrue(keys.any { it.endsWith(".manifest") } && keys.any { it.endsWith(".c0") })
+                return if (confirm) true else gate.await()
+            }
+            override suspend fun awaitPersistence() { error("Unrelated transaction queue must not be awaited") }
+        }
+        val cache = OfflineReadCache(MigratingStorage(storage, InMemoryCacheStorage()), namespace = "A")
+        val key = "overview_stats_v3_all"
+        val payload = TopSightsProgressDto("TOP_1000_SIGHTS", 1, listOf("private"))
+        val codec = TopSightsProgressDto.serializer()
+        val writing = async { cache.saveOverviewPeriod(key, codec, payload) }
+        runCurrent()
+        assertFalse(writing.isCompleted)
+        assertNull(cache.load(key, codec))
+        gate.complete(false)
+        assertEquals(LocalWriteResult.Failed("period-index"), writing.await())
+        assertNull(cache.load(key, codec))
+        gate = CompletableDeferred()
+        val stalled = async { cache.saveOverviewPeriod(key, codec, payload) }
+        advanceTimeBy(1_999)
+        runCurrent()
+        assertFalse(stalled.isCompleted)
+        advanceTimeBy(1)
+        runCurrent()
+        assertTrue(stalled.isCompleted, "A hung index must release the shared lock after two seconds")
+        assertEquals(LocalWriteResult.Failed("period-index"), stalled.await())
+        gate.complete(true)
+        runCurrent()
+        assertNull(cache.load(key, codec), "A late index callback cannot authorize the abandoned payload")
+        storage.confirm = true
+        assertEquals(LocalWriteResult.Stored, cache.saveOverviewPeriod(key, codec, payload))
+        assertEquals(payload, cache.load(key, codec))
     }
 
     @Test
