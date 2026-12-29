@@ -46,6 +46,12 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.UiTextMotion
+import io.tripventory.compose.UiTextWorld
+import io.tripventory.compose.cancellableRunCatching
+import io.tripventory.compose.common.LoadingState
+import io.tripventory.compose.common.RetryState
+import io.tripventory.compose.common.UserFacingError
+import io.tripventory.compose.map.WorldMapData
 import io.tripventory.compose.motion.composition.MotionCompositionCanvas
 import io.tripventory.compose.motion.composition.MotionCompositionRenderer
 import io.tripventory.shared.domain.motion.MotionOutputProfile
@@ -167,6 +173,27 @@ internal fun MotionPlaybackEffect(
     }
 }
 
+/** Wasm has no synchronous resource read. Never cache an empty map frame on a cold import. */
+@Composable
+private fun motionMapReady(accountNamespace: String, renderer: MotionCompositionRenderer): Boolean {
+    var ready by remember(accountNamespace, renderer) { mutableStateOf<Boolean?>(if (WorldMapData.isLoaded) true else null) }
+    when (ready) {
+        null -> {
+            LaunchedEffect(accountNamespace, renderer) {
+                ready = cancellableRunCatching { WorldMapData.ensureLoaded().isNotEmpty() }.getOrDefault(false)
+            }
+            LoadingState(tag = "motion-map-loading")
+        }
+        false -> RetryState(
+            error = UserFacingError(LocalUiStrings.current.text(UiTextWorld.EXPLORE_MAP_CATALOGUE_UNAVAILABLE)),
+            onRetry = { ready = null },
+            tag = "motion-map-unavailable", actionTag = "motion-map-retry", quiet = true,
+        )
+        true -> return true
+    }
+    return false
+}
+
 /**
  * Live in-app vector player for prepared MotionScript v2 compositions (60 fps).
  * No MP4 fetch, no native encoder, no codec dependency and no mobile export button (TV-541).
@@ -181,6 +208,7 @@ internal fun MotionCompositionPlayer(
     showNoExportNote: Boolean = true,
     previewHeightLimit: Dp? = null,
 ) {
+    if (renderer.needsWorldMap && !motionMapReady(accountNamespace, renderer)) return
     key(accountNamespace, renderer) {
         val strings = LocalUiStrings.current
         val lifecycle = rememberMotionAppLifecycle()

@@ -302,8 +302,16 @@ class StartupWebE2ETest : WebE2ESupport() {
             captureEvidence("web-startup-phone")
             page.setViewportSize(viewport.width, viewport.height)
         }
-        checkNotNull(pending).resume()
-        page.unroute("**/composeApp.js")
+        // Let the real empty-account dashboard settle before querying Compose controls.
+        val summary = page.waitForResponse({ response ->
+            response.request().method() == "GET" &&
+                response.url().substringBefore('?').endsWith("/api/v1/dashboard/summary")
+        }) {
+            checkNotNull(pending).resume()
+            page.unroute("**/composeApp.js")
+        }
+        check(summary.ok()) { "Startup must load the live summary" }
+        check(com.google.gson.JsonParser.parseString(summary.text()).asJsonObject.get("totalFlights").asInt == 0)
         shell.waitFor(com.microsoft.playwright.Locator.WaitForOptions().setState(WaitForSelectorState.DETACHED))
         page.waitForCondition { dashboardResponse != null }
         val dashboard = JsonParser.parseString(checkNotNull(dashboardResponse).text()).asJsonObject

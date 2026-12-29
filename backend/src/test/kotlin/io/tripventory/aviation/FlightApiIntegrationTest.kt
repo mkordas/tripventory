@@ -581,6 +581,31 @@ class FlightApiIntegrationTest {
 
 
     @Test
+    fun `helicopter trip round trips through persistence without becoming a commercial flight`() {
+        val response = post("/api/v1/road-trips/historical", """{
+            "title":"Central Europe helicopter transfer",
+            "travelMode":"HELICOPTER",
+            "startsOn":"2025-08-01",
+            "endsOn":"2025-08-04",
+            "cityStops":[
+              {"geoEntityId":"20000000-0000-4000-8000-000000000001","arrivalOn":"2025-08-01","departureOn":"2025-08-02"},
+              {"geoEntityId":"20000000-0000-4000-8000-000000000002","arrivalOn":"2025-08-02","departureOn":"2025-08-03"},
+              {"geoEntityId":"20000000-0000-4000-8000-000000000003","arrivalOn":"2025-08-03","departureOn":"2025-08-04"}
+            ]
+        }""")
+        assertEquals(201, response.statusCode())
+        assertTrue(response.body().contains("HISTORICAL_CITIES"))
+        assertTrue(response.body().contains("\"travelMode\":\"HELICOPTER\""))
+        val tripId = Regex("\"id\":\"([^\"]+)\"").find(response.body())?.groupValues?.get(1)
+            ?: error("Road trip ID missing")
+        val saved = get("/api/v1/road-trips/$tripId")
+        assertEquals(200, saved.statusCode())
+        assertTrue(saved.body().contains("\"travelMode\":\"HELICOPTER\""))
+        val activityType = jdbc.queryForObject("SELECT activity_type FROM activity WHERE id = (SELECT activity_id FROM road_trip_entry WHERE id = ?)", String::class.java, UUID.fromString(tripId))
+        assertEquals("HELICOPTER_RIDE", activityType)
+    }
+
+    @Test
     fun `historical road trip preserves exactly the city order entered`() {
         val response = post("/api/v1/road-trips/historical", """{
             "title":"Central Europe ferry weekend",

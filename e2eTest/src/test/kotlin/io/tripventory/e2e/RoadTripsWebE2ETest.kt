@@ -298,12 +298,14 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
     }
 
     @Test
+    @Tag("smoke")
     fun `a trip opens on its own page with a map and a shareable summary`() = withFailureArtifact {
         page.navigate(webBaseUrl)
         page.locator("#navigation-road_trips").clickCompose()
         page.locator("#road-trip-city-search").waitFor()
         // Dated far before every other E2E trip: the first-time chip is server-side and counts the whole history.
-        page.selectDate("road-trip-dates", "2000-07-01")
+        // Stops without their own dates inherit only a bounded trip interval (stopFactDate).
+        page.selectDate("road-trip-dates", "2000-07-01", until = "2000-07-04", closesOnEndSelection = true)
         page.locator("#road-trip-city-search").waitFor()
         for ((query, label) in listOf("Paris" to "+ Paris · France", "Frankfurt" to "+ Frankfurt · Germany")) {
             page.fillCompose("Find a place", query)
@@ -314,10 +316,27 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
         page.locator("#road-trip-done").clickComposeInMainList()
         val saved = page.locator("[id^='road-trip-item-']").filter(
             com.microsoft.playwright.Locator.FilterOptions().setHasText("Paris → Frankfurt"))
-        assertThat(saved).containsText("★ France")
+        fun assertFranceFirstVisit() {
+            assertThat(saved).containsText("★")
+            assertThat(saved).containsText("France")
+            // The first-visit group may be merged into the clickable card or
+            // exposed as a labelled descendant; require the actual country label.
+            val franceFirst = Pattern.compile("\\bFirst recorded visit: France\\b")
+            val labelled = saved.and(page.getByLabel(franceFirst)).or(saved.getByLabel(franceFirst))
+            assertThat(labelled.first()).isVisible()
+        }
+        assertFranceFirstVisit()
+        captureResponsiveEvidence("first-road-visit-wide", "first-road-visit-phone",
+            saved, phoneBottomInset = 88.0)
+        val originalViewport = requireNotNull(page.viewportSize())
+        page.setViewportSize(390, 844)
+        saved.scrollComposeInMainList(browserBottomInset = 88.0, minimumStableMillis = 350L)
+        assertFranceFirstVisit()
+        page.setViewportSize(originalViewport.width, originalViewport.height)
         saved.clickComposeInMainList(horizontalFraction = 0.25)
         page.locator("#road-trip-detail-page").waitFor()
         page.locator("#road-trip-detail-map").waitFor()
+        assertThat(page.locator("#road-trip-detail-first-time")).containsText("First recorded visit")
         // The actual dated city trip has no attraction-bound experience summary.
         // Unknown timing must not invent a warning or recommendation.
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(
@@ -622,8 +641,12 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
         sort.clickComposeInMainList()
         page.locator("#road-trip-sort-added").clickCompose()
         assertSortHeader()
+        trip.scrollComposeInMainList(browserBottomInset = 152.0, minimumStableMillis = 350L)
+        assertThat(trip).containsText("Francja")
+        assertThat(trip).containsText("Niemcy")
         val phoneCard = checkNotNull(trip.boundingBox())
-        assertTrue(phoneCard.height <= 120 && phoneCard.y + phoneCard.height < 692, "Phone itinerary must clear the capture dock")
+        assertTrue(phoneCard.height <= 120, "Compact phone itinerary height: ${phoneCard.height}")
+        assertTrue(phoneCard.y + phoneCard.height < 692, "Phone itinerary must clear the capture dock: $phoneCard")
         page.setViewportSize(360, 844)
         page.waitForCondition { (page.locator("#main-scroll-list").boundingBox()?.width ?: 0.0) in 240.0..360.0 }
         assertSortHeader()
@@ -632,7 +655,7 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
         page.setViewportSize(1440, 1000)
         page.waitForCondition { (page.locator("#main-scroll-list").boundingBox()?.width ?: 0.0) > 600.0 }
         assertSortHeader()
-        captureResponsiveEvidence("trips-wide", "trips-phone", trip, restoreListGeometry = false)
+        captureResponsiveEvidence("trips-wide", "trips-phone", trip, phoneBottomInset = 152.0, restoreListGeometry = false)
     }
 
     @Test

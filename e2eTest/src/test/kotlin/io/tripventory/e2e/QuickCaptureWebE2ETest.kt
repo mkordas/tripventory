@@ -9,7 +9,7 @@ import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
 class QuickCaptureWebE2ETest : WebE2ESupport() {
     private fun openOverviewCapture(populatedFlightFixture: Boolean = false) {
         if (populatedFlightFixture) {
-            // Booking-mode consent is independent of onboarding. A genuine local
+            // Passenger-verdict and booking-mode consent are independent of onboarding. A genuine local
             // completed flight makes this fixture use the ordinary Overview header.
             seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
             val summary = page.waitForResponse({ response -> response.request().method() == "GET" &&

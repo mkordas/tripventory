@@ -1,7 +1,10 @@
 package io.tripventory.compose.explore
 
 import androidx.compose.ui.unit.IntSize
+import io.tripventory.compose.explore.map.EarthSightGeometry
 import io.tripventory.compose.explore.map.MapCameraState
+import io.tripventory.shared.api.EntityGeometryDto
+import io.tripventory.shared.api.GeoPointDto
 import io.tripventory.shared.api.SightCatalogItemDto
 import io.tripventory.shared.explore.ExploreIndex
 import io.tripventory.shared.explore.ExploreQuery
@@ -10,6 +13,7 @@ import io.tripventory.shared.explore.GeoPoint
 import io.tripventory.shared.explore.MapNode
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -118,5 +122,57 @@ class ExploreSightMapTest {
         assertNull(index.anchorFor("invalid"))
         val nodes = index.nodes(ExploreQuery(), ExploreState.EMPTY, 8)
         assertEquals(listOf("mountain"), nodes.filterIsInstance<MapNode.Place>().map { it.id })
+    }
+
+    private fun dto(lat: Double, lon: Double) = GeoPointDto(lat, lon)
+
+    private fun framed(shape: SightShape, maxZoom: Double = MapCameraState.MAX_ZOOM): MapCameraState {
+        val camera = MapCameraState(preventRepeatedWorld = true)
+        camera.updateViewport(IntSize(360, 500), 1f)
+        frameSight(camera, shape, maxZoom)
+        return camera
+    }
+
+    private fun assertVisible(camera: MapCameraState, points: List<GeoPoint>) = points.forEach {
+        val at = camera.project(it)
+        assertTrue(at.x in 0f..360f && at.y in 0f..500f, "$it is outside the viewport at $at")
+    }
+
+    @Test
+    fun mountainPointAndCityOutlineFrameTheirOwnGeometry() {
+        val mountain = sightShape(EntityGeometryDto(points = listOf(dto(45.9766, 7.6585))))
+        assertIs<EarthSightGeometry.Point>(sightFrameGeometry(mountain))
+        val close = framed(mountain)
+        assertEquals(MapCameraState.SINGLE_POINT_FIT_ZOOM, close.zoom)
+        assertVisible(close, mountain.all)
+        // Atlas alone is blank close up, so its frame stays at country context.
+        assertEquals(6.0, framed(mountain, maxZoom = 6.0).zoom)
+
+        val city = sightShape(EntityGeometryDto(outlines = listOf(listOf(
+            dto(41.88, 12.47), dto(41.91, 12.47), dto(41.91, 12.51), dto(41.88, 12.51),
+        ))))
+        assertIs<EarthSightGeometry.Polygon>(sightFrameGeometry(city))
+        assertVisible(framed(city), city.all)
+    }
+
+    @Test
+    fun islandsAcrossTheSeamAreBoxedRatherThanReadAsHoles() {
+        val island = sightShape(EntityGeometryDto(outlines = listOf(
+            listOf(dto(-16.9, 179.8), dto(-16.7, 179.9), dto(-16.9, 179.95)),
+            listOf(dto(-16.8, -179.9), dto(-16.6, -179.8), dto(-16.8, -179.7)),
+        )))
+        assertIs<EarthSightGeometry.Bounds>(sightFrameGeometry(island))
+        assertVisible(framed(island), island.all)
+    }
+
+    @Test
+    fun missingOrInvalidGeometryOffersNothingToExpand() {
+        val missing = sightShape(EntityGeometryDto())
+        val invalid = sightShape(EntityGeometryDto(points = listOf(dto(95.0, 7.0)),
+            outlines = listOf(listOf(dto(1.0, 1.0), dto(2.0, 2.0)))))
+        for (shape in listOf(missing, invalid)) {
+            assertTrue(shape.all.isEmpty())
+            assertNull(sightFrameGeometry(shape))
+        }
     }
 }

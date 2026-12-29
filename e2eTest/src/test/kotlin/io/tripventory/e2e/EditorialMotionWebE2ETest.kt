@@ -309,6 +309,40 @@ class EditorialMotionWebE2ETest : WebE2ESupport() {
             // Fixture 1: Benelux — load public facts and verify live vector preview + provenance
             clickAuthoring("editorial-load-facts")
             page.locator("#motion-v2-player").waitFor()
+            assertThat(page.locator("#editorial-import-panel")).isVisible()
+            assertThat(page.locator("#editorial-download-pack")).isVisible()
+            assertThat(page.locator("#editorial-import-file")).isVisible()
+            assertThat(page.locator("#editorial-paste-script")).isVisible()
+            context.grantPermissions(listOf("clipboard-read", "clipboard-write"))
+            val packExample = listOf(
+                java.io.File("docs/api/motion/editorial.motion.json"),
+                java.io.File("../docs/api/motion/editorial.motion.json"),
+            ).first { it.isFile }.readText()
+            page.evaluate("value => navigator.clipboard.writeText(value)", packExample)
+            clickAuthoring("editorial-paste-script")
+            val topicField = page.locator("#editorial-topic-ref")
+            if (topicField.evaluate("element => element instanceof HTMLInputElement || element instanceof HTMLTextAreaElement") == true) {
+                assertThat(topicField).hasValue("synthetic-ranked-route-reel")
+            } else {
+                assertThat(topicField).containsText("synthetic-ranked-route-reel")
+            }
+            clickAuthoring("editorial-dry-run")
+            page.locator("#motion-preview").waitFor()
+            // The first frame has no text or pins yet. Its upper half must already contain the atlas.
+            val preview = page.locator("#motion-preview")
+            assertThat(page.locator("#motion-counter")).hasText("0:00 / 0:45")
+            page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+            val bounds = requireNotNull(preview.boundingBox())
+            val clip = com.microsoft.playwright.Page.ScreenshotOptions().setClip(
+                bounds.x + 2, bounds.y + 2, bounds.width - 4, bounds.height / 2 - 4,
+            )
+            val opening = javax.imageio.ImageIO.read(page.screenshot(clip).inputStream())
+            val pixels = opening.getRGB(0, 0, opening.width, opening.height, null, 0, opening.width)
+            assertTrue(pixels.count { it != pixels.first() } > pixels.size / 100, "Imported map is blank")
+            page.locator("#motion-scrub").clickCompose(requireWholeBounds = true)
+            assertThat(page.locator("#motion-counter")).hasText(java.util.regex.Pattern.compile("0:2[12] / 0:45"))
+            assertThat(preview).hasAccessibleName(java.util.regex.Pattern.compile("Synthetic data"))
+            captureEvidence("editorial-motion-import-wide", stable = true)
             assertThat(page.locator("#motion-preview")).isVisible()
             assertThat(page.locator("#motion-no-export")).hasCount(0)
             assertThat(page.locator("#editorial-preview-note")).containsText("Saving images or video is not available yet.")
