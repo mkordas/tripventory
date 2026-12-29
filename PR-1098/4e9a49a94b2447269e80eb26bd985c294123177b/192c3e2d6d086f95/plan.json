@@ -1,7 +1,7 @@
 {
   "pr": 1098,
-  "head": "91b6d65829a9ab759d0a003b3924c50c3fd7f13f",
-  "revision": "91b6d65829a9ab759d0a003b3924c50c3fd7f13f",
+  "head": "4e9a49a94b2447269e80eb26bd985c294123177b",
+  "revision": "4e9a49a94b2447269e80eb26bd985c294123177b",
   "spec": "flight-handoff",
   "views": [
     "flight-handoff-offer-phone",
@@ -18,5 +18,5 @@
     "flight-handoff-off-route-wide": "desktop",
     "flight-handoff-denied-wide": "desktop"
   },
-  "key": "4a85fa01277f5a17"
+  "key": "192c3e2d6d086f95"
 }
