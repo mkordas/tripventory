@@ -84,6 +84,8 @@ import io.tripventory.compose.accent
 import io.tripventory.compose.art.InkState
 import io.tripventory.compose.art.PlaceArt
 import io.tripventory.compose.art.LocalPlaceArtStore
+import io.tripventory.compose.countryprofile.CountryCollectorHeader
+import io.tripventory.compose.countryprofile.CountryCollectorSlots
 import io.tripventory.compose.icons.CollectibleCategory
 import io.tripventory.shared.api.CreateVisitRequestDto
 import io.tripventory.shared.domain.CheckInDates
@@ -138,6 +140,10 @@ internal fun EntityDetailPage(
     evidenceReturnMemory: EvidenceReturnMemory? = null,
     onOpenEvidenceTarget: ((io.tripventory.shared.api.EvidenceTargetDto, EvidenceReturnContext) -> Unit)? = null,
     onOpenLiveSharingSettings: (() -> Unit)? = null,
+    /** True on `#/country/<key>`, where the profile shows before its canonical entity ID is known. */
+    countryRoute: Boolean = false,
+    /** Draws a country as its Country Profile; null keeps the generic card (no profile exists for this territory). */
+    countryPage: (@Composable (slots: CountryCollectorSlots?) -> Unit)? = null,
 ) {
     val strings = LocalUiStrings.current
     val inkInMoment = LocalInkInMoment.current
@@ -212,6 +218,7 @@ internal fun EntityDetailPage(
         sheetOpen = false; notice = null; saveFailed = null
     }
     LaunchedEffect(entityId, reload, disconnected, accountNamespace, readCache) {
+        if (entityId.isEmpty()) return@LaunchedEffect
         if (disconnected) {
             allowLocal = !blocked
             loadFailed = true
@@ -260,6 +267,273 @@ internal fun EntityDetailPage(
         }
     }
 
+    // Shared by the generic card and the Country Profile, so both keep one check-in, undo and visit state.
+    val liveBar: @Composable (EntityDetailDto) -> Unit = { card ->
+        if (!sheetOpen) {
+            androidx.compose.runtime.key(accountNamespace) {
+                io.tripventory.compose.live.PlaceHereNowBar(
+                    entity = card,
+                    api = api,
+                    reloadKey = reload,
+                    onCaptured = {
+                        scope.launch { cancellableRunCatching { exploreStore?.refresh() } }
+                        reload++
+                        onChanged()
+                    },
+                    onOpenLiveSharingSettings = onOpenLiveSharingSettings,
+                )
+            }
+        }
+    }
+    val checkIn: @Composable (EntityDetailDto) -> Unit = { card ->
+        var overviewConfirmed by remember(card.id, sheetOpen) { mutableStateOf(false) }
+        LaunchedEffect(card.id, openCheckIn, sheetOpen) {
+            if (!allowsManualVisit(card.entityType) && (openCheckIn || sheetOpen)) {
+                sheetOpen = false
+                if (openCheckIn) onCheckInOpened()
+            }
+        }
+        if (sheetOpen && allowsManualVisit(card.entityType) && card.sightParts.isNotEmpty() && !overviewConfirmed) {
+            LaunchedEffect(card.id) {
+                androidx.compose.runtime.withFrameNanos { }
+                checkInPosition.bringIntoView()
+            }
+            Column(Modifier.bringIntoViewRequester(checkInPosition).testTag("entity-visit-choice"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                PlaceChips(card.sightParts, "entity-visit-parts") {
+                    focus.clearFocus(force = true)
+                    sheetOpen = false
+                    if (openCheckIn) onCheckInOpened()
+                    onOpenEntity(it)
+                }
+                ActionPill(
+                    text = strings.text(UiTextEntity.MARK_VISITED) + " · " + card.name,
+                    icon = StatIcons.Place, filled = false,
+                    modifier = Modifier.testTag("entity-visit-overview"),
+                    onClick = { focus.clearFocus(force = true); overviewConfirmed = true },
+                )
+                TextButton(onClick = {
+                    focus.clearFocus(force = true)
+                    sheetOpen = false
+                    if (openCheckIn) onCheckInOpened()
+                }) {
+                    Text(strings.text(UiTextEntity.CHECKIN_CANCEL))
+                }
+            }
+        } else if (sheetOpen && allowsManualVisit(card.entityType)) {
+            LaunchedEffect(openCheckIn) {
+                if (openCheckIn || overviewConfirmed) {
+                    androidx.compose.runtime.withFrameNanos { }
+                    checkInPosition.bringIntoView()
+                    if (openCheckIn) onCheckInOpened()
+                }
+            }
+            HumanCheckInSheet(
+                api = api, accountNamespace = accountNamespace, entity = card, today = today, busy = saving, failedMessage = saveFailed,
+                modifier = Modifier.bringIntoViewRequester(checkInPosition),
+                onDismiss = { focus.clearFocus(force = true); sheetOpen = false; if (openCheckIn) onCheckInOpened() },
+                onConfirm = { target, dates, countryIds ->
+                    focus.clearFocus(force = true)
+                    scope.launch {
+                        saving = true; saveFailed = null
+                        val wasVisited = target.visited
+                        val priorInk = exploreStore?.snapshot?.value?.state?.inkStateOf(target.id)
+                        try {
+                            val request = CreateVisitRequestDto(target.id, dates.precision, dates.startsOn, dates.endsOn,
+                                stayGroupId = repeatStayGroup.takeIf { wasVisited },
+                                countryGeoEntityIds = countryIds.takeIf { it.isNotEmpty() })
+                            if (submittedRequest != null && submittedRequest != request) operationId = offlineOutbox.newClientMutationId()
+                            submittedRequest = request
+                            val visit = when (val result = saveManualVisit(request, offlineOutbox, queueOnly = OfflineMode.disconnected.value, operationId = operationId, create = { visit, id -> api.createVisitIdempotent(visit, id, accountNamespace) })) {
+                                is ManualVisitResult.Saved -> result.visit
+                                is ManualVisitResult.Rejected -> throw result.error
+                                ManualVisitResult.StorageFailed -> {
+                                    saveFailed = strings.text(UiTextWorld.VISIT_OFFLINE_FAILED)
+                                    return@launch
+                                }
+                                ManualVisitResult.Queued -> {
+                                    sheetOpen = false
+                                    notice = strings.text(UiTextWorld.VISIT_SAVED_OFFLINE)
+                                    cancellableRunCatching { refreshOfflineQueue(); exploreStore?.recompute() }
+                                    return@launch
+                                }
+                            }
+                            enqueueInkInMoment(
+                                controller = inkInMoment,
+                                entityType = target.entityType,
+                                placeId = target.id,
+                                placeName = target.name,
+                                artKey = target.artKey,
+                                categoryCode = target.categoryCode,
+                                visit = visit,
+                                dates = CheckInDates(dates.precision, dates.startsOn, dates.endsOn),
+                                priorInk = priorInk,
+                                wasVisited = wasVisited,
+                                afterUndo = { notice = null; reload++; onChanged() },
+                                undatedLabel = strings.text(UiTextEntity.CHECKIN_UNDATED),
+                                todayLabel = strings.text(UiTextEntity.CHECKIN_TODAY),
+                                monthName = strings::shortMonthName,
+                            )
+                            cancellableRunCatching { exploreStore?.refresh() }
+                            sheetOpen = false; notice = strings.text(UiTextEntity.CHECKIN_SAVED); reload++; onChanged()
+                        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                            throw cancelled
+                        } catch (error: Exception) {
+                            saveFailed = (error as? ApiCallException)?.message?.takeIf { it.isNotBlank() } ?: strings.text(UiTextEntity.CHECKIN_FAILED)
+                        } finally {
+                            saving = false
+                        }
+                    }
+                }
+            )
+        }
+    }
+    val memoryHunt: @Composable (EntityDetailDto) -> Unit = { card ->
+        if (card.memoryHunt) MemoryHuntSection(
+            api, accountNamespace, card.id, card.name, today, setBrowseMemory, onOpenEntity,
+            onChanged = { reload++; onChanged() },
+            onShowOnMap = onShowHuntOnMap,
+        )
+    }
+    val placeRelations: @Composable (EntityDetailDto) -> Unit = { card ->
+        val parents = (card.sightParents + card.ancestors).distinctBy { it.id }
+        val children = card.children.filterNot { child -> card.sightParts.any { it.id == child.id } }.distinctBy { it.id }
+        val relations = listOf(
+            Triple(strings.text(UiTextEntity.PART_OF), parents, "entity-parents"),
+            Triple(strings.text(insideKey(card.entityType)), children, if (card.sightParts.isEmpty()) "entity-children" else "entity-other-children"),
+            Triple(strings.text(UiTextEntity.RELATED_SIGHTS), card.relatedSights, "entity-related-sights"),
+        ).filter { it.second.isNotEmpty() }
+        if (relations.isNotEmpty()) {
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                val columns = if (card.entityType == "ATTRACTION" && maxWidth >= 760.dp &&
+                    relations.all { it.second.size <= 4 }) minOf(relations.size, if (maxWidth >= 920.dp) 3 else 2) else 1
+                Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                    relations.chunked(columns).forEach { group ->
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                            group.forEach { (title, items, tag) ->
+                                if (card.entityType == "ATTRACTION") {
+                                    Column(Modifier.weight(1f)) {
+                                        Text(title, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                        PlaceChips(items, tag, onOpenEntity)
+                                    }
+                                } else {
+                                    EntitySection(title, Modifier.weight(1f)) { PlaceChips(items, tag, onOpenEntity) }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    val placeSets: @Composable (EntityDetailDto) -> Unit = { card ->
+        if (card.sets.isNotEmpty()) EntitySection(strings.text(UiTextEntity.SETS)) {
+            EntitySetsSection(
+                api, card.sets, reload, card.id, setBrowseMemory, onOpenEntity, onShowHuntOnMap,
+                evidenceReturnMemory = evidenceReturnMemory,
+                onOpenEvidenceTarget = onOpenEvidenceTarget,
+            )
+        }
+    }
+    val visitHistory: @Composable (EntityDetailDto) -> Unit = { card ->
+        val usesExploreActions = exploreStore != null && card.lifecycleStatus == "ACTIVE" &&
+            (card.entityType == "ATTRACTION" || card.sets.isNotEmpty())
+        val exploreSnap = exploreStore?.snapshot?.collectAsState()?.value
+        val repeatVisitInSection = allowsManualVisit(card.entityType) && usesExploreActions &&
+            exploreSnap?.serverRevision != null &&
+            !exploreSnap.editionMismatch &&
+            !sheetOpen &&
+            (card.visited || exploreSnap.state.project(card.id).isBeen)
+        val logAnotherAction: (@Composable () -> Unit)? = if (repeatVisitInSection) {
+            {
+                TextButton(
+                    onClick = { focus.clearFocus(force = true); saveFailed = null; sheetOpen = true },
+                    modifier = Modifier.heightIn(min = 48.dp).testTag("entity-mark-visited"),
+                ) { Text(strings.text(UiTextEntity.MARK_AGAIN)) }
+            }
+        } else null
+        EntitySection(strings.text(UiTextEntity.YOUR_VISITS), modifier = Modifier.bringIntoViewRequester(visitsPosition), trailing = logAnotherAction) {
+            if (card.visits.isEmpty()) Text(strings.text(UiTextEntity.NO_VISITS), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("entity-no-visits"))
+            card.visits.forEach { visit ->
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                    StatusBadge(StatIcons.CalendarMonth, active = true)
+                    Column(Modifier.weight(1f)) {
+                        Text(visitLabel(visit, strings.text(UiTextEntity.UNDATED)), fontWeight = FontWeight.SemiBold, modifier = Modifier.testTag("entity-visit"))
+                        // A multi-country visit lists every country side it was saved with.
+                        val sideNames = card.countrySides.filter { it.id in visit.countrySideIds }.map { it.name }
+                        if (sideNames.isNotEmpty()) Text(
+                            sideNames.joinToString(" · "), style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("entity-visit-sides")
+                        )
+                    }
+                    // Derived rows are never listed here (RV-01); every row is a primary visit, so edit and delete always apply.
+                    TextButton(onClick = { focus.clearFocus(force = true); editing = visit }, modifier = Modifier.testTag("entity-visit-edit-${visit.id}")) { Text(strings.text(UiText.EDIT)) }
+                    TextButton(
+                        onClick = {
+                            focus.clearFocus(force = true)
+                            scope.launch {
+                                runCatching { api.deleteVisit(visit.id) }
+                                    .onSuccess {
+                                        cancellableRunCatching { exploreStore?.refresh() }
+                                        deleted = visit; notice = null; reload++; onChanged()
+                                    }
+                                    .onFailure { notice = strings.text(UiTextVisitEdit.DELETE_FAILED) }
+                            }
+                        },
+                        modifier = Modifier.testTag("entity-visit-delete-${visit.id}")
+                    ) { Text(strings.text(UiTextVisitEdit.DELETE), color = MaterialTheme.colorScheme.error) }
+                }
+                // Opens in place under the row that was tapped: as a pop-up it crashed and took seconds to appear on Compose Web.
+                if (editing?.id == visit.id) VisitEditSheet(api, visit.asTimelineEntry(card.name), inline = true, onDismiss = { focus.clearFocus(force = true); editing = null }, onSaved = {
+                    editing = null; notice = strings.text(UiTextVisitEdit.SAVED); reload++
+                    scope.launch { cancellableRunCatching { exploreStore?.refresh() } }
+                    onChanged()
+                })
+            }
+        }
+        deleted?.let { gone ->
+            VisitUndoRow(strings, card.name) {
+                scope.launch {
+                    runCatching { api.restoreActivity(gone.activityId) }
+                        .onSuccess {
+                            cancellableRunCatching { exploreStore?.refresh() }
+                            deleted = null; reload++; onChanged()
+                        }
+                        .onFailure { notice = strings.text(UiTextVisitEdit.DELETE_FAILED) }
+                }
+            }
+        }
+    }
+
+    val card = entity.takeUnless { blocked }
+    if (countryPage != null && (countryRoute || card?.entityType == "TERRITORIAL_UNIT")) {
+        countryPage(card?.let { country ->
+            CountryCollectorSlots(
+                header = {
+                    CountryCollectorHeader(
+                        card = country,
+                        notice = notice,
+                        showLogVisit = !sheetOpen,
+                        onLogVisit = { focus.clearFocus(force = true); saveFailed = null; sheetOpen = true },
+                    ) {
+                        liveBar(country)
+                        checkIn(country)
+                    }
+                },
+                places = { placeRelations(country) },
+                story = {
+                    if (focusVisitId != null) LaunchedEffect(focusVisitId) {
+                        androidx.compose.runtime.withFrameNanos { }
+                        visitsPosition.bringIntoView()
+                    }
+                    memoryHunt(country)
+                    if (country.sets.isNotEmpty()) placeSets(country)
+                    visitHistory(country)
+                },
+            )
+        })
+        return
+    }
+
     Column(Modifier.fillMaxWidth().padding(horizontal = 4.dp).testTag("entity-page"), verticalArrangement = Arrangement.spacedBy(if (compactDetail) 8.dp else 14.dp)) {
         var backFocused by remember { mutableStateOf(false) }
         val backRequester = remember { FocusRequester() }
@@ -290,7 +564,6 @@ internal fun EntityDetailPage(
                 }
             }
         }
-        val card = entity.takeUnless { blocked }
         when {
             missing -> Text(strings.text(UiTextEntity.NOT_FOUND), modifier = Modifier.testTag("entity-not-found"))
             (loadFailed || blocked) && card == null -> {
@@ -577,124 +850,11 @@ internal fun EntityDetailPage(
                                 // The live-consent request resolves asynchronously. Keep its variable-height
                                 // control outside both vertically centered hero rows so hydration cannot move
                                 // an already-visible rarity or Log visit target under the traveller's pointer.
-                                if (!sheetOpen) {
-                                    androidx.compose.runtime.key(accountNamespace) {
-                                        io.tripventory.compose.live.PlaceHereNowBar(
-                                            entity = card,
-                                            api = api,
-                                            reloadKey = reload,
-                                            onCaptured = {
-                                                scope.launch { cancellableRunCatching { exploreStore?.refresh() } }
-                                                reload++
-                                                onChanged()
-                                            },
-                                            onOpenLiveSharingSettings = onOpenLiveSharingSettings,
-                                        )
-                                    }
-                                }
+                                liveBar(card)
                                 if (card.entityType == "ATTRACTION" && artResolved && !hasArt) {
                                     ApprovedPlacePhotoFallback(card.id, card.name)
                                 }
-                                var overviewConfirmed by remember(card.id, sheetOpen) { mutableStateOf(false) }
-                                LaunchedEffect(card.id, openCheckIn, sheetOpen) {
-                                    if (!allowsManualVisit(card.entityType) && (openCheckIn || sheetOpen)) {
-                                        sheetOpen = false
-                                        if (openCheckIn) onCheckInOpened()
-                                    }
-                                }
-                                if (sheetOpen && allowsManualVisit(card.entityType) && card.sightParts.isNotEmpty() && !overviewConfirmed) {
-                                    LaunchedEffect(card.id) {
-                                        androidx.compose.runtime.withFrameNanos { }
-                                        checkInPosition.bringIntoView()
-                                    }
-                                    Column(Modifier.bringIntoViewRequester(checkInPosition).testTag("entity-visit-choice"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                        PlaceChips(card.sightParts, "entity-visit-parts") {
-                                            focus.clearFocus(force = true)
-                                            sheetOpen = false
-                                            if (openCheckIn) onCheckInOpened()
-                                            onOpenEntity(it)
-                                        }
-                                        ActionPill(
-                                            text = strings.text(UiTextEntity.MARK_VISITED) + " · " + card.name,
-                                            icon = StatIcons.Place, filled = false,
-                                            modifier = Modifier.testTag("entity-visit-overview"),
-                                            onClick = { focus.clearFocus(force = true); overviewConfirmed = true },
-                                        )
-                                        TextButton(onClick = {
-                                            focus.clearFocus(force = true)
-                                            sheetOpen = false
-                                            if (openCheckIn) onCheckInOpened()
-                                        }) {
-                                            Text(strings.text(UiTextEntity.CHECKIN_CANCEL))
-                                        }
-                                    }
-                                } else if (sheetOpen && allowsManualVisit(card.entityType)) {
-                                    LaunchedEffect(openCheckIn) {
-                                        if (openCheckIn || overviewConfirmed) {
-                                            androidx.compose.runtime.withFrameNanos { }
-                                            checkInPosition.bringIntoView()
-                                            if (openCheckIn) onCheckInOpened()
-                                        }
-                                    }
-                                    HumanCheckInSheet(
-                                        api = api, accountNamespace = accountNamespace, entity = card, today = today, busy = saving, failedMessage = saveFailed,
-                                        modifier = Modifier.bringIntoViewRequester(checkInPosition),
-                                        onDismiss = { focus.clearFocus(force = true); sheetOpen = false; if (openCheckIn) onCheckInOpened() },
-                                        onConfirm = { target, dates, countryIds ->
-                                            focus.clearFocus(force = true)
-                                            scope.launch {
-                                                saving = true; saveFailed = null
-                                                val wasVisited = target.visited
-                                                val priorInk = exploreStore?.snapshot?.value?.state?.inkStateOf(target.id)
-                                                try {
-                                                    val request = CreateVisitRequestDto(target.id, dates.precision, dates.startsOn, dates.endsOn,
-                                                        stayGroupId = repeatStayGroup.takeIf { wasVisited },
-                                                        countryGeoEntityIds = countryIds.takeIf { it.isNotEmpty() })
-                                                    if (submittedRequest != null && submittedRequest != request) operationId = offlineOutbox.newClientMutationId()
-                                                    submittedRequest = request
-                                                    val visit = when (val result = saveManualVisit(request, offlineOutbox, queueOnly = OfflineMode.disconnected.value, operationId = operationId, create = { visit, id -> api.createVisitIdempotent(visit, id, accountNamespace) })) {
-                                                        is ManualVisitResult.Saved -> result.visit
-                                                        is ManualVisitResult.Rejected -> throw result.error
-                                                        ManualVisitResult.StorageFailed -> {
-                                                            saveFailed = strings.text(UiTextWorld.VISIT_OFFLINE_FAILED)
-                                                            return@launch
-                                                        }
-                                                        ManualVisitResult.Queued -> {
-                                                            sheetOpen = false
-                                                            notice = strings.text(UiTextWorld.VISIT_SAVED_OFFLINE)
-                                                            cancellableRunCatching { refreshOfflineQueue(); exploreStore?.recompute() }
-                                                            return@launch
-                                                        }
-                                                    }
-                                                    enqueueInkInMoment(
-                                                        controller = inkInMoment,
-                                                        entityType = target.entityType,
-                                                        placeId = target.id,
-                                                        placeName = target.name,
-                                                        artKey = target.artKey,
-                                                        categoryCode = target.categoryCode,
-                                                        visit = visit,
-                                                        dates = CheckInDates(dates.precision, dates.startsOn, dates.endsOn),
-                                                        priorInk = priorInk,
-                                                        wasVisited = wasVisited,
-                                                        afterUndo = { notice = null; reload++; onChanged() },
-                                                        undatedLabel = strings.text(UiTextEntity.CHECKIN_UNDATED),
-                                                        todayLabel = strings.text(UiTextEntity.CHECKIN_TODAY),
-                                                        monthName = strings::shortMonthName,
-                                                    )
-                                                    cancellableRunCatching { exploreStore?.refresh() }
-                                                    sheetOpen = false; notice = strings.text(UiTextEntity.CHECKIN_SAVED); reload++; onChanged()
-                                                } catch (cancelled: kotlinx.coroutines.CancellationException) {
-                                                    throw cancelled
-                                                } catch (error: Exception) {
-                                                    saveFailed = (error as? ApiCallException)?.message?.takeIf { it.isNotBlank() } ?: strings.text(UiTextEntity.CHECKIN_FAILED)
-                                                } finally {
-                                                    saving = false
-                                                }
-                                            }
-                                        }
-                                    )
-                                }
+                                checkIn(card)
                             }
                         }
                         if (!sideMap) {
@@ -713,47 +873,9 @@ internal fun EntityDetailPage(
                         onOpenEntity = onOpenEntity,
                     )
                 }
-                if (card.memoryHunt) MemoryHuntSection(
-                    api, accountNamespace, card.id, card.name, today, setBrowseMemory, onOpenEntity,
-                    onChanged = { reload++; onChanged() },
-                    onShowOnMap = onShowHuntOnMap,
-                )
-                val parents = (card.sightParents + card.ancestors).distinctBy { it.id }
-                val children = card.children.filterNot { child -> card.sightParts.any { it.id == child.id } }.distinctBy { it.id }
-                val relations = listOf(
-                    Triple(strings.text(UiTextEntity.PART_OF), parents, "entity-parents"),
-                    Triple(strings.text(insideKey(card.entityType)), children, if (card.sightParts.isEmpty()) "entity-children" else "entity-other-children"),
-                    Triple(strings.text(UiTextEntity.RELATED_SIGHTS), card.relatedSights, "entity-related-sights"),
-                ).filter { it.second.isNotEmpty() }
-                if (relations.isNotEmpty()) {
-                    BoxWithConstraints(Modifier.fillMaxWidth()) {
-                        val columns = if (card.entityType == "ATTRACTION" && maxWidth >= 760.dp &&
-                            relations.all { it.second.size <= 4 }) minOf(relations.size, if (maxWidth >= 920.dp) 3 else 2) else 1
-                        Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                            relations.chunked(columns).forEach { group ->
-                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp)) {
-                                    group.forEach { (title, items, tag) ->
-                                        if (card.entityType == "ATTRACTION") {
-                                            Column(Modifier.weight(1f)) {
-                                                Text(title, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                                PlaceChips(items, tag, onOpenEntity)
-                                            }
-                                        } else {
-                                            EntitySection(title, Modifier.weight(1f)) { PlaceChips(items, tag, onOpenEntity) }
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-                if (card.sets.isNotEmpty()) EntitySection(strings.text(UiTextEntity.SETS)) {
-                    EntitySetsSection(
-                        api, card.sets, reload, card.id, setBrowseMemory, onOpenEntity, onShowHuntOnMap,
-                        evidenceReturnMemory = evidenceReturnMemory,
-                        onOpenEvidenceTarget = onOpenEvidenceTarget,
-                    )
-                }
+                memoryHunt(card)
+                placeRelations(card)
+                placeSets(card)
                 card.publishedScore?.let { published ->
                     val unrankedTotal: (@Composable () -> Unit)? = if (published.officialRank) null else {
                         {
@@ -795,73 +917,7 @@ internal fun EntityDetailPage(
                         )
                     }
                 }
-                val usesExploreActions = exploreStore != null && card.lifecycleStatus == "ACTIVE" &&
-                    (card.entityType == "ATTRACTION" || card.sets.isNotEmpty())
-                val exploreSnap = exploreStore?.snapshot?.collectAsState()?.value
-                val repeatVisitInSection = allowsManualVisit(card.entityType) && usesExploreActions &&
-                    exploreSnap?.serverRevision != null &&
-                    !exploreSnap.editionMismatch &&
-                    !sheetOpen &&
-                    (card.visited || exploreSnap.state.project(card.id).isBeen)
-                val logAnotherAction: (@Composable () -> Unit)? = if (repeatVisitInSection) {
-                    {
-                        TextButton(
-                            onClick = { focus.clearFocus(force = true); saveFailed = null; sheetOpen = true },
-                            modifier = Modifier.heightIn(min = 48.dp).testTag("entity-mark-visited"),
-                        ) { Text(strings.text(UiTextEntity.MARK_AGAIN)) }
-                    }
-                } else null
-                EntitySection(strings.text(UiTextEntity.YOUR_VISITS), modifier = Modifier.bringIntoViewRequester(visitsPosition), trailing = logAnotherAction) {
-                    if (card.visits.isEmpty()) Text(strings.text(UiTextEntity.NO_VISITS), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("entity-no-visits"))
-                    card.visits.forEach { visit ->
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
-                            StatusBadge(StatIcons.CalendarMonth, active = true)
-                            Column(Modifier.weight(1f)) {
-                                Text(visitLabel(visit, strings.text(UiTextEntity.UNDATED)), fontWeight = FontWeight.SemiBold, modifier = Modifier.testTag("entity-visit"))
-                                // A multi-country visit lists every country side it was saved with.
-                                val sideNames = card.countrySides.filter { it.id in visit.countrySideIds }.map { it.name }
-                                if (sideNames.isNotEmpty()) Text(
-                                    sideNames.joinToString(" · "), style = MaterialTheme.typography.bodySmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("entity-visit-sides")
-                                )
-                            }
-                            // Derived rows are never listed here (RV-01); every row is a primary visit, so edit and delete always apply.
-                            TextButton(onClick = { focus.clearFocus(force = true); editing = visit }, modifier = Modifier.testTag("entity-visit-edit-${visit.id}")) { Text(strings.text(UiText.EDIT)) }
-                            TextButton(
-                                onClick = {
-                                    focus.clearFocus(force = true)
-                                    scope.launch {
-                                        runCatching { api.deleteVisit(visit.id) }
-                                            .onSuccess {
-                                                cancellableRunCatching { exploreStore?.refresh() }
-                                                deleted = visit; notice = null; reload++; onChanged()
-                                            }
-                                            .onFailure { notice = strings.text(UiTextVisitEdit.DELETE_FAILED) }
-                                    }
-                                },
-                                modifier = Modifier.testTag("entity-visit-delete-${visit.id}")
-                            ) { Text(strings.text(UiTextVisitEdit.DELETE), color = MaterialTheme.colorScheme.error) }
-                        }
-                        // Opens in place under the row that was tapped: as a pop-up it crashed and took seconds to appear on Compose Web.
-                        if (editing?.id == visit.id) VisitEditSheet(api, visit.asTimelineEntry(card.name), inline = true, onDismiss = { focus.clearFocus(force = true); editing = null }, onSaved = {
-                            editing = null; notice = strings.text(UiTextVisitEdit.SAVED); reload++
-                            scope.launch { cancellableRunCatching { exploreStore?.refresh() } }
-                            onChanged()
-                        })
-                    }
-                }
-                deleted?.let { gone ->
-                    VisitUndoRow(strings, card.name) {
-                        scope.launch {
-                            runCatching { api.restoreActivity(gone.activityId) }
-                                .onSuccess {
-                                    cancellableRunCatching { exploreStore?.refresh() }
-                                    deleted = null; reload++; onChanged()
-                                }
-                                .onFailure { notice = strings.text(UiTextVisitEdit.DELETE_FAILED) }
-                        }
-                    }
-                }
+                visitHistory(card)
             }
         }
     }
@@ -894,23 +950,4 @@ private fun visitLabel(visit: VisitEpisodeDto, undated: String): String = when {
     visit.startsOn == null -> undated
     visit.endsOn == null || visit.endsOn == visit.startsOn -> visit.startsOn!!
     else -> "${visit.startsOn} – ${visit.endsOn}"
-}
-
-/** Human-readable region line (city and/or country sides) replacing raw coordinates on place detail (TV-1022). */
-internal fun entityRegionLine(card: EntityDetailDto): String? {
-    val city = card.ancestors.firstOrNull { it.entityType == "CITY" && it.name.isNotBlank() }?.name
-    val countries = card.countrySides.map { it.name }.filter(String::isNotBlank).distinct().ifEmpty {
-        card.ancestors.filter { it.entityType in setOf("TERRITORIAL_UNIT", "COUNTRY") && it.name.isNotBlank() }
-            .map { it.name }
-            .distinct()
-    }
-    val parts = buildList {
-        if (city != null && !city.equals(card.name, ignoreCase = true)) add(city)
-        countries.forEach { country ->
-            if (!country.equals(card.name, ignoreCase = true) && none { it.equals(country, ignoreCase = true) }) {
-                add(country)
-            }
-        }
-    }
-    return parts.takeIf { it.isNotEmpty() }?.joinToString(", ")
 }
