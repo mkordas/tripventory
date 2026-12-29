@@ -2,8 +2,9 @@ import os
 import subprocess
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
-from revision import REQUIRED, REPO, ancestor, select_green, validate
+from revision import ORIGIN, REQUIRED, REPO, live_revision, main, select_green, validate
 
 OLD, GREEN, NEW, FOREIGN = ("1"*40, "2"*40, "3"*40, "4"*40)
 
@@ -51,6 +52,21 @@ class SelectionTest(unittest.TestCase):
         missing = {"artifacts":[dict(name="web-e2e-revision",expired=False,size_in_bytes=5)]}
         self.assertEqual((GREEN, 2), select_green(self.fixture([
             run(NEW, 3), run(GREEN, 2)], artifacts={3:missing})))
+
+    def test_complete_alternate_run_for_same_newest_sha_is_not_hidden(self):
+        missing = {"artifacts":[]}
+        self.assertEqual((NEW, 4), select_green(self.fixture([
+            run(NEW, 3), run(NEW, 4), run(GREEN, 2)], artifacts={3:missing})))
+
+    def test_preflight_reads_pinned_public_origin_without_environment_vars(self):
+        with patch.dict(os.environ, {}, clear=True), patch("revision.subprocess.check_output", return_value=OLD) as curl:
+            self.assertEqual(OLD, live_revision())
+            self.assertEqual(f"{ORIGIN}/revision.txt", curl.call_args.args[0][-1])
+
+    def test_mutation_validation_rejects_mismatched_environment_origin(self):
+        with patch.dict(os.environ, {"GITHUB_REPOSITORY":REPO}, clear=True), patch("revision.sys.argv", ["revision.py","validate",GREEN,"2"]):
+            with self.assertRaisesRegex(ValueError, "Unexpected deployment origin"):
+                main()
 
     def test_no_candidate_no_deploy(self):
         self.assertIsNone(select_green(self.fixture([run(NEW, 3, "queued", None)])))

@@ -53,13 +53,13 @@ def select_green(get=api):
     for run in runs:
         if green(run):
             target = sha(run["head_sha"])
-            by_sha.setdefault(target, run)
+            by_sha.setdefault(target, []).append(run)
     # The current main commit history, not workflow completion order, decides recency.
     for commit in history:
         target = sha(commit["sha"])
-        run = by_sha.get(target)
-        if run and has_artifacts(run["id"], get):
-            return target, run["id"]
+        for run in by_sha.get(target, []):
+            if has_artifacts(run["id"], get):
+                return target, run["id"]
     return None
 
 
@@ -72,8 +72,8 @@ def ancestor(older, newer, get=api):
 
 
 def live_revision():
-    if os.environ.get("URL") != ORIGIN:
-        raise ValueError("Unexpected deployment origin")
+    # The check job is intentionally outside the protected deployment environment.
+    # This read is pinned to the existing public service and needs no environment variable.
     value = subprocess.check_output(
         ["curl", "-fsS", "--max-time", "30", f"{ORIGIN}/revision.txt"], text=True
     ).strip()
@@ -112,6 +112,8 @@ def main():
             out.write(f"run_id={run_id}\ntarget_sha={target}\n")
         print(f"Selected green main revision {target} from CI {run_id}")
     elif len(sys.argv) == 4 and sys.argv[1] == "validate":
+        if os.environ.get("URL") != ORIGIN:
+            raise ValueError("Unexpected deployment origin")
         validate(sys.argv[2], sys.argv[3], live_revision())
     else:
         raise ValueError("use select or validate <sha> <run-id>")
