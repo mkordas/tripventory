@@ -541,12 +541,10 @@ abstract class WebE2ESupport {
      * then wait for the standard Overview; never inject preferences or hidden navigation.
      */
     protected fun dismissFirstAtlasForEmptyAccount() {
-        // This helper dismisses the welcome, it does not exercise Import. Its
-        // sibling import tile may be painted without a matching semantic node.
-        // The dedicated first-atlas tests still require both actual controls.
+        // A global status banner may clip Skip behind navigation. Reveal the
+        // actual action inside the main list before the single physical click.
         val skip = page.locator("#first-atlas-skip")
-        skip.waitFor()
-        skip.clickCompose(requireWholeBounds = true, minimumStableMillis = 350L)
+        skip.clickComposeInMainList(minimumStableMillis = 350L)
         skip.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         page.locator("#first-atlas-import").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         page.locator("#overview-stats").waitFor()
@@ -571,11 +569,13 @@ abstract class WebE2ESupport {
             Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.DETACHED)
         )
         locator("#flight-history-header").waitFor()
-        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(locator("#flight-history-total"))
-            .hasText(java.util.regex.Pattern.compile("[0-9]+ flights?"))
+        // A mounted header still shows a dash while history is loading. Await the
+        // existing readiness signal before checking the authoritative count.
         locator("#flight-history-availability").waitFor(
             Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN)
         )
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(locator("#flight-history-total"))
+            .hasText(java.util.regex.Pattern.compile("[0-9]+ flights?"))
     }
 
     /** Open imports only after the history hydration can no longer move the action. */

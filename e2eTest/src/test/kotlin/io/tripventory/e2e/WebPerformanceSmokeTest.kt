@@ -118,39 +118,109 @@ class WebPerformanceSmokeTest : WebE2ESupport() {
         overviewReady()
         val map = page.locator("#country-map-canvas")
         map.waitFor()
-        page.waitForCondition {
-            val box = map.boundingBox() ?: return@waitForCondition false
-            val viewport = checkNotNull(page.viewportSize())
-            val left = maxOf(0.0, box.x)
-            val top = maxOf(0.0, box.y)
-            val right = minOf(viewport.width.toDouble(), box.x + box.width)
-            val bottom = minOf(viewport.height.toDouble(), box.y + box.height)
-            right - left >= 160.0 && bottom - top >= 120.0
+        data class Geometry(val x: Double, val y: Double, val w: Double, val h: Double,
+                            val listX: Double, val listY: Double, val listW: Double, val listH: Double,
+                            val vw: Double, val vh: Double)
+        fun geometry(): Geometry? {
+            // Capture both real Compose controls in the same painted frame, including
+            // the shadow mirror. Separate locator requests can straddle a receipt
+            // banner re-layout and falsely report that the page itself scrolled.
+            val raw = page.evaluate("""
+                () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => {
+                    const app = document.getElementById('tripventory-app');
+                    const hosts = Array.from(app?.querySelectorAll('compose-component') ?? []);
+                    const roots = [...new Set([app, ...hosts.map(h =>
+                        h.shadowRoot ?? h.firstElementChild?.shadowRoot)].filter(Boolean))];
+                    const find = id => roots.flatMap(root => Array.from(root.querySelectorAll('#' + id)));
+                    const maps = find('country-map-canvas'), lists = find('main-scroll-list');
+                    if (maps.length !== 1 || lists.length !== 1) { resolve(null); return; }
+                    const [m] = maps, [l] = lists;
+                    if (!m.isConnected || !l.isConnected || !m.getClientRects().length || !l.getClientRects().length ||
+                        getComputedStyle(m).visibility !== 'visible' ||
+                        getComputedStyle(l).visibility !== 'visible') { resolve(null); return; }
+                    const a = m.getBoundingClientRect(), b = l.getBoundingClientRect();
+                    resolve([a.x,a.y,a.width,a.height,b.x,b.y,b.width,b.height,innerWidth,innerHeight]);
+                })))
+            """.trimIndent()) as? List<*> ?: return null
+            val v = raw.map { (it as? Number)?.toDouble()?.takeIf(Double::isFinite) ?: return null }
+            if (v.size != 10 || v[2] <= 0 || v[3] <= 0 || v[6] <= 0 || v[7] <= 0) return null
+            return Geometry(v[0],v[1],v[2],v[3],v[4],v[5],v[6],v[7],v[8],v[9])
         }
-        nextFrame()
-        val bounds = checkNotNull(map.boundingBox()) { "Overview atlas must be laid out" }
-        val viewport = checkNotNull(page.viewportSize())
-        val left = maxOf(0.0, bounds.x)
-        val top = maxOf(0.0, bounds.y)
-        val right = minOf(viewport.width.toDouble(), bounds.x + bounds.width)
-        val bottom = minOf(viewport.height.toDouble(), bounds.y + bounds.height)
-        val x = (left + right) / 2.0
-        val y = (top + bottom) / 2.0
-        val clip = Page.ScreenshotOptions().setClip(left, top, right - left, bottom - top)
-        page.mouse().move(x, y)
-        nextFrame()
-        val before = page.screenshot(clip)
+        fun same(a: Geometry, b: Geometry) =
+            kotlin.math.abs(a.x-b.x) <= 1.0 && kotlin.math.abs(a.y-b.y) <= 1.0 &&
+                kotlin.math.abs(a.w-b.w) <= 1.0 && kotlin.math.abs(a.h-b.h) <= 1.0 &&
+                kotlin.math.abs(a.listX-b.listX) <= 1.0 && kotlin.math.abs(a.listY-b.listY) <= 1.0 &&
+                kotlin.math.abs(a.listW-b.listW) <= 1.0 && kotlin.math.abs(a.listH-b.listH) <= 1.0 &&
+                a.vw == b.vw && a.vh == b.vh
+        fun visible(g: Geometry) = g.w >= 160.0 && g.h >= 120.0 &&
+            g.x >= maxOf(0.0, g.listX) && g.y >= maxOf(0.0, g.listY) &&
+            g.x+g.w <= minOf(g.vw, g.listX+g.listW) && g.y+g.h <= minOf(g.vh, g.listY+g.listH)
+        data class Capture(val bounds: Geometry, val pixels: ByteArray)
+        fun captureStableMap(): Capture {
+            val deadline = System.nanoTime() + 30_000_000_000L
+            var anchor: Geometry? = null
+            var stableSince = 0L
+            var captured: Capture? = null
+            page.waitForCondition({
+                val current = geometry()
+                if (current == null || !visible(current)) {
+                    anchor = null
+                    return@waitForCondition false
+                }
+                if (anchor?.let { same(it, current) } != true) {
+                    anchor = current
+                    stableSince = System.nanoTime()
+                    return@waitForCondition false
+                }
+                val now = System.nanoTime()
+                if (now-stableSince < 700_000_000L || now >= deadline) return@waitForCondition false
+                page.mouse().move(current.x+current.w/2.0, current.y+current.h/2.0)
+                val aimed = geometry()
+                if (aimed == null || !visible(aimed) || !same(current, aimed)) {
+                    anchor = null
+                    return@waitForCondition false
+                }
+                val remaining = deadline-System.nanoTime()
+                if (remaining <= 0L) return@waitForCondition false
+                val screenshot = page.screenshot(Page.ScreenshotOptions().setClip(aimed.x, aimed.y, aimed.w, aimed.h)
+                    .setTimeout((remaining/1_000_000.0).coerceAtLeast(1.0)))
+                val after = geometry()
+                if (after == null || !visible(after) || !same(aimed, after)) {
+                    // A geometry change across the screenshot invalidates this
+                    // capture only, not the physical wheel action.
+                    anchor = null
+                    return@waitForCondition false
+                }
+                captured = Capture(aimed, screenshot)
+                true
+            }, Page.WaitForConditionOptions().setTimeout(30_000.0))
+            return checkNotNull(captured)
+        }
+        val resetControl = page.locator("#atlas-reset")
+        resetControl.waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
+        val before = captureStableMap()
+        val bounds = before.bounds
         startFrames()
         repeat(8) {
             page.mouse().wheel(0.0, -120.0)
             nextFrame()
         }
         val zoomed = stopFrames()
-        val afterBounds = checkNotNull(map.boundingBox())
-        assertTrue(kotlin.math.abs(afterBounds.y - bounds.y) <= 2.0 && kotlin.math.abs(afterBounds.x - bounds.x) <= 2.0,
+        // The real reset control exists only when map zoom > 1. Its appearance
+        // independently proves the wheel changed zoom, not just pixels or layout.
+        resetControl.waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.ATTACHED))
+        val after = captureStableMap()
+        val afterBounds = after.bounds
+        // A receipt warning can move the entire pane, but the atlas must
+        // remain at the same offset inside it; a wheel leak changes the offset.
+        assertTrue(kotlin.math.abs((afterBounds.y-afterBounds.listY) - (bounds.y-bounds.listY)) <= 2.0 &&
+            kotlin.math.abs((afterBounds.x-afterBounds.listX) - (bounds.x-bounds.listX)) <= 2.0,
             "Wheel interaction must zoom the map rather than scroll the page")
-        val after = page.screenshot(clip)
-        assertTrue(!before.contentEquals(after), "Zoom interaction must visibly change the rendered map")
+        assertTrue(kotlin.math.abs(afterBounds.w-bounds.w) <= 1.0 &&
+            kotlin.math.abs(afterBounds.h-bounds.h) <= 1.0, "Compare the same complete atlas frame")
+        assertTrue(!before.pixels.contentEquals(after.pixels), "Zoom interaction must visibly change the rendered map")
+        page.mouse().move(afterBounds.x+afterBounds.w/2.0, afterBounds.y+afterBounds.h/2.0)
+        nextFrame()
         startFrames()
         repeat(8) {
             page.mouse().wheel(0.0, 120.0)

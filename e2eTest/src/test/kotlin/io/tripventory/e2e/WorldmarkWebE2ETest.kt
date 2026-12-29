@@ -5,11 +5,14 @@ import com.google.gson.JsonObject
 import com.google.gson.JsonParser
 import com.microsoft.playwright.Locator
 import com.microsoft.playwright.Route
+import com.microsoft.playwright.Request
+import com.microsoft.playwright.assertions.LocatorAssertions
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
+import java.net.URI
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse
 import java.time.Duration
@@ -24,12 +27,18 @@ class WorldmarkWebE2ETest : WebE2ESupport() {
         return row
     }
 
-    private fun assertSelectedAirports(count: Int) {
+    private fun assertSelectedAirports(count: Int, pendingAudit: (() -> Unit)? = null) {
         // The selected title is one rendered, live accessibility label. Match
         // the exact count and a real denominator instead of unscoped text.
         val selected = page.locator("#worldmark-selected")
-        assertThat(selected).hasAttribute("aria-label",
-            Pattern.compile("^Airports:[\\s\\u00a0\\u202f]*$count[\\s\\u00a0\\u202f]*/[\\s\\u00a0\\u202f]*[1-9][0-9]*$"))
+        try {
+            assertThat(selected).hasAttribute("aria-label",
+            Pattern.compile("^Airports:[\\s\\u00a0\\u202f]*$count[\\s\\u00a0\\u202f]*/[\\s\\u00a0\\u202f]*[1-9][0-9]*$"),
+                LocatorAssertions.HasAttributeOptions().setTimeout(30_000.0))
+        } catch (failure: AssertionError) {
+            pendingAudit?.invoke()
+            throw failure
+        }
         assertThat(selected).isVisible()
     }
 
@@ -100,6 +109,23 @@ class WorldmarkWebE2ETest : WebE2ESupport() {
     @Tag("touch")
     fun `worldmark turns and zooms with touch and opens the full airport page`() = withFailureArtifact {
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
+        // The Worldmark airport count requires real timed + historical + ground
+        // evidence and catalogue. Observe these bounded local lanes before opening
+        // the card; HTTP success alone never substitutes for the exact UI count.
+        val sources = mapOf("/api/v1/flights" to "timed", "/api/v1/flights/date-only" to "date-only",
+            "/api/v1/visits/timeline" to "timeline", "/api/v1/visits" to "visits",
+            "/api/v1/airports/snapshot" to "airports")
+        data class Read(val source: String, var status: Int = 0, var terminal: String = "PENDING")
+        val reads = linkedMapOf<Request, Read>()
+        page.onRequest { request ->
+            val uri = runCatching { URI.create(request.url()) }.getOrNull()
+            if (request.method() == "GET" && uri != null && uri.host in setOf("127.0.0.1", "localhost") && reads.size < 30) {
+                sources[uri.path]?.let { reads[request] = Read(it) }
+            }
+        }
+        page.onResponse { response -> reads[response.request()]?.status = response.status() }
+        page.onRequestFinished { request -> reads[request]?.terminal = "FINISHED" }
+        page.onRequestFailed { request -> reads[request]?.terminal = "FAILED" }
         page.navigate("$webBaseUrl/#/overview")
         page.getByText("Your travel in numbers").waitFor()
         val origin = page.url()
@@ -133,7 +159,10 @@ class WorldmarkWebE2ETest : WebE2ESupport() {
         try {
             page.touchscreen().tap(x + box.width * 0.366, y - box.width * 0.091)
             page.getByText("Every airport you visit counts").waitFor()
-            assertSelectedAirports(2)
+            assertSelectedAirports(2) {
+                println("TRIPVENTORY_WORLDMARK_READ_DIAG tracked=${reads.size}")
+                reads.values.forEach { println("TRIPVENTORY_WORLDMARK_READ_DIAG source=${it.source} status=${it.status} terminal=${it.terminal}") }
+            }
             val initial = globe.screenshot()
             gesture(listOf(0.0), listOf(68.0))
             page.waitForCondition { !globe.screenshot().contentEquals(initial) }

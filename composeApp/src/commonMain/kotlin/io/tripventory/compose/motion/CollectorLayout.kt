@@ -10,7 +10,7 @@ internal class PlacedText(
     val layout: TextLayoutResult, val x: Float, val y: Float, val text: String, val style: TextStyle, val width: Float, val maxLines: Int
 )
 
-internal enum class ShapeRole { LOGO, PILL, RULE, TILE, TRACK, FILL, BADGE, BAR, BAR_TOP, FOOTER }
+internal enum class ShapeRole { LOGO, PILL, RULE, TILE, TRACK, FILL, BADGE, BAR, BAR_TOP, FOOTER, CORNER_MARK }
 
 internal class PlacedShape(val role: ShapeRole, val rect: Rect, val radius: Float)
 
