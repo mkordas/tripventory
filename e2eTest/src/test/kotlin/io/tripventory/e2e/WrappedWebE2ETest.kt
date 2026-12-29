@@ -50,6 +50,8 @@ class WrappedWebE2ETest : WebE2ESupport() {
         assertEquals(1, facts[0].asJsonObject.getAsJsonObject("value").get("n").asInt)
         page.locator("#wrapped-tab-video[aria-selected=true]").waitFor()
         page.locator("#motion-play").waitFor()
+        assertThat(page.locator("#flight-film")).hasCount(0)
+        assertThat(page.locator("#travel-film-preview")).hasCount(0)
         val inset = bottomNavigationInset()
         page.locator("#motion-scrub").clickComposeInMainList(horizontalFraction = 0.5, browserBottomInset = inset)
         page.locator("#motion-player").scrollComposeIntoView(bottomInset = inset)

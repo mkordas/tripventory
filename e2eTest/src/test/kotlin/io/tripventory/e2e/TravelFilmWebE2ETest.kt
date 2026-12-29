@@ -39,6 +39,8 @@ class TravelFilmWebE2ETest : WebE2ESupport() {
     fun `the page of a planned flight shows its own film`() = withFailureArtifact {
         val id = com.google.gson.JsonParser.parseString(seedManualFlight("LO3920", "KRK", "FRA", "2030-06-15T08:00", "2030-06-15T09:40", status = "PLANNED")).asJsonObject.get("id").asString
         page.navigate("$webBaseUrl/#/flights/$id")
+        page.locator("#flight-detail-open-film").waitFor()
+        assertThat(page.locator("#flight-share-video")).hasCount(0)
         page.locator("#flight-detail-open-film").clickComposeInMainList(minimumStableMillis = 180)
         page.locator("#travel-film-preview").waitFor()
         assertEquals(0, page.locator("#travel-film-highlights").count(), "One flight has no other stories")
