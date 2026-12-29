@@ -34,6 +34,7 @@ import io.tripventory.compose.TripArt
 import io.tripventory.compose.TripGlyph
 import io.tripventory.compose.TripChevron
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -100,9 +101,13 @@ internal fun LogbookHeader(
 
 /** Keep the route adapter out of App.kt and reset private state when the account cache changes. */
 @Composable
-internal fun LogbookRoutePanel(api: LogbookApi, readCache: OfflineReadCache, memory: LogbookMemoryNavigation, navigate: (AppRoute) -> Unit) {
-    key(readCache, api) {
-        LifeLogbookPanel(api,
+internal fun LogbookRoutePanel(api: LogbookApi, readCache: OfflineReadCache, memory: LogbookMemoryNavigation, navigate: (AppRoute) -> Unit, accountNamespace: String) {
+    val login = (api as? KtorLogbookApi)?.memoryLoginGenerations?.collectAsState()?.value
+    key(readCache, api, accountNamespace, login) {
+        val boundApi = remember(api, accountNamespace, login) {
+            if (api is KtorLogbookApi) api.forMemoryAccount(accountNamespace, login) else api
+        }
+        LifeLogbookPanel(boundApi,
             onWrapUp = { from, to -> navigate(AppRoute.WrappedJourney(from, to)) },
             readCache = readCache, onOpenMemory = navigate, memory = memory)
     }
@@ -120,6 +125,7 @@ internal fun LifeLogbookPanel(api: LogbookApi, onWrapUp: ((from: String, to: Str
     var appendJob by remember { mutableStateOf<Job?>(null) }
     var attempt by remember { mutableStateOf(0) }
     var generation by remember { mutableStateOf(0) }
+    var memoryInUse by remember(api) { mutableStateOf(false) }
     var wrapExpanded by remember { mutableStateOf(false) }
     var selection by remember(state.year, wrapExpanded) { mutableStateOf<WrapSelection?>(null) }
     val range = selection?.range
@@ -166,10 +172,12 @@ internal fun LifeLogbookPanel(api: LogbookApi, onWrapUp: ((from: String, to: Str
 
     Column(Modifier.fillMaxWidth().testTag("logbook-panel"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(strings.text(UiTextWorld.LOGBOOK_SUBTITLE), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (api is KtorLogbookApi && !wrapExpanded) PrivateMemories(api) { memoryInUse = it }
         if (onWrapUp != null && (state.loaded || state.entries.isNotEmpty())) {
             DisableSelection {
                 androidx.compose.material3.FilledTonalButton(
                     onClick = { focus.clearFocus(force = true); wrapExpanded = !wrapExpanded },
+                    enabled = !memoryInUse,
                     modifier = Modifier.fillMaxWidth().testTag("logbook-wrap-toggle")
                 ) {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {

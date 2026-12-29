@@ -61,6 +61,9 @@ internal data class WrappedRenderModel(
     val legend: String? = null,
     val atlasFacts: Boolean = false,
     val stamps: List<StampCaption> = emptyList(),
+    /** A single-fact card (TV-385): the sentence under [heroValue], with an optional caveat line. */
+    val sentence: String? = null,
+    val footnote: String? = null,
 )
 
 /** Longest display name printed on a Worldmark template. */

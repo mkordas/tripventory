@@ -82,6 +82,42 @@ internal fun layoutWrappedSlide(
     model.badge?.let { y = put(it.uppercase(), 28f, closed, FontWeight.Bold, 2, pad, y, innerWidth, spacing = 2f).bottom() + 10f * s }
     y += 30f * s
 
+    // ---- A single fact (TV-385): the value large, the sentence below, a small Worldmark-style mark in the safe corner.
+    model.sentence?.let { sentence ->
+        val bottom = CollectorLayoutTokens.bodyBottom(height, s)
+        val mark = 76f * s
+        val room = bottom - y
+        val gap = 36f * s
+        fun block(k: Float): List<PlacedText> {
+            val parts = ArrayList<PlacedText>()
+            model.heroValue?.let {
+                parts += put(it, fitPx(it, 210f * k, innerWidth, FontWeight.ExtraBold, 0.4f), accent, FontWeight.ExtraBold, 2, pad, 0f, innerWidth)
+            }
+            // The longest word sets an upper size, so no language is ever broken in the middle of a word.
+            val longest = sentence.split(' ', '\n').maxBy { it.length }
+            val sentencePx = fitPx(longest, (if (model.heroValue == null) 76f else 54f) * k, innerWidth, FontWeight.SemiBold, 0.4f)
+            parts += put(sentence, sentencePx, Color.White, FontWeight.SemiBold, 14, pad, 0f, innerWidth)
+            model.footnote?.let { parts += put(it, 30f * k, muted, FontWeight.Medium, 4, pad, 0f, innerWidth) }
+            return parts
+        }
+        fun total(parts: List<PlacedText>) = parts.sumOf { it.layout.size.height.toDouble() }.toFloat() + gap * (parts.size - 1)
+        var parts = emptyList<PlacedText>()
+        for (k in listOf(1f, 0.9f, 0.8f, 0.7f, 0.6f, 0.5f)) {
+            parts.forEach { texts.remove(it) }
+            parts = block(k)
+            if (total(parts) <= room && parts.none { it.layout.hasVisualOverflow }) break
+        }
+        var top = y + ((room - total(parts)) / 2f).coerceAtLeast(0f)
+        parts.forEach { part ->
+            move(part, pad, top)
+            top += part.layout.size.height + gap
+        }
+        val corner = width - margin - 44f * s - mark
+        shapes.add(PlacedShape(ShapeRole.CORNER_MARK, rect(corner, height - margin - 44f * s - mark, mark, mark), mark / 2f))
+        shapes.add(PlacedShape(ShapeRole.FOOTER, rect(width / 2f - 24f * s, height - margin - 78f * s, 48f * s, 4f * s), 2f * s))
+        return CollectorLayout(texts, shapes, s)
+    }
+
     // ---- Title / hero figure.
     model.title?.let {
         // A display name on a Worldmark template is smaller, so the emblem and the cover tiles keep their room in 4:5.
