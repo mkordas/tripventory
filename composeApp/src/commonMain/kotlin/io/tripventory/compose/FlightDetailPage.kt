@@ -734,12 +734,13 @@ internal fun FlightAircraftRegistrationCopyRow(
     value: String,
     strings: UiStrings,
     modifier: Modifier = Modifier,
+    tagSuffix: String = "",
     valueContent: @Composable (String, Modifier) -> Unit,
 ) {
-    Box(modifier.testTag("flight-detail-aircraft-registration")) {
+    Box(modifier.testTag("flight-detail-aircraft-registration$tagSuffix")) {
         key(value) {
             HoldFlightCode(value, strings, UiTextAviation.FLIGHTD_PLANE_COPY_REGISTRATION,
-                "flight-detail-copy-aircraft-registration") { action -> valueContent(value, action) }
+                "flight-detail-copy-aircraft-registration$tagSuffix") { action -> valueContent(value, action) }
         }
     }
 }

@@ -340,7 +340,7 @@ private fun FlightAircraftFacts(flightId: String, row: FlightDetailRow, strings:
                     if (registration == null) {
                         ValueColumn(label, null, strings, Modifier.weight(1f), actual = true)
                     } else {
-                        FlightAircraftRegistrationCopyRow(registration, strings, Modifier.weight(1f)) { value, action ->
+                        FlightAircraftRegistrationCopyRow(registration, strings, Modifier.weight(1f), tagSuffix = "-comparison") { value, action ->
                             ValueColumn(label, value, strings, Modifier, actual = true, valueModifier = action)
                         }
                     }

@@ -316,7 +316,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         if (keyboardTools) {
             // Records now has its own lazy item directly after the disclosure.
             records.waitFor()
-        } else revealBelow(records)
+        } else revealBelow(records, frame = false)
         afterRecordsOpen()
         page.locator("#personal-records-data-settled").waitFor()
         assertThat(highest).containsText("Highest you recorded")
@@ -989,6 +989,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         departure.waitFor(Locator.WaitForOptions().setTimeout(100_000.0))
         page.locator("#airport-card-FRA").waitFor()
         assertThat(page.locator("#flight-detail-copy-aircraft-registration")).hasCount(0)
+        assertThat(page.locator("#flight-detail-copy-aircraft-registration-comparison")).hasCount(0)
         val potential = page.locator("#flight-potential")
         potential.waitFor()
         assertThat(page.locator("#flight-potential-loading")).hasCount(0)
@@ -1093,6 +1094,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
             context.grantPermissions(listOf("clipboard-read", "clipboard-write"))
             val registration = page.locator("#flight-detail-aircraft-registration")
             assertThat(registration).containsText("D-AIZX")
+            assertThat(page.locator("#flight-detail-aircraft-registration-comparison")).containsText("D-AIZX")
             val copyRegistration = registration.getByLabel("Copy aircraft registration", Locator.GetByLabelOptions().setExact(true))
             holdCopyCode(copyRegistration, bottomInset = 104.0)
             page.waitForCondition { page.evaluate("() => navigator.clipboard.readText()") == "D-AIZX" }
@@ -1246,6 +1248,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         revealBelow(page.locator("#flight-detail-date-only-note"))
         assertEquals(0, page.locator("#flight-actual-toggle").count())
         assertThat(page.locator("#flight-detail-copy-aircraft-registration")).hasCount(0)
+        assertThat(page.locator("#flight-detail-copy-aircraft-registration-comparison")).hasCount(0)
     }
 
     @Test
@@ -2214,7 +2217,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
     fun `phone shows the labelled enplanement estimate without a verified passenger total`() = withFailureArtifact {
         openEnplanementEstimate()
         val explanation = page.locator("#airport-rarity-explanation-FMN")
-        val badge = page.locator("#airport-rarity-estimated-FMN")
+        val badge = page.locator("#airport-rarity-estimated-FMN-details")
         verifyEnplanementEstimate(explanation)
         if (evidenceRequested("airport-estimate-phone")) {
             explanation.scrollComposeInMainList(verticalInset = 88.0)
@@ -2267,6 +2270,8 @@ class FlightsWebE2ETest : WebE2ESupport() {
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(explanation)
             .containsText("not a verified count")
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#airport-rarity-estimated-FMN"))
+            .containsText("Estimated")
+        assertThat(page.locator("#airport-rarity-estimated-FMN-details"))
             .containsText("Estimated")
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#airport-estimate-figures-FMN"))
             .containsText("2025 · 7643 × 2 ≈ 15286")
@@ -2634,7 +2639,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
 
         val viewport = requireNotNull(page.viewportSize())
         page.setViewportSize(390, 844)
-        passport.scrollComposeInMainList(verticalInset = 16.0)
+        header.scrollComposeInMainList(verticalInset = 16.0)
         page.waitForCondition {
             val headerBounds = header.boundingBox()
             val visitBounds = visits.boundingBox()

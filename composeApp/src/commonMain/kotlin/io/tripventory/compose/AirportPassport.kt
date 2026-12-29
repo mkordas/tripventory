@@ -546,7 +546,7 @@ private fun AirportPassportDetails(
         HorizontalDivider()
         val traffic: @Composable () -> Unit = {
             snapshot?.let { entry ->
-                AirportRarityBadge(entry)
+                AirportRarityBadge(entry, tagSuffix = "-details")
                 val reason = entry.displayRarity().explanation
                 if (reason != null && reason.name.isEstimatedRarityExplanation()) {
                     profile.enplanements?.takeIf { profile.passengerStatistics == null }?.let { figure ->
