@@ -71,6 +71,7 @@ data class RunwayTrackSample(
 /** Contiguous non-gap observed polyline clipped to the airport viewport (always >= 2 points). */
 data class RunwayTrackSegment(
     val samples: List<RunwayTrackSample>,
+    /** True when split from the previous sample by a timestamp gap or an invalid coordinate. */
     val precededByGap: Boolean
 )
 
@@ -93,7 +94,9 @@ data class RunwayReplayOverlay(
     val isolatedSamples: List<RunwayTrackSample>,
     val sourceSampleCount: Int,
     val observedSamplesInViewport: Int,
+    /** Count of timestamp/invalid/non-increasing gaps reported by [FlightJourneyEngine.gapIndices]. */
     val gapSplitCount: Int,
+    /** Track-level archive eligibility (matches `JourneyOffline.offlineSnapshot`); never authorizes persisting a runway selection. */
     val canPersistTrack: Boolean,
     val blockedReason: RunwayReplayBlockReason?
 ) {
@@ -230,16 +233,20 @@ object RunwayReplay {
                 continue
             }
 
-            val (startClip, endClip) = clipped
+            val (startClip, endClip, isDegenerate) = clipped
+            val degenerateEdge = isDegenerate || startClip.point == endClip.point
             if (currentRun.isEmpty()) {
-                currentRun.add(
-                    sampleOf(
-                        point = startClip.point,
-                        recordedAtUtc = if (startClip.isOriginal) prevDto.recordedAtUtc else null,
-                        observed = startClip.isOriginal,
-                        camera = camera
+                val pushStart = startClip.isOriginal || !degenerateEdge
+                if (pushStart) {
+                    currentRun.add(
+                        sampleOf(
+                            point = startClip.point,
+                            recordedAtUtc = if (startClip.isOriginal) prevDto.recordedAtUtc else null,
+                            observed = startClip.isOriginal,
+                            camera = camera
+                        )
                     )
-                )
+                }
             }
             val endSample = sampleOf(
                 point = endClip.point,
@@ -247,7 +254,13 @@ object RunwayReplay {
                 observed = endClip.isOriginal,
                 camera = camera
             )
-            if (currentRun.last().point != endSample.point || currentRun.last().recordedAtUtc != endSample.recordedAtUtc) {
+            val last = currentRun.lastOrNull()
+            val shouldAppendEnd = when {
+                last == null -> endClip.isOriginal
+                endClip.isOriginal -> last.point != endSample.point || last.recordedAtUtc != endSample.recordedAtUtc
+                else -> !degenerateEdge && last.point != endSample.point
+            }
+            if (shouldAppendEnd) {
                 currentRun.add(endSample)
             }
             if (!endClip.isOriginal) {
@@ -373,6 +386,7 @@ object RunwayReplay {
     )
 
     private data class ClippedVertex(val point: GeoPoint, val isOriginal: Boolean)
+    private data class ClippedSegment(val start: ClippedVertex, val end: ClippedVertex, val isDegenerate: Boolean)
 
     /**
      * Liang-Barsky clip of segment `[a, b]` against [viewport] in unwrapped local longitude space
@@ -382,7 +396,7 @@ object RunwayReplay {
         a: GeoPoint,
         b: GeoPoint,
         viewport: GeoBounds
-    ): Pair<ClippedVertex, ClippedVertex>? {
+    ): ClippedSegment? {
         val span = if (viewport.west <= viewport.east) {
             viewport.east - viewport.west
         } else {
@@ -400,7 +414,6 @@ object RunwayReplay {
         if (dLon < -180.0) dLon += 360.0
 
         val aLon: Double
-        val bLon: Double
         val minLon: Double
         val maxLon: Double
         if (clipLon) {
@@ -410,10 +423,8 @@ object RunwayReplay {
             val segMid = aLonRaw + dLon * 0.5
             val shift = round((viewportMid - segMid) / 360.0) * 360.0
             aLon = aLonRaw + shift
-            bLon = aLon + dLon
         } else {
             aLon = aLonRaw
-            bLon = aLonRaw + dLon
             minLon = -180.0
             maxLon = 180.0
         }
@@ -453,6 +464,10 @@ object RunwayReplay {
             (aLat + dLat * t1).coerceIn(-90.0, 90.0),
             Geodesic.normalizeLon(aLon + dLon * t1)
         )
-        return ClippedVertex(startPoint, startOriginal) to ClippedVertex(endPoint, endOriginal)
+        return ClippedSegment(
+            start = ClippedVertex(startPoint, startOriginal),
+            end = ClippedVertex(endPoint, endOriginal),
+            isDegenerate = t1 - t0 <= EPS
+        )
     }
 }

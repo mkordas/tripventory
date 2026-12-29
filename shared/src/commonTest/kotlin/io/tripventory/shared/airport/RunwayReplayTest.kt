@@ -344,6 +344,118 @@ class RunwayReplayTest {
         assertEquals(4, overlay.observedSamplesInViewport)
     }
 
+    @Test
+    fun `boundary lying points do not emit synthetic duplicate vertices or degenerate segments`() {
+        // Exit from west edge: stays isolated instead of [observed, synthetic].
+        val exitFromEdge = RunwayReplay.overlay(
+            journey(
+                "RECORDED_TRAJECTORY", "NONE",
+                track = listOf(
+                    FlightTrackPointDto("2026-12-20T12:00:00Z", 50.075, 19.760),
+                    FlightTrackPointDto("2026-12-20T12:01:00Z", 50.075, 19.700)
+                )
+            ),
+            krkViewport
+        )
+        assertTrue(exitFromEdge.segments.isEmpty())
+        assertEquals(1, exitFromEdge.isolatedSamples.size)
+        assertTrue(exitFromEdge.isolatedSamples.single().isObservedSample)
+
+        // Enter to west edge: stays isolated instead of [synthetic, observed].
+        val enterToEdge = RunwayReplay.overlay(
+            journey(
+                "RECORDED_TRAJECTORY", "NONE",
+                track = listOf(
+                    FlightTrackPointDto("2026-12-20T12:00:00Z", 50.075, 19.700),
+                    FlightTrackPointDto("2026-12-20T12:01:00Z", 50.075, 19.760)
+                )
+            ),
+            krkViewport
+        )
+        assertTrue(enterToEdge.segments.isEmpty())
+        assertEquals(1, enterToEdge.isolatedSamples.size)
+        assertTrue(enterToEdge.isolatedSamples.single().isObservedSample)
+
+        // Pass through east edge: no trailing synthetic duplicate.
+        val passThroughEdge = RunwayReplay.overlay(
+            journey(
+                "RECORDED_TRAJECTORY", "NONE",
+                track = listOf(
+                    FlightTrackPointDto("2026-12-20T12:00:00Z", 50.075, 19.800),
+                    FlightTrackPointDto("2026-12-20T12:01:00Z", 50.075, 19.840),
+                    FlightTrackPointDto("2026-12-20T12:02:00Z", 50.075, 19.900)
+                )
+            ),
+            krkViewport
+        )
+        val samples = passThroughEdge.segments.single().samples
+        assertEquals(2, samples.size)
+        assertTrue(samples.all { it.isObservedSample })
+        assertEquals(19.840, samples.last().point.lon, 1e-9)
+
+        // Grazing a single viewport corner outside-to-outside emits nothing.
+        val cornerGraze = RunwayReplay.overlay(
+            journey(
+                "RECORDED_TRAJECTORY", "NONE",
+                track = listOf(
+                    FlightTrackPointDto("2026-12-20T12:00:00Z", 50.080, 19.750),
+                    FlightTrackPointDto("2026-12-20T12:01:00Z", 50.100, 19.770)
+                )
+            ),
+            krkViewport
+        )
+        assertTrue(cornerGraze.segments.isEmpty())
+        assertTrue(cornerGraze.isolatedSamples.isEmpty())
+        assertEquals(RunwayReplayBlockReason.NO_SAMPLES_IN_VIEWPORT, cornerGraze.blockedReason)
+    }
+
+    @Test
+    fun `invalid viewport limit unavailable archives and freshness boundaries behave strictly`() {
+        val track = listOf(
+            FlightTrackPointDto("2026-12-20T12:00:00Z", 50.072, 19.785),
+            FlightTrackPointDto("2026-12-20T12:01:00Z", 50.078, 19.815)
+        )
+        for (bad in listOf(
+            GeoBounds(south = 50.100, west = 19.760, north = 50.060, east = 19.840),
+            GeoBounds(south = Double.NaN, west = 19.760, north = 50.090, east = 19.840)
+        )) {
+            val overlay = RunwayReplay.overlay(
+                journey("RECORDED_TRAJECTORY", "SAVED", providerCode = "WINGBITS", track = track),
+                bad
+            )
+            assertEquals(RunwayReplayBlockReason.NO_SAMPLES_IN_VIEWPORT, overlay.blockedReason)
+            assertFalse(overlay.hasOverlayGeometry)
+        }
+
+        for (state in listOf("LIMIT", "UNAVAILABLE")) {
+            val overlay = RunwayReplay.overlay(
+                journey("RECORDED_TRAJECTORY", state, providerCode = "WINGBITS", track = track),
+                krkViewport
+            )
+            assertEquals(state, overlay.archiveState)
+            assertFalse(overlay.canPersistTrack)
+            assertFalse(overlay.actualRunwayBadgeAllowed)
+        }
+
+        val at300s = RunwayReplay.overlay(
+            journey("LIVE_OBSERVED", "NONE", evaluatedAtUtc = "2026-12-20T12:06:00Z", track = track),
+            krkViewport
+        )
+        assertEquals(RunwayTrackFreshness.FRESH, at300s.freshness)
+
+        val at301s = RunwayReplay.overlay(
+            journey("LIVE_OBSERVED", "NONE", evaluatedAtUtc = "2026-12-20T12:06:01Z", track = track),
+            krkViewport
+        )
+        assertEquals(RunwayTrackFreshness.STALE, at301s.freshness)
+
+        val futureSample = RunwayReplay.overlay(
+            journey("LIVE_OBSERVED", "NONE", evaluatedAtUtc = "2026-12-20T12:00:30Z", track = track),
+            krkViewport
+        )
+        assertEquals(RunwayTrackFreshness.UNKNOWN, futureSample.freshness)
+    }
+
     private fun journey(
         positionSource: String,
         archiveState: String,
