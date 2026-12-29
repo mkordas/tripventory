@@ -159,14 +159,12 @@ internal fun AppPrimaryBottomNavigation(
                         rows.last().add(index)
                         used += minimum
                     }
-                    // Balance the final pair of rows without changing destination
-                    // order or wrapping a label (e.g. 3+3 instead of 4+2).
+                    // Balance the final two rows without splitting labels or changing tab order.
                     if (rows.size > 1) {
                         val previous = rows[rows.lastIndex - 1]
                         val last = rows.last()
-                        var lastWidth = last.fold(0.dp) { total, index -> total + minWidths[index] }
-                        while (previous.size > last.size + 1 && lastWidth + minWidths[previous.last()] <= available) {
-                            lastWidth += minWidths[previous.last()]
+                        while (previous.size > last.size + 1 && used + minWidths[previous.last()] <= available) {
+                            used += minWidths[previous.last()]
                             last.add(0, previous.removeAt(previous.lastIndex))
                         }
                     }
