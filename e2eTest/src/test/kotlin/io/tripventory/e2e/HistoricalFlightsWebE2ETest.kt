@@ -72,15 +72,6 @@ class HistoricalFlightsWebE2ETest : WebE2ESupport() {
     @Tag("mobile")
     fun `an unread historical shelf can retry without losing the saved flight`() = withFailureArtifact {
         seedManualFlight("TV347", "KRK", "X0Z", "1998-07-04T08:00", "1998-07-04T09:40")
-        // Margin notes load above the explorer and can push it out of composition; scrolling back would refetch
-        // the shelf on its own. Keep them empty so only the explicit retry can issue the second request.
-        page.route("**/api/v1/achievements/marginalia") { route ->
-            route.fulfill(Route.FulfillOptions().setStatus(200).setContentType("application/json").setBody(
-                """{"availability":"EMPTY","asOf":"2000-01-01","coverage":{"eligibleFlights":0,"resolvedFlights":0,""" +
-                    """"timedFlights":0,"airports":0,"airportsWithCountry":0,"airportsWithIsland":0,""" +
-                    """"airportsWithCityAndContinent":0},"facts":[]}"""
-            ))
-        }
         var requests = 0
         page.route("**/api/v1/airports/lost-to-time") { route ->
             if (++requests == 1) {
@@ -91,6 +82,14 @@ class HistoricalFlightsWebE2ETest : WebE2ESupport() {
         }
         val flight = openAirportExplorer()
         val failure = page.locator("#lost-to-time-error")
+        assertThat(failure).isVisible()
+        // Scroll the explorer out of the lazy list and back. Neither that nor the real
+        // margin notes above it should trigger a second request after a failed read.
+        val frame = requireNotNull(page.locator("#main-scroll-list").boundingBox())
+        page.mouse().move(frame.x + 12.0, frame.y + frame.height / 2.0)
+        page.mouse().wheel(0.0, -frame.height * 12)
+        assertThat(failure).hasCount(0)
+        scrollToExplorer()
         assertThat(failure).isVisible()
         if (evidenceRequested("lost-to-time-error-phone")) {
             failure.scrollComposeIntoView(bottomInset = 88.0)
@@ -150,6 +149,11 @@ class HistoricalFlightsWebE2ETest : WebE2ESupport() {
             checkNotNull(savedRows.first().getAttribute("id")).removePrefix("flight-item-")
         ).toString()
         page.openAirportTools()
+        scrollToExplorer()
+        return flight
+    }
+
+    private fun scrollToExplorer() {
         val search = page.locator("#airport-search")
         val list = page.locator("#main-scroll-list")
         list.waitFor()
@@ -158,7 +162,7 @@ class HistoricalFlightsWebE2ETest : WebE2ESupport() {
         repeat(24) {
             if (search.count() > 0) {
                 search.scrollComposeInMainList()
-                return flight
+                return
             }
             val frame = requireNotNull(list.boundingBox())
             page.mouse().move(frame.x + 12.0, frame.y + frame.height / 2.0)
@@ -166,13 +170,12 @@ class HistoricalFlightsWebE2ETest : WebE2ESupport() {
             try {
                 search.waitFor(Locator.WaitForOptions().setTimeout(500.0))
                 search.scrollComposeInMainList()
-                return flight
+                return
             } catch (_: TimeoutError) {
                 // A later wheel step composes the remaining items.
             }
         }
         search.scrollComposeInMainList()
-        return flight
     }
 
     private fun assertArchiveFlightOpened(flight: String) {

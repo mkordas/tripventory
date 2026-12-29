@@ -118,6 +118,11 @@ class WebPerformanceSmokeTest : WebE2ESupport() {
         overviewReady()
         val map = page.locator("#country-map-canvas")
         map.waitFor()
+        // The initial offline notice can move the canvas while the map is already visible.
+        assertThat(page.getByText("Offline copy not updated. Retry to save a fresh copy.")).hasCount(0)
+        map.scrollComposeIntoView(bottomInset = 20.0, minimumStableMillis = 350L)
+        map.requireStablePaintedBounds(browserBottomInset = 20.0, verticalInset = 0.0,
+            minimumTargetHeight = 120.0, minimumColors = 24)
         data class Geometry(val x: Double, val y: Double, val w: Double, val h: Double,
                             val listX: Double, val listY: Double, val listW: Double, val listH: Double,
                             val vw: Double, val vh: Double)
@@ -211,6 +216,8 @@ class WebPerformanceSmokeTest : WebE2ESupport() {
         resetControl.waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.ATTACHED))
         val after = captureStableMap()
         val afterBounds = after.bounds
+        assertTrue(kotlin.math.abs(afterBounds.y - bounds.y) <= 2.0 && kotlin.math.abs(afterBounds.x - bounds.x) <= 2.0,
+            "The atlas must remain fixed in the viewport")
         // A receipt warning can move the entire pane, but the atlas must
         // remain at the same offset inside it; a wheel leak changes the offset.
         assertTrue(kotlin.math.abs((afterBounds.y-afterBounds.listY) - (bounds.y-bounds.listY)) <= 2.0 &&

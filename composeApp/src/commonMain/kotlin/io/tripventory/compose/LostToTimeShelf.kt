@@ -43,27 +43,40 @@ import androidx.compose.ui.unit.dp
 import io.tripventory.shared.api.LostToTimeContactDto
 import io.tripventory.shared.api.LostToTimeShelfDto
 
+// Keep the read and explicit retry in the route. LazyColumn can dispose the explorer
+// while earlier tools finish loading, even without the user scrolling.
+internal class LostToTimeShelfState {
+    var shelf by mutableStateOf<LostToTimeShelfDto?>(null)
+    var loadFailed by mutableStateOf(false)
+    var attempt by mutableStateOf(0)
+}
+
+@Composable
+internal fun rememberLostToTimeShelf(api: AirportDirectoryApi, accountNamespace: String): LostToTimeShelfState {
+    val state = remember(api, accountNamespace) { LostToTimeShelfState() }
+    val attempt = state.attempt
+    LaunchedEffect(state, attempt) {
+        if (attempt == 0) return@LaunchedEffect
+        cancellableRunCatching { api.lostToTime() }
+            .onSuccess { state.shelf = it }
+            .onFailure { state.loadFailed = true }
+    }
+    return state
+}
+
 /**
  * TV-347: the private "Lost to Time" shelf in Flights. It lists the user's own flown endpoints at airports that have since
  * closed, dated before the closure; each row opens its flight. A confirmed empty result is hidden; an unread shelf offers retry.
  * Adds no tier, points or aircraft claim.
  */
 @Composable
-internal fun LostToTimeShelf(api: AirportDirectoryApi, accountNamespace: String, onOpenFlight: ((String) -> Unit)?) {
+internal fun LostToTimeShelf(state: LostToTimeShelfState, onOpenFlight: ((String) -> Unit)?) {
     val strings = LocalUiStrings.current
     val focusManager = LocalFocusManager.current
-    var shelf by remember(api, accountNamespace) { mutableStateOf<LostToTimeShelfDto?>(null) }
-    var loadFailed by remember(api, accountNamespace) { mutableStateOf(false) }
-    var attempt by remember(api, accountNamespace) { mutableStateOf(0) }
-    LaunchedEffect(api, accountNamespace, attempt) {
-        shelf = null
-        loadFailed = false
-        cancellableRunCatching { api.lostToTime() }
-            .onSuccess { shelf = it }
-            .onFailure { loadFailed = true }
-    }
-    val current = shelf?.takeIf { it.items.isNotEmpty() }
-    if (current == null && !loadFailed) return
+    // Do not fetch until the explorer first enters composition.
+    LaunchedEffect(state) { if (state.attempt == 0) state.attempt++ }
+    val current = state.shelf?.takeIf { it.items.isNotEmpty() }
+    if (current == null && !state.loadFailed) return
     Card(
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         shape = RoundedCornerShape(18.dp),
@@ -74,7 +87,7 @@ internal fun LostToTimeShelf(api: AirportDirectoryApi, accountNamespace: String,
                 Text(strings.text(UiTextAviation.AIRPORT_LOST_TITLE), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 Text(strings.text(UiTextAviation.AIRPORT_LOST_INTRO), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            if (loadFailed) {
+            if (state.loadFailed) {
                 Text(
                     strings.text(UiText.GENERIC_ERROR),
                     style = MaterialTheme.typography.bodySmall,
@@ -83,8 +96,8 @@ internal fun LostToTimeShelf(api: AirportDirectoryApi, accountNamespace: String,
                 OutlinedButton(
                     onClick = {
                         focusManager.clearFocus()
-                        loadFailed = false
-                        attempt++
+                        state.loadFailed = false
+                        state.attempt++
                     },
                     modifier = Modifier.testTag("lost-to-time-retry"),
                 ) { Text(strings.text(UiText.STATE_RETRY)) }
