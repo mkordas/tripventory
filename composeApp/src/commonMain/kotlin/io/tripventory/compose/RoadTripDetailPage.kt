@@ -19,12 +19,14 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.foundation.clickable
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -44,6 +46,8 @@ import io.tripventory.shared.api.PlaceDto
 import io.tripventory.compose.roadtrip.TripUniqueContributionCard
 import io.tripventory.shared.api.RoadTripDto
 import io.tripventory.shared.api.TripUniqueContributionDto
+import io.tripventory.shared.domain.AppRoute
+import io.tripventory.shared.domain.AppRoutes
 import io.tripventory.shared.domain.GeoCoordinate
 import io.tripventory.shared.domain.TravelMode
 import io.tripventory.shared.experience.TripTimingAdvisor
@@ -54,6 +58,38 @@ import io.tripventory.shared.offline.places.PlaceOfflineCatalogue
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.ensureActive
 import kotlinx.serialization.builtins.ListSerializer
+
+// Unique credit subtracts other trips from the complete private footprint, including flights and visits.
+private val uniqueContributionScopes = listOf(
+    OfflineReadCache.KEY_ROAD_TRIPS, OfflineReadCache.KEY_FLIGHTS, OfflineReadCache.KEY_DATE_ONLY_FLIGHTS,
+    OfflineReadCache.KEY_VISITS, OfflineReadCache.KEY_VISIT_TIMELINE,
+)
+
+/** The unique-credit card is an authorized online result, not a persisted offline copy. */
+internal fun visibleTripUniqueContribution(
+    projection: PrivateHistoryProjection<TripUniqueContributionDto>?, cache: OfflineReadCache,
+    tripId: String, currentRoute: Boolean, disconnected: Boolean,
+): TripUniqueContributionDto? = if (!currentRoute || disconnected) null else
+    projection?.visible(cache, uniqueContributionScopes)?.takeIf { it.tripId == tripId }
+
+/** A held read can publish only in the same live request and complete authorization epoch. */
+internal suspend fun readTripUniqueContribution(
+    cache: OfflineReadCache, tripId: String, currentOwner: () -> Boolean,
+    fetch: suspend () -> TripUniqueContributionDto,
+): Result<PrivateHistoryProjection<TripUniqueContributionDto>>? {
+    val stamp = cache.privateReadRevocations.value
+    fun current() = currentOwner() && uniqueContributionScopes.all {
+        !cache.privateReadDenied(it) && stamp.currentFor(cache.privateReadRevocations.value, it)
+    }
+    if (!current()) return null
+    val result = cancellableRunCatching { fetch() }
+    kotlinx.coroutines.currentCoroutineContext().ensureActive()
+    if (!current()) return null
+    return result.mapCatching { fresh ->
+        check(fresh.tripId == tripId) { "Unique trip credit belongs to a different trip" }
+        PrivateHistoryProjection(cache, stamp, fresh)
+    }
+}
 
 /** One trip on its own page (`#/trips/<id>`): where it went on a map, the places in order, the figures and a text summary to share. */
 @Composable
@@ -209,24 +245,43 @@ internal fun RoadTripDetailPage(
                     }
                 }
 
-                if (trip.status == "COMPLETED" && !tripsFrame.denied && !OfflineMode.disconnected.collectAsState().value) {
-                    val request = listOf(trip.id, trip.rowVersion, accountNamespace, tripsFrame.key, strings.language, attempt)
-                    var uniqueContribution by remember(request) { mutableStateOf<TripUniqueContributionDto?>(null) }
+                val uniqueFrame = privateHistoryFrame(readCache, uniqueContributionScopes)
+                if (trip.status == "COMPLETED" && !uniqueFrame.denied && !OfflineMode.disconnected.collectAsState().value) {
+                    val request = remember(api, readCache, trip.id, trip.rowVersion, accountNamespace,
+                        uniqueFrame.key, strings.language, attempt) { Any() }
+                    val currentRequest by rememberUpdatedState(request)
+                    val mounted = remember(request) { mutableStateOf(true) }
+                    DisposableEffect(request) {
+                        mounted.value = true
+                        onDispose { mounted.value = false }
+                    }
+                    fun currentRoute(): Boolean = mounted.value && currentRequest === request &&
+                        platformRouteHash().let { it.isBlank() || AppRoutes.parse(it) == AppRoute.RoadTripDetail(trip.id) }
+                    fun currentOwner() = currentRoute() && !OfflineMode.disconnected.value &&
+                        uniqueContributionScopes.none { readCache.privateReadDenied(it) }
+                    var uniqueContribution by remember(request) {
+                        mutableStateOf<PrivateHistoryProjection<TripUniqueContributionDto>?>(null)
+                    }
                     var uniqueContributionFailed by remember(request) { mutableStateOf(false) }
                     LaunchedEffect(request) {
-                        val stamp = readCache.privateReadRevocations.value
-                        val result = cancellableRunCatching { api.uniqueContribution(trip.id) }
-                        kotlinx.coroutines.currentCoroutineContext().ensureActive()
-                        if (!stamp.currentFor(readCache.privateReadRevocations.value, tripsKey)) return@LaunchedEffect
-                        val fresh = result.getOrNull()
-                        if (fresh != null && fresh.tripId == trip.id) {
-                            uniqueContribution = fresh
-                        } else {
-                            uniqueContributionFailed = true
-                        }
+                        val result = readTripUniqueContribution(readCache, trip.id, ::currentOwner) {
+                            api.uniqueContribution(trip.id)
+                        } ?: return@LaunchedEffect
+                        result.fold(
+                            onSuccess = { uniqueContribution = it },
+                            onFailure = { uniqueContributionFailed = true },
+                        )
                     }
-                    uniqueContribution?.let { TripUniqueContributionCard(it, strings, onOpenPlace) }
-                    if (uniqueContributionFailed) {
+                    val visible = visibleTripUniqueContribution(uniqueContribution, readCache, trip.id,
+                        currentRoute(), OfflineMode.disconnected.value)
+                    visible?.let { contribution ->
+                        TripUniqueContributionCard(contribution, strings, onOpenPlace?.let { open -> { entityId: String ->
+                            val current = visibleTripUniqueContribution(uniqueContribution, readCache, trip.id,
+                                currentRoute(), OfflineMode.disconnected.value)
+                            if (current != null && (current.countries + current.cities).any { it.entityId == entityId }) open(entityId)
+                        } })
+                    }
+                    if (uniqueContributionFailed && currentOwner()) {
                         Text(
                             strings.text(UiTextWorld.ROAD_ONLY_THIS_TRIP_FAILED),
                             style = MaterialTheme.typography.bodySmall,
