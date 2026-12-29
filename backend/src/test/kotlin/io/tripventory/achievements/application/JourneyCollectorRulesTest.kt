@@ -130,4 +130,21 @@ class JourneyCollectorRulesTest {
         assertTrue("A225" !in bounds)
         assertTrue("A388" in bounds)
     }
+
+    @Test
+    fun `experience checklists expose canonical parent sight UUID in entityId`() {
+        val sights = CuratedSightCatalogLoader()
+        val milestones = AttractionAchievementCatalogLoader(sights, UnescoCatalogLoader())
+        val membership = JourneyCollectorMembership(org.springframework.jdbc.core.JdbcTemplate(), sights, milestones)
+        val resolved = ResolvedMembership(
+            collected = mapOf(JourneyCollectorRules.SKY to setOf("aurora")),
+            tpEntities = emptyList(),
+        )
+        val checklists = membership.checklists(resolved, "en")
+        val sky = checklists.getValue(JourneyCollectorRules.SKY)
+        val aurora = sky.single { it.code == "aurora" }
+        assertTrue(aurora.collected)
+        assertEquals(sights.allEntries.single { it.slug == "iceland" }.geoEntityId.toString(), aurora.entityId)
+        assertTrue(checklists.values.flatten().all { it.entityId != null && runCatching { UUID.fromString(it.entityId) }.isSuccess })
+    }
 }

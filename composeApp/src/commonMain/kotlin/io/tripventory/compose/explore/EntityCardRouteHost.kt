@@ -39,6 +39,7 @@ internal fun EntityCardRouteContent(
     refreshOfflineQueue: suspend () -> Unit,
     navigate: (AppRoute) -> Unit,
     onChanged: () -> Unit,
+    onConsumeReturnRoute: () -> AppRoute? = { null },
 ) {
     val scope = rememberCoroutineScope()
     val mapModel = remember(accountNamespace) {
@@ -54,7 +55,7 @@ internal fun EntityCardRouteContent(
             subjectId = card.entityId,
             state = editorial,
             onRetry = { scope.launch { mapModel.loadEditorialSights(activeTravelDataApi, forceRefresh = true) } },
-            onBack = { navigate(card.album ?: AppRoute.Explore()) },
+            onBack = { navigate(card.album ?: onConsumeReturnRoute() ?: AppRoute.Explore()) },
         )
     } else {
         androidx.compose.runtime.key(accountNamespace, card.entityId) {
@@ -92,6 +93,7 @@ internal fun EntityCardRouteContent(
                         navigate(
                             parent?.let { card.copy(entityId = it) }
                                 ?: card.album
+                                ?: onConsumeReturnRoute()
                                 ?: root?.takeIf { it != card.entityId }?.let { AppRoute.EntityCard(it, root) }
                                 ?: when {
                                     root != null -> AppRoute.Overview

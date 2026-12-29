@@ -2,6 +2,7 @@ package io.tripventory.compose.achievements
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -28,29 +29,45 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import io.tripventory.compose.LocalPlaceQuickActions
 import io.tripventory.compose.LocalUiStrings
+import io.tripventory.compose.PlaceActionTarget
 import io.tripventory.compose.TravelDataApi
-import io.tripventory.shared.offline.OfflineReadCache
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.platform.LocalDensity
 import io.tripventory.compose.TripventorySemanticColors
 import io.tripventory.compose.UiTextAchievements
+import io.tripventory.compose.UnvisitedPlaceActionDialog
 import io.tripventory.compose.accent
 import io.tripventory.compose.art.InkState
 import io.tripventory.compose.art.PlaceArt
+import io.tripventory.compose.cancellableRunCatching
 import io.tripventory.compose.icons.CollectibleCategory
 import io.tripventory.compose.labelKey
+import io.tripventory.shared.api.AchievementMemberDto
 import io.tripventory.shared.api.AchievementTierDto
+import io.tripventory.shared.api.AirportSnapshotEntryDto
+import io.tripventory.shared.api.CountryItemDto
+import io.tripventory.shared.api.CountryProgressDto
+import io.tripventory.shared.offline.OfflineReadCache
+import io.tripventory.shared.offline.airports.AirportOfflineCatalogue
 
 /**
  * Focused, atmospheric detail window opened when tapping any trophy card.
@@ -63,8 +80,11 @@ internal fun TrophyDetailDialog(
     api: TravelDataApi,
     readCache: OfflineReadCache,
     onDismiss: () -> Unit,
+    airportCatalogue: AirportOfflineCatalogue? = null,
 ) {
     val strings = LocalUiStrings.current
+    val focus = LocalFocusManager.current
+    val quickActions = LocalPlaceQuickActions.current
     val family = group.primary.family
     val primaryTier = group.primary.tier
     val accent = TripventorySemanticColors.achievement
@@ -78,6 +98,80 @@ internal fun TrophyDetailDialog(
     val next = primaryTier.takeUnless { it.unlocked } ?: sortedTiers.firstOrNull { !it.unlocked }
     val target = next ?: earned ?: primaryTier
     val surfaceColor = MaterialTheme.colorScheme.surface
+
+    val isCountrySet = isCountryChecklistSet(family.setId)
+    val isAirportSet = isAirportChecklistSet(family.setId)
+    var countries by remember(readCache, family.setId) {
+        mutableStateOf(
+            if (isCountrySet) readCache.load(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer())?.countries.orEmpty()
+            else emptyList()
+        )
+    }
+    LaunchedEffect(api, readCache, isCountrySet) {
+        if (isCountrySet && countries.isEmpty()) {
+            cancellableRunCatching { api.countriesProgress() }.getOrNull()?.let { progress ->
+                countries = progress.countries
+            }
+        }
+    }
+    val countriesByKey = remember(countries) {
+        buildMap {
+            countries.forEach { item ->
+                put(item.mapKey.uppercase(), item)
+                item.isoAlpha3?.let { put(it.uppercase(), item) }
+                item.isoAlpha2?.let { put(it.uppercase(), item) }
+            }
+        }
+    }
+    val countriesById = remember(countries) { countries.associateBy { it.geoEntityId } }
+    var airportsByCode by remember(airportCatalogue, isAirportSet) {
+        mutableStateOf<Map<String, AirportSnapshotEntryDto>>(emptyMap())
+    }
+    LaunchedEffect(airportCatalogue, isAirportSet) {
+        if (isAirportSet && airportCatalogue != null) {
+            val all = airportCatalogue.all()
+            airportsByCode = buildMap {
+                all.forEach { ap ->
+                    ap.icaoCode?.let { icao -> put("${icao.uppercase()}:${ap.iataCode.uppercase()}", ap) }
+                    put(ap.iataCode.uppercase(), ap)
+                }
+            }
+        }
+    }
+
+    var pendingAction by remember(family.familyId) { mutableStateOf<PlaceActionTarget?>(null) }
+    val activePending = pendingAction
+    if (activePending != null && quickActions != null) {
+        UnvisitedPlaceActionDialog(
+            target = activePending,
+            actions = quickActions,
+            onDismiss = { pendingAction = null },
+            onNavigateAway = {
+                pendingAction = null
+                onDismiss()
+            },
+        )
+        return
+    }
+
+    val handleMemberClick: ((AchievementMemberDto, String) -> Unit)? = quickActions?.let { qa ->
+        { member, label ->
+            when (val resolved = resolveAchievementMemberAction(family.setId, member, countriesByKey, airportsByCode, label)) {
+                is ResolvedChecklistAction.OpenCountry -> {
+                    focus.clearFocus(force = true)
+                    onDismiss()
+                    qa.onOpenCountryProfile(resolved.mapKey)
+                }
+                is ResolvedChecklistAction.OpenEntity -> {
+                    focus.clearFocus(force = true)
+                    onDismiss()
+                    qa.onOpenEntityCard(resolved.entityId, false)
+                }
+                is ResolvedChecklistAction.ShowPopup -> pendingAction = resolved.target
+                null -> Unit
+            }
+        }
+    }
 
     Dialog(
         onDismissRequest = onDismiss,
@@ -188,8 +282,8 @@ internal fun TrophyDetailDialog(
                         family.monthlyFlights?.takeIf { family.setId == "FLIGHT_MONTHS" && it.size == 12 }
                             ?.let { FlightCalendar(it) }
 
-                        if (family.checklist.isNotEmpty()) MemberChecklist(family)
-                        else if (family.setId in sightEditions) SightChecklist(family, api, readCache)
+                        if (family.checklist.isNotEmpty()) MemberChecklist(family, onMemberClick = handleMemberClick)
+                        else if (family.setId in sightEditions) SightChecklist(family, api, readCache, onMemberClick = handleMemberClick)
 
                         // Clean borderless milestone ladder for multi-tier families
                         if (sortedTiers.isNotEmpty()) {
@@ -287,17 +381,36 @@ internal fun TrophyDetailDialog(
                                     verticalArrangement = Arrangement.spacedBy(8.dp),
                                 ) {
                                     evidence.forEach { art ->
-                                        PlaceArt(
-                                            artKey = art.artKey,
-                                            category = CollectibleCategory.fromPlaceCode(art.categoryCode),
-                                            state = InkState.INKED,
-                                            size = 38.dp,
-                                            reducedMotion = true,
-                                            contentDescription = strings.text(
-                                                UiTextAchievements.MEMBER_ART,
-                                                art.name ?: strings.text(family.titleKey)
-                                            ),
-                                        )
+                                        val countryKey = if (isCountrySet) countriesById[art.id]?.mapKey else null
+                                        val entityId = art.id.takeIf(::looksLikeUuid)
+                                        val canOpen = quickActions != null && (countryKey != null || entityId != null)
+                                        Box(
+                                            modifier = Modifier
+                                                .clip(RoundedCornerShape(8.dp))
+                                                .then(
+                                                    if (canOpen) {
+                                                        Modifier.clickable(role = Role.Button) {
+                                                            focus.clearFocus(force = true)
+                                                            onDismiss()
+                                                            if (countryKey != null) quickActions?.onOpenCountryProfile(countryKey)
+                                                            else if (entityId != null) quickActions?.onOpenEntityCard(entityId, false)
+                                                        }
+                                                    } else Modifier
+                                                )
+                                                .padding(2.dp),
+                                        ) {
+                                            PlaceArt(
+                                                artKey = art.artKey,
+                                                category = CollectibleCategory.fromPlaceCode(art.categoryCode),
+                                                state = InkState.INKED,
+                                                size = 38.dp,
+                                                reducedMotion = true,
+                                                contentDescription = strings.text(
+                                                    UiTextAchievements.MEMBER_ART,
+                                                    art.name ?: strings.text(family.titleKey)
+                                                ),
+                                            )
+                                        }
                                     }
                                 }
                             }

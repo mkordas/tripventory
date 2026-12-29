@@ -221,6 +221,17 @@ internal fun AppRouteHost(
     val storyVoiceCapability = remember { io.tripventory.compose.platform.platformStoryVoiceCapability() }
     val evidenceReturnMemory = remember(accountNamespace) { io.tripventory.compose.explore.EvidenceReturnMemory() }
     val openEvidenceTarget = evidenceReturnMemory.opener(navigate)
+    val returnMemory = rememberProfileReturnMemory(accountNamespace, route)
+    val quickActions = rememberPlaceQuickActions(
+        accountNamespace = accountNamespace, route = route, returnMemory = returnMemory,
+        navigate = navigate, openCapture = openCapture,
+        onRequestEntityCheckIn = { captureCheckInEntity = it },
+        onCountryHistoryChanged = {
+            overviewVisitRevision++; countryPrefsVersion++
+            readCache.remove(OfflineReadCache.KEY_WRAPPED_ACHIEVEMENTS)
+            controller.launchLoads(reloadsAfterFlightChange())
+        },
+    )
 
     CompositionLocalProvider(
         LocalUiStrings provides uiStrings,
@@ -232,9 +243,8 @@ internal fun AppRouteHost(
         io.tripventory.compose.explore.LocalOpenPersonalFitSettings provides {
             navigate(AppRoute.Settings(SettingsGroup.PERSONAL_FIT.slug))
         },
-        io.tripventory.compose.countryprofile.LocalOpenCountryProfile provides { key ->
-            navigate(AppRoute.CountryProfile(key))
-        },
+        io.tripventory.compose.countryprofile.LocalOpenCountryProfile provides quickActions.onOpenCountryProfile,
+        LocalPlaceQuickActions provides quickActions,
     ) {
     TripventoryTheme {
         MarginaliaShareDialog(marginalia, strings)
@@ -891,6 +901,7 @@ internal fun AppRouteHost(
                             refreshOfflineQueue = { controller.refreshPendingMutations() },
                             navigate = navigate,
                             onChanged = { controller.launchLoads(reloadsAfterFlightChange()) },
+                            onConsumeReturnRoute = { returnMemory.consumeEntityBack() },
                         ) }
                     }
                 }
@@ -935,9 +946,13 @@ internal fun AppRouteHost(
                             countryKey = cpRoute.countryKey,
                             legacyCurrency = exploreStore.experienceFitConstraints().admissionCurrency,
                             initialSection = cpRoute.section,
-                            onBack = { navigate(worldmark.countryBack(cpRoute)) },
+                            onBack = { navigate(returnMemory.consumeCountryBack() ?: worldmark.countryBack(cpRoute)) },
                             onOpenCountry = { key -> navigate(AppRoute.CountryProfile(key)) },
                             onSectionChanged = { sec -> navigate(AppRoute.CountryProfile(cpRoute.countryKey, sec)) },
+                            readCache = readCache,
+                            offlineOutbox = offlineOutbox,
+                            airportCatalogue = airportCatalogue,
+                            refreshOfflineQueue = { controller.refreshPendingMutations() },
                         )
                     }
                 }
