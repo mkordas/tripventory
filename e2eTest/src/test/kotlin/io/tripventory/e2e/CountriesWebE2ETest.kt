@@ -427,7 +427,10 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
         val rows = shelf.locator("[id^='airport-contact-']:not([id^='airport-contact-flight-']):not([id='airport-contact-explain'])")
         rows.first().waitFor()
         assertTrue(rows.count() >= 1, "expected at least one airport-only country")
-        rows.first().clickComposeInMainList()
+        // The semantic row can settle before the canvas finishes the direct-route scroll.
+        // Align and sample the real painted control, then send exactly one pointer click.
+        rows.first().scrollComposeIntoView(minimumStableMillis = 350L)
+        rows.first().clickPaintedControl("main-scroll-list")
         page.locator("#airport-contact-explain").waitFor()
         page.locator("#airport-contacts-layer").clickComposeInMainList()
         captureEvidence("airport-contacts-wide-dark")

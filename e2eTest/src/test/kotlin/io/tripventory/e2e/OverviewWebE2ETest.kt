@@ -675,18 +675,28 @@ class OverviewWebE2ETest : WebE2ESupport() {
         requirePopulatedWorldmark()
         val sightsAction = page.locator("#home-sights-browse-all")
         sightsAction.waitFor()
-        // A visible disclosure can still have the old 1280px position while the atlas
-        // has already moved. Require two aligned samples across a paint after resizing.
-        val canvas = page.locator("#country-map-canvas")
-        fun alignedSightsRow(): Boolean {
-            val action = sightsAction.boundingBox() ?: return false
-            val map = canvas.boundingBox() ?: return false
-            return map.width > 0 && action.height in 40.0..64.0 && action.x >= map.x &&
-                action.x + action.width <= map.x + map.width && action.width >= map.width * 0.9
+        val mapCanvas = page.locator("#country-map-canvas")
+        // A responsive Compose semantics node survives resize; sample both controls
+        // in one layout instead of comparing two measurements from different frames.
+        val alignment = sightsAction.or(mapCanvas)
+        fun compactAligned(): Boolean = alignment.evaluateAll("""
+            nodes => {
+                if (nodes.length !== 2) return false;
+                const action = nodes.find(n => n.id === 'home-sights-browse-all')?.getBoundingClientRect();
+                const map = nodes.find(n => n.id === 'country-map-canvas')?.getBoundingClientRect();
+                return !!action && !!map && map.width > 0 && action.height >= 40 && action.height <= 64 &&
+                    action.x >= map.x && action.x + action.width <= map.x + map.width && action.width >= map.width * 0.9;
+            }
+        """.trimIndent()) == true
+        var alignedSince = 0L
+        page.waitForCondition {
+            if (!compactAligned()) { alignedSince = 0L; false }
+            else {
+                if (alignedSince == 0L) alignedSince = System.nanoTime()
+                System.nanoTime() - alignedSince >= 350_000_000L
+            }
         }
-        page.waitForCondition { alignedSightsRow() }
-        page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
-        assertTrue(alignedSightsRow(), "Sights progress must stay in one compact row aligned with the desktop atlas")
+        assertTrue(compactAligned(), "Sights progress must stay in one compact row aligned with the desktop atlas")
         val wideWidth = checkNotNull(worldmark.boundingBox()).width
         captureEvidence("atlas-header-wide-dark")
         page.setViewportSize(390, 844)

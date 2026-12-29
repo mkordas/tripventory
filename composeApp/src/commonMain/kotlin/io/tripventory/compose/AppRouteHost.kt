@@ -778,12 +778,6 @@ internal fun AppRouteHost(
                                 controller.performOfflineSync(id).confirmedExplicitManualFlight
                             }
                         ) { controller.refreshPendingMutations(); controller.performOfflineSync() } }
-                        if (selectedAirport == null) item(key = "flight-tools-airport-insights") {
-                            AirportInsights(
-                                airportCatalogue, readCache, offlineOutbox, strings, overviewRefreshKey,
-                                activeAircraftTypeApi
-                            )
-                        }
                         item(key = "flight-tools-airport-explorer") {
                             AirportExplorerPanel(
                                 activeAirportDirectoryApi,
@@ -801,6 +795,12 @@ internal fun AppRouteHost(
                                 onOpenFlight = { navigate(AppRoute.FlightDetail(it)) },
                                 onOpenFlights = { flightFilter = it; navigate(AppRoute.Flights) },
                                 travelDataApi = activeTravelDataApi,
+                            )
+                        }
+                        if (selectedAirport == null) item(key = "flight-tools-airport-insights") {
+                            AirportInsights(
+                                airportCatalogue, readCache, offlineOutbox, strings, overviewRefreshKey,
+                                activeAircraftTypeApi
                             )
                         }
                     }
