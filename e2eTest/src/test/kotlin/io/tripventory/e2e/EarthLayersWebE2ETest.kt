@@ -253,8 +253,8 @@ class EarthLayersWebE2ETest : WebE2ESupport() {
         page.waitForCondition { finishedSnapshot != null }
         val snapshot = checkNotNull(checkNotNull(finishedSnapshot).response())
         assertTrue(snapshot.ok() || snapshot.status() == 304, "Place snapshot must finish before going offline")
-        context.setOffline(true)
         try {
+            context.setOffline(true)
             assertThat(page.locator("#offline-mode")).isVisible()
             assertThat(credit).hasCount(0)
             map.scrollComposeIntoView()

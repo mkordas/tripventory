@@ -49,6 +49,22 @@ class WebE2ELifecycleTest {
     }
 
     @Test
+    fun disconnectExpectationIsExactAndTransitionScoped() {
+        val url = "https://fixture.invalid/api/v1/places/snapshot"
+        val error = "net::ERR_INTERNET_DISCONNECTED"
+        val console = "Failed to load resource: $error"
+        assertTrue(isExpectedDisconnectedRead("GET", url, error, url))
+        assertTrue(isExpectedDisconnectedConsole(url, console, url))
+        assertFalse(isExpectedDisconnectedRead("GET", url, error, null))
+        assertFalse(isExpectedDisconnectedConsole(url, console, null))
+        assertFalse(isExpectedDisconnectedRead("POST", url, error, url))
+        assertFalse(isExpectedDisconnectedRead("GET", "$url/extra", error, url))
+        assertFalse(isExpectedDisconnectedRead("GET", url, "net::ERR_CONNECTION_RESET", url))
+        assertFalse(isExpectedDisconnectedConsole("$url/extra", console, url))
+        assertFalse(isExpectedDisconnectedConsole(url, "Uncaught $error", url))
+    }
+
+    @Test
     fun resetFailureIsMeasuredWithoutBrowser(info: TestInfo) {
         val fixture = Fixture(artifacts, failReset = true)
         fixture.beginLifecycle("fixture", "reset failure")
