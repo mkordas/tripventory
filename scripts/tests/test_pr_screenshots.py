@@ -14,6 +14,16 @@ screens = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(screens)
 
 class ScreenshotSelectionTest(unittest.TestCase):
+    def test_capture_budget_uses_exact_method_count_and_bounds(self):
+        for count, minutes in ((1, 6), (9, 10), (14, 12), (42, 26), (50, 30), (100, 30)):
+            with self.subTest(count=count):
+                methods = "\n".join(f"io.tripventory.e2e.Test.capture{i}" for i in range(count)) + "\n"
+                self.assertEqual(screens.capture_budget(methods), minutes)
+        self.assertEqual(screens.capture_budget("io.tripventory.e2e.Test.capture useful scene\n"), 6)
+        for invalid in ("", "\n", "--tests *", "io.tripventory.e2e.Test.capture\nio.tripventory.e2e.Test.capture\n"):
+            with self.assertRaises(ValueError):
+                screens.capture_budget(invalid)
+
     def test_remote_registry_accepts_growth_and_rejects_overflow_before_file_reads(self):
         def encoded(raw):
             return {"type": "file", "encoding": "base64", "size": len(raw),

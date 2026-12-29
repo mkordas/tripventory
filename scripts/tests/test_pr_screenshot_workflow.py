@@ -888,6 +888,16 @@ class ScreenshotWorkflowTest(unittest.TestCase):
         # Obsolete or already-completed requests must not create spurious failures.
         self.assertEqual(self.run_script("publish-evidence.sh", str(directory), "42", HEAD, digest).returncode, 0)
 
+    def test_prebuilt_capture_budget_is_from_actual_verified_method_list(self):
+        renderer = (ROOT / ".github/workflows/render-pr-screenshots.yml").read_text()
+        self.assertIn("    timeout-minutes: 45", renderer)
+        self.assertIn("id: scenarios", renderer)
+        self.assertIn('capture-budget --filters "$RUNNER_TEMP/filters"', renderer)
+        self.assertIn("fromJSON(steps.scenarios.outputs.capture_minutes", renderer)
+        self.assertNotIn("fromJSON(steps.preflight.outputs.count", renderer)
+        self.assertLess(renderer.index("id: scenarios"), renderer.index("id: capture"))
+        self.assertLess(renderer.index("id: capture"), renderer.index("Verify full artifact"))
+
     def test_cold_head_build_compiles_capture_sources_before_wasm(self):
         renderer = (ROOT / ".github/workflows/render-pr-screenshots.yml").read_text()
         capture = (ROOT / "scripts/run-web-e2e.sh").read_text()
@@ -943,8 +953,8 @@ class ScreenshotWorkflowTest(unittest.TestCase):
         self.assertIn("needs.render-merge.result != 'success'", caller)
         self.assertIn("needs.render-merge.outputs.rendered != 'true' && needs.render-merge.outputs.obsolete != 'true'", caller)
         self.assertIn("needs.render-head.result == 'success' && needs.render-head.outputs.rendered == 'true'", caller)
-        self.assertIn("inputs.mode == 'merge' && 9 || 45", renderer)
-        self.assertIn("(inputs.mode == 'merge' || steps.late.outputs.selected == 'true') && (fromJSON(steps.preflight.outputs.count || '0') >= 10 && 6 || 5) || 30", renderer)
+        self.assertIn("    timeout-minutes: 45", renderer)
+        self.assertIn("(inputs.mode == 'merge' || steps.late.outputs.selected == 'true') && fromJSON(steps.scenarios.outputs.capture_minutes || '6') || 30", renderer)
         self.assertIn('if [[ "$SOURCE_MODE" == merge ]]; then export CI=false; fi', renderer)
         self.assertIn("steps.build.outputs.obsolete || steps.capture.outputs.obsolete", renderer)
         self.assertIn("steps.head-cache.outputs.hit != 'true'", renderer)

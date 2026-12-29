@@ -885,6 +885,21 @@ def scenario_filters(root, views):
     return filters_from_owners(scenario_owners(root), views)
 
 
+def capture_budget(filters):
+    """Bound prebuilt capture time by exact unique JUnit methods, not view count."""
+    methods = filters.splitlines()
+    prefix = "io.tripventory.e2e."
+    if not methods or any(
+        not method.startswith(prefix) or not method[len(prefix):].strip()
+        or any(ord(char) < 32 or ord(char) == 127 for char in method)
+        for method in methods
+    ):
+        raise ValueError("Invalid screenshot method filters.")
+    if len(set(methods)) != len(methods):
+        raise ValueError("Duplicate screenshot method filters.")
+    return min(30, 5 + (len(methods) + 1) // 2)
+
+
 def main():
     parser = argparse.ArgumentParser()
     sub = parser.add_subparsers(dest="action", required=True)
@@ -947,8 +962,12 @@ def main():
     cmd = sub.add_parser("filters")
     cmd.add_argument("--plan", required=True, type=Path)
     cmd.add_argument("--root", type=Path, default=Path("e2eTest/src/test/kotlin/io/tripventory/e2e"))
+    cmd = sub.add_parser("capture-budget")
+    cmd.add_argument("--filters", required=True, type=Path)
     args = parser.parse_args()
-    if args.action == "filters":
+    if args.action == "capture-budget":
+        print(capture_budget(args.filters.read_text()))
+    elif args.action == "filters":
         for name in scenario_filters(args.root, json.loads(args.plan.read_text())["views"]):
             print(name)
     elif args.action == "tested-base":
