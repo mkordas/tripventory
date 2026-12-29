@@ -115,27 +115,36 @@ internal suspend fun loadHandoffRoutes(
 
 /** Resolve only current timed history. Prepared packs are optional evidence, not authority to
  * resurrect a cancelled/revised/diverted flight or its old endpoint. */
+private fun handoffAirportCode(value: String?) = value?.trim()?.uppercase()?.takeIf(String::isNotEmpty)
+
+/** A prepared route may supply revised times only for the exact current recorded itinerary. */
+internal fun currentHandoffPack(flight: FlightActivityDto, prepared: FlightJourneyDto?): FlightJourneyDto? {
+    val origin = handoffAirportCode(flight.flight.originIata) ?: return null
+    val scheduledDestination = handoffAirportCode(flight.flight.destinationIata) ?: return null
+    val actualDestination = handoffAirportCode(flight.actualDestinationIata)
+    return prepared?.takeIf {
+        !it.isSynthetic && it.flightId == flight.id && it.status == flight.status && it.flightNumber == flight.flight.flightNumber &&
+            handoffAirportCode(it.origin?.iataCode) == origin && handoffAirportCode(it.destination?.iataCode) == scheduledDestination &&
+            handoffAirportCode(it.actualDestination?.iataCode) == actualDestination &&
+            it.scheduledDepartureUtc == flight.flight.scheduledDeparture.instantUtc &&
+            it.scheduledArrivalUtc == flight.flight.scheduledArrival.instantUtc &&
+            it.actualDepartureUtc == flight.actualDeparture?.instantUtc && it.actualArrivalUtc == flight.actualArrival?.instantUtc
+    }
+}
+
 internal fun handoffInput(
     flight: FlightActivityDto,
     prepared: FlightJourneyDto?,
     airportPoint: (String) -> GeoPoint?,
 ): PreviewInput? {
-    fun code(value: String?) = value?.trim()?.uppercase()?.takeIf(String::isNotEmpty)
     // A completed or actually arrived flight has no forthcoming window sights.
     // A known diversion can still be followed before arrival, using its current endpoint.
     if (flight.status !in setOf("PLANNED", "DIVERTED") || flight.actualArrival != null) return null
-    val origin = code(flight.flight.originIata) ?: return null
-    val scheduledDestination = code(flight.flight.destinationIata) ?: return null
-    val actualDestination = code(flight.actualDestinationIata)
+    val origin = handoffAirportCode(flight.flight.originIata) ?: return null
+    val scheduledDestination = handoffAirportCode(flight.flight.destinationIata) ?: return null
+    val actualDestination = handoffAirportCode(flight.actualDestinationIata)
     val destination = if (flight.status == "DIVERTED") actualDestination ?: return null else scheduledDestination
-    val journey = prepared?.takeIf {
-        !it.isSynthetic && it.flightId == flight.id && it.status == flight.status && it.flightNumber == flight.flight.flightNumber &&
-            code(it.origin?.iataCode) == origin && code(it.destination?.iataCode) == scheduledDestination &&
-            code(it.actualDestination?.iataCode) == actualDestination &&
-            it.scheduledDepartureUtc == flight.flight.scheduledDeparture.instantUtc &&
-            it.scheduledArrivalUtc == flight.flight.scheduledArrival.instantUtc &&
-            it.actualDepartureUtc == flight.actualDeparture?.instantUtc && it.actualArrivalUtc == flight.actualArrival?.instantUtc
-    }
+    val journey = currentHandoffPack(flight, prepared)
     val result = journey?.let { PreviewInput.from(it) as? PreviewInputResult.Ready }
         ?: PreviewInput.from(flight, airportPoint(origin), airportPoint(destination)) as? PreviewInputResult.Ready
     return result?.input?.takeIf { it.origin.iataCode == origin && it.destination.iataCode == destination }

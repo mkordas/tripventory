@@ -156,7 +156,7 @@ class SettingsWebE2ETest : WebE2ESupport() {
     @Tag("smoke")
     fun `wide settings shows two panes with group list on left and selected group on right`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/overview")
-        page.locator("#navigation-options").clickCompose()
+        page.locator("#navigation-options").clickCompose(requireWholeBounds = true, minimumStableMillis = 700L)
         page.waitForCondition { page.url().endsWith("#/settings") }
 
         assertThat(page.locator("#settings-two-pane")).isVisible()
@@ -164,7 +164,7 @@ class SettingsWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#settings-detail-account")).isVisible()
         captureEvidence("settings-wide")
 
-        page.locator("#settings-group-privacy").clickCompose()
+        page.locator("#settings-group-privacy").clickCompose(requireWholeBounds = true, minimumStableMillis = 700L)
         page.waitForCondition { page.url().endsWith("#/settings/privacy") }
         assertThat(page.locator("#privacy-settings-section")).isVisible()
         val wrappedAction = page.locator("#privacy-create-wrapped-link")

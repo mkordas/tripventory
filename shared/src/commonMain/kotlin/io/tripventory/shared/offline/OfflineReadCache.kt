@@ -58,6 +58,14 @@ interface OfflineCacheStorage {
     suspend fun awaitPersistenceFor(keys: Set<String>): Boolean? = null
 }
 
+/** Browser demo history exists only for this authenticated composition. */
+class SessionCacheStorage : OfflineCacheStorage {
+    private val values = mutableMapOf<String, String>()
+    override fun getStringOrNull(key: String) = values[key]
+    override fun putString(key: String, value: String) { values[key] = value }
+    override fun remove(key: String) { values.remove(key) }
+}
+
 class SettingsCacheStorage(private val settings: Settings = Settings()) : OfflineCacheStorage {
     override fun getStringOrNull(key: String): String? = settings.getStringOrNull(key)
     override fun putString(key: String, value: String) {
@@ -158,6 +166,8 @@ class OfflineReadCache(
         return recorded
     }
 
+    private var overviewIndexFailureRevision = 0L
+
     init {
         // Observe queued platform rejections as well as synchronous write failures.
         if (onSave != null || storage is MigratingStorage) {
@@ -167,6 +177,7 @@ class OfflineReadCache(
                     val key = rest.removeSuffix(".manifest").replace(CHUNK_SUFFIX, "")
                     if (key in TRAVEL_FILM_HISTORY_KEYS) recordFilmWitness(key, "blocked")
                     reportFilmWrite(key, result)
+                    if (key == KEY_OVERVIEW_PERIOD_KEYS && result != LocalWriteResult.Stored) overviewIndexFailureRevision++
                     onSave?.invoke(key, result)
                 }
             }
@@ -223,16 +234,21 @@ class OfflineReadCache(
     suspend fun grantVisitTimeline(attempt: Long, fresh: List<VisitTimelineEntryDto>): Boolean {
         val scope = KEY_VISIT_TIMELINE
         val epoch = cacheEpoch
+        currentCoroutineContext().ensureActive()
+        if (cacheEpoch != epoch || !currentPrivateRead(scope, attempt)) return false
         val recovering = privateReadDenied(scope)
         val serializer = ListSerializer(VisitTimelineEntryDto.serializer())
-        val encoded = if (recovering) {
+        if (!recovering) {
+            save(scope, serializer, fresh)
+            return cacheEpoch == epoch && currentPrivateRead(scope, attempt) && !privateReadDenied(scope)
+        }
+        val encoded = run {
             runCatching { json.encodeToString(serializer, fresh) }.getOrNull() ?: return false
-        } else null
+        }
         if (!resolvePrivateReadInternal(scope, attempt, true, listOf(scope, KEY_VISITS), null,
                 countryProgress = null, visitTimelineRecovery = encoded)) return false
         currentCoroutineContext().ensureActive()
         if (cacheEpoch != epoch || !currentPrivateRead(scope, attempt) || privateReadDenied(scope)) return false
-        if (!recovering) save(scope, serializer, fresh)
         return cacheEpoch == epoch && currentPrivateRead(scope, attempt) && !privateReadDenied(scope)
     }
 
@@ -540,19 +556,49 @@ class OfflineReadCache(
     suspend fun <T> saveOverviewPeriod(key: String, serializer: KSerializer<T>, value: T): LocalWriteResult {
         require(key.startsWith("overview_stats_v3_"))
         val epoch = cacheEpoch
-        return denialPersistence.withLock {
-            if (cacheEpoch != epoch) return@withLock LocalWriteResult.Failed("account-reset")
-            if (privateReadDenied("overview-stats") || privateReadDenied(key)) return@withLock LocalWriteResult.Failed("denied")
-            val keys = load(KEY_OVERVIEW_PERIOD_KEYS, denialSerializer).orEmpty() + key
-            if (save(KEY_OVERVIEW_PERIOD_KEYS, denialSerializer, keys) != LocalWriteResult.Stored ||
-                !confirmsPersisted(KEY_OVERVIEW_PERIOD_KEYS, denialSerializer, keys)) return@withLock LocalWriteResult.Failed("period-index")
-            kotlinx.coroutines.currentCoroutineContext().ensureActive()
-            if (cacheEpoch != epoch) {
-                remove(key)
-                remove(KEY_OVERVIEW_PERIOD_KEYS)
-                return@withLock LocalWriteResult.Failed("account-reset")
+        val primary = (storage as? MigratingStorage)?.primaryPrivateMarkerStorage() ?: storage
+        val root = "tripventory.store.cache.$namespace.$KEY_OVERVIEW_PERIOD_KEYS"
+        val index = ChunkedLocalStore(primary, root)
+        fun current() = cacheEpoch == epoch && !privateReadDenied("overview-stats") && !privateReadDenied(key)
+        val failed = LocalWriteResult.Failed("period-index")
+        data class Witness(val encoded: String, val manifest: String,
+            val receipt: suspend () -> GenerationReceiptOutcome, val failureRevision: Long)
+        val witness = denialPersistence.withLock {
+            if (!current()) return LocalWriteResult.Failed("denied")
+            if (unavailablePrivatePayload(KEY_OVERVIEW_PERIOD_KEYS)) {
+                overviewIndexFailureRevision++
+                onSave?.invoke(KEY_OVERVIEW_PERIOD_KEYS, failed)
+                return failed
             }
-            if (privateReadDenied("overview-stats") || privateReadDenied(key)) return@withLock LocalWriteResult.Failed("denied")
+            val keys = overviewPeriodKeys() + key
+            val encoded = json.encodeToString(denialSerializer, keys)
+            val revision = overviewIndexFailureRevision
+            if (index.read() != encoded &&
+                saveInternal(KEY_OVERVIEW_PERIOD_KEYS, denialSerializer, keys, reportStored = false) != LocalWriteResult.Stored)
+                return failed
+            val manifest = primary.getStringOrNull("$root.manifest") ?: return failed
+            val receipt = index.generationReceipt(encoded) ?: return failed
+            Witness(encoded, manifest, receipt, revision)
+        }
+        // Confirm only this generation. Do not retain the denial mutex across a stalled
+        // browser callback or allow an older receipt to dismiss a newer quota failure.
+        val outcome = try {
+            withTimeoutOrNull(2_000L) { witness.receipt() }
+                ?: if (current()) withTimeoutOrNull(2_000L) { witness.receipt() } else null
+        } catch (cancelled: CancellationException) { throw cancelled }
+        catch (_: Throwable) { null }
+        return denialPersistence.withLock {
+            currentCoroutineContext().ensureActive()
+            if (!current()) return@withLock LocalWriteResult.Failed("retired-owner")
+            if (primary.getStringOrNull("$root.manifest") != witness.manifest || index.read() != witness.encoded)
+                return@withLock LocalWriteResult.Failed("period-index-superseded")
+            val confirmed = outcome == GenerationReceiptOutcome.Confirmed
+            if (overviewIndexFailureRevision == witness.failureRevision) {
+                if (!confirmed) overviewIndexFailureRevision++
+                onSave?.invoke(KEY_OVERVIEW_PERIOD_KEYS,
+                    if (confirmed) LocalWriteResult.Stored else LocalWriteResult.Failed("period-index-receipt"))
+            }
+            if (!confirmed) return@withLock failed
             save(key, serializer, value)
         }
     }
@@ -774,7 +820,7 @@ class OfflineReadCache(
         return saveInternal(key, serializer, value)
     }
 
-    private fun <T> saveInternal(key: String, serializer: KSerializer<T>, value: T): LocalWriteResult {
+    private fun <T> saveInternal(key: String, serializer: KSerializer<T>, value: T, reportStored: Boolean = true): LocalWriteResult {
         if (key == KEY_DATE_ONLY_FLIGHTS) dateOnlyWriteRevision++
         // Encoding can fail (for example on a NaN Double); that must not escape into the caller's UI code.
         var filmChanged = false
@@ -808,7 +854,8 @@ class OfflineReadCache(
         reportFilmWrite(key, if (witnessRecorded) result else LocalWriteResult.Failed("film-witness"),
             filmChanged && result == LocalWriteResult.Stored)
         if (result == LocalWriteResult.Stored) removeMigratedLegacyEntry(key)
-        onSave?.invoke(key, result)
+        if (key == KEY_OVERVIEW_PERIOD_KEYS && result != LocalWriteResult.Stored) overviewIndexFailureRevision++
+        if (reportStored || result != LocalWriteResult.Stored) onSave?.invoke(key, result)
         return result
     }
 
