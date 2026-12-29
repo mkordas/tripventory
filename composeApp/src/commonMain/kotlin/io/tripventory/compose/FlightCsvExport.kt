@@ -96,6 +96,7 @@ internal fun FlightCsvExportAction(
     readCache: OfflineReadCache,
     canExport: () -> Boolean,
 ) {
+    if (io.tripventory.compose.LocalDemoPrivateActionsBlocked.current) return
     val privateFrame = privateHistoryFrame(readCache, privateFlightProjectionKeys + OfflineReadCache.KEY_FLIGHT_BRIEFING_HISTORY_SCOPE)
     val authorized = !privateFrame.denied && availability.hasKnownTotal && canExport()
     var open by remember { mutableStateOf(false) }

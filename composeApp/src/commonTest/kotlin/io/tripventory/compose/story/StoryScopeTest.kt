@@ -10,6 +10,7 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
 import io.ktor.serialization.kotlinx.json.json
+import io.tripventory.compose.AccountBoundTokens
 import io.tripventory.compose.GoogleAccount
 import io.tripventory.compose.GoogleAuthProvider
 import io.tripventory.compose.GoogleLoginGeneration
@@ -31,9 +32,10 @@ class StoryScopeTest {
     private class Provider : GoogleAuthProvider {
         override val loginGeneration = MutableStateFlow<GoogleLoginGeneration?>(GoogleLoginGeneration("same-subject"))
         var token = "old-token"
+        var demo = false
         var onAccess: suspend () -> String? = { token }
         var onRefresh: suspend () -> String? = { token }
-        override fun currentAccountOrNull() = loginGeneration.value?.let { GoogleAccount(it.subject, null, null) }
+        override fun currentAccountOrNull() = loginGeneration.value?.let { GoogleAccount(it.subject, null, null, isDemo = demo) }
         override suspend fun restoreSession() = currentAccountOrNull()
         override suspend fun signIn(languageTag: String): GoogleAccount {
             loginGeneration.value = GoogleLoginGeneration("same-subject")
@@ -64,6 +66,39 @@ class StoryScopeTest {
         assertFalse(automaticStoryVoiceStart(startVoice = false, scope = fresh))
         assertFalse(automaticStoryVoiceStart(startVoice = true, scope = fresh))
         assertTrue(automaticStoryVoiceStart(startVoice = true, scope = null))
+    }
+
+    @Test
+    fun `bound demo story may read with exact token but never admit microphone`() = runTest {
+        val provider = Provider().apply { demo = true }
+        val generation = provider.loginGeneration.value
+        val tokens = AccountBoundTokens(provider, "same-subject", generation)
+        val scope = StoryScope(tokens, generation, "same-subject")
+        assertTrue(scope.current())
+        assertFalse(scope.canRecordVoice())
+        assertFalse(scope.requestVoiceEntry())
+        assertFalse(automaticStoryVoiceStart(startVoice = true, scope = scope))
+        var retired = 0
+        assertFalse(StoryAudioAdmission(scope::canRecordVoice).completePermission(true) { retired++ })
+        assertEquals(1, retired)
+
+        val requests = mutableListOf<String?>()
+        val engine = MockEngine { request ->
+            requests += request.headers[HttpHeaders.Authorization]
+            assertEquals("/api/v1/stories/status", request.url.encodedPath)
+            respond("""{"available":false}""", headers = headersOf(HttpHeaders.ContentType, "application/json"))
+        }
+        val http = HttpClient(engine) { expectSuccess = true; install(ContentNegotiation) { json() } }
+        try {
+            // The scope must own the actual bound provider used by the root API.
+            val api = KtorStoryApi(http, "https://api.example.test", tokens).forStoryScope(scope)
+            assertFalse(api.status().available)
+            provider.relogin()
+            assertFalse(scope.current())
+            assertFalse(scope.canRecordVoice())
+            assertIs<CancellationException>(runCatching { api.status() }.exceptionOrNull())
+            assertEquals(listOf<String?>("Bearer old-token"), requests)
+        } finally { http.close() }
     }
 
     @Test
