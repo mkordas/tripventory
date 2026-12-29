@@ -40,6 +40,8 @@ python3 docs/research/top-1000/canonical_migration_preflight.py | psql -X -v ON_
 
 The generator consumes the reviewed canonical migration roster, computes the two distinct deterministic UUID formats, and lists actual external-ID and place-detail owners. It inventories aggregate counts across direct canonical foreign keys, achievement-parent foreign keys and conventional UUID columns. It runs in a read-only repeatable-read transaction with a statement timeout and reports no personal identifiers. It is not a complete scan of opaque JSON, archives, offline payloads or external clients; those require separate verification. No counts have been collected from a live or staging database in this session. A zero count is not migration authorization.
 
+After the inventory the script fails closed. Any visit (archived included), achievement confirmation (revoked included), Want record or user-owned collection membership on an identity that the roster retires, or any confirmation of an achievement that moved to a surviving UNESCO parent, raises `Canonical migration blocked by user evidence` with counts only and a non-zero `psql` exit. Review that evidence before importing the new catalogue.
+
 ## Everest flagship decision
 
 The owner explicitly prefers Everest over the larger, less recognizable park as the ranked destination. The selected shortlist already contains `everest`, not `sagarmatha`. The latter now has an explicit `RELATED_ACHIEVEMENT` link to `everest/sagarmatha-national-park`, a manual criterion in seven languages with no artificial point coordinate. The corrected map assigns 120 to Sagarmatha; Everest has a non-identity heritage association. The importer and test cover the legacy owner correction, not a transfer of evidence. A visit to the park does not prove a summit ascent, and an ascent from Tibet does not prove a Nepal-side park visit.
@@ -47,3 +49,19 @@ The owner explicitly prefers Everest over the larger, less recognizable park as 
 ## Implemented catalogue edition
 
 The seven same-entity rows and Everest RELATED_ONLY row are now in `canonical-migrations.tsv`; the publication gate validates the actual catalogue identities and separate relation. `pending-canonical-migrations.tsv` is empty. The importer fails closed if an affected legacy owner has user evidence or an unexpected identity; no existing user data is deleted. Fresh and legacy-owner regression tests cover ownership and the Everest/Sagarmatha distinction, including an explicit Want-revision conflict. The art registry uses 1,474 active canonical keys, 100 aliases, unchanged reserved shard ownership and draft briefs for the affected subjects. No reviewed artwork or compiled signature pack was replaced. Tests and live deployment must be verified before calling the operational migration complete.
+
+## Le Morne Brabant and UNESCO 1259 (TV-1270)
+
+The owner decided on 2026-12-26 that the UNESCO identity survives. This is the reverse of the seven rows above: no curated sight ever existed for Le Morne, so nothing takes over the property and nothing is added to `unesco-curated-map.tsv`. The roster relation is `UNESCO_CANONICAL`.
+
+| Input | Before | After |
+|---|---|---|
+| Active place | `UNESCO_WHC` 1259, generated ID `92f2ad7c-5506-3f20-9539-e20af7149f09` | Unchanged. The only Le Morne place |
+| Research key | `le-morne-brabant`, resolved through the achievement's coordinate | `unesco-1259`, alias “Le Morne Cultural Landscape”, on the property's own point. The coordinate mapping is redundant and removed |
+| Achievement | `mauritius/le-morne-brabant`, version 2 (`le-morne-brabant-v2`) | `unesco-1259/le-morne-brabant`, version 1. Same seven-locale copy, point, tier and drawing |
+| Succession | `le-morne-brabant` → `le-morne-brabant-v2` | Extended with `mauritius/le-morne-brabant-v2` → `unesco-1259/le-morne-brabant` |
+| Art | `unesco-1259` reserved in `unesco-cultural/02` | Unchanged. No curated reservation existed. `sight-mauritius` stays with the island |
+
+- An achievement has no ID of its own. Its key is the parent UUID plus the slug, so a new parent means a new key, exactly as for Blue Mountain Peak (UNESCO 1356). Earlier definitions, confirmation IDs and their credit stay under the island parent. Credit moves only when the traveller confirms the new milestone, and returns if they revoke it.
+- The publication gate rejects a curated twin for the slug, a second curated owner of 1259, a returning `le-morne-brabant` research key and a Le Morne achievement under any other parent.
+- `ratings/manifest.tsv` is frozen. Its single `attractions-23` key was replaced in place as a documented exception; batch ownership, order and the rating itself did not change.

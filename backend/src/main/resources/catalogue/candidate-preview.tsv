@@ -1492,7 +1492,6 @@ lava-centre-hvolsvollur	LAVA Centre	ISL	LANDMARK	63.75329000	-20.23627000
 lavaux-chexbres-photo-spot	Lavaux Vineyard Terraces at Chexbres	CHE	LANDMARK	46.47825150	6.78821250		Lavaux Photo Spot
 lawachara-national-park	Lawachara National Park	BGD	PARK	24.31972222	91.78361111		
 laza-waterfalls	Laza Waterfalls	AZE	WATERFALL	41.29090000	48.11844000		
-le-morne-brabant	Le Morne Brabant	MUS	NATURAL_SITE	-20.46060000	57.31360000		
 leaning-tower-pisa	Leaning Tower of Pisa	ITA	LANDMARK	43.72300000	10.39660000	unesco:395	
 lednice-palace	Lednice Palace	CZE	LANDMARK	48.80138900	16.80555600		
 lego-house-billund	LEGO House	DNK	LANDMARK	55.73065000	9.11500000		
@@ -2826,6 +2825,7 @@ unesco-1237	The Dolomites	ITA	NATURAL_SITE	46.40769000	11.81815000	unesco:1237
 unesco-1252	Tajik National Park (Mountains of the Pamirs)	TJK	NATURAL_SITE	38.76500000	72.30528000	unesco:1252	
 unesco-1253	Gamzigrad-Romuliana, Palace of Galerius	SRB	LANDMARK	43.89931000	22.18611000	unesco:1253	
 unesco-1257	Rainforests of the Atsinanana	MDG	NATURAL_SITE	-18.10032000	48.83949000	unesco:1257	
+unesco-1259	Le Morne Brabant	MUS	NATURAL_SITE	-20.45194000	57.32833000	unesco:1259	Le Morne Cultural Landscape
 unesco-1273	Wooden Churches of the Slovak part of the Carpathian Mountain Area	SVK	LANDMARK	49.08358000	20.49932000	unesco:1273	
 unesco-1277	Hiraizumi Temples and Gardens	JPN	LANDMARK	38.99289000	141.11006000	unesco:1277	Hiraizumi – Temples, Gardens and Archaeological Sites Representing the Buddhist Pure Land
 unesco-1285	Joggins Fossil Cliffs	CAN	NATURAL_SITE	45.70972000	-64.43583000	unesco:1285	

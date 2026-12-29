@@ -88,6 +88,9 @@ def verify_canonical_migrations(root, catalogue, catalogue_dir):
     related = {(r["slug"], r["unesco_ref"]) for r in tsv(catalogue_dir / "unesco-curated-related.tsv")}
     for slug, row in applied.items():
         ref = row["unesco_ref"]
+        if row["relation"] == "UNESCO_CANONICAL":
+            verify_unesco_survivor(root, catalogue, slug, ref, row["reason"])
+            continue
         curated = catalogue.get("curated:" + slug)
         prop = catalogue.get("unesco:" + ref)
         if curated is None or prop is None or not row["reason"]:
@@ -101,6 +104,24 @@ def verify_canonical_migrations(root, catalogue, catalogue_dir):
         else:
             raise ValueError(f"Invalid applied canonical migration: {slug}")
     return sorted(applied)
+
+
+def verify_unesco_survivor(root, catalogue, slug, ref, reason):
+    """The property is the only place: no curated twin, retired research key, one achievement parent."""
+    identity = "unesco:" + ref
+    owner = "unesco-" + ref
+    if identity not in catalogue or not reason:
+        raise ValueError(f"Unknown applied canonical migration: {slug}")
+    if "curated:" + slug in catalogue or any(
+            key.startswith("curated:") and p.entity_identity == identity for key, p in catalogue.items()):
+        raise ValueError(f"UNESCO canonical identity has a curated twin: {slug}")
+    pool = read_rows(root / "candidates.tsv") | read_rows(root / "reserve.tsv")
+    if slug in pool or owner not in pool:
+        raise ValueError(f"Research key does not resolve to the UNESCO property: {slug}")
+    strays = [key for key in catalogue if key.startswith("achievement:")
+              and key.endswith("/" + slug) and key != f"achievement:{owner}/{slug}"]
+    if strays:
+        raise ValueError(f"Achievement does not belong to the UNESCO property: {strays}")
 
 
 def pending_migrations(root, catalogue, duplicates):

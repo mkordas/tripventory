@@ -116,6 +116,20 @@ class AttractionAchievementCatalogTest {
     }
 
     @Test
+    fun `Le Morne hike belongs only to UNESCO 1259 and keeps its reviewed copy and point`() {
+        val hike = definitions.single { it.slug.startsWith("le-morne-brabant") }
+        assertEquals("unesco-1259", hike.parentSlug)
+        assertEquals(UnescoCatalogLoader.entityId("1259"), hike.parentGeoEntityId)
+        assertEquals(RarityTier.RARE, hike.tier)
+        assertEquals(-20.4606, hike.latitude)
+        assertEquals(57.3136, hike.longitude)
+        assertEquals("Hike Le Morne Brabant with a guide for the view over the lagoon.", hike.criteria.getValue("en"))
+        assertEquals("Wejdź z przewodnikiem na Le Morne Brabant dla widoku na lagunę.", hike.criteria.getValue("pl"))
+        assertEquals(setOf("Le Morne Brabant"), hike.titles.values.toSet())
+        assertTrue(sights.allEntries.none { it.slug == "le-morne-brabant" })
+    }
+
+    @Test
     fun `Sagarmatha is a separately confirmed Everest subattraction rather than a summit requirement`() {
         val park = definitions.single { it.parentSlug == "everest" && it.slug == "sagarmatha-national-park-v2" }
         val summit = definitions.single { it.parentSlug == "everest" && it.slug == "summit" }

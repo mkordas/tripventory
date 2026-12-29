@@ -5,7 +5,7 @@ from tempfile import TemporaryDirectory
 import unittest
 import uuid
 
-from canonical_migration_preflight import build_sql
+from canonical_migration_preflight import ROOT, SUCCESSORS, build_sql, read_roster, replaced_achievements
 
 
 HEADER = "curated_slug\tunesco_ref\trelation\treason\n"
@@ -40,3 +40,39 @@ class CanonicalMigrationPreflightTest(unittest.TestCase):
                      "a\t1\tSAME_ENTITY\tReviewed\na\t2\tRELATED_ONLY\tReviewed\n"):
             with self.subTest(rows=rows), self.assertRaises(ValueError):
                 self.generate(HEADER + rows)
+
+    def test_retiring_identities_and_replaced_achievements_fail_closed(self):
+        with TemporaryDirectory() as directory:
+            roster = Path(directory) / "roster.tsv"
+            roster.write_text(HEADER + "peak\t7\tUNESCO_CANONICAL\tReviewed\n", encoding="utf-8")
+            successors = Path(directory) / "successors.tsv"
+            successors.write_text(
+                "previous_parent_slug\tprevious_slug\tsuccessor_parent_slug\tsuccessor_slug\tsuccessor_state\n"
+                "island\thike\tisland\thike-v2\tRETIRED\n"
+                "island\thike-v2\tunesco-7\thike\tRETIRED\n"
+                "unesco-7\thike\tunesco-7\thike-v2\tPUBLISHED\n"
+                "island\tother\tisland\tother-v2\tPUBLISHED\n", encoding="utf-8")
+            # The whole chain up to the surviving parent, but neither its own
+            # later version nor an unrelated milestone of the old parent.
+            self.assertEqual([("7", "island", "hike"), ("7", "island", "hike-v2")],
+                             replaced_achievements(read_roster(roster), successors))
+            sql = build_sql(roster, successors)
+        island = uuid.UUID(bytes=hashlib.md5(b"TRIPVENTORY_SIGHT:island").digest())
+        self.assertIn(f"('7', 'island', 'hike-v2', '{island}'::uuid)", sql)
+        self.assertNotIn("'other'", sql)
+        gate = sql[sql.index("DO $preflight$"):]
+        for table in ("visit_episode", "attraction_achievement_confirmation", "place_want_episode",
+                      "place_want_revision", "collection_member"):
+            self.assertIn(table, gate)
+        self.assertIn("RAISE EXCEPTION", gate)
+        self.assertTrue(sql.endswith("$preflight$;\nROLLBACK;\n"))
+
+    def test_rosters_without_a_moved_achievement_stay_valid(self):
+        sql = self.generate(HEADER + "yellowstone\t28\tSAME_ENTITY\tReviewed\n")
+        self.assertIn("NULL::uuid WHERE FALSE", sql)
+
+    def test_le_morne_inventory_covers_every_earlier_achievement_key(self):
+        rows = read_roster(ROOT / "canonical-migrations.tsv")
+        self.assertIn(("le-morne-brabant", "1259", "UNESCO_CANONICAL"), rows)
+        self.assertIn(("1259", "mauritius", "le-morne-brabant-v2"),
+                      replaced_achievements(rows, SUCCESSORS))
