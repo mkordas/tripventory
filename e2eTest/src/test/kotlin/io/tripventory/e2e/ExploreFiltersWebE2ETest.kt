@@ -288,17 +288,34 @@ class ExploreFiltersWebE2ETest : WebE2ESupport() {
         page.navigate("$webBaseUrl/#/explore")
         assertThat(page.locator("#explore-map-screen")).isVisible()
         assertThat(page.locator("[id^=explore-tab-]")).hasCount(0)
-        val members = page.waitForResponse({ it.request().method() == "GET" &&
-            it.url().endsWith("/api/v1/collections/last-members") }) {
-            page.openOverviewDetails()
+        // Preserve the actual server response before openOverviewDetails completes navigation.
+        // Chromium can discard the earlier resource body, and OPTIONS has no member JSON.
+        val membersPath = "**/api/v1/collections/last-members"
+        val memberCounts = mutableListOf<Int>()
+        page.route(membersPath) { route ->
+            if (route.request().method() != "GET") {
+                route.resume()
+            } else {
+                val response = route.fetch()
+                assertTrue(response.ok(), "Last-member shelf request failed: HTTP ${response.status()}")
+                val count = JsonParser.parseString(response.text()).asJsonArray.size()
+                // Forward the unmodified real response; no synthetic members or second backend fetch.
+                route.fulfill(com.microsoft.playwright.Route.FulfillOptions().setResponse(response))
+                memberCounts += count
+            }
         }
-        page.waitForCondition { page.url().endsWith("#/overview") }
+        try {
+            page.openOverviewDetails()
+            page.waitForCondition { page.url().endsWith("#/overview") && memberCounts.isNotEmpty() }
+        } finally {
+            page.unroute(membersPath)
+        }
         assertThat(page.locator("#explore-map-screen")).hasCount(0)
         assertThat(page.locator("#explore-hub")).hasCount(1)
         assertThat(page.locator("#explore-world-collections-title")).isVisible()
-        assertTrue(members.ok(), "Last-member shelf request failed: HTTP ${members.status()}")
+        assertEquals(1, memberCounts.distinct().size, "Last-member shelf changed during navigation")
         val shelf = page.locator("#explore-last-members")
-        if (JsonParser.parseString(members.text()).asJsonArray.size() == 0) {
+        if (memberCounts.first() == 0) {
             assertThat(shelf).hasCount(0)
         } else {
             assertThat(shelf).isVisible()

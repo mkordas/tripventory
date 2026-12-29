@@ -7,6 +7,7 @@ import io.tripventory.aviation.application.ManualFlightService
 import io.tripventory.aviation.domain.FlightTimePrecision
 import io.tripventory.aviation.domain.FlightStatus
 import io.tripventory.dashboard.application.OverviewStatsService
+import io.tripventory.dashboard.application.TravelAnalyticsFactsLoader
 import io.tripventory.countries.application.CountryCatalogService
 import io.tripventory.testing.SharedPostgisContainer
 import io.tripventory.visits.application.CreateVisitCommand
@@ -49,6 +50,7 @@ class TravelAnalyticsIntegrationTest {
     @Autowired private lateinit var stats: OverviewStatsService
     @Autowired private lateinit var visits: VisitEpisodeService
     @Autowired private lateinit var countryCatalog: CountryCatalogService
+    @Autowired private lateinit var loader: TravelAnalyticsFactsLoader
     @Autowired private lateinit var analytics: TravelAnalyticsReadService
     @Autowired private lateinit var footprint: UserFootprintService
     @Autowired private lateinit var worldSets: io.tripventory.sets.application.WorldSetCatalogLoader
@@ -88,6 +90,24 @@ class TravelAnalyticsIntegrationTest {
 
     private fun rows(kind: AnalyticsItemKind, cursor: String? = null, limit: Int = 30) =
         analytics.items(userId, lifetime, kind, AnalyticsStatus.ALL, cursor, limit, "en")
+
+    @Test
+    fun countryPagesKeepEvidenceAndCursorScopeWithoutMaterializingFlights() {
+        day("KRK", "FRA", "2022-12-03")
+        day("FRA", "CDG", "2023-03-12")
+        val full = loader.loadSnapshot(userId)
+        val lean = loader.loadSnapshot(userId, countriesOnly = true)
+        assertEquals(full.preferencesVersion, lean.preferencesVersion)
+        assertEquals(full.facts.evidence.filter { it.kind == AnalyticsKind.COUNTRY }, lean.facts.evidence)
+        assertEquals(2, full.facts.flights.size)
+        assertEquals(0, lean.facts.flights.size)
+        for (period in listOf(lifetime, year, AnalyticsPeriod.Month(2023, 3))) {
+            for (status in AnalyticsStatus.entries) {
+                assertEquals(TravelAnalytics.items(full.facts, period, AnalyticsItemKind.COUNTRY, status),
+                    TravelAnalytics.items(lean.facts, period, AnalyticsItemKind.COUNTRY, status))
+            }
+        }
+    }
 
     @Test
     fun dateOnlyAndCoarseSegmentsStayInTheirRecordedPeriods() {

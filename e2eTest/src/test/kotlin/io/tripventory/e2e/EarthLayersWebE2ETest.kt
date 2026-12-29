@@ -1,6 +1,7 @@
 package io.tripventory.e2e
 
 import com.microsoft.playwright.Mouse
+import com.microsoft.playwright.Request
 import com.microsoft.playwright.Route
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -237,6 +238,15 @@ class EarthLayersWebE2ETest : WebE2ESupport() {
     @Tag("smoke")
     @Tag("mobile")
     fun `phone Hybrid keeps credit outside map and withdraws on offline and expiry`() = withFailureArtifact {
+        // A delayed offline-catalogue refresh can still be downloading after the
+        // map is ready. Observe the actual response body finishing, including a
+        // refresh that completes while the credit sheet is open.
+        var finishedSnapshot: Request? = null
+        page.onRequestFinished { request ->
+            if (request.method() == "GET" && URI(request.url()).path == "/api/v1/places/snapshot") {
+                finishedSnapshot = request
+            }
+        }
         openFixture()
         val baseline = terrainFraction()
         enableHybrid(cancelFirst = true)
@@ -246,8 +256,11 @@ class EarthLayersWebE2ETest : WebE2ESupport() {
         captureEvidence("earth-hybrid-credit-phone")
         page.locator("#earth-credit-close").clickCompose(bottomInset = 0.0, requireWholeBounds = true, minimumStableMillis = 350L)
         assertThat(page.locator("#earth-credit-details")).hasCount(0)
-        context.setOffline(true)
+        page.waitForCondition { finishedSnapshot != null }
+        val snapshot = checkNotNull(checkNotNull(finishedSnapshot).response())
+        assertTrue(snapshot.ok() || snapshot.status() == 304, "Place snapshot must finish before going offline")
         try {
+            context.setOffline(true)
             assertThat(page.locator("#offline-mode")).isVisible()
             assertThat(credit).hasCount(0)
             map.scrollComposeIntoView()
