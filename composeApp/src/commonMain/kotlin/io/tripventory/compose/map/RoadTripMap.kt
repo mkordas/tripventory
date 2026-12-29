@@ -80,7 +80,7 @@ internal fun RoadTripMap(stops: List<RoadTripMapStop>, track: List<GeoCoordinate
             mapTestTag = "road-trip-detail-map",
             minHalfSpanLat = MIN_HALF_SPAN_LAT_DEGREES,
             minHalfSpanLon = MIN_HALF_SPAN_LON_DEGREES,
-            maxFitZoom = MAX_TRIP_ZOOM,
+            maxFitZoom = roadTripFitZoom(stops.size, track.isNotEmpty()),
             minUserZoom = MIN_USER_ZOOM,
             maxUserZoom = MAX_USER_ZOOM,
             oceanColor = ocean,
@@ -124,7 +124,11 @@ internal fun RoadTripMap(stops: List<RoadTripMapStop>, track: List<GeoCoordinate
 
 private const val MIN_HALF_SPAN_LON_DEGREES = 0.4
 private const val MIN_HALF_SPAN_LAT_DEGREES = 0.25
-private const val MAX_TRIP_ZOOM = 600f
+// The offline atlas draws coastlines, without street detail. A lone inland stop
+// needs a regional view. Keep the much closer fit for actual routes and GPS.
+internal fun roadTripFitZoom(stopCount: Int, hasTrack: Boolean): Float =
+    if (stopCount == 1 && !hasTrack) 10f else 600f
+
 private const val MIN_USER_ZOOM = 0.5f
 private const val MAX_USER_ZOOM = 40f
 private const val MAX_LABELLED_STOPS = 12
