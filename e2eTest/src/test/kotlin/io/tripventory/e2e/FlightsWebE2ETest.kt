@@ -391,6 +391,13 @@ class FlightsWebE2ETest : WebE2ESupport() {
             }
         }
         panel.waitFor()
+        val routes = page.locator("#flight-route-map")
+        val routesToggle = page.locator("#flight-routes-toggle")
+        assertThat(routes).hasCount(0)
+        routesToggle.clickComposeInMainList()
+        assertThat(routes).hasCount(1)
+        routesToggle.clickComposeInMainList()
+        assertThat(routes).hasCount(0)
         toggle.waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.ATTACHED))
         val state = page.locator("#airport-collector-state-KRK")
         val counts = page.locator("#rarest-airport-counts-KRK")
@@ -2189,7 +2196,46 @@ class FlightsWebE2ETest : WebE2ESupport() {
         val day = page.locator("#manual-departure-date")
         day.scrollComposeInMainList(browserBottomInset = 96.0)
         assertThat(day).containsText("2025")
-        captureEvidence("manual-flight-day-phone")
+        page.locator("#flight-impact-gain, #flight-impact-none, #flight-impact-this-transit").first().waitFor()
+        val save = page.locator("#manual-flight-save")
+        assertThat(save).isEnabled()
+        // Center the entire reviewed range. A second single-control scroll would
+        // center Save while the initial wheel animation is still in progress.
+        val list = page.locator("#main-scroll-list")
+        val navigation = page.locator("#main-bottom-navigation")
+        val viewportBottom = requireNotNull(page.viewportSize()).height - 96.0
+        fun range(): List<Double> {
+            val pane = requireNotNull(list.boundingBox())
+            val date = requireNotNull(day.boundingBox())
+            val button = requireNotNull(save.boundingBox())
+            return listOf(pane.y, minOf(pane.y + pane.height, viewportBottom, requireNotNull(navigation.boundingBox()).y), date.y, button.y + button.height)
+        }
+        var previous = range()
+        var stationarySince = System.nanoTime()
+        page.waitForCondition({
+            val current = range()
+            val (top, bottom, first, last) = current
+            if (current.indices.any { kotlin.math.abs(current[it] - previous[it]) >= 0.5 }) {
+                previous = current
+                stationarySince = System.nanoTime()
+            }
+            if (System.nanoTime() - stationarySince < 350_000_000L) return@waitForCondition false
+            assertTrue(last - first <= bottom - top, "Departure date and Save cannot fit together: $current")
+            if (first >= top && last <= bottom) return@waitForCondition true
+            val pane = requireNotNull(list.boundingBox())
+            page.mouse().move(pane.x + 12.0, (top + bottom) / 2)
+            page.mouse().wheel(0.0, ((first + last - top - bottom) / 2).coerceIn(-96.0, 96.0))
+            stationarySince = System.nanoTime()
+            false
+        }, Page.WaitForConditionOptions().setTimeout(15_000.0))
+        fun assertDayAndSaveVisible() {
+            val (top, bottom, first, last) = range()
+            assertTrue(first >= top && last <= bottom,
+                "Departure date and Save [$first, $last] must fit above navigation [$top, $bottom]")
+        }
+        assertDayAndSaveVisible()
+        captureEvidence("manual-flight-day-phone", stable = true)
+        assertDayAndSaveVisible()
         day.tapComposeInMainList(browserBottomInset = 96.0)
         tap("step-month")
         tap("month-5")
@@ -2681,8 +2727,11 @@ class FlightsWebE2ETest : WebE2ESupport() {
         )
         assertTrue(response.ok(), "Airport search must return a successful response for EPKK")
         val result = page.locator("#airport-result-KRK")
-        revealBelow(result, frame = false)
-        result.clickComposeInMainList()
+        // The finder is already framed. The directory response precedes Compose
+        // mounting its first result, so a speculative reveal wheel can still
+        // displace KRK by 400 px after the old click coordinates are measured.
+        result.waitFor()
+        result.clickComposeInMainList(minimumStableMillis = 350L)
 
         val passport = page.locator("#airport-passport")
         passport.waitFor()
