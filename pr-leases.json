@@ -1,11 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:1203": {
-      "owner": "dot-b1433-deploy-ios-retry",
-      "expectedHead": "aaace0b973ce1a98c28287a87762003552802084",
-      "baseHead": "71d9f58690063281e9789551f86e53466dd2e426",
-      "leaseUntil": "2026-12-29T13:47:16.978Z"
-    }
-  }
+  "leases": {}
 }
