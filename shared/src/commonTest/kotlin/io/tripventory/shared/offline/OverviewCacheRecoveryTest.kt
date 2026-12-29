@@ -117,7 +117,7 @@ class OverviewCacheRecoveryTest {
         assertTrue(primary.receipts.any { "$root.manifest" in it && it.any { key -> key.startsWith("$root.g") } })
         assertTrue(primary.receipts.any { it == setOf(single) })
         assertTrue(primary.receipts.any { "$indexRoot.manifest" in it && it.any { key -> key.startsWith("$indexRoot.g") } })
-        assertEquals(listOf("null"), primary.legacyWitnesses)
+        assertEquals(listOf<String?>("null"), primary.legacyWitnesses)
         assertNull(primary.getStringOrNull(single), "Fresh publication retires the legacy primary key")
         assertNull(fallback.getStringOrNull(single), "Fresh publication retires the legacy fallback key")
         assertEquals(fresh, cache.load(period, codec))
@@ -182,16 +182,16 @@ class OverviewCacheRecoveryTest {
             when (scenario) {
                 "success" -> {
                     assertEquals(LocalWriteResult.Stored, result)
-                    assertEquals(listOf(LocalWriteResult.Stored), indexEvents)
+                    assertEquals(listOf<LocalWriteResult>(LocalWriteResult.Stored), indexEvents)
                     assertEquals(fresh, cache.load(a, codec))
                 }
                 "newer-quota" -> {
                     assertEquals(LocalWriteResult.Stored, result)
-                    assertEquals(listOf(LocalWriteResult.QuotaExceeded), indexEvents)
+                    assertEquals(listOf<LocalWriteResult>(LocalWriteResult.QuotaExceeded), indexEvents)
                 }
                 "failed" -> {
                     assertEquals(LocalWriteResult.Failed("period-index"), result)
-                    assertEquals(listOf(LocalWriteResult.Failed("period-index-receipt")), indexEvents)
+                    assertEquals(listOf<LocalWriteResult>(LocalWriteResult.Failed("period-index-receipt")), indexEvents)
                     assertNull(cache.load(a, codec))
                 }
                 else -> {
