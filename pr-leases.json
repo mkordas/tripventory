@@ -1,4 +1,17 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:1173": {
+      "owner": "dot-b1503-airport-e2e",
+      "expectedHead": "1556250baa4e849958db68a02d9e31ac0db3db74",
+      "baseHead": "71d9f58690063281e9789551f86e53466dd2e426",
+      "leaseUntil": "2026-12-29T14:15:23.043Z"
+    },
+    "pr:1200": {
+      "owner": "dot-b1503-airport-e2e",
+      "expectedHead": "46b82418a2d8f679430dab998afb632b79b738c2",
+      "baseHead": "71d9f58690063281e9789551f86e53466dd2e426",
+      "leaseUntil": "2026-12-29T14:15:23.043Z"
+    }
+  }
 }
