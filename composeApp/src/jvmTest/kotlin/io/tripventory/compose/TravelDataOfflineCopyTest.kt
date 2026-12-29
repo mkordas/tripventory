@@ -13,6 +13,20 @@ class TravelDataOfflineCopyTest {
     private val cache = OfflineReadCache(storage, onSave = status::record)
 
     @Test
+    fun diagnosticNeverReportsRawPrivateKeysOrFailureText() {
+        val events = mutableListOf<String>()
+        val observed = OfflineCopyStatus { events.add(it) }
+        val privateKey = "overview_stats_v3_private-date"
+        observed.record(privateKey, io.tripventory.shared.offline.store.LocalWriteResult.Failed("secret payload"))
+        observed.record(privateKey, io.tripventory.shared.offline.store.LocalWriteResult.Failed("secret payload"))
+        observed.record(privateKey, io.tripventory.shared.offline.store.LocalWriteResult.Stored)
+        observed.record(OfflineReadCache.KEY_OVERVIEW_PERIOD_KEYS,
+            io.tripventory.shared.offline.store.LocalWriteResult.Failed("period-index-receipt"))
+        assertEquals(listOf("scope=overview-period outcome=other", "scope=overview-period outcome=stored",
+            "scope=overview-index outcome=period-index-receipt"), events)
+    }
+
+    @Test
     fun lateDateReceiptClearsOnlyItsOwnPendingState() {
         val receipt = io.tripventory.shared.offline.DateOnlyReceiptState(1, io.tripventory.shared.offline.DateOnlyReceiptStatus.Pending)
         status.recordDateOnlyReceipt(receipt)

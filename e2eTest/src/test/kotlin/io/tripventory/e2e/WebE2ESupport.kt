@@ -1098,6 +1098,10 @@ abstract class WebE2ESupport {
             Files.writeString(artifacts.resolve("page-errors.log"), errorMessage + "\n", java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.APPEND)
         }
         targetPage.onConsoleMessage { message ->
+            // The dev-only cache trace contains only fixed categorical scope/outcome labels.
+            if (message.text().matches(Regex("TV_OFFLINE_COPY scope=[a-z-]+ outcome=[A-Za-z-]+"))) {
+                println(message.text())
+            }
             if (message.type() == "error") {
                 // Chromium can omit the HTTP reason phrase ("404 ()"). Accept only a
                 // deliberately requested resource at its exact observed URL, not arbitrary 404s.
