@@ -54,6 +54,30 @@ class OverviewRarityNavigationTest {
     }
 
     @Test
+    fun `settled visible shelf can rebind without granting movement after automatic remeasurement`() = runTest {
+        val expected = OverviewRarityScrollPosition(5, 120)
+        val actual = OverviewRarityScrollPosition(6, 0)
+        val shelf = OverviewRarityFrame(7, 620, 150, 0, 880)
+        assertFalse(mayRestoreOverviewRarity(true, false, expected, actual))
+        var frames = 0
+        assertEquals(shelf, settledOverviewRarityFrame({ true }, { shelf }) { frames++ })
+        assertEquals(2, frames)
+    }
+
+    @Test
+    fun `semantics rebind rejects changed placement or owner after a frame`() = runTest {
+        val shelf = OverviewRarityFrame(7, 620, 150, 0, 880)
+        var frame: OverviewRarityFrame? = shelf
+        var live = true
+        assertNull(settledOverviewRarityFrame({ live }, { frame }) { frame = shelf.copy(offset = 621) })
+        frame = shelf
+        assertNull(settledOverviewRarityFrame({ live }, { frame }) { live = false })
+        live = true
+        frame = null
+        assertNull(settledOverviewRarityFrame({ live }, { frame }) { error("Unframed shelf must not await a rebind") })
+    }
+
+    @Test
     fun `only the same current round trip can be rearmed by Forward`() {
         assertTrue(mayRearmOverviewRarity(true, true, true, true))
         assertFalse(mayRearmOverviewRarity(false, true, true, true))
