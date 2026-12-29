@@ -2064,52 +2064,6 @@ class FlightsWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#manual-departure-date")).containsText("May 12, 2025")
     }
 
-    private fun frameManualDateAndSave(day: Locator, save: Locator) {
-        // Calling the single-target helper while the first wheel is still animating
-        // can center Save and push the date out of view. Move only the hidden portion
-        // of the pair, and never send a second gesture until both controls settle.
-        val list = page.locator("#main-scroll-list")
-        val navigation = page.locator("#main-bottom-navigation")
-        val insetTop = requireNotNull(page.viewportSize()).height - 96.0
-        fun navTop() = minOf(insetTop, requireNotNull(navigation.boundingBox()).y)
-        data class Frame(val paneTop: Double, val bottom: Double, val dateTop: Double, val saveBottom: Double)
-        var previous: Frame? = null
-        var stableSince = 0L
-        var samples = 0
-        page.waitForCondition({
-            val pane = list.boundingBox() ?: return@waitForCondition false
-            val date = day.boundingBox() ?: return@waitForCondition false
-            val button = save.boundingBox() ?: return@waitForCondition false
-            val frame = Frame(pane.y, minOf(pane.y + pane.height, navTop()), date.y, button.y + button.height)
-            if (previous != frame) {
-                previous = frame
-                stableSince = System.nanoTime()
-                samples = 0
-                return@waitForCondition false
-            }
-            if (++samples < 3 || System.nanoTime() - stableSince < 350_000_000L) return@waitForCondition false
-            val room = (frame.bottom - frame.paneTop) - (frame.saveBottom - frame.dateTop)
-            assertTrue(room >= 0.0, "Departure date and Save must fit in the same phone viewport: $frame")
-            val margin = minOf(16.0, room / 2)
-            val delta = when {
-                frame.saveBottom > frame.bottom -> frame.saveBottom - frame.bottom + margin
-                frame.dateTop < frame.paneTop -> frame.dateTop - frame.paneTop - margin
-                else -> return@waitForCondition true
-            }
-            page.mouse().move(pane.x + 12.0, (frame.paneTop + frame.bottom) / 2)
-            page.mouse().wheel(0.0, delta)
-            previous = null
-            false
-        }, Page.WaitForConditionOptions().setTimeout(15_000.0))
-        val pane = requireNotNull(list.boundingBox())
-        val bottom = minOf(pane.y + pane.height, navTop())
-        for (control in listOf(day, save)) {
-            val box = requireNotNull(control.boundingBox())
-            assertTrue(box.y >= pane.y && box.y + box.height <= bottom,
-                "$control at ${box.y}..${box.y + box.height} must fit inside ${pane.y}..$bottom")
-        }
-    }
-
     @Test
     @Tag("smoke")
     @Tag("mobile")
@@ -2136,8 +2090,43 @@ class FlightsWebE2ETest : WebE2ESupport() {
         page.locator("#flight-impact-gain, #flight-impact-none, #flight-impact-this-transit").first().waitFor()
         val save = page.locator("#manual-flight-save")
         assertThat(save).isEnabled()
-        frameManualDateAndSave(day, save)
+        // Center the entire reviewed range. A second single-control scroll would
+        // center Save while the initial wheel animation is still in progress.
+        val list = page.locator("#main-scroll-list")
+        val navigation = page.locator("#main-bottom-navigation")
+        val viewportBottom = requireNotNull(page.viewportSize()).height - 96.0
+        fun range(): List<Double> {
+            val pane = requireNotNull(list.boundingBox())
+            val date = requireNotNull(day.boundingBox())
+            val button = requireNotNull(save.boundingBox())
+            return listOf(pane.y, minOf(pane.y + pane.height, viewportBottom, requireNotNull(navigation.boundingBox()).y), date.y, button.y + button.height)
+        }
+        var previous = range()
+        var stationarySince = System.nanoTime()
+        page.waitForCondition({
+            val current = range()
+            val (top, bottom, first, last) = current
+            if (current.indices.any { kotlin.math.abs(current[it] - previous[it]) >= 0.5 }) {
+                previous = current
+                stationarySince = System.nanoTime()
+            }
+            if (System.nanoTime() - stationarySince < 350_000_000L) return@waitForCondition false
+            assertTrue(last - first <= bottom - top, "Departure date and Save cannot fit together: $current")
+            if (first >= top && last <= bottom) return@waitForCondition true
+            val pane = requireNotNull(list.boundingBox())
+            page.mouse().move(pane.x + 12.0, (top + bottom) / 2)
+            page.mouse().wheel(0.0, ((first + last - top - bottom) / 2).coerceIn(-96.0, 96.0))
+            stationarySince = System.nanoTime()
+            false
+        }, Page.WaitForConditionOptions().setTimeout(15_000.0))
+        fun assertDayAndSaveVisible() {
+            val (top, bottom, first, last) = range()
+            assertTrue(first >= top && last <= bottom,
+                "Departure date and Save [$first, $last] must fit above navigation [$top, $bottom]")
+        }
+        assertDayAndSaveVisible()
         captureEvidence("manual-flight-day-phone", stable = true)
+        assertDayAndSaveVisible()
         day.tapComposeInMainList(browserBottomInset = 96.0)
         tap("step-month")
         tap("month-5")
