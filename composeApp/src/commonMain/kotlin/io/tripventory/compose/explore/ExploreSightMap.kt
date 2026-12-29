@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.selection.DisableSelection
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.IconButton
 import androidx.compose.ui.semantics.contentDescription
@@ -31,6 +32,23 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
 import kotlin.math.abs
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import io.tripventory.compose.explore.map.AtlasTerritoryOptions
+import io.tripventory.compose.explore.map.EarthLayerText
+import io.tripventory.compose.explore.map.EarthSightGeometry
+import io.tripventory.compose.explore.map.frameEarthSight
+import io.tripventory.compose.explore.map.rememberEarthLayerSession
+import io.tripventory.shared.api.EntityGeometryDto
+import io.tripventory.shared.api.GeoPointDto
 import io.tripventory.compose.explore.map.ExploreMap
 import io.tripventory.compose.explore.map.MapCameraState
 import io.tripventory.compose.explore.map.MapNodeMetadata
@@ -309,5 +327,187 @@ internal fun ExplorePlaceMap(
                 }
             }
         }
+    }
+}
+
+/** Vertices an attraction can be framed on. Invalid coordinates are dropped, never repaired. */
+internal class SightShape(val rings: List<List<GeoPoint>>, val markers: List<GeoPoint>) {
+    val all: List<GeoPoint> = rings.flatten() + markers
+}
+
+internal fun sightShape(geometry: EntityGeometryDto): SightShape {
+    fun valid(points: List<GeoPointDto>) = points.map { GeoPoint(it.latitude, it.longitude) }.filter { it.isValid }
+    return SightShape(
+        rings = geometry.outlines.map(::valid).filter { it.size >= 3 },
+        markers = valid(geometry.points + geometry.components),
+    )
+}
+
+/**
+ * What the camera fits: one outline as a polygon, one position as a point, and anything else (islands,
+ * serial components) as the box around it. Several outlines are not treated as a shell with holes.
+ */
+internal fun sightFrameGeometry(shape: SightShape): EarthSightGeometry? {
+    val points = shape.all.distinct()
+    return when {
+        points.isEmpty() -> null
+        points.size == 1 -> EarthSightGeometry.Point(points.single())
+        shape.rings.size == 1 && shape.markers.all { it in shape.rings.single() } ->
+            EarthSightGeometry.Polygon(shape.rings)
+        else -> EarthSightGeometry.Bounds(GeoBounds.fromPoints(points))
+    }
+}
+
+/** Frames [shape]; falls back to the plain camera fit where approved framing is unsupported. */
+internal fun frameSight(camera: MapCameraState, shape: SightShape, maxZoom: Double) {
+    val geometry = sightFrameGeometry(shape) ?: return
+    if (camera.frameEarthSight(geometry, sourceMaxZoom = maxZoom) != null) return
+    val points = shape.all
+    camera.fit(GeoBounds.fromPoints(points))
+    if (camera.zoom > maxZoom) camera.moveTo(camera.center, maxZoom)
+}
+
+/** The Atlas carries country outlines only, so closer than this it is a blank sheet. */
+private const val ATLAS_SIGHT_MAX_ZOOM = 6.0
+
+/**
+ * Adds the explicit full-screen action to an attraction's overview map. Nothing extra loads until it is
+ * tapped, and closing returns to the same scroll position because the page stays composed underneath.
+ */
+@Composable
+internal fun ExpandableSightMap(
+    name: String,
+    geometry: EntityGeometryDto,
+    modifier: Modifier = Modifier,
+    overview: @Composable () -> Unit,
+) {
+    val strings = LocalUiStrings.current
+    var open by remember(geometry) { mutableStateOf(false) }
+    val shape = remember(geometry) { sightShape(geometry) }
+    Box(modifier) {
+        overview()
+        if (shape.all.isNotEmpty()) {
+            IconButton(
+                onClick = { open = true },
+                modifier = Modifier.align(Alignment.TopEnd).padding(4.dp).size(48.dp)
+                    .semantics { contentDescription = strings.text(SIGHT_MAP_EXPAND) }
+                    .testTag("sight-map-expand"),
+            ) {
+                Surface(
+                    modifier = Modifier.size(32.dp),
+                    shape = RoundedCornerShape(10.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.94f),
+                ) {
+                    val ink = MaterialTheme.colorScheme.onSurface
+                    Canvas(Modifier.padding(9.dp)) {
+                        val arm = size.width * 0.36f
+                        val stroke = 1.8.dp.toPx()
+                        for (x in listOf(0f, size.width)) for (y in listOf(0f, size.height)) {
+                            drawLine(ink, Offset(x, y), Offset(if (x == 0f) arm else x - arm, y), stroke)
+                            drawLine(ink, Offset(x, y), Offset(x, if (y == 0f) arm else y - arm), stroke)
+                        }
+                    }
+                }
+            }
+        }
+    }
+    // Dragging the map must not start a text selection in the surrounding page.
+    if (open) DisableSelection { SightMapViewer(name, shape, onClose = { open = false }) }
+}
+
+private const val SIGHT_MAP_EXPAND = "explore.sight_map_expand"
+
+@Composable
+private fun SightMapViewer(name: String, shape: SightShape, onClose: () -> Unit) {
+    val strings = LocalUiStrings.current
+    Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surfaceContainerLow) {
+            val territories = remember { AtlasTerritoryOptions() }
+            val earth = rememberEarthLayerSession(active = true, windowMode = LocalWindow.current, territoryOptions = territories)
+            val camera = remember(shape) {
+                MapCameraState(center = shape.all.first(), zoom = 3.0, preventRepeatedWorld = true)
+            }
+            var framed by remember(camera) { mutableStateOf(false) }
+            // A detailed basemap or imagery can carry a close frame; the offline Atlas alone cannot.
+            val maxZoom = if (earth.basemapSlot != null || earth.imagerySelectable) MapCameraState.MAX_ZOOM
+                else ATLAS_SIGHT_MAX_ZOOM
+            // Frame once. Layer changes and later resizes keep the camera the user chose.
+            LaunchedEffect(camera, camera.viewportSize) {
+                if (!framed && camera.viewportSize.width > 0 && camera.viewportSize.height > 0) {
+                    frameSight(camera, shape, maxZoom)
+                    framed = true
+                }
+            }
+            Column(Modifier.fillMaxSize().safeDrawingPadding().padding(12.dp).testTag("sight-map-viewer"),
+                verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Text(name, style = MaterialTheme.typography.titleLarge, maxLines = 2,
+                        overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                    TextButton(onClick = onClose, modifier = Modifier.testTag("sight-map-close")) {
+                        Text(strings.text(EarthLayerText.CLOSE))
+                    }
+                }
+                Box(Modifier.weight(1f).fillMaxWidth().clip(RoundedCornerShape(14.dp))) {
+                    ExploreMap(
+                        camera = camera, nodes = emptyList(), selectedId = null,
+                        onTap = {}, onSettled = { _, _ -> },
+                        modifier = Modifier.matchParentSize().testTag("sight-map-surface"),
+                        basemap = earth.requestedBasemap,
+                        osmBasemapContent = earth.basemapSlot,
+                        contextLayer = { cam, layerModifier -> SightOutline(cam, shape, layerModifier) },
+                        // With no nodes this adds only the Atlas country names, for orientation.
+                        showSinglePlaceLabel = true,
+                    )
+                }
+                Row(Modifier.align(Alignment.CenterHorizontally)) {
+                    SightZoomButton("+", strings.text(UiTextWorld.COUNTRY_MAP_ZOOM_IN), "sight-map-zoom-in") {
+                        camera.moveTo(camera.center, camera.zoom + 1.0)
+                    }
+                    SightZoomButton("−", strings.text(UiTextWorld.COUNTRY_MAP_ZOOM_OUT), "sight-map-zoom-out") {
+                        camera.moveTo(camera.center, camera.zoom - 1.0)
+                    }
+                    SightZoomButton("↺", strings.text(UiTextWorld.COUNTRY_MAP_ZOOM_RESET), "sight-map-reset") {
+                        frameSight(camera, shape, maxZoom)
+                    }
+                }
+                Box(Modifier.fillMaxWidth().testTag("sight-map-layer")) {
+                    Column(Modifier.fillMaxWidth()) {
+                        with(earth) { Controls(camera.zoom) }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SightZoomButton(symbol: String, label: String, tag: String, onClick: () -> Unit) {
+    IconButton(onClick = onClick, modifier = Modifier.size(48.dp)
+        .semantics { contentDescription = label }.testTag(tag)) {
+        Text(symbol, style = MaterialTheme.typography.titleLarge)
+    }
+}
+
+/** The catalogue outline and positions over whichever basemap is chosen; a light casing keeps both readable. */
+@Composable
+private fun SightOutline(camera: MapCameraState, shape: SightShape, modifier: Modifier) {
+    val accent = MaterialTheme.colorScheme.primary
+    Canvas(modifier) {
+        shape.rings.forEach { ring ->
+            val path = Path()
+            ring.forEachIndexed { index, point ->
+                val at = camera.project(point)
+                if (index == 0) path.moveTo(at.x, at.y) else path.lineTo(at.x, at.y)
+            }
+            path.close()
+            drawPath(path, accent.copy(alpha = 0.18f))
+            drawPath(path, Color.White, style = Stroke(width = 4.dp.toPx()))
+            drawPath(path, accent, style = Stroke(width = 2.dp.toPx()))
+        }
+        // Draw the casings first so neighbouring components share a continuous
+        // outline at country scale without obscuring one another's centres.
+        val centres = shape.markers.map { camera.project(it) }
+        centres.forEach { drawCircle(Color.White, 8.dp.toPx(), it) }
+        centres.forEach { drawCircle(accent, 5.dp.toPx(), it) }
     }
 }

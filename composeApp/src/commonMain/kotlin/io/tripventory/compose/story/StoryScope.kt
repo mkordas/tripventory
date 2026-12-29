@@ -19,15 +19,18 @@ internal class StoryScope(
     // In-memory, single-use intent from the actual voice-entry control. A route
     // flag retained across relogin/deep-linking is not new microphone consent.
     private var voiceEntryRequested = false
+    /** Browser-demo editing never grants use of the viewer's microphone. */
+    fun canRecordVoice(): Boolean = current() && provider.currentAccountOrNull()?.isDemo == false
+
     fun requestVoiceEntry(): Boolean {
-        if (!current()) return false
+        if (!canRecordVoice()) return false
         voiceEntryRequested = true
         return true
     }
     fun consumeVoiceEntry(): Boolean {
         val requested = voiceEntryRequested
         voiceEntryRequested = false
-        return requested && current()
+        return requested && canRecordVoice()
     }
 
     fun owns(tokens: AccessTokenProvider?) = tokens === provider

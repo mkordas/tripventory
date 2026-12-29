@@ -5,6 +5,7 @@ import io.tripventory.geography.application.AirportIntelligenceService
 import io.tripventory.geography.application.AirportSnapshot
 import io.tripventory.geography.application.AirportSnapshotService
 import io.tripventory.geography.domain.Airport
+import io.tripventory.identity.demo.isDemoAuthentication
 import org.springframework.http.CacheControl
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
@@ -58,7 +59,7 @@ class AirportController(
     fun profile(
         @PathVariable identifier: String,
         @RequestHeader(name = "Accept-Language", required = false) acceptLanguage: String?
-    ): AirportProfileResponse = intelligence.profile(identifier, acceptLanguage ?: "en")
+    ): AirportProfileResponse = intelligence.profile(identifier, acceptLanguage ?: "en", includeLiveData = !isDemoAuthentication())
 }
 
 data class AirportResponse(
