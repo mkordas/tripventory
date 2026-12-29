@@ -27,7 +27,10 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
@@ -73,6 +76,7 @@ import io.tripventory.shared.offline.airports.AirportWorldSet
 import io.tripventory.shared.offline.airports.AirportWorldSets
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.builtins.ListSerializer
@@ -123,17 +127,6 @@ internal fun OverviewDiscovery(
     }
     val detailsOpen = showSets || showCountries
     val collectionsInView = remember { BringIntoViewRequester() }
-    LaunchedEffect(focusSegment, active, showSets, showCountries) {
-        if (!active || restoringEvidence) return@LaunchedEffect
-        val shouldScrollCountries = focusSegment == "countries" && showCountries
-        val shouldScrollCollections = focusSegment == "collections" && showSets
-        if (!shouldScrollCountries && !shouldScrollCollections) return@LaunchedEffect
-        androidx.compose.runtime.withFrameNanos { }
-        androidx.compose.runtime.withFrameNanos { }
-        if (shouldScrollCountries) countriesInView.bringIntoView()
-        else collectionsInView.bringIntoView()
-    }
-
     var query by remember(accountNamespace) { mutableStateOf("") }
     var selectedCategory by remember(accountNamespace) { mutableStateOf(OmniSearchCategory.ALL) }
     var selectedRarities by remember(accountNamespace) { mutableStateOf<Set<RarityTier>>(emptySet()) }
@@ -166,7 +159,7 @@ internal fun OverviewDiscovery(
     var setsSettled by remember(accountNamespace) { mutableStateOf(false) }
     var setsError by remember(accountNamespace) { mutableStateOf<Throwable?>(null) }
     var setsReload by remember(accountNamespace) { mutableStateOf(0) }
-    var lastMembers by remember(accountNamespace) { mutableStateOf(emptyList<LastMemberDto>()) }
+    var lastMembers by remember(accountNamespace, active) { mutableStateOf<List<LastMemberDto>?>(null) }
     val exploreStore = remember(accountNamespace, api, readCache, offlineOutbox) {
         ExploreStateStore(accountNamespace, api, readCache, offlineOutbox)
     }
@@ -222,7 +215,7 @@ internal fun OverviewDiscovery(
 
     LaunchedEffect(api, accountNamespace, active, setsReload, countryPrefsVersion) {
         if (!active) return@LaunchedEffect
-        lastMembers = emptyList()
+        lastMembers = null
         cancellableRunCatching { api.lastMembers() }.onSuccess { lastMembers = it }.onFailure { lastMembers = emptyList() }
     }
 
@@ -241,6 +234,23 @@ internal fun OverviewDiscovery(
             readCache.save(OfflineReadCache.KEY_UNESCO_SIGHTS, UnescoProgressCache.serializer(), fresh)
         }.onFailure { unescoError = it }
         unescoLoading = false
+    }
+
+    // A late One Away shelf or catalogue inserts rows above the deep-link target.
+    // Wait for the first settled layout, including failed/empty responses. Reloads
+    // must not pull the user back to the heading after they have scrolled away.
+    val sectionsReady by rememberUpdatedState(setsSettled && !unescoLoading && lastMembers != null)
+    LaunchedEffect(focusSegment, active, accountNamespace, showCountries, showSets) {
+        if (!active || restoringEvidence) return@LaunchedEffect
+        val target = when (focusSegment) {
+            "countries" -> if (showCountries) countriesInView else return@LaunchedEffect
+            "collections" -> if (showSets) collectionsInView else return@LaunchedEffect
+            else -> return@LaunchedEffect
+        }
+        snapshotFlow { sectionsReady }.first { it }
+        withFrameNanos { }
+        withFrameNanos { }
+        target.bringIntoView()
     }
 
     LaunchedEffect(query, selectedCategory, selectedUnescoKinds, api, placeCatalogue, accountNamespace, active, showSets) {
@@ -478,7 +488,7 @@ internal fun OverviewDiscovery(
             (sights + unescoSights).mapNotNull { item -> item.countryName?.let { item.geoEntityId to it } }.toMap()
         }
         LastMemberShelf(
-            rows = lastMembers,
+            rows = lastMembers.orEmpty(),
             onOpen = onOpenEntity,
             countryNames = countryNames,
             onShowOnMap = onShowHuntOnMap,
