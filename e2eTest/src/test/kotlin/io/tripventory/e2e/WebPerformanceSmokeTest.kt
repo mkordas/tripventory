@@ -116,6 +116,13 @@ class WebPerformanceSmokeTest : WebE2ESupport() {
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
         page.navigate("$webBaseUrl/#/overview")
         overviewReady()
+        val map = page.locator("#country-map-canvas")
+        map.waitFor()
+        // The initial offline notice can move the canvas while the map is already visible.
+        assertThat(page.getByText("Offline copy not updated. Retry to save a fresh copy.")).hasCount(0)
+        map.scrollComposeIntoView(bottomInset = 20.0, minimumStableMillis = 350L)
+        map.requireStablePaintedBounds(browserBottomInset = 20.0, verticalInset = 0.0,
+            minimumTargetHeight = 120.0, minimumColors = 24)
         data class Geometry(val x: Double, val y: Double, val w: Double, val h: Double,
                             val listX: Double, val listY: Double, val listW: Double, val listH: Double,
                             val vw: Double, val vh: Double, val reset: Double)
@@ -233,6 +240,8 @@ class WebPerformanceSmokeTest : WebE2ESupport() {
         page.waitForCondition { geometry()?.reset == 1.0 }
         val zoomFrame = settlePainted(expectedReset = 1.0, fixedCrop = baseline.crop)
         val afterBounds = zoomFrame.geometry
+        assertTrue(kotlin.math.abs(afterBounds.y - bounds.y) <= 2.0 && kotlin.math.abs(afterBounds.x - bounds.x) <= 2.0,
+            "Wheel interaction must zoom the map rather than scroll the page")
         assertTrue(kotlin.math.abs((afterBounds.y-afterBounds.listY) - (bounds.y-bounds.listY)) <= 2.0 &&
             kotlin.math.abs((afterBounds.x-afterBounds.listX) - (bounds.x-bounds.listX)) <= 2.0 &&
             kotlin.math.abs(afterBounds.w-bounds.w) <= 2.0 && kotlin.math.abs(afterBounds.h-bounds.h) <= 2.0,

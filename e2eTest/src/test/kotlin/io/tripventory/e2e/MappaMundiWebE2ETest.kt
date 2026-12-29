@@ -60,6 +60,8 @@ class MappaMundiWebE2ETest : WebE2ESupport() {
         page.waitForCondition { page.url().endsWith("#/mappa-mundi") }
         page.locator("#mappa-circle-ITA[aria-label^='Italy, 3 visits, ']").waitFor()
         page.locator("#mappa-days").waitFor()
+        // Overview deep links also share this tab, but the atlas must own its route.
+        assertThat(page.locator("#overview-mappa, #overview-stats")).hasCount(0)
     }
 
     @Test
