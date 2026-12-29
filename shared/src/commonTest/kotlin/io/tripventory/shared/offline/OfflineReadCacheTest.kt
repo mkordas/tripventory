@@ -1285,15 +1285,38 @@ class OfflineReadCacheTest {
             val values = mutableMapOf<String, String>()
             var index = CompletableDeferred<Boolean>()
             var entered = CompletableDeferred<Unit>()
+            var periodKey = ""
+            val receipts = mutableListOf<String>()
             override fun getStringOrNull(key: String) = values[key]
             override fun putString(key: String, value: String) { values[key] = value }
             override fun remove(key: String) { values.remove(key) }
             override suspend fun awaitPersistence() = error("Must not wait the unrelated queue")
             override suspend fun awaitPersistenceFor(keys: Set<String>): Boolean? {
-                val prefix = "tripventory.store.cache.overview-exact-index.overview_period_keys"
-                assertTrue("$prefix.manifest" in keys)
-                assertTrue(keys.any { it.startsWith("$prefix.g") && ".c" in it })
-                assertTrue(keys.all { it.startsWith("$prefix.") })
+                val namespace = "overview-exact-index"
+                val legacy = "tripventory.cache.$namespace.$periodKey"
+                val period = "tripventory.store.cache.$namespace.$periodKey"
+                val prefix = "tripventory.store.cache.$namespace.overview_period_keys"
+                fun exactGeneration(root: String) {
+                    assertTrue("$root.manifest" in keys)
+                    assertTrue(keys.any { it.startsWith("$root.g") && ".c" in it })
+                    assertTrue(keys.all { it.startsWith("$root.") })
+                }
+                // A new period must first retire both physical forms of an orphaned
+                // copy. These exact receipts succeed; only its own index is held.
+                if (keys == setOf(legacy)) {
+                    assertEquals("null", values[legacy])
+                    receipts += "legacy"
+                    return true
+                }
+                if (keys.isNotEmpty() && keys.all { it.startsWith("$period.") }) {
+                    exactGeneration(period)
+                    assertEquals("null", io.tripventory.shared.offline.store.ChunkedLocalStore(this, period).read())
+                    receipts += "tombstone"
+                    return true
+                }
+                exactGeneration(prefix)
+                assertEquals(listOf("tombstone", "legacy"), receipts)
+                receipts += "index"
                 entered.complete(Unit)
                 return index.await()
             }
@@ -1307,9 +1330,13 @@ class OfflineReadCacheTest {
             val key = "overview_stats_v3_$i"
             storage.index = CompletableDeferred()
             storage.entered = CompletableDeferred()
+            storage.periodKey = key
+            storage.receipts.clear()
             events.clear()
             val publish = async { cache.saveOverviewPeriod(key, codec, payload) }
-            storage.entered.await()
+            runCurrent()
+            assertTrue(storage.entered.isCompleted, "Period must reach its index after exact retirement: ${storage.receipts}")
+            assertEquals(listOf("tombstone", "legacy", "index"), storage.receipts)
             assertFalse(publish.isCompleted)
             assertNull(cache.load(key, codec))
             assertTrue(events.isEmpty())
