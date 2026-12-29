@@ -6,6 +6,12 @@
       "expectedHead": "65ed7c8545cb37d9abe1733da51abb23196bccb4",
       "baseHead": "65ed7c8545cb37d9abe1733da51abb23196bccb4",
       "leaseUntil": "2026-12-29T21:41:15.779Z"
+    },
+    "pr:1223": {
+      "owner": "dot-render-free",
+      "expectedHead": "3b7168cf68f6a125e5c1dd5099740c611fe656ce",
+      "baseHead": "65ed7c8545cb37d9abe1733da51abb23196bccb4",
+      "leaseUntil": "2026-12-29T21:42:06.258Z"
     }
   }
 }
