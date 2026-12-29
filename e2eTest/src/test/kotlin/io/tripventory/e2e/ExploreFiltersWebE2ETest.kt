@@ -287,6 +287,7 @@ class ExploreFiltersWebE2ETest : WebE2ESupport() {
         // Use the real navigation and disclosure; One Away separately exercises the legacy link.
         page.navigate("$webBaseUrl/#/explore")
         assertThat(page.locator("#explore-map-screen")).isVisible()
+        assertThat(page.locator("[id^=explore-tab-]")).hasCount(0)
         val members = page.waitForResponse({ it.request().method() == "GET" &&
             it.url().endsWith("/api/v1/collections/last-members") }) {
             page.openOverviewDetails()

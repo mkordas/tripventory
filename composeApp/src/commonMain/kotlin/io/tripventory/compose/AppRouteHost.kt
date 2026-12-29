@@ -200,6 +200,9 @@ internal fun AppRouteHost(
     var wrappedStudioOpen by wrappedStudioOpenState
     val funnelConsentState by funnelTelemetry.consentState.collectAsState()
     val disconnected by OfflineMode.disconnected.collectAsState()
+    val lostToTime = if (route == AppRoute.Flights && showFlightTools && selectedAirport == null && !disconnected) {
+        rememberLostToTimeShelf(activeAirportDirectoryApi, accountNamespace)
+    } else null
     val selectedDestination = route.destination()
     val unvisitedTimeline = rememberUnvisitedTimelineReader(readCache, activeTravelDataApi, accountNamespace,
         selectedDestination == AppDestination.OVERVIEW && route != AppRoute.Trash && route !is AppRoute.TravelStory,
@@ -465,7 +468,7 @@ internal fun AppRouteHost(
                 contentPadding = listLayout.padding,
                 verticalArrangement = Arrangement.spacedBy(listLayout.itemSpacing)
             ) {
-                // First-run insets require fresh semantics.
+                // Recreate semantics when first-run header insets change.
                 if (chrome.showGlobalHeader) item(key = if (isFirstRunOverview) "first-atlas-header" else "global-header") {
                     Column(
                         modifier = (if (isFirstRunOverview) Modifier.padding(horizontal = 20.dp) else Modifier)
@@ -497,7 +500,7 @@ internal fun AppRouteHost(
                             )
                         }
           if (isOverviewPage && route !is AppRoute.TravelStory && !isFirstRunOverview) {
-                            // The first-run hero already presents the tagline, including on deep Overview routes.
+                            // The welcome hero already shows the tagline.
                             if (!showFirstAtlasFirst) io.tripventory.compose.wrapped.OverviewTitle {
                                 if (route != AppRoute.Trash) {
                                     io.tripventory.compose.wrapped.OverviewWorldmark(
@@ -690,7 +693,6 @@ internal fun AppRouteHost(
                                 openEntity = { id -> navigate(AppRoute.EntityCard(id)) }
                             )
                         )
-                        // The expanded export controls belong to the current account only.
                         androidx.compose.runtime.key(accountNamespace, readCache, controller) {
                             FlightCsvExportAction(state.savedFlights, flightHistoryAvailability, strings, readCache,
                                 controller.flightHistoryExportGuard(state.savedFlights))
@@ -786,6 +788,7 @@ internal fun AppRouteHost(
                             AirportExplorerPanel(
                                 activeAirportDirectoryApi,
                                 selected = selectedAirport,
+                                lostToTime = lostToTime,
                                 onSelectionChanged = { selectedAirport = it },
                                 accountNamespace = accountNamespace,
                                 collector = rememberAirportCollectorSources(

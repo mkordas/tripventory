@@ -53,6 +53,7 @@ class OverviewEmptyWebE2ETest : WebE2ESupport() {
                 }
             }
             assertThat(entry).isVisible()
+            waitForFirstAtlasControls()
             assertThat(page.locator("#overview-sets")).hasCount(0)
             assertThat(page.locator("#overview-countries")).hasCount(0)
             // The loading panel may have required scrolling. Restore the actual welcome header

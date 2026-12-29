@@ -26,6 +26,16 @@ class AppChromeLayoutTest {
     }
 
     @Test
+    fun albumUsesHeaderCaptureAndKeepsSyncConflictsVisible() {
+        for (width in listOf(360f, 390f, 1440f)) for (conflicts in listOf(false, true)) {
+            val chrome = resolveAppChromeLayout(AppRoute.StampAlbum(), width >= 1040f, conflicts, false, width, 1040f)
+            assertEquals(conflicts, chrome.showCaptureDock)
+            assertFalse(chrome.showCaptureInDock)
+            assertFalse(chrome.showFloatingCapture)
+        }
+    }
+
+    @Test
     fun mainListPaddingPreservesRouteLayoutAndSafeInsets() {
         val safeInsets = PaddingValues(top = 24.dp, bottom = 32.dp)
         fun check(
