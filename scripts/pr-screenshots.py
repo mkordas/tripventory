@@ -24,7 +24,9 @@ FIELD = re.compile(r"(?im)^[ \t]*Screenshots:[ \t]*([^\r\n]*)$")
 LEGACY = re.compile(r"(?m)^[ \t]*<!-- pr-evidence-views:[ \t]*(.*?)[ \t]*-->[ \t]*\r?$")
 ID = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 VIEWPORT_SIZES = {"mobile": (390, 844), "mobile-compact": (360, 800), "desktop": (1440, 1000), "mobile-3x": (1170, 2532)}
-MAX_GROUPS = 128
+# Bound immutable manifest reads independently of legacy rule ordering.
+MAX_GROUPS = 192
+MAX_RULE_ORDER = 128
 MAX_MANIFEST = 16 * 1024
 PATH_PATTERN = re.compile(r"[A-Za-z0-9_./*?\-]{1,200}")
 
@@ -91,7 +93,7 @@ def parse_manifests(documents):
                 raise ValueError("Invalid screenshot priority rule.")
             priority, globs = rule["priority"], rule["patterns"]
             order = rule.get("order", 0)
-            if type(order) is not int or not 0 <= order <= MAX_GROUPS:
+            if type(order) is not int or not 0 <= order <= MAX_RULE_ORDER:
                 raise ValueError("Invalid screenshot rule order.")
             if type(priority) is not int or not 0 <= priority <= 10000 or not isinstance(globs, list) or not 0 < len(globs) <= 32 or any(
                 not isinstance(glob, str) or not PATH_PATTERN.fullmatch(glob) or glob.count("*") > 6 or ".." in glob.split("/")
