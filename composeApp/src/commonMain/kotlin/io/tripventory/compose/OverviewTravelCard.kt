@@ -234,7 +234,10 @@ internal fun OverviewTravelCard(
             kotlinx.coroutines.currentCoroutineContext().ensureActive()
             stats = fresh
             freshAtlasStats = true
-            cache(readCache, year, target, fresh)
+            readCache.saveOverviewPeriod(periodKey, OverviewStatsDto.serializer(), fresh) {
+                readCache.currentPrivateRead(overviewScope, attempt) &&
+                    readCache.currentPrivateRead(periodKey, periodAttempt)
+            }
             if (fresh.availableYears.isNotEmpty()) years = fresh.availableYears
         } else {
             val error = response.exceptionOrNull()
@@ -583,6 +586,3 @@ internal fun OverviewTravelCard(
 
 private fun statsKey(year: Int?, through: Int? = null) =
     if (through != null) "overview_stats_v3_through_$through" else "overview_stats_v3_${year ?: "all"}"
-
-private suspend fun cache(readCache: OfflineReadCache, year: Int?, through: Int?, stats: OverviewStatsDto) =
-    readCache.saveOverviewPeriod(statsKey(year, through), OverviewStatsDto.serializer(), stats)
