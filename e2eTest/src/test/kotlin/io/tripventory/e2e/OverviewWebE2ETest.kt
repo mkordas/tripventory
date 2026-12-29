@@ -741,11 +741,28 @@ class OverviewWebE2ETest : WebE2ESupport() {
         requirePopulatedWorldmark()
         val sightsAction = page.locator("#home-sights-browse-all")
         sightsAction.waitFor()
-        val action = checkNotNull(sightsAction.boundingBox())
-        val map = checkNotNull(page.locator("#country-map-canvas").boundingBox())
-        assertTrue(action.height in 40.0..64.0 && action.x >= map.x &&
-            action.x + action.width <= map.x + map.width && action.width >= map.width * 0.9,
-            "Sights progress must stay in one compact row aligned with the desktop atlas")
+        val mapCanvas = page.locator("#country-map-canvas")
+        // A responsive Compose semantics node survives resize; sample both controls
+        // in one layout instead of comparing two measurements from different frames.
+        val alignment = sightsAction.or(mapCanvas)
+        fun compactAligned(): Boolean = alignment.evaluateAll("""
+            nodes => {
+                if (nodes.length !== 2) return false;
+                const action = nodes.find(n => n.id === 'home-sights-browse-all')?.getBoundingClientRect();
+                const map = nodes.find(n => n.id === 'country-map-canvas')?.getBoundingClientRect();
+                return !!action && !!map && map.width > 0 && action.height >= 40 && action.height <= 64 &&
+                    action.x >= map.x && action.x + action.width <= map.x + map.width && action.width >= map.width * 0.9;
+            }
+        """.trimIndent()) == true
+        var alignedSince = 0L
+        page.waitForCondition {
+            if (!compactAligned()) { alignedSince = 0L; false }
+            else {
+                if (alignedSince == 0L) alignedSince = System.nanoTime()
+                System.nanoTime() - alignedSince >= 350_000_000L
+            }
+        }
+        assertTrue(compactAligned(), "Sights progress must stay in one compact row aligned with the desktop atlas")
         val wideWidth = checkNotNull(worldmark.boundingBox()).width
         captureEvidence("atlas-header-wide-dark")
         page.setViewportSize(390, 844)

@@ -298,8 +298,12 @@ class OfflineReadCache(
             return cacheEpoch == epoch && currentPrivateRead(key, attempt) &&
                 !privateReadDenied(key) && !privateReadDenied(KEY_FLIGHT_BRIEFING_HISTORY_SCOPE)
         val encoded = runCatching { json.encodeToString(serializer, fresh) }.getOrNull() ?: return false
-        return resolvePrivateReadInternal(key, attempt, true, listOf(key), null, countryProgress = null,
+        val granted = resolvePrivateReadInternal(key, attempt, true, listOf(key), null, countryProgress = null,
             flightRecovery = FlightRecovery(key, encoded))
+        if (granted && key == KEY_DATE_ONLY_FLIGHTS && cacheEpoch == epoch && currentPrivateRead(key, attempt)) {
+            onSave?.invoke(key, LocalWriteResult.Stored)
+        }
+        return granted
     }
 
     /** Only the same two fresh, durably replaced sources can restore the briefing domain. */
@@ -690,7 +694,8 @@ class OfflineReadCache(
             },
             onWrite = { key, result ->
                 if (exactOrdinaryTombstone) recordOverviewWriteFailure(key, result)
-                if (reportStored || result != LocalWriteResult.Stored) onSave?.invoke(key, result)
+                // Date-only success is reported only after payload and denial marker readback.
+                if ((reportStored && key != KEY_DATE_ONLY_FLIGHTS) || result != LocalWriteResult.Stored) onSave?.invoke(key, result)
                 if (result != LocalWriteResult.Stored) reportFilmWrite(key, result)
             },
             onConfirmed = ::reportFilmWrite)
@@ -1061,16 +1066,6 @@ class OfflineReadCache(
             KEY_COUNTRIES_PROGRESS, KEY_FLIGHT_BRIEFING_DENIED)
         private val MEMORY_HISTORY_KEYS = setOf(KEY_FLIGHTS, KEY_DATE_ONLY_FLIGHTS, KEY_VISITS, KEY_VISIT_TIMELINE, KEY_ROAD_TRIPS)
 
-        val ALL_KEYS = listOf(
-            KEY_PRIVATE_READ_DENIALS, KEY_OVERVIEW_PERIOD_KEYS, KEY_FLIGHT_BRIEFING_DENIED, KEY_FLIGHT_BRIEFINGS, KEY_FLIGHT_PACKS, KEY_CONNECTION_ACCEPTANCES, KEY_DASHBOARD_SUMMARY, KEY_FLIGHT_STATISTICS, KEY_FLIGHTS, KEY_DATE_ONLY_FLIGHTS,
-            KEY_COUNTRIES_PROGRESS, KEY_COUNTRY_DRAFT, KEY_COUNTRY_DIRECTORY, KEY_COUNTRY_HISTORY_PROPOSALS,
-            KEY_COUNTRY_HISTORY_LOCAL_DRAFTS, KEY_COUNTRY_HISTORY_SERVER_PROPOSALS,
-            KEY_TOP_SIGHTS, KEY_UNESCO_SIGHTS, KEY_VISITS, KEY_VISIT_TIMELINE, KEY_ON_THIS_DAY,
-            KEY_COLLECTIONS, KEY_REGIONAL_COLLECTION, KEY_ROAD_TRIPS, KEY_CSV_IMPORT_BATCH_ID, KEY_ICS_IMPORT_BATCH_ID, KEY_FLIGHT_IMPORT_COMMIT_RECOVERY,
-            KEY_OBSERVED_ELEVATIONS,
-            KEY_ACHIEVEMENTS_SEEN_UNLOCKS, KEY_WRAPPED_ACHIEVEMENTS, KEY_WRAPPED_AIRCRAFT_TIERS,
-            KEY_EXPLORE_STATE, KEY_RAREST_FINDS, KEY_CANDIDATE_PREVIEW, KEY_PRIVATE_SIGHT_SCORE_PILOT, KEY_EXPERIENCE_INTERESTS,
-            KEY_EXPERIENCE_FIT_CONSTRAINTS
-        )
+        val ALL_KEYS = offlineReadCacheKeyInventory(KEY_REGIONAL_COLLECTION)
     }
 }
