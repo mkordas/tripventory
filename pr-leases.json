@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:screenshot-conditional-ci-reuse": {
+      "owner": "dot-render-free",
+      "expectedHead": "65ed7c8545cb37d9abe1733da51abb23196bccb4",
+      "baseHead": "65ed7c8545cb37d9abe1733da51abb23196bccb4",
+      "leaseUntil": "2026-12-29T21:41:15.779Z"
+    }
+  }
 }
