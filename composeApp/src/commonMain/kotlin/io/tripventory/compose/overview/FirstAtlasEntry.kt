@@ -99,6 +99,15 @@ internal object UiTextFirstAtlas {
 internal fun firstAtlasEntryVisible(state: DashboardUiState, dismissed: Boolean): Boolean =
     !dismissed && state.displayState == DashboardDisplayState.EMPTY
 
+/** Regular disclosure widgets must never flash during initial loading or the first-atlas entry. */
+internal fun overviewDisclosuresVisible(
+    state: DashboardUiState,
+    dismissed: Boolean,
+    isFirstRunOverview: Boolean,
+    hasWidgetDeepLink: Boolean,
+): Boolean = hasWidgetDeepLink ||
+    (!isFirstRunOverview && (dismissed || state.displayState != DashboardDisplayState.LOADING))
+
 /**
  * Night-flight first-run Travel Story entry (PR #849).
  *

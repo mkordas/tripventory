@@ -122,9 +122,23 @@ class MarginaliaWebE2ETest : WebE2ESupport() {
             assertThat(page.locator("#marginalia-share-dialog")).hasCount(0)
             assertThat(page.locator("#marginalia-preview")).hasCount(0)
             assertEquals(beforeOffline, requests, "Known disconnected shelf does not fetch a private projection")
+            // Reconnection must obtain a fresh authorized projection; merely finding a
+            // previously composed row would not prove it belongs to the new online state.
+            val reconnected = page.waitForResponse({ response ->
+                response.url().endsWith("/api/v1/achievements/marginalia") &&
+                    response.request().method() == "GET" && response.ok()
+            }) { context.setOffline(false) }
+            assertEquals(200, reconnected.status())
         } finally {
             context.setOffline(false)
         }
+        // Removing the offline dialog can retain the scroll anchor below the
+        // reinserted notes. Start from the real top of Flights, not a series
+        // of downwards wheels through the already visible flight history.
+        val pane = requireNotNull(page.locator("#main-scroll-list").boundingBox())
+        page.mouse().move(pane.x + 12.0, pane.y + pane.height / 2.0)
+        page.mouse().wheel(0.0, -pane.height * 12)
+        page.locator("#flight-history-header").waitFor()
         revealBelow(page.locator("#marginalia-note-EARTH_LAPS"))
         page.locator("#marginalia-share-EARTH_LAPS").clickComposeInMainList()
         page.locator("#marginalia-preview").waitFor()

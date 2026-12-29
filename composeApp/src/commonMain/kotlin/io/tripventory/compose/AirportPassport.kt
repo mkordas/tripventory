@@ -25,7 +25,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.selection.DisableSelection
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -58,6 +57,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.explore.SightScoreProfile
+import io.tripventory.compose.airport.AirportRunwayMap
 import io.tripventory.shared.api.AirportKnowledgeDto
 import io.tripventory.shared.api.AirportProfileDto
 import io.tripventory.shared.api.AirportSnapshotEntryDto
@@ -210,6 +210,7 @@ internal fun AirportPassport(
                 // Let the chart and its criteria share one full-width card on large displays.
                 // This avoids a tall, narrow sidebar with an otherwise empty primary column.
                 if (wideRated) AirportPassportScore(scoreData)
+                profile.runways?.let { AirportRunwayMap(airport.geoEntityId, it) }
                 Surface(
                     modifier = Modifier.fillMaxWidth().testTag("airport-drawers"),
                     shape = MaterialTheme.shapes.medium,

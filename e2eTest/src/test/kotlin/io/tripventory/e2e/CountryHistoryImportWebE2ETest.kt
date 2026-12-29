@@ -23,6 +23,9 @@ class CountryHistoryImportWebE2ETest : WebE2ESupport() {
         val stage = page.locator("#country-history-stage")
         page.fillCompose("Country memories", "Fiji", testTagOverride = "country-history-input", inMainList = true)
         assertThat(stage).isEnabled()
+        assertThat(page.locator("#navigation-overview")).hasAttribute("aria-selected", "true")
+        assertThat(page.locator("#overview-sets")).hasCount(0)
+        assertThat(page.locator("#overview-countries")).hasCount(0)
         page.waitForFunction("() => !!navigator.serviceWorker.controller", null,
             com.microsoft.playwright.Page.WaitForFunctionOptions().setTimeout(90_000.0))
         allowedConsoleErrorFragments += "net::ERR_INTERNET_DISCONNECTED"
@@ -84,11 +87,14 @@ class CountryHistoryImportWebE2ETest : WebE2ESupport() {
         page.navigate("$webBaseUrl/#/explore/countries")
         val tab = page.locator("#country-memories-open")
         tab.waitFor()
+        assertThat(page.locator("#navigation-overview")).hasAttribute("aria-selected", "true")
         val initialLoad = page.waitForResponse(
             { it.request().method() == "GET" && it.url().endsWith("/api/v1/proposals/country-history") },
             { tab.clickComposeInMainList() }
         )
         assertEquals(409, initialLoad.status(), "Selecting Countries must trigger the injected load failure")
+        assertThat(page.locator("#navigation-overview")).hasAttribute("aria-selected", "true")
+        assertThat(page.locator("#overview-countries")).hasCount(0)
         val failure = page.locator("#country-history-error")
         failure.waitFor()
         assertThat(failure).containsText("You can review and save countries")
@@ -117,12 +123,15 @@ class CountryHistoryImportWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#country-history-proposal-p1")).containsText("Japan")
         page.locator("#country-memories-back").clickComposeInMainList()
         tab.waitFor()
+        assertThat(page.locator("#navigation-overview")).hasAttribute("aria-selected", "true")
+        page.waitForCondition { page.url().endsWith("#/explore/countries") }
         admitRetry = false
         val offlineRead = page.waitForResponse(
             { it.request().method() == "GET" && it.url().endsWith("/api/v1/proposals/country-history") },
             { tab.clickComposeInMainList() }
         )
         assertEquals(409, offlineRead.status())
+        assertThat(page.locator("#country-memories-back")).isVisible()
         failure.waitFor()
         assertThat(page.locator("#country-history-when-p1")).containsText("2019")
         assertThat(page.locator("[id^=country-history-proposal-local]")).containsText("Poland")

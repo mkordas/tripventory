@@ -98,7 +98,7 @@ object LocalFootprintProjection {
                             ?.takeUnless { it == s.geoEntityId }
                             ?.takeIf { it == existing?.visitEntityId } // Only previously server-validated targets count before sync.
                         TripStopFact(s.stopId ?: existing?.id ?: "$id:$i", s.geoEntityId,
-                            occurredOn = date(s.arrivalOn ?: s.departureOn ?: t.startsOn), visitEntityId = target)
+                            occurredOn = date(s.arrivalOn ?: s.departureOn ?: t.startsOn), visitEntityId = target, roadTripId = id)
                     }
                     // A replaced trip keeps its activity; a new one is addressed by its mutation id until it syncs.
                     val activityId = trips.firstOrNull { it.tripId == id }?.activityId ?: id
