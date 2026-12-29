@@ -374,6 +374,13 @@ class FlightsWebE2ETest : WebE2ESupport() {
             }
         }
         panel.waitFor()
+        val routes = page.locator("#flight-route-map")
+        val routesToggle = page.locator("#flight-routes-toggle")
+        assertThat(routes).hasCount(0)
+        routesToggle.clickComposeInMainList()
+        assertThat(routes).hasCount(1)
+        routesToggle.clickComposeInMainList()
+        assertThat(routes).hasCount(0)
         toggle.waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.ATTACHED))
         val state = page.locator("#airport-collector-state-KRK")
         val counts = page.locator("#rarest-airport-counts-KRK")
@@ -1170,13 +1177,21 @@ class FlightsWebE2ETest : WebE2ESupport() {
         assertThat(header).hasText("2024")
         assertThat(page.locator("#flight-detail-duration")).hasCount(0)
         assertThat(page.locator("#flight-detail-countdown")).hasCount(0)
+        // Require the real route projection before locating Edit: the narrow map
+        // mounts above it and must not receive the historical precision click.
+        page.locator("#flight-detail-map").waitFor()
+        page.locator("#flight-map-label-CDG").waitFor()
+        assertThat(page.locator("#flight-detail-map-loading")).hasCount(0)
         captureEvidence("flight-historical-year-phone")
         val edit = page.locator("#flight-detail-edit-historical")
         revealBelow(edit, frame = false)
         // The narrow flight detail keeps laying out after the scroll reveals the
         // editor action (including asynchronously loaded cards). Wait for the
         // actual button and viewport to settle before the one physical click.
+        assertThat(page.locator("#flight-route-globe")).hasCount(0)
         edit.clickComposeInMainList(browserBottomInset = 88.0, minimumStableMillis = 350L)
+        assertThat(page.locator("#flight-route-globe")).hasCount(0)
+        assertThat(page.locator("#flight-historical-editor")).isVisible()
         val precisionMonth = page.locator("#historical-edit-precision-month")
         assertThat(precisionMonth).isVisible()
         precisionMonth.clickComposeInMainList(browserBottomInset = 88.0, minimumStableMillis = 250L)
@@ -2085,7 +2100,46 @@ class FlightsWebE2ETest : WebE2ESupport() {
         val day = page.locator("#manual-departure-date")
         day.scrollComposeInMainList(browserBottomInset = 96.0)
         assertThat(day).containsText("2025")
-        captureEvidence("manual-flight-day-phone")
+        page.locator("#flight-impact-gain, #flight-impact-none, #flight-impact-this-transit").first().waitFor()
+        val save = page.locator("#manual-flight-save")
+        assertThat(save).isEnabled()
+        // Center the entire reviewed range. A second single-control scroll would
+        // center Save while the initial wheel animation is still in progress.
+        val list = page.locator("#main-scroll-list")
+        val navigation = page.locator("#main-bottom-navigation")
+        val viewportBottom = requireNotNull(page.viewportSize()).height - 96.0
+        fun range(): List<Double> {
+            val pane = requireNotNull(list.boundingBox())
+            val date = requireNotNull(day.boundingBox())
+            val button = requireNotNull(save.boundingBox())
+            return listOf(pane.y, minOf(pane.y + pane.height, viewportBottom, requireNotNull(navigation.boundingBox()).y), date.y, button.y + button.height)
+        }
+        var previous = range()
+        var stationarySince = System.nanoTime()
+        page.waitForCondition({
+            val current = range()
+            val (top, bottom, first, last) = current
+            if (current.indices.any { kotlin.math.abs(current[it] - previous[it]) >= 0.5 }) {
+                previous = current
+                stationarySince = System.nanoTime()
+            }
+            if (System.nanoTime() - stationarySince < 350_000_000L) return@waitForCondition false
+            assertTrue(last - first <= bottom - top, "Departure date and Save cannot fit together: $current")
+            if (first >= top && last <= bottom) return@waitForCondition true
+            val pane = requireNotNull(list.boundingBox())
+            page.mouse().move(pane.x + 12.0, (top + bottom) / 2)
+            page.mouse().wheel(0.0, ((first + last - top - bottom) / 2).coerceIn(-96.0, 96.0))
+            stationarySince = System.nanoTime()
+            false
+        }, Page.WaitForConditionOptions().setTimeout(15_000.0))
+        fun assertDayAndSaveVisible() {
+            val (top, bottom, first, last) = range()
+            assertTrue(first >= top && last <= bottom,
+                "Departure date and Save [$first, $last] must fit above navigation [$top, $bottom]")
+        }
+        assertDayAndSaveVisible()
+        captureEvidence("manual-flight-day-phone", stable = true)
+        assertDayAndSaveVisible()
         day.tapComposeInMainList(browserBottomInset = 96.0)
         tap("step-month")
         tap("month-5")
@@ -2437,71 +2491,203 @@ class FlightsWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     fun `airport flight board opens switches to distinct arrivals and closes`() = withFailureArtifact {
+        exerciseAirportBoard(false,
+            { captureEvidence("airport-board-wide", stable = true) },
+            { captureEvidence("airport-board-radar-wide", stable = true) })
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    @Tag("touch")
+    fun `phone airport board and radar require explicit touch actions`() = withFailureArtifact {
+        exerciseAirportBoard(true,
+            { captureEvidence("airport-board-phone", stable = true) },
+            { captureEvidence("airport-board-radar-phone", stable = true) })
+    }
+
+    private fun exerciseAirportBoard(touch: Boolean, boardEvidence: () -> Unit, radarEvidence: () -> Unit) {
+        var airportId: String? = null
+        var boardRequests = 0
+        var radarRequests = 0
+        var historyWrites = 0
+        page.onRequest { request ->
+            val path = java.net.URI.create(request.url()).path
+            if (request.method() != "GET" && (path.startsWith("/api/v1/flights") ||
+                    path.startsWith("/api/v1/imports/flights"))) historyWrites++
+        }
         page.route("**/api/v1/airports/KRK") { route ->
-            // Keep the real airport response and replace only the live provider's board.
+            // The real profile contains capability only; no provider call or board payload until explicit entry.
             val response = route.fetch()
             assertTrue(response.ok(), "The seeded KRK profile must load")
             val profile = JsonParser.parseString(response.text()).asJsonObject
-            profile.add("flightBoard", JsonParser.parseString(
-                """{
-                    "sourceCode":"Demo","refreshedAt":"2025-03-12T08:00:00Z",
-                    "departures":[{"flightNumber":"LO9001","direction":"DEPARTURE","otherAirportCode":"FRA","otherAirportName":"Frankfurt Airport","scheduledTimeLocal":"2025-03-12T09:00:00"}],
-                    "arrivals":[{"flightNumber":"LO9002","direction":"ARRIVAL","otherAirportCode":"CDG","scheduledTimeLocal":"2025-03-12T10:00:00"}]
-                }""".trimIndent(),
-            ))
+            airportId = profile.getAsJsonObject("airport").get("geoEntityId").asString
+            assertTrue(!profile.has("flightBoard") || profile.get("flightBoard").isJsonNull)
+            profile.addProperty("flightBoardAvailable", true)
             route.fulfill(Route.FulfillOptions()
                 .setStatus(response.status())
                 .setHeaders(response.headers().filterKeys {
                     it.lowercase() !in setOf("content-length", "content-encoding", "transfer-encoding")
                 })
-                .setContentType("application/json")
-                .setBody(profile.toString()))
+                .setContentType("application/json").setBody(profile.toString()))
+        }
+        val day = java.time.LocalDate.now(java.time.ZoneOffset.UTC).toString()
+        page.route("**/api/v1/airports/KRK/board?**") { route ->
+            if (route.request().method() != "GET") return@route route.resume()
+            assertTrue(route.request().url().contains("airportId=${requireNotNull(airportId)}"))
+            boardRequests++
+            route.fulfill(Route.FulfillOptions().setStatus(200).setContentType("application/json")
+                .setHeaders(mapOf("Access-Control-Allow-Origin" to webBaseUrl, "Access-Control-Allow-Credentials" to "true")).setBody(
+                """{
+                    "sourceCode":"Sample board","refreshedAt":"${java.time.Instant.now()}",
+                    "delayIndex":{"level":"HIGH","disruptedPercentage":50,"disruptedFlights":1,"totalFlights":2,"averageDelayMinutes":25,"methodology":"Synthetic provider fixture"},
+                    "departures":[{"flightNumber":"LO9001","status":"Delayed","delayMinutes":25,"estimatedTimeLocal":"${day}T09:25:00","direction":"DEPARTURE","otherAirportCode":"FRA","otherAirportName":"Frankfurt Airport","scheduledTimeLocal":"${day}T09:00:00"}],
+                    "arrivals":[{"flightNumber":"LO9002","status":"Expected","direction":"ARRIVAL","otherAirportCode":"CDG","scheduledTimeLocal":"${day}T10:00:00"}]
+                }""".trimIndent(),
+            ))
+        }
+        page.route("**/api/v1/airports/board/radar?**") { route ->
+            if (route.request().method() != "GET") return@route route.resume()
+            radarRequests++
+            // No departure identity is provided by these synthetic rows: the real backend resolves
+            // the catalogue pair only and cannot call the paid provider. Add simulated telemetry
+            // solely to the outbound response to exercise the actual visual and refresh behavior.
+            assertTrue(!route.request().url().contains("departure="))
+            assertTrue(!route.request().url().contains("automatic=true"))
+            val response = route.fetch()
+            assertTrue(response.ok())
+            val radar = JsonParser.parseString(response.text()).asJsonObject
+            if (route.request().url().contains("number=LO9001")) {
+                radar.addProperty("status", "EnRoute")
+                radar.addProperty("sourceCode", "Synthetic radar fixture")
+                radar.addProperty("refreshedAt", java.time.Instant.now().toString())
+                radar.addProperty("observedAt", java.time.Instant.now().minusSeconds(30).toString())
+                radar.addProperty("latitude", 50.0)
+                radar.addProperty("longitude", 12.0)
+                radar.addProperty("automaticRefresh", false)
+            }
+            route.fulfill(Route.FulfillOptions().setStatus(response.status())
+                .setHeaders(response.headers().filterKeys { it.lowercase() !in setOf("content-length", "content-encoding", "transfer-encoding") })
+                .setContentType("application/json").setBody(radar.toString()))
+        }
+        fun activate(locator: Locator) {
+            if (touch) locator.tapComposeInMainList(minimumStableMillis = 350L)
+            else locator.clickComposeInMainList(minimumStableMillis = 350L)
+        }
+        fun activateDialog(locator: Locator) {
+            if (touch) locator.tapCompose(bottomInset = 8.0, minimumStableMillis = 350L)
+            else locator.clickCompose(requireWholeBounds = true, minimumStableMillis = 350L)
         }
         page.navigate("$webBaseUrl/#/flights")
-        // The freshly loaded history can move Airport Tools while the Flights shell settles.
         page.locator("#flight-history-header").waitFor()
         assertThat(page.locator("#flight-history-total")).isVisible()
+        assertEquals(0, boardRequests)
+        assertEquals(0, radarRequests)
         page.openAirportTools()
         val search = page.locator("#airport-search")
         assertThat(search).isVisible()
         search.scrollComposeInMainList()
         page.fillCompose("Search airports", "EPKK")
-        page.locator("#airport-result-KRK").clickComposeInMainList()
+        activate(page.locator("#airport-result-KRK"))
 
         val board = page.locator("#airport-board-toggle")
-        val departure = page.getByText("LO9001", Page.GetByTextOptions().setExact(true))
-        val arrival = page.getByText("LO9002", Page.GetByTextOptions().setExact(true))
-        val arrivals = page.getByText("Arrivals", Page.GetByTextOptions().setExact(true))
+        val row = page.locator("#airport-board-flight-0")
+        val departure = row.filter(Locator.FilterOptions().setHasText("LO9001"))
+        val arrival = row.filter(Locator.FilterOptions().setHasText("LO9002"))
+        val arrivals = page.getByRole(com.microsoft.playwright.options.AriaRole.TAB, Page.GetByRoleOptions().setName("Arrivals"))
         revealBelow(board, frame = false)
         assertThat(board).isVisible()
         assertThat(arrivals).hasCount(0)
+        assertEquals(0, boardRequests, "Collapsed airport profile must never request the board")
+        assertEquals(0, radarRequests)
 
-        board.clickComposeInMainList()
+        activate(board)
         assertThat(departure).isVisible()
-        assertThat(page.getByText("Frankfurt Airport", Page.GetByTextOptions().setExact(true))).isVisible()
-        assertThat(page.getByText("FRA", Page.GetByTextOptions().setExact(true))).hasCount(1)
+        assertThat(departure).containsText("Frankfurt Airport")
+        assertThat(departure).containsText("FRA")
+        assertThat(departure).containsText("+25 min")
         assertThat(arrival).hasCount(0)
-        arrivals.clickComposeInMainList()
+        assertEquals(1, boardRequests)
+        assertEquals(0, radarRequests)
+        val info = page.locator("#airport-board-info")
+        assertThat(page.locator("#airport-board-method")).hasCount(0)
+        activate(info)
+        assertThat(page.locator("#airport-board-method")).containsText("15 minutes")
+        activate(info)
+        fun inspectFlight(origin: String, destination: String, number: String, simulatedPosition: Boolean) {
+            val result = page.waitForResponse({
+                it.request().method() == "GET" && it.url().contains("/api/v1/airports/board/radar?") &&
+                    it.url().contains("origin=$origin") && it.url().contains("destination=$destination") &&
+                    it.url().contains("number=$number")
+            }, { activate(page.locator("#airport-board-flight-0")) })
+            assertTrue(result.ok(), "Flight radar should resolve both airports")
+            val radar = page.locator("#airport-board-radar")
+            assertThat(radar).isVisible()
+            assertThat(page.locator("#flight-journey-map")).isVisible()
+            if (simulatedPosition) {
+                val before = radarRequests
+                assertThat(radar).containsText("UTC")
+                assertThat(radar).containsText("Synthetic radar fixture")
+                radarEvidence()
+                val refresh = radar.locator("#airport-radar-refresh")
+                val content = radar.locator("#airport-radar-content")
+                val close = radar.locator("#airport-radar-close")
+                assertThat(refresh).isEnabled()
+                val dialogBox = checkNotNull(radar.boundingBox())
+                val bodyBox = checkNotNull(content.boundingBox())
+                val refreshBox = checkNotNull(refresh.boundingBox())
+                val closeBox = checkNotNull(close.boundingBox())
+                assertTrue(refreshBox.width >= 48 && refreshBox.height >= 48 && closeBox.width >= 48 && closeBox.height >= 48)
+                assertTrue(refreshBox.x >= dialogBox.x && refreshBox.x + refreshBox.width <= dialogBox.x + dialogBox.width + 1 &&
+                    closeBox.y + closeBox.height <= bodyBox.y + 1 && bodyBox.y + bodyBox.height <= refreshBox.y + 1 &&
+                    refreshBox.y + refreshBox.height <= dialogBox.y + dialogBox.height + 1,
+                    "The real refresh and close actions must fit outside the scrolling radar content")
+                val refreshed = try {
+                    page.waitForResponse({
+                        it.request().method() == "GET" && it.url().contains("/api/v1/airports/board/radar?") &&
+                            it.url().contains("origin=$origin") && it.url().contains("destination=$destination") &&
+                            it.url().contains("number=$number")
+                    }, {
+                        activateDialog(refresh)
+                        assertTrue(pageErrors.isEmpty(), "A real radar refresh click must not crash the dialog layout")
+                    })
+                } catch (failure: Throwable) {
+                    println("AIRPORT-RADAR refresh did not complete: requestsBefore=$before requestsAfter=$radarRequests")
+                    throw failure
+                }
+                assertTrue(refreshed.ok(), "The explicit refresh must resolve the same flight")
+                assertTrue(pageErrors.isEmpty(), "Radar refresh must complete without browser errors")
+                assertThat(radar).containsText("Synthetic radar fixture")
+                assertEquals(before + 1, radarRequests, "Only the explicit refresh requests another observation")
+            }
+            activateDialog(page.locator("#airport-radar-close"))
+            assertThat(radar).hasCount(0)
+        }
+        inspectFlight("KRK", "FRA", "LO9001", simulatedPosition = true)
+        activate(arrivals)
+        assertThat(arrivals).hasAttribute("aria-selected", "true")
         assertThat(arrival).isVisible()
-        assertThat(page.getByText("CDG", Page.GetByTextOptions().setExact(true))).hasCount(1)
+        assertThat(arrival).containsText("CDG")
         assertThat(departure).hasCount(0)
-        if (evidenceRequested("airport-board-wide")) {
-            arrival.scrollComposeInMainList()
-            captureEvidence("airport-board-wide", stable = true)
+        assertEquals(1, boardRequests, "Switching tabs shares the single loaded board")
+        inspectFlight("CDG", "KRK", "LO9002", simulatedPosition = false)
+        arrival.scrollComposeInMainList(verticalInset = if (touch) 104.0 else 8.0)
+        page.waitForCondition {
+            val area = page.locator("#main-scroll-list").boundingBox() ?: return@waitForCondition false
+            val bounds = arrival.boundingBox() ?: return@waitForCondition false
+            val bottom = if (touch) page.locator("#navigation-flights").boundingBox()?.y
+                ?: return@waitForCondition false else requireNotNull(page.viewportSize()).height.toDouble()
+            bounds.height >= 48 && bounds.y >= area.y && bounds.y + bounds.height <= bottom - 8
         }
-        if (evidenceRequested("airport-board-phone")) {
-            val wide = requireNotNull(page.viewportSize())
-            page.setViewportSize(390, 844)
-            arrival.scrollComposeInMainList(verticalInset = 104.0)
-            page.locator("#airport-drawers").scrollComposeInMainList(verticalInset = 16.0)
-            captureEvidence("airport-board-phone", stable = true)
-            page.setViewportSize(wide.width, wide.height)
-        }
+        boardEvidence()
 
-        board.clickComposeInMainList()
+        activate(board)
         assertThat(board).isVisible()
         assertThat(arrivals).hasCount(0)
         assertThat(arrival).hasCount(0)
+        assertEquals(1, boardRequests)
+        assertEquals(3, radarRequests)
+        assertEquals(0, historyWrites, "Read-only radar must never create or change flight history")
     }
 
     @Test
@@ -2575,8 +2761,11 @@ class FlightsWebE2ETest : WebE2ESupport() {
         )
         assertTrue(response.ok(), "Airport search must return a successful response for EPKK")
         val result = page.locator("#airport-result-KRK")
-        revealBelow(result, frame = false)
-        result.clickComposeInMainList()
+        // The finder is already framed. The directory response precedes Compose
+        // mounting its first result, so a speculative reveal wheel can still
+        // displace KRK by 400 px after the old click coordinates are measured.
+        result.waitFor()
+        result.clickComposeInMainList(minimumStableMillis = 350L)
 
         val passport = page.locator("#airport-passport")
         passport.waitFor()
