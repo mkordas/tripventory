@@ -99,6 +99,14 @@
     [
       "wrapped-studio-figures-phone",
       "mobile"
+    ],
+    [
+      "wrapped-year-phone",
+      "mobile"
+    ],
+    [
+      "wrapped-year-discoveries-phone",
+      "mobile"
     ]
   ],
   "paths": [
@@ -111,9 +119,13 @@
     "composeApp/src/**/motion/**",
     "composeApp/src/**/UiTextMotion.kt",
     "e2eTest/src/**/WrappedWebE2ETest.kt",
+    "e2eTest/src/**/WrappedAnnualWebE2ETest.kt",
     "composeApp/src/**/wrapped/WrappedExploreLoader.kt",
     "composeApp/src/**/wrapped/WrappedLayout.kt",
     "composeApp/src/**/wrapped/CollectorCardCanvas.kt",
-    "e2eTest/src/**/WrappedExploreWebE2ETest.kt"
+    "e2eTest/src/**/WrappedExploreWebE2ETest.kt",
+    "shared/src/**/wrapped/WrappedAnnualSlides.kt",
+    "shared/src/**/wrapped/WrappedMoreInput.kt",
+    "shared/src/**/wrapped/WrappedDeckBuilder.kt"
   ]
 }

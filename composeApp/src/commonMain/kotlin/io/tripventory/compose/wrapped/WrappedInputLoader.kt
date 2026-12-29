@@ -20,6 +20,11 @@ import io.tripventory.shared.domain.wrapped.WrappedSetProgress
 import io.tripventory.shared.domain.wrapped.WrappedSpan
 import io.tripventory.shared.offline.OfflineReadCache
 import io.tripventory.shared.offline.airports.AirportOfflineCatalogue
+import io.tripventory.compose.TravelDataApi
+import io.tripventory.compose.cancellableRunCatching
+import io.tripventory.shared.api.TravelAnalyticsPeriodRequest
+import io.tripventory.shared.domain.wrapped.WrappedAnnualInput
+import io.tripventory.shared.domain.wrapped.toWrappedAnnualInput
 import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.serialization.builtins.MapSerializer
 import kotlinx.serialization.builtins.serializer
@@ -185,4 +190,42 @@ internal fun completedVideoFlightHistory(
         }
         if (distances.any { it == null }) null else distances.filterNotNull().sum()
     })
+}
+
+/** Makes one analytics read for a year deck and maps it to an allowlisted aggregate (TV-1138). */
+internal suspend fun loadWrappedAnnualInput(
+    api: TravelDataApi,
+    year: Int
+): WrappedAnnualInput? {
+    val dto = cancellableRunCatching {
+        api.travelAnalytics(TravelAnalyticsPeriodRequest(year = year), compare = true)
+    }.getOrNull() ?: return null
+    return dto.toWrappedAnnualInput(year)
+}
+
+@androidx.compose.runtime.Composable
+internal fun rememberAnnualWrappedInputs(
+    input: WrappedInput,
+    year: Int?,
+    api: TravelDataApi,
+    accountNamespace: String
+): WrappedInput {
+    val state = androidx.compose.runtime.remember(api, accountNamespace, input) {
+        androidx.compose.runtime.mutableStateOf<Map<Int, WrappedAnnualInput>>(input.annualByYear)
+    }
+    val loaded = state.value
+    val activeKey = androidx.compose.runtime.remember(api, accountNamespace, input, year) { Any() }
+    val currentKey = androidx.compose.runtime.rememberUpdatedState(activeKey)
+    androidx.compose.runtime.LaunchedEffect(year, api, accountNamespace, input) {
+        if (year != null && year !in state.value) {
+            val result = loadWrappedAnnualInput(api, year)
+            if (currentKey.value === activeKey && result != null) {
+                state.value = state.value + (year to result)
+            }
+        }
+    }
+    return androidx.compose.runtime.remember(input, loaded) {
+        if (loaded.isEmpty() || loaded == input.annualByYear) input
+        else input.copy(annualByYear = loaded)
+    }
 }
