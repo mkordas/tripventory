@@ -403,7 +403,7 @@ fun App(
                             } finally { googleAuthBusy = false }
                         }
                     },
-                    onDemo = if (demoEntry?.demoAvailable == true && !accountCleanupWarning) enterDemo@{
+                    onDemo = if (demoEntry?.demoAvailable == true && !accountCleanupWarning) (enterDemo@{
                         if (!canStartAuth() || !demoEntry.demoAvailable) return@enterDemo
                         googleAuthBusy = true
                         googleAuthError = null
@@ -417,7 +417,7 @@ fun App(
                                     .onFailure { googleAuthError = latestStrings.text(UiText.DEMO_ERROR) }
                             } finally { googleAuthBusy = false }
                         }
-                    } else null,
+                    }) else null,
                 ) {
                     if (accountCleanupWarning) {
                         AccountCleanupNotice(strings.text(accountCleanupText), accountCleanupRunning)
