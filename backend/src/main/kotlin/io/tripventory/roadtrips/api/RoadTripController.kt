@@ -4,11 +4,14 @@ import io.tripventory.identity.CurrentUserProvider
 import io.tripventory.roadtrips.application.HistoricalCityStopInput
 import io.tripventory.roadtrips.application.RoadTripService
 import io.tripventory.roadtrips.application.TrackPointInput
+import io.tripventory.roadtrips.application.TripUniqueContributionService
 import io.tripventory.shared.domain.TravelMode
 import jakarta.validation.Valid
 import jakarta.validation.constraints.NotEmpty
 import jakarta.validation.constraints.Size
+import org.springframework.http.CacheControl
 import org.springframework.http.HttpStatus
+import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
@@ -26,7 +29,11 @@ import java.util.UUID
 
 @RestController
 @RequestMapping("/api/v1/road-trips")
-class RoadTripController(private val roadTrips: RoadTripService, private val currentUser: CurrentUserProvider) {
+class RoadTripController(
+    private val roadTrips: RoadTripService,
+    private val currentUser: CurrentUserProvider,
+    private val uniqueContributions: TripUniqueContributionService,
+) {
     /** Add a trip that already happened by listing the cities in the order they were visited. */
     @PostMapping("/historical")
     @ResponseStatus(HttpStatus.CREATED)
@@ -81,6 +88,15 @@ class RoadTripController(private val roadTrips: RoadTripService, private val cur
         @RequestParam(defaultValue = "true") includePoints: Boolean,
         @RequestHeader(name = "Accept-Language", required = false) acceptLanguage: String?
     ) = roadTrips.get(currentUser.requireUserId(), tripId, includePoints, acceptLanguage ?: "en", withFirstTime = true)
+
+    /** Private read-only unique atlas credit of one completed trip; nothing is written. */
+    @GetMapping("/{tripId}/unique-contribution")
+    fun uniqueContribution(
+        @PathVariable tripId: UUID,
+        @RequestHeader(name = "Accept-Language", required = false) acceptLanguage: String?,
+    ) = ResponseEntity.ok()
+        .cacheControl(CacheControl.noStore())
+        .body(uniqueContributions.evaluate(currentUser.requireUserId(), tripId, acceptLanguage ?: "en"))
 
     @DeleteMapping("/{tripId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)

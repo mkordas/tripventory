@@ -1,0 +1,11 @@
+{
+  "checkpoints": [
+    ["road-trip-unique-wide", "desktop"],
+    ["road-trip-unique-phone", "mobile"]
+  ],
+  "paths": [
+    "composeApp/src/**/TripUniqueContributionCard.kt",
+    "composeApp/src/**/RoadTripDetailPage.kt",
+    "e2eTest/src/**/RoadTripsWebE2ETest.kt"
+  ]
+}
