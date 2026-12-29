@@ -957,6 +957,16 @@ class OverviewWebE2ETest : WebE2ESupport() {
             year, phoneBottomInset = 88.0)
     }
 
+    private fun rarityTargetSettled(target: Locator): Boolean {
+        fun visible() = target.count() == 1 && target.isVisible
+        if (!visible()) return false
+        // Late atlas and history content can move the shelf out of the lazy list.
+        // Resume scrolling if Compose disposes it before the readiness tag appears.
+        val ready = page.locator("#overview-rarity-predecessors-settled")
+        page.waitForCondition { ready.count() == 1 || !visible() }
+        return ready.count() == 1 && visible()
+    }
+
     @Test
     @Tag("smoke")
     fun `rarest find airport shows its country not traffic and opens the real profile`() = withFailureArtifact {
@@ -996,7 +1006,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
             } else 0.0
             // Overview's atlas consumes wheel gestures; use the actual outer list gutter.
             for (step in 1..35) {
-                if (row.count() == 1 && row.isVisible) break
+                if (rarityTargetSettled(row)) break
                 val b = checkNotNull(list.boundingBox())
                 page.mouse().move(b.x + 8.0, b.y + b.height / 2.0)
                 page.mouse().wheel(0.0, 800.0)
@@ -1046,7 +1056,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         fun reveal(target: Locator) {
             list.waitFor()
             for (step in 1..35) {
-                if (target.count() == 1 && target.isVisible) break
+                if (rarityTargetSettled(target)) break
                 val box = checkNotNull(list.boundingBox())
                 page.mouse().move(box.x + 8.0, box.y + box.height / 2.0)
                 page.mouse().wheel(0.0, box.height * 0.55)
@@ -1119,7 +1129,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         list.waitFor()
         page.waitForCondition { refused > 0 }
         for (step in 1..35) {
-            if (row.count() == 1 && row.isVisible) break
+            if (rarityTargetSettled(row)) break
             val viewport = checkNotNull(list.boundingBox())
             page.mouse().move(viewport.x + 8.0, viewport.y + viewport.height / 2.0)
             page.mouse().wheel(0.0, viewport.height * 0.55)
