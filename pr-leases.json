@@ -1,11 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:1185": {
-      "owner": "dot-f0953-garda-count",
-      "expectedHead": "2fe5020b2f5dd7789dd3974c9bfbc62435f661ac",
-      "baseHead": "2605dfc8e4a9258c1c945687ebc5bb17f29d2435",
-      "leaseUntil": "2026-12-29T08:58:55.029Z"
-    }
-  }
+  "leases": {}
 }
