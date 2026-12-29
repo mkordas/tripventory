@@ -212,10 +212,11 @@ class LogbookWebE2ETest : WebE2ESupport() {
         seedHistory()
         page.navigate(webBaseUrl)
         page.locator("#navigation-road_trips").tapCompose(bottomInset = 0.0)
+        // The temporary offline notice shifts the Trips toolbar during initial sync.
+        assertThat(page.getByText("Kopia offline nie została zaktualizowana. Spróbuj ponownie, aby zapisać aktualną kopię.")).hasCount(0)
         val openLogbook = page.locator("#open-logbook")
-        // The Trips header reflows after the history arrives. Use the actual
-        // painted phone control, not its earlier semantic y position.
         openLogbook.scrollComposeInMainList(browserBottomInset = 156.0, minimumStableMillis = 700L)
+        assertThat(openLogbook).isEnabled()
         val logbookTarget = openLogbook.requireStablePaintedBounds(browserBottomInset = 156.0)
         page.touchscreen().tap(logbookTarget.x + logbookTarget.width / 2.0, logbookTarget.y + logbookTarget.height / 2.0)
         assertThat(page.locator("#logbook-title")).isVisible()
