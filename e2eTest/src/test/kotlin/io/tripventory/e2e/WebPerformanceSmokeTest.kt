@@ -118,6 +118,8 @@ class WebPerformanceSmokeTest : WebE2ESupport() {
         overviewReady()
         val map = page.locator("#country-map-canvas")
         map.waitFor()
+        // Finish any dashboard reflow before picking the wheel target and starting frame measurements.
+        map.scrollComposeIntoView(bottomInset = 20.0, minimumStableMillis = 350L)
         page.waitForCondition {
             val box = map.boundingBox() ?: return@waitForCondition false
             val viewport = checkNotNull(page.viewportSize())
