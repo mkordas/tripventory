@@ -39,4 +39,3 @@ class SettingsCacheStorage(private val settings: Settings = Settings()) : Offlin
         settings.remove(key)
     }
 }
-
