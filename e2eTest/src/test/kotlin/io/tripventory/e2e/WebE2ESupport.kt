@@ -1111,6 +1111,18 @@ abstract class WebE2ESupport {
         page().mouse().click(box.x + box.width / 2.0, box.y + box.height / 2.0)
     }
 
+    protected fun requireSeededAirportEmblem(): PaintBounds {
+        // A country alone can make the globe available. Require the flight
+        // endpoints and real airport catalogue before input or evidence.
+        val entry = page.locator("#overview-worldmark")
+        val airports = java.util.regex.Pattern.compile("Airports:[\\s\\u00a0\\u202f]*2[\\s\\u00a0\\u202f]*/[\\s\\u00a0\\u202f]*[1-9][0-9]*(?=\\.|$)")
+        // The catalogue is fetched asynchronously after the emblem mounts.
+        // Match the existing 30 s page condition budget for the real label.
+        page.waitForCondition { airports.matcher(entry.getAttribute("aria-label").orEmpty()).find() }
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(entry).hasAttribute("aria-label", airports)
+        return entry.requireStablePaintedBounds(verticalInset = 0.0)
+    }
+
     protected fun Locator.requireStablePaintedBounds(
         browserBottomInset: Double = 0.0,
         verticalInset: Double = 8.0,
@@ -1122,11 +1134,9 @@ abstract class WebE2ESupport {
         val deadline = System.nanoTime() + Duration.ofSeconds(30).toNanos()
         // The storage receipt banner appears asynchronously and shifts the content by
         // a full row. An extra match invalidates the entire sample until it clears.
-        // Search the banner message only. Repeated full-page text scans can monopolize
-        // the browser thread while the IndexedDB completion callbacks are pending.
-        val transientNotice = page().locator("#error-banner-message").filter(
-            Locator.FilterOptions().setHasText(java.util.regex.Pattern.compile(
-                "Offline copy not updated|Kopia offline nie została zaktualizowana")))
+        // A pending receipt is neutral. It can still move a painted action.
+        // Observe the whole notice in any language, including quota and failure.
+        val transientNotice = page().locator("#offline-copy-notice")
         val pair = this.or(page().locator("#$containerId")).or(transientNotice)
         var previousFrame: ByteArray? = null
         var previousTarget: PaintBounds? = null

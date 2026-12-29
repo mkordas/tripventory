@@ -941,6 +941,14 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.locator("#overview-stats").waitFor()
         page.getByText("Your travel in numbers").waitFor()
         page.waitForCondition { page.url().endsWith("#/overview") }
+        fun requireHydratedOverview() {
+            // The seeded flight must reach the actual Worldmark, not just the stats
+            // shell. The same receipt must settle without dismissing any banner.
+            requireSeededAirportEmblem()
+            assertThat(page.locator("#offline-copy-notice")).hasCount(0)
+            assertThat(page.locator("#error-banner-message")).hasCount(0)
+        }
+        requireHydratedOverview()
         // WebE2ESupport deliberately starts with a light system preference.
         assertDarkCanvas()
         captureEvidence("dark-only-overview-wide")
@@ -949,6 +957,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.getByText("Your travel in numbers").waitFor()
         assertDarkCanvas()
         page.getByText("Awards", Page.GetByTextOptions().setExact(true)).waitFor()
+        requireHydratedOverview()
         captureEvidence("dark-only-overview-phone")
         page.setViewportSize(1440, 1000)
         page.emulateMedia(Page.EmulateMediaOptions().setColorScheme(com.microsoft.playwright.options.ColorScheme.LIGHT))

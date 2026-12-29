@@ -201,11 +201,12 @@ class OfflineReadCacheTest {
     }
 
     @Test
-    fun `ordinary date-only receipt times out with a cache warning and preserves cancellation and current attempts`() = runTest {
+    fun `ordinary date-only receipt distinguishes pending late exact success failure and retirement`() = runTest {
         val storage = object : OfflineCacheStorage {
             val values = mutableMapOf<String, String>()
             var gate = CompletableDeferred<Boolean>()
             var started = CompletableDeferred<Unit>()
+            var allowMarkerPersistence = false
             override fun getStringOrNull(key: String) = values[key]
             override fun putString(key: String, value: String) { values[key] = value }
             override fun remove(key: String) { values.remove(key) }
@@ -215,7 +216,9 @@ class OfflineReadCacheTest {
                 started.complete(Unit)
                 return gate.await()
             }
-            override suspend fun awaitPersistence() { error("Exact receipt must not fall back to a full queue") }
+            override suspend fun awaitPersistence() {
+                check(allowMarkerPersistence) { "Exact receipt must not fall back to a full queue" }
+            }
         }
         val events = mutableListOf<LocalWriteResult>()
         val key = OfflineReadCache.KEY_DATE_ONLY_FLIGHTS
@@ -224,10 +227,19 @@ class OfflineReadCacheTest {
         })
         val codec = ListSerializer(io.tripventory.shared.api.DateOnlyFlightDto.serializer())
         val fresh = emptyList<io.tripventory.shared.api.DateOnlyFlightDto>()
-        cache.beginPrivateRead(key)
-        assertEquals(LocalWriteResult.Stored, cache.save(key, codec, fresh))
-        events.clear()
-        val waiting = async { cache.confirmsDateOnlyHistoryGeneration(fresh) }
+        val observerScope = this
+        var lateJob: kotlinx.coroutines.Job? = null
+        fun observe(block: suspend () -> Unit): kotlinx.coroutines.Job =
+            observerScope.launch { block() }.also { lateJob = it }
+        fun newWrite() {
+            storage.started = CompletableDeferred()
+            storage.gate = CompletableDeferred()
+            cache.beginPrivateRead(key)
+            assertEquals(LocalWriteResult.Stored, cache.save(key, codec, fresh))
+            events.clear()
+        }
+        newWrite()
+        val waiting = async { cache.confirmsDateOnlyHistoryGeneration(fresh, launchLateReceipt = ::observe) }
         storage.started.await()
         advanceTimeBy(1_999)
         runCurrent()
@@ -235,60 +247,120 @@ class OfflineReadCacheTest {
         advanceTimeBy(1)
         runCurrent()
         assertFalse(waiting.await())
-        assertEquals(listOf<LocalWriteResult>(LocalWriteResult.Failed("generation-unconfirmed")), events)
+        assertEquals(DateOnlyReceiptStatus.Pending, cache.dateOnlyReceipt.value.status)
+        assertTrue(events.isEmpty(), "A timeout alone is not a storage failure")
         assertFalse(cache.privateReadDenied(key))
         assertEquals(fresh, cache.load(key, codec))
+        storage.gate.complete(true)
+        runCurrent()
+        assertTrue(lateJob?.isCompleted == true)
+        assertEquals(DateOnlyReceiptStatus.None, cache.dateOnlyReceipt.value.status)
+        assertTrue(events.isEmpty(), "Late confirmation must not emit Stored over another storage warning")
 
-        // Delayed success clears only the warning for the original receipt.
-        for (retire in listOf(false, true)) {
-            events.clear()
-            storage.gate = CompletableDeferred()
-            var late: (suspend () -> Unit)? = null
-            assertFalse(cache.confirmsDateOnlyHistoryGeneration(fresh) { late = it })
-            assertEquals(listOf<LocalWriteResult>(LocalWriteResult.Failed("generation-unconfirmed")), events)
-            val receipt = async { checkNotNull(late).invoke() }
-            runCurrent()
-            if (retire) cache.beginPrivateRead(key)
-            // A busy event loop can delay IndexedDB past the old late timer.
-            advanceTimeBy(16_000)
-            runCurrent()
-            assertFalse(receipt.isCompleted)
-            assertEquals(listOf<LocalWriteResult>(LocalWriteResult.Failed("generation-unconfirmed")), events)
-            storage.gate.complete(true)
-            receipt.await()
-            if (retire) assertEquals(1, events.size)
-            else assertEquals(LocalWriteResult.Stored, events.last())
-        }
+        newWrite()
+        val failed = async { cache.confirmsDateOnlyHistoryGeneration(fresh, launchLateReceipt = ::observe) }
+        storage.started.await()
+        storage.gate.complete(false)
+        assertFalse(failed.await())
+        assertEquals(DateOnlyReceiptStatus.Failed, cache.dateOnlyReceipt.value.status)
 
         // External cancellation remains cancellation, not a synthesized write warning.
-        events.clear()
-        storage.started = CompletableDeferred()
-        storage.gate = CompletableDeferred()
-        val cancelled = async { cache.confirmsDateOnlyHistoryGeneration(fresh) }
+        newWrite()
+        val beforeCancel = cache.dateOnlyReceipt.value
+        val cancelled = async { cache.confirmsDateOnlyHistoryGeneration(fresh, launchLateReceipt = ::observe) }
         storage.started.await()
         cancelled.cancel()
         cancelled.join()
         assertTrue(cancelled.isCancelled)
+        assertEquals(beforeCancel, cache.dateOnlyReceipt.value)
         assertTrue(events.isEmpty())
 
-        // A superseded attempt must not report a warning for the newer generation.
-        storage.started = CompletableDeferred()
-        storage.gate = CompletableDeferred()
-        val retired = async { cache.confirmsDateOnlyHistoryGeneration(fresh) }
+        // An older late observer cannot clear the new generation's failure, even for equal bytes.
+        newWrite()
+        val retired = async { cache.confirmsDateOnlyHistoryGeneration(fresh, launchLateReceipt = ::observe) }
         storage.started.await()
-        cache.beginPrivateRead(key)
         advanceTimeBy(2_000)
         runCurrent()
         assertFalse(retired.await())
+        assertEquals(DateOnlyReceiptStatus.Pending, cache.dateOnlyReceipt.value.status)
+        val oldGate = storage.gate
+        val oldObserver = lateJob
+        newWrite()
+        val newer = async { cache.confirmsDateOnlyHistoryGeneration(fresh, launchLateReceipt = ::observe) }
+        storage.started.await()
+        storage.gate.complete(false)
+        assertFalse(newer.await())
+        val newerFailure = cache.dateOnlyReceipt.value
+        assertEquals(DateOnlyReceiptStatus.Failed, newerFailure.status)
+        oldGate.complete(true)
+        runCurrent()
+        assertTrue(oldObserver?.isCompleted == true)
+        assertEquals(newerFailure, cache.dateOnlyReceipt.value)
         assertTrue(events.isEmpty())
 
-        storage.started = CompletableDeferred()
-        storage.gate = CompletableDeferred()
-        val exact = async { cache.confirmsDateOnlyHistoryGeneration(fresh) }
+        // The owner may cancel before or during a late observation. Retirement changes
+        // only that exact Pending status, and never reports a definitive write failure.
+        newWrite()
+        val cancelledLate = async { cache.confirmsDateOnlyHistoryGeneration(fresh, launchLateReceipt = ::observe) }
+        storage.started.await()
+        advanceTimeBy(2_000)
+        runCurrent()
+        assertFalse(cancelledLate.await())
+        assertEquals(DateOnlyReceiptStatus.Pending, cache.dateOnlyReceipt.value.status)
+        lateJob!!.cancel()
+        lateJob!!.join()
+        assertEquals(DateOnlyReceiptStatus.Unconfirmed, cache.dateOnlyReceipt.value.status)
+        assertTrue(events.isEmpty())
+
+        // Bound Pending, then keep observing the same exact write until it commits.
+        newWrite()
+        val stalled = async { cache.confirmsDateOnlyHistoryGeneration(fresh, launchLateReceipt = ::observe) }
+        storage.started.await()
+        advanceTimeBy(2_000)
+        runCurrent()
+        assertFalse(stalled.await())
+        assertEquals(DateOnlyReceiptStatus.Pending, cache.dateOnlyReceipt.value.status)
+        advanceTimeBy(2_000)
+        runCurrent()
+        assertEquals(DateOnlyReceiptStatus.Unconfirmed, cache.dateOnlyReceipt.value.status)
+        assertTrue(events.isEmpty())
+        advanceTimeBy(16_000)
+        runCurrent()
+        assertTrue(lateJob?.isActive == true)
+        storage.gate.complete(true)
+        runCurrent()
+        assertTrue(lateJob?.isCompleted == true)
+        assertEquals(DateOnlyReceiptStatus.None, cache.dateOnlyReceipt.value.status)
+
+        newWrite()
+        val exact = async { cache.confirmsDateOnlyHistoryGeneration(fresh, launchLateReceipt = ::observe) }
         storage.started.await()
         storage.gate.complete(true)
         assertTrue(exact.await())
-        assertTrue(events.isEmpty())
+        assertEquals(DateOnlyReceiptStatus.None, cache.dateOnlyReceipt.value.status)
+
+        // A denial retires the pending receipt before its durable marker completes. Its late
+        // success cannot re-open that source or write over the retired receipt state.
+        newWrite()
+        val deniedPending = async { cache.confirmsDateOnlyHistoryGeneration(fresh, launchLateReceipt = ::observe) }
+        storage.started.await()
+        advanceTimeBy(2_000)
+        runCurrent()
+        assertFalse(deniedPending.await())
+        assertEquals(DateOnlyReceiptStatus.Pending, cache.dateOnlyReceipt.value.status)
+        val deniedObserver = lateJob
+        val deniedGate = storage.gate
+        storage.allowMarkerPersistence = true
+        assertTrue(cache.resolvePrivateRead(key, cache.beginPrivateRead(key), false, listOf(key)))
+        val deniedState = cache.dateOnlyReceipt.value
+        deniedGate.complete(true)
+        runCurrent()
+        assertTrue(deniedObserver?.isCompleted == true)
+        assertEquals(deniedState, cache.dateOnlyReceipt.value)
+        assertTrue(cache.privateReadDenied(key))
+        assertTrue(OfflineReadCache(storage, namespace = "ordinary-receipt").privateReadDenied(key))
+        assertNull(cache.load(key, codec))
+
     }
 
     @Test

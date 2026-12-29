@@ -456,10 +456,8 @@ internal class AppSessionController(
             timedHistoryKnown = true
         }
         dates.getOrNull()?.let { flights ->
-            if (!dateRecovery) readCache.saveDateOnlyHistory(flights) { confirm ->
-                if (sessionActive(session)) lateDateReceipt = launchForSession(cancelOnClose = true) {
-                    if (sessionActive(session)) confirm()
-                }
+            if (!dateRecovery) readCache.saveDateOnlyHistory(flights, ownerCurrent = { sessionActive(session) }) { observe ->
+                launchForSession(cancelOnClose = true) { observe() }.also { lateDateReceipt = it }
             }
             if (!sessionActive(session)) return@withLock
             dateOnlyHistoryKnown = true

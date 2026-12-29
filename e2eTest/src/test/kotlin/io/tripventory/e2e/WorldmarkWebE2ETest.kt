@@ -95,15 +95,7 @@ class WorldmarkWebE2ETest : WebE2ESupport() {
         page.navigate("$webBaseUrl/#/overview")
         page.getByText("Your travel in numbers").waitFor()
         val origin = page.url()
-        // A country alone can make the globe available. Require the flight
-        // endpoints and real airport catalogue before exercising touch input.
-        val entry = page.locator("#overview-worldmark")
-        val airports = java.util.regex.Pattern.compile("Airports:[\\s\\u00a0\\u202f]*2[\\s\\u00a0\\u202f]*/[\\s\\u00a0\\u202f]*[1-9][0-9]*(?=\\.|$)")
-        // The catalogue is fetched asynchronously after the emblem mounts.
-        // Match the existing 30 s page condition budget for the real label.
-        page.waitForCondition { airports.matcher(entry.getAttribute("aria-label").orEmpty()).find() }
-        assertThat(entry).hasAttribute("aria-label", airports)
-        val target = entry.requireStablePaintedBounds(verticalInset = 0.0)
+        val target = requireSeededAirportEmblem()
         page.touchscreen().tap(target.x + target.width / 2, target.y + target.height / 2)
         val globe = page.locator("#worldmark-globe")
         globe.waitFor()
