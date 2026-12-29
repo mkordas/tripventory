@@ -74,7 +74,8 @@ class FlightProviderTimesLayoutJvmTest {
                 listOf("DCT EXAMP", "11–14", "A2", "7", "EFHK", "-4 min").forEach { expected ->
                     assertTrue(layouts.any { expected in it.layoutInput.text.text }, expected)
                 }
-                layouts.forEach { assertTrue(!it.hasVisualOverflow, "Clipped provider text: ${it.layoutInput.text}") }
+                val clipped = layouts.filter { it.hasVisualOverflow }
+                assertTrue(clipped.isEmpty(), clipped.joinToString { "${it.layoutInput.text} ${it.size} ${it.multiParagraph.width} ${it.multiParagraph.height}" })
             } finally {
                 scene.close()
             }
