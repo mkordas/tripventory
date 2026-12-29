@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:1098": {
+      "owner": "dot-b0203-handoff-conflict",
+      "expectedHead": "91b6d65829a9ab759d0a003b3924c50c3fd7f13f",
+      "baseHead": "c66eb7b2e55a27d2add404040fc768f97c4a5a57",
+      "leaseUntil": "2026-12-29T01:11:58.401Z"
+    }
+  }
 }
