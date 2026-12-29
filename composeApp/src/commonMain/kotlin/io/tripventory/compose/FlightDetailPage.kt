@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -230,8 +231,15 @@ internal fun FlightDetailPage(
                     // Independent vertical columns: short supporting panels do not wait for
                     // the height of the comparison/editor before their next panel can begin.
                     Column(Modifier.width(primaryWidth).testTag("flight-detail-primary-column"), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                        if (!heroWide && routeMap.routes.isNotEmpty()) FlightZoomedRouteMap(routeMap, "$origin → $shownDestination",
-                            countries = routeMap.airports.keys.mapNotNull { code -> airports[code]?.countryName?.let { code to it } }.toMap())
+                        if (!heroWide && routeMap.routes.isNotEmpty()) {
+                            FlightZoomedRouteMap(routeMap, "$origin → $shownDestination",
+                                countries = routeMap.airports.keys.mapNotNull { code -> airports[code]?.countryName?.let { code to it } }.toMap())
+                        } else if (!heroWide && reserveMap) {
+                            // Reserve the same real map extent while the known endpoints await
+                            // the airspace asset; loading must not move the editor under a tap.
+                            Box(Modifier.fillMaxWidth().height((primaryWidth * 0.62f).coerceIn(220.dp, 380.dp))
+                                .testTag("flight-detail-map-loading"))
+                        }
                         io.tripventory.compose.map.FlightRouteAirspaceNotice(routeMap)
                         io.tripventory.compose.flight.journey.FlightJourneyEntryButton(flight.id, strings, onOpenJourney)
                         if (filmOwnerCurrent != null && briefingReadCache != null)

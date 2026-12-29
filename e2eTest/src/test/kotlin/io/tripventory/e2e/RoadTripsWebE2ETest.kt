@@ -103,7 +103,9 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
         page.navigate(webBaseUrl)
         page.locator("#navigation-road_trips").clickCompose()
         page.locator("#road-trip-city-search").waitFor()
-        page.selectDate("road-trip-dates", "2025-03-08", openFromMainList = true)
+        page.waitForCondition { page.url().endsWith("#/trips") }
+        assertThat(page.getByText("Offline copy not updated. Retry to save a fresh copy.")).hasCount(0)
+        page.selectDate("road-trip-dates", "2025-03-08", openFromMainList = true, openingStableMillis = 700L)
         var tripId: String? = null
         val expected = mutableListOf<Pair<String, String>>()
         for ((city, justTown) in listOf("Siena" to false, "Assisi" to true)) {
@@ -305,7 +307,10 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
         page.locator("#road-trip-city-search").waitFor()
         // Dated far before every other E2E trip: the first-time chip is server-side and counts the whole history.
         // Stops without their own dates inherit only a bounded trip interval (stopFactDate).
-        page.selectDate("road-trip-dates", "2000-07-01", until = "2000-07-04", closesOnEndSelection = true)
+        page.waitForCondition { page.url().endsWith("#/trips") }
+        assertThat(page.getByText("Offline copy not updated. Retry to save a fresh copy.")).hasCount(0)
+        page.selectDate("road-trip-dates", "2000-07-01", until = "2000-07-04", closesOnEndSelection = true,
+            openFromMainList = true, openingStableMillis = 700L)
         page.locator("#road-trip-city-search").waitFor()
         for ((query, label) in listOf("Paris" to "+ Paris · France", "Frankfurt" to "+ Frankfurt · Germany")) {
             page.fillCompose("Find a place", query)
