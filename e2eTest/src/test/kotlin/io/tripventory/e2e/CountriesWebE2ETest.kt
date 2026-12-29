@@ -15,6 +15,7 @@ class CountriesWebE2ETest : WebE2ESupport() {
     fun `requested collections preview uses a seeded collection`() = withFailureArtifact {
         if (!evidenceRequested("collections-wide") && !evidenceRequested("collections-phone")) return@withFailureArtifact
         page.navigate("$webBaseUrl/#/explore/collections")
+        waitForCollectionsAnchor(page)
         createParisCollection()
         captureResponsiveEvidence("collections-wide", "collections-phone", page.locator("[id^=collection-member-row-]").first())
     }
@@ -200,7 +201,8 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
     private fun createParisCollection(): String {
         page.locator("#world-set-toggle-unesco-heritage").waitFor()
         page.locator("#collection-select-WORLD_NATIONAL_PARKS").waitFor()
-        page.locator("#collection-new-toggle").clickCompose()
+        // Wait for the real lazy-list control to settle after any deep-link relocation.
+        page.locator("#collection-new-toggle").clickComposeInMainList(minimumStableMillis = 350L)
         page.locator("#collection-name").waitFor()
         page.fillCompose("New collection", "Places I loved")
         val created = page.waitForResponse(
