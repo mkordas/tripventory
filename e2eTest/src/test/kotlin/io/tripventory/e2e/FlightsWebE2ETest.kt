@@ -141,7 +141,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         // The Records destination restores keyboard focus to its back action after navigation.
         assertThat(page.locator("#entity-back-focused")).isVisible()
         page.keyboard().press("Enter")
-        assertReturnedToFlights()
+        assertReturnedToFlights(bottomInset = 24.0)
     }
 
     @Test
@@ -192,7 +192,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         captureEvidence("personal-records-elevation-phone")
         openRecordSource(sight) { page.locator("#record-observed-lowest").tapCompose(bottomInset = 88.0) }
         page.locator("#entity-back").tapCompose(bottomInset = 88.0)
-        assertReturnedToFlights()
+        assertReturnedToFlights(bottomInset = 88.0)
     }
 
     private fun tabAndEnter(tag: String) {
@@ -257,12 +257,17 @@ class FlightsWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#entity-back")).containsText("Flights")
     }
 
-    private fun assertReturnedToFlights() {
+    private fun assertReturnedToFlights(bottomInset: Double) {
         assertThat(page).hasURL("$webBaseUrl/#/flights")
         assertThat(page.locator("#flight-history-total")).hasText("1 flight")
         page.openAirportTools()
-        revealBelow(page.locator("#personal-records"))
-        assertThat(page.locator("#record-observed-lowest")).containsText("-430 m · recorded by you")
+        // The entire records panel can be taller than the usable phone viewport.
+        val records = page.locator("#personal-records")
+        revealBelow(records, frame = false)
+        page.locator("#personal-records-data-settled").waitFor()
+        val lowest = records.locator("#record-observed-lowest")
+        assertThat(lowest).containsText("-430 m · recorded by you")
+        lowest.scrollComposeIntoView(bottomInset = bottomInset)
     }
 
     private fun openPersonalElevationRecords(
