@@ -271,15 +271,15 @@ class ExploreFiltersWebE2ETest : WebE2ESupport() {
     }
 
     private fun openMissingWorldIconsOnMap() {
-        // The user entering Collections through its tab opens the hub at the top.
+        // The map no longer has a Collections tab. Use the real Overview disclosure.
         // The separate One Away scenario exercises the legacy external-hash anchor.
         page.navigate("$webBaseUrl/#/explore")
         assertThat(page.locator("#explore-map-screen")).isVisible()
-        val collectionsTab = page.locator("#explore-tab-collections")
+        assertThat(page.locator("[id^=explore-tab-]")).hasCount(0)
         val members = page.waitForResponse({ it.url().endsWith("/api/v1/collections/last-members") }) {
-            collectionsTab.clickComposeInMainList(minimumStableMillis = 350L)
+            page.openOverviewDetails()
         }
-        page.waitForCondition { page.url().endsWith("#/explore/collections") }
+        page.waitForCondition { page.url().endsWith("#/overview") }
         assertTrue(members.ok(), "Last-member shelf request failed: HTTP ${members.status()}")
         val shelf = page.locator("#explore-last-members")
         if (JsonParser.parseString(members.text()).asJsonArray.size() == 0) {
@@ -293,7 +293,7 @@ class ExploreFiltersWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#explore-unesco-loading")).hasCount(0)
         assertThat(page.locator("#explore-sets-loading")).hasCount(0)
 
-        // The normal tab does not schedule an unrelated deep-link scroll. Frame the exact
+        // The disclosure does not schedule an unrelated deep-link scroll. Frame the exact
         // World Icons button after all the independent loads and its actual shelf state settle.
         val mobileNav = page.locator("#main-bottom-navigation")
         val navTop = if (mobileNav.count() == 1) mobileNav.boundingBox()?.y else null

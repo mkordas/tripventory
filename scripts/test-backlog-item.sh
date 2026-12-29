@@ -1308,7 +1308,7 @@ PYTHON
   export TRIPVENTORY_MODELS=glm-5.3 TRIPVENTORY_CAPS=none
   if dispatch --run-model TV-818 >/dev/null 2>&1; then echo 'GLM claimed LOW'; exit 1; fi
 )
-# Owner-approved follow-up wave: same exact model/effort across both tiers.
+# Rating follow-ups use profile alternatives while retaining the native Astra route.
 (
   export MODEL_GUIDE_FILE="$root/docs/agent/MODEL_GUIDE.md"
   export BACKLOG_FILE="$tmp/rating-wave.md"
@@ -1318,18 +1318,22 @@ PYTHON
     tier=Med; profile=place-rating
     [[ "$n" != 1285 && "$n" != 1287 ]] || tier=High
     [[ "$n" != 1286 ]] || profile=source-research
-    printf '### TV-%s - Follow-up %s\n**PLANNED** · %s · S · P0 · Depends: none · Lanes: fixture/wave-%s\n- **Run:** %s · Needs: web-research · Why: fixture.\n\n' "$n" "$n" "$tier" "$n" "$profile"
+    lane="fixture/wave-$n"
+    [[ $n != 1271 ]] || lane=data/ratings/attractions-03
+    [[ $n != 1283 ]] || lane=data/sight-scores/reseed-01
+    [[ $n != 1284 ]] || lane=data/ratings/airports-01
+    printf '### TV-%s - Follow-up %s\n**PLANNED** · %s · S · P0 · Depends: none · Lanes: %s\n- **Run:** %s · Needs: web-research · Why: fixture.\n\n' "$n" "$n" "$tier" "$lane" "$profile"
   done > "$BACKLOG_FILE"
   export TRIPVENTORY_MODELS=gpt-6.3-astra TRIPVENTORY_CAPS=vision,web-research
   for n in {1271..1287}; do
     ticket="TV-$n"
     [[ "$(dispatch --run-model "$ticket")" == 'gpt-6.3-astra medium' ]]
-    dispatch "$ticket" | grep -q 'GPT-6.3 Astra · medium; owner-approved exact slot, no fallback'
+    dispatch "$ticket" | grep -q 'GPT-6.3 Astra · medium'
     dispatch --claimable "$ticket" >/dev/null
     for mode in direct launcher; do
       mode_arg=; [[ "$mode" != direct ]] || mode_arg=direct
       TRIPVENTORY_CLAIM_MODEL=gpt-6.3-astra TRIPVENTORY_CLAIM_REASONING_EFFORT=medium dispatch --claim-metadata "$ticket" ${mode_arg:+--direct} >/dev/null
-      for effort in low high xhigh max unknown; do
+      for effort in low unknown; do
         if TRIPVENTORY_CLAIM_MODEL=gpt-6.3-astra TRIPVENTORY_CLAIM_REASONING_EFFORT="$effort" dispatch --claim-metadata "$ticket" ${mode_arg:+--direct} >/dev/null 2>&1; then echo "$ticket accepted incorrect effort $effort"; exit 1; fi
       done
       if TRIPVENTORY_CLAIM_MODEL=gpt-6.3-astra TRIPVENTORY_CLAIM_REASONING_EFFORT=medium TRIPVENTORY_CAPS=vision,web dispatch --claim-metadata "$ticket" ${mode_arg:+--direct} >/dev/null 2>&1; then echo "$ticket accepted known-URL web instead of discovery"; exit 1; fi
@@ -1339,28 +1343,47 @@ PYTHON
         TRIPVENTORY_CLAIM_MODEL=gpt-6.3-astra TRIPVENTORY_CLAIM_REASONING_EFFORT=medium TRIPVENTORY_CAPS=web-research dispatch --claim-metadata "$ticket" ${mode_arg:+--direct} >/dev/null
       fi
     done
-    for effort in low high; do
-      if TRIPVENTORY_FIXED_EFFORT="$effort" dispatch --run-model "$ticket" >/dev/null 2>&1; then echo "$ticket selected incorrect fixed effort"; exit 1; fi
-    done
+    if TRIPVENTORY_FIXED_EFFORT=low dispatch --run-model "$ticket" >/dev/null 2>&1; then echo "$ticket selected below floor"; exit 1; fi
+    [[ "$(TRIPVENTORY_FIXED_EFFORT=high dispatch --run-model "$ticket")" == 'gpt-6.3-astra high' ]]
     if TRIPVENTORY_CAPS=web dispatch --run-model "$ticket" >/dev/null 2>&1; then echo "$ticket selected without discovery"; exit 1; fi
   done
   [[ "$(dispatch --next high | sed -n '1p')" == '### TV-1285 - Follow-up 1285' ]]
-  # Boundary tickets keep the old broad rating policy; mixed available models
-  # must not steal a follow-up ticket from the exact selected model.
-  export TRIPVENTORY_MODELS=gpt-6.3-astra,claude-sonnet
-  [[ "$(dispatch --run-model TV-1285)" == 'gpt-6.3-astra medium' ]]
-  for model in gpt-6 gpt-6-luna gpt-6-astra gpt-6.2-astra claude-sonnet gemini-4-neon glm-5.3; do
-    for ticket in TV-1271 TV-1285 TV-1286 TV-1287; do
-      if TRIPVENTORY_MODELS="$model" dispatch --run-model "$ticket" >/dev/null 2>&1; then echo "$ticket selected wrong model $model"; exit 1; fi
-      if TRIPVENTORY_MODELS="$model" TRIPVENTORY_CLAIM_MODEL="$model" TRIPVENTORY_CLAIM_REASONING_EFFORT=medium dispatch --claim-metadata "$ticket" --direct >/dev/null 2>&1; then echo "$ticket claimed wrong model $model"; exit 1; fi
+  for pair in 'gpt-6-astra max' 'gpt-6.1-sol max' 'claude-sonnet medium' 'gemini-4-neon medium' 'claude-opus-5-6 high' 'claude-opus-5-5 medium'; do
+    read -r model floor <<<"$pair"
+    export TRIPVENTORY_MODELS="$model"
+    for ticket in TV-1271 TV-1283 TV-1284 TV-1285 TV-1287; do
+      effort=$floor
+      if [[ $floor == medium && ( $ticket == TV-1285 || $ticket == TV-1287 || ( $ticket == TV-1284 && $model != claude-opus-5-5 ) ) ]]; then
+        effort=high
+      fi
+      [[ "$(dispatch --run-model "$ticket")" == "$model $effort" ]]
+      for mode in direct launcher; do
+        mode_arg=; [[ "$mode" != direct ]] || mode_arg=direct
+        TRIPVENTORY_CLAIM_MODEL="$model" TRIPVENTORY_CLAIM_REASONING_EFFORT="$effort" dispatch --claim-metadata "$ticket" ${mode_arg:+--direct} >/dev/null
+      done
+      if [[ $floor == max ]] && TRIPVENTORY_CLAIM_MODEL="$model" TRIPVENTORY_CLAIM_REASONING_EFFORT=high dispatch --claim-metadata "$ticket" --direct >/dev/null 2>&1; then echo 'Max floor bypassed'; exit 1; fi
     done
+  done
+  export TRIPVENTORY_MODELS=grok-4.7
+  [[ "$(dispatch --run-model TV-1271)" == 'grok-4.7 medium' ]]
+  [[ "$(TRIPVENTORY_CAPS=web-research dispatch --run-model TV-1286)" == 'grok-4.7 medium' ]]
+  TRIPVENTORY_CLAIM_MODEL=grok-4.7 TRIPVENTORY_CLAIM_REASONING_EFFORT=medium dispatch --claim-metadata TV-1271 --direct >/dev/null
+  for caps in web-research vision,web; do
+    if TRIPVENTORY_CAPS="$caps" TRIPVENTORY_CLAIM_MODEL=grok-4.7 TRIPVENTORY_CLAIM_REASONING_EFFORT=medium dispatch --claim-metadata TV-1271 --direct >/dev/null 2>&1; then echo 'incomplete Grok capabilities accepted'; exit 1; fi
+  done
+  for ticket in TV-1284 TV-1285 TV-1287; do
+    if dispatch --run-model "$ticket" >/dev/null 2>&1; then echo "Grok selected for $ticket"; exit 1; fi
+  done
+  for model in grok-4.5 gpt-6-luna; do
+    export TRIPVENTORY_MODELS="$model"
+    [[ "$(TRIPVENTORY_CAPS=web-research dispatch --run-model TV-1286)" == "$model high" ]]
+    if TRIPVENTORY_CAPS=web-research dispatch --run-model TV-1271 >/dev/null 2>&1; then echo 'source-only executor selected for scoring'; exit 1; fi
   done
   export TRIPVENTORY_MODELS=claude-sonnet
   for ticket in TV-1270 TV-1288; do
     [[ "$(dispatch --run-model "$ticket")" == 'claude-sonnet high' ]]
-    TRIPVENTORY_CLAIM_MODEL=claude-sonnet TRIPVENTORY_CLAIM_REASONING_EFFORT=high dispatch --claim-metadata "$ticket" --direct >/dev/null
   done
-  if dispatch --next high >/dev/null 2>&1; then echo 'wrong model auto-selected scoped HIGH'; exit 1; fi
+  [[ "$(dispatch --next high | sed -n '1p')" == '### TV-1285 - Follow-up 1285' ]]
   # Native OAuth route still requires exact source proof; ordinary portable
   # direct clients keep their existing declaration and implementation evidence gates.
   export TRIPVENTORY_LOCAL_MODEL_POLICY=astra TRIPVENTORY_NATIVE_EXA_ROUTE=oauth
@@ -1437,26 +1460,26 @@ EOT
   if dispatch --run-model TV-962 >/dev/null 2>&1; then echo 'GLM accepted known-source fact lookup'; exit 1; fi
   export TRIPVENTORY_MODELS=gemini-helium TRIPVENTORY_CAPS=web-research,vision
   [[ "$(dispatch --run-model TV-963)" == 'gemini-helium medium' ]]
-  for google_model in gemini-4-neon gemini-4-argon gemini-3.8-flash; do
+  for google_model in gemini-4-argon gemini-3.8-flash; do
     export TRIPVENTORY_MODELS="$google_model"
     [[ "$(dispatch --run-model TV-961)" == "$google_model high" ]]
     TRIPVENTORY_CLAIM_MODEL="$google_model" TRIPVENTORY_CLAIM_REASONING_EFFORT=high dispatch --claim-metadata TV-961 --direct >/dev/null
     if TRIPVENTORY_CAPS=web,vision dispatch --claimable TV-961 >/dev/null 2>&1; then echo "$google_model rating accepted without source discovery"; exit 1; fi
     if TRIPVENTORY_CLAIM_MODEL="$google_model" TRIPVENTORY_CLAIM_REASONING_EFFORT=medium dispatch --claim-metadata TV-961 --direct >/dev/null 2>&1; then echo "$google_model rating accepted with medium effort"; exit 1; fi
   done
-  # MED Mac: ratings must use Neon High with the verified research route.
+  # MED Mac: attraction ratings use Neon Medium with the verified research route.
   export TRIPVENTORY_MODELS=glm-5.3,gemini-helium,gemini-4-neon TRIPVENTORY_CAPS=vision,render,web,web-research
   export TRIPVENTORY_ROUTE_BASE_MODEL=glm-5.3 TRIPVENTORY_ROUTE_VISUAL_MODEL=gemini-4-neon TRIPVENTORY_ROUTE_LIGHT_MODEL=gemini-helium TRIPVENTORY_ROUTE_RESEARCH_MODEL=gemini-helium TRIPVENTORY_ROUTE_BASE_CAPS=none
-  [[ "$(dispatch --run-model TV-961)" == 'gemini-4-neon high' ]]
+  [[ "$(dispatch --run-model TV-961)" == 'gemini-4-neon medium' ]]
   [[ "$(dispatch --run-route TV-961)" == research ]]
   unset TRIPVENTORY_ROUTE_RESEARCH_MODEL
   if TRIPVENTORY_CAPS=vision,render,web dispatch --claimable TV-961 >/dev/null 2>&1; then echo 'MED Mac rating accepted without Exa'; exit 1; fi
   unset TRIPVENTORY_ROUTE_BASE_MODEL TRIPVENTORY_ROUTE_VISUAL_MODEL TRIPVENTORY_ROUTE_LIGHT_MODEL TRIPVENTORY_ROUTE_BASE_CAPS
   export TRIPVENTORY_MODELS=claude-sonnet TRIPVENTORY_CAPS=web-research,vision
-  [[ "$(dispatch --run-model TV-961)" == 'claude-sonnet high' ]]
+  [[ "$(dispatch --run-model TV-961)" == 'claude-sonnet medium' ]]
   if TRIPVENTORY_CAPS=web,vision dispatch --claimable TV-961 >/dev/null 2>&1; then echo 'rating accepted without discovery'; exit 1; fi
   if TRIPVENTORY_CAPS=web-research dispatch --claimable TV-961 >/dev/null 2>&1; then echo 'rating accepted without vision'; exit 1; fi
-  if TRIPVENTORY_CLAIM_MODEL=claude-sonnet TRIPVENTORY_CLAIM_REASONING_EFFORT=medium dispatch --claim-metadata TV-961 --direct >/dev/null 2>&1; then echo 'rating accepted with medium effort'; exit 1; fi
+  TRIPVENTORY_CLAIM_MODEL=claude-sonnet TRIPVENTORY_CLAIM_REASONING_EFFORT=medium dispatch --claim-metadata TV-961 --direct >/dev/null
   TRIPVENTORY_CLAIM_MODEL=claude-sonnet TRIPVENTORY_CLAIM_REASONING_EFFORT=high dispatch --claim-metadata TV-961 --direct >/dev/null
   printf '\n### TV-964 - Bypass policy\n**PLANNED** · Med · S · Depends: none · Lanes: data/ratings/airports-test\n- **Run:** research · Model: GLM-5.3 high · Why: invalid.\n' >>"$BACKLOG_FILE"
   if dispatch --doctor >"$tmp/rating-doctor" 2>&1; then echo 'rating bypass accepted'; exit 1; fi

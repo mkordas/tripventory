@@ -232,6 +232,8 @@ class ScreenshotWorkflowTest(unittest.TestCase):
                          json.loads((directory / "plan.json").read_text())["viewports"])
 
     def test_auto_opened_selects_new_manifest_on_head(self):
+        # Synthetic tested revisions do not inherit the growing live registry.
+        self.data["fixture_only"] = True
         self.data["manifests"] = {"new-screen.json": '{"checkpoints":[["new-phone","mobile"]],"paths":["composeApp/src/**/NewScreen.kt"]}'}
         self.data["files"] = [{"filename": "composeApp/src/commonMain/kotlin/io/tripventory/NewScreen.kt"}]
         self.data["pr"].update(changed_files=1, body="Screenshots: auto", mergeable=False)
@@ -243,6 +245,8 @@ class ScreenshotWorkflowTest(unittest.TestCase):
         self.assertIn("new-phone", plan["views"])
 
     def test_out_of_order_event_reconciles_only_live_head(self):
+        # Synthetic tested revisions do not inherit the growing live registry.
+        self.data["fixture_only"] = True
         self.data["pr"].update(changed_files=1, body="Screenshots: auto", mergeable=False)
         self.data["files"] = [{"filename": "composeApp/src/commonMain/kotlin/io/tripventory/NewScreen.kt"}]
         self.data["manifests"] = {"new-screen.json": '{"checkpoints":[["new-phone","mobile"]],"paths":["composeApp/src/**/NewScreen.kt"]}'}
@@ -255,6 +259,8 @@ class ScreenshotWorkflowTest(unittest.TestCase):
         self.assertIn("new-phone", plan["views"])
 
     def test_body_edit_can_replace_pending_synchronize_without_losing_capture(self):
+        # Synthetic tested revisions do not inherit the growing live registry.
+        self.data["fixture_only"] = True
         self.data["pr"].update(changed_files=1, body="Screenshots: auto", mergeable=False)
         self.data["files"] = [{"filename": "composeApp/src/commonMain/kotlin/io/tripventory/NewScreen.kt"}]
         self.data["manifests"] = {"new-screen.json": '{"checkpoints":[["new-phone","mobile"]],"paths":["composeApp/src/**/NewScreen.kt"]}'}
@@ -268,6 +274,23 @@ class ScreenshotWorkflowTest(unittest.TestCase):
         result = self.run_script("request-pr-screenshots.sh")
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertFalse(self.outputs.exists())
+
+    def test_auto_opened_rejects_an_actual_oversized_manifest_directory(self):
+        self.data["fixture_only"] = True
+        self.data["manifests"] = {
+            f"fixture-{i}.json": json.dumps({"checkpoints": [[f"fixture-{i}-phone", "mobile"]], "paths": []})
+            for i in range(193)
+        }
+        self.data["pr"].update(changed_files=1, body="Screenshots: auto", mergeable=False)
+        self.data["files"] = [{"filename": "composeApp/src/commonMain/kotlin/io/tripventory/NewScreen.kt"}]
+        self.env["GITHUB_EVENT_NAME"] = "pull_request_target"
+        self.prepare({"action": "opened", "pull_request": {"head": {"sha": HEAD}}})
+        result = self.run_script("request-pr-screenshots.sh")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("Invalid tested manifest directory", result.stderr)
+        self.assertFalse(self.outputs.exists())
+        self.assertNotIn('"PATCH"', self.log.read_text())
+        self.assertNotIn('"POST"', self.log.read_text())
 
     def test_automatic_duplicate_preserves_active_reservation_and_allows_failed_retry(self):
         self.data["comments"] = [{"id": 42, "user": {"login": "github-actions[bot]"}, "body": "<!-- pr-evidence -->\nold"}]

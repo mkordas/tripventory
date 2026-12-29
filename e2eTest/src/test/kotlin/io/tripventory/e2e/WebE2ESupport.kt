@@ -697,8 +697,203 @@ abstract class WebE2ESupport {
             .clickComposeAndDismiss()
     }
 
-    protected fun Page.selectPlacesTab(tag: String) {
-        locator("#explore-tab-$tag").clickCompose()
+    protected fun Page.openVisits() {
+        locator("#navigation-road_trips").clickCompose()
+        locator("#trips-visits").clickComposeInMainList()
+        locator("#visit-place-search").waitFor()
+    }
+
+    protected fun Page.openOverviewDetails(countries: Boolean = false) {
+        locator("#navigation-overview").clickCompose()
+        waitForCondition { url().endsWith("#/overview") }
+        val toggleId = if (countries) "overview-countries" else "overview-sets"
+        val contentId = if (countries) "explore-section-countries" else "explore-omni-search"
+        val content = locator("#$contentId")
+        locator("#main-scroll-list").waitFor()
+        val geometry = locator(listOf(
+            "main-scroll-list", toggleId, contentId, "explore-hub", "explore-map-screen",
+            "first-atlas-skip", "explore-ledger-screen", "explore-ledger-loading", "navigation-overview",
+        ).joinToString(", ") { "#$it" })
+        data class Rect(val x: Double, val y: Double, val width: Double, val height: Double)
+        data class Node(val id: String, val rect: Rect?, val enabled: Boolean)
+        data class Snapshot(val nodes: List<Node>, val width: Double, val height: Double, val route: String)
+        fun sample(deadline: Long): Snapshot? {
+            val remainingMillis = (deadline - System.nanoTime()) / 1_000_000L
+            if (remainingMillis <= 0L) return null
+            // The accessibility mirror can be slow to resolve individual handles.
+            // One shadow-aware locator query samples all live witnesses atomically,
+            // without repeatedly timing out while resolving a list we can already see.
+            val result = geometry.evaluateAll(
+                """
+                async (nodes, waitMillis) => {
+                    const framed = await new Promise(resolve => {
+                        let done = false;
+                        let first = 0, second = 0;
+                        function finish(ok) {
+                            if (done) return;
+                            done = true;
+                            clearTimeout(timer);
+                            cancelAnimationFrame(first);
+                            cancelAnimationFrame(second);
+                            resolve(ok);
+                        }
+                        const timer = setTimeout(() => finish(false), waitMillis);
+                        first = requestAnimationFrame(() => { second = requestAnimationFrame(() => finish(true)); });
+                    });
+                    if (!framed) return null;
+                    function enabled(node) {
+                        for (let parent = node; parent; parent = parent.parentElement || parent.getRootNode()?.host) {
+                            if (parent.matches(':disabled,[aria-disabled="true"]')) return false;
+                        }
+                        return true;
+                    }
+                    return {
+                        width: innerWidth, height: innerHeight, route: location.hash,
+                        rows: nodes.filter(node => node.isConnected).map(node => {
+                            const r = node.getBoundingClientRect();
+                            const style = getComputedStyle(node);
+                            const visible = node.getClientRects().length > 0 &&
+                                style.visibility !== 'hidden' && style.visibility !== 'collapse' &&
+                                style.display !== 'none' && r.width > 0 && r.height > 0 &&
+                                [r.x, r.y, r.width, r.height].every(Number.isFinite);
+                            return {
+                                id: node.id, rect: visible ? [r.x, r.y, r.width, r.height] : null,
+                                enabled: enabled(node),
+                            };
+                        }),
+                    };
+                }
+                """.trimIndent(),
+                minOf(1_000L, remainingMillis).toDouble(),
+            ) as? Map<*, *> ?: return null
+            val rows = result["rows"] as List<*>
+            val nodes = rows.map { row ->
+                val data = row as Map<*, *>
+                val values = (data["rect"] as? List<*>)?.map { (it as Number).toDouble() }
+                Node(data["id"] as String, values?.let { Rect(it[0], it[1], it[2], it[3]) }, data["enabled"] == true)
+            }
+            return Snapshot(nodes, (result["width"] as Number).toDouble(), (result["height"] as Number).toDouble(), result["route"] as String)
+        }
+        fun List<Node>.count(id: String) = count { it.id == id }
+        fun List<Node>.bounds(id: String) = singleOrNull { it.id == id }?.rect
+        fun List<Node>.contentMounted() = count("explore-map-screen") == 0 &&
+            count("explore-hub") == 1 && count(contentId) == 1
+        fun Rect.placedWithin(viewport: Rect): Boolean =
+            // A lazy precomposed but unplaced node can export bounds at the list
+            // origin. Do not treat it as an action target OR a direction witness.
+            kotlin.math.abs(x - viewport.x) >= 1.0 || kotlin.math.abs(y - viewport.y) >= 1.0
+        fun clippedViewport(viewport: Rect, snapshot: Snapshot): Rect {
+            val nav = snapshot.nodes.bounds("navigation-overview")
+            val phoneDockTop = nav?.y?.takeIf { it >= snapshot.height / 2.0 } ?: snapshot.height
+            val left = maxOf(0.0, viewport.x - 1.0)
+            val top = maxOf(0.0, viewport.y + 8.0)
+            val right = minOf(snapshot.width, viewport.x + viewport.width + 1.0)
+            val bottom = minOf(snapshot.height, phoneDockTop, viewport.y + viewport.height) - 8.0
+            return Rect(left, top, right - left, bottom - top)
+        }
+        fun Rect.inside(clip: Rect): Boolean = x >= clip.x && x + width <= clip.x + clip.width &&
+            y >= clip.y && y + height <= clip.y + clip.height
+        fun unchanged(before: Rect?, after: Rect) =
+            before != null && kotlin.math.abs(before.x - after.x) < 1.0 &&
+                kotlin.math.abs(before.y - after.y) < 1.0 && kotlin.math.abs(before.width - after.width) < 1.0 &&
+                kotlin.math.abs(before.height - after.height) < 1.0
+
+        fun reveal(opened: Boolean): Snapshot {
+            val deadline = System.nanoTime() + Duration.ofSeconds(30).toNanos()
+            var stableTarget: Rect? = null
+            var stableViewport: Rect? = null
+            var stableClip: Rect? = null
+            var stableFrames = 0
+            var stableSinceNs = 0L
+            var nextWheelNs = 0L
+            var lastSample = ""
+            while (System.nanoTime() < deadline) {
+                val snapshot = sample(deadline)
+                if (snapshot == null) {
+                    stableTarget = null
+                    stableViewport = null
+                    stableClip = null
+                    stableFrames = 0
+                    continue
+                }
+                if (System.nanoTime() >= deadline) break
+                check(snapshot.route == "#/overview") { "Overview disclosure left its route" }
+                val nodes = snapshot.nodes
+                if (!opened && nodes.contentMounted()) return snapshot
+                if (!opened && nodes.count("first-atlas-skip") == 1) {
+                    dismissFirstAtlasForEmptyAccount()
+                    continue
+                }
+                val viewport = nodes.bounds("main-scroll-list")
+                val target = viewport?.let { list ->
+                    nodes.bounds(if (opened) contentId else toggleId)?.takeIf {
+                        it.placedWithin(list) && (!opened || nodes.contentMounted())
+                    }
+                }
+                val clip = viewport?.let { clippedViewport(it, snapshot) }
+                lastSample = "list=$viewport target=$target clip=$clip"
+                if (viewport != null && target != null && clip != null && target.inside(clip)) {
+                    if (!opened && nodes.singleOrNull { it.id == toggleId }?.enabled != true) {
+                        stableTarget = null
+                        stableViewport = null
+                        stableClip = null
+                        stableFrames = 0
+                        continue
+                    }
+                    if (unchanged(stableTarget, target) && unchanged(stableViewport, viewport) && unchanged(stableClip, clip)) {
+                        stableFrames++
+                    } else {
+                        stableTarget = target
+                        stableViewport = viewport
+                        stableClip = clip
+                        stableFrames = 0
+                        stableSinceNs = System.nanoTime()
+                    }
+                    if (stableFrames >= 3 && System.nanoTime() - stableSinceNs >= 350_000_000L &&
+                        System.nanoTime() < deadline
+                    ) {
+                        // Admission, route, geometry and enabled state came from the
+                        // same fresh frame. No intervening locator RPC before clicking.
+                        if (!opened) mouse().click(target.x + target.width / 2.0, target.y + target.height / 2.0)
+                        return snapshot
+                    }
+                    continue
+                }
+                stableTarget = null
+                stableViewport = null
+                stableClip = null
+                stableFrames = 0
+                // Never accumulate wheel motions around a stale geometry sample.
+                // Reacquire on real animation frames, allowing a bounded interval
+                // for a previous wheel to move the actual canvas first.
+                if (viewport == null || System.nanoTime() < nextWheelNs) continue
+                val step = viewport.height / 4.0
+                check(step > 0) { "Overview list is not measurable" }
+                val trigger = nodes.bounds(toggleId)?.takeIf { it.placedWithin(viewport) }
+                val ledger = sequenceOf("explore-ledger-screen", "explore-ledger-loading")
+                    .mapNotNull { nodes.bounds(it) }
+                    .firstOrNull { it.placedWithin(viewport) }
+                val ledgerInView = ledger != null && ledger.y < viewport.y + viewport.height &&
+                    ledger.y + ledger.height > viewport.y
+                val delta = if (target != null) {
+                    (target.y + target.height / 2.0 - (viewport.y + viewport.height / 2.0)).coerceIn(-step, step)
+                } else if (trigger != null) {
+                    val offset = trigger.y - (viewport.y + viewport.height / 3.0)
+                    if (kotlin.math.abs(offset) >= 24.0) offset.coerceIn(-step, step) else step / 2.0
+                } else if (ledgerInView) -step else step
+                if (System.nanoTime() >= deadline) break
+                mouse().move(viewport.x + 12.0, viewport.y + viewport.height / 2.0)
+                if (System.nanoTime() >= deadline) break
+                mouse().wheel(0.0, delta)
+                nextWheelNs = System.nanoTime() + 700_000_000L
+            }
+            error("Overview disclosure ${if (opened) "content did not settle visibly" else "button did not mount"}: $lastSample")
+        }
+        reveal(opened = false)
+        // Exactly one physical disclosure click; never toggle again or DOM-click.
+        val opened = reveal(opened = true)
+        assertTrue(url().endsWith("#/overview") && opened.nodes.contentMounted() && content.isVisible,
+            "The requested Overview disclosure content must be visible after one real click on the Overview route")
     }
 
     /**
@@ -1086,6 +1281,12 @@ abstract class WebE2ESupport {
         return if (remaining > 0.0) minOf(capMillis, remaining).coerceAtLeast(1.0) else null
     }
 
+    private fun Locator.paintBounds(deadline: Long): com.microsoft.playwright.options.BoundingBox? {
+        val timeout = remainingPaintRpcMillis(deadline, 500.0) ?: return null
+        return try { boundingBox(Locator.BoundingBoxOptions().setTimeout(timeout)) }
+        catch (_: com.microsoft.playwright.TimeoutError) { null }
+    }
+
     protected data class PaintBounds(val x: Double, val y: Double, val width: Double, val height: Double)
 
     // One browser snapshot avoids four independent element-handle lookups per frame.
@@ -1209,6 +1410,23 @@ abstract class WebE2ESupport {
         return checkNotNull(result)
     }
 
+    /** One physical gutter scroll must change both painted pixels and this target's position. */
+    protected fun Locator.advancePaintedList(delta: Double) {
+        val list = page().locator("#main-scroll-list")
+        val deadline = System.nanoTime() + Duration.ofSeconds(15).toNanos()
+        val pane = checkNotNull(list.paintBounds(deadline))
+        val before = checkNotNull(paintBounds(deadline))
+        val frame = checkNotNull(page().paintFrame(deadline))
+        page().mouse().move(pane.x + 12.0, pane.y + pane.height / 2.0)
+        val towardCenter = if (before.y + before.height / 2.0 >= pane.y + pane.height / 2.0) delta else -delta
+        page().mouse().wheel(0.0, towardCenter)
+        page().waitForCondition({
+            val moved = paintBounds(deadline)
+            if (moved == null || kotlin.math.abs(moved.y - before.y) < 1.0) return@waitForCondition false
+            val painted = page().paintFrame(deadline) ?: return@waitForCondition false
+            System.nanoTime() < deadline && !frame.contentEquals(painted)
+        }, Page.WaitForConditionOptions().setTimeout(checkNotNull(remainingPaintRpcMillis(deadline, 15_000.0))))
+    }
 
     protected fun captureEvidence(view: String, stable: Boolean = false) {
         if (!evidenceRequested(view)) return
