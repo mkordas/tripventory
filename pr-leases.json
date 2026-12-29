@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:1195": {
+      "owner": "dot-b1103-aircraft-interaction",
+      "expectedHead": "a4e8d593dcc5cc252ce37637d446111aa59d3c86",
+      "baseHead": "2605dfc8e4a9258c1c945687ebc5bb17f29d2435",
+      "leaseUntil": "2026-12-29T10:08:03.397Z"
+    }
+  }
 }
