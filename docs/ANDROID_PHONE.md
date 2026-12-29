@@ -19,7 +19,7 @@ A public release tracker cannot see them. Download links are temporary.
 Keep the latest successful draft when cleaning up older ones.
 
 The workflow coalesces queued builds and picks the latest successful main
-push by CI creation order. Manual dispatch retries the same selection.
+push by CI creation order and checks it is still an ancestor of main. A green revision from before the personal phone build was introduced is not signed. The unsigned and signed APKs must both declare the personal package and the exact selected CI run number, and must not be debuggable. Manual dispatch retries the same selection.
 If asset upload fails after draft creation, delete only the incomplete draft
 before retrying. Set PHONE_APK_ENABLED to false to pause builds.
 

@@ -39,6 +39,7 @@ jobs:
           number=$(jq -er .run_number <<< "$run")
           [[ "$sha" =~ ^[0-9a-f]{40}$ && "$number" =~ ^[1-9][0-9]*$ ]]
           jq -e --arg repo "$GITHUB_REPOSITORY" '.head_repository.full_name==$repo and .head_branch=="main" and .event=="push" and .conclusion=="success"' <<< "$run" >/dev/null
+          gh api "repos/$GITHUB_REPOSITORY/compare/$sha...main" --jq .status | grep -Ex 'ahead|identical' >/dev/null
           previous=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[].tag_name' |
             sed -n 's/^phone-\([0-9]*\)$/\1/p' | sort -n | tail -1)
           if (( number > ${previous:-0} )); then
@@ -50,14 +51,25 @@ jobs:
         with:
           ref: ${{ steps.green.outputs.sha }}
           persist-credentials: false
-      - if: steps.green.outputs.sha
+      - id: contract
+        if: steps.green.outputs.sha
+        run: |
+          set -euo pipefail
+          # A previous green main may predate the dedicated phone package.
+          if [[ -f scripts/check-phone-apk.py ]]; then
+            python3 -m unittest discover -s scripts/tests -p test_check_phone_apk.py
+            echo "usable=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Latest green main predates personal phone packaging; waiting for a newer green revision."
+          fi
+      - if: steps.contract.outputs.usable == 'true'
         uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '21'
-      - if: steps.green.outputs.sha
+      - if: steps.contract.outputs.usable == 'true'
         uses: android-actions/setup-android@v4
-      - if: steps.green.outputs.sha
+      - if: steps.contract.outputs.usable == 'true'
         env:
           GOOGLE_WEB_CLIENT_ID: ${{ vars.TEST_GOOGLE_CLIENT }}
           NUMBER: ${{ steps.green.outputs.number }}
@@ -66,11 +78,14 @@ jobs:
           curl -fsS --max-time 60 "$TRIPVENTORY_WEB_BASE_URL/actuator/health" | jq -e '.status == "UP"'
           sdkmanager --channel=3 "platforms;android-37.2" "build-tools;37.0.0"
           ./gradlew --no-daemon :androidApp:assembleRelease -PphoneBuild="$NUMBER"
-          test -s androidApp/build/outputs/apk/release/androidApp-release-unsigned.apk
-      - if: steps.green.outputs.sha
+          apk=androidApp/build/outputs/apk/release/androidApp-release-unsigned.apk
+          test -s "$apk"
+          "$ANDROID_HOME/build-tools/37.0.0/aapt2" dump badging "$apk" | python3 scripts/check-phone-apk.py "$NUMBER"
+      - if: steps.contract.outputs.usable == 'true'
         env:
           STORE: ${{ secrets.PHONE_KEYSTORE_B64 }}
           PASSWORD: ${{ secrets.PHONE_PASSWORD }}
+          NUMBER: ${{ steps.green.outputs.number }}
         run: |
           set -euo pipefail
           umask 077
@@ -81,12 +96,15 @@ jobs:
           "$signer" sign --ks "$key" --ks-key-alias phone --ks-pass env:PASSWORD --key-pass env:PASSWORD \
             --out Tripventory.apk androidApp/build/outputs/apk/release/androidApp-release-unsigned.apk
           "$signer" verify --print-certs Tripventory.apk
+          "$ANDROID_HOME/build-tools/37.0.0/aapt2" dump badging Tripventory.apk | python3 scripts/check-phone-apk.py "$NUMBER"
           sha256sum Tripventory.apk > SHA256SUMS
-      - if: steps.green.outputs.sha
+      - if: steps.contract.outputs.usable == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           NUMBER: ${{ steps.green.outputs.number }}
           SHA: ${{ steps.green.outputs.sha }}
         run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/compare/$SHA...main" --jq .status | grep -Ex 'ahead|identical' >/dev/null
           gh release create "phone-$NUMBER" Tripventory.apk SHA256SUMS --draft --target "$SHA" \
             --title "Tripventory Android $NUMBER" --notes "Tripventory CI #$NUMBER · $SHA · test backend"
