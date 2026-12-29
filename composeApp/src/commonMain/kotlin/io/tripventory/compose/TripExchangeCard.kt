@@ -714,20 +714,30 @@ internal fun TripExchangeCard(api: StoryApi, state: TripExchangeState, onSaved: 
                     if (missingArrivalDates > 0) Text(strings.text("exchange.arrival_required",missingArrivalDates),
                         color = colors.error, modifier = Modifier.testTag("exchange-arrival-required"))
                     if (projection.isFailure) Text(strings.text("exchange.order_selection_too_complex"), color = colors.error)
-                    Button(enabled = !busy && projection.isSuccess && selected.isNotEmpty() && unresolved == 0 && (flights == 0 || passenger),
-                        modifier = Modifier.fillMaxWidth().testTag("exchange-confirm"),onClick = {
-                            runAction {
-                                val (independent,grouped) = selected.partition { it.clientKey.startsWith("standalone-") }
-                                val result = api.commit(StoryCommitRequestDto(review.operationId,journeys = grouped,
-                                    standaloneVisits = independent.flatMap { it.visits },
-                                    standaloneFlights = independent.flatMap { it.flights },
-                                    passengerNameMatches = passenger.takeIf { flights > 0 }))
-                                preview = null
-                                message = if (result.replayed) "replayed" else "saved"
-                                onSaved()
-                            }
-                        }) { Text(strings.text("exchange.confirm")) }
-                    TextButton(onClick = { preview = null; message = null },enabled = !busy) { Text(strings.text(UiText.COMMON_CANCEL)) }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        TextButton(
+                            onClick = { preview = null; message = null },
+                            enabled = !busy,
+                            modifier = Modifier.testTag("exchange-cancel"),
+                        ) { Text(strings.text(UiText.COMMON_CANCEL)) }
+                        Button(enabled = !busy && projection.isSuccess && selected.isNotEmpty() && unresolved == 0 && (flights == 0 || passenger),
+                            modifier = Modifier.weight(1f).testTag("exchange-confirm"),onClick = {
+                                runAction {
+                                    val (independent,grouped) = selected.partition { it.clientKey.startsWith("standalone-") }
+                                    val result = api.commit(StoryCommitRequestDto(review.operationId,journeys = grouped,
+                                        standaloneVisits = independent.flatMap { it.visits },
+                                        standaloneFlights = independent.flatMap { it.flights },
+                                        passengerNameMatches = passenger.takeIf { flights > 0 }))
+                                    preview = null
+                                    message = if (result.replayed) "replayed" else "saved"
+                                    onSaved()
+                                }
+                            }) { Text(strings.text("exchange.confirm")) }
+                    }
                 }
                 if (busy) LinearProgressIndicator(Modifier.fillMaxWidth())
                 message?.let { Text(strings.text("exchange.$it"),color = if (error) colors.error else colors.primary) }
