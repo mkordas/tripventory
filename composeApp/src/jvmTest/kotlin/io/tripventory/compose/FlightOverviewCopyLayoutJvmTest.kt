@@ -157,10 +157,14 @@ class FlightOverviewCopyLayoutJvmTest {
                 strings.text(UiTextAviation.CROWN_CATALOGUE_PARTIAL, 1, 14),
                 strings.text(UiTextAviation.CROWN_KNOWN_PROGRESS, 1, 14),
                 strings.text(UiTextWorld.OVERVIEW_AIRPORT_HISTORY_INCOMPLETE),
+                strings.text(UiTextWorld.OVERVIEW_AIRPORT_CROWN_JEWELS),
+                "SAB",
             )) {
                 val node = nodes.single { it.config.getOrNull(SemanticsProperties.Text)?.any { text -> text.text == label } == true }
                 assertFullyReadable(node, label)
             }
+            assertTrue(nodes.none { it.config.getOrNull(SemanticsProperties.Text)?.any { text -> text.text == "1" } == true },
+                "The partial Crown card should not duplicate the known progress as a bare count")
         }
     }
 

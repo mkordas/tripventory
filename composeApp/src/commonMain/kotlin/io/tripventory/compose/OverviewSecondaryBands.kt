@@ -240,7 +240,7 @@ private fun AirportHighlight(set: AirportSetProgress, modifier: Modifier, onClic
                 modifier = Modifier.fillMaxWidth(),
                 style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = if (stacked) Int.MAX_VALUE else 2, overflow = TextOverflow.Ellipsis)
-            if (set.crownCoverage != null) {
+            if (set.crownCoverage != null && !stacked) {
                 Text(airportSetProgressText(set, LocalUiStrings.current), style = MaterialTheme.typography.labelMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
@@ -250,8 +250,15 @@ private fun AirportHighlight(set: AirportSetProgress, modifier: Modifier, onClic
         Column(card, verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Icon(set.set.highlightIcon(), null, tint = accent, modifier = Modifier.size(24.dp))
-                Text(set.done.toString(), modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold, color = accent)
+                // The Crown edition already has an honest count with its fixed
+                // denominator. At large text replace the duplicate bare number
+                // with that complete label instead of adding a clipped footer.
+                Text(
+                    if (set.crownCoverage != null) airportSetProgressText(set, LocalUiStrings.current) else set.done.toString(),
+                    modifier = Modifier.weight(1f),
+                    style = if (set.crownCoverage != null) MaterialTheme.typography.labelMedium else MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold, color = accent,
+                )
                 Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = accent)
             }
             labels(Modifier.fillMaxWidth())
