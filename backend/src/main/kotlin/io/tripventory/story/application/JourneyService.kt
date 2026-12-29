@@ -262,7 +262,7 @@ class JourneyService(
             """SELECT journey_id, id, travel_mode, direction, origin_geo_entity_id, origin_raw_label, origin_inferred,
                       origin_source, origin_reason, destination_geo_entity_id, destination_raw_label,
                       destination_inferred, destination_source, after_member_group, before_member_group,
-                      order_rank, notes, time_meta
+                      order_rank, notes, time_meta, leg_dates
                  FROM travel_journey_leg WHERE user_id = ? AND journey_id = ANY(?::uuid[])
                 ORDER BY journey_id, order_rank NULLS LAST, created_at, id""".trimIndent(),
             { rs, _ ->
@@ -284,6 +284,9 @@ class JourneyService(
                     orderRank = rs.getObject("order_rank")?.let { (it as Number).toInt() },
                     notes = rs.getString("notes"),
                     time = rs.getString("time_meta")?.let { objectMapper.readValue(it, StoryTimeDto::class.java) }
+                        ?: rs.getString("leg_dates")?.let {
+                            objectMapper.readValue(it, io.tripventory.shared.api.StoryLegDatesDto::class.java).toCanonicalTime()
+                        }
                 )
             }, userId, journeyIds.toTypedArray()
         )
@@ -355,7 +358,7 @@ class JourneyService(
             VisitDateSemantics.valueOf(time.semantics.uppercase())
         }
         request.time?.let(::validateTime)
-        request.legs?.forEach { leg -> leg.time?.let(::validateTime) }
+        request.legs?.forEach { leg -> leg.canonicalTime() }
 
         // Remove requested members first (soft-deleting only created_by_journey activities).
         if (request.removeMemberIds.isNotEmpty()) {
@@ -476,7 +479,7 @@ class JourneyService(
                     leg.afterMemberGroup?.take(80),
                     leg.beforeMemberGroup?.take(80),
                     leg.orderRank,
-                    leg.notes?.take(1000), leg.time?.let { objectMapper.writeValueAsString(it) }
+                    leg.notes?.take(1000), leg.canonicalTime()?.let { objectMapper.writeValueAsString(it) }
                 )
                 legId.toString()
             }

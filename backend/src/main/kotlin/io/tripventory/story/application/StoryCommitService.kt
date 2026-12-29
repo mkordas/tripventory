@@ -271,13 +271,7 @@ class StoryCommitService(
             val precision = VisitDatePrecision.valueOf(journey.time.precision.uppercase()).name
             VisitDateRange.normalize(VisitDatePrecision.valueOf(precision),
                 journey.time.startsOn?.let(LocalDate::parse), journey.time.endsOn?.let(LocalDate::parse))
-            journey.legs.forEach { leg ->
-                leg.time?.let { time ->
-                    VisitDateRange.normalize(VisitDatePrecision.valueOf(time.precision.uppercase()),
-                        time.startsOn?.let(LocalDate::parse),time.endsOn?.let(LocalDate::parse))
-                    VisitDateSemantics.valueOf(time.semantics.uppercase())
-                }
-            }
+            journey.legs.forEach { leg -> leg.canonicalTime() }
             val startsOn = if (precision == "UNKNOWN") null else journey.time.startsOn?.let(LocalDate::parse)
             val endsOn = if (precision == "UNKNOWN") null else journey.time.endsOn?.let(LocalDate::parse)
             val orderMode = journey.orderMode.uppercase().takeIf { it in setOf("ORDERED", "PARTIAL", "UNORDERED") } ?: "UNORDERED"
@@ -399,7 +393,7 @@ class StoryCommitService(
                     legOriginSource,
                     if (clearLegOrigin) null else leg.originReason?.take(240),
                     leg.destinationGeoEntityId?.let(UUID::fromString), leg.destinationLabel?.take(200), leg.destinationInferred, legDestSource,
-                    leg.afterMemberGroup?.take(80), leg.beforeMemberGroup?.take(80), leg.orderRank, leg.notes?.take(1000), leg.time?.let { objectMapper.writeValueAsString(it) }
+                    leg.afterMemberGroup?.take(80), leg.beforeMemberGroup?.take(80), leg.orderRank, leg.notes?.take(1000), leg.canonicalTime()?.let { objectMapper.writeValueAsString(it) }
                 )
                 keyToNodeId[leg.clientKey] = legId
             }

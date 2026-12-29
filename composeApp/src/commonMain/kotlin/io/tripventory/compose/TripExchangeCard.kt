@@ -445,6 +445,9 @@ internal class TripExchangeState {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun TripExchangeCard(api: StoryApi, state: TripExchangeState, onSaved: () -> Unit) = with(state) {
+    // The private browser demo permits editing displayed history, not file imports or exports.
+    // Operator-only imports remain governed by the server's separate qualification gate.
+    if (LocalDemoPrivateActionsBlocked.current) return@with
     val strings = LocalUiStrings.current
     val colors = MaterialTheme.colorScheme
     val type = MaterialTheme.typography

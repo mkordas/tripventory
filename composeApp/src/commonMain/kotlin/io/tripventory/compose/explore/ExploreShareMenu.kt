@@ -134,6 +134,7 @@ internal fun ExploreShareButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    if (io.tripventory.compose.LocalDemoPrivateActionsBlocked.current) return
     val strings = LocalUiStrings.current
     val focusManager = LocalFocusManager.current
     FilterChip(
@@ -182,6 +183,7 @@ internal fun ExploreShareDialog(
     defaultTab: ExploreShareTab = ExploreShareTab.AREA,
     onDismiss: () -> Unit,
 ) {
+    if (io.tripventory.compose.LocalDemoPrivateActionsBlocked.current) return
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
     @Suppress("DEPRECATION")

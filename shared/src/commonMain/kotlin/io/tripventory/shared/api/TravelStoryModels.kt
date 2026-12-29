@@ -100,7 +100,17 @@ data class StoryLegDraftDto(
     val orderRank: Int? = null,
     val notes: String? = null,
     val originEditableGuess: Boolean = false,
-    val time: StoryTimeDto? = null
+    val time: StoryTimeDto? = null,
+    /** Transitional input from the earlier private-demo format. The backend persists canonical time only. */
+    val dates: StoryLegDatesDto? = null,
+)
+
+@Serializable
+data class StoryLegDatesDto(
+    val startsOn: String,
+    val endsOn: String? = null,
+    val semantics: String = "POINT",
+    val approximate: Boolean = false,
 )
 
 /** Exact recorded moment from a portable travel file, never inferred from another clock. */

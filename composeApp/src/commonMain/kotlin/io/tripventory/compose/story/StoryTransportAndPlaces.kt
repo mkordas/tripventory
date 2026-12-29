@@ -41,7 +41,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.tripventory.compose.LocalUiStrings
-import io.tripventory.compose.TripFlagRow
 import io.tripventory.compose.TravelModeBadge
 import io.tripventory.compose.TripFlagRow
 import io.tripventory.compose.TripventoryIcons

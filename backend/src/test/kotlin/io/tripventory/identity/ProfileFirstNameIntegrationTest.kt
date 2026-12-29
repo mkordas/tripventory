@@ -6,6 +6,8 @@ import io.tripventory.testing.SharedPostgisContainer
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.Assertions.assertThrows
+import org.springframework.dao.DataIntegrityViolationException
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
@@ -99,6 +101,33 @@ class ProfileFirstNameIntegrationTest {
         assertEquals(200, put("""{"firstName":null}""").statusCode())
         assertNull(profiles.get(localUserId).firstName)
         assertEquals("Other", profiles.get(otherUserId).firstName)
+    }
+
+    @Test
+    fun `local reset cannot register a standard fixture as demo or erase a different demo account`() {
+        assertThrows(DataIntegrityViolationException::class.java) {
+            jdbc.update("INSERT INTO private_demo_account(user_id,enabled) VALUES (?,true)", localUserId)
+        }
+        val demoId = UUID.randomUUID()
+        jdbc.update("INSERT INTO app_user(id, account_kind) VALUES (?, 'DEMO')", demoId)
+        try {
+            jdbc.update("INSERT INTO private_demo_account(user_id,enabled) VALUES (?,true)", demoId)
+            jdbc.update(
+                """INSERT INTO private_demo_session(digest,user_id,browser_binding,generation,expires_at)
+                   VALUES (?, ?, ?, ?, now() + interval '1 minute')""",
+                ByteArray(32), demoId, UUID.randomUUID(), ByteArray(32),
+            )
+            repeat(2) {
+                val req = HttpRequest.newBuilder(uri("/__test/reset")).POST(HttpRequest.BodyPublishers.noBody()).build()
+                assertEquals(204, http.send(req, HttpResponse.BodyHandlers.discarding()).statusCode())
+                for (table in listOf("private_demo_account", "private_demo_session")) {
+                    assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM $table WHERE user_id = ?", Int::class.java, localUserId))
+                    assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM $table WHERE user_id = ?", Int::class.java, demoId))
+                }
+            }
+        } finally {
+            jdbc.update("DELETE FROM app_user WHERE id = ?", demoId)
+        }
     }
 
     companion object {
