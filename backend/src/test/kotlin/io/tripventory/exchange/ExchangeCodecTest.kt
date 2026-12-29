@@ -16,17 +16,17 @@ class ExchangeCodecTest {
         ]}""").single()
         val leg = trip.legs.single()
         val pair = trip.copy(legs = listOf(leg, leg.copy(clientKey = "second")))
-        val limit = List(1_000) { pair }
+        val limit = List(1_000) { i -> pair.copy(clientKey = "journey-$i", legs = pair.legs.map { it.copy(clientKey = "$i-" + it.clientKey) }) }
         for (format in listOf("tvx", "zip")) {
             assertEquals(2_000, roundTrip(format, limit).sumOf { it.legs.size })
-            assertFailsWith<IllegalArgumentException> { writeExchange(format, List(1_001) { trip }) }
+            assertFailsWith<IllegalArgumentException> { writeExchange(format, List(1_001) { trip.copy(clientKey = "journey-$it") }) }
             assertFailsWith<IllegalArgumentException> {
                 writeExchange(format, limit.dropLast(1) + pair.copy(legs = pair.legs + leg.copy(clientKey = "third")))
             }
         }
         // Highly compressible UTF-8 data must also fit the expanded archive budget.
         assertFailsWith<IllegalArgumentException> {
-            writeExchange("zip", List(1_000) { trip.copy(title = "ą".repeat(4_200)) })
+            writeExchange("zip", List(1_000) { trip.copy(clientKey = "journey-$it", title = "ą".repeat(4_200)) })
         }
     }
 
