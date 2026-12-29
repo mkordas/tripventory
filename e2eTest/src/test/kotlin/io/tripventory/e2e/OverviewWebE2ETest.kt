@@ -91,10 +91,25 @@ class OverviewWebE2ETest : WebE2ESupport() {
         }
     }
 
+    private fun openRealEmptyRankingOverview() {
+        val summary = page.waitForResponse({ response ->
+            response.request().method() == "GET" &&
+                java.net.URI(response.url()).path == "/api/v1/dashboard/summary"
+        }) { page.navigate("$webBaseUrl/#/overview") }
+        assertTrue(summary.ok(), "Ranking requires the real reset account")
+        val body = com.google.gson.JsonParser.parseString(summary.text()).asJsonObject
+        for (field in listOf("totalFlights", "visitedPlaces", "visitedCountries", "totalRoadTrips", "activeRecordings")) {
+            assertEquals(0, body.get(field).asInt, "Ranking fixture must start with zero $field")
+        }
+        // A fresh browser with the verified empty summary must mount its chooser.
+        // Ordinary stats and even the retry button can appear before hydration
+        // completes. Use the actual Compose shadow-root skip, never that placeholder.
+        dismissFirstAtlasForEmptyAccount()
+    }
+
     private fun openRankedAirports(): Locator {
         installRankingFixture()
-        page.navigate("$webBaseUrl/#/overview")
-        dismissFirstAtlasForEmptyAccount()
+        openRealEmptyRankingOverview()
         val list = page.locator("#main-scroll-list")
         val toggle = page.locator("#unvisited-toggle")
         // Scroll the gutter until the lazy list composes the last section.
