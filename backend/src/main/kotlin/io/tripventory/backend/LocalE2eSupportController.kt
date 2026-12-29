@@ -30,6 +30,7 @@ class LocalE2eSupportController(
     fun resetCurrentUserTravelData() {
         val userId = currentUser.requireUserId()
         storyStub.reset(userId)
+        jdbc.update("DELETE FROM private_demo_account WHERE user_id = ?", userId)
         jdbc.update("DELETE FROM travel_journey_order_edge WHERE user_id = ?", userId)
         jdbc.update("DELETE FROM travel_journey_leg WHERE user_id = ?", userId)
         jdbc.update("DELETE FROM travel_journey_member WHERE user_id = ?", userId)

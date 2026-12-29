@@ -159,14 +159,18 @@ class LogbookWebE2ETest : WebE2ESupport() {
         page.evaluate("window.dispatchEvent(new Event('offline'))")
         try {
             assertThat(page.locator("#offline-mode")).isVisible()
-            save.clickComposeInMainList()
+            save.clickComposeInMainList(minimumStableMillis = 350L)
+            assertThat(page.locator("#memory-panel")).containsText("Unable to sync.")
             assertThat(page.locator("#memory-note")).isVisible()
             assertThat(save).isEnabled()
             assertEquals(0, attempts.size)
         } finally {
             page.evaluate("window.dispatchEvent(new Event('online'))")
         }
-        save.clickComposeInMainList()
+        // Both the inline failure and removal of the offline banner move Save.
+        // Wait for the new layout before the single real click that sends the PUT.
+        assertThat(page.locator("#offline-mode")).hasCount(0)
+        save.clickComposeInMainList(minimumStableMillis = 350L)
         val retry = page.locator("#memory-refresh")
         assertThat(retry).hasText("Try again")
         assertThat(page.locator("#memory-note")).hasCount(0)
@@ -178,7 +182,7 @@ class LogbookWebE2ETest : WebE2ESupport() {
         assertThat(save).isEnabled()
         assertEquals(1, attempts.size)
         // Do not refill the editor: its retained draft must produce the exact same request.
-        save.clickComposeInMainList()
+        save.clickComposeInMainList(minimumStableMillis = 350L)
         assertThat(retry).hasText("Try again")
         assertEquals(2, attempts.size)
         assertEquals(attempts[0], attempts[1])

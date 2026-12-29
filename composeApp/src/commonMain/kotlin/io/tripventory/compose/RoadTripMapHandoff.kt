@@ -35,6 +35,7 @@ import io.tripventory.shared.api.RoadTripCityStopDto
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun RoadTripMapHandoff(stops: List<RoadTripCityStopDto>, strings: UiStrings) {
+    if (io.tripventory.compose.LocalDemoPrivateActionsBlocked.current) return
     val ordered = remember(stops) { stops.sortedBy { it.ordinal } }
     val route = remember(ordered) {
         if (ordered.distinctBy { it.ordinal }.size != ordered.size) null
