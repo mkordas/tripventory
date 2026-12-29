@@ -55,6 +55,18 @@ class AirportController(
     ): List<AirportDirectoryItemResponse> = airports.search(query, limit, acceptLanguage ?: "en")
         .map(intelligence::directoryItem)
 
+    @GetMapping("/{identifier}/board")
+    fun board(
+        @PathVariable identifier: String,
+        @RequestParam airportId: UUID,
+        @RequestHeader(name = "Accept-Language", required = false) acceptLanguage: String?
+    ): ResponseEntity<AirportFlightBoardResponse> {
+        val board = intelligence.board(identifier, airportId, acceptLanguage ?: "en", includeLiveData = !isDemoAuthentication())
+        val response = ResponseEntity.status(if (board == null) HttpStatus.NO_CONTENT else HttpStatus.OK)
+            .cacheControl(CacheControl.noStore())
+        return if (board == null) response.build() else response.body(board)
+    }
+
     @GetMapping("/{identifier}")
     fun profile(
         @PathVariable identifier: String,
