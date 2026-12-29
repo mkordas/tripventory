@@ -12,6 +12,8 @@ import io.tripventory.shared.api.FlightCandidateDto
 import io.tripventory.shared.api.FlightTimeDto
 import io.tripventory.shared.api.RoadTripCityStopDto
 import io.tripventory.shared.api.RoadTripDto
+import io.tripventory.compose.wrapped.film.travelFilmCraft
+import io.tripventory.shared.domain.wrapped.TravelFilmCraft
 import io.tripventory.shared.domain.wrapped.TravelFilmKind
 import io.tripventory.shared.offline.OfflineCacheStorage
 import io.tripventory.shared.offline.OfflineReadCache
@@ -59,6 +61,14 @@ class TravelFilmLoaderTest {
         // The film tells exactly the flights that the figures of the other Wrapped video count.
         val counts = completedVideoFlightCounts(timed, dateOnly).orEmpty()
         for ((year, count) in counts) assertEquals(count.toInt(), history.films.getValue(year).legs.count { it.kind == TravelFilmKind.FLIGHT })
+    }
+
+    @Test
+    fun theAircraftTypeOfAFlightChoosesItsSilhouette() {
+        val expected = mapOf("DHC6" to TravelFilmCraft.LIGHT_AIRCRAFT, "bn2p" to TravelFilmCraft.LIGHT_AIRCRAFT, "C172" to TravelFilmCraft.LIGHT_AIRCRAFT, "AT76" to TravelFilmCraft.TURBOPROP,
+            "DH8D" to TravelFilmCraft.TURBOPROP, "A20N" to TravelFilmCraft.JET, "CRJ9" to TravelFilmCraft.JET, "B789" to TravelFilmCraft.WIDE_BODY, "A388" to TravelFilmCraft.WIDE_BODY)
+        for ((code, craft) in expected) assertEquals(craft, travelFilmCraft(code), code)
+        for (code in listOf(null, "", "ZZZZ")) assertNull(travelFilmCraft(code), "An unknown type leaves the choice to the distance.")
     }
 
     @Test

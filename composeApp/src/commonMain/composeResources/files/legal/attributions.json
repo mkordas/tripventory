@@ -146,6 +146,18 @@
       ]
     },
     {
+      "id": "geist_font",
+      "name": "Geist typeface",
+      "license": "SIL Open Font License 1.1",
+      "licenseUrl": "https://scripts.sil.org/OFL",
+      "sourceUrl": "https://github.com/vercel/geist-font",
+      "attribution": "Copyright (c) 2023 Vercel, in collaboration with basement.studio",
+      "shownIn": [
+        "Large type of the Travel film",
+        "docs/legal/GEIST_FONT_LICENSE.txt"
+      ]
+    },
+    {
       "id": "country_native_fonts",
       "name": "Noto and Noto CJK country script subsets",
       "license": "SIL Open Font License 1.1",

@@ -19,12 +19,15 @@ import io.tripventory.compose.airlineBrandCode
 import io.tripventory.compose.cancellableRunCatching
 import io.tripventory.compose.routeOperator
 import io.tripventory.compose.map.TerritoryNames
+import io.tripventory.compose.map.WorldMapData
 import io.tripventory.shared.api.AirportSnapshotEntryDto
 import io.tripventory.shared.api.CountryItemDto
 import io.tripventory.shared.api.CountryProgressDto
 import io.tripventory.shared.api.DateOnlyFlightDto
 import io.tripventory.shared.api.FlightActivityDto
 import io.tripventory.shared.api.RoadTripDto
+import io.tripventory.compose.globe.GlobeAircraftShape
+import io.tripventory.shared.domain.wrapped.TravelFilmCraft
 import io.tripventory.shared.domain.wrapped.TravelFilmHistory
 import io.tripventory.shared.domain.wrapped.TravelFilmPlanner
 import io.tripventory.shared.offline.OfflineReadCache
@@ -34,6 +37,7 @@ import kotlinx.serialization.builtins.ListSerializer
 /** Reads only what the app already cached on this device. Nothing is requested, uploaded or stored for the film. */
 internal suspend fun loadTravelFilms(
     readCache: OfflineReadCache, timed: List<FlightActivityDto>?, dateOnly: List<DateOnlyFlightDto>?, airports: List<AirportSnapshotEntryDto>,
+    flightId: String? = null,
 ): TravelFilmHistory {
     val trips = readCache.load(OfflineReadCache.KEY_ROAD_TRIPS, ListSerializer(RoadTripDto.serializer()))
     val listed = readCache.load(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer())?.countries.orEmpty()
@@ -41,10 +45,29 @@ internal suspend fun loadTravelFilms(
     cancellableRunCatching { TerritoryNames.ensureLoaded("en") }
     val known = listed.mapTo(hashSetOf()) { it.name.trim().lowercase() }
     val bundled = TerritoryNames.allFor(io.tripventory.compose.UiLanguages.fromTag("en"))
-        .filterValues { it.trim().lowercase() !in known }.map { (key, name) -> CountryItemDto(key, name, mapKey = key) }
-    return TravelFilmPlanner.plan(timed, dateOnly, trips, airports, listed + bundled,
-        RouteAirspace.load(), { it.flight.routeOperator() }, { airlineBrandCode(it.carrierCode, it.flightNumber.orEmpty()) })
+        .filterValues { it.trim().lowercase() !in known }.map { (key, name) -> CountryItemDto(key, name, mapKey = key, flagEmoji = io.tripventory.compose.globe.isoFlagEmoji(key)) }
+    val units = TravelFilmUnits(cancellableRunCatching { WorldMapData.ensureLoaded() }.getOrDefault(emptyList()))
+    return if (flightId != null) TravelFilmPlanner.flight(flightId, timed, dateOnly, airports, listed + bundled,
+        RouteAirspace.load(), { it.flight.routeOperator() }, { airlineBrandCode(it.carrierCode, it.flightNumber.orEmpty()) }, units::name, { travelFilmCraft(it.flight.aircraftTypeCode) })
+    else TravelFilmPlanner.plan(timed, dateOnly, trips, airports, listed + bundled,
+        RouteAirspace.load(), { it.flight.routeOperator() }, { airlineBrandCode(it.carrierCode, it.flightNumber.orEmpty()) }, units::name, { travelFilmCraft(it.flight.aircraftTypeCode) })
 }
+
+/** The class of an ICAO aircraft type, following the shapes of the flight globe. Null for a type they do not know. */
+internal fun travelFilmCraft(designator: String?): TravelFilmCraft? {
+    if (designator?.trim()?.uppercase()?.matches(COMMUTERS) == true) return TravelFilmCraft.LIGHT_AIRCRAFT
+    return when (GlobeAircraftShape.forIcao(designator)) {
+        GlobeAircraftShape.LIGHT_PROPELLER -> TravelFilmCraft.LIGHT_AIRCRAFT
+        GlobeAircraftShape.TURBOPROP -> TravelFilmCraft.TURBOPROP
+        GlobeAircraftShape.AIRBUS_A320, GlobeAircraftShape.BOEING_737, GlobeAircraftShape.REGIONAL_JET -> TravelFilmCraft.JET
+        GlobeAircraftShape.AIRBUS_A330, GlobeAircraftShape.AIRBUS_A350, GlobeAircraftShape.AIRBUS_A380,
+        GlobeAircraftShape.BOEING_747, GlobeAircraftShape.BOEING_777, GlobeAircraftShape.BOEING_787 -> TravelFilmCraft.WIDE_BODY
+        GlobeAircraftShape.GENERIC_JET -> null
+    }
+}
+
+/** Aircraft for up to about 20 people that fly between islands and small airfields. */
+private val COMMUTERS = Regex("DHC[236]|BN2[PT]|TRIS|C402|C404|C408|P212|P68|L410|B190|BE99|SW4|JS31|D228|E110|C2[01]8")
 
 /** Reads the films again with the flights and airports that the device holds now. */
 internal suspend fun loadTravelFilms(readCache: OfflineReadCache, catalogue: AirportOfflineCatalogue): TravelFilmHistory = loadTravelFilms(
@@ -94,6 +117,7 @@ internal suspend fun loadAuthorizedTravelFilms(
     cache: OfflineReadCache, catalogue: AirportOfflineCatalogue?, stamp: PrivateReadRevocations,
     historyRevision: Long = cache.travelFilmHistoryRevision.value,
     lifetime: TravelFilmViewLifetime? = null,
+    flightId: String? = null,
 ): AuthorizedTravelFilmProjection? {
     fun current() = filmStillAuthorized(cache, stamp, lifetime) && cache.travelFilmHistoryRevision.value == historyRevision
     if (!current()) return null
@@ -102,18 +126,19 @@ internal suspend fun loadAuthorizedTravelFilms(
     if (!current()) return null
     val timed = cache.load(OfflineReadCache.KEY_FLIGHTS, ListSerializer(FlightActivityDto.serializer()))
     val dateOnly = cache.load(OfflineReadCache.KEY_DATE_ONLY_FLIGHTS, ListSerializer(DateOnlyFlightDto.serializer()))
-    val history = loadTravelFilms(cache, timed, dateOnly, airports)
+    val history = loadTravelFilms(cache, timed, dateOnly, airports, flightId)
     currentCoroutineContext().ensureActive()
     val result = AuthorizedTravelFilmProjection(PrivateHistoryProjection(cache, stamp, history), historyRevision, lifetime)
     return result.takeIf { it.visible(cache) != null }
 }
 
-/** Catalogue and saved-history arrival can replan local bytes, including an initially empty film shelf. */
+/** With [flightId], only the film of that flight. Catalogue and saved-history arrival can replan local bytes, including an initially empty film shelf. */
 @Composable
 internal fun rememberTravelFilms(
     readCache: OfflineReadCache, catalogue: AirportOfflineCatalogue?, ownerCurrent: () -> Boolean,
+    flightId: String? = null,
 ): AuthorizedTravelFilmProjection? {
-    val lifetime = remember(readCache, catalogue, ownerCurrent) { TravelFilmViewLifetime(ownerCurrent) }
+    val lifetime = remember(readCache, catalogue, ownerCurrent, flightId) { TravelFilmViewLifetime(ownerCurrent) }
     DisposableEffect(lifetime) { onDispose { lifetime.retire() } }
     val frame = privateHistoryFrame(readCache, travelFilmPrivateKeys)
     val stamp = readCache.privateReadRevocations.value
@@ -127,7 +152,7 @@ internal fun rememberTravelFilms(
             return@LaunchedEffect
         }
         val next = cancellableRunCatching {
-            loadAuthorizedTravelFilms(readCache, catalogue, stamp, historyRevision, lifetime)
+            loadAuthorizedTravelFilms(readCache, catalogue, stamp, historyRevision, lifetime, flightId)
         }.getOrNull()
         currentCoroutineContext().ensureActive()
         if (readCache.travelFilmHistoryRevision.value == historyRevision &&
