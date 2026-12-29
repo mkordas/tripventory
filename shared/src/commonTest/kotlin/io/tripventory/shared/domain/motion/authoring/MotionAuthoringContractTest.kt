@@ -40,6 +40,7 @@ class MotionAuthoringContractTest {
         assertTrue(MotionAuthoringTextPolicy.isAllowedPublicSubject("set:benelux"))
         assertTrue(MotionAuthoringTextPolicy.isAllowedPublicSubject("airport:ZUDC"))
         assertTrue(MotionAuthoringTextPolicy.isAllowedPublicSubject("entity:11111111-1111-1111-1111-111111111111"))
+        assertTrue(MotionAuthoringTextPolicy.isAllowedPublicSubject("route:synthetic-short-01"))
 
         val personalSubjects = listOf(
             "user:123",
@@ -77,6 +78,10 @@ class MotionAuthoringContractTest {
             "set:a:b",
             "entity:1-1-1-1-1",
             "entity:11111111-1111-1111-1111-11111111111g",
+            "route:",
+            "route:a/b",
+            "route:a:b",
+            "route:<script>",
         )
         for (subject in malformed) {
             assertFalse(MotionAuthoringTextPolicy.isAllowedPublicSubject(subject), "Must reject malformed subject: $subject")
