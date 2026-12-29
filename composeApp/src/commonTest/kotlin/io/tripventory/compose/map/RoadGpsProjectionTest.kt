@@ -7,6 +7,22 @@ import kotlin.test.assertTrue
 
 class RoadGpsProjectionTest {
     @Test
+    fun singleInlandStopKeepsCoastlineInViewWithoutChangingRouteZoom() {
+        val paris = WorldMapProjection.project(2.3522, 48.8566)
+        val atlantic = WorldMapProjection.project(-7.0, 48.8566)
+        for ((width, height) in listOf(358f to 240f, 1000f to 400f)) {
+            val viewport = FlightRouteViewport.fitProjected(
+                listOf(paris), width, height, maxZoom = roadTripFitZoom(1, hasTrack = false),
+            )
+            fun screenX(point: Pair<Float, Float>) = point.first * width * viewport.zoom + viewport.translateX
+            assertEquals(width / 2f, screenX(paris), 1f)
+            assertTrue(screenX(atlantic) in 0f..(width / 2f))
+        }
+        assertEquals(600f, roadTripFitZoom(1, hasTrack = true))
+        assertEquals(600f, roadTripFitZoom(2, hasTrack = false))
+    }
+
+    @Test
     fun projectedAntimeridianTrackKeepsOrderAndScalesWithoutWrapping() {
         val track = listOf(UnwrappedPoint(0.0, 179.0), UnwrappedPoint(0.0, 181.0), UnwrappedPoint(0.0, 183.0))
         val points = roadGpsOffsets(track, 800f, 400f)
