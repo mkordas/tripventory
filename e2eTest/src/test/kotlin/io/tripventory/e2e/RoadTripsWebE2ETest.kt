@@ -247,7 +247,7 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
         page.navigate(webBaseUrl)
         page.locator("#navigation-road_trips").clickCompose()
         page.locator("#road-trip-city-search").waitFor()
-        page.selectDate("road-trip-dates", "2026-08-01")
+        page.selectDate("road-trip-dates", "2026-08-01", openFromMainList = true)
         page.fillCompose("Find a place", "Paris")
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("+ Paris · France")).clickComposeAndDismiss()

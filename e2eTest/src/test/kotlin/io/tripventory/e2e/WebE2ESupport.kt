@@ -712,7 +712,11 @@ abstract class WebE2ESupport {
     ) {
         val (year, month, day) = isoDate.split("-").map { it.toInt() }
         val field = locator("#$tag")
-        if (openFromMainList) field.clickComposeInMainList(minimumStableMillis = 200L)
+        if (openFromMainList && tag == "road-trip-dates") {
+            // A receipt notice can move the picker by a whole row after it scrolls into view.
+            field.scrollComposeInMainList(minimumStableMillis = 200L)
+            field.clickPaintedControl("main-scroll-list")
+        } else if (openFromMainList) field.clickComposeInMainList(minimumStableMillis = 200L)
         else field.clickCompose()
         locator("#$tag-step-year").clickCompose()
         val yearChip = locator("#$tag-year-$year")
