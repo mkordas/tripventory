@@ -378,6 +378,7 @@ internal fun AppRouteHost(
           travelDataApi = activeTravelDataApi,
           maxContentWidth = mainContentMaxWidth,
           accountNamespace = accountNamespace,
+          airportCatalogue = airportCatalogue,
           onNavigate = navigate,
           onSavedRefresh = {
             overviewVisitRevision++

@@ -1,0 +1,82 @@
+{
+  "schemaVersion": "1",
+  "airportId": "348ed7bb-0117-36fc-a2ac-5b0ad25bc15b",
+  "iata": "MAA",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "Chennai International Airport passenger areas",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-maa-rail",
+      "airportId": "348ed7bb-0117-36fc-a2ac-5b0ad25bc15b",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport rail/metro station",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [],
+  "journeys": [
+    {
+      "id": "jrn-maa-city-rail",
+      "origin": "p-maa-rail",
+      "destination": "City center",
+      "modes": [
+        "RAIL"
+      ],
+      "instructionKey": "maa.rail.city",
+      "legs": [
+        {
+          "direction": "MAA to city center"
+        }
+      ]
+    }
+  ],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-maa-1",
+      "url": "https://chennaimetrorail.org/station-information/chennai-international-airport/",
+      "publisher": "Chennai Metro Rail Limited",
+      "locator": "Chennai Metro Blue Line station at airport",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "jrn-maa-city-rail",
+      "fields": [
+        "origin",
+        "modes",
+        "legs"
+      ],
+      "evidenceIds": [
+        "ev-maa-1"
+      ]
+    }
+  ],
+  "copyEn": {
+    "maa.rail.city": "Direct rail link connects MAA to the city center."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "city_arrival"
+      ],
+      "topics": [
+        "CITY_RAIL"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}

@@ -1,0 +1,143 @@
+{
+  "schemaVersion": "1",
+  "airportId": "f99cac0d-9466-324f-9f7f-7d8717845c65",
+  "iata": "BRU",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "Brussels Airport passenger areas",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-bru-main",
+      "airportId": "f99cac0d-9466-324f-9f7f-7d8717845c65",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport passenger terminals",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-bru-rail",
+      "airportId": "f99cac0d-9466-324f-9f7f-7d8717845c65",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport rail/metro station",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-bru-wifi",
+      "placeId": "p-bru-main",
+      "category": "WIFI",
+      "operator": "Brussels Airport",
+      "instructionKey": "bru.free_wifi"
+    }
+  ],
+  "journeys": [
+    {
+      "id": "jrn-bru-city-rail",
+      "origin": "p-bru-rail",
+      "destination": "City center",
+      "modes": [
+        "RAIL"
+      ],
+      "instructionKey": "bru.rail.city",
+      "legs": [
+        {
+          "rideMinutes": 18,
+          "direction": "BRU to city center"
+        }
+      ]
+    }
+  ],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-bru-1",
+      "url": "https://www.brusselsairport.be/en/passenger/at-the-airport/services/free-wifi",
+      "publisher": "Brussels Airport",
+      "locator": "Free Wi-Fi",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    },
+    {
+      "id": "ev-bru-2",
+      "url": "https://www.brusselsairport.be/en/passenger/mobility/public-transport/train",
+      "publisher": "Brussels Airport",
+      "locator": "Direct airport train station",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    },
+    {
+      "id": "ev-bru-3",
+      "url": "https://www.brusselsairport.be/en/passenger/mobility/public-transport/train",
+      "publisher": "Brussels Airport",
+      "locator": "~18 min to Brussels city center",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-bru-wifi",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-bru-1"
+      ]
+    },
+    {
+      "subjectId": "jrn-bru-city-rail",
+      "fields": [
+        "origin",
+        "modes",
+        "legs"
+      ],
+      "evidenceIds": [
+        "ev-bru-2",
+        "ev-bru-3"
+      ]
+    }
+  ],
+  "copyEn": {
+    "bru.free_wifi": "Free Wi-Fi is available in passenger areas at BRU.",
+    "bru.rail.city": "Direct rail link connects BRU to the city center (~18 min)."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "arrival",
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "WIFI"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "city_arrival"
+      ],
+      "topics": [
+        "CITY_RAIL"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}

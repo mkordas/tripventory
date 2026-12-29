@@ -1,0 +1,74 @@
+{
+  "schemaVersion": "1",
+  "airportId": "25b7a839-9a4e-3d99-96a2-dbde6c8b0a51",
+  "iata": "MDE",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "Jose Maria Córdova International Airport passenger areas",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-mde-main",
+      "airportId": "25b7a839-9a4e-3d99-96a2-dbde6c8b0a51",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport passenger terminals",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-mde-lounge",
+      "placeId": "p-mde-main",
+      "category": "LOUNGE",
+      "operator": "Airplan (MDE operator)",
+      "instructionKey": "mde.pay_per_use_lounge"
+    }
+  ],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-mde-1",
+      "url": "https://www.airplan.aero/noticias/nuevos-servicios-vip-en-el-aeropuerto-internaciona",
+      "publisher": "Airplan (MDE operator)",
+      "locator": "Global Lounge Network domestic departures (Priority Pass or paid)",
+      "sourceLanguage": "es",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-mde-lounge",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-mde-1"
+      ]
+    }
+  ],
+  "copyEn": {
+    "mde.pay_per_use_lounge": "Pay-per-use lounge access is available at MDE."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "LOUNGE"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}

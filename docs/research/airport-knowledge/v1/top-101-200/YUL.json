@@ -1,0 +1,75 @@
+{
+  "schemaVersion": "1",
+  "airportId": "418d76eb-cc56-3be8-9f80-b70b4443c4a0",
+  "iata": "YUL",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "Montreal / Pierre Elliott Trudeau International Airport passenger areas",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-yul-main",
+      "airportId": "418d76eb-cc56-3be8-9f80-b70b4443c4a0",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport passenger terminals",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-yul-wifi",
+      "placeId": "p-yul-main",
+      "category": "WIFI",
+      "operator": "Aéroports de Montréal",
+      "instructionKey": "yul.free_wifi"
+    }
+  ],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-yul-1",
+      "url": "https://yulsatisfaction.admtl.com/hc/en-ca/articles/360000868938-How-can-I-access-the-Internet",
+      "publisher": "Aéroports de Montréal",
+      "locator": "Free Wi-Fi",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-yul-wifi",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-yul-1"
+      ]
+    }
+  ],
+  "copyEn": {
+    "yul.free_wifi": "Free Wi-Fi is available in passenger areas at YUL."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "arrival",
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "WIFI"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}

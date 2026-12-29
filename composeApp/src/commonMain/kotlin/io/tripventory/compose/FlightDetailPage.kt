@@ -927,7 +927,7 @@ private fun FlightActionsRow(
                     val ics = if (flight.dateOnly) {
                         FlightCalendarFile.buildDateOnly(facts(includeBooking = false), Clock.System.now())
                     } else FlightCalendarFile.build(facts())
-                    val filename = if (flight.dateOnly) "tripventory-flight.ics" else "${flight.flightNumber}.ics"
+                    val filename = if (flight.dateOnly || flight.flightNumber.isBlank()) "tripventory-flight.ics" else "${flight.flightNumber}.ics"
                     notice = if (ics != null && saveFile(filename, "text/calendar", ics)) strings.text(UiTextAviation.FLIGHTD_CALENDAR_SAVED)
                     else strings.text(UiTextAviation.FLIGHTD_CALENDAR_UNAVAILABLE)
                 }

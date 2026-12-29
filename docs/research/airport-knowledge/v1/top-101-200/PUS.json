@@ -1,0 +1,82 @@
+{
+  "schemaVersion": "1",
+  "airportId": "6c950ea7-5fb4-3ea2-ab55-ff379e89f2ef",
+  "iata": "PUS",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "Gimhae International Airport passenger areas",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-pus-rail",
+      "airportId": "6c950ea7-5fb4-3ea2-ab55-ff379e89f2ef",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport rail/metro station",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [],
+  "journeys": [
+    {
+      "id": "jrn-pus-city-rail",
+      "origin": "p-pus-rail",
+      "destination": "City center",
+      "modes": [
+        "RAIL"
+      ],
+      "instructionKey": "pus.rail.city",
+      "legs": [
+        {
+          "direction": "PUS to city center"
+        }
+      ]
+    }
+  ],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-pus-1",
+      "url": "https://english.visitkorea.or.kr/svc/contents/contentsView.do?vcontsId=1593337",
+      "publisher": "VisitKorea",
+      "locator": "Busan-Gimhae Light Rail direct link",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "jrn-pus-city-rail",
+      "fields": [
+        "origin",
+        "modes",
+        "legs"
+      ],
+      "evidenceIds": [
+        "ev-pus-1"
+      ]
+    }
+  ],
+  "copyEn": {
+    "pus.rail.city": "Direct rail link connects PUS to the city center."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "city_arrival"
+      ],
+      "topics": [
+        "CITY_RAIL"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}

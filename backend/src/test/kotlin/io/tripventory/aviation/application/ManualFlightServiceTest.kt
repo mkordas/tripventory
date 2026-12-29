@@ -50,6 +50,15 @@ class ManualFlightServiceTest {
     private fun fixture(intervals: List<ActivityInterval> = emptyList()) = Fixture(intervals, now)
 
     @Test
+    fun `a planned timed flight can be saved without a flight number`() {
+        val f = fixture()
+
+        val result = f.service.create(userId, command(number = "", status = FlightStatus.PLANNED))
+
+        assertEquals("", result.activity!!.candidate.flightNumber)
+    }
+
+    @Test
     fun `creates a flight with zones from the catalogue and a normalized flight number`() {
         val f = fixture()
 

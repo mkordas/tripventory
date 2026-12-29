@@ -1,0 +1,143 @@
+{
+  "schemaVersion": "1",
+  "airportId": "74ea7cdb-0331-3e1e-ab6e-8c5331a43b81",
+  "iata": "SAB",
+  "terminals": [
+    {
+      "id": "main",
+      "name": "Juancho E. Yrausquin Terminal",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "airportId": "74ea7cdb-0331-3e1e-ab6e-8c5331a43b81",
+      "id": "p-sab-main",
+      "terminal": "main",
+      "gateOrLandmark": "Single cliffside terminal (401x18 m runway)",
+      "flow": "MIXED",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-sab-hours",
+      "placeId": "p-sab-main",
+      "category": "OPERATING_HOURS",
+      "operator": "Saba Airport Authority",
+      "hours": "10:30-sunset (VMC)",
+      "instructionKey": "sab.hours"
+    },
+    {
+      "id": "svc-sab-rest",
+      "placeId": "p-sab-main",
+      "category": "REST_CHECK",
+      "operator": "Saba Airport Authority",
+      "instructionKey": "sab.rest"
+    }
+  ],
+  "journeys": [
+    {
+      "id": "jrn-sab-taxi",
+      "origin": "p-sab-main",
+      "destination": "Saba island settlements",
+      "modes": [
+        "TAXI"
+      ],
+      "instructionKey": "sab.transit"
+    }
+  ],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-sab-1",
+      "url": "https://aim.dc-ansp.org/eAIP/AIRAC%20AMDT%2003-26_2026_10_01/eAIP/AD%202%20TNCS%20-%20SABA%201-en-US.html",
+      "publisher": "Dutch Caribbean ANSP (eAIP)",
+      "locator": "AD 2.3/2.12: 10:30-sunset, VMC only, 401x18 m runway, taxis available, no fuel",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-sab-rest",
+      "fields": [
+        "category",
+        "placeId"
+      ],
+      "evidenceIds": [
+        "ev-sab-1"
+      ]
+    },
+    {
+      "subjectId": "jrn-sab-taxi",
+      "fields": [
+        "origin",
+        "modes"
+      ],
+      "evidenceIds": [
+        "ev-sab-1"
+      ]
+    },
+    {
+      "subjectId": "svc-sab-hours",
+      "fields": [
+        "category",
+        "hours"
+      ],
+      "evidenceIds": [
+        "ev-sab-1"
+      ]
+    }
+  ],
+  "copyEn": {
+    "sab.hours": "Not open 24h; eAIP specifies 10:30 to sunset (VMC only), 401x18 m runway, no fuel.",
+    "sab.rest": "No overnight airside rest, sleep cabins, lounge, or showers published.",
+    "sab.transit": "Taxis serve the terminal; no rail or bus link noted in eAIP."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "main"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival",
+        "overnight"
+      ],
+      "topics": [
+        "OPERATING_HOURS",
+        "REST"
+      ],
+      "status": "EXPLICIT_NO"
+    },
+    {
+      "terminals": [
+        "main"
+      ],
+      "scenarios": [
+        "city_arrival"
+      ],
+      "topics": [
+        "TRANSIT"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "main"
+      ],
+      "scenarios": [
+        "transit"
+      ],
+      "topics": [
+        "SHOWER",
+        "SLEEP_AREA",
+        "LOUNGE"
+      ],
+      "status": "NO_PUBLIC_DETAIL"
+    }
+  ]
+}

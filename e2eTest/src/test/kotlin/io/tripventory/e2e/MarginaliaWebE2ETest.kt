@@ -37,6 +37,40 @@ class MarginaliaWebE2ETest : WebE2ESupport() {
         locator.scrollComposeIntoView(bottomInset = 88.0)
     }
 
+    private fun awaitBalancedPair(
+        left: Locator,
+        right: Locator,
+        leftId: String,
+        rightId: String,
+        requireEqualTouchHeight: Boolean = false,
+    ) {
+        var last: List<Double> = emptyList()
+        page.waitForCondition {
+            val raw = left.or(right).evaluateAll(
+                """(nodes, ids) => {
+                    const pair = ids.map(id => nodes.filter(n => n.id === id));
+                    if (pair.some(group => group.length !== 1)) return [];
+                    const elements = pair.map(group => group[0]);
+                    if (elements.some(n => !n.isConnected || !n.getClientRects().length ||
+                        getComputedStyle(n).visibility !== 'visible')) return [];
+                    return elements.flatMap(n => {
+                        const r = n.getBoundingClientRect();
+                        return [r.x, r.y, r.width, r.height];
+                    });
+                }""", listOf(leftId, rightId),
+            ) as? List<*> ?: return@waitForCondition false
+            if (raw.size != 8) return@waitForCondition false
+            last = raw.map { (it as? Number)?.toDouble() ?: return@waitForCondition false }
+            val (lx, ly, lw, lh) = last
+            val (rx, ry, rw, rh) = last.drop(4)
+            last.all { it.isFinite() } && lw > 0 && lh > 0 && rw > 0 && rh > 0 &&
+                kotlin.math.abs(ly - ry) <= 2 && lx + lw <= rx &&
+                kotlin.math.abs(lw - rw) <= 2 &&
+                (!requireEqualTouchHeight || (kotlin.math.abs(lh - rh) <= 2 && lh >= 48 && rh >= 48))
+        }
+        assertTrue(last.size == 8, "Balanced row must contain both actual painted controls: $last")
+    }
+
     @Test
     @Tag("smoke")
     fun `a margin note leads with its value and shares a redacted card`() = withFailureArtifact {
@@ -44,53 +78,13 @@ class MarginaliaWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#marginalia-note-EARTH_LAPS")).containsText("times around the Earth")
         val clocks = page.locator("#marginalia-note-CLOCK_SHIFT")
         val distance = page.locator("#marginalia-note-EARTH_LAPS")
-        // Both cards are one responsive row. Frame the row and sample its geometry
-        // atomically; two separate boundingBox RPCs can straddle the scroll animation.
-        clocks.scrollComposeInMainList(minimumStableMillis = 350L)
         assertThat(clocks).isVisible()
-        assertThat(distance).isVisible()
-        val pair = clocks.or(distance)
-        var previous: List<Double>? = null
-        var stableSince = 0L
-        var settled: List<Double>? = null
-        page.waitForCondition {
-            val raw = pair.evaluateAll("""(nodes) => {
-                const read = id => {
-                    const matches = nodes.filter(n => n.id === id && n.isConnected && n.getClientRects().length);
-                    if (matches.length !== 1) return [];
-                    const r = matches[0].getBoundingClientRect();
-                    return [r.x, r.y, r.width, r.height];
-                };
-                return [...read("marginalia-note-CLOCK_SHIFT"), ...read("marginalia-note-EARTH_LAPS")];
-            }""") as? List<*>
-            val sample = raw?.mapNotNull { (it as? Number)?.toDouble()?.takeIf { v -> v.isFinite() } }
-            if (sample == null || sample.size != 8 || sample[2] <= 0 || sample[3] <= 0 || sample[6] <= 0 || sample[7] <= 0) {
-                previous = null
-                stableSince = 0L
-                return@waitForCondition false
-            }
-            val prior = previous
-            if (prior == null || prior.zip(sample).any { (a, b) -> kotlin.math.abs(a - b) >= 1.0 }) {
-                stableSince = System.nanoTime()
-                previous = sample
-                return@waitForCondition false
-            }
-            if (System.nanoTime() - stableSince < 350_000_000L) return@waitForCondition false
-            settled = sample
-            true
-        }
-        val bounds = checkNotNull(settled)
-        assertTrue(kotlin.math.abs(bounds[1] - bounds[5]) <= 2 &&
-            bounds[0] + bounds[2] <= bounds[4] &&
-            kotlin.math.abs(bounds[2] - bounds[6]) <= 2,
-            "Desktop notes should share one balanced row: ${bounds.take(4)}, ${bounds.drop(4)}")
+        awaitBalancedPair(clocks, distance, "marginalia-note-CLOCK_SHIFT", "marginalia-note-EARTH_LAPS")
         captureEvidence("marginalia-shelf-wide")
         page.locator("#marginalia-share-EARTH_LAPS").clickComposeInMainList()
         page.locator("#marginalia-preview").waitFor()
-        val share = requireNotNull(page.locator("#marginalia-export-share").boundingBox())
-        val save = requireNotNull(page.locator("#marginalia-export-save").boundingBox())
-        assertTrue(kotlin.math.abs(share.y - save.y) <= 2 && kotlin.math.abs(share.width - save.width) <= 2 &&
-            kotlin.math.abs(share.height - save.height) <= 2 && share.height >= 48 && save.x >= share.x + share.width)
+        awaitBalancedPair(page.locator("#marginalia-export-share"), page.locator("#marginalia-export-save"),
+            "marginalia-export-share", "marginalia-export-save", requireEqualTouchHeight = true)
         assertTrue(requireNotNull(page.locator("#marginalia-preview").boundingBox()).width >= 320)
         captureEvidence("marginalia-share-wide")
         page.locator("#marginalia-export-save").clickCompose()

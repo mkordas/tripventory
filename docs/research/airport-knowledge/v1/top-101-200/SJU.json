@@ -1,0 +1,86 @@
+{
+  "schemaVersion": "1",
+  "airportId": "7cf0537f-a1b8-3440-8897-b70de0cec5df",
+  "iata": "SJU",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "Luis Munoz Marin International Airport passenger areas",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-sju-main",
+      "airportId": "7cf0537f-a1b8-3440-8897-b70de0cec5df",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport passenger terminals",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-sju-operating_hours",
+      "placeId": "p-sju-main",
+      "category": "OPERATING_HOURS",
+      "operator": "Aerostar Airport Holdings (SJU)",
+      "instructionKey": "sju.open_24h",
+      "hours": "24/7"
+    }
+  ],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-sju-1",
+      "url": "https://aeropuertosju.com/servicios/",
+      "publisher": "Aerostar Airport Holdings (SJU)",
+      "locator": "FAQ: 'El aeropuerto está abierto las 24 horas del día.'",
+      "sourceLanguage": "es",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    },
+    {
+      "id": "ev-sju-lounges",
+      "url": "https://aeropuertosju.com/tiendas-restaurantes/",
+      "publisher": "Aerostar Airport Holdings",
+      "locator": "Global Lounge (T A/B/C), Scape Lounges (T A/B), Airport Hotel (T D L2)",
+      "sourceLanguage": "es",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-sju-operating_hours",
+      "fields": [
+        "category",
+        "hours"
+      ],
+      "evidenceIds": [
+        "ev-sju-1"
+      ]
+    }
+  ],
+  "copyEn": {
+    "sju.open_24h": "SJU operates 24 hours a day."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "arrival",
+        "departure",
+        "overnight"
+      ],
+      "topics": [
+        "OPERATING_HOURS"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}
