@@ -217,16 +217,21 @@ class OfflineReadCache(
         if (!stillCurrent()) return false
         val scope = KEY_VISIT_TIMELINE
         val epoch = cacheEpoch
+        currentCoroutineContext().ensureActive()
+        if (!stillCurrent() || cacheEpoch != epoch || !currentPrivateRead(scope, attempt)) return false
         val recovering = privateReadDenied(scope)
         val serializer = ListSerializer(VisitTimelineEntryDto.serializer())
-        val encoded = if (recovering) {
-            runCatching { json.encodeToString(serializer, fresh) }.getOrNull() ?: return false
-        } else null
+        if (!recovering) {
+            // An authorized timeline does not clear a marker; do not queue it
+            // behind an unrelated browser persistence callback.
+            save(scope, serializer, fresh)
+            return stillCurrent() && cacheEpoch == epoch && currentPrivateRead(scope, attempt) && !privateReadDenied(scope)
+        }
+        val encoded = runCatching { json.encodeToString(serializer, fresh) }.getOrNull() ?: return false
         if (!resolvePrivateReadInternal(scope, attempt, true, listOf(scope, KEY_VISITS), null,
                 countryProgress = null, visitTimelineRecovery = encoded, grantCurrent = stillCurrent)) return false
         currentCoroutineContext().ensureActive()
         if (!stillCurrent() || cacheEpoch != epoch || !currentPrivateRead(scope, attempt) || privateReadDenied(scope)) return false
-        if (!recovering) save(scope, serializer, fresh)
         return stillCurrent() && cacheEpoch == epoch && currentPrivateRead(scope, attempt) && !privateReadDenied(scope)
     }
 
@@ -564,11 +569,16 @@ class OfflineReadCache(
         stillCurrent: () -> Boolean = { true }): LocalWriteResult {
         require(key.startsWith("overview_stats_v3_"))
         val epoch = cacheEpoch
-        return denialPersistence.withLock {
-            if (cacheEpoch != epoch || !stillCurrent()) return@withLock LocalWriteResult.Failed("account-reset")
-            fun current() = cacheEpoch == epoch && stillCurrent() && !overviewPayloadDenied(key)
-            if (!current()) return@withLock LocalWriteResult.Failed("denied")
-            if (unavailablePrivatePayload(key)) return@withLock LocalWriteResult.Failed("platform-storage-unavailable")
+        fun current() = cacheEpoch == epoch && stillCurrent() && !overviewPayloadDenied(key)
+        val primary = (storage as? MigratingStorage)?.primaryPrivateMarkerStorage() ?: storage
+        val root = "tripventory.store.cache.$namespace.$KEY_OVERVIEW_PERIOD_KEYS"
+        val index = ChunkedLocalStore(primary, root)
+        data class Witness(val encoded: String, val manifest: String,
+            val receipt: suspend () -> GenerationReceiptOutcome, val failureRevision: Long)
+        val witness = denialPersistence.withLock {
+            if (cacheEpoch != epoch || !stillCurrent()) return LocalWriteResult.Failed("account-reset")
+            if (!current()) return LocalWriteResult.Failed("denied")
+            if (unavailablePrivatePayload(key)) return LocalWriteResult.Failed("platform-storage-unavailable")
                 .also { onSave?.invoke(key, it) }
             val known = overviewPeriodKeys()
             if (key !in known) {
@@ -579,39 +589,41 @@ class OfflineReadCache(
                     }
                 } == true
                 currentCoroutineContext().ensureActive()
-                if (!current()) return@withLock LocalWriteResult.Failed("retired-owner")
+                if (!current()) return LocalWriteResult.Failed("retired-owner")
                 if (!retired) {
                     if (overviewFailureRevision(key) == retirementFailureRevision)
                         onSave?.invoke(key, LocalWriteResult.Failed("period-retirement-receipt"))
-                    return@withLock LocalWriteResult.Failed("period-retirement")
+                    return LocalWriteResult.Failed("period-retirement")
                 }
             }
-            if (!current()) return@withLock LocalWriteResult.Failed("retired-owner")
+            if (!current()) return LocalWriteResult.Failed("retired-owner")
             val keys = known + key
-            val indexFailureRevision = overviewFailureRevision(KEY_OVERVIEW_PERIOD_KEYS)
-            if (saveChecked(KEY_OVERVIEW_PERIOD_KEYS, denialSerializer, keys, reportStored = false) != LocalWriteResult.Stored)
-                return@withLock LocalWriteResult.Failed("period-index")
-            val primary = (storage as? MigratingStorage)?.primaryPrivateMarkerStorage() ?: storage
-            val indexReceipt = ChunkedLocalStore(primary, "tripventory.store.cache.$namespace.$KEY_OVERVIEW_PERIOD_KEYS")
-                .generationReceipt(json.encodeToString(denialSerializer, keys))
-            val confirmed = try {
-                indexReceipt?.invoke() == GenerationReceiptOutcome.Confirmed
-            } catch (cancelled: CancellationException) {
-                throw cancelled
-            } catch (_: Throwable) {
-                false
-            }
+            val failureRevision = overviewFailureRevision(KEY_OVERVIEW_PERIOD_KEYS)
+            val encoded = json.encodeToString(denialSerializer, keys)
+            // Reuse a still-current identical generation instead of continuously superseding
+            // its asynchronous manifest acknowledgement on a concurrent refresh.
+            if (index.read() != encoded &&
+                saveChecked(KEY_OVERVIEW_PERIOD_KEYS, denialSerializer, keys, reportStored = false) != LocalWriteResult.Stored)
+                return LocalWriteResult.Failed("period-index")
+            val manifest = primary.getStringOrNull("$root.manifest")
+                ?: return LocalWriteResult.Failed("period-index")
+            val receipt = index.generationReceipt(encoded) ?: return LocalWriteResult.Failed("period-index")
+            Witness(encoded, manifest, receipt, failureRevision)
+        }
+        // No denial lock is held while a browser callback is pending. Revalidate
+        // the exact generation and the account before saving any private payload.
+        val outcome = try {
+            withTimeoutOrNull(2_000L) { witness.receipt() }
+                ?: if (current()) withTimeoutOrNull(2_000L) { witness.receipt() } else null
+        } catch (cancelled: CancellationException) { throw cancelled }
+        catch (_: Throwable) { null }
+        return denialPersistence.withLock {
             currentCoroutineContext().ensureActive()
-            if (cacheEpoch != epoch) {
-                remove(key)
-                remove(KEY_OVERVIEW_PERIOD_KEYS)
-                return@withLock LocalWriteResult.Failed("account-reset")
-            }
-            if (!stillCurrent()) return@withLock LocalWriteResult.Failed("retired-owner")
-            if (overviewPayloadDenied(key)) return@withLock LocalWriteResult.Failed("denied")
-            // A newer deferred failure, especially QuotaExceeded, is stronger
-            // evidence than this older exact receipt; leave that notice alone.
-            if (overviewFailureRevision(KEY_OVERVIEW_PERIOD_KEYS) == indexFailureRevision)
+            if (!current()) return@withLock LocalWriteResult.Failed("retired-owner")
+            if (primary.getStringOrNull("$root.manifest") != witness.manifest || index.read() != witness.encoded)
+                return@withLock LocalWriteResult.Failed("period-index-superseded")
+            val confirmed = outcome == GenerationReceiptOutcome.Confirmed
+            if (overviewFailureRevision(KEY_OVERVIEW_PERIOD_KEYS) == witness.failureRevision)
                 onSave?.invoke(KEY_OVERVIEW_PERIOD_KEYS,
                     if (confirmed) LocalWriteResult.Stored else LocalWriteResult.Failed("period-index-receipt"))
             if (!confirmed) return@withLock LocalWriteResult.Failed("period-index")

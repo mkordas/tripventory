@@ -22,6 +22,14 @@ interface OfflineCacheStorage {
     suspend fun awaitPersistenceFor(keys: Set<String>): Boolean? = null
 }
 
+/** Browser demo history exists only for this authenticated composition. */
+class SessionCacheStorage : OfflineCacheStorage {
+    private val values = mutableMapOf<String, String>()
+    override fun getStringOrNull(key: String) = values[key]
+    override fun putString(key: String, value: String) { values[key] = value }
+    override fun remove(key: String) { values.remove(key) }
+}
+
 class SettingsCacheStorage(private val settings: Settings = Settings()) : OfflineCacheStorage {
     override fun getStringOrNull(key: String): String? = settings.getStringOrNull(key)
     override fun putString(key: String, value: String) {

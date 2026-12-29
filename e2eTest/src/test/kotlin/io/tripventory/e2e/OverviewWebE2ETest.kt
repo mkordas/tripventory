@@ -1770,8 +1770,9 @@ class OverviewWebE2ETest : WebE2ESupport() {
         assertEquals(201, response.status(), response.text())
         page.getByText("Marked as visited").waitFor()
         page.locator("#navigation-overview").clickCompose()
-
-        page.locator("#atlas-layers").clickCompose()
+        page.waitForCondition { page.url().endsWith("#/overview") }
+        dismissFirstAtlasIfShown()
+        page.locator("#atlas-layers").clickComposeInMainList(minimumStableMillis = 700L)
         val landmarks = page.locator("#atlas-layer-SIGHTS")
         assertThat(landmarks).containsText("Collected landmarks")
         assertThat(landmarks).hasAttribute("aria-selected", "true")

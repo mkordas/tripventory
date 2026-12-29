@@ -582,7 +582,8 @@ abstract class WebE2ESupport {
                 if (right > left && bottom > top) pane = [left,top,right-left,bottom-top];
             }
             const overview = find('overview-stats');
-            const ready = overview.length === 1 && !!box(overview[0]) &&
+            const settled = find('overview-first-atlas-decision-settled');
+            const ready = settled.length === 1 && overview.length === 1 && !!box(overview[0]) &&
                 !document.getElementById('tripventory-startup') &&
                 skip.length === 0 && find('first-atlas-entry').length === 0 &&
                 find('first-atlas-import').length === 0 && (location.hash === '#/overview' || location.hash === '');

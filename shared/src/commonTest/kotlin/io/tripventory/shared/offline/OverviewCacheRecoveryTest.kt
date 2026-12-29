@@ -8,6 +8,7 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
 import kotlin.test.Test
@@ -201,6 +202,43 @@ class OverviewCacheRecoveryTest {
                 }
             }
         }
+    }
+
+    @Test
+    fun `ordinary index receipt cannot block authorized timeline or denial`() = runTest {
+        val namespace = "overview-stalled-index"
+        val indexRoot = "tripventory.store.cache.$namespace.${OfflineReadCache.KEY_OVERVIEW_PERIOD_KEYS}"
+        val entered = CompletableDeferred<Unit>()
+        val never = CompletableDeferred<Boolean>()
+        val storage = object : OfflineCacheStorage {
+            val values = mutableMapOf<String, String>()
+            override fun getStringOrNull(key: String) = values[key]
+            override fun putString(key: String, value: String) { values[key] = value }
+            override fun remove(key: String) { values.remove(key) }
+            override suspend fun awaitPersistenceFor(keys: Set<String>): Boolean? {
+                if ("$indexRoot.manifest" in keys) {
+                    entered.complete(Unit)
+                    return never.await()
+                }
+                return true
+            }
+        }
+        val cache = OfflineReadCache(storage, namespace)
+        val pending = async { cache.saveOverviewPeriod(a, codec, fresh) }
+        entered.await()
+        val timeline = OfflineReadCache.KEY_VISIT_TIMELINE
+        val read = async { cache.grantVisitTimeline(cache.beginPrivateRead(timeline), emptyList()) }
+        runCurrent()
+        assertTrue(read.isCompleted)
+        assertTrue(read.await())
+        val denial = async { cache.resolvePrivateRead(timeline, cache.beginPrivateRead(timeline), false) }
+        runCurrent()
+        assertTrue(denial.isCompleted)
+        assertTrue(denial.await())
+        assertTrue(cache.privateReadDenied(timeline))
+        advanceTimeBy(4_001)
+        assertEquals(LocalWriteResult.Failed("period-index"), pending.await())
+        assertNull(cache.load(a, codec))
     }
 
     @Test
