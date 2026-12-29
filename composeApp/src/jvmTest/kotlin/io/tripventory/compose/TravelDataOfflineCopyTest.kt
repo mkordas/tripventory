@@ -13,6 +13,31 @@ class TravelDataOfflineCopyTest {
     private val cache = OfflineReadCache(storage, onSave = status::record)
 
     @Test
+    fun lateDateReceiptClearsOnlyItsOwnPendingState() {
+        val receipt = io.tripventory.shared.offline.DateOnlyReceiptState(1, io.tripventory.shared.offline.DateOnlyReceiptStatus.Pending)
+        status.recordDateOnlyReceipt(receipt)
+        assertEquals(UiText.OFFLINE_COPY_PENDING, status.messageKey)
+        status.record("visits", io.tripventory.shared.offline.store.LocalWriteResult.QuotaExceeded)
+        assertEquals(UiText.OFFLINE_COPY_STORAGE_FULL, status.messageKey)
+        status.recordDateOnlyReceipt(receipt.copy(status = io.tripventory.shared.offline.DateOnlyReceiptStatus.Unconfirmed))
+        assertEquals(UiText.OFFLINE_COPY_STORAGE_FULL, status.messageKey)
+        status.recordDateOnlyReceipt(receipt)
+        assertEquals(UiText.OFFLINE_COPY_STORAGE_FULL, status.messageKey)
+        status.recordDateOnlyReceipt(receipt.copy(status = io.tripventory.shared.offline.DateOnlyReceiptStatus.None))
+        assertEquals(UiText.OFFLINE_COPY_STORAGE_FULL, status.messageKey)
+        status.record("visits", io.tripventory.shared.offline.store.LocalWriteResult.Stored)
+        status.record(OfflineReadCache.KEY_DATE_ONLY_FLIGHTS, io.tripventory.shared.offline.store.LocalWriteResult.Failed("write"))
+        status.recordDateOnlyReceipt(receipt.copy(status = io.tripventory.shared.offline.DateOnlyReceiptStatus.None))
+        assertEquals(UiText.OFFLINE_COPY_FAILED, status.messageKey)
+        status.record(OfflineReadCache.KEY_DATE_ONLY_FLIGHTS, io.tripventory.shared.offline.store.LocalWriteResult.Stored)
+        assertNull(status.messageKey)
+        status.recordDateOnlyReceipt(receipt.copy(attempt = 2, status = io.tripventory.shared.offline.DateOnlyReceiptStatus.Unconfirmed))
+        assertEquals(UiText.OFFLINE_COPY_UNCONFIRMED, status.messageKey)
+        status.recordDateOnlyReceipt(receipt.copy(attempt = 3, status = io.tripventory.shared.offline.DateOnlyReceiptStatus.Failed))
+        assertEquals(UiText.OFFLINE_COPY_FAILED, status.messageKey)
+    }
+
+    @Test
     fun quotaNoticeStaysUntilTheAffectedCopyIsStored() {
         cache.save("visits", String.serializer(), "last synced visit")
         storage.rejectedValue = "new visit"

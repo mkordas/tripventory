@@ -1,0 +1,15 @@
+{
+  "checkpoints": [
+    ["sight-map-entry-phone", "mobile"],
+    ["sight-map-mountain-wide", "desktop"],
+    ["sight-map-city-wide", "desktop"],
+    ["sight-map-island-phone", "mobile"],
+    ["sight-map-imagery-phone", "mobile"],
+    ["sight-map-missing-wide", "desktop"]
+  ],
+  "paths": [
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/explore/ExploreSightMap.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/explore/map/EarthLayerSession.kt",
+    "e2eTest/src/test/kotlin/io/tripventory/e2e/EarthSightWebE2ETest.kt"
+  ]
+}

@@ -39,7 +39,14 @@ class TravelFilmWebE2ETest : WebE2ESupport() {
     fun `the page of a planned flight shows its own film`() = withFailureArtifact {
         val id = com.google.gson.JsonParser.parseString(seedManualFlight("LO3920", "KRK", "FRA", "2030-06-15T08:00", "2030-06-15T09:40", status = "PLANNED")).asJsonObject.get("id").asString
         page.navigate("$webBaseUrl/#/flights/$id")
-        page.locator("#flight-detail-open-film").clickComposeInMainList(minimumStableMillis = 180)
+        // A cold flight header can gain the LOT logo and wrapped airport names after
+        // the film button mounts. Wait for the blocks above it before one real click.
+        assertThat(page.locator("#flight-detail-airline-logo")).isVisible()
+        assertThat(page.locator("#airport-card-KRK")).hasAccessibleName(Pattern.compile(".*Kraków John Paul II International Airport.*"))
+        assertThat(page.locator("#airport-card-FRA")).hasAccessibleName(Pattern.compile(".*Frankfurt Airport.*"))
+        page.locator("#next-trip-flight").waitFor()
+        page.locator("#flight-detail-map").waitFor()
+        page.locator("#flight-detail-open-film").clickComposeInMainList(browserBottomInset = 112.0, minimumStableMillis = 180)
         page.locator("#travel-film-preview").waitFor()
         assertEquals(0, page.locator("#travel-film-highlights").count(), "One flight has no other stories")
         assertThat(page.locator("#travel-film-summary")).containsText("Flights: 1 · Length: 0:")

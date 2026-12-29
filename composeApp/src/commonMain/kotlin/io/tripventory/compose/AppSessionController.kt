@@ -32,7 +32,6 @@ import io.tripventory.shared.offline.OfflineReadCache
 import io.tripventory.shared.offline.OfflineSyncEngine
 import io.tripventory.shared.offline.SyncSummary
 import io.tripventory.shared.offline.PendingMutation
-import io.tripventory.shared.offline.store.LocalWriteResult
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.CoroutineScope
@@ -81,6 +80,7 @@ internal class AppSessionController(
     private var timedHistoryKnown = cachedFlightsOrNull() != null
     private var dateOnlyHistoryKnown = cachedDateOnlyFlightsOrNull() != null
     private val historyLoadMutex = Mutex()
+    private var lateDateReceipt: Job? = null
     private val _flightHistoryAvailability = MutableStateFlow(cachedHistoryAvailability())
     private val _briefingAccessAllowed = MutableStateFlow(false)
     private var briefingHistoryResolved = false
@@ -189,6 +189,7 @@ internal class AppSessionController(
         val reads = ownedSessionJobs.value
         ownedSessionJobs.value = emptySet()
         reads.forEach { it.cancel() }
+        lateDateReceipt = null
         originSearchJob?.cancel()
         destinationSearchJob?.cancel()
         flightSearchJob?.cancel()
@@ -421,6 +422,9 @@ internal class AppSessionController(
         kotlinx.coroutines.currentCoroutineContext().ensureActive()
         if (!sessionActive(session)) return@withLock
         if (!readCache.currentPrivateRead(timedKey, timedAttempt)) return@withLock
+        // Retire the previous generation before opening a new date-only attempt.
+        lateDateReceipt?.cancel()
+        lateDateReceipt = null
         val dateAttempt = readCache.beginPrivateRead(dateKey)
         val dates = cancellableRunCatching { flightApi.myDateOnlyFlights() }
         val dateRecovery = readCache.privateReadDenied(dateKey) || readCache.privateReadDenied(FLIGHT_BRIEFING_HISTORY_SCOPE)
@@ -452,18 +456,8 @@ internal class AppSessionController(
             timedHistoryKnown = true
         }
         dates.getOrNull()?.let { flights ->
-            val serializer = ListSerializer(DateOnlyFlightDto.serializer())
-            val changed = cachedDateOnlyFlightsOrNull() != flights
-            val stored = if (!dateRecovery) readCache.save(OfflineReadCache.KEY_DATE_ONLY_FLIGHTS, serializer, flights) else null
-            // A successful IndexedDB enqueue does not mean the new history survives immediate reload.
-            // Confirm the changed generation, not unrelated later writes in the shared IndexedDB queue.
-            // A failed cache write still exposes authoritative server data and the existing offline-copy warning.
-            if (changed && stored == LocalWriteResult.Stored) {
-                readCache.confirmsDateOnlyHistoryGeneration(flights) { confirm ->
-                    if (sessionActive(session)) launchForSession(cancelOnClose = true) {
-                        if (sessionActive(session)) confirm()
-                    }
-                }
+            if (!dateRecovery) readCache.saveDateOnlyHistory(flights, ownerCurrent = { sessionActive(session) }) { observe ->
+                launchForSession(cancelOnClose = true) { observe() }.also { lateDateReceipt = it }
             }
             if (!sessionActive(session)) return@withLock
             dateOnlyHistoryKnown = true
