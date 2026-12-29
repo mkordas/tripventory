@@ -2064,6 +2064,50 @@ class FlightsWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#manual-departure-date")).containsText("May 12, 2025")
     }
 
+    private fun frameManualDateAndSave(day: Locator, save: Locator) {
+        // Calling the single-target helper while the first wheel is still animating
+        // can center Save and push the date out of view. Move only the hidden portion
+        // of the pair, and never send a second gesture until both controls settle.
+        val list = page.locator("#main-scroll-list")
+        val navTop = requireNotNull(page.viewportSize()).height - 96.0
+        data class Frame(val paneTop: Double, val bottom: Double, val dateTop: Double, val saveBottom: Double)
+        var previous: Frame? = null
+        var stableSince = 0L
+        var samples = 0
+        page.waitForCondition({
+            val pane = list.boundingBox() ?: return@waitForCondition false
+            val date = day.boundingBox() ?: return@waitForCondition false
+            val button = save.boundingBox() ?: return@waitForCondition false
+            val frame = Frame(pane.y, minOf(pane.y + pane.height, navTop), date.y, button.y + button.height)
+            if (previous != frame) {
+                previous = frame
+                stableSince = System.nanoTime()
+                samples = 0
+                return@waitForCondition false
+            }
+            if (++samples < 3 || System.nanoTime() - stableSince < 350_000_000L) return@waitForCondition false
+            val room = (frame.bottom - frame.paneTop) - (frame.saveBottom - frame.dateTop)
+            assertTrue(room >= 0.0, "Departure date and Save must fit in the same phone viewport: $frame")
+            val margin = minOf(16.0, room / 2)
+            val delta = when {
+                frame.saveBottom > frame.bottom -> frame.saveBottom - frame.bottom + margin
+                frame.dateTop < frame.paneTop -> frame.dateTop - frame.paneTop - margin
+                else -> return@waitForCondition true
+            }
+            page.mouse().move(pane.x + 12.0, (frame.paneTop + frame.bottom) / 2)
+            page.mouse().wheel(0.0, delta)
+            previous = null
+            false
+        }, Page.WaitForConditionOptions().setTimeout(15_000.0))
+        val pane = requireNotNull(list.boundingBox())
+        val bottom = minOf(pane.y + pane.height, navTop)
+        for (control in listOf(day, save)) {
+            val box = requireNotNull(control.boundingBox())
+            assertTrue(box.y >= pane.y && box.y + box.height <= bottom,
+                "$control at ${box.y}..${box.y + box.height} must fit inside ${pane.y}..$bottom")
+        }
+    }
+
     @Test
     @Tag("smoke")
     @Tag("mobile")
@@ -2090,19 +2134,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         page.locator("#flight-impact-gain, #flight-impact-none, #flight-impact-this-transit").first().waitFor()
         val save = page.locator("#manual-flight-save")
         assertThat(save).isEnabled()
-        // Scroll only the obscured portion. Centering Save would push the date out of frame.
-        val pane = requireNotNull(page.locator("#main-scroll-list").boundingBox())
-        val bottom = minOf(pane.y + pane.height, requireNotNull(page.viewportSize()).height - 96.0)
-        val button = requireNotNull(save.boundingBox())
-        val overlap = button.y + button.height + 16.0 - bottom
-        if (overlap > 0) {
-            page.mouse().move(pane.x + 12.0, pane.y + pane.height / 2)
-            page.mouse().wheel(0.0, overlap)
-        }
-        save.scrollComposeInMainList(browserBottomInset = 96.0, minimumStableMillis = 350L)
-        val frames = listOf(day, save).map { requireNotNull(it.boundingBox()) }
-        assertTrue(frames.all { it.y >= pane.y && it.y + it.height <= bottom },
-            "Departure date and Save must both fit above phone navigation: $frames")
+        frameManualDateAndSave(day, save)
         captureEvidence("manual-flight-day-phone", stable = true)
         day.tapComposeInMainList(browserBottomInset = 96.0)
         tap("step-month")
