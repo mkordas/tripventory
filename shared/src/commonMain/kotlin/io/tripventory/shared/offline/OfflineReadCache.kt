@@ -504,7 +504,7 @@ class OfflineReadCache(
                 persistedDenials = null
                 val persisted = try {
                     save(KEY_PRIVATE_READ_DENIALS, denialSerializer, next) == LocalWriteResult.Stored &&
-                        confirmsPersisted(KEY_PRIVATE_READ_DENIALS, denialSerializer, next)
+                        withTimeoutOrNull(2_000L) { confirmsPersisted(KEY_PRIVATE_READ_DENIALS, denialSerializer, next) } == true
                 } catch (cancelled: CancellationException) {
                     if (allowed) restoreDenialMarker()
                     throw cancelled

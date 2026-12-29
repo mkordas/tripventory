@@ -62,6 +62,37 @@ class OfflineReadCacheTest {
     }
 
     @Test
+    fun `stalled final grant marker restores the denial and releases unrelated reads`() = runTest {
+        val storage = object : OfflineCacheStorage by InMemoryCacheStorage() {
+            var stallNext = false
+            override suspend fun awaitPersistence() {
+                if (stallNext) {
+                    stallNext = false
+                    kotlinx.coroutines.awaitCancellation()
+                }
+            }
+        }
+        val cache = OfflineReadCache(storage, namespace = "grant")
+        val key = "entity:airport"
+        assertTrue(cache.resolvePrivateRead(key, cache.beginPrivateRead(key), false))
+        storage.stallNext = true
+        val grant = async { cache.resolvePrivateRead(key, cache.beginPrivateRead(key), true) }
+        advanceTimeBy(1_999)
+        assertFalse(grant.isCompleted)
+        val other = "entity:other"
+        val denial = async { cache.resolvePrivateRead(other, cache.beginPrivateRead(other), false) }
+        advanceTimeBy(1)
+        runCurrent()
+        assertTrue(grant.isCompleted && denial.isCompleted)
+        assertFalse(grant.await())
+        assertTrue(denial.await())
+        assertTrue(cache.privateReadDenied(key))
+        val restarted = OfflineReadCache(storage, namespace = "grant")
+        assertTrue(restarted.privateReadDenied(key))
+        assertTrue(restarted.privateReadDenied(other))
+    }
+
+    @Test
     fun `authoritative denial persists by account and late success cannot restore it`() = runTest {
         val storage = InMemoryCacheStorage()
         val a = OfflineReadCache(storage, namespace = "A")
