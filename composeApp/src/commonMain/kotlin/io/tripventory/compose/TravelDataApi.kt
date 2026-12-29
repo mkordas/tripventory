@@ -21,7 +21,6 @@ import io.ktor.http.encodeURLPathPart
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.ensureActive
 import io.tripventory.shared.api.MarginaliaSummaryDto
 import io.tripventory.shared.domain.wrapped.WrappedRange
 import io.tripventory.shared.api.AccountErasureResponseDto
@@ -620,6 +619,7 @@ class KtorTravelDataApi(
     override suspend fun lookupCityEquivalents(cityIds: List<String>): List<CityEquivalentDto> {
         if (cityIds.isEmpty()) return emptyList()
         return call { token ->
+            requireOnlineAfterToken()
             http.get("$baseUrl/api/v1/places/city-equivalents") {
                 auth(token); parameter("cityIds", cityIds.joinToString(","))
             }.body()
@@ -627,6 +627,7 @@ class KtorTravelDataApi(
     }
 
     override suspend fun entityDetail(entityId: String): EntityDetailDto? = call { token ->
+        requireOnlineAfterToken()
         try {
             http.get("$baseUrl/api/v1/entities/$entityId") { auth(token) }.body<EntityDetailDto>()
         } catch (error: ClientRequestException) {
@@ -696,12 +697,13 @@ class KtorTravelDataApi(
     }
 
     override suspend fun createVisitIdempotent(request: CreateVisitRequestDto, clientMutationId: String, expectedAccount: String?): VisitEpisodeDto = call { token ->
-        kotlinx.coroutines.currentCoroutineContext().ensureActive()
+        currentCoroutineContext().ensureActive()
         val authProvider = accessTokens as? GoogleAuthProvider
         if (authProvider != null && (expectedAccount == null || authProvider.currentAccountOrNull()?.subject != expectedAccount)) {
-            throw kotlinx.coroutines.CancellationException("Manual visit account changed")
+            throw CancellationException("Manual visit account changed")
         }
         try {
+            requireOnlineAfterToken()
             http.post("$baseUrl/api/v1/visits") {
                 auth(token)
                 parameter("clientMutationId", clientMutationId)
@@ -709,9 +711,9 @@ class KtorTravelDataApi(
                 setBody(request)
             }.body<VisitEpisodeDto>()
         } finally {
-            kotlinx.coroutines.currentCoroutineContext().ensureActive()
+            currentCoroutineContext().ensureActive()
             if (authProvider != null && (expectedAccount == null || authProvider.currentAccountOrNull()?.subject != expectedAccount)) {
-                throw kotlinx.coroutines.CancellationException("Manual visit account changed")
+                throw CancellationException("Manual visit account changed")
             }
         }
     }
