@@ -1,0 +1,82 @@
+{
+  "schemaVersion": "1",
+  "airportId": "f291e24f-346b-3ab7-a24f-1821aa748956",
+  "iata": "GMP",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "Seoul Gimpo International Airport passenger areas",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-gmp-rail",
+      "airportId": "f291e24f-346b-3ab7-a24f-1821aa748956",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport rail/metro station",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [],
+  "journeys": [
+    {
+      "id": "jrn-gmp-city-rail",
+      "origin": "p-gmp-rail",
+      "destination": "City center",
+      "modes": [
+        "RAIL"
+      ],
+      "instructionKey": "gmp.rail.city",
+      "legs": [
+        {
+          "direction": "GMP to city center"
+        }
+      ]
+    }
+  ],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-gmp-1",
+      "url": "https://english.visitseoul.net/airport-to-seoul",
+      "publisher": "VisitSeoul",
+      "locator": "AREX / subway direct rail link",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "jrn-gmp-city-rail",
+      "fields": [
+        "origin",
+        "modes",
+        "legs"
+      ],
+      "evidenceIds": [
+        "ev-gmp-1"
+      ]
+    }
+  ],
+  "copyEn": {
+    "gmp.rail.city": "Direct rail link connects GMP to the city center."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "city_arrival"
+      ],
+      "topics": [
+        "CITY_RAIL"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}

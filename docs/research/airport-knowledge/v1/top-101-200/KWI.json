@@ -1,0 +1,74 @@
+{
+  "schemaVersion": "1",
+  "airportId": "56d66651-14c9-3e0d-8fec-7dcecfe5f43c",
+  "iata": "KWI",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "Kuwait International Airport passenger areas",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-kwi-main",
+      "airportId": "56d66651-14c9-3e0d-8fec-7dcecfe5f43c",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport passenger terminals",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-kwi-lounge",
+      "placeId": "p-kwi-main",
+      "category": "LOUNGE",
+      "operator": "Kuwait International Airport",
+      "instructionKey": "kwi.pay_per_use_lounge"
+    }
+  ],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-kwi-1",
+      "url": "https://www.kuwaitairport.gov.kw/en/traveller-info/departure-procedures/hospitality-services/",
+      "publisher": "Kuwait International Airport",
+      "locator": "Hospitality/lounge services available",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-kwi-lounge",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-kwi-1"
+      ]
+    }
+  ],
+  "copyEn": {
+    "kwi.pay_per_use_lounge": "Pay-per-use lounge access is available at KWI."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "LOUNGE"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}

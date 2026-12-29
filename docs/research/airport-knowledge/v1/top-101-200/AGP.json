@@ -1,0 +1,75 @@
+{
+  "schemaVersion": "1",
+  "airportId": "1381632e-63a1-3876-befd-7fcd543d7e09",
+  "iata": "AGP",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "Málaga-Costa del Sol Airport passenger areas",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-agp-main",
+      "airportId": "1381632e-63a1-3876-befd-7fcd543d7e09",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport passenger terminals",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-agp-wifi",
+      "placeId": "p-agp-main",
+      "category": "WIFI",
+      "operator": "Aena",
+      "instructionKey": "agp.free_wifi"
+    }
+  ],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-agp-1",
+      "url": "https://www.aena.es/en/malaga-costa-del-sol/airport-services/wi-fi.html",
+      "publisher": "Aena",
+      "locator": "Airport Free Wifi Aena",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-agp-wifi",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-agp-1"
+      ]
+    }
+  ],
+  "copyEn": {
+    "agp.free_wifi": "Free Wi-Fi is available in passenger areas at AGP."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "arrival",
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "WIFI"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}

@@ -1,0 +1,82 @@
+{
+  "schemaVersion": "1",
+  "airportId": "d3a84468-7ff5-33fc-bc1f-bdacffc78a03",
+  "iata": "SYX",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "Sanya Phoenix International Airport passenger areas",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-syx-rail",
+      "airportId": "d3a84468-7ff5-33fc-bc1f-bdacffc78a03",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport rail/metro station",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [],
+  "journeys": [
+    {
+      "id": "jrn-syx-city-rail",
+      "origin": "p-syx-rail",
+      "destination": "City center",
+      "modes": [
+        "RAIL"
+      ],
+      "instructionKey": "syx.rail.city",
+      "legs": [
+        {
+          "direction": "SYX to city center"
+        }
+      ]
+    }
+  ],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-syx-1",
+      "url": "https://en.sanyaairport.com/engtdc",
+      "publisher": "Sanya Phoenix International Airport",
+      "locator": "High-speed rail station link",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "jrn-syx-city-rail",
+      "fields": [
+        "origin",
+        "modes",
+        "legs"
+      ],
+      "evidenceIds": [
+        "ev-syx-1"
+      ]
+    }
+  ],
+  "copyEn": {
+    "syx.rail.city": "Direct rail link connects SYX to the city center."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "city_arrival"
+      ],
+      "topics": [
+        "CITY_RAIL"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}

@@ -1,0 +1,135 @@
+{
+  "schemaVersion": "1",
+  "airportId": "1a2baadf-ed75-30a1-bd1b-67baaba398d5",
+  "iata": "THR",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "Mehrabad International Airport passenger areas",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-thr-main",
+      "airportId": "1a2baadf-ed75-30a1-bd1b-67baaba398d5",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport passenger terminals",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-thr-rail",
+      "airportId": "1a2baadf-ed75-30a1-bd1b-67baaba398d5",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport rail/metro station",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-thr-operating_hours",
+      "placeId": "p-thr-main",
+      "category": "OPERATING_HOURS",
+      "operator": "Iran Airports Company (AIS eAIP)",
+      "instructionKey": "thr.open_24h",
+      "hours": "24/7"
+    }
+  ],
+  "journeys": [
+    {
+      "id": "jrn-thr-city-rail",
+      "origin": "p-thr-rail",
+      "destination": "City center",
+      "modes": [
+        "RAIL"
+      ],
+      "instructionKey": "thr.rail.city",
+      "legs": [
+        {
+          "direction": "THR to city center"
+        }
+      ]
+    }
+  ],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-thr-1",
+      "url": "https://ais.airport.ir/documents/452631/172210575/OIII.pdf",
+      "publisher": "Iran Airports Company (AIS eAIP)",
+      "locator": "H24 (except annual 4 Jun 03:15-07:30 maintenance closure); domestic-only, international flights use IKA",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    },
+    {
+      "id": "ev-thr-2",
+      "url": "https://ais.airport.ir/documents/452631/172210575/OIII.pdf",
+      "publisher": "Iran Airports Company (AIS eAIP)",
+      "locator": "Tehran Metro Line 4 airport link; domestic-only airport",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-thr-operating_hours",
+      "fields": [
+        "category",
+        "hours"
+      ],
+      "evidenceIds": [
+        "ev-thr-1"
+      ]
+    },
+    {
+      "subjectId": "jrn-thr-city-rail",
+      "fields": [
+        "origin",
+        "modes",
+        "legs"
+      ],
+      "evidenceIds": [
+        "ev-thr-2"
+      ]
+    }
+  ],
+  "copyEn": {
+    "thr.note": "Domestic-only airport (international flights use IKA). Open H24 except annual 4 Jun 03:15-07:30 closure.",
+    "thr.open_24h": "THR operates 24 hours a day.",
+    "thr.rail.city": "Direct rail link connects THR to the city center."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "arrival",
+        "departure",
+        "overnight"
+      ],
+      "topics": [
+        "OPERATING_HOURS"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "city_arrival"
+      ],
+      "topics": [
+        "CITY_RAIL"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}

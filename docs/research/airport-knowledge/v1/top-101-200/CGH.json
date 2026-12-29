@@ -1,0 +1,75 @@
+{
+  "schemaVersion": "1",
+  "airportId": "8cd444f3-2905-3edb-a3ad-83a0bcd2c057",
+  "iata": "CGH",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "Congonhas–Deputado Freitas Nobre Airport passenger areas",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-cgh-main",
+      "airportId": "8cd444f3-2905-3edb-a3ad-83a0bcd2c057",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport passenger terminals",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-cgh-wifi",
+      "placeId": "p-cgh-main",
+      "category": "WIFI",
+      "operator": "Aena Brasil",
+      "instructionKey": "cgh.free_wifi"
+    }
+  ],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-cgh-1",
+      "url": "https://www.aenabrasil.com.br/en/airports/congonhas-airport/internet.html",
+      "publisher": "Aena Brasil",
+      "locator": "Free Wi-Fi at Congonhas",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-cgh-wifi",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-cgh-1"
+      ]
+    }
+  ],
+  "copyEn": {
+    "cgh.free_wifi": "Free Wi-Fi is available in passenger areas at CGH."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "arrival",
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "WIFI"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}

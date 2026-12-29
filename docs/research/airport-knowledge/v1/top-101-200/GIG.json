@@ -1,0 +1,74 @@
+{
+  "schemaVersion": "1",
+  "airportId": "31909c22-0116-3f23-bfc7-a28dba90408e",
+  "iata": "GIG",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "Rio de Janeiro Galeão – Tom Jobim International Airport passenger areas",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-gig-main",
+      "airportId": "31909c22-0116-3f23-bfc7-a28dba90408e",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport passenger terminals",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-gig-lounge",
+      "placeId": "p-gig-main",
+      "category": "LOUNGE",
+      "operator": "RIOgaleão",
+      "instructionKey": "gig.pay_per_use_lounge"
+    }
+  ],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-gig-1",
+      "url": "https://www.riogaleao.com/passageiros/explore-riogaleao/salas-vip/plaza-premium-lounge/",
+      "publisher": "RIOgaleão",
+      "locator": "Plaza Premium Lounge pay-per-use",
+      "sourceLanguage": "pt",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-gig-lounge",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-gig-1"
+      ]
+    }
+  ],
+  "copyEn": {
+    "gig.pay_per_use_lounge": "Pay-per-use lounge access is available at GIG."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "LOUNGE"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}

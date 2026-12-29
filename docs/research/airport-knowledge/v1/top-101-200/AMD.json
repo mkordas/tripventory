@@ -1,0 +1,114 @@
+{
+  "schemaVersion": "1",
+  "airportId": "e3d929e1-77ae-386e-8760-3a930d9bc1b3",
+  "iata": "AMD",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "Sardar Vallabh Patel International Airport passenger areas",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-amd-main",
+      "airportId": "e3d929e1-77ae-386e-8760-3a930d9bc1b3",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport passenger terminals",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-amd-lounge",
+      "placeId": "p-amd-main",
+      "category": "LOUNGE",
+      "operator": "Adani Airports (SVPIA)",
+      "instructionKey": "amd.pay_per_use_lounge"
+    },
+    {
+      "id": "svc-amd-wifi",
+      "placeId": "p-amd-main",
+      "category": "WIFI",
+      "operator": "Adani Airports (SVPIA)",
+      "instructionKey": "amd.free_wifi"
+    }
+  ],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-amd-1",
+      "url": "https://www.adanione.com/svpia-ahmedabad-airport/lounges",
+      "publisher": "Adani Airports (SVPIA)",
+      "locator": "Pay-per-use lounges available",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    },
+    {
+      "id": "ev-amd-2",
+      "url": "https://www.adanione.com/services/wifi",
+      "publisher": "Adani Airports (SVPIA)",
+      "locator": "Free Wi-Fi at SVPIA",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-amd-lounge",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-amd-1"
+      ]
+    },
+    {
+      "subjectId": "svc-amd-wifi",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-amd-2"
+      ]
+    }
+  ],
+  "copyEn": {
+    "amd.pay_per_use_lounge": "Pay-per-use lounge access is available at AMD.",
+    "amd.free_wifi": "Free Wi-Fi is available in passenger areas at AMD."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "LOUNGE"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "arrival",
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "WIFI"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}

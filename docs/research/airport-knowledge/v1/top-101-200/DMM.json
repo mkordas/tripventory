@@ -1,0 +1,77 @@
+{
+  "schemaVersion": "1",
+  "airportId": "664c8b18-82ca-30ba-b094-a27baabe7010",
+  "iata": "DMM",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "King Fahd International Airport passenger areas",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-dmm-main",
+      "airportId": "664c8b18-82ca-30ba-b094-a27baabe7010",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport passenger terminals",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-dmm-operating_hours",
+      "placeId": "p-dmm-main",
+      "category": "OPERATING_HOURS",
+      "operator": "SANS eAIP (Saudi Arabia)",
+      "instructionKey": "dmm.open_24h",
+      "hours": "24/7"
+    }
+  ],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-dmm-1",
+      "url": "https://aimss.sans.com.sa/assets/FileManagerFiles/AIRAC%20AIP%20AMDT%2003_25_2025_03_20/eAIP/AD%202%20OEDF%20DAMMAM%20-%20KING%20FAHD%20INTERNATIONAL-en-GB.html",
+      "publisher": "SANS eAIP (Saudi Arabia)",
+      "locator": "OEDF AD 2.3 H24; AD 2.5 restaurants H24",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-dmm-operating_hours",
+      "fields": [
+        "category",
+        "hours"
+      ],
+      "evidenceIds": [
+        "ev-dmm-1"
+      ]
+    }
+  ],
+  "copyEn": {
+    "dmm.open_24h": "DMM operates 24 hours a day."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "arrival",
+        "departure",
+        "overnight"
+      ],
+      "topics": [
+        "OPERATING_HOURS"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}
