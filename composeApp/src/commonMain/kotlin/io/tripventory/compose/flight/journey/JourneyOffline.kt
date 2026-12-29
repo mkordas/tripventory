@@ -28,6 +28,8 @@ import io.tripventory.shared.api.FlightJourneyProgressDto
 import io.tripventory.shared.offline.OfflineReadCache
 import io.tripventory.shared.offline.PrivateReadRevocations
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
@@ -128,10 +130,20 @@ internal suspend fun removePreparedJourney(cache: OfflineReadCache, id: String) 
     val current = cache.load(key, packs) ?: return
     if (current.none { it.flightId == id }) return
     val left = current.filterNot { it.flightId == id }
+    currentCoroutineContext().ensureActive()
     if (left.isEmpty()) cache.remove(key)
-    else if (cache.save(key, packs, left) == io.tripventory.shared.offline.store.LocalWriteResult.Stored) {
-        cache.confirmsPersisted(key, packs, left)
-    }
+    else cache.replaceJourneyPacks(left)
+}
+
+// Replacement retires the whole collection and can immediately dispose the route.
+// Finish only this generation's persistence receipt, never the network or UI work.
+private suspend fun OfflineReadCache.replaceJourneyPacks(entries: List<FlightJourneyDto>): Boolean {
+    currentCoroutineContext().ensureActive()
+    val key = OfflineReadCache.KEY_FLIGHT_PACKS
+    if (save(key, packs, entries) != io.tripventory.shared.offline.store.LocalWriteResult.Stored) return false
+    val confirmed = withContext(NonCancellable) { confirmsPersisted(key, packs, entries) }
+    currentCoroutineContext().ensureActive()
+    return confirmed
 }
 
 internal suspend fun OfflineReadCache.writeJourney(id: String, snapshot: FlightJourneyDto?): Boolean {
@@ -139,8 +151,7 @@ internal suspend fun OfflineReadCache.writeJourney(id: String, snapshot: FlightJ
     val existing = load(key, packs)
     if (existing == null && !canInitializeFlightPacks()) return false
     val entries = existing.orEmpty().filterNot { it.flightId == id } + listOfNotNull(snapshot)
-    if (save(key, packs, entries) != io.tripventory.shared.offline.store.LocalWriteResult.Stored) return false
-    return confirmsPersisted(key, packs, entries)
+    return replaceJourneyPacks(entries)
 }
 
 /** Reject captured prepared-pack controls against the live generation, not a rendered snapshot. */

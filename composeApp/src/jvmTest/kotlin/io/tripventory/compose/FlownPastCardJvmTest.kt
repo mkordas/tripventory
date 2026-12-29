@@ -48,6 +48,7 @@ import io.tripventory.shared.offline.places.PlaceCatalogSync
 import io.tripventory.shared.offline.places.PlaceLocalStore
 import io.tripventory.shared.offline.places.PlaceOfflineCatalogue
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.builtins.ListSerializer
 import org.jetbrains.skia.EncodedImageFormat
@@ -365,6 +366,36 @@ class FlownPastCardJvmTest {
         assertEquals(1, transportStarts)
         assertEquals(1, saves)
         assertEquals(other, cache.preparedJourney(other.flightId))
+    }
+
+    @Test
+    fun disposingJourneyDuringRemovalKeepsOtherArchiveReadableAfterRestart() = runBlocking {
+        val (_, backing) = memoryStorage()
+        val started = CompletableDeferred<Unit>()
+        val release = CompletableDeferred<Unit>()
+        var hold = false
+        val storage = object : OfflineCacheStorage by backing {
+            override suspend fun awaitPersistence() {
+                if (hold) {
+                    started.complete(Unit)
+                    release.await()
+                }
+            }
+        }
+        val first = journey()
+        val other = journey(flightId = "OTHER")
+        val writer = OfflineReadCache(storage)
+        writer.saveConfirmedPack(OfflineReadCache.KEY_FLIGHT_PACKS, ListSerializer(FlightJourneyDto.serializer()), listOf(first, other))
+        hold = true
+        val route = launch { writer.writeJourney(first.flightId, null) }
+        started.await()
+        assertFalse(writer.flightPackAccess.value.allowed)
+        route.cancel()
+        release.complete(Unit)
+        route.join()
+        val reopened = OfflineReadCache(storage)
+        assertNull(reopened.preparedJourney(first.flightId))
+        assertEquals(other, reopened.preparedJourney(other.flightId))
     }
 
     @Test
