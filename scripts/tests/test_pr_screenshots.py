@@ -557,6 +557,58 @@ class ScreenshotSelectionTest(unittest.TestCase):
             self.assertIsNone(screens.wait_for_active_bundle("owner/repo", 42, head, "overview", candidate, 300, "99"))
             api.assert_not_called()
 
+    def test_active_wait_gate_only_waits_with_confirmed_cold_head(self):
+        head = "a" * 40
+        name = f"screenshot-head-v1-42-{head}"
+        cached = {"name": name, "expired": False, "size_in_bytes": 100,
+                  "workflow_run": {"id": 88}}
+        for artifacts, expected in (
+            ([cached], "retained-head-cache-possible"),
+            ([dict(cached, expired=True)], None),
+            ([dict(cached, name="unrelated")], None),
+            ([dict(cached, size_in_bytes=0)], None),
+            ([dict(cached, workflow_run={"id": 99})], None),
+            ([], None),
+        ):
+            with self.subTest(artifacts=artifacts), patch.object(screens, "gh", return_value={
+                    "total_count": len(artifacts), "artifacts": artifacts}) as api:
+                self.assertEqual(screens.head_cache_wait_gate("owner/repo", 42, head, "99"), expected)
+                api.assert_called_once_with(f"repos/owner/repo/actions/artifacts?name={name}&per_page=5", timeout=5)
+        for failed in ({"total_count": 6, "artifacts": []}, {}, {"artifacts": "invalid"}):
+            with patch.object(screens, "gh", return_value=failed):
+                self.assertEqual(screens.head_cache_wait_gate("owner/repo", 42, head, "99"),
+                                 "head-cache-list-unavailable")
+        with patch.object(screens, "gh", side_effect=OSError):
+            self.assertEqual(screens.head_cache_wait_gate("owner/repo", 42, head, "99"),
+                             "head-cache-list-unavailable")
+
+    def test_retained_head_hint_skips_wait_but_not_immediate_verified_merge(self):
+        head, base, revision = "a" * 40, "b" * 40, "c" * 40
+        plan = {"head": head, "spec": "overview", "views": ["overview"]}
+        snapshot = {"body": "Screenshots: overview"}
+        active = {"revision": revision, "base": base, "run": 123, "attempt": 2, "job": 456}
+        verified = dict(active, artifacts={name: i for i, name in enumerate(sorted(screens.BUNDLE_ARTIFACTS), 1)})
+        for immediate, gate, should_wait in ((verified, "retained-head-cache-possible", False),
+                                              (None, "retained-head-cache-possible", False),
+                                              (None, "head-cache-list-unavailable", False),
+                                              (None, None, True)):
+            def lookup(repo, pr, head, snapshot, active=None, reasons=None):
+                if immediate is None:
+                    active.append(dict(revision=revision, base=base, run=123, attempt=2, job=456))
+                return immediate
+            with self.subTest(immediate=immediate, gate=gate), tempfile.TemporaryDirectory() as tmp, \
+                    patch.object(screens, "check_head_plan", return_value=plan), \
+                    patch.object(screens, "pr_snapshot", return_value=snapshot), \
+                    patch.object(screens, "ready_merge", side_effect=lookup), \
+                    patch.object(screens, "head_cache_wait_gate", return_value=gate) as probe, \
+                    patch.object(screens, "wait_for_active_bundle", return_value=verified) as wait:
+                out = pathlib.Path(tmp) / "late"
+                selected = screens.late_merge_plan("owner/repo", 42, head, pathlib.Path(tmp), "digest", out, 300, "99")
+                self.assertEqual(wait.call_count, int(should_wait))
+                self.assertEqual(probe.call_count, int(immediate is None))
+                self.assertEqual(selected, verified if immediate or should_wait else None)
+                self.assertEqual(out.exists(), bool(immediate or should_wait))
+
     def test_large_plans_keep_all_head_views_and_skip_both_merge_probes(self):
         head = "a" * 40
         data = {"body": "Screenshots: gallery"}

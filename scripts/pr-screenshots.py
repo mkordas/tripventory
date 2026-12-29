@@ -592,6 +592,34 @@ def wait_for_active_bundle(repo, pr, head, spec, candidate, wait_seconds, reserv
     return None
 
 
+def head_cache_wait_gate(repo, pr, head, reservation):
+    """Avoid an optional wait when a retained HEAD bundle may already be usable.
+
+    This is only a scheduling hint: the normal restore still authenticates the
+    producer and validates the downloaded bundle. An unavailable listing is
+    not a reason to occupy a renderer waiting speculatively.
+    """
+    name = f"screenshot-head-v1-{pr}-{head}"
+    try:
+        listing = gh(f"repos/{repo}/actions/artifacts?name={name}&per_page=5", timeout=5)
+        artifacts = listing["artifacts"]
+        if not isinstance(artifacts, list):
+            return "head-cache-list-unavailable"
+        for artifact in artifacts:
+            run = (artifact.get("workflow_run") or {}).get("id")
+            if (artifact.get("name") == name and artifact.get("expired") is False
+                    and type(artifact.get("size_in_bytes")) is int and artifact["size_in_bytes"] > 0
+                    and type(run) is int and run > 0 and str(run) != str(reservation)):
+                return "retained-head-cache-possible"
+        # If listing is paginated, absence in this page cannot establish a cold path.
+        if (type(listing.get("total_count")) is not int
+                or listing["total_count"] != len(artifacts)):
+            return "head-cache-list-unavailable"
+        return None
+    except (ValueError, KeyError, TypeError, AttributeError, OSError, subprocess.SubprocessError):
+        return "head-cache-list-unavailable"
+
+
 def late_merge_plan(repo, pr, head, directory, digest, out, wait_seconds=0, reservation=None):
     """Freeze a newly available bundle without changing the existing reservation."""
     original = check_head_plan(repo, pr, head, directory, digest, metadata_only=True)
@@ -608,6 +636,10 @@ def late_merge_plan(repo, pr, head, directory, digest, out, wait_seconds=0, rese
     if candidate is None and reasons:
         print("Late reuse miss categories: " + ",".join(sorted(set(reasons))), file=sys.stderr)
     if candidate is None and active:
+        skip_wait = head_cache_wait_gate(repo, pr, head, reservation)
+        if skip_wait is not None:
+            print(f"Late active wait skipped: {skip_wait}", file=sys.stderr)
+            return None
         print("Exact CI bundle already running; waiting within bounded render budget.", file=sys.stderr)
         started = time.monotonic()
         candidate = wait_for_active_bundle(repo, pr, head, original["spec"], active[0],
