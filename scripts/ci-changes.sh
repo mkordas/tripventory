@@ -39,7 +39,9 @@ while IFS= read -r f; do
     .github/workflows/gcp-iac-check.yml|scripts/validate-gcp-iac.sh|scripts/test-gcp-iac.sh|scripts/generate-gcp-cost-dossier.py) ;; # dedicated GCP IaC workflow
     deploy/gcp/main.tf|deploy/gcp/variables.tf|deploy/gcp/outputs.tf|deploy/gcp/sample.tfvars|deploy/gcp/cost-inputs.json|deploy/gcp/tests/credential_free.tftest.hcl) ;; # dedicated GCP IaC workflow validates these exact inputs
     # Web bundle fingerprints and verifies this cache and runs its Python suite.
-    scripts/ci-wasm-cache-key.py) web=true ;;
+    scripts/ci-wasm-cache-key.py|scripts/restore-ci-backend.sh) web=true ;;
+    # Pure diagnostics and restore fixtures run in the required changes job.
+    scripts/compare-gradle-snapshots.py|scripts/tests/test_compare_gradle_snapshots.py|scripts/tests/test_restore_ci_backend.py) ;;
     # The shard manifest changes the actual browser partition; execute Web E2E for it.
     e2eTest/ci-shards.tsv) web=true ;;
     scripts/tests/test_e2e_shards.py) ;; # the required changes job runs the exact smoke shard contract

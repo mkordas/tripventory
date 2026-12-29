@@ -183,7 +183,7 @@ jobs:
           python3 - <<'PY'
           import unittest
 
-          for pattern in ("test_e2e_run_metrics.py", "test_e2e_shards.py", "test_ci_queue_report.py", "test_ci_reuse.py", "test_restore_ci_backend.py"):
+          for pattern in ("test_e2e_run_metrics.py", "test_e2e_shards.py", "test_ci_queue_report.py", "test_ci_reuse.py", "test_restore_ci_backend.py", "test_compare_gradle_snapshots.py"):
               suite = unittest.TestLoader().discover("scripts/tests", pattern=pattern)
               if not suite.countTestCases():
                   raise SystemExit(f"Required tests not discovered: {pattern}")
@@ -745,25 +745,6 @@ jobs:
         with:
           distribution: temurin
           java-version: ${{ env.JAVA_VERSION }}
-      - name: Cache pinned Gradle distribution
-        uses: actions/cache@v5
-        with:
-          path: ~/.gradle/tripventory-distributions
-          key: ${{ runner.os }}-gradle-dist-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties') }}
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          # Seed subsequent pushes on this PR's merge ref. Gradle still resolves each task's inputs.
-          cache-read-only: >-
-            ${{ github.ref != 'refs/heads/main' &&
-                !(github.event_name == 'pull_request' &&
-                  github.event.pull_request.head.repo.full_name == github.repository &&
-                  github.ref == format('refs/pull/{0}/merge', github.event.pull_request.number)) }}
-          gradle-home-cache-includes: |
-            caches
-            notifications
-            nodejs
-            yarn
-            binaryen
       - name: Fingerprint production Wasm inputs
         id: wasm-key
         shell: bash
@@ -804,23 +785,55 @@ jobs:
             rm -rf "$dist" "$marker" "$manifest"
           fi
           printf 'reuse=%s\n' "$reuse" >> "$GITHUB_OUTPUT"
-      - name: Try exact draft backend when production Wasm is already available
+      - name: Try exact draft bundle before starting Gradle
         id: draft-backend
-        if: steps.wasm-reuse.outputs.reuse == 'true' && needs.changes.outputs.backend_run != ''
+        if: needs.changes.outputs.backend_run != ''
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
           SOURCE_RUN: ${{ needs.changes.outputs.backend_run }}
+          WASM_REUSE: ${{ steps.wasm-reuse.outputs.reuse }}
+          EXPECTED_KEY: ${{ steps.wasm-key.outputs.key }}
         run: timeout 60s bash scripts/restore-ci-backend.sh
+      - name: Cache pinned Gradle distribution
+        uses: actions/cache@v5
+        if: steps.draft-backend.outcome != 'success' || needs.changes.outputs.funnel_wire == 'true'
+        with:
+          path: ~/.gradle/tripventory-distributions
+          key: ${{ runner.os }}-gradle-dist-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties') }}
+      - uses: gradle/actions/setup-gradle@v4
+        if: steps.draft-backend.outcome != 'success' || needs.changes.outputs.funnel_wire == 'true'
+        with:
+          # Seed subsequent pushes on this PR's merge ref. Gradle still resolves each task's inputs.
+          cache-read-only: >-
+            ${{ github.ref != 'refs/heads/main' &&
+                !(github.event_name == 'pull_request' &&
+                  github.event.pull_request.head.repo.full_name == github.repository &&
+                  github.ref == format('refs/pull/{0}/merge', github.event.pull_request.number)) }}
+          gradle-home-cache-includes: |
+            caches
+            notifications
+            nodejs
+            yarn
+            binaryen
       - name: Build backend JAR and production Compose Wasm distribution
         id: web-build
         shell: bash
         env:
+          BUNDLE_ROOT: ${{ steps.draft-backend.outputs.root }}
           BACKEND_REUSE: ${{ steps.draft-backend.outcome }}
           WASM_REUSE: ${{ steps.wasm-reuse.outputs.reuse }}
           EXPECTED_KEY: ${{ steps.wasm-key.outputs.key }}
         run: |
-          if [[ "$WASM_REUSE" == true && "$BACKEND_REUSE" == success ]]; then
+          if [[ "$BACKEND_REUSE" == success ]]; then
+            if [[ "$WASM_REUSE" != true ]]; then
+              mkdir -p composeApp/build/dist/wasmJs
+              mv "$BUNDLE_ROOT/web-e2e-wasm-dist" composeApp/build/dist/wasmJs/productionExecutable
+              cp "$BUNDLE_ROOT/web-e2e-revision/ci-wasm-manifest.json" composeApp/build/
+              cp "$BUNDLE_ROOT/web-e2e-revision/ci-wasm-cache-key.txt" composeApp/build/
+            fi
+            mkdir -p backend/build/libs
+            mv "$BUNDLE_ROOT"/web-e2e-backend-jar/backend-*.jar backend/build/libs/
             echo "Reused exact merge backend and verified production Wasm" >> "$GITHUB_STEP_SUMMARY"
             echo "cacheable=false" >> "$GITHUB_OUTPUT"
             exit 0
@@ -895,17 +908,28 @@ jobs:
           python3 scripts/ci-wasm-cache-key.py --verify composeApp/build/dist/wasmJs/productionExecutable composeApp/build/ci-wasm-manifest.json
       - name: Record exact production bundle revision
         run: |
-          git rev-parse HEAD > "$RUNNER_TEMP/web-e2e-revision.txt"
+          identity="$RUNNER_TEMP/bundle-identity"
+          mkdir -p "$identity"
+          git rev-parse HEAD > "$identity/web-e2e-revision.txt"
+          # Only offer clean, fingerprinted builds to a future Ready run.
+          if [[ -s composeApp/build/ci-wasm-cache-key.txt ]] && git diff --quiet HEAD --; then
+            cp composeApp/build/ci-wasm-{cache-key.txt,manifest.json} "$identity/"
+            mapfile -t jars < <(find backend/build/libs -maxdepth 1 -name 'backend-*.jar' ! -name '*-plain.jar' -type f)
+            if [[ ${#jars[@]} == 1 ]]; then
+              sha256sum < "${jars[0]}" | cut -d' ' -f1 > "$identity/backend.sha256"
+            fi
+          fi
           printf '%s\n' production-v1 > composeApp/build/dist/wasmJs/productionExecutable/preview-web-mode.txt
       - uses: actions/upload-artifact@v5
         with:
           name: web-e2e-revision
-          path: ${{ runner.temp }}/web-e2e-revision.txt
+          path: ${{ runner.temp }}/bundle-identity/
           retention-days: 1
           overwrite: true
       - uses: actions/upload-artifact@v5
         with:
           name: web-e2e-backend-jar
+          compression-level: 0 # JAR entries are already compressed.
           overwrite: true
           path: |
             backend/build/libs/backend-*.jar
