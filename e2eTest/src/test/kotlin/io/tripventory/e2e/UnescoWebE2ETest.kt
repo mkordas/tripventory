@@ -808,6 +808,9 @@ class UnescoWebE2ETest : WebE2ESupport() {
         // The ViewModel test verifies the entire logical result independently.
         fun settledDesktopResultIdentities(): List<String> {
             var snapshot = emptyList<String>()
+            // A pending save notice changes the map bounds even when no failure
+            // message is shown. Settle the geographic count along with the rows.
+            var countSnapshot: String? = null
             var unchangedSince = 0L
             page.waitForCondition {
                 val rows = (page.locator("#explore-place-list [id^='explore-result-']")
@@ -828,12 +831,15 @@ class UnescoWebE2ETest : WebE2ESupport() {
                     }""".trimIndent()) as List<*>).map {
                     (it as String).replace(Regex("-art-ready-(ghost|want|inked|go_again)$"), "")
                 }
-                if (rows.size != 3 || rows.toSet().size != 3) {
+                val count = counter.textContent()
+                if (rows.size != 3 || rows.toSet().size != 3 || count.isNullOrBlank() ||
+                    page.locator("#offline-copy-notice").count() != 0) {
                     snapshot = emptyList()
                     unchangedSince = 0L
                     false
                 } else {
-                    if (rows != snapshot) {
+                    if (rows != snapshot || count != countSnapshot) {
+                        countSnapshot = count
                         snapshot = rows
                         unchangedSince = System.nanoTime()
                     }

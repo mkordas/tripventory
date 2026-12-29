@@ -51,9 +51,12 @@ class ExploreShareWebE2ETest : WebE2ESupport() {
                 if (!list || !list.isConnected) list = resolveList();
                 if (el.isConnected && list && list.isConnected) {
                     const target = rect(el), viewport = rect(list);
-                    last = {target, viewport};
+                    // A save notice can hold still for several frames and then
+                    // lift the first result under the former share button location.
+                    const notice = el.getRootNode().querySelector('#offline-copy-notice');
+                    last = {target, viewport, notice: !!notice};
                     const [x,y,w,h] = target, [lx,ly,lw,lh] = viewport;
-                    const fits = isEnabled() && w > 0 && h > 0 && x >= lx && x+w <= lx+lw &&
+                    const fits = !notice && isEnabled() && w > 0 && h > 0 && x >= lx && x+w <= lx+lw &&
                         y >= ly+8 && y+h <= ly+lh-8 && x >= 0 && x+w <= innerWidth && y >= 0 && y+h <= innerHeight;
                     const pair = target.concat(viewport);
                     if (!fits) { anchor = null; stable = 0; }
