@@ -159,7 +159,6 @@ internal fun PlaceContent(
                 exploreViewModel.openHuntLens(ids)
                 selectSection(ExploreSection.MAP)
             },
-            ledgerFlights = ledgerFlights,
             refreshOfflineQueue = refreshOfflineQueue,
             evidenceReturnMemory = evidenceReturnMemory,
             onOpenEvidenceTarget = onOpenEvidenceTarget,
@@ -177,7 +176,6 @@ internal fun PlaceContent(
             requestFocus = quickCapture,
             onFocusHandled = onQuickCaptureHandled,
             placeCatalogue = placeCatalogue,
-            ledgerFlights = ledgerFlights,
             refreshOfflineQueue = refreshOfflineQueue,
         )
         ExploreSection.ALBUM -> io.tripventory.compose.explore.album.StampAlbumScreen(
