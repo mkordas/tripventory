@@ -13,23 +13,6 @@ import org.junit.jupiter.api.Assertions.assertTrue
 /** After-only evidence from the real Compose UI and seeded PostGIS catalogue. No personal account data. */
 class UnescoWebE2ETest : WebE2ESupport() {
 
-    /** Frame the actual painted disclosure, not a stale semantic box while
-     * the asynchronously loaded World Collections header is changing height. */
-    private fun Locator.clickWorldSetToggle() {
-        val bottomInset = if (requireNotNull(page.viewportSize()).width < 840) 96.0 else 0.0
-        scrollComposeInMainList(browserBottomInset = bottomInset, minimumStableMillis = 700L)
-        val previous = getAttribute("aria-label")
-        val expected = when (previous) {
-            "Show items" -> "Hide items"
-            "Hide items" -> "Show items"
-            else -> error("Unexpected collection disclosure state: $previous")
-        }
-        check(isEnabled()) { "Collection disclosure must be enabled" }
-        val frame = requireStablePaintedBounds(browserBottomInset = bottomInset)
-        page.mouse().click(frame.x + frame.width / 2.0, frame.y + frame.height / 2.0)
-        assertThat(this).hasAttribute("aria-label", expected)
-    }
-
     @Test
     @Tag("smoke")
     fun `Dream Map distinguishes saved and fulfilled places on desktop and phone`() = withFailureArtifact {
@@ -123,12 +106,18 @@ class UnescoWebE2ETest : WebE2ESupport() {
         assertTrue(box.y >= 0.0 && box.y + box.height <= bottom.y, "Fulfilled dream must fit above mobile navigation")
         captureEvidence("explore-dream-map-populated-phone")
     }
+
+    private fun openCollectionDeepLink() {
+        page.navigate("$webBaseUrl/#/explore/collections")
+        waitForCollectionsAnchor(page)
+    }
+
     @Test
     @Tag("smoke")
     fun `curated collection shows bounded read only member rows`() = withFailureArtifact {
-        page.navigate("$webBaseUrl/#/explore/collections")
+        openCollectionDeepLink()
         val toggle = page.locator("#world-set-toggle-unesco-heritage")
-        toggle.clickWorldSetToggle()
+        toggle.clickComposeInMainList(minimumStableMillis = 350L)
         val unescoRows = page.locator("[id^=world-set-member-unesco-heritage-]")
         val iconRows = page.locator("[id^=world-set-member-unesco-sights-]")
         assertThat(unescoRows).hasCount(30)
@@ -162,13 +151,13 @@ class UnescoWebE2ETest : WebE2ESupport() {
         }
         page.locator("#world-set-previous-unesco-heritage").clickComposeInMainList()
         assertThat(unescoRows.first()).hasAttribute("id", firstUnesco)
-        toggle.clickWorldSetToggle()
+        toggle.clickComposeInMainList(minimumStableMillis = 350L)
         assertThat(unescoRows).hasCount(0)
 
         // The three published pilot illustrations are all reachable through canonical World Icons.
         page.setViewportSize(1440, 1000)
         val worldIcons = page.locator("#world-set-toggle-unesco-sights")
-        worldIcons.clickWorldSetToggle()
+        worldIcons.clickComposeInMainList(minimumStableMillis = 350L)
         assertThat(iconRows).hasCount(30)
         assertThat(page.locator("[id^=related-unesco-438-world-unesco-sights-]")).containsText("UNESCO")
         assertThat(page.locator("[id^=related-unesco-303-355-world-unesco-sights-]")).containsText("UNESCO · 2")
@@ -279,7 +268,7 @@ class UnescoWebE2ETest : WebE2ESupport() {
         assertThat(iconRows).hasCount(30)
         assertTrue((page.evaluate("document.documentElement.scrollWidth") as Number).toInt() <= 390)
         page.setViewportSize(1440, 1000)
-        worldIcons.clickWorldSetToggle()
+        worldIcons.clickComposeInMainList(minimumStableMillis = 350L)
         assertThat(iconRows).hasCount(0)
         page.setViewportSize(390, 844)
         // Start the independent collection-selection flow with settled phone layout.
@@ -347,7 +336,7 @@ class UnescoWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     fun `rejected collection cursor recovers without trapping pagination`() = withFailureArtifact {
-        page.navigate("$webBaseUrl/#/explore/collections")
+        openCollectionDeepLink()
         val parks = page.locator("#collection-select-WORLD_NATIONAL_PARKS")
         parks.clickComposeInMainList()
         parks.waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
@@ -384,13 +373,13 @@ class UnescoWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     fun `collected world icon retains published art and contributes to progress`() = withFailureArtifact {
-        page.navigate("$webBaseUrl/#/explore/collections")
+        openCollectionDeepLink()
         val toggle = page.locator("#world-set-toggle-unesco-sights")
         val rows = page.locator("[id^=world-set-member-unesco-sights-]")
         val pager = page.locator("#world-set-more-unesco-sights")
         toggle.scrollComposeInMainList()
         assertThat(rows).hasCount(0)
-        toggle.clickWorldSetToggle()
+        toggle.clickComposeInMainList(minimumStableMillis = 350L)
         val taj = rows.filter(Locator.FilterOptions().setHasText("Taj Mahal"))
         assertThat(taj).hasCount(1, com.microsoft.playwright.assertions.LocatorAssertions.HasCountOptions().setTimeout(15000.0))
         assertThat(taj).hasAttribute("id", Pattern.compile(".*-published"))
@@ -413,7 +402,7 @@ class UnescoWebE2ETest : WebE2ESupport() {
         assertThat(toggle).hasAttribute("aria-label", "Show items")
         assertThat(pager).hasCount(0)
         assertThat(rows).hasCount(0)
-        toggle.clickWorldSetToggle()
+        toggle.clickComposeInMainList(minimumStableMillis = 350L)
         assertThat(toggle).hasAttribute("aria-label", "Hide items")
         assertThat(pager).hasCount(1)
         assertThat(rows).hasCount(30,
@@ -431,7 +420,7 @@ class UnescoWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     fun `personal collection only exposes removal in edit mode`() = withFailureArtifact {
-        page.navigate("$webBaseUrl/#/explore/collections")
+        openCollectionDeepLink()
         // Wait for the loaded catalogue and featured set before interacting with the canvas.
         page.locator("#world-set-toggle-unesco-heritage").waitFor()
         page.locator("#collection-select-WORLD_NATIONAL_PARKS").waitFor()
@@ -492,7 +481,7 @@ class UnescoWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     fun `collection seasonal timing updates from real selected months and fits phone navigation`() = withFailureArtifact {
-        page.navigate("$webBaseUrl/#/explore/collections")
+        openCollectionDeepLink()
         page.locator("#world-set-toggle-unesco-heritage").waitFor()
         page.locator("#collection-select-WORLD_NATIONAL_PARKS").waitFor()
         page.locator("#collection-new-toggle").clickComposeInMainList()
@@ -599,7 +588,7 @@ class UnescoWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     fun `UNESCO category progress opens the matching Explore filter and captures responsive UI`() = withFailureArtifact {
-        page.navigate("$webBaseUrl/#/explore/collections")
+        openCollectionDeepLink()
         val mixed = page.locator("#unesco-filter-mixed")
         val toggle = page.locator("#world-set-toggle-unesco-heritage")
         toggle.waitFor()
@@ -614,13 +603,13 @@ class UnescoWebE2ETest : WebE2ESupport() {
             page.setViewportSize(390, 844)
             card.scrollComposeIntoView(bottomInset = 160.0)
             captureEvidence("unesco-summary-phone")
-            toggle.clickWorldSetToggle()
+            toggle.clickComposeInMainList(minimumStableMillis = 350L)
             mixed.waitFor()
             mixed.scrollComposeIntoView(bottomInset = 160.0)
             captureEvidence("unesco-expanded-phone")
             page.setViewportSize(wide.width, wide.height)
         } else {
-            toggle.clickWorldSetToggle()
+            toggle.clickComposeInMainList(minimumStableMillis = 350L)
         }
         mixed.waitFor()
         mixed.scrollComposeIntoView()
