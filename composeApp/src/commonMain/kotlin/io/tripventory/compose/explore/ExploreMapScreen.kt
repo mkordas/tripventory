@@ -1051,10 +1051,9 @@ private fun PhoneExploreSheetLayout(
                 onOpenEntity = onOpenEntity,
                 aroundMeSession = aroundMeSession,
                 onOpenFlightMode = onOpenFlightMode,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(mapHeight),
+                modifier = Modifier.fillMaxWidth().then(if (selected != null) Modifier.height(mapHeight) else Modifier),
                 dockPreview = selected != null,
+                fixedViewportHeight = mapHeight.takeIf { selected == null },
             )
         }
 

@@ -127,7 +127,8 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
         val scorePath = "**/api/v1/explore/editorial-sights"
         var initialScores: Route? = null
         var scoreRequests = 0
-        var geometryRequests = 0
+        val geometryRequests = mutableListOf<com.microsoft.playwright.Request>()
+        val geometryResponses = mutableMapOf<com.microsoft.playwright.Request, Int>()
         var injectedScoreUrl: String? = null
         var handledInjectedDiagnostic = false
         val expectedScoreDiagnostic = Consumer<ConsoleMessage> { message ->
@@ -147,7 +148,13 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
         }
         page.onConsoleMessage(expectedScoreDiagnostic)
         page.onRequest { request ->
-            if (request.url().substringBefore('?').endsWith("/api/v1/places/snapshot")) geometryRequests++
+            if (request.method() == "GET" && request.url().substringBefore('?').endsWith("/api/v1/places/snapshot")) geometryRequests += request
+        }
+        page.onResponse { response ->
+            val request = response.request()
+            if (request.method() == "GET" && request.url().substringBefore('?').endsWith("/api/v1/places/snapshot")) {
+                geometryResponses[request] = response.status()
+            }
         }
         page.route(scorePath) { route ->
             if (++scoreRequests == 1) initialScores = route else route.resume()
@@ -162,7 +169,8 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
             val loading = page.locator("#editorial-sights-loading")
             val retry = page.locator("#editorial-sights-retry")
             assertThat(loading).isVisible()
-            val loadedGeometry = geometryRequests
+            page.waitForCondition { geometryResponses.isNotEmpty() && geometryRequests.all { it in geometryResponses } }
+            val loadedGeometry = geometryRequests.size
             val failedRequest = checkNotNull(initialScores)
             val failedUrl = failedRequest.request().url()
             injectedScoreUrl = failedUrl
@@ -183,7 +191,17 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
             assertThat(retry).hasCount(0)
             assertThat(loading).hasCount(0)
             assertEquals(2, scoreRequests)
-            assertEquals(loadedGeometry, geometryRequests, "Score retry must not reload the geometry snapshot")
+            // App startup independently revalidates the public place catalogue after 10 s.
+            // A conditional 304 preserves the edition; never accept another full snapshot.
+            page.waitForCondition { geometryRequests.drop(loadedGeometry).all { it in geometryResponses } }
+            val additional = geometryRequests.drop(loadedGeometry)
+            check(additional.size <= 1) { "Unexpected repeated geometry requests while retrying scores" }
+            for (request in additional) {
+                check(!request.headerValue("if-none-match").isNullOrBlank()) {
+                    "Score retry must not request an unconditional geometry snapshot"
+                }
+                assertEquals(304, geometryResponses[request], "Score retry must not reload the geometry snapshot")
+            }
 
             val search = page.locator("#explore-omni-search")
             // This helper clicks the actual Compose field and waits for the backing input to

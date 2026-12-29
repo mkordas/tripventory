@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -43,6 +44,7 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
@@ -106,6 +108,7 @@ internal fun ExploreInteractiveMapPane(
     onOpenFlightMode: () -> Unit,
     modifier: Modifier = Modifier,
     dockPreview: Boolean = false,
+    fixedViewportHeight: Dp? = null,
 ) {
     val strings = LocalUiStrings.current
     val index = uiState.catalogue?.index
@@ -490,10 +493,11 @@ internal fun ExploreInteractiveMapPane(
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.25f)),
         modifier = modifier,
     ) {
-        Column(Modifier.fillMaxSize()) {
-            // Credits belong to this map card, but not its projected viewport: a marker can
-            // appear beneath any in-map corner after a pan, and must keep its hit target.
-            MapViewport(Modifier.weight(1f).fillMaxWidth())
+        Column(if (fixedViewportHeight == null) Modifier.fillMaxSize() else Modifier.fillMaxWidth()) {
+            // Keep the usable phone viewport independent of layer controls and attribution.
+            // A fixed outer card height would let those controls consume nearly all map pixels.
+            val viewport = if (fixedViewportHeight == null) Modifier.weight(1f) else Modifier.height(fixedViewportHeight)
+            MapViewport(viewport.fillMaxWidth())
             with(earth) { Controls(viewModel.camera.zoom) }
             if (dockPreview && selectedPlace != null) {
                 PlacePreview(
