@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:1128": {
+      "owner": "dot-a1930-atomic-shelf",
+      "expectedHead": "0bf55f058c66915de173e39411f284991318d5fb",
+      "baseHead": "5c5453abd011239bc98ca2f5cbbee53838e0539a",
+      "leaseUntil": "2026-12-29T18:36:32.352Z"
+    }
+  }
 }
