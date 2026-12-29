@@ -2069,7 +2069,9 @@ class FlightsWebE2ETest : WebE2ESupport() {
         // can center Save and push the date out of view. Move only the hidden portion
         // of the pair, and never send a second gesture until both controls settle.
         val list = page.locator("#main-scroll-list")
-        val navTop = requireNotNull(page.viewportSize()).height - 96.0
+        val navigation = page.locator("#main-bottom-navigation")
+        val insetTop = requireNotNull(page.viewportSize()).height - 96.0
+        fun navTop() = minOf(insetTop, requireNotNull(navigation.boundingBox()).y)
         data class Frame(val paneTop: Double, val bottom: Double, val dateTop: Double, val saveBottom: Double)
         var previous: Frame? = null
         var stableSince = 0L
@@ -2078,7 +2080,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
             val pane = list.boundingBox() ?: return@waitForCondition false
             val date = day.boundingBox() ?: return@waitForCondition false
             val button = save.boundingBox() ?: return@waitForCondition false
-            val frame = Frame(pane.y, minOf(pane.y + pane.height, navTop), date.y, button.y + button.height)
+            val frame = Frame(pane.y, minOf(pane.y + pane.height, navTop()), date.y, button.y + button.height)
             if (previous != frame) {
                 previous = frame
                 stableSince = System.nanoTime()
@@ -2100,7 +2102,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
             false
         }, Page.WaitForConditionOptions().setTimeout(15_000.0))
         val pane = requireNotNull(list.boundingBox())
-        val bottom = minOf(pane.y + pane.height, navTop)
+        val bottom = minOf(pane.y + pane.height, navTop())
         for (control in listOf(day, save)) {
             val box = requireNotNull(control.boundingBox())
             assertTrue(box.y >= pane.y && box.y + box.height <= bottom,
