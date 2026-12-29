@@ -203,7 +203,7 @@ private fun StoryFlightEditor(flight: StoryFlightDraftDto, onApply: (StoryFlight
         OutlinedTextField(
             value = number,
             onValueChange = { number = it.take(12) },
-            label = { Text(strings.text(UiTextAviation.MF_NUMBER_OPTIONAL)) },
+            label = { Text(strings.text(UiTextAviation.MF_FLIGHT_NUMBER)) },
             isError = !numberValid,
             supportingText = if (numberValid) null else ({ Text(strings.text(UiTextAviation.MF_P_NUMBER)) }),
             singleLine = true,
