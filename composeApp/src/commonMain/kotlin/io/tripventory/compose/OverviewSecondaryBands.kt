@@ -231,7 +231,7 @@ private fun AirportHighlight(set: AirportSetProgress, modifier: Modifier, onClic
             .background(Brush.horizontalGradient(listOf(accent.copy(alpha = 0.16f), Color.Transparent)))
             .testTag("overview-world-set-${set.set.name.lowercase()}")
             .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 12.dp, vertical = 16.dp)
+            .padding(horizontal = 12.dp, vertical = if (stacked && set.crownCoverage != null) 10.dp else 16.dp)
     val labels: @Composable (Modifier) -> Unit = { labelModifier ->
         Column(labelModifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(LocalUiStrings.current.text(set.set.overviewTitleKey()), style = MaterialTheme.typography.titleSmall,
@@ -246,19 +246,25 @@ private fun AirportHighlight(set: AirportSetProgress, modifier: Modifier, onClic
             }
         }
     }
-    if (stacked) {
+    if (stacked && set.crownCoverage != null) {
+        // At large font scale the truthful progress label needs the entire card width.
+        // Remove the decorative icon/chevron row, not any of the user-facing facts.
+        Column(card, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(LocalUiStrings.current.text(set.set.overviewTitleKey()),
+                style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+            Text(airportSetProgressText(set, LocalUiStrings.current),
+                modifier = Modifier.fillMaxWidth(), style = MaterialTheme.typography.labelMedium,
+                fontWeight = FontWeight.Bold, color = accent)
+            Text(if (city == null) preview + suffix else "$preview · $city",
+                modifier = Modifier.fillMaxWidth(), style = MaterialTheme.typography.labelMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    } else if (stacked) {
         Column(card, verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Icon(set.set.highlightIcon(), null, tint = accent, modifier = Modifier.size(24.dp))
-                // The Crown edition already has an honest count with its fixed
-                // denominator. At large text replace the duplicate bare number
-                // with that complete label instead of adding a clipped footer.
-                Text(
-                    if (set.crownCoverage != null) airportSetProgressText(set, LocalUiStrings.current) else set.done.toString(),
-                    modifier = Modifier.weight(1f),
-                    style = if (set.crownCoverage != null) MaterialTheme.typography.labelMedium else MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold, color = accent,
-                )
+                Text(set.done.toString(), modifier = Modifier.weight(1f),
+                    style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, color = accent)
                 Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = accent)
             }
             labels(Modifier.fillMaxWidth())
