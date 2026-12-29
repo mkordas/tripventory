@@ -18,6 +18,7 @@ SOURCES = {
 }
 OUT = pathlib.Path(__file__).resolve().parents[2] / "composeApp/src/commonMain/composeResources/files/globe"
 SIZE = (4096, 2048)
+TILE = 1125
 
 
 def original(folder: pathlib.Path, name: str) -> Image.Image:
@@ -27,18 +28,31 @@ def original(folder: pathlib.Path, name: str) -> Image.Image:
     return Image.open(folder / name).convert("RGB")
 
 
+def city_light(rgb: np.ndarray) -> np.ndarray:
+    """Black Marble paints moonlit land in navy. Only the warm part is city light; the app draws the rest itself."""
+    rgb = rgb.astype(np.float32) / 255
+    light = np.clip(rgb[..., 0] - 0.55 * rgb[..., 2] - 0.02, 0, None) / 0.62
+    return (np.clip(light, 0, 1) ** 0.72 * 255).astype(np.uint8)
+
+
 def main() -> None:
     folder = pathlib.Path(sys.argv[1])
     day, night = (original(folder, name) for name in SOURCES)
     OUT.mkdir(parents=True, exist_ok=True)
     day.resize(SIZE, Image.LANCZOS).save(OUT / "blue-marble.webp", quality=72, method=6)
-    # Black Marble paints moonlit land in navy. Only the warm part is city light; the app draws the rest itself.
-    rgb = np.asarray(night.resize(SIZE, Image.BOX)).astype(np.float32) / 255
-    light = np.clip(rgb[..., 0] - 0.55 * rgb[..., 2] - 0.02, 0, None) / 0.62
-    light = np.clip(light, 0, 1) ** 0.72
-    Image.fromarray((light * 255).astype(np.uint8)).convert("RGB").save(OUT / "city-lights.webp", quality=66, method=6)
-    for file in sorted(OUT.iterdir()):
+    lights = city_light(np.asarray(night.resize(SIZE, Image.BOX)))
+    Image.fromarray(lights).convert("RGB").save(OUT / "city-lights.webp", quality=66, method=6)
+    # The same lights at full size for close film pictures, in squares of 30 degrees: only those in the picture are read.
+    fine = city_light(np.asarray(night))
+    tiles = OUT / "lights"
+    tiles.mkdir(exist_ok=True)
+    for row in range(6):
+        for column in range(12):
+            square = fine[row * TILE:(row + 1) * TILE, column * TILE:(column + 1) * TILE]
+            Image.fromarray(square).convert("RGB").save(tiles / f"{row}-{column}.webp", quality=60, method=6)
+    for file in sorted(OUT.glob("*.webp")):
         print(file.name, file.stat().st_size, hashlib.sha256(file.read_bytes()).hexdigest())
+    print("lights/", sum(file.stat().st_size for file in tiles.iterdir()))
 
 
 if __name__ == "__main__":

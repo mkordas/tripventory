@@ -378,7 +378,8 @@ class KtorTravelDataApi(
         http.get("$baseUrl/api/v1/achievements") { auth(token) }.body<AchievementsDto>()
     }
 
-    override suspend fun marginalia(range: WrappedRange?): MarginaliaSummaryDto = call { token ->
+    override suspend fun marginalia(range: WrappedRange?): MarginaliaSummaryDto = sharingCall { token ->
+        if (OfflineMode.disconnected.value) throw kotlinx.io.IOException("Browser offline")
         http.get("$baseUrl/api/v1/achievements/marginalia") {
             auth(token)
             if (range != null) {

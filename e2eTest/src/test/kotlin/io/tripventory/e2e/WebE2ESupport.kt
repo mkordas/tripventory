@@ -606,11 +606,13 @@ abstract class WebE2ESupport {
             Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.DETACHED)
         )
         locator("#flight-history-header").waitFor()
-        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(locator("#flight-history-total"))
-            .hasText(java.util.regex.Pattern.compile("[0-9]+ flights?"))
+        // A mounted header still shows a dash while history is loading. Await the
+        // existing readiness signal before checking the authoritative count.
         locator("#flight-history-availability").waitFor(
             Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN)
         )
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(locator("#flight-history-total"))
+            .hasText(java.util.regex.Pattern.compile("[0-9]+ flights?"))
     }
 
     /** Open imports only after the history hydration can no longer move the action. */
