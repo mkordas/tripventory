@@ -159,12 +159,14 @@ internal fun AppPrimaryBottomNavigation(
                         rows.last().add(index)
                         used += minimum
                     }
-                    // Keep the last destination paired at large text sizes whenever
-                    // both labels still fit, without changing order or adding a row.
-                    if (rows.size > 1 && rows.last().size == 1) {
+                    // Balance the final pair of rows without changing destination
+                    // order or wrapping a label (e.g. 3+3 instead of 4+2).
+                    if (rows.size > 1) {
                         val previous = rows[rows.lastIndex - 1]
                         val last = rows.last()
-                        if (previous.size >= 3 && minWidths[previous.last()] + minWidths[last.first()] <= available) {
+                        var lastWidth = last.fold(0.dp) { total, index -> total + minWidths[index] }
+                        while (previous.size > last.size + 1 && lastWidth + minWidths[previous.last()] <= available) {
+                            lastWidth += minWidths[previous.last()]
                             last.add(0, previous.removeAt(previous.lastIndex))
                         }
                     }

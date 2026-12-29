@@ -46,7 +46,7 @@ class AppPrimaryNavigationLayoutJvmTest {
     }
 
     @Test
-    fun ordinaryPhoneKeepsOneRowWithFiveDestinations() = runBlocking {
+    fun ordinaryPhoneKeepsOneRowWithSixDestinations() = runBlocking {
         for (language in listOf("de", "en", "es", "fr", "it", "pl", "pt")) {
             verify(390, 844, language, 1f, rail = false)
         }
@@ -127,7 +127,7 @@ class AppPrimaryNavigationLayoutJvmTest {
                 val sizes = AppDestination.entries.groupingBy {
                     node("navigation-${it.name.lowercase()}").boundsInRoot.top
                 }.eachCount().values.sorted()
-                assertEquals(listOf(2, 3), sizes, "Avoid a separate row for Awards")
+                assertEquals(listOf(3, 3), sizes, "Balance all six destinations across two rows")
             }
             if (rail && fontScale == 2f) assertTrue(node(region).boundsInRoot.width > 96f)
             for (destination in AppDestination.entries) {
