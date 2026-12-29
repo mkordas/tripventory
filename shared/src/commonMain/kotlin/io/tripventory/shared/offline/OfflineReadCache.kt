@@ -20,6 +20,9 @@ import io.tripventory.shared.offline.store.countryProgressStorage
 import io.tripventory.shared.offline.store.MigratingStorage
 import io.tripventory.shared.offline.store.PlatformUnavailableStorage
 import io.tripventory.shared.offline.store.OfflineStorageProvider
+import io.tripventory.shared.offline.store.GenerationReceiptOutcome
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
@@ -47,6 +50,10 @@ data class PrivateReadRevocations(val accountEpoch: Long = 0, val scopes: Map<St
     fun currentFor(other: PrivateReadRevocations, scope: String): Boolean =
         accountEpoch == other.accountEpoch && scopes[scope] == other.scopes[scope]
 }
+
+enum class DateOnlyReceiptStatus { None, Pending, Unconfirmed, Failed }
+
+data class DateOnlyReceiptState(val attempt: Long = 0, val status: DateOnlyReceiptStatus = DateOnlyReceiptStatus.None)
 
 interface OfflineCacheStorage {
     fun getStringOrNull(key: String): String?
@@ -217,14 +224,12 @@ class OfflineReadCache(
         currentCoroutineContext().ensureActive()
         if (cacheEpoch != epoch || !currentPrivateRead(scope, attempt)) return false
         if (!privateReadDenied(scope)) {
-            // An already authorized country refresh does not change a denial marker.
-            // Like other ordinary record sources, publish a current authoritative
-            // response even if unrelated persistence is held or this offline copy fails.
+            // An ordinary refresh cannot lift a denial. Publish this authorized
+            // result independently of unrelated marker persistence.
             save(scope, CountryProgressDto.serializer(), fresh)
             return cacheEpoch == epoch && currentPrivateRead(scope, attempt) && !privateReadDenied(scope)
         }
-        // A previously refused country scope still requires the exact durable
-        // replacement and verified marker recovery under the existing typed lock.
+        // A refused scope still requires exact durable replacement under the lock.
         if (!resolvePrivateReadInternal(scope, attempt, true, listOf(scope), null, fresh)) return false
         currentCoroutineContext().ensureActive()
         return cacheEpoch == epoch && currentPrivateRead(scope, attempt) && !privateReadDenied(scope)
@@ -308,8 +313,12 @@ class OfflineReadCache(
             return cacheEpoch == epoch && currentPrivateRead(key, attempt) &&
                 !privateReadDenied(key) && !privateReadDenied(KEY_FLIGHT_BRIEFING_HISTORY_SCOPE)
         val encoded = runCatching { json.encodeToString(serializer, fresh) }.getOrNull() ?: return false
-        return resolvePrivateReadInternal(key, attempt, true, listOf(key), null, countryProgress = null,
+        val granted = resolvePrivateReadInternal(key, attempt, true, listOf(key), null, countryProgress = null,
             flightRecovery = FlightRecovery(key, encoded))
+        if (granted && key == KEY_DATE_ONLY_FLIGHTS && cacheEpoch == epoch && currentPrivateRead(key, attempt)) {
+            onSave?.invoke(key, LocalWriteResult.Stored)
+        }
+        return granted
     }
 
     /** Only the same two fresh, durably replaced sources can restore the briefing domain. */
@@ -354,6 +363,10 @@ class OfflineReadCache(
             }
             // Direct denied cache domains are removed immediately, but denial of one entity
             // must not erase unrelated account-wide flight/visit history on a working store.
+            if (scope == KEY_DATE_ONLY_FLIGHTS || scope == KEY_FLIGHT_BRIEFING_HISTORY_SCOPE ||
+                relatedDenial?.first == KEY_FLIGHT_BRIEFING_HISTORY_SCOPE) {
+                _dateOnlyReceipt.value = DateOnlyReceiptState(++dateOnlyReceiptSequence)
+            }
             if (scope in evictOnFailure) remove(scope)
             if (scope == KEY_VISIT_TIMELINE) remove(KEY_VISITS)
             if (scope == "overview-stats" || relatedDenial != null) evictOnFailure.forEach(::remove)
@@ -548,41 +561,48 @@ class OfflineReadCache(
     }
 
     /** Persist the index first; an unindexed historical snapshot is never written. */
-    suspend fun <T> saveOverviewPeriod(key: String, serializer: KSerializer<T>, value: T): LocalWriteResult {
+    suspend fun <T> saveOverviewPeriod(
+        key: String, serializer: KSerializer<T>, value: T, stillCurrent: (() -> Boolean)? = null,
+    ): LocalWriteResult {
         require(key.startsWith("overview_stats_v3_"))
         val epoch = cacheEpoch
-        return denialPersistence.withLock {
-            if (cacheEpoch != epoch) return@withLock LocalWriteResult.Failed("account-reset")
-            if (privateReadDenied("overview-stats") || privateReadDenied(key)) return@withLock LocalWriteResult.Failed("denied")
+        val primary = (storage as? MigratingStorage)?.primaryPrivateMarkerStorage() ?: storage
+        val root = "tripventory.store.cache.$namespace.$KEY_OVERVIEW_PERIOD_KEYS"
+        val index = ChunkedLocalStore(primary, root)
+        val failed = LocalWriteResult.Failed("period-index")
+        fun current() = cacheEpoch == epoch && stillCurrent?.invoke() != false &&
+            !privateReadDenied("overview-stats") && !privateReadDenied(key)
+        data class IndexWitness(val encoded: String, val manifest: String, val receipt: suspend () -> GenerationReceiptOutcome, val failureRevision: Long)
+        val witness = denialPersistence.withLock {
+            if (!current()) return LocalWriteResult.Failed("denied")
             val keys = load(KEY_OVERVIEW_PERIOD_KEYS, denialSerializer).orEmpty() + key
-            val failureRevision = overviewIndexFailureRevision
-            if (saveChecked(KEY_OVERVIEW_PERIOD_KEYS, denialSerializer, keys, reportStored = false) != LocalWriteResult.Stored)
-                return@withLock LocalWriteResult.Failed("period-index")
-            // Confirm the exact newly written index generation, not all later
-            // unrelated catalogue/flight writes. A legacy copy cannot witness
-            // the new primary receipt, and an unconfirmed index must still
-            // prevent the period payload from being published.
-            val primary = (storage as? MigratingStorage)?.primaryPrivateMarkerStorage() ?: storage
-            val indexReceipt = ChunkedLocalStore(primary, "tripventory.store.cache.$namespace.$KEY_OVERVIEW_PERIOD_KEYS")
-                .generationReceipt(json.encodeToString(denialSerializer, keys))
-            val confirmed = try {
-                indexReceipt?.invoke() == GenerationReceiptOutcome.Confirmed
-            } catch (cancelled: CancellationException) {
-                throw cancelled
-            } catch (_: Throwable) {
-                false
+            val encoded = json.encodeToString(denialSerializer, keys)
+            // A refresh may arrive while the browser is still delivering the first
+            // transaction's callback. Never replace an identical primary generation.
+            val revision = overviewIndexFailureRevision
+            if (index.read() != encoded &&
+                saveChecked(KEY_OVERVIEW_PERIOD_KEYS, denialSerializer, keys, reportStored = false) != LocalWriteResult.Stored) return failed
+            IndexWitness(encoded, primary.getStringOrNull("$root.manifest") ?: return failed,
+                index.generationReceipt(encoded) ?: return failed, revision)
+        }
+        // Never block a revocation on browser callbacks. Only an owner who can
+        // revalidate both reads may observe the same late receipt for a second window.
+        val outcome = try {
+            withTimeoutOrNull(2_000L) { witness.receipt() }
+                ?: if (stillCurrent != null && current()) withTimeoutOrNull(2_000L) { witness.receipt() } else null
+        } catch (cancelled: CancellationException) { throw cancelled }
+        catch (_: Throwable) { null }
+        return denialPersistence.withLock {
+            currentCoroutineContext().ensureActive()
+            if (!current()) return@withLock LocalWriteResult.Failed("denied")
+            if (primary.getStringOrNull("$root.manifest") != witness.manifest || index.read() != witness.encoded) return@withLock failed
+            if (outcome != GenerationReceiptOutcome.Confirmed) {
+                // A stale receipt must never overwrite a later quota or storage failure.
+                if (outcome != GenerationReceiptOutcome.Superseded && overviewIndexFailureRevision == witness.failureRevision)
+                    onSave?.invoke(KEY_OVERVIEW_PERIOD_KEYS, LocalWriteResult.Failed("period-index-receipt"))
+                return@withLock failed
             }
-            kotlinx.coroutines.currentCoroutineContext().ensureActive()
-            if (cacheEpoch != epoch) {
-                remove(key)
-                remove(KEY_OVERVIEW_PERIOD_KEYS)
-                return@withLock LocalWriteResult.Failed("account-reset")
-            }
-            if (privateReadDenied("overview-stats") || privateReadDenied(key)) return@withLock LocalWriteResult.Failed("denied")
-            // Do not replace a more recent deferred failure (especially QuotaExceeded).
-            if (overviewIndexFailureRevision == failureRevision) onSave?.invoke(KEY_OVERVIEW_PERIOD_KEYS,
-                if (confirmed) LocalWriteResult.Stored else LocalWriteResult.Failed("period-index-receipt"))
-            if (!confirmed) return@withLock LocalWriteResult.Failed("period-index")
+            if (overviewIndexFailureRevision == witness.failureRevision) onSave?.invoke(KEY_OVERVIEW_PERIOD_KEYS, LocalWriteResult.Stored)
             save(key, serializer, value)
         }
     }
@@ -684,7 +704,9 @@ class OfflineReadCache(
         }
         val witnessRecorded = key !in TRAVEL_FILM_HISTORY_KEYS || recordFilmWitness(key, filmDigest(value), retireOnFailure = changed)
         val result = primaryCopy.write(value)
-        onSave?.invoke(key,result)
+        // A queued date-only write (including a tombstone) cannot clear a quota warning.
+        // The active grant reports success after payload and denial marker readback.
+        if (key != KEY_DATE_ONLY_FLIGHTS || result != LocalWriteResult.Stored) onSave?.invoke(key, result)
         if (result != LocalWriteResult.Stored) {
             reportFilmWrite(key, result)
             return false
@@ -796,6 +818,21 @@ class OfflineReadCache(
     fun <T> save(key: String, serializer: KSerializer<T>, value: T): LocalWriteResult =
         saveChecked(key, serializer, value, reportStored = true)
 
+    /** Only the exact primary receipt may clear an earlier failure, even for equal rows. */
+    suspend fun saveDateOnlyHistory(
+        flights: List<DateOnlyFlightDto>,
+        ownerCurrent: () -> Boolean,
+        launchLateReceipt: (suspend () -> Unit) -> Job,
+    ) {
+        currentCoroutineContext().ensureActive()
+        if (!ownerCurrent()) return
+        val key = KEY_DATE_ONLY_FLIGHTS
+        val stored = saveChecked(key, ListSerializer(DateOnlyFlightDto.serializer()), flights, reportStored = false)
+        if (stored == LocalWriteResult.Stored) {
+            confirmHistory(flights, ownerCurrent, launchLateReceipt) { onSave?.invoke(key, LocalWriteResult.Stored) }
+        }
+    }
+
     private fun <T> saveChecked(key: String, serializer: KSerializer<T>, value: T, reportStored: Boolean): LocalWriteResult {
         if ((key in GUARDED_COUNTRY_PAYLOADS && privateReadDenied(key)) || flightPayloadDenied(key) || visitPayloadDenied(key) || recordPayloadDenied(key))
             return LocalWriteResult.Failed("denied")
@@ -841,6 +878,7 @@ class OfflineReadCache(
         reportFilmWrite(key, if (witnessRecorded) result else LocalWriteResult.Failed("film-witness"),
             filmChanged && result == LocalWriteResult.Stored)
         if (result == LocalWriteResult.Stored) removeMigratedLegacyEntry(key)
+        if (key == KEY_OVERVIEW_PERIOD_KEYS && result != LocalWriteResult.Stored) overviewIndexFailureRevision++
         if (reportStored || result != LocalWriteResult.Stored) onSave?.invoke(key, result)
         return result
     }
@@ -861,6 +899,13 @@ class OfflineReadCache(
         value: List<DateOnlyFlightDto>,
         ownerCurrent: () -> Boolean = { true },
         launchLateReceipt: ((suspend () -> Unit) -> Job)? = null,
+    ): Boolean = confirmHistory(value, ownerCurrent, launchLateReceipt) {}
+
+    private suspend fun confirmHistory(
+        value: List<DateOnlyFlightDto>,
+        ownerCurrent: () -> Boolean,
+        launchLateReceipt: ((suspend () -> Unit) -> Job)?,
+        onConfirmed: () -> Unit,
     ): Boolean {
         val key = KEY_DATE_ONLY_FLIGHTS
         val pair = KEY_FLIGHT_BRIEFING_HISTORY_SCOPE
@@ -896,7 +941,10 @@ class OfflineReadCache(
             currentCoroutineContext().ensureActive()
             if (!current()) return false
             when (outcome) {
-                GenerationReceiptOutcome.Confirmed -> publish(DateOnlyReceiptStatus.None)
+                GenerationReceiptOutcome.Confirmed -> {
+                    publish(DateOnlyReceiptStatus.None)
+                    if (current()) onConfirmed()
+                }
                 GenerationReceiptOutcome.Failed -> publish(DateOnlyReceiptStatus.Failed)
                 GenerationReceiptOutcome.Superseded, null -> publish(DateOnlyReceiptStatus.Unconfirmed)
             }
@@ -910,11 +958,12 @@ class OfflineReadCache(
         if (immediate != null) return finish(immediate)
         if (launchLateReceipt == null) return finish(null)
         publish(DateOnlyReceiptStatus.Pending)
-        // The controller owns/cancels this one bounded late observation; no re-save or marker grant.
-        // A separate two-second observation can clear only this exact receipt. On another timeout,
-        // report unconfirmed rather than leaving a spinner indefinitely or falsely claiming failure.
+        // Bound the spinner, not the lifetime of the exact session-owned receipt.
         val observer = launchLateReceipt {
-            if (current()) finish(withTimeoutOrNull(2_000L) { receipt() })
+            if (current()) kotlinx.coroutines.coroutineScope {
+                val timer = launch { kotlinx.coroutines.delay(2_000L); retirePending() }
+                try { finish(receipt()) } finally { timer.cancel() }
+            }
         }
         // Also runs when the owner cancels before the coroutine body ever starts.
         observer.invokeOnCompletion { retirePending() }
@@ -1049,16 +1098,6 @@ class OfflineReadCache(
             KEY_COUNTRIES_PROGRESS, KEY_FLIGHT_BRIEFING_DENIED)
         private val MEMORY_HISTORY_KEYS = setOf(KEY_FLIGHTS, KEY_DATE_ONLY_FLIGHTS, KEY_VISITS, KEY_VISIT_TIMELINE, KEY_ROAD_TRIPS)
 
-        val ALL_KEYS = listOf(
-            KEY_PRIVATE_READ_DENIALS, KEY_OVERVIEW_PERIOD_KEYS, KEY_FLIGHT_BRIEFING_DENIED, KEY_FLIGHT_BRIEFINGS, KEY_FLIGHT_PACKS, KEY_CONNECTION_ACCEPTANCES, KEY_DASHBOARD_SUMMARY, KEY_FLIGHT_STATISTICS, KEY_FLIGHTS, KEY_DATE_ONLY_FLIGHTS,
-            KEY_COUNTRIES_PROGRESS, KEY_COUNTRY_DRAFT, KEY_COUNTRY_DIRECTORY, KEY_COUNTRY_HISTORY_PROPOSALS,
-            KEY_COUNTRY_HISTORY_LOCAL_DRAFTS, KEY_COUNTRY_HISTORY_SERVER_PROPOSALS,
-            KEY_TOP_SIGHTS, KEY_UNESCO_SIGHTS, KEY_VISITS, KEY_VISIT_TIMELINE, KEY_ON_THIS_DAY,
-            KEY_COLLECTIONS, KEY_REGIONAL_COLLECTION, KEY_ROAD_TRIPS, KEY_CSV_IMPORT_BATCH_ID, KEY_ICS_IMPORT_BATCH_ID, KEY_FLIGHT_IMPORT_COMMIT_RECOVERY,
-            KEY_OBSERVED_ELEVATIONS,
-            KEY_ACHIEVEMENTS_SEEN_UNLOCKS, KEY_WRAPPED_ACHIEVEMENTS, KEY_WRAPPED_AIRCRAFT_TIERS,
-            KEY_EXPLORE_STATE, KEY_RAREST_FINDS, KEY_CANDIDATE_PREVIEW, KEY_PRIVATE_SIGHT_SCORE_PILOT, KEY_EXPERIENCE_INTERESTS,
-            KEY_EXPERIENCE_FIT_CONSTRAINTS
-        )
+        val ALL_KEYS = offlineReadCacheKeyInventory(KEY_REGIONAL_COLLECTION)
     }
 }

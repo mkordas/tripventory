@@ -176,7 +176,7 @@ object RunwayOverlay {
         end.trueHeadingDegrees?.takeIf { it.isFinite() && it >= 0.0 && it < 360.0 }
 
     /** Open land strips only. Water, helipads and closed rows stay undrawn even when a coordinate pair exists. */
-    internal fun isDrawableLandRunway(runway: AirportRunwayDto): Boolean {
+    fun isDrawableLandRunway(runway: AirportRunwayDto): Boolean {
         if (runway.closed == true) return false
         val kind = runway.kind?.trim().orEmpty()
         if (kind.isNotEmpty() && !kind.equals(AirportRunwayDto.LAND_RUNWAY_KIND, ignoreCase = true)) return false

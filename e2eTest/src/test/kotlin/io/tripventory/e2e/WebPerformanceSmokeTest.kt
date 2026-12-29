@@ -220,6 +220,7 @@ class WebPerformanceSmokeTest : WebE2ESupport() {
             }, Page.WaitForConditionOptions().setTimeout(30_000.0))
             return checkNotNull(result) { "A stable painted map crop was never captured for reset=$expectedReset" }
         }
+        assertThat(page.getByText("Offline copy not updated. Retry to save a fresh copy.")).hasCount(0)
         val baseline = settlePainted(expectedReset = 0.0)
         val bounds = baseline.geometry
         val before = baseline.pixels

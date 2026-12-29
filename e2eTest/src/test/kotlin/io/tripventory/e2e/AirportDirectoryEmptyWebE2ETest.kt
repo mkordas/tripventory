@@ -509,7 +509,11 @@ class AirportDirectoryEmptyWebE2ETest : WebE2ESupport() {
         assertThat(empty).hasCount(0)
         assertThat(page.locator("#airport-search-clear")).hasCount(0)
         page.keyboard().insertText("EPKK")
-        assertThat(page.locator("#airport-result-KRK")).isVisible()
+        val result = page.locator("#airport-result-KRK")
+        assertThat(result).isVisible()
+        assertThat(result).containsText("KRK")
+        assertThat(result).containsText("Kraków")
+        assertThat(result).containsText("EPKK")
         assertThat(empty).hasCount(0)
     }
 

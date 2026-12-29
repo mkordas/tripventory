@@ -68,10 +68,10 @@ class SettingsWebE2ETest : WebE2ESupport() {
     @Tag("mobile")
     fun `settings opens from the gear as full screen, navigates to privacy, and returns to origin`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/overview")
-        // The asynchronous storage receipt can insert a banner above the gear.
-        // Sample stable physical coordinates rather than clicking the initial semantic frame.
-        page.locator("#tripventory-startup").waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.DETACHED))
-        page.locator("#navigation-options").clickCompose(requireWholeBounds = true, minimumStableMillis = 700L)
+        // The empty account replaces the loading header with the inset first-atlas
+        // header. Wait for the real entry and click its painted gear only once.
+        page.locator("#first-atlas-skip").waitFor()
+        page.locator("#navigation-options").clickPaintedControl("main-scroll-list")
         page.waitForCondition { page.url().endsWith("#/settings") }
 
         assertThat(page.locator("#settings-screen")).isVisible()
@@ -84,7 +84,7 @@ class SettingsWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#settings-group-danger-zone")).isVisible()
         captureEvidence("settings-phone")
 
-        page.locator("#settings-group-privacy").clickCompose()
+        page.locator("#settings-group-privacy").clickPaintedControl("settings-group-list")
         page.waitForCondition { page.url().endsWith("#/settings/privacy") }
         val privacy = page.locator("#privacy-settings-section")
         assertThat(privacy).isVisible()
@@ -168,7 +168,7 @@ class SettingsWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#settings-detail-account")).isVisible()
         captureEvidence("settings-wide")
 
-        page.locator("#settings-group-privacy").clickCompose()
+        page.locator("#settings-group-privacy").clickPaintedControl("settings-group-list")
         page.waitForCondition { page.url().endsWith("#/settings/privacy") }
         assertThat(page.locator("#privacy-settings-section")).isVisible()
         val wrappedAction = page.locator("#privacy-create-wrapped-link")

@@ -249,7 +249,7 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
         page.navigate(webBaseUrl)
         page.locator("#navigation-road_trips").clickCompose()
         page.locator("#road-trip-city-search").waitFor()
-        page.selectDate("road-trip-dates", "2026-08-01")
+        page.selectDate("road-trip-dates", "2026-08-01", openFromMainList = true)
         page.fillCompose("Find a place", "Paris")
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("+ Paris · France")).clickComposeAndDismiss()
@@ -357,6 +357,48 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
     }
 
     @Test
+    @Tag("smoke")
+    fun `a completed trip shows places only that trip added`() = withFailureArtifact {
+        page.navigate(webBaseUrl)
+        page.locator("#navigation-road_trips").clickCompose()
+        page.locator("#road-trip-city-search").waitFor()
+        // This identity is in LocalReferenceDataSeeder even without the full catalogue.
+        page.selectDate("road-trip-dates", "1998-04-12", until = "1998-04-14", closesOnEndSelection = true)
+        page.fillCompose("Find a place", "Paris")
+        page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
+            Page.GetByRoleOptions().setName("+ Paris · France")).clickComposeAndDismiss()
+        page.getByText("Past trip saved").waitFor()
+        page.locator("#road-trip-done").clickComposeInMainList()
+        val saved = page.locator("[id^='road-trip-item-']").filter(
+            com.microsoft.playwright.Locator.FilterOptions().setHasText("Paris"))
+        saved.clickComposeInMainList(horizontalFraction = 0.25)
+        page.locator("#road-trip-detail-page").waitFor()
+        val card = page.locator("#road-trip-unique-contribution")
+        card.waitFor()
+        page.getByText("Only this trip", Page.GetByTextOptions().setExact(true)).waitFor()
+        val country = page.locator("[id^='road-trip-unique-country-']")
+        val city = page.locator("[id^='road-trip-unique-city-']").first()
+        assertThat(country).containsText("France")
+        assertThat(country).containsText("From Paris")
+        assertThat(city).containsText("Paris")
+        assertThat(city).containsText("Trip stop")
+        assertThat(city).not().containsText("From Paris")
+        captureResponsiveEvidence("road-trip-unique-wide", "road-trip-unique-phone", card, phoneBottomInset = 112.0)
+        // The real row opens the credited entity, not its stop or a guessed city identity.
+        val creditedCountry = page.locator("[id^='road-trip-unique-country-']").first()
+        val creditedId = requireNotNull(creditedCountry.getAttribute("id")).removePrefix("road-trip-unique-country-")
+        val stopCityId = requireNotNull(page.locator("[id^='road-trip-unique-city-']").first().getAttribute("id"))
+            .removePrefix("road-trip-unique-city-")
+        assertTrue(creditedId.isNotBlank() && creditedId != stopCityId)
+        creditedCountry.clickComposeInMainList()
+        page.waitForURL(Pattern.compile(".*#/explore/" + Pattern.quote(creditedId) + "$"))
+        page.goBack()
+        page.locator("#road-trip-detail-page").waitFor()
+        page.locator("#road-trip-detail-back").clickComposeInMainList()
+        assertThat(saved).isVisible()
+    }
+
+    @Test
     fun `a trip can be named, and a deleted trip comes back with undo`() = withFailureArtifact {
         page.navigate(webBaseUrl)
         page.locator("#navigation-road_trips").clickCompose()
@@ -387,7 +429,7 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
         page.navigate(webBaseUrl)
         page.locator("#navigation-road_trips").clickCompose()
         page.locator("#road-trip-city-search").waitFor()
-        page.selectDate("road-trip-dates", "2025-03-08")
+        page.selectDate("road-trip-dates", "2025-03-08", openFromMainList = true)
         page.fillCompose("Find a place", "Paris")
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("+ Paris · France")).clickComposeAndDismiss()
@@ -534,7 +576,8 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
         page.waitForCondition { page.url().endsWith("#/trips") }
         val editor = page.locator("#road-trip-editor")
         editor.waitFor()
-        editor.clickComposeInMainList()
+        assertThat(page.getByText("Kopia offline nie została zaktualizowana")).hasCount(0)
+        editor.clickPaintedControl("main-scroll-list")
         page.locator("#road-trip-city-search").waitFor()
         page.selectDate("road-trip-dates", "2026-07-01", until = "2026-07-04", closesOnEndSelection = true)
         val cities = listOf(

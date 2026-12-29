@@ -30,13 +30,10 @@ class QuickCaptureWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#overview-stats")).isVisible()
         assertThat(page.locator("#global-quick-capture")).hasCount(1)
         assertThat(page.locator("#global-action-dock")).hasCount(0)
-        page.locator("#global-header #global-quick-capture").clickCompose(minimumStableMillis = 350L)
+        // A disappearing save notice moves the Worldmark into the old capture hit area.
+        assertThat(page.getByText("Offline copy not updated. Retry to save a fresh copy.")).hasCount(0)
+        page.locator("#global-header #global-quick-capture").clickPaintedControl("global-header")
         assertThat(page.locator("#quick-capture-sheet")).isVisible()
-    }
-
-    private fun capture(action: String) {
-        page.locator("#global-quick-capture").clickCompose()
-        page.locator("#quick-capture-$action").clickCompose()
     }
 
     private fun typeQuickCheckIn(query: String) {
@@ -257,9 +254,8 @@ class QuickCaptureWebE2ETest : WebE2ESupport() {
     @Tag("smoke")
     @Tag("mobile")
     fun `quick import opens the actual import hub from another destination`() = withFailureArtifact {
-        page.navigate("$webBaseUrl/#/overview")
-        dismissFirstAtlasForEmptyAccount()
-        capture("import")
+        openOverviewCapture()
+        page.locator("#quick-capture-import").clickCompose()
         page.waitForCondition { page.url().endsWith("#/flights/import") }
         assertThat(page.locator("#flight-import-pick-file")).isVisible()
         assertThat(page.locator("#flight-import-tab-csv")).isVisible()
@@ -270,7 +266,8 @@ class QuickCaptureWebE2ETest : WebE2ESupport() {
     @Tag("mobile")
     fun `quick flight opens the origin input ready for typing`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/explore")
-        capture("add-flight")
+        page.locator("#global-quick-capture").clickCompose()
+        page.locator("#quick-capture-add-flight").clickCompose()
         page.waitForCondition { page.url().endsWith("#/flights") }
         val origin = page.locator("#origin-airport-field")
         assertThat(origin).isVisible()
@@ -286,9 +283,8 @@ class QuickCaptureWebE2ETest : WebE2ESupport() {
     @Tag("smoke")
     @Tag("mobile")
     fun `quick trip requires transport selection before typing a city`() = withFailureArtifact {
-        page.navigate("$webBaseUrl/#/overview")
-        dismissFirstAtlasForEmptyAccount()
-        capture("add-trip")
+        openOverviewCapture()
+        page.locator("#quick-capture-add-trip").clickCompose()
         page.waitForCondition { page.url().endsWith("#/trips") }
         val mode = page.locator("#trip-mode")
         assertThat(mode).isVisible()

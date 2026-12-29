@@ -26,7 +26,7 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.currentCoroutineContext
 
-private class InMemoryCacheStorage : OfflineCacheStorage {
+internal class InMemoryCacheStorage : OfflineCacheStorage {
     private val map = linkedMapOf<String, String>()
     override fun getStringOrNull(key: String): String? = map[key]
     override fun putString(key: String, value: String) { map[key] = value }
@@ -264,6 +264,25 @@ class OfflineReadCacheTest {
         assertFalse(failed.await())
         assertEquals(DateOnlyReceiptStatus.Failed, cache.dateOnlyReceipt.value.status)
 
+        // A new read retires a delayed receipt even before a new write or a denial.
+        for (retire in listOf(false, true)) {
+            newWrite()
+            val delayed = async { cache.confirmsDateOnlyHistoryGeneration(fresh, launchLateReceipt = ::observe) }
+            storage.started.await()
+            advanceTimeBy(2_000)
+            runCurrent()
+            assertFalse(delayed.await())
+            assertEquals(DateOnlyReceiptStatus.Pending, cache.dateOnlyReceipt.value.status)
+            val receipt = checkNotNull(lateJob)
+            if (retire) cache.beginPrivateRead(key)
+            storage.gate.complete(true)
+            runCurrent()
+            assertTrue(receipt.isCompleted)
+            val expected = if (retire) DateOnlyReceiptStatus.Unconfirmed else DateOnlyReceiptStatus.None
+            assertEquals(expected, cache.dateOnlyReceipt.value.status)
+            assertTrue(events.isEmpty(), "A late confirmation cannot publish a generic success")
+        }
+
         // External cancellation remains cancellation, not a synthesized write warning.
         newWrite()
         val beforeCancel = cache.dateOnlyReceipt.value
@@ -312,7 +331,7 @@ class OfflineReadCacheTest {
         assertEquals(DateOnlyReceiptStatus.Unconfirmed, cache.dateOnlyReceipt.value.status)
         assertTrue(events.isEmpty())
 
-        // One bounded late observation ends; an unconfirmed copy is still reported truthfully.
+        // Bound Pending, then keep observing the same exact write until it commits.
         newWrite()
         val stalled = async { cache.confirmsDateOnlyHistoryGeneration(fresh, launchLateReceipt = ::observe) }
         storage.started.await()
@@ -322,9 +341,15 @@ class OfflineReadCacheTest {
         assertEquals(DateOnlyReceiptStatus.Pending, cache.dateOnlyReceipt.value.status)
         advanceTimeBy(2_000)
         runCurrent()
-        assertTrue(lateJob?.isCompleted == true)
         assertEquals(DateOnlyReceiptStatus.Unconfirmed, cache.dateOnlyReceipt.value.status)
         assertTrue(events.isEmpty())
+        advanceTimeBy(16_000)
+        runCurrent()
+        assertTrue(lateJob?.isActive == true)
+        storage.gate.complete(true)
+        runCurrent()
+        assertTrue(lateJob?.isCompleted == true)
+        assertEquals(DateOnlyReceiptStatus.None, cache.dateOnlyReceipt.value.status)
 
         newWrite()
         val exact = async { cache.confirmsDateOnlyHistoryGeneration(fresh, launchLateReceipt = ::observe) }
@@ -355,82 +380,6 @@ class OfflineReadCacheTest {
         assertTrue(OfflineReadCache(storage, namespace = "ordinary-receipt").privateReadDenied(key))
         assertNull(cache.load(key, codec))
 
-    }
-
-    @Test
-    fun `ordinary country refresh does not wait for unrelated marker persistence`() = runTest {
-        val blocked = CompletableDeferred<Unit>()
-        val release = CompletableDeferred<Unit>()
-        val storage = object : OfflineCacheStorage {
-            val values = mutableMapOf<String, String>()
-            var hold = false
-            override fun getStringOrNull(key: String) = values[key]
-            override fun putString(key: String, value: String) { values[key] = value }
-            override fun remove(key: String) { values.remove(key) }
-            override suspend fun awaitPersistence() {
-                if (hold) { blocked.complete(Unit); release.await() }
-            }
-        }
-        val cache = OfflineReadCache(storage, "independent-country")
-        val key = OfflineReadCache.KEY_COUNTRIES_PROGRESS
-        val codec = CountryProgressDto.serializer()
-        val old = countryProgress("PL")
-        val fresh = countryProgress("DE")
-        cache.save(key, codec, old)
-        storage.hold = true
-        val unrelated = "entity:unrelated-country"
-        val denial = async { cache.resolvePrivateRead(unrelated, cache.beginPrivateRead(unrelated), false) }
-        blocked.await()
-        try {
-            val stale = cache.beginPrivateRead(key)
-            val current = cache.beginPrivateRead(key)
-            assertFalse(cache.grantCountryProgress(stale, old))
-            val granted = async { cache.grantCountryProgress(current, fresh) }
-            runCurrent()
-            assertTrue(granted.isCompleted, "An already authorized country read must not wait for another denial marker")
-            assertTrue(granted.await())
-            assertEquals(fresh, cache.load(key, codec))
-            val cancelled = cache.beginPrivateRead(key)
-            launch {
-                currentCoroutineContext().cancel()
-                cache.grantCountryProgress(cancelled, old)
-            }.join()
-            assertEquals(fresh, cache.load(key, codec))
-            assertFalse(cache.privateReadDenied(key))
-            assertTrue(cache.privateReadDenied(unrelated))
-        } finally { release.complete(Unit) }
-        assertTrue(denial.await())
-        val restored = OfflineReadCache(storage, "independent-country")
-        assertTrue(restored.privateReadDenied(unrelated))
-        assertEquals(fresh, restored.load(key, codec))
-        assertNull(OfflineReadCache(storage, "other-country").load(key, codec))
-    }
-
-    @Test
-    fun `ordinary allowed country response remains usable when offline persistence refuses writes`() = runTest {
-        val storage = object : OfflineCacheStorage {
-            val values = mutableMapOf<String, String>()
-            var refuse = false
-            override fun getStringOrNull(key: String) = values[key]
-            override fun putString(key: String, value: String) {
-                check(!refuse) { "injected unavailable storage" }
-                values[key] = value
-            }
-            override fun remove(key: String) {
-                check(!refuse) { "injected unavailable storage" }
-                values.remove(key)
-            }
-        }
-        val cache = OfflineReadCache(storage, "ordinary-country-refusal")
-        val key = OfflineReadCache.KEY_COUNTRIES_PROGRESS
-        val old = countryProgress("PL")
-        val fresh = countryProgress("DE")
-        cache.save(key, CountryProgressDto.serializer(), old)
-        storage.refuse = true
-        assertTrue(cache.grantCountryProgress(cache.beginPrivateRead(key), fresh))
-        assertFalse(cache.privateReadDenied(key))
-        assertTrue(cache.load(key, CountryProgressDto.serializer()) != fresh,
-            "A failed local write is not a durable receipt for the fresh response")
     }
 
     @Test
@@ -506,6 +455,55 @@ class OfflineReadCacheTest {
         cancelledGate.complete(Unit)
         job.join()
         assertTrue(OfflineReadCache(storage, namespace = "A").privateReadDenied(key))
+    }
+
+    @Test
+    fun `ordinary country refresh does not wait for unrelated marker persistence`() = runTest {
+        val blocked = CompletableDeferred<Unit>()
+        val release = CompletableDeferred<Unit>()
+        val storage = object : OfflineCacheStorage {
+            val values = mutableMapOf<String, String>()
+            var hold = false
+            override fun getStringOrNull(key: String) = values[key]
+            override fun putString(key: String, value: String) { values[key] = value }
+            override fun remove(key: String) { values.remove(key) }
+            override suspend fun awaitPersistence() {
+                if (hold) { blocked.complete(Unit); release.await() }
+            }
+        }
+        val cache = OfflineReadCache(storage, "independent-country")
+        val key = OfflineReadCache.KEY_COUNTRIES_PROGRESS
+        val codec = CountryProgressDto.serializer()
+        val old = countryProgress("PL")
+        val fresh = countryProgress("DE")
+        cache.save(key, codec, old)
+        storage.hold = true
+        val unrelated = "entity:unrelated-country"
+        val denial = async { cache.resolvePrivateRead(unrelated, cache.beginPrivateRead(unrelated), false) }
+        blocked.await()
+        try {
+            val stale = cache.beginPrivateRead(key)
+            val current = cache.beginPrivateRead(key)
+            assertFalse(cache.grantCountryProgress(stale, old))
+            val granted = async { cache.grantCountryProgress(current, fresh) }
+            runCurrent()
+            assertTrue(granted.isCompleted, "An already authorized country read must not wait for another denial marker")
+            assertTrue(granted.await())
+            assertEquals(fresh, cache.load(key, codec))
+            val cancelled = cache.beginPrivateRead(key)
+            launch {
+                currentCoroutineContext().cancel()
+                cache.grantCountryProgress(cancelled, old)
+            }.join()
+            assertEquals(fresh, cache.load(key, codec))
+            assertFalse(cache.privateReadDenied(key))
+            assertTrue(cache.privateReadDenied(unrelated))
+        } finally { release.complete(Unit) }
+        assertTrue(denial.await())
+        val restored = OfflineReadCache(storage, "independent-country")
+        assertTrue(restored.privateReadDenied(unrelated))
+        assertEquals(fresh, restored.load(key, codec))
+        assertNull(OfflineReadCache(storage, "other-country").load(key, codec))
     }
 
     private fun countryProgress(code: String) = CountryProgressDto(1, emptyList(),
@@ -1008,50 +1006,43 @@ class OfflineReadCacheTest {
     }
 
     @Test
-    fun `overview publication waits for its own durable index but not a later unrelated queue`() = runTest {
-        val storage = object : OfflineCacheStorage {
-            val values = mutableMapOf<String, String>()
-            var index = CompletableDeferred<Boolean>()
-            var entered = CompletableDeferred<Unit>()
-            override fun getStringOrNull(key: String) = values[key]
-            override fun putString(key: String, value: String) { values[key] = value }
-            override fun remove(key: String) { values.remove(key) }
-            override suspend fun awaitPersistence() = error("Must not wait the unrelated queue")
-            override suspend fun awaitPersistenceFor(keys: Set<String>): Boolean? {
-                val prefix = "tripventory.store.cache.overview-exact-index.overview_period_keys"
-                assertTrue("$prefix.manifest" in keys)
-                assertTrue(keys.any { it.startsWith("$prefix.g") && ".c" in it })
-                assertTrue(keys.all { it.startsWith("$prefix.") })
-                entered.complete(Unit)
-                return index.await()
+    fun `only the precise primary index receipt permits a period write during other catalogue work`() = runTest {
+        var gate = CompletableDeferred<Boolean>()
+        val storage = object : OfflineCacheStorage by InMemoryCacheStorage() {
+            var confirm = false
+            override suspend fun awaitPersistenceFor(keys: Set<String>): Boolean {
+                assertTrue(keys.all { it.startsWith("tripventory.store.cache.A.overview_period_keys.") })
+                assertTrue(keys.any { it.endsWith(".manifest") } && keys.any { it.endsWith(".c0") })
+                return if (confirm) true else gate.await()
             }
+            override suspend fun awaitPersistence() { error("Unrelated transaction queue must not be awaited") }
         }
-        val events = mutableListOf<LocalWriteResult>()
-        val cache = OfflineReadCache(MigratingStorage(storage, InMemoryCacheStorage()), "overview-exact-index",
-            onSave = { k, result -> if (k == OfflineReadCache.KEY_OVERVIEW_PERIOD_KEYS) events += result })
+        val cache = OfflineReadCache(MigratingStorage(storage, InMemoryCacheStorage()), namespace = "A")
+        val key = "overview_stats_v3_all"
         val payload = TopSightsProgressDto("TOP_1000_SIGHTS", 1, listOf("private"))
         val codec = TopSightsProgressDto.serializer()
-        for (i in 0..2) {
-            val key = "overview_stats_v3_$i"
-            storage.index = CompletableDeferred()
-            storage.entered = CompletableDeferred()
-            events.clear()
-            val publish = async { cache.saveOverviewPeriod(key, codec, payload) }
-            storage.entered.await()
-            assertFalse(publish.isCompleted)
-            assertNull(cache.load(key, codec))
-            assertTrue(events.isEmpty())
-            if (i == 2) io.tripventory.shared.offline.store.OfflineStorageProvider.reportDeferredFailure(
-                "tripventory.store.cache.overview-exact-index.overview_period_keys.manifest", LocalWriteResult.QuotaExceeded)
-            storage.index.complete(i != 1)
-            assertEquals(if (i == 1) LocalWriteResult.Failed("period-index") else LocalWriteResult.Stored, publish.await())
-            assertEquals(if (i == 1) null else payload, cache.load(key, codec))
-            assertEquals(listOf(when (i) {
-                0 -> LocalWriteResult.Stored
-                1 -> LocalWriteResult.Failed("period-index-receipt")
-                else -> LocalWriteResult.QuotaExceeded
-            }), events)
-        }
+        val writing = async { cache.saveOverviewPeriod(key, codec, payload) }
+        runCurrent()
+        assertFalse(writing.isCompleted)
+        assertNull(cache.load(key, codec))
+        gate.complete(false)
+        assertEquals(LocalWriteResult.Failed("period-index"), writing.await())
+        assertNull(cache.load(key, codec))
+        gate = CompletableDeferred()
+        val stalled = async { cache.saveOverviewPeriod(key, codec, payload) }
+        advanceTimeBy(1_999)
+        runCurrent()
+        assertFalse(stalled.isCompleted)
+        advanceTimeBy(1)
+        runCurrent()
+        assertTrue(stalled.isCompleted, "A hung index must release the shared lock after two seconds")
+        assertEquals(LocalWriteResult.Failed("period-index"), stalled.await())
+        gate.complete(true)
+        runCurrent()
+        assertNull(cache.load(key, codec), "A late index callback cannot authorize the abandoned payload")
+        storage.confirm = true
+        assertEquals(LocalWriteResult.Stored, cache.saveOverviewPeriod(key, codec, payload))
+        assertEquals(payload, cache.load(key, codec))
     }
 
     @Test
@@ -1171,4 +1162,80 @@ class OfflineReadCacheTest {
 
         assertNull(cache.load(OfflineReadCache.KEY_TOP_SIGHTS, TopSightsProgressDto.serializer()))
     }
+    @Test
+    fun `ordinary allowed country response remains usable when offline persistence refuses writes`() = runTest {
+        val storage = object : OfflineCacheStorage {
+            val values = mutableMapOf<String, String>()
+            var refuse = false
+            override fun getStringOrNull(key: String) = values[key]
+            override fun putString(key: String, value: String) {
+                check(!refuse) { "injected unavailable storage" }
+                values[key] = value
+            }
+            override fun remove(key: String) {
+                check(!refuse) { "injected unavailable storage" }
+                values.remove(key)
+            }
+        }
+        val cache = OfflineReadCache(storage, "ordinary-country-refusal")
+        val key = OfflineReadCache.KEY_COUNTRIES_PROGRESS
+        val old = countryProgress("PL")
+        val fresh = countryProgress("DE")
+        cache.save(key, CountryProgressDto.serializer(), old)
+        storage.refuse = true
+        assertTrue(cache.grantCountryProgress(cache.beginPrivateRead(key), fresh))
+        assertFalse(cache.privateReadDenied(key))
+        assertTrue(cache.load(key, CountryProgressDto.serializer()) != fresh,
+            "A failed local write is not a durable receipt for the fresh response")
+    }
+
+
+    @Test
+    fun `overview publication waits for its own durable index but not a later unrelated queue`() = runTest {
+        val storage = object : OfflineCacheStorage {
+            val values = mutableMapOf<String, String>()
+            var index = CompletableDeferred<Boolean>()
+            var entered = CompletableDeferred<Unit>()
+            override fun getStringOrNull(key: String) = values[key]
+            override fun putString(key: String, value: String) { values[key] = value }
+            override fun remove(key: String) { values.remove(key) }
+            override suspend fun awaitPersistence() = error("Must not wait the unrelated queue")
+            override suspend fun awaitPersistenceFor(keys: Set<String>): Boolean? {
+                val prefix = "tripventory.store.cache.overview-exact-index.overview_period_keys"
+                assertTrue("$prefix.manifest" in keys)
+                assertTrue(keys.any { it.startsWith("$prefix.g") && ".c" in it })
+                assertTrue(keys.all { it.startsWith("$prefix.") })
+                entered.complete(Unit)
+                return index.await()
+            }
+        }
+        val events = mutableListOf<LocalWriteResult>()
+        val cache = OfflineReadCache(MigratingStorage(storage, InMemoryCacheStorage()), "overview-exact-index",
+            onSave = { k, result -> if (k == OfflineReadCache.KEY_OVERVIEW_PERIOD_KEYS) events += result })
+        val payload = TopSightsProgressDto("TOP_1000_SIGHTS", 1, listOf("private"))
+        val codec = TopSightsProgressDto.serializer()
+        for (i in 0..2) {
+            val key = "overview_stats_v3_$i"
+            storage.index = CompletableDeferred()
+            storage.entered = CompletableDeferred()
+            events.clear()
+            val publish = async { cache.saveOverviewPeriod(key, codec, payload) }
+            storage.entered.await()
+            assertFalse(publish.isCompleted)
+            assertNull(cache.load(key, codec))
+            assertTrue(events.isEmpty())
+            if (i == 2) io.tripventory.shared.offline.store.OfflineStorageProvider.reportDeferredFailure(
+                "tripventory.store.cache.overview-exact-index.overview_period_keys.manifest", LocalWriteResult.QuotaExceeded)
+            storage.index.complete(i != 1)
+            assertEquals(if (i == 1) LocalWriteResult.Failed("period-index") else LocalWriteResult.Stored, publish.await())
+            assertEquals(if (i == 1) null else payload, cache.load(key, codec))
+            assertEquals(listOf(when (i) {
+                0 -> LocalWriteResult.Stored
+                1 -> LocalWriteResult.Failed("period-index-receipt")
+                else -> LocalWriteResult.QuotaExceeded
+            }), events)
+        }
+    }
+
+
 }

@@ -57,6 +57,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import io.tripventory.compose.airport.AirportRunwayMap
 import io.tripventory.shared.api.AirportKnowledgeDto
 import io.tripventory.shared.api.AirportProfileDto
 import io.tripventory.shared.api.AirportSnapshotEntryDto
@@ -201,6 +202,7 @@ internal fun AirportPassport(
                         AirportPassportStrip(profile, weather, hasClock)
                     }
                 }
+                profile.runways?.let { AirportRunwayMap(airport.geoEntityId, it) }
                 Surface(
                     modifier = Modifier.fillMaxWidth().testTag("airport-drawers"),
                     shape = MaterialTheme.shapes.medium,
