@@ -1,11 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:1199": {
-      "owner": "dot-c1338-helicopter-popup",
-      "expectedHead": "b0a68c40f3d3c4a768d4e447f3ba604b18419dc0",
-      "baseHead": "152857d2bb218f69632d05ebe2ea602b96c76bf7",
-      "leaseUntil": "2026-12-29T12:44:35.435Z"
-    }
-  }
+  "leases": {}
 }
