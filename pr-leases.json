@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:1164": {
+      "owner": "dot-f0123-board-conflict",
+      "expectedHead": "896c0285f9692c5b03d98e63198473417960998b",
+      "baseHead": "c66eb7b2e55a27d2add404040fc768f97c4a5a57",
+      "leaseUntil": "2026-12-29T00:30:29.033Z"
+    }
+  }
 }
