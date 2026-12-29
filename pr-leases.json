@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:1192": {
+      "owner": "dot-b0733-1192-marginalia-reconnect",
+      "expectedHead": "d1cfeb9c42a4c954c10331ebc71fd62d225bb7c2",
+      "baseHead": "7b63e7dffc07d7e1f75cd86b0620837cad178807",
+      "leaseUntil": "2026-12-29T06:51:25.762Z"
+    }
+  }
 }
