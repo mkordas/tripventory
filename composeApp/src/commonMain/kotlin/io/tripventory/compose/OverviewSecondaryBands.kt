@@ -68,7 +68,7 @@ private fun AirportWorldSet.overviewTitleKey(): String = when (this) {
     AirportWorldSet.CROWN_JEWELS -> UiTextWorld.OVERVIEW_AIRPORT_CROWN_JEWELS
 }
 
-private fun AirportWorldSet.overviewAccent(): Color = when (this) {
+internal fun AirportWorldSet.overviewAccent(): Color = when (this) {
     AirportWorldSet.MEGA_HUBS -> TripventorySemanticColors.hub
     AirportWorldSet.EXTREME_APPROACHES_STOL -> TripventorySemanticColors.challengingApproach
     AirportWorldSet.POLAR_RUNWAYS -> TripventorySemanticColors.polar
@@ -211,7 +211,7 @@ private fun AirportWorldSet.overviewDescriptionKey(): String? = when (this) {
     AirportWorldSet.CROWN_JEWELS -> null
 }
 
-private fun AirportWorldSet.highlightIcon() = when (this) {
+internal fun AirportWorldSet.highlightIcon() = when (this) {
     AirportWorldSet.MEGA_HUBS -> StatIcons.Public
     AirportWorldSet.EXTREME_APPROACHES_STOL -> StatIcons.Flame
     AirportWorldSet.POLAR_RUNWAYS -> StatIcons.Snowflake

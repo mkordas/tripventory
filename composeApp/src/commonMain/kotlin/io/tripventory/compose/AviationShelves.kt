@@ -1,14 +1,21 @@
 package io.tripventory.compose
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -21,6 +28,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -35,7 +47,6 @@ import io.tripventory.shared.offline.OfflineOutbox
 import io.tripventory.shared.offline.OfflineReadCache
 import io.tripventory.shared.offline.airports.AirportOfflineCatalogue
 import io.tripventory.shared.offline.airports.AirportSetProgress
-import io.tripventory.shared.domain.RarityTier
 import io.tripventory.shared.offline.airports.AirportWorldSet
 import io.tripventory.shared.offline.airports.AirportWorldSets
 import kotlinx.coroutines.currentCoroutineContext
@@ -75,16 +86,54 @@ internal fun PersonalFleetCard(readCache: OfflineReadCache, aircraftTypeApi: Air
         if (next.visible(readCache, privateFlightProjectionKeys) != null) fleet = next
     }
     val list = fleet?.visible(readCache, privateFlightProjectionKeys) ?: return
-    Card(
-        modifier = Modifier.fillMaxWidth().testTag("personal-fleet"),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
-    ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(strings.text(UiTextAviation.FLEET_TITLE), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-            Text(strings.text(UiTextAviation.FLEET_INTRO), style = MaterialTheme.typography.bodySmall)
-            if (list.isEmpty()) Text(strings.text(UiTextAviation.FLEET_EMPTY), style = MaterialTheme.typography.bodyMedium)
+    Column(Modifier.fillMaxWidth().testTag("personal-fleet")) {
+        HorizontalDivider(Modifier.padding(horizontal = 16.dp), color = MaterialTheme.colorScheme.outlineVariant)
+        AviationSummary(
+            icon = TripventoryIcons.Flight, accent = MaterialTheme.colorScheme.primary,
+            title = strings.text(UiTextAviation.FLEET_TITLE),
+            description = strings.text(if (list.isEmpty()) UiTextAviation.FLEET_EMPTY else UiTextAviation.FLEET_INTRO)
+        )
+        if (list.isNotEmpty()) Column(Modifier.padding(horizontal = 16.dp)) {
             list.forEach { FleetCard(it, strings) }
+        }
+    }
+}
+
+@Composable
+internal fun AviationSummary(
+    icon: ImageVector,
+    accent: Color,
+    title: String,
+    description: String?,
+    action: @Composable () -> Unit = {}
+) {
+    val largeText = LocalDensity.current.fontScale > 1.3f
+    val badge: @Composable () -> Unit = {
+        Icon(icon, null, Modifier.size(40.dp).background(accent.copy(alpha = 0.12f),
+            MaterialTheme.shapes.small).padding(8.dp), tint = accent)
+    }
+    val copy: @Composable (Modifier) -> Unit = { modifier ->
+        Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+            if (description != null) Text(description, style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+    if (largeText) {
+        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically) {
+                badge()
+                action()
+            }
+            copy(Modifier.fillMaxWidth())
+        }
+    } else {
+        Row(Modifier.fillMaxWidth().padding(16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.CenterVertically) {
+            badge()
+            copy(Modifier.weight(1f))
+            action()
         }
     }
 }
@@ -142,33 +191,23 @@ internal fun AirportWorldSetsCard(catalogue: AirportOfflineCatalogue, readCache:
             progress = next
     }
     val sets = progress?.takeIf { catalogue.revision.value == revision }
-        ?.visible(readCache, privateAirportHistoryKeys)?.takeIf { it.any { s -> s.total > 0 } } ?: return
-    Card(
-        modifier = Modifier.fillMaxWidth().testTag("airport-world-sets"),
-        shape = RoundedCornerShape(16.dp),
-        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
-    ) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(strings.text(UiTextAviation.SETS_TITLE), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
-            Text(strings.text(UiTextAviation.SETS_INTRO), style = MaterialTheme.typography.bodySmall)
-            sets.filter { it.total > 0 }.forEach { set ->
-                Column(Modifier.testTag("airport-set-${set.set.name.lowercase()}"), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        val accent = if (set.set == AirportWorldSet.CROWN_JEWELS) RarityTier.EPIC.accent()
-                            else androidx.compose.ui.graphics.Color.Unspecified
-                        Text(strings.text(set.set.titleKey()), color = accent, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
-                        Text(airportSetProgressText(set, strings), color = accent, style = MaterialTheme.typography.labelMedium)
-                    }
-                    crownCatalogueNotice(set, strings)?.let {
-                        Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                    if (set.crownCoverage != null && !set.historyKnown) {
-                        Text(strings.text(UiTextWorld.OVERVIEW_AIRPORT_HISTORY_INCOMPLETE),
-                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                    if (set.visited.isNotEmpty()) {
-                        Text(set.visited.joinToString(" ") { it.iataCode }, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
+        ?.visible(readCache, privateAirportHistoryKeys)?.filter { it.total > 0 }?.takeIf { it.isNotEmpty() } ?: return
+    Column(Modifier.fillMaxWidth().testTag("airport-world-sets"), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(strings.text(UiTextAviation.SETS_TITLE), style = MaterialTheme.typography.titleLarge,
+            fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onBackground)
+        Text(strings.text(UiTextAviation.SETS_INTRO), style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant)
+        BoxWithConstraints(Modifier.fillMaxWidth().padding(top = 8.dp)) {
+            val scale = LocalDensity.current.fontScale.coerceAtLeast(1f)
+            // Long lists of visited codes should wrap across the page, without stretching adjacent sets.
+            val compactWidth = maxWidth < 300.dp * scale
+            if (maxWidth >= 232.dp * scale * sets.size && sets.all { it.done <= 6 }) {
+                Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    sets.forEach { AirportSetMeter(it, strings, Modifier.weight(1f).fillMaxHeight(), stacked = true, equalHeight = true) }
+                }
+            } else {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    sets.forEach { AirportSetMeter(it, strings, Modifier.fillMaxWidth(), stacked = compactWidth) }
                 }
             }
         }
@@ -183,3 +222,63 @@ internal fun crownCatalogueNotice(set: AirportSetProgress, strings: UiStrings): 
     set.crownCoverage?.takeIf { it.unavailable.isNotEmpty() }?.let {
         strings.text(UiTextAviation.CROWN_CATALOGUE_PARTIAL, it.members.size, it.editionSize)
     }
+
+@Composable
+private fun AirportSetMeter(
+    set: AirportSetProgress,
+    strings: UiStrings,
+    modifier: Modifier,
+    stacked: Boolean,
+    equalHeight: Boolean = false
+) {
+    val accent = set.set.overviewAccent()
+    Column(
+        modifier.testTag("airport-set-${set.set.name.lowercase()}")
+            .clip(MaterialTheme.shapes.large)
+            .background(MaterialTheme.colorScheme.surfaceContainerLow)
+            .background(Brush.horizontalGradient(listOf(accent.copy(alpha = 0.16f), Color.Transparent)))
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        val label: @Composable (Modifier) -> Unit = { labelModifier ->
+            Text(strings.text(set.set.titleKey()), style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurface,
+                modifier = labelModifier)
+        }
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Icon(set.set.highlightIcon(), null, Modifier.size(24.dp), tint = accent)
+            if (set.crownProgressPartial) {
+                label(Modifier.weight(1f))
+            } else {
+                if (!stacked) label(Modifier.weight(1f))
+                Text(airportSetProgressText(set, strings),
+                    style = if (stacked) MaterialTheme.typography.titleLarge else MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold, color = accent)
+            }
+        }
+        if (set.crownProgressPartial) {
+            Text(airportSetProgressText(set, strings), modifier = Modifier.fillMaxWidth(),
+                style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Bold, color = accent)
+            crownCatalogueNotice(set, strings)?.let {
+                Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            if (!set.historyKnown) {
+                Text(strings.text(UiTextWorld.OVERVIEW_AIRPORT_HISTORY_INCOMPLETE),
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        } else {
+            if (stacked) label(if (equalHeight) Modifier.weight(1f) else Modifier)
+            LinearProgressIndicator(
+                progress = { set.done.toFloat() / set.total },
+                modifier = Modifier.fillMaxWidth(),
+                color = accent,
+                trackColor = accent.copy(alpha = 0.18f),
+                drawStopIndicator = {}
+            )
+        }
+        if (set.visited.isNotEmpty()) {
+            Text(set.visited.joinToString(" ") { it.iataCode }, style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}

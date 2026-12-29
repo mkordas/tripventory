@@ -183,6 +183,19 @@ class PreviewControlsWebE2ETest : WebE2ESupport() {
             page.locator("#navigation-flights").clickCompose()
             page.openAirportTools()
             val flightJewel = page.locator("#airport-world-sets #airport-set-crown_jewels")
+            // Records and manual entry can put this lazy item beyond the mounted rows.
+            val mainList = page.locator("#main-scroll-list")
+            for (step in 1..24) {
+                if (flightJewel.count() == 1) break
+                val pane = checkNotNull(mainList.boundingBox())
+                page.mouse().move(pane.x + 8.0, pane.y + pane.height / 2.0)
+                page.mouse().wheel(0.0, pane.height * 0.4)
+                try {
+                    flightJewel.waitFor(Locator.WaitForOptions().setTimeout(750.0))
+                } catch (_: com.microsoft.playwright.TimeoutError) {
+                    // Scroll to the next real viewport, then require the card and all facts below.
+                }
+            }
             flightJewel.getByText("Airport Crown Jewels").waitFor()
             flightJewel.getByText("SAB").waitFor()
             flightJewel.getByText(java.util.regex.Pattern.compile("^1( known)? of 14$")).waitFor()
