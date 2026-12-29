@@ -537,6 +537,22 @@ abstract class WebE2ESupport {
         page.locator("#first-atlas-skip").waitFor()
     }
 
+    protected fun openResetOverviewAfterFirstAtlas() {
+        val summary = page.waitForResponse({ response ->
+            response.request().method() == "GET" &&
+                java.net.URI(response.url()).path == "/api/v1/dashboard/summary"
+        }) { page.navigate("$webBaseUrl/#/overview") }
+        assertTrue(summary.ok(), "Expected the real reset account summary")
+        val body = com.google.gson.JsonParser.parseString(summary.text()).asJsonObject
+        for (field in listOf("totalFlights", "visitedPlaces", "visitedCountries", "totalRoadTrips", "activeRecordings")) {
+            assertEquals(0, body.get(field).asInt, "Reset fixture must start with zero $field")
+        }
+        // A fresh browser with the verified empty summary must mount its chooser.
+        // Ordinary stats and even the retry button can appear before hydration
+        // completes. Use the actual Compose shadow-root skip, never that placeholder.
+        dismissFirstAtlasForEmptyAccount()
+    }
+
     /** A reset account lands on the real first-atlas entry. Skip using its actual control,
      * then wait for the standard Overview; never inject preferences or hidden navigation.
      */
@@ -582,8 +598,7 @@ abstract class WebE2ESupport {
                 if (right > left && bottom > top) pane = [left,top,right-left,bottom-top];
             }
             const overview = find('overview-stats');
-            const settled = find('overview-first-atlas-decision-settled');
-            const ready = settled.length === 1 && overview.length === 1 && !!box(overview[0]) &&
+            const ready = overview.length === 1 && !!box(overview[0]) &&
                 !document.getElementById('tripventory-startup') &&
                 skip.length === 0 && find('first-atlas-entry').length === 0 &&
                 find('first-atlas-import').length === 0 && (location.hash === '#/overview' || location.hash === '');
@@ -658,6 +673,7 @@ abstract class WebE2ESupport {
         }, Page.WaitForConditionOptions().setTimeout(30_000.0))
     }
 
+
     /**
      * Clicks a transient Compose suggestion or dropdown option and waits for it to disappear from
      * the accessibility DOM so post-collapse sibling coordinates are flushed before the next click.
@@ -730,7 +746,11 @@ abstract class WebE2ESupport {
     ) {
         val (year, month, day) = isoDate.split("-").map { it.toInt() }
         val field = locator("#$tag")
-        if (openFromMainList) field.clickComposeInMainList(minimumStableMillis = 200L)
+        if (openFromMainList && tag == "road-trip-dates") {
+            // A receipt notice can move the picker by a whole row after it scrolls into view.
+            field.scrollComposeInMainList(minimumStableMillis = 200L)
+            field.clickPaintedControl("main-scroll-list")
+        } else if (openFromMainList) field.clickComposeInMainList(minimumStableMillis = 200L)
         else field.clickCompose()
         locator("#$tag-step-year").clickCompose()
         val yearChip = locator("#$tag-year-$year")
@@ -1094,6 +1114,135 @@ abstract class WebE2ESupport {
     /** Permanent, reusable review checkpoint. No request means no review images. */
     protected fun evidenceRequested(view: String): Boolean =
         System.getenv("TRIPVENTORY_SCREENSHOT_VIEWS").orEmpty().split(",").contains(view)
+
+    private fun remainingPaintRpcMillis(deadline: Long, capMillis: Double): Double? {
+        val remaining = (deadline - System.nanoTime()) / 1_000_000.0
+        return if (remaining > 0.0) minOf(capMillis, remaining).coerceAtLeast(1.0) else null
+    }
+
+    protected data class PaintBounds(val x: Double, val y: Double, val width: Double, val height: Double)
+
+    // One browser snapshot avoids four independent element-handle lookups per frame.
+    // Locator unions preserve Playwright's traversal of Compose's open shadow roots.
+    private fun Locator.paintBounds(containerId: String, deadline: Long): Pair<PaintBounds, PaintBounds>? {
+        if (System.nanoTime() >= deadline) return null
+        val raw = evaluateAll(
+            """(nodes, containerId) => {
+                if (nodes.length !== 2 || nodes.some(n => !n.id || !n.isConnected || !n.getClientRects().length ||
+                    getComputedStyle(n).visibility !== 'visible')) return [];
+                const containers = nodes.filter(n => n.id === containerId);
+                if (containers.length !== 1) return [];
+                const rect = n => {
+                    const b = n.getBoundingClientRect();
+                    return [b.x, b.y, b.width, b.height];
+                };
+                return [...rect(nodes.find(n => n.id !== containerId)), ...rect(containers[0])];
+            }""", containerId,
+        ) as? List<*> ?: return null
+        if (raw.size != 8 || System.nanoTime() >= deadline) return null
+        val values = raw.map { (it as? Number)?.toDouble()?.takeIf { it.isFinite() } ?: return null }
+        fun bounds(i: Int) = PaintBounds(values[i], values[i + 1], values[i + 2], values[i + 3])
+        return bounds(0) to bounds(4)
+    }
+
+    private fun Page.paintFrame(deadline: Long, clip: PaintBounds? = null): ByteArray? {
+        // GPU screenshot encoding can take longer than a geometry RPC, but must
+        // never outlive the one end-to-end admission deadline.
+        val timeout = remainingPaintRpcMillis(deadline, 2500.0) ?: return null
+        val options = Page.ScreenshotOptions().setTimeout(timeout)
+        clip?.let { options.setClip(it.x, it.y, it.width, it.height) }
+        return try { screenshot(options) }
+        catch (_: com.microsoft.playwright.TimeoutError) { null }
+    }
+
+    /**
+     * A semantic rectangle can remain unchanged while the Compose canvas is one layout behind.
+     * For the few map-adjacent actions with a demonstrated stale hit, require three actual
+     * identical painted target frames over at least 350 ms, and re-read the complete geometry
+     * after each capture. This runs even when no screenshot publication was requested.
+     */
+    protected fun Locator.clickPaintedControl(containerId: String) {
+        check(isEnabled()) { "Compose target is disabled: $this" }
+        val box = requireStablePaintedBounds(verticalInset = 0.0, containerId = containerId)
+        page().mouse().click(box.x + box.width / 2.0, box.y + box.height / 2.0)
+    }
+
+    protected fun requireSeededAirportEmblem(): PaintBounds {
+        // A country alone can make the globe available. Require the flight
+        // endpoints and real airport catalogue before input or evidence.
+        val entry = page.locator("#overview-worldmark")
+        val airports = java.util.regex.Pattern.compile("Airports:[\\s\\u00a0\\u202f]*2[\\s\\u00a0\\u202f]*/[\\s\\u00a0\\u202f]*[1-9][0-9]*(?=\\.|$)")
+        // The catalogue is fetched asynchronously after the emblem mounts.
+        // Match the existing 30 s page condition budget for the real label.
+        page.waitForCondition { airports.matcher(entry.getAttribute("aria-label").orEmpty()).find() }
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(entry).hasAttribute("aria-label", airports)
+        return entry.requireStablePaintedBounds(verticalInset = 0.0)
+    }
+
+    protected fun Locator.requireStablePaintedBounds(
+        browserBottomInset: Double = 0.0,
+        verticalInset: Double = 8.0,
+        minimumTargetHeight: Double = 0.0,
+        minimumColors: Int = 8,
+        containerId: String = "main-scroll-list",
+        paintReady: (java.awt.image.BufferedImage) -> Boolean = { true },
+    ): PaintBounds {
+        val deadline = System.nanoTime() + Duration.ofSeconds(30).toNanos()
+        // The storage receipt banner appears asynchronously and shifts the content by
+        // a full row. An extra match invalidates the entire sample until it clears.
+        // A pending receipt is neutral. It can still move a painted action.
+        // Observe the whole notice in any language, including quota and failure.
+        val transientNotice = page().locator("#offline-copy-notice")
+        val pair = this.or(page().locator("#$containerId")).or(transientNotice)
+        var previousFrame: ByteArray? = null
+        var previousTarget: PaintBounds? = null
+        var previousList: PaintBounds? = null
+        var result: PaintBounds? = null
+        var equalFrames = 0
+        var stableSince = 0L
+        fun same(a: PaintBounds?, b: PaintBounds) =
+            a != null && kotlin.math.abs(a.x - b.x) < 1.0 && kotlin.math.abs(a.y - b.y) < 1.0 &&
+                kotlin.math.abs(a.width - b.width) < 1.0 && kotlin.math.abs(a.height - b.height) < 1.0
+        fun reset() {
+            previousFrame = null; previousTarget = null; previousList = null; equalFrames = 0
+        }
+        page().waitForCondition({
+            val (target, pane) = pair.paintBounds(containerId, deadline) ?: run {
+                reset(); return@waitForCondition false
+            }
+            val viewport = checkNotNull(page().viewportSize())
+            if (target.width <= 0.0 || target.height <= 0.0 ||
+                target.height < minimumTargetHeight || target.x < maxOf(0.0, pane.x) ||
+                target.x + target.width > minOf(viewport.width.toDouble(), pane.x + pane.width) ||
+                target.y < maxOf(0.0, pane.y + verticalInset) ||
+                target.y + target.height > minOf(pane.y + pane.height - verticalInset, viewport.height - browserBottomInset)
+            ) {
+                reset(); return@waitForCondition false
+            }
+            val frame = page().paintFrame(deadline, target)
+            val (currentTarget, currentList) = pair.paintBounds(containerId, deadline) ?: run {
+                reset(); return@waitForCondition false
+            }
+            if (frame == null || !same(target, currentTarget) || !same(pane, currentList)) {
+                reset(); return@waitForCondition false
+            }
+            val matches = same(previousTarget, target) && same(previousList, pane) && previousFrame?.contentEquals(frame) == true
+            if (matches) equalFrames++ else { equalFrames = 0; stableSince = System.nanoTime() }
+            previousFrame = frame; previousTarget = target; previousList = pane
+            if (equalFrames < 2 || System.nanoTime() - stableSince < 350_000_000L) return@waitForCondition false
+            val painted = javax.imageio.ImageIO.read(frame.inputStream()) ?: return@waitForCondition false
+            val colors = mutableSetOf<Int>()
+            for (y in 0 until painted.height step 2) {
+                for (x in 0 until painted.width step 2) colors.add(painted.getRGB(x, y))
+            }
+            if (colors.size < minimumColors || !paintReady(painted)) return@waitForCondition false
+            if (System.nanoTime() >= deadline) return@waitForCondition false
+            result = currentTarget
+            true
+        }, Page.WaitForConditionOptions().setTimeout(30_000.0))
+        return checkNotNull(result)
+    }
+
 
     protected fun captureEvidence(view: String, stable: Boolean = false) {
         if (!evidenceRequested(view)) return
