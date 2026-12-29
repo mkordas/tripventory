@@ -3,7 +3,7 @@
 art_key	canonical_id	shard	hero	status	source_hash	sibling_of
 sight-aconcagua	aconcagua	non-unesco/08	false	BRIEFED		
 sight-fitz-roy	fitz-roy	non-unesco/08	false	BRIEFED		
-sight-iguazu-falls	iguazu-falls	non-unesco/08	true	BRIEFED		
+sight-iguazu-falls	iguazu-falls	non-unesco/08	true	DRAWN	a8247dacb987dbe3569bb0b6b451e2a3a14977a697958d01444a90b9552f7e74	
 sight-tierra-del-fuego	tierra-del-fuego	non-unesco/08	false	BRIEFED		
 sight-salar-de-uyuni	salar-de-uyuni	non-unesco/08	false	BRIEFED		
 sight-sugarloaf-mountain	sugarloaf-mountain	non-unesco/08	false	BRIEFED		

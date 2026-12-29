@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "artKey": "sight-skocjan-caves",
+  "svgSha256": "9f984bbfa17093a12713c22703a9328cc87829566d07d098f94387e6094205ca",
+  "placeSha256": "8f79142c70869e97042368abb5f9784f7a70df1ec3a6bb67573bca5f4355e808",
+  "briefSha256": "b07e536336b1be8eedef0952efc20a9497d7fba0be0a3c6ccab71a1e4db0e569",
+  "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+  "factualReviewSha256": "313da97ea842df368256c12638e5c8ab3035a3dadde60428d51005a260a3a253",
+  "rendererVersion": "tv-place-art-v2-9643df73cdf9029e286c31a30574754806ffe543",
+  "author": "tv-890-golden-author",
+  "g1": {
+    "passed": true,
+    "occupancyRatio": 0.8831521739130435,
+    "legibleAt24dp": true,
+    "checkedOn": "2026-12-29"
+  },
+  "g2": {
+    "passed": true,
+    "maxIoU": 0.842756183745583,
+    "nearestArtKey": "sight-petra",
+    "siblingReviews": []
+  },
+  "g3": {
+    "passed": true,
+    "reviewer": "g3-independent-session",
+    "reviewedOn": "2026-12-29",
+    "verifiedFeatures": [
+      "slender high footbridge across a deep underground canyon",
+      "vaulted rock arch framing the chasm"
+    ],
+    "notes": "G3 inspection of the committed golden contact sheet and ICON/PLATE renders against the READY brief after owner acceptance of the designs.",
+    "inputBinding": [
+      "9f984bbfa17093a12713c22703a9328cc87829566d07d098f94387e6094205ca",
+      "8f79142c70869e97042368abb5f9784f7a70df1ec3a6bb67573bca5f4355e808",
+      "b07e536336b1be8eedef0952efc20a9497d7fba0be0a3c6ccab71a1e4db0e569",
+      "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+      "313da97ea842df368256c12638e5c8ab3035a3dadde60428d51005a260a3a253",
+      "tv-place-art-v2-9643df73cdf9029e286c31a30574754806ffe543"
+    ]
+  },
+  "g4": {
+    "passed": false,
+    "reviewer": "g4-independent-session",
+    "reviewedOn": "2026-12-29",
+    "testId": "g4-b67748206f73",
+    "attempts": [
+      {
+        "attemptNumber": 1,
+        "promptMode": "NAME",
+        "candidates": [
+          "Eisriesenwelt",
+          "Dachstein Giant Ice Cave",
+          "Škocjan Caves",
+          "Postojna Cave",
+          "Blue Grotto, Capri"
+        ],
+        "selectedCandidate": "Eisriesenwelt",
+        "correct": false,
+        "recordedAt": "2026-12-29",
+        "reviewer": "g4-independent-session",
+        "testId": "g4-b67748206f73",
+        "expectedAnswer": "Škocjan Caves",
+        "inputBinding": [
+          "9f984bbfa17093a12713c22703a9328cc87829566d07d098f94387e6094205ca",
+          "8f79142c70869e97042368abb5f9784f7a70df1ec3a6bb67573bca5f4355e808",
+          "b07e536336b1be8eedef0952efc20a9497d7fba0be0a3c6ccab71a1e4db0e569",
+          "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+          "313da97ea842df368256c12638e5c8ab3035a3dadde60428d51005a260a3a253",
+          "tv-place-art-v2-9643df73cdf9029e286c31a30574754806ffe543"
+        ],
+        "iconSha256": "51f20820e17c92fa74f761ed150e19cc25a4b04ddaa13bdd873991c4efd62d92"
+      }
+    ]
+  }
+}

@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "artKey": "sight-matterhorn",
+  "svgSha256": "95ab437202ab98db825b913052569c004439cc6bd1d3cd61bd4dc1f2c6dd3577",
+  "placeSha256": "d40e679eeb05c22a74e2b42ad95d40bc615ca8191ea29d1f6be842f886d0a613",
+  "briefSha256": "f46a69c36c3090a42b7e82a07747946b858d2682ee8d9b277d55ceb1b51151da",
+  "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+  "factualReviewSha256": "f0523de33a0bbadbdf5ff8c4d825c14ce68865a489fdb37d4a8bba754a138023",
+  "rendererVersion": "tv-place-art-v2-9643df73cdf9029e286c31a30574754806ffe543",
+  "author": "tv-890-golden-author",
+  "g1": {
+    "passed": true,
+    "occupancyRatio": 0.7925724637681159,
+    "legibleAt24dp": true,
+    "checkedOn": "2026-12-29"
+  },
+  "g2": {
+    "passed": true,
+    "maxIoU": 0.6865203761755486,
+    "nearestArtKey": "sight-yosemite",
+    "siblingReviews": []
+  },
+  "g3": {
+    "passed": true,
+    "reviewer": "g3-independent-session",
+    "reviewedOn": "2026-12-29",
+    "verifiedFeatures": [
+      "asymmetric pointed mountain horn with sweeping ridge",
+      "steep dark rock face contrasting with snow"
+    ],
+    "notes": "G3 inspection of the committed golden contact sheet and ICON/PLATE renders against the READY brief after owner acceptance of the designs.",
+    "inputBinding": [
+      "95ab437202ab98db825b913052569c004439cc6bd1d3cd61bd4dc1f2c6dd3577",
+      "d40e679eeb05c22a74e2b42ad95d40bc615ca8191ea29d1f6be842f886d0a613",
+      "f46a69c36c3090a42b7e82a07747946b858d2682ee8d9b277d55ceb1b51151da",
+      "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+      "f0523de33a0bbadbdf5ff8c4d825c14ce68865a489fdb37d4a8bba754a138023",
+      "tv-place-art-v2-9643df73cdf9029e286c31a30574754806ffe543"
+    ]
+  },
+  "g4": {
+    "passed": true,
+    "reviewer": "g4-independent-session",
+    "reviewedOn": "2026-12-29",
+    "testId": "g4-b67748206f73",
+    "attempts": [
+      {
+        "attemptNumber": 1,
+        "promptMode": "NAME",
+        "candidates": [
+          "Jungfrau",
+          "Matterhorn",
+          "Mont Blanc",
+          "Eiger",
+          "Grossglockner"
+        ],
+        "selectedCandidate": "Matterhorn",
+        "correct": true,
+        "recordedAt": "2026-12-29",
+        "reviewer": "g4-independent-session",
+        "testId": "g4-b67748206f73",
+        "expectedAnswer": "Matterhorn",
+        "inputBinding": [
+          "95ab437202ab98db825b913052569c004439cc6bd1d3cd61bd4dc1f2c6dd3577",
+          "d40e679eeb05c22a74e2b42ad95d40bc615ca8191ea29d1f6be842f886d0a613",
+          "f46a69c36c3090a42b7e82a07747946b858d2682ee8d9b277d55ceb1b51151da",
+          "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+          "f0523de33a0bbadbdf5ff8c4d825c14ce68865a489fdb37d4a8bba754a138023",
+          "tv-place-art-v2-9643df73cdf9029e286c31a30574754806ffe543"
+        ],
+        "iconSha256": "4bb7900f6a1682fc41481e4c4c7a1ad1aeb454cc33c0d0224a11fae83b68cb61"
+      }
+    ]
+  }
+}

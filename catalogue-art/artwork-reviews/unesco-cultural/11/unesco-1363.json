@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "artKey": "unesco-1363",
+  "svgSha256": "e6ed8764a658aa17b63489172d611a7d5f9f302258d4a4c6073d394b134a2305",
+  "placeSha256": "3dcb484fe95ccf4505b9345bf675936c45860144cc0c6b8fedfb173ffaea0703",
+  "briefSha256": "2d1f29283d97ac10810d6f202f67688c066bd9dab339798e2c4c403e1fe8a5d8",
+  "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+  "factualReviewSha256": "5b44e9947e68b1e883a7b0220146af54c11ae69398e051f7f7461ee27d3f8687",
+  "rendererVersion": "tv-place-art-v2-9643df73cdf9029e286c31a30574754806ffe543",
+  "author": "tv-890-golden-author",
+  "g1": {
+    "passed": true,
+    "occupancyRatio": 0.8944746376811593,
+    "legibleAt24dp": true,
+    "checkedOn": "2026-12-29"
+  },
+  "g2": {
+    "passed": true,
+    "maxIoU": 0.701010101010101,
+    "nearestArtKey": "sight-skocjan-caves",
+    "siblingReviews": []
+  },
+  "g3": {
+    "passed": true,
+    "reviewer": "g3-independent-session",
+    "reviewedOn": "2026-12-29",
+    "verifiedFeatures": [
+      "reconstructed thatched prehistoric timber dwelling on visible wooden piles",
+      "cluster of vertical wooden piles in lake water",
+      "timber walkway plank to shore",
+      "distant alpine mountain ridge backdrop"
+    ],
+    "notes": "G3 inspection of the committed golden contact sheet and ICON/PLATE renders against the READY brief after owner acceptance of the designs.",
+    "inputBinding": [
+      "e6ed8764a658aa17b63489172d611a7d5f9f302258d4a4c6073d394b134a2305",
+      "3dcb484fe95ccf4505b9345bf675936c45860144cc0c6b8fedfb173ffaea0703",
+      "2d1f29283d97ac10810d6f202f67688c066bd9dab339798e2c4c403e1fe8a5d8",
+      "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+      "5b44e9947e68b1e883a7b0220146af54c11ae69398e051f7f7461ee27d3f8687",
+      "tv-place-art-v2-9643df73cdf9029e286c31a30574754806ffe543"
+    ]
+  },
+  "g4": {
+    "passed": true,
+    "reviewer": "g4-independent-session",
+    "reviewedOn": "2026-12-29",
+    "testId": "g4-b67748206f73",
+    "attempts": [
+      {
+        "attemptNumber": 1,
+        "promptMode": "MOTIF",
+        "candidates": [
+          "twin Baroque abbey towers",
+          "reconstructed thatched prehistoric timber dwelling on visible wooden piles",
+          "red train crossing curved Landwasser viaduct",
+          "Bern's curved Aare river peninsula",
+          "long crenellated defensive wall climbing hill"
+        ],
+        "selectedCandidate": "reconstructed thatched prehistoric timber dwelling on visible wooden piles",
+        "correct": true,
+        "recordedAt": "2026-12-29",
+        "reviewer": "g4-independent-session",
+        "testId": "g4-b67748206f73",
+        "expectedAnswer": "reconstructed thatched prehistoric timber dwelling on visible wooden piles",
+        "inputBinding": [
+          "e6ed8764a658aa17b63489172d611a7d5f9f302258d4a4c6073d394b134a2305",
+          "3dcb484fe95ccf4505b9345bf675936c45860144cc0c6b8fedfb173ffaea0703",
+          "2d1f29283d97ac10810d6f202f67688c066bd9dab339798e2c4c403e1fe8a5d8",
+          "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+          "5b44e9947e68b1e883a7b0220146af54c11ae69398e051f7f7461ee27d3f8687",
+          "tv-place-art-v2-9643df73cdf9029e286c31a30574754806ffe543"
+        ],
+        "iconSha256": "e7f6c386ce2941b7315fffc3480cb4c36426af9b86f672762d97ed7f79f89ae6"
+      }
+    ]
+  }
+}

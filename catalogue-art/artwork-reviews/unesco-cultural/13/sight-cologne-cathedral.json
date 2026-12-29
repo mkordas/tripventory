@@ -1,0 +1,77 @@
+{
+  "schemaVersion": 1,
+  "artKey": "sight-cologne-cathedral",
+  "svgSha256": "75e7c407bb3d55fa86b743c9956bfe8b0dfbd466bc01ed7bf0f2abb91e094163",
+  "placeSha256": "8c7450eef7e9deca2a5d2b1e75cad7b06d32c76e5e0a75f1e225898eb5216c6c",
+  "briefSha256": "3bd80f9cb0d882974bcfe5c9389d42853deba5f2ce4ce777a6a5d6113122b22e",
+  "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+  "factualReviewSha256": "f9da2e2274f1e7608644d50ba1a8b5db17851b6e7188d843e013952444c55fdf",
+  "rendererVersion": "tv-place-art-v2-9643df73cdf9029e286c31a30574754806ffe543",
+  "author": "tv-890-golden-author",
+  "g1": {
+    "passed": true,
+    "occupancyRatio": 0.8265398550724637,
+    "legibleAt24dp": true,
+    "checkedOn": "2026-12-29"
+  },
+  "g2": {
+    "passed": true,
+    "maxIoU": 0.7314814814814815,
+    "nearestArtKey": "sight-notre-dame-paris",
+    "siblingReviews": []
+  },
+  "g3": {
+    "passed": true,
+    "reviewer": "g3-independent-session",
+    "reviewedOn": "2026-12-29",
+    "verifiedFeatures": [
+      "twin openwork Gothic spires",
+      "deeply recessed triple west portals",
+      "steep nave roofline",
+      "pointed lancet rose-bay window"
+    ],
+    "notes": "G3 inspection of the committed golden contact sheet and ICON/PLATE renders against the READY brief after owner acceptance of the designs.",
+    "inputBinding": [
+      "75e7c407bb3d55fa86b743c9956bfe8b0dfbd466bc01ed7bf0f2abb91e094163",
+      "8c7450eef7e9deca2a5d2b1e75cad7b06d32c76e5e0a75f1e225898eb5216c6c",
+      "3bd80f9cb0d882974bcfe5c9389d42853deba5f2ce4ce777a6a5d6113122b22e",
+      "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+      "f9da2e2274f1e7608644d50ba1a8b5db17851b6e7188d843e013952444c55fdf",
+      "tv-place-art-v2-9643df73cdf9029e286c31a30574754806ffe543"
+    ]
+  },
+  "g4": {
+    "passed": true,
+    "reviewer": "g4-independent-session",
+    "reviewedOn": "2026-12-29",
+    "testId": "g4-b67748206f73",
+    "attempts": [
+      {
+        "attemptNumber": 1,
+        "promptMode": "NAME",
+        "candidates": [
+          "Castles of Augustusburg and Falkenlust at Brühl",
+          "Frontiers of the Roman Empire – The Lower German Limes",
+          "Aachen Cathedral",
+          "Cologne Cathedral",
+          "Zollverein Coal Mine Industrial Complex in Essen"
+        ],
+        "selectedCandidate": "Cologne Cathedral",
+        "correct": true,
+        "recordedAt": "2026-12-29",
+        "reviewer": "g4-independent-session",
+        "testId": "g4-b67748206f73",
+        "expectedAnswer": "Cologne Cathedral",
+        "inputBinding": [
+          "75e7c407bb3d55fa86b743c9956bfe8b0dfbd466bc01ed7bf0f2abb91e094163",
+          "8c7450eef7e9deca2a5d2b1e75cad7b06d32c76e5e0a75f1e225898eb5216c6c",
+          "3bd80f9cb0d882974bcfe5c9389d42853deba5f2ce4ce777a6a5d6113122b22e",
+          "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+          "f9da2e2274f1e7608644d50ba1a8b5db17851b6e7188d843e013952444c55fdf",
+          "tv-place-art-v2-9643df73cdf9029e286c31a30574754806ffe543"
+        ],
+        "iconSha256": "9f7b1f0557ec8272291d00308c8559b24e1e90dbe2ede417ff85d0ee2c1f500e"
+      }
+    ]
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-notre-dame-paris",
+  "placeSha256": "5d20bfa6731f413509be38c8b60e3b9b6f24e81351984815972bb36ac0f95702",
+  "briefSha256": "c59ce5451cfd04dc2bce54037075fb64864492c42ae1011acbbee30d3fe26968",
+  "author": "tv-890-golden-author",
+  "reviewer": "mkordas",
+  "reviewedOn": "2026-12-29",
+  "method": "ORIGINAL_GOLDEN",
+  "ownerReviewUrl": "https://github.com/mkordas/tripventory/pull/992",
+  "originalWork": true,
+  "verifiedFeatures": [
+    "twin flat-topped square bell towers and central circular rose window",
+    "three pointed arched west portals",
+    "slender central crossing fleche"
+  ],
+  "sources": []
+}

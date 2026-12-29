@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "artKey": "sight-taj-mahal",
+  "svgSha256": "26f3139a9096feb8503b48c3d0dc28bf0c1bd85cf0d27b52fa054215b90187a1",
+  "placeSha256": "f8cbfffd0cb3a15f283bb65e264159702939c5658233814f95bf9c8cd44cade1",
+  "briefSha256": "b18909b5ee339b5d799e0041f08be49ebb79698beb636c73076266a8b7a3c2af",
+  "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+  "factualReviewSha256": "4a163d115026a8ccc3680f047a3edf7d15c868a3f3746ea7df3f66f4394004e1",
+  "rendererVersion": "tv-place-art-v2-9643df73cdf9029e286c31a30574754806ffe543",
+  "author": "tv-890-golden-author",
+  "g1": {
+    "passed": true,
+    "occupancyRatio": 0.9284420289855072,
+    "legibleAt24dp": true,
+    "checkedOn": "2026-12-29"
+  },
+  "g2": {
+    "passed": true,
+    "maxIoU": 0.5638051044083526,
+    "nearestArtKey": "sight-ha-long-bay",
+    "siblingReviews": []
+  },
+  "g3": {
+    "passed": true,
+    "reviewer": "g3-independent-session",
+    "reviewedOn": "2026-12-29",
+    "verifiedFeatures": [
+      "central white onion dome and four slender corner minarets forming a symmetrical mausoleum silhouette",
+      "central pointed entrance arch"
+    ],
+    "notes": "G3 inspection of the committed golden contact sheet and ICON/PLATE renders against the READY brief after owner acceptance of the designs.",
+    "inputBinding": [
+      "26f3139a9096feb8503b48c3d0dc28bf0c1bd85cf0d27b52fa054215b90187a1",
+      "f8cbfffd0cb3a15f283bb65e264159702939c5658233814f95bf9c8cd44cade1",
+      "b18909b5ee339b5d799e0041f08be49ebb79698beb636c73076266a8b7a3c2af",
+      "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+      "4a163d115026a8ccc3680f047a3edf7d15c868a3f3746ea7df3f66f4394004e1",
+      "tv-place-art-v2-9643df73cdf9029e286c31a30574754806ffe543"
+    ]
+  },
+  "g4": {
+    "passed": true,
+    "reviewer": "g4-independent-session",
+    "reviewedOn": "2026-12-29",
+    "testId": "g4-b67748206f73",
+    "attempts": [
+      {
+        "attemptNumber": 1,
+        "promptMode": "NAME",
+        "candidates": [
+          "Taj Mahal",
+          "Fatehpur Sikri",
+          "Agra Fort",
+          "Humayun's Tomb, Delhi",
+          "Qutb Minar and its Monuments, Delhi"
+        ],
+        "selectedCandidate": "Taj Mahal",
+        "correct": true,
+        "recordedAt": "2026-12-29",
+        "reviewer": "g4-independent-session",
+        "testId": "g4-b67748206f73",
+        "expectedAnswer": "Taj Mahal",
+        "inputBinding": [
+          "26f3139a9096feb8503b48c3d0dc28bf0c1bd85cf0d27b52fa054215b90187a1",
+          "f8cbfffd0cb3a15f283bb65e264159702939c5658233814f95bf9c8cd44cade1",
+          "b18909b5ee339b5d799e0041f08be49ebb79698beb636c73076266a8b7a3c2af",
+          "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+          "4a163d115026a8ccc3680f047a3edf7d15c868a3f3746ea7df3f66f4394004e1",
+          "tv-place-art-v2-9643df73cdf9029e286c31a30574754806ffe543"
+        ],
+        "iconSha256": "892990f0e2f5e0f650d4b2f83cb808d1784be20ca42cad16a6ddb2dd7e3041bb"
+      }
+    ]
+  }
+}

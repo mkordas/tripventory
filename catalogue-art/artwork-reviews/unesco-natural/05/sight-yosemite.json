@@ -1,0 +1,75 @@
+{
+  "schemaVersion": 1,
+  "artKey": "sight-yosemite",
+  "svgSha256": "897f1a2b29c30f03153c9996209e3644ba728265a3ca47b38c6763956e0fb7fe",
+  "placeSha256": "6c29fe934fad9f8271ebc4b11af23372dd90cdf251969cf00e13360446a2aeac",
+  "briefSha256": "b57e0b8cae9cc841b780477a98a94f631f9da6766ef460d5ec35d277fae8d522",
+  "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+  "factualReviewSha256": "cc1e55bc317af2d8ad21c5af058edb3e1773328fc849c38e7585c60f110af8ca",
+  "rendererVersion": "tv-place-art-v2-9643df73cdf9029e286c31a30574754806ffe543",
+  "author": "tv-890-golden-author",
+  "g1": {
+    "passed": true,
+    "occupancyRatio": 0.8831521739130435,
+    "legibleAt24dp": true,
+    "checkedOn": "2026-12-29"
+  },
+  "g2": {
+    "passed": true,
+    "maxIoU": 0.7745358090185677,
+    "nearestArtKey": "sight-machu-picchu",
+    "siblingReviews": []
+  },
+  "g3": {
+    "passed": true,
+    "reviewer": "g3-independent-session",
+    "reviewedOn": "2026-12-29",
+    "verifiedFeatures": [
+      "distinctive sheared Half Dome granite silhouette",
+      "low pine-forested valley foreground"
+    ],
+    "notes": "G3 inspection of the committed golden contact sheet and ICON/PLATE renders against the READY brief after owner acceptance of the designs.",
+    "inputBinding": [
+      "897f1a2b29c30f03153c9996209e3644ba728265a3ca47b38c6763956e0fb7fe",
+      "6c29fe934fad9f8271ebc4b11af23372dd90cdf251969cf00e13360446a2aeac",
+      "b57e0b8cae9cc841b780477a98a94f631f9da6766ef460d5ec35d277fae8d522",
+      "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+      "cc1e55bc317af2d8ad21c5af058edb3e1773328fc849c38e7585c60f110af8ca",
+      "tv-place-art-v2-9643df73cdf9029e286c31a30574754806ffe543"
+    ]
+  },
+  "g4": {
+    "passed": true,
+    "reviewer": "g4-independent-session",
+    "reviewedOn": "2026-12-29",
+    "testId": "g4-b67748206f73",
+    "attempts": [
+      {
+        "attemptNumber": 1,
+        "promptMode": "NAME",
+        "candidates": [
+          "Yosemite National Park",
+          "Arches National Park",
+          "Yellowstone National Park",
+          "Redwood National and State Parks",
+          "Zion National Park"
+        ],
+        "selectedCandidate": "Yosemite National Park",
+        "correct": true,
+        "recordedAt": "2026-12-29",
+        "reviewer": "g4-independent-session",
+        "testId": "g4-b67748206f73",
+        "expectedAnswer": "Yosemite National Park",
+        "inputBinding": [
+          "897f1a2b29c30f03153c9996209e3644ba728265a3ca47b38c6763956e0fb7fe",
+          "6c29fe934fad9f8271ebc4b11af23372dd90cdf251969cf00e13360446a2aeac",
+          "b57e0b8cae9cc841b780477a98a94f631f9da6766ef460d5ec35d277fae8d522",
+          "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+          "cc1e55bc317af2d8ad21c5af058edb3e1773328fc849c38e7585c60f110af8ca",
+          "tv-place-art-v2-9643df73cdf9029e286c31a30574754806ffe543"
+        ],
+        "iconSha256": "773d3a0930d5d0c73e85f35b1bf8ebd94d74e12a1cb5e93e05e9af34a1beb237"
+      }
+    ]
+  }
+}

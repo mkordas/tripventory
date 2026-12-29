@@ -1,0 +1,76 @@
+{
+  "schemaVersion": 1,
+  "artKey": "sight-uluru",
+  "svgSha256": "d8ad9ffb8b8d6b69b41b5d91158293e70ce718020016b224ea5f3bd749c8c47a",
+  "placeSha256": "97018c609388ccc5a0c39c463797b4fee3ff7c74353fdf14cf706f7661510eb3",
+  "briefSha256": "aa5219633d9ea1587ce751c5b6181f72d872d037745a5363c5727a0f18d888ff",
+  "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+  "factualReviewSha256": "489729a5854db4e0f5632a1860651deaa62665daae7dc43e385781781ec9c600",
+  "rendererVersion": "tv-place-art-v2-9643df73cdf9029e286c31a30574754806ffe543",
+  "author": "tv-890-golden-author",
+  "g1": {
+    "passed": true,
+    "occupancyRatio": 0.9057971014492753,
+    "legibleAt24dp": true,
+    "checkedOn": "2026-12-29"
+  },
+  "g2": {
+    "passed": true,
+    "maxIoU": 0.7424657534246575,
+    "nearestArtKey": "sight-dubrovnik-old-town",
+    "siblingReviews": []
+  },
+  "g3": {
+    "passed": true,
+    "reviewer": "g3-independent-session",
+    "reviewedOn": "2026-12-29",
+    "verifiedFeatures": [
+      "massive low rounded sandstone monolith rising abruptly from flat plain",
+      "vertical weathered ribs and fissures",
+      "sparse spinifex scrub foreground"
+    ],
+    "notes": "G3 inspection of the committed golden contact sheet and ICON/PLATE renders against the READY brief after owner acceptance of the designs.",
+    "inputBinding": [
+      "d8ad9ffb8b8d6b69b41b5d91158293e70ce718020016b224ea5f3bd749c8c47a",
+      "97018c609388ccc5a0c39c463797b4fee3ff7c74353fdf14cf706f7661510eb3",
+      "aa5219633d9ea1587ce751c5b6181f72d872d037745a5363c5727a0f18d888ff",
+      "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+      "489729a5854db4e0f5632a1860651deaa62665daae7dc43e385781781ec9c600",
+      "tv-place-art-v2-9643df73cdf9029e286c31a30574754806ffe543"
+    ]
+  },
+  "g4": {
+    "passed": true,
+    "reviewer": "g4-independent-session",
+    "reviewedOn": "2026-12-29",
+    "testId": "g4-b67748206f73",
+    "attempts": [
+      {
+        "attemptNumber": 1,
+        "promptMode": "NAME",
+        "candidates": [
+          "Willandra Lakes Region",
+          "Murujuga Cultural Landscape",
+          "Uluru",
+          "Great Barrier Reef",
+          "Budj Bim Cultural Landscape"
+        ],
+        "selectedCandidate": "Uluru",
+        "correct": true,
+        "recordedAt": "2026-12-29",
+        "reviewer": "g4-independent-session",
+        "testId": "g4-b67748206f73",
+        "expectedAnswer": "Uluru",
+        "inputBinding": [
+          "d8ad9ffb8b8d6b69b41b5d91158293e70ce718020016b224ea5f3bd749c8c47a",
+          "97018c609388ccc5a0c39c463797b4fee3ff7c74353fdf14cf706f7661510eb3",
+          "aa5219633d9ea1587ce751c5b6181f72d872d037745a5363c5727a0f18d888ff",
+          "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+          "489729a5854db4e0f5632a1860651deaa62665daae7dc43e385781781ec9c600",
+          "tv-place-art-v2-9643df73cdf9029e286c31a30574754806ffe543"
+        ],
+        "iconSha256": "a8ee2798266810816ce49700ab9c68926dbd964cb4fc85bb32f3d7118991f33e"
+      }
+    ]
+  }
+}

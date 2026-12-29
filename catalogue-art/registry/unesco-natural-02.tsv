@@ -4,7 +4,7 @@ art_key	canonical_id	shard	hero	status	source_hash	sibling_of
 unesco-1575	1575	unesco-natural/02	false	BRIEFED		
 unesco-1007	1007	unesco-natural/02	false	BRIEFED		
 unesco-1162	1162	unesco-natural/02	false	BRIEFED		
-sight-victoria-falls	victoria-falls	unesco-natural/02	true	BRIEFED		
+sight-victoria-falls	victoria-falls	unesco-natural/02	true	DRAWN	5b41f579ea8b9a736a4123bebb45c599e81cea82f4cff6f8a15e5f689c7711b7	
 unesco-302	302	unesco-natural/02	false	BRIEFED		
 unesco-1724	1724	unesco-natural/02	false	BRIEFED		
 unesco-1186	1186	unesco-natural/02	false	BRIEFED		
