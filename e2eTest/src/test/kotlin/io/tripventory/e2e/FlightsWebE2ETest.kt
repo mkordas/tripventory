@@ -2232,6 +2232,32 @@ class FlightsWebE2ETest : WebE2ESupport() {
     @Tag("smoke")
     @Tag("mobile")
     fun `phone shows the Crown Jewels reason for Saba in the Airport Passport`() = withFailureArtifact {
+        val jewel = openSabaPassport()
+        jewel.scrollComposeInMainList(verticalInset = 88.0)
+        page.waitForCondition {
+            val card = jewel.boundingBox() ?: return@waitForCondition false
+            val nav = page.locator("#main-bottom-navigation").boundingBox() ?: return@waitForCondition false
+            card.y >= 0 && card.y + card.height <= nav.y - 8
+        }
+        captureEvidence("airport-card-jewel-phone", stable = true)
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `wide Airport Passport shows the Saba Crown Jewel beside its identity`() = withFailureArtifact {
+        val jewel = openSabaPassport()
+        val left = page.locator("#airport-passport-left")
+        val right = page.locator("#airport-passport-right")
+        assertThat(left.locator("#airport-passport-header")).containsText("Juancho")
+        assertThat(right.locator("#airport-passport-crown-jewel")).containsText("Saba's 400 m runway")
+        jewel.scrollComposeInMainList(minimumStableMillis = 350L)
+        val header = checkNotNull(page.locator("#airport-passport-header").boundingBox())
+        val reason = checkNotNull(jewel.boundingBox())
+        assertTrue(header.x + header.width <= reason.x, "The reason belongs in the right column")
+        captureEvidence("airport-card-jewel-wide", stable = true)
+    }
+
+    private fun openSabaPassport(): Locator {
         page.navigate("$webBaseUrl/#/flights")
         page.locator("#flight-history-header").waitFor()
         page.openAirportTools()
@@ -2253,13 +2279,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         val jewel = page.locator("#airport-passport-crown-jewel")
         assertThat(jewel).containsText("Airport Crown Jewels")
         assertThat(jewel).containsText("Saba's 400 m runway")
-        jewel.scrollComposeInMainList(verticalInset = 88.0)
-        page.waitForCondition {
-            val card = jewel.boundingBox() ?: return@waitForCondition false
-            val nav = page.locator("#main-bottom-navigation").boundingBox() ?: return@waitForCondition false
-            card.y >= 0 && card.y + card.height <= nav.y - 8
-        }
-        captureEvidence("airport-card-jewel-phone", stable = true)
+        return jewel
     }
 
     // FMN has FAA boardings and no verified total. Use the same real directory/profile flow on both layouts.

@@ -175,11 +175,10 @@ internal fun AirportPassport(
         rememberAirportWeatherSource(), strings, "airport-passport-weather"
     ) { weather, _ ->
         BoxWithConstraints(Modifier.fillMaxWidth().testTag("airport-passport")) {
-            val wide = airportPassportUsesTwoColumns(maxWidth.value, LocalDensity.current.fontScale, hasClock || weather != null || (hasVisits && hasKnowledge))
+            val wide = airportPassportUsesTwoColumns(maxWidth.value, LocalDensity.current.fontScale, crownJewelReason != null || hasClock || weather != null || (hasVisits && hasKnowledge))
             val identity: @Composable () -> Unit = {
                 AirportPassportHeader(profile, data)
                 AirportPassportVisits(data, onOpenFlights)
-                crownJewelReason?.let { AirportPassportCrownJewel(it) }
             }
             Column(Modifier.fillMaxWidth().testTag("airport-passport-content"), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                 if (wide) {
@@ -188,17 +187,20 @@ internal fun AirportPassport(
                             identity()
                             // When there is no personal history, practical airport information
                             // belongs under the identity instead of leaving an empty primary column.
-                            if (!hasVisits) AirportPassportKnowledge(knowledgeGroups, onOpenUrl, resetKey = knowledge)
+                            if (crownJewelReason != null) AirportPassportStrip(profile, weather, hasClock)
+                            else if (!hasVisits) AirportPassportKnowledge(knowledgeGroups, onOpenUrl, resetKey = knowledge)
                         }
                         Column(Modifier.weight(0.4f).testTag("airport-passport-right"), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                            AirportPassportStrip(profile, weather, hasClock)
-                            if (hasVisits) AirportPassportKnowledge(knowledgeGroups, onOpenUrl, resetKey = knowledge)
+                            if (crownJewelReason != null) AirportPassportCrownJewel(crownJewelReason)
+                            else AirportPassportStrip(profile, weather, hasClock)
+                            if (crownJewelReason != null || hasVisits) AirportPassportKnowledge(knowledgeGroups, onOpenUrl, resetKey = knowledge)
                             if (profile.flightBoard == null) connections()
                         }
                     }
                 } else {
                     Column(Modifier.fillMaxWidth().testTag("airport-passport-left"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         identity()
+                        crownJewelReason?.let { AirportPassportCrownJewel(it) }
                         AirportPassportKnowledge(knowledgeGroups, onOpenUrl, resetKey = knowledge)
                         AirportPassportStrip(profile, weather, hasClock)
                     }

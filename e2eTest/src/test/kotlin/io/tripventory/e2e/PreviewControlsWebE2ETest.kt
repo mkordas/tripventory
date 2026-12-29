@@ -3,6 +3,7 @@ package io.tripventory.e2e
 import com.microsoft.playwright.Page
 import com.microsoft.playwright.Route
 import com.microsoft.playwright.Locator
+import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
 import com.microsoft.playwright.options.WaitForSelectorState
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Tag
@@ -37,9 +38,7 @@ class PreviewControlsWebE2ETest : WebE2ESupport() {
         )
         var manageRequests = 0
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
-        if (evidenceRequested("airport-jewel-shelf-phone")) {
-            seedManualFlight("WM401", "KRK", "SAB", "2020-05-04T08:00", "2020-05-04T12:15")
-        }
+        seedManualFlight("WM401", "KRK", "SAB", "2020-05-04T08:00", "2020-05-04T12:15")
         context.route("$originUrl/**") { route ->
             if (!route.request().url().startsWith("$preview/")) {
                 route.fulfill(Route.FulfillOptions().setStatus(404).setBody("Expired preview"))
@@ -75,7 +74,13 @@ class PreviewControlsWebE2ETest : WebE2ESupport() {
                         airportSnapshots++
                         // Keep the real fixture identity; synthetic traffic makes one collection deterministic.
                         val snapshot = com.google.gson.JsonParser.parseString(response.text()).asJsonObject
-                        val krakow = snapshot.getAsJsonArray("airports").map { it.asJsonObject }
+                        val airports = snapshot.getAsJsonArray("airports").map { it.asJsonObject }
+                        // The tiny fixture has fewer than 30 airports. Omit Saba's traffic
+                        // here so this short runway cannot appear as a major hub as well.
+                        val saba = airports.single { it.get("iataCode").asString == "SAB" }
+                        saba.remove("annualPassengers")
+                        saba.remove("passengersYear")
+                        val krakow = airports
                             .single { it.get("iataCode").asString == "KRK" && it.get("lifecycleStatus").asString == "ACTIVE" }
                         visitedAirportId = krakow.get("geoEntityId").asString
                         krakow.addProperty("annualPassengers", 1_000_000)
@@ -134,8 +139,11 @@ class PreviewControlsWebE2ETest : WebE2ESupport() {
             megaHubs.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.VISIBLE))
             captureEvidence("preview-airport-collections-phone", stable = true)
         }
+        val jewel = airportSets.locator("#overview-world-set-crown_jewels")
+        assertThat(jewel).containsText("SAB")
+        assertThat(megaHubs).containsText("KRK")
+        assertThat(megaHubs).not().containsText("SAB")
         if (evidenceRequested("airport-jewel-shelf-phone")) {
-            val jewel = airportSets.locator("#overview-world-set-crown_jewels")
             jewel.scrollComposeInMainList(verticalInset = 88.0)
             page.waitForCondition {
                 val card = jewel.boundingBox() ?: return@waitForCondition false

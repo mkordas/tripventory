@@ -208,7 +208,9 @@ class LogbookWebE2ETest : WebE2ESupport() {
         seedHistory()
         page.navigate(webBaseUrl)
         page.locator("#navigation-road_trips").tapCompose(bottomInset = 0.0)
-        page.locator("#open-logbook").tapComposeInMainList(browserBottomInset = 156.0)
+        // Trips can move up when the pending offline notice clears. Recheck the
+        // actual button across the transition before issuing the single touch.
+        page.locator("#open-logbook").tapComposeInMainList(browserBottomInset = 156.0, minimumStableMillis = 350L)
         val rows = page.locator("[id='logbook-entry']")
         assertThat(rows).hasCount(2)
         page.locator("#logbook-wrap-toggle").tapComposeInMainList()
