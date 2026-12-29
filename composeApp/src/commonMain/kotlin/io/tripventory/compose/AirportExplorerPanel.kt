@@ -56,10 +56,11 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 
 @Composable
-fun AirportExplorerPanel(
+internal fun AirportExplorerPanel(
     api: AirportDirectoryApi,
     selected: AirportDirectoryItemDto?,
     onSelectionChanged: (AirportDirectoryItemDto?) -> Unit,
+    lostToTime: LostToTimeShelfState?,
     accountNamespace: String = "local",
     /** On-device airport copy and history; when given, the profile shows rarity, traits and the user's own counts. */
     collector: AirportCollectorSources? = null,
@@ -276,7 +277,7 @@ fun AirportExplorerPanel(
                 )
             }
 
-            if (selected == null && !disconnected) LostToTimeShelf(api, accountNamespace, onOpenFlight)
+            if (selected == null && !disconnected && lostToTime != null) LostToTimeShelf(lostToTime, onOpenFlight)
 
             if (selected != null) {
                 TextButton(onClick = { focusManager.clearFocus(force = true); setDirectoryQuery("") }, modifier = Modifier.testTag("airport-search-clear")) {

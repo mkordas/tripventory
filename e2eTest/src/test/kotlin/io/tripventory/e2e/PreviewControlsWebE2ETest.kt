@@ -197,5 +197,9 @@ class PreviewControlsWebE2ETest : WebE2ESupport() {
         }
         page.locator("#manage-preview").clickCompose()
         page.waitForCondition { manageRequests == 1 }
+        // Explicit progress navigation must still demand the place catalogue.
+        page.navigate("$preview/#/explore/ledger")
+        page.waitForCondition { placeSnapshots >= 1 }
+        page.locator("#explore-ledger-header").waitFor()
     }
 }
