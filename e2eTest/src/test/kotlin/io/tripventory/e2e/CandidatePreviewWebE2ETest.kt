@@ -319,8 +319,14 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
             // via its canvas filter control first, then require a visible,
             // actionable native input. Playwright clicks the real browser input
             // rather than clicking a hidden stale rectangle or injecting focus.
-            page.locator("#explore-filter-toggle").scrollComposeInMainList(verticalInset = 140.0, minimumStableMillis = 350L)
+            page.locator("#explore-filter-toggle").scrollComposeInMainList(verticalInset = 96.0, minimumStableMillis = 350L)
             assertThat(search).isVisible()
+            page.waitForCondition {
+                val input = search.boundingBox()
+                val list = page.locator("#main-scroll-list").boundingBox()
+                input != null && list != null && input.y >= list.y &&
+                    input.y + input.height <= list.y + list.height
+            }
             search.click()
             page.waitForCondition { search.evaluate("element => element.matches(':focus')") == true }
             page.keyboard().press("ControlOrMeta+A")

@@ -76,6 +76,7 @@ internal suspend fun saveManualVisit(
     outbox: OfflineOutbox,
     queueOnly: Boolean = false,
     operationId: String = outbox.newClientMutationId(),
+    isDisconnected: () -> Boolean = { OfflineMode.disconnected.value },
     create: suspend (CreateVisitRequestDto, String) -> VisitEpisodeDto,
 ): ManualVisitResult {
     val operation = cancellableRunCatching {
@@ -83,13 +84,16 @@ internal suspend fun saveManualVisit(
             operationId, Clock.System.now().toEpochMilliseconds())
     }.getOrElse { return ManualVisitResult.StorageFailed }
     if (operation.state == MutationState.CONFLICT) return ManualVisitResult.Rejected(IllegalStateException("Visit requires conflict resolution"))
-    if (queueOnly) return ManualVisitResult.Queued
+    if (queueOnly || isDisconnected()) return ManualVisitResult.Queued
     val claimed = cancellableRunCatching { outbox.tryBeginSend(operation) }
         .getOrElse { return ManualVisitResult.Queued }
     if (!claimed) return ManualVisitResult.Queued
     try {
         currentCoroutineContext().ensureActive()
         val exactRequest = Json.decodeFromString<VisitCreateOfflinePayload>(operation.payloadJson).visit
+        // Both durable preparation and the shared send claim may suspend. A known
+        // disconnect must leave this exact immutable intent queued, never call POST.
+        if (isDisconnected()) return ManualVisitResult.Queued
         val receipt = create(exactRequest, operation.clientMutationId)
         // If a server reply is lost or local acknowledgement fails, the same immutable intent remains for replay.
         try { outbox.remove(operation.clientMutationId) } catch (cancelled: CancellationException) { throw cancelled }
