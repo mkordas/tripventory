@@ -164,16 +164,25 @@ internal fun rememberAviationCollectionState(
                 )
             }
 
+        fun canonical(raw: String?): String? {
+            val code = raw?.trim()?.uppercase()?.takeIf(String::isNotEmpty) ?: return null
+            val alias = io.tripventory.shared.offline.airports.AirportIataAliases.target(code) ?: return code
+            val airport = airportsByIata[alias.iata] ?: return null
+            if (airports.any { it.iataCode == code && it.geoEntityId != airport.geoEntityId }) return null
+            return alias.iata.takeIf { alias.matches(airport.iataCode, airport.icaoCode, airport.lifecycleStatus) }
+        }
         val allFlown = AviationEvidence.unique(timedFlights, dateOnlyFlights).map { f ->
-            val start = airportsByIata[f.originIata]
-            val end = airportsByIata[f.destinationIata]
+            val origin = canonical(f.originIata)
+            val destination = canonical(f.destinationIata)
+            val start = origin?.let { airportsByIata[it] }
+            val end = destination?.let { airportsByIata[it] }
             val distance = if (start != null && end != null) runCatching {
                 io.tripventory.shared.domain.FlightDistanceCalculator.greatCircleKm(
                     io.tripventory.shared.domain.GeoCoordinate(requireNotNull(start.latitude), requireNotNull(start.longitude)),
                     io.tripventory.shared.domain.GeoCoordinate(requireNotNull(end.latitude), requireNotNull(end.longitude)),
                 )
             }.getOrNull() else null
-            f.copy(distanceKm = distance)
+            f.copy(originIata = origin, destinationIata = destination, distanceKm = distance)
         }
         // Do not award ownership for queued writes. Resolve each physical endpoint once.
         val visitedIds = io.tripventory.shared.offline.airports.VisitedAirports.ids(

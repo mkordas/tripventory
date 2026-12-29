@@ -208,11 +208,14 @@ internal fun AircraftPassportHeroArt(
                 drawLine(tickColor, Offset(x, size.height), Offset(x, size.height - h), strokeWidth = 1f)
             }
 
-            // Side-profile elevation (upper half)
+            // Give the fin its full clearance, including the double-decker on wide layouts.
+            val wide = size.width > size.height * 2.35f
+            val maxLength = if (wide) size.height * 1.65f else size.height * 1.09f
             drawSideElevation(
                 profile = profile,
-                center = Offset(size.width * 0.44f, size.height * 0.30f),
-                length = size.width * 0.62f,
+                center = if (wide) Offset(size.width * .33f, size.height * .61f)
+                    else Offset(size.width * .50f, size.height * .35f),
+                length = minOf(size.width * (if (wide) .59f else .83f), maxLength),
                 accent = accent,
                 bodyColor = if (collected) onSurface.copy(alpha = 0.92f) else accent.copy(alpha = 0.14f),
                 collected = collected,
@@ -222,8 +225,8 @@ internal fun AircraftPassportHeroArt(
             val axisY = size.height * 0.56f
             drawLine(
                 color = tickColor.copy(alpha = 0.20f),
-                start = Offset(0f, axisY),
-                end = Offset(size.width, axisY),
+                start = if (wide) Offset(size.width * .66f, 0f) else Offset(0f, axisY),
+                end = if (wide) Offset(size.width * .66f, size.height) else Offset(size.width, axisY),
                 strokeWidth = 1f,
                 pathEffect = PathEffect.dashPathEffect(floatArrayOf(6f, 6f)),
             )
@@ -231,8 +234,10 @@ internal fun AircraftPassportHeroArt(
             // Planform silhouette (lower-right focal view)
             drawAircraftPlanform(
                 profile = profile,
-                center = Offset(size.width * 0.60f, size.height * 0.77f),
-                radius = minOf(size.width * 0.30f, size.height * 0.22f),
+                center = if (wide) Offset(size.width * .83f, size.height * .50f)
+                    else Offset(size.width * .50f, size.height * .775f),
+                radius = if (wide) minOf(size.height * .42f, size.width * .142f)
+                    else minOf(size.width * .31f, size.height * .19f),
                 accent = accent,
                 bodyColor = if (collected) onSurface.copy(alpha = 0.90f) else accent.copy(alpha = 0.14f),
                 wingColor = if (collected) onSurface.copy(alpha = 0.74f) else accent.copy(alpha = 0.08f),

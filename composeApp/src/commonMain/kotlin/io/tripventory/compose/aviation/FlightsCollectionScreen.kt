@@ -170,6 +170,7 @@ internal fun FlightsCollectionScreen(
                                         AviationAlbumCategory.AIRCRAFT -> AviationCollectionCategory.AIRCRAFT
                                         AviationAlbumCategory.AIRPORT -> AviationCollectionCategory.AIRPORTS
                                     }
+                                    journal.category = category.routeKey
                                 },
                                 shape = MaterialTheme.shapes.medium,
                                 color = MaterialTheme.colorScheme.surface,

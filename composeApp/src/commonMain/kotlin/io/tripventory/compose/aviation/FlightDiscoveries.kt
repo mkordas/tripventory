@@ -28,22 +28,18 @@ internal fun FlightDiscoveries(flight: SavedFlightOption, state: AviationCollect
     val type = code?.let { state.catalogByIcao[it] }
     val others = remember(state, flight.id) { state.flownFlights.filterNot { it.flightId == flight.id } }
     // Same-day ties and undated records cannot prove who was first.
-    val before = remember(others, planned, date) {
-        if (planned || date == null) others else others.filter { previous ->
-            val thisTime = evidence?.departureUtc
-            val thatTime = previous.departureUtc
-            if (thisTime != null && thatTime != null) {
-                runCatching { kotlin.time.Instant.parse(thatTime) <= kotlin.time.Instant.parse(thisTime) }.getOrDefault(true)
-            } else previous.flownDate.orEmpty() <= date
+    val before = remember(others, planned, evidence) {
+        if (planned || evidence == null) others else others.filter { previous ->
+            (AviationEvidence.order(previous, evidence) ?: 0) <= 0
         }
     }
     val seen = remember(before) { before.mapNotNullTo(mutableSetOf()) { it.typeCode?.trim()?.uppercase() } }
     val fresh = type != null && type.icao !in seen && (planned || date != null)
     val repeat = remember(others, evidence) {
         val registration = evidence?.registration?.trim()?.takeIf(String::isNotEmpty)
-        if (registration == null || date == null) null else others.filter {
-            it.registration?.trim().equals(registration, true) && it.flownDate?.let { day -> day < date } == true
-        }.maxByOrNull { it.flownDate.orEmpty() }
+        if (registration == null || evidence == null) null else others.filter {
+            it.registration?.trim().equals(registration, true) && (AviationEvidence.order(it, evidence) ?: 0) < 0
+        }.maxWithOrNull(Comparator { a, b -> AviationEvidence.order(a, b) ?: 0 })
     }
     val era = evidence?.carrierEra
     val newCarrier = date != null && era != null && before.none { it.carrierEra?.key == era.key }

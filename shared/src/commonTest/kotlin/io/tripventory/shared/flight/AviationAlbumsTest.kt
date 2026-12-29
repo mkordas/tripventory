@@ -77,6 +77,17 @@ class AviationAlbumsTest {
     }
 
     @Test
+    fun sameDayRepeatsRequireActualOrdering() {
+        val morning = RichFlownFlight("first", "B788", null, "KRK", "WAW", "LO", null, "2024-01-02",
+            departureUtc = "2024-01-02T06:00:00Z")
+        val later = morning.copy(flightId = "second", departureUtc = "2024-01-02T12:00:00Z")
+        assertTrue(requireNotNull(AviationEvidence.order(morning, later)) < 0)
+        assertTrue(requireNotNull(AviationEvidence.order(later, morning)) > 0)
+        assertEquals(null, AviationEvidence.order(morning, later.copy(departureUtc = null)))
+        assertEquals(null, AviationEvidence.order(morning, morning))
+    }
+
+    @Test
     fun carrierIdentityRequiresRecordedYearAndUniqueEra() {
         assertEquals(null, AviationEvidence.carrier("LO", null))
         assertEquals(null, AviationEvidence.carrier("LO", 1900))

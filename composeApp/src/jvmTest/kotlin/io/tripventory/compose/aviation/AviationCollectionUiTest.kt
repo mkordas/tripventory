@@ -39,6 +39,17 @@ import org.junit.jupiter.api.Test
 import java.io.File
 
 class AviationCollectionUiTest {
+    @Test
+    fun distinctIllustrationFamiliesAndWishlistReset() {
+        val codes = listOf("BCS3", "A320", "A20N", "E190", "E295", "B734", "B738", "B38M", "AT76", "DH8D")
+        assertEquals(codes.size, codes.map { AircraftIllustrationProfile.forIcao(it) }.distinct().size)
+        val journal = CollectionJournal {}
+        journal.toggleGoal("B788")
+        journal.goalOnly = true
+        journal.toggleGoal("B788")
+        assertTrue(journal.goals.isEmpty() && !journal.goalOnly)
+    }
+
     private val enStrings = UiStrings(UiLanguages.fromTag("en"))
     private val plStrings = UiStrings(UiLanguages.fromTag("pl"))
     private val renderDir: File? = System.getenv("AVIATION_RENDER_DIR")?.takeIf { it.isNotBlank() }?.let {
