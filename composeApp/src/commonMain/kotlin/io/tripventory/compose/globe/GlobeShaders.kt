@@ -107,7 +107,6 @@ uniform float2 uDaySize;
 uniform float2 uLightsSize;
 uniform float uDayBlend;
 uniform float uLightsBlend;
-uniform float uAlwaysNight;
 
 float3 ground(float3 n, float3 d, float mu) {
     float2 at = float2(atan(n.y, n.x) * 0.15915494 + 0.5, 0.5 - asin(clamp(n.z, -1.0, 1.0)) * 0.31830989);
@@ -120,7 +119,6 @@ float3 ground(float3 n, float3 d, float mu) {
     day = day * 1.06 + float3(0.010, 0.016, 0.026);
     float3 moonlit = mix(float3(luma), day, 0.35) * float3(0.10, 0.13, 0.20) + float3(0.012, 0.018, 0.034);
     float3 city = float3(1.0, 0.79, 0.50) * light + float3(1.0, 0.94, 0.82) * light * light * 0.55;
-    if (uAlwaysNight > 0.5) return moonlit * 1.5 + city;
     if (uSunlit < 0.5) return day;
     float s = dot(n, uSun);
     float sunlight = smoothstep(-0.12, 0.30, s);

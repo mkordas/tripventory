@@ -12,6 +12,13 @@ class AirportScoreWebE2ETest : WebE2ESupport() {
     @Tag("smoke")
     fun `rated airport shows the published total and rank`() = withFailureArtifact {
         openRatedAirport()
+        val score = checkNotNull(page.locator("#airport-passport-score").boundingBox())
+        val passport = checkNotNull(page.locator("#airport-passport").boundingBox())
+        val header = checkNotNull(page.locator("#airport-passport-left").boundingBox())
+        val right = checkNotNull(page.locator("#airport-passport-right").boundingBox())
+        assertTrue(kotlin.math.abs(score.width - passport.width) <= 2.0 &&
+            score.y >= maxOf(header.y + header.height, right.y + right.height) - 1.0,
+            "The rated score must span the passport below both compact summary columns")
         captureEvidence("airport-score-wide", stable = true)
     }
 
@@ -32,6 +39,7 @@ class AirportScoreWebE2ETest : WebE2ESupport() {
             val response = route.fetch()
             assertTrue(response.ok())
             val snapshot = JsonParser.parseString(response.text()).asJsonObject
+            assertTrue(snapshot.get("publishedScoresAvailable").asBoolean, "Real server must declare rating coverage")
             val airport = snapshot.getAsJsonArray("airports").single { it.asJsonObject.get("iataCode").asString == "KRK" }
             airport.asJsonObject.add("score", JsonParser.parseString(
                 """{"score":{"wow":900,"uniqueness":800,"significance":700,"atmosphere":600,"experience":500,
@@ -58,5 +66,6 @@ class AirportScoreWebE2ETest : WebE2ESupport() {
         assertThat(score.getByText("Discover")).isVisible()
         assertThat(score.getByText("Comfort")).isVisible()
         assertThat(page.locator("#airport-passport-unrated")).hasCount(0)
+        assertThat(page.locator("#airport-passport-score-unknown")).hasCount(0)
     }
 }

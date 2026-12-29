@@ -248,11 +248,11 @@ actual fun platformGoogleAuthProvider(context: Any?, serverClientId: String?): G
     val clientId = serverClientId?.trim()?.takeIf(String::isNotBlank)
         ?: readGoogleWebClientId().trim().takeIf(String::isNotBlank)
         ?: return null
-    return FirstPartySessionAuthProvider(
+    return DemoBrowserAuth(FirstPartySessionAuthProvider(
         identitySource = WasmGoogleIdentitySource(clientId),
         sessionClient = WasmCookieAuthSessionClient(platformApiBaseUrl()),
         refreshTokenStore = NoOpRefreshTokenStore,
         clientPlatform = SessionClientPlatform.WEB,
         deliveryMode = SessionDeliveryMode.COOKIE
-    )
+    ))
 }

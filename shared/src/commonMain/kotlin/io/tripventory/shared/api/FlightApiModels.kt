@@ -20,7 +20,12 @@ data class AirportDto(
 
 /** Offline copy of the IATA airport catalogue. [version] is the server's ETag value (without quotes). */
 @Serializable
-data class AirportSnapshotDto(val version: String, val airports: List<AirportSnapshotEntryDto>)
+data class AirportSnapshotDto(
+    val version: String,
+    val airports: List<AirportSnapshotEntryDto>,
+    /** True only when the server included its complete published-score projection. */
+    val publishedScoresAvailable: Boolean = false
+)
 
 @Serializable
 data class AirportSnapshotEntryDto(
@@ -153,6 +158,7 @@ data class DateOnlyFlightDto(
     val departureSpanEnd: String? = null,
     val actualDestinationIata: String? = null,
     val rowVersion: Long = 0,
+    val firstTimeCountries: List<String> = emptyList(),
 )
 
 /** Source of each actual value: PROVIDER, CSV_IMPORT or MANUAL_USER; null when no actual value is recorded. */

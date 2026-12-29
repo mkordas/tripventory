@@ -42,7 +42,7 @@ class AirportSnapshotCodecTest {
 
         assertNull(AirportSnapshotCodec.decode(""))
         assertNull(AirportSnapshotCodec.decode("TVAP9\tv\t0\n"), "unknown format version")
-        assertNull(AirportSnapshotCodec.decode(good.replace("\t2\n", "\t3\n")), "row count does not match the header")
+        assertNull(AirportSnapshotCodec.decode(good.replaceFirst("\tv\t2\t", "\tv\t3\t")), "row count does not match the header")
         assertNull(AirportSnapshotCodec.decode(good.substringBeforeLast("\n").substringBeforeLast("\n") + "\n"), "a row is missing")
         assertNull(AirportSnapshotCodec.decode(good.replace("50.0", "fifty")), "latitude is not a number")
         assertNull(AirportSnapshotCodec.decode(good.replaceFirst("KRK\t", "KRK\textra\t")), "wrong field count")
@@ -93,7 +93,7 @@ class AirportSnapshotCodecTest {
             ),
             rank = 1, ordinal = 1, rankedCount = 168, reviewedOn = "2026-12-01"
         )
-        val original = snapshot("s", airport("SIN").copy(score = score), airport("KRK"))
+        val original = snapshot("s", airport("SIN").copy(score = score), airport("KRK")).copy(publishedScoresAvailable = true)
 
         assertEquals(original, AirportSnapshotCodec.decode(AirportSnapshotCodec.encode(original)))
     }
@@ -104,6 +104,26 @@ class AirportSnapshotCodecTest {
         val decoded = AirportSnapshotCodec.decode(v4)!!.airports.single()
         assertEquals(241, decoded.elevationMeters)
         assertNull(decoded.score)
+    }
+
+    @Test
+    fun `only an explicit coverage marker can explain no rating`() {
+        val known = snapshot("v", airport("KRK")).copy(publishedScoresAvailable = true)
+        val current = AirportSnapshotCodec.encode(known)
+        assertEquals(known, AirportSnapshotCodec.decode(current))
+        val unknown = current.replaceFirst("\tv\t1\t1\n", "\tv\t1\t0\n")
+        assertEquals(false, AirportSnapshotCodec.decode(unknown)!!.publishedScoresAvailable)
+        val unmarked = current.replaceFirst("\tv\t1\t1\n", "\tv\t1\n")
+        assertEquals(false, AirportSnapshotCodec.decode(unmarked)!!.publishedScoresAvailable)
+        assertEquals(false, AirportSnapshotCodec.isCurrentFormat(unmarked))
+        assertEquals(true, AirportSnapshotCodec.isCurrentFormat(current))
+        assertNull(AirportSnapshotCodec.decode(current.replaceFirst("\tv\t1\t1\n", "\tv\t1\t2\n")))
+        val row = current.lineSequence().drop(1).first().split('\t')
+        for ((format, columns) in listOf("TVAP1" to 10, "TVAP2" to 12, "TVAP3" to 16, "TVAP4" to 17)) {
+            val legacy = "$format\tv\t1\n" + row.take(columns).joinToString("\t") + "\n"
+            assertEquals(false, AirportSnapshotCodec.decode(legacy)!!.publishedScoresAvailable, format)
+            assertEquals(false, AirportSnapshotCodec.isCurrentFormat(legacy))
+        }
     }
 
     @Test

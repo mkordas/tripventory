@@ -106,21 +106,25 @@ private fun StepDateHeader(
 @Composable
 internal fun StepDateField(
     value: String, onValueChange: (String) -> Unit, label: String, tag: String, modifier: Modifier = Modifier,
-    allowFuture: Boolean = false, optional: Boolean = true, compact: Boolean = false
+    allowFuture: Boolean = false, optional: Boolean = true, compact: Boolean = false,
+    todayOverride: LocalDate? = null, enabled: Boolean = true, showToday: Boolean = true
 ) {
     val strings = LocalUiStrings.current
     val focus = LocalFocusManager.current
-    val today = rememberToday()
+    val fallbackToday = rememberToday()
+    val today = todayOverride ?: fallbackToday
     var open by remember { mutableStateOf(false) }
     var pick by remember { mutableStateOf(exactPick(value)) }
     // Follow outside changes (a form reset, another screen filling the field) without discarding a half-made pick.
     LaunchedEffect(value) { if (value != pick.start?.toString().orEmpty()) pick = exactPick(value) }
     fun collapse() { focus.clearFocus(force = true); open = false }
+    LaunchedEffect(enabled) { if (!enabled && open) collapse() }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        StepDateHeader(label, value.takeIf { it.isNotBlank() }?.let(strings::date), tag, open, Modifier, compact = compact) { focus.clearFocus(force = true); open = !open }
-        if (open) {
+        StepDateHeader(label, value.takeIf { it.isNotBlank() }?.let(strings::date), tag, open && enabled, Modifier,
+            compact = compact, enabled = enabled) { focus.clearFocus(force = true); open = !open }
+        if (open && enabled) {
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                FilterChip(
+                if (showToday) FilterChip(
                     selected = value == today.toString(),
                     onClick = { focus.clearFocus(force = true); pick = exactPick(today.toString()); onValueChange(today.toString()); open = false },
                     label = { Text(strings.text(UiTextEntity.CHECKIN_TODAY)) }, modifier = Modifier.testTag("$tag-today")
@@ -186,11 +190,13 @@ internal fun StepDateRangeField(
 @Composable
 internal fun StepWhenField(
     pick: WhenPick, onPick: (WhenPick) -> Unit, label: String, tag: String, modifier: Modifier = Modifier,
-    showEnd: Boolean = true, allowFuture: Boolean = false, enabled: Boolean = true
+    showEnd: Boolean = true, allowFuture: Boolean = false, enabled: Boolean = true,
+    todayOverride: LocalDate? = null
 ) {
     val strings = LocalUiStrings.current
     val focus = LocalFocusManager.current
-    val today = rememberToday()
+    val fallbackToday = rememberToday()
+    val today = todayOverride ?: fallbackToday
     var open by remember { mutableStateOf(false) }
     val summary = pickSummary(pick, strings.text(UiTextEntity.CHECKIN_TODAY), strings.text(UiTextEntity.CHECKIN_UNDATED), strings::shortMonthName)
     LaunchedEffect(enabled) {

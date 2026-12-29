@@ -25,6 +25,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -160,7 +162,7 @@ internal fun FlightListItem(
 }
 
 /**
- * The `★` marks of a flight (TV-215), styled like a road trip's first-time `★`: one per country this flight reached first,
+ * The `★` marks of a flight (TV-215), styled like a road trip's first recorded visit `★`: one per eligible country,
  * plus the airport mark when it was the first flight to unlock a rare airport. Renders nothing when there are no marks.
  */
 @OptIn(ExperimentalLayoutApi::class)
@@ -169,7 +171,9 @@ internal fun FlightFirstTimeMarks(flight: SavedFlightOption, strings: UiStrings,
     if (flight.firstTimeCountries.isEmpty() && !flight.firstTimeAirport) return
     FlowRow(modifier.then(if (fillWidth) Modifier.fillMaxWidth() else Modifier).testTag("flight-first-time-${flight.id}"), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         flight.firstTimeCountries.forEach { name ->
-            Text("★ $name", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.tertiary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            val description = strings.text(UiTextWorld.ROAD_FIRST_TIME, name)
+            Text("★ $name", modifier = Modifier.semantics { contentDescription = description },
+                style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.tertiary, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         if (flight.firstTimeAirport) {
             Text(strings.text(UiTextAviation.FLIGHT_NEW_AIRPORT), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.tertiary, maxLines = 1, overflow = TextOverflow.Ellipsis)

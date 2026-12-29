@@ -414,9 +414,9 @@ internal fun EntityDetailPage(
                     val sideMap = effectiveWidth >= (if (hasArt) 768f else 544f) && card.entityType == "ATTRACTION" && card.geometry != null
                     val locationMap: @Composable (Modifier, Boolean) -> Unit = { mapModifier, side ->
                         card.geometry?.let { geometry ->
-                            EntityGeometryMap(
+                            val overview: @Composable (Modifier) -> Unit = { inner -> EntityGeometryMap(
                                 geometry, strings.text(UiTextEntity.MAP_DESCRIPTION, card.name),
-                                modifier = mapModifier,
+                                modifier = inner,
                                 artKey = heroKey.takeIf { card.entityType == "ATTRACTION" },
                                 artState = if (card.visited) InkState.INKED else InkState.GHOST,
                                 placeLabel = card.name.takeIf { card.entityType == "ATTRACTION" },
@@ -427,7 +427,12 @@ internal fun EntityDetailPage(
                                 priorityCountryNames = card.countrySides.ifEmpty {
                                     card.ancestors.filter { it.entityType == "TERRITORIAL_UNIT" }.take(1)
                                 }.map { it.name }.toSet(),
-                            )
+                            ) }
+                            if (card.entityType == "ATTRACTION") {
+                                ExpandableSightMap(card.name, geometry, mapModifier) { overview(Modifier.fillMaxWidth()) }
+                            } else {
+                                overview(mapModifier)
+                            }
                         }
                     }
                     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(14.dp)) {

@@ -71,6 +71,8 @@ internal fun JourneyViewOptions(
     onPlayFilm: (() -> Unit)?,
     strings: UiStrings,
     modifier: Modifier = Modifier,
+    flags: Boolean = false,
+    onFlags: (() -> Unit)? = null,
 ) {
     FlowRow(modifier, horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -80,40 +82,48 @@ internal fun JourneyViewOptions(
         }
         if (view == JourneyView.GLOBE) {
             if (style != null) {
-                var expanded by remember { mutableStateOf(false) }
-                Box {
-                    GlobeMenuButton(
-                        icon = JourneyGlobeIcons.Style,
-                        label = strings.text(style.shortKey()),
-                        description = strings.text(style.labelKey()),
-                        tag = "journey-control-style",
-                        expanded = expanded,
-                        onClick = { expanded = true },
+                GlobeStyleMenu(style, onStyle, strings)
+            }
+            // A theme brings its own light, so the real Sun has nothing to switch.
+            if (style?.theme == null && dayNightAvailable) GlobeControl(TripventoryIcons.DayNight,
+                strings.text(UiTextFlightJourney.DAY_NIGHT), "journey-control-day-night", showDayNight, onToggleDayNight)
+            onFlags?.let { GlobeControl(JourneyGlobeIcons.Flag, strings.text(UiTextFlightJourney.FLAGS), "journey-control-flags", flags, it) }
+            onPlayFilm?.let { GlobeControl(JourneyGlobeIcons.Film, strings.text(UiTextFlightJourney.CINEMATIC), "journey-control-cinematic", filming, it) }
+        }
+    }
+}
+
+/** Every look of the globe in one menu, the same wherever a globe is shown. */
+@Composable
+internal fun GlobeStyleMenu(style: GlobeStyle, onStyle: (GlobeStyle) -> Unit, strings: UiStrings, tag: String = "journey-control-style") {
+    var expanded by remember { mutableStateOf(false) }
+    Box {
+        GlobeMenuButton(
+            icon = JourneyGlobeIcons.Style,
+            label = strings.text(style.shortKey()),
+            description = strings.text(style.labelKey()),
+            tag = tag,
+            expanded = expanded,
+            onClick = { expanded = true },
+        )
+        DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+            // The popup has its own layout root; its labels must stay out of the app-wide SelectionContainer,
+            // otherwise a mouse press on Web hangs the menu.
+            DisableSelection {
+                GlobeStyle.entries.forEach { option ->
+                    DropdownMenuItem(
+                        text = { Text(strings.text(option.shortKey())) },
+                        onClick = { expanded = false; onStyle(option) },
+                        modifier = Modifier.testTag("journey-style-${option.name.lowercase()}")
+                            .semantics { selected = style == option },
+                        leadingIcon = {
+                            Icon(JourneyGlobeIcons.Style, null,
+                                tint = if (style == option) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
+                        },
+                        trailingIcon = if (style == option) ({ Text("✓", color = MaterialTheme.colorScheme.primary) }) else null,
                     )
-                    DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-                        // The popup has its own layout root; its labels must stay out of the app-wide SelectionContainer,
-                        // otherwise a mouse press on Web hangs the menu.
-                        DisableSelection {
-                            GlobeStyle.entries.forEach { option ->
-                                DropdownMenuItem(
-                                    text = { Text(strings.text(option.shortKey())) },
-                                    onClick = { expanded = false; onStyle(option) },
-                                    modifier = Modifier.testTag("journey-style-${option.name.lowercase()}")
-                                        .semantics { selected = style == option },
-                                    leadingIcon = {
-                                        Icon(JourneyGlobeIcons.Style, null,
-                                            tint = if (style == option) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
-                                    },
-                                    trailingIcon = if (style == option) ({ Text("✓", color = MaterialTheme.colorScheme.primary) }) else null,
-                                )
-                            }
-                        }
-                    }
                 }
             }
-            if (style != GlobeStyle.NIGHT && dayNightAvailable) GlobeControl(TripventoryIcons.DayNight,
-                strings.text(UiTextFlightJourney.DAY_NIGHT), "journey-control-day-night", showDayNight, onToggleDayNight)
-            onPlayFilm?.let { GlobeControl(JourneyGlobeIcons.Film, strings.text(UiTextFlightJourney.CINEMATIC), "journey-control-cinematic", filming, it) }
         }
     }
 }
@@ -122,12 +132,16 @@ private fun GlobeStyle.labelKey() = when (this) {
     GlobeStyle.ATLAS -> UiTextFlightJourney.STYLE_ATLAS
     GlobeStyle.SATELLITE -> UiTextFlightJourney.STYLE_SATELLITE
     GlobeStyle.NIGHT -> UiTextFlightJourney.STYLE_NIGHT
+    GlobeStyle.DAY -> UiTextFlightJourney.STYLE_DAY
+    GlobeStyle.SUNSET -> UiTextFlightJourney.STYLE_SUNSET
 }
 
-private fun GlobeStyle.shortKey() = when (this) {
+internal fun GlobeStyle.shortKey() = when (this) {
     GlobeStyle.ATLAS -> UiTextFlightJourney.STYLE_SHORT_ATLAS
     GlobeStyle.SATELLITE -> UiTextFlightJourney.STYLE_SHORT_SATELLITE
     GlobeStyle.NIGHT -> UiTextFlightJourney.STYLE_SHORT_NIGHT
+    GlobeStyle.DAY -> UiTextFlightJourney.STYLE_SHORT_DAY
+    GlobeStyle.SUNSET -> UiTextFlightJourney.STYLE_SHORT_SUNSET
 }
 
 @Composable
@@ -196,6 +210,13 @@ internal fun GlobeControl(icon: ImageVector, description: String, tag: String, a
 private fun controlSurface() = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.94f)
 
 internal object JourneyGlobeIcons {
+    val Flag: ImageVector by lazy {
+        ImageVector.Builder("JourneyFlag", 24.dp, 24.dp, 24f, 24f).path(fill = SolidColor(Color.White)) {
+            moveTo(5f, 3f); lineTo(7f, 3f); lineTo(7f, 4f); lineTo(20f, 4f); lineTo(17f, 9f); lineTo(20f, 14f)
+            lineTo(7f, 14f); lineTo(7f, 21f); lineTo(5f, 21f); close()
+        }.build()
+    }
+
     val Earth: ImageVector by lazy {
         ImageVector.Builder("JourneyEarth", 24.dp, 24.dp, 24f, 24f).path(fill = SolidColor(Color.White)) {
             moveTo(12f, 2f); curveTo(6.48f, 2f, 2f, 6.48f, 2f, 12f); curveTo(2f, 17.52f, 6.48f, 22f, 12f, 22f)

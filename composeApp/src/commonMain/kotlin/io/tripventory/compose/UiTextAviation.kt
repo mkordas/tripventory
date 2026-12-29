@@ -441,6 +441,7 @@ object UiTextAviation {
     const val AIRPORT_SCORE_TITLE = "airport.score.title"
     const val AIRPORT_SCORE_RANK = "airport.score.rank"
     const val AIRPORT_SCORE_UNRATED = "airport.score.unrated"
+    const val AIRPORT_SCORE_UNKNOWN = "airport.score.unknown"
     const val AIRPORT_SCORE_DISCOVER = "airport.score.discover"
     const val AIRPORT_SCORE_COMFORT = "airport.score.comfort"
     const val AIRPORT_SCORE_DISCOVER_HELP = "airport.score.discover.help"

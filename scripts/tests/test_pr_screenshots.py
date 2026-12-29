@@ -14,6 +14,38 @@ screens = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(screens)
 
 class ScreenshotSelectionTest(unittest.TestCase):
+    def test_remote_registry_accepts_growth_and_rejects_overflow_before_file_reads(self):
+        def encoded(raw):
+            return {"type": "file", "encoding": "base64", "size": len(raw),
+                    "content": base64.b64encode(raw).decode()}
+
+        def manifest(group):
+            return json.dumps({"checkpoints": [[group + "-phone", "mobile"]], "paths": []}).encode()
+
+        listing = []
+
+        def api(endpoint):
+            name = endpoint.split("?")[0].split("/")[-1]
+            if name == "pr-screenshots.py":
+                return encoded(b"VIEWS = load_local_registry()")
+            if name == "screenshot-views":
+                return listing
+            return encoded(manifest(name.removesuffix(".json")))
+
+        with patch.object(screens, "gh", side_effect=api) as gh:
+            for count in (129, screens.MAX_GROUPS, screens.MAX_GROUPS + 1):
+                listing = [{"name": f"group-{i}.json", "type": "file",
+                            "size": len(manifest(f"group-{i}"))} for i in range(count)]
+                gh.reset_mock()
+                if count <= screens.MAX_GROUPS:
+                    registry = screens.fetch_registry("owner/repo", "a" * 40)
+                    self.assertEqual(len(registry), count)
+                    self.assertEqual(registry["group-128"], [("group-128-phone", "mobile")])
+                else:
+                    with self.assertRaisesRegex(ValueError, "Invalid tested manifest directory"):
+                        screens.fetch_registry("owner/repo", "a" * 40)
+                    self.assertEqual(gh.call_count, 2)
+
     def test_auto_only_affected_views(self):
         names, unknown = screens.select("auto", ["composeApp/src/commonMain/kotlin/io/tripventory/flight/FlightDetailPage.kt", "docs/a.md"])
         self.assertEqual(names, [n for n, _ in screens.VIEWS["flight-detail"]])
@@ -552,7 +584,10 @@ class ScreenshotSelectionTest(unittest.TestCase):
         )
         self.assertEqual(resolve(all_views + all_views), all_owners)
         logbook = resolve([name for name, _ in screens.VIEWS["logbook"]])
-        self.assertEqual(len(logbook), 4)
+        self.assertEqual(len(logbook), 5)
+        self.assertEqual(resolve(["logbook-memory-wide", "logbook-memory-phone"]), [
+            "io.tripventory.e2e.LogbookWebE2ETest.private list entries can be edited and explicitly erased",
+        ])
         self.assertEqual(resolve(["logbook-selection-phone", "logbook-selection-wide"]), [
             "io.tripventory.e2e.LogbookWebE2ETest.wrap up and quick capture remain usable on the phone",
             "io.tripventory.e2e.LogbookWebE2ETest.real history and anniversary endpoints render on the logbook",

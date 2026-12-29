@@ -72,6 +72,8 @@ class AirportSnapshotService(
         /** First 16 hex characters of SHA-256 over every snapshot field, so any change to a listed airport changes the version. */
         fun versionOf(airports: List<Airport>, scores: Map<UUID, PublishedSightScore> = emptyMap()): String {
             val digest = MessageDigest.getInstance("SHA-256")
+            // The score-coverage contract is part of the representation, including an empty catalogue.
+            digest.update("published-score-coverage-v1\n".toByteArray(Charsets.UTF_8))
             airports.forEach { airport ->
                 listOf(
                     airport.geoEntityId, airport.iataCode, airport.icaoCode, airport.name, airport.cityName,

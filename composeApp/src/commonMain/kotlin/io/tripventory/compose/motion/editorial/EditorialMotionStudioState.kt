@@ -23,6 +23,7 @@ import io.tripventory.shared.api.MotionScriptValidationDto
 import io.tripventory.shared.api.ReviseEditorialMotionProjectRequestDto
 import io.tripventory.shared.api.ValidateEditorialMotionScriptRequestDto
 import io.tripventory.shared.domain.motion.MotionFactSnapshot
+import io.tripventory.shared.domain.motion.MotionLimits
 import io.tripventory.shared.domain.motion.MotionFactValidator
 import io.tripventory.shared.domain.motion.MotionFormat
 import io.tripventory.shared.domain.motion.MotionPurpose
@@ -84,6 +85,8 @@ internal class EditorialMotionStudioController(
     var scriptJson by mutableStateOf("")
         private set
     var customScriptMode by mutableStateOf(false)
+        private set
+    var importedLegacy by mutableStateOf(false)
         private set
     var resolvedSnapshot by mutableStateOf<MotionFactSnapshot?>(null)
         private set
@@ -204,6 +207,7 @@ internal class EditorialMotionStudioController(
         subtitle = s
         closing = c
         customScriptMode = false
+        importedLegacy = false
         invalidateFacts()
         subjectError = null
         errorMessage = null
@@ -293,7 +297,70 @@ internal class EditorialMotionStudioController(
     fun updateCustomScript(next: String) {
         if (!canEdit) return
         if (next == scriptJson) return
+        importedLegacy = false
         updateDraft(next)
+    }
+
+    fun importMotionScript(raw: String, tooLarge: Boolean = false): Boolean {
+        if (!canEdit) return false
+        return when (val inspected = EditorialMotionImport.inspect(raw, tooLarge)) {
+            is EditorialImportInspection.Rejected -> {
+                errorMessage = if (inspected.code == "TOO_LARGE") {
+                    strings.text(UiTextMotion.EDITORIAL_IMPORT_TOO_LARGE, EditorialMotionImport.MAX_BYTES)
+                } else {
+                    strings.text(UiTextMotion.EDITORIAL_IMPORT_FAILED, "${inspected.path}:${inspected.code}")
+                }
+                statusMessage = null
+                false
+            }
+            is EditorialImportInspection.Accepted -> {
+                if (activeRevision == null && !inspected.topicRef.isNullOrBlank() &&
+                    EditorialMotionSubjectPolicy.isValidTopicRef(inspected.topicRef)
+                ) {
+                    topicRef = inspected.topicRef
+                }
+                val nextLocale = inspected.locale?.takeIf { it in MotionLimits.locales }
+                val localeChanged = nextLocale != null && nextLocale != scriptLocale
+                if (nextLocale != null) scriptLocale = nextLocale
+                format = inspected.format
+                importedLegacy = inspected.legacy
+                updateDraft(inspected.json)
+                if (localeChanged) invalidateFacts(preserveDraft = true)
+                errorMessage = null
+                statusMessage = strings.text(UiTextMotion.EDITORIAL_IMPORT_OK, inspected.hash.take(10))
+                true
+            }
+        }
+    }
+
+    fun reportImportFailure(message: String) {
+        if (!canEdit) return
+        errorMessage = message
+    }
+
+    suspend fun dryRunScript(): Boolean {
+        if (!canEdit || scriptJson.isBlank()) return false
+        return when (val inspected = EditorialMotionImport.inspect(scriptJson)) {
+            is EditorialImportInspection.Rejected -> {
+                errorMessage = strings.text(UiTextMotion.EDITORIAL_IMPORT_FAILED, "${inspected.path}:${inspected.code}")
+                statusMessage = null
+                false
+            }
+            is EditorialImportInspection.Accepted -> {
+                importedLegacy = inspected.legacy
+                if (inspected.legacy) {
+                    statusMessage = strings.text(UiTextMotion.EDITORIAL_IMPORT_V1)
+                    errorMessage = null
+                    true
+                } else if (hasCurrentFacts) {
+                    validateScript()
+                } else {
+                    statusMessage = strings.text(UiTextMotion.EDITORIAL_IMPORT_OK, inspected.hash.take(10))
+                    errorMessage = null
+                    true
+                }
+            }
+        }
     }
 
     private fun updateDraft(next: String) {
@@ -318,6 +385,7 @@ internal class EditorialMotionStudioController(
 
     private fun onContentEdited() {
         customScriptMode = false
+        importedLegacy = false
         pendingRequestId = null
         rightsConfirmed = false
         validation = null
@@ -532,6 +600,7 @@ internal class EditorialMotionStudioController(
         selectedSubjects = rev.factSubjects.toSet()
         scriptJson = rev.script
         customScriptMode = true
+        importedLegacy = false
         val snapshot = runCatching { MotionFactValidator.decodeCanonical(rev.facts) }.getOrNull()
             ?.takeIf { it.purpose == MotionPurpose.EDITORIAL_PUBLIC &&
                 it.facts.all { fact -> fact.provenance.source == MotionFactSource.PUBLIC_CATALOGUE } &&
@@ -617,6 +686,7 @@ internal class EditorialMotionStudioController(
         attributions = emptyList()
         excludedFacts = emptyList()
         scriptJson = ""
+        importedLegacy = false
         validation = null
         rightsConfirmed = false
         statusMessage = null

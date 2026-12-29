@@ -129,6 +129,10 @@ class TravelAnalyticsTest : FunSpec({
             TravelAnalytics.summarize(AnalyticsFacts(flights = rows), period, today = today).flights
         assertEquals(3000, summary(unique).count)
         assertEquals(0, summary(unique).possibleDuplicates)
+        assertEquals(0, summary(unique.reversed() + flight("collision", day.plusDays(32768))).possibleDuplicates)
+        assertEquals(1, summary(unique + flight("repeat", day)).possibleDuplicates)
+        assertEquals(day, TravelAnalytics.summarize(AnalyticsFacts(flights = unique.reversed()),
+            AnalyticsPeriod.Lifetime, today = today).recordsStart)
 
         val repeated = listOf(
             flight("a", day, number = " LO1 "),
@@ -160,6 +164,23 @@ class TravelAnalyticsTest : FunSpec({
                 assertEquals(repeated.map { it.segmentId }.toSet(), flagged)
             }
         }
+    }
+
+    test("lifetime continents include undated countries and annual buckets include non-country evidence") {
+        val events = listOf(
+            countryEvidence(null, entityId = "undated"),
+            countryEvidence(null, entityId = "repeat"),
+            countryEvidence("2022-01-01", entityId = "repeat"),
+            countryEvidence("2022-04-01", entityId = "repeat"),
+            airportEvidence("airfield", "2017-01-01"),
+        )
+        val facts = AnalyticsFacts(evidence = events, continentsOf = mapOf(
+            "undated" to setOf("EU", "AS"), "repeat" to setOf("AS"), "airfield" to setOf("AF"),
+        ))
+        val result = TravelAnalytics.summarize(facts, AnalyticsPeriod.Lifetime, today = LocalDate(2025, 6, 1))
+        assertEquals(AnalyticsContinents(2, 0), result.continents)
+        assertEquals(AnalyticsKindSummary(AnalyticsKind.COUNTRY, 2, 0, 0, 0, 0, 1), result.kind(AnalyticsKind.COUNTRY))
+        assertEquals(listOf(AnalyticsYear(2017, 0, 0, 0), AnalyticsYear(2022, 1, 1, 0)), result.byYear)
     }
 
     test("annual buckets agree with year reads across ties, coarse overlaps and gaps") {

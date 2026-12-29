@@ -43,11 +43,12 @@ data class MotionOutputProfile(
          * The travel film, at most a minute long. Every variant samples the same continuous axis, so none is a resampled copy of
          * another. These are not script profiles: [native] and the resolver never offer them.
          */
-        fun travelFilm(ultraHd: Boolean, fps: Int): MotionOutputProfile {
+        fun travelFilm(label: String, width: Int, fps: Int): MotionOutputProfile {
             require(fps == 30 || fps == NATIVE_FPS)
+            require(width % 18 == 0)
             return MotionOutputProfile(
-                "travel-film-${if (ultraHd) "4k" else "1080p"}$fps-story-9-16", 1, MotionOutputKind.TRAVEL_FILM, MotionFormat.STORY_9_16,
-                if (ultraHd) 2160 else 1080, if (ultraHd) 3840 else 1920, fps, 1, 60 * fps,
+                "travel-film-$label$fps-story-9-16", 1, MotionOutputKind.TRAVEL_FILM, MotionFormat.STORY_9_16,
+                width, width / 9 * 16, fps, 1, 60 * fps,
             )
         }
 

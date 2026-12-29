@@ -21,7 +21,11 @@ class AirportLocalStore(
     /** The version of the stored copy as written by [save]; it is not a proof the data is intact (use [load]). */
     fun storedVersion(): String? = store.storedLabel()?.substringBeforeLast(LABEL_SEPARATOR)
 
-    fun load(): AirportSnapshotDto? {
+    internal data class VerifiedCopy(val snapshot: AirportSnapshotDto, val currentFormat: Boolean)
+
+    fun load(): AirportSnapshotDto? = loadVerifiedCopy()?.snapshot
+
+    internal fun loadVerifiedCopy(): VerifiedCopy? {
         val label = store.storedLabel() ?: return null
         val text = store.read() ?: return null
         val snapshot = AirportSnapshotCodec.decode(text) ?: return null
@@ -29,10 +33,11 @@ class AirportLocalStore(
         // A copy written before this label carried the count has no separator; its count is then not checked.
         val count = label.substringAfterLast(LABEL_SEPARATOR, missingDelimiterValue = "")
         return snapshot.takeIf { it.version == version && (count.isEmpty() || it.airports.size.toString() == count) }
+            ?.let { VerifiedCopy(it, AirportSnapshotCodec.isCurrentFormat(text)) }
     }
 
     /** Whether the stored text was written by this codec version, so its version may be reported to the server. */
-    fun hasCurrentFormat(): Boolean = store.read()?.let(AirportSnapshotCodec::isCurrentFormat) == true
+    fun hasCurrentFormat(): Boolean = loadVerifiedCopy()?.currentFormat == true
 
     /** Returns true when the new copy is stored; on false the previous copy (if any) is still readable. */
     fun save(snapshot: AirportSnapshotDto): Boolean {
