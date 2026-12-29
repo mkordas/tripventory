@@ -1,11 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:1140": {
-      "owner": "dot-c1911-historical-shelf",
-      "expectedHead": "104d27b3f2dadb0f91a3709fc08d4936ba184773",
-      "baseHead": "5c5453abd011239bc98ca2f5cbbee53838e0539a",
-      "leaseUntil": "2026-12-29T18:16:35.273Z"
-    }
-  }
+  "leases": {}
 }
