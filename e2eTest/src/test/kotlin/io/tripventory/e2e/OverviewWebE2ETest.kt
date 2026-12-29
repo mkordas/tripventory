@@ -91,22 +91,6 @@ class OverviewWebE2ETest : WebE2ESupport() {
         }
     }
 
-    private fun openRealEmptyRankingOverview() {
-        val summary = page.waitForResponse({ response ->
-            response.request().method() == "GET" &&
-                java.net.URI(response.url()).path == "/api/v1/dashboard/summary"
-        }) { page.navigate("$webBaseUrl/#/overview") }
-        assertTrue(summary.ok(), "Ranking requires the real reset account")
-        val body = com.google.gson.JsonParser.parseString(summary.text()).asJsonObject
-        for (field in listOf("totalFlights", "visitedPlaces", "visitedCountries", "totalRoadTrips", "activeRecordings")) {
-            assertEquals(0, body.get(field).asInt, "Ranking fixture must start with zero $field")
-        }
-        // The verified reset account can briefly mount ordinary Overview during
-        // hydration. It must finish the actual first-atlas interaction before
-        // ranking scrolls; a transient stats container cannot admit this test.
-        dismissFirstAtlasForEmptyAccount()
-    }
-
     private data class RankingPane(val x: Double, val y: Double, val width: Double, val height: Double)
     private data class RankingFrame(val pane: RankingPane, val controlAttached: Boolean)
 
@@ -196,7 +180,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
 
     private fun openRankedAirports(): Locator {
         installRankingFixture()
-        openRealEmptyRankingOverview()
+        openResetOverviewAfterFirstAtlas()
         revealRankingControl("unvisited-toggle")
         val panel = page.locator("#unvisited-airports")
         assertThat(panel).containsText("Largest unvisited airports")
@@ -229,7 +213,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
                     .setBody("""{"title":"Forbidden","status":403}"""))
             } else route.resume()
         }
-        openRealEmptyRankingOverview()
+        openResetOverviewAfterFirstAtlas()
         val retry = page.locator("#unvisited-history-retry")
         revealRankingControl("unvisited-history-retry")
         val panel = page.locator("#unvisited-airports")
@@ -237,6 +221,8 @@ class OverviewWebE2ETest : WebE2ESupport() {
         assertThat(panel.locator("[id^='unvisited-rank-']")).hasCount(0)
         val actualUrl = checkNotNull(rejectedUrl)
         assertEquals(1, rejectedReads, "a definitive refusal cannot trigger an automatic retry")
+        retry.scrollComposeInMainList(minimumStableMillis = 350L)
+        assertEquals(1, rejectedReads, "Settling the retry must not issue another request")
         page.unroute(timelineRoute)
         val recovered = page.waitForResponse({ response ->
             response.request().method() == "GET" && response.url() == actualUrl && response.ok()
@@ -588,10 +574,22 @@ class OverviewWebE2ETest : WebE2ESupport() {
         nav.waitFor()
         assertEquals(0, page.locator("#global-action-dock").count())
         capture.waitFor()
-        val listBox = checkNotNull(list.boundingBox())
-        val action = checkNotNull(capture.boundingBox())
-        val settings = checkNotNull(page.locator("#global-header #navigation-options").boundingBox())
-        val bar = checkNotNull(nav.boundingBox())
+        capture.requireStablePaintedBounds(verticalInset = 0.0, containerId = "global-header")
+        // Read all four rectangles on a single layout, never across banner reflows.
+        val rects = capture.evaluate(
+            """button => ['main-scroll-list', 'global-quick-capture', 'navigation-options', 'main-bottom-navigation']
+                .map(id => {
+                    const nodes = button.getRootNode().querySelectorAll('#' + id);
+                    if (nodes.length !== 1) throw Error('Expected one ' + id);
+                    const b = nodes[0].getBoundingClientRect();
+                    if (b.width <= 0 || b.height <= 0) throw Error('Empty bounds: ' + id);
+                    return [b.x, b.y, b.width, b.height];
+                })"""
+        ) as List<*>
+        val (listBox, action, settings, bar) = rects.map { row ->
+            val values = (row as List<*>).map { (it as Number).toDouble() }
+            PaintBounds(values[0], values[1], values[2], values[3])
+        }
         assertEquals(bar.y, listBox.y + listBox.height, 1.0, "No gap above compact navigation")
         assertTrue(action.x >= listBox.x + listBox.width * 0.65 && action.y < listBox.y + 80,
             "Quick Capture must be in the top right at ${action.x}, ${action.y}")
@@ -618,6 +616,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.locator("[id^=explore-result-]").first().waitFor()
         page.getByLabel("Szukaj atrakcji i miejsc UNESCO").waitFor()
         assertTrue((page.evaluate("document.documentElement.scrollWidth") as Number).toInt() <= 390)
+        assertThat(page.getByText("Kopia offline nie została zaktualizowana")).hasCount(0)
         captureEvidence("explore-polish-phone")
         page.locator("#explore-tab-collections").clickCompose()
         page.getByLabel("Szukaj krajów, miast, atrakcji lub lotnisk").waitFor()
@@ -725,9 +724,19 @@ class OverviewWebE2ETest : WebE2ESupport() {
         for (iso in listOf("NR", "TV", "KI")) {
             page.locator("#overview-flag-$iso").waitFor()
         }
+        // Country flags can paint before the asynchronous Worldmark projection.
+        // Require the three seeded visits on both sides of the layout change.
+        val worldmark = page.locator("#overview-worldmark")
+        val visitedCountries = Pattern.compile("""Countries visited:\s*3\s*/\s*[1-9][0-9]*(?=\.|$)""")
+        fun requirePopulatedWorldmark() {
+            worldmark.waitFor()
+            page.waitForCondition { visitedCountries.matcher(worldmark.getAttribute("aria-label").orEmpty()).find() }
+            assertThat(worldmark).hasAttribute("aria-label", visitedCountries)
+        }
+        requirePopulatedWorldmark()
         page.setViewportSize(1440, 1000)
         page.getByText("Your travel in numbers").waitFor()
-        page.locator("#overview-worldmark").waitFor()
+        requirePopulatedWorldmark()
         val sightsAction = page.locator("#home-sights-browse-all")
         sightsAction.waitFor()
         val action = checkNotNull(sightsAction.boundingBox())
@@ -735,7 +744,6 @@ class OverviewWebE2ETest : WebE2ESupport() {
         assertTrue(action.height in 40.0..64.0 && action.x >= map.x &&
             action.x + action.width <= map.x + map.width && action.width >= map.width * 0.9,
             "Sights progress must stay in one compact row aligned with the desktop atlas")
-        val worldmark = page.locator("#overview-worldmark")
         val wideWidth = checkNotNull(worldmark.boundingBox()).width
         captureEvidence("atlas-header-wide-dark")
         page.setViewportSize(390, 844)
@@ -743,6 +751,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
             val box = worldmark.boundingBox()
             box != null && box.width < wideWidth - 1.0 && box.x >= 0.0 && box.x + box.width <= 390.0
         }
+        requirePopulatedWorldmark()
         captureEvidence("atlas-header-phone-dark")
         page.setViewportSize(1440, 1000)
         // The semantic node survives resizing. Wait for its wide layout rather than clicking stale mobile coordinates.
@@ -1010,6 +1019,14 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.locator("#overview-stats").waitFor()
         page.getByText("Your travel in numbers").waitFor()
         page.waitForCondition { page.url().endsWith("#/overview") }
+        fun requireHydratedOverview() {
+            // The seeded flight must reach the actual Worldmark, not just the stats
+            // shell. The same receipt must settle without dismissing any banner.
+            requireSeededAirportEmblem()
+            assertThat(page.locator("#offline-copy-notice")).hasCount(0)
+            assertThat(page.locator("#error-banner-message")).hasCount(0)
+        }
+        requireHydratedOverview()
         // WebE2ESupport deliberately starts with a light system preference.
         assertDarkCanvas()
         captureEvidence("dark-only-overview-wide")
@@ -1018,6 +1035,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.getByText("Your travel in numbers").waitFor()
         assertDarkCanvas()
         page.getByText("Awards", Page.GetByTextOptions().setExact(true)).waitFor()
+        requireHydratedOverview()
         captureEvidence("dark-only-overview-phone")
         page.setViewportSize(1440, 1000)
         page.emulateMedia(Page.EmulateMediaOptions().setColorScheme(com.microsoft.playwright.options.ColorScheme.LIGHT))
@@ -1320,7 +1338,9 @@ class OverviewWebE2ETest : WebE2ESupport() {
         assertEquals(1, com.google.gson.JsonParser.parseString(summary.text()).asJsonObject.get("totalFlights").asInt)
         page.locator("#overview-stats").waitFor()
         assertThat(page.locator("#first-atlas-skip")).hasCount(0)
-        val warning = page.getByText("Offline copy not updated: device storage is full.")
+        val warning = page.locator("#error-banner-message").filter(Locator.FilterOptions().setHasText(
+            "Offline copy not updated: device storage is full. Free up space and retry."
+        ))
         val hidden = Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN)
         val exact = Page.GetByTextOptions().setExact(true)
 

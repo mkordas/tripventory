@@ -23,6 +23,7 @@ import io.tripventory.shared.offline.OfflineOutbox
 import io.tripventory.shared.offline.OfflineReadCache
 import io.tripventory.shared.offline.OfflineSyncEngine
 import io.tripventory.shared.offline.store.MigratingStorage
+import io.tripventory.shared.offline.DateOnlyReceiptStatus
 import io.tripventory.shared.offline.store.LocalWriteResult
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -177,11 +178,12 @@ class AppSessionControllerTest {
         settings: Settings = MapSettings(),
         storage: OfflineCacheStorage = MapStorage(),
         namespace: String = "acct-a",
+        onSave: ((String, LocalWriteResult) -> Unit)? = null,
         transport: MutationTransport = MutationTransport { MutationSendResult.Applied },
         fallback: suspend (String) -> List<AirportOption> = { emptyList() }
     ): Setup {
         val outbox = OfflineOutbox(settings, namespace)
-        val cache = OfflineReadCache(storage, namespace)
+        val cache = OfflineReadCache(storage, namespace, onSave = onSave)
         val controller = AppSessionController(api, outbox, cache, OfflineSyncEngine(outbox, transport), this, { strings }, fallback)
         return Setup(controller, api, outbox, cache)
     }
@@ -658,7 +660,10 @@ class AppSessionControllerTest {
                 return held.await()
             }
         }
-        val s = setup(storage = storage)
+        val events = mutableListOf<LocalWriteResult>()
+        val s = setup(storage = storage, onSave = { key, result ->
+            if (key == OfflineReadCache.KEY_DATE_ONLY_FLIGHTS) events += result
+        })
         s.api.flights = listOf(flight("timed"))
         s.api.dateOnlyFlights = listOf(DateOnlyFlightDto(
             id = "date", flightNumber = null, originIata = "KRK", destinationIata = "FRA",
@@ -676,10 +681,13 @@ class AppSessionControllerTest {
         assertFalse(held.isCompleted, "Authoritative online rows are not proof that the held disk write completed")
         assertEquals(FlightHistoryAvailability.READY, s.controller.flightHistoryAvailability.value)
         assertEquals(setOf("timed", "date"), s.controller.state.value.savedFlights.map { it.id }.toSet())
-        assertEquals(io.tripventory.shared.offline.DateOnlyReceiptStatus.Pending, s.cache.dateOnlyReceipt.value.status)
+        assertEquals(DateOnlyReceiptStatus.Pending, s.cache.dateOnlyReceipt.value.status)
+        assertTrue(events.isEmpty())
         held.complete(true)
         runCurrent()
-        assertEquals(io.tripventory.shared.offline.DateOnlyReceiptStatus.None, s.cache.dateOnlyReceipt.value.status)
+        assertEquals(DateOnlyReceiptStatus.None, s.cache.dateOnlyReceipt.value.status)
+        assertEquals(listOf<LocalWriteResult>(LocalWriteResult.Stored), events)
+        events.clear()
         val firstKeys = receiptKeys
 
         // Equal rows still produce new chunk/manifest keys; prove the new write, too.
@@ -688,16 +696,77 @@ class AppSessionControllerTest {
         val reload = launch { s.controller.loadMyFlights() }
         receiptStarted.await()
         assertTrue(firstKeys != receiptKeys)
+        assertTrue(events.isEmpty())
         advanceTimeBy(2_000)
         runCurrent()
         assertTrue(reload.isCompleted)
-        assertEquals(io.tripventory.shared.offline.DateOnlyReceiptStatus.Pending, s.cache.dateOnlyReceipt.value.status)
+        assertEquals(DateOnlyReceiptStatus.Pending, s.cache.dateOnlyReceipt.value.status)
+        assertTrue(events.isEmpty())
         s.controller.start(offline = true)
         runCurrent()
-        assertEquals(io.tripventory.shared.offline.DateOnlyReceiptStatus.Unconfirmed, s.cache.dateOnlyReceipt.value.status)
+        assertEquals(DateOnlyReceiptStatus.Unconfirmed, s.cache.dateOnlyReceipt.value.status)
+        assertTrue(events.isEmpty())
         held.complete(true)
         runCurrent()
-        assertEquals(io.tripventory.shared.offline.DateOnlyReceiptStatus.Unconfirmed, s.cache.dateOnlyReceipt.value.status)
+        assertEquals(DateOnlyReceiptStatus.Unconfirmed, s.cache.dateOnlyReceipt.value.status)
+        assertTrue(events.isEmpty())
+        s.controller.close()
+    }
+
+    @Test
+    fun `a stalled history receipt retires on refresh and confirms only the latest generation`() = runTest {
+        var activeReceipts = 0
+        val receiptStarted = CompletableDeferred<Unit>()
+        val held = CompletableDeferred<Boolean>()
+        val storage = object : OfflineCacheStorage by MapStorage() {
+            override suspend fun awaitPersistenceFor(keys: Set<String>): Boolean {
+                assertTrue(keys.all { it.startsWith("tripventory.store.cache.acct-a.flights_date_only.") })
+                assertTrue(keys.any { it.endsWith(".manifest") } && keys.any { it.endsWith(".c0") })
+                receiptStarted.complete(Unit)
+                activeReceipts++
+                return try { held.await() } finally { activeReceipts-- }
+            }
+        }
+        val events = mutableListOf<LocalWriteResult>()
+        val s = setup(storage = storage, onSave = { key, result ->
+            if (key == OfflineReadCache.KEY_DATE_ONLY_FLIGHTS) events += result
+        })
+        s.api.flights = listOf(flight("timed"))
+        s.api.dateOnlyFlights = listOf(DateOnlyFlightDto(
+            id = "date", flightNumber = null, originIata = "KRK", destinationIata = "FRA",
+            departureDate = "2020-05-01", arrivalDate = "2020-05-01"
+        ))
+        val loading = launch { s.controller.loadMyFlights() }
+        receiptStarted.await()
+        assertFalse(s.controller.flightHistoryAvailability.value.hasKnownTotal)
+        advanceTimeBy(1_999)
+        runCurrent()
+        assertFalse(loading.isCompleted)
+        advanceTimeBy(1)
+        runCurrent()
+        assertTrue(loading.isCompleted)
+        assertFalse(held.isCompleted, "Authoritative online rows are not proof that the held disk write completed")
+        assertEquals(FlightHistoryAvailability.READY, s.controller.flightHistoryAvailability.value)
+        assertEquals(setOf("timed", "date"), s.controller.state.value.savedFlights.map { it.id }.toSet())
+        assertEquals(DateOnlyReceiptStatus.Pending, s.cache.dateOnlyReceipt.value.status)
+        assertTrue(events.isEmpty())
+        events.clear()
+        val refresh = launch { s.controller.loadMyFlights() }
+        runCurrent()
+        assertTrue(events.isEmpty(), "Re-enqueuing the same rows cannot clear the warning")
+        advanceTimeBy(2_000)
+        runCurrent()
+        assertTrue(refresh.isCompleted)
+        advanceTimeBy(16_000)
+        runCurrent()
+        assertEquals(1, activeReceipts, "Only the latest generation may remain under observation")
+        assertEquals(DateOnlyReceiptStatus.Unconfirmed, s.cache.dateOnlyReceipt.value.status)
+        assertTrue(events.isEmpty())
+        held.complete(true)
+        runCurrent()
+        assertEquals(DateOnlyReceiptStatus.None, s.cache.dateOnlyReceipt.value.status)
+        assertEquals(listOf<LocalWriteResult>(LocalWriteResult.Stored), events)
+        assertEquals(0, activeReceipts)
         s.controller.close()
     }
 
