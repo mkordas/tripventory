@@ -64,9 +64,11 @@ data class AcknowledgedWant(
 )
 
 class OfflineOutbox(
-    private val settings: Settings = Settings(),
-    namespace: String = "local"
+    private val settings: OfflineCacheStorage,
+    namespace: String
 ) : PendingMutationStore {
+    constructor(settings: Settings = Settings(), namespace: String = "local") : this(SettingsCacheStorage(settings), namespace)
+
     // One lock per process, not per instance: a background Travel Mode burst and the open app each hold an outbox
     // for the same account, and every write replaces the whole queue.
     private val mutex get() = processMutex
