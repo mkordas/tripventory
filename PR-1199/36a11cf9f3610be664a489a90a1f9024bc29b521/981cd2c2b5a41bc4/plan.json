@@ -1,7 +1,7 @@
 {
   "pr": 1199,
-  "head": "2207a953a2ac74ed094804360ae6bb0aab168536",
-  "revision": "2207a953a2ac74ed094804360ae6bb0aab168536",
+  "head": "36a11cf9f3610be664a489a90a1f9024bc29b521",
+  "revision": "36a11cf9f3610be664a489a90a1f9024bc29b521",
   "spec": "auto",
   "views": [
     "airport-estimate-wide",
@@ -21,9 +21,27 @@
     "trip-helicopter-wide",
     "trip-helicopter-phone",
     "chopok-wide",
-    "chopok-phone"
+    "chopok-phone",
+    "lost-to-time-wide",
+    "lost-to-time-phone",
+    "lost-to-time-flight-wide",
+    "lost-to-time-flight-phone",
+    "lost-to-time-empty-phone",
+    "lost-to-time-error-phone",
+    "lost-to-time-error-wide",
+    "lost-to-time-focus-wide",
+    "lost-to-time-recovered-wide",
+    "flight-list-wide",
+    "flight-list-phone",
+    "flight-detail-wide-dark",
+    "flight-detail-wide-dark-sections",
+    "flight-detail-phone-dark",
+    "flight-detail-airport-details-wide-dark",
+    "flight-detail-source-phone-dark"
   ],
-  "unmapped": [],
+  "unmapped": [
+    "e2eTest/src/test/kotlin/io/tripventory/e2e/CountriesWebE2ETest.kt"
+  ],
   "viewports": {
     "airport-estimate-wide": "desktop",
     "airport-estimate-phone": "mobile",
@@ -39,10 +57,26 @@
     "candidate-approved-score-comparison": "desktop",
     "candidate-approved-score-filter": "desktop",
     "approved-iguazu-photo-detail": "desktop",
+    "flight-detail-wide-dark": "desktop",
+    "flight-detail-wide-dark-sections": "desktop",
+    "flight-detail-phone-dark": "mobile",
+    "flight-detail-airport-details-wide-dark": "desktop",
+    "flight-detail-source-phone-dark": "mobile",
+    "flight-list-wide": "desktop",
+    "flight-list-phone": "mobile",
     "trip-helicopter-wide": "desktop",
     "trip-helicopter-phone": "mobile",
     "chopok-wide": "desktop",
-    "chopok-phone": "mobile"
+    "chopok-phone": "mobile",
+    "lost-to-time-wide": "desktop",
+    "lost-to-time-phone": "mobile",
+    "lost-to-time-flight-wide": "desktop",
+    "lost-to-time-flight-phone": "mobile",
+    "lost-to-time-empty-phone": "mobile",
+    "lost-to-time-error-phone": "mobile",
+    "lost-to-time-error-wide": "desktop",
+    "lost-to-time-focus-wide": "desktop",
+    "lost-to-time-recovered-wide": "desktop"
   },
-  "key": "1cbf811e5dc5caf7"
+  "key": "981cd2c2b5a41bc4"
 }
