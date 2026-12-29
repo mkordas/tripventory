@@ -110,9 +110,20 @@ class ExploreFiltersWebE2ETest : WebE2ESupport() {
                 System.nanoTime() - stableScrolledSince >= 350_000_000L
             }
         }
-        val response = page.waitForResponse({ it.url().endsWith("/api/v1/collections/last-members") }) {
-            page.navigate("$webBaseUrl/#/explore/collections")
+        // Make the real One Away shelf arrive after the initial collection layout.
+        // Its insertion used to move the deep-link heading below the bottom bar.
+        var shelf: com.microsoft.playwright.Route? = null
+        page.route("**/api/v1/collections/last-members") { route ->
+            if (route.request().method() == "GET" && shelf == null) shelf = route else route.resume()
         }
+        page.navigate("$webBaseUrl/#/explore/collections")
+        page.waitForCondition { shelf != null }
+        page.locator("#explore-section-collections").waitFor(com.microsoft.playwright.Locator.WaitForOptions()
+            .setState(com.microsoft.playwright.options.WaitForSelectorState.ATTACHED))
+        page.locator("#explore-world-collections-title").waitFor()
+        assertThat(page.locator("#explore-last-members-show-map")).hasCount(0)
+        val heldShelf = requireNotNull(shelf)
+        val response = page.waitForResponse({ it.request() === heldShelf.request() }) { heldShelf.resume() }
         assertTrue(response.ok(), "Last-member shelf request failed: HTTP ${response.status()}")
         val rows = JsonParser.parseString(response.text()).asJsonArray
         val showOnMap = page.locator("#explore-last-members-show-map")
