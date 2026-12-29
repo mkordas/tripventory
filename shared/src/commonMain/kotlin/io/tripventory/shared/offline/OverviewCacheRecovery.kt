@@ -76,7 +76,9 @@ internal suspend fun retireUnindexedOverviewPeriod(
         val mustRetire = storage is MigratingStorage || storage is PlatformBlobStorage || storage.getStringOrNull("$root.manifest") != null ||
             storage.getStringOrNull("tripventory.cache.$namespace.$key") != null
         if (!mustRetire) return current()
-        storage.awaitPersistence()
+        // The retirement callback establishes the exact replacement in the
+        // primary FIFO (and independently checks legacy). A separate global
+        // drain here would wait for unrelated later catalogue writes.
         current() && retire() && current()
     } catch (cancelled: CancellationException) { throw cancelled }
     catch (_: Throwable) { false }

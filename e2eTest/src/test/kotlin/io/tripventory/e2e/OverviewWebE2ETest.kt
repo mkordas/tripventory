@@ -91,10 +91,24 @@ class OverviewWebE2ETest : WebE2ESupport() {
         }
     }
 
+    private fun openRealEmptyRankingOverview() {
+        val summary = page.waitForResponse({ response ->
+            response.request().method() == "GET" &&
+                java.net.URI(response.url()).path == "/api/v1/dashboard/summary"
+        }) { page.navigate("$webBaseUrl/#/overview") }
+        assertTrue(summary.ok(), "Ranking requires the real reset account")
+        val body = com.google.gson.JsonParser.parseString(summary.text()).asJsonObject
+        for (field in listOf("totalFlights", "visitedPlaces", "visitedCountries", "totalRoadTrips", "activeRecordings")) {
+            assertEquals(0, body.get(field).asInt, "Ranking fixture must start with zero $field")
+        }
+        // A reset account may already use the standard Overview; only dismiss
+        // the welcome if its real, physically enabled control is shown.
+        dismissFirstAtlasIfShown()
+    }
+
     private fun openRankedAirports(): Locator {
         installRankingFixture()
-        page.navigate("$webBaseUrl/#/overview")
-        dismissFirstAtlasForEmptyAccount()
+        openRealEmptyRankingOverview()
         val list = page.locator("#main-scroll-list")
         val toggle = page.locator("#unvisited-toggle")
         // Scroll the gutter until the lazy list composes the last section.
@@ -106,6 +120,10 @@ class OverviewWebE2ETest : WebE2ESupport() {
             false
         }
         val panel = page.locator("#unvisited-airports")
+        // A lazy semantics row can exist before its painted card is on screen.
+        // Frame the actual panel before reading its rows, not afterwards.
+        val bottomInset = if (requireNotNull(page.viewportSize()).width < 840) 90.0 else 0.0
+        panel.scrollComposeInMainList(browserBottomInset = bottomInset, minimumStableMillis = 700L)
         assertThat(panel).containsText("Largest unvisited airports")
         assertRankedPreview(panel, listOf("CDG", "SIN", "KRK"))
         return panel
@@ -136,8 +154,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
                     .setBody("""{"title":"Forbidden","status":403}"""))
             } else route.resume()
         }
-        page.navigate("$webBaseUrl/#/overview")
-        dismissFirstAtlasForEmptyAccount()
+        openRealEmptyRankingOverview()
         val list = page.locator("#main-scroll-list")
         val retry = page.locator("#unvisited-history-retry")
         page.waitForCondition {
@@ -640,6 +657,11 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.setViewportSize(1280, 900)
         page.navigate(webBaseUrl)
         page.locator("#overview-stats").waitFor()
+        // The stats shell precedes the country progress used by the Worldmark.
+        // Resize only after the atlas renders all three actual seeded visits.
+        for (iso in listOf("NR", "TV", "KI")) {
+            page.locator("#overview-flag-$iso").waitFor()
+        }
         page.setViewportSize(1440, 1000)
         page.getByText("Your travel in numbers").waitFor()
         page.locator("#overview-worldmark").waitFor()
@@ -691,13 +713,33 @@ class OverviewWebE2ETest : WebE2ESupport() {
                 page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
                 return shelfInViewport()
             }
-            if (shelfSettled()) return
             if (retained) {
-                // Browser Back must restore the actual Overview anchor without
-                // a hidden scroll from this test.
-                page.waitForCondition({ shelfSettled() }, Page.WaitForConditionOptions().setTimeout(5000.0))
+                // Both return routes must restore the actual shelf without hidden scroll.
+                // Keep witnessing all three real cards inside one viewport for the
+                // full reflow window, not merely one transient frame.
+                var stableSince = 0L
+                val nodes = page.locator("#main-scroll-list, [id^='overview-rarest-find-']")
+                page.waitForCondition({
+                    val allVisible = nodes.evaluateAll("""nodes => {
+                        const pane = nodes.filter(n => n.id === 'main-scroll-list');
+                        const cards = nodes.filter(n => n.id.startsWith('overview-rarest-find-'));
+                        if (pane.length !== 1 || cards.length !== 3) return false;
+                        const p = pane[0].getBoundingClientRect();
+                        return cards.every(n => {
+                            const r = n.getBoundingClientRect();
+                            return r.width > 0 && r.height >= 87 && r.left >= p.left &&
+                                r.right <= p.right && r.top >= p.top && r.bottom <= p.bottom;
+                        });
+                    }""") == true && shelfSettled()
+                    if (!allVisible) { stableSince = 0L; false }
+                    else {
+                        if (stableSince == 0L) stableSince = System.nanoTime()
+                        System.nanoTime() - stableSince >= 900_000_000L
+                    }
+                }, Page.WaitForConditionOptions().setTimeout(6000.0))
                 return
             }
+            if (shelfSettled()) return
             for (step in 1..35) {
                 if (shelfSettled()) return
                 if (shelfInViewport()) {
@@ -786,6 +828,8 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.locator("#entity-back").clickCompose()
         page.waitForCondition { page.url().endsWith("#/overview") }
         page.locator("#entity-back").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+        revealShelf(retained = true)
+        assertEquals(expectedIds, rows.evaluateAll("nodes => nodes.map(n => n.id.slice('overview-rarest-find-'.length))"))
         page.setViewportSize(390, 844)
         // Do not scroll the desktop list's retained accessibility coordinates during resize.
         // Wait for the compact navigation bar to meet the scroll viewport.
@@ -805,6 +849,10 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.mouse().wheel(0.0, phoneViewport.height * 0.6)
         val navigationInset = requireNotNull(page.viewportSize()).height - checkNotNull(navigation.boundingBox()).y + 8.0
         rows.last().scrollComposeInMainList(verticalInset = 12.0, browserBottomInset = navigationInset, minimumStableMillis = 350L, minimumTargetHeight = 87.0)
+        // A wheel gesture can take the first trophy above the viewport. Frame the
+        // entire column, leaving room for its heading above the first card.
+        first.scrollComposeInMainList(verticalInset = 64.0, browserBottomInset = navigationInset,
+            minimumStableMillis = 350L, minimumTargetHeight = 87.0)
         val phoneFrame = shelfFrame()
         val phoneCards = cards(phoneFrame)
         assertEquals(3, phoneCards.size, "Phone trophy geometry: $phoneFrame")
@@ -813,6 +861,8 @@ class OverviewWebE2ETest : WebE2ESupport() {
         assertTrue(phoneCards.zipWithNext().all { (above, below) -> below.y >= above.bottom - 1.0 }, "Phone trophies must not overlap: $phoneFrame")
         val navBounds = phoneFrame.single { it.id == "main-bottom-navigation" }
         val viewportBounds = phoneFrame.single { it.id == "main-scroll-list" }
+        assertTrue(phoneCards.all { it.height >= 87.0 && it.y >= viewportBounds.y && it.bottom <= viewportBounds.bottom },
+            "Every phone trophy must be fully visible: $phoneFrame")
         val lastCard = phoneCards.last()
         assertTrue(lastCard.height >= 87.0 && lastCard.y >= viewportBounds.y && lastCard.bottom <= viewportBounds.bottom,
             "The last trophy must be fully visible after scrolling: $phoneFrame")
@@ -975,6 +1025,70 @@ class OverviewWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
+    fun `denied rarest finds stay unavailable after route return until explicit retry`() = withFailureArtifact {
+        seedManualFlight("WM401", "KRK", "SAB", "2020-05-01T08:00", "2020-05-01T12:15")
+        val pattern = "**/api/v1/dashboard/rarest-finds"
+        var reads = 0
+        var allow = false
+        page.route(pattern) { route ->
+            if (route.request().method() != "GET") route.resume() else {
+                reads++
+                if (allow) route.resume() else {
+                    expectedForbiddenResourceUrls += route.request().url()
+                    route.fulfill(Route.FulfillOptions().setStatus(403).setContentType("application/problem+json")
+                        .setBody("""{"title":"Forbidden","status":403}"""))
+                }
+            }
+        }
+        page.navigate("$webBaseUrl/#/overview")
+        val retry = page.locator("#overview-rarest-finds-retry")
+        val list = page.locator("#main-scroll-list")
+        fun reveal(target: Locator) {
+            list.waitFor()
+            for (step in 1..35) {
+                if (target.count() == 1 && target.isVisible) break
+                val box = checkNotNull(list.boundingBox())
+                page.mouse().move(box.x + 8.0, box.y + box.height / 2.0)
+                page.mouse().wheel(0.0, box.height * 0.55)
+                runCatching { page.waitForCondition({ target.count() == 1 && target.isVisible },
+                    Page.WaitForConditionOptions().setTimeout(1000.0)) }
+            }
+            page.locator("#overview-rarity-predecessors-settled").waitFor(
+                Locator.WaitForOptions().setState(WaitForSelectorState.ATTACHED))
+            target.scrollComposeInMainList(minimumStableMillis = 350L)
+            assertThat(target).isVisible()
+        }
+        page.locator("#overview-stats").waitFor()
+        reveal(retry)
+        assertTrue(reads > 0)
+        assertThat(page.locator("[id^='overview-rarest-find-']")).hasCount(0)
+        val beforeReturn = reads
+        page.locator("#navigation-flights").clickCompose()
+        page.waitForCondition { page.url().endsWith("#/flights") }
+        page.locator("#navigation-overview").clickCompose()
+        page.waitForCondition { page.url().endsWith("#/overview") }
+        reveal(retry)
+        assertEquals(beforeReturn, reads, "Ordinary Overview re-entry must not re-read denied history")
+        assertThat(page.locator("[id^='overview-rarest-find-']")).hasCount(0)
+        val frame = checkNotNull(retry.boundingBox())
+        assertThat(retry).isEnabled()
+        val recovered = page.waitForResponse({ response -> response.request().method() == "GET" &&
+            response.url().substringBefore('?').endsWith("/api/v1/dashboard/rarest-finds") && response.ok() }) {
+            allow = true
+            page.mouse().click(frame.x + frame.width / 2, frame.y + frame.height / 2)
+        }
+        assertTrue(recovered.ok())
+        val actual = com.google.gson.JsonParser.parseString(recovered.text()).asJsonObject.getAsJsonArray("items")
+        val airport = actual.map { it.asJsonObject }.single { it.get("airportCode")?.takeUnless { v -> v.isJsonNull }?.asString == "SAB" }
+        val row = page.locator("#overview-rarest-find-${airport.get("geoEntityId").asString}")
+        reveal(row)
+        assertThat(row).containsText("SAB")
+        assertEquals(beforeReturn + 1, reads, "One physical retry issues exactly one new authorized read")
+        assertThat(retry).hasCount(0)
+    }
+
+    @Test
+    @Tag("smoke")
     fun `country trophy returns to its anchor even when the flight shelf is unavailable`() = withFailureArtifact {
         enableManualCountryMarking()
         val countries = httpClient.send(backendRequest("/api/v1/countries")
@@ -1024,12 +1138,32 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.locator("#entity-back").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         // A terminal unavailable predecessor is not a reason to wait for a later permission grant.
         // No post-Back scroll helper: the real saved anchor must already be restored.
-        page.waitForCondition {
-            val viewport = list.boundingBox() ?: return@waitForCondition false
-            if (row.count() != 1) return@waitForCondition false
-            val box = row.boundingBox() ?: return@waitForCondition false
-            box.height >= 87.0 && box.y >= viewport.y && box.y + box.height <= viewport.y + viewport.height
+        fun retainedCountry() {
+            var stableSince = 0L
+            val nodes = page.locator("#main-scroll-list, #overview-rarest-find-$id")
+            page.waitForCondition {
+                val visible = nodes.evaluateAll("""nodes => {
+                    const p = nodes.find(n => n.id === 'main-scroll-list')?.getBoundingClientRect();
+                    const r = nodes.find(n => n.id.startsWith('overview-rarest-find-'))?.getBoundingClientRect();
+                    return nodes.length === 2 && p && r && r.height >= 87 &&
+                        r.left >= p.left && r.right <= p.right && r.top >= p.top && r.bottom <= p.bottom;
+                }""") == true
+                if (!visible) { stableSince = 0L; false }
+                else {
+                    if (stableSince == 0L) stableSince = System.nanoTime()
+                    System.nanoTime() - stableSince >= 900_000_000L
+                }
+            }
         }
+        retainedCountry()
+        page.goForward()
+        page.waitForCondition { page.url().endsWith("#/explore/$id?overviewRoot=$id") }
+        val back = page.locator("#entity-back")
+        assertThat(back).hasText("Overview")
+        back.clickCompose()
+        page.waitForCondition { page.url().endsWith("#/overview") }
+        back.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+        retainedCountry()
         assertThat(row).containsText(countryName)
         assertThat(page.locator("#personal-fleet")).hasCount(0)
     }
@@ -1215,6 +1349,14 @@ class OverviewWebE2ETest : WebE2ESupport() {
         // This verifies the live Overview, not empty-account onboarding.
         // Seed an actual flight so the normal dashboard is selected directly.
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
+        installRankingFixture() // Only airport directory figures; history and visit reads remain real.
+        // Deliberately hold the real cold flight-list request until the independent catalogue responds.
+        val timedHistoryRoute = "**/api/v1/flights"
+        var heldTimedHistory: Route? = null
+        page.route(timedHistoryRoute) { route ->
+            if (route.request().method() == "GET" && heldTimedHistory == null) heldTimedHistory = route
+            else route.resume()
+        }
         var catalogueRequests = 0
         var catalogueResponses = 0
         var summaryResponses = 0
@@ -1242,7 +1384,13 @@ class OverviewWebE2ETest : WebE2ESupport() {
         // The flight tile is inside the mounted, non-lazy Overview stats card.
         // Confirm live responses before framing it with real list scrolling.
         page.locator("#overview-stats").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.ATTACHED))
-        page.waitForCondition { catalogueResponses > 0 && summaryResponses > 0 }
+        page.waitForCondition { catalogueResponses > 0 && summaryResponses > 0 && heldTimedHistory != null }
+        assertEquals(1, catalogueRequests, "The catalogue does not wait for or duplicate the cold flight read")
+        val held = checkNotNull(heldTimedHistory)
+        val heldRequest = held.request()
+        val timed = page.waitForResponse({ response -> response.request() === heldRequest }) { held.resume() }
+        assertTrue(timed.ok(), "The real seeded flight history must complete after the catalogue")
+        page.unroute(timedHistoryRoute)
         val tile = page.locator("#overview-stats-flights")
         tile.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.ATTACHED))
         val browser = checkNotNull(page.viewportSize())
@@ -1259,6 +1407,23 @@ class OverviewWebE2ETest : WebE2ESupport() {
         assertThat(tile).hasText(Pattern.compile("^1\\s*Flights flown$"))
         assertThat(page.locator("#first-atlas-import, #first-atlas-skip")).hasCount(0)
         page.locator("#home-sights-browse-all").waitFor()
+        // The ranked shelf is gated on the controller's published current history (READY),
+        // not merely HTTP completion. Its three remaining rows prove KRK and FRA were
+        // consumed from the real seeded flight, after the date-only lane has settled.
+        val listViewport = page.locator("#main-scroll-list")
+        val ranking = page.locator("#unvisited-airports")
+        page.waitForCondition {
+            if (ranking.count() > 0) return@waitForCondition true
+            val bounds = listViewport.boundingBox() ?: return@waitForCondition false
+            page.mouse().move(bounds.x + 8.0, bounds.y + bounds.height / 2.0)
+            page.mouse().wheel(0.0, bounds.height * 0.65)
+            false
+        }
+        ranking.locator("#unvisited-rank-3").waitFor()
+        ranking.locator("#unvisited-rank-3").scrollComposeInMainList(
+            browserBottomInset = bottomInset, minimumStableMillis = 350L)
+        assertRankedPreview(ranking, listOf("CDG", "SIN", "QZZ"))
+        assertTrue(page.url().endsWith("#/overview"), "History witness must remain on Overview")
         assertEquals(1, catalogueRequests, "Overview should fetch the catalogue once, not once per consumer")
     }
 
@@ -1272,6 +1437,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
             """
             window.rejectOfflineOverviewSave = false;
             window.overviewQuotaAudit = { rejected: 0, committedManifests: 0,
+                indexPuts: 0, indexCommits: 0, manifestPuts: 0,
                 rejectedGenerations: new Set(), committedGenerations: new Set(), recoveryBaseline: new Set() };
             // Refuse the final all-time manifest put once for each armed phase.
             // A generation's chunks may have been queued much earlier; failing
@@ -1279,8 +1445,12 @@ class OverviewWebE2ETest : WebE2ESupport() {
             // quiet period between unrelated per-chunk storage errors.
             const originalPut = IDBObjectStore.prototype.put;
             const manifestKey = "tripventory.store.cache.local.overview_stats_v3_all.manifest";
+            const indexKey = "tripventory.store.cache.local.overview_period_keys.manifest";
             IDBObjectStore.prototype.put = function (value, key) {
                 const targeted = String(key) === manifestKey;
+                const index = String(key) === indexKey;
+                if (targeted) window.overviewQuotaAudit.manifestPuts++;
+                if (index) window.overviewQuotaAudit.indexPuts++;
                 const generation = targeted && typeof value === "string" ?
                     value.match(/"generation"\s*:\s*([1-9]\d*)/)?.[1] : null;
                 if (targeted && window.rejectOfflineOverviewSave && generation) {
@@ -1291,6 +1461,9 @@ class OverviewWebE2ETest : WebE2ESupport() {
                     throw new DOMException("Test storage quota exceeded", "QuotaExceededError");
                 }
                 const request = originalPut.apply(this, arguments);
+                if (index) this.transaction.addEventListener("complete", () => {
+                    window.overviewQuotaAudit.indexCommits++;
+                }, { once: true });
                 if (targeted && generation) {
                     this.transaction.addEventListener("complete", () => {
                         window.overviewQuotaAudit.committedManifests++;
@@ -1358,7 +1531,22 @@ class OverviewWebE2ETest : WebE2ESupport() {
         }
 
         fun awaitCommittedCopy(after: Int): String {
-            page.waitForCondition { committedManifests() > after }
+            try {
+                page.waitForCondition { committedManifests() > after }
+            } catch (failure: com.microsoft.playwright.TimeoutError) {
+                // Diagnose which real publication boundary was reached, without
+                // logging any payload, generation identifiers, or account data.
+                val audit = page.evaluate("""
+                    () => {
+                        const a = window.overviewQuotaAudit;
+                        return {platformOpened: !!globalThis.__tvIdb?.['tripventory-offline'],
+                            indexPuts: a.indexPuts, indexCommits: a.indexCommits,
+                            manifestPuts: a.manifestPuts, committedManifests: a.committedManifests,
+                            rejected: a.rejected, armed: window.rejectOfflineOverviewSave};
+                    }
+                    """.trimIndent())
+                throw AssertionError("Overview durable publication did not commit: $audit", failure)
+            }
             // Read the exact current generation's chunks in one read-only transaction.
             // A committed tombstone, rejected/missing chunk, wrong checksum or wrong
             // period/value is not durable evidence of the seeded all-time Overview.

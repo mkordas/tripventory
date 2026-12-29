@@ -7,6 +7,8 @@ import io.tripventory.shared.offline.store.MigratingStorage
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.launch
 import kotlinx.serialization.json.Json
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -62,6 +64,144 @@ class OverviewCacheRecoveryTest {
     private suspend fun grant(cache: OfflineReadCache, key: String = a, dto: OverviewStatsDto = fresh,
         current: () -> Boolean = { true }) = cache.grantOverviewRead(key,
         cache.beginPrivateRead(OVERVIEW_READ_SCOPE), cache.beginPrivateRead(key), dto, current)
+
+    @Test
+    fun `ordinary unindexed period waits for exact tombstone legacy and index but not a later unrelated queue`() = runTest {
+        val namespace = "overview-exact-retirement"
+        val period = a
+        val root = "tripventory.store.cache.$namespace.$period"
+        val indexRoot = "tripventory.store.cache.$namespace.${OfflineReadCache.KEY_OVERVIEW_PERIOD_KEYS}"
+        val single = "tripventory.cache.$namespace.$period"
+        val primary = object : OfflineCacheStorage {
+            val values = mutableMapOf<String, String>()
+            val receipts = mutableListOf<Set<String>>()
+            val legacyWitnesses = mutableListOf<String?>()
+            val entered = CompletableDeferred<Unit>()
+            val first = CompletableDeferred<Unit>()
+            var fullQueueWaited = false
+            var dropSingle = false
+            var rejectIndex = false
+            override fun getStringOrNull(key: String) = values[key]
+            override fun putString(key: String, value: String) { values[key] = value }
+            override fun remove(key: String) { values.remove(key) }
+            override suspend fun awaitPersistence() {
+                fullQueueWaited = true
+                error("Unrelated later storage writes must not block exact Overview publication")
+            }
+            override suspend fun awaitPersistenceFor(keys: Set<String>): Boolean? {
+                receipts += keys
+                if (keys.any { it == "$root.manifest" }) {
+                    entered.complete(Unit)
+                    first.await()
+                }
+                if (keys.size == 1 && keys.single().startsWith("tripventory.cache.")) {
+                    if (dropSingle) values.remove(keys.single())
+                    legacyWitnesses += values[keys.single()]
+                }
+                return !rejectIndex || "$indexRoot.manifest" !in keys
+            }
+        }
+        val fallback = Storage()
+        val stale = OverviewStatsDto(year = 2020, flights = 99)
+        assertEquals(LocalWriteResult.Stored, ChunkedLocalStore(primary, root).write(Json.encodeToString(codec, stale)))
+        fallback.putString(single, Json.encodeToString(codec, stale))
+        val cache = OfflineReadCache(MigratingStorage(primary, fallback), namespace)
+        val pending = async { cache.saveOverviewPeriod(period, codec, fresh) }
+        primary.entered.await()
+        assertFalse(pending.isCompleted)
+        assertNull(cache.load(period, codec))
+        assertTrue(period !in cache.overviewPeriodKeys())
+        primary.first.complete(Unit)
+        assertEquals(LocalWriteResult.Stored, pending.await())
+        assertFalse(primary.fullQueueWaited)
+        assertTrue(primary.receipts.any { "$root.manifest" in it && it.any { key -> key.startsWith("$root.g") } })
+        assertTrue(primary.receipts.any { it == setOf(single) })
+        assertTrue(primary.receipts.any { "$indexRoot.manifest" in it && it.any { key -> key.startsWith("$indexRoot.g") } })
+        assertEquals(listOf("null"), primary.legacyWitnesses)
+        assertNull(primary.getStringOrNull(single), "Fresh publication retires the legacy primary key")
+        assertNull(fallback.getStringOrNull(single), "Fresh publication retires the legacy fallback key")
+        assertEquals(fresh, cache.load(period, codec))
+
+        // Receipt completion without the actual legacy tombstone is not proof
+        // of retirement: a failed async write can have left old physical bytes.
+        primary.dropSingle = true
+        assertTrue(cache.saveOverviewPeriod(b, codec, OverviewStatsDto(year = 2021)) is LocalWriteResult.Failed)
+        assertTrue(b !in cache.overviewPeriodKeys())
+        assertNull(cache.load(b, codec))
+        primary.dropSingle = false
+        primary.rejectIndex = true
+        assertEquals(LocalWriteResult.Failed("period-index"), cache.saveOverviewPeriod(b, codec, OverviewStatsDto(year = 2021)))
+        assertNull(cache.load(b, codec), "An unconfirmed index may not publish a fresh payload")
+        assertFalse(primary.fullQueueWaited)
+    }
+
+    @Test
+    fun `ordinary index notices wait for exact receipt and cannot overwrite a newer failure or retired owner`() = runTest {
+        for (scenario in listOf("success", "failed", "newer-quota", "owner", "cleanup", "denial")) {
+            val namespace = "overview-index-notice-$scenario"
+            val indexKey = OfflineReadCache.KEY_OVERVIEW_PERIOD_KEYS
+            val prefix = "tripventory.store.cache.$namespace.$indexKey"
+            val gate = CompletableDeferred<Boolean>()
+            val entered = CompletableDeferred<Unit>()
+            val storage = object : OfflineCacheStorage {
+                val values = mutableMapOf<String, String>()
+                override fun getStringOrNull(key: String) = values[key]
+                override fun putString(key: String, value: String) { values[key] = value }
+                override fun remove(key: String) { values.remove(key) }
+                override suspend fun awaitPersistenceFor(keys: Set<String>): Boolean? {
+                    assertTrue("$prefix.manifest" in keys)
+                    assertTrue(keys.any { it.startsWith("$prefix.g") })
+                    entered.complete(Unit)
+                    return gate.await()
+                }
+            }
+            val indexEvents = mutableListOf<LocalWriteResult>()
+            var owner = true
+            val cache = OfflineReadCache(storage, namespace, onSave = { eventKey, result ->
+                if (eventKey == indexKey) indexEvents += result
+            })
+            val publish = async { cache.saveOverviewPeriod(a, codec, fresh) { owner } }
+            entered.await()
+            assertFalse(publish.isCompleted)
+            assertTrue(indexEvents.isEmpty(), "Enqueue is not confirmed storage: $scenario")
+            assertNull(cache.load(a, codec))
+            when (scenario) {
+                "newer-quota" -> io.tripventory.shared.offline.store.OfflineStorageProvider.reportDeferredFailure(
+                    "$prefix.manifest", LocalWriteResult.QuotaExceeded)
+                "owner" -> owner = false
+                "cleanup" -> cache.clearAll()
+                "denial" -> {
+                    launch { cache.resolvePrivateRead(OVERVIEW_READ_SCOPE, cache.beginPrivateRead(OVERVIEW_READ_SCOPE),
+                        false, listOf(a)) }
+                    runCurrent()
+                    assertTrue(cache.privateReadDenied(OVERVIEW_READ_SCOPE))
+                }
+            }
+            gate.complete(scenario != "failed")
+            val result = publish.await()
+            when (scenario) {
+                "success" -> {
+                    assertEquals(LocalWriteResult.Stored, result)
+                    assertEquals(listOf(LocalWriteResult.Stored), indexEvents)
+                    assertEquals(fresh, cache.load(a, codec))
+                }
+                "newer-quota" -> {
+                    assertEquals(LocalWriteResult.Stored, result)
+                    assertEquals(listOf(LocalWriteResult.QuotaExceeded), indexEvents)
+                }
+                "failed" -> {
+                    assertEquals(LocalWriteResult.Failed("period-index"), result)
+                    assertEquals(listOf(LocalWriteResult.Failed("period-index-receipt")), indexEvents)
+                    assertNull(cache.load(a, codec))
+                }
+                else -> {
+                    assertTrue(result is LocalWriteResult.Failed, scenario)
+                    assertTrue(indexEvents.isEmpty(), "Retired owner/denial cannot publish a receipt notice: $scenario")
+                    assertNull(cache.load(a, codec))
+                }
+            }
+        }
+    }
 
     @Test
     fun `global refusal requires exact fresh period and durable retirement of every indexed source`() = runTest {

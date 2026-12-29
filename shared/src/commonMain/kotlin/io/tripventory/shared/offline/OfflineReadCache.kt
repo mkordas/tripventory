@@ -10,6 +10,7 @@ import io.tripventory.shared.api.SightCatalogItemDto
 import io.tripventory.shared.api.RoadTripDto
 import io.tripventory.shared.api.AchievementElevationExtremaDto
 import io.tripventory.shared.api.AchievementsDto
+import io.tripventory.shared.api.RarestFindsCacheDto
 import io.tripventory.shared.common.bestEffort
 import io.tripventory.shared.domain.motion.Sha256
 import io.tripventory.shared.offline.store.ChunkedLocalStore
@@ -153,6 +154,15 @@ class OfflineReadCache(
         return recorded
     }
 
+    // Internal period tombstones/index receipts must not overwrite a newer
+    // storage failure with an optimistic or late generic success/failure notice.
+    private val overviewWriteFailureRevisions = mutableMapOf<String, Long>()
+    private fun overviewFailureRevision(key: String) = overviewWriteFailureRevisions[key] ?: 0L
+    private fun recordOverviewWriteFailure(key: String, result: LocalWriteResult) {
+        if ((key == KEY_OVERVIEW_PERIOD_KEYS || overviewPeriodStorageKey(key)) && result != LocalWriteResult.Stored)
+            overviewWriteFailureRevisions[key] = overviewFailureRevision(key) + 1
+    }
+
     init {
         // Observe queued platform rejections as well as synchronous write failures.
         if (onSave != null || storage is MigratingStorage) {
@@ -162,6 +172,7 @@ class OfflineReadCache(
                     val key = rest.removeSuffix(".manifest").replace(CHUNK_SUFFIX, "")
                     if (key in TRAVEL_FILM_HISTORY_KEYS) recordFilmWitness(key, "blocked")
                     reportFilmWrite(key, result)
+                    recordOverviewWriteFailure(key, result)
                     onSave?.invoke(key, result)
                 }
             }
@@ -185,10 +196,10 @@ class OfflineReadCache(
     private val denialPersistence = Mutex()
 
     suspend fun resolvePrivateRead(scope: String, attempt: Long, allowed: Boolean, evictOnFailure: List<String> = emptyList(),
-        relatedDenial: Pair<String, Long>? = null): Boolean =
+        relatedDenial: Pair<String, Long>? = null, grantCurrent: () -> Boolean = { true }): Boolean =
         resolvePrivateReadInternal(scope, attempt, allowed,
             if (scope == KEY_VISIT_TIMELINE) (evictOnFailure + KEY_VISITS).distinct() else evictOnFailure,
-            relatedDenial, countryProgress = null)
+            relatedDenial, countryProgress = null, grantCurrent = grantCurrent)
 
     /**
      * A fresh, authoritative country response may restore this exact denied payload.
@@ -267,6 +278,11 @@ class OfflineReadCache(
     suspend fun grantWrappedAchievements(attempt: Long, fresh: AchievementsDto): Boolean =
         grantRecordSource(KEY_WRAPPED_ACHIEVEMENTS, attempt, AchievementsDto.serializer(), fresh)
 
+    suspend fun grantRarestFinds(attempt: Long, fresh: RarestFindsCacheDto): Boolean = grantRarestFinds(attempt, fresh) { true }
+
+    suspend fun grantRarestFinds(attempt: Long, fresh: RarestFindsCacheDto, stillCurrent: () -> Boolean): Boolean =
+        grantRecordSource(KEY_RAREST_FINDS, attempt, RarestFindsCacheDto.serializer(), fresh, stillCurrent)
+
     private suspend fun <T> grantRecordSource(key: String, attempt: Long, serializer: KSerializer<T>, fresh: T, stillCurrent: () -> Boolean = { true }): Boolean {
         val epoch = cacheEpoch
         currentCoroutineContext().ensureActive()
@@ -341,6 +357,7 @@ class OfflineReadCache(
         overviewRecovery: OverviewRecovery? = null,
     ): Boolean {
         require(!allowed || relatedDenial == null)
+        if (allowed && !grantCurrent()) return false
         if (!currentPrivateRead(scope, attempt) || relatedDenial?.let { !currentPrivateRead(it.first, it.second) } == true) return false
         val epoch = cacheEpoch
         fun recoveryCurrent() = (!allowed || grantCurrent()) && (flightRecovery?.sourceAttempts?.all { (key, generation) ->
@@ -530,7 +547,7 @@ class OfflineReadCache(
                     persistedDenials = null
                     return@withLock false
                 }
-                if (!currentPrivateRead(scope, attempt) || !recoveryCurrent()) {
+                if (!currentPrivateRead(scope, attempt) || !recoveryCurrent() || (allowed && !grantCurrent())) {
                     if (allowed) restoreDenialMarker()
                     else if (relatedDenial != null) {
                         if (persisted) persistedDenials = next
@@ -584,23 +601,50 @@ class OfflineReadCache(
             if (unavailablePrivatePayload(key)) return@withLock LocalWriteResult.Failed("platform-storage-unavailable")
                 .also { onSave?.invoke(key, it) }
             val known = overviewPeriodKeys()
-            if (key !in known && withTimeoutOrNull(2_000L) {
+            if (key !in known) {
+                val retirementFailureRevision = overviewFailureRevision(key)
+                val retired = withTimeoutOrNull(2_000L) {
                     retireUnindexedOverviewPeriod(storage, namespace, key, ::current) {
-                        persistFlightRecovery(FlightRecovery(key, "null"), reportStored = false)
+                        persistFlightRecovery(FlightRecovery(key, "null"), reportStored = false, exactOrdinaryTombstone = true)
                     }
-                } != true) return@withLock LocalWriteResult.Failed("period-retirement")
+                } == true
+                currentCoroutineContext().ensureActive()
+                if (!current()) return@withLock LocalWriteResult.Failed("retired-owner")
+                if (!retired) {
+                    if (overviewFailureRevision(key) == retirementFailureRevision)
+                        onSave?.invoke(key, LocalWriteResult.Failed("period-retirement-receipt"))
+                    return@withLock LocalWriteResult.Failed("period-retirement")
+                }
+            }
             if (!current()) return@withLock LocalWriteResult.Failed("retired-owner")
             val keys = known + key
-            if (save(KEY_OVERVIEW_PERIOD_KEYS, denialSerializer, keys) != LocalWriteResult.Stored ||
-                !confirmsPersisted(KEY_OVERVIEW_PERIOD_KEYS, denialSerializer, keys)) return@withLock LocalWriteResult.Failed("period-index")
-            kotlinx.coroutines.currentCoroutineContext().ensureActive()
+            val indexFailureRevision = overviewFailureRevision(KEY_OVERVIEW_PERIOD_KEYS)
+            if (saveChecked(KEY_OVERVIEW_PERIOD_KEYS, denialSerializer, keys, reportStored = false) != LocalWriteResult.Stored)
+                return@withLock LocalWriteResult.Failed("period-index")
+            val primary = (storage as? MigratingStorage)?.primaryPrivateMarkerStorage() ?: storage
+            val indexReceipt = ChunkedLocalStore(primary, "tripventory.store.cache.$namespace.$KEY_OVERVIEW_PERIOD_KEYS")
+                .generationReceipt(json.encodeToString(denialSerializer, keys))
+            val confirmed = try {
+                indexReceipt?.invoke() == GenerationReceiptOutcome.Confirmed
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Throwable) {
+                false
+            }
+            currentCoroutineContext().ensureActive()
             if (cacheEpoch != epoch) {
                 remove(key)
                 remove(KEY_OVERVIEW_PERIOD_KEYS)
                 return@withLock LocalWriteResult.Failed("account-reset")
             }
             if (!stillCurrent()) return@withLock LocalWriteResult.Failed("retired-owner")
-            if (privateReadDenied("overview-stats") || privateReadDenied(key)) return@withLock LocalWriteResult.Failed("denied")
+            if (overviewPayloadDenied(key)) return@withLock LocalWriteResult.Failed("denied")
+            // A newer deferred failure, especially QuotaExceeded, is stronger
+            // evidence than this older exact receipt; leave that notice alone.
+            if (overviewFailureRevision(KEY_OVERVIEW_PERIOD_KEYS) == indexFailureRevision)
+                onSave?.invoke(KEY_OVERVIEW_PERIOD_KEYS,
+                    if (confirmed) LocalWriteResult.Stored else LocalWriteResult.Failed("period-index-receipt"))
+            if (!confirmed) return@withLock LocalWriteResult.Failed("period-index")
             save(key, serializer, value)
         }
     }
@@ -682,7 +726,10 @@ class OfflineReadCache(
     }
 
     /** Confirm exact primary/fallback bytes and tombstones; null is unavailable, not empty history. */
-    private suspend fun persistFlightRecovery(replacement: FlightRecovery, reportStored: Boolean = true): Boolean {
+    private suspend fun persistFlightRecovery(replacement: FlightRecovery, reportStored: Boolean = true,
+        exactOrdinaryTombstone: Boolean = false): Boolean {
+        require(!exactOrdinaryTombstone || (overviewPeriodStorageKey(replacement.key) && replacement.encoded == "null" &&
+            replacement.expectedSources.isEmpty() && !reportStored))
         if (storage is PlatformUnavailableStorage) return false
         val primary = (storage as? MigratingStorage)?.primaryPrivateMarkerStorage() ?: storage
         val fallback = (storage as? MigratingStorage)?.countryFallbackMarkerStorage()
@@ -700,14 +747,20 @@ class OfflineReadCache(
         }
         val witnessRecorded = key !in TRAVEL_FILM_HISTORY_KEYS || recordFilmWitness(key, filmDigest(value), retireOnFailure = changed)
         val result = primaryCopy.write(value)
+        if (exactOrdinaryTombstone) recordOverviewWriteFailure(key, result)
         if (reportStored || result != LocalWriteResult.Stored) onSave?.invoke(key,result)
         if (result != LocalWriteResult.Stored) {
             reportFilmWrite(key, result)
             return false
         }
         val singleKey = legacyStorageKey(key)
+        // Ordinary unindexed Overview retirement must replace even a legacy key
+        // forgotten from optimistic memory after a failed browser write.
+        // Privacy recovery keeps its existing full-store confirmation protocol.
+        val ordinaryReceipt = if (exactOrdinaryTombstone) primaryCopy.generationReceipt(value) else null
+        if (exactOrdinaryTombstone && ordinaryReceipt == null) return false
         // A previous unchunked entry must not reappear if the new manifest later disappears.
-        if (primary.getStringOrNull(singleKey) != null) primary.putString(singleKey,tombstone)
+        if (exactOrdinaryTombstone || primary.getStringOrNull(singleKey) != null) primary.putString(singleKey,tombstone)
         if (fallback != null) {
             val oldCopy = direct(fallback,key)
             val manifestKey = "tripventory.store.cache.$namespace.$key.manifest"
@@ -716,7 +769,17 @@ class OfflineReadCache(
             }
             if (fallback.getStringOrNull(singleKey) != null) fallback.putString(singleKey,tombstone)
         }
-        primary.awaitPersistence()
+        if (exactOrdinaryTombstone) {
+            // The exact primary manifest and its referenced chunks, plus the
+            // independently written legacy key, must all have crossed the FIFO
+            // transaction boundary. Later unrelated writes cannot delay them.
+            if (ordinaryReceipt?.invoke() != GenerationReceiptOutcome.Confirmed) return false
+            val singleConfirmed = primary.awaitPersistenceFor(setOf(singleKey)) ?: run {
+                primary.awaitPersistence()
+                true
+            }
+            if (!singleConfirmed || primary.getStringOrNull(singleKey) != tombstone) return false
+        } else primary.awaitPersistence()
         fallback?.awaitPersistence()
         if (primaryCopy.read() != value || primary.getStringOrNull(singleKey).let { it != null && it != tombstone }) return false
         if (replacement.expectedSources.any { (source, expected) -> direct(primary,source).read() != expected }) return false
@@ -812,7 +875,10 @@ class OfflineReadCache(
             key == KEY_FLIGHT_BRIEFINGS || key == KEY_VISIT_TIMELINE || key == KEY_VISITS ||
             key in RECORD_RECOVERY_SCOPES || overviewPeriodStorageKey(key))
 
-    fun <T> save(key: String, serializer: KSerializer<T>, value: T): LocalWriteResult {
+    fun <T> save(key: String, serializer: KSerializer<T>, value: T): LocalWriteResult =
+        saveChecked(key, serializer, value, reportStored = true)
+
+    private fun <T> saveChecked(key: String, serializer: KSerializer<T>, value: T, reportStored: Boolean): LocalWriteResult {
         if ((key in GUARDED_COUNTRY_PAYLOADS && privateReadDenied(key)) || flightPayloadDenied(key) || visitPayloadDenied(key) ||
             recordPayloadDenied(key) || overviewPayloadDenied(key)) return LocalWriteResult.Failed("denied")
         if (overviewPeriodStorageKey(key) && key !in overviewPeriodKeys()) return LocalWriteResult.Failed("period-index")
@@ -821,10 +887,10 @@ class OfflineReadCache(
             onSave?.invoke(key, result)
             return result
         }
-        return saveInternal(key, serializer, value)
+        return saveInternal(key, serializer, value, reportStored)
     }
 
-    private fun <T> saveInternal(key: String, serializer: KSerializer<T>, value: T): LocalWriteResult {
+    private fun <T> saveInternal(key: String, serializer: KSerializer<T>, value: T, reportStored: Boolean = true): LocalWriteResult {
         if (key == KEY_DATE_ONLY_FLIGHTS) dateOnlyWriteRevision++
         // Encoding can fail (for example on a NaN Double); that must not escape into the caller's UI code.
         var filmChanged = false
@@ -858,7 +924,8 @@ class OfflineReadCache(
         reportFilmWrite(key, if (witnessRecorded) result else LocalWriteResult.Failed("film-witness"),
             filmChanged && result == LocalWriteResult.Stored)
         if (result == LocalWriteResult.Stored) removeMigratedLegacyEntry(key)
-        onSave?.invoke(key, result)
+        recordOverviewWriteFailure(key, result)
+        if (reportStored || result != LocalWriteResult.Stored) onSave?.invoke(key, result)
         return result
     }
 
@@ -1060,7 +1127,7 @@ class OfflineReadCache(
 
         const val KEY_OBSERVED_ELEVATIONS = "records.observed-elevations"
 
-        private val RECORD_RECOVERY_SCOPES = setOf(KEY_TOP_SIGHTS, KEY_ROAD_TRIPS, KEY_OBSERVED_ELEVATIONS, KEY_WRAPPED_ACHIEVEMENTS)
+        private val RECORD_RECOVERY_SCOPES = setOf(KEY_TOP_SIGHTS, KEY_ROAD_TRIPS, KEY_OBSERVED_ELEVATIONS, KEY_WRAPPED_ACHIEVEMENTS, KEY_RAREST_FINDS)
         private val WORLDMARK_EVIDENCE_SCOPES = FLIGHT_RECOVERY_SCOPES + setOf(KEY_VISITS, KEY_VISIT_TIMELINE,
             KEY_COUNTRIES_PROGRESS, KEY_TOP_SIGHTS, KEY_ROAD_TRIPS)
 

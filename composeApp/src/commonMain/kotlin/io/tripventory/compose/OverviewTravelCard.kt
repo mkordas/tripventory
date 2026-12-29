@@ -203,8 +203,10 @@ internal fun OverviewTravelCard(
     var recordAirportEntries by remember(catalogue) { mutableStateOf(emptyList<AirportSnapshotEntryDto>()) }
     var airportCatalogueAvailable by remember(catalogue, accountNamespace) { mutableStateOf(false) }
     val catalogueRevision by catalogue.revision.collectAsState()
+    val timelineAdmissionRevision = timelineReader?.admittedRevision?.collectAsState()?.value ?: 0L
     LaunchedEffect(catalogue, accountNamespace, catalogueRevision, readCache, outbox, flightProjectionRefreshKey,
-        airportHistoryFrame.key, privateHistoryDenied, airportRecordFrame.key, airportRecordFrame.denied, login) {
+        airportHistoryFrame.key, privateHistoryDenied, airportRecordFrame.key, airportRecordFrame.denied,
+        timelineReader, timelineAdmissionRevision, login) {
         if (!ownerCurrent()) return@LaunchedEffect
         val stamp = readCache.privateReadRevocations.value
         val recordsAuthorizedAtRead = !briefingHistoryWasDenied(readCache)

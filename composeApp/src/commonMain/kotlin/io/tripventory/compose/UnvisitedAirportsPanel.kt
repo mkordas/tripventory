@@ -58,6 +58,9 @@ import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.async
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import io.tripventory.shared.offline.PrivateReadRevocations
 import kotlin.coroutines.coroutineContext
 import io.tripventory.shared.domain.parseInstantMillis
@@ -159,6 +162,10 @@ internal class UnvisitedTimelineReader(
 ) {
     private var request: Deferred<PrivateHistoryProjection<List<VisitTimelineEntryDto>>?>? = null
     private var requestRetry: Any? = null
+    // Successful hydration is not a revocation. A derived airport record that
+    // read the still-missing timeline must nevertheless recompute after admission.
+    private val _admittedRevision = MutableStateFlow(0L)
+    val admittedRevision = _admittedRevision.asStateFlow()
 
     suspend fun read(
         stamp: PrivateReadRevocations,
@@ -234,6 +241,7 @@ internal class UnvisitedTimelineReader(
                 val granted = cancellableRunCatching { cache.grantVisitTimeline(attempt, fresh, ::ownerCurrent) }.getOrDefault(false)
                 coroutineContext.ensureActive()
                 if (!granted || !current() || !cache.currentPrivateRead(key, attempt)) return@async null
+                _admittedRevision.update { it + 1 }
                 PrivateHistoryProjection(cache, stamp, fresh)
             }
             requestRetry = retry

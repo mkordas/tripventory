@@ -1,0 +1,221 @@
+package io.tripventory.compose
+
+import io.tripventory.shared.api.RarestFindDto
+import io.tripventory.shared.api.RarestFindKind
+import io.tripventory.shared.api.RarestFindsDto
+import io.tripventory.shared.domain.RarityTier
+import io.tripventory.shared.offline.OfflineCacheStorage
+import io.tripventory.shared.offline.OfflineReadCache
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.snapshots.Snapshot
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import kotlinx.coroutines.async
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
+import kotlin.test.Test
+import kotlin.test.assertFalse
+import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+class OverviewRarityNavigationTest {
+    @Test
+    fun `durable refusal consumes one explicit retry generation but never an ordinary refresh`() {
+        val gate = RarestFindsRetryGate(3)
+        assertFalse(gate.mayRead(true, 3))
+        assertTrue(gate.mayRead(true, 4))
+        assertFalse(gate.mayRead(true, 4))
+        assertFalse(gate.mayRead(true, 3))
+        assertTrue(gate.mayRead(false, 4))
+        assertFalse(gate.mayRead(true, 4))
+        assertTrue(gate.mayRead(true, 5))
+        // Recreated screen with a preexisting denial must not replay old approval.
+        assertFalse(RarestFindsRetryGate(5).mayRead(true, 5))
+    }
+
+    @Test
+    fun `return detects a shelf clipped by late atlas growth but preserves a fully visible shelf`() {
+        assertFalse(overviewRarityClipped(484, 150, 0, 880))
+        assertTrue(overviewRarityClipped(780, 150, 0, 880))
+        assertTrue(overviewRarityClipped(-21, 150, -20, 880))
+        assertFalse(overviewRarityClipped(-100, 1100, 0, 880))
+    }
+
+    @Test
+    fun `transient reattachment scroll waits for idle but a user gesture retires it`() = runTest {
+        val mounted = mutableStateOf(false)
+        val scrolling = mutableStateOf(true)
+        val gesture = mutableStateOf(0L)
+        val waiting = async { awaitOverviewRarityLayout({ mounted.value && !scrolling.value }, { gesture.value == 0L }) }
+        runCurrent()
+        Snapshot.withMutableSnapshot { mounted.value = true }
+        runCurrent()
+        assertFalse(waiting.isCompleted)
+        Snapshot.withMutableSnapshot { scrolling.value = false }
+        assertTrue(waiting.await())
+        Snapshot.withMutableSnapshot { scrolling.value = true }
+        val superseded = async { awaitOverviewRarityLayout({ mounted.value && !scrolling.value }, { gesture.value == 0L }) }
+        runCurrent()
+        Snapshot.withMutableSnapshot { gesture.value++; scrolling.value = false }
+        assertFalse(superseded.await())
+    }
+
+    @Test
+    fun `only the same current round trip can be rearmed by Forward`() {
+        assertTrue(mayRearmOverviewRarity(true, true, true, true))
+        assertFalse(mayRearmOverviewRarity(false, true, true, true))
+        assertFalse(mayRearmOverviewRarity(true, false, true, true))
+        assertFalse(mayRearmOverviewRarity(true, true, false, true))
+        assertFalse(mayRearmOverviewRarity(true, true, true, false))
+        assertTrue(overviewRarityClipped(0, 0, 0, 500))
+        assertTrue(overviewRarityClipped(0, 200, 0, 0))
+    }
+
+    private class MemoryStore : OfflineCacheStorage {
+        private val values = mutableMapOf<String, String>()
+        var failRarityPayload = false
+        fun hasPhysicalRarity(): Boolean = values.keys.any { it.contains(OfflineReadCache.KEY_RAREST_FINDS) }
+        private fun checkAvailable(key: String) {
+            check(!failRarityPayload || !key.contains(OfflineReadCache.KEY_RAREST_FINDS)) { "storage unavailable" }
+        }
+        override fun getStringOrNull(key: String): String? = values[key]
+        override fun putString(key: String, value: String) { checkAvailable(key); values[key] = value }
+        override fun remove(key: String) { checkAvailable(key); values.remove(key) }
+    }
+
+    @Test
+    fun `a coalesced refusal and fresh grant cannot restore the old anchor`() = runTest {
+        val key = OfflineReadCache.KEY_RAREST_FINDS
+        val cache = OfflineReadCache(MemoryStore(), "rarity-owner")
+        val anchor = OverviewRarityAnchor("root", 5, 120, cache, cache.privateReadRevocations.value)
+        assertTrue(anchor.currentFor(cache))
+
+        // No composition occurs between these actual authorization transitions.
+        assertTrue(cache.resolvePrivateRead(key, cache.beginPrivateRead(key), false, listOf(key)))
+        assertTrue(cache.grantRarestFinds(cache.beginPrivateRead(key),
+            RarestFindsCache("en", "2020-05-01T10:00:00Z", RarestFindsDto(emptyList()))))
+        assertFalse(cache.privateReadDenied(key))
+        assertFalse(anchor.currentFor(cache))
+        assertFalse(mayOpenOverviewRarity(true, false, true, anchor.currentFor(cache)))
+
+        val fresh = OverviewRarityAnchor("root", 5, 120, cache, cache.privateReadRevocations.value)
+        assertTrue(fresh.currentFor(cache))
+        assertFalse(fresh.currentFor(OfflineReadCache(MemoryStore(), "rarity-owner")))
+        cache.clearAll()
+        assertFalse(fresh.currentFor(cache))
+    }
+
+    @Test
+    fun `old rarest payload cannot be restamped after coalesced regrant of the same root`() = runTest {
+        val key = OfflineReadCache.KEY_RAREST_FINDS
+        val storage = MemoryStore()
+        val cache = OfflineReadCache(storage, "rarity-payload")
+        fun payload(name: String) = RarestFindsCache("en", "2020-05-01T10:00:00Z",
+            RarestFindsDto(listOf(RarestFindDto("same-root", RarestFindKind.COUNTRY, name, RarityTier.MYTHIC))))
+        val old = payload("Old evidence")
+        cache.save(key, RarestFindsCache.serializer(), old)
+        val rendered = assertNotNull(loadRarestFindsCache(cache, "en"))
+        assertTrue(rendered.payloadCurrent(cache))
+        assertEquals("Old evidence", rendered.cached?.result?.items?.single()?.name)
+
+        // Keep the old chunks physically present and reject their replacement.
+        storage.failRarityPayload = true
+        assertTrue(cache.resolvePrivateRead(key, cache.beginPrivateRead(key), false, listOf(key)))
+        assertTrue(storage.hasPhysicalRarity(), "The injected deletion failure must leave older bytes physically present")
+        assertFalse(cache.resolvePrivateRead(key, cache.beginPrivateRead(key), true, listOf(key)))
+        assertFalse(cache.grantRarestFinds(cache.beginPrivateRead(key), payload("Fresh evidence")))
+        val reopenedDenied = OfflineReadCache(storage, "rarity-payload")
+        assertTrue(reopenedDenied.privateReadDenied(key))
+        assertNull(reopenedDenied.load(key, RarestFindsCache.serializer()))
+        assertNull(loadRarestFindsCache(reopenedDenied, "en"))
+
+        storage.failRarityPayload = false
+        val freshData = payload("Fresh evidence")
+        assertTrue(cache.grantRarestFinds(cache.beginPrivateRead(key), freshData))
+        assertFalse(cache.privateReadDenied(key))
+        assertFalse(rendered.payloadCurrent(cache))
+        assertNull(rendered.visibleFor(cache).cached)
+        assertNull(loadRarestFindsCache(cache, "en"))
+        assertFalse(mayOpenOverviewRarity(true, false, true, rendered.payloadCurrent(cache)))
+
+        val fresh = assertNotNull(stampedRarestFinds(cache, freshData, cache.privateReadRevocations.value, fresh = true))
+        assertEquals("Fresh evidence", fresh.visibleFor(cache).cached?.result?.items?.single()?.name)
+        assertTrue(mayOpenOverviewRarity(true, false, true, fresh.payloadCurrent(cache)))
+        val reopened = OfflineReadCache(storage, "rarity-payload")
+        assertFalse(reopened.privateReadDenied(key))
+        assertEquals(freshData, loadRarestFindsCache(reopened, "en")?.cached)
+    }
+
+    @Test
+    fun `a stale private trophy cannot navigate after denial or owner retirement`() {
+        assertTrue(mayOpenOverviewRarity(true, false, true, true))
+        assertFalse(mayOpenOverviewRarity(false, false, true, true))
+        assertFalse(mayOpenOverviewRarity(true, true, true, true))
+        assertFalse(mayOpenOverviewRarity(true, false, false, true))
+        assertFalse(mayOpenOverviewRarity(true, false, true, false))
+    }
+
+    @Test
+    fun `return waits for real mount despite detached geometry changing but user gesture retires it`() = runTest {
+        val mounted = mutableStateOf(false)
+        val oldPosition = mutableStateOf(OverviewRarityScrollPosition(5, 120))
+        val gesture = mutableStateOf(0L)
+        val authorized = mutableStateOf(true)
+        val waiting = async { awaitOverviewRarityLayout({ mounted.value }, { authorized.value && gesture.value == 0L }) }
+        runCurrent()
+        Snapshot.withMutableSnapshot { oldPosition.value = OverviewRarityScrollPosition(0, 0) }
+        runCurrent()
+        assertFalse(waiting.isCompleted, "Detached geometry changes are not a mounted layout or user gesture")
+        Snapshot.withMutableSnapshot { mounted.value = true }
+        assertTrue(waiting.await())
+        assertEquals(OverviewRarityScrollPosition(0, 0), oldPosition.value)
+
+        Snapshot.withMutableSnapshot { mounted.value = false }
+        val userMoved = async { awaitOverviewRarityLayout({ mounted.value }, { authorized.value && gesture.value == 0L }) }
+        runCurrent()
+        Snapshot.withMutableSnapshot { gesture.value++ }
+        assertFalse(userMoved.await())
+        Snapshot.withMutableSnapshot { mounted.value = true }
+        assertFalse(awaitOverviewRarityLayout({ mounted.value }, { gesture.value == 0L }))
+
+        Snapshot.withMutableSnapshot { mounted.value = false; gesture.value = 0L }
+        val keyboard = async { awaitOverviewRarityLayout({ mounted.value }, { authorized.value && gesture.value == 0L }) }
+        runCurrent()
+        assertTrue(overviewRarityScrollKey(Key.PageDown, KeyEventType.KeyDown))
+        assertTrue(overviewRarityScrollKey(Key.MoveHome, KeyEventType.KeyDown))
+        assertTrue(overviewRarityScrollKey(Key.MoveEnd, KeyEventType.KeyDown))
+        assertTrue(overviewRarityScrollKey(Key.DirectionUp, KeyEventType.KeyDown))
+        assertFalse(overviewRarityScrollKey(Key.PageDown, KeyEventType.KeyUp))
+        Snapshot.withMutableSnapshot { if (overviewRarityScrollKey(Key.PageDown, KeyEventType.KeyDown)) gesture.value++ }
+        assertFalse(keyboard.await())
+
+        Snapshot.withMutableSnapshot { mounted.value = false; gesture.value = 0L }
+        val revoked = async { awaitOverviewRarityLayout({ mounted.value }, { authorized.value }) }
+        runCurrent()
+        Snapshot.withMutableSnapshot { authorized.value = false }
+        assertFalse(revoked.await())
+    }
+
+    @Test
+    fun `saved shelf offset stays visible when the pane changes size`() {
+        assertEquals(800, overviewRarityOffset(800, 0, 968, 150))
+        assertEquals(550, overviewRarityOffset(800, 0, 700, 150))
+        assertEquals(-150, overviewRarityOffset(-200, 0, 700, 850))
+        assertEquals(0, overviewRarityOffset(20, 0, 700, 850))
+    }
+
+    @Test
+    fun `restore checks current ownership and actual movement after each suspension`() {
+        val start = OverviewRarityScrollPosition(5, 120)
+        assertTrue(mayRestoreOverviewRarity(true, false, start, start))
+        assertFalse(mayRestoreOverviewRarity(false, false, start, start))
+        assertFalse(mayRestoreOverviewRarity(true, true, start, start))
+        assertFalse(mayRestoreOverviewRarity(true, false, start, OverviewRarityScrollPosition(5, 121)))
+        assertFalse(mayRestoreOverviewRarity(true, false, start, OverviewRarityScrollPosition(6, 0)))
+        // A not-yet-mounted list has no position to compare, but still needs current ownership.
+        assertTrue(mayRestoreOverviewRarity(true, false, null, start))
+        assertFalse(mayRestoreOverviewRarity(false, false, null, start))
+    }
+}

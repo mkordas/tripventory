@@ -14,12 +14,13 @@ class ApprovedSightScoreSeedsTest {
     fun `official subjects retain unique identities and individual rating explanations`() {
         val entries = ApprovedSightScoreSeeds.entries
         val byResearchId = entries.associateBy { it.researchId }
-        assertEquals(321, entries.size)
-        listOf("jungfraujoch", "upper-antelope-canyon", "four-corners-monument").forEach { slug ->
+        assertEquals(322, entries.size)
+        listOf("jungfraujoch", "upper-antelope-canyon", "four-corners-monument", "jasna-chopok").forEach { slug ->
             val entry = byResearchId.getValue(slug)
             assertEquals("curated:$slug", entry.subjectId)
             assertEquals(slug, entry.binding?.externalId)
         }
+        assertEquals(77_050, byResearchId.getValue("jasna-chopok").score.totalTenThousandths)
         val fourCorners = byResearchId.getValue("four-corners-monument")
         assertEquals(300, fourCorners.score.wow)
         assertEquals("2026-12-24", fourCorners.reviewedOn)
@@ -42,8 +43,12 @@ class ApprovedSightScoreSeedsTest {
         assertEquals(entries.size, byResearchId.size)
         assertEquals(entries.size, entries.map { it.subjectId }.toSet().size)
         assertTrue(entries.all { item ->
-            item.reviewedOn == "2026-12-24" &&
-                item.reviewReference == "TV-1034 rating guide v0.4 re-score" &&
+            val expectedReview = if (item.subjectId == "curated:jasna-chopok") {
+                "2026-12-27" to "Jasná – Chopok rating guide v0.4 re-score"
+            } else {
+                "2026-12-24" to "TV-1034 rating guide v0.4 re-score"
+            }
+            (item.reviewedOn to item.reviewReference) == expectedReview &&
                 item.score.methodology == "0.4" &&
                 item.score.rationale.isNotBlank() &&
                 listOf("http", "v0.3", "Scale:", "Exclude ", "Fixed anchor:", "Intrinsic unchanged").none { it in item.score.rationale }
