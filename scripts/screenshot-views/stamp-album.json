@@ -15,6 +15,14 @@
     [
       "explore-album-page-phone",
       "mobile"
+    ],
+    [
+      "explore-album-page-360-phone",
+      "mobile-compact"
+    ],
+    [
+      "explore-album-visited-phone",
+      "mobile"
     ]
   ],
   "paths": [

@@ -59,6 +59,8 @@ data class TripStopFact(
     val stopEndsOn: LocalDate? = null,
     val tripStartsOn: LocalDate? = null,
     val tripEndsOn: LocalDate? = null,
+    /** Owning completed trip; used only to evaluate one trip's unique atlas credit. */
+    val roadTripId: String? = null,
 )
 
 /** Directed recorded travel between two consecutive non-transit city stops. No claims about intermediate stops. */

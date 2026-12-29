@@ -906,7 +906,7 @@ if [[ "$cmd" != /resume ]]; then
       print -r -- "Google AI Ultra/Gemini API disabled: HIGH and visual work unavailable; no fallback."
     fi
     if (( research_enabled )); then
-      print -r -- 'Research: Helium LOW/MED, Neon High dla ocen MED i Neon XHigh dla HIGH, Exa; live proof before claim.'
+      print -r -- 'Research: Helium LOW/MED, Neon Medium dla ocen atrakcji MED, Neon High dla ocen lotnisk MED i Neon XHigh dla HIGH, Exa; live proof before claim.'
     else
       print -r -- 'Research: Exa disabled. To authorize Exa and enable live preclaim checks see MODEL_GUIDE.md.'
     fi

@@ -2,6 +2,7 @@ package io.tripventory.compose
 
 import com.russhwolf.settings.Settings
 import io.tripventory.compose.autovisit.MapSettings
+import io.tripventory.compose.explore.canConfirm
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
@@ -32,6 +33,22 @@ import kotlin.test.assertSame
 
 class ManualVisitTest {
     private val request = CreateVisitRequestDto("city", "YEAR", "2025-01-01", "2025-12-31", "group")
+
+    @Test
+    fun visitDraftKeepsTheSameImmutableOperationUntilTheRequestChangesOrFinishes() {
+        val draft = VisitDraft()
+        var generated = 0
+        fun nextId() = "intent-${++generated}"
+        val first = draft.operationFor(request, ::nextId)
+        assertEquals(first, draft.operationFor(request.copy(), ::nextId))
+        val changed = request.copy(countryGeoEntityIds = listOf("it"))
+        val second = draft.operationFor(changed, ::nextId)
+        assertEquals("intent-2", second)
+        assertEquals(second, draft.operationFor(changed, ::nextId))
+        draft.finishSubmission()
+        assertEquals("intent-3", draft.operationFor(changed, ::nextId))
+        assertEquals("intent-4", VisitDraft().operationFor(changed, ::nextId))
+    }
 
     @Test
     fun visitsHaveTheirOwnDestinationAndExcludeAirports() {
@@ -380,6 +397,146 @@ class ManualVisitTest {
         assertFalse(attempted)
         assertEquals(ManualVisitResult.Queued, result)
         assertEquals(1, outbox.pending().size)
+    }
+
+    @Test
+    fun disconnectDuringDurablePreparationDoesNotSendAndKeepsExactIntent() = runTest {
+        val backing = MapSettings()
+        var disconnected = false
+        val settings = object : Settings by backing {
+            override fun putString(key: String, value: String) {
+                backing.putString(key, value)
+                // The actual durable write has just finished, after the click's online snapshot.
+                disconnected = true
+            }
+        }
+        val outbox = OfflineOutbox(settings, "traveller")
+        val id = outbox.newClientMutationId()
+        val result = saveManualVisit(request, outbox, operationId = id, isDisconnected = { disconnected }) { _, _ ->
+            error("Known offline must not call the transport")
+        }
+        assertEquals(ManualVisitResult.Queued, result)
+        val reopened = OfflineOutbox(backing, "traveller")
+        val queued = reopened.pending().single()
+        assertEquals(id, queued.clientMutationId)
+        assertEquals(request, Json.decodeFromString<VisitCreateOfflinePayload>(queued.payloadJson).visit)
+        disconnected = false
+        val engine = OfflineSyncEngine(reopened) {
+            assertEquals(id, it.clientMutationId)
+            assertEquals(queued.payloadJson, it.payloadJson)
+            MutationSendResult.Applied
+        }
+        assertEquals(1, engine.syncOnce().applied)
+        assertTrue(reopened.pending().isEmpty())
+    }
+
+    @Test
+    fun disconnectAfterTheSendClaimReleasesItWithoutSending() = runTest {
+        val outbox = OfflineOutbox(MapSettings(), "traveller")
+        var probes = 0
+        val id = outbox.newClientMutationId()
+        assertEquals(ManualVisitResult.Queued, saveManualVisit(request, outbox, operationId = id,
+            isDisconnected = { ++probes >= 2 }) { _, _ -> error("Known offline must not send") })
+        assertEquals(2, probes)
+        val pending = outbox.pending().single()
+        assertEquals(id, pending.clientMutationId)
+        assertTrue(outbox.tryBeginSend(pending), "The direct sender must release the replay claim")
+        outbox.endSend(id)
+    }
+
+    @Test
+    fun disconnectDuringTokenAcquisitionNeverReachesManualVisitPost() = runTest {
+        val previous = OfflineMode.disconnected.value
+        var attempted = false
+        val engine = MockEngine {
+            attempted = true
+            error("Known offline must not reach the HTTP engine")
+        }
+        val http = HttpClient(engine) { install(ContentNegotiation) { json() } }
+        try {
+            OfflineMode.disconnected.value = false
+            val api = KtorTravelDataApi(http, "https://api.example.test", AccessTokenProvider {
+                OfflineMode.disconnected.value = true
+                "synthetic"
+            }, "en")
+            assertFailsWith<kotlinx.io.IOException> {
+                api.createVisitIdempotent(request, "11111111-2222-4333-8444-555555555555")
+            }
+            assertFalse(attempted)
+        } finally {
+            OfflineMode.disconnected.value = previous
+            http.close()
+        }
+    }
+
+    @Test
+    fun disconnectDuringTokenAcquisitionNeverReachesCityAuthorityGet() = runTest {
+        val previous = OfflineMode.disconnected.value
+        var attempted = false
+        var tokenCalls = 0
+        val engine = MockEngine {
+            attempted = true
+            error("Known offline must not reach the HTTP engine")
+        }
+        val http = HttpClient(engine) { install(ContentNegotiation) { json() } }
+        try {
+            val api = KtorTravelDataApi(http, "https://api.example.test", AccessTokenProvider {
+                tokenCalls++
+                OfflineMode.disconnected.value = true
+                "synthetic"
+            }, "en")
+            OfflineMode.disconnected.value = false
+            val result = io.tripventory.compose.explore.resolveManualCityEquivalent(
+                api, "city", "CITY", allowOfflineCity = false,
+            )
+            assertEquals(io.tripventory.compose.explore.ManualCityEquivalent.Unavailable, result)
+            assertFalse(result.canConfirm(false))
+            assertTrue(result.canConfirm(true))
+            assertFalse(attempted)
+            // The second authority read has its own token acquisition boundary.
+            OfflineMode.disconnected.value = false
+            assertFailsWith<kotlinx.io.IOException> { api.entityDetail("sight") }
+            assertEquals(2, tokenCalls)
+            assertFalse(attempted)
+        } finally {
+            OfflineMode.disconnected.value = previous
+            http.close()
+        }
+    }
+
+    @Test
+    fun selectedOnlineCityNeedsAnExplicitTownOfflineAndReconnectReadsRealAuthority() = runTest {
+        var disconnected = true
+        var midwayDisconnect = false
+        val requests = mutableListOf<String>()
+        val engine = MockEngine { outgoing ->
+            requests += outgoing.url.encodedPath
+            assertEquals("/api/v1/places/city-equivalents", outgoing.url.encodedPath)
+            assertEquals("city", outgoing.url.parameters["cityIds"])
+            val body = if (midwayDisconnect) {
+                disconnected = true
+                """[{"cityGeoEntityId":"city","cityName":"Town","attractionGeoEntityId":"sight","attractionName":"Sight"}]"""
+            } else "[]"
+            respond(body, headers = headersOf(HttpHeaders.ContentType, "application/json"))
+        }
+        val http = HttpClient(engine) { install(ContentNegotiation) { json() } }
+        try {
+            val api = KtorTravelDataApi(http, "https://api.example.test", AccessTokenProvider { "synthetic" }, "en")
+            suspend fun resolve() = io.tripventory.compose.explore.resolveManualCityEquivalent(
+                api, "city", "CITY", allowOfflineCity = false, disconnected = { disconnected },
+            )
+            val offline = resolve()
+            assertEquals(io.tripventory.compose.explore.ManualCityEquivalent.Unavailable, offline)
+            assertFalse(offline.canConfirm(false))
+            assertTrue(offline.canConfirm(true))
+            assertTrue(requests.isEmpty())
+            disconnected = false
+            assertEquals(io.tripventory.compose.explore.ManualCityEquivalent.None, resolve())
+            assertEquals(1, requests.size)
+            midwayDisconnect = true
+            assertEquals(io.tripventory.compose.explore.ManualCityEquivalent.Unavailable, resolve())
+            assertEquals(2, requests.size, "No attraction detail GET may follow a disconnect")
+        } finally { http.close() }
     }
 
     @Test

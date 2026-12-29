@@ -926,8 +926,8 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** scripts/check.sh backend '*MotionTools*'
 
 ### TV-524 - Release contextual motion and external creation capabilities
-**PLANNED** · High · M · P2 · Depends: TV-519, TV-522, TV-531 · Lanes: tests/motion-release, ops/motion
-- **Run:** secure · Why: Preserve privacy, authorization and release safety with independent adversarial review.
+**PLANNED** · Med · M · P2 · Depends: TV-519, TV-522, TV-531 · Lanes: tests/motion-release, ops/motion
+- **Run:** secure · Why: verify existing local export, redaction and owner gates with independent rollback.
 - **Priority note:** Optional motion/authoring beyond R0; implement when higher-priority eligible work is exhausted. Existing release and rights gates still apply.
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** release flags and runbook.
@@ -1281,8 +1281,8 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** `scripts/check.sh backend '*Collection*'`, `scripts/check.sh composeApp '*Explore*'`
 
 ### TV-363 - Open the Cabinet of Curiosities with flight and time feats
-**PLANNED** · High · M · P1 · Depends: TV-332, TV-334, TV-390 · Lanes: shared-domain/curiosities, backend-achievements/scoring, file/achievement-evaluator, file/achievements-screen, compose-ui/cabinet
-- **Run:** design · Needs: vision, render · Why: cross-module curiosity evaluator, scoring integration and new Cabinet shelf must be judged on real compact and wide captures.
+**PLANNED** · Med · M · P1 · Depends: TV-332, TV-334, TV-390 · Lanes: shared-domain/curiosities, backend-achievements/scoring, file/achievement-evaluator, file/achievements-screen, compose-ui/cabinet
+- **Run:** ui · Needs: vision, render · Why: implement manifest kinds and the specified chapter shelf, tile states and scoring against compact and wide captures.
 - **Owner priority:** Reactivated 2026-12-23 with TV-1188; all existing evidence and dependency gates remain.
 - **Parallelization:** TV-390 owns JourneyFacts models/loader; consume them, do not implement a second loader.
 - **Source:** NH-05/06 · [Manifest](../product/curiosities.json) · [Contract](../architecture/ROADMAP_ARCHITECTURE.md#pinned-interfaces)
@@ -1294,8 +1294,8 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Owner extension (PR #866):** Generations of Wings: activate only after reviewed type-specific service-entry dates. See [Travel Pattern Trophies](../product/TRAVEL_PATTERN_TROPHIES.md). Do not publish a second award for an equivalent rule.
 
 ### TV-380 - Add Curiosities for continents, calendars, returns and elevation
-**PLANNED** · High · M · P1 · Depends: TV-363, TV-395 · Lanes: shared-domain/curiosities, backend-places/continents
-- **Run:** arch · Why: cross-module CuriosityKinds and dated country presence semantics.
+**PLANNED** · Med · M · P1 · Depends: TV-363, TV-395 · Lanes: shared-domain/curiosities, backend-places/continents
+- **Run:** code · Why: implement the manifest kinds with TV-325 presence, explicit date precision and TV-395 geography.
 - **Owner priority:** Reactivated 2026-12-23 with TV-1188; all existing evidence and dependency gates remain.
 - **Parallelization:** TV-395 owns continent catalogue; this ticket adds CuriosityKinds and integration only.
 - **Source:** NH-05/06 · [Manifest](../product/curiosities.json)
@@ -1470,8 +1470,8 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Verify:** `scripts/check.sh backend '*FlightPotential*'`, `scripts/check.sh composeApp '*Flight*'`
 
 ### TV-381 - Add Curiosities for longitudes, antipodes and great journeys
-**PLANNED** · High · M · P2 · Depends: TV-380 · Lanes: shared-domain/curiosities
-- **Run:** arch · Why: spatial antipode cell-bucketing and sequence window algorithms.
+**PLANNED** · Med · M · P2 · Depends: TV-380 · Lanes: shared-domain/curiosities
+- **Run:** code · Why: implement the specified antipode buckets, longitude sums and sliding windows over JourneyFacts.
 - **Owner priority:** Reactivated 2026-12-23 with TV-1188; all existing evidence and dependency gates remain.
 - **Source:** NH-05/06 · [Manifest](../product/curiosities.json)
 - **Touch:** `CuriosityKinds` (SPATIAL, SEQUENCE), `catalogue/curiosities.json`, seven locales.
@@ -1482,8 +1482,8 @@ Architecture and product contracts: [Motion Engine](../architecture/MOTION_ENGIN
 - **Owner extension (PR #866):** The Unbroken Loop, Another Way Home, Three Ways to Wander and Same Journey, Different Tracks: post-original-scope extensions, with explicit completed modes/association or timed evidence. See [Travel Pattern Trophies](../product/TRAVEL_PATTERN_TROPHIES.md). Do not publish a second award for an equivalent rule.
 
 ### TV-379 - Add Travel DNA labels that need place classification
-**PLANNED** · High · M · P2 · Depends: TV-382, TV-349 · Lanes: shared-domain/travel-dna, backend-places/dna-catalogue
-- **Run:** arch · Why: Resolve the cross-module implementation and prove the pinned invariants.
+**PLANNED** · Med · M · P2 · Depends: TV-382, TV-349 · Lanes: shared-domain/travel-dna, backend-places/dna-catalogue
+- **Run:** code · Why: map categories under the existing classifier, M49 and UNKNOWN rules.
 - **Priority note:** Optional engagement work beyond R0; implement when higher-priority eligible work is exhausted, refine with usage data when available.
 - **Source:** NH-13/14 · [Rules](../product/NEXT_HORIZON_TRAVEL_DNA.md)
 - **Touch:** new `catalogue/travel-dna-classifiers.tsv` (`place_detail.category_code` → nature/heritage/mountain/volcano/waterfall/park/island/remote/polar), `catalogue/travel-dna.json`, `TravelDnaEvaluator`, seven locales.
@@ -1532,8 +1532,8 @@ Owner-approved evidence contract: [Regional Voices](../product/NEXT_HORIZON_REGI
 - **Verify:** `scripts/check.sh composeApp '*Regional*'`, Explore E2E smoke.
 
 ### TV-603 - Curate and expand regional language collections
-**PLANNED** · High · M · P2 · Depends: TV-600 · ReleaseRequires: TV-602 · Lanes: backend-places/regional-catalogue
-- **Run:** source-research · Why: Verify named facts, rights and evidence from reliable sources; do not activate unapproved integrations.
+**PLANNED** · Med · M · P2 · Depends: TV-600 · ReleaseRequires: TV-602 · Lanes: backend-places/regional-catalogue
+- **Run:** source-research · Why: stage named Regional Voices candidates against existing IDs and rights criteria, withholding ambiguous cases.
 - **Priority note:** Optional collection work beyond R0; implement when higher-priority eligible work is exhausted. Existing approval and publication gates still apply.
 - **Parallelization:** Curate further editions independently of pilot UI. Do not publish expanded editions until pilot passes TV-602 and its regressions.
 - **Touch:** reviewed regional catalogue, evidence mapping, seven locale labels, emblems.
@@ -1807,8 +1807,8 @@ These are extracted implementation slices, not new product scope. Their consumer
 - **Verify:** scripts/check.sh composeApp '*Motion*'
 
 ### TV-546 - Offer optional qualified browser-local export
-**PLANNED** · High · M · P2 · Depends: TV-543, TV-515, TV-547 · Lanes: compose-ui/motion/web-encoder
-- **Run:** design · Why: Deliver premium visual and interaction design against the established contracts.
+**PLANNED** · Med · M · P2 · Depends: TV-543, TV-515, TV-547 · Lanes: compose-ui/motion/web-encoder
+- **Run:** ui · Why: wire the TV-543 qualified local path to capability states, cancellation and unavailable handling.
 - **Priority note:** Optional motion/authoring beyond R0; implement when higher-priority eligible work is exhausted. Existing release and rights gates still apply.
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** local browser adapter and capability-aware UI.
@@ -1906,8 +1906,8 @@ These are extracted implementation slices, not new product scope. Their consumer
 - **Verify:** Owner approval.
 
 ### TV-611 - Publish approved physical collections including divided islands, archipelagos and enclaves trophies
-**PLANNED** · High · M · P2 · Depends: TV-608, TV-330 · Lanes: backend-achievements/scoring, backend-places/collection-605, compose-ui/explore, file/achievement-evaluator
-- **Run:** design · Why: Deliver premium visual and interaction design against the established contracts.
+**PLANNED** · Med · M · P2 · Depends: TV-608, TV-330 · Lanes: backend-achievements/scoring, backend-places/collection-605, compose-ui/explore, file/achievement-evaluator
+- **Run:** ui · Why: publish approved physical editions through existing Explore and trophy rules.
 - **Priority note:** Optional collection work beyond R0; implement when higher-priority eligible work is exhausted. Existing approval and publication gates still apply.
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** reviewed catalogue, achievement integration and Explore UI.
@@ -1938,8 +1938,8 @@ These are extracted implementation slices, not new product scope. Their consumer
 - **Verify:** Owner approval.
 
 ### TV-612 - Publish approved regional fixed criterion completion trophies
-**PLANNED** · High · M · P2 · Depends: TV-609, TV-604 · Lanes: backend-achievements/scoring, backend-places/collection-606, compose-ui/explore, file/achievement-evaluator
-- **Run:** design · Why: Deliver premium visual and interaction design against the established contracts.
+**PLANNED** · Med · M · P2 · Depends: TV-609, TV-604 · Lanes: backend-achievements/scoring, backend-places/collection-606, compose-ui/explore, file/achievement-evaluator
+- **Run:** ui · Why: apply approved regional criteria using existing Explore, revocation and restore rules.
 - **Priority note:** Optional collection work beyond R0; implement when higher-priority eligible work is exhausted. Existing approval and publication gates still apply.
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** reviewed catalogue, achievement integration and Explore UI.
@@ -1968,8 +1968,8 @@ These are extracted implementation slices, not new product scope. Their consumer
 - **Verify:** Owner approval.
 
 ### TV-613 - Publish approved historical intervals and separately confirmed experiences trophies
-**PLANNED** · High · M · P2 · Depends: TV-610, TV-330 · Lanes: backend-achievements/scoring, backend-places/collection-607, compose-ui/explore, file/achievement-evaluator
-- **Run:** design · Why: Deliver premium visual and interaction design against the established contracts.
+**PLANNED** · Med · M · P2 · Depends: TV-610, TV-330 · Lanes: backend-achievements/scoring, backend-places/collection-607, compose-ui/explore, file/achievement-evaluator
+- **Run:** ui · Why: apply approved historical intervals through existing Explore and evidence rules.
 - **Priority note:** Optional collection work beyond R0; implement when higher-priority eligible work is exhausted. Existing approval and publication gates still apply.
 - **Contract:** [Owner decisions](../architecture/OWNER_DECISIONS.md).
 - **Touch:** reviewed catalogue, achievement integration and Explore UI.
@@ -2254,8 +2254,8 @@ These are extracted implementation slices, not new product scope. Their consumer
 - **Verify:** Independent exact artifact/SDK rights and privacy review.
 
 ### TV-729 - Implement approved production BCBP decoder
-**PLANNED** · High · M · P2 · Depends: TV-708, TV-724 · Lanes: shared-domain/bcbp
-- **Run:** secure · Why: Preserve privacy, authorization and release safety with independent adversarial review.
+**PLANNED** · Med · M · P2 · Depends: TV-708, TV-724 · Lanes: shared-domain/bcbp
+- **Run:** secure-pinned · Why: parse only the approved subset under TV-708 bounds, typed rejection and no-retention rules.
 - **Priority note:** Optional beyond R0; implement within the dossier and existing dependencies. Actual SDK rights, device evidence and release gates still apply.
 - **Contract:** [Boarding-pass dossier](status/TV-707.md).
 - **Touch:** real Kotlin mapping and approved synthetic fixtures.
@@ -2264,8 +2264,8 @@ These are extracted implementation slices, not new product scope. Their consumer
 - **Verify:** scripts/check.sh shared '*BoardingPass*'
 
 ### TV-730 - Implement Android boarding-pass barcode recognition
-**PLANNED** · High · M · P2 · Depends: TV-708, TV-710, TV-725, TV-729 · Lanes: compose-ui/imports/android-barcode
-- **Run:** secure · Why: Preserve privacy, authorization and release safety with independent adversarial review.
+**PLANNED** · Med · M · P2 · Depends: TV-708, TV-710, TV-725, TV-729 · Lanes: compose-ui/imports/android-barcode
+- **Run:** secure-pinned · Why: apply the approved Android barcode adapter contract with offline, memory, cancellation and logout tests.
 - **Priority note:** Optional beyond R0; implement within the dossier and existing dependencies. Actual SDK rights, device evidence and release gates still apply.
 - **Contract:** [Boarding-pass dossier](status/TV-707.md).
 - **Touch:** Android barcode adapter and existing review wiring.
@@ -2274,8 +2274,8 @@ These are extracted implementation slices, not new product scope. Their consumer
 - **Verify:** scripts/check.sh composeApp '*BoardingPass*' and platform device qualification.
 
 ### TV-731 - Implement Android boarding-pass OCR
-**PLANNED** · High · M · P2 · Depends: TV-708, TV-710, TV-726 · Lanes: compose-ui/imports/android-ocr
-- **Run:** secure · Why: Preserve privacy, authorization and release safety with independent adversarial review.
+**PLANNED** · Med · M · P2 · Depends: TV-708, TV-710, TV-726 · Lanes: compose-ui/imports/android-ocr
+- **Run:** secure-pinned · Why: apply the approved Android OCR adapter contract with offline, memory, cancellation and logout tests.
 - **Priority note:** Optional beyond R0; implement within the dossier and existing dependencies. Actual SDK rights, device evidence and release gates still apply.
 - **Contract:** [Boarding-pass dossier](status/TV-707.md).
 - **Touch:** Android OCR adapter and existing review wiring.
@@ -2284,8 +2284,8 @@ These are extracted implementation slices, not new product scope. Their consumer
 - **Verify:** scripts/check.sh composeApp '*BoardingPass*' and platform device qualification.
 
 ### TV-732 - Implement iOS boarding-pass barcode recognition
-**PLANNED** · High · M · P2 · Depends: TV-708, TV-710, TV-727, TV-729 · Lanes: compose-ui/imports/ios-barcode
-- **Run:** secure · Why: Preserve privacy, authorization and release safety with independent adversarial review.
+**PLANNED** · Med · M · P2 · Depends: TV-708, TV-710, TV-727, TV-729 · Lanes: compose-ui/imports/ios-barcode
+- **Run:** secure-pinned · Why: apply the approved iOS barcode adapter contract with offline, memory, cancellation and logout tests.
 - **Priority note:** Optional beyond R0; implement within the dossier and existing dependencies. Actual SDK rights, device evidence and release gates still apply.
 - **Contract:** [Boarding-pass dossier](status/TV-707.md).
 - **Touch:** iOS barcode adapter and existing review wiring.
@@ -2294,8 +2294,8 @@ These are extracted implementation slices, not new product scope. Their consumer
 - **Verify:** scripts/check.sh composeApp '*BoardingPass*' and platform device qualification.
 
 ### TV-733 - Implement iOS boarding-pass OCR
-**PLANNED** · High · M · P2 · Depends: TV-708, TV-710, TV-728 · Lanes: compose-ui/imports/ios-ocr
-- **Run:** secure · Why: Preserve privacy, authorization and release safety with independent adversarial review.
+**PLANNED** · Med · M · P2 · Depends: TV-708, TV-710, TV-728 · Lanes: compose-ui/imports/ios-ocr
+- **Run:** secure-pinned · Why: apply the approved iOS OCR adapter contract with offline, memory, cancellation and logout tests.
 - **Priority note:** Optional beyond R0; implement within the dossier and existing dependencies. Actual SDK rights, device evidence and release gates still apply.
 - **Contract:** [Boarding-pass dossier](status/TV-707.md).
 - **Touch:** iOS OCR adapter and existing review wiring.
@@ -2368,8 +2368,8 @@ These are extracted implementation slices, not new product scope. Their consumer
 - **Verify:** scripts/check.sh composeApp '*Motion*' && scripts/check.sh composeApp '*Wrapped*'
 
 ### TV-553 - Release qualified Android personal Wrapped video sharing
-**PLANNED** · High · S · P2 · Depends: TV-550, TV-552 · Lanes: tests/motion-android-export, ops/motion-android-export
-- **Run:** secure · Why: Preserve privacy, authorization and release safety with independent adversarial review.
+**PLANNED** · Med · S · P2 · Depends: TV-550, TV-552 · Lanes: tests/motion-android-export, ops/motion-android-export
+- **Run:** secure · Why: verify the qualified Android export against the device, rights, privacy and handoff gates.
 - **Priority note:** Optional motion/authoring beyond R0; implement when higher-priority eligible work is exhausted. Existing release and rights gates still apply.
 - **Contract:** [OD-17 and local motion export](../architecture/MOTION_LOCAL_EXPORT.md#later-mobile-wrapped-sharing-tv-550554-p2).
 - **Touch:** Android qualification matrix and per-platform flag/runbook.
@@ -2379,8 +2379,8 @@ These are extracted implementation slices, not new product scope. Their consumer
 - **Verify:** Android device matrix and documented rights/approval evidence
 
 ### TV-554 - Release qualified iOS personal Wrapped video sharing
-**PLANNED** · High · S · P2 · Depends: TV-551, TV-552 · Lanes: tests/motion-ios-export, ops/motion-ios-export
-- **Run:** secure · Why: Preserve privacy, authorization and release safety with independent adversarial review.
+**PLANNED** · Med · S · P2 · Depends: TV-551, TV-552 · Lanes: tests/motion-ios-export, ops/motion-ios-export
+- **Run:** secure · Why: verify the qualified iOS export against the device, rights, privacy and handoff gates.
 - **Priority note:** Optional motion/authoring beyond R0; implement when higher-priority eligible work is exhausted. Existing release and rights gates still apply.
 - **Contract:** [OD-17 and local motion export](../architecture/MOTION_LOCAL_EXPORT.md#later-mobile-wrapped-sharing-tv-550554-p2).
 - **Touch:** iOS qualification matrix and per-platform flag/runbook.
@@ -3224,8 +3224,8 @@ Owner-directed (2026-12-12, OD-37). Contracts: [product](../product/EXPLORE_LIVI
 - **Verify:** `scripts/check.sh composeApp '*AutoVisit*'`; Android device run recorded in the status file
 
 ### TV-823 - Add iOS Travel Mode with region monitoring
-**PLANNED** · High · M · P0 · Depends: TV-822 · Lanes: platform/location-ios
-- **Run:** arch · Why: iOS region monitoring implementation can start with pinned contract and native CI; real-device evidence remains required for completion.
+**PLANNED** · Med · M · P0 · Depends: TV-822 · Lanes: platform/location-ios
+- **Run:** secure · Why: apply the iOS region budget, expiry and revocation contract with native lifecycle and real-device checks.
 - **Contract:** [Platform](../architecture/EXPLORE_ARCHITECTURE.md#platform)
 - **Touch:** `composeApp/src/iosMain/.../IosTravelModeMonitor.kt`, `IosDeviceLocationRecorder.kt`, `Info.plist` usage strings (7 locales).
 - **Spec:** Implement iOS region monitoring under actual supported permission/OS lifecycle, ≤18 plus reserved rearm; bounded burst, expiry/revocation, foreground fallback, no Swift product code. Explicitly document force-quit/OS wake limits.
@@ -3830,16 +3830,16 @@ Forty disjoint drawing batches, all P1 since the TV-1000 reset (beyond the featu
 - **Verify:** `scripts/check.sh composeApp '*GlobeCamera*'`.
 
 ### TV-1194 - Use the globe as a Motion Engine scene
-**PLANNED** · High · M · P2 · Depends: TV-1191, TV-511 · Lanes: compose-ui/motion/globe
-- **Run:** ui · Needs: vision · Why: adds a camera-driven scene type to the deterministic Motion contract.
+**PLANNED** · Med · M · P2 · Depends: TV-1191, TV-511 · Lanes: compose-ui/motion/globe
+- **Run:** ui · Needs: vision · Why: register the existing renderer and camera timeline under the deterministic redacted scene contract.
 - **Contract:** [Motion Engine](../architecture/MOTION_ENGINE.md) and [Globe Rendering Engine](../architecture/GLOBE_RENDERING_ENGINE.md#cinematic-camera-and-motion).
 - **Spec:** Wrap `GlobeRenderer.draw` and `GlobeCameraTimeline` in a registered Motion scene for Wrapped and Travel Story (PR #849). The scene receives only redacted facts from TV-534.
 - **Accept:** The same frame number always gives the same picture; personal Wrapped shows country highlights only and no individual personal route. MP4 stays with TV-514, TV-518 and TV-550 to TV-554, and no export claim is made here.
 - **Verify:** Frame hash tests for repeated and out-of-order seeks; `scripts/check.sh composeApp '*MotionGlobe*'`.
 
 ### TV-1195 - Show a lifetime of travel on one globe
-**PLANNED** · High · M · P2 · Depends: TV-1191 · Lanes: compose-ui/overview/globe
-- **Run:** ui · Needs: vision · Why: new visual composition of many routes and visited territories.
+**PLANNED** · Med · M · P2 · Depends: TV-1191 · Lanes: compose-ui/overview/globe
+- **Run:** ui · Needs: vision · Why: reuse visited tint and the specified completed-flight aggregation with count, accessibility and frame checks.
 - **Contract:** [Globe Rendering Engine](../architecture/GLOBE_RENDERING_ENGINE.md).
 - **Spec:** Visited territories come from the canonical 270-territory footprint and routes from completed flights, merged by airport pair with quiet weight by count. `GlobeScene.visitedKeys` already draws the tint. Entry point is the Overview map; no new endpoint unless existing reads are insufficient.
 - **Accept:** Counts equal Overview for the active country lens; planned flights are excluded; 1,000 routes stay within the frame budget through merging; text equivalent for screen readers.
@@ -4097,9 +4097,9 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Verify:** `scripts/check.sh composeApp '*Explore*'`; `TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh`.
 
 ### TV-1023 - Rebuild Overview hierarchy and an honest first-run state
-**PLANNED** · High · L · P1 · Depends: TV-1001, TV-1002, TV-1136 · Lanes: compose-ui/overview/hierarchy, file/overview-travel-card
-- **Run:** ui · Why: hierarchy pinned by the defect register, period rules pinned by the travel analytics contract, judged on captures.
-- **Tier:** High. Reconcile first-run and returning layouts with period comparisons, partial date precision and the map hierarchy across screen sizes.
+**PLANNED** · Med · L · P1 · Depends: TV-1001, TV-1002, TV-1136 · Lanes: compose-ui/overview/hierarchy, file/overview-travel-card
+- **Run:** ui · Why: apply D8–D12 and the period contract across first-run and returning layouts on phone and wide screens.
+- **Tier:** Med. Reconcile first-run and returning layouts with period comparisons, partial date precision and the map hierarchy across screen sizes.
 - **Contract:** [Design audit — Overview](../product/DESIGN_AUDIT_2026-12-19.md#overview), defects D8–D12; [travel analytics](../architecture/TRAVEL_ANALYTICS.md) periods, comparison and presentation; TV-332/TV-370 own the First Stamp moment; TV-1024 owns partial-number rules; TV-1137 owns the drill-down.
 - **Spec:**
   - **D8:** Returning users see a state headline: counted countries and continents, from the existing footprint read. "Collect the world." appears only in the empty state.
@@ -5924,8 +5924,8 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Verify:** `scripts/check.sh backend '*AirportKnowledge*'`; `scripts/check.sh composeApp '*Airport*'`; `scripts/check.sh shared '*Airport*'`; `TRIPVENTORY_E2E_INCLUDE_TAGS=smoke scripts/run-web-e2e.sh`; `Screenshots: airport-card-phone, airport-card-wide`.
 
 ### TV-1270 - Bind Le Morne Brabant to UNESCO 1259 as one canonical place
-**PLANNED** · High · M · P2 · Depends: TV-1123 · Lanes: backend-places/seal-catalogue, file/rating-manifest-identity, file/canonical-migrations
-- **Run:** arch · Why: canonical identity, achievement parent and art ownership must be reconciled without creating a second entity.
+**PLANNED** · Med · M · P2 · Depends: TV-1123 · Lanes: backend-places/seal-catalogue, file/rating-manifest-identity, file/canonical-migrations
+- **Run:** code · Why: apply the approved UNESCO 1259 survivor and existing migration plan with evidence, achievement and art checks.
 - **Owner decision (2026-12-26):** UNESCO identity survives. Le Morne Brabant is represented by UNESCO property 1259 (Le Morne Cultural Landscape); the research key `candidate:le-morne-brabant` and the achievement `mauritius/le-morne-brabant` resolve to that one canonical place. Do not create a second entity.
 - **Contract:** [Canonical migration plan](../research/top-1000/canonical-migration-plan.md) (execution contract, read-only preflight, pre-release direction) and the seven completed `canonical-migrations.tsv` rows.
 - **Spec:** Inventory the actual `UNESCO_WHC` owner, deterministic curated UUID, achievement parent (`mauritius/le-morne-brabant`, successor `le-morne-brabant-v2`) and all visit, collection, confirmation and Want references on a representative upgraded database using `canonical_migration_preflight.py`. Add the reviewed binding to the migration roster and the research data (`candidates.tsv`, `shortlist.tsv`, `ratings/manifest.tsv` and `ratings/attractions-23.tsv`, `duplicate-decisions.tsv` with refreshed fingerprints, `coordinate-mappings.tsv`, backend `candidate-preview.tsv`), keeping one active place. Keep the achievement's UUID, texts in all seven locales and any user evidence; reconcile `unesco-1259` art ownership and reservations with the existing assignments. Record the frozen-manifest key change as a documented exception, since `manifest.tsv` never reshuffles otherwise.
