@@ -14,7 +14,7 @@ class HelicopterTripWebE2ETest : WebE2ESupport() {
         page.locator("#navigation-road_trips").clickCompose()
         page.locator("#road-trip-city-search").waitFor()
         val mode = page.locator("#trip-mode")
-        mode.clickCompose()
+        mode.clickComposeInMainList(minimumStableMillis = 350L)
         page.locator("#trip-mode-HELICOPTER").clickCompose()
         assertThat(mode).containsText("Helicopter")
         page.selectDate("road-trip-dates", "2025-03-08")

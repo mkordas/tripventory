@@ -526,8 +526,16 @@ class OfflineReadCache(
             if (cacheEpoch != epoch) return@withLock LocalWriteResult.Failed("account-reset")
             if (privateReadDenied("overview-stats") || privateReadDenied(key)) return@withLock LocalWriteResult.Failed("denied")
             val keys = load(KEY_OVERVIEW_PERIOD_KEYS, denialSerializer).orEmpty() + key
+            // Confirm the exact primary index before the period. An unrelated
+            // catalogue write cannot hold this lock or delay the dashboard.
+            val primary = (storage as? MigratingStorage)?.primaryPrivateMarkerStorage() ?: storage
+            val index = ChunkedLocalStore(primary, "tripventory.store.cache.$namespace.$KEY_OVERVIEW_PERIOD_KEYS")
             if (save(KEY_OVERVIEW_PERIOD_KEYS, denialSerializer, keys) != LocalWriteResult.Stored ||
-                !confirmsPersisted(KEY_OVERVIEW_PERIOD_KEYS, denialSerializer, keys)) return@withLock LocalWriteResult.Failed("period-index")
+                withTimeoutOrNull(2_000L) {
+                    index.confirmsGeneration(json.encodeToString(denialSerializer, keys))
+                } != true) {
+                return@withLock LocalWriteResult.Failed("period-index")
+            }
             kotlinx.coroutines.currentCoroutineContext().ensureActive()
             if (cacheEpoch != epoch) {
                 remove(key)
