@@ -1,11 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:1140": {
-      "owner": "dot-c0208-regional-integration",
-      "expectedHead": "506cf43e310853f55db2f73017e64fdcb309c230",
-      "baseHead": "c66eb7b2e55a27d2add404040fc768f97c4a5a57",
-      "leaseUntil": "2026-12-29T01:16:21.912Z"
-    }
-  }
+  "leases": {}
 }
