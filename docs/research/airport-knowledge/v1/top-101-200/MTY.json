@@ -1,0 +1,74 @@
+{
+  "schemaVersion": "1",
+  "airportId": "f71dce1d-816f-336a-9450-a02945f8bcec",
+  "iata": "MTY",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "Monterrey International Airport passenger areas",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-mty-main",
+      "airportId": "f71dce1d-816f-336a-9450-a02945f8bcec",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport passenger terminals",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-mty-lounge",
+      "placeId": "p-mty-main",
+      "category": "LOUNGE",
+      "operator": "OMA (Monterrey Airport)",
+      "instructionKey": "mty.pay_per_use_lounge"
+    }
+  ],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-mty-1",
+      "url": "https://aeropuertomonterrey.oma.aero/en/services-and-establishments/experience/oma-premium-lounge.html",
+      "publisher": "OMA (Monterrey Airport)",
+      "locator": "OMA Premium Lounge pay-per-use",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-mty-lounge",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-mty-1"
+      ]
+    }
+  ],
+  "copyEn": {
+    "mty.pay_per_use_lounge": "Pay-per-use lounge access is available at MTY."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "LOUNGE"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}

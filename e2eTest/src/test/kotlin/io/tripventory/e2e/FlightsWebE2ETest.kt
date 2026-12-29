@@ -2912,6 +2912,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
                 kotlin.math.abs(headerBounds.y - stripBounds.y) <= 2 &&
                 detailsBounds.y >= maxOf(leftBounds.y + leftBounds.height, rightBounds.y + rightBounds.height) - 1
         }
+        assertThat(page.locator("#airport-passport-unrated")).containsText("Not rated yet")
         captureEvidence("airport-card-wide")
         if (evidenceRequested("airport-weather-wide")) {
             revealBelow(strip)
@@ -2934,7 +2935,14 @@ class FlightsWebE2ETest : WebE2ESupport() {
 
         val viewport = requireNotNull(page.viewportSize())
         page.setViewportSize(390, 844)
-        passport.scrollComposeInMainList(verticalInset = 16.0)
+        // At 390 x 844 the 717 px passport has 15 px of spare list height.
+        // Leave room for rounding on both edges and verify the actual fixed navigation below.
+        passport.scrollComposeInMainList(verticalInset = 4.0)
+        val phonePassport = checkNotNull(passport.boundingBox())
+        val phoneList = checkNotNull(page.locator("#main-scroll-list").boundingBox())
+        val phoneNav = checkNotNull(page.locator("#main-bottom-navigation").boundingBox())
+        assertTrue(phonePassport.y >= phoneList.y &&
+            phonePassport.y + phonePassport.height <= minOf(phoneList.y + phoneList.height, phoneNav.y))
         page.waitForCondition {
             val headerBounds = header.boundingBox()
             val visitBounds = visits.boundingBox()

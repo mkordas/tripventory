@@ -52,3 +52,9 @@ Each entry also carries the server-computed `AirportRarityV2` result: `rarityTie
 Local copies are stored as `TVAP3` (16 columns: the 12 of `TVAP2`, then tier, `1`/`0` vaulted flag, comma-joined traits, explanation). `TVAP2` and `TVAP1` copies stay readable with default rarity fields. The v1 `AirportRarity` enum is unchanged; the UI reads the v2 fields (TV-222) and falls back to v1 for older copies.
 
 **Limit:** the hub cap uses proximity only; the same-landmass exemption (e.g. islands near a hub) needs a landmass dataset and is not applied yet.
+
+## Published scores and TVAP5 (TV-1097)
+
+Each entry carries nullable `score` (`PublishedSightScore`, the shape attraction cards use): the five criteria, competition rank, ordinal, rated-airport count, review date, methodology and cached public explanations with attribution. The response explicitly sets `publishedScoresAvailable: true` after reading that projection. Only with this marker does `null` or absent mean not rated in that catalogue copy; older responses default to unknown. No zero is ever sent for a missing score. Old clients ignore the field. Airport axes are WOW, Unique, Discover (stored in `significance`), Vibe and Comfort (stored in `experience`). The server reads all scores from `current_airport_score` in one query, and they are part of the version digest.
+
+Local copies are stored as `TVAP5`: `TVAP4` plus one column holding the score as JSON, and a fourth header field (1/0) for server score coverage. Older copies, including unmarked TVAP5 preview copies, stay readable without a missing-score claim, but their version is not sent as `If-None-Match`, so the next refresh downloads and rewrites them. Catalogue score coverage is delivered together with the verified rows from the same indexed generation.

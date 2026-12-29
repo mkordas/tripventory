@@ -1,0 +1,75 @@
+{
+  "schemaVersion": "1",
+  "airportId": "58a55e80-83e9-3815-9509-74477260af55",
+  "iata": "BNA",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "Nashville International Airport passenger areas",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-bna-main",
+      "airportId": "58a55e80-83e9-3815-9509-74477260af55",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport passenger terminals",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-bna-wifi",
+      "placeId": "p-bna-main",
+      "category": "WIFI",
+      "operator": "Nashville International Airport",
+      "instructionKey": "bna.free_wifi"
+    }
+  ],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-bna-1",
+      "url": "https://flynashville.com/inside-bna/wifi",
+      "publisher": "Nashville International Airport",
+      "locator": "Free terminal Wi-Fi",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-bna-wifi",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-bna-1"
+      ]
+    }
+  ],
+  "copyEn": {
+    "bna.free_wifi": "Free Wi-Fi is available in passenger areas at BNA."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "arrival",
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "WIFI"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}

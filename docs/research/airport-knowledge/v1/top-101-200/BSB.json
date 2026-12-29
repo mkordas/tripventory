@@ -1,0 +1,85 @@
+{
+  "schemaVersion": "1",
+  "airportId": "f20aad3a-aa9b-39b9-92d2-e132a0af918e",
+  "iata": "BSB",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "Presidente Juscelino Kubitschek International Airport passenger areas",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-bsb-main",
+      "airportId": "f20aad3a-aa9b-39b9-92d2-e132a0af918e",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport passenger terminals",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-bsb-wifi",
+      "placeId": "p-bsb-main",
+      "category": "WIFI",
+      "operator": "Inframerica (Brasília Airport)",
+      "instructionKey": "bsb.free_wifi"
+    }
+  ],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-bsb-1",
+      "url": "https://www.bsb.aero/passageiros/informacoes-uteis",
+      "publisher": "Inframerica (Brasília Airport)",
+      "locator": "Free, secure, unlimited Wi-Fi throughout terminal (Wi-fi Gratuito)",
+      "sourceLanguage": "pt",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    },
+    {
+      "id": "ev-bsb-lounges",
+      "url": "https://www.bsb.aero/salavip",
+      "publisher": "Inframerica",
+      "locator": "VIP lounges including Doméstica (showers), Express Club, Internacional, BRB",
+      "sourceLanguage": "pt",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-bsb-wifi",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-bsb-1"
+      ]
+    }
+  ],
+  "copyEn": {
+    "bsb.note": "Official passenger guide lists 5 VIP lounges including shower facilities in Sala VIP Doméstica and BRB.",
+    "bsb.free_wifi": "Free Wi-Fi is available in passenger areas at BSB."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "arrival",
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "WIFI"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}
