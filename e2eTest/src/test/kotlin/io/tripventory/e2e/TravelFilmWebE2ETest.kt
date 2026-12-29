@@ -40,6 +40,7 @@ class TravelFilmWebE2ETest : WebE2ESupport() {
         val id = com.google.gson.JsonParser.parseString(seedManualFlight("LO3920", "KRK", "FRA", "2030-06-15T08:00", "2030-06-15T09:40", status = "PLANNED")).asJsonObject.get("id").asString
         page.navigate("$webBaseUrl/#/flights/$id")
         page.locator("#flight-detail-open-film").waitFor()
+        assertThat(page.locator("#flight-detail-actions-panel")).hasCount(1)
         assertThat(page.locator("#flight-share-video")).hasCount(0)
         page.locator("#flight-detail-open-film").clickComposeInMainList(minimumStableMillis = 180)
         page.locator("#travel-film-preview").waitFor()
