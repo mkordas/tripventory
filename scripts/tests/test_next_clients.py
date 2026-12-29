@@ -79,6 +79,26 @@ class ClientTest(unittest.TestCase):
         tool["args"]["CommandLine"] = "git status"
         self.assertEqual({}, json.loads(hook(payload, "--antigravity")))
 
+    def test_antigravity_hooks_resolve_from_dot_agents(self):
+        repo = SCRIPTS.parent
+        hooks_path = repo / ".agents" / "hooks.json"
+        config = json.loads(hooks_path.read_text(encoding="utf-8"))
+        entry = config["tripventory-next"]
+        self.assertEqual({"SessionStart", "PreInvocation", "PostToolUse"}, set(entry))
+        commands = [h["command"] for event in ("SessionStart", "PreInvocation") for h in entry[event]]
+        commands += [h["command"] for group in entry["PostToolUse"] for h in group["hooks"]]
+        self.assertTrue(commands)
+        for cmd in commands:
+            self.assertEqual("python3 -I ../scripts/next-runtime.py --antigravity", cmd)
+        payload = json.dumps({"hookEventName": "SessionStart", "modelName": "gemini-4-neon-medium",
+                              "conversationId": "private"})
+        result = subprocess.run(["sh", "-c", entry["SessionStart"][0]["command"]],
+                                cwd=repo / ".agents", input=payload,
+                                capture_output=True, text=True, timeout=5, check=True)
+        msg = json.loads(result.stdout)["injectSteps"][0]["systemMessage"]["systemMessage"]
+        self.assertIn("gemini-4-neon, effort medium", msg)
+        self.assertNotIn("private", msg)
+
     def test_codex_quota_scopes_the_exclusion_and_blocks_stale_claims(self):
         with tempfile.TemporaryDirectory() as td:
             fixture = Path(td) / "backlog.md"

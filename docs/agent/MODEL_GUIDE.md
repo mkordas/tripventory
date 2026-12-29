@@ -494,7 +494,7 @@ Never read private session logs, credentials or other sessions to infer them.
 | Claude Code | [SessionStart and PostModelSwitch](https://code.claude.com/docs/en/hooks) plus current `CLAUDE_EFFORT` via `python3 -I scripts/claude-runtime.py --effort`. Check per-turn fallback. |
 | Grok Build | For Agents Window and cloud, run the probe below. For CLI use the [current status line](https://docs.grok.com/build/features/status-line) and effort selector. Check included usage in the client. If only Grok 4.7 is usable, declare only `grok-4.7`. Verify Medium on fixed plans. Check image access separately. |
 | OpenCode and Pi | Current session's provider/model and variant or thinking level. For a pinned Mac launch use the host's verified route and effort. |
-| Antigravity | [Native workspace hooks](https://antigravity.google/docs/hooks/) read `modelName` on the first invocation and after the probe. Only explicit effort suffixes identify effort. In Restricted Mode check the picker. |
+| Antigravity | [Native workspace hooks](https://antigravity.google/docs/hooks/) read `modelName` on `SessionStart`, the first invocation and after the probe. Only explicit effort suffixes identify effort. In Restricted Mode check the picker. |
 | Gemini CLI | Active model selection and actual thinking setting. Resolve automatic routing to the named executor. For Orchestrator record planner and executor separately. |
 | Cursor and ChatGPT | Current turn's model selector and reasoning mode. Composer 2.5 uses `fixed`. Auto alone gives no identity. |
 

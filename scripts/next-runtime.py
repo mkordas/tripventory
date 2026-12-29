@@ -56,6 +56,8 @@ def session_context(payload, cursor, antigravity=False, claude=False):
             if (not isinstance(tool, dict) or tool.get("name") != "run_command"
                     or not is_probe(tool.get("args"), "CommandLine") or payload.get("error")):
                 return None
+        elif event == "SessionStart":
+            pass
         elif event != "PreInvocation" or payload.get("invocationNum") != 0 or not relevant(payload.get("lastUserInput")):
             return None
         name = payload.get("modelName")
