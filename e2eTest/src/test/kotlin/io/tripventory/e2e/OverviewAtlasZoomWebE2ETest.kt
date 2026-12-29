@@ -22,7 +22,8 @@ class OverviewAtlasZoomWebE2ETest : WebE2ESupport() {
         val panel = page.locator("#atlas-country")
         fun tapIslands() {
             map.scrollComposeIntoView(bottomInset = 104.0)
-            val bounds = checkNotNull(map.boundingBox())
+            // The transient copy notice moves the atlas farther than the island hit area.
+            val bounds = map.requireStablePaintedBounds(browserBottomInset = 104.0)
             page.touchscreen().tap(bounds.x + bounds.width * 0.365, bounds.y + bounds.height * 0.803)
             assertThat(panel.locator("#overview-country-open-profile")).containsText("Falkland")
         }
