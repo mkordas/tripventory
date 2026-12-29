@@ -10,7 +10,6 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalDensity
@@ -86,9 +85,11 @@ internal fun SightScoreBadge(score: SightScore, dimension: SightScoreDimension? 
     val strings = LocalUiStrings.current
     val largeAirportTotal = airport && dimension == null && LocalDensity.current.fontScale >= 1.5f
     val scale = LocalDensity.current.fontScale
-    // Bold numerals may have a fractional descent beyond the nominal line height in Skia.
-    // Keep an explicit font-scaled vertical budget, not a smaller text scale or clipped glyphs.
-    val numberBounds = if (largeAirportTotal) Modifier.widthIn(min = (64 * scale).dp)
+    // In the stacked large-text airport header the full card width is available.
+    // A minimum width alone can leave a centered paragraph laid out at the available
+    // width while its measured text box is smaller. Use that available width rather
+    // than guessing an intrinsic width or reducing the chosen font scale.
+    val numberBounds = if (largeAirportTotal) Modifier.fillMaxWidth()
         .heightIn(min = (32 * scale).dp) else Modifier
     Surface(color = MaterialTheme.colorScheme.secondaryContainer, shape = RoundedCornerShape(12.dp)) {
         Text(if (airport && dimension == null) score.airportTotal(strings) else score.display(strings, dimension),
