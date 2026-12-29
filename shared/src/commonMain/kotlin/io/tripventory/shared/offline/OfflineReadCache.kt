@@ -926,7 +926,6 @@ class OfflineReadCache(
         val epoch = cacheEpoch
         val primary = (storage as? MigratingStorage)?.primaryPrivateMarkerStorage() ?: storage
         val attempt = readGenerations[key]
-        // Bound UI waiting while requiring an exact durable copy for success.
         val prefix = "tripventory.store.cache.$namespace.$key"
         val copy = ChunkedLocalStore(primary, prefix)
         val expected = json.encodeToString(ListSerializer(DateOnlyFlightDto.serializer()), value)
@@ -937,8 +936,7 @@ class OfflineReadCache(
         currentCoroutineContext().ensureActive()
         if (!current()) return false
         if (confirmed != true) onSave?.invoke(key, LocalWriteResult.Failed("generation-unconfirmed"))
-        // An IndexedDB transaction can commit after the UI deadline. Keep the warning
-        // until the very same manifest and chunks are durable, without retrying a write.
+        // Accept late IndexedDB receipts only for this exact copy.
         if (confirmed == null && manifest != null) scheduleLateReceipt?.invoke {
             fun sameCopy() = current() && currentManifest() == manifest
             if (sameCopy() && withTimeoutOrNull(15_000L) { copy.confirmsGeneration(expected) } == true) {
