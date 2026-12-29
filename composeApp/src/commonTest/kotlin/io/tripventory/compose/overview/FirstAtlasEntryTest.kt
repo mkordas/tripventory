@@ -47,6 +47,23 @@ class FirstAtlasEntryTest {
     }
 
     @Test
+    fun regularDisclosuresRemainHiddenFromInitialLoadingThroughEmptyUntilDismissal() {
+        val loading = DashboardUiState(loading = true)
+        val empty = DashboardUiState(summary = summary())
+        fun visible(state: DashboardUiState, dismissed: Boolean = false, deepLink: Boolean = false) =
+            overviewDisclosuresVisible(state, dismissed, firstAtlasEntryVisible(state, dismissed), deepLink)
+
+        assertFalse(visible(loading))
+        assertFalse(visible(empty))
+        assertTrue(visible(empty, dismissed = true))
+        assertTrue(visible(loading, dismissed = true))
+        assertTrue(visible(DashboardUiState(summary = summary(totalFlights = 1))))
+        assertTrue(visible(DashboardUiState(errorMessage = "offline")))
+        assertTrue(visible(loading, deepLink = true))
+        assertTrue(visible(empty, deepLink = true))
+    }
+
+    @Test
     fun plannedOrVisitedHistoryBypassesTheEntry() {
         assertFalse(firstAtlasEntryVisible(DashboardUiState(summary = summary(totalFlights = 1)), dismissed = false))
         assertFalse(firstAtlasEntryVisible(DashboardUiState(summary = summary(visitedCountries = 1)), dismissed = false))

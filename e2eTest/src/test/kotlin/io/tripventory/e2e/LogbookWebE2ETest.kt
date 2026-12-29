@@ -212,7 +212,9 @@ class LogbookWebE2ETest : WebE2ESupport() {
         seedHistory()
         page.navigate(webBaseUrl)
         page.locator("#navigation-road_trips").tapCompose(bottomInset = 0.0)
-        page.locator("#open-logbook").tapComposeInMainList(browserBottomInset = 156.0)
+        // The temporary offline notice shifts the Trips toolbar during initial sync.
+        assertThat(page.getByText("Kopia offline nie została zaktualizowana. Spróbuj ponownie, aby zapisać aktualną kopię.")).hasCount(0)
+        page.locator("#open-logbook").tapComposeInMainList(browserBottomInset = 156.0, minimumStableMillis = 350L)
         val rows = page.locator("[id='logbook-entry']")
         assertThat(rows).hasCount(2)
         page.locator("#logbook-wrap-toggle").tapComposeInMainList()
