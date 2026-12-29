@@ -26,7 +26,7 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.currentCoroutineContext
 
-private class InMemoryCacheStorage : OfflineCacheStorage {
+internal class InMemoryCacheStorage : OfflineCacheStorage {
     private val map = linkedMapOf<String, String>()
     override fun getStringOrNull(key: String): String? = map[key]
     override fun putString(key: String, value: String) { map[key] = value }

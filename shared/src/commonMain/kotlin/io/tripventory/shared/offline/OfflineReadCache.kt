@@ -529,30 +529,37 @@ class OfflineReadCache(
     }
 
     /** Persist the index first; an unindexed historical snapshot is never written. */
-    suspend fun <T> saveOverviewPeriod(key: String, serializer: KSerializer<T>, value: T): LocalWriteResult {
+    suspend fun <T> saveOverviewPeriod(
+        key: String, serializer: KSerializer<T>, value: T, stillCurrent: (() -> Boolean)? = null,
+    ): LocalWriteResult {
         require(key.startsWith("overview_stats_v3_"))
         val epoch = cacheEpoch
-        return denialPersistence.withLock {
-            if (cacheEpoch != epoch) return@withLock LocalWriteResult.Failed("account-reset")
-            if (privateReadDenied("overview-stats") || privateReadDenied(key)) return@withLock LocalWriteResult.Failed("denied")
+        val primary = (storage as? MigratingStorage)?.primaryPrivateMarkerStorage() ?: storage
+        val root = "tripventory.store.cache.$namespace.$KEY_OVERVIEW_PERIOD_KEYS"
+        val index = ChunkedLocalStore(primary, root)
+        val failed = LocalWriteResult.Failed("period-index")
+        fun current() = cacheEpoch == epoch && stillCurrent?.invoke() != false &&
+            !privateReadDenied("overview-stats") && !privateReadDenied(key)
+        val (expected, manifest, receipt) = denialPersistence.withLock {
+            if (!current()) return LocalWriteResult.Failed("denied")
             val keys = load(KEY_OVERVIEW_PERIOD_KEYS, denialSerializer).orEmpty() + key
-            // Confirm the exact primary index before the period. An unrelated
-            // catalogue write cannot hold this lock or delay the dashboard.
-            val primary = (storage as? MigratingStorage)?.primaryPrivateMarkerStorage() ?: storage
-            val index = ChunkedLocalStore(primary, "tripventory.store.cache.$namespace.$KEY_OVERVIEW_PERIOD_KEYS")
-            if (save(KEY_OVERVIEW_PERIOD_KEYS, denialSerializer, keys) != LocalWriteResult.Stored ||
-                withTimeoutOrNull(2_000L) {
-                    index.confirmsGeneration(json.encodeToString(denialSerializer, keys))
-                } != true) {
-                return@withLock LocalWriteResult.Failed("period-index")
-            }
-            kotlinx.coroutines.currentCoroutineContext().ensureActive()
-            if (cacheEpoch != epoch) {
-                remove(key)
-                remove(KEY_OVERVIEW_PERIOD_KEYS)
-                return@withLock LocalWriteResult.Failed("account-reset")
-            }
-            if (privateReadDenied("overview-stats") || privateReadDenied(key)) return@withLock LocalWriteResult.Failed("denied")
+            val encoded = json.encodeToString(denialSerializer, keys)
+            // A refresh may arrive while the browser is still delivering the first
+            // transaction's callback. Never replace an identical primary generation.
+            if (index.read() != encoded &&
+                save(KEY_OVERVIEW_PERIOD_KEYS, denialSerializer, keys) != LocalWriteResult.Stored) return failed
+            Triple(encoded, primary.getStringOrNull("$root.manifest") ?: return failed,
+                index.generationReceipt(encoded) ?: return failed)
+        }
+        // Never block a revocation on browser callbacks. Only an owner who can
+        // revalidate both reads may observe the same late receipt for a second window.
+        val outcome = withTimeoutOrNull(2_000L) { receipt() }
+            ?: if (stillCurrent != null && current()) withTimeoutOrNull(2_000L) { receipt() } else null
+        if (outcome != GenerationReceiptOutcome.Confirmed) return failed
+        return denialPersistence.withLock {
+            currentCoroutineContext().ensureActive()
+            if (!current()) return@withLock LocalWriteResult.Failed("denied")
+            if (primary.getStringOrNull("$root.manifest") != manifest || index.read() != expected) return@withLock failed
             save(key, serializer, value)
         }
     }
