@@ -80,18 +80,22 @@ internal data class InkInEvent(
 internal val LocalInkInMoment = staticCompositionLocalOf<InkInMomentController?> { null }
 private val LocalInkInDockHeight = staticCompositionLocalOf<MutableIntState?> { null }
 
-/** Measure the real compact chrome, including navigation insets, beside the nonmodal popup. */
+/** Observe the entire compact chrome, including an adaptive multi-row dock. */
 @Composable
-internal fun InkInNavigationBar(containerColor: Color, content: @Composable RowScope.() -> Unit) {
+internal fun InkInNavigationRegion(content: @Composable (Modifier) -> Unit) {
     val height = LocalInkInDockHeight.current
     DisposableEffect(height) {
         onDispose { height?.intValue = 0 }
     }
-    NavigationBar(
-        modifier = Modifier.testTag("main-bottom-navigation").onSizeChanged { height?.intValue = it.height },
-        containerColor = containerColor,
-        content = content,
-    )
+    content(Modifier.testTag("main-bottom-navigation").onSizeChanged { height?.intValue = it.height })
+}
+
+/** Measure the real compact chrome, including navigation insets, beside the nonmodal popup. */
+@Composable
+internal fun InkInNavigationBar(containerColor: Color, content: @Composable RowScope.() -> Unit) {
+    InkInNavigationRegion { measured ->
+        NavigationBar(modifier = measured, containerColor = containerColor, content = content)
+    }
 }
 
 /** Keep the popup within its account and route; navigating never carries old visit actions forward. */
