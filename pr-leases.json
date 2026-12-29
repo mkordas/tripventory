@@ -1,11 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:1025": {
-      "owner": "dot-f0223-landing-provenance-redfix",
-      "expectedHead": "d8bc602c73ad88f39bcef251eadebd509612156a",
-      "baseHead": "527c1d63607f4ff595d4434724ed723c18d60175",
-      "leaseUntil": "2026-12-29T01:28:11.763Z"
-    }
-  }
+  "leases": {}
 }
