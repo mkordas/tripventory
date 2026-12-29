@@ -44,13 +44,46 @@ class MarginaliaWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#marginalia-note-EARTH_LAPS")).containsText("times around the Earth")
         val clocks = page.locator("#marginalia-note-CLOCK_SHIFT")
         val distance = page.locator("#marginalia-note-EARTH_LAPS")
+        // Both cards are one responsive row. Frame the row and sample its geometry
+        // atomically; two separate boundingBox RPCs can straddle the scroll animation.
+        clocks.scrollComposeInMainList(minimumStableMillis = 350L)
         assertThat(clocks).isVisible()
-        val clockBounds = requireNotNull(clocks.boundingBox())
-        val distanceBounds = requireNotNull(distance.boundingBox())
-        assertTrue(kotlin.math.abs(clockBounds.y - distanceBounds.y) <= 2 &&
-            clockBounds.x + clockBounds.width <= distanceBounds.x &&
-            kotlin.math.abs(clockBounds.width - distanceBounds.width) <= 2,
-            "Desktop notes should share one balanced row: $clockBounds, $distanceBounds")
+        assertThat(distance).isVisible()
+        val pair = clocks.or(distance)
+        var previous: List<Double>? = null
+        var stableSince = 0L
+        var settled: List<Double>? = null
+        page.waitForCondition {
+            val raw = pair.evaluateAll("""(nodes) => {
+                const read = id => {
+                    const matches = nodes.filter(n => n.id === id && n.isConnected && n.getClientRects().length);
+                    if (matches.length !== 1) return [];
+                    const r = matches[0].getBoundingClientRect();
+                    return [r.x, r.y, r.width, r.height];
+                };
+                return [...read("marginalia-note-CLOCK_SHIFT"), ...read("marginalia-note-EARTH_LAPS")];
+            }""") as? List<*>
+            val sample = raw?.mapNotNull { (it as? Number)?.toDouble()?.takeIf { v -> v.isFinite() } }
+            if (sample == null || sample.size != 8 || sample[2] <= 0 || sample[3] <= 0 || sample[6] <= 0 || sample[7] <= 0) {
+                previous = null
+                stableSince = 0L
+                return@waitForCondition false
+            }
+            val prior = previous
+            if (prior == null || prior.zip(sample).any { (a, b) -> kotlin.math.abs(a - b) >= 1.0 }) {
+                stableSince = System.nanoTime()
+                previous = sample
+                return@waitForCondition false
+            }
+            if (System.nanoTime() - stableSince < 350_000_000L) return@waitForCondition false
+            settled = sample
+            true
+        }
+        val bounds = checkNotNull(settled)
+        assertTrue(kotlin.math.abs(bounds[1] - bounds[5]) <= 2 &&
+            bounds[0] + bounds[2] <= bounds[4] &&
+            kotlin.math.abs(bounds[2] - bounds[6]) <= 2,
+            "Desktop notes should share one balanced row: ${bounds.take(4)}, ${bounds.drop(4)}")
         captureEvidence("marginalia-shelf-wide")
         page.locator("#marginalia-share-EARTH_LAPS").clickComposeInMainList()
         page.locator("#marginalia-preview").waitFor()
