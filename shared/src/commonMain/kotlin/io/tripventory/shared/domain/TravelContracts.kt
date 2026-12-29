@@ -13,7 +13,7 @@ value class ActivityId(val value: String) {
 }
 
 enum class ActivityKind {
-    FLIGHT, CAR_TRIP, MOTORCYCLE, CAMPER, TRAIN_RIDE, BUS_RIDE, FERRY_RIDE,
+    FLIGHT, CAR_TRIP, MOTORCYCLE, CAMPER, TRAIN_RIDE, BUS_RIDE, FERRY_RIDE, HELICOPTER_RIDE,
     CYCLING, WALKING, OTHER_TRANSPORT, UNKNOWN_TRANSPORT, VISIT, STOP, TREKKING
 }
 
@@ -25,6 +25,7 @@ enum class TravelMode(val label: String, val activityKind: ActivityKind) {
     TRAIN("Train", ActivityKind.TRAIN_RIDE),
     BUS("Bus", ActivityKind.BUS_RIDE),
     FERRY("Ferry", ActivityKind.FERRY_RIDE),
+    HELICOPTER("Helicopter", ActivityKind.HELICOPTER_RIDE),
     BICYCLE("Bicycle", ActivityKind.CYCLING),
     WALKING("On foot", ActivityKind.WALKING),
     HIKING("Hiking", ActivityKind.TREKKING),
@@ -89,6 +90,7 @@ object TimelineValidator {
         ActivityKind.TRAIN_RIDE,
         ActivityKind.BUS_RIDE,
         ActivityKind.FERRY_RIDE,
+        ActivityKind.HELICOPTER_RIDE,
         ActivityKind.CYCLING,
         ActivityKind.WALKING,
         ActivityKind.TREKKING,

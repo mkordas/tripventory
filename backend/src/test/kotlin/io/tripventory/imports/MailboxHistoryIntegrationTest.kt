@@ -47,10 +47,12 @@ class MailboxHistoryIntegrationTest {
     /** Message id to receipt time and body. */
     private val mail = linkedMapOf<String, Pair<Long, String>>()
 
-    private fun worker(approved: Boolean = true) {
+    private fun worker(approved: Boolean = true, documentsApproved: Boolean = false) {
         store = JdbcMailboxStore(jdbc, transaction, keys, clock)
+        val template = MailboxTemplate { code, _ -> airports[code] }
         sync = MailboxSync(
-            store, MailboxTemplate { code, _ -> airports[code] }, clock, quota, historyApproved = approved
+            store, template, clock, quota, historyApproved = approved,
+            documents = if (documentsApproved) BookingDocuments(template) else null
         ) { 0L }
     }
 
@@ -98,6 +100,165 @@ class MailboxHistoryIntegrationTest {
     private fun finish(limit: Int = 40): SyncResult {
         repeat(limit) { search().let { if (it != SyncResult.PARTIAL) return it } }
         fail("The search made no bounded progress: ${progress().result}")
+    }
+
+    @Test
+    fun `provider IDs cannot collide with the derived attachment receipt namespace`() {
+        worker(documentsApproved = true)
+        assertTrue(sync.start(owner))
+        assertTrue(sync.allowAttachments(owner))
+        assertTrue(approve())
+        port.listed = { _, _ -> MailPage(listOf("message\u00001")) }
+        val attachments = SyntheticAttachments(port)
+        sync.run(owner, attachments, MailLane.HISTORICAL)
+        assertTrue(port.checked.isEmpty() && port.fetched.isEmpty() && attachments.opened.isEmpty())
+        assertTrue(reviews().isEmpty())
+        sync.run(owner, attachments)
+        assertTrue(port.checked.isEmpty() && port.fetched.isEmpty() && attachments.opened.isEmpty())
+        assertTrue(reviews().isEmpty())
+    }
+
+    @Test
+    fun `historical consent alone leaves attachments closed even after later attachment opt in`() {
+        worker(documentsApproved = true)
+        assertTrue(sync.start(owner))
+        arrive("old", 10)
+        port.payload = { id -> mail[id]?.let { inline("", attached = true) } }
+        val bytes = calendar(event(), secondEvent)
+        val attachments = SyntheticAttachments(port).apply { files = { mapOf(part("P", bytes.size) to bytes) } }
+        assertTrue(approve())
+        var result = SyncResult.PARTIAL
+        repeat(40) {
+            if (result == SyncResult.PARTIAL) result = sync.run(owner, attachments, MailLane.HISTORICAL)
+        }
+        assertEquals(SyncResult.COMPLETE, result)
+        assertEquals(setOf("old"), stored(setOf("old")))
+        assertTrue(attachments.listed.isEmpty() && attachments.opened.isEmpty())
+        assertTrue(sync.allowAttachments(owner))
+        assertEquals(SyncResult.COMPLETE, sync.run(owner, attachments))
+        assertTrue(attachments.listed.isEmpty() && attachments.opened.isEmpty())
+        assertTrue(reviews().isEmpty())
+    }
+
+    @Test
+    fun `both opt ins still keep historical attachments closed while daily newly checked mail opens them`() {
+        worker(documentsApproved = true)
+        assertTrue(sync.start(owner))
+        assertTrue(sync.allowAttachments(owner))
+        arrive("shared", 10)
+        arrive("old", 200)
+        port.payload = { id -> mail[id]?.let { inline("", attached = true) } }
+        val bytes = calendar(event(), secondEvent)
+        val attachments = SyntheticAttachments(port).apply { files = { mapOf(part("P", bytes.size) to bytes) } }
+        fun finishAttachments(): SyncResult {
+            repeat(40) {
+                val result = sync.run(owner, attachments, MailLane.HISTORICAL)
+                if (result != SyncResult.PARTIAL) return result
+            }
+            fail("Historical scan did not finish")
+        }
+        assertTrue(approve())
+        assertEquals(SyncResult.COMPLETE, finishAttachments())
+        assertEquals(setOf("old", "shared"), stored(setOf("old", "shared")))
+        assertTrue(port.fetched.containsAll(listOf("old", "shared")))
+        assertTrue(attachments.listed.isEmpty() && attachments.opened.isEmpty())
+        assertTrue(reviews().isEmpty())
+
+        // This mail was not already checked by either lane. Daily may open it.
+        arrive("daily-new", 1)
+        assertEquals(SyncResult.COMPLETE, sync.run(owner, attachments))
+        assertEquals(listOf("daily-new"), attachments.listed)
+        assertEquals(1, attachments.opened.size)
+        assertEquals(2, reviews().size)
+        assertTrue(reviews().all { !it.historical && it.suggestion.attachment })
+        val opened = attachments.opened.toList()
+        assertTrue(sync.cancelHistory(owner))
+        assertTrue(approve())
+        assertEquals(SyncResult.COMPLETE, finishAttachments())
+        assertEquals(listOf("daily-new"), attachments.listed)
+        assertEquals(opened, attachments.opened)
+        assertEquals(2, reviews().size)
+        assertTrue(reviews().none { it.historical })
+        sync.withdrawAttachments(owner)
+        assertTrue(reviews().isEmpty())
+        assertNull(state().attachments)
+        assertTrue(sync.cancelHistory(owner))
+        assertTrue(sync.allowAttachments(owner))
+        assertTrue(approve())
+        assertEquals(SyncResult.COMPLETE, finishAttachments())
+        assertEquals(opened, attachments.opened)
+        assertTrue(reviews().isEmpty())
+        assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM activity WHERE user_id = ?", Int::class.java, user))
+    }
+
+    @Test
+    fun `legacy attachment receipts adopt together and consent withdrawal never reopens dismissed messages`() {
+        worker(approved = false, documentsApproved = true)
+        assertTrue(sync.start(owner))
+        assertTrue(sync.allowAttachments(owner))
+        assertFalse(approve())
+        val bytes = calendar(event(), secondEvent)
+        val attachments = SyntheticAttachments(port).apply { files = { mapOf(part("P", bytes.size) to bytes) } }
+        assertEquals(SyncResult.UNAVAILABLE, sync.run(owner, attachments, MailLane.HISTORICAL))
+        assertTrue(attachments.opened.isEmpty())
+        worker(documentsApproved = true)
+        arrive("shared", 10)
+        arrive("old", 200)
+        port.payload = { id -> mail[id]?.let { inline("", attached = true) } }
+        fun finishAttachments(): SyncResult {
+            repeat(40) {
+                val result = sync.run(owner, attachments, MailLane.HISTORICAL)
+                if (result != SyncResult.PARTIAL) return result
+            }
+            fail("Historical attachment scan did not finish")
+        }
+        assertTrue(approve())
+        // Simulate already-stored receipts from an earlier experimental version,
+        // not permission to read attachments on the historical lane. Parse the
+        // real synthetic calendar through its normal qualified reader and seed
+        // its complete root + derived legs at the storage boundary.
+        val documents = BookingDocuments(MailboxTemplate { code, _ -> airports[code] })
+        for (id in listOf("old", "shared")) {
+            val selection = documents.select(listOf(part("P", bytes.size)))
+            val read = documents.read(DocumentType.CALENDAR, bytes.inputStream(), metadata(mail.getValue(id).first))
+            assertEquals(MailOutcome.DOCUMENT_PROPOSED, read.outcome)
+            assertEquals(2, read.notices.size)
+            val attachmentRecord = documents.combine(id, selection, listOf(read))
+            store.locked(owner) { record(attachmentRecord, checkNotNull(state.history).id) }
+        }
+        assertEquals(SyncResult.COMPLETE, finishAttachments())
+        assertEquals(4, reviews().size)
+        assertTrue(reviews().all { it.historical && it.suggestion.attachment })
+        assertTrue(attachments.listed.isEmpty() && attachments.opened.isEmpty())
+        val opened = attachments.opened.toList()
+        assertEquals(SyncResult.COMPLETE, sync.run(owner, attachments))
+        assertEquals(opened, attachments.opened, "Daily adoption must never reopen a historic attachment")
+        assertEquals(2, reviews().count { !it.historical })
+        assertEquals(2, reviews().count { it.historical })
+        val dismissed = reviews().single { it.historical && it.suggestion.leg?.number == "AB124" }
+        assertTrue(store.locked(owner) { dismiss(dismissed.id) } == true)
+        assertTrue(sync.cancelHistory(owner))
+        assertEquals(2, reviews().size)
+        assertTrue(reviews().none { it.historical })
+        assertTrue(approve())
+        assertEquals(SyncResult.COMPLETE, finishAttachments())
+        assertEquals(opened, attachments.opened, "A dismissed child must prevent reopening a cancelled root")
+        assertEquals(2, reviews().size)
+        sync.withdrawAttachments(owner)
+        assertTrue(reviews().isEmpty())
+        assertNull(state().attachments)
+        assertEquals(0, jdbc.queryForObject(
+            """SELECT count(*) FROM mailbox_receipt WHERE connection_id = ?
+               AND (suggestion IS NOT NULL OR booking_digest IS NOT NULL OR segment_digest IS NOT NULL)""",
+            Int::class.java, owner.connection
+        ))
+        assertTrue(sync.cancelHistory(owner))
+        assertTrue(sync.allowAttachments(owner))
+        assertTrue(approve())
+        assertEquals(SyncResult.COMPLETE, finishAttachments())
+        assertEquals(opened, attachments.opened, "Re-opt-in must not replay withdrawn or dismissed attachment data")
+        assertTrue(reviews().isEmpty())
+        assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM activity WHERE user_id = ?", Int::class.java, user))
     }
 
     @Test

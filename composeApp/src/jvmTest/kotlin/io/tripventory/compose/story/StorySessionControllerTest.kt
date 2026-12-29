@@ -56,6 +56,53 @@ import kotlin.test.assertTrue
 @OptIn(ExperimentalCoroutinesApi::class)
 class StorySessionControllerTest {
 
+    @Test
+    fun `retired story login cannot open microphone after a held draft response`() = runTest {
+        val api = FakeStoryApi()
+        val audio = FakeAudioSession()
+        val entered = CompletableDeferred<Unit>()
+        val release = CompletableDeferred<Unit>()
+        api.getDraftHandler = { entered.complete(Unit); release.await(); api.draft }
+        var current = true
+        val controller = StorySessionController(this, api, audio, audioSupported = true, initialDraftId = "draft-1",
+            loginCurrent = { current })
+        controller.startRecording()
+        runCurrent()
+        assertTrue(entered.isCompleted)
+        current = false
+        release.complete(Unit)
+        runCurrent()
+        assertNull(audio.lastInitialChunkIndex)
+        assertEquals(StoryRecordingState.IDLE, audio.state.value)
+        controller.clearForAccountSwitch()
+        assertTrue(audio.clearedForAccountSwitch)
+    }
+
+    @Test
+    fun `same login retirement rejects stale resume and chunk callback before disposal`() = runTest {
+        val api = FakeStoryApi()
+        val audio = FakeAudioSession()
+        var current = true
+        var uploads = 0
+        api.uploadHandler = { _, _ -> uploads++; error("Retired audio must never be uploaded") }
+        val controller = StorySessionController(this, api, audio, audioSupported = true, initialDraftId = "draft-1",
+            loginCurrent = { current })
+        controller.startRecording()
+        advanceUntilIdle()
+        assertEquals(StoryRecordingState.RECORDING, audio.state.value)
+        val oldChunk = requireNotNull(audio.onChunkCallback)
+        controller.pauseRecording()
+        current = false
+        controller.resumeRecording()
+        oldChunk(StoryAudioChunk(chunkIndex = 2, mimeType = "audio/webm", base64Data = "AAAA", durationSeconds = 15))
+        runCurrent()
+        assertEquals(StoryRecordingState.PAUSED, audio.state.value)
+        assertEquals(0, uploads)
+        controller.clearForAccountSwitch()
+        assertTrue(audio.clearedForAccountSwitch)
+        assertEquals(StoryRecordingState.IDLE, audio.state.value)
+    }
+
     private class FakeAudioSession : StoryAudioSession {
         private val _state = MutableStateFlow(StoryRecordingState.IDLE)
         override val state: StateFlow<StoryRecordingState> = _state
@@ -84,7 +131,9 @@ class StorySessionControllerTest {
 
         override fun pause() { _state.value = StoryRecordingState.PAUSED }
         override fun resume() { _state.value = StoryRecordingState.RECORDING }
+        var finishCalls = 0
         override fun finish(onComplete: () -> Unit) {
+            finishCalls++
             _state.value = StoryRecordingState.STOPPED
             onComplete()
         }
@@ -167,7 +216,8 @@ class StorySessionControllerTest {
             return draft
         }
         override suspend fun getActiveDraft(): StoryDraftDto? = draft
-        override suspend fun getDraft(draftId: String) = draft
+        var getDraftHandler: suspend (String) -> StoryDraftDto = { draft }
+        override suspend fun getDraft(draftId: String) = getDraftHandler(draftId)
         override suspend fun updateDraft(draftId: String, request: UpdateStoryDraftRequestDto): StoryDraftDto {
             updateDraftCalls += request
             return updateDraftHandler(draftId, request)
@@ -228,6 +278,30 @@ class StorySessionControllerTest {
         assertEquals(StoryStage.WRITE, controller.state.value.stage)
         assertEquals("hello tail", controller.state.value.transcript)
         assertFalse(controller.state.value.finalizing)
+    }
+
+    @Test
+    fun `stop from pause releases microphone and waits for explicit send without stopping twice`() = runTest {
+        val audio = FakeAudioSession()
+        val api = FakeStoryApi()
+        var sends = 0
+        api.finalizeHandler = { _, _ -> sends++; api.draft.copy(status = "EDITING") }
+        val controller = StorySessionController(this, api, audio, audioSupported = true, initialDraftId = "draft-1", debounceMs = 10L)
+        controller.startRecording()
+        advanceUntilIdle()
+        controller.pauseRecording()
+        controller.stopRecording()
+        advanceUntilIdle()
+        assertEquals(StoryRecordingState.STOPPED, audio.state.value)
+        assertEquals(StoryStage.RECORD, controller.state.value.stage)
+        assertEquals(0, sends)
+        assertFalse(controller.state.value.finalizing)
+        controller.finishRecording()
+        controller.finishRecording()
+        advanceUntilIdle()
+        assertEquals(1, audio.finishCalls)
+        assertEquals(1, sends)
+        assertEquals(StoryStage.WRITE, controller.state.value.stage)
     }
 
     @Test

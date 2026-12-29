@@ -4,3 +4,6 @@
 # validate-experience-intelligence.py still checks column count and trailing spaces.
 backend/src/main/resources/catalogue/experience-factors/*.tsv whitespace=-blank-at-eol
 backend/src/main/resources/catalogue/experience/*.tsv whitespace=-blank-at-eol
+
+# The eighth field can be empty. validate-attraction-achievements.py checks widths and spaces.
+backend/src/main/resources/catalogue/standalone-sights.tsv whitespace=-blank-at-eol

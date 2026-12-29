@@ -2,7 +2,7 @@ root	field_cap	layout
 backend/src/main/resources/catalogue/achievements-i18n	140	flat
 backend/src/main/resources/catalogue/attraction-achievements-i18n	140	flat
 backend/src/main/resources/catalogue/errors-i18n	140	flat
-backend/src/main/resources/catalogue/marginalia-i18n	140	flat
+composeApp/src/commonMain/composeResources/files/catalogue/marginalia-i18n	140	flat
 backend/src/main/resources/catalogue/motion-facts-i18n	140	flat
 backend/src/main/resources/catalogue/sets-i18n	140	flat
 backend/src/main/resources/catalogue/standalone-sights-i18n	140	flat

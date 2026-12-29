@@ -7,6 +7,8 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.graphics.Paint
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.PointMode
@@ -20,6 +22,7 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -60,6 +63,7 @@ internal class GlobeRenderer(
     private val surface = if (allowShaders) createGlobeShaderProgram(GlobeShaders.SURFACE) else null
     private val light = if (allowShaders) createGlobeShaderProgram(GlobeShaders.LIGHT) else null
     private val pictures by lazy { if (allowShaders) createGlobeShaderProgram(GlobeShaders.IMAGERY) else null }
+    private val film by lazy { if (allowShaders) createGlobeShaderProgram(GlobeFilmShader.SOURCE) else null }
     val usesShaders: Boolean get() = surface != null && light != null
 
     private val projector = GlobePathProjector()
@@ -71,6 +75,11 @@ internal class GlobeRenderer(
     private val graticule = Path()
     private val fineGraticule = Path()
     private val scratch = Path()
+    private val islandShapes = Path()
+    private val mainland = Path()
+    private val coast = Path()
+    private val frontier = Path()
+    private val filmPainter = GlobeFilmPainter()
     private var geographyKey: Any? = null
     private var routeKey: List<GlobeRoute>? = null
     private var preparedRoutes: List<GlobeRoute> = emptyList()
@@ -80,20 +89,23 @@ internal class GlobeRenderer(
         private set
 
     fun DrawScope.draw(view: GlobeView, scene: GlobeScene, palette: GlobePalette, detail: GlobeDetail, text: TextMeasurer?, free: Rect? = null,
-                       style: GlobeStyle = GlobeStyle.ATLAS, imagery: GlobeImagery? = null) {
+                       style: GlobeStyle = GlobeStyle.ATLAS, imagery: GlobeImagery? = null, stage: GlobeStage? = null, flags: FontFamily? = null) {
         // Without the pictures, or the program to show them, the same scene is drawn in Atlas.
-        val pictured = imagery?.takeIf { style != GlobeStyle.ATLAS && usesShaders && pictures != null }
-        drawRect(palette.space)
+        val pictured = imagery?.takeIf { style != GlobeStyle.ATLAS && usesShaders && (if (stage == null && style.theme == null) pictures else film) != null }
+        drawSky(palette)
         projector.begin(view)
         drawStars(view, palette)
         prepareGeography(view, scene, detail, pictured != null)
+        stage?.backdrop?.invoke(this)
 
         val limb = Path().also(projector::appendLimb)
-        if (pictured != null) {
+        val staged = (stage ?: style.theme?.let { GlobeStage(it.sun(view), light = it.light) })?.takeIf { pictured != null }
+        if (staged != null && pictured != null) {
+            drawRect(film!!.staged(view, pictured, staged))
+        } else if (pictured != null) {
             drawRect(pictures!!.configured(view, scene) {
                 level(view, pictured.day, "uDay")
                 level(view, pictured.lights, "uLights")
-                uniform("uAlwaysNight", if (style == GlobeStyle.NIGHT) 1f else 0f)
             })
         } else if (usesShaders) {
             drawRect(surface!!.configured(view, scene) {
@@ -105,33 +117,40 @@ internal class GlobeRenderer(
         }
 
         // Everything on the ground stays inside the limb, so outlines never spill into space.
-        clipPath(limb) { drawGeography(view, scene, palette, pictured != null) }
+        clipPath(limb) {
+            drawGeography(view, scene, palette, pictured != null, staged != null)
+            stage?.coasts?.let { drawCoasts(view, it, palette) }
+        }
 
-        if (usesShaders) {
+        if (staged != null) {
+            // The film draws its air together with the ground.
+        } else if (usesShaders) {
             drawRect(light!!.configured(view, scene) {
                 uniform("uNight", palette.night.red, palette.night.green, palette.night.blue)
                 // Pictures already carry their own night; only the air is added on top.
-                uniform("uShade", if (pictured == null) 1f else if (style == GlobeStyle.SATELLITE && scene.subsolarPoint == null) 0.8f else 0f)
-                uniform("uHaze", if (pictured != null && style == GlobeStyle.NIGHT) 0.34f else 0.72f)
+                uniform("uShade", if (pictured == null) 1f else if (scene.subsolarPoint == null) 0.8f else 0f)
+                uniform("uHaze", 0.72f)
             })
         } else {
             drawFallbackLight(view, scene, limb, palette)
         }
 
         val aircraftPx = scene.aircraft?.let { aircraftSizePx(view, it) } ?: 0f
-        drawRoutes(scene, palette, detail)
+        // On a stage the path of the flight is the subject, so it is drawn bolder.
+        drawRoutes(scene, palette, detail, if (style.theme == null) 1f else 1.5f)
+        scene.film?.let { with(filmPainter) { drawFilm(view, it, palette) } }
         drawMarkers(view, scene, palette)
         scene.aircraft?.let { drawAircraft(view, scene, it, aircraftPx, palette) }
-        if (text != null) drawLabels(view, scene, aircraftPx, palette, text, free, pictured != null)
+        if (text != null) drawLabels(view, scene, aircraftPx, palette, text, free, pictured != null, flags)
     }
 
-    private fun DrawScope.drawGeography(view: GlobeView, scene: GlobeScene, palette: GlobePalette, pictured: Boolean) {
+    private fun DrawScope.drawGeography(view: GlobeView, scene: GlobeScene, palette: GlobePalette, pictured: Boolean, staged: Boolean) {
         if (pictured) {
             // Close to the ground a faint grid keeps a sense of movement over open ocean; elsewhere the picture is enough.
             val near = fineGraticuleAlpha(view)
             if (near > 0f) drawPath(fineGraticule, palette.graticule.copy(alpha = palette.graticule.alpha * near * 0.6f), style = Stroke(0.6.dp.toPx()))
             if (scene.visitedKeys.isNotEmpty()) drawVisited(palette, pictured = true)
-            drawPath(borders, palette.border.copy(alpha = 0.30f), style = Stroke(0.6.dp.toPx(), join = StrokeJoin.Round))
+            drawPath(borders, if (staged) palette.border else palette.border.copy(alpha = 0.30f), style = Stroke(0.6.dp.toPx(), join = StrokeJoin.Round))
             return
         }
         val fine = fineGraticuleAlpha(view)
@@ -149,6 +168,24 @@ internal class GlobeRenderer(
         drawPath(borders, palette.border, style = Stroke(0.7.dp.toPx(), join = StrokeJoin.Round))
     }
 
+    /** From low above the ground the photograph is only a blur, so the map is drawn: shallow water, land, its coast and the borders on it. */
+    private fun DrawScope.drawCoasts(view: GlobeView, coasts: GlobeCoasts, palette: GlobePalette) {
+        val alpha = GlobeCoasts.alpha(view.pose.range)
+        if (alpha == 0f) return
+        listOf(islandShapes, mainland, coast, frontier).forEach(Path::reset)
+        val near = coasts.near(view)
+        for (ring in near.islands) projector.appendRing(ring, islandShapes, coast, 0.2)
+        for (ring in near.land) projector.appendRing(ring, mainland, coast, 0.4)
+        for (line in near.borders) projector.appendLine(line, frontier)
+        for ((width, light) in SHELF) drawPath(coast, palette.oceanShelf.copy(alpha = light * alpha), style = Stroke(width.dp.toPx(), join = StrokeJoin.Round))
+        val ground = lerp(palette.land, palette.ink, 0.12f)
+        // By night the lights of the cities shine through the land; small islands have none and stand out by themselves.
+        drawPath(mainland, ground.copy(alpha = (if (palette.bright) 0.9f else 0.42f) * alpha))
+        drawPath(islandShapes, ground.copy(alpha = 0.96f * alpha))
+        drawPath(frontier, palette.ink.copy(alpha = 0.38f * alpha), style = Stroke(0.7.dp.toPx(), join = StrokeJoin.Round))
+        drawPath(coast, palette.ink.copy(alpha = 0.62f * alpha), style = Stroke(0.8.dp.toPx(), join = StrokeJoin.Round))
+    }
+
     private fun DrawScope.drawVisited(palette: GlobePalette, pictured: Boolean) {
         val end = palette.visitedGradientEnd
         if (end == null) {
@@ -164,20 +201,44 @@ internal class GlobeRenderer(
         }
     }
 
-    private fun GlobeShaderProgram.configured(view: GlobeView, scene: GlobeScene, extra: GlobeShaderProgram.() -> Unit): Brush {
+    private fun GlobeShaderProgram.view(view: GlobeView, sun: GlobeVector) {
         fun vector(name: String, v: GlobeVector) = uniform(name, v.x.toFloat(), v.y.toFloat(), v.z.toFloat())
         vector("uEye", view.eye)
         vector("uLook", view.look)
         vector("uRight", view.right)
         vector("uUp", view.up)
-        vector("uSun", scene.subsolarPoint ?: GlobeVector.NORTH)
-        uniform("uSunlit", if (scene.subsolarPoint != null) 1f else 0f)
+        vector("uSun", sun)
         uniform("uCenter", view.opticalCenter.x, view.opticalCenter.y)
         uniform("uFocal", view.focalPx.toFloat())
         uniform("uTangent2", view.distanceSquaredMinusOne.toFloat())
         // The glow is a fixed share of the picture, so it thins out as the camera comes closer.
         uniform("uScale", (view.pose.range / GlobeCameraPose.OVERVIEW_RANGE).pow(0.55).toFloat().coerceIn(0.10f, 1.1f))
+    }
+
+    private fun GlobeShaderProgram.configured(view: GlobeView, scene: GlobeScene, extra: GlobeShaderProgram.() -> Unit): Brush {
+        view(view, scene.subsolarPoint ?: GlobeVector.NORTH)
+        uniform("uSunlit", if (scene.subsolarPoint != null) 1f else 0f)
         extra()
+        return brush()
+    }
+
+    private fun GlobeShaderProgram.staged(view: GlobeView, imagery: GlobeImagery, stage: GlobeStage): Brush {
+        view(view, stage.sun)
+        level(view, imagery.day, "uDay")
+        level(view, imagery.lights, "uLights")
+        val soft = imagery.lights.last()
+        texture("uBloom", soft)
+        uniform("uBloomSize", soft.width.toFloat(), soft.height.toFloat())
+        val close = stage.closeUp
+        texture("uFine", close?.lights ?: soft)
+        uniform("uFineWhole", GlobeImagery.FINE_WIDTH.toFloat(), GlobeImagery.FINE_WIDTH / 2f)
+        uniform("uFineBox", close?.left?.toFloat() ?: 0f, close?.top?.toFloat() ?: 0f, close?.lights?.width?.toFloat() ?: 1f, close?.lights?.height?.toFloat() ?: 1f)
+        // From afar several of these small lights would share one pixel and flicker.
+        uniform("uFineShare", if (close == null) 0f else ((1.1 - view.pose.range) / 0.5).coerceIn(0.0, 1.0).toFloat())
+        val light = stage.light
+        uniform("uExposure", light.exposure)
+        uniform("uSunlight", light.sunlight.red, light.sunlight.green, light.sunlight.blue)
+        uniform("uAir", light.air.red, light.air.green, light.air.blue)
         return brush()
     }
 
@@ -217,7 +278,13 @@ internal class GlobeRenderer(
 
     // region Sky
 
+    private fun DrawScope.drawSky(palette: GlobePalette) {
+        drawRect(palette.space)
+        palette.sky?.let { drawRect(Brush.verticalGradient(it)) }
+    }
+
     private fun DrawScope.drawStars(view: GlobeView, palette: GlobePalette) {
+        if (palette.star.alpha == 0f) return
         val eye = view.eye
         STARS.forEachIndexed { tier, stars ->
             val points = stars.mapNotNull { star ->
@@ -269,7 +336,7 @@ internal class GlobeRenderer(
     // endregion
     // region Journey
 
-    private fun DrawScope.drawRoutes(scene: GlobeScene, palette: GlobePalette, detail: GlobeDetail) {
+    private fun DrawScope.drawRoutes(scene: GlobeScene, palette: GlobePalette, detail: GlobeDetail, weight: Float) {
         // Rotation/zoom should reproject, not subdivide a previously prepared route again.
         if (routeKey != scene.routes) {
             routeKey = scene.routes
@@ -281,13 +348,13 @@ internal class GlobeRenderer(
             scratch.reset()
             if (!projector.appendLine(route.points, scratch)) continue
             fun line(color: Color, width: Float, dash: PathEffect? = null) =
-                drawPath(scratch, color, style = Stroke(width.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round, pathEffect = dash))
+                drawPath(scratch, color, style = Stroke((width * weight).dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round, pathEffect = dash))
             fun dash(on: Float, off: Float) = PathEffect.dashPathEffect(floatArrayOf(on.dp.toPx(), off.dp.toPx()))
             when (route.kind) {
                 GlobeRouteKind.ORIGINAL_PLAN -> line(palette.muted.copy(alpha = 0.55f), 1.5f, dash(3f, 6f))
                 GlobeRouteKind.MISSING_TELEMETRY -> line(palette.muted.copy(alpha = 0.70f), 1.8f, dash(0.1f, 6f))
                 GlobeRouteKind.REMAINING -> {
-                    line(palette.space.copy(alpha = 0.35f), 4f)
+                    line(palette.night.copy(alpha = 0.35f), 4f)
                     line(palette.brand.copy(alpha = 0.85f), 1.8f, dash(5f, 6f))
                 }
                 GlobeRouteKind.ESTIMATED -> {
@@ -308,7 +375,7 @@ internal class GlobeRenderer(
             val at = view.project(marker.position) ?: continue
             when (marker.kind) {
                 GlobeMarkerKind.ORIGIN -> {
-                    drawCircle(palette.space.copy(alpha = 0.7f), 6.5.dp.toPx(), at)
+                    drawCircle(palette.night.copy(alpha = 0.7f), 6.5.dp.toPx(), at)
                     drawCircle(palette.ink, 4.6.dp.toPx(), at, style = Stroke(2.dp.toPx()))
                 }
                 GlobeMarkerKind.DESTINATION -> {
@@ -348,7 +415,7 @@ internal class GlobeRenderer(
         fun world(p: GlobeVector, base: GlobeVector, k: Double) = base + (right * p.x + forward * p.y + ground * p.z) * (scale * k)
         val mesh = GlobeAircraftMesh.of(aircraft.shape)
         // A small neutral contact marker, not a fabricated ground-projected aircraft shadow.
-        drawCircle(palette.space.copy(alpha = 0.24f), sizePx * 0.13f, at)
+        drawCircle(palette.night.copy(alpha = 0.24f), sizePx * 0.13f, at)
 
         val sun = scene.subsolarPoint
         val sunHeight = sun?.let { it dot ground } ?: 0.0
@@ -400,7 +467,7 @@ internal class GlobeRenderer(
     // endregion
     // region Typography
 
-    private fun DrawScope.drawLabels(view: GlobeView, scene: GlobeScene, aircraftPx: Float, palette: GlobePalette, text: TextMeasurer, free: Rect?, pictured: Boolean) {
+    private fun DrawScope.drawLabels(view: GlobeView, scene: GlobeScene, aircraftPx: Float, palette: GlobePalette, text: TextMeasurer, free: Rect?, pictured: Boolean, flags: FontFamily?) {
         val taken = mutableListOf<Rect>()
         scene.aircraft?.takeIf { view.isVisible(it.position) }?.let { a ->
             view.project(a.position)?.let { taken += Rect(it, aircraftPx * 0.55f) }
@@ -415,7 +482,10 @@ internal class GlobeRenderer(
             val at = view.project(marker.position) ?: continue
             if (at.x !in 0f..size.width || at.y !in 0f..size.height) continue
             val measured = text.measure(label, style)
-            val box = Size(measured.size.width + pads.x * 2, measured.size.height + pads.y * 2)
+            val flag = marker.flag?.takeIf { flags != null }
+            val flagSize = if (flag == null) Size.Zero else Size(19.dp.toPx(), 13.dp.toPx())
+            val space = if (flag == null) 0f else 5.dp.toPx()
+            val box = Size(measured.size.width + flagSize.width + space + pads.x * 2, measured.size.height + pads.y * 2)
             val options = listOf(
                 Offset(at.x - box.width / 2, at.y + gap), Offset(at.x - box.width / 2, at.y - gap - box.height),
                 Offset(at.x + gap, at.y - box.height / 2), Offset(at.x - gap - box.width, at.y - box.height / 2),
@@ -428,7 +498,8 @@ internal class GlobeRenderer(
             if (free != null && (best.left < free.left || best.top < free.top || best.right > free.right || best.bottom > free.bottom)) continue
             if (taken.any { it.overlaps(best) } && marker.kind == GlobeMarkerKind.ABANDONED) continue
             drawRoundRect(palette.space.copy(alpha = 0.82f), best.topLeft, best.size, CornerRadius(8.dp.toPx()))
-            drawText(measured, topLeft = best.topLeft + pads)
+            if (flag != null && flags != null) drawGlobeFlag(flag, Rect(Offset(best.left + pads.x, best.center.y - flagSize.height / 2), flagSize), text, flags)
+            drawText(measured, topLeft = best.topLeft + pads + Offset(flagSize.width + space, 0f))
             taken += best.inflate(4.dp.toPx())
         }
         // Country names help once the picture is regional; from afar they would only cover it.
@@ -442,7 +513,7 @@ internal class GlobeRenderer(
                 taken += Rect(0f, free.bottom, size.width, size.height)
             }
             val hidden = Offset(-10_000f, -10_000f)
-            val halo = if (pictured) Shadow(palette.space, blurRadius = 5.dp.toPx()) else null
+            val halo = if (pictured) Shadow(palette.night, blurRadius = 5.dp.toPx()) else null
             drawCountryLabels(labelRegions, scene.territoryNames, text, dark = true, excluded = taken, halo = halo) { point: GeoPoint ->
                 val p = GlobeVector.of(point.lat, point.lon)
                 if ((p dot view.eyeDirection) < cos(view.horizonAngle * 0.82)) hidden else view.project(p) ?: hidden
@@ -458,6 +529,8 @@ internal class GlobeRenderer(
         /** Sun altitudes in degrees. Fewer steps leave visible stripes; each one is another full-screen fill on an old phone. */
         val TWILIGHT_STEPS = List(16) { 1.0 - it * 19.0 / 15 }
         const val GLOW_TOLERANCE_PX = 2.0
+        /** Width and strength of the shallow water along a drawn coast. */
+        val SHELF = listOf(16f to 0.10f, 9f to 0.16f, 4f to 0.26f)
         val SHALLOWS = listOf(9f to 0.16f, 4.5f to 0.30f)
         val GLOW = listOf(15f to 0.05f, 11.5f to 0.07f, 8.5f to 0.10f, 6f to 0.15f, 4f to 0.25f)
         val ROUTE_ORDER = listOf(

@@ -16,6 +16,8 @@ internal class MailboxSync(
     private val clock: Clock,
     private val quota: MailboxQuota,
     private val intervalPageLimit: Int = 1000,
+    /** Null in the initial release. Attachments also need the port capability and the owner's opt-in. */
+    private val documents: BookingDocuments? = null,
     private val historyApproved: Boolean = false,
     private val jitter: (Long) -> Long = { Random.nextLong(it) }
 ) {
@@ -38,6 +40,23 @@ internal class MailboxSync(
 
     fun pause(owner: MailboxOwner) = stop(owner, erase = false)
     fun disconnect(owner: MailboxOwner) = stop(owner, erase = true)
+
+    /** Separate from the mailbox grant. Applies to messages checked from now on, with no wider scan. */
+    fun allowAttachments(owner: MailboxOwner) = documents != null && store.locked(owner) {
+        if (state.result == SyncResult.RECONNECT_REQUIRED || state.attachments == BookingDocuments.CONSENT) return@locked false
+        state = state.copy(attachments = BookingDocuments.CONSENT)
+        true
+    } == true
+
+    /** Ends in-flight work and erases unreviewed attachment results. Ordinary sync stays on. */
+    fun withdrawAttachments(owner: MailboxOwner) {
+        store.locked(owner) {
+            if (state.attachments == null) return@locked null
+            state = state.copy(attachments = null, generation = state.generation + 1, lease = null)
+            eraseDocuments()
+        } ?: return
+        running[owner.connection]?.let { runCatching { it.port.cancelOutstanding() } }
+    }
 
     private fun stop(owner: MailboxOwner, erase: Boolean) {
         store.locked(owner) {
@@ -166,6 +185,8 @@ internal class MailboxSync(
         private var pages = 5
         private var bodies = 50
         private var requests = 500
+        private var attachments = 10
+        private var progress = false
         private var spent = false
         private val deadline = permit.deadline
         private val owner = permit.owner
@@ -186,6 +207,8 @@ internal class MailboxSync(
             }
             spent = true
             guarded {
+                if (method == MailMethod.ATTACHMENT &&
+                    (permit.lane != MailLane.DAILY || state.attachments != BookingDocuments.CONSENT)) throw LostLease()
                 // A changing token or a cycle longer than the recent page history must also terminate.
                 // Historical slices have their own page and pass limits.
                 if (permit.lane == MailLane.DAILY && (method == MailMethod.SEARCH || method == MailMethod.HISTORY)) {
@@ -329,6 +352,42 @@ internal class MailboxSync(
             return commit(scan, records, next, shared, advance = true)
         }
 
+        private fun gone(id: String) = MailRecord(id, MailExtraction(MailOutcome.GONE))
+
+        /**
+         * The owner or lease can disappear during a fetch. Discard a late stream without
+         * parsing it and never hold the row lock while reading.
+         */
+        private fun <T : Any> current(stream: java.io.InputStream, check: MailboxTransaction.() -> T): T = try {
+            guarded(check)
+        } catch (failure: Exception) {
+            stream.use { throw failure }
+        }
+
+        private fun attached(id: String, meta: MailMetadata, documents: BookingDocuments, port: AttachmentPort): MailRecord {
+            val parts = request(MailMethod.ATTACHMENT) { port.parts(id, meta.revision, deadline) } ?: return gone(id)
+            val selection = documents.select(parts)
+            if (selection.files.size > attachments) throw Budget()
+            val reads = selection.files.map { file ->
+                if (clock.instant().epochSecond + BookingDocuments.FILE_SECONDS > deadline) {
+                    // Stop while finished messages can still be committed. If this run got nothing else done,
+                    // the next one would end here too, so the remaining files count as unread instead.
+                    if (progress) throw Budget()
+                    return@map DocumentRead(MailOutcome.DOCUMENT_TIMEOUT)
+                }
+                attachments--
+                val stream = request(MailMethod.ATTACHMENT) {
+                    port.open(id, meta.revision, file.part, file.type.limit, deadline)
+                } ?: return gone(id)
+                current(stream) {
+                    if (state.attachments != BookingDocuments.CONSENT) throw LostLease()
+                    Unit
+                }
+                documents.read(file.type, stream, meta)
+            }
+            return documents.combine(id, selection, reads)
+        }
+
         private fun fetch(
             ids: Set<String>, window: ReceiptWindow, records: MutableList<MailRecord>, before: (String) -> Unit = {}
         ) {
@@ -338,18 +397,25 @@ internal class MailboxSync(
                 if (!template.eligible(meta, window)) continue
                 if (bodies == 0) throw Budget()
                 bodies--
-                val body = request(MailMethod.BODY) { port.inline(id, meta.revision, deadline) }
-                val result = if (body == null) MailExtraction(MailOutcome.GONE) else {
-                    // The owner or lease can disappear during the fetch. Discard a late
-                    // stream without parsing it and never hold the row lock while reading.
-                    try {
-                        guarded { Unit }
-                    } catch (failure: Exception) {
-                        body.decoded.use { throw failure }
-                    }
-                    template.extract(meta, body)
+                // Consent is sampled before requesting the body. An opt-in during that
+                // request cannot reopen the message already being checked.
+                val attachmentApproved = guarded {
+                    permit.lane == MailLane.DAILY && state.attachments == BookingDocuments.CONSENT
                 }
-                records.add(MailRecord(id, result))
+                val body = request(MailMethod.BODY) { port.inline(id, meta.revision, deadline) }
+                records.add(when {
+                    body == null -> gone(id)
+                    else -> {
+                        val allowed = current(body.decoded) {
+                            attachmentApproved && state.attachments == BookingDocuments.CONSENT
+                        }
+                        if (allowed && documents != null && port is AttachmentPort && documents.eligible(meta, body)) {
+                            body.decoded.close()
+                            attached(id, meta, documents, port)
+                        } else MailRecord(id, template.extract(meta, body))
+                    }
+                })
+                progress = true
             }
         }
 
@@ -370,6 +436,7 @@ internal class MailboxSync(
                     nextRun = now + DAY + jitter(3600)
                 )
             }
+            progress = true
             return next
         }
 
@@ -455,6 +522,7 @@ internal class MailboxSync(
             val position = scan.next(now).let { if (moved || records.isNotEmpty()) it.advanced(now) else it }
             val updated = if (position.result in searching) position.copy(result = SyncResult.PARTIAL) else position
             state = state.copy(history = updated)
+            progress = true
             updated
         }
 
@@ -527,7 +595,16 @@ internal class MailboxSync(
             maxOf(failure.floor(now), (30L shl retries) + jitter(30))
 
         private fun validate(page: MailPage<*>, current: String?) {
-            if (page.items.size > 100 || page.next?.let { it.isBlank() || it.length > 4096 || it == current } == true) {
+            if (page.items.size > 100 || page.next?.let { it.isBlank() || it.length > 4096 || it == current } == true ||
+                page.items.any { item ->
+                    // Keep the derived attachment-leg ID namespace unreachable by provider IDs.
+                    when (item) {
+                        is String -> '\u0000' in item
+                        is MailChange -> '\u0000' in item.id
+                        else -> false
+                    }
+                }
+            ) {
                 throw MailFailure.InvalidPage()
             }
         }

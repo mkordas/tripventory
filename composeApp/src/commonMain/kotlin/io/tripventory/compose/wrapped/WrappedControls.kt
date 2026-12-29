@@ -6,15 +6,15 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.PlayArrow
-import androidx.compose.material3.FilterChip
-import androidx.compose.material3.FilterChipDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -33,7 +33,7 @@ import androidx.compose.ui.unit.dp
 @Composable
 internal fun WrappedFilterGroup(label: String, badge: String? = null, active: Boolean = true, content: @Composable () -> Unit) {
     val primary = MaterialTheme.colorScheme.primary
-    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
             Text(label, style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurfaceVariant)
             badge?.let {
@@ -45,41 +45,38 @@ internal fun WrappedFilterGroup(label: String, badge: String? = null, active: Bo
                 }
             }
         }
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) { content() }
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(2.dp), itemVerticalAlignment = Alignment.CenterVertically) { content() }
     }
 }
 
-/** The card the groups sit in: same surface, border and corner as the Overview section switches. */
+/** The card the groups sit in. Depth comes from the surface, not from a border. */
 @Composable
 internal fun WrappedFilterCard(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     Surface(
-        shape = RoundedCornerShape(18.dp), color = MaterialTheme.colorScheme.surfaceContainerLow,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant), modifier = modifier.fillMaxWidth()
+        shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = modifier.fillMaxWidth()
     ) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 12.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) { content() }
+        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 14.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) { content() }
     }
 }
 
-/** A pill chip with a leading icon and a check mark when selected: the Overview section chip. */
+/** A slim capsule with a comfortable target around it. The check mark takes the place of the icon, so a choice never moves its neighbours. */
 @Composable
-internal fun WrappedChip(label: String, icon: ImageVector, selected: Boolean, tag: String, enabled: Boolean = true, onClick: () -> Unit) {
-    val primary = MaterialTheme.colorScheme.primary
-    FilterChip(
+internal fun WrappedChip(label: String, icon: ImageVector?, selected: Boolean, tag: String, enabled: Boolean = true, onClick: () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    val tint = if (selected) colors.primary else colors.onSurfaceVariant
+    Surface(
         selected = selected, onClick = onClick, enabled = enabled, shape = RoundedCornerShape(50),
-        leadingIcon = { Icon(icon, contentDescription = null, modifier = Modifier.size(16.dp)) },
-        trailingIcon = if (selected) { { Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(15.dp)) } } else null,
-        label = { Text(label, style = MaterialTheme.typography.labelMedium, fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium) },
-        colors = FilterChipDefaults.filterChipColors(
-            containerColor = MaterialTheme.colorScheme.surface, labelColor = MaterialTheme.colorScheme.onSurfaceVariant,
-            iconColor = MaterialTheme.colorScheme.onSurfaceVariant, selectedContainerColor = primary.copy(alpha = 0.14f), selectedLabelColor = primary,
-            selectedLeadingIconColor = primary, selectedTrailingIconColor = primary
-        ),
-        border = FilterChipDefaults.filterChipBorder(
-            enabled = enabled, selected = selected, borderColor = MaterialTheme.colorScheme.outlineVariant,
-            selectedBorderColor = primary.copy(alpha = 0.45f), borderWidth = 1.dp, selectedBorderWidth = 1.dp
-        ),
-        modifier = Modifier.testTag(tag)
-    )
+        color = if (selected) colors.primary.copy(alpha = 0.16f) else colors.surfaceContainerHigh,
+        contentColor = if (enabled) tint else tint.copy(alpha = 0.5f),
+        border = BorderStroke(1.dp, if (selected) colors.primary.copy(alpha = 0.5f) else Color.Transparent),
+        modifier = Modifier.testTag(tag),
+    ) {
+        Row(Modifier.heightIn(min = 36.dp).padding(horizontal = 14.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(7.dp),
+            verticalAlignment = Alignment.CenterVertically) {
+            (if (selected) Icons.Filled.Check else icon)?.let { Icon(it, contentDescription = null, modifier = Modifier.size(15.dp)) }
+            Text(label, style = MaterialTheme.typography.labelLarge, fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium)
+        }
+    }
 }
 
 @Composable

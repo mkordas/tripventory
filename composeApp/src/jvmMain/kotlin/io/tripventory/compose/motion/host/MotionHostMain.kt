@@ -3,12 +3,14 @@ package io.tripventory.compose.motion.host
 import java.io.File
 import kotlin.system.exitProcess
 
-private const val USAGE = "Usage: runMotionHost --handoff <file> --script <file> --out <dir> --authorize [--fake-encoder]"
+private const val USAGE = "Usage: runMotionHost --handoff <file> --script <file> --out <dir> --authorize [--fake-encoder]\n" +
+    "   or: runMotionHost --film <file> --ffmpeg <program> --out <dir> --authorize"
 
 /** Local Motion export host entry point. No secrets in argv: only file paths and flags. */
 fun main(args: Array<String>) {
     val flags = args.toList()
     fun value(name: String) = flags.indexOf(name).takeIf { it >= 0 }?.let { flags.getOrNull(it + 1)?.takeUnless { v -> v.startsWith("--") } }
+    value("--film")?.let { film -> exitProcess(exportFilm(film, value("--ffmpeg"), value("--out"), "--authorize" in flags)) }
     val handoffFile = value("--handoff")
     val scriptFile = value("--script")
     val outDir = value("--out")
@@ -21,5 +23,30 @@ fun main(args: Array<String>) {
     when (val r = MotionHostEngine(FakeMotionEncoder()).export(handoff, read(scriptFile), File(outDir), "--authorize" in flags)) {
         is MotionHostResult.Saved -> println("Saved ${r.file} (${r.frames} frames, manifest ${r.manifestHash.take(12)})")
         is MotionHostResult.Refused -> { System.err.println("Refused: ${r.reason} ${r.detail}".trim()); exitProcess(1) }
+    }
+}
+
+/** Travel film: a film file from the Studio, the person's own FFmpeg, and an explicit go-ahead. */
+private fun exportFilm(film: String, ffmpeg: String?, out: String?, authorized: Boolean): Int {
+    if (ffmpeg == null || out == null) { System.err.println(USAGE); return 2 }
+    val program = File(ffmpeg)
+    if (!program.isFile || !program.canExecute()) { System.err.println("No FFmpeg program at the given path"); return 3 }
+    val text = try { File(film).readText() } catch (e: java.io.IOException) { System.err.println("Cannot read input file"); return 2 }
+    // Ctrl+C stops the export between two frames and waits until the unfinished file is gone.
+    val stop = java.util.concurrent.atomic.AtomicBoolean(false)
+    val finished = java.util.concurrent.CountDownLatch(1)
+    val hook = Thread { stop.set(true); finished.await(20, java.util.concurrent.TimeUnit.SECONDS) }
+    Runtime.getRuntime().addShutdownHook(hook)
+    val result = try {
+        TravelFilmHost(FfmpegMotionEncoder(program)).export(text, File(out), authorized, stop::get) { done, total ->
+            if (done == total || done % 60 == 0) println("Frame $done of $total (${done * 100L / total}%)")
+        }
+    } finally {
+        finished.countDown()
+    }
+    runCatching { Runtime.getRuntime().removeShutdownHook(hook) }
+    return when (result) {
+        is MotionHostResult.Saved -> { println("Saved ${result.file} (${result.frames} frames, manifest ${result.manifestHash.take(12)})"); 0 }
+        is MotionHostResult.Refused -> { System.err.println("Refused: ${result.reason} ${result.detail}".trim()); 1 }
     }
 }

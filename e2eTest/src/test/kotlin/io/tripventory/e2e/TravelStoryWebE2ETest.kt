@@ -520,21 +520,25 @@ class TravelStoryWebE2ETest : WebE2ESupport() {
             assertClearAboveBottomEdge(pause, "Recording Pause button")
             assertClearAboveBottomEdge(page.locator("#story-record-finish"), "Recording Finish button")
             assertClearAboveBottomEdge(page.locator("#story-record-discard"), "Recording Discard button")
+            val stop = page.locator("#story-record-stop")
+            assertClearAboveBottomEdge(stop, "Recording Stop button")
+            assertThat(page.locator("#story-record-sync-status, #story-record-transcript")).hasCount(0)
             captureEvidence("travel-story-recording-phone")
             pause.clickFocusedStoryControl()
             assertThat(page.locator("#story-record-resume")).isVisible()
             page.waitForCondition { page.evaluate("() => window.__tvSyntheticRecorder?.state") == "paused" }
             page.locator("#story-record-resume").clickFocusedStoryControl()
             page.waitForCondition { page.evaluate("() => window.__tvSyntheticRecorder?.state") == "recording" }
-            lateinit var upload: com.microsoft.playwright.Response
+            val upload = page.waitForResponse(
+                { it.request().method() == "POST" && it.url().substringBefore('?').endsWith("/chunks") },
+                { stop.clickFocusedStoryControl() },
+            )
+            assertThat(page.locator("#story-record-transcript")).containsText("Siena")
+            assertThat(page.locator("#story-record-status-pill")).containsText("Recording stopped")
+            assertThat(page.locator("#story-record-pause, #story-record-resume, #story-record-stop")).hasCount(0)
             val finalized = page.waitForResponse(
                 { it.request().method() == "POST" && it.url().substringBefore('?').endsWith("/finalize") },
-                {
-                    upload = page.waitForResponse(
-                        { it.request().method() == "POST" && it.url().substringBefore('?').endsWith("/chunks") },
-                        { page.locator("#story-record-finish").clickFocusedStoryControl() },
-                    )
-                },
+                { page.locator("#story-record-finish").clickFocusedStoryControl() },
             )
             check(upload.ok()) { "Synthetic audio upload HTTP ${upload.status()}" }
             val request = com.google.gson.JsonParser.parseString(upload.request().postData()).asJsonObject

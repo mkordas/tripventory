@@ -46,6 +46,7 @@ import io.tripventory.compose.globe.GlobeRoute
 import io.tripventory.compose.globe.GlobeRouteFilm
 import io.tripventory.compose.globe.GlobeRouteKind
 import io.tripventory.compose.globe.GlobeScene
+import io.tripventory.compose.globe.GlobeFlag
 import io.tripventory.compose.globe.GlobeStyle
 import io.tripventory.compose.globe.GlobeVector
 import io.tripventory.compose.map.TerritoryNames
@@ -99,7 +100,8 @@ internal fun journeyFlownKind(source: PositionSource, isSynthetic: Boolean): Glo
     else -> GlobeRouteKind.ESTIMATED
 }
 
-internal fun journeyGlobeScene(input: JourneyGlobeInput, territoryNames: Map<String, String> = emptyMap()): GlobeScene {
+/** @param flagOf flag of an airport by its code; null draws none. */
+internal fun journeyGlobeScene(input: JourneyGlobeInput, territoryNames: Map<String, String> = emptyMap(), flagOf: (String) -> GlobeFlag? = { null }): GlobeScene {
     val journey = input.journey
     val origin = journey.origin.vector()
     val planned = journey.destination.vector()
@@ -121,9 +123,9 @@ internal fun journeyGlobeScene(input: JourneyGlobeInput, territoryNames: Map<Str
         }
     }
     val markers = buildList {
-        origin?.let { add(GlobeMarker(it, GlobeMarkerKind.ORIGIN, journey.origin?.iataCode)) }
-        destination?.let { add(GlobeMarker(it, GlobeMarkerKind.DESTINATION, effectiveDestination(journey)?.iataCode)) }
-        if (diverted) add(GlobeMarker(planned, GlobeMarkerKind.ABANDONED, journey.destination?.iataCode))
+        origin?.let { add(GlobeMarker(it, GlobeMarkerKind.ORIGIN, journey.origin?.iataCode, journey.origin?.iataCode?.let(flagOf))) }
+        destination?.let { add(GlobeMarker(it, GlobeMarkerKind.DESTINATION, effectiveDestination(journey)?.iataCode, effectiveDestination(journey)?.iataCode?.let(flagOf))) }
+        if (diverted) add(GlobeMarker(planned, GlobeMarkerKind.ABANDONED, journey.destination?.iataCode, journey.destination?.iataCode?.let(flagOf)))
     }
     val aircraft = input.aircraftPosition?.let { at ->
         val position = GlobeVector.of(at)
@@ -163,6 +165,7 @@ internal fun FlightJourneyGlobe(
     strings: UiStrings,
     modifier: Modifier = Modifier,
     insets: PaddingValues = OVERLAY_INSETS,
+    flags: Map<String, GlobeFlag> = emptyMap(),
     telemetry: @Composable () -> Unit = {},
 ) {
     var names by remember(strings.language) { mutableStateOf(emptyMap<String, String>()) }
@@ -170,7 +173,7 @@ internal fun FlightJourneyGlobe(
         TerritoryNames.ensureLoaded(strings.language)
         names = TerritoryNames.allFor(strings.language)
     }
-    val scene = remember(input, names) { journeyGlobeScene(input, names) }
+    val scene = remember(input, names, flags) { journeyGlobeScene(input, names, flags::get) }
     val routeFocus = remember(input.journey.origin, input.journey.destination, input.journey.actualDestination, route, track) {
         journeyGlobeFocus(input.journey, route, track)
     }
