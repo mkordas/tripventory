@@ -1091,6 +1091,9 @@ class OverviewWebE2ETest : WebE2ESupport() {
         val flights = page.locator("#overview-stats-flights")
         assertThat(flights).hasAttribute("aria-label", "Flights flown, All time: 2")
 
+        val headline = page.locator("#overview-headline")
+        assertThat(headline).containsText("Countries: 2")
+        assertThat(headline).not().containsText("·")
         page.locator("#overview-period-more").clickComposeInMainList()
         page.locator("#overview-period-sheet").waitFor()
         page.locator("#overview-stats-year-2024").waitFor()
@@ -1103,6 +1106,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         val comparison = page.locator("#overview-period-comparison")
         assertThat(comparison).containsText("2024 · Compared with 2023")
         assertThat(comparison).containsText("Flights 0")
+        assertThat(comparison).containsText("New airports -1")
         val bottom = checkNotNull(page.locator("#main-bottom-navigation").boundingBox()).y
         val summary = page.locator("#overview-period-summary")
         summary.scrollComposeInMainList(verticalInset = 12.0, browserBottomInset = 844.0 - bottom + 12.0,

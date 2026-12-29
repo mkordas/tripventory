@@ -41,10 +41,11 @@ import io.tripventory.shared.api.TravelAnalyticsYearDto
 private fun TravelAnalyticsDto.kind(name: String) = kinds.firstOrNull { it.kind == name }
 
 /** D8: a returning traveller sees their recorded state first. Always the lifetime figures, and it says so. */
-internal fun overviewHeadline(strings: UiStrings, lifetime: TravelAnalyticsDto?): String? {
+internal fun overviewHeadline(strings: UiStrings, lifetime: TravelAnalyticsDto?, compact: Boolean): String? {
     val countries = lifetime?.kind("COUNTRY")?.inPeriod ?: return null
-    return strings.text(UiTextWorld.OVERVIEW_HEADLINE, strings.integer(countries.toLong()),
+    val headline = strings.text(UiTextWorld.OVERVIEW_HEADLINE, strings.integer(countries.toLong()),
         strings.integer(lifetime.continents.inPeriod.toLong())).replace(": ", ":\u00a0")
+    return if (compact) headline.replace(" · ", "\n") else headline
 }
 
 /** Countries in the period, with how many of them are new in the records. Unknown is never shown as zero. */
@@ -175,8 +176,12 @@ private fun OverviewPeriodComparison(figures: TravelAnalyticsDto, period: Overvi
                     else -> strings.text(UiTextWorld.OVERVIEW_PERIOD_VS, comparison.to.from.take(4))
                 }
                 add(if (period is OverviewPeriod.Year && !partialYear) "${period.year} · $earlier" else earlier)
-                add(strings.text(UiTextWorld.OVERVIEW_PERIOD_DELTAS, signed(comparison.countries), signed(comparison.newCountries),
-                    signed(comparison.flights), signed(comparison.newAirports)))
+                val changes = strings.text(UiTextWorld.OVERVIEW_PERIOD_DELTAS, signed(comparison.countries), signed(comparison.newCountries),
+                    signed(comparison.flights), signed(comparison.newAirports))
+                // Pair related metrics and keep the signed number with its label even at large text sizes.
+                changes.split(" · ").chunked(2).forEach { pair ->
+                    add(pair.joinToString(" · ") { it.substringBeforeLast(' ') + "\u00a0" + it.substringAfterLast(' ') })
+                }
                 comparison.earlierRecordsStart?.let { add(strings.text(UiTextWorld.OVERVIEW_PERIOD_RECORDS_START, strings.date(it))) }
             }
             comparison.earlierFullYear?.let {

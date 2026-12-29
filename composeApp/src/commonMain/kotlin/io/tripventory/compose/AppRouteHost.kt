@@ -440,7 +440,7 @@ internal fun AppRouteHost(
                         }
           if (selectedDestination == AppDestination.OVERVIEW && route !is AppRoute.TravelStory && !isFirstRunOverview) {
                             io.tripventory.compose.wrapped.OverviewTitle(
-                                headline = if (dashboardState.summary?.isGenuinelyEmpty == false) overviewHeadline(strings, overviewLifetime).orEmpty() else null,
+                                headline = if (dashboardState.summary?.isGenuinelyEmpty == false) overviewHeadline(strings, overviewLifetime, compact = !expandedLayout).orEmpty() else null,
                                 edit = { OverviewSectionMenu(overviewPrefs, toggleOverviewSection) },
                             ) {
                                 if (route != AppRoute.Trash) {
