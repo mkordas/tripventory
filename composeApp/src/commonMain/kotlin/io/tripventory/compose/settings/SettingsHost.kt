@@ -40,6 +40,7 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -144,6 +145,15 @@ internal fun SettingsHost(
     onToggleFunnelConsent: (Boolean) -> Unit = {},
     onShareSnapshotCreated: () -> Unit = {},
 ) {
+    if (io.tripventory.compose.LocalDemoPrivateActionsBlocked.current) {
+        Column(Modifier.fillMaxWidth().padding(16.dp).testTag("demo-settings-limited"),
+            verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(strings.text(UiText.DEMO_MODE), style = MaterialTheme.typography.titleLarge)
+            LanguageSettingsList(selectedCode, strings, onLanguageSelected)
+            TextButton(onClick = onBack) { Text(strings.text(UiTextTrash.BACK)) }
+        }
+        return
+    }
     val readCache = rememberOfflineReadCache(accountNamespace)
     var countryUniverseCount by remember(accountNamespace) {
         val cached = readCache.load(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer())
