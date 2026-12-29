@@ -14,4 +14,14 @@ package io.tripventory.compose
 }""")
 internal external fun browserPreviewOrigin(): String
 
-actual fun platformApiBaseUrl(): String = browserPreviewOrigin().ifEmpty { "http://127.0.0.1:8081" }
+@OptIn(ExperimentalWasmJsInterop::class)
+@JsFun("""() => {
+    if (typeof location === 'undefined' || location.protocol !== 'https:') return '';
+    const configured = document.querySelector('meta[name="tripventory-api-mode"]')?.content === 'same-origin';
+    return configured || location.origin === 'https://tripventory.app' ? location.origin : '';
+}""")
+private external fun productionApiOrigin(): String
+
+actual fun platformApiBaseUrl(): String = browserPreviewOrigin().ifEmpty {
+    productionApiOrigin().ifEmpty { "http://127.0.0.1:8081" }
+}

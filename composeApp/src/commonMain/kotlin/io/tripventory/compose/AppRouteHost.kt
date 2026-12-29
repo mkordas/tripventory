@@ -8,7 +8,6 @@ import io.tripventory.compose.common.UserFacingError
 import io.tripventory.compose.explore.lens.rememberTripSourcesValue
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.material3.NavigationBarItem
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -50,9 +49,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.foundation.layout.width
 import io.tripventory.shared.api.PlaceDto
 import io.tripventory.shared.common.bestEffort
 import io.tripventory.shared.offline.OfflineOutbox
@@ -113,6 +109,7 @@ internal fun AppRouteHost(
     briefingAccessAllowed: Boolean,
     briefingMutations: Set<String>,
     googleAuthProvider: GoogleAuthProvider?,
+    endBrowserSession: suspend () -> Unit,
     locationRecorder: DeviceLocationRecorder?,
     logbookMemory: LogbookMemoryNavigation,
     mainListState: LazyListState,
@@ -241,7 +238,7 @@ internal fun AppRouteHost(
             io.tripventory.compose.autovisit.AutoVisitArrivalEffect(placeCatalogue, activeLanguageTag)
             BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
                 val expandedLayout = maxWidth >= 840.dp
-                val railWidth = if (expandedLayout) 96.dp else 0.dp
+                val railWidth = appNavigationRailWidth(expandedLayout, strings)
                 val isLogbook = route == AppRoute.Logbook
                 val inFlightJourney = route is AppRoute.FlightJourney
                 val isStoryTaskRoute = route is AppRoute.TravelStory || route is AppRoute.JourneyDetail
@@ -282,7 +279,9 @@ internal fun AppRouteHost(
                 val safeInsets = WindowInsets.safeDrawing.asPaddingValues()
                 Row(modifier = Modifier.fillMaxSize()) {
                     if (expandedLayout) {
-                        AppNavigationRail(railWidth, selectedDestination, isSettings, strings, navigateTo, navigate)
+                        AppPrimaryRail(railWidth, strings, selectedDestination, isSettings, navigateTo) {
+                            if (!isSettings) navigate(AppRoute.Settings())
+                        }
                     }
                     Column(modifier = Modifier.weight(1f).fillMaxSize()) {
                         OfflineModeNotice()
@@ -316,11 +315,7 @@ internal fun AppRouteHost(
                     onSignOut = if (googleAuthProvider != null && googleAccount != null) {
                         {
                             funnelTelemetry.withAccountBoundary {
-                                try {
-                                    runCatching { motionExportController?.eraseAccount(accountNamespace) }
-                                } finally {
-                                    try { googleAuthProvider.signOut() } finally { googleAccount = null }
-                                }
+                                endBrowserSession()
                             }
                         }
                     } else null,
@@ -517,8 +512,17 @@ internal fun AppRouteHost(
                                 }
                             }
                             if (googleAuthProvider != null && googleAccount != null) {
-                                OverviewAccountRow(googleAccount, googleAuthProvider, funnelTelemetry, scope,
-                                    { motionExportController?.eraseAccount(accountNamespace) }) { googleAccount = null }
+                                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                    Text(googleAccount?.email ?: googleAccount?.displayName ?: strings.text(if (googleAccount?.isDemo == true) UiText.DEMO_MODE else UiText.AUTH_GOOGLE_ACCOUNT), style = MaterialTheme.typography.bodySmall)
+                                    TextButton(onClick = {
+                                        val boundary = funnelTelemetry.beginAccountBoundary()
+                                        scope.launch {
+                                            funnelTelemetry.withAccountBoundary(boundary) {
+                                                endBrowserSession()
+                                            }
+                                        }
+                                    }) { Text(strings.text(UiText.AUTH_SIGN_OUT)) }
+                                }
                             }
                         }
                     }
@@ -965,21 +969,7 @@ internal fun AppRouteHost(
                             )
                         }
                         if (chrome.showBottomNavigation) {
-                            io.tripventory.compose.explore.InkInNavigationBar(containerColor = MaterialTheme.colorScheme.surface) {
-                                AppDestination.entries.forEach { destination ->
-                                    NavigationBarItem(
-                                        selected = selectedDestination == destination,
-                                        onClick = { navigateTo(destination) },
-                                        icon = { AppDestinationIcon(destination) },
-                                        label = {
-                                            val labelKey = if (destination == AppDestination.ACHIEVEMENTS) UiText.NAV_ACHIEVEMENTS_COMPACT else destination.labelKey
-                                            Text(strings.text(labelKey), style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                                        },
-                                        alwaysShowLabel = true,
-                                        modifier = Modifier.testTag("navigation-${destination.name.lowercase()}")
-                                    )
-                                }
-                            }
+                            AppPrimaryBottomNavigation(bodyWidth, strings, selectedDestination, navigateTo)
                         }
                     }
                 }
