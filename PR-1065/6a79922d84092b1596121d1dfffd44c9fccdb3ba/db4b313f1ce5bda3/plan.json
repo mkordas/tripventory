@@ -1,7 +1,7 @@
 {
   "pr": 1065,
-  "head": "ff0d093070b09efa147dd8761024439dbbcf7e23",
-  "revision": "ff0d093070b09efa147dd8761024439dbbcf7e23",
+  "head": "6a79922d84092b1596121d1dfffd44c9fccdb3ba",
+  "revision": "6a79922d84092b1596121d1dfffd44c9fccdb3ba",
   "spec": "flights, personal-records, overview",
   "views": [
     "flight-list-wide",
@@ -13,6 +13,7 @@
     "dark-only-overview-wide",
     "dark-only-overview-phone",
     "overview-empty-phone",
+    "overview-first-atlas-phone",
     "overview-collected-emblem-wide-dark"
   ],
   "unmapped": [],
@@ -22,11 +23,12 @@
     "dark-only-overview-wide": "desktop",
     "dark-only-overview-phone": "mobile",
     "overview-empty-phone": "mobile",
+    "overview-first-atlas-phone": "mobile",
     "overview-collected-emblem-wide-dark": "desktop",
     "personal-records-elevation-wide": "desktop",
     "personal-records-elevation-phone": "mobile",
     "personal-records-history-wide": "desktop",
     "personal-records-history-phone": "mobile"
   },
-  "key": "c31f4beee07acd24"
+  "key": "db4b313f1ce5bda3"
 }
