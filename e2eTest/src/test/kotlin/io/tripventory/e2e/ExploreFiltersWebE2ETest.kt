@@ -110,9 +110,20 @@ class ExploreFiltersWebE2ETest : WebE2ESupport() {
                 System.nanoTime() - stableScrolledSince >= 350_000_000L
             }
         }
-        val response = page.waitForResponse({ it.url().endsWith("/api/v1/collections/last-members") }) {
-            page.navigate("$webBaseUrl/#/explore/collections")
+        // Make the real One Away shelf arrive after the initial collection layout.
+        // Its insertion used to move the deep-link heading below the bottom bar.
+        var shelf: com.microsoft.playwright.Route? = null
+        page.route("**/api/v1/collections/last-members") { route ->
+            if (route.request().method() == "GET" && shelf == null) shelf = route else route.resume()
         }
+        page.navigate("$webBaseUrl/#/explore/collections")
+        page.waitForCondition { shelf != null }
+        page.locator("#explore-section-collections").waitFor(com.microsoft.playwright.Locator.WaitForOptions()
+            .setState(com.microsoft.playwright.options.WaitForSelectorState.ATTACHED))
+        page.locator("#explore-world-collections-title").waitFor()
+        assertThat(page.locator("#explore-last-members-show-map")).hasCount(0)
+        val heldShelf = requireNotNull(shelf)
+        val response = page.waitForResponse({ it.request() === heldShelf.request() }) { heldShelf.resume() }
         assertTrue(response.ok(), "Last-member shelf request failed: HTTP ${response.status()}")
         val rows = JsonParser.parseString(response.text()).asJsonArray
         val showOnMap = page.locator("#explore-last-members-show-map")
@@ -159,6 +170,88 @@ class ExploreFiltersWebE2ETest : WebE2ESupport() {
         val summary = page.locator("#explore-compact-filter-summary")
         assertThat(summary).containsText("World Icons")
         assertThat(summary).containsText("Not been")
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `country deep link waits for late editable collection members`() = withFailureArtifact {
+        exerciseDelayedCountryAnchor(interrupt = false)
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `a user scroll cancels a pending country deep link anchor`() = withFailureArtifact {
+        exerciseDelayedCountryAnchor(interrupt = true)
+    }
+
+    private fun exerciseDelayedCountryAnchor(interrupt: Boolean) {
+        seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
+        val created = httpClient.send(
+            backendRequest("/api/v1/collections")
+                .header("Content-Type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString("""{"name":"Delayed country anchor"}""")).build(),
+            HttpResponse.BodyHandlers.ofString(),
+        )
+        assertEquals(201, created.statusCode())
+        val collectionId = JsonParser.parseString(created.body()).asJsonObject.get("id").asString
+        val fixture = httpClient.send(
+            backendRequest("/api/v1/collections/d706dc96-765b-55ce-9e37-f07e7747af39/members").GET().build(),
+            HttpResponse.BodyHandlers.ofString(),
+        )
+        assertEquals(200, fixture.statusCode())
+        val members = JsonParser.parseString(fixture.body()).asJsonArray.take(4).map { it.asJsonObject.get("geoEntityId").asString }
+        assertEquals(4, members.size)
+        members.forEach { id ->
+            val add = httpClient.send(
+                backendRequest("/api/v1/collections/$collectionId/members/$id")
+                    .PUT(HttpRequest.BodyPublishers.noBody()).build(),
+                HttpResponse.BodyHandlers.ofString(),
+            )
+            assertEquals(204, add.statusCode())
+        }
+        var heldPage: com.microsoft.playwright.Route? = null
+        page.route("**/api/v1/collections/$collectionId/members*") { route ->
+            if (route.request().method() == "GET" && heldPage == null) heldPage = route else route.resume()
+        }
+        page.navigate("$webBaseUrl/#/explore/countries")
+        page.waitForCondition { heldPage != null }
+        val country = page.locator("#explore-section-countries")
+        country.waitFor(com.microsoft.playwright.Locator.WaitForOptions()
+            .setState(com.microsoft.playwright.options.WaitForSelectorState.ATTACHED))
+        if (interrupt) {
+            val marker = page.locator("#explore-world-collections-title")
+            val scroll = requireNotNull(page.locator("#main-scroll-list").boundingBox())
+            val before = requireNotNull(marker.boundingBox()).y
+            // A real wheel movement while the member response is held, not a
+            // programmatic scroll or a synthetic Compose callback.
+            page.mouse().move(scroll.x + scroll.width / 2.0, scroll.y + scroll.height / 2.0)
+            page.mouse().wheel(0.0, 160.0)
+            page.waitForCondition { marker.boundingBox()?.let { kotlin.math.abs(it.y - before) > 10.0 } == true }
+        }
+        val response = page.waitForResponse({ it.request() === requireNotNull(heldPage).request() }) {
+            requireNotNull(heldPage).resume()
+        }
+        assertTrue(response.ok(), "Real collection page must be loaded")
+        val pageBody = JsonParser.parseString(response.text()).asJsonObject
+        assertEquals(4, pageBody.getAsJsonArray("items").size())
+        var previous: Double? = null
+        var since = 0L
+        page.waitForCondition {
+            val box = country.boundingBox() ?: return@waitForCondition false
+            val list = page.locator("#main-scroll-list").boundingBox() ?: return@waitForCondition false
+            val nav = page.locator("#main-bottom-navigation").boundingBox() ?: return@waitForCondition false
+            val current = box.y
+            val inView = box.height > 0 && current >= maxOf(0.0, list.y) && current + box.height <= nav.y
+            if (inView == interrupt) {
+                previous = null
+                return@waitForCondition false
+            }
+            if (previous == null || kotlin.math.abs(requireNotNull(previous) - current) >= 1.0) since = System.nanoTime()
+            previous = current
+            System.nanoTime() - since >= 700_000_000L
+        }
     }
 
     /** Use the published collection and normal visit API, never a fabricated shelf or catalogue. */

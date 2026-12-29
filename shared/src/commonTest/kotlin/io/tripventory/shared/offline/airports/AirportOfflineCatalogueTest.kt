@@ -104,6 +104,54 @@ class AirportOfflineCatalogueTest {
     }
 
     @Test
+    fun `crown edition stays fixed across offline restart and verified catalogue replacement`() = runTest {
+        val edition = setOf("BRR", "CVU", "DCY", "GIB", "HGL", "IXL", "LDH", "LUA", "LZY", "MAU", "SAB", "SBH", "SVJ", "TEX")
+        val sab = airport("SAB")
+        val old = snapshot("old", sab, airport("BRR"))
+        val storage = MapStorage().also { AirportLocalStore(it).save(old) }
+        var available = false
+        var fetched = snapshot("new", sab.copy(lifecycleStatus = "CLOSED"), airport("BRR"))
+        var requests = 0
+        val source = AirportSnapshotSource {
+            requests++
+            if (!available) error("offline")
+            AirportSnapshotFetch.Updated(fetched)
+        }
+        val c = catalogue(storage, source, dispatcher = StandardTestDispatcher(testScheduler))
+        suspend fun progress(catalogue: AirportOfflineCatalogue) =
+            AirportWorldSets.progress(catalogue.all(), setOf(sab.geoEntityId), edition)
+                .single { it.set == AirportWorldSet.CROWN_JEWELS }
+        val local = progress(c)
+        assertEquals(0, requests, "Reading saved progress must not contact the server")
+        assertEquals(14, local.total)
+        assertEquals(1, local.done)
+        assertEquals(12, local.crownCoverage?.unavailable?.size)
+        assertEquals(sab.geoEntityId, local.crownCoverage?.member("SAB", sab.geoEntityId)?.geoEntityId)
+        assertTrue(c.refresh() is AirportRefreshResult.Failed)
+        assertEquals(0L, c.revision.value)
+        assertEquals(local, progress(c))
+        // Recreate the index from the intact saved copy, with no network calls.
+        val restarted = catalogue(storage, source, dispatcher = StandardTestDispatcher(testScheduler))
+        assertEquals(local, progress(restarted))
+        assertEquals(1, requests)
+        available = true
+        assertTrue(restarted.refresh() is AirportRefreshResult.Updated)
+        assertEquals(1L, restarted.revision.value)
+        val replaced = progress(restarted)
+        assertEquals(14, replaced.total)
+        assertEquals(0, replaced.done)
+        assertEquals(CrownJewelUnavailable.INACTIVE, replaced.crownCoverage?.unavailable?.get("SAB"))
+        assertEquals(null, replaced.crownCoverage?.member("SAB", sab.geoEntityId))
+        // A newly ambiguous code is not attributed to either live identity.
+        fetched = snapshot("duplicate", sab, sab.copy(geoEntityId = "00000000-0000-4000-8000-000000000999"), airport("BRR"))
+        assertTrue(restarted.refresh() is AirportRefreshResult.Updated)
+        assertEquals(2L, restarted.revision.value)
+        assertEquals(CrownJewelUnavailable.AMBIGUOUS, progress(restarted).crownCoverage?.unavailable?.get("SAB"))
+        assertEquals(0, progress(restarted).done)
+        assertEquals(14, progress(restarted).total)
+    }
+
+    @Test
     fun `loading and searching a nine thousand airport copy is fast`() = runTest {
         val storage = MapStorage().also { AirportLocalStore(it).save(bigSnapshot("all", 9_000)) }
         val c = catalogue(storage, { AirportSnapshotFetch.NotModified }, dispatcher = StandardTestDispatcher(testScheduler))

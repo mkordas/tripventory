@@ -27,7 +27,7 @@ class AirportIntelligenceService(
     private val weather: AirportWeatherService,
     private val flightBoards: ObjectProvider<AirportFlightBoardProvider>
 ) {
-    fun profile(identifier: String, languageTag: String): AirportProfileResponse {
+    fun profile(identifier: String, languageTag: String, includeLiveData: Boolean = true): AirportProfileResponse {
         val airport = airports.requireByIdentifier(identifier, languageTag)
         val mapUrl = if (airport.latitude != null && airport.longitude != null) {
             "https://www.openstreetmap.org/?mlat=${airport.latitude}&mlon=${airport.longitude}#map=12/${airport.latitude}/${airport.longitude}"
@@ -36,8 +36,8 @@ class AirportIntelligenceService(
             airport = airport.toDirectoryItem(),
             mapUrl = mapUrl,
             runways = runways.forAirport(airport.geoEntityId).takeIf { it.isNotEmpty() },
-            weather = weather.current(airport),
-            flightBoard = runCatching { flightBoards.getIfAvailable()?.load(airport) }.getOrNull(),
+            weather = if (includeLiveData) weather.current(airport) else null,
+            flightBoard = if (includeLiveData) runCatching { flightBoards.getIfAvailable()?.load(airport) }.getOrNull() else null,
             enplanements = airport.annualEnplanements?.let { boardings ->
                 airport.enplanementsYear?.let { year ->
                     AirportEnplanementsResponse(boardings, year, airport.enplanementsSource?.takeIf {

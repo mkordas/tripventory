@@ -28,7 +28,12 @@ if (enableCoverage && !webOnly && !iosSimOnly) {
 val generateAirportCrownJewels = tasks.register("generateAirportCrownJewels") {
     val edition = layout.projectDirectory.file("src/commonMain/composeResources/files/catalogue/airport-crown-jewels-1.tsv")
     val sources = layout.buildDirectory.dir("generated/airportCrownJewels")
+    val reasonLocales = listOf("en", "de", "es", "fr", "it", "pl", "pt")
+    val reasonFiles = reasonLocales.associateWith { locale ->
+        layout.projectDirectory.file("src/commonMain/composeResources/files/catalogue/airport-crown-jewels-1-i18n/$locale.properties")
+    }
     inputs.file(edition).withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.files(reasonFiles.values).withPathSensitivity(PathSensitivity.RELATIVE)
     outputs.dir(sources)
     doLast {
         val lines = edition.asFile.readLines().filter(String::isNotBlank)
@@ -44,6 +49,24 @@ val generateAirportCrownJewels = tasks.register("generateAirportCrownJewels") {
             writer.appendLine("package io.tripventory.compose")
             writer.appendLine("internal val airportCrownJewelEdition = listOf(")
             for ((iata, reason) in rows) writer.appendLine("    AirportCrownJewel(\"$iata\", \"$reason\"),")
+            writer.appendLine(")")
+            // Embed the exact source bytes as Kotlin text. JVM/native and a cold
+            // offline Wasm airport card must resolve the same localized reasons.
+            writer.appendLine("internal val airportCrownJewelReasonProperties = mapOf(")
+            for ((locale, file) in reasonFiles) {
+                val escaped = buildString {
+                    file.asFile.readText(Charsets.UTF_8).forEach { char ->
+                        when (char) {
+                            '"', '\\', '$' -> append('\\').append(char)
+                            '\n' -> append("\\n")
+                            '\r' -> append("\\r")
+                            '\t' -> append("\\t")
+                            else -> if (char.code < 32) append("\\u").append(char.code.toString(16).padStart(4, '0')) else append(char)
+                        }
+                    }
+                }
+                writer.append("    \"").append(locale).append("\" to \"").append(escaped).appendLine("\",")
+            }
             writer.appendLine(")")
         }
     }

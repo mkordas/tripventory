@@ -85,6 +85,7 @@ internal fun StampAlbumSharePanel(
     onOpenPrivacySettings: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
+    if (io.tripventory.compose.LocalDemoPrivateActionsBlocked.current) return
     val strings = LocalUiStrings.current
     val artStore = LocalPlaceArtStore.current
     val measurer = rememberTextMeasurer()

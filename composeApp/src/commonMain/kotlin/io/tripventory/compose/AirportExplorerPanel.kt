@@ -133,14 +133,21 @@ fun AirportExplorerPanel(
     val privateDenied = (entityScope != null && entityScope in denials) ||
         (profileScope != null && profileScope in denials) || privateAirportHistoryKeys.any { it in denials }
     val collectorView = rememberAirportPassport(selected?.geoEntityId?.takeUnless { privateDenied }, collector).data
-    var crownJewelReason by remember(selected?.geoEntityId, strings.language.code) { mutableStateOf<String?>(null) }
-    LaunchedEffect(selected?.geoEntityId, strings.language.code, catalogue, revision) {
-        crownJewelReason = null
+    var crownJewelReason by remember(selected?.geoEntityId, selected?.iataCode, selected?.lifecycleStatus, strings.language.code, catalogue, revision) {
+        mutableStateOf<String?>(null)
+    }
+    LaunchedEffect(selected?.geoEntityId, selected?.iataCode, selected?.lifecycleStatus, strings.language.code, catalogue, revision) {
         val selectedAirport = selected ?: return@LaunchedEffect
-        val snapshotAirport = catalogue?.all()?.firstOrNull { it.geoEntityId == selectedAirport.geoEntityId }
-        val iata = snapshotAirport?.iataCode?.takeIf { it == selectedAirport.iataCode } ?: return@LaunchedEffect
+        val iata = selectedAirport.iataCode ?: return@LaunchedEffect
+        if (selectedAirport.lifecycleStatus != "ACTIVE") return@LaunchedEffect
+        val currentCatalogue = catalogue ?: return@LaunchedEffect
+        val airports = currentCatalogue.all()
         val editionIatas = loadAirportCrownJewels().mapTo(mutableSetOf()) { it.iata }
-        if (iata in editionIatas) crownJewelReason = loadAirportCrownJewelReason(iata, strings.language.code)
+        val member = io.tripventory.shared.offline.airports.AirportWorldSets.resolveCrownJewels(airports, editionIatas)
+            .member(iata, selectedAirport.geoEntityId) ?: return@LaunchedEffect
+        val reason = loadAirportCrownJewelReason(member.iataCode, strings.language.code)
+        kotlinx.coroutines.currentCoroutineContext().ensureActive()
+        if (currentCatalogue.revision.value == revision) crownJewelReason = reason
     }
     val identifier = selected?.lookupIdentifier
     var useLocal by remember(accountNamespace, selected) { mutableStateOf(false) }
@@ -293,7 +300,11 @@ fun AirportExplorerPanel(
                     onOpenUrl = { url -> try { uriHandler.openUri(url) } catch (_: Throwable) {} },
                     onOpenFlights = onOpenFlights.takeUnless { privateDenied },
                     collectorView = collectorView?.takeIf { it.airport.geoEntityId == current.airport.geoEntityId },
-                    crownJewelReason = crownJewelReason.takeIf { selected?.geoEntityId == current.airport.geoEntityId },
+                    crownJewelReason = crownJewelReason.takeIf {
+                        catalogue?.revision?.value == revision && selected?.geoEntityId == current.airport.geoEntityId &&
+                            selected?.iataCode == current.airport.iataCode && selected?.lifecycleStatus == "ACTIVE" &&
+                            current.airport.lifecycleStatus == "ACTIVE"
+                    },
                     knowledge = knowledge?.takeIf { knowledgeAirport != null && it.airportId == current.airport.geoEntityId },
                 )
                 if (current.flightBoard != null && !privateDenied) {

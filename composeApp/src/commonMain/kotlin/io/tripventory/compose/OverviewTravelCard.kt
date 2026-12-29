@@ -72,6 +72,7 @@ internal data class OverviewAirportProjection(
     val rarest: AirportSnapshotEntryDto?,
     val sets: List<AirportSetProgress>,
     val historyIncomplete: Boolean,
+    val crownPartialCatalogue: AirportSetProgress? = null,
 )
 
 internal fun buildOverviewAirportProjection(
@@ -80,11 +81,13 @@ internal fun buildOverviewAirportProjection(
     historyKnown: Boolean = true,
     crownJewelIatas: Set<String> = emptySet(),
 ): OverviewAirportProjection {
-    val allSets = AirportWorldSets.progress(airports, visitedIds, crownJewelIatas)
+    val allSets = AirportWorldSets.progress(airports, visitedIds, crownJewelIatas, crownHistoryKnown = historyKnown)
     return OverviewAirportProjection(
         if (historyKnown) RarestVisitedAirports.top(airports, visitedIds, limit = 1).firstOrNull() else null,
         allSets.filter { it.done > 0 },
         allSets.any { it.total > 0 } && !historyKnown,
+        allSets.firstOrNull { it.set == io.tripventory.shared.offline.airports.AirportWorldSet.CROWN_JEWELS &&
+            it.crownCoverage?.unavailable?.isNotEmpty() == true },
     )
 }
 
@@ -164,17 +167,19 @@ internal fun OverviewTravelCard(
     var selectionRevision by remember { mutableIntStateOf(0) }
     var marking by remember { mutableStateOf(false) }
     var showUnvisited by remember { mutableStateOf(false) }
-    var airportProjection by remember(catalogue, accountNamespace, readCache, outbox) {
+    val catalogueRevision by catalogue.revision.collectAsState()
+    var airportProjection by remember(catalogue, accountNamespace, readCache, outbox, catalogueRevision) {
         mutableStateOf<PrivateHistoryProjection<OverviewAirportProjection>?>(null)
     }
-    var airportCatalogueAvailable by remember(catalogue, accountNamespace) { mutableStateOf(false) }
-    val catalogueRevision by catalogue.revision.collectAsState()
+    var airportCatalogueAvailable by remember(catalogue, accountNamespace, catalogueRevision) { mutableStateOf(false) }
     LaunchedEffect(catalogue, accountNamespace, catalogueRevision, readCache, outbox, refreshKey,
         airportHistoryFrame.key, privateHistoryDenied) {
         val stamp = readCache.privateReadRevocations.value
+        val requestedRevision = catalogueRevision
         val airports = catalogue.all()
         val crownJewelIatas = loadAirportCrownJewels().mapTo(mutableSetOf()) { it.iata }
         kotlinx.coroutines.currentCoroutineContext().ensureActive()
+        if (catalogue.revision.value != requestedRevision) return@LaunchedEffect
         airportCatalogueAvailable = airports.isNotEmpty()
         if (privateHistoryDenied || privateAirportHistoryKeys.any(readCache::privateReadDenied)) {
             airportProjection = null
@@ -188,9 +193,11 @@ internal fun OverviewTravelCard(
         kotlinx.coroutines.currentCoroutineContext().ensureActive()
         val next = PrivateHistoryProjection(readCache, stamp,
             buildOverviewAirportProjection(airports, visitedIds, timedKnown && historicalKnown && visitsKnown, crownJewelIatas))
-        if (next.visible(readCache, privateAirportHistoryKeys) != null) airportProjection = next
+        if (catalogue.revision.value == requestedRevision &&
+            next.visible(readCache, privateAirportHistoryKeys) != null) airportProjection = next
     }
-    val visibleAirportProjection = airportProjection?.visible(readCache, privateAirportHistoryKeys)
+    val visibleAirportProjection = airportProjection?.takeIf { catalogue.revision.value == catalogueRevision }
+        ?.visible(readCache, privateAirportHistoryKeys)
     val rarestAirport = visibleAirportProjection?.rarest
     val airportSets = visibleAirportProjection?.sets.orEmpty()
     val airportSetsProjectionReady = visibleAirportProjection != null
@@ -564,6 +571,7 @@ internal fun OverviewTravelCard(
                     historyIncomplete = visibleAirportProjection?.historyIncomplete == true && !privateHistoryDenied,
                     prefs = sectionPrefs,
                     onToggle = onToggleSection,
+                    crownPartialCatalogue = visibleAirportProjection?.crownPartialCatalogue.takeUnless { privateHistoryDenied },
                 )
             }
             // Figures cached by an older version have no months yet; the chart waits for the refresh instead of claiming no flights.

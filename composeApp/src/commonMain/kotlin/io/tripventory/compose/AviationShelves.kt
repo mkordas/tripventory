@@ -121,13 +121,27 @@ private fun FleetCard(entry: FleetEntry, strings: UiStrings) {
 /** The curated Airport World Sets with how many of each the user has been to. */
 @Composable
 internal fun AirportWorldSetsCard(catalogue: AirportOfflineCatalogue, readCache: OfflineReadCache, outbox: OfflineOutbox, strings: UiStrings, refreshKey: Any? = null) {
-    var progress by remember { mutableStateOf<List<AirportSetProgress>?>(null) }
-    LaunchedEffect(catalogue, readCache, outbox, refreshKey) {
+    val revision by catalogue.revision.collectAsState()
+    val frame = privateHistoryFrame(readCache, privateAirportHistoryKeys)
+    var progress by remember(catalogue, readCache, outbox, revision, frame.key) {
+        mutableStateOf<PrivateHistoryProjection<List<AirportSetProgress>>?>(null)
+    }
+    LaunchedEffect(catalogue, readCache, outbox, refreshKey, revision, frame.key) {
+        if (frame.denied) return@LaunchedEffect
+        val requestedRevision = revision
+        val stamp = readCache.privateReadRevocations.value
         val airports = catalogue.all()
         val crownJewelIatas = loadAirportCrownJewels().mapTo(mutableSetOf()) { it.iata }
-        progress = AirportWorldSets.progress(airports, loadVisitedAirportIds(airports, readCache, outbox), crownJewelIatas)
+        val facts = loadAirportFactSnapshot(readCache, outbox)
+        val visited = io.tripventory.shared.offline.airports.VisitedAirports.ids(airports, facts.flights, facts.visits)
+        val next = PrivateHistoryProjection(readCache, stamp,
+            AirportWorldSets.progress(airports, visited, crownJewelIatas, crownHistoryKnown = facts.complete))
+        currentCoroutineContext().ensureActive()
+        if (catalogue.revision.value == requestedRevision && next.visible(readCache, privateAirportHistoryKeys) != null)
+            progress = next
     }
-    val sets = progress?.takeIf { it.any { s -> s.total > 0 } } ?: return
+    val sets = progress?.takeIf { catalogue.revision.value == revision }
+        ?.visible(readCache, privateAirportHistoryKeys)?.takeIf { it.any { s -> s.total > 0 } } ?: return
     Card(
         modifier = Modifier.fillMaxWidth().testTag("airport-world-sets"),
         shape = RoundedCornerShape(16.dp),
@@ -140,7 +154,14 @@ internal fun AirportWorldSetsCard(catalogue: AirportOfflineCatalogue, readCache:
                 Column(Modifier.testTag("airport-set-${set.set.name.lowercase()}"), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         Text(strings.text(set.set.titleKey()), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
-                        Text(strings.text(UiTextAviation.SETS_PROGRESS, set.done, set.total), style = MaterialTheme.typography.labelMedium)
+                        Text(airportSetProgressText(set, strings), style = MaterialTheme.typography.labelMedium)
+                    }
+                    crownCatalogueNotice(set, strings)?.let {
+                        Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    if (set.crownCoverage != null && !set.historyKnown) {
+                        Text(strings.text(UiTextWorld.OVERVIEW_AIRPORT_HISTORY_INCOMPLETE),
+                            style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     if (set.visited.isNotEmpty()) {
                         Text(set.visited.joinToString(" ") { it.iataCode }, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -150,3 +171,12 @@ internal fun AirportWorldSetsCard(catalogue: AirportOfflineCatalogue, readCache:
         }
     }
 }
+
+internal fun airportSetProgressText(set: AirportSetProgress, strings: UiStrings): String =
+    strings.text(if (set.crownProgressPartial) UiTextAviation.CROWN_KNOWN_PROGRESS else UiTextAviation.SETS_PROGRESS,
+        set.done, set.total)
+
+internal fun crownCatalogueNotice(set: AirportSetProgress, strings: UiStrings): String? =
+    set.crownCoverage?.takeIf { it.unavailable.isNotEmpty() }?.let {
+        strings.text(UiTextAviation.CROWN_CATALOGUE_PARTIAL, it.members.size, it.editionSize)
+    }
