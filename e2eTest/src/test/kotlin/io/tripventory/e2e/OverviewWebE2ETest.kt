@@ -146,7 +146,14 @@ class OverviewWebE2ETest : WebE2ESupport() {
                     .setBody("""{"title":"Forbidden","status":403}"""))
             } else route.resume()
         }
-        openResetOverviewAfterFirstAtlas()
+        val summary = page.waitForResponse({ response ->
+            response.request().method() == "GET" &&
+                java.net.URI(response.url()).path == "/api/v1/dashboard/summary"
+        }) { page.navigate("$webBaseUrl/#/overview") }
+        assertTrue(summary.ok(), "Expected the real populated account summary")
+        val body = com.google.gson.JsonParser.parseString(summary.text()).asJsonObject
+        assertEquals(1, body.get("totalFlights").asInt, "The seeded real flight must be present")
+        dismissFirstAtlasIfShown()
         val list = page.locator("#main-scroll-list")
         val retry = page.locator("#unvisited-history-retry")
         page.waitForCondition {
