@@ -1,0 +1,16 @@
+{
+  "pr": 1196,
+  "head": "78b2502d43af7198c109c285b2cf1d980e43b141",
+  "revision": "78b2502d43af7198c109c285b2cf1d980e43b141",
+  "spec": "wrapped-year-phone, wrapped-year-discoveries-phone",
+  "views": [
+    "wrapped-year-phone",
+    "wrapped-year-discoveries-phone"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "wrapped-year-phone": "mobile",
+    "wrapped-year-discoveries-phone": "mobile"
+  },
+  "key": "15d5b61aa7b9d2fc"
+}
