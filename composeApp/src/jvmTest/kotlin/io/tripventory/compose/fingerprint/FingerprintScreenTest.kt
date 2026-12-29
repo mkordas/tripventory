@@ -106,7 +106,7 @@ class FingerprintScreenTest {
     }
 
     private fun panel(width: Int, height: Int, data: TravelFingerprintDto? = history(41), before: TravelFingerprintDto? = null, full: Boolean = false, scale: Float = 1f,
-                      locale: String = "en", pixels: Float = 1f, error: Throwable? = null, disconnected: Boolean = false, bar: AppRoute? = null, check: Panel.() -> Unit) {
+                      locale: String = "en", pixels: Float = 1f, error: Throwable? = null, disconnected: Boolean = false, demo: Boolean = false, bar: AppRoute? = null, check: Panel.() -> Unit) {
         val density = Density(pixels, scale)
         val routes = mutableListOf<AppRoute>()
         val profiles = mutableListOf<String>()
@@ -121,6 +121,7 @@ class FingerprintScreenTest {
         val scene = ImageComposeScene((width * pixels).toInt(), (height * pixels).toInt(), density) {
             TripventoryTheme {
                 CompositionLocalProvider(LocalDensity provides density, LocalUiStrings provides strings, LocalMotionAppInForeground provides true,
+                    io.tripventory.compose.LocalDemoPrivateActionsBlocked provides demo,
                     LocalTravelFingerprint provides host, LocalOpenCountryProfile provides { key -> profiles += key }) {
                     Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
                         if (bar != null) Box { FingerprintNewsBar(bar, 0.dp, waiting = false) }
@@ -244,6 +245,14 @@ class FingerprintScreenTest {
         assertNull(find("travel-fingerprint-back"))
         click("travel-fingerprint-controls")
         assertNotNull(find("travel-fingerprint-back"))
+    }
+
+    @Test
+    fun demoCanExploreTheArtworkWithoutExportingIt() = panel(390, 844, full = true, demo = true) {
+        until("travel-fingerprint-canvas")
+        until("travel-fingerprint-list-open")
+        assertNull(find("travel-fingerprint-share"))
+        assertNull(find("travel-fingerprint-share-panel"))
     }
 
     @Test

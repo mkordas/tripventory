@@ -111,7 +111,8 @@ private fun Piece(host: TravelFingerprintHost, piece: TravelFingerprint, onBack:
     val strings = LocalUiStrings.current
     val view = host.view
     val focus = LocalFocusManager.current
-    var panel by remember { mutableStateOf(Panel.TIME) }
+    val demoRestricted = io.tripventory.compose.LocalDemoPrivateActionsBlocked.current
+    var panel by remember(demoRestricted) { mutableStateOf(Panel.TIME) }
     var clean by remember { mutableStateOf(false) }
     fun step(by: Int) {
         val from = if (view.focus >= 0) view.focus else if (by > 0) -1 else piece.size
@@ -147,7 +148,7 @@ private fun Piece(host: TravelFingerprintHost, piece: TravelFingerprint, onBack:
                 color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         if (!wide || panel == Panel.SHARE) StudioIconAction(Icons.AutoMirrored.Filled.List, strings.text(UiTextFingerprint.LIST), "travel-fingerprint-list-open") { open(Panel.LIST) }
-        StudioIconAction(Icons.Filled.Share, strings.text(UiTextFingerprint.SHARE), "travel-fingerprint-share") { open(Panel.SHARE) }
+        if (!demoRestricted) StudioIconAction(Icons.Filled.Share, strings.text(UiTextFingerprint.SHARE), "travel-fingerprint-share") { open(Panel.SHARE) }
     }
 
     @Composable
