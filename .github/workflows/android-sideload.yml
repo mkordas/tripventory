@@ -39,7 +39,7 @@ jobs:
           number=$(jq -er .run_number <<< "$run")
           [[ "$sha" =~ ^[0-9a-f]{40}$ && "$number" =~ ^[1-9][0-9]*$ ]]
           jq -e --arg repo "$GITHUB_REPOSITORY" '.head_repository.full_name==$repo and .head_branch=="main" and .event=="push" and .conclusion=="success"' <<< "$run" >/dev/null
-          previous=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[].tag_name' |
+          previous=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '.[] | select(.draft == false) | .tag_name' |
             sed -n 's/^phone-\([0-9]*\)$/\1/p' | sort -n | tail -1)
           if (( number > ${previous:-0} )); then
             echo "sha=$sha" >> "$GITHUB_OUTPUT"
@@ -66,6 +66,11 @@ jobs:
           curl -fsS --max-time 60 "$TRIPVENTORY_WEB_BASE_URL/actuator/health" | jq -e '.status == "UP"'
           sdkmanager --channel=3 "platforms;android-37.2" "build-tools;37.0.0"
           ./gradlew --no-daemon :androidApp:assembleRelease -PphoneBuild="$NUMBER"
+          jq -e --arg version "$NUMBER" '
+            .applicationId == "io.tripventory.app.phone" and
+            (.elements | length == 1) and
+            (.elements[0].versionCode | tostring) == $version
+          ' androidApp/build/outputs/apk/release/output-metadata.json
           test -s androidApp/build/outputs/apk/release/androidApp-release-unsigned.apk
       - if: steps.green.outputs.sha
         env:
@@ -88,5 +93,5 @@ jobs:
           NUMBER: ${{ steps.green.outputs.number }}
           SHA: ${{ steps.green.outputs.sha }}
         run: |
-          gh release create "phone-$NUMBER" Tripventory.apk SHA256SUMS --draft --target "$SHA" \
-            --title "Tripventory Android $NUMBER" --notes "Tripventory CI #$NUMBER · $SHA · test backend"
+          gh release create "phone-$NUMBER" Tripventory.apk SHA256SUMS --prerelease --latest=false --target "$SHA" \
+            --title "Tripventory Android $NUMBER" --notes "Public Android test build · Tripventory CI #$NUMBER · $SHA · test backend · use synthetic data only"
