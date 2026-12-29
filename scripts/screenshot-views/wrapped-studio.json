@@ -123,9 +123,6 @@
     "composeApp/src/**/wrapped/WrappedExploreLoader.kt",
     "composeApp/src/**/wrapped/WrappedLayout.kt",
     "composeApp/src/**/wrapped/CollectorCardCanvas.kt",
-    "e2eTest/src/**/WrappedExploreWebE2ETest.kt",
-    "shared/src/**/wrapped/WrappedAnnualSlides.kt",
-    "shared/src/**/wrapped/WrappedMoreInput.kt",
-    "shared/src/**/wrapped/WrappedDeckBuilder.kt"
+    "e2eTest/src/**/WrappedExploreWebE2ETest.kt"
   ]
 }
