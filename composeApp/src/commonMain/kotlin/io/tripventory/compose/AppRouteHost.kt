@@ -198,6 +198,9 @@ internal fun AppRouteHost(
     var wrappedStudioOpen by wrappedStudioOpenState
     val funnelConsentState by funnelTelemetry.consentState.collectAsState()
     val disconnected by OfflineMode.disconnected.collectAsState()
+    val lostToTime = if (route == AppRoute.Flights && showFlightTools && selectedAirport == null && !disconnected) {
+        rememberLostToTimeShelf(activeAirportDirectoryApi, accountNamespace)
+    } else null
     val selectedDestination = route.destination()
     val unvisitedTimeline = rememberUnvisitedTimelineReader(readCache, activeTravelDataApi, accountNamespace,
         selectedDestination == AppDestination.OVERVIEW && route != AppRoute.Trash && route !is AppRoute.TravelStory,
@@ -711,6 +714,7 @@ internal fun AppRouteHost(
                             AirportExplorerPanel(
                                 activeAirportDirectoryApi,
                                 selected = selectedAirport,
+                                lostToTime = lostToTime,
                                 onSelectionChanged = { selectedAirport = it },
                                 accountNamespace = accountNamespace,
                                 collector = rememberAirportCollectorSources(
