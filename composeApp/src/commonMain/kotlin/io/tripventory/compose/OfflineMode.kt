@@ -53,3 +53,8 @@ internal fun OfflineModeNotice() {
         )
     }
 }
+
+// Token acquisition can suspend after the caller's last connectivity check.
+internal fun requireOnlineAfterToken() {
+    if (OfflineMode.disconnected.value) throw kotlinx.io.IOException("Browser offline")
+}

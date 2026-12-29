@@ -40,23 +40,23 @@ internal object ApprovedSightScoreSeeds {
         standaloneSlugs: Set<String>,
     ): List<Entry> {
         require(anchorLines.firstOrNull() == ANCHOR_HEADER) { "Bad standalone score anchor header" }
-        val promoted = originalLines.mapIndexed { index, line ->
-            if (index == 0) return@mapIndexed line
+        fun promote(line: String): String {
             val key = line.substringBefore('\t')
             val namespace = key.substringBefore(':')
             val slug = key.substringAfter(':', "")
-            if (namespace in setOf("candidate", "sight") && slug in standaloneSlugs) {
+            return if (namespace in setOf("candidate", "sight") && slug in standaloneSlugs) {
                 "curated:$slug" + line.removePrefix(key)
             } else {
                 line
             }
         }
+        val promoted = originalLines.map(::promote)
         val anchorData = anchorLines.drop(1).filter { it.isNotBlank() }.map { line ->
             val cells = line.split('\t')
             require(cells.size == 12 && isoDatePattern.matches(cells[10]) && cells[11].isNotBlank()) {
                 "Bad standalone score anchor row: $line"
             }
-            Triple(cells.take(10).joinToString("\t"), cells[10], cells[11])
+            Triple(promote(cells.take(10).joinToString("\t")), cells[10], cells[11])
         }
         val metadataByIndex = anchorData.mapIndexed { i, (_, reviewedOn, ref) ->
             (promoted.size - 1 + i) to (reviewedOn to ref)
