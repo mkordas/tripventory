@@ -544,11 +544,13 @@ internal fun AppRouteHost(
           if (!showFirstAtlasFirst) emitDashboardPanel()
                     if (!isFirstRunOverview && overviewPrefs.showRarityVaultPreview) {
                         item(OVERVIEW_RARITY_ITEM_KEY) {
-                            OverviewRarestFindsBand(
-                                state = rarestFinds, pendingEdits = pendingMutations.isNotEmpty(),
-                                onRetry = { overviewFindReload++ },
-                                onOpen = rarityNavigation.open
-                            )
+                            androidx.compose.runtime.key(rarityNavigation.shelfLayoutEpoch) {
+                                OverviewRarestFindsBand(
+                                    state = rarestFinds, pendingEdits = pendingMutations.isNotEmpty(),
+                                    onRetry = { overviewFindReload++ },
+                                    onOpen = rarityNavigation.open
+                                )
+                            }
                         }
                     }
                     if (!isFirstRunOverview) unvisitedAirportsItem(

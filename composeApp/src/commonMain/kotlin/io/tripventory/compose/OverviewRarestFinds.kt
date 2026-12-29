@@ -143,7 +143,11 @@ internal suspend fun awaitOverviewRarityLayout(ready: () -> Boolean, current: ()
 
 /** Browser Back and the explicit Overview link restore the real trophy item, not an earlier
  * large card whose height may have changed while the detail route was open. */
-internal suspend fun LazyListState.restoreOverviewRarityAnchor(anchor: OverviewRarityAnchor, current: () -> Boolean) {
+internal suspend fun LazyListState.restoreOverviewRarityAnchor(
+    anchor: OverviewRarityAnchor,
+    current: () -> Boolean,
+    onFramed: () -> Unit = {},
+) {
     fun position() = OverviewRarityScrollPosition(firstVisibleItemIndex, firstVisibleItemScrollOffset)
     // The caller has witnessed the current mounted layout. Only movements AFTER it are
     // relevant; automatic remeasurement while attaching the returning list is not user input.
@@ -189,6 +193,13 @@ internal suspend fun LazyListState.restoreOverviewRarityAnchor(anchor: OverviewR
         return false
     }
     if (!findAndFrame(anchor.index)) return
+    // The browser accessibility mirror may still have the initial attached coordinates
+    // after a programmatic lazy-list relocation. Rebind the shelf only after the actual
+    // restored layout has painted, and only while this round trip remains current.
+    fun acknowledgeFrame() {
+        if (allowed() && framed()) onFramed()
+    }
+    acknowledgeFrame()
     var lastIndex = shelf()?.index ?: return
     // A stable first item/offset does not guarantee a stable shelf after a later
     // atlas reflow. Observe clipping only inside the caller's existing budget.
@@ -199,15 +210,16 @@ internal suspend fun LazyListState.restoreOverviewRarityAnchor(anchor: OverviewR
         }.first { it != null }
         if (drifted != true || !allowed()) return
         if (!findAndFrame(lastIndex)) return
+        acknowledgeFrame()
         lastIndex = shelf()?.index ?: return
     }
 }
 
 internal fun overviewRarityScrollKey(key: Key, type: KeyEventType): Boolean =
     type == KeyEventType.KeyDown && key in setOf(Key.DirectionUp, Key.DirectionDown, Key.PageUp, Key.PageDown,
-        Key.MoveHome, Key.MoveEnd, Key.Spacebar)
+        Key.MoveHome, Key.MoveEnd, Key.Spacebar, Key.Tab)
 
-internal class OverviewRarityNavigation(val open: (String) -> Unit, val listModifier: Modifier)
+internal class OverviewRarityNavigation(val open: (String) -> Unit, val listModifier: Modifier, val shelfLayoutEpoch: Long)
 
 /** A captured anchor belongs to one account/cache and one detail round trip. Consume it
  * on return, never on a later refresh/regrant, and do not interrupt a current user scroll. */
@@ -236,12 +248,15 @@ internal fun rememberOverviewRarityNavigation(
     val readyNow by rememberUpdatedState(predecessorsReady)
     val positioned = remember(route, list) { mutableStateOf(false) }
     val userScrollEpoch = remember(accountNamespace, readCache) { mutableLongStateOf(0L) }
+    // Recreate only the small stateless shelf subtree on the browser after restoration;
+    // the lazy item identity, scroll state, privacy fencing and native focus stay unchanged.
+    val shelfLayoutEpoch = remember(accountNamespace, readCache) { mutableLongStateOf(0L) }
     val listModifier = if (route != AppRoute.Overview) Modifier else Modifier
         .pointerInput(route, list, userScrollEpoch) {
             awaitPointerEventScope {
                 while (true) {
                     val event = awaitPointerEvent(PointerEventPass.Initial)
-                    if (routeState.value == AppRoute.Overview && (event.type == PointerEventType.Scroll ||
+                    if (routeState.value == AppRoute.Overview && (event.type == PointerEventType.Scroll || event.type == PointerEventType.Press ||
                             event.changes.any { it.pressed && it.positionChanged() })) {
                         userScrollEpoch.longValue++
                     }
@@ -250,7 +265,7 @@ internal fun rememberOverviewRarityNavigation(
         }
         .onPreviewKeyEvent { event ->
             if (routeState.value == AppRoute.Overview && overviewRarityScrollKey(event.key, event.type)) userScrollEpoch.longValue++
-            false // Observe actual scroll intent without consuming normal keyboard navigation.
+            false // Observe actual scroll or focus intent without consuming normal keyboard navigation.
         }
         .onGloballyPositioned { coordinates ->
             if (routeState.value == route && coordinates.isAttached &&
@@ -296,7 +311,11 @@ internal fun rememberOverviewRarityNavigation(
                 // Keep one route-bound Forward witness, not an active restore.
                 // Any later gesture, owner change, refusal or other route invalidates it.
                 forwardAnchor = captured
-                withTimeoutOrNull(900L) { list.restoreOverviewRarityAnchor(captured, ::current) }
+                withTimeoutOrNull(900L) {
+                    list.restoreOverviewRarityAnchor(captured, ::current) {
+                        if (current() && platformNeedsOverviewSemanticsRebind()) shelfLayoutEpoch.longValue++
+                    }
+                }
             }
         }
     }
@@ -313,7 +332,7 @@ internal fun rememberOverviewRarityNavigation(
         anchor = list.captureOverviewRarityAnchor(root, readCache, stamp, userScrollEpoch.longValue)
         navigate(AppRoute.EntityCard(root, overviewRoot = root))
     }
-    return OverviewRarityNavigation(open, listModifier)
+    return OverviewRarityNavigation(open, listModifier, shelfLayoutEpoch.longValue)
 }
 
 internal typealias RarestFindsCache = RarestFindsCacheDto

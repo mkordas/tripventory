@@ -50,6 +50,8 @@ private var activeDocumentPickerDelegate: NSObject? = null
 
 actual fun platformRouteHash(): String = memoryHash
 
+internal actual fun platformNeedsOverviewSemanticsRebind(): Boolean = false
+
 actual fun platformSetRouteHash(hash: String) {
     memoryHash = hash
 }

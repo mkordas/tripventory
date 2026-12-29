@@ -22,6 +22,11 @@ import kotlin.test.assertTrue
 
 class OverviewRarityNavigationTest {
     @Test
+    fun `desktop native accessibility does not need the browser shelf rebind`() {
+        assertFalse(platformNeedsOverviewSemanticsRebind())
+    }
+
+    @Test
     fun `return detects a shelf clipped by late atlas growth but preserves a fully visible shelf`() {
         assertFalse(overviewRarityClipped(484, 150, 0, 880))
         assertTrue(overviewRarityClipped(780, 150, 0, 880))
@@ -173,6 +178,8 @@ class OverviewRarityNavigationTest {
         assertTrue(overviewRarityScrollKey(Key.MoveHome, KeyEventType.KeyDown))
         assertTrue(overviewRarityScrollKey(Key.MoveEnd, KeyEventType.KeyDown))
         assertTrue(overviewRarityScrollKey(Key.DirectionUp, KeyEventType.KeyDown))
+        assertTrue(overviewRarityScrollKey(Key.Tab, KeyEventType.KeyDown))
+        assertFalse(overviewRarityScrollKey(Key.Tab, KeyEventType.KeyUp))
         assertFalse(overviewRarityScrollKey(Key.PageDown, KeyEventType.KeyUp))
         Snapshot.withMutableSnapshot { if (overviewRarityScrollKey(Key.PageDown, KeyEventType.KeyDown)) gesture.value++ }
         assertFalse(keyboard.await())
