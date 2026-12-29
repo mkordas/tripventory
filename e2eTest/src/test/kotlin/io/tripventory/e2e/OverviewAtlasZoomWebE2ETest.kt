@@ -140,10 +140,9 @@ class OverviewAtlasZoomWebE2ETest : WebE2ESupport() {
         val atlas = page.locator("#country-map-canvas")
         atlas.waitFor()
         val panel = page.locator("#atlas-country")
-        atlas.scrollComposeIntoView(bottomInset = 20.0, minimumStableMillis = 350L)
         val bounds = atlas.requireStablePaintedBounds(browserBottomInset = 20.0, verticalInset = 0.0,
             minimumTargetHeight = 120.0, minimumColors = 24,
-            requiredPaint = { frame ->
+            paintReady = { frame ->
                 // Actual Robinson interior of Germany (9.5E/51.2N). The dark
                 // Overview's visited land is #248875; an all-grey atlas can be
                 // stable before the canonical country model has been admitted.
@@ -196,6 +195,25 @@ class OverviewAtlasZoomWebE2ETest : WebE2ESupport() {
         captureEvidence("country-card-profile-facts-wide", stable = true)
     }
 
+    // Stats and the route can both paint before countriesProgress supplies the
+    // interactive country list. A grey atlas ignores taps, even on an island's
+    // exact centre. Require the KRK–FRA destination fill in central Europe on
+    // the same stable canvas used for input (Robinson projection, no legend).
+    private fun hasVisitedGermany(frame: java.awt.image.BufferedImage): Boolean {
+        var tealPixels = 0
+        for (y in frame.height * 16 / 100 until frame.height * 24 / 100) {
+            for (x in frame.width * 51 / 100 until frame.width * 54 / 100) {
+                val color = java.awt.Color(frame.getRGB(x, y))
+                if (color.green > color.red + 50 && color.green > color.blue &&
+                    color.blue > color.red + 30) {
+                    tealPixels++
+                    if (tealPixels >= 12) return true
+                }
+            }
+        }
+        return false
+    }
+
     @Test
     @Tag("smoke")
     fun `Overview atlas visibly zooms rather than scrolling the page`() = withFailureArtifact {
@@ -212,8 +230,9 @@ class OverviewAtlasZoomWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#first-atlas-header")).isHidden()
         val map = page.locator("#country-map-canvas")
         map.waitFor()
-        map.scrollComposeIntoView(bottomInset = 20.0)
-        val bounds = checkNotNull(map.boundingBox())
+        assertThat(page.getByText("Offline copy not updated. Retry to save a fresh copy.")).hasCount(0)
+        val bounds = map.requireStablePaintedBounds(browserBottomInset = 20.0, verticalInset = 0.0,
+            minimumTargetHeight = 120.0, minimumColors = 24, paintReady = ::hasVisitedGermany)
         val viewport = checkNotNull(page.viewportSize())
         val left = maxOf(0.0, bounds.x)
         val top = maxOf(0.0, bounds.y)

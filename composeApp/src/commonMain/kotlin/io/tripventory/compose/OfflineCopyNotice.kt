@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
@@ -11,6 +12,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -79,15 +81,17 @@ internal fun rememberOfflineReadCache(accountNamespace: String): OfflineReadCach
 @Composable
 internal fun OfflineCopyNotice(status: OfflineCopyStatus, modifier: Modifier = Modifier) {
     val messageKey = status.messageKey ?: return
-    if (messageKey == UiText.OFFLINE_COPY_PENDING) {
-        Text(LocalUiStrings.current.text(messageKey),
-            modifier = modifier.semantics { liveRegion = LiveRegionMode.Polite },
-            color = MaterialTheme.colorScheme.onSurfaceVariant)
-        return
+    // Keep a stable owner separate from ErrorBanner's own message and dismiss semantics.
+    Box(modifier.testTag("offline-copy-notice").semantics { liveRegion = LiveRegionMode.Polite }) {
+        if (messageKey == UiText.OFFLINE_COPY_PENDING) {
+            Text(LocalUiStrings.current.text(messageKey),
+                modifier = Modifier.testTag("offline-copy-pending"),
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+        } else {
+            ErrorBanner(
+                error = UserFacingError(LocalUiStrings.current.text(messageKey)),
+                onDismiss = status::dismiss
+            )
+        }
     }
-    ErrorBanner(
-        error = UserFacingError(LocalUiStrings.current.text(messageKey)),
-        modifier = modifier.semantics { liveRegion = LiveRegionMode.Polite },
-        onDismiss = status::dismiss
-    )
 }
