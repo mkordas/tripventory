@@ -563,44 +563,49 @@ class OfflineReadCache(
         stillCurrent: (() -> Boolean)? = null): LocalWriteResult {
         require(key.startsWith("overview_stats_v3_"))
         val epoch = cacheEpoch
-        fun current() = cacheEpoch == epoch && stillCurrent?.invoke() != false && !overviewPayloadDenied(key)
+        val stamp = privateReadRevocations.value
+        fun current() = cacheEpoch == epoch && stillCurrent?.invoke() != false && !overviewPayloadDenied(key) &&
+            stamp.overviewCurrentFor(privateReadRevocations.value, key)
         val primary = (storage as? MigratingStorage)?.primaryPrivateMarkerStorage() ?: storage
         val root = "tripventory.store.cache.$namespace.$KEY_OVERVIEW_PERIOD_KEYS"
         val index = ChunkedLocalStore(primary, root)
-        val witness = denialPersistence.withLock {
+        val payload = "tripventory.store.cache.$namespace.$key.manifest"
+        val retirement = denialPersistence.withLock {
             if (cacheEpoch != epoch || stillCurrent?.invoke() == false) return LocalWriteResult.Failed("account-reset")
             if (!current()) return LocalWriteResult.Failed("denied")
             if (unavailablePrivatePayload(key)) return LocalWriteResult.Failed("platform-storage-unavailable")
                 .also { onSave?.invoke(key, it) }
+            if (key in overviewPeriodKeys()) null else {
+                val revision = overviewFailureRevision(key)
+                val receipt = preparePeriodRetirement(storage, namespace, key, ::current) {
+                    prepareRecovery(FlightRecovery(key, "null"), reportStored = false, exactOrdinaryTombstone = true)
+                }
+                PeriodRetirement(revision, primary.getStringOrNull(payload), receipt)
+            }
+        }
+        // Never block a privacy refusal behind IndexedDB. Pin the tombstone
+        // generation and re-read the current index before granting membership.
+        val retired = retirement?.receipt?.let { receipt ->
+            awaitPeriodRetirement(receipt) { stillCurrent != null && current() }
+        } == true
+        val witness = denialPersistence.withLock {
+            currentCoroutineContext().ensureActive()
+            if (!current()) return LocalWriteResult.Failed("retired-owner")
             val known = overviewPeriodKeys()
-            if (key !in known) {
-                val retirementFailureRevision = overviewFailureRevision(key)
-                val retired = withTimeoutOrNull(2_000L) {
-                    retireUnindexedOverviewPeriod(storage, namespace, key, ::current) {
-                        persistFlightRecovery(FlightRecovery(key, "null"), reportStored = false, exactOrdinaryTombstone = true)
-                    }
-                } == true
-                currentCoroutineContext().ensureActive()
-                if (!current()) return LocalWriteResult.Failed("retired-owner")
+            if (retirement != null) {
+                if (key in known || primary.getStringOrNull(payload) != retirement.manifest)
+                    return LocalWriteResult.Failed("period-retirement-superseded")
                 if (!retired) {
-                    if (overviewFailureRevision(key) == retirementFailureRevision)
+                    if (overviewFailureRevision(key) == retirement.failureRevision)
                         onSave?.invoke(key, LocalWriteResult.Failed("period-retirement-receipt"))
                     return LocalWriteResult.Failed("period-retirement")
                 }
-            }
-            if (!current()) return LocalWriteResult.Failed("retired-owner")
+            } else if (key !in known) return LocalWriteResult.Failed("period-index-retired")
             val keys = known + key
-            val failureRevision = overviewFailureRevision(KEY_OVERVIEW_PERIOD_KEYS)
-            val encoded = json.encodeToString(denialSerializer, keys)
-            // Reuse a still-current identical generation instead of continuously superseding
-            // its asynchronous manifest acknowledgement on a concurrent refresh.
-            if (index.read() != encoded &&
-                saveChecked(KEY_OVERVIEW_PERIOD_KEYS, denialSerializer, keys, reportStored = false) != LocalWriteResult.Stored)
-                return LocalWriteResult.Failed("period-index")
-            val manifest = primary.getStringOrNull("$root.manifest")
-                ?: return LocalWriteResult.Failed("period-index")
-            val receipt = index.generationReceipt(encoded) ?: return LocalWriteResult.Failed("period-index")
-            PeriodIndexWitness(encoded, manifest, receipt, failureRevision)
+            periodIndexWitness(primary, root, index, json.encodeToString(denialSerializer, keys),
+                overviewFailureRevision(KEY_OVERVIEW_PERIOD_KEYS)) {
+                saveChecked(KEY_OVERVIEW_PERIOD_KEYS, denialSerializer, keys, reportStored = false)
+            } ?: return LocalWriteResult.Failed("period-index")
         }
         // No denial lock is held while a browser callback is pending. Revalidate
         // the exact generation and the account before saving any private payload.
@@ -663,20 +668,18 @@ class OfflineReadCache(
      * denied (load/save are guarded), then retire any surviving readable representation before granting. */
     private suspend fun retireWorldmarkAggregate(): Boolean {
         if (storage is PlatformUnavailableStorage) return false
-        val primary = (storage as? MigratingStorage)?.primaryPrivateMarkerStorage() ?: storage
-        val fallback = (storage as? MigratingStorage)?.countryFallbackMarkerStorage()
         val key = KEY_WRAPPED_ACHIEVEMENTS
-        val manifest = "tripventory.store.cache.$namespace.$key.manifest"
-        fun hasCopy(target: OfflineCacheStorage) = target.getStringOrNull(manifest) != null ||
-            target.getStringOrNull(legacyStorageKey(key)) != null
-        if (!hasCopy(primary) && (fallback == null || !hasCopy(fallback))) return true
+        if (!hasPhysicalCopy(storage, namespace, key)) return true
         return persistFlightRecovery(FlightRecovery(key, "null"))
     }
 
     /** Confirm exact primary/fallback bytes and tombstones; null is unavailable, not empty history. */
-    private suspend fun persistFlightRecovery(replacement: FlightRecovery, reportStored: Boolean = true,
-        exactOrdinaryTombstone: Boolean = false): Boolean =
-        persistFlightRecoveryBytes(storage, namespace, replacement.key, replacement.encoded,
+    private suspend fun persistFlightRecovery(replacement: FlightRecovery): Boolean =
+        prepareRecovery(replacement)?.invoke() == true
+
+    private fun prepareRecovery(replacement: FlightRecovery, reportStored: Boolean = true,
+        exactOrdinaryTombstone: Boolean = false): (suspend () -> Boolean)? =
+        prepareRecoveryBytes(storage, namespace, replacement.key, replacement.encoded,
             replacement.expectedSources, reportStored, exactOrdinaryTombstone,
             beforeWrite = { key, value, changed ->
                 if (key in MEMORY_HISTORY_KEYS && changed) {

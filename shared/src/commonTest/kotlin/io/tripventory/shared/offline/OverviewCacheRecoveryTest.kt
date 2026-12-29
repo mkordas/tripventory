@@ -350,6 +350,60 @@ class OverviewCacheRecoveryTest {
     }
 
     @Test
+    fun `late ordinary tombstone receipt does not block unrelated refusal or report a failed copy`() = runTest {
+        val primary = Storage()
+        val events = mutableListOf<LocalWriteResult>()
+        val cache = OfflineReadCache(MigratingStorage(primary, Storage()), "late-retirement",
+            onSave = { key, result -> if (key == a) events += result })
+        primary.holdNextPayloadFor = a
+        val publish = async { cache.saveOverviewPeriod(a, codec, fresh) { true } }
+        primary.entered.await()
+        advanceTimeBy(2_100)
+        runCurrent()
+        assertTrue(events.isEmpty())
+        assertNull(cache.load(a, codec))
+        val scope = OfflineReadCache.KEY_TOP_SIGHTS
+        val refuse = async { cache.resolvePrivateRead(scope, cache.beginPrivateRead(scope), false, listOf(scope)) }
+        runCurrent()
+        assertTrue(refuse.isCompleted, "A pending browser receipt must not hold the denial mutex")
+        primary.release.complete(Unit)
+        assertEquals(LocalWriteResult.Stored, publish.await())
+        assertEquals(listOf<LocalWriteResult>(LocalWriteResult.Stored), events)
+        assertEquals(fresh, cache.load(a, codec))
+        assertTrue(cache.privateReadDenied(scope))
+    }
+
+    @Test
+    fun `unlocked ordinary retirement rejects denial replacement and permanently stalled storage`() = runTest {
+        for (scenario in listOf("denial", "regrant", "replacement", "stall")) {
+            val primary = Storage()
+            val storage = MigratingStorage(primary, Storage())
+            val namespace = "retirement-$scenario"
+            val cache = OfflineReadCache(storage, namespace)
+            primary.holdNextPayloadFor = a
+            val start = testScheduler.currentTime
+            val publish = async { cache.saveOverviewPeriod(a, codec, fresh) { true } }
+            primary.entered.await()
+            val newer = fresh.copy(flights = 42)
+            when (scenario) {
+                "denial" -> cache.resolvePrivateRead(OVERVIEW_READ_SCOPE, cache.beginPrivateRead(OVERVIEW_READ_SCOPE),
+                    false, listOf(a))
+                "regrant" -> {
+                    cache.resolvePrivateRead(OVERVIEW_READ_SCOPE, cache.beginPrivateRead(OVERVIEW_READ_SCOPE), false, emptyList())
+                    assertEquals(OverviewReadGrant.Recovered, grant(cache, b, OverviewStatsDto(year = 2021)))
+                }
+                "replacement" -> assertEquals(LocalWriteResult.Stored, cache.saveOverviewPeriod(a, codec, newer))
+            }
+            if (scenario != "stall") primary.release.complete(Unit)
+            assertTrue(publish.await() is LocalWriteResult.Failed, scenario)
+            if (scenario == "stall") assertEquals(4_000L, testScheduler.currentTime - start)
+            val cold = OfflineReadCache(storage, namespace)
+            if (scenario == "replacement") assertEquals(newer, cold.load(a, codec))
+            else assertNull(cold.load(a, codec))
+        }
+    }
+
+    @Test
     fun `retired owner during orphan tombstone cannot publish index or old payload`() = runTest {
         val storage = Storage()
         val namespace = "overview-retired-orphan"

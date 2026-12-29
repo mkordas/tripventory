@@ -2,10 +2,13 @@ package io.tripventory.shared.offline
 
 import io.tripventory.shared.api.OverviewStatsDto
 import io.tripventory.shared.offline.store.ChunkedLocalStore
+import io.tripventory.shared.offline.store.LocalWriteResult
 import io.tripventory.shared.offline.store.MigratingStorage
 import io.tripventory.shared.offline.store.PlatformUnavailableStorage
 import io.tripventory.shared.offline.store.PlatformBlobStorage
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.async
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.builtins.SetSerializer
 import kotlinx.serialization.builtins.serializer
 import kotlinx.serialization.json.Json
@@ -63,11 +66,11 @@ internal suspend fun recoverOverviewPeriods(
 }
 
 /** Before indexing an ordinary new period, rule out any surviving older unindexed copy. */
-internal suspend fun retireUnindexedOverviewPeriod(
+internal fun preparePeriodRetirement(
     storage: OfflineCacheStorage, namespace: String, key: String, current: () -> Boolean,
-    retire: suspend () -> Boolean,
-): Boolean {
-    if (storage is PlatformUnavailableStorage || !current()) return false
+    retire: () -> (suspend () -> Boolean)?,
+): (suspend () -> Boolean)? {
+    if (storage is PlatformUnavailableStorage || !current()) return null
     return try {
         val root = "tripventory.store.cache.$namespace.$key"
         // Wasm can drop a rejected optimistic manifest from memory while an old
@@ -75,11 +78,42 @@ internal suspend fun retireUnindexedOverviewPeriod(
         // by getStringOrNull; always establish a durable tombstone before indexing.
         val mustRetire = storage is MigratingStorage || storage is PlatformBlobStorage || storage.getStringOrNull("$root.manifest") != null ||
             storage.getStringOrNull("tripventory.cache.$namespace.$key") != null
-        if (!mustRetire) return current()
+        if (!mustRetire) return { current() }
         // The retirement callback establishes the exact replacement in the
         // primary FIFO (and independently checks legacy). A separate global
         // drain here would wait for unrelated later catalogue writes.
-        current() && retire() && current()
+        if (current()) retire() else null
     } catch (cancelled: CancellationException) { throw cancelled }
-    catch (_: Throwable) { false }
+    catch (_: Throwable) { null }
 }
+
+/** A slow browser transaction can complete after the foreground budget. Keep
+ * observing the same receipt for a live owner, without issuing another write. */
+internal suspend fun awaitPeriodRetirement(receipt: suspend () -> Boolean, live: () -> Boolean): Boolean =
+    kotlinx.coroutines.coroutineScope {
+        val pending = async {
+            try { receipt() }
+            catch (cancelled: CancellationException) { throw cancelled }
+            catch (_: Throwable) { false }
+        }
+        try {
+            withTimeoutOrNull(2_000L) { pending.await() }
+                ?: (live() && withTimeoutOrNull(2_000L) { pending.await() } == true)
+        } finally { pending.cancel() }
+    }
+
+internal data class PeriodRetirement(val failureRevision: Long, val manifest: String?, val receipt: (suspend () -> Boolean)?)
+
+internal fun periodIndexWitness(
+    primary: OfflineCacheStorage, root: String, index: ChunkedLocalStore, encoded: String,
+    failureRevision: Long, write: () -> LocalWriteResult,
+): PeriodIndexWitness? {
+    // Reuse a current identical generation instead of superseding a pending receipt.
+    if (index.read() != encoded && write() != LocalWriteResult.Stored) return null
+    val manifest = primary.getStringOrNull("$root.manifest") ?: return null
+    val receipt = index.generationReceipt(encoded) ?: return null
+    return PeriodIndexWitness(encoded, manifest, receipt, failureRevision)
+}
+
+internal fun PrivateReadRevocations.overviewCurrentFor(live: PrivateReadRevocations, period: String): Boolean =
+    currentFor(live, OVERVIEW_READ_SCOPE) && currentFor(live, period)
