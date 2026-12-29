@@ -431,7 +431,9 @@ def print_report(records: dict[str, dict[str, Any]], as_of: dt.date) -> None:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("dir", nargs="?", type=Path, default=DEFAULT_RESEARCH_DIR)
-    parser.add_argument("--as-of", default="2026-12-24", help="ISO date YYYY-MM-DD")
+    # Default to the current UTC day; explicit --as-of remains reproducible for audits.
+    parser.add_argument("--as-of", default=dt.datetime.now(dt.timezone.utc).date().isoformat(),
+                        help="ISO date YYYY-MM-DD (default: current UTC day)")
     parser.add_argument("--report", action="store_true", help="Print measurable coverage report")
     args = parser.parse_args(argv)
 

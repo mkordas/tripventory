@@ -3,6 +3,7 @@ package io.tripventory.sights
 import io.tripventory.archive.application.PersonalArchiveService
 import io.tripventory.backend.TripventoryApplication
 import io.tripventory.footprint.application.UserFootprintService
+import io.tripventory.geography.unesco.UnescoCatalogLoader
 import io.tripventory.shared.domain.footprint.BecauseKind
 import io.tripventory.sights.application.AttractionAchievementService
 import io.tripventory.sights.application.CuratedSightCatalogLoader
@@ -241,6 +242,28 @@ class AttractionAchievementIntegrationTest {
             UUID::class.java
         )!!
         verifySuccession(jamaica, "blue-mountain-peak", heritage, "blue-mountain-peak")
+    }
+
+    @Test
+    fun `Le Morne resolves to the single UNESCO place and keeps confirmations from the island parent`() {
+        val island = catalogue.allEntries.single { it.slug == "mauritius" }.geoEntityId
+        val property = UnescoCatalogLoader.entityId("1259")
+        fun assertOnePlace() {
+            assertEquals(listOf(property), jdbc.queryForList(
+                """SELECT e.id FROM geo_entity e
+                    WHERE e.entity_type = 'ATTRACTION' AND e.lifecycle_status = 'ACTIVE' AND (e.canonical_name ILIKE '%Le Morne%'
+                       OR e.id IN (SELECT geo_entity_id FROM geo_entity_external_id WHERE source_code = 'UNESCO_WHC' AND external_id = '1259')
+                       OR e.id IN (SELECT geo_entity_id FROM place_detail WHERE unesco_ref = '1259')
+                       OR e.id IN (SELECT parent_geo_entity_id FROM published_attraction_achievement WHERE slug LIKE 'le-morne-brabant%'))""".trimIndent(),
+                UUID::class.java
+            ))
+            assertPublishedSlugs(property, setOf("le-morne-brabant"))
+        }
+        assertOnePlace()
+        verifySuccession(island, "le-morne-brabant-v2", property, "le-morne-brabant")
+        verifySuccession(island, "le-morne-brabant", property, "le-morne-brabant")
+        catalogSync.sync()
+        assertOnePlace()
     }
 
     @Test

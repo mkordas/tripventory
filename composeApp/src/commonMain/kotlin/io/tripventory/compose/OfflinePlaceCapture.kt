@@ -31,6 +31,8 @@ internal fun rememberPlaceCatalogue(api: TravelDataApi, preferences: Settings): 
  */
 internal suspend fun PlaceOfflineCatalogue.refreshInBackground() {
     delay(PLACE_REFRESH_DELAY_MS)
+    // The browser may have gone offline since the launch effect scheduled this refresh.
+    if (OfflineMode.disconnected.value) return
     bestEffort { withTimeout(PLACE_REFRESH_TIMEOUT_MS) { refresh() } }
 }
 

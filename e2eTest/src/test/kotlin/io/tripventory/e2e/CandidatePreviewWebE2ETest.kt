@@ -64,7 +64,9 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
         page.navigate("$webBaseUrl/#/explore")
         // The photo contract is independent of the map viewport. Use the public global list
         // instead of trying to scroll a nested desktop result pane via the outer map gutter.
-        page.locator("#explore-toggle-map").clickCompose()
+        // Geometry alone can be ahead of the actual canvas. Sample the painted toggle.
+        page.locator("#explore-toggle-map").scrollComposeInMainList(minimumStableMillis = 350L)
+        page.locator("#explore-toggle-map").clickPaintedControl("main-scroll-list")
         val fullList = page.locator("#explore-full-list-mode")
         assertThat(fullList).isVisible()
         page.fillCompose("Search countries, cities, sights or airports", "Iguazu")
@@ -319,8 +321,14 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
             // via its canvas filter control first, then require a visible,
             // actionable native input. Playwright clicks the real browser input
             // rather than clicking a hidden stale rectangle or injecting focus.
-            page.locator("#explore-filter-toggle").scrollComposeInMainList(verticalInset = 140.0, minimumStableMillis = 350L)
+            page.locator("#explore-filter-toggle").scrollComposeInMainList(verticalInset = 96.0, minimumStableMillis = 350L)
             assertThat(search).isVisible()
+            page.waitForCondition {
+                val input = search.boundingBox()
+                val list = page.locator("#main-scroll-list").boundingBox()
+                input != null && list != null && input.y >= list.y &&
+                    input.y + input.height <= list.y + list.height
+            }
             search.click()
             page.waitForCondition { search.evaluate("element => element.matches(':focus')") == true }
             page.keyboard().press("ControlOrMeta+A")
@@ -376,10 +384,16 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
     private fun saveReviewedScoreCard(frameResult: Boolean) {
         page.navigate("$webBaseUrl/#/explore/collections")
         val worldIconsToggle = page.locator("#world-set-toggle-unesco-sights")
-        // The tab mounts before its asynchronously loaded collection cards.
-        worldIconsToggle.waitFor()
+        // The direct Collections hash moves to the legacy anchor after the hub mounts.
+        // Wait for that real scroll before the first physical collection interaction;
+        // mounted semantics alone may still be attached to a moving canvas.
+        waitForCollectionsAnchor(page)
+        val bottomInset = if (checkNotNull(page.viewportSize()).width < 600) 112.0 else 0.0
+        worldIconsToggle.scrollComposeInMainList(browserBottomInset = bottomInset, minimumStableMillis = 350L)
         assertThat(worldIconsToggle).hasAttribute("aria-label", Pattern.compile("Show items|Hide items"))
-        if (worldIconsToggle.getAttribute("aria-label") == "Show items") worldIconsToggle.clickComposeInMainList()
+        if (worldIconsToggle.getAttribute("aria-label") == "Show items") {
+            worldIconsToggle.clickPaintedControl("main-scroll-list")
+        }
         assertThat(worldIconsToggle).hasAttribute("aria-label", "Hide items")
         // The canonical World Icons Matterhorn has both approved published art and a real reviewed seed.
         // Do not fabricate a score in a response or treat the unrelated Colosseum draft art as published.
