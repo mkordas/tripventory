@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:1194": {
+      "owner": "dot-d1043-member-journeys",
+      "expectedHead": "a35ea481266771bff6f3978ad8b9b94f2a75429d",
+      "baseHead": "2605dfc8e4a9258c1c945687ebc5bb17f29d2435",
+      "leaseUntil": "2026-12-29T09:49:02.143Z"
+    }
+  }
 }
