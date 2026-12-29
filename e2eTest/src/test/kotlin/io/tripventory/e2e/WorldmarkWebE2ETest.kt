@@ -46,7 +46,12 @@ class WorldmarkWebE2ETest : WebE2ESupport() {
         val sights = seedSights(12).map { it.asJsonObject }.sortedBy { it["name"].asString.lowercase() }
         page.setViewportSize(390, 844)
         page.navigate("$webBaseUrl/#/overview")
-        page.locator("#overview-worldmark").clickCompose()
+        val worldmark = page.locator("#overview-worldmark")
+        // Real pixels and the same clipped geometry must settle across the
+        // offline receipt's two-second reflow window before the single click.
+        check(worldmark.isEnabled())
+        val hit = worldmark.requirePaintedRouteTarget(paneId = "main-scroll-list", minimumStableMillis = 2500L)
+        page.mouse().click(hit.x + hit.width / 2.0, hit.y + hit.height / 2.0)
         val header = page.locator("#worldmark-ring-PLACES")
         header.clickCompose()
         val third = member("PLACES-2", sights[2]["name"].asString)
