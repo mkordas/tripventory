@@ -503,6 +503,25 @@ class OfflineReadCacheTest {
         assertFalse(failed.await())
         assertEquals(DateOnlyReceiptStatus.Failed, cache.dateOnlyReceipt.value.status)
 
+        // A new read retires a delayed receipt even before a new write or a denial.
+        for (retire in listOf(false, true)) {
+            newWrite()
+            val delayed = async { cache.confirmsDateOnlyHistoryGeneration(fresh, launchLateReceipt = ::observe) }
+            storage.started.await()
+            advanceTimeBy(2_000)
+            runCurrent()
+            assertFalse(delayed.await())
+            assertEquals(DateOnlyReceiptStatus.Pending, cache.dateOnlyReceipt.value.status)
+            val receipt = checkNotNull(lateJob)
+            if (retire) cache.beginPrivateRead(key)
+            storage.gate.complete(true)
+            runCurrent()
+            assertTrue(receipt.isCompleted)
+            val expected = if (retire) DateOnlyReceiptStatus.Unconfirmed else DateOnlyReceiptStatus.None
+            assertEquals(expected, cache.dateOnlyReceipt.value.status)
+            assertTrue(events.isEmpty(), "A late confirmation cannot publish a generic success")
+        }
+
         // External cancellation remains cancellation, not a synthesized write warning.
         newWrite()
         val beforeCancel = cache.dateOnlyReceipt.value

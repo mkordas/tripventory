@@ -72,6 +72,46 @@ class PublicationReviewTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "identity not active"):
                 verify_canonical_migrations(root, catalogue, root)
 
+    def test_unesco_survivor_needs_one_place_one_key_and_one_achievement_parent(self):
+        from audit_coordinates import point
+        fields = "id\tname\tcountries\tcategory\tsource\taliases\twow\tunique\tsignificance\tappeal\ticonic\ttags\n"
+        def nomination(key):
+            return "\t".join([key, "Peak", "MUS", "NATURAL_SITE", "https://whc.unesco.org/en/list/7/"] + [""] * 6) + "\tpeak\n"
+        prop = point(1, 2, "MUS", "unesco:7", "unesco:7")
+        other = point(1, 2, "MUS", "curated:peak", "catalogue:peak")
+        valid = {"unesco:7": prop}
+        def achievements(*parents):
+            # No map points: the gate must not depend on them.
+            return "parent_slug\tachievement_slug\tlatitude\tlongitude\n" + "".join(
+                f"{parent}\tpeak\t\t\n" for parent in parents)
+        with TemporaryDirectory() as directory:
+            root = Path(directory) / "sets"
+            root.mkdir()
+            roster = Path(directory) / "attraction-achievements.tsv"
+            roster.write_text(achievements("unesco-7"), encoding="utf-8")
+            header = "curated_slug\tunesco_ref\trelation\treason\n"
+            (root / "pending-canonical-migrations.tsv").write_text(header, encoding="utf-8")
+            (root / "canonical-migrations.tsv").write_text(
+                header + "peak\t7\tUNESCO_CANONICAL\tReviewed\n", encoding="utf-8")
+            (root / "unesco-curated-related.tsv").write_text("slug\tunesco_ref\tsource\n", encoding="utf-8")
+            (root / "reserve.tsv").write_text(fields, encoding="utf-8")
+            (root / "candidates.tsv").write_text(fields + nomination("unesco-7"), encoding="utf-8")
+            self.assertEqual(["peak"], verify_canonical_migrations(root, valid, root))
+            for extra in ({"curated:peak": other}, {"curated:other": prop}):
+                with self.subTest(extra=extra), self.assertRaisesRegex(ValueError, "curated twin"):
+                    verify_canonical_migrations(root, valid | extra, root)
+            for parents in ((), ("island",), ("unesco-7", "island")):
+                roster.write_text(achievements(*parents), encoding="utf-8")
+                with self.subTest(parents=parents), self.assertRaisesRegex(ValueError, "must belong only"):
+                    verify_canonical_migrations(root, valid, root)
+            roster.write_text(achievements("unesco-7"), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "Unknown applied"):
+                verify_canonical_migrations(root, {}, root)
+            for keys in (["peak"], ["peak", "unesco-7"], []):
+                (root / "candidates.tsv").write_text(fields + "".join(map(nomination, keys)), encoding="utf-8")
+                with self.subTest(keys=keys), self.assertRaisesRegex(ValueError, "Research key"):
+                    verify_canonical_migrations(root, valid, root)
+
     def test_pending_migration_ledger_is_validated(self):
         header = "curated_slug\tunesco_ref\trelation\treason\n"
         with TemporaryDirectory() as directory:

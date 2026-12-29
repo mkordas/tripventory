@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.foundation.clickable
@@ -56,10 +58,11 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 
 @Composable
-fun AirportExplorerPanel(
+internal fun AirportExplorerPanel(
     api: AirportDirectoryApi,
     selected: AirportDirectoryItemDto?,
     onSelectionChanged: (AirportDirectoryItemDto?) -> Unit,
+    lostToTime: LostToTimeShelfState?,
     accountNamespace: String = "local",
     /** On-device airport copy and history; when given, the profile shows rarity, traits and the user's own counts. */
     collector: AirportCollectorSources? = null,
@@ -188,8 +191,8 @@ fun AirportExplorerPanel(
     }
 
     Card(
-        shape = RoundedCornerShape(24.dp),
-        colors = CardDefaults.cardColors(containerColor = if (selected == null) MaterialTheme.colorScheme.surfaceContainerHigh else MaterialTheme.colorScheme.background),
+        shape = MaterialTheme.shapes.extraLarge,
+        colors = CardDefaults.cardColors(containerColor = if (selected == null) MaterialTheme.colorScheme.surfaceContainerLow else MaterialTheme.colorScheme.background),
         modifier = Modifier.fillMaxWidth().testTag("airport-explorer")
     ) {
         Column(
@@ -202,6 +205,8 @@ fun AirportExplorerPanel(
                     value = query,
                     onValueChange = ::setDirectoryQuery,
                     modifier = Modifier.fillMaxWidth().focusRequester(airportSearchFocus).testTag("airport-search"),
+                    shape = MaterialTheme.shapes.medium,
+                    leadingIcon = { Icon(Icons.Filled.Search, null) },
                     trailingIcon = if (query.isNotEmpty()) {
                         {
                             IconButton(
@@ -221,8 +226,11 @@ fun AirportExplorerPanel(
                     singleLine = true
                 )
             }
-            results.forEach { airport ->
-                TextButton(
+            results.forEachIndexed { index, airport ->
+                if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                Surface(
+                    shape = MaterialTheme.shapes.medium,
+                    color = MaterialTheme.colorScheme.surfaceContainerLow,
                     onClick = {
                         focusManager.clearFocus(force = true)
                         selectedBoardTab = "DEPARTURES"
@@ -232,14 +240,7 @@ fun AirportExplorerPanel(
                     },
                     modifier = Modifier.fillMaxWidth().testTag("airport-result-${airport.lookupIdentifier ?: airport.geoEntityId}")
                 ) {
-                    Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text(airport.name, fontWeight = FontWeight.SemiBold)
-                        Text(
-                            listOfNotNull(airport.cityName, airport.countryName, airport.iataCode, airport.icaoCode).distinct().joinToString(" · "),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
+                    AirportDirectoryResult(airport)
                 }
             }
 
@@ -260,7 +261,7 @@ fun AirportExplorerPanel(
                 )
             }
 
-            if (selected == null && !disconnected) LostToTimeShelf(api, accountNamespace, onOpenFlight)
+            if (selected == null && !disconnected && query.isBlank() && lostToTime != null) LostToTimeShelf(lostToTime, onOpenFlight)
 
             if (selected != null) {
                 TextButton(onClick = { focusManager.clearFocus(force = true); setDirectoryQuery("") }, modifier = Modifier.testTag("airport-search-clear")) {
@@ -302,6 +303,34 @@ internal fun airportKnowledgeIata(
     if (selected == null || profile == null || selected.geoEntityId != profile.geoEntityId ||
         selected.lifecycleStatus != "ACTIVE" || profile.lifecycleStatus != "ACTIVE") return null
     return profile.iataCode?.trim()?.uppercase()?.takeIf { it.matches(Regex("[A-Z0-9]{3}")) }
+}
+
+@Composable
+private fun AirportDirectoryResult(airport: AirportDirectoryItemDto) {
+    val code = airport.iataCode?.takeIf { it.isNotBlank() } ?: airport.icaoCode?.takeIf { it.isNotBlank() }
+    val detail = listOfNotNull(airport.cityName, airport.countryName, airport.icaoCode)
+        .filter { it.isNotBlank() && it != code }.distinct().joinToString(" · ")
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 64.dp).padding(vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        if (code != null) {
+            Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.primaryContainer) {
+                Text(
+                    code, Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                    style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold,
+                    color = MaterialTheme.colorScheme.onPrimaryContainer
+                )
+            }
+        }
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(airport.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+            if (detail.isNotEmpty()) Text(detail, style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
 }
 
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)

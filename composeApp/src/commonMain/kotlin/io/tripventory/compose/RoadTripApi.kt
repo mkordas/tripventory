@@ -24,6 +24,7 @@ import io.tripventory.shared.api.HistoricalRoadTripRequestDto
 import io.tripventory.shared.api.PlaceDto
 import io.tripventory.shared.api.RoadTripDto
 import io.tripventory.shared.api.RoadTripTrackPointRequestDto
+import io.tripventory.shared.api.TripUniqueContributionDto
 import io.tripventory.shared.api.StartRoadTripRecordingRequestDto
 import io.tripventory.shared.api.TrackAppendResultDto
 import kotlinx.serialization.json.Json
@@ -38,6 +39,8 @@ interface RoadTripApi {
     suspend fun list(): List<RoadTripDto>
     /** One trip with its GPS track points (for the map). */
     suspend fun get(tripId: String): RoadTripDto
+    /** Countries and cities whose only atlas credit is this completed trip. */
+    suspend fun uniqueContribution(tripId: String): TripUniqueContributionDto
     suspend fun delete(tripId: String)
     /** The trip as GPX 1.1 text (recorded track, or the city stops of a typed-in trip). */
     suspend fun exportGpx(tripId: String): String
@@ -84,6 +87,10 @@ class KtorRoadTripApi(
 
     override suspend fun get(tripId: String): RoadTripDto = call { token ->
         http.get("$baseUrl/api/v1/road-trips/$tripId") { auth(token); parameter("includePoints", true) }.body()
+    }
+
+    override suspend fun uniqueContribution(tripId: String): TripUniqueContributionDto = call { token ->
+        http.get("$baseUrl/api/v1/road-trips/$tripId/unique-contribution") { auth(token) }.body()
     }
 
     override suspend fun delete(tripId: String) = call { token ->

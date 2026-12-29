@@ -554,9 +554,9 @@ class OverviewWebE2ETest : WebE2ESupport() {
         assertTrue((page.evaluate("document.documentElement.scrollWidth") as Number).toInt() <= 390)
         assertThat(page.getByText("Kopia offline nie została zaktualizowana")).hasCount(0)
         captureEvidence("explore-polish-phone")
-        page.locator("#explore-tab-collections").clickCompose()
+        page.openOverviewDetails()
         page.getByLabel("Szukaj krajów, miast, atrakcji lub lotnisk").waitFor()
-        page.getByText("Kolekcje świata", Page.GetByTextOptions().setExact(true)).waitFor()
+        page.locator("#explore-world-collections-title").waitFor()
         val unesco = page.locator("#world-set-unesco-heritage")
         val description = page.locator("#world-set-description-unesco-heritage")
         description.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.ATTACHED))
@@ -675,11 +675,28 @@ class OverviewWebE2ETest : WebE2ESupport() {
         requirePopulatedWorldmark()
         val sightsAction = page.locator("#home-sights-browse-all")
         sightsAction.waitFor()
-        val action = checkNotNull(sightsAction.boundingBox())
-        val map = checkNotNull(page.locator("#country-map-canvas").boundingBox())
-        assertTrue(action.height in 40.0..64.0 && action.x >= map.x &&
-            action.x + action.width <= map.x + map.width && action.width >= map.width * 0.9,
-            "Sights progress must stay in one compact row aligned with the desktop atlas")
+        val mapCanvas = page.locator("#country-map-canvas")
+        // A responsive Compose semantics node survives resize; sample both controls
+        // in one layout instead of comparing two measurements from different frames.
+        val alignment = sightsAction.or(mapCanvas)
+        fun compactAligned(): Boolean = alignment.evaluateAll("""
+            nodes => {
+                if (nodes.length !== 2) return false;
+                const action = nodes.find(n => n.id === 'home-sights-browse-all')?.getBoundingClientRect();
+                const map = nodes.find(n => n.id === 'country-map-canvas')?.getBoundingClientRect();
+                return !!action && !!map && map.width > 0 && action.height >= 40 && action.height <= 64 &&
+                    action.x >= map.x && action.x + action.width <= map.x + map.width && action.width >= map.width * 0.9;
+            }
+        """.trimIndent()) == true
+        var alignedSince = 0L
+        page.waitForCondition {
+            if (!compactAligned()) { alignedSince = 0L; false }
+            else {
+                if (alignedSince == 0L) alignedSince = System.nanoTime()
+                System.nanoTime() - alignedSince >= 350_000_000L
+            }
+        }
+        assertTrue(compactAligned(), "Sights progress must stay in one compact row aligned with the desktop atlas")
         val wideWidth = checkNotNull(worldmark.boundingBox()).width
         captureEvidence("atlas-header-wide-dark")
         page.setViewportSize(390, 844)
@@ -983,7 +1000,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         // Screenshot review temporarily changes the responsive layout and may
         // scroll the content. Reacquire the tab inside the actual main list.
         assertTrue(page.url().endsWith("#/explore/visits"), page.url())
-        page.locator("#explore-tab-map").clickComposeInMainList()
+        page.locator("#navigation-explore").clickCompose()
         page.waitForCondition { page.url().endsWith("#/explore") }
         page.locator("#explore-map-screen").waitFor()
         page.locator("#explore-sight-map").waitFor()
@@ -993,7 +1010,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.locator("#explore-omni-search").waitFor()
         page.getByLabel("Search sights and UNESCO places").waitFor()
         page.locator("[id^=explore-result-]").first().waitFor()
-        captureResponsiveEvidence("explore-wide", "explore-phone", page.locator("#explore-tab-map"))
+        captureResponsiveEvidence("explore-wide", "explore-phone", page.locator("#explore-counter-line"))
 
         // The layout can wrap the tool bar without changing the route. The
         // main-list click helper waits for stable canvas bounds after resize.
@@ -1014,8 +1031,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.waitForCondition { page.url().endsWith("#/explore") }
         page.locator("[id^=explore-result-][aria-selected=true]").waitFor()
 
-        page.locator("#explore-tab-collections").clickComposeInMainList()
-        page.waitForCondition { page.url().endsWith("#/explore/collections") }
+        page.openOverviewDetails()
         page.locator("#explore-omni-search").waitFor()
         page.getByText("Filter by rarity", Page.GetByTextOptions().setExact(true)).waitFor()
         page.locator("#explore-world-collections-title").waitFor()
