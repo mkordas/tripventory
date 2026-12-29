@@ -46,7 +46,14 @@ internal data class MercatorAtlasGeometry(
     val rings: List<MercatorRingPath>,
     val parallelsY: List<Pair<Boolean, Float>>,
     val meridiansX: List<Float>,
-)
+) {
+    // All unvisited and visited shores share the same two opaque strokes. Preserve
+    // disjoint contours, but submit them once per pass instead of once per island.
+    // Other maps using only the projected rings need no duplicate path storage.
+    val contours: Path by lazy {
+        Path().apply { for (ring in rings) addPath(ring.path) }
+    }
+}
 
 internal data class AtlasPalette(
     val oceanTop: Color,
@@ -280,8 +287,8 @@ private fun DrawScope.drawAtlasBasemap(
             // borders stay fine, even where several countries meet.
             if (night && camera.zoom <= 5.0) {
                 // Opaque passes keep island chains from accumulating a bright halo.
-                for (ring in geometry.rings) drawPath(ring.path, Color(0xFF112E3B), style = shelf)
-                for (ring in geometry.rings) drawPath(ring.path, Color(0xFF193E48), style = inshore)
+                drawPath(geometry.contours, Color(0xFF112E3B), style = shelf)
+                drawPath(geometry.contours, Color(0xFF193E48), style = inshore)
             }
             // Territory polygons
             for (ring in geometry.rings) {
