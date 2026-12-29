@@ -272,7 +272,8 @@ class QuickCaptureWebE2ETest : WebE2ESupport() {
     @Tag("mobile")
     fun `quick flight opens the origin input ready for typing`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/explore")
-        capture("add-flight")
+        page.clickVisibleExploreTool("global-quick-capture")
+        page.locator("#quick-capture-add-flight").clickCompose()
         page.waitForCondition { page.url().endsWith("#/flights") }
         val origin = page.locator("#origin-airport-field")
         assertThat(origin).isVisible()

@@ -760,7 +760,7 @@ class UnescoWebE2ETest : WebE2ESupport() {
         val filters = page.locator("#explore-filter-toggle")
         // The desktop toolbar starts above the map. Wait for the whole button
         // to settle in the browser without scrolling the newly mounted results.
-        filters.clickCompose(requireWholeBounds = true, minimumStableMillis = 350L)
+        page.clickVisibleExploreTool("explore-filter-toggle")
         page.locator("#explore-facet-country").clickComposeInMainList()
         page.fillCompose("Find an option", "France", testTagOverride = "explore-facet-search")
         page.locator("#explore-filter-country-FRA").clickComposeInMainList()
@@ -1177,7 +1177,7 @@ class UnescoWebE2ETest : WebE2ESupport() {
             page.locator("[id^='explore-result-']").first().waitFor()
             val around = page.locator("#explore-lens-around")
             val surprise = page.locator("#explore-lens-surprise")
-            around.scrollComposeIntoView(bottomInset = 112.0)
+            around.requireStablePaintedBounds(browserBottomInset = 112.0)
             for (control in listOf(around, surprise)) {
                 val box = requireNotNull(control.boundingBox())
                 assertTrue(box.width >= 48.0 && box.height >= 48.0, "Lens targets must be at least 48 px")

@@ -19,7 +19,7 @@ class ExploreFiltersWebE2ETest : WebE2ESupport() {
         page.navigate("$webBaseUrl/#/explore/map")
         // The initial map shell can shift as the published catalogue replaces its loading state.
         page.locator("[id^='explore-result-']").first().waitFor()
-        page.locator("#explore-filter-toggle").clickComposeInMainList()
+        page.clickVisibleExploreTool("explore-filter-toggle")
         page.locator("#explore-facet-country").clickComposeInMainList()
         val picker = page.locator("#explore-facet-picker-country")
         assertThat(picker).isVisible()

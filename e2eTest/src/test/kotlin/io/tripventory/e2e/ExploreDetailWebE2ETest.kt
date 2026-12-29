@@ -1338,7 +1338,7 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
         map.waitFor()
         // The global Full list toggle is folded into the phone filter sheet (TV-1022 D3).
         // Measure the real canvas target after the map and its mobile layout are mounted.
-        page.locator("#explore-filter-toggle").clickComposeInMainList()
+        page.clickVisibleExploreTool("explore-filter-toggle")
         page.locator("#explore-toggle-map").clickComposeInMainList()
         page.locator("#explore-filter-toggle").clickComposeInMainList()
         page.locator("#explore-full-list-mode").waitFor()
