@@ -85,8 +85,7 @@ class OfflineReadCache(
         explicitNulls = false
     }
 
-    // Account-local authoritative denials survive reopening a route or restarting offline.
-    // A generation makes a late success unable to clear a newer denial.
+    // Durable denials survive restarts and supersede older reads.
     private val denialSerializer = SetSerializer(String.serializer())
     private val storedInitialDenials = load(KEY_PRIVATE_READ_DENIALS, denialSerializer).orEmpty()
     private val initialDenials = storedInitialDenials + legacySensitiveDenials()
@@ -102,10 +101,7 @@ class OfflineReadCache(
     val flightPackAccess = flightPackPersistence.flightPackAccess
     private val _travelFilmHistoryRevision = MutableStateFlow(0L)
     val travelFilmHistoryRevision = _travelFilmHistoryRevision.asStateFlow()
-    // The independently persisted small witness describes the exact authoritative source
-    // we attempted to save, not whether an asynchronous platform write returned Stored.
-    // On cold reopen its digest must match actual readable bytes. Older legacy caches
-    // with no witness remain supported until their first authoritative replacement.
+    // On reopen, match the intended source digest against readable bytes. Legacy caches gain a witness on replacement.
     private val filmWitnessStorage: OfflineCacheStorage
         get() = (storage as? MigratingStorage)?.countryFallbackMarkerStorage() ?: storage
     private fun filmWitnessKey(key: String) = "tripventory.cache.$namespace.film-source-witness.$key"
@@ -189,8 +185,7 @@ class OfflineReadCache(
             if (scope == KEY_VISIT_TIMELINE) (evictOnFailure + KEY_VISITS).distinct() else evictOnFailure,
             relatedDenial, countryProgress = null, grantCurrent = grantCurrent)
 
-    // A journey denial never deletes the user's archive. The fallback witness is
-    // independent of the primary marker, including when its write/readback fails.
+    // Journey denials preserve the archive and use an independent fallback.
     private suspend fun persistJourneyFallback(scope: String): Boolean {
         val fallback = (storage as? MigratingStorage)?.countryFallbackMarkerStorage() ?: return false
         return try {
@@ -219,11 +214,9 @@ class OfflineReadCache(
         val epoch = cacheEpoch
         _privateReadDenials.update { it + scope }
         _privateReadRevocations.update { it.copy(scopes = it.scopes + (scope to attempt)) }
-        // Revocation was authoritative before waiting for the lock. A later begin
-        // does not retract it; route disposal must not skip the durable attempt.
+        // Persist revocations even after a new read or route disposal.
         val confirmed = withContext(NonCancellable) {
-            // The admission deadline belongs to each storage operation, not to
-            // the wait for an unrelated account-local marker transaction.
+            // Time each storage operation separately from lock acquisition.
             denialPersistence.withLock {
                 if (cacheEpoch != epoch || !privateReadDenied(scope)) return@withLock false
                 val fallback = withTimeoutOrNull(900L) { persistJourneyFallback(scope) } == true
@@ -250,8 +243,7 @@ class OfflineReadCache(
             if (recovering && !privateFlightHistoryStorageAvailable) return@withLock false
             if (withTimeoutOrNull(2_000L) { reconcileArchive() } != true || !current()) return@withLock false
             if (!recovering) return@withLock !privateReadDenied(scope)
-            // Before clearing the primary, establish/retain a separate fallback
-            // witness. It is removed only after the primary grant is confirmed.
+            // Retain the fallback until the primary grant commits.
             suspend fun repair() {
                 if (cacheEpoch != epoch) return
                 withContext(NonCancellable) {
@@ -336,10 +328,7 @@ class OfflineReadCache(
         currentCoroutineContext().ensureActive()
         if (cacheEpoch != epoch || !currentPrivateRead(key, attempt)) return false
         if (!privateReadDenied(key)) {
-            // A current authoritative response for an already allowed scope does
-            // not change any refusal marker. Do not wait for an unrelated scope's
-            // storage transaction before publishing it. A surviving durable
-            // refusal (if storage was uncertain) remains fail-closed on restart.
+            // Allowed scopes need no marker write. Uncertain durable denials still block on restart.
             save(key, serializer, fresh)
             return cacheEpoch == epoch && currentPrivateRead(key, attempt) && !privateReadDenied(key)
         }
