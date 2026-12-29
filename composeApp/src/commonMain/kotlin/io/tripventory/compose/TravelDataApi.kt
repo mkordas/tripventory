@@ -646,7 +646,7 @@ class KtorTravelDataApi(
     override suspend fun lookupCityEquivalents(cityIds: List<String>): List<CityEquivalentDto> {
         if (cityIds.isEmpty()) return emptyList()
         return call { token ->
-            // The token provider can suspend after the caller last checked connectivity.
+            // Token lookup can suspend.
             if (OfflineMode.disconnected.value) throw kotlinx.io.IOException("Browser offline")
             http.get("$baseUrl/api/v1/places/city-equivalents") {
                 auth(token); parameter("cityIds", cityIds.joinToString(","))
@@ -656,7 +656,7 @@ class KtorTravelDataApi(
 
     override suspend fun entityDetail(entityId: String): EntityDetailDto? = quickVisitCall { token ->
         require(quickVisitNamespace == null || quickVisitWriteAllowed)
-        // Do not turn a known disconnect after token acquisition into a remote read.
+        // Recheck connectivity after token lookup.
         if (OfflineMode.disconnected.value) throw kotlinx.io.IOException("Browser offline")
         try {
             http.get("$baseUrl/api/v1/entities/$entityId") { auth(token) }.body<EntityDetailDto>()

@@ -3,7 +3,6 @@ package io.tripventory.compose
 import io.tripventory.compose.records.MarginaliaShareDialog
 import io.tripventory.compose.records.rememberMarginaliaRouteShelf
 import io.tripventory.compose.records.marginaliaShelf
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import io.tripventory.compose.common.ErrorBanner
 import io.tripventory.compose.common.UserFacingError
 import io.tripventory.compose.explore.lens.rememberTripSourcesValue
@@ -274,12 +273,12 @@ internal fun AppRouteHost(
                 val isFirstRunOverview = isOverviewPage &&
                     route == AppRoute.Overview &&
                     io.tripventory.compose.overview.firstAtlasEntryVisible(dashboardState, firstAtlasDismissed)
+                val rarityNavigation = rememberOverviewRarityNavigation(accountNamespace, readCache, routeState, mainListState,
+                    !isFirstRunOverview && overviewPrefs.showRarityVaultPreview, rarestFinds, navigate)
                 val overviewWidgetsVisible = io.tripventory.compose.overview.overviewDisclosuresVisible(
                     state = dashboardState, dismissed = firstAtlasDismissed,
                     isFirstRunOverview = isFirstRunOverview, hasWidgetDeepLink = route.overviewWidget() != null,
                 )
-                val rarityNavigation = rememberOverviewRarityNavigation(accountNamespace, readCache, routeState, mainListState,
-                    !isFirstRunOverview && overviewPrefs.showRarityVaultPreview, rarestFinds, navigate)
                 val safeInsets = WindowInsets.safeDrawing.asPaddingValues()
                 Row(modifier = Modifier.fillMaxSize()) {
                     if (expandedLayout) {
@@ -466,8 +465,8 @@ internal fun AppRouteHost(
             }
             androidx.compose.foundation.text.selection.SelectionContainer { LazyColumn(
                 state = mainListState,
-                modifier = Modifier.widthIn(max = mainContentMaxWidth).fillMaxSize().testTag("main-scroll-list").then(rarityNavigation.listModifier)
-                    .onSizeChanged { mainViewportPx = it.height },
+                modifier = Modifier.widthIn(max = mainContentMaxWidth).fillMaxSize().testTag("main-scroll-list")
+                    .then(rarityNavigation.listModifier).onSizeChanged { mainViewportPx = it.height },
                 contentPadding = listLayout.padding,
                 verticalArrangement = Arrangement.spacedBy(listLayout.itemSpacing)
             ) {

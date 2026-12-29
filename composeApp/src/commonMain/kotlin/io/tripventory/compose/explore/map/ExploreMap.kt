@@ -341,6 +341,7 @@ fun ExploreMap(
             territoryOptions = territoryOptions,
             modifier = Modifier.fillMaxSize(),
             showCountryLabels = showSinglePlaceLabel,
+            mapControlsBounds = clusterBadgeObstruction,
             labelAvoidPoints = if (showSinglePlaceLabel) nodes.filterIsInstance<MapNode.Place>()
                 .mapNotNull { it.anchor ?: anchorLookup(it.id) } else emptyList(),
         )

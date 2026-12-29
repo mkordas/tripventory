@@ -48,6 +48,11 @@ class JourneyCollectorRulesTest {
         assertTrue(resolve(footprint, listOf(flight.copy(actualEndpointKnown = false))).isEmpty())
         assertTrue(resolve(footprint.copy(landings = mapOf("flight" to LandingClass.TRANSIT)), listOf(flight)).isEmpty())
         assertTrue(resolve(footprint.copy(transportArrivals = arrivals.dropLast(1)), listOf(flight)).isEmpty())
+        // A helicopter transfer between two stops supplies no completed stay landing.
+        val helicopter = footprint.copy(landings = emptyMap(), transportArrivals = arrivals.map {
+            if (it.mode == TravelMode.BUS) it.copy(mode = TravelMode.HELICOPTER) else it
+        })
+        assertTrue(resolve(helicopter, emptyList()).isEmpty())
         // An unknown transport must not create a third credited entry mode.
         assertTrue(resolve(footprint.copy(transportArrivals = arrivals.map {
             if (it.mode == TravelMode.TRAIN) it.copy(mode = TravelMode.UNKNOWN) else it

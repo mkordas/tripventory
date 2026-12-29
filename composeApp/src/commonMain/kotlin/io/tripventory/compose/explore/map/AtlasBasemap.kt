@@ -163,6 +163,7 @@ fun AtlasBasemap(
     showCountryLabels: Boolean = false,
     /** Hybrid imagery draws only the approved vector labels above the pictures. */
     labelsOnly: Boolean = false,
+    mapControlsBounds: Rect? = null,
 ) {
     val darkTheme = MaterialTheme.colorScheme.surface.luminance() < 0.5f
     val palette = remember(darkTheme) { atlasPaletteFor(darkTheme) }
@@ -215,7 +216,7 @@ fun AtlasBasemap(
             val avoided = labelAvoidPoints.map { point ->
                 val p = camera.project(point)
                 Rect(p.x - 78.dp.toPx(), p.y - 28.dp.toPx(), p.x + 78.dp.toPx(), p.y + 58.dp.toPx())
-            } + Rect(size.width - controlsWidth, 0f, size.width, controlsHeight)
+            } + (mapControlsBounds ?: Rect(size.width - controlsWidth, 0f, size.width, controlsHeight))
             drawCountryLabels(labelRegions, names, labelMeasurer, darkTheme, avoided, project = camera::project)
         }
     }

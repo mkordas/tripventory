@@ -90,17 +90,18 @@ class AttractionAchievementCatalogTest {
     @Test
     fun `standalone parents do not alter fixed set membership`() {
         val standalone = sights.standaloneEntries
-        assertEquals(14, standalone.size)
+        assertEquals(15, standalone.size)
+        assertEquals("PEAK", standalone.single { it.slug == "jasna-chopok" }.categoryCode)
         assertTrue(standalone.none { parent -> sights.catalogs.any { set -> set.entries.any { it.geoEntityId == parent.geoEntityId } } })
         assertEquals(250, sights.catalog("WORLD_ICONS_250").entries.size)
         // The canyon overview links two independently visitable entities, never duplicate badges.
-        assertEquals(setOf("antelope-canyon"), standalone.filter { parent ->
+        assertEquals(setOf("antelope-canyon", "jasna-chopok"), standalone.filter { parent ->
             definitions.none { it.parentGeoEntityId == parent.geoEntityId }
         }.map { it.slug }.toSet())
         assertEquals(setOf("summit"), definitions.filter { it.parentSlug == "jungfrau" }.map { it.slug }.toSet())
         assertEquals(setOf("station", "sphinx-terrace", "ice-palace", "glacier-plateau"),
             definitions.filter { it.parentSlug == "jungfraujoch" }.map { it.slug }.toSet())
-        standalone.filterNot { it.slug == "antelope-canyon" }.forEach { parent ->
+        standalone.filterNot { it.slug in setOf("antelope-canyon", "jasna-chopok") }.forEach { parent ->
             assertTrue(definitions.any { it.parentGeoEntityId == parent.geoEntityId })
         }
         assertEquals(setOf("alauddin-lakes-v2", "kulikalon-lakes-v2", "chimtarga-pass"),
