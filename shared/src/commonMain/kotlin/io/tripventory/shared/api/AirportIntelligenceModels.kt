@@ -44,8 +44,11 @@ data class AirportProfileDto(
     val enplanements: AirportEnplanementsDto? = null,
     /** TV-1215: optional runway strips; null on older responses. Corrupt rows are dropped, never fatal. */
     @Serializable(with = AirportRunwayListSerializer::class)
-    val runways: List<AirportRunwayDto>? = null
-)
+    val runways: List<AirportRunwayDto>? = null,
+    val flightBoardAvailable: Boolean = false
+) {
+    val hasFlightBoard: Boolean get() = flightBoardAvailable || flightBoard != null
+}
 
 @Serializable
 data class AirportEnplanementsDto(val boardings: Long, val year: Int, val sourceUrl: String? = null)
@@ -92,7 +95,10 @@ data class AirportBoardFlightDto(
     val gate: String? = null,
     val status: String? = null,
     val delayMinutes: Int? = null,
-    val isCodeshare: Boolean = false
+    val isCodeshare: Boolean = false,
+    val scheduledDepartureUtc: String? = null,
+    val departureLocal: String? = null,
+    val arrivalLocal: String? = null
 )
 
 @Serializable
@@ -173,4 +179,29 @@ data class LostToTimeShelfDto(
     val items: List<LostToTimeContactDto> = emptyList(),
     /** Contacts beyond the bounded [items] list. */
     val remaining: Int = 0
+)
+
+/** Read-only snapshot. An unmatched leg can still show its airport pair. */
+@Serializable
+data class BoardRadarDto(
+    val origin: FlightJourneyAirportDto? = null,
+    val destination: FlightJourneyAirportDto? = null,
+    val refreshedAt: String? = null,
+    val status: String? = null,
+    val departureLocal: String? = null,
+    val arrivalLocal: String? = null,
+    val departureGate: String? = null,
+    val arrivalGate: String? = null,
+    val aircraft: String? = null,
+    val diversion: String? = null,
+    val actualDestination: FlightJourneyAirportDto? = null,
+    val observedAt: String? = null,
+    val latitude: Double? = null,
+    val longitude: Double? = null,
+    val heading: Double? = null,
+    val altitudeMeters: Int? = null,
+    val speedKmh: Int? = null,
+    val automaticRefresh: Boolean = false,
+    /** Provider identity from the server response; catalogue-only fallback has no source. */
+    val sourceCode: String? = null
 )

@@ -82,7 +82,13 @@ class AeroDataBoxAirportFlightBoardProvider(
                 gate = airportSide.textOrNull("gate"),
                 status = item.textOrNull("status"),
                 delayMinutes = AirportDelayIndexCalculator.delayMinutes(scheduled, estimated),
-                isCodeshare = isCodeshare
+                isCodeshare = isCodeshare,
+                scheduledDepartureUtc = item.path("departure").path("scheduledTime").textOrNull("utc")
+                    ?: item.path("departure").path("scheduledTime").textOrNull("local")?.let {
+                        runCatching { java.time.OffsetDateTime.parse(it.replace(' ', 'T')).toInstant().toString() }.getOrNull()
+                    },
+                departureLocal = item.path("departure").path("scheduledTime").textOrNull("local"),
+                arrivalLocal = item.path("arrival").path("scheduledTime").textOrNull("local")
             )
         }
     }
