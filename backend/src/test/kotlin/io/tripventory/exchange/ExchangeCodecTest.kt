@@ -30,6 +30,51 @@ class ExchangeCodecTest {
         }
     }
 
+    @Test fun visitCsvRespectsProjectedLimitsAndStandaloneIdentity() {
+        val point = visit("v", "Rome", "2023-08-03", "IT", 41.9, 12.5)
+        val trip = journey("Italy", listOf(point, point.copy(clientKey = "v2")))
+        val limit = List(1_000) { i -> trip.copy(clientKey = "journey-$i") }
+        val restored = roundTrip("csv", limit)
+        assertEquals(1_000, restored.size)
+        assertEquals(2_000, restored.sumOf { it.visits.size })
+        assertFailsWith<IllegalArgumentException> {
+            writeExchange("csv", limit + trip.copy(clientKey = "extra"))
+        }
+        assertFailsWith<IllegalArgumentException> {
+            writeExchange("csv", limit.dropLast(1) + limit.last().copy(
+                visits = trip.visits + point.copy(clientKey = "v3")))
+        }
+        val omitted = List(2_001) { StoryLegDraftDto("leg-$it", "BUS") }
+        val one = trip.copy(clientKey = "standalone-v", visits = listOf(point))
+        val grouped = trip.copy(clientKey = "grouped", legs = omitted)
+        val omittedJourney = trip.copy(clientKey = "not-exported", visits = emptyList(), legs = omitted)
+        val projected = roundTrip("csv", listOf(one, grouped, omittedJourney))
+        assertEquals(2, projected.size)
+        assertEquals(3, projected.sumOf { it.visits.size })
+        assertTrue(projected.all { it.legs.isEmpty() })
+        val single = projected.single { it.clientKey.startsWith("standalone-") }
+        assertTrue(single.clientKey.startsWith("standalone-"))
+        assertEquals("Rome", single.visits.single().rawMention)
+        assertTrue(single.legs.isEmpty())
+    }
+
+    @Test fun visitCsvPreservesExplicitSingleAndPartialRanksWithoutInventingEdges() {
+        val ranked = visit("v", "Rome").copy(orderRank = 7)
+        val single = roundTrip("csv", listOf(journey("Italy", listOf(ranked)))).single()
+        assertEquals("ORDERED", single.orderMode)
+        assertEquals(7, single.visits.single().orderRank)
+        assertTrue(single.orderEdges.isEmpty())
+        val partial = roundTrip("csv", listOf(journey("Italy", listOf(ranked, visit("v2", "Siena"))))).single()
+        assertEquals("PARTIAL", partial.orderMode)
+        assertEquals(listOf(7, null), partial.visits.map { it.orderRank })
+        assertTrue(partial.orderEdges.isEmpty())
+    }
+
+    @Test fun kmzMustFitItsExpandedReaderBudget() {
+        val hugePoint = visit("v", "Rome", lat = 41.9, lon = 12.5).copy(rawMention = "<".repeat(LIMIT / 4))
+        assertFailsWith<IllegalArgumentException> { writeExchange("kmz", listOf(journey("Italy", listOf(hugePoint)))) }
+    }
+
     @Test fun datedLegRequiresContinuousAirportIdentity() {
         val id = UUID.randomUUID()
         val start = LocalDate.of(2021, 1, 1)

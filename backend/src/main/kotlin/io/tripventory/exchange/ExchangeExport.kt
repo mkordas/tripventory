@@ -278,8 +278,19 @@ internal fun writeExchange(format: String, trips: List<StoryJourneyDraftDto>, ro
     return when (format) {
         "tvx" -> text("tvx.json","application/json",tvx(trips,externalIds,metadata))
         "csv" -> {
-            require(visits.isNotEmpty())
-            text("csv","text/csv",tables(trips,externalIds).getValue("visits.csv"))
+            // Count only records actually emitted by the visit-only format.
+            val projected = trips.filter { it.visits.isNotEmpty() }.map {
+                it.copy(legs = emptyList(), flights = emptyList(), orderEdges = emptyList())
+            }
+            requireExchangeSize(projected)
+            require(projected.all { it.clientKey.isNotBlank() } &&
+                projected.map { it.clientKey.trim() }.distinct().size == projected.size) {
+                "Exported CSV journey identities must be unique"
+            }
+            require(projected.filter { it.clientKey.startsWith("standalone-") }.all {
+                it.visits.size == 1 && it.visits.single().orderRank == null
+            }) { "A standalone CSV record must contain one unordered visit" }
+            text("csv","text/csv",visitsCsv(projected,externalIds,standaloneAsBlank = true))
         }
         "zip" -> {
             val files = tables(trips, externalIds)
@@ -332,8 +343,10 @@ internal fun writeExchange(format: String, trips: List<StoryJourneyDraftDto>, ro
                 }
                 append("</Document></kml>")
             }
-            if (format == "kmz") file("kmz","application/vnd.google-earth.kmz",pack(mapOf("doc.kml" to doc)))
-            else text("kml","application/vnd.google-earth.kml+xml",doc)
+            if (format == "kmz") {
+                require(doc.toByteArray().size <= LIMIT) { "Uncompressed KML exceeds 8 MiB" }
+                file("kmz","application/vnd.google-earth.kmz",pack(mapOf("doc.kml" to doc)))
+            } else text("kml","application/vnd.google-earth.kml+xml",doc)
         }
         "gpx" -> {
             require(points.isNotEmpty() || roads.any { it.trackPoints.isNotEmpty() })

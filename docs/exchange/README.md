@@ -7,7 +7,7 @@ Open **Past Trips → Travel files**. Choosing a file sends it to the signed-in 
 | File | Input | Output |
 |---|---|---|
 | TVX 1.0 and 1.1 JSON | Trips, individual visits, transport, dated flights and ordering constraints | Same travel facts, including notes, without GPS samples or booking references |
-| CSV | UTF-8 comma, semicolon or tab separated visits | Visit rows only |
+| CSV | UTF-8 comma, semicolon or tab separated visits | Visit rows only; blank journey ID for independent visits |
 | ZIP | Named tables or an archive of supported files; explicit standalone flag preserves independent records | Five CSV tables plus a Data Package descriptor |
 | OpenFlights / FlightMemory CSV | Date, From, To and optional Flight Number, including common German labels | Flight log columns for dates and airport pairs, without times |
 | GPX | Waypoints, route points or track endpoints | Labelled visit destination markers plus recorded tracks |
@@ -68,4 +68,4 @@ scripts/past-trips.sh "$file" --commit
 
 The first command prints counts. The second stops on unmatched places. Flight fixtures additionally require --confirm-passenger. The same bytes and user yield the same operation ID. Replaying the same selections returns the receipt. Changed selections for a committed file conflict. Changing file contents, even whitespace, starts a new operation and may create repeats. There is no destructive reset or cross-file upsert.
 
-Clients POST an ExchangeFile (name, base64) to /api/v1/stories/exchange/preview. Commit selected drafts to /api/v1/stories/commit using the returned operationId. GET /api/v1/stories/exchange/{format} returns name, mime and base64 for tvx, csv, zip, gpx, geojson, kml, kmz, openflights, flightmemory or ics. Limits are 8 MiB per file including expanded archive contents, 128 archive entries, 1000 journeys and 2000 events per import. Split larger datasets before import. Keep file contents and tokens out of logs.
+Clients POST an ExchangeFile (name, base64) to /api/v1/stories/exchange/preview. Commit selected drafts to /api/v1/stories/commit using the returned operationId. GET /api/v1/stories/exchange/{format} returns name, mime and base64 for tvx, csv, zip, gpx, geojson, kml, kmz, openflights, flightmemory or ics. Limits are 8 MiB per file including expanded archive contents, 128 archive entries, 1000 journeys and 2000 events per import. Visit-only CSV counts only emitted visit rows and their journey groups against these same limits; standalone visits remain independent. KMZ also checks the uncompressed KML size before export. Split larger datasets before import. Keep file contents and tokens out of logs.

@@ -147,9 +147,9 @@ internal fun readTables(files: Map<String,String>, lookup: PlaceLookup = { null 
             require(meta?.field("order_mode").let { it == null || it == "UNORDERED" })
         }
         val mode = when {
-            links.isEmpty() -> "UNORDERED"
-            ranked.size == points.size && ranked.isNotEmpty() -> "ORDERED"
-            else -> "PARTIAL"
+            ranked.isNotEmpty() && ranked.size == points.size -> "ORDERED"
+            links.isNotEmpty() || ranked.isNotEmpty() -> "PARTIAL"
+            else -> "UNORDERED"
         }
         val importedFlights = (air + flights[group].orEmpty()).mapIndexed { i,r -> flight(r, r.field("flight_id") ?: "f$i") }
         val fallbackTitle = if (group.standalone) points.singleOrNull()?.rawMention
@@ -178,21 +178,27 @@ private fun csv(header: String, rows: List<List<Any?>>): String = buildString {
     }
 }
 
-internal fun tables(trips: List<StoryJourneyDraftDto>, externalIds: Map<String,ExternalIds> = emptyMap()): Map<String,String> {
-    val files = linkedMapOf(
-        "journeys.csv" to csv("journey_id,title,order_mode,standalone", trips.map {
-            listOf(it.clientKey,it.title,it.orderMode,it.clientKey.startsWith("standalone-"))
-        }),
-        "visits.csv" to csv("journey_id,visit_id,place,country,date,order,latitude,longitude,notes,entity_type,place_external_ids,geo_entity_id,country_side_codes", trips.flatMap { j ->
+internal fun visitsCsv(trips: List<StoryJourneyDraftDto>, externalIds: Map<String,ExternalIds>,
+                       standaloneAsBlank: Boolean = false): String =
+    csv("journey_id,visit_id,place,country,date,order,latitude,longitude,notes,entity_type,place_external_ids,geo_entity_id,country_side_codes",
+        trips.flatMap { j ->
             j.visits.map {
                 require(it.countrySideIds.isEmpty() || it.countrySideCodes.isNotEmpty())
                 val refs = externalIds[it.geoEntityId]?.takeIf { ids -> ids.isNotEmpty() }
                 val portableRefs = refs?.let { ids -> buildJsonObject { ids.forEach { (source,id) -> put(source,id) } }.toString() }
                 val sides = buildJsonArray { it.countrySideCodes.forEach { code -> add(code) } }.toString()
-                listOf(j.clientKey,it.clientKey,it.rawMention,it.countryCode,it.time.label(),it.orderRank,it.latitude,it.longitude,
+                val journeyId = j.clientKey.takeUnless { standaloneAsBlank && it.startsWith("standalone-") }
+                listOf(journeyId,it.clientKey,it.rawMention,it.countryCode,it.time.label(),it.orderRank,it.latitude,it.longitude,
                     it.notes,it.entityType,portableRefs,it.geoEntityId.takeIf { refs == null },sides)
             }
+        })
+
+internal fun tables(trips: List<StoryJourneyDraftDto>, externalIds: Map<String,ExternalIds> = emptyMap()): Map<String,String> {
+    val files = linkedMapOf(
+        "journeys.csv" to csv("journey_id,title,order_mode,standalone", trips.map {
+            listOf(it.clientKey,it.title,it.orderMode,it.clientKey.startsWith("standalone-"))
         }),
+        "visits.csv" to visitsCsv(trips, externalIds),
         "legs.csv" to csv("journey_id,leg_id,travel_mode,direction,origin,destination,date", trips.flatMap { j ->
             j.legs.map { listOf(j.clientKey,it.clientKey,it.travelMode,it.direction,it.originLabel,it.destinationLabel,it.time?.label()) }
         }),
