@@ -22,6 +22,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
@@ -226,6 +227,7 @@ internal fun ExploreCollectionsHub(
     // A late One Away shelf or catalogue inserts rows above the deep-link target.
     // Wait for the first settled layout, including failed/empty responses. Reloads
     // must not pull the user back to the heading after they have scrolled away.
+    val sectionsReady by rememberUpdatedState(setsSettled && !unescoLoading && lastMembers != null)
     LaunchedEffect(focusSegment, active, accountNamespace) {
         if (!active || restoringEvidence) return@LaunchedEffect
         val target = when (focusSegment) {
@@ -233,7 +235,7 @@ internal fun ExploreCollectionsHub(
             "collections" -> collectionsInView
             else -> return@LaunchedEffect
         }
-        snapshotFlow { setsSettled && !unescoLoading && lastMembers != null }.first { it }
+        snapshotFlow { sectionsReady }.first { it }
         withFrameNanos { }
         withFrameNanos { }
         target.bringIntoView()
