@@ -106,6 +106,9 @@ val perfTest = tasks.register<Test>("perfTest") {
     testClassesDirs = sourceSets["test"].output.classesDirs
     classpath = sourceSets["test"].runtimeClasspath
     maxParallelForks = 1
+    // Standalone perf verification must not inherit another perf class's heap or Spring contexts.
+    // The profiled CI shard already isolates QueryBudgetPerformanceTest in its dedicated task.
+    if (backendCiShard == null) forkEvery = 1
     useJUnitPlatform { includeTags("perf") }
     // The profiled lane has a dedicated worker with GC diagnostics for this suite.
     if (backendCiShard == "profiled") filter { excludeTestsMatching(queryBudgetClass) }
