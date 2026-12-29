@@ -866,6 +866,7 @@ private fun FlightActionsRow(
     airports: Map<String, AirportSnapshotEntryDto>, api: FlightApi, strings: UiStrings, onRemoved: () -> Unit, onCancel: (SavedFlightOption) -> Unit
 ) {
     val scope = rememberCoroutineScope()
+    val demoRestricted = io.tripventory.compose.LocalDemoPrivateActionsBlocked.current
     var notice by remember(flight.id) { mutableStateOf<String?>(null) }
     var shareText by remember(flight.id) { mutableStateOf<String?>(null) }
     val routeCopy = listOf(origin, destination).takeIf { codes ->
@@ -893,7 +894,7 @@ private fun FlightActionsRow(
         bookingCode = if (includeBooking) runCatching { api.flightBooking(flight.id) }.getOrNull() else null
     )
     notice?.let { Text(it, color = MaterialTheme.colorScheme.primary, modifier = Modifier.testTag("flight-detail-notice")) }
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+    if (!demoRestricted) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         FlightQuickAction(Icons.Filled.Share, strings.text("flightd.quick_share"), onClick = { scope.launch { shareText = FlightShareText.build(facts()) } }, modifier = Modifier.weight(1f).testTag("flight-detail-share"))
         if (routeCopy != null) {
             FlightQuickAction(TripventoryIcons.Route, strings.text(UiTextAviation.FLIGHTD_COPY_ROUTE),
@@ -946,7 +947,7 @@ private fun FlightActionsRow(
             Text(strings.text(UiTextAviation.FLIGHTD_REMOVE))
         }
     }
-    shareText?.let { text ->
+    if (!demoRestricted) shareText?.let { text ->
         androidx.compose.foundation.text.selection.DisableSelection { AlertDialog(
             onDismissRequest = { shareText = null },
             title = { Text(strings.text(UiTextAviation.FLIGHTD_SHARE_TITLE)) },

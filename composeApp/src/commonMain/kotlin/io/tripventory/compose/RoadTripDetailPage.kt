@@ -71,6 +71,7 @@ internal fun RoadTripDetailPage(
     onFlightChanged: () -> Unit = {},
     onVisitsChanged: () -> Unit = {}
 ) {
+    val demoRestricted = io.tripventory.compose.LocalDemoPrivateActionsBlocked.current
     val scope = rememberCoroutineScope()
     val readCache = rememberOfflineReadCache(accountNamespace)
     val tripsKey = OfflineReadCache.KEY_ROAD_TRIPS
@@ -281,6 +282,7 @@ internal fun RoadTripDetailPage(
 
                 notice?.let { Text(it, color = MaterialTheme.colorScheme.primary, modifier = Modifier.testTag("road-trip-detail-notice")) }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (!demoRestricted) {
                     OutlinedButton(onClick = { shareText = roadTripSummary(trip, strings) }, modifier = Modifier.weight(1f).testTag("road-trip-detail-share")) { Text(strings.text(UiTextWorld.ROAD_SHARE)) }
                     OutlinedButton(
                         onClick = {
@@ -293,6 +295,7 @@ internal fun RoadTripDetailPage(
                         },
                         modifier = Modifier.weight(1f).testTag("road-trip-detail-gpx-export")
                     ) { Text(strings.text(UiTextWorld.ROAD_GPX_EXPORT)) }
+                    }
                     if (!isGps) Button(onClick = onEdit, modifier = Modifier.weight(1f).testTag("road-trip-detail-edit")) { Text(strings.text(UiText.EDIT)) }
                 }
             }
@@ -313,7 +316,7 @@ internal fun RoadTripDetailPage(
                 cardTag = "road-trip-discovery-prompts"
             )
         }
-        shareText?.let { text ->
+        if (!demoRestricted) shareText?.let { text ->
             androidx.compose.foundation.text.selection.DisableSelection { AlertDialog(
                 onDismissRequest = { shareText = null },
                 title = { Text(strings.text(UiTextWorld.ROAD_SHARE_TITLE)) },

@@ -128,6 +128,7 @@ internal fun WrappedStudioScreen(
     filmSourceCurrent: () -> Boolean = { travelFilms != null },
     filmCanSave: () -> Boolean = { false },
 ) {
+    val demoRestricted = io.tripventory.compose.LocalDemoPrivateActionsBlocked.current
     val strings = LocalUiStrings.current
     val measurer = rememberTextMeasurer()
     val fonts = collectorFontFamily()
@@ -286,7 +287,7 @@ internal fun WrappedStudioScreen(
         var editorialAccess by remember(api, accountNamespace, isDesktopWidth) { mutableStateOf(false) }
         var editorialRevoked by remember(api, accountNamespace) { mutableStateOf(false) }
         LaunchedEffect(api, accountNamespace, isDesktopWidth) {
-            editorialAccess = if (isDesktopWidth) {
+            editorialAccess = if (!demoRestricted && isDesktopWidth) {
                 cancellableRunCatching { api.editorialMotionAccess() }.getOrNull() == true
             } else {
                 false
@@ -398,9 +399,9 @@ internal fun WrappedStudioScreen(
                 if (!isDesktopWidth) Styles()
                 if (travelFilm) TravelFilmPanel(
                     history = travelFilms, year = year?.takeIf { it in years }, periods = { Periods() },
-                    saveFilmFile = { name, bytes -> if (filmCanSave()) saveFile(name, "application/json", bytes, false) else false },
+                    saveFilmFile = { name, bytes -> !demoRestricted && filmCanSave() && saveFile(name, "application/json", bytes, false) },
                     sourceCurrent = filmSourceCurrent,
-                    canSave = filmCanSave,
+                    canSave = { !demoRestricted && filmCanSave() },
                 ) else WrappedVideoPanel(
                     input = input, year = year, format = format, rangeMode = rangeMode,
                     explorerRankEnabled = false,
@@ -408,9 +409,9 @@ internal fun WrappedStudioScreen(
                     onPreferencesChange = { videoPreferences = it },
                     settings = { PeriodAndFormat() },
                     accountNamespace = accountNamespace,
-                    exportEnvironment = exportEnvironment,
-                    hostExportController = hostExportController,
-                    saveExportFile = saveFile,
+                    exportEnvironment = exportEnvironment.takeUnless { demoRestricted },
+                    hostExportController = hostExportController.takeUnless { demoRestricted },
+                    saveExportFile = { name, mime, bytes, share -> !demoRestricted && saveFile(name, mime, bytes, share) },
                     storyApi = api,
                     storyContext = when {
                         year != null -> null
@@ -461,6 +462,7 @@ internal fun WrappedStudioScreen(
                 CardSettings()
             }
             fun save(share: Boolean) {
+                if (demoRestricted) return
                 val bytes = encodePng(renderWrappedBitmap(model, format, measurer, fonts))
                 val name = "tripventory-wrapped-${slide.kind.name.lowercase().replace('_', '-')}-$period-${current + 1}-${format.widthPx}x${format.heightPx}.png"
                 val ok = bytes != null && saveFile(name, "image/png", bytes, share)
@@ -469,6 +471,7 @@ internal fun WrappedStudioScreen(
             // Every slide of the current deck, rendered from the same redacted slides, in one ZIP (web) or one share sheet (Android, iOS).
             var savingArchive by remember(archiveScope) { mutableStateOf(false) }
             suspend fun saveAll() {
+                if (demoRestricted) return
                 val files = slides.mapIndexedNotNull { i, s ->
                     val card = s.toRenderModel(strings, shownName, coverDomains).resolveArt(artStore)
                     currentCoroutineContext().ensureActive()
@@ -481,6 +484,7 @@ internal fun WrappedStudioScreen(
                 message = if (ok) strings.text(UiTextWrapped.SAVED_ALL, files.size) else strings.text(UiTextWrapped.SAVE_FAILED)
             }
             fun prepareLink(allowCreate: Boolean) {
+                if (demoRestricted) return
                 if (linkBusy || webBaseUrl == null || rangeMode) return
                 val requestedYear = year
                 val openSelection = shareSelection
@@ -527,6 +531,7 @@ internal fun WrappedStudioScreen(
                 }
             }
             fun copyPreparedLink() {
+                if (demoRestricted) return
                 val link = preparedShareLink ?: return
                 if (linkBusy || rangeMode) return
                 val openSelection = shareSelection
@@ -547,6 +552,7 @@ internal fun WrappedStudioScreen(
             }
             @Composable
             fun CardActions(modifier: Modifier = Modifier) {
+                if (demoRestricted) return
                 Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Row(
                         modifier = Modifier.widthIn(max = 420.dp).fillMaxWidth(),
