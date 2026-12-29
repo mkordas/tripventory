@@ -43,6 +43,18 @@ class TravelFingerprintWebE2ETest : WebE2ESupport() {
         page.locator("#travel-fingerprint-back").clickCompose()
         page.locator("#travel-fingerprint-summary").waitFor()
         assertEquals("#/overview", page.evaluate("() => location.hash"))
+
+        // A visible fingerprint adds one lazy item before the legacy Overview widgets.
+        // Observe the actual destination before any helper can scroll to it.
+        page.navigate("$webBaseUrl/#/explore/ledger")
+        val ledger = page.locator("#explore-ledger-screen")
+        val list = page.locator("#main-scroll-list")
+        page.waitForCondition {
+            val viewport = list.boundingBox() ?: return@waitForCondition false
+            val panel = ledger.boundingBox() ?: return@waitForCondition false
+            panel.height > 0 && panel.y >= viewport.y - 1 &&
+                panel.y < viewport.y + viewport.height / 2
+        }
     }
 
     @Test

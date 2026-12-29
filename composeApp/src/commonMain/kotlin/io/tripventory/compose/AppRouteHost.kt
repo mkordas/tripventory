@@ -445,9 +445,11 @@ internal fun AppRouteHost(
                 route != AppRoute.Trash && route !is AppRoute.TravelStory &&
                 io.tripventory.compose.overview.firstAtlasEntryVisible(dashboardState, firstAtlasDismissed)
             val overviewAirportRankingVisible = !isFirstRunOverview && !showFirstAtlasFirst
+            val showOverviewFingerprint = !isFirstRunOverview && overviewPrefs.showTravelFingerprint
             val overviewItemsBeforeWidgets = (if (chrome.showGlobalHeader) 1 else 0) +
                 (if (dashboardOverviewPanelVisible(dashboardState, disconnected)) 1 else 0) +
                 (if (!isFirstRunOverview) 1 else 0) +
+                (if (showOverviewFingerprint) 1 else 0) +
                 (if (!isFirstRunOverview && overviewPrefs.showRarityVaultPreview) 1 else 0) +
                 (if (overviewAirportRankingVisible) 1 else 0)
             val overviewLedgerDemanded = if (isOverviewPage && route != AppRoute.Trash && route !is AppRoute.TravelStory) {
@@ -596,7 +598,7 @@ internal fun AppRouteHost(
                   onOpenMarginNoteRoute = { navigate(it) }
               )
           }
-          overviewFingerprint(!isFirstRunOverview && overviewPrefs.showTravelFingerprint)
+          overviewFingerprint(showOverviewFingerprint)
           if (!showFirstAtlasFirst) emitDashboardPanel()
                     if (!isFirstRunOverview && overviewPrefs.showRarityVaultPreview) {
                         item(OVERVIEW_RARITY_ITEM_KEY) {
