@@ -22,6 +22,12 @@ import io.ktor.serialization.kotlinx.json.json
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
+import io.tripventory.shared.api.SharingCirclesResponseDto
+import io.tripventory.shared.api.CircleConsentDto
+import io.tripventory.shared.api.MotionProjectRevisionDto
+import io.tripventory.shared.api.TravelAnalyticsPeriodRequest
+import io.tripventory.shared.livemoments.LiveConsentKind
+import io.tripventory.shared.countryprofile.TravellerSettingsDto
 import io.tripventory.shared.api.MarginaliaSummaryDto
 import io.tripventory.shared.domain.wrapped.WrappedRange
 import io.tripventory.shared.api.AccountErasureResponseDto
@@ -126,16 +132,16 @@ interface TravelDataApi {
     suspend fun fxRates(base: String, quotes: Set<String>): io.tripventory.shared.countryprofile.FxRatesResponseDto? = null
     suspend fun setCountryChecklistItem(countryKey: String, itemKey: String, completed: Boolean) {}
     suspend fun setCountrySaved(countryKey: String, saved: Boolean): Boolean = saved
-    suspend fun getTravellerSettings(): io.tripventory.shared.countryprofile.TravellerSettingsDto? = null
+    suspend fun getTravellerSettings(): TravellerSettingsDto? = null
     suspend fun updateTravellerSettings(
-        settings: io.tripventory.shared.countryprofile.TravellerSettingsDto
-    ): io.tripventory.shared.countryprofile.TravellerSettingsDto = settings
+        settings: TravellerSettingsDto
+    ): TravellerSettingsDto = settings
     /** Overview figures: all time, one [year], up to [through], or [from]..[to]. */
     suspend fun overviewStats(year: Int?, timeZoneId: String?, through: Int? = null,
         from: String? = null, to: String? = null): OverviewStatsDto? = null
-    suspend fun travelAnalytics(period: io.tripventory.shared.api.TravelAnalyticsPeriodRequest, compare: Boolean = false,
+    suspend fun travelAnalytics(period: TravelAnalyticsPeriodRequest, compare: Boolean = false,
         timeZoneId: String? = null): io.tripventory.shared.api.TravelAnalyticsDto? = null
-    suspend fun travelAnalyticsItems(period: io.tripventory.shared.api.TravelAnalyticsPeriodRequest,
+    suspend fun travelAnalyticsItems(period: TravelAnalyticsPeriodRequest,
         kind: String, status: String = "ALL", cursor: String? = null, limit: Int = 30): io.tripventory.shared.api.TravelAnalyticsItemsDto? = null
     /** Confirmed lifetime highlights; null means unsupported by this API implementation, not an empty collection. */
     suspend fun rarestFinds(): RarestFindsDto? = null
@@ -286,8 +292,8 @@ interface TravelDataApi {
     suspend fun deleteEditorialMotionProject(projectId: String): Unit =
         throw ApiCallException(403, "Editorial Motion projects unavailable")
     /** Owner's live sharing circles and active consents (`GET /api/v1/sharing/circles`, TV-1051/TV-1060). */
-    suspend fun sharingCircles(): io.tripventory.shared.api.SharingCirclesResponseDto =
-        io.tripventory.shared.api.SharingCirclesResponseDto()
+    suspend fun sharingCircles(): SharingCirclesResponseDto =
+        SharingCirclesResponseDto()
     /** Bind only the owner Settings sharing calls to their immutable account, not other API consumers. */
     fun forSharingAccount(accountNamespace: String): TravelDataApi = this
     /** Circle and live-link management for Settings (sharing endpoints under `/api/v1/sharing`, TV-1051/TV-1052/TV-1054). */
@@ -297,14 +303,14 @@ interface TravelDataApi {
         throw UnsupportedOperationException("Live sharing management not configured")
     suspend fun grantCircleConsent(
         circleId: String,
-        kind: io.tripventory.shared.livemoments.LiveConsentKind,
+        kind: LiveConsentKind,
         expiresAt: String?,
-    ): io.tripventory.shared.api.CircleConsentDto =
+    ): CircleConsentDto =
         throw UnsupportedOperationException("Live sharing management not configured")
     suspend fun updateActiveCircleConsentExpiry(circleId: String, expiresAt: String,
-        expectedActive: List<io.tripventory.shared.api.CircleConsentDto>): Unit =
+        expectedActive: List<CircleConsentDto>): Unit =
         throw UnsupportedOperationException("Live sharing management not configured")
-    suspend fun revokeCircleConsent(circleId: String, kind: io.tripventory.shared.livemoments.LiveConsentKind): Unit =
+    suspend fun revokeCircleConsent(circleId: String, kind: LiveConsentKind): Unit =
         throw UnsupportedOperationException("Live sharing management not configured")
     suspend fun revokeLiveLink(linkId: String): Unit =
         throw UnsupportedOperationException("Live sharing management not configured")
@@ -321,9 +327,9 @@ interface TravelDataApi {
     /** Server-resolved authorized aggregate facts for local Motion export (`GET /api/v1/motion/export-facts`, TV-512). */
     suspend fun motionExportFacts(year: Int?, locale: String): io.tripventory.compose.motion.export.MotionExportFactsDto? = null
     /** Creates or replays an immutable personal Motion project revision (`POST /api/v1/motion/projects`, TV-513). */
-    suspend fun createMotionProject(request: io.tripventory.shared.api.CreateMotionProjectRequestDto): io.tripventory.shared.api.MotionProjectRevisionDto? = null
+    suspend fun createMotionProject(request: io.tripventory.shared.api.CreateMotionProjectRequestDto): MotionProjectRevisionDto? = null
     /** Reads an immutable personal Motion project revision (`GET /api/v1/motion/projects/{id}`, TV-513). */
-    suspend fun readMotionProject(projectId: String, revision: Int? = null): io.tripventory.shared.api.MotionProjectRevisionDto? = null
+    suspend fun readMotionProject(projectId: String, revision: Int? = null): MotionProjectRevisionDto? = null
 }
 
 class KtorTravelDataApi(
@@ -399,12 +405,13 @@ class KtorTravelDataApi(
             auth(token)
             year?.let { parameter("year", it) }
             through?.let { parameter("through", it) }
-            from?.let { parameter("from", it) }; to?.let { parameter("to", it) }
+            from?.let { parameter("from", it) }
+            to?.let { parameter("to", it) }
             timeZoneId?.takeIf(String::isNotBlank)?.let { parameter("timeZone", it) }
         }.body<OverviewStatsDto>()
     }
 
-    override suspend fun travelAnalytics(period: io.tripventory.shared.api.TravelAnalyticsPeriodRequest,
+    override suspend fun travelAnalytics(period: TravelAnalyticsPeriodRequest,
         compare: Boolean, timeZoneId: String?): io.tripventory.shared.api.TravelAnalyticsDto = call { token ->
         http.get("$baseUrl/api/v1/dashboard/analytics") {
             auth(token)
@@ -414,7 +421,7 @@ class KtorTravelDataApi(
         }.body()
     }
 
-    override suspend fun travelAnalyticsItems(period: io.tripventory.shared.api.TravelAnalyticsPeriodRequest,
+    override suspend fun travelAnalyticsItems(period: TravelAnalyticsPeriodRequest,
         kind: String, status: String, cursor: String?, limit: Int): io.tripventory.shared.api.TravelAnalyticsItemsDto = call { token ->
         http.get("$baseUrl/api/v1/dashboard/analytics/items") {
             auth(token)
@@ -924,13 +931,13 @@ class KtorTravelDataApi(
         res["saved"] ?: saved
     }
 
-    override suspend fun getTravellerSettings(): io.tripventory.shared.countryprofile.TravellerSettingsDto? = call { token ->
+    override suspend fun getTravellerSettings(): TravellerSettingsDto? = call { token ->
         http.get("$baseUrl/api/v1/settings/traveller") { auth(token) }.body()
     }
 
     override suspend fun updateTravellerSettings(
-        settings: io.tripventory.shared.countryprofile.TravellerSettingsDto
-    ): io.tripventory.shared.countryprofile.TravellerSettingsDto = call { token ->
+        settings: TravellerSettingsDto
+    ): TravellerSettingsDto = call { token ->
         http.put("$baseUrl/api/v1/settings/traveller") {
             auth(token)
             contentType(ContentType.Application.Json)
@@ -996,7 +1003,7 @@ class KtorTravelDataApi(
         Unit
     }
 
-    override suspend fun sharingCircles(): io.tripventory.shared.api.SharingCirclesResponseDto = sharingCall { token ->
+    override suspend fun sharingCircles(): SharingCirclesResponseDto = sharingCall { token ->
         http.get("$baseUrl/api/v1/sharing/circles") { auth(token) }.body()
     }
 
@@ -1014,9 +1021,9 @@ class KtorTravelDataApi(
 
     override suspend fun grantCircleConsent(
         circleId: String,
-        kind: io.tripventory.shared.livemoments.LiveConsentKind,
+        kind: LiveConsentKind,
         expiresAt: String?,
-    ): io.tripventory.shared.api.CircleConsentDto = sharingCall { token ->
+    ): CircleConsentDto = sharingCall { token ->
         http.put("$baseUrl/api/v1/sharing/circles/${circleId.encodeURLPathPart()}/consents/${kind.name}") {
             auth(token); contentType(ContentType.Application.Json)
             setBody(io.tripventory.shared.api.GrantCircleConsentRequestDto(expiresAt))
@@ -1024,7 +1031,7 @@ class KtorTravelDataApi(
     }
 
     override suspend fun updateActiveCircleConsentExpiry(circleId: String, expiresAt: String,
-        expectedActive: List<io.tripventory.shared.api.CircleConsentDto>) = sharingCall { token ->
+        expectedActive: List<CircleConsentDto>) = sharingCall { token ->
         http.put("$baseUrl/api/v1/sharing/circles/${circleId.encodeURLPathPart()}/consent-expiry") {
             auth(token); contentType(ContentType.Application.Json)
             setBody(io.tripventory.shared.api.UpdateCircleConsentExpiryRequestDto(expiresAt, expectedActive))
@@ -1034,7 +1041,7 @@ class KtorTravelDataApi(
 
     override suspend fun revokeCircleConsent(
         circleId: String,
-        kind: io.tripventory.shared.livemoments.LiveConsentKind,
+        kind: LiveConsentKind,
     ) = sharingCall { token ->
         http.delete("$baseUrl/api/v1/sharing/circles/${circleId.encodeURLPathPart()}/consents/${kind.name}") { auth(token) }
         Unit
@@ -1075,7 +1082,7 @@ class KtorTravelDataApi(
 
     override suspend fun createMotionProject(
         request: io.tripventory.shared.api.CreateMotionProjectRequestDto,
-    ): io.tripventory.shared.api.MotionProjectRevisionDto? = call { token ->
+    ): MotionProjectRevisionDto? = call { token ->
         http.post("$baseUrl/api/v1/motion/projects") {
             auth(token)
             contentType(ContentType.Application.Json)
@@ -1086,7 +1093,7 @@ class KtorTravelDataApi(
     override suspend fun readMotionProject(
         projectId: String,
         revision: Int?,
-    ): io.tripventory.shared.api.MotionProjectRevisionDto? = call { token ->
+    ): MotionProjectRevisionDto? = call { token ->
         val encoded = projectId.encodeURLPathPart()
         val path = if (revision == null) "$baseUrl/api/v1/motion/projects/$encoded"
         else "$baseUrl/api/v1/motion/projects/$encoded/revisions/$revision"
