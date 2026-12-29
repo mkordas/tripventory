@@ -333,7 +333,12 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
         saved.scrollComposeInMainList(browserBottomInset = 88.0, minimumStableMillis = 350L)
         assertFranceFirstVisit()
         page.setViewportSize(originalViewport.width, originalViewport.height)
-        saved.clickComposeInMainList(horizontalFraction = 0.25)
+        // The responsive layout reflows after restoring the desktop viewport.
+        // Click the stable painted card itself, away from the action menu.
+        saved.scrollComposeInMainList(minimumStableMillis = 350L)
+        val savedBounds = saved.requireStablePaintedBounds()
+        assertThat(saved).isEnabled()
+        page.mouse().click(savedBounds.x + savedBounds.width * 0.25, savedBounds.y + savedBounds.height / 2.0)
         page.locator("#road-trip-detail-page").waitFor()
         page.locator("#road-trip-detail-map").waitFor()
         assertThat(page.locator("#road-trip-detail-first-time")).containsText("First recorded visit")
