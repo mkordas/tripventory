@@ -8,8 +8,18 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
 import io.ktor.serialization.kotlinx.json.json
+import io.tripventory.shared.offline.SessionCacheStorage
+import io.tripventory.shared.offline.places.PlaceCatalogSync
+import io.tripventory.shared.offline.places.PlaceLocalStore
+import io.tripventory.shared.offline.places.PlaceOfflineCatalogue
 import io.tripventory.shared.offline.places.PlaceSnapshotFetch
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.yield
+import kotlinx.io.IOException
 import kotlinx.serialization.json.Json
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -43,6 +53,52 @@ class KtorPlaceSnapshotTest {
     private fun testClient(engine: MockEngine) = HttpClient(engine) {
         expectSuccess = true
         install(ContentNegotiation) { json(Json { ignoreUnknownKeys = true }) }
+    }
+
+    @Test
+    fun `disconnect during startup delay skips the snapshot and reconnect permits refresh`() = runTest {
+        val store = PlaceLocalStore(SessionCacheStorage())
+        var reads = 0
+        val sync = PlaceCatalogSync({ reads++; PlaceSnapshotFetch.NotModified }, store)
+        val catalogue = PlaceOfflineCatalogue(store, sync, Dispatchers.Unconfined)
+        val previous = OfflineMode.disconnected.value
+        try {
+            OfflineMode.disconnected.value = false
+            val pending = launch(start = CoroutineStart.UNDISPATCHED) { catalogue.refreshInBackground() }
+            OfflineMode.disconnected.value = true
+            pending.join()
+            assertEquals(0, reads)
+
+            OfflineMode.disconnected.value = false
+            catalogue.refreshInBackground()
+            assertEquals(1, reads)
+        } finally {
+            OfflineMode.disconnected.value = previous
+        }
+    }
+
+    @Test
+    fun `disconnect during token acquisition prevents snapshot transport`() = runBlocking {
+        var requests = 0
+        val client = testClient(MockEngine {
+            requests++
+            respond("", HttpStatusCode.NotModified)
+        })
+        val previous = OfflineMode.disconnected.value
+        try {
+            OfflineMode.disconnected.value = false
+            val tokens = AccessTokenProvider {
+                yield()
+                OfflineMode.disconnected.value = true
+                "token"
+            }
+            val api = KtorTravelDataApi(client, "https://api.tripventory.test", accessTokens = tokens)
+            assertFailsWith<IOException> { api.placeSnapshot("plv1") }
+            assertEquals(0, requests)
+        } finally {
+            OfflineMode.disconnected.value = previous
+            client.close()
+        }
     }
 
     @Test

@@ -14,12 +14,13 @@ class ApprovedSightScoreSeedsTest {
     fun `official subjects retain unique identities and individual rating explanations`() {
         val entries = ApprovedSightScoreSeeds.entries
         val byResearchId = entries.associateBy { it.researchId }
-        assertEquals(322, entries.size)
-        listOf("jungfraujoch", "upper-antelope-canyon", "four-corners-monument", "jasna-chopok").forEach { slug ->
+        assertEquals(323, entries.size)
+        listOf("jungfraujoch", "upper-antelope-canyon", "four-corners-monument", "jasna-chopok", "bernina-railway").forEach { slug ->
             val entry = byResearchId.getValue(slug)
             assertEquals("curated:$slug", entry.subjectId)
             assertEquals(slug, entry.binding?.externalId)
         }
+        assertEquals(90_550, byResearchId.getValue("bernina-railway").score.totalTenThousandths)
         assertEquals(77_050, byResearchId.getValue("jasna-chopok").score.totalTenThousandths)
         val fourCorners = byResearchId.getValue("four-corners-monument")
         assertEquals(300, fourCorners.score.wow)
@@ -43,10 +44,10 @@ class ApprovedSightScoreSeedsTest {
         assertEquals(entries.size, byResearchId.size)
         assertEquals(entries.size, entries.map { it.subjectId }.toSet().size)
         assertTrue(entries.all { item ->
-            val expectedReview = if (item.subjectId == "curated:jasna-chopok") {
-                "2026-12-27" to "Jasná – Chopok rating guide v0.4 re-score"
-            } else {
-                "2026-12-24" to "TV-1034 rating guide v0.4 re-score"
+            val expectedReview = when (item.subjectId) {
+                "curated:jasna-chopok" -> "2026-12-27" to "Jasná – Chopok rating guide v0.4 re-score"
+                "curated:bernina-railway" -> "2026-12-29" to "Bernina Railway rating guide v0.4 review"
+                else -> "2026-12-24" to "TV-1034 rating guide v0.4 re-score"
             }
             (item.reviewedOn to item.reviewReference) == expectedReview &&
                 item.score.methodology == "0.4" &&

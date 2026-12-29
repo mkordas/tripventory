@@ -8,7 +8,8 @@ import io.tripventory.shared.telemetry.FunnelTelemetryController
 internal fun featureSurface(route: AppRoute): FunnelEvent? = when (route) {
     is AppRoute.Explore -> when (ExploreSection.fromSegment(route.section)) {
         ExploreSection.COLLECTIONS -> FunnelEvent.FEATURE_OPENED_SETS
-        ExploreSection.ALBUM -> null
+        ExploreSection.VISITS -> FunnelEvent.FEATURE_OPENED_ROAD_TRIPS
+        ExploreSection.ALBUM, ExploreSection.LEDGER -> null
         else -> FunnelEvent.FEATURE_OPENED_EXPLORE
     }
     AppRoute.Flights -> FunnelEvent.FEATURE_OPENED_FLIGHTS

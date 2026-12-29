@@ -25,7 +25,12 @@ class CountriesWebE2ETest : WebE2ESupport() {
         page.navigate("$webBaseUrl/#/explore/visits")
         val writes = mutableListOf<String>()
         val mutationIds = mutableSetOf<String>()
+        val offlineEquivalentReads = mutableListOf<String>()
+        var auditOfflineEquivalent = false
         page.onRequest { request ->
+            if (auditOfflineEquivalent && request.method() == "GET" && request.url().substringBefore('?').endsWith("/api/v1/places/city-equivalents")) {
+                offlineEquivalentReads += request.url()
+            }
             if (request.method() == "POST" && request.url().substringBefore('?').endsWith("/api/v1/visits")) {
                 writes += request.postData().orEmpty()
             }
@@ -55,7 +60,40 @@ class CountriesWebE2ETest : WebE2ESupport() {
             assertThat(banner).containsText(equivalent.get("attractionName").asString)
             assertEquals(if (justTown) 1 else 0, writes.size, "Lookup must not write a visit")
             if (justTown) {
-                banner.locator("#city-equivalent-toggle-$cityId").clickComposeInMainList()
+                // An online-selected city is not silently downgraded to town-only when its form remounts offline.
+                page.locator("#trips-journeys").clickComposeInMainList()
+                assertThat(banner).hasCount(0)
+                auditOfflineEquivalent = true
+                context.setOffline(true)
+                try {
+                    assertThat(page.locator("#offline-mode")).isVisible()
+                    page.locator("#trips-visits").clickComposeInMainList()
+                    val town = page.locator("#manual-equivalent-town")
+                    assertThat(town).isVisible()
+                    assertThat(page.locator("#manual-equivalent-retry")).isDisabled()
+                    assertThat(page.locator("#visit-save")).isDisabled()
+                    assertTrue(offlineEquivalentReads.isEmpty(), "Known offline must not read city-equivalent authority")
+                    town.clickComposeInMainList()
+                    assertThat(town).containsText("Show attraction")
+                    assertEquals(1, writes.size, "Choosing the town still does not write")
+                    val refreshed = page.waitForResponse({ response ->
+                        response.request().method() == "GET" &&
+                            response.url().contains("/api/v1/places/city-equivalents") && response.url().contains(cityId)
+                    }) {
+                        auditOfflineEquivalent = false
+                        context.setOffline(false)
+                    }
+                    assertTrue(refreshed.ok())
+                    assertThat(banner).containsText(city)
+                    assertThat(banner).containsText("Show attraction")
+                    assertTrue(offlineEquivalentReads.isEmpty())
+                } finally {
+                    auditOfflineEquivalent = false
+                    context.setOffline(false)
+                }
+                // The explicit city-only choice belongs to the account draft, not this route's composition.
+                page.locator("#trips-journeys").clickComposeInMainList()
+                page.locator("#trips-visits").clickComposeInMainList()
                 assertThat(banner).containsText(city)
                 assertThat(banner).containsText("Show attraction")
             } else {
@@ -78,11 +116,62 @@ class CountriesWebE2ETest : WebE2ESupport() {
             assertEquals("2025-12-31", body.get("endsOn").asString)
             page.getByText("Visit saved").waitFor()
             save.waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
+            // Success clears the form before the save coroutine finishes refreshing the shared history.
+            // Wait for the real next-entry admission instead of clicking a still-disabled field.
+            assertThat(page.locator("#visit-place-search")).isEnabled()
         }
         record("Siena", "717", false)
         record("Assisi", "990", true)
         assertEquals(2, writes.size, "Each explicit save creates one visit; no second city/attraction write")
         assertEquals(2, mutationIds.size)
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `visit save survives switching to journeys while the real write is in flight`() = withFailureArtifact {
+        var held: com.microsoft.playwright.Route? = null
+        var writes = 0
+        page.route("**/api/v1/visits*") { route ->
+            if (route.request().method() == "POST" && route.request().url().substringBefore('?').endsWith("/api/v1/visits")) {
+                writes++
+                if (writes == 1) held = route else route.resume()
+            } else route.resume()
+        }
+        page.navigate("$webBaseUrl/#/explore/visits")
+        page.fillCompose("Where have you been?", "Colosseum")
+        page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
+            Page.GetByRoleOptions().setName("Colosseum · Attraction")).clickComposeAndDismiss()
+        page.locator("#visit-when").clickCompose()
+        page.locator("#visit-when-year-2025").clickComposeAndDismiss()
+        page.locator("#visit-when-done").clickComposeAndDismiss()
+        val save = page.locator("#visit-save")
+        assertThat(save).isEnabled()
+        save.clickComposeInMainList()
+        page.waitForCondition { held != null }
+        assertThat(save).isDisabled()
+        try {
+            page.locator("#trips-journeys").clickComposeInMainList()
+            assertThat(save).hasCount(0)
+            val intentId = requireManualVisitMutationId(checkNotNull(held).request().url())
+            val response = page.waitForResponse({ it.url().substringBefore('?').endsWith("/api/v1/visits") && it.request().method() == "POST" }) {
+                checkNotNull(held).resume()
+                held = null
+            }
+            assertTrue(response.ok(), "Visit write must survive leaving the visit form")
+            assertEquals(intentId, requireManualVisitMutationId(response.request().url()))
+            val requestBody = com.google.gson.JsonParser.parseString(response.request().postData()).asJsonObject
+            assertEquals("YEAR", requestBody.get("precision").asString)
+            assertEquals("2025-01-01", requestBody.get("startsOn").asString)
+            assertEquals("2025-12-31", requestBody.get("endsOn").asString)
+            val visitId = com.google.gson.JsonParser.parseString(response.text()).asJsonObject.get("id").asString
+            page.locator("#trips-visits").clickComposeInMainList()
+            val entry = page.locator("[id='visit-timeline-entry-visit:$visitId']")
+            assertThat(entry).containsText("Colosseum")
+            assertThat(save).hasCount(0)
+            assertEquals(1, writes, "Returning to Visits must not replay the write")
+        } finally {
+            held?.resume()
+        }
     }
 
     @Test
@@ -172,14 +261,14 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
         page.getByText("Imported", Page.GetByTextOptions().setExact(false)).first().waitFor()
 
         page.locator("#navigation-explore").clickCompose()
-        page.selectPlacesTab("visits")
+        page.openVisits()
         page.fillCompose("Where have you been?", "Paris")
 
-        page.selectPlacesTab("collections")
+        page.openOverviewDetails()
         val collectionId = createParisCollection()
         assertParisMembership(collectionId, visited = false)
 
-        page.selectPlacesTab("visits")
+        page.openVisits()
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#visit-place-search")).hasText("Paris")
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("Paris · City")).clickComposeAndDismiss()
@@ -191,7 +280,7 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
         page.getByText("November 10, 2025", Page.GetByTextOptions().setExact(true)).waitFor()
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#visit-save")).hasCount(0)
 
-        page.selectPlacesTab("collections")
+        page.openOverviewDetails()
         assertCollectionProgress("1 / 1")
         assertParisMembership(collectionId, visited = true)
     }
@@ -246,7 +335,7 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
     fun `visiting a curated top sight updates Home World Collections progress cleanly`() = withFailureArtifact {
         page.navigate(webBaseUrl)
         page.locator("#navigation-explore").clickCompose()
-        page.selectPlacesTab("visits")
+        page.openVisits()
 
         page.fillCompose("Where have you been?", "Colosseum")
         page.getByRole(
@@ -289,7 +378,7 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
         enableManualCountryMarking()
         page.navigate(webBaseUrl)
         page.locator("#navigation-explore").clickCompose()
-        page.selectPlacesTab("collections")
+        page.openOverviewDetails(countries = true)
         page.fillCompose("Search country or territory", "France")
         page.getByLabel("France, France flag, Not visited").clickCompose()
         page.getByText("+ date", Page.GetByTextOptions().setExact(true)).clickCompose()
