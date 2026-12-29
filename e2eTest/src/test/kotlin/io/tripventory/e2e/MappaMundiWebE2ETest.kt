@@ -39,12 +39,21 @@ class MappaMundiWebE2ETest : WebE2ESupport() {
 
     private fun visible(tag: String, inset: Double = 0.0): Locator {
         val target = page.locator("#$tag")
-        target.scrollComposeInMainList(browserBottomInset = inset)
+        target.scrollComposeInMainList(browserBottomInset = inset, minimumStableMillis = 350L)
         val box = checkNotNull(target.boundingBox())
         val viewport = checkNotNull(page.viewportSize())
         assertTrue(box.y >= -0.5 && box.y + box.height <= viewport.height - inset + 0.5 &&
             box.x >= -0.5 && box.x + box.width <= viewport.width + 0.5, "$tag must fit above navigation")
         return target
+    }
+
+    private fun withSettledCopy(capture: () -> Unit) {
+        // A healthy seeded account must settle without an offline-copy warning.
+        // Never dismiss the banner to make the screenshot pass.
+        val notice = page.locator("#offline-copy-notice, #error-banner-message")
+        assertThat(notice).hasCount(0)
+        capture()
+        assertTrue(notice.count() == 0, "Offline state changed during atlas capture")
     }
 
     private fun ready() {
@@ -61,33 +70,36 @@ class MappaMundiWebE2ETest : WebE2ESupport() {
         seedAtlas()
         page.emulateMedia(Page.EmulateMediaOptions().setReducedMotion(ReducedMotion.REDUCE))
         page.navigate("$webBaseUrl/#/overview")
-        val entry = visible("overview-mappa", 96.0)
+        // Hydrating the lifetime response can replace the disabled semantic node.
+        // On phone, frame the enabled entry. The wide test intentionally holds the response.
+        val entry = page.locator("#overview-mappa")
         page.waitForCondition { entry.isEnabled() }
+        visible("overview-mappa", 96.0)
         assertThat(entry).isEnabled()
-        captureEvidence("mappa-entry-phone")
+        withSettledCopy { captureEvidence("mappa-entry-phone") }
         entry.tapComposeInMainList(browserBottomInset = 96.0, minimumStableMillis = 350L)
         ready()
         visible("mappa-canvas", 96.0)
-        captureEvidence("mappa-visits-phone", stable = true)
+        withSettledCopy { captureEvidence("mappa-visits-phone", stable = true) }
         visible("mappa-circle-ITA", 96.0).tapComposeInMainList(browserBottomInset = 96.0)
         val line = visible("mappa-country-measure", 96.0)
         assertTrue(line.innerText().contains("3 visits since 2004"))
-        captureEvidence("mappa-country-phone")
+        withSettledCopy { captureEvidence("mappa-country-phone") }
         page.locator("#overview-country-close").tapComposeInMainList()
         page.locator("#mappa-days").tapComposeInMainList()
         page.locator("#mappa-circle-ITA[aria-label^='Italy, 3 days, ']").waitFor()
         visible("mappa-canvas", 96.0)
-        captureEvidence("mappa-days-phone", stable = true)
+        withSettledCopy { captureEvidence("mappa-days-phone", stable = true) }
         page.locator("#mappa-mode-bubbles").tapComposeInMainList()
         page.locator("#mappa-circle-ITA[aria-label^='Italy, 3 days, ']").waitFor()
         visible("mappa-canvas", 96.0)
-        captureEvidence("mappa-bubbles-phone", stable = true)
+        withSettledCopy { captureEvidence("mappa-bubbles-phone", stable = true) }
         page.locator("#mappa-mode-globe").tapComposeInMainList()
         // Reduced motion shows the finished globe, turned to the country with the highest total.
         page.locator("#mappa-circle-ITA[aria-label^='Italy, 3 days, ']").waitFor()
         assertEquals(0, page.locator("#mappa-spin").count())
         visible("mappa-canvas", 96.0)
-        captureEvidence("mappa-globe-phone", stable = true)
+        withSettledCopy { captureEvidence("mappa-globe-phone", stable = true) }
         page.locator("#mappa-back").tapComposeInMainList()
         page.waitForCondition { page.url().endsWith("#/overview") }
     }
@@ -141,7 +153,7 @@ class MappaMundiWebE2ETest : WebE2ESupport() {
             }
             page.waitForCondition { entry.isEnabled() }
             assertEquals(listOf(200), responses, "A successful real lifetime response is ready before opening the atlas")
-            captureEvidence("mappa-entry-wide")
+            withSettledCopy { captureEvidence("mappa-entry-wide") }
             assertEquals(1, reads.size, "The existing Overview footprint is still the sole read: $reads")
             phase = "handoff"
             entry.clickComposeInMainList(browserBottomInset = 96.0)
@@ -161,7 +173,7 @@ class MappaMundiWebE2ETest : WebE2ESupport() {
             heldHistory?.resume()
         }
         val map = visible("mappa-canvas")
-        captureEvidence("mappa-visits-wide", stable = true)
+        withSettledCopy { captureEvidence("mappa-visits-wide", stable = true) }
         val bounds = checkNotNull(map.boundingBox())
         val clip = Page.ScreenshotOptions().setClip(bounds.x, bounds.y, bounds.width, bounds.height)
         val before = page.screenshot(clip)
@@ -172,7 +184,7 @@ class MappaMundiWebE2ETest : WebE2ESupport() {
         page.locator("#mappa-circle-DEU[aria-label^='Germany, 1 discovery, ']").waitFor()
         page.locator("#mappa-circle-DEU").clickCompose()
         assertTrue(visible("mappa-country-measure").innerText().contains("1 discovery"))
-        captureEvidence("mappa-discoveries-wide")
+        withSettledCopy { captureEvidence("mappa-discoveries-wide") }
         page.locator("#overview-country-close").clickCompose()
         page.locator("#mappa-visits").clickCompose()
         frames()
@@ -298,7 +310,7 @@ class MappaMundiWebE2ETest : WebE2ESupport() {
         assertTrue(gaps.size >= 24, "Only ${gaps.size} moving draw intervals during the drag: $diagnostic")
         val fps = medianFps(movingFrames)
         assertTrue(fps >= 60, "Median moving Canvas draw cadence was $fps fps: $diagnostic")
-        captureEvidence("mappa-zoom-wide", stable = true)
+        withSettledCopy { captureEvidence("mappa-zoom-wide", stable = true) }
         page.locator("#mappa-fit").clickCompose()
         page.mouse().move(x, y)
         page.waitForCondition {
@@ -332,7 +344,7 @@ class MappaMundiWebE2ETest : WebE2ESupport() {
         page.mouse().move(x, y)
         // The button's tooltip may still be closing; a turning globe would never give two equal frames.
         page.waitForCondition { page.screenshot(interior).also { frames() }.contentEquals(page.screenshot(interior)) }
-        captureEvidence("mappa-globe-wide")
+        withSettledCopy { captureEvidence("mappa-globe-wide") }
         assertEquals(1, reads.size, "The atlas hands off its existing footprint; actual GET queries: $reads")
         assertEquals(listOf(200), responses, "The handoff does not need another backend response")
     }
@@ -349,7 +361,7 @@ class MappaMundiWebE2ETest : WebE2ESupport() {
         visible("mappa-canvas", 96.0)
         assertEquals(0, page.locator("#mappa-days").count())
         visible("mappa-empty", 96.0)
-        captureEvidence("mappa-empty-phone", stable = true)
+        withSettledCopy { captureEvidence("mappa-empty-phone", stable = true) }
     }
 }
 

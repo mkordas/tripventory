@@ -1277,6 +1277,7 @@ abstract class WebE2ESupport {
         containerId: String = "main-scroll-list",
         paintReady: (java.awt.image.BufferedImage) -> Boolean = { true },
     ): PaintBounds {
+        require(minimumStableMillis >= 0L)
         val deadline = System.nanoTime() + Duration.ofSeconds(30).toNanos()
         // The storage receipt banner appears asynchronously and shifts the content by
         // a full row. An extra match invalidates the entire sample until it clears.
