@@ -107,7 +107,7 @@ class LandingClassifierTest {
         assertEquals(LandingDecision(LandingClass.TRANSIT),
             classifier.decide(arrival.copy(landingOverride = LandingOverride.TRANSIT)))
         // The queried arrival need not be in the candidate list.
-        assertEquals(LandingDecision(LandingClass.TRANSIT, 20 * min),
+        assertEquals(LandingDecision(LandingClass.TRANSIT, 20 * min, "two"),
             classifier.decide(timed("external", "W", "X", 0, 10 * min)))
     }
 
