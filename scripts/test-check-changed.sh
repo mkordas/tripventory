@@ -158,6 +158,10 @@ run_case "screenshot pipeline runs contract tests without Gradle" \
   "python3 -m unittest discover -s scripts/tests -p 'test_pr_screenshot*.py'" \
   $'scripts/pr-screenshots.py\nscripts/publish-evidence.sh\nscripts/request-pr-screenshots.sh\nscripts/reuse-screenshot-bundle.sh\nscripts/late-screenshot-bundle.sh\nscripts/screenshot-views/new-view.json\n.github/workflows/pr-screenshots.yml'
 
+run_case "renderer only exercises contracts and defers the selected Web build" \
+  "python3 -m unittest discover -s scripts/tests -p 'test_pr_screenshot*.py'" \
+  ".github/workflows/render-pr-screenshots.yml" --ci-only --digest-already-passed
+
 registry_check="python3 scripts/tests/test_pr_screenshots.py ScreenshotSelectionTest.test_catalogue_has_unique_checkpoint_names"
 browser_case='e2eTest/src/test/kotlin/io/tripventory/e2e/CountryHistoryImportWebE2ETest.kt'
 run_case "E2E checkpoint check is local in CI-only mode" "$registry_check" "$browser_case" --ci-only --digest-already-passed

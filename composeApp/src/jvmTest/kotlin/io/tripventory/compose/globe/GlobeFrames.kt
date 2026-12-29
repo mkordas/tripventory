@@ -13,6 +13,7 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import io.tripventory.compose.map.WorldMapData
 import io.tripventory.compose.map.countryLabelRegions
+import io.tripventory.compose.motion.host.TravelFilmFrameSource
 import io.tripventory.shared.domain.GeoCoordinate
 import io.tripventory.shared.flight.FlightRouteGeometry
 import io.tripventory.shared.flight.journey.FlightJourneyEngine
@@ -76,7 +77,7 @@ internal object GlobeFrames {
         val d = Density(density, 1f)
         val measurer = TextMeasurer(createFontFamilyResolver(), d, LayoutDirection.Ltr)
         CanvasDrawScope().draw(d, LayoutDirection.Ltr, surface.canvas.asComposeCanvas(), viewport.size) {
-            with(renderer) { draw(viewport.view(pose), scene, globePalette(), detail, measurer, viewport.safe, style, if (style == GlobeStyle.ATLAS) null else imagery) }
+            with(renderer) { draw(viewport.view(pose), scene, style.palette, detail, measurer, viewport.safe, style, if (style == GlobeStyle.ATLAS) null else imagery, flags = TravelFilmFrameSource.filmFonts().flags) }
         }
         return surface.makeImageSnapshot()
     }

@@ -20,8 +20,14 @@ private external fun browserOneShotLocation(
 )
 
 @androidx.compose.runtime.Composable
-actual fun rememberOneShotLocation(): OneShotLocationRequest = androidx.compose.runtime.remember {
-    OneShotLocationRequest { onResult ->
+actual fun rememberOneShotLocation(): OneShotLocationRequest {
+    val blocked = LocalDemoPrivateActionsBlocked.current
+    return androidx.compose.runtime.remember(blocked) {
+        if (blocked) OneShotLocationRequest { onResult ->
+            onResult(OneShotLocationResult(error = DeviceLocationError.GPS_PROVIDER_UNAVAILABLE))
+            val cancel: () -> Unit = {}
+            cancel
+        } else OneShotLocationRequest { onResult ->
         var cancelled = false
         browserOneShotLocation(
             onSample = { latitude, longitude, accuracy, timestamp, speed, course, altitude ->
@@ -46,7 +52,8 @@ actual fun rememberOneShotLocation(): OneShotLocationRequest = androidx.compose.
                 if (!cancelled) onResult(OneShotLocationResult(error = reason))
             },
         )
-        val cancel: () -> Unit = { cancelled = true }
-        cancel
+            val cancel: () -> Unit = { cancelled = true }
+            cancel
+        }
     }
 }

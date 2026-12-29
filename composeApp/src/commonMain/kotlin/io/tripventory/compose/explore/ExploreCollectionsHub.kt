@@ -22,7 +22,10 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
@@ -68,6 +71,7 @@ import io.tripventory.shared.offline.airports.AirportWorldSet
 import io.tripventory.shared.offline.airports.AirportWorldSets
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.builtins.ListSerializer
@@ -111,15 +115,6 @@ internal fun ExploreCollectionsHub(
     var systemIds by remember(accountNamespace) { mutableStateOf(emptyMap<String, String>()) }
     val restoringEvidence = remember(focusSegment, active) { evidenceReturnMemory?.peekRestore()?.memberEntityId != null }
     val collectionsInView = remember { BringIntoViewRequester() }
-    LaunchedEffect(focusSegment, active) {
-        if (!active || restoringEvidence) return@LaunchedEffect
-        delay(300) // let the sections below compose before scrolling to them
-        when (focusSegment) {
-            "countries" -> countriesInView.bringIntoView()
-            "collections" -> collectionsInView.bringIntoView()
-        }
-    }
-
     var query by remember(accountNamespace) { mutableStateOf("") }
     var selectedCategory by remember(accountNamespace) { mutableStateOf(OmniSearchCategory.ALL) }
     var selectedRarities by remember(accountNamespace) { mutableStateOf<Set<RarityTier>>(emptySet()) }
@@ -152,7 +147,7 @@ internal fun ExploreCollectionsHub(
     var setsSettled by remember(accountNamespace) { mutableStateOf(false) }
     var setsError by remember(accountNamespace) { mutableStateOf<Throwable?>(null) }
     var setsReload by remember(accountNamespace) { mutableStateOf(0) }
-    var lastMembers by remember(accountNamespace) { mutableStateOf(emptyList<LastMemberDto>()) }
+    var lastMembers by remember(accountNamespace, active) { mutableStateOf<List<LastMemberDto>?>(null) }
     val exploreStore = remember(accountNamespace, api, readCache, offlineOutbox) {
         ExploreStateStore(accountNamespace, api, readCache, offlineOutbox)
     }
@@ -208,7 +203,7 @@ internal fun ExploreCollectionsHub(
 
     LaunchedEffect(api, accountNamespace, active, setsReload, countryPrefsVersion) {
         if (!active) return@LaunchedEffect
-        lastMembers = emptyList()
+        lastMembers = null
         cancellableRunCatching { api.lastMembers() }.onSuccess { lastMembers = it }.onFailure { lastMembers = emptyList() }
     }
 
@@ -227,6 +222,23 @@ internal fun ExploreCollectionsHub(
             readCache.save(OfflineReadCache.KEY_UNESCO_SIGHTS, UnescoProgressCache.serializer(), fresh)
         }.onFailure { unescoError = it }
         unescoLoading = false
+    }
+
+    // A late One Away shelf or catalogue inserts rows above the deep-link target.
+    // Wait for the first settled layout, including failed/empty responses. Reloads
+    // must not pull the user back to the heading after they have scrolled away.
+    val sectionsReady by rememberUpdatedState(setsSettled && !unescoLoading && lastMembers != null)
+    LaunchedEffect(focusSegment, active, accountNamespace) {
+        if (!active || restoringEvidence) return@LaunchedEffect
+        val target = when (focusSegment) {
+            "countries" -> countriesInView
+            "collections" -> collectionsInView
+            else -> return@LaunchedEffect
+        }
+        snapshotFlow { sectionsReady }.first { it }
+        withFrameNanos { }
+        withFrameNanos { }
+        target.bringIntoView()
     }
 
     LaunchedEffect(query, selectedCategory, selectedUnescoKinds, api, placeCatalogue, accountNamespace, active) {
@@ -479,7 +491,7 @@ internal fun ExploreCollectionsHub(
                 (sights + unescoSights).mapNotNull { item -> item.countryName?.let { item.geoEntityId to it } }.toMap()
             }
             LastMemberShelf(
-                rows = lastMembers,
+                rows = lastMembers.orEmpty(),
                 onOpen = onOpenEntity,
                 countryNames = countryNames,
                 onShowOnMap = onShowHuntOnMap,

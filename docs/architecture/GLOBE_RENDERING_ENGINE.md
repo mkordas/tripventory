@@ -47,7 +47,7 @@ Scores are the implementer's judgement on a 0–10 scale, not measurements. A an
 | --- | --- |
 | Solid white | Recorded positions |
 | Solid green | Recorded positions of a flight that is live now |
-| Long periwinkle dashes | Estimate from the schedule or the shortest route |
+| Long periwinkle dashes (another colour in a theme) | Estimate from the schedule or the shortest route |
 | Fine dashes | Still to fly |
 | Dots | No telemetry between two recorded stretches |
 | Faint grey dashes | Itinerary abandoned by a diversion |
@@ -64,9 +64,17 @@ Scores are the implementer's judgement on a 0–10 scale, not measurements. A an
 
 `GlobeScene.film` adds a `GlobeFilmLayer` to the same renderer: finished arcs, the route being drawn, place lights and rings. Arcs are raised only for the picture and never stand for altitude. `TravelFilmCamera` prepares one pose for every 1/60 s from the film axis and interpolates between them; `TravelFilmPainter` draws any moment at any size, so the Studio preview and the exported frames share one composition. Reduced motion shows one still view per leg. Export, routes and privacy: [MOTION_LOCAL_EXPORT](MOTION_LOCAL_EXPORT.md#travel-film-personal-owner-request-of-2026-12-26). The pictures' resolution also limits the film: 4K sharpens routes, borders and text, not the ground.
 
+### Themes
+
+`GlobeStyle` lists every look of the globe. Atlas and Satellite show the real Sun of the journey. **Night**, **Day** and **Sunset** have a `GlobeTheme`: one palette for sky, type, routes and drawn land, and a Sun that follows the camera. The same three serve the Travel film, the globe of a live or past flight and the path of one flight, so a new theme is one entry in `GlobeTheme.kt`, one in `GlobeStyle`, two labels, and one in `TravelFilmTheme` when films may use it.
+
+`LocalGlobeLook` keeps the chosen style and the flags until the app is closed; before a choice each screen has its own default. The day/night switch is hidden while a theme is on, because staged light cannot show the hour. Line patterns keep their meaning in every theme; only the colour of estimates changes. Flags come from the country list on the device and use the bundled glyphs and artwork (`GlobeFlag`); without that list the switch is not offered.
+
+A `GlobeStage` in the renderer replaces the ground and light shaders with `GlobeFilmShader`: city lights with a soft bloom, moonlit ground, warm and violet twilight and a bright limb. Its Sun is stage light, the one exception to the rules above. No clouds or weather are drawn there either. In a film the stage may also draw type on the sky before the Earth. A film that stays close to one place loads the full-size city lights around it (`GlobeImagery.closeUp`, at most a few of the 72 squares). Without shader support the film falls back to Atlas.
+
 ## Bundled imagery
 
-Loaded only when the Satellite or City lights style is first chosen. Atlas is the default and the fallback. Nothing is downloaded from NASA at runtime.
+Loaded only when a style other than Atlas is first shown. Atlas is the default and the fallback. Nothing is downloaded from NASA at runtime.
 
 | | Blue Marble Next Generation, July 2004 | Black Marble 2016 |
 | --- | --- | --- |
@@ -75,12 +83,14 @@ Loaded only when the Satellite or City lights style is first chosen. Atlas is th
 | Retrieved | 2026-12-24 | 2026-12-24 |
 | Bundled file | `files/globe/blue-marble.webp`, 4096 × 2048, 399,050 B | `files/globe/city-lights.webp`, 4096 × 2048, 134,494 B |
 | Bundled SHA-256 | `af3f942a9648502170c8dbb57e39cd4d5f010bc12f22d280b777727ab4ba9285` | `2934c7d6b0894d99d37469afbcc4f29cb78004e4f8e5dcc1904c4f66d703c485` |
+| Also bundled | – | `files/globe/lights/<row>-<column>.webp`: 72 squares of 30°, 1125 × 1125 each, 974,072 B together; the same light at the size of the original, only for close film pictures |
 | Change | Resized and recompressed; colour graded while drawing | Warm light separated from the painted navy land |
 | Decoded with smaller copies (calculated) | 42.5 MiB | 10.6 MiB |
 
 - **Terms:** [NASA's guidelines](https://www.nasa.gov/nasa-brand-center/images-and-media/), summarised in the [register](../legal/DATA_SOURCES.md). The credit is shown in Settings → About. Never use the pictures in a way that suggests NASA endorses Tripventory. The owner should accept these terms before a commercial release.
-- **Update:** manual. `scripts/globe/build-imagery.py` checks the originals against the recorded checksums and rebuilds both files. It never runs in a build or CI.
+- **Update:** manual. `scripts/globe/build-imagery.py` checks the originals against the recorded checksums and rebuilds all files. It never runs in a build or CI.
 - **Outlines:** the existing Natural Earth resource, unchanged.
+- **Coasts:** `files/globe/coasts.bin` (501,381 B, SHA-256 `0b053b8e4270f47cb52e3036980832005ce5ce92f8c726ddf7f3bd5123b3e8a7`) holds 5,576 small islands, larger land cut into squares of 4° and the land borders between 60° S and 76° N. Only a film that goes low above the ground reads it. There the photograph is a blur, so the map is drawn over it from a camera distance of 0.24 Earth radii downwards; by night the city lights shine through the larger land. The sources are [`ne_10m_land.zip`](https://naturalearth.s3.amazonaws.com/10m_physical/ne_10m_land.zip) (SHA-256 `e547d749445eaa0964aba76738090ec88f5e63c4585122170f98c67a7ea922dc`) and [`ne_10m_admin_0_boundary_lines_land.zip`](https://naturalearth.s3.amazonaws.com/10m_cultural/ne_10m_admin_0_boundary_lines_land.zip) (SHA-256 `16ead035f539c8b6c23650c5845d86ad3556553e7456bdf9b4730210f26aacbe`), both public domain and retrieved 2026-12-27. Outlines are simplified by distance on the ground, about 330 m for small islands and 780 m for other coasts and borders, and three times that beyond 60° north or south, to stay below the 512 KB limit of one file. `scripts/globe/build-coasts.py` rebuilds the file and never runs in a build or CI.
 
 ## Performance
 

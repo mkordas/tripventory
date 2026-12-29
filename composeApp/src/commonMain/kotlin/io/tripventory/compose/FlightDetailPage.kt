@@ -127,6 +127,8 @@ internal fun FlightDetailPage(
     compactDetail: Boolean = false,
     potentialHistoryAvailability: FlightHistoryAvailability,
     onOpenJourney: ((String) -> Unit)? = null,
+    /** Whether the films still belong to the person on this screen; null offers no film. */
+    filmOwnerCurrent: (() -> Boolean)? = null,
     briefingReadCache: io.tripventory.shared.offline.OfflineReadCache? = null,
     briefingBlockedByPendingCorrection: Boolean = false,
     canReadBriefing: () -> Boolean = { true },
@@ -200,6 +202,10 @@ internal fun FlightDetailPage(
             val heroWide = contentWidth >= 900.dp * scale && (routeMap.routes.isNotEmpty() || reserveMap)
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 FlightHeaderCard(flight, origin, shownDestination, departureLocal, airports, airportCounters, api, strings, names, routeMap, heroWide, onOpenPlace)
+                if (flight.firstTimeCountries.isNotEmpty()) {
+                    Text(strings.text(UiTextWorld.ROAD_NEW_LEGEND), style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.tertiary, modifier = Modifier.testTag("flight-detail-first-recorded-legend"))
+                }
                 if (flight.status == "PLANNED") io.tripventory.compose.explore.lens.NextTripChip(flight.id)
                 if (!briefingBlockedByPendingCorrection) {
                     FlightProviderTimes(flight, api, strings, canReadBriefing)
@@ -225,9 +231,12 @@ internal fun FlightDetailPage(
                     // Independent vertical columns: short supporting panels do not wait for
                     // the height of the comparison/editor before their next panel can begin.
                     Column(Modifier.width(primaryWidth).testTag("flight-detail-primary-column"), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                        if (!heroWide && routeMap.routes.isNotEmpty()) FlightZoomedRouteMap(routeMap, "$origin → $shownDestination")
+                        if (!heroWide && routeMap.routes.isNotEmpty()) FlightZoomedRouteMap(routeMap, "$origin → $shownDestination",
+                            countries = routeMap.airports.keys.mapNotNull { code -> airports[code]?.countryName?.let { code to it } }.toMap())
                         io.tripventory.compose.map.FlightRouteAirspaceNotice(routeMap)
                         io.tripventory.compose.flight.journey.FlightJourneyEntryButton(flight.id, strings, onOpenJourney)
+                        if (filmOwnerCurrent != null && briefingReadCache != null)
+                            io.tripventory.compose.wrapped.film.FlightFilmEntry(flight.id, briefingReadCache, airportCatalogue, filmOwnerCurrent, strings)
                         io.tripventory.compose.flight.preview.BestWindowCard(
                             flight, airports, briefingReadCache, strings, onOpenPlace,
                         )
@@ -399,7 +408,8 @@ private fun FlightHeaderCard(
                     }
                 }
                 if (heroWide) {
-                    if (routeMap.routes.isNotEmpty()) FlightZoomedRouteMap(routeMap, "$origin → $destination", Modifier.width(mapWidth), hero = true)
+                    if (routeMap.routes.isNotEmpty()) FlightZoomedRouteMap(routeMap, "$origin → $destination", Modifier.width(mapWidth), hero = true,
+                            countries = routeMap.airports.keys.mapNotNull { code -> airports[code]?.countryName?.let { code to it } }.toMap())
                     else Box(Modifier.width(mapWidth).heightIn(min = 244.dp).testTag("flight-detail-map-loading"))
                 }
             }
@@ -829,6 +839,7 @@ private fun FlightActionsRow(
     airports: Map<String, AirportSnapshotEntryDto>, api: FlightApi, strings: UiStrings, onRemoved: () -> Unit, onCancel: (SavedFlightOption) -> Unit
 ) {
     val scope = rememberCoroutineScope()
+    val demoRestricted = io.tripventory.compose.LocalDemoPrivateActionsBlocked.current
     var notice by remember(flight.id) { mutableStateOf<String?>(null) }
     var shareText by remember(flight.id) { mutableStateOf<String?>(null) }
     val routeCopy = listOf(origin, destination).takeIf { codes ->
@@ -856,7 +867,7 @@ private fun FlightActionsRow(
         bookingCode = if (includeBooking) runCatching { api.flightBooking(flight.id) }.getOrNull() else null
     )
     notice?.let { Text(it, color = MaterialTheme.colorScheme.primary, modifier = Modifier.testTag("flight-detail-notice")) }
-    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+    if (!demoRestricted) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         FlightQuickAction(Icons.Filled.Share, strings.text("flightd.quick_share"), onClick = { scope.launch { shareText = FlightShareText.build(facts()) } }, modifier = Modifier.weight(1f).testTag("flight-detail-share"))
         if (routeCopy != null) {
             FlightQuickAction(TripventoryIcons.Route, strings.text(UiTextAviation.FLIGHTD_COPY_ROUTE),
@@ -909,7 +920,7 @@ private fun FlightActionsRow(
             Text(strings.text(UiTextAviation.FLIGHTD_REMOVE))
         }
     }
-    shareText?.let { text ->
+    if (!demoRestricted) shareText?.let { text ->
         androidx.compose.foundation.text.selection.DisableSelection { AlertDialog(
             onDismissRequest = { shareText = null },
             title = { Text(strings.text(UiTextAviation.FLIGHTD_SHARE_TITLE)) },

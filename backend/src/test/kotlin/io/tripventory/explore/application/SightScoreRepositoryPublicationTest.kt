@@ -87,11 +87,19 @@ class SightScoreRepositoryPublicationTest {
     @Test
     fun `fresh repository scores publish the v0 point 4 review`() {
         scoreSeeder.run(org.springframework.boot.DefaultApplicationArguments())
-        val reviewReferences = jdbc.queryForList(
-            "SELECT review_reference FROM current_sight_score", String::class.java,
+        val jasna = requireNotNull(ApprovedSightScoreSeeds.entries.single {
+            it.subjectId == "curated:jasna-chopok"
+        }.binding).expectedId
+        val reviews = jdbc.query(
+            "SELECT geo_entity_id, review_reference FROM current_sight_score",
+            { rs, _ -> rs.getObject(1, java.util.UUID::class.java) to rs.getString(2) },
         )
-        assertTrue(reviewReferences.isNotEmpty())
-        assertTrue(reviewReferences.all { it == "TV-1034 rating guide v0.4 re-score" })
+        assertTrue(reviews.any { it.first == jasna })
+        reviews.forEach { (id, reference) ->
+            val expected = if (id == jasna) "Jasná – Chopok rating guide v0.4 re-score"
+                else "TV-1034 rating guide v0.4 re-score"
+            assertEquals(expected, reference, id.toString())
+        }
         val entityIds = jdbc.queryForList(
             "SELECT geo_entity_id FROM current_sight_score", java.util.UUID::class.java,
         )

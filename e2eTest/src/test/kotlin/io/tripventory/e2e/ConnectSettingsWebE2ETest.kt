@@ -52,7 +52,7 @@ class ConnectSettingsWebE2ETest : WebE2ESupport() {
         page.waitForCondition { page.url().endsWith("#/settings") }
         val response = page.waitForResponse(
             { it.request().method() == "GET" && it.url().substringBefore('?').endsWith("/api/v1/connect/assistants") },
-            { page.locator("#settings-group-privacy").clickCompose() },
+            { page.locator("#settings-group-privacy").clickPaintedControl("settings-group-list") },
         )
         check(response.ok()) { "Connect management API returned HTTP ${response.status()}" }
         val payload = com.google.gson.JsonParser.parseString(response.text()).asJsonObject

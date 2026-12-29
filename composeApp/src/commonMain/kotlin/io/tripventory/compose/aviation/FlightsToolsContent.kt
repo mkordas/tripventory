@@ -7,11 +7,14 @@ import io.tripventory.compose.AirportDirectoryApi
 import io.tripventory.compose.AirportExplorerPanel
 import io.tripventory.compose.AirportInsights
 import io.tripventory.compose.FlightApi
+import io.tripventory.compose.LostToTimeShelfState
 import io.tripventory.compose.OfflineAirportCaptureHost
 import io.tripventory.compose.PersonalRecordsCard
 import io.tripventory.compose.RoadTripApi
 import io.tripventory.compose.TravelDataApi
 import io.tripventory.compose.UiStrings
+import io.tripventory.compose.records.MarginaliaShelfState
+import io.tripventory.compose.records.marginaliaShelf
 import io.tripventory.compose.rememberAirportCollectorSources
 import io.tripventory.shared.telemetry.FunnelTelemetryController
 import io.tripventory.shared.api.AirportDirectoryItemDto
@@ -26,6 +29,8 @@ import io.tripventory.shared.offline.airports.AirportOfflineCatalogue
 internal fun LazyListScope.flightsToolsItems(
     selectedAirport: AirportDirectoryItemDto?,
     onSelectionChanged: (AirportDirectoryItemDto?) -> Unit,
+    marginalia: MarginaliaShelfState,
+    lostToTime: LostToTimeShelfState?,
     airportCatalogue: AirportOfflineCatalogue,
     readCache: OfflineReadCache,
     offlineOutbox: OfflineOutbox,
@@ -59,6 +64,7 @@ internal fun LazyListScope.flightsToolsItems(
                 onFirstRecordFocusChanged = onFirstRecordFocusChanged,
             )
         }
+        marginaliaShelf(marginalia, strings, onNavigate)
         item(key = "flight-tools-offline-capture") {
             OfflineAirportCaptureHost(
                 airportCatalogue, offlineOutbox, strings, activeFlightApi, funnelTelemetry,
@@ -77,6 +83,7 @@ internal fun LazyListScope.flightsToolsItems(
         AirportExplorerPanel(
             activeAirportDirectoryApi,
             selected = selectedAirport,
+            lostToTime = lostToTime,
             onSelectionChanged = onSelectionChanged,
             accountNamespace = accountNamespace,
             collector = rememberAirportCollectorSources(
