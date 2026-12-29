@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "new:deploy-latest-green": {
+      "owner": "dot-p0-0947-green-deploy",
+      "expectedHead": "2605dfc8e4a9258c1c945687ebc5bb17f29d2435",
+      "baseHead": "2605dfc8e4a9258c1c945687ebc5bb17f29d2435",
+      "leaseUntil": "2026-12-29T08:56:00.897Z"
+    }
+  }
 }
