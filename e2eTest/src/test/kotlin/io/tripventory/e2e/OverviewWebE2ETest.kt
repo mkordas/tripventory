@@ -675,11 +675,18 @@ class OverviewWebE2ETest : WebE2ESupport() {
         requirePopulatedWorldmark()
         val sightsAction = page.locator("#home-sights-browse-all")
         sightsAction.waitFor()
-        val action = checkNotNull(sightsAction.boundingBox())
-        val map = checkNotNull(page.locator("#country-map-canvas").boundingBox())
-        assertTrue(action.height in 40.0..64.0 && action.x >= map.x &&
-            action.x + action.width <= map.x + map.width && action.width >= map.width * 0.9,
-            "Sights progress must stay in one compact row aligned with the desktop atlas")
+        // A visible disclosure can still have the old 1280px position while the atlas
+        // has already moved. Require two aligned samples across a paint after resizing.
+        val canvas = page.locator("#country-map-canvas")
+        fun alignedSightsRow(): Boolean {
+            val action = sightsAction.boundingBox() ?: return false
+            val map = canvas.boundingBox() ?: return false
+            return map.width > 0 && action.height in 40.0..64.0 && action.x >= map.x &&
+                action.x + action.width <= map.x + map.width && action.width >= map.width * 0.9
+        }
+        page.waitForCondition { alignedSightsRow() }
+        page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+        assertTrue(alignedSightsRow(), "Sights progress must stay in one compact row aligned with the desktop atlas")
         val wideWidth = checkNotNull(worldmark.boundingBox()).width
         captureEvidence("atlas-header-wide-dark")
         page.setViewportSize(390, 844)
