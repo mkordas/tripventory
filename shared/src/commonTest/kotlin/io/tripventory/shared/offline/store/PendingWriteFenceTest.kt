@@ -85,4 +85,49 @@ class PendingWriteFenceTest {
         fence.complete("history.manifest", newer)
         assertTrue(current.await())
     }
+
+    @Test
+    fun synchronousQuotaBelongsToItsOwnCallAndCannotAdvancePastEarlierWrites() = runTest {
+        val fence = PendingWriteFence()
+        lateinit var finish: (String?) -> Unit
+        fence.submit("chunk", { finish = it }) { _, _ -> error("unexpected failure") }
+        var quota = false
+        fence.submit("manifest", { it("QuotaExceededError") }) { reason, synchronous ->
+            quota = synchronous && reason == "QuotaExceededError"
+        }
+        assertTrue(quota)
+        val receipt = async { fence.await(setOf("manifest")) }
+        val drained = async { fence.awaitAll() }
+        runCurrent()
+        assertFalse(receipt.isCompleted)
+        assertFalse(drained.isCompleted)
+        finish(null)
+        assertTrue(receipt.await())
+        drained.await()
+    }
+
+    @Test
+    fun lateFailureDoesNotEvictIdenticalReplacementOrReleaseItEarly() = runTest {
+        val fence = PendingWriteFence()
+        val memory = mutableMapOf<String, String>()
+        val callbacks = mutableListOf<(String?) -> Unit>()
+        repeat(2) {
+            memory["chunk"] = "same"
+            fence.submit("chunk", { callbacks.add(it) }) { _, _ -> memory.remove("chunk") }
+        }
+        val receipt = async { fence.await(setOf("chunk")) }
+        callbacks.first()("disk error")
+        runCurrent()
+        assertFalse(receipt.isCompleted)
+        assertTrue(memory["chunk"] == "same")
+        callbacks.last()(null)
+        assertTrue(receipt.await())
+        assertTrue(memory["chunk"] == "same")
+        fence.submit("chunk", { callbacks.add(it) }) { _, synchronous ->
+            assertFalse(synchronous)
+            memory.remove("chunk")
+        }
+        callbacks.last()("disk error")
+        assertTrue(memory.isEmpty())
+    }
 }

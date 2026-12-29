@@ -162,7 +162,7 @@ class StartupWebE2ETest : WebE2ESupport() {
                         !Array.isArray(before.anchors) || before.anchors.length !== 3 ||
                         !before.anchors.every(optionalRectangle) ||
                         !Array.isArray(before.viewport) || before.viewport.length !== 2 ||
-                        !before.viewport.every(Number.isFinite)))
+                        !before.viewport.every(Number.isFinite) || !Number.isFinite(before.dpr) || before.dpr <= 0))
                         throw new Error('Invalid Overview geometry baseline');
                     const began = performance.now(), end = began + budgetMs;
                     let current = null, stableReference = null, stableSince = began;
@@ -193,7 +193,7 @@ class StartupWebE2ETest : WebE2ESupport() {
                         if (tile && tile.getAttribute('aria-label') !== 'Flights flown, All time: 1') return null;
                         return {pane: rect(pane), tile: box('overview-stats-flights'),
                             anchors: ['overview-stats', 'overview-worldmark', 'overview-worldmark-rings'].map(box),
-                            viewport: [innerWidth, innerHeight]};
+                            viewport: [innerWidth, innerHeight], dpr: devicePixelRatio};
                     };
                     const flat = value => Array.isArray(value) ? value.flat(Infinity) : [value];
                     const equal = (a, b) => a.length === b.length && a.every((x, i) =>
@@ -201,7 +201,7 @@ class StartupWebE2ETest : WebE2ESupport() {
                     const sameScroll = (a, b) => equal([...flat(a.tile), ...flat(a.anchors)],
                         [...flat(b.tile), ...flat(b.anchors)]);
                     const sameGeometry = (a, b) => sameScroll(a, b) &&
-                        equal([...a.pane, ...a.viewport], [...b.pane, ...b.viewport]);
+                        equal([...a.pane, ...a.viewport, a.dpr], [...b.pane, ...b.viewport, b.dpr]);
                     let timer;
                     const finish = settled => {
                         if (finished) return;
@@ -265,6 +265,9 @@ class StartupWebE2ETest : WebE2ESupport() {
                 (box[1] + box[3] / 2.0 - (top + bottom) / 2.0).coerceIn(-limit, limit)
             val gutter = if (step++ % 2 == 0) pane[0] + 12.0 else pane[0] + pane[2] - 12.0
             page.mouse().move(gutter, (top + bottom) / 2.0)
+            // Wheel input uses CSS pixels even on the initial 3x canvas. A DPR
+            // multiplier made the tile oscillate between y=801 and y=-164.
+            // Recompute the next bounded step from actual settled bounds.
             page.mouse().wheel(0.0, delta)
             state = settle(state)
         }
@@ -287,6 +290,11 @@ class StartupWebE2ETest : WebE2ESupport() {
         // Hold the real script request while capturing the actual initial HTML.
         // No artificial sleep, no mocked application, and resume the same request.
         var pending: Route? = null
+        var dashboardResponse: com.microsoft.playwright.Response? = null
+        page.onResponse { response ->
+            if (response.ok() && response.request().method() == "GET" &&
+                response.url().substringBefore('?').endsWith("/api/v1/dashboard/summary")) dashboardResponse = response
+        }
         page.route("**/composeApp.js") { pending = it }
         page.navigate(webBaseUrl, Page.NavigateOptions().setWaitUntil(WaitUntilState.COMMIT))
         page.waitForCondition { pending != null }
@@ -310,7 +318,11 @@ class StartupWebE2ETest : WebE2ESupport() {
         check(summary.ok()) { "Startup must load the live summary" }
         check(com.google.gson.JsonParser.parseString(summary.text()).asJsonObject.get("totalFlights").asInt == 0)
         shell.waitFor(com.microsoft.playwright.Locator.WaitForOptions().setState(WaitForSelectorState.DETACHED))
-        dismissFirstAtlasForEmptyAccount()
+        page.waitForCondition { dashboardResponse != null }
+        val dashboard = JsonParser.parseString(checkNotNull(dashboardResponse).text()).asJsonObject
+        for (field in listOf("totalFlights", "visitedPlaces", "visitedCountries", "totalRoadTrips", "activeRecordings"))
+            check(dashboard.get(field).asInt == 0) { "Expected a genuine reset account: $field" }
+        dismissFirstAtlasIfShown()
         page.getByText("Your travel in numbers").waitFor()
         if (java.net.URI(webBaseUrl).host in setOf("127.0.0.1", "localhost")) {
             page.locator("#dev-build-badge").waitFor()
