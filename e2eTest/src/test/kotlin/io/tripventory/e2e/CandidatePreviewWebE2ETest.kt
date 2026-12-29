@@ -64,7 +64,7 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
         page.navigate("$webBaseUrl/#/explore")
         // The photo contract is independent of the map viewport. Use the public global list
         // instead of trying to scroll a nested desktop result pane via the outer map gutter.
-        page.locator("#explore-toggle-map").clickCompose()
+        page.clickVisibleExploreTool("explore-toggle-map")
         val fullList = page.locator("#explore-full-list-mode")
         assertThat(fullList).isVisible()
         page.fillCompose("Search countries, cities, sights or airports", "Iguazu")
@@ -158,7 +158,7 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
             map.waitFor()
             page.locator("#explore-sight-map").waitFor()
             page.waitForCondition { initialScores != null }
-            page.locator("#explore-filter-toggle").clickComposeInMainList()
+            page.clickVisibleExploreTool("explore-filter-toggle")
             val loading = page.locator("#editorial-sights-loading")
             val retry = page.locator("#editorial-sights-retry")
             assertThat(loading).isVisible()
@@ -242,7 +242,7 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
     fun `official sites can be compared and filtered by exact score in normal Explore`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/explore/map")
         page.locator("#explore-sight-map").waitFor()
-        page.locator("#explore-filter-toggle").clickComposeInMainList()
+        page.clickVisibleExploreTool("explore-filter-toggle")
         page.locator("#editorial-sights-loading").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         val tools = page.locator("#canonical-score-tools")
         tools.waitFor()
@@ -529,12 +529,13 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
         if (map.locator("#explore-phone-toolbar").isVisible) {
             val controls = map.locator("#explore-phone-filter-sheet-controls")
             if (!controls.isVisible) {
-                val filters = map.locator("#explore-filter-toggle")
-                if (touch) filters.tapComposeInMainList() else filters.clickComposeInMainList()
+                page.clickVisibleExploreTool("explore-filter-toggle", touch)
             }
             assertThat(controls).isVisible()
+            val toolbarAction = map.locator("#explore-candidate-preview-toggle")
+            if (touch) toolbarAction.tapComposeInMainList() else toolbarAction.clickComposeInMainList()
+        } else {
+            page.clickVisibleExploreTool("explore-candidate-preview-toggle", touch)
         }
-        val toolbarAction = map.locator("#explore-candidate-preview-toggle")
-        if (touch) toolbarAction.tapComposeInMainList() else toolbarAction.clickComposeInMainList()
     }
 }

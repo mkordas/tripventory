@@ -76,10 +76,10 @@ class EarthLayersWebE2ETest : WebE2ESupport() {
         context.addInitScript("window.TRIPVENTORY_SYNTHETIC_EARTH={marker:'TV-1229-SYNTHETIC',jpeg:'${generatedJpeg()}',mode:'$mode'};")
         page.navigate("$webBaseUrl/#/explore/map")
         page.locator("[id^='explore-result-']").first().waitFor()
-        map.scrollComposeIntoView()
+        page.visibleExploreCenter("explore-sight-map")
         assertTrue(page.locator("#explore-layer-atlas").count() == 1)
         assertThat(page.locator("#explore-layer-atlas")).hasAttribute("aria-selected", "true")
-        repeat(5) { page.locator("#explore-map-zoom-in").clickCompose() }
+        repeat(5) { page.clickVisibleExploreTool("explore-map-zoom-in") }
     }
 
     private fun terrainFraction(): Double {

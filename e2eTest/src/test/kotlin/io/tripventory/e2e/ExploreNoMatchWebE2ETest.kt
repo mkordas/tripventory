@@ -54,7 +54,7 @@ class ExploreNoMatchWebE2ETest : WebE2ESupport() {
         assertThat(page.getByText("World sights preview")).hasCount(0)
 
         // Opening the folded control reveals Sort, Full list, UNESCO, Cities and Dream Map inside the filter sheet.
-        page.locator("#explore-filter-toggle").clickComposeInMainList()
+        page.clickVisibleExploreTool("explore-filter-toggle")
         assertThat(page.locator("#explore-phone-filter-sheet-controls")).isVisible()
         assertThat(page.locator("#explore-sort-toggle")).isVisible()
         assertThat(page.locator("#explore-toggle-map")).isVisible()
@@ -107,7 +107,7 @@ class ExploreNoMatchWebE2ETest : WebE2ESupport() {
     fun `filter with no matching places offers clear filters`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/explore/map")
         page.locator("[id^='explore-result-']").first().waitFor()
-        page.locator("#explore-filter-toggle").clickComposeInMainList()
+        page.clickVisibleExploreTool("explore-filter-toggle")
         page.locator("#explore-facet-country").clickComposeInMainList()
         page.fillCompose("Find an option", "France", testTagOverride = "explore-facet-search")
         page.locator("#explore-filter-country-FRA").clickComposeInMainList()
