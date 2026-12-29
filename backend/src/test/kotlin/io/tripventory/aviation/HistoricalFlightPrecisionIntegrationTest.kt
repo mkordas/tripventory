@@ -98,8 +98,29 @@ class HistoricalFlightPrecisionIntegrationTest {
         extras.setStayOverride(userId, month, "COUNT")
         extras.setStayOverride(userId, year, "TRANSIT")
         val newYear = precise("KRK", "FRA", "2023-12-31T23:00", "2024-01-01T01:00", FlightTimePrecision.EXACT_INSTANT)
+        // Analytics reads the same canonical facts without the date-specific IATA
+        // labels used by Overview's country airport lists.
+        fun lineageQueries() = org.mockito.Mockito.mockingDetails(jdbc).invocations.count {
+            (it.arguments.firstOrNull() as? String)?.contains("identifier_type = 'IATA_LINEAGE'") == true &&
+                it.method.name.startsWith("query")
+        }
+        org.mockito.Mockito.clearInvocations(jdbc)
+        val (overviewOptions, fullFlights) = countries.overviewFlights(userId)
+        assertTrue(lineageQueries() > 0, "Overview keeps the historical landing-label query")
+        org.mockito.Mockito.clearInvocations(jdbc)
+        val (analyticsOptions, leanFlights) = countries.analyticsFlights(userId)
+        assertEquals(0, lineageQueries(), "Analytics skips only the unused historical labels")
+        assertEquals(overviewOptions, analyticsOptions)
+        assertEquals(fullFlights.flights.associateBy { it.flightId }, leanFlights.flights.associateBy { it.flightId })
+        assertEquals(fullFlights.footprintAirportIds, leanFlights.footprintAirportIds)
+        assertEquals(fullFlights.contacts, leanFlights.contacts)
+        assertEquals(fullFlights.landings.map { it.copy(originIata = "", destinationIata = "") }.associateBy { it.flightId },
+            leanFlights.landings.associateBy { it.flightId })
         val period = AnalyticsPeriod.Year(2023)
+        org.mockito.Mockito.clearInvocations(jdbc)
         val summary = analytics.summary(userId, period, false, "Pacific/Kiritimati")
+        assertEquals(0, lineageQueries(), "The real summary uses the lean read")
+
         assertEquals(summary, analytics.summary(userId, period, false, "Pacific/Pago_Pago"))
         assertEquals(5, summary.flights.count)
         assertEquals(2, summary.flights.dateOnly)
@@ -324,6 +345,11 @@ class HistoricalFlightPrecisionIntegrationTest {
             .items.single { it.activityId == monthFlight.id.toString() }
         assertEquals("CDG", divertedAnalytics.destinationIata)
         assertEquals(true, divertedAnalytics.diverted)
+        val (_, fullDiverted) = countries.overviewFlights(userId)
+        val (_, leanDiverted) = countries.analyticsFlights(userId)
+        assertEquals(fullDiverted.flights.associateBy { it.flightId }, leanDiverted.flights.associateBy { it.flightId })
+        assertEquals(fullDiverted.landings.map { it.copy(originIata = "", destinationIata = "") }.associateBy { it.flightId },
+            leanDiverted.landings.associateBy { it.flightId })
         assertEquals("LH1365", edited.flightNumber)
         assertEquals(LocalDate.of(2023, 1, 1), edited.departureSpanStart)
         val replay = journey.getJourney(userId, monthFlight.id, download = true, identify = true)

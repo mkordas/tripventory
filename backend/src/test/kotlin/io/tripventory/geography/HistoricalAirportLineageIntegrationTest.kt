@@ -34,6 +34,7 @@ class HistoricalAirportLineageIntegrationTest {
     @Autowired private lateinit var csvImports: io.tripventory.imports.application.FlightCsvImportService
     @Autowired private lateinit var icsImports: io.tripventory.imports.application.FlightIcsImportService
     @Autowired private lateinit var jdbc: JdbcTemplate
+    @Autowired private lateinit var countries: io.tripventory.countries.application.CountryCatalogService
 
     private val userId: UUID = UUID.fromString("66666666-6666-4666-8666-666666666666")
 
@@ -80,6 +81,13 @@ class HistoricalAirportLineageIntegrationTest {
         assertEquals("VHHH", airportOf(new.id, "destination_airport_id"))
         assertEquals("HKG", repository.findByIdForUser(userId, old.id)!!.candidate.destinationIata)
         assertEquals("HKG", repository.findByIdForUser(userId, new.id)!!.candidate.destinationIata)
+        val (_, full) = countries.overviewFlights(userId)
+        val (_, lean) = countries.analyticsFlights(userId)
+        assertEquals(setOf("HKG"), full.landings.map { it.destinationIata }.toSet())
+        assertEquals(full.landings.map { it.copy(originIata = "", destinationIata = "") }.associateBy { it.flightId },
+            lean.landings.associateBy { it.flightId })
+        assertEquals(full.flights.associateBy { it.flightId }, lean.flights.associateBy { it.flightId })
+        assertEquals(2, lean.flights.map { it.destinationAirportId }.toSet().size, "Reused IATA never collapses airport identity")
     }
 
     @Test

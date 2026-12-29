@@ -15,6 +15,7 @@ import io.tripventory.compose.UiLanguages
 import io.tripventory.compose.UiStrings
 import io.tripventory.compose.globe.GlobeGeography
 import io.tripventory.compose.globe.GlobeImagery
+import io.tripventory.compose.globe.GlobeCoasts
 import io.tripventory.compose.globe.GlobeRenderer
 import io.tripventory.compose.map.TerritoryNames
 import io.tripventory.compose.resources.readBundledResourceBytesSyncOrNull
@@ -45,6 +46,10 @@ internal class TravelFilmFrameSource(
     private val words: TravelFilmWords
     val script: TravelFilmScript
     private val imagery: GlobeImagery
+    private val closeUp: GlobeImagery.CloseUp?
+    private val coasts: GlobeCoasts?
+    private val signature = file.signature
+    private val look = file.look
     private val rings = runBlocking { registerCompose(); GlobeGeography.ensureLoaded() }
     private val workers = workers.coerceIn(1, 8)
     private val pool = Executors.newFixedThreadPool(this.workers) { Thread(it, "travel-film").apply { isDaemon = true } }
@@ -59,8 +64,11 @@ internal class TravelFilmFrameSource(
         TerritoryNames.allFor(language)
         TerritoryNames.allFor(UiLanguages.fromTag("en"))
         words.text("travelFilm.title")
+        words.story("travelFilm.title")
         script = TravelFilmScript(file.film)
         imagery = checkNotNull(runBlocking { GlobeImagery.load() }) { "The satellite pictures could not be read" }
+        closeUp = script.closeUp?.let { place -> checkNotNull(runBlocking { GlobeImagery.closeUp(place) }) { "The city lights could not be read" } }
+        coasts = if (script.nearGround) checkNotNull(runBlocking { GlobeCoasts.load() }) { "The coasts could not be read" } else null
         check(rings.isNotEmpty()) { "The globe could not be read" }
     }
 
@@ -87,7 +95,7 @@ internal class TravelFilmFrameSource(
         private val surface = Surface.makeRaster(info)
         private val blur = CameraMotionBlur(width, height)
         private val painter = TravelFilmPainter(script, words, GlobeRenderer(rings), imagery,
-            TextMeasurer(createFontFamilyResolver(), Density(1f), LayoutDirection.Ltr, 256), filmFonts())
+            TextMeasurer(createFontFamilyResolver(), Density(1f), LayoutDirection.Ltr, 256), filmFonts(), closeUp, signature, look, coasts)
 
         fun render(n: Int): ByteArray {
             val micros = script.timeline.microsAt(n, fps)
@@ -125,6 +133,7 @@ internal class TravelFilmFrameSource(
                 Font("film-$name", checkNotNull(readBundledResourceBytesSyncOrNull("font/$name")) { "Missing font $name" }, weight)
             return TravelFilmFonts(
                 FontFamily(font("inter_medium.otf", FontWeight.Medium), font("inter_bold.otf", FontWeight.Bold), font("inter_extrabold.otf", FontWeight.ExtraBold)),
+                FontFamily(font("geist_black.ttf", FontWeight.Black)),
                 FontFamily(font("atlas_flags.ttf", FontWeight.Normal)),
             )
         }
