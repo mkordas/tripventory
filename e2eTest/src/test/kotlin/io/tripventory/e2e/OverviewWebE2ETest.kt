@@ -123,6 +123,77 @@ class OverviewWebE2ETest : WebE2ESupport() {
         assertThat(card).containsText("FRA")
     }
 
+    /** A zero-size lazy semantics node is not a painted control. Never derive
+     * an upwards wheel from its placeholder (the earlier trace lost the row). */
+    private fun revealDeniedRankingRetry() {
+        var lastWheel = 0L
+        var lastTarget: List<Double>? = null
+        var stableSince = 0L
+        var samples = 0
+        val deadline = System.nanoTime() + 30_000_000_000L
+        page.waitForCondition({
+            if (System.nanoTime() >= deadline) return@waitForCondition false
+            val frame = page.evaluate("""
+                () => {
+                    const app = document.getElementById('tripventory-app');
+                    const hosts = Array.from(app?.querySelectorAll('compose-component') ?? []);
+                    const roots = [...new Set([app, ...hosts.map(h =>
+                        h.shadowRoot ?? h.firstElementChild?.shadowRoot)].filter(Boolean))];
+                    const find = id => roots.flatMap(root => Array.from(root.querySelectorAll('#' + id)));
+                    const box = id => {
+                        const nodes = find(id);
+                        if (nodes.length !== 1 || !nodes[0].isConnected ||
+                            !nodes[0].getClientRects().length) return null;
+                        for (let p = nodes[0]; p; p = p.parentElement ?? p.getRootNode().host ?? null) {
+                            const style = getComputedStyle(p);
+                            if (p.matches('[inert],[hidden],[aria-hidden="true"]') ||
+                                style.display === 'none' || style.visibility !== 'visible') return null;
+                        }
+                        const r = nodes[0].getBoundingClientRect();
+                        return r.width > 0 && r.height > 0 && [r.x,r.y,r.width,r.height].every(Number.isFinite)
+                            ? [r.x,r.y,r.width,r.height] : null;
+                    };
+                    if (document.getElementById('tripventory-startup') ||
+                        (location.hash !== '#/overview' && location.hash !== '') ||
+                        ['first-atlas-entry','first-atlas-skip','first-atlas-import'].some(id => find(id).length)) return null;
+                    const pane = box('main-scroll-list');
+                    if (!pane) return null;
+                    const nav = box('main-bottom-navigation');
+                    const top = Math.max(0, pane[1]), left = Math.max(0, pane[0]);
+                    const right = Math.min(innerWidth, pane[0] + pane[2]);
+                    const bottom = Math.min(innerHeight, pane[1] + pane[3], nav ? nav[1] : innerHeight);
+                    return right > left + 16 && bottom > top + 16
+                        ? {pane: [left,top,right-left,bottom-top], target: box('unvisited-history-retry')} : null;
+                }
+            """.trimIndent()) as? Map<*, *> ?: return@waitForCondition false
+            fun rect(key: String) = (frame[key] as? List<*>)?.takeIf { it.size == 4 }
+                ?.map { (it as Number).toDouble() }
+            val pane = rect("pane") ?: return@waitForCondition false
+            val target = rect("target")
+            val now = System.nanoTime()
+            val fullyVisible = target != null && target[0] >= pane[0] && target[0] + target[2] <= pane[0] + pane[2] &&
+                target[1] >= pane[1] + 8.0 && target[1] + target[3] <= pane[1] + pane[3] - 8.0
+            if (fullyVisible && target != null) {
+                val measured = pane + target
+                val previous = lastTarget
+                if (previous == null || measured.zip(previous).any { (x,y) -> kotlin.math.abs(x-y) >= 1.0 }) {
+                    lastTarget = measured; stableSince = now; samples = 0
+                } else samples++
+                return@waitForCondition samples >= 2 && now - stableSince >= 350_000_000L &&
+                    (lastWheel == 0L || now - lastWheel >= 650_000_000L)
+            }
+            lastTarget = null; samples = 0
+            if (lastWheel != 0L && now - lastWheel < 650_000_000L) return@waitForCondition false
+            val delta = if (target == null) pane[3] * 0.35 else
+                (target[1] + target[3] / 2.0 - pane[1] - pane[3] / 2.0).coerceIn(-pane[3] * 0.35, pane[3] * 0.35)
+            if (kotlin.math.abs(delta) < 1.0) return@waitForCondition false
+            page.mouse().move(pane[0] + 8.0, pane[1] + pane[3] / 2.0)
+            page.mouse().wheel(0.0, delta)
+            lastWheel = System.nanoTime()
+            false
+        }, com.microsoft.playwright.Page.WaitForConditionOptions().setTimeout(30_000.0))
+    }
+
     @Test
     @Tag("smoke")
     fun `unvisited airport ranking hides denied visits until an explicit fresh retry`() = withFailureArtifact {
@@ -140,17 +211,8 @@ class OverviewWebE2ETest : WebE2ESupport() {
             } else route.resume()
         }
         openResetOverviewAfterFirstAtlas()
-        val list = page.locator("#main-scroll-list")
         val retry = page.locator("#unvisited-history-retry")
-        page.waitForCondition {
-            if (retry.count() > 0) return@waitForCondition true
-            val viewport = list.boundingBox() ?: return@waitForCondition false
-            page.mouse().move(viewport.x + 8.0, viewport.y + viewport.height / 2.0)
-            // Avoid overshooting the virtualized retry row with queued wheel events.
-            page.mouse().wheel(0.0, viewport.height * 0.35)
-            page.evaluate("() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
-            false
-        }
+        revealDeniedRankingRetry()
         val panel = page.locator("#unvisited-airports")
         assertThat(panel).containsText("Your flight and visit history is incomplete")
         assertThat(panel.locator("[id^='unvisited-rank-']")).hasCount(0)

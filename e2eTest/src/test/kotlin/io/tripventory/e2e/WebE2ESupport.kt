@@ -458,7 +458,8 @@ abstract class WebE2ESupport {
         while (System.nanoTime() < deadline) {
             val viewport = list.boundingBox()
             val target = boundingBox()
-            if (viewport != null && target != null) {
+            if (viewport != null && target != null && viewport.width > 0 && viewport.height > 0 &&
+                target.width > 0 && target.height > 0) {
                 val top = viewport.y + verticalInset
                 val listBottom = viewport.y + viewport.height - verticalInset
                 // Keep mobile chrome clear without adding a matching inset at the top of the list.
