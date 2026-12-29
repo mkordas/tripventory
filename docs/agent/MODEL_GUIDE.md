@@ -162,7 +162,7 @@ Economical alternatives may be separated by semicolons; tier, capability and eff
 | secure | Med or High: auth, privacy, share tokens, deletion, abuse limits, location requiring unresolved security judgement or especially sensitive changes | — | GPT-6.2 Sol | high | Claude Opus 5.5 · medium; GPT-6.2 Astra · high; GPT-6 Astra · high; Claude Fable 5.2 · high; Claude Opus 5.6 · medium; Gemini 4 Neon · xhigh; GPT-6.3 Astra · medium | — |
 | secure-pinned | Med: owner-approved normative security/privacy contract, fixed data boundaries and explicit adversarial acceptance (TV-717, TV-833, TV-1050) | — | Gemini 4 Neon | medium | GPT-6.2 Sol · high; Claude Opus 5.5 · medium; GPT-6.2 Astra · high; GPT-6 Astra · high; Claude Fable 5.2 · high; Claude Opus 5.6 · medium; GPT-6.3 Astra · medium | — |
 | research | Any tier: sourced editorial judgement (guidance, not place ratings); HIGH requires an eligible stronger model | web | Gemini Helium | medium | Claude Sonnet · medium; GPT-6.1 Terra · high; Gemini 4 Neon · medium; GPT-6.2 Sol · medium; GPT-6.1 Sol · medium; GPT-6 Sol · high; Grok 4.7 · medium; Grok 4.6 · high; Claude Opus 5.6 · medium | Claude Opus 5.5 · high |
-| place-rating | Med or High: individual attraction/airport scores, global calibration and editorial re-scoring; independent evidence and visual judgement | web-research, vision | Gemini 4 Neon | high | Claude Sonnet · high; GPT-6.2 Sol · high; Gemini 4 Argon · high; Gemini 3.8 Flash · high; Claude Opus 5.6 · high; Claude Opus 5.5 · high; GPT-6.3 Astra · high; GPT-6 Astra · max; GPT-6.1 Sol · max | Claude Fable 5.2 · high |
+| place-rating | Med or High: attraction/airport scores and calibration. MED attraction exceptions below | web-research, vision | Gemini 4 Neon | high | Claude Sonnet · high; Grok 4.7 · medium; GPT-6.2 Sol · high; Gemini 4 Argon · high; Gemini 3.8 Flash · high; Claude Opus 5.6 · high; Claude Opus 5.5 · high; GPT-6.3 Astra · high; GPT-6 Astra · max; GPT-6.1 Sol · max | Claude Fable 5.2 · high |
 | verify | Low: look up one listed fact per record in a named primary source, or record it as unknown; no editorial judgement | web | Gemini Helium | medium | GPT-6 Luna · high; Claude Haiku 5.5 · high; Muse Ember 1.1 · high; Gemini 3.8 Flash · high; GPT-6.1 Terra · medium; Grok 4.7 · medium; Grok 4.6 · medium; Grok 4.5 · medium | Claude Sonnet · medium |
 | source-research | Any tier: discover and verify official sources across unrelated sites; no editorial scoring; HIGH requires an eligible stronger model | web-research | Gemini Helium | medium | GPT-6 Luna · high; Claude Sonnet · medium; Gemini 4 Neon · medium; Claude Opus 5.6 · medium; Grok 4.7 · medium; GPT-6 Astra · max; GPT-6.1 Sol · max; Grok 4.5 · high | Claude Opus 5.5 · high |
 | art | Original SVG place art against the golden set | vision, render | Claude Sonnet | medium | Gemini Helium · high; GPT-6.1 Terra · high; Gemini 4 Neon · high; GPT-6.2 Sol · high; GPT-6.3 Astra · medium; GPT-6.2 Astra · medium; Claude Fable 5.2 · high; Muse Wonder · high; Claude Opus 5.6 · medium; Grok 4.7 · high | Claude Opus 5.5 · high |
@@ -193,7 +193,12 @@ Place rating and re-calibration are not mechanical data entry. GLM is never elig
 revising, calibrating or signing off editorial place ratings, including an explicit model override.
 Use `place-rating` for rating lanes (`data/ratings/attractions-*`, `data/ratings/airports-*`,
 `data/sight-scores/reseed-*`); each needs real source discovery and image understanding.
-Neon High is the primary quality/cost route; Sonnet High and GPT-6.2 Sol High remain alternatives.
+For MED attraction batches and sight reseeds, prefer Neon Medium, then Sonnet Medium.
+Grok 4.7 Medium is also eligible when the executor has verified both live source discovery
+and image inspection. Declare only tested capabilities. Grok 4.5 remains source-only.
+These are task-specific recommendations. Retain independent calibration and review.
+For airport, mixed airport/attraction and HIGH ratings, Neon and Sonnet retain High
+and Grok is ineligible. Explicit higher effort remains binding.
 Helium, Hydrogen and retired Carbon must not own rating claims; Helium can gather bounded facts for a qualified reviewer.
 Use Opus 5.6 high or Astra 6.3 high for difficult calibration and independent adversarial review.
 Helium remains eligible for lower-effort fact gathering using `source-research`.
@@ -319,7 +324,7 @@ no fallback to GPT, Carbon or GLM when disabled. The Mac routes are:
 | Tier | Text implementation | Vision / UI | Public-source research |
 |---|---|---|---|
 | LOW | GLM Medium | Helium High | Helium Medium |
-| MED | GLM High | Helium High for `ui-lite`; Neon Medium or profile floor for complex UI and pinned security; Neon XHigh for open security | Helium Medium or profile floor; Neon High for place ratings |
+| MED | GLM High | Helium High for `ui-lite`; Neon Medium or profile floor for complex UI and pinned security; Neon XHigh for open security | Helium Medium or profile floor; Neon Medium for attraction ratings, High for airports |
 | HIGH | Neon XHigh | Neon XHigh | Neon XHigh |
 
 **Go-only quota override on Mac.** Use the same private file as the Astra policy below.
@@ -461,7 +466,7 @@ account; do not enable paid quota or add a new API key without owner authorizati
 configuration](https://opencode.ai/docs/websearch/) uses a separately selected provider, not an inherent
 Gemini capability. The reviewed Tripventory project configuration pins Exa and denies other search providers
 (no random fallback; managed policies remain authoritative). Use OpenCode 2.6.5 or later.
-Select Helium Medium for bounded LOW/MED research; Neon High for MED scoring and Neon XHigh for HIGH.
+Select Helium Medium for bounded LOW/MED research; Neon Medium for MED attraction scoring, High for MED airport scoring and Neon XHigh for HIGH.
 Never below the profile or explicit override's recommendation. Removing the research marker disables
 discovery without disabling Helium/Neon visual or known-URL work.
 

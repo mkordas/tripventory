@@ -529,7 +529,20 @@ def rating_wave(it):
     return re.fullmatch(r"TV-12(?:7[1-9]|8[0-7])", it["id"]) is not None
 
 
+def med_attraction(it):
+    return (it["tier"] == "med" and place_rating(it)
+            and any(lane.startswith(("data/ratings/attractions-", "data/sight-scores/reseed-"))
+                    for lane in it["lanes"])
+            and not any(lane.startswith("data/ratings/airports-") for lane in it["lanes"]))
+
+
+def rating_model_allowed(it, model_id):
+    return model_id in PLACE_RATING_MODELS or (model_id == "grok-4.7" and med_attraction(it))
+
+
 def rating_floor(it, model_id):
+    if med_attraction(it) and model_id in {"gemini-4-neon", "claude-sonnet", "grok-4.7"}:
+        return "medium"
     if model_id in SEARCH_MAX_MODELS:
         return "max"
     if model_id == "gpt-6.3-astra" and (it["tier"] == "med" or rating_wave(it)):
@@ -583,7 +596,7 @@ def model_slots(it):
         # Only the standard High recommendation can have a Medium exception.
         # Higher recommendations and explicit overrides remain binding.
         slots = [(role, model, rating_floor(it, model["id"]) if role != "override" and effort == "high" else effort)
-                 for role, model, effort in slots if model["id"] in PLACE_RATING_MODELS
+                 for role, model, effort in slots if rating_model_allowed(it, model["id"])
                  and effort_at_least(effort, rating_floor(it, model["id"]))]
     return [(role, model, helium_effort_floor(it, model["id"], effort))
             for role, model, effort in slots]
@@ -809,7 +822,7 @@ def parse_run(it):
         it["run_errors"].append("this search model requires Max")
     if place_rating(it) and it["override"]:
         model_id, effort = it["override"][0]["id"], it["override"][1]
-        if model_id not in PLACE_RATING_MODELS or not effort_at_least(effort, rating_floor(it, model_id)):
+        if not rating_model_allowed(it, model_id) or not effort_at_least(effort, rating_floor(it, model_id)):
             it["run_errors"].append("place-rating override requires an approved strong model at its rating floor")
     if it["override"] and it["profile"] in {"secure", "secure-pinned"}:
         # A per-ticket preference may strengthen an approved security slot, never
@@ -1187,7 +1200,7 @@ def claim_gate(it, claim_model, claim_effort):
         return "model/effort is outside the owner-local Astra policy; preserve security and rating floors"
     if not fresh_model_allowed(it, claim_model):
         return f"{claim_model} is forbidden for this tier or effective Needs (vision/web/web-research)"
-    if place_rating(it) and claim_model not in PLACE_RATING_MODELS:
+    if place_rating(it) and not rating_model_allowed(it, claim_model):
         return "editorial place ratings require an approved strong model; GLM and non-allowlisted models are forbidden"
     if not it["run_lines"]:
         if claim_model == "gemini-helium" and not effort_at_least(claim_effort, "high"):
