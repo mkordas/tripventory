@@ -1,7 +1,7 @@
 {
   "pr": 1144,
-  "head": "31d6ba7efe37483cd70c94f000a293bd5147ae4d",
-  "revision": "31d6ba7efe37483cd70c94f000a293bd5147ae4d",
+  "head": "ee063945590abf15f63cbdc255d5462ebf06fd53",
+  "revision": "ee063945590abf15f63cbdc255d5462ebf06fd53",
   "spec": "airport-card, preview-airport-collections-phone, overview-airport-highlights-wide",
   "views": [
     "airport-card-jewel-phone",
@@ -22,17 +22,5 @@
     "overview-airport-highlights-wide": "desktop",
     "preview-airport-collections-phone": "mobile"
   },
-  "merge": {
-    "revision": "22e9c7b48845ea417c0980386fe55eed5ee280f9",
-    "base": "8c85a5328e73e1fb702e9ff6a8768f66e71bb339",
-    "run": 52337684653,
-    "attempt": 1,
-    "job": 161886156265,
-    "artifacts": {
-      "web-e2e-revision": 18075665427,
-      "web-e2e-wasm-dist": 18075046564,
-      "web-e2e-backend-jar": 18074912575
-    }
-  },
-  "key": "65c6c0455c631012"
+  "key": "26db48bb0d8e353b"
 }
