@@ -93,8 +93,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
 
     private fun openRankedAirports(): Locator {
         installRankingFixture()
-        page.navigate("$webBaseUrl/#/overview")
-        dismissFirstAtlasForEmptyAccount()
+        openResetOverviewAfterFirstAtlas()
         val list = page.locator("#main-scroll-list")
         val toggle = page.locator("#unvisited-toggle")
         // Scroll the gutter until the lazy list composes the last section.
@@ -136,15 +135,16 @@ class OverviewWebE2ETest : WebE2ESupport() {
                     .setBody("""{"title":"Forbidden","status":403}"""))
             } else route.resume()
         }
-        page.navigate("$webBaseUrl/#/overview")
-        dismissFirstAtlasForEmptyAccount()
+        openResetOverviewAfterFirstAtlas()
         val list = page.locator("#main-scroll-list")
         val retry = page.locator("#unvisited-history-retry")
         page.waitForCondition {
             if (retry.count() > 0) return@waitForCondition true
             val viewport = list.boundingBox() ?: return@waitForCondition false
             page.mouse().move(viewport.x + 8.0, viewport.y + viewport.height / 2.0)
-            page.mouse().wheel(0.0, viewport.height * 0.7)
+            // Avoid overshooting the virtualized retry row with queued wheel events.
+            page.mouse().wheel(0.0, viewport.height * 0.35)
+            page.evaluate("() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
             false
         }
         val panel = page.locator("#unvisited-airports")
@@ -152,6 +152,8 @@ class OverviewWebE2ETest : WebE2ESupport() {
         assertThat(panel.locator("[id^='unvisited-rank-']")).hasCount(0)
         val actualUrl = checkNotNull(rejectedUrl)
         assertEquals(1, rejectedReads, "a definitive refusal cannot trigger an automatic retry")
+        retry.scrollComposeInMainList(minimumStableMillis = 350L)
+        assertEquals(1, rejectedReads, "Settling the retry must not issue another request")
         page.unroute(timelineRoute)
         val recovered = page.waitForResponse({ response ->
             response.request().method() == "GET" && response.url() == actualUrl && response.ok()
@@ -508,10 +510,22 @@ class OverviewWebE2ETest : WebE2ESupport() {
         nav.waitFor()
         assertEquals(0, page.locator("#global-action-dock").count())
         capture.waitFor()
-        val listBox = checkNotNull(list.boundingBox())
-        val action = checkNotNull(capture.boundingBox())
-        val settings = checkNotNull(page.locator("#global-header #navigation-options").boundingBox())
-        val bar = checkNotNull(nav.boundingBox())
+        capture.requireStablePaintedBounds(verticalInset = 0.0, containerId = "global-header")
+        // Read all four rectangles on a single layout, never across banner reflows.
+        val rects = capture.evaluate(
+            """button => ['main-scroll-list', 'global-quick-capture', 'navigation-options', 'main-bottom-navigation']
+                .map(id => {
+                    const nodes = button.getRootNode().querySelectorAll('#' + id);
+                    if (nodes.length !== 1) throw Error('Expected one ' + id);
+                    const b = nodes[0].getBoundingClientRect();
+                    if (b.width <= 0 || b.height <= 0) throw Error('Empty bounds: ' + id);
+                    return [b.x, b.y, b.width, b.height];
+                })"""
+        ) as List<*>
+        val (listBox, action, settings, bar) = rects.map { row ->
+            val values = (row as List<*>).map { (it as Number).toDouble() }
+            PaintBounds(values[0], values[1], values[2], values[3])
+        }
         assertEquals(bar.y, listBox.y + listBox.height, 1.0, "No gap above compact navigation")
         assertTrue(action.x >= listBox.x + listBox.width * 0.65 && action.y < listBox.y + 80,
             "Quick Capture must be in the top right at ${action.x}, ${action.y}")
@@ -538,6 +552,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.locator("[id^=explore-result-]").first().waitFor()
         page.getByLabel("Szukaj atrakcji i miejsc UNESCO").waitFor()
         assertTrue((page.evaluate("document.documentElement.scrollWidth") as Number).toInt() <= 390)
+        assertThat(page.getByText("Kopia offline nie została zaktualizowana")).hasCount(0)
         captureEvidence("explore-polish-phone")
         page.locator("#explore-tab-collections").clickCompose()
         page.getByLabel("Szukaj krajów, miast, atrakcji lub lotnisk").waitFor()
@@ -645,9 +660,19 @@ class OverviewWebE2ETest : WebE2ESupport() {
         for (iso in listOf("NR", "TV", "KI")) {
             page.locator("#overview-flag-$iso").waitFor()
         }
+        // Country flags can paint before the asynchronous Worldmark projection.
+        // Require the three seeded visits on both sides of the layout change.
+        val worldmark = page.locator("#overview-worldmark")
+        val visitedCountries = Pattern.compile("""Countries visited:\s*3\s*/\s*[1-9][0-9]*(?=\.|$)""")
+        fun requirePopulatedWorldmark() {
+            worldmark.waitFor()
+            page.waitForCondition { visitedCountries.matcher(worldmark.getAttribute("aria-label").orEmpty()).find() }
+            assertThat(worldmark).hasAttribute("aria-label", visitedCountries)
+        }
+        requirePopulatedWorldmark()
         page.setViewportSize(1440, 1000)
         page.getByText("Your travel in numbers").waitFor()
-        page.locator("#overview-worldmark").waitFor()
+        requirePopulatedWorldmark()
         val sightsAction = page.locator("#home-sights-browse-all")
         sightsAction.waitFor()
         val action = checkNotNull(sightsAction.boundingBox())
@@ -655,7 +680,6 @@ class OverviewWebE2ETest : WebE2ESupport() {
         assertTrue(action.height in 40.0..64.0 && action.x >= map.x &&
             action.x + action.width <= map.x + map.width && action.width >= map.width * 0.9,
             "Sights progress must stay in one compact row aligned with the desktop atlas")
-        val worldmark = page.locator("#overview-worldmark")
         val wideWidth = checkNotNull(worldmark.boundingBox()).width
         captureEvidence("atlas-header-wide-dark")
         page.setViewportSize(390, 844)
@@ -663,6 +687,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
             val box = worldmark.boundingBox()
             box != null && box.width < wideWidth - 1.0 && box.x >= 0.0 && box.x + box.width <= 390.0
         }
+        requirePopulatedWorldmark()
         captureEvidence("atlas-header-phone-dark")
         page.setViewportSize(1440, 1000)
         // The semantic node survives resizing. Wait for its wide layout rather than clicking stale mobile coordinates.
@@ -916,6 +941,14 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.locator("#overview-stats").waitFor()
         page.getByText("Your travel in numbers").waitFor()
         page.waitForCondition { page.url().endsWith("#/overview") }
+        fun requireHydratedOverview() {
+            // The seeded flight must reach the actual Worldmark, not just the stats
+            // shell. The same receipt must settle without dismissing any banner.
+            requireSeededAirportEmblem()
+            assertThat(page.locator("#offline-copy-notice")).hasCount(0)
+            assertThat(page.locator("#error-banner-message")).hasCount(0)
+        }
+        requireHydratedOverview()
         // WebE2ESupport deliberately starts with a light system preference.
         assertDarkCanvas()
         captureEvidence("dark-only-overview-wide")
@@ -924,6 +957,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.getByText("Your travel in numbers").waitFor()
         assertDarkCanvas()
         page.getByText("Awards", Page.GetByTextOptions().setExact(true)).waitFor()
+        requireHydratedOverview()
         captureEvidence("dark-only-overview-phone")
         page.setViewportSize(1440, 1000)
         page.emulateMedia(Page.EmulateMediaOptions().setColorScheme(com.microsoft.playwright.options.ColorScheme.LIGHT))
@@ -1155,20 +1189,27 @@ class OverviewWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     fun `full browser storage shows a dismissible warning that clears when the copy saves`() = withFailureArtifact {
+        // Start from a real populated, healthy account. First-run route changes
+        // can legitimately publish another generation while a warning is open.
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
         page.addInitScript(
             """
-            window.rejectOfflineOverviewSave = true;
+            window.rejectOfflineOverviewSave = false;
             window.overviewQuotaAudit = { rejected: 0, committedManifests: 0,
-                rejectedGenerations: new Set(), committedGenerations: new Set() };
+                indexPuts: 0, indexCommits: 0, manifestPuts: 0,
+                rejectedGenerations: new Set(), committedGenerations: new Set(), recoveryBaseline: new Set() };
             // Refuse the final all-time manifest put once for each armed phase.
             // A generation's chunks may have been queued much earlier; failing
             // the manifest tests one complete publication attempt, not a guessed
             // quiet period between unrelated per-chunk storage errors.
             const originalPut = IDBObjectStore.prototype.put;
             const manifestKey = "tripventory.store.cache.local.overview_stats_v3_all.manifest";
+            const indexKey = "tripventory.store.cache.local.overview_period_keys.manifest";
             IDBObjectStore.prototype.put = function (value, key) {
                 const targeted = String(key) === manifestKey;
+                const index = String(key) === indexKey;
+                if (targeted) window.overviewQuotaAudit.manifestPuts++;
+                if (index) window.overviewQuotaAudit.indexPuts++;
                 const generation = targeted && typeof value === "string" ?
                     value.match(/"generation"\s*:\s*([1-9]\d*)/)?.[1] : null;
                 if (targeted && window.rejectOfflineOverviewSave && generation) {
@@ -1179,6 +1220,9 @@ class OverviewWebE2ETest : WebE2ESupport() {
                     throw new DOMException("Test storage quota exceeded", "QuotaExceededError");
                 }
                 const request = originalPut.apply(this, arguments);
+                if (index) this.transaction.addEventListener("complete", () => {
+                    window.overviewQuotaAudit.indexCommits++;
+                }, { once: true });
                 if (targeted && generation) {
                     this.transaction.addEventListener("complete", () => {
                         window.overviewQuotaAudit.committedManifests++;
@@ -1189,9 +1233,17 @@ class OverviewWebE2ETest : WebE2ESupport() {
             };
             """.trimIndent()
         )
-        page.navigate("$webBaseUrl/#/overview")
+        val summary = page.waitForResponse({ response -> response.request().method() == "GET" &&
+            java.net.URI(response.url()).path == "/api/v1/dashboard/summary" }) {
+            page.navigate(webBaseUrl)
+        }
+        assertTrue(summary.ok(), "Overview must load the real populated account")
+        assertEquals(1, com.google.gson.JsonParser.parseString(summary.text()).asJsonObject.get("totalFlights").asInt)
         page.locator("#overview-stats").waitFor()
-        val warning = page.getByText("Offline copy not updated: device storage is full.")
+        assertThat(page.locator("#first-atlas-skip")).hasCount(0)
+        val warning = page.locator("#error-banner-message").filter(Locator.FilterOptions().setHasText(
+            "Offline copy not updated: device storage is full. Free up space and retry."
+        ))
         val hidden = Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN)
         val exact = Page.GetByTextOptions().setExact(true)
 
@@ -1199,7 +1251,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
             (page.evaluate("() => window.overviewQuotaAudit.rejected") as Number).toInt()
         fun committedManifests(): Int =
             (page.evaluate("() => window.overviewQuotaAudit.committedManifests") as Number).toInt()
-        fun awaitRejectedCopy(after: Int) {
+        fun awaitRejectedCopy(after: Int, priorGeneration: String) {
             // A real rejected final manifest is the batch boundary. No delay
             // guesses how long its preceding chunks take to flush.
             page.waitForCondition { rejectedWrites() == after + 1 }
@@ -1213,7 +1265,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
             page.waitForCondition {
                 page.evaluate(
                     """
-                    () => new Promise(resolve => {
+                    prior => new Promise(resolve => {
                         const db = globalThis.__tvIdb?.['tripventory-offline'];
                         if (!db) { resolve(false); return; }
                         try {
@@ -1223,43 +1275,117 @@ class OverviewWebE2ETest : WebE2ESupport() {
                             tx.onerror = tx.onabort = () => resolve(false);
                             const request = tx.objectStore('kv').get('tripventory.store.cache.local.overview_stats_v3_all.manifest');
                             request.onsuccess = () => {
-                                // A previously committed manifest is allowed to
-                                // remain; the specifically refused generation is not.
-                                if (request.result === undefined) { valid = true; return; }
+                                // A refused replacement must not commit over the previously
+                                // witnessed manifest. This is not a claim that its old chunks
+                                // survived the storage failure.
                                 const generation = typeof request.result === 'string' &&
                                     request.result.match(/"generation"\s*:\s*([1-9]\d*)/)?.[1];
-                                valid = !!generation && !window.overviewQuotaAudit.rejectedGenerations.has(generation);
+                                valid = generation === prior && !window.overviewQuotaAudit.rejectedGenerations.has(generation);
                             };
                         } catch (_) { resolve(false); }
                     })
                     """.trimIndent(),
+                    priorGeneration,
                 ) == true
             }
             warning.waitFor()
         }
 
-        awaitRejectedCopy(after = 0)
-        val beforeDismiss = rejectedWrites()
-        val dismissRoute = page.url()
-        page.getByText("Dismiss", exact).clickCompose(requireWholeBounds = true, minimumStableMillis = 350L)
-        try {
-            warning.waitFor(hidden)
-            val hiddenSince = System.nanoTime()
-            page.waitForCondition {
-                assertEquals(dismissRoute, page.url(), "Dismiss must not navigate away from Overview")
-                assertTrue(!warning.isVisible, "Dismissed warning must stay hidden on the current Overview")
-                assertEquals(beforeDismiss, rejectedWrites(), "The armed manifest refusal must happen exactly once")
-                System.nanoTime() - hiddenSince >= 700_000_000L
+        fun awaitCommittedCopy(after: Int): String {
+            try {
+                page.waitForCondition { committedManifests() > after }
+            } catch (failure: com.microsoft.playwright.TimeoutError) {
+                // Diagnose which real publication boundary was reached, without
+                // logging any payload, generation identifiers, or account data.
+                val audit = page.evaluate("""
+                    () => {
+                        const a = window.overviewQuotaAudit;
+                        return {platformOpened: !!globalThis.__tvIdb?.['tripventory-offline'],
+                            indexPuts: a.indexPuts, indexCommits: a.indexCommits,
+                            manifestPuts: a.manifestPuts, committedManifests: a.committedManifests,
+                            rejected: a.rejected, armed: window.rejectOfflineOverviewSave};
+                    }
+                    """.trimIndent())
+                throw AssertionError("Overview durable publication did not commit: $audit", failure)
             }
-        } catch (failure: Throwable) {
-            val afterDismiss = runCatching { rejectedWrites() }.getOrNull()
-            println("OVERVIEW-QUOTA dismiss did not stay hidden: rejectedBefore=$beforeDismiss rejectedAfter=$afterDismiss")
-            throw failure
+            // Read the exact current generation's chunks in one read-only transaction.
+            // A committed tombstone, rejected/missing chunk, wrong checksum or wrong
+            // period/value is not durable evidence of the seeded all-time Overview.
+            var confirmed: String? = null
+            page.waitForCondition {
+                confirmed = page.evaluate(
+                    """
+                    () => new Promise(resolve => {
+                        const db = globalThis.__tvIdb?.['tripventory-offline'];
+                        if (!db) { resolve(null); return; }
+                        const prefix = 'tripventory.store.cache.local.overview_stats_v3_all';
+                        try {
+                            const tx = db.transaction('kv', 'readonly');
+                            const store = tx.objectStore('kv');
+                            let valid = false;
+                            let confirmedGeneration = null;
+                            let parts = [];
+                            let received = 0;
+                            let size = 0;
+                            let expectedChecksum = null;
+                            tx.oncomplete = () => {
+                                if (!valid || received !== parts.length) { resolve(null); return; }
+                                try {
+                                    const text = parts.join('');
+                                    // Match ChunkedLocalStore FNV-1a over Kotlin/JS UTF-16 Char units.
+                                    let checksum = 0xcbf29ce484222325n;
+                                    for (let i = 0; i < text.length; i++) {
+                                        checksum = BigInt.asUintN(64, (checksum ^ BigInt(text.charCodeAt(i))) * 1099511628211n);
+                                    }
+                                    const dto = JSON.parse(text);
+                                    // A durable retirement tombstone or a wrong period is not
+                                    // a saved copy of this real, populated all-time Overview.
+                                    resolve(checksum.toString(16) === expectedChecksum && dto &&
+                                        typeof dto === 'object' && !Array.isArray(dto) && dto.flights === 1 &&
+                                        dto.year == null && dto.through == null ? confirmedGeneration : null);
+                                } catch (_) { resolve(null); }
+                            };
+                            tx.onerror = tx.onabort = () => resolve(null);
+                            const request = store.get(prefix + '.manifest');
+                            request.onsuccess = () => {
+                                const raw = request.result;
+                                if (typeof raw !== 'string') return;
+                                const generation = raw.match(/"generation"\s*:\s*([1-9]\d*)/);
+                                let manifest;
+                                try { manifest = JSON.parse(raw); } catch (_) { return; }
+                                if (!generation || !Number.isInteger(manifest.chunks) || manifest.chunks < 1 ||
+                                    manifest.chunks > 10000 || typeof manifest.checksum !== 'string' || !manifest.checksum ||
+                                    window.overviewQuotaAudit.rejectedGenerations.has(generation[1]) ||
+                                    !window.overviewQuotaAudit.committedGenerations.has(generation[1]) ||
+                                    window.overviewQuotaAudit.recoveryBaseline.has(generation[1])) return;
+                                confirmedGeneration = generation[1];
+                                expectedChecksum = manifest.checksum;
+                                parts = new Array(manifest.chunks);
+                                valid = true;
+                                for (let i = 0; i < manifest.chunks; i++) {
+                                    const chunk = store.get(prefix + '.g' + generation[1] + '.c' + i);
+                                    chunk.onsuccess = () => {
+                                        if (typeof chunk.result !== 'string') { valid = false; return; }
+                                        size += chunk.result.length;
+                                        if (size > 2000000) { valid = false; return; }
+                                        parts[i] = chunk.result;
+                                        received++;
+                                    };
+                                }
+                            };
+                        } catch (_) { resolve(null); }
+                    })
+                    """.trimIndent(),
+                ) as? String
+                confirmed != null
+            }
+            return checkNotNull(confirmed)
         }
 
-        fun reopenOverview(rejectNextManifest: Boolean) {
+        fun reopenOverview(rejectNextManifest: Boolean, beforeOpen: () -> Unit = {}) {
             page.locator("#navigation-road_trips").clickCompose()
             page.locator("#road-trip-city-search").waitFor()
+            beforeOpen()
             // Arm only the next deliberate Overview reload, after leaving the
             // original route. Independent later failures are not suppressed.
             page.evaluate("armed => { window.rejectOfflineOverviewSave = armed; }", rejectNextManifest)
@@ -1270,54 +1396,49 @@ class OverviewWebE2ETest : WebE2ESupport() {
                 page.locator("#navigation-overview").clickCompose()
             }
             assertTrue(response.ok(), "Overview must reload from the real backend")
+            val body = com.google.gson.JsonParser.parseString(response.text()).asJsonObject
+            assertEquals(1, body.get("flights").asInt, "The reopened Overview has the real seeded flight")
+            assertTrue(body.get("year")?.isJsonNull != false && body.get("through")?.isJsonNull != false,
+                "The cache key is the real all-time Overview, not a bounded period")
+        }
+
+        // Observe an actual complete healthy generation before arming any failure.
+        var priorGeneration = awaitCommittedCopy(after = 0)
+        warning.waitFor(hidden)
+        reopenOverview(rejectNextManifest = true) {
+            // Recheck the real current healthy manifest after leaving startup.
+            priorGeneration = awaitCommittedCopy(after = 0)
+        }
+        awaitRejectedCopy(after = 0, priorGeneration = priorGeneration)
+        val beforeDismiss = rejectedWrites()
+        val commitsBeforeDismiss = committedManifests()
+        val dismissRoute = page.url()
+        page.getByText("Dismiss", exact).clickCompose(requireWholeBounds = true, minimumStableMillis = 350L)
+        try {
+            warning.waitFor(hidden)
+            val hiddenSince = System.nanoTime()
+            page.waitForCondition {
+                assertEquals(dismissRoute, page.url(), "Dismiss must not navigate away from Overview")
+                assertTrue(!warning.isVisible, "Dismissed warning must stay hidden on the current Overview")
+                assertEquals(beforeDismiss, rejectedWrites(), "The armed manifest refusal must happen exactly once")
+                assertEquals(commitsBeforeDismiss, committedManifests(), "Dismiss must hide the warning, not an intervening successful copy")
+                System.nanoTime() - hiddenSince >= 700_000_000L
+            }
+        } catch (failure: Throwable) {
+            val afterDismiss = runCatching { rejectedWrites() }.getOrNull()
+            println("OVERVIEW-QUOTA dismiss did not stay hidden: rejectedBefore=$beforeDismiss rejectedAfter=$afterDismiss")
+            throw failure
         }
 
         val beforeSecondFailure = rejectedWrites()
         reopenOverview(rejectNextManifest = true)
-        awaitRejectedCopy(after = beforeSecondFailure)
-        val beforeRecovery = committedManifests()
-        page.evaluate("window.overviewQuotaAudit.recoveryBaseline = new Set(window.overviewQuotaAudit.committedGenerations)")
-        reopenOverview(rejectNextManifest = false)
-        page.waitForCondition { committedManifests() > beforeRecovery }
-        // Confirm the actual all-time generation and each referenced chunk in a
-        // read-only transaction. A manifest commit alone may follow an older
-        // rejected chunk; optimistic UI state is not persistence evidence.
-        page.waitForCondition {
-            page.evaluate(
-                """
-                () => new Promise(resolve => {
-                    const db = globalThis.__tvIdb?.['tripventory-offline'];
-                    if (!db) { resolve(false); return; }
-                    const prefix = 'tripventory.store.cache.local.overview_stats_v3_all';
-                    try {
-                        const tx = db.transaction('kv', 'readonly');
-                        const store = tx.objectStore('kv');
-                        let valid = false;
-                        tx.oncomplete = () => resolve(valid);
-                        tx.onerror = tx.onabort = () => resolve(false);
-                        const request = store.get(prefix + '.manifest');
-                        request.onsuccess = () => {
-                            const raw = request.result;
-                            if (typeof raw !== 'string') return;
-                            const generation = raw.match(/"generation"\s*:\s*([1-9]\d*)/);
-                            let manifest;
-                            try { manifest = JSON.parse(raw); } catch (_) { return; }
-                            if (!generation || !Number.isInteger(manifest.chunks) || manifest.chunks < 1 ||
-                                manifest.chunks > 10000 || typeof manifest.checksum !== 'string' || !manifest.checksum ||
-                                window.overviewQuotaAudit.rejectedGenerations.has(generation[1]) ||
-                                !window.overviewQuotaAudit.committedGenerations.has(generation[1]) ||
-                                window.overviewQuotaAudit.recoveryBaseline.has(generation[1])) return;
-                            valid = true;
-                            for (let i = 0; i < manifest.chunks; i++) {
-                                const chunk = store.getKey(prefix + '.g' + generation[1] + '.c' + i);
-                                chunk.onsuccess = () => { if (chunk.result === undefined) valid = false; };
-                            }
-                        };
-                    } catch (_) { resolve(false); }
-                })
-                """.trimIndent(),
-            ) == true
+        awaitRejectedCopy(after = beforeSecondFailure, priorGeneration = priorGeneration)
+        var beforeRecovery = 0
+        reopenOverview(rejectNextManifest = false) {
+            beforeRecovery = committedManifests()
+            page.evaluate("window.overviewQuotaAudit.recoveryBaseline = new Set(window.overviewQuotaAudit.committedGenerations)")
         }
+        awaitCommittedCopy(beforeRecovery)
         warning.waitFor(hidden)
     }
 
