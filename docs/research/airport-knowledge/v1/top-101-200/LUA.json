@@ -1,0 +1,161 @@
+{
+  "schemaVersion": "1",
+  "airportId": "a820a1ae-929c-3dfe-a86c-fc631f14a604",
+  "iata": "LUA",
+  "terminals": [
+    {
+      "id": "main",
+      "name": "Tenzing-Hillary Airport Terminal",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "airportId": "a820a1ae-929c-3dfe-a86c-fc631f14a604",
+      "id": "p-lua-main",
+      "terminal": "main",
+      "gateOrLandmark": "Tenzing-Hillary terminal (2,846 m elevation, 527x20 m runway)",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "DOMESTIC"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-lua-wifi",
+      "placeId": "p-lua-main",
+      "category": "WIFI",
+      "operator": "CAAN",
+      "instructionKey": "lua.wifi"
+    },
+    {
+      "id": "svc-lua-hours",
+      "placeId": "p-lua-main",
+      "category": "OPERATING_HOURS",
+      "operator": "CAAN",
+      "hours": "06:00-18:45 LT (summer) / 06:30-18:00 LT (winter)",
+      "instructionKey": "lua.hours"
+    },
+    {
+      "id": "svc-lua-rest",
+      "placeId": "p-lua-main",
+      "category": "REST_CHECK",
+      "operator": "CAAN",
+      "instructionKey": "lua.rest"
+    }
+  ],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-lua-1",
+      "url": "https://lukla.caanepal.gov.np/",
+      "publisher": "Civil Aviation Authority of Nepal (CAAN)",
+      "locator": "Official Lukla airport portal confirms free Wi-Fi",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    },
+    {
+      "id": "ev-lua-2",
+      "url": "https://caanepal.gov.np/storage/app/media/airport%20profile%202020%20updated/in%20operation/TENZING-HILLARY-AIRPORT.pdf",
+      "publisher": "Civil Aviation Authority of Nepal (CAAN)",
+      "locator": "Seasonal daylight hours: 16 Feb-15 Nov 06:00-18:45 LT; 16 Nov-15 Feb 06:30-18:00 LT; 2,846 m elevation, 527x20 m sloped runway, VFR, no fuel",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-lua-rest",
+      "fields": [
+        "category",
+        "placeId"
+      ],
+      "evidenceIds": [
+        "ev-lua-2"
+      ]
+    },
+    {
+      "subjectId": "svc-lua-wifi",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-lua-1"
+      ]
+    },
+    {
+      "subjectId": "svc-lua-hours",
+      "fields": [
+        "category",
+        "hours"
+      ],
+      "evidenceIds": [
+        "ev-lua-2"
+      ]
+    }
+  ],
+  "copyEn": {
+    "lua.wifi": "Free Wi-Fi is listed on the official CAAN Lukla airport portal.",
+    "lua.hours": "Not open 24h; VFR seasonal hours 06:00-18:45 LT (16 Feb-15 Nov) and 06:30-18:00 LT (16 Nov-15 Feb); 527x20 m runway, no fuel.",
+    "lua.rest": "No overnight airside rest, sleep cabins, or showers published; closes after sunset."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "main"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "WIFI"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "main"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival",
+        "overnight"
+      ],
+      "topics": [
+        "OPERATING_HOURS",
+        "REST"
+      ],
+      "status": "EXPLICIT_NO"
+    },
+    {
+      "terminals": [
+        "main"
+      ],
+      "scenarios": [
+        "city_arrival"
+      ],
+      "topics": [
+        "TRANSIT"
+      ],
+      "status": "NO_PUBLIC_DETAIL"
+    },
+    {
+      "terminals": [
+        "main"
+      ],
+      "scenarios": [
+        "transit"
+      ],
+      "topics": [
+        "SHOWER",
+        "SLEEP_AREA",
+        "LOUNGE"
+      ],
+      "status": "NO_PUBLIC_DETAIL"
+    }
+  ]
+}

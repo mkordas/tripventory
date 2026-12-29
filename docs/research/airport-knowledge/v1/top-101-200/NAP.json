@@ -1,0 +1,116 @@
+{
+  "schemaVersion": "1",
+  "airportId": "a891bb3c-eade-30f5-856e-d23a04ef7be1",
+  "iata": "NAP",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "Naples International Airport passenger areas",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-nap-main",
+      "airportId": "a891bb3c-eade-30f5-856e-d23a04ef7be1",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport passenger terminals",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-nap-wifi",
+      "placeId": "p-nap-main",
+      "category": "WIFI",
+      "operator": "GESAC (Naples Airport)",
+      "instructionKey": "nap.free_wifi"
+    },
+    {
+      "id": "svc-nap-operating_hours",
+      "placeId": "p-nap-main",
+      "category": "OPERATING_HOURS",
+      "operator": "GESAC (Naples Airport)",
+      "instructionKey": "nap.open_24h"
+    }
+  ],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-nap-1",
+      "url": "https://www.aeroportodinapoli.it/en/internet-and-wifi",
+      "publisher": "GESAC (Naples Airport)",
+      "locator": "Free Wi-Fi",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    },
+    {
+      "id": "ev-nap-2",
+      "url": "https://www.aeroportodinapoli.it/en/night-closure",
+      "publisher": "GESAC (Naples Airport)",
+      "locator": "ENAC night closure 22:30-04:00 except flight delays; no overnight stay in terminal",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-nap-wifi",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-nap-1"
+      ]
+    },
+    {
+      "subjectId": "svc-nap-operating_hours",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-nap-2"
+      ]
+    }
+  ],
+  "copyEn": {
+    "nap.hours_note": "Night closure page states 22:30-04:00 (no overnight stay); where-to-sleep page states 22:30-03:30. Near-airport capsule hotel Benbo and Capodichino International Hotel listed.",
+    "nap.free_wifi": "Free Wi-Fi is available in passenger areas at NAP.",
+    "nap.open_24h": "NAP is not open 24 hours a day."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "arrival",
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "WIFI"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "arrival",
+        "departure",
+        "overnight"
+      ],
+      "topics": [
+        "OPERATING_HOURS"
+      ],
+      "status": "EXPLICIT_NO"
+    }
+  ]
+}

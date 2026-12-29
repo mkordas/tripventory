@@ -1,0 +1,75 @@
+{
+  "schemaVersion": "1",
+  "airportId": "3600268d-a4e0-39a1-9bb7-df129f1c31ea",
+  "iata": "MCT",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "Muscat International Airport passenger areas",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-mct-main",
+      "airportId": "3600268d-a4e0-39a1-9bb7-df129f1c31ea",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport passenger terminals",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-mct-wifi",
+      "placeId": "p-mct-main",
+      "category": "WIFI",
+      "operator": "Oman Airports (Muscat)",
+      "instructionKey": "mct.free_wifi"
+    }
+  ],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-mct-1",
+      "url": "https://www.muscatairport.co.om/en/content/free-wifi",
+      "publisher": "Oman Airports (Muscat)",
+      "locator": "Free Wi-Fi",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-mct-wifi",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-mct-1"
+      ]
+    }
+  ],
+  "copyEn": {
+    "mct.free_wifi": "Free Wi-Fi is available in passenger areas at MCT."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "arrival",
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "WIFI"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}

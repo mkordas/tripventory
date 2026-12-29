@@ -1,0 +1,143 @@
+{
+  "schemaVersion": "1",
+  "airportId": "d1e0d3d9-3555-3443-873c-256a64578e33",
+  "iata": "CTS",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "New Chitose Airport passenger areas",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-cts-main",
+      "airportId": "d1e0d3d9-3555-3443-873c-256a64578e33",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport passenger terminals",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-cts-rail",
+      "airportId": "d1e0d3d9-3555-3443-873c-256a64578e33",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport rail/metro station",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-cts-wifi",
+      "placeId": "p-cts-main",
+      "category": "WIFI",
+      "operator": "Hokkaido Airports",
+      "instructionKey": "cts.free_wifi"
+    }
+  ],
+  "journeys": [
+    {
+      "id": "jrn-cts-city-rail",
+      "origin": "p-cts-rail",
+      "destination": "City center",
+      "modes": [
+        "RAIL"
+      ],
+      "instructionKey": "cts.rail.city",
+      "legs": [
+        {
+          "rideMinutes": 30,
+          "direction": "CTS to city center"
+        }
+      ]
+    }
+  ],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-cts-1",
+      "url": "https://www.hokkaido-airports.com/en/new-chitose/service/internet-fax-copy/lan/",
+      "publisher": "Hokkaido Airports",
+      "locator": "Free Wi-Fi",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    },
+    {
+      "id": "ev-cts-2",
+      "url": "https://www.hokkaido-airports.com/en/new-chitose/access/jr/",
+      "publisher": "Hokkaido Airports",
+      "locator": "JR Rapid Airport rail link",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    },
+    {
+      "id": "ev-cts-3",
+      "url": "https://www.hokkaido-airports.com/en/new-chitose/access/jr/",
+      "publisher": "Hokkaido Airports",
+      "locator": "~30 min to Sapporo",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-cts-wifi",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-cts-1"
+      ]
+    },
+    {
+      "subjectId": "jrn-cts-city-rail",
+      "fields": [
+        "origin",
+        "modes",
+        "legs"
+      ],
+      "evidenceIds": [
+        "ev-cts-2",
+        "ev-cts-3"
+      ]
+    }
+  ],
+  "copyEn": {
+    "cts.free_wifi": "Free Wi-Fi is available in passenger areas at CTS.",
+    "cts.rail.city": "Direct rail link connects CTS to the city center (~30 min)."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "arrival",
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "WIFI"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "city_arrival"
+      ],
+      "topics": [
+        "CITY_RAIL"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}

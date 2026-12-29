@@ -13,6 +13,7 @@ import io.tripventory.exchange.ExchangeHistoricalFlightWriter
 import io.tripventory.exchange.resolvePortableCountrySide
 import io.tripventory.imports.application.BatchFlightFact
 import io.tripventory.imports.application.TravelRevealEvaluator
+import io.tripventory.shared.flight.storyFlightNumber
 import io.tripventory.shared.api.StoryCommitRequestDto
 import io.tripventory.shared.api.StoryCommitResponseDto
 import io.tripventory.shared.api.StoryFlightDraftDto
@@ -223,7 +224,7 @@ class StoryCommitService(
                     userId,
                     ManualFlightCommand(
                         clientMutationId = mutationId,
-                        flightNumber = flight.flightNumber?.takeIf { it.isNotBlank() },
+                        flightNumber = storyFlightNumber(flight.flightNumber),
                         originIata = originCode,
                         destinationIata = destCode,
                         departure = depMoment,

@@ -1,0 +1,132 @@
+{
+  "schemaVersion": "1",
+  "airportId": "52d35f8a-71f3-3679-8df1-f25bbc24a0d7",
+  "iata": "PDX",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "Portland International Airport passenger areas",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-pdx-main",
+      "airportId": "52d35f8a-71f3-3679-8df1-f25bbc24a0d7",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport passenger terminals",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-pdx-rail",
+      "airportId": "52d35f8a-71f3-3679-8df1-f25bbc24a0d7",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport rail/metro station",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-pdx-wifi",
+      "placeId": "p-pdx-main",
+      "category": "WIFI",
+      "operator": "Port of Portland (PDX)",
+      "instructionKey": "pdx.free_wifi"
+    }
+  ],
+  "journeys": [
+    {
+      "id": "jrn-pdx-city-rail",
+      "origin": "p-pdx-rail",
+      "destination": "City center",
+      "modes": [
+        "RAIL"
+      ],
+      "instructionKey": "pdx.rail.city",
+      "legs": [
+        {
+          "direction": "PDX to city center"
+        }
+      ]
+    }
+  ],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-pdx-1",
+      "url": "https://www.flypdx.com/freewifi",
+      "publisher": "Port of Portland (PDX)",
+      "locator": "Free Wi-Fi",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    },
+    {
+      "id": "ev-pdx-2",
+      "url": "https://www.flypdx.com/GroundTransportation/Trimet",
+      "publisher": "Port of Portland (PDX)",
+      "locator": "TriMet MAX Red Line direct rail",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-pdx-wifi",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-pdx-1"
+      ]
+    },
+    {
+      "subjectId": "jrn-pdx-city-rail",
+      "fields": [
+        "origin",
+        "modes",
+        "legs"
+      ],
+      "evidenceIds": [
+        "ev-pdx-2"
+      ]
+    }
+  ],
+  "copyEn": {
+    "pdx.free_wifi": "Free Wi-Fi is available in passenger areas at PDX.",
+    "pdx.rail.city": "Direct rail link connects PDX to the city center."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "arrival",
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "WIFI"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "city_arrival"
+      ],
+      "topics": [
+        "CITY_RAIL"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}
