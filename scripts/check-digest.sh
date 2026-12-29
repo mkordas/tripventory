@@ -62,6 +62,7 @@ python3 -m unittest discover -s "$root/scripts/tests" -p test_coordinate_researc
 python3 -m unittest discover -s "$root/scripts/tests" -p test_golden_art_packet.py
 python3 -m unittest discover -s "$root/scripts/tests" -p test_ci_failures.py
 python3 -m unittest discover -s "$root/scripts/tests" -p test_ci_claim_only.py
+python3 -m unittest discover -s "$root/deploy/test" -p test_revision.py
 python3 -m unittest discover -s "$root/scripts/tests" -p test_next_local.py
 # These exact suites replace platform builds for narrowly classified tooling changes.
 # A missing or entirely skipped suite is not evidence.

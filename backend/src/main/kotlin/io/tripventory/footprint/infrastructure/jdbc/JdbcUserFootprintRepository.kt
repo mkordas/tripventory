@@ -112,7 +112,8 @@ class JdbcUserFootprintRepository(private val jdbc: JdbcTemplate) : UserFootprin
     )
 
     private fun stops(userId: UUID, targets: Array<UUID>? = null, regional: Boolean = false): List<TripStopFact> = jdbc.query(
-        """SELECT s.id, s.city_geo_entity_id, s.visit_geo_entity_id, COALESCE(s.arrival_on, s.departure_on, t.starts_on, (t.started_at AT TIME ZONE 'UTC')::date) AS on_date,
+        """SELECT s.id, s.city_geo_entity_id, s.visit_geo_entity_id, s.road_trip_id,
+                    COALESCE(s.arrival_on, s.departure_on, t.starts_on, (t.started_at AT TIME ZONE 'UTC')::date) AS on_date,
                     t.travel_mode, prev.id AS previous_stop_id,
                     s.arrival_on AS stop_starts_on, s.departure_on AS stop_ends_on,
                     t.starts_on AS trip_starts_on, t.ends_on AS trip_ends_on
@@ -132,7 +133,8 @@ class JdbcUserFootprintRepository(private val jdbc: JdbcTemplate) : UserFootprin
             stopStartsOn = rs.getDate("stop_starts_on")?.toLocalDate()?.toKx(),
             stopEndsOn = rs.getDate("stop_ends_on")?.toLocalDate()?.toKx(),
             tripStartsOn = rs.getDate("trip_starts_on")?.toLocalDate()?.toKx(),
-            tripEndsOn = rs.getDate("trip_ends_on")?.toLocalDate()?.toKx()) }, userId, targets, targets, targets
+            tripEndsOn = rs.getDate("trip_ends_on")?.toLocalDate()?.toKx(),
+            roadTripId = rs.getString("road_trip_id")) }, userId, targets, targets, targets
     )
 
     // Legacy synthetic rows are excluded: a derived visit is never a fact (RV-01).
