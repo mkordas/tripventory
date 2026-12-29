@@ -1492,7 +1492,6 @@ lava-centre-hvolsvollur	LAVA Centre	ISL	LANDMARK	https://lavacentre.is/lava-cent
 lavaux-chexbres-photo-spot	Lavaux Vineyard Terraces at Chexbres	CHE	LANDMARK	https://www.montreuxriviera.com/en/P33203/photo-spot-grand-tour-lavaux	Lavaux Photo Spot						cultural-landscape
 lawachara-national-park	Lawachara National Park	BGD	PARK	https://en.wikipedia.org/?curid=24827364							national-park|wildlife-site
 laza-waterfalls	Laza Waterfalls	AZE	WATERFALL	https://www.openstreetmap.org/node/3690229716							waterfall
-le-morne-brabant	Le Morne Brabant	MUS	NATURAL_SITE	https://whc.unesco.org/en/list/1259/							mountain-peak
 leaning-tower-pisa	Leaning Tower of Pisa	ITA	LANDMARK	catalogue:leaning-tower-pisa							historic-tower
 lednice-palace	Lednice Palace	CZE	LANDMARK	https://whc.unesco.org/en/list/763/							palace
 lego-house-billund	LEGO House	DNK	LANDMARK	https://legohouse.com/en-gb/plan-your-visit							
@@ -2826,6 +2825,7 @@ unesco-1237	The Dolomites	ITA	NATURAL_SITE	https://whc.unesco.org/en/list/1237/	
 unesco-1252	Tajik National Park (Mountains of the Pamirs)	TJK	NATURAL_SITE	https://whc.unesco.org/en/list/1252/							mountain-landform
 unesco-1253	Gamzigrad-Romuliana, Palace of Galerius	SRB	LANDMARK	https://whc.unesco.org/en/list/1253/							ancient-rome|palace
 unesco-1257	Rainforests of the Atsinanana	MDG	NATURAL_SITE	https://whc.unesco.org/en/list/1257/							forest
+unesco-1259	Le Morne Brabant	MUS	NATURAL_SITE	https://whc.unesco.org/en/list/1259/	Le Morne Cultural Landscape						mountain-peak
 unesco-1273	Wooden Churches of the Slovak part of the Carpathian Mountain Area	SVK	LANDMARK	https://whc.unesco.org/en/list/1273/							church
 unesco-1277	Hiraizumi Temples and Gardens	JPN	LANDMARK	https://whc.unesco.org/en/list/1277/	Hiraizumi – Temples, Gardens and Archaeological Sites Representing the Buddhist Pure Land						buddhist-temple
 unesco-1285	Joggins Fossil Cliffs	CAN	NATURAL_SITE	https://whc.unesco.org/en/list/1285/							cliff|fossil-site
