@@ -58,6 +58,7 @@ jobs:
       airline_visual: ${{ steps.airline-visual.outputs.enabled }}
       funnel_wire: ${{ steps.funnel-wire.outputs.enabled }}
       reuse_jvm: ${{ steps.reuse.outputs.reuse_jvm }}
+      backend_run: ${{ steps.reuse.outputs.backend_run }}
       reuse_web: ${{ steps.reuse.outputs.reuse_web }}
       reuse_android: ${{ steps.reuse.outputs.reuse_android }}
       reuse_ios: ${{ steps.reuse.outputs.reuse_ios }}
@@ -182,7 +183,7 @@ jobs:
           python3 - <<'PY'
           import unittest
 
-          for pattern in ("test_e2e_run_metrics.py", "test_e2e_shards.py", "test_ci_queue_report.py", "test_ci_reuse.py"):
+          for pattern in ("test_e2e_run_metrics.py", "test_e2e_shards.py", "test_ci_queue_report.py", "test_ci_reuse.py", "test_restore_ci_backend.py"):
               suite = unittest.TestLoader().discover("scripts/tests", pattern=pattern)
               if not suite.countTestCases():
                   raise SystemExit(f"Required tests not discovered: {pattern}")
@@ -729,6 +730,9 @@ jobs:
 
   build-web-e2e:
     name: Build web E2E bundle
+    permissions:
+      contents: read
+      actions: read
     needs: [changes]
     if: needs.changes.outputs.web == 'true' && needs.changes.outputs.reuse_web != 'true'
     runs-on: ubuntu-24.04
@@ -800,13 +804,27 @@ jobs:
             rm -rf "$dist" "$marker" "$manifest"
           fi
           printf 'reuse=%s\n' "$reuse" >> "$GITHUB_OUTPUT"
+      - name: Try exact draft backend when production Wasm is already available
+        id: draft-backend
+        if: steps.wasm-reuse.outputs.reuse == 'true' && needs.changes.outputs.backend_run != ''
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_RUN: ${{ needs.changes.outputs.backend_run }}
+        run: timeout 60s bash scripts/restore-ci-backend.sh
       - name: Build backend JAR and production Compose Wasm distribution
         id: web-build
         shell: bash
         env:
+          BACKEND_REUSE: ${{ steps.draft-backend.outcome }}
           WASM_REUSE: ${{ steps.wasm-reuse.outputs.reuse }}
           EXPECTED_KEY: ${{ steps.wasm-key.outputs.key }}
         run: |
+          if [[ "$WASM_REUSE" == true && "$BACKEND_REUSE" == success ]]; then
+            echo "Reused exact merge backend and verified production Wasm" >> "$GITHUB_STEP_SUMMARY"
+            echo "cacheable=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           tasks=(:backend:bootJar)
           scope=()
           if [[ "$WASM_REUSE" == true ]]; then
