@@ -15,8 +15,9 @@ class WrappedAnnualWebE2ETest : WebE2ESupport() {
     @Tag("smoke")
     @Tag("mobile")
     fun `phone annual wrapped renders period analytics passport and discoveries`() = withFailureArtifact {
-        seedManualFlight("LO379", "WAW", "FRA", "2024-05-04T08:00", "2024-05-04T09:50")
-        seedManualFlight("LO381", "WAW", "FRA", "2025-03-10T08:00", "2025-03-10T09:50")
+        // The plain E2E fixture guarantees KRK/FRA/CDG, not the preview-only WAW row.
+        seedManualFlight("LO379", "KRK", "FRA", "2024-05-04T08:00", "2024-05-04T09:50")
+        seedManualFlight("LO381", "KRK", "FRA", "2025-03-10T08:00", "2025-03-10T09:50")
         seedManualFlight("LH716", "FRA", "CDG", "2025-06-12", "2025-06-12", timePrecision = "DATE_ONLY")
         page.navigate("$webBaseUrl/#/achievements")
         page.locator("#wrapped-open").clickComposeInMainList()
