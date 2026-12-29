@@ -54,7 +54,7 @@ internal fun EntityCardRouteContent(
             subjectId = card.entityId,
             state = editorial,
             onRetry = { scope.launch { mapModel.loadEditorialSights(activeTravelDataApi, forceRefresh = true) } },
-            onBack = { navigate(AppRoute.Explore()) },
+            onBack = { navigate(card.album ?: AppRoute.Explore()) },
         )
     } else {
         androidx.compose.runtime.key(accountNamespace, card.entityId) {
@@ -77,6 +77,7 @@ internal fun EntityCardRouteContent(
                 openCheckIn = openCheckIn,
                 onCheckInOpened = onCheckInOpened,
                 backLabel = when {
+                    card.album != null -> strings.text(io.tripventory.compose.UiTextWorld.EXPLORE_TAB_ALBUM)
                     card.overviewRoot != null -> strings.text(UiText.NAV_OVERVIEW)
                     card.fromFlightRecords -> strings.text(UiText.NAV_OVERVIEW)
                     else -> logbookMemory.backLabel(card, strings)
@@ -90,6 +91,7 @@ internal fun EntityCardRouteContent(
                         val root = card.overviewRoot
                         navigate(
                             parent?.let { card.copy(entityId = it) }
+                                ?: card.album
                                 ?: root?.takeIf { it != card.entityId }?.let { AppRoute.EntityCard(it, root) }
                                 ?: when {
                                     root != null -> AppRoute.Overview
