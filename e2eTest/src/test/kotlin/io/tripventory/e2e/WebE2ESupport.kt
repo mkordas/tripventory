@@ -1021,6 +1021,7 @@ abstract class WebE2ESupport {
         verticalInset: Double = 8.0,
         minimumTargetHeight: Double = 0.0,
         minimumColors: Int = 8,
+        paintReady: (java.awt.image.BufferedImage) -> Boolean = { true },
     ): com.microsoft.playwright.options.BoundingBox {
         val list = page().locator("#main-scroll-list")
         val deadline = System.nanoTime() + Duration.ofSeconds(30).toNanos()
@@ -1063,7 +1064,7 @@ abstract class WebE2ESupport {
             for (y in 0 until painted.height step 2) {
                 for (x in 0 until painted.width step 2) colors.add(painted.getRGB(x, y))
             }
-            if (colors.size < minimumColors) return@waitForCondition false
+            if (colors.size < minimumColors || !paintReady(painted)) return@waitForCondition false
             if (System.nanoTime() >= deadline) return@waitForCondition false
             result = currentTarget
             true
