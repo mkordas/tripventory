@@ -1,4 +1,23 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:1128": {
+      "owner": "dot-b1033-shared-journeys",
+      "expectedHead": "073b116bab12cf255d3663d245eab6f6345159b3",
+      "baseHead": "2605dfc8e4a9258c1c945687ebc5bb17f29d2435",
+      "leaseUntil": "2026-12-29T09:42:25.917Z"
+    },
+    "pr:1157": {
+      "owner": "dot-b1033-shared-journeys",
+      "expectedHead": "982ddcd7b8fa94087de819900ccf98a80d499d12",
+      "baseHead": "2605dfc8e4a9258c1c945687ebc5bb17f29d2435",
+      "leaseUntil": "2026-12-29T09:42:25.917Z"
+    },
+    "pr:1174": {
+      "owner": "dot-b1033-shared-journeys",
+      "expectedHead": "a85d4f9c952eac6c941dde395f0203e07071368f",
+      "baseHead": "2605dfc8e4a9258c1c945687ebc5bb17f29d2435",
+      "leaseUntil": "2026-12-29T09:42:25.917Z"
+    }
+  }
 }
