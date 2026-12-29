@@ -43,7 +43,7 @@ class WelcomeScreenTest {
                                 selectedCode = UiLanguages.SYSTEM, language = language, onLanguage = { selected = it },
                                 restoring = false, busy = false, blocked = false, error = null,
                                 onSignIn = { calls++ }, notice = {},
-                                onDemo = if (demoScale != null) ({ demoCalls++; Unit }) else null,
+                                onDemo = if (demoScale != null) ({ demoCalls += 1 }) else null,
                             )
                         }
                     }

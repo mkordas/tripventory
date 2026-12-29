@@ -18,6 +18,16 @@ class WelcomeWebE2ETest : WebE2ESupport() {
             val document = response.text().replace(blank, """name="google-signin-client_id" content="SYNTH-WELCOME"""")
             route.fulfill(Route.FulfillOptions().setResponse(response).setBody(document))
         }
+        // The web fixture serves static files on this origin. Mirror the disabled
+        // demo status endpoint before Google restore, as on a non-demo deployment.
+        var checkedDemo = false
+        page.route("$origin/api/v1/auth/sessions/demo") { route ->
+            check(route.request().method() == "GET")
+            checkedDemo = true
+            route.fulfill(Route.FulfillOptions().setContentType("application/json").setBody(
+                """{"enabled":false,"accountId":null,"sessionBinding":null,"importEnabled":false}"""
+            ))
+        }
         var rejected = false
         page.route("**/api/v1/auth/sessions/refresh") { route ->
             val preflight = route.request().method() == "OPTIONS"
@@ -36,7 +46,8 @@ class WelcomeWebE2ETest : WebE2ESupport() {
         assertThat(signIn).containsText("Kontynuuj przez Google")
         assertThat(signIn).isEnabled()
         assertThat(page.getByText("Odkrywaj świat.")).isVisible()
-        check(rejected)
+        check(checkedDemo && rejected)
+        assertThat(page.locator("#demo-code-entry")).hasCount(0)
         val viewport = checkNotNull(page.viewportSize())
         for (control in listOf(signIn, page.locator("#welcome-language"))) {
             val box = checkNotNull(control.boundingBox())

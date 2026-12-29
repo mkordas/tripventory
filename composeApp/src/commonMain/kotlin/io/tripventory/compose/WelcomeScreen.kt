@@ -39,6 +39,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.resources.Res
@@ -115,7 +116,7 @@ internal fun WelcomeScreen(
                     val align = if (wide) TextAlign.Start else TextAlign.Center
                     Text(strings.text(UiText.APP_TAGLINE), color = colors.onBackground, textAlign = align,
                         style = when {
-                            largeText -> MaterialTheme.typography.headlineSmall
+                            largeText -> MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold)
                             wide -> MaterialTheme.typography.displayLarge
                             else -> MaterialTheme.typography.displaySmall
                         })
