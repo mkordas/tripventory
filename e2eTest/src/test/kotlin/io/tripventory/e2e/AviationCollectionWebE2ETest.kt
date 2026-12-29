@@ -13,9 +13,8 @@ class AviationCollectionWebE2ETest : WebE2ESupport() {
         page.locator("#flights-mode-collection").clickComposeInMainList()
         page.locator("#collection-tab-aircraft").waitFor()
         page.locator("#aircraft-filter-all").clickComposeInMainList()
-        val search = page.locator("#collection-search")
-        search.clickComposeInMainList()
-        page.keyboard().type("B788")
+        // Wait for the Compose editor to accept the query before framing the family.
+        page.fillCompose("Search the collection", "B78", testTagOverride = "collection-search", inMainList = true)
         val item = page.locator("#aircraft-card-B788")
         item.waitFor()
         captureResponsiveEvidence("aviation-fleet-wide", "aviation-fleet-phone", item, phoneBottomInset = 100.0)

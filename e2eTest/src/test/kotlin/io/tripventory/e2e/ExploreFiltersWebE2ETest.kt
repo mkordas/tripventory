@@ -276,7 +276,10 @@ class ExploreFiltersWebE2ETest : WebE2ESupport() {
         page.navigate("$webBaseUrl/#/explore")
         assertThat(page.locator("#explore-map-screen")).isVisible()
         assertThat(page.locator("[id^=explore-tab-]")).hasCount(0)
-        val members = page.waitForResponse({ it.url().endsWith("/api/v1/collections/last-members") }) {
+        // A CORS preflight can also return 2xx but has no JSON body.
+        val members = page.waitForResponse({
+            it.request().method() == "GET" && it.url().endsWith("/api/v1/collections/last-members")
+        }) {
             page.openOverviewDetails()
         }
         page.waitForCondition { page.url().endsWith("#/overview") }
