@@ -170,6 +170,9 @@ ORDER BY r.ref, r.parent_slug, r.achievement_slug;
 DO $preflight$
 DECLARE blocked text;
 BEGIN
+    IF NOT EXISTS (SELECT 1 FROM geo_entity_external_id WHERE source_code = 'UNESCO_WHC') THEN
+        RAISE EXCEPTION 'Canonical migration not checked: no imported UNESCO catalogue in this database';
+    END IF;
     {cte},
     {replaced_cte},
     retiring AS (
@@ -199,7 +202,7 @@ BEGIN
     )
     SELECT string_agg(subject || '=' || amount, ', ' ORDER BY subject) INTO blocked FROM evidence WHERE amount > 0;
     IF blocked IS NOT NULL THEN
-        RAISE EXCEPTION 'Canonical migration blocked by user evidence: %', blocked;
+        RAISE EXCEPTION 'Canonical migration blocked by existing references: %', blocked;
     END IF;
 END
 $preflight$;

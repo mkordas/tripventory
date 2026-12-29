@@ -70,6 +70,9 @@ class CanonicalMigrationPreflightTest(unittest.TestCase):
         self.assertIn("ELSE o.expected_curated_id END", gate)
         self.assertIn("FROM evidence WHERE amount > 0;", gate)
         self.assertIn("c.system_code IS DISTINCT FROM 'WORLD_UNESCO'", gate)
+        self.assertIn("o.relation = 'RELATED_ONLY' AND o.expected_curated_id = r.id", gate)
+        # An empty or wrong database is not a pass.
+        self.assertIn("IF NOT EXISTS (SELECT 1 FROM geo_entity_external_id WHERE source_code = 'UNESCO_WHC')", gate)
         self.assertTrue(gate.endswith("$preflight$;\nROLLBACK;\n\\echo PREFLIGHT PASSED\n"))
 
     def test_rosters_without_a_moved_achievement_stay_valid(self):
