@@ -325,10 +325,7 @@ internal fun ExploreCollectionsHub(
         OmniSearchEngine.browseByRarity(selectedRarities, selectedCategory, activeCountries, airports, visitedAirportIds, sights = allSights)
     }
 
-    var crownJewelIatas by remember { mutableStateOf<Set<String>>(emptySet()) }
-    LaunchedEffect(Unit) {
-        crownJewelIatas = loadAirportCrownJewels().mapTo(mutableSetOf()) { it.iata }
-    }
+    val crownJewelIatas = remember { loadAirportCrownJewels().mapTo(mutableSetOf()) { it.iata } }
     val airportSets = remember(airports, visitedAirportIds, crownJewelIatas) {
         AirportWorldSets.progress(airports, visitedAirportIds, crownJewelIatas).filter { it.total > 0 }
     }
