@@ -88,6 +88,7 @@ jobs:
           "$ANDROID_HOME/build-tools/37.0.0/aapt2" dump badging "$apk" | python3 scripts/check-phone-apk.py "$NUMBER"
       - if: steps.contract.outputs.usable == 'true'
         env:
+          EXPECTED_CERT: ${{ vars.PHONE_CERT_SHA256 }}
           STORE: ${{ secrets.PHONE_KEYSTORE_B64 }}
           PASSWORD: ${{ secrets.PHONE_PASSWORD }}
           NUMBER: ${{ steps.green.outputs.number }}
@@ -100,7 +101,9 @@ jobs:
           signer="$ANDROID_HOME/build-tools/37.0.0/apksigner"
           "$signer" sign --ks "$key" --ks-key-alias phone --ks-pass env:PASSWORD --key-pass env:PASSWORD \
             --out Tripventory.apk androidApp/build/outputs/apk/release/androidApp-release-unsigned.apk
-          "$signer" verify --print-certs Tripventory.apk
+          certs=$("$signer" verify --print-certs Tripventory.apk)
+          [[ "$EXPECTED_CERT" =~ ^[0-9a-f]{64}$ ]]
+          grep -Fxq "Signer #1 certificate SHA-256 digest: $EXPECTED_CERT" <<< "$certs"
           "$ANDROID_HOME/build-tools/37.0.0/aapt2" dump badging Tripventory.apk | python3 scripts/check-phone-apk.py "$NUMBER"
           sha256sum Tripventory.apk > SHA256SUMS
       - if: steps.contract.outputs.usable == 'true'
