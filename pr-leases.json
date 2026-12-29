@@ -1,4 +1,17 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:1199": {
+      "owner": "dot-b1133-web-regressions",
+      "expectedHead": "db51804a5fa4480e5802acd61c726de791882df5",
+      "baseHead": "c33b75fcb93e807d48367b7d894baa47af26af8e",
+      "leaseUntil": "2026-12-29T10:39:10.013Z"
+    },
+    "pr:1169": {
+      "owner": "dot-b1133-web-regressions",
+      "expectedHead": "73812880ffd31b94a9fcc7816d061a2cc9c119b4",
+      "baseHead": "c33b75fcb93e807d48367b7d894baa47af26af8e",
+      "leaseUntil": "2026-12-29T10:39:10.013Z"
+    }
+  }
 }
