@@ -375,11 +375,18 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
 
     private fun saveReviewedScoreCard(frameResult: Boolean) {
         page.navigate("$webBaseUrl/#/explore/collections")
+        val viewport = checkNotNull(page.viewportSize())
+        val mobileNavTop = if (viewport.width < 600) {
+            val nav = page.locator("#navigation-explore")
+            nav.waitFor()
+            checkNotNull(nav.boundingBox()).y
+        } else null
+        waitForCollectionsAnchor(page, mobileNavTop)
         val worldIconsToggle = page.locator("#world-set-toggle-unesco-sights")
         // The tab mounts before its asynchronously loaded collection cards.
         worldIconsToggle.waitFor()
         assertThat(worldIconsToggle).hasAttribute("aria-label", Pattern.compile("Show items|Hide items"))
-        if (worldIconsToggle.getAttribute("aria-label") == "Show items") worldIconsToggle.clickComposeInMainList()
+        if (worldIconsToggle.getAttribute("aria-label") == "Show items") worldIconsToggle.clickComposeInMainList(minimumStableMillis = 350L)
         assertThat(worldIconsToggle).hasAttribute("aria-label", "Hide items")
         // The canonical World Icons Matterhorn has both approved published art and a real reviewed seed.
         // Do not fabricate a score in a response or treat the unrelated Colosseum draft art as published.
