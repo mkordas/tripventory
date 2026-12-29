@@ -22,13 +22,15 @@ dependencies {
     implementation(project(":shared"))
     implementation(libs.kotlinx.datetime)
     implementation(platform("org.springframework.boot:spring-boot-dependencies:${libs.versions.spring.boot.get()}"))
-    constraints {
-        val tomcatVersion = "11.0.29"
-        for (module in listOf("core", "el", "websocket")) {
-            implementation("org.apache.tomcat.embed:tomcat-embed-$module:$tomcatVersion") {
-                because("Keep embedded Tomcat aligned with the RewriteValve fix (Dependabot #14)")
-            }
-        }
+    // Boot 4.2.1 manages Tomcat 11.0.30; the old 11.0.29 constraint is no longer needed.
+    // Keep both Jackson generations on patched LTS lines until Boot manages the fixes.
+    // Enforce the BOMs in this deployable backend (not in shared libraries), so a higher
+    // but vulnerable transitive version cannot win Gradle's normal conflict resolution.
+    implementation(enforcedPlatform(libs.jackson2.bom)) {
+        because("CVE-2026-142547: Jackson 2 LTS fix")
+    }
+    implementation(enforcedPlatform(libs.jackson3.bom)) {
+        because("CVE-2026-142547: Jackson 3 LTS fix")
     }
     implementation(libs.spring.boot.starter.webmvc)
     implementation(libs.spring.boot.starter.jdbc)
