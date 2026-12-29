@@ -61,12 +61,13 @@ class FlightModeHandoffJvmTest {
             scene.render(32_000_000L).close()
             // No GPS: whole list, approximate times labelled.
             val planned = text(assertNotNull(find(scene, "flight-window-planned")))
-            assertTrue("Coming up" in planned && "Alpha" in planned && "Beta" in planned && "Approximate times" in planned, planned)
+            assertTrue("Along the planned route" in planned && "Coming up" !in planned && "Alpha" in planned && "Beta" in planned && "Approximate times" in planned, planned)
             assertTrue("around 20:30 UTC" in planned, planned)
             // On route, past Alpha by more than 20 km: Alpha disappears and the side is live.
             position.value = GeoPoint(0.0, 3.0)
             scene.render(64_000_000L).close()
             val onRoute = text(assertNotNull(find(scene, "flight-window-planned")))
+            assertTrue("Coming up" in onRoute && "Along the planned route" !in onRoute, onRoute)
             assertTrue("Alpha" !in onRoute && "Beta" in onRoute && "Right" in onRoute && "Approximate" !in onRoute, onRoute)
             find(scene, "flight-window-planned-sight-b")!!.config[SemanticsActions.OnClick].action?.invoke()
             assertEquals("b", opened)
@@ -74,6 +75,7 @@ class FlightModeHandoffJvmTest {
             position.value = GeoPoint(0.54, 5.0)
             scene.render(96_000_000L).close()
             assertNotNull(find(scene, "flight-window-planned-off-route"))
+            assertTrue("Along the planned route" in text(assertNotNull(find(scene, "flight-window-planned"))))
             assertNull(find(scene, "flight-window-planned-sight-a"))
             assertNull(find(scene, "flight-window-planned-sight-b"))
         } finally {

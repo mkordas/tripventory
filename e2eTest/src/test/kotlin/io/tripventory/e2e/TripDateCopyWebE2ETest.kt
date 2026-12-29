@@ -85,6 +85,18 @@ class TripDateCopyWebE2ETest : WebE2ESupport() {
                 route.resume()
             }
         }
+        // These completed trips exist only in the list fixture and have no stops.
+        // Leave the real contribution endpoint untouched for every other trip.
+        for (id in listOf(datedId, undatedId) + partialDateCases.map { it.id }) {
+            page.route("**/api/v1/road-trips/$id/unique-contribution") { route ->
+                if (route.request().method() == "GET") {
+                    route.fulfill(Route.FulfillOptions().setStatus(200).setContentType("application/json")
+                        .setBody("""{"tripId":"$id","countries":[],"cities":[]}"""))
+                } else {
+                    route.resume()
+                }
+            }
+        }
         page.navigate("$webBaseUrl/#/trips/$datedId")
         assertThat(page.locator("#road-trip-detail-title")).hasText("A private journey")
         val copy = page.locator("#trip-copy-dates")

@@ -244,7 +244,8 @@ internal fun PlannedHandoff(
     Column(Modifier.fillMaxWidth().testTag("flight-window-planned"), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
-                Text(text("planned_title"), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                Text(text(if (view is HandoffView.Coming && !view.approximate) "planned_title" else "planned_route_title"),
+                    style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                 Text(chosen.label(), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             TextButton(onClick = { onChoose(null) }, modifier = Modifier.heightIn(min = 48.dp)) { Text(text("planned_stop")) }
@@ -261,7 +262,8 @@ internal fun PlannedHandoff(
                     Text(text("planned_approx"), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
                 }
                 if (view.sights.isEmpty()) {
-                    Text(text("planned_none"), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(text(if (view.approximate) "planned_route_empty" else "planned_none"),
+                        style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 val sights = view.sights.take(MAX_PLANNED_ROWS)
                 if (sights.isNotEmpty()) {

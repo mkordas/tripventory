@@ -52,7 +52,7 @@ jobs:
       issues: read
       actions: read
     runs-on: ${{ vars.TRIPVENTORY_SCREENSHOT_HOSTED_RUNNER || 'ubuntu-24.04' }}
-    timeout-minutes: ${{ inputs.mode == 'merge' && 9 || 45 }}
+    timeout-minutes: 45
     # The optional acceleration cannot make successfully delivered HEAD evidence red.
     continue-on-error: ${{ inputs.mode == 'merge' || inputs.allow_late }}
     outputs:
@@ -122,6 +122,7 @@ jobs:
           path: target
           persist-credentials: false
       - name: Verify source revision and scenario methods
+        id: scenarios
         if: steps.preflight.outputs.active == 'true' && steps.late.outputs.obsolete != 'true' && inputs.capture
         run: |
           [[ "$(git -C target rev-parse HEAD)" == "$REVISION" ]]
@@ -129,6 +130,8 @@ jobs:
             [[ "$(cd target && python3 ../engine/scripts/pr-screenshots.py tested-base --head "$HEAD_SHA" --revision "$REVISION")" == "$BASE_SHA" ]]
           fi
           python3 engine/scripts/pr-screenshots.py filters --plan "$TRIPVENTORY_SCREENSHOT_DIR/plan.json" --root target/e2eTest/src/test/kotlin/io/tripventory/e2e > "$RUNNER_TEMP/filters"
+          capture_minutes="$(python3 engine/scripts/pr-screenshots.py capture-budget --filters "$RUNNER_TEMP/filters")"
+          echo "capture_minutes=$capture_minutes" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-java@v5
         if: steps.preflight.outputs.active == 'true' && steps.late.outputs.obsolete != 'true' && inputs.capture
         with:
@@ -228,11 +231,9 @@ jobs:
       - name: Capture only requested scenarios
         id: capture
         if: steps.preflight.outputs.active == 'true' && steps.late.outputs.obsolete != 'true' && inputs.capture && steps.build.outputs.obsolete != 'true'
-        # Large plans can take over four minutes on a prebuilt bundle.
-        # The CI bundle contains the app, not JVM test classes. Cold shared and E2E
-        # compilation consumed the old three minutes before Chromium ran (PR 1144).
-        # Keep the nine-minute merge job cap and the same HEAD fallback.
-        timeout-minutes: ${{ (inputs.mode == 'merge' || steps.late.outputs.selected == 'true') && (fromJSON(steps.preflight.outputs.count || '0') >= 10 && 6 || 5) || 30 }}
+        # Budget the actual deduplicated methods, not views. Cold JVM test
+        # compilation and final artifact verification retain separate job headroom.
+        timeout-minutes: ${{ (inputs.mode == 'merge' || steps.late.outputs.selected == 'true') && fromJSON(steps.scenarios.outputs.capture_minutes || '6') || 30 }}
         env:
           GH_TOKEN: ${{ github.token }}
         working-directory: target

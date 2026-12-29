@@ -195,7 +195,6 @@ lake-louise	achievement:banff/lake-louise	https://github.com/mkordas/tripventory
 lake-nakuru	component:1060-002	https://whc.unesco.org/en/list/1060/maps/	Named WHC component 1060rev-002 reconciled to unique existing pinned point within 3 m; representative coordinate only
 lamu-old-town	unesco:1055	https://whc.unesco.org/en/list/1055/	Exact normalized official property title and complete territory set; coordinate reuse only
 las-medulas	unesco:803	https://whc.unesco.org/en/list/803/	Exact normalized official property title and complete territory set; coordinate reuse only
-le-morne-brabant	achievement:mauritius/le-morne-brabant	https://github.com/mkordas/tripventory/blob/da97d24563400f2475ae2c3b4ca017930341bec8/backend/src/main/resources/catalogue/attraction-achievements-i18n/en.properties	Existing named achievement or reviewed subattraction relation; reuse representative coordinate only, not achievement completion
 leshan-giant-buddha	component:779-002	https://whc.unesco.org/en/list/779/maps/	Reviewed named component in pinned serial-component research: Leshan Giant Buddha Scenic Area (779-002); reuse point only
 levuka-historical-port	unesco:1399	https://whc.unesco.org/en/list/1399/	Reviewed recognizable property name/scope and identical territory; reuse existing representative property point, not boundary or visit equivalence
 libo-karst	component:1248-003	https://whc.unesco.org/en/list/1248/maps/	Named WHC component 1248bis-003 reconciled to unique existing pinned point within 3 m; representative coordinate only

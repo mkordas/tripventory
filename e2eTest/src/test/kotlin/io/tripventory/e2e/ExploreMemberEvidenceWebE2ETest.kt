@@ -74,6 +74,7 @@ class ExploreMemberEvidenceWebE2ETest : WebE2ESupport() {
             }
 
             page.navigate("$webBaseUrl/#/explore/collections")
+            waitForCollectionsAnchor(page)
             page.locator("#world-set-unesco-sights").waitFor()
             val batchResponse = page.waitForResponse({ res ->
                 res.request().method() == "POST" && res.url().endsWith("/api/v1/collections/evidence")
@@ -167,6 +168,7 @@ class ExploreMemberEvidenceWebE2ETest : WebE2ESupport() {
                 )
             }
             page.reload()
+            waitForCollectionsAnchor(page)
             page.locator("#world-set-unesco-sights").waitFor()
             val unavailableRes = page.waitForResponse({ res ->
                 res.request().method() == "POST" && res.url().endsWith("/api/v1/collections/evidence")

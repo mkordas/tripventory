@@ -12,6 +12,42 @@ import kotlin.test.assertTrue
 
 class DateOnlyHistoryReceiptTest {
     @Test
+    fun recoveryOnlyReportsSuccessForConfirmedCurrentHistory() = runTest {
+        val storage = object : OfflineCacheStorage {
+            val values = mutableMapOf<String, String>()
+            var gate: CompletableDeferred<Unit>? = null
+            override fun getStringOrNull(key: String) = values[key]
+            override fun putString(key: String, value: String) { values[key] = value }
+            override fun remove(key: String) { values.remove(key) }
+            override suspend fun awaitPersistence() { gate?.await() }
+        }
+        val events = mutableListOf<LocalWriteResult>()
+        val key = OfflineReadCache.KEY_DATE_ONLY_FLIGHTS
+        val cache = OfflineReadCache(storage, "recover", onSave = { source, result ->
+            if (source == key) events += result
+        })
+        assertTrue(cache.resolvePrivateRead(key, cache.beginPrivateRead(key), false))
+        events.clear()
+        storage.gate = CompletableDeferred()
+        fun recover() = launch {
+            assertTrue(!cache.grantDateOnlyFlightHistory(cache.beginPrivateRead(key), emptyList()))
+        }
+        val stalled = recover()
+        advanceTimeBy(2_001)
+        assertTrue(stalled.isCompleted)
+        assertTrue(events.isEmpty())
+        val stale = recover()
+        runCurrent()
+        assertTrue(events.isEmpty())
+        val latest = cache.beginPrivateRead(key)
+        storage.gate?.complete(Unit)
+        stale.join()
+        assertTrue(events.isEmpty())
+        assertTrue(cache.grantDateOnlyFlightHistory(latest, emptyList()))
+        assertEquals(listOf<LocalWriteResult>(LocalWriteResult.Stored), events)
+    }
+
+    @Test
     fun onlyCurrentPrimaryHistoryReceiptCanClearAnEarlierWarning() = runTest {
         val storage = object : OfflineCacheStorage {
             val values = mutableMapOf<String, String>()

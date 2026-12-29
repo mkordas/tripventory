@@ -32,6 +32,14 @@ if (hasReleaseSigningInput && releaseKeystore?.let { it.isFile && it.canRead() }
     error("ANDROID_KEYSTORE_FILE does not point to a readable keystore")
 }
 
+val phoneBuild = providers.gradleProperty("phoneBuild").orNull?.toInt()
+if (phoneBuild != null) {
+    require(phoneBuild in 1..2_000_000_000)
+    require(webBaseUrl == "https://tripventory-test-424715901681.europe-west3.run.app")
+    require(googleWebClientId.matches(Regex("[0-9]+-[a-zA-Z0-9_-]+[.]apps[.]googleusercontent[.]com")))
+    require(!hasReleaseSigningInput) // The phone workflow signs separately.
+}
+
 android {
     namespace = "io.tripventory.android"
     compileSdk {
@@ -42,7 +50,7 @@ android {
         applicationId = "io.tripventory.app"
         minSdk = 24
         targetSdk = 36
-        versionCode = 12
+        versionCode = phoneBuild ?: 12
         versionName = "0.10.2"
         val escapedGoogleClientId = googleWebClientId.replace("\\", "\\\\").replace("\"", "\\\"")
         val escapedWebBaseUrl = webBaseUrl.replace("\\", "\\\\").replace("\"", "\\\"")
@@ -69,6 +77,11 @@ android {
             buildConfigField("String", "DEBUG_API_BASE_URL", "\"$escapedApiBaseUrl\"")
         }
         release {
+            if (phoneBuild != null) {
+                applicationIdSuffix = ".phone"
+                versionNameSuffix = "-test.$phoneBuild"
+                buildConfigField("String", "DEBUG_API_BASE_URL", "\"$webBaseUrl\"")
+            }
             // R8 shrinks and optimizes Kotlin/Compose/Ktor code and drops unused resources.
             // Library consumer rules cover reflection-based code; app-specific keeps live in proguard-rules.pro.
             isMinifyEnabled = true

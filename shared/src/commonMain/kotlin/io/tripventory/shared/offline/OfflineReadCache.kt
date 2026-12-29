@@ -285,8 +285,12 @@ class OfflineReadCache(
             return cacheEpoch == epoch && currentPrivateRead(key, attempt) &&
                 !privateReadDenied(key) && !privateReadDenied(KEY_FLIGHT_BRIEFING_HISTORY_SCOPE)
         val encoded = runCatching { json.encodeToString(serializer, fresh) }.getOrNull() ?: return false
-        return resolvePrivateReadInternal(key, attempt, true, listOf(key), null, countryProgress = null,
+        val granted = resolvePrivateReadInternal(key, attempt, true, listOf(key), null, countryProgress = null,
             flightRecovery = FlightRecovery(key, encoded))
+        if (granted && key == KEY_DATE_ONLY_FLIGHTS && cacheEpoch == epoch && currentPrivateRead(key, attempt)) {
+            onSave?.invoke(key, LocalWriteResult.Stored)
+        }
+        return granted
     }
 
     /** Only the same two fresh, durably replaced sources can restore the briefing domain. */
@@ -674,7 +678,9 @@ class OfflineReadCache(
         }
         val witnessRecorded = key !in TRAVEL_FILM_HISTORY_KEYS || recordFilmWitness(key, filmDigest(value), retireOnFailure = changed)
         val result = primaryCopy.write(value)
-        onSave?.invoke(key,result)
+        // A queued date-only write (including a tombstone) cannot clear a quota warning.
+        // The active grant reports success after payload and denial marker readback.
+        if (key != KEY_DATE_ONLY_FLIGHTS || result != LocalWriteResult.Stored) onSave?.invoke(key, result)
         if (result != LocalWriteResult.Stored) {
             reportFilmWrite(key, result)
             return false
