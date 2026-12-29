@@ -261,7 +261,7 @@ class JourneyService(
             """SELECT journey_id, id, travel_mode, direction, origin_geo_entity_id, origin_raw_label, origin_inferred,
                       origin_source, origin_reason, destination_geo_entity_id, destination_raw_label,
                       destination_inferred, destination_source, after_member_group, before_member_group,
-                      order_rank, notes
+                      order_rank, notes, leg_dates
                  FROM travel_journey_leg WHERE user_id = ? AND journey_id = ANY(?::uuid[])
                 ORDER BY journey_id, order_rank NULLS LAST, created_at, id""".trimIndent(),
             { rs, _ ->
@@ -281,7 +281,10 @@ class JourneyService(
                     afterMemberGroup = rs.getString("after_member_group"),
                     beforeMemberGroup = rs.getString("before_member_group"),
                     orderRank = rs.getObject("order_rank")?.let { (it as Number).toInt() },
-                    notes = rs.getString("notes")
+                    notes = rs.getString("notes"),
+                    dates = rs.getString("leg_dates")?.let {
+                        objectMapper.readValue(it, io.tripventory.shared.api.StoryLegDatesDto::class.java)
+                    }
                 )
             }, userId, journeyIds.toTypedArray()
         )
@@ -450,9 +453,9 @@ class JourneyService(
                          id, journey_id, user_id, travel_mode, direction,
                          origin_geo_entity_id, origin_raw_label, origin_inferred, origin_source, origin_reason,
                          destination_geo_entity_id, destination_raw_label, destination_inferred, destination_source,
-                         after_member_group, before_member_group, order_rank, notes)
-                       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""".trimIndent(),
-                    legId, journeyId, userId, mode.name, dir,
+                         after_member_group, before_member_group, order_rank, notes, leg_dates)
+                       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?::jsonb)""".trimIndent(),
+                    legId, journeyId, userId, if (leg.travelMode == "HELICOPTER") "HELICOPTER" else mode.name, dir,
                     if (clearLegOrigin) null else leg.originGeoEntityId?.let(UUID::fromString),
                     if (clearLegOrigin) null else leg.originLabel?.take(200),
                     if (clearLegOrigin) false else leg.originInferred,
@@ -465,7 +468,7 @@ class JourneyService(
                     leg.afterMemberGroup?.take(80),
                     leg.beforeMemberGroup?.take(80),
                     leg.orderRank,
-                    leg.notes?.take(1000)
+                    leg.notes?.take(1000), leg.dates?.let { objectMapper.writeValueAsString(it.validated()) }
                 )
                 legId.toString()
             }
