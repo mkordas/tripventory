@@ -91,7 +91,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         }
     }
 
-    private fun openRealEmptyRankingOverview() {
+    private fun openRealEmptyRankingOverview(requireChooser: Boolean = true) {
         val summary = page.waitForResponse({ response ->
             response.request().method() == "GET" &&
                 java.net.URI(response.url()).path == "/api/v1/dashboard/summary"
@@ -101,10 +101,10 @@ class OverviewWebE2ETest : WebE2ESupport() {
         for (field in listOf("totalFlights", "visitedPlaces", "visitedCountries", "totalRoadTrips", "activeRecordings")) {
             assertEquals(0, body.get(field).asInt, "Ranking fixture must start with zero $field")
         }
-        // The verified reset account can briefly mount ordinary Overview during
-        // hydration. It must finish the actual first-atlas interaction before
-        // ranking scrolls; a transient stats container cannot admit this test.
-        dismissFirstAtlasForEmptyAccount()
+        // A healthy verified empty account must finish first-atlas onboarding.
+        // An intentional authorization denial is not proof of empty history;
+        // it must allow the ordinary error state without requiring that chooser.
+        dismissFirstAtlasIfShown(requireChooser = requireChooser)
     }
 
     private data class RankingPane(val x: Double, val y: Double, val width: Double, val height: Double)
@@ -229,14 +229,16 @@ class OverviewWebE2ETest : WebE2ESupport() {
                     .setBody("""{"title":"Forbidden","status":403}"""))
             } else route.resume()
         }
-        openRealEmptyRankingOverview()
+        openRealEmptyRankingOverview(requireChooser = false)
         val retry = page.locator("#unvisited-history-retry")
         revealRankingControl("unvisited-history-retry")
         val panel = page.locator("#unvisited-airports")
         assertThat(panel).containsText("Your flight and visit history is incomplete")
         assertThat(panel.locator("[id^='unvisited-rank-']")).hasCount(0)
-        val actualUrl = checkNotNull(rejectedUrl)
+        val actualUrl = checkNotNull(rejectedUrl) { "Expected the actual denied timeline read" }
         assertEquals(1, rejectedReads, "a definitive refusal cannot trigger an automatic retry")
+        retry.scrollComposeInMainList(minimumStableMillis = 350L)
+        assertEquals(1, rejectedReads, "Settling the retry must not issue another request")
         page.unroute(timelineRoute)
         val recovered = page.waitForResponse({ response ->
             response.request().method() == "GET" && response.url() == actualUrl && response.ok()
