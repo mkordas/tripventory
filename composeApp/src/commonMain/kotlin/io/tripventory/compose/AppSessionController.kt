@@ -459,7 +459,11 @@ internal class AppSessionController(
             // Confirm the changed generation, not unrelated later writes in the shared IndexedDB queue.
             // A failed cache write still exposes authoritative server data and the existing offline-copy warning.
             if (changed && stored == LocalWriteResult.Stored) {
-                readCache.confirmsDateOnlyHistoryGeneration(flights)
+                readCache.confirmsDateOnlyHistoryGeneration(flights) { confirm ->
+                    if (sessionActive(session)) launchForSession(cancelOnClose = true) {
+                        if (sessionActive(session)) confirm()
+                    }
+                }
             }
             if (!sessionActive(session)) return@withLock
             dateOnlyHistoryKnown = true

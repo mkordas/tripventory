@@ -917,16 +917,36 @@ class OfflineReadCache(
      * A legacy Settings copy cannot witness a new primary generation. Privacy recovery still uses its stricter
      * existing full persistence and marker protocol.
      */
-    suspend fun confirmsDateOnlyHistoryGeneration(value: List<DateOnlyFlightDto>): Boolean {
+    suspend fun confirmsDateOnlyHistoryGeneration(
+        value: List<DateOnlyFlightDto>,
+        scheduleLateReceipt: ((suspend () -> Unit) -> Unit)? = null,
+    ): Boolean {
         val key = KEY_DATE_ONLY_FLIGHTS
         if (unavailablePrivatePayload(key) || flightPayloadDenied(key)) return false
         val epoch = cacheEpoch
         val primary = (storage as? MigratingStorage)?.primaryPrivateMarkerStorage() ?: storage
-        val confirmed = ChunkedLocalStore(primary, "tripventory.store.cache.$namespace.$key")
-            .confirmsGeneration(json.encodeToString(ListSerializer(DateOnlyFlightDto.serializer()), value))
-        if (cacheEpoch != epoch || flightPayloadDenied(key)) return false
-        if (!confirmed) onSave?.invoke(key, LocalWriteResult.Failed("generation-unconfirmed"))
-        return confirmed
+        val attempt = readGenerations[key]
+        // Bound UI waiting while requiring an exact durable copy for success.
+        val prefix = "tripventory.store.cache.$namespace.$key"
+        val copy = ChunkedLocalStore(primary, prefix)
+        val expected = json.encodeToString(ListSerializer(DateOnlyFlightDto.serializer()), value)
+        fun currentManifest() = runCatching { primary.getStringOrNull("$prefix.manifest") }.getOrNull()
+        val manifest = currentManifest()
+        fun current() = cacheEpoch == epoch && readGenerations[key] == attempt && !flightPayloadDenied(key)
+        val confirmed = withTimeoutOrNull(2_000L) { copy.confirmsGeneration(expected) }
+        currentCoroutineContext().ensureActive()
+        if (!current()) return false
+        if (confirmed != true) onSave?.invoke(key, LocalWriteResult.Failed("generation-unconfirmed"))
+        // An IndexedDB transaction can commit after the UI deadline. Keep the warning
+        // until the very same manifest and chunks are durable, without retrying a write.
+        if (confirmed == null && manifest != null) scheduleLateReceipt?.invoke {
+            fun sameCopy() = current() && currentManifest() == manifest
+            if (sameCopy() && withTimeoutOrNull(15_000L) { copy.confirmsGeneration(expected) } == true) {
+                currentCoroutineContext().ensureActive()
+                if (sameCopy()) onSave?.invoke(key, LocalWriteResult.Stored)
+            }
+        }
+        return confirmed == true
     }
 
     fun <T> load(key: String, serializer: KSerializer<T>): T? {
