@@ -39,6 +39,10 @@
     [
       "trips-route-phone",
       "mobile"
+    ],
+    [
+      "trips-compact-capture-phone",
+      "mobile"
     ]
   ],
   "paths": [],

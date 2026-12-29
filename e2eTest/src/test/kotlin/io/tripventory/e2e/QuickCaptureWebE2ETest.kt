@@ -282,6 +282,31 @@ class QuickCaptureWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     @Tag("mobile")
+    fun `Trips global capture is in the header without a reserved bottom row`() = withFailureArtifact {
+        page.navigate("$webBaseUrl/#/trips")
+        val capture = page.locator("#global-header #global-quick-capture")
+        assertThat(capture).hasCount(1)
+        assertThat(page.locator("#global-quick-capture")).hasCount(1)
+        assertThat(page.locator("#global-action-dock")).hasCount(0)
+        assertThat(page.locator("#road-trip-editor")).isVisible()
+        page.waitForCondition {
+            val list = page.locator("#main-scroll-list").boundingBox() ?: return@waitForCondition false
+            val nav = page.locator("#main-bottom-navigation").boundingBox() ?: return@waitForCondition false
+            kotlin.math.abs(list.y + list.height - nav.y) <= 2.0
+        }
+        captureEvidence("trips-compact-capture-phone", stable = true)
+        capture.clickPaintedControl("global-header")
+        val sheet = page.locator("#quick-capture-sheet")
+        assertThat(sheet).isVisible()
+        assertThat(page.locator("#quick-capture-add-trip")).isVisible()
+        page.locator("#quick-capture-close").clickCompose()
+        assertThat(sheet).isHidden()
+        assertThat(page.locator("#road-trip-editor")).isVisible()
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
     fun `quick trip requires transport selection before typing a city`() = withFailureArtifact {
         openOverviewCapture()
         page.locator("#quick-capture-add-trip").clickCompose()

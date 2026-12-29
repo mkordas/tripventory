@@ -130,7 +130,7 @@ internal fun resolveAppChromeLayout(
     val focusedNarrowDetail = !expandedLayout && (route == AppRoute.FlightImport || route is AppRoute.FlightDetail || route is AppRoute.EntityCard || route is AppRoute.CountryProfile)
     val captureInHeader = route.showsOverviewAtlas() || isLogbook || inFlightJourney ||
         route is AppRoute.StampAlbum ||
-        route == AppRoute.Flights ||
+        route == AppRoute.Flights || route == AppRoute.RoadTrips ||
         route == AppRoute.Achievements ||
         route is AppRoute.FlightDetail ||
         route is AppRoute.CountryProfile ||
@@ -301,7 +301,8 @@ internal fun GlobalHeaderActions(
                     maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
             }
         }
-        if (route is AppRoute.StampAlbum || route == AppRoute.Flights || (route == AppRoute.Achievements && !inWrappedStudio)) {
+        if (route is AppRoute.StampAlbum || route == AppRoute.Flights || route == AppRoute.RoadTrips ||
+            (route == AppRoute.Achievements && !inWrappedStudio)) {
             IconButton(
                 onClick = onQuickCapture,
                 modifier = Modifier.testTag("global-quick-capture")

@@ -177,6 +177,17 @@ class AppChromeLayoutTest {
     }
 
     @Test
+    fun tripsCaptureUsesHeaderAndReservesDockOnlyForRealConflicts() {
+        for (width in listOf(320f, 360f, 390f, 900f, 1440f)) for (conflicts in listOf(false, true)) {
+            val chrome = resolveAppChromeLayout(AppRoute.RoadTrips, width >= 900f, conflicts, false, width, 1040f)
+            assertTrue(chrome.showGlobalHeader)
+            assertEquals(conflicts, chrome.showCaptureDock)
+            assertFalse(chrome.showCaptureInDock)
+            assertFalse(chrome.showFloatingCapture)
+        }
+    }
+
+    @Test
     fun narrowRootDestinationsKeepNavigationAndContextAppropriateCapture() {
         val overview = resolveAppChromeLayout(
             route = AppRoute.Overview,
@@ -203,8 +214,10 @@ class AppChromeLayoutTest {
         )
         assertFalse(roadTrips.focusedNarrowDetail)
         assertTrue(roadTrips.showBottomNavigation)
-        assertTrue(roadTrips.showCaptureDock)
-        assertTrue(roadTrips.showCaptureInDock)
+        assertTrue(roadTrips.showGlobalHeader)
+        assertFalse(roadTrips.showCaptureDock)
+        assertFalse(roadTrips.showCaptureInDock)
+        assertFalse(roadTrips.showFloatingCapture)
 
         val flights = resolveAppChromeLayout(
             route = AppRoute.Flights,

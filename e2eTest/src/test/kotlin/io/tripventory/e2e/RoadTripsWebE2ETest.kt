@@ -501,11 +501,12 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
             page.setViewportSize(390, 844)
             page.waitForCondition { (page.locator("#main-scroll-list").boundingBox()?.width ?: Double.MAX_VALUE) <= 391.0 }
             choose.scrollComposeInMainList(browserBottomInset = 156.0)
-            val quickCapture = page.locator("#global-quick-capture")
+            assertThat(page.locator("#global-header #global-quick-capture")).hasCount(1)
+            assertThat(page.locator("#global-action-dock")).hasCount(0)
             page.waitForCondition {
                 val control = choose.boundingBox() ?: return@waitForCondition false
-                val dock = quickCapture.boundingBox() ?: return@waitForCondition false
-                control.y >= 0.0 && control.y + control.height <= dock.y - 8.0
+                val nav = page.locator("#main-bottom-navigation").boundingBox() ?: return@waitForCondition false
+                control.y >= 0.0 && control.y + control.height <= nav.y - 8.0
             }
             captureEvidence("road-trip-web-gpx-choice-phone", stable = true)
         }
@@ -693,7 +694,7 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
         assertThat(trip).containsText("Niemcy")
         val phoneCard = checkNotNull(trip.boundingBox())
         assertTrue(phoneCard.height <= 120, "Compact phone itinerary height: ${phoneCard.height}")
-        assertTrue(phoneCard.y + phoneCard.height < 692, "Phone itinerary must clear the capture dock: $phoneCard")
+        assertTrue(phoneCard.y + phoneCard.height < 692, "Phone itinerary must clear fixed navigation: $phoneCard")
         page.setViewportSize(360, 844)
         page.waitForCondition { (page.locator("#main-scroll-list").boundingBox()?.width ?: 0.0) in 240.0..360.0 }
         assertSortHeader()
@@ -762,6 +763,41 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
         page.locator("#road-trip-map-zoom-out").clickComposeInMainList()
         page.waitForCondition { horizontalEndpointDistance()?.let { it in 10.0..(before * 0.8) } == true }
         captureEvidence("road-trip-gps-antimeridian-zoom-phone")
+        val zoomedOut = requireNotNull(horizontalEndpointDistance())
+        fun browserScale() = (page.evaluate("() => window.visualViewport?.scale ?? 1") as Number).toDouble()
+        val pageScale = browserScale()
+        fun pinch(start: Double, end: Double) {
+            val frame = requireNotNull(map.boundingBox())
+            val cx = frame.x + frame.width / 2.0
+            val cy = frame.y + frame.height / 2.0
+            val touch = context.newCDPSession(page)
+            fun send(type: String, radius: Double?) = touch.send("Input.dispatchTouchEvent", com.google.gson.JsonObject().apply {
+                addProperty("type", type)
+                add("touchPoints", com.google.gson.JsonArray().apply {
+                    if (radius != null) for ((id, sign) in listOf(0 to -1, 1 to 1)) {
+                        add(com.google.gson.JsonObject().apply {
+                            addProperty("id", id); addProperty("x", cx + sign * radius); addProperty("y", cy)
+                        })
+                    }
+                })
+            })
+            try {
+                send("touchStart", start)
+                try {
+                    for (step in 1..8) {
+                        send("touchMove", start + (end - start) * step / 8.0)
+                        page.evaluate("() => new Promise(resolve => requestAnimationFrame(resolve))")
+                    }
+                } finally { send("touchEnd", null) }
+            } finally { touch.detach() }
+        }
+        pinch(36.0, 60.0)
+        page.waitForCondition { (horizontalEndpointDistance() ?: 0.0) > zoomedOut * 1.25 }
+        assertTrue(kotlin.math.abs(browserScale() - pageScale) < 0.01, "Map pinch must not scale the browser viewport")
+        captureEvidence("road-trip-pinch-phone", stable = true)
+        pinch(60.0, 36.0)
+        page.waitForCondition { horizontalEndpointDistance()?.let { it in zoomedOut * 0.8..zoomedOut * 1.2 } == true }
+        assertTrue(kotlin.math.abs(browserScale() - pageScale) < 0.01, "Reverse pinch must keep the browser viewport unchanged")
         page.locator("#next-trip-road").clickComposeInMainList(browserBottomInset = 112.0)
         val area = page.locator("#next-trip-area")
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(area).containsText("recorded track")
