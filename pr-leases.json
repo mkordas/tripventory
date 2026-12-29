@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:1173": {
+      "owner": "dot-b1033-airport-score-layout",
+      "expectedHead": "4c29429cd951178db3e2da14976a848e6705b462",
+      "baseHead": "2605dfc8e4a9258c1c945687ebc5bb17f29d2435",
+      "leaseUntil": "2026-12-29T09:41:32.918Z"
+    }
+  }
 }
