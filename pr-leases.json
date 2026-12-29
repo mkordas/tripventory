@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:1179": {
+      "owner": "dot-d0743-1179-logbook-touch",
+      "expectedHead": "e3a12d53c03fe5584f3acb132916f6ac01e08080",
+      "baseHead": "7b63e7dffc07d7e1f75cd86b0620837cad178807",
+      "leaseUntil": "2026-12-29T06:58:32.661Z"
+    }
+  }
 }
