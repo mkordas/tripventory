@@ -1,0 +1,132 @@
+{
+  "schemaVersion": "1",
+  "airportId": "607fce3a-5f9f-33e1-a8dc-d4a9acf02e72",
+  "iata": "LDH",
+  "terminals": [
+    {
+      "id": "main",
+      "name": "Lord Howe Island Airport Terminal",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "airportId": "607fce3a-5f9f-33e1-a8dc-d4a9acf02e72",
+      "id": "p-ldh-main",
+      "terminal": "main",
+      "gateOrLandmark": "Single island terminal (888 m runway, opened 1974)",
+      "flow": "MIXED",
+      "securitySide": "LANDSIDE",
+      "borderSide": "DOMESTIC"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-ldh-hours",
+      "placeId": "p-ldh-main",
+      "category": "OPERATING_HOURS",
+      "operator": "Lord Howe Island Board",
+      "hours": "Daylight only",
+      "instructionKey": "ldh.hours"
+    },
+    {
+      "id": "svc-ldh-rest",
+      "placeId": "p-ldh-main",
+      "category": "REST_CHECK",
+      "operator": "Lord Howe Island Board",
+      "instructionKey": "ldh.rest"
+    }
+  ],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-ldh-1",
+      "url": "https://www.lhib.nsw.gov.au/visitors/visiting-aircraft",
+      "publisher": "Lord Howe Island Board",
+      "locator": "Daylight-only operations; 888 m runway with emergency solar lights only",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    },
+    {
+      "id": "ev-ldh-hist",
+      "url": "https://www.lhib.nsw.gov.au/infrastructure/airport",
+      "publisher": "Lord Howe Island Board",
+      "locator": "Airport infrastructure and 1974 opening history",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-ldh-rest",
+      "fields": [
+        "category",
+        "placeId"
+      ],
+      "evidenceIds": [
+        "ev-ldh-1",
+        "ev-ldh-hist"
+      ]
+    },
+    {
+      "subjectId": "svc-ldh-hours",
+      "fields": [
+        "category",
+        "hours"
+      ],
+      "evidenceIds": [
+        "ev-ldh-1"
+      ]
+    }
+  ],
+  "copyEn": {
+    "ldh.hours": "Not open 24h; daylight-only operations on an 888 m runway with emergency solar lighting.",
+    "ldh.rest": "No overnight rest, sleep area, lounge, or shower facilities published."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "main"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival",
+        "overnight"
+      ],
+      "topics": [
+        "OPERATING_HOURS",
+        "REST"
+      ],
+      "status": "EXPLICIT_NO"
+    },
+    {
+      "terminals": [
+        "main"
+      ],
+      "scenarios": [
+        "city_arrival"
+      ],
+      "topics": [
+        "TRANSIT"
+      ],
+      "status": "NO_PUBLIC_DETAIL"
+    },
+    {
+      "terminals": [
+        "main"
+      ],
+      "scenarios": [
+        "transit"
+      ],
+      "topics": [
+        "SHOWER",
+        "SLEEP_AREA",
+        "LOUNGE"
+      ],
+      "status": "NO_PUBLIC_DETAIL"
+    }
+  ]
+}

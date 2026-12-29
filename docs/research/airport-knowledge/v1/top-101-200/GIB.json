@@ -1,0 +1,258 @@
+{
+  "schemaVersion": "1",
+  "airportId": "d51a02a8-5a34-309f-8141-e6c5e80e1367",
+  "iata": "GIB",
+  "terminals": [
+    {
+      "id": "main",
+      "name": "Gibraltar Airport Terminal",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "airportId": "d51a02a8-5a34-309f-8141-e6c5e80e1367",
+      "id": "p-gib-main",
+      "terminal": "main",
+      "gateOrLandmark": "Terminal public and airside areas",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "airportId": "d51a02a8-5a34-309f-8141-e6c5e80e1367",
+      "id": "p-gib-lounge",
+      "terminal": "main",
+      "gateOrLandmark": "The Calpe Lounge (departures airside)",
+      "flow": "DEPARTURES",
+      "securitySide": "AIRSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "airportId": "d51a02a8-5a34-309f-8141-e6c5e80e1367",
+      "id": "p-gib-bus",
+      "terminal": "main",
+      "gateOrLandmark": "Winston Churchill Ave bus stop outside terminal",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "airportId": "d51a02a8-5a34-309f-8141-e6c5e80e1367",
+      "id": "p-gib-runway",
+      "terminal": "main",
+      "gateOrLandmark": "Active runway pedestrian/vehicle crossing (Winston Churchill Ave)",
+      "flow": "MIXED",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-gib-wifi",
+      "placeId": "p-gib-main",
+      "category": "WIFI",
+      "operator": "Gibraltar International Airport",
+      "instructionKey": "gib.wifi"
+    },
+    {
+      "id": "svc-gib-lounge",
+      "placeId": "p-gib-lounge",
+      "category": "LOUNGE",
+      "operator": "Gibraltar International Airport",
+      "instructionKey": "gib.lounge"
+    },
+    {
+      "id": "svc-gib-runway",
+      "placeId": "p-gib-runway",
+      "category": "SIGNATURE_EXPERIENCE",
+      "operator": "Gibraltar International Airport",
+      "instructionKey": "gib.runway"
+    }
+  ],
+  "journeys": [
+    {
+      "id": "jrn-gib-bus",
+      "origin": "p-gib-bus",
+      "destination": "Gibraltar city center / frontier",
+      "modes": [
+        "BUS"
+      ],
+      "instructionKey": "gib.bus"
+    }
+  ],
+  "offers": [
+    {
+      "id": "off-gib-calpe",
+      "serviceId": "svc-gib-lounge",
+      "priceType": "FIXED",
+      "amount": "28.00",
+      "currency": "GBP",
+      "unit": "PER_PERSON",
+      "conditions": "Reception walk-up adult rate (child GBP 18.00). Conflict flagged: FAQ PDF lists pre-book GBP 26.00 adult / GBP 16.00 child."
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-gib-1",
+      "url": "https://www.gibraltarairport.gi/at-the-airport/additional-services",
+      "publisher": "Gibraltar International Airport",
+      "locator": "Free Wi-Fi network GIB_PUBLIC; 2 airside prayer rooms; no left luggage facility",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    },
+    {
+      "id": "ev-gib-2",
+      "url": "https://www.gibraltarairport.gi/at-the-airport/the-calpe-lounge",
+      "publisher": "Gibraltar International Airport",
+      "locator": "Calpe Lounge walk-up GBP 28 adult / GBP 18 child (FAQ PDF notes pre-book GBP 26 / GBP 16; Wessex Lounge unavailable from Jun 2026)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-01-28"
+    },
+    {
+      "id": "ev-gib-bus",
+      "url": "https://www.gibraltarairport.gi/at-the-airport/getting-to-gibraltar-airport",
+      "publisher": "Gibraltar International Airport",
+      "locator": "Citibus routes X5, 5, and 10; ground access",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    },
+    {
+      "id": "ev-gib-runway",
+      "url": "https://www.gibraltarairport.gi/about-us/crossing-runway",
+      "publisher": "Gibraltar International Airport",
+      "locator": "Active runway crossing procedure and pedestrian tunnel/road context",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "off-gib-calpe",
+      "fields": [
+        "amount",
+        "currency",
+        "conditions"
+      ],
+      "evidenceIds": [
+        "ev-gib-2"
+      ]
+    },
+    {
+      "subjectId": "jrn-gib-bus",
+      "fields": [
+        "origin",
+        "modes"
+      ],
+      "evidenceIds": [
+        "ev-gib-bus"
+      ]
+    },
+    {
+      "subjectId": "svc-gib-runway",
+      "fields": [
+        "category",
+        "placeId"
+      ],
+      "evidenceIds": [
+        "ev-gib-runway"
+      ]
+    },
+    {
+      "subjectId": "svc-gib-wifi",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-gib-1"
+      ]
+    },
+    {
+      "subjectId": "svc-gib-lounge",
+      "fields": [
+        "category",
+        "placeId"
+      ],
+      "evidenceIds": [
+        "ev-gib-2"
+      ]
+    }
+  ],
+  "copyEn": {
+    "gib.wifi": "Free Wi-Fi (GIB_PUBLIC) is available in the terminal. Two airside prayer rooms exist; no left luggage.",
+    "gib.lounge": "The Calpe Lounge offers pay-per-use access (GBP 28 adult / GBP 18 child at reception; FAQ PDF lists GBP 26 / GBP 16 pre-book). Wessex Lounge unavailable from Jun 2026.",
+    "gib.bus": "No rail link; Citibus routes X5, 5, and 10 serve the airport kerbside.",
+    "gib.runway": "Famous active runway crossing across Winston Churchill Avenue."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "main"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival",
+        "transit"
+      ],
+      "topics": [
+        "WIFI"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "main"
+      ],
+      "scenarios": [
+        "departure"
+      ],
+      "topics": [
+        "LOUNGE"
+      ],
+      "status": "CONFLICT"
+    },
+    {
+      "terminals": [
+        "main"
+      ],
+      "scenarios": [
+        "city_arrival"
+      ],
+      "topics": [
+        "TRANSIT"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "main"
+      ],
+      "scenarios": [
+        "overnight"
+      ],
+      "topics": [
+        "REST",
+        "SHOWER",
+        "SLEEP_AREA"
+      ],
+      "status": "NO_PUBLIC_DETAIL"
+    },
+    {
+      "terminals": [
+        "main"
+      ],
+      "scenarios": [
+        "arrival",
+        "departure"
+      ],
+      "topics": [
+        "SIGNATURE_EXPERIENCE"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}

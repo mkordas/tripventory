@@ -1,0 +1,117 @@
+{
+  "schemaVersion": "1",
+  "airportId": "e940538a-ba28-3a51-9385-74f2db9da6c1",
+  "iata": "SMF",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "Sacramento International Airport passenger areas",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-smf-main",
+      "airportId": "e940538a-ba28-3a51-9385-74f2db9da6c1",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport passenger terminals",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-smf-wifi",
+      "placeId": "p-smf-main",
+      "category": "WIFI",
+      "operator": "Sacramento International Airport",
+      "instructionKey": "smf.free_wifi"
+    },
+    {
+      "id": "svc-smf-operating_hours",
+      "placeId": "p-smf-main",
+      "category": "OPERATING_HOURS",
+      "operator": "Sacramento International Airport",
+      "instructionKey": "smf.open_24h",
+      "hours": "24/7"
+    }
+  ],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-smf-1",
+      "url": "https://sacramento.aero/smf/about/faq",
+      "publisher": "Sacramento International Airport",
+      "locator": "Free Wi-Fi",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    },
+    {
+      "id": "ev-smf-2",
+      "url": "https://sacramento.aero/smf/about/faq",
+      "publisher": "Sacramento International Airport",
+      "locator": "Airport open 24 hours",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-smf-wifi",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-smf-1"
+      ]
+    },
+    {
+      "subjectId": "svc-smf-operating_hours",
+      "fields": [
+        "category",
+        "hours"
+      ],
+      "evidenceIds": [
+        "ev-smf-2"
+      ]
+    }
+  ],
+  "copyEn": {
+    "smf.free_wifi": "Free Wi-Fi is available in passenger areas at SMF.",
+    "smf.open_24h": "SMF operates 24 hours a day."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "arrival",
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "WIFI"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "arrival",
+        "departure",
+        "overnight"
+      ],
+      "topics": [
+        "OPERATING_HOURS"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}
