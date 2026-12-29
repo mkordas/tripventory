@@ -1,0 +1,42 @@
+{
+  "pr": 1188,
+  "head": "d1da5d0b9c5ae57980fc6a3deab61e64563c025d",
+  "revision": "d1da5d0b9c5ae57980fc6a3deab61e64563c025d",
+  "spec": "auto",
+  "views": [
+    "logbook-memory-wide",
+    "logbook-memory-phone",
+    "logbook-wide-dark",
+    "logbook-phone-dark",
+    "logbook-error-phone-dark",
+    "logbook-selection-phone",
+    "logbook-selection-wide",
+    "logbook-selection-pl-phone",
+    "logbook-journey-phone",
+    "travel-film-wide",
+    "travel-film-phone",
+    "travel-film-highlight-wide",
+    "travel-film-highlight-phone",
+    "travel-film-day-wide",
+    "flight-film-phone"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "logbook-memory-wide": "desktop",
+    "logbook-memory-phone": "mobile",
+    "logbook-wide-dark": "desktop",
+    "logbook-phone-dark": "mobile",
+    "logbook-error-phone-dark": "mobile",
+    "logbook-selection-phone": "mobile",
+    "logbook-selection-wide": "desktop",
+    "logbook-selection-pl-phone": "mobile",
+    "logbook-journey-phone": "mobile",
+    "travel-film-wide": "desktop",
+    "travel-film-phone": "mobile",
+    "travel-film-highlight-wide": "desktop",
+    "travel-film-highlight-phone": "mobile",
+    "travel-film-day-wide": "desktop",
+    "flight-film-phone": "mobile"
+  },
+  "key": "990cafe1eeeaddee"
+}
