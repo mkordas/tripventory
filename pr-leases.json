@@ -1,17 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:1144": {
-      "owner": "dot-b1303-journeys",
-      "expectedHead": "c21b4035ac5036db3f8cb4dab3667b26031a6aad",
-      "baseHead": "152857d2bb218f69632d05ebe2ea602b96c76bf7",
-      "leaseUntil": "2026-12-29T12:08:56.294Z"
-    },
-    "pr:1195": {
-      "owner": "dot-b1303-journeys",
-      "expectedHead": "73e4505b07a88ba25e2f73c774e54efeba6ca495",
-      "baseHead": "152857d2bb218f69632d05ebe2ea602b96c76bf7",
-      "leaseUntil": "2026-12-29T12:08:56.294Z"
-    }
-  }
+  "leases": {}
 }
