@@ -192,11 +192,14 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
         val canvas = page.locator("#country-map-canvas")
         val popup = page.locator("#collected-landmark-popup")
         fun checkLandmarks(visible: Boolean, toggle: Boolean = false) {
-            layers.clickComposeInMainList()
+            assertThat(landmarks).hasCount(0)
+            layers.scrollComposeInMainList(minimumStableMillis = 350L)
+            layers.clickPaintedControl("main-scroll-list")
             assertThat(landmarks).containsText("Collected landmarks")
-            if (toggle) landmarks.clickComposeInMainList()
+            if (toggle) landmarks.clickComposeInMainList(minimumStableMillis = 350L)
             assertThat(landmarks).hasAttribute("aria-selected", visible.toString())
-            layers.clickComposeInMainList()
+            layers.scrollComposeInMainList(minimumStableMillis = 350L)
+            layers.clickPaintedControl("main-scroll-list")
             assertThat(landmarks).hasCount(0)
         }
         fun tapColosseum() {

@@ -217,7 +217,10 @@ class ExploreFiltersWebE2ETest : WebE2ESupport() {
         page.navigate("$webBaseUrl/#/explore/map")
         page.locator("[id^='explore-result-']").first().waitFor()
         page.clickVisibleExploreTool("explore-filter-toggle")
-        page.locator("#explore-facet-country").clickComposeInMainList()
+        // The newly expanded filter panel can move the country chip after its semantics appear.
+        val country = page.locator("#explore-facet-country")
+        country.scrollComposeInMainList(minimumStableMillis = 350L)
+        country.clickPaintedControl("main-scroll-list")
         page.fillCompose("Find an option", "France", testTagOverride = "explore-facet-search")
         page.locator("#explore-filter-country-FRA").clickComposeInMainList()
         page.fillCompose("Find an option", "no-matching-country-000", testTagOverride = "explore-facet-search")

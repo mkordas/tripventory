@@ -1115,7 +1115,11 @@ class UnescoWebE2ETest : WebE2ESupport() {
             page.waitForCondition { held.isNotEmpty() }
             val surprise = page.locator("#explore-lens-surprise")
             assertThat(surprise).isDisabled()
-            page.clickVisibleExploreTool("explore-lens-around")
+            // Preserve the deliberately held state response: only the location control
+            // must have a stable painted target before its single pointer action.
+            val around = page.locator("#explore-lens-around")
+            assertThat(around).isEnabled()
+            around.clickPaintedControl("main-scroll-list")
             assertThat(page.locator("#explore-around-source")).hasText("Using your current location once")
             val nearbyRows = page.locator("#explore-around-results [id^='explore-around-place-']")
             val nearby = nearbyRows.filter(Locator.FilterOptions().setHasText("Taj Mahal"))
