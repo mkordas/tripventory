@@ -126,6 +126,7 @@ class OverviewAtlasZoomWebE2ETest : WebE2ESupport() {
         check(summary.ok()) { "Expected the real populated dashboard before opening the atlas country card" }
         check(JsonParser.parseString(summary.text()).asJsonObject.get("totalFlights").asInt == 1)
         page.locator("#overview-stats").waitFor()
+        assertThat(page.locator("#overview-stats-flights")).hasText(java.util.regex.Pattern.compile("^1\\s*Flights flown$"))
         assertThat(page.locator("#first-atlas-header")).isHidden()
         val atlas = page.locator("#country-map-canvas")
         val panel = page.locator("#atlas-country")
