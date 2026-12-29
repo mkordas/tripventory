@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:1196": {
+      "owner": "dot-b1403-wrapped-fixture",
+      "expectedHead": "1f3abca41195ff2d02f84686fd0d317638ec32bc",
+      "baseHead": "71d9f58690063281e9789551f86e53466dd2e426",
+      "leaseUntil": "2026-12-29T13:10:06.278Z"
+    }
+  }
 }
