@@ -265,8 +265,12 @@ internal fun AppRouteHost(
                 val isFirstRunOverview = selectedDestination == AppDestination.OVERVIEW &&
                     route == AppRoute.Overview &&
                     io.tripventory.compose.overview.firstAtlasEntryVisible(dashboardState, firstAtlasDismissed)
+                // Wait for this layout's actual asynchronous predecessors, without moving
+                // records or airport insights from their existing Flights destination.
                 val rarityNavigation = rememberOverviewRarityNavigation(accountNamespace, readCache, routeState, mainListState,
-                    !isFirstRunOverview && overviewPrefs.showRarityVaultPreview, rarestFinds, navigate)
+                    !isFirstRunOverview && overviewPrefs.showRarityVaultPreview, rarestFinds, navigate,
+                    predecessorsReady = !dashboardState.loading && !airportCatalogueRefreshPending &&
+                        flightHistoryAvailability != FlightHistoryAvailability.LOADING)
                 val safeInsets = WindowInsets.safeDrawing.asPaddingValues()
                 Row(modifier = Modifier.fillMaxSize().then(
                     if (route == AppRoute.Overview && !dashboardState.loading)

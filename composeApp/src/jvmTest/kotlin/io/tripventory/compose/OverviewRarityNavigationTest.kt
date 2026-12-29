@@ -29,6 +29,36 @@ class OverviewRarityNavigationTest {
         assertFalse(overviewRarityClipped(-100, 1100, 0, 880))
     }
 
+    @Test
+    fun `transient reattachment scroll waits for idle but a user gesture retires it`() = runTest {
+        val mounted = mutableStateOf(false)
+        val scrolling = mutableStateOf(true)
+        val gesture = mutableStateOf(0L)
+        val waiting = async { awaitOverviewRarityLayout({ mounted.value && !scrolling.value }, { gesture.value == 0L }) }
+        runCurrent()
+        Snapshot.withMutableSnapshot { mounted.value = true }
+        runCurrent()
+        assertFalse(waiting.isCompleted)
+        Snapshot.withMutableSnapshot { scrolling.value = false }
+        assertTrue(waiting.await())
+        Snapshot.withMutableSnapshot { scrolling.value = true }
+        val superseded = async { awaitOverviewRarityLayout({ mounted.value && !scrolling.value }, { gesture.value == 0L }) }
+        runCurrent()
+        Snapshot.withMutableSnapshot { gesture.value++; scrolling.value = false }
+        assertFalse(superseded.await())
+    }
+
+    @Test
+    fun `only the same current round trip can be rearmed by Forward`() {
+        assertTrue(mayRearmOverviewRarity(true, true, true, true))
+        assertFalse(mayRearmOverviewRarity(false, true, true, true))
+        assertFalse(mayRearmOverviewRarity(true, false, true, true))
+        assertFalse(mayRearmOverviewRarity(true, true, false, true))
+        assertFalse(mayRearmOverviewRarity(true, true, true, false))
+        assertTrue(overviewRarityClipped(0, 0, 0, 500))
+        assertTrue(overviewRarityClipped(0, 200, 0, 0))
+    }
+
     private class MemoryStore : OfflineCacheStorage {
         private val values = mutableMapOf<String, String>()
         var failRarityPayload = false
