@@ -64,7 +64,9 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
         page.navigate("$webBaseUrl/#/explore")
         // The photo contract is independent of the map viewport. Use the public global list
         // instead of trying to scroll a nested desktop result pane via the outer map gutter.
-        page.locator("#explore-toggle-map").clickCompose()
+        // Geometry alone can be ahead of the actual canvas. Sample the painted toggle.
+        page.locator("#explore-toggle-map").scrollComposeInMainList(minimumStableMillis = 350L)
+        page.locator("#explore-toggle-map").clickPaintedControl("main-scroll-list")
         val fullList = page.locator("#explore-full-list-mode")
         assertThat(fullList).isVisible()
         page.fillCompose("Search countries, cities, sights or airports", "Iguazu")
