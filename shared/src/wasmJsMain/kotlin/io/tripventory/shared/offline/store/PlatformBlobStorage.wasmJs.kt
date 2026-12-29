@@ -51,9 +51,9 @@ private fun idbWrite(name: String, key: String, value: String?, onDone: (String?
 
 /**
  * IndexedDB (no origin-wide 5 MB cap) behind the synchronous [OfflineCacheStorage] contract: [open] loads every entry into
- * memory, reads are served from memory, and writes update memory at once and are flushed to IndexedDB in order.
+ * memory, reads are served from memory, and writes update memory at once and are submitted to IndexedDB in order.
  *
- * A flush rejected before `putString` returns (idle queue) is thrown from that call, with "quota" in the message for
+ * A flush rejected before `putString` returns is thrown from that call, with "quota" in the message for
  * QuotaExceededError, so [ChunkedLocalStore] reports [LocalWriteResult.QuotaExceeded] and retries or restores. A flush
  * rejected later cannot fail the earlier call, so it is reported through [onDeferredFailure] against its own key. The
  * entry that failed to flush is dropped from memory, so a read never returns data that was not persisted; the checksum
@@ -61,14 +61,8 @@ private fun idbWrite(name: String, key: String, value: String?, onDone: (String?
  */
 actual class PlatformBlobStorage actual constructor(private val name: String) : OfflineCacheStorage {
     private val memory = HashMap<String, String>()
-    private data class Write(val sequence: Long, val key: String, val value: String?)
-    private val queue = ArrayDeque<Write>()
     private val writeFence = PendingWriteFence()
-    private var flushing = false
-    private val persistenceWaiters = mutableListOf<() -> Unit>()
     private var opened = false
-    private var failureDuringCall: String? = null
-    private var inPut = false
 
     actual var onDeferredFailure: ((key: String, reason: String) -> Unit)? = null
 
@@ -87,13 +81,7 @@ actual class PlatformBlobStorage actual constructor(private val name: String) : 
         return loaded
     }
 
-    actual override suspend fun awaitPersistence() {
-        if (!flushing) return
-        suspendCancellableCoroutine<Unit> { cont ->
-            val waiter: () -> Unit = { if (cont.isActive) cont.resume(Unit) }
-            persistenceWaiters.add(waiter)
-        }
-    }
+    actual override suspend fun awaitPersistence() = writeFence.awaitAll()
 
     override suspend fun awaitPersistenceFor(keys: Set<String>): Boolean? = writeFence.await(keys)
 
@@ -102,12 +90,12 @@ actual class PlatformBlobStorage actual constructor(private val name: String) : 
     actual override fun putString(key: String, value: String) {
         check(opened) { "Offline storage is not open" }
         memory[key] = value
-        failureDuringCall = null
-        inPut = true
-        try { enqueue(key, value) } finally { inPut = false }
-        // The backend rejected it before this call returned (idle queue): report it on this very write.
+        var failureDuringCall: String? = null
+        writeFence.submit(key, { done -> idbWrite(name, key, value, done) }) { error, synchronous ->
+            memory.remove(key)
+            if (synchronous) failureDuringCall = error else onDeferredFailure?.invoke(key, error)
+        }
         failureDuringCall?.let { reason ->
-            failureDuringCall = null
             throw RuntimeException(if (reason.contains("Quota", ignoreCase = true)) "quota: $reason" else reason)
         }
     }
@@ -115,33 +103,7 @@ actual class PlatformBlobStorage actual constructor(private val name: String) : 
     actual override fun remove(key: String) {
         if (!opened) return
         memory.remove(key)
-        enqueue(key, null)
-    }
-
-    private fun enqueue(key: String, value: String?) {
-        queue.addLast(Write(writeFence.enqueue(key), key, value))
-        if (!flushing) flushNext()
-    }
-
-    private fun flushNext() {
-        val (sequence, key, value) = queue.removeFirstOrNull() ?: run {
-            flushing = false
-            val waiters = persistenceWaiters.toList()
-            persistenceWaiters.clear()
-            waiters.forEach { it() }
-            return
-        }
-        flushing = true
-        idbWrite(name, key, value) { error ->
-            // A failed delete only leaves a stale entry; it is not a lost write.
-            if (error != null && value != null) {
-                // Not persisted: forget it so it is never read back as if it were durable.
-                if (memory[key] == value) memory.remove(key)
-                if (inPut && queue.isEmpty()) failureDuringCall = error
-                else onDeferredFailure?.invoke(key, error)
-            }
-            writeFence.complete(key, sequence)
-            flushNext()
-        }
+        // A failed delete leaves a stale entry, not a lost write.
+        writeFence.submit(key, { done -> idbWrite(name, key, null, done) }) { _, _ -> }
     }
 }

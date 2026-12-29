@@ -127,7 +127,7 @@ class AppPrimaryNavigationLayoutJvmTest {
                 val sizes = AppDestination.entries.groupingBy {
                     node("navigation-${it.name.lowercase()}").boundsInRoot.top
                 }.eachCount().values.sorted()
-                assertEquals(listOf(3, 3), sizes, "Balance all six destinations across two rows")
+                assertEquals(listOf(3, 3), sizes, "Balance all six destinations including Album")
             }
             if (rail && fontScale == 2f) assertTrue(node(region).boundsInRoot.width > 96f)
             for (destination in AppDestination.entries) {
