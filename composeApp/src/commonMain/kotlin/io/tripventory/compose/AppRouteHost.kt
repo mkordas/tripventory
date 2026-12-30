@@ -59,6 +59,7 @@ import io.tripventory.shared.domain.FlightSearchPhase
 import io.tripventory.shared.api.AirportDirectoryItemDto
 import io.tripventory.shared.api.AirportSnapshotEntryDto
 import io.tripventory.shared.domain.AppRoute
+import io.tripventory.shared.domain.AppRoutes
 import io.tripventory.shared.domain.SavedFlightFilter
 import kotlinx.coroutines.launch
 import com.russhwolf.settings.Settings
