@@ -59,7 +59,12 @@ object AutoVisitRuntime {
         val store = PlaceLocalStore(storage)
         // Detection never needs the network: a wakeup only reads the verified local edition.
         val places = PlaceOfflineCatalogue(store, PlaceCatalogSync({ error("Travel Mode reads local copies only") }, store))
-        return create(account, places, OfflineReadCache(storage, account), OfflineOutbox(settings, account))
+        return create(
+            account,
+            places,
+            OfflineReadCache(storage, account),
+            OfflineOutbox(settings, account, autoVisitCipher = AutoVisitCryptoBridge.cipher()),
+        )
     }
 
     /** False once the account signed out or changed; work that was waiting must then leave no trace. */

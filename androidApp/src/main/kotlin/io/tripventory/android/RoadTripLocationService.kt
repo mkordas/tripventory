@@ -94,6 +94,7 @@ class RoadTripLocationService : Service() {
     }
 
     override fun onDestroy() {
+        io.tripventory.compose.autopilot.LiveActivityBridge.listener = null
         listener?.let { runCatching { locationManager?.removeUpdates(it) } }
         listener = null
         locationManager = null
@@ -110,6 +111,7 @@ class RoadTripLocationService : Service() {
                 strings.text(UiTextWorld.GPS_NOTIFICATION_CHANNEL),
                 NotificationManager.IMPORTANCE_LOW
             )
+            channel.lockscreenVisibility = Notification.VISIBILITY_PRIVATE
             getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
         }
     }
@@ -117,12 +119,35 @@ class RoadTripLocationService : Service() {
     private fun buildNotification(strings: UiStrings): Notification {
         val builder = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) Notification.Builder(this, CHANNEL_ID)
         else @Suppress("DEPRECATION") Notification.Builder(this)
-        return builder
+        val notification = builder
             .setContentTitle(strings.text(UiTextWorld.GPS_NOTIFICATION_TITLE))
             .setContentText(strings.text(UiTextWorld.GPS_NOTIFICATION_TEXT))
             .setSmallIcon(android.R.drawable.ic_menu_mylocation)
             .setOngoing(true)
+            .setVisibility(Notification.VISIBILITY_PRIVATE)
             .build()
+        io.tripventory.compose.autopilot.LiveActivityBridge.listener = { snap ->
+            if (snap != null) {
+                val nm = getSystemService(NotificationManager::class.java)
+                val body = if (snap.lockScreenPrivate) {
+                    "Day ${snap.dayNumber} · ${snap.distanceKm} km · ${snap.discoveryCount} places"
+                } else {
+                    val last = snap.lastPlaceName?.let { " · $it" }.orEmpty()
+                    "Day ${snap.dayNumber} · ${snap.distanceKm} km · ${snap.discoveryCount} places$last"
+                }
+                val updated = (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) Notification.Builder(this, CHANNEL_ID)
+                else @Suppress("DEPRECATION") Notification.Builder(this))
+                    .setContentTitle(if (snap.paused) "${snap.title} (Paused)" else snap.title)
+                    .setContentText(body)
+                    .setSmallIcon(android.R.drawable.ic_menu_mylocation)
+                    .setOngoing(true)
+                    .setOnlyAlertOnce(true)
+                    .setVisibility(Notification.VISIBILITY_PRIVATE)
+                    .build()
+                nm?.notify(NOTIFICATION_ID, updated)
+            }
+        }
+        return notification
     }
 
     private fun utcTimestamp(epochMillis: Long): String = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS'Z'", Locale.US).apply {

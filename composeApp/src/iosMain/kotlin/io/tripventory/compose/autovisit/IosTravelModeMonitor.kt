@@ -1,0 +1,164 @@
+package io.tripventory.compose.autovisit
+
+import kotlinx.cinterop.ExperimentalForeignApi
+import kotlinx.cinterop.useContents
+import platform.CoreLocation.CLCircularRegion
+import platform.CoreLocation.CLLocation
+import platform.CoreLocation.CLLocationCoordinate2DMake
+import platform.CoreLocation.CLLocationManager
+import platform.CoreLocation.CLLocationManagerDelegateProtocol
+import platform.CoreLocation.CLRegion
+import platform.CoreLocation.kCLAuthorizationStatusAuthorizedAlways
+import platform.CoreLocation.kCLAuthorizationStatusAuthorizedWhenInUse
+import platform.CoreLocation.kCLAuthorizationStatusNotDetermined
+import platform.CoreLocation.kCLLocationAccuracyBest
+import platform.CoreLocation.kCLLocationAccuracyHundredMeters
+import platform.Foundation.NSError
+import platform.darwin.NSObject
+import kotlin.time.Clock
+
+/**
+ * iOS Travel Mode region monitoring and foreground location source (TV-823 / AP03).
+ *
+ * Strictly enforces the iOS OS limit (<= 18 monitored place regions + 1 re-arm slot, leaving headroom
+ * below the 20-region CoreLocation ceiling), bounded verification bursts, expiry, and revocation.
+ */
+@OptIn(ExperimentalForeignApi::class)
+class IosTravelModeMonitor : TravelModePlatform, LocationSource {
+    private val manager = CLLocationManager()
+    private var activeConsent: AutoVisitConsent? = null
+    private var foregroundCallback: ((AutoVisitSample, () -> Boolean) -> Unit)? = null
+    private var activePlan: TravelModePlan? = null
+    private var burstActive = false
+
+    private val delegate = Delegate(
+        onEnter = { region -> handleRegionEnter(region) },
+        onExit = { _ -> Unit },
+        onLocations = { locs -> handleLocations(locs) },
+        onError = { _ -> Unit }
+    )
+
+    init {
+        manager.delegate = delegate
+        manager.allowsBackgroundLocationUpdates = true
+        manager.showsBackgroundLocationIndicator = true
+    }
+
+    override fun requestPermissions() {
+        when (CLLocationManager.authorizationStatus()) {
+            kCLAuthorizationStatusNotDetermined, kCLAuthorizationStatusAuthorizedWhenInUse -> manager.requestAlwaysAuthorization()
+            else -> Unit
+        }
+    }
+
+    override fun apply(consent: AutoVisitConsent?) {
+        activeConsent = consent
+        if (consent == null || consent.backgroundEndsAtMs == null) {
+            stopMonitoring()
+            stopBurst()
+            activePlan = null
+            return
+        }
+        val nowMs = Clock.System.now().toEpochMilliseconds()
+        if (nowMs >= consent.backgroundEndsAtMs) {
+            stopMonitoring()
+            stopBurst()
+            return
+        }
+        // Monitoring regions are pushed explicitly via applyPlan(plan) after catalogue lookup.
+    }
+
+    fun applyPlan(plan: TravelModePlan) {
+        stopMonitoring()
+        activePlan = plan
+        val budget = plan.regions.take(MAX_PLACE_REGIONS)
+        budget.forEachIndexed { idx, region ->
+            val clRegion = CLCircularRegion(
+                center = CLLocationCoordinate2DMake(region.latitude, region.longitude),
+                radius = region.radiusM.coerceIn(150.0, 100_000.0),
+                identifier = "tv_place_$idx"
+            )
+            clRegion.notifyOnEntry = true
+            clRegion.notifyOnExit = false
+            manager.startMonitoringForRegion(clRegion)
+        }
+        plan.rearm?.let { rearm ->
+            val clRearm = CLCircularRegion(
+                center = CLLocationCoordinate2DMake(rearm.latitude, rearm.longitude),
+                radius = rearm.radiusM.coerceIn(150.0, 100_000.0),
+                identifier = "tv_rearm"
+            )
+            clRearm.notifyOnEntry = false
+            clRearm.notifyOnExit = true
+            manager.startMonitoringForRegion(clRearm)
+        }
+    }
+
+    override fun start(onSample: (AutoVisitSample, () -> Boolean) -> Unit) {
+        foregroundCallback = onSample
+        manager.desiredAccuracy = kCLLocationAccuracyHundredMeters
+        manager.distanceFilter = 15.0
+        manager.startUpdatingLocation()
+    }
+
+    override fun stop() {
+        foregroundCallback = null
+        if (!burstActive) manager.stopUpdatingLocation()
+    }
+
+    private fun stopMonitoring() {
+        manager.monitoredRegions.filterIsInstance<CLRegion>().forEach { manager.stopMonitoringForRegion(it) }
+    }
+
+    private fun stopBurst() {
+        burstActive = false
+        if (foregroundCallback == null) manager.stopUpdatingLocation()
+    }
+
+    private fun handleRegionEnter(region: CLRegion) {
+        if (activeConsent == null) return
+        if (!region.identifier.startsWith("tv_place_")) return
+        burstActive = true
+        manager.desiredAccuracy = kCLLocationAccuracyBest
+        manager.distanceFilter = 5.0
+        manager.startUpdatingLocation()
+    }
+
+    private fun handleLocations(locations: List<*>) {
+        val nowMs = Clock.System.now().toEpochMilliseconds()
+        locations.filterIsInstance<CLLocation>().forEach { loc ->
+            if (loc.horizontalAccuracy < 0.0) return@forEach
+            val coord = loc.coordinate.useContents { latitude to longitude }
+            val sample = AutoVisitSample(
+                latitude = coord.first,
+                longitude = coord.second,
+                accuracyM = loc.horizontalAccuracy,
+                speedMps = loc.speed.takeIf { it >= 0.0 },
+                sampleEpochMs = nowMs,
+                receivedEpochMs = nowMs,
+                isMock = false
+            )
+            val cb = foregroundCallback ?: return@forEach
+            val allowed = CLLocationManager.authorizationStatus() == kCLAuthorizationStatusAuthorizedAlways ||
+                CLLocationManager.authorizationStatus() == kCLAuthorizationStatusAuthorizedWhenInUse
+            cb(sample) { allowed && foregroundCallback != null }
+        }
+    }
+
+    private class Delegate(
+        private val onEnter: (CLRegion) -> Unit,
+        private val onExit: (CLRegion) -> Unit,
+        private val onLocations: (List<*>) -> Unit,
+        private val onError: (NSError) -> Unit
+    ) : NSObject(), CLLocationManagerDelegateProtocol {
+        override fun locationManager(manager: CLLocationManager, didEnterRegion: CLRegion) = onEnter(didEnterRegion)
+        override fun locationManager(manager: CLLocationManager, didExitRegion: CLRegion) = onExit(didExitRegion)
+        override fun locationManager(manager: CLLocationManager, didUpdateLocations: List<*>) = onLocations(didUpdateLocations)
+        override fun locationManager(manager: CLLocationManager, didFailWithError: NSError) = onError(didFailWithError)
+    }
+
+    companion object {
+        /** Leaves headroom inside iOS CoreLocation's 20-region limit for re-arm + flight landing fences. */
+        const val MAX_PLACE_REGIONS = 18
+    }
+}

@@ -62,6 +62,8 @@ class IosDeviceLocationRecorder : DeviceLocationRecorder {
             val recordedAt = location.timestamp.toUtcIso8601()
             if (recordedAt.toIso8601Seconds() < startedAtIso8601) return@forEach
             val coordinate = location.coordinate.useContents { latitude to longitude }
+            val nowMs = Clock.System.now().toEpochMilliseconds()
+            val sampleAgeMs = ((-location.timestamp.timeIntervalSinceNow) * 1000.0).toLong().coerceAtLeast(0L)
             sampleCallback?.invoke(
                 DeviceLocationSample(
                     clientSampleId = NSUUID().UUIDString,
@@ -71,7 +73,9 @@ class IosDeviceLocationRecorder : DeviceLocationRecorder {
                     accuracyMeters = location.horizontalAccuracy,
                     altitudeMeters = location.altitude,
                     speedMetersPerSecond = location.speed.takeIf { it >= 0.0 },
-                    headingDegrees = location.course.takeIf { it >= 0.0 }?.rem(360.0)
+                    headingDegrees = location.course.takeIf { it >= 0.0 }?.rem(360.0),
+                    ageMillis = sampleAgeMs.takeIf { it in 0L..600_000L && nowMs > 0L },
+                    isMock = false
                 )
             )
         }

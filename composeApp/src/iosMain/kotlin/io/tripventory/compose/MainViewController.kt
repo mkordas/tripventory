@@ -1,16 +1,22 @@
 package io.tripventory.compose
 
 import androidx.compose.ui.window.ComposeUIViewController
+import io.tripventory.compose.autovisit.AutoVisitRuntime
+import io.tripventory.compose.autovisit.IosTravelModeMonitor
 import io.tripventory.compose.motion.MobileVectorPlaybackSmokeHost
 import io.tripventory.shared.offline.store.OfflineStorageProvider
 import kotlinx.coroutines.runBlocking
 import platform.Foundation.NSBundle
 import platform.UIKit.UIViewController
 
+private val iosTravelModeMonitor by lazy { IosTravelModeMonitor() }
+
 fun MainViewController(): UIViewController {
     // Opens Application Support files (a local directory create), so the first screen already uses them.
     runBlocking { OfflineStorageProvider.prepare() }
     initializePlatformWebBaseUrl(NSBundle.mainBundle.objectForInfoDictionaryKey("TRIPVENTORY_WEB_BASE_URL")?.toString())
+    if (AutoVisitRuntime.foregroundSource == null) AutoVisitRuntime.foregroundSource = iosTravelModeMonitor
+    if (AutoVisitRuntime.travelMode == null) AutoVisitRuntime.travelMode = iosTravelModeMonitor
     return ComposeUIViewController {
         App(
             googleAuthProvider = platformGoogleAuthProvider(),
