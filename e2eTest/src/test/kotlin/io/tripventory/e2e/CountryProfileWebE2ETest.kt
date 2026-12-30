@@ -398,11 +398,26 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#cp-add-visit-toggle")).containsText("Add another visit")
         page.locator("#cp-tab-my-story").clickComposeInMainList()
         assertThat(page.locator("#entity-visit")).hasCount(1)
+        assertThat(page.locator("#entity-share-video")).hasCount(1)
         captureEvidence("country-profile-saba-story-phone")
 
         // The keyed address is the same page over the same visits.
         page.navigate("$webBaseUrl/#/country/SABA/my-story")
         assertThat(page.locator("#entity-tp")).isVisible()
+        assertThat(page.locator("#entity-visit")).hasCount(1)
+        val share = page.locator("#entity-share-video")
+        assertThat(share).hasCount(1)
+        val facts = page.waitForResponse(
+            { it.request().method() == "GET" && "/api/v1/motion/export-facts?" in it.url() && "ref=$id" in it.url() },
+            { share.clickComposeInMainList() },
+        )
+        check(facts.ok()) { "Country story facts returned HTTP ${facts.status()}" }
+        val selection = com.google.gson.JsonParser.parseString(facts.text()).asJsonObject.getAsJsonObject("snapshot").getAsJsonArray("facts")
+        check(selection.size() == 1 && selection[0].asJsonObject["labelKey"].asString == "motion.fact.selectedPlaces" &&
+            selection[0].asJsonObject.getAsJsonObject("value")["n"].asInt == 1) { "Story must contain only the selected country" }
+        page.locator("#wrapped-tab-video[aria-selected=true]").waitFor()
+        page.locator("#wrapped-back").clickComposeInMainList()
+        page.waitForCondition { page.url().endsWith("#/country/SABA/my-story") }
         assertThat(page.locator("#entity-visit")).hasCount(1)
     }
 

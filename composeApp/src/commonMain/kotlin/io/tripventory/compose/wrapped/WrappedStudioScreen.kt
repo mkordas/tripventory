@@ -69,6 +69,7 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.BinaryFile
 import io.tripventory.compose.LocalUiStrings
@@ -122,6 +123,7 @@ internal fun WrappedStudioScreen(
     exportEnvironment: WrappedMotionExportEnvironment? = null,
     hostExportController: io.tripventory.compose.motion.export.WrappedMotionExportController? = null,
     exploreStore: io.tripventory.compose.explore.ExploreStateStore? = null,
+    initialStory: io.tripventory.shared.domain.wrapped.WrappedStoryLaunch? = null,
     travelFilms: io.tripventory.shared.domain.wrapped.TravelFilmHistory? = input.travelFilms,
     filmSourceCurrent: () -> Boolean = { travelFilms != null },
     filmCanSave: () -> Boolean = { false },
@@ -130,11 +132,13 @@ internal fun WrappedStudioScreen(
     val strings = LocalUiStrings.current
     val measurer = rememberTextMeasurer()
     val fonts = collectorFontFamily()
-    var year by remember { mutableStateOf<Int?>(null) }
+    var year by remember { mutableStateOf(initialStory?.year) }
+    val hasSelection = initialStory?.kind?.needsRef == true && initialStory.from == null
+    var useSelection by remember(initialStory) { mutableStateOf(hasSelection) }
     // A journey deck (TV-375): the Journey chip shows a date-range picker; a prefilled range (from the Logbook) opens it already set.
-    var rangeMode by remember { mutableStateOf(initialRange != null) }
-    var rangeFrom by remember { mutableStateOf(initialRange?.start?.toString().orEmpty()) }
-    var rangeTo by remember { mutableStateOf(initialRange?.end?.toString().orEmpty()) }
+    var rangeMode by remember { mutableStateOf(initialRange != null || (initialStory?.from != null && initialStory.to != null)) }
+    var rangeFrom by remember { mutableStateOf(initialRange?.start?.toString() ?: initialStory?.from.orEmpty()) }
+    var rangeTo by remember { mutableStateOf(initialRange?.end?.toString() ?: initialStory?.to.orEmpty()) }
     val range = if (rangeMode) WrappedRange.parse(rangeFrom, rangeTo) else null
     val selectedPeriod = year?.toString() ?: range?.let { "${it.start}-to-${it.end}" } ?: if (rangeMode) "journey" else "all-time"
     var format by remember { mutableStateOf(WrappedFormat.STORY_9_16) }
@@ -147,8 +151,9 @@ internal fun WrappedStudioScreen(
     var typing by remember { mutableStateOf(false) }
     var coverDomains by remember(input) { mutableStateOf<Set<AtlasRingDomain>?>(null) }
     var pendingKind by remember { mutableStateOf(initialKind) }
-    var studioTab by remember(api, accountNamespace) { mutableStateOf(WrappedStudioTab.CARDS) }
+    var studioTab by remember(api, accountNamespace) { mutableStateOf(if (initialStory != null) WrappedStudioTab.VIDEO else WrappedStudioTab.CARDS) }
     var travelFilm by remember(api, accountNamespace) { mutableStateOf(false) }
+    val selectionVisible = useSelection && studioTab == WrappedStudioTab.VIDEO && !travelFilm && year == null && !rangeMode
     var videoPreferences by remember(input) { mutableStateOf(WrappedVideoPreferences()) }
     var linkBusy by remember { mutableStateOf(false) }
     var sharedSnapshot by remember { mutableStateOf<CreatedRedactedSnapshotDto?>(null) }
@@ -240,8 +245,13 @@ internal fun WrappedStudioScreen(
     @Composable
     fun Periods() {
         WrappedFilterGroup(strings.text(UiTextWrapped.GROUP_PERIOD)) {
+            if (hasSelection && studioTab == WrappedStudioTab.VIDEO && !travelFilm) {
+                WrappedChip(strings.text("motion.story.hook.selection"), null, selectionVisible, "wrapped-period-selection") {
+                    year = null; rangeMode = false; useSelection = true; go(0)
+                }
+            }
             // A film always tells one year.
-            if (studioTab != WrappedStudioTab.VIDEO || !travelFilm) WrappedChip(strings.text(UiTextWrapped.LIFETIME), null, year == null && !rangeMode, "wrapped-period-lifetime") { year = null; rangeMode = false; go(0) }
+            if (studioTab != WrappedStudioTab.VIDEO || !travelFilm) WrappedChip(strings.text(UiTextWrapped.LIFETIME), null, year == null && !rangeMode && !selectionVisible, "wrapped-period-lifetime") { useSelection = false; year = null; rangeMode = false; go(0) }
             years.forEach { y -> WrappedChip(strings.text(UiTextWrapped.YEAR, y), null, year == y, "wrapped-period-$y") { year = y; rangeMode = false; go(0) } }
             if (!filmMode && (studioTab == WrappedStudioTab.CARDS || rangeMode)) {
                 WrappedChip(strings.text(UiTextWrapped.RANGE_CHIP), null, rangeMode, "wrapped-period-range") { year = null; rangeMode = true; go(0) }
@@ -408,6 +418,15 @@ internal fun WrappedStudioScreen(
                     exportEnvironment = exportEnvironment.takeUnless { demoRestricted },
                     hostExportController = hostExportController.takeUnless { demoRestricted },
                     saveExportFile = { name, mime, bytes, share -> !demoRestricted && saveFile(name, mime, bytes, share) },
+                    storyApi = api,
+                    storyContext = when {
+                        year != null -> null
+                        rangeMode && range != null && initialStory?.from != null ->
+                            periodStory(range.start.toString(), range.end.toString()).toContext()
+                        rangeMode || initialStory?.from != null -> null
+                        selectionVisible -> initialStory?.toContext()
+                        else -> null
+                    },
                 )
             } else if (slides.isEmpty()) {
             Text(strings.text(if (rangeMode) UiTextWrapped.EMPTY_RANGE else UiTextWrapped.EMPTY), modifier = Modifier.testTag("wrapped-empty"))
@@ -720,7 +739,7 @@ internal fun WrappedStudioScreen(
                 val width = if (maxWidth < 480.dp) 280.dp else 360.dp
                 if (maxWidth >= 760.dp) Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(28.dp)) {
                     StudioStage(340.dp) {
-                        Text(strings.text(UiTextWrapped.KEYS_HINT), Modifier.testTag("wrapped-cards-keyboard-tip"),
+                        Text(strings.text(UiTextWrapped.KEYS_HINT), Modifier.fillMaxWidth().testTag("wrapped-cards-keyboard-tip"), textAlign = TextAlign.Center,
                             style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         WrappedPreview(model, format, fonts, Modifier.fillMaxWidth().testTag("wrapped-preview"))
                         Pager(Modifier)
