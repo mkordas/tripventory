@@ -410,11 +410,23 @@
       });
     }
 
+    function invitationDefinitionLabel(definition) {
+      return Array.from(defEl?.options || [])
+        .find(option => option.value === (definition || "UN_193"))?.textContent?.trim()
+        || t("js.compare.invite_definition_unknown");
+    }
+
     function updateDisclosure() {
       if (!discEl) return;
-      const count = parseTokens(aEl?.value).length;
       const def = defEl?.value || "UN_193";
-      discEl.textContent = t("js.compare.invite_disclosure", count, def, 7);
+      const disclosure = t("js.compare.invite_disclosure", invitationDefinitionLabel(def), 7);
+      // A raw input count includes duplicates and unknown aliases. A local count is
+      // only a preview, not the server's canonical invitation count.
+      const recognized = indexData
+        ? new Set(parseTokens(aEl?.value).map(token => G.resolveAlias(token, indexData)).filter(Boolean)).size
+        : null;
+      discEl.textContent = recognized === null ? disclosure
+        : `${disclosure} ${t("js.compare.invite_recognized_count", recognized)}`;
     }
 
     function formatExpiry(raw) {
@@ -444,8 +456,9 @@
         head.className = "invite-card-head";
         const meta = document.createElement("strong");
         meta.className = "small";
-        const countLabel = Number.isInteger(inv.count) ? `${inv.count} · ` : "";
-        meta.textContent = `${countLabel}${inv.definition || "UN_193"}`;
+        const countLabel = Number.isInteger(inv.count) ? `${t("js.compare.invite_selected", inv.count)} · ` : "";
+        // Keep the original counting scope, but show the same localized label as the picker.
+        meta.textContent = `${countLabel}${invitationDefinitionLabel(inv.definition)}`;
         const exp = document.createElement("span");
         exp.className = "micro muted";
         exp.textContent = t("js.compare.invite_expires", formatExpiry(inv.expiresAt));
@@ -558,7 +571,15 @@
           }
         });
 
-        card.append(head, actions, qrWrap, manualWrap);
+        card.append(head);
+        if (isUncertain) {
+          const status = document.createElement("p");
+          status.className = "small muted invitation-status";
+          status.setAttribute("data-invite-status", "unconfirmed");
+          status.textContent = t("js.compare.invite_status_unconfirmed");
+          card.appendChild(status);
+        }
+        card.append(actions, qrWrap, manualWrap);
         inviteListEl.appendChild(card);
       });
     }
@@ -713,7 +734,7 @@
         recipientBannerActive = true;
         const localSt = G.loadState();
         if (localSt.selected.length && bEl && !bEl.value) bEl.value = localSt.selected.join(", ");
-        inviteBannerText.textContent = t("js.compare.invite_loaded", (data.countryKeys || []).length, data.definition);
+        inviteBannerText.textContent = t("js.compare.invite_loaded", (data.countryKeys || []).length, invitationDefinitionLabel(data.definition));
         inviteBanner.hidden = false;
         updateDisclosure();
         if (bEl && bEl.value.trim()) runCompare();
@@ -861,7 +882,7 @@
           manageToken: data.manageToken,
           expiresAt: data.expiresAt,
           definition: data.definition || def,
-          count: Number.isInteger(data.count) ? data.count : keys.length,
+          count: Number.isInteger(data.count) && data.count >= 0 ? data.count : null,
           createdAtMs: Date.now(),
         };
         const persisted = await putInviteRecord(saved);
@@ -953,7 +974,13 @@
       }
       await revalidateStoredInvites();
     });
-    G.loadCountriesIndex(false).then((d) => { indexData = d; handleIncomingHash(); });
+    G.loadCountriesIndex(false).then((d) => {
+      indexData = d;
+      // Input may have been entered while the index was loading. Refresh its
+      // preview before processing a legacy link or awaiting recipient details.
+      updateDisclosure();
+      handleIncomingHash();
+    });
   }
 
   // --- Where Next (A3 100% local ranking + R5 personal badge & immediate load) ---
@@ -987,10 +1014,15 @@
       const extra = eligible.filter((p) => p.slug !== fam?.slug && p.slug !== diff?.slug)[offset] || null;
 
       const pl = LOCALE === "pl";
+      // Describe the actual chosen destination, not the preferred pool: fallback
+      // can choose a known continent, and a later offset is not the top rank.
+      const diffContinents = diff?.continents || [];
+      const newContinent = visitedConts.size > 0 && diffContinents.length > 0
+        && diffContinents.every(c => !visitedConts.has(c));
       const slots = [
-        { slot: "familiar", place: fam, reason: visitedConts.size === 0 ? (pl ? "Najwyżej ocenione miejsce w katalogu na dobry początek." : "Highest-rated place in Tripventory's catalogue to begin.") : (pl ? "Nieodwiedzone miejsce na kontynencie, który już znasz." : "Unvisited highlight inside a continent you already know.") },
-        { slot: "different", place: diff, reason: visitedConts.size > 0 ? (pl ? "Na kontynencie spoza Twojego obecnego wyboru." : "Inside a continent outside your current selection.") : (pl ? "Odmienny charakter krajobrazu dla kontrastu." : "Distinct landscape category for contrast.") },
-        { slot: "extraordinary", place: extra, reason: pl ? "Najwyżej ocenione pozostałe nieodwiedzone miejsce w katalogu." : "Top remaining unvisited editorial score across the catalogue." },
+        { slot: "familiar", place: fam, reason: visitedConts.size === 0 ? (pl ? "Pomysł na początek z naszej listy polecanych miejsc." : "A starting point from our ranked selection.") : (pl ? "Ciekawe miejsce na kontynencie, który jest już na Twojej mapie." : "A highlight in a continent already on your map.") },
+        { slot: "different", place: diff, reason: newContinent ? (pl ? "Odkryj kontynent, którego nie ma jeszcze na Twojej mapie." : "Discover a continent not yet on your map.") : (pl ? "Inny pomysł na kolejną podróż." : "Another direction for your next trip.") },
+        { slot: "extraordinary", place: extra, reason: pl ? "Kolejny kierunek z naszej listy polecanych miejsc." : "Another destination from our ranked selection." },
       ];
       results.replaceChildren();
       slots.forEach((s) => {
@@ -1172,7 +1204,8 @@
       const cat = catSel.value;
       const q = foldToken(qInput.value || "");
       let vis = 0;
-      document.querySelectorAll("[data-explore-card]").forEach((el) => {
+      const cards = document.querySelectorAll("[data-explore-card]");
+      cards.forEach((el) => {
         const ok = (!cont || (el.getAttribute("data-cont") || "").split(",").includes(cont)) &&
           (!cat || el.getAttribute("data-cat") === cat) &&
           (!q || foldToken(el.getAttribute("data-name") || "").includes(q));
@@ -1185,7 +1218,7 @@
           (!q || foldToken(el.getAttribute("data-name") || "").includes(q));
         el.style.display = ok ? "" : "none";
       });
-      if (countEl) countEl.textContent = `${vis}`;
+      if (countEl) countEl.textContent = t("js.explore.featured_count", vis, cards.length);
     }
     contSel?.addEventListener("change", applyExplore);
     catSel?.addEventListener("change", applyExplore);

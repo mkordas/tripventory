@@ -40,19 +40,19 @@ class PublicAviationController(
             """<a class="atlas-card compact" href="$pfx/airports/${a.slug}"><div class="card-top"><span class="eyebrow tnum">${layout.escapeHtml(a.iata)}</span>$scorePill</div><h3>${layout.escapeHtml(a.name)}</h3></a>"""
         }
         val body = """
-        <section class="page-head">
+        <section class="page-head compact-start-head">
           ${layout.breadcrumbsHtml(loc, listOf("Tripventory" to (if (pfx.isEmpty()) "/" else "$pfx/"), i18n.get(loc, "nav.aviation") to null))}
           <h1>${layout.escapeHtml(i18n.get(loc, "aviation.airports.h1"))}</h1>
-          <p class="muted">${layout.escapeHtml(i18n.get(loc, "aviation.subtitle"))} <span class="small">${layout.escapeHtml(i18n.get(loc, "aviation.caveat"))}</span></p>
+          <p class="muted">${layout.escapeHtml(i18n.get(loc, "aviation.airports.subtitle"))} <span class="small">${layout.escapeHtml(i18n.get(loc, "aviation.caveat"))}</span></p>
           <div class="chip-grid">
             <a class="chip-link" href="$pfx/airlines">${layout.escapeHtml(i18n.get(loc, "aviation.airlines.h1"))} (${catalogue.airlines.size})</a>
             <a class="chip-link" href="$pfx/aircraft">${layout.escapeHtml(i18n.get(loc, "aviation.aircraft.h1"))} (${catalogue.aircraft.size})</a>
             <a class="chip-link" href="$pfx/flight-distance">${layout.escapeHtml(i18n.get(loc, "footer.tools"))}</a>
           </div>
         </section>
-        <section class="story-section"><div class="card-grid">$cards</div></section>
+        <section class="story-section compact-start-content"><div class="card-grid airport-directory-grid">$cards</div></section>
         """.trimIndent()
-        return okHtml(layout.render(PublicPageMeta(loc, "/airports", i18n.get(loc, "aviation.airports.title"), i18n.get(loc, "aviation.subtitle")), body))
+        return okHtml(layout.render(PublicPageMeta(loc, "/airports", i18n.get(loc, "aviation.airports.title"), i18n.get(loc, "aviation.airports.subtitle")), body))
     }
 
     @GetMapping("/airports/{slug}", produces = [MediaType.TEXT_HTML_VALUE])

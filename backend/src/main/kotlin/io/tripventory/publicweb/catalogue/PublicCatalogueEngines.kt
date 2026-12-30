@@ -141,27 +141,30 @@ object PublicCatalogueEngines {
         val familiar = familiarPool.getOrNull(offset)
         val different = differentPool.filter { it.slug != familiar?.slug }.getOrNull(offset)
         val extraordinary = eligible.filter { it.slug != familiar?.slug && it.slug != different?.slug }.getOrNull(offset)
+        val differentContinents = different?.countryKeys.orEmpty().mapNotNull { catalogue.countriesByKey[it]?.continentCode }
+        val newContinent = visitedContinents.isNotEmpty() && differentContinents.isNotEmpty() &&
+            differentContinents.all { it !in visitedContinents }
 
         return listOf(
             WhereNextSlot(
                 slot = "familiar",
                 place = familiar,
-                reasonEn = if (visitedContinents.isEmpty()) "Highest-rated place in Tripventory's catalogue to begin." else "Unvisited highlight inside a continent you already know.",
-                reasonPl = if (visitedContinents.isEmpty()) "Najwyżej ocenione miejsce w katalogu na dobry początek." else "Nieodwiedzone miejsce na kontynencie, który już znasz.",
+                reasonEn = if (visitedContinents.isEmpty()) "A starting point from our ranked selection." else "A highlight in a continent already on your map.",
+                reasonPl = if (visitedContinents.isEmpty()) "Pomysł na początek z naszej listy polecanych miejsc." else "Ciekawe miejsce na kontynencie, który jest już na Twojej mapie.",
                 exhausted = familiar == null,
             ),
             WhereNextSlot(
                 slot = "different",
                 place = different,
-                reasonEn = if (visitedContinents.isNotEmpty()) "Inside a continent outside your current selection." else "Distinct landscape category for contrast.",
-                reasonPl = if (visitedContinents.isNotEmpty()) "Na kontynencie spoza Twojego obecnego wyboru." else "Odmienny charakter krajobrazu dla kontrastu.",
+                reasonEn = if (newContinent) "Discover a continent not yet on your map." else "Another direction for your next trip.",
+                reasonPl = if (newContinent) "Odkryj kontynent, którego nie ma jeszcze na Twojej mapie." else "Inny pomysł na kolejną podróż.",
                 exhausted = different == null,
             ),
             WhereNextSlot(
                 slot = "extraordinary",
                 place = extraordinary,
-                reasonEn = "Top remaining unvisited editorial score across the catalogue.",
-                reasonPl = "Najwyżej ocenione pozostałe nieodwiedzone miejsce w katalogu.",
+                reasonEn = "Another destination from our ranked selection.",
+                reasonPl = "Kolejny kierunek z naszej listy polecanych miejsc.",
                 exhausted = extraordinary == null,
             ),
         )

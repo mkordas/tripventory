@@ -174,6 +174,24 @@ class PublicWebPlatformTest {
     }
 
     @Test
+    fun `where next explanations describe actual destinations after offset and fallback`() {
+        val demo = catalogue.whereNext(emptySet(), emptySet(), 1)
+        assertTrue(demo.all { it.place != null })
+        assertEquals("A starting point from our ranked selection.", demo.first().reasonEn)
+        assertEquals("Another destination from our ranked selection.", demo.last().reasonEn)
+        val selected = catalogue.countries.groupBy { it.continentCode }.values.map { it.first().mapKey }.toSet()
+        val fallback = catalogue.whereNext(selected, emptySet(), 1).single { it.slot == "different" }
+        assertNotNull(fallback.place)
+        assertEquals("Another direction for your next trip.", fallback.reasonEn)
+        assertEquals("Inny pomysł na kolejną podróż.", fallback.reasonPl)
+        val different = catalogue.whereNext(setOf("POL"), emptySet(), 0).single { it.slot == "different" }
+        assertNotNull(different.place)
+        assertTrue(different.place!!.countryKeys.mapNotNull { catalogue.countriesByKey[it]?.continentCode }.all { it != "EU" })
+        assertEquals("Discover a continent not yet on your map.", different.reasonEn)
+        assertEquals("Odkryj kontynent, którego nie ma jeszcze na Twojej mapie.", different.reasonPl)
+    }
+
+    @Test
     fun `R7 travel dna distinguishes equal-size geographically distinct fixtures`() {
         val euSet = setOf("POL", "DEU", "FRA", "ITA", "ESP", "PRT")
         val islandSet = setOf("ISL", "JPN", "PHL", "MDG", "FJI", "CUB")

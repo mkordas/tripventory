@@ -304,6 +304,14 @@ def run(args):
             assert a2b.locator('.invite-card[data-invite-index="0"] [data-invite-copy]').count() == 0, f"A2b {label}: Copy must be hidden!"
             assert a2b.locator('.invite-card[data-invite-index="0"] .qr-box svg').count() == 0, f"A2b {label}: QR must be hidden!"
             assert a2b.locator('.invite-card[data-invite-index="0"] [data-invite-revoke]').count() == 1, f"A2b {label}: Revoke must stay visible!"
+            card = a2b.locator('.invite-card[data-invite-index="0"]')
+            polish = "/pl/compare" in a2b.url
+            expected_status = ("Status niepotwierdzony." if polish else "Status not yet confirmed.")
+            expected_count = ("Wybrane kraje i terytoria: 2" if polish else "Countries and territories selected: 2")
+            expected_scope = ("Państwa członkowskie ONZ (193)" if polish else "UN Member States (193)")
+            assert expected_status in card.locator('[data-invite-status="unconfirmed"]').inner_text(), f"A2b {label}: uncertainty not explained"
+            assert expected_count in card.inner_text() and expected_scope in card.inner_text(), f"A2b {label}: unreadable count/scope"
+            assert "UN_193" not in card.inner_text(), f"A2b {label}: raw scope surfaced"
             a2b.unroute("**/api/v1/public/compare-invitations/status", handler)
 
         # Contradictory: token in BOTH activeTokens AND inactiveTokens
@@ -325,6 +333,14 @@ def run(args):
         assert_uncertain_kept("foreign", {"maxBatchSize": 50, "checkedTokens": [tok_c], "activeTokens": [tok_c, make_tok("FOREIGN", 9)], "inactiveTokens": []})
         assert_uncertain_kept("duplicate", {"maxBatchSize": 50, "checkedTokens": [tok_c, tok_c], "activeTokens": [tok_c], "inactiveTokens": []})
         assert_uncertain_kept("non_string", {"maxBatchSize": 50, "checkedTokens": [tok_c], "activeTokens": [123], "inactiveTokens": []})
+
+        # The same uncertain stored invitation must explain its status and scope in Polish too.
+        def polish_uncertain(route):
+            route.fulfill(status=503, content_type="application/json", body='{"error":"unavailable"}')
+        a2b.route("**/api/v1/public/compare-invitations/status", polish_uncertain)
+        a2b.goto(f"{base}/pl/compare", wait_until="networkidle")
+        a2b.unroute("**/api/v1/public/compare-invitations/status", polish_uncertain)
+        assert_uncertain_kept("polish_uncertain", {"maxBatchSize": 50, "checkedTokens": [], "activeTokens": [], "inactiveTokens": []})
 
         # Initial hydration flash guard: while /status is held, Copy/QR MUST stay hidden; once resolved active, Copy appears!
         a2b.add_init_script("""(() => {
@@ -352,8 +368,33 @@ def run(args):
             window.__r5InitDeferred = [];
         }""", tok_c)
         a2b.wait_for_selector('.invite-card[data-invite-index="0"] [data-invite-copy]', timeout=10000)
+        assert a2b.locator('[data-invite-status="unconfirmed"]').count() == 0, "Confirmed invitation still shown as uncertain"
         a2b_ctx.close()
         results["A2B_STRICT_STATUS_AND_NO_FLASH"] = "PASS (contradictory, omitted, foreign, duplicate, non-string all retained as uncertain with Copy/QR hidden and Revoke visible; initial hydration hides Copy until confirmed)"
+
+        # Input before async catalogue loading must be counted when it arrives,
+        # even while a legacy comparison banner is awaiting an explicit user choice.
+        delayed_ctx = browser.new_context(viewport={"width": 390, "height": 844})
+        delayed = delayed_ctx.new_page()
+        delayed.add_init_script("""(() => {
+            const originalFetch = window.fetch.bind(window);
+            window.fetch = (url, opts) => {
+                if (String(url).includes('/public/web/countries-index.json')) {
+                    return new Promise(resolve => {
+                        window.__releaseCountryIndex = () => resolve(originalFetch(url, opts));
+                    });
+                }
+                return originalFetch(url, opts);
+            };
+        })()""")
+        delayed.goto(f"{base}/compare#cmp=%7B%7D", wait_until="domcontentloaded")
+        delayed.wait_for_function("typeof window.__releaseCountryIndex === 'function'")
+        delayed.fill("#cmp-a", "POL, Poland, ITA, not-a-country")
+        assert "Recognized on this device:" not in delayed.locator("#cmp-invite-disclosure").inner_text()
+        delayed.evaluate("window.__releaseCountryIndex()")
+        delayed.wait_for_function("document.getElementById('cmp-invite-disclosure').textContent.includes('Recognized on this device: 2.')")
+        delayed_ctx.close()
+        results["INVITATION_PREVIEW_ASYNC_INDEX"] = "PASS (input before delayed index, duplicates/unknowns excluded when index arrives)"
 
         # ---- A2a: Server clientOperationId idempotency + conflict + sync frontend single-flight guard ----
         a2a_ctx = browser.new_context(viewport={"width": 1440, "height": 900})
@@ -410,6 +451,10 @@ def run(args):
                 body = json.loads(req.post_data or "{}")
                 posted_op_ids.append(body.get("clientOperationId"))
         a2a.on("request", track_create)
+        # Disclosure counts recognized unique locations, not arbitrary comma-separated tokens.
+        a2a.fill("#cmp-a", "POL, Poland, ITA, not-a-country")
+        a2a.wait_for_function("document.getElementById('cmp-invite-disclosure').textContent.includes('Recognized on this device: 2.')")
+        assert "UN_193" not in a2a.locator("#cmp-invite-disclosure").inner_text()
         a2a.fill("#cmp-a", "POL, ITA")
         a2a.evaluate("""() => {
             const btn = document.getElementById('cmp-create-invite');
@@ -651,8 +696,11 @@ def run(args):
             assert expected in exp_html, f"Explore missing expected M49 count: {expected}"
         assert "Europe <span class=\"muted tnum\">(260)</span>" not in exp_html, "Stale Europe (260) bug returned!"
         total_cards = exp_pg.locator("[data-explore-card]").count()
+        assert exp_pg.locator("#exp-count").inner_text() == f"Featured places shown: {total_cards}/{total_cards}"
+        assert "WebGL" not in exp_pg.locator(".page-head").inner_text()
         exp_pg.select_option("#exp-cont", "AS")
         asia_vis = exp_pg.locator("[data-explore-card]:not([hidden])").count()
+        assert exp_pg.locator("#exp-count").inner_text() == f"Featured places shown: {asia_vis}/{total_cards}"
         asia_dots = exp_pg.evaluate("() => [...document.querySelectorAll('.explore-dot')].filter(el => el.style.display !== 'none').length")
         exp_pg.select_option("#exp-cont", "EU")
         eu_vis = exp_pg.locator("[data-explore-card]:not([hidden])").count()
@@ -660,6 +708,10 @@ def run(args):
         assert 0 < asia_vis < total_cards and asia_dots > 0, f"Explore AS filter broken: cards={asia_vis}/{total_cards}, dots={asia_dots}"
         assert 0 < eu_vis < total_cards and eu_dots > 0, f"Explore EU filter broken: cards={eu_vis}/{total_cards}, dots={eu_dots}"
         exp_pg.select_option("#exp-cont", "")
+        exp_pg.goto(f"{base}/pl/explore", wait_until="networkidle")
+        assert "WebGL" not in exp_pg.locator(".page-head").inner_text()
+        exp_pg.select_option("#exp-cont", "AS")
+        assert exp_pg.locator("#exp-count").inner_text() == f"Widoczne polecane miejsca: {asia_vis}/{total_cards}"
         exp_ctx.close()
         results["EXPLORE_M49_CONTINENTS"] = f"PASS (AF=64 AN=1 AS=54 EU=62 NA=44 OC=29 SA=16; filter AS={asia_vis} cards/{asia_dots} dots, EU={eu_vis} cards/{eu_dots} dots)"
 
@@ -772,6 +824,37 @@ def run(args):
         captured_files.append({"file": "review-export-studio-card.png", "route": "/travel-card PNG export (minimal 1080x1350)", "viewport": card_dims or "1080x1350", "locale": "en", "theme": "minimal", "sanitized": True})
         fp_ctx.close()
         results["FINGERPRINT_133_AND_12_THEMES"] = f"PASS (133/193 SVG+PNG {fp_png_info}, 12 themes contact sheet, studio PNG {card_dims})"
+
+        # ---- Mobile first actions and directory density (both supported languages) ----
+        compact_ctx = browser.new_context(viewport={"width": 390, "height": 844})
+        compact_pg = compact_ctx.new_page()
+        disable_webgl2(compact_pg)
+        for prefix, airport_title in [("", "Explore airports"), ("/pl", "Odkrywaj lotniska")]:
+            for path, target, max_y in [
+                ("/airports", ".airport-directory-grid .atlas-card:first-child", 400),
+                ("/where-next", "#wn-refresh", 300),
+                ("/travel-personality", "#dna-results .atlas-card", 275),
+            ]:
+                compact_pg.goto(f"{base}{prefix}{path}", wait_until="networkidle")
+                box = compact_pg.locator(target).bounding_box()
+                assert box and 0 <= box["y"] <= max_y, f"{prefix}{path}: first useful content too far down: {box}"
+                if path == "/airports":
+                    assert compact_pg.locator("h1").inner_text() == airport_title
+                if path == "/travel-personality":
+                    assert "percentyl" not in compact_pg.locator(".page-head").inner_text().lower()
+                    assert "percentile" not in compact_pg.locator(".page-head").inner_text().lower()
+                    cta = compact_pg.locator("#dna-results .btn-primary").bounding_box()
+                    assert cta and cta["height"] >= 44, f"{prefix}{path}: CTA tap target too small"
+                if path == "/where-next":
+                    assert box["height"] >= 44, f"{prefix}{path}: CTA tap target too small"
+                    first = compact_pg.locator("#wn-results .atlas-card h3").first.inner_text()
+                    compact_pg.locator("#wn-refresh").click()
+                    compact_pg.wait_for_function("(old) => document.querySelector('#wn-results .atlas-card h3').textContent.trim() !== old", arg=first)
+                    reason = compact_pg.locator("#wn-results .atlas-card p").first.inner_text()
+                    assert reason == ("Pomysł na początek z naszej listy polecanych miejsc." if prefix else "A starting point from our ranked selection.")
+                check_overflow(compact_pg, f"compact {prefix}{path}")
+        compact_ctx.close()
+        results["COMPACT_TRAVELLER_COPY_AND_ACTIONS"] = "PASS (EN/PL headings and first useful actions above the fold; 44px primary targets)"
 
         # ---- Sanitized responsive captures across ALL public pages (390x844 mobile & 1440x900 desktop, EN/PL, dark/light) ----
         for fname, path, w, h, locale, theme in [

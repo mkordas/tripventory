@@ -328,17 +328,17 @@ class PublicToolsController(
             """<div class="atlas-card"><span class="eyebrow">${layout.escapeHtml(title)}</span><h3><a href="${loc.pathPrefix}/places/${p.slug}">${layout.escapeHtml(p.name(loc))}</a></h3><p class="small muted">${layout.escapeHtml(if (loc == PublicLocale.PL) s.reasonPl else s.reasonEn)}</p><button type="button" class="btn-mini" data-wn-exclude="${p.slug}">${msg(loc, "js.wn.exclude")}</button></div>"""
         }
         val body = """
-        <section class="page-head">
+        <section class="page-head compact-start-head">
           <div class="cta-row"><span id="wn-mode-badge" class="badge-preview">${msg(loc, "js.wn.preview_badge")}</span></div>
           <h1>${msg(loc, "where_next.h1")}</h1>
           <p class="muted">${msg(loc, "where_next.subtitle")}</p>
         </section>
-        <section class="story-section" id="where-next-app">
-          <div class="card-grid" id="wn-results">$cards</div>
-          <div class="cta-row" style="margin-top:16px">
+        <section class="story-section compact-start-content" id="where-next-app">
+          <div class="cta-row recommendation-actions">
             <button type="button" id="wn-refresh" class="btn-primary">${msg(loc, "js.wn.refresh")}</button>
             <button type="button" id="wn-reset" class="btn-ghost">${msg(loc, "js.wn.reset")}</button>
           </div>
+          <div class="card-grid" id="wn-results">$cards</div>
         </section>
         """.trimIndent()
         return okHtml(layout.render(PublicPageMeta(loc, "/where-next", i18n.get(loc, "where_next.title"), i18n.get(loc, "where_next.subtitle"), includeToolsScript = true), body))
@@ -353,11 +353,11 @@ class PublicToolsController(
 
     private fun renderDna(loc: PublicLocale): ResponseEntity<String> {
         val body = """
-        <section class="page-head">
+        <section class="page-head compact-start-head">
           <h1>${msg(loc, "dna.h1")}</h1>
           <p class="muted">${msg(loc, "dna.subtitle")}</p>
         </section>
-        <section class="story-section" id="dna-app">
+        <section class="story-section compact-start-content" id="dna-app">
           <div id="dna-results" class="card-grid">
             <div class="atlas-card"><h3>${msg(loc, "js.dna.empty")}</h3><a class="btn-primary" href="${loc.pathPrefix}/visited-countries">${msg(loc, "visited.h1")}</a></div>
           </div>

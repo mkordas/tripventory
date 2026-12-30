@@ -57,7 +57,8 @@ class PublicGeoController(
         val categories = catalogue.places.map { it.category }.distinct().sorted()
         val catOptions = categories.joinToString("") { """<option value="${layout.escapeHtml(it)}">${layout.escapeHtml(it)}</option>""" }
         val contOptions = catalogue.continents.joinToString("") { """<option value="${it.code}">${layout.escapeHtml(it.name(loc))}</option>""" }
-        val featured = catalogue.places.take(24).joinToString("") { p ->
+        val featuredPlaces = catalogue.places.take(24)
+        val featured = featuredPlaces.joinToString("") { p ->
             val conts = p.countryKeys.mapNotNull { catalogue.countriesByKey[it]?.continentCode }.distinct().joinToString(",")
             placeCard(p, loc, dataAttrs = """ data-explore-card data-cont="$conts" data-cat="${layout.escapeHtml(p.category)}" data-name="${layout.escapeHtml(p.name(loc).lowercase())}" """)
         }
@@ -75,7 +76,7 @@ class PublicGeoController(
           <select id="exp-cont" aria-label="${layout.escapeHtml(i18n.get(loc, "js.explore.continent_aria"))}"><option value="">${layout.escapeHtml(i18n.get(loc, "js.explore.all_continents"))}</option>$contOptions</select>
           <select id="exp-cat" aria-label="${layout.escapeHtml(i18n.get(loc, "js.explore.category_aria"))}"><option value="">${layout.escapeHtml(i18n.get(loc, "js.explore.all_categories"))}</option>$catOptions</select>
           <input id="exp-q" type="search" placeholder="${layout.escapeHtml(i18n.get(loc, "nav.search.placeholder"))}" aria-label="${layout.escapeHtml(i18n.get(loc, "js.explore.filter_aria"))}">
-          <span id="exp-count" class="small muted tnum"></span>
+          <span id="exp-count" class="small muted tnum" aria-live="polite" aria-atomic="true">${layout.escapeHtml(i18n.get(loc, "js.explore.featured_count", featuredPlaces.size, featuredPlaces.size))}</span>
         </section>
         <section class="map-panel card-surface">
           <svg class="world-svg" viewBox="0 0 1000 500" role="img" aria-label="${layout.escapeHtml(i18n.get(loc, "js.explore.map_aria"))}">$land$dots</svg>
