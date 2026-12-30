@@ -1,8 +1,12 @@
 package io.tripventory.e2e
 
+import com.google.gson.JsonParser
+import com.microsoft.playwright.Route
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
+import java.time.LocalDate
+import java.time.ZoneOffset
 
 /** End-to-end Web verification for the interactive Country Profile (`#/country/<key>`). */
 class CountryProfileWebE2ETest : WebE2ESupport() {
@@ -10,6 +14,7 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
     @Tag("smoke")
     @Tag("mobile")
     fun `country profile opens directly on phone, switches tabs, toggles checklist and opens landing view`() = withFailureArtifact {
+        stubFreshFxFixture()
         page.navigate("$webBaseUrl/#/country/ISL")
         val screen = page.locator("#country-profile-screen")
         assertThat(screen).isVisible()
@@ -279,10 +284,33 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     fun `country profile renders wide editorial split layout on desktop`() = withFailureArtifact {
+        stubFreshFxFixture()
         page.navigate("$webBaseUrl/#/country/ISL")
         assertThat(page.locator("#country-profile-screen")).isVisible()
         assertThat(page.locator("#cp-score-value")).isVisible()
         assertThat(page.locator("#cp-fx-card")).containsText("NBP")
         captureEvidence("country-profile-isl-wide")
+    }
+
+    // Refresh only the offline NBP fixture quote date so staleness suppression stays honest in production
+    // while this test deterministically covers the active FX shortcut and calculator.
+    private fun stubFreshFxFixture() {
+        val today = LocalDate.now(ZoneOffset.UTC).toString()
+        page.route("**/api/v1/countries/fx/rates*") { route ->
+            if (route.request().method() != "GET") {
+                route.resume()
+                return@route
+            }
+            val response = route.fetch()
+            if (!response.ok()) {
+                route.fulfill(Route.FulfillOptions().setResponse(response))
+                return@route
+            }
+            val json = JsonParser.parseString(response.text()).asJsonObject
+            json.getAsJsonArray("rows")?.forEach { row ->
+                row.asJsonObject.addProperty("date", today)
+            }
+            route.fulfill(Route.FulfillOptions().setResponse(response).setBody(json.toString()))
+        }
     }
 }

@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
@@ -29,18 +28,30 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.rotate
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.resources.Res
 import io.tripventory.compose.resources.google_g
@@ -73,23 +84,8 @@ internal fun WelcomeScreen(
         val gutter = (maxWidth * .065f).coerceIn(20.dp, 96.dp)
         val globeSize = if (wide) minOf(maxWidth * .49f, maxHeight * .82f, 780.dp)
             else minOf(maxWidth, maxHeight * .48f, 480.dp, (maxHeight - actionSpace).coerceAtLeast(120.dp))
-        Canvas(Modifier.matchParentSize()) {
-            val sky = Brush.radialGradient(
-                listOf(colors.primaryContainer.copy(alpha = .64f), Color.Transparent),
-                Offset(size.width * (if (wide) .73f else .5f), size.height * (if (wide) .5f else .32f)),
-                globeSize.toPx() * .88f,
-            )
-            drawRect(sky)
-            val random = Random(23)
-            repeat((size.width.toDp().value * size.height.toDp().value / 2200).toInt()) {
-                drawCircle(
-                    colors.secondary,
-                    radius = (.35f + random.nextFloat() * .7f).dp.toPx(),
-                    center = Offset(random.nextFloat() * size.width, random.nextFloat() * size.height),
-                    alpha = random.nextFloat() * .48f,
-                )
-            }
-        }
+        val motion = rememberWelcomeMotion(visible = wide || !largeText)
+        WelcomeSky(Modifier.matchParentSize(), motion, wide, globeSize)
         Column(
             Modifier.align(Alignment.TopCenter).widthIn(max = 1600.dp).fillMaxSize()
                 .verticalScroll(rememberScrollState()).heightIn(min = maxHeight)
@@ -164,11 +160,11 @@ internal fun WelcomeScreen(
                 Row(Modifier.fillMaxWidth().padding(start = gutter, end = gutter / 2),
                     verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                     Box(Modifier.weight(1f)) { introduction() }
-                    WelcomeEarth(Modifier.size(globeSize))
+                    WelcomeEarth(Modifier.size(globeSize), motion)
                 }
             } else {
                 if (!largeText) {
-                    WelcomeEarth(Modifier.size(globeSize))
+                    WelcomeEarth(Modifier.size(globeSize), motion)
                     Spacer(Modifier.height(16.dp))
                 }
 
@@ -180,27 +176,100 @@ internal fun WelcomeScreen(
     }
 }
 
+private class WelcomeStar(val center: Offset, val radius: Float, val alpha: Float)
+
+/** The still sky keeps its own layer, so moving frames replay it without rebuilding it. */
+@Composable
+private fun WelcomeSky(modifier: Modifier, motion: WelcomeMotion, wide: Boolean, globeSize: Dp) {
+    val colors = MaterialTheme.colorScheme
+    var area by remember { mutableStateOf(IntSize.Zero) }
+    val density = LocalDensity.current
+    val stars = remember(area, density) {
+        with(density) {
+            val random = Random(23)
+            List((area.width.toDp().value * area.height.toDp().value / 2200).toInt()) {
+                val radius = (.35f + random.nextFloat() * .7f).dp.toPx()
+                WelcomeStar(Offset(random.nextFloat() * area.width, random.nextFloat() * area.height), radius, random.nextFloat() * .48f)
+            }
+        }
+    }
+    Box(modifier.onSizeChanged { area = it }) {
+        Canvas(Modifier.matchParentSize().graphicsLayer()) {
+            drawRect(Brush.radialGradient(
+                listOf(colors.primaryContainer.copy(alpha = .64f), Color.Transparent),
+                Offset(size.width * (if (wide) .73f else .5f), size.height * (if (wide) .5f else .32f)),
+                globeSize.toPx() * .88f,
+            ))
+            stars.forEach { drawCircle(colors.secondary, it.radius, it.center, it.alpha) }
+        }
+        // A fixed handful of stars twinkles, whatever the screen size.
+        Canvas(Modifier.matchParentSize().graphicsLayer()) {
+            if (motion.finished || stars.isEmpty()) return@Canvas
+            repeat(TWINKLING_STARS) { index ->
+                val star = stars[index * stars.size / TWINKLING_STARS]
+                drawCircle(Color.White, star.radius * 1.5f, star.center,
+                    alpha = .85f * motion.presence * WelcomeRoute.twinkle(motion.seconds, index))
+            }
+        }
+    }
+}
+
+private const val TWINKLING_STARS = 18
+
 // A fixed projection of our Blue Marble and city lights textures keeps sign-in independent
 // of the interactive renderer, map data, and the user's private history.
 @Composable
-private fun WelcomeEarth(modifier: Modifier) {
+private fun WelcomeEarth(modifier: Modifier, motion: WelcomeMotion) {
     val gold = MaterialTheme.colorScheme.tertiary
-    BoxWithConstraints(modifier) {
-        Image(painterResource(Res.drawable.welcome_earth), null, Modifier.fillMaxSize())
-        Canvas(Modifier.matchParentSize()) {
+    val plane = painterResource(Res.drawable.welcome_plane)
+    Box(modifier) {
+        Image(painterResource(Res.drawable.welcome_earth), null, Modifier.fillMaxSize().graphicsLayer())
+        Spacer(Modifier.matchParentSize().graphicsLayer().drawWithCache {
             val s = size.width
             val route = Path().apply {
-                moveTo(.06f * s, .57f * s)
-                cubicTo(.19f * s, .22f * s, .37f * s, .24f * s, .475f * s, .41f * s)
+                moveTo(WelcomeRoute.start.x * s, WelcomeRoute.start.y * s)
+                cubicTo(WelcomeRoute.control1.x * s, WelcomeRoute.control1.y * s, WelcomeRoute.control2.x * s,
+                    WelcomeRoute.control2.y * s, WelcomeRoute.end.x * s, WelcomeRoute.end.y * s)
             }
-            drawPath(route, Brush.horizontalGradient(listOf(Color.Transparent, gold, gold), endX = s * .47f),
-                style = Stroke(s * .0026f))
-            val destination = Offset(.475f * s, .41f * s)
-            drawCircle(gold.copy(alpha = .22f), s * .025f, destination)
-            drawCircle(gold, s * .014f, destination, style = Stroke(s * .002f))
-            drawCircle(Color.White, s * .007f, destination)
-        }
-        Icon(painterResource(Res.drawable.welcome_plane), null,
-            Modifier.offset(maxWidth * .18f, maxHeight * .295f).size(maxWidth * .065f).rotate(4f), tint = Color.White)
+            val line = Brush.horizontalGradient(listOf(Color.Transparent, gold, gold), endX = s * .47f)
+            val stroke = Stroke(s * .0026f)
+            val thin = Stroke(s * .002f)
+            val destination = WelcomeRoute.end * s
+            val planeSize = Size(s * .065f, s * .065f)
+            fun DrawScope.plane(at: WelcomePlane, alpha: Float) {
+                if (alpha <= 0f) return
+                val center = WelcomeRoute.point(at.progress) * s
+                withTransform({
+                    translate(center.x - planeSize.width / 2, center.y - planeSize.height / 2)
+                    rotate(WelcomeRoute.rotation(at.progress), Offset(planeSize.width / 2, planeSize.height / 2))
+                }) { with(plane) { draw(planeSize, alpha) } }
+            }
+            onDrawBehind {
+                val seconds = motion.seconds
+                val presence = motion.presence
+                val drawn = WelcomeRoute.drawn(seconds)
+                // The route only runs left to right, so a clip reveals it without measuring the path.
+                if (drawn >= 1f) drawPath(route, line, style = stroke)
+                else {
+                    clipRect(right = WelcomeRoute.point(drawn).x * s) { drawPath(route, line, style = stroke) }
+                    if (presence < 1f) drawPath(route, line, alpha = 1f - presence, style = stroke)
+                }
+                drawCircle(gold.copy(alpha = .22f), s * .025f, destination)
+                drawCircle(gold, s * .014f, destination, style = thin)
+                drawCircle(Color.White, s * .007f, destination)
+                if (motion.finished) {
+                    plane(WelcomeRoute.plane(WelcomeMotion.END), 1f)
+                    return@onDrawBehind
+                }
+                repeat(3) { index ->
+                    WelcomeRoute.ring(seconds, index)?.let { age ->
+                        drawCircle(gold, s * (.014f + .07f * age), destination, alpha = .7f * (1f - age) * presence, style = stroke)
+                    }
+                }
+                val flying = WelcomeRoute.plane(seconds)
+                plane(flying, flying.alpha * presence)
+                plane(WelcomeRoute.plane(WelcomeMotion.END), 1f - presence)
+            }
+        })
     }
 }

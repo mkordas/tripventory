@@ -38,13 +38,36 @@ data class PublicFactRecord(
     val rightsApproved: Boolean = false,
     val rightsNotes: String = "",
     val assetSha256: String = "",
+    val route: PublicRouteEvidence? = null,
 ) {
     /** Canonical key behind the opaque fact id: stable, never a localized label. */
     val canonicalKey: String get() = "$subject|$attribute"
 }
 
 /** Why a row was left out of a story; unknown or unverifiable claims are excluded, never guessed. */
-enum class PublicFactExclusion { UNKNOWN_SUBJECT, LICENSE_NOT_ALLOWED, MISSING_CREDIT, UNSAFE_SOURCE, STALE, NEEDS_EDITORIAL_APPROVAL, UNVERIFIED, MISSING_RIGHTS_EVIDENCE, CANONICAL_MISMATCH, LIMIT_EXCEEDED, UNKNOWN_VALUE, INVALID }
+enum class PublicFactExclusion {
+    UNKNOWN_SUBJECT,
+    LICENSE_NOT_ALLOWED,
+    MISSING_CREDIT,
+    UNSAFE_SOURCE,
+    STALE,
+    NEEDS_EDITORIAL_APPROVAL,
+    UNVERIFIED,
+    MISSING_RIGHTS_EVIDENCE,
+    CANONICAL_MISMATCH,
+    LIMIT_EXCEEDED,
+    UNKNOWN_VALUE,
+    INVALID,
+    STALE_AIRLINE_LISTING,
+    EXPIRED_SCHEDULE,
+    SEASONAL_CLOSURE,
+    MISSING_TIMETABLE,
+    UNSUPPORTED_SCHEDULE,
+    UNSUPPORTED_DISTANCE_METHOD,
+    AMBIGUOUS_AIRPORT,
+    UNREVIEWED_GLOBAL_SCOPE,
+    UNSUPPORTED_SCOPE,
+}
 
 data class ExcludedFact(val subject: String, val attribute: String, val reason: PublicFactExclusion)
 
@@ -54,8 +77,10 @@ data class PublicFactAttribution(val factId: String, val sourceName: String, val
 internal fun PublicFactRecord.hasValidValueShape(): Boolean = when (valueType) {
     PublicFactValueType.COUNT -> n != null && n >= 0 && unit == null && (of == null || of >= n) &&
         kind in setOf(MotionFactKind.COUNT, MotionFactKind.SET_PROGRESS, MotionFactKind.MEMBERSHIP, MotionFactKind.RECORD)
-    PublicFactValueType.MEASURE -> n != null && of == null && unit != null &&
-        (n >= 0 || (unit == "m" && kind == MotionFactKind.RECORD))
+    PublicFactValueType.MEASURE -> when (kind) {
+        MotionFactKind.DISTANCE -> n != null && n > 0 && of == null && unit in setOf("m", "km", "mi")
+        else -> n != null && of == null && unit != null && (n >= 0 || (unit == "m" && kind == MotionFactKind.RECORD))
+    }
     PublicFactValueType.PRESENT -> n == null && of == null && unit == null && kind in setOf(MotionFactKind.ENTITY, MotionFactKind.MEMBERSHIP)
     PublicFactValueType.UNKNOWN -> n == null && of == null && unit == null
 }

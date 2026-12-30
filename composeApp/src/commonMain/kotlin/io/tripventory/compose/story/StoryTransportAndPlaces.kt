@@ -41,7 +41,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.tripventory.compose.LocalUiStrings
-import io.tripventory.compose.TripFlagRow
 import io.tripventory.compose.TravelModeBadge
 import io.tripventory.compose.TripFlagRow
 import io.tripventory.compose.TripventoryIcons
@@ -77,10 +76,6 @@ internal fun storyArtCategoryFor(entityType: String?, mappedFromCityId: String?,
  * (e.g., Bicycle outbound vs Coach/Bus return vs Unknown).
  */
 @OptIn(ExperimentalLayoutApi::class)
-private fun legModeLabel(strings: io.tripventory.compose.UiStrings, leg: StoryLegDraftDto): String =
-    if (leg.travelMode == "HELICOPTER") strings.text(io.tripventory.compose.UiText.LEG_HELICOPTER)
-    else localizedTravelMode(strings, TravelMode.fromStoryApi(leg.travelMode))
-
 @Composable
 internal fun MultimodalTransportStages(
     legs: List<StoryLegDraftDto>,
@@ -155,15 +150,14 @@ internal fun MultimodalTransportStages(
                                 color = if (mode == TravelMode.UNKNOWN) TripventorySemanticColors.warning else Color(badgeBg.red, badgeBg.green, badgeBg.blue, 0.92f)
                             )
                             Text(
-                                text = legModeLabel(strings, leg),
+                                text = localizedTravelMode(strings, mode),
                                 style = MaterialTheme.typography.bodyMedium,
                                 fontWeight = FontWeight.SemiBold,
                                 color = scheme.onSurface
                             )
-                            leg.dates?.let { dates ->
-                                val range = if (dates.endsOn == null || dates.endsOn == dates.startsOn) dates.startsOn
-                                    else "${dates.startsOn} – ${dates.endsOn}"
-                                Text(if (dates.approximate) "≈ $range" else range, style = MaterialTheme.typography.labelMedium)
+                            leg.time?.let { time ->
+                                val period = formatStoryPeriod(time, strings)
+                                if (period.isNotBlank()) Text(period, style = MaterialTheme.typography.labelMedium)
                             }
                             if (endpoints != null) {
                                 Text(
@@ -237,7 +231,7 @@ internal fun PartialOrderDiagram(
                             ) {
                                 TravelModeBadge(m, size = 24)
                                 Column {
-                                    Text(legModeLabel(strings, outbound), style = MaterialTheme.typography.labelMedium)
+                                    Text(localizedTravelMode(strings, m), style = MaterialTheme.typography.labelMedium)
                                     if (outOrigin != null) {
                                         Text(
                                             text = strings.text(UiTextStory.HERO_FROM, outOrigin),
@@ -309,7 +303,7 @@ internal fun PartialOrderDiagram(
                                 TravelModeBadge(m, size = 24)
                                 Column {
                                     Text(
-                                        text = legModeLabel(strings, ret) + if (ret.originEditableGuess) " (?)" else "",
+                                        text = localizedTravelMode(strings, m) + if (ret.originEditableGuess) " (?)" else "",
                                         style = MaterialTheme.typography.labelMedium
                                     )
                                     if (retDest != null) {
