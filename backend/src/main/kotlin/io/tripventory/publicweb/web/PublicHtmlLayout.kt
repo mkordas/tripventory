@@ -24,6 +24,7 @@ data class PublicPageMeta(
     val canonicalOverrideQuery: String? = null,
     val includeMapScript: Boolean = false,
     val includeToolsScript: Boolean = false,
+    val includeQrScript: Boolean = false,
     val referrerPolicy: String = "strict-origin-when-cross-origin",
 )
 
@@ -95,6 +96,7 @@ class PublicHtmlLayout(
 
         val extraScripts = buildString {
             append("""<script src="/public-assets/public-core.js" defer></script>""")
+            if (meta.includeQrScript) append("""<script src="/public-assets/public-qr.js" defer></script>""")
             if (meta.includeMapScript) append("""<script src="/public-assets/public-map.js" defer></script>""")
             if (meta.includeToolsScript) append("""<script src="/public-assets/public-tools.js" defer></script>""")
         }
@@ -142,7 +144,7 @@ class PublicHtmlLayout(
         </svg>
         <span>Tripventory</span>
       </a>
-      <nav class="primary-nav" aria-label="Primary">
+      <nav class="primary-nav" aria-label="${escapeHtml(i18n.get(loc, "nav.primary_aria"))}">
         <a href="$pfx/explore">${escapeHtml(i18n.get(loc, "nav.explore"))}</a>
         <a href="$pfx/countries">${escapeHtml(i18n.get(loc, "nav.countries"))}</a>
         <a href="$pfx/collections">${escapeHtml(i18n.get(loc, "nav.collections"))}</a>
@@ -157,7 +159,7 @@ class PublicHtmlLayout(
         <div id="global-search-suggest" class="search-suggest" role="listbox" hidden></div>
       </form>
       <div class="header-actions">
-        <button type="button" id="theme-toggle" class="btn-icon" aria-label="Toggle theme" title="Theme">◐</button>
+        <button type="button" id="theme-toggle" class="btn-icon" aria-label="${escapeHtml(i18n.get(loc, "nav.theme_toggle"))}" title="${escapeHtml(i18n.get(loc, "nav.theme_title"))}">◐</button>
         <a class="btn-ghost" href="/app/" data-auth-link>${escapeHtml(i18n.get(loc, "nav.signin"))}</a>
         <a class="btn-primary" href="$pfx/visited-countries">${escapeHtml(i18n.get(loc, "nav.cta"))}</a>
       </div>
@@ -202,7 +204,7 @@ class PublicHtmlLayout(
         <a href="$pfx/visited-countries">${escapeHtml(i18n.get(loc, "visited.h1"))}</a>
         <a href="$pfx/fingerprint">${escapeHtml(i18n.get(loc, "fingerprint.h1"))}</a>
         <a href="$pfx/compare">${escapeHtml(i18n.get(loc, "compare.h1"))}</a>
-        <a href="$pfx/flight-distance">${escapeHtml(i18n.get(loc, "footer.tools"))}</a>
+        <a href="$pfx/flight-distance">${escapeHtml(i18n.get(loc, "js.fd.title"))}</a>
       </div>
       <div>
         <h4>Tripventory</h4>
@@ -232,6 +234,6 @@ class PublicHtmlLayout(
             val esc = escapeHtml(label)
             if (href != null && idx < items.lastIndex) """<a href="$href">$esc</a>""" else """<span aria-current="page">$esc</span>"""
         }
-        return """<nav class="breadcrumbs" aria-label="Breadcrumb">${parts.joinToString(" <span aria-hidden=\"true\">/</span> ")}</nav>"""
+        return """<nav class="breadcrumbs" aria-label="${escapeHtml(i18n.get(locale, "nav.breadcrumb_aria"))}">${parts.joinToString(" <span aria-hidden=\"true\">/</span> ")}</nav>"""
     }
 }

@@ -53,7 +53,7 @@ class PublicCatalogueFacade(
     init {
         isoReviewedAt = json.parseToJsonElement(readResource("/catalogue/iso-territories.json")).jsonObject["reviewedAt"]?.jsonPrimitive?.contentOrNull
         setsReviewedAt = json.parseToJsonElement(readResource("/catalogue/sets/manifest.json")).jsonObject["reviewedAt"]?.jsonPrimitive?.contentOrNull
-        snapshotVersion = listOfNotNull(isoReviewedAt, setsReviewedAt).maxOrNull() ?: "2026-12-09"
+        snapshotVersion = listOfNotNull(isoReviewedAt, setsReviewedAt).maxOrNull() ?: "undated"
 
         continents = listOf(
             PublicContinent("EU", "europe", "Europe", "Europa"),
@@ -268,7 +268,7 @@ class PublicCatalogueFacade(
             .associate { it["iso3"].orEmpty() to it["capital"].orEmpty() }
 
         val isoRoot = json.parseToJsonElement(readResource("/catalogue/iso-territories.json")).jsonObject
-        val reviewed = isoRoot["reviewedAt"]?.jsonPrimitive?.contentOrNull ?: snapshotVersion
+        val reviewed = isoRoot["reviewedAt"]?.jsonPrimitive?.contentOrNull?.takeIf { it.isNotBlank() }
         val usedSlugs = HashSet<String>()
         fun uniqueSlug(base: String, key: String): String {
             val s = PublicSlugger.slugify(base)
@@ -628,7 +628,7 @@ class PublicCatalogueFacade(
                     score = null,
                     facts = listOf("CLOSED_ON" to row["closed_on"].orEmpty()).filter { it.second.isNotBlank() },
                     sourceUrl = row["source"]?.takeIf { it.isNotBlank() },
-                    lastReviewed = row["closed_on"]?.takeIf { it.isNotBlank() },
+                    lastReviewed = null,
                 )
             }
         }

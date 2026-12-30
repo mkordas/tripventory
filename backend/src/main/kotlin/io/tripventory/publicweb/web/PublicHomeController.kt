@@ -108,7 +108,7 @@ class PublicHomeController(
             </div>
           </div>
           <div class="hero-map-frame">
-            <svg id="hero-world-map" class="world-svg" viewBox="0 0 1000 500" role="group" aria-label="Interactive world map" data-denominator="$unCount">
+            <svg id="hero-world-map" class="world-svg" viewBox="0 0 1000 500" role="group" aria-label="${layout.escapeHtml(i18n.get(loc, "js.hero.map_aria"))}" data-denominator="$unCount">
               <rect width="1000" height="500" fill="transparent"/>
               <g id="hero-map-land">$mapPaths</g>
               $arcSvg

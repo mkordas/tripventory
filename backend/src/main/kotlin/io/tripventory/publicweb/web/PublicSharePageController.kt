@@ -36,14 +36,23 @@ class PublicSharePageController(
     @GetMapping("/pl/s/{token}", produces = [MediaType.TEXT_HTML_VALUE])
     fun snapshotPl(@PathVariable token: String): ResponseEntity<String> = resolveSnapshot(PublicLocale.PL, token)
 
-    @GetMapping("/s/flight/{token}", "/pl/s/flight/{token}", produces = [MediaType.TEXT_HTML_VALUE])
-    fun flightShare(@PathVariable token: String): ResponseEntity<String> = unavailable(PublicLocale.EN, "/s/flight")
+    @GetMapping("/s/flight/{token}", produces = [MediaType.TEXT_HTML_VALUE])
+    fun flightShareEn(@PathVariable token: String): ResponseEntity<String> = unavailable(PublicLocale.EN, "/s/flight")
 
-    @GetMapping("/trips/{shareId}", "/pl/trips/{shareId}", produces = [MediaType.TEXT_HTML_VALUE])
-    fun tripShare(@PathVariable shareId: String): ResponseEntity<String> = unavailable(PublicLocale.EN, "/trips")
+    @GetMapping("/pl/s/flight/{token}", produces = [MediaType.TEXT_HTML_VALUE])
+    fun flightSharePl(@PathVariable token: String): ResponseEntity<String> = unavailable(PublicLocale.PL, "/s/flight")
 
-    @GetMapping("/u/{username}", "/pl/u/{username}", produces = [MediaType.TEXT_HTML_VALUE])
-    fun profile(@PathVariable username: String): ResponseEntity<String> = unavailable(PublicLocale.EN, "/u")
+    @GetMapping("/trips/{shareId}", produces = [MediaType.TEXT_HTML_VALUE])
+    fun tripShareEn(@PathVariable shareId: String): ResponseEntity<String> = unavailable(PublicLocale.EN, "/trips")
+
+    @GetMapping("/pl/trips/{shareId}", produces = [MediaType.TEXT_HTML_VALUE])
+    fun tripSharePl(@PathVariable shareId: String): ResponseEntity<String> = unavailable(PublicLocale.PL, "/trips")
+
+    @GetMapping("/u/{username}", produces = [MediaType.TEXT_HTML_VALUE])
+    fun profileEn(@PathVariable username: String): ResponseEntity<String> = unavailable(PublicLocale.EN, "/u")
+
+    @GetMapping("/pl/u/{username}", produces = [MediaType.TEXT_HTML_VALUE])
+    fun profilePl(@PathVariable username: String): ResponseEntity<String> = unavailable(PublicLocale.PL, "/u")
 
     private fun resolveSnapshot(loc: PublicLocale, token: String): ResponseEntity<String> {
         val service = privacyService.ifAvailable ?: return unavailable(loc, "/s")

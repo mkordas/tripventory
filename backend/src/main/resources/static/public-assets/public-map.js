@@ -1,4 +1,4 @@
-/* Tripventory Public Map, Personal Fingerprint & 12-Theme Poster Studio (zero WebGL required) */
+/* Tripventory Public Map, Personal Fingerprint & 12-Theme Poster Studio (A5/A6 R4, zero WebGL required) */
 (function () {
   "use strict";
   const G = window.TripventoryGuest;
@@ -6,21 +6,31 @@
   const { t } = G;
 
   const THEMES = {
-    "champagne-gold": { bg: "#08111F", fg: "#D9B978", ink: "#F8F7F3", sub: "#B6C2D6", ring: "#D9B978" },
-    "arctic": { bg: "#0B1E2D", fg: "#78C9F5", ink: "#F0F8FF", sub: "#9CC3DC", ring: "#78C9F5" },
-    "midnight": { bg: "#050A14", fg: "#879CF3", ink: "#E8EBF5", sub: "#9EAAC5", ring: "#879CF3" },
-    "vintage-explorer": { bg: "#211B14", fg: "#E2C185", ink: "#F6EFE2", sub: "#C7B69B", ring: "#C99F57" },
-    "passport": { bg: "#1B1226", fg: "#DEB878", ink: "#F8F4EC", sub: "#C3B3D1", ring: "#DEB878" },
-    "minimal": { bg: "#F8F7F3", fg: "#0D1624", ink: "#0D1624", sub: "#4D5B70", ring: "#9A7120" },
-    "travel-dna": { bg: "#0B1F1B", fg: "#32C49A", ink: "#F1FAF7", sub: "#9CCBB9", ring: "#32C49A" },
-    "boarding-pass": { bg: "#0E1B2E", fg: "#FFB96D", ink: "#F8F7F3", sub: "#B6C2D6", ring: "#78C9F5" },
-    "museum": { bg: "#171412", fg: "#D6C4A1", ink: "#F5F2EC", sub: "#B5ABA0", ring: "#D6C4A1" },
-    "wrapped": { bg: "#13172B", fg: "#D9B978", ink: "#FFFFFF", sub: "#B9C4E4", ring: "#32C49A" },
-    "couple-edition": { bg: "#1D1320", fg: "#E5A9B8", ink: "#FDF4F6", sub: "#CBB0B9", ring: "#D9B978" },
-    "world-collector": { bg: "#08111F", fg: "#32C49A", ink: "#F8F7F3", sub: "#D9B978", ring: "#D9B978" },
+    "champagne-gold": { bg: "#08111F", fg: "#D9B978", ink: "#F8F7F3", sub: "#B6C2D6", ring: "#D9B978", style: "medallion", accent: "#78C9F5" },
+    "arctic": { bg: "#0B1E2D", fg: "#78C9F5", ink: "#F0F8FF", sub: "#9CC3DC", ring: "#78C9F5", style: "contours", accent: "#FFFFFF" },
+    "midnight": { bg: "#050A14", fg: "#879CF3", ink: "#E8EBF5", sub: "#9EAAC5", ring: "#879CF3", style: "radial", accent: "#32C49A" },
+    "vintage-explorer": { bg: "#211B14", fg: "#E2C185", ink: "#F6EFE2", sub: "#C7B69B", ring: "#C99F57", style: "compass", accent: "#C99F57" },
+    "passport": { bg: "#1B1226", fg: "#DEB878", ink: "#F8F4EC", sub: "#C3B3D1", ring: "#DEB878", style: "stamp", accent: "#E5A9B8" },
+    "minimal": { bg: "#F8F7F3", fg: "#0D1624", ink: "#0D1624", sub: "#4D5B70", ring: "#9A7120", style: "grid", accent: "#9A7120" },
+    "travel-dna": { bg: "#0B1F1B", fg: "#32C49A", ink: "#F1FAF7", sub: "#9CCBB9", ring: "#32C49A", style: "radar", accent: "#D9B978" },
+    "boarding-pass": { bg: "#0E1B2E", fg: "#FFB96D", ink: "#F8F7F3", sub: "#B6C2D6", ring: "#78C9F5", style: "ticket", accent: "#FFB96D" },
+    "museum": { bg: "#171412", fg: "#D6C4A1", ink: "#F5F2EC", sub: "#B5ABA0", ring: "#D6C4A1", style: "frame", accent: "#D6C4A1" },
+    "wrapped": { bg: "#13172B", fg: "#D9B978", ink: "#FFFFFF", sub: "#B9C4E4", ring: "#32C49A", style: "banner", accent: "#32C49A" },
+    "couple-edition": { bg: "#1D1320", fg: "#E5A9B8", ink: "#FDF4F6", sub: "#CBB0B9", ring: "#D9B978", style: "dual", accent: "#D9B978" },
+    "world-collector": { bg: "#08111F", fg: "#32C49A", ink: "#F8F7F3", sub: "#D9B978", ring: "#D9B978", style: "crown", accent: "#D9B978" },
   };
 
-  // --- Homepage Hero Interactive Map (respects saved definition, R2) ---
+  function formatStatsLine(stats) {
+    if (stats.status === "ready" || stats.status === "stale") {
+      return `${stats.count} / ${stats.denom} (${stats.pct}%)`;
+    }
+    if (stats.status === "unavailable") {
+      return t("js.stats.unavailable", stats.totalSelected);
+    }
+    return t("js.stats.loading", stats.totalSelected);
+  }
+
+  // --- Homepage Hero Interactive Map (A5 honest stats) ---
   const heroMap = document.getElementById("hero-world-map");
   if (heroMap) {
     const badge = document.getElementById("hero-map-badge");
@@ -33,7 +43,7 @@
     let history = [];
     const previewKeys = new Set(Array.from(heroMap.querySelectorAll(".map-land.is-preview")).map((el) => el.getAttribute("data-key")));
     const initialBadgeText = badge ? badge.textContent : t("js.preview_badge");
-    const initialCounterText = counter ? counter.textContent : `${previewKeys.size} / 193`;
+    const initialCounterText = counter ? counter.textContent : `${previewKeys.size}`;
 
     function renderHero() {
       const activeSet = new Set(st.selected);
@@ -58,7 +68,9 @@
       } else {
         const stats = G.computeStats(st.selected, st.definition, indexData);
         if (badge) { badge.textContent = t("js.your_map"); badge.classList.add("is-live"); }
-        if (counter) counter.textContent = `${stats.count} / ${stats.denom}`;
+        if (counter) counter.textContent = (stats.status === "ready" || stats.status === "stale")
+          ? `${stats.count} / ${stats.denom}`
+          : `${stats.totalSelected}…`;
         if (undoBtn) undoBtn.hidden = history.length === 0;
         if (saveLink) saveLink.hidden = false;
       }
@@ -96,7 +108,12 @@
       G.saveState(st);
       renderHero();
     });
-    G.loadCountriesIndex().then((d) => { indexData = d; renderHero(); }).catch(() => {});
+    window.addEventListener("tv:guest-changed", () => {
+      st = G.loadState();
+      isPreview = st.selected.length === 0;
+      renderHero();
+    });
+    G.loadCountriesIndex(false).then((d) => { indexData = d; renderHero(); }).catch(() => { renderHero(); });
     renderHero();
   }
 
@@ -120,18 +137,25 @@
     });
   });
 
-  // --- /visited-countries Workspace (R2 canonical counting) ---
+  // --- /visited-countries Workspace (A5 honest stats, offline fallback & retry) ---
   const vcApp = document.getElementById("visited-countries-app");
   if (vcApp) {
     const svg = document.getElementById("vc-world-map");
     const countEl = document.getElementById("vc-count");
+    const denomWrap = document.getElementById("vc-denom-wrap");
     const denomEl = document.getElementById("vc-denom");
     const pctEl = document.getElementById("vc-pct");
+    const statusEl = document.getElementById("vc-stats-status");
+    const retryBtn = document.getElementById("vc-stats-retry");
+    const outOfDefEl = document.getElementById("vc-out-of-def");
     const defSelect = document.getElementById("vc-definition");
     const filterInput = document.getElementById("vc-filter");
     const pasteInput = document.getElementById("vc-paste-input");
     const pasteBtn = document.getElementById("vc-paste-btn");
     const pastePreview = document.getElementById("vc-paste-preview");
+    const pngBtn = document.getElementById("vc-export-png");
+    const svgBtn = document.getElementById("vc-export-svg");
+
     let indexData = null;
     let st = G.loadState();
     let undoStack = [];
@@ -144,9 +168,43 @@
       document.querySelectorAll("[data-pick-checkbox]").forEach((cb) => { cb.checked = set.has(cb.getAttribute("data-pick-checkbox")); });
       const def = defSelect ? defSelect.value : "UN_193";
       const stats = G.computeStats(st.selected, def, indexData);
-      if (countEl) countEl.textContent = String(stats.count);
-      if (denomEl) denomEl.textContent = String(stats.denom);
-      if (pctEl) pctEl.textContent = `${stats.pct}%`;
+      if (countEl) countEl.textContent = String(stats.status === "ready" || stats.status === "stale" ? stats.count : stats.totalSelected);
+      if (stats.status === "ready" || stats.status === "stale") {
+        if (denomWrap) denomWrap.hidden = false;
+        if (denomEl) denomEl.textContent = String(stats.denom);
+        if (pctEl) pctEl.textContent = `${stats.pct}%`;
+        if (statusEl) {
+          statusEl.textContent = stats.status === "stale" ? t("js.stats.stale") : "";
+          statusEl.hidden = stats.status !== "stale";
+        }
+        if (retryBtn) retryBtn.hidden = stats.status !== "stale";
+        if (outOfDefEl) {
+          if (stats.outOfDefCount > 0) {
+            outOfDefEl.textContent = t("js.stats.out_of_def", stats.outOfDefCount, def);
+            outOfDefEl.hidden = false;
+          } else {
+            outOfDefEl.hidden = true;
+          }
+        }
+        if (pngBtn) { pngBtn.disabled = false; pngBtn.removeAttribute("title"); }
+        if (svgBtn) { svgBtn.disabled = false; svgBtn.removeAttribute("title"); }
+      } else {
+        if (denomWrap) denomWrap.hidden = true;
+        if (outOfDefEl) outOfDefEl.hidden = true;
+        if (statusEl) {
+          statusEl.textContent = stats.status === "unavailable"
+            ? t("js.stats.unavailable", stats.totalSelected)
+            : t("js.stats.loading", stats.totalSelected);
+          statusEl.hidden = false;
+        }
+        if (retryBtn) retryBtn.hidden = stats.status !== "unavailable";
+        if (pngBtn) { pngBtn.disabled = true; pngBtn.title = t("js.stats.export_blocked"); }
+        if (svgBtn) { svgBtn.disabled = false; }
+      }
+    }
+
+    function loadIndex(force) {
+      G.loadCountriesIndex(force).then((d) => { indexData = d; renderVc(); }).catch(() => { indexData = null; renderVc(); });
     }
 
     function mutate(nextSelected) {
@@ -158,6 +216,7 @@
     }
 
     window.addEventListener("tv:guest-changed", () => { st = G.loadState(); renderVc(); });
+    retryBtn?.addEventListener("click", () => loadIndex(true));
 
     svg.addEventListener("click", (e) => {
       const path = e.target.closest(".map-land");
@@ -209,7 +268,8 @@
       if (st.selected.length && confirm(t("js.toast.clear_confirm"))) mutate([]);
     });
     pasteBtn?.addEventListener("click", async () => {
-      if (!indexData) indexData = await G.loadCountriesIndex();
+      if (!indexData) indexData = await G.loadCountriesIndex(true);
+      if (!indexData) { G.toast(t("js.stats.unavailable", st.selected.length)); return; }
       const tokens = pasteInput.value.split(/[,;\n]+/).map((s) => s.trim()).filter(Boolean);
       const matched = new Set();
       const unmatched = [];
@@ -233,20 +293,21 @@
       pastePreview.append(p, apply);
       pastePreview.hidden = false;
     });
-    document.getElementById("vc-export-svg")?.addEventListener("click", () => {
+    svgBtn?.addEventListener("click", () => {
       if (!st.selected.length) { G.toast(t("js.toast.empty_export")); return; }
-      downloadSvg(svg, "tripventory-world-map.svg");
+      downloadStandaloneMapSvg(svg, THEMES["champagne-gold"], "tripventory-world-map.svg");
     });
-    document.getElementById("vc-export-png")?.addEventListener("click", () => {
+    pngBtn?.addEventListener("click", () => {
       if (!st.selected.length) { G.toast(t("js.toast.empty_export")); return; }
       const stats = G.computeStats(st.selected, st.definition, indexData);
-      exportSvgToPng(svg, 1600, 900, `Tripventory — ${stats.count} / ${stats.denom} (${stats.pct}%)`, THEMES["champagne-gold"], "tripventory-world-map.png");
+      if (stats.status !== "ready" && stats.status !== "stale") { G.toast(t("js.stats.export_blocked")); return; }
+      exportSvgToPng(svg, 1600, 900, `Tripventory — ${stats.count} / ${stats.denom} (${stats.pct}%)`, THEMES["champagne-gold"], "tripventory-world-map.png", true);
     });
-    G.loadCountriesIndex().then((d) => { indexData = d; renderVc(); }).catch(() => {});
+    loadIndex(false);
     renderVc();
   }
 
-  // --- Personal Dynamic Fingerprint & 12-Theme Poster Studio (R4) ---
+  // --- Personal Dynamic Fingerprint & 12-Theme Poster Studio (A5 + A6 R4) ---
   const dynSvg = document.getElementById("fp-dynamic-svg");
   if (dynSvg) {
     const themeSel = document.getElementById("studio-theme");
@@ -256,69 +317,210 @@
     const countHeading = document.getElementById("fp-count-heading");
     const summaryEl = document.getElementById("fp-summary");
     const badgeEl = document.getElementById("fp-live-badge");
+    const legendEl = document.getElementById("fp-legend");
+    const errRow = document.getElementById("fp-error-row");
+    const errMsg = document.getElementById("fp-error-msg");
+    const retryBtn = document.getElementById("fp-retry-btn");
+    const exportBtns = [
+      document.getElementById("fp-export-svg"),
+      document.getElementById("fp-export-png"),
+      document.getElementById("studio-export-svg"),
+      document.getElementById("studio-export-png"),
+    ].filter(Boolean);
 
-    Promise.all([G.loadWorldMapData(), G.loadCountriesIndex()]).then(([mapData, indexData]) => {
-      function renderFingerprint() {
-        const st = G.loadState();
-        const theme = THEMES[themeSel?.value || "champagne-gold"] || THEMES["champagne-gold"];
-        // Canonical sort ensures identical sets in any order yield identical SVG geometry.
-        const sortedKeys = [...new Set(st.selected)].filter((k) => mapData?.paths?.[k]).sort();
-        const stats = G.computeStats(sortedKeys, st.definition, indexData);
-        const svgNS = "http://www.w3.org/2000/svg";
-        dynSvg.replaceChildren();
-        const bg = document.createElementNS(svgNS, "rect");
-        bg.setAttribute("width", "400"); bg.setAttribute("height", "400"); bg.setAttribute("rx", "20"); bg.setAttribute("fill", theme.bg);
-        dynSvg.appendChild(bg);
-        [58, 102, 144, 178].forEach((r) => {
-          const c = document.createElementNS(svgNS, "circle");
-          c.setAttribute("cx", "200"); c.setAttribute("cy", "200"); c.setAttribute("r", String(r));
-          c.setAttribute("fill", "none"); c.setAttribute("stroke", theme.ring); c.setAttribute("stroke-opacity", "0.22");
-          dynSvg.appendChild(c);
+    let mapData = null;
+    let indexData = null;
+    let listenersBound = false;
+
+    function addThemeDecoration(svgNS, theme) {
+      const bg = document.createElementNS(svgNS, "rect");
+      bg.setAttribute("width", "400"); bg.setAttribute("height", "400"); bg.setAttribute("rx", "20"); bg.setAttribute("fill", theme.bg);
+      dynSvg.appendChild(bg);
+
+      if (theme.style === "frame") {
+        const outer = document.createElementNS(svgNS, "rect");
+        outer.setAttribute("x", "14"); outer.setAttribute("y", "14"); outer.setAttribute("width", "372"); outer.setAttribute("height", "372");
+        outer.setAttribute("fill", "none"); outer.setAttribute("stroke", theme.ring); outer.setAttribute("stroke-width", "1.5");
+        const inner = document.createElementNS(svgNS, "rect");
+        inner.setAttribute("x", "22"); inner.setAttribute("y", "22"); inner.setAttribute("width", "356"); inner.setAttribute("height", "356");
+        inner.setAttribute("fill", "none"); inner.setAttribute("stroke", theme.ring); inner.setAttribute("stroke-opacity", "0.4");
+        dynSvg.append(outer, inner);
+      } else if (theme.style === "stamp") {
+        const border = document.createElementNS(svgNS, "rect");
+        border.setAttribute("x", "16"); border.setAttribute("y", "16"); border.setAttribute("width", "368"); border.setAttribute("height", "368");
+        border.setAttribute("rx", "12"); border.setAttribute("fill", "none"); border.setAttribute("stroke", theme.ring);
+        border.setAttribute("stroke-width", "2"); border.setAttribute("stroke-dasharray", "8 6");
+        dynSvg.appendChild(border);
+      } else if (theme.style === "ticket") {
+        const line = document.createElementNS(svgNS, "line");
+        line.setAttribute("x1", "18"); line.setAttribute("y1", "386"); line.setAttribute("x2", "382"); line.setAttribute("y2", "386");
+        line.setAttribute("stroke", theme.ring); line.setAttribute("stroke-dasharray", "5 5"); line.setAttribute("stroke-opacity", "0.65");
+        const band = document.createElementNS(svgNS, "rect");
+        band.setAttribute("x", "0"); band.setAttribute("y", "0"); band.setAttribute("width", "400"); band.setAttribute("height", "12");
+        band.setAttribute("fill", theme.accent); band.setAttribute("fill-opacity", "0.45");
+        dynSvg.append(band, line);
+      } else if (theme.style === "grid") {
+        for (let x = 40; x < 400; x += 40) {
+          const l1 = document.createElementNS(svgNS, "line");
+          l1.setAttribute("x1", String(x)); l1.setAttribute("y1", "0"); l1.setAttribute("x2", String(x)); l1.setAttribute("y2", "400");
+          l1.setAttribute("stroke", theme.ink); l1.setAttribute("stroke-opacity", "0.06");
+          const l2 = document.createElementNS(svgNS, "line");
+          l2.setAttribute("x1", "0"); l2.setAttribute("y1", String(x)); l2.setAttribute("x2", "400"); l2.setAttribute("y2", String(x));
+          l2.setAttribute("stroke", theme.ink); l2.setAttribute("stroke-opacity", "0.06");
+          dynSvg.append(l1, l2);
+        }
+      } else if (theme.style === "radar" || theme.style === "compass") {
+        [0, 45, 90, 135].forEach((deg) => {
+          const rad = (deg * Math.PI) / 180;
+          const l = document.createElementNS(svgNS, "line");
+          l.setAttribute("x1", String(200 - Math.cos(rad) * 182)); l.setAttribute("y1", String(200 - Math.sin(rad) * 182));
+          l.setAttribute("x2", String(200 + Math.cos(rad) * 182)); l.setAttribute("y2", String(200 + Math.sin(rad) * 182));
+          l.setAttribute("stroke", theme.ring); l.setAttribute("stroke-opacity", "0.18");
+          dynSvg.appendChild(l);
         });
-        const total = Math.max(1, sortedKeys.length);
-        sortedKeys.forEach((key, idx) => {
-          const ring = sortedKeys.length === 1 ? 0 : idx < 6 ? 68 : idx < 18 ? 110 : idx < 50 ? 142 : 164;
-          const angle = idx * 2.399963229728653;
-          const cx = 200 + Math.cos(angle) * ring;
-          const cy = 200 + Math.sin(angle) * ring;
-          const b = mapData.bboxes[key] || [0, 0, 10, 10];
+      } else if (theme.style === "dual") {
+        const c1 = document.createElementNS(svgNS, "circle");
+        c1.setAttribute("cx", "184"); c1.setAttribute("cy", "200"); c1.setAttribute("r", "158");
+        c1.setAttribute("fill", "none"); c1.setAttribute("stroke", theme.fg); c1.setAttribute("stroke-opacity", "0.35");
+        const c2 = document.createElementNS(svgNS, "circle");
+        c2.setAttribute("cx", "216"); c2.setAttribute("cy", "200"); c2.setAttribute("r", "158");
+        c2.setAttribute("fill", "none"); c2.setAttribute("stroke", theme.accent); c2.setAttribute("stroke-opacity", "0.35");
+        dynSvg.append(c1, c2);
+      } else if (theme.style === "banner") {
+        const top = document.createElementNS(svgNS, "rect");
+        top.setAttribute("x", "0"); top.setAttribute("y", "0"); top.setAttribute("width", "400"); top.setAttribute("height", "12");
+        top.setAttribute("fill", theme.accent);
+        const bot = document.createElementNS(svgNS, "rect");
+        bot.setAttribute("x", "0"); bot.setAttribute("y", "388"); bot.setAttribute("width", "400"); bot.setAttribute("height", "12");
+        bot.setAttribute("fill", theme.fg);
+        dynSvg.append(top, bot);
+      }
+
+      const radii = theme.style === "contours" ? [44, 78, 112, 146, 178] : [58, 104, 148, 180];
+      radii.forEach((r) => {
+        const c = document.createElementNS(svgNS, "circle");
+        c.setAttribute("cx", "200"); c.setAttribute("cy", "200"); c.setAttribute("r", String(r));
+        c.setAttribute("fill", "none"); c.setAttribute("stroke", theme.ring);
+        c.setAttribute("stroke-opacity", theme.style === "minimal" ? "0.18" : "0.22");
+        if (theme.style === "stamp") c.setAttribute("stroke-dasharray", "3 4");
+        dynSvg.appendChild(c);
+      });
+    }
+
+    function renderFingerprint() {
+      const st = G.loadState();
+      const theme = THEMES[themeSel?.value || "champagne-gold"] || THEMES["champagne-gold"];
+      // A5: Compute stats from FULL selection, NEVER filtered by drawable geometry!
+      const allKeys = [...new Set(st.selected.map((k) => String(k).toUpperCase()))].sort();
+      const stats = G.computeStats(allKeys, st.definition, indexData);
+      const svgNS = "http://www.w3.org/2000/svg";
+      dynSvg.replaceChildren();
+      addThemeDecoration(svgNS, theme);
+
+      let drawableCount = 0;
+      let markerOnlyCount = 0;
+      const total = Math.max(1, allKeys.length);
+
+      allKeys.forEach((key, idx) => {
+        // R4: Continuous Vogel golden-angle spiral so 60, 61, 133, and 270 pack smoothly with no abrupt ring wall.
+        const maxR = total <= 1 ? 0 : total <= 12 ? 120 : total <= 65 ? 162 : 172;
+        const r = total === 1 ? 0 : 32 + (maxR - 32) * Math.sqrt((idx + 0.5) / total);
+        const angle = idx * 2.399963229728653;
+        const cx = 200 + Math.cos(angle) * r;
+        const cy = 200 + Math.sin(angle) * r;
+        const cellSize = total === 1 ? 190 : Math.max(10, Math.min(44, 155 / Math.sqrt(total)));
+
+        const pathD = mapData?.paths?.[key];
+        const b = mapData?.bboxes?.[key];
+        const isMarkerDiamond = !!(pathD && b && (
+          pathD.includes("l1.8,-1.8l1.8,1.8l-1.8,1.8Z") ||
+          ((b[2] - b[0]) < 1.8 && (b[3] - b[1]) < 1.8)
+        ));
+        if (pathD && b && !isMarkerDiamond) {
+          drawableCount++;
           const bw = Math.max(1, b[2] - b[0]);
           const bh = Math.max(1, b[3] - b[1]);
-          const scale = sortedKeys.length === 1 ? Math.min(200 / bw, 200 / bh) : Math.min((sortedKeys.length > 60 ? 18 : 32) / bw, (sortedKeys.length > 60 ? 18 : 32) / bh);
+          const rawScale = Math.min(cellSize / bw, cellSize / bh);
+          const scale = total === 1 ? rawScale : Math.min(3.5, rawScale);
           const bx = (b[0] + b[2]) * 0.5;
           const by = (b[1] + b[3]) * 0.5;
           const g = document.createElementNS(svgNS, "g");
           g.setAttribute("transform", `translate(${cx.toFixed(1)},${cy.toFixed(1)}) scale(${scale.toFixed(3)}) translate(${(-bx).toFixed(1)},${(-by).toFixed(1)})`);
           const p = document.createElementNS(svgNS, "path");
           p.setAttribute("data-key", key);
-          p.setAttribute("d", mapData.paths[key]);
+          p.setAttribute("d", pathD);
           p.setAttribute("fill", theme.fg);
-          p.setAttribute("fill-opacity", (0.5 + 0.45 * (1 - idx / total)).toFixed(2));
+          p.setAttribute("fill-opacity", (0.55 + 0.42 * (1 - idx / total)).toFixed(2));
           p.setAttribute("stroke", theme.ink);
           p.setAttribute("stroke-opacity", "0.35");
-          p.setAttribute("stroke-width", (0.7 / scale).toFixed(3));
+          p.setAttribute("stroke-width", (0.65 / scale).toFixed(3));
           g.appendChild(p);
           dynSvg.appendChild(g);
-        });
-        const core = document.createElementNS(svgNS, "circle");
-        core.setAttribute("cx", "200"); core.setAttribute("cy", "200"); core.setAttribute("r", "18");
-        core.setAttribute("fill", theme.bg); core.setAttribute("stroke", theme.ring); core.setAttribute("stroke-width", "1.6");
-        const label = document.createElementNS(svgNS, "text");
-        label.setAttribute("x", "200"); label.setAttribute("y", "205"); label.setAttribute("text-anchor", "middle");
-        label.setAttribute("fill", theme.fg); label.setAttribute("font-size", "12"); label.setAttribute("font-weight", "700");
-        label.textContent = String(sortedKeys.length);
-        dynSvg.append(core, label);
+        } else {
+          // A5: Deliberate visual medallion fallback for missing silhouette or tiny island — never silently dropped or blown up into a giant square.
+          markerOnlyCount++;
+          const dotR = Math.max(3.0, Math.min(6.0, cellSize * 0.28));
+          const circ = document.createElementNS(svgNS, "circle");
+          circ.setAttribute("data-key", key);
+          circ.setAttribute("data-fallback-marker", "true");
+          circ.setAttribute("cx", cx.toFixed(1)); circ.setAttribute("cy", cy.toFixed(1)); circ.setAttribute("r", dotR.toFixed(1));
+          circ.setAttribute("fill", theme.fg);
+          circ.setAttribute("fill-opacity", "0.9");
+          circ.setAttribute("stroke", theme.accent || theme.ink); circ.setAttribute("stroke-width", "0.8");
+          dynSvg.appendChild(circ);
+          if (total <= 30) {
+            const lbl = document.createElementNS(svgNS, "text");
+            lbl.setAttribute("x", cx.toFixed(1)); lbl.setAttribute("y", (cy + dotR + 8).toFixed(1));
+            lbl.setAttribute("text-anchor", "middle"); lbl.setAttribute("fill", theme.ink);
+            lbl.setAttribute("font-size", "6.5"); lbl.setAttribute("font-family", "sans-serif");
+            lbl.textContent = key.slice(0, 3);
+            dynSvg.appendChild(lbl);
+          }
+        }
+      });
 
-        if (countHeading) countHeading.textContent = `${stats.count} / ${stats.denom} (${stats.pct}%)`;
-        if (summaryEl) summaryEl.textContent = sortedKeys.length ? G.pluralCountries(sortedKeys.length) : t("js.fp.empty");
-        if (badgeEl) {
-          badgeEl.textContent = sortedKeys.length ? t("js.your_map") : t("js.fp.empty");
-          badgeEl.classList.toggle("is-live", sortedKeys.length > 0);
+      const core = document.createElementNS(svgNS, "circle");
+      core.setAttribute("cx", "200"); core.setAttribute("cy", "200"); core.setAttribute("r", "19");
+      core.setAttribute("fill", theme.bg); core.setAttribute("stroke", theme.ring); core.setAttribute("stroke-width", "1.8");
+      const label = document.createElementNS(svgNS, "text");
+      label.setAttribute("x", "200"); label.setAttribute("y", "204.5"); label.setAttribute("text-anchor", "middle");
+      label.setAttribute("fill", theme.fg); label.setAttribute("font-size", "12"); label.setAttribute("font-weight", "700");
+      label.setAttribute("font-family", "sans-serif");
+      label.textContent = String(allKeys.length);
+      dynSvg.append(core, label);
+
+      if (countHeading) countHeading.textContent = formatStatsLine(stats);
+      if (summaryEl) summaryEl.textContent = allKeys.length ? G.pluralCountries(allKeys.length) : t("js.fp.empty");
+      if (badgeEl) {
+        badgeEl.textContent = allKeys.length ? t("js.your_map") : t("js.fp.empty");
+        badgeEl.classList.toggle("is-live", allKeys.length > 0);
+      }
+      if (legendEl) {
+        if (markerOnlyCount > 0) {
+          legendEl.textContent = t("js.fp.selected_legend", allKeys.length, drawableCount, markerOnlyCount);
+          legendEl.hidden = false;
+        } else {
+          legendEl.hidden = true;
         }
       }
-      renderFingerprint();
+      const statsReady = stats.status === "ready" || stats.status === "stale";
+      exportBtns.forEach((b) => {
+        if (b.id.endsWith("-png") && !statsReady) {
+          b.disabled = true;
+          b.title = t("js.stats.export_blocked");
+        } else {
+          b.disabled = false;
+          b.removeAttribute("title");
+        }
+      });
+    }
+
+    function bindStudioListenersOnce() {
+      if (listenersBound) return;
+      listenersBound = true;
       themeSel?.addEventListener("change", renderFingerprint);
       window.addEventListener("tv:guest-changed", renderFingerprint);
+      retryBtn?.addEventListener("click", () => loadStudioData(true));
 
       const handleExportSvg = () => {
         if (!G.loadState().selected.length) { G.toast(t("js.toast.empty_export")); return; }
@@ -327,19 +529,53 @@
       const handleExportPng = () => {
         const st = G.loadState();
         if (!st.selected.length) { G.toast(t("js.toast.empty_export")); return; }
+        const stats = G.computeStats(st.selected, st.definition, indexData);
+        if (stats.status !== "ready" && stats.status !== "stale") { G.toast(t("js.stats.export_blocked")); return; }
         const theme = THEMES[themeSel?.value || "champagne-gold"] || THEMES["champagne-gold"];
         const [w, h] = (sizeSel?.value || "1080x1350").split("x").map((n) => parseInt(n, 10));
-        const stats = G.computeStats(st.selected, st.definition, indexData);
         const rawName = (nameInput?.value || "").trim().slice(0, 40) || "Tripventory";
         const showStats = showStatsCb ? showStatsCb.checked : true;
         const caption = showStats ? `${rawName} — ${stats.count} / ${stats.denom} (${stats.pct}%)` : rawName;
-        exportSvgToPng(dynSvg, w, h, caption, theme, `tripventory-card-${w}x${h}.png`);
+        exportSvgToPng(dynSvg, w, h, caption, theme, `tripventory-card-${w}x${h}.png`, false);
       };
       document.getElementById("fp-export-svg")?.addEventListener("click", handleExportSvg);
       document.getElementById("fp-export-png")?.addEventListener("click", handleExportPng);
       document.getElementById("studio-export-svg")?.addEventListener("click", handleExportSvg);
       document.getElementById("studio-export-png")?.addEventListener("click", handleExportPng);
-    }).catch(() => {});
+    }
+
+    function loadStudioData(force) {
+      Promise.all([G.loadWorldMapData(force), G.loadCountriesIndex(force)])
+        .then(([md, id]) => {
+          mapData = md;
+          indexData = id;
+          if (errRow) errRow.hidden = !!id;
+          if (!id && errMsg) errMsg.textContent = t("js.stats.unavailable", G.loadState().selected.length);
+          renderFingerprint();
+        })
+        .catch(() => {
+          if (errRow) errRow.hidden = false;
+          if (errMsg) errMsg.textContent = t("js.stats.unavailable", G.loadState().selected.length);
+          renderFingerprint();
+        });
+    }
+
+    bindStudioListenersOnce();
+    loadStudioData(false);
+  }
+
+  function downloadStandaloneMapSvg(svgEl, theme, filename) {
+    const clone = svgEl.cloneNode(true);
+    clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
+    const bg = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+    bg.setAttribute("width", "1000"); bg.setAttribute("height", "500"); bg.setAttribute("fill", theme.bg);
+    clone.insertBefore(bg, clone.firstChild);
+    clone.querySelectorAll(".map-land").forEach((el) => {
+      el.setAttribute("fill", el.classList.contains("is-selected") ? theme.fg : "#1A2F49");
+      el.setAttribute("stroke", theme.bg);
+      el.setAttribute("stroke-width", "0.5");
+    });
+    downloadSvg(clone, filename);
   }
 
   function downloadSvg(svgEl, filename) {
@@ -349,13 +585,16 @@
     G.toast(t("js.toast.svg_exported"));
   }
 
-  function exportSvgToPng(svgEl, width, height, caption, theme, filename) {
+  function exportSvgToPng(svgEl, width, height, caption, theme, filename, isWorldMap) {
     const clone = svgEl.cloneNode(true);
     clone.setAttribute("xmlns", "http://www.w3.org/2000/svg");
-    clone.querySelectorAll(".map-land").forEach((el) => {
-      el.setAttribute("fill", el.classList.contains("is-selected") ? theme.fg : "#1A2F49");
-      el.setAttribute("stroke", theme.bg);
-    });
+    if (isWorldMap) {
+      clone.querySelectorAll(".map-land").forEach((el) => {
+        el.setAttribute("fill", el.classList.contains("is-selected") ? theme.fg : "#1A2F49");
+        el.setAttribute("stroke", theme.bg);
+        el.setAttribute("stroke-width", "0.5");
+      });
+    }
     const svgText = new XMLSerializer().serializeToString(clone);
     const img = new Image();
     const url = URL.createObjectURL(new Blob([svgText], { type: "image/svg+xml;charset=utf-8" }));
@@ -365,16 +604,43 @@
       const ctx = canvas.getContext("2d");
       ctx.fillStyle = theme.bg;
       ctx.fillRect(0, 0, width, height);
+
+      // Theme-specific poster accents on canvas
+      if (theme.style === "banner") {
+        ctx.fillStyle = theme.accent; ctx.fillRect(0, 0, width, 18);
+        ctx.fillStyle = theme.fg; ctx.fillRect(0, height - 18, width, 18);
+      } else if (theme.style === "frame") {
+        ctx.strokeStyle = theme.ring; ctx.lineWidth = 3;
+        ctx.strokeRect(32, 32, width - 64, height - 64);
+      } else if (theme.style === "stamp") {
+        ctx.strokeStyle = theme.ring; ctx.lineWidth = 4; ctx.setLineDash([14, 10]);
+        ctx.strokeRect(28, 28, width - 56, height - 56);
+        ctx.setLineDash([]);
+      }
+
+      // Auto-fit font size so long names and Polish diacritics never clip (R4)
       ctx.fillStyle = theme.ink;
-      ctx.font = "700 44px sans-serif";
-      ctx.fillText(caption, 60, 88);
-      const scale = Math.min((width - 120) / (img.width || 1000), (height - 220) / (img.height || 1000));
-      const dw = (img.width || 1000) * scale;
-      const dh = (img.height || 1000) * scale;
-      ctx.drawImage(img, (width - dw) / 2, (height - dh) / 2 + 24, dw, dh);
+      const maxTextW = width - 120;
+      let fontSize = Math.round(Math.min(48, width * 0.044));
+      ctx.font = `700 ${fontSize}px sans-serif`;
+      while (fontSize > 22 && ctx.measureText(caption).width > maxTextW) {
+        fontSize -= 2;
+        ctx.font = `700 ${fontSize}px sans-serif`;
+      }
+      ctx.fillText(caption, 60, Math.round(height * 0.085) + fontSize * 0.35);
+
+      const topPad = Math.round(height * 0.14);
+      const bottomPad = Math.round(height * 0.09);
+      const imgW = isWorldMap ? 1000 : (img.width || 400);
+      const imgH = isWorldMap ? 500 : (img.height || 400);
+      const scale = Math.min((width - 120) / imgW, (height - topPad - bottomPad) / imgH);
+      const dw = imgW * scale;
+      const dh = imgH * scale;
+      ctx.drawImage(img, (width - dw) / 2, topPad + (height - topPad - bottomPad - dh) / 2, dw, dh);
+
       ctx.fillStyle = theme.sub;
       ctx.font = "600 24px sans-serif";
-      ctx.fillText("tripventory.app", width - 240, height - 42);
+      ctx.fillText("tripventory.app", width - 250, height - 42);
       URL.revokeObjectURL(url);
       canvas.toBlob((blob) => {
         if (blob) { triggerDownload(blob, filename); G.toast(t("js.toast.png_exported")); }

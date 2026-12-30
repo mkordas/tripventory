@@ -39,7 +39,7 @@ data class PublicCountry(
     val touristArrivals: Long?,
     val safetyTier: Int?,
     val sovereignCode: String?,
-    val lastReviewed: String,
+    val lastReviewed: String?,
 ) {
     fun name(locale: PublicLocale): String = if (locale == PublicLocale.PL) namePl else nameEn
 

@@ -161,6 +161,9 @@ h3 { font-size: 1.05rem; margin: 0 0 6px; letter-spacing: -0.01em; }
   background: linear-gradient(145deg, rgba(16, 40, 61, 0.55), rgba(8, 17, 31, 0.92));
   border: 1px solid var(--border); border-radius: 18px; padding: 14px; box-shadow: var(--shadow);
 }
+[data-theme="light"] .hero-map-frame, [data-theme="light"] .map-panel {
+  background: linear-gradient(145deg, #F0F4F8, #E3EAF2);
+}
 .world-svg { width: 100%; height: auto; display: block; }
 .map-land, .map-land-static { fill: var(--land); stroke: var(--land-stroke); stroke-width: 0.5; transition: fill 0.14s ease; }
 .map-land { cursor: pointer; }
@@ -253,6 +256,16 @@ input, select, textarea {
 .bingo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
 .bingo-tile { padding: 16px 12px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface-elev); color: var(--ink); text-align: center; cursor: pointer; font-size: 0.88rem; }
 .bingo-tile.is-done { background: rgba(50, 196, 154, 0.22); border-color: var(--emerald); font-weight: 700; }
+.sep { border: 0; border-top: 1px solid var(--border); margin: 16px 0; }
+.merge-panel { display: flex; flex-direction: column; gap: 10px; border-color: var(--border-strong); }
+.merge-diff { padding: 12px; border-radius: 10px; background: var(--bg); border: 1px solid var(--border); display: flex; flex-direction: column; gap: 8px; }
+.merge-item-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 4px; max-height: 220px; overflow-y: auto; }
+.qr-box { display: inline-flex; padding: 10px; border-radius: 12px; background: #FFFFFF; border: 1px solid var(--border); }
+.qr-box svg { display: block; width: 188px; height: 188px; }
+.mono-input { width: 100%; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.8rem; }
+#fp-legend { margin-top: 8px; text-align: center; }
+button:disabled { opacity: 0.55; cursor: not-allowed; }
+.check-row input[type="checkbox"] { width: 16px; height: 16px; flex: 0 0 auto; }
 
 .small { font-size: 0.86rem; }
 .micro { font-size: 0.78rem; }

@@ -72,13 +72,13 @@ class PublicGeoController(
           <div class="chip-grid">$continentsHtml</div>
         </section>
         <section class="card-surface toolbar" id="explore-filters">
-          <select id="exp-cont" aria-label="Continent"><option value="">All continents</option>$contOptions</select>
-          <select id="exp-cat" aria-label="Category"><option value="">All categories</option>$catOptions</select>
-          <input id="exp-q" type="search" placeholder="${layout.escapeHtml(i18n.get(loc, "nav.search.placeholder"))}" aria-label="Filter places">
+          <select id="exp-cont" aria-label="${layout.escapeHtml(i18n.get(loc, "js.explore.continent_aria"))}"><option value="">${layout.escapeHtml(i18n.get(loc, "js.explore.all_continents"))}</option>$contOptions</select>
+          <select id="exp-cat" aria-label="${layout.escapeHtml(i18n.get(loc, "js.explore.category_aria"))}"><option value="">${layout.escapeHtml(i18n.get(loc, "js.explore.all_categories"))}</option>$catOptions</select>
+          <input id="exp-q" type="search" placeholder="${layout.escapeHtml(i18n.get(loc, "nav.search.placeholder"))}" aria-label="${layout.escapeHtml(i18n.get(loc, "js.explore.filter_aria"))}">
           <span id="exp-count" class="small muted tnum"></span>
         </section>
         <section class="map-panel card-surface">
-          <svg class="world-svg" viewBox="0 0 1000 500" role="img" aria-label="World places atlas">$land$dots</svg>
+          <svg class="world-svg" viewBox="0 0 1000 500" role="img" aria-label="${layout.escapeHtml(i18n.get(loc, "js.explore.map_aria"))}">$land$dots</svg>
         </section>
         <section class="story-section">
           <div class="section-head">
@@ -131,7 +131,7 @@ class PublicGeoController(
             JsonLdBuilder.itemList("Places page $pageNum", slice.map { it.name(loc) to "$base$pfx/places/${it.slug}" }),
         )
         val paginationHtml = buildString {
-            append("""<nav class="pagination" aria-label="Pagination">""")
+            append("""<nav class="pagination" aria-label="${layout.escapeHtml(i18n.get(loc, "js.nav.pagination_aria"))}">""")
             if (prevHref != null) append("""<a class="btn-secondary" href="$prevHref">← ${layout.escapeHtml(i18n.get(loc, "common.previous"))}</a>""")
             append("""<span class="muted tnum">${layout.escapeHtml(i18n.get(loc, "common.page_of", pageNum, totalPages))}</span>""")
             if (nextHref != null) append("""<a class="btn-secondary" href="$nextHref">${layout.escapeHtml(i18n.get(loc, "common.next"))} →</a>""")

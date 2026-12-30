@@ -22,6 +22,10 @@ object PublicCatalogueEngines {
     )
     private val NORDIC_KEYS = setOf("ISL", "NOR", "SWE", "FIN", "DNK", "GRL", "FRO", "ALA", "SJM", "SVALBARD", "JAN_MAYEN")
 
+    fun isIslandKey(mapKey: String): Boolean = mapKey in ISLAND_KEYS
+    fun isRemoteKey(mapKey: String): Boolean = mapKey in REMOTE_KEYS
+    fun isNordicKey(mapKey: String): Boolean = mapKey in NORDIC_KEYS
+
     fun evaluateTravelDna(
         catalogue: PublicCatalogueFacade,
         selectedKeys: Set<String>,

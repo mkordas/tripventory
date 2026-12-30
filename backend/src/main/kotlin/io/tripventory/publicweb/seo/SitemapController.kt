@@ -28,13 +28,15 @@ class SitemapController(
         val report = validator.buildSnapshot()
         val grouped = report.eligible.groupBy { "${it.locale.code}-${it.family}" }
         val shards = LinkedHashMap<String, String>()
+        val shardLastMod = LinkedHashMap<String, String?>()
         grouped.toSortedMap().forEach { (key, entries) ->
             entries.chunked(maxUrlsPerShard).forEachIndexed { idx, chunk ->
                 val shardName = "$key-${idx + 1}"
                 shards[shardName] = buildUrlSetXml(chunk)
+                shardLastMod[shardName] = chunk.mapNotNull { validIsoDate(it.lastMod) }.maxOrNull()
             }
         }
-        val indexXml = buildIndexXml(shards.keys.toList(), report.snapshotVersion)
+        val indexXml = buildIndexXml(shards.keys.toList(), shardLastMod)
         indexXml to shards
     }
 
@@ -63,14 +65,17 @@ class SitemapController(
             .body(xml)
     }
 
-    private fun buildIndexXml(shardNames: List<String>, lastMod: String): String {
+    private fun buildIndexXml(shardNames: List<String>, shardLastMods: Map<String, String?>): String {
         val base = properties.normalizedBaseUrl
         val sb = StringBuilder()
         sb.append("""<?xml version="1.0" encoding="UTF-8"?>""").append('\n')
         sb.append("""<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">""").append('\n')
         shardNames.forEach { name ->
             sb.append("  <sitemap><loc>").append(xmlEscape("$base/sitemap-$name.xml")).append("</loc>")
-            sb.append("<lastmod>").append(xmlEscape(lastMod)).append("</lastmod></sitemap>\n")
+            shardLastMods[name]?.let { lm ->
+                sb.append("<lastmod>").append(xmlEscape(lm)).append("</lastmod>")
+            }
+            sb.append("</sitemap>\n")
         }
         sb.append("</sitemapindex>\n")
         return sb.toString()
@@ -83,14 +88,17 @@ class SitemapController(
         sb.append("""<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">""").append('\n')
         entries.forEach { entry ->
             sb.append("  <url><loc>").append(xmlEscape("$base${entry.fullPath}")).append("</loc>")
-            if (!entry.lastMod.isNullOrBlank()) {
-                sb.append("<lastmod>").append(xmlEscape(entry.lastMod)).append("</lastmod>")
+            validIsoDate(entry.lastMod)?.let { lm ->
+                sb.append("<lastmod>").append(xmlEscape(lm)).append("</lastmod>")
             }
             sb.append("</url>\n")
         }
         sb.append("</urlset>\n")
         return sb.toString()
     }
+
+    private fun validIsoDate(raw: String?): String? =
+        raw?.trim()?.takeIf { Regex("^\\d{4}-\\d{2}-\\d{2}(T.*)?$").matches(it) }
 
     private fun xmlEscape(s: String): String =
         s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")

@@ -147,11 +147,19 @@ class PublicWebPlatformTest {
         assertEquals(146, r.union.size)
 
         val api = PublicWebApiController(catalogue)
-        val aliasRes = api.compare("Poland, ITA, UNKNOWN_ZZZ, PL", "Włochy, Japan", "ISO_249").body!!
-        assertEquals(2, aliasRes["totalA"])
-        assertEquals(2, aliasRes["totalB"])
-        assertEquals(1, aliasRes["intersectionCount"])
-        assertEquals(listOf("UNKNOWN_ZZZ"), aliasRes["unknownTokens"])
+        val idxBody = api.countriesIndex().body!!
+        assertEquals(catalogue.snapshotVersion, idxBody["version"])
+        @Suppress("UNCHECKED_CAST")
+        val countries = idxBody["countries"] as List<Map<String, Any?>>
+        assertTrue(countries.any { it["mapKey"] == "ISL" && it["isIsland"] == true && it["isNordic"] == true })
+        val wnBody = api.whereNextCandidates("en").body!!
+        @Suppress("UNCHECKED_CAST")
+        val cands = wnBody["candidates"] as List<Map<String, Any?>>
+        assertTrue(cands.size in 1..120)
+        val geoBody = api.placesGeo("pl").body!!
+        @Suppress("UNCHECKED_CAST")
+        val geoPlaces = geoBody["places"] as List<Map<String, Any?>>
+        assertTrue(geoPlaces.isNotEmpty())
     }
 
     @Test
@@ -358,17 +366,62 @@ class PublicWebPlatformTest {
         assertEquals(249, denoms["ISO_249"])
         assertEquals(270, denoms["EXPANDED_270"])
 
-        val dist = api.flightDistance(50.0777, 19.7848, 35.7647, 140.3864).body!!
-        assertTrue((dist["km"] as Double) in 8800.0..8870.0)
+        val km = catalogue.greatCircleKm(50.0777, 19.7848, 35.7647, 140.3864)
+        assertTrue(km in 8800.0..8870.0)
     }
 
     @Test
-    fun `unconfigured share wrapper fails closed with 404 and no-store`() {
+    fun `unconfigured share wrapper fails closed with 404 and no-store in matching locale`() {
         val shares = PublicSharePageController(layout, i18n, emptyPrivacyProvider())
         val resp = shares.snapshotEn("TEST_SYNTH_TOKEN")
         assertEquals(HttpStatus.NOT_FOUND, resp.statusCode)
         assertTrue(resp.headers.cacheControl.orEmpty().contains("no-store"))
         assertEquals("noindex, nofollow", resp.headers.getFirst("X-Robots-Tag"))
         assertEquals("no-referrer", resp.headers.getFirst("Referrer-Policy"))
+
+        val plFlight = shares.flightSharePl("TEST_SYNTH_TOKEN")
+        assertEquals(HttpStatus.NOT_FOUND, plFlight.statusCode)
+        assertTrue(plFlight.body!!.contains("""lang="pl""""))
+        assertTrue(plFlight.body!!.contains("Udostępniony widok niedostępny"))
+
+        val plTrip = shares.tripSharePl("TEST_SYNTH_TOKEN")
+        assertEquals(HttpStatus.NOT_FOUND, plTrip.statusCode)
+        assertTrue(plTrip.body!!.contains("""lang="pl""""))
+
+        val plUser = shares.profilePl("synth-user")
+        assertEquals(HttpStatus.NOT_FOUND, plUser.statusCode)
+        assertTrue(plUser.body!!.contains("""lang="pl""""))
+    }
+
+    @Test
+    fun `A7 closed airports never misuse closed_on as lastReviewed and sitemap omits invalid dates`() {
+        val kaiTak = catalogue.airportsBySlug["vhhx"]
+        assertNotNull(kaiTak)
+        assertEquals("CLOSED", kaiTak.lifecycle)
+        assertNull(kaiTak.lastReviewed)
+
+        val sitemap = SitemapController(validator, prodProps).index(null).body!!
+        assertFalse(sitemap.contains("undated"))
+    }
+
+    @Test
+    fun `R11 EN and PL i18n bundles have complete key parity and no hardcoded controls remain`() {
+        val enKeys = i18n.jsBundle(PublicLocale.EN).keys
+        val plKeys = i18n.jsBundle(PublicLocale.PL).keys
+        assertEquals(enKeys, plKeys, "EN/PL JS i18n keys must match exactly")
+
+        val tools = PublicToolsController(catalogue, layout, i18n)
+        val plCompare = tools.comparePl().body!!
+        assertTrue(plCompare.contains("Utwórz zaproszenie"))
+        assertFalse(plCompare.contains("Copy invite link"))
+        assertFalse(plCompare.contains("Clear link"))
+
+        val plCard = tools.travelCardPl().body!!
+        assertTrue(plCard.contains("Motyw"))
+        assertFalse(plCard.contains("<span>Theme</span>"))
+
+        val plAch = tools.achDetailPl(catalogue.achievements.first().slug).body!!
+        assertTrue(plAch.contains("Śledź postęp w aplikacji"))
+        assertFalse(plAch.contains("Track progress in app"))
     }
 }

@@ -67,6 +67,12 @@ class SecurityConfiguration {
                 ).permitAll()
                 it.requestMatchers(HttpMethod.GET, "/api/v1/public/snapshots/**", "/api/v1/public/live").permitAll()
                 it.requestMatchers(
+                    HttpMethod.POST,
+                    "/api/v1/public/compare-invitations",
+                    "/api/v1/public/compare-invitations/resolve",
+                    "/api/v1/public/compare-invitations/revoke"
+                ).permitAll()
+                it.requestMatchers(
                     HttpMethod.GET,
                     "/.well-known/oauth-protected-resource",
                     "/.well-known/oauth-protected-resource/**",
