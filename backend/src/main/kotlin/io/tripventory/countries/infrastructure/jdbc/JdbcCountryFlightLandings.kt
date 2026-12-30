@@ -23,6 +23,27 @@ internal data class CountryDeparture(val id: UUID, val airportId: UUID, val at: 
 
 internal data class CountryArrival(val id: UUID, val at: Instant?, val date: LocalDate)
 
+/** Resolve labels once per result set, independent of SELECT column order. */
+internal class CountryFlightReadColumns(rs: ResultSet) {
+    val id = rs.findColumn("activity_id")
+    val status = rs.findColumn("flight_status")
+    val flightNumber = rs.findColumn("flight_number")
+    val origin = rs.findColumn("origin_airport_id")
+    val destination = rs.findColumn("destination_id")
+    val destinationKnown = rs.findColumn("destination_known")
+    val coherentDuration = rs.findColumn("coherent_duration")
+    val carrier = rs.findColumn("carrier")
+    val scheduledDepartureDay = rs.findColumn("scheduled_dep_day")
+    val departureMicros = rs.findColumn("dep_micros")
+    val departureDay = rs.findColumn("dep_day")
+    val arrivalMicros = rs.findColumn("arr_micros")
+    val arrivalDay = rs.findColumn("arr_day")
+    val precision = rs.findColumn("time_precision")
+    val spanStart = rs.findColumn("departure_span_start")
+    val spanEnd = rs.findColumn("departure_span_end")
+    val mode = rs.findColumn("mode")
+}
+
 internal class JdbcCountryFlightLandings(private val jdbc: JdbcTemplate) {
     private data class Flight(
         val departure: CountryDeparture,
@@ -58,12 +79,14 @@ internal class JdbcCountryFlightLandings(private val jdbc: JdbcTemplate) {
         includeOverview: Boolean = false,
         includeContacts: Boolean = false,
         selectedFlightId: UUID? = null,
+        observer: java.util.function.BiConsumer<String, Long>? = null,
     ): CountryFlightOverview {
         require(selectedFlightId == null || (!includeOverview && !includeContacts))
         val arrivalOrder = if (includeOverview) "" else
             """ORDER BY COALESCE(f.actual_arrival_at, f.scheduled_arrival_at,
                                   COALESCE(f.scheduled_arrival_date, f.departure_span_end)::timestamp AT TIME ZONE 'UTC'), f.activity_id"""
-        val flights = jdbc.query(
+        var readColumns: CountryFlightReadColumns? = null
+        val flights = flightReadPhase(observer, "flight-read-rows") { jdbc.query(
             """SELECT f.activity_id, f.flight_status, f.flight_number, f.origin_airport_id,
                       CASE WHEN f.flight_status = 'DIVERTED' THEN COALESCE(f.actual_destination_airport_id, f.destination_airport_id)
                            ELSE f.destination_airport_id END AS destination_id,
@@ -85,25 +108,26 @@ internal class JdbcCountryFlightLandings(private val jdbc: JdbcTemplate) {
                   AND f.flight_status IN ('COMPLETED', 'DIVERTED', 'PLANNED')
                 $arrivalOrder""".trimIndent(),
             { rs, _ ->
-                val id = rs.getObject("activity_id", UUID::class.java)
+                val columns = readColumns ?: CountryFlightReadColumns(rs).also { readColumns = it }
+                val id = rs.getObject(columns.id, UUID::class.java)
                 Flight(
-                    CountryDeparture(id, rs.getObject("origin_airport_id", UUID::class.java),
-                        rs.flightInstant("dep_micros"), rs.flightDate("dep_day")),
-                    CountryArrival(id, rs.flightInstant("arr_micros"), rs.flightDate("arr_day")),
-                    rs.getString("flight_status"),
-                    rs.getObject("destination_id", UUID::class.java),
-                    rs.getString("carrier")?.takeIf(String::isNotBlank),
-                    rs.flightDate("scheduled_dep_day"),
-                    rs.getString("flight_number").orEmpty(),
-                    rs.getString("mode"),
-                    rs.getString("time_precision") ?: "EXACT_INSTANT",
-                    rs.getObject("departure_span_start", LocalDate::class.java),
-                    rs.getObject("departure_span_end", LocalDate::class.java),
-                    rs.getBoolean("destination_known"),
-                    rs.getBoolean("coherent_duration"),
+                    CountryDeparture(id, rs.getObject(columns.origin, UUID::class.java),
+                        rs.flightInstant(columns.departureMicros), rs.flightDate(columns.departureDay)),
+                    CountryArrival(id, rs.flightInstant(columns.arrivalMicros), rs.flightDate(columns.arrivalDay)),
+                    rs.getString(columns.status),
+                    rs.getObject(columns.destination, UUID::class.java),
+                    rs.getString(columns.carrier)?.takeIf(String::isNotBlank),
+                    rs.flightDate(columns.scheduledDepartureDay),
+                    rs.getString(columns.flightNumber).orEmpty(),
+                    rs.getString(columns.mode),
+                    rs.getString(columns.precision) ?: "EXACT_INSTANT",
+                    rs.getObject(columns.spanStart, LocalDate::class.java),
+                    rs.getObject(columns.spanEnd, LocalDate::class.java),
+                    rs.getBoolean(columns.destinationKnown),
+                    rs.getBoolean(columns.coherentDuration),
                 )
             }, userId
-        )
+        ) }
         // A selected landing enriches only its own endpoints. Keep every owned flight below
         // for classification: a different (even planned) onward departure can change transit.
         val projectedIndices = if (selectedFlightId == null) flights.indices else {
@@ -122,14 +146,19 @@ internal class JdbcCountryFlightLandings(private val jdbc: JdbcTemplate) {
             }
             ids.forEach { add(it.toString()) }
         } else emptySet()
-        if (landed.isEmpty()) return CountryFlightOverview(emptyList(), emptyList(), footprintAirportIds)
+        if (landed.isEmpty()) {
+            observer?.let {
+                for (phase in listOf("flight-read-airports", "flight-read-facts", "flight-read-landings", "flight-read-overview")) it.accept(phase, 0L)
+            }
+            return CountryFlightOverview(emptyList(), emptyList(), footprintAirportIds)
+        }
         val airportIds = buildSet {
             landed.forEach {
                 if (it.destinationKnown) add(it.destinationId)
                 if (includeIata || includeOverview || includeContacts) add(it.departure.airportId)
             }
         }.toTypedArray()
-        val airports = airports(airportIds)
+        val airports = flightReadPhase(observer, "flight-read-airports") { airports(airportIds) }
         val lineage = if (includeIata) iataLineage(airportIds) else emptyMap()
         // SQL already limits candidates to COMPLETED, DIVERTED and PLANNED. Build each
         // immutable classifier fact once, including its override; onward ordering ignores overrides.
@@ -137,9 +166,12 @@ internal class JdbcCountryFlightLandings(private val jdbc: JdbcTemplate) {
         // Repeated endpoints dominate long passenger histories. Intern their text
         // representation within this read only; do not retain user data across calls.
         val airportKeys = HashMap<UUID, String>()
-        val facts = flights.map { it.toFact(destinationAirportId = it.destinationId, override = it.overrideMode, airportKeys = airportKeys) }
+        val facts = flightReadPhase(observer, "flight-read-facts") {
+            flights.map { it.toFact(destinationAirportId = it.destinationId, override = it.overrideMode, airportKeys = airportKeys) }
+        }
         val classifier = LandingClassifier(facts, thresholdMinutes)
-        val landings = projectedIndices.mapNotNull { index ->
+        // Includes the classifier's lazy sort, decisions and landing DTO materialization.
+        val landings = flightReadPhase(observer, "flight-read-landings") { projectedIndices.mapNotNull { index ->
             val flight = flights[index]
             if ((flight.status != "COMPLETED" && flight.status != "DIVERTED") || !flight.destinationKnown) return@mapNotNull null
             val destination = airports[flight.destinationId] ?: return@mapNotNull null
@@ -171,8 +203,8 @@ internal class JdbcCountryFlightLandings(private val jdbc: JdbcTemplate) {
                 constituentId = destination.constituentId,
                 constituentName = destination.constituentName,
             )
-        }
-        val overviewFlights = if (includeOverview) landed.map { flight ->
+        } }
+        val overviewFlights = flightReadPhase(observer, "flight-read-overview") { if (includeOverview) landed.map { flight ->
             OverviewFlightRead(
                 departure = flight.departure.at,
                 arrival = flight.arrival.at,
@@ -192,7 +224,7 @@ internal class JdbcCountryFlightLandings(private val jdbc: JdbcTemplate) {
                 arrivalDate = flight.arrival.date.takeIf { flight.destinationKnown },
                 coherentDuration = flight.coherentDuration,
             )
-        } else emptyList()
+        } else emptyList() }
         val contacts = if (includeContacts) endpointContacts(landed, airports, classifier) else emptyList()
         return CountryFlightOverview(landings, overviewFlights, footprintAirportIds, contacts)
     }
@@ -253,9 +285,17 @@ internal class JdbcCountryFlightLandings(private val jdbc: JdbcTemplate) {
         )
     }
 
-    private fun ResultSet.flightDate(column: String): LocalDate = LocalDate.ofEpochDay(getLong(column))
+    private inline fun <T> flightReadPhase(observer: java.util.function.BiConsumer<String, Long>?, name: String, read: () -> T): T {
+        if (observer == null) return read()
+        val start = System.nanoTime()
+        val result = read()
+        observer.accept(name, System.nanoTime() - start)
+        return result
+    }
 
-    private fun ResultSet.flightInstant(column: String): Instant? {
+    private fun ResultSet.flightDate(column: Int): LocalDate = LocalDate.ofEpochDay(getLong(column))
+
+    private fun ResultSet.flightInstant(column: Int): Instant? {
         val micros = getLong(column)
         if (wasNull()) return null
         return Instant.ofEpochSecond(POSTGRES_EPOCH_SECONDS + micros / 1_000_000, micros % 1_000_000 * 1_000)

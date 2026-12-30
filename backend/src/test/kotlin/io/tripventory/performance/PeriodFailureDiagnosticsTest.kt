@@ -34,11 +34,29 @@ class PeriodFailureDiagnosticsTest {
     }
 
     @Test
+    fun `nested flight phases are not double counted or accepted beyond their parent`() {
+        val phases = mapOf("flight-read" to 70L, "non-flight-sources" to 10L, "flight-facts" to 5L,
+            "country-evidence" to 2L, "country-metadata" to 3L, "city-membership" to 1L,
+            "attraction-membership" to 1L, "assembly" to 3L, "summary" to 4L,
+            "flight-read-options" to 2L, "flight-read-rows" to 30L, "flight-read-airports" to 5L,
+            "flight-read-facts" to 8L, "flight-read-landings" to 15L, "flight-read-overview" to 4L)
+        assertEquals(1L to 6L, periodPhaseAccounting(100L, phases))
+        assertFailsWith<IllegalStateException> {
+            periodPhaseAccounting(100L, phases + ("flight-read-rows" to 37L))
+        }
+        assertFailsWith<IllegalStateException> { periodPhaseAccounting(98L, phases) }
+        assertFailsWith<IllegalStateException> { periodPhaseAccounting(100L, phases - "flight-read-options") }
+    }
+
+    @Test
     fun `the opt-in probe reports each phase and process context separately`() {
         val messages = mutableListOf<String>()
         reportPeriodFailurePhases(emit = messages::add) { observer ->
             for (phase in listOf("flight-read", "non-flight-sources", "flight-facts", "country-evidence",
-                "country-metadata", "city-membership", "attraction-membership", "assembly", "summary")) {
+                "country-metadata", "city-membership", "attraction-membership", "assembly", "summary",
+                "flight-read-options", "flight-read-rows", "flight-read-airports", "flight-read-facts",
+                "flight-read-landings", "flight-read-overview")) {
+                // A zero-size synthetic sample checks the reporting contract without fake timings.
                 observer.accept(phase, 0L)
             }
         }
@@ -46,6 +64,8 @@ class PeriodFailureDiagnosticsTest {
         messages.forEachIndexed { index, message ->
             assertEquals(true, message.contains("sample=${index + 1} "))
             assertEquals(true, message.contains("summary=0.0"))
+            assertEquals(true, message.contains("flight-read-rows=0.0"))
+            assertEquals(true, message.contains("flight_read_unattributed_ms=0.0"))
             assertEquals(true, message.contains("process_gc_count="))
         }
     }

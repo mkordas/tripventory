@@ -51,7 +51,9 @@ class TravelAnalyticsFactsLoader(
     fun loadWithPhases(userId: UUID, observer: BiConsumer<String, Long>): AnalyticsFacts = facts(userId, observer = observer)
 
     private fun facts(userId: UUID, countriesOnly: Boolean = false, observer: BiConsumer<String, Long>? = null): AnalyticsFacts {
-        val (options, flightRead) = analyticsPhase(observer, "flight-read") { countries.analyticsFlights(userId) }
+        val (options, flightRead) = analyticsPhase(observer, "flight-read") {
+            if (observer == null) countries.analyticsFlights(userId) else countries.analyticsFlightsWithPhases(userId, observer)
+        }
         // Geography depends on entity and explicit sides, not on the number of repeated visits.
         // Expand each original typed source below, using its own authoritative dates.
         val projection = analyticsPhase(observer, "non-flight-sources") { footprint.countryAnalyticsProjection(userId) }

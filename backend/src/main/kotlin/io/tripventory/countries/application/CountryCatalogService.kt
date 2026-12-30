@@ -213,6 +213,17 @@ class CountryCatalogService(
         return options to repository.findAnalyticsFlightOverview(userId, options.transitThresholdMinutes)
     }
 
+    internal fun analyticsFlightsWithPhases(
+        userId: UUID, observer: java.util.function.BiConsumer<String, Long>,
+    ): Pair<CountryCountingOptions, CountryFlightOverview> {
+        val start = System.nanoTime()
+        val options = loadCountingOptions(userId)
+        observer.accept("flight-read-options", System.nanoTime() - start)
+        return options to repository.findAnalyticsFlightOverviewWithPhases(
+            userId, options.transitThresholdMinutes, observer,
+        )
+    }
+
     fun overviewCountries(
         userId: UUID, acceptLanguage: String?, options: CountryCountingOptions, landings: List<FlightLanding>,
         candidateIds: Set<UUID>, includeStoredVisits: Boolean, readLifetimeLastVisit: Boolean = true

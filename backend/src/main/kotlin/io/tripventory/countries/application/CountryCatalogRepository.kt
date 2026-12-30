@@ -16,6 +16,10 @@ interface CountryCatalogRepository {
     /** Exact same flight and landing facts; analytics consumes no date-specific landing labels. */
     fun findAnalyticsFlightOverview(userId: UUID, thresholdMinutes: Int): CountryFlightOverview =
         findFlightOverview(userId, thresholdMinutes)
+    /** Extra timing is opt-in only; non-JDBC adapters preserve the ordinary result. */
+    fun findAnalyticsFlightOverviewWithPhases(
+        userId: UUID, thresholdMinutes: Int, observer: java.util.function.BiConsumer<String, Long>,
+    ): CountryFlightOverview = findAnalyticsFlightOverview(userId, thresholdMinutes)
     /** Eligible endpoint contacts of landed flights (`TV-340`); one read, no history scan beyond the user's flights. */
     fun findAirportContacts(userId: UUID, thresholdMinutes: Int): List<AirportContactRead>
     /** Constituent and sovereign country entity IDs of one airport (`O(1)` indexed lookup). */

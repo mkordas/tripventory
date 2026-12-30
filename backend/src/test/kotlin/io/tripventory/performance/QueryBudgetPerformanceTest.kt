@@ -389,6 +389,18 @@ internal fun reportOverviewFailurePhases(
 private const val PERIOD_DIAGNOSTIC_PREFIX = "TRIPVENTORY_PERIOD_FAILURE_DIAGNOSTIC"
 private val PERIOD_DIAGNOSTIC_PHASES = setOf("flight-read", "non-flight-sources", "flight-facts",
     "country-evidence", "country-metadata", "city-membership", "attraction-membership", "assembly", "summary")
+private val PERIOD_FLIGHT_READ_PHASES = setOf("flight-read-options", "flight-read-rows", "flight-read-airports",
+    "flight-read-facts", "flight-read-landings", "flight-read-overview")
+
+/** Nested measurements explain flight-read; only top-level phases explain total. */
+internal fun periodPhaseAccounting(total: Long, phases: Map<String, Long>): Pair<Long, Long> {
+    check(phases.keys == PERIOD_DIAGNOSTIC_PHASES + PERIOD_FLIGHT_READ_PHASES)
+    check(phases.values.all { it >= 0L })
+    val accounted = PERIOD_DIAGNOSTIC_PHASES.sumOf { phases.getValue(it) }
+    val flightAccounted = PERIOD_FLIGHT_READ_PHASES.sumOf { phases.getValue(it) }
+    check(total >= accounted && phases.getValue("flight-read") >= flightAccounted)
+    return (total - accounted) to (phases.getValue("flight-read") - flightAccounted)
+}
 
 /** After the three original measured shapes, and never during paired comparison. */
 internal fun withPeriodFailureDiagnostics(
@@ -433,17 +445,19 @@ internal fun reportPeriodFailurePhases(
         val cpuBefore = cpu()
         val start = System.nanoTime()
         probe(java.util.function.BiConsumer { phase, duration ->
-            check(phase in PERIOD_DIAGNOSTIC_PHASES && duration >= 0L && phases.put(phase, duration) == null)
+            check(phase in PERIOD_DIAGNOSTIC_PHASES + PERIOD_FLIGHT_READ_PHASES &&
+                duration >= 0L && phases.put(phase, duration) == null)
         })
         val total = System.nanoTime() - start
         val cpuNanos = delta(cpuBefore, cpu())
         val gc = delta(gcBefore, gcCount())
         val gcMillis = delta(gcTimeBefore, gcTime())
         val jitMillis = delta(jitBefore, jitTime())
-        check(phases.keys == PERIOD_DIAGNOSTIC_PHASES && total >= phases.values.sum())
+        val (unattributed, flightUnattributed) = periodPhaseAccounting(total, phases)
         val values = phases.entries.joinToString(" ") { (phase, duration) -> "$phase=${duration / 1_000_000.0}" }
         emit("$PERIOD_DIAGNOSTIC_PREFIX sample=${sample + 1} total_ms=${total / 1_000_000.0} " +
-            "unattributed_ms=${(total - phases.values.sum()) / 1_000_000.0} thread_cpu_ms=${cpuNanos?.div(1_000_000.0)} " +
+            "unattributed_ms=${unattributed / 1_000_000.0} flight_read_unattributed_ms=${flightUnattributed / 1_000_000.0} " +
+            "thread_cpu_ms=${cpuNanos?.div(1_000_000.0)} " +
             "process_gc_count=$gc process_gc_ms=$gcMillis process_jit_ms=$jitMillis $values")
     }
 }
