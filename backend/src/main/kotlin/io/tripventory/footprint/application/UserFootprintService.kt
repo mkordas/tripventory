@@ -21,6 +21,10 @@ data class UserFootprintFacts(
     val visits: List<DirectVisitFact>,
     val transitThresholdMinutes: Int,
     val achievements: List<AchievementVisitFact> = emptyList(),
+    /** Loaded alongside the owned flight facts, not inferred from a scheduled diversion endpoint.
+     * Null means the repository cannot vouch for the full set of unknown physical arrivals.
+     */
+    val unknownArrivalFlightIds: Set<String>? = null,
 )
 
 data class NonFlightFootprintFacts(

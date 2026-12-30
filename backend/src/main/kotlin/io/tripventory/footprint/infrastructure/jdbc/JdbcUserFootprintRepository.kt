@@ -36,16 +36,21 @@ class JdbcUserFootprintRepository(private val jdbc: JdbcTemplate) : UserFootprin
 
     override fun loadRegionalFacts(userId: UUID): UserFootprintFacts = facts(userId, regional = true)
 
-    private fun facts(userId: UUID, regional: Boolean) = UserFootprintFacts(
-        flights = flights(userId, regional),
-        stops = stops(userId, regional = regional),
-        visits = visits(userId, regional = regional),
-        achievements = achievements(userId),
-        transitThresholdMinutes = jdbc.query(
-            "SELECT transit_threshold_minutes FROM user_country_counting_options WHERE user_id = ?",
-            { rs, _ -> rs.getInt(1) }, userId
-        ).firstOrNull() ?: FootprintPolicy.DEFAULT_TRANSIT_THRESHOLD_MINUTES
-    )
+    private fun facts(userId: UUID, regional: Boolean): UserFootprintFacts {
+        val unknownArrivals = hashSetOf<String>()
+        val flights = flights(userId, regional, unknownArrivals)
+        return UserFootprintFacts(
+            flights = flights,
+            stops = stops(userId, regional = regional),
+            visits = visits(userId, regional = regional),
+            achievements = achievements(userId),
+            transitThresholdMinutes = jdbc.query(
+                "SELECT transit_threshold_minutes FROM user_country_counting_options WHERE user_id = ?",
+                { rs, _ -> rs.getInt(1) }, userId
+            ).firstOrNull() ?: FootprintPolicy.DEFAULT_TRANSIT_THRESHOLD_MINUTES,
+            unknownArrivalFlightIds = unknownArrivals,
+        )
+    }
 
     override fun loadFactsAbout(userId: UUID, entityIds: Set<String>): UserFootprintFacts {
         val subjects = entityIds.map(UUID::fromString).toTypedArray()
@@ -74,7 +79,7 @@ class JdbcUserFootprintRepository(private val jdbc: JdbcTemplate) : UserFootprin
     // they can turn a landing into transit but never imply a trip. UNCONFIRMED and CANCELLED flights are ignored.
     // A diversion with no verified endpoint is still onward context, never regional evidence
     // for the scheduled destination. Leave the established general footprint fallback intact.
-    private fun flights(userId: UUID, regional: Boolean): List<FlightSegmentFact> = jdbc.query(
+    private fun flights(userId: UUID, regional: Boolean, unknownArrivals: MutableSet<String>): List<FlightSegmentFact> = jdbc.query(
         """SELECT f.activity_id, f.origin_airport_id, 
                   CASE WHEN f.flight_status = 'DIVERTED' THEN COALESCE(f.actual_destination_airport_id, f.destination_airport_id) ELSE f.destination_airport_id END AS destination_airport_id,
                   f.flight_status, f.actual_destination_airport_id,
@@ -89,7 +94,12 @@ class JdbcUserFootprintRepository(private val jdbc: JdbcTemplate) : UserFootprin
              LEFT JOIN flight_country_stay_override o ON o.activity_id = f.activity_id AND o.user_id = f.user_id
             WHERE f.user_id = ? AND f.flight_status IN ('COMPLETED', 'DIVERTED', 'PLANNED') AND $ACTIVE_ACTIVITY
               AND (NOT ? OR a.status = 'COMPLETED' OR (f.flight_status = 'PLANNED' AND a.status = 'PLANNED'))""".trimIndent(),
-        { rs, _ -> rs.toFlight(regional) }, userId, regional
+        { rs, _ ->
+            val flight = rs.toFlight(regional)
+            if (rs.getString("flight_status") == "DIVERTED" && rs.getObject("actual_destination_airport_id") == null)
+                unknownArrivals.add(flight.id)
+            flight
+        }, userId, regional
     )
 
     private fun ResultSet.toFlight(regional: Boolean) = FlightSegmentFact(

@@ -173,6 +173,30 @@ class CountrySealIntegrationTest {
     }
 
     @Test
+    fun `repeated verified arrivals and unknown diversion resolve distinct countries only`() {
+        val pol = countryIdByIso3("POL")
+        val isl = countryIdByIso3("ISL")
+        val deu = countryIdByIso3("DEU")
+        val waw = airportIn(pol, "ZWP")
+        val kef = airportIn(isl, "ZKI")
+        val fra = airportIn(deu, "ZFD")
+        val start = Instant.parse("2024-01-01T10:00:00Z")
+        repeat(5) { day ->
+            val dep = start.plusSeconds(day.toLong() * 86400)
+            flight(waw, kef, dep, dep.plusSeconds(7200))
+        }
+        val unknownDeparture = start.plusSeconds(6 * 86400)
+        val unknown = flight(waw, fra, unknownDeparture, unknownDeparture.plusSeconds(7200))
+        jdbc.update("UPDATE flight_activity SET flight_status = 'DIVERTED' WHERE activity_id = ?", unknown)
+        assertCollectionCanonicalParity()
+        val projection = footprint.collectionVisitedProjection(userId)
+        assertEquals(setOf(unknown.toString()), projection.facts.unknownArrivalFlightIds)
+        val visited = countries.canonicalVisitedCountryIdsForCollection(userId, projection)
+        assertTrue(isl in visited)
+        assertTrue(deu !in visited)
+    }
+
+    @Test
     fun `sync publishes all 81 resolved OK country seal system sets`() {
         val seals = collections.list(userId).filter { it.systemCode?.startsWith("COUNTRY_SEAL_") == true }
         assertEquals(81, seals.size)
@@ -288,12 +312,14 @@ class CountrySealIntegrationTest {
         val dnk = countryIdByIso3("DNK")
         visit(dnk, LocalDate.of(2020, 5, 1))
         val nordics = collections.list(userId).single { it.systemCode == "COUNTRY_SEAL_NORDICS" }
+        assertCollectionCanonicalParity()
         assertEquals(0, nordics.visitedCount)
         assertEquals(false, dnk in countries.canonicalVisitedCountryIds(userId))
         assertEquals("NOT_COLLECTED", memberEvidence.explainMembers(userId, listOf(dnk), seal = true)
             .items.single().unavailableReason)
         val imported = visit(dnk, LocalDate.of(2021, 5, 1))
         jdbc.update("UPDATE visit_episode SET source = 'CSV_IMPORT' WHERE id = ?", imported)
+        assertCollectionCanonicalParity()
         assertEquals(true, dnk in countries.canonicalVisitedCountryIds(userId))
         assertEquals(1, collections.list(userId).single { it.id == nordics.id }.visitedCount)
         assertEquals(1, collections.getOne(userId, nordics.id).visitedCount)
@@ -313,6 +339,7 @@ class CountrySealIntegrationTest {
         visit(cityIn(scotland, "Synthetic Edinburgh"), LocalDate.of(2022, 5, 10))
         visit(cityIn(ireland, "Synthetic Dublin"), LocalDate.of(2022, 5, 12))
         val duo = collections.list(userId).single { it.systemCode == "COUNTRY_SEAL_BRITAIN_IRELAND" }
+        assertCollectionCanonicalParity()
         assertEquals(2, duo.visitedCount)
         assertEquals(2, duo.memberCount)
     }

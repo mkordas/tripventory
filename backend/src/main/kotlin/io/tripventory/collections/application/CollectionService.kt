@@ -311,12 +311,12 @@ private const val MAX_PAGE_SIZE = 200
 private const val COLLECTION_QUERY = """
     SELECT c.id, c.name, c.description, c.created_at, c.collection_kind, c.system_code, c.name_key, c.description_key,
            COUNT(cm.geo_entity_id) AS member_count,
-           COUNT(cm.geo_entity_id) FILTER (
-               WHERE CASE
-                   WHEN c.collection_kind = 'SYSTEM_SET' AND c.system_code LIKE 'COUNTRY_SEAL_%' THEN cm.geo_entity_id = ANY (?::uuid[])
-                   ELSE cm.geo_entity_id = ANY (?::uuid[])
-               END
-           ) AS visited_count
+           COUNT(CASE
+               WHEN c.collection_kind = 'SYSTEM_SET' AND LEFT(c.system_code, 13) = 'COUNTRY_SEAL_' THEN seal_visited.geo_entity_id
+               ELSE visited.geo_entity_id
+           END) AS visited_count
       FROM collection c
       LEFT JOIN collection_member cm ON cm.collection_id = c.id AND cm.removed_at IS NULL
+      LEFT JOIN unnest(?::uuid[]) AS seal_visited(geo_entity_id) ON seal_visited.geo_entity_id = cm.geo_entity_id
+      LEFT JOIN unnest(?::uuid[]) AS visited(geo_entity_id) ON visited.geo_entity_id = cm.geo_entity_id
 """

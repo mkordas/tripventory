@@ -173,21 +173,23 @@ class CountryCatalogService(
     fun canonicalVisitedCountryIdsForCollection(userId: UUID, projection: CollectionVisitedProjection): Set<UUID> {
         val options = canonicalSealOptions(userId)
         val sources = CountrySourceProjection(projection.facts, projection.result, projection.facts.groupedCountryFacts())
-        // The shared LandingClassifier already evaluated all completed/diverted/planned
-        // onward context. Both TIMED and DATE_ONLY participate identically in its ordering.
-        // Recheck the threshold before consuming its result; the SQL projection still
-        // excludes unknown diversion destinations, and resolves exact constituent roots.
-        val stayIds = projection.result.landings.asSequence()
-            .filter { it.value == LandingClass.STAY }.map { UUID.fromString(it.key) }.toSet()
-        val roots = if (projection.facts.transitThresholdMinutes == options.transitThresholdMinutes)
-            repository.findCollectionStayRoots(userId, stayIds) else null
-        if (roots == null) {
+        // Reuse the same classified owned snapshot: unknown diverted endpoints are
+        // marked by the repository while reading each fact, rather than re-reading ID lists.
+        val unknown = projection.facts.unknownArrivalFlightIds
+        val landingCountries = if (unknown != null && projection.facts.transitThresholdMinutes == options.transitThresholdMinutes) {
+            val airportIds = projection.facts.flights.asSequence()
+                .filter { !it.contextOnly && it.id !in unknown && projection.result.landings[it.id] == LandingClass.STAY }
+                .map { it.arrivalAirportId }.distinct().map(UUID::fromString).toSet()
+            repository.findCollectionStayCountries(airportIds, options.countIntegralOverseasInSovereign)
+        } else null
+        if (landingCountries == null) {
             val landings = repository.findFlightLandings(userId, options.transitThresholdMinutes, includeIata = false)
-            return countryEvidence.readSources(options, landings, sources).mapTo(linkedSetOf()) { UUID.fromString(it.entityId) }
+            return countryEvidence.readSources(options, landings, sources, presenceOnly = true)
+                .mapTo(linkedSetOf()) { UUID.fromString(it.entityId) }
         }
-        val nonFlight = countryEvidence.readSources(options, emptyList(), sources)
+        val nonFlight = countryEvidence.readSources(options, emptyList(), sources, presenceOnly = true)
             .mapTo(linkedSetOf()) { UUID.fromString(it.entityId) }
-        return nonFlight + countryEvidence.landingCountryIds(options, roots)
+        return nonFlight + landingCountries
     }
 
     private fun canonicalSealOptions(userId: UUID): CountryCountingOptions =
