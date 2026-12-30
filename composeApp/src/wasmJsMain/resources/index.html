@@ -120,12 +120,21 @@
         code.textContent = "TV-" + reason + " / " + stage();
         code.hidden = error.hidden = retry.hidden = false;
       };
+      // A first-frame exception can stop rendering without a context-loss event.
+      // WebKit can also report asynchronous WebGL setup failures as rejections.
+      const renderFailure = reason => {
+        if (stage() === "RENDER" && !attempts && app.querySelector("compose-component")) {
+          recover(reason);
+        } else {
+          failed(reason);
+        }
+      };
       const onError = event => {
         if (event.target instanceof HTMLScriptElement) failed("SCRIPT");
-        else if (event instanceof ErrorEvent) failed("RUNTIME");
+        else if (event instanceof ErrorEvent) renderFailure("RUNTIME");
       };
       const onFailure = () => failed("INIT");
-      const onRejection = () => failed("ASYNC");
+      const onRejection = () => renderFailure("ASYNC");
       window.addEventListener("tripventory-startup-failed", onFailure);
       window.addEventListener("error", onError, true);
       window.addEventListener("unhandledrejection", onRejection);
@@ -145,7 +154,7 @@
 
       // Restoring WebGL alone leaves Skia holding invalid GPU resources. Let
       // Compose dispose its old host and rebuild once, even if restore never fires.
-      const recover = () => {
+      const recover = (reason = "WEBGL-LOST") => {
         if (recovering || attempts >= 1) return failed("WEBGL-LOST");
         recovering = true;
         attempts++;
@@ -157,10 +166,12 @@
         error.hidden = retry.hidden = code.hidden = true;
         if (!shell.isConnected) document.body.append(shell);
         report("RECOVERING");
-        recoveryDeadline = setTimeout(() => failed("WEBGL-LOST"), 15000);
+        recoveryDeadline = setTimeout(() => failed(reason), 15000);
         setTimeout(() => {
+          // A delayed first draw may already have revealed a healthy viewport.
+          if (!recovering) return;
           // Compose uses window.devicePixelRatio for both input and rendering.
-          // Only downscale after a loss, and tolerate non-configurable WebKit properties.
+          // Only downscale during recovery, and tolerate non-configurable WebKit properties.
           if (window.devicePixelRatio > 2) {
             try { Object.defineProperty(window, "devicePixelRatio", { configurable: true, value: 2 }); }
             catch (_) { /* Remount at native density. */ }

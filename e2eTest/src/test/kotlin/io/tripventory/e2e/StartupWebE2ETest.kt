@@ -333,6 +333,38 @@ class StartupWebE2ETest : WebE2ESupport() {
     }
 
     @Test
+    @Tag("webkit-recovery")
+    @Tag("hidpi")
+    @Tag("touch")
+    fun `first render runtime error retries once and preserves the failure code`() = withFailureArtifact {
+        page.route("**/composeApp.js") { route ->
+            route.fulfill(Route.FulfillOptions().setContentType("application/javascript").setBody(
+                """
+                for (const mark of ["wasm-main", "storage-ready", "ui-strings-ready", "territories-ready"]) {
+                    performance.mark("tv:" + mark);
+                }
+                const app = document.getElementById("tripventory-app");
+                window.rebuilds = 0;
+                function interrupt() {
+                    app.append(document.createElement("compose-component"));
+                    window.dispatchEvent(new ErrorEvent("error"));
+                }
+                window.addEventListener("tripventory-recreate-viewport", () => {
+                    window.rebuilds++;
+                    window.oldHostRemoved = !app.childElementCount;
+                    if (window.rebuilds === 1) interrupt();
+                });
+                interrupt();
+                """.trimIndent(),
+            ))
+        }
+        page.navigate(webBaseUrl)
+        page.getByText("TV-RUNTIME / RENDER").waitFor()
+        check(page.evaluate("window.rebuilds === 1 && window.oldHostRemoved && devicePixelRatio === 2") == true)
+        assertThat(page.locator("#startup-retry")).isVisible()
+    }
+
+    @Test
     fun `startup failure explains the error and reload recovers`() = withFailureArtifact {
         // Inject the same failure event used by the real bootstrap; do not
         // generate an unrelated console or API error in the smoke suite.
