@@ -159,4 +159,57 @@ class PublicCompareInvitationTest {
         assertEquals(51, r51.body!!["received"])
         assertTrue(r51.headers.cacheControl.orEmpty().contains("no-store"))
     }
+
+    @Test
+    fun `create enforces clientOperationId idempotency without leaking plaintext tokens`() {
+        val clock = MutableClock(Instant.parse("2026-12-30T12:00:00Z"))
+        val service = PublicCompareInvitationService(catalogue, clock = clock)
+        val controller = PublicCompareInvitationController(service)
+
+        val op1 = "synth-op-id-0001"
+        val first = controller.create(CreateCompareInviteRequest(listOf("POL", "ITA"), "UN_193", 7, clientOperationId = op1))
+        assertEquals(HttpStatus.CREATED, first.statusCode)
+        assertEquals(false, first.body!!["duplicate"])
+        val tok1 = first.body!!["shareToken"] as String
+        assertNotNull(first.body!!["manageToken"] as String)
+
+        // Same clientOperationId + equivalent reordered payload -> 200 duplicate with null tokens
+        val replay = controller.create(CreateCompareInviteRequest(listOf("ITA", "POL"), "UN_193", 7, clientOperationId = op1))
+        assertEquals(HttpStatus.OK, replay.statusCode)
+        assertEquals(true, replay.body!!["duplicate"])
+        assertNull(replay.body!!["shareToken"])
+        assertNull(replay.body!!["manageToken"])
+        assertEquals(2, replay.body!!["count"])
+        assertEquals("UN_193", replay.body!!["definition"])
+        assertTrue(replay.headers.cacheControl.orEmpty().contains("no-store"))
+        assertEquals("no-referrer", replay.headers.getFirst("Referrer-Policy"))
+        assertEquals("noindex, nofollow", replay.headers.getFirst("X-Robots-Tag"))
+
+        // Same clientOperationId + different payload -> 409 conflict, original invitation intact
+        val conflictCountries = controller.create(CreateCompareInviteRequest(listOf("POL", "ESP"), "UN_193", 7, clientOperationId = op1))
+        assertEquals(HttpStatus.CONFLICT, conflictCountries.statusCode)
+        assertEquals("operation_payload_conflict", conflictCountries.body!!["error"])
+
+        val conflictDef = controller.create(CreateCompareInviteRequest(listOf("POL", "ITA"), "ISO_249", 7, clientOperationId = op1))
+        assertEquals(HttpStatus.CONFLICT, conflictDef.statusCode)
+        assertEquals("operation_payload_conflict", conflictDef.body!!["error"])
+        assertNotNull(service.resolve(tok1))
+
+        // Fresh intentional clientOperationId with same countries -> 201 distinct invitation
+        val second = controller.create(CreateCompareInviteRequest(listOf("POL", "ITA"), "UN_193", 7, clientOperationId = "synth-op-id-0002"))
+        assertEquals(HttpStatus.CREATED, second.statusCode)
+        val tok2 = second.body!!["shareToken"] as String
+        assertNotEquals(tok1, tok2)
+        assertNotNull(service.resolve(tok1))
+        assertNotNull(service.resolve(tok2))
+
+        // Invalid clientOperationId rejected with 400
+        val badOpShort = controller.create(CreateCompareInviteRequest(listOf("POL"), "UN_193", 7, clientOperationId = "abc"))
+        assertEquals(HttpStatus.BAD_REQUEST, badOpShort.statusCode)
+        assertEquals("invalid_operation_id", badOpShort.body!!["error"])
+
+        val badOpChars = controller.create(CreateCompareInviteRequest(listOf("POL"), "UN_193", 7, clientOperationId = "bad op/id!"))
+        assertEquals(HttpStatus.BAD_REQUEST, badOpChars.statusCode)
+        assertEquals("invalid_operation_id", badOpChars.body!!["error"])
+    }
 }

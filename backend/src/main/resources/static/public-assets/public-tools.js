@@ -563,13 +563,17 @@
       });
     }
 
+    function isNonEmptyStringArray(arr) {
+      return Array.isArray(arr) && arr.every((x) => typeof x === "string" && x.length > 0);
+    }
+
     function isValidStatusPayload(data) {
       return !!(
         data &&
         typeof data === "object" &&
-        Array.isArray(data.checkedTokens) &&
-        Array.isArray(data.activeTokens) &&
-        Array.isArray(data.inactiveTokens)
+        isNonEmptyStringArray(data.checkedTokens) &&
+        isNonEmptyStringArray(data.activeTokens) &&
+        isNonEmptyStringArray(data.inactiveTokens)
       );
     }
 
@@ -610,14 +614,36 @@
             chunk.forEach((tok) => nextUncertain.add(tok));
             return;
           }
+          const hasDuplicates = (arr) => new Set(arr).size !== arr.length;
+          const hasForeign = (arr) => arr.some((tok) => !chunkSet.has(tok));
+          if (
+            hasDuplicates(data.checkedTokens) ||
+            hasDuplicates(data.activeTokens) ||
+            hasDuplicates(data.inactiveTokens) ||
+            hasForeign(data.checkedTokens) ||
+            hasForeign(data.activeTokens) ||
+            hasForeign(data.inactiveTokens)
+          ) {
+            // Malformed batch containing duplicate or foreign tokens: keep entire batch uncertain (A2b).
+            chunk.forEach((tok) => nextUncertain.add(tok));
+            return;
+          }
           const checkedSet = new Set(data.checkedTokens);
           const activeSet = new Set(data.activeTokens);
           const inactiveSet = new Set(data.inactiveTokens);
           chunk.forEach((tok) => {
-            // Only prune tokens explicitly confirmed inactive and NOT marked active (A1a).
-            if (chunkSet.has(tok) && checkedSet.has(tok) && inactiveSet.has(tok) && !activeSet.has(tok)) {
+            const inChecked = checkedSet.has(tok);
+            const inActive = activeSet.has(tok);
+            const inInactive = inactiveSet.has(tok);
+            // Strict disjoint classification (A2b):
+            // - Confirmed inactive iff inChecked && inInactive && !inActive
+            // - Confirmed active   iff inChecked && inActive && !inInactive
+            // - Everything else (including contradictory inActive && inInactive) -> uncertain, never prune.
+            if (inChecked && inInactive && !inActive) {
               confirmedInactive.push(tok);
-            } else if (!checkedSet.has(tok) || (!activeSet.has(tok) && !inactiveSet.has(tok))) {
+            } else if (inChecked && inActive && !inInactive) {
+              // confirmed active
+            } else {
               nextUncertain.add(tok);
             }
           });
@@ -635,6 +661,8 @@
       if (prunedCount > 0) {
         if (openQrToken && confirmedInactive.includes(openQrToken)) openQrToken = null;
         if (inviteStatus) inviteStatus.textContent = t("js.compare.invite_pruned");
+      } else if (inviteStatus && inviteStatus.textContent === t("js.compare.invite_revalidating")) {
+        inviteStatus.textContent = "";
       }
       // Always re-read latest live state from IDB before rendering (never overwrite with stale snapshot).
       renderInviteList(await listInviteRecords());
@@ -781,38 +809,53 @@
       if (legacyBanner) legacyBanner.hidden = true;
     });
 
-    createBtn?.addEventListener("click", async () => {
-      if (createInFlight) return;
-      if (!indexData) indexData = await G.loadCountriesIndex(false);
-      // Strict explicit #cmp-a input — NEVER silently substitute G.loadState().selected when cleared (A1c/A3).
-      const keys = parseTokens(aEl?.value);
-      const def = defEl?.value || "UN_193";
-      if (!keys.length) {
-        if (inviteStatus) inviteStatus.textContent = t("js.compare.invite_empty_input");
-        G.toast(t("js.compare.invite_empty_input"));
-        return;
-      }
-      // Establish recoverable management path BEFORE creating any server invitation (A1c/A3).
-      if (!(await canPersistInvites())) {
-        createBtn.disabled = true;
-        if (inviteStatus) inviteStatus.textContent = t("js.compare.invite_storage_blocked");
-        return;
-      }
+    function makeClientOperationId() {
+      try {
+        if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+          return crypto.randomUUID();
+        }
+      } catch (_) {}
+      const rnd = () => Math.random().toString(36).slice(2, 10);
+      return `tvop-${Date.now().toString(36)}-${rnd()}-${rnd()}`;
+    }
 
+    createBtn?.addEventListener("click", async () => {
+      // Acquire single-flight guard and snapshot inputs SYNCHRONOUSLY before any await (A2a).
+      if (createInFlight) return;
       createInFlight = true;
       createBtn.disabled = true;
+      const keys = parseTokens(aEl?.value);
+      const def = defEl?.value || "UN_193";
+      const clientOperationId = makeClientOperationId();
       try {
+        // Strict explicit #cmp-a input — NEVER silently substitute G.loadState().selected when cleared (A1c/A3).
+        if (!keys.length) {
+          if (inviteStatus) inviteStatus.textContent = t("js.compare.invite_empty_input");
+          G.toast(t("js.compare.invite_empty_input"));
+          return;
+        }
+        if (!indexData) indexData = await G.loadCountriesIndex(false);
+        // Establish recoverable management path BEFORE creating any server invitation (A1c/A3).
+        if (!(await canPersistInvites())) {
+          if (inviteStatus) inviteStatus.textContent = t("js.compare.invite_storage_blocked");
+          return;
+        }
+
         const res = await fetch("/api/v1/public/compare-invitations", {
           method: "POST",
           cache: "no-store",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ countryKeys: keys, definition: def, ttlDays: 7 }),
+          body: JSON.stringify({ countryKeys: keys, definition: def, ttlDays: 7, clientOperationId }),
         });
         if (!res.ok) {
           if (inviteStatus) inviteStatus.textContent = t("js.compare.invite_failed");
           return;
         }
         const data = await res.json();
+        if (data.duplicate === true || !data.shareToken || !data.manageToken) {
+          // Idempotent replay without plaintext tokens: never crash or persist null tokens (A2a).
+          return;
+        }
         const saved = {
           shareToken: data.shareToken,
           manageToken: data.manageToken,
@@ -846,8 +889,15 @@
       } catch (_) {
         if (inviteStatus) inviteStatus.textContent = t("js.compare.invite_failed");
       } finally {
-        createInFlight = false;
-        createBtn.disabled = !(await canPersistInvites());
+        let writable = false;
+        try {
+          writable = await canPersistInvites();
+        } catch (_) {
+          writable = false;
+        } finally {
+          createInFlight = false;
+          createBtn.disabled = !writable;
+        }
       }
     });
 
@@ -894,7 +944,13 @@
         createBtn.disabled = true;
         if (inviteStatus) inviteStatus.textContent = t("js.compare.invite_storage_blocked");
       }
-      renderInviteList(await listInviteRecords());
+      const initialStored = await listInviteRecords();
+      // Keep previously stored invites uncertain until the first /status check confirms them (A2b).
+      initialStored.forEach((r) => uncertainTokens.add(r.shareToken));
+      renderInviteList(initialStored);
+      if (initialStored.length && inviteStatus && writable) {
+        inviteStatus.textContent = t("js.compare.invite_revalidating");
+      }
       await revalidateStoredInvites();
     });
     G.loadCountriesIndex(false).then((d) => { indexData = d; handleIncomingHash(); });

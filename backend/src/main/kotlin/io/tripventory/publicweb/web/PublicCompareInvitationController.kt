@@ -1,5 +1,6 @@
 package io.tripventory.publicweb.web
 
+import io.tripventory.publicweb.compare.CreateCompareInvitationOutcome
 import io.tripventory.publicweb.compare.PublicCompareInvitationService
 import io.tripventory.publicweb.compare.RevokeInvitationOutcome
 import org.springframework.http.CacheControl
@@ -15,6 +16,7 @@ data class CreateCompareInviteRequest(
     val countryKeys: List<String> = emptyList(),
     val definition: String = "UN_193",
     val ttlDays: Long? = null,
+    val clientOperationId: String? = null,
 )
 
 data class ResolveCompareInviteRequest(
@@ -43,29 +45,50 @@ class PublicCompareInvitationController(
     private val service: PublicCompareInvitationService,
 ) {
     @PostMapping(consumes = [MediaType.APPLICATION_JSON_VALUE], produces = [MediaType.APPLICATION_JSON_VALUE])
-    fun create(@RequestBody req: CreateCompareInviteRequest): ResponseEntity<Map<String, Any>> {
+    fun create(@RequestBody req: CreateCompareInviteRequest): ResponseEntity<Map<String, Any?>> {
         if (req.countryKeys.isEmpty() || req.countryKeys.size > PublicCompareInvitationService.MAX_COUNTRIES) {
             return privateResponse(HttpStatus.BAD_REQUEST, mapOf("error" to "invalid_country_count"))
         }
         return try {
-            val created = service.create(req.countryKeys, req.definition, req.ttlDays)
-            privateResponse(
-                HttpStatus.CREATED,
-                mapOf(
-                    "shareToken" to created.shareToken,
-                    "manageToken" to created.manageToken,
-                    "definition" to created.definition,
-                    "count" to created.count,
-                    "expiresAt" to created.expiresAt.toString(),
+            when (val outcome = service.createWithIdempotency(req.countryKeys, req.definition, req.ttlDays, req.clientOperationId)) {
+                is CreateCompareInvitationOutcome.Created -> {
+                    val created = outcome.created
+                    privateResponse(
+                        HttpStatus.CREATED,
+                        mapOf(
+                            "duplicate" to false,
+                            "shareToken" to created.shareToken,
+                            "manageToken" to created.manageToken,
+                            "definition" to created.definition,
+                            "count" to created.count,
+                            "expiresAt" to created.expiresAt.toString(),
+                        ),
+                    )
+                }
+                is CreateCompareInvitationOutcome.DuplicateReplay -> privateResponse(
+                    HttpStatus.OK,
+                    mapOf(
+                        "duplicate" to true,
+                        "shareToken" to null,
+                        "manageToken" to null,
+                        "definition" to outcome.definition,
+                        "count" to outcome.count,
+                        "expiresAt" to outcome.expiresAt.toString(),
+                    ),
                 )
-            )
-        } catch (_: IllegalArgumentException) {
-            privateResponse(HttpStatus.BAD_REQUEST, mapOf("error" to "invalid_country_keys"))
+                CreateCompareInvitationOutcome.PayloadConflict -> privateResponse(
+                    HttpStatus.CONFLICT,
+                    mapOf("error" to "operation_payload_conflict"),
+                )
+            }
+        } catch (ex: IllegalArgumentException) {
+            val code = if (ex.message == "invalid_operation_id") "invalid_operation_id" else "invalid_country_keys"
+            privateResponse(HttpStatus.BAD_REQUEST, mapOf("error" to code))
         }
     }
 
     @PostMapping("/resolve", consumes = [MediaType.APPLICATION_JSON_VALUE], produces = [MediaType.APPLICATION_JSON_VALUE])
-    fun resolve(@RequestBody req: ResolveCompareInviteRequest): ResponseEntity<Map<String, Any>> {
+    fun resolve(@RequestBody req: ResolveCompareInviteRequest): ResponseEntity<Map<String, Any?>> {
         val resolved = service.resolve(req.shareToken)
             ?: return privateResponse(HttpStatus.NOT_FOUND, mapOf("error" to "invitation_unavailable"))
         return privateResponse(
@@ -79,7 +102,7 @@ class PublicCompareInvitationController(
     }
 
     @PostMapping("/status", consumes = [MediaType.APPLICATION_JSON_VALUE], produces = [MediaType.APPLICATION_JSON_VALUE])
-    fun status(@RequestBody req: StatusCompareInvitesRequest): ResponseEntity<Map<String, Any>> {
+    fun status(@RequestBody req: StatusCompareInvitesRequest): ResponseEntity<Map<String, Any?>> {
         if (req.shareTokens.size > PublicCompareInvitationService.MAX_STATUS_BATCH) {
             return privateResponse(
                 HttpStatus.BAD_REQUEST,
@@ -122,7 +145,7 @@ class PublicCompareInvitationController(
                 .build()
         }
 
-    private fun privateResponse(status: HttpStatus, body: Map<String, Any>): ResponseEntity<Map<String, Any>> =
+    private fun privateResponse(status: HttpStatus, body: Map<String, Any?>): ResponseEntity<Map<String, Any?>> =
         ResponseEntity.status(status)
             .cacheControl(CacheControl.noStore().cachePrivate())
             .header("Referrer-Policy", "no-referrer")

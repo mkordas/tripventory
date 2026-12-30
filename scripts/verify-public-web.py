@@ -276,6 +276,163 @@ def run(args):
         a1a_ctx.close()
         results["A1A_BOUNDED_STATUS_BATCHING"] = "PASS (server 400 on 51, client batches 0/1/49/50/51/100/101, failed batch retains + hides Copy/QR, malformed keeps all)"
 
+        # ---- A2b: Contradictory, omitted, foreign, duplicate, non-string /status payloads & initial hydration flash guard ----
+        a2b_ctx = browser.new_context(viewport={"width": 1440, "height": 900})
+        a2b = a2b_ctx.new_page()
+        disable_webgl2(a2b)
+        a2b.goto(f"{base}/compare", wait_until="networkidle")
+        clear_all_stores(a2b)
+        tok_c = make_tok("CONTRA", 1)
+        seed_invite_idb(a2b, [{
+            "shareToken": tok_c,
+            "manageToken": make_tok("MCONTRA", 1),
+            "expiresAt": "2027-01-06T12:00:00Z",
+            "definition": "UN_193",
+            "count": 2,
+            "createdAtMs": 1700000000001,
+        }])
+
+        def assert_uncertain_kept(label, payload_obj):
+            def handler(route):
+                route.fulfill(status=200, content_type="application/json", body=json.dumps(payload_obj))
+            a2b.route("**/api/v1/public/compare-invitations/status", handler)
+            a2b.reload(wait_until="networkidle")
+            a2b.wait_for_selector('.invite-card[data-invite-index="0"]', timeout=10000)
+            kept_recs = read_invite_idb(a2b)
+            assert len(kept_recs) == 1 and kept_recs[0]["shareToken"] == tok_c, f"A2b {label}: token was pruned! {kept_recs}"
+            assert a2b.locator('.invite-card[data-invite-index="0"] [data-invite-copy]').count() == 0, f"A2b {label}: Copy must be hidden!"
+            assert a2b.locator('.invite-card[data-invite-index="0"] .qr-box svg').count() == 0, f"A2b {label}: QR must be hidden!"
+            assert a2b.locator('.invite-card[data-invite-index="0"] [data-invite-revoke]').count() == 1, f"A2b {label}: Revoke must stay visible!"
+            a2b.unroute("**/api/v1/public/compare-invitations/status", handler)
+
+        # Contradictory: token in BOTH activeTokens AND inactiveTokens
+        assert_uncertain_kept("contradictory", {"maxBatchSize": 50, "checkedTokens": [tok_c], "activeTokens": [tok_c], "inactiveTokens": [tok_c]})
+        # Save sanitized owner uncertain screenshot (zero live tokens, zero QR pixels!)
+        def handle_contra_shot(route):
+            route.fulfill(status=200, content_type="application/json", body=json.dumps({
+                "maxBatchSize": 50, "checkedTokens": [tok_c], "activeTokens": [tok_c], "inactiveTokens": [tok_c]
+            }))
+        a2b.route("**/api/v1/public/compare-invitations/status", handle_contra_shot)
+        a2b.reload(wait_until="networkidle")
+        a2b.wait_for_selector('.invite-card[data-invite-index="0"]', timeout=10000)
+        a2b.screenshot(path=str(out / "r5-compare-owner-uncertain-1440-dark.png"), full_page=False)
+        check_overflow(a2b, "r5-compare-owner-uncertain-1440-dark.png (1440x900)")
+        a2b.unroute("**/api/v1/public/compare-invitations/status", handle_contra_shot)
+
+        # Omitted from checkedTokens, foreign token, duplicate array entries, non-string element
+        assert_uncertain_kept("omitted", {"maxBatchSize": 50, "checkedTokens": [], "activeTokens": [], "inactiveTokens": []})
+        assert_uncertain_kept("foreign", {"maxBatchSize": 50, "checkedTokens": [tok_c], "activeTokens": [tok_c, make_tok("FOREIGN", 9)], "inactiveTokens": []})
+        assert_uncertain_kept("duplicate", {"maxBatchSize": 50, "checkedTokens": [tok_c, tok_c], "activeTokens": [tok_c], "inactiveTokens": []})
+        assert_uncertain_kept("non_string", {"maxBatchSize": 50, "checkedTokens": [tok_c], "activeTokens": [123], "inactiveTokens": []})
+
+        # Initial hydration flash guard: while /status is held, Copy/QR MUST stay hidden; once resolved active, Copy appears!
+        a2b.add_init_script("""(() => {
+            window.__r5InitDeferred = [];
+            const origFetch = window.fetch.bind(window);
+            window.fetch = (url, opts) => {
+                if (String(url).includes('/compare-invitations/status')) {
+                    return new Promise((resolve) => {
+                        window.__r5InitDeferred.push({ resolve });
+                    });
+                }
+                return origFetch(url, opts);
+            };
+        })()""")
+        a2b.reload(wait_until="domcontentloaded")
+        a2b.wait_for_selector('.invite-card[data-invite-index="0"]', timeout=10000)
+        assert a2b.locator('.invite-card[data-invite-index="0"] [data-invite-copy]').count() == 0, "Stale Copy flashed before first revalidation!"
+        assert a2b.locator('.invite-card[data-invite-index="0"] [data-invite-revoke]').count() == 1, "Revoke missing while revalidating!"
+        a2b.evaluate("""(tok) => {
+            for (const d of window.__r5InitDeferred) {
+                d.resolve(new Response(JSON.stringify({
+                    maxBatchSize: 50, checkedTokens: [tok], activeTokens: [tok], inactiveTokens: []
+                }), { status: 200, headers: { 'Content-Type': 'application/json' } }));
+            }
+            window.__r5InitDeferred = [];
+        }""", tok_c)
+        a2b.wait_for_selector('.invite-card[data-invite-index="0"] [data-invite-copy]', timeout=10000)
+        a2b_ctx.close()
+        results["A2B_STRICT_STATUS_AND_NO_FLASH"] = "PASS (contradictory, omitted, foreign, duplicate, non-string all retained as uncertain with Copy/QR hidden and Revoke visible; initial hydration hides Copy until confirmed)"
+
+        # ---- A2a: Server clientOperationId idempotency + conflict + sync frontend single-flight guard ----
+        a2a_ctx = browser.new_context(viewport={"width": 1440, "height": 900})
+        a2a = a2a_ctx.new_page()
+        disable_webgl2(a2a)
+        a2a.goto(f"{base}/compare", wait_until="networkidle")
+        clear_all_stores(a2a)
+        a2a.reload(wait_until="networkidle")
+
+        # Direct API idempotency checks
+        op_id = f"r5-verify-{secrets.token_hex(8)}"
+        api_idem = a2a.evaluate("""async (opId) => {
+            const r1 = await fetch('/api/v1/public/compare-invitations', {
+                method: 'POST', headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({countryKeys: ['POL', 'ITA'], definition: 'UN_193', ttlDays: 7, clientOperationId: opId})
+            });
+            const b1 = await r1.json();
+            const r2 = await fetch('/api/v1/public/compare-invitations', {
+                method: 'POST', headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({countryKeys: ['ITA', 'POL'], definition: 'UN_193', ttlDays: 7, clientOperationId: opId})
+            });
+            const b2 = await r2.json();
+            const r3 = await fetch('/api/v1/public/compare-invitations', {
+                method: 'POST', headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({countryKeys: ['POL', 'ESP'], definition: 'UN_193', ttlDays: 7, clientOperationId: opId})
+            });
+            const b3 = await r3.json();
+            const r4 = await fetch('/api/v1/public/compare-invitations', {
+                method: 'POST', headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({countryKeys: ['POL'], definition: 'UN_193', ttlDays: 7, clientOperationId: 'bad'})
+            });
+            const b4 = await r4.json();
+            // Cleanup created invite
+            if (b1.shareToken && b1.manageToken) {
+                await fetch('/api/v1/public/compare-invitations/revoke', {
+                    method: 'POST', headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({shareToken: b1.shareToken, manageToken: b1.manageToken})
+                });
+            }
+            return { s1: r1.status, d1: b1.duplicate, s2: r2.status, d2: b2.duplicate, t2: b2.shareToken, m2: b2.manageToken, s3: r3.status, e3: b3.error, s4: r4.status, e4: b4.error };
+        }""", op_id)
+        assert api_idem["s1"] == 201 and api_idem["d1"] is False, f"A2a first create failed: {api_idem}"
+        assert api_idem["s2"] == 200 and api_idem["d2"] is True and api_idem["t2"] is None and api_idem["m2"] is None, f"A2a replay leaked tokens or wrong status: {api_idem}"
+        assert api_idem["s3"] == 409 and api_idem["e3"] == "operation_payload_conflict", f"A2a conflict failed: {api_idem}"
+        assert api_idem["s4"] == 400 and api_idem["e4"] == "invalid_operation_id", f"A2a invalid opId failed: {api_idem}"
+        if not args.skip_db:
+            db_op_rows = int(psql(f"SELECT count(*) FROM public_compare_invitation WHERE client_operation_id = '{op_id}';"))
+            assert db_op_rows == 1, f"A2a expected exactly 1 DB row for {op_id}, got {db_op_rows}"
+
+        # UI double-click / simultaneous activation -> strictly 1 POST with clientOperationId; intentional 2nd click -> 2nd independent invite
+        posted_op_ids = []
+        def track_create(req):
+            if req.method == "POST" and req.url.endswith("/api/v1/public/compare-invitations"):
+                body = json.loads(req.post_data or "{}")
+                posted_op_ids.append(body.get("clientOperationId"))
+        a2a.on("request", track_create)
+        a2a.fill("#cmp-a", "POL, ITA")
+        a2a.evaluate("""() => {
+            const btn = document.getElementById('cmp-create-invite');
+            btn.click();
+            btn.click();
+        }""")
+        a2a.wait_for_function("document.querySelectorAll('.invite-card').length === 1", timeout=10000)
+        a2a.wait_for_function("document.getElementById('cmp-create-invite').disabled === false", timeout=10000)
+        assert len(posted_op_ids) == 1 and posted_op_ids[0], f"A2a double-click sent {len(posted_op_ids)} POSTs: {posted_op_ids}"
+
+        # Second intentional creation creates a second distinct invite with a fresh clientOperationId
+        a2a.click("#cmp-create-invite")
+        a2a.wait_for_function("document.querySelectorAll('.invite-card').length === 2", timeout=10000)
+        assert len(posted_op_ids) == 2 and posted_op_ids[1] and posted_op_ids[1] != posted_op_ids[0], f"A2a second create opIds invalid: {posted_op_ids}"
+        a2a_recs = read_invite_idb(a2a)
+        assert len(a2a_recs) == 2 and a2a_recs[0]["shareToken"] != a2a_recs[1]["shareToken"], "A2a second invite must be distinct!"
+        # Cleanup both created invites via revoke
+        a2a.click('[data-invite-revoke="0"]')
+        a2a.wait_for_function("document.querySelectorAll('.invite-card').length === 1", timeout=10000)
+        a2a.click('[data-invite-revoke="0"]')
+        a2a.wait_for_function("document.querySelectorAll('.invite-card').length === 0", timeout=10000)
+        a2a_ctx.close()
+        results["A2A_IDEMPOTENCY_AND_SINGLE_FLIGHT"] = "PASS (201->200 duplicate null tokens, 409 conflict, 400 invalid opId, 1 DB row, UI double-click=1 POST, intentional 2nd=2 distinct invites)"
+
         # ---- A1b: Delayed deferred /status vs concurrent create B + legacy v1/v2 migration ----
         a1b_ctx = browser.new_context(viewport={"width": 1440, "height": 900})
         a1b = a1b_ctx.new_page()
@@ -292,17 +449,6 @@ def run(args):
             localStorage.setItem('tripventory.compare_invite.v1', JSON.stringify(inv));
         }""", {"shareToken": tok_a, "manageToken": inv_a_resp["manageToken"], "expiresAt": inv_a_resp["expiresAt"], "definition": "UN_193", "count": 1})
 
-        # Hold /status response for [A] while creating B in the SAME tab!
-        deferred_called = {"flag": False}
-        def hold_status(route):
-            if not deferred_called["flag"]:
-                deferred_called["flag"] = True
-                time.sleep(0.8)  # Hold until after B is created below? Better: use Playwright non-blocking delay with second tab trigger!
-                route.fulfill(status=200, content_type="application/json", body=json.dumps({
-                    "maxBatchSize": 50, "checkedTokens": [tok_a], "activeTokens": [], "inactiveTokens": [tok_a]
-                }))
-            else:
-                route.continue_()
         # Deterministic deferred gate via JS fetch override so NO timing sleeps decide outcome!
         a1b.add_init_script("""(() => {
             window.__statusDeferred = [];
@@ -354,7 +500,7 @@ def run(args):
         a1b_ctx.close()
         results["A1B_DELAYED_STATUS_AND_MIGRATION"] = "PASS (legacy v1 migrated, held /status([A]) resolved inactive after B created -> B preserved & live)"
 
-        # ---- A1c: Recipient full clearing on visibilitychange & pageshow + QR decode + auto-revoke ----
+        # ---- A1c: Recipient full clearing on visibilitychange & pageshow + PRIVATE QR decode + auto-revoke ----
         owner_ctx = browser.new_context(viewport={"width": 1440, "height": 900})
         owner = owner_ctx.new_page()
         disable_webgl2(owner)
@@ -364,21 +510,25 @@ def run(args):
         owner.fill("#cmp-a", "POL, ITA, ESP")
         owner.click("#cmp-create-invite")
         owner.wait_for_selector('.invite-card[data-invite-index="0"] .qr-box svg', timeout=10000)
-        owner.locator('.invite-card[data-invite-index="0"] .qr-box svg').screenshot(path=str(out / "r4-compare-qr.png"))
-        owner.screenshot(path=str(out / "r4-compare-owner-1440.png"), full_page=False)
+        tmp_qr_path = out / ".tmp-r5-qr-private.png"
+        owner.locator('.invite-card[data-invite-index="0"] .qr-box svg').screenshot(path=str(tmp_qr_path))
         owner_recs = read_invite_idb(owner)
         share_tok = owner_recs[0]["shareToken"]
         invite_url = f"{base}/compare#invite={share_tok}"
 
-        # Independent QR decode on THIS exact SHA
-        if HAS_ZXING:
-            decoded = zxingcpp.read_barcodes(Image.open(out / "r4-compare-qr.png"))
-            assert decoded and decoded[0].text == invite_url, f"QR round-trip mismatch: {decoded}"
-            results["A1C_QR_DECODE"] = f"PASS (zxing-cpp exact round-trip, {len(decoded[0].text)} chars)"
-        else:
-            results["A1C_QR_DECODE"] = "PENDING (zxing-cpp unavailable in environment)"
+        # Independent QR decode on THIS exact SHA; delete temp QR image immediately afterward so no live QR is retained!
+        try:
+            if HAS_ZXING:
+                decoded = zxingcpp.read_barcodes(Image.open(tmp_qr_path))
+                assert decoded and decoded[0].text == invite_url, f"QR round-trip mismatch: {len(decoded)}"
+                results["A1C_QR_DECODE"] = f"PASS (zxing-cpp exact round-trip, {len(decoded[0].text)} chars, temp QR deleted & invite revoked)"
+            else:
+                results["A1C_QR_DECODE"] = "PENDING (zxing-cpp unavailable in environment)"
+        finally:
+            if tmp_qr_path.exists():
+                tmp_qr_path.unlink()
 
-        # Recipient B opens invite, computes comparison, verifies colored map + counts
+        # Recipient B opens invite, computes comparison, verifies colored map + counts (no live URL saved in screenshots)
         rec_ctx = browser.new_context(viewport={"width": 1440, "height": 900})
         rec = rec_ctx.new_page()
         disable_webgl2(rec)
@@ -389,9 +539,8 @@ def run(args):
         rec.wait_for_function("document.getElementById('cmp-inter').textContent === '1'", timeout=10000)
         assert rec.locator("#cmp-only-a").text_content() == "2"
         assert rec.locator("#cmp-map .cmp-land[fill]").count() >= 3
-        rec.screenshot(path=str(out / "r4-compare-recipient-active-1440.png"), full_page=False)
 
-        # Owner revokes invitation
+        # Owner revokes invitation immediately
         owner.click('[data-invite-revoke="0"]')
         owner.wait_for_function("document.querySelectorAll('.invite-card').length === 0", timeout=10000)
 
@@ -408,7 +557,8 @@ def run(args):
         assert rec.locator("#cmp-union").text_content() == "—"
         assert rec.locator("#cmp-lists").text_content() == ""
         assert rec.locator("#cmp-map .cmp-land[fill]").count() == 0, "Colored map paths leaked after revoke!"
-        rec.screenshot(path=str(out / "r4-compare-recipient-revoked-1440.png"), full_page=False)
+        rec.screenshot(path=str(out / "r5-compare-revoked-1440-dark.png"), full_page=False)
+        check_overflow(rec, "r5-compare-revoked-1440-dark.png (1440x900)")
         rec_ctx.close()
         owner_ctx.close()
 
@@ -450,7 +600,7 @@ def run(args):
         # ---- Optional real PostGIS A2 verification (when --skip-db is not passed) ----
         if not args.skip_db:
             real_slug = psql("SELECT slug FROM sight_catalog_entry WHERE active AND slug IS NOT NULL ORDER BY slug LIMIT 1;")
-            acct = seed_account_and_refresh_cookie(psql, "r4a2", allow_manual=True)
+            acct = seed_account_and_refresh_cookie(psql, "r5a2", allow_manual=True)
             m_ctx = browser.new_context(viewport={"width": 1440, "height": 900})
             m_ctx.add_cookies([{"name": "tripventory_refresh", "value": acct["refresh"], "domain": "127.0.0.1", "path": "/api/v1/auth/sessions", "httpOnly": True, "sameSite": "Lax"}])
             mp = m_ctx.new_page()
@@ -490,12 +640,20 @@ def run(args):
             m_ctx.close()
             results["A2_POSTGIS_PENDING_RETRY"] = f"PASS (visits={v_cnt}, wants={w_cnt}, 0 duplicates)"
 
-        # ---- Responsive captures (390px PL mobile & 1440px EN desktop light/dark) ----
-        for fname, path, w, h, theme in [
-            ("r4-home-en-1440-dark.png", "/", 1440, 900, "dark"),
-            ("r4-home-pl-390-dark.png", "/pl/", 390, 844, "dark"),
-            ("r4-compare-pl-390-dark.png", "/pl/compare", 390, 844, "dark"),
-            ("r4-visited-en-1440-light.png", "/visited-countries", 1440, 900, "light"),
+        # ---- Sanitized responsive captures (390x844 mobile & 1440x900 desktop, EN/PL, dark/light) ----
+        captured_files = [
+            {"file": "r5-compare-owner-uncertain-1440-dark.png", "route": "/compare (uncertain owner state)", "viewport": "1440x900", "locale": "en", "theme": "dark", "sanitized": True},
+            {"file": "r5-compare-revoked-1440-dark.png", "route": "/compare (revoked recipient state)", "viewport": "1440x900", "locale": "en", "theme": "dark", "sanitized": True},
+        ]
+        for fname, path, w, h, locale, theme in [
+            ("r5-home-en-1440-dark.png", "/", 1440, 900, "en", "dark"),
+            ("r5-home-pl-390-dark.png", "/pl/", 390, 844, "pl", "dark"),
+            ("r5-visited-en-1440-light.png", "/visited-countries", 1440, 900, "en", "light"),
+            ("r5-compare-pl-390-dark.png", "/pl/compare", 390, 844, "pl", "dark"),
+            ("r5-studio-en-1440-dark.png", "/travel-card", 1440, 900, "en", "dark"),
+            ("r5-where-next-en-390-dark.png", "/where-next", 390, 844, "en", "dark"),
+            ("r5-explore-en-1440-dark.png", "/explore", 1440, 900, "en", "dark"),
+            ("r5-airports-en-390-light.png", "/airports", 390, 844, "en", "light"),
         ]:
             ctx = browser.new_context(viewport={"width": w, "height": h})
             pg = ctx.new_page()
@@ -505,12 +663,25 @@ def run(args):
             pg.wait_for_timeout(150)
             check_overflow(pg, f"{fname} ({w}x{h})")
             pg.screenshot(path=str(out / fname), full_page=False)
+            captured_files.append({"file": fname, "route": path, "viewport": f"{w}x{h}", "locale": locale, "theme": theme, "sanitized": True})
             ctx.close()
 
         results["A6_RESPONSIVE_OVERFLOW"] = "PASS (0 overflows)" if not overflow_issues else f"FAIL: {overflow_issues}"
         browser.close()
 
-    print(json.dumps(results, indent=2, ensure_ascii=False))
+    git_sha = subprocess.run(["git", "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+    manifest = {
+        "round": 5,
+        "gitSha": git_sha,
+        "timestampUtc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "results": results,
+        "overflowIssues": overflow_issues,
+        "captures": captured_files,
+        "liveQrRetained": False,
+        "liveTokensRetained": False,
+    }
+    (out / "r5-manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    print(json.dumps(manifest, indent=2, ensure_ascii=False))
     if overflow_issues:
         sys.exit(1)
 
