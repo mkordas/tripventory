@@ -597,6 +597,12 @@ internal fun OverviewTravelCard(
                     }
                 }
                 OverviewStatTiles(current, rarestAirport = rarestAirport.takeUnless { privateHistoryDenied })
+                io.tripventory.compose.wrapped.MotionShareAction(
+                    visible = io.tripventory.shared.domain.motion.MotionShareEligibility.overviewPeriod(through),
+                    labelKey = io.tripventory.compose.wrapped.MotionShareLabels.OVERVIEW,
+                    testTag = "overview-share-video",
+                    launch = io.tripventory.compose.wrapped.overviewStory(year),
+                )
             }
             if (!emptyAccount) OverviewSightsMapControl(sightsState, lifetimeOutsidePeriod = figuresPeriod != OverviewPeriod.AllTime)
             io.tripventory.compose.overview.MarginNoteCard(

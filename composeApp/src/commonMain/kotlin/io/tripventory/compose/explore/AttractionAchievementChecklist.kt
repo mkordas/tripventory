@@ -252,6 +252,14 @@ internal fun AttractionAchievementChecklist(
                             )
                         }
                     }
+                    confirmation?.id?.let { confirmationId ->
+                        io.tripventory.compose.wrapped.MotionShareAction(
+                            visible = io.tripventory.shared.domain.motion.MotionShareEligibility.confirmedExperience(true, item.archived),
+                            labelKey = io.tripventory.compose.wrapped.MotionShareLabels.EXPERIENCE,
+                            testTag = "sightach-share-${item.slug}",
+                            launch = io.tripventory.compose.wrapped.experienceStory(confirmationId),
+                        )
+                    }
                     if (!item.archived && confirmation != null && editing == item.slug) {
                         ObservationForm(
                             initial = confirmation.observation, territories = territories, today = today, slug = item.slug,

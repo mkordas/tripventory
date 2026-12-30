@@ -818,7 +818,19 @@ abstract class WebE2ESupport {
                     luma(image.getRGB(column, interior)) >= 10 } * 100 >= columns.size * 85
             }
         }
-        return edge(false) && edge(true)
+        // The real pill has a continuous bright rim around its left and right center,
+        // not just two horizontal boundaries. A filled card can match long edges.
+        fun side(right: Boolean): Boolean {
+            val rows = height * 40 / 100..height * 60 / 100
+            return rows.count { row ->
+                val rim = (0..2).maxOf { distance ->
+                    luma(image.getRGB(if (right) width - 1 - distance else distance, row))
+                }
+                val inside = luma(image.getRGB(if (right) width - 7 else 6, row))
+                rim - inside >= 10
+            } * 100 >= rows.count() * 85
+        }
+        return edge(false) && edge(true) && side(false) && side(true)
     }
 
     protected fun Page.openOverviewDetails(countries: Boolean = false) {
@@ -998,7 +1010,26 @@ abstract class WebE2ESupport {
                                 }
                                 continue
                             }
-                            mouse().click(liveTarget.x + liveTarget.width / 2.0, liveTarget.y + liveTarget.height / 2.0)
+                            // A crop can be valid before a late canvas reflow but obsolete
+                            // by the time the semantics query returns. Require the exact
+                            // same painted pill again and re-read bounds just before clicking.
+                            val finalPixels = paintFrame(deadline, PaintBounds(liveTarget.x, liveTarget.y, liveTarget.width, liveTarget.height))
+                            val lastSampled = sample(deadline)
+                            val finalTarget = lastSampled?.nodes?.bounds(toggleId)
+                            val finalList = lastSampled?.nodes?.bounds("main-scroll-list")
+                            if (finalPixels == null || !pixels!!.contentEquals(finalPixels) ||
+                                lastSampled == null || lastSampled.route != "#/overview" || finalTarget == null || finalList == null ||
+                                !unchanged(liveTarget, finalTarget) || !unchanged(liveList, finalList) ||
+                                lastSampled.nodes.singleOrNull { it.id == toggleId }?.enabled != true) {
+                                stableTarget = null; stableViewport = null; stableClip = null; stableFrames = 0
+                                continue
+                            }
+                            // The synthetic pre-click crop is evidence for RCA if the real
+                            // click still hits another surface. Do not retry a click.
+                            bestEffortCapture {
+                                Files.write(artifactsDirectory().resolve(currentTestName).resolve("overview-disclosure-before-click.png"), finalPixels)
+                            }
+                            mouse().click(finalTarget.x + finalTarget.width / 2.0, finalTarget.y + finalTarget.height / 2.0)
                         }
                         return snapshot
                     }

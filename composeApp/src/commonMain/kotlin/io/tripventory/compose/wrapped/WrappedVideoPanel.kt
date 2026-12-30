@@ -150,9 +150,12 @@ internal fun WrappedVideoPanel(
     exportEnvironment: WrappedMotionExportEnvironment? = null,
     hostExportController: WrappedMotionExportController? = null,
     saveExportFile: ((fileName: String, mimeType: String, bytes: ByteArray, share: Boolean) -> Boolean)? = null,
+    storyContext: io.tripventory.shared.domain.motion.StoryContext? = null,
+    storyApi: io.tripventory.compose.TravelDataApi? = null,
 ) {
     val strings = LocalUiStrings.current
-    val (duration, reduced, safeZone, showGeography) = preferences
+    val (duration, reduced, safeZone) = preferences
+    val showGeography = storyContext == null && preferences.showGeography
     var systemReduced by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
         val scale = coroutineContext[MotionDurationScale] ?: return@LaunchedEffect
@@ -185,9 +188,31 @@ internal fun WrappedVideoPanel(
     var sampleAttempt by remember { mutableIntStateOf(0) }
     val sampleLoad = if (sampleOpen) rememberMiniatureLoad(locale, motionFormat, sampleAttempt) else null
     val sample = (sampleLoad as? MiniatureLoad.Ready)?.preview
-    val personalStory = remember(input, year, locale, duration, motionFormat, explorerRankEnabled, rangeMode, showGeography, atlas, preparingGeography, currentYear) {
-        if (rangeMode || preparingGeography) null else WrappedMotionAssembler.story(input, year, locale, duration, motionFormat, explorerRankEnabled,
-            showGeography = showGeography, atlasAvailable = visibleAtlas.isNotEmpty(), atlasKeys = atlasKeys, currentYear = currentYear)
+    var selectionAttempt by remember(storyContext) { mutableIntStateOf(0) }
+    var selection by remember(accountNamespace, storyContext, locale, storyApi, selectionAttempt) {
+        mutableStateOf<io.tripventory.shared.domain.motion.MotionFactSnapshot?>(null)
+    }
+    var selectionFailed by remember(accountNamespace, storyContext, locale, storyApi, selectionAttempt) { mutableStateOf(false) }
+    LaunchedEffect(accountNamespace, storyContext, locale, storyApi, selectionAttempt) {
+        if (storyContext == null) return@LaunchedEffect
+        selection = io.tripventory.compose.cancellableRunCatching {
+            val raw = storyApi?.motionExportFacts(null, locale, storyContext.kind.name, storyContext.ref)?.snapshot
+                ?: return@cancellableRunCatching null
+            io.tripventory.shared.domain.motion.MotionFactValidator.decodeCanonical(raw.toString()).takeIf {
+                it.locale == locale && it.purpose == io.tripventory.shared.domain.motion.MotionPurpose.PERSONAL_PRIVATE &&
+                    it.privacy == io.tripventory.shared.domain.motion.MotionPrivacyPolicy() &&
+                    it.facts.isNotEmpty() && it.facts.all { fact ->
+                        fact.scope.kind == io.tripventory.shared.domain.motion.MotionFactScopeKind.CURRENT
+                    } && io.tripventory.shared.domain.motion.MotionFactValidator.validate(it).isEmpty()
+            }
+        }.getOrNull()
+        selectionFailed = selection == null
+    }
+    val personalStory = remember(input, year, locale, duration, motionFormat, explorerRankEnabled, rangeMode, showGeography, atlas, preparingGeography, currentYear, storyContext, selection) {
+        if ((storyContext != null && selection == null) || preparingGeography || (rangeMode && storyContext?.kind != io.tripventory.shared.domain.motion.StoryContextKind.SELECTED_ACTIVITIES)) null
+        else WrappedMotionAssembler.story(input, year, locale, duration, motionFormat, explorerRankEnabled,
+            showGeography = showGeography, atlasAvailable = visibleAtlas.isNotEmpty(), atlasKeys = atlasKeys, currentYear = currentYear,
+            storyContext = storyContext, selectedFacts = selection)
     }
     val story = if (sampleOpen) sample?.story else personalStory
     val exportScope = rememberCoroutineScope()
@@ -329,7 +354,7 @@ internal fun WrappedVideoPanel(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             WrappedFilterGroup(strings.text(UiTextMotion.GROUP_PREVIEW)) {
-                WrappedChip(strings.text("motion.geo.toggle"), null, showGeography, "motion-geography") {
+                if (storyContext == null) WrappedChip(strings.text("motion.geo.toggle"), null, showGeography, "motion-geography") {
                     if (!showGeography && atlasStatus != WrappedAtlasStatus.READY) atlasStatus = WrappedAtlasStatus.LOADING
                     onPreferencesChange(preferences.copy(showGeography = !showGeography))
                 }
@@ -432,7 +457,13 @@ internal fun WrappedVideoPanel(
                     }
                     SampleControls()
                 }
-                !sampleOpen && rangeMode -> {
+                !sampleOpen && storyContext != null && selection == null -> {
+                    Text(strings.text(if (selectionFailed) UiText.GENERIC_ERROR else UiText.STATE_LOADING))
+                    if (selectionFailed) TextButton(onClick = { selectionAttempt++ }) {
+                        Text(strings.text(UiText.STATE_RETRY))
+                    }
+                }
+                !sampleOpen && rangeMode && storyContext == null -> {
                     VideoSettings(forceExpanded = true)
                     Text(strings.text(UiTextMotion.JOURNEY_ONLY), modifier = Modifier.testTag("motion-journey"))
                 }
