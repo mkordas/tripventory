@@ -1494,25 +1494,34 @@ abstract class WebE2ESupport {
 
     // One browser snapshot avoids four independent element-handle lookups per frame.
     // Locator unions preserve Playwright's traversal of Compose's open shadow roots.
-    private fun Locator.paintBounds(containerId: String, deadline: Long): Pair<PaintBounds, PaintBounds>? {
+    private data class PaintGeometry(val target: PaintBounds, val pane: PaintBounds, val notice: PaintBounds?)
+
+    private fun Locator.paintBounds(containerId: String, deadline: Long, allowStableNotice: Boolean): PaintGeometry? {
         if (System.nanoTime() >= deadline) return null
         val raw = evaluateAll(
-            """(nodes, containerId) => {
-                if (nodes.length !== 2 || nodes.some(n => !n.id || !n.isConnected || !n.getClientRects().length ||
+            """(nodes, options) => {
+                if (nodes.some(n => !n.id || !n.isConnected || !n.getClientRects().length ||
                     getComputedStyle(n).visibility !== 'visible')) return [];
-                const containers = nodes.filter(n => n.id === containerId);
-                if (containers.length !== 1) return [];
+                const containers = nodes.filter(n => n.id === options.containerId);
+                const notices = nodes.filter(n => n.id === 'offline-copy-notice');
+                const targets = nodes.filter(n => n.id !== options.containerId && n.id !== 'offline-copy-notice');
+                if (containers.length !== 1 || targets.length !== 1 || notices.length > 1 ||
+                    (!options.allowStableNotice && notices.length !== 0)) return [];
                 const rect = n => {
                     const b = n.getBoundingClientRect();
                     return [b.x, b.y, b.width, b.height];
                 };
-                return [...rect(nodes.find(n => n.id !== containerId)), ...rect(containers[0])];
-            }""", containerId,
+                const target = rect(targets[0]);
+                const notice = notices.length ? rect(notices[0]) : [];
+                if (notice.length && target[0] < notice[0] + notice[2] && target[0] + target[2] > notice[0] &&
+                    target[1] < notice[1] + notice[3] && target[1] + target[3] > notice[1]) return [];
+                return [...target, ...rect(containers[0]), ...notice];
+            }""", mapOf("containerId" to containerId, "allowStableNotice" to allowStableNotice),
         ) as? List<*> ?: return null
-        if (raw.size != 8 || System.nanoTime() >= deadline) return null
+        if (raw.size !in setOf(8, 12) || System.nanoTime() >= deadline) return null
         val values = raw.map { (it as? Number)?.toDouble()?.takeIf { it.isFinite() } ?: return null }
         fun bounds(i: Int) = PaintBounds(values[i], values[i + 1], values[i + 2], values[i + 3])
-        return bounds(0) to bounds(4)
+        return PaintGeometry(bounds(0), bounds(4), if (raw.size == 12) bounds(8) else null)
     }
 
     private fun Page.paintFrame(deadline: Long, clip: PaintBounds? = null): ByteArray? {
@@ -1531,9 +1540,9 @@ abstract class WebE2ESupport {
      * identical painted target frames over at least 350 ms, and re-read the complete geometry
      * after each capture. This runs even when no screenshot publication was requested.
      */
-    protected fun Locator.clickPaintedControl(containerId: String) {
+    protected fun Locator.clickPaintedControl(containerId: String, allowStableNotice: Boolean = false) {
         check(isEnabled()) { "Compose target is disabled: $this" }
-        val box = requireStablePaintedBounds(verticalInset = 0.0, containerId = containerId)
+        val box = requireStablePaintedBounds(verticalInset = 0.0, containerId = containerId, allowStableNotice = allowStableNotice)
         page().mouse().click(box.x + box.width / 2.0, box.y + box.height / 2.0)
     }
 
@@ -1555,29 +1564,34 @@ abstract class WebE2ESupport {
         minimumTargetHeight: Double = 0.0,
         minimumColors: Int = 8,
         containerId: String = "main-scroll-list",
+        allowStableNotice: Boolean = false,
         paintReady: (java.awt.image.BufferedImage) -> Boolean = { true },
     ): PaintBounds {
         val deadline = System.nanoTime() + Duration.ofSeconds(30).toNanos()
-        // The storage receipt banner appears asynchronously and shifts the content by
-        // a full row. An extra match invalidates the entire sample until it clears.
-        // A pending receipt is neutral. It can still move a painted action.
-        // Observe the whole notice in any language, including quota and failure.
+        // A storage receipt can appear asynchronously and shift the entire header.
+        // Most callers require no notice. Explicitly independent actions (e.g. Quick
+        // Capture) may remain usable with a stable non-overlapping notice; observe its
+        // geometry alongside the target so appearance/disappearance invalidates samples.
         val transientNotice = page().locator("#offline-copy-notice")
         val pair = this.or(page().locator("#$containerId")).or(transientNotice)
         var previousFrame: ByteArray? = null
         var previousTarget: PaintBounds? = null
         var previousList: PaintBounds? = null
+        var previousNotice: PaintBounds? = null
         var result: PaintBounds? = null
         var equalFrames = 0
         var stableSince = 0L
         fun same(a: PaintBounds?, b: PaintBounds) =
             a != null && kotlin.math.abs(a.x - b.x) < 1.0 && kotlin.math.abs(a.y - b.y) < 1.0 &&
                 kotlin.math.abs(a.width - b.width) < 1.0 && kotlin.math.abs(a.height - b.height) < 1.0
+        fun sameNotice(a: PaintBounds?, b: PaintBounds?) = (a == null && b == null) ||
+            (a != null && b != null && same(a, b))
         fun reset() {
-            previousFrame = null; previousTarget = null; previousList = null; equalFrames = 0
+            previousFrame = null; previousTarget = null; previousList = null; previousNotice = null
+            equalFrames = 0; stableSince = 0L
         }
         page().waitForCondition({
-            val (target, pane) = pair.paintBounds(containerId, deadline) ?: run {
+            val (target, pane, notice) = pair.paintBounds(containerId, deadline, allowStableNotice) ?: run {
                 reset(); return@waitForCondition false
             }
             val viewport = checkNotNull(page().viewportSize())
@@ -1590,15 +1604,16 @@ abstract class WebE2ESupport {
                 reset(); return@waitForCondition false
             }
             val frame = page().paintFrame(deadline, target)
-            val (currentTarget, currentList) = pair.paintBounds(containerId, deadline) ?: run {
+            val (currentTarget, currentList, currentNotice) = pair.paintBounds(containerId, deadline, allowStableNotice) ?: run {
                 reset(); return@waitForCondition false
             }
-            if (frame == null || !same(target, currentTarget) || !same(pane, currentList)) {
+            if (frame == null || !same(target, currentTarget) || !same(pane, currentList) || !sameNotice(notice, currentNotice)) {
                 reset(); return@waitForCondition false
             }
-            val matches = same(previousTarget, target) && same(previousList, pane) && previousFrame?.contentEquals(frame) == true
+            val matches = same(previousTarget, target) && same(previousList, pane) &&
+                sameNotice(previousNotice, notice) && previousFrame?.contentEquals(frame) == true
             if (matches) equalFrames++ else { equalFrames = 0; stableSince = System.nanoTime() }
-            previousFrame = frame; previousTarget = target; previousList = pane
+            previousFrame = frame; previousTarget = target; previousList = pane; previousNotice = notice
             if (equalFrames < 2 || System.nanoTime() - stableSince < 350_000_000L) return@waitForCondition false
             val painted = javax.imageio.ImageIO.read(frame.inputStream()) ?: return@waitForCondition false
             val colors = mutableSetOf<Int>()

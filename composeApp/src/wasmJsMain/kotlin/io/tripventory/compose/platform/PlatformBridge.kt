@@ -135,6 +135,24 @@ actual fun platformRouteHash(): String = browserHash()
 
 internal actual fun platformNeedsOverviewSemanticsRebind(): Boolean = true
 
+@JsFun("""() => {
+    const app = document.getElementById('tripventory-app');
+    if (!app) return -1;
+    const roots = [...new Set([app, ...Array.from(app.querySelectorAll('compose-component')).map(h =>
+        h.shadowRoot ?? h.firstElementChild?.shadowRoot).filter(Boolean)])];
+    const lists = roots.flatMap(root => Array.from(root.querySelectorAll('#main-scroll-list')));
+    if (lists.length !== 1 || !lists[0].isConnected) return -1;
+    return getComputedStyle(lists[0]).overflowY === 'scroll' ? 1 : 0;
+}""")
+private external fun browserOverviewMirrorScrollActive(): Int
+
+internal actual fun platformOverviewMirrorScrollActive(): Boolean? =
+    when (browserOverviewMirrorScrollActive()) {
+        1 -> true
+        0 -> false
+        else -> null
+    }
+
 @JsFun("""(expectedTop, expectedHeight) => {
     const app = document.getElementById('tripventory-app');
     if (!app || !Number.isFinite(expectedTop) || !Number.isFinite(expectedHeight) || expectedHeight <= 0) return -1;

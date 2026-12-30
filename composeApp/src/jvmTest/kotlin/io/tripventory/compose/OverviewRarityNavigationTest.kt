@@ -190,6 +190,52 @@ class OverviewRarityNavigationTest {
     }
 
     @Test
+    fun `confirmed native range reset does not move the retained viewport`() = runTest {
+        val shelf = OverviewRarityFrame(7, 620, 150, 0, 880)
+        var stale = true
+        var resets = 0
+        assertTrue(settleOverviewRarityScrollMirror(
+            current = { true }, frame = { shelf },
+            position = { OverviewRarityScrollPosition(5, 120) },
+            mirrorNeedsRefresh = { stale }, pulsePx = 2f,
+            move = { error("Range reset should leave the canvas still") },
+            nextFrame = {},
+            resetRange = { resets++; stale = false; true },
+        ))
+        assertEquals(1, resets)
+    }
+
+    @Test
+    fun `native scroll range is removed for at most three frames and always restored`() = runTest {
+        val changes = mutableListOf<Boolean>()
+        var frame = 0
+        assertTrue(resetOverviewMirrorScrollRange(
+            current = { true },
+            scrollActive = { if (frame == 0) true else if (frame == 1) null else false },
+            setEnabled = { changes += it },
+            nextFrame = { frame++ },
+        ))
+        assertEquals(2, frame)
+        assertEquals(listOf(false, true), changes)
+        changes.clear()
+        frame = 0
+        assertFalse(resetOverviewMirrorScrollRange({ true }, { true }, { changes += it }) { frame++ })
+        assertEquals(3, frame)
+        assertEquals(listOf(false, true), changes)
+    }
+
+    @Test
+    fun `scroll range restores immediately when user intent retires round trip`() = runTest {
+        val changes = mutableListOf<Boolean>()
+        var current = true
+        assertFalse(resetOverviewMirrorScrollRange({ current }, { true }, { changes += it }) { current = false })
+        assertEquals(listOf(false, true), changes)
+        changes.clear()
+        assertFalse(resetOverviewMirrorScrollRange({ true }, { null }, { changes += it }) { error("must not wait") })
+        assertTrue(changes.isEmpty())
+    }
+
+    @Test
     fun `only the same current round trip can be rearmed by Forward`() {
         assertTrue(mayRearmOverviewRarity(true, true, true, true))
         assertFalse(mayRearmOverviewRarity(false, true, true, true))

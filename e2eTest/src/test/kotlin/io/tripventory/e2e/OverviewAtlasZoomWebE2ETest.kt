@@ -228,9 +228,10 @@ class OverviewAtlasZoomWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#first-atlas-header")).isHidden()
         val map = page.locator("#country-map-canvas")
         map.waitFor()
-        assertThat(page.getByText("Offline copy not updated. Retry to save a fresh copy.")).hasCount(0)
+        // An offline-copy warning must not prevent an otherwise fully framed map
+        // from responding to wheel input. Track its geometry rather than hiding it.
         val bounds = map.requireStablePaintedBounds(browserBottomInset = 20.0, verticalInset = 0.0,
-            minimumTargetHeight = 120.0, minimumColors = 24, paintReady = ::hasVisitedGermany)
+            minimumTargetHeight = 120.0, minimumColors = 24, allowStableNotice = true, paintReady = ::hasVisitedGermany)
         val viewport = checkNotNull(page.viewportSize())
         val left = maxOf(0.0, bounds.x)
         val top = maxOf(0.0, bounds.y)
