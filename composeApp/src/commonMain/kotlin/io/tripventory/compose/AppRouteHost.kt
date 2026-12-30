@@ -372,17 +372,9 @@ internal fun AppRouteHost(
                     storyApi = activeStoryApi
                 )
             } else if (inFlightJourney) {
-                val journeyRoute = route as AppRoute.FlightJourney
-                io.tripventory.compose.flight.journey.LiveFlightJourneyScreen(
-                    flightId = journeyRoute.flightId,
-                    readCache = readCache,
-                    placeCatalogue = placeCatalogue,
-                    api = activeFlightApi,
-                    strings = strings,
-                    airportsByIata = airportsByIata,
-                    onBack = { navigate(AppRoute.FlightDetail(journeyRoute.flightId)) },
-                    modifier = Modifier.fillMaxSize()
-                )
+                FlightJourneyRouteContent(route as AppRoute.FlightJourney, activeFlightApi, accountNamespace,
+                    controller, readCache, placeCatalogue, briefingMutations, pendingMutations,
+                    briefingAccessAllowed, strings, airportsByIata, navigate)
     } else if (isStoryTaskRoute) {
       androidx.compose.foundation.text.selection.SelectionContainer {
         io.tripventory.compose.story.StoryFocusedHost(
@@ -648,7 +640,9 @@ internal fun AppRouteHost(
                             onComplete = controller::saveFlightCorrection, onCancel = controller::cancelFlight,
                             onRemoved = {
                                 forgetFlightBriefing(readCache, detail.flightId)
-                                io.tripventory.compose.flight.journey.removePreparedJourney(readCache, detail.flightId)
+                                scope.launch(start = kotlinx.coroutines.CoroutineStart.UNDISPATCHED) {
+                                    io.tripventory.compose.flight.journey.removePreparedJourney(readCache, detail.flightId)
+                                }
                                 readCache.remove(OfflineReadCache.KEY_ON_THIS_DAY)
                                 navigate(logbookMemory.backFrom(detail, AppRoute.Flights))
                                 controller.launchLoads(reloadsAfterFlightChange())

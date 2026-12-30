@@ -167,8 +167,10 @@ abstract class WebE2ESupport {
             evidenceMode(),
             recordBrowserEvidence && "airline-visual" !in testInfo.tags
         )
+        val mobilePinch = "mobile-pinch" in testInfo.tags
         val options = Browser.NewContextOptions()
-            .setHasTouch("touch" in testInfo.tags)
+            .setHasTouch("touch" in testInfo.tags || mobilePinch)
+            .setIsMobile(mobilePinch)
             .setViewportSize(if (narrowMobile) 320 else if (mobile) 390 else 1440, if (mobile) 844 else 1000)
             .setDeviceScaleFactor(if (hiDpi) 3.0 else 1.0)
             .setLocale(if ("polish" in testInfo.tags) "pl-PL" else "en-GB")

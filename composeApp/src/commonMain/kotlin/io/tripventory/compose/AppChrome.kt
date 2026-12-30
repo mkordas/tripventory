@@ -91,6 +91,11 @@ internal fun AppRoute.showsOverviewAtlas(): Boolean =
     this == AppRoute.Overview ||
         (this is AppRoute.Explore && destination() == AppDestination.OVERVIEW && !isCountryMemoriesRoute())
 
+/** Trips list, visits and recorded-trip detail share the same header capture. */
+internal fun AppRoute.showsTripsHeaderCapture(): Boolean =
+    this == AppRoute.RoadTrips || this is AppRoute.RoadTripDetail ||
+        (this is AppRoute.Explore && section.equals("visits", ignoreCase = true))
+
 internal data class AppChromeLayout(
     val focusedNarrowDetail: Boolean,
     val showGlobalHeader: Boolean,
@@ -131,7 +136,7 @@ internal fun resolveAppChromeLayout(
     val focusedNarrowDetail = !expandedLayout && (route == AppRoute.FlightImport || route is AppRoute.FlightDetail || route is AppRoute.EntityCard || route is AppRoute.CountryProfile)
     val captureInHeader = route.showsOverviewAtlas() || isLogbook || inFlightJourney ||
         route is AppRoute.StampAlbum ||
-        route == AppRoute.Flights ||
+        route == AppRoute.Flights || route.showsTripsHeaderCapture() ||
         route == AppRoute.Achievements ||
         route is AppRoute.FlightDetail ||
         route is AppRoute.CountryProfile ||
@@ -312,7 +317,7 @@ internal fun GlobalHeaderActions(
                 if (expandedLayout) Text(title, modifier = Modifier.padding(horizontal = 6.dp))
                 Icon(Icons.Filled.KeyboardArrowDown, contentDescription = null, modifier = Modifier.size(18.dp))
             }
-        } else if (route is AppRoute.StampAlbum || (route == AppRoute.Achievements && !inWrappedStudio)) {
+        } else if (route is AppRoute.StampAlbum || route.showsTripsHeaderCapture() || (route == AppRoute.Achievements && !inWrappedStudio)) {
             IconButton(
                 onClick = onQuickCapture,
                 modifier = Modifier.testTag("global-quick-capture"),

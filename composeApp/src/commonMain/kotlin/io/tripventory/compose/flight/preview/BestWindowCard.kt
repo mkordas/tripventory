@@ -40,7 +40,7 @@ import kotlin.time.Instant
 internal val LocalWindowCatalogue = staticCompositionLocalOf<PlaceOfflineCatalogue?> { null }
 
 internal fun SavedFlightOption.windowDeadline(zoneId: String?, revised: String?): Instant? {
-    if (status in setOf("CANCELLED", "COMPLETED", "DIVERTED") || actualDepartureLocal != null) return null
+    if (status in setOf("CANCELLED", "COMPLETED", "DIVERTED") || actualDepartureLocal != null || actualArrivalLocal != null) return null
     if (!dateOnly) return (revised ?: scheduledDepartureInstant)?.let { runCatching { Instant.parse(it) }.getOrNull() }
     val last = departureSpanEnd ?: scheduledDepartureLocal ?: return null
     return runCatching {
@@ -89,7 +89,8 @@ internal suspend fun loadWindow(
         it.origin?.iataCode == flight.originIata && it.destination?.iataCode == flight.destinationIata &&
             it.scheduledDepartureUtc == flight.scheduledDepartureInstant
     }
-    if (journey != null && (journey.actualDepartureUtc != null || journey.status in setOf("CANCELLED", "COMPLETED", "DIVERTED"))) return null
+    if (journey != null && (journey.actualDepartureUtc != null || journey.actualArrivalUtc != null ||
+            journey.phase == "LANDED" || journey.status in setOf("CANCELLED", "COMPLETED", "DIVERTED"))) return null
     val deadline = flight.windowDeadline(zone, journey?.revisedDepartureUtc) ?: return null
     if (deadline <= Clock.System.now()) return null
     val prepared = journey?.let { PreviewInput.from(it) as? PreviewInputResult.Ready }

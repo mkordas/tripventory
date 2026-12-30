@@ -1339,10 +1339,12 @@ class OverviewWebE2ETest : WebE2ESupport() {
         assertThat(row).containsText(countryName)
         row.clickComposeInMainList(minimumStableMillis = 350L)
         page.waitForCondition { page.url().endsWith("#/explore/$id?overviewRoot=$id") }
-        page.locator("#entity-back").waitFor()
+        assertThat(page.locator("#country-profile-screen")).isVisible()
+        assertThat(page.locator("#cp-name")).containsText(countryName)
+        assertThat(page.locator("#cp-back-button")).hasText("Overview")
         page.goBack()
         page.waitForCondition { page.url().endsWith("#/overview") }
-        page.locator("#entity-back").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+        page.locator("#country-profile-screen").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         // A terminal unavailable predecessor is not a reason to wait for a later permission grant.
         // No post-Back scroll helper: the real saved anchor must already be restored.
         fun retainedCountry() {
@@ -2006,16 +2008,21 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.locator("#navigation-overview").clickCompose()
         page.waitForCondition { page.url().endsWith("#/overview") }
         dismissFirstAtlasIfShown()
+
+        // Await the saved sight before measuring controls that move during hydration.
+        assertThat(page.locator("#home-sights-browse-all")).hasAccessibleName(
+            Pattern.compile("^Top Sights Collection\\s+1 / [0-9,]+ visited$")
+        )
         page.locator("#atlas-layers").clickComposeInMainList(minimumStableMillis = 700L)
         val landmarks = page.locator("#atlas-layer-SIGHTS")
         assertThat(landmarks).containsText("Collected landmarks")
         assertThat(landmarks).hasAttribute("aria-selected", "true")
         val routes = page.locator("#atlas-layer-ROUTES")
-        routes.clickCompose()
+        routes.clickComposeInMainList(minimumStableMillis = 350L)
         assertThat(routes).hasAttribute("aria-selected", "false")
-        routes.clickCompose()
+        routes.clickComposeInMainList(minimumStableMillis = 350L)
         assertThat(routes).hasAttribute("aria-selected", "true")
-        page.locator("#atlas-layers").clickCompose()
+        page.locator("#atlas-layers").clickComposeInMainList(minimumStableMillis = 350L)
         landmarks.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         val canvas = page.locator("#country-map-canvas")
         val popup = page.locator("#collected-landmark-popup")

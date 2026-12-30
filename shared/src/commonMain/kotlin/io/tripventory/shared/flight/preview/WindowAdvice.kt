@@ -40,7 +40,23 @@ class WindowAdviceCatalogue(attractions: List<ExplorePlace>, rows: List<PlaceSna
 
     fun advice(input: PreviewInput): WindowAdviceResult =
         windowAdvice(input, encounters.closestPasses(input), byId)
+
+    /** Top five recorded-track passes ranked by the contract's sight score using observed heights only. */
+    fun flownPast(
+        input: PreviewInput,
+        observedHeightAt: (PreviewEncounter) -> Double?,
+        observedUtcAt: ((PreviewEncounter) -> Instant?)? = null,
+    ): List<FlownPastSight> =
+        flownPastSights(input, encounters.closestPasses(input), byId, observedHeightAt, observedUtcAt)
 }
+
+data class FlownPastSight(
+    val place: ExplorePlace,
+    val pass: PreviewEncounter,
+    val side: WindowAdviceSide,
+    val observedHeightMeters: Double,
+    val score: Double,
+)
 
 enum class WindowAdviceVerdict { FIRM, LIKELY, DEPENDS, COMPARABLE, NO_SIGHTS }
 
@@ -241,6 +257,46 @@ private fun verdictForScores(input: PreviewInput, scores: WindowAdviceScores): W
         WindowAdviceVerdict.NO_SIGHTS -> WindowAdviceReason.NO_KNOWN_SIGHTS
     }
     return WindowNightAdvice(verdict, if (comparable) WindowAdviceSide.NONE else side, reason)
+}
+
+internal fun flownPastSights(
+    input: PreviewInput,
+    encounters: List<PreviewEncounter>,
+    placesById: Map<String, ExplorePlace>,
+    observedHeightAt: (PreviewEncounter) -> Double?,
+    observedUtcAt: ((PreviewEncounter) -> Instant?)? = null,
+    rangeFor: (ExplorePlace) -> Double? = ::catalogueRangeMeters,
+): List<FlownPastSight> {
+    val route = RouteGeometry(input)
+    data class Ranked(val sight: FlownPastSight, val distanceAlongMeters: Double)
+    return encounters.mapNotNull { encounter ->
+        if (!encounter.pass.isInterior) return@mapNotNull null
+        val place = placesById[encounter.pass.placeId] ?: return@mapNotNull null
+        val catalogueRange = rangeFor(place) ?: return@mapNotNull null
+        val capitalOnly = place.isNightCity && !place.isTopCity
+        val weight = if (capitalOnly) {
+            val utc = observedUtcAt?.invoke(encounter) ?: return@mapNotNull null
+            if (isSunUp(encounter.pass.matchedPoint, utc.toEpochMilliseconds()) != false) return@mapNotNull null
+            1
+        } else {
+            place.daylightWeight
+        }
+        val height = observedHeightAt(encounter)?.takeIf { it.isFinite() && it > 0.0 } ?: return@mapNotNull null
+        val effectiveRange = min(catalogueRange, Geodesic.horizonMeters(height))
+        val sideOffset = encounter.pass.sideOffsetMeters
+        val distance = encounter.pass.distanceMeters
+        if (abs(sideOffset) < MINIMUM_SIDE_METERS || distance >= effectiveRange) return@mapNotNull null
+        val score = weight * (1.0 - distance / effectiveRange)
+        val side = if (sideOffset < 0.0) WindowAdviceSide.LEFT else WindowAdviceSide.RIGHT
+        Ranked(
+            sight = FlownPastSight(place, encounter, side, height, score),
+            distanceAlongMeters = route.distanceFromStart(encounter),
+        )
+    }.sortedWith(
+        compareByDescending<Ranked> { it.sight.score }
+            .thenBy { it.distanceAlongMeters }
+            .thenBy { it.sight.place.id },
+    ).take(BEST_SIGHT_COUNT).map { it.sight }
 }
 
 internal fun windowAdviceScores(

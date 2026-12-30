@@ -316,10 +316,19 @@ internal class AppSessionController(
         if (session != recapSessionGeneration || !readCache.currentPrivateRead(scope, attempt)) return
         val summary = response.getOrNull()
         if (summary != null) {
-            if (!readCache.resolvePrivateRead(scope, attempt, true, if (yearOverride == null) listOf(key) else emptyList())) return
+            val allowed = if (yearOverride == null) {
+                readCache.grantDashboardSummary(attempt, summary) { sessionActive(session) }
+            } else {
+                // A period result is never cached. It need not wait for an unrelated scope's
+                // durable refusal; a previously denied period still uses its own grant.
+                !readCache.privateReadDenied(scope) || readCache.resolvePrivateRead(scope, attempt, true)
+            }
             kotlinx.coroutines.currentCoroutineContext().ensureActive()
             if (session != recapSessionGeneration || !readCache.currentPrivateRead(scope, attempt)) return
-            if (yearOverride == null) readCache.save(key, DashboardSummaryDto.serializer(), summary)
+            if (!allowed || readCache.privateReadDenied(scope)) {
+                if (currentView()) _dashboard.value = DashboardUiState(loading = false, errorMessage = strings().text(UiTextWorld.DASHBOARD_ERROR))
+                return
+            }
             if (currentView()) _dashboard.value = DashboardReducer.reduce(_dashboard.value, DashboardEvent.LoadSucceeded(summary))
         } else {
             val error = strings().text(UiTextWorld.DASHBOARD_ERROR)
@@ -352,10 +361,17 @@ internal class AppSessionController(
         if (session != recapSessionGeneration || !readCache.currentPrivateRead(scope, attempt)) return
         val stats = response.getOrNull()
         if (stats != null) {
-            if (!readCache.resolvePrivateRead(scope, attempt, true, if (yearOverride == null) listOf(key) else emptyList())) return
+            val allowed = if (yearOverride == null) {
+                readCache.grantFlightStatistics(attempt, stats) { sessionActive(session) }
+            } else {
+                !readCache.privateReadDenied(scope) || readCache.resolvePrivateRead(scope, attempt, true)
+            }
             kotlinx.coroutines.currentCoroutineContext().ensureActive()
             if (session != recapSessionGeneration || !readCache.currentPrivateRead(scope, attempt)) return
-            if (yearOverride == null) readCache.save(key, FlightStatisticsDto.serializer(), stats)
+            if (!allowed || readCache.privateReadDenied(scope)) {
+                if (currentView()) _flightStats.value = FlightStatisticsUiState(loading = false, errorMessage = strings().text(UiTextAviation.FLIGHT_STATS_ERROR))
+                return
+            }
             if (currentView()) _flightStats.value = FlightStatisticsReducer.reduce(_flightStats.value, FlightStatisticsEvent.LoadSucceeded(stats))
         } else {
             val error = strings().text(UiTextAviation.FLIGHT_STATS_ERROR)
