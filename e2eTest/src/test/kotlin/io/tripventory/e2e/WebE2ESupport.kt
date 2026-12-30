@@ -833,6 +833,18 @@ abstract class WebE2ESupport {
         return edge(false) && edge(true) && side(false) && side(true)
     }
 
+    /** Material's 48dp accessible target can surround a shorter outlined button.
+     * Require the actual continuous rim even when the touch target adds vertical padding. */
+    protected fun Locator.requirePaintedStoryShare(): PaintBounds {
+        scrollComposeInMainList(minimumStableMillis = 350L)
+        check(isEnabled()) { "Story share action is disabled: $this" }
+        return requireStablePaintedBounds(paintReady = { image ->
+            (0..image.height / 6).any { inset ->
+                hasOverviewDisclosureOutline(image.getSubimage(0, inset, image.width, image.height - 2 * inset))
+            }
+        })
+    }
+
     protected fun Page.openOverviewDetails(countries: Boolean = false) {
         locator("#navigation-overview").clickCompose()
         waitForCondition { url().endsWith("#/overview") }
@@ -1010,26 +1022,36 @@ abstract class WebE2ESupport {
                                 }
                                 continue
                             }
-                            // A crop can be valid before a late canvas reflow but obsolete
-                            // by the time the semantics query returns. Require the exact
-                            // same painted pill again and re-read bounds just before clicking.
-                            val finalPixels = paintFrame(deadline, PaintBounds(liveTarget.x, liveTarget.y, liveTarget.width, liveTarget.height))
+                            // Do all potentially slow semantics queries BEFORE the last
+                            // paint witness. The last failing trace had >1s between its
+                            // exact, correctly painted pill and the eventual click; a late
+                            // Compose reflow moved the control by hundreds of pixels.
                             val lastSampled = sample(deadline)
                             val finalTarget = lastSampled?.nodes?.bounds(toggleId)
                             val finalList = lastSampled?.nodes?.bounds("main-scroll-list")
-                            if (finalPixels == null || !pixels!!.contentEquals(finalPixels) ||
-                                lastSampled == null || lastSampled.route != "#/overview" || finalTarget == null || finalList == null ||
+                            if (lastSampled == null || lastSampled.route != "#/overview" ||
+                                finalTarget == null || finalList == null ||
                                 !unchanged(liveTarget, finalTarget) || !unchanged(liveList, finalList) ||
                                 lastSampled.nodes.singleOrNull { it.id == toggleId }?.enabled != true) {
                                 stableTarget = null; stableViewport = null; stableClip = null; stableFrames = 0
                                 continue
                             }
-                            // The synthetic pre-click crop is evidence for RCA if the real
-                            // click still hits another surface. Do not retry a click.
-                            bestEffortCapture {
-                                Files.write(artifactsDirectory().resolve(currentTestName).resolve("overview-disclosure-before-click.png"), finalPixels)
+                            val finalPixels = paintFrame(deadline, PaintBounds(finalTarget.x, finalTarget.y, finalTarget.width, finalTarget.height))
+                            if (finalPixels == null || !pixels!!.contentEquals(finalPixels) ||
+                                System.nanoTime() >= deadline) {
+                                stableTarget = null; stableViewport = null; stableClip = null; stableFrames = 0
+                                continue
                             }
-                            mouse().click(finalTarget.x + finalTarget.width / 2.0, finalTarget.y + finalTarget.height / 2.0)
+                            // Immediately use the last actual painted geometry, without a
+                            // round trip or artifact I/O between the witness and click.
+                            // Preserve the exact bytes even when the subsequent click fails.
+                            try {
+                                mouse().click(finalTarget.x + finalTarget.width / 2.0, finalTarget.y + finalTarget.height / 2.0)
+                            } finally {
+                                bestEffortCapture {
+                                    Files.write(artifactsDirectory().resolve(currentTestName).resolve("overview-disclosure-before-click.png"), finalPixels)
+                                }
+                            }
                         }
                         return snapshot
                     }
