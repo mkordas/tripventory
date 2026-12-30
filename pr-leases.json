@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:1025": {
+      "owner": "dot-b0833-mappa-test-repair",
+      "expectedHead": "a0bded2daf7153364d734a176a3ef3d614c3d1d3",
+      "baseHead": "859840bf264c96b7d8365fd20edd344054446711",
+      "leaseUntil": "2026-12-30T07:48:07.566Z"
+    }
+  }
 }
