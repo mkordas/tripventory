@@ -6,10 +6,24 @@ final class TripventoryLaunchTests: XCTestCase {
         let app = XCUIApplication()
         app.launch()
 
-        XCTAssertTrue(
-            app.staticTexts["Your travel in numbers"].waitForExistence(timeout: 30),
-            "The shared Compose screen should appear after the Xcode host launches"
-        )
+        // The dashboard now has separate empty and populated layouts, and
+        // the title includes the active period for returning travellers.
+        // Confirm the real Overview screen, not only the old English exact title.
+        let overview = app.descendants(matching: .any)["navigation-overview"].firstMatch
+        guard overview.waitForExistence(timeout: 20) else {
+            XCTFail("The shared Compose navigation must appear after the Xcode host launches")
+            return
+        }
+        overview.tap()
+        let title = app.descendants(matching: .any)["overview-period-title"].firstMatch
+        let emptyCapture = app.descendants(matching: .any)["overview-empty-capture"].firstMatch
+        let figures = app.descendants(matching: .any)["overview-period-headline"].firstMatch
+        XCTAssertTrue(title.waitForExistence(timeout: 30), "The shared Overview atlas title must render")
+        let realContent = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            emptyCapture.exists || figures.exists
+        }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [realContent], timeout: 15), .completed,
+                       "Overview must render its real empty invitation or period figures")
     }
     func testSharedExploreKeepsPackagedMapWithoutACartoKey() {
         let app = XCUIApplication()
