@@ -226,7 +226,9 @@ class FlightsWebE2ETest : WebE2ESupport() {
         openPersonalElevationRecords(bottomInset = 24.0, keyboardTools = true, afterRecordsOpen = {
             page.waitForCondition { held != null }
             assertThat(page.locator("#record-observed-highest")).hasCount(0)
-            tabTo("record-airport-north")
+            assertThat(page.locator("#record-airport-north")).isVisible()
+            assertThat(page.locator("#flight-airport-tools-focused")).isVisible()
+            page.keyboard().press("Tab")
             assertThat(page.locator("#record-airport-north-focused")).isVisible()
             // Release the real backend request only after the user has focused the
             // already-rendered cached airport record. The production response is unchanged.

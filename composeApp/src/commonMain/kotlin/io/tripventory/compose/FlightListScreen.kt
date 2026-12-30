@@ -32,10 +32,20 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isAltPressed
+import androidx.compose.ui.input.key.isCtrlPressed
+import androidx.compose.ui.input.key.isMetaPressed
+import androidx.compose.ui.input.key.isShiftPressed
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -175,6 +185,18 @@ internal fun FlightHistoryHeader(
                             if (toolsOpen && firstRecordFocusRequester != null) next = firstRecordFocusRequester
                         }
                         .onFocusChanged { toolsFocused = it.isFocused }
+                        // Bridge real keyboard traversal across adjacent lazy items.
+                        .onPreviewKeyEvent { event ->
+                            if (!toolsOpen || event.type != KeyEventType.KeyDown || event.key != Key.Tab ||
+                                event.isShiftPressed || event.isCtrlPressed || event.isMetaPressed || event.isAltPressed
+                            ) return@onPreviewKeyEvent false
+                            val first = firstRecordFocusRequester ?: return@onPreviewKeyEvent false
+                            try {
+                                first.requestFocus(FocusDirection.Next)
+                            } catch (_: IllegalStateException) {
+                                false
+                            }
+                        }
                         .testTag(if (toolsFocused) "flight-airport-tools-focused" else "flight-airport-tools-action")
                 ) {
                     Text(strings.text(if (toolsOpen) UiTextAviation.FLIGHTD_CLOSE else "flight.list.airport_tools"))

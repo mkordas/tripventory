@@ -163,3 +163,10 @@ These sources are not named in catalogue headers but are included in the registe
 - **URL:** https://science.nasa.gov/earth/earth-observatory/
 - **Attribution:** NASA Earth Observatory (Blue Marble Next Generation: Reto Stöckli; Black Marble 2016: Joshua Stevens, Suomi NPP VIIRS data from Miguel Román, NASA GSFC)
 - **Where shown:** Settings → About. Used by the optional Satellite and City lights styles of the 3D globe and by the Travel film, bundled as `files/globe/blue-marble.webp`, `files/globe/city-lights.webp` and `files/globe/lights/`. Originals, checksums and the rebuild script are recorded in [the globe engine document](../architecture/GLOBE_RENDERING_ENGINE.md#bundled-imagery).
+
+### `tripventory_vehicle_pictures`
+
+- **Licence:** original work of Tripventory. `scripts/craft/render-craft.py` builds every shape from rounded overall dimensions and renders it with Blender, whose licence does not cover its output. No model, texture, logo or livery of anybody else is used.
+- **URL:** none
+- **Attribution:** none needed
+- **Where shown:** Travel film, delivered by the web server from `server-assets/craft`.

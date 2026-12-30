@@ -25,6 +25,7 @@ while IFS= read -r f; do
     .opencode/opencode.jsonc|scripts/research-preflight.py|scripts/tests/test_research_preflight.py|scripts/research-source.py|scripts/tests/test_research_source.py|scripts/preflight-push.sh|scripts/tests/test_preflight_push.py) ;;
     # The read-only worksheet generator is covered by the required context digest; it cannot publish runtime data.
     scripts/bootstrap-experience-candidates.py|scripts/tests/test_bootstrap_experience_candidates.py) ;;
+    server-assets/craft/*|scripts/craft/*) ;; # pictures served beside the app and their hand-run generator; no build contains them
     scripts/test-claim-integration.sh) ;; # Backlog Doctor runs this fixture via test-backlog-item.sh
     scripts/tests/test_release_graph.py) ;; # the required agent context digest runs the exact release graph suite
     scripts/model-outcomes.py|scripts/tests/test_model_outcomes.py) jvm=true ;; # verify-jvm-profiled runs their exact Python suite; no product inputs

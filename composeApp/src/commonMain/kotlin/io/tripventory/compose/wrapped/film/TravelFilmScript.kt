@@ -138,25 +138,10 @@ internal class TravelFilmScript(val film: TravelFilmData) {
 
     private fun traveller(beat: TravelFilmBeat, progress: Double, alpha: Float): GlobeTraveller? {
         val arc = arcs[beat.index] ?: return null
-        val kind = when (beat.leg.kind) {
-            TravelFilmKind.FLIGHT -> when (beat.leg.drawnCraft) {
-                TravelFilmCraft.LIGHT_AIRCRAFT -> GlobeTravellerKind.LIGHT_PLANE
-                TravelFilmCraft.TURBOPROP -> GlobeTravellerKind.TURBOPROP
-                TravelFilmCraft.WIDE_BODY -> GlobeTravellerKind.WIDE_PLANE
-                else -> GlobeTravellerKind.PLANE
-            }
-            TravelFilmKind.FERRY -> when (beat.leg.drawnCraft) {
-                TravelFilmCraft.BOAT -> GlobeTravellerKind.BOAT
-                TravelFilmCraft.CATAMARAN -> GlobeTravellerKind.CATAMARAN
-                else -> GlobeTravellerKind.SHIP
-            }
-            TravelFilmKind.CAR -> GlobeTravellerKind.CAR
-            TravelFilmKind.MOTORCYCLE -> GlobeTravellerKind.MOTORCYCLE
-            TravelFilmKind.HELICOPTER -> GlobeTravellerKind.HELICOPTER
-        }
         val aircraft = beat.leg.aircraft?.let(AircraftFlights::key)
-        return GlobeTraveller(arc.at(progress), if (aircraft != null) course(arc, progress) else arc.direction(progress), kind, alpha, route = arc.angle, aircraft = aircraft,
-            bank = if (aircraft != null) bank(arc, progress) else 0f)
+        return GlobeTraveller(arc.at(progress), if (aircraft != null) course(arc, progress) else arc.direction(progress),
+            travellerKind(beat.leg), alpha, route = arc.angle, aircraft = aircraft,
+            bank = if (aircraft != null) bank(arc, progress) else 0f, type = beat.leg.pictureAircraftType)
     }
 
     /** The nose comes round a corner of the route instead of snapping to the new course. On a great circle this is the course itself. */
@@ -192,6 +177,26 @@ internal class TravelFilmScript(val film: TravelFilmData) {
         return (lean / (1 + kotlin.math.abs(lean) / MOST_BANK) * open).toFloat()
     }
 
+    /** Every vehicle of the film, for loading its pictures before the first frame. */
+    val vehicles: Set<Pair<GlobeTravellerKind, String?>> get() = film.legs.mapTo(LinkedHashSet()) { travellerKind(it) to it.pictureAircraftType }
+
+    private fun travellerKind(leg: TravelFilmLeg): GlobeTravellerKind = when (leg.kind) {
+        TravelFilmKind.FLIGHT -> when (leg.drawnCraft) {
+            TravelFilmCraft.LIGHT_AIRCRAFT -> GlobeTravellerKind.LIGHT_PLANE
+            TravelFilmCraft.TURBOPROP -> GlobeTravellerKind.TURBOPROP
+            TravelFilmCraft.WIDE_BODY -> GlobeTravellerKind.WIDE_PLANE
+            else -> GlobeTravellerKind.PLANE
+        }
+        TravelFilmKind.FERRY -> when (leg.drawnCraft) {
+            TravelFilmCraft.BOAT -> GlobeTravellerKind.BOAT
+            TravelFilmCraft.CATAMARAN -> GlobeTravellerKind.CATAMARAN
+            else -> GlobeTravellerKind.SHIP
+        }
+        TravelFilmKind.CAR -> GlobeTravellerKind.CAR
+        TravelFilmKind.MOTORCYCLE -> GlobeTravellerKind.MOTORCYCLE
+        TravelFilmKind.HELICOPTER -> GlobeTravellerKind.HELICOPTER
+    }
+
     /** The rotor depends only on the moment, so the preview and the file show the same blades. */
     private fun GlobeTraveller.turning(micros: Long) = if (kind == GlobeTravellerKind.HELICOPTER || aircraft != null) copy(rotor = (micros / 1e6 * ROTOR_TURNS % 1.0 * 2 * PI).toFloat()) else this
 
@@ -203,7 +208,8 @@ internal class TravelFilmScript(val film: TravelFilmData) {
         if (next == null) return here?.copy(alpha = (1 - since / 350_000f).coerceIn(0f, 1f))
         val gap = (next.startMicros - beat.endMicros).toFloat()
         val there = traveller(next, 0.0, 1f)
-        if (here != null && there != null && here.kind == there.kind && here.aircraft == there.aircraft && GlobeVector.angle(here.position, there.position) < SAME_PLACE) {
+        if (here != null && there != null && here.kind == there.kind && here.type == there.type &&
+            here.aircraft == there.aircraft && GlobeVector.angle(here.position, there.position) < SAME_PLACE) {
             // The same vehicle turns on the spot towards its next route.
             val up = here.position.normalized()
             val angle = atan2((here.direction cross there.direction) dot up, here.direction dot there.direction)

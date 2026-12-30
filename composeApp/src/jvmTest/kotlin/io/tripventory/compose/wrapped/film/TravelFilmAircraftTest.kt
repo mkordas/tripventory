@@ -18,6 +18,18 @@ class TravelFilmAircraftTest {
         TravelFilmFrameSource(TravelFilmFile(locale = "en", film = film, output = TravelFilmOutput(motionBlur = false)), 180, 320)
 
     @Test
+    fun genericPicturesRemainAvailableForModelAndLegacyFlightsAsWellAsFerries() {
+        val typed = film.legs.first { it.aircraft != null }
+        val fallback = typed.copy(aircraft = null, aircraftType = typed.aircraft!!.type)
+        val ferries = film.legs.filter { it.kind == io.tripventory.shared.domain.wrapped.TravelFilmKind.FERRY }
+        val mixed = TravelFilmScript(film.copy(legs = listOf(typed, fallback) + ferries))
+        assertTrue(mixed.vehicles.any { it.second == typed.aircraft!!.type })
+        assertTrue(ferries.isNotEmpty())
+        assertTrue(mixed.vehicles.any { it.first in setOf(io.tripventory.compose.globe.GlobeTravellerKind.BOAT,
+            io.tripventory.compose.globe.GlobeTravellerKind.CATAMARAN, io.tripventory.compose.globe.GlobeTravellerKind.SHIP) })
+    }
+
+    @Test
     fun severalAircraftGiveTheSameFramesInEveryOrderAndFromEveryRenderer() {
         fun frame(source: TravelFilmFrameSource, n: Int) = ByteArray(180 * 320 * 4).also { source.frame(n, it) }
         source().use { one ->

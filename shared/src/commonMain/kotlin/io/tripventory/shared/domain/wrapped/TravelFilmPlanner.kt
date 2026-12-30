@@ -87,11 +87,11 @@ object TravelFilmPlanner {
         val undatedCodes = HashSet<String>()
         val flights = LinkedHashMap<String, Record>()
         fun flight(id: String, order: Order?, originCode: String, destinationCode: String?, operator: String?, flownOn: LocalDate? = order?.from,
-                   minutes: Long? = null, craft: TravelFilmCraft? = null, aircraft: TravelFilmAircraft? = null) {
+                   minutes: Long? = null, craft: TravelFilmCraft? = null, aircraft: TravelFilmAircraft? = null, type: String? = null) {
             if (order == null) { undated++; undatedCodes += listOfNotNull(originCode, destinationCode); return }
             val old = flights[id]
             if (old == null || id.isBlank()) {
-                val record = Record(order, listOf(Ends(originCode, destinationCode, operator, flownOn, order.until, minutes, craft, aircraft)), emptyList())
+                val record = Record(order, listOf(Ends(originCode, destinationCode, operator, flownOn, order.until, minutes, craft, aircraft, type)), emptyList())
                 if (id.isBlank()) records += record else flights[id] = record
                 return
             }
@@ -108,7 +108,8 @@ object TravelFilmPlanner {
             val actual = item.actualDeparture?.instantUtc?.let(::instant) ?: instant(departure.instantUtc)
             flight(item.id, day?.let { Order(actual ?: start(it), it, it, timed = actual != null, item.createdAt, item.id) },
                 item.flight.originIata, item.actualDestinationIata ?: item.flight.destinationIata.takeIf { item.status != "DIVERTED" },
-                timedOperator(item), day(item.actualDeparture?.localDateTime) ?: day, minutes(item), craft(item), aircraft(item))
+                timedOperator(item), day(item.actualDeparture?.localDateTime) ?: day, minutes(item), craft(item), aircraft(item),
+                item.flight.aircraftTypeCode?.trim()?.uppercase()?.takeIf(TravelFilmFile.AIRCRAFT_TYPE::matches))
         }
         for (item in dateOnly.orEmpty()) if (item.status == "COMPLETED" || item.status == "DIVERTED") {
             val from = day(item.departureDate ?: item.departureSpanStart)
@@ -145,7 +146,7 @@ object TravelFilmPlanner {
     }
 
     private data class Order(val at: Instant, val from: LocalDate, val until: LocalDate, val timed: Boolean, val createdAt: String, val id: String)
-    private data class Ends(val from: String?, val to: String?, val operator: String?, val on: LocalDate?, val until: LocalDate?, val minutes: Long? = null, val craft: TravelFilmCraft? = null, val aircraft: TravelFilmAircraft? = null)
+    private data class Ends(val from: String?, val to: String?, val operator: String?, val on: LocalDate?, val until: LocalDate?, val minutes: Long? = null, val craft: TravelFilmCraft? = null, val aircraft: TravelFilmAircraft? = null, val type: String? = null)
     private data class Record(val order: Order, val codes: List<Ends>, val legs: List<TravelFilmLeg>)
 
     /** Dates alone order a year as long as no other journey can fall into the same span. */
@@ -220,7 +221,8 @@ object TravelFilmPlanner {
         fun flightLeg(ends: Ends): TravelFilmLeg {
             val from = airport(ends.from)
             val to = airport(ends.to)
-            val leg = TravelFilmLeg(TravelFilmKind.FLIGHT, from, to, estimate(from, to), craft = ends.craft?.takeIf { it.kind == TravelFilmKind.FLIGHT }, aircraft = ends.aircraft)
+            val leg = TravelFilmLeg(TravelFilmKind.FLIGHT, from, to, estimate(from, to), craft = ends.craft?.takeIf { it.kind == TravelFilmKind.FLIGHT },
+                aircraft = ends.aircraft, aircraftType = (ends.aircraft?.type ?: ends.type)?.takeIf(TravelFilmFile.AIRCRAFT_TYPE::matches))
             val a = from.coordinate ?: return leg
             val b = to.coordinate ?: return leg
             if (airspace == null) return leg.copy(routeWithheld = true)

@@ -410,7 +410,7 @@ internal class GlobeRenderer(
         drawCircle(palette.night.copy(alpha = 0.24f), sizePx * 0.13f, at)
         val actor = aircraft.actor
         if (actor != null) with(actor) { draw(view, ground, forward, sizePx / relativeSize) }
-        else with(filmPainter) { drawTraveller(view, GlobeTraveller(ground, forward, GlobeTravellerKind.PLANE), palette, sizePx) }
+        else with(filmPainter) { drawTraveller(view, GlobeTraveller(ground, forward, GlobeTravellerKind.PLANE), palette, size = sizePx) }
     }
 
     // endregion

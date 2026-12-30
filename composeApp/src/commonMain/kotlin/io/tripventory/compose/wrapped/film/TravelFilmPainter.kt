@@ -35,6 +35,7 @@ import io.tripventory.compose.globe.GlobeFilmPainter
 import io.tripventory.compose.globe.GlobeFlag
 import io.tripventory.compose.globe.GlobeImagery
 import io.tripventory.compose.globe.GlobeCoasts
+import io.tripventory.compose.globe.GlobeCraft
 import io.tripventory.compose.globe.GlobeRenderer
 import io.tripventory.compose.globe.GlobeScene
 import io.tripventory.compose.globe.GlobeStage
@@ -87,7 +88,8 @@ internal class TravelFilmPainter(
     private val signature: String? = null,
     private val look: TravelFilmLook = TravelFilmLook(),
     private val coasts: GlobeCoasts? = null,
-    /** The aircraft of the film, prepared before its first frame. A flight without one keeps its silhouette. */
+    private val craft: GlobeCraft? = null,
+    /** Prepared aircraft take precedence over the existing generic craft pictures. */
     cast: AircraftCast = AircraftCast.EMPTY,
 ) {
     private val actors = cast.actors()
@@ -133,7 +135,7 @@ internal class TravelFilmPainter(
     fun drawOver(canvas: Canvas, target: Size, micros: Long, reduced: Boolean = false) {
         canvasScope.draw(Density(target.width / WIDTH, 1f), LayoutDirection.Ltr, canvas, target) {
             val view = view(target, micros, reduced)
-            script.layerAt(micros, reduced).traveller?.let { with(vehicles) { drawTraveller(view, it, palette, actor = it.aircraft?.let(actors::get)) } }
+            script.layerAt(micros, reduced).traveller?.let { with(vehicles) { drawTraveller(view, it, palette, craft, actor = it.aircraft?.let(actors::get)) } }
             drawShade(micros)
             drawJourneyText(view, micros)
             drawHero(micros, reduced, behind = false)
@@ -376,7 +378,7 @@ internal class TravelFilmPainter(
     // endregion
     // region Finale
 
-    private class Placed(val node: TravelFilmScript.Node, val offset: Offset)
+    private class Placed(val node: TravelFilmScript.Node, val offset: Offset, /** In dp at the end of the film. */ val box: androidx.compose.ui.geometry.Rect)
 
     /** Codes that fit around the last picture without covering each other, the busiest places first. Worked out once in dp for each kind of motion. */
     private val placed = HashMap<Boolean, List<Placed>>()
@@ -384,31 +386,46 @@ internal class TravelFilmPainter(
     private fun DrawScope.finaleCodes(target: Size, floor: Float, reduced: Boolean): List<Placed> = placed[reduced] ?: run {
         // The globe may turn while it comes to rest. The two names of one flight go where they stand at the end; many names must never meet on the way.
         val views = listOfNotNull(timeline.finaleMicros.takeIf { kind?.oneFlight != true }, timeline.totalMicros).map { view(target, it, reduced) }
-        val names = script.nodes.withIndex().filter { code(it.value.point) != null && timeline.names(it.value.point) }
+        val candidates = script.nodes.withIndex().filter { code(it.value.point) != null && timeline.names(it.value.point) }
             .sortedWith(compareBy({ -it.value.visits }, { it.index })).map { it.value }.distinctBy { code(it.point) }
         val out = ArrayList<Placed>()
-        val taken = views.map { view -> script.nodes.mapNotNullTo(ArrayList()) { n -> n.position.takeIf(view::isVisible)?.let(view::project)?.let { androidx.compose.ui.geometry.Rect(it, 2.dp.toPx()) } } }
+        val names = views.map { ArrayList<androidx.compose.ui.geometry.Rect>() }
+        val marks = views.map { view -> script.nodes.mapNotNullTo(ArrayList()) { n -> n.position.takeIf(view::isVisible)?.let(view::project)?.let { androidx.compose.ui.geometry.Rect(it, 2.dp.toPx()) } } }
         val gap = 7.dp.toPx()
-        for (node in names) {
+        for (node in candidates) {
             if (out.size == MAX_FINALE_CODES) break
             val at = views.map { view -> node.position.takeIf(view::isVisible)?.let(view::project) }
             if (at.any { it == null }) continue
             val box = finaleCode(node).size.let { Size(it.width + finaleLead(node), it.height.toFloat()) }
-            val offset = listOf(Offset(gap, -box.height / 2), Offset(-gap - box.width, -box.height / 2), Offset(-box.width / 2, gap * 0.8f), Offset(-box.width / 2, -gap * 0.8f - box.height))
-                .firstOrNull { o ->
-                    views.indices.all { i ->
-                        val rect = androidx.compose.ui.geometry.Rect(at[i]!! + o, box)
-                        rect.left > 8.dp.toPx() && rect.right < size.width - 8.dp.toPx() && rect.top > floor.dp.toPx() && rect.bottom < (if (signature == null) SIGN_LINE + 20 else SIGN_LINE - 16).dp.toPx() && taken[i].none { it.overlaps(rect) }
-                    }
-                } ?: continue
-            views.indices.forEach { i -> taken[i] += androidx.compose.ui.geometry.Rect(at[i]!! + offset, box).inflate(2.dp.toPx()) }
-            out += Placed(node, offset / density)
+            fun fits(o: Offset, wide: Float, high: Float) = views.indices.all { i ->
+                val rect = androidx.compose.ui.geometry.Rect(at[i]!! + o, box)
+                val free = androidx.compose.ui.geometry.Rect(rect.left - wide, rect.top - high, rect.right + wide, rect.bottom + high)
+                rect.left > 8.dp.toPx() && rect.right < size.width - 8.dp.toPx() && rect.top > floor.dp.toPx() && rect.bottom < (if (signature == null) SIGN_LINE + 20 else SIGN_LINE - 16).dp.toPx() &&
+                    marks[i].none { it.overlaps(rect) } && names[i].none { it.overlaps(free) }
+            }
+            // Beside the place, then farther out with a thin line to it. The two names of one flight may stand closer rather than be missing.
+            val near = around(box, gap)
+            val offset = near.firstOrNull { fits(it, 12.dp.toPx(), 6.dp.toPx()) } ?: around(box, 24.dp.toPx()).firstOrNull { fits(it, 12.dp.toPx(), 6.dp.toPx()) }
+                ?: near.takeIf { kind?.oneFlight == true }?.firstOrNull { fits(it, 2.dp.toPx(), 2.dp.toPx()) } ?: continue
+            views.indices.forEach { i -> names[i] += androidx.compose.ui.geometry.Rect(at[i]!! + offset, box) }
+            val end = (at.last()!! + offset) / density
+            out += Placed(node, offset / density, androidx.compose.ui.geometry.Rect(end, box / density))
         }
         out.also { placed[reduced] = it }
     }
 
+    /** Places for a name around a point, at the given distance: right, left, below, above and the four corners. */
+    private fun around(box: Size, gap: Float): List<Offset> {
+        val xs = listOf(gap, -gap - box.width)
+        val slope = gap * 0.7f
+        return xs.map { Offset(it, -box.height / 2) } + listOf(Offset(-box.width / 2, gap * 0.8f), Offset(-box.width / 2, -gap * 0.8f - box.height)) +
+            listOf(-slope - box.height, slope).flatMap { y -> listOf(Offset(slope, y), Offset(-slope - box.width, y)) }
+    }
+
     /** The names of the last picture, once it was drawn. */
     val finaleNames: List<String> get() = placed.values.firstOrNull().orEmpty().mapNotNull { code(it.node.point) }
+
+    val finaleBoxes: List<androidx.compose.ui.geometry.Rect> get() = placed.values.firstOrNull().orEmpty().map { it.box }
 
     private fun DrawScope.finaleCode(node: TravelFilmScript.Node) = fitted(code(node.point).orEmpty(), listOf(finaleSize), 110f)
     private val finaleSize = if (script.nodes.size > 8) 11f else 13f
@@ -432,6 +449,9 @@ internal class TravelFilmPainter(
             val at = view.project(item.node.position) ?: continue
             val text = finaleCode(item.node)
             val corner = at + item.offset * density
+            val lead = Offset(at.x.coerceIn(corner.x, corner.x + finaleLead(item.node) + text.size.width), at.y.coerceIn(corner.y, corner.y + text.size.height))
+            val far = lead - at
+            if (far.getDistance() > 14 * density) drawLine(palette.ink.copy(alpha = 0.5f * appear(0)), at + far * (5 * density / far.getDistance()), lead - far * (3 * density / far.getDistance()), 1 * density)
             flag(item.node.point)?.let { drawFlag(it, corner.x / density + finaleSize * FLAG / 2, (corner.y + text.size.height / 2) / density, finaleSize * FLAG, appear(0)) }
             drawText(text, topLeft = corner + Offset(finaleLead(item.node), 0f), alpha = appear(0) * 0.92f)
         }
