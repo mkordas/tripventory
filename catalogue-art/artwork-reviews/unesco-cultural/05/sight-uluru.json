@@ -1,11 +1,11 @@
 {
     "schemaVersion": 1,
     "artKey": "sight-uluru",
-    "svgSha256": "8d0503d75e9669f14911019ab7bd31ad13b64f0e13cd49e805efa1ff87c59201",
+    "svgSha256": "9696a0eb8781d049cc75765ca15c93181a7cf7ff83a4c3389f90cd73ee7e4b18",
     "placeSha256": "97018c609388ccc5a0c39c463797b4fee3ff7c74353fdf14cf706f7661510eb3",
     "briefSha256": "aa5219633d9ea1587ce751c5b6181f72d872d037745a5363c5727a0f18d888ff",
     "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
-    "factualReviewSha256": "489729a5854db4e0f5632a1860651deaa62665daae7dc43e385781781ec9c600",
+    "factualReviewSha256": "f1efc2aaab28e094d0f558539ffac36078d06825ae606f1c2caf43d616b734e6",
     "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
     "author": "tv-890-golden-author",
     "g1": {
@@ -16,34 +16,34 @@
     },
     "g2": {
         "passed": true,
-        "maxIoU": 0.7692307692307693,
+        "maxIoU": 0.7250608272506083,
         "nearestArtKey": "unesco-1194",
         "siblingReviews": []
     },
     "g3": {
         "passed": true,
-        "reviewer": "fidelity-g3-20261230",
+        "reviewer": "fidelity-1245-followup",
         "reviewedOn": "2026-12-30",
         "verifiedFeatures": [
             "massive low rounded sandstone monolith rising abruptly from flat plain",
             "vertical weathered ribs and fissures",
             "sparse spinifex scrub foreground"
         ],
-        "notes": "Three distinct tufts of scrub now punctuate the flat foreground below the rounded sandstone mass. Contrasting upright fissures remain visible at both sizes.",
+        "notes": "Two spaced tufts read as sparse spinifex at 48 and 128 px. The broad, rounded monolith rises abruptly from the flat plain, with vertical ribs and fissures visible in both styles.",
         "inputBinding": [
-            "8d0503d75e9669f14911019ab7bd31ad13b64f0e13cd49e805efa1ff87c59201",
+            "9696a0eb8781d049cc75765ca15c93181a7cf7ff83a4c3389f90cd73ee7e4b18",
             "97018c609388ccc5a0c39c463797b4fee3ff7c74353fdf14cf706f7661510eb3",
             "aa5219633d9ea1587ce751c5b6181f72d872d037745a5363c5727a0f18d888ff",
             "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
-            "489729a5854db4e0f5632a1860651deaa62665daae7dc43e385781781ec9c600",
+            "f1efc2aaab28e094d0f558539ffac36078d06825ae606f1c2caf43d616b734e6",
             "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
         ]
     },
     "g4": {
         "passed": true,
-        "reviewer": "finalrecognition-session",
+        "reviewer": "blind-second-1245",
         "reviewedOn": "2026-12-30",
-        "testId": "g4-f584588b152d",
+        "testId": "g4-a7d40db11b22",
         "attempts": [
             {
                 "attemptNumber": 1,
@@ -96,6 +96,58 @@
                     "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
                 ],
                 "iconSha256": "15890c918ea37aa98e8519d01b9e8ed176d05ba31ed10798508f356a23d00d7f"
+            },
+            {
+                "attemptNumber": 3,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Uluru",
+                    "Budj Bim Cultural Landscape",
+                    "Willandra Lakes Region",
+                    "Murujuga Cultural Landscape",
+                    "Great Barrier Reef"
+                ],
+                "selectedCandidate": "Uluru",
+                "correct": true,
+                "recordedAt": "2026-12-30",
+                "reviewer": "blind-1245-followup",
+                "testId": "g4-b4854c4bcafc",
+                "expectedAnswer": "Uluru",
+                "inputBinding": [
+                    "d3627e3d6e4436a4e4e035d5b06eb176f4e6fd87c3d44f6692ef2523ec92ac54",
+                    "97018c609388ccc5a0c39c463797b4fee3ff7c74353fdf14cf706f7661510eb3",
+                    "aa5219633d9ea1587ce751c5b6181f72d872d037745a5363c5727a0f18d888ff",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "f1efc2aaab28e094d0f558539ffac36078d06825ae606f1c2caf43d616b734e6",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "d4f9bf445c04d0104b01f6abb27440d49cd554fb1d906cd835e5a927e4c3c9c2"
+            },
+            {
+                "attemptNumber": 4,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Willandra Lakes Region",
+                    "Murujuga Cultural Landscape",
+                    "Budj Bim Cultural Landscape",
+                    "Great Barrier Reef",
+                    "Uluru"
+                ],
+                "selectedCandidate": "Uluru",
+                "correct": true,
+                "recordedAt": "2026-12-30",
+                "reviewer": "blind-second-1245",
+                "testId": "g4-a7d40db11b22",
+                "expectedAnswer": "Uluru",
+                "inputBinding": [
+                    "9696a0eb8781d049cc75765ca15c93181a7cf7ff83a4c3389f90cd73ee7e4b18",
+                    "97018c609388ccc5a0c39c463797b4fee3ff7c74353fdf14cf706f7661510eb3",
+                    "aa5219633d9ea1587ce751c5b6181f72d872d037745a5363c5727a0f18d888ff",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "f1efc2aaab28e094d0f558539ffac36078d06825ae606f1c2caf43d616b734e6",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "b9ce151371f0942daa54b49a71daeab454651c0a25bfc23acdf1cdb02971dd47"
             }
         ]
     }

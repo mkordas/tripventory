@@ -5,7 +5,7 @@
     "placeSha256": "cbe3bf61d5ef2e4f4d23295956e7bb2b31abca9067169ec26b698936a2365ca6",
     "briefSha256": "2451ae2a3e4683308668f76c3f9fa67febcce14f140c086cb48b3c334520b989",
     "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
-    "factualReviewSha256": "8a0b987a62d7825768aafb81b1b57731c613df32f19167a2e9172ee63fa49015",
+    "factualReviewSha256": "ad53fbcdce5a3e70daa3e22bba1c184a2a553d1193ecbdd5ba23c5f4de391f4e",
     "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
     "author": "tv-890-golden-author",
     "g1": {
@@ -22,28 +22,28 @@
     },
     "g3": {
         "passed": true,
-        "reviewer": "fidelity-g3-20261230",
+        "reviewer": "fidelity-1245-followup",
         "reviewedOn": "2026-12-30",
         "verifiedFeatures": [
             "thick seaside limestone fortifications enclosing pitched rooftops",
             "circular Minceta bastion where visible",
             "Adriatic headland meeting sea"
         ],
-        "notes": "Okrągła baszta i grube mury otaczają skupisko spadzistych dachów na cyplu obmywanym przez morze.",
+        "notes": "Thick walls and a round bastion enclose pitched roofs on a headland bordered by water.",
         "inputBinding": [
             "882c0de9c1b6dd6a5ab7f2b7c9cd9cdceab3e8f001edb4a884037d917ed47355",
             "cbe3bf61d5ef2e4f4d23295956e7bb2b31abca9067169ec26b698936a2365ca6",
             "2451ae2a3e4683308668f76c3f9fa67febcce14f140c086cb48b3c334520b989",
             "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
-            "8a0b987a62d7825768aafb81b1b57731c613df32f19167a2e9172ee63fa49015",
+            "ad53fbcdce5a3e70daa3e22bba1c184a2a553d1193ecbdd5ba23c5f4de391f4e",
             "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
         ]
     },
     "g4": {
         "passed": true,
-        "reviewer": "recognition22-session",
+        "reviewer": "blind-1245-followup",
         "reviewedOn": "2026-12-30",
-        "testId": "g4-7ce73e291735",
+        "testId": "g4-b4854c4bcafc",
         "attempts": [
             {
                 "attemptNumber": 1,
@@ -93,6 +93,32 @@
                     "2451ae2a3e4683308668f76c3f9fa67febcce14f140c086cb48b3c334520b989",
                     "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
                     "8a0b987a62d7825768aafb81b1b57731c613df32f19167a2e9172ee63fa49015",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "add987bc4ca7f18733eda71a724392820af9641c9f7a7a9c677462148b1fb398"
+            },
+            {
+                "attemptNumber": 3,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "thick seaside limestone fortifications enclosing pitched rooftops",
+                    "Romanesque cathedral tower over tight stone island town",
+                    "rectangular ancient field grid divided by dry-stone walls",
+                    "row of massive medieval stone tombstone slabs",
+                    "Diocletian's Palace Peristyle columns"
+                ],
+                "selectedCandidate": "thick seaside limestone fortifications enclosing pitched rooftops",
+                "correct": true,
+                "recordedAt": "2026-12-30",
+                "reviewer": "blind-1245-followup",
+                "testId": "g4-b4854c4bcafc",
+                "expectedAnswer": "thick seaside limestone fortifications enclosing pitched rooftops",
+                "inputBinding": [
+                    "882c0de9c1b6dd6a5ab7f2b7c9cd9cdceab3e8f001edb4a884037d917ed47355",
+                    "cbe3bf61d5ef2e4f4d23295956e7bb2b31abca9067169ec26b698936a2365ca6",
+                    "2451ae2a3e4683308668f76c3f9fa67febcce14f140c086cb48b3c334520b989",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "ad53fbcdce5a3e70daa3e22bba1c184a2a553d1193ecbdd5ba23c5f4de391f4e",
                     "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
                 ],
                 "iconSha256": "add987bc4ca7f18733eda71a724392820af9641c9f7a7a9c677462148b1fb398"
