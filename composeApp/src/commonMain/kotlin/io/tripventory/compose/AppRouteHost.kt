@@ -222,6 +222,17 @@ internal fun AppRouteHost(
     val storyVoiceCapability = remember { io.tripventory.compose.platform.platformStoryVoiceCapability() }
     val evidenceReturnMemory = remember(accountNamespace) { io.tripventory.compose.explore.EvidenceReturnMemory() }
     val openEvidenceTarget = evidenceReturnMemory.opener(navigate)
+    val returnMemory = rememberProfileReturnMemory(accountNamespace, route)
+    val quickActions = rememberPlaceQuickActions(
+        accountNamespace = accountNamespace, route = route, returnMemory = returnMemory,
+        navigate = navigate, openCapture = openCapture,
+        onRequestEntityCheckIn = { captureCheckInEntity = it },
+        onCountryHistoryChanged = {
+            overviewVisitRevision++; countryPrefsVersion++
+            readCache.remove(OfflineReadCache.KEY_WRAPPED_ACHIEVEMENTS)
+            controller.launchLoads(reloadsAfterFlightChange())
+        },
+    )
 
     CompositionLocalProvider(
         LocalUiStrings provides uiStrings,
@@ -233,8 +244,10 @@ internal fun AppRouteHost(
         io.tripventory.compose.explore.LocalOpenPersonalFitSettings provides {
             navigate(AppRoute.Settings(SettingsGroup.PERSONAL_FIT.slug))
         },
-        io.tripventory.compose.countryprofile.LocalOpenCountryProfile provides { key ->
-            navigate(AppRoute.CountryProfile(key))
+        io.tripventory.compose.countryprofile.LocalOpenCountryProfile provides quickActions.onOpenCountryProfile,
+        LocalPlaceQuickActions provides quickActions,
+        io.tripventory.compose.wrapped.LocalOpenMotionStory provides { launch ->
+            navigate(AppRoute.WrappedStory(launch.copy(origin = launch.origin ?: AppRoutes.toHash(route))))
         },
     ) {
     TripventoryTheme {
@@ -418,6 +431,7 @@ internal fun AppRouteHost(
                 savedFlights = state.savedFlights,
                 pendingMutations = pendingMutations,
                 flightHistoryAvailability = flightHistoryAvailability,
+                briefingMutations = briefingMutations,
                 airportCatalogue = airportCatalogue,
                 airportCatalogueRefreshPending = airportCatalogueRefreshPending,
                 readCache = readCache,
@@ -861,12 +875,14 @@ internal fun AppRouteHost(
                     item {
                         androidx.compose.runtime.key(accountNamespace) { io.tripventory.compose.explore.EntityCardRouteContent(
                             route = route,
-                            countryBack = worldmark::countryBack,
+                            countryBack = { cp -> returnMemory.consumeCountryBack() ?: worldmark.countryBack(cp) },
                             compactDetail = chrome.focusedNarrowDetail,
                             expandedLayout = expandedLayout,
                             activeTravelDataApi = activeTravelDataApi,
                             entityDetailApi = entityDetailApi,
                             offlineOutbox = offlineOutbox,
+                            readCache = readCache,
+                            airportCatalogue = airportCatalogue,
                             airportCollector = rememberAirportCollectorSources(
                                 airportCatalogue, readCache, offlineOutbox, state.savedFlights, flightHistoryAvailability.hasKnownTotal
                             ),
@@ -883,6 +899,7 @@ internal fun AppRouteHost(
                             refreshOfflineQueue = { controller.refreshPendingMutations() },
                             navigate = navigate,
                             onChanged = { controller.launchLoads(reloadsAfterFlightChange()) },
+                            onConsumeReturnRoute = { returnMemory.consumeEntityBack() },
                         ) }
                     }
                 }
@@ -896,6 +913,11 @@ internal fun AppRouteHost(
                             aircraftTypeApi = activeAircraftTypeApi,
                             journey = (route as? AppRoute.WrappedJourney)?.let { io.tripventory.shared.domain.wrapped.WrappedRange.parse(it.from, it.to) },
                             worldmark = route == AppRoute.WrappedWorldmark,
+                            story = (route as? AppRoute.WrappedStory)?.launch,
+                            onStoryClosed = {
+                                val origin = (route as? AppRoute.WrappedStory)?.launch?.origin
+                                navigate(origin?.let(AppRoutes::parse) ?: AppRoute.Achievements)
+                            },
                             placeCatalogue = placeCatalogue,
                             exploreStore = exploreStore,
                             exportController = motionExportController,

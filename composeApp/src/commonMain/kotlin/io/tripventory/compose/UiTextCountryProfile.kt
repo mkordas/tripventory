@@ -76,4 +76,10 @@ object UiTextCountryProfile {
     const val EMERGENCY_TITLE = "cp.emergency.title"
     const val OPEN_PROFILE = "cp.open_profile"
     const val UNKNOWN = "cp.unknown"
+    const val VISIT_ADD = "cp.visit.add"
+    const val VISIT_ADD_ANOTHER = "cp.visit.add_another"
+    const val VISIT_QUICK_TITLE = "cp.visit.quick_title"
+    const val VISIT_MANUAL_ENABLE = "cp.visit.manual_enable"
+    const val VISIT_SAVED = "cp.visit.saved"
+    const val VISIT_SAVE_FAILED = "cp.visit.save_failed"
 }

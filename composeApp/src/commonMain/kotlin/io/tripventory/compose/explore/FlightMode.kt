@@ -43,7 +43,9 @@ import io.tripventory.compose.flight.journey.UiTextFlightJourney
 import io.tripventory.compose.flight.journey.currentPreparedFlight
 import io.tripventory.compose.flight.journey.restoreEstimate
 import io.tripventory.shared.explore.*
+import io.tripventory.shared.flight.preview.HandoffRoute
 import io.tripventory.shared.offline.OfflineReadCache
+import io.tripventory.shared.offline.PrivateReadRevocations
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withTimeoutOrNull
@@ -95,14 +97,39 @@ private fun DeviceLocationSample.timeMs() = runCatching { Instant.parse(recorded
 @Composable
 internal fun WindowPanel(
     session: WindowSession, request: OneShotLocationRequest, cache: OfflineReadCache, index: ExploreIndex?,
-    move: (GeoPoint) -> Unit, open: (String) -> Unit, close: () -> Unit
+    move: (GeoPoint) -> Unit, open: (String) -> Unit, close: () -> Unit,
+    handoffSource: (suspend () -> List<HandoffRoute>)? = null,
 ) {
     val strings = LocalUiStrings.current
     val focusManager = LocalFocusManager.current
     fun label(key: String) = strings.text("flight_journey." + key)
     var preferred by remember(session) { mutableStateOf<WindowSide?>(null) }
     var retry by remember(session) { mutableIntStateOf(0) }
-    LaunchedEffect(session, retry) {
+    val privateFrame = io.tripventory.compose.privateHistoryFrame(cache, handoffPrivateScopes)
+    var estimateStamp by remember(session, cache) { mutableStateOf<PrivateReadRevocations?>(null) }
+    var estimateFlightId by remember(session, cache) { mutableStateOf<String?>(null) }
+    var estimatePackGeneration by remember(session, cache) { mutableStateOf<Long?>(null) }
+    val packAccess = cache.flightPackAccess.collectAsState().value
+    val estimateFrame = io.tripventory.compose.privateHistoryFrame(cache,
+        listOfNotNull(estimateFlightId?.let { OfflineReadCache.flightJourneyReadScope(it) }))
+    fun estimateCurrent(): Boolean {
+        val stamp = estimateStamp ?: return false
+        val id = estimateFlightId ?: return false
+        return cache.flightPackAccess.value.allowed && cache.flightPackAccess.value.generation == estimatePackGeneration &&
+            handoffFlightReadCurrent(cache, stamp, id)
+    }
+    LaunchedEffect(session, cache, privateFrame.key, privateFrame.denied, estimateFrame.key, packAccess) {
+        if (session.estimated && !estimateCurrent()) {
+            session.position = null
+            session.course = null
+            session.selected = null
+            session.estimated = false
+            estimateStamp = null
+            estimateFlightId = null
+            estimatePackGeneration = null
+        }
+    }
+    LaunchedEffect(session, cache, retry) {
         var previous: DeviceLocationSample? = null
         var hadFix = false
         var firstAttempt = true
@@ -125,8 +152,18 @@ internal fun WindowPanel(
                 session.needsFix = true
                 session.speed = null
                 session.height = null
-                val itinerary = cache.currentPreparedFlight()
-                val estimate = itinerary?.restoreEstimate()?.currentPosition
+                val historyStamp = cache.privateReadRevocations.value
+                val generation = cache.flightPackAccess.value.generation
+                val itinerary = if (handoffReadCurrent(cache, historyStamp)) cache.currentPreparedFlight() else null
+                val estimate = itinerary?.let { route ->
+                    route.restoreEstimate()?.currentPosition?.takeIf {
+                        handoffFlightReadCurrent(cache, historyStamp, route.flightId) &&
+                            cache.flightPackAccess.value.allowed && cache.flightPackAccess.value.generation == generation
+                    }
+                }
+                estimateStamp = historyStamp.takeIf { estimate != null }
+                estimateFlightId = itinerary?.flightId?.takeIf { estimate != null }
+                estimatePackGeneration = generation.takeIf { estimate != null }
                 session.position = estimate?.let { GeoPoint(it.latitude, it.longitude) }
                 session.course = estimate?.headingDegrees
                 session.estimated = estimate != null
@@ -143,8 +180,10 @@ internal fun WindowPanel(
                 if (itinerary != null && estimate != null && arrival != null) {
                     while (Clock.System.now() < arrival) {
                         delay(15_000L)
+                        if (!estimateCurrent()) break
                         val next = cache.currentPreparedFlight()?.takeIf { it.flightId == itinerary.flightId }
-                            ?.restoreEstimate()?.currentPosition ?: break
+                            ?.restoreEstimate()?.currentPosition
+                            ?.takeIf { estimateCurrent() } ?: break
                         session.position = GeoPoint(next.latitude, next.longitude)
                         session.course = next.headingDegrees
                     }
@@ -184,7 +223,38 @@ internal fun WindowPanel(
             delay(15_000L)
         }
     }
-    val point = session.position
+    // A changed access/history/catalogue key invalidates the consented route synchronously.
+    // Neither a cancelled load nor an expired itinerary can publish a stale choice.
+    val handoffLoadStamp = cache.privateReadRevocations.value
+    val latestHandoffSource by rememberUpdatedState(handoffSource)
+    var handoffProjection by remember(session, cache, handoffSource, privateFrame.key, privateFrame.denied, packAccess) {
+        mutableStateOf<HandoffProjection?>(null)
+    }
+    var handoffChosen by remember(session, cache, handoffSource, privateFrame.key, privateFrame.denied, packAccess) { mutableStateOf<HandoffRoute?>(null) }
+    LaunchedEffect(session, cache, handoffSource, privateFrame.key, privateFrame.denied, packAccess) {
+        handoffProjection = handoffSource?.takeUnless { privateFrame.denied }?.let { source ->
+            io.tripventory.compose.cancellableRunCatching {
+                loadHandoffProjection(cache, handoffLoadStamp, source)
+            }.getOrNull()
+        }
+        while (true) {
+            val projection = handoffProjection ?: break
+            val now = Clock.System.now()
+            val routes = projection.visible(cache, now)
+            if (routes.isEmpty()) {
+                handoffProjection = null
+                handoffChosen = null
+                break
+            }
+            if (routes != projection.routes) handoffProjection = projection.copy(routes = routes)
+            handoffChosen?.let { if (it !in routes) handoffChosen = null }
+            val earliest = routes.minOf { it.input.utcBounds!!.arrivalUtc.toEpochMilliseconds() }
+            delay((earliest - now.toEpochMilliseconds()).coerceIn(1L, 60_000L))
+        }
+    }
+    val point = session.position.takeUnless {
+        session.estimated && !estimateCurrent()
+    }
     val choices = remember(index, point, session.course, session.speed, preferred, session.height) {
         if (point == null) emptyList() else index?.windowViews(point, session.course, session.speed, session.height, preferred.takeIf { session.course != null }).orEmpty()
     }
@@ -228,7 +298,7 @@ internal fun WindowPanel(
                 if (session.needsFix) {
                     TextButton(
                         onClick = { focusManager.clearFocus(force = true); retry++ },
-                        modifier = Modifier.heightIn(min = 48.dp)
+                        modifier = Modifier.heightIn(min = 48.dp).testTag("flight-window-retry")
                     ) { Text(label("retry")) }
                 }
                 if (point != null) {
@@ -405,6 +475,31 @@ internal fun WindowPanel(
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
+            }
+
+            val liveFix = !session.needsFix && !session.estimated
+            val projection = handoffProjection
+            val visibleRoutes = projection?.visible(cache, Clock.System.now()).orEmpty()
+            val visibleChoice = handoffChosen?.takeIf { it in visibleRoutes }
+            if (projection != null && visibleRoutes.isNotEmpty()) {
+                PlannedHandoff(
+                    routes = visibleRoutes,
+                    chosen = visibleChoice,
+                    onChoose = { route ->
+                        if (latestHandoffSource === handoffSource && handoffProjection === projection &&
+                            (route == null || projection.canChoose(cache, route, Clock.System.now()))) {
+                            handoffChosen = route
+                        }
+                    },
+                    position = point.takeIf { liveFix },
+                    course = session.course.takeIf { liveFix },
+                    strings = strings,
+                    open = { id ->
+                        if (latestHandoffSource === handoffSource && handoffProjection === projection &&
+                            visibleChoice != null && handoffChosen == visibleChoice &&
+                            projection.canOpen(cache, visibleChoice, id, Clock.System.now())) open(id)
+                    },
+                )
             }
 
             if (point != null) SolarStrip(point, session.height)

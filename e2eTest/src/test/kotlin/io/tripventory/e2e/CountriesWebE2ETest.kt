@@ -15,6 +15,7 @@ class CountriesWebE2ETest : WebE2ESupport() {
     fun `requested collections preview uses a seeded collection`() = withFailureArtifact {
         if (!evidenceRequested("collections-wide") && !evidenceRequested("collections-phone")) return@withFailureArtifact
         page.navigate("$webBaseUrl/#/explore/collections")
+        waitForCollectionsAnchor(page)
         createParisCollection()
         captureResponsiveEvidence("collections-wide", "collections-phone", page.locator("[id^=collection-member-row-]").first())
     }
@@ -208,7 +209,23 @@ class CountriesWebE2ETest : WebE2ESupport() {
                 .setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
         }
 
-        page.locator("#visit-when").clickCompose()
+        // Selecting a city collapses the suggestion list. Wait for the date control to
+        // settle at its painted position, not its rapidly changing semantic bounds.
+        val visitDate = page.locator("#visit-when")
+        val dateBounds = visitDate.requireStablePaintedBounds(minimumTargetHeight = 48.0) { crop ->
+            // The outlined date field has two horizontal strokes around a plain interior;
+            // the stale position over Advanced/Save does not. Sample away from its text.
+            val x = crop.width * 2 / 3
+            fun luminance(y: Int): Int {
+                val rgb = crop.getRGB(x, y)
+                return ((rgb shr 16 and 255) * 3 + (rgb shr 8 and 255) * 6 + (rgb and 255)) / 10
+            }
+            val interior = luminance(crop.height / 2)
+            (0 until minOf(4, crop.height)).any { kotlin.math.abs(luminance(it) - interior) >= 30 } &&
+                (maxOf(0, crop.height - 4) until crop.height).any { kotlin.math.abs(luminance(it) - interior) >= 30 }
+        }
+        assertTrue(visitDate.isEnabled())
+        page.mouse().click(dateBounds.x + dateBounds.width / 2.0, dateBounds.y + dateBounds.height / 2.0)
         page.locator("#visit-when-year-2025").clickComposeAndDismiss()
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#visit-when"))
             .containsText("2025")
@@ -291,12 +308,17 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
     private fun createParisCollection(): String {
         page.locator("#world-set-toggle-unesco-heritage").waitFor()
         page.locator("#collection-select-WORLD_NATIONAL_PARKS").waitFor()
-        page.locator("#collection-new-toggle").clickCompose()
-        page.locator("#collection-name").waitFor()
+        // On the collections route the world shelf and rarity filter can expand above
+        // the personal editor. Frame the actual main list and let its layout settle
+        // before one real click; never retry the toggle after a missed transition.
+        page.locator("#collection-new-toggle").clickComposeInMainList(minimumStableMillis = 500L)
+        val name = page.locator("#collection-name")
+        name.waitFor()
+        name.scrollComposeInMainList(minimumStableMillis = 350L)
         page.fillCompose("New collection", "Places I loved")
         val created = page.waitForResponse(
             { it.url().endsWith("/api/v1/collections") && it.request().method() == "POST" },
-            { page.locator("#collection-create").clickCompose() }
+            { page.locator("#collection-create").clickComposeInMainList(minimumStableMillis = 350L) }
         )
         assertTrue(created.ok(), created.text())
         val collectionId = page.evaluate("raw => JSON.parse(raw).id", created.text()) as String

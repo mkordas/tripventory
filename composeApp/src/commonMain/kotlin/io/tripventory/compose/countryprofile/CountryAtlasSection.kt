@@ -2,22 +2,29 @@ package io.tripventory.compose.countryprofile
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import io.tripventory.compose.LocalPlaceQuickActions
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.UiTextCountryProfile
+import io.tripventory.compose.UiTextWorld
 import io.tripventory.shared.countryprofile.CountryProfileDto
 
 /** Atlas records & superlatives section + My story evidence section. */
@@ -96,19 +103,22 @@ internal fun CountryAtlasSection(
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun CountryStorySection(
     profile: CountryProfileDto,
     modifier: Modifier = Modifier,
+    onAddVisit: (() -> Unit)? = null,
 ) {
     val strings = LocalUiStrings.current
+    val quickActions = LocalPlaceQuickActions.current
     val st = profile.story
     Surface(
         shape = RoundedCornerShape(16.dp),
         color = MaterialTheme.colorScheme.surfaceContainer,
         modifier = modifier.fillMaxWidth(),
     ) {
-        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
             Text(
                 text = strings.text(UiTextCountryProfile.STORY_TITLE),
                 style = MaterialTheme.typography.titleSmall,
@@ -120,6 +130,29 @@ internal fun CountryStorySection(
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                if (onAddVisit != null || quickActions != null) {
+                    FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        onAddVisit?.let { addVisit ->
+                            FilledTonalButton(
+                                onClick = addVisit,
+                                modifier = Modifier.testTag("cp-story-add-visit"),
+                            ) {
+                                Text(strings.text(UiTextCountryProfile.VISIT_ADD))
+                            }
+                        }
+                        quickActions?.let { qa ->
+                            OutlinedButton(onClick = qa.onAddFlight) {
+                                Text(strings.text(UiTextWorld.OVERVIEW_COUNTRY_ADD_FLIGHT))
+                            }
+                            OutlinedButton(onClick = qa.onAddTrip) {
+                                Text(strings.text(UiTextWorld.OVERVIEW_COUNTRY_ADD_TRIP))
+                            }
+                        }
+                    }
+                }
             } else {
                 st.lastVisitedOn?.let { FactRow("Last visited", it, accent = Color(0xFF48B591)) }
                 FactRow("Country Mastery", "${st.masteryEarned} / ${st.masteryTotal}", accent = Color(0xFFDEB878))

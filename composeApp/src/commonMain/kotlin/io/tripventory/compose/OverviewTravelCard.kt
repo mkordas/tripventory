@@ -461,9 +461,7 @@ internal fun OverviewTravelCard(
                                 scope.launch {
                                     if (!countryReadCurrent(actionRevision)) return@launch
                                     // Allow marking by hand once; the explaining dialog then never shows again.
-                                    val request = UpdateCountryCategoryPreferencesDto(
-                                        includedCategoryCodes = normalizedPreferenceCodes(selection.includedCodes.toList()), allowManualCountryMarking = true
-                                    )
+                                    val request = UpdateCountryCategoryPreferencesDto(allowManualCountryMarking = true)
                                     cancellableRunCatching { api.updateCountryCategoryPreferences(request) }.onSuccess {
                                         if (!countryReadCurrent(actionRevision)) return@onSuccess
                                         progress = it
@@ -545,6 +543,12 @@ internal fun OverviewTravelCard(
                     }
                 }
                 OverviewStatTiles(current, rarestAirport = rarestAirport.takeUnless { privateHistoryDenied })
+                io.tripventory.compose.wrapped.MotionShareAction(
+                    visible = io.tripventory.shared.domain.motion.MotionShareEligibility.overviewPeriod(through),
+                    labelKey = io.tripventory.compose.wrapped.MotionShareLabels.OVERVIEW,
+                    testTag = "overview-share-video",
+                    launch = io.tripventory.compose.wrapped.overviewStory(year),
+                )
             }
             OverviewSightsMapControl(sightsState, lifetimeOutsidePeriod = year != null || through != null)
             io.tripventory.compose.overview.MarginNoteCard(

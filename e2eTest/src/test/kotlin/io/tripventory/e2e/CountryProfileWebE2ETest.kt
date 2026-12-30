@@ -98,6 +98,84 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     @Tag("mobile")
+    @Tag("touch")
+    fun `country quick visit consent preserves preferences changed in another session`() = withFailureArtifact {
+        fun preferences(json: String): com.google.gson.JsonObject {
+            val response = httpClient.send(
+                backendRequest("/api/v1/countries/preferences").header("Content-Type", "application/json")
+                    .PUT(java.net.http.HttpRequest.BodyPublishers.ofString(json)).build(),
+                java.net.http.HttpResponse.BodyHandlers.ofString(),
+            )
+            check(response.statusCode() == 200) { "Could not set fixture preferences: ${response.statusCode()}" }
+            return com.google.gson.JsonParser.parseString(response.body()).asJsonObject
+        }
+        fun selected(progress: com.google.gson.JsonObject) = progress.getAsJsonArray("categoryProgress")
+            .map { it.asJsonObject }.filter { it["included"].asBoolean }.map { it["code"].asString }.toSet()
+
+        preferences("""{"includedCategoryCodes":["UN_MEMBER_STATE"],"allowManualCountryMarking":false}""")
+        page.navigate("$webBaseUrl/#/country/ISL")
+        assertThat(page.locator("#country-profile-screen")).isVisible()
+        val toggle = page.locator("#cp-add-visit-toggle")
+        toggle.scrollComposeInMainList(browserBottomInset = 72.0, minimumStableMillis = 350L)
+        toggle.tapComposeInMainList(browserBottomInset = 72.0, minimumStableMillis = 350L)
+        val consent = page.locator("#cp-visit-enable-manual")
+        consent.scrollComposeInMainList(browserBottomInset = 72.0, minimumStableMillis = 350L)
+        assertThat(consent).isVisible()
+        // The date is visible before consent; cancelling must not grant or log anything.
+        val whenField = page.locator("#cp-visit-when")
+        assertThat(whenField).containsText("Some time in the past")
+        val close = page.locator("#cp-visit-close")
+        val beforeConsent = mutableListOf<String>()
+        page.onRequest { request ->
+            if ((request.method() == "PUT" && request.url().endsWith("/api/v1/countries/preferences")) ||
+                (request.method() == "POST" && request.url().substringBefore('?').endsWith("/api/v1/visits"))) beforeConsent += request.method()
+        }
+        close.tapComposeInMainList(browserBottomInset = 72.0, minimumStableMillis = 350L)
+        assertThat(page.locator("#cp-visit-composer")).hasCount(0)
+        check(beforeConsent.isEmpty()) { "Cancel must never grant consent or create a visit" }
+        toggle.tapComposeInMainList(browserBottomInset = 72.0, minimumStableMillis = 350L)
+        assertThat(whenField).containsText("Some time in the past")
+        consent.scrollComposeInMainList(browserBottomInset = 72.0, minimumStableMillis = 350L)
+        captureEvidence("country-profile-visit-consent-phone", stable = true)
+
+        // Another session changes the counting universe while the consent UI is already open.
+        val current = preferences("""{"includedCategoryCodes":["UN_MEMBER_STATE","UK_CONSTITUENT_COUNTRY"],"transitThresholdMinutes":180}""")
+        val visitBodies = mutableListOf<com.google.gson.JsonObject>()
+        val visitOperationIds = mutableListOf<String>()
+        val visitResponses = mutableListOf<Int>()
+        page.onResponse { response ->
+            if (response.request().method() == "POST" && response.url().substringBefore('?').endsWith("/api/v1/visits")) {
+                visitResponses += response.status()
+            }
+        }
+        page.onRequest { request ->
+            if (request.method() == "POST" && request.url().substringBefore('?').endsWith("/api/v1/visits")) {
+                visitBodies += com.google.gson.JsonParser.parseString(request.postData()).asJsonObject
+                visitOperationIds += java.net.URI(request.url()).rawQuery.orEmpty().split('&').firstOrNull { it.startsWith("clientMutationId=") }.orEmpty().substringAfter('=', "")
+            }
+        }
+        val response = page.waitForResponse({ it.request().method() == "PUT" && it.url().endsWith("/api/v1/countries/preferences") }) {
+            consent.tapComposeInMainList(browserBottomInset = 72.0, minimumStableMillis = 350L)
+        }
+        check(response.ok()) { "Manual marking consent failed: ${response.status()}" }
+        val payload = com.google.gson.JsonParser.parseString(response.request().postData()).asJsonObject
+        check(!payload.has("includedCategoryCodes") || payload["includedCategoryCodes"].isJsonNull)
+        val saved = com.google.gson.JsonParser.parseString(response.text()).asJsonObject
+        check(saved["allowManualCountryMarking"].asBoolean && selected(saved) == selected(current))
+        check(saved["transitThresholdMinutes"].asInt == 180)
+        page.waitForCondition { visitResponses.isNotEmpty() }
+        check(visitResponses.size == 1 && visitResponses.single() in 200..299)
+        check(visitBodies.size == 1 && visitBodies.single()["precision"].asString == "UNKNOWN")
+        check(visitOperationIds.single().isNotBlank()) { "Manual country visit must carry a durable operation ID" }
+        assertThat(page.locator("#cp-visit-composer")).hasCount(0)
+        assertThat(page.locator("#cp-add-visit-toggle")).containsText("Add another visit")
+        page.reload()
+        assertThat(page.locator("#cp-add-visit-toggle")).containsText("Add another visit")
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
     fun `Pitcairn police contact expands to a formatted dial action without inventing ambulance or fire contacts`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/country/PCN/landing")
         assertThat(page.locator("#cp-landing-view")).isVisible()
@@ -307,19 +385,38 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
         assertThat(parents).containsText("Netherlands")
         captureEvidence("country-profile-saba-places-phone")
 
-        page.locator("#entity-mark-visited").clickComposeInMainList()
-        page.locator("#checkin-confirm").clickComposeInMainList()
+        assertThat(page.locator("#entity-mark-visited")).hasCount(0)
+        page.locator("#cp-add-visit-toggle").clickComposeInMainList()
+        val receipt = page.waitForResponse({ it.request().method() == "POST" && it.url().substringBefore('?').endsWith("/api/v1/visits") }) {
+            page.locator("#cp-visit-save").clickComposeInMainList()
+        }
+        check(receipt.ok()) { "Country visit failed: ${receipt.status()}" }
         val moment = page.locator("#ink-in-moment")
         assertThat(page.locator("#entity-notice")).isVisible()
         if (moment.count() > 0) moment.locator("#ink-in-continue").clickCompose()
-        assertThat(page.locator("#entity-mark-visited")).containsText("Log another visit")
+        assertThat(page.locator("#cp-add-visit-toggle")).containsText("Add another visit")
         page.locator("#cp-tab-my-story").clickComposeInMainList()
         assertThat(page.locator("#entity-visit")).hasCount(1)
+        assertThat(page.locator("#entity-share-video")).hasCount(1)
         captureEvidence("country-profile-saba-story-phone")
 
         // The keyed address is the same page over the same visits.
         page.navigate("$webBaseUrl/#/country/SABA/my-story")
         assertThat(page.locator("#entity-tp")).isVisible()
+        assertThat(page.locator("#entity-visit")).hasCount(1)
+        val share = page.locator("#entity-share-video")
+        assertThat(share).hasCount(1)
+        val facts = page.waitForResponse(
+            { it.request().method() == "GET" && "/api/v1/motion/export-facts?" in it.url() && "ref=$id" in it.url() },
+            { share.clickComposeInMainList() },
+        )
+        check(facts.ok()) { "Country story facts returned HTTP ${facts.status()}" }
+        val selection = com.google.gson.JsonParser.parseString(facts.text()).asJsonObject.getAsJsonObject("snapshot").getAsJsonArray("facts")
+        check(selection.size() == 1 && selection[0].asJsonObject["labelKey"].asString == "motion.fact.selectedPlaces" &&
+            selection[0].asJsonObject.getAsJsonObject("value")["n"].asInt == 1) { "Story must contain only the selected country" }
+        page.locator("#wrapped-tab-video[aria-selected=true]").waitFor()
+        page.locator("#wrapped-back").clickComposeInMainList()
+        page.waitForCondition { page.url().endsWith("#/country/SABA/my-story") }
         assertThat(page.locator("#entity-visit")).hasCount(1)
     }
 
