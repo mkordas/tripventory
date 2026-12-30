@@ -409,13 +409,16 @@ class TripExchangeWebE2ETest : WebE2ESupport() {
     }
 
     private fun assertAbovePhoneNavigation(target: Locator, label: String) {
-        // Trips now puts the capture action in its header, so the former fixed
-        // bottom dock must not exist. Still prove the full content is above
-        // the real persistent navigation boundary, not just DOM-visible.
-        val dock = page.locator("#global-quick-capture")
+        // Trips now puts the capture action in its header, so there must be
+        // exactly one capture control and it must live inside #global-header.
+        // Still prove the full content is above the real persistent navigation
+        // boundary, not just DOM-visible.
+        val headerCapture = page.locator("#global-header #global-quick-capture")
+        val allCaptures = page.locator("#global-quick-capture")
         val navigation = page.locator("#main-bottom-navigation")
         val pane = page.locator("#main-scroll-list")
-        assertThat(dock).hasCount(0)
+        assertThat(headerCapture).hasCount(1)
+        assertThat(allCaptures).hasCount(1)
         page.waitForCondition {
             val bounds = target.boundingBox() ?: return@waitForCondition false
             val navBounds = navigation.boundingBox() ?: return@waitForCondition false
@@ -431,7 +434,8 @@ class TripExchangeWebE2ETest : WebE2ESupport() {
                 minOf(navBounds.y, paneBounds.y + paneBounds.height) - 8.0,
             "$label must sit fully above the fixed phone navigation: target=$bounds navigation=$navBounds pane=$paneBounds"
         )
-        assertThat(dock).hasCount(0)
+        assertThat(headerCapture).hasCount(1)
+        assertThat(allCaptures).hasCount(1)
     }
 
     private fun resolveItalyFixture(): Path =
