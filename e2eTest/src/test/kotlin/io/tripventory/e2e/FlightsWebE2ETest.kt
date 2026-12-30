@@ -1641,7 +1641,8 @@ class FlightsWebE2ETest : WebE2ESupport() {
 
     /** Opens a flight from the list, going back to the list first when a flight page is open. */
     private fun openFlight(number: String) {
-        if (page.locator("#flight-detail-back").count() > 0) page.locator("#flight-detail-back").clickCompose()
+        // The button scrolls with the page, so bring all of it below the top edge of the list first.
+        if (page.locator("#flight-detail-back").count() > 0) page.locator("#flight-detail-back").clickComposeInMainList()
         page.waitForCondition { page.url().endsWith("#/flights") }
         val card = page.locator("[id^='flight-item-']").filter(Locator.FilterOptions().setHasText(number)).first()
         val list = page.locator("#main-scroll-list")
