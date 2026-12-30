@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:1239": {
+      "owner": "dot-a1830-gps-session-repair",
+      "expectedHead": "f644f427178a418878c028c7885ad3c76ed58f90",
+      "baseHead": "1ea4e18ea630d158260da367cf808cafc2a872d3",
+      "leaseUntil": "2026-12-30T17:41:21.795611Z"
+    }
+  }
 }
