@@ -139,6 +139,15 @@ internal object AircraftDecalPlacer {
             }
             fin += PlacedDecal(decal, centre, mesh.finRootZ + height, halfWidth * scale, halfHeight * scale, ink, plate, turn = turn, fade = mark?.fade, facing = mark?.facing ?: 0)
         }
+        // A place along the body is a share of its length, or metres from the nose above 1: large letters keep their distance to the first door in every length of a family.
+        fun along(x: Float) = if (x > 1f) x else x * a.length
+        // A small mark is painted next to the first door, never across it, and pushes the title behind it.
+        var pushed = 0f
+        fun behindDoor(m: LiveryMark, halfWidth: Float): Float {
+            val x = along(m.x)
+            val door = a.doors[0] * a.length
+            return if (m.size < 0.35f && a.doors[0] < 0.25f && x > door) max(x, door + halfWidth + 0.6f).also { pushed = it - x } else x
+        }
         val cowl = ArrayList<PlacedDecal>()
         val tip = ArrayList<PlacedDecal>()
         // Only a device that stands up is wide enough to carry something.
@@ -155,7 +164,7 @@ internal object AircraftDecalPlacer {
             val halfHeight = m.size * unit / 2
             val halfWidth = halfHeight * mark.width / mark.height
             if (m.onFin) onFin(mark, m.x, m.y, halfWidth, halfHeight, m.ink, m.plate, mark = m)
-            else body += PlacedDecal(mark, m.x * a.length, AircraftPaint.arc(a, m.y), halfWidth, halfHeight, m.ink, m.plate, fade = m.fade, facing = m.facing)
+            else body += PlacedDecal(mark, behindDoor(m, halfWidth), AircraftPaint.arc(a, m.y), halfWidth, halfHeight, m.ink, m.plate, fade = m.fade, facing = m.facing)
         }
         var next = (a.doors[0].takeIf { it < 0.25f } ?: 0.08f) * a.length + 0.9f
         class Line(val word: AircraftGlyphs.Word, val y: Float, val halfWidth: Float, val halfHeight: Float, val title: LiveryTitle)
@@ -177,7 +186,7 @@ internal object AircraftDecalPlacer {
             val halfWidth = word.width * capital / 2; val halfHeight = word.height * capital / 2
             if (t.onFin) onFin(word.decal, t.x, t.y, halfWidth, halfHeight, t.color, null, t.turn)
             else {
-                val y = if (t.stays) t.x * a.length else max(t.x * a.length, next + halfWidth)
+                val y = if (t.stays) along(t.x) + pushed else max(along(t.x), next + halfWidth)
                 next = y + halfWidth + 0.02f * a.length
                 lines += Line(word, y, halfWidth, halfHeight, t)
             }

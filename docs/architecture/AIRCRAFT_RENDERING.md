@@ -10,7 +10,7 @@ Airframes are built from parameters at run time, and a small Kotlin rasteriser d
 
 | Question | Choice | Why |
 | --- | --- | --- |
-| Meshes at build time or at run time | Run time | The parameters of all airframes take about 25 KB, 8.5 KB after gzip. Four levels of detail of every airframe as buffers would take tens of megabytes. Building the largest mesh takes less than a millisecond on a desktop. |
+| Meshes at build time or at run time | Run time | The parameters of all airframes take about 26 KB, 9.3 KB after gzip. Four levels of detail of every airframe as buffers would take tens of megabytes. Building the largest mesh takes less than a millisecond on a desktop. |
 | GPU engine or own rasteriser | Own rasteriser | An engine adds megabytes and a second canvas on Web. The aircraft covers a small part of the screen, and a still picture needs no renderer at all. The export must give the same pixels in every worker. |
 | Liveries as textures or as a language | Language | One livery takes about 200 bytes and stays sharp at every size. |
 
@@ -50,7 +50,11 @@ The table holds published numbers and differences. Everything else follows from 
 - **Tail and engines.** Chords are shares of the span or height, sweeps are offsets to the sweep of the wing, and the length of an engine is a multiple of its diameter. A T-tail and a conventional tail have their own shares, which are the medians of the families.
 - **Nose.** The crown breaks at the foot of the windscreen, whose place is that of the cockpit glass. The break fades with the height of the body: strong on a Caravan, weak on a wide-body.
 
-A row names a proportion only when it departs from the law by more than about 5%, which is the accuracy of the sources. Wing, fin and tailplane of about 30 types follow the aircraft data file of Jenkinson, Simpkin and Rhodes, *Civil Jet Aircraft Design*. Other wing areas are the makers' published figures, entered from general knowledge and not checked one by one. Shapes of noses and tail cones were set by eye.
+- **Outline.** Six families that fly most from Polish airports have a measured outline, `lines`: Airbus A320, Boeing 737, 777 and 787, Embraer E-Jet and Bombardier CRJ. Points read from the side and plan views in the airport planning documents of the makers were fitted by least squares; in the plan view the mean distance is 2 to 9 cm, and the result was checked by drawing it over the plans. `len` is the length of the body there. The tailplane of a 737, 777, 787 or CRJ reaches past it, and a test checks the length over all.
+
+A type may have a version for one airline: `b38m,ryanair=b38h` in `types.tsv` gives Ryanair the 737-8-200 with its extra doors, which shares the designator B38M.
+
+A row names a proportion only when it departs from the law by more than about 5%, which is the accuracy of the sources. Wings, tails, engines and doors of the six measured families come from the same planning documents: Airbus A319 (July 2026) and A321, Boeing D6-58325-7, D6-38A004, D6-58329-2 and D6-58333, Embraer APM-1901 and APM-5824, Bombardier CSP C-020. The A320, the smaller E-Jets, the 737 Classic and other lengths follow from them by the laws. Wing, fin and tailplane of about 30 further types follow the aircraft data file of Jenkinson, Simpkin and Rhodes, *Civil Jet Aircraft Design*. Other wing areas are the makers' published figures, entered from general knowledge and not checked one by one. Noses and tail cones of all other families were set by eye.
 
 ## Which livery
 

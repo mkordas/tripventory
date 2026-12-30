@@ -21,6 +21,9 @@ internal object AircraftGeometry {
         return t * t * (3 - 2 * t)
     }
 
+    /** Rises fast from 0 and arrives flat at 1. */
+    private fun eased(x: Float): Float { val s = 1 - x.coerceIn(0f, 1f); return 1 - s * s }
+
     /** The outline of the body at one station: half width, upper and lower edge. */
     class Section(var half: Float = 0f, var top: Float = 0f, var bottom: Float = 0f, var crown: Float = 0f, var crownWidth: Float = 1f)
 
@@ -29,32 +32,46 @@ internal object AircraftGeometry {
         val noseLength = a.nose * a.height
         val coneLength = a.cone * a.height
         val tipZ = a.noseDrop * h
+        val lines = a.lines
         var top = h
         var bottom = -h
         var half = a.width / 2
         if (y < noseLength) {
-            val s = (y / noseLength).coerceIn(0f, 1f)
-            val e = 1 - (1 - s) * (1 - s)
-            top = tipZ + (h - tipZ) * e.pow(a.noseTop)
-            bottom = tipZ - (h + tipZ) * e.pow(a.noseBelow)
-            half *= e.pow(0.56f)
+            val e = eased(y / noseLength)
+            if (lines.isEmpty()) {
+                top = tipZ + (h - tipZ) * e.pow(a.noseTop)
+                bottom = tipZ - (h + tipZ) * e.pow(a.noseBelow)
+                half *= e.pow(0.56f)
+            }
             // The crown breaks where the windscreen stands on the nose, so its foot follows from the cockpit glass.
             if (a.brow > 0f) {
-                val foot = a.glass[0] * a.height
-                val z = a.glass[2] * h
-                val broken = if (y < foot) tipZ + (z - tipZ) * (y / foot).pow(0.62f)
-                else z + (h - z) * (1 - (1 - (y - foot) / (noseLength - foot)).coerceIn(0f, 1f).pow(1.8f))
-                top += (broken - top) * a.brow
+                val measured = lines.isNotEmpty()
+                val foot = (if (measured) lines[0] else a.glass[0]) * a.height
+                val z = (if (measured) lines[1] else a.glass[2]) * h
+                val broken = if (y < foot) tipZ + (z - tipZ) * (y / foot).pow(if (measured) 0.55f else 0.62f)
+                else z + (h - z) * (1 - (1 - (y - foot) / (noseLength - foot)).coerceIn(0f, 1f).pow(if (measured) lines[2] else 1.8f))
+                top += (broken - top) * if (measured) 1f else a.brow
             }
+        }
+        if (lines.isNotEmpty()) {
+            bottom = tipZ - (h + tipZ) * eased(y / (lines[3] * a.height)).pow(a.noseBelow)
+            half *= eased(y / (lines[4] * a.height)).pow(lines[5])
         }
         val coneAt = a.length - coneLength
         if (y > coneAt) {
             val s = ((y - coneAt) / coneLength).coerceIn(0f, 1f)
             val endZ = a.coneRise * h
             val r = a.coneEnd * h
-            top = h - (h - endZ - r) * s.pow(2.4f)
-            bottom = -h + (h + endZ - r) * (s.pow(1.55f) * 0.9f + 0.1f * s)
-            half *= 1 - (1 - a.coneEnd) * s.pow(1.75f)
+            if (lines.isEmpty()) {
+                top = h - (h - endZ - r) * s.pow(2.4f)
+                bottom = -h + (h + endZ - r) * (s.pow(1.55f) * 0.9f + 0.1f * s)
+                half *= 1 - (1 - a.coneEnd) * s.pow(1.75f)
+            } else {
+                top = h - (h - endZ - r) * s.pow(lines[6])
+                // A nearly straight keel still leaves the belly in a curve.
+                bottom = -h + (h + endZ - r) * (if (lines[7] < 1.3f) (sqrt(s * s + 0.0144f) - 0.12f) / 0.887f else s).pow(lines[7])
+                half *= 1 - (1 - lines[9]) * s.pow(lines[8])
+            }
             // The last metre closes round.
             val close = ((a.length - y) / (r * 1.2f)).coerceIn(0f, 1f)
             val round = sqrt(1 - (1 - close) * (1 - close)).coerceAtLeast(0.05f)
@@ -199,6 +216,8 @@ internal object AircraftGeometry {
             val ys = ArrayList<Float>()
             // Quadratic steps: close together where the nose is round.
             for (i in 0..noseStations) ys += noseEnd * (i.toFloat() / noseStations).pow(1.9f)
+            // The break below the windscreen must be a station of its own.
+            if (detail >= 1 && a.lines.isNotEmpty()) (a.lines[0] * a.height).let { foot -> ys[ys.indices.drop(1).minBy { abs(ys[it] - foot) }] = foot }
             for (i in 1..middle) ys += noseEnd + (coneAt - noseEnd) * i / middle
             for (i in 1..coneStations) ys += coneAt + (a.length - coneAt) * (1 - (1 - i.toFloat() / coneStations).pow(1.25f))
             val start = vertexCount
@@ -299,7 +318,7 @@ internal object AircraftGeometry {
                 val x = at * a.halfSpan
                 val chord = chord(x)
                 val z = wingZ(x)
-                spindle(x * side, lead(x) + chord * 0.50f, lead(x) + chord * 1.10f, z - chord * 0.045f, z - chord * 0.010f, chord * 0.038f, chord * 0.052f, AircraftPart.WING) { _, _ -> Triple(at, -0.5f, 0f) }
+                spindle(x * side, lead(x) + chord * 0.50f, lead(x) + chord * 1.17f, z - chord * 0.045f, z - chord * 0.010f, chord * 0.038f, chord * 0.052f, AircraftPart.WING) { _, _ -> Triple(at, -0.5f, 0f) }
             }
         }
 
@@ -402,7 +421,7 @@ internal object AircraftGeometry {
                     blended(-size * 0.45f, 0.06f, 94f, size * 0.55f, end.chord * 0.40f, s, bend = 0.01f)
                 }
                 AircraftTip.SHARKLET -> blended(size, size * 0.30f, 76f, size * 0.95f, end.chord * 0.34f)
-                AircraftTip.BLENDED -> blended(size, size * 0.30f, 74f, size * 0.90f, end.chord * 0.36f)
+                AircraftTip.BLENDED -> blended(size, size * 0.30f, 74f, size * 0.74f, end.chord * 0.36f)
                 AircraftTip.SPLIT -> {
                     blended(size, size * 0.30f, 74f, size * 1.0f, end.chord * 0.24f)
                     blended(-size * 0.40f, size * 0.24f, 128f, size * 0.62f, end.chord * 0.12f, chordAt = 0.72f, bend = 0.1f)
@@ -459,19 +478,25 @@ internal object AircraftGeometry {
             val steps = pick(3, 5, 8, 12)
             val cuts = when (detail) { 0 -> CHORD_0; 1 -> CHORD_1; 2 -> CHORD_2; else -> CHORD_3 }
             val fillet = a.dorsal.takeIf { it.isNotEmpty() && twin == 0f }
+            // The leading edge turns into the top in a curve, which needs rows of its own.
+            val curved = detail >= 2 && twin == 0f && !a.highTail
+            val heights = (0..steps).map { it.toFloat() / steps }.let { if (curved) it.filter { t -> t < 0.90f } + CORNER else it }
             for (skin in floatArrayOf(1f, -1f)) {
                 val start = vertexCount
-                for (r in 0..steps + 1) {
-                    val t = min(1f, r.toFloat() / steps)
-                    val closing = r > steps
+                for (r in 0..heights.size) {
+                    val t = heights[min(r, heights.size - 1)]
+                    val closing = r == heights.size
                     val height = a.finHeight * t
                     var from = y + tan(a.finSweep * RAD) * height
                     var chord = a.finRoot + (a.finTip - a.finRoot) * t
                     if (fillet != null && height < fillet[1]) {
-                        val more = fillet[0] * (1 - height / fillet[1]).pow(1.7f)
+                        val more = fillet[0] * (1 - height / fillet[1]).pow(fillet.getOrElse(2) { 1.7f })
                         from -= more
                         chord += more
                     }
+                    val corner = if (curved) ((t - 0.92f) / 0.08f).coerceAtLeast(0f).let { it * it * chord * 0.26f } else 0f
+                    from += corner
+                    chord -= corner
                     if (closing) { from += chord * 0.12f; chord *= 0.84f }
                     for (at in cuts) {
                         val c = at
@@ -481,7 +506,7 @@ internal object AircraftGeometry {
                         vertex(px, from + chord * c, pz, from + chord * c, c, pz, if (twin == 0f) 0.82f + 0.18f * smooth(0f, 0.22f, t) else 1f)
                     }
                 }
-                sheet(start, steps + 2, cuts.size, flip = skin > 0, closed = false) { _, _ -> AircraftPart.FIN or side(skin) }
+                sheet(start, heights.size + 1, cuts.size, flip = skin > 0, closed = false) { _, _ -> AircraftPart.FIN or side(skin) }
             }
         }
 
@@ -746,6 +771,7 @@ internal object AircraftGeometry {
         }
     }
 
+    private val CORNER = listOf(0.92f, 0.97f, 1f)
     private val CHORD_0 = floatArrayOf(0f, 0.25f, 1f)
     private val CHORD_1 = floatArrayOf(0f, 0.06f, 0.35f, 1f)
     private val CHORD_2 = floatArrayOf(0f, 0.015f, 0.09f, 0.32f, 0.68f, 1f)

@@ -120,6 +120,7 @@ internal class LiveryRow(
  * `base RRGGBB`, `belly RRGGBB [line]`, `tail`, `engine`, `tip`, `wing` set the plain colours;
  * `title "Text" colour x y size [font] [slant] [spacing] [turn] [stay]` writes on both sides of the body and `word` on the fin, `cowl` on the engines (x from the lip, y from -1 to 1) and `tag` on the wing tip devices;
  * `mark b|f|w x y size [ink[>fade]|-] [plate|-] [left|right]` places the airline mark on the body, the fin or the wing tip devices, and says which way its artwork looks if it must face the nose on both sides;
+ * a place x along the body is a share of its length, or metres from the nose when it is above 1;
  * `f:shape colour numbers… [x=a..b] [y=a..b] [@alpha]` paints a [LiveryShape] in a [LiveryFrame].
  */
 internal object LiveryLanguage {

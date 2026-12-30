@@ -114,7 +114,7 @@ internal class AircraftAppearanceResolver(private val catalogue: AircraftCatalog
     }
 
     private fun of(type: AircraftType?, livery: AircraftLivery, slug: String?, name: String?, registration: String?) = AircraftAppearance(
-        type, catalogue.airframes.getValue(type?.airframe ?: "fin"), livery, slug?.let(bySlug::get)?.markSha, name ?: slug?.let(bySlug::get)?.name, registration)
+        type, catalogue.airframes.getValue(type?.airframe(slug) ?: "fin"), livery, slug?.let(bySlug::get)?.markSha, name ?: slug?.let(bySlug::get)?.name, registration)
 }
 
 /** Composes a livery from the colours of a mark. The result is deliberately simple, and [LiveryFidelity.COMPOSED] keeps anyone from calling it the real one. */

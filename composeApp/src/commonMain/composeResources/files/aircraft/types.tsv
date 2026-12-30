@@ -1,4 +1,4 @@
-# Aircraft types: ICAO designator, airframe, IATA codes, other names, characteristic operators (the best-known first).
+# Aircraft types: ICAO designator, airframe (then airline=airframe where an airline flies a version of its own), IATA codes, other names, characteristic operators (the best-known first).
 # A designator with * or ? stands for unknown variants of a known family. Operators really flew the type; slugs come from the airline reference or liveries.tsv.
 BCS1	a221	221	A220-100,CS100	swiss-international-air-lines,delta-air-lines
 BCS3	a220	223,22X	A220-300,A220,CS300	airbaltic,air-canada,swiss-international-air-lines,ita-airways
@@ -48,7 +48,7 @@ B737	b73g	73G,73W,737	737-700,B737	southwest-airlines,westjet,klm
 B738	b738	738,73H	737-800,737-800NG	ryanair,american-airlines,norwegian-air-shuttle,qantas
 B739	b739	739,73J	737-900,737-900ER	united-airlines,alaska-airlines,lion-air,delta-air-lines
 B37M	b37m	7M7	737 MAX 7,737-7	southwest-airlines
-B38M	b38m	7M8	737 MAX 8,737-8,737 MAX,737 MAX 8-200	southwest-airlines,ryanair,american-airlines,lot-polish-airlines
+B38M	b38m,ryanair=b38h	7M8	737 MAX 8,737-8,737 MAX,737 MAX 8-200	southwest-airlines,ryanair,american-airlines,lot-polish-airlines
 B39M	b39m	7M9	737 MAX 9,737-9	alaska-airlines,united-airlines,copa-airlines
 B3XM	b3xm	7MJ	737 MAX 10,737-10	united-airlines
 B741	b747	741	747-100	pan-am,british-airways,united-airlines

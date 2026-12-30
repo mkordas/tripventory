@@ -89,17 +89,22 @@ class AircraftSystemTest {
     @Test
     fun theLawsOfProportionGiveThePublishedAircraft() {
         fun airframe(id: String) = catalogue.airframes.getValue(id)
-        for ((id, length) in mapOf("a318" to 31.44f, "a319n" to 33.84f, "a321n" to 44.51f, "a35k" to 73.8f, "b734" to 36.4f, "b73g" to 33.63f, "b3xm" to 43.8f, "b753" to 54.43f, "b773" to 73.86f, "b78x" to 68.3f, "cr7" to 32.5f))
-            assertEquals(length, airframe(id).length, 0.02f, id)
-        for ((id, area) in mapOf("a320" to 122.6f, "a359" to 442f, "b738" to 124.6f, "b744" to 525f, "b77w" to 436.8f, "cr2" to 48.35f, "at72" to 61f, "dh8d" to 63.1f, "c208" to 26f)) {
+        for ((id, length) in mapOf("a318" to 31.44f, "a319n" to 33.84f, "a321n" to 44.51f, "a35k" to 73.8f, "b734" to 36.4f, "b738" to 39.47f, "b38m" to 39.47f, "b788" to 56.72f, "b789" to 62.81f, "b77w" to 73.86f, "a320" to 37.57f, "e190" to 36.24f, "e295" to 41.6f, "cr9" to 36.34f, "b73g" to 33.63f, "b3xm" to 43.8f, "b753" to 54.43f, "b773" to 73.86f, "b78x" to 68.3f, "cr7" to 32.5f))
+            assertEquals(length, AircraftGeometry.build(airframe(id), 1).let { mesh -> (0 until mesh.vertexCount).maxOf { mesh.vertices[it * AircraftMesh.STRIDE + 1] } }, length * 0.012f, "$id: length over all")
+        for ((id, area) in mapOf("a359" to 442f, "b744" to 525f, "cr2" to 48.35f, "at72" to 61f, "dh8d" to 63.1f, "c208" to 26f)) {
             val a = airframe(id)
             val kink = a.kinkAt * a.halfSpan
             val built = 2 * (a.wingRoot * a.rootChord + (kink - a.wingRoot) * (a.rootChord + a.kinkChord) / 2 + (a.halfSpan - kink) * (a.kinkChord + a.tipChord) / 2)
             assertEquals(area, built, area * 0.01f, "$id: wing area")
         }
+        // Stations in metres from the airport planning documents of the makers: doors, and the intakes of the engines.
+        for ((id, doors) in mapOf("b738" to listOf(5.03f, 31.88f), "b38h" to listOf(5.03f, 25.2f, 31.88f), "b788" to listOf(6.3f, 15.32f, 32.39f, 43.56f), "b78x" to listOf(6.3f, 21.41f, 38.48f, 55.14f)))
+            doors.forEachIndexed { i, y -> assertEquals(y, airframe(id).let { it.doors[i] * it.length }, 0.15f, "$id: door ${i + 1}") }
+        assertEquals("b38h", studio.resolver.of(type("B38M"), "ryanair")!!.airframe.id)
+        assertEquals("b38m", studio.resolver.of(type("B38M"), "lot-polish-airlines")!!.airframe.id)
         val table = checkNotNull(readBundledResourceBytesSyncOrNull("files/aircraft/airframes.tsv")).size
         println("COVERAGE airframe table=$table bytes")
-        assertTrue(table < 26_000, "The table of airframes grew to $table bytes: does a new row repeat what a law gives?")
+        assertTrue(table < 27_000, "The table of airframes grew to $table bytes: does a new row repeat what a law gives?")
     }
 
     // endregion

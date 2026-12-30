@@ -1,7 +1,12 @@
 package io.tripventory.compose.aircraft
 
 /** One aircraft type of the catalogue: its geometry and who is known for flying it. */
-internal class AircraftType(val icao: String, val airframe: String, val iata: List<String>, val names: List<String>, val operators: List<String>)
+internal class AircraftType(val icao: String, val airframe: String, val iata: List<String>, val names: List<String>, val operators: List<String>,
+    /** Airlines that fly a version of their own under the same designator, such as the 737-8-200 of Ryanair with its extra doors. */
+    private val versions: Map<String, String> = emptyMap(),
+) {
+    fun airframe(slug: String?): String = versions[slug] ?: airframe
+}
 
 /**
  * Turns whatever a flight says about its aircraft into a type: an ICAO designator, an IATA code, a trade name or an unknown variant of a known family.
@@ -50,7 +55,8 @@ internal class AircraftTypeResolver(types: List<AircraftType>) {
             val f = line.split('\t')
             require(f.size in 2..5) { "Aircraft type row: $line" }
             fun list(i: Int) = f.getOrElse(i) { "" }.split(',').filter(String::isNotEmpty)
-            AircraftType(f[0], f[1], list(2), list(3), list(4))
+            val airframes = list(1)
+            AircraftType(f[0], airframes[0], list(2), list(3), list(4), airframes.drop(1).associate { it.substringBefore('=') to it.substringAfter('=') })
         }.toList())
     }
 }

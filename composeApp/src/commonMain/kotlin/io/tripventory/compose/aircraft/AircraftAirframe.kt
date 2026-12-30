@@ -48,6 +48,12 @@ internal class AircraftAirframe(val id: String, val family: String, private val 
     val cone = number("cone", 3.2f)
     val coneRise = number("rise", 0.52f)
     val coneEnd = number("end", 0.10f)
+    /**
+     * The outline of a body measured on the drawings of its maker; empty for a body that follows the general curves. Lengths in body heights:
+     * foot of the windscreen, its height as a share of half the body, power of the crown behind it, length of the curve of the keel, length and power
+     * of the nose seen from above; then the powers of the crown and the keel of the tail cone, and its power and end seen from above.
+     */
+    val lines = list("lines").also { require(it.isEmpty() || it.size == 10) { "lines of $id" } }
     /** Extra crown: height, width of the crown as a share of the body, start and end along the body, length of the ramps. */
     val hump = list("hump")
     val fairing = number("fair", 0.10f)
@@ -88,7 +94,7 @@ internal class AircraftAirframe(val id: String, val family: String, private val 
     val finSweep = number("fs", sweep + if (highTail) 17f else 12f)
     /** Where the fin meets the body; by default its tip ends just short of the tail, which holds for every length of a family. */
     val finAt = number("fin", (length * number("fe", if (highTail) 1f else 0.985f) - tangent(finSweep) * finHeight - finTip) / length.coerceAtLeast(1f))
-    /** Length and height of the fillet ahead of the fin. */
+    /** Length and height of the fillet ahead of the fin, and its power: 1 is a straight edge, more a hollow one. */
     val dorsal = list("dorsal")
     val fins = number("fins", 1f).toInt()
     val stabSpan = number("ss", span * if (highTail) 0.34f else 0.37f)
