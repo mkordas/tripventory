@@ -1411,8 +1411,22 @@ class FlightsWebE2ETest : WebE2ESupport() {
             if (request.url().contains("/airline-marks/") || request.url().contains("/airline-hd/")) rasterRequests += request.url()
         }
         page.emulateMedia(Page.EmulateMediaOptions().setColorScheme(com.microsoft.playwright.options.ColorScheme.DARK))
-        seedManualFlight("VJ1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
-        openSeededFlight(number = "VJ1363")
+        val seeded = seedManualFlight("VJ1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
+        val id = JsonParser.parseString(seeded).asJsonObject.get("id").asString
+        // Distinguish retrieval of the exact server row from a stalled UI/storage projection.
+        val response = page.waitForResponse({ it.url().endsWith("/api/v1/flights") && it.request().method() == "GET" }) {
+            page.navigate("$webBaseUrl/#/flights")
+        }
+        assertTrue(response.ok(), "The real timed history request must succeed")
+        assertTrue(response.text().contains(id), "The real timed history must contain the exact synthetic flight")
+        page.locator("#flight-history-header").waitFor()
+        val row = page.locator("#flight-item-$id")
+        revealBelow(row, frame = false)
+        row.clickComposeInMainList()
+        page.waitForCondition { page.url().endsWith("#/flights/$id") }
+        page.locator("#flight-detail-number").waitFor()
+        page.getByText("VJ1363", Page.GetByTextOptions().setExact(true)).waitFor()
+        page.getByText("ARRIVED", Page.GetByTextOptions().setExact(true)).waitFor()
         val badge = page.locator("#flight-detail-airline-logo")
         badge.waitFor()
         page.waitForCondition { (badge.boundingBox()?.width ?: 0.0) >= 80.0 }

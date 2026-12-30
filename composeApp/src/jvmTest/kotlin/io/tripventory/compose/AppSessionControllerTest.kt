@@ -569,6 +569,10 @@ class AppSessionControllerTest {
         val loading = launch { s.controller.loadMyFlights() }
         receiptStarted.await()
         assertFalse(s.controller.flightHistoryAvailability.value.hasKnownTotal)
+        assertEquals(FlightHistoryAvailability.LOADING, s.controller.flightHistoryAvailability.value)
+        assertEquals(listOf("timed"), s.controller.state.value.savedFlights.map { it.id },
+            "A cold authorized online timed row is usable before the historical receipt")
+        assertTrue(events.isEmpty(), "Visible online history is not an offline receipt")
         advanceTimeBy(1_999)
         runCurrent()
         assertFalse(loading.isCompleted)
@@ -636,6 +640,10 @@ class AppSessionControllerTest {
         val loading = launch { s.controller.loadMyFlights() }
         receiptStarted.await()
         assertFalse(s.controller.flightHistoryAvailability.value.hasKnownTotal)
+        assertEquals(FlightHistoryAvailability.LOADING, s.controller.flightHistoryAvailability.value)
+        assertEquals(listOf("timed"), s.controller.state.value.savedFlights.map { it.id },
+            "A cold authorized online timed row is usable before the historical receipt")
+        assertTrue(events.isEmpty(), "Visible online history is not an offline receipt")
         advanceTimeBy(1_999)
         runCurrent()
         assertFalse(loading.isCompleted)
@@ -956,6 +964,35 @@ class AppSessionControllerTest {
         fun loseManifest(domain: String) {
             backing.remove("tripventory.store.cache.acct-a.$domain.manifest")
         }
+    }
+
+    @Test
+    fun `refused durable recovery leaves retryable history instead of an endless spinner`() = runTest {
+        val storage = RefusingHistoryStorage()
+        val s = setup(storage = storage)
+        s.api.timedError = ApiCallException(403, "denied")
+        s.api.dateOnlyError = ApiCallException(403, "denied")
+        s.controller.loadMyFlights()
+        assertEquals(FlightHistoryAvailability.UNAVAILABLE, s.controller.flightHistoryAvailability.value)
+        assertTrue(s.controller.state.value.savedFlights.isEmpty())
+
+        s.api.timedError = null
+        s.api.dateOnlyError = null
+        s.api.flights = listOf(flight("fresh"))
+        s.api.dateOnlyFlights = listOf(briefingDateFixture())
+        storage.refusedWrites = setOf(OfflineReadCache.KEY_FLIGHTS)
+        s.controller.loadMyFlights()
+        assertTrue(storage.failedWrites > 0)
+        assertEquals(FlightHistoryAvailability.UNAVAILABLE, s.controller.flightHistoryAvailability.value)
+        assertTrue(s.controller.state.value.savedFlights.isEmpty())
+        assertFalse(s.controller.briefingAccessAllowed.value)
+        assertTrue(s.cache.privateReadDenied(OfflineReadCache.KEY_FLIGHTS))
+
+        storage.refusedWrites = emptySet()
+        s.controller.loadMyFlights()
+        assertEquals(FlightHistoryAvailability.READY, s.controller.flightHistoryAvailability.value)
+        assertEquals(setOf("fresh", "date"), s.controller.state.value.savedFlights.map { it.id }.toSet())
+        s.controller.close()
     }
 
     private fun staleBriefing() = FlightPotentialBriefingDto(
