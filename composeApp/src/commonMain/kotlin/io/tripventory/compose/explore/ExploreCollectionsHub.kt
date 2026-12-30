@@ -20,6 +20,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -34,6 +35,9 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -62,6 +66,8 @@ import io.tripventory.compose.searchPlaceDtos
 import io.tripventory.compose.OfflineMode
 import io.tripventory.compose.isAuthoritativeDenial
 import io.tripventory.compose.privateHistoryFrame
+import io.tripventory.compose.platformIsDevEnvironment
+import io.tripventory.compose.platformRecordOverviewDisclosureLayout
 import io.tripventory.shared.api.AirportSnapshotEntryDto
 import io.tripventory.shared.api.CountryProgressDto
 import io.tripventory.shared.api.LastMemberDto
@@ -753,9 +759,24 @@ private fun OverviewDisclosureButton(
     tag: String,
     onClick: () -> Unit,
 ) {
+    val density = LocalDensity.current.density
+    val development = platformIsDevEnvironment()
+    val layoutEvidence = if (development) {
+        DisposableEffect(tag) {
+            onDispose { platformRecordOverviewDisclosureLayout(tag, 0.0, 0.0, 0.0, 0.0) }
+        }
+        Modifier.onGloballyPositioned { coordinates ->
+            if (coordinates.isAttached) {
+                val point = coordinates.positionInWindow()
+                platformRecordOverviewDisclosureLayout(tag,
+                    (point.x / density).toDouble(), (point.y / density).toDouble(),
+                    (coordinates.size.width / density).toDouble(), (coordinates.size.height / density).toDouble())
+            }
+        }
+    } else Modifier
     OutlinedButton(
         onClick = onClick,
-        modifier = Modifier.fillMaxWidth().testTag(tag),
+        modifier = Modifier.fillMaxWidth().testTag(tag).then(layoutEvidence),
     ) {
         Row(
             modifier = Modifier.fillMaxWidth(),

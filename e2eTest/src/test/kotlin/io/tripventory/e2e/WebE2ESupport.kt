@@ -831,7 +831,8 @@ abstract class WebE2ESupport {
         ).joinToString(", ") { "#$it" })
         data class Rect(val x: Double, val y: Double, val width: Double, val height: Double)
         data class Node(val id: String, val rect: Rect?, val enabled: Boolean)
-        data class Snapshot(val nodes: List<Node>, val width: Double, val height: Double, val route: String)
+        data class Snapshot(val nodes: List<Node>, val width: Double, val height: Double, val route: String,
+                            val actualDisclosure: Rect?)
         fun sample(deadline: Long): Snapshot? {
             val remainingMillis = (deadline - System.nanoTime()) / 1_000_000L
             if (remainingMillis <= 0L) return null
@@ -862,8 +863,11 @@ abstract class WebE2ESupport {
                         }
                         return true;
                     }
+                    const trigger = nodes.find(node => node.id === 'overview-sets' || node.id === 'overview-countries');
+                    const actual = trigger && window.__tripventoryOverviewDisclosureLayout?.[trigger.id];
                     return {
                         width: innerWidth, height: innerHeight, route: location.hash,
+                        actualDisclosure: actual?.route === location.hash ? actual.rect : null,
                         rows: nodes.filter(node => node.isConnected).map(node => {
                             const r = node.getBoundingClientRect();
                             const style = getComputedStyle(node);
@@ -887,7 +891,11 @@ abstract class WebE2ESupport {
                 val values = (data["rect"] as? List<*>)?.map { (it as Number).toDouble() }
                 Node(data["id"] as String, values?.let { Rect(it[0], it[1], it[2], it[3]) }, data["enabled"] == true)
             }
-            return Snapshot(nodes, (result["width"] as Number).toDouble(), (result["height"] as Number).toDouble(), result["route"] as String)
+            val actual = (result["actualDisclosure"] as? List<*>)?.map { (it as Number).toDouble() }
+                ?.takeIf { it.size == 4 && it.all { value -> value.isFinite() } && it[2] > 0 && it[3] > 0 }
+                ?.let { Rect(it[0], it[1], it[2], it[3]) }
+            return Snapshot(nodes, (result["width"] as Number).toDouble(), (result["height"] as Number).toDouble(),
+                result["route"] as String, actual)
         }
         fun List<Node>.count(id: String) = count { it.id == id }
         fun List<Node>.bounds(id: String) = singleOrNull { it.id == id }?.rect
@@ -945,7 +953,7 @@ abstract class WebE2ESupport {
                 }
                 val viewport = nodes.bounds("main-scroll-list")
                 val target = viewport?.let { list ->
-                    nodes.bounds(if (opened) contentId else toggleId)?.takeIf {
+                    (if (opened) nodes.bounds(contentId) else snapshot.actualDisclosure)?.takeIf {
                         it.placedWithin(list) && (!opened || nodes.contentMounted())
                     }
                 }
@@ -972,13 +980,13 @@ abstract class WebE2ESupport {
                         System.nanoTime() < deadline
                     ) {
                         if (!opened) {
-                            // An Overview disclosure is a full-width outlined button. A stale
-                            // semantics rectangle can overlap an airport card instead; a generic
-                            // nonempty pixel crop cannot distinguish that card from this button.
+                            // The real Compose bounds, not the native accessibility mirror, are the
+                            // pointer witness. A stale mirror can overlap a similarly outlined airport card.
+                            // Confirm that the real outlined control is painted and still stable.
                             val pixels = paintFrame(deadline, PaintBounds(target.x, target.y, target.width, target.height))
                             val painted = pixels?.let { javax.imageio.ImageIO.read(it.inputStream()) }
                             val live = sample(deadline)
-                            val liveTarget = live?.nodes?.bounds(toggleId)
+                            val liveTarget = live?.actualDisclosure
                             val liveList = live?.nodes?.bounds("main-scroll-list")
                             if (painted == null || !hasOverviewDisclosureOutline(painted) || live == null ||
                                 live.route != "#/overview" || liveTarget == null || liveList == null ||
@@ -1011,7 +1019,7 @@ abstract class WebE2ESupport {
                 if (viewport == null || System.nanoTime() < nextWheelNs) continue
                 val step = viewport.height / 4.0
                 check(step > 0) { "Overview list is not measurable" }
-                val trigger = nodes.bounds(toggleId)?.takeIf { it.placedWithin(viewport) }
+                val trigger = snapshot.actualDisclosure?.takeIf { it.placedWithin(viewport) }
                 val ledger = sequenceOf("explore-ledger-screen", "explore-ledger-loading")
                     .mapNotNull { nodes.bounds(it) }
                     .firstOrNull { it.placedWithin(viewport) }
