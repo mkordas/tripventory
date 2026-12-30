@@ -47,6 +47,14 @@ class LogbookService(private val jdbc: JdbcTemplate) {
         return LogbookPage(entries, next, if (cursor == null) eras(userId) else emptyList())
     }
 
+    /** Reuse the logbook dates and exclusion rules. Include only whole intervals. */
+    fun countInRange(userId: UUID, start: java.time.LocalDate, end: java.time.LocalDate): Long =
+        jdbc.queryForObject(
+            """$ITEMS_CTE SELECT COUNT(*) FROM items
+               WHERE sort_date >= ? AND COALESCE(end_date, sort_date) <= ?""",
+            Long::class.java, userId, userId, userId, start, end,
+        ) ?: 0L
+
     private fun relationsFor(userId: UUID, ids: List<UUID>): Map<UUID, List<LogbookRelation>> {
         if (ids.isEmpty()) return emptyMap()
         val out = HashMap<UUID, MutableList<LogbookRelation>>()

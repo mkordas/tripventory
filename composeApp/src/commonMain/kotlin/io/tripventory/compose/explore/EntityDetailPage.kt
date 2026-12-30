@@ -499,6 +499,12 @@ internal fun EntityDetailPage(
                 })
             }
         }
+        io.tripventory.compose.wrapped.MotionShareAction(
+            visible = io.tripventory.shared.domain.motion.MotionShareEligibility.collectedEntity(card.visited),
+            labelKey = io.tripventory.compose.wrapped.MotionShareLabels.PLACE,
+            testTag = "entity-share-video",
+            launch = io.tripventory.compose.wrapped.entityStory(card.id),
+        )
         deleted?.let { gone ->
             VisitUndoRow(strings, card.name) {
                 scope.launch {
