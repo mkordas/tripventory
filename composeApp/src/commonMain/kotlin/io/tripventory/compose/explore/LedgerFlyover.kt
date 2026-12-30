@@ -52,7 +52,28 @@ internal class LedgerFlights(
     private val saved: List<SavedFlightOption>,
     private val pending: List<PendingMutation>,
     val availability: FlightHistoryAvailability,
+    private val inFlightCorrections: Set<String> = emptySet(),
 ) {
+    /** Same access-gated history as the ledger. An unresolved deletion or correction must not
+     * resurrect an obsolete planned route out of the offline flight packs. */
+    fun handoffCandidates(): List<SavedFlightOption> {
+        val blocked = mutableSetOf<String>()
+        for (mutation in pending) {
+            val key = when (mutation.mutationType) {
+                "ACTIVITY_SOFT_DELETE" -> "activitySoftDelete"
+                "ACTIVITY_RESTORE" -> "activityRestore"
+                else -> continue
+            }
+            val id = runCatching {
+                Json.parseToJsonElement(mutation.payloadJson).jsonObject[key]?.jsonObject
+                    ?.get("activityId")?.jsonPrimitive?.content
+            }.getOrNull() ?: return emptyList()
+            blocked.add(id)
+        }
+        return saved.filter { !it.dateOnly && it.id !in blocked && it.id !in inFlightCorrections &&
+            !io.tripventory.compose.hasPendingBriefingCorrection(pending, it.id) }
+    }
+
     private fun routes(): List<FlightRouteInput> {
         val active = projectableAirportMutations(pending)
         val removed = mutableSetOf<String>()

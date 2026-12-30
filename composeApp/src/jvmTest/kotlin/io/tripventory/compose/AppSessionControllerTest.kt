@@ -467,6 +467,23 @@ class AppSessionControllerTest {
     }
 
     @Test
+    fun `transient historical conflict recovers to exact total when empty history is returned`() = runTest {
+        val s = setup()
+        s.api.flights = listOf(flight("timed"))
+        s.api.dateOnlyError = ApiCallException(409, "historical source temporarily unavailable")
+        s.controller.loadMyFlights()
+        assertEquals(FlightHistoryAvailability.PARTIAL, s.controller.flightHistoryAvailability.value)
+        assertEquals(listOf("timed"), s.controller.state.value.savedFlights.map { it.id })
+        assertFalse(s.controller.flightHistoryAvailability.value.hasKnownTotal)
+        s.api.dateOnlyError = null
+        s.api.dateOnlyFlights = emptyList()
+        s.controller.loadMyFlights()
+        assertEquals(FlightHistoryAvailability.READY, s.controller.flightHistoryAvailability.value)
+        assertEquals(listOf("timed"), s.controller.state.value.savedFlights.map { it.id })
+        assertTrue(s.controller.flightHistoryAvailability.value.hasKnownTotal)
+    }
+
+    @Test
     fun `changed historical month is not published before offline persistence drains`() = runTest {
         val gate = CompletableDeferred<Unit>()
         val storage = object : OfflineCacheStorage by MapStorage() {

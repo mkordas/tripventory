@@ -137,32 +137,37 @@ internal actual fun platformNeedsOverviewSemanticsRebind(): Boolean = true
 
 @JsFun("""(expectedTop, expectedHeight) => {
     const app = document.getElementById('tripventory-app');
-    if (!app || !Number.isFinite(expectedTop) || !Number.isFinite(expectedHeight) || expectedHeight <= 0) return false;
+    if (!app || !Number.isFinite(expectedTop) || !Number.isFinite(expectedHeight) || expectedHeight <= 0) return -1;
     const roots = [...new Set([app, ...Array.from(app.querySelectorAll('compose-component')).map(h =>
         h.shadowRoot ?? h.firstElementChild?.shadowRoot).filter(Boolean)])];
     const find = id => roots.flatMap(root => Array.from(root.querySelectorAll('#' + id)));
     const lists = find('main-scroll-list'), shelves = find('overview-band-rarity-vault');
-    if (lists.length !== 1 || shelves.length !== 1) return false;
+    if (lists.length !== 1 || shelves.length !== 1) return -1;
     const list = lists[0], shelf = shelves[0];
     if (!list.isConnected || !shelf.isConnected || !list.contains(shelf) ||
-        list.scrollTop !== 0 || getComputedStyle(list).overflowY !== 'scroll' ||
-        getComputedStyle(shelf).visibility !== 'visible') return false;
+        getComputedStyle(list).overflowY !== 'scroll' ||
+        getComputedStyle(shelf).visibility !== 'visible') return -1;
     for (let node = shelf; node; node = node.parentElement ?? node.getRootNode()?.host ?? null) {
-        if (node.matches('[inert],[hidden],[aria-hidden=true]')) return false;
+        if (node.matches('[inert],[hidden],[aria-hidden=true]')) return -1;
     }
     const l = list.getBoundingClientRect(), s = shelf.getBoundingClientRect();
     const actualTop = s.top - l.top;
     // The target is fully inside the Compose viewport, but the DOM mirror
-    // positions it below the real viewport with the native scroll origin at zero.
-    return l.width > 0 && l.height > 0 && Math.abs(s.height - expectedHeight) <= 2 &&
-        expectedTop >= -2 && expectedTop + expectedHeight <= l.height + 2 &&
-        actualTop - expectedTop >= 16 && actualTop + expectedHeight > l.height &&
-        list.scrollHeight > list.clientHeight;
+    // positions it below the real viewport with a stale native scroll origin.
+    if (l.width <= 0 || l.height <= 0 || Math.abs(s.height - expectedHeight) > 2 ||
+        expectedTop < -2 || expectedTop + expectedHeight > l.height + 2) return -1;
+    if (Math.abs(actualTop - expectedTop) <= 2) return 0;
+    return actualTop - expectedTop >= 16 && actualTop + expectedHeight > l.height &&
+        list.scrollHeight > list.clientHeight ? 1 : -1;
 }""")
-private external fun browserOverviewMirrorNeedsRefresh(expectedTop: Double, expectedHeight: Double): Boolean
+private external fun browserOverviewMirrorNeedsRefresh(expectedTop: Double, expectedHeight: Double): Int
 
-internal actual fun platformOverviewMirrorNeedsRefresh(expectedShelfTop: Double, expectedShelfHeight: Double): Boolean =
-    browserOverviewMirrorNeedsRefresh(expectedShelfTop, expectedShelfHeight)
+internal actual fun platformOverviewMirrorNeedsRefresh(expectedShelfTop: Double, expectedShelfHeight: Double): Boolean? =
+    when (browserOverviewMirrorNeedsRefresh(expectedShelfTop, expectedShelfHeight)) {
+        1 -> true
+        0 -> false
+        else -> null
+    }
 
 actual fun platformWebBaseUrl(): String? =
     browserPreviewOrigin().ifEmpty { browserOrigin() }.takeIf { it.startsWith("http") }

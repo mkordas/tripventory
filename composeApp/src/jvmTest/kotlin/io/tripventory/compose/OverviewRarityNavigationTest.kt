@@ -89,6 +89,40 @@ class OverviewRarityNavigationTest {
     }
 
     @Test
+    fun `unmounted native mirror is not alignment and a late mismatch is repaired`() = runTest {
+        val shelf = OverviewRarityFrame(7, 620, 150, 0, 880)
+        var current = shelf
+        var position = OverviewRarityScrollPosition(5, 120)
+        var frames = 0
+        var stale = true
+        val moves = mutableListOf<Float>()
+        assertTrue(settleOverviewRarityScrollMirror(
+            current = { true }, frame = { current }, position = { position },
+            mirrorNeedsRefresh = { if (frames < 5) null else stale }, pulsePx = 2f,
+            move = { delta ->
+                moves += delta
+                current = current.copy(offset = current.offset - delta.toInt())
+                position = position.copy(offset = position.offset + delta.toInt())
+                stale = false
+                delta
+            }, nextFrame = { frames++ },
+        ))
+        assertEquals(listOf(2f, -2f), moves)
+        assertEquals(shelf, current)
+    }
+
+    @Test
+    fun `unmounted mirror never moves after owner or gesture changes`() = runTest {
+        val shelf = OverviewRarityFrame(7, 620, 150, 0, 880)
+        var frames = 0
+        assertFalse(settleOverviewRarityScrollMirror(
+            current = { frames < 5 }, frame = { shelf }, position = { OverviewRarityScrollPosition(5, 120) },
+            mirrorNeedsRefresh = { null }, pulsePx = 2f, move = { error("No proven mirror mismatch") },
+            nextFrame = { frames++ },
+        ))
+    }
+
+    @Test
     fun `desktop native accessibility does not need the browser shelf rebind`() {
         assertFalse(platformNeedsOverviewSemanticsRebind())
     }
