@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "1169": {
+      "owner": "dot-c0908-motion-context",
+      "expectedHead": "90d60b63576d4417a2accddfc1ca2d5e1a319d76",
+      "baseHead": "859840bf264c96b7d8365fd20edd344054446711",
+      "leaseUntil": "2026-12-30T08:18:48.983Z"
+    }
+  }
 }
