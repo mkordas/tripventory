@@ -267,24 +267,26 @@ class OfflineReadCache(
     suspend fun grantWrappedAchievements(attempt: Long, fresh: AchievementsDto): Boolean =
         grantRecordSource(KEY_WRAPPED_ACHIEVEMENTS, attempt, AchievementsDto.serializer(), fresh)
 
-    suspend fun grantRarestFinds(attempt: Long, fresh: RarestFindsCacheDto): Boolean =
-        grantRecordSource(KEY_RAREST_FINDS, attempt, RarestFindsCacheDto.serializer(), fresh)
+    suspend fun grantRarestFinds(attempt: Long, fresh: RarestFindsCacheDto): Boolean = grantRarestFinds(attempt, fresh) { true }
 
-    private suspend fun <T> grantRecordSource(key: String, attempt: Long, serializer: KSerializer<T>, fresh: T): Boolean {
+    suspend fun grantRarestFinds(attempt: Long, fresh: RarestFindsCacheDto, stillCurrent: () -> Boolean): Boolean =
+        grantRecordSource(KEY_RAREST_FINDS, attempt, RarestFindsCacheDto.serializer(), fresh, stillCurrent)
+
+    private suspend fun <T> grantRecordSource(key: String, attempt: Long, serializer: KSerializer<T>, fresh: T, stillCurrent: () -> Boolean = { true }): Boolean {
         val epoch = cacheEpoch
         currentCoroutineContext().ensureActive()
-        if (cacheEpoch != epoch || !currentPrivateRead(key, attempt)) return false
+        if (!stillCurrent() || cacheEpoch != epoch || !currentPrivateRead(key, attempt)) return false
         if (!privateReadDenied(key)) {
             // Allowed scopes need no marker write. Uncertain durable denials still block on restart.
             save(key, serializer, fresh)
-            return cacheEpoch == epoch && currentPrivateRead(key, attempt) && !privateReadDenied(key)
+            return stillCurrent() && cacheEpoch == epoch && currentPrivateRead(key, attempt) && !privateReadDenied(key)
         }
         // Denied scopes require serialized recovery.
         val encoded = runCatching { json.encodeToString(serializer, fresh) }.getOrNull() ?: return false
         if (!resolvePrivateReadInternal(key, attempt, true, listOf(key), null,
-                countryProgress = null, recordRecovery = encoded)) return false
+                countryProgress = null, recordRecovery = encoded, grantCurrent = stillCurrent)) return false
         currentCoroutineContext().ensureActive()
-        return cacheEpoch == epoch && currentPrivateRead(key, attempt) && !privateReadDenied(key)
+        return stillCurrent() && cacheEpoch == epoch && currentPrivateRead(key, attempt) && !privateReadDenied(key)
     }
 
     private data class FlightRecovery(
@@ -441,7 +443,7 @@ class OfflineReadCache(
                     val confirmed = try {
                         withTimeoutOrNull(2_000L) {
                             persistFlightRecovery(FlightRecovery(scope, encoded)) &&
-                                currentPrivateRead(scope, attempt) && cacheEpoch == epoch && clearLegacyDenial(scope)
+                                grantCurrent() && currentPrivateRead(scope, attempt) && cacheEpoch == epoch && clearLegacyDenial(scope)
                         } == true
                     } catch (cancelled: CancellationException) {
                         throw cancelled

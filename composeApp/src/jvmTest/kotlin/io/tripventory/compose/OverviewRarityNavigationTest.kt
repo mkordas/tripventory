@@ -329,13 +329,38 @@ class OverviewRarityNavigationTest {
     private class MemoryStore : OfflineCacheStorage {
         private val values = mutableMapOf<String, String>()
         var failRarityPayload = false
+        var onRarityWrite: (() -> Unit)? = null
         fun hasPhysicalRarity(): Boolean = values.keys.any { it.contains(OfflineReadCache.KEY_RAREST_FINDS) }
         private fun checkAvailable(key: String) {
             check(!failRarityPayload || !key.contains(OfflineReadCache.KEY_RAREST_FINDS)) { "storage unavailable" }
         }
         override fun getStringOrNull(key: String): String? = values[key]
-        override fun putString(key: String, value: String) { checkAvailable(key); values[key] = value }
+        override fun putString(key: String, value: String) {
+            checkAvailable(key)
+            values[key] = value
+            if (key.contains(OfflineReadCache.KEY_RAREST_FINDS)) onRarityWrite?.invoke()
+        }
         override fun remove(key: String) { checkAvailable(key); values.remove(key) }
+    }
+
+    @Test
+    fun `retired rarity recovery cannot clear the durable denial`() = runTest {
+        val storage = MemoryStore()
+        val key = OfflineReadCache.KEY_RAREST_FINDS
+        val cache = OfflineReadCache(storage, "retired-rarity")
+        assertTrue(cache.resolvePrivateRead(key, cache.beginPrivateRead(key), false, listOf(key)))
+        val fresh = RarestFindsCache("en", "2020-05-01T10:00:00Z", RarestFindsDto(emptyList()))
+        var current = true
+        storage.onRarityWrite = { current = false }
+        assertFalse(cache.grantRarestFinds(cache.beginPrivateRead(key), fresh) { current })
+        assertFalse(current, "Retire the owner at the real typed payload write")
+        assertTrue(cache.privateReadDenied(key))
+        assertTrue(OfflineReadCache(storage, "retired-rarity").privateReadDenied(key))
+        assertNull(loadRarestFindsCache(cache, "en"))
+
+        storage.onRarityWrite = null
+        assertTrue(cache.grantRarestFinds(cache.beginPrivateRead(key), fresh) { true })
+        assertFalse(OfflineReadCache(storage, "retired-rarity").privateReadDenied(key))
     }
 
     @Test
