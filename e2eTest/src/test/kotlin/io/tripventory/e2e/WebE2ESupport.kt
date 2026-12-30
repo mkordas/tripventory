@@ -569,7 +569,7 @@ abstract class WebE2ESupport {
     protected fun dismissFirstAtlasForEmptyAccount() = dismissFirstAtlasIfShown(requireChooser = true)
 
     /** Non-onboarding tests require a real ready Overview, with a physical skip only if the chooser is shown. */
-    protected fun dismissFirstAtlasIfShown(requireChooser: Boolean = false) {
+    protected fun dismissFirstAtlasIfShown(requireChooser: Boolean = false): Boolean {
         data class Bounds(val x: Double, val y: Double, val width: Double, val height: Double)
         data class State(val skip: Bounds?, val pane: Bounds?, val dpr: Double,
                          val viewportWidth: Double, val viewportHeight: Double, val ready: Boolean)
@@ -729,6 +729,7 @@ abstract class WebE2ESupport {
             if (readyAt == 0L) readyAt = System.nanoTime()
             System.nanoTime() - readyAt >= 350_000_000L && System.nanoTime() < deadline
         }, Page.WaitForConditionOptions().setTimeout(30_000.0))
+        return clicked
     }
 
 

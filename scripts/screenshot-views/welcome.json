@@ -2,7 +2,8 @@
   "checkpoints": [["welcome-wide", "desktop"], ["welcome-phone", "mobile"]],
   "paths": [
     "composeApp/src/commonMain/kotlin/io/tripventory/compose/WelcomeScreen.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/WelcomeMotion.kt",
     "e2eTest/src/test/kotlin/io/tripventory/e2e/WelcomeWebE2ETest.kt"
   ],
-  "rules": [{"priority": 150, "order": 0, "patterns": ["*welcomeweb*", "*welcomescreen*"]}]
+  "rules": [{"priority": 150, "order": 0, "patterns": ["*welcomeweb*", "*welcomescreen*", "*welcomemotion*"]}]
 }

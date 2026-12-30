@@ -355,32 +355,46 @@ class FlightsWebE2ETest : WebE2ESupport() {
         page.locator("[id^='flight-item-']").first().waitFor()
         page.openAirportTools()
         assertEquals(0, page.locator("#origin-airport-field").count(), "Airport tools must not open the flight editor")
-        // Scroll the actual main-list gutter, not the map or any nested scrolling surface.
-        // The large AirportInsights item is composed lazily; its catalogue can arrive asynchronously.
+        // Route controls precede the rarity panel. Reveal each destination by
+        // physical gutter scrolling while it is actually in the list viewport,
+        // rather than scrolling a lazy semantics node out of composition.
         val list = page.locator("#main-scroll-list")
         list.waitFor()
-        val panel = page.locator("#rarest-visited-airports")
-        val toggle = page.locator("#rarest-airport-details-KRK")
-        for (step in 0 until 24) {
-            if (panel.count() > 0) break
-            val bounds = checkNotNull(list.boundingBox())
-            page.mouse().move(bounds.x + 12.0, bounds.y + bounds.height / 2.0)
-            page.mouse().wheel(0.0, bounds.height * 0.4)
-            try {
-                panel.waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.ATTACHED).setTimeout(500.0))
-                break
-            } catch (_: TimeoutError) {
-                // Let the lazy list compose after each wheel step instead of overscrolling.
+        fun reveal(target: Locator) {
+            fun intersects(): Boolean {
+                val viewport = list.boundingBox() ?: return false
+                val bounds = try {
+                    target.boundingBox(Locator.BoundingBoxOptions().setTimeout(250.0))
+                } catch (_: TimeoutError) { null } ?: return false
+                return bounds.y + bounds.height > viewport.y && bounds.y < viewport.y + viewport.height
             }
+            repeat(24) {
+                if (intersects()) return
+                val frame = checkNotNull(list.boundingBox())
+                page.mouse().move(frame.x + 12.0, frame.y + frame.height / 2.0)
+                page.mouse().wheel(0.0, frame.height * 0.35)
+                try {
+                    page.waitForCondition({ intersects() },
+                        com.microsoft.playwright.Page.WaitForConditionOptions().setTimeout(650.0))
+                    return
+                } catch (_: TimeoutError) {
+                    // Lazy geometry may not yet be mounted; sample again after one wheel.
+                }
+            }
+            check(intersects()) { "Airport tools target never entered the visible list: $target" }
         }
-        panel.waitFor()
         val routes = page.locator("#flight-route-map")
         val routesToggle = page.locator("#flight-routes-toggle")
+        reveal(routesToggle)
         assertThat(routes).hasCount(0)
-        routesToggle.clickComposeInMainList()
+        routesToggle.clickComposeInMainList(minimumStableMillis = 350L)
         assertThat(routes).hasCount(1)
-        routesToggle.clickComposeInMainList()
+        routesToggle.clickComposeInMainList(minimumStableMillis = 350L)
         assertThat(routes).hasCount(0)
+        val panel = page.locator("#rarest-visited-airports")
+        val toggle = page.locator("#rarest-airport-details-KRK")
+        reveal(panel)
+        panel.waitFor()
         toggle.waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.ATTACHED))
         val state = page.locator("#airport-collector-state-KRK")
         val counts = page.locator("#rarest-airport-counts-KRK")
