@@ -394,11 +394,15 @@ class AirportDirectoryEmptyWebE2ETest : WebE2ESupport() {
     private class DisconnectAudit(private val page: Page) {
         private val pending = mutableMapOf<Request, String>()
         private var phase = "online-setup"
+        var offlineSnapshotReads = 0
+            private set
 
         init {
             page.onRequest { request ->
                 if (request.url().startsWith("http://") || request.url().startsWith("https://")) {
                     pending[request] = phase
+                    if (phase == "offline" && request.method() == "GET" &&
+                        URI.create(request.url()).path == "/api/v1/places/snapshot") offlineSnapshotReads++
                 }
             }
             page.onRequestFinished { request -> settled(request) }
@@ -422,6 +426,7 @@ class AirportDirectoryEmptyWebE2ETest : WebE2ESupport() {
             pending.remove(request)
         }
 
+        fun enterDisconnect() { phase = "disconnecting" }
         fun enterOffline() { phase = "offline" }
         fun enterReconnect() { phase = "reconnecting" }
 
@@ -441,9 +446,17 @@ class AirportDirectoryEmptyWebE2ETest : WebE2ESupport() {
                         (it.contains("/api/v1/places/") && it.endsWith("/experience"))
                 }) audit.reads++
         }
+        // Browser transport can be interrupted before Compose observes the offline event.
+        // Label that exact read in diagnostics without suppressing any failures.
+        disconnect.enterDisconnect()
+        disconnectSnapshotUrl = backendRequest("/api/v1/places/snapshot").build().uri().toString()
+        try {
+            page.context().setOffline(true)
+            assertThat(page.locator("#offline-mode")).containsText("You're offline")
+        } finally {
+            disconnectSnapshotUrl = null
+        }
         disconnect.enterOffline()
-        page.context().setOffline(true)
-        assertThat(page.locator("#offline-mode")).containsText("You're offline")
         page.locator("#airport-search-clear").clickComposeInMainList()
         // Clearing the selected profile can relocate the lazy search below Records & Marginalia.
         frameAirportSearch()
@@ -464,6 +477,7 @@ class AirportDirectoryEmptyWebE2ETest : WebE2ESupport() {
         assertThat(shell.locator("#screen-state-retry")).hasCount(0)
         assertThat(shell.locator("#entity-name,#airport-passport-visits")).hasCount(0)
         assertTrue(audit.reads == 0, "Denied history, airport and fleet/experience resources must not be fetched while offline")
+        assertTrue(disconnect.offlineSnapshotReads == 0, "Do not start catalogue snapshot reads after offline acknowledgement")
         audit.active = false
         val stillDenied = page.waitForResponse({ it.url().substringBefore('?').endsWith(path) && it.status() == 403 }) {
             disconnect.enterReconnect()
