@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-fuji",
+  "placeSha256": "8d646393098501b9ee51d215e1974bd73e216a348c406af9b7542e75b8037057",
+  "briefSha256": "90018b46f7c973676fbf7e7a7d397f000652ae290b3afa5f0480c065db6661b2",
+  "author": "tv-890-golden-author",
+  "reviewer": "mkordas",
+  "reviewedOn": "2026-12-29",
+  "method": "ORIGINAL_GOLDEN",
+  "ownerReviewUrl": "https://github.com/mkordas/tripventory/pull/992",
+  "originalWork": true,
+  "verifiedFeatures": [
+    "broad symmetrical volcanic stratocone with truncated summit and snowcap",
+    "scalloped snowcap boundary",
+    "calm foreground lake reflection"
+  ],
+  "sources": [],
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1418-001",
+    "rationale": "Pinned Fujisan Mountain Area component 1418-001."
+  }
+}

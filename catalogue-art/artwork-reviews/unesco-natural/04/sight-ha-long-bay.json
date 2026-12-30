@@ -1,0 +1,103 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-ha-long-bay",
+    "svgSha256": "321cc0ae428611fedff45255e5eb5398ddda09a8a26fad1e9418fee12126a3d6",
+    "placeSha256": "33cb827d03579f3ccc45865d63cfbb3dad382590da06a201dde8540f777789a7",
+    "briefSha256": "35ca24e148e809363f95967adf9dda35f20031dc39a41c3a6723cb06fb45386e",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "7ad85d255524e334c5fc83b2c80299d979f87b2a308389de1185e444c016e0a0",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "tv-890-golden-author",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8944746376811593,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-30"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7352941176470589,
+        "nearestArtKey": "sight-angkor-wat",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "fidelity-g3-20261230",
+        "reviewedOn": "2026-12-30",
+        "verifiedFeatures": [
+            "steep vegetated limestone karst pillars",
+            "clustered sea stacks receding in depth",
+            "calm emerald bay water",
+            "traditional junk sail silhouette scale cue"
+        ],
+        "notes": "Między kilkoma planami zielonych ostańców na spokojnej wodzie widać małą łódź z żaglem.",
+        "inputBinding": [
+            "321cc0ae428611fedff45255e5eb5398ddda09a8a26fad1e9418fee12126a3d6",
+            "33cb827d03579f3ccc45865d63cfbb3dad382590da06a201dde8540f777789a7",
+            "35ca24e148e809363f95967adf9dda35f20031dc39a41c3a6723cb06fb45386e",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "7ad85d255524e334c5fc83b2c80299d979f87b2a308389de1185e444c016e0a0",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "recognition22-session",
+        "reviewedOn": "2026-12-30",
+        "testId": "g4-7ce73e291735",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Central Sector of the Imperial Citadel of Thang Long - Hanoi",
+                    "Yen Tu-Vinh Nghiem-Con Son, Kiep Bac Complex of Monuments and Landscapes",
+                    "Citadel of the Ho Dynasty",
+                    "Ha Long Bay",
+                    "Trang An Landscape Complex"
+                ],
+                "selectedCandidate": "Ha Long Bay",
+                "correct": true,
+                "recordedAt": "2026-12-29",
+                "reviewer": "g4-independent-session",
+                "testId": "g4-b67748206f73",
+                "expectedAnswer": "Ha Long Bay",
+                "inputBinding": [
+                    "321cc0ae428611fedff45255e5eb5398ddda09a8a26fad1e9418fee12126a3d6",
+                    "33cb827d03579f3ccc45865d63cfbb3dad382590da06a201dde8540f777789a7",
+                    "35ca24e148e809363f95967adf9dda35f20031dc39a41c3a6723cb06fb45386e",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "7ad85d255524e334c5fc83b2c80299d979f87b2a308389de1185e444c016e0a0",
+                    "tv-place-art-v2-9643df73cdf9029e286c31a30574754806ffe543"
+                ],
+                "iconSha256": "9101c39ac975856b65e8fe0e1c175a7e103ae831cb9e0d69dda3a2dc46513295"
+            },
+            {
+                "attemptNumber": 2,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Ha Long Bay",
+                    "Trang An Landscape Complex",
+                    "Citadel of the Ho Dynasty",
+                    "Yen Tu-Vinh Nghiem-Con Son, Kiep Bac Complex of Monuments and Landscapes",
+                    "Central Sector of the Imperial Citadel of Thang Long - Hanoi"
+                ],
+                "selectedCandidate": "Ha Long Bay",
+                "correct": true,
+                "recordedAt": "2026-12-30",
+                "reviewer": "recognition22-session",
+                "testId": "g4-7ce73e291735",
+                "expectedAnswer": "Ha Long Bay",
+                "inputBinding": [
+                    "321cc0ae428611fedff45255e5eb5398ddda09a8a26fad1e9418fee12126a3d6",
+                    "33cb827d03579f3ccc45865d63cfbb3dad382590da06a201dde8540f777789a7",
+                    "35ca24e148e809363f95967adf9dda35f20031dc39a41c3a6723cb06fb45386e",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "7ad85d255524e334c5fc83b2c80299d979f87b2a308389de1185e444c016e0a0",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "9101c39ac975856b65e8fe0e1c175a7e103ae831cb9e0d69dda3a2dc46513295"
+            }
+        ]
+    }
+}

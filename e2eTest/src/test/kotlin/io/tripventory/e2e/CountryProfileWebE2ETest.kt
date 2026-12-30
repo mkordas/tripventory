@@ -40,7 +40,8 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
         page.locator("#cp-tab-overview").clickCompose()
         assertThat(page.locator("#cp-fx-card")).isVisible()
         // en-GB browser: citizenship is assumed until the traveller chooses one.
-        assertThat(page.locator("#cp-tile-entry")).containsText("GB")
+        assertThat(page.locator("#cp-tile-entry")).containsText("Assumed GB")
+
         val water = page.locator("#cp-tile-water")
         water.clickCompose(requireWholeBounds = true)
         assertThat(page.locator("#cp-detail")).containsText("Cold mains water")
@@ -260,6 +261,8 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
         val entry = page.locator("#cp-tile-entry")
         entry.scrollComposeIntoView(bottomInset = 32.0)
         assertThat(entry).containsText("Dhaka")
+        assertThat(entry).containsText("PL")
+        assertThat(entry).not().containsText("Assumed")
         val clockBounds = checkNotNull(page.locator("#cp-tile-clock").boundingBox())
         val visaBounds = checkNotNull(entry.boundingBox())
         check(kotlin.math.abs(clockBounds.height - visaBounds.height) < 1.0)

@@ -118,7 +118,9 @@ internal fun CountryEssentialsSection(
     Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(if (arrival) 8.dp else 14.dp)) {
         Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             // 1. Tap water
-            EssentialTile(title = waterLabel(waterVerdict, strings), subtitle = null, modifier = Modifier.weight(1f).fillMaxHeight().testTag("cp-tile-water"), onClick = { detail = "water" }) {
+            EssentialTile(title = waterLabel(waterVerdict, strings), subtitle = waterScope(ess.tapWater.scope, strings)
+                ?.takeIf { waterVerdict == ess.tapWater.verdict && ess.tapWater.scope == "DRINKING_SUPPLY_NOT_FOUNTAINS" },
+                modifier = Modifier.weight(1f).fillMaxHeight().testTag("cp-tile-water"), onClick = { detail = "water" }) {
                 TapWaterGraphic(waterVerdict, waterLabel(waterVerdict, strings))
             }
             // 2. Power sockets + voltage
@@ -194,7 +196,10 @@ internal fun CountryEssentialsSection(
                         for (y in listOf(.35f,.54f,.73f)) drawLine(Color(0xFF223052), Offset(size.width*.54f,size.height*y),
                             Offset(size.width*.85f,size.height*y), 1.5.dp.toPx())
                     }
-                    activePassport?.let { Text(it, style = MaterialTheme.typography.labelMedium) }
+                    activePassport?.let {
+                        Text(if (passportAssumed) strings.text("cp.entry.assumed_short", it) else it,
+                            style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center)
+                    }
                 }
             }
         }
@@ -710,6 +715,7 @@ private fun waterScope(scope: String?, strings: io.tripventory.compose.UiStrings
     when (scope) {
         "COLD_PUBLIC_SUPPLY" -> strings.text("cp.water.scope.cold")
         "PUBLIC_SUPPLY" -> strings.text("cp.water.scope.public")
+        "DRINKING_SUPPLY_NOT_FOUNTAINS" -> strings.text("cp.water.scope.drinking_not_fountains")
         "PUBLIC_AND_PRIVATE" -> strings.text("cp.water.scope.private")
         "URBAN_AND_REMOTE" -> strings.text("cp.water.scope.remote")
         "BOILED_OR_BOTTLED" -> strings.text("cp.water.scope.boiled")

@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-victoria-falls",
+  "placeSha256": "a54579aff168deaf93948e622e6eeb7c59bec1ed7bdb0b71a41d3a79debde25c",
+  "briefSha256": "9b106acbac7ebf6d4ef43209fef2b523cf81cf1da465b6db082b3ff5b55f97f5",
+  "author": "tv-890-golden-author",
+  "reviewer": "mkordas",
+  "reviewedOn": "2026-12-29",
+  "method": "ORIGINAL_GOLDEN",
+  "ownerReviewUrl": "https://github.com/mkordas/tripventory/pull/992",
+  "originalWork": true,
+  "verifiedFeatures": [
+    "wide horizontal basalt chasm lip with sheer vertical water curtain",
+    "sheer vertical sheet of falling Zambezi water",
+    "billowing smoke-like spray cloud above",
+    "narrow zig-zag gorge foreground"
+  ],
+  "sources": []
+}

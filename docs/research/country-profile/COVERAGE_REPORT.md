@@ -24,7 +24,7 @@ Epistemic policy: **Verified**, **Not Applicable**, and **Unknown (Gap)** are tr
 | Measurement systems | 270 | 0 | 0 | 100.0% |
 | Official languages & script | 267 | 3 | 0 | 100.0% |
 | Entry rules — PL citizens (direct official evidence) | 116 | 0 | 154 | 43.0% |
-| Tap water guidance (direct official evidence) | 256 | 7 | 7 | 97.4% |
+| Tap water guidance (direct official evidence) | 253 | 7 | 10 | 96.3% |
 | Card vs cash (ordinal, no fake %) | 263 | 7 | 0 | 100.0% |
 | English practicality (1–5 band) | 264 | 6 | 0 | 100.0% |
 | Destination Score v1.0 (calibrated) | 266 | 4 | 0 | 100.0% |

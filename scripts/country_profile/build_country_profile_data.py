@@ -328,16 +328,16 @@ WATER_EVIDENCE = {**EXTRA_WATER_EVIDENCE, **WATER_EVIDENCE}
 # that covers them; Western Sahara uses the Morocco page that includes it.
 _STATE = "https://travel.state.gov/en/international-travel/travel-advisories"
 WATER_SWEEP = {
-    "ABKHAZIA": ("DEPENDS_ON_REGION", "URBAN_AND_REMOTE", "https://www.gov.uk/foreign-travel-advice/georgia/health"),
-    "SOUTH_OSSETIA": ("DEPENDS_ON_REGION", "URBAN_AND_REMOTE", "https://www.gov.uk/foreign-travel-advice/georgia/health"),
+    # Abkhazia and South Ossetia remain UNKNOWN: generic Georgia advice notes varying water
+    # quality, not potable urban supply in either occupied territory.
     "TRANSNISTRIA": ("BOIL_FIRST", "BOILED_OR_BOTTLED", "https://www.gov.uk/foreign-travel-advice/moldova/health"),
     "TKL": ("BOIL_FIRST", "BOILED_OR_BOTTLED", "https://www.gov.uk/foreign-travel-advice/cook-islands-tokelau-and-niue/health"),
     "ESH": ("BOIL_FIRST", "BOILED_OR_BOTTLED", "https://www.smartraveller.gov.au/destinations/africa/morocco"),
-    "ASCENSION_ISLAND": ("SAFE_TO_DRINK", "PUBLIC_SUPPLY",
-                         "https://www.ascension.gov.ac/wp-content/uploads/2019/07/20190528-Moving-to-Ascension-2.pdf"),
+    # Ascension remains UNKNOWN: the historic 2019 relocation PDF could not be verified
+    # and is not sufficient current evidence of a safe public drinking supply.
     "UZB": ("BOIL_FIRST", "BOILED_OR_BOTTLED",
-            "https://travel.state.gov/content/travel/en/international-travel/International-Travel-Country-Information-Pages/Uzbekistan.html"),
-    "ATG": ("DEPENDS_ON_REGION", "URBAN_AND_REMOTE", "https://www.safetravel.govt.nz/destinations/antigua-and-barbuda"),
+            f"{_STATE}/uzbekistan.html"),
+    "ATG": ("BOIL_FIRST", "BOILED_OR_BOTTLED", "https://www.safetravel.govt.nz/destinations/antigua-and-barbuda"),
     "BLM": ("SAFE_TO_DRINK", "PUBLIC_SUPPLY", f"{_STATE}/saint-barthelemy.html"),
     "BHS": ("DEPENDS_ON_REGION", "URBAN_AND_REMOTE", f"{_STATE}/the-bahamas.html"),
     "BIH": ("DEPENDS_ON_REGION", "URBAN_AND_REMOTE",
@@ -345,7 +345,8 @@ WATER_SWEEP = {
     "SXM": ("BOIL_FIRST", "BOILED_OR_BOTTLED", f"{_STATE}/sint-maarten.html"),
     "SINT_EUSTATIUS": ("BOIL_FIRST", "BOILED_OR_BOTTLED", f"{_STATE}/saba-and-sint-eustatius.html"),
     "SOMALILAND": ("BOIL_FIRST", "BOILED_OR_BOTTLED", f"{_STATE}/somalia.html"),
-    "VAT": ("SAFE_TO_DRINK", "PUBLIC_SUPPLY", f"{_STATE}/italy.html"),
+    "VAT": ("SAFE_TO_DRINK", "DRINKING_SUPPLY_NOT_FOUNTAINS",
+            "https://vaticanstate.va/en/component/content/article/caring-for-water-safeguarding-the-vaticans-water-infrastructure.html?Itemid=216&catid=50"),
     "WLF": ("DEPENDS_ON_REGION", "URBAN_AND_REMOTE",
             "https://www.ieom.fr/IMG/rapport_annuel_ieom_wallis-et-futuna_2020/index-81.html"),
 }
