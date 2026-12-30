@@ -1,7 +1,21 @@
 {
   "checkpoints": [
-    ["flight-provider-times-wide", "desktop"],
-    ["flight-provider-times-phone", "mobile"]
+    [
+      "flight-provider-times-wide",
+      "desktop"
+    ],
+    [
+      "flight-provider-times-phone",
+      "mobile"
+    ],
+    [
+      "flight-provider-stations-wide",
+      "desktop"
+    ],
+    [
+      "flight-provider-stations-phone",
+      "mobile"
+    ]
   ],
   "paths": [
     "composeApp/src/commonMain/kotlin/io/tripventory/compose/FlightProviderTimes.kt",

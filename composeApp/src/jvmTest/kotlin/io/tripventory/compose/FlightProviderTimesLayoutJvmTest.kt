@@ -50,13 +50,20 @@ class FlightProviderTimesLayoutJvmTest {
             try {
                 scene.render(0L).close()
                 scene.render(32_000_000L).close()
-                fun click(tag: String) {
+                fun node(tag: String): SemanticsNode {
                     fun find(node: SemanticsNode): SemanticsNode? {
                         if (node.config.getOrNull(SemanticsProperties.TestTag) == tag) return node
                         return node.children.firstNotNullOfOrNull(::find)
                     }
-                    val button = scene.semanticsOwners.firstNotNullOf { find(it.unmergedRootSemanticsNode) }
-                    assertTrue(button.config[SemanticsActions.OnClick].action!!.invoke())
+                    return scene.semanticsOwners.firstNotNullOf { find(it.unmergedRootSemanticsNode) }
+                }
+                listOf("departure-iata", "arrival-iata", "registration", "mode-s").forEach { suffix ->
+                    val code = node("flight-provider-copy-$suffix")
+                    assertTrue(code.config.getOrNull(SemanticsActions.OnClick)?.action != null, suffix)
+                    assertTrue(code.boundsInRoot.height >= 44f, suffix)
+                }
+                fun click(tag: String) {
+                    assertTrue(node(tag).config[SemanticsActions.OnClick].action!!.invoke())
                 }
                 click("flight-filed-route")
                 scene.render(64_000_000L).close()
@@ -71,7 +78,7 @@ class FlightProviderTimesLayoutJvmTest {
                 }
                 scene.semanticsOwners.forEach { inspect(it.unmergedRootSemanticsNode) }
                 assertTrue(layouts.any { it.layoutInput.text.text == "2024-01-03 00:42 → —" })
-                listOf("DCT EXAMP", "11–14", "A2", "7", "EFHK", "-4 min").forEach { expected ->
+                listOf("DCT EXAMP", "11–14", "A2", "7", "EFHK", "-4 min", "BCN", "HEL", "SYNTH", "A12F00").forEach { expected ->
                     assertTrue(layouts.any { expected in it.layoutInput.text.text }, expected)
                 }
                 val clipped = layouts.filter { it.hasVisualOverflow }

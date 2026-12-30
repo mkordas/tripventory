@@ -4,6 +4,7 @@ package io.tripventory.compose
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -43,7 +44,7 @@ internal fun StationStrip(data: FlightDetailTimesDto, strings: UiStrings) {
     val departure = data.departure
     val arrival = data.arrival
     if (departure == null && arrival == null) return
-    BoxWithConstraints(Modifier.fillMaxWidth()) {
+    BoxWithConstraints(Modifier.fillMaxWidth().testTag("flight-provider-stations")) {
         val spacing = Arrangement.spacedBy(8.dp)
         if (departure != null && arrival != null && maxWidth >= 400.dp * LocalDensity.current.fontScale) {
             Row(horizontalArrangement = spacing) {
@@ -67,7 +68,14 @@ private fun Station(station: FlightStationDto, outbound: Boolean, strings: UiStr
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Icon(TripventoryIcons.Flight, null, Modifier.size(18.dp).rotate(if (outbound) 55f else 125f), tint = accent)
             val direction = if (outbound) UiTextAviation.FLIGHT_DETAIL_DEPARTURE else UiTextAviation.FLIGHT_DETAIL_ARRIVAL
-            Text("${station.iata}  ·  ${strings.text(direction)}", modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelLarge, color = accent)
+            Box(Modifier.widthIn(max = 96.dp)) {
+                HoldFlightCode(station.iata, strings, UiTextAviation.AIRPORT_COPY_IATA,
+                    if (outbound) "flight-provider-copy-departure-iata" else "flight-provider-copy-arrival-iata") { gesture ->
+                    Text(station.iata, modifier = gesture.widthIn(min = 44.dp).padding(horizontal = 4.dp),
+                        style = MaterialTheme.typography.labelLarge, color = accent)
+                }
+            }
+            Text(strings.text(direction), modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelLarge, color = accent)
         }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             station.checkIn?.let { Fact(strings.text(UiTextBriefing.DESK), it) }
@@ -78,11 +86,19 @@ private fun Station(station: FlightStationDto, outbound: Boolean, strings: UiStr
     }
 }
 
+private data class CopyFactAction(val strings: UiStrings, val action: String, val tag: String)
+
 @Composable
-private fun Fact(label: String, value: String) {
+private fun Fact(label: String, value: String, copy: CopyFactAction? = null) {
     Column(Modifier.widthIn(max = 104.dp * LocalDensity.current.fontScale)) {
         Text(label, modifier = Modifier.fillMaxWidth(), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(value, modifier = Modifier.fillMaxWidth(), style = MaterialTheme.typography.titleMedium)
+        if (copy != null) {
+            HoldFlightCode(value, copy.strings, copy.action, copy.tag) { gesture ->
+                Text(value, modifier = gesture.fillMaxWidth(), style = MaterialTheme.typography.titleMedium)
+            }
+        } else {
+            Text(value, modifier = Modifier.fillMaxWidth(), style = MaterialTheme.typography.titleMedium)
+        }
     }
 }
 
@@ -92,8 +108,11 @@ internal fun AircraftBriefing(data: FlightDetailTimesDto, strings: UiStrings) {
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(20.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             data.aircraftModel?.let { Fact(strings.text(UiTextAviation.FLIGHT_DETAIL_AIRCRAFT), it) }
-            data.registration?.let { Fact(strings.text(UiTextAviation.FLIGHTD_PLANE_REGISTRATION), it) }
-            data.modeS?.let { Fact("Mode S", it) }
+            data.registration?.let {
+                Fact(strings.text(UiTextAviation.FLIGHTD_PLANE_REGISTRATION), it,
+                    CopyFactAction(strings, UiTextAviation.FLIGHTD_PLANE_COPY_REGISTRATION, "flight-provider-copy-registration"))
+            }
+            data.modeS?.let { Fact("Mode S", it, CopyFactAction(strings, UiTextBriefing.COPY_MODE_S, "flight-provider-copy-mode-s")) }
         }
         data.photo?.takeIf { it.page.startsWith("https://commons.wikimedia.org/wiki/File:") }?.let { photo ->
             val handler = LocalUriHandler.current
@@ -161,6 +180,7 @@ internal fun FlightPunctuality(strings: UiStrings, load: suspend () -> List<Flig
 }
 
 private object UiTextBriefing {
+    const val COPY_MODE_S = "flight.briefing_copy_mode_s"
     const val ERROR = "flight.briefing_error"
     const val DESK = "flight.briefing_desk"
     const val BELT = "flight.briefing_belt"

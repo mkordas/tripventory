@@ -99,6 +99,74 @@ class FlightsWebE2ETest : WebE2ESupport() {
     fun `opening a flight displays separate provider times and preserves a missing runway arrival`() = withFailureArtifact {
         val flight = seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
         val id = JsonParser.parseString(flight).asJsonObject.get("id").asString
+        mockProviderBriefing(id)
+        openSeededFlight()
+        val panel = page.locator("#flight-provider-times")
+        assertThat(panel).containsText("Airport local times")
+        assertThat(panel).containsText("2020-05-01 08:15 → 2020-05-01 09:55")
+        assertThat(panel).containsText("2020-05-01 08:20 → 2020-05-01 10:00")
+        assertThat(panel).containsText("Takeoff and landing")
+        assertThat(panel).containsText("2020-05-01 08:27 → —")
+        page.locator("#airport-card-KRK").waitFor(Locator.WaitForOptions().setTimeout(100_000.0))
+        assertThat(page.locator("#flight-zone-FRA")).containsText("09:40")
+        assertThat(panel).containsText("11–14")
+        assertThat(panel).containsText("Baggage belt")
+        assertThat(panel).containsText("Example 200")
+        captureResponsiveEvidence("flight-provider-stations-wide", "flight-provider-stations-phone",
+            page.locator("#flight-provider-stations"), phoneBottomInset = 100.0)
+        if (context.browser()?.browserType()?.name() == "chromium") {
+            context.grantPermissions(listOf("clipboard-read", "clipboard-write"))
+            val registration = page.locator("#flight-provider-copy-registration, #flight-provider-copy-registration-focused")
+            registration.scrollComposeInMainList(browserBottomInset = 104.0, minimumStableMillis = 350L)
+            page.evaluate("() => navigator.clipboard.writeText('unchanged on tap')")
+            registration.clickComposeInMainList(minimumStableMillis = 350L)
+            assertEquals("unchanged on tap", page.evaluate("() => navigator.clipboard.readText()"))
+            holdCopyCode(registration, bottomInset = 104.0)
+            page.waitForCondition { page.evaluate("() => navigator.clipboard.readText()") == "SYNTH" }
+            assertThat(registration).hasAccessibleName("Copy aircraft registration. Copied")
+            tabAndEnter("flight-provider-copy-mode-s")
+            page.waitForCondition { page.evaluate("() => navigator.clipboard.readText()") == "A12F00" }
+        }
+        assertThat(panel).not().containsText("DCT EXAMP")
+        page.locator("#flight-filed-route").clickComposeInMainList()
+        assertThat(panel).containsText("DCT EXAMP")
+        page.locator("#flight-delay-history").clickComposeInMainList()
+        val result = page.locator("#flight-delay-result")
+        assertThat(result).containsText("-4 min")
+        assertThat(result).containsText("n = 27")
+        captureResponsiveEvidence("flight-provider-times-wide", "flight-provider-times-phone", result, phoneBottomInset = 100.0)
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("touch")
+    fun `provider codes copy on intentional touch hold without copying on tap`() {
+        org.junit.jupiter.api.Assumptions.assumeTrue(context.browser()?.browserType()?.name() == "chromium", "clipboard permission test uses Chromium")
+        withFailureArtifact {
+            context.grantPermissions(listOf("clipboard-read", "clipboard-write"))
+            val flight = seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
+            val id = JsonParser.parseString(flight).asJsonObject.get("id").asString
+            mockProviderBriefing(id)
+            page.setViewportSize(390, 844)
+            openSeededFlight()
+            for ((tag, value) in listOf(
+                "flight-provider-copy-departure-iata" to "KRK",
+                "flight-provider-copy-arrival-iata" to "FRA",
+                "flight-provider-copy-registration" to "SYNTH",
+                "flight-provider-copy-mode-s" to "A12F00",
+            )) {
+                val code = page.locator("#$tag, #$tag-focused")
+                code.scrollComposeInMainList(browserBottomInset = 104.0, minimumStableMillis = 350L)
+                page.evaluate("() => navigator.clipboard.writeText('unchanged on tap')")
+                code.tapComposeInMainList(browserBottomInset = 104.0, minimumStableMillis = 350L)
+                assertEquals("unchanged on tap", page.evaluate("() => navigator.clipboard.readText()"))
+                holdCopyCode(code, touch = true, bottomInset = 104.0)
+                page.waitForCondition { page.evaluate("() => navigator.clipboard.readText()") == value }
+            }
+        }
+    }
+
+    private fun mockProviderBriefing(id: String) {
         page.route("**/api/v1/flights/$id/detail-times") { route ->
             assertEquals("POST", route.request().method())
             route.fulfill(Route.FulfillOptions().setStatus(200).setContentType("application/json").setBody(
@@ -118,26 +186,6 @@ class FlightsWebE2ETest : WebE2ESupport() {
                     "fromUtc":"2020-04-01","toUtc":"2020-05-01"}]}"""
             ))
         }
-        openSeededFlight()
-        val panel = page.locator("#flight-provider-times")
-        assertThat(panel).containsText("Airport local times")
-        assertThat(panel).containsText("2020-05-01 08:15 → 2020-05-01 09:55")
-        assertThat(panel).containsText("2020-05-01 08:20 → 2020-05-01 10:00")
-        assertThat(panel).containsText("Takeoff and landing")
-        assertThat(panel).containsText("2020-05-01 08:27 → —")
-        page.locator("#airport-card-KRK").waitFor(Locator.WaitForOptions().setTimeout(100_000.0))
-        assertThat(page.locator("#flight-zone-FRA")).containsText("09:40")
-        assertThat(panel).containsText("11–14")
-        assertThat(panel).containsText("Baggage belt")
-        assertThat(panel).containsText("Example 200")
-        assertThat(panel).not().containsText("DCT EXAMP")
-        page.locator("#flight-filed-route").clickComposeInMainList()
-        assertThat(panel).containsText("DCT EXAMP")
-        page.locator("#flight-delay-history").clickComposeInMainList()
-        val result = page.locator("#flight-delay-result")
-        assertThat(result).containsText("-4 min")
-        assertThat(result).containsText("n = 27")
-        captureResponsiveEvidence("flight-provider-times-wide", "flight-provider-times-phone", result, phoneBottomInset = 100.0)
     }
 
     @Test
