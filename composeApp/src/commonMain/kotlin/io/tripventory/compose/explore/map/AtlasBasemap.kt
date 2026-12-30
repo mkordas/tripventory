@@ -17,6 +17,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.withTransform
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -62,9 +63,9 @@ internal fun atlasPaletteFor(darkTheme: Boolean): AtlasPalette = if (darkTheme) 
         oceanBottom = Color(0xFF0A192B),
         graticule = Color(0x2293C5FD),
         unvisitedLand = Color(0xFF304454),
-        visitedLand = Color(0xFF2E9E72),
+        visitedLand = Color(0xFF4A5B9C),
         border = Color(0xFF71889B),
-        visitedBorder = Color(0xFF6CD6AA),
+        visitedBorder = Color(0xFF9DAEF8),
     )
 } else {
     AtlasPalette(
@@ -72,9 +73,9 @@ internal fun atlasPaletteFor(darkTheme: Boolean): AtlasPalette = if (darkTheme) 
         oceanBottom = Color(0xFFC8E3F3),
         graticule = Color(0x2E5B8FB9),
         unvisitedLand = Color(0xFFF3EFE6),
-        visitedLand = Color(0xFF39A377),
+        visitedLand = Color(0xFFA9B6EC),
         border = Color(0xFFB9B5A8),
-        visitedBorder = Color(0xFF207552),
+        visitedBorder = Color(0xFF4A5B9C),
     )
 }
 
@@ -135,6 +136,20 @@ internal fun buildMercatorAtlasGeometry(rings: List<WorldMapRing>): MercatorAtla
     }
     return MercatorAtlasGeometry(projected, parallels, meridians)
 }
+
+/**
+ * The visited tint compares countries, so it is strongest on the world map. Zoomed inside one
+ * country it would only flood the screen; it settles into calm land behind the place markers.
+ */
+internal fun visitedLandAt(palette: AtlasPalette, zoom: Double): Color =
+    lerp(palette.visitedLand, palette.unvisitedLand, (((zoom - 5.0) / 4.0).coerceIn(0.0, 1.0) * 0.8).toFloat())
+
+/** Degrees between local grid lines, keeping them a comfortable distance apart at every close zoom. */
+internal fun localGridStep(worldSizePx: Double, minSpacingPx: Double): Double? =
+    LOCAL_GRID_STEPS.firstOrNull { it / 360.0 * worldSizePx >= minSpacingPx }
+
+private val LOCAL_GRID_STEPS = doubleArrayOf(0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1.0, 2.0, 5.0)
+private const val LOCAL_GRID_MIN_ZOOM = 7.0
 
 /** Territory overlay switches for [AtlasBasemap] matching Tripventory's counting settings. */
 data class AtlasTerritoryOptions(
@@ -233,6 +248,7 @@ private fun DrawScope.drawAtlasBasemap(
     val cy = MapCameraState.latToMercatorY(camera.center.lat).toFloat()
     val originY = size.height * 0.5f - cy * world
     val copies = visibleWorldCopies(camera, size.width)
+    val visitedLand = visitedLandAt(palette, camera.zoom)
 
     val gridWidth = 0.55.dp.toPx() * invScale
     val equatorWidth = 0.85.dp.toPx() * invScale
@@ -268,7 +284,7 @@ private fun DrawScope.drawAtlasBasemap(
                 val visited = ring.countryKey in visitedCountryKeys
                 drawPath(
                     path = ring.path,
-                    color = if (visited) palette.visitedLand else palette.unvisitedLand,
+                    color = if (visited) visitedLand else palette.unvisitedLand,
                 )
             }
             // Keep shared borders legible even when the neighbouring polygon is drawn later.
@@ -280,6 +296,27 @@ private fun DrawScope.drawAtlasBasemap(
                     style = if (visited) visitedBorderStroke else borderStroke,
                 )
             }
+        }
+    }
+
+    // Bundled outlines have no local detail. A quiet grid keeps scale and motion readable up close.
+    if (camera.zoom >= LOCAL_GRID_MIN_ZOOM) {
+        val step = localGridStep(camera.worldSizePx, 72.dp.toPx().toDouble()) ?: return
+        val bounds = camera.visibleBounds
+        val line = palette.graticule.copy(alpha = palette.graticule.alpha * 0.7f)
+        val stroke = 0.8.dp.toPx()
+        val halfSpan = size.width * 0.5 / world * 360.0
+        var lon = floor((camera.center.lon - halfSpan) / step) * step
+        while (lon <= camera.center.lon + halfSpan) {
+            val x = size.width * 0.5f + ((lon - camera.center.lon) / 360.0 * world).toFloat()
+            drawLine(line, Offset(x, 0f), Offset(x, size.height), stroke)
+            lon += step
+        }
+        var lat = floor(bounds.south / step) * step
+        while (lat <= bounds.north) {
+            val y = camera.project(GeoPoint(lat, camera.center.lon)).y
+            drawLine(line, Offset(0f, y), Offset(size.width, y), stroke)
+            lat += step
         }
     }
 }

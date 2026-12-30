@@ -28,6 +28,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -43,6 +44,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.TravelDataApi
@@ -69,9 +71,25 @@ import io.tripventory.shared.explore.InkState
 import io.tripventory.shared.explore.MapNode
 import io.tripventory.shared.explore.WonderDensity
 import io.tripventory.shared.explore.WonderDensityCell
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
 import kotlin.math.roundToInt
 
 private const val SERIAL_COMPONENT_MIN_ZOOM = 10.0
+private val PHONE_PREVIEW_MAX_HEIGHT = 204.dp
+
+/** Vertical pan that lifts a covered marker into the free band between the controls and the card. */
+internal fun previewCameraShift(
+    marker: Offset,
+    viewport: IntSize,
+    controlsBottom: Float,
+    previewTop: Float,
+    clearance: Float,
+): Float {
+    val onScreen = marker.x >= 0f && marker.x <= viewport.width && marker.y >= 0f && marker.y <= viewport.height
+    if (!onScreen || marker.y + clearance <= previewTop) return 0f
+    return (controlsBottom + previewTop) / 2f - marker.y
+}
 
 /** Density never substitutes an unvalidated personal state for an honest pending status. */
 internal fun wonderDensityCells(
@@ -258,6 +276,7 @@ internal fun ExploreInteractiveMapPane(
     fun MapViewport(viewportModifier: Modifier) {
         BoxWithConstraints(modifier = viewportModifier.clip(RoundedCornerShape(20.dp))) {
             val widthDp = maxWidth.value
+            var previewTop by remember(requestedId) { mutableStateOf<Float?>(null) }
             var densityExitBounds by remember { mutableStateOf<Rect?>(null) }
             LaunchedEffect(viewModel.camera.viewportSize, widthDp) {
                 if (viewModel.camera.viewportSize.width > 0 && viewModel.camera.viewportSize.height > 0) {
@@ -329,6 +348,7 @@ internal fun ExploreInteractiveMapPane(
                     radiusMeters = aroundMeRadiiMeters[session.radiusIndex.coerceIn(0, aroundMeRadiiMeters.lastIndex)],
                     camera = viewModel.camera,
                     modifier = Modifier.matchParentSize(),
+                    showPosition = session.locationResolved,
                 )
             }
 
@@ -378,8 +398,24 @@ internal fun ExploreInteractiveMapPane(
                     selectedPlace,
                     Modifier.align(Alignment.BottomStart)
                         .padding(6.dp)
-                        .widthIn(max = if (compactControls) maxWidth - 64.dp else 340.dp),
+                        .widthIn(max = if (compactControls) maxWidth else 340.dp)
+                        .heightIn(max = if (compactControls) PHONE_PREVIEW_MAX_HEIGHT else 320.dp)
+                        .onGloballyPositioned { previewTop = it.boundsInParent().top },
                 )
+                // The phone card floats over the map, so the map itself never moves or resizes.
+                // Slide the camera once, and only if the card would hide the marker just chosen.
+                val markerClearance = with(LocalDensity.current) { 28.dp.toPx() }
+                LaunchedEffect(selectedPlace.id, compactControls) {
+                    if (!compactControls) return@LaunchedEffect
+                    val top = snapshotFlow { previewTop }.filterNotNull().first()
+                    val camera = viewModel.camera
+                    val marker = viewModel.anchorFor(selectedPlace.id)?.let(camera::project) ?: return@LaunchedEffect
+                    val shift = previewCameraShift(marker, camera.viewportSize, mapControlsBounds?.bottom ?: 0f, top, markerClearance)
+                    if (shift != 0f) {
+                        camera.panBy(Offset(0f, shift))
+                        viewModel.onMapSettled(camera.visibleBounds, camera.integerZoom)
+                    }
+                }
             }
 
             if (densityMode) {
@@ -397,33 +433,23 @@ internal fun ExploreInteractiveMapPane(
                 }
             }
 
-            // The selected marker's caption occupies the lower half of a short phone map.
-            val shortDock = dockPreview && selectedPlace != null && selectedPlace.componentCount <= 1
-            val controlsAlignment = if (compactControls && !shortDock) Alignment.BottomEnd else Alignment.TopEnd
+            // Phone controls stay in one place whether or not a place is selected.
+            val controlsAlignment = if (compactControls && windowMode != null) Alignment.BottomEnd else Alignment.TopEnd
             Box(
                 Modifier.align(controlsAlignment).padding(6.dp).onGloballyPositioned { coordinates ->
                     mapControlsBounds = coordinates.boundsInParent()
                 }
             ) {
                 val controlFace: @Composable (ImageVector, Boolean) -> Unit = { icon, enabled ->
-                    Surface(
-                        modifier = Modifier.size(32.dp),
-                        shape = RoundedCornerShape(10.dp),
-                        color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.94f),
-                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
-                    ) {
-                        Box(contentAlignment = Alignment.Center) {
-                            Icon(
-                                imageVector = icon,
-                                contentDescription = null,
-                                tint = MaterialTheme.colorScheme.onSurface.copy(alpha = if (enabled) 1f else 0.55f),
-                                modifier = Modifier.size(18.dp),
-                            )
-                        }
-                    }
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurface.copy(alpha = if (enabled) 1f else 0.45f),
+                        modifier = Modifier.size(19.dp),
+                    )
                 }
                 val controls: @Composable () -> Unit = {
-                    if (windowMode == null && (!compactControls || selectedPlace == null)) {
+                    if (windowMode == null && !densityMode) {
                         FlightModeEntry(onOpenFlightMode) { controlFace(TripventoryIcons.Flight, true) }
                     }
                     IconButton(
@@ -446,11 +472,16 @@ internal fun ExploreInteractiveMapPane(
                             .semantics { contentDescription = strings.text(UiTextWorld.COUNTRY_MAP_ZOOM_RESET) }
                             .testTag("explore-map-reset"),
                     ) { controlFace(TripventoryIcons.CenterFocusStrong, true) }
+                    if (windowMode == null) ExploreInfoButton()
                 }
-                // Keep the map centre clear for component pins on the taller serial map.
-                if (compactControls && (selectedPlace == null || shortDock)) {
-                    Row { controls() }
-                } else Column { controls() }
+                // One calm control group. Its face is inset so every target keeps the full 48 dp.
+                Surface(
+                    modifier = Modifier.matchParentSize().padding(4.dp),
+                    shape = RoundedCornerShape(14.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.92f),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)),
+                ) {}
+                if (compactControls) Row { controls() } else Column { controls() }
             }
         }
     }

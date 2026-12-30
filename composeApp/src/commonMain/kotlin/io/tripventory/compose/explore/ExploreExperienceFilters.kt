@@ -1,15 +1,13 @@
 package io.tripventory.compose.explore
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -38,7 +36,6 @@ import kotlin.time.Clock
  * Compact Seasonal & Visit filter strip in Explore, wiring [ExploreFilter] experience predicates
  * (`bestInMonth`, `detourLevels`, `stepFreeOnly`, `excludeHighCrowdRisk`) into existing chip controls.
  */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun ExploreExperienceFilterStrip(
     filter: ExploreFilter,
@@ -64,26 +61,12 @@ internal fun ExploreExperienceFilterStrip(
         modifier = modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
-        Surface(
-            color = MaterialTheme.colorScheme.surfaceContainerLow,
-            modifier = Modifier.fillMaxWidth().testTag("explore-experience-filter-strip"),
-        ) {
-            Column(
-                modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                Text(
-                    text = strings.text(UiTextExperience.SEASONAL_AND_VISIT),
-                    style = MaterialTheme.typography.labelMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                FlowRow(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
-                ) {
+        Box(Modifier.fillMaxWidth().testTag("explore-experience-filter-strip")) {
+            Column(modifier = Modifier.fillMaxWidth()) {
+                ExploreSectionLabel(strings.text(UiTextExperience.SEASONAL_AND_VISIT))
+                ExplorePillRow {
                     val displayedMonth = activeMonth ?: currentMonth
-                    FilterChip(
+                    ExplorePill(
                         selected = activeMonth != null,
                         onClick = {
                             if (activeMonth == null) {
@@ -97,41 +80,33 @@ internal fun ExploreExperienceFilterStrip(
                                 monthPickerExpanded = true
                             }
                         },
-                        label = {
-                            Text(
-                                strings.text(
-                                    UiTextExperience.FILTER_BEST_IN_MONTH,
-                                    strings.shortMonthName(displayedMonth),
-                                ),
-                            )
-                        },
+                        label = strings.text(
+                            UiTextExperience.FILTER_BEST_IN_MONTH,
+                            strings.shortMonthName(displayedMonth),
+                        ),
                         modifier = Modifier
                             .focusRequester(bestMonthFocus)
-                            .heightIn(min = 48.dp)
                             .testTag("explore-experience-best-month"),
                     )
-                    FilterChip(
+                    ExplorePill(
                         selected = filter.detourLevels.isNotEmpty(),
                         onClick = onToggleDetour,
-                        label = { Text(strings.text(UiTextExperience.FILTER_DETOUR)) },
+                        label = strings.text(UiTextExperience.FILTER_DETOUR),
                         modifier = Modifier
-                            .heightIn(min = 48.dp)
                             .testTag("explore-experience-detour"),
                     )
-                    FilterChip(
+                    ExplorePill(
                         selected = filter.stepFreeOnly,
                         onClick = onToggleStepFree,
-                        label = { Text(strings.text(UiTextExperience.FILTER_STEP_FREE)) },
+                        label = strings.text(UiTextExperience.FILTER_STEP_FREE),
                         modifier = Modifier
-                            .heightIn(min = 48.dp)
                             .testTag("explore-experience-step-free"),
                     )
-                    FilterChip(
+                    ExplorePill(
                         selected = filter.excludeHighCrowdRisk,
                         onClick = onToggleExcludeHighCrowdRisk,
-                        label = { Text(strings.text(UiTextExperience.FILTER_AVOID_PEAK_CROWDS)) },
+                        label = strings.text(UiTextExperience.FILTER_AVOID_PEAK_CROWDS),
                         modifier = Modifier
-                            .heightIn(min = 48.dp)
                             .testTag("explore-experience-avoid-crowds"),
                     )
                 }
@@ -183,14 +158,10 @@ internal fun ExploreExperienceFilterStrip(
                             Text(strings.text(UiText.DONE))
                         }
                     }
-                    FlowRow(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(6.dp),
-                        verticalArrangement = Arrangement.spacedBy(4.dp),
-                    ) {
+                    ExplorePillRow {
                         for (month in 1..12) {
                             val selected = activeMonth == month
-                            FilterChip(
+                            ExplorePill(
                                 selected = selected,
                                 onClick = {
                                     if (selected) {
@@ -200,9 +171,8 @@ internal fun ExploreExperienceFilterStrip(
                                         onBestInMonth(month)
                                     }
                                 },
-                                label = { Text(strings.shortMonthName(month)) },
+                                label = strings.shortMonthName(month),
                                 modifier = Modifier
-                                    .heightIn(min = 48.dp)
                                     .testTag("explore-experience-month-$month"),
                             )
                         }

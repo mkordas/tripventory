@@ -133,7 +133,9 @@ internal fun LazyListScope.geoNamesAttributionItem(
     val showsGeoNamesData = isCountryMemories || (selectedDestination == AppDestination.EXPLORE && route !is AppRoute.EntityCard && route !is AppRoute.CountryProfile) ||
         selectedDestination == AppDestination.ALBUM ||
         (isOverviewPage && route != AppRoute.Trash && route !is AppRoute.TravelStory && overviewWidgetsVisible)
-    if (showsGeoNamesData) {
+    // The map keeps the same credit behind its own (i); other Explore sections have no map to carry it.
+    val creditInMap = (route as? AppRoute.Explore)?.let { it.section == null || it.section.equals("map", ignoreCase = true) } == true
+    if (showsGeoNamesData && !creditInMap) {
         item {
             Spacer(Modifier.height(8.dp))
             TextButton(onClick = { uriHandler.openUri("https://www.geonames.org/") }) {

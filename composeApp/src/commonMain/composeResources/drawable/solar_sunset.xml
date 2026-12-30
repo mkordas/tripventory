@@ -1,0 +1,32 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android" xmlns:aapt="http://schemas.android.com/aapt"
+    android:width="48dp" android:height="48dp" android:viewportWidth="48" android:viewportHeight="48">
+    <path android:pathData="M12 0H36A12 12 0 0 1 48 12V36A12 12 0 0 1 36 48H12A12 12 0 0 1 0 36V12A12 12 0 0 1 12 0Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="24" android:startY="0" android:endX="24" android:endY="31">
+                <item android:offset="0" android:color="#FF33295F" />
+                <item android:offset="0.5" android:color="#FF9C4A7D" />
+                <item android:offset="1" android:color="#FFFF9A62" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:fillColor="#99FFFFFF" android:pathData="M10 9a0.9 0.9 0 1 0 1.8 0a0.9 0.9 0 1 0 -1.8 0ZM36 7a0.7 0.7 0 1 0 1.4 0a0.7 0.7 0 1 0 -1.4 0ZM39 14a0.6 0.6 0 1 0 1.2 0a0.6 0.6 0 1 0 -1.2 0Z" />
+    <path android:pathData="M6 30a18 18 0 1 0 36 0a18 18 0 1 0 -36 0Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="radial" android:centerX="24" android:centerY="30" android:gradientRadius="18">
+                <item android:offset="0.4" android:color="#99FFC98A" />
+                <item android:offset="1" android:color="#00FFC98A" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:pathData="M14 30a10 10 0 1 0 20 0a10 10 0 1 0 -20 0Z">
+        <aapt:attr name="android:fillColor">
+            <gradient android:type="linear" android:startX="24" android:startY="20" android:endX="24" android:endY="31">
+                <item android:offset="0" android:color="#FFFFD98C" />
+                <item android:offset="1" android:color="#FFFF7F5E" />
+            </gradient>
+        </aapt:attr>
+    </path>
+    <path android:fillColor="#FF241F4D" android:pathData="M0 31H48V36A12 12 0 0 1 36 48H12A12 12 0 0 1 0 36Z" />
+    <path android:strokeColor="#E6FF9A6B" android:strokeWidth="1.7" android:strokeLineCap="round"
+        android:pathData="M16 34.5H32M19 38.3H29M21.5 42H26.5" />
+</vector>

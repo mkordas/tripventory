@@ -21,7 +21,6 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -137,27 +136,15 @@ internal fun ExploreShareButton(
     if (io.tripventory.compose.LocalDemoPrivateActionsBlocked.current) return
     val strings = LocalUiStrings.current
     val focusManager = LocalFocusManager.current
-    FilterChip(
+    ExplorePill(
         selected = false,
         onClick = {
             focusManager.clearFocus(force = true)
             onClick()
         },
-        leadingIcon = {
-            Icon(
-                imageVector = Icons.Filled.Share,
-                contentDescription = null,
-                modifier = Modifier.size(18.dp),
-            )
-        },
-        label = {
-            Text(
-                text = strings.text(UiTextWorld.EXPLORE_SHARE_EXPORT),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        },
-        modifier = modifier.heightIn(min = 48.dp).testTag("explore-share-toggle"),
+        icon = Icons.Filled.Share,
+        label = strings.text(UiTextWorld.EXPLORE_SHARE_EXPORT),
+        modifier = modifier.testTag("explore-share-toggle"),
     )
 }
 

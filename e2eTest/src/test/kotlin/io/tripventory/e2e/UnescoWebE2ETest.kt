@@ -1101,7 +1101,7 @@ class UnescoWebE2ETest : WebE2ESupport() {
             val surprise = page.locator("#explore-lens-surprise")
             assertThat(surprise).isDisabled()
             page.locator("#explore-lens-around").clickComposeInMainList()
-            assertThat(page.locator("#explore-around-source")).hasText("Using your current location once")
+            assertThat(page.locator("#explore-around-results")).isVisible()
             val nearbyRows = page.locator("#explore-around-results [id^='explore-around-place-']")
             val nearby = nearbyRows.filter(Locator.FilterOptions().setHasText("Taj Mahal"))
             val badgedRows = nearbyRows.filter(Locator.FilterOptions().setHasText("Closest unvisited place"))

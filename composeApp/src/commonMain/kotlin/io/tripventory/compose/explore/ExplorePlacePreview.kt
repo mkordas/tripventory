@@ -159,8 +159,9 @@ internal fun ExplorePlacePreview(
     }
 
     Surface(
-        shape = RoundedCornerShape(18.dp),
+        shape = RoundedCornerShape(20.dp),
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        shadowElevation = 8.dp,
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)),
         modifier = modifier
             .fillMaxWidth()
@@ -201,7 +202,7 @@ internal fun ExplorePlacePreview(
             ) {
                 Row(
                     modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
                     verticalAlignment = Alignment.Top,
                 ) {
                     var artReady by remember(place.id, canonicalArtKey) { mutableStateOf(false) }
@@ -237,7 +238,7 @@ internal fun ExplorePlacePreview(
                                 text = placeContext.joinToString(" · "),
                                 style = MaterialTheme.typography.labelMedium,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 2,
+                                maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
                         }
@@ -280,6 +281,29 @@ internal fun ExplorePlacePreview(
                             contentDescription = strings.text(UiText.DISMISS),
                         )
                     }
+                }
+
+                // The primary actions stay visible without scrolling the compact phone card.
+                if (session != null && actionModel != null) {
+                    PlaceActions(
+                        model = actionModel,
+                        placeId = place.id,
+                        placeName = place.name,
+                        enabled = !session.busy,
+                        detailed = false,
+                        modifier = Modifier.fillMaxWidth(),
+                        onBeen = { session.been(place.id) },
+                        onWant = { session.launch { session.want(place.id, actionModel.wantAction) } },
+                        onLink = { evidenceId ->
+                            session.launch { session.want(place.id, io.tripventory.shared.api.WantAction.LINK, evidenceId = evidenceId) }
+                        },
+                        onUnlink = { session.launch { session.want(place.id, io.tripventory.shared.api.WantAction.UNLINK) } },
+                        onDeleteHistory = { episodeId ->
+                            session.launch { session.want(place.id, io.tripventory.shared.api.WantAction.DELETE_HISTORY, episodeId = episodeId) }
+                        },
+                        onRetryConflict = { conflictId -> session.launch { session.retry(conflictId) } },
+                        onDiscardConflict = { conflictId -> session.launch { session.discard(conflictId) } },
+                    )
                 }
 
                 // Show the actionable visit impact before supplementary catalogue badges.
@@ -360,28 +384,6 @@ internal fun ExplorePlacePreview(
                         onClick = onRetryDetail,
                         modifier = Modifier.testTag("explore-preview-retry-${place.id}"),
                     ) { Text(strings.text(UiTextEntity.HUNT_RETRY)) }
-                }
-
-                if (session != null && actionModel != null) {
-                    PlaceActions(
-                        model = actionModel,
-                        placeId = place.id,
-                        placeName = place.name,
-                        enabled = !session.busy,
-                        detailed = false,
-                        modifier = Modifier.fillMaxWidth(),
-                        onBeen = { session.been(place.id) },
-                        onWant = { session.launch { session.want(place.id, actionModel.wantAction) } },
-                        onLink = { evidenceId ->
-                            session.launch { session.want(place.id, io.tripventory.shared.api.WantAction.LINK, evidenceId = evidenceId) }
-                        },
-                        onUnlink = { session.launch { session.want(place.id, io.tripventory.shared.api.WantAction.UNLINK) } },
-                        onDeleteHistory = { episodeId ->
-                            session.launch { session.want(place.id, io.tripventory.shared.api.WantAction.DELETE_HISTORY, episodeId = episodeId) }
-                        },
-                        onRetryConflict = { conflictId -> session.launch { session.retry(conflictId) } },
-                        onDiscardConflict = { conflictId -> session.launch { session.discard(conflictId) } },
-                    )
                 }
             }
         }

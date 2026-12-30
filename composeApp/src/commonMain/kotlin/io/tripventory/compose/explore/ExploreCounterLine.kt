@@ -4,8 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -41,6 +39,7 @@ internal fun ExploreCounterLine(
     compactBulkSelect: Boolean = false,
     nearbyScope: Boolean = false,
     countSourcesReady: Boolean = false,
+    showInfo: Boolean = false,
 ) {
     val strings = LocalUiStrings.current
     val summaryText = when {
@@ -82,7 +81,7 @@ internal fun ExploreCounterLine(
         modifier = modifier.fillMaxWidth().then(
             if (countSourcesReady) Modifier.testTag("explore-counter-complete") else Modifier
         ),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
     ) {
         Text(
@@ -102,20 +101,15 @@ internal fun ExploreCounterLine(
             }
         }
         if (!nearbyScope && unmappedCount > 0 && (!isGlobalScope || showingUnmapped)) {
-            FilterChip(
+            ExplorePill(
                 selected = showingUnmapped,
                 onClick = onToggleUnmapped,
-                label = {
-                    Text(
-                        if (showingUnmapped) {
-                            strings.text(UiTextWorld.EXPLORE_UNMAPPED_HIDE)
-                        } else {
-                            strings.text(UiTextWorld.EXPLORE_UNMAPPED_TOGGLE, strings.integer(unmappedCount.toLong()))
-                        }
-                    )
-                },
-                modifier = Modifier.heightIn(min = 48.dp).testTag("explore-unmapped-toggle"),
+                label = if (showingUnmapped) strings.text(UiTextWorld.EXPLORE_UNMAPPED_HIDE)
+                    else strings.text(UiTextWorld.EXPLORE_UNMAPPED_TOGGLE, strings.integer(unmappedCount.toLong())),
+                modifier = Modifier.testTag("explore-unmapped-toggle"),
             )
         }
+        // With the map hidden its own (i) is gone, but the listed places still need their credit.
+        if (showInfo) ExploreInfoButton()
     }
 }

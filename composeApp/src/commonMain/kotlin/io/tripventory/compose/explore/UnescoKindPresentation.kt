@@ -1,15 +1,11 @@
 package io.tripventory.compose.explore
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.ui.graphics.Path
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material.icons.Icons
@@ -93,7 +89,6 @@ internal fun UnescoKindLabel(kind: UnescoKind, modifier: Modifier = Modifier) {
 }
 
 /** Shared by the collection browser and Living Atlas filter toolbar; counts are provided by the caller's current scope. */
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun UnescoKindFilterBar(
     counts: Map<UnescoKind, Int>,
@@ -106,15 +101,14 @@ internal fun UnescoKindFilterBar(
 ) {
     val strings = LocalUiStrings.current
     val all = UnescoKind.entries.toSet()
-    FlowRow(modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(if (compact) 6.dp else 8.dp),
-        verticalArrangement = Arrangement.spacedBy(if (compact) 0.dp else 2.dp)) {
+    ExplorePillRow(modifier) {
         val allSelected = selected == all || (emptyMeansAll && selected.isEmpty())
         Row(verticalAlignment = Alignment.CenterVertically) {
-            FilterChip(
+            ExplorePill(
                 selected = allSelected,
                 onClick = { onSelection(if (emptyMeansAll) emptySet() else all) },
-                label = { Text("${strings.text(if (compact) UiTextWorld.EXPLORE_CAT_ALL else UiTextWorld.UNESCO_ALL)} · $allTotal") },
-                modifier = Modifier.heightIn(min = 48.dp).testTag("unesco-kind-all")
+                label = "${strings.text(if (compact) UiTextWorld.EXPLORE_CAT_ALL else UiTextWorld.UNESCO_ALL)} · $allTotal",
+                modifier = Modifier.testTag("unesco-kind-all")
             )
             if (compact && !emptyMeansAll && selected.isNotEmpty()) {
                 IconButton(onClick = { onSelection(emptySet()) },
@@ -129,12 +123,12 @@ internal fun UnescoKindFilterBar(
             Text(strings.text(UiTextWorld.UNESCO_CLEAR))
         }
         UnescoKind.entries.forEach { kind ->
-            FilterChip(
+            ExplorePill(
                 selected = selected == setOf(kind),
                 onClick = { onSelection(setOf(kind)) },
-                label = { Text("${strings.text(kind.labelKey())} · ${counts[kind] ?: 0}") },
-                leadingIcon = { UnescoKindIcon(kind, Modifier.size(16.dp)) },
-                modifier = Modifier.heightIn(min = 48.dp).testTag("unesco-kind-${kind.name.lowercase()}")
+                label = "${strings.text(kind.labelKey())} · ${counts[kind] ?: 0}",
+                leading = { UnescoKindIcon(kind, Modifier.size(15.dp)) },
+                modifier = Modifier.testTag("unesco-kind-${kind.name.lowercase()}")
             )
         }
     }

@@ -624,18 +624,12 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
             val card = phonePreview.boundingBox() ?: return@waitForCondition false
             val control = zoom.boundingBox() ?: return@waitForCondition false
             val map = page.locator("#explore-sight-map").boundingBox() ?: return@waitForCondition false
-            card.y >= map.y + map.height - 1.0 && card.y >= control.y + control.height - 1.0 &&
+            // The card floats inside the unchanged map, below its controls.
+            card.y >= control.y + control.height - 1.0 && card.y + card.height <= map.y + map.height + 1.0 &&
                 card.width >= map.width - 16.0
         }
-        val firstResult = page.locator("#explore-place-list [id^='explore-result-']").first()
+        val selectedMap = checkNotNull(page.locator("#explore-sight-map").boundingBox())
         val navigation = page.locator("#navigation-explore")
-        page.waitForCondition {
-            val row = firstResult.boundingBox() ?: return@waitForCondition false
-            val nav = navigation.boundingBox() ?: return@waitForCondition false
-            val frame = page.locator("#main-scroll-list").boundingBox() ?: return@waitForCondition false
-            row.height > 0.0 && row.y >= frame.y - 1.0 &&
-                row.y + row.height <= minOf(frame.y + frame.height, nav.y) + 1.0
-        }
         val placeId = checkNotNull(phonePreview.getAttribute("id")).removePrefix("explore-marker-preview-")
         val disclosure = phonePreview.locator("[id='explore-preview-impact-$placeId']")
         disclosure.waitFor()
@@ -693,6 +687,9 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
         assertEquals(0, impactWrites, "Hypothetical impact must never record a visit")
         page.locator("[id^='explore-preview-close-']").clickCompose()
         phonePreview.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+        val plainMap = checkNotNull(page.locator("#explore-sight-map").boundingBox())
+        assertEquals(selectedMap.height, plainMap.height, 1.0, "Selecting a place must not resize the phone map")
+        assertEquals(selectedMap.y, plainMap.y, 1.0, "Selecting a place must not move the phone map")
         openGaudiComponents()
         val serialPreview = page.locator("[id^='explore-marker-preview-']").filter(
             Locator.FilterOptions().setHasText("Sagrada"),
@@ -1013,8 +1010,8 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
             page.waitForCondition {
                 val mapBox = map.boundingBox() ?: return@waitForCondition false
                 val cardBox = preview.boundingBox() ?: return@waitForCondition false
-                // On phones the serial preview may not cover any part of the actual map.
-                mapBox.height >= 160.0 && cardBox.y >= mapBox.y + mapBox.height - 1.0
+                // The phone card floats inside the map and leaves a usable band above it.
+                cardBox.y - mapBox.y >= 100.0 && cardBox.y + cardBox.height <= mapBox.y + mapBox.height + 1.0
             }
         }
 
@@ -1038,7 +1035,8 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
                     return null;
                 }""".trimIndent(),
                 listOf(card.x, card.y, card.x + card.width, card.y + card.height,
-                    frame.x, frame.y, frame.x + frame.width, frame.y + frame.height),
+                    // Phone map controls occupy the top row and would take the pointer first.
+                    frame.x, frame.y + if (phone) 54.0 else 0.0, frame.x + frame.width, frame.y + frame.height),
             ) as? List<*> ?: return null
             return ExposedPin(hit[0] as String, (hit[1] as Number).toDouble(), (hit[2] as Number).toDouble(), hit[3] as? String)
         }

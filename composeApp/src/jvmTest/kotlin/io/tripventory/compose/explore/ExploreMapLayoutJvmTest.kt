@@ -10,6 +10,9 @@ import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.ImageComposeScene
 import androidx.compose.ui.InternalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.pointer.PointerButton
+import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.clearSkikoComposeImplementation
 import androidx.compose.ui.platform.registerSkikoComposeImplementation
@@ -232,7 +235,9 @@ class ExploreMapLayoutJvmTest {
         try {
             suspend fun renderScenario(
                 name: String, fontScale: Float, filteredMixed: Boolean, width: Int = 390, wanted: Boolean = false,
-            ) {
+                scale: Float = 1f, been: Boolean = false, arrange: (ExploreViewModel) -> Unit = {},
+                taps: List<Offset> = emptyList(),
+            ): ExploreViewModel {
                 val vm = ExploreViewModel("pl-layout-$name")
                 vm.camera.updateViewport(IntSize(width - 24, if (filteredMixed) 152 else 192), 1f)
                 vm.onViewportMeasured((width - 24).toFloat())
@@ -245,7 +250,8 @@ class ExploreMapLayoutJvmTest {
                             ExploreState(wantEpisodesByPlace = mapOf(id to listOf(
                                 WantEpisode("wanted", id, LocalDate(2026, 5, 1)),
                             )))
-                        } else ExploreState.EMPTY,
+                        } else if (been) ExploreState(footprintBeenIds = setOf(snapshot.places.last().geoEntityId))
+                        else ExploreState.EMPTY,
                         serverRevision = "rev-1",
                         catalogueEdition = snapshot.version,
                         freshness = ExploreFreshness.FRESH,
@@ -255,18 +261,22 @@ class ExploreMapLayoutJvmTest {
                     vm.applyUnescoBrowse(UnescoKind.MIXED)
                 }
 
+                arrange(vm)
+
                 val height = 844
+                val pixelWidth = (width * scale).toInt()
+                val pixelHeight = (height * scale).toInt()
                 val scene = ImageComposeScene(
-                    width = width,
-                    height = height,
-                    density = Density(1f, fontScale = fontScale),
+                    width = pixelWidth,
+                    height = pixelHeight,
+                    density = Density(scale, fontScale = fontScale),
                     coroutineContext = Dispatchers.Unconfined,
                 ) {
                     TripventoryTheme {
                         CompositionLocalProvider(
                             LocalUiStrings provides polish,
                             LocalPlaceArtStore provides PlaceArtStore.default,
-                            LocalDensity provides Density(1f, fontScale = fontScale),
+                            LocalDensity provides Density(scale, fontScale = fontScale),
                         ) {
                             Surface(
                                 color = MaterialTheme.colorScheme.background,
@@ -292,14 +302,24 @@ class ExploreMapLayoutJvmTest {
                 }
                 try {
                     scene.render(0L).close()
-                    val rendered = scene.render(32_000_000L)
+                    var time = 32_000_000L
+                    for (tap in taps) {
+                        scene.render(time).close()
+                        val position = tap * scale
+                        scene.sendPointerEvent(PointerEventType.Move, position)
+                        scene.sendPointerEvent(PointerEventType.Press, position, button = PointerButton.Primary)
+                        scene.sendPointerEvent(PointerEventType.Release, position, button = PointerButton.Primary)
+                        repeat(40) { time += 32_000_000L; scene.render(time).close() }
+                    }
+                    if (scale > 1f) repeat(40) { time += 32_000_000L; scene.render(time).close() }
+                    val rendered = scene.render(time)
                     try {
                         Bitmap().use { bmp ->
-                            assertTrue(bmp.allocPixels(ImageInfo.makeN32Premul(width, height)))
+                            assertTrue(bmp.allocPixels(ImageInfo.makeN32Premul(pixelWidth, pixelHeight)))
                             assertTrue(rendered.readPixels(bmp))
                             var nonBackground = 0
-                            for (y in 0 until height step 2) {
-                                for (x in 0 until width step 2) {
+                            for (y in 0 until pixelHeight step 2) {
+                                for (x in 0 until pixelWidth step 2) {
                                     if ((bmp.getColor(x, y) and 0xFFFFFF) != 0x101522) {
                                         nonBackground++
                                     }
@@ -321,14 +341,104 @@ class ExploreMapLayoutJvmTest {
                 } finally {
                     scene.close()
                 }
+                return vm
             }
 
             renderScenario("explore-polish-map-phone-100", fontScale = 1f, filteredMixed = false)
             renderScenario("explore-polish-map-phone-200", fontScale = 2f, filteredMixed = false)
             renderScenario("explore-polish-map-filtered-phone-100", fontScale = 1f, filteredMixed = true)
             renderScenario("explore-polish-map-want-narrow-200", fontScale = 2f, filteredMixed = false, width = 360, wanted = true)
+
+            // Tapping a place overlays the map; the viewport the camera measures must stay the same.
+            val plain = renderScenario("explore-premium-plain", 1f, filteredMixed = false, scale = 2f, been = true)
+            val select: (ExploreViewModel) -> Unit = { it.selectPlaceAndCenter(snapshot.places.last().geoEntityId) }
+            for (fontScale in listOf(1f, 2f)) {
+                val selected = renderScenario("explore-premium-selected-$fontScale", fontScale, filteredMixed = false,
+                    scale = 2f, been = true, arrange = select)
+                kotlin.test.assertEquals(plain.camera.viewportSize, selected.camera.viewportSize)
+            }
+            if (previewDir != null) {
+                val filters = Offset(System.getenv("EXPLORE_FILTER_X")?.toFloatOrNull() ?: 354f, 36f)
+                renderScenario("explore-premium-filters", 1f, false, scale = 2f, taps = listOf(filters))
+                renderScenario("explore-premium-info", 1f, false, scale = 2f, taps = listOf(Offset(348f, 98f)))
+                val lens = Offset(System.getenv("EXPLORE_LENS_X")?.toFloatOrNull() ?: 246f, System.getenv("EXPLORE_LENS_Y")?.toFloatOrNull() ?: 36f)
+                renderScenario("explore-premium-around", 1f, false, scale = 2f, been = true, taps = listOf(lens),
+                    arrange = { it.camera.moveTo(io.tripventory.shared.explore.GeoPoint(45.9, 7.6), 8.0) })
+            }
         } finally {
             client.close()
         }
+    }
+
+    @Test
+    fun `sunrise and sunset card renders at normal and large text`() {
+        val polish = UiStrings(UiLanguages.fromTag("pl"))
+        for (fontScale in listOf(1f, 2f)) {
+            val scene = ImageComposeScene(width = 780, height = 320, density = Density(2f, fontScale),
+                coroutineContext = Dispatchers.Unconfined) {
+                TripventoryTheme {
+                    CompositionLocalProvider(LocalUiStrings provides polish, LocalDensity provides Density(2f, fontScale)) {
+                        Surface(Modifier.fillMaxSize()) {
+                            androidx.compose.foundation.layout.Column(Modifier.padding(12.dp)) {
+                                SolarStrip(io.tripventory.shared.explore.GeoPoint(52.23, 21.01))
+                                SolarStrip(io.tripventory.shared.explore.GeoPoint(52.23, 21.01), height = 10_000.0, inFlight = true)
+                            }
+                        }
+                    }
+                }
+            }
+            try {
+                repeat(20) { scene.render(it * 32_000_000L).close(); Thread.sleep(20) }
+                val frame = scene.render(700_000_000L)
+                val bytes = checkNotNull(frame.encodeToData(EncodedImageFormat.PNG)).bytes
+                frame.close()
+                assertTrue(bytes.size > 5_000, "The solar card must draw its icons and times")
+                System.getenv("TRIPVENTORY_EXPLORE_PREVIEW_DIR")?.takeIf { it.isNotBlank() }?.let {
+                    File(it).apply { mkdirs() }.resolve("explore-solar-$fontScale.png").writeBytes(bytes)
+                }
+            } finally { scene.close() }
+        }
+    }
+
+    @Test
+    fun `visited countries read as calm indigo land`() {
+        val width = 390
+        val scene = ImageComposeScene(width = width * 2, height = 1000, density = Density(2f),
+            coroutineContext = Dispatchers.Unconfined) {
+            TripventoryTheme {
+                io.tripventory.compose.explore.map.AtlasBasemap(
+                    camera = androidx.compose.runtime.remember {
+                        io.tripventory.compose.explore.map.MapCameraState(
+                            io.tripventory.shared.explore.GeoPoint(48.0, 12.0), 3.5)
+                            .apply { updateViewport(IntSize(width * 2, 1000), 2f) }
+                    },
+                    visitedCountryKeys = setOf("PL", "IT", "CH", "AT", "POL", "ITA", "CHE", "AUT"),
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
+        }
+        try {
+            repeat(10) { scene.render(it * 32_000_000L).close(); Thread.sleep(20) }
+            val frame = scene.render(700_000_000L)
+            var indigo = 0
+            Bitmap().use { bmp ->
+                assertTrue(bmp.allocPixels(ImageInfo.makeN32Premul(width * 2, 1000)))
+                assertTrue(frame.readPixels(bmp))
+                for (y in 0 until 1000 step 4) for (x in 0 until width * 2 step 4) {
+                    val pixel = bmp.getColor(x, y)
+                    val red = pixel shr 16 and 0xFF
+                    val green = pixel shr 8 and 0xFF
+                    val blue = pixel and 0xFF
+                    assertTrue(green <= blue, "Visited or plain land must not turn green at $x,$y")
+                    if (blue > green + 40 && blue > 110 && red > 50) indigo++
+                }
+            }
+            val bytes = frame.encodeToData(EncodedImageFormat.PNG)?.bytes
+            frame.close()
+            System.getenv("TRIPVENTORY_EXPLORE_PREVIEW_DIR")?.takeIf { it.isNotBlank() }?.let {
+                if (bytes != null) File(it).apply { mkdirs() }.resolve("explore-visited-land.png").writeBytes(bytes)
+            }
+            assertTrue(indigo > 200, "Visited countries must stand out, found $indigo samples")
+        } finally { scene.close() }
     }
 }

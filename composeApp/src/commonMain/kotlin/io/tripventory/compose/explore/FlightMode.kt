@@ -5,7 +5,6 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
@@ -93,7 +92,6 @@ internal fun canReacquire(error: DeviceLocationError?): Boolean =
 
 private fun DeviceLocationSample.timeMs() = runCatching { Instant.parse(recordedAt).toEpochMilliseconds() }.getOrNull()
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun WindowPanel(
     session: WindowSession, request: OneShotLocationRequest, cache: OfflineReadCache, index: ExploreIndex?,
@@ -502,66 +500,7 @@ internal fun WindowPanel(
                 )
             }
 
-            if (point != null) SolarStrip(point, session.height)
-        }
-    }
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-internal fun SolarStrip(point: GeoPoint, height: Double? = null) {
-    val strings = LocalUiStrings.current
-    var minute by remember { mutableStateOf(Clock.System.now().toEpochMilliseconds() / 60000) }
-    LaunchedEffect(Unit) {
-        while (true) {
-            delay(60000)
-            minute = Clock.System.now().toEpochMilliseconds() / 60000
-        }
-    }
-    val events = remember(point, height, minute) { horizonEvents(point, minute * 60000, height) }
-    if (events.isEmpty()) {
-        Text(
-            strings.text("flight_journey.no_sun"),
-            style = MaterialTheme.typography.labelMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.testTag("explore-solar-events")
-        )
-    } else {
-        FlowRow(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalArrangement = Arrangement.spacedBy(6.dp),
-            modifier = Modifier.fillMaxWidth().testTag("explore-solar-events")
-        ) {
-            events.forEach { event ->
-                val hhmm = Instant.fromEpochMilliseconds(event.epochMs).toString().substring(11, 16)
-                val timeText = strings.text(UiTextFlightJourney.UTC_SUFFIX, hhmm)
-                val bearing = (event.bearing.roundToInt() % 360 + 360) % 360
-                val evLabel = strings.text(if (event.rising) "flight_journey.sunrise" else "flight_journey.sunset")
-                Surface(
-                    shape = RoundedCornerShape(999.dp),
-                    color = MaterialTheme.colorScheme.surfaceContainer,
-                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.55f))
-                ) {
-                    Row(
-                        modifier = Modifier.padding(horizontal = 10.dp, vertical = 5.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(5.dp)
-                    ) {
-                        Icon(
-                            TripventoryIcons.DayNight,
-                            contentDescription = null,
-                            modifier = Modifier.size(13.dp),
-                            tint = MaterialTheme.colorScheme.primary
-                        )
-                        Text(
-                            "$evLabel $timeText · $bearing°",
-                            style = MaterialTheme.typography.labelSmall.copy(fontFeatureSettings = "tnum"),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1
-                        )
-                    }
-                }
-            }
+            if (point != null) SolarStrip(point, session.height, inFlight = true)
         }
     }
 }

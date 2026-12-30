@@ -26,7 +26,6 @@ import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -55,6 +54,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.OfflineMode
@@ -64,6 +64,7 @@ import io.tripventory.compose.UiTextWorld
 import io.tripventory.compose.explore.lens.AroundMeLensChip
 import io.tripventory.compose.explore.lens.AroundMeResults
 import io.tripventory.compose.explore.lens.AroundMeSession
+import io.tripventory.compose.explore.map.MapCameraState
 import io.tripventory.compose.explore.lens.HuntLensBackLink
 import io.tripventory.compose.explore.lens.huntLensCounts
 import io.tripventory.compose.explore.lens.SurpriseMe
@@ -217,7 +218,7 @@ internal fun ExploreMapScreen(
     val oneShotLocation = rememberOneShotLocation()
     LaunchedEffect(accountNamespace, active, aroundMeSession?.id) {
         val session = aroundMeSession ?: return@LaunchedEffect
-        if (!active || session.origin != null) return@LaunchedEffect
+        if (!active || session.origin != null && !session.refreshing) return@LaunchedEffect
         val pending = CompletableDeferred<OneShotLocationResult>()
         val cancel = oneShotLocation { pending.complete(it) }
         val result = try {
@@ -228,15 +229,20 @@ internal fun ExploreMapScreen(
         if (aroundMeSession?.id != session.id) return@LaunchedEffect
         val sample = result?.sample
         val origin = sample?.let { GeoPoint(it.latitude, it.longitude) }
-        val currentRadiusIndex = aroundMeSession?.radiusIndex ?: session.radiusIndex
-        aroundMeSession = session.copy(
-            origin = origin ?: viewModel.camera.center,
-            locationResolved = origin != null,
-            radiusIndex = currentRadiusIndex,
+        val current = aroundMeSession ?: session
+        val currentRadiusIndex = current.radiusIndex
+        // A failed refresh keeps the last real fix instead of replacing it with the map centre.
+        val previousFix = current.origin?.takeIf { current.locationResolved }
+        val movedAway = viewModel.camera.isAwayFrom(current)
+        aroundMeSession = current.copy(
+            origin = origin ?: previousFix ?: viewModel.camera.center,
+            locationResolved = origin != null || previousFix != null,
+            refreshing = false,
         )
-        if (origin != null) {
+        // Do not pull the map back if the traveller has already moved on during a refresh.
+        if (origin != null && !movedAway) {
             viewModel.markLocationDerivedCenter()
-            viewModel.camera.moveTo(origin, aroundMeZoom(currentRadiusIndex))
+            viewModel.camera.moveTo(origin, aroundMeZoom(currentRadiusIndex, origin, viewModel.camera))
             viewModel.onMapSettled(viewModel.camera.visibleBounds, viewModel.camera.integerZoom)
         }
     }
@@ -248,6 +254,19 @@ internal fun ExploreMapScreen(
             if (uiState.dreamMapActive) viewModel.toggleDreamMapLens()
             aroundMeSessionCounter += 1
             aroundMeSession = AroundMeSession(id = aroundMeSessionCounter)
+        } else if (!uiState.mapHidden && viewModel.camera.isAwayFrom(current)) {
+            // Panning away or Surprise Me leaves the lens on. The button then means "back to me".
+            aroundMeSessionCounter += 1
+            viewModel.selectPlace(null)
+            val home = current.origin
+            if (current.locationResolved && home != null) {
+                aroundMeSession = current.copy(id = aroundMeSessionCounter, refreshing = true)
+                viewModel.markLocationDerivedCenter()
+                viewModel.camera.moveTo(home, aroundMeZoom(current.radiusIndex, home, viewModel.camera))
+                viewModel.onMapSettled(viewModel.camera.visibleBounds, viewModel.camera.integerZoom)
+            } else {
+                aroundMeSession = AroundMeSession(id = aroundMeSessionCounter, radiusIndex = current.radiusIndex)
+            }
         } else {
             aroundMeSession = null
         }
@@ -260,7 +279,7 @@ internal fun ExploreMapScreen(
         val origin = updated.origin
         if (origin != null && !uiState.mapHidden) {
             if (updated.locationResolved) viewModel.markLocationDerivedCenter()
-            viewModel.camera.moveTo(origin, aroundMeZoom(radiusIndex))
+            viewModel.camera.moveTo(origin, aroundMeZoom(radiusIndex, origin, viewModel.camera))
             viewModel.onMapSettled(viewModel.camera.visibleBounds, viewModel.camera.integerZoom)
         }
     }
@@ -453,35 +472,28 @@ internal fun ExploreMapScreen(
             onExpandedChange = { sortMenuExpanded = it },
             hasPublishedScores = hasPublishedScores,
         )
-        FilterChip(
+        ExplorePill(
             selected = uiState.mapHidden,
             onClick = {
                 focusManager.clearFocus(force = true)
                 viewModel.setMapHidden(!uiState.mapHidden)
             },
-            label = {
-                Text(
-                    strings.text(if (uiState.mapHidden) UiTextWorld.EXPLORE_SHOW_MAP else UiTextWorld.EXPLORE_FULL_LIST)
-                )
-            },
-            modifier = Modifier.heightIn(min = 48.dp).testTag("explore-toggle-map"),
+            label = strings.text(if (uiState.mapHidden) UiTextWorld.EXPLORE_SHOW_MAP else UiTextWorld.EXPLORE_FULL_LIST),
+            modifier = Modifier.testTag("explore-toggle-map"),
         )
-        FilterChip(
-            selected = uiState.query.filter.unescoKinds.isNotEmpty(),
+        val unescoCount = uiState.query.filter.unescoKinds.size
+        val unescoLabel = strings.text(UiTextWorld.EXPLORE_UNESCO_FILTER)
+        ExplorePill(
+            selected = unescoCount > 0,
             onClick = { viewModel.toggleUnescoBarVisible() },
-            label = {
-                val activeCount = uiState.query.filter.unescoKinds.size
-                val base = strings.text(UiTextWorld.EXPLORE_UNESCO_FILTER)
-                Text(if (activeCount > 0) "$base · $activeCount" else base)
-            },
-            modifier = Modifier.heightIn(min = 48.dp).testTag("explore-unesco-filter-toggle"),
+            label = if (unescoCount > 0) "$unescoLabel · $unescoCount" else unescoLabel,
+            modifier = Modifier.testTag("explore-unesco-filter-toggle"),
         )
         ExploreLayers(
             cityCount = uiState.cityLayerPoints.size.takeIf { uiState.cityLayerVersion == uiState.catalogue?.version && uiState.cityLayerVersion != null },
             cityLayerVisible = uiState.cityLayerVisible,
             onToggleCities = viewModel::setCityLayerVisible,
             densityVisible = uiState.densityVisible,
-            zoom = viewModel.camera.integerZoom,
             onToggleDensity = viewModel::setDensityVisible,
             airportCount = uiState.airportLayerPoints.size.takeIf { uiState.airportLayerVersion == airportRevision },
             airportLoading = uiState.airportLayerLoading,
@@ -490,11 +502,11 @@ internal fun ExploreMapScreen(
             onToggleAirports = viewModel::setAirportLayerVisible,
         )
         io.tripventory.compose.explore.lens.NextTripChip(onDialogVisibilityChanged = { nextTripDialogOpen = it })
-        FilterChip(
+        ExplorePill(
             selected = uiState.dreamMapActive,
             onClick = toggleDreamMap,
-            label = { Text(dreamMapLabel) },
-            modifier = Modifier.heightIn(min = 48.dp).testTag("explore-dream-map-toggle"),
+            label = dreamMapLabel,
+            modifier = Modifier.testTag("explore-dream-map-toggle"),
         )
         if (includeTimeMachine) {
             ExploreTimeMachineToggle(
@@ -554,7 +566,7 @@ internal fun ExploreMapScreen(
     androidx.compose.runtime.CompositionLocalProvider(LocalWindow provides flightWindow) {
     Column(
         modifier = Modifier.fillMaxWidth().testTag("explore-map-screen"),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         val window = flightWindow
         if (window != null && active) {
@@ -575,7 +587,7 @@ internal fun ExploreMapScreen(
                 // Single phone chrome row above the map: search, locate, shuffle and folded controls (TV-1022 D3).
                 Row(
                     modifier = Modifier.fillMaxWidth().testTag("explore-phone-toolbar"),
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     movableSearchField(Modifier.weight(1f), true, shortSearchHint)
@@ -680,71 +692,71 @@ internal fun ExploreMapScreen(
             BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
                 val compactFilters = maxWidth < 840.dp
                 if (filterBarVisible) {
-                    Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        if (compactFilters) {
-                            FlowRow(
-                                modifier = Modifier.fillMaxWidth().testTag("explore-phone-filter-sheet-controls"),
-                                horizontalArrangement = Arrangement.spacedBy(6.dp),
-                                verticalArrangement = Arrangement.spacedBy(4.dp),
-                            ) {
-                                foldedControls(true)
+                    Surface(
+                        shape = RoundedCornerShape(20.dp),
+                        color = MaterialTheme.colorScheme.surfaceContainerLow,
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)),
+                    ) {
+                        Column(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp)) {
+                            if (editorial.loading && !editorial.loaded) {
+                                Text(strings.text(UiTextWorld.SIGHT_SCORE_LOADING), modifier = Modifier.testTag("editorial-sights-loading"))
                             }
-                        }
-                        if (editorial.loading && !editorial.loaded) {
-                            Text(strings.text(UiTextWorld.SIGHT_SCORE_LOADING), modifier = Modifier.testTag("editorial-sights-loading"))
-                        }
-                        if (editorial.failed) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(strings.text(UiTextWorld.SIGHT_SCORE_LOAD_FAILED), modifier = Modifier.weight(1f))
-                                TextButton(
-                                    onClick = { scope.launch { viewModel.loadEditorialSights(api, forceRefresh = true) } },
-                                    modifier = Modifier.testTag("editorial-sights-retry"),
-                                ) { Text(strings.text(UiText.STATE_RETRY)) }
-                            }
-                        }
-                        ExploreFilterBar(
-                            catalogue = uiState.catalogue,
-                            filter = uiState.query.filter,
-                            onStatusChange = viewModel::setStatus,
-                            onToggleCategory = viewModel::toggleCategory,
-                            onToggleRarity = viewModel::toggleRarity,
-                            onToggleSet = viewModel::toggleSet,
-                            onToggleCountry = viewModel::toggleCountry,
-                            onToggleContinent = viewModel::toggleContinent,
-                            onClear = clearFilters,
-                            onCompactFacetDone = if (compactFilters) {
-                                {
-                                    filterToggleFocus.requestFocus()
-                                    filterBarVisible = false
+                            if (editorial.failed) {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Text(
+                                        strings.text(UiTextWorld.SIGHT_SCORE_LOAD_FAILED),
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.weight(1f),
+                                    )
+                                    TextButton(
+                                        onClick = { scope.launch { viewModel.loadEditorialSights(api, forceRefresh = true) } },
+                                        modifier = Modifier.testTag("editorial-sights-retry"),
+                                    ) { Text(strings.text(UiText.STATE_RETRY)) }
                                 }
-                            } else null,
-                        )
-                        ExploreExperienceFilterStrip(
-                            filter = uiState.query.filter,
-                            onBestInMonth = viewModel::setBestInMonth,
-                            onToggleDetour = viewModel::toggleTopDetourWorthiness,
-                            onToggleStepFree = viewModel::toggleStepFreeOnly,
-                            onToggleExcludeHighCrowdRisk = viewModel::toggleExcludeHighCrowdRisk,
-                        )
-                        if (uiState.stateKnown) {
-                            TextButton(
-                                onClick = { viewModel.applyScoreShortcut(ExploreScoreShortcut.HIDDEN_GEMS) },
-                                modifier = Modifier.testTag("explore-hidden-gems"),
-                            ) { Text(strings.text(UiTextWorld.SIGHT_SCORE_HIDDEN_GEMS)) }
-                        }
-                        if (hasPublishedScores || uiState.query.filter.minimumScoreHundredths != null || uiState.query.filter.topScoreCount != null) {
-                            CanonicalScoreTools(
-                                uiState = uiState, accountNamespace = accountNamespace,
-                                webEditorVisible = active && !searchEditorObscured && !sortMenuExpanded && !shareDialogOpen && !nextTripDialogOpen,
-                                onMinimum = viewModel::setMinimumScore,
-                                onTop = viewModel::setTopScoreCount,
-                                onShortcut = viewModel::applyScoreShortcut,
-                                onOpen = openEntity,
+                            }
+                            ExploreFilterBar(
+                                catalogue = uiState.catalogue,
+                                filter = uiState.query.filter,
+                                onStatusChange = viewModel::setStatus,
+                                onToggleCategory = viewModel::toggleCategory,
+                                onToggleRarity = viewModel::toggleRarity,
+                                onToggleSet = viewModel::toggleSet,
+                                onToggleCountry = viewModel::toggleCountry,
+                                onToggleContinent = viewModel::toggleContinent,
+                                onClear = clearFilters,
+                                onCompactFacetDone = if (compactFilters) {
+                                    {
+                                        filterToggleFocus.requestFocus()
+                                        filterBarVisible = false
+                                    }
+                                } else null,
                             )
+                            ExploreExperienceFilterStrip(
+                                filter = uiState.query.filter,
+                                onBestInMonth = viewModel::setBestInMonth,
+                                onToggleDetour = viewModel::toggleTopDetourWorthiness,
+                                onToggleStepFree = viewModel::toggleStepFreeOnly,
+                                onToggleExcludeHighCrowdRisk = viewModel::toggleExcludeHighCrowdRisk,
+                            )
+                            if (compactFilters) {
+                                ExploreSectionLabel(strings.text(UiTextWorld.EXPLORE_SECTION_VIEW))
+                                ExplorePillRow(Modifier.testTag("explore-phone-filter-sheet-controls")) { foldedControls(true) }
+                            }
+                            if (hasPublishedScores || uiState.query.filter.minimumScoreHundredths != null || uiState.query.filter.topScoreCount != null) {
+                                CanonicalScoreTools(
+                                    uiState = uiState, accountNamespace = accountNamespace,
+                                    webEditorVisible = active && !searchEditorObscured && !sortMenuExpanded && !shareDialogOpen && !nextTripDialogOpen,
+                                    onMinimum = viewModel::setMinimumScore,
+                                    onTop = viewModel::setTopScoreCount,
+                                    onShortcut = viewModel::applyScoreShortcut,
+                                    onOpen = openEntity,
+                                )
+                            }
+                            // On wide screens the toolbar stays open after applying a facet. Keep
+                            // selected names visible alongside the counts without repeating Clear.
+                            if (!compactFilters) ExploreCompactFilterSummary(uiState.query.filter)
                         }
-                        // On wide screens the toolbar stays open after applying a facet. Keep
-                        // selected names visible alongside the counts without repeating Clear.
-                        if (!compactFilters) ExploreCompactFilterSummary(uiState.query.filter)
                     }
                 } else {
                     ExploreCompactFilterSummary(uiState.query.filter, onClear = clearFilters)
@@ -800,6 +812,7 @@ internal fun ExploreMapScreen(
                                 showingUnmapped = false,
                                 onToggleUnmapped = {},
                                 showBulkSelect = !uiState.stateSnapshot.editionMismatch,
+                                showInfo = true,
                             )
                             val aroundSession = aroundMeSession
                             if (aroundSession != null) {
@@ -913,6 +926,7 @@ internal fun ExploreMapScreen(
                     aroundMeSession = aroundMeSession,
                     onAroundMeRadiusChange = { setAroundMeRadius(it) },
                     onOpenFlightMode = openFlightMode,
+                    onCloseFilters = { filterBarVisible = false },
                 )
             }
         }
@@ -937,6 +951,21 @@ internal fun ExploreMapScreen(
     }
 }
 
+private fun MapCameraState.isAwayFrom(session: AroundMeSession): Boolean {
+    val home = session.origin ?: return false
+    return session.shouldReturn(center, zoom, aroundMeZoom(session.radiusIndex, home, this))
+}
+
+/** Phone map height. Deliberately independent of the selected place, so a tap never moves the page. */
+internal fun phoneMapHeight(filtersOpen: Boolean, unescoBar: Boolean, solarCard: Boolean): Dp = when {
+    filtersOpen -> 200.dp
+    unescoBar -> 296.dp
+    // The sunrise card takes its own height from the map, so the sheet below stays in place.
+    solarCard -> 504.dp - SOLAR_CARD_HEIGHT - 8.dp
+    // Give the Explore map >= 55% of the first 390x844 phone viewport (TV-1022 D3).
+    else -> 504.dp
+}
+
 @Composable
 private fun PhoneExploreSheetLayout(
     viewModel: ExploreViewModel,
@@ -951,11 +980,16 @@ private fun PhoneExploreSheetLayout(
     aroundMeSession: AroundMeSession?,
     onAroundMeRadiusChange: (Int) -> Unit,
     onOpenFlightMode: () -> Unit,
+    onCloseFilters: () -> Unit,
 ) {
     val strings = LocalUiStrings.current
     val focusManager = LocalFocusManager.current
     val dragThresholdPx = with(LocalDensity.current) { 24.dp.toPx() }
     var dragAccumulatedPx by remember { mutableFloatStateOf(0f) }
+
+    // An open filter panel would leave no room for the chosen place, so choosing one finishes filtering.
+    val closeFilters by rememberUpdatedState(onCloseFilters)
+    LaunchedEffect(uiState.selectedPlaceId) { if (uiState.selectedPlaceId != null) closeFilters() }
 
     val showList = uiState.mapHidden || uiState.sheetStop != ExploreSheetStop.PEEK
     val isExpandedList = uiState.mapHidden || uiState.sheetStop == ExploreSheetStop.FULL
@@ -965,16 +999,12 @@ private fun PhoneExploreSheetLayout(
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         if (!uiState.mapHidden && uiState.sheetStop != ExploreSheetStop.FULL) {
-            val selected = uiState.selectedPlaceId?.let { uiState.catalogue?.index?.findById(it) }
-            val dockSerialPreview = selected != null && selected.componentCount > 1
-            val mapHeight = when {
-                // Keep a useful map viewport even when the serial card is docked directly below it.
-                dockSerialPreview -> 368.dp
-                uiState.selectedPlaceId != null -> 272.dp
-                uiState.unescoBarVisible || filterBarVisible -> 152.dp
-                // Give the Explore map >= 55% of the first 390x844 phone viewport (TV-1022 D3).
-                else -> 504.dp
-            }
+            // Selecting a place must never change this height: the card floats over the same map.
+            val mapHeight = phoneMapHeight(
+                filtersOpen = filterBarVisible,
+                unescoBar = uiState.unescoBarVisible,
+                solarCard = aroundMeSession?.locationResolved == true,
+            )
             ExploreInteractiveMapPane(
                 viewModel = viewModel,
                 uiState = uiState,
@@ -986,7 +1016,6 @@ private fun PhoneExploreSheetLayout(
                 modifier = Modifier
                     .fillMaxWidth()
                     .height(mapHeight),
-                dockPreview = selected != null,
             )
         }
 
@@ -1069,6 +1098,7 @@ private fun PhoneExploreSheetLayout(
                             modifier = Modifier.weight(1f),
                             showBulkSelect = showList && !uiState.stateSnapshot.editionMismatch,
                             compactBulkSelect = true,
+                            showInfo = uiState.mapHidden,
                         )
                         if (!uiState.mapHidden && uiState.sheetStop != ExploreSheetStop.PEEK) {
                             IconButton(
