@@ -264,12 +264,15 @@ class ExploreFiltersWebE2ETest : WebE2ESupport() {
             val current = box.y
             val inView = box.height > 0 && current >= maxOf(0.0, pane.y) && current + box.height <= nav.y
             val shelfAction = page.locator("#explore-last-members-show-map").boundingBox()
-            // A late insertion can remeasure by the final line-height. The traveller
-            // is still reading the preceding shelf, not snapped to the country anchor:
-            // its actual action fits above navigation and the country heading is at
-            // most one heading-height above the bottom edge.
+            // The user wheel above must retain the preceding One Away shelf, not snap
+            // to a country heading at the top. A late shelf can genuinely reflow several
+            // rows; the heading may fit near the bottom (e.g. 60 px above navigation).
+            // Require the real prior action fully framed and the heading below it in
+            // the lower quarter of the unobscured pane, or beyond the navigation edge.
             val precedingShelfRetained = shelfAction != null && shelfAction.y >= pane.y &&
-                shelfAction.y + shelfAction.height <= nav.y && current >= nav.y - box.height - 2
+                shelfAction.y + shelfAction.height <= nav.y &&
+                current >= shelfAction.y + shelfAction.height &&
+                current >= nav.y - (nav.y - pane.y) / 4.0
             if (if (interrupt) !precedingShelfRetained else !inView) {
                 previous = null
                 return@waitForCondition false
