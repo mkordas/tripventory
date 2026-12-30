@@ -7,6 +7,7 @@ import io.tripventory.flightshare.infrastructure.jdbc.JdbcFlightShareAudienceRep
 import io.tripventory.flightshare.infrastructure.jdbc.JdbcFlightShareSessionRepository
 import io.tripventory.flightshare.infrastructure.jdbc.ParticipantRow
 import io.tripventory.flightshare.infrastructure.jdbc.ShareSessionRow
+import io.tripventory.flightshare.infrastructure.jdbc.SessionLegRow
 import io.tripventory.shared.api.AlertPreferencesDto
 import io.tripventory.shared.api.ClaimPublicFlightShareRequestDto
 import io.tripventory.shared.api.GuestJoinRequestDto
@@ -68,22 +69,25 @@ class GuestFlightShareService(
         if (legs.isEmpty()) return unavailable("UNAVAILABLE")
 
         val senderName = audience.userDisplayName(session.hostUserId)
-        val scopedLegs = if (guestRow != null && guestRow.acceptedLegKeys.isNotEmpty()) {
-            val allowed = guestRow.acceptedLegKeys.toSet()
-            legs.filter { it.canonicalKey in allowed }
-        } else legs
+        val scopedLegs = if (guestRow != null) acceptedLegs(legs, guestRow) else legs
         if (scopedLegs.isEmpty()) return unavailable("UNAVAILABLE")
 
-        val status = statusService.statusForLegs(if (guestRow != null) scopedLegs else legs, session.hostUserId, senderName)
-        val acceptedLegIds = if (guestRow != null && guestRow.acceptedLegKeys.isNotEmpty()) {
-            scopedLegs.map { it.id.toString() }
-        } else emptyList()
+        // An open public admission exposes its offered itinerary. Once retired
+        // or closed, the guest credential alone authorizes ONLY its accepted legs.
+        val visibleLegs = if (admissionsClosed) scopedLegs else legs
+        val internalStatus = statusService.statusForLegs(scopedLegs, session.hostUserId, senderName)
+        // The authenticated status model can identify a host-owned activity.
+        // Public status must reference only the opaque, session-scoped leg IDs.
+        val status = internalStatus.copy(activeLegId = internalStatus.activeLegId?.let { active ->
+            scopedLegs.singleOrNull { it.hostFlightId?.toString() == active || it.id.toString() == active }?.id?.toString()
+        })
+        val acceptedLegIds = if (guestRow != null) scopedLegs.map { it.id.toString() } else emptyList()
 
         return PublicFlightShareDto(
             available = true,
             state = if (admissionsClosed) "ADMISSIONS_CLOSED" else "ACTIVE",
             senderDisplayName = senderName,
-            legs = legs.map { leg ->
+            legs = visibleLegs.map { leg ->
                 PublicFlightLegDto(
                     legId = leg.id.toString(),
                     flightNumber = leg.flightNumber,
@@ -128,12 +132,23 @@ class GuestFlightShareService(
             ShareParticipantRole.CO_TRAVELLER, ShareParticipantRole.GUEST_PARTICIPANT -> ShareParticipantRole.GUEST_PARTICIPANT
         }
         val legs = sessions.loadSessionLegs(session.id)
-        val chosenLegs = flightShareService.selectValidatedLegs(legs, request.acceptedLegIds)
+        val existingRow = resolveActiveGuestForSession(existingGuestToken, session.id)
+        val renewed = session.tokenHash != FlightShareCodes.sha256Hex("flight_share:$rawToken")
+        val admissionsClosed = renewed || session.status == "ADMISSIONS_CLOSED" ||
+            (session.admissionExpiresAt != null && !session.admissionExpiresAt.isAfter(now))
+        if (admissionsClosed && existingRow == null) {
+            if (renewed) throw ConflictException("This QR code has been renewed. Scan the current code to join.")
+            throw ConflictException("Admissions for this flight session are closed.")
+        }
+        // A retired URL or closed admission cannot widen the accepted scope via
+        // a role change or an empty/default leg selection.
+        val selectable = if (admissionsClosed && existingRow != null) acceptedLegs(legs, existingRow) else legs
+        if (selectable.isEmpty()) throw NotFoundException("Flight share link is unavailable.")
+        val chosenLegs = flightShareService.selectValidatedLegs(selectable, request.acceptedLegIds)
         val acceptedKeys = chosenLegs.map { it.canonicalKey }
         val nickname = request.nickname?.trim()?.takeIf { it.isNotBlank() }?.take(48)
 
-        // Existing active guest may switch role/nickname/legs in place even after rotation or close (zero duplicates).
-        val existingRow = resolveActiveGuestForSession(existingGuestToken, session.id)
+        // Existing active guest can update in place. Closed admissions allow only narrowing.
         if (existingRow != null) {
             sessions.updateGuestParticipantInPlace(
                 participantId = existingRow.id,
@@ -148,15 +163,6 @@ class GuestFlightShareService(
                 verified = false,
                 status = if (role == ShareParticipantRole.FOLLOWER) "FOLLOWING" else "JOINED",
             )
-        }
-
-        if (session.tokenHash != FlightShareCodes.sha256Hex("flight_share:$rawToken")) {
-            throw ConflictException("This QR code has been renewed. Scan the current code to join.")
-        }
-        val admissionsClosed = session.status == "ADMISSIONS_CLOSED" ||
-            (session.admissionExpiresAt != null && !session.admissionExpiresAt.isAfter(now))
-        if (admissionsClosed) {
-            throw ConflictException("Admissions for this flight session are closed.")
         }
 
         val rawGuestToken = FlightShareCodes.generateGuestToken()
@@ -224,7 +230,12 @@ class GuestFlightShareService(
         }
 
         val legs = sessions.loadSessionLegs(session.id)
-        val chosenLegs = flightShareService.selectValidatedLegs(legs, request.acceptedLegIds)
+        // The same scope restriction applies when a returning guest upgrades its
+        // account, or an already admitted user revisits a closed link.
+        val admitted = activeGuest ?: existingUserRow?.takeIf { it.status == "ACTIVE" }
+        val selectable = if (admissionsClosed && admitted != null) acceptedLegs(legs, admitted) else legs
+        if (selectable.isEmpty()) return RespondFlightInvitationResponseDto("EXPIRED_OR_REVOKED")
+        val chosenLegs = flightShareService.selectValidatedLegs(selectable, request.acceptedLegIds)
         val chosenKeys = chosenLegs.map { it.canonicalKey }
 
         return if (action == "FOLLOWER") {
@@ -267,19 +278,17 @@ class GuestFlightShareService(
     ): String? {
         val share = getPublicShare(rawToken, rawGuestToken)
         if (!share.available || share.legs.isEmpty()) return null
-        val selectedLegs = when {
-            requestedLegIds.isNotEmpty() -> {
-                val wanted = requestedLegIds.map { it.trim() }.filter { it.isNotEmpty() }.toSet()
-                val matched = share.legs.filter { it.legId in wanted }
-                if (matched.size != wanted.size || matched.isEmpty()) return null
-                matched
-            }
-            share.acceptedLegIds.isNotEmpty() -> {
-                val allowed = share.acceptedLegIds.toSet()
-                share.legs.filter { it.legId in allowed }.ifEmpty { return null }
-            }
-            else -> share.legs
-        }
+        val availableLegs = if (share.guestRole != null) {
+            val allowed = share.acceptedLegIds.toSet()
+            share.legs.filter { it.legId in allowed }
+        } else share.legs
+        if (availableLegs.isEmpty()) return null
+        val selectedLegs = if (requestedLegIds.isNotEmpty()) {
+            val wanted = requestedLegIds.map { it.trim() }.filter { it.isNotEmpty() }.toSet()
+            val matched = availableLegs.filter { it.legId in wanted }
+            if (matched.size != wanted.size || matched.isEmpty()) return null
+            matched
+        } else availableLegs
         val items = selectedLegs.map { leg ->
             FlightShareFacts(
                 flightId = leg.legId,
@@ -296,6 +305,11 @@ class GuestFlightShareService(
             ) to leg.dateOnly
         }
         return FlightCalendarFile.buildMulti(items, kotlin.time.Instant.fromEpochSeconds(clock.instant().epochSecond))
+    }
+
+    private fun acceptedLegs(legs: List<SessionLegRow>, participant: ParticipantRow): List<SessionLegRow> {
+        val allowed = participant.acceptedLegKeys.toSet()
+        return legs.filter { it.canonicalKey in allowed }
     }
 
     private data class ResolvedSession(val session: ShareSessionRow, val isPreviousToken: Boolean)

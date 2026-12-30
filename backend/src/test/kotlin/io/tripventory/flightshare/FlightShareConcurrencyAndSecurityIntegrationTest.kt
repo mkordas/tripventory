@@ -289,6 +289,74 @@ class FlightShareConcurrencyAndSecurityIntegrationTest {
     }
 
     @Test
+    fun `returning scoped guest cannot read export or widen unaccepted legs after rotation and closure`() {
+        val f1 = createFlight(host, "TK1272", "KRK", "IST", "2027-09-10T10:00", "2027-09-10T13:30")
+        val f2 = createFlight(host, "TK606", "IST", "EBB", "2027-09-10T16:00", "2027-09-10T22:30")
+        val created = shareService.createShareSession(
+            host, f1,
+            CreateFlightShareSessionRequestDto(FlightShareSessionMode.QR_SESSION, listOf(f1.toString(), f2.toString()), admissionMinutes = 10),
+        )
+        val sessionId = UUID.fromString(created.sessionId)
+        val oldToken = created.shareUrl!!.substringAfter("/f/")
+        val all = guestService.getPublicShare(oldToken).legs
+        val allowed = all.single { it.flightNumber == "TK1272" }.legId
+        val excluded = all.single { it.flightNumber == "TK606" }.legId
+        val guest = guestService.guestJoin(oldToken, GuestJoinRequestDto(ShareParticipantRole.FOLLOWER, acceptedLegIds = listOf(allowed)))
+        assertNull(guestService.buildPublicCalendarIcs(oldToken, guest.guestToken, listOf(excluded)))
+        val newToken = shareService.renewSessionAdmissions(host, sessionId).shareUrl!!.substringAfter("/f/")
+        assertFalse(guestService.getPublicShare(oldToken).available)
+        fun checkScoped(token: String) {
+            val resumed = guestService.getPublicShare(token, guest.guestToken)
+            assertTrue(resumed.available)
+            assertEquals(listOf(allowed), resumed.legs.map { it.legId })
+            assertEquals(listOf(allowed), resumed.acceptedLegIds)
+            assertEquals(allowed, resumed.status?.activeLegId)
+            val json = http.send(
+                HttpRequest.newBuilder(URI.create("http://localhost:$port/api/v1/public/flights/$token"))
+                    .header("Tripventory-Guest-Token", guest.guestToken).GET().build(), HttpResponse.BodyHandlers.ofString(),
+            )
+            assertEquals(200, json.statusCode())
+            assertTrue(json.body().contains("TK1272"))
+            assertFalse(json.body().contains("TK606"))
+            assertFalse(json.body().contains(excluded))
+            assertFalse(json.body().contains(f1.toString()))
+            assertFalse(json.body().contains(f2.toString()))
+            assertTrue(json.body().contains(allowed))
+            val denied = http.send(
+                HttpRequest.newBuilder(URI.create("http://localhost:$port/api/v1/public/flights/$token/calendar.ics?legIds=$excluded"))
+                    .header("Tripventory-Guest-Token", guest.guestToken).GET().build(), HttpResponse.BodyHandlers.ofString(),
+            )
+            assertEquals(404, denied.statusCode())
+            val ics = guestService.buildPublicCalendarIcs(token, guest.guestToken)!!
+            assertEquals(1, Regex("BEGIN:VEVENT").findAll(ics).count())
+            assertFalse(ics.contains("TK606"))
+            assertThrows(IllegalArgumentException::class.java) {
+                guestService.guestJoin(token, GuestJoinRequestDto(ShareParticipantRole.FOLLOWER, acceptedLegIds = listOf(excluded)), guest.guestToken)
+            }
+            assertThrows(IllegalArgumentException::class.java) {
+                guestService.claimPublicShare(parent, ClaimPublicFlightShareRequestDto(token, "FOLLOWER", listOf(excluded), guest.guestToken, "widen-scope"))
+            }
+            // Default selection after admission retirement preserves scope.
+            guestService.guestJoin(token, GuestJoinRequestDto(ShareParticipantRole.FOLLOWER), guest.guestToken)
+            assertEquals(listOf(allowed), guestService.getPublicShare(token, guest.guestToken).acceptedLegIds)
+        }
+        checkScoped(oldToken)
+        assertEquals(2, guestService.getPublicShare(newToken).legs.size)
+        shareService.closeSessionAdmissions(host, sessionId)
+        assertFalse(guestService.getPublicShare(newToken).available)
+        checkScoped(newToken)
+        // An account upgrade with no explicit legs inherits the admitted guest scope.
+        val claimed = guestService.claimPublicShare(parent, ClaimPublicFlightShareRequestDto(oldToken, "FOLLOWER", emptyList(), guest.guestToken, "claim-scope"))
+        assertEquals("ACCEPTED_FOLLOWING", claimed.status)
+        assertEquals(listOf("TK1272"), shareService.getInbox(parent).followingFlights.single().legs.map { it.flightNumber })
+        assertThrows(IllegalArgumentException::class.java) {
+            guestService.claimPublicShare(parent, ClaimPublicFlightShareRequestDto(oldToken, "FOLLOWER", listOf(excluded), null, "widen-user"))
+        }
+        shareService.revokeSession(host, sessionId)
+        assertFalse(guestService.getPublicShare(oldToken, guest.guestToken).available)
+    }
+
+    @Test
     fun `renew and startNearby enforce QR_SESSION mode and expire stale pending approval requests`() {
         val f = createFlight(host, "LO3901", "KRK", "ALC", "2027-09-15T08:00", "2027-09-15T11:30")
         val direct = shareService.sendDirectInvitations(
