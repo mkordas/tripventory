@@ -145,7 +145,7 @@ interface TravelDataApi {
     suspend fun rarestFinds(): RarestFindsDto? = null
     suspend fun travelFingerprint(): TravelFingerprintDto? = null
     suspend fun searchPlaces(query: String, type: String? = null): List<PlaceDto>
-    /** ETag-versioned offline snapshot of World Sets, Capitals, and core cities (`GET /api/v1/places/snapshot`, TV-261). */
+    /** Offline World Sets, capitals and core cities with ETag (TV-261). */
     suspend fun placeSnapshot(knownVersion: String? = null): PlaceSnapshotFetch = PlaceSnapshotFetch.NotModified
     suspend fun flightImportRows(
         source: io.tripventory.compose.imports.ImportSourceKind,
@@ -444,6 +444,7 @@ class KtorTravelDataApi(
     }
 
     override suspend fun placeSnapshot(knownVersion: String?): PlaceSnapshotFetch = call { token ->
+        requireOnlineAfterToken()
         try {
             val response = http.get("$baseUrl/api/v1/places/snapshot") {
                 token?.let { header(HttpHeaders.Authorization, "Bearer $it") }

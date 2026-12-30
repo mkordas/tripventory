@@ -1,0 +1,95 @@
+{
+  "schemaVersion": "1",
+  "airportId": "9f7f23b9-74a5-3748-a6f8-72a8f16b4065",
+  "iata": "DPS",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "Denpasar I Gusti Ngurah Rai International Airport passenger areas",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-dps-main",
+      "airportId": "9f7f23b9-74a5-3748-a6f8-72a8f16b4065",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport passenger terminals",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-dps-operating_hours",
+      "placeId": "p-dps-main",
+      "category": "OPERATING_HOURS",
+      "operator": "DGCA Indonesia (Kemenhub)",
+      "instructionKey": "dps.open_24h",
+      "hours": "24/7"
+    }
+  ],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-dps-1",
+      "url": "https://hubud.kemenhub.go.id/posko-nataru-2026",
+      "publisher": "DGCA Indonesia (Kemenhub)",
+      "locator": "Live DGCA table: 00:00 - 24:00 (24 Jam) / 24 Jam Penuh",
+      "sourceLanguage": "id",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-01-28"
+    },
+    {
+      "id": "ev-dps-bridge",
+      "url": "https://ngurahrai.injourneyairports.id/news/detail/bf8f8ab8-05f3-4ec3-a9d5-b61aca130432",
+      "publisher": "InJourney Airports (Ngurah Rai)",
+      "locator": "Inter-Terminal Transfer Connecting Bridge",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    },
+    {
+      "id": "ev-dps-faq",
+      "url": "https://ngurahrai.injourneyairports.id/information/faq",
+      "publisher": "InJourney Airports (Ngurah Rai)",
+      "locator": "Official passenger FAQ",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-dps-operating_hours",
+      "fields": [
+        "category",
+        "hours"
+      ],
+      "evidenceIds": [
+        "ev-dps-1"
+      ]
+    }
+  ],
+  "copyEn": {
+    "dps.open_24h": "DPS operates 24 hours a day."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "arrival",
+        "departure",
+        "overnight"
+      ],
+      "topics": [
+        "OPERATING_HOURS"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}

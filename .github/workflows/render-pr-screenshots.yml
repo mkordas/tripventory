@@ -52,7 +52,7 @@ jobs:
       issues: read
       actions: read
     runs-on: ${{ vars.TRIPVENTORY_SCREENSHOT_HOSTED_RUNNER || 'ubuntu-24.04' }}
-    timeout-minutes: ${{ inputs.mode == 'merge' && 9 || 45 }}
+    timeout-minutes: 45
     # The optional acceleration cannot make successfully delivered HEAD evidence red.
     continue-on-error: ${{ inputs.mode == 'merge' || inputs.allow_late }}
     outputs:
@@ -109,7 +109,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: timeout 90s bash engine/scripts/reuse-screenshot-bundle.sh
-      - name: Check once for a late-arriving exact CI bundle
+      - name: Reuse a late exact CI bundle with bounded active-producer wait
         id: late
         if: steps.preflight.outputs.active == 'true' && inputs.capture && inputs.allow_late && inputs.mode == 'head'
         env:
@@ -122,6 +122,7 @@ jobs:
           path: target
           persist-credentials: false
       - name: Verify source revision and scenario methods
+        id: scenarios
         if: steps.preflight.outputs.active == 'true' && steps.late.outputs.obsolete != 'true' && inputs.capture
         run: |
           [[ "$(git -C target rev-parse HEAD)" == "$REVISION" ]]
@@ -129,6 +130,8 @@ jobs:
             [[ "$(cd target && python3 ../engine/scripts/pr-screenshots.py tested-base --head "$HEAD_SHA" --revision "$REVISION")" == "$BASE_SHA" ]]
           fi
           python3 engine/scripts/pr-screenshots.py filters --plan "$TRIPVENTORY_SCREENSHOT_DIR/plan.json" --root target/e2eTest/src/test/kotlin/io/tripventory/e2e > "$RUNNER_TEMP/filters"
+          capture_minutes="$(python3 engine/scripts/pr-screenshots.py capture-budget --filters "$RUNNER_TEMP/filters")"
+          echo "capture_minutes=$capture_minutes" >> "$GITHUB_OUTPUT"
       - uses: actions/setup-java@v5
         if: steps.preflight.outputs.active == 'true' && steps.late.outputs.obsolete != 'true' && inputs.capture
         with:
@@ -210,9 +213,12 @@ jobs:
           python3 ../engine/scripts/pr-screenshots.py run-current --repo "$GITHUB_REPOSITORY" --pr "$PR" --head "$HEAD_SHA" --dir "$TRIPVENTORY_SCREENSHOT_DIR" --digest "$PLAN_DIGEST" --run "$GITHUB_RUN_ID" -- ./gradlew --no-daemon --stacktrace -Ptripventory.e2eOnly=true :e2eTest:testClasses || rc=$?
           if [[ "$rc" == 75 ]]; then echo "obsolete=true" >> "$GITHUB_OUTPUT"; exit 0; fi
           [[ "$rc" == 0 ]] || exit "$rc"
+          printf 'fixture_seconds=%s\n' "$((SECONDS-start))" >> "$GITHUB_OUTPUT"
+          product_start=$SECONDS
           python3 ../engine/scripts/pr-screenshots.py run-current --repo "$GITHUB_REPOSITORY" --pr "$PR" --head "$HEAD_SHA" --dir "$TRIPVENTORY_SCREENSHOT_DIR" --digest "$PLAN_DIGEST" --run "$GITHUB_RUN_ID" -- ./gradlew --no-daemon --stacktrace -Pkotlin.daemon.jvmargs=-Xmx4g :backend:bootJar :composeApp:wasmJsBrowserDistribution || rc=$?
           if [[ "$rc" == 75 ]]; then echo "obsolete=true" >> "$GITHUB_OUTPUT"; exit 0; fi
           [[ "$rc" == 0 ]] || exit "$rc"
+          printf 'product_seconds=%s\n' "$((SECONDS-product_start))" >> "$GITHUB_OUTPUT"
           bash ../engine/scripts/head-screenshot-bundle.sh save
           echo "built=true" >> "$GITHUB_OUTPUT"
       - name: Retain exact HEAD production bundle independent of selector
@@ -228,11 +234,9 @@ jobs:
       - name: Capture only requested scenarios
         id: capture
         if: steps.preflight.outputs.active == 'true' && steps.late.outputs.obsolete != 'true' && inputs.capture && steps.build.outputs.obsolete != 'true'
-        # Large plans can take over four minutes on a prebuilt bundle.
-        # The CI bundle contains the app, not JVM test classes. Cold shared and E2E
-        # compilation consumed the old three minutes before Chromium ran (PR 1144).
-        # Keep the nine-minute merge job cap and the same HEAD fallback.
-        timeout-minutes: ${{ (inputs.mode == 'merge' || steps.late.outputs.selected == 'true') && (fromJSON(steps.preflight.outputs.count || '0') >= 10 && 6 || 5) || 30 }}
+        # Budget the actual deduplicated methods, not views. Cold JVM test
+        # compilation and final artifact verification retain separate job headroom.
+        timeout-minutes: ${{ (inputs.mode == 'merge' || steps.late.outputs.selected == 'true') && fromJSON(steps.scenarios.outputs.capture_minutes || '6') || 30 }}
         env:
           GH_TOKEN: ${{ github.token }}
         working-directory: target
@@ -282,8 +286,10 @@ jobs:
           CACHE_HIT: ${{ steps.head-cache.outputs.hit }}
           BUILD: ${{ steps.build.outcome }}
           BUILD_SECONDS: ${{ steps.build.outputs.seconds }}
+          FIXTURE_SECONDS: ${{ steps.build.outputs.fixture_seconds }}
+          PRODUCT_SECONDS: ${{ steps.build.outputs.product_seconds }}
           CAPTURE: ${{ steps.capture.outcome }}
           CAPTURE_SECONDS: ${{ steps.capture.outputs.seconds }}
           RENDERED: ${{ steps.complete.outputs.rendered }}
         run: |
-          printf '## Screenshot rendering (%s)\n\n- Requested images: %s\n- HEAD cache hit: %s\n- Build: %s (%s s)\n- Capture: %s (%s s)\n- Validated artifact: %s\n' "$SOURCE_MODE" "${COUNT:-n/a}" "${CACHE_HIT:-n/a}" "$BUILD" "${BUILD_SECONDS:-n/a}" "$CAPTURE" "${CAPTURE_SECONDS:-n/a}" "${RENDERED:-false}" >> "$GITHUB_STEP_SUMMARY"
+          printf '## Screenshot rendering (%s)\n\n- Requested images: %s\n- HEAD cache hit: %s\n- Build: %s (%s s)\n- Cold fixture compilation: %s s\n- Cold product build: %s s\n- Capture: %s (%s s)\n- Validated artifact: %s\n' "$SOURCE_MODE" "${COUNT:-n/a}" "${CACHE_HIT:-n/a}" "$BUILD" "${BUILD_SECONDS:-n/a}" "${FIXTURE_SECONDS:-n/a}" "${PRODUCT_SECONDS:-n/a}" "$CAPTURE" "${CAPTURE_SECONDS:-n/a}" "${RENDERED:-false}" >> "$GITHUB_STEP_SUMMARY"

@@ -1,0 +1,75 @@
+{
+  "schemaVersion": "1",
+  "airportId": "e781bfb4-3b42-3708-8368-dda6b42cab43",
+  "iata": "DCA",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "Ronald Reagan Washington National Airport passenger areas",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-dca-main",
+      "airportId": "e781bfb4-3b42-3708-8368-dda6b42cab43",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport passenger terminals",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-dca-wifi",
+      "placeId": "p-dca-main",
+      "category": "WIFI",
+      "operator": "MWAA (Reagan National Airport)",
+      "instructionKey": "dca.free_wifi"
+    }
+  ],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-dca-1",
+      "url": "https://www.flyreagan.com/travel-information/services-amenities/free-wifi-internet-service",
+      "publisher": "MWAA (Reagan National Airport)",
+      "locator": "Free Wi-Fi service",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-dca-wifi",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-dca-1"
+      ]
+    }
+  ],
+  "copyEn": {
+    "dca.free_wifi": "Free Wi-Fi is available in passenger areas at DCA."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "arrival",
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "WIFI"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}

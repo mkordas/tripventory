@@ -7,6 +7,14 @@
     [
       "road-trip-gps-antimeridian-zoom-phone",
       "mobile"
+    ],
+    [
+      "road-trip-pinch-phone",
+      "mobile"
+    ],
+    [
+      "road-trip-detail-capture-phone",
+      "mobile"
     ]
   ],
   "paths": [

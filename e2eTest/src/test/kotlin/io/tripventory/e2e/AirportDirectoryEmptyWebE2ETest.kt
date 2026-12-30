@@ -243,30 +243,96 @@ class AirportDirectoryEmptyWebE2ETest : WebE2ESupport() {
         }
     }
 
-    private fun frameAirportSearch() {
-        val search = page.locator("#airport-search")
-        val list = page.locator("#main-scroll-list")
-        list.waitFor()
-        // The tall Records & Marginalia section can retire lazy airport-search
-        // semantics after it settles. Materialize the actual control using only
-        // real wheel input; the ordinary geometry helper then frames it.
-        for (direction in listOf(1.0, -1.0)) {
-            for (step in 1..30) {
-                if (search.count() == 1) break
-                val bounds = checkNotNull(list.boundingBox())
-                page.mouse().move(bounds.x + 8.0, bounds.y + bounds.height / 2.0)
-                page.mouse().wheel(0.0, direction * bounds.height * 0.65)
-                try {
-                    page.waitForCondition({ search.count() == 1 },
-                        Page.WaitForConditionOptions().setTimeout(500.0))
-                } catch (_: com.microsoft.playwright.TimeoutError) {
-                    // The next bounded physical scroll may reach the lazy row.
+    private fun frameAirportSearch(requireRecordsSettled: Boolean = false) {
+        data class Bounds(val x: Double, val y: Double, val width: Double, val height: Double)
+        data class Frame(val pane: Bounds?, val target: Bounds?, val onFlights: Boolean, val recordsSettled: Boolean)
+        fun sample(): Frame? {
+            // A lazy row can disappear between count() and boundingBox(). Read
+            // the actual painted search and usable list in one shadow-tree sample.
+            val value = page.evaluate("""
+                () => {
+                    const app = document.getElementById('tripventory-app');
+                    const hosts = Array.from(app?.querySelectorAll('compose-component') ?? []);
+                    const roots = [...new Set([app, ...hosts.map(h =>
+                        h.shadowRoot ?? h.firstElementChild?.shadowRoot)].filter(Boolean))];
+                    const find = id => roots.flatMap(root => Array.from(root.querySelectorAll('#' + id)));
+                    const box = id => {
+                        const nodes = find(id);
+                        if (nodes.length !== 1 || !nodes[0].isConnected || !nodes[0].getClientRects().length) return null;
+                        for (let p = nodes[0]; p; p = p.parentElement ?? p.getRootNode().host ?? null) {
+                            const style = getComputedStyle(p);
+                            if (p.matches('[inert],[hidden],[aria-hidden="true"]') ||
+                                style.display === 'none' || style.visibility !== 'visible') return null;
+                        }
+                        const r = nodes[0].getBoundingClientRect();
+                        return r.width > 0 && r.height > 0 && [r.x,r.y,r.width,r.height].every(Number.isFinite)
+                            ? [r.x,r.y,r.width,r.height] : null;
+                    };
+                    const list = box('main-scroll-list');
+                    const nav = box('main-bottom-navigation');
+                    let pane = null;
+                    if (list) {
+                        const left = Math.max(0, list[0]), top = Math.max(0, list[1]);
+                        const right = Math.min(innerWidth, list[0] + list[2]);
+                        let bottom = Math.min(innerHeight, list[1] + list[3]);
+                        if (nav && nav[1] > top && nav[0] < right && nav[0] + nav[2] > left)
+                            bottom = Math.min(bottom, nav[1]);
+                        if (right > left && bottom > top) pane = [left,top,right-left,bottom-top];
+                    }
+                    return {pane, target: box('airport-search'),
+                        onFlights: location.hash === '#/flights',
+                        recordsSettled: find('personal-records-data-settled').length === 1};
                 }
-            }
+            """.trimIndent()) as? Map<*, *> ?: return null
+            fun bounds(key: String) = (value[key] as? List<*>)?.takeIf { it.size == 4 }
+                ?.map { (it as Number).toDouble() }?.let { Bounds(it[0], it[1], it[2], it[3]) }
+            return Frame(bounds("pane"), bounds("target"), value["onFlights"] == true, value["recordsSettled"] == true)
         }
-        assertTrue(search.count() == 1, "Airport search must be mounted after physical scrolling")
-        search.scrollComposeInMainList(minimumStableMillis = 350L)
-        assertThat(search).isVisible()
+        fun same(a: Bounds?, b: Bounds) = a != null &&
+            kotlin.math.abs(a.x - b.x) < 1 && kotlin.math.abs(a.y - b.y) < 1 &&
+            kotlin.math.abs(a.width - b.width) < 1 && kotlin.math.abs(a.height - b.height) < 1
+        val deadline = System.nanoTime() + java.time.Duration.ofSeconds(30).toNanos()
+        var anchor: Bounds? = null
+        var priorPane: Bounds? = null
+        var stableSince = 0L
+        var samples = 0
+        var lastWheel = 0L
+        var steps = 0
+        var recordsSeen = !requireRecordsSettled
+        page.waitForCondition({
+            val now = System.nanoTime()
+            if (now >= deadline) return@waitForCondition false
+            val frame = sample() ?: return@waitForCondition false
+            if (!frame.onFlights) return@waitForCondition false
+            recordsSeen = recordsSeen || frame.recordsSettled
+            if (!recordsSeen) return@waitForCondition false
+            val pane = frame.pane ?: return@waitForCondition false
+            val target = frame.target
+            if (target != null && target.x >= pane.x && target.x + target.width <= pane.x + pane.width &&
+                target.y >= pane.y + 8.0 && target.y + target.height <= pane.y + pane.height - 8.0) {
+                if (!same(anchor, target) || !same(priorPane, pane)) {
+                    anchor = target
+                    priorPane = pane
+                    stableSince = now
+                    samples = 0
+                } else samples++
+                return@waitForCondition samples >= 3 && now - stableSince >= 700_000_000L
+            }
+            anchor = null
+            priorPane = null
+            samples = 0
+            if (steps < 40 && now - lastWheel >= 650_000_000L) {
+                val direction = if (steps < 20) 1.0 else -1.0
+                val delta = target?.let { it.y + it.height / 2.0 - pane.y - pane.height / 2.0 }
+                    ?.coerceIn(-pane.height * 0.65, pane.height * 0.65) ?: direction * pane.height * 0.65
+                val x = if (steps % 2 == 0) pane.x + 8.0 else pane.x + pane.width - 8.0
+                page.mouse().move(x, pane.y + pane.height / 2.0)
+                page.mouse().wheel(0.0, delta)
+                lastWheel = now
+                steps++
+            }
+            false
+        }, Page.WaitForConditionOptions().setTimeout(30_000.0))
     }
 
     private fun openKrakow(awaitRecords: Boolean = false): com.microsoft.playwright.Response {
@@ -274,20 +340,18 @@ class AirportDirectoryEmptyWebE2ETest : WebE2ESupport() {
         page.waitForReadyFlightHistory()
         val tools = page.locator("#flight-airport-tools")
         if (tools.innerText().contains("Airport tools")) page.openAirportTools()
-        if (awaitRecords) page.locator("#personal-records-data-settled").waitFor(
-            Locator.WaitForOptions().setState(WaitForSelectorState.ATTACHED)
-        )
-        frameAirportSearch()
+        frameAirportSearch(requireRecordsSettled = awaitRecords)
         val clear = page.locator("#airport-search-clear")
         if (clear.isVisible) {
-            clear.clickComposeInMainList()
+            clear.clickComposeInMainList(minimumStableMillis = 700L)
+            // Records were already observed on this route before clearing the query.
             frameAirportSearch()
         }
-        page.fillCompose("Search airports", "EPKK")
+        page.fillCompose("Search airports", "EPKK", inMainList = true)
         lateinit var response: com.microsoft.playwright.Response
         val knowledge = page.waitForResponse({ it.request().method() == "GET" && it.url().substringBefore('?').endsWith("/api/v1/airports/KRK/knowledge") }) {
             response = page.waitForResponse({ it.request().method() == "GET" && it.url().substringBefore('?').endsWith("/api/v1/airports/KRK") }) {
-                page.locator("#airport-result-KRK").clickComposeInMainList()
+                page.locator("#airport-result-KRK").clickComposeInMainList(minimumStableMillis = 700L)
             }
         }
         assertTrue(knowledge.ok())
@@ -316,7 +380,7 @@ class AirportDirectoryEmptyWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#airport-passport-visits")).hasCount(0)
 
         // Same physical airport, different endpoint: public success must not clear the private entity denial.
-        val publicProfile = openKrakow()
+        val publicProfile = openKrakow(awaitRecords = true)
         assertTrue(publicProfile.ok())
         assertThat(page.locator("#airport-passport-header")).containsText("Kraków")
         assertThat(page.locator("#airport-passport-visits,#airport-connections")).hasCount(0)
@@ -445,7 +509,11 @@ class AirportDirectoryEmptyWebE2ETest : WebE2ESupport() {
         assertThat(empty).hasCount(0)
         assertThat(page.locator("#airport-search-clear")).hasCount(0)
         page.keyboard().insertText("EPKK")
-        assertThat(page.locator("#airport-result-KRK")).isVisible()
+        val result = page.locator("#airport-result-KRK")
+        assertThat(result).isVisible()
+        assertThat(result).containsText("KRK")
+        assertThat(result).containsText("Kraków")
+        assertThat(result).containsText("EPKK")
         assertThat(empty).hasCount(0)
     }
 

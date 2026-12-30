@@ -1,0 +1,144 @@
+{
+  "schemaVersion": "1",
+  "airportId": "8eb399ca-7797-37a7-a49e-9873aee637b9",
+  "iata": "IXL",
+  "terminals": [
+    {
+      "id": "main",
+      "name": "Kushok Bakula Rimpochee Terminal",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "airportId": "8eb399ca-7797-37a7-a49e-9873aee637b9",
+      "id": "p-ixl-main",
+      "terminal": "main",
+      "gateOrLandmark": "Civil enclave terminal (10,839 ft / 3,304 m elevation)",
+      "flow": "MIXED",
+      "securitySide": "LANDSIDE",
+      "borderSide": "DOMESTIC"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-ixl-hours",
+      "placeId": "p-ixl-main",
+      "category": "OPERATING_HOURS",
+      "operator": "AAI / IAF",
+      "hours": "HJ (daylight only)",
+      "instructionKey": "ixl.hours"
+    },
+    {
+      "id": "svc-ixl-rest",
+      "placeId": "p-ixl-main",
+      "category": "REST_CHECK",
+      "operator": "AAI",
+      "instructionKey": "ixl.rest"
+    }
+  ],
+  "journeys": [
+    {
+      "id": "jrn-ixl-town",
+      "origin": "p-ixl-main",
+      "destination": "Leh town",
+      "modes": [
+        "TAXI",
+        "BUS"
+      ],
+      "instructionKey": "ixl.transit"
+    }
+  ],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-ixl-1",
+      "url": "https://aim-india.aai.aero.in/eaip/eaip-v2-04-2025/eAIP/IN-AD%202.1VILH-en-GB.html",
+      "publisher": "Airports Authority of India (eAIP)",
+      "locator": "AD 2.3/2.18: HJ daylight-only VFR operations; joint-use IAF/civil; elevation 10,839 ft; no hotel/restaurant at AD",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-ixl-rest",
+      "fields": [
+        "category",
+        "placeId"
+      ],
+      "evidenceIds": [
+        "ev-ixl-1"
+      ]
+    },
+    {
+      "subjectId": "jrn-ixl-town",
+      "fields": [
+        "origin",
+        "modes"
+      ],
+      "evidenceIds": [
+        "ev-ixl-1"
+      ]
+    },
+    {
+      "subjectId": "svc-ixl-hours",
+      "fields": [
+        "category",
+        "hours"
+      ],
+      "evidenceIds": [
+        "ev-ixl-1"
+      ]
+    }
+  ],
+  "copyEn": {
+    "ixl.hours": "Not open 24h; eAIP specifies HJ daylight-only VFR operations at 10,839 ft elevation (joint-use IAF/civil).",
+    "ixl.rest": "eAIP explicitly notes no hotel or restaurant at the aerodrome; no overnight sleep cabins or showers published.",
+    "ixl.transit": "Onward transport to Leh by taxi or bus; no rail link."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "main"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival",
+        "overnight"
+      ],
+      "topics": [
+        "OPERATING_HOURS",
+        "REST"
+      ],
+      "status": "EXPLICIT_NO"
+    },
+    {
+      "terminals": [
+        "main"
+      ],
+      "scenarios": [
+        "city_arrival"
+      ],
+      "topics": [
+        "TRANSIT"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "main"
+      ],
+      "scenarios": [
+        "transit"
+      ],
+      "topics": [
+        "SHOWER",
+        "SLEEP_AREA",
+        "LOUNGE"
+      ],
+      "status": "NO_PUBLIC_DETAIL"
+    }
+  ]
+}

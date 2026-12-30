@@ -1,0 +1,82 @@
+{
+  "schemaVersion": "1",
+  "airportId": "f4652c8a-3a79-3869-a5fd-d380da345c5e",
+  "iata": "CCU",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "Netaji Subhash Chandra Bose International Airport passenger areas",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-ccu-rail",
+      "airportId": "f4652c8a-3a79-3869-a5fd-d380da345c5e",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport rail/metro station",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [],
+  "journeys": [
+    {
+      "id": "jrn-ccu-city-rail",
+      "origin": "p-ccu-rail",
+      "destination": "City center",
+      "modes": [
+        "RAIL"
+      ],
+      "instructionKey": "ccu.rail.city",
+      "legs": [
+        {
+          "direction": "CCU to city center"
+        }
+      ]
+    }
+  ],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-ccu-1",
+      "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2159869",
+      "publisher": "Press Information Bureau (India)",
+      "locator": "Kolkata Metro Yellow Line airport link opened 22 Aug 2025",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "jrn-ccu-city-rail",
+      "fields": [
+        "origin",
+        "modes",
+        "legs"
+      ],
+      "evidenceIds": [
+        "ev-ccu-1"
+      ]
+    }
+  ],
+  "copyEn": {
+    "ccu.rail.city": "Direct rail link connects CCU to the city center."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "city_arrival"
+      ],
+      "topics": [
+        "CITY_RAIL"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}

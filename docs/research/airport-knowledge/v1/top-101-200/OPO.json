@@ -1,0 +1,75 @@
+{
+  "schemaVersion": "1",
+  "airportId": "9d20b1df-f9d3-32ee-a9fe-4593100447af",
+  "iata": "OPO",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "Francisco de Sá Carneiro Airport passenger areas",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-opo-main",
+      "airportId": "9d20b1df-f9d3-32ee-a9fe-4593100447af",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport passenger terminals",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-opo-wifi",
+      "placeId": "p-opo-main",
+      "category": "WIFI",
+      "operator": "ANA Aeroportos (Porto)",
+      "instructionKey": "opo.free_wifi"
+    }
+  ],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-opo-1",
+      "url": "https://www.aeroportoporto.pt/en/opo/services-shopping/essential-services/free-wifi",
+      "publisher": "ANA Aeroportos (Porto)",
+      "locator": "Free Wi-Fi",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-opo-wifi",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-opo-1"
+      ]
+    }
+  ],
+  "copyEn": {
+    "opo.free_wifi": "Free Wi-Fi is available in passenger areas at OPO."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "arrival",
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "WIFI"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}

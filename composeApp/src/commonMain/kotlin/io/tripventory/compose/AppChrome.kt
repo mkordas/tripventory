@@ -1,5 +1,6 @@
 package io.tripventory.compose
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
@@ -15,6 +16,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Place
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
@@ -35,9 +37,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import io.tripventory.compose.resources.Res
+import io.tripventory.compose.resources.welcome_language
 import io.tripventory.shared.domain.AppRoute
+import org.jetbrains.compose.resources.painterResource
 
 
 
@@ -85,6 +90,11 @@ internal fun AppRoute.showsOverviewAtlas(): Boolean =
     this == AppRoute.Overview ||
         (this is AppRoute.Explore && destination() == AppDestination.OVERVIEW && !isCountryMemoriesRoute())
 
+/** Trips list, visits and recorded-trip detail share the same header capture. */
+internal fun AppRoute.showsTripsHeaderCapture(): Boolean =
+    this == AppRoute.RoadTrips || this is AppRoute.RoadTripDetail ||
+        (this is AppRoute.Explore && section.equals("visits", ignoreCase = true))
+
 internal data class AppChromeLayout(
     val focusedNarrowDetail: Boolean,
     val showGlobalHeader: Boolean,
@@ -125,7 +135,7 @@ internal fun resolveAppChromeLayout(
     val focusedNarrowDetail = !expandedLayout && (route == AppRoute.FlightImport || route is AppRoute.FlightDetail || route is AppRoute.EntityCard || route is AppRoute.CountryProfile)
     val captureInHeader = route.showsOverviewAtlas() || isLogbook || inFlightJourney ||
         route is AppRoute.StampAlbum ||
-        route == AppRoute.Flights ||
+        route == AppRoute.Flights || route.showsTripsHeaderCapture() ||
         route == AppRoute.Achievements ||
         route is AppRoute.FlightDetail ||
         route is AppRoute.CountryProfile ||
@@ -204,8 +214,17 @@ internal fun LanguagePicker(
 ) {
     var expanded by remember { mutableStateOf(false) }
     androidx.compose.foundation.layout.Box {
-        OutlinedButton(onClick = { expanded = true }) {
-            Text("${strings.text(UiText.LANGUAGE)}: ${if (selectedCode == UiLanguages.SYSTEM) strings.text(UiText.LANGUAGE_SYSTEM) else displayLanguage.nativeName}")
+        val current = if (selectedCode == UiLanguages.SYSTEM) strings.text(UiText.LANGUAGE_SYSTEM) else displayLanguage.nativeName
+        OutlinedButton(
+            onClick = { expanded = true },
+            modifier = Modifier.testTag("welcome-language"),
+            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
+            colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onSurface),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+        ) {
+            Icon(painterResource(Res.drawable.welcome_language), "${strings.text(UiText.LANGUAGE)}: $current")
+            Spacer(Modifier.width(8.dp))
+            Text(displayLanguage.code.uppercase(), style = MaterialTheme.typography.labelLarge)
         }
         DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {androidx.compose.foundation.text.selection.DisableSelection {
             DropdownMenuItem(
@@ -287,7 +306,8 @@ internal fun GlobalHeaderActions(
                     maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
             }
         }
-        if (route is AppRoute.StampAlbum || route == AppRoute.Flights || (route == AppRoute.Achievements && !inWrappedStudio)) {
+        if (route is AppRoute.StampAlbum || route == AppRoute.Flights || route.showsTripsHeaderCapture() ||
+            (route == AppRoute.Achievements && !inWrappedStudio)) {
             IconButton(
                 onClick = onQuickCapture,
                 modifier = Modifier.testTag("global-quick-capture")

@@ -14,13 +14,15 @@ internal fun AeroDataBoxClient.numberItems(
     date: LocalDate,
     operation: AeroDataBoxClient.Operation = AeroDataBoxClient.Operation.NUMBER,
 ): JsonNode? {
+    val plan = operation == AeroDataBoxClient.Operation.DETAIL_PLAN
     val response = this.get(operation, validate = {
         it == null || it.isArray || it.path("items").isArray
     }) { builder ->
         builder.path("/flights/number/{number}/{date}")
             .queryParam("dateLocalRole", "Departure")
-            .queryParam("withAircraftImage", false)
+            .queryParam("withAircraftImage", plan || operation == AeroDataBoxClient.Operation.DETAIL)
             .queryParam("withLocation", false)
+            .apply { if (plan) queryParam("withFlightPlan", true) }
             .build(flightNumber, date.toString())
     }
     return response?.takeIf(JsonNode::isArray) ?: response?.path("items")?.takeIf(JsonNode::isArray)
@@ -28,12 +30,18 @@ internal fun AeroDataBoxClient.numberItems(
 
 internal class AeroDataBoxDetailTimes(
     private val client: AeroDataBoxClient,
+    private val plan: Boolean = false,
+    private val delays: Boolean = false,
     private val zones: (Pair<java.util.UUID, java.util.UUID>) -> Pair<ZoneId, ZoneId>?,
 ) : FlightDetailTimesProvider {
     override fun lookup(leg: DetailLeg): FlightDetailTimesDto? {
+        // Statistics are public cohorts keyed only by flight number, not a
+        // timetable lookup requiring the recorded leg's historical time zones.
+        if (leg.delays) return if (delays) client.flightMedians(leg.number) else null
         // Historical airport codes may have been reassigned since the flight.
         val (origin, destination) = zones(leg.airportIds) ?: return null
-        val items = client.numberItems(leg.number, leg.date, AeroDataBoxClient.Operation.DETAIL) ?: return null
+        val operation = if (plan) AeroDataBoxClient.Operation.DETAIL_PLAN else AeroDataBoxClient.Operation.DETAIL
+        val items = client.numberItems(leg.number, leg.date, operation) ?: return null
         // Imports may have saved the delayed time as the schedule. Never guess between repeat legs.
         val item = items.singleOrNull { row ->
             row.text("number")?.filterNot(Char::isWhitespace).equals(leg.number, ignoreCase = true) &&
@@ -51,7 +59,17 @@ internal class AeroDataBoxDetailTimes(
         val takeoff = dep.time("runwayTime")?.takeIf { it <= now }
         val landing = arr.time("runwayTime")?.takeIf { it <= now }
         if (takeoff != null && landing != null && landing <= takeoff) return null
+        val aircraft = item.path("aircraft")
+        val filed = item.path("flightPlan").takeIf { plan && it.label("status") !in setOf("Cancelled", "Dropped") }
         return FlightDetailTimesDto(
+            departure = dep.station(leg.origin, true),
+            arrival = arr.station(leg.destination, false),
+            aircraftModel = aircraft.label("model"),
+            registration = aircraft.label("reg", 20),
+            modeS = aircraft.label("modeS", 6)?.takeIf { it.matches(Regex("[a-fA-F0-9]{6}")) },
+            photo = aircraft.path("image").photoReference(),
+            filedRoute = filed?.label("route", 2048),
+            delaysAvailable = delays,
             scheduledDeparture = start.local(origin),
             scheduledArrival = end?.local(destination),
             revisedDeparture = (dep.time("revisedTime") ?: dep.time("predictedTime"))?.local(origin),

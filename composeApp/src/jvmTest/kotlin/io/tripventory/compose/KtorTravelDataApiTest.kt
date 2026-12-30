@@ -488,11 +488,19 @@ class KtorTravelDataApiTest {
         })
         try {
             val rows = mutableMapOf<String, String>()
-            var beforeManifest: (() -> Unit)? = null
+            var beforeRegionalManifest: (() -> Unit)? = null
+            var regionalManifestInterruptions = 0
             val storage = object : OfflineCacheStorage {
                 override fun getStringOrNull(key: String) = rows[key]
                 override fun putString(key: String, value: String) {
-                    if (key.endsWith(".manifest")) beforeManifest?.invoke()
+                    if (key == "tripventory.store.cache.regional-a.regional_collection.manifest") {
+                        val interrupt = beforeRegionalManifest
+                        beforeRegionalManifest = null // consume before cleanup can write other manifests
+                        if (interrupt != null) {
+                            regionalManifestInterruptions++
+                            interrupt()
+                        }
+                    }
                     rows[key] = value
                 }
                 override fun remove(key: String) { rows.remove(key) }
@@ -522,9 +530,10 @@ class KtorTravelDataApiTest {
             assertEquals(1, cache.cachedRegionalCollection("quartet", "v1")?.collected)
             assertEquals("visit", writes.createVisitIdempotent(manual, "manual-visit").id)
             assertNull(cache.cachedRegionalCollection("quartet", "v1"))
-            beforeManifest = { secondHandle.clearAll() }
+            beforeRegionalManifest = { secondHandle.clearAll() }
             assertNull(cache.refreshRegionalCollection("quartet") { result })
-            beforeManifest = null
+            assertEquals(1, regionalManifestInterruptions)
+            assertNull(beforeRegionalManifest)
             assertNull(cache.cachedRegionalCollection("quartet", "v1"))
             cache.refreshRegionalCollection("quartet") { result }
             assertNull(cache.refreshRegionalCollection("quartet") {

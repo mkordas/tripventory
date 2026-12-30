@@ -73,7 +73,15 @@ internal data class SetBrowseSelection(
 internal class SetBrowseMemory {
     private val selections = linkedMapOf<String, SetBrowseSelection>()
     private val hunts = linkedMapOf<String, HuntNavigation>()
+    private val countrySections = mutableMapOf<String, String>()
     private var trail = emptyList<String>()
+
+    /** The Country Profile tab left open, so Back from a place inside returns to it. */
+    fun countrySection(entityId: String): String? = countrySections[entityId]
+
+    fun putCountrySection(entityId: String, section: String?) {
+        if (section == null) countrySections.remove(entityId) else countrySections[entityId] = section
+    }
 
     /** An open Memory Hunt (TV-353) and its session-only skips; the list itself is always fetched again. */
     fun hunt(entityId: String): HuntNavigation? = hunts[entityId]
@@ -104,6 +112,7 @@ internal class SetBrowseMemory {
     fun leaveEntityCards() {
         trail = emptyList()
         hunts.clear()
+        countrySections.clear()
     }
 
     fun put(entityId: String, selection: SetBrowseSelection?) {

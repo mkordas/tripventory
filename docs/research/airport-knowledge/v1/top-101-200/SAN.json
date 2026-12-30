@@ -1,0 +1,155 @@
+{
+  "schemaVersion": "1",
+  "airportId": "fbf3daa4-9489-362e-bb46-189e0a4c017a",
+  "iata": "SAN",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "San Diego International Airport passenger areas",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-san-main",
+      "airportId": "fbf3daa4-9489-362e-bb46-189e0a4c017a",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport passenger terminals",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-san-wifi",
+      "placeId": "p-san-main",
+      "category": "WIFI",
+      "operator": "San Diego International Airport",
+      "instructionKey": "san.free_wifi"
+    },
+    {
+      "id": "svc-san-operating_hours",
+      "placeId": "p-san-main",
+      "category": "OPERATING_HOURS",
+      "operator": "San Diego International Airport",
+      "instructionKey": "san.open_24h",
+      "hours": "24/7"
+    },
+    {
+      "id": "svc-san-shower",
+      "placeId": "p-san-main",
+      "category": "SHOWER",
+      "operator": "San Diego International Airport",
+      "instructionKey": "san.airside_showers"
+    }
+  ],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-san-1",
+      "url": "https://www.san.org/faqs/",
+      "publisher": "San Diego International Airport",
+      "locator": "Free Wi-Fi",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    },
+    {
+      "id": "ev-san-2",
+      "url": "https://www.san.org/faqs/",
+      "publisher": "San Diego International Airport",
+      "locator": "Airport open 24 hours",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    },
+    {
+      "id": "ev-san-3",
+      "url": "https://www.san.org/faqs/",
+      "publisher": "San Diego International Airport",
+      "locator": "No airside showers listed in official FAQ",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-san-wifi",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-san-1"
+      ]
+    },
+    {
+      "subjectId": "svc-san-operating_hours",
+      "fields": [
+        "category",
+        "hours"
+      ],
+      "evidenceIds": [
+        "ev-san-2"
+      ]
+    },
+    {
+      "subjectId": "svc-san-shower",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-san-3"
+      ]
+    }
+  ],
+  "copyEn": {
+    "san.free_wifi": "Free Wi-Fi is available in passenger areas at SAN.",
+    "san.open_24h": "SAN operates 24 hours a day.",
+    "san.airside_showers": "No airside showers are listed at SAN."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "arrival",
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "WIFI"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "arrival",
+        "departure",
+        "overnight"
+      ],
+      "topics": [
+        "OPERATING_HOURS"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "transit"
+      ],
+      "topics": [
+        "SHOWER"
+      ],
+      "status": "EXPLICIT_NO"
+    }
+  ]
+}

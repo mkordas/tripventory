@@ -1,5 +1,9 @@
 package io.tripventory.shared.offline.airports
 
+import io.tripventory.shared.api.PublishedSightScore
+import io.tripventory.shared.api.SightScore
+import io.tripventory.shared.api.SightScoreStatus
+import io.tripventory.shared.offline.store.ChunkedLocalStore
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -101,6 +105,63 @@ class AirportOfflineCatalogueTest {
         assertEquals(AirportRefreshResult.Unchanged("v2"), c.refresh())
         assertEquals(2L, c.revision.value)
         assertEquals(listOf("FRA"), c.all().map { it.iataCode })
+    }
+
+    @Test
+    fun `old offline airport rows stay useful without making a missing score claim until verified migration`() = runTest {
+        val storage = MapStorage()
+        val known = snapshot("v1", airport("KRK"), airport("FRA")).copy(publishedScoresAvailable = true)
+        val current = AirportSnapshotCodec.encode(known)
+        val legacy = "TVAP4\tv1\t2\n" + current.lineSequence().drop(1).filter { it.isNotEmpty() }
+            .joinToString("\n", postfix = "\n") { it.substringBeforeLast('\t') }
+        ChunkedLocalStore(storage, "tripventory.airports.v1").write(legacy, "v1|2")
+        val score = PublishedSightScore(
+            SightScore(900, 800, 700, 600, 500, rationale = "Synthetic", source = "TEST", status = SightScoreStatus.REVIEWED),
+            rank = 1, ordinal = 1, rankedCount = 1, reviewedOn = "2026-12-01"
+        )
+        val qualified = known.copy(airports = known.airports.map { if (it.iataCode == "FRA") it.copy(score = score) else it })
+        var online = false
+        val asked = mutableListOf<String?>()
+        val source = AirportSnapshotSource { version ->
+            asked += version
+            if (!online) error("offline")
+            if (version == null) AirportSnapshotFetch.Updated(qualified) else AirportSnapshotFetch.NotModified
+        }
+        val c = catalogue(storage, source, dispatcher = StandardTestDispatcher(testScheduler))
+        val old = c.catalogueCopy()
+        assertEquals(listOf("FRA", "KRK"), old.airports.map { it.iataCode }.sorted())
+        assertEquals(false, old.publishedScoresAvailable)
+        assertEquals(null, old.airports.first { it.iataCode == "KRK" }.score)
+        assertTrue(c.refresh() is AirportRefreshResult.Failed)
+        assertEquals(old, c.catalogueCopy())
+        assertEquals(0L, c.revision.value)
+        online = true
+        assertEquals(AirportRefreshResult.Updated("v1", 2), c.refresh())
+        val migrated = c.catalogueCopy()
+        assertEquals(true, migrated.publishedScoresAvailable)
+        assertEquals(null, migrated.airports.first { it.iataCode == "KRK" }.score)
+        assertEquals(score, migrated.airports.first { it.iataCode == "FRA" }.score)
+        assertEquals(1L, c.revision.value)
+        assertEquals(listOf<String?>(null, null), asked)
+        val restarted = catalogue(storage, { error("Offline start must not request the network") },
+            dispatcher = StandardTestDispatcher(testScheduler))
+        assertEquals(migrated, restarted.catalogueCopy())
+        assertEquals(AirportRefreshResult.Unchanged("v1", true), c.refresh())
+        assertEquals(1L, c.revision.value)
+    }
+
+    @Test
+    fun `same version external migration cannot attach old provenance to new rows or vice versa`() = runTest {
+        val storage = MapStorage()
+        val local = AirportLocalStore(storage)
+        val unknown = snapshot("v1", airport("KRK"))
+        local.save(unknown)
+        val c = catalogue(storage, { AirportSnapshotFetch.NotModified }, dispatcher = StandardTestDispatcher(testScheduler))
+        assertEquals(false, c.catalogueCopy().publishedScoresAvailable)
+        local.save(unknown.copy(publishedScoresAvailable = true))
+        assertEquals(AirportRefreshResult.Unchanged("v1", true), c.refresh())
+        assertEquals(true, c.catalogueCopy().publishedScoresAvailable)
+        assertEquals(1L, c.revision.value)
     }
 
     @Test
