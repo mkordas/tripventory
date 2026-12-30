@@ -14,6 +14,7 @@ import platform.Foundation.NSDate
 import platform.Foundation.NSError
 import platform.Foundation.NSISO8601DateFormatter
 import platform.Foundation.NSUUID
+import platform.Foundation.timeIntervalSince1970
 import platform.darwin.NSObject
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.seconds
@@ -63,7 +64,7 @@ class IosDeviceLocationRecorder : DeviceLocationRecorder {
             if (recordedAt.toIso8601Seconds() < startedAtIso8601) return@forEach
             val coordinate = location.coordinate.useContents { latitude to longitude }
             val nowMs = Clock.System.now().toEpochMilliseconds()
-            val sampleAgeMs = ((-location.timestamp.timeIntervalSinceNow) * 1000.0).toLong().coerceAtLeast(0L)
+            val sampleAgeMs = (nowMs - (location.timestamp.timeIntervalSince1970 * 1000.0).toLong()).coerceAtLeast(0L)
             sampleCallback?.invoke(
                 DeviceLocationSample(
                     clientSampleId = NSUUID().UUIDString,
