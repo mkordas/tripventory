@@ -45,10 +45,16 @@ class RoadTripLocationService : Service() {
         val strings = UiStrings(UiLanguages.fromTag(languageTag))
         createNotificationChannel(strings)
         val notification = buildNotification(strings)
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION)
-        } else {
-            startForeground(NOTIFICATION_ID, notification)
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION)
+            } else {
+                startForeground(NOTIFICATION_ID, notification)
+            }
+        } catch (_: SecurityException) {
+            AndroidLocationBus.errors.tryEmit(DeviceLocationError.ANDROID_BACKGROUND_RECORDING_DENIED)
+            stopSelf()
+            return START_NOT_STICKY
         }
         if (listener == null) startGps()
         return START_NOT_STICKY
@@ -82,6 +88,11 @@ class RoadTripLocationService : Service() {
         }
         listener = locationListener
         try {
+            if (!manager.isProviderEnabled(LocationManager.GPS_PROVIDER)) {
+                AndroidLocationBus.errors.tryEmit(DeviceLocationError.GPS_DISABLED)
+                stopSelf()
+                return
+            }
             // Do not emit last-known cached locations: they can predate the recording session.
             manager.requestLocationUpdates(LocationManager.GPS_PROVIDER, 5_000L, 10f, locationListener, Looper.getMainLooper())
         } catch (_: SecurityException) {

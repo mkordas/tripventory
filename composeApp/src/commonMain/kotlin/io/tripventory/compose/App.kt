@@ -545,6 +545,10 @@ fun App(
         )
     }
     DisposableEffect(controller) { onDispose { controller.close() } }
+    val roadCapture = remember(tripRecorder, controller) {
+        tripRecorder?.let { RoadCaptureSession(it, scope, offlineOutbox) { controller.performOfflineSync() } }
+    }
+    DisposableEffect(roadCapture) { onDispose { roadCapture?.clear() } }
     val disconnected by OfflineMode.disconnected.collectAsState()
     val unreachable by OfflineMode.unreachable.collectAsState()
     var controllerStarted by remember(controller) { mutableStateOf(false) }
@@ -880,7 +884,7 @@ fun App(
         briefingMutations = briefingMutations,
         googleAuthProvider = signOutProvider,
         endBrowserSession = endBrowserSession,
-        locationRecorder = tripRecorder,
+        locationRecorder = roadCapture,
         logbookMemory = logbookMemory,
         mainListState = mainListState,
         offlineCopyStatus = offlineCopyStatus,
