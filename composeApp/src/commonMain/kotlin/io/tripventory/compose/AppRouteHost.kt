@@ -274,8 +274,6 @@ internal fun AppRouteHost(
                 val isFirstRunOverview = isOverviewPage &&
                     route == AppRoute.Overview &&
                     io.tripventory.compose.overview.firstAtlasEntryVisible(dashboardState, firstAtlasDismissed)
-                val rarityNavigation = rememberOverviewRarityNavigation(accountNamespace, readCache, routeState, mainListState,
-                    !isFirstRunOverview && overviewPrefs.showRarityVaultPreview, rarestFinds, navigate)
                 val overviewWidgetsVisible = io.tripventory.compose.overview.overviewDisclosuresVisible(
                     state = dashboardState, dismissed = firstAtlasDismissed,
                     isFirstRunOverview = isFirstRunOverview, hasWidgetDeepLink = route.overviewWidget() != null,
