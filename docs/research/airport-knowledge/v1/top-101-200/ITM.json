@@ -1,0 +1,74 @@
+{
+  "schemaVersion": "1",
+  "airportId": "22a9c6c7-7b4a-3efa-8f18-e934e4b8a906",
+  "iata": "ITM",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "Osaka Itami International Airport passenger areas",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-itm-main",
+      "airportId": "22a9c6c7-7b4a-3efa-8f18-e934e4b8a906",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport passenger terminals",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-itm-observation_deck",
+      "placeId": "p-itm-main",
+      "category": "OBSERVATION_DECK",
+      "operator": "Kansai Airports (Osaka Itami)",
+      "instructionKey": "itm.observation_deck"
+    }
+  ],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-itm-1",
+      "url": "https://www.osaka-airport.co.jp/en/access/parking",
+      "publisher": "Kansai Airports (Osaka Itami)",
+      "locator": "Observation deck noted in official access/parking guide",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-itm-observation_deck",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-itm-1"
+      ]
+    }
+  ],
+  "copyEn": {
+    "itm.observation_deck": "An observation deck is available at ITM."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "OBSERVATION_DECK"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}

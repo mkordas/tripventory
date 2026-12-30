@@ -1,0 +1,168 @@
+{
+  "schemaVersion": "1",
+  "airportId": "3c1e7675-c4ca-3a59-ba3f-59ff8e4fc36d",
+  "iata": "MAU",
+  "terminals": [
+    {
+      "id": "main",
+      "name": "Maupiti Motu Aerodrome",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "airportId": "3c1e7675-c4ca-3a59-ba3f-59ff8e4fc36d",
+      "id": "p-mau-main",
+      "terminal": "main",
+      "gateOrLandmark": "Maupiti motu airstrip terminal",
+      "flow": "MIXED",
+      "securitySide": "LANDSIDE",
+      "borderSide": "DOMESTIC"
+    },
+    {
+      "airportId": "3c1e7675-c4ca-3a59-ba3f-59ff8e4fc36d",
+      "id": "p-mau-jetty",
+      "terminal": "main",
+      "gateOrLandmark": "Motu lagoon boat shuttle jetty",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "DOMESTIC"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-mau-hours",
+      "placeId": "p-mau-main",
+      "category": "OPERATING_HOURS",
+      "operator": "Maupiti Aerodrome",
+      "hours": "Daylight scheduled hours only (Thu/Sat not provided)",
+      "instructionKey": "mau.hours"
+    },
+    {
+      "id": "svc-mau-rest",
+      "placeId": "p-mau-main",
+      "category": "REST_CHECK",
+      "operator": "Maupiti Aerodrome",
+      "instructionKey": "mau.rest"
+    }
+  ],
+  "journeys": [
+    {
+      "id": "jrn-mau-boat",
+      "origin": "p-mau-jetty",
+      "destination": "Maupiti main island village",
+      "modes": [
+        "FERRY"
+      ],
+      "instructionKey": "mau.boat",
+      "legs": [
+        {
+          "rideMinutes": 25,
+          "direction": "Motu aerodrome to main island"
+        }
+      ]
+    }
+  ],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-mau-1",
+      "url": "https://www.sia.aviation-civile.gouv.fr/media/dvd/eAIP_26_NOV_2026/PAC-P/AIRAC-2026-10-29/html/eAIP/FR-AD-2.NTTP-fr-FR.html",
+      "publisher": "SIA France (eAIP PAC-P)",
+      "locator": "Day marking only, no lighting, scheduled hours only (Thu/Sat not provided), no fuel",
+      "sourceLanguage": "fr",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    },
+    {
+      "id": "ev-mau-boat",
+      "url": "https://www.airtahiti.com/en/maupiti",
+      "publisher": "Air Tahiti",
+      "locator": "Approx 25 min boat shuttle between motu airport and main island",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-mau-rest",
+      "fields": [
+        "category",
+        "placeId"
+      ],
+      "evidenceIds": [
+        "ev-mau-1"
+      ]
+    },
+    {
+      "subjectId": "jrn-mau-boat",
+      "fields": [
+        "origin",
+        "modes",
+        "legs"
+      ],
+      "evidenceIds": [
+        "ev-mau-boat"
+      ]
+    },
+    {
+      "subjectId": "svc-mau-hours",
+      "fields": [
+        "category",
+        "hours"
+      ],
+      "evidenceIds": [
+        "ev-mau-1"
+      ]
+    }
+  ],
+  "copyEn": {
+    "mau.hours": "Not open 24h; eAIP lists day marking only, no runway lighting, no fuel, and scheduled hours (Thu/Sat not provided).",
+    "mau.rest": "No overnight rest, sleep cabins, lounge, or showers published.",
+    "mau.boat": "Transfer from the motu aerodrome to Maupiti main island is by boat shuttle (~25 min)."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "main"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival",
+        "overnight"
+      ],
+      "topics": [
+        "OPERATING_HOURS",
+        "REST"
+      ],
+      "status": "EXPLICIT_NO"
+    },
+    {
+      "terminals": [
+        "main"
+      ],
+      "scenarios": [
+        "city_arrival"
+      ],
+      "topics": [
+        "TRANSIT"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "main"
+      ],
+      "scenarios": [
+        "transit"
+      ],
+      "topics": [
+        "SHOWER",
+        "SLEEP_AREA",
+        "LOUNGE"
+      ],
+      "status": "NO_PUBLIC_DETAIL"
+    }
+  ]
+}

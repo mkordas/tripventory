@@ -78,7 +78,8 @@ internal fun rememberAirportPassport(id: String?, collector: AirportCollectorSou
     }
     LaunchedEffect(id, collector, revision, allowed) {
         if (collector == null || id == null || !allowed) return@LaunchedEffect
-        val airports = collector.catalogue.all()
+        val copy = collector.catalogue.catalogueCopy()
+        val airports = copy.airports
         currentCoroutineContext().ensureActive()
         val entry = airports.firstOrNull { it.geoEntityId == id }
         if (entry == null) {
@@ -86,10 +87,10 @@ internal fun rememberAirportPassport(id: String?, collector: AirportCollectorSou
             return@LaunchedEffect
         }
         val facts = airportPassportFacts(entry.iataCode, collector.flights, collector.historyComplete)
-        lookup = AirportPassportLookup(data = AirportPassportData(entry, facts))
+        lookup = AirportPassportLookup(data = AirportPassportData(entry, facts, copy.publishedScoresAvailable))
         val counters = loadAirportCounters(airports, collector.readCache, collector.outbox)[id]
         currentCoroutineContext().ensureActive()
-        lookup = AirportPassportLookup(data = AirportPassportData(entry, facts.copy(counters = counters)))
+        lookup = AirportPassportLookup(data = AirportPassportData(entry, facts.copy(counters = counters), copy.publishedScoresAvailable))
     }
     return if (allowed) lookup else AirportPassportLookup()
 }

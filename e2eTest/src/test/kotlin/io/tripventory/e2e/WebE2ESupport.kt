@@ -604,84 +604,168 @@ abstract class WebE2ESupport {
     protected fun dismissFirstAtlasForEmptyAccount() = dismissFirstAtlasIfShown(requireChooser = true)
 
     /** Non-onboarding tests require a real ready Overview, with a physical skip only if the chooser is shown. */
-    protected fun dismissFirstAtlasIfShown(requireChooser: Boolean = false) {
-        // The real chooser may already be painted while a standalone Playwright
-        // selector is unable to resolve the Compose shadow mirror. Observe the
-        // same real semantic nodes atomically; never inject a dismissal.
+    protected fun dismissFirstAtlasIfShown(requireChooser: Boolean = false): Boolean {
         data class Bounds(val x: Double, val y: Double, val width: Double, val height: Double)
-        data class State(val skip: Bounds?, val ready: Boolean)
+        data class State(val skip: Bounds?, val pane: Bounds?, val dpr: Double,
+                         val viewportWidth: Double, val viewportHeight: Double, val ready: Boolean)
+        data class PendingWheel(val before: State, val delta: Double, val sentAt: Long)
         fun sample(): State? {
             val result = page.evaluate(
                 """
-                () => {
-                    const app = document.getElementById('tripventory-app');
-                    const hosts = Array.from(app?.querySelectorAll('compose-component') ?? []);
-                    const roots = [...new Set([app, ...hosts.map(h =>
-                        h.shadowRoot ?? h.firstElementChild?.shadowRoot)].filter(Boolean))];
-                    const find = id => roots.flatMap(root => Array.from(root.querySelectorAll('#' + id)));
-                    const box = node => {
-                        if (!node?.isConnected || !node.getClientRects().length ||
-                            getComputedStyle(node).visibility !== 'visible') return null;
-                        const r = node.getBoundingClientRect();
-                        return r.width > 0 && r.height > 0 && [r.x,r.y,r.width,r.height].every(Number.isFinite)
-                            ? [r.x,r.y,r.width,r.height] : null;
-                    };
-                    const skip = find('first-atlas-skip');
-                    const target = skip.length === 1 ? box(skip[0]) : null;
-                    const enabled = skip.length === 1 && skip[0].getAttribute('role') === 'button' &&
-                        !skip[0].matches(':disabled,[aria-disabled="true"]');
-                    const inside = target && target[0] >= 0 && target[1] >= 0 &&
-                        target[0] + target[2] <= innerWidth && target[1] + target[3] <= innerHeight;
-                    const overview = find('overview-stats');
-                    const ready = overview.length === 1 && !!box(overview[0]) &&
-                        !document.getElementById('tripventory-startup') &&
-                        skip.length === 0 && find('first-atlas-entry').length === 0 &&
-                        find('first-atlas-import').length === 0 && (location.hash === '#/overview' || location.hash === '');
-                    return {skip: enabled && inside ? target : null, ready};
+        () => {
+            const app = document.getElementById('tripventory-app');
+            const hosts = Array.from(app?.querySelectorAll('compose-component') ?? []);
+            const roots = [...new Set([app, ...hosts.map(h =>
+                h.shadowRoot ?? h.firstElementChild?.shadowRoot)].filter(Boolean))];
+            const find = id => roots.flatMap(root => Array.from(root.querySelectorAll('#' + id)));
+            const box = node => {
+                if (!node?.isConnected || !node.getClientRects().length) return null;
+                for (let p = node; p; p = p.parentElement ?? p.getRootNode().host ?? null) {
+                    const style = getComputedStyle(p);
+                    if (p.matches('[inert],[hidden],[aria-hidden="true"]') ||
+                        style.display === 'none' || style.visibility !== 'visible') return null;
                 }
+                const r = node.getBoundingClientRect();
+                return r.width > 0 && r.height > 0 && [r.x,r.y,r.width,r.height].every(Number.isFinite)
+                    ? [r.x,r.y,r.width,r.height] : null;
+            };
+            const skip = find('first-atlas-skip');
+            const enabled = skip.length === 1 && skip[0].getAttribute('role') === 'button' &&
+                !skip[0].matches(':disabled,[aria-disabled="true"]');
+            const lists = find('main-scroll-list');
+            const list = lists.length === 1 ? box(lists[0]) : null;
+            const navs = find('main-bottom-navigation');
+            const nav = navs.length === 1 ? box(navs[0]) : null;
+            let pane = null;
+            if (list && navs.length <= 1) {
+                const left = Math.max(0, list[0]), top = Math.max(0, list[1]);
+                const right = Math.min(innerWidth, list[0] + list[2]);
+                let bottom = Math.min(innerHeight, list[1] + list[3]);
+                if (nav && nav[1] > top && nav[0] < right && nav[0] + nav[2] > left)
+                    bottom = Math.min(bottom, nav[1]);
+                if (right > left && bottom > top) pane = [left,top,right-left,bottom-top];
+            }
+            const overview = find('overview-stats');
+            const settled = find('overview-first-atlas-decision-settled');
+            const ready = settled.length === 1 && overview.length === 1 && !!box(overview[0]) &&
+                !document.getElementById('tripventory-startup') &&
+                skip.length === 0 && find('first-atlas-entry').length === 0 &&
+                find('first-atlas-import').length === 0 && (location.hash === '#/overview' || location.hash === '');
+            return {skip: enabled ? box(skip[0]) : null, pane, dpr: devicePixelRatio,
+                viewportWidth: innerWidth, viewportHeight: innerHeight, ready};
+        }
                 """.trimIndent(),
             ) as? Map<*, *> ?: return null
-            val v = result["skip"] as? List<*>
-            val bounds = v?.takeIf { it.size == 4 }?.map { (it as Number).toDouble() }
-                ?.let { Bounds(it[0], it[1], it[2], it[3]) }
-            return State(bounds, result["ready"] == true)
+            fun bounds(key: String) = (result[key] as? List<*>)?.takeIf { it.size == 4 }
+                ?.map { (it as Number).toDouble() }?.let { Bounds(it[0], it[1], it[2], it[3]) }
+            val dpr = (result["dpr"] as? Number)?.toDouble()?.takeIf { it.isFinite() && it > 0 } ?: return null
+            val width = (result["viewportWidth"] as? Number)?.toDouble()?.takeIf { it.isFinite() && it > 0 } ?: return null
+            val height = (result["viewportHeight"] as? Number)?.toDouble()?.takeIf { it.isFinite() && it > 0 } ?: return null
+            return State(bounds("skip"), bounds("pane"), dpr, width, height, result["ready"] == true)
         }
         fun same(a: Bounds?, b: Bounds) = a != null &&
             kotlin.math.abs(a.x - b.x) < 1 && kotlin.math.abs(a.y - b.y) < 1 &&
             kotlin.math.abs(a.width - b.width) < 1 && kotlin.math.abs(a.height - b.height) < 1
+        fun wheelFrame(state: State): WheelCssFrame {
+            fun Bounds.css() = WheelCssRect(x, y, width, height)
+            return WheelCssFrame(requireNotNull(state.pane).css(), state.viewportWidth, state.viewportHeight,
+                state.dpr, listOf(state.skip?.css()))
+        }
+        fun sameFrame(a: State?, b: State): Boolean = a != null && b.skip != null && b.pane != null &&
+            same(a.skip, b.skip) && same(a.pane, b.pane) && a.dpr == b.dpr &&
+            a.viewportWidth == b.viewportWidth && a.viewportHeight == b.viewportHeight
+        fun moved(a: State, b: State, delta: Double): Boolean {
+            val x = a.skip ?: return false
+            val y = b.skip ?: return false
+            val pa = a.pane ?: return false
+            val pb = b.pane ?: return false
+            val displacement = (x.y - pa.y) - (y.y - pb.y)
+            return same(pa, pb) && a.dpr == b.dpr && a.viewportWidth == b.viewportWidth &&
+                a.viewportHeight == b.viewportHeight && kotlin.math.abs(x.x - y.x) < 1 &&
+                kotlin.math.abs(x.width - y.width) < 1 && kotlin.math.abs(x.height - y.height) < 1 &&
+                kotlin.math.abs(displacement) >= 1 && displacement * delta > 0
+        }
         val deadline = System.nanoTime() + Duration.ofSeconds(30).toNanos()
+        val wheel = ObservedCssWheel()
         var anchor: Bounds? = null
-        var stableSince = 0L
-        var stableSamples = 0
+        var oldPane: Bounds? = null
+        var stable = 0L
+        var samples = 0
+        var pendingWheel: PendingWheel? = null
+        var motionAnchor: State? = null
+        var motionSince = 0L
+        var motionSamples = 0
+        var step = 0
         var clicked = false
-        var readySince = 0L
+        var readyAt = 0L
         page.waitForCondition({
             if (System.nanoTime() >= deadline) return@waitForCondition false
             val state = sample() ?: return@waitForCondition false
             val target = state.skip
-            if (target != null && !clicked) {
-                readySince = 0L
-                if (!same(anchor, target)) {
-                    anchor = target
-                    stableSince = System.nanoTime()
-                    stableSamples = 0
-                } else stableSamples++
-                if (stableSamples >= 2 && System.nanoTime() - stableSince >= 350_000_000L &&
-                    System.nanoTime() < deadline) {
-                    page.mouse().click(target.x + target.width / 2, target.y + target.height / 2)
-                    clicked = true
+            val pane = state.pane
+            if (target != null && pane != null && !clicked) {
+                readyAt = 0L
+                val now = System.nanoTime()
+                pendingWheel?.let { pending ->
+                    if (!sameFrame(motionAnchor, state)) {
+                        motionAnchor = state; motionSince = now; motionSamples = 0
+                    } else motionSamples++
+                    // Wait for this one physical wheel's actual settled CSS motion.
+                    // A no-motion gutter gets 900ms within the existing deadline;
+                    // a responsive reflow is never treated as measured displacement.
+                    if (motionSamples < 2 || now - motionSince < 350_000_000L ||
+                        (!moved(pending.before, state, pending.delta) && now - pending.sentAt < 900_000_000L))
+                        return@waitForCondition false
+                    wheel.observe(wheelFrame(pending.before), wheelFrame(state), pending.delta)
+                    pendingWheel = null; motionAnchor = null; motionSamples = 0
+                }
+                val horizontallyInside = target.x >= pane.x && target.x + target.width <= pane.x + pane.width
+                val inside = horizontallyInside && target.y >= pane.y && target.y + target.height <= pane.y + pane.height
+                if (!inside) {
+                    anchor = null
+                    oldPane = null
+                    samples = 0
+                    // Vertical wheel cannot repair horizontal clipping or a target
+                    // larger than the actual pane. Wait for the real responsive layout.
+                    if (!horizontallyInside || target.height > pane.height) return@waitForCondition false
+                    check(step < 20) { "First-atlas skip never entered the actual list viewport" }
+                    val limit = pane.height * 0.6
+                    val desiredCss = target.y + target.height / 2 - (pane.y + pane.height / 2)
+                    val delta = wheel.command(desiredCss, limit)
+                    if (kotlin.math.abs(delta) < 1.0 || System.nanoTime() >= deadline) return@waitForCondition false
+                    val x = if (step++ % 2 == 0) pane.x + 8.0 else pane.x + pane.width - 8.0
+                    page.mouse().move(x, pane.y + pane.height / 2)
+                    if (System.nanoTime() >= deadline) return@waitForCondition false
+                    page.mouse().wheel(0.0, delta)
+                    pendingWheel = PendingWheel(state, delta, System.nanoTime())
+                } else {
+                    if (!same(anchor, target) || !same(oldPane, pane)) {
+                        anchor = target
+                        oldPane = pane
+                        stable = System.nanoTime()
+                        samples = 0
+                    } else samples++
+                    if (samples >= 2 && System.nanoTime() - stable >= 350_000_000L &&
+                        System.nanoTime() < deadline) {
+                        page.mouse().click(target.x + target.width / 2, target.y + target.height / 2)
+                        clicked = true
+                    }
                 }
                 return@waitForCondition false
             }
             anchor = null
-            stableSamples = 0
+            oldPane = null
+            samples = 0
+            motionAnchor = null
+            motionSamples = 0
             if (!state.ready || (requireChooser && !clicked)) {
-                readySince = 0L
+                readyAt = 0L
                 return@waitForCondition false
             }
-            if (readySince == 0L) readySince = System.nanoTime()
-            System.nanoTime() - readySince >= 350_000_000L && System.nanoTime() < deadline
+            if (readyAt == 0L) readyAt = System.nanoTime()
+            System.nanoTime() - readyAt >= 350_000_000L && System.nanoTime() < deadline
         }, Page.WaitForConditionOptions().setTimeout(30_000.0))
+        return clicked
     }
 
 
@@ -995,15 +1079,15 @@ abstract class WebE2ESupport {
      */
     protected fun Page.selectDate(
         tag: String, isoDate: String, until: String? = null, closesOnEndSelection: Boolean = false,
-        openFromMainList: Boolean = false,
+        openFromMainList: Boolean = false, openingStableMillis: Long = 200L,
     ) {
         val (year, month, day) = isoDate.split("-").map { it.toInt() }
         val field = locator("#$tag")
         if (openFromMainList && tag == "road-trip-dates") {
             // A receipt notice can move the picker by a whole row after it scrolls into view.
-            field.scrollComposeInMainList(minimumStableMillis = 200L)
+            field.scrollComposeInMainList(minimumStableMillis = openingStableMillis)
             field.clickPaintedControl("main-scroll-list")
-        } else if (openFromMainList) field.clickComposeInMainList(minimumStableMillis = 200L)
+        } else if (openFromMainList) field.clickComposeInMainList(minimumStableMillis = openingStableMillis)
         else field.clickCompose()
         locator("#$tag-step-year").clickCompose()
         val yearChip = locator("#$tag-year-$year")

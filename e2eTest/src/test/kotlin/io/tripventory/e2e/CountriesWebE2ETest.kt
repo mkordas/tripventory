@@ -218,6 +218,8 @@ class CountriesWebE2ETest : WebE2ESupport() {
         paris.waitFor()
         page.getByText("2025", Page.GetByTextOptions().setExact(true)).waitFor()
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#visit-save")).hasCount(0)
+        // Save feedback can precede completion of the timeline refresh; wait for the real editable input.
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(search).isEnabled()
         page.fillCompose("Where have you been?", "Colosseum")
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("Colosseum · Attraction")).clickComposeAndDismiss()

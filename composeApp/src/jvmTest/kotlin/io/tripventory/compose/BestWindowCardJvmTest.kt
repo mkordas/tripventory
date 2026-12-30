@@ -101,6 +101,7 @@ class BestWindowCardJvmTest {
             progress = FlightJourneyProgressDto(distanceBasis = "GREAT_CIRCLE"), evaluatedAtUtc = departure.toString(),
         )
         cache.save(OfflineReadCache.KEY_FLIGHT_PACKS, ListSerializer(FlightJourneyDto.serializer()), listOf(oldPack))
+        assertTrue(cache.confirmsPersisted(OfflineReadCache.KEY_FLIGHT_PACKS, ListSerializer(FlightJourneyDto.serializer()), listOf(oldPack)))
         val past = flight.copy(dateOnly = false, scheduledDepartureInstant = "2001-01-01T10:00:00Z")
         assertNull(loadWindow(past, airports, cache, catalogue, "en"))
 
@@ -112,6 +113,7 @@ class BestWindowCardJvmTest {
                 progress = FlightJourneyProgressDto(distanceBasis = "GREAT_CIRCLE"), evaluatedAtUtc = departure.toString(),
             )
             cache.save(OfflineReadCache.KEY_FLIGHT_PACKS, ListSerializer(FlightJourneyDto.serializer()), listOf(prepared))
+            assertTrue(cache.confirmsPersisted(OfflineReadCache.KEY_FLIGHT_PACKS, ListSerializer(FlightJourneyDto.serializer()), listOf(prepared)))
             assertNull(loadWindow(flight, airports, cache, catalogue, "en"))
         }
     }

@@ -1,0 +1,132 @@
+{
+  "schemaVersion": "1",
+  "airportId": "2666ef25-6101-366d-b4ea-db29ca7b533a",
+  "iata": "DUS",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "Düsseldorf Airport passenger areas",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-dus-main",
+      "airportId": "2666ef25-6101-366d-b4ea-db29ca7b533a",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport passenger terminals",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-dus-rail",
+      "airportId": "2666ef25-6101-366d-b4ea-db29ca7b533a",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport rail/metro station",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-dus-wifi",
+      "placeId": "p-dus-main",
+      "category": "WIFI",
+      "operator": "Düsseldorf Airport",
+      "instructionKey": "dus.free_wifi"
+    }
+  ],
+  "journeys": [
+    {
+      "id": "jrn-dus-city-rail",
+      "origin": "p-dus-rail",
+      "destination": "City center",
+      "modes": [
+        "RAIL"
+      ],
+      "instructionKey": "dus.rail.city",
+      "legs": [
+        {
+          "direction": "DUS to city center"
+        }
+      ]
+    }
+  ],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-dus-1",
+      "url": "https://www.dus.com/en/inform/airport-a-z/wifi-and-internet",
+      "publisher": "Düsseldorf Airport",
+      "locator": "Free Wi-Fi",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    },
+    {
+      "id": "ev-dus-2",
+      "url": "https://www.dus.com/en/to-and-from/bus-and-train",
+      "publisher": "Düsseldorf Airport",
+      "locator": "Direct train/S-Bahn connection",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-dus-wifi",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-dus-1"
+      ]
+    },
+    {
+      "subjectId": "jrn-dus-city-rail",
+      "fields": [
+        "origin",
+        "modes",
+        "legs"
+      ],
+      "evidenceIds": [
+        "ev-dus-2"
+      ]
+    }
+  ],
+  "copyEn": {
+    "dus.free_wifi": "Free Wi-Fi is available in passenger areas at DUS.",
+    "dus.rail.city": "Direct rail link connects DUS to the city center."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "arrival",
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "WIFI"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "city_arrival"
+      ],
+      "topics": [
+        "CITY_RAIL"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}

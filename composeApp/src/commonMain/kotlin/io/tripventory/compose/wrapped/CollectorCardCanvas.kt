@@ -85,11 +85,18 @@ internal fun WrappedValue.format(strings: UiStrings): String = when (this) {
     is WrappedValue.TextKey -> strings.text(key)
     is WrappedValue.Counted -> countedLabel(strings, unitKey, value)
     is WrappedValue.Progress -> strings.text(UiTextWrapped.PROGRESS, strings.integer(collected.toLong()), strings.integer(total.toLong()))
+    is WrappedValue.Duration -> io.tripventory.compose.airTime(strings, minutes)
+    is WrappedValue.AtLeast -> strings.text(io.tripventory.compose.UiTextWorld.OVERVIEW_STATS_AT_LEAST, inner.format(strings))
 }
 
 
 private fun countedLabel(strings: UiStrings, key: String, count: Long): String =
-    strings.text(if (key == "wrapped.note.flights") key + io.tripventory.compose.countNounForm(strings.language.code, count) else key, strings.integer(count))
+    strings.text(
+        if (key == "wrapped.note.flights" || key == "wrapped.note.new_count") {
+            key + io.tripventory.compose.countNounForm(strings.language.code, count)
+        } else key,
+        strings.integer(count)
+    )
 
 private fun WrappedLine.displayLabel(strings: UiStrings): String {
     val count = value as? WrappedValue.Count
@@ -99,7 +106,7 @@ private fun WrappedLine.displayLabel(strings: UiStrings): String {
 private fun WrappedLine.tile(strings: UiStrings) = WrappedTile(
     label = displayLabel(strings), value = value.format(strings), detail = detail,
     notes = notes.map { it.value.format(strings) },
-    wide = value is WrappedValue.Text || value is WrappedValue.TextKey
+    wide = value is WrappedValue.Text || value is WrappedValue.TextKey || value is WrappedValue.AtLeast
 )
 
 /** The achievement catalogue owns all collection title keys. Older Wrapped cards intentionally use
@@ -169,13 +176,25 @@ internal fun WrappedSlide.toRenderModel(strings: UiStrings, displayName: String?
             val title = period?.let { strings.text(UiTextWrapped.JOURNEY_TITLE, it.format(strings)) } ?: strings.text(kind.titleKey())
             val kicker = if (timedFlightSubset) "$title · ${strings.text("wrapped.scope.recordedTimes")}" else title
             // The dates already sit in the title, so the hero is the first other figure.
-            val body = if (kind == WrappedSlideKind.JOURNEY_PASSPORT) lines.filter { it.value !is WrappedValue.DateRange } else lines
+            val recordsStartLine = if (kind == WrappedSlideKind.YEAR_DISCOVERIES) {
+                lines.firstOrNull { it.labelKey == "wrapped.slide.year_discoveries.records_start" }
+            } else null
+            val body = when (kind) {
+                WrappedSlideKind.JOURNEY_PASSPORT -> lines.filter { it.value !is WrappedValue.DateRange }
+                WrappedSlideKind.YEAR_DISCOVERIES -> lines.filter { it.labelKey != "wrapped.slide.year_discoveries.records_start" }
+                else -> lines
+            }
             val hero = body.firstOrNull()
             val topCount = ranking.maxOfOrNull { it.count }?.coerceAtLeast(1L) ?: 1L
             val heroProgress = (hero?.value as? WrappedValue.Progress)?.let { if (it.total > 0) it.collected.toFloat() / it.total else null }
+            val heroLabelText = if (recordsStartLine != null) {
+                strings.text("wrapped.slide.year_discoveries.records_start", recordsStartLine.value.format(strings))
+            } else {
+                hero?.displayLabel(strings)
+            }
             WrappedRenderModel(
                 kicker = kicker, title = null, titleDetail = null,
-                heroValue = hero?.value?.format(strings), heroLabel = hero?.displayLabel(strings),
+                heroValue = hero?.value?.format(strings), heroLabel = heroLabelText,
                 tiles = body.drop(1).map { it.tile(strings) },
                 rank = ranking.mapIndexed { i, r ->
                     val name = r.nameKey?.let { key ->

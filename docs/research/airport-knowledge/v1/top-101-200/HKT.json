@@ -1,0 +1,75 @@
+{
+  "schemaVersion": "1",
+  "airportId": "00d7d5e1-f095-322e-a546-5ac73697ad76",
+  "iata": "HKT",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "Phuket International Airport passenger areas",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-hkt-main",
+      "airportId": "00d7d5e1-f095-322e-a546-5ac73697ad76",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport passenger terminals",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-hkt-wifi",
+      "placeId": "p-hkt-main",
+      "category": "WIFI",
+      "operator": "Airports of Thailand (Phuket)",
+      "instructionKey": "hkt.free_wifi"
+    }
+  ],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-hkt-1",
+      "url": "https://phuket.airportthai.co.th/service/facility/detail/276",
+      "publisher": "Airports of Thailand (Phuket)",
+      "locator": "Free Wi-Fi facility",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-hkt-wifi",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-hkt-1"
+      ]
+    }
+  ],
+  "copyEn": {
+    "hkt.free_wifi": "Free Wi-Fi is available in passenger areas at HKT."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "arrival",
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "WIFI"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}

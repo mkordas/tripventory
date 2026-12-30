@@ -1,0 +1,153 @@
+{
+  "schemaVersion": "1",
+  "airportId": "9187865a-f7d7-3e7c-a7b4-f577788f176d",
+  "iata": "AUS",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "Austin Bergstrom International Airport passenger areas",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-aus-main",
+      "airportId": "9187865a-f7d7-3e7c-a7b4-f577788f176d",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport passenger terminals",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-aus-wifi",
+      "placeId": "p-aus-main",
+      "category": "WIFI",
+      "operator": "Austin-Bergstrom International Airport",
+      "instructionKey": "aus.free_wifi"
+    },
+    {
+      "id": "svc-aus-water_refill",
+      "placeId": "p-aus-main",
+      "category": "WATER_REFILL",
+      "operator": "Austin-Bergstrom International Airport",
+      "instructionKey": "aus.water_refill"
+    },
+    {
+      "id": "svc-aus-lounge",
+      "placeId": "p-aus-main",
+      "category": "LOUNGE",
+      "operator": "Austin-Bergstrom International Airport",
+      "instructionKey": "aus.pay_per_use_lounge"
+    }
+  ],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-aus-1",
+      "url": "https://www.austintexas.org/plan-a-trip/getting-here/austin-flights/",
+      "publisher": "Visit Austin",
+      "locator": "Free Wi-Fi in terminal",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    },
+    {
+      "id": "ev-aus-2",
+      "url": "https://www.flyaustin.com/fly-aus-blog/ultimate-guide-aus-budget",
+      "publisher": "Austin-Bergstrom International Airport",
+      "locator": "Bottle refill stations; South Terminal moved into Barbara Jordan Terminal 2026-04-01",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    },
+    {
+      "id": "ev-aus-3",
+      "url": "https://www.flyaustin.com/fly-aus-blog/ultimate-guide-aus-budget",
+      "publisher": "Austin-Bergstrom International Airport",
+      "locator": "Official AUS guide confirms no pay-per-use lounge; South Terminal consolidated 2026-04-01",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-01-28"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-aus-wifi",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-aus-1"
+      ]
+    },
+    {
+      "subjectId": "svc-aus-water_refill",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-aus-2"
+      ]
+    },
+    {
+      "subjectId": "svc-aus-lounge",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-aus-3"
+      ]
+    }
+  ],
+  "copyEn": {
+    "aus.free_wifi": "Free Wi-Fi is available in passenger areas at AUS.",
+    "aus.water_refill": "Drinking water refill is available at AUS.",
+    "aus.pay_per_use_lounge": "No pay-per-use lounge is available at AUS."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "arrival",
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "WIFI"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "WATER_REFILL"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "LOUNGE"
+      ],
+      "status": "EXPLICIT_NO"
+    }
+  ]
+}

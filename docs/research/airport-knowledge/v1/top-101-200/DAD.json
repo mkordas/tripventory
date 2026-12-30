@@ -1,0 +1,75 @@
+{
+  "schemaVersion": "1",
+  "airportId": "ca9ee039-dc18-32ae-a683-efa0e77a360e",
+  "iata": "DAD",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "Da Nang International Airport passenger areas",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-dad-main",
+      "airportId": "ca9ee039-dc18-32ae-a683-efa0e77a360e",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport passenger terminals",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-dad-wifi",
+      "placeId": "p-dad-main",
+      "category": "WIFI",
+      "operator": "Da Nang International Airport",
+      "instructionKey": "dad.free_wifi"
+    }
+  ],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-dad-1",
+      "url": "https://danangairport.vn/facility-detail-page/brand-detail?bid=142",
+      "publisher": "Da Nang International Airport",
+      "locator": "Free Wi-Fi service",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-dad-wifi",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-dad-1"
+      ]
+    }
+  ],
+  "copyEn": {
+    "dad.free_wifi": "Free Wi-Fi is available in passenger areas at DAD."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "arrival",
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "WIFI"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}

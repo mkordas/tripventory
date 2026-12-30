@@ -36,7 +36,7 @@ class AeroDataBoxClient(
     private val circuitFailureThreshold = properties.circuitFailureThreshold
     private val circuitOpenDuration = properties.circuitOpenDuration
 
-    enum class Operation { SEARCH, NUMBER, SELECTION, BOARD, BATCH, LIVE_TRACKING, DETAIL }
+    enum class Operation { SEARCH, NUMBER, SELECTION, BOARD, BATCH, LIVE_TRACKING, DETAIL, DETAIL_PLAN, DETAIL_DELAYS }
     private data class Attempt(val generation: Long, val probe: Boolean)
     private data class Admission(val attempt: Attempt? = null, val reason: String? = null, val wait: Duration = Duration.ZERO)
     private val maxInFlight = properties.maxInFlight
@@ -145,13 +145,22 @@ class AeroDataBoxClient(
         val now = clock.instant()
         if (now < backoffUntil || probeInFlight) return Admission(reason = "backoff")
         prune(now)
-        if (attempts.size >= quotaRequests) return Admission(reason = "quota")
-        if ((operation == Operation.BOARD || operation == Operation.LIVE_TRACKING || operation == Operation.DETAIL) &&
-            attempts.size >= quotaRequests - boardReserve
+        // Protect the existing local budget in ordinary Flight Status (Tier 2)
+        // equivalents: the optional plan can double that charge, and Tier 3
+        // punctuality costs three times Tier 2 on the published direct plans.
+        // Actual provider entitlement and billing remain separate activation gates.
+        val units = when (operation) {
+            Operation.DETAIL_PLAN -> 2
+            Operation.DETAIL_DELAYS -> 3
+            else -> 1
+        }
+        if (attempts.size + units > quotaRequests) return Admission(reason = "quota")
+        if ((operation == Operation.BOARD || operation == Operation.LIVE_TRACKING || operation == Operation.DETAIL || operation == Operation.DETAIL_PLAN || operation == Operation.DETAIL_DELAYS) &&
+            attempts.size + units > quotaRequests - boardReserve
         ) {
             return Admission(reason = when (operation) {
                 Operation.BOARD -> "board_reserve"
-                Operation.DETAIL -> "detail_reserve"
+                Operation.DETAIL, Operation.DETAIL_PLAN, Operation.DETAIL_DELAYS -> "detail_reserve"
                 else -> "live_tracking_reserve"
             })
         }
@@ -168,7 +177,7 @@ class AeroDataBoxClient(
             if (!reserved) return Admission(reason = "journey_budget")
         }
         val admittedAt = clock.instant()
-        attempts.addLast(admittedAt)
+        repeat(units) { attempts.addLast(admittedAt) }
         nextRequestAt = admittedAt.plus(minRequestInterval)
         inFlight++
         val probe = circuitOpen

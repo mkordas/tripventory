@@ -25,7 +25,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.selection.DisableSelection
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -57,6 +56,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import io.tripventory.compose.explore.SightScoreProfile
 import io.tripventory.compose.airport.AirportRunwayMap
 import io.tripventory.shared.api.AirportKnowledgeDto
 import io.tripventory.shared.api.AirportProfileDto
@@ -79,7 +79,8 @@ internal data class AirportPassportFacts(
 
 internal data class AirportPassportData(
     val airport: AirportSnapshotEntryDto,
-    val facts: AirportPassportFacts
+    val facts: AirportPassportFacts,
+    val publishedScoresAvailable: Boolean = false
 )
 
 internal fun airportPassportFacts(iata: String, flights: List<SavedFlightOption>, historyComplete: Boolean = true): AirportPassportFacts {
@@ -176,6 +177,8 @@ internal fun AirportPassport(
     ) { weather, _ ->
         BoxWithConstraints(Modifier.fillMaxWidth().testTag("airport-passport")) {
             val wide = airportPassportUsesTwoColumns(maxWidth.value, LocalDensity.current.fontScale, hasClock || weather != null || (hasVisits && hasKnowledge))
+            val scoreData = data?.takeIf { it.airport.geoEntityId == airport.geoEntityId }
+            val wideRated = wide && scoreData?.airport?.score != null
             val identity: @Composable () -> Unit = {
                 AirportPassportHeader(profile, data)
                 AirportPassportVisits(data, onOpenFlights)
@@ -191,17 +194,22 @@ internal fun AirportPassport(
                         }
                         Column(Modifier.weight(0.4f).testTag("airport-passport-right"), verticalArrangement = Arrangement.spacedBy(16.dp)) {
                             AirportPassportStrip(profile, weather, hasClock)
+                            if (!wideRated) AirportPassportScore(scoreData)
                             if (hasVisits) AirportPassportKnowledge(knowledgeGroups, onOpenUrl, resetKey = knowledge)
-                            if (profile.flightBoard == null) connections()
+                            if (!wideRated && !profile.hasFlightBoard) connections()
                         }
                     }
                 } else {
                     Column(Modifier.fillMaxWidth().testTag("airport-passport-left"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         identity()
+                        AirportPassportScore(scoreData)
                         AirportPassportKnowledge(knowledgeGroups, onOpenUrl, resetKey = knowledge)
                         AirportPassportStrip(profile, weather, hasClock)
                     }
                 }
+                // Let the chart and its criteria share one full-width card on large displays.
+                // This avoids a tall, narrow sidebar with an otherwise empty primary column.
+                if (wideRated) AirportPassportScore(scoreData)
                 profile.runways?.let { AirportRunwayMap(airport.geoEntityId, it) }
                 Surface(
                     modifier = Modifier.fillMaxWidth().testTag("airport-drawers"),
@@ -210,14 +218,54 @@ internal fun AirportPassport(
                 ) {
                     Column(Modifier.fillMaxWidth()) {
                         AirportPassportDetails(profile, data?.airport, weather, strings, extraDetails)
-                        if (profile.flightBoard != null) {
+                        if (profile.hasFlightBoard) {
                             HorizontalDivider()
                             boardContent()
                         }
                     }
                 }
-                if (!wide && profile.flightBoard == null) connections()
+                if ((!wide || wideRated) && !profile.hasFlightBoard) connections()
             }
+        }
+    }
+}
+
+/** Slot 3. Without a catalogue row the score is unknown, so nothing is claimed either way. */
+@Composable
+internal fun AirportPassportScore(data: AirportPassportData?) {
+    if (data == null) return
+    val strings = LocalUiStrings.current
+    val published = data.airport.score
+    if (published == null) {
+        // An old or unqualified public catalogue still offers useful airport facts, not proof of no rating.
+        val known = data.publishedScoresAvailable
+        Text(
+            strings.text(UiTextAviation.AIRPORT_SCORE_TITLE) + " · " + strings.text(
+                if (known) UiTextAviation.AIRPORT_SCORE_UNRATED else UiTextAviation.AIRPORT_SCORE_UNKNOWN
+            ),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.testTag(if (known) "airport-passport-unrated" else "airport-passport-score-unknown")
+        )
+        return
+    }
+    Surface(
+        modifier = Modifier.fillMaxWidth().testTag("airport-passport-score"),
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surfaceContainerLow
+    ) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(strings.text(UiTextAviation.AIRPORT_SCORE_TITLE), style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.SemiBold)
+            SightScoreProfile(
+                score = published.score,
+                heading = strings.text(
+                    UiTextAviation.AIRPORT_SCORE_RANK,
+                    strings.integer(published.rank.toLong()),
+                    strings.integer(published.rankedCount.toLong())
+                ),
+                airport = true
+            )
         }
     }
 }

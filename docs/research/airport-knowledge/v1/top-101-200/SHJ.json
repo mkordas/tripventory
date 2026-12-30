@@ -1,0 +1,75 @@
+{
+  "schemaVersion": "1",
+  "airportId": "98246400-943b-35d4-9ed2-bd3b025c05d0",
+  "iata": "SHJ",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "Sharjah International Airport passenger areas",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-shj-main",
+      "airportId": "98246400-943b-35d4-9ed2-bd3b025c05d0",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport passenger terminals",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-shj-wifi",
+      "placeId": "p-shj-main",
+      "category": "WIFI",
+      "operator": "Sharjah Airport",
+      "instructionKey": "shj.free_wifi"
+    }
+  ],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-shj-1",
+      "url": "https://www.sharjahairport.ae/en/traveller/airport-facilities/facilities/wi-fi/",
+      "publisher": "Sharjah Airport",
+      "locator": "Free Wi-Fi",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-shj-wifi",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-shj-1"
+      ]
+    }
+  ],
+  "copyEn": {
+    "shj.free_wifi": "Free Wi-Fi is available in passenger areas at SHJ."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "arrival",
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "WIFI"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}

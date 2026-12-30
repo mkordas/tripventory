@@ -1,0 +1,114 @@
+{
+  "schemaVersion": "1",
+  "airportId": "20299a30-a4c4-31c0-98a6-df4e0bc5cd11",
+  "iata": "AEP",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "Aeroparque Jorge Newbery passenger areas",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-aep-main",
+      "airportId": "20299a30-a4c4-31c0-98a6-df4e0bc5cd11",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport passenger terminals",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-aep-wifi",
+      "placeId": "p-aep-main",
+      "category": "WIFI",
+      "operator": "Aeropuertos Argentina",
+      "instructionKey": "aep.free_wifi"
+    },
+    {
+      "id": "svc-aep-water_refill",
+      "placeId": "p-aep-main",
+      "category": "WATER_REFILL",
+      "operator": "Aeropuertos Argentina",
+      "instructionKey": "aep.water_refill"
+    }
+  ],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-aep-1",
+      "url": "https://www.aeropuertosargentina.com/es/AEP/informacion-general/servicios-gratuitos",
+      "publisher": "Aeropuertos Argentina",
+      "locator": "Free Wi-Fi in passenger terminal",
+      "sourceLanguage": "es",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    },
+    {
+      "id": "ev-aep-2",
+      "url": "https://www.aeropuertosargentina.com/es/AEP/informacion-general/servicios-gratuitos",
+      "publisher": "Aeropuertos Argentina",
+      "locator": "Free drinking water refill stations",
+      "sourceLanguage": "es",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-aep-wifi",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-aep-1"
+      ]
+    },
+    {
+      "subjectId": "svc-aep-water_refill",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-aep-2"
+      ]
+    }
+  ],
+  "copyEn": {
+    "aep.free_wifi": "Free Wi-Fi is available in passenger areas at AEP.",
+    "aep.water_refill": "Drinking water refill is available at AEP."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "arrival",
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "WIFI"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "WATER_REFILL"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}
