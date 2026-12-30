@@ -1345,13 +1345,9 @@ class OverviewWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#country-profile-screen")).isVisible()
         assertThat(page.locator("#cp-name")).containsText(countryName)
         assertThat(page.locator("#cp-back-button")).hasText("Overview")
-        val detailListPeer = checkNotNull(page.locator("#main-scroll-list").elementHandle())
         page.goBack()
         page.waitForCondition { page.url().endsWith("#/overview") }
         page.locator("#country-profile-screen").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
-        // Different route scroll states must not share a native accessibility peer.
-        page.waitForCondition { detailListPeer.evaluate("node => !node.isConnected") == true }
-        detailListPeer.dispose()
         // A terminal unavailable predecessor is not a reason to wait for a later permission grant.
         // No post-Back scroll helper: the real saved anchor must already be restored.
         fun retainedCountry() {

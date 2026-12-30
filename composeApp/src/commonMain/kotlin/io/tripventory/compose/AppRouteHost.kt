@@ -466,12 +466,9 @@ internal fun AppRouteHost(
             if (isOverviewPage && route != AppRoute.Trash && route !is AppRoute.TravelStory) {
                 OverviewAnchor(route, mainListState, overviewItemsBeforeWidgets)
             }
-            // The retained scroll state belongs to this route/account, whereas the native
-            // accessibility scroller is a layout-node peer. Do not reuse the previous
-            // route's peer (and its browser scroll origin) for a different LazyListState.
-            androidx.compose.runtime.key(accountNamespace, mainListState) {
             androidx.compose.foundation.text.selection.SelectionContainer { LazyColumn(
                 state = mainListState,
+                userScrollEnabled = rarityNavigation.scrollEnabled,
                 modifier = Modifier.widthIn(max = mainContentMaxWidth).fillMaxSize().testTag("main-scroll-list").then(rarityNavigation.listModifier),
                 contentPadding = listLayout.padding,
                 verticalArrangement = Arrangement.spacedBy(listLayout.itemSpacing)
@@ -926,7 +923,7 @@ internal fun AppRouteHost(
                 if (route is AppRoute.StampAlbum) item { placeContent(ExploreSection.ALBUM) }
                 geoNamesAttributionItem(route, selectedDestination, isCountryMemories, isOverviewPage,
                     overviewWidgetsVisible, uriHandler, strings)
-            }} } // scoped list peer; retained LazyListState stays outside this key
+            }}
                             if (chrome.showFloatingCapture && !isFirstRunOverview) {
                                 FloatingActionButton(
                                     onClick = { showQuickCapture = true },

@@ -842,6 +842,18 @@ abstract class WebE2ESupport {
         page().mouse().click(target.x + target.width / 2.0, target.y + target.height / 2.0)
     }
 
+    /** Material's 48dp accessible target can surround a shorter outlined button.
+     * Require the actual continuous rim even when the touch target adds vertical padding. */
+    protected fun Locator.requirePaintedStoryShare(): PaintBounds {
+        scrollComposeInMainList(minimumStableMillis = 350L)
+        check(isEnabled()) { "Story share action is disabled: $this" }
+        return requireStablePaintedBounds(paintReady = { image ->
+            (0..image.height / 6).any { inset ->
+                hasOverviewDisclosureOutline(image.getSubimage(0, inset, image.width, image.height - 2 * inset))
+            }
+        })
+    }
+
     protected fun Page.openOverviewDetails(countries: Boolean = false) {
         locator("#navigation-overview").clickCompose()
         waitForCondition { url().endsWith("#/overview") }

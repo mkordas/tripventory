@@ -4,6 +4,8 @@ package io.tripventory.compose
 expect fun platformRouteHash(): String
 
 internal expect fun platformNeedsOverviewSemanticsRebind(): Boolean
+/** True for a live native browser scroll container; null during attachment. Read only. */
+internal expect fun platformOverviewMirrorScrollActive(): Boolean?
 
 /** Read-only check of the browser scroll mirror: null when it has not yet settled. */
 internal expect fun platformOverviewMirrorNeedsRefresh(expectedShelfTop: Double, expectedShelfHeight: Double): Boolean?

@@ -169,6 +169,31 @@ internal suspend fun refreshOverviewRarityScrollMirror(
     return restored == before && mirrorNeedsRefresh(restored) == false
 }
 
+/** Compose Web 1.13 clears its native scroll-offset bookkeeping when ScrollBy
+ * semantics is removed. Re-enable in finally, and only after a bounded confirmed
+ * mismatch: preserving the LazyListState avoids replacing the whole accessibility tree.
+ * No DOM write, pointer synthesis, or scroll movement is performed here. */
+internal suspend fun resetOverviewMirrorScrollRange(
+    current: () -> Boolean,
+    scrollActive: () -> Boolean?,
+    setEnabled: (Boolean) -> Unit,
+    nextFrame: suspend () -> Unit,
+): Boolean {
+    if (!current() || scrollActive() != true) return false
+    setEnabled(false)
+    try {
+        repeat(3) {
+            nextFrame()
+            currentCoroutineContext().ensureActive()
+            if (!current()) return false
+            if (scrollActive() == false) return true
+        }
+        return false
+    } finally {
+        setEnabled(true)
+    }
+}
+
 /** A missing or still mounting accessibility shelf is not proof of alignment.
  * Observe real frames until a stable aligned mirror is witnessed; allow at most
  * two corrective pulses during an owner/route/gesture-bound return. */
@@ -180,8 +205,10 @@ internal suspend fun settleOverviewRarityScrollMirror(
     pulsePx: Float,
     move: suspend (Float) -> Float,
     nextFrame: suspend () -> Unit,
+    resetRange: suspend () -> Boolean = { false },
 ): Boolean {
     var aligned = 0
+    var resetAttempted = false
     var pulses = 0
     while (current()) {
         val observed = settledOverviewRarityFrame(current, frame, nextFrame)
@@ -189,6 +216,13 @@ internal suspend fun settleOverviewRarityScrollMirror(
             false -> if (++aligned >= 8) return true
             true -> {
                 aligned = 0
+                if (!resetAttempted) {
+                    resetAttempted = true
+                    if (resetRange()) {
+                        nextFrame()
+                        continue
+                    }
+                }
                 if (++pulses > 2) return false
                 refreshOverviewRarityScrollMirror(current, frame, position, mirrorNeedsRefresh, pulsePx, move, nextFrame)
             }
@@ -331,7 +365,7 @@ internal fun overviewRarityScrollKey(key: Key, type: KeyEventType): Boolean =
     type == KeyEventType.KeyDown && key in setOf(Key.DirectionUp, Key.DirectionDown, Key.PageUp, Key.PageDown,
         Key.MoveHome, Key.MoveEnd, Key.Spacebar, Key.Tab)
 
-internal class OverviewRarityNavigation(val open: (String) -> Unit, val listModifier: Modifier)
+internal class OverviewRarityNavigation(val open: (String) -> Unit, val listModifier: Modifier, val scrollEnabled: Boolean)
 
 /** A captured anchor belongs to one account/cache and one detail round trip. Consume it
  * on return, never on a later refresh/regrant, and do not interrupt a current user scroll. */
@@ -359,6 +393,7 @@ internal fun rememberOverviewRarityNavigation(
     val findsNow by rememberUpdatedState(state)
     val readyNow by rememberUpdatedState(predecessorsReady)
     val positioned = remember(route, list) { mutableStateOf(false) }
+    val scrollEnabled = remember(route, list) { mutableStateOf(true) }
     val userScrollEpoch = remember(accountNamespace, readCache) { mutableLongStateOf(0L) }
     val density = LocalDensity.current.density
     val listModifier = if (route != AppRoute.Overview) Modifier else Modifier
@@ -445,6 +480,16 @@ internal fun rememberOverviewRarityNavigation(
                         pulsePx = 2f * density,
                         move = { if (currentShelf()) list.scrollBy(it) else 0f },
                         nextFrame = { withFrameNanos { } },
+                        resetRange = {
+                            if (!currentShelf()) false else withTimeoutOrNull(250L) {
+                                resetOverviewMirrorScrollRange(
+                                    current = ::active,
+                                    scrollActive = ::platformOverviewMirrorScrollActive,
+                                    setEnabled = { scrollEnabled.value = it },
+                                    nextFrame = { withFrameNanos { } },
+                                )
+                            } == true
+                        },
                     )
             }
         }
@@ -462,7 +507,7 @@ internal fun rememberOverviewRarityNavigation(
         anchor = list.captureOverviewRarityAnchor(root, readCache, stamp, userScrollEpoch.longValue)
         navigate(AppRoute.EntityCard(root, overviewRoot = root))
     }
-    return OverviewRarityNavigation(open, listModifier)
+    return OverviewRarityNavigation(open, listModifier, scrollEnabled.value)
 }
 
 internal typealias RarestFindsCache = RarestFindsCacheDto
