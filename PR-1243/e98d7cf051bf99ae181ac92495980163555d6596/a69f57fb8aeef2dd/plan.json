@@ -1,0 +1,30 @@
+{
+  "pr": 1243,
+  "head": "e98d7cf051bf99ae181ac92495980163555d6596",
+  "revision": "e98d7cf051bf99ae181ac92495980163555d6596",
+  "spec": "explore-collections-entry-phone, explore-collections-entry-360-phone, collections-explore-header-phone",
+  "views": [
+    "explore-collections-entry-phone",
+    "explore-collections-entry-360-phone",
+    "collections-explore-header-phone"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "collections-explore-header-phone": "mobile",
+    "explore-collections-entry-phone": "mobile",
+    "explore-collections-entry-360-phone": "mobile-compact"
+  },
+  "merge": {
+    "revision": "ba4e45ee36f306efe5f73f8aea08d93141904a27",
+    "base": "1ea4e18ea630d158260da367cf808cafc2a872d3",
+    "run": 52784769288,
+    "attempt": 1,
+    "job": 163397290655,
+    "artifacts": {
+      "web-e2e-backend-jar": 18261876013,
+      "web-e2e-revision": 18261766368,
+      "web-e2e-wasm-dist": 18260877456
+    }
+  },
+  "key": "a69f57fb8aeef2dd"
+}
