@@ -324,12 +324,40 @@ WATER_EVIDENCE["VUT"] = ("DEPENDS_ON_REGION", "URBAN_AND_REMOTE",
 WATER_EVIDENCE["PYF"] = ("DEPENDS_ON_REGION", "URBAN_AND_REMOTE",
                           "https://www.smartraveller.gov.au/destinations/pacific/french-polynesia")
 WATER_EVIDENCE = {**EXTRA_WATER_EVIDENCE, **WATER_EVIDENCE}
+# Unknown-water sweep, checked 2026-12-30. Breakaway regions use the advice page
+# that covers them; Western Sahara uses the Morocco page that includes it.
+_STATE = "https://travel.state.gov/en/international-travel/travel-advisories"
+WATER_SWEEP = {
+    "ABKHAZIA": ("DEPENDS_ON_REGION", "URBAN_AND_REMOTE", "https://www.gov.uk/foreign-travel-advice/georgia/health"),
+    "SOUTH_OSSETIA": ("DEPENDS_ON_REGION", "URBAN_AND_REMOTE", "https://www.gov.uk/foreign-travel-advice/georgia/health"),
+    "TRANSNISTRIA": ("BOIL_FIRST", "BOILED_OR_BOTTLED", "https://www.gov.uk/foreign-travel-advice/moldova/health"),
+    "TKL": ("BOIL_FIRST", "BOILED_OR_BOTTLED", "https://www.gov.uk/foreign-travel-advice/cook-islands-tokelau-and-niue/health"),
+    "ESH": ("BOIL_FIRST", "BOILED_OR_BOTTLED", "https://www.smartraveller.gov.au/destinations/africa/morocco"),
+    "ASCENSION_ISLAND": ("SAFE_TO_DRINK", "PUBLIC_SUPPLY",
+                         "https://www.ascension.gov.ac/wp-content/uploads/2019/07/20190528-Moving-to-Ascension-2.pdf"),
+    "UZB": ("BOIL_FIRST", "BOILED_OR_BOTTLED",
+            "https://travel.state.gov/content/travel/en/international-travel/International-Travel-Country-Information-Pages/Uzbekistan.html"),
+    "ATG": ("SAFE_TO_DRINK", "PUBLIC_SUPPLY", f"{_STATE}/antigua-and-barbuda.html"),
+    "BLM": ("SAFE_TO_DRINK", "PUBLIC_SUPPLY", f"{_STATE}/saint-barthelemy.html"),
+    "BHS": ("DEPENDS_ON_REGION", "URBAN_AND_REMOTE", f"{_STATE}/the-bahamas.html"),
+    "BIH": ("DEPENDS_ON_REGION", "URBAN_AND_REMOTE",
+            "https://travel.state.gov/content/travel/en/international-travel/International-Travel-Country-Information-Pages/BosniaandHerzegovina.html"),
+    "SXM": ("BOIL_FIRST", "BOILED_OR_BOTTLED", f"{_STATE}/sint-maarten.html"),
+    "SINT_EUSTATIUS": ("BOIL_FIRST", "BOILED_OR_BOTTLED", f"{_STATE}/saba-and-sint-eustatius.html"),
+    "SOMALILAND": ("BOIL_FIRST", "BOILED_OR_BOTTLED", f"{_STATE}/somalia.html"),
+    "VAT": ("SAFE_TO_DRINK", "PUBLIC_SUPPLY", f"{_STATE}/italy.html"),
+    "WLF": ("DEPENDS_ON_REGION", "URBAN_AND_REMOTE",
+            "https://www.ieom.fr/IMG/rapport_annuel_ieom_wallis-et-futuna_2020/index-81.html"),
+}
+WATER_EVIDENCE.update(WATER_SWEEP)
 REPLAYED_WATER = frozenset(['ABW', 'ARE', 'LUX', 'SJM', 'SVALBARD', 'TUV', 'VIR'])
 
 
 def authoritative_water(key: str) -> tuple[str, str, str, str]:
     if key in WATER_EVIDENCE:
         verdict, scope, url = WATER_EVIDENCE[key]
+        if key in WATER_SWEEP:
+            return verdict, scope, url, "2027-01-29"
         return verdict, scope, url, "2027-01-24" if key in REPLAYED_WATER else "2027-01-23"
     return ("NOT_APPLICABLE" if key in UNINHABITED_OR_NON_CIVILIAN else "UNKNOWN", "", "", "")
 

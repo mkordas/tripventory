@@ -79,9 +79,9 @@
       "unknown": 97
     },
     "tap_water": {
-      "verified": 240,
+      "verified": 256,
       "notApplicable": 7,
-      "unknown": 23
+      "unknown": 7
     },
     "power_sockets": {
       "verified": 264,

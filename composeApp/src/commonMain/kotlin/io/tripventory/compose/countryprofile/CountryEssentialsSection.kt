@@ -1,5 +1,8 @@
 package io.tripventory.compose.countryprofile
 
+import io.tripventory.shared.countryprofile.EntryOutcome
+import io.tripventory.compose.UiStrings
+import io.tripventory.compose.platformLanguageTag
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.height
@@ -88,7 +91,8 @@ internal fun CountryEssentialsSection(
     val home = directory.countries.find { it.key == travellerSettings.homeCountryKey }
     val differentVoltage = home?.low != null && home.high != null &&
         ((ess.power.voltageMax ?: Int.MAX_VALUE) < home.low || (ess.power.voltageMin ?: 0) > home.high)
-    val activePassport = travellerSettings.passportNationalities.firstOrNull()
+    val activePassport = travellerSettings.activePassport(strings.language.code, platformLanguageTag())
+    val passportAssumed = activePassport != null && travellerSettings.passportNationalities.isEmpty()
     var detail by remember(profile.mapKey) { mutableStateOf("") }
     var expandedList by remember(profile.mapKey) { mutableStateOf(false) }
     val voltage = listOfNotNull(ess.power.voltageMin, ess.power.voltageMax).distinct().joinToString("–")
@@ -172,7 +176,7 @@ internal fun CountryEssentialsSection(
                     color = Color(0xFF879CF3),
                 )
             }
-            // Only confirmed citizenship can produce a verdict.
+            // An assumed citizenship is labelled in the dialog and replaced by any explicit choice.
             EssentialTile(
                 title = entryTitle,
                 subtitle = entryRule.caveatKey?.takeUnless {
@@ -260,7 +264,18 @@ internal fun CountryEssentialsSection(
                             }
 
                             // Entry rule caveat / conflict warning banner (when applicable)
-                            val hasEntryNotes = !entryRule.summaryNote.isNullOrBlank() ||
+                            val summaryNote = when {
+                                activePassport == null -> strings.text("cp.entry.select_passport")
+                                entryRule.outcome == EntryOutcome.UNSUPPORTED_CITIZENSHIP -> strings.text("cp.entry.pl_only")
+                                else -> entryRule.summaryNote
+                            }
+                            if (passportAssumed) Text(
+                                strings.text("cp.entry.assumed_passport", activePassport.orEmpty()),
+                                style = MaterialTheme.typography.labelMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.testTag("cp-entry-assumed"),
+                            )
+                            val hasEntryNotes = !summaryNote.isNullOrBlank() ||
                                 !entryRule.regionalCaveat.isNullOrBlank() ||
                                 !entryRule.conflictWarning.isNullOrBlank()
                             if (hasEntryNotes) {
@@ -280,7 +295,7 @@ internal fun CountryEssentialsSection(
                                                 color = Color(0xFFFF9A9A),
                                             )
                                         }
-                                        entryRule.summaryNote?.takeIf { it.isNotBlank() }?.let { note ->
+                                        summaryNote?.takeIf { it.isNotBlank() }?.let { note ->
                                             Text(
                                                 text = note,
                                                 style = MaterialTheme.typography.bodySmall,
@@ -347,6 +362,7 @@ internal fun CountryEssentialsSection(
                             ess.languages.scriptSpecimen?.let { Text(countryNativeText(profile.mapKey, it)) }
                             ess.phrases.forEach { phrase ->
                                 Text(countryNativeText(profile.mapKey, phrase.nativeText))
+                                phraseMeaning(phrase.key, strings)?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
                                 phrase.transliteration?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
                             }
                         }
@@ -469,13 +485,23 @@ internal fun CountryEssentialsSection(
                         style = MaterialTheme.typography.titleSmall,
                         fontWeight = FontWeight.SemiBold,
                     )
+                    var openPhrase by remember(profile.mapKey) { mutableStateOf("") }
                     ess.phrases.forEach { ph ->
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
+                        val meaning = phraseMeaning(ph.key, strings)
+                        Column(
+                            Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                                .clickable(enabled = meaning != null, onClickLabel = strings.text("cp.phrases.show_meaning")) {
+                                    openPhrase = if (openPhrase == ph.key) "" else ph.key
+                                }.testTag("cp-phrase-${ph.key}"),
+                            verticalArrangement = Arrangement.Center,
                         ) {
-                            Text(countryNativeText(profile.mapKey, ph.nativeText), modifier = Modifier.weight(1f), style = if (arrival) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
-                            Text(ph.transliteration ?: "", modifier = Modifier.weight(1f), textAlign = TextAlign.End, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                                Text(countryNativeText(profile.mapKey, ph.nativeText), modifier = Modifier.weight(1f), style = if (arrival) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+                                Text(ph.transliteration ?: "", modifier = Modifier.weight(1f), textAlign = TextAlign.End, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                            if (openPhrase == ph.key && meaning != null) Text(meaning,
+                                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary,
+                                modifier = Modifier.testTag("cp-phrase-meaning"))
                         }
                     }
                 }
@@ -776,4 +802,12 @@ private fun durationText(offset: String, strings: io.tripventory.compose.UiStrin
         if (hours > 0) "$hours $unit" else null,
         if (minutes > 0) "$minutes min" else null,
     ).joinToString(" ")
+}
+
+private fun phraseMeaning(key: String, strings: UiStrings): String? = when (key) {
+    "hello", "greeting" -> strings.text("cp.phrases.hello")
+    "thanks" -> strings.text("cp.phrases.thanks")
+    "how_much", "price" -> strings.text("cp.phrases.how_much")
+    "help" -> strings.text("cp.phrases.help")
+    else -> null
 }

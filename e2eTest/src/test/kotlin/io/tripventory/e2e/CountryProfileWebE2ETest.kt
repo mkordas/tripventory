@@ -39,7 +39,8 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#cp-tile-entry")).hasCount(0)
         page.locator("#cp-tab-overview").clickCompose()
         assertThat(page.locator("#cp-fx-card")).isVisible()
-        assertThat(page.locator("#cp-tile-entry")).containsText("Choose citizenship")
+        // en-GB browser: citizenship is assumed until the traveller chooses one.
+        assertThat(page.locator("#cp-tile-entry")).containsText("GB")
         val water = page.locator("#cp-tile-water")
         water.clickCompose(requireWholeBounds = true)
         assertThat(page.locator("#cp-detail")).containsText("Cold mains water")
@@ -238,7 +239,7 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
         assertThat(home).containsText("Poland")
         val citizenship = page.locator("#ts-field-passport")
         citizenship.scrollComposeIntoView(bottomInset = 32.0)
-        assertThat(citizenship).containsText("Not set")
+        assertThat(citizenship).containsText("GB · default")
         traveller.scrollComposeIntoView(bottomInset = 32.0)
         captureEvidence("country-profile-settings-phone")
         citizenship.clickCompose()
