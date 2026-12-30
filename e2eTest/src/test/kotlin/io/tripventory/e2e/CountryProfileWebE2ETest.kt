@@ -283,6 +283,48 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
+    @Tag("mobile")
+    fun `country opened as a place shows the same premium profile with TP, places and check-in`() = withFailureArtifact {
+        enableManualCountryMarking()
+        val countries = httpClient.send(
+            backendRequest("/api/v1/countries").header("Accept-Language", "en").GET().build(),
+            java.net.http.HttpResponse.BodyHandlers.ofString(),
+        )
+        val id = com.google.gson.JsonParser.parseString(countries.body()).asJsonObject.getAsJsonArray("countries")
+            .map { it.asJsonObject }.single { it["mapKey"].asString == "SABA" }["geoEntityId"].asString
+
+        page.navigate("$webBaseUrl/#/explore/$id?overviewRoot=$id")
+        assertThat(page.locator("#country-profile-screen")).isVisible()
+        assertThat(page.locator("#cp-name")).hasText("Saba")
+        assertThat(page.locator("#cp-back-button")).hasText("Overview")
+        assertThat(page.locator("#entity-tp")).containsText("TP")
+        assertThat(page.locator("#entity-card")).hasCount(0)
+        assertThat(page.locator("#cp-tile-power")).isVisible()
+        assertThat(page.locator("#cp-tile-water")).isVisible()
+        captureEvidence("country-profile-saba-phone")
+        val parents = page.locator("#entity-parents")
+        parents.scrollComposeIntoView(bottomInset = 32.0)
+        assertThat(parents).containsText("Netherlands")
+        captureEvidence("country-profile-saba-places-phone")
+
+        page.locator("#entity-mark-visited").clickComposeInMainList()
+        page.locator("#checkin-confirm").clickComposeInMainList()
+        val moment = page.locator("#ink-in-moment")
+        assertThat(page.locator("#entity-notice")).isVisible()
+        if (moment.count() > 0) moment.locator("#ink-in-continue").clickCompose()
+        assertThat(page.locator("#entity-mark-visited")).containsText("Log another visit")
+        page.locator("#cp-tab-my-story").clickComposeInMainList()
+        assertThat(page.locator("#entity-visit")).hasCount(1)
+        captureEvidence("country-profile-saba-story-phone")
+
+        // The keyed address is the same page over the same visits.
+        page.navigate("$webBaseUrl/#/country/SABA/my-story")
+        assertThat(page.locator("#entity-tp")).isVisible()
+        assertThat(page.locator("#entity-visit")).hasCount(1)
+    }
+
+    @Test
+    @Tag("smoke")
     fun `country profile renders wide editorial split layout on desktop`() = withFailureArtifact {
         stubFreshFxFixture()
         page.navigate("$webBaseUrl/#/country/ISL")

@@ -89,6 +89,7 @@ interface FlightApi {
     /** null when the flight has not landed yet or the server cannot answer. */
     suspend fun flightLanding(flightId: String): FlightLandingDto? = null
     suspend fun refreshDetailTimes(flightId: String): io.tripventory.shared.api.FlightDetailTimesDto? = null
+    suspend fun flightMedians(flightId: String): io.tripventory.shared.api.FlightDetailTimesDto? = null
     /** Bind journey transport through decorators as well as a direct network client.
      * Local injected/test implementations have no account-token transport to bind.
      */
@@ -327,6 +328,11 @@ class KtorFlightApi(
         call { token -> http.get("$baseUrl/api/v1/flights/$flightId/country-stay") { authed(token) }.body<FlightLandingDto>() }
     } catch (error: ApiCallException) {
         if (error.statusCode == 404) null else throw error
+    }
+
+    override suspend fun flightMedians(flightId: String): io.tripventory.shared.api.FlightDetailTimesDto = call { token ->
+        http.post("$baseUrl/api/v1/flights/$flightId/detail-times?delays=true") { authed(token) }
+            .body<io.tripventory.shared.api.FlightDetailTimesDto>()
     }
 
     override suspend fun refreshDetailTimes(flightId: String): io.tripventory.shared.api.FlightDetailTimesDto = call { token ->

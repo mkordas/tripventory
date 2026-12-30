@@ -523,10 +523,12 @@ class OverviewWebE2ETest : WebE2ESupport() {
                     assertEquals("Collected place: $name", it.getAttribute("aria-label"))
                 }
             }
-            // The redesigned tile displays earned/total tiers, not a textual rarity
-            // pill. Verify the actual tier and unlocked fixture via its accessible
-            // action, numeric progress, earned milestone and named collected art.
-            assertThat(trophy.locator("#trophy-tier-count-world_icons")).hasText("1/2")
+            // The redesigned tile displays a faceted TierEmblem and the current tier
+            // label instead of an earned/total numeric pill.
+            assertThat(trophy.locator("#trophy-tier-emblem-world_icons")).isVisible()
+            assertThat(trophy.locator("#trophy-tier-emblem-world_icons"))
+                .hasAttribute("aria-label", "Rare")
+            assertThat(trophy.locator("#trophy-current-tier-world_icons")).hasText("Rare")
             assertThat(trophy.locator("#trophy-open-world_icons-rare"))
                 .hasAttribute("aria-label", "World icons · Rare")
             assertThat(trophy.locator("#trophy-progress-world_icons-rare")).hasCount(0)
@@ -698,6 +700,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         assertTrue(!because.innerText().contains("leisure visitors"))
         rarityDetails.clickComposeInMainList()
         because.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+        page.locator("#cp-tab-my-story").clickComposeInMainList()
         page.locator("#memory-hunt-start").clickComposeInMainList()
         val mark = page.locator("[id^='memory-hunt-mark-']").first()
         mark.waitFor()
@@ -908,19 +911,19 @@ class OverviewWebE2ETest : WebE2ESupport() {
         val firstBounds = wideCards.first()
         page.mouse().click(firstBounds.x + firstBounds.width / 2.0, firstBounds.y + firstBounds.height / 2.0)
         page.waitForCondition { page.url().endsWith("#/explore/$id?overviewRoot=$id") }
-        page.locator("#entity-back").waitFor()
+        page.locator("#cp-back-button").waitFor()
         page.goBack()
         page.waitForCondition { page.url().endsWith("#/overview") }
-        page.locator("#entity-back").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+        page.locator("#cp-back-button").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         revealShelf(retained = true)
         assertEquals(expectedIds, rows.evaluateAll("nodes => nodes.map(n => n.id.slice('overview-rarest-find-'.length))"))
         page.goForward()
         page.waitForCondition { page.url().endsWith("#/explore/$id?overviewRoot=$id") }
-        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#entity-back"))
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#cp-back-button"))
             .hasText("Overview")
-        page.locator("#entity-back").clickCompose()
+        page.locator("#cp-back-button").clickCompose()
         page.waitForCondition { page.url().endsWith("#/overview") }
-        page.locator("#entity-back").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+        page.locator("#cp-back-button").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         page.setViewportSize(390, 844)
         // Do not scroll the desktop list's retained accessibility coordinates during resize.
         // Wait for the compact navigation bar to meet the scroll viewport.
