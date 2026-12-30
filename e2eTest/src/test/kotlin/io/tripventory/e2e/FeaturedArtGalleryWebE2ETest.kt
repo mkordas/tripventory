@@ -25,11 +25,15 @@ class FeaturedArtGalleryWebE2ETest : WebE2ESupport() {
         val fallback = page.locator("[id='explore-result-sight:technik-museum-sinsheim']")
         fallback.waitFor()
         assertThat(fallback).containsText("Technik Museum Sinsheim")
+        assertThat(fallback).containsText("Landmark")
         assertThat(page.locator("[id^='explore-result-sight:technik-museum-sinsheim-art-ready-']")).hasCount(0)
         captureEvidence("featured-art-fallback-wide")
 
         page.setViewportSize(390, 844)
+        // Phone layout exposes the full-list switch inside the filter sheet.
+        page.locator("#explore-filter-toggle").clickComposeInMainList()
         page.locator("#explore-toggle-map").clickComposeInMainList()
+        page.locator("#explore-filter-toggle").clickComposeInMainList()
         page.locator("#explore-full-list-mode").waitFor()
         page.fillCompose("Search sights and UNESCO places", "Matterhorn")
         val phoneFeatured = page.locator("#explore-place-list [id^='explore-result-'][id$='-art-ready-ghost']")
@@ -42,6 +46,7 @@ class FeaturedArtGalleryWebE2ETest : WebE2ESupport() {
         val phoneFallback = page.locator("#explore-place-list [id='explore-result-sight:technik-museum-sinsheim']")
         phoneFallback.waitFor()
         assertThat(phoneFallback).containsText("Technik Museum Sinsheim")
+        assertThat(phoneFallback).containsText("Landmark")
         assertThat(page.locator("#explore-place-list [id^='explore-result-sight:technik-museum-sinsheim-art-ready-']")).hasCount(0)
         assertPhoneRowAboveNav(phoneFallback)
         captureEvidence("featured-art-fallback-phone")
@@ -54,7 +59,7 @@ class FeaturedArtGalleryWebE2ETest : WebE2ESupport() {
         val bounds = checkNotNull(row.boundingBox())
         val navTop = checkNotNull(nav.boundingBox()).y
         org.junit.jupiter.api.Assertions.assertTrue(
-            bounds.height > 0 && bounds.y + bounds.height <= navTop + 1,
+            bounds.height > 0 && bounds.y >= 0 && bounds.y + bounds.height <= navTop + 1,
             "The gallery row must sit fully above the phone navigation"
         )
         row.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.VISIBLE))
