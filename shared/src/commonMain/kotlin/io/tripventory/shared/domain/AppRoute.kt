@@ -35,6 +35,8 @@ sealed interface AppRoute {
     data class WrappedJourney(val from: String, val to: String) : AppRoute
     /** Travel Wrapped studio opened on the Worldmark template (`#/achievements?wrapped=worldmark`, TV-351). */
     data object WrappedWorldmark : AppRoute
+    /** Travel Wrapped studio opened on a typed contextual story (`#/achievements?story=...`, TV-519). */
+    data class WrappedStory(val launch: io.tripventory.shared.domain.wrapped.WrappedStoryLaunch) : AppRoute
     /** Deleted activities kept for 30 days, each with *Restore* (TV-217). */
     data object Trash : AppRoute
     /** Travel Story workspace, recording and reconstruction review (`#/story`, `#/story/<draftId>`, `#/story?mode=voice`). */
@@ -98,6 +100,7 @@ object AppRoutes {
         AppRoute.Achievements -> "#/achievements"
         is AppRoute.WrappedJourney -> "#/achievements?wrapped=${route.from}..${route.to}"
         AppRoute.WrappedWorldmark -> "#/achievements?wrapped=worldmark"
+        is AppRoute.WrappedStory -> "#/achievements?${io.tripventory.shared.domain.wrapped.WrappedStoryLaunch.toQuery(route.launch)}"
         AppRoute.Trash -> "#/trash"
         is AppRoute.TravelStory -> "#/story" + (route.draftId?.let { "/$it" } ?: "") + (if (route.startVoice) "?mode=voice" else "")
         is AppRoute.JourneyDetail -> "#/journeys/${route.journeyId}"
@@ -210,7 +213,8 @@ object AppRoutes {
                     AppRoute.CountryProfile(normalized, section)
                 }
             }
-            "achievements" -> if ("wrapped=worldmark" in query.split('&')) AppRoute.WrappedWorldmark
+            "achievements" -> io.tripventory.shared.domain.wrapped.WrappedStoryLaunch.parseQuery(query)?.let(AppRoute::WrappedStory)
+                ?: if ("wrapped=worldmark" in query.split('&')) AppRoute.WrappedWorldmark
             else query.split('&').firstOrNull { it.startsWith("wrapped=") }?.removePrefix("wrapped=")?.split("..")
                 ?.takeIf { it.size == 2 && isIsoDay(it[0]) && isIsoDay(it[1]) && it[0] <= it[1] }?.let { AppRoute.WrappedJourney(it[0], it[1]) }
                 ?: AppRoute.Achievements
