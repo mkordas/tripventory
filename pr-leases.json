@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "1065": {
+      "owner": "dot-b1003-rarity-mirror",
+      "expectedHead": "4d231301957b94cc3e4b30639efd00a6ab4e4648",
+      "baseHead": "7a3fd6de48ad01c15dc11e626d1c67b141960282",
+      "leaseUntil": "2026-12-30T09:15:08.225Z"
+    }
+  }
 }
