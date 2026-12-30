@@ -53,7 +53,7 @@ class CountryController(
 }
 
 data class CountryCategoryPreferenceRequest(
-    @field:Size(max = 32) val includedCategoryCodes: Set<String>,
+    @field:Size(max = 32) val includedCategoryCodes: Set<String>? = null,
     val countWesternSaharaCityVisits: Boolean? = null,
     val countIntegralOverseasInSovereign: Boolean? = null,
     val transitThresholdMinutes: Int? = null,

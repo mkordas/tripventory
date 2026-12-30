@@ -514,6 +514,7 @@ data class CountryProfileDto(
     val tripContext: CountryTripContextDto = CountryTripContextDto(),
     val similarCountryKeys: List<String> = emptyList(),
     val dataVersion: String = "v1",
+    val allowManualCountryMarking: Boolean = false,
 )
 
 @Serializable

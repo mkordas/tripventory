@@ -551,13 +551,27 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
         val map = page.locator("#explore-map-screen")
         map.waitFor()
         if (map.locator("#explore-phone-toolbar").isVisible) {
+            val exploreUrl = page.url()
+            check(exploreUrl.substringAfter('#') in setOf("/explore", "/explore/map"))
             val controls = map.locator("#explore-phone-filter-sheet-controls")
             if (!controls.isVisible) {
-                page.clickVisibleExploreTool("explore-filter-toggle", touch)
+                // The semantics can settle before the phone's painted toolbar reflows.
+                // Require the actual button pixels and its enclosing toolbar to agree
+                // before sending one real touch; a missed tap previously opened Settings.
+                val filter = map.locator("#explore-phone-toolbar").locator("#explore-filter-toggle")
+                val box = filter.requireStablePaintedBounds(verticalInset = 0.0, containerId = "explore-phone-toolbar")
+                check(page.url() == exploreUrl) { "Explore route changed before the filter action" }
+                if (touch) page.touchscreen().tap(box.x + box.width / 2.0, box.y + box.height / 2.0)
+                else page.mouse().click(box.x + box.width / 2.0, box.y + box.height / 2.0)
             }
             assertThat(controls).isVisible()
-            val toolbarAction = map.locator("#explore-candidate-preview-toggle")
-            if (touch) toolbarAction.tapComposeInMainList() else toolbarAction.clickComposeInMainList()
+            check(page.url() == exploreUrl) { "Filter action must stay in Explore" }
+            val toolbarAction = controls.locator("#explore-candidate-preview-toggle")
+            toolbarAction.scrollComposeInMainList(minimumStableMillis = 350L)
+            val action = toolbarAction.requireStablePaintedBounds(verticalInset = 0.0)
+            check(page.url() == exploreUrl) { "Explore route changed before the preview action" }
+            if (touch) page.touchscreen().tap(action.x + action.width / 2.0, action.y + action.height / 2.0)
+            else page.mouse().click(action.x + action.width / 2.0, action.y + action.height / 2.0)
         } else {
             page.clickVisibleExploreTool("explore-candidate-preview-toggle", touch)
         }
