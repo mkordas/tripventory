@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="25 25 58 58">
+  <title>Tripventory</title>
+  <defs>
+  <linearGradient id="g1" gradientUnits="userSpaceOnUse" x1="24" y1="12" x2="84" y2="98"><stop offset="0" stop-color="#4A5FC0"/><stop offset="0.5" stop-color="#293780"/><stop offset="1" stop-color="#121831"/></linearGradient>
+  <linearGradient id="g2" gradientUnits="userSpaceOnUse" x1="40" y1="28" x2="68" y2="78"><stop offset="0" stop-color="#FFFFFF"/><stop offset="0.45" stop-color="#DDE4FF"/><stop offset="1" stop-color="#879CF3"/></linearGradient>
+  <linearGradient id="g3" gradientUnits="userSpaceOnUse" x1="54" y1="32.4" x2="54" y2="61.6"><stop offset="0" stop-color="#26337A"/><stop offset="0.38" stop-color="#6F78D2"/><stop offset="0.62" stop-color="#F0AE8C"/><stop offset="1" stop-color="#F9D9A6"/></linearGradient>
+  <clipPath id="hole"><path d="M39.4,47a14.6,14.6 0,1 1,29.2 0a14.6,14.6 0,1 1,-29.2 0z"/></clipPath>
+  <clipPath id="tile"><rect x="25" y="25" width="58" height="58" rx="13"/></clipPath>
+  </defs>
+  <g clip-path="url(#tile)">
+  <path d="M0,0h108v108h-108z" fill="url(#g1)"/>
+  </g>
+  <path d="M54,80.5C53.1,80.5 52.4,80.1 51.8,79.2C47.6,72.6 35,61.6 35,47A19,19 0,0 1,73 47C73,61.6 60.4,72.6 56.2,79.2C55.6,80.1 54.9,80.5 54,80.5z" fill="url(#g2)"/>
+  <path d="M54,80.5C54.9,80.5 55.6,80.1 56.2,79.2C60.4,72.6 73,61.6 73,47A19,19 0,0 0,54 28z" fill="#3E52B0" fill-opacity="0.122"/>
+  <g clip-path="url(#hole)">
+  <path d="M39.4,47a14.6,14.6 0,1 1,29.2 0a14.6,14.6 0,1 1,-29.2 0z" fill="url(#g3)"/>
+  <path d="M42.8,42.8a4.6,4.6 0,1 1,9.2 0a4.6,4.6 0,1 1,-9.2 0z" fill="#FFD27F"/>
+  <path d="M38,63L57.6,39.5L75,63z" fill="#8FA2F2"/>
+  <path d="M57.6,39.5L75,63H57z" fill="#2C3A88"/>
+  <path d="M57.6,39.5L50.4,48.2L57.4,50.6L64.2,48.4z" fill="#FFFFFF"/>
+  </g>
+</svg>

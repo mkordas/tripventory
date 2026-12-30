@@ -11,6 +11,7 @@
 		A10000000000000000000001 /* TripventoryApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000011 /* TripventoryApp.swift */; };
 		A10000000000000000000002 /* TripventoryLaunchTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000012 /* TripventoryLaunchTests.swift */; };
 		A10000000000000000000152 /* GoogleSignIn in Frameworks */ = {isa = PBXBuildFile; productRef = A10000000000000000000151 /* GoogleSignIn */; };
+		A10000000000000000000230 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000231 /* Assets.xcassets */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -39,6 +40,7 @@
 		A10000000000000000000154 /* GoogleAuth.example.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = "GoogleAuth.example.xcconfig"; sourceTree = "<group>"; };
 		A10000000000000000000014 /* Tripventory.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Tripventory.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		A10000000000000000000015 /* TripventoryUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = TripventoryUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		A10000000000000000000231 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -81,6 +83,7 @@
 				A10000000000000000000154 /* GoogleAuth.example.xcconfig */,
 				A10000000000000000000202 /* InfoPlist.strings */,
 				A10000000000000000000221 /* PrivacyInfo.xcprivacy */,
+				A10000000000000000000231 /* Assets.xcassets */,
 			);
 		};
 		A10000000000000000000072 /* TripventoryUITests */ = {
@@ -168,7 +171,7 @@
 /* End PBXProject section */
 
 /* Begin PBXResourcesBuildPhase section */
-		A10000000000000000000065 /* Resources */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (A10000000000000000000201 /* InfoPlist.strings in Resources */, A10000000000000000000220 /* PrivacyInfo.xcprivacy in Resources */,); runOnlyForDeploymentPostprocessing = 0; };
+		A10000000000000000000065 /* Resources */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (A10000000000000000000201 /* InfoPlist.strings in Resources */, A10000000000000000000220 /* PrivacyInfo.xcprivacy in Resources */, A10000000000000000000230 /* Assets.xcassets in Resources */,); runOnlyForDeploymentPostprocessing = 0; };
 		A10000000000000000000067 /* Resources */ = {isa = PBXResourcesBuildPhase; buildActionMask = 2147483647; files = (); runOnlyForDeploymentPostprocessing = 0; };
 /* End PBXResourcesBuildPhase section */
 
@@ -241,6 +244,7 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = A10000000000000000000153 /* GoogleAuth.xcconfig */;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 11;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;
@@ -262,6 +266,7 @@
 			isa = XCBuildConfiguration;
 			baseConfigurationReference = A10000000000000000000153 /* GoogleAuth.xcconfig */;
 			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 11;
 				ENABLE_USER_SCRIPT_SANDBOXING = NO;

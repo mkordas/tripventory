@@ -17,6 +17,7 @@ Use `TripventoryTheme.kt` and `TripventorySemanticColors`. Secondary is a quiet 
 
 ## Component vocabulary
 
+- App icon: the location pin framing an alpine sunrise. The master is [app-icon.svg](app-icon.svg); Android, iOS and web icons derive from it. The favicon is a simplified cut for small sizes, so update every platform together.
 - Cards: default theme medium (16 dp), large hero (22 dp), neutral surfaces. Use elevation/container roles and 4/8 dp rhythm; avoid gratuitous nested cards, color floods, gradients and borders. Rarity is a restrained accent, not the entire background.
 - Actions: reuse ActionPill and Material buttons, one clear primary action; disabled, focus, hover and pressed states remain discernible. Filter selection uses brand or tonal blue, with explicit selected semantics.
 - References: reuse PromptSentence, PlaceChip, AirportChipDialog, SightChipDialog and canonical entity identity. Rounded clickable IATA codes and known place names open the corresponding entity; rarity tint may be secondary. Never infer identity from text. Preserve localized wrapping and keyboard behavior.
