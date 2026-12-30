@@ -1,0 +1,132 @@
+{
+  "schemaVersion": "1",
+  "airportId": "da795113-0a03-3dfe-ac8c-e33499fe6373",
+  "iata": "MDW",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "Chicago Midway International Airport passenger areas",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-mdw-main",
+      "airportId": "da795113-0a03-3dfe-ac8c-e33499fe6373",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport passenger terminals",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-mdw-rail",
+      "airportId": "da795113-0a03-3dfe-ac8c-e33499fe6373",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport rail/metro station",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-mdw-wifi",
+      "placeId": "p-mdw-main",
+      "category": "WIFI",
+      "operator": "Chicago Department of Aviation",
+      "instructionKey": "mdw.free_wifi"
+    }
+  ],
+  "journeys": [
+    {
+      "id": "jrn-mdw-city-rail",
+      "origin": "p-mdw-rail",
+      "destination": "City center",
+      "modes": [
+        "RAIL"
+      ],
+      "instructionKey": "mdw.rail.city",
+      "legs": [
+        {
+          "direction": "MDW to city center"
+        }
+      ]
+    }
+  ],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-mdw-1",
+      "url": "https://www.flychicago.com/midway/ServicesAmenities/services/Pages/technology.aspx",
+      "publisher": "Chicago Department of Aviation",
+      "locator": "Free Wi-Fi",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    },
+    {
+      "id": "ev-mdw-2",
+      "url": "https://www.flychicago.com/midway/tofrom/publictransit/pages/default.aspx",
+      "publisher": "Chicago Department of Aviation",
+      "locator": "CTA Orange Line direct rail link",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-mdw-wifi",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-mdw-1"
+      ]
+    },
+    {
+      "subjectId": "jrn-mdw-city-rail",
+      "fields": [
+        "origin",
+        "modes",
+        "legs"
+      ],
+      "evidenceIds": [
+        "ev-mdw-2"
+      ]
+    }
+  ],
+  "copyEn": {
+    "mdw.free_wifi": "Free Wi-Fi is available in passenger areas at MDW.",
+    "mdw.rail.city": "Direct rail link connects MDW to the city center."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "arrival",
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "WIFI"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "city_arrival"
+      ],
+      "topics": [
+        "CITY_RAIL"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}

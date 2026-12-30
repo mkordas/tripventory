@@ -34,7 +34,7 @@ data class ManualFlightMoment(val localDateTime: String, val utcOffset: String? 
 
 data class ManualFlightCommand(
     val clientMutationId: UUID,
-    /** Optional for historical flights (`RV-02`): blank means unknown, never a placeholder such as "XX000". */
+    /** Optional (`RV-02`): blank means unknown, never a placeholder such as "XX000". */
     val flightNumber: String?,
     val originIata: String,
     val destinationIata: String,
@@ -85,7 +85,8 @@ class ManualFlightService(
         val depMoment = requireNotNull(command.departure) { "Departure time is required for a timed flight" }
         val arrMoment = requireNotNull(command.arrival) { "Arrival time is required for a timed flight" }
         require(command.carrierCode.isNullOrBlank()) { "An airline code without a flight number is only for flights with just a date" }
-        val flightNumber = normalizeFlightNumber(command.flightNumber)
+        // Blank means unknown: a flight told from memory or planned before booking has no number.
+        val flightNumber = command.flightNumber?.takeIf { it.isNotBlank() }?.let(::normalizeFlightNumber).orEmpty()
         // The airport depends on the flight date (a code can be reused or retired), so the local date is read before the zone is known.
         val origin = airports.resolve(command.originIata, localDate(depMoment, "Departure"), "Origin")
         val destination = airports.resolve(command.destinationIata, localDate(arrMoment, "Arrival"), "Destination")

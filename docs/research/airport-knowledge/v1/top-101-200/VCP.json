@@ -1,0 +1,74 @@
+{
+  "schemaVersion": "1",
+  "airportId": "39147160-6aa2-3a9b-bfee-708619cfffb5",
+  "iata": "VCP",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "Viracopos International Airport passenger areas",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-vcp-main",
+      "airportId": "39147160-6aa2-3a9b-bfee-708619cfffb5",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport passenger terminals",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-vcp-lounge",
+      "placeId": "p-vcp-main",
+      "category": "LOUNGE",
+      "operator": "Viracopos International Airport",
+      "instructionKey": "vcp.pay_per_use_lounge"
+    }
+  ],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-vcp-1",
+      "url": "https://www.viracopos.com/en_us/passager/",
+      "publisher": "Viracopos International Airport",
+      "locator": "Pay-per-use VIP lounge access",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-vcp-lounge",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-vcp-1"
+      ]
+    }
+  ],
+  "copyEn": {
+    "vcp.pay_per_use_lounge": "Pay-per-use lounge access is available at VCP."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "LOUNGE"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}

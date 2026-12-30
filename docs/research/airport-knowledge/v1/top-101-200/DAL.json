@@ -1,0 +1,75 @@
+{
+  "schemaVersion": "1",
+  "airportId": "8f335207-98f9-3a01-b261-eb8ba0591c98",
+  "iata": "DAL",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "Dallas Love Field passenger areas",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-dal-main",
+      "airportId": "8f335207-98f9-3a01-b261-eb8ba0591c98",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport passenger terminals",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-dal-wifi",
+      "placeId": "p-dal-main",
+      "category": "WIFI",
+      "operator": "Dallas Love Field",
+      "instructionKey": "dal.free_wifi"
+    }
+  ],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-dal-1",
+      "url": "https://www.dallas-lovefield.com/passenger-services/a-z-guide",
+      "publisher": "Dallas Love Field",
+      "locator": "Free Wi-Fi in A-Z guide",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-dal-wifi",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-dal-1"
+      ]
+    }
+  ],
+  "copyEn": {
+    "dal.free_wifi": "Free Wi-Fi is available in passenger areas at DAL."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "arrival",
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "WIFI"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}

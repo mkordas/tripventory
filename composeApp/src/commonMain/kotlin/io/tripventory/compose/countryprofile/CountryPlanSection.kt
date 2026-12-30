@@ -11,11 +11,15 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -28,13 +32,21 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import io.tripventory.compose.LocalPlaceQuickActions
 import io.tripventory.compose.LocalUiStrings
+import io.tripventory.compose.PlaceActionTarget
 import io.tripventory.compose.UiTextCountryProfile
+import io.tripventory.compose.UnvisitedPlaceActionDialog
+import io.tripventory.shared.api.AirportSnapshotEntryDto
 import io.tripventory.shared.countryprofile.CountryProfileDto
 import io.tripventory.shared.countryprofile.CountryRoutePlanner
 import io.tripventory.shared.countryprofile.ItineraryStyle
+import io.tripventory.shared.offline.airports.AirportOfflineCatalogue
 
 /**
  * Plan section: Destination Score v1.0 component bars, itinerary style selector (Express/Essential/Deep),
@@ -44,8 +56,28 @@ import io.tripventory.shared.countryprofile.ItineraryStyle
 internal fun CountryPlanSection(
     profile: CountryProfileDto,
     modifier: Modifier = Modifier,
+    airportCatalogue: AirportOfflineCatalogue? = null,
 ) {
     val strings = LocalUiStrings.current
+    val focus = LocalFocusManager.current
+    val quickActions = LocalPlaceQuickActions.current
+    var airportsByIata by remember(airportCatalogue, profile.mapKey) {
+        mutableStateOf<Map<String, AirportSnapshotEntryDto>>(emptyMap())
+    }
+    LaunchedEffect(airportCatalogue, profile.gateways) {
+        if (airportCatalogue != null && profile.gateways.isNotEmpty()) {
+            airportsByIata = airportCatalogue.all().associateBy { it.iataCode.uppercase() }
+        }
+    }
+    var pendingAirport by remember(profile.mapKey) { mutableStateOf<PlaceActionTarget.Airport?>(null) }
+    val activeAirport = pendingAirport
+    if (activeAirport != null && quickActions != null) {
+        UnvisitedPlaceActionDialog(
+            target = activeAirport,
+            actions = quickActions,
+            onDismiss = { pendingAirport = null },
+        )
+    }
     var style by remember(profile.mapKey) { mutableStateOf(ItineraryStyle.ESSENTIAL) }
     val short = profile.score.recommendedDaysMin ?: 3
     val deep = profile.score.recommendedDaysMax ?: 14
@@ -227,8 +259,30 @@ internal fun CountryPlanSection(
                     )
                     profile.gateways.forEachIndexed { idx, gw ->
                         if (idx > 0) HorizontalDivider(color = Color.White.copy(alpha = 0.06f))
+                        val snapshot = airportsByIata[gw.iata.uppercase()]
+                        val canTap = quickActions != null
                         Row(
-                            modifier = Modifier.fillMaxWidth(),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(10.dp))
+                                .then(
+                                    if (canTap) {
+                                        Modifier.clickable(role = Role.Button) {
+                                            focus.clearFocus(force = true)
+                                            if (gw.visited && snapshot != null) {
+                                                quickActions?.onOpenEntityCard(snapshot.geoEntityId, false)
+                                            } else {
+                                                pendingAirport = PlaceActionTarget.Airport(
+                                                    iata = gw.iata,
+                                                    name = snapshot?.name ?: gw.name,
+                                                    airport = snapshot,
+                                                )
+                                            }
+                                        }
+                                    } else Modifier
+                                )
+                                .padding(vertical = 6.dp, horizontal = 4.dp)
+                                .testTag("cp-gateway-${gw.iata}"),
                             horizontalArrangement = Arrangement.SpaceBetween,
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
@@ -236,14 +290,17 @@ internal fun CountryPlanSection(
                                 Box(
                                     modifier = Modifier
                                         .clip(RoundedCornerShape(6.dp))
-                                        .background(Color(0xFF879CF3).copy(alpha = 0.2f))
+                                        .background(
+                                            if (gw.visited) Color(0xFF48B591).copy(alpha = 0.2f)
+                                            else Color(0xFF879CF3).copy(alpha = 0.2f)
+                                        )
                                         .padding(horizontal = 6.dp, vertical = 2.dp),
                                 ) {
                                     Text(
                                         text = gw.iata,
                                         style = MaterialTheme.typography.labelSmall,
                                         fontWeight = FontWeight.Bold,
-                                        color = Color(0xFFCBD6FF),
+                                        color = if (gw.visited) Color(0xFFA9E9D1) else Color(0xFFCBD6FF),
                                     )
                                 }
                                 Text(
@@ -252,17 +309,29 @@ internal fun CountryPlanSection(
                                     maxLines = 1,
                                 )
                             }
-                            gw.annualPassengers?.let { pax ->
-                                val label = when {
-                                    pax >= 1_000_000 -> "${(kotlin.math.round(pax / 100_000.0) / 10.0)}M"
-                                    pax >= 1_000 -> "${(pax / 1_000)}k"
-                                    else -> "$pax"
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                gw.annualPassengers?.let { pax ->
+                                    val label = when {
+                                        pax >= 1_000_000 -> "${(kotlin.math.round(pax / 100_000.0) / 10.0)}M"
+                                        pax >= 1_000 -> "${(pax / 1_000)}k"
+                                        else -> "$pax"
+                                    }
+                                    Text(
+                                        text = gw.passengerYear?.let { "$label ($it)" } ?: label,
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
                                 }
-                                Text(
-                                    text = gw.passengerYear?.let { "$label ($it)" } ?: label,
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
+                                if (canTap) {
+                                    Icon(
+                                        imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
                             }
                         }
                     }

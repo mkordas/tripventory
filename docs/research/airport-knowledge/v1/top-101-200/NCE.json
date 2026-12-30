@@ -1,0 +1,75 @@
+{
+  "schemaVersion": "1",
+  "airportId": "e216c2d4-7989-3e36-b803-99ab12bd9717",
+  "iata": "NCE",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "Nice-Côte d'Azur Airport passenger areas",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-nce-main",
+      "airportId": "e216c2d4-7989-3e36-b803-99ab12bd9717",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport passenger terminals",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-nce-wifi",
+      "placeId": "p-nce-main",
+      "category": "WIFI",
+      "operator": "Aéroport Nice Côte d'Azur",
+      "instructionKey": "nce.free_wifi"
+    }
+  ],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-nce-1",
+      "url": "https://www.nice.aeroport.fr/en/guide/free-wifi",
+      "publisher": "Aéroport Nice Côte d'Azur",
+      "locator": "Free Wi-Fi",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-nce-wifi",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-nce-1"
+      ]
+    }
+  ],
+  "copyEn": {
+    "nce.free_wifi": "Free Wi-Fi is available in passenger areas at NCE."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "arrival",
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "WIFI"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}

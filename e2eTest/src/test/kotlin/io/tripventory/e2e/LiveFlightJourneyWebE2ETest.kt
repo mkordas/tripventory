@@ -167,6 +167,12 @@ class LiveFlightJourneyWebE2ETest : WebE2ESupport() {
             route.abort("internetdisconnected")
         }
         page.reload()
+        // The browser engine must actually report the aborted exact journey GET,
+        // not an unrelated UI error or a mocked successful response.
+        page.waitForCondition {
+            failedApiRequests.any { it.startsWith("GET ") &&
+                it.endsWith("/api/v1/flights/$id/journey: net::ERR_INTERNET_DISCONNECTED") }
+        }
         page.locator("#flight-journey-map").waitFor()
         page.locator("#flight-journey-retry").waitFor()
         page.locator("#journey-manage-pack").waitFor()

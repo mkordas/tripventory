@@ -17,6 +17,7 @@ import java.time.ZoneId
 import java.time.ZoneOffset
 import java.util.Base64
 import java.util.UUID
+import java.util.function.BiConsumer
 
 @Service
 class TravelAnalyticsReadService(private val loader: TravelAnalyticsFactsLoader, private val footprint: UserFootprintService) {
@@ -27,13 +28,25 @@ class TravelAnalyticsReadService(private val loader: TravelAnalyticsFactsLoader,
         return TravelAnalytics.summarize(loader.load(userId), period, compare, today).toDto()
     }
 
+    /** Separate opt-in timing probe. Never invoked by an API request or a budget sample. */
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
+    fun summaryWithPhases(
+        userId: UUID, period: AnalyticsPeriod, compare: Boolean, timeZone: String?, observer: BiConsumer<String, Long>,
+    ): TravelAnalyticsDto {
+        val today = java.time.LocalDate.now(analyticsZone(timeZone)).toKotlinLocalDate()
+        val facts = loader.loadWithPhases(userId, observer)
+        return analyticsPhase(observer, "summary") { TravelAnalytics.summarize(facts, period, compare, today).toDto() }
+    }
+
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     fun items(
         userId: UUID, period: AnalyticsPeriod, kind: AnalyticsItemKind, status: AnalyticsStatus,
         cursor: String?, limit: Int, language: String?,
     ): TravelAnalyticsItemsDto {
         require(limit in 1..100) { "limit must be between 1 and 100" }
-        val snapshot = loader.loadSnapshot(userId)
+        // Through needs the earliest record of any kind to compute its lower bound.
+        val countriesOnly = kind == AnalyticsItemKind.COUNTRY && period !is AnalyticsPeriod.Through
+        val snapshot = loader.loadSnapshot(userId, countriesOnly)
         val rows = TravelAnalytics.items(snapshot.facts, period, kind, status)
         val scope = analyticsCursorScope(userId, period, kind, status, snapshot.preferencesVersion)
         val start = analyticsPageStart(rows, cursor, scope)

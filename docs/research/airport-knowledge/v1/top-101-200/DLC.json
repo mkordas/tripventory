@@ -1,0 +1,82 @@
+{
+  "schemaVersion": "1",
+  "airportId": "51638f5c-db03-32e1-bb11-b40c7c7fa911",
+  "iata": "DLC",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "Dalian Zhoushuizi International Airport passenger areas",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-dlc-rail",
+      "airportId": "51638f5c-db03-32e1-bb11-b40c7c7fa911",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport rail/metro station",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [],
+  "journeys": [
+    {
+      "id": "jrn-dlc-city-rail",
+      "origin": "p-dlc-rail",
+      "destination": "City center",
+      "modes": [
+        "RAIL"
+      ],
+      "instructionKey": "dlc.rail.city",
+      "legs": [
+        {
+          "direction": "DLC to city center"
+        }
+      ]
+    }
+  ],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-dlc-1",
+      "url": "https://www.stats.gov.cn/english/InternationalTraining/202405/W020240520558810620211.pdf",
+      "publisher": "National Bureau of Statistics of China",
+      "locator": "Metro/rail connection to Dalian Zhoushuizi Airport",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "jrn-dlc-city-rail",
+      "fields": [
+        "origin",
+        "modes",
+        "legs"
+      ],
+      "evidenceIds": [
+        "ev-dlc-1"
+      ]
+    }
+  ],
+  "copyEn": {
+    "dlc.rail.city": "Direct rail link connects DLC to the city center."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "city_arrival"
+      ],
+      "topics": [
+        "CITY_RAIL"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}

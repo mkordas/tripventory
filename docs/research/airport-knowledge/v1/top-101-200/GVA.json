@@ -1,0 +1,93 @@
+{
+  "schemaVersion": "1",
+  "airportId": "2d6b4865-fa49-3dde-988c-5b596920415a",
+  "iata": "GVA",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "Geneva International Airport passenger areas",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-gva-rail",
+      "airportId": "2d6b4865-fa49-3dde-988c-5b596920415a",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport rail/metro station",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [],
+  "journeys": [
+    {
+      "id": "jrn-gva-city-rail",
+      "origin": "p-gva-rail",
+      "destination": "City center",
+      "modes": [
+        "RAIL"
+      ],
+      "instructionKey": "gva.rail.city",
+      "legs": [
+        {
+          "rideMinutes": 7,
+          "direction": "GVA to city center"
+        }
+      ]
+    }
+  ],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-gva-1",
+      "url": "https://www.gva.ch/en/passengers/access-and-transport/trains/train-access",
+      "publisher": "Genève Aéroport",
+      "locator": "Direct CFF train station",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    },
+    {
+      "id": "ev-gva-2",
+      "url": "https://www.gva.ch/en/passengers/access-and-transport/trains/train-access",
+      "publisher": "Genève Aéroport",
+      "locator": "7 min to Geneva Cornavin",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "jrn-gva-city-rail",
+      "fields": [
+        "origin",
+        "modes",
+        "legs"
+      ],
+      "evidenceIds": [
+        "ev-gva-1",
+        "ev-gva-2"
+      ]
+    }
+  ],
+  "copyEn": {
+    "gva.rail.city": "Direct rail link connects GVA to the city center (~7 min)."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "city_arrival"
+      ],
+      "topics": [
+        "CITY_RAIL"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}

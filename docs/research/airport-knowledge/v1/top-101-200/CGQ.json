@@ -1,0 +1,93 @@
+{
+  "schemaVersion": "1",
+  "airportId": "f444d630-776d-3d96-bb80-dccc61405a25",
+  "iata": "CGQ",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "Changchun Longjia International Airport passenger areas",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-cgq-rail",
+      "airportId": "f444d630-776d-3d96-bb80-dccc61405a25",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport rail/metro station",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [],
+  "journeys": [
+    {
+      "id": "jrn-cgq-city-rail",
+      "origin": "p-cgq-rail",
+      "destination": "City center",
+      "modes": [
+        "RAIL"
+      ],
+      "instructionKey": "cgq.rail.city",
+      "legs": [
+        {
+          "rideMinutes": 15,
+          "direction": "CGQ to city center"
+        }
+      ]
+    }
+  ],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-cgq-1",
+      "url": "https://www.gojilin.gov.cn/2014/08/14/c_1188.htm",
+      "publisher": "Jilin Provincial Government",
+      "locator": "High-speed rail Longjia Airport Station",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    },
+    {
+      "id": "ev-cgq-2",
+      "url": "https://www.gojilin.gov.cn/2014/08/14/c_1188.htm",
+      "publisher": "Jilin Provincial Government",
+      "locator": "~15 min rail trip to Changchun",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "jrn-cgq-city-rail",
+      "fields": [
+        "origin",
+        "modes",
+        "legs"
+      ],
+      "evidenceIds": [
+        "ev-cgq-1",
+        "ev-cgq-2"
+      ]
+    }
+  ],
+  "copyEn": {
+    "cgq.rail.city": "Direct rail link connects CGQ to the city center (~15 min)."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "city_arrival"
+      ],
+      "topics": [
+        "CITY_RAIL"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}

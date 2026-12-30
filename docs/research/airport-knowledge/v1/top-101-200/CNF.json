@@ -1,0 +1,75 @@
+{
+  "schemaVersion": "1",
+  "airportId": "166553aa-7819-3d3d-84e5-e684199d81ad",
+  "iata": "CNF",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "Tancredo Neves International Airport passenger areas",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-cnf-main",
+      "airportId": "166553aa-7819-3d3d-84e5-e684199d81ad",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport passenger terminals",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-cnf-wifi",
+      "placeId": "p-cnf-main",
+      "category": "WIFI",
+      "operator": "BH Airport",
+      "instructionKey": "cnf.free_wifi"
+    }
+  ],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-cnf-1",
+      "url": "https://www.bh-airport.com.br/en/press-room",
+      "publisher": "BH Airport",
+      "locator": "Free Wi-Fi announced in official press room",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-cnf-wifi",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-cnf-1"
+      ]
+    }
+  ],
+  "copyEn": {
+    "cnf.free_wifi": "Free Wi-Fi is available in passenger areas at CNF."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "arrival",
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "WIFI"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}

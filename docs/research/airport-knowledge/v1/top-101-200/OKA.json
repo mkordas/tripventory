@@ -1,0 +1,132 @@
+{
+  "schemaVersion": "1",
+  "airportId": "b3d1a908-4782-35fe-b5bc-9d33e1c30085",
+  "iata": "OKA",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "Naha International Airport passenger areas",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-oka-main",
+      "airportId": "b3d1a908-4782-35fe-b5bc-9d33e1c30085",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport passenger terminals",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-oka-rail",
+      "airportId": "b3d1a908-4782-35fe-b5bc-9d33e1c30085",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport rail/metro station",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-oka-wifi",
+      "placeId": "p-oka-main",
+      "category": "WIFI",
+      "operator": "Naha Airport",
+      "instructionKey": "oka.free_wifi"
+    }
+  ],
+  "journeys": [
+    {
+      "id": "jrn-oka-city-rail",
+      "origin": "p-oka-rail",
+      "destination": "City center",
+      "modes": [
+        "RAIL"
+      ],
+      "instructionKey": "oka.rail.city",
+      "legs": [
+        {
+          "direction": "OKA to city center"
+        }
+      ]
+    }
+  ],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-oka-1",
+      "url": "https://www.naha-airport.co.jp/en/service/wifi/wifi-spot/",
+      "publisher": "Naha Airport",
+      "locator": "Free Wi-Fi spot",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    },
+    {
+      "id": "ev-oka-2",
+      "url": "https://www.naha-airport.co.jp/en/access/monorail/",
+      "publisher": "Naha Airport",
+      "locator": "Yui Rail monorail direct link",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-oka-wifi",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-oka-1"
+      ]
+    },
+    {
+      "subjectId": "jrn-oka-city-rail",
+      "fields": [
+        "origin",
+        "modes",
+        "legs"
+      ],
+      "evidenceIds": [
+        "ev-oka-2"
+      ]
+    }
+  ],
+  "copyEn": {
+    "oka.free_wifi": "Free Wi-Fi is available in passenger areas at OKA.",
+    "oka.rail.city": "Direct rail link connects OKA to the city center."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "arrival",
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "WIFI"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "city_arrival"
+      ],
+      "topics": [
+        "CITY_RAIL"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}

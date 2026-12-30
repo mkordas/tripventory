@@ -1,0 +1,75 @@
+{
+  "schemaVersion": "1",
+  "airportId": "d1c4000f-c021-3179-8ce2-c1be22dd3623",
+  "iata": "LIM",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "Jorge Chávez International Airport passenger areas",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-lim-main",
+      "airportId": "d1c4000f-c021-3179-8ce2-c1be22dd3623",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport passenger terminals",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-lim-wifi",
+      "placeId": "p-lim-main",
+      "category": "WIFI",
+      "operator": "Lima Airport Partners",
+      "instructionKey": "lim.free_wifi"
+    }
+  ],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-lim-1",
+      "url": "https://www.lima-airport.com/en/pasajeros/servicios/wifi",
+      "publisher": "Lima Airport Partners",
+      "locator": "Free Wi-Fi",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-lim-wifi",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-lim-1"
+      ]
+    }
+  ],
+  "copyEn": {
+    "lim.free_wifi": "Free Wi-Fi is available in passenger areas at LIM."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "arrival",
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "WIFI"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}

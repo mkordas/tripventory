@@ -1,0 +1,74 @@
+{
+  "schemaVersion": "1",
+  "airportId": "f65a1650-3665-3fb9-b496-766ca2dd0b73",
+  "iata": "ADD",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "Addis Ababa Bole International Airport passenger areas",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-add-main",
+      "airportId": "f65a1650-3665-3fb9-b496-766ca2dd0b73",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport passenger terminals",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-add-lounge",
+      "placeId": "p-add-main",
+      "category": "LOUNGE",
+      "operator": "Ethiopian Airlines",
+      "instructionKey": "add.airside_lounges"
+    }
+  ],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-add-1",
+      "url": "https://www.ethiopianairlines.com/us/services/services-at-the-airport/lounges-at-addis-ababa",
+      "publisher": "Ethiopian Airlines",
+      "locator": "4 Ethiopian Airlines lounges in T2 opposite Gate A13 (includes showers)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-add-lounge",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-add-1"
+      ]
+    }
+  ],
+  "copyEn": {
+    "add.airside_lounges": "4 airside lounges are listed at ADD."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "LOUNGE"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}

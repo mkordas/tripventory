@@ -175,7 +175,7 @@ internal fun WrappedStudioScreen(
             input.flights.map { it.year } + input.places.mapNotNull { it.year } + input.trips.mapNotNull { it.year } +
                 input.countries.mapNotNull { country -> country.lastVisitedOn?.let { date ->
                     runCatching { kotlinx.datetime.LocalDate.parse(date).year }.getOrNull()
-                } } + input.videoFlightCountsByYear?.keys.orEmpty() + atlasYears
+                } } + input.videoFlightCountsByYear?.keys.orEmpty() + input.annualByYear.keys + atlasYears
         available.filter { it in 1900..2100 }.distinct().sortedDescending()
     }
     LaunchedEffect(filmMode, years) {
@@ -189,10 +189,16 @@ internal fun WrappedStudioScreen(
         range != null && input.flights.count { range.contains(it.span) } +
             input.trips.count { range.contains(it.span) } + input.places.count { range.contains(it.span) } >= 2
     }
-    val baseSlides = remember(input, year, range, rangeMode, studioTab) {
+    val effectiveInput = rememberAnnualWrappedInputs(
+        input,
+        year.takeIf { !rangeMode && studioTab == WrappedStudioTab.CARDS },
+        api,
+        accountNamespace
+    )
+    val baseSlides = remember(effectiveInput, year, range, rangeMode, studioTab) {
         // Journey chip without valid dates yet: nothing to show (never the all-time deck under a Journey label).
         if (studioTab != WrappedStudioTab.CARDS || (rangeMode && !enoughForJourney)) emptyList()
-        else WrappedDeckBuilder.build(input, year, WrappedRedaction(), range)
+        else WrappedDeckBuilder.build(effectiveInput, year, WrappedRedaction(), range)
     }
     val rawSlides = remember(baseSlides, atlas.input, year, range, rangeMode, enoughForJourney, studioTab) {
         if (studioTab != WrappedStudioTab.CARDS || (rangeMode && !enoughForJourney)) baseSlides
