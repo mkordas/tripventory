@@ -1,0 +1,22 @@
+{
+  "pr": 1238,
+  "head": "7d14380a58bef434138474c20166f60cac35d232",
+  "revision": "7d14380a58bef434138474c20166f60cac35d232",
+  "spec": "auto",
+  "views": [
+    "web-startup-wide",
+    "web-startup-phone",
+    "web-startup-error"
+  ],
+  "unmapped": [
+    "composeApp/src/wasmJsMain/resources/apple-touch-icon.png",
+    "composeApp/src/wasmJsMain/resources/favicon.ico",
+    "composeApp/src/wasmJsMain/resources/favicon.svg"
+  ],
+  "viewports": {
+    "web-startup-wide": "desktop",
+    "web-startup-phone": "mobile",
+    "web-startup-error": "desktop"
+  },
+  "key": "ccffe857997870c1"
+}
