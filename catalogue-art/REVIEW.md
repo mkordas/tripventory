@@ -75,8 +75,8 @@ Three distinct responsibilities keep factual and visual gates honest:
 6. **Final shard & release gate:**
    ```bash
    scripts/place-art.sh validate --shard <group>/<nn>
+   scripts/place-art.sh validate --featured   # first-release gate (TV-817): exact golden 24 REVIEWED
    scripts/place-art.sh validate --final   # full-edition audit (TV-901): requires 100% REVIEWED
-   # First owner-only release: TV-817 implements a separate exact-key golden edition gate.
    ```
 
 ## 4. Bound evidence schema (`artwork-reviews/<shard>/<artKey>.json`)

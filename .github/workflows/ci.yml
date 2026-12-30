@@ -421,6 +421,9 @@ jobs:
             bash scripts/place-art.sh validate --shard "$shard"
             echo "::endgroup::"
           done
+          echo "::group::Validate featured golden edition"
+          bash scripts/place-art.sh validate --featured
+          echo "::endgroup::"
       - name: Compile and render candidate art for review
         if: ${{ !cancelled() && github.event_name == 'pull_request' && contains(needs.changes.outputs.art_shards, 'pilot') }}
         run: |

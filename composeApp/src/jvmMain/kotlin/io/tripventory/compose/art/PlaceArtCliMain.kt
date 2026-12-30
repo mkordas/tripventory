@@ -119,6 +119,7 @@ internal fun runPackCommand(args: List<String>, repoRoot: File = File(".")): Int
 internal fun runValidateCommand(args: List<String>, repoRoot: File = File(".")): Int {
     var shardArg: String? = null
     var finalMode = false
+    var featuredMode = false
     var artRootOverride: File? = null
 
     var i = 0
@@ -126,17 +127,23 @@ internal fun runValidateCommand(args: List<String>, repoRoot: File = File(".")):
         when (val arg = args[i]) {
             "--shard" -> shardArg = args.getOrNull(++i) ?: return failArg("Missing value for --shard")
             "--final" -> finalMode = true
+            "--featured" -> featuredMode = true
             "--art-root" -> artRootOverride = File(args.getOrNull(++i) ?: return failArg("Missing value for --art-root"))
             else -> return failArg("Unknown flag '$arg' for validate")
         }
         i++
     }
 
-    if ((shardArg == null) == !finalMode) {
-        return failArg("validate requires exactly one of --shard <name> or --final")
+    val selected = listOf(shardArg != null, finalMode, featuredMode).count { it }
+    if (selected != 1) {
+        return failArg("validate requires exactly one of --shard <name>, --final or --featured")
     }
 
-    val mode = if (finalMode) ValidateMode.Final else ValidateMode.Shard(shardArg!!)
+    val mode = when {
+        finalMode -> ValidateMode.Final
+        featuredMode -> ValidateMode.Featured
+        else -> ValidateMode.Shard(shardArg!!)
+    }
     val resolvedArtRoot = PlaceArtEditionLoader.resolveArtRoot(repoRoot, artRootOverride, shardArg)
     val report = try {
         val edition = if (shardArg == "pilot" && !File(resolvedArtRoot, "manifest.json").isFile) {
@@ -156,8 +163,13 @@ internal fun runValidateCommand(args: List<String>, repoRoot: File = File(".")):
         return 1
     }
 
+    val denominator = if (mode == ValidateMode.Featured) {
+        "${report.reviewedCount}/${PlaceArtFeaturedEdition.DENOMINATOR} reviewed originals"
+    } else {
+        "${report.totalTargetRows} place(s)"
+    }
     println(
-        "OK validate (${report.modeLabel}): ${report.totalTargetRows} place(s) " +
+        "OK validate (${report.modeLabel}): $denominator " +
             "[REVIEWED=${report.reviewedCount}, DRAWN=${report.drawnCount}, " +
             "BRIEFED=${report.briefedCount}, REJECTED=${report.rejectedCount}], " +
             "renderer=${PlaceArtRendererIdentity.currentVersion()}"
@@ -373,7 +385,7 @@ Subcommands:
        deterministic <512 KB binary pack chunks + places-index.bin into <out>.
        Defaults to the canonical production source and bundled resource directory.
 
-  validate (--shard <name> | --final) [--art-root <dir>]
+  validate (--shard <name> | --final | --featured) [--art-root <dir>]
        Runs G1 (structure + 24dp silhouette legibility), G2 (32x32 whole-edition
        silhouette IoU + sibling ICON distinction), factual review checks, and bound
        artwork-review evidence verification (plus rendererVersion).
