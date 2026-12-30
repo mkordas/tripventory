@@ -43,15 +43,23 @@ import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.RarityBadge
 import io.tripventory.compose.StatIcons
 import io.tripventory.compose.UiTextEntity
+import io.tripventory.shared.explore.InkState
 import io.tripventory.compose.accent
 import io.tripventory.compose.explore.ActionPill
 import io.tripventory.shared.api.EntityDetailDto
+import io.tripventory.shared.api.VisitEpisodeDto
+import io.tripventory.shared.domain.CheckInDates
 import io.tripventory.shared.domain.RarityTier
 
 /** The collector parts of a country's canonical entity, placed inside its Country Profile. */
 internal class CountryCollectorSlots(
+    val entityId: String,
     /** Rarity, TP and check-in, below the country name. */
-    val header: @Composable () -> Unit,
+    val header: @Composable (showLogVisit: Boolean) -> Unit,
+    val checkInOpen: Boolean,
+    val currentInk: () -> InkState?,
+    val onQuickVisitSaved: suspend (VisitEpisodeDto, CheckInDates, InkState?) -> Unit,
+    val onQuickVisitQueued: suspend () -> Unit,
     /** Parent territories and the places inside, below the essentials. */
     val places: @Composable () -> Unit,
     /** Memory Hunt and the user's own visits, in My story. */

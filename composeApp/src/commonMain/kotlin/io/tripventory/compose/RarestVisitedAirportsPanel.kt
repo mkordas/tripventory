@@ -1,6 +1,7 @@
 package io.tripventory.compose
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -9,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -83,14 +85,37 @@ internal fun RarestVisitedAirportsPanel(
                 color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("rarest-airport-method"))
             list.forEach { airport ->
                 androidx.compose.runtime.key(airport.geoEntityId) {
+                    val quickActions = LocalPlaceQuickActions.current
+                    val focus = androidx.compose.ui.platform.LocalFocusManager.current
                     RarestAirportCard(airport) {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            Text(airport.iataCode, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-                            AirportRarityBadge(airport)
+                        Column(
+                            Modifier.fillMaxWidth()
+                                .then(
+                                    if (quickActions != null) {
+                                        Modifier.clickable(role = androidx.compose.ui.semantics.Role.Button) {
+                                            focus.clearFocus(force = true)
+                                            quickActions.onOpenEntityCard(airport.geoEntityId, false)
+                                        }
+                                    } else Modifier
+                                ),
+                            verticalArrangement = Arrangement.spacedBy(2.dp),
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Text(airport.iataCode, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+                                AirportRarityBadge(airport)
+                                if (quickActions != null) {
+                                    Icon(
+                                        androidx.compose.material.icons.Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                                        contentDescription = null,
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.size(18.dp),
+                                    )
+                                }
+                            }
+                            Text(airport.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+                            val location = listOfNotNull(airport.cityName, airport.countryName).distinct().joinToString(" · ")
+                            if (location.isNotBlank()) Text(location, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
-                        Text(airport.name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                        val location = listOfNotNull(airport.cityName, airport.countryName).distinct().joinToString(" · ")
-                        if (location.isNotBlank()) Text(location, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         airport.annualPassengers?.let { passengers ->
                             Text(strings.passengersLine(passengers, airport.passengersYear), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }

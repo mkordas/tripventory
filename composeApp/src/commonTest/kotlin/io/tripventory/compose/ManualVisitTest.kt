@@ -25,6 +25,7 @@ import kotlinx.coroutines.delay
 import kotlinx.serialization.json.Json
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
@@ -118,6 +119,37 @@ class ManualVisitTest {
         delay(46_000)
         assertEquals(listOf(queued.clientMutationId, queued.clientMutationId), attempts)
         assertTrue(outbox.pending().isEmpty())
+    }
+
+    @Test
+    fun countryQuickVisitQueuesTheExactUndatedIntentOnceAndStartsNewIntentOnlyAfterFinish() = runTest {
+        val settings = MapSettings()
+        val outbox = OfflineOutbox(settings, "traveller")
+        val draft = VisitDraft()
+        val country = CreateVisitRequestDto("country", "UNKNOWN", null, null)
+        val operation = draft.operationFor(country, outbox::newClientMutationId)
+        assertEquals(operation, draft.operationFor(country.copy(), outbox::newClientMutationId))
+        var sent = 0
+        assertEquals(ManualVisitResult.Queued, saveManualVisit(country, outbox, operationId = operation) { exact, id ->
+            assertEquals(country, exact)
+            assertEquals(operation, id)
+            sent++
+            throw ApiCallException(503, "receipt lost")
+        })
+        assertEquals(1, sent)
+        val reopened = OfflineOutbox(settings, "traveller")
+        val queued = reopened.pending().single()
+        assertEquals(operation, queued.clientMutationId)
+        assertEquals(country, Json.decodeFromString<VisitCreateOfflinePayload>(queued.payloadJson).visit)
+        draft.finishSubmission()
+        assertNotEquals(operation, draft.operationFor(country.copy(), outbox::newClientMutationId))
+        val replay = OfflineSyncEngine(reopened) {
+            assertEquals(operation, it.clientMutationId)
+            assertEquals(country, Json.decodeFromString<VisitCreateOfflinePayload>(it.payloadJson).visit)
+            MutationSendResult.Applied
+        }
+        replay.syncOnce()
+        assertTrue(reopened.pending().isEmpty())
     }
 
     @Test
