@@ -1,0 +1,101 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-machu-picchu",
+    "svgSha256": "40735587d1be177885dda195386ea21fbb6a457dd69a72071e6c649fa538799c",
+    "placeSha256": "2257b2e622e40dabfa96468e70a00591bfe35b7646840b50877ba20c3734edec",
+    "briefSha256": "ea1fefe45eeacdfc7d7c6555d1539a79d3881c60d17f867a1d0962fff31ee4de",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "7f68d4904c3e5efb9a063e9bff891f2b2974b6652b025406e2d00d75a81bdc8a",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "tv-890-golden-author",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-30"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7838479809976246,
+        "nearestArtKey": "sight-acropolis",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "fidelity-g3-20261230",
+        "reviewedOn": "2026-12-30",
+        "verifiedFeatures": [
+            "steep Huayna Picchu peak above stepped Inca terraces",
+            "roofless dry-stone ruins"
+        ],
+        "notes": "Strome Huayna Picchu góruje nad otwartymi kamiennymi ruinami i zielonymi stopniami tarasów.",
+        "inputBinding": [
+            "40735587d1be177885dda195386ea21fbb6a457dd69a72071e6c649fa538799c",
+            "2257b2e622e40dabfa96468e70a00591bfe35b7646840b50877ba20c3734edec",
+            "ea1fefe45eeacdfc7d7c6555d1539a79d3881c60d17f867a1d0962fff31ee4de",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "7f68d4904c3e5efb9a063e9bff891f2b2974b6652b025406e2d00d75a81bdc8a",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "recognition22-session",
+        "reviewedOn": "2026-12-30",
+        "testId": "g4-7ce73e291735",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "City of Cuzco",
+                    "Qhapaq Ñan, Andean Road System",
+                    "Machu Picchu",
+                    "Nazca Lines",
+                    "Historical Centre of the City of Arequipa"
+                ],
+                "selectedCandidate": "Machu Picchu",
+                "correct": true,
+                "recordedAt": "2026-12-29",
+                "reviewer": "g4-independent-session",
+                "testId": "g4-b67748206f73",
+                "expectedAnswer": "Machu Picchu",
+                "inputBinding": [
+                    "40735587d1be177885dda195386ea21fbb6a457dd69a72071e6c649fa538799c",
+                    "2257b2e622e40dabfa96468e70a00591bfe35b7646840b50877ba20c3734edec",
+                    "ea1fefe45eeacdfc7d7c6555d1539a79d3881c60d17f867a1d0962fff31ee4de",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "7f68d4904c3e5efb9a063e9bff891f2b2974b6652b025406e2d00d75a81bdc8a",
+                    "tv-place-art-v2-9643df73cdf9029e286c31a30574754806ffe543"
+                ],
+                "iconSha256": "55e2c992af7fa20a197b068a48b1c0d88eac888f1d61fdd8a810c58acc96a2e1"
+            },
+            {
+                "attemptNumber": 2,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Historical Centre of the City of Arequipa",
+                    "Nazca Lines",
+                    "Machu Picchu",
+                    "Qhapaq Ñan, Andean Road System",
+                    "City of Cuzco"
+                ],
+                "selectedCandidate": "Machu Picchu",
+                "correct": true,
+                "recordedAt": "2026-12-30",
+                "reviewer": "recognition22-session",
+                "testId": "g4-7ce73e291735",
+                "expectedAnswer": "Machu Picchu",
+                "inputBinding": [
+                    "40735587d1be177885dda195386ea21fbb6a457dd69a72071e6c649fa538799c",
+                    "2257b2e622e40dabfa96468e70a00591bfe35b7646840b50877ba20c3734edec",
+                    "ea1fefe45eeacdfc7d7c6555d1539a79d3881c60d17f867a1d0962fff31ee4de",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "7f68d4904c3e5efb9a063e9bff891f2b2974b6652b025406e2d00d75a81bdc8a",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "55e2c992af7fa20a197b068a48b1c0d88eac888f1d61fdd8a810c58acc96a2e1"
+            }
+        ]
+    }
+}

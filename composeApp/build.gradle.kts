@@ -15,6 +15,8 @@ val webOnlyPreserveWebpack = providers.gradleProperty("tripventory.webOnlyPreser
     .map(String::toBoolean).getOrElse(false)
 val iosSimOnly = providers.gradleProperty("tripventory.iosSimOnly").map(String::toBoolean).getOrElse(false)
 val jvmOnly = providers.gradleProperty("tripventory.jvmOnly").map(String::toBoolean).getOrElse(false)
+val motionDeviceTests = providers.gradleProperty("tripventory.motionDeviceTests").map(String::toBoolean).getOrElse(false)
+val mp4Preview = providers.gradleProperty("tripventory.mp4Preview").orNull == "true"
 val enableCoverage = providers.gradleProperty("tripventory.coverage").map(String::toBoolean).getOrElse(false) ||
     gradle.startParameter.taskNames.any { it.contains("kover", ignoreCase = true) }
 if (!webOnly && !iosSimOnly && !jvmOnly) {
@@ -115,6 +117,9 @@ kotlin {
             }
             minSdk = 24
             androidResources.enable = true
+            if (motionDeviceTests) withDeviceTest {
+                instrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+            }
         }
 
         val iosTargets = listOf(iosArm64(), iosSimulatorArm64())
@@ -162,6 +167,10 @@ kotlin {
     }
 
     sourceSets {
+        if (!webOnly && !iosSimOnly) {
+            named("jvmMain") { kotlin.srcDir("src/androidJvm/kotlin") }
+            if (!jvmOnly) named("androidMain") { kotlin.srcDir("src/androidJvm/kotlin") }
+        }
         commonMain.get().kotlin.srcDir(generateAirportCrownJewels)
         commonMain.dependencies {
             implementation(project(":shared"))
@@ -180,6 +189,12 @@ kotlin {
             implementation(libs.multiplatform.settings.no.arg)
         }
         if (!webOnly && !iosSimOnly && !jvmOnly) {
+            if (motionDeviceTests) named("androidDeviceTest").dependencies {
+                implementation(libs.androidx.test.ext.junit)
+                implementation(libs.androidx.test.runner)
+            }
+            if (mp4Preview || motionDeviceTests) named(if (mp4Preview) "androidMain" else "androidDeviceTest") { kotlin.srcDir("src/androidMotionFixture/kotlin") }
+            if (mp4Preview) named("androidMain") { kotlin.srcDir("src/mp4Preview/kotlin") }
             named("androidMain").dependencies {
                 implementation(libs.androidx.activity.compose)
                 implementation(libs.androidx.core)

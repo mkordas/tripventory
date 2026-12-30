@@ -22,7 +22,7 @@ An independent design reviewer inspected all 12 before/after screenshots. The 24
 
 A second responsive browser sweep supplied demo visited-state data and loaded the same verified pack. The independent reviewer confirmed the three inked markers and larger colored scenes at both widths. The World Icons roster showed all three published drawings at both widths. These checks use the real app and production artwork, with demo data to exercise both states.
 
-The approved Taj Mahal measures 92.8% bounding-box occupancy in the current G1 pilot validator. New artwork still uses its 92% cap. The protected production drawing retains its original geometry. A separate owner decision is needed if the golden-set release workflow must reconcile the legacy reference with the current catalogue gate.
+The approved Taj Mahal measures 92.8% bounding-box occupancy in the current G1 pilot validator. New artwork still uses its 92% cap. The protected production drawing retains its original geometry. On 2026-12-30 the owner accepted this one exception for the golden set. Both the live and recorded checks require the canonical key `sight-taj-mahal`, SHA-256 `26f3139a9096feb8503b48c3d0dc28bf0c1bd85cf0d27b52fa054215b90187a1` and the measured span of 82 pixels in the 96-pixel G1 render with 4% padding per side. The ordinary 70–92% range applies to all other files, including all other production controls. The exception changes no other gate.
 
 ![Before and after, desktop Explore and detail screenshots for all three approved landmarks](1440-before-after.png)
 

@@ -1,0 +1,103 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-iguazu-falls",
+    "svgSha256": "e6b0226b70ab2b1a135e494e4aa5a85e1c358ddbdacb2b904cc842067b4804a0",
+    "placeSha256": "4b573f07e6013bad420b91ecf78db1b26ec6f9bca067d0bf9088f3dd5e61dbac",
+    "briefSha256": "982f492e5c0d85727a085312f9730b89f1fe1eb73231175d16881fbeb0d1d4e7",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "660f4e1fd286f466be2f3b8b96438568551771bb48231977c6c590fafe89d627",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "tv-890-golden-author",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.9057971014492753,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-30"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.834051724137931,
+        "nearestArtKey": "sight-victoria-falls",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "fidelity-g3-20261230",
+        "reviewedOn": "2026-12-30",
+        "verifiedFeatures": [
+            "semicircular curtain of multiple stepped cascades",
+            "dark basalt cliff ledges between drops",
+            "rising mist plume in gorge",
+            "lush subtropical rainforest canopy rim"
+        ],
+        "notes": "Zalesiona krawędź zatacza łuk, a przez skalne progi spływają oddzielne strugi ku obłokowi mgły.",
+        "inputBinding": [
+            "e6b0226b70ab2b1a135e494e4aa5a85e1c358ddbdacb2b904cc842067b4804a0",
+            "4b573f07e6013bad420b91ecf78db1b26ec6f9bca067d0bf9088f3dd5e61dbac",
+            "982f492e5c0d85727a085312f9730b89f1fe1eb73231175d16881fbeb0d1d4e7",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "660f4e1fd286f466be2f3b8b96438568551771bb48231977c6c590fafe89d627",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "recognition22-session",
+        "reviewedOn": "2026-12-30",
+        "testId": "g4-7ce73e291735",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Gocta Falls",
+                    "Angel Falls",
+                    "Kaieteur Falls",
+                    "Iguazú Falls",
+                    "Niagara Falls"
+                ],
+                "selectedCandidate": "Niagara Falls",
+                "correct": false,
+                "recordedAt": "2026-12-29",
+                "reviewer": "g4-independent-session",
+                "testId": "g4-b67748206f73",
+                "expectedAnswer": "Iguazú Falls",
+                "inputBinding": [
+                    "a8247dacb987dbe3569bb0b6b451e2a3a14977a697958d01444a90b9552f7e74",
+                    "4b573f07e6013bad420b91ecf78db1b26ec6f9bca067d0bf9088f3dd5e61dbac",
+                    "982f492e5c0d85727a085312f9730b89f1fe1eb73231175d16881fbeb0d1d4e7",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "660f4e1fd286f466be2f3b8b96438568551771bb48231977c6c590fafe89d627",
+                    "tv-place-art-v2-9643df73cdf9029e286c31a30574754806ffe543"
+                ],
+                "iconSha256": "141dc2454744d616665beba633a64450ff5158bcbf8331eb754dd06cadd6fd95"
+            },
+            {
+                "attemptNumber": 2,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Iguazú Falls",
+                    "Niagara Falls",
+                    "Gocta Falls",
+                    "Kaieteur Falls",
+                    "Angel Falls"
+                ],
+                "selectedCandidate": "Iguazú Falls",
+                "correct": true,
+                "recordedAt": "2026-12-30",
+                "reviewer": "recognition22-session",
+                "testId": "g4-7ce73e291735",
+                "expectedAnswer": "Iguazú Falls",
+                "inputBinding": [
+                    "e6b0226b70ab2b1a135e494e4aa5a85e1c358ddbdacb2b904cc842067b4804a0",
+                    "4b573f07e6013bad420b91ecf78db1b26ec6f9bca067d0bf9088f3dd5e61dbac",
+                    "982f492e5c0d85727a085312f9730b89f1fe1eb73231175d16881fbeb0d1d4e7",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "660f4e1fd286f466be2f3b8b96438568551771bb48231977c6c590fafe89d627",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "98f2f8730848cca98cd0fc4267cdbbeacb53ecda3ff1ca6371c69543a51b6186"
+            }
+        ]
+    }
+}
