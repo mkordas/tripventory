@@ -431,7 +431,7 @@ class RoadTripSegmentService(
     private fun snapshotSegmentIds(node: JsonNode): Set<UUID> {
         val ids = node.get("movedSegmentIds")?.takeIf { it.isArray }
             ?: throw staleTopology("Trip topology history does not identify its original segments")
-        val parsed = ids.map { snapshotUuid(it) }
+        val parsed: List<UUID> = ids.values().map { snapshotUuid(it) }
         if (parsed.size != parsed.toSet().size) throw staleTopology("Invalid duplicate segment history")
         return parsed.toSet()
     }
