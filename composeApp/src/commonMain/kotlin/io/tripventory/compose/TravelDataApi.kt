@@ -1,8 +1,7 @@
 package io.tripventory.compose
 
 import io.tripventory.compose.motion.export.MotionExportFactsDto
-import io.tripventory.shared.api.CreateMotionProjectRequestDto
-import io.tripventory.shared.api.MotionProjectRevisionDto
+import io.tripventory.shared.api.*
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.plugins.ClientRequestException
@@ -24,89 +23,7 @@ import io.ktor.http.encodeURLPathPart
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
-import io.tripventory.shared.api.MarginaliaSummaryDto
 import io.tripventory.shared.domain.wrapped.WrappedRange
-import io.tripventory.shared.api.AccountErasureResponseDto
-import io.tripventory.shared.api.AirportContactPageDto
-import io.tripventory.shared.api.AirportContactUnresolvedDto
-import io.tripventory.shared.api.AirportKnowledgeDto
-import io.tripventory.shared.api.ExperienceGuideDto
-import io.tripventory.shared.api.ExperienceCalendarEntryDto
-import io.tripventory.shared.api.LastMemberDto
-import io.tripventory.shared.api.MemoryHuntPageDto
-import io.tripventory.shared.api.ProfileDto
-import io.tripventory.shared.api.UpdateProfileRequestDto
-import io.tripventory.shared.api.AchievementObservationDto
-import io.tripventory.shared.api.AchievementsDto
-import io.tripventory.shared.api.AchievementElevationExtremaDto
-import io.tripventory.shared.api.AttractionAchievementDto
-import io.tripventory.shared.api.ArchiveValidationResultDto
-import io.tripventory.shared.api.CollectionDto
-import io.tripventory.shared.api.CollectionReceiptPageDto
-import io.tripventory.shared.api.ConnectOverviewDto
-import io.tripventory.shared.api.CountryFlightReasonsDto
-import io.tripventory.shared.api.MemberEvidenceBatchResponseDto
-import io.tripventory.shared.api.MemberEvidenceRequestDto
-import io.tripventory.shared.api.RevokeConnectionResponseDto
-import io.tripventory.shared.api.CountryReasonsDto
-import io.tripventory.shared.api.CountryProgressDto
-import io.tripventory.shared.api.OverviewStatsDto
-import io.tripventory.shared.api.RarestFindsDto
-import io.tripventory.shared.api.UpdateCountryCategoryPreferencesDto
-import io.tripventory.shared.api.CollectionMemberDto
-import io.tripventory.shared.api.CollectionMembersPageDto
-import io.tripventory.shared.api.CreateCollectionRequestDto
-import io.tripventory.shared.api.CityEquivalentDto
-import io.tripventory.shared.api.CreateVisitRequestDto
-import io.tripventory.shared.api.CsvImportPreviewDto
-import io.tripventory.shared.api.CsvPreviewRequestDto
-import io.tripventory.shared.api.CsvReviewRequestDto
-import io.tripventory.shared.api.IcsCommitRequestDto
-import io.tripventory.shared.api.IcsPassengerConfirmRequestDto
-import io.tripventory.shared.api.IcsPreviewRequestDto
-import io.tripventory.shared.api.ImportRevealDto
-import io.tripventory.shared.api.PlaceDto
-import io.tripventory.shared.api.PlaceImpactDto
-import io.tripventory.shared.api.PlaceImpactPlaceRequestDto
-import io.tripventory.shared.api.PlaceImpactRequestDto
-import io.tripventory.shared.api.SightCatalogItemDto
-import io.tripventory.shared.api.CandidatePreviewSnapshotDto
-import io.tripventory.shared.api.EntityDetailDto
-import io.tripventory.shared.api.EditorialSightDto
-import io.tripventory.shared.api.SetMemberPageDto
-import io.tripventory.shared.api.RegionalCollectionDto
-import io.tripventory.shared.api.SetProgressDto
-import io.tripventory.shared.api.SetProgressRequestDto
-import io.tripventory.shared.api.TopSightsProgressDto
-import io.tripventory.shared.api.TrashedActivityDto
-import io.tripventory.shared.api.PlaceSnapshotDto
-import io.tripventory.shared.api.UpdateVisitRequestDto
-import io.tripventory.shared.api.CreateRedactedSnapshotRequestDto
-import io.tripventory.shared.api.CreatedRedactedSnapshotDto
-import io.tripventory.shared.api.PrivacyScopeDto
-import io.tripventory.shared.api.PrivacySettingsResponseDto
-import io.tripventory.shared.api.UpdatePrivacyScopeRequestDto
-import io.tripventory.shared.api.ExploreHistoryDto
-import io.tripventory.shared.api.ExploreStateDto
-import io.tripventory.shared.api.ExploreStateFetch
-import io.tripventory.shared.api.WantAction
-import io.tripventory.shared.api.WantMutationDto
-import io.tripventory.shared.api.WantMutationResultDto
-import io.tripventory.shared.api.ApproveEditorialMotionRevisionRequestDto
-import io.tripventory.shared.api.CreateEditorialMotionProjectRequestDto
-import io.tripventory.shared.api.MotionEditorialFactsRequestDto
-import io.tripventory.shared.api.MotionEditorialFactsResponseDto
-import io.tripventory.shared.api.MotionEditorialProjectRevisionDto
-import io.tripventory.shared.api.MotionEditorialProjectsResponseDto
-import io.tripventory.shared.api.MotionScriptValidationDto
-import io.tripventory.shared.api.ReviseEditorialMotionProjectRequestDto
-import io.tripventory.shared.api.TravelAnalyticsDto
-import io.tripventory.shared.api.TravelAnalyticsItemsDto
-import io.tripventory.shared.api.TravelAnalyticsPeriodRequest
-import io.tripventory.shared.api.TravelFingerprintDto
-import io.tripventory.shared.api.ValidateEditorialMotionScriptRequestDto
-import io.tripventory.shared.api.VisitEpisodeDto
-import io.tripventory.shared.api.VisitTimelineEntryDto
 import io.tripventory.shared.countryprofile.TravellerSettingsDto
 import io.tripventory.shared.livemoments.LiveConsentKind
 import io.tripventory.shared.offline.places.PlaceSnapshotFetch
@@ -156,7 +73,7 @@ interface TravelDataApi {
         state: String?,
         cursor: Int,
         limit: Int,
-    ): io.tripventory.shared.api.CsvImportRowPageDto = throw UnsupportedOperationException("Import paging unavailable")
+    ): CsvImportRowPageDto = throw UnsupportedOperationException("Import paging unavailable")
 
     /** Private import surface bound to the exact login that owned a boarding pass; unsupported adapters fail closed. */
     fun forBoardingPassLogin(generation: GoogleLoginGeneration): TravelDataApi? = null
@@ -178,7 +95,7 @@ interface TravelDataApi {
     suspend fun candidatePreview(knownRevision: String? = null): CandidatePreviewSnapshotDto? =
         throw UnsupportedOperationException("Candidate preview not configured")
     suspend fun candidatePilotAccess(): Boolean = false
-    suspend fun approvedCandidateScores(): Map<String, io.tripventory.shared.api.SightScore> = emptyMap()
+    suspend fun approvedCandidateScores(): Map<String, SightScore> = emptyMap()
     /** The UNESCO World Heritage set with the caller's collected state (TV-294). */
     suspend fun listUnescoSights(): List<SightCatalogItemDto>
     /** Collectible Entity Card read model; null when the place does not exist. */
@@ -294,12 +211,12 @@ interface TravelDataApi {
     suspend fun deleteEditorialMotionProject(projectId: String): Unit =
         throw ApiCallException(403, "Editorial Motion projects unavailable")
     /** Owner's live sharing circles and active consents (`GET /api/v1/sharing/circles`, TV-1051/TV-1060). */
-    suspend fun sharingCircles(): io.tripventory.shared.api.SharingCirclesResponseDto =
-        io.tripventory.shared.api.SharingCirclesResponseDto()
+    suspend fun sharingCircles(): SharingCirclesResponseDto =
+        SharingCirclesResponseDto()
     /** Bind only the owner Settings sharing calls to their immutable account, not other API consumers. */
     fun forSharingAccount(accountNamespace: String): TravelDataApi = this
     /** Circle and live-link management for Settings (sharing endpoints under `/api/v1/sharing`, TV-1051/TV-1052/TV-1054). */
-    suspend fun createSharingCircle(name: String): io.tripventory.shared.api.SharingCircleDto =
+    suspend fun createSharingCircle(name: String): SharingCircleDto =
         throw UnsupportedOperationException("Live sharing management not configured")
     suspend fun deleteSharingCircle(circleId: String): Unit =
         throw UnsupportedOperationException("Live sharing management not configured")
@@ -307,10 +224,10 @@ interface TravelDataApi {
         circleId: String,
         kind: LiveConsentKind,
         expiresAt: String?,
-    ): io.tripventory.shared.api.CircleConsentDto =
+    ): CircleConsentDto =
         throw UnsupportedOperationException("Live sharing management not configured")
     suspend fun updateActiveCircleConsentExpiry(circleId: String, expiresAt: String,
-        expectedActive: List<io.tripventory.shared.api.CircleConsentDto>): Unit =
+        expectedActive: List<CircleConsentDto>): Unit =
         throw UnsupportedOperationException("Live sharing management not configured")
     suspend fun revokeCircleConsent(circleId: String, kind: LiveConsentKind): Unit =
         throw UnsupportedOperationException("Live sharing management not configured")
@@ -319,7 +236,7 @@ interface TravelDataApi {
     suspend fun revokeAllSharing(): Unit =
         throw UnsupportedOperationException("Live sharing management not configured")
     /** Live "I'm here now" capture (`POST /api/v1/live/here-now`, TV-1060). */
-    suspend fun recordHereNow(request: io.tripventory.shared.api.HereNowRequestDto): io.tripventory.shared.api.HereNowResponseDto =
+    suspend fun recordHereNow(request: HereNowRequestDto): HereNowResponseDto =
         throw UnsupportedOperationException("Live check-in not configured")
     /** Owner-only Undo for a live moment inside its 30s window (`DELETE /api/v1/live/moments/{id}`, TV-1061/TV-1060). */
     suspend fun undoLiveMoment(momentId: String): Unit =
@@ -466,7 +383,7 @@ class KtorTravelDataApi(
         state: String?,
         cursor: Int,
         limit: Int,
-    ): io.tripventory.shared.api.CsvImportRowPageDto = call { token ->
+    ): CsvImportRowPageDto = call { token ->
         val kind = source.name.lowercase()
         http.get("$baseUrl/api/v1/imports/flights/$kind/$batchId/rows") {
             auth(token)
@@ -562,7 +479,7 @@ class KtorTravelDataApi(
         http.get("$baseUrl/api/v1/explore/candidate-preview/pilot-access") { auth(token) }.body()
     }
 
-    override suspend fun approvedCandidateScores(): Map<String, io.tripventory.shared.api.SightScore> = call { token ->
+    override suspend fun approvedCandidateScores(): Map<String, SightScore> = call { token ->
         http.get("$baseUrl/api/v1/explore/candidate-preview/approved-scores") { auth(token) }.body()
     }
 
@@ -1010,14 +927,14 @@ class KtorTravelDataApi(
         Unit
     }
 
-    override suspend fun sharingCircles(): io.tripventory.shared.api.SharingCirclesResponseDto = sharingCall { token ->
+    override suspend fun sharingCircles(): SharingCirclesResponseDto = sharingCall { token ->
         http.get("$baseUrl/api/v1/sharing/circles") { auth(token) }.body()
     }
 
-    override suspend fun createSharingCircle(name: String): io.tripventory.shared.api.SharingCircleDto = sharingCall { token ->
+    override suspend fun createSharingCircle(name: String): SharingCircleDto = sharingCall { token ->
         http.post("$baseUrl/api/v1/sharing/circles") {
             auth(token); contentType(ContentType.Application.Json)
-            setBody(io.tripventory.shared.api.CreateSharingCircleRequestDto(name))
+            setBody(CreateSharingCircleRequestDto(name))
         }.body()
     }
 
@@ -1030,18 +947,18 @@ class KtorTravelDataApi(
         circleId: String,
         kind: LiveConsentKind,
         expiresAt: String?,
-    ): io.tripventory.shared.api.CircleConsentDto = sharingCall { token ->
+    ): CircleConsentDto = sharingCall { token ->
         http.put("$baseUrl/api/v1/sharing/circles/${circleId.encodeURLPathPart()}/consents/${kind.name}") {
             auth(token); contentType(ContentType.Application.Json)
-            setBody(io.tripventory.shared.api.GrantCircleConsentRequestDto(expiresAt))
+            setBody(GrantCircleConsentRequestDto(expiresAt))
         }.body()
     }
 
     override suspend fun updateActiveCircleConsentExpiry(circleId: String, expiresAt: String,
-        expectedActive: List<io.tripventory.shared.api.CircleConsentDto>) = sharingCall { token ->
+        expectedActive: List<CircleConsentDto>) = sharingCall { token ->
         http.put("$baseUrl/api/v1/sharing/circles/${circleId.encodeURLPathPart()}/consent-expiry") {
             auth(token); contentType(ContentType.Application.Json)
-            setBody(io.tripventory.shared.api.UpdateCircleConsentExpiryRequestDto(expiresAt, expectedActive))
+            setBody(UpdateCircleConsentExpiryRequestDto(expiresAt, expectedActive))
         }
         Unit
     }
@@ -1065,8 +982,8 @@ class KtorTravelDataApi(
     }
 
     override suspend fun recordHereNow(
-        request: io.tripventory.shared.api.HereNowRequestDto,
-    ): io.tripventory.shared.api.HereNowResponseDto = call { token ->
+        request: HereNowRequestDto,
+    ): HereNowResponseDto = call { token ->
         http.post("$baseUrl/api/v1/live/here-now") {
             auth(token)
             contentType(ContentType.Application.Json)
