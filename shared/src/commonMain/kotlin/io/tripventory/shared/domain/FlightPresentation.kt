@@ -79,13 +79,12 @@ data class FlightShareFacts(
 )
 
 object FlightShareText {
-    /** Plain text for any messenger. Never contains the user's identity, only the flight facts they typed. */
+    /** Plain text for any messenger. Never contains the user's identity or booking code, only safe flight facts. */
     fun build(facts: FlightShareFacts): String = buildString {
         append("✈ " + listOf(facts.flightNumber, "${facts.originIata} → ${facts.destinationIata}").filter { it.isNotBlank() }.joinToString("  ") + "\n")
         append("${facts.originName ?: facts.originIata} → ${facts.destinationName ?: facts.destinationIata}\n")
         append("Departs ${facts.departureLocal.replace('T', ' ')} (local)\n")
         append("Arrives ${facts.arrivalLocal.replace('T', ' ')} (local)")
-        facts.bookingCode?.let { append("\nBooking ${it}") }
     }
 }
 

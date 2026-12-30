@@ -11,6 +11,8 @@ enum class AbuseLimitScope(val storageKey: String, val advisoryLockId: Int) {
     CONNECT_ENDPOINTS("connect_endpoints", 2),
     DEMO_IP("demo_ip", 5),
     DEMO_CODE("demo_code", 6),
+    FLIGHT_SHARE_PUBLIC("flight_share_public", 7),
+    FLIGHT_SHARE_CODE("flight_share_code", 8),
 }
 
 /**

@@ -88,6 +88,7 @@ internal fun AppRouteHost(
     accountNamespace: String,
     motionExportController: io.tripventory.compose.motion.export.WrappedMotionExportController? = null,
     activeAircraftTypeApi: AircraftTypeApi,
+    flightShareApi: io.tripventory.compose.flight.share.FlightShareApi? = null,
     activeAirportDirectoryApi: AirportDirectoryApi,
     activeFlightApi: FlightApi,
     activeLanguageTag: String,
@@ -607,6 +608,11 @@ internal fun AppRouteHost(
               )
           }
           if (!showFirstAtlasFirst) emitDashboardPanel()
+                    flightShareApi?.let { shareApi ->
+                        item("fly-overview-invites") {
+                            io.tripventory.compose.flight.share.OverviewPendingInvitesBanner(shareApi, strings, { navigateTo(AppDestination.FLIGHTS) })
+                        }
+                    }
                     if (!isFirstRunOverview && overviewPrefs.showRarityVaultPreview) {
                         item(OVERVIEW_RARITY_ITEM_KEY) {
                             OverviewRarestFindsBand(
@@ -675,6 +681,7 @@ internal fun AppRouteHost(
                             },
                             onOpenJourney = { id -> navigate(AppRoute.FlightJourney(id)) },
                             filmOwnerCurrent = rememberFilmOwner(accountNamespace, googleAuthProvider, googleAccountState, routeState),
+                            flightShareApi = flightShareApi,
                         )
                     }
                 }
@@ -728,6 +735,15 @@ internal fun AppRouteHost(
                             },
                             toolsFocusRequester = flightToolsFocus, firstRecordFocusRequester = firstRecordFocus,
                             onToolsFocusAttached = { toolsFocusAttached = it }, onPreview = preview?.let { { focus.clearFocus(force = true); it.open = true } })
+                    }
+                    flightShareApi?.let { shareApi ->
+                        item("fly-together-flights-section") {
+                            io.tripventory.compose.flight.share.FlightsInboxAndFollowingSection(
+                                api = shareApi,
+                                strings = strings,
+                                onFlightsChanged = { controller.launchLoads(reloadsAfterFlightChange()) },
+                            )
+                        }
                     }
                     if (showFlightEditor) {
                         item("flight-capture-form") {
