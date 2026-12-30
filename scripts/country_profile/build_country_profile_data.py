@@ -337,7 +337,7 @@ WATER_SWEEP = {
                          "https://www.ascension.gov.ac/wp-content/uploads/2019/07/20190528-Moving-to-Ascension-2.pdf"),
     "UZB": ("BOIL_FIRST", "BOILED_OR_BOTTLED",
             "https://travel.state.gov/content/travel/en/international-travel/International-Travel-Country-Information-Pages/Uzbekistan.html"),
-    "ATG": ("SAFE_TO_DRINK", "PUBLIC_SUPPLY", f"{_STATE}/antigua-and-barbuda.html"),
+    "ATG": ("DEPENDS_ON_REGION", "URBAN_AND_REMOTE", "https://www.safetravel.govt.nz/destinations/antigua-and-barbuda"),
     "BLM": ("SAFE_TO_DRINK", "PUBLIC_SUPPLY", f"{_STATE}/saint-barthelemy.html"),
     "BHS": ("DEPENDS_ON_REGION", "URBAN_AND_REMOTE", f"{_STATE}/the-bahamas.html"),
     "BIH": ("DEPENDS_ON_REGION", "URBAN_AND_REMOTE",
