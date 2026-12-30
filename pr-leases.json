@@ -1,11 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:1235": {
-      "owner": "dot-c0238-punctuality-budget",
-      "expectedHead": "219d59c9f90233ab58023cc62621aba8d9f63223",
-      "baseHead": "6c41fe7215d0307e8df950904d43174aa663a531",
-      "leaseUntil": "2026-12-30T01:45:04.678Z"
-    }
-  }
+  "leases": {}
 }
