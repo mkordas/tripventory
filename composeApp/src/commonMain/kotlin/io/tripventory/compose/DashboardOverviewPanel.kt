@@ -60,6 +60,22 @@ internal fun DashboardOverviewPanel(
         modifier = modifier.fillMaxWidth().testTag("dashboard-overview"),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
+        if (io.tripventory.compose.autopilot.AutopilotUiState.active) {
+            io.tripventory.compose.autopilot.ActiveAutopilotBanner(
+                strings = strings,
+                tripTitle = io.tripventory.compose.autopilot.AutopilotUiState.tripTitle,
+                distanceKm = 0.0,
+                discoveryCount = 0,
+                paused = io.tripventory.compose.autopilot.AutopilotUiState.paused,
+                onOpen = {
+                    io.tripventory.compose.autopilot.AutopilotUiState.showLiveCockpit = true
+                },
+                onTogglePause = {
+                    io.tripventory.compose.autopilot.AutopilotUiState.paused =
+                        !io.tripventory.compose.autopilot.AutopilotUiState.paused
+                }
+            )
+        }
         if (disconnected && dashboardState.summary == null) {
             Text(strings.text(UiText.STATE_NO_COPY), color = MaterialTheme.colorScheme.onSurfaceVariant)
             return@Column

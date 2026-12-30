@@ -384,6 +384,15 @@ fun PrivacySettingsSection(
                 }
             }
         }
+        io.tripventory.compose.autopilot.AutopilotSettingsSection(
+            strings = strings,
+            prefs = io.tripventory.compose.autopilot.AutopilotUiState.prefs,
+            suppressedCount = io.tripventory.compose.autopilot.AutopilotUiState.suppressedCount,
+            onUpdatePrefs = { io.tripventory.compose.autopilot.AutopilotUiState.prefs = it },
+            onIncognito = { io.tripventory.compose.autopilot.AutopilotUiState.incognitoPreset = it },
+            onResetSuppressions = { io.tripventory.compose.autopilot.AutopilotUiState.suppressedCount = 0 },
+            onRevokeAll = { io.tripventory.compose.autopilot.AutopilotUiState.resetForSignOut() }
+        )
     }
 }
 
