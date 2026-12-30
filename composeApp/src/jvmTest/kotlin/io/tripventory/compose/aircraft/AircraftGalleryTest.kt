@@ -156,6 +156,19 @@ class AircraftGalleryTest {
         assertTrue(looks.isNotEmpty())
     }
 
+    /** Shapes of the most common airframes, in plain white and large, for a comparison with photographs. */
+    @Test
+    fun commonAirframesAreDrawnLarge() {
+        val catalogue = studio.catalogue
+        val plain = studio.resolver.of(catalogue.types.icao("A320"), "no-such-airline")!!.livery
+        val ids = listOf("a320n", "b38m", "b738", "a359", "b789", "b77w", "a388", "b744", "a339", "a220", "e190", "cr9", "at72", "dh8d", "md80", "b752", "c208", "dhc6")
+        val shots = ids.flatMap { id ->
+            val look = AircraftAppearance(null, catalogue.airframes.getValue(id), plain, null, null)
+            listOf(AircraftGallery.Shot(id, look, AircraftView.orbit(0f, 2f, 0f)), AircraftGallery.Shot("", look, AircraftView.orbit(-50f, 8f, 0f)), AircraftGallery.Shot("", look, AircraftView.orbit(-30f, -24f, 0f)))
+        }
+        shots.chunked(18).forEachIndexed { i, part -> AircraftGallery.sheet("shapes-$i", part, 3, 640, 280) }
+    }
+
     @Test
     fun everyAirframeAndSpecialDesignIsDrawn() {
         val catalogue = studio.catalogue

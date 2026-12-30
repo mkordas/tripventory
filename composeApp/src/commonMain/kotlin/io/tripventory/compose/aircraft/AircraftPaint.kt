@@ -108,7 +108,7 @@ internal class AircraftPaint(val mesh: AircraftMesh, val livery: AircraftLivery,
     private val windowDark = 0.012f
     /** Where the nose reaches the middle of the cockpit glass: the windscreen starts here. */
     private val glassFront = AircraftGeometry.crown(a, (glass[2] + glass[3]) / 2 * half)
-    private val firstWindow = if (a.doors[0] < 0.25f) a.doors[0] + 0.95f / a.length else 0f
+    private val firstWindow = if (a.doors[0] < 0.25f) a.doors[0] + (a.doorWide + 0.49f) / a.length else 0f
 
     private fun set(color: Int) { red = LINEAR[color shr 16 and 255]; green = LINEAR[color shr 8 and 255]; blue = LINEAR[color and 255] }
     private fun mix(color: Int, t: Float) {
@@ -166,25 +166,29 @@ internal class AircraftPaint(val mesh: AircraftMesh, val livery: AircraftLivery,
         val arc = girth * girthScale
         for (decal in body) decal(decal, y, arc, left, px)
         if (px > a.height * 0.09f) return
+        // The outlet of the auxiliary power unit.
+        if (a.outlet && y > a.length - a.height * 0.02f) { set(0x26282C); gloss = 0.2f; return }
         if (y < glass[1] * a.height * 1.25f) cockpit(y, z, fy, x, px)
-        windows(y, fx, fy, px)
-        if (detail >= 1) doors(y, fx, fy, px)
+        windows(y, fy, px)
+        if (detail >= 1) doors(y, fy, px)
     }
 
-    private fun windows(y: Float, fx: Float, fy: Float, px: Float) {
+    private fun windows(y: Float, fy: Float, px: Float) {
         val size = a.windowSize
         val pitch = a.windowPitch
         a.windows.forEachIndexed { row, level ->
             val range = if (row == a.windows.lastIndex && a.windows.size > 1) a.upperRange else a.windowRange
-            if (fx < max(range[0], if (row == 0 || a.upperRange[1] > 0.6f) firstWindow else 0f) || fx > range[1]) return@forEachIndexed
+            // The middle of a window decides, so the last one of a row is never cut in half.
+            val centre = (floor(y / pitch) + 0.5f) * pitch
+            val at = centre / a.length
+            if (at < max(range[0], if (row == 0 || a.upperRange[1] > 0.6f) firstWindow else 0f) || at > range[1]) return@forEachIndexed
             val off = abs((fy - level) * half)
             if (off > size * 0.9f + px) return@forEachIndexed
             var free = 1f
-            if (row == 0 || a.windows.size > 1) for (door in a.doors) if (abs(y - door * a.length) < 0.85f) free = 0f
+            if (row == 0 || a.windows.size > 1) for (door in a.doors) if (abs(centre - door * a.length) < a.doorWide + 0.30f) free = 0f
             if (free == 0f) return@forEachIndexed
             val tall = size * 0.62f
-            val phase = y / pitch
-            val near = abs(phase - floor(phase) - 0.5f) * pitch
+            val near = abs(y - centre)
             val wide = size * 0.42f
             // A rounded pane near by, an even grey line far away. Both have the same average, so no level of detail pops.
             val dx = max(0f, near - wide * 0.45f); val dy = max(0f, off - tall * 0.55f)
@@ -197,12 +201,12 @@ internal class AircraftPaint(val mesh: AircraftMesh, val livery: AircraftLivery,
         }
     }
 
-    private fun doors(y: Float, fx: Float, fy: Float, px: Float) {
+    private fun doors(y: Float, fy: Float, px: Float) {
         val strength = 0.40f * min(1f, 0.05f / px)
         if (strength < 0.05f) return
         for (deck in 0 until if (a.windows.size > 1 && a.upperRange[1] > 0.6f) 2 else 1) {
-            val z = fy * half - (a.windows.getOrElse(deck) { 0.12f } * half - 0.18f)
-            for (door in a.doors) frame(y - door * a.length, z, 0.46f, 0.92f, px, strength)
+            val z = fy * half - (a.windows.getOrElse(deck) { 0.12f } * half - a.doorTall * 0.2f)
+            for (door in a.doors) frame(y - door * a.length, z, a.doorWide, a.doorTall, px, strength)
         }
         if (a.exits.isNotEmpty()) {
             val z = fy * half - a.windows.getOrElse(0) { 0.12f } * half

@@ -1,177 +1,177 @@
-# Airframes of the procedural aircraft: id, base row, family, values. Lengths are metres; AircraftAirframe.kt explains every key.
-# A row inherits all values of its base, so a variant lists only what differs. A new variant needs no code.
-a320		A320	len=37.57 span=34.1 w=3.95 h=4.14 wing=0.325 cr=6.3 ck=3.9 ct=1.5 fh=5.9 fr=6.0 ft=1.9 fs=40 tip=fence tiph=1.6 exits=0.415,0.445 dorsal=2.2,0.7 eng=wing,0.337,2.35,4.7,0.66,0.70 doors=0.133,0.83
-a320s	a320		span=35.8 tip=sharklet tiph=2.4 eng=wing,0.321,2.35,4.7,0.66,0.70
-a320n	a320s		eng=wing,0.321,2.75,5.0,0.62,0.72
-a319	a320		len=33.84 wing=0.315 exits=0.41 doors=0.148,0.82
-a319n	a320n		len=33.84 wing=0.315 exits=0.41 doors=0.148,0.82
-a318	a320		len=31.44 wing=0.31 exits=0.41 fh=6.6 doors=0.159,0.81
-a321	a320		len=44.51 wing=0.345 doors=0.112,0.31,0.58,0.845 exits=
-a321n	a320n		len=44.51 wing=0.345 doors=0.112,0.845 exits=0.42,0.44,0.60
-a220		A220	len=38.7 span=35.1 w=3.5 h=3.7 nose=1.35 drop=-0.22 wing=0.335 cr=6.0 ck=3.4 ct=1.2 sweep=27 fh=6.2 fr=5.4 ft=1.9 fs=41 ss=12.2 wsize=0.42 wpitch=0.79 tip=blended tiph=1.9 exits=0.43 eng=wing,0.335,2.45,4.5,0.62,0.72 glass=0.34,1.06,0.10,0.52,0.45,2 doors=0.127,0.82
-a221	a220		len=35.0 wing=0.325 doors=0.140,0.82
-a300		A300	len=54.1 span=44.8 w=5.64 h=5.64 nose=1.15 drop=-0.22 cone=3.1 wing=0.335 cr=9.6 ck=6.2 ct=2.9 ka=0.36 sweep=30 dih=4.5 fh=8.6 fr=8.0 ft=3.2 fs=42 ss=16.3 sr=5.4 st=2.2 ssw=35 wsize=0.27 win=0.05 doors=0.10,0.27,0.62,0.85 exits= tip=fence tiph=1.9 eng=wing,0.355,2.95,5.8,0.64,0.70 glass=0.26,0.80,0.12,0.44,0.30,3 dorsal=2.6,0.8
+# Airframes of the procedural aircraft: id, base row, family, values. AircraftAirframe.kt explains the keys and the laws that fill in the rest.
+# A row lists what differs from its base. A variant of another length needs only its plugs: metres put in ahead of and behind the wing.
+a320		A320	len=37.57 span=34.1 w=3.95 h=4.14 s=123 sweep=27.5 tip=fence tiph=1.6 ft=.3 dorsal=2.2,.7 ss=12.4 st=.26 ssw=34 doors=.133,.83 exits=.415,.445 eng=wing,.337,2.35,,,,,.7
+a320s	a320		span=35.8 tip=sharklet tiph=2.4 eng=wing,.321,2.35,,,,,.7
+a320n	a320s		eng=wing,.321,2.75,,,1.8,,.72
+a319	a320		plug=-1.6,-2.13 exits=.41
+a319n	a320n		plug=-1.6,-2.13 exits=.41
+a318	a320		plug=-2.39,-3.74 fh=6.6 exits=.41
+a321	a320		plug=4.27,2.67 doors=.112,.31,.58,.845 exits=
+a321n	a320n		plug=4.27,2.67 exits=.42,.44,.6
+a220		A220	len=38.7 span=35.1 w=3.5 h=3.7 nose=1.4 drop=-.22 brow=.15 s=112 ck=.57 ct=.2 tip=blended tiph=1.9 fh=6.2 fr=.87 fs=41 ss=12.2 wsize=.42 wpitch=.79 doors=.127,.82 exits=.43 glass=.34,1.1,.1,.52,.45,2 eng=wing,.335,2.45,,,1.8,,.72
+a221	a220		plug=-3.7
+a300		A300	len=54.1 span=44.8 w=5.64 nose=1.1 drop=-.22 s=260 ct=.3 sweep=30.5 dih=4.5 tip=fence tiph=1.9 fh=8.6 dorsal=2.6,.8 ss=16.3 sr=.37 st=.42 ssw=38 win=.05 wsize=.27 doors=.1,.27,.62,.85 glass=.26,.8,.12,.44,.3,3 eng=wing,.355,2.95,,,,,.7
 a30b	a300		len=53.6 tip=none
-a310	a300		len=46.66 span=43.9 wing=0.325 doors=0.11,0.84 exits=0.44
-a330		A330	len=63.66 span=60.3 w=5.64 h=5.64 nose=1.2 drop=-0.24 cone=3.2 wing=0.325 cr=11.0 ck=7.4 ct=2.5 ka=0.33 sweep=31.5 dih=5 fh=8.4 fr=8.2 ft=3.0 fs=43 ss=19.4 sr=6.0 st=2.2 ssw=34 wsize=0.27 win=0.05 doors=0.085,0.26,0.60,0.86 tip=canted tiph=2.7 eng=wing,0.31,3.15,6.9,0.62,0.72,l glass=0.26,0.80,0.12,0.44,0.30,3 dorsal=2.8,0.9
-a332	a330		len=58.82 fh=9.2 wing=0.315
-a339	a330		span=64.0 tip=curved tiph=2.6 mask=1 eng=wing,0.293,3.55,6.4,0.60,0.74
-a338	a339		len=58.82 fh=9.2 wing=0.315
-a343	a330		len=63.66 eng=wing,0.31,2.35,5.0,0.72,0.74,l;wing,0.625,2.35,5.0,0.72,0.74,l
-a342	a343		len=59.39 wing=0.315
-a346	a343		len=75.36 span=63.45 wing=0.352 cr=12.4 ck=8.2 fh=9.4 fr=9 ss=21.5 doors=0.075,0.25,0.42,0.63,0.875 eng=wing,0.31,2.95,6.2,0.66,0.74;wing,0.61,2.95,6.2,0.66,0.74
-a345	a346		len=67.93 wing=0.335 doors=0.08,0.27,0.61,0.86
-a359		A350	len=66.8 span=64.75 w=5.96 h=6.09 nose=1.2 drop=-0.26 ntop=0.66 cone=3.3 wing=0.325 cr=11.8 ck=7.8 ct=2.6 ka=0.34 sweep=34 dih=5 flex=0.035 fh=8.9 fr=8.4 ft=3.0 fs=42 ss=19 sr=6.4 st=2.4 ssw=36 wsize=0.27 win=0.08 doors=0.085,0.27,0.60,0.86 tip=curved tiph=3.6 mask=1 eng=wing,0.325,3.8,6.6,0.60,0.74 glass=0.27,0.82,0.10,0.44,0.42,3 dorsal=3,0.9
-a35k	a359		len=73.8 wing=0.335 cr=12.4 fr=8.6
-a388		A380	len=72.72 span=79.75 w=7.14 h=8.41 nose=1.05 drop=-0.40 ntop=0.60 nbot=0.52 cone=2.75 rise=0.42 wing=0.262 wz=-0.60 cr=18.6 ck=11.8 ct=4.0 ka=0.37 sweep=36 dih=5.6 fh=13.6 fr=13.5 ft=5.2 fs=42 ss=30.4 sr=10 st=3.8 ssw=38 win=-0.16,0.46 wsize=0.17 wpitch=0.62 wr=0.09,0.82 wr2=0.12,0.79 doors=0.075,0.21,0.34,0.62,0.80 tip=fence tiph=2.6 eng=wing,0.372,3.75,7.0,0.62,0.74;wing,0.645,3.75,7.0,0.62,0.74 glass=0.24,0.56,-0.10,0.12,0.25,3 dorsal=4.5,1.6 fair=0.08
-b707		B707	len=46.6 span=44.4 w=3.76 h=4.33 nose=1.45 drop=-0.24 ntop=0.80 cone=2.9 wing=0.30 cr=9.2 ck=5.6 ct=2.9 ka=0.40 sweep=38 dih=7 fh=7.4 fr=6.6 ft=2.6 fs=38 ss=13.95 sr=4.4 st=1.8 ssw=39 sd=7 win=0.14 wpitch=0.51 doors=0.115,0.80 exits=0.42,0.45 eng=wing,0.385,1.55,4.6,0.95,0.78,l;wing,0.655,1.55,4.6,0.95,0.78,l glass=0.36,0.92,0.22,0.54,0.05,4
-b701	b707		len=44.1 span=39.9 eng=wing,0.415,1.55,4.6,0.95,0.78,l;wing,0.705,1.55,4.6,0.95,0.78,l
-b720	b701		len=41.5
-b727		B727	len=46.7 span=32.9 w=3.76 h=4.1 nose=1.45 drop=-0.24 ntop=0.80 cone=2.4 rise=0.18 end=0.24 wing=0.36 cr=8.6 ck=5.2 ct=2.3 sweep=35 dih=3 fh=6.2 fr=7.4 ft=5.2 fs=52 fe=1.0 sz=0.97 ss=10.9 sr=4.4 st=1.9 ssw=36 sd=-3 win=0.14 wpitch=0.51 doors=0.11 wr=0.13,0.70 exits=0.43,0.47 eng=rear,0.735,1.42,4.9,0.18,0.10,l;duct,0.725,1.55,7.2,0.42,0,l glass=0.36,0.92,0.22,0.54,0.05,4
-b721	b727		len=40.6 wing=0.345 wr=0.14,0.68 eng=rear,0.70,1.42,4.9,0.18,0.10,l;duct,0.69,1.55,7.2,0.42,0,l
-b737		B737	len=33.4 span=28.88 w=3.76 h=4.05 nose=1.4 drop=-0.26 ntop=0.80 nbot=0.52 cone=2.75 rise=0.62 wing=0.33 cr=6.6 ck=3.9 ct=1.5 ka=0.33 sweep=27 dih=6 fh=6.1 fr=6.0 ft=2.0 fs=36 fe=1.0 dorsal=4.4,1.5 ss=12.7 sr=3.9 st=1.2 ssw=34 sd=7 win=0.14 wpitch=0.51 doors=0.141,0.80 exits=0.44 eng=wing,0.335,2.15,4.4,0.52,0.80,f glass=0.36,0.92,0.20,0.54,0.05,4
-b734	b737		len=36.4 wing=0.335 exits=0.435,0.465 doors=0.129,0.82
-b735	b737		len=31.0 wing=0.325 doors=0.152,0.82
-b732	b737		len=30.53 span=28.35 wing=0.325 fh=5.7 dorsal=2.2,0.7 eng=wing,0.325,1.42,6.2,0.62,0.40,l doors=0.151,0.82
-b731	b732		len=28.65 wing=0.32 doors=0.161,0.82
-b738	b737		len=39.47 span=35.8 cr=7.0 ck=4.1 ct=1.6 fh=7.0 fr=6.1 ss=14.35 wing=0.325 tip=blended tiph=2.5 exits=0.435,0.465 eng=wing,0.28,2.35,4.7,0.50,0.80,f doors=0.122,0.82
-b73g	b738		len=33.63 wing=0.315 exits=0.44 doors=0.143,0.82
-b736	b738		len=31.24 span=34.3 tip=none wing=0.31 exits=0.44 doors=0.154,0.82
-b739	b738		len=42.1 wing=0.335 exits=0.44,0.47,0.67 doors=0.114,0.82
-b38m	b738		span=35.9 tip=feather tiph=2.8 eng=wing,0.28,2.65,5.1,0.45,0.84,fc end=0.06
-b37m	b38m		len=35.56 wing=0.32 exits=0.435,0.465 doors=0.135,0.82
-b39m	b38m		len=42.16 wing=0.335 exits=0.44,0.47,0.67 doors=0.114,0.82
-b3xm	b38m		len=43.8 wing=0.34 exits=0.44,0.47,0.67 doors=0.110,0.82
-b747		B747	len=70.66 span=59.6 w=6.5 h=6.7 nose=1.35 drop=-0.30 ntop=0.62 nbot=0.52 cone=2.95 rise=0.55 hump=0.40,0.86,0.0,0.37,0.13 wing=0.265 wz=-0.60 cr=15.6 ck=9.4 ct=4.0 ka=0.39 sweep=41 dih=7 fh=10.0 fr=11.6 ft=4.0 fs=48 fe=1.0 ss=22.2 sr=8.4 st=2.4 ssw=41 sd=8 win=0.02,1.04 wsize=0.23 wpitch=0.51 wr=0.055,0.84 wr2=0.13,0.27 doors=0.08,0.21,0.40,0.60,0.82 eng=wing,0.392,2.75,5.6,0.88,0.90;wing,0.70,2.75,5.6,0.88,0.90 glass=0.86,1.22,1.02,1.22,0.35,3
-b743	b747		hump=0.40,0.86,0.0,0.50,0.14 wr2=0.13,0.40
-b744	b743		span=64.4 tip=canted tiph=2.2 eng=wing,0.363,2.95,6.0,0.84,0.90;wing,0.648,2.95,6.0,0.84,0.90
-b748	b744		len=76.3 span=68.4 tip=raked hump=0.40,0.86,0.0,0.53,0.14 wr2=0.12,0.43 eng=wing,0.342,3.4,6.0,0.72,0.92,c;wing,0.61,3.4,6.0,0.72,0.92,c
-b74s	b747		len=56.31 hump=0.40,0.86,0.0,0.44,0.16 wr2=0.16,0.33 wing=0.24 fh=11.6 fr=11 ss=25.2 doors=0.10,0.27,0.62,0.80
-blcf	b744		hump=0.92,1.12,0.10,0.80,0.12 win= wr2=0,0 doors=0.08 glass=0.86,1.22,1.02,1.22,0.35,3
-b752		B757	len=47.32 span=41.1 w=3.76 h=4.1 nose=1.5 drop=-0.42 ntop=0.66 nbot=0.55 cone=3.2 wing=0.335 cr=8.0 ck=5.2 ct=1.9 ka=0.38 sweep=28.5 dih=5 fh=7.8 fr=7.0 ft=2.4 fs=42 ss=15.2 sr=4.4 st=1.5 ssw=34 win=0.14 wpitch=0.51 doors=0.112,0.29,0.58,0.83 tip=blended tiph=2.5 eng=wing,0.318,2.6,5.6,0.70,0.78 glass=0.40,1.02,0.04,0.42,0.10,3
-b753	b752		len=54.43 wing=0.35 doors=0.097,0.27,0.60,0.85 exits=0.44,0.46
-b763		B767	len=54.94 span=47.6 w=5.03 h=5.41 nose=1.3 drop=-0.30 ntop=0.68 cone=3.1 wing=0.325 cr=10.6 ck=6.6 ct=2.3 ka=0.34 sweep=34 dih=6 fh=8.8 fr=8.2 ft=2.8 fs=42 ss=18.6 sr=5.6 st=2.0 ssw=36 win=0.10 wsize=0.28 wpitch=0.56 doors=0.095,0.85 exits=0.43,0.46 eng=wing,0.332,2.9,5.9,0.68,0.78 glass=0.32,0.84,0.08,0.44,0.10,3
-b762	b763		len=48.5 wing=0.31 exits=0.45
-b764	b763		len=61.4 span=51.9 tip=raked wing=0.34 doors=0.085,0.29,0.60,0.86 exits= eng=wing,0.305,2.9,5.9,0.68,0.78
-b772		B777	len=63.7 span=60.9 w=6.2 h=6.2 nose=1.3 drop=-0.34 ntop=0.66 cone=3.3 end=0.05 wing=0.325 cr=13.2 ck=8.6 ct=2.4 ka=0.33 sweep=34.5 dih=6 fh=9.9 fr=9.0 ft=3.2 fs=43 ss=21.5 sr=7.0 st=2.4 ssw=37 win=0.06 wsize=0.27 wpitch=0.53 doors=0.09,0.27,0.60,0.86 eng=wing,0.316,3.7,7.2,0.62,0.76 glass=0.30,0.80,0.08,0.42,0.12,3
-b77l	b772		span=64.8 tip=raked eng=wing,0.297,4.1,7.4,0.60,0.78
-b773	b772		len=73.86 wing=0.34 doors=0.08,0.25,0.43,0.62,0.87
-b77w	b773		span=64.8 tip=raked eng=wing,0.297,4.1,7.4,0.60,0.78
-b779	b773		len=76.72 span=71.8 tip=raked wing=0.345 flex=0.05 wsize=0.31 doors=0.08,0.25,0.62,0.87 eng=wing,0.29,4.45,7.6,0.58,0.80,c mask=0
-b778	b779		len=70.86 wing=0.335
-b789		B787	len=62.8 span=60.1 w=5.77 h=5.94 nose=1.35 drop=-0.34 ntop=0.62 cone=3.3 wing=0.33 cr=11.6 ck=7.4 ct=2.3 ka=0.33 sweep=34.5 dih=6 flex=0.065 fh=8.6 fr=8.0 ft=2.7 fs=41 ss=19.5 sr=6.0 st=2.3 ssw=37 win=0.10 wsize=0.33 wpitch=0.60 doors=0.09,0.28,0.60,0.86 tip=raked eng=wing,0.325,3.7,6.2,0.60,0.80,c glass=0.32,0.94,0.06,0.42,0.30,2
-b788	b789		len=56.7 wing=0.32
-b78x	b789		len=68.3 wing=0.34
-e190		EJET	len=36.24 span=28.72 w=3.01 h=3.35 nose=1.45 drop=-0.24 ntop=0.70 cone=3.2 wing=0.335 cr=5.6 ck=3.3 ct=1.2 sweep=27 dih=5.5 fh=5.6 fr=5.4 ft=1.9 fs=40 dorsal=2.6,0.8 ss=12.1 sr=3.4 st=1.3 win=0.10 wsize=0.36 wpitch=0.79 doors=0.130,0.82 exits=0.43 tip=blended tiph=1.5 eng=wing,0.33,1.95,4.2,0.66,0.76 glass=0.36,1.08,0.10,0.52,0.35,2
-e195	e190		len=38.65 wing=0.345 exits=0.42,0.45 doors=0.122,0.82
-e175	e190		len=31.68 span=28.65 cr=5.2 ck=3.1 fh=5.2 ss=10 wing=0.33 exits= tiph=1.9 eng=wing,0.33,1.8,3.9,0.68,0.76 doors=0.148,0.82
-e170	e175		len=29.9 span=26 tiph=1.4 wing=0.325 doors=0.157,0.82
-e290	e190		span=33.72 tip=raked tiph=1 cr=6.0 ck=3.5 wing=0.33 eng=wing,0.31,2.4,4.5,0.58,0.80
-e295	e290		len=41.5 span=35.1 wing=0.345 exits=0.42,0.45 doors=0.113,0.82
-e145		ERJ	len=29.87 span=20.04 w=2.28 h=2.28 nose=2.1 drop=-0.36 ntop=0.66 nbot=0.62 cone=2.9 rise=0.35 wing=0.475 wz=-0.72 cr=4.3 ck=2.9 ct=1.1 sweep=25 dih=5.5 fh=3.5 fr=4.0 ft=2.6 fs=36 fe=1.0 sz=0.97 ss=7.55 sr=2.2 st=1.2 ssw=20 sd=0 win=0.18 wsize=0.40 wpitch=0.79 wr=0.17,0.68 doors=0.13 exits=0.50 eng=rear,0.70,1.45,3.9,0.32,0.10,l glass=0.78,1.55,0.14,0.62,0.45,2
-e135	e145		len=26.33 wing=0.455 wr=0.19,0.66 doors=0.145 eng=rear,0.665,1.45,3.9,0.32,0.10,l
-cr9		CRJ	len=36.4 span=24.85 w=2.69 h=2.69 nose=1.75 drop=-0.40 ntop=0.62 nbot=0.62 cone=2.9 rise=0.32 wing=0.45 wz=-0.75 cr=5.4 ck=3.4 ct=1.3 sweep=28 dih=3 fh=4.6 fr=5.0 ft=3.4 fs=42 fe=1.0 sz=0.97 ss=8.5 sr=2.8 st=1.5 ssw=32 sd=-2 win=0.22 wsize=0.38 wpitch=0.79 wr=0.14,0.72 doors=0.10 exits=0.47 tip=canted tiph=1.3 eng=rear,0.755,1.65,3.9,0.42,0.12 glass=0.66,1.38,0.12,0.58,0.30,3
-crjx	cr9		len=39.1 span=26.2 wing=0.455 exits=0.45,0.48 doors=0.095
-cr7	cr9		len=32.5 span=23.2 wing=0.44 doors=0.11 eng=rear,0.73,1.65,3.9,0.42,0.12
-cr2	cr9		len=26.77 span=21.2 cr=4.6 ck=3.0 fh=4.2 fr=4.4 wing=0.43 ss=6.2 wr=0.18,0.66 doors=0.135 tiph=1.0 eng=rear,0.675,1.5,3.6,0.40,0.12
-at72		ATR	len=27.17 span=27.05 w=2.87 h=2.80 nose=1.45 drop=-0.30 ntop=0.72 nbot=0.60 cone=3.0 rise=0.62 wing=0.425 wz=0.92 cr=2.65 ck=2.65 ct=1.55 ka=0.42 sweep=1.5 dih=1 flex=0 thick=0.17 fh=4.6 fr=4.6 ft=2.2 fs=30 fe=1.0 dorsal=3.4,1.1 sz=0.97 ss=7.3 sr=1.9 st=1.1 ssw=9 sd=0 win=0.18 wsize=0.40 wpitch=0.76 wr=0.19,0.78 doors=0.80 exits=0.16 pods=1.1 fair=0.12 eng=wing,0.30,1.25,4.6,0.20,0.56,b6,3.93 glass=0.42,1.18,0.12,0.58,0.30,3
-at42	at72		len=22.67 span=24.57 wing=0.405 wr=0.22,0.75 doors=0.79 exits=0.185 eng=wing,0.33,1.25,4.6,0.20,0.56,b6,3.93
-at43	at42		eng=wing,0.33,1.25,4.6,0.20,0.56,b4,3.96
-at70	at72		eng=wing,0.30,1.25,4.6,0.20,0.56,b4,3.96
-dh8d		DASH8	len=32.83 span=28.42 w=2.69 h=2.72 nose=1.7 drop=-0.34 ntop=0.70 nbot=0.60 cone=3.3 rise=0.50 wing=0.435 wz=0.92 cr=2.95 ck=2.95 ct=1.6 ka=0.36 sweep=3 dih=2.5 flex=0 thick=0.17 fh=5.0 fr=5.2 ft=3.4 fs=28 fe=0.985 dorsal=3.6,0.9 sz=0.97 ss=9.27 sr=2.4 st=1.6 ssw=8 sd=0 win=0.18 wsize=0.40 wpitch=0.79 wr=0.15,0.77 doors=0.125,0.80 exits= fair=0.12 eng=wing,0.31,1.5,7.2,0.42,0.40,b6,4.11 glass=0.58,1.34,0.12,0.58,0.30,3
-dh8c	dh8d		len=25.68 span=27.43 wing=0.42 doors=0.16,0.74 wr=0.20,0.72 fh=4.6 fr=4.6 ss=7.9 eng=wing,0.286,1.4,6.4,0.40,0.40,b4,3.96
-dh8a	dh8c		len=22.25 span=25.91 wing=0.40 doors=0.185 wr=0.24,0.70 eng=wing,0.303,1.4,6.4,0.40,0.40,b4,3.96
-md80		MD80	len=45.06 span=32.87 w=3.34 h=3.62 nose=1.45 drop=-0.30 ntop=0.74 cone=2.7 rise=0.30 end=0.10 wing=0.435 wz=-0.72 cr=7.4 ck=4.6 ct=1.4 ka=0.32 sweep=27 dih=3 fh=4.9 fr=5.8 ft=4.6 fs=42 fe=1.0 sz=0.97 ss=12.2 sr=3.6 st=1.6 ssw=34 sd=-3 win=0.16 wsize=0.36 wpitch=0.48 wr=0.12,0.70 doors=0.09 exits=0.50,0.53 eng=rear,0.755,1.62,5.6,0.30,0.10,l glass=0.38,1.02,0.20,0.56,0.08,4
-md87	md80		len=39.75 wing=0.41 fh=5.4 eng=rear,0.725,1.62,5.6,0.30,0.10,l
-md90	md80		len=46.5 wing=0.44 eng=rear,0.76,2.05,5.0,0.30,0.10,l
-b712	md80		len=37.8 span=28.45 wing=0.41 cr=6.6 ck=4.0 ss=11.2 exits=0.48 eng=rear,0.73,2.0,4.6,0.30,0.10,l
-dc93	md80		len=36.37 span=28.47 wing=0.41 cr=6.6 ck=4.0 ss=11.2 exits=0.48 eng=rear,0.72,1.42,4.9,0.30,0.10,l
-dc91	dc93		len=31.82 span=27.25 wing=0.39 wr=0.14,0.66 eng=rear,0.68,1.42,4.9,0.30,0.10,l
-ar21	md80	C909	len=33.46 span=27.29 w=3.34 h=3.57 wing=0.40 cr=6.2 ck=3.8 ss=10.6 exits=0.47 wr=0.14,0.70 tip=blended tiph=1.6 doors=0.137 eng=rear,0.715,1.8,4.2,0.32,0.10 glass=0.36,1.0,0.14,0.54,0.20,3
-dc10		DC10	len=55.5 span=50.4 w=6.02 h=6.02 nose=1.2 drop=-0.24 ntop=0.68 cone=2.8 rise=0.50 wing=0.325 cr=11.4 ck=7.4 ct=2.7 ka=0.36 sweep=37 dih=5.5 fh=8.6 fr=7.8 ft=3.2 fs=40 fe=0.985 ss=21.7 sr=6.4 st=2.6 ssw=38 sd=9 win=0.06 wsize=0.30 wpitch=0.56 doors=0.095,0.27,0.57,0.82 eng=wing,0.32,2.95,6.0,0.72,0.78,;fin,0.80,2.95,11.0,0.05,0,l glass=0.28,0.80,0.14,0.48,0.10,4
-md11	dc10		len=61.2 span=51.7 wing=0.335 tip=twin tiph=2.4 ss=18 eng=wing,0.32,3.0,6.2,0.72,0.78,;fin,0.81,3.0,11.4,0.05,0,l
-l101		L1011	len=54.17 span=47.35 w=5.97 h=5.97 nose=1.2 drop=-0.30 ntop=0.62 cone=2.7 rise=0.10 end=0.26 wing=0.325 cr=10.8 ck=7.0 ct=3.0 ka=0.36 sweep=37 dih=6 fh=8.8 fr=9.4 ft=3.8 fs=40 fe=0.98 ss=21.8 sr=7.4 st=2.8 ssw=38 sd=3 win=0.06 wsize=0.30 wpitch=0.56 doors=0.10,0.27,0.57,0.82 eng=wing,0.32,2.8,5.6,0.76,0.80;duct,0.735,2.9,9.8,0.44,0,l glass=0.30,0.80,0.10,0.46,0.10,3
-dc85		DC8	len=45.9 span=43.4 w=3.73 h=4.21 nose=1.5 drop=-0.30 ntop=0.74 cone=3.0 wing=0.30 cr=9.0 ck=5.6 ct=2.6 ka=0.36 sweep=33 dih=6.5 fh=7.2 fr=6.6 ft=2.6 fs=38 ss=14.5 sr=4.6 st=1.9 ssw=37 sd=9 win=0.14 wsize=0.44 wpitch=1.02 doors=0.11,0.80 exits=0.42 eng=wing,0.37,1.55,4.9,0.95,0.80,l;wing,0.65,1.55,4.9,0.95,0.80,l glass=0.36,0.94,0.20,0.54,0.06,4
-dc86	dc85		len=57.1 span=45.2 wing=0.33 doors=0.09,0.30,0.58,0.84
-dc87	dc86		eng=wing,0.37,2.3,5.0,0.72,0.80;wing,0.65,2.3,5.0,0.72,0.80
-f100		FOKKER	len=35.53 span=28.08 w=3.3 h=3.4 nose=1.5 drop=-0.22 ntop=0.76 cone=2.8 rise=0.30 wing=0.42 wz=-0.72 cr=6.0 ck=4.2 ct=1.7 ka=0.42 sweep=20 dih=2.5 fh=4.7 fr=5.4 ft=3.8 fs=42 fe=0.99 dorsal=3,0.9 sz=0.97 ss=10.04 sr=3.2 st=1.6 ssw=27 sd=-2 win=0.18 wsize=0.38 wpitch=0.79 wr=0.14,0.70 doors=0.095 exits=0.49,0.52 eng=rear,0.735,1.72,5.2,0.30,0.10,l glass=0.38,1.04,0.18,0.56,0.12,3
-f70	f100		len=30.91 wing=0.40 exits=0.48 wr=0.16,0.67 eng=rear,0.70,1.72,5.2,0.30,0.10,l
-f28	f100		len=29.61 span=25.07 cr=5.2 ck=3.6 wing=0.39 exits=0.48 wr=0.16,0.66 eng=rear,0.69,1.42,4.6,0.30,0.10,l
-sf34		SAAB	len=19.73 span=21.44 w=2.31 h=2.31 nose=1.9 drop=-0.26 ntop=0.80 nbot=0.60 cone=2.8 rise=0.55 wing=0.40 wz=-0.75 cr=2.8 ck=2.6 ct=1.1 sweep=4 dih=7 flex=0 thick=0.16 fh=4.0 fr=3.6 ft=1.3 fs=32 fe=0.98 dorsal=3.4,1.1 ss=9.25 sr=2.2 st=1.1 ssw=14 sd=15 win=0.20 wsize=0.44 wpitch=0.76 wr=0.24,0.72 doors=0.20 exits=0.45 eng=wing,0.335,1.15,4.6,-0.20,0.62,b4,3.35 glass=0.72,1.40,0.22,0.66,0.20,3
-sb20	sf34		len=27.28 span=24.76 wing=0.42 cr=3.2 ck=2.9 wr=0.18,0.76 doors=0.145 exits=0.46 fh=4.6 ss=10.4 eng=wing,0.33,1.35,5.2,-0.20,0.62,b6,3.81
-f27		F27	len=25.06 span=29 w=2.7 h=2.79 nose=1.75 drop=-0.20 ntop=0.84 cone=3.2 rise=0.60 wing=0.385 wz=0.92 cr=3.4 ck=3.1 ct=1.4 ka=0.33 sweep=2 dih=2.5 flex=0 thick=0.18 fh=5.4 fr=4.4 ft=1.6 fs=26 fe=0.95 dorsal=5.4,1.5 ss=9.75 sr=2.8 st=1.3 ssw=8 sd=6 win=0.16 wsize=0.46 wpitch=0.95 wr=0.20,0.74 doors=0.77 exits=0.17 eng=wing,0.25,1.2,6.0,0.30,0.48,b4,3.66 glass=0.60,1.26,0.24,0.64,0.10,3
-f50	f27		len=25.25 wsize=0.42 wpitch=0.76 eng=wing,0.25,1.25,6.2,0.30,0.48,b6,3.66
-c919	a320	C919	len=38.9 span=35.8 w=3.96 h=4.17 nose=1.3 drop=-0.26 ntop=0.66 wing=0.325 tip=blended tiph=1.9 mask=0 exits=0.435 eng=wing,0.335,2.75,5.0,0.62,0.74,c glass=0.32,1.0,0.08,0.50,0.35,2 doors=0.131,0.82
-mc21	a320	MC21	len=42.2 span=35.9 w=4.06 h=4.2 nose=1.35 drop=-0.28 ntop=0.66 wing=0.335 tip=none exits=0.43 eng=wing,0.335,2.75,5.0,0.62,0.74 glass=0.32,1.0,0.06,0.48,0.30,2 doors=0.123,0.82
-su95		SSJ	len=29.94 span=27.8 w=3.46 h=3.46 nose=1.3 drop=-0.20 cone=3.0 wing=0.325 cr=5.6 ck=3.4 ct=1.3 sweep=27 dih=5 fh=5.8 fr=5.2 ft=1.9 fs=39 ss=10.0 sr=3.2 st=1.3 win=0.12 wsize=0.38 wpitch=0.79 doors=0.157,0.79 exits= eng=wing,0.345,1.95,4.0,0.58,0.80,l glass=0.34,1.04,0.12,0.52,0.30,3
-b462		BAE146	len=28.6 span=26.21 w=3.56 h=3.56 nose=1.45 drop=-0.20 ntop=0.74 cone=2.7 rise=0.45 wing=0.355 wz=0.90 cr=4.2 ck=3.1 ct=1.4 ka=0.45 sweep=17 dih=-3 flex=0 fh=4.9 fr=5.2 ft=3.8 fs=33 fe=0.97 sz=0.97 ss=11.09 sr=3.2 st=1.6 ssw=20 sd=0 win=0.14 wsize=0.38 wpitch=0.79 wr=0.14,0.78 doors=0.115,0.80 exits= pods=0.75 fair=0.14 eng=wing,0.355,1.5,3.4,0.86,0.72,;wing,0.60,1.5,3.4,0.86,0.72, glass=0.40,1.06,0.18,0.56,0.12,3
-b461	b462		len=26.2 wing=0.345
-b463	b462		len=30.99 wing=0.365 doors=0.105,0.82
-ba11		BAC111	len=28.5 span=27.0 w=3.4 h=3.4 nose=1.5 drop=-0.24 ntop=0.76 cone=2.7 rise=0.25 wing=0.37 wz=-0.72 cr=5.6 ck=4.0 ct=1.6 sweep=22 dih=2 fh=4.4 fr=5.2 ft=3.8 fs=42 fe=1.0 sz=0.97 ss=9.0 sr=3.2 st=1.7 ssw=25 sd=-2 win=0.18 wsize=0.38 wpitch=0.51 wr=0.15,0.66 doors=0.12 exits=0.47 eng=rear,0.69,1.35,5.0,0.36,0.08,l glass=0.36,0.98,0.20,0.56,0.08,4
-vc10		VC10	len=48.4 span=44.55 w=3.76 h=4.2 nose=1.5 drop=-0.26 ntop=0.76 cone=2.8 rise=0.25 wing=0.375 wz=-0.72 cr=9.8 ck=6.2 ct=2.6 ka=0.35 sweep=35 dih=3 fh=7.4 fr=8.4 ft=6.0 fs=44 fe=1.0 sz=0.97 ss=13.4 sr=5.2 st=2.0 ssw=38 sd=-3 win=0.14 wpitch=0.51 wr=0.12,0.68 doors=0.10,0.28 exits=0.50,0.53 eng=rear,0.725,1.5,5.6,0.22,0.10,l;rear,0.725,1.5,5.6,0.22,1.12,l glass=0.36,0.92,0.20,0.54,0.05,4
-il62	vc10	IL62	len=53.12 span=43.2 fh=7.0 ss=12.2 eng=rear,0.74,1.5,5.8,0.22,0.10,l;rear,0.74,1.5,5.8,0.22,1.12,l
-trid	b727	TRIDENT	len=34.98 span=28.9 w=3.7 h=3.7 wing=0.38 cr=7.6 ck=4.6 fh=5.0 fr=6.0 ft=4.4 eng=rear,0.70,1.3,4.6,0.18,0.08,l;duct,0.70,1.3,6.2,0.42,0,l
-t154	b727	TU154	len=47.9 span=37.55 w=3.8 h=3.95 nose=1.5 drop=-0.26 wing=0.37 cr=9.6 ck=6.0 fh=6.2 ss=13.4 eng=rear,0.745,1.55,5.0,0.18,0.10,l;duct,0.735,1.6,7.4,0.42,0,l
-yk42	b727	YAK42	len=36.38 span=34.88 w=3.8 h=3.8 wing=0.38 cr=6.6 ck=4.4 sweep=25 fh=5.0 fr=6.6 ft=4.6 ss=10.8 eng=rear,0.70,1.6,4.6,0.24,0.10;duct,0.69,1.7,6.8,0.42,0,l
-yk40	b727	YAK40	len=20.36 span=25 w=2.4 h=2.4 nose=1.35 wing=0.385 cr=3.6 ck=2.9 ct=1.2 sweep=4 dih=5.5 fh=3.0 fr=3.8 ft=2.8 fs=48 ss=7.5 sr=2.0 st=1.2 ssw=5 wsize=0.45 wpitch=0.80 wr=0.22,0.62 doors=0.18 exits= eng=rear,0.66,0.95,2.4,0.30,0.10,l;duct,0.66,1.0,4.4,0.42,0,l
-t134		TU134	len=37.05 span=29 w=2.9 h=2.9 nose=2.1 drop=-0.20 ntop=0.80 cone=3.2 rise=0.25 wing=0.41 wz=-0.72 cr=6.2 ck=4.2 ct=1.8 sweep=37 dih=-1.5 fh=4.8 fr=5.4 ft=3.8 fs=44 fe=1.0 sz=0.97 ss=11.8 sr=3.4 st=1.6 ssw=38 sd=-3 win=0.18 wsize=0.40 wpitch=0.51 wr=0.18,0.68 doors=0.15 exits=0.48 eng=rear,0.72,1.35,5.0,0.30,0.10,l glass=0.72,1.32,0.26,0.64,0.05,4
-t204	b752	TU204	len=46.1 span=41.8 w=3.8 h=4.1 nose=1.35 drop=-0.26 tip=canted tiph=1.9 dorsal=2.6,0.8 doors=0.115,0.82
-il86	a343	IL86	len=59.54 span=48.06 w=6.08 h=6.08 tip=none cr=11.4 ck=7.4 sweep=37 fh=8.8 fs=42 eng=wing,0.36,1.9,5.6,0.78,0.80,l;wing,0.62,1.9,5.6,0.78,0.80,l
-il96	a343	IL96	len=55.35 span=60.1 w=6.08 h=6.08 tip=canted tiph=2.4 cr=11.6 ck=7.6 sweep=33 fh=9.4 eng=wing,0.36,2.4,6.0,0.74,0.76,l;wing,0.62,2.4,6.0,0.74,0.76,l
-il76		IL76	len=46.59 span=50.5 w=4.8 h=4.8 nose=1.4 drop=-0.24 ntop=0.68 cone=2.7 rise=0.62 wing=0.35 wz=0.92 cr=9.4 ck=7.0 ct=3.0 ka=0.36 sweep=27 dih=-3 flex=0 fh=7.6 fr=8.0 ft=5.4 fs=40 fe=0.97 sz=0.97 ss=17.4 sr=5.0 st=2.4 ssw=32 sd=0 win= doors=0.20 pods=1.1 fair=0.16 eng=wing,0.255,1.9,6.0,0.72,0.86,l;wing,0.43,1.9,6.0,0.72,0.86,l glass=0.44,0.94,0.24,0.58,0.05,4
-a124		AN124	len=69.1 span=73.3 w=7.2 h=7.6 nose=1.15 drop=-0.30 ntop=0.60 cone=2.9 rise=0.66 wing=0.33 wz=0.92 cr=14.4 ck=10.4 ct=4.0 ka=0.36 sweep=33 dih=-4 flex=0 fh=11.0 fr=11.2 ft=4.8 fs=40 ss=24.0 sr=8.4 st=3.2 ssw=35 sd=2 win= doors=0.12 pods=1.3 fair=0.12 eng=wing,0.33,2.9,6.8,0.70,0.86;wing,0.56,2.9,6.8,0.70,0.86 glass=0.34,0.72,0.42,0.72,0.05,4
-a225	a124		len=84 span=88.4 wing=0.35 fins=2 fh=8.4 fr=8.0 ft=4.2 ss=32.6 fe=1.0 eng=wing,0.30,2.9,6.8,0.70,0.86;wing,0.46,2.9,6.8,0.70,0.86;wing,0.63,2.9,6.8,0.70,0.86
-a148	b462	AN148	len=29.13 span=28.91 w=3.35 h=3.35 nose=1.5 sweep=25 dih=-3 cr=4.8 ck=3.4 tip=canted tiph=1.4 pods=0.8 eng=wing,0.32,1.75,3.9,0.68,0.84,l
-conc		CONCORDE	len=61.66 span=25.6 w=2.88 h=3.3 nose=3.6 drop=-0.55 ntop=0.86 nbot=0.70 cone=5.6 rise=0.40 end=0.05 wing=0.285 wz=-0.78 cr=32.0 ck=14.6 ct=2.6 ka=0.52 sweep=73.5 sweep2=57 dih=0 flex=0 thick=0.035 fair=0 fh=7.2 fr=10.4 ft=3.0 fs=54 fe=0.94 dorsal=5,0.9 ss=0 win=0.18 wsize=0.18 wpitch=0.80 wr=0.17,0.72 doors=0.155,0.40 eng=box,0.36,1.30,11.6,0.62,0.62;box,0.545,1.30,11.6,0.62,0.62 glass=2.05,2.75,0.22,0.62,0.30,3
-t144	conc	TU144	len=65.7 span=28.8 w=3.3 h=3.5 nose=3.4 eng=box,0.28,1.45,13.0,0.62,0.60;box,0.44,1.45,13.0,0.62,0.60
-comt		COMET	len=33.99 span=35.05 w=2.97 h=3.1 nose=1.25 drop=-0.18 ntop=0.62 cone=3.2 rise=0.40 wing=0.335 wz=-0.66 cr=8.4 ck=4.6 ct=1.8 ka=0.36 sweep=24 dih=3 fh=5.2 fr=5.0 ft=1.9 fs=25 fe=0.99 dorsal=3,0.8 ss=14.4 sr=4.2 st=1.6 ssw=16 sd=8 win=0.14 wsize=0.40 wpitch=0.80 doors=0.14,0.76 eng=overwing,0.115,1.15,8.6,0.02,0.02,l;overwing,0.185,1.15,8.2,0.02,0.02,l glass=0.24,0.86,0.12,0.52,0.05,4
-visc		VISCOUNT	len=26.11 span=28.56 w=3.25 h=3.25 nose=1.35 drop=-0.20 ntop=0.74 cone=3.0 rise=0.45 wing=0.355 wz=-0.72 cr=4.2 ck=3.5 ct=1.4 sweep=7 dih=5.5 flex=0 thick=0.16 fh=5.0 fr=4.2 ft=1.6 fs=24 dorsal=3.2,0.9 ss=11.2 sr=3.2 st=1.3 ssw=14 sd=12 win=0.16 wsize=0.52 wpitch=1.1 wr=0.17,0.72 doors=0.13,0.76 eng=wing,0.30,1.05,4.4,0.02,0.72,b4,3.05;wing,0.59,1.05,4.4,0.02,0.72,b4,3.05 glass=0.38,0.98,0.20,0.56,0.05,4
-l188	visc	ELECTRA	len=31.81 span=30.18 w=3.45 h=3.45 cr=5.4 ck=4.4 ct=2.3 ss=13 fh=6.0 eng=wing,0.32,1.25,5.4,0.02,0.72,b4,4.11;wing,0.66,1.25,5.4,0.02,0.72,b4,4.11
-brit	visc	BRITANNIA	len=37.88 span=43.36 w=3.66 h=3.66 cr=6.2 ck=5.0 ct=2.0 ss=16.4 fh=7.0 fr=5.6 eng=wing,0.32,1.35,6.2,0.02,0.72,b4,4.88;wing,0.58,1.35,6.2,0.02,0.72,b4,4.88
-il18	visc	IL18	len=35.9 span=37.4 w=3.23 h=3.23 cr=5.2 ck=4.2 ct=1.9 ss=11.8 fh=6.2 fr=5.4 wsize=0.40 eng=wing,0.32,1.25,6.4,0.02,0.72,b4,4.5;wing,0.58,1.25,6.4,0.02,0.72,b4,4.5
-an12	visc	AN12	len=33.1 span=38 w=4.1 h=4.1 wing=0.34 wz=0.92 dih=-2 cone=3.0 rise=0.66 cr=4.6 ck=4.0 ct=1.8 fh=6.6 fr=5.6 win= doors=0.20 pods=0.85 ss=12.2 sd=0 dorsal=6,1.2 eng=wing,0.26,1.25,5.4,0.30,0.66,b4,4.5;wing,0.52,1.25,5.4,0.30,0.66,b4,4.5
-an24	f27	AN24	len=23.53 span=29.2 w=2.9 h=2.9 wsize=0.44 fh=4.9 dorsal=4,1.0 eng=wing,0.27,1.25,6.4,0.34,0.44,b4,3.9
-an26	an24		len=23.8 win=0.16 wr=0.24,0.66 rise=0.70
-an32	an24		len=23.8 wr=0.24,0.66 rise=0.70 eng=wing,0.27,1.35,6.0,-0.52,0.50,b4,4.7
-ma60	an24		len=24.71 eng=wing,0.27,1.25,6.4,0.34,0.44,b4,3.93
-a140	at72	AN140	len=22.6 span=24.5 w=2.7 h=2.7 dih=-1 sz=0 sd=0 ss=8.6 wr=0.23,0.74 eng=wing,0.32,1.25,4.8,0.40,0.56,b6,3.6
-a400		A400M	len=45.1 span=42.4 w=5.64 h=5.64 nose=1.2 drop=-0.24 ntop=0.66 cone=2.7 rise=0.70 wing=0.345 wz=0.92 cr=7.0 ck=5.8 ct=2.6 ka=0.42 sweep=17 dih=-3 flex=0 thick=0.15 fh=7.4 fr=7.4 ft=5.0 fs=38 fe=0.96 dorsal=4.5,1.2 sz=0.97 ss=18.1 sr=5.0 st=2.6 ssw=28 sd=0 win= doors=0.17,0.66 pods=1.0 fair=0.16 eng=wing,0.27,1.6,6.2,0.30,0.72,b8,5.3;wing,0.54,1.6,6.2,0.30,0.72,b8,5.3 glass=0.28,0.86,0.12,0.52,0.20,3
-a3st	a300	BELUGA	len=56.15 nose=0.75 drop=-0.62 hump=0.98,1.30,0.14,0.86,0.16 win= doors=0.06 tip=fence fins=3 fh=7.4 fe=1.0 ss=20 glass=0.20,0.52,-0.32,0.02,0.05,3 dorsal=
-a337	a332	BELUGA	len=63.1 nose=0.78 drop=-0.62 hump=1.05,1.42,0.13,0.86,0.16 win= doors=0.06 fins=3 fh=8.0 ss=24 glass=0.20,0.52,-0.32,0.02,0.10,3 dorsal=
-dc3		DC3	len=19.66 span=28.96 w=2.4 h=2.7 nose=1.5 drop=-0.10 ntop=0.80 cone=3.8 rise=0.45 wing=0.26 wz=-0.86 cr=4.3 ck=3.9 ct=1.3 ka=0.28 sweep=13 dih=5 flex=0 thick=0.15 fh=2.8 fr=3.2 ft=1.4 fs=32 fe=0.99 dorsal=2.4,0.6 ss=8.1 sr=2.5 st=1.2 ssw=18 sd=0 win=0.18 wsize=0.42 wpitch=1.0 wr=0.25,0.62 doors=0.62 eng=wing,0.195,1.35,3.4,-0.10,0.62,b3,3.5 glass=0.62,1.18,0.42,0.78,0.02,2
-cvlp	dc3	CONVAIR	len=24.1 span=32.1 w=2.7 h=2.9 cone=3.2 wing=0.36 wz=-0.80 sweep=4 cr=3.8 ck=3.4 fh=4.6 fr=4.2 ft=1.6 fs=28 dorsal=4,1.0 ss=11.1 wr=0.22,0.72 doors=0.77 exits= eng=wing,0.245,1.5,6.0,0.02,0.56,b3,4.0 glass=0.52,1.14,0.24,0.62,0.05,3
-cvlt	cvlp		len=24.84 eng=wing,0.245,1.3,6.4,0.02,0.60,b4,4.1
-dc6		DC6	len=32.18 span=35.81 w=3.1 h=3.4 nose=1.35 drop=-0.18 ntop=0.76 cone=3.1 rise=0.45 wing=0.33 wz=-0.82 cr=4.9 ck=4.2 ct=1.6 sweep=7 dih=6.5 flex=0 thick=0.16 fh=5.0 fr=4.4 ft=1.6 fs=24 dorsal=4.2,1.0 ss=14.1 sr=3.2 st=1.4 ssw=12 sd=5 win=0.16 wsize=0.40 wpitch=0.95 wr=0.16,0.74 doors=0.13,0.77 eng=wing,0.30,1.4,5.4,0.02,0.70,b3,4.1;wing,0.57,1.4,5.4,0.02,0.70,b3,4.1 glass=0.44,1.02,0.26,0.60,0.05,4
-dc7	dc6		len=34.21 span=38.86 wing=0.34 eng=wing,0.33,1.4,5.6,0.02,0.70,b4,4.1;wing,0.58,1.4,5.6,0.02,0.70,b4,4.1
-l049	dc6	CONSTELLATION	len=34.62 span=37.5 w=3.5 h=3.5 nose=1.9 drop=-0.55 cone=4.2 rise=0.66 end=0.06 fins=3 fh=3.6 fr=3.6 ft=1.6 fs=20 fe=0.985 ss=15.2 sr=3.4 st=2.4 ssw=6 sd=6 dorsal= wing=0.34 glass=0.60,1.10,0.36,0.66,0.02,4
-hern	dc3	HERON	len=14.8 span=21.8 w=1.7 h=1.9 cone=3.0 wing=0.32 cr=2.6 ck=2.2 ct=0.9 sweep=5 wsize=0.5 fh=2.6 fr=2.4 ft=1.0 ss=7.2 sr=1.8 st=0.9 dorsal=1.8,0.5 eng=wing,0.27,0.75,2.4,0.02,0.72,b3,2.1;wing,0.52,0.75,2.4,0.02,0.72,b3,2.1
-dhc7	dh8c	DASH7	len=24.54 span=28.35 w=2.8 h=2.8 wing=0.38 dorsal=4,1 eng=wing,0.27,1.05,4.6,0.30,0.52,b4,3.43;wing,0.50,1.05,4.6,0.30,0.52,b4,3.43
-dhc5	dh8a	BUFFALO	len=24.08 span=29.26 w=2.9 h=2.9 cone=3.4 rise=0.72 wr=0.28,0.62 fh=5.2 fr=4.4 ft=3.2 ss=9.75 eng=wing,0.30,1.3,6.4,0.36,0.44,b3,4.42
-dhc6		TWOTTER	len=15.77 span=19.81 w=1.75 h=1.9 nose=2.0 drop=-0.36 ntop=0.80 nbot=0.66 cone=3.4 rise=0.66 wing=0.375 wz=0.95 cr=1.98 ck=1.98 ct=1.98 sweep=0 dih=3 flex=0 thick=0.16 fh=2.9 fr=2.6 ft=1.4 fs=30 fe=1.0 dorsal=1.8,0.5 ss=6.3 sr=1.6 st=1.3 ssw=3 sd=0 win=0.24 wsize=0.56 wpitch=0.95 wr=0.32,0.62 doors=0.66 gear=1 strut=1 fair=0 eng=wing,0.285,0.85,3.2,0.12,0.50,b3,2.59 glass=0.94,1.60,0.30,0.80,0.10,2
-an28	dhc6	AN28	len=13.1 span=22.06 fins=2 fh=2.4 fr=2.2 ft=1.4 ss=5.2 eng=wing,0.24,0.85,3.0,0.12,0.56,b3,2.8
-bn2p	dhc6	ISLANDER	len=10.86 span=14.94 w=1.2 h=1.45 nose=1.7 cone=3.6 wsize=0.62 wr=0.24,0.60 doors=0.40 strut=0 fh=2.0 fr=2.2 ft=1.2 ss=6.5 dorsal=1,0.3 eng=wing,0.245,0.70,2.0,0.30,0.62,b2,2.03 glass=0.50,1.30,0.36,0.82,0.15,2
-trin	bn2p		len=15.7 span=16.2 eng=wing,0.225,0.70,2.0,0.30,0.62,b2,2.03;fin,0.80,0.80,2.0,1.0,0,b2,2.03
-do28	dhc6	SKYSERVANT	len=11.41 span=15.55 w=1.5 h=1.7 strut=0 wr=0.30,0.62 eng=wing,0.23,0.80,1.9,1.10,0.95,b3,2.36
-sh36	dhc6	SHORTS	len=21.58 span=22.8 w=2.2 h=2.24 nose=1.9 cone=2.9 wing=0.40 fh=4.0 fr=4.0 ft=1.8 ss=7.2 wr=0.22,0.72 doors=0.20 gear=0 pods=0.9 dorsal=2,0.6 eng=wing,0.245,1.0,3.8,0.18,0.58,b5,2.82 glass=0.90,1.56,0.26,0.76,0.10,3
-sh33	sh36		len=17.69 wr=0.26,0.70 fins=2 fh=2.7 fr=2.4 ft=1.6 ss=5.7
-c208		CARAVAN	len=12.68 span=15.87 w=1.62 h=1.8 nose=1.8 drop=-0.10 ntop=0.62 nbot=0.50 cone=3.2 rise=0.56 wing=0.335 wz=0.95 cr=1.98 ck=1.98 ct=1.2 ka=0.45 sweep=2 dih=3 flex=0 thick=0.17 fh=2.5 fr=2.2 ft=1.1 fs=30 dorsal=1.8,0.4 ss=6.25 sr=1.6 st=1.0 ssw=6 sd=0 win=0.26 wsize=0.62 wpitch=1.0 wr=0.36,0.62 doors=0.29 gear=1 strut=1 fair=0 eng=nose,0,1.0,1.6,0,0,b3,2.69 glass=1.28,1.85,0.34,0.86,0.20,2
-dhc3	c208	OTTER	len=12.75 span=17.68 cr=1.98 ct=1.98 eng=nose,0,1.3,1.6,0,0,b3,3.2
-dhc2	c208	BEAVER	len=9.22 span=14.63 w=1.35 h=1.6 wr=0.40,0.58 cr=1.59 ct=1.59 eng=nose,0,1.3,1.4,0,0,b2,2.59
-pc6	c208	PORTER	len=10.95 span=15.87 w=1.3 h=1.6 cr=1.9 ct=1.9 fh=2.0 eng=nose,0,0.8,1.4,0,0,b4,2.56
-c172	c208	SKYHAWK	len=8.28 span=11 w=1.1 h=1.3 cr=1.63 ct=1.12 fh=1.5 fr=1.7 ft=0.7 fs=38 ss=3.45 sr=1.2 st=0.8 wr=0.36,0.52 dorsal=1.2,0.3 eng=nose,0,0.8,1.1,0,0,b2,1.9
-pc12		PC12	len=14.4 span=16.23 w=1.6 h=1.75 nose=2.0 drop=-0.05 ntop=0.66 nbot=0.56 cone=3.2 rise=0.50 wing=0.36 wz=-0.88 cr=2.0 ck=1.9 ct=0.95 sweep=3 dih=5 flex=0 thick=0.15 tip=blended tiph=0.7 fh=2.6 fr=2.6 ft=1.9 fs=34 fe=1.0 dorsal=1.8,0.4 sz=0.97 ss=5.2 sr=1.4 st=0.9 ssw=10 sd=0 win=0.24 wsize=0.56 wpitch=0.95 wr=0.30,0.60 doors=0.235 fair=0 eng=nose,0,0.9,1.5,0,0,b5,2.67 glass=1.42,2.10,0.36,0.88,0.25,2
-tbm9	pc12	TBM	len=10.74 span=12.83 w=1.3 h=1.45 cr=1.8 ck=1.6 ct=0.9 sz=0 ss=4.9 fh=2.2 fr=2.0 ft=0.9 wr=0.36,0.54 eng=nose,0,0.85,1.4,0,0,b5,2.31
-js31		JETSTREAM	len=14.37 span=15.85 w=1.98 h=1.98 nose=2.0 drop=-0.24 ntop=0.76 cone=3.2 rise=0.45 wing=0.38 wz=-0.80 cr=2.4 ck=2.1 ct=0.85 sweep=2 dih=7 flex=0 thick=0.16 fh=3.4 fr=3.0 ft=1.4 fs=38 fe=0.99 dorsal=2.6,0.7 sz=0.30 ss=6.6 sr=1.8 st=0.9 ssw=10 sd=0 win=0.22 wsize=0.50 wpitch=0.95 wr=0.28,0.62 doors=0.66 eng=wing,0.305,0.95,3.4,0.0,0.62,b4,2.69 glass=0.86,1.52,0.26,0.74,0.10,3
-js41	js31		len=19.25 span=18.29 wing=0.41 wr=0.20,0.70 doors=0.175 eng=wing,0.30,1.0,3.8,0.0,0.62,b5,2.9
-b190	js31	BEECH	len=17.62 span=17.67 w=1.6 h=1.95 fh=3.0 fr=3.2 ft=2.0 sz=0.97 ss=5.6 wr=0.24,0.68 doors=0.19 tip=canted tiph=0.8 eng=wing,0.29,1.0,3.8,0.0,0.62,b4,2.78
-sw4	js31	METRO	len=18.09 span=17.37 w=1.7 h=1.7 nose=2.4 wing=0.44 wr=0.22,0.72 doors=0.17 eng=wing,0.27,0.95,3.8,0.0,0.62,b4,2.69
-e120	js31	BRASILIA	len=20.07 span=19.78 w=2.28 h=2.28 nose=1.9 fh=3.6 fr=3.8 ft=2.4 fs=36 sz=0.97 ss=6.94 wr=0.22,0.70 doors=0.175 eng=wing,0.33,1.1,4.4,0.0,0.62,b4,3.2
-e110	js31	BANDEIRANTE	len=15.1 span=15.33 w=1.8 h=1.9 sz=0 ss=7.5 fr=2.6 wr=0.26,0.66 doors=0.21 eng=wing,0.31,0.9,3.2,0.0,0.62,b3,2.36
-c402	js31	CESSNA400	len=11.09 span=13.45 w=1.4 h=1.5 nose=2.4 sz=0 ss=6.0 fh=2.2 fr=2.0 ft=1.0 wr=0.34,0.60 doors=0.62 eng=wing,0.27,0.80,2.8,0.0,0.62,b3,1.94
-d328		D328	len=21.28 span=20.98 w=2.42 h=2.42 nose=1.8 drop=-0.28 ntop=0.72 cone=3.1 rise=0.45 wing=0.395 wz=0.92 cr=2.4 ck=2.3 ct=0.9 ka=0.45 sweep=4 dih=-1 flex=0 thick=0.16 fh=3.8 fr=4.2 ft=2.6 fs=38 fe=1.0 dorsal=2.6,0.7 sz=0.97 ss=6.7 sr=1.9 st=1.2 ssw=12 sd=0 win=0.20 wsize=0.44 wpitch=0.80 wr=0.22,0.72 doors=0.17 pods=1.1 fair=0.14 eng=wing,0.36,1.05,4.2,0.20,0.56,b6,3.6 glass=0.70,1.40,0.18,0.66,0.25,3
-j328	d328		eng=wing,0.37,1.35,2.9,0.66,0.72,l
-sf50		VISION	len=9.42 span=11.79 w=1.6 h=1.7 nose=1.7 drop=-0.24 ntop=0.62 cone=2.9 rise=0.40 wing=0.40 wz=-0.80 cr=1.8 ck=1.5 ct=0.8 sweep=6 dih=5 flex=0 fins=0 fh=0.8 fr=1.2 ft=0.6 ss=4.6 sr=1.5 st=0.8 ssw=28 sd=38 win=0.24 wsize=0.70 wpitch=1.2 wr=0.38,0.56 doors=0.30 fair=0.04 eng=roof,0.55,0.85,2.4,0.40,0,l glass=1.00,1.90,0.26,0.84,0.40,2
-bizl	cr9	BIZJET	len=29.4 span=28.5 w=2.6 h=2.6 cr=5.4 ck=3.6 ct=1.5 wing=0.42 sweep=33 wr=0.17,0.62 wsize=0.48 wpitch=1.4 exits= doors=0.125 fh=4.6 tip=blended tiph=1.7 eng=rear,0.665,1.75,4.6,0.42,0.10,l
-bizm	bizl		len=20.9 span=21 w=2.2 h=2.2 cr=4.2 ck=2.8 ct=1.2 fh=3.6 fr=3.8 ft=2.4 ss=7.4 sr=2.2 st=1.2 wr=0.24,0.60 doors=0.18 eng=rear,0.63,1.35,3.4,0.42,0.10,l
-bizs	bizl		len=15.6 span=16.3 w=1.7 h=1.75 cr=3.0 ck=2.2 ct=0.9 sweep=18 fh=2.8 fr=2.8 ft=1.8 ss=5.7 sr=1.7 st=0.9 wr=0.30,0.58 doors=0.23 tip=canted tiph=0.7 eng=rear,0.60,1.0,2.6,0.42,0.10,l
-fin	a320	FIN	only=fin eng= dorsal=2.2,0.7
+a310	a300		len=46.66 span=43.9 s=219 doors=.11,.84 exits=.44
+a330		A330	len=63.66 span=60.3 w=5.64 nose=1.2 drop=-.24 s=362 ka=.33 ck=.67 sweep=32.1 tip=canted tiph=2.7 fh=8.4 dorsal=2.8,.9 ss=19.1 ssw=34 win=.05 wsize=.27 doors=.085,.26,.6,.86 glass=.26,.8,.12,.44,.3,3 eng=wing,.31,3.15,l,,2.2,.62,.72
+a332	a330		plug=-3.2,-1.64 fh=9.2 ss=19.4
+a339	a330		span=64 tip=curved ss=19.4 mask=1 eng=wing,.293,3.55,,,1.8,.6
+a338	a339		plug=-3.2,-1.64 fh=9.2
+a343	a330		ss=19.4 eng=wing,.31/.625,2.35,l,,2.1
+a342	a343		plug=-4.27
+a346	a343		len=75.36 span=63.45 wing=.352 s=437 ct=.2 sweep=33.8 fh=9.4 fr=.8 ss=21.5 doors=.075,.25,.42,.63,.875 eng=wing,.31/.61,2.95
+a345	a346		plug=-7.43 doors=.08,.27,.61,.86
+a359		A350	len=66.8 span=64.75 w=5.96 h=6.09 nose=1.2 drop=-.26 ntop=.66 brow=.15 s=442 ka=.34 ct=.22 sweep=34 flex=.035 tip=curved tiph=3.6 fh=8.9 fs=42 dorsal=3,.9 ss=19 sr=.34 win=.08 wsize=.27 doors=.085,.27,.6,.86 glass=.27,.82,.1,.44,.42,3 mask=1 eng=wing,.325,3.8,,,1.7,.6
+a35k	a359		plug=3.81,3.19 s=464
+a388		A380	len=72.72 span=79.75 w=7.14 h=8.41 nose=1.1 drop=-.4 ntop=.6 brow=.15 cone=2.8 rise=.42 wing=.262 s=845 ct=.22 sweep=36 tip=fence tiph=2.6 fh=13.6 fr=1 ft=.42 fs=42 dorsal=4.5,1.6 ss=30.4 sr=.33 win=-.16,.46 wsize=.17 wpitch=.62 wr=.09,.82 wr2=.12,.79 doors=.075,.21,.34,.62,.8 glass=.24,.56,-.1,.12,.25,3 eng=wing,.372/.645,3.75
+b707		B707	len=46.6 span=44.4 w=3.76 h=4.33 nose=1.4 drop=-.24 ntop=.8 cone=2.9 wing=.3 s=280 ct=.32 sweep=37.1 dih=7 fh=7.4 fr=.79 ft=.41 fs=35 ss=13.9 ssw=39 doors=.115,.8 exits=.42,.45 glass=.36,.92,.22,.54,.05,4 eng=wing,.385/.655,1.55,l,,,.95
+b701	b707		plug=-2.5 span=39.9 s=226 eng=wing,.415/.705,1.55,l,,,.95
+b720	b701		plug=-2.6
+b727		B727	len=46.7 span=32.9 w=3.76 h=4.1 nose=1.4 drop=-.24 ntop=.8 cone=2.4 rise=.18 end=.24 wing=.36 s=158 ck=.6 ct=.27 sweep=34.7 dih=3 fh=6.2 fr=1.2 sz=1 ss=10.9 sr=.43 st=.38 ssw=36 sd=-3 wr=.13,.7 doors=.11 exits=.43,.47 glass=.36,.92,.22,.54,.05,4 eng=rear,.735,1.42,l,,,.18;duct,.725,1.55,l
+b721	b727		plug=-3.05,-3.05
+b737		B737	len=33.4 span=28.88 w=3.76 h=4.05 nose=1.4 drop=-.26 ntop=.8 cone=2.8 rise=.62 s=105 ka=.33 ck=.59 sweep=27.9 fh=6.1 ft=.31 fs=36 fe=1 dorsal=4.4,1.5 ss=12.7 st=.26 ssw=35 doors=.141,.8 exits=.44 glass=.36,.92,.2,.54,.05,4 eng=wing,.335,2.15,f,,,.52
+b734	b737		plug=1.83,1.17 exits=.435,.465
+b735	b737		plug=-2.4
+b732	b737		plug=-1.12,-1.75 span=28.35 s=102 fh=5.7 fr=1.1 ft=.33 dorsal=2.2,.7 eng=wing,.325,1.42,l,,4.4,.62,.4
+b731	b732		plug=-.91,-.97
+b738	b737		len=39.47 span=35.8 s=125 sweep=27.2 tip=blended tiph=2.5 fh=7 fr=.87 ss=14.3 sr=.27 st=.31 doors=.122,.82 exits=.435,.465 eng=wing,.28,2.35,f,,,.5
+b73g	b738		plug=-2.99,-2.85 exits=.44
+b736	b738		plug=-4.36,-3.87 span=34.3 tip=none exits=.44
+b739	b738		plug=1.37,1.26 exits=.44,.47,.67
+b38m	b738		span=35.9 end=.06 s=127 tip=feather tiph=2.8 eng=wing,.28,2.65,fc,,,.45,.84
+b37m	b38m		plug=-3.91
+b39m	b38m		plug=1.37,1.32 exits=.44,.47,.67
+b3xm	b38m		plug=2.39,1.94 exits=.44,.47,.67
+b747		B747	len=70.66 span=59.6 w=6.5 h=6.7 nose=1.4 drop=-.3 ntop=.62 cone=3 hump=.4,.86,0,.37,.13 wing=.265 s=511 ck=.6 sweep=39.9 dih=7 fh=10 fr=1.2 ft=.33 fs=50 fe=1 sr=.44 st=.27 ssw=38 sd=8 win=.02,1 wsize=.23 wr=.055,.84 wr2=.13,.27 doors=.08,.21,.4,.6,.82 glass=.86,1.2,1,1.2,.35,3 eng=wing,.392/.7,2.75,,,,.88,.9
+b743	b747		hump=.4,.86,0,.5,.14 wr2=.13,.4
+b744	b743		span=64.4 s=525 tip=canted eng=wing,.363/.648,2.95,,,,.84,.9
+b748	b744		plug=4.06,1.58 span=68.4 hump=.4,.86,0,.53,.14 s=554 tip=raked eng=wing,.342/.61,3.4,c,,1.8,.72,.92
+b74s	b747		len=56.31 hump=.4,.86,0,.44,.16 wing=.24 fh=11.6 fr=.95 ft=.36 ss=25.2 sr=.33 wr2=.16,.33 doors=.1,.27,.62,.8
+blcf	b744		hump=.92,1.1,.1,.8,.12 win= wr2=0,0 doors=.08
+b752		B757	len=47.32 span=41.1 w=3.76 h=4.1 nose=1.5 drop=-.42 ntop=.66 nbot=.55 s=185 sweep=27.8 tip=blended tiph=2.5 fh=7.8 fr=.84 fs=43 sr=.33 st=.33 doors=.112,.29,.58,.83 glass=.4,1,.04,.42,.1,3 eng=wing,.318,2.6
+b753	b752		plug=4.06,3.05 exits=.44,.46
+b763		B767	len=54.94 span=47.6 w=5.03 h=5.41 nose=1.3 drop=-.3 s=283 ka=.34 ct=.22 sweep=34.2 fh=8.8 ft=.31 fs=44 ss=18.6 sr=.37 st=.2 win=.1 wsize=.28 wpitch=.56 doors=.095,.85 exits=.43,.46 glass=.32,.84,.08,.44,.1,3 eng=wing,.332,2.9
+b762	b763		plug=-3.07,-3.37 exits=.45
+b764	b763		plug=3.36,3.1 span=51.9 s=291 tip=raked doors=.085,.29,.6,.86 exits= eng=wing,.305,2.9
+b772		B777	len=63.7 span=60.9 w=6.2 nose=1.3 drop=-.34 ntop=.66 end=.05 s=428 ka=.33 ct=.18 sweep=34.5 fh=9.9 fr=.84 ft=.29 fs=43 ss=21.4 sr=.34 st=.3 win=.06 wsize=.27 doors=.09,.27,.6,.86 glass=.3,.8,.08,.42,.12,3 eng=wing,.316,3.7
+b77l	b772		span=64.8 s=437 tip=raked eng=wing,.297,4.1,,,1.8,.6
+b773	b772		plug=5.33,4.83 doors=.08,.25,.43,.62,.87
+b77w	b773		span=64.8 s=437 tip=raked eng=wing,.297,4.1,,,1.8,.6
+b779	b773		plug=2.86 span=71.8 s=517 flex=.05 tip=raked wsize=.31 doors=.08,.25,.62,.87 mask=0 eng=wing,.29,4.45,c,,1.7,.58
+b778	b779		plug=-5.86
+b789		B787	len=62.8 span=60.1 w=5.77 h=5.94 nose=1.4 drop=-.34 ntop=.62 brow=.15 s=377 ka=.33 ct=.2 sweep=34.5 flex=.065 tip=raked fh=8.6 fs=41 ss=19.5 win=.1 wpitch=.6 doors=.09,.28,.6,.86 glass=.32,.94,.06,.42,.3,2 eng=wing,.325,3.7,c,,1.7,.6
+b788	b789		plug=-3.05,-3.05
+b78x	b789		plug=3.05,2.45
+e190		EJET	len=36.24 span=28.72 w=3.01 h=3.35 nose=1.4 drop=-.24 s=92.5 ck=.59 ct=.21 tip=blended tiph=1.5 fh=5.6 dorsal=2.6,.8 ss=12.1 sr=.28 win=.1 wpitch=.79 doors=.13,.82 exits=.43 glass=.36,1.1,.1,.52,.35,2 eng=wing,.33,1.95
+e195	e190		plug=2.41 exits=.42,.45
+e175	e190		plug=-4.56 span=28.65 s=72.7 tiph=1.9 fh=5.2 fr=1 ss=10 sr=.34 eng=wing,.33,1.8
+e170	e175		plug=-1.78 span=26 tiph=1.4
+e290	e190		span=33.72 s=103 tip=raked tiph=1 eng=wing,.31,2.4,,,,.58
+e295	e290		plug=5.26 span=35.1 exits=.42,.45
+e145		ERJ	len=29.87 span=20.04 w=2.28 nose=2.1 drop=-.36 ntop=.66 nbot=.62 cone=2.9 rise=.35 wing=.475 wz=-.72 s=51.2 ck=.67 sweep=26 fh=3.5 ft=.65 fs=36 sz=1 ss=7.6 sr=.25 st=.56 ssw=20 sd=0 win=.18 wsize=.4 wpitch=.79 wr=.17,.68 doors=.13 exits=.5 glass=.78,1.6,.14,.62,.45,2 eng=rear,.7,1.45,l,,2.7
+e135	e145		plug=-3.54
+cr9		CRJ	len=36.4 span=24.85 w=2.69 nose=1.8 drop=-.4 ntop=.62 nbot=.62 cone=2.9 rise=.32 wing=.45 wz=-.75 s=70.6 sweep=28 dih=3 tip=canted tiph=1.3 fh=4.6 fs=42 sz=1 sr=.33 sd=-2 win=.22 wsize=.38 wpitch=.79 wr=.14,.72 doors=.1 exits=.47 glass=.66,1.4,.12,.58,.3,3 eng=rear,.755,1.65
+crjx	cr9		plug=2.7 span=26.2 s=77.4 exits=.45,.48
+cr7	cr9		plug=-2.29,-1.61 span=23.2
+cr2	cr9		len=26.77 span=21.2 wing=.43 s=48.4 ct=.28 sweep=27.2 tiph=1 fh=4.2 ft=.77 ss=6.2 sr=.45 wr=.18,.66 doors=.135 eng=rear,.675,1.5
+at72		ATR	len=27.17 span=27.05 w=2.87 h=2.8 nose=1.4 drop=-.3 nbot=.6 cone=3 rise=.62 wing=.425 wz=.92 s=61 ka=.42 ck=1 ct=.58 sweep=1.5 dih=1 fh=4.6 fr=1 ft=.48 fs=30 dorsal=3.4,1.1 sz=1 ss=7.3 sr=.26 st=.58 ssw=9 sd=0 win=.18 wsize=.4 wpitch=.76 wr=.19,.78 doors=.8 exits=.16 glass=.42,1.2,.12,.58,.3,3 pods=1.1 eng=wing,.3,1.25,b6,3.93,,.2
+at42	at72		plug=-4.5 span=24.57 s=54.5 eng=wing,.33,1.25,b6,3.93,,.2
+at43	at42		eng=wing,.33,1.25,b4,3.96,,.2
+at70	at72		eng=wing,.3,1.25,b4,3.96,,.2
+dh8d		DASH8	len=32.83 span=28.42 w=2.69 h=2.72 nose=1.7 drop=-.34 nbot=.6 wing=.435 wz=.92 s=63.1 ck=1 ct=.54 sweep=3 dih=2.5 fh=5 fr=1 fs=28 fe=.98 dorsal=3.6,.9 sz=1 ss=9.27 sr=.26 st=.67 sd=0 win=.18 wsize=.4 wpitch=.79 wr=.15,.77 doors=.125,.8 glass=.58,1.3,.12,.58,.3,3 eng=wing,.31,1.5,b6,4.11,4.8,.42,.4
+dh8c	dh8d		len=25.68 span=27.43 wing=.42 s=56.2 fh=4.6 ss=7.9 sr=.3 wr=.2,.72 doors=.16,.74 eng=wing,.286,1.4,b4,3.96,4.6,.4,.4
+dh8a	dh8c		plug=-3.43 span=25.91 s=54.4 doors=.185 eng=wing,.303,1.4,b4,3.96,4.6,.4,.4
+md80		MD80	len=45.06 span=32.87 w=3.34 h=3.62 nose=1.4 drop=-.3 cone=2.7 rise=.3 wing=.435 wz=-.72 s=112 ka=.32 ct=.19 dih=3 fh=4.9 fr=1.2 ft=.79 fs=42 sz=1 ss=12.2 st=.33 ssw=34 sd=-3 wpitch=.48 wr=.12,.7 doors=.09 exits=.5,.53 glass=.38,1,.2,.56,.08,4 eng=rear,.755,1.62,l
+md87	md80		plug=-5.31 fh=5.4 fr=1.1
+md90	md80		plug=1.44,0 eng=rear,.763,2.05,l,,2.4
+b712	md80		len=37.8 span=28.45 wing=.41 s=93 ck=.61 ct=.21 ss=10.8 st=.38 exits=.48 eng=rear,.73,2,l,,2.3
+dc93	md80		len=36.37 span=28.47 wing=.41 s=93 ck=.61 ct=.21 fs=44 ss=11.2 sr=.31 exits=.48 eng=rear,.72,1.42,l
+dc91	dc93		plug=-4.55 span=27.25 s=86.8
+ar21	md80	C909	len=33.46 span=27.29 h=3.57 wing=.4 s=79.9 ct=.23 tip=blended tiph=1.6 ss=10.6 sr=.34 st=.44 wr=.14,.7 doors=.137 exits=.47 glass=.36,1,.14,.54,.2,3 eng=rear,.715,1.8,,,,.32
+dc10		DC10	len=55.5 span=50.4 w=6.02 nose=1.2 drop=-.24 cone=2.8 s=368 sweep=37.9 fh=8.6 ft=.41 fs=40 ss=21.7 ssw=38 sd=9 win=.06 wsize=.3 wpitch=.56 doors=.095,.27,.57,.82 glass=.28,.8,.14,.48,.1,4 eng=wing,.32,2.95,,,,.72;fin,.8,2.95,l,,3.7,.05,0
+md11	dc10		plug=2.54,3.16 span=51.7 s=339 tip=twin tiph=2.4 ss=18 sr=.38 eng=wing,.32,3,,,,.72;fin,.81,3,l,,3.8,.05,0
+l101		L1011	len=54.17 span=47.35 w=5.97 nose=1.2 drop=-.3 ntop=.62 cone=2.7 rise=.1 end=.26 s=321 ct=.28 sweep=37 fh=8.8 fr=1.1 ft=.4 fs=40 ss=21.8 sr=.34 ssw=38 sd=3 win=.06 wsize=.3 wpitch=.56 doors=.1,.27,.57,.82 glass=.3,.8,.1,.46,.1,3 eng=wing,.32,2.8,,,,.76;duct,.735,2.9,l,,3.4
+dc85		DC8	len=45.9 span=43.4 w=3.73 h=4.21 nose=1.5 drop=-.3 cone=3 wing=.3 s=266 ct=.29 sweep=32.6 dih=6.5 fh=7.2 ft=.39 fs=40 ss=14.5 sr=.36 st=.34 ssw=39 sd=9 wsize=.44 wpitch=1 doors=.11,.8 exits=.42 glass=.36,.94,.2,.54,.06,4 eng=wing,.37/.65,1.55,l,,,.95
+dc86	dc85		plug=6.1,5.1 span=45.2 s=272 doors=.09,.3,.58,.84
+dc87	dc86		eng=wing,.37/.65,2.3,,,,.72
+f100		FOKKER	len=35.53 span=28.08 w=3.3 h=3.4 nose=1.5 drop=-.22 cone=2.8 rise=.3 wing=.42 wz=-.72 s=93.5 ka=.42 ck=.7 ct=.28 sweep=20.8 dih=2.5 fh=4.7 fs=42 fe=.99 dorsal=3,.9 sz=1 ss=10 sr=.31 st=.39 ssw=30 sd=-2 win=.18 wsize=.38 wpitch=.79 wr=.14,.7 doors=.095 exits=.49,.52 glass=.38,1,.18,.56,.12,3 eng=rear,.735,1.72,l,,3
+f70	f100		plug=-4.62 exits=.48
+f28	f100		plug=-5.92 span=25.07 s=79 ct=.33 exits=.48 eng=rear,.682,1.42,l
+sf34		SAAB	len=19.73 span=21.44 w=2.31 nose=1.9 drop=-.26 ntop=.8 nbot=.6 cone=2.8 wing=.4 wz=-.75 s=41.8 ck=.93 ct=.39 sweep=4 dih=7 fh=4 fs=32 dorsal=3.4,1.1 ss=9.25 sr=.24 st=.5 ssw=14 sd=15 win=.2 wsize=.44 wpitch=.76 wr=.24,.72 doors=.2 exits=.45 glass=.72,1.4,.22,.66,.2,3 eng=wing,.335,1.15,b4,3.35,,-.2,.62
+sb20	sf34		len=27.28 span=24.76 wing=.42 s=55.7 ct=.34 fh=4.6 fr=.78 ss=10.4 sr=.21 wr=.18,.76 doors=.145 exits=.46 eng=wing,.33,1.35,b6,3.81,,-.2,.62
+f27		F27	len=25.06 span=29 w=2.7 h=2.79 nose=1.8 ntop=.84 rise=.6 wing=.385 wz=.92 s=70 ka=.33 ck=.91 ct=.41 sweep=2 dih=2.5 thick=.18 fh=5.4 fr=.81 fs=26 fe=.95 dorsal=5.4,1.5 ss=9.75 sr=.29 st=.46 wsize=.46 wpitch=.95 wr=.2,.74 doors=.77 exits=.17 glass=.6,1.3,.24,.64,.1,3 eng=wing,.25,1.2,b4,3.66,5,,.48
+f50	f27		len=25.25 wsize=.42 wpitch=.76 eng=wing,.25,1.25,b6,3.66,5,,.48
+c919	a320	C919	len=38.9 span=35.8 w=3.96 h=4.17 nose=1.3 drop=-.26 ntop=.66 brow=.15 s=129 tip=blended tiph=1.9 doors=.131,.82 exits=.435 glass=.32,1,.08,.5,.35,2 mask=0 eng=wing,.335,2.75,c,,1.8
+mc21	a320	MC21	len=42.2 span=35.9 w=4.06 h=4.2 nose=1.4 drop=-.28 ntop=.66 brow=.15 tip=none doors=.123,.82 exits=.43 glass=.32,1,.06,.48,.3,2 eng=wing,.335,2.75,,,1.8
+su95		SSJ	len=29.94 span=27.8 w=3.46 nose=1.3 cone=3 s=83.8 ck=.61 fh=5.8 ss=10 wsize=.38 wpitch=.79 doors=.157,.79 glass=.34,1,.12,.52,.3,3 eng=wing,.345,1.95,l,,2.1,.58
+b462		BAE146	len=28.6 span=26.21 w=3.56 nose=1.4 cone=2.7 rise=.45 fair=.14 wing=.355 wz=.9 s=77.3 ka=.45 ck=.74 ct=.33 sweep=18.1 dih=-3 fh=4.9 fs=33 fe=.97 sz=1 ss=11.1 sd=0 wsize=.38 wpitch=.79 wr=.14,.78 doors=.115,.8 glass=.4,1.1,.18,.56,.12,3 pods=.75 eng=wing,.355/.6,1.5,,,2.3,.86,.72
+b461	b462		plug=-2.4
+b463	b462		plug=2.39
+ba11		BAC111	len=28.5 span=27 w=3.4 nose=1.5 drop=-.24 cone=2.7 rise=.25 wing=.37 wz=-.72 s=93.2 ck=.71 ct=.29 sweep=22 dih=2 fh=4.4 fr=1.2 fs=42 sz=1 ss=9 sr=.36 sd=-2 win=.18 wsize=.38 wr=.15,.66 doors=.12 exits=.47 glass=.36,.98,.2,.56,.08,4 eng=rear,.69,1.35,l,,,.36
+vc10		VC10	len=48.4 span=44.55 w=3.76 h=4.2 nose=1.5 drop=-.26 cone=2.8 rise=.25 wing=.375 wz=-.72 s=265 ka=.35 ct=.27 sweep=35 dih=3 fh=7.4 fs=44 sz=1 ss=13.4 sr=.39 st=.38 sd=-3 wr=.12,.68 doors=.1,.28 exits=.5,.53 glass=.36,.92,.2,.54,.05,4 eng=rear,.725,1.5,l,,,.22;rear,.725,1.5,l,,,.22,1.12
+il62	vc10	IL62	len=53.12 span=43.2 s=280 fh=7 fr=1.2 ss=12.2 sr=.5 eng=rear,.74,1.5,l,,3.9,.22;rear,.74,1.5,l,,3.9,.22,1.12
+trid	b727	TRIDENT	len=34.98 span=28.9 w=3.7 h=3.7 wing=.38 s=126 ct=.3 fh=5 eng=rear,.7,1.3,l,,,.18;duct,.7,1.3,l
+t154	b727	TU154	len=47.9 span=37.55 w=3.8 h=3.95 nose=1.5 wing=.37 s=202 ct=.24 sweep=37.8 fr=1 ft=.65 ss=13.4 sr=.32 st=.48 eng=rear,.745,1.55,l,,,.18;duct,.735,1.6,l
+yk42	b727	YAK42	len=36.38 span=34.88 w=3.8 h=3.8 wing=.38 s=150 ck=.67 ct=.35 sweep=25 fh=5 fr=1.3 st=.43 eng=rear,.7,1.6,,,2.9,.24;duct,.69,1.7,l,,4
+yk40	b727	YAK40	len=20.36 span=25 w=2.4 h=2.4 nose=1.4 wing=.385 s=70 ck=.81 ct=.33 sweep=4 dih=5.5 fh=3 fr=1.3 fs=48 ss=7.5 sr=.27 st=.6 ssw=5 wsize=.45 wpitch=.8 wr=.22,.62 doors=.18 exits= eng=rear,.66,.95,l,,2.5;duct,.66,1,l
+t134		TU134	len=37.05 span=29 w=2.9 nose=2.1 ntop=.8 rise=.25 wing=.41 wz=-.72 s=127 ck=.68 ct=.29 sweep=37.8 dih=-1.5 fh=4.8 fr=1.2 ft=.56 fs=44 sz=1 ss=11.8 sr=.32 st=.4 ssw=39 sd=-3 win=.18 wsize=.4 wr=.18,.68 doors=.15 exits=.48 glass=.72,1.3,.26,.64,.05,4 eng=rear,.72,1.35,l
+t204	b752	TU204	len=46.1 span=41.8 w=3.8 nose=1.4 drop=-.26 s=182 tip=canted tiph=1.9 dorsal=2.6,.8 doors=.115,.82
+il86	a343	IL86	len=59.54 span=48.06 w=6.08 h=6.08 s=320 ct=.22 sweep=37.9 tip=none fh=8.8 fr=1.1 ft=.33 fs=42 ss=20.6 eng=wing,.36/.62,1.9,l
+il96	a343	IL96	len=55.35 span=60.1 w=6.08 h=6.08 s=392 ct=.22 sweep=32.6 tiph=2.4 fh=9.4 fr=.87 ss=20.6 sr=.35 st=.29 eng=wing,.36/.62,2.4,l,,2.5
+il76		IL76	len=46.59 span=50.5 w=4.8 nose=1.4 drop=-.24 cone=2.7 rise=.62 fair=.16 wing=.35 wz=.92 s=300 ck=.74 ct=.32 dih=-3 fh=7.6 fs=40 fe=.97 sz=1 ss=17.4 sd=0 win= doors=.2 glass=.44,.94,.24,.58,.05,4 pods=1.1 eng=wing,.255/.43,1.9,l,,,,.86
+a124		AN124	len=69.1 span=73.3 w=7.2 h=7.6 nose=1.1 drop=-.3 ntop=.6 cone=2.9 rise=.66 wz=.92 s=628 ck=.72 ct=.28 sweep=33 dih=-4 fh=11 fr=1 ft=.43 fs=40 ss=24 sr=.35 sd=2 win= doors=.12 glass=.34,.72,.42,.72,.05,4 pods=1.3 eng=wing,.33/.56,2.9,,,2.3,,.86
+a225	a124		len=84 span=88.4 wing=.35 s=905 fh=8.4 fr=.95 ft=.53 fe=1 fins=2 ss=32.6 sr=.26 eng=wing,.3/.46/.63,2.9,,,2.3,,.86
+a148	b462	AN148	len=29.13 span=28.91 w=3.35 h=3.35 nose=1.5 s=87.3 ct=.29 sweep=25 tip=canted tiph=1.4 eng=wing,.32,1.75,l,,2.2,.68,.84
+conc		CONCORDE	len=61.66 span=25.6 w=2.88 h=3.3 nose=3.6 drop=-.55 ntop=.86 nbot=.7 cone=5.6 rise=.4 end=.05 fair=0 wing=.285 wz=-.78 s=358 ka=.52 ck=.46 ct=.081 sweep=73.5 sweep2=57 dih=0 flex=0 thick=.035 fh=7.2 fr=1.4 ft=.29 fs=54 fe=.94 dorsal=5,.9 ss=0 ssw=32 win=.18 wsize=.18 wpitch=.8 wr=.17,.72 doors=.155,.4 glass=2,2.8,.22,.62,.3,3 eng=box,.36/.545,1.3,,,8.9,,.62
+t144	conc	TU144	len=65.7 span=28.8 w=3.3 h=3.5 nose=3.4 s=438 eng=box,.28/.44,1.45,,,9,,.6
+comt		COMET	len=33.99 span=35.05 w=2.97 h=3.1 ntop=.62 rise=.4 wz=-.66 s=197 ck=.55 ct=.21 sweep=24 dih=3 fh=5.2 fs=25 dorsal=3,.8 ss=14.4 sr=.29 ssw=16 sd=8 wsize=.4 wpitch=.8 doors=.14,.76 glass=.24,.86,.12,.52,.05,4 tracks=0 eng=overwing,.115,1.15,l,,7.5,.02,.02;overwing,.185,1.15,l,,7.1,.02,.02
+visc		VISCOUNT	len=26.11 span=28.56 w=3.25 nose=1.4 cone=3 rise=.45 wing=.355 wz=-.72 s=89.5 ck=.83 ct=.33 sweep=7 fh=5 fr=.84 fs=24 dorsal=3.2,.9 ss=11.2 sr=.29 ssw=14 sd=12 wsize=.52 wpitch=1.1 wr=.17,.72 doors=.13,.76 glass=.38,.98,.2,.56,.05,4 eng=wing,.3/.59,1.05,b4,3.05
+l188	visc	ELECTRA	len=31.81 span=30.18 w=3.45 h=3.45 s=121 ct=.43 fh=6 fr=.7 ss=13 sr=.25 eng=wing,.32/.66,1.25,b4,4.11
+brit	visc	BRITANNIA	len=37.88 span=43.36 w=3.66 h=3.66 s=193 fh=7 ft=.29 ss=16.4 sr=.2 eng=wing,.32/.58,1.35,b4,4.88,4.6
+il18	visc	IL18	len=35.9 span=37.4 w=3.23 h=3.23 s=140 ct=.37 fh=6.2 ft=.3 ss=11.8 sr=.27 wsize=.4 eng=wing,.32/.58,1.25,b4,4.5,5.1
+an12	visc	AN12	len=33.1 span=38 w=4.1 h=4.1 rise=.66 wing=.34 wz=.92 s=122 ct=.39 dih=-2 fh=6.6 ft=.29 dorsal=6,1.2 ss=12.2 sr=.26 sd=0 win= doors=.2 pods=.85 eng=wing,.26/.52,1.25,b4,4.5,,,.66
+an24	f27	AN24	len=23.53 span=29.2 w=2.9 h=2.9 s=75 fh=4.9 fr=.9 dorsal=4,1 eng=wing,.27,1.25,b4,3.9,5.1,,.44
+an26	an24		len=23.8 rise=.7 wr=.24,.66
+an32	an24		len=23.8 rise=.7 wr=.24,.66 eng=wing,.27,1.35,b4,4.7,4.4,-.52,.5
+ma60	an24		len=24.71 eng=wing,.27,1.25,b4,3.93,5.1,,.44
+a140	at72	AN140	len=22.6 span=24.5 w=2.7 h=2.7 s=51 dih=-1 sz=0 ss=8.6 sr=.22 wr=.23,.74 eng=wing,.32,1.25,b6,3.6,,.4
+a400		A400M	len=45.1 span=42.4 w=5.64 nose=1.2 drop=-.24 ntop=.66 cone=2.7 rise=.7 fair=.16 wing=.345 wz=.92 s=225 ka=.42 ck=.83 ct=.37 sweep=17 dih=-3 thick=.15 fh=7.4 fr=1 fs=38 fe=.96 dorsal=4.5,1.2 sz=1 ss=18.1 ssw=28 sd=0 win= doors=.17,.66 glass=.28,.86,.12,.52,.2,3 pods=1 eng=wing,.27/.54,1.6,b8,5.3,,,.72
+a3st	a300	BELUGA	len=56.15 nose=.75 drop=-.62 hump=.98,1.3,.14,.86,.16 fh=7.4 fr=1.1 ft=.4 fe=1 dorsal= fins=3 ss=20 sr=.27 win= doors=.06 glass=.2,.52,-.32,.02,.05,3
+a337	a332	BELUGA	len=63.1 nose=.78 drop=-.62 hump=1.1,1.4,.13,.86,.16 fh=8 fr=1 dorsal= fins=3 ss=24 sr=.25 win= doors=.06 glass=.2,.52,-.32,.02,.1,3
+dc3		DC3	len=19.66 span=28.96 w=2.4 h=2.7 nose=1.5 drop=-.1 ntop=.8 cone=3.8 rise=.45 wing=.26 wz=-.86 s=91.7 ka=.28 ck=.91 ct=.3 sweep=13 flex=0 thick=.15 fh=2.8 fr=1.1 ft=.44 fs=32 dorsal=2.4,.6 ss=8.1 st=.48 sd=0 win=.18 wsize=.42 wpitch=1 wr=.25,.62 doors=.62 glass=.62,1.2,.42,.78,.02,2 eng=wing,.195,1.35,b3,3.5,2.5,-.1,.62
+cvlp	dc3	CONVAIR	len=24.1 span=32.1 w=2.7 h=2.9 cone=3.2 wing=.36 wz=-.8 s=85.5 ct=.34 sweep=4 fh=4.6 fr=.91 ft=.38 fs=28 dorsal=4,1 ss=11.1 sr=.23 wr=.22,.72 doors=.77 glass=.52,1.1,.24,.62,.05,3 eng=wing,.245,1.5,b3,4,,,.56
+cvlt	cvlp		len=24.84 eng=wing,.245,1.3,b4,4.1,4.9,,.6
+dc6		DC6	len=32.18 span=35.81 w=3.1 h=3.4 nose=1.4 rise=.45 wz=-.82 s=136 ck=.86 ct=.33 sweep=7 dih=6.5 fh=5 fr=.88 fs=24 dorsal=4.2,1 ss=14.1 sr=.23 st=.44 wsize=.4 wpitch=.95 wr=.16,.74 doors=.13,.77 glass=.44,1,.26,.6,.05,4 eng=wing,.3/.57,1.4,b3,4.1
+dc7	dc6		plug=2.03 span=38.86 s=152 eng=wing,.33/.58,1.4,b4,4.1
+l049	dc6	CONSTELLATION	len=34.62 span=37.5 w=3.5 h=3.5 nose=1.9 drop=-.55 cone=4.2 rise=.66 end=.06 wing=.34 s=153 fh=3.6 fr=1 ft=.44 fs=20 dorsal= fins=3 ss=15.2 st=.71 ssw=6 glass=.6,1.1,.36,.66,.02,4
+hern	dc3	HERON	len=14.8 span=21.8 w=1.7 h=1.9 cone=3 wing=.32 s=46.4 ck=.85 ct=.35 sweep=5 fh=2.6 fr=.92 dorsal=1.8,.5 ss=7.2 sr=.25 wsize=.5 eng=wing,.27/.52,.75,b3,2.1,3.2
+dhc7	dh8c	DASH7	len=24.54 span=28.35 w=2.8 h=2.8 wing=.38 s=79.9 dorsal=4,1 eng=wing,.27/.5,1.05,b4,3.43
+dhc5	dh8a	BUFFALO	len=24.08 span=29.26 w=2.9 h=2.9 cone=3.4 rise=.72 s=87.8 fh=5.2 fr=.85 ss=9.75 sr=.25 wr=.28,.62 eng=wing,.3,1.3,b3,4.42,4.9,.36,.44
+dhc6		TWOTTER	len=15.77 span=19.81 w=1.75 h=1.9 nose=2 drop=-.36 ntop=.8 nbot=.66 cone=3.4 rise=.66 fair=0 wing=.375 wz=.95 s=39 ck=1 ct=1 sweep=0 dih=3 fh=2.9 ft=.54 fs=30 fe=1 dorsal=1.8,.5 ss=6.3 sr=.25 st=.81 sd=0 win=.24 wsize=.56 wpitch=.95 wr=.32,.62 doors=.66 glass=.94,1.6,.3,.8,.1,2 gear=1 strut=1 eng=wing,.285,.85,b3,2.59,,.12,.5
+an28	dhc6	AN28	len=13.1 span=22.06 s=39.7 fh=2.4 ft=.64 fins=2 ss=5.2 sr=.31 eng=wing,.24,.85,b3,2.8,3.5,.12
+bn2p	dhc6	ISLANDER	len=10.86 span=14.94 w=1.2 h=1.45 nose=1.7 cone=3.6 s=30.2 fh=2 fr=1.1 dorsal=1,.3 ss=6.5 wsize=.62 wr=.24,.6 doors=.4 glass=.5,1.3,.36,.82,.15,2 strut=0 eng=wing,.245,.7,b2,2.03,2.9,,.62
+trin	bn2p		plug=4.84 span=16.2 s=31.3 eng=wing,.225,.7,b2,2.03,2.9,,.62;fin,.8,.8,b2,2.03,2.5,1,0
+do28	dhc6	SKYSERVANT	len=11.41 span=15.55 w=1.5 h=1.7 s=29 wr=.3,.62 strut=0 eng=wing,.23,.8,b3,2.36,2.4,1.1,.95
+sh36	dhc6	SHORTS	len=21.58 span=22.8 w=2.2 h=2.24 nose=1.9 cone=2.9 wing=.4 s=42.1 fh=4 fr=1 ft=.45 ss=7.2 sr=.22 wr=.22,.72 doors=.2 glass=.9,1.6,.26,.76,.1,3 gear=0 pods=.9 eng=wing,.245,1,b5,2.82,,.18
+sh33	sh36		len=17.69 fh=2.7 fr=.89 ft=.67 fins=2 ss=5.7 sr=.28 wr=.26,.7
+c208		CARAVAN	len=12.68 span=15.87 w=1.62 h=1.8 nose=1.8 drop=-.1 ntop=.62 rise=.56 fair=0 wz=.95 s=26 ka=.45 ck=1 ct=.61 sweep=2 dih=3 fh=2.5 fr=.88 ft=.5 fs=30 dorsal=1.8,.4 ss=6.25 sr=.26 st=.62 sd=0 win=.26 wsize=.62 wpitch=1 wr=.36,.62 doors=.29 glass=1.3,1.9,.34,.86,.2,2 gear=1 strut=1 eng=nose,0,1,b3,2.69
+dhc3	c208	OTTER	len=12.75 span=17.68 s=34.8 ct=1 eng=nose,0,1.3,b3,3.2,1.2
+dhc2	c208	BEAVER	len=9.22 span=14.63 w=1.35 h=1.6 s=23.2 ck=1.2 ct=1 wr=.4,.58 eng=nose,0,1.3,b2,2.59,1.1
+pc6	c208	PORTER	len=10.95 w=1.3 h=1.6 s=30.2 ct=1 fh=2 fr=1.1 eng=nose,0,.8,b4,2.56,1.7
+c172	c208	SKYHAWK	len=8.28 span=11 w=1.1 h=1.3 s=16.2 ck=1.2 ct=.69 fh=1.5 fr=1.1 ft=.41 fs=38 dorsal=1.2,.3 ss=3.45 sr=.35 wr=.36,.52 eng=nose,0,.8,b2,1.9
+pc12		PC12	len=14.4 span=16.23 w=1.6 h=1.75 nose=2 drop=-.05 ntop=.66 nbot=.56 fair=0 wing=.36 wz=-.88 s=25.8 ck=.95 ct=.47 sweep=3 tip=blended tiph=.7 fh=2.6 fr=1 fs=34 dorsal=1.8,.4 sz=1 ss=5.2 sr=.27 st=.64 ssw=10 sd=0 win=.24 wsize=.56 wpitch=.95 wr=.3,.6 doors=.235 glass=1.4,2.1,.36,.88,.25,2 eng=nose,0,.9,b5,2.67,1.7
+tbm9	pc12	TBM	len=10.74 span=12.83 w=1.3 h=1.45 s=18 ck=.89 fh=2.2 fr=.91 ft=.45 sz=0 ss=4.9 sr=.29 wr=.36,.54 eng=nose,0,.85,b5,2.31
+js31		JETSTREAM	len=14.37 span=15.85 w=1.98 nose=2 drop=-.24 rise=.45 wing=.38 wz=-.8 s=25.2 ck=.88 ct=.35 sweep=2 dih=7 fh=3.4 fr=.88 ft=.47 fs=38 dorsal=2.6,.7 sz=.3 ss=6.6 sr=.27 st=.5 ssw=10 sd=0 win=.22 wsize=.5 wpitch=.95 wr=.28,.62 doors=.66 glass=.86,1.5,.26,.74,.1,3 eng=wing,.305,.95,b4,2.69,3.6,,.62
+js41	js31		plug=2.51,2.37 span=18.29 s=32.6 eng=wing,.3,1,b5,2.9,,,.62
+b190	js31	BEECH	len=17.62 span=17.67 w=1.6 h=1.95 s=28.8 tip=canted tiph=.8 fh=3 fr=1.1 ft=.62 sz=1 ss=5.6 sr=.32 wr=.24,.68 doors=.19 eng=wing,.29,1,b4,2.78,,,.62
+sw4	js31	METRO	len=18.09 span=17.37 w=1.7 h=1.7 nose=2.4 wing=.44 s=28.7 wr=.22,.72 doors=.17 eng=wing,.27,.95,b4,2.69,,,.62
+e120	js31	BRASILIA	len=20.07 span=19.78 w=2.28 h=2.28 nose=1.9 s=39.4 fh=3.6 fr=1.1 ft=.63 fs=36 sz=1 ss=6.94 wr=.22,.7 doors=.175 eng=wing,.33,1.1,b4,3.2,,,.62
+e110	js31	BANDEIRANTE	len=15.1 span=15.33 w=1.8 h=1.9 s=29.1 fr=.76 ft=.54 sz=0 ss=7.5 sr=.24 wr=.26,.66 doors=.21 eng=wing,.31,.9,b3,2.36,3.6,,.62
+c402	js31	CESSNA400	len=11.09 span=13.45 w=1.4 h=1.5 nose=2.4 s=21 fh=2.2 ft=.5 sz=0 ss=6 sr=.3 wr=.34,.6 doors=.62 eng=wing,.27,.8,b3,1.94,3.5,,.62
+d328		D328	len=21.28 span=20.98 w=2.42 nose=1.8 drop=-.28 rise=.45 fair=.14 wing=.395 wz=.92 s=40 ka=.45 ck=.96 ct=.38 sweep=4 dih=-1 fh=3.8 ft=.62 fs=38 dorsal=2.6,.7 sz=1 ss=6.7 st=.63 ssw=12 sd=0 win=.2 wsize=.44 wpitch=.8 wr=.22,.72 doors=.17 glass=.7,1.4,.18,.66,.25,3 pods=1.1 eng=wing,.36,1.05,b6,3.6,,.2
+j328	d328		eng=wing,.37,1.35,l,,2.1,.66,.72
+sf50		VISION	len=9.42 span=11.79 w=1.6 h=1.7 nose=1.7 drop=-.24 ntop=.62 brow=.15 cone=2.9 rise=.4 fair=.04 wing=.4 wz=-.8 s=18.2 ck=.83 ct=.44 sweep=6 fh=.8 fr=1.5 ft=.5 fs=40 fins=0 ss=4.6 sr=.33 st=.53 ssw=28 sd=38 win=.24 wsize=.7 wpitch=1.2 wr=.38,.56 doors=.3 glass=1,1.9,.26,.84,.4,2 eng=roof,.55,.85,l,,,.4,0
+bizl	cr9	BIZJET	len=29.4 span=28.5 w=2.6 h=2.6 wing=.42 s=95.2 ct=.28 sweep=33 tip=blended tiph=1.7 wsize=.48 wpitch=1.4 wr=.17,.62 doors=.125 exits= eng=rear,.665,1.75,l,,2.6,.42
+bizm	bizl		len=20.9 span=21 w=2.2 h=2.2 s=54.9 fh=3.6 ft=.63 ss=7.4 sr=.3 wr=.24,.6 doors=.18 eng=rear,.63,1.35,l,,2.5,.42
+bizs	bizl		len=15.6 span=16.3 w=1.7 h=1.75 s=32.2 ck=.73 ct=.3 sweep=18 tip=canted tiph=.7 fh=2.8 fr=1 ft=.64 ss=5.7 sr=.3 wr=.3,.58 doors=.23 eng=rear,.6,1,l,,2.6,.42
+fin	a320	FIN	only=fin eng=

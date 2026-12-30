@@ -85,6 +85,23 @@ class AircraftSystemTest {
         }
     }
 
+    /** The table holds published numbers and the differences between variants. The laws must give back what the makers publish. */
+    @Test
+    fun theLawsOfProportionGiveThePublishedAircraft() {
+        fun airframe(id: String) = catalogue.airframes.getValue(id)
+        for ((id, length) in mapOf("a318" to 31.44f, "a319n" to 33.84f, "a321n" to 44.51f, "a35k" to 73.8f, "b734" to 36.4f, "b73g" to 33.63f, "b3xm" to 43.8f, "b753" to 54.43f, "b773" to 73.86f, "b78x" to 68.3f, "cr7" to 32.5f))
+            assertEquals(length, airframe(id).length, 0.02f, id)
+        for ((id, area) in mapOf("a320" to 122.6f, "a359" to 442f, "b738" to 124.6f, "b744" to 525f, "b77w" to 436.8f, "cr2" to 48.35f, "at72" to 61f, "dh8d" to 63.1f, "c208" to 26f)) {
+            val a = airframe(id)
+            val kink = a.kinkAt * a.halfSpan
+            val built = 2 * (a.wingRoot * a.rootChord + (kink - a.wingRoot) * (a.rootChord + a.kinkChord) / 2 + (a.halfSpan - kink) * (a.kinkChord + a.tipChord) / 2)
+            assertEquals(area, built, area * 0.01f, "$id: wing area")
+        }
+        val table = checkNotNull(readBundledResourceBytesSyncOrNull("files/aircraft/airframes.tsv")).size
+        println("COVERAGE airframe table=$table bytes")
+        assertTrue(table < 26_000, "The table of airframes grew to $table bytes: does a new row repeat what a law gives?")
+    }
+
     // endregion
     // region Liveries
 

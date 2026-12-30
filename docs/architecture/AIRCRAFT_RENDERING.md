@@ -10,7 +10,7 @@ Airframes are built from parameters at run time, and a small Kotlin rasteriser d
 
 | Question | Choice | Why |
 | --- | --- | --- |
-| Meshes at build time or at run time | Run time | The parameters of all airframes take about 31 KB. Four levels of detail of every airframe as buffers would take tens of megabytes. Building the largest mesh takes less than a millisecond on a desktop. |
+| Meshes at build time or at run time | Run time | The parameters of all airframes take about 25 KB, 8.5 KB after gzip. Four levels of detail of every airframe as buffers would take tens of megabytes. Building the largest mesh takes less than a millisecond on a desktop. |
 | GPU engine or own rasteriser | Own rasteriser | An engine adds megabytes and a second canvas on Web. The aircraft covers a small part of the screen, and a still picture needs no renderer at all. The export must give the same pixels in every worker. |
 | Liveries as textures or as a language | Language | One livery takes about 200 bytes and stays sharp at every size. |
 
@@ -35,11 +35,22 @@ This is not a second globe or a general 3D engine. It draws one aircraft into on
 
 ## Add an aircraft, a type or an airline
 
-- **Variant:** one row in `airframes.tsv` that names its base and only the values that differ.
+- **Variant:** one row in `airframes.tsv` that names its base and only the values that differ. For another length that is `plug=4.27,2.67`, see [Laws](#laws-between-airframes).
 - **Type:** one row in `types.tsv` with its airframe, codes, names and real operators.
 - **Livery:** one row in `liveries.tsv`. The comment at the top of `AircraftLivery.kt` explains the language. Give older designs a last day.
 - **New mark or serif letter:** run `python3 scripts/generate-aircraft-liveries.py`. It measures the colours of bundled marks once and never runs in the app.
 - Render the sheets with `./gradlew :composeApp:jvmTest --tests '*AircraftGalleryTest*'` and look at both sides in `composeApp/build/aircraft-gallery`.
+
+## Laws between airframes
+
+The table holds published numbers and differences. Everything else follows from laws, so a row stays short and one correction reaches every variant.
+
+- **Stretch.** Makers lengthen an aircraft with sections ahead of and behind the wing. `plug` gives both in metres; one number is halved where the split is not known. A station `y` of the base moves by the front section when it lies behind the first cut, and by both when it lies behind the second one. Nose, wing and tail therefore stay the same parts, and doors, windows, exits, wing and rear engines find their places.
+- **Wing.** The published area `s` and the shares of the kink and tip chords give the root chord: `s = 2 (r c + (k - r)(c + c_k)/2 + (b/2 - k)(c_k + c_t)/2)` with the root `r`, the kink `k` and the span `b`.
+- **Tail and engines.** Chords are shares of the span or height, sweeps are offsets to the sweep of the wing, and the length of an engine is a multiple of its diameter. A T-tail and a conventional tail have their own shares, which are the medians of the families.
+- **Nose.** The crown breaks at the foot of the windscreen, whose place is that of the cockpit glass. The break fades with the height of the body: strong on a Caravan, weak on a wide-body.
+
+A row names a proportion only when it departs from the law by more than about 5%, which is the accuracy of the sources. Wing, fin and tailplane of about 30 types follow the aircraft data file of Jenkinson, Simpkin and Rhodes, *Civil Jet Aircraft Design*. Other wing areas are the makers' published figures, entered from general knowledge and not checked one by one. Shapes of noses and tail cones were set by eye.
 
 ## Which livery
 
@@ -89,11 +100,11 @@ A film file holds the type and the airline of a leg, never the registration.
 
 **Size.** The production web build grew by 276,960 bytes, from 36,040,882 to 36,317,842. That is about 100 KB after gzip: 51 KB of code, 46 KB of tables and 2 KB of texts. Android and iOS packages were not measured. The tables have since grown to 59 KB after gzip.
 
-**Triangles** (fewest / median / most of all airframes): 290 / 472 / 1,288 at level 0, 896 / 1,516 / 2,852 at level 1, 2,476 / 3,784 / 6,076 at level 2, 5,732 / 8,076 / 11,584 at level 3. Only large freighters exceed the targets of 500, 2,000 and 6,000 by much; the An-225 is the largest.
+**Triangles** (fewest / median / most of all airframes): 290 / 472 / 1,288 at level 0, 896 / 1,516 / 2,852 at level 1, 2,476 / 4,176 / 6,556 at level 2, 5,732 / 8,844 / 12,552 at level 3. Only large freighters exceed the targets of 500, 2,000 and 6,000 by much; the An-225 is the largest.
 
-**Time** on one core of a cloud machine, JVM, median: card of 472×224 pixels 20 ms, once; still stage of 1080×526 pixels 58 ms; aircraft in a film, 216 pixels, 3.7 ms per frame; mesh at most 0.5 ms. Liveries with long curved shapes used to cost up to 156 ms at 1080×526; only the edges near a sample are measured now, which brings the same pixels to 43 to 64 ms for eight liveries tried.
+**Time** on one core of a cloud machine, JVM, median: card of 472×224 pixels 20 ms, once; still stage of 1080×526 pixels 58 ms; aircraft in a film, 216 pixels, 3.7 ms per frame; mesh of an A380 0.6 ms. Liveries with long curved shapes used to cost up to 156 ms at 1080×526; only the edges near a sample are measured now, which brings the same pixels to 43 to 64 ms for eight liveries tried.
 
-**Memory:** 1.3 MB of raster buffers, 5.4 MB of shared parts after 60 different aircraft (words keep one byte a pixel, marks at most 3 MB), at most 12 MB of thumbnails.
+**Memory:** 1.3 MB of raster buffers, 5.5 MB of shared parts after 60 different aircraft (words keep one byte a pixel, marks at most 3 MB), at most 12 MB of thumbnails.
 
 **Web:** production build in headless Chromium with software rendering, 390×844. At rest and while the aircraft turns back, the median frame takes 16.7 ms. While it is dragged, the median is 28 ms and the 95th percentile 33 ms; the same drag beside the aircraft gives 18 ms and 37 ms.
 

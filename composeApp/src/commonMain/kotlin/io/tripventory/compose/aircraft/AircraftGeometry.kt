@@ -38,6 +38,14 @@ internal object AircraftGeometry {
             top = tipZ + (h - tipZ) * e.pow(a.noseTop)
             bottom = tipZ - (h + tipZ) * e.pow(a.noseBelow)
             half *= e.pow(0.56f)
+            // The crown breaks where the windscreen stands on the nose, so its foot follows from the cockpit glass.
+            if (a.brow > 0f) {
+                val foot = a.glass[0] * a.height
+                val z = a.glass[2] * h
+                val broken = if (y < foot) tipZ + (z - tipZ) * (y / foot).pow(0.62f)
+                else z + (h - z) * (1 - (1 - (y - foot) / (noseLength - foot)).coerceIn(0f, 1f).pow(1.8f))
+                top += (broken - top) * a.brow
+            }
         }
         val coneAt = a.length - coneLength
         if (y > coneAt) {
@@ -109,8 +117,10 @@ internal object AircraftGeometry {
             body()
             if (a.pods > 0f) both(::pod)
             both(::wing)
+            if (detail >= 2) both(::tracks)
             if (a.stabSpan > 0f) both(::stab)
             fin()
+            if (detail >= 1 && a.highTail && a.fins == 1) bullet()
             for (engine in a.engines) engine(engine)
             if (a.strut || a.fixedGear) both(::undercarriage)
             // Blades come last, so a turning propeller only touches the end of the buffer.
@@ -250,8 +260,48 @@ internal object AircraftGeometry {
             sheet(start, rows, columns, flip = side < 0, closed = false) { _, _ -> AircraftPart.BODY or side(side) }
         }
 
+        /**
+         * A slender body around the line from [from] to [to], [wide] and [tall] at its thickest place, which lies a little ahead of the middle.
+         * [mark] writes the part coordinates of a vertex.
+         */
+        private inline fun spindle(x: Float, from: Float, to: Float, fromZ: Float, toZ: Float, wide: Float, tall: Float, part: Int, mark: (y: Float, z: Float) -> Triple<Float, Float, Float>) {
+            val rows = pick(3, 4, 5, 8)
+            val around = pick(4, 4, 6, 8)
+            val start = vertexCount
+            for (r in 0..rows) {
+                val t = r.toFloat() / rows
+                val fat = sin(PI.toFloat() * t.pow(0.85f)).coerceAtLeast(0.02f).pow(0.7f)
+                val y = from + (to - from) * t
+                for (c in 0..around) {
+                    val angle = PI.toFloat() * 2 * c / around
+                    val z = fromZ + (toZ - fromZ) * t + cos(angle) * tall * fat
+                    val (u, v, w) = mark(y, z)
+                    vertex(x + sin(angle) * wide * fat, y, z, u, v, w, 0.9f)
+                }
+            }
+            sheet(start, rows + 1, around + 1, flip = true, closed = true) { _, c -> part or if (c >= around / 2) AircraftPart.LEFT else 0 }
+        }
+
+        /** The fairing where a high tailplane crosses the fin. */
+        private fun bullet() {
+            val z = finBase() + a.finHeight * a.stabZ
+            val y = a.finRootY + tan(a.finSweep * RAD) * a.finHeight * a.stabZ
+            spindle(0f, y - a.stabRoot * 0.32f, y + a.stabRoot * 1.12f, z, z, a.stabRoot * 0.055f, a.stabRoot * 0.065f, AircraftPart.FIN) { py, pz -> Triple(py, 0.5f, pz) }
+        }
+
         // endregion
         // region Wing
+
+        /** The fairings of the flap tracks: each hangs below the rear of the wing and reaches past its trailing edge. */
+        private fun tracks(side: Float) {
+            for (i in 0 until a.tracks) {
+                val at = 0.24f + 0.44f * (i + 0.5f) / a.tracks
+                val x = at * a.halfSpan
+                val chord = chord(x)
+                val z = wingZ(x)
+                spindle(x * side, lead(x) + chord * 0.50f, lead(x) + chord * 1.10f, z - chord * 0.045f, z - chord * 0.010f, chord * 0.038f, chord * 0.052f, AircraftPart.WING) { _, _ -> Triple(at, -0.5f, 0f) }
+            }
+        }
 
         private class Station(val x: Float, val y: Float, val z: Float, val chord: Float, val thick: Float, /** Lean of the section from flat (0) to upright (1.57). */ val lean: Float = 0f)
 
@@ -583,8 +633,8 @@ internal object AircraftGeometry {
             val wingLead = lead(abs(x))
             val wingChord = chord(abs(x))
             slab(side, listOf(
-                floatArrayOf(x, y + e.length * 0.14f, z + e.diameter * 0.47f, x, wingLead + wingChord * 0.55f, z + e.diameter * 0.30f),
-                floatArrayOf(x, y + e.length * 0.42f, z + e.diameter * 0.60f, x, wingLead + wingChord * 0.62f, z + e.diameter * 0.45f),
+                floatArrayOf(x, y + e.length * 0.14f, z + e.diameter * 0.47f, x, min(y + e.length * 0.98f, wingLead + wingChord * 0.55f), z + e.diameter * 0.32f),
+                floatArrayOf(x, y + e.length * 0.42f, z + e.diameter * 0.60f, x, (y + e.length * 0.98f + wingLead + wingChord * 0.60f) / 2, (z + e.diameter * 0.32f + top) / 2),
                 floatArrayOf(x, wingLead + wingChord * 0.03f, top + 0.02f, x, wingLead + wingChord * 0.66f, top - 0.02f),
             ), e.diameter * 0.085f)
         }
