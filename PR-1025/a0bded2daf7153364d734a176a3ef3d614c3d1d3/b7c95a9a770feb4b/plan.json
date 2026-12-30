@@ -1,7 +1,7 @@
 {
   "pr": 1025,
-  "head": "56aea7605c03cd7a7d3158c89b449ce688107b79",
-  "revision": "56aea7605c03cd7a7d3158c89b449ce688107b79",
+  "head": "a0bded2daf7153364d734a176a3ef3d614c3d1d3",
+  "revision": "a0bded2daf7153364d734a176a3ef3d614c3d1d3",
   "spec": "mappa-entry-phone, mappa-visits-phone, mappa-country-phone, mappa-days-phone, mappa-bubbles-phone, mappa-globe-phone, mappa-entry-wide, mappa-visits-wide, mappa-discoveries-wide, mappa-zoom-wide, mappa-globe-wide, mappa-empty-phone",
   "views": [
     "mappa-entry-phone",
@@ -32,5 +32,5 @@
     "mappa-globe-wide": "desktop",
     "mappa-empty-phone": "mobile"
   },
-  "key": "539f9e466f379f62"
+  "key": "b7c95a9a770feb4b"
 }
