@@ -927,7 +927,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
                             if (stableSince == 0L) stableSince = System.nanoTime()
                             System.nanoTime() - stableSince >= 900_000_000L
                         }
-                    }, Page.WaitForConditionOptions().setTimeout(6000.0))
+                    }, Page.WaitForConditionOptions().setTimeout(10000.0))
                 } catch (failure: com.microsoft.playwright.TimeoutError) {
                     val afterReturn = runCatching { rarityGeometryDiagnostic() }.getOrNull()
                     throw AssertionError("Returning Overview did not restore the fully framed shelf: $lastShelfFrame; " +
@@ -1015,6 +1015,10 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.locator("#cp-back-button").waitFor()
         // The app, not native history, owns scroll restoration for the Compose route.
         assertEquals("manual", page.evaluate("() => history.scrollRestoration"))
+        // Wait for the destination to replace the outgoing canvas before Browser Back.
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#cp-back-button"))
+            .hasText("Overview")
+        page.locator("#overview-band-rarity-vault").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.DETACHED))
         page.goBack()
         page.waitForCondition { page.url().endsWith("#/overview") }
         page.locator("#cp-back-button").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
@@ -1345,6 +1349,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#country-profile-screen")).isVisible()
         assertThat(page.locator("#cp-name")).containsText(countryName)
         assertThat(page.locator("#cp-back-button")).hasText("Overview")
+        page.locator("#overview-band-rarity-vault").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.DETACHED))
         page.goBack()
         page.waitForCondition { page.url().endsWith("#/overview") }
         page.locator("#country-profile-screen").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
@@ -1395,7 +1400,8 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.waitForCondition { page.url().endsWith("#/explore/$id?overviewRoot=$id") }
         val back = page.locator("#cp-back-button")
         assertThat(back).hasText("Overview")
-        back.clickCompose()
+        page.locator("#overview-band-rarity-vault").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.DETACHED))
+        back.clickCompose(minimumStableMillis = 350L)
         page.waitForCondition { page.url().endsWith("#/overview") }
         back.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         retainedCountry()

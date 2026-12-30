@@ -127,6 +127,11 @@ class TravelFilmTest {
         assertEquals(TravelFilmCraft.TURBOPROP, known.legs.single().drawnCraft)
         assertEquals(known, TravelFilmFile.decode(TravelFilmFile.encode("pl", known))?.film)
         assertFailsWith<IllegalArgumentException> { TravelFilmFile.encode("pl", known.copy(legs = known.legs.map { it.copy(craft = TravelFilmCraft.BOAT) })) }
+        val typed = known.copy(legs = known.legs.map { it.copy(aircraftType = "A388") })
+        assertEquals("A388", TravelFilmFile.decode(TravelFilmFile.encode("pl", typed))?.film?.legs?.first()?.aircraftType)
+        // Files saved before the types were kept still open.
+        assertNull(assertNotNull(TravelFilmFile.decode(TravelFilmFile.encode("pl", typed).replace(",\"aircraftType\":\"A388\"", ""))).film.legs.first().aircraftType)
+        assertFailsWith<IllegalArgumentException> { TravelFilmFile.encode("pl", known.copy(legs = known.legs.map { it.copy(aircraftType = "../x") })) }
     }
 
     @Test

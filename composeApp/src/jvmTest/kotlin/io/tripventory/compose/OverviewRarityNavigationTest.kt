@@ -37,6 +37,45 @@ class OverviewRarityNavigationTest {
     }
 
     @Test
+    fun `a late loading predecessor suspends drift correction until ready unless the anchor moved`() = runTest {
+        val ready = mutableStateOf(true)
+        val framed = mutableStateOf(true)
+        val offset = mutableStateOf(400)
+        fun watch() = async {
+            awaitOverviewRarityDrift({ offset.value == 400 }, { ready.value }, { framed.value })
+        }
+        val waiting = watch()
+        runCurrent()
+        Snapshot.withMutableSnapshot { ready.value = false; framed.value = false }
+        runCurrent()
+        assertFalse(waiting.isCompleted)
+        Snapshot.withMutableSnapshot { ready.value = true }
+        assertTrue(waiting.await())
+        Snapshot.withMutableSnapshot { ready.value = false }
+        val retired = watch()
+        runCurrent()
+        Snapshot.withMutableSnapshot { offset.value = 401; ready.value = true }
+        assertFalse(retired.await())
+    }
+
+    @Test
+    fun `return ignores a stale ready frame while the dashboard remounts`() = runTest {
+        val ready = mutableStateOf(true)
+        var frames = 0
+        val waiting = async {
+            awaitOverviewRarityLayout({ ready.value }, { true }) {
+                if (++frames == 1) Snapshot.withMutableSnapshot { ready.value = false }
+            }
+        }
+        runCurrent()
+        assertFalse(waiting.isCompleted)
+        Snapshot.withMutableSnapshot { ready.value = true }
+        assertTrue(waiting.await())
+        var live = true
+        assertFalse(awaitOverviewRarityLayout({ true }, { live }) { live = false })
+    }
+
+    @Test
     fun `confirmed mirror mismatch publishes two opposite real scrolls and preserves the shelf`() = runTest {
         val shelf = OverviewRarityFrame(7, 620, 150, 0, 880)
         var current = shelf

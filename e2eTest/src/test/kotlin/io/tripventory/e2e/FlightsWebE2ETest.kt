@@ -80,15 +80,19 @@ class FlightsWebE2ETest : WebE2ESupport() {
 
     private fun openSeededFlight(expectedStatus: String = "ARRIVED", number: String = "LH1363") {
         page.navigate("$webBaseUrl/#/flights")
-        page.locator("#flight-history-header").waitFor()
-        // The clickable card merges its child semantics on Web. Locate the card by its
-        // real test tag rather than relying on an independent text node for the number.
-        val card = page.locator("[id^='flight-item-']").first()
+        // These detail tests assume a complete online history. A timed flight may
+        // already be projected while the history notice still changes the list's
+        // geometry; do not tap an obsolete position when that notice disappears.
+        page.waitForReadyFlightHistory()
+        // The clickable card merges its child semantics on Web. Locate the expected
+        // card by its actual tag and merged text, not an independent number node.
+        val card = page.locator("[id^='flight-item-']").filter(Locator.FilterOptions().setHasText(number)).first()
         revealBelow(card, frame = false)
+        val id = checkNotNull(card.getAttribute("id")).removePrefix("flight-item-")
         assertEquals(0, page.getByText("Change history").count(), "The per-flight change history button was removed")
-        // Position the mounted row once and click the real canvas-backed target.
-        card.clickComposeInMainList()
-        page.waitForCondition { page.url().contains("#/flights/") }
+        // Wait for font/carrier/layout reflow, then click once on the real canvas.
+        card.clickComposeInMainList(minimumStableMillis = 350L)
+        page.waitForCondition { page.url().endsWith("#/flights/$id") }
         page.locator("#flight-detail-number").waitFor()
         page.getByText(number, Page.GetByTextOptions().setExact(true)).waitFor()
         page.getByText(expectedStatus, Page.GetByTextOptions().setExact(true)).waitFor()
