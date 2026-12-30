@@ -82,6 +82,50 @@ class SecurityConfiguration {
                 ).permitAll()
                 it.requestMatchers(HttpMethod.GET, "/mcp").permitAll()
                 it.requestMatchers(HttpMethod.DELETE, "/mcp").permitAll()
+                it.requestMatchers(
+                    HttpMethod.GET,
+                    "/", "/pl", "/pl/",
+                    "/robots.txt", "/sitemap.xml", "/sitemap-*.xml",
+                    "/public-assets/**",
+                    "/api/v1/public/web/**",
+                    "/explore", "/pl/explore",
+                    "/places", "/places/**", "/pl/places", "/pl/places/**",
+                    "/countries", "/countries/**", "/pl/countries", "/pl/countries/**",
+                    "/continents/**", "/pl/continents/**",
+                    "/collections", "/collections/**", "/pl/collections", "/pl/collections/**",
+                    "/airports", "/airports/**", "/pl/airports", "/pl/airports/**",
+                    "/airlines", "/airlines/**", "/pl/airlines", "/pl/airlines/**",
+                    "/aircraft", "/aircraft/**", "/pl/aircraft", "/pl/aircraft/**",
+                    "/achievements", "/achievements/**", "/pl/achievements", "/pl/achievements/**",
+                    "/visited-countries", "/pl/visited-countries",
+                    "/country-counter", "/travel-map", "/pl/mapa-krajow",
+                    "/fingerprint", "/pl/fingerprint",
+                    "/travel-card", "/pl/travel-card",
+                    "/compare", "/pl/compare",
+                    "/where-next", "/pl/where-next",
+                    "/travel-personality", "/pl/travel-personality",
+                    "/tools", "/pl/tools",
+                    "/flight-distance", "/pl/flight-distance",
+                    "/flight-map", "/pl/flight-map",
+                    "/travel-bingo", "/pl/travel-bingo",
+                    "/bucket-list", "/pl/bucket-list",
+                    "/nearby", "/pl/nearby",
+                    "/quiz/**", "/pl/quiz/**",
+                    "/features", "/features/**", "/pl/features", "/pl/features/**",
+                    "/methodology", "/pl/methodology",
+                    "/about", "/pl/about",
+                    "/help", "/pl/help",
+                    "/download", "/pl/download",
+                    "/changelog", "/pl/changelog",
+                    "/privacy", "/pl/privacy",
+                    "/terms", "/pl/terms",
+                    "/demo", "/pl/demo",
+                    "/search", "/pl/search",
+                    "/s/**", "/pl/s/**",
+                    "/trips/**", "/pl/trips/**",
+                    "/u/**", "/pl/u/**"
+                ).permitAll()
+                it.requestMatchers(HttpMethod.HEAD, "/robots.txt", "/sitemap.xml", "/sitemap-*.xml", "/public-assets/**").permitAll()
                 it.anyRequest().authenticated()
             }
             .oauth2ResourceServer { it.jwt(Customizer.withDefaults()) }

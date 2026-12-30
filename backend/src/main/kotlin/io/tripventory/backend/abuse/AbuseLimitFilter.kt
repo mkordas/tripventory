@@ -26,6 +26,7 @@ class AbuseLimitFilter(
         return when {
             path == LIVE_PATH && (method == "GET" || method == "HEAD") -> false
             path.startsWith("/api/v1/public/snapshots/") && (method == "GET" || method == "HEAD") -> false
+            path.startsWith("/api/v1/public/web/") && (method == "GET" || method == "HEAD") -> false
             path == io.tripventory.identity.demo.DemoSessions.BASE && method == "POST" -> false
             path == "/api/v1/auth/sessions/google" && method == "POST" -> false
             path == "/api/v1/auth/sessions/refresh" && method == "POST" -> false
@@ -110,6 +111,7 @@ class AbuseLimitFilter(
             path == io.tripventory.identity.demo.DemoSessions.BASE -> AbuseLimitScope.DEMO_IP to properties.authSessions
             path == LIVE_PATH -> AbuseLimitScope.LIVE_IP to properties.publicSnapshots
             path.startsWith("/api/v1/public/snapshots/") -> AbuseLimitScope.PUBLIC_SNAPSHOTS to properties.publicSnapshots
+            path.startsWith("/api/v1/public/web/") -> AbuseLimitScope.PUBLIC_WEB_API to properties.publicSnapshots
             path == "/mcp" || path == "/oauth2/register" || path == "/oauth2/token" ->
                 AbuseLimitScope.CONNECT_ENDPOINTS to properties.connectEndpoints
             else -> AbuseLimitScope.AUTH_SESSIONS to properties.authSessions

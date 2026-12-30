@@ -1,0 +1,216 @@
+package io.tripventory.publicweb.web
+
+import io.tripventory.publicweb.catalogue.PublicCatalogueFacade
+import io.tripventory.publicweb.catalogue.PublicLocale
+import io.tripventory.publicweb.catalogue.PublicWebI18n
+import io.tripventory.publicweb.config.PublicWebProperties
+import io.tripventory.publicweb.seo.JsonLdBuilder
+import io.tripventory.publicweb.seo.PublicUrlCanonicalizer
+import org.springframework.http.CacheControl
+import org.springframework.http.HttpStatus
+import org.springframework.http.MediaType
+import org.springframework.http.ResponseEntity
+import org.springframework.web.bind.annotation.GetMapping
+import org.springframework.web.bind.annotation.PathVariable
+import org.springframework.web.bind.annotation.RestController
+import java.util.concurrent.TimeUnit
+
+@RestController
+class PublicAviationController(
+    private val catalogue: PublicCatalogueFacade,
+    private val layout: PublicHtmlLayout,
+    private val i18n: PublicWebI18n,
+    private val canonicalizer: PublicUrlCanonicalizer,
+    private val properties: PublicWebProperties,
+) {
+    @GetMapping("/airports/map", "/pl/airports/map")
+    fun mapAlias(): ResponseEntity<Void> =
+        ResponseEntity.status(HttpStatus.MOVED_PERMANENTLY).header("Location", "/airports").build()
+
+    @GetMapping("/airports", produces = [MediaType.TEXT_HTML_VALUE])
+    fun airportsEn(): ResponseEntity<String> = renderAirports(PublicLocale.EN)
+
+    @GetMapping("/pl/airports", produces = [MediaType.TEXT_HTML_VALUE])
+    fun airportsPl(): ResponseEntity<String> = renderAirports(PublicLocale.PL)
+
+    private fun renderAirports(loc: PublicLocale): ResponseEntity<String> {
+        val pfx = loc.pathPrefix
+        val cards = catalogue.airports.joinToString("") { a ->
+            val scorePill = a.score?.let { """<span class="score-pill tnum">${"%.1f".format(it.totalOutOf100)}</span>""" }.orEmpty()
+            """<a class="atlas-card compact" href="$pfx/airports/${a.slug}"><div class="card-top"><span class="eyebrow tnum">${layout.escapeHtml(a.iata)}</span>$scorePill</div><h3>${layout.escapeHtml(a.name.take(56))}</h3></a>"""
+        }
+        val body = """
+        <section class="page-head">
+          ${layout.breadcrumbsHtml(loc, listOf("Tripventory" to (if (pfx.isEmpty()) "/" else "$pfx/"), i18n.get(loc, "nav.aviation") to null))}
+          <h1>${layout.escapeHtml(i18n.get(loc, "aviation.airports.h1"))}</h1>
+          <p class="muted">${layout.escapeHtml(i18n.get(loc, "aviation.subtitle"))} <span class="small">${layout.escapeHtml(i18n.get(loc, "aviation.caveat"))}</span></p>
+          <div class="chip-grid">
+            <a class="chip-link" href="$pfx/airlines">${layout.escapeHtml(i18n.get(loc, "aviation.airlines.h1"))} (${catalogue.airlines.size})</a>
+            <a class="chip-link" href="$pfx/aircraft">${layout.escapeHtml(i18n.get(loc, "aviation.aircraft.h1"))} (${catalogue.aircraft.size})</a>
+            <a class="chip-link" href="$pfx/flight-distance">${layout.escapeHtml(i18n.get(loc, "footer.tools"))}</a>
+          </div>
+        </section>
+        <section class="story-section"><div class="card-grid">$cards</div></section>
+        """.trimIndent()
+        return okHtml(layout.render(PublicPageMeta(loc, "/airports", i18n.get(loc, "aviation.airports.title"), i18n.get(loc, "aviation.subtitle")), body))
+    }
+
+    @GetMapping("/airports/{slug}", produces = [MediaType.TEXT_HTML_VALUE])
+    fun airportEn(@PathVariable slug: String): ResponseEntity<String> = renderAirport(PublicLocale.EN, slug)
+
+    @GetMapping("/pl/airports/{slug}", produces = [MediaType.TEXT_HTML_VALUE])
+    fun airportPl(@PathVariable slug: String): ResponseEntity<String> = renderAirport(PublicLocale.PL, slug)
+
+    private fun renderAirport(loc: PublicLocale, slug: String): ResponseEntity<String> {
+        val a = catalogue.airportsBySlug[slug.lowercase()] ?: return notFound(loc)
+        val pfx = loc.pathPrefix
+        val canonicalUrl = canonicalizer.canonicalUrl(canonicalizer.localizedPath(loc, "/airports/${a.slug}"))
+        val jsonLd = JsonLdBuilder.graph(
+            JsonLdBuilder.breadcrumb(listOf("Tripventory" to "${properties.normalizedBaseUrl}${if (pfx.isEmpty()) "/" else "$pfx/"}", "Airports" to "${properties.normalizedBaseUrl}$pfx/airports", a.iata to canonicalUrl)),
+            JsonLdBuilder.airport(canonicalUrl, a.name, a.iata),
+        )
+        val factsHtml = if (a.facts.isEmpty()) {
+            """<p class="muted small">Verified terminal facts will appear here as shards are reviewed.</p>"""
+        } else {
+            """<div class="facts-grid">""" + a.facts.joinToString("") { (k, v) ->
+                """<div class="fact-item"><span class="muted small">${layout.escapeHtml(k.replace('_', ' '))}</span><strong>${layout.escapeHtml(v)}</strong></div>"""
+            } + "</div>"
+        }
+        val scoreHtml = a.score?.let { s ->
+            """<div class="score-panel card-surface"><div class="score-big tnum">${"%.1f".format(s.totalOutOf100)}<span>/100</span></div><p class="muted small">${layout.escapeHtml(s.rationaleEn)}</p><p class="micro muted">Editorial score (v0.4) — <a href="$pfx/methodology">${layout.escapeHtml(i18n.get(loc, "common.methodology_link"))}</a></p></div>"""
+        }.orEmpty()
+        val body = """
+        <section class="page-head">
+          ${layout.breadcrumbsHtml(loc, listOf("Tripventory" to (if (pfx.isEmpty()) "/" else "$pfx/"), "Airports" to "$pfx/airports", a.iata to null))}
+          <p class="kicker tnum">${layout.escapeHtml(a.iata)}</p>
+          <h1>${layout.escapeHtml(a.name)}</h1>
+          <p class="small muted">${layout.escapeHtml(i18n.get(loc, "aviation.caveat"))}</p>
+        </section>
+        <section class="detail-grid">
+          <div>$scoreHtml</div>
+          <div class="card-surface"><h2>Terminal &amp; approach context</h2>$factsHtml</div>
+        </section>
+        """.trimIndent()
+        return okHtml(
+            layout.render(
+                PublicPageMeta(
+                    locale = loc,
+                    logicalPath = "/airports/${a.slug}",
+                    title = "${a.iata} Airport — Score & Approach Context | Tripventory",
+                    description = a.score?.rationaleEn?.take(150) ?: "Explore ${a.iata} on Tripventory's aviation atlas.",
+                    ogImagePath = "/public-assets/og/airport/${a.slug}.png",
+                    jsonLd = jsonLd,
+                ),
+                body,
+            )
+        )
+    }
+
+    @GetMapping("/airlines", produces = [MediaType.TEXT_HTML_VALUE])
+    fun airlinesEn(): ResponseEntity<String> = renderAirlines(PublicLocale.EN)
+
+    @GetMapping("/pl/airlines", produces = [MediaType.TEXT_HTML_VALUE])
+    fun airlinesPl(): ResponseEntity<String> = renderAirlines(PublicLocale.PL)
+
+    private fun renderAirlines(loc: PublicLocale): ResponseEntity<String> {
+        val pfx = loc.pathPrefix
+        val rows = catalogue.airlines.joinToString("") { a ->
+            """<a class="list-row" href="$pfx/airlines/${a.slug}"><span><strong>${layout.escapeHtml(a.name)}</strong> <span class="muted small tnum">${layout.escapeHtml(a.iata.ifBlank { a.icao })}</span></span><span class="small muted tnum">${layout.escapeHtml(a.countryCode)} · ${layout.escapeHtml(a.activeFrom)}–${layout.escapeHtml(a.activeTo.ifBlank { "present" })}</span></a>"""
+        }
+        val body = """
+        <section class="page-head">
+          ${layout.breadcrumbsHtml(loc, listOf("Tripventory" to (if (pfx.isEmpty()) "/" else "$pfx/"), i18n.get(loc, "nav.aviation") to "$pfx/airports", i18n.get(loc, "aviation.airlines.h1") to null))}
+          <h1>${layout.escapeHtml(i18n.get(loc, "aviation.airlines.h1"))}</h1>
+          <p class="muted tnum">${catalogue.airlines.size} commercial airlines from Tripventory's reference registry.</p>
+        </section>
+        <section class="story-section"><div class="list-rows">$rows</div></section>
+        """.trimIndent()
+        return okHtml(layout.render(PublicPageMeta(loc, "/airlines", i18n.get(loc, "aviation.airlines.title"), "Browse ${catalogue.airlines.size} airlines with IATA/ICAO codes and operational periods."), body))
+    }
+
+    @GetMapping("/airlines/{slug}", produces = [MediaType.TEXT_HTML_VALUE])
+    fun airlineEn(@PathVariable slug: String): ResponseEntity<String> = renderAirline(PublicLocale.EN, slug)
+
+    @GetMapping("/pl/airlines/{slug}", produces = [MediaType.TEXT_HTML_VALUE])
+    fun airlinePl(@PathVariable slug: String): ResponseEntity<String> = renderAirline(PublicLocale.PL, slug)
+
+    private fun renderAirline(loc: PublicLocale, slug: String): ResponseEntity<String> {
+        val a = catalogue.airlinesBySlug[slug] ?: return notFound(loc)
+        val pfx = loc.pathPrefix
+        val canonicalUrl = canonicalizer.canonicalUrl(canonicalizer.localizedPath(loc, "/airlines/${a.slug}"))
+        val jsonLd = JsonLdBuilder.graph(JsonLdBuilder.airline(canonicalUrl, a.name, a.iata, a.icao))
+        val body = """
+        <section class="page-head">
+          ${layout.breadcrumbsHtml(loc, listOf("Tripventory" to (if (pfx.isEmpty()) "/" else "$pfx/"), "Airlines" to "$pfx/airlines", a.name to null))}
+          <h1>${layout.escapeHtml(a.name)}</h1>
+          <div class="facts-grid">
+            <div class="fact-item"><span class="muted small">${i18n.get(loc, "aviation.iata")}</span><strong class="tnum">${layout.escapeHtml(a.iata.ifBlank { "—" })}</strong></div>
+            <div class="fact-item"><span class="muted small">${i18n.get(loc, "aviation.icao")}</span><strong class="tnum">${layout.escapeHtml(a.icao)}</strong></div>
+            <div class="fact-item"><span class="muted small">${i18n.get(loc, "aviation.country")}</span><strong>${layout.escapeHtml(a.countryCode)}</strong></div>
+            <div class="fact-item"><span class="muted small">${i18n.get(loc, "aviation.active_years")}</span><strong class="tnum">${layout.escapeHtml(a.activeFrom)}–${layout.escapeHtml(a.activeTo.ifBlank { "present" })}</strong></div>
+          </div>
+          <p class="micro muted">Operational dates are approximate calendar years (${layout.escapeHtml(a.source)}).</p>
+        </section>
+        """.trimIndent()
+        return okHtml(layout.render(PublicPageMeta(loc, "/airlines/${a.slug}", "${a.name} (${a.iata.ifBlank { a.icao }}) | Tripventory", "Airline reference for ${a.name}.", jsonLd = jsonLd), body))
+    }
+
+    @GetMapping("/aircraft", produces = [MediaType.TEXT_HTML_VALUE])
+    fun aircraftListEn(): ResponseEntity<String> = renderAircraftList(PublicLocale.EN)
+
+    @GetMapping("/pl/aircraft", produces = [MediaType.TEXT_HTML_VALUE])
+    fun aircraftListPl(): ResponseEntity<String> = renderAircraftList(PublicLocale.PL)
+
+    private fun renderAircraftList(loc: PublicLocale): ResponseEntity<String> {
+        val pfx = loc.pathPrefix
+        val rows = catalogue.aircraft.joinToString("") { a ->
+            """<a class="list-row" href="$pfx/aircraft/${a.slug}"><span><strong>${layout.escapeHtml(a.manufacturer)} ${layout.escapeHtml(a.model)}</strong> <span class="muted small tnum">${layout.escapeHtml(a.icao)}</span></span><span class="small muted tnum">${a.approxProduced?.let { "~%,d built".format(it) }.orEmpty()} · ${layout.escapeHtml(a.status.replace('_', ' '))}</span></a>"""
+        }
+        val body = """
+        <section class="page-head">
+          ${layout.breadcrumbsHtml(loc, listOf("Tripventory" to (if (pfx.isEmpty()) "/" else "$pfx/"), i18n.get(loc, "nav.aviation") to "$pfx/airports", i18n.get(loc, "aviation.aircraft.h1") to null))}
+          <h1>${layout.escapeHtml(i18n.get(loc, "aviation.aircraft.h1"))}</h1>
+          <p class="muted tnum">${catalogue.aircraft.size} commercial and notable passenger aircraft types.</p>
+        </section>
+        <section class="story-section"><div class="list-rows">$rows</div></section>
+        """.trimIndent()
+        return okHtml(layout.render(PublicPageMeta(loc, "/aircraft", i18n.get(loc, "aviation.aircraft.title"), "Browse ${catalogue.aircraft.size} passenger aircraft types and rarity references."), body))
+    }
+
+    @GetMapping("/aircraft/{slug}", produces = [MediaType.TEXT_HTML_VALUE])
+    fun aircraftEn(@PathVariable slug: String): ResponseEntity<String> = renderAircraft(PublicLocale.EN, slug)
+
+    @GetMapping("/pl/aircraft/{slug}", produces = [MediaType.TEXT_HTML_VALUE])
+    fun aircraftPl(@PathVariable slug: String): ResponseEntity<String> = renderAircraft(PublicLocale.PL, slug)
+
+    private fun renderAircraft(loc: PublicLocale, slug: String): ResponseEntity<String> {
+        val a = catalogue.aircraftBySlug[slug] ?: return notFound(loc)
+        val pfx = loc.pathPrefix
+        val body = """
+        <section class="page-head">
+          ${layout.breadcrumbsHtml(loc, listOf("Tripventory" to (if (pfx.isEmpty()) "/" else "$pfx/"), "Aircraft" to "$pfx/aircraft", "${a.manufacturer} ${a.model}" to null))}
+          <p class="kicker tnum">${layout.escapeHtml(a.icao)}</p>
+          <h1>${layout.escapeHtml(a.manufacturer)} ${layout.escapeHtml(a.model)}</h1>
+          <div class="facts-grid">
+            <div class="fact-item"><span class="muted small">${i18n.get(loc, "aviation.manufacturer")}</span><strong>${layout.escapeHtml(a.manufacturer)}</strong></div>
+            <div class="fact-item"><span class="muted small">${i18n.get(loc, "aviation.family")}</span><strong>${layout.escapeHtml(a.family)}</strong></div>
+            <div class="fact-item"><span class="muted small">${i18n.get(loc, "aviation.produced")}</span><strong class="tnum">${a.approxProduced?.let { "~%,d".format(it) } ?: "Unknown"}</strong></div>
+            <div class="fact-item"><span class="muted small">${i18n.get(loc, "aviation.status")}</span><strong>${layout.escapeHtml(a.status.replace('_', ' '))}</strong></div>
+          </div>
+          <p class="micro muted">Figures are rounded public production totals used for rarity tiers (${layout.escapeHtml(a.source)}).</p>
+        </section>
+        """.trimIndent()
+        return okHtml(layout.render(PublicPageMeta(loc, "/aircraft/${a.slug}", "${a.manufacturer} ${a.model} (${a.icao}) | Tripventory", "Reference specs for ${a.manufacturer} ${a.model}."), body))
+    }
+
+    private fun okHtml(html: String): ResponseEntity<String> =
+        ResponseEntity.ok().cacheControl(CacheControl.maxAge(5, TimeUnit.MINUTES).cachePublic()).body(html)
+
+    private fun notFound(loc: PublicLocale): ResponseEntity<String> =
+        ResponseEntity.status(HttpStatus.NOT_FOUND).body(
+            layout.render(
+                PublicPageMeta(loc, "/404", i18n.get(loc, "error.not_found.title"), i18n.get(loc, "error.not_found.body"), robots = "noindex, follow", hasAlternateLocale = false),
+                """<section class="page-head"><h1>${layout.escapeHtml(i18n.get(loc, "error.not_found.h1"))}</h1><p class="muted">${layout.escapeHtml(i18n.get(loc, "error.not_found.body"))}</p><a class="btn-primary" href="${loc.pathPrefix}/airports">${layout.escapeHtml(i18n.get(loc, "nav.aviation"))}</a></section>""",
+            )
+        )
+}
