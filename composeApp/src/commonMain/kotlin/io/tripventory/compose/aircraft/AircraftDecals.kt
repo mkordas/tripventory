@@ -30,7 +30,7 @@ internal class AircraftGlyphs(raw: String) {
         for (line in raw.lineSequence()) {
             if (line.isBlank() || line.startsWith("#")) continue
             val f = line.split('\t')
-            if (f[1].isEmpty()) fonts[f[0]] = Font(f[2].toInt()) else fonts.getValue(f[0]).glyphs[f[1][0]] = Glyph(f[2].toInt(), f[3])
+            if (f[1].isEmpty()) fonts[f[0]] = Font(f[2].toInt()) else fonts.getValue(f[0]).glyphs[f[1][0]] = Glyph(f[2].toInt(), f.getOrElse(3) { "" })
         }
     }
 

@@ -48,8 +48,8 @@ internal class AircraftTypeResolver(types: List<AircraftType>) {
 
         fun parse(raw: String): AircraftTypeResolver = AircraftTypeResolver(raw.lineSequence().filter { it.isNotBlank() && !it.startsWith("#") }.map { line ->
             val f = line.split('\t')
-            require(f.size == 5) { "Aircraft type row: $line" }
-            fun list(i: Int) = f[i].split(',').filter(String::isNotEmpty)
+            require(f.size in 2..5) { "Aircraft type row: $line" }
+            fun list(i: Int) = f.getOrElse(i) { "" }.split(',').filter(String::isNotEmpty)
             AircraftType(f[0], f[1], list(2), list(3), list(4))
         }.toList())
     }

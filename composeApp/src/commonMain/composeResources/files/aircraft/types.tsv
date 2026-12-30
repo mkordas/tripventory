@@ -29,8 +29,8 @@ AN12	an12	ANF	An-12	extra-afl
 AN24	an24	AN4	An-24	extra-afl,lot-polish-airlines
 AN26	an26	AN6	An-26	extra-afl
 AN28	an28	A28	An-28	extra-afl
-A140	a140	A40	An-140	
-AN32	an32	A32	An-32	
+A140	a140	A40	An-140
+AN32	an32	A32	An-32
 A148	a148	A81	An-148,An-158	cubana-de-aviacion
 B701	b701	701	707-100,707-120	pan-am,american-airlines
 B703	b707	703,707	707,707-300,707-320	pan-am,twa,lufthansa
@@ -74,7 +74,7 @@ B789	b789	789	787-9	lot-polish-airlines,all-nippon-airways,virgin-atlantic,qanta
 B78X	b78x	78X,781	787-10	singapore-airlines,united-airlines,klm,etihad-airways
 CONC	conc	SSC	Concorde	british-airways,air-france
 T144	t144		Tu-144	extra-afl
-B461	b461	141	BAe 146-100	
+B461	b461	141	BAe 146-100
 B462	b462	142,146	BAe 146-200,BAe 146,146	eurowings,brussels-airlines
 B463	b463	143	BAe 146-300	eurowings
 RJ1H	b463	AR1,ARJ	Avro RJ100,RJ100	swiss-international-air-lines,brussels-airlines
@@ -104,9 +104,9 @@ DC3	dc3	D3F,DC3	DC-3,C-47,Dakota	klm,pan-am,united-airlines
 DC6	dc6	D6F,DC6	DC-6	pan-am,klm,american-airlines
 DC7	dc7	D7F,DC7	DC-7	pan-am,klm,braniff
 CVLP	cvlp	CV4,CV2	Convair 240,Convair 340,Convair 440	swissair,lufthansa,scandinavian-airlines
-CVLT	cvlt	CV5	Convair 580	
+CVLT	cvlt	CV5	Convair 580
 L049	l049	L49	Constellation,Super Constellation,L-1049	twa,lufthansa,air-france,klm
-F28	f28	F21,F24	F28,Fellowship	
+F28	f28	F21,F24	F28,Fellowship
 F70	f70	F70	Fokker 70	klm,austrian-airlines
 F100	f100	100,F100	Fokker 100	klm,american-airlines,austrian-airlines
 F50	f50	F50	Fokker 50	klm,scandinavian-airlines,luxair,airbaltic
@@ -120,8 +120,8 @@ E290	e290	290	E190-E2	extra-wif,air-astana
 E295	e295	295	E195-E2	klm,azul-brazilian-airlines,extra-pbd
 E135	e135	ER3	ERJ-135,EMB-135	american-airlines
 E145	e145	ER4,ERJ	ERJ-145,EMB-145,ERJ-140	united-airlines,american-airlines,lot-polish-airlines
-E120	e120	EM2	EMB-120,Brasilia	
-E110	e110	EMB	EMB-110,Bandeirante	
+E120	e120	EM2	EMB-120,Brasilia
+E110	e110	EMB	EMB-110,Bandeirante
 CRJ1	cr2	CR1	CRJ100,CRJ-100	lufthansa,air-canada
 CRJ2	cr2	CR2,CRJ	CRJ200,CRJ-200,CRJ	united-airlines,delta-air-lines,air-canada
 CRJ7	cr7	CR7,CR5	CRJ700,CRJ-700,CRJ550,CRJ-550	united-airlines,american-airlines,lufthansa
@@ -132,37 +132,37 @@ DH8B	dh8a	DH2	Dash 8-200	qantas
 DH8C	dh8c	DH3	Dash 8-300	qantas,air-new-zealand,austrian-airlines
 DH8D	dh8d	DH4,DH8	Dash 8-400,Q400,Dash 8 Q400,Dash 8	austrian-airlines,qantas,westjet,airbaltic,lot-polish-airlines
 DHC6	dhc6	DHT	DHC-6,Twin Otter	winair,air-greenland
-DHC2	dhc2	DHP	DHC-2,Beaver	
-DHC3	dhc3	DHL	DHC-3,Otter	
+DHC2	dhc2	DHP	DHC-2,Beaver
+DHC3	dhc3	DHL	DHC-3,Otter
 DHC7	dhc7	DH7	DHC-7,Dash 7	air-greenland
-DHC5	dhc5		DHC-5,Buffalo	
+DHC5	dhc5		DHC-5,Buffalo
 AT43	at43	AT4,ATR	ATR 42-300,ATR 42-320,ATR 42	finnair,lot-polish-airlines
-AT44	at43		ATR 42-400	
+AT44	at43		ATR 42-400
 AT45	at42	AT5	ATR 42-500	air-new-zealand,air-france
 AT46	at42	ATR46,AT6	ATR 42-600	silver-airways,japan-airlines
 AT72	at70	AT7,AT5F	ATR 72-200,ATR 72-500,ATR 72	binter-canarias,finnair,azul-brazilian-airlines
-AT73	at70		ATR 72-210	
+AT73	at70		ATR 72-210
 AT75	at70	ATR75	ATR 72-500	binter-canarias,lot-polish-airlines
 AT76	at72	ATR76	ATR 72-600	aer-lingus,azul-brazilian-airlines,air-new-zealand,indigo,binter-canarias
 SF34	sf34	SF3,SFF	Saab 340,340B	silver-airways
-SB20	sb20	S20	Saab 2000	
-JS31	js31	J31	Jetstream 31	
-JS41	js41	J41	Jetstream 41	
-B190	b190	BEH,BE1	Beech 1900,1900D	
-SW4	sw4	SWM	Metroliner,Metro III	
-D328	d328	D38	Dornier 328	
-J328	j328	FRJ	328JET	
-DO28	do28		Do 28,Skyservant	
-SH36	sh36	SH6	Short 360,360	
-SH33	sh33	SH3	Short 330,330	
+SB20	sb20	S20	Saab 2000
+JS31	js31	J31	Jetstream 31
+JS41	js41	J41	Jetstream 41
+B190	b190	BEH,BE1	Beech 1900,1900D
+SW4	sw4	SWM	Metroliner,Metro III
+D328	d328	D38	Dornier 328
+J328	j328	FRJ	328JET
+DO28	do28		Do 28,Skyservant
+SH36	sh36	SH6	Short 360,360
+SH33	sh33	SH3	Short 330,330
 BN2P	bn2p	BNI	Islander,BN-2	aurigny-air-services
 TRIN	trin	BNT	Trislander	aurigny-air-services
-C208	c208	CNF,CNC	Cessna Caravan,Grand Caravan	
-C172	c172	CN1	Cessna 172,Skyhawk	
-C402	c402	CNT	Cessna 402	
-PC12	pc12	PL2	PC-12	
-PC6	pc6	PL6	PC-6,Turbo Porter	
-TBM9	tbm9		TBM 900,TBM	
+C208	c208	CNF,CNC	Cessna Caravan,Grand Caravan
+C172	c172	CN1	Cessna 172,Skyhawk
+C402	c402	CNT	Cessna 402
+PC12	pc12	PL2	PC-12
+PC6	pc6	PL6	PC-6,Turbo Porter
+TBM9	tbm9		TBM 900,TBM
 IL62	il62	IL6	Il-62	extra-afl,lot-polish-airlines,cubana-de-aviacion
 IL76	il76	IL7	Il-76	extra-afl
 IL86	il86	ILW	Il-86	extra-afl
@@ -177,71 +177,71 @@ SU95	su95	SU9	Superjet 100,SSJ100,SSJ-100,Superjet	extra-afl
 MC21	mc21	M21	MC-21,MC-21-300	extra-afl
 C919	c919	919	C919,COMAC C919	china-eastern-airlines,china-southern-airlines,air-china
 AR21	ar21	C27,909	ARJ21,C909,COMAC C909	china-southern-airlines,air-china
-MA60	ma60	MA6	MA60	
-HERN	hern	DHH	Heron	
+MA60	ma60	MA6	MA60
+HERN	hern	DHH	Heron
 A400	a400		A400M	airbus-house
 A3ST	a3st	ABB	Beluga,Beluga ST,A300-600ST	airbus-house
 A337	a337		Beluga XL,BelugaXL,A330-743L	airbus-house
-SF50	sf50		Vision Jet	
-GLF4	bizl		Gulfstream IV,G450	
-GLF5	bizl	GJ5	Gulfstream V,G550	
-GLF6	bizl		Gulfstream G650,G650	
-GLEX	bizl	CCX	Global Express,Global 6000	
-GL7T	bizl		Global 7500	
-FA7X	bizl	DF7	Falcon 7X	
-F2TH	bizm	DF2	Falcon 2000	
-CL60	bizm	CCJ	Challenger 600,Challenger 650	
-CL35	bizm		Challenger 350	
-C56X	bizs	CNJ	Citation Excel	
-C68A	bizs		Citation Latitude	
-C25A	bizs		CitationJet CJ2	
-E55P	bizs		Phenom 300	
-E50P	bizs		Phenom 100	
-LJ45	bizs	LRJ	Learjet 45	
-BE20	js31	BE2	King Air 200	
-A32*	a320			
-A31*	a319			
-A2*N	a321n			
-A33*	a330			
-A34*	a343			
-A35*	a359			
-A38*	a388			
-BCS*	a220			
-B70*	b707			
-B72*	b727			
-B73*	b738			
-B3?M	b38m			
-B74*	b744			
-B75*	b752			
-B76*	b763			
-B77*	b77w			
-B78*	b789			
-MD8*	md80			
-MD9*	md90			
-DC8*	dc85			
-DC9*	dc93			
-E17*	e175			
-E7*	e175			
-E19*	e190			
-E29*	e290			
-E13*	e135			
-E14*	e145			
-E45*	e145			
-CRJ*	cr9			
-DH8*	dh8d			
-AT4*	at42			
-AT7*	at72			
-RJ*	b462			
-B46*	b462			
-T15*	t154			
-T20*	t204			
-T21*	t204			
-YK4*	yk42			
-FA*	bizl			
-GLF*	bizl			
-CL3*	bizm			
-C5*	bizs			
-C25*	bizs			
-C68*	bizs			
-LJ*	bizs			
-BE*	js31			
+SF50	sf50		Vision Jet
+GLF4	bizl		Gulfstream IV,G450
+GLF5	bizl	GJ5	Gulfstream V,G550
+GLF6	bizl		Gulfstream G650,G650
+GLEX	bizl	CCX	Global Express,Global 6000
+GL7T	bizl		Global 7500
+FA7X	bizl	DF7	Falcon 7X
+F2TH	bizm	DF2	Falcon 2000
+CL60	bizm	CCJ	Challenger 600,Challenger 650
+CL35	bizm		Challenger 350
+C56X	bizs	CNJ	Citation Excel
+C68A	bizs		Citation Latitude
+C25A	bizs		CitationJet CJ2
+E55P	bizs		Phenom 300
+E50P	bizs		Phenom 100
+LJ45	bizs	LRJ	Learjet 45
+BE20	js31	BE2	King Air 200
+A32*	a320
+A31*	a319
+A2*N	a321n
+A33*	a330
+A34*	a343
+A35*	a359
+A38*	a388
+BCS*	a220
+B70*	b707
+B72*	b727
+B73*	b738
+B3?M	b38m
+B74*	b744
+B75*	b752
+B76*	b763
+B77*	b77w
+B78*	b789
+MD8*	md80
+MD9*	md90
+DC8*	dc85
+DC9*	dc93
+E17*	e175
+E7*	e175
+E19*	e190
+E29*	e290
+E13*	e135
+E14*	e145
+E45*	e145
+CRJ*	cr9
+DH8*	dh8d
+AT4*	at42
+AT7*	at72
+RJ*	b462
+B46*	b462
+T15*	t154
+T20*	t204
+T21*	t204
+YK4*	yk42
+FA*	bizl
+GLF*	bizl
+CL3*	bizm
+C5*	bizs
+C25*	bizs
+C68*	bizs
+LJ*	bizs
+BE*	js31

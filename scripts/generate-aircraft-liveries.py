@@ -61,7 +61,7 @@ def glyphs(serif):
         shapes, cmap = font.getGlyphSet(), font.getBestCmap()
         box = BoundsPen(shapes)
         shapes[cmap[ord("H")]].draw(box)
-        out.append(f"{name}\t\t{round(box.bounds[3] * scale)}\t")
+        out.append(f"{name}\t\t{round(box.bounds[3] * scale)}")
         for letter in sorted(wanted[name] - {" "}):
             if ord(letter) not in cmap:
                 raise SystemExit(f"{name} has no {letter!r}")
@@ -69,7 +69,7 @@ def glyphs(serif):
             pen = SVGPathPen(shapes, ntos=lambda v: str(round(v)))
             glyph.draw(TransformPen(pen, (scale, 0, 0, -scale, 0, 0)))
             out.append(f"{name}\t{letter}\t{round(glyph.width * scale)}\t{pen.getCommands()}")
-        out.append(f"{name}\t \t{round(shapes[cmap[32]].width * scale)}\t")
+        out.append(f"{name}\t \t{round(shapes[cmap[32]].width * scale)}")
     return out
 
 
