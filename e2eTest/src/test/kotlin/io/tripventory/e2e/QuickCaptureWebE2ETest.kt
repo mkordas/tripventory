@@ -295,7 +295,26 @@ class QuickCaptureWebE2ETest : WebE2ESupport() {
             kotlin.math.abs(list.y + list.height - nav.y) <= 2.0
         }
         captureEvidence("trips-compact-capture-phone", stable = true)
-        capture.clickPaintedControl("global-header")
+        // The small un-antialiased plus is genuinely a two-colour glyph. The
+        // generic rich-card paint check (eight colours) can never admit it.
+        // Observe the actual centered cross and its surrounding background,
+        // not merely a semantic rectangle, before delivering one physical click.
+        val captureBox = capture.requireStablePaintedBounds(
+            verticalInset = 0.0, minimumTargetHeight = 44.0, minimumColors = 2,
+            containerId = "global-header",
+        ) { image ->
+            val cx = image.width / 2
+            val cy = image.height / 2
+            val dx = (image.width / 10).coerceAtLeast(1)
+            val dy = (image.height / 10).coerceAtLeast(1)
+            val background = image.getRGB(0, 0)
+            val ink = image.getRGB(cx, cy)
+            ink != background &&
+                image.getRGB(cx - dx, cy) == ink && image.getRGB(cx + dx, cy) == ink &&
+                image.getRGB(cx, cy - dy) == ink && image.getRGB(cx, cy + dy) == ink &&
+                image.getRGB(cx - dx, cy - dy) == background && image.getRGB(cx + dx, cy + dy) == background
+        }
+        page.mouse().click(captureBox.x + captureBox.width / 2.0, captureBox.y + captureBox.height / 2.0)
         val sheet = page.locator("#quick-capture-sheet")
         assertThat(sheet).isVisible()
         assertThat(page.locator("#quick-capture-add-trip")).isVisible()
