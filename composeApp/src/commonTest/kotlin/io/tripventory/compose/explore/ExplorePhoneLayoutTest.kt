@@ -5,22 +5,41 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.explore.map.atlasPaletteFor
 import io.tripventory.compose.explore.map.localGridStep
-import io.tripventory.compose.explore.map.visitedLandAt
 import kotlinx.datetime.TimeZone
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertNotEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class ExplorePhoneLayoutTest {
     private val viewport = IntSize(366, 504)
 
+    private fun height(window: Float, list: Boolean = true, dense: Boolean = true, tools: Boolean = false, solar: Boolean = false) =
+        phoneMapHeight(window, listOpen = list, denseRows = dense, largeText = false, toolsOpen = tools, solarCard = solar)
+
+    @Test
+    fun `phone map leaves room for ten rows and takes the screen while the list peeks`() {
+        assertEquals(204.dp, height(844f))
+        assertEquals(150.dp, height(640f), "A small phone keeps a usable map")
+        assertEquals(340.dp, height(1200f))
+        assertEquals(608.dp, height(844f, list = false))
+        assertEquals(404.dp, height(640f, list = false))
+        assertEquals(152.dp, height(844f, tools = true))
+    }
+
     @Test
     fun `sunrise card takes its height from the map and leaves the sheet in place`() {
-        val plain = phoneMapHeight(filtersOpen = false, unescoBar = false, solarCard = false)
-        val solar = phoneMapHeight(filtersOpen = false, unescoBar = false, solarCard = true)
-        assertEquals(plain, solar + SOLAR_CARD_HEIGHT + 8.dp)
+        val plain = height(844f, list = false)
+        assertEquals(plain, height(844f, list = false, solar = true) + SOLAR_CARD_HEIGHT + 2.dp)
+        assertEquals(150.dp, height(640f, solar = true))
+    }
+
+    @Test
+    fun `wide panel turns extra width into more list columns and a larger map`() {
+        assertEquals(listOf(1, 2, 2, 3, 4), listOf(840, 1040, 1340, 1820, 2460).map { exploreListColumns(it.dp) })
+        assertEquals(520.dp, exploreListWidth(1040.dp, 2))
+        assertEquals(1240.dp, exploreListWidth(2560.dp, 4))
+        assertEquals(320.dp, exploreListWidth(840.dp, 1))
     }
 
     @Test
@@ -41,13 +60,9 @@ class ExplorePhoneLayoutTest {
     }
 
     @Test
-    fun `visited land is not green and settles down close up`() {
+    fun `land stays neutral and the close up grid keeps its distance`() {
         val palette = atlasPaletteFor(darkTheme = true)
-        assertTrue(palette.visitedLand.blue > palette.visitedLand.green)
-        assertEquals(palette.visitedLand, visitedLandAt(palette, 3.0))
-        val near = visitedLandAt(palette, 11.0)
-        assertNotEquals(palette.visitedLand, near)
-        assertNotEquals(palette.unvisitedLand, near)
+        assertTrue(palette.land.blue > palette.land.green, "Land must not turn green")
         assertTrue(localGridStep(262_144.0, 72.0)!! / 360.0 * 262_144.0 >= 72.0)
         assertNull(localGridStep(256.0, 72.0))
     }

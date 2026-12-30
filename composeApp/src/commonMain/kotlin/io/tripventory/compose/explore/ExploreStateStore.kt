@@ -1,6 +1,15 @@
 package io.tripventory.compose.explore
 
 import io.tripventory.compose.TravelDataApi
+import io.tripventory.compose.OfflineMode
+import io.tripventory.compose.isAuthoritativeDenial
+import io.tripventory.shared.offline.PrivateReadRevocations
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.flow.FlowCollector
+import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import io.tripventory.shared.api.ExploreHistoryDto
 import io.tripventory.shared.api.ExploreHistoryEntryDto
 import io.tripventory.shared.api.ExploreStateDto
@@ -57,6 +66,7 @@ private inline fun <T> readExploreTransport(block: () -> T): T =
 enum class ExploreFreshness {
     FRESH,
     STALE_OFFLINE,
+    AUTHORIZATION_DENIED,
     STALE_EDITION_MISMATCH,
     STALE_QUOTA_EXCEEDED,
     PARTIAL_UNCERTAIN,
@@ -84,6 +94,7 @@ data class ExploreStoreSnapshot(
     val historyLoaded: Boolean = false,
     val historyLoading: Boolean = false,
     val historyError: String? = null,
+    val privateReadStamp: PrivateReadRevocations? = null,
 ) {
     val isStale: Boolean get() = freshness != ExploreFreshness.FRESH
 }
@@ -130,6 +141,9 @@ class ExploreStateStore(
     private val mutex = Mutex()
     private val json = Json { ignoreUnknownKeys = true; explicitNulls = false }
     private var cachedServerState: ExploreStateDto? = null
+    private var cachedAccessStamp: PrivateReadRevocations? = null
+    private var projectionUnavailable = false
+    private var stateReadAttempt: Long? = null
     private var cachedFullHistory: ExploreHistoryDto? = null
     private var activeHistoryRevision: String? = null
     private var historyLoading: Boolean = false
@@ -142,12 +156,75 @@ class ExploreStateStore(
     private var lastError: String? = null
 
     private val _snapshot = MutableStateFlow(ExploreStoreSnapshot(accountNamespace = accountNamespace))
-    val snapshot: StateFlow<ExploreStoreSnapshot> = _snapshot.asStateFlow()
+    private val privateKey = OfflineReadCache.KEY_EXPLORE_STATE
+
+    private fun deniedSnapshot() = ExploreStoreSnapshot(accountNamespace = accountNamespace,
+        freshness = ExploreFreshness.AUTHORIZATION_DENIED, lastError = "Explore access unavailable")
+
+    private fun stampCurrent(stamp: PrivateReadRevocations): Boolean =
+        stamp.currentFor(readCache.privateReadRevocations.value, privateKey)
+
+    private fun visibleSnapshot(): ExploreStoreSnapshot {
+        val value = _snapshot.value
+        return if (readCache.privateReadDenied(privateKey) || value.privateReadStamp?.let { !stampCurrent(it) } == true)
+            deniedSnapshot() else value
+    }
+
+    // No new long-lived coroutine or retained Compose scene: each collector tracks the cache's
+    // authoritative marker/epoch, including a deny+grant coalesced while this store was offscreen.
+    @OptIn(kotlinx.coroutines.InternalCoroutinesApi::class)
+    val snapshot: StateFlow<ExploreStoreSnapshot> = object : StateFlow<ExploreStoreSnapshot> {
+        override val value: ExploreStoreSnapshot get() = visibleSnapshot()
+        override val replayCache: List<ExploreStoreSnapshot> get() = listOf(value)
+        override suspend fun collect(collector: FlowCollector<ExploreStoreSnapshot>): Nothing {
+            combine(_snapshot, readCache.privateReadRevocations, readCache.privateReadDenials) { _, _, _ -> value }
+                .distinctUntilChanged().collect { collector.emit(it) }
+            awaitCancellation()
+        }
+    }
+
+    private fun clearServerProjection() {
+        cachedServerState = null
+        cachedAccessStamp = null
+        projectionUnavailable = true
+        cachedFullHistory = null
+        activeHistoryRevision = null
+        historyLoading = false
+        historyError = null
+        revalidatedRevision = null
+        offlineStale = true
+        quotaExceeded = false
+        lastError = null
+        _snapshot.value = deniedSnapshot()
+    }
+
+    private fun invalidateCachedAccess(): Boolean {
+        if (readCache.privateReadDenied(privateKey) || cachedAccessStamp?.let { !stampCurrent(it) } == true) {
+            clearServerProjection()
+            return true
+        }
+        return false
+    }
+
+    private fun bindHistoryRead(): TravelDataApi? {
+        val stamp = readCache.privateReadRevocations.value
+        return api.forExploreStateRead(accountNamespace) { stampCurrent(stamp) && !readCache.privateReadDenied(privateKey) }
+    }
+
+    private suspend fun denyCurrentRead(attempt: Long) {
+        // Hide immediately, before posting the durable marker. The pending outbox and its receipts remain intact.
+        clearServerProjection()
+        readCache.resolvePrivateRead(privateKey, attempt, false, listOf(privateKey))
+    }
 
     /** Loads the account's cached Explore state and projects any pending outbox mutations. */
     suspend fun loadCached(expectedCatalogueEdition: String? = expectedEdition): ExploreStoreSnapshot = mutex.withLock {
         if (expectedCatalogueEdition != null) expectedEdition = expectedCatalogueEdition
-        cachedServerState = readCache.load(OfflineReadCache.KEY_EXPLORE_STATE, ExploreStateDto.serializer())
+        invalidateCachedAccess()
+        if (readCache.privateReadDenied(privateKey)) return@withLock deniedSnapshot()
+        cachedAccessStamp = readCache.privateReadRevocations.value
+        projectionUnavailable = false
+        cachedServerState = readCache.load(privateKey, ExploreStateDto.serializer())
         emitProjectedLocked()
     }
 
@@ -162,15 +239,55 @@ class ExploreStateStore(
         refreshLocked(expectedCatalogueEdition)
     }
 
-    private suspend fun refreshLocked(expectedCatalogueEdition: String?): ExploreStoreSnapshot {
+    /** Reconcile an acknowledged first visit without sending unrelated pending outbox work. */
+    internal suspend fun refreshAfterQuickVisit(scopedApi: TravelDataApi): ExploreStoreSnapshot = mutex.withLock {
+        refreshLocked(expectedEdition, scopedApi)
+    }
+
+    private suspend fun refreshLocked(
+        expectedCatalogueEdition: String?,
+        quickVisitApi: TravelDataApi? = null,
+    ): ExploreStoreSnapshot {
+        invalidateCachedAccess()
         if (expectedCatalogueEdition != null) expectedEdition = expectedCatalogueEdition
-        if (cachedServerState == null) {
-            cachedServerState = readCache.load(OfflineReadCache.KEY_EXPLORE_STATE, ExploreStateDto.serializer())
+        val recovering = readCache.privateReadDenied(privateKey)
+        if (!recovering && cachedServerState == null) {
+            cachedAccessStamp = readCache.privateReadRevocations.value
+            cachedServerState = readCache.load(privateKey, ExploreStateDto.serializer())
         }
+        if (OfflineMode.disconnected.value) {
+            if (quickVisitApi != null) throw CancellationException("Explore disconnected")
+            offlineStale = true
+            return emitProjectedLocked()
+        }
+        val stamp = readCache.privateReadRevocations.value
+        val attempt = readCache.beginPrivateRead(privateKey)
+        stateReadAttempt = attempt
+        val scopedApi = quickVisitApi ?: api.forExploreStateRead(accountNamespace) {
+            stampCurrent(stamp) && readCache.currentPrivateRead(privateKey, attempt)
+        }
+        if (scopedApi == null) {
+            clearServerProjection()
+            return deniedSnapshot()
+        }
+        fun checkCurrent() {
+            if (!stampCurrent(stamp) || !readCache.currentPrivateRead(privateKey, attempt) ||
+                !scopedApi.isExploreStateReadCurrent()) {
+                throw CancellationException("Explore owner or read authorization changed")
+            }
+        }
+        checkCurrent()
         return try {
             val observedAcks = outbox.acknowledgedWantChanges().mapTo(hashSetOf()) { it.operationId }
-            when (val fetch = readExploreTransport { api.exploreState(knownRevision = cachedServerState?.revision) }) {
+            checkCurrent()
+            // Never send an old ETag when recovering; only an actual matching full 200 may grant.
+            val knownRevision = cachedServerState?.revision.takeUnless { recovering }
+            val fetch = readExploreTransport { scopedApi.exploreState(knownRevision = knownRevision) }
+            checkCurrent()
+            when (fetch) {
                 ExploreStateFetch.NotModified -> {
+                    check(!recovering && knownRevision != null) { "Explore recovery requires a fresh state" }
+                    projectionUnavailable = false
                     offlineStale = false
                     lastError = null
                 }
@@ -179,8 +296,23 @@ class ExploreStateStore(
                     val refreshCatalogue = onCatalogueRefreshRequired
                     if (expectedEdition != null && updated.catalogueEdition != expectedEdition && refreshCatalogue != null) {
                         val refreshedEdition = runCatching { refreshCatalogue() }.getOrNull()
+                        checkCurrent()
                         if (refreshedEdition != null) expectedEdition = refreshedEdition
                     }
+                    if (recovering) {
+                        // This typed grant verifies the exact current payload before retiring its durable refusal.
+                        if (!readCache.grantExploreState(attempt, updated) { stampCurrent(stamp) &&
+                            readCache.currentPrivateRead(privateKey, attempt) && scopedApi.isExploreStateReadCurrent() }) return deniedSnapshot()
+                        checkCurrent()
+                        if (readCache.privateReadDenied(privateKey)) return deniedSnapshot()
+                        quotaExceeded = false
+                    } else {
+                        checkCurrent()
+                        val saved = readCache.save(privateKey, ExploreStateDto.serializer(), updated)
+                        quotaExceeded = saved is LocalWriteResult.QuotaExceeded || saved is LocalWriteResult.Failed
+                    }
+                    cachedAccessStamp = readCache.privateReadRevocations.value
+                    projectionUnavailable = false
                     cachedServerState = updated
                     if (cachedFullHistory?.revision != updated.revision) {
                         cachedFullHistory = null
@@ -188,35 +320,38 @@ class ExploreStateStore(
                     }
                     offlineStale = false
                     lastError = null
-                    val saveResult = readCache.save(OfflineReadCache.KEY_EXPLORE_STATE, ExploreStateDto.serializer(), updated)
-                    quotaExceeded = saveResult is LocalWriteResult.QuotaExceeded || saveResult is LocalWriteResult.Failed
                 }
             }
             revalidatedRevision = cachedServerState?.revision
             if (observedAcks.isNotEmpty()) {
                 val current = cachedServerState
                 if (current != null) {
-                    var persisted = !quotaExceeded && readCache.confirmsPersisted(
-                        OfflineReadCache.KEY_EXPLORE_STATE, ExploreStateDto.serializer(), current,
-                    )
-                    // A previous cache write may have failed even if this GET was NotModified.
+                    var persisted = !quotaExceeded && readCache.confirmsPersisted(privateKey, ExploreStateDto.serializer(), current)
+                    checkCurrent()
                     if (!persisted) {
-                        val saved = readCache.save(OfflineReadCache.KEY_EXPLORE_STATE, ExploreStateDto.serializer(), current)
-                        persisted = saved == LocalWriteResult.Stored && readCache.confirmsPersisted(
-                            OfflineReadCache.KEY_EXPLORE_STATE, ExploreStateDto.serializer(), current,
-                        )
+                        val saved = readCache.save(privateKey, ExploreStateDto.serializer(), current)
+                        persisted = saved == LocalWriteResult.Stored && readCache.confirmsPersisted(privateKey, ExploreStateDto.serializer(), current)
                     }
+                    checkCurrent()
                     quotaExceeded = !persisted
                     if (persisted) outbox.confirmWantRefresh(observedAcks)
                 }
             }
-            emitProjectedLocked()
-        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            checkCurrent()
+            emitProjectedLocked(::checkCurrent)
+        } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (error: Exception) {
+            checkCurrent() // An old/wrong-login 401/403 is never authority for this account.
+            if (isAuthoritativeDenial(error)) {
+                denyCurrentRead(attempt)
+                if (quickVisitApi != null) throw error
+                return deniedSnapshot()
+            }
+            if (recovering || readCache.privateReadDenied(privateKey)) return deniedSnapshot()
             offlineStale = true
             lastError = error.message ?: "Explore state could not be refreshed"
-            emitProjectedLocked()
+            emitProjectedLocked(::checkCurrent)
         }
     }
 
@@ -240,6 +375,8 @@ class ExploreStateStore(
 
     private suspend fun enqueueEdits(edits: List<WantEdit>, ids: List<String>): List<PendingMutation> = mutex.withLock {
         if (edits.isEmpty()) return@withLock emptyList()
+        check(!projectionUnavailable && !invalidateCachedAccess() && !readCache.privateReadDenied(privateKey)) { "Explore access unavailable" }
+        val writeStamp = readCache.privateReadRevocations.value
         require(edits.map { it.placeId }.toSet().size == edits.size)
         if (cachedServerState == null) {
             cachedServerState = readCache.load(OfflineReadCache.KEY_EXPLORE_STATE, ExploreStateDto.serializer())
@@ -282,6 +419,7 @@ class ExploreStateStore(
             PendingMutation(operationId, "WANT_MUTATE", json.encodeToString(WantMutationEnvelope.serializer(), envelope),
                 createdAtEpochMillis = nowMs)
         }
+        check(stampCurrent(writeStamp) && !readCache.privateReadDenied(privateKey)) { "Explore access unavailable" }
         val queued = outbox.enqueueBatch(commands)
         emitProjectedLocked()
         queued
@@ -289,6 +427,7 @@ class ExploreStateStore(
 
     /** Only the latest pending or acknowledged original operation can be reversed. */
     internal suspend fun eligibleUndoOperations(operations: Map<String, String>): Set<String> = mutex.withLock {
+        if (invalidateCachedAccess() || projectionUnavailable) return@withLock emptySet()
         val pending = outbox.pending().filter { it.mutationType == "WANT_MUTATE" }
         val latestByPlace = pending.mapNotNull { item ->
             runCatching { json.decodeFromString(WantMutationEnvelope.serializer(), item.payloadJson).wantMutation.geoEntityId }
@@ -306,16 +445,34 @@ class ExploreStateStore(
 
     /** Read one place's revision-bound private history, not the global history feed. */
     suspend fun closedHistory(placeId: String, revision: String): List<WantEpisodeDto> {
+        val selected = mutex.withLock {
+            if (invalidateCachedAccess() || snapshot.value.historyRevision != revision) return emptyList()
+            Triple(requireNotNull(bindHistoryRead()), stateReadAttempt, readCache.privateReadRevocations.value)
+        }
+        val (scoped, requestAttempt, stamp) = selected
+        fun checkCurrent() {
+            if (!scoped.isExploreStateReadCurrent() || !stampCurrent(stamp) || snapshot.value.historyRevision != revision)
+                throw CancellationException("Explore history access changed")
+        }
         val result = mutableListOf<WantEpisodeDto>()
         var offset = 0
         do {
-            val page = api.explorePlaceHistory(placeId, revision, offset, 100)
+            val page = try { scoped.explorePlaceHistory(placeId, revision, offset, 100) }
+            catch (error: Exception) {
+                if (isAuthoritativeDenial(error)) mutex.withLock {
+                    if (scoped.isExploreStateReadCurrent() && stampCurrent(stamp) && stateReadAttempt == requestAttempt)
+                        denyCurrentRead(readCache.beginPrivateRead(privateKey))
+                }
+                throw error
+            }
+            checkCurrent()
             check(page.revision == revision)
             result += page.entries.mapNotNull { it.intent }.filter { it.geoEntityId == placeId && it.closedAt != null }
             val next = page.nextOffset ?: break
             check(next > offset)
             offset = next
         } while (true)
+        checkCurrent()
         return result.sortedByDescending { it.wantedAt }
     }
 
@@ -328,12 +485,19 @@ class ExploreStateStore(
     suspend fun ensureFullHistory(forceRetry: Boolean = false): ExploreStoreSnapshot {
         val targetRevision: String
         val edition: String
+        val scoped: TravelDataApi
+        val requestAttempt: Long?
+        val stamp: PrivateReadRevocations
         mutex.withLock {
-            val liveRevision = _snapshot.value.historyRevision ?: return _snapshot.value
-            if (!forceRetry && cachedFullHistory?.revision == liveRevision) return _snapshot.value
-            if (historyLoading && activeHistoryRevision == liveRevision) return _snapshot.value
+            if (invalidateCachedAccess()) return snapshot.value
+            val liveRevision = snapshot.value.historyRevision ?: return snapshot.value
+            scoped = bindHistoryRead() ?: return snapshot.value
+            requestAttempt = stateReadAttempt
+            stamp = readCache.privateReadRevocations.value
+            if (!forceRetry && cachedFullHistory?.revision == liveRevision) return snapshot.value
+            if (historyLoading && activeHistoryRevision == liveRevision) return snapshot.value
             targetRevision = liveRevision
-            edition = cachedServerState?.catalogueEdition ?: return _snapshot.value
+            edition = cachedServerState?.catalogueEdition ?: return snapshot.value
             activeHistoryRevision = targetRevision
             historyLoading = true
             historyError = null
@@ -344,7 +508,9 @@ class ExploreStateStore(
             var offset = 0
             var pages = 0
             while (pages < MAX_HISTORY_PAGES) {
-                val page = readExploreTransport { api.exploreHistory(targetRevision, offset, HISTORY_PAGE_SIZE) }
+                val page = readExploreTransport { scoped.exploreHistory(targetRevision, offset, HISTORY_PAGE_SIZE) }
+                if (!scoped.isExploreStateReadCurrent() || !stampCurrent(stamp))
+                    throw CancellationException("Explore history access changed")
                 check(page.revision == targetRevision) { "Explore history revision mismatch" }
                 allEntries += page.entries
                 val next = page.nextOffset ?: break
@@ -354,20 +520,20 @@ class ExploreStateStore(
             }
             check(pages < MAX_HISTORY_PAGES) { "Explore history exceeded page limit" }
             mutex.withLock {
-                if (activeHistoryRevision == targetRevision && _snapshot.value.historyRevision == targetRevision) {
+                if (scoped.isExploreStateReadCurrent() && stampCurrent(stamp) && activeHistoryRevision == targetRevision && snapshot.value.historyRevision == targetRevision) {
                     cachedFullHistory = ExploreHistoryDto(edition, targetRevision, allEntries, null)
                     historyLoading = false
                     historyError = null
                     emitProjectedLocked()
                 } else {
-                    if (activeHistoryRevision == targetRevision) historyLoading = false
-                    _snapshot.value
+                    if (stampCurrent(stamp) && activeHistoryRevision == targetRevision) historyLoading = false
+                    snapshot.value
                 }
             }
         } catch (cancelled: kotlinx.coroutines.CancellationException) {
             withContext(NonCancellable) {
                 mutex.withLock {
-                    if (activeHistoryRevision == targetRevision) {
+                    if (stampCurrent(stamp) && activeHistoryRevision == targetRevision) {
                         historyLoading = false
                         emitProjectedLocked()
                     }
@@ -376,12 +542,17 @@ class ExploreStateStore(
             throw cancelled
         } catch (error: Exception) {
             mutex.withLock {
-                if (activeHistoryRevision == targetRevision) {
+                if (isAuthoritativeDenial(error) && scoped.isExploreStateReadCurrent() && stampCurrent(stamp) &&
+                    stateReadAttempt == requestAttempt) {
+                    denyCurrentRead(readCache.beginPrivateRead(privateKey))
+                    return@withLock deniedSnapshot()
+                }
+                if (stampCurrent(stamp) && activeHistoryRevision == targetRevision) {
                     historyLoading = false
                     historyError = error.message ?: "Explore history could not be loaded"
                     emitProjectedLocked()
                 } else {
-                    _snapshot.value
+                    snapshot.value
                 }
             }
         }
@@ -397,20 +568,23 @@ class ExploreStateStore(
     suspend fun syncAndRefresh(
         expectedCatalogueEdition: String? = expectedEdition,
         refreshUnloaded: Boolean = true,
+        stillAllowed: () -> Boolean = { true },
     ): SyncSummary {
         mutex.withLock {
+            check(stillAllowed()) { "Explore action access changed" }
             syncingHistoryCount++
             invalidateHistoryLocked()
         }
         var invalidationHeld = true
         try {
-            val summary = syncEngine?.syncOnce() ?: SyncSummary(0, 0, outbox.pending().size)
+            check(stillAllowed()) { "Explore action access changed" }
+            val summary = syncEngine?.syncOnce(stillAllowed = stillAllowed) ?: SyncSummary(0, 0, outbox.pending().size)
             mutex.withLock {
                 // Any independent refresh during sync may have validated the pre-mutation revision.
                 invalidateHistoryLocked()
                 syncingHistoryCount--
                 invalidationHeld = false
-                if (refreshUnloaded || _snapshot.value.serverRevision != null) {
+                if (stillAllowed() && (refreshUnloaded || _snapshot.value.serverRevision != null)) {
                     refreshLocked(expectedCatalogueEdition)
                 }
             }
@@ -447,11 +621,22 @@ class ExploreStateStore(
         clientMutationId: String,
         expectedCatalogueEdition: String? = expectedEdition,
     ): ExploreStoreSnapshot {
-        refresh(expectedCatalogueEdition)
+        val originalEpoch = snapshot.value.accessEpoch()
+        check(originalEpoch != null) { "Explore conflict access unavailable" }
+        val refreshed = refresh(expectedCatalogueEdition)
+        val access = refreshed.closedHistoryAccess()?.takeIf { it.epoch == originalEpoch }
+        fun current(): Boolean {
+            val live = snapshot.value
+            return access != null && live.closedHistoryAccess() == access &&
+                live.historyRevision == access.revision && live.lastError == null
+        }
+        check(current()) { "Explore conflict refresh unavailable" }
         return mutex.withLock {
+            check(current()) { "Explore conflict refresh unavailable" }
             val target = outbox.pending().firstOrNull {
                 it.clientMutationId == clientMutationId && it.state == MutationState.CONFLICT && it.mutationType == "WANT_MUTATE"
             } ?: throw IllegalArgumentException("Conflicted Want mutation was not found")
+            check(current()) { "Explore conflict access changed" }
             val env = json.decodeFromString(WantMutationEnvelope.serializer(), target.payloadJson)
             require(env.wantMutation.action != WantAction.UNDO) { "Undo cannot be rebased over a newer change." }
             val latestRev = cachedServerState?.places
@@ -467,7 +652,7 @@ class ExploreStateStore(
                     )
                 )
             )
-            outbox.resolveConflict(clientMutationId, refreshedPayload, newBaseVersion = null)
+            outbox.resolveConflict(clientMutationId, refreshedPayload, newBaseVersion = null, stillAllowed = ::current)
             emitProjectedLocked()
         }
     }
@@ -513,6 +698,9 @@ class ExploreStateStore(
         readCache.remove(OfflineReadCache.KEY_EXPERIENCE_FIT_CONSTRAINTS)
         _personalInterests.value = emptySet()
         _personalConstraints.value = ExperienceFitConstraints()
+        cachedAccessStamp = null
+        projectionUnavailable = true
+        stateReadAttempt = null
         cachedServerState = null
         cachedFullHistory = null
         activeHistoryRevision = null
@@ -521,7 +709,7 @@ class ExploreStateStore(
         offlineStale = true
         quotaExceeded = false
         lastError = null
-        _snapshot.value = ExploreStoreSnapshot(accountNamespace = accountNamespace)
+        _snapshot.value = deniedSnapshot()
     }
 
     // Do not advance the global ETag: acknowledgements only replace the known per-place intent.
@@ -554,7 +742,9 @@ class ExploreStateStore(
         return base.copy(places = places.values.toList()) to applicable
     }
 
-    private suspend fun emitProjectedLocked(): ExploreStoreSnapshot {
+    private suspend fun emitProjectedLocked(checkCurrent: () -> Unit = {}): ExploreStoreSnapshot {
+        if (invalidateCachedAccess() || projectionUnavailable) return deniedSnapshot()
+        val stamp = cachedAccessStamp ?: readCache.privateReadRevocations.value.also { cachedAccessStamp = it }
         val pending = outbox.pending()
         val activityIndex = buildActivityEvidenceIndex()
         val (base, acknowledgements) = reconcileAcknowledgements(outbox.acknowledgedWantChanges())
@@ -615,7 +805,10 @@ class ExploreStateStore(
             historyLoaded = matchingHistory != null,
             historyLoading = historyLoading && activeHistoryRevision == liveHistoryRevision,
             historyError = historyError?.takeIf { activeHistoryRevision == liveHistoryRevision },
+            privateReadStamp = stamp,
         )
+        checkCurrent()
+        if (invalidateCachedAccess() || !stampCurrent(stamp)) return deniedSnapshot()
         _snapshot.value = next
         return next
     }

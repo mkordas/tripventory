@@ -11,6 +11,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.UriHandler
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.explore.EvidenceReturnContext
 import io.tripventory.compose.explore.EvidenceReturnMemory
@@ -54,13 +55,16 @@ internal fun rememberPlaceContentRenderer(
     onQuickCaptureHandled: () -> Unit,
     onCheckInEntity: (String) -> Unit,
     searchEditorObscured: Boolean,
-    isExploreMapPhone: Boolean,
+    isExploreMap: Boolean,
+    expandedLayout: Boolean,
     onQuickCapture: () -> Unit,
     navigate: (AppRoute) -> Unit,
     navigateTo: (AppDestination) -> Unit,
     navigateFeature: (AppRoute) -> Unit,
     evidenceReturnMemory: EvidenceReturnMemory,
     onOpenEvidenceTarget: (EvidenceTargetDto, EvidenceReturnContext) -> Unit,
+    onVisitsChanged: () -> Unit,
+    wideRouteContentHeight: Dp?,
     refreshOfflineQueue: suspend () -> Unit,
 ): @Composable (ExploreSection) -> Unit {
     val albumRoute = route as? AppRoute.StampAlbum
@@ -106,14 +110,16 @@ internal fun rememberPlaceContentRenderer(
                 onQuickCaptureHandled = onQuickCaptureHandled,
                 searchEditorObscured = searchEditorObscured,
                 placeCatalogue = placeCatalogue,
-                onQuickCapture = if (isExploreMapPhone) onQuickCapture else null,
-                onOpenSettings = if (isExploreMapPhone) ({ navigate(AppRoute.Settings()) }) else null,
+                onQuickCapture = if (isExploreMap) onQuickCapture else null,
+                onOpenSettings = if (isExploreMap && !expandedLayout) ({ navigate(AppRoute.Settings()) }) else null,
                 albumKind = albumRoute?.kind,
                 albumCode = albumRoute?.code,
                 onAlbumRouteChanged = { kind, code -> navigate(AppRoute.StampAlbum(kind, code)) },
                 onOpenPrivacySettings = { navigate(AppRoute.Settings("privacy")) },
                 evidenceReturnMemory = evidenceReturnMemory,
                 onOpenEvidenceTarget = onOpenEvidenceTarget,
+                onVisitsChanged = onVisitsChanged,
+                wideRouteContentHeight = wideRouteContentHeight,
                 refreshOfflineQueue = refreshOfflineQueue,
             )
         }

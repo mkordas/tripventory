@@ -51,7 +51,8 @@ object PlaceArtRasterizer {
         rarity: RarityTier? = null,
         postmark: Postmark? = null,
         progress: Float = 1f,
-        category: CollectibleCategory? = null
+        category: CollectibleCategory? = null,
+        mapOutline: Boolean = false,
     ): ImageBitmap {
         require(sizePx > 0) { "sizePx must be > 0, got $sizePx" }
         val target = ImageBitmap(sizePx, sizePx)
@@ -72,7 +73,8 @@ object PlaceArtRasterizer {
                 darkTheme = darkTheme,
                 rarity = rarity,
                 postmark = postmark,
-                progress = progress
+                progress = progress,
+                mapOutline = mapOutline,
             )
         }
         return target

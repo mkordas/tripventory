@@ -9,6 +9,38 @@ import org.junit.jupiter.api.Test
 /** Public area link sharing and local Dream Map / Been export menu in Explore (TV-833). */
 class ExploreShareWebE2ETest : WebE2ESupport() {
 
+    /** Measure both the real painted toolbar and its current semantic geometry.
+     * A stable DOM rectangle alone is not proof that the canvas has settled. */
+    private fun clickFramedDesktopToolbar(selector: String) {
+        val control = page.locator(selector)
+        assertThat(control).isVisible()
+        assertThat(control).isEnabled()
+        val bounds = control.requireStablePaintedBounds(verticalInset = 8.0, allowVisibleNotice = true)
+        check(control.isEnabled()) { "Desktop toolbar target is disabled: $selector" }
+        val x = bounds.x + bounds.width / 2.0
+        val y = bounds.y + bounds.height / 2.0
+        val hit = control.evaluate("""el => {
+            const r = el.getBoundingClientRect();
+            const x = r.x + r.width / 2, y = r.y + r.height / 2;
+            let node = el.ownerDocument.elementFromPoint(x, y);
+            while (node?.shadowRoot && typeof node.shadowRoot.elementFromPoint === "function") {
+                const next = node.shadowRoot.elementFromPoint(x, y);
+                if (!next || next === node) break;
+                node = next;
+            }
+            return {target: [r.x, r.y, r.width, r.height], tag: node?.tagName,
+                id: node?.id, role: node?.getAttribute('role')};
+        }""") as Map<*, *>
+        println("EXPLORE_TOOLBAR_INPUT $selector painted=$bounds hit=$hit")
+        val actual = (hit["target"] as List<*>).map { (it as Number).toDouble() }
+        val expected = listOf(bounds.x, bounds.y, bounds.width, bounds.height)
+        assertTrue(actual.zip(expected).all { (a, b) -> kotlin.math.abs(a - b) < 1.0 },
+            "Desktop toolbar moved after its painted proof: $selector painted=$bounds hit=$hit")
+        assertFalse(hit["tag"] in listOf("INPUT", "TEXTAREA"),
+            "Native editor overlaps the toolbar target: $selector hit=$hit")
+        page.mouse().click(x, y)
+    }
+
     @Test
     @Tag("smoke")
     @Tag("mobile")
@@ -62,11 +94,11 @@ class ExploreShareWebE2ETest : WebE2ESupport() {
         context.grantPermissions(listOf("geolocation"))
         page.navigate("$webBaseUrl/#/explore/map")
         page.locator("#explore-sight-map").waitFor()
-        page.locator("#explore-lens-around").clickComposeInMainList()
+        clickFramedDesktopToolbar("#explore-lens-around")
         assertThat(page.locator("#explore-lens-around")).hasAttribute("aria-selected", "true")
-        page.locator("#explore-lens-around").clickComposeInMainList()
+        clickFramedDesktopToolbar("#explore-lens-around")
         assertThat(page.locator("#explore-lens-around")).not().hasAttribute("aria-selected", "true")
-        page.locator("#explore-share-toggle").clickComposeInMainList()
+        clickFramedDesktopToolbar("#explore-share-toggle")
         assertThat(page.locator("#explore-share-dialog")).isVisible()
         val confirm = page.locator("#explore-share-location-confirm")
         val copy = page.locator("#explore-share-copy-link")
@@ -183,15 +215,25 @@ class ExploreShareWebE2ETest : WebE2ESupport() {
         page.locator("[id^='explore-result-']").first().waitFor()
 
         val shareToggle = page.locator("#explore-share-toggle")
+        val search = page.locator("input#explore-omni-search")
+        search.waitFor()
         assertThat(shareToggle).isVisible()
-        shareToggle.clickComposeInMainList()
+        clickFramedDesktopToolbar("#explore-share-toggle")
 
         val dialog = page.locator("#explore-share-dialog")
         assertThat(dialog).isVisible()
         assertThat(page.locator("#explore-share-link-preview")).isVisible()
+        val detached = com.microsoft.playwright.Locator.WaitForOptions()
+            .setState(com.microsoft.playwright.options.WaitForSelectorState.DETACHED)
+        search.waitFor(detached)
         captureEvidence("explore-share-menu-wide")
 
         page.locator("#explore-share-cancel").clickCompose(requireWholeBounds = true)
+        // The native editor is mounted only after the actual modal dismisses.
+        // Wait for that lifecycle event and for removal of the dialog semantics,
+        // then retain the strict count assertion. Never issue a second click.
+        search.waitFor()
+        dialog.waitFor(detached)
         assertThat(dialog).hasCount(0)
     }
 }

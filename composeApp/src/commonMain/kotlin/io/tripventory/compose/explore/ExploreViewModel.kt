@@ -1,6 +1,7 @@
 package io.tripventory.compose.explore
 
 import androidx.compose.ui.unit.IntSize
+import io.tripventory.shared.offline.OfflineReadCache
 import io.tripventory.compose.TravelDataApi
 import io.tripventory.compose.OfflineMode
 import io.tripventory.compose.cancellableRunCatching
@@ -19,6 +20,7 @@ import io.tripventory.shared.explore.ExploreResult
 import io.tripventory.shared.explore.ExploreStatusFilter
 import io.tripventory.shared.explore.ExploreState
 import io.tripventory.shared.explore.ExploreSort
+import io.tripventory.shared.explore.InkState
 import io.tripventory.shared.explore.GeoBounds
 import io.tripventory.shared.explore.GeoPoint
 import io.tripventory.shared.explore.HistoricalExploreProjection
@@ -36,6 +38,8 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlin.math.max
 import kotlin.time.Clock
+import kotlin.math.floor
+import kotlin.math.pow
 
 /** Three draggable / selectable vertical stops for the phone Explore sheet (`EXPLORE_LIVING_ATLAS.md#explore-layout`). */
 enum class ExploreSheetStop { PEEK, HALF, FULL }
@@ -90,6 +94,7 @@ internal data class ExploreUiState(
     val overlapCluster: MapNode.Cluster? = null,
     val sheetStop: ExploreSheetStop = ExploreSheetStop.HALF,
     val mapHidden: Boolean = false,
+    val showAllPins: Boolean = true,
     val showUnmapped: Boolean = false,
     val canUndoFilterClear: Boolean = false,
     val unescoBarVisible: Boolean = false,
@@ -105,13 +110,15 @@ internal data class ExploreUiState(
     val systemSetScope: String? = null,
     val systemSetMemberFilter: SetMemberFilter = SetMemberFilter.ALL,
     val stateSnapshot: ExploreStoreSnapshot = ExploreStoreSnapshot(accountNamespace = "local"),
-    val visitedCountryKeys: Set<String> = emptySet(),
     val countryNamesByIso3: Map<String, String> = emptyMap(),
     val territoryOptions: AtlasTerritoryOptions = AtlasTerritoryOptions(),
     val timeMachineActive: Boolean = false,
     val timeMachineYear: Int? = null,
     val historicalProjection: HistoricalExploreProjection? = null,
 ) {
+    val discoveryOrder: Boolean
+        get() = stateKnown && !hasActiveFilters && !mapHidden && !showUnmapped && query.sort == ExploreSort.PROMINENCE
+    val visitedPinsOnly: Boolean get() = !showAllPins && !hasActiveFilters
     val isGlobalListScope: Boolean get() = mapHidden
     val dreamMapActive: Boolean get() = dreamMapPreviousStatus != null
     val effectiveExploreState: ExploreState
@@ -138,6 +145,20 @@ internal data class ExploreUiState(
             query.filter.detourLevels.isNotEmpty() ||
             query.filter.stepFreeOnly ||
             query.filter.excludeHighCrowdRisk
+}
+
+/** Mask retained status-derived geometry until the current stamped projection reaches the view model. */
+internal fun ExploreUiState.withVisibleExploreSnapshot(visible: ExploreStoreSnapshot): ExploreUiState {
+    val old = stateSnapshot.privateReadStamp
+    val current = visible.privateReadStamp
+    val changed = old != null && (current == null || !old.currentFor(current, OfflineReadCache.KEY_EXPLORE_STATE))
+    if (stateSnapshot == visible || (!changed && visible.freshness != ExploreFreshness.AUTHORIZATION_DENIED)) return this
+    return copy(
+        stateSnapshot = ExploreStoreSnapshot(accountNamespace = visible.accountNamespace,
+            freshness = ExploreFreshness.AUTHORIZATION_DENIED, lastError = visible.lastError),
+        displayedIds = emptyList(), nodes = emptyList(), overlapCluster = null, selectedPlaceId = null,
+        viewportResult = ExploreResult(emptyList(), Counts(0, 0, 0)), historicalProjection = null,
+    )
 }
 
 /**
@@ -823,6 +844,10 @@ internal class ExploreViewModel(val accountNamespace: String) {
         }
     }
 
+    fun setShowAllPins(show: Boolean) {
+        updateState { copy(showAllPins = show, overlapCluster = null) }
+    }
+
     fun setCityLayerVisible(visible: Boolean) {
         _uiState.value = _uiState.value.copy(cityLayerVisible = visible)
     }
@@ -1252,12 +1277,29 @@ internal class ExploreViewModel(val accountNamespace: String) {
         val displayedIds = when {
             base.huntLensActive && !base.isGlobalListScope -> viewportResult.mappedIds
             base.showUnmapped && !base.isGlobalListScope -> viewportResult.unmappedIds
+            base.discoveryOrder -> {
+                // Stable partition keeps catalogue rank within both sections, including repeat wishes.
+                val (visited, undiscovered) = viewportResult.ids.partition { id ->
+                    when (exploreState.inkStateOf(id)) {
+                        InkState.INKED, InkState.GO_AGAIN -> true
+                        else -> false
+                    }
+                }
+                undiscovered + visited
+            }
             else -> viewportResult.ids
         }
-        val nodes = if (!base.mapHidden) {
-            index.nodes(base.query.copy(bounds = base.query.bounds), exploreState, base.zoom)
-        } else {
-            emptyList()
+        // Quarter steps keep the groups steady through a slight pinch.
+        val markerScale = 2.0.pow(floor((camera.zoom - base.zoom) * 4.0) / 4.0)
+        // Filter before clustering so even a world-scale badge counts only visible pins.
+        // The viewport list and its progress always include undiscovered places.
+        val nodes = when {
+            base.mapHidden || (base.visitedPinsOnly && !base.stateKnown) -> emptyList()
+            base.visitedPinsOnly -> index.discoveryNodes(
+                base.query.copy(filter = base.query.filter.copy(status = ExploreStatusFilter.BEEN)),
+                exploreState, base.zoom, markerScale,
+            )
+            else -> index.discoveryNodes(base.query, exploreState, base.zoom, markerScale)
         }
         val validOverlap = base.overlapCluster?.let { existing ->
             nodes.filterIsInstance<MapNode.Cluster>().firstOrNull { it.key == existing.key }

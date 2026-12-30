@@ -15,6 +15,15 @@ import org.junit.jupiter.api.Assertions.assertTrue
 /** After-only evidence from the real Compose UI and seeded PostGIS catalogue. No personal account data. */
 class UnescoWebE2ETest : WebE2ESupport() {
 
+    private fun awaitOfflineReceipt() {
+        // The ordinary IndexedDB write may settle during its 15 s late receipt.
+        // Never dismiss the notice or proceed with an unconfirmed offline copy.
+        val warning = page.getByText("Offline copy not updated. Retry to save a fresh copy.")
+        warning.waitFor(Locator.WaitForOptions().setState(
+            com.microsoft.playwright.options.WaitForSelectorState.HIDDEN).setTimeout(15_000.0))
+        assertThat(warning).hasCount(0)
+    }
+
     @Test
     @Tag("smoke")
     fun `Dream Map distinguishes saved and fulfilled places on desktop and phone`() = withFailureArtifact {
@@ -391,7 +400,13 @@ class UnescoWebE2ETest : WebE2ESupport() {
     fun `rejected collection cursor recovers without trapping pagination`() = withFailureArtifact {
         openCollectionDeepLink()
         val parks = page.locator("#collection-select-WORLD_NATIONAL_PARKS")
-        parks.clickComposeInMainList()
+        val initialPage = page.waitForResponse(
+            { it.request().method() == "GET" && it.url().contains("/api/v1/collections/") &&
+                it.url().contains("/members?") && !it.url().contains("cursor=") },
+            { parks.clickComposeInMainList(minimumStableMillis = 350L) },
+        )
+        assertTrue(initialPage.ok(), "The first page of National Parks must load")
+        assertThat(page.locator("#collection-picker")).containsText("National Parks")
         parks.waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
         val rows = page.locator("[id^=collection-member-row-]")
         assertThat(rows).hasCount(30)
@@ -430,9 +445,10 @@ class UnescoWebE2ETest : WebE2ESupport() {
         val toggle = page.locator("#world-set-toggle-unesco-sights")
         val rows = page.locator("[id^=world-set-member-unesco-sights-]")
         val pager = page.locator("#world-set-more-unesco-sights")
-        toggle.scrollComposeInMainList()
+        toggle.scrollComposeInMainList(minimumStableMillis = 350L)
         assertThat(rows).hasCount(0)
-        toggle.clickComposeInMainList(minimumStableMillis = 350L)
+        toggle.clickPaintedControl("main-scroll-list")
+        assertThat(toggle).hasAttribute("aria-label", "Hide items")
         val taj = rows.filter(Locator.FilterOptions().setHasText("Taj Mahal"))
         assertThat(taj).hasCount(1, com.microsoft.playwright.assertions.LocatorAssertions.HasCountOptions().setTimeout(15000.0))
         assertThat(taj).hasAttribute("id", Pattern.compile(".*-published"))
@@ -678,7 +694,7 @@ class UnescoWebE2ETest : WebE2ESupport() {
         mixed.waitFor()
         mixed.scrollComposeIntoView()
         captureEvidence("unesco-collection-desktop")
-        mixed.clickComposeInMainList()
+        mixed.clickComposeInMainList(minimumStableMillis = 350L)
         page.locator("#unesco-filter-mixed[aria-selected=true]").waitFor()
         page.locator("#unesco-browse-explore").clickComposeInMainList()
         page.waitForCondition { page.url().endsWith("#/explore") }
@@ -696,7 +712,7 @@ class UnescoWebE2ETest : WebE2ESupport() {
         val resultRows = page.locator("[id^=explore-result-]")
         page.waitForCondition { resultRows.count() >= 2 }
         val firstResult = resultRows.first()
-        assertThat(firstResult).containsText("UNESCO · Mixed")
+        assertThat(firstResult.locator("[id^=explore-unesco-kind-]")).hasAccessibleName("UNESCO · Mixed")
         mixedChip.scrollComposeIntoView()
         captureEvidence("unesco-filtered-desktop")
 
@@ -707,7 +723,7 @@ class UnescoWebE2ETest : WebE2ESupport() {
             val listBox = listPane.boundingBox()
             mapBox != null && listBox != null && listBox.y > mapBox.y
         }
-        assertThat(firstResult).containsText("UNESCO · Mixed")
+        assertThat(firstResult.locator("[id^=explore-unesco-kind-]")).hasAccessibleName("UNESCO · Mixed")
         val searchBox = checkNotNull(page.locator("#explore-omni-search").boundingBox())
         for (lens in listOf("around", "surprise")) {
             val control = page.locator("#explore-lens-$lens")
@@ -753,8 +769,14 @@ class UnescoWebE2ETest : WebE2ESupport() {
         page.setViewportSize(1440, 1000)
         page.navigate("$webBaseUrl/#/explore/map")
         page.locator("#explore-place-list [id^='explore-result-']").first().waitFor()
+        // An offline failure resizes the map and changes its geographic bounds.
+        // Require the loaded counter and an unobstructed toolbar before measuring either.
+        assertThat(page.locator("#explore-counter-complete")).isVisible()
+        awaitOfflineReceipt()
         val filters = page.locator("#explore-filter-toggle")
-        filters.clickComposeInMainList()
+        // The desktop toolbar starts above the map. Wait for the whole button
+        // to settle in the browser without scrolling the newly mounted results.
+        page.clickVisibleExploreTool("explore-filter-toggle")
         page.locator("#explore-facet-country").clickComposeInMainList()
         page.fillCompose("Find an option", "France", testTagOverride = "explore-facet-search")
         page.locator("#explore-filter-country-FRA").clickComposeInMainList()
@@ -796,19 +818,21 @@ class UnescoWebE2ETest : WebE2ESupport() {
         page.setViewportSize(1440, 1000)
         page.navigate("$webBaseUrl/#/explore/map")
         page.locator("#explore-place-list [id^='explore-result-']").first().waitFor()
-        val counter = page.locator("#explore-counter-line")
-        // Visited state alone is not authoritative: supplemental editorial places may still arrive.
-        // Wait for the actual rendered count with both catalogue sources and personal state ready.
-        // The count and ordered IDs below must remain equal across both real layer toggles.
+        // An offline failure resizes the map and changes its geographic bounds.
+        // Require the loaded counter and an unobstructed toolbar before measuring either.
         assertThat(page.locator("#explore-counter-complete")).isVisible()
+        awaitOfflineReceipt()
+        val counter = page.locator("#explore-counter-line")
         assertThat(counter).containsText("Visited ")
-        val before = counter.textContent()
         // A virtualized LazyColumn may mount a different number of prefetch rows.
         // Check a fixed visible prefix with the actual Compose accessibility root;
         // document.getElementById cannot find semantics inside its shadow root.
         // The ViewModel test verifies the entire logical result independently.
         fun settledDesktopResultIdentities(): List<String> {
             var snapshot = emptyList<String>()
+            // A pending save notice changes the map bounds even when no failure
+            // message is shown. Settle the geographic count along with the rows.
+            var countSnapshot: String? = null
             var unchangedSince = 0L
             page.waitForCondition {
                 val rows = (page.locator("#explore-place-list [id^='explore-result-']")
@@ -829,12 +853,15 @@ class UnescoWebE2ETest : WebE2ESupport() {
                     }""".trimIndent()) as List<*>).map {
                     (it as String).replace(Regex("-art-ready-(ghost|want|inked|go_again)$"), "")
                 }
-                if (rows.size != 3 || rows.toSet().size != 3) {
+                val count = counter.textContent()
+                if (rows.size != 3 || rows.toSet().size != 3 || count.isNullOrBlank() ||
+                    page.locator("#offline-copy-notice").count() != 0) {
                     snapshot = emptyList()
                     unchangedSince = 0L
                     false
                 } else {
-                    if (rows != snapshot) {
+                    if (rows != snapshot || count != countSnapshot) {
+                        countSnapshot = count
                         snapshot = rows
                         unchangedSince = System.nanoTime()
                     }
@@ -844,9 +871,13 @@ class UnescoWebE2ETest : WebE2ESupport() {
             return snapshot
         }
         val rowsBefore = settledDesktopResultIdentities()
+        val before = counter.textContent()
         assertEquals(3, rowsBefore.size)
         assertEquals(rowsBefore.size, rowsBefore.toSet().size)
         val pins = page.locator("[id^='explore-map-node-'], [id^='explore-map-art-'], [id^='explore-map-cluster-art-'], [id^='explore-map-overlap-art-']")
+        // The default map shows visited pins only. This empty account must
+        // explicitly request all pins before comparing the density layer.
+        page.locator("#explore-pins-all").clickCompose(requireWholeBounds = true)
         pins.first().waitFor()
         val density = page.locator("#explore-layer-density")
         density.clickComposeInMainList()
@@ -973,7 +1004,7 @@ class UnescoWebE2ETest : WebE2ESupport() {
     fun `around me falls back to the map centre when mobile browser policy denies location`() = withFailureArtifact {
         exerciseDeniedAroundMe(
             beforeToggle = {
-                assertThat(page.locator("#explore-search-placeholder")).hasText("Find a place")
+                assertThat(page.locator("#explore-search-placeholder")).hasText("Search")
                 captureEvidence("explore-lens-controls-phone")
             },
             afterToggle = {
@@ -1100,7 +1131,11 @@ class UnescoWebE2ETest : WebE2ESupport() {
             page.waitForCondition { held.isNotEmpty() }
             val surprise = page.locator("#explore-lens-surprise")
             assertThat(surprise).isDisabled()
-            page.locator("#explore-lens-around").clickComposeInMainList()
+            // Preserve the deliberately held state response: only the location control
+            // must have a stable painted target before its single pointer action.
+            val around = page.locator("#explore-lens-around")
+            assertThat(around).isEnabled()
+            around.clickPaintedControl("main-scroll-list")
             assertThat(page.locator("#explore-around-results")).isVisible()
             val nearbyRows = page.locator("#explore-around-results [id^='explore-around-place-']")
             val nearby = nearbyRows.filter(Locator.FilterOptions().setHasText("Taj Mahal"))
@@ -1162,7 +1197,7 @@ class UnescoWebE2ETest : WebE2ESupport() {
             page.locator("[id^='explore-result-']").first().waitFor()
             val around = page.locator("#explore-lens-around")
             val surprise = page.locator("#explore-lens-surprise")
-            around.scrollComposeIntoView(bottomInset = 112.0)
+            around.requireStablePaintedBounds(browserBottomInset = 112.0)
             for (control in listOf(around, surprise)) {
                 val box = requireNotNull(control.boundingBox())
                 assertTrue(box.width >= 48.0 && box.height >= 48.0, "Lens targets must be at least 48 px")

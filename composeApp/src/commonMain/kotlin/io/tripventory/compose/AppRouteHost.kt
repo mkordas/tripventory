@@ -3,7 +3,6 @@ package io.tripventory.compose
 import io.tripventory.compose.records.MarginaliaShareDialog
 import io.tripventory.compose.records.rememberMarginaliaRouteShelf
 import io.tripventory.compose.records.marginaliaShelf
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import io.tripventory.compose.common.ErrorBanner
 import io.tripventory.compose.common.UserFacingError
 import io.tripventory.compose.explore.lens.rememberTripSourcesValue
@@ -31,11 +30,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material.icons.Icons
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
@@ -48,7 +45,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.tripventory.shared.api.PlaceDto
 import io.tripventory.shared.common.bestEffort
@@ -261,12 +261,9 @@ internal fun AppRouteHost(
                 val isLogbook = route == AppRoute.Logbook
                 val inFlightJourney = route is AppRoute.FlightJourney
                 val isStoryTaskRoute = route is AppRoute.TravelStory || route is AppRoute.JourneyDetail
-                val isExploreMapPhone = !expandedLayout &&
-                    selectedDestination == AppDestination.EXPLORE &&
-                    (route as? AppRoute.Explore)?.let {
-                        it.section == null || it.section.equals("map", ignoreCase = true)
-                    } == true
+                val isExploreMap = route.isExploreMapRoute()
                 val mainContentMaxWidth = when {
+                    isExploreMap -> Dp.Infinity
                     isLogbook -> 760.dp
                     route is AppRoute.FlightDetail -> 1280.dp
                     else -> 1040.dp
@@ -419,8 +416,14 @@ internal fun AppRouteHost(
             } else null
             val preview = if (flightHistory != null && !showFlightEditor && !showFlightTools && flightHistoryAvailability == FlightHistoryAvailability.READY)
                 rememberFlightPlanPreview(accountNamespace, activeFlightApi, historyFlights, dashboardState.summary, overviewVisitRevision, pendingMutations) else null
-            val listLayout = resolveAppListLayout(route, expandedLayout, chrome, isFirstRunOverview, isExploreMapPhone, safeInsets)
+            val listLayout = resolveAppListLayout(route, expandedLayout, chrome, isFirstRunOverview, safeInsets)
             val compactTrips = listLayout.compactTrips
+            var mainViewportPx by remember { mutableStateOf(0) }
+            var globalHeaderPx by remember { mutableStateOf(0) }
+            val wideRouteContentHeight = resolveWideRouteContentHeight(
+                expandedLayout, mainViewportPx, globalHeaderPx, chrome.showGlobalHeader, LocalDensity.current,
+                listLayout.padding.calculateTopPadding(), listLayout.padding.calculateBottomPadding(), listLayout.itemSpacing,
+            )
             val placeContent = rememberPlaceContentRenderer(
                 api = activeTravelDataApi,
                 route = route,
@@ -445,13 +448,16 @@ internal fun AppRouteHost(
                 onQuickCaptureHandled = { captureFocus = null },
                 onCheckInEntity = { id -> captureCheckInEntity = id },
                 searchEditorObscured = showQuickCapture || isSettings || showConflictDrawer,
-                isExploreMapPhone = isExploreMapPhone,
+                isExploreMap = isExploreMap,
+                expandedLayout = expandedLayout,
                 onQuickCapture = { showQuickCapture = true },
                 navigate = navigate,
                 navigateTo = navigateTo,
                 navigateFeature = navigateFeature,
                 evidenceReturnMemory = evidenceReturnMemory,
                 onOpenEvidenceTarget = openEvidenceTarget,
+                onVisitsChanged = { overviewVisitRevision++; controller.launchLoads(reloadsAfterFlightChange()) },
+                wideRouteContentHeight = wideRouteContentHeight,
                 refreshOfflineQueue = { controller.refreshPendingMutations() },
             )
             val showFirstAtlasFirst = isOverviewPage &&
@@ -471,7 +477,8 @@ internal fun AppRouteHost(
             }
             androidx.compose.foundation.text.selection.SelectionContainer { LazyColumn(
                 state = mainListState,
-                modifier = Modifier.widthIn(max = mainContentMaxWidth).fillMaxSize().testTag("main-scroll-list").then(rarityNavigation.listModifier),
+                modifier = Modifier.widthIn(max = mainContentMaxWidth).fillMaxSize().testTag("main-scroll-list")
+                    .then(rarityNavigation.listModifier).onSizeChanged { mainViewportPx = it.height },
                 contentPadding = listLayout.padding,
                 verticalArrangement = Arrangement.spacedBy(listLayout.itemSpacing)
             ) {
@@ -479,7 +486,8 @@ internal fun AppRouteHost(
                 if (chrome.showGlobalHeader) item(key = if (isFirstRunOverview) "first-atlas-header" else "global-header") {
                     Column(
                         modifier = (if (isFirstRunOverview) Modifier.padding(horizontal = 20.dp) else Modifier)
-                            .testTag(if (isFirstRunOverview) "first-atlas-header" else "global-header"),
+                            .testTag(if (isFirstRunOverview) "first-atlas-header" else "global-header")
+                            .onSizeChanged { globalHeaderPx = it.height },
                         verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         Row(

@@ -779,8 +779,10 @@ class FlightsWebE2ETest : WebE2ESupport() {
             page.setViewportSize(1440, 1000)
             openSeededFlight("SCHEDULED")
             val arrival = page.locator("#flight-detail-select-scheduled-arrival")
-            arrival.scrollComposeInMainList(verticalInset = 100.0)
-            val bounds = checkNotNull(arrival.boundingBox())
+            // Flight detail sections can move while ancillary data arrives. Frame and
+            // sample the painted text field before the single genuine drag.
+            arrival.scrollComposeInMainList(verticalInset = 100.0, minimumStableMillis = 350L)
+            val bounds = arrival.requireStablePaintedBounds(verticalInset = 100.0)
             val y = bounds.y + bounds.height / 2.0
             page.evaluate("() => navigator.clipboard.writeText('unchanged before selection')")
             page.mouse().move(bounds.x + bounds.width - 1, y)

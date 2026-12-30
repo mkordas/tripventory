@@ -12,6 +12,7 @@ import kotlinx.coroutines.sync.withLock
 import io.tripventory.compose.resources.readBundledResourceBytes
 import io.tripventory.compose.resources.readBundledResourceBytesSyncOrNull
 import io.tripventory.shared.art.PlaceArtCompiledPack
+import io.tripventory.shared.art.PlaceArtSvgSubset
 import io.tripventory.shared.art.PlaceArtDrawing
 import io.tripventory.shared.art.PlaceArtIndexEntry
 import io.tripventory.shared.art.PlaceArtPack
@@ -25,11 +26,12 @@ interface PlaceArtByteSource {
 
 /** Reads compiled place-art packs from `composeResources/files/art/`. */
 object BundledPlaceArtByteSource : PlaceArtByteSource {
-    private const val PREFIX = "files/art/"
+    private fun path(fileName: String): String =
+        if (fileName.startsWith("explore/")) "files/$fileName" else "files/art/$fileName"
 
     override suspend fun readBytes(fileName: String): ByteArray? =
         try {
-            readBundledResourceBytes(PREFIX + fileName)
+            readBundledResourceBytes(path(fileName))
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (_: Exception) {
@@ -37,7 +39,7 @@ object BundledPlaceArtByteSource : PlaceArtByteSource {
         }
 
     override fun readBytesSyncOrNull(fileName: String): ByteArray? =
-        runCatching { readBundledResourceBytesSyncOrNull(PREFIX + fileName) }.getOrNull()
+        runCatching { readBundledResourceBytesSyncOrNull(path(fileName)) }.getOrNull()
 }
 
 /** Deterministic in-memory byte source backed by a compiled pack (tests, previews, CLI). */
@@ -102,20 +104,20 @@ class PlaceArtStore internal constructor(
     }
 
     private val cache = MutableStateFlow(CacheState())
-    private data class GlyphKey(val artKey: String, val state: InkState, val sizePx: Int, val darkTheme: Boolean)
+    private data class GlyphKey(val artKey: String, val state: InkState, val sizePx: Int, val darkTheme: Boolean, val outlined: Boolean)
     private val glyphCache = LinkedHashMap<GlyphKey, ImageBitmap>()
     private val glyphMutex = Mutex()
     private var glyphBytes = 0L
     private var glyphCacheGeneration = 0L
 
     /** Shared, bounded raster cache for map surfaces; vectors remain canonical. */
-    internal suspend fun mapGlyph(artKey: String, state: InkState, sizePx: Int, darkTheme: Boolean): ImageBitmap? =
+    internal suspend fun mapGlyph(artKey: String, state: InkState, sizePx: Int, darkTheme: Boolean, outlined: Boolean = false): ImageBitmap? =
         glyphMutex.withLock {
             val generation = cache.value.generation
             if (glyphCacheGeneration != generation) resetGlyphCache(generation)
             val requested = artKey.trim().takeIf { it.isNotEmpty() } ?: return@withLock null
             val canonical = cache.value.drawingKey(requested)
-            val key = GlyphKey(canonical, state, sizePx, darkTheme)
+            val key = GlyphKey(canonical, state, sizePx, darkTheme, outlined)
             glyphCache.remove(key)?.let { image ->
                 glyphCache[key] = image
                 return@withLock image
@@ -126,7 +128,11 @@ class PlaceArtStore internal constructor(
                 glyphCache[resolvedKey] = image
                 return@withLock image
             }
-            val image = PlaceArtRasterizer.renderDrawing(drawing, state, sizePx, darkTheme, ArtLod.GLYPH)
+            val image = PlaceArtRasterizer.renderDrawing(
+                drawing, state, sizePx, darkTheme,
+                lod = if (outlined) ArtLod.ICON else ArtLod.GLYPH,
+                mapOutline = outlined,
+            )
             val bytes = sizePx.toLong() * sizePx * 4
             if (generation == cache.value.generation && bytes <= MAX_GLYPH_BYTES) {
                 glyphCache[resolvedKey] = image
@@ -173,13 +179,25 @@ class PlaceArtStore internal constructor(
     private fun CacheState.drawingKey(key: String): String =
         if (drawings.containsKey(key)) key else index?.resolveEntry(key)?.artKey ?: key
 
+    // Keep the approved Concept #3 pack intact. Prefer its entries when new editions ship.
+    private fun supplementalFile(key: String): String? = when (key) {
+        "sight-petra", "unesco-326", "unesco-0326" -> "explore/sight-petra.svg"
+        "sight-machu-picchu", "unesco-274", "unesco-0274" -> "explore/sight-machu-picchu.svg"
+        else -> null
+    }
+
+    private fun decodeSupplement(key: String, bytes: ByteArray, generation: Long): PlaceArtDrawing? =
+        runCatching { PlaceArtSvgSubset.parse(key, bytes.decodeToString()) }.getOrNull()
+            ?.also { putDrawing(key, it, generation) }
+
     /** Synchronous lookup for JVM/Android/iOS and rasterization; returns null on Web/Wasm if not cached. */
     fun getSyncOrNull(artKey: String?): PlaceArtDrawing? {
         val key = artKey?.trim().takeUnless { it.isNullOrEmpty() } ?: return null
         val generation = cache.value.generation
         cachedOrNull(key)?.let { return it }
         val idx = loadIndexSyncOrNull() ?: return null
-        val entry = idx.resolveEntry(key) ?: return null
+        val entry = idx.resolveEntry(key) ?: return supplementalFile(key)
+            ?.let { source.readBytesSyncOrNull(it) }?.let { decodeSupplement(key, it, generation) }
         cachedOrNull(entry.artKey)?.let { return it }
         val chunkBytes = touchChunk(entry.chunkIndex) ?: run {
             val loaded = source.readBytesSyncOrNull(PlaceArtPackIndex.chunkFileName(entry.chunkIndex)) ?: return null
@@ -197,7 +215,8 @@ class PlaceArtStore internal constructor(
         val generation = cache.value.generation
         cachedOrNull(key)?.let { return@withLock it }
         val idx = loadIndex() ?: return@withLock null
-        val entry = idx.resolveEntry(key) ?: return@withLock null
+        val entry = idx.resolveEntry(key) ?: return@withLock supplementalFile(key)
+            ?.let { source.readBytes(it) }?.let { decodeSupplement(key, it, generation) }
         cachedOrNull(entry.artKey)?.let { return@withLock it }
         val chunkBytes = touchChunk(entry.chunkIndex) ?: run {
             val loaded = source.readBytes(PlaceArtPackIndex.chunkFileName(entry.chunkIndex)) ?: return@withLock null

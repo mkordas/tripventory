@@ -71,3 +71,30 @@ internal suspend fun clearLegacyDenialMarker(
     val confirmed = readLegacyCountryMarkers(legacy, namespace, json, denialSerializer)
     return scope !in confirmed.scopes && confirmed.chunked == chunked && confirmed.single == single
 }
+
+/** Independent fallback marker persisted when the primary denial write cannot be confirmed. */
+internal suspend fun persistLegacyDenialMarker(
+    storage: OfflineCacheStorage,
+    namespace: String,
+    scope: String,
+    json: Json,
+    denialSerializer: KSerializer<Set<String>>,
+    strictChunkMatch: Boolean = false,
+): Boolean {
+    val legacy = (storage as? MigratingStorage)?.countryFallbackMarkerStorage() ?: return false
+    return try {
+        val old = readLegacyCountryMarkers(legacy, namespace, json, denialSerializer)
+        val desired = old.scopes + scope
+        if ((!strictChunkMatch || old.chunked != desired) &&
+            fallbackMarkerStore(legacy, namespace).write(json.encodeToString(denialSerializer, desired)) != LocalWriteResult.Stored
+        ) return false
+        legacy.awaitPersistence()
+        val confirmed = readLegacyCountryMarkers(legacy, namespace, json, denialSerializer)
+        if (strictChunkMatch) confirmed.chunked == desired && desired.all { it in confirmed.scopes }
+        else scope in confirmed.scopes
+    } catch (cancelled: kotlinx.coroutines.CancellationException) {
+        throw cancelled
+    } catch (_: Throwable) {
+        false
+    }
+}

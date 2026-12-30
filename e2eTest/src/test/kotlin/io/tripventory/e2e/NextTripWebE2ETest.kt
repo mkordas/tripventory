@@ -107,12 +107,16 @@ class NextTripWebE2ETest : WebE2ESupport() {
         ).asJsonObject.get("id").asString
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40", status = "PLANNED")
         page.navigate("$webBaseUrl/#/explore")
-        if (phone) page.locator("#explore-filter-toggle").clickComposeInMainList()
+        if (phone) page.clickVisibleExploreTool("explore-filter-toggle")
         val chip = page.locator("#next-trip-chip")
         val nativeSearch = page.locator("input#explore-omni-search")
         // Exercise the real native input that must disappear underneath the dialog.
         // Keep a nonempty query on desktop to prove closing does not discard it.
-        if (!phone) page.fillCompose("Search sights and UNESCO places", "Matterhorn", inMainList = true)
+        if (!phone) {
+            assertThat(nativeSearch).isInViewport()
+            assertThat(nativeSearch).isEditable()
+            page.fillCompose("Search sights and UNESCO places", "Matterhorn")
+        }
         val originalSearch = nativeSearch.inputValue()
         val inset = if (phone) 112.0 else 0.0
         fun frame(target: Locator) {

@@ -30,7 +30,6 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
-import io.tripventory.compose.StatIcons
 import io.tripventory.compose.TripventorySemanticColors
 import io.tripventory.compose.UiText
 import io.tripventory.compose.UiTextEntity
@@ -93,7 +92,7 @@ internal fun PlaceActions(
                     text = beenLabel,
                     selected = false,
                     primary = detailed,
-                    icon = StatIcons.Place,
+                    icon = ExploreIcons.Visit,
                     activeColor = TripventorySemanticColors.success,
                     enabled = enabled,
                     tag = beenTestTag ?: "explore-been-$placeId",
@@ -109,7 +108,7 @@ internal fun PlaceActions(
                 text = wantLabel,
                 selected = model.wantSelected,
                 primary = detailed && beenKnown,
-                icon = if (model.wantSelected) StatIcons.Check else if (beenKnown) StatIcons.Repeat else StatIcons.Flag,
+                icon = if (model.wantSelected) ExploreIcons.Visited else if (beenKnown) ExploreIcons.Return else ExploreIcons.Want,
                 activeColor = TripventorySemanticColors.warning,
                 enabled = enabled && !model.wantBlocked,
                 tag = "explore-want-$placeId",

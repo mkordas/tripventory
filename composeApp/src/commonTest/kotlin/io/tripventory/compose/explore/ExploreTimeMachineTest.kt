@@ -80,6 +80,10 @@ private class FakeHistoryApi(
     private val historyHandler: suspend (String, Int, Int) -> ExploreHistoryDto,
 ) : TravelDataApi {
     var historyCalls = 0
+    override fun forExploreStateRead(accountNamespace: String, allowed: () -> Boolean): TravelDataApi =
+        object : TravelDataApi by this {
+            override fun isExploreStateReadCurrent() = allowed()
+        }
     override suspend fun exploreState(knownRevision: String?): ExploreStateFetch = stateHandler(knownRevision)
     override suspend fun exploreHistory(revision: String, offset: Int, limit: Int): ExploreHistoryDto {
         historyCalls += 1

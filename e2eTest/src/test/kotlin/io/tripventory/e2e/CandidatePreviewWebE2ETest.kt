@@ -64,9 +64,7 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
         page.navigate("$webBaseUrl/#/explore")
         // The photo contract is independent of the map viewport. Use the public global list
         // instead of trying to scroll a nested desktop result pane via the outer map gutter.
-        // Geometry alone can be ahead of the actual canvas. Sample the painted toggle.
-        page.locator("#explore-toggle-map").scrollComposeInMainList(minimumStableMillis = 350L)
-        page.locator("#explore-toggle-map").clickPaintedControl("main-scroll-list")
+        page.clickVisibleExploreTool("explore-toggle-map")
         val fullList = page.locator("#explore-full-list-mode")
         assertThat(fullList).isVisible()
         page.fillCompose("Search countries, cities, sights or airports", "Iguazu")
@@ -129,7 +127,8 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
         val scorePath = "**/api/v1/explore/editorial-sights"
         var initialScores: Route? = null
         var scoreRequests = 0
-        var geometryRequests = 0
+        val geometryRequests = mutableListOf<com.microsoft.playwright.Request>()
+        val geometryResponses = mutableMapOf<com.microsoft.playwright.Request, Int>()
         var injectedScoreUrl: String? = null
         var handledInjectedDiagnostic = false
         val expectedScoreDiagnostic = Consumer<ConsoleMessage> { message ->
@@ -149,7 +148,13 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
         }
         page.onConsoleMessage(expectedScoreDiagnostic)
         page.onRequest { request ->
-            if (request.url().substringBefore('?').endsWith("/api/v1/places/snapshot")) geometryRequests++
+            if (request.method() == "GET" && request.url().substringBefore('?').endsWith("/api/v1/places/snapshot")) geometryRequests += request
+        }
+        page.onResponse { response ->
+            val request = response.request()
+            if (request.method() == "GET" && request.url().substringBefore('?').endsWith("/api/v1/places/snapshot")) {
+                geometryResponses[request] = response.status()
+            }
         }
         page.route(scorePath) { route ->
             if (++scoreRequests == 1) initialScores = route else route.resume()
@@ -160,11 +165,12 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
             map.waitFor()
             page.locator("#explore-sight-map").waitFor()
             page.waitForCondition { initialScores != null }
-            page.locator("#explore-filter-toggle").clickComposeInMainList()
+            page.clickVisibleExploreTool("explore-filter-toggle")
             val loading = page.locator("#editorial-sights-loading")
             val retry = page.locator("#editorial-sights-retry")
             assertThat(loading).isVisible()
-            val loadedGeometry = geometryRequests
+            page.waitForCondition { geometryResponses.isNotEmpty() && geometryRequests.all { it in geometryResponses } }
+            val loadedGeometry = geometryRequests.size
             val failedRequest = checkNotNull(initialScores)
             val failedUrl = failedRequest.request().url()
             injectedScoreUrl = failedUrl
@@ -185,7 +191,17 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
             assertThat(retry).hasCount(0)
             assertThat(loading).hasCount(0)
             assertEquals(2, scoreRequests)
-            assertEquals(loadedGeometry, geometryRequests, "Score retry must not reload the geometry snapshot")
+            // App startup independently revalidates the public place catalogue after 10 s.
+            // A conditional 304 preserves the edition; never accept another full snapshot.
+            page.waitForCondition { geometryRequests.drop(loadedGeometry).all { it in geometryResponses } }
+            val additional = geometryRequests.drop(loadedGeometry)
+            check(additional.size <= 1) { "Unexpected repeated geometry requests while retrying scores" }
+            for (request in additional) {
+                check(!request.headerValue("if-none-match").isNullOrBlank()) {
+                    "Score retry must not request an unconditional geometry snapshot"
+                }
+                assertEquals(304, geometryResponses[request], "Score retry must not reload the geometry snapshot")
+            }
 
             val search = page.locator("#explore-omni-search")
             // This helper clicks the actual Compose field and waits for the backing input to
@@ -244,7 +260,7 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
     fun `official sites can be compared and filtered by exact score in normal Explore`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/explore/map")
         page.locator("#explore-sight-map").waitFor()
-        page.locator("#explore-filter-toggle").clickComposeInMainList()
+        page.clickVisibleExploreTool("explore-filter-toggle")
         page.locator("#editorial-sights-loading").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         val tools = page.locator("#canonical-score-tools")
         tools.waitFor()
@@ -538,14 +554,29 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
         val map = page.locator("#explore-map-screen")
         map.waitFor()
         if (map.locator("#explore-phone-toolbar").isVisible) {
+            val exploreUrl = page.url()
+            check(exploreUrl.substringAfter('#') in setOf("/explore", "/explore/map"))
             val controls = map.locator("#explore-phone-filter-sheet-controls")
             if (!controls.isVisible) {
-                val filters = map.locator("#explore-filter-toggle")
-                if (touch) filters.tapComposeInMainList() else filters.clickComposeInMainList()
+                // The semantics can settle before the phone's painted toolbar reflows.
+                // Require the actual button pixels and its enclosing toolbar to agree
+                // before sending one real touch; a missed tap previously opened Settings.
+                val filter = map.locator("#explore-phone-toolbar").locator("#explore-filter-toggle")
+                val box = filter.requireStablePaintedBounds(verticalInset = 0.0, containerId = "explore-phone-toolbar")
+                check(page.url() == exploreUrl) { "Explore route changed before the filter action" }
+                if (touch) page.touchscreen().tap(box.x + box.width / 2.0, box.y + box.height / 2.0)
+                else page.mouse().click(box.x + box.width / 2.0, box.y + box.height / 2.0)
             }
             assertThat(controls).isVisible()
+            check(page.url() == exploreUrl) { "Filter action must stay in Explore" }
+            val toolbarAction = controls.locator("#explore-candidate-preview-toggle")
+            toolbarAction.scrollComposeInMainList(minimumStableMillis = 350L)
+            val action = toolbarAction.requireStablePaintedBounds(verticalInset = 0.0)
+            check(page.url() == exploreUrl) { "Explore route changed before the preview action" }
+            if (touch) page.touchscreen().tap(action.x + action.width / 2.0, action.y + action.height / 2.0)
+            else page.mouse().click(action.x + action.width / 2.0, action.y + action.height / 2.0)
+        } else {
+            page.clickVisibleExploreTool("explore-candidate-preview-toggle", touch)
         }
-        val toolbarAction = map.locator("#explore-candidate-preview-toggle")
-        if (touch) toolbarAction.tapComposeInMainList() else toolbarAction.clickComposeInMainList()
     }
 }

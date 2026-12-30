@@ -13,6 +13,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.PointerButton
 import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.PointerType
+import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.clearSkikoComposeImplementation
 import androidx.compose.ui.platform.registerSkikoComposeImplementation
@@ -52,6 +56,7 @@ import org.jetbrains.skia.Bitmap
 import org.jetbrains.skia.EncodedImageFormat
 import org.jetbrains.skia.ImageInfo
 import java.io.File
+import kotlin.time.Duration.Companion.seconds
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -59,6 +64,16 @@ import kotlin.test.assertTrue
 
 @OptIn(ExperimentalComposeUiApi::class, InternalComposeUiApi::class)
 class ExploreMapLayoutJvmTest {
+    @Test
+    fun `wide Explore pane fits measured viewport after route chrome`() {
+        kotlin.test.assertEquals(702.dp, exploreWidePaneHeight(864.dp, 1000.dp, 162.dp, null))
+        kotlin.test.assertEquals(502.dp, exploreWidePaneHeight(664.dp, 800.dp, 162.dp, null))
+        kotlin.test.assertEquals(1680.dp, exploreWidePaneHeight(1800.dp, 1900.dp, 120.dp, null))
+        kotlin.test.assertEquals(320.dp, exploreWidePaneHeight(664.dp, 800.dp, 550.dp, null))
+        kotlin.test.assertEquals(250.dp, exploreWidePaneHeight(664.dp, 800.dp, 550.dp, 250.dp))
+        kotlin.test.assertEquals(600.dp, exploreWidePaneHeight(null, 800.dp, 100.dp, 600.dp))
+    }
+
 
     private class LayoutStorage : OfflineCacheStorage {
         private val data = linkedMapOf<String, String>()
@@ -145,7 +160,22 @@ class ExploreMapLayoutJvmTest {
         } finally { scene.close() }
     }
 
-    private fun sampleSnapshot(): PlaceSnapshotDto {
+    @Test
+    fun `Explore illustrations resolve through both catalogue and UNESCO keys`() = runTest {
+        val store = PlaceArtStore.default
+        for ((key, ref) in listOf("sight-petra" to "0326", "sight-machu-picchu" to "0274", "sight-taj-mahal" to "0252")) {
+            val drawing = kotlin.test.assertNotNull(store.get(key))
+            assertTrue(drawing.commandCount > 0)
+            kotlin.test.assertEquals(drawing.layers, store.getSyncOrNull("unesco-$ref")?.layers)
+        }
+    }
+
+    private fun SemanticsNode.subtree(): Sequence<SemanticsNode> = sequence {
+        yield(this@subtree)
+        for (child in children) yieldAll(child.subtree())
+    }
+
+    private fun sampleSnapshot(dense: Boolean = false): PlaceSnapshotDto {
         val entries = listOf(
             PlaceSnapshotEntryDto(
                 geoEntityId = "00000000-0000-0000-0000-000000000001",
@@ -188,6 +218,26 @@ class ExploreMapLayoutJvmTest {
                 ),
             ),
             PlaceSnapshotEntryDto(
+                geoEntityId = "00000000-0000-0000-0000-000000000004",
+                entityType = "ATTRACTION",
+                name = "Petra",
+                countryName = "Jordania",
+                countryIso3 = "JOR",
+                lifecycleStatus = "ACTIVE",
+                latitude = 30.3285,
+                longitude = 35.4444,
+                categoryCode = "LANDMARK",
+                rarityTier = "UNCOMMON",
+                worldSetCodes = listOf("WORLD_ICONS_250", "WORLD_UNESCO"),
+                explore = ExploreMetadata(
+                    prominence = 4,
+                    artKey = "sight-petra",
+                    unescoKind = "CULTURAL",
+                    countryIso3s = listOf("JOR"),
+                    unescoRef = "326",
+                ),
+            ),
+            PlaceSnapshotEntryDto(
                 geoEntityId = "00000000-0000-0000-0000-000000000003",
                 entityType = "ATTRACTION",
                 name = "Matterhorn",
@@ -205,29 +255,96 @@ class ExploreMapLayoutJvmTest {
                     countryIso3s = listOf("CHE", "ITA"),
                 ),
             ),
+            PlaceSnapshotEntryDto(
+                geoEntityId = "00000000-0000-0000-0000-000000000005",
+                entityType = "ATTRACTION",
+                name = "Mont Blanc",
+                countryName = "Francja",
+                countryIso3 = "FRA",
+                lifecycleStatus = "ACTIVE",
+                latitude = 45.8326,
+                longitude = 6.865,
+                categoryCode = "PEAK",
+                rarityTier = "UNCOMMON",
+                worldSetCodes = listOf("WORLD_ICONS_250", "WORLD_PEAKS_VOLCANOES"),
+                explore = ExploreMetadata(
+                    prominence = 5,
+                    countryIso3s = listOf("FRA", "ITA"),
+                ),
+            ),
         )
+        val places = if (!dense) entries else {
+            val random = kotlin.random.Random(42)
+            val centers = listOf(46.0 to 9.0, 37.0 to -99.0, -13.0 to -61.0, 34.0 to 105.0, -21.0 to 135.0, 4.0 to 24.0)
+            data class Site(val name: String, val iso: String, val category: String, val lat: Double, val lon: Double)
+            val sites = listOf(
+                Site("Wieża Eiffla", "FRA", "LANDMARK", 48.858, 2.295),
+                Site("Fuji", "JPN", "VOLCANO", 35.36, 138.73),
+                Site("Wielki Kanion", "USA", "CANYON", 36.1, -112.1),
+                Site("Iguazú", "ARG", "WATERFALL", -25.69, -54.44),
+                Site("Zanzibar", "TZA", "ISLAND", -6.13, 39.32),
+                Site("Kilimandżaro", "TZA", "PEAK", -3.07, 37.35),
+                Site("Yellowstone", "USA", "PARK", 44.6, -110.5),
+                Site("Uluru", "AUS", "LANDMARK", -25.34, 131.04),
+                Site("Etna", "ITA", "VOLCANO", 37.75, 15.0),
+                Site("Atakama", "CHL", "DESERT", -24.5, -69.25),
+                Site("Góra Stołowa", "ZAF", "PEAK", -33.96, 18.4),
+                Site("Jostedalsbreen", "NOR", "GLACIER", 61.71, 6.92),
+                Site("Bali", "IDN", "ISLAND", -8.34, 115.1),
+                Site("Crater Lake", "USA", "PARK", 42.91, -122.15),
+                Site("Roraima", "VEN", "PEAK", 5.14, -60.76),
+                Site("Wadi Rum", "JOR", "DESERT", 29.57, 35.42),
+                Site("Santorini", "GRC", "ISLAND", 36.39, 25.46),
+                Site("Aoraki", "NZL", "PEAK", -43.59, 170.14),
+                Site("Seljalandsfoss", "ISL", "WATERFALL", 63.62, -19.99),
+                Site("Jungfraujoch", "CHE", "LANDMARK", 46.55, 7.99),
+                Site("Lanzarote", "ESP", "ISLAND", 29.05, -13.6),
+                Site("Sinabung", "IDN", "VOLCANO", 3.17, 98.39),
+                Site("Denali", "USA", "PEAK", 63.07, -151.01),
+                Site("Zion", "USA", "PARK", 37.3, -113.0),
+                Site("Komodo", "IDN", "ISLAND", -8.55, 119.45),
+                Site("Perito Moreno", "ARG", "GLACIER", -50.5, -73.14),
+                Site("Madera", "PRT", "ISLAND", 32.76, -16.96),
+                Site("Ararat", "TUR", "PEAK", 39.7, 44.3),
+                Site("Gobi", "MNG", "DESERT", 43.0, 105.0),
+                Site("Cotopaxi", "ECU", "VOLCANO", -0.68, -78.44),
+            )
+            entries + List(300) { i ->
+                val (lat, lon) = centers[i % centers.size]
+                val site = sites.getOrNull(i) ?: Site(
+                    "Test ${i + 1}", "FRA", sites[i % sites.size].category,
+                    lat + random.nextDouble(-18.0, 18.0), lon + random.nextDouble(-24.0, 24.0),
+                )
+                PlaceSnapshotEntryDto(
+                    geoEntityId = "00000000-0000-0000-0000-${(100 + i).toString().padStart(12, '0')}",
+                    entityType = "ATTRACTION", lifecycleStatus = "ACTIVE", name = site.name,
+                    latitude = site.lat, longitude = site.lon, categoryCode = site.category,
+                    countryIso3 = site.iso, countryName = site.iso,
+                    explore = ExploreMetadata(
+                        prominence = 10 + i, countryIso3s = listOf(site.iso),
+                        artKey = if (i == 0) "sight-eiffel-tower" else null,
+                    ),
+                )
+            }
+        }
         return PlaceSnapshotDto(
             version = "v-pl-layout",
-            places = entries,
+            places = places,
             exploreEdition = ExploreEdition(
-                activeAttractionCount = entries.size,
-                unescoKindsByRef = mapOf("274" to "MIXED", "252" to "CULTURAL"),
+                activeAttractionCount = places.size,
+                unescoKindsByRef = mapOf("274" to "MIXED", "252" to "CULTURAL", "326" to "CULTURAL"),
             ),
         )
     }
 
     @Test
-    fun `polish phone explore map renders cleanly at 100 and 200 percent text scale`() = runTest {
+    fun `polish phone explore map renders cleanly at 100 and 200 percent text scale`() = runTest(
+        // Extra high-resolution previews are written only on request; the assertions need the default minute.
+        timeout = (if (System.getenv("TRIPVENTORY_EXPLORE_PREVIEW_DIR").isNullOrBlank()) 60 else 300).seconds,
+    ) {
         val polish = UiStrings(UiLanguages.fromTag("pl"))
-        val store = PlaceLocalStore(LayoutStorage())
-        val snapshot = sampleSnapshot()
-        store.save(snapshot)
-        val sync = PlaceCatalogSync({ PlaceSnapshotFetch.NotModified }, store)
-        val catalogue = PlaceOfflineCatalogue(store = store, sync = sync, dispatcher = Dispatchers.Unconfined)
         val client = HttpClient(MockEngine { respond("", HttpStatusCode.ServiceUnavailable) })
         val api = KtorTravelDataApi(client, "https://api.tripventory.test", languageTag = "pl")
-        val readCache = OfflineReadCache(storage = LayoutStorage(), namespace = "pl-layout")
-        val outbox = OfflineOutbox(settings = LayoutSettings(), namespace = "pl-layout")
         val previewDir = System.getenv("TRIPVENTORY_EXPLORE_PREVIEW_DIR")
             ?.takeIf { it.isNotBlank() }
             ?.let { File(it).apply { mkdirs() } }
@@ -235,21 +352,47 @@ class ExploreMapLayoutJvmTest {
         try {
             suspend fun renderScenario(
                 name: String, fontScale: Float, filteredMixed: Boolean, width: Int = 390, wanted: Boolean = false,
-                scale: Float = 1f, been: Boolean = false, arrange: (ExploreViewModel) -> Unit = {},
+                allPins: Boolean = false, dense: Boolean = false,
+                scale: Float = 1f, been: Boolean = false, height: Int = 844, arrange: (ExploreViewModel) -> Unit = {},
                 taps: List<Offset> = emptyList(),
             ): ExploreViewModel {
-                val vm = ExploreViewModel("pl-layout-$name")
-                vm.camera.updateViewport(IntSize(width - 24, if (filteredMixed) 152 else 192), 1f)
-                vm.onViewportMeasured((width - 24).toFloat())
+                val store = PlaceLocalStore(LayoutStorage())
+                val snapshot = sampleSnapshot(dense)
+                store.save(snapshot)
+                val sync = PlaceCatalogSync({ PlaceSnapshotFetch.NotModified }, store)
+                val catalogue = PlaceOfflineCatalogue(store = store, sync = sync, dispatcher = Dispatchers.Unconfined)
+
+                val readCache = OfflineReadCache(storage = LayoutStorage(), namespace = "local")
+                val outbox = OfflineOutbox(settings = LayoutSettings(), namespace = "local")
+                val vm = ExploreViewModel("local")
+                val pane = when {
+                    width >= 1064 -> IntSize(524, if (dense) 480 else 612)
+                    width >= 864 -> IntSize(520, 718)
+                    filteredMixed -> IntSize(width - 24, 152)
+                    fontScale >= 1.5f -> IntSize(width - 24, 336)
+                    else -> IntSize(width - 24, 194)
+                }
+                vm.camera.updateViewport(pane, 1f)
+                vm.onViewportMeasured(pane.width.toFloat())
                 vm.loadCatalogue(catalogue, "pl")
                 vm.updateExploreSnapshot(
                     ExploreStoreSnapshot(
-                        accountNamespace = "pl-layout-$name",
+                        accountNamespace = "local",
                         state = if (wanted) {
                             val id = snapshot.places.first().geoEntityId
                             ExploreState(wantEpisodesByPlace = mapOf(id to listOf(
                                 WantEpisode("wanted", id, LocalDate(2026, 5, 1)),
                             )))
+                        } else if (width >= 864 || dense) {
+                            ExploreState(footprintBeenIds = buildSet {
+                                add(snapshot.places.first().geoEntityId)
+                                if (dense) {
+                                    addAll(snapshot.places.filter { it.name in setOf("Wieża Eiffla", "Petra", "Tadż Mahal") }
+                                        .map { it.geoEntityId })
+                                    addAll(snapshot.places.drop(35).filterIndexed { i, _ -> i % 8 == 0 }.map { it.geoEntityId })
+                                }
+                                if (allPins) add(snapshot.places.first { it.name == "Matterhorn" }.geoEntityId)
+                            })
                         } else if (been) ExploreState(footprintBeenIds = setOf(snapshot.places.last().geoEntityId))
                         else ExploreState.EMPTY,
                         serverRevision = "rev-1",
@@ -257,13 +400,14 @@ class ExploreMapLayoutJvmTest {
                         freshness = ExploreFreshness.FRESH,
                     )
                 )
+                vm.setShowAllPins(allPins)
+                if (dense) assertTrue(vm.uiState.value.nodes.size in 5..299)
                 if (filteredMixed) {
                     vm.applyUnescoBrowse(UnescoKind.MIXED)
                 }
 
                 arrange(vm)
 
-                val height = 844
                 val pixelWidth = (width * scale).toInt()
                 val pixelHeight = (height * scale).toInt()
                 val scene = ImageComposeScene(
@@ -282,18 +426,21 @@ class ExploreMapLayoutJvmTest {
                                 color = MaterialTheme.colorScheme.background,
                                 modifier = Modifier.fillMaxSize(),
                             ) {
-                                Box(Modifier.fillMaxSize().padding(12.dp)) {
+                                Box(Modifier.fillMaxSize().padding(horizontal = 8.dp, vertical = 4.dp)) {
                                     ExploreMapScreen(
+                                        visitSaveScope = androidx.compose.runtime.rememberCoroutineScope(),
                                         viewModel = vm,
                                         api = api,
                                         placeCatalogue = catalogue,
                                         readCache = readCache,
                                         offlineOutbox = outbox,
-                                        accountNamespace = "pl-layout-$name",
+                                        accountNamespace = "local",
                                         countryPrefsVersion = 0,
                                         active = true,
                                         onOpenEntity = {},
                                         onCheckIn = {},
+                                        onQuickCapture = {},
+                                        onOpenSettings = if (width < 840) ({}) else null,
                                     )
                                 }
                             }
@@ -311,7 +458,7 @@ class ExploreMapLayoutJvmTest {
                         scene.sendPointerEvent(PointerEventType.Release, position, button = PointerButton.Primary)
                         repeat(40) { time += 32_000_000L; scene.render(time).close() }
                     }
-                    if (scale > 1f) repeat(40) { time += 32_000_000L; scene.render(time).close() }
+                    if (scale > 1f || height != 844) repeat(40) { time += 32_000_000L; scene.render(time).close() }
                     val rendered = scene.render(time)
                     try {
                         Bitmap().use { bmp ->
@@ -326,6 +473,52 @@ class ExploreMapLayoutJvmTest {
                                 }
                             }
                             assertTrue(nonBackground > 2000, "Expected rich rendered Explore map & sheet pixels for $name")
+                        }
+                        if (dense && height == 844 && scale == 1f) {
+                            val rows = scene.semanticsOwners.flatMap { it.unmergedRootSemanticsNode.subtree().toList() }
+                                .filter { it.config.getOrNull(SemanticsProperties.TestTag)?.startsWith("explore-result-") == true }
+                            // The bottom navigation and safe insets are outside this isolated scene.
+                            val complete = rows.count {
+                                if (width < 864) it.boundsInRoot.width >= width * .8f && it.boundsInRoot.height >= 40f && it.boundsInRoot.bottom <= height - 88
+                                else it.boundsInRoot.height >= 48f
+                            }
+                            assertTrue(complete >= (if (width < 864) 10 else 20), "Only $complete complete results")
+                            assertTrue(vm.uiState.value.displayedIds.first() != snapshot.places.first().geoEntityId)
+                            assertTrue(snapshot.places.first().geoEntityId in vm.uiState.value.displayedIds)
+                            if (width >= 864) {
+                                val shortcut = scene.semanticsOwners.flatMap { it.unmergedRootSemanticsNode.subtree().toList() }
+                                    .single { it.config.getOrNull(SemanticsProperties.TestTag) == "explore-shortcut-PEAK" }
+                                val point = shortcut.boundsInRoot.center
+                                scene.sendPointerEvent(PointerEventType.Press, point, timeMillis = 100L, type = PointerType.Touch)
+                                scene.sendPointerEvent(PointerEventType.Release, point, timeMillis = 160L, type = PointerType.Touch)
+                                scene.render(180_000_000L).close()
+                                kotlin.test.assertEquals(setOf("PEAK"), vm.uiState.value.query.filter.categories)
+                                assertTrue(vm.uiState.value.displayedIds.isNotEmpty())
+                                assertTrue(vm.uiState.value.displayedIds.all { catalogueId ->
+                                    vm.uiState.value.catalogue?.index?.findById(catalogueId)?.categoryCode == "PEAK"
+                                })
+                            }
+                        }
+                        if (wanted && allPins) {
+                            fun nodes() = scene.semanticsOwners.flatMap { it.unmergedRootSemanticsNode.subtree().toList() }
+                            val tag = "explore-unesco-kind-${snapshot.places.first().geoEntityId}"
+                            val badge = nodes().single { it.config.getOrNull(SemanticsProperties.TestTag) == tag }
+                            val label = "UNESCO · ${polish.text(UnescoKind.MIXED.labelKey())}"
+                            fun showsLabel() = nodes().any { node ->
+                                node.config.getOrNull(SemanticsProperties.Text)?.any { it.text == label } == true
+                            }
+                            assertTrue(!showsLabel())
+                            val center = badge.boundsInRoot.center
+                            scene.sendPointerEvent(PointerEventType.Press, center, timeMillis = 100L, type = PointerType.Touch)
+                            scene.sendPointerEvent(PointerEventType.Release, center, timeMillis = 160L, type = PointerType.Touch)
+                            scene.render(180_000_000L).close()
+                            scene.render(420_000_000L).use { popup ->
+                                if (previewDir != null) popup.encodeToData(EncodedImageFormat.PNG)?.bytes?.let {
+                                    File(previewDir, "explore-polish-map-unesco.png").writeBytes(it)
+                                }
+                            }
+                            assertTrue(showsLabel(), "Tap must explain the UNESCO symbol")
+                            kotlin.test.assertNull(vm.uiState.value.selectedPlaceId)
                         }
                         assertTrue(vm.uiState.value.stateKnown, "Expected Explore stateKnown for $name")
                         kotlin.test.assertEquals("rev-1", vm.uiState.value.stateSnapshot.serverRevision)
@@ -344,20 +537,35 @@ class ExploreMapLayoutJvmTest {
                 return vm
             }
 
+            renderScenario("explore-polish-map-mobile", 1f, false, dense = true)
+            renderScenario("explore-polish-map-mobile-all", 1f, false, dense = true, allPins = true)
+            renderScenario("explore-polish-map-discover", 1f, false, width = 1120, dense = true)
+            renderScenario("explore-polish-map-dense", 1f, false, width = 1120, allPins = true, dense = true)
+            renderScenario("explore-polish-map-all", fontScale = 1f, filteredMixed = false, width = 1120, allPins = true)
+            renderScenario("explore-polish-map-wide", fontScale = 1f, filteredMixed = false, width = 1120)
+            renderScenario("explore-polish-map-phone-want", fontScale = 1f, filteredMixed = false, wanted = true, allPins = true)
             renderScenario("explore-polish-map-phone-100", fontScale = 1f, filteredMixed = false)
             renderScenario("explore-polish-map-phone-200", fontScale = 2f, filteredMixed = false)
             renderScenario("explore-polish-map-filtered-phone-100", fontScale = 1f, filteredMixed = true)
             renderScenario("explore-polish-map-want-narrow-200", fontScale = 2f, filteredMixed = false, width = 360, wanted = true)
 
             // Tapping a place overlays the map; the viewport the camera measures must stay the same.
-            val plain = renderScenario("explore-premium-plain", 1f, filteredMixed = false, scale = 2f, been = true)
-            val select: (ExploreViewModel) -> Unit = { it.selectPlaceAndCenter(snapshot.places.last().geoEntityId) }
+            val select: (ExploreViewModel) -> Unit = { it.selectPlaceAndCenter(sampleSnapshot().places.last().geoEntityId) }
             for (fontScale in listOf(1f, 2f)) {
+                val plain = renderScenario("explore-premium-plain-$fontScale", fontScale, filteredMixed = false, scale = 2f, been = true)
                 val selected = renderScenario("explore-premium-selected-$fontScale", fontScale, filteredMixed = false,
                     scale = 2f, been = true, arrange = select)
                 kotlin.test.assertEquals(plain.camera.viewportSize, selected.camera.viewportSize)
             }
             if (previewDir != null) {
+                renderScenario("full-phone-640", 1f, false, width = 360, height = 640, scale = 2f, dense = true, allPins = true)
+                renderScenario("full-phone-844", 1f, false, scale = 2f, dense = true, allPins = true)
+                renderScenario("full-phone-844-peek", 1f, false, height = 845, scale = 2f, dense = true, allPins = true,
+                    arrange = { it.setSheetStop(ExploreSheetStop.PEEK) })
+                renderScenario("full-phone-844-selected", 1f, false, scale = 2f, been = true, allPins = true, arrange = select)
+                for ((w, h) in listOf(960 to 768, 1340 to 900, 1820 to 1080, 2460 to 1340)) {
+                    renderScenario("full-web-$w", 1f, false, width = w, height = h, allPins = true, dense = true)
+                }
                 val filters = Offset(System.getenv("EXPLORE_FILTER_X")?.toFloatOrNull() ?: 354f, 36f)
                 renderScenario("explore-premium-filters", 1f, false, scale = 2f, taps = listOf(filters))
                 renderScenario("explore-premium-info", 1f, false, scale = 2f, taps = listOf(Offset(348f, 98f)))
@@ -398,47 +606,5 @@ class ExploreMapLayoutJvmTest {
                 }
             } finally { scene.close() }
         }
-    }
-
-    @Test
-    fun `visited countries read as calm indigo land`() {
-        val width = 390
-        val scene = ImageComposeScene(width = width * 2, height = 1000, density = Density(2f),
-            coroutineContext = Dispatchers.Unconfined) {
-            TripventoryTheme {
-                io.tripventory.compose.explore.map.AtlasBasemap(
-                    camera = androidx.compose.runtime.remember {
-                        io.tripventory.compose.explore.map.MapCameraState(
-                            io.tripventory.shared.explore.GeoPoint(48.0, 12.0), 3.5)
-                            .apply { updateViewport(IntSize(width * 2, 1000), 2f) }
-                    },
-                    visitedCountryKeys = setOf("PL", "IT", "CH", "AT", "POL", "ITA", "CHE", "AUT"),
-                    modifier = Modifier.fillMaxSize(),
-                )
-            }
-        }
-        try {
-            repeat(10) { scene.render(it * 32_000_000L).close(); Thread.sleep(20) }
-            val frame = scene.render(700_000_000L)
-            var indigo = 0
-            Bitmap().use { bmp ->
-                assertTrue(bmp.allocPixels(ImageInfo.makeN32Premul(width * 2, 1000)))
-                assertTrue(frame.readPixels(bmp))
-                for (y in 0 until 1000 step 4) for (x in 0 until width * 2 step 4) {
-                    val pixel = bmp.getColor(x, y)
-                    val red = pixel shr 16 and 0xFF
-                    val green = pixel shr 8 and 0xFF
-                    val blue = pixel and 0xFF
-                    assertTrue(green <= blue, "Visited or plain land must not turn green at $x,$y")
-                    if (blue > green + 40 && blue > 110 && red > 50) indigo++
-                }
-            }
-            val bytes = frame.encodeToData(EncodedImageFormat.PNG)?.bytes
-            frame.close()
-            System.getenv("TRIPVENTORY_EXPLORE_PREVIEW_DIR")?.takeIf { it.isNotBlank() }?.let {
-                if (bytes != null) File(it).apply { mkdirs() }.resolve("explore-visited-land.png").writeBytes(bytes)
-            }
-            assertTrue(indigo > 200, "Visited countries must stand out, found $indigo samples")
-        } finally { scene.close() }
     }
 }

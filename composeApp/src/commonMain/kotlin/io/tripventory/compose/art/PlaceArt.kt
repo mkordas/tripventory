@@ -236,6 +236,7 @@ internal fun DrawScope.drawPlaceArt(
     postmark: Postmark? = null,
     progress: Float = 1f,
     plateBackground: Boolean = true,
+    mapOutline: Boolean = false,
 ) {
     val clampedProgress = progress.coerceIn(0f, 1f)
     val palette = PlaceArtPalette.forTheme(
@@ -274,6 +275,7 @@ internal fun DrawScope.drawPlaceArt(
             translate(left = originX + inset, top = originY + inset)
             scale(scaleX = scale, scaleY = scale, pivot = Offset.Zero)
         }) {
+            if (mapOutline) drawMapOutline(drawing, state)
             drawPlaceArtLayers(drawing, state, lod, palette, clampedProgress)
         }
     } else {
@@ -299,6 +301,25 @@ internal fun DrawScope.drawPlaceArt(
     if (postmark != null && (state == InkState.INKED || state == InkState.GO_AGAIN)) {
         drawPostmarkStamp(palette, lod, originX, originY, side)
     }
+}
+
+// Paint once into the cached marker bitmap, in the same 96-unit coordinates as the SVG.
+// The dark outside edge separates pale stone and snow from both land and ocean.
+private fun DrawScope.drawMapOutline(drawing: PlaceArtDrawing, state: InkState) {
+    val shapes = drawing.layers.filter { it.id != PlaceArtLayerId.BACKDROP }
+        .flatMap { it.shapes }.map { it.toComposePath() to (it.strokeWidth?.units ?: 0f) }
+    fun contour(color: Color, width: Float) {
+        for ((path, stroke) in shapes) {
+            drawPath(path, color, style = Stroke(width + stroke, cap = StrokeCap.Round, join = StrokeJoin.Round))
+        }
+    }
+    val edge = when (state) {
+        InkState.INKED, InkState.GO_AGAIN -> Color(0xFFD1FBE8)
+        InkState.WANT -> Color(0xFFFFD488)
+        InkState.GHOST -> Color(0xFFD6DFEC)
+    }
+    contour(Color(0xFF0B1C2F), 10f)
+    contour(edge, 5f)
 }
 
 private fun DrawScope.drawPlaceArtLayers(

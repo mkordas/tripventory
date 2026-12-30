@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.material.icons.Icons
@@ -53,9 +54,12 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import kotlin.math.roundToInt
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.OfflineMode
 import io.tripventory.compose.TravelDataApi
@@ -85,6 +89,25 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 
+/** A small minimum leaves a usable map with expanded filters; the outer list may then scroll. */
+internal fun exploreWidePaneHeight(routeContentHeight: Dp?, windowHeight: Dp, precedingContent: Dp, boundedHeight: Dp?): Dp {
+    if (routeContentHeight == null && boundedHeight != null) return boundedHeight
+    val desired = ((routeContentHeight ?: windowHeight) - precedingContent).coerceAtLeast(320.dp)
+    return if (boundedHeight != null) minOf(desired, boundedHeight) else desired
+}
+
+/** Extra width goes to more columns of places, so a large screen shows more of the catalogue at once. */
+internal fun exploreListColumns(width: Dp): Int = when {
+    width >= 2200.dp -> 4
+    width >= 1600.dp -> 3
+    width >= 1040.dp -> 2
+    else -> 1
+}
+
+/** The map keeps at least half of the panel; the list takes about 300 dp per column. */
+internal fun exploreListWidth(width: Dp, columns: Int): Dp =
+    if (columns > 1) minOf(310.dp * columns, width * 0.5f) else (width * .38f).coerceIn(320.dp, 460.dp)
+
 /**
  * Primary map-first Explore experience (`TV-808`):
  * - Wide screens: interactive ATLAS map beside the synchronized counter + place list pane.
@@ -110,12 +133,22 @@ internal fun ExploreMapScreen(
     refreshOfflineQueue: suspend () -> Unit = {},
     sharedStore: ExploreStateStore? = null,
     onOpenCandidatePreview: (() -> Unit)? = null,
+    onQuickCapture: (() -> Unit)? = null,
+    onOpenSettings: (() -> Unit)? = null,
+    visitSaveScope: kotlinx.coroutines.CoroutineScope,
+    onVisitsChanged: () -> Unit = {},
+    wideRouteContentHeight: Dp? = null,
     ledgerFlights: LedgerFlights? = null,
 ) {
     val strings = LocalUiStrings.current
     val focusManager = LocalFocusManager.current
     val scope = rememberCoroutineScope()
     val rawUiState by viewModel.uiState.collectAsState()
+    val exploreStore = remember(sharedStore, accountNamespace, api, readCache, offlineOutbox) {
+        sharedStore ?: ExploreStateStore(accountNamespace, api, readCache, offlineOutbox)
+    }
+    val observedExploreSnapshot by exploreStore.snapshot.collectAsState()
+    val exploreSnapshot = exploreStore.snapshot.value.let { if (it == observedExploreSnapshot) observedExploreSnapshot else it }
     val disconnected by OfflineMode.disconnected.collectAsState()
     val countryFrame = io.tripventory.compose.privateHistoryFrame(readCache, exploreCountryProjectionKeys)
     var countryProjection by remember(viewModel, readCache, accountNamespace) {
@@ -123,7 +156,9 @@ internal fun ExploreMapScreen(
     }
     val visibleCountryProgress = if (countryFrame.denied) null
         else countryProjection?.visible(readCache, exploreCountryProjectionKeys)
-    val uiState = remember(rawUiState, visibleCountryProgress) { rawUiState.withCountryProjection(visibleCountryProgress) }
+    val uiState = remember(rawUiState, visibleCountryProgress, exploreSnapshot) {
+        rawUiState.withVisibleExploreSnapshot(exploreSnapshot).withCountryProjection(visibleCountryProgress)
+    }
     val editorial by viewModel.editorial.collectAsState()
     // The basic catalogue is useful immediately, but the count is final only after the
     // validated edition, editorial additions and personal progress have all arrived.
@@ -134,13 +169,9 @@ internal fun ExploreMapScreen(
     }
     val hasPublishedScores = remember(uiState.catalogue) { uiState.catalogue?.places?.any { it.publishedScore != null } == true }
 
-    val exploreStore = remember(sharedStore, accountNamespace, api, readCache, offlineOutbox) {
-        sharedStore ?: ExploreStateStore(accountNamespace, api, readCache, offlineOutbox)
-    }
-    val exploreSnapshot by exploreStore.snapshot.collectAsState()
     var storeInitialized by remember(exploreStore) { mutableStateOf(false) }
     LaunchedEffect(exploreSnapshot, storeInitialized) {
-        if (storeInitialized) {
+        if (storeInitialized || exploreSnapshot.freshness == ExploreFreshness.AUTHORIZATION_DENIED) {
             viewModel.updateExploreSnapshot(exploreSnapshot)
         }
     }
@@ -180,6 +211,7 @@ internal fun ExploreMapScreen(
         if (active && !disconnected && uiState.timeMachineActive && exploreSnapshot.historyRevision != null) exploreStore.ensureFullHistory()
     }
 
+    var visitRevision by remember(accountNamespace) { mutableIntStateOf(0) }
     // Other account surfaces can revalidate this scope. Rehydrate only the stamped local copy
     // on a revocation/grant transition; do not start a new network read or retry a denial here.
     LaunchedEffect(readCache, viewModel, accountNamespace, active, countryPrefsVersion, strings.language.code,
@@ -192,7 +224,7 @@ internal fun ExploreMapScreen(
         }
     }
 
-    LaunchedEffect(api, readCache, accountNamespace, countryPrefsVersion, strings.language.code, active, disconnected) {
+    LaunchedEffect(api, readCache, accountNamespace, countryPrefsVersion, strings.language.code, active, disconnected, visitRevision) {
         if (!active) return@LaunchedEffect
         if (disconnected || OfflineMode.disconnected.value) return@LaunchedEffect
         val fresh = refreshExploreCountryProjection(readCache) { api.countriesProgress() }
@@ -206,8 +238,27 @@ internal fun ExploreMapScreen(
         viewModel.selectPlace(id)
         onOpenEntity(id)
     }
-    val actionSession = remember(exploreStore, scope) { ExploreActionSession(exploreStore, scope) }
-    actionSession.onBeen = onCheckIn
+    val actionSession = remember(exploreStore, scope, visitSaveScope, exploreSnapshot.accessEpoch()) {
+        ExploreActionSession(exploreStore, scope, visitSaveScope)
+    }
+    actionSession.onBeen = visit@{ id ->
+        if (OfflineMode.disconnected.value) { actionSession.quickVisitUnavailableOffline(); return@visit }
+        // Bind before the coroutine starts; a later login cannot inherit this click or its retry.
+        val stamp = readCache.privateReadRevocations.value
+        val keys = listOf(OfflineReadCache.KEY_VISIT_TIMELINE, OfflineReadCache.KEY_EXPLORE_STATE)
+        val scopedApi = api.forExploreQuickVisit(accountNamespace) {
+            val current = readCache.privateReadRevocations.value
+            keys.all { stamp.currentFor(current, it) && !readCache.privateReadDenied(it) }
+        }
+        actionSession.launchVisit {
+            actionSession.quickVisit(id, scopedApi, onReconciled = { visitRevision++ }) {
+                if (viewModel.uiState.value.timeMachineActive) QuickVisitResult.CHOICE_REQUIRED
+                else markFirstExploreVisit(requireNotNull(scopedApi), id, { target ->
+                    if (scope.coroutineContext[kotlinx.coroutines.Job]?.isActive == true) onCheckIn(target)
+                }) { onVisitsChanged() }
+            }
+        }
+    }
     actionSession.afterChange = refreshOfflineQueue
     LaunchedEffect(uiState.timeMachineActive) {
         if (uiState.timeMachineActive) actionSession.stopSelecting()
@@ -343,7 +394,7 @@ internal fun ExploreMapScreen(
             modifier = fieldModifier.heightIn(min = 48.dp),
         ) {
             Row(
-                modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp),
+                modifier = Modifier.fillMaxWidth().padding(start = if (shortHint) 10.dp else 16.dp, end = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(if (compact) 4.dp else 10.dp),
             ) {
@@ -359,7 +410,7 @@ internal fun ExploreMapScreen(
                 ) {
                     if (queryState.text.isEmpty()) {
                         Text(
-                            text = if (shortHint) strings.text(UiTextWorld.EXPLORE_MAP_SEARCH_COMPACT) else mapSearchLabel,
+                            text = if (shortHint) strings.text(UiTextWorld.EXPLORE_MAP_SEARCH_SHORT) else mapSearchLabel,
                             modifier = Modifier.testTag("explore-search-placeholder"),
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -432,15 +483,15 @@ internal fun ExploreMapScreen(
         timeMachineActive = uiState.timeMachineActive,
     )
 
-    val lensActions: @Composable (Boolean) -> Unit = { compact ->
+    val lensActions: @Composable () -> Unit = {
         AroundMeLensChip(
             selected = aroundMeSession != null,
-            compact = compact,
+            compact = true,
             onToggle = { toggleAroundMeLens() },
         )
         ExploreTimeMachineToggle(
             active = uiState.timeMachineActive,
-            compact = compact,
+            compact = true,
             onToggle = {
                 focusManager.clearFocus(force = true)
                 viewModel.setTimeMachineActive(!uiState.timeMachineActive)
@@ -449,7 +500,7 @@ internal fun ExploreMapScreen(
         SurpriseMe(
             candidateIds = surpriseCandidates,
             seed = surpriseSeed,
-            compact = compact,
+            compact = true,
             onSelectPlace = { id -> viewModel.selectPlaceAndCenter(id) },
         )
     }
@@ -531,8 +582,7 @@ internal fun ExploreMapScreen(
         }
     }
 
-    val toolbarChips: @Composable (Boolean) -> Unit = { compact ->
-        if (!compact) lensActions(false)
+    val toolbarChips: @Composable () -> Unit = {
         ExploreFilterToggle(
             activeCount = activeFilterCount,
             expanded = filterBarVisible,
@@ -563,11 +613,25 @@ internal fun ExploreMapScreen(
             }
         }
     val fontScale = LocalDensity.current.fontScale.coerceAtLeast(1f)
+    var mapScreenTopPx by remember { mutableIntStateOf(0) }
+    var chromeTopPx by remember { mutableIntStateOf(0) }
     androidx.compose.runtime.CompositionLocalProvider(LocalWindow provides flightWindow) {
     Column(
-        modifier = Modifier.fillMaxWidth().testTag("explore-map-screen"),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+        // Parent-relative offsets represent tabs and toolbar, never the outer list's scroll offset.
+        modifier = Modifier.fillMaxWidth().testTag("explore-map-screen").onGloballyPositioned {
+            mapScreenTopPx = it.positionInParent().y.roundToInt()
+        },
+        verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
+        if (uiState.stateSnapshot.freshness == ExploreFreshness.AUTHORIZATION_DENIED) {
+            Row(Modifier.fillMaxWidth().testTag("explore-access-retry"), verticalAlignment = Alignment.CenterVertically) {
+                Text(strings.text(UiTextWorld.EXPLORE_STATE_ACCESS_UNAVAILABLE), modifier = Modifier.weight(1f),
+                    style = MaterialTheme.typography.bodyMedium)
+                TextButton(onClick = { scope.launch { exploreStore.refresh() } }, enabled = !disconnected) {
+                    Text(strings.text(UiText.STATE_RETRY))
+                }
+            }
+        }
         val window = flightWindow
         if (window != null && active) {
             WindowPanel(window, oneShotLocation, readCache, uiState.catalogue?.index, { point ->
@@ -576,18 +640,22 @@ internal fun ExploreMapScreen(
                 viewModel.onMapSettled(viewModel.camera.visibleBounds, viewModel.camera.integerZoom)
             }, openEntity, { flightWindow = null }, handoffSource = handoffSource)
         } else BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
-            // The additional labelled Time Machine chip consumes roughly 130 dp at default scale.
             // Switch to the two-row desktop layout before it squeezes the search editor out of the toolbar.
-            val wideToolbar = (if (onOpenCandidatePreview == null) 1100.dp else 1260.dp) +
+            val wideToolbar = (if (onOpenCandidatePreview == null) 1560.dp else 1800.dp) +
                 if (io.tripventory.compose.explore.lens.LocalTripSources.current?.planned?.isNotEmpty() == true) 180.dp else 0.dp
             val phoneChrome = maxWidth < 840.dp
             // A narrow toolbar may still have enough room for the full hint.
             val shortSearchHint = maxWidth < 520.dp * fontScale
             if (phoneChrome) {
                 // Single phone chrome row above the map: search, locate, shuffle and folded controls (TV-1022 D3).
+                // Capture and Settings share it whenever they fit, which gives the map a whole row back.
+                val globalActions = onQuickCapture != null || onOpenSettings != null
+                val inlineActions = maxWidth >= 336.dp && fontScale <= 1.15f
+                Column {
+                if (globalActions && !inlineActions) ExplorePhoneHeader(onQuickCapture, onOpenSettings)
                 Row(
                     modifier = Modifier.fillMaxWidth().testTag("explore-phone-toolbar"),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    horizontalArrangement = Arrangement.spacedBy(if (globalActions && inlineActions) 2.dp else 6.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     movableSearchField(Modifier.weight(1f), true, shortSearchHint)
@@ -612,15 +680,20 @@ internal fun ExploreMapScreen(
                         },
                         modifier = Modifier.focusRequester(filterToggleFocus),
                     )
+                    // A typed query needs the width more than these two do.
+                    if (inlineActions && queryState.text.isEmpty()) ExploreGlobalActions(onQuickCapture, onOpenSettings)
+                }
                 }
             } else if (maxWidth >= wideToolbar * fontScale) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     movableSearchField(Modifier.weight(1f), false, false)
-                    toolbarChips(false)
+                    lensActions()
+                    toolbarChips()
+                    ExploreGlobalActions(onQuickCapture, onOpenSettings)
                 }
             } else {
                 Column(
@@ -633,14 +706,15 @@ internal fun ExploreMapScreen(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         movableSearchField(Modifier.weight(1f), true, shortSearchHint)
-                        lensActions(true)
+                        lensActions()
+                        ExploreGlobalActions(onQuickCapture, onOpenSettings)
                     }
                     FlowRow(
                         modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(4.dp),
                         verticalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
-                        toolbarChips(true)
+                        toolbarChips()
                     }
                 }
             }
@@ -787,19 +861,30 @@ internal fun ExploreMapScreen(
 
         // Don't expose live Want/Been actions on a historical map snapshot.
         CompositionLocalProvider(LocalExploreActions provides actionSession.takeUnless { uiState.timeMachineActive }) {
-        BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+        BoxWithConstraints(modifier = Modifier.fillMaxWidth().onGloballyPositioned {
+            chromeTopPx = it.positionInParent().y.roundToInt()
+        }) {
             val wide = maxWidth >= 840.dp
+            val density = LocalDensity.current
+            val windowHeight = with(density) {
+                androidx.compose.ui.platform.LocalWindowInfo.current.containerSize.height.toDp()
+            }
+            val precedingContent = with(density) { (mapScreenTopPx + chromeTopPx).toDp() }
+            val paneHeight = exploreWidePaneHeight(
+                wideRouteContentHeight, windowHeight, precedingContent,
+                maxHeight.takeIf { constraints.hasBoundedHeight },
+            )
             if (wide) {
                 if (uiState.mapHidden) {
                     Surface(
-                        shape = RoundedCornerShape(20.dp),
+                        shape = RoundedCornerShape(16.dp),
                         color = MaterialTheme.colorScheme.surfaceContainerLow,
                         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.25f)),
-                        modifier = Modifier.fillMaxWidth().height(560.dp).testTag("explore-full-list-mode"),
+                        modifier = Modifier.fillMaxWidth().height(paneHeight).testTag("explore-full-list-mode"),
                     ) {
                         Column(
-                            modifier = Modifier.fillMaxSize().padding(14.dp),
-                            verticalArrangement = Arrangement.spacedBy(10.dp),
+                            modifier = Modifier.fillMaxSize().padding(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp),
                         ) {
                             ExploreCounterLine(
                                 countSourcesReady = countSourcesReady,
@@ -840,11 +925,17 @@ internal fun ExploreMapScreen(
                         }
                     }
                 } else {
+                    val multiColumn = fontScale <= 1.15f &&
+                        uiState.query.filter.queryText.isNullOrBlank() && !uiState.showUnmapped &&
+                        !uiState.huntLensActive && !uiState.dreamMapActive && aroundMeSession == null
+                    val columns = if (multiColumn) exploreListColumns(maxWidth) else 1
+                    val listWidth = exploreListWidth(maxWidth, columns)
+                    val mapWidth = maxWidth - listWidth - 8.dp
                     Row(
-                        modifier = Modifier.fillMaxWidth().height(560.dp),
-                        horizontalArrangement = Arrangement.spacedBy(16.dp),
+                        modifier = Modifier.fillMaxWidth().height(paneHeight),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
-                        Box(modifier = Modifier.weight(1.35f).fillMaxHeight()) {
+                        Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                             ExploreInteractiveMapPane(
                                 viewModel = viewModel,
                                 uiState = uiState,
@@ -853,23 +944,26 @@ internal fun ExploreMapScreen(
                                 onOpenEntity = openEntity,
                                 aroundMeSession = aroundMeSession,
                                 onOpenFlightMode = openFlightMode,
-                                dockPreview = (uiState.selectedPlaceId?.let { id ->
-                                    uiState.catalogue?.index?.findById(id)?.componentCount
-                                } ?: 0) > 1,
-                                modifier = Modifier.fillMaxSize(),
+                                modifier = Modifier.fillMaxWidth().weight(1f),
                             )
+                            if (columns > 1 && paneHeight >= 610.dp && paneHeight > mapWidth * .85f &&
+                                !uiState.timeMachineActive && window == null
+                            ) {
+                                ExploreCategoryShortcuts(uiState, viewModel::toggleCategory)
+                            }
                         }
                         Surface(
-                            shape = RoundedCornerShape(20.dp),
+                            shape = RoundedCornerShape(16.dp),
                             color = MaterialTheme.colorScheme.surfaceContainerLow,
                             border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.25f)),
-                            modifier = Modifier.weight(1f).fillMaxHeight(),
+                            modifier = Modifier.width(listWidth).fillMaxHeight(),
                         ) {
                             Column(
-                                modifier = Modifier.fillMaxSize().padding(14.dp),
-                                verticalArrangement = Arrangement.spacedBy(10.dp),
+                                modifier = Modifier.fillMaxSize().padding(horizontal = 8.dp),
+                                verticalArrangement = Arrangement.spacedBy(4.dp),
                             ) {
                                 ExploreCounterLine(
+                                    compactBulkSelect = true,
                                     countSourcesReady = countSourcesReady,
                                     nearbyScope = aroundMeSession != null,
                                     counts = when {
@@ -900,6 +994,7 @@ internal fun ExploreMapScreen(
                                     )
                                 } else {
                                     ExploreSynchronizedList(
+                                        columns = columns,
                                         uiState = uiState,
                                         viewModel = viewModel,
                                         onOpenEntity = openEntity,
@@ -914,6 +1009,11 @@ internal fun ExploreMapScreen(
                 }
             } else {
                 PhoneExploreSheetLayout(
+                    phoneRows = maxWidth >= 312.dp && fontScale <= 1.15f &&
+                        uiState.query.filter.queryText.isNullOrBlank() && !uiState.mapHidden &&
+                        !uiState.showUnmapped && !uiState.huntLensActive && !uiState.dreamMapActive &&
+                        aroundMeSession == null,
+                    windowHeightDp = windowHeight.value,
                     viewModel = viewModel,
                     uiState = uiState,
                     countSourcesReady = countSourcesReady,
@@ -954,223 +1054,4 @@ internal fun ExploreMapScreen(
 private fun MapCameraState.isAwayFrom(session: AroundMeSession): Boolean {
     val home = session.origin ?: return false
     return session.shouldReturn(center, zoom, aroundMeZoom(session.radiusIndex, home, this))
-}
-
-/** Phone map height. Deliberately independent of the selected place, so a tap never moves the page. */
-internal fun phoneMapHeight(filtersOpen: Boolean, unescoBar: Boolean, solarCard: Boolean): Dp = when {
-    filtersOpen -> 200.dp
-    unescoBar -> 296.dp
-    // The sunrise card takes its own height from the map, so the sheet below stays in place.
-    solarCard -> 504.dp - SOLAR_CARD_HEIGHT - 8.dp
-    // Give the Explore map >= 55% of the first 390x844 phone viewport (TV-1022 D3).
-    else -> 504.dp
-}
-
-@Composable
-private fun PhoneExploreSheetLayout(
-    viewModel: ExploreViewModel,
-    uiState: ExploreUiState,
-    countSourcesReady: Boolean,
-    api: TravelDataApi,
-    active: Boolean,
-    onOpenEntity: (String) -> Unit,
-    onRetryCatalogue: () -> Unit,
-    onClearFilters: () -> Unit,
-    filterBarVisible: Boolean,
-    aroundMeSession: AroundMeSession?,
-    onAroundMeRadiusChange: (Int) -> Unit,
-    onOpenFlightMode: () -> Unit,
-    onCloseFilters: () -> Unit,
-) {
-    val strings = LocalUiStrings.current
-    val focusManager = LocalFocusManager.current
-    val dragThresholdPx = with(LocalDensity.current) { 24.dp.toPx() }
-    var dragAccumulatedPx by remember { mutableFloatStateOf(0f) }
-
-    // An open filter panel would leave no room for the chosen place, so choosing one finishes filtering.
-    val closeFilters by rememberUpdatedState(onCloseFilters)
-    LaunchedEffect(uiState.selectedPlaceId) { if (uiState.selectedPlaceId != null) closeFilters() }
-
-    val showList = uiState.mapHidden || uiState.sheetStop != ExploreSheetStop.PEEK
-    val isExpandedList = uiState.mapHidden || uiState.sheetStop == ExploreSheetStop.FULL
-
-    Column(
-        modifier = Modifier.fillMaxWidth().testTag("explore-phone-sheet-host"),
-        verticalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        if (!uiState.mapHidden && uiState.sheetStop != ExploreSheetStop.FULL) {
-            // Selecting a place must never change this height: the card floats over the same map.
-            val mapHeight = phoneMapHeight(
-                filtersOpen = filterBarVisible,
-                unescoBar = uiState.unescoBarVisible,
-                solarCard = aroundMeSession?.locationResolved == true,
-            )
-            ExploreInteractiveMapPane(
-                viewModel = viewModel,
-                uiState = uiState,
-                api = api,
-                active = active,
-                onOpenEntity = onOpenEntity,
-                aroundMeSession = aroundMeSession,
-                onOpenFlightMode = onOpenFlightMode,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(mapHeight),
-            )
-        }
-
-        val sheetModifier = if (uiState.mapHidden) {
-            Modifier.fillMaxWidth().testTag("explore-full-list-mode")
-        } else {
-            Modifier.fillMaxWidth()
-        }
-        Surface(
-            shape = RoundedCornerShape(20.dp),
-            color = MaterialTheme.colorScheme.surfaceContainerLow,
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.25f)),
-            modifier = sheetModifier,
-        ) {
-            Column(
-                modifier = Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 6.dp, bottom = 8.dp),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .draggable(
-                            orientation = Orientation.Vertical,
-                            state = rememberDraggableState { delta -> dragAccumulatedPx += delta },
-                            onDragStarted = { dragAccumulatedPx = 0f },
-                            onDragStopped = {
-                                val nextStop = when {
-                                    dragAccumulatedPx <= -dragThresholdPx -> when (uiState.sheetStop) {
-                                        ExploreSheetStop.PEEK -> ExploreSheetStop.HALF
-                                        ExploreSheetStop.HALF, ExploreSheetStop.FULL -> ExploreSheetStop.FULL
-                                    }
-                                    dragAccumulatedPx >= dragThresholdPx -> when (uiState.sheetStop) {
-                                        ExploreSheetStop.FULL -> ExploreSheetStop.HALF
-                                        ExploreSheetStop.HALF, ExploreSheetStop.PEEK -> ExploreSheetStop.PEEK
-                                    }
-                                    else -> uiState.sheetStop
-                                }
-                                if (nextStop != uiState.sheetStop) {
-                                    focusManager.clearFocus(force = true)
-                                    viewModel.setSheetStop(nextStop)
-                                }
-                                dragAccumulatedPx = 0f
-                            },
-                        ),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(2.dp),
-                ) {
-                    if (!uiState.mapHidden) {
-                        Box(
-                            modifier = Modifier
-                                .padding(top = 2.dp)
-                                .size(width = 36.dp, height = 4.dp)
-                                .background(
-                                    MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f),
-                                    RoundedCornerShape(2.dp),
-                                )
-                                .testTag("explore-sheet-handle")
-                        )
-                    }
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(4.dp),
-                    ) {
-                        ExploreCounterLine(
-                            countSourcesReady = countSourcesReady,
-                            nearbyScope = aroundMeSession != null,
-                            counts = when {
-                                uiState.isGlobalListScope -> uiState.viewportResult.counts
-                                uiState.huntLensActive -> huntLensCounts(uiState.viewportResult)
-                                uiState.showUnmapped -> uiState.viewportResult.unmappedCounts
-                                else -> uiState.viewportResult.mappedCounts
-                            },
-                            unmappedCount = uiState.viewportResult.unmappedCounts.total,
-                            isGlobalScope = uiState.isGlobalListScope || uiState.showUnmapped || uiState.huntLensActive,
-                            stateKnown = uiState.stateKnown,
-                            statusFilterPending = uiState.statusFilterPending,
-                            showingUnmapped = uiState.showUnmapped,
-                            onToggleUnmapped = { viewModel.setShowUnmapped(!uiState.showUnmapped) },
-                            modifier = Modifier.weight(1f),
-                            showBulkSelect = showList && !uiState.stateSnapshot.editionMismatch,
-                            compactBulkSelect = true,
-                            showInfo = uiState.mapHidden,
-                        )
-                        if (!uiState.mapHidden && uiState.sheetStop != ExploreSheetStop.PEEK) {
-                            IconButton(
-                                onClick = {
-                                    focusManager.clearFocus(force = true)
-                                    val target = if (uiState.sheetStop == ExploreSheetStop.FULL) {
-                                        ExploreSheetStop.HALF
-                                    } else {
-                                        ExploreSheetStop.PEEK
-                                    }
-                                    viewModel.setSheetStop(target)
-                                },
-                                modifier = Modifier.size(48.dp).testTag("explore-sheet-collapse"),
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Filled.KeyboardArrowDown,
-                                    contentDescription = strings.text(UiTextWorld.EXPLORE_SHEET_COLLAPSE),
-                                )
-                            }
-                        }
-                        if (!uiState.mapHidden && uiState.sheetStop != ExploreSheetStop.FULL) {
-                            IconButton(
-                                onClick = {
-                                    focusManager.clearFocus(force = true)
-                                    val target = if (uiState.sheetStop == ExploreSheetStop.PEEK) {
-                                        ExploreSheetStop.HALF
-                                    } else {
-                                        ExploreSheetStop.FULL
-                                    }
-                                    viewModel.setSheetStop(target)
-                                },
-                                modifier = Modifier.size(48.dp).testTag("explore-sheet-expand"),
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Filled.KeyboardArrowUp,
-                                    contentDescription = strings.text(UiTextWorld.EXPLORE_SHEET_EXPAND),
-                                )
-                            }
-                        }
-                    }
-                }
-
-                if (showList) {
-                    val aroundSession = aroundMeSession
-                    if (aroundSession != null) {
-                        AroundMeResults(
-                            session = aroundSession,
-                            index = uiState.catalogue?.index,
-                            filter = uiState.query.filter,
-                            state = uiState.effectiveExploreState,
-                            stateKnown = uiState.stateKnown,
-                            onRadiusChange = onAroundMeRadiusChange,
-                            onSelectPlace = viewModel::selectPlaceAndCenter,
-                            onOpenPlace = onOpenEntity,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(if (isExpandedList) 500.dp else 320.dp),
-                        )
-                    } else {
-                        ExploreSynchronizedList(
-                            uiState = uiState,
-                            viewModel = viewModel,
-                            onOpenEntity = onOpenEntity,
-                            onRetryCatalogue = onRetryCatalogue,
-                            onClearFilters = onClearFilters,
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .height(if (isExpandedList) 500.dp else 320.dp),
-                        )
-                    }
-                }
-            }
-        }
-    }
 }

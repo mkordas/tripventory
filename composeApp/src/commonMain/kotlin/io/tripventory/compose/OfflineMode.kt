@@ -13,14 +13,18 @@ import io.ktor.client.plugins.ResponseException
 import io.tripventory.compose.common.ScreenStateNotice
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.io.IOException
 
 // Device-wide connectivity only. Never keep requests, account identifiers or responses here.
 internal object OfflineMode {
     val disconnected = MutableStateFlow(false)
     val unreachable = MutableStateFlow(false)
+    private val connectionChanges = MutableStateFlow(0L)
+    val connectionEpoch: Long get() = connectionChanges.value
 
     fun browserOnline(online: Boolean) {
+        if (disconnected.value == online) connectionChanges.update { it + 1 }
         unreachable.value = false
         disconnected.value = !online
     }

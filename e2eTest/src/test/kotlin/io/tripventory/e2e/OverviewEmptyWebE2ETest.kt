@@ -43,6 +43,16 @@ class OverviewEmptyWebE2ETest : WebE2ESupport() {
                 { held.toList().forEach { it.resume() }; held.clear() },
             )
             assertTrue(response.ok(), "The real empty dashboard response must succeed")
+            // Loading can leave the lazy list scrolled below the new welcome panel.
+            // Reacquire the actual entry before checking visibility and the empty state.
+            val entry = page.locator("#first-atlas-entry")
+            page.waitForCondition {
+                if (entry.isVisible) true else {
+                    page.mouse().wheel(0.0, -list.height / 3)
+                    false
+                }
+            }
+            assertThat(entry).isVisible()
             waitForFirstAtlasControls()
             assertThat(page.locator("#overview-sets")).hasCount(0)
             assertThat(page.locator("#overview-countries")).hasCount(0)
@@ -51,7 +61,7 @@ class OverviewEmptyWebE2ETest : WebE2ESupport() {
             val welcomeHeader = page.locator("#first-atlas-header")
             page.waitForCondition {
                 val viewport = checkNotNull(page.locator("#main-scroll-list").boundingBox())
-                val header = welcomeHeader.boundingBox()
+                val header = if (welcomeHeader.isVisible) welcomeHeader.boundingBox() else null
                 if (header != null && header.y >= viewport.y &&
                     header.y + header.height <= viewport.y + viewport.height) true
                 else {

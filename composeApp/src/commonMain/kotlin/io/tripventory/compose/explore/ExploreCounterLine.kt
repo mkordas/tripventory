@@ -3,6 +3,7 @@ package io.tripventory.compose.explore
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -38,6 +39,7 @@ internal fun ExploreCounterLine(
     showBulkSelect: Boolean = false,
     compactBulkSelect: Boolean = false,
     nearbyScope: Boolean = false,
+    narrow: Boolean = false,
     countSourcesReady: Boolean = false,
     showInfo: Boolean = false,
 ) {
@@ -77,20 +79,13 @@ internal fun ExploreCounterLine(
             )
     }
 
-    FlowRow(
-        modifier = modifier.fillMaxWidth().then(
-            if (countSourcesReady) Modifier.testTag("explore-counter-complete") else Modifier
-        ),
-        horizontalArrangement = Arrangement.spacedBy(4.dp),
-        verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
-    ) {
+    val summary: @Composable (Modifier) -> Unit = { summaryModifier ->
         Text(
             text = summaryText,
-            style = MaterialTheme.typography.titleSmall,
+            style = if (narrow) MaterialTheme.typography.labelMedium else MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.SemiBold,
             color = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier
-                .align(Alignment.CenterVertically)
+            modifier = summaryModifier
                 .testTag("explore-counter-line")
                 .semantics { liveRegion = LiveRegionMode.Polite },
         )
@@ -100,6 +95,17 @@ internal fun ExploreCounterLine(
                 ExploreBulkSelectButton(session, compactBulkSelect)
             }
         }
+    }
+    FlowRow(
+        modifier = modifier.fillMaxWidth().then(
+            if (countSourcesReady) Modifier.testTag("explore-counter-complete") else Modifier
+        ),
+        horizontalArrangement = Arrangement.spacedBy(if (narrow) 0.dp else 4.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
+    ) {
+        // On a narrow phone a long count wraps inside its own space instead of pushing the action to a new line.
+        if (narrow) Row(verticalAlignment = Alignment.CenterVertically) { summary(Modifier.weight(1f, fill = false)) }
+        else summary(Modifier.align(Alignment.CenterVertically))
         if (!nearbyScope && unmappedCount > 0 && (!isGlobalScope || showingUnmapped)) {
             ExplorePill(
                 selected = showingUnmapped,

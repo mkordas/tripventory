@@ -52,14 +52,15 @@ class ExploreBasemapWebE2ETest : WebE2ESupport() {
         context.addInitScript("window.TRIPVENTORY_MAP_TILE_KEY = 'synthetic-test-key';")
         page.navigate("$webBaseUrl/#/explore/map")
         page.locator("[id^='explore-result-']").first().waitFor()
-        page.locator("#explore-sight-map").scrollComposeIntoView()
+        page.visibleExploreCenter("explore-sight-map")
     }
 
     private fun zoomUntil(done: () -> Boolean) {
-        val zoom = page.locator("#explore-map-zoom-in")
         for (step in 0 until 8) {
             if (done()) return
-            zoom.clickCompose()
+            page.locator("#explore-map-zoom-in").scrollComposeInMainList(minimumStableMillis = 350L)
+            page.locator("#explore-map-zoom-in").clickPaintedControl("main-scroll-list")
+            assertThat(page.locator("#flight-window-panel")).hasCount(0)
         }
         check(done()) { "map never reached the condition after 8 zoom steps" }
     }
@@ -173,9 +174,12 @@ class ExploreBasemapWebE2ETest : WebE2ESupport() {
         serveSyntheticTiles()
         page.navigate("$webBaseUrl/#/explore/map")
         page.locator("[id^='explore-result-']").first().waitFor()
-        page.locator("#explore-sight-map").scrollComposeIntoView()
-        val zoom = page.locator("#explore-map-zoom-in")
-        repeat(5) { zoom.clickCompose() }
+        page.visibleExploreCenter("explore-sight-map")
+        repeat(5) {
+            page.locator("#explore-map-zoom-in").scrollComposeInMainList(minimumStableMillis = 350L)
+            page.locator("#explore-map-zoom-in").clickPaintedControl("main-scroll-list")
+            assertThat(page.locator("#flight-window-panel")).hasCount(0)
+        }
         assertThat(page.locator("#explore-sight-map")).isVisible()
         assertEquals(0, requests.size)
         assertThat(page.locator("#explore-map-attribution")).hasCount(0)

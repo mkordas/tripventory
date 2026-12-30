@@ -104,7 +104,6 @@ fun ExploreMap(
     onSettled: (GeoBounds, Int) -> Unit,
     modifier: Modifier = Modifier,
     basemap: Basemap = Basemap.ATLAS,
-    visitedCountryKeys: Set<String> = emptySet(),
     territoryOptions: AtlasTerritoryOptions = AtlasTerritoryOptions(),
     anchorLookup: (String) -> GeoPoint? = { null },
     nodeMetadata: (MapNode) -> MapNodeMetadata? = { null },
@@ -114,6 +113,7 @@ fun ExploreMap(
     showSinglePlaceLabel: Boolean = false,
     onAuxiliaryTap: (Offset) -> Boolean = { false },
     clusterBadgeObstruction: Rect? = null,
+    pinSwitchBounds: Rect? = null,
 ) {
     val density = LocalDensity.current
     val scope = rememberCoroutineScope()
@@ -338,7 +338,6 @@ fun ExploreMap(
     ) {
         AtlasBasemap(
             camera = camera,
-            visitedCountryKeys = visitedCountryKeys,
             territoryOptions = territoryOptions,
             modifier = Modifier.fillMaxSize(),
             showCountryLabels = showSinglePlaceLabel,
@@ -361,6 +360,7 @@ fun ExploreMap(
             nodeMetadata = nodeMetadata,
             showSinglePlaceLabel = showSinglePlaceLabel,
             clusterBadgeObstruction = clusterBadgeObstruction,
+            pinSwitchBounds = pinSwitchBounds,
             modifier = Modifier.fillMaxSize(),
         )
     }

@@ -2,6 +2,7 @@ package io.tripventory.compose.explore
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -9,6 +10,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -37,12 +39,15 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.boundsInParent
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Constraints
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
@@ -122,7 +127,9 @@ internal fun ExploreInteractiveMapPane(
     aroundMeSession: AroundMeSession?,
     onOpenFlightMode: () -> Unit,
     modifier: Modifier = Modifier,
-    dockPreview: Boolean = false,
+    /** Short phone maps open the place card over the list below, so the whole map stays visible. */
+    previewBelowMap: Boolean = false,
+    fixedViewportHeight: Dp? = null,
 ) {
     val strings = LocalUiStrings.current
     val index = uiState.catalogue?.index
@@ -274,9 +281,11 @@ internal fun ExploreInteractiveMapPane(
 
     @Composable
     fun MapViewport(viewportModifier: Modifier) {
-        BoxWithConstraints(modifier = viewportModifier.clip(RoundedCornerShape(20.dp))) {
+        BoxWithConstraints(modifier = viewportModifier.clip(RoundedCornerShape(12.dp))) {
             val widthDp = maxWidth.value
             var previewTop by remember(requestedId) { mutableStateOf<Float?>(null) }
+            val showPinSwitch = windowMode == null && !densityMode && !uiState.hasActiveFilters && selectedPlace == null
+            var pinSwitchBounds by remember { mutableStateOf<Rect?>(null) }
             var densityExitBounds by remember { mutableStateOf<Rect?>(null) }
             LaunchedEffect(viewModel.camera.viewportSize, widthDp) {
                 if (viewModel.camera.viewportSize.width > 0 && viewModel.camera.viewportSize.height > 0) {
@@ -284,21 +293,30 @@ internal fun ExploreInteractiveMapPane(
                 }
             }
 
+            // A list selection previews just that destination on top of the visited layer.
+            val pins = when {
+                windowMode != null || densityMode -> emptyList()
+                uiState.visitedPinsOnly && selectedPlace != null &&
+                    selectedPlace.id in uiState.viewportResult.mappedIds &&
+                    (!uiState.stateKnown || state.inkStateOf(selectedPlace.id) in setOf(InkState.GHOST, InkState.WANT)) ->
+                    uiState.nodes + MapNode.Place(selectedPlace.id, viewModel.anchorFor(selectedPlace.id))
+                else -> uiState.nodes
+            }
             ExploreMap(
                 camera = viewModel.camera,
                 // A density view is a thematic map of cells, not competing clusters on
                 // top of the labels. The query, list, selected place and counts stay intact.
-                nodes = if (windowMode == null && !densityMode) uiState.nodes else emptyList(),
+                nodes = pins,
                 selectedId = requestedId.takeUnless { densityMode },
                 basemap = earth.requestedBasemap,
                 osmBasemapContent = earth.basemapSlot,
-                visitedCountryKeys = uiState.visitedCountryKeys,
                 territoryOptions = uiState.territoryOptions,
                 anchorLookup = viewModel::anchorFor,
                 nodeMetadata = metadata,
                 // This is the dedicated map screen, not an inline map in a scrolling page.
                 wheelZoomRequiresModifier = false,
                 clusterBadgeObstruction = mapControlsBounds,
+                pinSwitchBounds = pinSwitchBounds.takeIf { showPinSwitch },
                 contextLayer = if (uiState.cityLayerVisible || uiState.airportLayerVisible || densityMode || windowMode != null) {
                     { _, layerModifier ->
                         if (uiState.cityLayerVisible || windowMode != null) {
@@ -329,12 +347,30 @@ internal fun ExploreInteractiveMapPane(
                 onAuxiliaryTap = { tap ->
                     val hit = !densityMode && selectedPlace != null &&
                         hitsSerialComponent(tap, componentPoints, viewModel.camera, componentHitRadiusPx)
-                    if (hit) viewModel.selectPlace(selectedPlace?.id)
+                    if (hit) viewModel.selectPlace(selectedPlace.id)
                     hit
                 },
                 modifier = Modifier.fillMaxSize().testTag("explore-sight-map"),
             )
 
+            if (showPinSwitch) {
+                Row(
+                    // The compact control bar spans most of the top edge, so the switch takes the free bottom corner.
+                    Modifier.align(if (maxWidth < 520.dp) Alignment.BottomStart else Alignment.TopStart)
+                        .padding(horizontal = 10.dp, vertical = 4.dp)
+                        .onGloballyPositioned { pinSwitchBounds = it.boundsInParent() },
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    listOf(false, true).forEach { all ->
+                        ExplorePill(
+                            selected = uiState.showAllPins == all,
+                            onClick = { viewModel.setShowAllPins(all) },
+                            label = strings.text(if (all) UiTextWorld.EXPLORE_CAT_ALL else UiTextWorld.HOME_SIGHTS_FILTER_VISITED),
+                            modifier = Modifier.testTag(if (all) "explore-pins-all" else "explore-pins-visited"),
+                        )
+                    }
+                }
+            }
             if (windowMode != null) {
                 WindowMarker(windowMode, viewModel.camera, Modifier.matchParentSize())
                 if (windowMode.following && maxHeight >= 260.dp) {
@@ -393,7 +429,7 @@ internal fun ExploreInteractiveMapPane(
                 }
             }
 
-            if (!densityMode && !dockPreview && selectedPlace != null) {
+            if (!densityMode && !previewBelowMap && selectedPlace != null) {
                 PlacePreview(
                     selectedPlace,
                     Modifier.align(Alignment.BottomStart)
@@ -486,25 +522,32 @@ internal fun ExploreInteractiveMapPane(
         }
     }
 
-    Surface(
-        shape = RoundedCornerShape(20.dp),
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
-        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.25f)),
-        modifier = modifier,
-    ) {
-        Column(Modifier.fillMaxSize()) {
-            // Credits belong to this map card, but not its projected viewport: a marker can
-            // appear beneath any in-map corner after a pan, and must keep its hit target.
-            MapViewport(Modifier.weight(1f).fillMaxWidth())
-            with(earth) { Controls(viewModel.camera.zoom) }
-            if (dockPreview && selectedPlace != null) {
-                PlacePreview(
-                    selectedPlace,
-                    Modifier.align(Alignment.CenterHorizontally)
-                        .heightIn(max = 160.dp)
-                        .widthIn(max = 420.dp),
-                )
+    Box(modifier) {
+        Surface(
+            shape = RoundedCornerShape(16.dp),
+            color = MaterialTheme.colorScheme.surfaceContainerLow,
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.25f)),
+            modifier = if (fixedViewportHeight == null) Modifier.fillMaxSize() else Modifier.fillMaxWidth(),
+        ) {
+            Column(if (fixedViewportHeight == null) Modifier.fillMaxSize() else Modifier.fillMaxWidth()) {
+                // Keep the usable phone viewport independent of layer controls and attribution.
+                // A fixed outer card height would let those controls consume nearly all map pixels.
+                val viewport = if (fixedViewportHeight == null) Modifier.weight(1f) else Modifier.height(fixedViewportHeight)
+                MapViewport(viewport.fillMaxWidth())
+                with(earth) { Controls(viewModel.camera.zoom) }
             }
         }
+        if (previewBelowMap && !densityMode && selectedPlace != null) {
+            PlacePreview(
+                selectedPlace,
+                Modifier.align(Alignment.BottomStart).hangBelow(4.dp).fillMaxWidth().heightIn(max = 300.dp),
+            )
+        }
     }
+}
+
+/** Draws from the anchor's bottom edge downwards without taking any height, so nothing else moves. */
+private fun Modifier.hangBelow(gap: Dp): Modifier = layout { measurable, constraints ->
+    val placeable = measurable.measure(constraints.copy(minHeight = 0, maxHeight = Constraints.Infinity))
+    layout(placeable.width, 0) { placeable.place(0, gap.roundToPx()) }
 }

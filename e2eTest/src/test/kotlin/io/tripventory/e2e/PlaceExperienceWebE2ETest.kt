@@ -552,16 +552,19 @@ class PlaceExperienceWebE2ETest : WebE2ESupport() {
         page.locator("#explore-world-collections-title").waitFor()
         page.locator("#explore-sets-loading").waitFor(com.microsoft.playwright.Locator.WaitForOptions()
             .setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN))
+        // The direct Collections hash can still perform its delayed anchor scroll
+        // after the world section mounts. Settle that real route before revealing the calendar.
+        waitForCollectionsAnchor(page, if (phone) checkNotNull(page.viewportSize()).height - bottomInset + 8.0 else null)
         val toggle = page.locator("#experience-wow-calendar-toggle")
         val opened = page.locator("#experience-unvisited")
         assertThat(opened).hasCount(0)
+        toggle.scrollComposeInMainList(browserBottomInset = bottomInset, minimumStableMillis = 350L)
         val response = page.waitForResponse({ result -> result.url().endsWith("/api/v1/places/experience-calendar") }) {
-            // Compose scroll can remain animated after three consecutive frames on either viewport.
-            // Wait for continuous geometric stability, then deliver exactly one real click.
-            toggle.clickComposeInMainList(browserBottomInset = bottomInset, minimumStableMillis = 350L)
-            assertThat(opened).isVisible()
+            val hit = toggle.requireStablePaintedBounds(browserBottomInset = bottomInset, verticalInset = 0.0)
+            page.mouse().click(hit.x + hit.width / 2.0, hit.y + hit.height / 2.0)
         }
         assertTrue(response.ok(), "Calendar request failed with HTTP ${response.status()}")
+        assertThat(opened).isVisible()
         val calendar = page.locator("#experience-calendar-month-chart")
         assertThat(calendar).isVisible()
         // Exercise an actual selection transition even if the runner's current month is April.

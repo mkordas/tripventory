@@ -1,5 +1,9 @@
 package io.tripventory.compose.explore
 
+import io.tripventory.shared.api.CreateVisitRequestDto
+import io.tripventory.shared.api.EntityDetailDto
+import io.tripventory.shared.api.EntityRefDto
+import io.tripventory.shared.api.VisitEpisodeDto
 import com.russhwolf.settings.Settings
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.mock.MockEngine
@@ -36,6 +40,7 @@ import io.tripventory.shared.offline.OfflineReadCache
 import io.tripventory.shared.offline.OfflineSyncEngine
 import io.tripventory.shared.offline.WantMutationEnvelope
 import io.ktor.http.content.TextContent
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.test.runTest
@@ -49,7 +54,7 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
 
-private class MapSettingsFake : Settings {
+internal class MapSettingsFake : Settings {
     private val map = linkedMapOf<String, Any>()
     override val keys: Set<String> get() = map.keys.toSet()
     override val size: Int get() = map.size
@@ -76,7 +81,7 @@ private class MapSettingsFake : Settings {
     override fun getBooleanOrNull(key: String): Boolean? = map[key] as? Boolean
 }
 
-private class TestCacheStorage(var failWithQuota: Boolean = false) : OfflineCacheStorage {
+internal class TestCacheStorage(var failWithQuota: Boolean = false) : OfflineCacheStorage {
     var discardOnPersistence = false
     override suspend fun awaitPersistence() {
         if (discardOnPersistence) map.clear()
@@ -90,10 +95,16 @@ private class TestCacheStorage(var failWithQuota: Boolean = false) : OfflineCach
     override fun remove(key: String) { map.remove(key) }
 }
 
-private class FakeExploreApi(
+internal class FakeExploreApi(
     var handler: suspend (String?) -> ExploreStateFetch = { ExploreStateFetch.NotModified },
 ) : TravelDataApi {
     val seenRevisions = mutableListOf<String?>()
+    override fun forExploreStateRead(accountNamespace: String, allowed: () -> Boolean): TravelDataApi {
+        val source = this
+        return object : TravelDataApi by source {
+            override fun isExploreStateReadCurrent() = allowed()
+        }
+    }
     override suspend fun exploreState(knownRevision: String?): ExploreStateFetch {
         seenRevisions += knownRevision
         return handler(knownRevision)
@@ -127,6 +138,40 @@ private class FakeExploreApi(
 private data class SoftDeleteEnvelope(val activitySoftDelete: ActivitySoftDeletePayload)
 
 class ExploreStateStoreTest {
+    @Test
+    fun quickVisitWritesOnlyAnUndatedFirstVisitAndRequiresExplicitSideOrPartChoices() = runTest {
+        val place = EntityDetailDto("place", "ATTRACTION", "Test arch", "ACTIVE")
+        var detail = place
+        val writes = mutableListOf<CreateVisitRequestDto>()
+        val api = object : TravelDataApi by FakeExploreApi() {
+            override fun isExploreQuickVisitCurrent() = true
+            override suspend fun entityDetail(entityId: String) = detail
+            override suspend fun createVisit(request: CreateVisitRequestDto): VisitEpisodeDto {
+                writes += request
+                return VisitEpisodeDto("visit", "activity", request.geoEntityId, place.name, request.precision,
+                    source = "MANUAL_USER", rowVersion = 1L)
+            }
+        }
+        val choices = mutableListOf<String>()
+        val savedIds = mutableListOf<String>()
+        suspend fun tap() = markFirstExploreVisit(api, place.id, { choices += it }) { visit -> savedIds += visit.id }
+        tap()
+        assertEquals(listOf(CreateVisitRequestDto(place.id, "UNKNOWN", firstVisitOnly = true)), writes)
+        assertEquals(listOf("visit"), savedIds)
+        assertTrue(choices.isEmpty())
+        detail = place.copy(visited = true)
+        tap()
+        detail = place.copy(countrySides = listOf(EntityRefDto("a", "COUNTRY", "A"), EntityRefDto("b", "COUNTRY", "B")))
+        tap()
+        detail = place.copy(sightParts = listOf(EntityRefDto("part", "ATTRACTION", "Test arch gate")))
+        tap()
+        detail = place.copy(id = "different")
+        assertFailsWith<IllegalArgumentException> { tap() }
+        assertEquals(listOf(place.id, place.id), choices)
+        assertEquals(1, writes.size)
+        assertEquals(1, savedIds.size)
+    }
+
     @Test
     fun experienceInterestsPersistPerAccountAndClearOnSignOut() = runTest {
         val storage = TestCacheStorage()
@@ -431,6 +476,12 @@ class ExploreStateStoreTest {
         }
         var shouldFail = true
         val api = object : TravelDataApi by stateApi {
+            override fun forExploreStateRead(accountNamespace: String, allowed: () -> Boolean): TravelDataApi {
+                val source = this
+                return object : TravelDataApi by source {
+                    override fun isExploreStateReadCurrent() = allowed()
+                }
+            }
             override suspend fun exploreHistory(revision: String, offset: Int, limit: Int): io.tripventory.shared.api.ExploreHistoryDto {
                 if (shouldFail) throw Error("Fail to fetch")
                 return io.tripventory.shared.api.ExploreHistoryDto("ed-1", revision, emptyList(), null)

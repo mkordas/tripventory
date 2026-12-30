@@ -1,5 +1,9 @@
 package io.tripventory.compose.explore
 
+import io.tripventory.compose.UiTextQuickCapture
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.Icons
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -76,13 +80,16 @@ internal fun ExplorePill(
         ) {
             leading?.invoke()
             icon?.let { Icon(it, contentDescription = null, tint = content, modifier = Modifier.size(15.dp)) }
-            Text(
-                label,
-                style = MaterialTheme.typography.labelMedium,
-                fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
+            // An action label, not selectable text: the route SelectionContainer must not take its press.
+            DisableSelection {
+                Text(
+                    label,
+                    style = MaterialTheme.typography.labelMedium,
+                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         }
     }
 }
@@ -188,7 +195,7 @@ internal fun ExploreInfoButton(modifier: Modifier = Modifier) {
                     Modifier.verticalScroll(rememberScrollState()),
                     verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
-                    listOf(UiTextWorld.EXPLORE_INFO_VISITED, UiTextWorld.EXPLORE_INFO_LOCATION, UiTextWorld.EXPLORE_INFO_SOLAR)
+                    listOf(UiTextWorld.EXPLORE_INFO_LOCATION, UiTextWorld.EXPLORE_INFO_SOLAR)
                         .forEach { Text(strings.text(it), style = MaterialTheme.typography.bodyMedium) }
                     TextButton(
                         onClick = { uriHandler.openUri("https://www.geonames.org/") },
@@ -203,5 +210,34 @@ internal fun ExploreInfoButton(modifier: Modifier = Modifier) {
                 ) { Text(strings.text(UiText.DISMISS)) }
             },
         )
+    }
+}
+
+/** Quick capture and Settings, kept beside the Explore tools instead of on a title row of their own. */
+@Composable
+internal fun ExploreGlobalActions(onQuickCapture: (() -> Unit)?, onOpenSettings: (() -> Unit)?) {
+    val strings = LocalUiStrings.current
+    onQuickCapture?.let { capture ->
+        IconButton(onClick = capture, modifier = Modifier.size(48.dp).testTag("global-quick-capture")) {
+            Icon(Icons.Filled.Add, contentDescription = strings.text(UiTextQuickCapture.TITLE))
+        }
+    }
+    onOpenSettings?.let { openSettings ->
+        IconButton(onClick = openSettings, modifier = Modifier.size(48.dp).testTag("navigation-options")) {
+            Icon(Icons.Filled.Settings, contentDescription = strings.text(UiText.SETTINGS_TITLE))
+        }
+    }
+}
+
+/** Title row for screens too narrow, or text too large, to fit every action beside the search field. */
+@Composable
+internal fun ExplorePhoneHeader(onQuickCapture: (() -> Unit)?, onOpenSettings: (() -> Unit)?) {
+    Row(Modifier.fillMaxWidth().testTag("explore-phone-header"), verticalAlignment = Alignment.CenterVertically) {
+        Text(
+            LocalUiStrings.current.text(UiText.NAV_EXPLORE),
+            modifier = Modifier.weight(1f).padding(start = 4.dp),
+            style = MaterialTheme.typography.titleLarge,
+        )
+        ExploreGlobalActions(onQuickCapture, onOpenSettings)
     }
 }

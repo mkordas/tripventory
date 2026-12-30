@@ -48,7 +48,6 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.RarityBadge
-import io.tripventory.compose.StatIcons
 import io.tripventory.compose.UiText
 import io.tripventory.compose.UiTextEntity
 import io.tripventory.compose.UiTextWorld
@@ -347,7 +346,7 @@ internal fun ExplorePlacePreview(
                                 modifier = Modifier.heightIn(min = 48.dp).testTag("explore-preview-map-link-${place.id}"),
                             ) {
                                 Icon(
-                                    imageVector = StatIcons.Place,
+                                    imageVector = ExploreIcons.Map,
                                     contentDescription = null,
                                     modifier = Modifier.size(16.dp).padding(end = 2.dp),
                                 )
@@ -361,7 +360,7 @@ internal fun ExplorePlacePreview(
                         modifier = Modifier.heightIn(min = 48.dp).testTag("explore-preview-map-link-${place.id}"),
                     ) {
                         Icon(
-                            imageVector = StatIcons.Place,
+                            imageVector = ExploreIcons.Map,
                             contentDescription = null,
                             modifier = Modifier.size(16.dp).padding(end = 2.dp),
                         )
