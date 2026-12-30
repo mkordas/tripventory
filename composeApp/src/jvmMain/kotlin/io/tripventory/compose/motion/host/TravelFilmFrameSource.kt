@@ -16,6 +16,7 @@ import io.tripventory.compose.UiStrings
 import io.tripventory.compose.globe.GlobeGeography
 import io.tripventory.compose.globe.GlobeImagery
 import io.tripventory.compose.globe.GlobeCoasts
+import io.tripventory.compose.globe.GlobeCraft
 import io.tripventory.compose.globe.GlobeRenderer
 import io.tripventory.compose.map.TerritoryNames
 import io.tripventory.compose.resources.readBundledResourceBytesSyncOrNull
@@ -30,6 +31,7 @@ import org.jetbrains.skia.ColorType
 import org.jetbrains.skia.Image
 import org.jetbrains.skia.ImageInfo
 import org.jetbrains.skia.Surface
+import java.io.File
 import java.util.concurrent.Callable
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.Executors
@@ -42,12 +44,15 @@ import java.util.concurrent.Future
 internal class TravelFilmFrameSource(
     file: TravelFilmFile, val width: Int, val height: Int, private val fps: Int = file.output.fps, private val motionBlur: Boolean = file.output.motionBlur,
     workers: Int = Runtime.getRuntime().availableProcessors(),
+    /** Folder with the vehicle pictures and their manifest; null draws silhouettes. */
+    craftDir: File? = null,
 ) : AutoCloseable {
     private val words: TravelFilmWords
     val script: TravelFilmScript
     private val imagery: GlobeImagery
     private val closeUp: GlobeImagery.CloseUp?
     private val coasts: GlobeCoasts?
+    private val craft: GlobeCraft?
     private val signature = file.signature
     private val look = file.look
     private val rings = runBlocking { registerCompose(); GlobeGeography.ensureLoaded() }
@@ -69,6 +74,7 @@ internal class TravelFilmFrameSource(
         imagery = checkNotNull(runBlocking { GlobeImagery.load() }) { "The satellite pictures could not be read" }
         closeUp = script.closeUp?.let { place -> checkNotNull(runBlocking { GlobeImagery.closeUp(place) }) { "The city lights could not be read" } }
         coasts = if (script.nearGround) checkNotNull(runBlocking { GlobeCoasts.load() }) { "The coasts could not be read" } else null
+        craft = craftDir?.let { dir -> runBlocking { GlobeCraft.load(script.vehicles) { name -> File(dir, name).takeIf(File::isFile)?.readBytes() } } }
         check(rings.isNotEmpty()) { "The globe could not be read" }
     }
 
@@ -95,7 +101,7 @@ internal class TravelFilmFrameSource(
         private val surface = Surface.makeRaster(info)
         private val blur = CameraMotionBlur(width, height)
         private val painter = TravelFilmPainter(script, words, GlobeRenderer(rings), imagery,
-            TextMeasurer(createFontFamilyResolver(), Density(1f), LayoutDirection.Ltr, 256), filmFonts(), closeUp, signature, look, coasts)
+            TextMeasurer(createFontFamilyResolver(), Density(1f), LayoutDirection.Ltr, 256), filmFonts(), closeUp, signature, look, coasts, craft)
 
         fun render(n: Int): ByteArray {
             val micros = script.timeline.microsAt(n, fps)

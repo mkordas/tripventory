@@ -4,15 +4,23 @@ import java.io.File
 import kotlin.system.exitProcess
 
 private const val USAGE = "Usage: runMotionHost --handoff <file> --script <file> --out <dir> --authorize [--fake-encoder]\n" +
-    "   or: runMotionHost --film <file> --ffmpeg <program> --out <dir> --authorize\n" +
+    "   or: runMotionHost --film <file> --ffmpeg <program> --out <dir> [--craft <dir>] --authorize\n" +
     "   or: runMotionHost --fingerprint <file> --ffmpeg <program> --out <dir> --authorize"
 
 /** Local Motion export host entry point. No secrets in argv: only file paths and flags. */
 fun main(args: Array<String>) {
     val flags = args.toList()
     fun value(name: String) = flags.indexOf(name).takeIf { it >= 0 }?.let { flags.getOrNull(it + 1)?.takeUnless { v -> v.startsWith("--") } }
-    value("--film")?.let { film -> exitProcess(exportFilm(film, value("--ffmpeg"), value("--out"), "--authorize" in flags) { TravelFilmHost(it)::export }) }
-    value("--fingerprint")?.let { loop -> exitProcess(exportFilm(loop, value("--ffmpeg"), value("--out"), "--authorize" in flags) { FingerprintLoopHost(it)::export }) }
+    value("--film")?.let { film ->
+        exitProcess(exportFilm(film, value("--ffmpeg"), value("--out"), "--authorize" in flags, value("--craft")) { encoder, pictures ->
+            TravelFilmHost(encoder, craftDir = pictures)::export
+        })
+    }
+    value("--fingerprint")?.let { loop ->
+        exitProcess(exportFilm(loop, value("--ffmpeg"), value("--out"), "--authorize" in flags) { encoder, _ ->
+            FingerprintLoopHost(encoder)::export
+        })
+    }
     val handoffFile = value("--handoff")
     val scriptFile = value("--script")
     val outDir = value("--out")
@@ -30,11 +38,16 @@ fun main(args: Array<String>) {
 
 private typealias LocalExport = (String, File, Boolean, () -> Boolean, (Int, Int) -> Unit) -> MotionHostResult
 
-/** Travel film and Travel Fingerprint: a file from the app, the person's own FFmpeg, and an explicit go-ahead. */
-private fun exportFilm(film: String, ffmpeg: String?, out: String?, authorized: Boolean, host: (MotionLocalEncoder) -> LocalExport): Int {
+/** Local Travel film and Travel Fingerprint: a file from the app, the person's own FFmpeg, and an explicit go-ahead. */
+private fun exportFilm(
+    film: String, ffmpeg: String?, out: String?, authorized: Boolean, craft: String? = null,
+    host: (MotionLocalEncoder, File?) -> LocalExport,
+): Int {
     if (ffmpeg == null || out == null) { System.err.println(USAGE); return 2 }
     val program = File(ffmpeg)
     if (!program.isFile || !program.canExecute()) { System.err.println("No FFmpeg program at the given path"); return 3 }
+    val pictures = craft?.let(::File)
+    if (pictures != null && !File(pictures, "manifest.json").isFile) { System.err.println("No manifest.json in the given --craft folder"); return 3 }
     val text = try { File(film).readText() } catch (e: java.io.IOException) { System.err.println("Cannot read input file"); return 2 }
     // Ctrl+C stops the export between two frames and waits until the unfinished file is gone.
     val stop = java.util.concurrent.atomic.AtomicBoolean(false)
@@ -42,7 +55,7 @@ private fun exportFilm(film: String, ffmpeg: String?, out: String?, authorized: 
     val hook = Thread { stop.set(true); finished.await(20, java.util.concurrent.TimeUnit.SECONDS) }
     Runtime.getRuntime().addShutdownHook(hook)
     val result = try {
-        host(FfmpegMotionEncoder(program))(text, File(out), authorized, stop::get) { done, total ->
+        host(FfmpegMotionEncoder(program), pictures)(text, File(out), authorized, stop::get) { done, total ->
             if (done == total || done % 60 == 0) println("Frame $done of $total (${done * 100L / total}%)")
         }
     } finally {

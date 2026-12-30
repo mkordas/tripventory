@@ -5,6 +5,9 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.Matrix
+import androidx.compose.ui.graphics.Paint
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.SolidColor
@@ -20,6 +23,7 @@ import kotlin.math.cos
 import kotlin.math.min
 import kotlin.math.pow
 import kotlin.math.sin
+import kotlin.math.sqrt
 
 /**
  * A film route. Between two ends it is a raised great-circle arc, or a raised line above the given ground track when a flight goes
@@ -93,7 +97,8 @@ internal class GlobeArc private constructor(private val from: GlobeVector, priva
 internal data class GlobeTraveller(val position: GlobeVector, val direction: GlobeVector, val kind: GlobeTravellerKind, val alpha: Float = 1f,
                                    /** Angle of a turning rotor in radians. */ val rotor: Float = 0f,
                                    /** Length of the route in radians. A crossing between two near coasts gets a smaller vehicle, so its line stays in sight. */
-                                   val route: Double = 1.0)
+                                   val route: Double = 1.0,
+                                   /** Recorded aircraft type, which only chooses a picture. */ val type: String? = null)
 
 /** A ring that opens around a place; [age] runs from 0 to 1. */
 @Immutable
@@ -233,15 +238,18 @@ internal class GlobeFilmPainter {
     }
 
     /** Separate from the globe, so the vehicle stays sharp over a picture blurred by the camera. */
-    fun DrawScope.drawTraveller(view: GlobeView, traveller: GlobeTraveller, palette: GlobePalette) {
+    fun DrawScope.drawTraveller(view: GlobeView, traveller: GlobeTraveller, palette: GlobePalette, craft: GlobeCraft? = null) {
         val position = traveller.position
         if (traveller.alpha <= 0f || !view.isVisible(position)) return
         val at = view.project(position) ?: return
         val shapeOf = GlobeVehicleShape.of(traveller.kind)
-        val full = traveller.kind.sizeDp.dp.toPx()
+        val sprite = craft?.of(traveller.kind, traveller.type)?.takeUnless { shapeOf.upright }
+        val full = (sprite?.dp ?: traveller.kind.sizeDp).dp.toPx()
         val sizePx = (traveller.route * view.focalPx / view.depth(position) * 0.6).toFloat().coerceIn(full * traveller.kind.smallest, full)
         drawCircle(Brush.radialGradient(listOf(palette.glow.copy(alpha = 0.24f * traveller.alpha), Color.Transparent), at, sizePx), sizePx, at, blendMode = BlendMode.Plus)
-        val up = position.normalized()
+        val ground = position.normalized()
+        // Seen from a low camera a flat picture would shrink to a line, so it leans towards the camera just far enough.
+        val up = if (sprite == null) ground else ground.leaningTo((view.eye - position).normalized())
         val forward = (traveller.direction - up * (traveller.direction dot up)).normalized()
         val right = forward cross up
         val scale = sizePx * view.depth(position) / view.focalPx
@@ -267,15 +275,19 @@ internal class GlobeFilmPainter {
                 if (a != null && b != null) drawLine(Color.White.copy(alpha = 0.55f * traveller.alpha), a, b, 1.4.dp.toPx(), StrokeCap.Round)
             }
         }
-        for (part in shapeOf.more + listOf(shapeOf.body)) fill(part, palette.night.copy(alpha = shapeOf.rimAlpha), shapeOf.rim.dp.toPx())
-        for (part in shapeOf.more + listOf(shapeOf.body)) fill(part, Color.White)
-        for (pane in shapeOf.dark) fill(pane, palette.oceanDeep)
+        if (sprite != null) drawSprite(sprite, at, place(0.5f, 0f), place(0f, 0.5f), sizePx, traveller.alpha)
+        else {
+            for (part in shapeOf.more + listOf(shapeOf.body)) fill(part, palette.night.copy(alpha = shapeOf.rimAlpha), shapeOf.rim.dp.toPx())
+            for (part in shapeOf.more + listOf(shapeOf.body)) fill(part, Color.White)
+            for (pane in shapeOf.dark) fill(pane, palette.oceanDeep)
+        }
         fun blade(a: Offset?, b: Offset?) {
             if (a == null || b == null) return
             drawLine(palette.night.copy(alpha = 0.40f * traveller.alpha), a, b, 2.dp.toPx(), StrokeCap.Round)
             drawLine(Color.White.copy(alpha = 0.75f * traveller.alpha), a, b, 1.1.dp.toPx(), StrokeCap.Round)
         }
-        for ((x, y) in shapeOf.propellers) for (side in listOf(-x, x)) blade(place(side - GlobeVehicleShape.BLADE, y), place(side + GlobeVehicleShape.BLADE, y))
+        // The pictures already have their turning propellers.
+        if (sprite == null) for ((x, y) in shapeOf.propellers) for (side in listOf(-x, x)) blade(place(side - GlobeVehicleShape.BLADE, y), place(side + GlobeVehicleShape.BLADE, y))
         if (traveller.kind == GlobeTravellerKind.HELICOPTER) {
             // The disc shows where the blades are when they are too fast to see.
             fill(FloatArray(48) { i -> (if (i % 2 == 0) cos(i / 2 * PI / 12) * ROTOR else sin(i / 2 * PI / 12) * ROTOR + HUB).toFloat() }, Color.White.copy(alpha = 0.12f))
@@ -285,6 +297,38 @@ internal class GlobeFilmPainter {
             }
         }
     }
+
+    /** This direction, turned towards [camera] until the angle between them is at most [LEAN]. */
+    private fun GlobeVector.leaningTo(camera: GlobeVector): GlobeVector {
+        val cos = (this dot camera).coerceIn(-1.0, 1.0)
+        if (cos >= LEAN) return this
+        val side = (this - camera * cos).normalized()
+        return camera * LEAN + side * sqrt(1 - LEAN * LEAN)
+    }
+
+    /** Lays a picture flat on the route. [right] and [front] are the points half a length beside and ahead of the middle [at]. */
+    private fun DrawScope.drawSprite(sprite: GlobeSprite, at: Offset, right: Offset?, front: Offset?, sizePx: Float, alpha: Float) {
+        if (right == null || front == null) return
+        val image = sprite.level(sizePx * sprite.units)
+        // One pixel of the picture in the direction of the right wing and of the nose.
+        val x = (right - at) * (2 * sprite.units / image.width)
+        val y = (at - front) * (2 * sprite.units / image.height)
+        onGlobe.reset()
+        onGlobe[0, 0] = x.x; onGlobe[0, 1] = x.y
+        onGlobe[1, 0] = y.x; onGlobe[1, 1] = y.y
+        onGlobe[3, 0] = at.x - (x.x * image.width + y.x * image.height) / 2
+        onGlobe[3, 1] = at.y - (x.y * image.width + y.y * image.height) / 2
+        spritePaint.alpha = alpha.coerceIn(0f, 1f)
+        drawContext.canvas.run {
+            save()
+            concat(onGlobe)
+            drawImage(image, Offset.Zero, spritePaint)
+            restore()
+        }
+    }
+
+    private val onGlobe = Matrix()
+    private val spritePaint = Paint().apply { filterQuality = FilterQuality.Low; isAntiAlias = true }
 
     private companion object {
         val GLOW = listOf(11f to 0.06f, 6f to 0.13f, 3f to 0.28f)
@@ -296,5 +340,8 @@ internal class GlobeFilmPainter {
         /** Radius of the main rotor and its place on the body. */
         const val ROTOR = 0.52
         const val HUB = 0.10
+
+        /** Cosine of the flattest angle at which a picture is shown. */
+        const val LEAN = 0.72
     }
 }

@@ -14,6 +14,16 @@ class RouteChainPasteTest {
     }
 
     @Test
+    fun `editing a built route immediately invalidates the previously valid review payload`() {
+        val old = listOf(RouteLegDraft("KRK", "WAW", "2026-07-10"))
+        assertEquals("Date,From,To,Flight_Number\n2026-07-10,KRK,WAW,\n", routeDraftReviewCsv("KRK-WAW", "KRK-WAW", old))
+        assertNull(routeDraftReviewCsv("KRK-FRA", "KRK-WAW", old))
+        assertNull(routeDraftReviewCsv("KRK-WAW", null, old), "Returning to old text still requires rebuilding")
+        val edited = listOf(RouteLegDraft("KRK", "FRA"))
+        assertNull(routeDraftReviewCsv("KRK-FRA", "KRK-FRA", edited))
+    }
+
+    @Test
     fun `chain with unicode arrows yields one row per leg`() {
         assertEquals(
             listOf(RouteLeg("KRK", "WAW"), RouteLeg("WAW", "TPE")),
