@@ -25,7 +25,7 @@ Read only the section(s) touched by your ticket, after the short root AGENTS.md.
 
 ### Rarity and TP
 
-**Universal 6-tier Rarity & `TP` (`OD-04, OD-05, FP-01, RV-03`):** `RarityTier` (`Common..Mythic`) + canonical-baseline `TP` evaluate dynamically without sovereign/constituent double-counting. Commercial Airport Rarity v2 gates out GA fields (`null`), caps active `<250k`-pax airports within `150 km` same-landmass of a `>=1M` hub at `RARE` unless holding a physical extremity trait (`+1` tier), and marks permanently `CLOSED` commercial icons `VAULTED`. Reject closed-airport flights only when a confirmed closure date + source exist (`TV-098`). `PlaceRarity`/`CityRarity` uses cited visitors else Geographic Accessibility (`RV-03`).
+**Universal 6-tier Rarity & `TP` (`OD-04, OD-05, FP-01, RV-03`):** `RarityTier` (`Common..Mythic`) + canonical-baseline `TP` evaluate dynamically without sovereign/constituent double-counting. Commercial Airport Rarity v2 gates out GA fields (`null`), caps active `<250k`-pax airports within `150 km` same-landmass of a `>=1M` hub at `RARE` unless holding a physical extremity trait (`+1` tier), and marks permanently `CLOSED` commercial icons `VAULTED`. Reject closed-airport flights only when a confirmed closure date + source exist (`TV-098`). `PlaceRarity`/`CityRarity` uses cited visitors else Geographic Accessibility (`RV-03`). A transboundary attraction takes the lowest tier among its countries as its country input (unknown if any side is unknown).
 
 ### Timeline, deletion, privacy and scope
 

@@ -49,4 +49,13 @@ object UiTextWrapped {
     const val WORLDMARK_UNKNOWN_TOTAL = "wrapped.worldmark_unknown_total"
     const val WORLDMARK_CHOOSE_TOTALS = "wrapped.worldmark_choose_totals"
     const val WORLDMARK_SAVE_EMBLEM = "wrapped.worldmark_save_emblem"
+    const val SHARE_VIDEO = "wrapped.share_video"
+    const val SHARE_VIDEO_OVERVIEW = "wrapped.share_video_overview"
+    const val SHARE_VIDEO_PLACE = "wrapped.share_video_place"
+    const val SHARE_VIDEO_SET = "wrapped.share_video_set"
+    const val SHARE_VIDEO_TROPHY = "wrapped.share_video_trophy"
+    const val SHARE_VIDEO_RECORD = "wrapped.share_video_record"
+    const val SHARE_VIDEO_JOURNEY = "wrapped.share_video_journey"
+    const val SHARE_VIDEO_IMPORT = "wrapped.share_video_import"
+    const val SHARE_VIDEO_EXPERIENCE = "wrapped.share_video_experience"
 }

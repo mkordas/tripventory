@@ -903,7 +903,9 @@ class OverviewWebE2ETest : WebE2ESupport() {
                 // Browser Back must restore the actual Overview anchor without
                 // a hidden scroll from this test.
                 try {
-                    page.waitForCondition({ shelfSettled() }, Page.WaitForConditionOptions().setTimeout(5000.0))
+                    // Allow the sequential layout (4 s), anchor (0.9 s) and semantics
+                    // rebind (2.5 s) stages. Never scroll on behalf of Browser Back.
+                    page.waitForCondition({ shelfSettled() }, Page.WaitForConditionOptions().setTimeout(10000.0))
                 } catch (failure: com.microsoft.playwright.TimeoutError) {
                     val afterReturn = runCatching { rarityGeometryDiagnostic() }.getOrNull()
                     throw AssertionError("Returning Overview did not restore the fully framed shelf: $lastShelfFrame; " +
@@ -962,6 +964,19 @@ class OverviewWebE2ETest : WebE2ESupport() {
         }
         fun cards(frame: List<ShelfBounds>) = frame.filter { it.id.startsWith("overview-rarest-find-") }
 
+        // Open a saveable disclosure before leaving Overview. The route-specific browser
+        // scroller must not discard the user's expanded collections state.
+        page.openOverviewDetails()
+        page.locator("#explore-omni-search").waitFor()
+        // The disclosure is below the shelf. Return toward it with actual wheel input.
+        for (step in 1..12) {
+            if (first.count() > 0) break
+            val viewport = checkNotNull(list.boundingBox())
+            page.mouse().move(viewport.x + 8.0, viewport.y + viewport.height / 2.0)
+            page.mouse().wheel(0.0, -viewport.height * 0.35)
+            runCatching { first.waitFor(Locator.WaitForOptions()
+                .setState(WaitForSelectorState.ATTACHED).setTimeout(1000.0)) }
+        }
         revealShelf()
         first.scrollComposeInMainList(verticalInset = 0.0, minimumStableMillis = 350L, minimumTargetHeight = 87.0)
         val wideFrame = shelfFrame()
@@ -983,19 +998,28 @@ class OverviewWebE2ETest : WebE2ESupport() {
         beforeOverviewReturn = rarityGeometryDiagnostic()
         page.mouse().click(firstBounds.x + firstBounds.width / 2.0, firstBounds.y + firstBounds.height / 2.0)
         page.waitForCondition { page.url().endsWith("#/explore/$id?overviewRoot=$id") }
-        page.locator("#cp-back-button").waitFor()
+        // Wait for the destination to replace the outgoing canvas before Browser Back.
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#cp-back-button"))
+            .hasText("Overview")
+        page.locator("#overview-band-rarity-vault").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.DETACHED))
         page.goBack()
         page.waitForCondition { page.url().endsWith("#/overview") }
         page.locator("#cp-back-button").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         revealShelf(retained = true)
         assertEquals(expectedIds, rows.evaluateAll("nodes => nodes.map(n => n.id.slice('overview-rarest-find-'.length))"))
+        beforeOverviewReturn = rarityGeometryDiagnostic()
         page.goForward()
         page.waitForCondition { page.url().endsWith("#/explore/$id?overviewRoot=$id") }
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#cp-back-button"))
             .hasText("Overview")
-        page.locator("#cp-back-button").clickCompose()
+        band.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.DETACHED))
+        page.locator("#cp-back-button").clickCompose(minimumStableMillis = 350L)
         page.waitForCondition { page.url().endsWith("#/overview") }
         page.locator("#cp-back-button").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+        // The explicit Overview link has the same restoration contract as Browser Back.
+        // Confirm it before the responsive transition or any user scroll can mask a stale mirror.
+        revealShelf(retained = true)
+        assertEquals(expectedIds, rows.evaluateAll("nodes => nodes.map(n => n.id.slice('overview-rarest-find-'.length))"))
         page.setViewportSize(390, 844)
         // Do not scroll the desktop list's retained accessibility coordinates during resize.
         // Wait for the compact navigation bar to meet the scroll viewport.
@@ -1035,6 +1059,19 @@ class OverviewWebE2ETest : WebE2ESupport() {
         assertTrue(lastCard.bottom <= navBounds.y - 8.0,
             "The last trophy must clear the bottom navigation by at least 8 px: $phoneFrame")
         captureEvidence("rarest-finds-phone-dark")
+        // Only after both no-scroll return checks, scroll toward the original disclosure.
+        // Never press it again: the already-expanded search UI must survive both round trips.
+        val setsToggle = page.locator("#overview-sets")
+        for (step in 1..12) {
+            if (setsToggle.count() > 0) break
+            val viewport = checkNotNull(list.boundingBox())
+            page.mouse().move(viewport.x + 8.0, viewport.y + viewport.height / 2.0)
+            page.mouse().wheel(0.0, viewport.height * 0.35)
+            runCatching { setsToggle.waitFor(Locator.WaitForOptions()
+                .setState(WaitForSelectorState.ATTACHED).setTimeout(1000.0)) }
+        }
+        setsToggle.scrollComposeInMainList(minimumStableMillis = 350L)
+        page.locator("#explore-omni-search").waitFor()
     }
 
     @Test

@@ -639,8 +639,24 @@ internal class WrappedMotionExportController(
             }
             return false
         }
-        val bytes = try {
-            readAllVideoBytes(currentLifecycle, currentSession, ready.artifactId, ready.videoBytes, ::stillCurrent)
+        val ok = try {
+            val stream = environment.bridge.videoDelivery
+            if (stream != null) {
+                stream.deliver(ready.fileName, share) { write ->
+                    streamVideo(currentLifecycle, currentSession, ready.artifactId, ready.videoBytes, ::stillCurrent, write)
+                }
+            } else {
+                if (ready.videoBytes !in 1..minOf(environment.maxArtifactBytes, Int.MAX_VALUE.toLong())) {
+                    artifactFailure(MotionArtifactFailure.INVALID_OUTPUT)
+                }
+                val bytes = ByteArray(ready.videoBytes.toInt())
+                var offset = 0
+                streamVideo(currentLifecycle, currentSession, ready.artifactId, ready.videoBytes, ::stillCurrent) {
+                    it.copyInto(bytes, offset)
+                    offset += it.size
+                }
+                deliver(ready.fileName, "video/mp4", bytes, share)
+            }
         } catch (_: CancellationException) {
             currentCoroutineContext().ensureActive()
             return false
@@ -650,7 +666,6 @@ internal class WrappedMotionExportController(
         }
         currentCoroutineContext().ensureActive()
         if (!stillCurrent()) return false
-        val ok = deliver(ready.fileName, "video/mp4", bytes, share)
         if (stillCurrent()) {
             if (ok) {
                 _state.value = _state.value.copy(exportedCopyDelivered = true, shareUnavailableSaveFallback = false)
@@ -770,28 +785,27 @@ internal class WrappedMotionExportController(
         }
     }
 
-    private suspend fun readAllVideoBytes(
+    private suspend fun streamVideo(
         manager: MotionArtifactLifecycle,
         activeSession: MotionArtifactLifecycle.Session,
         artifactId: String,
         expectedBytes: Long,
         stillCurrent: () -> Boolean,
-    ): ByteArray {
-        if (expectedBytes !in 1..minOf(environment.maxArtifactBytes, Int.MAX_VALUE.toLong())) {
-            artifactFailure(MotionArtifactFailure.INVALID_OUTPUT)
-        }
-        val out = ByteArray(expectedBytes.toInt())
-        var offset = 0
-        while (offset < out.size) {
+        write: suspend (ByteArray) -> Unit,
+    ) {
+        if (expectedBytes !in 1..environment.maxArtifactBytes) artifactFailure(MotionArtifactFailure.INVALID_OUTPUT)
+        var offset = 0L
+        while (offset < expectedBytes) {
             currentCoroutineContext().ensureActive()
             if (!stillCurrent()) throw CancellationException("Export retired")
-            val length = minOf(MotionArtifactLifecycle.MAX_CHUNK_BYTES, out.size - offset)
-            val chunk = manager.read(activeSession, artifactId, MotionArtifactPart.VIDEO, offset.toLong(), length)
+            val length = minOf(MotionArtifactLifecycle.MAX_CHUNK_BYTES.toLong(), expectedBytes - offset).toInt()
+            val chunk = manager.read(activeSession, artifactId, MotionArtifactPart.VIDEO, offset, length)
             if (chunk.isEmpty() || chunk.size > length) artifactFailure(MotionArtifactFailure.MISSING)
-            chunk.copyInto(out, offset)
+            write(chunk)
             offset += chunk.size
         }
-        return out
+        currentCoroutineContext().ensureActive()
+        if (!stillCurrent()) throw CancellationException("Export retired")
     }
 
     private fun mapArtifactFailure(failure: MotionArtifactFailure): WrappedMotionExportJobPhase = when (failure) {

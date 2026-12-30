@@ -22,6 +22,7 @@ data class MotionExportFactsDto(
     val timeZonePolicy: String,
     val rulesVersion: String,
     val catalogueVersion: String,
+    val snapshot: kotlinx.serialization.json.JsonElement? = null,
 )
 
 /** Verified server-authorized project revision whose script, facts and manifest hashes all matched locally. */
@@ -37,6 +38,7 @@ internal data class AuthorizedMotionRevision(
     val catalogueVersion: String,
     val manifestHash: String,
     val format: MotionFormat,
+    val canonicalFacts: String? = null,
 )
 
 internal sealed interface MotionOwnerAccessResult {
@@ -108,6 +110,7 @@ internal fun verifyAuthorizedRevision(dto: MotionProjectRevisionDto): MotionRevi
             catalogueVersion = dto.catalogueVersion,
             manifestHash = manifest,
             format = decoded.format,
+            canonicalFacts = dto.facts,
         ),
     )
 }
@@ -171,7 +174,7 @@ internal class TravelDataMotionExportAuthority(
         if (owner is MotionOwnerAccessResult.Denied) return MotionRevisionAuthorizationResult.Unauthorized
         if (owner is MotionOwnerAccessResult.Offline) return MotionRevisionAuthorizationResult.Offline
 
-        val facts = cancellableRunCatching { api.motionExportFacts(year, locale) }.getOrElse {
+        val facts = cancellableRunCatching { api.motionExportFacts(year, locale, script.context.kind.name, script.context.ref) }.getOrElse {
             return MotionRevisionAuthorizationResult.Offline
         } ?: return MotionRevisionAuthorizationResult.Unauthorized
 

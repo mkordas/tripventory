@@ -1,6 +1,14 @@
 {
   "checkpoints": [
     [
+      "wrapped-flight-recap-wide",
+      "desktop"
+    ],
+    [
+      "wrapped-flight-recap-phone",
+      "mobile"
+    ],
+    [
       "wrapped-studio-cards-wide",
       "desktop"
     ],

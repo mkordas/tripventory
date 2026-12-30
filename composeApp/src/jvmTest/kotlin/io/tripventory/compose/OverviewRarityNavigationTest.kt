@@ -23,6 +23,45 @@ import kotlin.test.assertTrue
 
 class OverviewRarityNavigationTest {
     @Test
+    fun `a late loading predecessor suspends drift correction until ready unless the anchor moved`() = runTest {
+        val ready = mutableStateOf(true)
+        val framed = mutableStateOf(true)
+        val offset = mutableStateOf(400)
+        fun watch() = async {
+            awaitOverviewRarityDrift({ offset.value == 400 }, { ready.value }, { framed.value })
+        }
+        val waiting = watch()
+        runCurrent()
+        Snapshot.withMutableSnapshot { ready.value = false; framed.value = false }
+        runCurrent()
+        assertFalse(waiting.isCompleted)
+        Snapshot.withMutableSnapshot { ready.value = true }
+        assertTrue(waiting.await())
+        Snapshot.withMutableSnapshot { ready.value = false }
+        val retired = watch()
+        runCurrent()
+        Snapshot.withMutableSnapshot { offset.value = 401; ready.value = true }
+        assertFalse(retired.await())
+    }
+
+    @Test
+    fun `return ignores a stale ready frame while the dashboard remounts`() = runTest {
+        val ready = mutableStateOf(true)
+        var frames = 0
+        val waiting = async {
+            awaitOverviewRarityLayout({ ready.value }, { true }) {
+                if (++frames == 1) Snapshot.withMutableSnapshot { ready.value = false }
+            }
+        }
+        runCurrent()
+        assertFalse(waiting.isCompleted)
+        Snapshot.withMutableSnapshot { ready.value = true }
+        assertTrue(waiting.await())
+        var live = true
+        assertFalse(awaitOverviewRarityLayout({ true }, { live }) { live = false })
+    }
+
+    @Test
     fun `confirmed mirror mismatch publishes two opposite real scrolls and preserves the shelf`() = runTest {
         val shelf = OverviewRarityFrame(7, 620, 150, 0, 880)
         var current = shelf
@@ -72,6 +111,40 @@ class OverviewRarityNavigationTest {
             nextFrame = {},
         ))
         assertEquals(listOf(2f), moves, "No restore may override new gesture, owner or route")
+    }
+
+    @Test
+    fun `unmounted native mirror is not alignment and a late mismatch is repaired`() = runTest {
+        val shelf = OverviewRarityFrame(7, 620, 150, 0, 880)
+        var current = shelf
+        var position = OverviewRarityScrollPosition(5, 120)
+        var frames = 0
+        var stale = true
+        val moves = mutableListOf<Float>()
+        assertTrue(settleOverviewRarityScrollMirror(
+            current = { true }, frame = { current }, position = { position },
+            mirrorNeedsRefresh = { if (frames < 5) null else stale }, pulsePx = 2f,
+            move = { delta ->
+                moves += delta
+                current = current.copy(offset = current.offset - delta.toInt())
+                position = position.copy(offset = position.offset + delta.toInt())
+                stale = false
+                delta
+            }, nextFrame = { frames++ },
+        ))
+        assertEquals(listOf(2f, -2f), moves)
+        assertEquals(shelf, current)
+    }
+
+    @Test
+    fun `unmounted mirror never moves after owner or gesture changes`() = runTest {
+        val shelf = OverviewRarityFrame(7, 620, 150, 0, 880)
+        var frames = 0
+        assertFalse(settleOverviewRarityScrollMirror(
+            current = { frames < 5 }, frame = { shelf }, position = { OverviewRarityScrollPosition(5, 120) },
+            mirrorNeedsRefresh = { null }, pulsePx = 2f, move = { error("No proven mirror mismatch") },
+            nextFrame = { frames++ },
+        ))
     }
 
     @Test

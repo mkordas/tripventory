@@ -153,8 +153,8 @@ object MotionStoryPlanner {
             "fleet" in m || "aircraft" in m -> Topic.FLEET
             "flight" in m -> Topic.FLIGHT
             "countr" in m || "passport" in m -> Topic.COUNTRY
-            m == "recordedattractions" -> Topic.LANDMARK
-            m == "completedtrips" -> Topic.TRIP
+            m in setOf("recordedattractions", "selectedplaces", "selectedexperiences") -> Topic.LANDMARK
+            m in setOf("completedtrips", "selectedtrips", "selectedactivities") -> Topic.TRIP
             fact.kind == MotionFactKind.SET_PROGRESS || fact.kind == MotionFactKind.MEMBERSHIP -> Topic.SET
             else -> null
         }

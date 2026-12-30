@@ -19,6 +19,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
@@ -221,6 +224,7 @@ internal fun AppRouteHost(
     )
     val storyVoiceCapability = remember { io.tripventory.compose.platform.platformStoryVoiceCapability() }
     val evidenceReturnMemory = remember(accountNamespace) { io.tripventory.compose.explore.EvidenceReturnMemory() }
+    val overviewDisclosures = io.tripventory.compose.explore.rememberOverviewDiscoveryDisclosures(accountNamespace)
     val openEvidenceTarget = evidenceReturnMemory.opener(navigate)
     val returnMemory = rememberProfileReturnMemory(accountNamespace, route)
     val quickActions = rememberPlaceQuickActions(
@@ -239,6 +243,7 @@ internal fun AppRouteHost(
         rememberTripSourcesValue(accountNamespace, state.savedFlights, airportCatalogue, placeCatalogue, exploreStore, activeTravelDataApi),
         io.tripventory.compose.flight.preview.LocalWindowCatalogue provides placeCatalogue,
         io.tripventory.compose.globe.LocalGlobeLook provides remember { io.tripventory.compose.globe.GlobeLook() },
+        io.tripventory.compose.wrapped.film.LocalFilmCraftSource provides remember { io.tripventory.compose.wrapped.film.FilmCraftSource() },
         LocalOfflineCopyStatus provides offlineCopyStatus,
         LocalAccountReadCache provides (accountNamespace to readCache),
         io.tripventory.compose.explore.LocalOpenPersonalFitSettings provides {
@@ -246,6 +251,9 @@ internal fun AppRouteHost(
         },
         io.tripventory.compose.countryprofile.LocalOpenCountryProfile provides quickActions.onOpenCountryProfile,
         LocalPlaceQuickActions provides quickActions,
+        io.tripventory.compose.wrapped.LocalOpenMotionStory provides { launch ->
+            navigate(AppRoute.WrappedStory(launch.copy(origin = launch.origin ?: AppRoutes.toHash(route))))
+        },
     ) {
     TripventoryTheme {
         MarginaliaShareDialog(marginalia, strings)
@@ -305,7 +313,10 @@ internal fun AppRouteHost(
                             if (!isSettings) navigate(AppRoute.Settings())
                         }
                     }
-                    Column(modifier = Modifier.weight(1f).fillMaxSize()) {
+                    // Scrolled content must stop below the status bar. Focused detail pads inside its own list instead.
+                    val topInset = if (chrome.focusedNarrowDetail) Modifier else
+                        Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top))
+                    Column(modifier = Modifier.weight(1f).fillMaxSize().then(topInset)) {
                         OfflineModeNotice()
                         DevBuildBadge(
                             enabled = showDeveloperBadge,
@@ -448,6 +459,7 @@ internal fun AppRouteHost(
                 navigateTo = navigateTo,
                 navigateFeature = navigateFeature,
                 evidenceReturnMemory = evidenceReturnMemory,
+                overviewDisclosures = overviewDisclosures.takeIf { route == AppRoute.Overview && platformNeedsOverviewSemanticsRebind() },
                 onOpenEvidenceTarget = openEvidenceTarget,
                 refreshOfflineQueue = { controller.refreshPendingMutations() },
             )
@@ -466,6 +478,18 @@ internal fun AppRouteHost(
             if (isOverviewPage && route != AppRoute.Trash && route !is AppRoute.TravelStory) {
                 OverviewAnchor(route, mainListState, overviewItemsBeforeWidgets)
             }
+            // The browser accessibility scroller keeps its own native scroll offset and
+            // last-applied Compose position. Reusing its node for Overview and a detail
+            // route can reset only the native offset while leaving the restored canvas
+            // unchanged. Give the two surfaces independent composition identities, but
+            // keep their LazyListState and navigation gesture guards outside this boundary.
+            // Retain saveable disclosures and nested lazy-item state on both surfaces;
+            // the holder itself belongs exclusively to this account.
+            androidx.compose.runtime.key(accountNamespace) {
+            val scrollSurfaceState = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
+            val scrollSurface = if (route == AppRoute.Overview || !platformNeedsOverviewSemanticsRebind()) "overview" else "other"
+            scrollSurfaceState.SaveableStateProvider(scrollSurface) {
+            androidx.compose.runtime.key(scrollSurface) {
             androidx.compose.foundation.text.selection.SelectionContainer { LazyColumn(
                 state = mainListState,
                 modifier = Modifier.widthIn(max = mainContentMaxWidth).fillMaxSize().testTag("main-scroll-list").then(rarityNavigation.listModifier),
@@ -905,6 +929,11 @@ internal fun AppRouteHost(
                             aircraftTypeApi = activeAircraftTypeApi,
                             journey = (route as? AppRoute.WrappedJourney)?.let { io.tripventory.shared.domain.wrapped.WrappedRange.parse(it.from, it.to) },
                             worldmark = route == AppRoute.WrappedWorldmark,
+                            story = (route as? AppRoute.WrappedStory)?.launch,
+                            onStoryClosed = {
+                                val origin = (route as? AppRoute.WrappedStory)?.launch?.origin
+                                navigate(origin?.let(AppRoutes::parse) ?: AppRoute.Achievements)
+                            },
                             placeCatalogue = placeCatalogue,
                             exploreStore = exploreStore,
                             exportController = motionExportController,
@@ -930,7 +959,7 @@ internal fun AppRouteHost(
                 if (route is AppRoute.StampAlbum) item { placeContent(ExploreSection.ALBUM) }
                 geoNamesAttributionItem(route, selectedDestination, isCountryMemories, isOverviewPage,
                     overviewWidgetsVisible, uriHandler, strings)
-            }}
+            }}}}}
                             if (chrome.showFloatingCapture && !isFirstRunOverview) {
                                 FloatingActionButton(
                                     onClick = { showQuickCapture = true },

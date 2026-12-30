@@ -82,6 +82,21 @@ import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.builtins.ListSerializer
 import kotlin.time.Clock
 
+/** Only the user's disclosure choices, not private catalogue data, survive lazy-item disposal. */
+internal class OverviewDiscoveryDisclosures(
+    val sets: androidx.compose.runtime.MutableState<Boolean>,
+    val countries: androidx.compose.runtime.MutableState<Boolean>,
+)
+
+/** Call outside the lazy list so even a pruned offscreen item cannot lose its choices. */
+@Composable
+internal fun rememberOverviewDiscoveryDisclosures(accountNamespace: String): OverviewDiscoveryDisclosures =
+    key(accountNamespace) {
+        val sets = androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+        val countries = androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
+        remember(sets, countries) { OverviewDiscoveryDisclosures(sets, countries) }
+    }
+
 /**
  * Overview discovery widgets with legacy deep links,
  * preserving World Collections, Personal Collections, Rarity browse, Airport contacts, and Countries.
@@ -111,6 +126,7 @@ internal fun OverviewDiscovery(
     onShowHuntOnMap: (Set<String>) -> Unit,
     refreshOfflineQueue: suspend () -> Unit,
     evidenceReturnMemory: EvidenceReturnMemory? = null,
+    overviewDisclosures: OverviewDiscoveryDisclosures? = null,
     onOpenEvidenceTarget: ((io.tripventory.shared.api.EvidenceTargetDto, EvidenceReturnContext) -> Unit)? = null,
 ) {
     val strings = LocalUiStrings.current
@@ -119,11 +135,17 @@ internal fun OverviewDiscovery(
     val countriesInView = remember { BringIntoViewRequester() }
     var systemIds by remember(accountNamespace) { mutableStateOf(emptyMap<String, String>()) }
     val restoringEvidence = remember(focusSegment, active) { evidenceReturnMemory?.peekRestore()?.memberEntityId != null }
-    var showSets by androidx.compose.runtime.saveable.rememberSaveable(accountNamespace, focusSegment) {
+    val defaultSets = androidx.compose.runtime.saveable.rememberSaveable(accountNamespace, focusSegment) {
         mutableStateOf(focusSegment == "collections" || restoringEvidence)
     }
-    var showCountries by androidx.compose.runtime.saveable.rememberSaveable(accountNamespace, focusSegment) {
+    val defaultCountries = androidx.compose.runtime.saveable.rememberSaveable(accountNamespace, focusSegment) {
         mutableStateOf(focusSegment == "countries")
+    }
+    var showSets by (overviewDisclosures?.sets ?: defaultSets)
+    var showCountries by (overviewDisclosures?.countries ?: defaultCountries)
+    LaunchedEffect(overviewDisclosures, restoringEvidence) {
+        // An explicit evidence return must still reopen the collections surface.
+        if (restoringEvidence && overviewDisclosures != null) showSets = true
     }
     val detailsOpen = showSets || showCountries
     val collectionsInView = remember { BringIntoViewRequester() }

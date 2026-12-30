@@ -7,8 +7,10 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -27,6 +29,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -73,6 +76,8 @@ internal fun TrophyCard(
     trophy: Trophy,
     modifier: Modifier = Modifier,
     onClick: (() -> Unit)? = null,
+    /** Set by a grid row of equal-height tiles: the status footer then sits on the tile's bottom edge. */
+    fillHeight: Boolean = false,
 ) {
     val strings = LocalUiStrings.current
     val family = trophy.family
@@ -113,35 +118,37 @@ internal fun TrophyCard(
             containerColor = MaterialTheme.colorScheme.surfaceContainer
         ),
     ) {
-        Box(modifier = Modifier.fillMaxWidth()) {
-            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+        val stretch = if (fillHeight) Modifier.fillMaxHeight() else Modifier
+        // Two title lines at the current text scale, so one- and two-line names share a baseline grid.
+        val titleSlot = with(LocalDensity.current) { MaterialTheme.typography.titleMedium.lineHeight.toDp() * 2 }
+        Box(modifier = Modifier.fillMaxWidth().then(stretch)) {
+            Column(stretch, horizontalAlignment = Alignment.CenterHorizontally) {
                 TrophyIllustration(
                     family.familyId,
                     Modifier.fillMaxWidth().padding(start = 8.dp, top = 8.dp, end = 8.dp)
                         .aspectRatio(1.25f).clip(RoundedCornerShape(12.dp)),
                     earned = tier.unlocked,
                 )
+                Box(
+                    Modifier.fillMaxWidth().padding(start = 12.dp, top = 8.dp, end = 12.dp).heightIn(min = titleSlot),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Text(
+                        text = formatTrophyTitle(family, strings),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        textAlign = TextAlign.Center,
+                    )
+                }
+                if (fillHeight) Spacer(Modifier.weight(1f))
                 Column(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .padding(horizontal = 12.dp, vertical = 8.dp),
+                        .padding(start = 12.dp, top = 8.dp, end = 12.dp, bottom = 12.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    Box(Modifier.fillMaxWidth().heightIn(min = 48.dp), contentAlignment = Alignment.Center) {
-                        Text(
-                            text = formatTrophyTitle(family, strings),
-                            style = MaterialTheme.typography.titleMedium,
-                            fontWeight = FontWeight.SemiBold,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            textAlign = TextAlign.Center,
-                        )
-                    }
-                    if (showProgress) {
-                        Box(modifier = meterTag.fillMaxWidth()) {
-                            TrophyMeter(rarity = tier.tier, progress = count.toFloat() / tier.threshold, height = 6.dp)
-                        }
-                    }
                     if (tier.unlocked) {
                         Text(
                             text = strings.text(tier.tier.labelKey()),
@@ -153,9 +160,16 @@ internal fun TrophyCard(
                                 .fillMaxWidth()
                                 .testTag("trophy-current-tier-${family.familyId}"),
                         )
-                        if (tier.evidenceArt.isNotEmpty()) {
-                            Row(
-                                horizontalArrangement = Arrangement.spacedBy(3.dp),
+                    }
+                    // One fixed-height slot for every state, so tier labels and meters line up across a row.
+                    Column(
+                        modifier = Modifier.fillMaxWidth().heightIn(min = TROPHY_STATUS_SLOT),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                        verticalArrangement = Arrangement.spacedBy(4.dp, Alignment.Bottom),
+                    ) {
+                        when {
+                            tier.unlocked && tier.evidenceArt.isNotEmpty() -> Row(
+                                horizontalArrangement = Arrangement.spacedBy(4.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                                 modifier = Modifier.testTag(
                                     "trophy-member-art-${family.familyId}-${tier.tier.name.lowercase()}"
@@ -176,34 +190,39 @@ internal fun TrophyCard(
                                     )
                                 }
                             }
-                        } else if (nextTier != null && count != null && nextTier.threshold > 0) {
-                            Box(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .testTag("trophy-next-progress-${family.familyId}-${nextTier.tier.name.lowercase()}"),
-                            ) {
-                                TrophyMeter(
-                                    rarity = nextTier.tier,
-                                    progress = count.toFloat() / nextTier.threshold,
-                                    height = 4.dp,
-                                )
-                            }
-                            Text(
+                            nextTier != null && count != null && nextTier.threshold > 0 -> TrophyStatus(
+                                rarity = nextTier.tier,
+                                progress = count.toFloat() / nextTier.threshold,
                                 text = "${strings.integer(count.toLong())} / ${formatTrophyValue(family.familyId, nextTier.threshold, strings)}",
-                                style = tabularStyle(MaterialTheme.typography.labelMedium),
+                                meterModifier = Modifier.testTag(
+                                    "trophy-next-progress-${family.familyId}-${nextTier.tier.name.lowercase()}"
+                                ),
+                            )
+                            // The top tier closes with a full meter and the tally that earned it.
+                            tier.unlocked && nextTier == null && count != null && tier.threshold > 0 -> TrophyStatus(
+                                rarity = tier.tier,
+                                progress = 1f,
+                                // Past the threshold only the real count is shown; a "n / n" would understate it.
+                                text = formatTrophyValue(family.familyId, count, strings).let { total ->
+                                    if (count == tier.threshold) "${strings.integer(count.toLong())} / $total" else total
+                                },
+                                meterModifier = Modifier.testTag("trophy-complete-${family.familyId}"),
+                            )
+                            showProgress -> TrophyStatus(
+                                rarity = tier.tier,
+                                progress = count.toFloat() / tier.threshold,
+                                text = metaText,
+                                meterModifier = meterTag,
+                                emphasized = inProgress,
+                            )
+                            else -> Text(
+                                text = metaText,
+                                style = MaterialTheme.typography.labelLarge,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 textAlign = TextAlign.Center,
                                 modifier = Modifier.fillMaxWidth(),
                             )
                         }
-                    } else {
-                        Text(
-                            text = metaText,
-                            style = tabularStyle(MaterialTheme.typography.labelLarge),
-                            color = if (inProgress) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
-                            textAlign = TextAlign.Center,
-                            modifier = Modifier.fillMaxWidth(),
-                        )
                     }
                 }
             }
@@ -215,7 +234,7 @@ internal fun TrophyCard(
                 medallion = true,
                 modifier = Modifier
                     .align(Alignment.TopEnd)
-                    .padding(top = 12.dp, end = 12.dp)
+                    .padding(top = 16.dp, end = 16.dp)
                     .testTag("trophy-tier-emblem-${family.familyId}"),
             )
 
@@ -236,6 +255,29 @@ internal fun TrophyCard(
             }
         }
     }
+}
+
+private val TROPHY_STATUS_SLOT = 28.dp
+
+/** The meter and its tally, drawn the same way for every tile state that has a count. */
+@Composable
+private fun TrophyStatus(
+    rarity: RarityTier,
+    progress: Float,
+    text: String,
+    meterModifier: Modifier,
+    emphasized: Boolean = false,
+) {
+    Box(meterModifier.fillMaxWidth()) {
+        TrophyMeter(rarity = rarity, progress = progress, height = 6.dp)
+    }
+    Text(
+        text = text,
+        style = tabularStyle(MaterialTheme.typography.labelMedium),
+        color = if (emphasized) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
+        textAlign = TextAlign.Center,
+        modifier = Modifier.fillMaxWidth(),
+    )
 }
 
 /**
