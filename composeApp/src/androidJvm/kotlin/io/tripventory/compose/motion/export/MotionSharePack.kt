@@ -35,6 +35,7 @@ internal class MotionShareFrames(
     private val coverFrame: Int,
     private val includeSrt: Boolean,
     private val motion: CollectorMotion = CollectorMotion.STANDARD,
+    private val fullFrame: Boolean = false,
 ) {
     private val revision = request.authorizedRevision
     private val profile = request.profile
@@ -76,7 +77,7 @@ internal class MotionShareFrames(
         fun localized(key: String) = requireNotNull(strings[key]?.takeIf { it.isNotBlank() })
         val env = MotionSceneEnvironment(
             MotionSceneText { key, locale -> strings[key]?.takeIf { locale == script.locale } },
-            measurer, density, fonts,
+            measurer, density, fonts, studioLayout = fullFrame,
         )
         require(script.scenes.none { it is MotionScene.MapSequence || it is MotionScene.FlagGrid })
         registry = MotionSceneRegistry.previewSlots(env).with(hook = HookScene(env, script.context.year)).registry()
@@ -111,7 +112,7 @@ internal class MotionShareFrames(
         val safe = MotionSafeArea.REELS_V1.bounds(size)
         val scale = size.width / 1080f
         val text = CollectorTextMeasurer(measurer, density, LayoutDirection.Ltr, fonts, scale)
-        layouts = captions.cues.associate { cue ->
+        layouts = if (fullFrame) emptyMap() else captions.cues.associate { cue ->
             val placed = (44 downTo 36 step 2).firstNotNullOfOrNull { px ->
                 text.place(cue.text, px.toFloat(), Color.White, FontWeight.SemiBold, 4,
                     safe.left, 0f, safe.width).takeIf {
@@ -143,29 +144,44 @@ internal class MotionShareFrames(
         })
     }
 
+    // Only these three painters stop moving after the reveal. Never reuse a transition.
+    private var heldScene: Int? = null
+    private var heldBuffer: ImageBitmap? = null
+
     /** Caller reuses one frame buffer. Capture PNG from that very buffer before handing it to the encoder. */
     fun render(frame: Int, buffer: ImageBitmap): MotionSharePack? {
         require(frame in 0 until captions.totalFrames && buffer.width == profile.width && buffer.height == profile.height)
-        val cue = captions.cues.single { frame in it.startFrame until it.endFrame }
-        val layout = layouts.getValue(cue.id).layout
-        CanvasDrawScope().draw(density, LayoutDirection.Ltr, Canvas(buffer), size) {
-            drawRect(MotionSceneStyle.palette.top)
-            // Centered scene bounds end at 78%. Reflow the canvas so even crossfades end above the band.
-            val safe = MotionSafeArea.REELS_V1.bounds(size)
-            val bandTop = safe.bottom - size.height * CAPTION_HEIGHT
-            inset(0f, 0f, 0f, size.height * (1f - (bandTop - 16f) / safe.bottom)) {
-                layers(frame).forEach { (scene, opacity) ->
-                    val input = MotionFrameInput.of(scene.copy(opacityPermille = 1000), script.format,
-                        script.locale, script.seed, snapshot, motion, facts)
-                    if (opacity == 1000) registry.draw(this, input)
-                    else if (opacity > 0) drawIntoCanvas { canvas ->
-                        canvas.saveLayer(Rect(Offset.Zero, size), Paint().apply { alpha = opacity / 1000f })
-                        try { registry.draw(this, input) } finally { canvas.restore() }
+        val active = layers(frame)
+        val hold = if (fullFrame) active.singleOrNull()?.first?.takeIf {
+            val scene = it.timelineScene.scene
+            it.progressPermille >= 600 && (scene is MotionScene.Hook || scene is MotionScene.Stat || scene is MotionScene.EndCard)
+        }?.timelineScene?.index else null
+        val reuse = hold != null && heldScene == hold && heldBuffer === buffer
+        heldBuffer = if (hold == null) null else buffer
+        heldScene = hold
+        if (!reuse) {
+            CanvasDrawScope().draw(density, LayoutDirection.Ltr, Canvas(buffer), size) {
+                drawRect(MotionSceneStyle.palette.top)
+                // Centered scene bounds end at 78%. Reflow the canvas so even crossfades end above the band.
+                val safe = MotionSafeArea.REELS_V1.bounds(size)
+                val bandTop = safe.bottom - size.height * CAPTION_HEIGHT
+                inset(0f, 0f, 0f, if (fullFrame) 0f else size.height * (1f - (bandTop - 16f) / safe.bottom)) {
+                    active.forEach { (scene, opacity) ->
+                        val input = MotionFrameInput.of(scene.copy(opacityPermille = 1000), script.format,
+                            script.locale, script.seed, snapshot, motion, facts)
+                        if (opacity == 1000) registry.draw(this, input)
+                        else if (opacity > 0) drawIntoCanvas { canvas ->
+                            canvas.saveLayer(Rect(Offset.Zero, size), Paint().apply { alpha = opacity / 1000f })
+                            try { registry.draw(this, input) } finally { canvas.restore() }
+                        }
                     }
                 }
+                if (fullFrame) return@draw
+                val cue = captions.cues.single { frame in it.startFrame until it.endFrame }
+                val layout = layouts.getValue(cue.id).layout
+                drawRect(MotionSceneStyle.palette.top, Offset(0f, bandTop), Size(size.width, size.height - bandTop))
+                drawText(layout, topLeft = Offset(safe.left, (bandTop + safe.bottom - layout.size.height) / 2f))
             }
-            drawRect(MotionSceneStyle.palette.top, Offset(0f, bandTop), Size(size.width, size.height - bandTop))
-            drawText(layout, topLeft = Offset(safe.left, (bandTop + safe.bottom - layout.size.height) / 2f))
         }
         if (frame != coverFrame) return null
         return MotionSharePack(
