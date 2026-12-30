@@ -9,69 +9,36 @@ import org.junit.jupiter.api.Test
 /** Public area link sharing and local Dream Map / Been export menu in Explore (TV-833). */
 class ExploreShareWebE2ETest : WebE2ESupport() {
 
-    /** Desktop toolbar is already framed above the map. Sample target and main-list geometry atomically
-     * on browser frames instead of sending separate IPC calls while the canvas is rendering tiles. */
+    /** Measure both the real painted toolbar and its current semantic geometry.
+     * A stable DOM rectangle alone is not proof that the canvas has settled. */
     private fun clickFramedDesktopToolbar(selector: String) {
         val control = page.locator(selector)
         assertThat(control).isVisible()
         assertThat(control).isEnabled()
-        val measured = control.evaluate("""el => new Promise(resolve => {
-            let anchor = null, stable = 0, stableSince = 0, last = null, done = false;
-            const finish = result => { if (!done) { done = true; clearTimeout(timer); resolve(result); } };
-            const timer = setTimeout(() => finish({ok: false, last}), 15000);
-            const rect = node => { const r = node.getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; };
-            // Playwright resolved the actual control, including an open shadow root. Walk composed
-            // ancestry first; if semantics are siblings, look in the nearest root and its outer roots.
-            const resolveList = () => {
-                for (let node = el; node; node = node.parentElement || node.getRootNode().host || null) {
-                    if (node.id === 'main-scroll-list') return node;
-                }
-                for (let root = el.getRootNode(); root; root = root.host ? root.host.getRootNode() : null) {
-                    const matches = root.querySelectorAll('#main-scroll-list');
-                    if (matches.length === 1) return matches[0];
-                    if (matches.length > 1) return null;
-                }
-                const matches = [];
-                const visit = root => {
-                    matches.push(...root.querySelectorAll('#main-scroll-list'));
-                    for (const node of root.querySelectorAll('*')) if (node.shadowRoot) visit(node.shadowRoot);
-                };
-                visit(el.ownerDocument);
-                return matches.length === 1 ? matches[0] : null;
-            };
-            let list = resolveList();
-            const isEnabled = () => {
-                for (let node = el; node; node = node.parentElement || node.getRootNode().host || null) {
-                    if (node.matches('[aria-disabled="true"], [disabled]')) return false;
-                }
-                return true;
-            };
-            const sample = () => {
-                if (done) return;
-                if (!list || !list.isConnected) list = resolveList();
-                if (el.isConnected && list && list.isConnected) {
-                    const target = rect(el), viewport = rect(list);
-                    // A save notice can hold still for several frames and then
-                    // lift the first result under the former share button location.
-                    const notice = el.getRootNode().querySelector('#offline-copy-notice');
-                    last = {target, viewport, notice: !!notice};
-                    const [x,y,w,h] = target, [lx,ly,lw,lh] = viewport;
-                    const fits = !notice && isEnabled() && w > 0 && h > 0 && x >= lx && x+w <= lx+lw &&
-                        y >= ly+8 && y+h <= ly+lh-8 && x >= 0 && x+w <= innerWidth && y >= 0 && y+h <= innerHeight;
-                    const pair = target.concat(viewport);
-                    if (!fits) { anchor = null; stable = 0; }
-                    else if (anchor && pair.every((v,i) => Math.abs(v-anchor[i]) < 1)) stable++;
-                    else { anchor = pair; stable = 0; stableSince = performance.now(); }
-                    if (stable >= 3 && performance.now() - stableSince >= 350) {
-                        finish({ok: true, x: x+w/2, y: y+h/2, last}); return;
-                    }
-                } else { anchor = null; stable = 0; }
-                requestAnimationFrame(sample);
-            };
-            requestAnimationFrame(sample);
-        })""") as Map<*, *>
-        assertTrue(measured["ok"] == true, "Desktop toolbar never settled inside the actual main viewport: $selector $measured")
-        page.mouse().click((measured["x"] as Number).toDouble(), (measured["y"] as Number).toDouble())
+        val bounds = control.requireStablePaintedBounds(verticalInset = 8.0, allowVisibleNotice = true)
+        check(control.isEnabled()) { "Desktop toolbar target is disabled: $selector" }
+        val x = bounds.x + bounds.width / 2.0
+        val y = bounds.y + bounds.height / 2.0
+        val hit = control.evaluate("""el => {
+            const r = el.getBoundingClientRect();
+            const x = r.x + r.width / 2, y = r.y + r.height / 2;
+            let node = el.ownerDocument.elementFromPoint(x, y);
+            while (node?.shadowRoot && typeof node.shadowRoot.elementFromPoint === "function") {
+                const next = node.shadowRoot.elementFromPoint(x, y);
+                if (!next || next === node) break;
+                node = next;
+            }
+            return {target: [r.x, r.y, r.width, r.height], tag: node?.tagName,
+                id: node?.id, role: node?.getAttribute('role')};
+        }""") as Map<*, *>
+        println("EXPLORE_TOOLBAR_INPUT $selector painted=$bounds hit=$hit")
+        val actual = (hit["target"] as List<*>).map { (it as Number).toDouble() }
+        val expected = listOf(bounds.x, bounds.y, bounds.width, bounds.height)
+        assertTrue(actual.zip(expected).all { (a, b) -> kotlin.math.abs(a - b) < 1.0 },
+            "Desktop toolbar moved after its painted proof: $selector painted=$bounds hit=$hit")
+        assertFalse(hit["tag"] in listOf("INPUT", "TEXTAREA"),
+            "Native editor overlaps the toolbar target: $selector hit=$hit")
+        page.mouse().click(x, y)
     }
 
     @Test

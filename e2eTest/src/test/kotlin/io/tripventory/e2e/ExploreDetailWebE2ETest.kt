@@ -252,19 +252,18 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
     }
 
     private fun openCollectedCountryFixtureSight() {
-        // These scenarios need a visit-capable fixture, not a particular map viewport.
-        page.clickVisibleExploreTool("explore-toggle-map")
-        val fullList = page.locator("#explore-full-list-mode")
-        assertThat(fullList).isVisible()
-        page.fillCompose("Search countries, cities, sights or airports", "Colosseum")
-        val site = fullList.locator("#explore-place-list [id^='explore-result-']:not($CURATED_COLOSSEUM_RESULT)")
-            .filter(Locator.FilterOptions().setHasText("Colosseum"))
-        assertThat(site).hasCount(1)
-        assertThat(site.locator("[id^=explore-unesco-kind-]")).hasAccessibleName(java.util.regex.Pattern.compile("UNESCO · .+"))
-        val id = checkNotNull(site.getAttribute("id")).removePrefix("explore-result-").take(36)
-        assertTrue(Regex("[0-9a-f-]{36}").matches(id), "Expected a visit-capable catalogue id, got $id")
-        // This is setup for two visit/country flows, not a second map-card pointer test.
-        // Start from the verified catalogue identity's public detail route.
+        // These scenarios exercise real visit and country flows, not a second map-toggle
+        // test. Resolve the visit-capable UNESCO identity from the real catalogue API;
+        // the transient local-copy receipt can move the toolbar during fixture setup.
+        val response = httpClient.send(backendRequest("/api/v1/sights/unesco")
+            .header("Accept-Language", "en").GET().build(), HttpResponse.BodyHandlers.ofString())
+        assertEquals(200, response.statusCode())
+        val site = com.google.gson.JsonParser.parseString(response.body()).asJsonArray
+            .map { it.asJsonObject }.single { it.get("unescoRef")?.takeUnless { value -> value.isJsonNull }?.asString == "91" }
+        assertTrue(site.get("name").asString.contains("Colosseum"))
+        assertEquals(1, site.get("countryCount").asInt, "Colosseum is an Italy-only visit fixture")
+        assertTrue(site.get("unescoKind")?.isJsonNull == false, "Expected a UNESCO category")
+        val id = java.util.UUID.fromString(site.get("geoEntityId").asString).toString()
         page.navigate("$webBaseUrl/#/explore/$id")
         assertThat(page.locator("#entity-name")).containsText("Colosseum")
         page.waitForCondition { page.url().endsWith("#/explore/$id") }

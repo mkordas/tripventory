@@ -1535,6 +1535,7 @@ abstract class WebE2ESupport {
         minimumTargetHeight: Double = 0.0,
         minimumColors: Int = 8,
         containerId: String = "main-scroll-list",
+        allowVisibleNotice: Boolean = false,
         paintReady: (java.awt.image.BufferedImage) -> Boolean = { true },
     ): PaintBounds {
         val deadline = System.nanoTime() + Duration.ofSeconds(30).toNanos()
@@ -1543,7 +1544,11 @@ abstract class WebE2ESupport {
         // A pending receipt is neutral. It can still move a painted action.
         // Observe the whole notice in any language, including quota and failure.
         val transientNotice = page().locator("#offline-copy-notice")
-        val pair = this.or(page().locator("#$containerId")).or(transientNotice)
+        // The toolbar must remain operable under a genuine persistent warning.
+        // Opt-in captures the actual target and scroll region including their layout
+        // shift, rather than expecting the warning itself to disappear.
+        val controls = this.or(page().locator("#$containerId"))
+        val pair = if (allowVisibleNotice) controls else controls.or(transientNotice)
         var previousFrame: ByteArray? = null
         var previousTarget: PaintBounds? = null
         var previousList: PaintBounds? = null
