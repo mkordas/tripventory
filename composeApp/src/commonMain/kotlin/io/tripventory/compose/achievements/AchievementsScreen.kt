@@ -272,10 +272,20 @@ private fun AccountAchievementsScreen(
                         preparingWrapped = false
                     }
                 }
+                var selectedFamilyId by remember(accountNamespace) { mutableStateOf<String?>(null) }
                 OfflineOrStaleNotice(offline = refreshFailed, lastUpdated = null)
-                TpBanner(dto, preparingWrapped, openWrapped)
+                TpBanner(dto, preparingWrapped, openWrapped) { selectedFamilyId = it }
                 if (wrappedFailed) RetryState(UserFacingError(strings.text(UiTextWrapped.OPEN_FAILED)), onRetry = openWrapped)
-                if (dto.families.isEmpty()) { if (fetched && !refreshFailed) EmptyState(Modifier.testTag("achievements-empty")) } else TrophyCabinet(dto, filter, api, readCache) { filter = it }
+                if (dto.families.isEmpty()) { if (fetched && !refreshFailed) EmptyState(Modifier.testTag("achievements-empty")) } else TrophyCabinet(
+                    dto = dto,
+                    filter = filter,
+                    api = api,
+                    readCache = readCache,
+                    airportCatalogue = airportCatalogue,
+                    selectedFamilyId = selectedFamilyId,
+                    onSelectFamily = { selectedFamilyId = it },
+                    onFilter = { filter = it },
+                )
             }
         }
     }
@@ -283,7 +293,12 @@ private fun AccountAchievementsScreen(
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun TpBanner(dto: AchievementsDto, preparingWrapped: Boolean, openWrapped: () -> Unit) {
+private fun TpBanner(
+    dto: AchievementsDto,
+    preparingWrapped: Boolean,
+    openWrapped: () -> Unit,
+    onSelectFamily: (String) -> Unit,
+) {
     val strings = LocalUiStrings.current
     val gold = TripventorySemanticColors.achievement
     val scheme = MaterialTheme.colorScheme
@@ -349,7 +364,7 @@ private fun TpBanner(dto: AchievementsDto, preparingWrapped: Boolean, openWrappe
             modifier = Modifier.testTag("wrapped-open"),
         )
     }
-    if (vault.isNotEmpty() && vaultExpanded) RarityVaultSection(vault)
+    if (vault.isNotEmpty() && vaultExpanded) RarityVaultSection(vault, onSelectFamily = onSelectFamily)
 }
 
 @Composable
@@ -440,26 +455,42 @@ private fun ScoreMedallion(score: TpScoreDto) {
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun TrophyCabinet(dto: AchievementsDto, filter: RarityTier?, api: TravelDataApi, readCache: OfflineReadCache, onFilter: (RarityTier?) -> Unit) {
+private fun TrophyCabinet(
+    dto: AchievementsDto,
+    filter: RarityTier?,
+    api: TravelDataApi,
+    readCache: OfflineReadCache,
+    airportCatalogue: AirportOfflineCatalogue?,
+    selectedFamilyId: String?,
+    onSelectFamily: (String?) -> Unit,
+    onFilter: (RarityTier?) -> Unit,
+) {
     val strings = LocalUiStrings.current
     var progress by remember { mutableStateOf(CabinetProgress.ALL) }
     var domain by remember { mutableStateOf<VaultDomain?>(null) }
     var visibleCount by remember(domain, filter, progress) { mutableStateOf(24) }
-    var selectedFamilyId by remember { mutableStateOf<String?>(null) }
     val groups = remember(dto.families, filter, progress, domain) {
         AchievementsLogic.cabinetGroups(
             AchievementsLogic.cabinet(dto.families, filter, progress)
                 .filter { domain == null || AchievementsLogic.domainOf(it.family.familyId) == domain }
         )
     }
-    val selectedGroup = selectedFamilyId?.let { id -> groups.firstOrNull { it.primary.family.familyId == id } }
+    val allGroups = remember(dto.families) {
+        AchievementsLogic.cabinetGroups(AchievementsLogic.cabinet(dto.families, null, CabinetProgress.ALL))
+    }
+    val selectedGroup = selectedFamilyId?.let { id ->
+        groups.firstOrNull { it.primary.family.familyId == id }
+            ?: allGroups.firstOrNull { it.primary.family.familyId == id }
+    }
     if (selectedGroup != null) {
         // Dialog text lives in a separate layout tree from the page selection root on Web.
         DisableSelection {
             TrophyDetailDialog(
                 group = selectedGroup,
-                api = api, readCache = readCache,
-                onDismiss = { selectedFamilyId = null },
+                api = api,
+                readCache = readCache,
+                airportCatalogue = airportCatalogue,
+                onDismiss = { onSelectFamily(null) },
             )
         }
     }
@@ -573,7 +604,7 @@ private fun TrophyCabinet(dto: AchievementsDto, filter: RarityTier?, api: Travel
                                         TrophyCard(
                                             trophy = group.primary,
                                             modifier = Modifier.fillMaxWidth(),
-                                            onClick = { selectedFamilyId = familyId },
+                                            onClick = { onSelectFamily(familyId) },
                                         )
                                         io.tripventory.compose.wrapped.MotionShareAction(
                                             visible = io.tripventory.shared.domain.motion.MotionShareEligibility.trophy(group.primary.tier.unlocked),

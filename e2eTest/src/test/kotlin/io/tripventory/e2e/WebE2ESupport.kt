@@ -167,8 +167,10 @@ abstract class WebE2ESupport {
             evidenceMode(),
             recordBrowserEvidence && "airline-visual" !in testInfo.tags
         )
+        val mobilePinch = "mobile-pinch" in testInfo.tags
         val options = Browser.NewContextOptions()
-            .setHasTouch("touch" in testInfo.tags)
+            .setHasTouch("touch" in testInfo.tags || mobilePinch)
+            .setIsMobile(mobilePinch)
             .setViewportSize(if (narrowMobile) 320 else if (mobile) 390 else 1440, if (mobile) 844 else 1000)
             .setDeviceScaleFactor(if (hiDpi) 3.0 else 1.0)
             .setLocale(if ("polish" in testInfo.tags) "pl-PL" else "en-GB")
@@ -611,7 +613,8 @@ abstract class WebE2ESupport {
                 if (right > left && bottom > top) pane = [left,top,right-left,bottom-top];
             }
             const overview = find('overview-stats');
-            const ready = overview.length === 1 && !!box(overview[0]) &&
+            const settled = find('overview-first-atlas-decision-settled');
+            const ready = settled.length === 1 && overview.length === 1 && !!box(overview[0]) &&
                 !document.getElementById('tripventory-startup') &&
                 skip.length === 0 && find('first-atlas-entry').length === 0 &&
                 find('first-atlas-import').length === 0 && (location.hash === '#/overview' || location.hash === '');

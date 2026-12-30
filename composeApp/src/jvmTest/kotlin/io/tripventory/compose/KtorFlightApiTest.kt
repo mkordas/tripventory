@@ -12,9 +12,14 @@ import io.ktor.client.engine.mock.toByteArray
 import io.ktor.serialization.kotlinx.json.json
 import io.tripventory.shared.api.AirportDto
 import io.tripventory.shared.offline.airports.AirportSnapshotFetch
+import io.tripventory.shared.offline.OfflineCacheStorage
+import io.tripventory.shared.offline.OfflineReadCache
 import io.tripventory.shared.api.FlightSearchRequest
 import io.tripventory.shared.api.SelectFlightRequest
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.async
 import kotlinx.serialization.json.Json
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -22,6 +27,100 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
 class KtorFlightApiTest {
+    private fun journeyCache(): OfflineReadCache {
+        val values = mutableMapOf<String, String>()
+        return OfflineReadCache(object : OfflineCacheStorage {
+            override fun getStringOrNull(key: String) = values[key]
+            override fun putString(key: String, value: String) { values[key] = value }
+            override fun remove(key: String) { values.remove(key) }
+        }, "account-a")
+    }
+
+    @Test
+    fun `pinned journey never sends after account switch during token acquisition and never replays unauthorized archive`() = runBlocking {
+        val previousOffline = OfflineMode.disconnected.value
+        OfflineMode.disconnected.value = false
+        val tokenStarted = CompletableDeferred<Unit>()
+        val releaseToken = CompletableDeferred<Unit>()
+        var owner = "account-a"
+        var refreshes = 0
+        var hold = true
+        val provider = object : GoogleAuthProvider {
+            override fun currentAccountOrNull() = GoogleAccount(owner, null, null)
+            override suspend fun restoreSession() = currentAccountOrNull()
+            override suspend fun signIn(languageTag: String) = currentAccountOrNull()
+            override suspend fun signOut() = Unit
+            override suspend fun accessTokenOrNull(): String {
+                if (hold) { tokenStarted.complete(Unit); releaseToken.await() }
+                return "token-$owner"
+            }
+            override suspend fun refreshAccessTokenAfterUnauthorized(failedToken: String?): String? {
+                refreshes++
+                return "new-token"
+            }
+        }
+        val requests = mutableListOf<String?>()
+        val client = testClient(MockEngine { request ->
+            requests += request.headers[HttpHeaders.Authorization]
+            respond("{}", HttpStatusCode.Unauthorized, headersOf(HttpHeaders.ContentType, "application/json"))
+        })
+        try {
+            // App uses the regional invalidation decorator, not a direct KtorFlightApi.
+            val api = KtorFlightApi(client, "https://api.tripventory.test", provider)
+                .invalidateRegionalAfterWrites(journeyCache()).forJourneyAccount("account-a")
+            val held = async { runCatching { api.downloadFlightTrack("first") } }
+            tokenStarted.await()
+            owner = "account-b"
+            releaseToken.complete(Unit)
+            val error = held.await().exceptionOrNull() as ApiCallException
+            assertEquals(403, error.statusCode)
+            assertTrue(requests.isEmpty())
+            hold = false
+            owner = "account-a"
+            assertEquals(401, assertFailsWith<ApiCallException> { api.downloadFlightTrack("first") }.statusCode)
+            assertEquals(listOf<String?>("Bearer token-account-a"), requests)
+            assertEquals(0, refreshes)
+        } finally {
+            OfflineMode.disconnected.value = previousOffline
+            client.close()
+        }
+    }
+
+    @Test
+    fun `pending correction while journey token is suspended prevents transport`() = runBlocking {
+        val previousOffline = OfflineMode.disconnected.value
+        OfflineMode.disconnected.value = false
+        var current = true
+        val tokenStarted = CompletableDeferred<Unit>()
+        val releaseToken = CompletableDeferred<Unit>()
+        val provider = object : GoogleAuthProvider {
+            override fun currentAccountOrNull() = GoogleAccount("account-a", null, null)
+            override suspend fun restoreSession() = currentAccountOrNull()
+            override suspend fun signIn(languageTag: String) = currentAccountOrNull()
+            override suspend fun signOut() = Unit
+            override suspend fun accessTokenOrNull(): String {
+                tokenStarted.complete(Unit); releaseToken.await()
+                return "token"
+            }
+        }
+        var requests = 0
+        val client = testClient(MockEngine { requests++; respond("{}", HttpStatusCode.OK) })
+        try {
+            // App uses the regional invalidation decorator, not a direct KtorFlightApi.
+            val api = KtorFlightApi(client, "https://api.tripventory.test", provider)
+                .invalidateRegionalAfterWrites(journeyCache()).forJourneyAccount("account-a") { current }
+            val held = async { runCatching { api.identifyFlightAircraft("first") } }
+            tokenStarted.await()
+            current = false
+            releaseToken.complete(Unit)
+            assertTrue(held.await().exceptionOrNull() is CancellationException)
+            assertEquals(0, requests)
+        } finally {
+            OfflineMode.disconnected.value = previousOffline
+            client.close()
+        }
+    }
+
     @Test
     fun `airport search sends bounded query and decodes canonical airport DTO`() = runBlocking {
         var requestedPath = ""

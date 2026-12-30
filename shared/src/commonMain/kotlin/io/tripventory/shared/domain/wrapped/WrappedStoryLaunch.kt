@@ -21,21 +21,30 @@ data class WrappedStoryLaunch(
         private val dayPattern = Regex("\\d{4}-\\d{2}-\\d{2}")
 
         fun parseQuery(query: String): WrappedStoryLaunch? {
-            val params = query.split('&').mapNotNull { part ->
+            val pairs = query.split('&').mapNotNull { part ->
                 val key = part.substringBefore('=', "")
                 val value = part.substringAfter('=', "")
                 if (key.isEmpty()) null else key to value
-            }.toMap()
+            }
+            // Duplicate or conflicting context fields must not silently switch a selected
+            // story to a broader period. The server requires this same typed shape.
+            val relevant = pairs.filter { it.first in setOf("story", "ref", "year", "from", "to", "origin") }
+            if (relevant.map { it.first }.distinct().size != relevant.size) return null
+            val params = relevant.toMap()
             val kind = params["story"]?.lowercase()?.let(kindByQuery::get) ?: return null
             if (kind == StoryContextKind.EDITORIAL_TOPIC) return null
             val ref = params["ref"]?.takeIf { MotionLimits.refPattern.matches(it) }
-            val year = params["year"]?.toIntOrNull()?.takeIf { it in 1900..2100 }
+            val year = params["year"]?.toIntOrNull()?.takeIf { it in 1900..2200 }
             val from = params["from"]?.takeIf { dayPattern.matches(it) }
             val to = params["to"]?.takeIf { dayPattern.matches(it) }
             val origin = params["origin"]?.let { decode(it) }?.takeIf { originPattern.matches(it) }
-            if (kind.needsYear && year == null) return null
-            if (kind.needsRef && ref == null) return null
-            if (from != null && to != null && from > to) return null
+            if (kind.needsYear != params.containsKey("year") || kind.needsYear != (year != null)) return null
+            if (kind.needsRef != params.containsKey("ref") || kind.needsRef != (ref != null)) return null
+            if (params.containsKey("from") || params.containsKey("to")) {
+                if (kind != StoryContextKind.SELECTED_ACTIVITIES || from == null || to == null ||
+                    WrappedRange.parse(from, to) == null || ref != periodRef(from, to)) return null
+            }
+            if (params.containsKey("origin") && origin == null) return null
             return WrappedStoryLaunch(kind, ref, year, from, to, origin)
         }
 

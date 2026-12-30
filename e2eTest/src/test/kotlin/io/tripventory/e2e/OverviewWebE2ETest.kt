@@ -816,28 +816,99 @@ class OverviewWebE2ETest : WebE2ESupport() {
         val band = page.locator("#overview-band-rarity-vault")
         val nextBand = page.locator("#unvisited-airports")
         val list = page.locator("#main-scroll-list")
+        // Read-only geometry diagnostics: capture the real semantic scroll ancestry
+        // before navigation and after a failed return. Do not repair DOM or scroll.
+        fun rarityGeometryDiagnostic(): Any? = page.evaluate("""
+            id => {
+                const app = document.getElementById('tripventory-app');
+                const roots = [app, ...Array.from(app?.querySelectorAll('compose-component') ?? [])
+                    .map(h => h.shadowRoot ?? h.firstElementChild?.shadowRoot)].filter(Boolean);
+                const rect = n => { const r = n.getBoundingClientRect(); return [r.x,r.y,r.width,r.height]; };
+                const measure = n => {
+                    const css = getComputedStyle(n);
+                    return { tag:n.localName, id:n.id || '', box:rect(n), offset:[n.offsetLeft,n.offsetTop],
+                        scroll:[n.scrollLeft,n.scrollTop,n.scrollWidth,n.scrollHeight],
+                        position:css.position, transform:css.transform, translate:css.translate,
+                        top:css.top, left:css.left, overflowY:css.overflowY };
+                };
+                const chain = n => {
+                    const result = [];
+                    for (; n && result.length < 20; n=n.parentElement ?? n.getRootNode().host ?? null)
+                        result.push(measure(n));
+                    return result;
+                };
+                return { windowScroll:[scrollX,scrollY], viewport:[innerWidth,innerHeight],
+                    nodes:['main-scroll-list','overview-band-rarity-vault',id,'overview-stats']
+                        .map(key => ({ key, chains:roots.flatMap(root => Array.from(root.querySelectorAll('#'+key)).map(chain)) })),
+                    canvases:roots.flatMap(root => Array.from(root.querySelectorAll('canvas')).slice(0,4).map(measure)) };
+            }
+        """.trimIndent(), "overview-rarest-find-${expectedIds.first()}")
+        var beforeOverviewReturn: Any? = null
         fun revealShelf(retained: Boolean = false) {
             list.waitFor()
             // The central map consumes wheel events. Scroll the outer list gutter, not the map or the DOM overlay.
-            fun shelfInViewport(): Boolean {
-                if (band.count() == 0 || first.count() == 0) return false
-                val viewport = list.boundingBox() ?: return false
-                val section = band.boundingBox() ?: return false
-                val row = first.boundingBox() ?: return false
-                val bottom = viewport.y + viewport.height
-                return row.height >= 87.0 && row.y >= viewport.y && row.y + row.height <= bottom &&
-                    (section.height > viewport.height || (section.y >= viewport.y && section.y + section.height <= bottom))
+            // The accessibility mirror can lag the painted canvas after Back. Observe
+            // all three geometry witnesses in one actual browser frame; never combine
+            // stale bounding boxes from independent selector RPCs.
+            var lastShelfFrame: List<Double>? = null
+            fun shelfFrame(): List<Double>? {
+                val value = page.evaluate("""
+                    id => {
+                        const app = document.getElementById('tripventory-app');
+                        const hosts = Array.from(app?.querySelectorAll('compose-component') ?? []);
+                        const roots = [...new Set([app, ...hosts.map(h =>
+                            h.shadowRoot ?? h.firstElementChild?.shadowRoot)].filter(Boolean))];
+                        const find = id => roots.flatMap(root => Array.from(root.querySelectorAll('#' + id)));
+                        const box = id => {
+                            const nodes = find(id);
+                            if (nodes.length !== 1 || !nodes[0].isConnected || !nodes[0].getClientRects().length) return null;
+                            for (let n = nodes[0]; n; n = n.parentElement ?? n.getRootNode().host ?? null) {
+                                const style = getComputedStyle(n);
+                                if (n.matches('[inert],[hidden],[aria-hidden="true"]') ||
+                                    style.display === 'none' || style.visibility !== 'visible') return null;
+                            }
+                            const r = nodes[0].getBoundingClientRect();
+                            return r.width > 0 && r.height > 0 && [r.x,r.y,r.width,r.height].every(Number.isFinite)
+                                ? [r.x,r.y,r.width,r.height] : null;
+                        };
+                        const pane = box('main-scroll-list'), section = box('overview-band-rarity-vault'), row = box(id);
+                        if (!pane || !section || !row) return null;
+                        const nav = box('main-bottom-navigation');
+                        const top = Math.max(0, pane[1]), bottom = Math.min(innerHeight, pane[1]+pane[3], nav ? nav[1] : innerHeight);
+                        return [...pane, ...section, ...row, top, bottom];
+                    }
+                """.trimIndent(), "overview-rarest-find-${expectedIds.first()}") as? List<*> ?: return null
+                val frame = value.map { (it as? Number)?.toDouble()?.takeIf(Double::isFinite) ?: return null }
+                return frame.takeIf { it.size == 14 }
+            }
+            fun shelfInViewport(frame: List<Double>? = shelfFrame()): Boolean {
+                lastShelfFrame = frame
+                if (frame == null) return false
+                val top = frame[12]; val bottom = frame[13]
+                val sectionY = frame[5]; val sectionHeight = frame[7]
+                val rowY = frame[9]; val rowHeight = frame[11]
+                return bottom > top && rowHeight >= 87.0 && rowY >= top && rowY + rowHeight <= bottom &&
+                    (sectionHeight > bottom - top || (sectionY >= top && sectionY + sectionHeight <= bottom))
             }
             fun shelfSettled(): Boolean {
-                if (!shelfInViewport()) return false
+                val before = shelfFrame()
+                if (!shelfInViewport(before)) return false
                 page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
-                return shelfInViewport()
+                val after = shelfFrame()
+                return shelfInViewport(after) && before != null && after != null &&
+                    before.zip(after).all { (x, y) -> kotlin.math.abs(x - y) < 1.0 }
             }
             if (shelfSettled()) return
             if (retained) {
                 // Browser Back must restore the actual Overview anchor without
                 // a hidden scroll from this test.
-                page.waitForCondition({ shelfSettled() }, Page.WaitForConditionOptions().setTimeout(5000.0))
+                try {
+                    page.waitForCondition({ shelfSettled() }, Page.WaitForConditionOptions().setTimeout(5000.0))
+                } catch (failure: com.microsoft.playwright.TimeoutError) {
+                    val afterReturn = runCatching { rarityGeometryDiagnostic() }.getOrNull()
+                    throw AssertionError("Returning Overview did not restore the fully framed shelf: $lastShelfFrame; " +
+                        "before=$beforeOverviewReturn; after=$afterReturn", failure)
+                }
                 return
             }
             for (step in 1..35) {
@@ -909,6 +980,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         // Click the real canvas centre from the verified settled frame, never force
         // the accessibility overlay to scroll or require extra space past list end.
         val firstBounds = wideCards.first()
+        beforeOverviewReturn = rarityGeometryDiagnostic()
         page.mouse().click(firstBounds.x + firstBounds.width / 2.0, firstBounds.y + firstBounds.height / 2.0)
         page.waitForCondition { page.url().endsWith("#/explore/$id?overviewRoot=$id") }
         page.locator("#cp-back-button").waitFor()
@@ -1047,9 +1119,16 @@ class OverviewWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     fun `overview is the default screen and each section keeps its address after a refresh`() = withFailureArtifact {
-        // Keep visits empty while exercising routes on an established dashboard.
+        // Route persistence and dark canvas are not first-run onboarding. Keep
+        // Visits empty, while establishing a real nonempty dashboard with one flight.
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
-        page.navigate(webBaseUrl)
+        val summary = page.waitForResponse({ response ->
+            response.request().method() == "GET" && response.url().substringBefore('?').endsWith("/api/v1/dashboard/summary")
+        }) {
+            page.navigate(webBaseUrl)
+        }
+        check(summary.ok()) { "Expected live dashboard summary" }
+        assertEquals(1, com.google.gson.JsonParser.parseString(summary.text()).asJsonObject.get("totalFlights").asInt)
         page.locator("#overview-stats").waitFor()
         page.getByText("Your travel in numbers").waitFor()
         page.waitForCondition { page.url().endsWith("#/overview") }
@@ -1643,16 +1722,20 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.getByText("Marked as visited").waitFor()
         page.locator("#navigation-overview").clickCompose()
 
-        page.locator("#atlas-layers").clickCompose()
+        // Await the saved sight before measuring controls that move during hydration.
+        assertThat(page.locator("#home-sights-browse-all")).hasAccessibleName(
+            Pattern.compile("^Top Sights Collection\\s+1 / [0-9,]+ visited$")
+        )
+        page.locator("#atlas-layers").clickComposeInMainList(minimumStableMillis = 350L)
         val landmarks = page.locator("#atlas-layer-SIGHTS")
         assertThat(landmarks).containsText("Collected landmarks")
         assertThat(landmarks).hasAttribute("aria-selected", "true")
         val routes = page.locator("#atlas-layer-ROUTES")
-        routes.clickCompose()
+        routes.clickComposeInMainList(minimumStableMillis = 350L)
         assertThat(routes).hasAttribute("aria-selected", "false")
-        routes.clickCompose()
+        routes.clickComposeInMainList(minimumStableMillis = 350L)
         assertThat(routes).hasAttribute("aria-selected", "true")
-        page.locator("#atlas-layers").clickCompose()
+        page.locator("#atlas-layers").clickComposeInMainList(minimumStableMillis = 350L)
         landmarks.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         val canvas = page.locator("#country-map-canvas")
         val popup = page.locator("#collected-landmark-popup")

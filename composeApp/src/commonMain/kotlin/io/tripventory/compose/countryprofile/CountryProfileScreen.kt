@@ -66,8 +66,12 @@ import io.tripventory.compose.cancellableRunCatching
 import io.tripventory.compose.common.LoadingState
 import io.tripventory.compose.common.RetryState
 import io.tripventory.shared.api.CountryItemDto
+import io.tripventory.shared.api.CountryProgressDto
 import io.tripventory.shared.countryprofile.*
 import io.tripventory.shared.domain.TravelSafety
+import io.tripventory.shared.offline.OfflineOutbox
+import io.tripventory.shared.offline.OfflineReadCache
+import io.tripventory.shared.offline.airports.AirportOfflineCatalogue
 import kotlinx.coroutines.launch
 
 /**
@@ -93,6 +97,10 @@ internal fun CountryProfileScreen(
     onProfileLoaded: (CountryProfileDto) -> Unit = {},
     /** Called instead of showing an error when this territory has no profile. */
     onUnavailable: (() -> Unit)? = null,
+    readCache: OfflineReadCache? = null,
+    offlineOutbox: OfflineOutbox? = null,
+    airportCatalogue: AirportOfflineCatalogue? = null,
+    accountNamespace: String = "",
 ) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
@@ -158,7 +166,7 @@ internal fun CountryProfileScreen(
     LaunchedEffect(visitRevision) {
         if (visitRevision == 0) return@LaunchedEffect
         cancellableRunCatching { api.countryProfile(countryKey) }.getOrNull()?.let { fresh ->
-            profile = profile?.copy(visited = fresh.visited, story = fresh.story)
+            profile = profile?.copy(visited = fresh.visited, story = fresh.story, allowManualCountryMarking = fresh.allowManualCountryMarking)
         }
     }
 
@@ -182,6 +190,19 @@ internal fun CountryProfileScreen(
                 val p = profile!!
                 val offline = p.dataVersion == "offline"
                 val landing = offline || activeSection == "landing"
+                // A live refusal is authoritative. Only the bundled offline profile can
+                // consult the current owner's previously stored consent.
+                var manualAllowed by remember(api, readCache, countryKey, p.allowManualCountryMarking, offline) {
+                    mutableStateOf(
+                        if (!offline) p.allowManualCountryMarking
+                        else readCache?.takeUnless { it.privateReadDenied(OfflineReadCache.KEY_COUNTRIES_PROGRESS) }
+                            ?.load(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer())
+                            ?.allowManualCountryMarking == true
+                    )
+                }
+                var visitComposerOpen by remember(accountNamespace, countryKey) { mutableStateOf(false) }
+                val activeCollector = collector?.takeIf { it.entityId == p.geoEntityId }
+                val hasQuickVisit = activeCollector != null && offlineOutbox != null && !landing && accountNamespace.isNotBlank()
                 val selectSection: (String) -> Unit = { sec ->
                     focusManager.clearFocus(force = true)
                     activeSection = sec
@@ -281,7 +302,7 @@ internal fun CountryProfileScreen(
                                     verticalArrangement = Arrangement.spacedBy(14.dp),
                                 ) {
                                     CountryIdentityBlock(p) { selectSection("plan") }
-                                    collector?.header?.invoke()
+                                    activeCollector?.header?.invoke(!hasQuickVisit)
                                     CountryProfileCartography(
                                         profile = p,
                                         compareKey = traveller.homeCountryKey?.takeIf { !it.equals(p.mapKey, ignoreCase = true) },
@@ -295,6 +316,20 @@ internal fun CountryProfileScreen(
                                         )
                                     }
                                     DecisionLine(p) { selectSection("plan") }
+                                    if (hasQuickVisit && activeCollector?.checkInOpen == false) CountryProfileVisitBar(
+                                        profile = p,
+                                        api = api,
+                                        readCache = readCache,
+                                        offlineOutbox = requireNotNull(offlineOutbox),
+                                        manualAllowed = manualAllowed,
+                                        onManualAllowedChanged = { manualAllowed = it },
+                                        accountNamespace = accountNamespace,
+                                        currentInk = requireNotNull(activeCollector).currentInk,
+                                        onCommitted = requireNotNull(activeCollector).onQuickVisitSaved,
+                                        onQueued = requireNotNull(activeCollector).onQuickVisitQueued,
+                                        expanded = visitComposerOpen,
+                                        onExpandedChange = { visitComposerOpen = it },
+                                    )
                                 }
                                 Column(
                                     modifier = Modifier.weight(0.57f),
@@ -307,7 +342,8 @@ internal fun CountryProfileScreen(
                                         traveller = traveller,
                                         fxHint = fxHint,
                                         onToggleChecklist = toggleCheck,
-                                        collector = collector,
+                                        collector = activeCollector,
+                                        airportCatalogue = airportCatalogue,
                                     )
                                     Spacer(Modifier.height(24.dp))
                                 }
@@ -321,7 +357,7 @@ internal fun CountryProfileScreen(
                                 verticalArrangement = Arrangement.spacedBy(12.dp),
                             ) {
                                 CountryIdentityBlock(p) { selectSection("plan") }
-                                collector?.header?.invoke()
+                                activeCollector?.header?.invoke(!hasQuickVisit)
                                 CountryProfileCartography(
                                     profile = p,
                                     heightDp = 208,
@@ -334,6 +370,20 @@ internal fun CountryProfileScreen(
                                     )
                                 }
                                 DecisionLine(p, onClickPlan = { selectSection("plan") })
+                                if (hasQuickVisit && activeCollector?.checkInOpen == false) CountryProfileVisitBar(
+                                    profile = p,
+                                    api = api,
+                                    readCache = readCache,
+                                    offlineOutbox = requireNotNull(offlineOutbox),
+                                    manualAllowed = manualAllowed,
+                                    onManualAllowedChanged = { manualAllowed = it },
+                                    accountNamespace = accountNamespace,
+                                    currentInk = requireNotNull(activeCollector).currentInk,
+                                    onCommitted = requireNotNull(activeCollector).onQuickVisitSaved,
+                                    onQueued = requireNotNull(activeCollector).onQuickVisitQueued,
+                                    expanded = visitComposerOpen,
+                                    onExpandedChange = { visitComposerOpen = it },
+                                )
                                 SectionTabsRow(activeSection, selectSection)
                                 CountryBodyContent(
                                     profile = p,
@@ -341,7 +391,8 @@ internal fun CountryProfileScreen(
                                     traveller = traveller,
                                     fxHint = fxHint,
                                     onToggleChecklist = toggleCheck,
-                                    collector = collector,
+                                    collector = activeCollector,
+                                    airportCatalogue = airportCatalogue,
                                 )
                                 Spacer(Modifier.height(32.dp))
                             }
@@ -518,9 +569,10 @@ private fun CountryBodyContent(
     fxHint: MentalFxHint?,
     onToggleChecklist: (String, Boolean) -> Unit,
     collector: CountryCollectorSlots?,
+    airportCatalogue: AirportOfflineCatalogue? = null,
 ) {
     when (section) {
-        "plan" -> CountryPlanSection(profile)
+        "plan" -> CountryPlanSection(profile, airportCatalogue = airportCatalogue)
         "atlas" -> CountryAtlasSection(profile)
         // Real visits replace the summary; it stays only while they are unavailable (offline).
         "my-story" -> if (collector != null) collector.story() else CountryStorySection(profile)

@@ -23,6 +23,10 @@ private var memoryHash: String = ""
 
 actual fun platformRouteHash(): String = memoryHash
 
+internal actual fun platformNeedsOverviewSemanticsRebind(): Boolean = false
+
+internal actual fun platformOverviewMirrorNeedsRefresh(expectedShelfTop: Double, expectedShelfHeight: Double): Boolean = false
+
 actual fun platformSetRouteHash(hash: String) {
     memoryHash = hash
 }
