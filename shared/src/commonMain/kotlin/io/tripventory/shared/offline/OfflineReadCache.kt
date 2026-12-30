@@ -554,9 +554,12 @@ class OfflineReadCache(
 
     /** Persist the index first; an unindexed historical snapshot is never written. */
     suspend fun <T> saveOverviewPeriod(
-        key: String, serializer: KSerializer<T>, value: T, stillCurrent: (() -> Boolean)? = null,
+        key: String, serializer: KSerializer<T>, value: T,
+        launchLateReceipt: ((suspend () -> Unit) -> Job)? = null,
+        stillCurrent: (() -> Boolean)? = null,
     ): LocalWriteResult {
         require(key.startsWith("overview_stats_v3_"))
+        require(launchLateReceipt == null || stillCurrent != null) { "A late Overview receipt needs a live owner" }
         val epoch = cacheEpoch
         val primary = (storage as? MigratingStorage)?.primaryPrivateMarkerStorage() ?: storage
         val root = "tripventory.store.cache.$namespace.$KEY_OVERVIEW_PERIOD_KEYS"
@@ -585,12 +588,12 @@ class OfflineReadCache(
         }
         // Never block a revocation on browser callbacks. Only an owner who can
         // revalidate both reads may observe the same late receipt for a second window.
-        val outcome = try {
-            withTimeoutOrNull(2_000L) { witness.receipt() }
-                ?: if (stillCurrent != null && current()) withTimeoutOrNull(2_000L) { witness.receipt() } else null
+        suspend fun observe(timeoutMillis: Long): GenerationReceiptOutcome? = try {
+            withTimeoutOrNull(timeoutMillis) { witness.receipt() }
         } catch (cancelled: CancellationException) { throw cancelled }
-        catch (_: Throwable) { null }
-        return denialPersistence.withLock {
+        catch (_: Throwable) { GenerationReceiptOutcome.Failed }
+
+        suspend fun finish(outcome: GenerationReceiptOutcome?): LocalWriteResult = denialPersistence.withLock {
             currentCoroutineContext().ensureActive()
             if (!current()) return@withLock LocalWriteResult.Failed("denied")
             if (primary.getStringOrNull("$root.manifest") != witness.manifest || index.read() != witness.encoded) return@withLock failed
@@ -604,6 +607,20 @@ class OfflineReadCache(
             if (overviewIndexFailureRevision == witness.failureRevision) onSave?.invoke(KEY_OVERVIEW_PERIOD_KEYS, LocalWriteResult.Stored)
             save(key, serializer, value)
         }
+        val outcome = observe(2_000L)
+            ?: if (stillCurrent != null && current()) observe(2_000L) else null
+        currentCoroutineContext().ensureActive()
+        if (outcome != null || launchLateReceipt == null || !current()) return finish(outcome)
+
+        // The four-second foreground budget can elapse during concurrent browser
+        // catalogue IO even though the exact index transaction eventually commits.
+        // Keep watching the SAME generation in the original screen effect; never
+        // write the snapshot based on elapsed time, memory alone, or a fresh index.
+        // The bounded late observer owns no denial lock while waiting.
+        launchLateReceipt {
+            if (current()) finish(observe(20_000L))
+        }
+        return LocalWriteResult.Failed("period-index-unconfirmed")
     }
 
     fun overviewPeriodKeys(): Set<String> = load(KEY_OVERVIEW_PERIOD_KEYS, denialSerializer).orEmpty()

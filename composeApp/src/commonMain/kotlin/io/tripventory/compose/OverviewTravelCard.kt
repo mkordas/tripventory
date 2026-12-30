@@ -250,7 +250,11 @@ internal fun OverviewTravelCard(
             kotlinx.coroutines.currentCoroutineContext().ensureActive()
             stats = fresh
             freshAtlasStats = true
-            readCache.saveOverviewPeriod(periodKey, OverviewStatsDto.serializer(), fresh) {
+            readCache.saveOverviewPeriod(periodKey, OverviewStatsDto.serializer(), fresh,
+                // The observer is a child of this LaunchedEffect, not a detached
+                // job. Reload, period/account change or disposal cancels it.
+                launchLateReceipt = { observe -> launch { observe() } },
+            ) {
                 readCache.currentPrivateRead(overviewScope, attempt) &&
                     readCache.currentPrivateRead(periodKey, periodAttempt)
             }
