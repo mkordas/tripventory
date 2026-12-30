@@ -372,11 +372,18 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
         val id = com.google.gson.JsonParser.parseString(countries.body()).asJsonObject.getAsJsonArray("countries")
             .map { it.asJsonObject }.single { it["mapKey"].asString == "SABA" }["geoEntityId"].asString
 
-        val profile = page.waitForResponse(
-            { it.request().method() == "GET" && it.url().substringBefore('?').endsWith("/api/v1/countries/$id/profile") },
-            { page.navigate("$webBaseUrl/#/explore/$id?overviewRoot=$id") },
-        )
-        check(profile.ok()) { "Saba profile failed: ${profile.status()}" }
+        fun openSaba(key: String, action: () -> Unit) {
+            val response = page.waitForResponse(
+                { it.request().method() == "GET" && it.url().substringBefore('?').endsWith("/api/v1/countries/$key/profile") },
+                { action() },
+            )
+            check(response.ok()) { "Saba profile failed: ${response.status()}" }
+            val profile = JsonParser.parseString(response.text()).asJsonObject
+            check(profile["mapKey"].asString == "SABA" && profile["geoEntityId"].asString == id) {
+                "Both Saba routes must resolve to the same country"
+            }
+        }
+        openSaba(id) { page.navigate("$webBaseUrl/#/explore/$id?overviewRoot=$id") }
         assertThat(page.locator("#country-profile-screen")).isVisible()
         assertThat(page.locator("#cp-name")).hasText("Saba")
         assertThat(page.locator("#cp-back-button")).hasText("Overview")
@@ -406,7 +413,7 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
         captureEvidence("country-profile-saba-story-phone")
 
         // The keyed address is the same page over the same visits.
-        page.navigate("$webBaseUrl/#/country/SABA/my-story")
+        openSaba("SABA") { page.navigate("$webBaseUrl/#/country/SABA/my-story") }
         // The entity route also has the same visit and share controls. Wait for the keyed profile.
         assertThat(page.locator("#cp-back-button")).hasAccessibleName("Back")
         page.locator("#cp-tab-my-story[aria-selected=true]").waitFor()
@@ -424,7 +431,7 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
             selection[0].asJsonObject.getAsJsonObject("value")["n"].asInt == 1) { "Story must contain only the selected country" }
         page.locator("#wrapped-tab-video[aria-selected=true]").waitFor()
         page.locator("#motion-play").waitFor()
-        page.locator("#wrapped-back").tapComposeInMainList(minimumStableMillis = 250L)
+        openSaba("SABA") { page.locator("#wrapped-back").tapComposeInMainList(minimumStableMillis = 250L) }
         page.waitForCondition { page.url().endsWith("#/country/SABA/my-story") }
         assertThat(page.locator("#entity-visit")).hasCount(1)
     }
