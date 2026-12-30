@@ -243,7 +243,7 @@ class PublicCatalogueFacade(
 
         val m49Root = json.parseToJsonElement(readResource("/catalogue/continents-m49.json")).jsonObject
         val continentByIso3 = HashMap<String, String>()
-        m49Root["entries"]?.jsonArray?.forEach { el ->
+        m49Root["territories"]?.jsonArray?.forEach { el ->
             val o = el.jsonObject
             val iso3 = o["isoAlpha3"]?.jsonPrimitive?.contentOrNull ?: return@forEach
             val region = o["m49Region"]?.jsonPrimitive?.contentOrNull ?: ""
@@ -255,7 +255,7 @@ class PublicCatalogueFacade(
                 "009" -> "OC"
                 "010" -> "AN"
                 "019" -> if (sub == "005") "SA" else "NA"
-                else -> "EU"
+                else -> error("Unknown M49 region '$region' for $iso3")
             }
         }
 
@@ -286,6 +286,9 @@ class PublicCatalogueFacade(
             val nameEn = namesEn[mapKey] ?: namesEn[alpha3] ?: mapKey
             val namePl = namesPl[mapKey] ?: namesPl[alpha3] ?: nameEn
             val metricKey = alpha2 ?: mapKey
+            val contCode = requireNotNull(continentByIso3[alpha3]) {
+                "Missing M49 continent mapping for ISO territory $alpha3 ($mapKey)"
+            }
             list += PublicCountry(
                 mapKey = mapKey,
                 isoAlpha2 = alpha2,
@@ -293,7 +296,7 @@ class PublicCatalogueFacade(
                 slug = uniqueSlug(nameEn, mapKey),
                 nameEn = nameEn,
                 namePl = namePl,
-                continentCode = continentByIso3[alpha3] ?: "EU",
+                continentCode = contCode,
                 latitude = lat,
                 longitude = lon,
                 isUnMember = alpha2 != null && alpha2 !in nonMembers,
@@ -525,7 +528,7 @@ class PublicCatalogueFacade(
             }
         }
 
-        // Canonical verified airport names, ICAO codes, countries, and coordinates (NEVER scraped from rationale text).
+        // Canonical verified airport names, ICAO codes, countries, and coordinates from public-domain OurAirports pin.
         data class CanonicalMeta(val name: String, val icao: String?, val countryKey: String?, val lat: Double?, val lon: Double?)
         val metaByIata = HashMap<String, CanonicalMeta>()
         val coordsByIata = HashMap<String, Pair<Double, Double>>()
@@ -556,6 +559,20 @@ class PublicCatalogueFacade(
                     }
                 }
             }
+        // Layer verified OurAirports directory (168/168 scored airports, pinned commit b025de8).
+        readTsvRows("/public-web/airport-directory.tsv").forEach { row ->
+            val iata = row["iata"].orEmpty().trim().uppercase()
+            val icao = row["icao"].orEmpty().trim().uppercase().takeIf { it.isNotBlank() }
+            val name = row["name"].orEmpty().trim()
+            val iso2 = row["country_iso2"].orEmpty().trim().uppercase()
+            val lat = row["latitude"]?.toDoubleOrNull()
+            val lon = row["longitude"]?.toDoubleOrNull()
+            val countryKey = countries.firstOrNull { it.isoAlpha2 == iso2 }?.mapKey
+            if (iata.length in 3..4 && name.isNotBlank()) {
+                metaByIata[iata] = CanonicalMeta(name, icao, countryKey, lat, lon)
+                if (lat != null && lon != null) coordsByIata[iata] = lat to lon
+            }
+        }
 
         val lineageByIata = HashMap<String, MutableList<AirportCodeLineage>>()
         val activeNameByIata = HashMap<String, Pair<String, String?>>()

@@ -424,4 +424,49 @@ class PublicWebPlatformTest {
         assertTrue(plAch.contains("Śledź postęp w aplikacji"))
         assertFalse(plAch.contains("Track progress in app"))
     }
+
+    @Test
+    fun `M49 continent counts match canonical 270 territories and drive Explore and Travel DNA`() {
+        val counts = catalogue.continents.associate { it.code to catalogue.countriesInContinent(it.code).size }
+        assertEquals(mapOf("AF" to 64, "AN" to 1, "AS" to 54, "EU" to 62, "NA" to 44, "OC" to 29, "SA" to 16), counts)
+        assertEquals(270, counts.values.sum())
+        assertEquals("AS", catalogue.countriesByKey["JPN"]?.continentCode)
+        assertEquals("AS", catalogue.countriesByKey["THA"]?.continentCode)
+        assertEquals("SA", catalogue.countriesByKey["BRA"]?.continentCode)
+        assertEquals("OC", catalogue.countriesByKey["AUS"]?.continentCode)
+        assertEquals("EU", catalogue.countriesByKey["POL"]?.continentCode)
+        assertEquals("AF", catalogue.countriesByKey["KEN"]?.continentCode)
+        assertEquals("NA", catalogue.countriesByKey["USA"]?.continentCode)
+
+        val geo = PublicGeoController(catalogue, layout, i18n, canonicalizer, prodProps, validator)
+        val exploreEn = geo.exploreEn().body!!
+        assertTrue(exploreEn.contains("Europe <span class=\"muted tnum\">(62)</span>"))
+        assertTrue(exploreEn.contains("Asia <span class=\"muted tnum\">(54)</span>"))
+        assertTrue(exploreEn.contains("Africa <span class=\"muted tnum\">(64)</span>"))
+        assertTrue(exploreEn.contains("North America <span class=\"muted tnum\">(44)</span>"))
+        assertTrue(exploreEn.contains("South America <span class=\"muted tnum\">(16)</span>"))
+        assertTrue(exploreEn.contains("Oceania <span class=\"muted tnum\">(29)</span>"))
+        assertTrue(exploreEn.contains("Antarctica <span class=\"muted tnum\">(1)</span>"))
+
+        val asiaDna = catalogue.evaluateTravelDna(setOf("JPN", "THA", "IND", "VNM", "KOR", "MYS")).map { it.id }.toSet()
+        assertTrue("asia-explorer" in asiaDna, "Expected asia-explorer in $asiaDna")
+    }
+
+    @Test
+    fun `all scored airports have verified OurAirports metadata with zero placeholder names`() {
+        val active = catalogue.airports.filter { it.lifecycle == "ACTIVE" }
+        assertEquals(168, active.size)
+        val placeholders = active.filter { !it.nameIsVerified || it.name.startsWith("Airport ") }
+        assertTrue(placeholders.isEmpty(), "Placeholder airport names found: ${placeholders.map { it.iata to it.name }}")
+        val missingMeta = active.filter { it.icao.isNullOrBlank() || it.countryKey.isNullOrBlank() || it.latitude == null || it.longitude == null }
+        assertTrue(missingMeta.isEmpty(), "Airports missing ICAO/country/coords: ${missingMeta.map { it.iata }}")
+
+        val sbh = catalogue.airportsBySlug["sbh"]
+        assertNotNull(sbh)
+        assertEquals("Gustaf III Airport", sbh.name)
+        assertEquals("TFFJ", sbh.icao)
+        assertEquals("BLM", sbh.countryKey)
+        assertNotNull(sbh.latitude)
+        assertNotNull(sbh.longitude)
+    }
 }

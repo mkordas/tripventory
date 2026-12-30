@@ -32,12 +32,13 @@ except Exception:
     HAS_ZXING = False
 
 
-def make_psql(container: str):
+def make_psql(container: str, host: str = "", port: str = "5432", user: str = "tripventory", db: str = "tripventory"):
     def psql(sql: str) -> str:
-        res = subprocess.run(
-            ["docker", "exec", "-i", container, "psql", "-U", "tripventory", "-d", "tripventory", "-t", "-A", "-v", "ON_ERROR_STOP=1"],
-            input=sql, text=True, capture_output=True, check=True,
-        )
+        if host:
+            cmd = ["psql", "-h", host, "-p", port, "-U", user, "-d", db, "-t", "-A", "-v", "ON_ERROR_STOP=1"]
+        else:
+            cmd = ["docker", "exec", "-i", container, "psql", "-U", user, "-d", db, "-t", "-A", "-v", "ON_ERROR_STOP=1"]
+        res = subprocess.run(cmd, input=sql, text=True, capture_output=True, check=True)
         return res.stdout.strip()
     return psql
 
@@ -164,7 +165,7 @@ def run(args):
     base = args.base.rstrip("/")
     out = Path(args.out_dir)
     out.mkdir(parents=True, exist_ok=True)
-    psql = make_psql(args.pg_container)
+    psql = make_psql(args.pg_container, host=args.pg_host, port=args.pg_port, user=args.pg_user, db=args.pg_db)
     wait_backend(base)
 
     results = {}
@@ -640,20 +641,157 @@ def run(args):
             m_ctx.close()
             results["A2_POSTGIS_PENDING_RETRY"] = f"PASS (visits={v_cnt}, wants={w_cnt}, 0 duplicates)"
 
-        # ---- Sanitized responsive captures (390x844 mobile & 1440x900 desktop, EN/PL, dark/light) ----
+        # ---- Canonical M49 Explore continent counts & filter check ----
+        exp_ctx = browser.new_context(viewport={"width": 1440, "height": 900})
+        exp_pg = exp_ctx.new_page()
+        disable_webgl2(exp_pg)
+        exp_pg.goto(f"{base}/explore", wait_until="networkidle")
+        exp_html = exp_pg.content()
+        for expected in ["Europe <span class=\"muted tnum\">(62)</span>", "Asia <span class=\"muted tnum\">(54)</span>", "Africa <span class=\"muted tnum\">(64)</span>", "North America <span class=\"muted tnum\">(44)</span>", "South America <span class=\"muted tnum\">(16)</span>", "Oceania <span class=\"muted tnum\">(29)</span>", "Antarctica <span class=\"muted tnum\">(1)</span>"]:
+            assert expected in exp_html, f"Explore missing expected M49 count: {expected}"
+        assert "Europe <span class=\"muted tnum\">(260)</span>" not in exp_html, "Stale Europe (260) bug returned!"
+        total_cards = exp_pg.locator("[data-explore-card]").count()
+        exp_pg.select_option("#exp-cont", "AS")
+        asia_vis = exp_pg.locator("[data-explore-card]:not([hidden])").count()
+        asia_dots = exp_pg.evaluate("() => [...document.querySelectorAll('.explore-dot')].filter(el => el.style.display !== 'none').length")
+        exp_pg.select_option("#exp-cont", "EU")
+        eu_vis = exp_pg.locator("[data-explore-card]:not([hidden])").count()
+        eu_dots = exp_pg.evaluate("() => [...document.querySelectorAll('.explore-dot')].filter(el => el.style.display !== 'none').length")
+        assert 0 < asia_vis < total_cards and asia_dots > 0, f"Explore AS filter broken: cards={asia_vis}/{total_cards}, dots={asia_dots}"
+        assert 0 < eu_vis < total_cards and eu_dots > 0, f"Explore EU filter broken: cards={eu_vis}/{total_cards}, dots={eu_dots}"
+        exp_pg.select_option("#exp-cont", "")
+        exp_ctx.close()
+        results["EXPLORE_M49_CONTINENTS"] = f"PASS (AF=64 AN=1 AS=54 EU=62 NA=44 OC=29 SA=16; filter AS={asia_vis} cards/{asia_dots} dots, EU={eu_vis} cards/{eu_dots} dots)"
+
+        # ---- Airports directory & SBH audit ----
+        ap_ctx = browser.new_context(viewport={"width": 1440, "height": 900})
+        ap_pg = ap_ctx.new_page()
+        ap_pg.goto(f"{base}/airports", wait_until="networkidle")
+        ap_titles = ap_pg.evaluate("() => [...document.querySelectorAll('.atlas-card h3')].map(h => h.textContent.trim())")
+        placeholders = [t for t in ap_titles if t.startswith("Airport ")]
+        assert not placeholders, f"Placeholder airport names found on /airports: {placeholders}"
+        assert "Gustaf III Airport" in ap_titles, "SBH Gustaf III Airport missing on /airports!"
+        ap_pg.goto(f"{base}/airports/sbh", wait_until="networkidle")
+        sbh_text = ap_pg.inner_text("main")
+        assert "Gustaf III Airport" in sbh_text and "TFFJ" in sbh_text and "Airport SBH" not in sbh_text, f"SBH page invalid: {sbh_text[:200]}"
+        ap_pg.goto(f"{base}/pl/airports/sbh", wait_until="networkidle")
+        sbh_pl = ap_pg.inner_text("main")
+        assert "Kontekst terminala i podejścia" in sbh_pl and "TFFJ" in sbh_pl, "PL airport detail not localized!"
+        ap_ctx.close()
+        results["AIRPORTS_VERIFIED_DIRECTORY"] = f"PASS ({len(ap_titles)} airports, 0 placeholders, SBH=Gustaf III Airport/TFFJ, PL localized)"
+
+        # ---- Fingerprint 133 UN_193 countries + real SVG & PNG exports ----
         captured_files = [
             {"file": "r5-compare-owner-uncertain-1440-dark.png", "route": "/compare (uncertain owner state)", "viewport": "1440x900", "locale": "en", "theme": "dark", "sanitized": True},
             {"file": "r5-compare-revoked-1440-dark.png", "route": "/compare (revoked recipient state)", "viewport": "1440x900", "locale": "en", "theme": "dark", "sanitized": True},
         ]
+        fp_ctx = browser.new_context(viewport={"width": 1440, "height": 900}, accept_downloads=True)
+        fp_pg = fp_ctx.new_page()
+        disable_webgl2(fp_pg)
+        fp_pg.goto(f"{base}/fingerprint", wait_until="networkidle")
+        un193_keys = fp_pg.evaluate("""async () => {
+            const d = await (await fetch('/api/v1/public/web/countries-index.json')).json();
+            return d.countries.filter(c => c.defs.includes('UN_193')).map(c => c.mapKey).sort().slice(0, 133);
+        }""")
+        assert len(un193_keys) == 133
+        clear_all_stores(fp_pg)
+        fp_pg.reload(wait_until="networkidle")
+        fp_pg.evaluate("async (keys) => await TripventoryGuest.applyDelta({ addCountries: keys, setDefinition: 'UN_193' })", un193_keys)
+        fp_pg.wait_for_function("document.getElementById('fp-count-heading').textContent.includes('133 / 193')", timeout=10000)
+        fp_pg.screenshot(path=str(out / "review-fingerprint-133-1440-dark.png"), full_page=False)
+        check_overflow(fp_pg, "review-fingerprint-133-1440-dark.png (1440x900)")
+        captured_files.append({"file": "review-fingerprint-133-1440-dark.png", "route": "/fingerprint (133 UN_193)", "viewport": "1440x900", "locale": "en", "theme": "dark", "sanitized": True})
+
+        with fp_pg.expect_download() as svg_dl:
+            fp_pg.click("#fp-export-svg")
+        svg_dest = out / "review-export-fingerprint-133.svg"
+        svg_dl.value.save_as(str(svg_dest))
+        svg_text = svg_dest.read_text(encoding="utf-8")
+        assert "<svg" in svg_text and svg_text.count('data-key="') >= 100, "Exported Fingerprint SVG missing country shapes!"
+        captured_files.append({"file": "review-export-fingerprint-133.svg", "route": "/fingerprint SVG export (133 UN_193)", "viewport": "400x400", "locale": "en", "theme": "champagne-gold", "sanitized": True})
+
+        with fp_pg.expect_download() as png_dl:
+            fp_pg.click("#fp-export-png")
+        png_dest = out / "review-export-fingerprint-133.png"
+        png_dl.value.save_as(str(png_dest))
+        assert png_dest.stat().st_size > 10000, "Exported Fingerprint PNG unexpectedly tiny!"
+        fp_png_info = ""
+        if HAS_ZXING:
+            with Image.open(png_dest) as im:
+                fp_png_info = f"{im.width}x{im.height}"
+                assert im.width >= 1000 and im.height >= 1000
+        captured_files.append({"file": "review-export-fingerprint-133.png", "route": "/fingerprint PNG export (133 UN_193)", "viewport": fp_png_info or "exported", "locale": "en", "theme": "champagne-gold", "sanitized": True})
+
+        # ---- All 12 Poster Studio themes + composite contact sheet + real PNG export ----
+        fp_pg.goto(f"{base}/travel-card", wait_until="networkidle")
+        fp_pg.wait_for_function("document.querySelectorAll('#fp-dynamic-svg [data-key]').length >= 100", timeout=10000)
+        theme_vals = fp_pg.evaluate("() => [...document.querySelectorAll('#studio-theme option')].map(o => ({v: o.value, label: o.textContent.trim()}))")
+        assert len(theme_vals) == 12, f"Expected 12 poster themes, got {len(theme_vals)}"
+        tile_imgs = []
+        tmp_tiles = []
+        for idx, th in enumerate(theme_vals):
+            fp_pg.select_option("#studio-theme", th["v"])
+            fp_pg.wait_for_timeout(80)
+            tile_path = out / f".tmp-theme-{idx:02d}.png"
+            fp_pg.locator("#fp-dynamic-svg").screenshot(path=str(tile_path))
+            tmp_tiles.append(tile_path)
+            if HAS_ZXING:
+                tile_imgs.append((th["label"], Image.open(tile_path).convert("RGB")))
+        if HAS_ZXING and len(tile_imgs) == 12:
+            tw, th_h = tile_imgs[0][1].size
+            pad, lbl_h = 16, 26
+            cols, rows_n = 4, 3
+            sheet = Image.new("RGB", (cols * tw + (cols + 1) * pad, rows_n * (th_h + lbl_h) + (rows_n + 1) * pad), (8, 17, 31))
+            from PIL import ImageDraw
+            draw = ImageDraw.Draw(sheet)
+            for idx, (label, img) in enumerate(tile_imgs):
+                r_i, c_i = divmod(idx, cols)
+                x = pad + c_i * (tw + pad)
+                y = pad + r_i * (th_h + lbl_h + pad)
+                sheet.paste(img, (x, y))
+                draw.text((x + 6, y + th_h + 6), f"{idx + 1}. {label}", fill=(248, 247, 243))
+                img.close()
+            sheet.save(out / "review-studio-12-themes-sheet.png")
+            captured_files.append({"file": "review-studio-12-themes-sheet.png", "route": "/travel-card (all 12 themes, 133 countries)", "viewport": f"{sheet.width}x{sheet.height}", "locale": "en", "theme": "all-12", "sanitized": True})
+        for tp in tmp_tiles:
+            if tp.exists():
+                tp.unlink()
+
+        fp_pg.select_option("#studio-theme", "minimal")
+        fp_pg.fill("#studio-name", "Synthetic Atlas")
+        with fp_pg.expect_download() as card_dl:
+            fp_pg.click("#studio-export-png")
+        card_dest = out / "review-export-studio-card.png"
+        card_dl.value.save_as(str(card_dest))
+        assert card_dest.stat().st_size > 10000
+        card_dims = ""
+        if HAS_ZXING:
+            with Image.open(card_dest) as im:
+                card_dims = f"{im.width}x{im.height}"
+                assert im.width == 1080 and im.height == 1350, f"Unexpected studio PNG dims: {card_dims}"
+        captured_files.append({"file": "review-export-studio-card.png", "route": "/travel-card PNG export (minimal 1080x1350)", "viewport": card_dims or "1080x1350", "locale": "en", "theme": "minimal", "sanitized": True})
+        fp_ctx.close()
+        results["FINGERPRINT_133_AND_12_THEMES"] = f"PASS (133/193 SVG+PNG {fp_png_info}, 12 themes contact sheet, studio PNG {card_dims})"
+
+        # ---- Sanitized responsive captures across ALL public pages (390x844 mobile & 1440x900 desktop, EN/PL, dark/light) ----
         for fname, path, w, h, locale, theme in [
             ("r5-home-en-1440-dark.png", "/", 1440, 900, "en", "dark"),
             ("r5-home-pl-390-dark.png", "/pl/", 390, 844, "pl", "dark"),
             ("r5-visited-en-1440-light.png", "/visited-countries", 1440, 900, "en", "light"),
+            ("r5-visited-pl-390-light.png", "/pl/visited-countries", 390, 844, "pl", "light"),
             ("r5-compare-pl-390-dark.png", "/pl/compare", 390, 844, "pl", "dark"),
             ("r5-studio-en-1440-dark.png", "/travel-card", 1440, 900, "en", "dark"),
             ("r5-where-next-en-390-dark.png", "/where-next", 390, 844, "en", "dark"),
             ("r5-explore-en-1440-dark.png", "/explore", 1440, 900, "en", "dark"),
+            ("r5-explore-pl-390-dark.png", "/pl/explore", 390, 844, "pl", "dark"),
+            ("r5-countries-en-1440-dark.png", "/countries", 1440, 900, "en", "dark"),
+            ("r5-country-poland-en-1440-light.png", "/countries/poland", 1440, 900, "en", "light"),
             ("r5-airports-en-390-light.png", "/airports", 390, 844, "en", "light"),
+            ("r5-airport-sbh-en-1440-dark.png", "/airports/sbh", 1440, 900, "en", "dark"),
+            ("r5-flight-map-en-1440-dark.png", "/flight-map", 1440, 900, "en", "dark"),
+            ("r5-travel-dna-en-390-dark.png", "/travel-personality", 390, 844, "en", "dark"),
+            ("r5-tools-pl-1440-dark.png", "/pl/tools", 1440, 900, "pl", "dark"),
+            ("r5-methodology-en-1440-light.png", "/methodology", 1440, 900, "en", "light"),
         ]:
             ctx = browser.new_context(viewport={"width": w, "height": h})
             pg = ctx.new_page()
@@ -676,11 +814,13 @@ def run(args):
         "timestampUtc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "results": results,
         "overflowIssues": overflow_issues,
+        "captureCount": len(captured_files),
         "captures": captured_files,
         "liveQrRetained": False,
         "liveTokensRetained": False,
     }
     (out / "r5-manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    (out / "public-web-review-manifest.json").write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(json.dumps(manifest, indent=2, ensure_ascii=False))
     if overflow_issues:
         sys.exit(1)
@@ -691,5 +831,9 @@ if __name__ == "__main__":
     parser.add_argument("--base", default="http://127.0.0.1:8081")
     parser.add_argument("--out-dir", required=True)
     parser.add_argument("--pg-container", default="tripventory-postgres")
+    parser.add_argument("--pg-host", default="")
+    parser.add_argument("--pg-port", default="5432")
+    parser.add_argument("--pg-user", default="tripventory")
+    parser.add_argument("--pg-db", default="tripventory")
     parser.add_argument("--skip-db", action="store_true")
     run(parser.parse_args())

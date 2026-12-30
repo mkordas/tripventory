@@ -68,7 +68,7 @@ class PublicGeoController(
         <section class="page-head">
           ${layout.breadcrumbsHtml(loc, listOf("Tripventory" to (if (pfx.isEmpty()) "/" else "$pfx/"), i18n.get(loc, "nav.explore") to null))}
           <h1>${layout.escapeHtml(i18n.get(loc, "nav.explore"))}</h1>
-          <p class="muted">Browse ${catalogue.places.size} curated places across ${catalogue.countries.size} territories on a zero-WebGL SVG atlas.</p>
+          <p class="muted">${layout.escapeHtml(i18n.get(loc, "explore.subtitle", catalogue.places.size, catalogue.countries.size))}</p>
           <div class="chip-grid">$continentsHtml</div>
         </section>
         <section class="card-surface toolbar" id="explore-filters">
@@ -88,7 +88,7 @@ class PublicGeoController(
           <div class="card-grid" id="explore-cards">$featured</div>
         </section>
         """.trimIndent()
-        return okHtml(layout.render(PublicPageMeta(loc, "/explore", "${i18n.get(loc, "nav.explore")} | Tripventory", "Explore world places and territories on Tripventory's interactive SVG atlas.", jsonLd = jsonLd, includeToolsScript = true), body))
+        return okHtml(layout.render(PublicPageMeta(loc, "/explore", "${i18n.get(loc, "nav.explore")} | Tripventory", i18n.get(loc, "explore.meta_desc"), jsonLd = jsonLd, includeToolsScript = true), body))
     }
 
     // --- Places paginated listing ---

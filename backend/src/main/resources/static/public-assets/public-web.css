@@ -30,9 +30,9 @@
   --gold-ink: #FFFFFF;
   --glacier: #0A6EA8;
   --emerald: #0E7C5C;
-  --land: #D7DCE3;
-  --land-hover: #BDC6D4;
-  --land-stroke: #FFFFFF;
+  --land: #C4CDD9;
+  --land-hover: #AAB7C8;
+  --land-stroke: #F8F7F3;
   --shadow: 0 12px 32px rgba(8, 17, 31, 0.08);
 }
 
@@ -48,6 +48,9 @@ body {
   min-height: 100vh;
 }
 [data-theme="light"] body { background: var(--bg); }
+[data-theme="light"] .bar-track { background: rgba(8, 17, 31, 0.12); }
+[data-theme="light"] .draft-banner { color: #7A4B00; background: rgba(217, 140, 32, 0.12); border-color: rgba(154, 113, 32, 0.35); }
+[data-theme="light"] .check-row:hover { background: rgba(8, 17, 31, 0.05); }
 
 .tnum { font-variant-numeric: tabular-nums; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -251,6 +254,8 @@ input, select, textarea {
 .cont-group summary { cursor: pointer; font-weight: 700; padding: 8px 0; border-bottom: 1px solid var(--border); }
 .search-form-inline { display: flex; gap: 8px; max-width: 540px; margin-top: 12px; }
 .search-form-inline input { flex: 1; }
+#explore-filters input { flex: 1 1 240px; min-width: 0; }
+input[type="search"] { text-overflow: ellipsis; }
 .draft-banner { background: rgba(255, 185, 109, 0.14); border: 1px solid rgba(255, 185, 109, 0.45); color: #FFD096; padding: 12px 14px; border-radius: 12px; margin-bottom: 16px; font-size: 0.9rem; }
 .prose p { max-width: 70ch; }
 .bingo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
@@ -296,7 +301,7 @@ button:disabled { opacity: 0.55; cursor: not-allowed; }
   .header-inner { gap: 8px; padding: 10px 12px; }
   .brand span { font-size: 0.96rem; }
   .header-search { max-width: none; min-width: 0; }
-  .header-search input { font-size: 0.82rem; padding: 7px 28px 7px 10px; }
+  .header-search input { font-size: 0.82rem; padding: 7px 30px 7px 11px; text-overflow: ellipsis; }
   .inline-field { flex-direction: column; align-items: flex-start; width: 100%; }
   .inline-field select { width: 100%; }
   .stat-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
