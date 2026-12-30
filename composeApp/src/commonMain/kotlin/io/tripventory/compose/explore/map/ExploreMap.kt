@@ -1,5 +1,6 @@
 package io.tripventory.compose.explore.map
 
+import io.tripventory.compose.map.mapPinchRegion
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.VectorConverter
 import androidx.compose.animation.core.exponentialDecay
@@ -165,6 +166,7 @@ fun ExploreMap(
     Box(
         modifier = modifier
             .clipToBounds()
+            .mapPinchRegion()
             .semantics { contentDescription = "Explore map" }
             .focusable()
             .onSizeChanged { size ->

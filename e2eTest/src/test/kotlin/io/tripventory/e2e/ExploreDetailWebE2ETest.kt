@@ -1670,8 +1670,20 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
     fun `attraction card shows a separate achievement checklist that survives reload and can be undone`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/explore")
         page.fillCompose("Search countries, cities, sights or airports", "Matterhorn")
-        page.locator("[id^='explore-result-']").filter(Locator.FilterOptions().setHasText("Matterhorn")).first().clickCompose()
-        page.waitForCondition { Regex("#/explore/[0-9a-f-]{36}$").containsMatchIn(page.url()) }
+        // Wait for the settled catalogue card rather than a transient search result.
+        val result = page.catalogueExploreResult("Matterhorn")
+        val expectedSightId = checkNotNull(result.getAttribute("id")).removePrefix("explore-result-")
+        val open = result.exploreOpenButton(expectedSightId)
+        val map = page.locator("#explore-sight-map")
+        page.waitForCondition {
+            val viewport = map.boundingBox() ?: return@waitForCondition false
+            val target = open.boundingBox() ?: return@waitForCondition false
+            viewport.width > 0 && viewport.height > 0 && target.width > 0 && target.height > 0 &&
+                target.x >= viewport.x + viewport.width &&
+                target.y >= viewport.y && target.y + target.height <= viewport.y + viewport.height
+        }
+        open.clickComposeInMainList(minimumStableMillis = 350L)
+        page.waitForCondition { page.url().endsWith("#/explore/$expectedSightId") }
         page.locator("#sightach-checklist").waitFor()
         page.locator("#sightach-art-summit").waitFor()
         page.locator("#sightach-art-riffelsee-reflection").waitFor()

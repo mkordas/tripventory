@@ -28,6 +28,8 @@ import kotlin.io.encoding.ExperimentalEncodingApi
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.minutes
 import io.tripventory.compose.map.TerritoryNames
+import io.tripventory.compose.map.LocalMapPinchRegion
+import io.tripventory.compose.map.browserMapPinchRegion
 import io.tripventory.shared.offline.store.OfflineStorageProvider
 import kotlinx.browser.document
 import kotlinx.browser.window
@@ -143,6 +145,7 @@ fun main() {
                             ),
                             LocalExploreWebSearchEditor provides BrowserExploreSearchEditor,
                             LocalPlaceFlagFont provides { preloadFont(Res.font.atlas_flags).value },
+                            LocalMapPinchRegion provides { browserMapPinchRegion(it) },
                             LocalOfflineTrophies provides offlineTrophies,
                             LocalSyntheticEarthFixture provides earthEvidence,
                         ) {

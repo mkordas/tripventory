@@ -1,5 +1,6 @@
 package io.tripventory.compose.flight.journey
 
+import io.tripventory.compose.map.mapPinchRegion
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
@@ -229,6 +230,7 @@ internal fun LiveFlightMapCanvas(
         modifier = modifier
             .fillMaxSize()
             .clipToBounds()
+            .mapPinchRegion()
             .focusable()
             .testTag("flight-journey-map")
             .semantics { contentDescription = description }
