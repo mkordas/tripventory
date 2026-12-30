@@ -117,5 +117,46 @@ class PublicCompareInvitationTest {
         clock.advance(Duration.ofHours(25))
         val status3 = controller.status(StatusCompareInvitesRequest(listOf(invB.shareToken, invC.shareToken)))
         assertEquals(listOf(invB.shareToken), status3.body!!["activeTokens"])
+        assertEquals(listOf(invC.shareToken), status3.body!!["inactiveTokens"])
+    }
+
+    @Test
+    fun `status endpoint enforces explicit 50 token batch limit without silent truncation`() {
+        val clock = MutableClock(Instant.parse("2026-12-30T12:00:00Z"))
+        val service = PublicCompareInvitationService(catalogue, clock = clock)
+        val controller = PublicCompareInvitationController(service)
+
+        val empty = controller.status(StatusCompareInvitesRequest(emptyList()))
+        assertEquals(HttpStatus.OK, empty.statusCode)
+        assertEquals(emptyList<String>(), empty.body!!["checkedTokens"])
+        assertEquals(emptyList<String>(), empty.body!!["activeTokens"])
+        assertEquals(emptyList<String>(), empty.body!!["inactiveTokens"])
+
+        val one = service.create(listOf("POL"), "UN_193", 7)
+        val single = controller.status(StatusCompareInvitesRequest(listOf(one.shareToken, one.shareToken)))
+        assertEquals(HttpStatus.OK, single.statusCode)
+        assertEquals(listOf(one.shareToken), single.body!!["checkedTokens"])
+        assertEquals(listOf(one.shareToken), single.body!!["activeTokens"])
+        assertEquals(emptyList<String>(), single.body!!["inactiveTokens"])
+
+        val batch49 = (1..49).map { service.create(listOf("POL"), "UN_193", 7).shareToken }
+        val r49 = controller.status(StatusCompareInvitesRequest(batch49))
+        assertEquals(HttpStatus.OK, r49.statusCode)
+        assertEquals(49, (r49.body!!["activeTokens"] as List<*>).size)
+        assertEquals(0, (r49.body!!["inactiveTokens"] as List<*>).size)
+
+        val batch50 = batch49 + one.shareToken
+        val r50 = controller.status(StatusCompareInvitesRequest(batch50))
+        assertEquals(HttpStatus.OK, r50.statusCode)
+        assertEquals(50, (r50.body!!["checkedTokens"] as List<*>).size)
+        assertEquals(50, (r50.body!!["activeTokens"] as List<*>).size)
+
+        val extra51 = service.create(listOf("ITA"), "UN_193", 7).shareToken
+        val r51 = controller.status(StatusCompareInvitesRequest(batch50 + extra51))
+        assertEquals(HttpStatus.BAD_REQUEST, r51.statusCode)
+        assertEquals("status_batch_limit_exceeded", r51.body!!["error"])
+        assertEquals(50, r51.body!!["maxBatchSize"])
+        assertEquals(51, r51.body!!["received"])
+        assertTrue(r51.headers.cacheControl.orEmpty().contains("no-store"))
     }
 }

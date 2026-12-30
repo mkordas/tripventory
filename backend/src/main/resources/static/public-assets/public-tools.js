@@ -113,14 +113,24 @@
     return out.sort((a, b) => (b.evidenceCount - a.evidenceCount) || a.id.localeCompare(b.id));
   }
 
-  // --- Compare Our Worlds (A3 local comparison + multi-invite revocable invitations & pure-JS QR) ---
+  // --- Compare Our Worlds (A3 local comparison + atomic IDB multi-invite management & pure-JS QR) ---
   const cmpRun = document.getElementById("cmp-run");
   if (cmpRun) {
+    const INVITE_IDB_NAME = "tripventory_public_compare_invites_db";
+    const INVITE_IDB_STORE = "invites";
+    const INVITE_IDB_VERSION = 1;
+    const STATUS_BATCH_SIZE = 50;
+
     const aEl = document.getElementById("cmp-a");
     const bEl = document.getElementById("cmp-b");
     const defEl = document.getElementById("cmp-def");
     const unkEl = document.getElementById("cmp-unknown");
     const mapEl = document.getElementById("cmp-map");
+    const onlyAEl = document.getElementById("cmp-only-a");
+    const interEl = document.getElementById("cmp-inter");
+    const onlyBEl = document.getElementById("cmp-only-b");
+    const unionEl = document.getElementById("cmp-union");
+    const listsEl = document.getElementById("cmp-lists");
     const discEl = document.getElementById("cmp-invite-disclosure");
     const createBtn = document.getElementById("cmp-create-invite");
     const inviteStatus = document.getElementById("cmp-invite-status");
@@ -132,75 +142,272 @@
     const legacyImportBtn = document.getElementById("cmp-legacy-import");
     const legacyDismissBtn = document.getElementById("cmp-legacy-dismiss");
 
+    const inviteChannel = (() => {
+      try {
+        return typeof BroadcastChannel === "function" ? new BroadcastChannel("tripventory.compare_invites.sync") : null;
+      } catch (_) {
+        return null;
+      }
+    })();
+
     let indexData = null;
     let pendingLegacyPayload = null;
     let createInFlight = false;
     let openQrToken = null;
     let activeRecipientToken = null;
     let recipientBannerActive = false;
+    let recipientResolveSeq = 0;
+    let revalidateSeq = 0;
+    let uncertainTokens = new Set();
+    let inviteDb = null;
+    let inviteDbPromise = null;
+    let inviteStorageAvailable = true;
 
     function parseTokens(raw) {
       return String(raw || "").split(/[,;\n]+/).map((s) => s.trim()).filter(Boolean);
     }
 
-    function canPersistInvites() {
+    function openInviteDb() {
+      if (inviteDb) return Promise.resolve(inviteDb);
+      if (inviteDbPromise) return inviteDbPromise;
+      let idb = null;
       try {
-        const probeVal = "ok:" + Date.now();
-        localStorage.setItem(INVITE_PROBE_KEY, probeVal);
-        const readBack = localStorage.getItem(INVITE_PROBE_KEY);
-        localStorage.removeItem(INVITE_PROBE_KEY);
-        return readBack === probeVal;
+        idb = typeof window !== "undefined" ? window.indexedDB : null;
       } catch (_) {
-        return false;
+        idb = null;
       }
+      if (!idb) {
+        inviteStorageAvailable = false;
+        return Promise.resolve(null);
+      }
+      inviteDbPromise = new Promise((resolve) => {
+        let settled = false;
+        const done = (db) => {
+          if (settled) return;
+          settled = true;
+          resolve(db);
+        };
+        try {
+          const req = idb.open(INVITE_IDB_NAME, INVITE_IDB_VERSION);
+          req.onupgradeneeded = (ev) => {
+            const db = ev.target.result;
+            if (!db.objectStoreNames.contains(INVITE_IDB_STORE)) {
+              db.createObjectStore(INVITE_IDB_STORE, { keyPath: "shareToken" });
+            }
+          };
+          req.onsuccess = (ev) => {
+            inviteDb = ev.target.result;
+            inviteDb.onversionchange = () => {
+              try { inviteDb.close(); } catch (_) {}
+              inviteDb = null;
+              inviteDbPromise = null;
+            };
+            inviteStorageAvailable = true;
+            done(inviteDb);
+          };
+          req.onerror = () => {
+            inviteDbPromise = null;
+            inviteStorageAvailable = false;
+            done(null);
+          };
+          req.onblocked = () => {
+            inviteStorageAvailable = false;
+            done(null);
+          };
+        } catch (_) {
+          inviteDbPromise = null;
+          inviteStorageAvailable = false;
+          done(null);
+        }
+      });
+      return inviteDbPromise;
     }
 
-    function readStoredInvites() {
-      let list = [];
+    function readLegacyLocalInvites() {
+      const legacy = [];
+      const seen = new Set();
+      const pushIfValid = (o) => {
+        if (!o || typeof o.shareToken !== "string" || !o.shareToken || typeof o.manageToken !== "string" || !o.manageToken) return;
+        if (seen.has(o.shareToken)) return;
+        seen.add(o.shareToken);
+        legacy.push({
+          shareToken: o.shareToken,
+          manageToken: o.manageToken,
+          expiresAt: o.expiresAt || "",
+          definition: o.definition || "UN_193",
+          count: Number.isInteger(o.count) ? o.count : null,
+          createdAtMs: Number.isFinite(o.createdAtMs) ? o.createdAtMs : Date.now(),
+        });
+      };
       try {
-        const raw = localStorage.getItem(INVITE_STORE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (Array.isArray(parsed)) {
-            list = parsed.filter((o) => o && typeof o.shareToken === "string" && o.shareToken && typeof o.manageToken === "string" && o.manageToken);
-          }
+        const rawV2 = localStorage.getItem(INVITE_STORE_KEY);
+        if (rawV2) {
+          const parsed = JSON.parse(rawV2);
+          if (Array.isArray(parsed)) parsed.forEach(pushIfValid);
         }
       } catch (_) {}
-
-      // Seamless legacy v1 migration without dropping previously issued active invite.
       try {
         const rawV1 = localStorage.getItem(INVITE_STORE_V1);
-        if (rawV1) {
-          const v1 = JSON.parse(rawV1);
-          if (v1 && v1.shareToken && v1.manageToken && !list.some((x) => x.shareToken === v1.shareToken)) {
-            list.unshift({
-              shareToken: v1.shareToken,
-              manageToken: v1.manageToken,
-              expiresAt: v1.expiresAt || "",
-              definition: v1.definition || "UN_193",
-              count: Number.isInteger(v1.count) ? v1.count : null,
-            });
-            if (writeStoredInvites(list)) {
-              localStorage.removeItem(INVITE_STORE_V1);
-            }
-          } else {
-            localStorage.removeItem(INVITE_STORE_V1);
-          }
-        }
+        if (rawV1) pushIfValid(JSON.parse(rawV1));
       } catch (_) {}
-      return list;
+      return legacy;
     }
 
-    function writeStoredInvites(list) {
-      try {
-        const serialized = JSON.stringify(list);
-        localStorage.setItem(INVITE_STORE_KEY, serialized);
-        const readBack = localStorage.getItem(INVITE_STORE_KEY);
-        if (readBack !== serialized) return false;
-        return true;
-      } catch (_) {
-        return false;
-      }
+    async function migrateLegacyInvitesIfAny() {
+      const db = await openInviteDb();
+      if (!db) return false;
+      const legacy = readLegacyLocalInvites();
+      const hasLegacyV2 = (() => { try { return localStorage.getItem(INVITE_STORE_KEY) !== null; } catch (_) { return false; } })();
+      const hasLegacyV1 = (() => { try { return localStorage.getItem(INVITE_STORE_V1) !== null; } catch (_) { return false; } })();
+      if (!legacy.length && !hasLegacyV2 && !hasLegacyV1) return true;
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction([INVITE_IDB_STORE], "readwrite");
+          const store = tx.objectStore(INVITE_IDB_STORE);
+          legacy.forEach((rec) => {
+            const getReq = store.get(rec.shareToken);
+            getReq.onsuccess = () => {
+              if (!getReq.result) {
+                store.put(rec);
+              }
+            };
+          });
+          tx.oncomplete = () => {
+            // Only remove legacy localStorage keys AFTER IDB transaction commits cleanly (A1b).
+            try { localStorage.removeItem(INVITE_STORE_KEY); } catch (_) {}
+            try { localStorage.removeItem(INVITE_STORE_V1); } catch (_) {}
+            resolve(true);
+          };
+          tx.onerror = () => resolve(false);
+          tx.onabort = () => resolve(false);
+        } catch (_) {
+          resolve(false);
+        }
+      });
+    }
+
+    async function canPersistInvites() {
+      const db = await openInviteDb();
+      if (!db) return false;
+      return new Promise((resolve) => {
+        try {
+          const probeToken = "__probe__:" + Date.now() + ":" + Math.random().toString(36).slice(2);
+          const tx = db.transaction([INVITE_IDB_STORE], "readwrite");
+          const store = tx.objectStore(INVITE_IDB_STORE);
+          store.put({ shareToken: probeToken, _probe: true });
+          const getReq = store.get(probeToken);
+          let ok = false;
+          getReq.onsuccess = () => {
+            ok = !!(getReq.result && getReq.result.shareToken === probeToken);
+            store.delete(probeToken);
+          };
+          tx.oncomplete = () => resolve(ok);
+          tx.onerror = () => resolve(false);
+          tx.onabort = () => resolve(false);
+        } catch (_) {
+          resolve(false);
+        }
+      });
+    }
+
+    async function listInviteRecords() {
+      const db = await openInviteDb();
+      if (!db) return [];
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction([INVITE_IDB_STORE], "readonly");
+          const req = tx.objectStore(INVITE_IDB_STORE).getAll();
+          req.onsuccess = () => {
+            const rows = Array.isArray(req.result) ? req.result : [];
+            const clean = rows.filter((o) =>
+              o && !o._probe && typeof o.shareToken === "string" && o.shareToken &&
+              typeof o.manageToken === "string" && o.manageToken
+            );
+            clean.sort((a, b) => (Number(b.createdAtMs) || 0) - (Number(a.createdAtMs) || 0));
+            resolve(clean);
+          };
+          req.onerror = () => resolve([]);
+        } catch (_) {
+          resolve([]);
+        }
+      });
+    }
+
+    async function putInviteRecord(record) {
+      const db = await openInviteDb();
+      if (!db) return false;
+      const entry = {
+        ...record,
+        createdAtMs: Number.isFinite(record.createdAtMs) ? record.createdAtMs : Date.now(),
+      };
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction([INVITE_IDB_STORE], "readwrite");
+          const store = tx.objectStore(INVITE_IDB_STORE);
+          store.put(entry);
+          tx.oncomplete = () => {
+            try { inviteChannel?.postMessage({ type: "invites-changed" }); } catch (_) {}
+            resolve(true);
+          };
+          tx.onerror = () => resolve(false);
+          tx.onabort = () => resolve(false);
+        } catch (_) {
+          resolve(false);
+        }
+      });
+    }
+
+    async function deleteInviteRecord(shareToken) {
+      const db = await openInviteDb();
+      if (!db) return false;
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction([INVITE_IDB_STORE], "readwrite");
+          tx.objectStore(INVITE_IDB_STORE).delete(shareToken);
+          tx.oncomplete = () => {
+            try { inviteChannel?.postMessage({ type: "invites-changed" }); } catch (_) {}
+            resolve(true);
+          };
+          tx.onerror = () => resolve(false);
+          tx.onabort = () => resolve(false);
+        } catch (_) {
+          resolve(false);
+        }
+      });
+    }
+
+    async function pruneConfirmedInactive(confirmedInactiveTokens, snapshotTimeMs) {
+      if (!confirmedInactiveTokens.length) return 0;
+      const db = await openInviteDb();
+      if (!db) return 0;
+      return new Promise((resolve) => {
+        let deleted = 0;
+        try {
+          const tx = db.transaction([INVITE_IDB_STORE], "readwrite");
+          const store = tx.objectStore(INVITE_IDB_STORE);
+          confirmedInactiveTokens.forEach((tok) => {
+            const getReq = store.get(tok);
+            getReq.onsuccess = () => {
+              const rec = getReq.result;
+              // Never delete a newer record created after this status check started (A1b).
+              if (rec && !rec._probe && (Number(rec.createdAtMs) || 0) <= snapshotTimeMs) {
+                store.delete(tok);
+                deleted++;
+              }
+            };
+          });
+          tx.oncomplete = () => {
+            if (deleted > 0) {
+              try { inviteChannel?.postMessage({ type: "invites-changed" }); } catch (_) {}
+            }
+            resolve(deleted);
+          };
+          tx.onerror = () => resolve(0);
+          tx.onabort = () => resolve(0);
+        } catch (_) {
+          resolve(0);
+        }
+      });
     }
 
     function updateDisclosure() {
@@ -231,6 +438,7 @@
         const card = document.createElement("div");
         card.className = "invite-card";
         card.setAttribute("data-invite-index", String(idx));
+        const isUncertain = uncertainTokens.has(inv.shareToken);
 
         const head = document.createElement("div");
         head.className = "invite-card-head";
@@ -247,76 +455,83 @@
         const actions = document.createElement("div");
         actions.className = "cta-row";
 
-        const copyBtn = document.createElement("button");
-        copyBtn.type = "button";
-        copyBtn.className = "btn-mini";
-        copyBtn.textContent = t("js.compare.invite_copy");
-        copyBtn.setAttribute("data-invite-copy", String(idx));
-
-        const qrToggleBtn = document.createElement("button");
-        qrToggleBtn.type = "button";
-        qrToggleBtn.className = "btn-mini";
-        const isQrOpen = openQrToken === inv.shareToken;
-        qrToggleBtn.textContent = isQrOpen ? t("js.compare.invite_hide_qr") : t("js.compare.invite_show_qr");
-        qrToggleBtn.setAttribute("aria-expanded", isQrOpen ? "true" : "false");
-
         const revokeBtn = document.createElement("button");
         revokeBtn.type = "button";
         revokeBtn.className = "btn-ghost";
         revokeBtn.textContent = t("js.compare.invite_revoke");
         revokeBtn.setAttribute("data-invite-revoke", String(idx));
 
-        actions.append(copyBtn, qrToggleBtn);
-        if (typeof navigator.share === "function") {
-          const shareBtn = document.createElement("button");
-          shareBtn.type = "button";
-          shareBtn.className = "btn-mini";
-          shareBtn.textContent = t("js.compare.invite_share");
-          shareBtn.addEventListener("click", async () => {
-            try { await navigator.share({ title: "Tripventory", url }); } catch (_) {}
-          });
-          actions.appendChild(shareBtn);
-        }
-        actions.appendChild(revokeBtn);
-
         const qrWrap = document.createElement("div");
         qrWrap.className = "qr-box";
-        qrWrap.hidden = !isQrOpen;
-        if (isQrOpen && window.TripventoryQR) {
-          try { qrWrap.appendChild(window.TripventoryQR.toSvgElement(url, 188)); } catch (_) {}
-        }
+        qrWrap.hidden = true;
 
         const manualWrap = document.createElement("div");
         manualWrap.hidden = true;
-        const manualLbl = document.createElement("p");
-        manualLbl.className = "micro muted";
-        manualLbl.textContent = t("js.compare.invite_copy_fallback");
-        const manualInput = document.createElement("input");
-        manualInput.type = "text";
-        manualInput.readOnly = true;
-        manualInput.className = "mono-input";
-        manualInput.value = url;
-        manualWrap.append(manualLbl, manualInput);
 
-        copyBtn.addEventListener("click", async () => {
-          try {
-            if (!navigator.clipboard || typeof navigator.clipboard.writeText !== "function") throw new Error("no_clipboard");
-            await navigator.clipboard.writeText(url);
-            manualWrap.hidden = true;
-            if (inviteStatus) inviteStatus.textContent = t("js.compare.invite_copied_ok");
-            G.toast(t("js.compare.invite_copied_ok"));
-          } catch (_) {
-            manualWrap.hidden = false;
-            manualInput.focus();
-            manualInput.select();
-            if (inviteStatus) inviteStatus.textContent = t("js.compare.invite_copy_fallback");
+        // On unknown status, hide active sharing controls (Copy/Share/QR) while keeping Revoke available (A1c).
+        if (!isUncertain) {
+          const copyBtn = document.createElement("button");
+          copyBtn.type = "button";
+          copyBtn.className = "btn-mini";
+          copyBtn.textContent = t("js.compare.invite_copy");
+          copyBtn.setAttribute("data-invite-copy", String(idx));
+
+          const qrToggleBtn = document.createElement("button");
+          qrToggleBtn.type = "button";
+          qrToggleBtn.className = "btn-mini";
+          const isQrOpen = openQrToken === inv.shareToken;
+          qrToggleBtn.textContent = isQrOpen ? t("js.compare.invite_hide_qr") : t("js.compare.invite_show_qr");
+          qrToggleBtn.setAttribute("aria-expanded", isQrOpen ? "true" : "false");
+
+          actions.append(copyBtn, qrToggleBtn);
+          if (typeof navigator.share === "function") {
+            const shareBtn = document.createElement("button");
+            shareBtn.type = "button";
+            shareBtn.className = "btn-mini";
+            shareBtn.textContent = t("js.compare.invite_share");
+            shareBtn.addEventListener("click", async () => {
+              try { await navigator.share({ title: "Tripventory", url }); } catch (_) {}
+            });
+            actions.appendChild(shareBtn);
           }
-        });
 
-        qrToggleBtn.addEventListener("click", () => {
-          openQrToken = openQrToken === inv.shareToken ? null : inv.shareToken;
-          renderInviteList(readStoredInvites());
-        });
+          qrWrap.hidden = !isQrOpen;
+          if (isQrOpen && window.TripventoryQR) {
+            try { qrWrap.appendChild(window.TripventoryQR.toSvgElement(url, 188)); } catch (_) {}
+          }
+
+          const manualLbl = document.createElement("p");
+          manualLbl.className = "micro muted";
+          manualLbl.textContent = t("js.compare.invite_copy_fallback");
+          const manualInput = document.createElement("input");
+          manualInput.type = "text";
+          manualInput.readOnly = true;
+          manualInput.className = "mono-input";
+          manualInput.value = url;
+          manualWrap.append(manualLbl, manualInput);
+
+          copyBtn.addEventListener("click", async () => {
+            try {
+              if (!navigator.clipboard || typeof navigator.clipboard.writeText !== "function") throw new Error("no_clipboard");
+              await navigator.clipboard.writeText(url);
+              manualWrap.hidden = true;
+              if (inviteStatus) inviteStatus.textContent = t("js.compare.invite_copied_ok");
+              G.toast(t("js.compare.invite_copied_ok"));
+            } catch (_) {
+              manualWrap.hidden = false;
+              manualInput.focus();
+              manualInput.select();
+              if (inviteStatus) inviteStatus.textContent = t("js.compare.invite_copy_fallback");
+            }
+          });
+
+          qrToggleBtn.addEventListener("click", async () => {
+            openQrToken = openQrToken === inv.shareToken ? null : inv.shareToken;
+            renderInviteList(await listInviteRecords());
+          });
+        }
+
+        actions.appendChild(revokeBtn);
 
         revokeBtn.addEventListener("click", async () => {
           revokeBtn.disabled = true;
@@ -328,10 +543,10 @@
               body: JSON.stringify({ shareToken: inv.shareToken, manageToken: inv.manageToken }),
             });
             if (res.status === 204 || res.status === 404) {
-              const remaining = readStoredInvites().filter((x) => x.shareToken !== inv.shareToken);
-              writeStoredInvites(remaining);
+              await deleteInviteRecord(inv.shareToken);
+              uncertainTokens.delete(inv.shareToken);
               if (openQrToken === inv.shareToken) openQrToken = null;
-              renderInviteList(remaining);
+              renderInviteList(await listInviteRecords());
               if (inviteStatus) inviteStatus.textContent = t("js.compare.invite_revoked");
             } else {
               if (inviteStatus) inviteStatus.textContent = t("js.compare.invite_revoke_failed");
@@ -348,50 +563,106 @@
       });
     }
 
+    function isValidStatusPayload(data) {
+      return !!(
+        data &&
+        typeof data === "object" &&
+        Array.isArray(data.checkedTokens) &&
+        Array.isArray(data.activeTokens) &&
+        Array.isArray(data.inactiveTokens)
+      );
+    }
+
     async function revalidateStoredInvites() {
-      const stored = readStoredInvites();
+      const mySeq = ++revalidateSeq;
+      const snapshotTimeMs = Date.now();
+      const stored = await listInviteRecords();
+      if (mySeq !== revalidateSeq) return;
       if (!stored.length) {
+        uncertainTokens.clear();
         renderInviteList([]);
         return;
       }
-      // Hide stale QR/copy controls while revalidating expiry and revocation.
-      if (inviteListWrap) inviteListWrap.hidden = true;
-      try {
-        const res = await fetch("/api/v1/public/compare-invitations/status", {
-          method: "POST",
-          cache: "no-store",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ shareTokens: stored.map((i) => i.shareToken) }),
-        });
-        if (!res.ok) {
-          renderInviteList(stored);
-          return;
-        }
-        const data = await res.json();
-        const activeSet = new Set(Array.isArray(data.activeTokens) ? data.activeTokens : []);
-        const filtered = stored.filter((i) => activeSet.has(i.shareToken));
-        if (filtered.length !== stored.length) {
-          writeStoredInvites(filtered);
-          if (openQrToken && !activeSet.has(openQrToken)) openQrToken = null;
-          if (inviteStatus) inviteStatus.textContent = t("js.compare.invite_pruned");
-        }
-        renderInviteList(filtered);
-      } catch (_) {
-        // Offline: keep local management keys intact so owner can revoke later.
-        renderInviteList(stored);
+
+      const chunks = [];
+      for (let i = 0; i < stored.length; i += STATUS_BATCH_SIZE) {
+        chunks.push(stored.slice(i, i + STATUS_BATCH_SIZE).map((r) => r.shareToken));
       }
+
+      const confirmedInactive = [];
+      const nextUncertain = new Set();
+
+      await Promise.all(chunks.map(async (chunk) => {
+        const chunkSet = new Set(chunk);
+        try {
+          const res = await fetch("/api/v1/public/compare-invitations/status", {
+            method: "POST",
+            cache: "no-store",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ shareTokens: chunk }),
+          });
+          if (!res.ok) {
+            chunk.forEach((tok) => nextUncertain.add(tok));
+            return;
+          }
+          const data = await res.json();
+          if (!isValidStatusPayload(data)) {
+            chunk.forEach((tok) => nextUncertain.add(tok));
+            return;
+          }
+          const checkedSet = new Set(data.checkedTokens);
+          const activeSet = new Set(data.activeTokens);
+          const inactiveSet = new Set(data.inactiveTokens);
+          chunk.forEach((tok) => {
+            // Only prune tokens explicitly confirmed inactive and NOT marked active (A1a).
+            if (chunkSet.has(tok) && checkedSet.has(tok) && inactiveSet.has(tok) && !activeSet.has(tok)) {
+              confirmedInactive.push(tok);
+            } else if (!checkedSet.has(tok) || (!activeSet.has(tok) && !inactiveSet.has(tok))) {
+              nextUncertain.add(tok);
+            }
+          });
+        } catch (_) {
+          // Offline / failed batch: keep every token in this batch intact and mark uncertain.
+          chunk.forEach((tok) => nextUncertain.add(tok));
+        }
+      }));
+
+      // Atomic per-record prune using snapshotTimeMs so a newer invite B created while in flight survives (A1b).
+      const prunedCount = await pruneConfirmedInactive(confirmedInactive, snapshotTimeMs);
+      if (mySeq !== revalidateSeq) return;
+
+      uncertainTokens = nextUncertain;
+      if (prunedCount > 0) {
+        if (openQrToken && confirmedInactive.includes(openQrToken)) openQrToken = null;
+        if (inviteStatus) inviteStatus.textContent = t("js.compare.invite_pruned");
+      }
+      // Always re-read latest live state from IDB before rendering (never overwrite with stale snapshot).
+      renderInviteList(await listInviteRecords());
     }
 
     function clearRecipientDisplay() {
-      if (!recipientBannerActive) return;
+      // Clear ALL recipient-derived UI layers, counts, lists, and map fills; preserve B's own #cmp-b input (A1c).
       recipientBannerActive = false;
       if (aEl) aEl.value = "";
       if (inviteBanner) inviteBanner.hidden = true;
       if (inviteBannerText) inviteBannerText.textContent = "";
+      if (onlyAEl) onlyAEl.textContent = "—";
+      if (interEl) interEl.textContent = "—";
+      if (onlyBEl) onlyBEl.textContent = "—";
+      if (unionEl) unionEl.textContent = "—";
+      if (listsEl) listsEl.textContent = "";
+      if (unkEl) { unkEl.textContent = ""; unkEl.hidden = true; }
+      if (mapEl) {
+        mapEl.querySelectorAll(".cmp-land").forEach((el) => el.removeAttribute("fill"));
+      }
+      updateDisclosure();
     }
 
     async function resolveRecipientToken(shareToken) {
       if (!inviteBanner || !inviteBannerText || !shareToken) return;
+      const mySeq = ++recipientResolveSeq;
+      activeRecipientToken = shareToken;
+      clearRecipientDisplay();
       try {
         const res = await fetch("/api/v1/public/compare-invitations/resolve", {
           method: "POST",
@@ -399,18 +670,19 @@
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ shareToken }),
         });
+        if (mySeq !== recipientResolveSeq) return;
         if (!res.ok) {
-          if (aEl) aEl.value = "";
-          recipientBannerActive = false;
+          activeRecipientToken = null;
+          clearRecipientDisplay();
           inviteBannerText.textContent = t("js.compare.invite_unavailable");
           inviteBanner.hidden = false;
           return;
         }
         const data = await res.json();
+        if (mySeq !== recipientResolveSeq) return;
         if (aEl) aEl.value = (data.countryKeys || []).join(", ");
         if (defEl && data.definition) defEl.value = data.definition;
         recipientBannerActive = true;
-        activeRecipientToken = shareToken;
         const localSt = G.loadState();
         if (localSt.selected.length && bEl && !bEl.value) bEl.value = localSt.selected.join(", ");
         inviteBannerText.textContent = t("js.compare.invite_loaded", (data.countryKeys || []).length, data.definition);
@@ -418,8 +690,8 @@
         updateDisclosure();
         if (bEl && bEl.value.trim()) runCompare();
       } catch (_) {
-        if (aEl) aEl.value = "";
-        recipientBannerActive = false;
+        if (mySeq !== recipientResolveSeq) return;
+        clearRecipientDisplay();
         inviteBannerText.textContent = t("js.compare.invite_unavailable");
         inviteBanner.hidden = false;
       }
@@ -453,11 +725,11 @@
       const onlyB = new Set([...setB].filter((k) => !setA.has(k)));
       const union = new Set([...setA, ...setB]);
 
-      document.getElementById("cmp-only-a").textContent = String(onlyA.size);
-      document.getElementById("cmp-inter").textContent = String(inter.size);
-      document.getElementById("cmp-only-b").textContent = String(onlyB.size);
-      document.getElementById("cmp-union").textContent = String(union.size);
-      document.getElementById("cmp-lists").textContent = t("js.compare.summary", `${setA.size}/${denom}`, `${setB.size}/${denom}`, inter.size);
+      if (onlyAEl) onlyAEl.textContent = String(onlyA.size);
+      if (interEl) interEl.textContent = String(inter.size);
+      if (onlyBEl) onlyBEl.textContent = String(onlyB.size);
+      if (unionEl) unionEl.textContent = String(union.size);
+      if (listsEl) listsEl.textContent = t("js.compare.summary", `${setA.size}/${denom}`, `${setB.size}/${denom}`, inter.size);
       if (unkEl) {
         if (unknowns.size) {
           unkEl.textContent = t("js.compare.unknown", Array.from(unknowns).join(", "));
@@ -492,7 +764,7 @@
         history.replaceState(null, "", location.pathname);
       } else {
         const st = G.loadState();
-        if (st.selected.length && aEl && !aEl.value) aEl.value = st.selected.join(", ");
+        if (st.selected.length && aEl && !aEl.value && !recipientBannerActive) aEl.value = st.selected.join(", ");
         updateDisclosure();
       }
     }
@@ -512,7 +784,7 @@
     createBtn?.addEventListener("click", async () => {
       if (createInFlight) return;
       if (!indexData) indexData = await G.loadCountriesIndex(false);
-      // Strict explicit #cmp-a input — NEVER silently substitute G.loadState().selected when cleared (A3).
+      // Strict explicit #cmp-a input — NEVER silently substitute G.loadState().selected when cleared (A1c/A3).
       const keys = parseTokens(aEl?.value);
       const def = defEl?.value || "UN_193";
       if (!keys.length) {
@@ -520,8 +792,8 @@
         G.toast(t("js.compare.invite_empty_input"));
         return;
       }
-      // Establish recoverable management path BEFORE creating any server invitation (A3).
-      if (!canPersistInvites()) {
+      // Establish recoverable management path BEFORE creating any server invitation (A1c/A3).
+      if (!(await canPersistInvites())) {
         createBtn.disabled = true;
         if (inviteStatus) inviteStatus.textContent = t("js.compare.invite_storage_blocked");
         return;
@@ -547,10 +819,10 @@
           expiresAt: data.expiresAt,
           definition: data.definition || def,
           count: Number.isInteger(data.count) ? data.count : keys.length,
+          createdAtMs: Date.now(),
         };
-        const currentList = readStoredInvites().filter((x) => x.shareToken !== saved.shareToken);
-        const nextList = [saved, ...currentList];
-        if (!writeStoredInvites(nextList)) {
+        const persisted = await putInviteRecord(saved);
+        if (!persisted) {
           // Persistence failed AFTER create -> immediately auto-revoke so no unmanageable link stays alive!
           let autoRevoked = false;
           try {
@@ -567,14 +839,21 @@
           }
           return;
         }
+        uncertainTokens.delete(saved.shareToken);
         openQrToken = saved.shareToken;
-        renderInviteList(nextList);
+        renderInviteList(await listInviteRecords());
         if (inviteStatus) inviteStatus.textContent = t("js.compare.invite_created");
       } catch (_) {
         if (inviteStatus) inviteStatus.textContent = t("js.compare.invite_failed");
       } finally {
         createInFlight = false;
-        createBtn.disabled = !canPersistInvites();
+        createBtn.disabled = !(await canPersistInvites());
+      }
+    });
+
+    inviteChannel?.addEventListener("message", async (e) => {
+      if (e.data && e.data.type === "invites-changed") {
+        renderInviteList(await listInviteRecords());
       }
     });
 
@@ -585,29 +864,39 @@
     });
     window.addEventListener("pageshow", (ev) => {
       if (ev.persisted) {
-        const tok = activeRecipientToken;
-        clearRecipientDisplay();
-        if (tok) resolveRecipientToken(tok);
+        if (activeRecipientToken) {
+          const tok = activeRecipientToken;
+          clearRecipientDisplay();
+          resolveRecipientToken(tok);
+        }
         revalidateStoredInvites();
       }
     });
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible") {
+        if (activeRecipientToken) {
+          const tok = activeRecipientToken;
+          clearRecipientDisplay();
+          resolveRecipientToken(tok);
+        }
         revalidateStoredInvites();
       }
     });
 
-    if (!canPersistInvites() && createBtn) {
-      createBtn.disabled = true;
-      if (inviteStatus) inviteStatus.textContent = t("js.compare.invite_storage_blocked");
-    }
-
     cmpRun.addEventListener("click", runCompare);
     defEl?.addEventListener("change", () => { updateDisclosure(); if (aEl?.value && bEl?.value) runCompare(); });
     aEl?.addEventListener("input", updateDisclosure);
-    renderInviteList(readStoredInvites());
-    revalidateStoredInvites();
     updateDisclosure();
+
+    migrateLegacyInvitesIfAny().then(async () => {
+      const writable = await canPersistInvites();
+      if (!writable && createBtn) {
+        createBtn.disabled = true;
+        if (inviteStatus) inviteStatus.textContent = t("js.compare.invite_storage_blocked");
+      }
+      renderInviteList(await listInviteRecords());
+      await revalidateStoredInvites();
+    });
     G.loadCountriesIndex(false).then((d) => { indexData = d; handleIncomingHash(); });
   }
 

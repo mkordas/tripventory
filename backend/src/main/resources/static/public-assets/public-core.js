@@ -503,6 +503,13 @@
     return cloneState(memoryState);
   }
 
+  let deltaSeq = 0;
+  let pendingDeltas = [];
+
+  function replayPendingDeltas(baseState) {
+    return pendingDeltas.reduce((acc, entry) => applyDeltaToState(acc, entry.delta), baseState);
+  }
+
   function refreshFromStore() {
     return openGuestDb().then((db) => {
       if (!db) return loadState();
@@ -512,7 +519,7 @@
           const req = tx.objectStore(IDB_STORE).get(IDB_KEY);
           req.onsuccess = () => {
             if (req.result && typeof req.result === "object") {
-              memoryState = normalizeState(req.result);
+              memoryState = replayPendingDeltas(normalizeState(req.result));
             }
             window.dispatchEvent(new CustomEvent("tv:guest-changed"));
             resolve(cloneState(memoryState));
@@ -526,11 +533,14 @@
   }
 
   /**
-   * Concurrency-safe operation-level state update (A1).
+   * Concurrency-safe operation-level state update (A1/A4).
    * Executes read-modify-write inside a single IndexedDB `readwrite` transaction so concurrent tabs
-   * can NEVER clobber each other's additions, removals, wishlist entries, or pending operations.
+   * can NEVER clobber each other, and replays newer in-flight optimistic deltas so an earlier tx
+   * completion never rolls back rapid subsequent user edits.
    */
   function applyDelta(delta) {
+    const deltaId = ++deltaSeq;
+    pendingDeltas.push({ id: deltaId, delta });
     const optimistic = applyDeltaToState(loadState(), delta);
     memoryState = optimistic;
     window.dispatchEvent(new CustomEvent("tv:guest-changed"));
@@ -539,6 +549,7 @@
       const db = await openGuestDb();
       if (!db) {
         // Degraded memory-only mode: keep delta strictly in memory, never claim durability.
+        pendingDeltas = pendingDeltas.filter((entry) => entry.id !== deltaId);
         return { state: cloneState(memoryState), persisted: false, mode: persistenceMode };
       }
       try {
@@ -565,13 +576,15 @@
             reject(err);
           }
         });
-        memoryState = committed;
+        pendingDeltas = pendingDeltas.filter((entry) => entry.id !== deltaId);
+        memoryState = replayPendingDeltas(committed);
         persistenceMode = "idb";
         mirrorLegacySnapshotSafe(committed);
         notifyOtherTabs(committed.rev);
         window.dispatchEvent(new CustomEvent("tv:guest-changed"));
-        return { state: cloneState(committed), persisted: true, mode: persistenceMode };
+        return { state: cloneState(memoryState), persisted: true, mode: persistenceMode };
       } catch (_) {
+        pendingDeltas = pendingDeltas.filter((entry) => entry.id !== deltaId);
         setDegradedMode();
         return { state: cloneState(memoryState), persisted: false, mode: persistenceMode };
       }

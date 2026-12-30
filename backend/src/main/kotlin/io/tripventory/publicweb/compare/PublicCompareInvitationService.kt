@@ -46,6 +46,12 @@ sealed interface RevokeInvitationOutcome {
     data object Forbidden : RevokeInvitationOutcome
 }
 
+data class CompareInvitationStatusResult(
+    val checkedTokens: List<String>,
+    val activeTokens: List<String>,
+    val inactiveTokens: List<String>,
+)
+
 interface CompareInvitationStore {
     fun save(invitation: StoredCompareInvitation)
     fun findByShareHash(shareTokenHash: String): StoredCompareInvitation?
@@ -146,6 +152,7 @@ class PublicCompareInvitationService(
         const val MAX_COUNTRIES = 270
         const val DEFAULT_TTL_DAYS = 7L
         const val MAX_TTL_DAYS = 30L
+        const val MAX_STATUS_BATCH = 50
         private val TOKEN_REGEX = Regex("^[A-Za-z0-9_-]{32,64}$")
     }
 
@@ -205,18 +212,34 @@ class PublicCompareInvitationService(
         )
     }
 
-    fun activeShareTokens(rawShareTokens: List<String>): List<String> {
+    fun checkShareTokenStatuses(rawShareTokens: List<String>): CompareInvitationStatusResult {
+        require(rawShareTokens.size <= MAX_STATUS_BATCH) {
+            "Status check batch exceeds maximum of $MAX_STATUS_BATCH tokens."
+        }
         val now = clock.instant()
-        return rawShareTokens
+        val checked = rawShareTokens
             .map { it.trim() }
+            .filter { it.isNotEmpty() }
             .distinct()
-            .take(50)
-            .filter { token ->
-                if (!TOKEN_REGEX.matches(token)) return@filter false
-                val row = store.findByShareHash(sha256Hex(token)) ?: return@filter false
-                row.revokedAt == null && row.expiresAt.isAfter(now)
+        val active = mutableListOf<String>()
+        val inactive = mutableListOf<String>()
+        for (token in checked) {
+            val row = if (TOKEN_REGEX.matches(token)) store.findByShareHash(sha256Hex(token)) else null
+            if (row != null && row.revokedAt == null && row.expiresAt.isAfter(now)) {
+                active += token
+            } else {
+                inactive += token
             }
+        }
+        return CompareInvitationStatusResult(
+            checkedTokens = checked,
+            activeTokens = active,
+            inactiveTokens = inactive,
+        )
     }
+
+    fun activeShareTokens(rawShareTokens: List<String>): List<String> =
+        checkShareTokenStatuses(rawShareTokens).activeTokens
 
     fun revoke(shareToken: String, manageToken: String): RevokeInvitationOutcome {
         val cleanShare = shareToken.trim()

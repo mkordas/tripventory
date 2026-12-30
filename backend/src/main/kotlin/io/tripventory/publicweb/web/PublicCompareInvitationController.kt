@@ -80,8 +80,26 @@ class PublicCompareInvitationController(
 
     @PostMapping("/status", consumes = [MediaType.APPLICATION_JSON_VALUE], produces = [MediaType.APPLICATION_JSON_VALUE])
     fun status(@RequestBody req: StatusCompareInvitesRequest): ResponseEntity<Map<String, Any>> {
-        val active = service.activeShareTokens(req.shareTokens)
-        return privateResponse(HttpStatus.OK, mapOf("activeTokens" to active))
+        if (req.shareTokens.size > PublicCompareInvitationService.MAX_STATUS_BATCH) {
+            return privateResponse(
+                HttpStatus.BAD_REQUEST,
+                mapOf(
+                    "error" to "status_batch_limit_exceeded",
+                    "maxBatchSize" to PublicCompareInvitationService.MAX_STATUS_BATCH,
+                    "received" to req.shareTokens.size,
+                ),
+            )
+        }
+        val result = service.checkShareTokenStatuses(req.shareTokens)
+        return privateResponse(
+            HttpStatus.OK,
+            mapOf(
+                "maxBatchSize" to PublicCompareInvitationService.MAX_STATUS_BATCH,
+                "checkedTokens" to result.checkedTokens,
+                "activeTokens" to result.activeTokens,
+                "inactiveTokens" to result.inactiveTokens,
+            ),
+        )
     }
 
     @PostMapping("/revoke", consumes = [MediaType.APPLICATION_JSON_VALUE])
