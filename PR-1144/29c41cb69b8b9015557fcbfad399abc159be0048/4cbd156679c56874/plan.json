@@ -1,7 +1,7 @@
 {
   "pr": 1144,
-  "head": "54740ce30feb3b3cc4a47461259258a6a38af6a5",
-  "revision": "54740ce30feb3b3cc4a47461259258a6a38af6a5",
+  "head": "29c41cb69b8b9015557fcbfad399abc159be0048",
+  "revision": "29c41cb69b8b9015557fcbfad399abc159be0048",
   "spec": "airport-card, preview-airport-collections-phone, overview-airport-highlights-wide",
   "views": [
     "airport-card-jewel-phone",
@@ -24,5 +24,5 @@
     "overview-airport-highlights-wide": "desktop",
     "preview-airport-collections-phone": "mobile"
   },
-  "key": "5de9808ba3417331"
+  "key": "4cbd156679c56874"
 }
