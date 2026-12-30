@@ -196,7 +196,7 @@ class PlaceSnapshotService(
         val countries = row.parentCountries.distinctBy { it.geoEntityId }.sortedBy { it.name }
         val singleCountry = countries.singleOrNull()
         val countryIso3s = countries.mapNotNull { it.iso3 }.distinct().sorted()
-        val countryRarity = singleCountry?.let(::countryRarityOf)
+        val countryRarity = CountryRarity.mostAccessible(countries.map(::countryRarityOf))
         val rarity = PlaceRarity.of(
             PlaceRarityInputs(
                 annualVisitors = row.annualVisitors,

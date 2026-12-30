@@ -31,6 +31,13 @@ enum class CountryRarity(val minVisitors: Long) {
             return entries.last { annualVisitors >= it.minVisitors }
         }
 
+        /**
+         * The tier of a place shared by several countries: that of the most visited one, since any side reaches it.
+         * Null for no country, or while any side is unknown, because that side could be the easier one.
+         */
+        fun mostAccessible(tiers: List<RarityTier?>): RarityTier? =
+            if (tiers.any { it == null }) null else tiers.filterNotNull().minOrNull()
+
         /** Rarest first; countries without an estimate go last, then by name so the order is stable. */
         fun <T> rarestFirst(items: Iterable<T>, visitors: (T) -> Long?, name: (T) -> String): List<T> =
             items.sortedWith(
