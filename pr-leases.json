@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:1140": {
+      "owner": "dot-b0503-rarity-diagnostic",
+      "expectedHead": "b06d5ba64bc1a9181409e9369d4a9c98c29634c8",
+      "baseHead": "b77eb0143be1a098234f91f745bfe0284c7b22ad",
+      "leaseUntil": "2026-12-30T04:07:51.248Z"
+    }
+  }
 }
