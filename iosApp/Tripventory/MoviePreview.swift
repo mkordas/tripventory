@@ -14,12 +14,10 @@ final class MoviePreviewModel: ObservableObject {
     @Published private(set) var movie: URL?
     @Published private(set) var formats: [Bool] = []
     private let folder = FileManager.default.temporaryDirectory.appendingPathComponent("WrappedPreview", isDirectory: true)
-    private let taskID = (Bundle.main.bundleIdentifier ?? "io.tripventory") + ".motion.export"
-    private var registered = false
     private var active: MotionMovie?
     private var continued: BGTask?
     private var background = UIBackgroundTaskIdentifier.invalid
-    private var pendingStory: Bool?
+    private var pendingID: String?
     private var systemProgress: Progress?
 
     private init() {
@@ -43,31 +41,46 @@ final class MoviePreviewModel: ObservableObject {
         }
     }
 
-    func registerBackgroundWork() {
-        #if compiler(>=6.2)
-        if #available(iOS 26.0, *) {
-            registered = BGTaskScheduler.shared.register(forTaskWithIdentifier: taskID, using: .main) { task in
-                DispatchQueue.main.async {
-                    guard let continuation = task as? BGContinuedProcessingTask,
-                          let job = self.active, let story = self.pendingStory else {
-                        task.setTaskCompleted(success: false)
-                        return
-                    }
-                    continuation.expirationHandler = {
-                        job.cancel(.expired)
-                        DispatchQueue.main.async {
-                            if self.active === job { self.finishContinuation(success: false) }
-                        }
-                    }
-                    continuation.progress.totalUnitCount = 1000
-                    self.systemProgress = continuation.progress
-                    self.continued = continuation
-                    self.run(job, story: story)
+    // A continuation belongs to exactly one export. Register the UUID before
+    // submitting, and never let a delayed callback attach to the next job.
+    #if compiler(>=6.2)
+    @available(iOS 26.0, *)
+    private func submitBackgroundWork(_ job: MotionMovie, story: Bool) -> Bool {
+        let identifier = (Bundle.main.bundleIdentifier ?? "io.tripventory") + ".motion." + UUID().uuidString
+        let registered = BGTaskScheduler.shared.register(forTaskWithIdentifier: identifier, using: .main) { task in
+            DispatchQueue.main.async {
+                guard let continuation = task as? BGContinuedProcessingTask,
+                      task.identifier == identifier,
+                      self.active === job, self.pendingID == identifier else {
+                    task.setTaskCompleted(success: false)
+                    return
                 }
+                continuation.expirationHandler = {
+                    job.cancel(.expired)
+                    DispatchQueue.main.async {
+                        if self.active === job { self.finishContinuation(success: false) }
+                    }
+                }
+                continuation.progress.totalUnitCount = 1000
+                self.systemProgress = continuation.progress
+                self.continued = continuation
+                self.run(job, story: story)
             }
         }
-        #endif
+        guard registered else { return false }
+        let request = BGContinuedProcessingTaskRequest(identifier: identifier, title: "Tripventory",
+                                                      subtitle: "Eksport filmu 4K")
+        request.strategy = .fail
+        pendingID = identifier
+        do {
+            try BGTaskScheduler.shared.submit(request)
+            return true
+        } catch {
+            pendingID = nil
+            return false
+        }
     }
+    #endif
 
     func start(story: Bool) {
         guard !busy, !saving, formats.contains(story) else { return }
@@ -77,15 +90,8 @@ final class MoviePreviewModel: ObservableObject {
         progress = 0
         message = "Przygotowuję film…"
         #if compiler(>=6.2)
-        if #available(iOS 26.0, *), registered {
-            pendingStory = story
-            let request = BGContinuedProcessingTaskRequest(identifier: taskID, title: "Tripventory",
-                                                          subtitle: "Eksport filmu 4K")
-            request.strategy = .fail
-            do {
-                try BGTaskScheduler.shared.submit(request)
-                return
-            } catch { pendingStory = nil }
+        if #available(iOS 26.0, *), submitBackgroundWork(job, story: story) {
+            return
         }
         #endif
         background = UIApplication.shared.beginBackgroundTask(withName: "Wrapped movie") {
@@ -115,9 +121,9 @@ final class MoviePreviewModel: ObservableObject {
 
     func cancel() {
         active?.cancel()
-        if pendingStory != nil {
-            BGTaskScheduler.shared.cancel(taskRequestWithIdentifier: taskID)
-            pendingStory = nil
+        if let identifier = pendingID {
+            pendingID = nil
+            BGTaskScheduler.shared.cancel(taskRequestWithIdentifier: identifier)
             active = nil
             busy = false
             message = MotionMovie.Failure.cancelled.localizedDescription
@@ -125,7 +131,8 @@ final class MoviePreviewModel: ObservableObject {
     }
 
     private func run(_ job: MotionMovie, story: Bool) {
-        pendingStory = nil
+        guard active === job else { return }
+        pendingID = nil
         let pending = folder.appendingPathComponent("pending.mp4")
         let start = Date()
         message = "Tworzę film…"
@@ -141,6 +148,7 @@ final class MoviePreviewModel: ObservableObject {
                 }
             }
             DispatchQueue.main.async {
+                guard self.active === job else { return }
                 let files = FileManager.default
                 var success = false
                 defer {

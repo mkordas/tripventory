@@ -6,13 +6,6 @@ import GoogleSignIn
 @main
 @MainActor
 struct TripventoryApp: App {
-    #if DEBUG
-    init() {
-        // Register early even when iOS relaunches Debug without Xcode's arguments.
-        if #available(iOS 26.0, *) { MoviePreviewModel.shared.registerBackgroundWork() }
-    }
-    #endif
-
     var body: some Scene {
         WindowGroup {
             #if DEBUG

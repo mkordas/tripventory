@@ -36,6 +36,13 @@ final class TripventoryLaunchTests: XCTestCase {
             XCTAssertTrue(start.waitForExistence(timeout: 600))
             XCTAssertTrue(app.staticTexts["movie-status"].label.contains("600 klatek"))
             XCTAssertTrue(app.buttons["Udostępnij"].exists)
+            // Cancelling another export must leave the last verified movie available.
+            start.tap()
+            XCTAssertTrue(cancel.waitForExistence(timeout: 10))
+            cancel.tap()
+            XCTAssertTrue(start.waitForExistence(timeout: 30))
+            XCTAssertEqual(app.staticTexts["movie-status"].label, "Anulowano eksport.")
+            XCTAssertTrue(app.buttons["Udostępnij"].exists)
         }
     }
     #endif

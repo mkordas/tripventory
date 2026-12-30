@@ -90,3 +90,12 @@ class PlaceRarityTest {
         assertEquals("1.3 million visitors a year (park service)", r.because)
     }
 }
+
+class TransboundaryCountryRarityTest {
+    @Test
+    fun theMostAccessibleCountryDecidesAndAnUnknownSideKeepsItUnknown() {
+        assertEquals(RarityTier.COMMON, CountryRarity.mostAccessible(listOf(RarityTier.RARE, RarityTier.COMMON)))
+        assertNull(CountryRarity.mostAccessible(listOf(RarityTier.COMMON, null)))
+        assertNull(CountryRarity.mostAccessible(emptyList()))
+    }
+}
