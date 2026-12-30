@@ -5860,7 +5860,7 @@ Contracts: [production readiness](../product/PRODUCTION_READINESS.md) (release d
 - **Verify:** Backend integration tests, import replay and overlap tests, Wasm browser sign-in tests and registered phone/desktop visual review.
 
 ### TV-1290 - Draw every aircraft in the livery of its airline
-**PLANNED** · High · XL · P1 · Depends: TV-1191 · Lanes: compose-ui/aircraft, compose-ui/flight-detail/aircraft, compose-ui/fleet, compose-ui/globe/aircraft, compose-ui/film/aircraft, shared-domain/travel-film
+**IMPLEMENTED** · High · XL · P1 · Depends: TV-1191 · Lanes: compose-ui/aircraft, compose-ui/flight-detail/aircraft, compose-ui/fleet, compose-ui/globe/aircraft, compose-ui/film/aircraft, shared-domain/travel-film
 - **Run:** ui · Needs: vision, render · Why: one offline system draws the aircraft of a flight, a fleet card, an airline card, the globe and the Travel film.
 - **Contract:** [Aircraft rendering](../architecture/AIRCRAFT_RENDERING.md).
 - **Spec:** Build airframes from parameters and liveries from a declarative language. Resolve types from ICAO, IATA, names and unknown variants. Choose a livery by airframe, airline and family, airline, mark colours, then neutral. Show the operating airline and the livery of the day of the flight. Never show a composed livery as the real one, nor name a model when the type is unknown.

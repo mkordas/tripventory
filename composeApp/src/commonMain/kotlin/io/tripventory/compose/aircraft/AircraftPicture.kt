@@ -50,6 +50,10 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlin.time.TimeSource
+
+/** Pixels across an aircraft that is being turned on a fast device. */
+private const val MOVING_WIDTH = 620f
 
 /** The bundled aircraft catalogue, or null until it is read. */
 @Composable
@@ -131,16 +135,23 @@ internal fun AircraftStage(studio: AircraftStudio, appearance: AircraftAppearanc
         var spare: AircraftSurface? = null
         var front: AircraftSurface? = null
         var pixels = IntArray(0)
+        // Widest picture that keeps up with the finger on this device; it follows the time the last ones took.
+        var widest = MOVING_WIDTH
         snapshotFlow { Triple(dragged + back.value, held || back.isRunning, size) }.distinctUntilChanged().conflate().collect { (yaw, moving, area) ->
             // While it moves, fewer and larger pixels keep up with the finger; the last frame is drawn in full.
-            val share = if (moving) minOf(1f, 620f / area.width) else 1f
+            val share = if (moving) minOf(1f, widest / area.width) else 1f
             val w = (area.width * share).toInt(); val h = (area.height * share).toInt()
             val next = spare?.takeIf { it.image.width == w && it.image.height == h } ?: AircraftSurface(w, h)
+            val began = TimeSource.Monotonic.markNow()
             withContext(Dispatchers.Default) {
                 if (pixels.size != w * h) pixels = IntArray(w * h)
                 val view = if (yaw == 0f) AircraftView.STILL else AircraftView.orbit(27f + yaw, 11f, 5f * (1 - minOf(1f, kotlin.math.abs(yaw) / 40f)))
                 AircraftThumbnails.draw(studio, raster, appearance, view, pixels, w, h, if (moving) 1 else 2)
                 next.write(pixels)
+            }
+            if (moving) {
+                val took = began.elapsedNow().inWholeMicroseconds
+                if (took > 9_000) widest = (widest * 0.85f).coerceAtLeast(MOVING_WIDTH * 0.45f) else if (took < 5_000) widest = (widest * 1.08f).coerceAtMost(MOVING_WIDTH)
             }
             if (!isActive) return@collect
             spare = front

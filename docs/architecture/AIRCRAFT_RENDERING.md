@@ -64,8 +64,35 @@ The same history always gives the same choice.
 
 - A card draws its picture once, after it comes into view, at its size in pixels. Afterwards it is a bitmap. Equal pictures are drawn once for all cards, and a card that leaves the screen cancels its request.
 - Thumbnails are kept in a least-recently-used cache of at most 12 MB. There is no disk cache: a picture is made again faster than it would be read and decoded.
-- The stage on the flight page draws only when its angle or size changes. It stops while it is out of view or the app is in the background.
+- The stage on the flight page draws only when its angle or size changes. It stops while it is out of view or the app is in the background. While it turns, it draws fewer pixels on a slow device, and the last frame is always drawn in full.
 - An actor quantises its angles to a quarter of a degree and reuses its picture while they stay the same.
 - Memory pressure on Android and iOS empties all caches.
 
 A film file holds the type and the airline of a leg, never the registration.
+
+## Measurements (2026-12-30)
+
+**Coverage of the app catalogue**
+
+| | Count |
+| --- | ---: |
+| ICAO types with geometry | 176 of 176 |
+| IATA types with geometry | 71 of 71 |
+| All known types / airframes / families | 199 / 174 / 85 |
+| Airlines with a described livery | 160 of 304 |
+| Airlines with a composed livery | 134 of 304 |
+| Neutral, because the mark is not bundled yet | 10 of 304 |
+| Livery rows, with older designs and airlines that no longer fly | 166 |
+| Registrations with their own design | 8 |
+
+**Size.** The production web build grew by 276,960 bytes, from 36,040,882 to 36,317,842. That is about 100 KB after gzip: 51 KB of code, 46 KB of tables and 2 KB of texts. Android and iOS packages were not measured.
+
+**Triangles** (fewest / median / most of all airframes): 290 / 472 / 1,288 at level 0, 896 / 1,516 / 2,852 at level 1, 2,476 / 3,784 / 6,076 at level 2, 5,732 / 8,076 / 11,584 at level 3. Only large freighters exceed the targets of 500, 2,000 and 6,000 by much; the An-225 is the largest.
+
+**Time** on one core of a cloud machine, JVM, median: card of 472×224 pixels 20 ms, once; still stage of 1080×526 pixels 58 ms; aircraft in a film, 216 pixels, 3.7 ms per frame; mesh at most 0.5 ms.
+
+**Memory:** 1.3 MB of raster buffers, 3.2 MB of shared parts after a varied session, at most 12 MB of thumbnails.
+
+**Web:** production build in headless Chromium with software rendering, 390×844. At rest and while the aircraft turns back, the median frame takes 16.7 ms. While it is dragged, the median is 28 ms and the 95th percentile 33 ms; the same drag beside the aircraft gives 18 ms and 37 ms.
+
+Not measured: physical phones, 120 Hz screens, energy use.

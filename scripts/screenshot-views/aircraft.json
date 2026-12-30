@@ -1,0 +1,15 @@
+{
+  "checkpoints": [
+    ["aircraft-flight-wide", "desktop"],
+    ["aircraft-flight-phone", "mobile"],
+    ["aircraft-airlines-phone", "mobile"]
+  ],
+  "paths": [],
+  "rules": [
+    {
+      "priority": 139,
+      "order": 0,
+      "patterns": ["*/compose/aircraft/*", "*/files/aircraft/*"]
+    }
+  ]
+}
