@@ -386,7 +386,11 @@ class TravelStoryWebE2ETest : WebE2ESupport() {
         reveal.waitFor()
         assertThat(page.locator("#world-reveal-repeat-note")).isVisible()
         // The entire unlocked trophy (title, progress and bonus) must be above the sticky primary action.
-        val trophy = page.locator("#world-reveal-trophy-card").first()
+        // Other legitimate newly unlocked achievements can precede UNESCO.
+        // Select the actual earned UNESCO card, not the current sort order.
+        val trophy = page.locator("#world-reveal-trophy-card")
+            .filter(com.microsoft.playwright.Locator.FilterOptions().setHasText("UNESCO"))
+        assertThat(trophy).hasCount(1)
         frameRevealTarget(trophy)
         assertThat(trophy).containsText("UNESCO")
         assertThat(trophy).containsText("Collected 3 · Goal 1")

@@ -2,6 +2,9 @@
   "checkpoints": [
     ["country-profile-isl-phone", "mobile"],
     ["country-profile-isl-wide", "desktop"],
+    ["country-profile-saba-phone", "mobile"],
+    ["country-profile-saba-places-phone", "mobile"],
+    ["country-profile-saba-story-phone", "mobile"],
     ["country-profile-jpn-phone", "mobile"],
     ["country-profile-jpn-native-phrase-phone", "mobile"],
     ["country-profile-landing-phone", "mobile"],
