@@ -654,9 +654,14 @@ class UnescoWebE2ETest : WebE2ESupport() {
         assertThat(mixed).hasCount(0)
         val card = page.locator("#world-set-unesco-heritage")
         fun expandCategory() {
+            // Geometry-only settling can still hit stale Compose accessibility
+            // coordinates while the collection canvas is remeasuring. Use the
+            // same actual painted-control witness as the bounded-member test.
             toggle.scrollComposeInMainList(minimumStableMillis = 350L)
             assertThat(toggle).hasAttribute("aria-label", "Show items")
             toggle.clickPaintedControl("main-scroll-list")
+            // One explicit click must actually change the disclosure state;
+            // never retry the click or infer expansion from a later filter.
             assertThat(toggle).hasAttribute("aria-label", "Hide items")
             mixed.waitFor()
         }
@@ -670,7 +675,6 @@ class UnescoWebE2ETest : WebE2ESupport() {
             card.scrollComposeIntoView(bottomInset = 160.0)
             captureEvidence("unesco-summary-phone")
             expandCategory()
-            mixed.waitFor()
             mixed.scrollComposeIntoView(bottomInset = 160.0)
             captureEvidence("unesco-expanded-phone")
             page.setViewportSize(wide.width, wide.height)

@@ -26,6 +26,25 @@ class WrappedMotionAssemblerTest {
     )
 
     @Test
+    fun selectedStoryCannotSubstituteTheWholeHistory() {
+        val context = io.tripventory.shared.domain.motion.StoryContext(
+            io.tripventory.shared.domain.motion.StoryContextKind.SELECTED_ACTIVITIES, ref = "SYNTH-ONE"
+        )
+        fun assemble(snapshot: io.tripventory.shared.domain.motion.MotionFactSnapshot?) =
+            WrappedMotionAssembler.story(input(20), null, "en", StoryDuration.SHORT_15S, MotionFormat.STORY_9_16,
+                currentYear = 2026, storyContext = context, selectedFacts = snapshot)
+        kotlin.test.assertFailsWith<IllegalArgumentException> { assemble(null) }
+        val single = io.tripventory.shared.domain.wrapped.WrappedMotionSnapshot.buildExportFacts(input(1), null, "en", "catalogue-2026.12")
+        val selected = single.copy(facts = listOf(single.facts.first().copy(
+            scope = io.tripventory.shared.domain.motion.MotionFactScope(io.tripventory.shared.domain.motion.MotionFactScopeKind.CURRENT),
+            labelKey = "motion.fact.selectedFlights",
+        )))
+        val story = assemble(selected)
+        assertEquals(selected, story.renderSnapshot)
+        assertEquals(context, story.script?.context)
+    }
+
+    @Test
     fun combinedLocalFlightHistoryDrivesBothSidesOfAnnualComparison() {
         val data = input().copy(videoFlightCountsByYear = mapOf(2024 to 2L, 2025 to 7L))
         val story = WrappedMotionAssembler.story(data, 2025, "en", StoryDuration.SHORT_15S, MotionFormat.STORY_9_16, currentYear = 2026)
