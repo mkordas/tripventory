@@ -47,13 +47,17 @@ import java.util.UUID
 @SpringBootTest(
     classes = [TripventoryApplication::class],
     webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
-    properties = ["tripventory.local.demo-data.enabled=false"],
+    properties = [
+        "tripventory.local.demo-data.enabled=false",
+        "tripventory.web-base-url=https://tripventory.example",
+    ],
 )
 @ActiveProfiles("local")
 class FlightShareIntegrationTest {
     @LocalServerPort private var port: Int = 0
     @Autowired private lateinit var jdbc: JdbcTemplate
     @Autowired private lateinit var shareService: FlightShareService
+    @Autowired private lateinit var recurringService: io.tripventory.flightshare.application.FlightRecurringShareService
     @Autowired private lateinit var guestService: GuestFlightShareService
     @Autowired private lateinit var manualFlights: ManualFlightService
     @Autowired private lateinit var archive: PersonalArchiveService
@@ -95,6 +99,7 @@ class FlightShareIntegrationTest {
         jdbc.update("DELETE FROM flight_share_alert_event")
         jdbc.update("DELETE FROM flight_share_participant")
         jdbc.update("DELETE FROM flight_share_invitation")
+        jdbc.update("DELETE FROM flight_share_session_previous_token")
         jdbc.update("DELETE FROM flight_share_session_leg")
         jdbc.update("DELETE FROM flight_share_session")
         jdbc.update("DELETE FROM flight_share_connection")

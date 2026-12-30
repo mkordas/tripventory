@@ -459,9 +459,16 @@ internal fun AppRouteHost(
                 route != AppRoute.Trash && route !is AppRoute.TravelStory &&
                 io.tripventory.compose.overview.firstAtlasEntryVisible(dashboardState, firstAtlasDismissed)
             val overviewAirportRankingVisible = !isFirstRunOverview && !showFirstAtlasFirst
+            var pendingFlightInviteCount by remember(flightShareApi, accountNamespace) { mutableStateOf(0) }
+            LaunchedEffect(flightShareApi, accountNamespace, isOverviewPage) {
+                if (isOverviewPage && flightShareApi != null) {
+                    pendingFlightInviteCount = io.tripventory.compose.flight.share.fetchPendingFlightInviteCount(flightShareApi)
+                }
+            }
             val overviewItemsBeforeWidgets = (if (chrome.showGlobalHeader) 1 else 0) +
                 (if (dashboardOverviewPanelVisible(dashboardState, disconnected)) 1 else 0) +
                 (if (!isFirstRunOverview) 1 else 0) +
+                (if (pendingFlightInviteCount > 0) 1 else 0) +
                 (if (!isFirstRunOverview && overviewPrefs.showRarityVaultPreview) 1 else 0) +
                 (if (overviewAirportRankingVisible) 1 else 0)
             val overviewLedgerDemanded = if (isOverviewPage && route != AppRoute.Trash && route !is AppRoute.TravelStory) {
@@ -611,9 +618,9 @@ internal fun AppRouteHost(
               )
           }
           if (!showFirstAtlasFirst) emitDashboardPanel()
-                    flightShareApi?.let { shareApi ->
+                    if (pendingFlightInviteCount > 0) {
                         item("fly-overview-invites") {
-                            io.tripventory.compose.flight.share.OverviewPendingInvitesBanner(shareApi, strings, { navigateTo(AppDestination.FLIGHTS) })
+                            io.tripventory.compose.flight.share.OverviewPendingInvitesBanner(pendingFlightInviteCount, strings, { navigateTo(AppDestination.FLIGHTS) })
                         }
                     }
                     if (!isFirstRunOverview && overviewPrefs.showRarityVaultPreview) {

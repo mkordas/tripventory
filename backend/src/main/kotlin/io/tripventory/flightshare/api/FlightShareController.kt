@@ -1,5 +1,6 @@
 package io.tripventory.flightshare.api
 
+import io.tripventory.flightshare.application.FlightRecurringShareService
 import io.tripventory.flightshare.application.FlightShareService
 import io.tripventory.flightshare.application.GuestFlightShareService
 import io.tripventory.identity.CurrentUserProvider
@@ -43,6 +44,7 @@ import java.util.UUID
 class FlightShareController(
     private val currentUser: CurrentUserProvider,
     private val service: FlightShareService,
+    private val recurringService: FlightRecurringShareService,
     private val guestService: GuestFlightShareService,
 ) {
     @GetMapping("/api/v1/flights/{flightId}/share/context")
@@ -185,18 +187,18 @@ class FlightShareController(
     @ResponseStatus(HttpStatus.CREATED)
     fun createRecurring(@RequestBody request: CreateRecurringShareRequestDto) {
         val peer = UUID.fromString(request.peerUserId)
-        service.createRecurringShare(currentUser.requireUserId(), peer)
+        recurringService.createRecurringShare(currentUser.requireUserId(), peer)
     }
 
     @PutMapping("/api/v1/flight-shares/recurring/{shareId}/status")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     fun updateRecurringStatus(@PathVariable shareId: UUID, @RequestParam status: String) =
-        service.updateRecurringShareStatus(currentUser.requireUserId(), shareId, status)
+        recurringService.updateRecurringShareStatus(currentUser.requireUserId(), shareId, status)
 
     @PutMapping("/api/v1/flight-shares/recurring/{shareId}/exclusions")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     fun setRecurringExclusion(@PathVariable shareId: UUID, @RequestBody request: RecurringExclusionRequestDto) =
-        service.setRecurringExclusion(currentUser.requireUserId(), shareId, UUID.fromString(request.flightId), request.excluded)
+        recurringService.setRecurringExclusion(currentUser.requireUserId(), shareId, UUID.fromString(request.flightId), request.excluded)
 
     private fun <T : Any> ok(body: T): ResponseEntity<T> =
         ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(body)

@@ -79,8 +79,13 @@ class PublicFlightShareController(
 
     /** Booking-free RFC 5545 `.ics` export for guests and observers. */
     @GetMapping("/api/v1/public/flights/{token}/calendar.ics", produces = ["text/calendar"])
-    fun guestCalendar(@PathVariable token: String): ResponseEntity<String> {
-        val ics = service.buildPublicCalendarIcs(token) ?: return secured(HttpStatus.NOT_FOUND).build()
+    fun guestCalendar(
+        @PathVariable token: String,
+        @RequestHeader(name = "Tripventory-Guest-Token", required = false) guestToken: String? = null,
+        @org.springframework.web.bind.annotation.RequestParam(name = "legIds", required = false) legIds: String? = null,
+    ): ResponseEntity<String> {
+        val requested = legIds?.split(",")?.map { it.trim() }?.filter { it.isNotEmpty() }.orEmpty()
+        val ics = service.buildPublicCalendarIcs(token, guestToken, requested) ?: return secured(HttpStatus.NOT_FOUND).build()
         return secured(HttpStatus.OK)
             .contentType(MediaType.parseMediaType("text/calendar;charset=UTF-8"))
             .header(HttpHeaders.CONTENT_DISPOSITION, ContentDisposition.attachment().filename("tripventory-flight.ics").build().toString())

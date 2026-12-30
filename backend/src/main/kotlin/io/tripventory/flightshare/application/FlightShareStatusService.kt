@@ -2,6 +2,7 @@ package io.tripventory.flightshare.application
 
 import io.tripventory.aviation.application.LiveFlightKey
 import io.tripventory.aviation.infrastructure.jdbc.JdbcLiveFlightTrackRepository
+import io.tripventory.aviation.infrastructure.jdbc.StoredLiveFlightTrack
 import io.tripventory.flightshare.infrastructure.jdbc.JdbcFlightShareSessionRepository
 import io.tripventory.flightshare.infrastructure.jdbc.SessionLegRow
 import io.tripventory.shared.api.SharedFlightStatusKind
@@ -10,6 +11,7 @@ import io.tripventory.shared.api.StatusEvidenceSource
 import org.springframework.stereotype.Service
 import java.time.Clock
 import java.time.Duration
+import java.time.Instant
 import java.time.ZoneId
 import java.time.ZoneOffset
 import java.util.UUID
@@ -17,7 +19,8 @@ import java.util.UUID
 /**
  * Projects honest shared flight statuses by reading the canonical `flight_live_track` cache
  * (zero per-observer provider fanout) plus explicit manual personal arrival confirmations.
- * Never infers boarding, personal safety, or live aircraft coordinates from the clock.
+ * Evaluates all legs in scope against the clock and per-leg live events.
+ * Never infers boarding, personal safety, confirmed landing, or aircraft coordinates from the clock.
  */
 @Service
 class FlightShareStatusService(
@@ -37,156 +40,275 @@ class FlightShareStatusService(
                 evidenceSource = StatusEvidenceSource.SCHEDULED,
             )
         }
+        val sortedLegs = legs.sortedWith(compareBy({ it.legOrder }, { it.scheduledDepAt ?: Instant.EPOCH }))
         val now = clock.instant()
-        val primary = legs.first()
-        val last = legs.last()
-        val destZone = runCatching { last.arrivalZone?.let(ZoneId::of) }.getOrNull() ?: ZoneOffset.UTC
-        val destinationLocalTime = now.atZone(destZone).toLocalTime().toString().take(5)
+        val last = sortedLegs.last()
+        val finalDestZone = zoneOrUtc(last.arrivalZone)
+        val finalDestLocalTime = localClock(now, finalDestZone)
 
-        // Personal arrival confirmation is explicit and distinct from aircraft landing.
+        // Only treat the journey as PERSONALLY_CONFIRMED when the FINAL leg in scope is confirmed.
         val personalAt = last.hostFlightId?.let { sessions.findPersonalArrival(it, hostUserId) }
         if (personalAt != null) {
             return SharedFlightStatusSnapshotDto(
                 kind = SharedFlightStatusKind.PERSONALLY_CONFIRMED,
                 evidenceSource = StatusEvidenceSource.USER_CONFIRMED,
-                primaryTimeLocal = primary.scheduledArrLocal,
-                destinationLocalTime = destinationLocalTime,
+                primaryTimeLocal = last.scheduledArrLocal,
+                destinationLocalTime = finalDestLocalTime,
                 personalConfirmedAtUtc = personalAt.toString(),
                 personalConfirmedByName = hostDisplayName,
                 lastUpdatedAtUtc = personalAt.toString(),
                 freshnessMinutes = Duration.between(personalAt, now).toMinutes().coerceAtLeast(0).toInt(),
+                activeLegId = legRef(last),
             )
         }
 
-        // Read shared canonical live cache (zero provider API call per observer).
-        val track = if (primary.scheduledDepAt != null && primary.flightNumber.isNotBlank()) {
-            val key = LiveFlightKey(
-                flightNumber = primary.flightNumber.replace(" ", "").uppercase(),
-                departureDateUtc = primary.scheduledDepAt.atZone(ZoneOffset.UTC).toLocalDate(),
-                originIata = primary.originIata,
-                destinationIata = primary.destinationIata,
-                scheduledDepartureAt = primary.scheduledDepAt,
-            )
-            runCatching { liveTracks.findByKey(key, includePoints = false) }.getOrNull()
-        } else null
+        // Load canonical live track per leg (zero provider API calls per observer).
+        val tracks = sortedLegs.associate { leg -> leg.id to loadTrack(leg) }
 
-        if (track != null) {
-            val freshness = Duration.between(track.lastPolledAt, now).toMinutes().coerceAtLeast(0).toInt()
-            val stale = freshness > STALE_MINUTES && track.phase !in setOf("LANDED", "CANCELLED", "DIVERTED")
-            val opStatus = track.operationalStatus?.uppercase().orEmpty()
+        // Select the active leg based on provider events and clock.
+        var activeIndex = sortedLegs.lastIndex
+        var inProgressConnectionAfterIndex: Int? = null
+
+        for (i in sortedLegs.indices) {
+            val leg = sortedLegs[i]
+            val track = tracks[leg.id]
+            val opStatus = track?.operationalStatus?.uppercase().orEmpty()
+            val cancelled = opStatus == "CANCELLED" || track?.phase == "CANCELLED" || leg.flightStatus == "CANCELLED"
+            val diverted = opStatus == "DIVERTED" || track?.phase == "DIVERTED" || track?.actualDestinationIata != null
+            if (cancelled || diverted) {
+                activeIndex = i
+                break
+            }
+            val providerLanded = track != null && (track.runwayArrivalAt != null || track.phase == "LANDED")
+            val effectiveArr = track?.revisedArrivalAt ?: leg.scheduledArrAt
+            val scheduledArrPassed = effectiveArr != null && !effectiveArr.isAfter(now)
+            val legFinished = providerLanded || scheduledArrPassed
+
+            if (!legFinished) {
+                activeIndex = i
+                break
+            }
+            // Leg i has arrived (or scheduled arrival passed). NEVER end journey while onward legs remain!
+            if (i < sortedLegs.lastIndex) {
+                val next = sortedLegs[i + 1]
+                val nextTrack = tracks[next.id]
+                val nextActiveOrDone = nextTrack?.phase in setOf("IN_FLIGHT", "AIRBORNE", "LANDED", "CANCELLED", "DIVERTED") ||
+                    nextTrack?.actualDestinationIata != null ||
+                    nextTrack?.runwayArrivalAt != null ||
+                    next.flightStatus == "CANCELLED"
+                val nextDep = nextTrack?.revisedDepartureAt ?: next.scheduledDepAt
+                val nextDepartedByClock = nextDep != null && !nextDep.isAfter(now)
+                if (!nextActiveOrDone && !nextDepartedByClock) {
+                    activeIndex = i + 1
+                    inProgressConnectionAfterIndex = i
+                    break
+                }
+            } else {
+                activeIndex = i
+            }
+        }
+
+        // Ongoing connection between leg[prevIdx] and leg[prevIdx + 1].
+        if (inProgressConnectionAfterIndex != null) {
+            val prev = sortedLegs[inProgressConnectionAfterIndex]
+            val next = sortedLegs[inProgressConnectionAfterIndex + 1]
+            val prevTrack = tracks[prev.id]
+            val nextTrack = tracks[next.id]
+            val prevArr = prevTrack?.runwayArrivalAt ?: prevTrack?.revisedArrivalAt ?: prev.scheduledArrAt
+            val nextDep = nextTrack?.revisedDepartureAt ?: next.scheduledDepAt
+            val wait = if (prevArr != null && nextDep != null) {
+                Duration.between(prevArr, nextDep).toMinutes().toInt()
+            } else null
+            val nextDepLocal = nextTrack?.revisedDepartureAt?.atZone(zoneOrUtc(next.departureZone))
+                ?.toLocalDateTime()?.toString()?.take(16) ?: next.scheduledDepLocal
+            val freshnessTrack = listOfNotNull(nextTrack, prevTrack).maxByOrNull { it.lastPolledAt }
+            val freshness = freshnessTrack?.let { Duration.between(it.lastPolledAt, now).toMinutes().coerceAtLeast(0).toInt() }
+            val evidence = if (prevTrack?.runwayArrivalAt != null || prevTrack?.phase == "LANDED") {
+                StatusEvidenceSource.PROVIDER_CONFIRMED
+            } else if (nextTrack?.revisedDepartureAt != null || prevTrack?.revisedArrivalAt != null) {
+                StatusEvidenceSource.ESTIMATED
+            } else {
+                StatusEvidenceSource.SCHEDULED
+            }
+            return SharedFlightStatusSnapshotDto(
+                kind = SharedFlightStatusKind.CONNECTION,
+                evidenceSource = evidence,
+                primaryTimeLocal = nextDepLocal,
+                destinationLocalTime = finalDestLocalTime,
+                connectionAirportIata = prev.destinationIata,
+                connectionNextDepartureLocal = nextDepLocal,
+                connectionWaitMinutes = wait,
+                aircraftLandedAtUtc = (prevTrack?.runwayArrivalAt ?: prevTrack?.observedAt?.takeIf { prevTrack.phase == "LANDED" })?.toString(),
+                lastUpdatedAtUtc = freshnessTrack?.lastPolledAt?.toString(),
+                freshnessMinutes = freshness,
+                activeLegId = legRef(next),
+                connectionInProgress = true,
+            )
+        }
+
+        val activeLeg = sortedLegs[activeIndex]
+        val activeTrack = tracks[activeLeg.id]
+        val activeDestZone = zoneOrUtc(activeLeg.arrivalZone ?: last.arrivalZone)
+        val destLocalTime = localClock(now, activeDestZone)
+
+        if (activeTrack != null) {
+            val freshness = Duration.between(activeTrack.lastPolledAt, now).toMinutes().coerceAtLeast(0).toInt()
+            val stale = freshness > STALE_MINUTES && activeTrack.phase !in setOf("LANDED", "CANCELLED", "DIVERTED")
+            val opStatus = activeTrack.operationalStatus?.uppercase().orEmpty()
             return when {
-                opStatus == "CANCELLED" || track.phase == "CANCELLED" || primary.flightStatus == "CANCELLED" ->
+                opStatus == "CANCELLED" || activeTrack.phase == "CANCELLED" || activeLeg.flightStatus == "CANCELLED" ->
                     SharedFlightStatusSnapshotDto(
                         kind = SharedFlightStatusKind.CANCELLED,
                         evidenceSource = StatusEvidenceSource.PROVIDER_CONFIRMED,
-                        originalTimeLocal = primary.scheduledDepLocal,
-                        destinationLocalTime = destinationLocalTime,
-                        lastUpdatedAtUtc = track.lastPolledAt.toString(),
+                        originalTimeLocal = activeLeg.scheduledDepLocal,
+                        destinationLocalTime = destLocalTime,
+                        lastUpdatedAtUtc = activeTrack.lastPolledAt.toString(),
                         freshnessMinutes = freshness,
+                        activeLegId = legRef(activeLeg),
                     )
-                opStatus == "DIVERTED" || track.phase == "DIVERTED" || track.actualDestinationIata != null ->
+                opStatus == "DIVERTED" || activeTrack.phase == "DIVERTED" || activeTrack.actualDestinationIata != null ->
                     SharedFlightStatusSnapshotDto(
                         kind = SharedFlightStatusKind.DIVERTED,
                         evidenceSource = StatusEvidenceSource.PROVIDER_CONFIRMED,
-                        actualDestinationIata = track.actualDestinationIata,
-                        destinationLocalTime = destinationLocalTime,
-                        lastUpdatedAtUtc = track.lastPolledAt.toString(),
+                        actualDestinationIata = activeTrack.actualDestinationIata,
+                        destinationLocalTime = destLocalTime,
+                        lastUpdatedAtUtc = activeTrack.lastPolledAt.toString(),
                         freshnessMinutes = freshness,
+                        activeLegId = legRef(activeLeg),
                     )
-                track.runwayArrivalAt != null || track.phase == "LANDED" ->
+                activeTrack.runwayArrivalAt != null || activeTrack.phase == "LANDED" ->
                     SharedFlightStatusSnapshotDto(
                         kind = SharedFlightStatusKind.LANDED,
                         evidenceSource = StatusEvidenceSource.PROVIDER_CONFIRMED,
-                        primaryTimeLocal = primary.scheduledArrLocal,
-                        destinationLocalTime = destinationLocalTime,
-                        aircraftLandedAtUtc = (track.runwayArrivalAt ?: track.observedAt)?.toString(),
-                        lastUpdatedAtUtc = track.lastPolledAt.toString(),
+                        primaryTimeLocal = activeLeg.scheduledArrLocal,
+                        destinationLocalTime = destLocalTime,
+                        aircraftLandedAtUtc = (activeTrack.runwayArrivalAt ?: activeTrack.observedAt)?.toString(),
+                        lastUpdatedAtUtc = activeTrack.lastPolledAt.toString(),
                         freshnessMinutes = freshness,
+                        activeLegId = legRef(activeLeg),
                     )
                 stale ->
                     SharedFlightStatusSnapshotDto(
                         kind = SharedFlightStatusKind.STALE_OR_UNKNOWN,
                         evidenceSource = StatusEvidenceSource.SCHEDULED,
-                        primaryTimeLocal = primary.scheduledDepLocal,
-                        destinationLocalTime = destinationLocalTime,
-                        lastUpdatedAtUtc = track.lastPolledAt.toString(),
+                        primaryTimeLocal = activeLeg.scheduledDepLocal,
+                        destinationLocalTime = destLocalTime,
+                        lastUpdatedAtUtc = activeTrack.lastPolledAt.toString(),
                         freshnessMinutes = freshness,
+                        activeLegId = legRef(activeLeg),
                     )
-                track.revisedDepartureAt != null && primary.scheduledDepAt != null &&
-                    Duration.between(primary.scheduledDepAt, track.revisedDepartureAt).toMinutes() >= 15L ->
-                    SharedFlightStatusSnapshotDto(
-                        kind = SharedFlightStatusKind.DELAYED,
-                        evidenceSource = StatusEvidenceSource.ESTIMATED,
-                        primaryTimeLocal = track.revisedDepartureAt.atZone(runCatching { primary.departureZone?.let(ZoneId::of) }.getOrNull() ?: ZoneOffset.UTC).toLocalDateTime().toString().take(16),
-                        originalTimeLocal = primary.scheduledDepLocal,
-                        destinationLocalTime = destinationLocalTime,
-                        lastUpdatedAtUtc = track.lastPolledAt.toString(),
-                        freshnessMinutes = freshness,
-                    )
-                track.phase == "IN_FLIGHT" || track.phase == "AIRBORNE" -> {
-                    val eta = track.revisedArrivalAt ?: primary.scheduledArrAt
+                activeTrack.phase == "IN_FLIGHT" || activeTrack.phase == "AIRBORNE" -> {
+                    val eta = activeTrack.revisedArrivalAt ?: activeLeg.scheduledArrAt
                     val remaining = eta?.let { Duration.between(now, it).toMinutes().coerceAtLeast(0).toInt() }
                     SharedFlightStatusSnapshotDto(
                         kind = SharedFlightStatusKind.IN_FLIGHT,
                         evidenceSource = StatusEvidenceSource.PROVIDER_CONFIRMED,
-                        primaryTimeLocal = eta?.atZone(destZone)?.toLocalDateTime()?.toString()?.take(16) ?: primary.scheduledArrLocal,
-                        destinationLocalTime = destinationLocalTime,
+                        primaryTimeLocal = eta?.atZone(activeDestZone)?.toLocalDateTime()?.toString()?.take(16) ?: activeLeg.scheduledArrLocal,
+                        destinationLocalTime = destLocalTime,
                         remainingMinutes = remaining,
-                        lastUpdatedAtUtc = track.lastPolledAt.toString(),
+                        lastUpdatedAtUtc = activeTrack.lastPolledAt.toString(),
                         freshnessMinutes = freshness,
-                        illustrativeProgress = track.latitude == null || track.longitude == null,
+                        illustrativeProgress = activeTrack.latitude == null || activeTrack.longitude == null,
+                        activeLegId = legRef(activeLeg),
                     )
                 }
-                else -> scheduledOrConnection(legs, destinationLocalTime, track.lastPolledAt.toString(), freshness)
+                activeTrack.revisedDepartureAt != null && activeLeg.scheduledDepAt != null &&
+                    Duration.between(activeLeg.scheduledDepAt, activeTrack.revisedDepartureAt).toMinutes() >= 15L ->
+                    SharedFlightStatusSnapshotDto(
+                        kind = SharedFlightStatusKind.DELAYED,
+                        evidenceSource = StatusEvidenceSource.ESTIMATED,
+                        primaryTimeLocal = activeTrack.revisedDepartureAt.atZone(zoneOrUtc(activeLeg.departureZone)).toLocalDateTime().toString().take(16),
+                        originalTimeLocal = activeLeg.scheduledDepLocal,
+                        destinationLocalTime = destLocalTime,
+                        lastUpdatedAtUtc = activeTrack.lastPolledAt.toString(),
+                        freshnessMinutes = freshness,
+                        activeLegId = legRef(activeLeg),
+                    )
+                else -> scheduledOrPlannedConnection(sortedLegs, activeIndex, destLocalTime, activeTrack.lastPolledAt.toString(), freshness)
             }
         }
 
-        if (primary.flightStatus == "CANCELLED") {
+        if (activeLeg.flightStatus == "CANCELLED") {
             return SharedFlightStatusSnapshotDto(
                 kind = SharedFlightStatusKind.CANCELLED,
                 evidenceSource = StatusEvidenceSource.USER_CONFIRMED,
-                originalTimeLocal = primary.scheduledDepLocal,
-                destinationLocalTime = destinationLocalTime,
+                originalTimeLocal = activeLeg.scheduledDepLocal,
+                destinationLocalTime = destLocalTime,
+                activeLegId = legRef(activeLeg),
             )
         }
-        return scheduledOrConnection(legs, destinationLocalTime, null, null)
+        // Without a provider, never fabricate a landing when scheduled arrival has passed.
+        if (activeIndex == sortedLegs.lastIndex && activeLeg.scheduledArrAt != null && !activeLeg.scheduledArrAt.isAfter(now)) {
+            return SharedFlightStatusSnapshotDto(
+                kind = SharedFlightStatusKind.STALE_OR_UNKNOWN,
+                evidenceSource = StatusEvidenceSource.SCHEDULED,
+                primaryTimeLocal = activeLeg.scheduledArrLocal,
+                destinationLocalTime = destLocalTime,
+                activeLegId = legRef(activeLeg),
+            )
+        }
+        return scheduledOrPlannedConnection(sortedLegs, activeIndex, destLocalTime, null, null)
     }
 
-    private fun scheduledOrConnection(
-        legs: List<SessionLegRow>,
+    private fun scheduledOrPlannedConnection(
+        sortedLegs: List<SessionLegRow>,
+        activeIndex: Int,
         destinationLocalTime: String,
         lastUpdated: String?,
         freshness: Int?,
     ): SharedFlightStatusSnapshotDto {
-        val primary = legs.first()
-        if (legs.size >= 2) {
-            val second = legs[1]
-            val wait = if (primary.scheduledArrAt != null && second.scheduledDepAt != null) {
-                Duration.between(primary.scheduledArrAt, second.scheduledDepAt).toMinutes().toInt().takeIf { it >= 0 }
+        val active = sortedLegs[activeIndex]
+        if (activeIndex < sortedLegs.lastIndex) {
+            val next = sortedLegs[activeIndex + 1]
+            val wait = if (active.scheduledArrAt != null && next.scheduledDepAt != null) {
+                Duration.between(active.scheduledArrAt, next.scheduledDepAt).toMinutes().toInt().takeIf { it >= 0 }
             } else null
-            if (wait != null && primary.destinationIata == second.originIata) {
+            if (wait != null && active.destinationIata == next.originIata) {
                 return SharedFlightStatusSnapshotDto(
                     kind = SharedFlightStatusKind.CONNECTION,
                     evidenceSource = StatusEvidenceSource.SCHEDULED,
-                    primaryTimeLocal = primary.scheduledDepLocal,
+                    primaryTimeLocal = active.scheduledDepLocal,
                     destinationLocalTime = destinationLocalTime,
-                    connectionAirportIata = primary.destinationIata,
-                    connectionNextDepartureLocal = second.scheduledDepLocal,
+                    connectionAirportIata = active.destinationIata,
+                    connectionNextDepartureLocal = next.scheduledDepLocal,
                     connectionWaitMinutes = wait,
                     lastUpdatedAtUtc = lastUpdated,
                     freshnessMinutes = freshness,
+                    activeLegId = legRef(active),
+                    connectionInProgress = false,
                 )
             }
         }
         return SharedFlightStatusSnapshotDto(
             kind = SharedFlightStatusKind.SCHEDULED,
             evidenceSource = StatusEvidenceSource.SCHEDULED,
-            primaryTimeLocal = primary.scheduledDepLocal,
+            primaryTimeLocal = active.scheduledDepLocal,
             destinationLocalTime = destinationLocalTime,
             lastUpdatedAtUtc = lastUpdated,
             freshnessMinutes = freshness,
+            activeLegId = legRef(active),
         )
     }
+
+    private fun legRef(leg: SessionLegRow): String = leg.hostFlightId?.toString() ?: leg.id.toString()
+
+    private fun loadTrack(leg: SessionLegRow): StoredLiveFlightTrack? {
+        if (leg.scheduledDepAt == null || leg.flightNumber.isBlank()) return null
+        val key = LiveFlightKey(
+            flightNumber = leg.flightNumber.replace(" ", "").uppercase(),
+            departureDateUtc = leg.scheduledDepAt.atZone(ZoneOffset.UTC).toLocalDate(),
+            originIata = leg.originIata,
+            destinationIata = leg.destinationIata,
+            scheduledDepartureAt = leg.scheduledDepAt,
+        )
+        return runCatching { liveTracks.findByKey(key, includePoints = false) }.getOrNull()
+    }
+
+    private fun zoneOrUtc(id: String?): ZoneId =
+        runCatching { id?.let(ZoneId::of) }.getOrNull() ?: ZoneOffset.UTC
+
+    private fun localClock(now: Instant, zone: ZoneId): String =
+        now.atZone(zone).toLocalTime().toString().take(5)
 
     private companion object {
         const val STALE_MINUTES = 45

@@ -10,15 +10,13 @@ import java.time.temporal.ChronoUnit
 
 /**
  * Lightweight, mobile-first standalone HTML renderer for `/f/{token}`.
- * Renders complete guest experience before heavy app bundles load:
  * - Safe branded Open Graph metadata (zero PII, zero booking codes, zero attendee lists)
  * - Dark-first Tripventory palette (#101522 / #202A3C / #879CF3 / #48B591) + clean light-mode media query
- * - Inline SVG illustrative great-circle route arc (no third-party JS/fonts/trackers)
- * - Full guest persistence via `localStorage` + `Tripventory-Guest-Token` header (never in URL/QR):
- *   restore state on reload, switch role in place, explicit Leave, disabled-storage honest notice
- * - Multi-leg checkboxes when more than one segment is shared
- * - Day-offset (+1d), delayed revised/original time, gate/terminal, honest freshness & gender-neutral PL/EN
- * - Neutral unavailable page for expired/revoked tokens
+ * - 1-click Follow flight at top; optional nickname revealed only inside "I'm flying too"
+ * - Prominent arrival time, localized EN/PL dates, calm "Scheduled times" copy
+ * - Returning-guest resume on neutral 404 shell (only calls API if localStorage already holds a guest token)
+ * - Multi-leg `.ics` download via fetch + `Tripventory-Guest-Token` header + Blob (never secret in URL)
+ * - Safe multi-leg copy (zero booking code)
  */
 @Component
 class GuestFlightShareHtmlRenderer {
@@ -26,11 +24,18 @@ class GuestFlightShareHtmlRenderer {
         val isPl = languageTag?.lowercase()?.startsWith("pl") == true
         val safeToken = escapeAttr(token)
         if (!share.available || share.legs.isEmpty()) {
-            val title = if (isPl) "Udostępnienie lotu wygasło" else "Flight share unavailable"
-            val body = if (isPl) {
-                "Ten link wygasł lub został cofnięty. Prywatne zapisy podróżnych pozostają bez zmian."
-            } else {
-                "This link has expired or been revoked. Personal travel records remain unchanged."
+            val isClosed = share.state == "ADMISSIONS_CLOSED"
+            val title = when {
+                isClosed && isPl -> "Dołączanie zostało zakończone"
+                isClosed -> "Admissions are closed"
+                isPl -> "Udostępnienie lotu wygasło"
+                else -> "Flight share unavailable"
+            }
+            val body = when {
+                isClosed && isPl -> "Ten kod QR lub link nie przyjmuje już nowych osób. Dotychczasowi goście zachowują dostęp w swojej karcie."
+                isClosed -> "This QR code or link is no longer accepting new people. Existing guests keep access in their original tab."
+                isPl -> "Ten link wygasł lub został cofnięty. Prywatne zapisy podróżnych pozostają bez zmian."
+                else -> "This link has expired or been revoked. Personal travel records remain unchanged."
             }
             return """<!doctype html>
 <html lang="${if (isPl) "pl" else "en"}">
@@ -44,15 +49,118 @@ class GuestFlightShareHtmlRenderer {
 <style>${baseCss()}</style>
 </head>
 <body>
-<main class="wrap">
-  <header class="brand">Tripventory</header>
-  <section class="card unavailable">
+<main class="wrap" id="tv-wrap" data-testid="guest-flight-page">
+  <header class="brand-row"><span class="brand">Tripventory</span><span class="badge neutral hidden" id="resume-badge" data-testid="guest-flight-status"></span></header>
+  <section class="card unavailable" id="unavailable-card" data-testid="guest-unavailable-card">
     <p class="eyebrow">${if (isPl) "LOT NIEDOSTĘPNY" else "LINK UNAVAILABLE"}</p>
     <h1>${escapeHtml(title)}</h1>
     <p class="muted">${escapeHtml(body)}</p>
     <a class="btn secondary" href="/">Tripventory</a>
   </section>
+  <div id="resumed-root" class="hidden"></div>
 </main>
+<script>
+(function(){
+  const token = ${jsString(token)};
+  const key = 'tv_guest_' + token;
+  const isPl = ${if (isPl) "true" else "false"};
+  let gt = null;
+  try { gt = window.localStorage.getItem(key); } catch (_) { return; }
+  if (!gt) return;
+  const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const fmtDate = iso => {
+    const m = String(iso||'').match(/^(\d{4})-(\d{2})-(\d{2})/);
+    if (!m) return '';
+    const d = Number(m[3]), mo = Number(m[2]) - 1, y = m[1];
+    const plM = ['sty','lut','mar','kwi','maj','cze','lip','sie','wrz','paź','lis','gru'];
+    const enM = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    return isPl ? (d + ' ' + plM[mo] + ' ' + y) : (enM[mo] + ' ' + d + ', ' + y);
+  };
+  const statusMap = {
+    PERSONALLY_CONFIRMED: isPl ? 'Na miejscu' : 'Arrived',
+    LANDED: isPl ? 'Wylądował' : 'Landed',
+    IN_FLIGHT: isPl ? 'W locie' : 'In flight',
+    DELAYED: isPl ? 'Opóźniony' : 'Delayed',
+    CANCELLED: isPl ? 'Odwołany' : 'Cancelled',
+    DIVERTED: isPl ? 'Przekierowany' : 'Diverted',
+    CONNECTION: isPl ? 'Przesiadka' : 'Connection',
+    STALE_OR_UNKNOWN: isPl ? 'Planowany' : 'Scheduled',
+    SCHEDULED: isPl ? 'Planowany' : 'Scheduled'
+  };
+  async function downloadIcs(legIds){
+    const q = legIds.length ? ('?legIds=' + encodeURIComponent(legIds.join(','))) : '';
+    const res = await fetch('/api/v1/public/flights/' + encodeURIComponent(token) + '/calendar.ics' + q, {
+      headers: { 'Tripventory-Guest-Token': gt }, cache: 'no-store'
+    });
+    if (!res.ok) return false;
+    const blob = await res.blob();
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url; a.download = 'tripventory-flight.ics';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+    return true;
+  }
+  fetch('/api/v1/public/flights/' + encodeURIComponent(token), {
+    headers: { 'Tripventory-Guest-Token': gt }, cache: 'no-store'
+  }).then(async r => {
+    if (!r.ok) { try { window.localStorage.removeItem(key); } catch (_) {} return; }
+    const d = await r.json();
+    if (!d.available || !d.guestRole || !Array.isArray(d.legs) || !d.legs.length) {
+      try { window.localStorage.removeItem(key); } catch (_) {}
+      return;
+    }
+    const activeSet = new Set(d.acceptedLegIds || []);
+    const visibleLegs = activeSet.size ? d.legs.filter(l => activeSet.has(l.legId)) : d.legs;
+    const first = visibleLegs[0] || d.legs[0], last = visibleLegs[visibleLegs.length - 1] || d.legs[d.legs.length - 1];
+    const depT = (first.scheduledDepartureLocal||'').split('T')[1]?.slice(0,5) || '—';
+    const arrT = (last.scheduledArrivalLocal||'').split('T')[1]?.slice(0,5) || '—';
+    const badge = document.getElementById('resume-badge');
+    const stKind = d.status && d.status.kind || 'SCHEDULED';
+    if (badge) { badge.textContent = statusMap[stKind] || statusMap.SCHEDULED; badge.classList.remove('hidden'); }
+    document.getElementById('unavailable-card').classList.add('hidden');
+    const root = document.getElementById('resumed-root');
+    const roleLabel = d.guestRole === 'FOLLOWER'
+      ? (isPl ? 'Obserwujesz ten lot (bez konta).' : 'Following this flight (no account).')
+      : (isPl ? 'Dołączono jako gość (niezweryfikowany).' : 'Joined as an unverified guest.');
+    root.innerHTML =
+      '<section class="card pass" data-testid="guest-flight-card">' +
+      '<p class="eyebrow">' + esc(isPl ? 'TWÓJ DOSTĘP POZOSTAJE AKTYWNY' : 'YOUR ACCESS IS ACTIVE') + '</p>' +
+      '<div class="arrival-hero"><span class="arrival-label">' + esc(isPl ? 'Przylot' : 'Arrives') + '</span>' +
+      '<span class="arrival-time tnum">' + esc(arrT) + '</span>' +
+      '<span class="arrival-date">' + esc(fmtDate(last.scheduledArrivalLocal)) + '</span></div>' +
+      '<div class="route-compact tnum"><strong>' + esc(first.originIata) + '</strong> ' + esc(depT) + ' → <strong>' + esc(last.destinationIata) + '</strong> ' + esc(arrT) + '</div>' +
+      '<div class="meta-strip"><span>' + esc([first.flightNumber, fmtDate(first.scheduledDepartureLocal)].filter(Boolean).join(' · ')) + '</span><span>' + esc(isPl ? 'Czasy rozkładowe' : 'Scheduled times') + '</span></div>' +
+      '</section>' +
+      '<section class="card actions" data-testid="guest-actions">' +
+      '<div class="active-banner" data-testid="guest-active-banner"><span>' + esc(roleLabel + (d.guestNickname ? ' · ' + d.guestNickname : '')) + '</span>' +
+      '<button type="button" class="link-btn danger-link" id="r-leave" data-testid="guest-leave-btn">' + esc(isPl ? 'Opuść' : 'Leave') + '</button></div>' +
+      '<p id="r-result" class="result" role="status"></p>' +
+      '<div class="links-row">' +
+      '<button type="button" class="link-btn" id="r-ics" data-testid="guest-calendar-link">' + esc(isPl ? 'Zapisz w kalendarzu (.ics)' : 'Save to calendar (.ics)') + '</button>' +
+      '<button type="button" class="link-btn" id="r-copy">' + esc(isPl ? 'Kopiuj szczegóły' : 'Copy flight') + '</button>' +
+      '<a class="link-btn" href="/#/fly/' + encodeURIComponent(token) + '" data-testid="guest-open-app-link">' + esc(isPl ? 'Otwórz w aplikacji' : 'Open in Tripventory') + '</a>' +
+      '</div></section>';
+    root.classList.remove('hidden');
+    const out = document.getElementById('r-result');
+    document.getElementById('r-ics').addEventListener('click', () => downloadIcs(visibleLegs.map(l => l.legId)));
+    document.getElementById('r-copy').addEventListener('click', async () => {
+      const txt = visibleLegs.map(l => [l.flightNumber, l.originIata + ' → ' + l.destinationIata, fmtDate(l.scheduledDepartureLocal)].filter(Boolean).join(' · ')).join('\n');
+      try { await navigator.clipboard.writeText(txt); out.textContent = isPl ? 'Skopiowano bezpieczne dane lotu.' : 'Copied safe flight details.'; } catch (_) { out.textContent = txt; }
+    });
+    document.getElementById('r-leave').addEventListener('click', async () => {
+      const r2 = await fetch('/api/v1/public/flights/' + encodeURIComponent(token) + '/guest-join', {
+        method: 'DELETE', headers: { 'Tripventory-Guest-Token': gt }
+      });
+      if (r2.ok || r2.status === 204 || r2.status === 404) {
+        try { window.localStorage.removeItem(key); } catch (_) {}
+        root.classList.add('hidden');
+        document.getElementById('unavailable-card').classList.remove('hidden');
+      }
+    });
+  }).catch(() => {});
+})();
+</script>
 </body>
 </html>"""
         }
@@ -66,9 +174,8 @@ class GuestFlightShareHtmlRenderer {
         } else {
             "Check flight status, follow arrival, or join — no signup required."
         }
-        val senderLine = share.senderDisplayName?.takeIf { it.isNotBlank() }?.let { name ->
-            val localizedName = if (isPl && name.equals("Traveller", ignoreCase = true)) "Osoba podróżująca" else name
-            if (isPl) "$localizedName udostępnia ten lot" else "$localizedName is sharing this flight"
+        val senderLine = share.senderDisplayName?.takeIf { it.isNotBlank() && !it.equals("Traveller", ignoreCase = true) }?.let { name ->
+            if (isPl) "$name udostępnia ten lot" else "$name is sharing this flight"
         } ?: if (isPl) "Udostępniony lot" else "Shared flight"
 
         val status = share.status
@@ -81,7 +188,8 @@ class GuestFlightShareHtmlRenderer {
         }
         val depTime = leg.scheduledDepartureLocal?.substringAfter('T', "")?.take(5).orEmpty().ifEmpty { "—" }
         val arrTime = last.scheduledArrivalLocal?.substringAfter('T', "")?.take(5).orEmpty().ifEmpty { "—" }
-        val depDate = leg.scheduledDepartureLocal?.take(10).orEmpty()
+        val depDate = formatLocalizedDate(leg.scheduledDepartureLocal?.take(10), isPl)
+        val arrDate = formatLocalizedDate(last.scheduledArrivalLocal?.take(10), isPl)
         val dayOffset = computeDayOffset(leg.scheduledDepartureLocal, last.scheduledArrivalLocal)
         val arrDaySuffix = if (dayOffset > 0) " +${dayOffset}d" else if (dayOffset < 0) " ${dayOffset}d" else ""
         val routeSvg = buildInlineRouteSvg(leg.originLat, leg.originLon, last.destLat, last.destLon, leg.originIata, last.destinationIata)
@@ -91,7 +199,6 @@ class GuestFlightShareHtmlRenderer {
         }.getOrNull()
         val admissionsOpen = share.state == "ACTIVE"
         val appHref = "/#/fly/$safeToken"
-        val icsHref = "/api/v1/public/flights/$safeToken/calendar.ics"
 
         val delayedHtml = if (status?.kind == SharedFlightStatusKind.DELAYED && !status.primaryTimeLocal.isNullOrBlank()) {
             val revised = escapeHtml(status.primaryTimeLocal!!.substringAfter('T', status.primaryTimeLocal!!).take(5))
@@ -114,16 +221,21 @@ class GuestFlightShareHtmlRenderer {
             val ap = escapeHtml(status.connectionAirportIata!!)
             val wait = status.connectionWaitMinutes?.let { if (isPl) "$it min" else "${it}m" }.orEmpty()
             val nextDep = status.connectionNextDepartureLocal?.substringAfter('T', "")?.take(5).orEmpty()
-            val line = if (isPl) {
-                "Przesiadka: $ap${if (wait.isNotBlank()) " · $wait" else ""}${if (nextDep.isNotBlank()) " · odlot $nextDep" else ""}"
+            val prefix = if (status.connectionInProgress) {
+                if (isPl) "W trakcie przesiadki" else "In connection"
             } else {
-                "Connection: $ap${if (wait.isNotBlank()) " · $wait" else ""}${if (nextDep.isNotBlank()) " · departs $nextDep" else ""}"
+                if (isPl) "Planowana przesiadka" else "Planned connection"
+            }
+            val line = if (isPl) {
+                "$prefix: $ap${if (wait.isNotBlank()) " · $wait" else ""}${if (nextDep.isNotBlank()) " · odlot $nextDep" else ""}"
+            } else {
+                "$prefix: $ap${if (wait.isNotBlank()) " · $wait" else ""}${if (nextDep.isNotBlank()) " · departs $nextDep" else ""}"
             }
             """<p class="muted small tnum">$line</p>"""
         } else ""
 
         val gateTermParts = listOfNotNull(
-            status?.terminal?.takeIf { it.isNotBlank() }?.let { if (isPl) "Terminal $it" else "Terminal $it" },
+            status?.terminal?.takeIf { it.isNotBlank() }?.let { "Terminal $it" },
             status?.gate?.takeIf { it.isNotBlank() }?.let { if (isPl) "Bramka $it" else "Gate $it" },
         )
         val gateTermHtml = if (gateTermParts.isNotEmpty()) {
@@ -133,21 +245,37 @@ class GuestFlightShareHtmlRenderer {
         val multiLegHtml = if (share.legs.size > 1) {
             val items = share.legs.joinToString("") { item ->
                 val lid = escapeAttr(item.legId)
-                val routePart = escapeHtml("${item.originIata} → ${item.destinationIata} · ${item.flightNumber}")
-                val datePart = item.scheduledDepartureLocal?.take(10)?.takeIf { it.isNotBlank() }?.let { " · <span class=\"nowrap\">${escapeHtml(it)}</span>" }.orEmpty()
-                """<label class="leg-check"><input type="checkbox" class="leg-cb" value="$lid" checked data-testid="guest-leg-checkbox"><span>$routePart$datePart</span></label>"""
+                val labelText = listOfNotNull(
+                    "${item.originIata} → ${item.destinationIata}",
+                    item.flightNumber.takeIf { it.isNotBlank() },
+                    formatLocalizedDate(item.scheduledDepartureLocal?.take(10), isPl).takeIf { it.isNotBlank() },
+                ).joinToString(" · ")
+                val copyData = escapeAttr(
+                    listOfNotNull(
+                        item.flightNumber.takeIf { it.isNotBlank() },
+                        "${item.originIata} → ${item.destinationIata}",
+                        formatLocalizedDate(item.scheduledDepartureLocal?.take(10), isPl).takeIf { it.isNotBlank() },
+                    ).joinToString(" · ")
+                )
+                """<label class="leg-check"><input type="checkbox" class="leg-cb" value="$lid" data-copy="$copyData" checked data-testid="guest-leg-checkbox"><span>${escapeHtml(labelText)}</span></label>"""
             }
             """<div class="leg-list" data-testid="guest-leg-list"><p class="field-label">${if (isPl) "Wybierz odcinki" else "Choose segments"}</p>$items</div>"""
         } else ""
 
         val freshnessText = when {
             status?.kind == SharedFlightStatusKind.STALE_OR_UNKNOWN && status.freshnessMinutes != null ->
-                if (isPl) "Dane nieaktualne (${status.freshnessMinutes} min temu) · pokazano rozkład" else "Stale data (${status.freshnessMinutes}m ago) · showing schedule"
+                if (isPl) "Ostatnia aktualizacja ${status.freshnessMinutes} min temu · czasy rozkładowe" else "Last updated ${status.freshnessMinutes}m ago · scheduled times"
             status?.freshnessMinutes != null ->
                 if (isPl) "Aktualizacja: ${status.freshnessMinutes} min temu" else "Updated ${status.freshnessMinutes}m ago"
             else ->
-                if (isPl) "Rozkład · brak danych na żywo" else "Schedule only · no live feed"
+                if (isPl) "Czasy rozkładowe" else "Scheduled times"
         }
+
+        val defaultCopyLine = listOfNotNull(
+            leg.flightNumber.takeIf { it.isNotBlank() },
+            "${leg.originIata} → ${last.destinationIata}",
+            depDate.takeIf { it.isNotBlank() },
+        ).joinToString(" · ")
 
         return """<!doctype html>
 <html lang="${if (isPl) "pl" else "en"}">
@@ -174,6 +302,11 @@ class GuestFlightShareHtmlRenderer {
 
   <section class="card pass" data-testid="guest-flight-card">
     <p class="eyebrow">${escapeHtml(senderLine)}</p>
+    <div class="arrival-hero" data-testid="guest-arrival-hero">
+      <span class="arrival-label">${if (isPl) "Przylot do: ${escapeHtml(last.destinationCity ?: last.destinationIata)}" else "Arrives in ${escapeHtml(last.destinationCity ?: last.destinationIata)}"}</span>
+      <span class="arrival-time tnum">${escapeHtml(arrTime)}${escapeHtml(arrDaySuffix)}</span>
+      <span class="arrival-date">${escapeHtml(arrDate)}</span>
+    </div>
     <div class="route-row">
       <div class="airport">
         <span class="iata">${escapeHtml(leg.originIata)}</span>
@@ -188,8 +321,8 @@ class GuestFlightShareHtmlRenderer {
       </div>
     </div>
     <div class="meta-strip">
-      <span class="tnum">${escapeHtml(listOf(leg.flightNumber, depDate).filter { it.isNotBlank() }.joinToString(" · "))}</span>
-      <span>${if (isPl) "Czasy lokalne" else "Local times"}</span>
+      <span class="tnum">${escapeHtml(listOf(share.legs.map { it.flightNumber }.filter { it.isNotBlank() }.distinct().joinToString(" / "), depDate).filter { it.isNotBlank() }.joinToString(" · "))}</span>
+      <span>${escapeHtml(freshnessText)}</span>
     </div>
     $delayedHtml
     $divertedHtml
@@ -197,7 +330,6 @@ class GuestFlightShareHtmlRenderer {
     $gateTermHtml
     ${if (status?.personalConfirmedAtUtc != null) """<p class="confirmed-note">${escapeHtml(if (isPl) "${status.personalConfirmedByName ?: "Osoba podróżująca"} potwierdza dotarcie na miejsce." else "${status.personalConfirmedByName ?: "Traveller"} confirmed safe arrival.")}</p>""" else ""}
     ${if (status?.aircraftLandedAtUtc != null && status.personalConfirmedAtUtc == null) """<p class="muted small">${escapeHtml(if (isPl) "Potwierdzone lądowanie samolotu (osobno od potwierdzenia osobistego)." else "Confirmed aircraft landing (separate from personal confirmation).")}</p>""" else ""}
-    <p class="muted small">${escapeHtml(freshnessText)}</p>
   </section>
 
   <section class="card actions" data-testid="guest-actions">
@@ -208,29 +340,29 @@ class GuestFlightShareHtmlRenderer {
     </div>
     ${if (admissionsOpen) """
     $multiLegHtml
-    <label class="field-label" for="guest-nick">${if (isPl) "Opcjonalne imię lub pseudonim (niezweryfikowany)" else "Optional nickname (unverified guest)"}</label>
-    <input id="guest-nick" name="nickname" maxlength="48" placeholder="${if (isPl) "np. Kasia" else "e.g. Alex"}">
     <div class="btn-row">
       <button type="button" class="btn primary" id="btn-follow" data-role="FOLLOWER" data-testid="guest-follow-btn">${if (isPl) "Obserwuj lot" else "Follow flight"}</button>
-      <button type="button" class="btn secondary" id="btn-join" data-role="GUEST_PARTICIPANT" data-testid="guest-join-btn">${if (isPl) "Lecę z Tobą" else "I'm flying too"}</button>
+      <button type="button" class="btn secondary" id="btn-join-toggle" data-testid="guest-join-toggle-btn">${if (isPl) "Lecę z Tobą" else "I'm flying too"}</button>
+    </div>
+    <div id="guest-join-drawer" class="join-drawer hidden" data-testid="guest-join-drawer">
+      <label class="field-label" for="guest-nick">${if (isPl) "Imię lub pseudonim (opcjonalnie)" else "Name or nickname (optional)"}</label>
+      <input id="guest-nick" name="nickname" maxlength="48" placeholder="${if (isPl) "np. Kasia" else "e.g. Alex"}">
+      <p class="muted tiny">${if (isPl) "Dołączenie bez konta oznacza udział jako gość (niezweryfikowany)." else "Joining without an account adds you as an unverified guest."}</p>
+      <button type="button" class="btn primary full" id="btn-join" data-role="GUEST_PARTICIPANT" data-testid="guest-join-btn">${if (isPl) "Potwierdź: lecę z Tobą" else "Confirm I'm flying too"}</button>
     </div>
     """ else """
-    <p id="closed-note" class="muted">${if (isPl) "Nowe dołączenia zostały zakończone. Zapisany lot nadal możesz pobrać do kalendarza." else "New admissions are closed. You can still save the flight to your calendar."}</p>
-    <div id="guest-switch-row" class="btn-row hidden">
-      <button type="button" class="btn primary" id="btn-follow" data-role="FOLLOWER" data-testid="guest-follow-btn">${if (isPl) "Obserwuj lot" else "Follow flight"}</button>
-      <button type="button" class="btn secondary" id="btn-join" data-role="GUEST_PARTICIPANT" data-testid="guest-join-btn">${if (isPl) "Lecę z Tobą" else "I'm flying too"}</button>
-    </div>
+    <p id="closed-note" class="muted">${if (isPl) "Nowe dołączenia zostały zakończone." else "New admissions are closed."}</p>
     """}
     <p id="action-result" class="result" role="status" aria-live="polite" data-testid="guest-action-result"></p>
     <div class="links-row">
-      <a class="link-btn" href="$icsHref" download data-testid="guest-calendar-link">${if (isPl) "Zapisz w kalendarzu (.ics)" else "Save to calendar (.ics)"}</a>
-      <button type="button" class="link-btn" id="btn-copy">${if (isPl) "Kopiuj szczegóły" else "Copy flight"}</button>
+      <button type="button" class="link-btn" id="btn-ics" data-testid="guest-calendar-link">${if (isPl) "Zapisz w kalendarzu (.ics)" else "Save to calendar (.ics)"}</button>
+      <button type="button" class="link-btn" id="btn-copy" data-testid="guest-copy-btn">${if (isPl) "Kopiuj szczegóły" else "Copy flight"}</button>
       <a class="link-btn" href="$appHref" data-testid="guest-open-app-link">${if (isPl) "Otwórz w aplikacji" else "Open in Tripventory"}</a>
     </div>
   </section>
 
   ${if (qrSvg != null) """<details class="card quiet-disclosure"><summary>${if (isPl) "Pokaż kod QR tego lotu" else "Show QR for this flight"}</summary><div class="qr-plate">$qrSvg</div></details>""" else ""}
-  <footer class="foot muted small">${if (isPl) "Brak kodu rezerwacji, danych osobowych i listy innych uczestników. Strona nie jest indeksowana." else "No booking code, contact details, or attendee list are exposed. Not indexed."}</footer>
+  <footer class="foot muted small">${if (isPl) "Brak kodu rezerwacji, danych osobowych i listy innych uczestników." else "No booking code, contact details, or attendee list are exposed."}</footer>
 </main>
 <script>
 (function(){
@@ -240,7 +372,7 @@ class GuestFlightShareHtmlRenderer {
   const nickInput = document.getElementById('guest-nick');
   const activeBanner = document.getElementById('guest-active-banner');
   const activeLabel = document.getElementById('guest-active-label');
-  const switchRow = document.getElementById('guest-switch-row');
+  const joinDrawer = document.getElementById('guest-join-drawer');
   const storageWarn = document.getElementById('storage-warning');
   const leaveBtn = document.getElementById('btn-leave');
   const isPl = ${if (isPl) "true" else "false"};
@@ -270,7 +402,7 @@ class GuestFlightShareHtmlRenderer {
     out.classList.toggle('is-error', Boolean(isErr));
   }
   function roleText(role){
-    if (role === 'FOLLOWER') return isPl ? 'Obserwujesz ten lot (gość, bez konta).' : 'Following this flight (guest, no account).';
+    if (role === 'FOLLOWER') return isPl ? 'Obserwujesz ten lot (bez konta).' : 'Following this flight (no account).';
     return isPl ? 'Dołączono jako gość (niezweryfikowany).' : 'Joined as an unverified guest.';
   }
   function showActive(role, nick, legIds){
@@ -279,7 +411,6 @@ class GuestFlightShareHtmlRenderer {
       activeLabel.textContent = roleText(role) + suffix;
       activeBanner.classList.remove('hidden');
     }
-    if (switchRow) switchRow.classList.remove('hidden');
     if (nickInput && nick) nickInput.value = nick;
     if (Array.isArray(legIds) && legIds.length > 0) {
       const set = new Set(legIds);
@@ -290,12 +421,17 @@ class GuestFlightShareHtmlRenderer {
     currentGuestToken = null;
     if (hasStorage) { try { window.localStorage.removeItem(key); } catch(_) {} }
     if (activeBanner) activeBanner.classList.add('hidden');
-    if (switchRow) switchRow.classList.add('hidden');
   }
   function selectedLegIds(){
     const cbs = Array.from(document.querySelectorAll('.leg-cb'));
     if (cbs.length === 0) return [];
     return cbs.filter(cb => cb.checked).map(cb => cb.value);
+  }
+  function selectedCopyText(){
+    const cbs = Array.from(document.querySelectorAll('.leg-cb'));
+    if (cbs.length === 0) return ${jsString(defaultCopyLine)};
+    const lines = cbs.filter(cb => cb.checked).map(cb => cb.getAttribute('data-copy') || '').filter(Boolean);
+    return lines.length ? lines.join('\n') : ${jsString(defaultCopyLine)};
   }
 
   async function restoreState(){
@@ -315,7 +451,6 @@ class GuestFlightShareHtmlRenderer {
         showActive(data.guestRole, data.guestNickname || '', data.acceptedLegIds || []);
       } else {
         clearActive();
-        saved(isPl ? 'Poprzedni dostęp gościa został zakończony.' : 'Your previous guest access has ended.', true);
       }
     } catch (_) {
       saved(isPl ? 'Offline — nie udało się odświeżyć statusu gościa.' : 'Offline — could not refresh guest status.', true);
@@ -337,7 +472,7 @@ class GuestFlightShareHtmlRenderer {
         headers: headers,
         body: JSON.stringify({
           role: role,
-          nickname: nickInput ? nickInput.value.trim() : '',
+          nickname: role === 'GUEST_PARTICIPANT' && nickInput ? nickInput.value.trim() : '',
           acceptedLegIds: legIds
         })
       });
@@ -353,9 +488,35 @@ class GuestFlightShareHtmlRenderer {
       currentGuestToken = data.guestToken;
       if (hasStorage) { try { window.localStorage.setItem(key, data.guestToken); } catch(_) {} }
       showActive(data.role || role, data.nickname || '', legIds);
+      if (joinDrawer) joinDrawer.classList.add('hidden');
       saved(role === 'FOLLOWER'
-        ? (isPl ? 'Obserwujesz ten lot. Żadne konto nie jest wymagane.' : 'You are following this flight. No signup required.')
+        ? (isPl ? 'Obserwujesz ten lot. Konto nie jest wymagane.' : 'You are following this flight. No signup required.')
         : (isPl ? 'Dołączono jako gość (niezweryfikowany).' : 'Joined as an unverified guest.'), false);
+    } catch (_) {
+      saved(isPl ? 'Brak połączenia.' : 'Offline — try again.', true);
+    }
+  }
+
+  async function downloadIcs(){
+    const legIds = selectedLegIds();
+    const q = legIds.length ? ('?legIds=' + encodeURIComponent(legIds.join(','))) : '';
+    const headers = {};
+    if (currentGuestToken) headers['Tripventory-Guest-Token'] = currentGuestToken;
+    try {
+      const res = await fetch('/api/v1/public/flights/' + encodeURIComponent(token) + '/calendar.ics' + q, {
+        headers: headers,
+        cache: 'no-store'
+      });
+      if (!res.ok) {
+        saved(isPl ? 'Nie udało się pobrać kalendarza.' : 'Could not download calendar.', true);
+        return;
+      }
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'tripventory-flight.ics';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 2000);
     } catch (_) {
       saved(isPl ? 'Brak połączenia.' : 'Offline — try again.', true);
     }
@@ -380,13 +541,17 @@ class GuestFlightShareHtmlRenderer {
   }
 
   const bf = document.getElementById('btn-follow');
+  const bjt = document.getElementById('btn-join-toggle');
   const bj = document.getElementById('btn-join');
+  const bics = document.getElementById('btn-ics');
+  const bc = document.getElementById('btn-copy');
   if (bf) bf.addEventListener('click', () => join('FOLLOWER'));
+  if (bjt && joinDrawer) bjt.addEventListener('click', () => joinDrawer.classList.toggle('hidden'));
   if (bj) bj.addEventListener('click', () => join('GUEST_PARTICIPANT'));
   if (leaveBtn) leaveBtn.addEventListener('click', leave);
-  const bc = document.getElementById('btn-copy');
+  if (bics) bics.addEventListener('click', downloadIcs);
   if (bc) bc.addEventListener('click', async () => {
-    const text = ${jsString("${leg.flightNumber} ${leg.originIata} → ${last.destinationIata} ($depDate)")};
+    const text = selectedCopyText();
     try { await navigator.clipboard.writeText(text); saved(isPl ? 'Skopiowano bezpieczne dane lotu.' : 'Copied safe flight details.', false); }
     catch (_) { saved(text, false); }
   });
@@ -403,6 +568,14 @@ class GuestFlightShareHtmlRenderer {
         return ChronoUnit.DAYS.between(depDate, arrDate)
     }
 
+    private fun formatLocalizedDate(isoDate: String?, isPl: Boolean): String {
+        val d = isoDate?.take(10)?.let { runCatching { LocalDate.parse(it) }.getOrNull() } ?: return ""
+        val plMonths = listOf("sty", "lut", "mar", "kwi", "maj", "cze", "lip", "sie", "wrz", "paź", "lis", "gru")
+        val enMonths = listOf("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
+        return if (isPl) "${d.dayOfMonth} ${plMonths[d.monthValue - 1]} ${d.year}"
+        else "${enMonths[d.monthValue - 1]} ${d.dayOfMonth}, ${d.year}"
+    }
+
     private fun statusLabel(kind: SharedFlightStatusKind?, isPl: Boolean, name: String?): String = when (kind) {
         SharedFlightStatusKind.PERSONALLY_CONFIRMED -> if (isPl) "Na miejscu (${name ?: "potwierdzone"})" else "Arrived (${name ?: "confirmed"})"
         SharedFlightStatusKind.LANDED -> if (isPl) "Wylądował" else "Landed"
@@ -411,7 +584,7 @@ class GuestFlightShareHtmlRenderer {
         SharedFlightStatusKind.CANCELLED -> if (isPl) "Odwołany" else "Cancelled"
         SharedFlightStatusKind.DIVERTED -> if (isPl) "Przekierowany" else "Diverted"
         SharedFlightStatusKind.CONNECTION -> if (isPl) "Przesiadka" else "Connection"
-        SharedFlightStatusKind.STALE_OR_UNKNOWN -> if (isPl) "Nieaktualne" else "Stale"
+        SharedFlightStatusKind.STALE_OR_UNKNOWN -> if (isPl) "Planowany" else "Scheduled"
         else -> if (isPl) "Planowany" else "Scheduled"
     }
 
@@ -437,33 +610,39 @@ body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-appl
 .brand-row{display:flex;justify-content:space-between;align-items:center;gap:8px;}
 .brand{font-weight:800;letter-spacing:-.02em;font-size:1.1rem;}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:18px;}
-.eyebrow{margin:0 0 10px;font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600;}
+.eyebrow{margin:0 0 10px;font-size:.76rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600;}
+.arrival-hero{display:flex;flex-direction:column;gap:2px;margin:0 0 14px;padding:12px 14px;border-radius:14px;background:var(--surface-hi);border:1px solid var(--line);}
+.arrival-label{font-size:.82rem;color:var(--muted);font-weight:600;}
+.arrival-time{font-size:2.1rem;font-weight:800;letter-spacing:-.03em;line-height:1.05;color:var(--text);}
+.arrival-date{font-size:.86rem;color:var(--accent);font-weight:600;}
+.route-compact{font-size:1.05rem;margin-top:8px;color:var(--text);}
 .route-row{display:grid;grid-template-columns:1fr 1.1fr 1fr;align-items:center;gap:6px;}
 .airport{display:flex;flex-direction:column;gap:2px;}
 .airport.right{text-align:right;align-items:flex-end;}
-.iata{font-size:1.9rem;font-weight:800;letter-spacing:-.04em;line-height:1.05;}
+.iata{font-size:1.75rem;font-weight:800;letter-spacing:-.04em;line-height:1.05;}
 .city{font-size:.82rem;color:var(--muted);}
-.time{font-size:1.05rem;font-weight:700;margin-top:4px;white-space:nowrap;}
+.time{font-size:1rem;font-weight:700;margin-top:3px;white-space:nowrap;}
 .tnum{font-variant-numeric:tabular-nums;}
-.meta-strip{display:flex;justify-content:space-between;gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:.88rem;color:var(--muted);}
+.meta-strip{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px 12px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line);font-size:.84rem;color:var(--muted);}
 .badge{font-size:.78rem;font-weight:700;padding:4px 10px;border-radius:999px;border:1px solid var(--line);white-space:nowrap;}
 .badge.ok{color:var(--success);border-color:var(--success);}
 .badge.warn{color:var(--warn);border-color:var(--warn);}
 .badge.err{color:var(--err);border-color:var(--err);}
 .badge.neutral{color:var(--accent);border-color:var(--accent);}
 .field-label{display:block;font-size:.82rem;color:var(--muted);margin-bottom:6px;}
-input[type="text"],input:not([type]){width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface-hi);color:var(--text);font-size:1rem;margin-bottom:12px;}
+input[type="text"],input:not([type]){width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--surface-hi);color:var(--text);font-size:1rem;margin-bottom:8px;}
+.join-drawer{margin-top:12px;padding:12px;border-radius:14px;background:var(--surface-hi);border:1px solid var(--line);}
 .leg-list{display:flex;flex-direction:column;gap:6px;margin-bottom:12px;}
 .leg-check{display:flex;align-items:center;gap:8px;font-size:.88rem;padding:8px 10px;border-radius:10px;background:var(--surface-hi);border:1px solid var(--line);cursor:pointer;}
 .leg-check input{width:18px;height:18px;margin:0;accent-color:var(--accent);}
 .btn-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
 .btn{min-height:48px;border-radius:999px;border:1px solid transparent;font-weight:700;font-size:.95rem;cursor:pointer;padding:10px 14px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;}
+.btn.full{width:100%;margin-top:8px;}
 .btn.primary{background:var(--accent);color:var(--on-accent);}
 .btn.secondary{background:var(--surface-hi);color:var(--text);border-color:var(--line);}
 .links-row{display:flex;flex-wrap:wrap;gap:10px 18px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line);justify-content:center;}
 .link-btn{background:none;border:0;color:var(--accent);font:inherit;font-size:.86rem;font-weight:600;padding:4px 0;text-decoration:none;cursor:pointer;white-space:nowrap;}
 .danger-link{color:var(--err);flex-shrink:0;}
-.nowrap{white-space:nowrap;}
 .active-banner{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 12px;margin-bottom:12px;border-radius:12px;background:rgba(72,181,145,.12);border:1px solid rgba(72,181,145,.35);font-size:.86rem;font-weight:600;color:var(--success);}
 .result{margin:12px 0 0;padding:9px 12px;border-radius:10px;background:rgba(72,181,145,.12);font-size:.86rem;font-weight:600;color:var(--success);text-align:center;}
 .result.is-error{background:rgba(255,180,171,.12);color:var(--err);}
@@ -472,13 +651,13 @@ input[type="text"],input:not([type]){width:100%;padding:12px 14px;border-radius:
 .err-note{margin:10px 0 0;padding:8px 12px;border-radius:10px;background:rgba(255,180,171,.12);color:var(--err);font-weight:600;font-size:.86rem;}
 .confirmed-note{margin:10px 0 0;padding:10px 12px;border-radius:12px;background:rgba(72,181,145,.12);color:var(--success);font-weight:600;font-size:.9rem;}
 .hidden{display:none!important;}
-.muted{color:var(--muted);} .small{font-size:.8rem;margin:8px 0 0;}
+.muted{color:var(--muted);} .small{font-size:.8rem;margin:8px 0 0;} .tiny{font-size:.76rem;margin:0 0 6px;}
 .quiet-disclosure summary{cursor:pointer;font-weight:600;font-size:.9rem;color:var(--muted);}
 .qr-plate{background:#FFFFFF;border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:12px;display:flex;justify-content:center;}
 .qr-plate svg{display:block;max-width:100%;height:auto;}
 .foot{text-align:center;}
 .unavailable h1{margin:0 0 8px;font-size:1.35rem;}
-@media(max-width:340px){.wrap{padding:14px 12px 28px;}.iata{font-size:1.55rem;}.btn-row{grid-template-columns:1fr;}}
+@media(max-width:340px){.wrap{padding:14px 12px 28px;}.iata{font-size:1.45rem;}.arrival-time{font-size:1.85rem;}.btn-row{grid-template-columns:1fr;}}
 """
 
     private fun escapeHtml(raw: String): String = raw

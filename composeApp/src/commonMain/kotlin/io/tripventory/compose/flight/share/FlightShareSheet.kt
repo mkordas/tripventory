@@ -338,16 +338,24 @@ internal fun FlightShareSheetBody(
         }
     }
 
+    fun clearQrState() {
+        qrSession = null
+        nearbyState = null
+        liveJoinRequests = emptyList()
+        liveAcceptedCount = 0
+        liveStatus = "ACTIVE"
+    }
+
     fun shareExternalLink(copyOnly: Boolean) {
         if (busy) return
         busy = true
         scope.launch {
             val legs = selection.selectedLegIds.toList().ifEmpty { listOf(flightId) }
-            val session = qrSession ?: runShareCall {
+            // Always create a dedicated PUBLIC_LINK for the current leg selection (never reuse qrSession).
+            val session = runShareCall {
                 api.createSession(flightId, CreateFlightShareSessionRequestDto(FlightShareSessionMode.PUBLIC_LINK, legs))
             }.getOrNull()
             if (session != null && !session.shareUrl.isNullOrBlank()) {
-                qrSession = session
                 val url = session.shareUrl!!
                 val text = FlightShareCardModel.messengerFallbackText(
                     languageCode = strings.language.code,
@@ -382,7 +390,12 @@ internal fun FlightShareSheetBody(
                     ),
                 )
                 platformCopyText(safeText)
-                setNotice(strings.text(if (!online) UiTextFlyTogether.OFFLINE_NOTE else UiTextFlyTogether.ACTION_FAILED), true)
+                val msgKey = when {
+                    !online -> UiTextFlyTogether.OFFLINE_NOTE
+                    session != null && session.shareUrl.isNullOrBlank() -> UiTextFlyTogether.WEB_LINK_UNCONFIGURED
+                    else -> UiTextFlyTogether.ACTION_FAILED
+                }
+                setNotice(strings.text(msgKey), true)
             }
             busy = false
         }
@@ -457,6 +470,9 @@ internal fun FlightShareSheetBody(
             return@Column
         }
 
+        val undoOpen = selection.isUndoWindowOpen(Clock.System.now().epochSeconds)
+        val showInlineSentUndo = view == ShareSheetView.MAIN && undoOpen && !noticeIsError && notice == strings.text(UiTextFlyTogether.SEND_SUCCESS)
+
         when (view) {
             ShareSheetView.QR_HOST -> {
                 val active = qrSession
@@ -500,6 +516,7 @@ internal fun FlightShareSheetBody(
                                 runShareCall { api.closeAdmissions(active.sessionId) }
                                     .onSuccess {
                                         if (nearbyState?.active == true) stopNearbySession(active.sessionId)
+                                        clearQrState()
                                         view = ShareSheetView.MAIN
                                         reloadContext()
                                     }
@@ -566,6 +583,9 @@ internal fun FlightShareSheetBody(
                 onReload = ::reloadContext,
                 onNotice = ::setNotice,
                 saveBinary = saveBinary,
+                onSessionRevoked = { revokedId ->
+                    if (qrSession?.sessionId == revokedId) clearQrState()
+                },
             )
 
             ShareSheetView.MAIN -> {
@@ -587,7 +607,10 @@ internal fun FlightShareSheetBody(
                                             color = if (picked) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
                                             modifier = Modifier
                                                 .fillMaxWidth()
-                                                .clickable { selection = selection.toggleLeg(leg.flightId, primaryLeg.flightId) }
+                                                .clickable {
+                                                    selection = selection.toggleLeg(leg.flightId, primaryLeg.flightId)
+                                                    clearQrState()
+                                                }
                                                 .testTag("fly-leg-${leg.originIata}-${leg.destinationIata}"),
                                         ) {
                                             Row(
@@ -656,6 +679,7 @@ internal fun FlightShareSheetBody(
                 }
 
                 val hasRecent = allPeople.isNotEmpty()
+                val nearbySupported = remember { io.tripventory.compose.platform.flightNearbySupported() }
                 val qrNearbyRow: @Composable () -> Unit = {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         FilledTonalButton(
@@ -667,21 +691,51 @@ internal fun FlightShareSheetBody(
                             Spacer(Modifier.width(6.dp))
                             Text(strings.text(UiTextFlyTogether.SHOW_QR), maxLines = 1)
                         }
-                        FilledTonalButton(
-                            enabled = online && !busy,
-                            onClick = { openQr(startNearbyImmediately = true) },
-                            modifier = Modifier.weight(1f).heightIn(min = 52.dp).testTag("fly-action-nearby"),
-                        ) {
-                            MiniNearbyGlyph(Modifier.size(16.dp))
-                            Spacer(Modifier.width(6.dp))
-                            Text(strings.text(UiTextFlyTogether.NEARBY), maxLines = 1)
+                        if (nearbySupported) {
+                            FilledTonalButton(
+                                enabled = online && !busy,
+                                onClick = { openQr(startNearbyImmediately = true) },
+                                modifier = Modifier.weight(1f).heightIn(min = 52.dp).testTag("fly-action-nearby"),
+                            ) {
+                                MiniNearbyGlyph(Modifier.size(16.dp))
+                                Spacer(Modifier.width(6.dp))
+                                Text(strings.text(UiTextFlyTogether.NEARBY), maxLines = 1)
+                            }
+                        }
+                    }
+                }
+                val openCodePanel: () -> Unit = {
+                    scope.launch {
+                        runShareCall { api.myPairingCode() }
+                            .onSuccess { myCode = it }
+                            .onFailure { setNotice(strings.text(UiTextFlyTogether.ACTION_FAILED), true) }
+                    }
+                    view = ShareSheetView.MY_CODE
+                }
+
+                if (!hasRecent) {
+                    qrNearbyRow()
+                    if (online) {
+                        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            OutlinedButton(
+                                enabled = !busy,
+                                onClick = openCodePanel,
+                                modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("fly-action-invite-by-code"),
+                            ) {
+                                Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Spacer(Modifier.width(6.dp))
+                                Text(strings.text(UiTextFlyTogether.INVITE_BY_CODE), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            }
+                            TextButton(
+                                enabled = !busy,
+                                onClick = openCodePanel,
+                                modifier = Modifier.heightIn(min = 48.dp).testTag("fly-action-my-code"),
+                            ) { Text(strings.text(UiTextFlyTogether.MY_CODE), maxLines = 1) }
                         }
                     }
                 }
 
-                if (!hasRecent) qrNearbyRow()
-
-                if (online) {
+                if (online && hasRecent) {
                     Row(
                         Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
@@ -689,20 +743,11 @@ internal fun FlightShareSheetBody(
                     ) {
                         Text(strings.text(UiTextFlyTogether.PEOPLE_TITLE), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                         Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                            if (hasRecent) {
-                                TextButton(onClick = { searchOpen = !searchOpen }) {
-                                    Text(strings.text(UiTextFlyTogether.PEOPLE_SEARCH_HINT))
-                                }
+                            TextButton(onClick = { searchOpen = !searchOpen }) {
+                                Text(strings.text(UiTextFlyTogether.PEOPLE_SEARCH_HINT))
                             }
                             TextButton(
-                                onClick = {
-                                    scope.launch {
-                                        runShareCall { api.myPairingCode() }
-                                            .onSuccess { myCode = it }
-                                            .onFailure { setNotice(strings.text(UiTextFlyTogether.ACTION_FAILED), true) }
-                                    }
-                                    view = ShareSheetView.MY_CODE
-                                },
+                                onClick = openCodePanel,
                                 modifier = Modifier.testTag("fly-action-my-code"),
                             ) {
                                 Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -829,42 +874,60 @@ internal fun FlightShareSheetBody(
                     ) { Text(strings.text(UiTextFlyTogether.SEND_RETRY)) }
                 }
 
-                if (selection.isUndoWindowOpen(Clock.System.now().epochSeconds)) {
-                    TextButton(
-                        enabled = !busy,
-                        onClick = {
-                            val ids = selection.lastSentInvitationIds
-                            busy = true
-                            scope.launch {
-                                var withdrawn = 0
-                                var alreadyAccepted = 0
-                                val failedIds = mutableListOf<String>()
-                                ids.forEach { id ->
-                                    runShareCall { api.withdrawInvitation(id) }
-                                        .onSuccess { res ->
-                                            when (res.status) {
-                                                "WITHDRAWN" -> withdrawn++
-                                                "ALREADY_ACCEPTED" -> alreadyAccepted++
-                                                else -> Unit
-                                            }
+                if (undoOpen) {
+                    Surface(
+                        modifier = Modifier.fillMaxWidth(),
+                        shape = RoundedCornerShape(12.dp),
+                        color = MaterialTheme.colorScheme.secondaryContainer,
+                    ) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(start = 14.dp, end = 6.dp, top = 4.dp, bottom = 4.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                        ) {
+                            Text(
+                                strings.text(UiTextFlyTogether.SEND_SUCCESS),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                modifier = Modifier.weight(1f),
+                            )
+                            TextButton(
+                                enabled = !busy,
+                                onClick = {
+                                    val ids = selection.lastSentInvitationIds
+                                    busy = true
+                                    scope.launch {
+                                        var withdrawn = 0
+                                        var alreadyAccepted = 0
+                                        val failedIds = mutableListOf<String>()
+                                        ids.forEach { id ->
+                                            runShareCall { api.withdrawInvitation(id) }
+                                                .onSuccess { res ->
+                                                    when (res.status) {
+                                                        "WITHDRAWN" -> withdrawn++
+                                                        "ALREADY_ACCEPTED" -> alreadyAccepted++
+                                                        else -> Unit
+                                                    }
+                                                }
+                                                .onFailure { failedIds += id }
                                         }
-                                        .onFailure { failedIds += id }
-                                }
-                                selection = selection.copy(
-                                    lastSentInvitationIds = failedIds,
-                                    undoUntilEpochSeconds = if (failedIds.isEmpty()) null else selection.undoUntilEpochSeconds,
-                                )
-                                when {
-                                    failedIds.isNotEmpty() -> setNotice(strings.text(UiTextFlyTogether.UNDO_PARTIAL, withdrawn, failedIds.size), true)
-                                    alreadyAccepted > 0 -> setNotice(strings.text(UiTextFlyTogether.UNDO_ALREADY_ACCEPTED), true)
-                                    else -> setNotice(strings.text(UiTextFlyTogether.UNDONE), false)
-                                }
-                                reloadContext()
-                                busy = false
-                            }
-                        },
-                        modifier = Modifier.testTag("fly-undo-send"),
-                    ) { Text(strings.text(UiTextFlyTogether.UNDO)) }
+                                        selection = selection.copy(
+                                            lastSentInvitationIds = failedIds,
+                                            undoUntilEpochSeconds = if (failedIds.isEmpty()) null else selection.undoUntilEpochSeconds,
+                                        )
+                                        when {
+                                            failedIds.isNotEmpty() -> setNotice(strings.text(UiTextFlyTogether.UNDO_PARTIAL, withdrawn, failedIds.size), true)
+                                            alreadyAccepted > 0 -> setNotice(strings.text(UiTextFlyTogether.UNDO_ALREADY_ACCEPTED), true)
+                                            else -> setNotice(strings.text(UiTextFlyTogether.UNDONE), false)
+                                        }
+                                        reloadContext()
+                                        busy = false
+                                    }
+                                },
+                                modifier = Modifier.testTag("fly-undo-send"),
+                            ) { Text(strings.text(UiTextFlyTogether.UNDO)) }
+                        }
+                    }
                 }
 
                 if (hasSharedContent) {
@@ -877,14 +940,16 @@ internal fun FlightShareSheetBody(
             }
         }
 
-        notice?.let {
-            Text(
-                it,
-                style = MaterialTheme.typography.bodySmall,
-                color = if (noticeIsError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth().testTag("fly-sheet-notice"),
-            )
+        if (!showInlineSentUndo) {
+            notice?.let {
+                Text(
+                    it,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = if (noticeIsError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth().testTag("fly-sheet-notice"),
+                )
+            }
         }
     }
 }

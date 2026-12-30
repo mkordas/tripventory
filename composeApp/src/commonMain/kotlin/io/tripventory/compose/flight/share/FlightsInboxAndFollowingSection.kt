@@ -36,6 +36,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.TripventorySemanticColors
 import io.tripventory.compose.UiStrings
@@ -135,19 +136,20 @@ internal fun FlightsInboxAndFollowingSection(
             )
         }
 
-        Row(
-            Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.Start,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            OutlinedButton(
-                onClick = {
-                    showCodePanel = !showCodePanel
-                    if (!showCodePanel) awaitingApproval = false
-                },
-                modifier = Modifier.heightIn(min = 44.dp).testTag("fly-open-join-code"),
+        if (!showCodePanel) {
+            Row(
+                Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.Start,
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(strings.text(UiTextFlyTogether.INBOX_JOIN_BY_CODE))
+                OutlinedButton(
+                    onClick = {
+                        showCodePanel = true
+                    },
+                    modifier = Modifier.heightIn(min = 44.dp).testTag("fly-open-join-code"),
+                ) {
+                    Text(strings.text(UiTextFlyTogether.INBOX_JOIN_BY_CODE))
+                }
             }
         }
 
@@ -268,7 +270,7 @@ internal fun FlightsInboxAndFollowingSection(
                                     }
                                 }
                             }
-                            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            val joinAction: @Composable (Modifier) -> Unit = { btnMod ->
                                 Button(
                                     enabled = canRespond,
                                     onClick = {
@@ -290,10 +292,12 @@ internal fun FlightsInboxAndFollowingSection(
                                             busyId = null
                                         }
                                     },
-                                    modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("fly-invite-join"),
+                                    modifier = btnMod.heightIn(min = 48.dp).testTag("fly-invite-join"),
                                 ) {
-                                    Text(strings.text(if (isMatch) UiTextFlyTogether.INBOX_MATCH_LINK else UiTextFlyTogether.INBOX_JOIN), maxLines = 1)
+                                    Text(strings.text(if (isMatch) UiTextFlyTogether.INBOX_MATCH_LINK else UiTextFlyTogether.INBOX_JOIN), maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 }
+                            }
+                            val followAction: @Composable (Modifier) -> Unit = { btnMod ->
                                 OutlinedButton(
                                     enabled = canRespond,
                                     onClick = {
@@ -314,9 +318,20 @@ internal fun FlightsInboxAndFollowingSection(
                                             busyId = null
                                         }
                                     },
-                                    modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("fly-invite-follow"),
+                                    modifier = btnMod.heightIn(min = 48.dp).testTag("fly-invite-follow"),
                                 ) {
                                     Text(strings.text(UiTextFlyTogether.INBOX_FOLLOW), maxLines = 1)
+                                }
+                            }
+                            if (isMatch) {
+                                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    joinAction(Modifier.fillMaxWidth())
+                                    followAction(Modifier.fillMaxWidth())
+                                }
+                            } else {
+                                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    joinAction(Modifier.weight(1f))
+                                    followAction(Modifier.weight(1f))
                                 }
                             }
                             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -384,7 +399,10 @@ internal fun FlightsInboxAndFollowingSection(
                         )
                     }
                 } else {
-                    val leg = card.legs.first()
+                    val leg = card.status.activeLegId?.let { aid ->
+                        card.legs.firstOrNull { it.flightId == aid }
+                    } ?: card.legs.first()
+                    val otherLegs = card.legs.filter { it.flightId != leg.flightId }
                     FlightSharePreviewCard(
                         leg = leg,
                         strings = strings,
@@ -393,8 +411,8 @@ internal fun FlightsInboxAndFollowingSection(
                         modifier = Modifier.testTag("fly-following-card-${card.participantId}"),
                         footer = {
                             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                                if (card.legs.size > 1) {
-                                    card.legs.drop(1).forEach { extra ->
+                                if (otherLegs.isNotEmpty()) {
+                                    otherLegs.forEach { extra ->
                                         Text(
                                             "+ ${extra.originIata} → ${extra.destinationIata} · ${extra.flightNumber}",
                                             style = MaterialTheme.typography.labelMedium,
@@ -485,18 +503,17 @@ internal fun FlightsInboxAndFollowingSection(
     }
 }
 
+internal suspend fun fetchPendingFlightInviteCount(api: FlightShareApi): Int =
+    runShareCall { api.inbox().pendingInvitations.size }.getOrDefault(0)
+
 /** Compact Overview contextual banner shown ONLY when there are pending flight invitations. */
 @Composable
 internal fun OverviewPendingInvitesBanner(
-    api: FlightShareApi,
+    count: Int,
     strings: UiStrings,
     onOpenFlights: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var count by remember { mutableStateOf(0) }
-    LaunchedEffect(api) {
-        count = runShareCall { api.inbox().pendingInvitations.size }.getOrDefault(0)
-    }
     if (count <= 0) return
     Surface(
         onClick = onOpenFlights,

@@ -287,6 +287,15 @@ class JdbcFlightShareSessionRepository(private val jdbc: JdbcTemplate) {
     fun findSessionByTokenHash(tokenHash: String): ShareSessionRow? =
         jdbc.query("SELECT * FROM flight_share_session WHERE token_hash = ?", { rs, _ -> mapSession(rs) }, tokenHash).firstOrNull()
 
+    fun findSessionByPreviousTokenHash(tokenHash: String): ShareSessionRow? = jdbc.query(
+        """SELECT s.*
+             FROM flight_share_session s
+             JOIN flight_share_session_previous_token pt ON pt.session_id = s.id
+            WHERE pt.token_hash = ?""",
+        { rs, _ -> mapSession(rs) },
+        tokenHash,
+    ).firstOrNull()
+
     fun findSessionByShortCodeHash(shortCodeHash: String): ShareSessionRow? =
         jdbc.query("SELECT * FROM flight_share_session WHERE short_code_hash = ?", { rs, _ -> mapSession(rs) }, shortCodeHash).firstOrNull()
 
@@ -325,6 +334,14 @@ class JdbcFlightShareSessionRepository(private val jdbc: JdbcTemplate) {
         nearbyMatchNumber: String?,
         nearbyExpiresAt: Instant?,
     ) {
+        jdbc.update(
+            """INSERT INTO flight_share_session_previous_token(token_hash, session_id, retired_at)
+               SELECT token_hash, id, now()
+                 FROM flight_share_session
+                WHERE id = ? AND token_hash IS NOT NULL AND status <> 'REVOKED'
+               ON CONFLICT (token_hash) DO NOTHING""",
+            sessionId,
+        )
         jdbc.update(
             """UPDATE flight_share_session
                   SET status = 'ACTIVE',
@@ -544,6 +561,33 @@ class JdbcFlightShareSessionRepository(private val jdbc: JdbcTemplate) {
             Timestamp.from(now), sessionId,
         )
     }
+
+    /** Revokes active participations in both directions between two blocked accounts. Private flight copies stay intact. */
+    fun revokeParticipantsBetweenUsers(userA: UUID, userB: UUID, now: Instant): Int = jdbc.update(
+        """UPDATE flight_share_participant p
+              SET status = 'REVOKED', left_at = ?
+             FROM flight_share_session s
+            WHERE p.session_id = s.id
+              AND p.status = 'ACTIVE'
+              AND ((s.host_user_id = ? AND p.user_id = ?) OR (s.host_user_id = ? AND p.user_id = ?))""",
+        Timestamp.from(now), userA, userB, userB, userA,
+    )
+
+    /** Revokes observer access delivered via recurring sharing when the sender excludes that flight. */
+    fun revokeRecurringParticipantsForFlight(senderUserId: UUID, recipientUserId: UUID, flightId: UUID, now: Instant): Int = jdbc.update(
+        """UPDATE flight_share_participant p
+              SET status = 'REVOKED', left_at = ?
+             FROM flight_share_session s
+             JOIN flight_share_session_leg l ON l.session_id = s.id
+            WHERE p.session_id = s.id
+              AND s.host_user_id = ?
+              AND s.mode = 'DIRECT_ONLY'
+              AND p.user_id = ?
+              AND p.role = 'FOLLOWER'
+              AND p.status = 'ACTIVE'
+              AND l.host_flight_id = ?""",
+        Timestamp.from(now), senderUserId, recipientUserId, flightId,
+    )
 
     fun updateParticipantAlerts(participantId: UUID, userId: UUID, alerts: AlertPreferencesDto): Boolean =
         jdbc.update(

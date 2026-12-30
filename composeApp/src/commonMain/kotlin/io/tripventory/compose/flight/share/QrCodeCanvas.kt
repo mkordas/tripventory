@@ -129,7 +129,13 @@ internal fun FlightQrHostPanel(
         }
     }
     val countdown = formatMmSs(remainingSeconds)
-    val route = session.legs.firstOrNull()?.let { "${it.originIata} → ${session.legs.last().destinationIata}" }.orEmpty()
+    val firstLeg = session.legs.firstOrNull()
+    val lastLeg = session.legs.lastOrNull()
+    val route = firstLeg?.let { "${it.originIata} → ${lastLeg?.destinationIata ?: it.destinationIata}" }.orEmpty()
+    val flightNo = firstLeg?.flightNumber?.takeIf { it.isNotBlank() }
+    val localDate = firstLeg?.scheduledDepartureLocal?.take(10)?.let { formatLocalizedShortDate(it, strings.language.code) }
+    val senderLabel = session.senderDisplayName?.takeIf { it.isNotBlank() && !it.equals("Traveller", ignoreCase = true) }
+    val headerLine = listOfNotNull(flightNo, route.takeIf { it.isNotBlank() }, localDate).joinToString(" · ")
     val payload = session.qrPayload ?: session.shareUrl ?: session.shortCode.orEmpty()
 
     Column(
@@ -137,12 +143,26 @@ internal fun FlightQrHostPanel(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text(
-            listOfNotNull(route.takeIf { it.isNotBlank() }, session.senderDisplayName?.takeIf { it.isNotBlank() }).joinToString(" · "),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-        )
+        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            if (headerLine.isNotBlank()) {
+                Text(
+                    headerLine,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.testTag("fly-qr-flight-header"),
+                )
+            }
+            if (senderLabel != null) {
+                Text(
+                    senderLabel,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    textAlign = TextAlign.Center,
+                )
+            }
+        }
         if (expired) {
             Surface(
                 shape = RoundedCornerShape(18.dp),
@@ -287,7 +307,7 @@ internal fun FlightQrHostPanel(
                 TextButton(onClick = { bright = !bright }, modifier = Modifier.testTag("fly-qr-brightness")) {
                     Text(strings.text(UiTextFlyTogether.QR_BRIGHTNESS))
                 }
-                if (onStartNearby != null) {
+                if (onStartNearby != null && io.tripventory.compose.platform.flightNearbySupported()) {
                     TextButton(enabled = !busy, onClick = onStartNearby, modifier = Modifier.testTag("fly-qr-nearby")) {
                         Text(strings.text(UiTextFlyTogether.NEARBY))
                     }
@@ -313,4 +333,42 @@ internal fun formatMmSs(totalSeconds: Long): String {
     val m = (totalSeconds / 60L).coerceAtLeast(0L)
     val s = (totalSeconds % 60L).coerceAtLeast(0L)
     return "${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}"
+}
+
+internal fun formatLocalizedShortDate(isoDate: String, languageCode: String): String? {
+    val parts = isoDate.take(10).split("-")
+    if (parts.size != 3) return null
+    val year = parts[0].toIntOrNull() ?: return null
+    val month = parts[1].toIntOrNull()?.takeIf { it in 1..12 } ?: return null
+    val day = parts[2].toIntOrNull()?.takeIf { it in 1..31 } ?: return null
+    return when (languageCode.lowercase().take(2)) {
+        "pl" -> {
+            val m = listOf("sty", "lut", "mar", "kwi", "maj", "cze", "lip", "sie", "wrz", "paź", "lis", "gru")[month - 1]
+            "$day $m $year"
+        }
+        "de" -> {
+            val m = listOf("Jan.", "Feb.", "März", "Apr.", "Mai", "Juni", "Juli", "Aug.", "Sep.", "Okt.", "Nov.", "Dez.")[month - 1]
+            "$day. $m $year"
+        }
+        "es" -> {
+            val m = listOf("ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic")[month - 1]
+            "$day $m $year"
+        }
+        "fr" -> {
+            val m = listOf("janv.", "févr.", "mars", "avr.", "mai", "juin", "juil.", "août", "sept.", "oct.", "nov.", "déc.")[month - 1]
+            "$day $m $year"
+        }
+        "it" -> {
+            val m = listOf("gen", "feb", "mar", "apr", "mag", "giu", "lug", "ago", "set", "ott", "nov", "dic")[month - 1]
+            "$day $m $year"
+        }
+        "pt" -> {
+            val m = listOf("jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez")[month - 1]
+            "$day $m $year"
+        }
+        else -> {
+            val m = listOf("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")[month - 1]
+            "$m $day, $year"
+        }
+    }
 }

@@ -298,7 +298,7 @@ internal fun FlightSharePreviewCard(
         statusSnapshot?.terminal?.takeIf { it.isNotBlank() }?.let { "T$it" },
         statusSnapshot?.gate?.takeIf { it.isNotBlank() }?.let { "Gate $it" },
     ).joinToString(" · ")
-    val dateLabel = leg.scheduledDepartureLocal?.take(10).orEmpty()
+    val dateLabel = formatLocalizedShortDate(leg.scheduledDepartureLocal.orEmpty(), strings.language.code).orEmpty()
     val meta = listOfNotNull(
         leg.flightNumber.takeIf { it.isNotBlank() },
         dateLabel.takeIf { it.isNotBlank() },

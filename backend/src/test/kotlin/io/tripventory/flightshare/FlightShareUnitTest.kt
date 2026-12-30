@@ -273,4 +273,106 @@ class FlightShareUnitTest {
         assertEquals(io.tripventory.shared.api.SharedFlightStatusKind.PERSONALLY_CONFIRMED, personal.kind)
         assertEquals("Marek", personal.personalConfirmedByName)
     }
+
+    @Test
+    fun `three-leg status tracks clock across planned connection, active layover, leg 2 flight, delay, overnight, and no-provider`() {
+        val sessions = org.mockito.Mockito.mock(io.tripventory.flightshare.infrastructure.jdbc.JdbcFlightShareSessionRepository::class.java)
+        val liveTracks = org.mockito.Mockito.mock(io.tripventory.aviation.infrastructure.jdbc.JdbcLiveFlightTrackRepository::class.java)
+        val hostId = java.util.UUID.randomUUID()
+        val sessionId = java.util.UUID.randomUUID()
+        val f1 = java.util.UUID.randomUUID()
+        val f2 = java.util.UUID.randomUUID()
+        val f3 = java.util.UUID.randomUUID()
+
+        fun sLeg(
+            id: java.util.UUID, order: Int, orig: String, dest: String, num: String,
+            depUtc: String, arrUtc: String, depLocal: String, arrLocal: String,
+            depZone: String, arrZone: String,
+        ) = io.tripventory.flightshare.infrastructure.jdbc.SessionLegRow(
+            id = id, sessionId = sessionId, hostFlightId = id, legOrder = order,
+            canonicalKey = "$orig-$dest-$num", flightNumber = num, airlineCode = "TK", operatingCarrierCode = "TK",
+            originAirportId = null, destinationAirportId = null, originIata = orig, destinationIata = dest,
+            originCity = orig, destinationCity = dest, scheduledDepLocal = depLocal, scheduledArrLocal = arrLocal,
+            departureZone = depZone, arrivalZone = arrZone,
+            scheduledDepAt = Instant.parse(depUtc), scheduledArrAt = Instant.parse(arrUtc),
+            dateOnly = false, flightStatus = "PLANNED",
+            originLat = null, originLon = null, destLat = null, destLon = null,
+        )
+
+        val l1 = sLeg(f1, 0, "KRK", "IST", "TK1272", "2027-08-01T08:00:00Z", "2027-08-01T10:30:00Z", "2027-08-01T10:00", "2027-08-01T13:30", "Europe/Warsaw", "Europe/Istanbul")
+        val l2 = sLeg(f2, 1, "IST", "EBB", "TK606", "2027-08-01T13:00:00Z", "2027-08-01T19:30:00Z", "2027-08-01T16:00", "2027-08-01T22:30", "Europe/Istanbul", "Africa/Kampala")
+        val l3 = sLeg(f3, 2, "EBB", "NBO", "KQ411", "2027-08-01T22:00:00Z", "2027-08-01T23:20:00Z", "2027-08-02T01:00", "2027-08-02T02:20", "Africa/Kampala", "Africa/Nairobi")
+        val legs = listOf(l1, l2, l3)
+
+        fun svcAt(iso: String) = io.tripventory.flightshare.application.FlightShareStatusService(
+            sessions, liveTracks, java.time.Clock.fixed(Instant.parse(iso), java.time.ZoneOffset.UTC),
+        )
+
+        // 1. Before leg 1 departure -> planned connection (connectionInProgress = false), activeLegId = l1
+        val before = svcAt("2027-08-01T06:00:00Z").statusForLegs(legs, hostId, "Marek")
+        assertEquals(io.tripventory.shared.api.SharedFlightStatusKind.CONNECTION, before.kind)
+        assertFalse(before.connectionInProgress)
+        assertEquals(f1.toString(), before.activeLegId)
+        assertEquals("IST", before.connectionAirportIata)
+        assertEquals(150, before.connectionWaitMinutes)
+
+        // 2. Leg 1 personal arrival confirmed does NOT end 3-leg journey!
+        org.mockito.Mockito.`when`(sessions.findPersonalArrival(f1, hostId)).thenReturn(Instant.parse("2027-08-01T10:35:00Z"))
+
+        // 3. After leg 1 scheduled arrival (no provider): active connection IN PROGRESS (NEVER ends journey or fabricates aircraft landing!)
+        val layover = svcAt("2027-08-01T11:30:00Z").statusForLegs(legs, hostId, "Marek")
+        assertEquals(io.tripventory.shared.api.SharedFlightStatusKind.CONNECTION, layover.kind)
+        assertTrue(layover.connectionInProgress)
+        assertEquals(f2.toString(), layover.activeLegId)
+        assertNull(layover.aircraftLandedAtUtc)
+
+        // 4. During leg 2 (no provider): active leg 2 with planned onward connection at EBB (not leg 1)
+        val duringLeg2 = svcAt("2027-08-01T15:00:00Z").statusForLegs(legs, hostId, "Marek")
+        assertEquals(io.tripventory.shared.api.SharedFlightStatusKind.CONNECTION, duringLeg2.kind)
+        assertFalse(duringLeg2.connectionInProgress)
+        assertEquals(f2.toString(), duringLeg2.activeLegId)
+        assertEquals("EBB", duringLeg2.connectionAirportIata)
+
+        // 5. After leg 3 scheduled arrival (no provider): STALE_OR_UNKNOWN, never fabricates LANDED
+        val afterAll = svcAt("2027-08-02T01:00:00Z").statusForLegs(legs, hostId, "Marek")
+        assertEquals(io.tripventory.shared.api.SharedFlightStatusKind.STALE_OR_UNKNOWN, afterAll.kind)
+        assertEquals(f3.toString(), afterAll.activeLegId)
+        assertNull(afterAll.aircraftLandedAtUtc)
+
+        // 6. Leg-2-only observer sees only leg 2
+        val leg2Only = svcAt("2027-08-01T11:30:00Z").statusForLegs(listOf(l2), hostId, "Marek")
+        assertEquals(io.tripventory.shared.api.SharedFlightStatusKind.SCHEDULED, leg2Only.kind)
+        assertEquals(f2.toString(), leg2Only.activeLegId)
+
+        // 7. Provider-confirmed leg 1 landing + leg 2 delayed updates wait minutes accurately
+        val k1 = io.tripventory.aviation.application.LiveFlightKey("TK1272", java.time.LocalDate.of(2027, 8, 1), "KRK", "IST", l1.scheduledDepAt!!)
+        val k2 = io.tripventory.aviation.application.LiveFlightKey("TK606", java.time.LocalDate.of(2027, 8, 1), "IST", "EBB", l2.scheduledDepAt!!)
+        val t1Landed = io.tripventory.aviation.infrastructure.jdbc.StoredLiveFlightTrack(
+            id = java.util.UUID.randomUUID(), key = k1, providerCode = "TEST", operationalStatus = "LANDED", phase = "LANDED",
+            latitude = null, longitude = null, altitudeMeters = null, groundSpeedKmh = null, headingDegrees = null, verticalSpeedMps = null,
+            observedAt = Instant.parse("2027-08-01T10:45:00Z"), revisedDepartureAt = null, revisedArrivalAt = Instant.parse("2027-08-01T10:45:00Z"),
+            runwayDepartureAt = null, runwayArrivalAt = Instant.parse("2027-08-01T10:45:00Z"), actualDestinationIata = null,
+            aircraftRegistration = null, lastPolledAt = Instant.parse("2027-08-01T10:46:00Z"), nextPollAfter = null, trackingStopped = true,
+        )
+        val t2Delayed = io.tripventory.aviation.infrastructure.jdbc.StoredLiveFlightTrack(
+            id = java.util.UUID.randomUUID(), key = k2, providerCode = "TEST", operationalStatus = "DELAYED", phase = "SCHEDULED",
+            latitude = null, longitude = null, altitudeMeters = null, groundSpeedKmh = null, headingDegrees = null, verticalSpeedMps = null,
+            observedAt = Instant.parse("2027-08-01T11:25:00Z"), revisedDepartureAt = Instant.parse("2027-08-01T13:30:00Z"), revisedArrivalAt = null,
+            runwayDepartureAt = null, runwayArrivalAt = null, actualDestinationIata = null,
+            aircraftRegistration = null, lastPolledAt = Instant.parse("2027-08-01T11:25:00Z"), nextPollAfter = null, trackingStopped = false,
+        )
+        org.mockito.Mockito.`when`(liveTracks.findByKey(k1, false)).thenReturn(t1Landed)
+        org.mockito.Mockito.`when`(liveTracks.findByKey(k2, false)).thenReturn(t2Delayed)
+        val delayedConn = svcAt("2027-08-01T11:30:00Z").statusForLegs(legs, hostId, "Marek")
+        assertEquals(io.tripventory.shared.api.SharedFlightStatusKind.CONNECTION, delayedConn.kind)
+        assertTrue(delayedConn.connectionInProgress)
+        assertEquals(165, delayedConn.connectionWaitMinutes) // 10:45 -> 13:30 = 165 min
+        assertEquals("2027-08-01T16:30", delayedConn.connectionNextDepartureLocal)
+
+        // 8. Final leg personal confirmation completes journey
+        org.mockito.Mockito.`when`(sessions.findPersonalArrival(f3, hostId)).thenReturn(Instant.parse("2027-08-02T00:05:00Z"))
+        val done = svcAt("2027-08-02T00:10:00Z").statusForLegs(legs, hostId, "Marek")
+        assertEquals(io.tripventory.shared.api.SharedFlightStatusKind.PERSONALLY_CONFIRMED, done.kind)
+        assertEquals(f3.toString(), done.activeLegId)
+    }
 }

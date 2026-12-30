@@ -110,4 +110,9 @@ internal object UiTextFlyTogether {
     const val LEGS_SELECT_HINT = "fly.legs.select_hint"
     const val GUEST_STORAGE_DISABLED = "fly.guest.storage_disabled"
     const val GUEST_LEFT = "fly.guest.left"
+    const val INVITE_BY_CODE = "fly.action.invite_by_code"
+    const val CODE_ENTRY_TITLE = "fly.code_entry.title"
+    const val CODE_ENTRY_SUBTITLE = "fly.code_entry.subtitle"
+    const val PERSONAL_CODE_NOTE = "fly.my_code.personal_note"
+    const val WEB_LINK_UNCONFIGURED = "fly.web_link_unconfigured"
 }

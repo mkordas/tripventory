@@ -51,6 +51,51 @@ internal fun FlightShareMyCodePanel(
     onNotice: (String, Boolean) -> Unit,
 ) {
     Text(
+        strings.text(UiTextFlyTogether.PERSONAL_CODE_NOTE),
+        style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+    OutlinedTextField(
+        value = pairingInput,
+        onValueChange = { raw ->
+            onPairingInputChanged(raw.trim().uppercase().filter { it.isLetterOrDigit() || it == '-' }.take(12))
+        },
+        label = { Text(strings.text(UiTextFlyTogether.RESOLVE_CODE_HINT)) },
+        singleLine = true,
+        modifier = Modifier.fillMaxWidth().testTag("fly-pairing-input"),
+    )
+    Button(
+        enabled = pairingInput.replace("-", "").length >= 6 && !busy,
+        onClick = {
+            onBusyChanged(true)
+            scope.launch {
+                runShareCall { api.resolvePairingCode(pairingInput.trim()) }
+                    .onSuccess { peer ->
+                        onPeerResolved(
+                            ShareRecipientOptionDto(
+                                userId = peer.userId,
+                                displayName = peer.displayName,
+                                initials = peer.initials,
+                                avatarColorKey = peer.avatarColorKey,
+                                reasonKind = "PAIRING_CODE",
+                            ),
+                        )
+                    }
+                    .onFailure { err ->
+                        val msg = err.message.orEmpty()
+                        val isNotFound = msg.contains("400") || msg.contains("404") || msg.contains("invalid", ignoreCase = true)
+                        onNotice(
+                            strings.text(if (isNotFound) UiTextFlyTogether.CODE_INVALID else UiTextFlyTogether.ACTION_FAILED),
+                            true,
+                        )
+                    }
+                onBusyChanged(false)
+            }
+        },
+        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("fly-pairing-resolve-btn"),
+    ) { Text(strings.text(UiTextFlyTogether.RESOLVE_CODE_ACTION)) }
+    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+    Text(
         strings.text(UiTextFlyTogether.MY_CODE_HINT),
         style = MaterialTheme.typography.bodyMedium,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -99,44 +144,6 @@ internal fun FlightShareMyCodePanel(
             modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("fly-my-code-revoke"),
         ) { Text(strings.text(UiTextFlyTogether.MY_CODE_REVOKE)) }
     }
-    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-    OutlinedTextField(
-        value = pairingInput,
-        onValueChange = { onPairingInputChanged(it.uppercase().take(12)) },
-        label = { Text(strings.text(UiTextFlyTogether.RESOLVE_CODE_HINT)) },
-        singleLine = true,
-        modifier = Modifier.fillMaxWidth().testTag("fly-pairing-input"),
-    )
-    Button(
-        enabled = pairingInput.length >= 8 && !busy,
-        onClick = {
-            onBusyChanged(true)
-            scope.launch {
-                runShareCall { api.resolvePairingCode(pairingInput) }
-                    .onSuccess { peer ->
-                        onPeerResolved(
-                            ShareRecipientOptionDto(
-                                userId = peer.userId,
-                                displayName = peer.displayName,
-                                initials = peer.initials,
-                                avatarColorKey = peer.avatarColorKey,
-                                reasonKind = "PAIRING_CODE",
-                            ),
-                        )
-                    }
-                    .onFailure { err ->
-                        val msg = err.message.orEmpty()
-                        val isNotFound = msg.contains("400") || msg.contains("404") || msg.contains("invalid", ignoreCase = true)
-                        onNotice(
-                            strings.text(if (isNotFound) UiTextFlyTogether.CODE_INVALID else UiTextFlyTogether.ACTION_FAILED),
-                            true,
-                        )
-                    }
-                onBusyChanged(false)
-            }
-        },
-        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("fly-pairing-resolve-btn"),
-    ) { Text(strings.text(UiTextFlyTogether.RESOLVE_CODE_ACTION)) }
 }
 
 /** Extracted Manage Sharing panel with pending sent invitations, honest withdraw results, approvals, and safe export. */
@@ -152,6 +159,7 @@ internal fun FlightShareManagePanel(
     onReload: suspend () -> Unit,
     onNotice: (String, Boolean) -> Unit,
     saveBinary: (String, String, ByteArray, Boolean) -> Boolean,
+    onSessionRevoked: (String) -> Unit = {},
 ) {
     ctx?.pendingJoinRequests?.forEach { req ->
         Surface(
@@ -278,7 +286,10 @@ internal fun FlightShareManagePanel(
                             onBusyChanged(true)
                             scope.launch {
                                 runShareCall { api.revokeSession(share.sessionId) }
-                                    .onSuccess { onReload() }
+                                    .onSuccess {
+                                        onSessionRevoked(share.sessionId)
+                                        onReload()
+                                    }
                                     .onFailure { onNotice(strings.text(UiTextFlyTogether.ACTION_FAILED), true) }
                                 onBusyChanged(false)
                             }

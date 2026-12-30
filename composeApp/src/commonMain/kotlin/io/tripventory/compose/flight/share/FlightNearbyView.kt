@@ -256,8 +256,11 @@ internal fun JoinByCodeAndNearbyPanel(
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
                 Text(
                     strings.text(
-                        if (radioStatus == NearbyRadioStatus.ACTIVE) UiTextFlyTogether.NEARBY_JOIN_TITLE
-                        else UiTextFlyTogether.INBOX_JOIN_BY_CODE,
+                        when {
+                            radioStatus == NearbyRadioStatus.ACTIVE -> UiTextFlyTogether.NEARBY_JOIN_TITLE
+                            !supported -> UiTextFlyTogether.CODE_ENTRY_TITLE
+                            else -> UiTextFlyTogether.INBOX_JOIN_BY_CODE
+                        },
                     ),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.Bold,
@@ -265,10 +268,11 @@ internal fun JoinByCodeAndNearbyPanel(
                 ActiveDiscoveryRing(active = radioStatus == NearbyRadioStatus.ACTIVE)
             }
             Text(
-                when (radioStatus) {
-                    NearbyRadioStatus.ACTIVE -> strings.text(UiTextFlyTogether.NEARBY_JOIN_HINT)
-                    NearbyRadioStatus.BLUETOOTH_OFF -> strings.text(UiTextFlyTogether.NEARBY_BLUETOOTH_OFF)
-                    NearbyRadioStatus.PERMISSION_DENIED -> strings.text(UiTextFlyTogether.NEARBY_PERMISSION)
+                when {
+                    !supported -> strings.text(UiTextFlyTogether.CODE_ENTRY_SUBTITLE)
+                    radioStatus == NearbyRadioStatus.ACTIVE -> strings.text(UiTextFlyTogether.NEARBY_JOIN_HINT)
+                    radioStatus == NearbyRadioStatus.BLUETOOTH_OFF -> strings.text(UiTextFlyTogether.NEARBY_BLUETOOTH_OFF)
+                    radioStatus == NearbyRadioStatus.PERMISSION_DENIED -> strings.text(UiTextFlyTogether.NEARBY_PERMISSION)
                     else -> strings.text(UiTextFlyTogether.NEARBY_UNSUPPORTED)
                 },
                 style = MaterialTheme.typography.bodySmall,
@@ -311,7 +315,9 @@ internal fun JoinByCodeAndNearbyPanel(
             }
             OutlinedTextField(
                 value = code,
-                onValueChange = { code = it.uppercase().take(10) },
+                onValueChange = { raw ->
+                    code = raw.trim().uppercase().filter { it.isLetterOrDigit() || it == '-' }.take(10)
+                },
                 label = { Text(strings.text(UiTextFlyTogether.CODE_ENTRY_HINT)) },
                 singleLine = true,
                 modifier = Modifier.fillMaxWidth().testTag("fly-code-input"),
@@ -325,16 +331,17 @@ internal fun JoinByCodeAndNearbyPanel(
                     modifier = Modifier.testTag("fly-code-feedback"),
                 )
             }
+            val cleanedCode = code.replace("-", "").replace(" ", "")
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(onClick = onDone, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
                     Text(strings.text(UiTextFlyTogether.CLOSE))
                 }
                 Button(
-                    enabled = !busy && code.replace("-", "").length >= 6,
+                    enabled = !busy && cleanedCode.length >= 6,
                     onClick = {
                         busy = true
                         scope.launch {
-                            val result = runShareCall { api.joinRequest(JoinByCodeRequestDto(shortCode = code)) }
+                            val result = runShareCall { api.joinRequest(JoinByCodeRequestDto(shortCode = cleanedCode)) }
                             result.onSuccess { res ->
                                 when (res.status) {
                                     "PENDING_APPROVAL" -> { isError = false; onJoinedOrPending(); feedback = strings.text(UiTextFlyTogether.CODE_PENDING_APPROVAL) }

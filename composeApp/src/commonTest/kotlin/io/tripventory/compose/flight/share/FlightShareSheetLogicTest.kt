@@ -101,6 +101,11 @@ class FlightShareSheetLogicTest {
             UiTextFlyTogether.LEGS_SELECT_HINT,
             UiTextFlyTogether.GUEST_STORAGE_DISABLED,
             UiTextFlyTogether.GUEST_LEFT,
+            UiTextFlyTogether.INVITE_BY_CODE,
+            UiTextFlyTogether.CODE_ENTRY_TITLE,
+            UiTextFlyTogether.CODE_ENTRY_SUBTITLE,
+            UiTextFlyTogether.PERSONAL_CODE_NOTE,
+            UiTextFlyTogether.WEB_LINK_UNCONFIGURED,
         )
         UiLanguages.supported.forEach { lang ->
             val strings = UiStrings(lang)
@@ -110,6 +115,39 @@ class FlightShareSheetLogicTest {
             }
         }
         assertFalse(en.text(UiTextFlyTogether.QR_SUBTITLE).contains("ABC123"))
+    }
+
+    @Test
+    fun `FlightCalendarFile buildMulti emits unique UIDs per leg with zero booking codes`() {
+        val leg1 = io.tripventory.shared.domain.FlightShareFacts(
+            flightId = "leg-1", flightNumber = "TK1272", originIata = "KRK", destinationIata = "IST",
+            originName = "Krakow", destinationName = "Istanbul",
+            departureLocal = "2027-08-01T10:00", arrivalLocal = "2027-08-01T13:30",
+            departureInstantUtc = "2027-08-01T08:00:00Z", arrivalInstantUtc = "2027-08-01T10:30:00Z",
+            bookingCode = null,
+        )
+        val leg2 = io.tripventory.shared.domain.FlightShareFacts(
+            flightId = "leg-2", flightNumber = "TK606", originIata = "IST", destinationIata = "EBB",
+            originName = "Istanbul", destinationName = "Entebbe",
+            departureLocal = "2027-08-01T16:00", arrivalLocal = "2027-08-01T22:30",
+            departureInstantUtc = "2027-08-01T13:00:00Z", arrivalInstantUtc = "2027-08-01T19:30:00Z",
+            bookingCode = null,
+        )
+        val ics = io.tripventory.shared.domain.FlightCalendarFile.buildMulti(
+            listOf(leg1 to false, leg2 to false),
+            kotlin.time.Instant.parse("2027-07-01T00:00:00Z"),
+        )!!
+        assertEquals(2, Regex("BEGIN:VEVENT").findAll(ics).count())
+        assertTrue(ics.contains("UID:flight-leg-1@tripventory"))
+        assertTrue(ics.contains("UID:flight-leg-2@tripventory"))
+        assertFalse(ics.contains("Booking"))
+    }
+
+    @Test
+    fun `formatLocalizedShortDate renders EN and PL dates cleanly`() {
+        assertEquals("14 cze 2027", formatLocalizedShortDate("2027-06-14", "pl"))
+        assertEquals("Jun 14, 2027", formatLocalizedShortDate("2027-06-14", "en"))
+        assertNull(formatLocalizedShortDate("invalid", "en"))
     }
 
     @Test

@@ -47,6 +47,8 @@ data class RecurringShareRow(
     val senderUserId: UUID,
     val recipientUserId: UUID,
     val status: String,
+    val pausedByUserId: UUID? = null,
+    val activatedAt: Instant? = null,
     val createdAt: Instant,
 )
 
@@ -245,6 +247,9 @@ class JdbcFlightShareAudienceRepository(private val jdbc: JdbcTemplate) {
     fun findInvitationById(id: UUID): InvitationRow? =
         jdbc.query("SELECT * FROM flight_share_invitation WHERE id = ?", { rs, _ -> mapInvitation(rs) }, id).firstOrNull()
 
+    fun lockInvitationForUpdate(id: UUID): InvitationRow? =
+        jdbc.query("SELECT * FROM flight_share_invitation WHERE id = ? FOR UPDATE", { rs, _ -> mapInvitation(rs) }, id).firstOrNull()
+
     fun findInvitationBySessionAndRecipient(sessionId: UUID, recipientUserId: UUID): InvitationRow? =
         jdbc.query(
             "SELECT * FROM flight_share_invitation WHERE session_id = ? AND recipient_user_id = ? ORDER BY created_at DESC LIMIT 1",
@@ -263,7 +268,7 @@ class JdbcFlightShareAudienceRepository(private val jdbc: JdbcTemplate) {
     fun listHostPendingApprovals(hostUserId: UUID): List<InvitationRow> = jdbc.query(
         """SELECT i.* FROM flight_share_invitation i
              JOIN flight_share_session s ON s.id = i.session_id
-            WHERE s.host_user_id = ? AND i.status = 'PENDING_APPROVAL'
+            WHERE s.host_user_id = ? AND i.status = 'PENDING_APPROVAL' AND s.status = 'ACTIVE'
             ORDER BY i.created_at ASC""",
         { rs, _ -> mapInvitation(rs) },
         hostUserId,
@@ -313,49 +318,80 @@ class JdbcFlightShareAudienceRepository(private val jdbc: JdbcTemplate) {
         ) > 0
     }
 
-    fun insertRecurringShare(id: UUID, senderUserId: UUID, recipientUserId: UUID, now: Instant) {
+    fun expirePendingApprovalsForSession(sessionId: UUID, now: Instant): Int = jdbc.update(
+        "UPDATE flight_share_invitation SET status = 'EXPIRED', responded_at = ? WHERE session_id = ? AND status = 'PENDING_APPROVAL'",
+        Timestamp.from(now), sessionId,
+    )
+
+    fun expireInvitationsBetweenUsers(userA: UUID, userB: UUID, now: Instant): Int = jdbc.update(
+        """UPDATE flight_share_invitation
+              SET status = 'EXPIRED', responded_at = ?
+            WHERE status IN ('PENDING', 'PENDING_APPROVAL')
+              AND ((sender_user_id = ? AND recipient_user_id = ?) OR (sender_user_id = ? AND recipient_user_id = ?))""",
+        Timestamp.from(now), userA, userB, userB, userA,
+    )
+
+    fun revokeRecurringSharesBetweenUsers(userA: UUID, userB: UUID, now: Instant): Int = jdbc.update(
+        """UPDATE flight_recurring_share
+              SET status = 'REVOKED', paused_by_user_id = NULL, updated_at = ?
+            WHERE status <> 'REVOKED'
+              AND ((sender_user_id = ? AND recipient_user_id = ?) OR (sender_user_id = ? AND recipient_user_id = ?))""",
+        Timestamp.from(now), userA, userB, userB, userA,
+    )
+
+    fun insertRecurringShare(id: UUID, senderUserId: UUID, recipientUserId: UUID, now: Instant): RecurringShareRow {
         jdbc.update(
-            """INSERT INTO flight_recurring_share(id, sender_user_id, recipient_user_id, status, created_at, updated_at)
-               VALUES (?,?,?,'PENDING',?,?)
-               ON CONFLICT (sender_user_id, recipient_user_id) DO UPDATE
-               SET status = CASE WHEN flight_recurring_share.status = 'REVOKED' THEN 'PENDING' ELSE flight_recurring_share.status END,
-                   updated_at = EXCLUDED.updated_at""",
+            """INSERT INTO flight_recurring_share(id, sender_user_id, recipient_user_id, status, paused_by_user_id, activated_at, created_at, updated_at)
+               VALUES (?,?,?,'PENDING',NULL,NULL,?,?)
+               ON CONFLICT (sender_user_id, recipient_user_id) DO NOTHING""",
             id, senderUserId, recipientUserId, Timestamp.from(now), Timestamp.from(now),
         )
+        return jdbc.query(
+            "SELECT * FROM flight_recurring_share WHERE sender_user_id = ? AND recipient_user_id = ? FOR UPDATE",
+            { rs, _ -> mapRecurringShare(rs) },
+            senderUserId, recipientUserId,
+        ).first()
     }
 
     fun listRecurringSharesForUser(userId: UUID): List<RecurringShareRow> = jdbc.query(
         """SELECT * FROM flight_recurring_share
             WHERE (sender_user_id = ? OR recipient_user_id = ?) AND status <> 'REVOKED'
             ORDER BY created_at DESC""",
-        { rs, _ ->
-            RecurringShareRow(
-                id = rs.getObject("id", UUID::class.java),
-                senderUserId = rs.getObject("sender_user_id", UUID::class.java),
-                recipientUserId = rs.getObject("recipient_user_id", UUID::class.java),
-                status = rs.getString("status"),
-                createdAt = rs.getTimestamp("created_at").toInstant(),
-            )
-        },
+        { rs, _ -> mapRecurringShare(rs) },
         userId, userId,
+    )
+
+    fun listActiveRecurringSharesForSender(senderUserId: UUID): List<RecurringShareRow> = jdbc.query(
+        """SELECT * FROM flight_recurring_share
+            WHERE sender_user_id = ? AND status = 'ACTIVE' AND activated_at IS NOT NULL
+            ORDER BY created_at ASC""",
+        { rs, _ -> mapRecurringShare(rs) },
+        senderUserId,
     )
 
     fun findRecurringShare(id: UUID): RecurringShareRow? = jdbc.query(
         "SELECT * FROM flight_recurring_share WHERE id = ?",
-        { rs, _ ->
-            RecurringShareRow(
-                id = rs.getObject("id", UUID::class.java),
-                senderUserId = rs.getObject("sender_user_id", UUID::class.java),
-                recipientUserId = rs.getObject("recipient_user_id", UUID::class.java),
-                status = rs.getString("status"),
-                createdAt = rs.getTimestamp("created_at").toInstant(),
-            )
-        },
+        { rs, _ -> mapRecurringShare(rs) },
         id,
     ).firstOrNull()
 
-    fun updateRecurringStatus(id: UUID, status: String, now: Instant) {
-        jdbc.update("UPDATE flight_recurring_share SET status = ?, updated_at = ? WHERE id = ?", status, Timestamp.from(now), id)
+    fun lockRecurringShareForUpdate(id: UUID): RecurringShareRow? = jdbc.query(
+        "SELECT * FROM flight_recurring_share WHERE id = ? FOR UPDATE",
+        { rs, _ -> mapRecurringShare(rs) },
+        id,
+    ).firstOrNull()
+
+    fun updateRecurringState(id: UUID, status: String, pausedByUserId: UUID?, activatedAt: Instant?, now: Instant) {
+        jdbc.update(
+            """UPDATE flight_recurring_share
+                  SET status = ?, paused_by_user_id = ?, activated_at = ?, updated_at = ?
+                WHERE id = ?""",
+            status, pausedByUserId, activatedAt?.let(Timestamp::from), Timestamp.from(now), id,
+        )
+    }
+
+    fun clearRecurringExclusions(shareId: UUID) {
+        jdbc.update("DELETE FROM flight_recurring_exclusion WHERE share_id = ?", shareId)
     }
 
     fun listRecurringExclusions(shareId: UUID): List<UUID> = jdbc.query(
@@ -374,6 +410,16 @@ class JdbcFlightShareAudienceRepository(private val jdbc: JdbcTemplate) {
             jdbc.update("DELETE FROM flight_recurring_exclusion WHERE share_id = ? AND flight_id = ?", shareId, flightId)
         }
     }
+
+    private fun mapRecurringShare(rs: ResultSet) = RecurringShareRow(
+        id = rs.getObject("id", UUID::class.java),
+        senderUserId = rs.getObject("sender_user_id", UUID::class.java),
+        recipientUserId = rs.getObject("recipient_user_id", UUID::class.java),
+        status = rs.getString("status"),
+        pausedByUserId = rs.getObject("paused_by_user_id", UUID::class.java),
+        activatedAt = rs.getTimestamp("activated_at")?.toInstant(),
+        createdAt = rs.getTimestamp("created_at").toInstant(),
+    )
 
     private fun mapConnection(rs: ResultSet) = ConnectionRow(
         userId = rs.getObject("user_id", UUID::class.java),

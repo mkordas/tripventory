@@ -315,6 +315,8 @@ data class SharedFlightStatusSnapshotDto(
     val illustrativeProgress: Boolean = false,
     val gate: String? = null,
     val terminal: String? = null,
+    val activeLegId: String? = null,
+    val connectionInProgress: Boolean = false,
 )
 
 @Serializable

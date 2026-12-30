@@ -157,11 +157,20 @@ CREATE TABLE flight_share_alert_event (
 );
 CREATE INDEX ix_fsae_session_time ON flight_share_alert_event(session_id, occurred_at DESC);
 
+CREATE TABLE flight_share_session_previous_token (
+    token_hash          CHAR(64) PRIMARY KEY,
+    session_id          UUID NOT NULL REFERENCES flight_share_session(id) ON DELETE CASCADE,
+    retired_at          TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+CREATE INDEX ix_fsspt_session ON flight_share_session_previous_token(session_id);
+
 CREATE TABLE flight_recurring_share (
     id                  UUID PRIMARY KEY,
     sender_user_id      UUID NOT NULL REFERENCES app_user(id) ON DELETE CASCADE,
     recipient_user_id   UUID NOT NULL REFERENCES app_user(id) ON DELETE CASCADE,
     status              VARCHAR(24) NOT NULL DEFAULT 'PENDING',
+    paused_by_user_id   UUID REFERENCES app_user(id) ON DELETE SET NULL,
+    activated_at        TIMESTAMPTZ,
     created_at          TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at          TIMESTAMPTZ NOT NULL DEFAULT now(),
     CONSTRAINT ck_frs_not_self CHECK (sender_user_id <> recipient_user_id),

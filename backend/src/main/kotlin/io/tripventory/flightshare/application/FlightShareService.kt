@@ -1,5 +1,6 @@
 package io.tripventory.flightshare.application
 
+import io.tripventory.aviation.application.FlightActivityRepository
 import io.tripventory.aviation.application.ManualFlightCommand
 import io.tripventory.aviation.application.ManualFlightMoment
 import io.tripventory.aviation.application.ManualFlightService
@@ -52,6 +53,7 @@ import io.tripventory.shared.flight.share.FlightShareCardModel
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import java.net.URI
 import java.nio.charset.StandardCharsets
 import java.time.Clock
 import java.time.Duration
@@ -60,7 +62,9 @@ import java.util.UUID
 
 /**
  * Orchestrates Fly Together private invitations, repeat travel suggestions, QR/short-code/Nearby sessions,
- * durable recipient inbox, canonical codeshare linking, observer access, personal arrivals, and recurring sharing.
+ * durable recipient inbox, canonical codeshare linking, observer access, and personal arrivals.
+ *
+ * LOCK ORDERING INVARIANT: `session (FOR UPDATE) -> invitation (FOR UPDATE) -> userTimeline`.
  *
  * PRIVACY INVARIANTS:
  * - Opening the share sheet creates zero links, sends zero invites, and starts zero radios.
@@ -74,6 +78,7 @@ class FlightShareService(
     private val audience: JdbcFlightShareAudienceRepository,
     private val statusService: FlightShareStatusService,
     private val manualFlights: ManualFlightService,
+    private val flightActivities: FlightActivityRepository,
     @Value("\${tripventory.web-base-url:}") private val configuredWebBaseUrl: String = "",
     private val clock: Clock = Clock.systemUTC(),
 ) {
@@ -138,10 +143,15 @@ class FlightShareService(
         val pendingRequests = mutableListOf<HostJoinRequestDto>()
         val pendingSent = mutableListOf<PendingSentInvitationDto>()
         val summaries = hostSessions.map { s ->
+            val effectiveStatus = effectiveSessionStatus(s, now)
             val parts = sessions.listParticipantsForSession(s.id)
+                .filter { p -> p.userId == null || !audience.isBlockedEitherWay(userId, p.userId) }
             allParticipants += parts
             val invites = audience.listInvitationsForSession(s.id)
-            val approvals = invites.filter { it.status == "PENDING_APPROVAL" }
+                .filter { !audience.isBlockedEitherWay(userId, it.recipientUserId) }
+            val approvals = if (effectiveStatus == "ACTIVE") {
+                invites.filter { it.status == "PENDING_APPROVAL" }
+            } else emptyList()
             val sentPending = invites.filter { it.status == "PENDING" && it.senderUserId == userId }
             val inviteUserNames = audience.userDisplayNames((approvals + sentPending).map { it.recipientUserId }.toSet())
             approvals.forEach { inv ->
@@ -169,7 +179,6 @@ class FlightShareService(
                     undoUntilUtc = inv.undoUntilAt?.toString(),
                 )
             }
-            val effectiveStatus = effectiveSessionStatus(s, now)
             ActiveFlightShareSummaryDto(
                 sessionId = s.id.toString(),
                 mode = s.mode,
@@ -231,7 +240,7 @@ class FlightShareService(
             personalArrivalConfirmedAt = sessions.findPersonalArrival(flightId, userId)?.toString(),
             senderDisplayName = audience.userDisplayName(userId),
             myPairingCode = pairing,
-            webBaseConfigured = normalizedWebBase().isNotBlank(),
+            webBaseConfigured = normalizedWebBase().isNotEmpty(),
         )
     }
 
@@ -242,13 +251,10 @@ class FlightShareService(
         flightId: UUID,
         request: SendFlightInvitationsRequestDto,
     ): SendFlightInvitationsResponseDto {
-        val requestedFlightIds = (request.flightIds.mapNotNull(::parseUuid) + flightId).distinct()
-        val ownedFlights = sessions.loadOwnedFlights(userId, requestedFlightIds)
-        if (ownedFlights.isEmpty()) throw NotFoundException("Flight was not found.")
+        val ownedFlights = resolveOwnedFlightsStrict(userId, flightId, request.flightIds)
         val now = clock.instant()
         val latestArrival = ownedFlights.mapNotNull { it.scheduledArrAt }.maxOrNull()
 
-        // Reuse existing DIRECT_ONLY session for exact same flight set or create a fresh one.
         val sessionId = UUID.randomUUID()
         val session = ShareSessionRow(
             id = sessionId,
@@ -272,7 +278,7 @@ class FlightShareService(
             createdAt = now,
         )
         sessions.insertSession(session)
-        persistLegs(sessionId, ownedFlights.sortedBy { it.scheduledDepAt ?: it.scheduledDepLocal?.let { _ -> null } ?: Instant.EPOCH })
+        persistLegs(sessionId, ownedFlights)
 
         val alreadyInvited = audience.alreadyInvitedOrJoinedPeerIdsForFlight(userId, flightId)
         val undoUntil = request.delayedUndoSeconds.coerceIn(0, 30).takeIf { it > 0 }?.let { now.plusSeconds(it.toLong()) }
@@ -322,12 +328,14 @@ class FlightShareService(
 
     @Transactional
     fun withdrawInvitation(userId: UUID, invitationId: UUID): WithdrawInvitationResponseDto {
-        val inv = audience.findInvitationById(invitationId) ?: throw NotFoundException("Invitation not found.")
-        if (inv.senderUserId != userId) throw ForbiddenException("Only the sender can withdraw this invitation.")
+        val base = audience.findInvitationById(invitationId) ?: throw NotFoundException("Invitation not found.")
+        if (base.senderUserId != userId) throw ForbiddenException("Only the sender can withdraw this invitation.")
+        // Consistent lock order: session -> invitation
+        sessions.lockSessionForUpdate(base.sessionId) ?: throw NotFoundException("Share session not found.")
+        val inv = audience.lockInvitationForUpdate(invitationId) ?: throw NotFoundException("Invitation not found.")
         val updated = audience.updateInvitationStatus(invitationId, "WITHDRAWN", setOf("PENDING", "PENDING_APPROVAL"), clock.instant())
         if (updated) return WithdrawInvitationResponseDto("WITHDRAWN")
-        val current = audience.findInvitationById(invitationId)?.status
-        return if (current in setOf("ACCEPTED_JOINED", "ACCEPTED_LINKED", "ACCEPTED_FOLLOWING")) {
+        return if (inv.status in setOf("ACCEPTED_JOINED", "ACCEPTED_LINKED", "ACCEPTED_FOLLOWING")) {
             WithdrawInvitationResponseDto("ALREADY_ACCEPTED")
         } else {
             WithdrawInvitationResponseDto("ALREADY_CLOSED")
@@ -391,9 +399,7 @@ class FlightShareService(
         if (request.mode == FlightShareSessionMode.DIRECT_ONLY) {
             throw IllegalArgumentException("Use the direct invitation endpoint for account-bound invitations.")
         }
-        val requestedIds = (request.flightIds.mapNotNull(::parseUuid) + flightId).distinct()
-        val ownedFlights = sessions.loadOwnedFlights(userId, requestedIds)
-        if (ownedFlights.isEmpty()) throw NotFoundException("Flight was not found.")
+        val ownedFlights = resolveOwnedFlightsStrict(userId, flightId, request.flightIds)
         val now = clock.instant()
         val rawToken = FlightShareCodes.generateShareToken()
         val shortCode = generateUniqueShortCode()
@@ -449,9 +455,15 @@ class FlightShareService(
 
     @Transactional
     fun renewSessionAdmissions(userId: UUID, sessionId: UUID, minutes: Int = FlightShareCodes.DEFAULT_ADMISSION_MINUTES): FlightShareSessionDto {
-        val s = requireHostSession(userId, sessionId)
-        if (s.status == "REVOKED") throw ConflictException("This share session was revoked.")
+        val s = requireHostSessionLocked(userId, sessionId)
         val now = clock.instant()
+        if (s.mode != FlightShareSessionMode.QR_SESSION) {
+            throw ConflictException("Only QR sessions can be renewed.")
+        }
+        if (s.status == "REVOKED") throw ConflictException("This share session was revoked.")
+        if (s.accessExpiresAt != null && !s.accessExpiresAt.isAfter(now)) {
+            throw ConflictException("This share session has expired.")
+        }
         val expiry = now.plus(Duration.ofMinutes(minutes.coerceIn(2, 60).toLong()))
         val newRawToken = FlightShareCodes.generateShareToken()
         val newShortCode = generateUniqueShortCode()
@@ -459,6 +471,8 @@ class FlightShareService(
         val newNearbyToken = if (hadNearby) FlightShareCodes.generateNearbyDiscoveryTokenHex() else null
         val newBadge = if (hadNearby) FlightShareCodes.generateNearbyBadge() else null
         val newNearbyExpiry = if (hadNearby) now.plusSeconds(FlightShareCodes.NEARBY_WINDOW_SECONDS) else null
+        // Expire unapproved requests from the old admission window before rotating.
+        audience.expirePendingApprovalsForSession(sessionId, now)
         sessions.renewSessionAtomic(
             sessionId = sessionId,
             newTokenHash = FlightShareCodes.sha256Hex("flight_share:$newRawToken"),
@@ -500,8 +514,13 @@ class FlightShareService(
     fun getSessionLive(userId: UUID, sessionId: UUID): FlightShareSessionLiveDto {
         val s = requireHostSession(userId, sessionId)
         val now = clock.instant()
+        val effectiveStatus = effectiveSessionStatus(s, now)
         val parts = sessions.listParticipantsForSession(sessionId)
-        val approvals = audience.listPendingApprovalsForSession(sessionId)
+            .filter { p -> p.userId == null || !audience.isBlockedEitherWay(userId, p.userId) }
+        val approvals = if (effectiveStatus == "ACTIVE") {
+            audience.listPendingApprovalsForSession(sessionId)
+                .filter { !audience.isBlockedEitherWay(userId, it.recipientUserId) }
+        } else emptyList()
         val names = audience.userDisplayNames(approvals.map { it.recipientUserId }.toSet())
         val reqs = approvals.map { inv ->
             val rn = names[inv.recipientUserId] ?: "Traveller"
@@ -509,7 +528,7 @@ class FlightShareService(
         }
         return FlightShareSessionLiveDto(
             sessionId = sessionId.toString(),
-            status = effectiveSessionStatus(s, now),
+            status = effectiveStatus,
             admissionExpiresAt = s.admissionExpiresAt?.toString(),
             acceptedCount = parts.count { it.role == ShareParticipantRole.CO_TRAVELLER || it.role == ShareParticipantRole.GUEST_PARTICIPANT },
             followerCount = parts.count { it.role == ShareParticipantRole.FOLLOWER },
@@ -522,17 +541,18 @@ class FlightShareService(
     /** Stops NEW admissions immediately while preserving existing authorized participants and followers. */
     @Transactional
     fun closeSessionAdmissions(userId: UUID, sessionId: UUID) {
-        val s = requireHostSession(userId, sessionId)
+        val s = requireHostSessionLocked(userId, sessionId)
         if (s.status == "REVOKED") return
         val now = clock.instant()
         sessions.updateSessionAdmissions(sessionId, "ADMISSIONS_CLOSED", now, now)
         sessions.updateNearby(sessionId, null, null, null, null, null)
+        audience.expirePendingApprovalsForSession(sessionId, now)
     }
 
     /** Revokes a share link/session immediately for observers/guests; independent personal flights remain intact. */
     @Transactional
     fun revokeSession(userId: UUID, sessionId: UUID) {
-        requireHostSession(userId, sessionId)
+        requireHostSessionLocked(userId, sessionId)
         val now = clock.instant()
         sessions.revokeSession(sessionId, now)
         sessions.revokeParticipantsForSession(sessionId, now)
@@ -543,9 +563,17 @@ class FlightShareService(
 
     @Transactional
     fun startNearby(userId: UUID, sessionId: UUID): NearbySessionStateDto {
-        val s = requireHostSession(userId, sessionId)
-        if (s.status != "ACTIVE") throw ConflictException("Admissions are closed for this session.")
+        val s = requireHostSessionLocked(userId, sessionId)
         val now = clock.instant()
+        if (s.mode != FlightShareSessionMode.QR_SESSION) {
+            throw ConflictException("Nearby mode requires an active QR session.")
+        }
+        if (s.status != "ACTIVE" ||
+            (s.admissionExpiresAt != null && !s.admissionExpiresAt.isAfter(now)) ||
+            (s.accessExpiresAt != null && !s.accessExpiresAt.isAfter(now))
+        ) {
+            throw ConflictException("Admissions are closed for this session.")
+        }
         val tokenHex = FlightShareCodes.generateNearbyDiscoveryTokenHex()
         val badge = FlightShareCodes.generateNearbyBadge()
         val expiresAt = now.plusSeconds(FlightShareCodes.NEARBY_WINDOW_SECONDS)
@@ -569,7 +597,7 @@ class FlightShareService(
 
     @Transactional
     fun stopNearby(userId: UUID, sessionId: UUID) {
-        requireHostSession(userId, sessionId)
+        requireHostSessionLocked(userId, sessionId)
         sessions.updateNearby(sessionId, null, null, null, null, null)
     }
 
@@ -597,66 +625,81 @@ class FlightShareService(
                 ?: return JoinByCodeResponseDto("INVALID_OR_EXPIRED")
         }
 
-        if (session.hostUserId == userId) return JoinByCodeResponseDto("INVALID_OR_EXPIRED")
-        if (session.status != "ACTIVE" || (session.admissionExpiresAt != null && !session.admissionExpiresAt.isAfter(now))) {
+        val locked = sessions.lockSessionForUpdate(session.id) ?: return JoinByCodeResponseDto("INVALID_OR_EXPIRED")
+        if (locked.hostUserId == userId) return JoinByCodeResponseDto("INVALID_OR_EXPIRED")
+        if (locked.status != "ACTIVE" ||
+            (locked.admissionExpiresAt != null && !locked.admissionExpiresAt.isAfter(now)) ||
+            (locked.accessExpiresAt != null && !locked.accessExpiresAt.isAfter(now))
+        ) {
             return JoinByCodeResponseDto("INVALID_OR_EXPIRED")
         }
-        if (audience.isBlockedEitherWay(session.hostUserId, userId)) {
+        if (audience.isBlockedEitherWay(locked.hostUserId, userId)) {
             return JoinByCodeResponseDto("INVALID_OR_EXPIRED")
         }
         if (!isNearby) {
-            val attempts = sessions.incrementShortCodeAttempts(session.id)
+            val attempts = sessions.incrementShortCodeAttempts(locked.id)
             if (attempts > FlightShareCodes.MAX_SHORT_CODE_ATTEMPTS) {
                 return JoinByCodeResponseDto("RATE_LIMITED")
             }
         }
 
-        val knownContact = audience.listActiveConnections(session.hostUserId).any { it.peerUserId == userId }
+        val knownContact = audience.listActiveConnections(locked.hostUserId).any { it.peerUserId == userId }
         val status = if (knownContact) "PENDING" else "PENDING_APPROVAL"
-        val matchLabel = if (isNearby && session.nearbyPhrase != null && session.nearbyMatchNumber != null) {
-            "${session.nearbyPhrase} · ${session.nearbyMatchNumber}"
+        val matchLabel = if (isNearby && locked.nearbyPhrase != null && locked.nearbyMatchNumber != null) {
+            "${locked.nearbyPhrase} · ${locked.nearbyMatchNumber}"
         } else null
 
         val inv = audience.insertInvitation(
             InvitationRow(
                 id = UUID.randomUUID(),
-                sessionId = session.id,
-                senderUserId = session.hostUserId,
+                sessionId = locked.id,
+                senderUserId = locked.hostUserId,
                 recipientUserId = userId,
                 suggestedRole = ShareParticipantRole.CO_TRAVELLER,
                 source = if (isNearby) "NEARBY" else "SHORT_CODE",
                 status = status,
-                idempotencyKey = "${if (isNearby) "nearby" else "code"}:${session.id}:$userId",
+                idempotencyKey = "${if (isNearby) "nearby" else "code"}:${locked.id}:$userId",
                 matchLabel = matchLabel,
                 undoUntilAt = null,
                 createdAt = now,
                 respondedAt = null,
-                expiresAt = session.accessExpiresAt,
+                expiresAt = locked.accessExpiresAt,
             )
         )
 
-        val legs = if (knownContact) sessions.loadSessionLegs(session.id).map { it.toShareableDto() } else emptyList()
+        val legs = if (knownContact) sessions.loadSessionLegs(locked.id).map { it.toShareableDto() } else emptyList()
         return JoinByCodeResponseDto(
             status = if (inv.status == "PENDING_APPROVAL") "PENDING_APPROVAL" else "INVITATION_READY",
             invitationId = inv.id.toString(),
-            hostLabel = if (knownContact) audience.userDisplayName(session.hostUserId) else null,
-            symbolKey = if (isNearby) session.nearbySymbolKey else null,
-            phrase = if (isNearby) session.nearbyPhrase else null,
-            matchNumber = if (isNearby) session.nearbyMatchNumber else null,
+            hostLabel = if (knownContact) audience.userDisplayName(locked.hostUserId) else null,
+            symbolKey = if (isNearby) locked.nearbySymbolKey else null,
+            phrase = if (isNearby) locked.nearbyPhrase else null,
+            matchNumber = if (isNearby) locked.nearbyMatchNumber else null,
             legs = legs,
         )
     }
 
     @Transactional
     fun decideJoinRequest(hostUserId: UUID, requestId: UUID, approve: Boolean) {
-        val inv = audience.findInvitationById(requestId) ?: throw NotFoundException("Join request not found.")
-        requireHostSession(hostUserId, inv.sessionId)
-        audience.updateInvitationStatus(
-            requestId,
-            if (approve) "PENDING" else "REJECTED",
-            setOf("PENDING_APPROVAL"),
-            clock.instant(),
-        )
+        val base = audience.findInvitationById(requestId) ?: throw NotFoundException("Join request not found.")
+        val session = requireHostSessionLocked(hostUserId, base.sessionId)
+        val inv = audience.lockInvitationForUpdate(requestId) ?: throw NotFoundException("Join request not found.")
+        val now = clock.instant()
+        if (inv.status != "PENDING_APPROVAL") {
+            throw ConflictException("This join request is no longer pending.")
+        }
+        if (approve) {
+            val closedOrExpired = session.status != "ACTIVE" ||
+                (session.admissionExpiresAt != null && !session.admissionExpiresAt.isAfter(now)) ||
+                (session.accessExpiresAt != null && !session.accessExpiresAt.isAfter(now))
+            if (closedOrExpired || audience.isBlockedEitherWay(hostUserId, inv.recipientUserId)) {
+                audience.updateInvitationStatus(requestId, "EXPIRED", setOf("PENDING_APPROVAL"), now)
+                throw ConflictException("This session is no longer accepting new requests.")
+            }
+            audience.updateInvitationStatus(requestId, "PENDING", setOf("PENDING_APPROVAL"), now)
+        } else {
+            audience.updateInvitationStatus(requestId, "REJECTED", setOf("PENDING_APPROVAL"), now)
+        }
     }
 
     @Transactional(readOnly = true)
@@ -696,24 +739,34 @@ class FlightShareService(
         val participants = sessions.listParticipantsForUser(userId)
         val followedCards = participants.mapNotNull { p ->
             val session = sessions.findSessionById(p.sessionId) ?: return@mapNotNull null
+            val blocked = audience.isBlockedEitherWay(userId, session.hostUserId)
             val allLegs = sessions.loadSessionLegs(p.sessionId)
-            val scopedLegs = if (p.acceptedLegKeys.isEmpty()) allLegs else {
+            val scopedLegs = if (p.acceptedLegKeys.isEmpty()) {
+                allLegs
+            } else {
                 val allowed = p.acceptedLegKeys.toSet()
                 allLegs.filter { it.canonicalKey in allowed }
             }
-            val legs = scopedLegs.ifEmpty { allLegs }
             val hostName = audience.userDisplayName(session.hostUserId)
-            val revokedOrExpired = p.status == "REVOKED" || session.status == "REVOKED" ||
+            val revokedOrExpired = blocked ||
+                p.status == "REVOKED" ||
+                session.status == "REVOKED" ||
+                scopedLegs.isEmpty() ||
                 (session.accessExpiresAt != null && !session.accessExpiresAt.isAfter(now))
-            val status = statusService.statusForLegs(legs, session.hostUserId, hostName, revokedOrExpired)
+            val status = statusService.statusForLegs(
+                if (revokedOrExpired) emptyList() else scopedLegs,
+                session.hostUserId,
+                hostName,
+                revokedOrExpired,
+            )
             FollowedFlightCardDto(
                 participantId = p.id.toString(),
                 sessionId = p.sessionId.toString(),
-                travellerDisplayName = hostName,
-                travellerInitials = FlightShareCodes.initialsOf(hostName),
+                travellerDisplayName = if (blocked) "Traveller" else hostName,
+                travellerInitials = if (blocked) "T" else FlightShareCodes.initialsOf(hostName),
                 travellerAvatarColorKey = FlightShareCodes.avatarColorKeyFor(session.hostUserId.toString()),
                 role = p.role,
-                legs = if (revokedOrExpired) emptyList() else legs.map { it.toShareableDto() },
+                legs = if (revokedOrExpired) emptyList() else scopedLegs.map { it.toShareableDto() },
                 status = status,
                 alerts = p.alerts,
                 alertsDeliveryActive = false,
@@ -723,8 +776,11 @@ class FlightShareService(
         }
 
         val pendingApprovals = audience.listHostPendingApprovals(userId)
+            .filter { !audience.isBlockedEitherWay(userId, it.recipientUserId) }
         val reqNames = audience.userDisplayNames(pendingApprovals.map { it.recipientUserId }.toSet())
-        val hostRequests = pendingApprovals.map { inv ->
+        val hostRequests = pendingApprovals.mapNotNull { inv ->
+            val session = sessions.findSessionById(inv.sessionId) ?: return@mapNotNull null
+            if (effectiveSessionStatus(session, now) != "ACTIVE") return@mapNotNull null
             val rn = reqNames[inv.recipientUserId] ?: "Traveller"
             HostJoinRequestDto(
                 requestId = inv.id.toString(),
@@ -738,6 +794,10 @@ class FlightShareService(
         }
 
         val recurringRows = audience.listRecurringSharesForUser(userId)
+            .filter { r ->
+                val peerId = if (r.senderUserId == userId) r.recipientUserId else r.senderUserId
+                !audience.isBlockedEitherWay(userId, peerId)
+            }
         val peerNames = audience.userDisplayNames(
             recurringRows.map { if (it.senderUserId == userId) it.recipientUserId else it.senderUserId }.toSet()
         )
@@ -771,14 +831,21 @@ class FlightShareService(
         invitationId: UUID,
         request: RespondFlightInvitationRequestDto,
     ): RespondFlightInvitationResponseDto {
-        val inv = audience.findInvitationById(invitationId) ?: throw NotFoundException("Invitation not found.")
-        if (inv.recipientUserId != userId) throw ForbiddenException("Only the addressed recipient can answer this invitation.")
-        val session = sessions.findSessionById(inv.sessionId) ?: throw NotFoundException("Share session not found.")
+        val base = audience.findInvitationById(invitationId) ?: throw NotFoundException("Invitation not found.")
+        if (base.recipientUserId != userId) throw ForbiddenException("Only the addressed recipient can answer this invitation.")
+        // Consistent lock order: session -> invitation -> userTimeline
+        val session = sessions.lockSessionForUpdate(base.sessionId) ?: throw NotFoundException("Share session not found.")
+        val inv = audience.lockInvitationForUpdate(invitationId) ?: throw NotFoundException("Invitation not found.")
         val now = clock.instant()
-        if (session.status == "REVOKED" || (inv.expiresAt != null && !inv.expiresAt.isAfter(now))) {
+        if (session.status == "REVOKED" ||
+            (inv.expiresAt != null && !inv.expiresAt.isAfter(now)) ||
+            (session.accessExpiresAt != null && !session.accessExpiresAt.isAfter(now))
+        ) {
             return RespondFlightInvitationResponseDto("EXPIRED_OR_REVOKED")
         }
-        // Idempotent replay when already answered.
+        if (audience.isBlockedEitherWay(inv.senderUserId, userId)) {
+            return RespondFlightInvitationResponseDto("EXPIRED_OR_REVOKED")
+        }
         if (inv.status in setOf("ACCEPTED_JOINED", "ACCEPTED_LINKED", "ACCEPTED_FOLLOWING", "DECLINED")) {
             return RespondFlightInvitationResponseDto(inv.status)
         }
@@ -788,13 +855,17 @@ class FlightShareService(
 
         return when (request.action.uppercase()) {
             "DECLINE" -> {
-                audience.updateInvitationStatus(invitationId, "DECLINED", setOf("PENDING"), now)
-                RespondFlightInvitationResponseDto("DECLINED")
+                val claimed = audience.updateInvitationStatus(invitationId, "DECLINED", setOf("PENDING"), now)
+                if (claimed) RespondFlightInvitationResponseDto("DECLINED")
+                else RespondFlightInvitationResponseDto(audience.findInvitationById(invitationId)?.status ?: "EXPIRED_OR_REVOKED")
             }
             "FOLLOWER" -> {
-                audience.updateInvitationStatus(invitationId, "ACCEPTED_FOLLOWING", setOf("PENDING"), now)
                 val legs = sessions.loadSessionLegs(session.id)
-                val selectedKeys = filterLegKeys(legs, request.acceptedLegIds)
+                val selectedKeys = selectValidatedLegs(legs, request.acceptedLegIds).map { it.canonicalKey }
+                val claimed = audience.updateInvitationStatus(invitationId, "ACCEPTED_FOLLOWING", setOf("PENDING"), now)
+                if (!claimed) {
+                    return RespondFlightInvitationResponseDto(audience.findInvitationById(invitationId)?.status ?: "EXPIRED_OR_REVOKED")
+                }
                 val participant = sessions.upsertParticipant(
                     ParticipantRow(
                         id = UUID.randomUUID(),
@@ -827,14 +898,32 @@ class FlightShareService(
     ): RespondFlightInvitationResponseDto {
         val allLegs = sessions.loadSessionLegs(session.id)
         val chosenLegs = selectValidatedLegs(allLegs, requestedLegIds)
+        // Lock user timeline before matching & copying to serialize cross-sender concurrent accepts.
+        flightActivities.lockUserTimeline(userId)
         val matches = findExistingMatchesForRecipient(userId, chosenLegs)
+        val outcomeStatus = if (chosenLegs.isNotEmpty() && chosenLegs.all { it.canonicalKey in matches }) {
+            "ACCEPTED_LINKED"
+        } else {
+            "ACCEPTED_JOINED"
+        }
+
+        // Claim invitation status atomically BEFORE mutating flights or participants.
+        if (invitationId != null) {
+            val claimed = audience.updateInvitationStatus(invitationId, outcomeStatus, setOf("PENDING"), now)
+            if (!claimed) {
+                val current = audience.findInvitationById(invitationId)?.status ?: "EXPIRED_OR_REVOKED"
+                return RespondFlightInvitationResponseDto(current)
+            }
+        }
+
+        val wasActiveCoTraveller = sessions.findParticipantBySessionAndUser(session.id, userId)
+            ?.let { it.status == "ACTIVE" && it.role == ShareParticipantRole.CO_TRAVELLER } == true
+
         val linkedIds = mutableListOf<String>()
         val createdIds = mutableListOf<String>()
-
         for (leg in chosenLegs) {
             val existingId = matches[leg.canonicalKey]
             if (existingId != null) {
-                // Link existing record without modifying private booking, notes, seat or provenance.
                 linkedIds += existingId.toString()
             } else {
                 val created = createPlannedCopy(userId, session.id, leg)
@@ -842,10 +931,6 @@ class FlightShareService(
             }
         }
 
-        val outcomeStatus = if (createdIds.isEmpty() && linkedIds.isNotEmpty()) "ACCEPTED_LINKED" else "ACCEPTED_JOINED"
-        if (invitationId != null) {
-            audience.updateInvitationStatus(invitationId, outcomeStatus, setOf("PENDING"), now)
-        }
         val participant = sessions.upsertParticipant(
             ParticipantRow(
                 id = UUID.randomUUID(),
@@ -862,7 +947,9 @@ class FlightShareService(
                 joinedAt = now,
             )
         )
-        audience.recordConfirmedCoTravel(session.hostUserId, userId, "CO_TRAVEL", now)
+        if (!wasActiveCoTraveller) {
+            audience.recordConfirmedCoTravel(session.hostUserId, userId, "CO_TRAVEL", now)
+        }
         return RespondFlightInvitationResponseDto(
             status = outcomeStatus,
             linkedFlightIds = linkedIds,
@@ -881,21 +968,33 @@ class FlightShareService(
     @Transactional
     fun removeParticipant(hostUserId: UUID, participantId: UUID) {
         val p = sessions.findParticipantById(participantId) ?: throw NotFoundException("Participant not found.")
-        requireHostSession(hostUserId, p.sessionId)
+        requireHostSessionLocked(hostUserId, p.sessionId)
         sessions.updateParticipantStatus(participantId, "REMOVED", clock.instant())
     }
 
     @Transactional
     fun updateAlertPreferences(userId: UUID, participantId: UUID, alerts: AlertPreferencesDto) {
+        val p = sessions.findParticipantById(participantId) ?: throw NotFoundException("Subscription not found.")
+        if (p.userId != userId) throw NotFoundException("Subscription not found.")
+        val session = sessions.findSessionById(p.sessionId) ?: throw NotFoundException("Subscription not found.")
+        if (session.status == "REVOKED" || audience.isBlockedEitherWay(userId, session.hostUserId)) {
+            throw ForbiddenException("This shared flight is no longer active.")
+        }
+        if (p.status != "ACTIVE") throw NotFoundException("Subscription not found.")
         if (!sessions.updateParticipantAlerts(participantId, userId, alerts)) {
             throw NotFoundException("Subscription not found.")
         }
     }
 
+    /** Blocks a peer bidirectionally across active participations, pending invites, and recurring shares. Private flight copies survive. */
     @Transactional
     fun blockPeer(userId: UUID, peerUserId: UUID) {
         if (userId == peerUserId) throw IllegalArgumentException("Cannot block yourself.")
-        audience.setConnectionStatus(userId, peerUserId, "BLOCKED", clock.instant())
+        val now = clock.instant()
+        audience.setConnectionStatus(userId, peerUserId, "BLOCKED", now)
+        sessions.revokeParticipantsBetweenUsers(userId, peerUserId, now)
+        audience.expireInvitationsBetweenUsers(userId, peerUserId, now)
+        audience.revokeRecurringSharesBetweenUsers(userId, peerUserId, now)
     }
 
     @Transactional
@@ -908,7 +1007,7 @@ class FlightShareService(
         audience.setConnectionMuted(userId, peerUserId, muted, clock.instant())
     }
 
-    /** Distinct manual personal arrival confirmation. Never triggers public Live Moments. */
+    /** Distinct manual personal arrival confirmation. Never triggers public Live Moments or notifies blocked peers. */
     @Transactional
     fun confirmPersonalArrival(
         userId: UUID,
@@ -923,12 +1022,17 @@ class FlightShareService(
         var notified = 0
         hostSessions.forEach { s ->
             if (s.status != "REVOKED") {
-                val inserted = sessions.insertAlertEvent(
-                    s.id, "PERSONAL_ARRIVAL", "personal_arrival:$flightId:$userId", "Traveller confirmed arrival", now
-                )
-                if (inserted) {
-                    notified += sessions.listParticipantsForSession(s.id)
-                        .count { it.role == ShareParticipantRole.FOLLOWER && it.alerts.personalConfirmation }
+                val eligibleFollowers = sessions.listParticipantsForSession(s.id)
+                    .filter { p ->
+                        p.role == ShareParticipantRole.FOLLOWER &&
+                            p.alerts.personalConfirmation &&
+                            (p.userId == null || !audience.isBlockedEitherWay(userId, p.userId))
+                    }
+                if (eligibleFollowers.isNotEmpty()) {
+                    val inserted = sessions.insertAlertEvent(
+                        s.id, "PERSONAL_ARRIVAL", "personal_arrival:$flightId:$userId", "Traveller confirmed arrival", now
+                    )
+                    if (inserted) notified += eligibleFollowers.size
                 }
             }
         }
@@ -939,36 +1043,6 @@ class FlightShareService(
         )
     }
 
-    @Transactional
-    fun createRecurringShare(userId: UUID, peerUserId: UUID) {
-        if (userId == peerUserId) throw IllegalArgumentException("Cannot share recurring flights with yourself.")
-        if (audience.isBlockedEitherWay(userId, peerUserId)) throw ForbiddenException("Cannot share with a blocked account.")
-        audience.insertRecurringShare(UUID.randomUUID(), userId, peerUserId, clock.instant())
-    }
-
-    @Transactional
-    fun updateRecurringShareStatus(userId: UUID, shareId: UUID, status: String) {
-        val row = audience.findRecurringShare(shareId) ?: throw NotFoundException("Recurring share not found.")
-        if (row.senderUserId != userId && row.recipientUserId != userId) {
-            throw ForbiddenException("Not allowed to modify this recurring share.")
-        }
-        val normalized = status.uppercase()
-        if (normalized !in setOf("ACTIVE", "PAUSED", "REVOKED")) {
-            throw IllegalArgumentException("Invalid recurring share status.")
-        }
-        if (normalized == "ACTIVE" && row.status == "PENDING" && row.recipientUserId != userId) {
-            throw ForbiddenException("Both people must agree before activating recurring sharing.")
-        }
-        audience.updateRecurringStatus(shareId, normalized, clock.instant())
-    }
-
-    @Transactional
-    fun setRecurringExclusion(userId: UUID, shareId: UUID, flightId: UUID, excluded: Boolean) {
-        val row = audience.findRecurringShare(shareId) ?: throw NotFoundException("Recurring share not found.")
-        if (row.senderUserId != userId) throw ForbiddenException("Only the sender can exclude flights.")
-        audience.setRecurringExclusion(shareId, flightId, excluded)
-    }
-
     internal fun findExistingMatchesForRecipient(userId: UUID, legs: List<SessionLegRow>): Map<String, UUID> {
         val matches = linkedMapOf<String, UUID>()
         for (leg in legs) {
@@ -977,6 +1051,22 @@ class FlightShareService(
             if (hit != null) matches[leg.canonicalKey] = hit.flightId
         }
         return matches
+    }
+
+    private fun resolveOwnedFlightsStrict(
+        userId: UUID,
+        primaryFlightId: UUID,
+        requestedIds: List<String>,
+    ): List<OwnedFlightForShare> {
+        val parsed = requestedIds.map { raw ->
+            parseUuid(raw) ?: throw IllegalArgumentException("Invalid flight id in selection.")
+        }
+        val allIds = (parsed + primaryFlightId).distinct()
+        val owned = sessions.loadOwnedFlights(userId, allIds)
+        if (owned.none { it.flightId == primaryFlightId } || owned.size != allIds.size) {
+            throw NotFoundException("One or more selected flights were not found.")
+        }
+        return owned
     }
 
     private fun createPlannedCopy(userId: UUID, sessionId: UUID, leg: SessionLegRow): UUID? {
@@ -1023,7 +1113,6 @@ class FlightShareService(
             val isOnwardConnection = gapMinutes != null && gapMinutes in 15..1440 && candidate.originIata == primary.destinationIata
             val isReturn = candidate.originIata == primary.destinationIata && candidate.destinationIata == primary.originIata
             if (isOnwardConnection || isReturn) {
-                // Return legs stay unselected by default; onward connections are offered explicitly.
                 candidate.toDto(isReturn = isReturn, connectionWaitMinutes = gapMinutes?.takeIf { isOnwardConnection }, selectedByDefault = false)
             } else null
         }
@@ -1069,25 +1158,10 @@ class FlightShareService(
         return session
     }
 
-    private fun toSessionDto(s: ShareSessionRow, userId: UUID): FlightShareSessionDto {
-        val parts = sessions.listParticipantsForSession(s.id)
-        val pending = audience.listPendingApprovalsForSession(s.id).size
-        val now = clock.instant()
-        return FlightShareSessionDto(
-            sessionId = s.id.toString(),
-            mode = s.mode,
-            status = effectiveSessionStatus(s, now),
-            shareUrl = null,
-            qrPayload = null,
-            shortCode = s.shortCodeDisplay,
-            admissionExpiresAt = s.admissionExpiresAt?.toString(),
-            accessExpiresAt = s.accessExpiresAt?.toString(),
-            acceptedCount = parts.count { it.role == ShareParticipantRole.CO_TRAVELLER || it.role == ShareParticipantRole.GUEST_PARTICIPANT },
-            followerCount = parts.count { it.role == ShareParticipantRole.FOLLOWER },
-            pendingRequestCount = pending,
-            senderDisplayName = audience.userDisplayName(userId),
-            legs = sessions.loadSessionLegs(s.id).map { it.toShareableDto() },
-        )
+    private fun requireHostSessionLocked(userId: UUID, sessionId: UUID): ShareSessionRow {
+        val session = sessions.lockSessionForUpdate(sessionId) ?: throw NotFoundException("Share session not found.")
+        if (session.hostUserId != userId) throw ForbiddenException("Only the host can manage this share session.")
+        return session
     }
 
     private fun effectiveSessionStatus(s: ShareSessionRow, now: Instant): String = when {
@@ -1112,21 +1186,27 @@ class FlightShareService(
         if (requestedIds.isEmpty()) return legs
         val distinct = requestedIds.map { it.trim() }.filter { it.isNotEmpty() }.distinct()
         if (distinct.isEmpty()) return legs
-        val selected = distinct.map { id ->
+        return distinct.map { id ->
             legs.firstOrNull { it.id.toString() == id || it.hostFlightId?.toString() == id || it.canonicalKey == id }
                 ?: throw IllegalArgumentException("One or more selected flight legs do not belong to this share session.")
         }.distinctBy { it.canonicalKey }
-        return selected
     }
 
-    private fun filterLegKeys(legs: List<SessionLegRow>, requestedIds: List<String>): List<String> =
-        selectValidatedLegs(legs, requestedIds).map { it.canonicalKey }
+    private fun normalizedWebBase(): String {
+        val raw = configuredWebBaseUrl.trim().trimEnd('/')
+        if (raw.isEmpty()) return ""
+        val uri = runCatching { URI(raw) }.getOrNull() ?: return ""
+        val scheme = uri.scheme?.lowercase() ?: return ""
+        val host = uri.host?.lowercase() ?: return ""
+        if (!uri.userInfo.isNullOrEmpty() || uri.query != null || uri.fragment != null) return ""
+        val isHttps = scheme == "https" && host.isNotBlank()
+        val isLoopbackHttp = scheme == "http" && host in setOf("localhost", "127.0.0.1", "::1", "[::1]")
+        return if (isHttps || isLoopbackHttp) raw else ""
+    }
 
-    private fun normalizedWebBase(): String = configuredWebBaseUrl.trim().trimEnd('/')
-
-    private fun buildShareUrl(rawToken: String): String {
+    private fun buildShareUrl(rawToken: String): String? {
         val base = normalizedWebBase()
-        return if (base.isNotEmpty()) "$base/f/$rawToken" else "/f/$rawToken"
+        return if (base.isNotEmpty()) "$base/f/$rawToken" else null
     }
 
     private fun parseUuid(raw: String): UUID? = runCatching { UUID.fromString(raw.trim()) }.getOrNull()
