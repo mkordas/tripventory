@@ -22,13 +22,8 @@ internal fun RoadTripListHeader(count: Int, sort: TripSort, strings: UiStrings, 
         TripSort.ADDED -> UiTextWorld.ROAD_SORT_ADDED
         TripSort.TRIP_DATE -> UiTextWorld.ROAD_SORT_DATE
     })
-    Column(Modifier.fillMaxWidth()) {
-        io.tripventory.compose.autopilot.AutopilotTripsEntry(
-            strings = strings,
-            isWebPlatform = io.tripventory.compose.autovisit.AutoVisitRuntime.foregroundSource == null
-        )
-        FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
-            itemVerticalAlignment = Alignment.CenterVertically) {
+    FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
+        itemVerticalAlignment = Alignment.CenterVertically) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(strings.text(UiText.MY_TRIPS), style = MaterialTheme.typography.titleMedium,
                 fontWeight = FontWeight.SemiBold, modifier = Modifier.testTag("road-trip-list-heading"))
@@ -51,6 +46,5 @@ internal fun RoadTripListHeader(count: Int, sort: TripSort, strings: UiStrings, 
                 }
             }
         }
-    }
     }
 }

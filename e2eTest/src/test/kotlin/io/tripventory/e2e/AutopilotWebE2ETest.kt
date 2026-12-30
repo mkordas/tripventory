@@ -12,6 +12,7 @@ class AutopilotWebE2ETest : WebE2ESupport() {
         page.navigate(webBaseUrl)
         page.locator("#navigation-road_trips").clickCompose()
         val hub = page.locator("#autopilot-hub-card")
+        hub.scrollComposeIntoView()
         hub.waitFor()
         assertThat(page.locator("#autopilot-web-notice")).isVisible()
         val start = page.locator("#autopilot-start-btn")
