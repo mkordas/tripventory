@@ -1,0 +1,28 @@
+code	edition	status	denominator	criteria	emblem	published	notes
+catalan-quartet	catalan-quartet/2026-12-26	REVIEWED_UNPUBLISHED	4	catalonia,andorra,valencia,balearics	catalan-quartet	false	TV-600 pilot snapshot; TV-602 publishes Explore
+celtic-six	celtic-six/2026-12-27	REVIEWED_UNPUBLISHED	6	irish-gaeltacht,scottish-gaelic,wales-welsh,isle-of-man,brittany,cornwall	celtic-six	false	TV-603 wave 1; living Celtic language regions; EGOV former passenger airport; historical STAY retained, no current service
+french-footsteps	french-footsteps/2026-12-27	REVIEWED_UNPUBLISHED	6	quebec,new-brunswick,wallonia,brussels,romandy,aosta-valley	french-footsteps	false	TV-603 wave 1; CYFC outside Greater Moncton; CYSJ omitted (unverified OurAirports page); EBBR excluded (Flanders); all six language/target boundaries independently reviewed; Aosta LIMW confirmed airport STAY only, no scheduled airline service or land target; denominator retained
+cantonese-arc	cantonese-arc/2026-12-27	REVIEWED_UNPUBLISHED	3	hong-kong,macau,guangdong	cantonese-arc	false	TV-603 wave 1; guangdong is TRADITIONAL_CULTURAL_AREA; HK/MO Cantonese predominance is census-based, not separate statutory official language
+tamil-triangle	tamil-triangle/2026-12-27	REVIEWED_UNPUBLISHED	3	tamil-nadu-puducherry,sri-lanka-tamil,singapore	tamil-triangle	false	TV-603 wave 1; distinct from national-level Tamil Duo; Tamil Nadu targets only; no Puducherry target yet; Mahe/Yanam excluded
+papiamento-trio	papiamento-trio/2026-12-27	REVIEWED_UNPUBLISHED	3	aruba,curacao,bonaire	papiamento-trio	false	TV-603 wave 1 split subset; BQ/BES forbidden for bonaire; duplicate-subset policy noted for TV-604
+german-trails	german-trails/2026-12-27	WITHHELD	3	south-tyrol,german-switzerland,german-speaking-belgium	german-trails	false	Withheld: german-speaking-belgium lacks canonical airport/visible-city/curated target; south-tyrol and german-switzerland staged
+low-countries-caribbean-voices	-	WITHHELD	6	aruba,curacao,bonaire,saba,sint-eustatius,sint-maarten	-	false	Withheld pending BES/duplicate-subset policy review; see papiamento-trio
+basque-trails	-	WITHHELD	3	basque-autonomous-community,navarre-basque-zone,french-basque-country	-	false	Unreviewed wave 2; municipality-level Navarre boundary audit pending
+galician-roots	-	WITHHELD	1	galicia	-	false	Unreviewed wave 2; adjacent border areas require boundary audit
+occitan-arc	-	WITHHELD	3	val-d-aran,southern-france-occitan,piedmont-occitan-valleys	-	false	Unreviewed wave 2; traditional area boundaries pending
+italian-echoes	-	WITHHELD	3	ticino,graubunden-italian,istria-italian-municipalities	-	false	Unreviewed wave 2; municipal bilingual boundary audit pending
+dutch-and-frisian	-	WITHHELD	4	flanders,brussels,friesland,north-frisian-saterland	-	false	Unreviewed wave 2; Dutch vs Frisian split decision pending
+sami-north	-	WITHHELD	4	norway-sami,sweden-sami,finland-sami,kola-sami	-	false	Unreviewed wave 2; safety review required for Kola candidate
+nordic-island-voices	-	WITHHELD	3	faroe-islands,greenland,aland	-	false	Unreviewed wave 2; duplicate-subset check vs existing ALA/FRO/GRL keys
+mandarin-trails	-	WITHHELD	3	mainland-china,taiwan,singapore	-	false	Unreviewed wave 2; distinguish statutory Chinese category from Mandarin predominance
+bengali-trails	-	WITHHELD	3	bangladesh,west-bengal,tripura-barak-valley	-	false	Unreviewed wave 2; regional boundaries and airport verification pending
+punjabi-trails	-	WITHHELD	2	indian-punjab,pakistani-punjab	-	false	Unreviewed wave 2; script/status distinction and boundary audit pending
+himalayan-voices	-	WITHHELD	4	tibetan-localities,darjeeling-sikkim,nepal,bhutan	-	false	Unreviewed wave 2; safety and source review pending
+kurdish-arc	-	WITHHELD	4	kurdistan-region-iraq,turkiye-kurdish,syria-kurdish,iran-kurdish	-	false	Safety-restricted candidates; withhold until safe verified criteria exist
+amazigh-trails	-	WITHHELD	4	morocco-tamazight,algeria-kabylia,tunisia-amazigh,libya-amazigh	-	false	Unreviewed wave 2; variety distinction and safety review pending
+andean-voices	-	WITHHELD	3	quechua-kichwa,aymara,guarani	-	false	Unreviewed wave 2; split into individual language series pending
+mayan-voices	-	WITHHELD	2	guatemala-mayan,yucatec-maya	-	false	Unreviewed wave 2; family vs individual language scoping pending
+pacific-voices	-	WITHHELD	7	maori-aotearoa,cook-islands-maori,tahitian,hawaiian,tokelauan,niuean,tongan	-	false	Unreviewed wave 2; duplicate-subset check vs existing Samoan/Chamorro pairs
+creole-crossroads	-	WITHHELD	6	haitian-creole,seychellois-creole,mauritian-creole,reunion-creole,bislama,tok-pisin	-	false	Unreviewed wave 2; official vs traditional status labels pending
+borderland-voices	-	WITHHELD	5	kashubian,sorbian,hungarian-regions,romanian-regions,albanian-regions	-	false	Unreviewed wave 2; local language acts and Kosovo baseline review pending
+african-language-trails	-	WITHHELD	4	swahili-coast,somali-horn,sesotho-setswana,kinyarwanda-kirundi	-	false	Unreviewed wave 2; separate language series and safety review pending

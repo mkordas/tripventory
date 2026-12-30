@@ -923,11 +923,30 @@
       "setId": "UNESCO_NATURAL",
       "tiers": [
         {
+          "tier": "COMMON",
+          "threshold": 1
+        },
+        {
+          "tier": "UNCOMMON",
+          "threshold": 5
+        },
+        {
+          "tier": "RARE",
+          "threshold": 15
+        },
+        {
           "tier": "EPIC",
           "threshold": 50
+        },
+        {
+          "tier": "LEGENDARY",
+          "threshold": 120
+        },
+        {
+          "tier": "MYTHIC",
+          "threshold": 200
         }
-      ],
-      "oneShot": true
+      ]
     },
     {
       "id": "echoes_of_civilization",
@@ -935,11 +954,30 @@
       "setId": "UNESCO_CULTURAL",
       "tiers": [
         {
+          "tier": "COMMON",
+          "threshold": 1
+        },
+        {
+          "tier": "UNCOMMON",
+          "threshold": 10
+        },
+        {
+          "tier": "RARE",
+          "threshold": 35
+        },
+        {
           "tier": "EPIC",
           "threshold": 100
+        },
+        {
+          "tier": "LEGENDARY",
+          "threshold": 300
+        },
+        {
+          "tier": "MYTHIC",
+          "threshold": 700
         }
-      ],
-      "oneShot": true
+      ]
     },
     {
       "id": "best_of_both_worlds",
@@ -947,11 +985,30 @@
       "setId": "UNESCO_MIXED",
       "tiers": [
         {
+          "tier": "COMMON",
+          "threshold": 1
+        },
+        {
+          "tier": "UNCOMMON",
+          "threshold": 3
+        },
+        {
+          "tier": "RARE",
+          "threshold": 6
+        },
+        {
+          "tier": "EPIC",
+          "threshold": 12
+        },
+        {
           "tier": "LEGENDARY",
           "threshold": 20
+        },
+        {
+          "tier": "MYTHIC",
+          "threshold": 35
         }
-      ],
-      "oneShot": true
+      ]
     },
     {
       "id": "where_worlds_meet",
@@ -1429,11 +1486,30 @@
       "setId": "UN_CONTINENT_AF",
       "tiers": [
         {
+          "tier": "COMMON",
+          "threshold": 1
+        },
+        {
+          "tier": "UNCOMMON",
+          "threshold": 5
+        },
+        {
+          "tier": "RARE",
+          "threshold": 12
+        },
+        {
+          "tier": "EPIC",
+          "threshold": 25
+        },
+        {
           "tier": "LEGENDARY",
+          "threshold": 40
+        },
+        {
+          "tier": "MYTHIC",
           "threshold": 54
         }
-      ],
-      "oneShot": true
+      ]
     },
     {
       "id": "continent_as",
@@ -1441,11 +1517,30 @@
       "setId": "UN_CONTINENT_AS",
       "tiers": [
         {
+          "tier": "COMMON",
+          "threshold": 1
+        },
+        {
+          "tier": "UNCOMMON",
+          "threshold": 5
+        },
+        {
+          "tier": "RARE",
+          "threshold": 12
+        },
+        {
+          "tier": "EPIC",
+          "threshold": 22
+        },
+        {
           "tier": "LEGENDARY",
+          "threshold": 35
+        },
+        {
+          "tier": "MYTHIC",
           "threshold": 47
         }
-      ],
-      "oneShot": true
+      ]
     },
     {
       "id": "continent_eu",
@@ -1453,11 +1548,30 @@
       "setId": "UN_CONTINENT_EU",
       "tiers": [
         {
+          "tier": "COMMON",
+          "threshold": 1
+        },
+        {
+          "tier": "UNCOMMON",
+          "threshold": 5
+        },
+        {
+          "tier": "RARE",
+          "threshold": 12
+        },
+        {
+          "tier": "EPIC",
+          "threshold": 22
+        },
+        {
           "tier": "LEGENDARY",
+          "threshold": 33
+        },
+        {
+          "tier": "MYTHIC",
           "threshold": 43
         }
-      ],
-      "oneShot": true
+      ]
     },
     {
       "id": "continent_na",
@@ -1465,11 +1579,30 @@
       "setId": "UN_CONTINENT_NA",
       "tiers": [
         {
+          "tier": "COMMON",
+          "threshold": 1
+        },
+        {
+          "tier": "UNCOMMON",
+          "threshold": 3
+        },
+        {
+          "tier": "RARE",
+          "threshold": 6
+        },
+        {
+          "tier": "EPIC",
+          "threshold": 11
+        },
+        {
           "tier": "LEGENDARY",
+          "threshold": 17
+        },
+        {
+          "tier": "MYTHIC",
           "threshold": 23
         }
-      ],
-      "oneShot": true
+      ]
     },
     {
       "id": "continent_sa",
@@ -1477,11 +1610,30 @@
       "setId": "UN_CONTINENT_SA",
       "tiers": [
         {
+          "tier": "COMMON",
+          "threshold": 1
+        },
+        {
+          "tier": "UNCOMMON",
+          "threshold": 2
+        },
+        {
+          "tier": "RARE",
+          "threshold": 4
+        },
+        {
           "tier": "EPIC",
+          "threshold": 6
+        },
+        {
+          "tier": "LEGENDARY",
+          "threshold": 9
+        },
+        {
+          "tier": "MYTHIC",
           "threshold": 12
         }
-      ],
-      "oneShot": true
+      ]
     },
     {
       "id": "continent_oc",
@@ -1489,11 +1641,30 @@
       "setId": "UN_CONTINENT_OC",
       "tiers": [
         {
+          "tier": "COMMON",
+          "threshold": 1
+        },
+        {
+          "tier": "UNCOMMON",
+          "threshold": 2
+        },
+        {
+          "tier": "RARE",
+          "threshold": 4
+        },
+        {
           "tier": "EPIC",
+          "threshold": 7
+        },
+        {
+          "tier": "LEGENDARY",
+          "threshold": 10
+        },
+        {
+          "tier": "MYTHIC",
           "threshold": 14
         }
-      ],
-      "oneShot": true
+      ]
     },
     {
       "id": "airport_completion_pl",
@@ -1501,11 +1672,30 @@
       "setId": "AIRPORT_COMPLETION_PL",
       "tiers": [
         {
+          "tier": "COMMON",
+          "threshold": 1
+        },
+        {
+          "tier": "UNCOMMON",
+          "threshold": 3
+        },
+        {
+          "tier": "RARE",
+          "threshold": 5
+        },
+        {
           "tier": "EPIC",
+          "threshold": 8
+        },
+        {
+          "tier": "LEGENDARY",
+          "threshold": 11
+        },
+        {
+          "tier": "MYTHIC",
           "threshold": 15
         }
-      ],
-      "oneShot": true
+      ]
     },
     {
       "id": "airport_completion_nl",
@@ -1513,11 +1703,26 @@
       "setId": "AIRPORT_COMPLETION_NL",
       "tiers": [
         {
+          "tier": "COMMON",
+          "threshold": 1
+        },
+        {
           "tier": "UNCOMMON",
+          "threshold": 2
+        },
+        {
+          "tier": "RARE",
+          "threshold": 3
+        },
+        {
+          "tier": "EPIC",
+          "threshold": 4
+        },
+        {
+          "tier": "LEGENDARY",
           "threshold": 5
         }
-      ],
-      "oneShot": true
+      ]
     },
     {
       "id": "metro_explorer",
@@ -1742,11 +1947,30 @@
       "setId": "COUNTED_PRESENCE_DECADES",
       "tiers": [
         {
-          "tier": "EPIC",
+          "tier": "COMMON",
+          "threshold": 1
+        },
+        {
+          "tier": "UNCOMMON",
+          "threshold": 2
+        },
+        {
+          "tier": "RARE",
           "threshold": 3
+        },
+        {
+          "tier": "EPIC",
+          "threshold": 4
+        },
+        {
+          "tier": "LEGENDARY",
+          "threshold": 5
+        },
+        {
+          "tier": "MYTHIC",
+          "threshold": 6
         }
-      ],
-      "oneShot": true
+      ]
     },
     {
       "id": "country_portrait",
@@ -1816,11 +2040,30 @@
       "setId": "CURATED_PLACES_ALL_FOUR_QUARTERS",
       "tiers": [
         {
-          "tier": "EPIC",
+          "tier": "COMMON",
           "threshold": 1
+        },
+        {
+          "tier": "UNCOMMON",
+          "threshold": 2
+        },
+        {
+          "tier": "RARE",
+          "threshold": 3
+        },
+        {
+          "tier": "EPIC",
+          "threshold": 5
+        },
+        {
+          "tier": "LEGENDARY",
+          "threshold": 8
+        },
+        {
+          "tier": "MYTHIC",
+          "threshold": 12
         }
-      ],
-      "oneShot": true
+      ]
     },
     {
       "id": "local_lens",
@@ -1828,11 +2071,30 @@
       "setId": "TEN_CURATED_POINTS_IN_FIFTY_KM",
       "tiers": [
         {
+          "tier": "COMMON",
+          "threshold": 2
+        },
+        {
+          "tier": "UNCOMMON",
+          "threshold": 4
+        },
+        {
           "tier": "RARE",
+          "threshold": 6
+        },
+        {
+          "tier": "EPIC",
+          "threshold": 8
+        },
+        {
+          "tier": "LEGENDARY",
+          "threshold": 9
+        },
+        {
+          "tier": "MYTHIC",
           "threshold": 10
         }
-      ],
-      "oneShot": true
+      ]
     },
     {
       "id": "many_doors",
@@ -1872,11 +2134,11 @@
       "tiers": [
         {
           "tier": "COMMON",
-          "threshold": 2
+          "threshold": 1
         },
         {
           "tier": "UNCOMMON",
-          "threshold": 3
+          "threshold": 2
         },
         {
           "tier": "RARE",
@@ -1902,11 +2164,22 @@
       "setId": "CONFIRMED_NATURAL_PHENOMENA",
       "tiers": [
         {
+          "tier": "UNCOMMON",
+          "threshold": 1
+        },
+        {
+          "tier": "RARE",
+          "threshold": 2
+        },
+        {
           "tier": "EPIC",
           "threshold": 3
+        },
+        {
+          "tier": "LEGENDARY",
+          "threshold": 4
         }
-      ],
-      "oneShot": true
+      ]
     },
     {
       "id": "waymarked_world",
@@ -1915,19 +2188,19 @@
       "tiers": [
         {
           "tier": "COMMON",
-          "threshold": 2
+          "threshold": 1
         },
         {
           "tier": "UNCOMMON",
-          "threshold": 3
+          "threshold": 2
         },
         {
           "tier": "RARE",
-          "threshold": 4
+          "threshold": 3
         },
         {
           "tier": "EPIC",
-          "threshold": 5
+          "threshold": 4
         },
         {
           "tier": "LEGENDARY",
@@ -1945,11 +2218,22 @@
       "setId": "CONFIRMED_NAMED_ROADS",
       "tiers": [
         {
+          "tier": "UNCOMMON",
+          "threshold": 1
+        },
+        {
+          "tier": "RARE",
+          "threshold": 2
+        },
+        {
           "tier": "EPIC",
           "threshold": 3
+        },
+        {
+          "tier": "LEGENDARY",
+          "threshold": 4
         }
-      ],
-      "oneShot": true
+      ]
     },
     {
       "id": "gateway_constellation",
@@ -2060,7 +2344,7 @@
       "setId": "FLOWN_MAKER_DHC",
       "tiers": [
         {
-          "tier": "COMMON",
+          "tier": "UNCOMMON",
           "threshold": 1
         }
       ],
@@ -2072,7 +2356,7 @@
       "setId": "FLOWN_MAKER_ATR",
       "tiers": [
         {
-          "tier": "COMMON",
+          "tier": "UNCOMMON",
           "threshold": 1
         }
       ],
@@ -2096,7 +2380,7 @@
       "setId": "FLOWN_MAKER_MCDONNELL_DOUGLAS",
       "tiers": [
         {
-          "tier": "COMMON",
+          "tier": "RARE",
           "threshold": 1
         }
       ],
@@ -2108,7 +2392,7 @@
       "setId": "FLOWN_MAKER_CESSNA",
       "tiers": [
         {
-          "tier": "COMMON",
+          "tier": "RARE",
           "threshold": 1
         }
       ],
@@ -2120,7 +2404,7 @@
       "setId": "FLOWN_MAKER_FOKKER",
       "tiers": [
         {
-          "tier": "COMMON",
+          "tier": "RARE",
           "threshold": 1
         }
       ],
@@ -2132,7 +2416,7 @@
       "setId": "FLOWN_MAKER_SAAB",
       "tiers": [
         {
-          "tier": "COMMON",
+          "tier": "RARE",
           "threshold": 1
         }
       ],
@@ -2144,7 +2428,7 @@
       "setId": "FLOWN_MAKER_BEECHCRAFT",
       "tiers": [
         {
-          "tier": "COMMON",
+          "tier": "EPIC",
           "threshold": 1
         }
       ],
@@ -2156,7 +2440,7 @@
       "setId": "FLOWN_MAKER_BAE_SYSTEMS",
       "tiers": [
         {
-          "tier": "COMMON",
+          "tier": "RARE",
           "threshold": 1
         }
       ],

@@ -24,6 +24,8 @@ import kotlin.io.encoding.ExperimentalEncodingApi
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.minutes
 import io.tripventory.compose.map.TerritoryNames
+import io.tripventory.compose.map.LocalMapPinchRegion
+import io.tripventory.compose.map.browserMapPinchRegion
 import io.tripventory.shared.offline.store.OfflineStorageProvider
 import kotlinx.browser.document
 import kotlinx.browser.window
@@ -67,14 +69,24 @@ private external fun syntheticEarthFailed(): Boolean
 @JsFun("() => window.TRIPVENTORY_SYNTHETIC_EARTH?.mode === 'partial'")
 private external fun syntheticEarthPartial(): Boolean
 
+@OptIn(ExperimentalWasmJsInterop::class)
+@JsFun("() => window.TRIPVENTORY_SYNTHETIC_EARTH?.mode === 'misaligned'")
+private external fun syntheticEarthMisaligned(): Boolean
+
 @OptIn(ExperimentalEncodingApi::class)
 private fun localEarthEvidenceFixture(): SyntheticEarthFixture? {
     val encoded = syntheticEarthJpeg().takeIf { it.isNotEmpty() } ?: return null
     val decoded = runCatching { Base64.decode(encoded) }.getOrNull()?.takeIf { it.isNotEmpty() && it.size <= 128 * 1024 }
         ?: return null
     val expiry = Clock.System.now() + 5.minutes
-    return SyntheticEarthFixture(decoded, { if (syntheticEarthExpired()) expiry else Clock.System.now() },
-        expiry, failTiles = syntheticEarthFailed(), partialTiles = syntheticEarthPartial())
+    return SyntheticEarthFixture(
+        decoded,
+        { if (syntheticEarthExpired()) expiry else Clock.System.now() },
+        expiry,
+        failTiles = syntheticEarthFailed(),
+        partialTiles = syntheticEarthPartial(),
+        registrationOffsetMeters = if (syntheticEarthMisaligned()) 42.0 else 0.0,
+    )
 }
 
 @OptIn(ExperimentalWasmJsInterop::class)
@@ -128,6 +140,7 @@ fun main() {
                                 maxOf(LocalDensity.current.fontScale, preferredBrowserFontScale().toFloat()),
                             ),
                             LocalExploreWebSearchEditor provides BrowserExploreSearchEditor,
+                            LocalMapPinchRegion provides { browserMapPinchRegion(it) },
                             LocalOfflineTrophies provides offlineTrophies,
                             LocalSyntheticEarthFixture provides earthEvidence,
                         ) {

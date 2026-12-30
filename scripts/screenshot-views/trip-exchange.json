@@ -1,0 +1,53 @@
+{
+  "checkpoints": [
+    [
+      "trip-exchange-export-gpx-wide",
+      "desktop"
+    ],
+    [
+      "trip-exchange-export-gpx-phone",
+      "mobile"
+    ],
+    [
+      "trip-exchange-review-wide",
+      "desktop"
+    ],
+    [
+      "trip-exchange-review-phone",
+      "mobile"
+    ],
+    [
+      "trip-exchange-confirm-phone",
+      "mobile"
+    ],
+    [
+      "trip-exchange-legacy-arrival-required-wide",
+      "desktop"
+    ],
+    [
+      "trip-exchange-legacy-arrival-selected-wide",
+      "desktop"
+    ],
+    [
+      "trip-exchange-legacy-arrival-required-phone",
+      "mobile"
+    ],
+    [
+      "trip-exchange-legacy-arrival-selected-phone",
+      "mobile"
+    ]
+  ],
+  "paths": [
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/TripExchangeCard.kt",
+    "e2eTest/src/test/kotlin/io/tripventory/e2e/TripExchangeWebE2ETest.kt"
+  ],
+  "rules": [
+    {
+      "priority": 140,
+      "order": 0,
+      "patterns": [
+        "*tripexchange*"
+      ]
+    }
+  ]
+}
