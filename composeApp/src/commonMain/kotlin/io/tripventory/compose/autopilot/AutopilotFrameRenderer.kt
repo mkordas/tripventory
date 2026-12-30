@@ -37,13 +37,33 @@ object AutopilotFrameRenderer {
         segments: List<AutopilotSegment>,
         samples: List<AutopilotSample>,
         discoveries: List<ConfirmedDiscoveryFact>,
+        style: String = "3D",
+        privacyZones: List<io.tripventory.shared.autopilot.LocalPrivacyZone> = emptyList(),
+        incognitoWindows: List<LongRange> = emptyList()
+    ): IntArray {
+        val projection = io.tripventory.shared.autopilot.AutopilotPublicProjection.build(
+            title = title,
+            segments = segments,
+            samples = samples,
+            discoveries = discoveries,
+            privacyZones = privacyZones,
+            incognitoWindows = incognitoWindows
+        )
+        return renderProjection(width, height, progress, projection, style)
+    }
+
+    fun renderProjection(
+        width: Int,
+        height: Int,
+        progress: Float,
+        projection: io.tripventory.shared.autopilot.AutopilotPublicProjectionResult,
         style: String = "3D"
     ): IntArray {
         val clampedProgress = progress.coerceIn(0f, 1f)
         val pixels = IntArray(width * height)
         val is3D = style.contains("3D", ignoreCase = true) || style.contains("TERRAIN", ignoreCase = true)
 
-        // 1. Background obsidian gradient + optional subtle 3D topographic contour shading.
+        // 1. Background obsidian gradient + optional subtle topographic relief contour shading.
         for (y in 0 until height) {
             val ny = y.toFloat() / height
             val baseR = (7 + (ny * 10)).toInt()
@@ -77,22 +97,9 @@ object AutopilotFrameRenderer {
             for (x in 0 until width) pixels[y * width + x] = gridColor
         }
 
-        // 3. Identify private sequence ranges so private gaps are NEVER interpolated.
-        val publicSegments = segments.filterNot { it.isPrivate }
-        val privateRanges = segments.filter { it.isPrivate }.map { it.startSequenceNo..it.endSequenceNo }
-        val visibleSamples = samples
-            .filter { s -> privateRanges.none { s.sequenceNo in it } }
-            .sortedBy { it.sequenceNo }
-
-        // 4. Project public coordinates safely into canvas frame with padding.
-        val publicDiscoveries = if (privateRanges.isEmpty()) {
-            discoveries.filter { it.latitude != 0.0 || it.longitude != 0.0 }
-        } else {
-            discoveries.filter { d ->
-                (d.latitude != 0.0 || d.longitude != 0.0) &&
-                    visibleSamples.any { kotlin.math.abs(it.latitude - d.latitude) < 0.02 && kotlin.math.abs(it.longitude - d.longitude) < 0.02 }
-            }
-        }
+        // 3. Project ONLY safe public samples and discoveries from AutopilotPublicProjection.
+        val visibleSamples = projection.allPublicSamples
+        val publicDiscoveries = projection.publicDiscoveries
         val allLats = buildList {
             visibleSamples.forEach { add(it.latitude) }
             publicDiscoveries.forEach { add(it.latitude) }
@@ -127,27 +134,27 @@ object AutopilotFrameRenderer {
                 return px to py
             }
 
-            // 5. Render route segments up to current animated progress.
-            val maxCount = max(1, (visibleSamples.size * clampedProgress).roundToInt())
-            val drawn = visibleSamples.take(maxCount)
-            for (i in 1 until drawn.size) {
-                val prev = drawn[i - 1]
-                val curr = drawn[i]
-                // Never draw a line bridging a private gap!
-                val loSeq = minOf(prev.sequenceNo, curr.sequenceNo)
-                val hiSeq = maxOf(prev.sequenceNo, curr.sequenceNo)
-                val crossesGap = privateRanges.any { r -> loSeq < r.first && hiSeq > r.last }
-                if (crossesGap || (curr.sequenceNo - prev.sequenceNo) > 20L) continue
-                val segMode = publicSegments.firstOrNull { curr.sequenceNo in it.startSequenceNo..it.endSequenceNo }?.mode
-                    ?: AutopilotMode.CAR
-                val color = modeColorArgb(segMode)
-                val (x0, y0) = project(prev.latitude, prev.longitude)
-                val (x1, y1) = project(curr.latitude, curr.longitude)
-                drawLine(pixels, width, height, x0, y0, x1, y1, color, thickness = if (is3D) 4 else 3)
+            // 4. Render each PublicPolylineRun separately — NEVER bridge across private gaps or run boundaries.
+            val totalToDraw = max(1, (visibleSamples.size * clampedProgress).roundToInt())
+            var remaining = totalToDraw
+            var headSample: AutopilotSample? = null
+            for (run in projection.runs) {
+                if (remaining <= 0) break
+                val take = min(remaining, run.samples.size)
+                val color = modeColorArgb(run.mode)
+                for (i in 1 until take) {
+                    val prev = run.samples[i - 1]
+                    val curr = run.samples[i]
+                    val (x0, y0) = project(prev.latitude, prev.longitude)
+                    val (x1, y1) = project(curr.latitude, curr.longitude)
+                    drawLine(pixels, width, height, x0, y0, x1, y1, color, thickness = if (is3D) 4 else 3)
+                }
+                if (take > 0) headSample = run.samples[take - 1]
+                remaining -= take
             }
 
             // Current moving marker glow.
-            drawn.lastOrNull()?.let { head ->
+            headSample?.let { head ->
                 val (hx, hy) = project(head.latitude, head.longitude)
                 drawCircle(pixels, width, height, hx, hy, 12f, argb(120, 45, 212, 191))
                 drawCircle(pixels, width, height, hx, hy, 5f, argb(255, 240, 253, 250))
@@ -161,7 +168,7 @@ object AutopilotFrameRenderer {
                 drawCircle(pixels, width, height, dx, dy, 4f, argb(255, 255, 251, 235))
             }
         } else {
-            // Clean minimalist motion arc when rendering summary-only poster without raw track points.
+            // Clean minimalist motion arc when rendering summary-only poster without public track points.
             val cx = width / 2f
             val cy = height / 2f
             val rad = min(width, height) * 0.24f

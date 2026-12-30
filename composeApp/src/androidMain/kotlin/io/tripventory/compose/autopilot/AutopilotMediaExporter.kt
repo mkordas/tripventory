@@ -16,11 +16,12 @@ actual object AutopilotMediaExporter {
         discoveries: List<ConfirmedDiscoveryFact>,
         aspectRatio: String,
         durationSeconds: Int,
-        style: String
+        style: String,
+        privacyZones: List<io.tripventory.shared.autopilot.LocalPrivacyZone>
     ): String {
         cancelled.set(false)
         val (w, h) = AutopilotFrameRenderer.dimensionsFor(aspectRatio)
-        val px = AutopilotFrameRenderer.renderFrame(w, h, 1f, title, segments, samples, discoveries, style)
+        val px = AutopilotFrameRenderer.renderFrame(w, h, 1f, title, segments, samples, discoveries, style, privacyZones)
         if (cancelled.get()) error("Export cancelled")
         val png = AutopilotPngEncoder.encodeArgb(w, h, px)
         val dir = File(System.getProperty("java.io.tmpdir") ?: ".", "tripventory-exports").apply { mkdirs() }

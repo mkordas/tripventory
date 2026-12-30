@@ -859,9 +859,6 @@ fun App(
         stringsProvider = { latestStrings },
         flushQueue = { controller.performOfflineSync() },
     )
-    LaunchedEffect(autopilotController, demoRestricted) {
-        if (!demoRestricted) autopilotController.loadInitial()
-    }
     CompositionLocalProvider(
         LocalAutoVisitEngine provides autoVisit,
         io.tripventory.compose.autopilot.LocalAutopilotController provides autopilotController,

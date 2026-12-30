@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.UiStrings
@@ -22,6 +23,9 @@ fun AutopilotTripsEntry(
     modifier: Modifier = Modifier
 ) {
     val controller = LocalAutopilotController.current ?: return
+    LaunchedEffect(controller) {
+        controller.ensureLoaded()
+    }
     val selectedProfile = runCatching { AutopilotProfile.valueOf(controller.prefs.profile) }
         .getOrDefault(AutopilotProfile.SMART)
 

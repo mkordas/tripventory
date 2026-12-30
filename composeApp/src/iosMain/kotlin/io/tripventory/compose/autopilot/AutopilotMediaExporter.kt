@@ -15,11 +15,12 @@ actual object AutopilotMediaExporter {
         discoveries: List<ConfirmedDiscoveryFact>,
         aspectRatio: String,
         durationSeconds: Int,
-        style: String
+        style: String,
+        privacyZones: List<io.tripventory.shared.autopilot.LocalPrivacyZone>
     ): String {
         cancelled = false
         val (w, h) = AutopilotFrameRenderer.dimensionsFor(aspectRatio)
-        val px = AutopilotFrameRenderer.renderFrame(w, h, 1f, title, segments, samples, discoveries, style)
+        val px = AutopilotFrameRenderer.renderFrame(w, h, 1f, title, segments, samples, discoveries, style, privacyZones)
         if (cancelled) error("Export cancelled")
         val png = AutopilotPngEncoder.encodeArgb(w, h, px)
         return "Rendered PNG poster (${w}x${h}, ${png.size / 1024} KB). Native AVFoundation MP4 encoding requires iOS host bridge."

@@ -35,11 +35,12 @@ actual object AutopilotMediaExporter {
         discoveries: List<ConfirmedDiscoveryFact>,
         aspectRatio: String,
         durationSeconds: Int,
-        style: String
+        style: String,
+        privacyZones: List<io.tripventory.shared.autopilot.LocalPrivacyZone>
     ): String {
         cancelled = false
         val (w, h) = AutopilotFrameRenderer.dimensionsFor(aspectRatio)
-        val px = AutopilotFrameRenderer.renderFrame(w, h, 1f, title, segments, samples, discoveries, style)
+        val px = AutopilotFrameRenderer.renderFrame(w, h, 1f, title, segments, samples, discoveries, style, privacyZones)
         if (cancelled) error("Export cancelled")
         val png = AutopilotPngEncoder.encodeArgb(w, h, px)
         val safeName = title.lowercase().replace(Regex("[^a-z0-9]+"), "-").trim('-').ifBlank { "trip" }.take(28)

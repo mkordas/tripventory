@@ -101,7 +101,7 @@ class AutopilotCaptureSession(
     private val finishMutex = Mutex()
     private val pendingWriteCount = MutableStateFlow(0)
     private val localOnlyKey = "tripventory.autopilot.local_only_trips.v1.$accountId"
-    private val localTrackPrefix = "tripventory.autopilot.local_track.v1.$accountId."
+    val localTrackStore = AutopilotLocalTrackStore(localStorage, accountId)
 
     @kotlin.concurrent.Volatile private var generation = 0L
     @kotlin.concurrent.Volatile private var acceptingSamples = false
@@ -162,7 +162,14 @@ class AutopilotCaptureSession(
         loadLocalOnlyTrips()
     }
 
-    fun isTripLocalOnly(tripId: String): Boolean = tripId in localOnlyTripIds
+    fun isTripLocalOnly(tripId: String): Boolean =
+        tripId in localOnlyTripIds || localTrackStore.getManifest(tripId)?.localOnly == true
+
+    fun listLocalTrips(): List<RoadTripDto> = localTrackStore.listLocalTrips()
+
+    fun loadAllDurableSamples(tripId: String): List<AutopilotSample> = localTrackStore.loadAllSamples(tripId)
+
+    fun getPrivacyZones(): List<LocalPrivacyZone> = privacyZones
 
     fun restore(incoming: RoadTripDto) {
         val current = trip
@@ -175,19 +182,28 @@ class AutopilotCaptureSession(
         }
         trip = incoming
         nextSequence = (incoming.lastSequenceNo ?: -1L) + 1L
-        val stored = loadStoredTrack(incoming.id)
-        if (stored != null) {
-            if (stored.localOnly) markTripLocalOnly(incoming.id)
+        val manifest = localTrackStore.getManifest(incoming.id)
+        if (manifest != null) {
+            if (manifest.localOnly) markTripLocalOnly(incoming.id)
+            val tail = localTrackStore.loadTailSamples(incoming.id, MAX_IN_MEMORY_SAMPLES)
+            val storedSegs = localTrackStore.loadSegments(incoming.id)
             rollingSamples.clear()
-            rollingSamples.addAll(stored.samples.takeLast(MAX_IN_MEMORY_SAMPLES))
-            archivedSegments = stored.completedSegments
+            rollingSamples.addAll(tail)
+            archivedSegments = storedSegs
+            archivedSampleCount = (manifest.sampleCount - tail.size).coerceAtLeast(0L)
             currentSamples = rollingSamples.toList()
-            recomputeSegments(incoming.id)
-            val maxLocalSeq = stored.samples.maxOfOrNull { it.sequenceNo } ?: -1L
-            if (maxLocalSeq >= 0L) {
-                nextSequence = maxOf(nextSequence, maxLocalSeq + 1L)
-                val baseCount = maxOf(incoming.trackPointCount, maxLocalSeq + 1L)
-                trip = trip?.takeIf { it.id == incoming.id }?.copy(trackPointCount = baseCount, lastSequenceNo = maxLocalSeq)
+            if (storedSegs.isNotEmpty()) {
+                liveSegments = storedSegs
+            } else if (tail.isNotEmpty()) {
+                recomputeSegments(incoming.id)
+            }
+            if (manifest.lastSequenceNo >= 0L) {
+                nextSequence = maxOf(nextSequence, manifest.lastSequenceNo + 1L)
+                val baseCount = maxOf(incoming.trackPointCount, manifest.sampleCount)
+                trip = trip?.takeIf { it.id == incoming.id }?.copy(
+                    trackPointCount = baseCount,
+                    lastSequenceNo = manifest.lastSequenceNo
+                )
             }
         }
         scope.launch {
@@ -226,12 +242,25 @@ class AutopilotCaptureSession(
     }
 
     /**
-     * When `onDeviceOnly` is turned ON, immediately purge queued unsynced track uploads from the
-     * outbox so private tracks never leave the device, while keeping local storage completely intact.
+     * When `onDeviceOnly` is turned ON, immediately purge queued unsynced track uploads ONLY for
+     * the current session trip and trips marked local-only (NEVER deleting unrelated Road Trips
+     * or other mutation types from the shared outbox).
      */
-    suspend fun enforceOnDeviceOnlyPurge() = writeMutex.withLock {
-        trip?.id?.let { markTripLocalOnly(it) }
-        outbox.replaceMatching(emptyList()) { it.mutationType == "ROAD_TRIP_TRACK_APPEND" }
+    suspend fun enforceOnDeviceOnlyPurge(targetTripId: String? = null) = writeMutex.withLock {
+        val activeId = targetTripId ?: trip?.id
+        if (activeId != null) markTripLocalOnly(activeId)
+        val scopedTripIds = buildSet {
+            addAll(localOnlyTripIds)
+            if (activeId != null) add(activeId)
+        }
+        if (scopedTripIds.isNotEmpty()) {
+            outbox.replaceMatching(emptyList()) { m ->
+                m.mutationType == "ROAD_TRIP_TRACK_APPEND" &&
+                    runCatching {
+                        json.decodeFromString<RoadTripTrackAppendOfflinePayload>(m.payloadJson).roadTripTrackAppend.tripId in scopedTripIds
+                    }.getOrDefault(false)
+            }
+        }
         val pending = runCatching { trip?.id?.let { queuedPointsFor(it).size.toLong() } ?: 0L }.getOrDefault(0L)
         stateMachine.updateSyncCounts(trip?.trackPointCount ?: 0L, pending)
         diagnostics = stateMachine.diagnostics(nowMs())
@@ -384,8 +413,19 @@ class AutopilotCaptureSession(
                 writeMutex.withLock {
                     if (token != generation || trip?.id != tripId) return@withLock
                     effectiveSyncAllowed = !onDeviceOnlyProvider() && cloudTrackSyncProvider() && tripId !in localOnlyTripIds
-                    // 1. Always persist locally FIRST (independent of cloud outbox & network).
+                    // 1. Always persist locally FIRST into the chunked O(1) store (independent of cloud outbox & network).
                     try {
+                        val activeTripDto = trip ?: RoadTripDto(
+                            id = tripId,
+                            activityId = "local-act-$tripId",
+                            title = "Local recording",
+                            captureMode = "GPS_RECORDING",
+                            status = "RECORDING",
+                            rowVersion = 1L,
+                            createdAt = sample.recordedAt
+                        )
+                        val localOnlyFlag = tripId in localOnlyTripIds || !effectiveSyncAllowed
+                        localTrackStore.appendSample(activeTripDto, apSample, localOnlyFlag, sampleEpochMs)
                         rollingSamples += apSample
                         if (rollingSamples.size > MAX_IN_MEMORY_SAMPLES) {
                             val overflow = rollingSamples.take(ROLLING_TRIM_CHUNK)
@@ -396,7 +436,6 @@ class AutopilotCaptureSession(
                             archivedSampleCount += overflow.size
                             repeat(ROLLING_TRIM_CHUNK) { rollingSamples.removeAt(0) }
                         }
-                        persistLocalTrack(tripId, tripId in localOnlyTripIds || !effectiveSyncAllowed)
                     } catch (e: CancellationException) {
                         throw e
                     } catch (_: Exception) {
@@ -515,6 +554,7 @@ class AutopilotCaptureSession(
                 } else {
                     persistLocalTrack(active.id, localOnly = true)
                 }
+                localTrackStore.markFinished(active.id, Instant.fromEpochMilliseconds(nowMs()).toString(), nowMs())
                 withContext(NonCancellable) {
                     if (finishToken == generation) {
                         lastFinishReason = reason
@@ -575,11 +615,12 @@ class AutopilotCaptureSession(
     /** Ensure never simultaneously Active and Resume (PR #1239 + AP02 invariant). */
     fun hasConflictingActiveAndResume(): Boolean = stateMachine.isShowingSimultaneousActiveAndResume()
 
-    /** Durable local track snapshot for reload/export without touching cloud storage. */
+    /** Durable local track snapshot (ALL chunks, full resolution) for reload/export without touching cloud storage. */
     fun loadLocalTrack(tripId: String): Pair<List<AutopilotSample>, List<AutopilotSegment>> {
-        if (trip?.id == tripId) return currentSamples to liveSegments
-        val stored = loadStoredTrack(tripId) ?: return emptyList<AutopilotSample>() to emptyList()
-        return stored.samples to stored.completedSegments
+        val allDurable = localTrackStore.loadAllSamples(tripId)
+        val segs = if (trip?.id == tripId && liveSegments.isNotEmpty()) liveSegments else localTrackStore.loadSegments(tripId)
+        if (allDurable.isNotEmpty() || segs.isNotEmpty()) return allDurable to segs
+        return if (trip?.id == tripId) currentSamples to liveSegments else emptyList<AutopilotSample>() to emptyList()
     }
 
     private fun handleStorageFailure(seq: Long, strings: UiStrings) {
@@ -600,6 +641,9 @@ class AutopilotCaptureSession(
         val hints = rollingSamples.associate { s -> s.sampleId to resolver.resolve(s, rollingSamples) }
         val tailSegments = classifier.segment(tripId, rollingSamples, hints)
         liveSegments = mergeSegmentLists(archivedSegments, tailSegments)
+        if (localStorage != null) {
+            localTrackStore.saveSegments(tripId, liveSegments)
+        }
     }
 
     private fun mergeSegmentLists(
@@ -613,19 +657,19 @@ class AutopilotCaptureSession(
     }
 
     private fun persistLocalTrack(tripId: String, localOnly: Boolean) {
-        val storage = localStorage ?: return
-        val payload = StoredLocalTrack(
-            tripId = tripId,
-            localOnly = localOnly,
-            samples = rollingSamples.toList(),
-            completedSegments = liveSegments
+        if (localStorage == null) return
+        val cur = trip ?: RoadTripDto(
+            id = tripId,
+            activityId = "local-act-$tripId",
+            title = "Local recording",
+            captureMode = "GPS_RECORDING",
+            status = "RECORDING",
+            rowVersion = 1L,
+            createdAt = Instant.fromEpochMilliseconds(nowMs()).toString()
         )
-        storage.putString("$localTrackPrefix$tripId", json.encodeToString(payload))
-    }
-
-    private fun loadStoredTrack(tripId: String): StoredLocalTrack? {
-        val raw = localStorage?.getStringOrNull("$localTrackPrefix$tripId") ?: return null
-        return runCatching { json.decodeFromString<StoredLocalTrack>(raw) }.getOrNull()
+        localTrackStore.ensureTripRegistered(cur, localOnly, nowMs())
+        if (localOnly) localTrackStore.markLocalOnly(tripId, nowMs())
+        localTrackStore.saveSegments(tripId, liveSegments)
     }
 
     private fun markTripLocalOnly(tripId: String) {

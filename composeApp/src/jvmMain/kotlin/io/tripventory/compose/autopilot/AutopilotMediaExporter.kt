@@ -24,7 +24,8 @@ actual object AutopilotMediaExporter {
         discoveries: List<ConfirmedDiscoveryFact>,
         aspectRatio: String,
         durationSeconds: Int,
-        style: String
+        style: String,
+        privacyZones: List<io.tripventory.shared.autopilot.LocalPrivacyZone>
     ): String {
         val dir = Files.createTempDirectory("tripventory-autopilot-export").toFile()
         val artifact = exportToDirectory(
@@ -35,7 +36,8 @@ actual object AutopilotMediaExporter {
             discoveries = discoveries,
             aspectRatio = aspectRatio,
             durationSeconds = durationSeconds,
-            style = style
+            style = style,
+            privacyZones = privacyZones
         )
         return "Exported ${artifact.format} (${artifact.width}x${artifact.height}, ${artifact.bytesWritten / 1024L} KB) -> ${artifact.pathOrLabel}"
     }
@@ -62,6 +64,7 @@ actual object AutopilotMediaExporter {
         fps: Int = 10,
         minFreeBytes: Long = 8L * 1024L * 1024L,
         simulatedFreeBytes: Long? = null,
+        privacyZones: List<io.tripventory.shared.autopilot.LocalPrivacyZone> = emptyList(),
         onFrameRendered: ((Int, Int) -> Unit)? = null
     ): AutopilotExportArtifact = withContext(Dispatchers.IO) {
         cancelled.set(false)
@@ -72,6 +75,14 @@ actual object AutopilotMediaExporter {
             error("Insufficient storage for media export (available=$freeBytes, required=$minFreeBytes)")
         }
 
+        // Compute the single safe public projection from ALL unfiltered segments BEFORE rendering.
+        val projection = io.tripventory.shared.autopilot.AutopilotPublicProjection.build(
+            title = title,
+            segments = segments,
+            samples = samples,
+            discoveries = discoveries,
+            privacyZones = privacyZones
+        )
         val (width, height) = AutopilotFrameRenderer.dimensionsFor(aspectRatio)
         val safeName = title.lowercase().replace(Regex("[^a-z0-9]+"), "-").trim('-').ifBlank { "trip" }.take(32)
         val ratioSlug = aspectRatio.replace(':', 'x')
@@ -80,14 +91,11 @@ actual object AutopilotMediaExporter {
         val posterFile = File(outputDir, "$safeName-$ratioSlug-poster.png")
         val posterTemp = File(outputDir, ".${posterFile.name}.tmp")
         try {
-            val posterPixels = AutopilotFrameRenderer.renderFrame(
+            val posterPixels = AutopilotFrameRenderer.renderProjection(
                 width = width,
                 height = height,
                 progress = 1f,
-                title = title,
-                segments = segments,
-                samples = samples,
-                discoveries = discoveries,
+                projection = projection,
                 style = style
             )
             val pngBytes = AutopilotPngEncoder.encodeArgb(width, height, posterPixels)
@@ -150,14 +158,11 @@ actual object AutopilotMediaExporter {
                         checkCancelled(mp4Temp)
                         val rgb = if (frame % stepStride == 0 || lastRgb == null) {
                             val progress = frame.toFloat() / (totalFrames - 1).toFloat()
-                            val px = AutopilotFrameRenderer.renderFrame(
+                            val px = AutopilotFrameRenderer.renderProjection(
                                 width = width,
                                 height = height,
                                 progress = progress,
-                                title = title,
-                                segments = segments,
-                                samples = samples,
-                                discoveries = discoveries,
+                                projection = projection,
                                 style = style
                             )
                             AutopilotPngEncoder.argbToRgb24(px).also { lastRgb = it }

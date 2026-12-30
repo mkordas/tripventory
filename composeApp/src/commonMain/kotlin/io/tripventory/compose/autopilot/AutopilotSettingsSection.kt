@@ -14,11 +14,16 @@ import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -30,13 +35,15 @@ import io.tripventory.compose.UiTextAutopilot
 import io.tripventory.shared.api.AutopilotPreferencesDto
 import io.tripventory.shared.autopilot.IncognitoPreset
 import io.tripventory.shared.autopilot.InstalledPackRecord
+import io.tripventory.shared.autopilot.LocalPrivacyZone
 import io.tripventory.shared.autopilot.OfflineRegionPackManifest
 import io.tripventory.shared.autopilot.PackInstallState
 
 /**
  * Settings section for Autopilot privacy, TV-824 disclosure, Travel Mode duration,
- * Incognito presets, persisted SHA-256 verified Offline Regional Packs (zero CARTO tiles),
- * suppressed places reset, Watch companion status, and emergency revocation (AP02, AP15, AP16, AP18).
+ * Incognito presets, user-defined local Privacy Zones, persisted SHA-256 verified
+ * Offline Regional Packs (zero CARTO tiles), suppressed places reset, Watch companion status,
+ * and emergency revocation (AP02, AP15, AP16, AP18).
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -47,10 +54,13 @@ fun AutopilotSettingsSection(
     incognitoPreset: IncognitoPreset?,
     availablePacks: List<OfflineRegionPackManifest>,
     installedPacks: List<InstalledPackRecord>,
+    privacyZones: List<LocalPrivacyZone> = emptyList(),
     lastError: String? = null,
     onUpdatePrefs: (AutopilotPreferencesDto) -> Unit,
     onIncognito: (IncognitoPreset) -> Unit,
     onClearIncognito: () -> Unit = {},
+    onAddPrivacyZone: (label: String, lat: Double, lon: Double, radiusMeters: Double) -> Unit = { _, _, _, _ -> },
+    onRemovePrivacyZone: (String) -> Unit = {},
     onInstallPack: (String) -> Unit = {},
     onRollbackPack: (String) -> Unit = {},
     onRemovePack: (String) -> Unit = {},
@@ -59,6 +69,11 @@ fun AutopilotSettingsSection(
     modifier: Modifier = Modifier
 ) {
     val installedById = installedPacks.associateBy { it.manifest.packId }
+    var zoneLabel by remember { mutableStateOf("") }
+    var zoneLat by remember { mutableStateOf("") }
+    var zoneLon by remember { mutableStateOf("") }
+    var zoneRadius by remember { mutableStateOf("250") }
+    var zoneError by remember { mutableStateOf<String?>(null) }
     Surface(
         modifier = modifier.fillMaxWidth().testTag("autopilot-settings-section"),
         shape = RoundedCornerShape(20.dp),
@@ -112,6 +127,85 @@ fun AutopilotSettingsSection(
                     )
                 }
             }
+
+            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+            Text(
+                text = "Local privacy zones (device-only)",
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            Text(
+                text = "Samples inside zones you define are dropped locally before storage or export. Never auto-detected.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            privacyZones.forEach { zone ->
+                Surface(
+                    shape = RoundedCornerShape(10.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainer,
+                    modifier = Modifier.fillMaxWidth().testTag("autopilot-zone-row-${zone.id}")
+                ) {
+                    Row(
+                        modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(zone.localLabel, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+                            Text("${zone.radiusMeters.toInt()} m radius", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        TextButton(
+                            onClick = { onRemovePrivacyZone(zone.id) },
+                            modifier = Modifier.testTag("autopilot-zone-remove-${zone.id}")
+                        ) { Text("Remove", color = MaterialTheme.colorScheme.error) }
+                    }
+                }
+            }
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                OutlinedTextField(
+                    value = zoneLabel,
+                    onValueChange = { zoneLabel = it; zoneError = null },
+                    label = { Text("Label") },
+                    singleLine = true,
+                    modifier = Modifier.testTag("autopilot-zone-label-input")
+                )
+                OutlinedTextField(
+                    value = zoneLat,
+                    onValueChange = { zoneLat = it; zoneError = null },
+                    label = { Text("Lat") },
+                    singleLine = true,
+                    modifier = Modifier.testTag("autopilot-zone-lat-input")
+                )
+                OutlinedTextField(
+                    value = zoneLon,
+                    onValueChange = { zoneLon = it; zoneError = null },
+                    label = { Text("Lon") },
+                    singleLine = true,
+                    modifier = Modifier.testTag("autopilot-zone-lon-input")
+                )
+                OutlinedTextField(
+                    value = zoneRadius,
+                    onValueChange = { zoneRadius = it; zoneError = null },
+                    label = { Text("Radius (m)") },
+                    singleLine = true,
+                    modifier = Modifier.testTag("autopilot-zone-radius-input")
+                )
+            }
+            zoneError?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.error) }
+            OutlinedButton(
+                onClick = {
+                    val lat = zoneLat.trim().toDoubleOrNull()
+                    val lon = zoneLon.trim().toDoubleOrNull()
+                    val rad = zoneRadius.trim().toDoubleOrNull() ?: 250.0
+                    if (lat == null || lon == null || lat !in -90.0..90.0 || lon !in -180.0..180.0 || rad <= 0.0) {
+                        zoneError = "Enter valid latitude (-90..90), longitude (-180..180), and radius."
+                    } else {
+                        onAddPrivacyZone(zoneLabel.ifBlank { "Custom zone" }, lat, lon, rad)
+                        zoneLabel = ""; zoneLat = ""; zoneLon = ""; zoneRadius = "250"; zoneError = null
+                    }
+                },
+                modifier = Modifier.testTag("autopilot-zone-add-btn")
+            ) { Text("Add privacy zone") }
 
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             Text(

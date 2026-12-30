@@ -343,6 +343,14 @@ jobs:
                   github.ref == format('refs/pull/{0}/merge', github.event.pull_request.number)) }}
       - name: Verify pinned Gradle wrapper
         run: ./gradlew --version
+      - name: Install ffmpeg for real MP4 export verification
+        run: |
+          if ! command -v ffmpeg >/dev/null 2>&1 || ! command -v ffprobe >/dev/null 2>&1; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          ffmpeg -version | head -n 1
+          ffprobe -version | head -n 1
       - name: Run JVM verification
         run: ./gradlew --stacktrace verifyJvm -Ptripventory.backendCiShard=profiled -Ptripventory.jvmOnly=true
       - uses: actions/upload-artifact@v5

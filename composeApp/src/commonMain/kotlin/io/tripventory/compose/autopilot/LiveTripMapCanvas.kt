@@ -60,6 +60,7 @@ fun LiveTripMapCanvas(
     panOffset: Offset,
     onTransformGesture: (panDelta: Offset, zoomFactor: Float) -> Unit,
     replayFraction: Float? = null,
+    privacyZones: List<io.tripventory.shared.autopilot.LocalPrivacyZone> = emptyList(),
     modifier: Modifier = Modifier
 ) {
     var ringsLoaded by remember { mutableStateOf(WorldMapData.isLoaded) }
@@ -70,21 +71,37 @@ fun LiveTripMapCanvas(
         }
     }
 
-    val publicSegments = remember(segments) { segments.filterNot { it.isPrivate } }
-    val privateRanges = remember(segments) { segments.filter { it.isPrivate }.map { it.startSequenceNo..it.endSequenceNo } }
-    val visibleSamples = remember(samples, privateRanges, replayFraction) {
-        val allowed = samples.filter { s -> privateRanges.none { s.sequenceNo in it } }.sortedBy { it.sequenceNo }
-        val decimated = decimatePreservingTurns(allowed, toleranceDeg = 0.00025, maxPoints = 600)
-        if (replayFraction == null) decimated
-        else decimated.take((decimated.size * replayFraction.coerceIn(0f, 1f)).toInt().coerceAtLeast(1))
+    val projection = remember(segments, samples, discoveries, privacyZones) {
+        io.tripventory.shared.autopilot.AutopilotPublicProjection.build(
+            title = "",
+            segments = segments,
+            samples = samples,
+            discoveries = discoveries,
+            privacyZones = privacyZones
+        )
     }
-    val publicDiscoveries = remember(discoveries, privateRanges, visibleSamples) {
-        if (privateRanges.isEmpty()) discoveries.filter { it.latitude != 0.0 || it.longitude != 0.0 }
-        else discoveries.filter { d ->
-            (d.latitude != 0.0 || d.longitude != 0.0) &&
-                visibleSamples.any { abs(it.latitude - d.latitude) < 0.02 && abs(it.longitude - d.longitude) < 0.02 }
+    val visibleRuns = remember(projection, replayFraction) {
+        if (replayFraction == null) {
+            projection.runs.map { run ->
+                run.copy(samples = decimatePreservingTurns(run.samples, toleranceDeg = 0.00025, maxPoints = 600))
+            }
+        } else {
+            val allCount = projection.allPublicSamples.size
+            var budget = (allCount * replayFraction.coerceIn(0f, 1f)).toInt().coerceAtLeast(1)
+            buildList {
+                for (run in projection.runs) {
+                    if (budget <= 0) break
+                    val decimated = decimatePreservingTurns(run.samples, toleranceDeg = 0.00025, maxPoints = 600)
+                    val take = minOf(budget, run.samples.size)
+                    val ratio = if (run.samples.isNotEmpty()) take.toFloat() / run.samples.size else 1f
+                    add(run.copy(samples = decimated.take((decimated.size * ratio).toInt().coerceAtLeast(1))))
+                    budget -= take
+                }
+            }
         }
     }
+    val visibleSamples = remember(visibleRuns) { visibleRuns.flatMap { it.samples } }
+    val publicDiscoveries = projection.publicDiscoveries
 
     Box(
         modifier = modifier
@@ -186,33 +203,31 @@ fun LiveTripMapCanvas(
                 drawPath(path, color = landStroke, style = Stroke(width = 1f))
             }
 
-            // 3. Draw public route segments respecting explicit privacy gaps.
-            for (i in 1 until visibleSamples.size) {
-                val prev = visibleSamples[i - 1]
-                val curr = visibleSamples[i]
-                val crossesPrivate = privateRanges.any { r -> prev.sequenceNo < r.first && curr.sequenceNo > r.last }
-                if (crossesPrivate || (curr.sequenceNo - prev.sequenceNo) > 25L) continue
-                val segMode = publicSegments.firstOrNull { curr.sequenceNo in it.startSequenceNo..it.endSequenceNo }?.mode
-                    ?: AutopilotMode.CAR
-                val color = modeColor(segMode)
-                val a = toScreen(prev.longitude, prev.latitude)
-                val b = toScreen(curr.longitude, curr.latitude)
-                if (is3D) {
+            // 3. Draw each PublicPolylineRun separately — NEVER bridge across private gaps or fall back to CAR.
+            for (run in visibleRuns) {
+                val color = modeColor(run.mode)
+                for (i in 1 until run.samples.size) {
+                    val prev = run.samples[i - 1]
+                    val curr = run.samples[i]
+                    val a = toScreen(prev.longitude, prev.latitude)
+                    val b = toScreen(curr.longitude, curr.latitude)
+                    if (is3D) {
+                        drawLine(
+                            color = color.copy(alpha = 0.28f),
+                            start = a + Offset(0f, 5f),
+                            end = b + Offset(0f, 5f),
+                            strokeWidth = 8f,
+                            cap = StrokeCap.Round
+                        )
+                    }
                     drawLine(
-                        color = color.copy(alpha = 0.28f),
-                        start = a + Offset(0f, 5f),
-                        end = b + Offset(0f, 5f),
-                        strokeWidth = 8f,
+                        color = color,
+                        start = a,
+                        end = b,
+                        strokeWidth = if (is3D) 5f else 4f,
                         cap = StrokeCap.Round
                     )
                 }
-                drawLine(
-                    color = color,
-                    start = a,
-                    end = b,
-                    strokeWidth = if (is3D) 5f else 4f,
-                    cap = StrokeCap.Round
-                )
             }
 
             // 4. Discovery pins

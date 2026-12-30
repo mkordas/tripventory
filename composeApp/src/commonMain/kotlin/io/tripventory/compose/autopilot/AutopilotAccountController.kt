@@ -111,6 +111,9 @@ class AutopilotAccountController(
     private val editHistory = TrackEditHistory()
     private val flightSplitEngine = SmartFlightSplitEngine()
     val packManager = OfflineRegionPackManager(localStorage, accountNamespace)
+    private val localPrefsStore = AutopilotLocalPreferencesStore(localStorage, accountNamespace)
+    private var initialLoadDone = false
+    internal var lastStartJob: kotlinx.coroutines.Job? = null
 
     private var cachedAirportRefs: List<AirportGeoRef> = emptyList()
     private var cachedPlaceRefs: List<PlaceGeoRef> = emptyList()
@@ -136,6 +139,10 @@ class AutopilotAccountController(
     var consents by mutableStateOf(AutopilotConsentMatrix())
         private set
     var prefs by mutableStateOf(AutopilotPreferencesDto())
+        private set
+    var pendingPrefsSync by mutableStateOf(false)
+        private set
+    var privacyZones by mutableStateOf<List<io.tripventory.shared.autopilot.LocalPrivacyZone>>(emptyList())
         private set
     var suppressedIds by mutableStateOf<Set<String>>(emptySet())
         private set
@@ -213,9 +220,58 @@ class AutopilotAccountController(
         captureSession?.takeIf { it.trip?.id == selectedTrip?.id || selectedTrip == null }?.currentSamples?.takeIf { it.isNotEmpty() }
             ?: samples
 
+    init {
+        localPrefsStore.loadPrefs()?.let { (storedPrefs, pending) ->
+            prefs = storedPrefs
+            pendingPrefsSync = pending
+            consents = consents.copy(
+                cloudTrackSync = storedPrefs.cloudTrackSync && !storedPrefs.onDeviceOnly,
+                smartAlerts = storedPrefs.smartAlerts
+            )
+        }
+        val storedZones = localPrefsStore.loadPrivacyZones()
+        if (storedZones.isNotEmpty()) {
+            privacyZones = storedZones
+            captureSession?.setPrivacyZones(storedZones)
+        }
+        val localTrips = captureSession?.listLocalTrips().orEmpty()
+        if (localTrips.isNotEmpty()) trips = localTrips
+    }
+
+    suspend fun ensureLoaded() {
+        if (initialLoadDone) return
+        initialLoadDone = true
+        loadInitial()
+    }
+
+    private fun mergeLocalAndRemoteTrips(remoteTrips: List<RoadTripDto>): List<RoadTripDto> {
+        val localTrips = captureSession?.listLocalTrips().orEmpty()
+        if (localTrips.isEmpty()) return remoteTrips
+        val byId = LinkedHashMap<String, RoadTripDto>()
+        localTrips.forEach { byId[it.id] = it }
+        remoteTrips.forEach { remote ->
+            val local = byId[remote.id]
+            byId[remote.id] = if (local != null && local.trackPointCount > remote.trackPointCount) {
+                remote.copy(trackPointCount = local.trackPointCount, lastSequenceNo = local.lastSequenceNo ?: remote.lastSequenceNo)
+            } else {
+                remote
+            }
+        }
+        return byId.values.toList()
+    }
+
     suspend fun loadInitial() {
         runCatching {
-            val loadedPrefs = autopilotApi.getPreferences()
+            val loadedPrefs = if (pendingPrefsSync) {
+                autopilotApi.updatePreferences(prefs).also {
+                    pendingPrefsSync = false
+                    localPrefsStore.savePrefs(it, pendingRemoteSync = false)
+                }
+            } else {
+                autopilotApi.getPreferences().also {
+                    localPrefsStore.savePrefs(it, pendingRemoteSync = false)
+                }
+            }
             prefs = loadedPrefs
             consents = consents.copy(
                 cloudTrackSync = loadedPrefs.cloudTrackSync && !loadedPrefs.onDeviceOnly,
@@ -231,13 +287,11 @@ class AutopilotAccountController(
                 consentEpochRevision = status.epochRevision
             )
         }
-        runCatching {
-            val loadedTrips = roadTripApi.list()
-            trips = loadedTrips
-            if (selectedTrip == null && loadedTrips.isNotEmpty()) {
-                selectedTrip = loadedTrips.first()
-                loadTripDetails(loadedTrips.first())
-            }
+        val remoteTrips = runCatching { roadTripApi.list() }.getOrDefault(emptyList())
+        val mergedTrips = mergeLocalAndRemoteTrips(remoteTrips)
+        trips = mergedTrips
+        if (selectedTrip == null && mergedTrips.isNotEmpty()) {
+            selectedTrip = mergedTrips.first()
         }
         runCatching { shares = autopilotApi.listShares() }
         loadOfflineCatalogues()
@@ -351,18 +405,27 @@ class AutopilotAccountController(
     fun saveConsentsAndStart(matrix: AutopilotConsentMatrix) {
         lastError = null
         statusNotice = null
+        val targetPrefs = prefs.copy(
+            enabled = matrix.anyActive,
+            onDeviceOnly = !matrix.cloudTrackSync,
+            cloudTrackSync = matrix.cloudTrackSync,
+            smartAlerts = matrix.smartAlerts
+        )
+        // Always update & persist local state FIRST so offline cold-start never blocks on the network.
+        prefs = targetPrefs
+        consents = matrix.copy(consentedAtMs = clockMs(), revokedAtMs = null)
+        localPrefsStore.savePrefs(targetPrefs, pendingRemoteSync = true)
+        pendingPrefsSync = true
+
         if (isWebPlatform) {
             // On web, persist preferences/consents honestly without pretending native GPS runs.
-            consents = matrix.copy(consentedAtMs = clockMs(), revokedAtMs = null)
             scope.launch {
-                val targetPrefs = prefs.copy(
-                    enabled = matrix.anyActive,
-                    onDeviceOnly = !matrix.cloudTrackSync,
-                    cloudTrackSync = matrix.cloudTrackSync,
-                    smartAlerts = matrix.smartAlerts
-                )
-                runCatching { prefs = autopilotApi.updatePreferences(targetPrefs) }
-                    .onFailure { if (it is CancellationException) throw it; lastError = it.message }
+                runCatching {
+                    val saved = autopilotApi.updatePreferences(targetPrefs)
+                    prefs = saved
+                    pendingPrefsSync = false
+                    localPrefsStore.savePrefs(saved, pendingRemoteSync = false)
+                }.onFailure { if (it is CancellationException) throw it; lastError = it.message }
             }
             return
         }
@@ -371,56 +434,92 @@ class AutopilotAccountController(
             lastError = "Location recorder is unavailable on this device."
             return
         }
-        scope.launch {
+        // Live exactTrackRecording cutoff: halt track capture immediately without killing other consented modes.
+        if (!matrix.exactTrackRecording && session.running) {
+            session.pause()
+        }
+        lastStartJob = scope.launch {
             busy = true
             try {
-                val targetPrefs = prefs.copy(
-                    enabled = matrix.anyActive,
-                    onDeviceOnly = !matrix.cloudTrackSync,
-                    cloudTrackSync = matrix.cloudTrackSync,
-                    smartAlerts = matrix.smartAlerts
-                )
-                val savedPrefs = autopilotApi.updatePreferences(targetPrefs)
-                prefs = savedPrefs
-                consents = matrix.copy(consentedAtMs = clockMs(), revokedAtMs = null)
-                autoVisitEngine?.setForegroundEnabled(matrix.foregroundAutoVisits)
-                if (matrix.backgroundTravelMode) {
-                    val dur = when (matrix.travelModeDurationDays) {
-                        1 -> TravelModeDuration.TODAY
-                        30 -> TravelModeDuration.MONTH
-                        null -> TravelModeDuration.UNTIL_OFF
-                        else -> TravelModeDuration.WEEK
+                // Apply independent AutoVisitEngine consents locally FIRST without blocking on server
+                // or letting an auto-visit error silently block exactTrackRecording.
+                val autoVisitError = runCatching {
+                    autoVisitEngine?.setForegroundEnabled(matrix.foregroundAutoVisits)
+                    if (matrix.backgroundTravelMode) {
+                        val dur = when (matrix.travelModeDurationDays) {
+                            1 -> TravelModeDuration.TODAY
+                            30 -> TravelModeDuration.MONTH
+                            null -> TravelModeDuration.UNTIL_OFF
+                            else -> TravelModeDuration.WEEK
+                        }
+                        autoVisitEngine?.startTravelMode(dur)
+                    } else {
+                        autoVisitEngine?.stopTravelMode()
                     }
-                    autoVisitEngine?.startTravelMode(dur)
-                } else {
-                    autoVisitEngine?.stopTravelMode()
+                }.exceptionOrNull()
+                if (autoVisitError is CancellationException) throw autoVisitError
+                if (autoVisitError != null) {
+                    lastError = autoVisitError.message ?: autoVisitError::class.simpleName
+                }
+                if (targetPrefs.onDeviceOnly || !targetPrefs.cloudTrackSync) {
+                    session.enforceOnDeviceOnlyPurge()
                 }
                 if (matrix.exactTrackRecording) {
-                    val created = if (session.trip == null) {
-                        if (!targetPrefs.onDeviceOnly && targetPrefs.cloudTrackSync) {
-                            roadTripApi.startRecording(StartRoadTripRecordingRequestDto(travelMode = "CAR"))
-                        } else {
-                            localOnlyTripDto()
-                        }
-                    } else session.trip!!
+                    val created = session.trip ?: if (!targetPrefs.onDeviceOnly && targetPrefs.cloudTrackSync) {
+                        runCatching { roadTripApi.startRecording(StartRoadTripRecordingRequestDto(travelMode = "CAR")) }
+                            .getOrElse { localOnlyTripDto(clockMs()) }
+                    } else {
+                        localOnlyTripDto(clockMs())
+                    }
                     selectedTrip = created
+                    session.localTrackStore.ensureTripRegistered(created, targetPrefs.onDeviceOnly || !targetPrefs.cloudTrackSync, clockMs())
+                    trips = mergeLocalAndRemoteTrips(trips.filterNot { it.id == created.id })
                     session.restore(created)
                     session.begin(languageTagProvider(), stringsProvider())
                     if (session.running) {
                         cockpitOpen = true
                     } else {
-                        lastError = session.message
+                        lastError = session.message ?: lastError
                     }
                 }
+                // Best-effort async remote prefs sync (never blocks or fails local capture offline).
+                runCatching {
+                    val saved = autopilotApi.updatePreferences(targetPrefs)
+                    prefs = saved
+                    pendingPrefsSync = false
+                    localPrefsStore.savePrefs(saved, pendingRemoteSync = false)
+                }.onFailure { if (it is CancellationException) throw it }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                lastError = e.message
+                lastError = e.message ?: e::class.simpleName
             } finally {
                 busy = false
                 recomputeDerivedPanels()
             }
         }
+    }
+
+    fun addPrivacyZone(label: String, latitude: Double, longitude: Double, radiusMeters: Double = 250.0) {
+        if (!latitude.isFinite() || !longitude.isFinite() || !radiusMeters.isFinite() || radiusMeters <= 0.0) return
+        val zone = io.tripventory.shared.autopilot.LocalPrivacyZone(
+            id = "pz-${clockMs()}-${privacyZones.size}",
+            localLabel = label.trim().ifBlank { "Private zone" },
+            centerLat = latitude,
+            centerLon = longitude,
+            radiusMeters = radiusMeters.coerceIn(50.0, 10_000.0)
+        )
+        val updated = privacyZones + zone
+        privacyZones = updated
+        localPrefsStore.savePrivacyZones(updated)
+        captureSession?.setPrivacyZones(updated)
+    }
+
+    fun removePrivacyZone(zoneId: String) {
+        val updated = privacyZones.filterNot { it.id == zoneId }
+        privacyZones = updated
+        localPrefsStore.savePrivacyZones(updated)
+        captureSession?.setPrivacyZones(updated)
     }
 
     fun togglePause() {
@@ -440,7 +539,8 @@ class AutopilotAccountController(
             lastError = null
             try {
                 session.finish(roadTripApi)
-                runCatching { trips = roadTripApi.list() }
+                val remoteTrips = runCatching { roadTripApi.list() }.getOrDefault(emptyList())
+                trips = mergeLocalAndRemoteTrips(remoteTrips)
                 cockpitOpen = false
                 recomputeDerivedPanels()
             } catch (e: CancellationException) {
@@ -456,7 +556,11 @@ class AutopilotAccountController(
     fun openCockpit() {
         cockpitOpen = true
         scope.launch {
-            if (trips.isEmpty()) runCatching { trips = roadTripApi.list() }
+            ensureLoaded()
+            if (trips.isEmpty()) {
+                val remote = runCatching { roadTripApi.list() }.getOrDefault(emptyList())
+                trips = mergeLocalAndRemoteTrips(remote)
+            }
             val active = selectedTrip ?: trips.firstOrNull()
             if (active != null) loadTripDetails(active)
             else recomputeDerivedPanels()
@@ -751,9 +855,13 @@ class AutopilotAccountController(
     }
 
     fun exportMedia(aspectRatio: String, durationSeconds: Int, style: String, onDone: (Result<String>) -> Unit = {}) {
-        val segs = effectiveSegments().filterNot { it.isPrivate }
-        val samps = effectiveSamples()
+        // R01 invariant: NEVER pre-filter isPrivate segments before AutopilotPublicProjection!
+        val segs = effectiveSegments()
+        val tripId = selectedTrip?.id ?: captureSession?.trip?.id
+        val samps = tripId?.let { captureSession?.loadAllDurableSamples(it) }?.takeIf { it.isNotEmpty() }
+            ?: effectiveSamples()
         val disc = discoveries
+        val zones = privacyZones
         val title = activeTripTitle.ifBlank { "Tripventory" }
         scope.launch {
             val result = runCatching {
@@ -764,7 +872,8 @@ class AutopilotAccountController(
                     discoveries = disc,
                     aspectRatio = aspectRatio,
                     durationSeconds = durationSeconds,
-                    style = style
+                    style = style,
+                    privacyZones = zones
                 )
             }
             result.onSuccess { statusNotice = it }.onFailure { lastError = it.message }
@@ -849,76 +958,6 @@ class AutopilotAccountController(
             )
         } else null
     }
-
-    private fun localOnlyTripDto(): RoadTripDto {
-        val nowMs = clockMs()
-        val nowIso = Instant.fromEpochMilliseconds(nowMs).toString()
-        val localId = "local-$nowMs"
-        return RoadTripDto(
-            id = localId,
-            activityId = "local-act-$nowMs",
-            title = "Local recording",
-            captureMode = "GPS_RECORDING",
-            status = "RECORDING",
-            startedAt = nowIso,
-            rowVersion = 1L,
-            createdAt = nowIso,
-            trackPointCount = 0L
-        )
-    }
-
-    private fun parseInstantMs(iso: String?): Long? =
-        iso?.let { runCatching { Instant.parse(it).toEpochMilliseconds() }.getOrNull() }
-
-    private fun AutopilotSegment.toDto(): RoadTripSegmentDto = RoadTripSegmentDto(
-        id = id,
-        tripId = tripId,
-        mode = mode.name,
-        confidence = confidence,
-        reason = reason,
-        rulesVersion = rulesVersion,
-        provenance = provenance.name,
-        activityLabel = activityLabel?.name,
-        startEpochMillis = startEpochMillis,
-        endEpochMillis = endEpochMillis,
-        startZoneId = startZoneId,
-        endZoneId = endZoneId,
-        startLocalDate = startLocalDate,
-        endLocalDate = endLocalDate,
-        startSequenceNo = startSequenceNo,
-        endSequenceNo = endSequenceNo,
-        distanceMeters = distanceMeters,
-        elevationGainMeters = elevationGainMeters,
-        linkedFlightId = linkedFlightId,
-        isPrivate = isPrivate,
-        isTransit = isTransit,
-        manualOverride = manualOverride
-    )
-
-    private fun RoadTripSegmentDto.toDomainSegment(): AutopilotSegment = AutopilotSegment(
-        id = id,
-        tripId = tripId,
-        mode = runCatching { AutopilotMode.valueOf(mode) }.getOrDefault(AutopilotMode.UNKNOWN),
-        confidence = confidence,
-        reason = reason,
-        rulesVersion = rulesVersion,
-        provenance = runCatching { FactProvenance.valueOf(provenance) }.getOrDefault(FactProvenance.INFERRED),
-        activityLabel = activityLabel?.let { runCatching { AutopilotActivityLabel.valueOf(it) }.getOrNull() },
-        startEpochMillis = startEpochMillis,
-        endEpochMillis = endEpochMillis,
-        startZoneId = startZoneId,
-        endZoneId = endZoneId,
-        startLocalDate = startLocalDate,
-        endLocalDate = endLocalDate,
-        startSequenceNo = startSequenceNo,
-        endSequenceNo = endSequenceNo,
-        distanceMeters = distanceMeters,
-        elevationGainMeters = elevationGainMeters,
-        linkedFlightId = linkedFlightId,
-        isPrivate = isPrivate,
-        isTransit = isTransit,
-        manualOverride = manualOverride
-    )
 }
 
 /** Remember an account-scoped [AutopilotAccountController] without bloating App.kt. */

@@ -499,7 +499,8 @@ fun LiveTripScreen(
                     zoomMultiplier = (zoomMultiplier * zoom).coerceIn(0.8f, 16f)
                     panOffset += pan
                 },
-                replayFraction = if (replayActive) replayFraction else null
+                replayFraction = if (replayActive) replayFraction else null,
+                privacyZones = controller.privacyZones
             )
 
             // Floating map controls (2D/3D, Zoom +/-, Recenter)

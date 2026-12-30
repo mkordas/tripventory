@@ -33,7 +33,8 @@ expect object AutopilotMediaExporter {
         discoveries: List<ConfirmedDiscoveryFact>,
         aspectRatio: String,
         durationSeconds: Int,
-        style: String
+        style: String,
+        privacyZones: List<io.tripventory.shared.autopilot.LocalPrivacyZone> = emptyList()
     ): String
 
     fun cancel()

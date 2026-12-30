@@ -386,6 +386,7 @@ fun PrivacySettingsSection(
         }
         val autopilot = io.tripventory.compose.autopilot.LocalAutopilotController.current
         if (autopilot != null) {
+            androidx.compose.runtime.LaunchedEffect(autopilot) { autopilot.ensureLoaded() }
             io.tripventory.compose.autopilot.AutopilotSettingsSection(
                 strings = strings,
                 prefs = autopilot.prefs,
@@ -393,10 +394,13 @@ fun PrivacySettingsSection(
                 incognitoPreset = autopilot.incognitoPreset,
                 availablePacks = autopilot.availablePacks,
                 installedPacks = autopilot.installedPacks,
+                privacyZones = autopilot.privacyZones,
                 lastError = autopilot.lastError,
                 onUpdatePrefs = autopilot::updatePreferences,
                 onIncognito = autopilot::activateIncognito,
                 onClearIncognito = autopilot::clearIncognito,
+                onAddPrivacyZone = autopilot::addPrivacyZone,
+                onRemovePrivacyZone = autopilot::removePrivacyZone,
                 onInstallPack = { autopilot.installOfflinePack(it) },
                 onRollbackPack = autopilot::rollbackOfflinePack,
                 onRemovePack = autopilot::removeOfflinePack,
