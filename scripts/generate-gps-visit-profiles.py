@@ -299,7 +299,128 @@ def guard_versions(previous: dict, index: dict) -> list[str]:
     return errors
 
 
-def run(catalogue: Path, write: bool, categories: set[str]) -> int:
+def report_coverage(catalogue: Path, by_id: dict[str, dict], index: dict) -> str:
+    """Print deterministic coverage counts and percentages against the committed catalogue."""
+    import hashlib as _hl
+    import uuid as _uuid
+
+    def md5_uuid(seed: str) -> str:
+        h = _hl.md5(seed.encode("utf-8")).hexdigest()
+        return f"{h[0:8]}-{h[8:12]}-{h[12:16]}-{h[16:20]}-{h[20:32]}"
+
+    def uuid3(seed: str) -> str:
+        b = bytearray(_hl.md5(seed.encode("utf-8")).digest())
+        b[6] = (b[6] & 0x0F) | 0x30
+        b[8] = (b[8] & 0x3F) | 0x80
+        return str(_uuid.UUID(bytes=bytes(b)))
+
+    entities: dict[str, dict] = {}
+    manifest = json.loads((catalogue / "sets/manifest.json").read_text(encoding="utf-8"))
+    for s in manifest["sets"]:
+        lines = [l for l in (catalogue / s["file"]).read_text(encoding="utf-8").splitlines() if l.strip()]
+        for line in lines[1:]:
+            cols = line.split("\t")
+            slug, cat, countries = cols[0], cols[2], cols[3].split("|")
+            eid = md5_uuid(f"TRIPVENTORY_SIGHT:{slug}")
+            entry = entities.setdefault(eid, {"id": eid, "class": cat, "countries": countries, "sets": []})
+            entry["sets"].append(s["code"])
+
+    standalone = catalogue / "standalone-sights.tsv"
+    if standalone.exists():
+        lines = [l for l in standalone.read_text(encoding="utf-8").splitlines() if l.strip()]
+        for line in lines[1:]:
+            cols = line.split("\t")
+            slug, cat, countries = cols[0], cols[2], cols[3].split("|")
+            eid = md5_uuid(f"TRIPVENTORY_SIGHT:{slug}")
+            entry = entities.setdefault(eid, {"id": eid, "class": cat, "countries": countries, "sets": []})
+            entry["sets"].append("STANDALONE")
+
+    curated_refs: set[str] = set()
+    curated_map = catalogue / "sets/unesco-curated-map.tsv"
+    if curated_map.exists():
+        for line in curated_map.read_text(encoding="utf-8").splitlines():
+            if not line.strip() or line.startswith("#") or line.startswith("slug\t"):
+                continue
+            curated_refs.add(line.split("\t")[1].strip())
+
+    unesco_kinds: dict[str, str] = {}
+    kinds_path = catalogue / "sets/unesco-kinds.tsv"
+    if kinds_path.exists():
+        for line in kinds_path.read_text(encoding="utf-8").splitlines():
+            if not line.strip() or line.startswith("#") or line.startswith("unesco_ref\t"):
+                continue
+            cols = line.split("\t")
+            unesco_kinds[cols[0].strip()] = f"UNESCO_{cols[1].strip()}"
+
+    unesco_path = catalogue / "sets/unesco-sites.tsv"
+    if unesco_path.exists():
+        for line in unesco_path.read_text(encoding="utf-8").splitlines():
+            if not line.strip() or line.startswith("#") or line.startswith("unesco_ref\t"):
+                continue
+            cols = line.split("\t")
+            ref = cols[0].strip()
+            if ref in curated_refs:
+                continue
+            countries = [c for c in cols[4].split("|") if c]
+            eid = uuid3(f"UNESCO_WHC:SITE:{ref}")
+            entities.setdefault(eid, {"id": eid, "class": unesco_kinds.get(ref, "UNESCO_CULTURAL"), "countries": countries, "sets": ["UNESCO"]})
+
+    total = len(entities)
+    mode_counts = {"AUTO": 0, "SUGGEST": 0, "OFF": 0, "MISSING": 0}
+    by_class: dict[str, dict[str, int]] = {}
+    by_set: dict[str, dict[str, int]] = {}
+    by_country: dict[str, dict[str, int]] = {}
+    exclusions: dict[str, int] = {}
+
+    for eid, meta in entities.items():
+        prof = by_id.get(eid)
+        m = prof["mode"] if prof else "MISSING"
+        mode_counts[m] += 1
+        cls = by_class.setdefault(meta["class"], {"AUTO": 0, "SUGGEST": 0, "OFF": 0, "MISSING": 0})
+        cls[m] += 1
+        for st in meta["sets"]:
+            sc = by_set.setdefault(st, {"AUTO": 0, "SUGGEST": 0, "OFF": 0, "MISSING": 0})
+            sc[m] += 1
+        for cc in meta["countries"]:
+            cn = by_country.setdefault(cc, {"AUTO": 0, "SUGGEST": 0, "OFF": 0, "MISSING": 0})
+            cn[m] += 1
+        if prof is None:
+            exclusions["no_reviewed_profile"] = exclusions.get("no_reviewed_profile", 0) + 1
+        elif m == "OFF":
+            r = prof.get("offReason") or "unspecified_off"
+            exclusions[f"off:{r}"] = exclusions.get(f"off:{r}", 0) + 1
+
+    covered = mode_counts["AUTO"] + mode_counts["SUGGEST"] + mode_counts["OFF"]
+    def pct(n: int, d: int) -> str:
+        return f"{(100.0 * n / d):.1f}%" if d else "n/a"
+
+    lines = [
+        f"GPS visit profile coverage report (bundle {index['bundleVersion']})",
+        f"Denominator (eligible active catalogue places): {total}",
+        f"Covered: {covered}/{total} ({pct(covered, total)}) | AUTO={mode_counts['AUTO']} ({pct(mode_counts['AUTO'], total)}) | SUGGEST={mode_counts['SUGGEST']} ({pct(mode_counts['SUGGEST'], total)}) | OFF={mode_counts['OFF']} ({pct(mode_counts['OFF'], total)}) | MISSING={mode_counts['MISSING']} ({pct(mode_counts['MISSING'], total)})",
+        f"Countries represented: {len(by_country)}",
+        "",
+        "By set:",
+    ]
+    for st in sorted(by_set):
+        c = by_set[st]
+        d = sum(c.values())
+        lines.append(f"  {st}: total={d} AUTO={c['AUTO']} SUGGEST={c['SUGGEST']} OFF={c['OFF']} MISSING={c['MISSING']}")
+    lines.append("")
+    lines.append("By class:")
+    for cls in sorted(by_class):
+        c = by_class[cls]
+        d = sum(c.values())
+        lines.append(f"  {cls}: total={d} AUTO={c['AUTO']} SUGGEST={c['SUGGEST']} OFF={c['OFF']} MISSING={c['MISSING']}")
+    if exclusions:
+        lines.append("")
+        lines.append("Exclusions / gaps:")
+        for reason, cnt in sorted(exclusions.items()):
+            lines.append(f"  {reason}: {cnt}")
+    return "\n".join(lines)
+
+
+def run(catalogue: Path, write: bool, categories: set[str], report: bool = False) -> int:
     classes_bytes, shards, by_id = load(catalogue, categories)
     index, texts = build_index(classes_bytes, shards, by_id)
     index_path = catalogue / PROFILES / "index.json"
@@ -320,6 +441,9 @@ def run(catalogue: Path, write: bool, categories: set[str]) -> int:
     if stale or not index_path.exists() or index_path.read_text(encoding="utf-8") != index_text:
         print(f"{PROFILES} is not normalised/indexed ({sorted(stale) or 'index'}): run {Path(__file__).name} --write", file=sys.stderr)
         return 1
+    if report:
+        print(report_coverage(catalogue, by_id, index))
+        return 0
     modes = {}
     for p in by_id.values():
         modes[p["mode"]] = modes.get(p["mode"], 0) + 1
@@ -332,10 +456,11 @@ def main(argv: list[str] | None = None) -> int:
     mode = parser.add_mutually_exclusive_group(required=True)
     mode.add_argument("--check", action="store_true")
     mode.add_argument("--write", action="store_true")
+    mode.add_argument("--report", action="store_true")
     parser.add_argument("--catalogue", type=Path, default=CATALOGUE)
     args = parser.parse_args(argv)
     try:
-        return run(args.catalogue, args.write, category_codes())
+        return run(args.catalogue, args.write, category_codes(), report=args.report)
     except (ProfileError, json.JSONDecodeError) as error:
         print(f"gps visit profiles invalid:\n{error}", file=sys.stderr)
         return 1

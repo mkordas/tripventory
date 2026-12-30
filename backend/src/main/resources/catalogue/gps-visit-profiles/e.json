@@ -1,0 +1,2837 @@
+{
+ "profiles": [
+  {
+   "dwellSeconds": 300,
+   "exclusionsReviewed": false,
+   "geoEntityId": "e0288485-79c6-3793-b03d-78273ff3ec3c",
+   "maxAccuracyM": 25.0,
+   "maxSpeedMps": 3.0,
+   "mode": "SUGGEST",
+   "pointRole": "REPRESENTATIVE",
+   "reviewedOn": "2026-12-30",
+   "reviewer": "autopilot-catalogue-seed",
+   "sources": [
+    {
+     "attribution": "UNESCO World Heritage Centre (whc001)",
+     "licence": "CC BY-SA 4.0",
+     "url": "https://whc.unesco.org/en/list/1640/"
+    }
+   ],
+   "suggestionZones": [
+    {
+     "circle": {
+      "justification": "Serial UNESCO property (30 components); suggestion-only per policy.",
+      "lat": 33.81404,
+      "lon": 10.86494,
+      "radiusM": 180.0
+     },
+     "id": "unesco-suggest"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "dwellSeconds": 300,
+   "exclusionsReviewed": false,
+   "geoEntityId": "e0385a02-aaba-3a34-8b9c-0a0bc1e1e3fc",
+   "maxAccuracyM": 25.0,
+   "maxSpeedMps": 3.0,
+   "mode": "SUGGEST",
+   "pointRole": "REPRESENTATIVE",
+   "reviewedOn": "2026-12-30",
+   "reviewer": "autopilot-catalogue-seed",
+   "sources": [
+    {
+     "attribution": "UNESCO World Heritage Centre (whc001)",
+     "licence": "CC BY-SA 4.0",
+     "url": "https://whc.unesco.org/en/list/598/"
+    }
+   ],
+   "suggestionZones": [
+    {
+     "circle": {
+      "justification": "Serial UNESCO property (8 components); suggestion-only per policy.",
+      "lat": 47.6374,
+      "lon": 26.11153,
+      "radiusM": 180.0
+     },
+     "id": "unesco-suggest"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "dwellSeconds": 300,
+   "exclusionsReviewed": false,
+   "geoEntityId": "e0547431-5939-80b4-5208-129eed3fb2e8",
+   "maxAccuracyM": 25.0,
+   "maxSpeedMps": 3.0,
+   "mode": "SUGGEST",
+   "pointRole": "REPRESENTATIVE",
+   "reviewedOn": "2026-12-30",
+   "reviewer": "autopilot-catalogue-seed",
+   "sources": [
+    {
+     "attribution": "UNESCO World Heritage Centre (whc001)",
+     "licence": "CC BY-SA 4.0",
+     "url": "https://whc.unesco.org/en/list/715/"
+    }
+   ],
+   "suggestionZones": [
+    {
+     "circle": {
+      "justification": "Conservative representative-point suggestion zone pending individual entrance/exclusion survey.",
+      "lat": -27.1258,
+      "lon": -109.2869,
+      "radiusM": 180.0
+     },
+     "id": "suggest-zone"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "dwellSeconds": 300,
+   "exclusionsReviewed": false,
+   "geoEntityId": "e05a601e-9f5f-3db7-a862-0286bbc8f138",
+   "maxAccuracyM": 25.0,
+   "maxSpeedMps": 3.0,
+   "mode": "SUGGEST",
+   "pointRole": "REPRESENTATIVE",
+   "reviewedOn": "2026-12-30",
+   "reviewer": "autopilot-catalogue-seed",
+   "sources": [
+    {
+     "attribution": "UNESCO World Heritage Centre (whc001)",
+     "licence": "CC BY-SA 4.0",
+     "url": "https://whc.unesco.org/en/list/1473/"
+    }
+   ],
+   "suggestionZones": [
+    {
+     "circle": {
+      "justification": "Conservative representative-point suggestion zone pending individual entrance/exclusion survey.",
+      "lat": 45.03828,
+      "lon": 23.27878,
+      "radiusM": 180.0
+     },
+     "id": "unesco-suggest"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "dwellSeconds": 300,
+   "exclusionsReviewed": false,
+   "geoEntityId": "e05e8e18-e3cb-38a7-9f21-3052afd5b7c3",
+   "maxAccuracyM": 25.0,
+   "maxSpeedMps": 3.0,
+   "mode": "SUGGEST",
+   "pointRole": "REPRESENTATIVE",
+   "reviewedOn": "2026-12-30",
+   "reviewer": "autopilot-catalogue-seed",
+   "sources": [
+    {
+     "attribution": "UNESCO World Heritage Centre (whc001)",
+     "licence": "CC BY-SA 4.0",
+     "url": "https://whc.unesco.org/en/list/216/"
+    }
+   ],
+   "suggestionZones": [
+    {
+     "circle": {
+      "justification": "Serial UNESCO property (5 components); suggestion-only per policy.",
+      "lat": 42.13482,
+      "lon": 23.30825,
+      "radiusM": 180.0
+     },
+     "id": "unesco-suggest"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "dwellSeconds": 300,
+   "exclusionsReviewed": false,
+   "geoEntityId": "e0819b0d-ca8e-591a-e1f4-f6fbe0e6ab7a",
+   "maxAccuracyM": 25.0,
+   "maxSpeedMps": 3.0,
+   "mode": "SUGGEST",
+   "pointRole": "REPRESENTATIVE",
+   "reviewedOn": "2026-12-30",
+   "reviewer": "autopilot-catalogue-seed",
+   "sources": [
+    {
+     "attribution": "UNESCO World Heritage Centre (whc001)",
+     "licence": "CC BY-SA 4.0",
+     "url": "https://whc.unesco.org/en/list/545/"
+    }
+   ],
+   "suggestionZones": [
+    {
+     "circle": {
+      "justification": "Conservative representative-point suggestion zone pending individual entrance/exclusion survey.",
+      "lat": 55.7539,
+      "lon": 37.6208,
+      "radiusM": 180.0
+     },
+     "id": "suggest-zone"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "dwellSeconds": 300,
+   "exclusionsReviewed": false,
+   "geoEntityId": "e0cbc12d-95b4-3b71-9b9a-93f62a715f2d",
+   "maxAccuracyM": 25.0,
+   "maxSpeedMps": 3.0,
+   "mode": "SUGGEST",
+   "pointRole": "REPRESENTATIVE",
+   "reviewedOn": "2026-12-30",
+   "reviewer": "autopilot-catalogue-seed",
+   "sources": [
+    {
+     "attribution": "UNESCO World Heritage Centre (whc001)",
+     "licence": "CC BY-SA 4.0",
+     "url": "https://whc.unesco.org/en/list/1117/"
+    }
+   ],
+   "suggestionZones": [
+    {
+     "circle": {
+      "justification": "Serial UNESCO property (3 components); suggestion-only per policy.",
+      "lat": 38.51132,
+      "lon": -28.41587,
+      "radiusM": 180.0
+     },
+     "id": "unesco-suggest"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "dwellSeconds": 300,
+   "exclusionsReviewed": false,
+   "geoEntityId": "e119a007-2798-3203-a6ba-f29b5d399292",
+   "maxAccuracyM": 25.0,
+   "maxSpeedMps": 3.0,
+   "mode": "SUGGEST",
+   "pointRole": "REPRESENTATIVE",
+   "reviewedOn": "2026-12-30",
+   "reviewer": "autopilot-catalogue-seed",
+   "sources": [
+    {
+     "attribution": "UNESCO World Heritage Centre (whc001)",
+     "licence": "CC BY-SA 4.0",
+     "url": "https://whc.unesco.org/en/list/648/"
+    }
+   ],
+   "suggestionZones": [
+    {
+     "circle": {
+      "justification": "Serial UNESCO property (2 components); suggestion-only per policy.",
+      "lat": -27.09428,
+      "lon": -55.72751,
+      "radiusM": 180.0
+     },
+     "id": "unesco-suggest"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "dwellSeconds": 300,
+   "exclusionsReviewed": false,
+   "geoEntityId": "e11ef5f9-f57c-3f1a-961a-5a3737f3010b",
+   "maxAccuracyM": 25.0,
+   "maxSpeedMps": 3.0,
+   "mode": "SUGGEST",
+   "pointRole": "REPRESENTATIVE",
+   "reviewedOn": "2026-12-30",
+   "reviewer": "autopilot-catalogue-seed",
+   "sources": [
+    {
+     "attribution": "UNESCO World Heritage Centre (whc001)",
+     "licence": "CC BY-SA 4.0",
+     "url": "https://whc.unesco.org/en/list/986/"
+    }
+   ],
+   "suggestionZones": [
+    {
+     "circle": {
+      "justification": "Conservative representative-point suggestion zone pending individual entrance/exclusion survey.",
+      "lat": 10.49073,
+      "lon": -66.89068,
+      "radiusM": 180.0
+     },
+     "id": "unesco-suggest"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "dwellSeconds": 300,
+   "exclusionsReviewed": false,
+   "geoEntityId": "e1685dfd-97ba-3685-9c4f-d3616c338a60",
+   "maxAccuracyM": 25.0,
+   "maxSpeedMps": 3.0,
+   "mode": "SUGGEST",
+   "pointRole": "REPRESENTATIVE",
+   "reviewedOn": "2026-12-30",
+   "reviewer": "autopilot-catalogue-seed",
+   "sources": [
+    {
+     "attribution": "UNESCO World Heritage Centre (whc001)",
+     "licence": "CC BY-SA 4.0",
+     "url": "https://whc.unesco.org/en/list/392/"
+    }
+   ],
+   "suggestionZones": [
+    {
+     "circle": {
+      "justification": "Conservative representative-point suggestion zone pending individual entrance/exclusion survey.",
+      "lat": 37.43498,
+      "lon": 21.89694,
+      "radiusM": 180.0
+     },
+     "id": "unesco-suggest"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "dwellSeconds": 300,
+   "exclusionsReviewed": false,
+   "geoEntityId": "e1805a50-c649-3a55-86ec-f71a8f0029dd",
+   "maxAccuracyM": 25.0,
+   "maxSpeedMps": 3.0,
+   "mode": "SUGGEST",
+   "pointRole": "REPRESENTATIVE",
+   "reviewedOn": "2026-12-30",
+   "reviewer": "autopilot-catalogue-seed",
+   "sources": [
+    {
+     "attribution": "UNESCO World Heritage Centre (whc001)",
+     "licence": "CC BY-SA 4.0",
+     "url": "https://whc.unesco.org/en/list/44/"
+    }
+   ],
+   "suggestionZones": [
+    {
+     "circle": {
+      "justification": "Conservative representative-point suggestion zone pending individual entrance/exclusion survey.",
+      "lat": 42.62577,
+      "lon": 25.39917,
+      "radiusM": 180.0
+     },
+     "id": "unesco-suggest"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "dwellSeconds": 300,
+   "exclusionsReviewed": false,
+   "geoEntityId": "e19b572a-2a12-3269-8314-6ff89dd34426",
+   "maxAccuracyM": 25.0,
+   "maxSpeedMps": 3.0,
+   "mode": "SUGGEST",
+   "pointRole": "REPRESENTATIVE",
+   "reviewedOn": "2026-12-30",
+   "reviewer": "autopilot-catalogue-seed",
+   "sources": [
+    {
+     "attribution": "UNESCO World Heritage Centre (whc001)",
+     "licence": "CC BY-SA 4.0",
+     "url": "https://whc.unesco.org/en/list/1155/"
+    }
+   ],
+   "suggestionZones": [
+    {
+     "circle": {
+      "justification": "Conservative representative-point suggestion zone pending individual entrance/exclusion survey.",
+      "lat": 49.02056,
+      "lon": 12.09917,
+      "radiusM": 180.0
+     },
+     "id": "unesco-suggest"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "dwellSeconds": 300,
+   "exclusionsReviewed": false,
+   "geoEntityId": "e1a1c522-f346-3708-b2d2-96182dd2647b",
+   "maxAccuracyM": 25.0,
+   "maxSpeedMps": 3.0,
+   "mode": "SUGGEST",
+   "pointRole": "REPRESENTATIVE",
+   "reviewedOn": "2026-12-30",
+   "reviewer": "autopilot-catalogue-seed",
+   "sources": [
+    {
+     "attribution": "UNESCO World Heritage Centre (whc001)",
+     "licence": "CC BY-SA 4.0",
+     "url": "https://whc.unesco.org/en/list/697/"
+    }
+   ],
+   "suggestionZones": [
+    {
+     "circle": {
+      "justification": "Conservative representative-point suggestion zone pending individual entrance/exclusion survey.",
+      "lat": 55.75639,
+      "lon": 9.42,
+      "radiusM": 180.0
+     },
+     "id": "unesco-suggest"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "dwellSeconds": 300,
+   "exclusionsReviewed": false,
+   "geoEntityId": "e1bb5e4d-bd10-0241-6b7c-38ce69ca7a99",
+   "maxAccuracyM": 25.0,
+   "maxSpeedMps": 3.0,
+   "mode": "SUGGEST",
+   "pointRole": "REPRESENTATIVE",
+   "reviewedOn": "2026-12-30",
+   "reviewer": "autopilot-catalogue-seed",
+   "sources": [
+    {
+     "attribution": "UNESCO World Heritage Centre (whc001)",
+     "licence": "CC BY-SA 4.0",
+     "url": "https://whc.unesco.org/en/list/98/"
+    }
+   ],
+   "suggestionZones": [
+    {
+     "circle": {
+      "justification": "Wide natural or multi-area site suggestion zone; never awards AUTO.",
+      "lat": 44.8654,
+      "lon": 15.582,
+      "radiusM": 600.0
+     },
+     "id": "suggest-zone"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "dwellSeconds": 300,
+   "exclusionsReviewed": false,
+   "geoEntityId": "e26407ef-b5b4-3d46-b3ac-c63f57c1d123",
+   "maxAccuracyM": 25.0,
+   "maxSpeedMps": 3.0,
+   "mode": "SUGGEST",
+   "pointRole": "REPRESENTATIVE",
+   "reviewedOn": "2026-12-30",
+   "reviewer": "autopilot-catalogue-seed",
+   "sources": [
+    {
+     "attribution": "UNESCO World Heritage Centre (whc001)",
+     "licence": "CC BY-SA 4.0",
+     "url": "https://whc.unesco.org/en/list/241/"
+    }
+   ],
+   "suggestionZones": [
+    {
+     "circle": {
+      "justification": "Conservative representative-point suggestion zone pending individual entrance/exclusion survey.",
+      "lat": 15.31444,
+      "lon": 76.47167,
+      "radiusM": 180.0
+     },
+     "id": "unesco-suggest"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "dwellSeconds": 300,
+   "exclusionsReviewed": false,
+   "geoEntityId": "e2898a21-3d11-33bc-aee7-bbd2bb4f33b7",
+   "maxAccuracyM": 25.0,
+   "maxSpeedMps": 3.0,
+   "mode": "SUGGEST",
+   "pointRole": "REPRESENTATIVE",
+   "reviewedOn": "2026-12-30",
+   "reviewer": "autopilot-catalogue-seed",
+   "sources": [
+    {
+     "attribution": "UNESCO World Heritage Centre (whc001)",
+     "licence": "CC BY-SA 4.0",
+     "url": "https://whc.unesco.org/en/list/93/"
+    }
+   ],
+   "suggestionZones": [
+    {
+     "circle": {
+      "justification": "Conservative representative-point suggestion zone pending individual entrance/exclusion survey.",
+      "lat": 45.466,
+      "lon": 9.171,
+      "radiusM": 180.0
+     },
+     "id": "unesco-suggest"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "dwellSeconds": 300,
+   "exclusions": [
+    {
+     "circle": {
+      "lat": 48.8599,
+      "lon": 2.2932,
+      "radiusM": 25
+     },
+     "id": "quai-north",
+     "kind": "ROAD"
+    }
+   ],
+   "exclusionsReviewed": true,
+   "geoEntityId": "e2a21283-f9b7-26e7-864c-b426d39a2a7e",
+   "maxAccuracyM": 25.0,
+   "maxSpeedMps": 3.0,
+   "mode": "AUTO",
+   "pointRole": "VISIT_ZONE",
+   "reviewedOn": "2026-12-30",
+   "reviewer": "autopilot-tv825-candidate",
+   "sources": [
+    {
+     "attribution": "Tripventory curated catalogue",
+     "licence": "Reference link (coordinates from Tripventory curated catalogue)",
+     "url": "https://www.toureiffel.paris/en/the-monument"
+    }
+   ],
+   "version": 1,
+   "visitZones": [
+    {
+     "circle": {
+      "justification": "Compact tower esplanade between the four pillars; excludes Quai Jacques Chirac carriageway.",
+      "lat": 48.8584,
+      "lon": 2.2945,
+      "radiusM": 75.0
+     },
+     "id": "main-zone"
+    }
+   ]
+  },
+  {
+   "dwellSeconds": 300,
+   "exclusionsReviewed": false,
+   "geoEntityId": "e2b37962-97ac-3cfc-bf6e-677917e278d5",
+   "maxAccuracyM": 25.0,
+   "maxSpeedMps": 3.0,
+   "mode": "SUGGEST",
+   "pointRole": "REPRESENTATIVE",
+   "reviewedOn": "2026-12-30",
+   "reviewer": "autopilot-catalogue-seed",
+   "sources": [
+    {
+     "attribution": "UNESCO World Heritage Centre (whc001)",
+     "licence": "CC BY-SA 4.0",
+     "url": "https://whc.unesco.org/en/list/1676/"
+    }
+   ],
+   "suggestionZones": [
+    {
+     "circle": {
+      "justification": "Serial UNESCO property (14 components); suggestion-only per policy.",
+      "lat": -28.09576,
+      "lon": 27.92499,
+      "radiusM": 180.0
+     },
+     "id": "unesco-suggest"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "dwellSeconds": 300,
+   "exclusionsReviewed": false,
+   "geoEntityId": "e301f85b-7343-3dbb-b023-3f3a3d3e378f",
+   "maxAccuracyM": 25.0,
+   "maxSpeedMps": 3.0,
+   "mode": "SUGGEST",
+   "pointRole": "REPRESENTATIVE",
+   "reviewedOn": "2026-12-30",
+   "reviewer": "autopilot-catalogue-seed",
+   "sources": [
+    {
+     "attribution": "UNESCO World Heritage Centre (whc001)",
+     "licence": "CC BY-SA 4.0",
+     "url": "https://whc.unesco.org/en/list/1475/"
+    }
+   ],
+   "suggestionZones": [
+    {
+     "circle": {
+      "justification": "Wide natural or multi-area site suggestion zone; never awards AUTO.",
+      "lat": 17.04167,
+      "lon": 21.86278,
+      "radiusM": 600.0
+     },
+     "id": "unesco-suggest"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "dwellSeconds": 300,
+   "exclusionsReviewed": false,
+   "geoEntityId": "e33150f3-3f4d-051f-a572-6bd08ec80e00",
+   "maxAccuracyM": 25.0,
+   "maxSpeedMps": 3.0,
+   "mode": "SUGGEST",
+   "pointRole": "REPRESENTATIVE",
+   "reviewedOn": "2026-12-30",
+   "reviewer": "autopilot-catalogue-seed",
+   "sources": [
+    {
+     "attribution": "Tripventory curated catalogue",
+     "licence": "Tripventory curated catalogue v1",
+     "url": "https://tripventory.app/catalogue"
+    }
+   ],
+   "suggestionZones": [
+    {
+     "circle": {
+      "justification": "Terrain/viewpoint suggestion zone for manual confirmation; never awards AUTO.",
+      "lat": 35.8108,
+      "lon": 76.5683,
+      "radiusM": 300.0
+     },
+     "id": "suggest-zone"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "dwellSeconds": 300,
+   "exclusionsReviewed": false,
+   "geoEntityId": "e3553711-23c0-3abf-97dd-fc5b5984a901",
+   "maxAccuracyM": 25.0,
+   "maxSpeedMps": 3.0,
+   "mode": "SUGGEST",
+   "pointRole": "REPRESENTATIVE",
+   "reviewedOn": "2026-12-30",
+   "reviewer": "autopilot-catalogue-seed",
+   "sources": [
+    {
+     "attribution": "UNESCO World Heritage Centre (whc001)",
+     "licence": "CC BY-SA 4.0",
+     "url": "https://whc.unesco.org/en/list/293/"
+    }
+   ],
+   "suggestionZones": [
+    {
+     "circle": {
+      "justification": "Conservative representative-point suggestion zone pending individual entrance/exclusion survey.",
+      "lat": 33.73194,
+      "lon": 35.93333,
+      "radiusM": 180.0
+     },
+     "id": "unesco-suggest"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "dwellSeconds": 300,
+   "exclusionsReviewed": false,
+   "geoEntityId": "e357a931-c6e7-3ea8-9393-d810fa84f1e0",
+   "maxAccuracyM": 25.0,
+   "maxSpeedMps": 3.0,
+   "mode": "SUGGEST",
+   "pointRole": "REPRESENTATIVE",
+   "reviewedOn": "2026-12-30",
+   "reviewer": "autopilot-catalogue-seed",
+   "sources": [
+    {
+     "attribution": "UNESCO World Heritage Centre (whc001)",
+     "licence": "CC BY-SA 4.0",
+     "url": "https://whc.unesco.org/en/list/1465/"
+    }
+   ],
+   "suggestionZones": [
+    {
+     "circle": {
+      "justification": "Serial UNESCO property (14 components); suggestion-only per policy.",
+      "lat": 49.1106,
+      "lon": 3.99812,
+      "radiusM": 180.0
+     },
+     "id": "unesco-suggest"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "dwellSeconds": 300,
+   "exclusionsReviewed": false,
+   "geoEntityId": "e3afefe8-6465-365f-8e98-997b48087cb7",
+   "maxAccuracyM": 25.0,
+   "maxSpeedMps": 3.0,
+   "mode": "SUGGEST",
+   "pointRole": "REPRESENTATIVE",
+   "reviewedOn": "2026-12-30",
+   "reviewer": "autopilot-catalogue-seed",
+   "sources": [
+    {
+     "attribution": "UNESCO World Heritage Centre (whc001)",
+     "licence": "CC BY-SA 4.0",
+     "url": "https://whc.unesco.org/en/list/1068/"
+    }
+   ],
+   "suggestionZones": [
+    {
+     "circle": {
+      "justification": "Serial UNESCO property (9 components); suggestion-only per policy.",
+      "lat": 45.73449,
+      "lon": 8.37885,
+      "radiusM": 180.0
+     },
+     "id": "unesco-suggest"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "dwellSeconds": 300,
+   "exclusionsReviewed": false,
+   "geoEntityId": "e3d52330-d7e7-3b28-9067-8e403d9627b7",
+   "maxAccuracyM": 25.0,
+   "maxSpeedMps": 3.0,
+   "mode": "SUGGEST",
+   "pointRole": "REPRESENTATIVE",
+   "reviewedOn": "2026-12-30",
+   "reviewer": "autopilot-catalogue-seed",
+   "sources": [
+    {
+     "attribution": "UNESCO World Heritage Centre (whc001)",
+     "licence": "CC BY-SA 4.0",
+     "url": "https://whc.unesco.org/en/list/192/"
+    }
+   ],
+   "suggestionZones": [
+    {
+     "circle": {
+      "justification": "Conservative representative-point suggestion zone pending individual entrance/exclusion survey.",
+      "lat": 15.92694,
+      "lon": 48.62667,
+      "radiusM": 180.0
+     },
+     "id": "unesco-suggest"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "dwellSeconds": 300,
+   "exclusionsReviewed": false,
+   "geoEntityId": "e3fcf0c1-a6df-1edc-996d-1953a7ce521d",
+   "maxAccuracyM": 25.0,
+   "maxSpeedMps": 3.0,
+   "mode": "SUGGEST",
+   "pointRole": "REPRESENTATIVE",
+   "reviewedOn": "2026-12-30",
+   "reviewer": "autopilot-catalogue-seed",
+   "sources": [
+    {
+     "attribution": "UNESCO World Heritage Centre (whc001)",
+     "licence": "CC BY-SA 4.0",
+     "url": "https://whc.unesco.org/en/list/75/"
+    }
+   ],
+   "suggestionZones": [
+    {
+     "circle": {
+      "justification": "Terrain/viewpoint suggestion zone for manual confirmation; never awards AUTO.",
+      "lat": 36.1069,
+      "lon": -112.1129,
+      "radiusM": 300.0
+     },
+     "id": "suggest-zone"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "dwellSeconds": 300,
+   "exclusionsReviewed": false,
+   "geoEntityId": "e3fd059c-a31f-31ce-b3bc-36f6b57a6f6d",
+   "maxAccuracyM": 25.0,
+   "maxSpeedMps": 3.0,
+   "mode": "SUGGEST",
+   "pointRole": "REPRESENTATIVE",
+   "reviewedOn": "2026-12-30",
+   "reviewer": "autopilot-catalogue-seed",
+   "sources": [
+    {
+     "attribution": "UNESCO World Heritage Centre (whc001)",
+     "licence": "CC BY-SA 4.0",
+     "url": "https://whc.unesco.org/en/list/160/"
+    }
+   ],
+   "suggestionZones": [
+    {
+     "circle": {
+      "justification": "Conservative representative-point suggestion zone pending individual entrance/exclusion survey.",
+      "lat": 48.40194,
+      "lon": 2.69806,
+      "radiusM": 180.0
+     },
+     "id": "unesco-suggest"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "dwellSeconds": 300,
+   "exclusionsReviewed": false,
+   "geoEntityId": "e449ff28-babc-b6e6-c98b-e74fa75afa26",
+   "maxAccuracyM": 25.0,
+   "maxSpeedMps": 3.0,
+   "mode": "SUGGEST",
+   "pointRole": "REPRESENTATIVE",
+   "reviewedOn": "2026-12-30",
+   "reviewer": "autopilot-catalogue-seed",
+   "sources": [
+    {
+     "attribution": "Tripventory curated catalogue",
+     "licence": "Reference link (coordinates from Tripventory curated catalogue)",
+     "url": "https://www.jungfrau.ch/en-gb/jungfraujoch-top-of-europe/"
+    }
+   ],
+   "suggestionZones": [
+    {
+     "circle": {
+      "justification": "Conservative representative-point suggestion zone pending individual entrance/exclusion survey.",
+      "lat": 46.5475,
+      "lon": 7.9853,
+      "radiusM": 180.0
+     },
+     "id": "suggest-zone"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "dwellSeconds": 300,
+   "exclusionsReviewed": false,
+   "geoEntityId": "e45c7e9c-16b2-3ef9-9d1c-973a28c44b43",
+   "maxAccuracyM": 25.0,
+   "maxSpeedMps": 3.0,
+   "mode": "SUGGEST",
+   "pointRole": "REPRESENTATIVE",
+   "reviewedOn": "2026-12-30",
+   "reviewer": "autopilot-catalogue-seed",
+   "sources": [
+    {
+     "attribution": "UNESCO World Heritage Centre (whc001)",
+     "licence": "CC BY-SA 4.0",
+     "url": "https://whc.unesco.org/en/list/1230/"
+    }
+   ],
+   "suggestionZones": [
+    {
+     "circle": {
+      "justification": "Conservative representative-point suggestion zone pending individual entrance/exclusion survey.",
+      "lat": 40.53111,
+      "lon": 72.78278,
+      "radiusM": 180.0
+     },
+     "id": "unesco-suggest"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "dwellSeconds": 300,
+   "exclusionsReviewed": false,
+   "geoEntityId": "e47f6bea-8d8c-b26d-a086-355a5a11ac43",
+   "maxAccuracyM": 25.0,
+   "maxSpeedMps": 3.0,
+   "mode": "SUGGEST",
+   "pointRole": "REPRESENTATIVE",
+   "reviewedOn": "2026-12-30",
+   "reviewer": "autopilot-catalogue-seed",
+   "sources": [
+    {
+     "attribution": "Tripventory curated catalogue",
+     "licence": "Tripventory curated catalogue v1",
+     "url": "https://tripventory.app/catalogue"
+    }
+   ],
+   "suggestionZones": [
+    {
+     "circle": {
+      "justification": "Terrain/viewpoint suggestion zone for manual confirmation; never awards AUTO.",
+      "lat": 46.1912,
+      "lon": -122.1944,
+      "radiusM": 300.0
+     },
+     "id": "suggest-zone"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "dwellSeconds": 300,
+   "exclusionsReviewed": false,
+   "geoEntityId": "e4b9f017-0528-3532-a8fc-c6871af04d2a",
+   "maxAccuracyM": 25.0,
+   "maxSpeedMps": 3.0,
+   "mode": "SUGGEST",
+   "pointRole": "REPRESENTATIVE",
+   "reviewedOn": "2026-12-30",
+   "reviewer": "autopilot-catalogue-seed",
+   "sources": [
+    {
+     "attribution": "UNESCO World Heritage Centre (whc001)",
+     "licence": "CC BY-SA 4.0",
+     "url": "https://whc.unesco.org/en/list/817/"
+    }
+   ],
+   "suggestionZones": [
+    {
+     "circle": {
+      "justification": "Conservative representative-point suggestion zone pending individual entrance/exclusion survey.",
+      "lat": 37.27222,
+      "lon": 127.00833,
+      "radiusM": 180.0
+     },
+     "id": "unesco-suggest"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "dwellSeconds": 300,
+   "exclusionsReviewed": false,
+   "geoEntityId": "e4c33870-c5a0-3c3b-decc-0f3adbfae8d0",
+   "maxAccuracyM": 25.0,
+   "maxSpeedMps": 3.0,
+   "mode": "SUGGEST",
+   "pointRole": "REPRESENTATIVE",
+   "reviewedOn": "2026-12-30",
+   "reviewer": "autopilot-catalogue-seed",
+   "sources": [
+    {
+     "attribution": "Tripventory curated catalogue",
+     "licence": "Tripventory curated catalogue v1",
+     "url": "https://tripventory.app/catalogue"
+    }
+   ],
+   "suggestionZones": [
+    {
+     "circle": {
+      "justification": "Conservative representative-point suggestion zone pending individual entrance/exclusion survey.",
+      "lat": 43.8791,
+      "lon": -103.4591,
+      "radiusM": 180.0
+     },
+     "id": "suggest-zone"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "dwellSeconds": 300,
+   "exclusionsReviewed": false,
+   "geoEntityId": "e4e11a04-3241-3194-96cd-af9ffbf24c35",
+   "maxAccuracyM": 25.0,
+   "maxSpeedMps": 3.0,
+   "mode": "SUGGEST",
+   "pointRole": "REPRESENTATIVE",
+   "reviewedOn": "2026-12-30",
+   "reviewer": "autopilot-catalogue-seed",
+   "sources": [
+    {
+     "attribution": "UNESCO World Heritage Centre (whc001)",
+     "licence": "CC BY-SA 4.0",
+     "url": "https://whc.unesco.org/en/list/1252/"
+    }
+   ],
+   "suggestionZones": [
+    {
+     "circle": {
+      "justification": "Wide natural or multi-area site suggestion zone; never awards AUTO.",
+      "lat": 38.765,
+      "lon": 72.30528,
+      "radiusM": 600.0
+     },
+     "id": "unesco-suggest"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "dwellSeconds": 300,
+   "exclusionsReviewed": false,
+   "geoEntityId": "e50374c9-2940-3525-b786-176c2d20a9c8",
+   "maxAccuracyM": 25.0,
+   "maxSpeedMps": 3.0,
+   "mode": "SUGGEST",
+   "pointRole": "REPRESENTATIVE",
+   "reviewedOn": "2026-12-30",
+   "reviewer": "autopilot-catalogue-seed",
+   "sources": [
+    {
+     "attribution": "UNESCO World Heritage Centre (whc001)",
+     "licence": "CC BY-SA 4.0",
+     "url": "https://whc.unesco.org/en/list/778/"
+    }
+   ],
+   "suggestionZones": [
+    {
+     "circle": {
+      "justification": "Conservative representative-point suggestion zone pending individual entrance/exclusion survey.",
+      "lat": 29.43333,
+      "lon": 115.86667,
+      "radiusM": 180.0
+     },
+     "id": "unesco-suggest"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "dwellSeconds": 300,
+   "exclusionsReviewed": false,
+   "geoEntityId": "e528fb13-9fab-2038-3240-10eb0e887af6",
+   "maxAccuracyM": 25.0,
+   "maxSpeedMps": 3.0,
+   "mode": "SUGGEST",
+   "pointRole": "REPRESENTATIVE",
+   "reviewedOn": "2026-12-30",
+   "reviewer": "autopilot-catalogue-seed",
+   "sources": [
+    {
+     "attribution": "Tripventory curated catalogue",
+     "licence": "Tripventory curated catalogue v1",
+     "url": "https://tripventory.app/catalogue"
+    }
+   ],
+   "suggestionZones": [
+    {
+     "circle": {
+      "justification": "Conservative representative-point suggestion zone pending individual entrance/exclusion survey.",
+      "lat": 45.973154,
+      "lon": 10.935349,
+      "radiusM": 180.0
+     },
+     "id": "suggest-zone"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "dwellSeconds": 300,
+   "exclusionsReviewed": false,
+   "geoEntityId": "e531c137-b225-3af7-ada8-af57d5e76e92",
+   "maxAccuracyM": 25.0,
+   "maxSpeedMps": 3.0,
+   "mode": "SUGGEST",
+   "pointRole": "REPRESENTATIVE",
+   "reviewedOn": "2026-12-30",
+   "reviewer": "autopilot-catalogue-seed",
+   "sources": [
+    {
+     "attribution": "UNESCO World Heritage Centre (whc001)",
+     "licence": "CC BY-SA 4.0",
+     "url": "https://whc.unesco.org/en/list/785/"
+    }
+   ],
+   "suggestionZones": [
+    {
+     "circle": {
+      "justification": "Conservative representative-point suggestion zone pending individual entrance/exclusion survey.",
+      "lat": 47.64878,
+      "lon": 15.82797,
+      "radiusM": 180.0
+     },
+     "id": "unesco-suggest"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "dwellSeconds": 300,
+   "exclusionsReviewed": false,
+   "geoEntityId": "e598c422-b6a9-3ad2-9f4c-eaee4aa52814",
+   "maxAccuracyM": 25.0,
+   "maxSpeedMps": 3.0,
+   "mode": "SUGGEST",
+   "pointRole": "REPRESENTATIVE",
+   "reviewedOn": "2026-12-30",
+   "reviewer": "autopilot-catalogue-seed",
+   "sources": [
+    {
+     "attribution": "UNESCO World Heritage Centre (whc001)",
+     "licence": "CC BY-SA 4.0",
+     "url": "https://whc.unesco.org/en/list/1480/"
+    }
+   ],
+   "suggestionZones": [
+    {
+     "circle": {
+      "justification": "Conservative representative-point suggestion zone pending individual entrance/exclusion survey.",
+      "lat": 18.92981,
+      "lon": 72.83008,
+      "radiusM": 180.0
+     },
+     "id": "unesco-suggest"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "dwellSeconds": 300,
+   "exclusionsReviewed": false,
+   "geoEntityId": "e5e32e0e-c8bb-32bb-9f4a-8a9383667720",
+   "maxAccuracyM": 25.0,
+   "maxSpeedMps": 3.0,
+   "mode": "SUGGEST",
+   "pointRole": "REPRESENTATIVE",
+   "reviewedOn": "2026-12-30",
+   "reviewer": "autopilot-catalogue-seed",
+   "sources": [
+    {
+     "attribution": "UNESCO World Heritage Centre (whc001)",
+     "licence": "CC BY-SA 4.0",
+     "url": "https://whc.unesco.org/en/list/990/"
+    }
+   ],
+   "suggestionZones": [
+    {
+     "circle": {
+      "justification": "Serial UNESCO property (2 components); suggestion-only per policy.",
+      "lat": 43.06458,
+      "lon": 12.5975,
+      "radiusM": 180.0
+     },
+     "id": "unesco-suggest"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "dwellSeconds": 300,
+   "exclusionsReviewed": false,
+   "geoEntityId": "e5e690a3-dace-0317-0d45-a4ccfb534a3e",
+   "maxAccuracyM": 25.0,
+   "maxSpeedMps": 3.0,
+   "mode": "SUGGEST",
+   "pointRole": "REPRESENTATIVE",
+   "reviewedOn": "2026-12-30",
+   "reviewer": "autopilot-catalogue-seed",
+   "sources": [
+    {
+     "attribution": "UNESCO World Heritage Centre (whc001)",
+     "licence": "CC BY-SA 4.0",
+     "url": "https://whc.unesco.org/en/list/414/"
+    }
+   ],
+   "suggestionZones": [
+    {
+     "circle": {
+      "justification": "Conservative representative-point suggestion zone pending individual entrance/exclusion survey.",
+      "lat": 19.6925,
+      "lon": -98.8438,
+      "radiusM": 180.0
+     },
+     "id": "suggest-zone"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "dwellSeconds": 300,
+   "exclusionsReviewed": false,
+   "geoEntityId": "e61eda12-7a99-01e6-41c5-fcd320caba3c",
+   "maxAccuracyM": 25.0,
+   "maxSpeedMps": 3.0,
+   "mode": "SUGGEST",
+   "pointRole": "REPRESENTATIVE",
+   "reviewedOn": "2026-12-30",
+   "reviewer": "autopilot-catalogue-seed",
+   "sources": [
+    {
+     "attribution": "Tripventory curated catalogue",
+     "licence": "Tripventory curated catalogue v1",
+     "url": "https://tripventory.app/catalogue"
+    }
+   ],
+   "suggestionZones": [
+    {
+     "circle": {
+      "justification": "Wide natural or multi-area site suggestion zone; never awards AUTO.",
+      "lat": 61.71055556,
+      "lon": 6.92416667,
+      "radiusM": 600.0
+     },
+     "id": "suggest-zone"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "dwellSeconds": 300,
+   "exclusionsReviewed": false,
+   "geoEntityId": "e6218139-3819-3a26-97bc-c5691aa83052",
+   "maxAccuracyM": 25.0,
+   "maxSpeedMps": 3.0,
+   "mode": "SUGGEST",
+   "pointRole": "REPRESENTATIVE",
+   "reviewedOn": "2026-12-30",
+   "reviewer": "autopilot-catalogue-seed",
+   "sources": [
+    {
+     "attribution": "UNESCO World Heritage Centre (whc001)",
+     "licence": "CC BY-SA 4.0",
+     "url": "https://whc.unesco.org/en/list/1138/"
+    }
+   ],
+   "suggestionZones": [
+    {
+     "circle": {
+      "justification": "Wide natural or multi-area site suggestion zone; never awards AUTO.",
+      "lat": 7.433,
+      "lon": -81.766,
+      "radiusM": 600.0
+     },
+     "id": "unesco-suggest"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "dwellSeconds": 300,
+   "exclusionsReviewed": false,
+   "geoEntityId": "e63435af-e49a-3e3f-85a3-64534b211a96",
+   "maxAccuracyM": 25.0,
+   "maxSpeedMps": 3.0,
+   "mode": "SUGGEST",
+   "pointRole": "REPRESENTATIVE",
+   "reviewedOn": "2026-12-30",
+   "reviewer": "autopilot-catalogue-seed",
+   "sources": [
+    {
+     "attribution": "UNESCO World Heritage Centre (whc001)",
+     "licence": "CC BY-SA 4.0",
+     "url": "https://whc.unesco.org/en/list/1116/"
+    }
+   ],
+   "suggestionZones": [
+    {
+     "circle": {
+      "justification": "Conservative representative-point suggestion zone pending individual entrance/exclusion survey.",
+      "lat": -23.19986,
+      "lon": -65.34886,
+      "radiusM": 180.0
+     },
+     "id": "unesco-suggest"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "dwellSeconds": 300,
+   "exclusionsReviewed": false,
+   "geoEntityId": "e6a6640b-fdff-32aa-826b-0ce5a4ea0d53",
+   "maxAccuracyM": 25.0,
+   "maxSpeedMps": 3.0,
+   "mode": "SUGGEST",
+   "pointRole": "REPRESENTATIVE",
+   "reviewedOn": "2026-12-30",
+   "reviewer": "autopilot-catalogue-seed",
+   "sources": [
+    {
+     "attribution": "UNESCO World Heritage Centre (whc001)",
+     "licence": "CC BY-SA 4.0",
+     "url": "https://whc.unesco.org/en/list/1658/"
+    }
+   ],
+   "suggestionZones": [
+    {
+     "circle": {
+      "justification": "Conservative representative-point suggestion zone pending individual entrance/exclusion survey.",
+      "lat": 56.96775,
+      "lon": 21.97153,
+      "radiusM": 180.0
+     },
+     "id": "unesco-suggest"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "dwellSeconds": 300,
+   "exclusionsReviewed": false,
+   "geoEntityId": "e6b7c77f-c78c-391d-9469-dfb971e9ae36",
+   "maxAccuracyM": 25.0,
+   "maxSpeedMps": 3.0,
+   "mode": "SUGGEST",
+   "pointRole": "REPRESENTATIVE",
+   "reviewedOn": "2026-12-30",
+   "reviewer": "autopilot-catalogue-seed",
+   "sources": [
+    {
+     "attribution": "UNESCO World Heritage Centre (whc001)",
+     "licence": "CC BY-SA 4.0",
+     "url": "https://whc.unesco.org/en/list/1704/"
+    }
+   ],
+   "suggestionZones": [
+    {
+     "circle": {
+      "justification": "Serial UNESCO property (20 components); suggestion-only per policy.",
+      "lat": 22.87402,
+      "lon": -102.38147,
+      "radiusM": 180.0
+     },
+     "id": "unesco-suggest"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "dwellSeconds": 300,
+   "exclusionsReviewed": false,
+   "geoEntityId": "e734f16e-c989-39ad-94a2-564ab153404e",
+   "maxAccuracyM": 25.0,
+   "maxSpeedMps": 3.0,
+   "mode": "SUGGEST",
+   "pointRole": "REPRESENTATIVE",
+   "reviewedOn": "2026-12-30",
+   "reviewer": "autopilot-catalogue-seed",
+   "sources": [
+    {
+     "attribution": "UNESCO World Heritage Centre (whc001)",
+     "licence": "CC BY-SA 4.0",
+     "url": "https://whc.unesco.org/en/list/1362/"
+    }
+   ],
+   "suggestionZones": [
+    {
+     "circle": {
+      "justification": "Serial UNESCO property (19 components); suggestion-only per policy.",
+      "lat": 26.82022,
+      "lon": 142.02539,
+      "radiusM": 600.0
+     },
+     "id": "unesco-suggest"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "dwellSeconds": 300,
+   "exclusionsReviewed": false,
+   "geoEntityId": "e743b9e7-5b6c-3c9f-8b4b-8cc37c228223",
+   "maxAccuracyM": 25.0,
+   "maxSpeedMps": 3.0,
+   "mode": "SUGGEST",
+   "pointRole": "REPRESENTATIVE",
+   "reviewedOn": "2026-12-30",
+   "reviewer": "autopilot-catalogue-seed",
+   "sources": [
+    {
+     "attribution": "UNESCO World Heritage Centre (whc001)",
+     "licence": "CC BY-SA 4.0",
+     "url": "https://whc.unesco.org/en/list/1268/"
+    }
+   ],
+   "suggestionZones": [
+    {
+     "circle": {
+      "justification": "Conservative representative-point suggestion zone pending individual entrance/exclusion survey.",
+      "lat": 16.97361,
+      "lon": 7.99139,
+      "radiusM": 180.0
+     },
+     "id": "unesco-suggest"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "dwellSeconds": 300,
+   "exclusionsReviewed": false,
+   "geoEntityId": "e7603b26-3630-30e6-d5e0-267e7425d38a",
+   "maxAccuracyM": 25.0,
+   "maxSpeedMps": 3.0,
+   "mode": "SUGGEST",
+   "pointRole": "REPRESENTATIVE",
+   "reviewedOn": "2026-12-30",
+   "reviewer": "autopilot-catalogue-seed",
+   "sources": [
+    {
+     "attribution": "UNESCO World Heritage Centre (whc001)",
+     "licence": "CC BY-SA 4.0",
+     "url": "https://whc.unesco.org/en/list/18/"
+    }
+   ],
+   "suggestionZones": [
+    {
+     "circle": {
+      "justification": "Conservative representative-point suggestion zone pending individual entrance/exclusion survey.",
+      "lat": 12.0319,
+      "lon": 39.0472,
+      "radiusM": 180.0
+     },
+     "id": "suggest-zone"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "dwellSeconds": 300,
+   "exclusionsReviewed": false,
+   "geoEntityId": "e77361eb-6cb4-35a1-a5c0-2ea0bd4edd75",
+   "maxAccuracyM": 25.0,
+   "maxSpeedMps": 3.0,
+   "mode": "SUGGEST",
+   "pointRole": "REPRESENTATIVE",
+   "reviewedOn": "2026-12-30",
+   "reviewer": "autopilot-catalogue-seed",
+   "sources": [
+    {
+     "attribution": "UNESCO World Heritage Centre (whc001)",
+     "licence": "CC BY-SA 4.0",
+     "url": "https://whc.unesco.org/en/list/897/"
+    }
+   ],
+   "suggestionZones": [
+    {
+     "circle": {
+      "justification": "Conservative representative-point suggestion zone pending individual entrance/exclusion survey.",
+      "lat": 50.96678,
+      "lon": 10.307,
+      "radiusM": 180.0
+     },
+     "id": "unesco-suggest"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "dwellSeconds": 300,
+   "exclusionsReviewed": false,
+   "geoEntityId": "e781cb8f-6ce0-3c51-b23b-cd8918078f5e",
+   "maxAccuracyM": 25.0,
+   "maxSpeedMps": 3.0,
+   "mode": "SUGGEST",
+   "pointRole": "REPRESENTATIVE",
+   "reviewedOn": "2026-12-30",
+   "reviewer": "autopilot-catalogue-seed",
+   "sources": [
+    {
+     "attribution": "UNESCO World Heritage Centre (whc001)",
+     "licence": "CC BY-SA 4.0",
+     "url": "https://whc.unesco.org/en/list/837/"
+    }
+   ],
+   "suggestionZones": [
+    {
+     "circle": {
+      "justification": "Conservative representative-point suggestion zone pending individual entrance/exclusion survey.",
+      "lat": 35.57083,
+      "lon": -5.36667,
+      "radiusM": 180.0
+     },
+     "id": "unesco-suggest"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "dwellSeconds": 300,
+   "exclusionsReviewed": false,
+   "geoEntityId": "e7a4034b-5be7-2a87-37ce-f0d03355f7ab",
+   "maxAccuracyM": 25.0,
+   "maxSpeedMps": 3.0,
+   "mode": "SUGGEST",
+   "pointRole": "REPRESENTATIVE",
+   "reviewedOn": "2026-12-30",
+   "reviewer": "autopilot-catalogue-seed",
+   "sources": [
+    {
+     "attribution": "Tripventory curated catalogue",
+     "licence": "Tripventory curated catalogue v1",
+     "url": "https://tripventory.app/catalogue"
+    }
+   ],
+   "suggestionZones": [
+    {
+     "circle": {
+      "justification": "Terrain/viewpoint suggestion zone for manual confirmation; never awards AUTO.",
+      "lat": 49.1794,
+      "lon": 20.088,
+      "radiusM": 300.0
+     },
+     "id": "suggest-zone"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "dwellSeconds": 300,
+   "exclusionsReviewed": false,
+   "geoEntityId": "e81f0a28-62b1-3e2c-befa-6e16f97ffb4f",
+   "maxAccuracyM": 25.0,
+   "maxSpeedMps": 3.0,
+   "mode": "SUGGEST",
+   "pointRole": "REPRESENTATIVE",
+   "reviewedOn": "2026-12-30",
+   "reviewer": "autopilot-catalogue-seed",
+   "sources": [
+    {
+     "attribution": "UNESCO World Heritage Centre (whc001)",
+     "licence": "CC BY-SA 4.0",
+     "url": "https://whc.unesco.org/en/list/596/"
+    }
+   ],
+   "suggestionZones": [
+    {
+     "circle": {
+      "justification": "Serial UNESCO property (7 components); suggestion-only per policy.",
+      "lat": 46.04012,
+      "lon": 24.81889,
+      "radiusM": 180.0
+     },
+     "id": "unesco-suggest"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "dwellSeconds": 300,
+   "exclusionsReviewed": false,
+   "geoEntityId": "e833a9fa-884a-3c9a-bf3b-3b560e62a79f",
+   "maxAccuracyM": 25.0,
+   "maxSpeedMps": 3.0,
+   "mode": "SUGGEST",
+   "pointRole": "REPRESENTATIVE",
+   "reviewedOn": "2026-12-30",
+   "reviewer": "autopilot-catalogue-seed",
+   "sources": [
+    {
+     "attribution": "UNESCO World Heritage Centre (whc001)",
+     "licence": "CC BY-SA 4.0",
+     "url": "https://whc.unesco.org/en/list/450/"
+    }
+   ],
+   "suggestionZones": [
+    {
+     "circle": {
+      "justification": "Conservative representative-point suggestion zone pending individual entrance/exclusion survey.",
+      "lat": 7.29361,
+      "lon": 80.64028,
+      "radiusM": 180.0
+     },
+     "id": "unesco-suggest"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "dwellSeconds": 300,
+   "exclusionsReviewed": false,
+   "geoEntityId": "e8745daf-e3f1-86f0-d5d8-74bc5a0ea2d0",
+   "maxAccuracyM": 25.0,
+   "maxSpeedMps": 3.0,
+   "mode": "SUGGEST",
+   "pointRole": "REPRESENTATIVE",
+   "reviewedOn": "2026-12-30",
+   "reviewer": "autopilot-catalogue-seed",
+   "sources": [
+    {
+     "attribution": "Tripventory curated catalogue",
+     "licence": "Tripventory curated catalogue v1",
+     "url": "https://tripventory.app/catalogue"
+    }
+   ],
+   "suggestionZones": [
+    {
+     "circle": {
+      "justification": "Wide natural or multi-area site suggestion zone; never awards AUTO.",
+      "lat": 37.5999,
+      "lon": 14.0154,
+      "radiusM": 600.0
+     },
+     "id": "suggest-zone"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "dwellSeconds": 300,
+   "exclusionsReviewed": false,
+   "geoEntityId": "e8ade31a-f28e-35a6-9840-5bc74e46d141",
+   "maxAccuracyM": 25.0,
+   "maxSpeedMps": 3.0,
+   "mode": "SUGGEST",
+   "pointRole": "REPRESENTATIVE",
+   "reviewedOn": "2026-12-30",
+   "reviewer": "autopilot-catalogue-seed",
+   "sources": [
+    {
+     "attribution": "UNESCO World Heritage Centre (whc001)",
+     "licence": "CC BY-SA 4.0",
+     "url": "https://whc.unesco.org/en/list/1471/"
+    }
+   ],
+   "suggestionZones": [
+    {
+     "circle": {
+      "justification": "Conservative representative-point suggestion zone pending individual entrance/exclusion survey.",
+      "lat": 32.70222,
+      "lon": 35.12694,
+      "radiusM": 180.0
+     },
+     "id": "unesco-suggest"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "dwellSeconds": 300,
+   "exclusionsReviewed": false,
+   "geoEntityId": "e8f78341-fcd3-4324-dbd0-c64262c43869",
+   "maxAccuracyM": 25.0,
+   "maxSpeedMps": 3.0,
+   "mode": "SUGGEST",
+   "pointRole": "REPRESENTATIVE",
+   "reviewedOn": "2026-12-30",
+   "reviewer": "autopilot-catalogue-seed",
+   "sources": [
+    {
+     "attribution": "Tripventory curated catalogue",
+     "licence": "Tripventory curated catalogue v1",
+     "url": "https://tripventory.app/catalogue"
+    }
+   ],
+   "suggestionZones": [
+    {
+     "circle": {
+      "justification": "Conservative representative-point suggestion zone pending individual entrance/exclusion survey.",
+      "lat": 45.869565,
+      "lon": 10.828587,
+      "radiusM": 180.0
+     },
+     "id": "suggest-zone"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "dwellSeconds": 300,
+   "exclusionsReviewed": false,
+   "geoEntityId": "e917a362-c836-39ac-a633-b3d725751ee5",
+   "maxAccuracyM": 25.0,
+   "maxSpeedMps": 3.0,
+   "mode": "SUGGEST",
+   "pointRole": "REPRESENTATIVE",
+   "reviewedOn": "2026-12-30",
+   "reviewer": "autopilot-catalogue-seed",
+   "sources": [
+    {
+     "attribution": "UNESCO World Heritage Centre (whc001)",
+     "licence": "CC BY-SA 4.0",
+     "url": "https://whc.unesco.org/en/list/1481/"
+    }
+   ],
+   "suggestionZones": [
+    {
+     "circle": {
+      "justification": "Serial UNESCO property (7 components); suggestion-only per policy.",
+      "lat": 31.04283,
+      "lon": 46.67595,
+      "radiusM": 600.0
+     },
+     "id": "unesco-suggest"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "dwellSeconds": 300,
+   "exclusionsReviewed": false,
+   "geoEntityId": "e94ecedd-4214-371b-8d81-a364e9e9e758",
+   "maxAccuracyM": 25.0,
+   "maxSpeedMps": 3.0,
+   "mode": "SUGGEST",
+   "pointRole": "REPRESENTATIVE",
+   "reviewedOn": "2026-12-30",
+   "reviewer": "autopilot-catalogue-seed",
+   "sources": [
+    {
+     "attribution": "UNESCO World Heritage Centre (whc001)",
+     "licence": "CC BY-SA 4.0",
+     "url": "https://whc.unesco.org/en/list/1223/"
+    }
+   ],
+   "suggestionZones": [
+    {
+     "circle": {
+      "justification": "Serial UNESCO property (2 components); suggestion-only per policy.",
+      "lat": 3.80572,
+      "lon": 101.30288,
+      "radiusM": 180.0
+     },
+     "id": "unesco-suggest"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "dwellSeconds": 300,
+   "exclusionsReviewed": false,
+   "geoEntityId": "e9622c26-26b9-3df8-aa30-5a9aa0d168f1",
+   "maxAccuracyM": 25.0,
+   "maxSpeedMps": 3.0,
+   "mode": "SUGGEST",
+   "pointRole": "REPRESENTATIVE",
+   "reviewedOn": "2026-12-30",
+   "reviewer": "autopilot-catalogue-seed",
+   "sources": [
+    {
+     "attribution": "UNESCO World Heritage Centre (whc001)",
+     "licence": "CC BY-SA 4.0",
+     "url": "https://whc.unesco.org/en/list/1023/"
+    }
+   ],
+   "suggestionZones": [
+    {
+     "circle": {
+      "justification": "Wide natural or multi-area site suggestion zone; never awards AUTO.",
+      "lat": 71.18889,
+      "lon": -179.71528,
+      "radiusM": 600.0
+     },
+     "id": "unesco-suggest"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "dwellSeconds": 300,
+   "exclusionsReviewed": false,
+   "geoEntityId": "e9893f68-a411-f722-6323-007f89ff014f",
+   "maxAccuracyM": 25.0,
+   "maxSpeedMps": 3.0,
+   "mode": "SUGGEST",
+   "pointRole": "REPRESENTATIVE",
+   "reviewedOn": "2026-12-30",
+   "reviewer": "autopilot-catalogue-seed",
+   "sources": [
+    {
+     "attribution": "Tripventory curated catalogue",
+     "licence": "Tripventory curated catalogue v1",
+     "url": "https://tripventory.app/catalogue"
+    }
+   ],
+   "suggestionZones": [
+    {
+     "circle": {
+      "justification": "Terrain/viewpoint suggestion zone for manual confirmation; never awards AUTO.",
+      "lat": 43.3518,
+      "lon": 42.4528,
+      "radiusM": 300.0
+     },
+     "id": "suggest-zone"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "dwellSeconds": 300,
+   "exclusionsReviewed": false,
+   "geoEntityId": "e9b58b07-48ba-36df-a292-6d7d059ddc7a",
+   "maxAccuracyM": 25.0,
+   "maxSpeedMps": 3.0,
+   "mode": "SUGGEST",
+   "pointRole": "REPRESENTATIVE",
+   "reviewedOn": "2026-12-30",
+   "reviewer": "autopilot-catalogue-seed",
+   "sources": [
+    {
+     "attribution": "UNESCO World Heritage Centre (whc001)",
+     "licence": "CC BY-SA 4.0",
+     "url": "https://whc.unesco.org/en/list/1028/"
+    }
+   ],
+   "suggestionZones": [
+    {
+     "circle": {
+      "justification": "Conservative representative-point suggestion zone pending individual entrance/exclusion survey.",
+      "lat": 53.83917,
+      "lon": -1.78833,
+      "radiusM": 180.0
+     },
+     "id": "unesco-suggest"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "dwellSeconds": 300,
+   "exclusionsReviewed": false,
+   "geoEntityId": "ea009d68-d2d7-e293-7fd5-00d152d2d601",
+   "maxAccuracyM": 25.0,
+   "maxSpeedMps": 3.0,
+   "mode": "SUGGEST",
+   "pointRole": "REPRESENTATIVE",
+   "reviewedOn": "2026-12-30",
+   "reviewer": "autopilot-catalogue-seed",
+   "sources": [
+    {
+     "attribution": "Tripventory curated catalogue",
+     "licence": "Tripventory curated catalogue v1",
+     "url": "https://tripventory.app/catalogue"
+    }
+   ],
+   "suggestionZones": [
+    {
+     "circle": {
+      "justification": "Terrain/viewpoint suggestion zone for manual confirmation; never awards AUTO.",
+      "lat": -7.9425,
+      "lon": 112.953,
+      "radiusM": 300.0
+     },
+     "id": "suggest-zone"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "dwellSeconds": 300,
+   "exclusionsReviewed": false,
+   "geoEntityId": "ea14a342-7fde-375a-8024-13a20ec47fc4",
+   "maxAccuracyM": 25.0,
+   "maxSpeedMps": 3.0,
+   "mode": "SUGGEST",
+   "pointRole": "REPRESENTATIVE",
+   "reviewedOn": "2026-12-30",
+   "reviewer": "autopilot-catalogue-seed",
+   "sources": [
+    {
+     "attribution": "UNESCO World Heritage Centre (whc001)",
+     "licence": "CC BY-SA 4.0",
+     "url": "https://whc.unesco.org/en/list/1736/"
+    }
+   ],
+   "suggestionZones": [
+    {
+     "circle": {
+      "justification": "Conservative representative-point suggestion zone pending individual entrance/exclusion survey.",
+      "lat": 38.41583,
+      "lon": 105.97111,
+      "radiusM": 180.0
+     },
+     "id": "unesco-suggest"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "dwellSeconds": 300,
+   "exclusionsReviewed": false,
+   "geoEntityId": "ea19cefe-4636-3a30-abad-9cddd56c7835",
+   "maxAccuracyM": 25.0,
+   "maxSpeedMps": 3.0,
+   "mode": "SUGGEST",
+   "pointRole": "REPRESENTATIVE",
+   "reviewedOn": "2026-12-30",
+   "reviewer": "autopilot-catalogue-seed",
+   "sources": [
+    {
+     "attribution": "UNESCO World Heritage Centre (whc001)",
+     "licence": "CC BY-SA 4.0",
+     "url": "https://whc.unesco.org/en/list/1747/"
+    }
+   ],
+   "suggestionZones": [
+    {
+     "circle": {
+      "justification": "Wide natural or multi-area site suggestion zone; never awards AUTO.",
+      "lat": -15.075,
+      "lon": -44.20833,
+      "radiusM": 600.0
+     },
+     "id": "unesco-suggest"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "dwellSeconds": 300,
+   "exclusionsReviewed": false,
+   "geoEntityId": "ea54d923-ac10-33e2-87bc-e32534d3a3cf",
+   "maxAccuracyM": 25.0,
+   "maxSpeedMps": 3.0,
+   "mode": "SUGGEST",
+   "pointRole": "REPRESENTATIVE",
+   "reviewedOn": "2026-12-30",
+   "reviewer": "autopilot-catalogue-seed",
+   "sources": [
+    {
+     "attribution": "UNESCO World Heritage Centre (whc001)",
+     "licence": "CC BY-SA 4.0",
+     "url": "https://whc.unesco.org/en/list/474/"
+    }
+   ],
+   "suggestionZones": [
+    {
+     "circle": {
+      "justification": "Conservative representative-point suggestion zone pending individual entrance/exclusion survey.",
+      "lat": 47.59458,
+      "lon": 21.15678,
+      "radiusM": 180.0
+     },
+     "id": "unesco-suggest"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "dwellSeconds": 300,
+   "exclusionsReviewed": false,
+   "geoEntityId": "ea5f5337-b51a-3039-b5c7-f4ae1db22596",
+   "maxAccuracyM": 25.0,
+   "maxSpeedMps": 3.0,
+   "mode": "SUGGEST",
+   "pointRole": "REPRESENTATIVE",
+   "reviewedOn": "2026-12-30",
+   "reviewer": "autopilot-catalogue-seed",
+   "sources": [
+    {
+     "attribution": "UNESCO World Heritage Centre (whc001)",
+     "licence": "CC BY-SA 4.0",
+     "url": "https://whc.unesco.org/en/list/211/"
+    }
+   ],
+   "suggestionZones": [
+    {
+     "circle": {
+      "justification": "Conservative representative-point suggestion zone pending individual entrance/exclusion survey.",
+      "lat": 34.39642,
+      "lon": 64.51589,
+      "radiusM": 180.0
+     },
+     "id": "unesco-suggest"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "dwellSeconds": 300,
+   "exclusionsReviewed": false,
+   "geoEntityId": "ea98912b-d0e3-37c6-b4d1-e3bb843f4390",
+   "maxAccuracyM": 25.0,
+   "maxSpeedMps": 3.0,
+   "mode": "SUGGEST",
+   "pointRole": "REPRESENTATIVE",
+   "reviewedOn": "2026-12-30",
+   "reviewer": "autopilot-catalogue-seed",
+   "sources": [
+    {
+     "attribution": "UNESCO World Heritage Centre (whc001)",
+     "licence": "CC BY-SA 4.0",
+     "url": "https://whc.unesco.org/en/list/1195/"
+    }
+   ],
+   "suggestionZones": [
+    {
+     "circle": {
+      "justification": "Serial UNESCO property (2 components); suggestion-only per policy.",
+      "lat": 61.51667,
+      "lon": 6.975,
+      "radiusM": 600.0
+     },
+     "id": "unesco-suggest"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "dwellSeconds": 300,
+   "exclusionsReviewed": false,
+   "geoEntityId": "ead2d0e7-596a-3afc-8150-311cab66fa58",
+   "maxAccuracyM": 25.0,
+   "maxSpeedMps": 3.0,
+   "mode": "SUGGEST",
+   "pointRole": "REPRESENTATIVE",
+   "reviewedOn": "2026-12-30",
+   "reviewer": "autopilot-catalogue-seed",
+   "sources": [
+    {
+     "attribution": "UNESCO World Heritage Centre (whc001)",
+     "licence": "CC BY-SA 4.0",
+     "url": "https://whc.unesco.org/en/list/505/"
+    }
+   ],
+   "suggestionZones": [
+    {
+     "circle": {
+      "justification": "Conservative representative-point suggestion zone pending individual entrance/exclusion survey.",
+      "lat": 39.55,
+      "lon": -8.97667,
+      "radiusM": 180.0
+     },
+     "id": "unesco-suggest"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "dwellSeconds": 300,
+   "exclusionsReviewed": false,
+   "geoEntityId": "eb4607b5-4d11-3004-b738-9be3e43100af",
+   "maxAccuracyM": 25.0,
+   "maxSpeedMps": 3.0,
+   "mode": "SUGGEST",
+   "pointRole": "REPRESENTATIVE",
+   "reviewedOn": "2026-12-30",
+   "reviewer": "autopilot-catalogue-seed",
+   "sources": [
+    {
+     "attribution": "UNESCO World Heritage Centre (whc001)",
+     "licence": "CC BY-SA 4.0",
+     "url": "https://whc.unesco.org/en/list/1504/"
+    }
+   ],
+   "suggestionZones": [
+    {
+     "circle": {
+      "justification": "Serial UNESCO property (28 components); suggestion-only per policy.",
+      "lat": 43.52423,
+      "lon": 18.43886,
+      "radiusM": 180.0
+     },
+     "id": "unesco-suggest"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "dwellSeconds": 300,
+   "exclusionsReviewed": false,
+   "geoEntityId": "eb539f52-8792-3243-b54e-e764fddcd150",
+   "maxAccuracyM": 25.0,
+   "maxSpeedMps": 3.0,
+   "mode": "SUGGEST",
+   "pointRole": "REPRESENTATIVE",
+   "reviewedOn": "2026-12-30",
+   "reviewer": "autopilot-catalogue-seed",
+   "sources": [
+    {
+     "attribution": "UNESCO World Heritage Centre (whc001)",
+     "licence": "CC BY-SA 4.0",
+     "url": "https://whc.unesco.org/en/list/731/"
+    }
+   ],
+   "suggestionZones": [
+    {
+     "circle": {
+      "justification": "Conservative representative-point suggestion zone pending individual entrance/exclusion survey.",
+      "lat": 57.64167,
+      "lon": 18.29583,
+      "radiusM": 180.0
+     },
+     "id": "unesco-suggest"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "dwellSeconds": 300,
+   "exclusionsReviewed": false,
+   "geoEntityId": "ebf3038e-89f3-3e1b-ba7b-df29820f55cb",
+   "maxAccuracyM": 25.0,
+   "maxSpeedMps": 3.0,
+   "mode": "SUGGEST",
+   "pointRole": "REPRESENTATIVE",
+   "reviewedOn": "2026-12-30",
+   "reviewer": "autopilot-catalogue-seed",
+   "sources": [
+    {
+     "attribution": "UNESCO World Heritage Centre (whc001)",
+     "licence": "CC BY-SA 4.0",
+     "url": "https://whc.unesco.org/en/list/712/"
+    }
+   ],
+   "suggestionZones": [
+    {
+     "circle": {
+      "justification": "Serial UNESCO property (25 components); suggestion-only per policy.",
+      "lat": 45.53737,
+      "lon": 11.65107,
+      "radiusM": 180.0
+     },
+     "id": "unesco-suggest"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "dwellSeconds": 300,
+   "exclusionsReviewed": false,
+   "geoEntityId": "ec055b6d-f8ca-32a9-8663-d63fea024ae2",
+   "maxAccuracyM": 25.0,
+   "maxSpeedMps": 3.0,
+   "mode": "SUGGEST",
+   "pointRole": "REPRESENTATIVE",
+   "reviewedOn": "2026-12-30",
+   "reviewer": "autopilot-catalogue-seed",
+   "sources": [
+    {
+     "attribution": "UNESCO World Heritage Centre (whc001)",
+     "licence": "CC BY-SA 4.0",
+     "url": "https://whc.unesco.org/en/list/135/"
+    }
+   ],
+   "suggestionZones": [
+    {
+     "circle": {
+      "justification": "Serial UNESCO property (2 components); suggestion-only per policy.",
+      "lat": 9.43903,
+      "lon": -79.82944,
+      "radiusM": 180.0
+     },
+     "id": "unesco-suggest"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "dwellSeconds": 300,
+   "exclusionsReviewed": false,
+   "geoEntityId": "ec1e7c0d-f80a-3a0a-a4fc-06d735ef4aae",
+   "maxAccuracyM": 25.0,
+   "maxSpeedMps": 3.0,
+   "mode": "SUGGEST",
+   "pointRole": "REPRESENTATIVE",
+   "reviewedOn": "2026-12-30",
+   "reviewer": "autopilot-catalogue-seed",
+   "sources": [
+    {
+     "attribution": "UNESCO World Heritage Centre (whc001)",
+     "licence": "CC BY-SA 4.0",
+     "url": "https://whc.unesco.org/en/list/1398/"
+    }
+   ],
+   "suggestionZones": [
+    {
+     "circle": {
+      "justification": "Conservative representative-point suggestion zone pending individual entrance/exclusion survey.",
+      "lat": 37.25803,
+      "lon": 55.169,
+      "radiusM": 180.0
+     },
+     "id": "unesco-suggest"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "dwellSeconds": 300,
+   "exclusionsReviewed": false,
+   "geoEntityId": "ec298fe8-745c-30ff-b081-020a3709bd3c",
+   "maxAccuracyM": 25.0,
+   "maxSpeedMps": 3.0,
+   "mode": "SUGGEST",
+   "pointRole": "REPRESENTATIVE",
+   "reviewedOn": "2026-12-30",
+   "reviewer": "autopilot-catalogue-seed",
+   "sources": [
+    {
+     "attribution": "UNESCO World Heritage Centre (whc001)",
+     "licence": "CC BY-SA 4.0",
+     "url": "https://whc.unesco.org/en/list/937/"
+    }
+   ],
+   "suggestionZones": [
+    {
+     "circle": {
+      "justification": "Wide natural or multi-area site suggestion zone; never awards AUTO.",
+      "lat": -42.5,
+      "lon": -64.0,
+      "radiusM": 600.0
+     },
+     "id": "unesco-suggest"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "dwellSeconds": 300,
+   "exclusionsReviewed": false,
+   "geoEntityId": "ec3c7b9a-bd53-3f15-8af0-875609e27e58",
+   "maxAccuracyM": 25.0,
+   "maxSpeedMps": 3.0,
+   "mode": "SUGGEST",
+   "pointRole": "REPRESENTATIVE",
+   "reviewedOn": "2026-12-30",
+   "reviewer": "autopilot-catalogue-seed",
+   "sources": [
+    {
+     "attribution": "UNESCO World Heritage Centre (whc001)",
+     "licence": "CC BY-SA 4.0",
+     "url": "https://whc.unesco.org/en/list/613/"
+    }
+   ],
+   "suggestionZones": [
+    {
+     "circle": {
+      "justification": "Conservative representative-point suggestion zone pending individual entrance/exclusion survey.",
+      "lat": 12.40047,
+      "lon": -86.61634,
+      "radiusM": 180.0
+     },
+     "id": "unesco-suggest"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "dwellSeconds": 300,
+   "exclusionsReviewed": false,
+   "geoEntityId": "ec9545a3-c4d5-61ed-9e01-08f630767fa8",
+   "maxAccuracyM": 25.0,
+   "maxSpeedMps": 3.0,
+   "mode": "SUGGEST",
+   "pointRole": "REPRESENTATIVE",
+   "reviewedOn": "2026-12-30",
+   "reviewer": "autopilot-catalogue-seed",
+   "sources": [
+    {
+     "attribution": "Tripventory curated catalogue",
+     "licence": "Tripventory curated catalogue v1",
+     "url": "https://tripventory.app/catalogue"
+    }
+   ],
+   "suggestionZones": [
+    {
+     "circle": {
+      "justification": "Wide natural or multi-area site suggestion zone; never awards AUTO.",
+      "lat": -8.4095,
+      "lon": 115.1889,
+      "radiusM": 600.0
+     },
+     "id": "suggest-zone"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "dwellSeconds": 300,
+   "exclusionsReviewed": false,
+   "geoEntityId": "ecadf695-6039-3791-a833-688b55c26154",
+   "maxAccuracyM": 25.0,
+   "maxSpeedMps": 3.0,
+   "mode": "SUGGEST",
+   "pointRole": "REPRESENTATIVE",
+   "reviewedOn": "2026-12-30",
+   "reviewer": "autopilot-catalogue-seed",
+   "sources": [
+    {
+     "attribution": "UNESCO World Heritage Centre (whc001)",
+     "licence": "CC BY-SA 4.0",
+     "url": "https://whc.unesco.org/en/list/608/"
+    }
+   ],
+   "suggestionZones": [
+    {
+     "circle": {
+      "justification": "Serial UNESCO property (5 components); suggestion-only per policy.",
+      "lat": -6.60554,
+      "lon": 105.37044,
+      "radiusM": 600.0
+     },
+     "id": "unesco-suggest"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "dwellSeconds": 300,
+   "exclusionsReviewed": false,
+   "geoEntityId": "ecbe0901-b9a1-3b24-b654-4889df96b55e",
+   "maxAccuracyM": 25.0,
+   "maxSpeedMps": 3.0,
+   "mode": "SUGGEST",
+   "pointRole": "REPRESENTATIVE",
+   "reviewedOn": "2026-12-30",
+   "reviewer": "autopilot-catalogue-seed",
+   "sources": [
+    {
+     "attribution": "UNESCO World Heritage Centre (whc001)",
+     "licence": "CC BY-SA 4.0",
+     "url": "https://whc.unesco.org/en/list/865/"
+    }
+   ],
+   "suggestionZones": [
+    {
+     "circle": {
+      "justification": "Serial UNESCO property (2 components); suggestion-only per policy.",
+      "lat": 49.84014,
+      "lon": 24.02319,
+      "radiusM": 180.0
+     },
+     "id": "unesco-suggest"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "dwellSeconds": 300,
+   "exclusionsReviewed": false,
+   "geoEntityId": "eccc0d67-4f0a-3cfc-a61c-890864d910fe",
+   "maxAccuracyM": 25.0,
+   "maxSpeedMps": 3.0,
+   "mode": "SUGGEST",
+   "pointRole": "REPRESENTATIVE",
+   "reviewedOn": "2026-12-30",
+   "reviewer": "autopilot-catalogue-seed",
+   "sources": [
+    {
+     "attribution": "UNESCO World Heritage Centre (whc001)",
+     "licence": "CC BY-SA 4.0",
+     "url": "https://whc.unesco.org/en/list/1713/"
+    }
+   ],
+   "suggestionZones": [
+    {
+     "circle": {
+      "justification": "Conservative representative-point suggestion zone pending individual entrance/exclusion survey.",
+      "lat": 11.08922,
+      "lon": -0.96186,
+      "radiusM": 180.0
+     },
+     "id": "unesco-suggest"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "dwellSeconds": 300,
+   "exclusionsReviewed": false,
+   "geoEntityId": "ece1d5d5-fb59-3a80-a60c-f139a4d2e637",
+   "maxAccuracyM": 25.0,
+   "maxSpeedMps": 3.0,
+   "mode": "SUGGEST",
+   "pointRole": "REPRESENTATIVE",
+   "reviewedOn": "2026-12-30",
+   "reviewer": "autopilot-catalogue-seed",
+   "sources": [
+    {
+     "attribution": "UNESCO World Heritage Centre (whc001)",
+     "licence": "CC BY-SA 4.0",
+     "url": "https://whc.unesco.org/en/list/584/"
+    }
+   ],
+   "suggestionZones": [
+    {
+     "circle": {
+      "justification": "Conservative representative-point suggestion zone pending individual entrance/exclusion survey.",
+      "lat": 62.25,
+      "lon": 25.18333,
+      "radiusM": 180.0
+     },
+     "id": "unesco-suggest"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "dwellSeconds": 300,
+   "exclusionsReviewed": false,
+   "geoEntityId": "ed2ab700-3db1-3edc-8dd0-5ebf457fa053",
+   "maxAccuracyM": 25.0,
+   "maxSpeedMps": 3.0,
+   "mode": "SUGGEST",
+   "pointRole": "REPRESENTATIVE",
+   "reviewedOn": "2026-12-30",
+   "reviewer": "autopilot-catalogue-seed",
+   "sources": [
+    {
+     "attribution": "UNESCO World Heritage Centre (whc001)",
+     "licence": "CC BY-SA 4.0",
+     "url": "https://whc.unesco.org/en/list/749/"
+    }
+   ],
+   "suggestionZones": [
+    {
+     "circle": {
+      "justification": "Serial UNESCO property (3 components); suggestion-only per policy.",
+      "lat": 12.03372,
+      "lon": 2.3627,
+      "radiusM": 600.0
+     },
+     "id": "unesco-suggest"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "dwellSeconds": 300,
+   "exclusionsReviewed": false,
+   "geoEntityId": "ed6f27c4-58fe-3766-b31d-fe7e315c5842",
+   "maxAccuracyM": 25.0,
+   "maxSpeedMps": 3.0,
+   "mode": "SUGGEST",
+   "pointRole": "REPRESENTATIVE",
+   "reviewedOn": "2026-12-30",
+   "reviewer": "autopilot-catalogue-seed",
+   "sources": [
+    {
+     "attribution": "UNESCO World Heritage Centre (whc001)",
+     "licence": "CC BY-SA 4.0",
+     "url": "https://whc.unesco.org/en/list/945/"
+    }
+   ],
+   "suggestionZones": [
+    {
+     "circle": {
+      "justification": "Conservative representative-point suggestion zone pending individual entrance/exclusion survey.",
+      "lat": 18.94012,
+      "lon": 72.8362,
+      "radiusM": 180.0
+     },
+     "id": "unesco-suggest"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "dwellSeconds": 300,
+   "exclusionsReviewed": false,
+   "geoEntityId": "edd06d14-c756-3738-b128-763b54069daf",
+   "maxAccuracyM": 25.0,
+   "maxSpeedMps": 3.0,
+   "mode": "SUGGEST",
+   "pointRole": "REPRESENTATIVE",
+   "reviewedOn": "2026-12-30",
+   "reviewer": "autopilot-catalogue-seed",
+   "sources": [
+    {
+     "attribution": "UNESCO World Heritage Centre (whc001)",
+     "licence": "CC BY-SA 4.0",
+     "url": "https://whc.unesco.org/en/list/753/"
+    }
+   ],
+   "suggestionZones": [
+    {
+     "circle": {
+      "justification": "Serial UNESCO property (2 components); suggestion-only per policy.",
+      "lat": 31.5049,
+      "lon": -9.77849,
+      "radiusM": 180.0
+     },
+     "id": "unesco-suggest"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "dwellSeconds": 300,
+   "exclusionsReviewed": false,
+   "geoEntityId": "ee013679-fc33-3753-ba70-708534846244",
+   "maxAccuracyM": 25.0,
+   "maxSpeedMps": 3.0,
+   "mode": "SUGGEST",
+   "pointRole": "REPRESENTATIVE",
+   "reviewedOn": "2026-12-30",
+   "reviewer": "autopilot-catalogue-seed",
+   "sources": [
+    {
+     "attribution": "UNESCO World Heritage Centre (whc001)",
+     "licence": "CC BY-SA 4.0",
+     "url": "https://whc.unesco.org/en/list/261/"
+    }
+   ],
+   "suggestionZones": [
+    {
+     "circle": {
+      "justification": "Wide natural or multi-area site suggestion zone; never awards AUTO.",
+      "lat": -4.331,
+      "lon": 55.738,
+      "radiusM": 600.0
+     },
+     "id": "unesco-suggest"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "dwellSeconds": 300,
+   "exclusionsReviewed": false,
+   "geoEntityId": "ee066841-dc2d-306e-9342-fce4343686a4",
+   "maxAccuracyM": 25.0,
+   "maxSpeedMps": 3.0,
+   "mode": "SUGGEST",
+   "pointRole": "REPRESENTATIVE",
+   "reviewedOn": "2026-12-30",
+   "reviewer": "autopilot-catalogue-seed",
+   "sources": [
+    {
+     "attribution": "UNESCO World Heritage Centre (whc001)",
+     "licence": "CC BY-SA 4.0",
+     "url": "https://whc.unesco.org/en/list/718/"
+    }
+   ],
+   "suggestionZones": [
+    {
+     "circle": {
+      "justification": "Wide natural or multi-area site suggestion zone; never awards AUTO.",
+      "lat": 2.0,
+      "lon": 28.5,
+      "radiusM": 600.0
+     },
+     "id": "unesco-suggest"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "dwellSeconds": 300,
+   "exclusionsReviewed": false,
+   "geoEntityId": "ee6ff225-2a05-3382-9220-afee75db8484",
+   "maxAccuracyM": 25.0,
+   "maxSpeedMps": 3.0,
+   "mode": "SUGGEST",
+   "pointRole": "REPRESENTATIVE",
+   "reviewedOn": "2026-12-30",
+   "reviewer": "autopilot-catalogue-seed",
+   "sources": [
+    {
+     "attribution": "UNESCO World Heritage Centre (whc001)",
+     "licence": "CC BY-SA 4.0",
+     "url": "https://whc.unesco.org/en/list/1042/"
+    }
+   ],
+   "suggestionZones": [
+    {
+     "circle": {
+      "justification": "Conservative representative-point suggestion zone pending individual entrance/exclusion survey.",
+      "lat": 32.92167,
+      "lon": 35.06889,
+      "radiusM": 180.0
+     },
+     "id": "unesco-suggest"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "dwellSeconds": 300,
+   "exclusionsReviewed": false,
+   "geoEntityId": "eeb8d9e6-4f18-3cf9-b668-4e8ce704a0e8",
+   "maxAccuracyM": 25.0,
+   "maxSpeedMps": 3.0,
+   "mode": "SUGGEST",
+   "pointRole": "REPRESENTATIVE",
+   "reviewedOn": "2026-12-30",
+   "reviewer": "autopilot-catalogue-seed",
+   "sources": [
+    {
+     "attribution": "UNESCO World Heritage Centre (whc001)",
+     "licence": "CC BY-SA 4.0",
+     "url": "https://whc.unesco.org/en/list/1134/"
+    }
+   ],
+   "suggestionZones": [
+    {
+     "circle": {
+      "justification": "Conservative representative-point suggestion zone pending individual entrance/exclusion survey.",
+      "lat": 57.1,
+      "lon": 12.38333,
+      "radiusM": 180.0
+     },
+     "id": "unesco-suggest"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "dwellSeconds": 300,
+   "exclusionsReviewed": false,
+   "geoEntityId": "eed6de0b-70bf-dda5-9fa0-b88b51a223c8",
+   "maxAccuracyM": 25.0,
+   "maxSpeedMps": 3.0,
+   "mode": "SUGGEST",
+   "pointRole": "REPRESENTATIVE",
+   "reviewedOn": "2026-12-30",
+   "reviewer": "autopilot-catalogue-seed",
+   "sources": [
+    {
+     "attribution": "UNESCO World Heritage Centre (whc001)",
+     "licence": "CC BY-SA 4.0",
+     "url": "https://whc.unesco.org/en/list/642/"
+    }
+   ],
+   "suggestionZones": [
+    {
+     "circle": {
+      "justification": "Conservative representative-point suggestion zone pending individual entrance/exclusion survey.",
+      "lat": -7.752,
+      "lon": 110.4914,
+      "radiusM": 180.0
+     },
+     "id": "suggest-zone"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "dwellSeconds": 300,
+   "exclusionsReviewed": false,
+   "geoEntityId": "eedb1465-caf5-3c6c-a797-40813beced4d",
+   "maxAccuracyM": 25.0,
+   "maxSpeedMps": 3.0,
+   "mode": "SUGGEST",
+   "pointRole": "REPRESENTATIVE",
+   "reviewedOn": "2026-12-30",
+   "reviewer": "autopilot-catalogue-seed",
+   "sources": [
+    {
+     "attribution": "UNESCO World Heritage Centre (whc001)",
+     "licence": "CC BY-SA 4.0",
+     "url": "https://whc.unesco.org/en/list/155/"
+    }
+   ],
+   "suggestionZones": [
+    {
+     "circle": {
+      "justification": "Transboundary UNESCO property; country side must be chosen explicitly (suggestion-only).",
+      "lat": 7.60318,
+      "lon": -8.39097,
+      "radiusM": 600.0
+     },
+     "id": "unesco-suggest"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "dwellSeconds": 300,
+   "exclusionsReviewed": false,
+   "geoEntityId": "eee04842-2012-3a10-bce7-38d929c3a842",
+   "maxAccuracyM": 25.0,
+   "maxSpeedMps": 3.0,
+   "mode": "SUGGEST",
+   "pointRole": "REPRESENTATIVE",
+   "reviewedOn": "2026-12-30",
+   "reviewer": "autopilot-catalogue-seed",
+   "sources": [
+    {
+     "attribution": "UNESCO World Heritage Centre (whc001)",
+     "licence": "CC BY-SA 4.0",
+     "url": "https://whc.unesco.org/en/list/1499/"
+    }
+   ],
+   "suggestionZones": [
+    {
+     "circle": {
+      "justification": "Conservative representative-point suggestion zone pending individual entrance/exclusion survey.",
+      "lat": 17.00694,
+      "lon": -61.76167,
+      "radiusM": 180.0
+     },
+     "id": "unesco-suggest"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "dwellSeconds": 300,
+   "exclusionsReviewed": false,
+   "geoEntityId": "eeef0fa2-a7e3-325f-a4da-80767ff38bdf",
+   "maxAccuracyM": 25.0,
+   "maxSpeedMps": 3.0,
+   "mode": "SUGGEST",
+   "pointRole": "REPRESENTATIVE",
+   "reviewedOn": "2026-12-30",
+   "reviewer": "autopilot-catalogue-seed",
+   "sources": [
+    {
+     "attribution": "UNESCO World Heritage Centre (whc001)",
+     "licence": "CC BY-SA 4.0",
+     "url": "https://whc.unesco.org/en/list/820/"
+    }
+   ],
+   "suggestionZones": [
+    {
+     "circle": {
+      "justification": "Wide natural or multi-area site suggestion zone; never awards AUTO.",
+      "lat": 5.53333,
+      "lon": -87.06667,
+      "radiusM": 600.0
+     },
+     "id": "unesco-suggest"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "dwellSeconds": 300,
+   "exclusionsReviewed": false,
+   "geoEntityId": "ef0626ec-d8f3-3087-94dc-f902e9165e12",
+   "maxAccuracyM": 25.0,
+   "maxSpeedMps": 3.0,
+   "mode": "SUGGEST",
+   "pointRole": "REPRESENTATIVE",
+   "reviewedOn": "2026-12-30",
+   "reviewer": "autopilot-catalogue-seed",
+   "sources": [
+    {
+     "attribution": "UNESCO World Heritage Centre (whc001)",
+     "licence": "CC BY-SA 4.0",
+     "url": "https://whc.unesco.org/en/list/251/"
+    }
+   ],
+   "suggestionZones": [
+    {
+     "circle": {
+      "justification": "Conservative representative-point suggestion zone pending individual entrance/exclusion survey.",
+      "lat": 27.17981,
+      "lon": 78.02153,
+      "radiusM": 180.0
+     },
+     "id": "unesco-suggest"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "dwellSeconds": 300,
+   "exclusionsReviewed": false,
+   "geoEntityId": "ef5a5e6d-0abd-344b-aee5-ce981f2cd4b5",
+   "maxAccuracyM": 25.0,
+   "maxSpeedMps": 3.0,
+   "mode": "SUGGEST",
+   "pointRole": "REPRESENTATIVE",
+   "reviewedOn": "2026-12-30",
+   "reviewer": "autopilot-catalogue-seed",
+   "sources": [
+    {
+     "attribution": "UNESCO World Heritage Centre (whc001)",
+     "licence": "CC BY-SA 4.0",
+     "url": "https://whc.unesco.org/en/list/1708/"
+    }
+   ],
+   "suggestionZones": [
+    {
+     "circle": {
+      "justification": "Serial UNESCO property (21 components); suggestion-only per policy.",
+      "lat": 41.18094,
+      "lon": 14.72583,
+      "radiusM": 180.0
+     },
+     "id": "unesco-suggest"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "dwellSeconds": 300,
+   "exclusionsReviewed": false,
+   "geoEntityId": "ef698b3a-86ee-3b56-bde7-d96f2770e9b5",
+   "maxAccuracyM": 25.0,
+   "maxSpeedMps": 3.0,
+   "mode": "SUGGEST",
+   "pointRole": "REPRESENTATIVE",
+   "reviewedOn": "2026-12-30",
+   "reviewer": "autopilot-catalogue-seed",
+   "sources": [
+    {
+     "attribution": "UNESCO World Heritage Centre (whc001)",
+     "licence": "CC BY-SA 4.0",
+     "url": "https://whc.unesco.org/en/list/737/"
+    }
+   ],
+   "suggestionZones": [
+    {
+     "circle": {
+      "justification": "Conservative representative-point suggestion zone pending individual entrance/exclusion survey.",
+      "lat": 35.80167,
+      "lon": 128.09871,
+      "radiusM": 180.0
+     },
+     "id": "unesco-suggest"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "dwellSeconds": 300,
+   "exclusionsReviewed": false,
+   "geoEntityId": "ef78cfcc-ce7d-30d8-aca9-217c3af4afc3",
+   "maxAccuracyM": 25.0,
+   "maxSpeedMps": 3.0,
+   "mode": "SUGGEST",
+   "pointRole": "REPRESENTATIVE",
+   "reviewedOn": "2026-12-30",
+   "reviewer": "autopilot-catalogue-seed",
+   "sources": [
+    {
+     "attribution": "UNESCO World Heritage Centre (whc001)",
+     "licence": "CC BY-SA 4.0",
+     "url": "https://whc.unesco.org/en/list/1768/"
+    }
+   ],
+   "suggestionZones": [
+    {
+     "circle": {
+      "justification": "Serial UNESCO property (6 components); suggestion-only per policy.",
+      "lat": -11.86915,
+      "lon": 43.65783,
+      "radiusM": 180.0
+     },
+     "id": "unesco-suggest"
+    }
+   ],
+   "version": 1
+  },
+  {
+   "dwellSeconds": 300,
+   "exclusionsReviewed": false,
+   "geoEntityId": "efc62083-b551-399e-83aa-64fa0e1bffae",
+   "maxAccuracyM": 25.0,
+   "maxSpeedMps": 3.0,
+   "mode": "SUGGEST",
+   "pointRole": "REPRESENTATIVE",
+   "reviewedOn": "2026-12-30",
+   "reviewer": "autopilot-catalogue-seed",
+   "sources": [
+    {
+     "attribution": "UNESCO World Heritage Centre (whc001)",
+     "licence": "CC BY-SA 4.0",
+     "url": "https://whc.unesco.org/en/list/578/"
+    }
+   ],
+   "suggestionZones": [
+    {
+     "circle": {
+      "justification": "Wide natural or multi-area site suggestion zone; never awards AUTO.",
+      "lat": -25.48611,
+      "lon": 113.43611,
+      "radiusM": 600.0
+     },
+     "id": "unesco-suggest"
+    }
+   ],
+   "version": 1
+  }
+ ],
+ "schemaVersion": 1,
+ "shard": "e"
+}
