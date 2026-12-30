@@ -19,6 +19,7 @@ import io.tripventory.shared.domain.FlightCalendarFile
 import io.tripventory.shared.domain.FlightShareFacts
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
+import org.springframework.transaction.annotation.Isolation
 import java.time.Clock
 import java.util.UUID
 
@@ -37,7 +38,7 @@ class GuestFlightShareService(
     private val flightShareService: FlightShareService,
     private val clock: Clock = Clock.systemUTC(),
 ) {
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     fun getPublicShare(rawToken: String, rawGuestToken: String? = null): PublicFlightShareDto {
         val resolved = resolveSessionWithRotation(rawToken) ?: return unavailable("UNAVAILABLE")
         val session = resolved.session
@@ -149,7 +150,7 @@ class GuestFlightShareService(
             )
         }
 
-        if (resolved.isPreviousToken) {
+        if (session.tokenHash != FlightShareCodes.sha256Hex("flight_share:$rawToken")) {
             throw ConflictException("This QR code has been renewed. Scan the current code to join.")
         }
         val admissionsClosed = session.status == "ADMISSIONS_CLOSED" ||
@@ -189,13 +190,18 @@ class GuestFlightShareService(
     @Transactional
     fun guestLeave(rawToken: String, rawGuestToken: String?) {
         val resolved = resolveSessionWithRotation(rawToken) ?: return
-        val row = resolveActiveGuestForSession(rawGuestToken, resolved.session.id) ?: return
+        // Keep leave serialized with role changes, claims and host revocation.
+        val session = sessions.lockSessionForUpdate(resolved.session.id) ?: return
+        if (session.status == "REVOKED") return
+        val row = resolveActiveGuestForSession(rawGuestToken, session.id) ?: return
         sessions.leaveGuestParticipant(row.id, clock.instant())
     }
 
     /** Authenticated claim of a public/QR token, atomically promoting any existing guest token without duplicates. */
     @Transactional
     fun claimPublicShare(userId: UUID, request: ClaimPublicFlightShareRequestDto): RespondFlightInvitationResponseDto {
+        val action = request.action.uppercase()
+        require(action == "FOLLOWER" || action == "CO_TRAVELLER") { "Unknown public share action." }
         val resolved = resolveSessionWithRotation(request.token) ?: return RespondFlightInvitationResponseDto("EXPIRED_OR_REVOKED")
         // Serialize concurrent claims / double-clicks on this session row.
         val session = sessions.lockSessionForUpdate(resolved.session.id) ?: return RespondFlightInvitationResponseDto("EXPIRED_OR_REVOKED")
@@ -207,7 +213,7 @@ class GuestFlightShareService(
         val guestHash = activeGuest?.guestTokenHash
 
         val existingUserRow = sessions.findParticipantBySessionAndUser(session.id, userId)
-        val admissionsClosed = resolved.isPreviousToken ||
+        val admissionsClosed = session.tokenHash != FlightShareCodes.sha256Hex("flight_share:${request.token}") ||
             session.status == "ADMISSIONS_CLOSED" ||
             (session.admissionExpiresAt != null && !session.admissionExpiresAt.isAfter(now))
         if (admissionsClosed && activeGuest == null && existingUserRow?.status != "ACTIVE") {
@@ -221,7 +227,7 @@ class GuestFlightShareService(
         val chosenLegs = flightShareService.selectValidatedLegs(legs, request.acceptedLegIds)
         val chosenKeys = chosenLegs.map { it.canonicalKey }
 
-        return if (request.action.equals("FOLLOWER", ignoreCase = true)) {
+        return if (action == "FOLLOWER") {
             if (guestHash != null) {
                 sessions.upgradeGuestToUser(guestHash, session.id, userId, ShareParticipantRole.FOLLOWER, emptyList(), chosenKeys)
             }
@@ -253,7 +259,7 @@ class GuestFlightShareService(
     }
 
     /** Generates multi-leg RFC 5545 `.ics` strictly without booking codes or private metadata. */
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     fun buildPublicCalendarIcs(
         rawToken: String,
         rawGuestToken: String? = null,

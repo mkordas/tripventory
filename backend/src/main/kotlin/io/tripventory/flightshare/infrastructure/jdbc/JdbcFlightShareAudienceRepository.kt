@@ -244,6 +244,32 @@ class JdbcFlightShareAudienceRepository(private val jdbc: JdbcTemplate) {
         return findInvitationBySessionAndRecipient(row.sessionId, row.recipientUserId) ?: row
     }
 
+    /** A fresh QR/code scan may replace an expired admission request, not a declined or accepted one.
+     * Replace the invitation ID as well: the old approval action must not approve the new request.
+     * The caller holds the session lock and has revalidated the current admission credential.
+     */
+    fun insertCodeInvitation(row: InvitationRow): InvitationRow {
+        require(row.source in setOf("SHORT_CODE", "NEARBY"))
+        jdbc.update(
+            """INSERT INTO flight_share_invitation(
+                   id, session_id, sender_user_id, recipient_user_id, suggested_role, source,
+                   status, idempotency_key, match_label, undo_until_at, created_at, responded_at, expires_at
+               ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)
+               ON CONFLICT (sender_user_id, recipient_user_id, session_id) DO UPDATE
+               SET id = EXCLUDED.id, suggested_role = EXCLUDED.suggested_role, source = EXCLUDED.source,
+                   status = EXCLUDED.status, idempotency_key = EXCLUDED.idempotency_key,
+                   match_label = EXCLUDED.match_label, undo_until_at = EXCLUDED.undo_until_at,
+                   created_at = EXCLUDED.created_at, responded_at = NULL, expires_at = EXCLUDED.expires_at
+               WHERE flight_share_invitation.status = 'EXPIRED'
+                 AND flight_share_invitation.source IN ('SHORT_CODE', 'NEARBY')""",
+            row.id, row.sessionId, row.senderUserId, row.recipientUserId, row.suggestedRole.name,
+            row.source, row.status, row.idempotencyKey, row.matchLabel,
+            row.undoUntilAt?.let(Timestamp::from), Timestamp.from(row.createdAt),
+            row.respondedAt?.let(Timestamp::from), row.expiresAt?.let(Timestamp::from),
+        )
+        return findInvitationBySessionAndRecipient(row.sessionId, row.recipientUserId) ?: row
+    }
+
     fun findInvitationById(id: UUID): InvitationRow? =
         jdbc.query("SELECT * FROM flight_share_invitation WHERE id = ?", { rs, _ -> mapInvitation(rs) }, id).firstOrNull()
 

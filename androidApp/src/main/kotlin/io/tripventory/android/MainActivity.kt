@@ -5,6 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import io.tripventory.android.BuildConfig
 import io.tripventory.compose.App
+import io.tripventory.compose.motion.export.AndroidMotionHost
 import io.tripventory.compose.initializePlatformWebBaseUrl
 import io.tripventory.compose.AndroidVoiceInput
 import io.tripventory.compose.platform.AndroidFlightShareHost
@@ -20,6 +21,7 @@ class MainActivity : ComponentActivity() {
         AndroidTravelMode.install(this) // also opens the offline store
         AndroidVoiceInput.install(this)
         AndroidStoryAudioHost.install(this)
+        AndroidMotionHost.install(this)
         AndroidFlightShareHost.install(this)
         FlightDeepLinkBridge.handleIncomingUrl(intent?.dataString)
         locationRecorder = AndroidGpsLocationRecorder(this)
@@ -35,11 +37,13 @@ class MainActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
+        AndroidMotionHost.setForeground(true)
         io.tripventory.compose.platform.FlightNearbyLifecycleBridge.onForegrounded()
         AndroidTravelMode.onActivityStart(this)
     }
 
     override fun onStop() {
+        AndroidMotionHost.setForeground(false)
         AndroidFlightShareHost.onActivityStop()
         AndroidTravelMode.onActivityStop()
         super.onStop()

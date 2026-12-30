@@ -49,6 +49,9 @@ import java.net.http.HttpResponse
 import java.util.UUID
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
+import org.springframework.transaction.PlatformTransactionManager
+import org.springframework.transaction.support.TransactionTemplate
 
 @Testcontainers(disabledWithoutDocker = true)
 @SpringBootTest(
@@ -63,6 +66,7 @@ import java.util.concurrent.Executors
 class FlightShareConcurrencyAndSecurityIntegrationTest {
     @LocalServerPort private var port: Int = 0
     @Autowired private lateinit var jdbc: JdbcTemplate
+    @Autowired private lateinit var transactionManager: PlatformTransactionManager
     @Autowired private lateinit var shareService: FlightShareService
     @Autowired private lateinit var recurringService: FlightRecurringShareService
     @Autowired private lateinit var guestService: GuestFlightShareService
@@ -309,6 +313,80 @@ class FlightShareConcurrencyAndSecurityIntegrationTest {
             shareService.decideJoinRequest(host, UUID.fromString(req1.invitationId!!), approve = true)
         }
         assertEquals("EXPIRED", jdbc.queryForObject("SELECT status FROM flight_share_invitation WHERE id = ?", String::class.java, UUID.fromString(req1.invitationId!!)))
+    }
+
+    @Test
+    fun `admission credentials are rechecked after waiting for a committed rotation`() {
+        val flight = createFlight(host, "LO3988", "KRK", "ALC", "2027-09-20T08:00", "2027-09-20T11:30")
+        var current = shareService.createShareSession(
+            host, flight, CreateFlightShareSessionRequestDto(FlightShareSessionMode.QR_SESSION, listOf(flight.toString())),
+        )
+        val sessionId = UUID.fromString(current.sessionId)
+        val executor = Executors.newSingleThreadExecutor()
+        try {
+            fun <T> rotateWhileWaiting(call: () -> T): T {
+                lateinit var pending: java.util.concurrent.Future<T>
+                TransactionTemplate(transactionManager).executeWithoutResult {
+                    assertNotNull(sessions.lockSessionForUpdate(sessionId))
+                    val holder = jdbc.queryForObject("SELECT pg_backend_pid()", Int::class.java)!!
+                    pending = executor.submit(java.util.concurrent.Callable { call() })
+                    val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(8)
+                    var blocked = false
+                    while (!blocked && System.nanoTime() < deadline) {
+                        jdbc.execute("SELECT pg_stat_clear_snapshot()")
+                        blocked = jdbc.queryForObject(
+                            """SELECT count(*) FROM pg_stat_activity a
+                                WHERE ? = ANY(pg_blocking_pids(a.pid))
+                                  AND a.query LIKE '%flight_share_session%FOR UPDATE%'""",
+                            Int::class.java, holder,
+                        )!! > 0
+                        if (!blocked) Thread.sleep(25)
+                    }
+                    assertTrue(blocked, "Admission must have resolved the old credential and be waiting on the row lock")
+                    current = shareService.renewSessionAdmissions(host, sessionId)
+                }
+                return pending.get(10, TimeUnit.SECONDS)
+            }
+
+            val oldToken = current.shareUrl!!.substringAfter("/f/")
+            assertTrue(rotateWhileWaiting {
+                runCatching { guestService.guestJoin(oldToken, GuestJoinRequestDto(ShareParticipantRole.FOLLOWER)) }
+                    .exceptionOrNull() is ConflictException
+            })
+            val claimToken = current.shareUrl!!.substringAfter("/f/")
+            assertEquals("EXPIRED_OR_REVOKED", rotateWhileWaiting {
+                guestService.claimPublicShare(stranger, ClaimPublicFlightShareRequestDto(claimToken, "FOLLOWER", emptyList(), null, "rot-claim")).status
+            })
+            val oldCode = current.shortCode
+            assertEquals("INVALID_OR_EXPIRED", rotateWhileWaiting {
+                shareService.requestJoinByCodeOrNearby(stranger, JoinByCodeRequestDto(shortCode = oldCode)).status
+            })
+            val nearby = shareService.startNearby(host, sessionId).discoveryTokenHex!!
+            assertEquals("INVALID_OR_EXPIRED", rotateWhileWaiting {
+                shareService.requestJoinByCodeOrNearby(stranger, JoinByCodeRequestDto(nearbyTokenHex = nearby)).status
+            })
+            assertEquals(0, sessions.listParticipantsForSession(sessionId).size)
+            assertTrue(audience.listPendingApprovalsForSession(sessionId).isEmpty())
+
+            val token = current.shareUrl!!.substringAfter("/f/")
+            assertThrows(IllegalArgumentException::class.java) {
+                guestService.claimPublicShare(stranger, ClaimPublicFlightShareRequestDto(token, "INJECTED", emptyList(), null, "invalid-action"))
+            }
+            assertThrows(IllegalArgumentException::class.java) {
+                guestService.guestJoin(token, GuestJoinRequestDto(ShareParticipantRole.FOLLOWER, acceptedLegIds = listOf(" ")))
+            }
+            val first = shareService.requestJoinByCodeOrNearby(stranger, JoinByCodeRequestDto(shortCode = current.shortCode))
+            assertEquals("PENDING_APPROVAL", first.status)
+            current = shareService.renewSessionAdmissions(host, sessionId)
+            val fresh = shareService.requestJoinByCodeOrNearby(stranger, JoinByCodeRequestDto(shortCode = current.shortCode))
+            assertEquals("PENDING_APPROVAL", fresh.status)
+            assertTrue(first.invitationId != fresh.invitationId)
+            assertThrows(NotFoundException::class.java) { shareService.decideJoinRequest(host, UUID.fromString(first.invitationId!!), true) }
+            shareService.decideJoinRequest(host, UUID.fromString(fresh.invitationId!!), true)
+            assertEquals("PENDING", audience.findInvitationById(UUID.fromString(fresh.invitationId!!))!!.status)
+        } finally {
+            executor.shutdownNow()
+        }
     }
 
     @Test

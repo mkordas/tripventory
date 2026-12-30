@@ -607,25 +607,29 @@ class FlightShareService(
      */
     @Transactional
     fun requestJoinByCodeOrNearby(userId: UUID, request: JoinByCodeRequestDto): JoinByCodeResponseDto {
-        val now = clock.instant()
         val isNearby = !request.nearbyTokenHex.isNullOrBlank()
-        val session = if (isNearby) {
+        val hash = if (isNearby) {
             val hex = request.nearbyTokenHex!!.trim().lowercase()
             if (!FlightShareCodes.isValidNearbyTokenHex(hex)) return JoinByCodeResponseDto("INVALID_OR_EXPIRED")
-            val found = sessions.findSessionByNearbyTokenHash(FlightShareCodes.sha256Hex("nearby:$hex"))
-                ?: return JoinByCodeResponseDto("INVALID_OR_EXPIRED")
-            if (found.nearbyExpiresAt == null || !found.nearbyExpiresAt.isAfter(now)) {
-                return JoinByCodeResponseDto("INVALID_OR_EXPIRED")
-            }
-            found
+            FlightShareCodes.sha256Hex("nearby:$hex")
         } else {
             val normalized = FlightShareCodes.normalizeShortCode(request.shortCode)
                 ?: return JoinByCodeResponseDto("INVALID_OR_EXPIRED")
-            sessions.findSessionByShortCodeHash(FlightShareCodes.sha256Hex("short_code:$normalized"))
-                ?: return JoinByCodeResponseDto("INVALID_OR_EXPIRED")
+            FlightShareCodes.sha256Hex("short_code:$normalized")
         }
-
+        val session = (if (isNearby) sessions.findSessionByNearbyTokenHash(hash)
+            else sessions.findSessionByShortCodeHash(hash)) ?: return JoinByCodeResponseDto("INVALID_OR_EXPIRED")
         val locked = sessions.lockSessionForUpdate(session.id) ?: return JoinByCodeResponseDto("INVALID_OR_EXPIRED")
+        // A renew/stop can complete while the request waits for the session row.
+        // Match the exact presented credential against the locked, fresh row.
+        val now = clock.instant()
+        if (isNearby) {
+            if (locked.nearbyTokenHash != hash || locked.nearbyExpiresAt?.isAfter(now) != true) {
+                return JoinByCodeResponseDto("INVALID_OR_EXPIRED")
+            }
+        } else if (locked.shortCodeHash != hash) {
+            return JoinByCodeResponseDto("INVALID_OR_EXPIRED")
+        }
         if (locked.hostUserId == userId) return JoinByCodeResponseDto("INVALID_OR_EXPIRED")
         if (locked.status != "ACTIVE" ||
             (locked.admissionExpiresAt != null && !locked.admissionExpiresAt.isAfter(now)) ||
@@ -649,7 +653,7 @@ class FlightShareService(
             "${locked.nearbyPhrase} · ${locked.nearbyMatchNumber}"
         } else null
 
-        val inv = audience.insertInvitation(
+        val inv = audience.insertCodeInvitation(
             InvitationRow(
                 id = UUID.randomUUID(),
                 sessionId = locked.id,
@@ -667,7 +671,10 @@ class FlightShareService(
             )
         )
 
-        val legs = if (knownContact) sessions.loadSessionLegs(locked.id).map { it.toShareableDto() } else emptyList()
+        if (inv.status !in setOf("PENDING", "PENDING_APPROVAL")) {
+            return JoinByCodeResponseDto("INVALID_OR_EXPIRED")
+        }
+        val legs = if (knownContact && inv.status == "PENDING") sessions.loadSessionLegs(locked.id).map { it.toShareableDto() } else emptyList()
         return JoinByCodeResponseDto(
             status = if (inv.status == "PENDING_APPROVAL") "PENDING_APPROVAL" else "INVITATION_READY",
             invitationId = inv.id.toString(),
@@ -1185,7 +1192,7 @@ class FlightShareService(
     internal fun selectValidatedLegs(legs: List<SessionLegRow>, requestedIds: List<String>): List<SessionLegRow> {
         if (requestedIds.isEmpty()) return legs
         val distinct = requestedIds.map { it.trim() }.filter { it.isNotEmpty() }.distinct()
-        if (distinct.isEmpty()) return legs
+        require(distinct.isNotEmpty()) { "Explicit flight leg selection must not be blank." }
         return distinct.map { id ->
             legs.firstOrNull { it.id.toString() == id || it.hostFlightId?.toString() == id || it.canonicalKey == id }
                 ?: throw IllegalArgumentException("One or more selected flight legs do not belong to this share session.")

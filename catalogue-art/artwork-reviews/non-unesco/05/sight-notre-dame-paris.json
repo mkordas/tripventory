@@ -1,0 +1,102 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-notre-dame-paris",
+    "svgSha256": "3d5b9833eda445410d3e099a6e0eeddb69382d291b88734fd1da94f60db4fd52",
+    "placeSha256": "5d20bfa6731f413509be38c8b60e3b9b6f24e81351984815972bb36ac0f95702",
+    "briefSha256": "c59ce5451cfd04dc2bce54037075fb64864492c42ae1011acbbee30d3fe26968",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "077af0da69a6e67c1a38a059eabcca6a598748d7d4f82636d6c2aea6f30afd02",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "tv-890-golden-author",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.7925724637681159,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-30"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.777972027972028,
+        "nearestArtKey": "sight-petra",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "fidelity-g3-20261230",
+        "reviewedOn": "2026-12-30",
+        "verifiedFeatures": [
+            "twin flat-topped square bell towers and central circular rose window",
+            "three pointed arched west portals",
+            "slender central crossing fleche"
+        ],
+        "notes": "Płaskie wieże flankują rozetę i smukłą iglicę, poniżej są trzy ostrołukowe portale.",
+        "inputBinding": [
+            "3d5b9833eda445410d3e099a6e0eeddb69382d291b88734fd1da94f60db4fd52",
+            "5d20bfa6731f413509be38c8b60e3b9b6f24e81351984815972bb36ac0f95702",
+            "c59ce5451cfd04dc2bce54037075fb64864492c42ae1011acbbee30d3fe26968",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "077af0da69a6e67c1a38a059eabcca6a598748d7d4f82636d6c2aea6f30afd02",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "recognition22-session",
+        "reviewedOn": "2026-12-30",
+        "testId": "g4-7ce73e291735",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Eiffel Tower",
+                    "Louvre Museum",
+                    "Palace of Versailles",
+                    "Paris, Banks of the Seine",
+                    "Notre-Dame de Paris"
+                ],
+                "selectedCandidate": "Louvre Museum",
+                "correct": false,
+                "recordedAt": "2026-12-29",
+                "reviewer": "g4-independent-session",
+                "testId": "g4-b67748206f73",
+                "expectedAnswer": "Notre-Dame de Paris",
+                "inputBinding": [
+                    "51d8b6b192877c15916935058a0cb86acbe74ab05cae2bdee0d8713bcb7651b6",
+                    "5d20bfa6731f413509be38c8b60e3b9b6f24e81351984815972bb36ac0f95702",
+                    "c59ce5451cfd04dc2bce54037075fb64864492c42ae1011acbbee30d3fe26968",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "077af0da69a6e67c1a38a059eabcca6a598748d7d4f82636d6c2aea6f30afd02",
+                    "tv-place-art-v2-9643df73cdf9029e286c31a30574754806ffe543"
+                ],
+                "iconSha256": "474922211bd4792fc8d21c16b368fb4addc6c7a87c4a5157e9c266ca0954f3b3"
+            },
+            {
+                "attemptNumber": 2,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Louvre Museum",
+                    "Palace of Versailles",
+                    "Eiffel Tower",
+                    "Notre-Dame de Paris",
+                    "Paris, Banks of the Seine"
+                ],
+                "selectedCandidate": "Notre-Dame de Paris",
+                "correct": true,
+                "recordedAt": "2026-12-30",
+                "reviewer": "recognition22-session",
+                "testId": "g4-7ce73e291735",
+                "expectedAnswer": "Notre-Dame de Paris",
+                "inputBinding": [
+                    "3d5b9833eda445410d3e099a6e0eeddb69382d291b88734fd1da94f60db4fd52",
+                    "5d20bfa6731f413509be38c8b60e3b9b6f24e81351984815972bb36ac0f95702",
+                    "c59ce5451cfd04dc2bce54037075fb64864492c42ae1011acbbee30d3fe26968",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "077af0da69a6e67c1a38a059eabcca6a598748d7d4f82636d6c2aea6f30afd02",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "9c6670c3fd10d092a6d77a88c817f1d3d751023a2859582132c70f14a77dbd85"
+            }
+        ]
+    }
+}

@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-taj-mahal",
+  "placeSha256": "f8cbfffd0cb3a15f283bb65e264159702939c5658233814f95bf9c8cd44cade1",
+  "briefSha256": "b18909b5ee339b5d799e0041f08be49ebb79698beb636c73076266a8b7a3c2af",
+  "author": "tv-890-golden-author",
+  "reviewer": "mkordas",
+  "reviewedOn": "2026-12-29",
+  "method": "ORIGINAL_GOLDEN",
+  "ownerReviewUrl": "https://github.com/mkordas/tripventory/pull/992",
+  "originalWork": true,
+  "verifiedFeatures": [
+    "central white onion dome and four slender corner minarets forming a symmetrical mausoleum silhouette",
+    "central pointed entrance arch"
+  ],
+  "sources": []
+}

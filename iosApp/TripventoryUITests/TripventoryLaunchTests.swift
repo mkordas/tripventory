@@ -36,6 +36,32 @@ final class TripventoryLaunchTests: XCTestCase {
         XCTAssertFalse(rasterAttribution.firstMatch.exists)
     }
 
+    func testSyntheticGridTracksMarkerThenRevealsAtlas() {
+        let app = XCUIApplication()
+        app.launchArguments = ["--ui-test-tile-grid"]
+        app.launch()
+        let elements = app.descendants(matching: .any)
+        for stage in ["Grid", "Pan", "Zoom", "Offline", "Denied"] {
+            if stage != "Grid" { elements["grid-next"].firstMatch.tap() }
+            guard elements["grid-\(stage)-OK"].firstMatch.waitForExistence(timeout: 25) else {
+                XCTFail("Missing rendered map evidence for \(stage)")
+                return
+            }
+            let credit = elements["explore-map-attribution"].firstMatch
+            if stage == "Denied" {
+                XCTAssertFalse(credit.exists)
+            } else {
+                XCTAssertTrue(credit.isHittable)
+                XCTAssertTrue(credit.label.contains("OpenStreetMap contributors"))
+                XCTAssertTrue(credit.label.contains("CARTO"))
+            }
+            let capture = XCTAttachment(screenshot: app.screenshot())
+            capture.name = "Synthetic map \(stage)"
+            capture.lifetime = .keepAlways
+            add(capture)
+        }
+    }
+
     /// TV-541: verify live v1 (30 fps) and v2 (60 fps) vector playback, reduced motion, transcript,
     /// foreground/background auto-pause, account switching, and absence of MP4 export controls on iOS Simulator.
     func testMobileVectorPlaybackV1AndV2Lifecycle() {
