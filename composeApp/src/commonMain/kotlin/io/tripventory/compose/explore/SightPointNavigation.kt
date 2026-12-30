@@ -107,7 +107,12 @@ internal class SightNavigationState(points: List<GeoPoint>) {
 }
 
 @Composable
-internal fun SightLocationEffect(state: SightNavigationState, locate: OneShotLocationRequest, camera: MapCameraState) {
+internal fun SightLocationEffect(
+    state: SightNavigationState,
+    locate: OneShotLocationRequest,
+    camera: MapCameraState,
+    maxZoom: Double,
+) {
     LaunchedEffect(state, state.locating) {
         if (!state.locating) return@LaunchedEffect
         val pending = CompletableDeferred<OneShotLocationResult>()
@@ -123,7 +128,7 @@ internal fun SightLocationEffect(state: SightNavigationState, locate: OneShotLoc
         val nearest = state.selectedPoint
         if (position != null && nearest != null) {
             camera.fit(GeoBounds.fromPoints(listOf(position, nearest)), padding = 48.dp)
-            if (camera.zoom > MapCameraState.MAX_ZOOM - 4) camera.moveTo(camera.center, MapCameraState.MAX_ZOOM - 4)
+            if (camera.zoom > maxZoom) camera.moveTo(camera.center, maxZoom)
         }
     }
 }
