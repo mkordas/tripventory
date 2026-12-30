@@ -1,7 +1,7 @@
 {
   "pr": 1237,
-  "head": "942adb1612902d6451889468fbd44234ec2b6488",
-  "revision": "942adb1612902d6451889468fbd44234ec2b6488",
+  "head": "298ca8d8c8915e29a02fe345263aa232288e085f",
+  "revision": "298ca8d8c8915e29a02fe345263aa232288e085f",
   "spec": "aircraft, flight-journey, travel-film",
   "views": [
     "aircraft-flight-wide",
@@ -52,5 +52,5 @@
     "travel-film-day-wide": "desktop",
     "flight-film-phone": "mobile"
   },
-  "key": "fb5e19b7c6e02e30"
+  "key": "f88ba36fa30b89b5"
 }
