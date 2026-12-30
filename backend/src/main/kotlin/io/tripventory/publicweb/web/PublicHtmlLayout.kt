@@ -3,7 +3,10 @@ package io.tripventory.publicweb.web
 import io.tripventory.publicweb.catalogue.PublicLocale
 import io.tripventory.publicweb.catalogue.PublicWebI18n
 import io.tripventory.publicweb.config.PublicWebProperties
+import io.tripventory.publicweb.seo.JsonLdBuilder
 import io.tripventory.publicweb.seo.PublicUrlCanonicalizer
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 import org.springframework.stereotype.Component
 
 data class PublicPageMeta(
@@ -42,12 +45,14 @@ class PublicHtmlLayout(
         val pfx = loc.pathPrefix
         val base = properties.normalizedBaseUrl
         val selfPath = canonicalizer.localizedPath(loc, meta.logicalPath)
-        val canonical = canonicalizer.canonicalUrl(selfPath, meta.canonicalOverrideQuery)
+        val query = meta.canonicalOverrideQuery?.takeIf { it.isNotBlank() }
+        val canonical = canonicalizer.canonicalUrl(selfPath, query)
         val effectiveRobots = if (!properties.indexable) "noindex, nofollow" else meta.robots
         val otherLocale = if (loc == PublicLocale.EN) PublicLocale.PL else PublicLocale.EN
-        val otherHref = canonicalizer.localizedPath(otherLocale, meta.logicalPath)
-        val enAbs = canonicalizer.canonicalUrl(canonicalizer.localizedPath(PublicLocale.EN, meta.logicalPath))
-        val plAbs = canonicalizer.canonicalUrl(canonicalizer.localizedPath(PublicLocale.PL, meta.logicalPath))
+        val otherBaseHref = canonicalizer.localizedPath(otherLocale, meta.logicalPath)
+        val otherHref = if (meta.hasAlternateLocale && query != null) "$otherBaseHref?$query" else otherBaseHref
+        val enAbs = canonicalizer.canonicalUrl(canonicalizer.localizedPath(PublicLocale.EN, meta.logicalPath), query)
+        val plAbs = canonicalizer.canonicalUrl(canonicalizer.localizedPath(PublicLocale.PL, meta.logicalPath), query)
         val ogImgAbs = if (meta.ogImagePath.startsWith("http")) meta.ogImagePath else "$base${meta.ogImagePath}"
 
         val hreflangTags = if (meta.hasAlternateLocale && meta.robots.startsWith("index")) {
@@ -59,6 +64,14 @@ class PublicHtmlLayout(
         } else {
             ""
         }
+
+        val jsI18nJson = JsonLdBuilder.escapeForScript(
+            buildJsonObject {
+                put("_locale", loc.code)
+                put("_prefix", loc.pathPrefix)
+                i18n.jsBundle(loc).forEach { (k, v) -> put(k, v) }
+            }.toString()
+        )
 
         // Preserve legacy /#/s/{token}, /#/live/{token} and /#/overview links before analytics/redirects.
         // Never copies snapshot tokens into query strings.
@@ -208,6 +221,7 @@ class PublicHtmlLayout(
     </div>
   </footer>
   <div id="tv-toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <script id="tv-i18n" type="application/json">$jsI18nJson</script>
   $extraScripts
 </body>
 </html>"""

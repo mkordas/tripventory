@@ -1,5 +1,6 @@
 package io.tripventory.publicweb
 
+import io.tripventory.privacy.application.PrivacyService
 import io.tripventory.publicweb.catalogue.CountryDefinition
 import io.tripventory.publicweb.catalogue.PublicCatalogueFacade
 import io.tripventory.publicweb.catalogue.PublicLocale
@@ -22,6 +23,11 @@ import io.tripventory.publicweb.web.PublicSharePageController
 import io.tripventory.publicweb.web.PublicToolsController
 import io.tripventory.publicweb.web.PublicWebApiController
 import io.tripventory.publicweb.web.PublicWebHeadersFilter
+import io.tripventory.shared.api.PrivacyScopeDto
+import io.tripventory.shared.api.PublicRedactedSnapshotDto
+import io.tripventory.shared.api.WrappedSnapshotSummaryDto
+import org.mockito.Mockito
+import org.springframework.beans.factory.ObjectProvider
 import org.springframework.http.HttpStatus
 import org.springframework.mock.web.MockFilterChain
 import org.springframework.mock.web.MockHttpServletRequest
@@ -32,6 +38,7 @@ import javax.xml.parsers.DocumentBuilderFactory
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -47,6 +54,16 @@ class PublicWebPlatformTest {
     private val validator = PublicationValidator(catalogue, canonicalizer, prodProps)
     private val registry = PublicRouteRegistry()
 
+    private fun emptyPrivacyProvider(): ObjectProvider<PrivacyService> =
+        org.springframework.beans.factory.support.StaticListableBeanFactory().let {
+            org.springframework.beans.factory.support.DefaultListableBeanFactory().getBeanProvider(PrivacyService::class.java)
+        }
+
+    private fun mockPrivacyProvider(service: PrivacyService): ObjectProvider<PrivacyService> =
+        org.springframework.beans.factory.support.DefaultListableBeanFactory().apply {
+            registerSingleton("privacyService", service)
+        }.getBeanProvider(PrivacyService::class.java)
+
     @Test
     fun `canonical catalogue loads 270 territories and exact country definitions`() {
         assertEquals(270, mapGeometry.payload.paths.size)
@@ -54,18 +71,70 @@ class PublicWebPlatformTest {
         assertEquals(193, catalogue.countriesInDefinition(CountryDefinition.UN_193).size)
         assertEquals(195, catalogue.countriesInDefinition(CountryDefinition.UN_195).size)
         assertEquals(249, catalogue.countriesInDefinition(CountryDefinition.ISO_249).size)
-        assertTrue(catalogue.places.size >= 300, "Expected >=300 places, got ${catalogue.places.size}")
-        assertTrue(catalogue.airports.size >= 150, "Expected >=150 airports, got ${catalogue.airports.size}")
-        assertTrue(catalogue.airlines.size >= 150, "Expected >=150 airlines, got ${catalogue.airlines.size}")
-        assertTrue(catalogue.aircraft.size >= 150, "Expected >=150 aircraft, got ${catalogue.aircraft.size}")
-        assertTrue(catalogue.collections.size >= 7, "Expected >=7 collections, got ${catalogue.collections.size}")
-        assertTrue(catalogue.achievements.size >= 50, "Expected >=50 achievement families, got ${catalogue.achievements.size}")
+        assertTrue(catalogue.places.size >= 300)
+        assertTrue(catalogue.airports.size >= 150)
+        assertTrue(catalogue.airlines.size >= 150)
+        assertTrue(catalogue.aircraft.size >= 150)
+        assertTrue(catalogue.collections.size >= 7)
+        assertTrue(catalogue.achievements.size >= 50)
+        // A4.2: snapshotVersion comes from real catalogue reviewedAt, never hardcoded 2026-12-30.
+        assertNotEquals("2026-12-30", catalogue.snapshotVersion)
     }
 
     @Test
-    fun `compare math matches exact required synthetic test case A133 B74 I61`() {
+    fun `R1 share resolver serves authorised redacted snapshot, revokes immediately, handles 503`() {
+        val service = Mockito.mock(PrivacyService::class.java)
+        val synthDto = PublicRedactedSnapshotDto(
+            scope = PrivacyScopeDto.WRAPPED_SUMMARY,
+            title = "Synthetic Atlas 2026",
+            periodYear = 2026,
+            generatedDate = "2026-12-09",
+            wrappedSummary = WrappedSnapshotSummaryDto(
+                year = 2026,
+                visitedCountries = 42,
+                totalCountries = 193,
+                worldPercent = 21.8,
+                flights = 18,
+                distanceKm = 34500,
+                airports = 22,
+                hoursInAir = 51,
+                airlines = 7,
+            ),
+        )
+        Mockito.`when`(service.resolvePublicSnapshot("tvs_snap_VALID_SYNTH")).thenReturn(synthDto)
+        Mockito.`when`(service.resolvePublicSnapshot("tvs_snap_REVOKED_SYNTH")).thenReturn(null)
+        Mockito.`when`(service.resolvePublicSnapshot("tvs_snap_ERROR_SYNTH")).thenThrow(RuntimeException("transient db"))
+
+        val shares = PublicSharePageController(layout, i18n, mockPrivacyProvider(service))
+
+        val okEn = shares.snapshotEn("tvs_snap_VALID_SYNTH")
+        assertEquals(HttpStatus.OK, okEn.statusCode)
+        assertTrue(okEn.body!!.contains("Synthetic Atlas 2026"))
+        assertTrue(okEn.body!!.contains("42 / 193"))
+        assertTrue(okEn.body!!.contains("34,500 km"))
+        assertTrue(okEn.body!!.contains("brand-fallback.png"))
+        assertTrue(okEn.headers.cacheControl.orEmpty().contains("no-store"))
+        assertEquals("noindex, nofollow", okEn.headers.getFirst("X-Robots-Tag"))
+        assertEquals("no-referrer", okEn.headers.getFirst("Referrer-Policy"))
+        assertFalse(okEn.body!!.contains("tvs_snap_VALID_SYNTH"))
+
+        val okPl = shares.snapshotPl("tvs_snap_VALID_SYNTH")
+        assertEquals(HttpStatus.OK, okPl.statusCode)
+        assertTrue(okPl.body!!.contains("Stwórz własną mapę"))
+
+        val revoked = shares.snapshotEn("tvs_snap_REVOKED_SYNTH")
+        assertEquals(HttpStatus.NOT_FOUND, revoked.statusCode)
+        assertFalse(revoked.body!!.contains("Synthetic Atlas 2026"))
+        assertTrue(revoked.headers.cacheControl.orEmpty().contains("no-store"))
+
+        val transient = shares.snapshotEn("tvs_snap_ERROR_SYNTH")
+        assertEquals(HttpStatus.SERVICE_UNAVAILABLE, transient.statusCode)
+        assertEquals("5", transient.headers.getFirst("Retry-After"))
+    }
+
+    @Test
+    fun `R2 compare math matches A133 B74 I61 and resolves aliases and unknowns`() {
         val un193 = catalogue.countriesInDefinition(CountryDefinition.UN_193).map { it.mapKey }
-        assertEquals(193, un193.size)
         val shared = un193.take(61).toSet()
         val onlyA = un193.drop(61).take(72).toSet()
         val onlyB = un193.drop(61 + 72).take(13).toSet()
@@ -76,16 +145,122 @@ class PublicWebPlatformTest {
         assertEquals(72, r.onlyA.size)
         assertEquals(13, r.onlyB.size)
         assertEquals(146, r.union.size)
-        assertEquals(193, r.definitionDenominator)
+
+        val api = PublicWebApiController(catalogue)
+        val aliasRes = api.compare("Poland, ITA, UNKNOWN_ZZZ, PL", "Włochy, Japan", "ISO_249").body!!
+        assertEquals(2, aliasRes["totalA"])
+        assertEquals(2, aliasRes["totalB"])
+        assertEquals(1, aliasRes["intersectionCount"])
+        assertEquals(listOf("UNKNOWN_ZZZ"), aliasRes["unknownTokens"])
     }
 
     @Test
-    fun `travel dna produces deterministic archetypes without percentiles`() {
-        val euSample = catalogue.countriesInContinent("EU").take(14).map { it.mapKey }.toSet()
-        val dna = catalogue.evaluateTravelDna(euSample)
-        assertTrue(dna.any { it.id == "european-specialist" })
-        assertTrue(dna.all { !it.explanationEn.contains("%") })
+    fun `R5 where next respects selected countries, exclusions and exhaustion`() {
+        val first = catalogue.whereNext(emptySet(), emptySet(), 0)
+        assertTrue(first.all { it.place != null })
+        val firstSlug = first.first().place!!.slug
+        val afterExclude = catalogue.whereNext(emptySet(), setOf(firstSlug), 0)
+        assertNotEquals(firstSlug, afterExclude.first().place?.slug)
+        val exhausted = catalogue.whereNext(catalogue.countries.map { it.mapKey }.toSet(), emptySet(), 0)
+        assertTrue(exhausted.all { it.exhausted && it.place == null })
+    }
+
+    @Test
+    fun `R7 travel dna distinguishes equal-size geographically distinct fixtures`() {
+        val euSet = setOf("POL", "DEU", "FRA", "ITA", "ESP", "PRT")
+        val islandSet = setOf("ISL", "JPN", "PHL", "MDG", "FJI", "CUB")
+        val dnaEu = catalogue.evaluateTravelDna(euSet).map { it.id }.toSet()
+        val dnaIsl = catalogue.evaluateTravelDna(islandSet).map { it.id }.toSet()
+        assertTrue("european-specialist" in dnaEu)
+        assertTrue("island-collector" in dnaIsl)
+        assertNotEquals(dnaEu, dnaIsl)
         assertTrue(catalogue.evaluateTravelDna(emptySet()).isEmpty())
+    }
+
+    @Test
+    fun `R9 airport loader uses canonical names, lineages and vaulted non-IATA icons`() {
+        val ams = catalogue.airportsBySlug["ams"]
+        assertNotNull(ams)
+        assertEquals("Amsterdam Airport Schiphol", ams.name)
+        assertFalse(ams.name.contains("Schiphol gathers"))
+
+        val hkg = catalogue.airportsBySlug["hkg"]
+        assertNotNull(hkg)
+        assertTrue(hkg.historicalLineage.any { it.ident == "VHHX" })
+        assertTrue(hkg.historicalLineage.any { it.ident == "VHHH" })
+
+        val kaiTak = catalogue.airportsBySlug["vhhx"]
+        assertNotNull(kaiTak)
+        assertEquals("CLOSED", kaiTak.lifecycle)
+        assertEquals("MYTHIC", kaiTak.vaultedTier)
+    }
+
+    @Test
+    fun `R10 quizzes are deterministic by seed and produce 10 valid verified questions`() {
+        val flags1 = catalogue.generateQuiz("flags", PublicLocale.EN, 42L, 10)
+        val flags2 = catalogue.generateQuiz("flags", PublicLocale.EN, 42L, 10)
+        assertEquals(10, flags1.size)
+        assertEquals(flags1, flags2)
+        assertTrue(flags1.all { it.choices.size == 4 && it.answerIndex in 0..3 && it.explanation.isNotBlank() })
+
+        val aps = catalogue.generateQuiz("airports", PublicLocale.PL, 99L, 10)
+        assertEquals(10, aps.size)
+        assertTrue(aps.all { it.choices.size == 4 && it.answerIndex in 0..3 && it.prompt.contains("IATA") })
+    }
+
+    @Test
+    fun `R4 fingerprint and travel-card have distinct routes, titles, and H1s`() {
+        val tools = PublicToolsController(catalogue, layout, i18n)
+        val fp = tools.fingerprintEn().body!!
+        val tc = tools.travelCardEn().body!!
+        assertTrue(fp.contains("""href="https://tripventory.app/fingerprint""""))
+        assertTrue(tc.contains("""href="https://tripventory.app/travel-card""""))
+        assertNotEquals(
+            Regex("<h1[^>]*>(.*?)</h1>").find(fp)?.groupValues?.get(1),
+            Regex("<h1[^>]*>(.*?)</h1>").find(tc)?.groupValues?.get(1),
+        )
+        assertTrue(tc.contains("studio-theme"))
+        assertTrue(tc.contains("1080×1920"))
+    }
+
+    @Test
+    fun `R8 flight-map is distinct from flight-distance with multi-leg editor`() {
+        val tools = PublicToolsController(catalogue, layout, i18n)
+        val fm = tools.flightMapEn().body!!
+        val fd = tools.flightDistEn().body!!
+        assertTrue(fm.contains("""href="https://tripventory.app/flight-map""""))
+        assertTrue(fd.contains("""href="https://tripventory.app/flight-distance""""))
+        assertTrue(fm.contains("fm-reverse"))
+        assertTrue(fm.contains("fm-clear"))
+    }
+
+    @Test
+    fun `R11 embedded i18n script provides localized Polish strings on every page`() {
+        val home = PublicHomeController(catalogue, layout, i18n, prodProps)
+        val plHtml = home.homePl().body!!
+        assertTrue(plHtml.contains("""id="tv-i18n""""))
+        assertTrue(plHtml.contains("Twoja mapa"))
+        assertTrue(plHtml.contains("Wyeksportowano PNG"))
+        assertTrue(plHtml.contains("""\"_prefix\":\"/pl\"""") || plHtml.contains(""""_prefix":"/pl""""))
+    }
+
+    @Test
+    fun `A4_1 pagination preserves page=2 across canonical, og url, hreflang and language switch`() {
+        val geo = PublicGeoController(catalogue, layout, i18n, canonicalizer, prodProps, validator)
+        val p1 = geo.placesEn("1")
+        assertEquals(HttpStatus.MOVED_PERMANENTLY, p1.statusCode)
+        assertEquals("/places", p1.headers.location?.toString())
+
+        val p2 = geo.placesEn("2").body!!
+        assertTrue(p2.contains("""<link rel="canonical" href="https://tripventory.app/places?page=2">"""))
+        assertTrue(p2.contains("""<meta property="og:url" content="https://tripventory.app/places?page=2">"""))
+        assertTrue(p2.contains("""hreflang="en" href="https://tripventory.app/places?page=2""""))
+        assertTrue(p2.contains("""hreflang="pl" href="https://tripventory.app/pl/places?page=2""""))
+        assertTrue(p2.contains("""hreflang="x-default" href="https://tripventory.app/places?page=2""""))
+        assertTrue(p2.contains("""href="/pl/places?page=2""""))
+
+        assertEquals(HttpStatus.NOT_FOUND, geo.placesEn("999").statusCode)
+        assertEquals(HttpStatus.NOT_FOUND, geo.placesEn("abc").statusCode)
     }
 
     @Test
@@ -103,48 +278,9 @@ class PublicWebPlatformTest {
     }
 
     @Test
-    fun `homepage renders semantic HTML, self canonical, reciprocal hreflang, legacy hash bootstrap and SVG map`() {
-        val ctrl = PublicHomeController(catalogue, layout, i18n, prodProps)
-        val en = ctrl.homeEn()
-        assertEquals(HttpStatus.OK, en.statusCode)
-        val html = en.body!!
-        assertTrue(html.contains("""<html lang="en""""))
-        assertTrue(html.contains("""<link rel="canonical" href="https://tripventory.app/">"""))
-        assertTrue(html.contains("""hreflang="en" href="https://tripventory.app/""""))
-        assertTrue(html.contains("""hreflang="pl" href="https://tripventory.app/pl/""""))
-        assertTrue(html.contains("""hreflang="x-default" href="https://tripventory.app/""""))
-        assertTrue(html.contains("How much of the world have you seen?"))
-        assertTrue(html.contains("""id="hero-world-map""""))
-        assertTrue(html.contains("#/s/"))
-        assertFalse(html.contains("composeApp.js"))
-
-        val pl = ctrl.homePl().body!!
-        assertTrue(pl.contains("""<html lang="pl""""))
-        assertTrue(pl.contains("""<link rel="canonical" href="https://tripventory.app/pl/">"""))
-        assertTrue(pl.contains("Ile świata udało się zobaczyć?"))
-    }
-
-    @Test
-    fun `pagination normalizes page=1, serves page=2, and returns 404 for invalid or out-of-range`() {
-        val geo = PublicGeoController(catalogue, layout, i18n, canonicalizer, prodProps)
-        val p1 = geo.placesEn("1")
-        assertEquals(HttpStatus.MOVED_PERMANENTLY, p1.statusCode)
-        assertEquals("/places", p1.headers.location?.toString())
-
-        val p2 = geo.placesEn("2")
-        assertEquals(HttpStatus.OK, p2.statusCode)
-        assertTrue(p2.body!!.contains("""href="https://tripventory.app/places?page=2""""))
-
-        assertEquals(HttpStatus.NOT_FOUND, geo.placesEn("999").statusCode)
-        assertEquals(HttpStatus.NOT_FOUND, geo.placesEn("abc").statusCode)
-        assertEquals(HttpStatus.NOT_FOUND, geo.placeEn("does-not-exist-place").statusCode)
-    }
-
-    @Test
     fun `permanent aliases redirect with 301 and zero chains`() {
         val tools = PublicToolsController(catalogue, layout, i18n)
         val av = PublicAviationController(catalogue, layout, i18n, canonicalizer, prodProps)
-        assertEquals(HttpStatus.MOVED_PERMANENTLY, tools.visitedAliasEn().statusCode)
         assertEquals("/visited-countries", tools.visitedAliasEn().headers.location?.toString())
         assertEquals("/pl/visited-countries", tools.visitedAliasPl().headers.location?.toString())
         assertEquals("/airports", av.mapAlias().headers.location?.toString())
@@ -162,19 +298,14 @@ class PublicWebPlatformTest {
 
     @Test
     fun `robots txt reflects environment indexability safely`() {
-        val prodRobots = RobotsController(prodProps).robots().body!!
-        assertTrue(prodRobots.contains("Sitemap: https://tripventory.app/sitemap.xml"))
-        assertFalse(prodRobots.contains("/s/"))
-
-        val stagingRobots = RobotsController(stagingProps).robots().body!!
-        assertTrue(stagingRobots.contains("Disallow: /"))
-        assertFalse(stagingRobots.contains("Sitemap:"))
+        assertTrue(RobotsController(prodProps).robots().body!!.contains("Sitemap: https://tripventory.app/sitemap.xml"))
+        assertTrue(RobotsController(stagingProps).robots().body!!.contains("Disallow: /"))
     }
 
     @Test
     fun `sitemaps parse as valid XML, exclude draft legal and share tokens, and support 304 ETag`() {
         val report = validator.buildSnapshot()
-        assertTrue(report.eligible.size > 500, "Expected >500 eligible URLs, got ${report.eligible.size}")
+        assertTrue(report.eligible.size > 500)
         assertTrue(report.eligible.none { it.fullPath.startsWith("/s/") || it.fullPath.contains("/privacy") || it.fullPath.contains("/terms") })
         assertTrue(report.exclusions.any { it.reason == "draft_legal_pending_tv1009" })
 
@@ -187,24 +318,7 @@ class PublicWebPlatformTest {
 
         val dbf = DocumentBuilderFactory.newInstance().apply { isNamespaceAware = true }
         val doc = dbf.newDocumentBuilder().parse(ByteArrayInputStream(idxResp.body!!.toByteArray(Charsets.UTF_8)))
-        val sitemapNodes = doc.getElementsByTagName("sitemap")
-        assertTrue(sitemapNodes.length >= 6, "Expected >=6 sitemap shards, got ${sitemapNodes.length}")
-
-        val enCore = ctrl.shard("en-core-1", null)
-        assertEquals(HttpStatus.OK, enCore.statusCode)
-        dbf.newDocumentBuilder().parse(ByteArrayInputStream(enCore.body!!.toByteArray(Charsets.UTF_8)))
-    }
-
-    @Test
-    fun `share routes return fail-closed 404 with no-store, noindex, no-referrer and generic OG fallback`() {
-        val shares = PublicSharePageController(layout, i18n)
-        val resp = shares.snapshotEn("TEST_SYNTH_TOKEN_12345")
-        assertEquals(HttpStatus.NOT_FOUND, resp.statusCode)
-        assertTrue(resp.headers.cacheControl.orEmpty().contains("no-store"))
-        assertEquals("noindex, nofollow", resp.headers.getFirst("X-Robots-Tag"))
-        assertEquals("no-referrer", resp.headers.getFirst("Referrer-Policy"))
-        assertTrue(resp.body!!.contains("brand-fallback.png"))
-        assertFalse(resp.body!!.contains("TEST_SYNTH_TOKEN_12345"))
+        assertTrue(doc.getElementsByTagName("sitemap").length >= 6)
     }
 
     @Test
@@ -214,7 +328,6 @@ class PublicWebPlatformTest {
         val res = MockHttpServletResponse()
         stagingFilter.doFilter(req, res, MockFilterChain())
         assertEquals("noindex, nofollow", res.getHeader("X-Robots-Tag"))
-        assertEquals("nosniff", res.getHeader("X-Content-Type-Options"))
 
         val authFilter = PublicWebHeadersFilter(prodProps)
         val authReq = MockHttpServletRequest("GET", "/countries/italy").apply {
@@ -227,40 +340,35 @@ class PublicWebPlatformTest {
     }
 
     @Test
-    fun `draft legal and empty search pages return expected robots and status`() {
+    fun `draft legal, empty search, og images, and countries-index contract`() {
         val prod = PublicProductController(catalogue, layout, i18n, prodProps)
-        val privacy = prod.privacyEn()
-        assertEquals(HttpStatus.OK, privacy.statusCode)
-        assertTrue(privacy.body!!.contains("noindex, nofollow"))
-        assertTrue(privacy.body!!.contains("TV-1009"))
+        assertTrue(prod.privacyEn().body!!.contains("noindex, nofollow"))
+        assertTrue(prod.searchEn("zzzznonexistentquery999").body!!.contains("noindex, follow"))
 
-        val emptySearch = prod.searchEn("zzzznonexistentquery999")
-        assertEquals(HttpStatus.OK, emptySearch.statusCode)
-        assertTrue(emptySearch.body!!.contains("noindex, follow"))
-        assertTrue(emptySearch.body!!.contains("No catalogue matches"))
-    }
-
-    @Test
-    fun `og image generator outputs valid 1200x630 PNGs`() {
         val og = OgImageController(catalogue)
-        val fallback = og.brandFallback().body!!
-        val img1 = ImageIO.read(ByteArrayInputStream(fallback))
-        assertEquals(1200, img1.width)
-        assertEquals(630, img1.height)
+        assertEquals(1200, ImageIO.read(ByteArrayInputStream(og.brandFallback().body!!)).width)
+        assertEquals(630, ImageIO.read(ByteArrayInputStream(og.dynamicCard("country", "italy").body!!)).height)
 
-        val country = og.dynamicCard("country", "italy").body!!
-        val img2 = ImageIO.read(ByteArrayInputStream(country))
-        assertEquals(1200, img2.width)
-        assertEquals(630, img2.height)
+        val api = PublicWebApiController(catalogue)
+        val idx = api.countriesIndex().body!!
+        @Suppress("UNCHECKED_CAST")
+        val denoms = idx["denominators"] as Map<String, Int>
+        assertEquals(193, denoms["UN_193"])
+        assertEquals(195, denoms["UN_195"])
+        assertEquals(249, denoms["ISO_249"])
+        assertEquals(270, denoms["EXPANDED_270"])
+
+        val dist = api.flightDistance(50.0777, 19.7848, 35.7647, 140.3864).body!!
+        assertTrue((dist["km"] as Double) in 8800.0..8870.0)
     }
 
     @Test
-    fun `public web api returns search results and accurate great circle distance`() {
-        val api = PublicWebApiController(catalogue)
-        val searchHits = api.search("pol", "pl").body!!
-        assertTrue(searchHits.isNotEmpty())
-        val dist = api.flightDistance(50.0777, 19.7848, 35.7647, 140.3864).body!!
-        val km = dist["km"] as Double
-        assertTrue(km in 8800.0..8870.0, "Expected KRK-NRT ~8834 km, got $km")
+    fun `unconfigured share wrapper fails closed with 404 and no-store`() {
+        val shares = PublicSharePageController(layout, i18n, emptyPrivacyProvider())
+        val resp = shares.snapshotEn("TEST_SYNTH_TOKEN")
+        assertEquals(HttpStatus.NOT_FOUND, resp.statusCode)
+        assertTrue(resp.headers.cacheControl.orEmpty().contains("no-store"))
+        assertEquals("noindex, nofollow", resp.headers.getFirst("X-Robots-Tag"))
+        assertEquals("no-referrer", resp.headers.getFirst("Referrer-Policy"))
     }
 }

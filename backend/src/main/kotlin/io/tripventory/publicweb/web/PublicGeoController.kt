@@ -7,6 +7,7 @@ import io.tripventory.publicweb.catalogue.PublicWebI18n
 import io.tripventory.publicweb.config.PublicWebProperties
 import io.tripventory.publicweb.seo.JsonLdBuilder
 import io.tripventory.publicweb.seo.PublicUrlCanonicalizer
+import io.tripventory.publicweb.seo.PublicationValidator
 import org.springframework.http.CacheControl
 import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
@@ -26,6 +27,7 @@ class PublicGeoController(
     private val i18n: PublicWebI18n,
     private val canonicalizer: PublicUrlCanonicalizer,
     private val properties: PublicWebProperties,
+    private val validator: PublicationValidator,
 ) {
     private val pageSize = 24
 
@@ -39,10 +41,11 @@ class PublicGeoController(
     private fun renderExplore(loc: PublicLocale): ResponseEntity<String> {
         val pfx = loc.pathPrefix
         val base = properties.normalizedBaseUrl
-        val dots = catalogue.places.take(200).joinToString("") { p ->
+        val dots = catalogue.places.take(240).joinToString("") { p ->
             val (x, y) = catalogue.mapGeometry.projectLonLat(p.longitude, p.latitude)
             val title = layout.escapeHtml(p.name(loc))
-            """<a href="$pfx/places/${p.slug}" aria-label="$title"><circle cx="${x.toInt()}" cy="${y.toInt()}" r="3.4" fill="#D9B978" fill-opacity="0.85" stroke="#08111F" stroke-width="0.6"><title>$title</title></circle></a>"""
+            val conts = p.countryKeys.mapNotNull { catalogue.countriesByKey[it]?.continentCode }.distinct().joinToString(",")
+            """<a href="$pfx/places/${p.slug}" class="explore-dot" data-cont="$conts" data-cat="${layout.escapeHtml(p.category)}" data-name="${layout.escapeHtml(title.lowercase())}" aria-label="$title"><circle cx="${x.toInt()}" cy="${y.toInt()}" r="3.4" fill="#D9B978" fill-opacity="0.85" stroke="#08111F" stroke-width="0.6"><title>$title</title></circle></a>"""
         }
         val land = catalogue.mapGeometry.payload.paths.values.joinToString("") { d ->
             """<path d="$d" class="map-land-static"/>"""
@@ -51,7 +54,13 @@ class PublicGeoController(
             val cnt = catalogue.countriesInContinent(c.code).size
             """<a class="chip-link" href="$pfx/continents/${c.slug}">${layout.escapeHtml(c.name(loc))} <span class="muted tnum">($cnt)</span></a>"""
         }
-        val featured = catalogue.places.take(12).joinToString("") { placeCard(it, loc) }
+        val categories = catalogue.places.map { it.category }.distinct().sorted()
+        val catOptions = categories.joinToString("") { """<option value="${layout.escapeHtml(it)}">${layout.escapeHtml(it)}</option>""" }
+        val contOptions = catalogue.continents.joinToString("") { """<option value="${it.code}">${layout.escapeHtml(it.name(loc))}</option>""" }
+        val featured = catalogue.places.take(24).joinToString("") { p ->
+            val conts = p.countryKeys.mapNotNull { catalogue.countriesByKey[it]?.continentCode }.distinct().joinToString(",")
+            placeCard(p, loc, dataAttrs = """ data-explore-card data-cont="$conts" data-cat="${layout.escapeHtml(p.category)}" data-name="${layout.escapeHtml(p.name(loc).lowercase())}" """)
+        }
         val jsonLd = JsonLdBuilder.graph(
             JsonLdBuilder.breadcrumb(listOf("Tripventory" to "$base${if (pfx.isEmpty()) "/" else "$pfx/"}", i18n.get(loc, "nav.explore") to "$base$pfx/explore"))
         )
@@ -62,6 +71,12 @@ class PublicGeoController(
           <p class="muted">Browse ${catalogue.places.size} curated places across ${catalogue.countries.size} territories on a zero-WebGL SVG atlas.</p>
           <div class="chip-grid">$continentsHtml</div>
         </section>
+        <section class="card-surface toolbar" id="explore-filters">
+          <select id="exp-cont" aria-label="Continent"><option value="">All continents</option>$contOptions</select>
+          <select id="exp-cat" aria-label="Category"><option value="">All categories</option>$catOptions</select>
+          <input id="exp-q" type="search" placeholder="${layout.escapeHtml(i18n.get(loc, "nav.search.placeholder"))}" aria-label="Filter places">
+          <span id="exp-count" class="small muted tnum"></span>
+        </section>
         <section class="map-panel card-surface">
           <svg class="world-svg" viewBox="0 0 1000 500" role="img" aria-label="World places atlas">$land$dots</svg>
         </section>
@@ -70,10 +85,10 @@ class PublicGeoController(
             <h2>${layout.escapeHtml(i18n.get(loc, "places.h1"))}</h2>
             <a class="quiet-link" href="$pfx/places">${layout.escapeHtml(i18n.get(loc, "common.view_all"))} →</a>
           </div>
-          <div class="card-grid">$featured</div>
+          <div class="card-grid" id="explore-cards">$featured</div>
         </section>
         """.trimIndent()
-        return okHtml(layout.render(PublicPageMeta(loc, "/explore", "${i18n.get(loc, "nav.explore")} | Tripventory", "Explore world places and territories on Tripventory's interactive SVG atlas.", jsonLd = jsonLd), body))
+        return okHtml(layout.render(PublicPageMeta(loc, "/explore", "${i18n.get(loc, "nav.explore")} | Tripventory", "Explore world places and territories on Tripventory's interactive SVG atlas.", jsonLd = jsonLd, includeToolsScript = true), body))
     }
 
     // --- Places paginated listing ---
@@ -147,7 +162,8 @@ class PublicGeoController(
         val place = catalogue.placesBySlug[slug] ?: return notFound(loc)
         val pfx = loc.pathPrefix
         val base = properties.normalizedBaseUrl
-        val isIndexable = place.isFullyLocalized(loc)
+        val isIndexable = validator.isEligible("/places/${place.slug}", loc)
+        val hasAltLocale = validator.isEligible("/places/${place.slug}", if (loc == PublicLocale.EN) PublicLocale.PL else PublicLocale.EN)
         val countriesHtml = place.countryKeys.mapNotNull { catalogue.countriesByKey[it] }.joinToString(", ") { c ->
             """<a href="$pfx/countries/${c.slug}">${c.flagEmoji()} ${layout.escapeHtml(c.name(loc))}</a>"""
         }
@@ -174,7 +190,7 @@ class PublicGeoController(
         }.orEmpty()
         val nearby = catalogue.nearbyPlaces(place, 200)
         val nearbyHtml = if (nearby.isEmpty()) {
-            """<p class="muted small">No other reviewed catalogue entries within 200 km straight-line distance.</p>"""
+            """<p class="muted small">${layout.escapeHtml(i18n.get(loc, "js.nearby.empty"))}</p>"""
         } else {
             """<div class="list-rows">""" + nearby.joinToString("") { m ->
                 """<a class="list-row" href="$pfx/places/${m.place.slug}"><span><strong>${layout.escapeHtml(m.place.name(loc))}</strong> <span class="muted small">(${m.place.category})</span></span><span class="tnum small muted">${"%.1f".format(m.distanceKm)} km · ≤${m.bandKm} km</span></a>"""
@@ -220,7 +236,7 @@ class PublicGeoController(
                     title = "${place.name(loc)} — Highlights and Nearby Places | Tripventory",
                     description = place.description(loc) ?: "Explore ${place.name(loc)}, coordinates, score breakdown and nearby places.",
                     robots = if (isIndexable) "index, follow" else "noindex, follow",
-                    hasAlternateLocale = place.isFullyLocalized(PublicLocale.PL),
+                    hasAlternateLocale = hasAltLocale,
                     ogImagePath = "/public-assets/og/place/${place.slug}.png",
                     ogImageAlt = place.name(loc),
                     jsonLd = jsonLd,
@@ -433,11 +449,11 @@ class PublicGeoController(
         return okHtml(layout.render(PublicPageMeta(loc, "/collections/${col.slug}", "${col.name(loc)} (${col.memberCount}) | Tripventory", col.description(loc)), body))
     }
 
-    private fun placeCard(p: io.tripventory.publicweb.catalogue.PublicPlace, loc: PublicLocale): String {
+    private fun placeCard(p: io.tripventory.publicweb.catalogue.PublicPlace, loc: PublicLocale, dataAttrs: String = ""): String {
         val pfx = loc.pathPrefix
         val scorePill = p.score?.let { """<span class="score-pill tnum">${"%.1f".format(it.totalOutOf100)}</span>""" }.orEmpty()
         val countryText = p.countryKeys.mapNotNull { catalogue.countriesByKey[it]?.name(loc) }.joinToString(", ")
-        return """<a class="atlas-card" href="$pfx/places/${p.slug}"><div class="card-top"><span class="eyebrow">${layout.escapeHtml(p.category)}</span>$scorePill</div><h3>${layout.escapeHtml(p.name(loc))}</h3><p class="muted small">${layout.escapeHtml(countryText)}</p></a>"""
+        return """<a class="atlas-card"$dataAttrs href="$pfx/places/${p.slug}"><div class="card-top"><span class="eyebrow">${layout.escapeHtml(p.category)}</span>$scorePill</div><h3>${layout.escapeHtml(p.name(loc))}</h3><p class="muted small">${layout.escapeHtml(countryText)}</p></a>"""
     }
 
     private fun scoreBar(label: String, valueOutOf1000: Int): String {

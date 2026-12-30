@@ -25,7 +25,8 @@ class PublicCatalogueFacade(
 ) {
     private val json = Json { ignoreUnknownKeys = true }
 
-    val snapshotVersion: String = "2026-12-30"
+    /** Derived strictly from actual canonical catalogue reviewedAt metadata (never clock/build date). */
+    final val snapshotVersion: String
 
     final val continents: List<PublicContinent>
     final val countries: List<PublicCountry>
@@ -45,7 +46,15 @@ class PublicCatalogueFacade(
     final val achievementsBySlug: Map<String, PublicAchievement>
     final val unescoTotalCount: Int
 
+    private val isoReviewedAt: String?
+    private val setsReviewedAt: String?
+    private val countryAliasIndex: Map<String, String>
+
     init {
+        isoReviewedAt = json.parseToJsonElement(readResource("/catalogue/iso-territories.json")).jsonObject["reviewedAt"]?.jsonPrimitive?.contentOrNull
+        setsReviewedAt = json.parseToJsonElement(readResource("/catalogue/sets/manifest.json")).jsonObject["reviewedAt"]?.jsonPrimitive?.contentOrNull
+        snapshotVersion = listOfNotNull(isoReviewedAt, setsReviewedAt).maxOrNull() ?: "2026-12-09"
+
         continents = listOf(
             PublicContinent("EU", "europe", "Europe", "Europa"),
             PublicContinent("AS", "asia", "Asia", "Azja"),
@@ -59,6 +68,15 @@ class PublicCatalogueFacade(
         countries = loadedCountries.sortedBy { it.nameEn }
         countriesByKey = countries.associateBy { it.mapKey }
         countriesBySlug = countries.associateBy { it.slug }
+        countryAliasIndex = buildMap {
+            countries.forEach { c ->
+                put(c.mapKey.lowercase(), c.mapKey)
+                c.isoAlpha2?.lowercase()?.let { put(it, c.mapKey) }
+                c.isoAlpha3?.lowercase()?.let { put(it, c.mapKey) }
+                put(PublicSlugger.foldSearch(c.nameEn), c.mapKey)
+                put(PublicSlugger.foldSearch(c.namePl), c.mapKey)
+            }
+        }
 
         val (loadedCollections, placeToSets, unescoCount) = loadCollectionsAndSetMembership()
         unescoTotalCount = unescoCount
@@ -77,6 +95,11 @@ class PublicCatalogueFacade(
         achievementsBySlug = achievements.associateBy { it.slug }
     }
 
+    fun resolveCountryToken(raw: String): String? {
+        val folded = PublicSlugger.foldSearch(raw)
+        return if (folded.isEmpty()) null else countryAliasIndex[folded]
+    }
+
     fun continentBySlug(slug: String): PublicContinent? = continents.firstOrNull { it.slug == slug }
 
     fun countriesInDefinition(definition: CountryDefinition): List<PublicCountry> =
@@ -88,11 +111,14 @@ class PublicCatalogueFacade(
     fun placesInCountry(mapKey: String): List<PublicPlace> =
         places.filter { mapKey in it.countryKeys }.sortedByDescending { it.score?.totalOutOf100 ?: -1.0 }
 
-    fun nearbyPlaces(target: PublicPlace, maxBandKm: Int = 200): List<NearbyPlaceMatch> {
-        val origin = GeoCoordinate(target.latitude, target.longitude)
+    fun nearbyPlaces(target: PublicPlace, maxBandKm: Int = 200): List<NearbyPlaceMatch> =
+        nearbyToCoordinates(target.latitude, target.longitude, maxBandKm, excludeSlug = target.slug)
+
+    fun nearbyToCoordinates(lat: Double, lon: Double, maxBandKm: Int = 200, excludeSlug: String? = null): List<NearbyPlaceMatch> {
+        val origin = GeoCoordinate(lat, lon)
         val bands = listOf(25, 50, 100, 200)
         return places.asSequence()
-            .filter { it.slug != target.slug }
+            .filter { excludeSlug == null || it.slug != excludeSlug }
             .map { other ->
                 val d = FlightDistanceCalculator.greatCircleKm(origin, GeoCoordinate(other.latitude, other.longitude))
                 other to d
@@ -101,7 +127,7 @@ class PublicCatalogueFacade(
             .sortedBy { it.second }
             .take(12)
             .map { (place, d) ->
-                val band = bands.firstOrNull { d <= it } ?: 200
+                val band = bands.firstOrNull { d <= it } ?: maxBandKm
                 NearbyPlaceMatch(place, (d * 10.0).roundToInt() / 10.0, band)
             }
             .toList()
@@ -112,8 +138,8 @@ class PublicCatalogueFacade(
 
     fun compareSets(setA: Set<String>, setB: Set<String>, definition: CountryDefinition): CompareResult {
         val valid = countriesInDefinition(definition).map { it.mapKey }.toSet()
-        val a = setA.intersect(valid)
-        val b = setB.intersect(valid)
+        val a = setA.mapNotNull { resolveCountryToken(it) }.toSet().intersect(valid)
+        val b = setB.mapNotNull { resolveCountryToken(it) }.toSet().intersect(valid)
         val inter = a.intersect(b).sorted()
         val onlyA = a.subtract(b).sorted()
         val onlyB = b.subtract(a).sorted()
@@ -122,51 +148,14 @@ class PublicCatalogueFacade(
     }
 
     /** Transparent, deterministic Travel DNA archetypes without fabricated percentiles. */
-    fun evaluateTravelDna(selectedKeys: Set<String>): List<TravelDnaArchetype> {
-        val selected = selectedKeys.mapNotNull { countriesByKey[it] }
-        if (selected.isEmpty()) return emptyList()
-        val byContinent = selected.groupingBy { it.continentCode }.eachCount()
-        val continentCount = byContinent.keys.size
-        val microCount = selected.count { it.isMicrostate }
-        val europeCount = byContinent["EU"] ?: 0
-        val nordicKeys = setOf("ISL", "NOR", "SWE", "FIN", "DNK", "GRL", "FRO")
-        val nordicCount = selected.count { it.mapKey in nordicKeys }
-        val results = mutableListOf<TravelDnaArchetype>()
-        if (selected.size >= 50) {
-            results += TravelDnaArchetype("world-collector", "World Collector", "Kolekcjoner świata",
-                "${selected.size} countries or territories reached across $continentCount continents.",
-                "Odwiedzone kraje lub terytoria: ${selected.size} na $continentCount kontynentach.", selected.size, 50)
-        }
-        if (continentCount >= 4) {
-            results += TravelDnaArchetype("continental-explorer", "Continental Explorer", "Odkrywca kontynentów",
-                "Travels span $continentCount distinct continents.",
-                "Podróże obejmują $continentCount różne kontynenty.", continentCount, 4)
-        }
-        if (microCount >= 3) {
-            results += TravelDnaArchetype("microstate-hunter", "Microstate Hunter", "Łowca mikropaństw",
-                "Includes $microCount microstates or enclaves from Tripventory's canonical set.",
-                "Obejmuje $microCount mikropaństw lub enklaw z kanonicznego zestawu.", microCount, 3)
-        }
-        if (nordicCount >= 3) {
-            results += TravelDnaArchetype("northern-soul", "Northern Soul", "Dusza północy",
-                "Reached $nordicCount Nordic or high-latitude territories.",
-                "Odwiedzono $nordicCount nordyckich lub północnych terytoriów.", nordicCount, 3)
-        }
-        if (europeCount >= 12 && europeCount.toDouble() / selected.size >= 0.55) {
-            results += TravelDnaArchetype("european-specialist", "European Specialist", "Specjalista od Europy",
-                "$europeCount of ${selected.size} selected territories are in Europe.",
-                "$europeCount z ${selected.size} wybranych terytoriów leży w Europie.", europeCount, 12)
-        }
-        if (results.isEmpty()) {
-            val topCont = byContinent.maxByOrNull { it.value }?.key
-            val contNameEn = continents.firstOrNull { it.code == topCont }?.nameEn ?: "World"
-            val contNamePl = continents.firstOrNull { it.code == topCont }?.namePl ?: "Świat"
-            results += TravelDnaArchetype("emerging-atlas", "Early Explorer", "Początkujący odkrywca",
-                "Starting with ${selected.size} selected territories, strongest footprint in $contNameEn.",
-                "Początek atlasu: ${selected.size} wybranych terytoriów, najsilniejszy ślad: $contNamePl.", selected.size, 1)
-        }
-        return results.sortedWith(compareByDescending<TravelDnaArchetype> { it.evidenceCount }.thenBy { it.id })
-    }
+    fun evaluateTravelDna(selectedKeys: Set<String>): List<TravelDnaArchetype> =
+        PublicCatalogueEngines.evaluateTravelDna(this, selectedKeys.mapNotNull { resolveCountryToken(it) }.toSet())
+
+    fun whereNext(selectedKeys: Set<String>, excludeSlugs: Set<String>, offset: Int = 0): List<WhereNextSlot> =
+        PublicCatalogueEngines.whereNext(this, selectedKeys.mapNotNull { resolveCountryToken(it) }.toSet(), excludeSlugs, offset.coerceAtLeast(0))
+
+    fun generateQuiz(type: String, locale: PublicLocale, seed: Long, count: Int = 10): List<QuizQuestion> =
+        PublicCatalogueEngines.generateQuiz(this, type, locale, seed, count.coerceIn(1, 20))
 
     fun search(query: String, locale: PublicLocale, limitPerGroup: Int = 6): List<PublicSearchResult> {
         val q = PublicSlugger.foldSearch(query)
@@ -478,7 +467,7 @@ class PublicCatalogueFacade(
                     rankInSet = row["rank"]?.toIntOrNull(),
                     setCodes = placeToSets[rawSlug] ?: listOf(setCode),
                     score = scoreMap[key],
-                    lastReviewed = snapshotVersion,
+                    lastReviewed = setsReviewedAt,
                 )
             }
         }
@@ -503,7 +492,7 @@ class PublicCatalogueFacade(
                 rankInSet = row["rank"]?.toIntOrNull(),
                 setCodes = emptyList(),
                 score = scoreMap[key],
-                lastReviewed = snapshotVersion,
+                lastReviewed = null,
             )
         }
         return bySlug.values.sortedWith(
@@ -515,6 +504,7 @@ class PublicCatalogueFacade(
 
     private fun loadAirports(): List<PublicAirport> {
         val factsByIata = HashMap<String, MutableList<Pair<String, String>>>()
+        val verifiedDateByIata = HashMap<String, String>()
         listOf(
             "/catalogue/airport-knowledge/top-001-050.tsv",
             "/catalogue/airport-knowledge/top-051-100.tsv",
@@ -524,32 +514,127 @@ class PublicCatalogueFacade(
                 val iata = row["iata"].orEmpty()
                 val fact = row["fact"].orEmpty()
                 val value = row["value"].orEmpty()
+                val verifiedOn = row["verified_on"].orEmpty()
                 if (iata.isNotBlank() && fact.isNotBlank()) {
                     factsByIata.getOrPut(iata) { mutableListOf() }.add(fact to value)
+                    if (verifiedOn.isNotBlank()) {
+                        val prev = verifiedDateByIata[iata]
+                        if (prev == null || verifiedOn > prev) verifiedDateByIata[iata] = verifiedOn
+                    }
                 }
             }
         }
-        return readTsvRows("/catalogue/approved-airport-score-seeds.tsv").mapNotNull { row ->
-            val iata = row["place_key"].orEmpty().removePrefix("airport:").trim().uppercase()
-            if (iata.length !in 3..4) return@mapNotNull null
-            val wow = row["wow"]?.toIntOrNull() ?: return@mapNotNull null
-            val uniq = row["uniqueness"]?.toIntOrNull() ?: return@mapNotNull null
-            val sig = row["significance"]?.toIntOrNull() ?: return@mapNotNull null
-            val atm = row["atmosphere"]?.toIntOrNull() ?: return@mapNotNull null
-            val exp = row["experience"]?.toIntOrNull() ?: return@mapNotNull null
+
+        // Canonical verified airport names, ICAO codes, countries, and coordinates (NEVER scraped from rationale text).
+        data class CanonicalMeta(val name: String, val icao: String?, val countryKey: String?, val lat: Double?, val lon: Double?)
+        val metaByIata = HashMap<String, CanonicalMeta>()
+        val coordsByIata = HashMap<String, Pair<Double, Double>>()
+        readResource("/catalogue/local-demo/demo-airport-coordinates.tsv").lineSequence()
+            .filter { it.isNotBlank() && !it.trimStart().startsWith("#") }
+            .forEach { line ->
+                val c = line.split('\t')
+                if (c.size >= 3) {
+                    val lat = c[1].toDoubleOrNull()
+                    val lon = c[2].toDoubleOrNull()
+                    if (lat != null && lon != null) coordsByIata[c[0].trim().uppercase()] = lat to lon
+                }
+            }
+        readResource("/catalogue/local-demo/demo-places.tsv").lineSequence()
+            .filter { it.isNotBlank() && !it.trimStart().startsWith("#") }
+            .forEach { line ->
+                val c = line.split('\t')
+                if (c.size >= 7) {
+                    val iso2 = c[1].trim().uppercase()
+                    val lat = c[2].toDoubleOrNull()
+                    val lon = c[3].toDoubleOrNull()
+                    val iata = c[4].trim().uppercase()
+                    val icao = c[5].trim().uppercase().takeIf { it.isNotBlank() }
+                    val name = c[6].trim()
+                    val countryKey = countries.firstOrNull { it.isoAlpha2 == iso2 }?.mapKey
+                    if (iata.length in 3..4 && name.isNotBlank()) {
+                        metaByIata[iata] = CanonicalMeta(name, icao, countryKey, lat, lon)
+                    }
+                }
+            }
+
+        val lineageByIata = HashMap<String, MutableList<AirportCodeLineage>>()
+        val activeNameByIata = HashMap<String, Pair<String, String?>>()
+        readTsvRows("/catalogue/airport-historical-codes.tsv").forEach { row ->
+            val iata = row["iata"].orEmpty().trim().uppercase()
+            val ident = row["ident"].orEmpty().trim().uppercase()
+            val name = row["name"].orEmpty().trim()
+            val lifecycle = row["lifecycle"].orEmpty().trim().uppercase()
+            if (iata.isNotBlank() && name.isNotBlank()) {
+                lineageByIata.getOrPut(iata) { mutableListOf() }.add(
+                    AirportCodeLineage(ident, name, lifecycle, row["valid_from"].orEmpty(), row["valid_to"].orEmpty())
+                )
+                if (lifecycle == "ACTIVE") activeNameByIata[iata] = name to ident.takeIf { it != "-" }
+            }
+        }
+
+        val approachByIcao = readTsvRows("/catalogue/airport-special-approaches.tsv")
+            .associate { it["ident"].orEmpty().trim().uppercase() to it["code"].orEmpty().trim() }
+
+        val bySlug = LinkedHashMap<String, PublicAirport>()
+        readTsvRows("/catalogue/approved-airport-score-seeds.tsv").forEach { row ->
+            val code = row["place_key"].orEmpty().removePrefix("airport:").trim().uppercase()
+            if (code.length !in 3..4) return@forEach
+            val wow = row["wow"]?.toIntOrNull() ?: return@forEach
+            val uniq = row["uniqueness"]?.toIntOrNull() ?: return@forEach
+            val sig = row["significance"]?.toIntOrNull() ?: return@forEach
+            val atm = row["atmosphere"]?.toIntOrNull() ?: return@forEach
+            val exp = row["experience"]?.toIntOrNull() ?: return@forEach
             val rationale = row["rationale"].orEmpty()
-            val label = rationale.substringBefore('.').take(70).ifBlank { "Airport $iata" }
-            PublicAirport(
-                iata = iata,
-                slug = iata.lowercase(),
-                name = "$iata Airport — $label",
-                countryKey = null,
+            val meta = metaByIata[code]
+            val active = activeNameByIata[code]
+            val verifiedName = active?.first ?: meta?.name
+            val icao = active?.second ?: meta?.icao
+            val coords = coordsByIata[code] ?: meta?.let { if (it.lat != null && it.lon != null) it.lat to it.lon else null }
+            bySlug[code.lowercase()] = PublicAirport(
+                iata = code,
+                icao = icao,
+                slug = code.lowercase(),
+                name = verifiedName ?: "Airport $code",
+                nameIsVerified = verifiedName != null,
+                countryKey = meta?.countryKey,
+                latitude = coords?.first,
+                longitude = coords?.second,
+                lifecycle = "ACTIVE",
+                specialApproach = icao?.let { approachByIcao[it] },
+                historicalLineage = lineageByIata[code].orEmpty(),
                 score = PublicPlaceScore(wow, uniq, sig, atm, exp, rationale, row["source"].orEmpty()),
-                facts = factsByIata[iata].orEmpty().take(8),
+                facts = factsByIata[code].orEmpty().take(8),
                 sourceUrl = row["source"]?.takeIf { it.isNotBlank() },
-                lastReviewed = snapshotVersion,
+                lastReviewed = verifiedDateByIata[code],
             )
-        }.sortedByDescending { it.score?.totalOutOf100 ?: 0.0 }
+        }
+
+        // Also expose permanently closed vaulted commercial icons by ICAO slug (non-IATA case, R9).
+        readTsvRows("/catalogue/airport-historic-vault.tsv").forEach { row ->
+            val ident = row["ident"].orEmpty().trim().uppercase()
+            val name = row["name"].orEmpty().trim()
+            if (ident.isBlank() || name.isBlank()) return@forEach
+            val slug = ident.lowercase()
+            if (!bySlug.containsKey(slug)) {
+                bySlug[slug] = PublicAirport(
+                    iata = ident,
+                    icao = ident,
+                    slug = slug,
+                    name = name,
+                    nameIsVerified = true,
+                    lifecycle = "CLOSED",
+                    vaultedTier = row["tier"].orEmpty().takeIf { it.isNotBlank() },
+                    specialApproach = approachByIcao[ident],
+                    score = null,
+                    facts = listOf("CLOSED_ON" to row["closed_on"].orEmpty()).filter { it.second.isNotBlank() },
+                    sourceUrl = row["source"]?.takeIf { it.isNotBlank() },
+                    lastReviewed = row["closed_on"]?.takeIf { it.isNotBlank() },
+                )
+            }
+        }
+        return bySlug.values.sortedWith(
+            compareByDescending<PublicAirport> { it.score?.totalOutOf100 ?: -1.0 }.thenBy { it.iata }
+        )
     }
 
     private fun loadAirlines(): List<PublicAirline> {

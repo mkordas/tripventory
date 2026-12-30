@@ -69,6 +69,23 @@ class PublicAviationController(
             JsonLdBuilder.breadcrumb(listOf("Tripventory" to "${properties.normalizedBaseUrl}${if (pfx.isEmpty()) "/" else "$pfx/"}", "Airports" to "${properties.normalizedBaseUrl}$pfx/airports", a.iata to canonicalUrl)),
             JsonLdBuilder.airport(canonicalUrl, a.name, a.iata),
         )
+        val metaItems = buildList {
+            a.icao?.let { add("ICAO" to it) }
+            add("Status" to a.lifecycle)
+            a.vaultedTier?.let { add("Vaulted Tier" to it) }
+            a.specialApproach?.let { add("Special Approach" to it.replace('_', ' ')) }
+            if (a.latitude != null && a.longitude != null) add("Coordinates" to "${"%.4f".format(a.latitude)}, ${"%.4f".format(a.longitude)}")
+            a.countryKey?.let { key -> catalogue.countriesByKey[key]?.let { add("Country" to it.name(loc)) } }
+        }
+        val metaHtml = """<div class="facts-grid">""" + metaItems.joinToString("") { (k, v) ->
+            """<div class="fact-item"><span class="muted small">${layout.escapeHtml(k)}</span><strong class="tnum">${layout.escapeHtml(v)}</strong></div>"""
+        } + "</div>"
+        val lineageHtml = if (a.historicalLineage.isNotEmpty()) {
+            """<div class="story-section card-surface"><h2>Code lineage (${layout.escapeHtml(a.iata)})</h2><div class="list-rows">""" +
+                a.historicalLineage.joinToString("") { l ->
+                    """<div class="list-row"><span><strong>${layout.escapeHtml(l.name)}</strong> <span class="muted small tnum">(${layout.escapeHtml(l.ident)} · ${layout.escapeHtml(l.lifecycle)})</span></span><span class="tnum small muted">${layout.escapeHtml(l.validFrom.ifBlank { "…" })} → ${layout.escapeHtml(l.validTo.ifBlank { "present" })}</span></div>"""
+                } + "</div></div>"
+        } else ""
         val factsHtml = if (a.facts.isEmpty()) {
             """<p class="muted small">Verified terminal facts will appear here as shards are reviewed.</p>"""
         } else {
@@ -82,10 +99,12 @@ class PublicAviationController(
         val body = """
         <section class="page-head">
           ${layout.breadcrumbsHtml(loc, listOf("Tripventory" to (if (pfx.isEmpty()) "/" else "$pfx/"), "Airports" to "$pfx/airports", a.iata to null))}
-          <p class="kicker tnum">${layout.escapeHtml(a.iata)}</p>
+          <p class="kicker tnum">${layout.escapeHtml(a.iata)}${a.icao?.takeIf { it != a.iata }?.let { " / $it" }.orEmpty()}${if (a.vaultedTier != null) " · VAULTED" else ""}</p>
           <h1>${layout.escapeHtml(a.name)}</h1>
           <p class="small muted">${layout.escapeHtml(i18n.get(loc, "aviation.caveat"))}</p>
+          $metaHtml
         </section>
+        $lineageHtml
         <section class="detail-grid">
           <div>$scoreHtml</div>
           <div class="card-surface"><h2>Terminal &amp; approach context</h2>$factsHtml</div>
@@ -96,8 +115,8 @@ class PublicAviationController(
                 PublicPageMeta(
                     locale = loc,
                     logicalPath = "/airports/${a.slug}",
-                    title = "${a.iata} Airport — Score & Approach Context | Tripventory",
-                    description = a.score?.rationaleEn?.take(150) ?: "Explore ${a.iata} on Tripventory's aviation atlas.",
+                    title = "${a.name} (${a.iata}) — Details & Context | Tripventory",
+                    description = a.score?.rationaleEn?.take(150) ?: "Explore ${a.name} (${a.iata}) on Tripventory's aviation atlas.",
                     ogImagePath = "/public-assets/og/airport/${a.slug}.png",
                     jsonLd = jsonLd,
                 ),

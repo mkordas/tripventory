@@ -235,6 +235,7 @@ h3 { font-size: 1.05rem; margin: 0 0 6px; letter-spacing: -0.01em; }
 .stat-inline { display: flex; align-items: baseline; gap: 8px; }
 .inline-field { display: flex; align-items: center; gap: 8px; }
 .studio-controls label, #compare-app label, #flight-distance-app label { display: flex; flex-direction: column; gap: 6px; margin-bottom: 12px; font-size: 0.9rem; }
+.studio-controls label.check-row { flex-direction: row; align-items: center; gap: 8px; }
 input, select, textarea {
   font: inherit; color: var(--ink); background: var(--bg);
   border: 1px solid var(--border); border-radius: 10px; padding: 9px 12px;

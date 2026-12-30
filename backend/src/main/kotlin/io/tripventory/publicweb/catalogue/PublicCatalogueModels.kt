@@ -88,7 +88,7 @@ data class PublicPlace(
     val rankInSet: Int?,
     val setCodes: List<String>,
     val score: PublicPlaceScore?,
-    val lastReviewed: String,
+    val lastReviewed: String?,
 ) {
     fun name(locale: PublicLocale): String =
         if (locale == PublicLocale.PL && !namePl.isNullOrBlank()) namePl else nameEn
@@ -111,21 +111,37 @@ data class PublicCollection(
     val memberCount: Int,
     val sampleMemberSlugs: List<String>,
     val sourceNote: String,
-    val lastReviewed: String,
+    val lastReviewed: String?,
 ) {
     fun name(locale: PublicLocale): String = if (locale == PublicLocale.PL) namePl else nameEn
     fun description(locale: PublicLocale): String = if (locale == PublicLocale.PL) descriptionPl else descriptionEn
 }
 
+data class AirportCodeLineage(
+    val ident: String,
+    val name: String,
+    val lifecycle: String,
+    val validFrom: String,
+    val validTo: String,
+)
+
 data class PublicAirport(
     val iata: String,
+    val icao: String? = null,
     val slug: String,
     val name: String,
-    val countryKey: String?,
+    val nameIsVerified: Boolean = false,
+    val countryKey: String? = null,
+    val latitude: Double? = null,
+    val longitude: Double? = null,
+    val lifecycle: String = "ACTIVE",
+    val vaultedTier: String? = null,
+    val specialApproach: String? = null,
+    val historicalLineage: List<AirportCodeLineage> = emptyList(),
     val score: PublicPlaceScore?,
     val facts: List<Pair<String, String>>,
     val sourceUrl: String?,
-    val lastReviewed: String,
+    val lastReviewed: String?,
 )
 
 data class PublicAirline(
@@ -194,6 +210,22 @@ data class TravelDnaArchetype(
     val explanationPl: String,
     val evidenceCount: Int,
     val threshold: Int,
+)
+
+data class WhereNextSlot(
+    val slot: String,
+    val place: PublicPlace?,
+    val reasonEn: String,
+    val reasonPl: String,
+    val exhausted: Boolean,
+)
+
+data class QuizQuestion(
+    val id: String,
+    val prompt: String,
+    val choices: List<String>,
+    val answerIndex: Int,
+    val explanation: String,
 )
 
 internal object PublicSlugger {

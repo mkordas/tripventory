@@ -35,7 +35,7 @@ class PublicWebCrawlAuditTest {
     @Test
     fun `hub pages contain zero broken internal links and print sitemap report`() {
         val home = PublicHomeController(catalogue, layout, i18n, props)
-        val geo = PublicGeoController(catalogue, layout, i18n, canonicalizer, props)
+        val geo = PublicGeoController(catalogue, layout, i18n, canonicalizer, props, validator)
         val av = PublicAviationController(catalogue, layout, i18n, canonicalizer, props)
         val tools = PublicToolsController(catalogue, layout, i18n)
         val prod = PublicProductController(catalogue, layout, i18n, props)

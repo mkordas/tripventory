@@ -38,4 +38,11 @@ class PublicWebI18n {
     fun hasKey(locale: PublicLocale, key: String): Boolean = bundles[locale]?.containsKey(key) == true
 
     fun allKeys(locale: PublicLocale): Set<String> = bundles[locale]?.keys ?: emptySet()
+
+    fun jsBundle(locale: PublicLocale): Map<String, String> {
+        val en = bundles[PublicLocale.EN].orEmpty()
+        val target = bundles[locale].orEmpty()
+        return en.keys.filter { it.startsWith("js.") }
+            .associateWith { key -> target[key] ?: en[key] ?: key }
+    }
 }
