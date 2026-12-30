@@ -486,7 +486,15 @@ class AirportDirectoryEmptyWebE2ETest : WebE2ESupport() {
         page.evaluate("location.hash='#/flights'")
         page.waitForReadyFlightHistory()
         val tools = page.locator("#flight-airport-tools")
-        if (tools.innerText().contains("Airport tools")) page.openAirportTools()
+        // The shared tools button now says "Search airports" when closed.
+        // Confirm its current state before the single real toggle, including the
+        // second visit after a private denial. Do not scroll a closed explorer.
+        when (tools.innerText().trim()) {
+            "Search airports" -> page.openAirportTools()
+            "Close" -> Unit
+            else -> error("Unexpected airport search disclosure: ${tools.innerText()}")
+        }
+        assertThat(tools).hasText("Close")
         // Records were checked on Overview above; they no longer mount in Flights.
         frameAirportSearch()
         val clear = page.locator("#airport-search-clear")
