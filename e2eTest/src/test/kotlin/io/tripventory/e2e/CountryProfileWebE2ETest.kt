@@ -403,13 +403,15 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
 
         // The keyed address is the same page over the same visits.
         page.navigate("$webBaseUrl/#/country/SABA/my-story")
+        // The page being replaced shows the same visits for a while; only its back button is labelled "Overview".
+        page.locator("#cp-back-button[aria-label=Back]").waitFor()
         assertThat(page.locator("#entity-tp")).isVisible()
         assertThat(page.locator("#entity-visit")).hasCount(1)
         val share = page.locator("#entity-share-video")
         assertThat(share).hasCount(1)
         val facts = page.waitForResponse(
             { it.request().method() == "GET" && "/api/v1/motion/export-facts?" in it.url() && "ref=$id" in it.url() },
-            { share.clickComposeInMainList() },
+            { share.clickComposeInMainList(minimumStableMillis = 350L) },
         )
         check(facts.ok()) { "Country story facts returned HTTP ${facts.status()}" }
         val selection = com.google.gson.JsonParser.parseString(facts.text()).asJsonObject.getAsJsonObject("snapshot").getAsJsonArray("facts")
