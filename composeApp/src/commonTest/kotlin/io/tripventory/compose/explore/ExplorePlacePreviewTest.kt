@@ -7,6 +7,8 @@ import io.tripventory.shared.api.PlaceImpactDto
 import io.tripventory.shared.api.PlaceImpactPlaceDto
 import io.tripventory.shared.api.PlaceImpactTravelPointsDto
 import io.tripventory.shared.api.EntityDetailDto
+import io.tripventory.shared.api.EntityGeometryDto
+import io.tripventory.shared.api.GeoPointDto
 import io.tripventory.shared.api.EntityRefDto
 import io.tripventory.shared.api.EntitySetDto
 import io.tripventory.shared.api.ExperienceSummaryDto
@@ -20,6 +22,24 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 class ExplorePlacePreviewTest {
+    @Test
+    fun `serial preview uses real components and never navigates the stand-in`() {
+        val west = GeoPoint(46.0, 6.0)
+        val east = GeoPoint(47.0, 15.0)
+        val serial = place(componentPoints = listOf(west, east)).copy(lat = 46.5, lon = 10.0)
+        val fallback = assertNotNull(previewSerialNavigationGeometry(serial, null))
+        assertEquals(listOf(west, east), sightNavigationPoints(fallback))
+        assertTrue(previewNavigationAvailable(serial, fallback))
+        val richer = EntityGeometryDto(
+            components = listOf(GeoPointDto(45.0, 5.0), GeoPointDto(47.0, 15.0)),
+        )
+        assertEquals(richer, previewSerialNavigationGeometry(serial, richer))
+        val incomplete = serial.copy(componentPoints = listOf(west))
+        assertEquals(null, previewSerialNavigationGeometry(incomplete, null))
+        assertTrue(!previewNavigationAvailable(incomplete, null))
+        assertTrue(previewNavigationAvailable(serial.copy(componentCount = 0, componentPoints = emptyList()), null))
+    }
+
     @Test
     fun `component marker remains centred at high pixel density`() {
         val centre = Offset(124f, 260f)

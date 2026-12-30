@@ -56,10 +56,10 @@ class PlaceCoordinateCopyWebE2ETest : WebE2ESupport() {
         context.grantPermissions(listOf("clipboard-read", "clipboard-write"))
         page.navigate(webBaseUrl)
         page.locator("#navigation-explore").clickCompose()
-        page.fillCompose("Search countries, cities, sights or airports", "Colosseum")
+        page.fillCompose("Search countries, cities, sights or airports", "Taj Mahal")
         // The landmark preview and visit-capable UNESCO card have different identities.
-        val row = page.locator("#explore-place-list [id^='explore-result-']:not([id='explore-result-sight:colosseum']):not([id^='explore-result-sight:colosseum-art-ready-'])")
-            .filter(Locator.FilterOptions().setHasText("Colosseum"))
+        val row = page.locator("#explore-place-list [id^='explore-result-']:not([id='explore-result-sight:taj-mahal'])")
+            .filter(Locator.FilterOptions().setHasText("Taj Mahal"))
         assertThat(row).hasCount(1)
         assertThat(row.locator("[id^=explore-unesco-kind-]")).hasAccessibleName(java.util.regex.Pattern.compile("UNESCO · .+"))
         val detail = row.locator("[id^='explore-place-open-']")

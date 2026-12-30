@@ -52,8 +52,11 @@ import io.tripventory.compose.UiText
 import io.tripventory.compose.UiTextEntity
 import io.tripventory.compose.UiTextWorld
 import io.tripventory.compose.rememberOpenMapPoint
+import io.tripventory.compose.rememberOneShotLocation
 import io.tripventory.compose.art.InkState as ArtInkState
 import io.tripventory.shared.api.EntityDetailDto
+import io.tripventory.shared.api.EntityGeometryDto
+import io.tripventory.shared.api.GeoPointDto
 import io.tripventory.shared.api.PlaceImpactDto
 import io.tripventory.shared.domain.RarityTier
 import io.tripventory.shared.explore.ExplorePlace
@@ -136,6 +139,16 @@ internal fun ExplorePlacePreview(
     val session = LocalExploreActions.current
     val openMap = rememberOpenMapPoint()
     val mapPoint = remember(place) { place.primaryPoint ?: place.componentPoints.firstOrNull { it.isValid } }
+    val serialGeometry = remember(place, detail) { previewSerialNavigationGeometry(place, detail?.takeIf { it.entityType == "ATTRACTION" }?.geometry) }
+    val serialDeclared = place.componentCount > 1 || serialGeometry != null
+    val canNavigate = previewNavigationAvailable(place, serialGeometry)
+    val navigationText = if (serialGeometry != null) UiTextSightMap.CHOOSE_POINT else UiTextEntity.OPEN_IN_MAPS
+    var pointViewerGeometry by remember(place.id) { mutableStateOf<EntityGeometryDto?>(null) }
+    val locate = rememberOneShotLocation()
+    fun navigatePoint() {
+        if (serialGeometry != null) pointViewerGeometry = serialGeometry
+        else if (!serialDeclared) mapPoint?.let { openMap(it.lat, it.lon, place.name) }
+    }
     val utcMonth = remember { currentUtcMonth() }
     val stateKnown = snapshot.serverRevision != null
     val inkState = snapshot.state.inkStateOf(place.id)
@@ -340,9 +353,9 @@ internal fun ExplorePlacePreview(
                                 modifier = Modifier.testTag("explore-preview-sets-${place.id}"),
                             ) { Text(setDisplayName(code), maxLines = 1, overflow = TextOverflow.Ellipsis) }
                         }
-                        mapPoint?.let { point ->
+                        if (canNavigate) {
                             TextButton(
-                                onClick = { openMap(point.lat, point.lon, place.name) },
+                                onClick = ::navigatePoint,
                                 modifier = Modifier.heightIn(min = 48.dp).testTag("explore-preview-map-link-${place.id}"),
                             ) {
                                 Icon(
@@ -350,13 +363,13 @@ internal fun ExplorePlacePreview(
                                     contentDescription = null,
                                     modifier = Modifier.size(16.dp).padding(end = 2.dp),
                                 )
-                                Text(strings.text(UiTextEntity.OPEN_IN_MAPS), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(strings.text(navigationText), maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
                         }
                     }
-                } else if (mapPoint != null) {
+                } else if (canNavigate) {
                     TextButton(
-                        onClick = { openMap(mapPoint.lat, mapPoint.lon, place.name) },
+                        onClick = ::navigatePoint,
                         modifier = Modifier.heightIn(min = 48.dp).testTag("explore-preview-map-link-${place.id}"),
                     ) {
                         Icon(
@@ -364,7 +377,7 @@ internal fun ExplorePlacePreview(
                             contentDescription = null,
                             modifier = Modifier.size(16.dp).padding(end = 2.dp),
                         )
-                        Text(strings.text(UiTextEntity.OPEN_IN_MAPS), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(strings.text(navigationText), maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
                 ExploreExperiencePillRow(
@@ -387,7 +400,32 @@ internal fun ExplorePlacePreview(
             }
         }
     }
+    pointViewerGeometry?.let { geometry ->
+        val shape = remember(geometry) { sightShape(geometry) }
+        val points = remember(geometry) { sightNavigationPoints(geometry) }
+        DisableSelection {
+            SightMapViewer(
+                name = place.name, shape = shape, points = points,
+                locate = locate, openMap = openMap,
+                canCopy = detail?.let { canCopyCatalogueCoordinate(it.entityType, it.lifecycleStatus) } == true,
+                onClose = { pointViewerGeometry = null },
+            )
+        }
+    }
 }
+
+/** Prefer authoritative detail, otherwise only genuine catalogue components (never the stand-in). */
+internal fun previewSerialNavigationGeometry(place: ExplorePlace, geometry: EntityGeometryDto?): EntityGeometryDto? {
+    if (geometry != null && sightNavigationPoints(geometry).size > 1) return geometry
+    val components = place.componentPoints.filter { it.isValid }.distinct()
+    return if (components.size > 1) EntityGeometryDto(
+        points = emptyList(), outlines = emptyList(),
+        components = components.map { GeoPointDto(it.lat, it.lon) },
+    ) else null
+}
+
+internal fun previewNavigationAvailable(place: ExplorePlace, serialGeometry: EntityGeometryDto?): Boolean =
+    serialGeometry != null || (place.componentCount <= 1 && place.isMappable)
 
 @Composable
 private fun PlaceImpactSection(

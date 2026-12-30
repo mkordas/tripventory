@@ -131,6 +131,57 @@ class EarthSightWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
+    @Tag("mobile")
+    fun `location refresh clears previous position on refusal and closing discards it`() = withFailureArtifact {
+        // Synthetic browser sensor, but real catalogue, viewer, taps and production location bridge.
+        // Never consult the host machine's location or rely on a permission prompt timing.
+        context.addInitScript(
+            """
+            window.sightLocationProbe = { count: 0 };
+            Object.defineProperty(navigator.geolocation, 'getCurrentPosition', {
+              configurable: true, value: (success, failure) => {
+                window.sightLocationProbe.count++;
+                window.sightLocationProbe.success = success;
+                window.sightLocationProbe.failure = failure;
+              }
+            });
+            """.trimIndent(),
+        )
+        openSight("Matterhorn")
+        openViewer()
+        val locate = page.locator("#sight-locate")
+        val distance = page.locator("#sight-point-distance")
+        val open = page.locator("#sight-point-open")
+        fun requests() = (page.evaluate("window.sightLocationProbe.count") as Number).toInt()
+        fun requestLocation() = locate.clickCompose(
+            bottomInset = 0.0, requireWholeBounds = true, minimumStableMillis = 350L)
+        assertEquals(0, requests())
+        assertThat(distance).hasCount(0)
+        assertThat(open).isVisible()
+        requestLocation()
+        page.waitForCondition { requests() == 1 }
+        page.evaluate("""window.sightLocationProbe.success({
+            timestamp: Date.now(), coords: {latitude:45.98,longitude:7.66,accuracy:10,
+            altitude:null,speed:null,heading:null}
+        })""")
+        assertThat(distance).isVisible()
+        requestLocation()
+        page.waitForCondition { requests() == 2 }
+        assertThat(distance).hasCount(0)
+        page.evaluate("window.sightLocationProbe.failure({code:1})")
+        assertThat(page.locator("#sight-locate-failed")).isVisible()
+        assertThat(distance).hasCount(0)
+        assertThat(open).isVisible()
+        closeViewer()
+        openViewer()
+        assertEquals(2, requests(), "Reopening must not request or restore a position")
+        assertThat(distance).hasCount(0)
+        assertThat(page.locator("#sight-locate-failed")).hasCount(0)
+        closeViewer()
+    }
+
+    @Test
+    @Tag("smoke")
     fun `a sight without geometry offers no full-screen map`() = withFailureArtifact {
         context.route("**/api/v1/entities/*") { route ->
             val response = route.fetch()
