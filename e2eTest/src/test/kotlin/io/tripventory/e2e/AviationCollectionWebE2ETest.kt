@@ -16,8 +16,19 @@ class AviationCollectionWebE2ETest : WebE2ESupport() {
         // The inline clear button (×) renders inside the collection-search testTag,
         // so textContent() is "B78×" rather than exactly "B78".
         val search = page.locator("#collection-search")
-        search.clickComposeInMainList()
-        page.keyboard().insertText("B78")
+        for (attempt in 1..3) {
+            if (search.textContent().orEmpty().contains("B78")) break
+            search.clickComposeInMainList()
+            page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+            page.keyboard().insertText("B78")
+            val synced = runCatching {
+                assertThat(search).containsText(
+                    "B78",
+                    com.microsoft.playwright.assertions.LocatorAssertions.ContainsTextOptions().setTimeout(3000.0)
+                )
+            }.isSuccess
+            if (synced) break
+        }
         assertThat(search).containsText("B78")
         val item = page.locator("#aircraft-card-B788")
         item.waitFor()

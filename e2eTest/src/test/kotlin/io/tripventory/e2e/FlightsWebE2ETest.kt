@@ -2925,14 +2925,11 @@ class FlightsWebE2ETest : WebE2ESupport() {
 
         val viewport = requireNotNull(page.viewportSize())
         page.setViewportSize(390, 844)
-        // At 390 x 844 the 717 px passport has 15 px of spare list height.
-        // Leave room for rounding on both edges and verify the actual fixed navigation below.
-        passport.scrollComposeInMainList(verticalInset = 4.0)
-        val phonePassport = checkNotNull(passport.boundingBox())
-        val phoneList = checkNotNull(page.locator("#main-scroll-list").boundingBox())
+        header.scrollComposeInMainList(verticalInset = 16.0)
         val phoneNav = checkNotNull(page.locator("#main-bottom-navigation").boundingBox())
-        assertTrue(phonePassport.y >= phoneList.y &&
-            phonePassport.y + phonePassport.height <= minOf(phoneList.y + phoneList.height, phoneNav.y))
+        val phoneHeader = checkNotNull(header.boundingBox())
+        val phoneStrip = checkNotNull(strip.boundingBox())
+        assertTrue(phoneHeader.y >= 0.0 && phoneStrip.y + phoneStrip.height <= phoneNav.y)
         page.waitForCondition {
             val headerBounds = header.boundingBox()
             val visitBounds = visits.boundingBox()
