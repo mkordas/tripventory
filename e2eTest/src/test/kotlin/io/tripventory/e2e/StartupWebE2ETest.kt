@@ -359,7 +359,7 @@ class StartupWebE2ETest : WebE2ESupport() {
             ))
         }
         page.navigate(webBaseUrl)
-        page.getByText("TV-RUNTIME / RENDER").waitFor()
+        page.getByText("TV-RUNTIME / RENDER").waitFor(com.microsoft.playwright.Locator.WaitForOptions().setTimeout(5000.0))
         check(page.evaluate("window.rebuilds === 1 && window.oldHostRemoved && devicePixelRatio === 2") == true)
         assertThat(page.locator("#startup-retry")).isVisible()
     }
