@@ -1,0 +1,211 @@
+{
+  "schemaVersion": "1",
+  "airportId": "5fdb1f3d-4e9b-3c80-b0d9-1bf2d87a999a",
+  "iata": "BRR",
+  "terminals": [
+    {
+      "id": "main",
+      "name": "Barra Airport Terminal",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "airportId": "5fdb1f3d-4e9b-3c80-b0d9-1bf2d87a999a",
+      "id": "p-brr-terminal",
+      "terminal": "main",
+      "gateOrLandmark": "Single tidal-beach terminal building",
+      "flow": "MIXED",
+      "securitySide": "LANDSIDE",
+      "borderSide": "DOMESTIC"
+    },
+    {
+      "airportId": "5fdb1f3d-4e9b-3c80-b0d9-1bf2d87a999a",
+      "id": "p-brr-ground",
+      "terminal": "main",
+      "gateOrLandmark": "Terminal kerbside bus/taxi pickup",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "DOMESTIC"
+    },
+    {
+      "airportId": "5fdb1f3d-4e9b-3c80-b0d9-1bf2d87a999a",
+      "id": "p-brr-beach",
+      "terminal": "main",
+      "gateOrLandmark": "Traigh Mhor tidal beach runways",
+      "flow": "MIXED",
+      "securitySide": "AIRSIDE",
+      "borderSide": "DOMESTIC"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-brr-hours",
+      "placeId": "p-brr-terminal",
+      "category": "OPERATING_HOURS",
+      "operator": "HIAL",
+      "hours": "Mon-Sat 10:30-15:30, Sun 11:00-12:15 (tide-dependent)",
+      "instructionKey": "brr.hours"
+    },
+    {
+      "id": "svc-brr-rest",
+      "placeId": "p-brr-terminal",
+      "category": "REST_CHECK",
+      "operator": "HIAL",
+      "instructionKey": "brr.rest"
+    },
+    {
+      "id": "svc-brr-beach",
+      "placeId": "p-brr-beach",
+      "category": "SIGNATURE_EXPERIENCE",
+      "operator": "HIAL",
+      "instructionKey": "brr.beach"
+    }
+  ],
+  "journeys": [
+    {
+      "id": "jrn-brr-ground",
+      "origin": "p-brr-ground",
+      "destination": "Castlebay / Barra",
+      "modes": [
+        "BUS",
+        "TAXI"
+      ],
+      "instructionKey": "brr.transit"
+    }
+  ],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-brr-1",
+      "url": "https://www.hial.co.uk/barra-airport/airport-information-4/2",
+      "publisher": "Highlands and Islands Airports Limited (HIAL)",
+      "locator": "Opening hours: Mon-Sat 10:30-15:30, Sun 11:00-12:15 (tide-dependent; closed 25 Dec & 1 Jan)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    },
+    {
+      "id": "ev-brr-beach",
+      "url": "https://www.hial.co.uk/barra-airport/airport-information-4",
+      "publisher": "HIAL",
+      "locator": "Scheduled beach runway operations on Traigh Mhor",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    },
+    {
+      "id": "ev-brr-transit",
+      "url": "https://www.hial.co.uk/barra-airport/airport-information-4/3",
+      "publisher": "HIAL",
+      "locator": "Onward local bus and taxi connections",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-brr-beach",
+      "fields": [
+        "category",
+        "placeId"
+      ],
+      "evidenceIds": [
+        "ev-brr-beach"
+      ]
+    },
+    {
+      "subjectId": "jrn-brr-ground",
+      "fields": [
+        "origin",
+        "modes"
+      ],
+      "evidenceIds": [
+        "ev-brr-transit"
+      ]
+    },
+    {
+      "subjectId": "svc-brr-rest",
+      "fields": [
+        "category",
+        "placeId"
+      ],
+      "evidenceIds": [
+        "ev-brr-1"
+      ]
+    },
+    {
+      "subjectId": "svc-brr-hours",
+      "fields": [
+        "category",
+        "hours"
+      ],
+      "evidenceIds": [
+        "ev-brr-1"
+      ]
+    }
+  ],
+  "copyEn": {
+    "brr.hours": "Not open 24h; published hours Mon-Sat 10:30-15:30 and Sun 11:00-12:15, varying with tides; closed 25 Dec and 1 Jan.",
+    "brr.rest": "No overnight airside rest, sleep cabins, transit hotel, or showers published; terminal closes outside tide-dependent operating windows.",
+    "brr.beach": "Only scheduled commercial flights in the world using a tidal beach runway (Traigh Mhor).",
+    "brr.transit": "No rail link; onward transport to Barra/Castlebay is by local bus or taxi from outside the terminal."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "main"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival",
+        "overnight"
+      ],
+      "topics": [
+        "OPERATING_HOURS",
+        "REST"
+      ],
+      "status": "EXPLICIT_NO"
+    },
+    {
+      "terminals": [
+        "main"
+      ],
+      "scenarios": [
+        "city_arrival"
+      ],
+      "topics": [
+        "TRANSIT"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "main"
+      ],
+      "scenarios": [
+        "transit"
+      ],
+      "topics": [
+        "SHOWER",
+        "SLEEP_AREA",
+        "LOUNGE"
+      ],
+      "status": "NO_PUBLIC_DETAIL"
+    },
+    {
+      "terminals": [
+        "main"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "SIGNATURE_EXPERIENCE"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}

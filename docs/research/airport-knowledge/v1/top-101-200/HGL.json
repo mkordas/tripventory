@@ -1,0 +1,161 @@
+{
+  "schemaVersion": "1",
+  "airportId": "fffcdd51-2a33-3c6c-a025-abd189566fbc",
+  "iata": "HGL",
+  "terminals": [
+    {
+      "id": "dune",
+      "name": "Helgoland-Düne Airfield Terminal",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "airportId": "fffcdd51-2a33-3c6c-a025-abd189566fbc",
+      "id": "p-hgl-term",
+      "terminal": "dune",
+      "gateOrLandmark": "Helgoland-Düne island airfield terminal",
+      "flow": "MIXED",
+      "securitySide": "LANDSIDE",
+      "borderSide": "DOMESTIC"
+    },
+    {
+      "airportId": "fffcdd51-2a33-3c6c-a025-abd189566fbc",
+      "id": "p-hgl-ferry",
+      "terminal": "dune",
+      "gateOrLandmark": "Düne ferry jetty (electric ferry Witte Kliff 2)",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "DOMESTIC"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-hgl-hours",
+      "placeId": "p-hgl-term",
+      "category": "OPERATING_HOURS",
+      "operator": "Flugplatz Helgoland",
+      "hours": "08:20-15:30 LT",
+      "instructionKey": "hgl.hours"
+    },
+    {
+      "id": "svc-hgl-rest",
+      "placeId": "p-hgl-term",
+      "category": "REST_CHECK",
+      "operator": "Flugplatz Helgoland",
+      "instructionKey": "hgl.rest"
+    }
+  ],
+  "journeys": [
+    {
+      "id": "jrn-hgl-ferry",
+      "origin": "p-hgl-ferry",
+      "destination": "Helgoland main island",
+      "modes": [
+        "FERRY"
+      ],
+      "instructionKey": "hgl.ferry"
+    }
+  ],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-hgl-1",
+      "url": "https://www.flugplatz-helgoland.de/startseite",
+      "publisher": "Flugplatz Helgoland",
+      "locator": "Published operating hours 08:20-15:30 LT (season/weather-dependent)",
+      "sourceLanguage": "de",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    },
+    {
+      "id": "ev-hgl-ferry",
+      "url": "https://www.helgoland.de/en/mobile-on-island/",
+      "publisher": "Helgoland Tourism",
+      "locator": "Electric dune ferry Witte Kliff 2; no private cars or bicycles allowed on island",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-hgl-rest",
+      "fields": [
+        "category",
+        "placeId"
+      ],
+      "evidenceIds": [
+        "ev-hgl-1"
+      ]
+    },
+    {
+      "subjectId": "jrn-hgl-ferry",
+      "fields": [
+        "origin",
+        "modes"
+      ],
+      "evidenceIds": [
+        "ev-hgl-ferry"
+      ]
+    },
+    {
+      "subjectId": "svc-hgl-hours",
+      "fields": [
+        "category",
+        "hours"
+      ],
+      "evidenceIds": [
+        "ev-hgl-1"
+      ]
+    }
+  ],
+  "copyEn": {
+    "hgl.hours": "Not open 24h; published airfield hours 08:20-15:30 LT.",
+    "hgl.rest": "No overnight airside rest, sleep cabins, or showers published; airfield closes mid-afternoon.",
+    "hgl.ferry": "Reached from the main island via the electric dune ferry Witte Kliff 2; no private cars or bicycles permitted."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "dune"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival",
+        "overnight"
+      ],
+      "topics": [
+        "OPERATING_HOURS",
+        "REST"
+      ],
+      "status": "EXPLICIT_NO"
+    },
+    {
+      "terminals": [
+        "dune"
+      ],
+      "scenarios": [
+        "city_arrival"
+      ],
+      "topics": [
+        "TRANSIT"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "dune"
+      ],
+      "scenarios": [
+        "transit"
+      ],
+      "topics": [
+        "SHOWER",
+        "SLEEP_AREA",
+        "LOUNGE"
+      ],
+      "status": "NO_PUBLIC_DETAIL"
+    }
+  ]
+}

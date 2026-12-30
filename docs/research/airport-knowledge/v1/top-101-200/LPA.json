@@ -1,0 +1,75 @@
+{
+  "schemaVersion": "1",
+  "airportId": "79cfcd6c-c9da-3b83-9bff-9b5df2db0346",
+  "iata": "LPA",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "Gran Canaria Airport passenger areas",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-lpa-main",
+      "airportId": "79cfcd6c-c9da-3b83-9bff-9b5df2db0346",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport passenger terminals",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-lpa-wifi",
+      "placeId": "p-lpa-main",
+      "category": "WIFI",
+      "operator": "Aena",
+      "instructionKey": "lpa.free_wifi"
+    }
+  ],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-lpa-1",
+      "url": "https://www.aena.es/en/gran-canaria/airport-services/wi-fi.html",
+      "publisher": "Aena",
+      "locator": "Airport Free Wifi Aena",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-lpa-wifi",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-lpa-1"
+      ]
+    }
+  ],
+  "copyEn": {
+    "lpa.free_wifi": "Free Wi-Fi is available in passenger areas at LPA."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "arrival",
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "WIFI"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}

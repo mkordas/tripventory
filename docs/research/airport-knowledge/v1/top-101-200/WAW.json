@@ -1,0 +1,82 @@
+{
+  "schemaVersion": "1",
+  "airportId": "640e0a8b-ccb5-3313-bcd8-e6a964487339",
+  "iata": "WAW",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "Warsaw Chopin Airport passenger areas",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-waw-rail",
+      "airportId": "640e0a8b-ccb5-3313-bcd8-e6a964487339",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport rail/metro station",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [],
+  "journeys": [
+    {
+      "id": "jrn-waw-city-rail",
+      "origin": "p-waw-rail",
+      "destination": "City center",
+      "modes": [
+        "RAIL"
+      ],
+      "instructionKey": "waw.rail.city",
+      "legs": [
+        {
+          "direction": "WAW to city center"
+        }
+      ]
+    }
+  ],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-waw-1",
+      "url": "https://lotnisko-chopina.pl/en/to-and-from-the-airport/",
+      "publisher": "Warsaw Chopin Airport",
+      "locator": "Direct SKM/KM rail station",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "jrn-waw-city-rail",
+      "fields": [
+        "origin",
+        "modes",
+        "legs"
+      ],
+      "evidenceIds": [
+        "ev-waw-1"
+      ]
+    }
+  ],
+  "copyEn": {
+    "waw.rail.city": "Direct rail link connects WAW to the city center."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "city_arrival"
+      ],
+      "topics": [
+        "CITY_RAIL"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}

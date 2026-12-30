@@ -238,15 +238,14 @@ class ExploreFiltersWebE2ETest : WebE2ESupport() {
         if (interrupt) {
             val marker = requireNotNull(country.boundingBox())
             val scroll = requireNotNull(list.boundingBox())
-            // Send real wheel input inside the hub and move the heading above
-            // the viewport while its predecessor is still loading.
-            page.mouse().move(marker.x + marker.width / 2.0, marker.y + marker.height / 2.0)
-            // Leave enough actual clearance for the delayed shelf to insert above the
-            // country section. A small scroll can expose the heading through ordinary
-            // layout growth, even if the user's anchor cancellation worked correctly.
-            page.mouse().wheel(0.0, marker.y - scroll.y + scroll.height * 1.8)
+            // Move toward the top, where content before Countries provides room.
+            // Inserting the delayed shelf then moves Countries further down, not back
+            // into view. The country anchor must not override this real user scroll.
+            page.mouse().move(scroll.x + 12.0, scroll.y + scroll.height / 2.0)
+            page.mouse().wheel(0.0, -scroll.height * 1.8)
             page.waitForCondition {
-                country.boundingBox()?.let { it.y + it.height < scroll.y - scroll.height } == true
+                val nav = page.locator("#main-bottom-navigation").boundingBox() ?: return@waitForCondition false
+                country.boundingBox()?.let { it.y > nav.y && it.y > marker.y + marker.height } == true
             }
         }
         val shelf = requireNotNull(heldShelf)
@@ -264,7 +263,7 @@ class ExploreFiltersWebE2ETest : WebE2ESupport() {
             val nav = page.locator("#main-bottom-navigation").boundingBox() ?: return@waitForCondition false
             val current = box.y
             val inView = box.height > 0 && current >= maxOf(0.0, pane.y) && current + box.height <= nav.y
-            if (inView == interrupt) {
+            if (if (interrupt) current <= nav.y else !inView) {
                 previous = null
                 return@waitForCondition false
             }

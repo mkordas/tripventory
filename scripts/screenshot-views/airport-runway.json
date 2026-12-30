@@ -1,4 +1,14 @@
 {
-  "checkpoints": [["airport-runway-phone", "mobile"], ["airport-runway-wide", "desktop"]],
-  "paths": ["composeApp/src/commonMain/kotlin/io/tripventory/compose/airport/AirportRunwayMap.kt", "e2eTest/src/test/kotlin/io/tripventory/e2e/AirportRunwayWebE2ETest.kt"]
+  "checkpoints": [
+    ["airport-runway-phone", "mobile"],
+    ["airport-runway-wide", "desktop"],
+    ["airport-runway-imagery-wide", "desktop"],
+    ["airport-runway-imagery-phone", "mobile"],
+    ["airport-runway-misaligned-wide", "desktop"]
+  ],
+  "paths": [
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/airport/AirportRunwayMap.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/airport/EarthAirportAlignment.kt",
+    "e2eTest/src/test/kotlin/io/tripventory/e2e/AirportRunwayWebE2ETest.kt"
+  ]
 }

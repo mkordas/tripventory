@@ -81,6 +81,9 @@ internal fun buildOverviewAirportProjection(
     historyKnown: Boolean = true,
     crownJewelIatas: Set<String> = emptySet(),
 ): OverviewAirportProjection {
+    // A catalogue that has not loaded is not a verified partial edition.
+    // Defer to the caller's loading or unavailable state until actual rows exist.
+    if (airports.isEmpty()) return OverviewAirportProjection(null, emptyList(), false)
     val allSets = AirportWorldSets.progress(airports, visitedIds, crownJewelIatas, crownHistoryKnown = historyKnown)
     return OverviewAirportProjection(
         if (historyKnown) RarestVisitedAirports.top(airports, visitedIds, limit = 1).firstOrNull() else null,
@@ -470,9 +473,7 @@ internal fun OverviewTravelCard(
                                 scope.launch {
                                     if (!countryReadCurrent(actionRevision)) return@launch
                                     // Allow marking by hand once; the explaining dialog then never shows again.
-                                    val request = UpdateCountryCategoryPreferencesDto(
-                                        includedCategoryCodes = normalizedPreferenceCodes(selection.includedCodes.toList()), allowManualCountryMarking = true
-                                    )
+                                    val request = UpdateCountryCategoryPreferencesDto(allowManualCountryMarking = true)
                                     cancellableRunCatching { api.updateCountryCategoryPreferences(request) }.onSuccess {
                                         if (!countryReadCurrent(actionRevision)) return@onSuccess
                                         progress = it

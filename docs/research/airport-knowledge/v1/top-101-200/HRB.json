@@ -1,0 +1,85 @@
+{
+  "schemaVersion": "1",
+  "airportId": "5e84fdd2-81e4-35e9-b970-da56e05d85fd",
+  "iata": "HRB",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "Harbin Taiping International Airport passenger areas",
+      "active": true
+    }
+  ],
+  "places": [],
+  "services": [],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-hrb-1",
+      "url": "https://www.hlj.gov.cn/hlj/c115707/202401/c00_31700539.shtml",
+      "publisher": "Heilongjiang Provincial People's Government",
+      "locator": "Official reply by Harbin Metro Group Co., Ltd.: airport rail line is planned in 2021-2035 master plan, not yet constructed",
+      "sourceLanguage": "zh",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    },
+    {
+      "id": "ev-hrb-hotline",
+      "url": "https://www.hlj.chinanews.com.cn/hljnews/2026/0126/155377.html",
+      "publisher": "China News Service Heilongjiang",
+      "locator": "96368 staffed hotline launched 24h mode 2026-01-26",
+      "sourceLanguage": "zh",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    },
+    {
+      "id": "ev-hrb-winter",
+      "url": "https://wlt.hlj.gov.cn/wlt/c114169/202603/c00_31924139.shtml",
+      "publisher": "Heilongjiang Dept of Culture & Tourism",
+      "locator": "Winter clothing rental/sales, heated shuttle buses, night bus frequency increases",
+      "sourceLanguage": "zh",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    },
+    {
+      "id": "ev-hrb-t2wifi",
+      "url": "https://govt.chinadaily.com.cn/s/201805/07/WS5b789a3a498e855160e9020e/terminal-t2-of-harbin-airport-starts-operations.html",
+      "publisher": "China Daily",
+      "locator": "T2 opened 2018-04-30 with Wi-Fi throughout building (free tier not explicitly stated)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [],
+  "copyEn": {
+    "hrb.notes": "No direct metro/rail link (planned only). 96368 hotline operates 24h staffed. Winter arrivals feature warm-clothing rental/sales and heated shuttle buses."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "city_arrival"
+      ],
+      "topics": [
+        "CITY_RAIL"
+      ],
+      "status": "EXPLICIT_NO"
+    },
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "arrival",
+        "departure"
+      ],
+      "topics": [
+        "WIFI"
+      ],
+      "status": "PARTIAL"
+    }
+  ]
+}

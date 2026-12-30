@@ -15,7 +15,9 @@ class HelicopterTripWebE2ETest : WebE2ESupport() {
         page.locator("#road-trip-city-search").waitFor()
         val mode = page.locator("#trip-mode")
         mode.clickPaintedControl("main-scroll-list")
-        page.locator("#trip-mode-HELICOPTER").clickCompose()
+        // The popup can expose semantics before the real option finishes reflowing.
+        // Sample stable whole bounds before one physical click, then verify the selected mode.
+        page.locator("#trip-mode-HELICOPTER").clickCompose(requireWholeBounds = true, minimumStableMillis = 350L)
         assertThat(mode).containsText("Helicopter")
         page.selectDate("road-trip-dates", "2025-03-08", openFromMainList = true)
         page.fillCompose("Find a place", "Paris")
@@ -26,7 +28,9 @@ class HelicopterTripWebE2ETest : WebE2ESupport() {
         assertThat(saved).containsText("Helicopter")
         saved.clickComposeInMainList(horizontalFraction = 0.25)
         page.locator("#road-trip-detail-title").waitFor()
-        page.locator("#road-trip-detail-edit").clickComposeInMainList()
+        val edit = page.locator("#road-trip-detail-edit")
+        edit.scrollComposeInMainList(minimumStableMillis = 350L)
+        edit.clickPaintedControl("main-scroll-list")
         assertThat(mode).containsText("Helicopter")
         captureResponsiveEvidence("trip-helicopter-wide", "trip-helicopter-phone", mode, phoneBottomInset = 156.0)
     }

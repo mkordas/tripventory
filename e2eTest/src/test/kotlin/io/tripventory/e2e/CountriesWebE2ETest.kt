@@ -218,6 +218,8 @@ class CountriesWebE2ETest : WebE2ESupport() {
         paris.waitFor()
         page.getByText("2025", Page.GetByTextOptions().setExact(true)).waitFor()
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#visit-save")).hasCount(0)
+        // Save feedback can precede completion of the timeline refresh; wait for the real editable input.
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(search).isEnabled()
         page.fillCompose("Where have you been?", "Colosseum")
         page.getByRole(com.microsoft.playwright.options.AriaRole.BUTTON,
             Page.GetByRoleOptions().setName("Colosseum · Attraction")).clickComposeAndDismiss()
@@ -289,12 +291,17 @@ AB777,KRK,FRA,2027-06-18T08:00:00,Europe/Warsaw,+02:00,2027-06-18T09:30:00,Europ
     private fun createParisCollection(): String {
         page.locator("#world-set-toggle-unesco-heritage").waitFor()
         page.locator("#collection-select-WORLD_NATIONAL_PARKS").waitFor()
-        page.locator("#collection-new-toggle").clickCompose()
-        page.locator("#collection-name").waitFor()
+        // On the collections route the world shelf and rarity filter can expand above
+        // the personal editor. Frame the actual main list and let its layout settle
+        // before one real click; never retry the toggle after a missed transition.
+        page.locator("#collection-new-toggle").clickComposeInMainList(minimumStableMillis = 500L)
+        val name = page.locator("#collection-name")
+        name.waitFor()
+        name.scrollComposeInMainList(minimumStableMillis = 350L)
         page.fillCompose("New collection", "Places I loved")
         val created = page.waitForResponse(
             { it.url().endsWith("/api/v1/collections") && it.request().method() == "POST" },
-            { page.locator("#collection-create").clickCompose() }
+            { page.locator("#collection-create").clickComposeInMainList(minimumStableMillis = 350L) }
         )
         assertTrue(created.ok(), created.text())
         val collectionId = page.evaluate("raw => JSON.parse(raw).id", created.text()) as String

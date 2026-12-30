@@ -119,7 +119,11 @@ class UnescoWebE2ETest : WebE2ESupport() {
     fun `curated collection shows bounded read only member rows`() = withFailureArtifact {
         openCollectionDeepLink()
         val toggle = page.locator("#world-set-toggle-unesco-heritage")
-        toggle.clickComposeInMainList(minimumStableMillis = 350L)
+        // The direct Collections anchor can settle before the button's painted frame.
+        toggle.scrollComposeInMainList(minimumStableMillis = 350L)
+        assertThat(toggle).hasAttribute("aria-label", "Show items")
+        toggle.clickPaintedControl("main-scroll-list")
+        assertThat(toggle).hasAttribute("aria-label", "Hide items")
         val unescoRows = page.locator("[id^=world-set-member-unesco-heritage-]")
         val iconRows = page.locator("[id^=world-set-member-unesco-sights-]")
         assertThat(unescoRows).hasCount(30)
@@ -551,7 +555,9 @@ class UnescoWebE2ETest : WebE2ESupport() {
             val option = page.locator("#collection-add-$id")
             assertThat(option).containsText(name)
             option.scrollComposeInMainList(minimumStableMillis = 350L)
-            option.clickPaintedControl("main-scroll-list")
+            // Deferred catalogue shelves can grow above the search result after its
+            // first stable layout; reframe the actual painted row before the sole click.
+            option.clickPaintedControl("main-scroll-list", reframeOnShift = true)
             option.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
             assertThat(rows).hasCount(index + 1)
         }

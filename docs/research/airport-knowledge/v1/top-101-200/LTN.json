@@ -1,0 +1,114 @@
+{
+  "schemaVersion": "1",
+  "airportId": "d4cf5694-07ec-3756-a95d-67a8c3685960",
+  "iata": "LTN",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "London Luton Airport passenger areas",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-ltn-main",
+      "airportId": "d4cf5694-07ec-3756-a95d-67a8c3685960",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport passenger terminals",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-ltn-wifi",
+      "placeId": "p-ltn-main",
+      "category": "WIFI",
+      "operator": "London Luton Airport",
+      "instructionKey": "ltn.free_wifi"
+    },
+    {
+      "id": "svc-ltn-lounge",
+      "placeId": "p-ltn-main",
+      "category": "LOUNGE",
+      "operator": "London Luton Airport",
+      "instructionKey": "ltn.pay_per_use_lounge"
+    }
+  ],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-ltn-1",
+      "url": "https://www.london-luton.co.uk/inside-lla",
+      "publisher": "London Luton Airport",
+      "locator": "Free Wi-Fi",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    },
+    {
+      "id": "ev-ltn-2",
+      "url": "https://www.london-luton.co.uk/inside-lla",
+      "publisher": "London Luton Airport",
+      "locator": "Pay-per-use lounges",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-ltn-wifi",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-ltn-1"
+      ]
+    },
+    {
+      "subjectId": "svc-ltn-lounge",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-ltn-2"
+      ]
+    }
+  ],
+  "copyEn": {
+    "ltn.free_wifi": "Free Wi-Fi is available in passenger areas at LTN.",
+    "ltn.pay_per_use_lounge": "Pay-per-use lounge access is available at LTN."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "arrival",
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "WIFI"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "LOUNGE"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}

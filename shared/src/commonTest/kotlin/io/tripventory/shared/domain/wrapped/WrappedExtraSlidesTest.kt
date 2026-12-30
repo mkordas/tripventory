@@ -29,16 +29,47 @@ class WrappedExtraSlidesTest {
     private fun WrappedSlide.line(key: String) = lines.firstOrNull { it.labelKey == key }
 
     @Test fun everySlideKindIsCounted() {
-        assertEquals(55, WrappedSlideKind.entries.size)
+        assertEquals(56, WrappedSlideKind.entries.size)
         assertEquals(listOf(WrappedSlideKind.EXPLORE, WrappedSlideKind.STAMP_SHEET), WrappedSlideKind.entries.takeLast(2))
     }
 
     @Test fun yearOnYearComparesWithThePreviousYearOnly() {
-        val slide = deck(2025).first { it.kind == WrappedSlideKind.YEAR_VS_LAST }
+        val annual2025 = WrappedAnnualInput(
+            period = 2025,
+            flights = 7,
+            countries = 4,
+            newCountries = 2,
+            newAirports = 3,
+            comparison = WrappedAnnualComparison(
+                from = "2025-01-01..2025-12-31",
+                to = "2024-01-01..2024-12-31",
+                countries = 2,
+                newCountries = 1,
+                flights = 5,
+                newAirports = 1,
+                noEarlierRecords = false
+            )
+        )
+        val annual2024 = WrappedAnnualInput(
+            period = 2024,
+            flights = 2,
+            comparison = WrappedAnnualComparison(
+                from = "2024-01-01..2024-12-31",
+                to = "2023-01-01..2023-12-31",
+                countries = 0,
+                newCountries = 0,
+                flights = 0,
+                newAirports = 0,
+                noEarlierRecords = true
+            )
+        )
+        val annualDeck = WrappedDeckBuilder.build(input.copy(annualByYear = mapOf(2025 to annual2025, 2024 to annual2024)), 2025)
+        val slide = annualDeck.first { it.kind == WrappedSlideKind.YEAR_VS_LAST }
         // 7 flights in 2025 against 2 in 2024.
         assertEquals(WrappedValue.Text("+250%"), slide.lines.first().value)
         assertEquals(WrappedValue.Counted(2, "wrapped.note.year_before"), slide.line("wrapped.line.flights")!!.notes.single().value)
-        assertTrue(deck(2024).none { it.kind == WrappedSlideKind.YEAR_VS_LAST }, "no year before 2024")
+        assertTrue(!slide.timedFlightSubset)
+        assertTrue(WrappedDeckBuilder.build(input.copy(annualByYear = mapOf(2024 to annual2024)), 2024).none { it.kind == WrappedSlideKind.YEAR_VS_LAST }, "no earlier records")
         assertTrue(deck(null).none { it.kind == WrappedSlideKind.YEAR_VS_LAST }, "lifetime deck has no previous year")
     }
 

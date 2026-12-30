@@ -2,6 +2,8 @@
 """Load only display facts into a private demo behind restricted ingress."""
 import argparse
 import collections
+import calendar
+from datetime import date
 import getpass
 import http.cookiejar
 import importlib.util
@@ -80,9 +82,52 @@ def stable_key(kind, key):
 
 
 def story_time(raw):
-    result = {k: raw[k] for k in ("precision", "semantics", "startsOn", "endsOn", "approximate") if k in raw}
+    # Only structured timing facts cross the private-demo boundary; prose stays excluded.
+    result = {k: raw[k] for k in ("precision", "semantics", "startsOn", "endsOn", "approximate",
+                                   "season", "hemisphere", "decade", "ageYears", "openEndDirection",
+                                   "needsBirthYear", "inheritedFromJourney") if k in raw}
     if raw.get("value"):
-        result.update(precision="EXACT_DAY", startsOn=raw["value"], semantics="POINT")
+        day = raw["value"]
+        if (result.get("precision") not in (None, "EXACT_DAY")
+                or result.get("semantics") not in (None, "POINT")
+                or result.get("startsOn") not in (None, day) or result.get("endsOn") not in (None, day)):
+            raise ValueError("conflicting exact-day facts")
+        result.update(precision="EXACT_DAY", startsOn=day, endsOn=day, semantics="POINT")
+    if result.get("precision") == "EXACT_DAY" and result.get("startsOn") and result.get("endsOn") is None:
+        result["endsOn"] = result["startsOn"]
+
+    # Match the canonical server's range rules before an operator starts any writes.
+    precision = result.get("precision", "UNKNOWN")
+    semantics = result.get("semantics", "UNSPECIFIED")
+    allowed = ("EXACT_DAY", "DATE_RANGE", "MONTH", "MONTH_RANGE", "YEAR", "YEAR_RANGE",
+               "SEASON", "DECADE", "APPROXIMATE", "OPEN_ENDED", "UNKNOWN")
+    if precision not in allowed or semantics not in ("POINT", "WINDOW", "DURATION", "UNSPECIFIED"):
+        raise ValueError("unsupported time precision or semantics")
+
+    def parse_day(value):
+        if value is None:
+            return None
+        if not isinstance(value, str):
+            raise ValueError("date must be an ISO day")
+        parsed = date.fromisoformat(value)
+        if parsed.isoformat() != value:
+            raise ValueError("date must be an ISO day")
+        return parsed
+
+    start, end = parse_day(result.get("startsOn")), parse_day(result.get("endsOn"))
+    if start is not None and end is not None and end < start:
+        raise ValueError("inverted date range")
+    if precision == "UNKNOWN" and (start is not None or end is not None):
+        raise ValueError("unknown dates must not have endpoints")
+    if precision not in ("UNKNOWN", "APPROXIMATE", "OPEN_ENDED") and (start is None or end is None):
+        raise ValueError("date precision requires both endpoints")
+    if precision == "EXACT_DAY" and start != end:
+        raise ValueError("exact day requires identical endpoints")
+    if precision == "MONTH" and (start.day != 1 or (start.year, start.month) != (end.year, end.month)
+                                  or end.day != calendar.monthrange(start.year, start.month)[1]):
+        raise ValueError("month must cover the complete calendar month")
+    if precision == "YEAR" and (start != date(start.year, 1, 1) or end != date(start.year, 12, 31)):
+        raise ValueError("year must cover the complete calendar year")
     return result
 
 
@@ -115,10 +160,11 @@ def journey_payload(source, resolve, report):
                     raise ValueError("unrecognized transport mode")
                 item.update(travelMode=mode, direction=member.get("direction", "UNSPECIFIED"))
                 if member.get("time"):
-                    dates = story_time(member["time"])
-                    if dates.get("precision") not in ("EXACT_DAY", "DATE_RANGE"):
+                    time = story_time(member["time"])
+                    if time.get("precision") not in ("EXACT_DAY", "DATE_RANGE", "MONTH", "MONTH_RANGE", "YEAR",
+                                                     "YEAR_RANGE", "SEASON", "DECADE", "APPROXIMATE", "OPEN_ENDED", "UNKNOWN"):
                         raise ValueError("unsupported leg date")
-                    item["dates"] = {k: dates[k] for k in ("startsOn", "endsOn", "semantics", "approximate") if k in dates}
+                    item["time"] = time
                 for side in ("origin", "destination"):
                     place = member.get(side, {})
                     label = member.get(side + "Label") or place.get("name") or place.get("iata")

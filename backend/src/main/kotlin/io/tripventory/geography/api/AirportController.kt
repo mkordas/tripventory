@@ -1,5 +1,6 @@
 package io.tripventory.geography.api
 
+import io.tripventory.shared.api.PublishedSightScore
 import io.tripventory.geography.application.AirportCatalogService
 import io.tripventory.geography.application.AirportIntelligenceService
 import io.tripventory.geography.application.AirportSnapshot
@@ -55,6 +56,18 @@ class AirportController(
     ): List<AirportDirectoryItemResponse> = airports.search(query, limit, acceptLanguage ?: "en")
         .map(intelligence::directoryItem)
 
+    @GetMapping("/{identifier}/board")
+    fun board(
+        @PathVariable identifier: String,
+        @RequestParam airportId: UUID,
+        @RequestHeader(name = "Accept-Language", required = false) acceptLanguage: String?
+    ): ResponseEntity<AirportFlightBoardResponse> {
+        val board = intelligence.board(identifier, airportId, acceptLanguage ?: "en", includeLiveData = !isDemoAuthentication())
+        val response = ResponseEntity.status(if (board == null) HttpStatus.NO_CONTENT else HttpStatus.OK)
+            .cacheControl(CacheControl.noStore())
+        return if (board == null) response.build() else response.body(board)
+    }
+
     @GetMapping("/{identifier}")
     fun profile(
         @PathVariable identifier: String,
@@ -79,7 +92,11 @@ private fun Airport.toResponse() = AirportResponse(
     geoEntityId, requireNotNull(iataCode), icaoCode, name, cityName, countryName, latitude, longitude, lifecycleStatus, timeZoneId
 )
 
-data class AirportSnapshotResponse(val version: String, val airports: List<AirportSnapshotEntryResponse>)
+data class AirportSnapshotResponse(
+    val version: String,
+    val airports: List<AirportSnapshotEntryResponse>,
+    val publishedScoresAvailable: Boolean = true
+)
 
 data class AirportSnapshotEntryResponse(
     val geoEntityId: UUID,
@@ -99,7 +116,8 @@ data class AirportSnapshotEntryResponse(
     val isVaulted: Boolean,
     val aviationTraits: List<String>,
     val rarityExplanation: String,
-    val elevationMeters: Int? = null
+    val elevationMeters: Int? = null,
+    val score: PublishedSightScore? = null
 )
 
 private fun AirportSnapshot.toResponse() = AirportSnapshotResponse(
@@ -110,7 +128,7 @@ private fun AirportSnapshot.toResponse() = AirportSnapshotResponse(
             it.geoEntityId, requireNotNull(it.iataCode), it.icaoCode, it.name, it.cityName, it.countryName,
             it.latitude, it.longitude, it.timeZoneId, it.lifecycleStatus, it.annualPassengers, it.passengersYear,
             rarity.tier?.name, rarity.isVaulted, rarity.traits.map { t -> t.name }.sorted(), rarity.explanationCode.name,
-            it.elevationMeters
+            it.elevationMeters, scores[it.geoEntityId]
         )
     }
 )

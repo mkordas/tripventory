@@ -78,7 +78,8 @@ internal fun rememberAirportPassport(id: String?, collector: AirportCollectorSou
     }
     LaunchedEffect(id, collector, revision, allowed) {
         if (collector == null || id == null || !allowed) return@LaunchedEffect
-        val airports = collector.catalogue.all()
+        val copy = collector.catalogue.catalogueCopy()
+        val airports = copy.airports
         currentCoroutineContext().ensureActive()
         val entry = airports.firstOrNull { it.geoEntityId == id }
         if (entry == null) {
@@ -90,11 +91,11 @@ internal fun rememberAirportPassport(id: String?, collector: AirportCollectorSou
             airports, loadAirportCrownJewels().mapTo(mutableSetOf()) { it.iata },
         ).member(entry.iataCode, entry.geoEntityId)?.iataCode
         if (collector.catalogue.revision.value != revision) return@LaunchedEffect
-        lookup = AirportPassportLookup(data = AirportPassportData(entry, facts, crown))
+        lookup = AirportPassportLookup(data = AirportPassportData(entry, facts, publishedScoresAvailable = copy.publishedScoresAvailable, crownJewelIata = crown))
         val counters = loadAirportCounters(airports, collector.readCache, collector.outbox)[id]
         currentCoroutineContext().ensureActive()
         if (collector.catalogue.revision.value != revision) return@LaunchedEffect
-        lookup = AirportPassportLookup(data = AirportPassportData(entry, facts.copy(counters = counters), crown))
+        lookup = AirportPassportLookup(data = AirportPassportData(entry, facts.copy(counters = counters), publishedScoresAvailable = copy.publishedScoresAvailable, crownJewelIata = crown))
     }
     return if (allowed && collector?.catalogue?.revision?.value == revision) lookup else AirportPassportLookup()
 }
