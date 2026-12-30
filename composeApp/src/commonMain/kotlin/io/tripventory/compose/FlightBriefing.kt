@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -68,10 +69,11 @@ private fun Station(station: FlightStationDto, outbound: Boolean, strings: UiStr
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Icon(TripventoryIcons.Flight, null, Modifier.size(18.dp).rotate(if (outbound) 55f else 125f), tint = accent)
             val direction = if (outbound) UiTextAviation.FLIGHT_DETAIL_DEPARTURE else UiTextAviation.FLIGHT_DETAIL_ARRIVAL
-            Box(Modifier.widthIn(max = 96.dp)) {
+            // Reserve the code's measured text and feedback width, including at 200% text.
+            Box(Modifier.width(48.dp * maxOf(1f, LocalDensity.current.fontScale))) {
                 HoldFlightCode(station.iata, strings, UiTextAviation.AIRPORT_COPY_IATA,
                     if (outbound) "flight-provider-copy-departure-iata" else "flight-provider-copy-arrival-iata") { gesture ->
-                    Text(station.iata, modifier = gesture.widthIn(min = 44.dp).padding(horizontal = 4.dp),
+                    Text(station.iata, modifier = gesture.fillMaxWidth().padding(horizontal = 4.dp),
                         style = MaterialTheme.typography.labelLarge, color = accent)
                 }
             }
