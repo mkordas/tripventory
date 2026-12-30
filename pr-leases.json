@@ -1,11 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "1071": {
-      "owner": "dot-b0933-painted-filter",
-      "expectedHead": "50400935d7515983555b6287d6490b2f2e9a6a7a",
-      "baseHead": "426eef8c975f23fb667e6e5ddb9aa886241a83dd",
-      "leaseUntil": "2026-12-30T08:45:46.787Z"
-    }
-  }
+  "leases": {}
 }
