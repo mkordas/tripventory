@@ -1,0 +1,32 @@
+{
+  "pr": 1212,
+  "head": "27e1c1b9511b315f863ae3b1c401843022f901c0",
+  "revision": "27e1c1b9511b315f863ae3b1c401843022f901c0",
+  "spec": "travel-film-day-wide, travel-film-phone, travel-film-highlight-phone, flight-film-phone",
+  "views": [
+    "travel-film-day-wide",
+    "travel-film-phone",
+    "travel-film-highlight-phone",
+    "flight-film-phone"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "travel-film-phone": "mobile",
+    "travel-film-highlight-phone": "mobile",
+    "travel-film-day-wide": "desktop",
+    "flight-film-phone": "mobile"
+  },
+  "merge": {
+    "revision": "9829a7ab5e5c03e563b3d5293874ca92699a0fb3",
+    "base": "1ea4e18ea630d158260da367cf808cafc2a872d3",
+    "run": 52784976765,
+    "attempt": 1,
+    "job": 163407494623,
+    "artifacts": {
+      "web-e2e-revision": 18263975432,
+      "web-e2e-wasm-dist": 18263836511,
+      "web-e2e-backend-jar": 18263751549
+    }
+  },
+  "key": "827700e61fc4f54b"
+}
