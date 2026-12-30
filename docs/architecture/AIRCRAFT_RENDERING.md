@@ -93,7 +93,7 @@ A film file holds the type and the airline of a leg, never the registration.
 
 **Time** on one core of a cloud machine, JVM, median: card of 472×224 pixels 20 ms, once; still stage of 1080×526 pixels 58 ms; aircraft in a film, 216 pixels, 3.7 ms per frame; mesh at most 0.5 ms. Liveries with long curved shapes used to cost up to 156 ms at 1080×526; only the edges near a sample are measured now, which brings the same pixels to 43 to 64 ms for eight liveries tried.
 
-**Memory:** 1.3 MB of raster buffers, 3.2 MB of shared parts after a varied session, at most 12 MB of thumbnails.
+**Memory:** 1.3 MB of raster buffers, 5.4 MB of shared parts after 60 different aircraft (words keep one byte a pixel, marks at most 3 MB), at most 12 MB of thumbnails.
 
 **Web:** production build in headless Chromium with software rendering, 390×844. At rest and while the aircraft turns back, the median frame takes 16.7 ms. While it is dragged, the median is 28 ms and the 95th percentile 33 ms; the same drag beside the aircraft gives 18 ms and 37 ms.
 

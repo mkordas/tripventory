@@ -16,8 +16,8 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.yield
 import org.jetbrains.compose.resources.decodeToImageBitmap
 
-/** A small cache that forgets what was used least recently. */
-internal class Recent<K, V>(private val limit: Int) {
+/** A small cache that forgets what was used least recently, once there are more than [limit] entries or they weigh more than [room]. The newest entry always stays. */
+internal class Recent<K, V>(private val limit: Int, private val room: Int = Int.MAX_VALUE, private val weigh: (V) -> Int = { 0 }) {
     private val entries = LinkedHashMap<K, V>()
     val size: Int get() = entries.size
     val values: Collection<V> get() = entries.values
@@ -26,7 +26,7 @@ internal class Recent<K, V>(private val limit: Int) {
     operator fun set(key: K, value: V) {
         entries.remove(key)
         entries[key] = value
-        while (entries.size > limit) entries.remove(entries.keys.first())
+        while (entries.size > limit || (entries.size > 1 && entries.values.sumOf(weigh) > room)) entries.remove(entries.keys.first())
     }
     fun clear() = entries.clear()
 }
@@ -42,7 +42,7 @@ internal class AircraftStudio(val catalogue: AircraftCatalogue, identities: List
     private val lock = Mutex()
     private val meshes = Recent<String, AircraftMesh>(8)
     private val words = Recent<String, AircraftGlyphs.Word>(24)
-    private val decals = Recent<String, AircraftDecal>(16)
+    private val decals = Recent<String, AircraftDecal>(16, MARKS_BYTES) { it.bytes }
 
     /** Paint for one thread. Everything heavy in it is shared. */
     suspend fun paint(appearance: AircraftAppearance, detail: Int): AircraftPaint = lock.withLock {
@@ -72,6 +72,7 @@ internal class AircraftStudio(val catalogue: AircraftCatalogue, identities: List
 
     companion object {
         private const val FILES = "files/aircraft"
+        private const val MARKS_BYTES = 3 * 1024 * 1024
         private val opening = Mutex()
         private var studio: AircraftStudio? = null
 

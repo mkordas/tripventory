@@ -28,7 +28,7 @@ import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
 class AircraftSystemTest {
-    private val studio = AircraftGallery.studio
+    private val studio = AircraftGallery.run { ready(); studio }
     private val catalogue = studio.catalogue
     private fun type(code: String) = assertNotNull(studio.resolver.type(code), code)
     private fun properties(name: String) = Utf8Properties.parseStrict(checkNotNull(readBundledResourceBytesSyncOrNull("files/catalogue/$name.properties")).decodeToString())
@@ -235,7 +235,7 @@ class AircraftSystemTest {
     }
 
     @Test
-    fun aThumbnailIsDrawnOnceSharedBoundedAndCancellable() = runBlocking {
+    fun aThumbnailIsDrawnOnceSharedBoundedAndCancellable() = runBlocking<Unit> {
         AircraftThumbnails.clear()
         val looks = catalogue.types.all.take(60).map { studio.resolver.of(it, it.operators.firstOrNull())!! }.distinct()
         var before = AircraftThumbnails.drawn
@@ -253,6 +253,7 @@ class AircraftSystemTest {
         for (look in looks) AircraftThumbnails.load(studio, look, 480, 220)
         assertTrue(AircraftThumbnails.bytes in 1..AircraftThumbnails.LIMIT_BYTES, "${AircraftThumbnails.bytes}")
         assertTrue(studio.bytes < 6_000_000, "Shared parts take ${studio.bytes} bytes")
+        println("COVERAGE shared parts after ${looks.size} aircraft=${studio.bytes}")
         AircraftThumbnails.clear()
         studio.forget()
         assertEquals(0L, AircraftThumbnails.bytes)

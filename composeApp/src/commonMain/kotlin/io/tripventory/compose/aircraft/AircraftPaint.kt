@@ -12,15 +12,21 @@ import kotlin.math.sin
 import kotlin.math.sqrt
 import kotlin.math.tan
 
-/** A mark, a word or a registration as pixels, with halved copies for small sizes. Straight (not premultiplied) ARGB. */
-internal class AircraftDecal(val width: Int, val height: Int, pixels: IntArray) {
-    private class Level(val width: Int, val height: Int, val pixels: IntArray)
+/** A mark, a word or a registration as pixels, with halved copies for small sizes. Straight (not premultiplied) ARGB; a [stencil], such as a word, keeps only how much it covers. */
+internal class AircraftDecal(val width: Int, val height: Int, pixels: IntArray, private val stencil: Boolean = false) {
+    private class Level(val width: Int, val height: Int, pixels: IntArray, stencil: Boolean) {
+        private val colours = pixels.takeIf { !stencil }
+        private val cover = if (stencil) ByteArray(pixels.size) { (pixels[it] ushr 24).toByte() } else ByteArray(0)
+        val bytes: Int get() = (colours?.size ?: 0) * 4 + cover.size
+
+        operator fun get(i: Int): Int = colours?.get(i) ?: (cover[i].toInt() shl 24 or 0xFFFFFF)
+    }
 
     private val levels: List<Level> = buildList {
-        add(Level(width, height, pixels))
+        add(Level(width, height, pixels, stencil))
         while (last().width > 8 && last().height > 4) add(half(last()))
     }
-    val bytes: Int get() = levels.sumOf { it.pixels.size * 4 }
+    val bytes: Int get() = levels.sumOf { it.bytes }
 
     private fun half(from: Level): Level {
         val w = max(1, from.width / 2); val h = max(1, from.height / 2)
@@ -28,12 +34,12 @@ internal class AircraftDecal(val width: Int, val height: Int, pixels: IntArray) 
             val x = i % w * 2; val y = i / w * 2
             var a = 0; var r = 0; var g = 0; var b = 0
             for (k in 0..3) {
-                val p = from.pixels[min(y + k / 2, from.height - 1) * from.width + min(x + k % 2, from.width - 1)]
+                val p = from[min(y + k / 2, from.height - 1) * from.width + min(x + k % 2, from.width - 1)]
                 val pa = p ushr 24
                 a += pa; r += (p shr 16 and 255) * pa; g += (p shr 8 and 255) * pa; b += (p and 255) * pa
             }
             if (a == 0) 0 else (a / 4 shl 24) or (r / a shl 16) or (g / a shl 8) or (b / a)
-        })
+        }, stencil)
     }
 
     /** Bilinear sample at [s], [t] in 0..1 as linear red, green, blue and alpha; [step] is the size of a pixel in the same measure of the width. */
@@ -51,7 +57,7 @@ internal class AircraftDecal(val width: Int, val height: Int, pixels: IntArray) 
         for (k in 0..3) {
             val px = x0 + (k and 1); val py = y0 + (k shr 1)
             if (px < 0 || py < 0 || px >= level.width || py >= level.height) continue
-            val p = level.pixels[py * level.width + px]
+            val p = level[py * level.width + px]
             val a = (p ushr 24) / 255f * (if (k and 1 == 0) 1 - fx else fx) * (if (k < 2) 1 - fy else fy)
             alpha += a
             red += LINEAR[p shr 16 and 255] * a; green += LINEAR[p shr 8 and 255] * a; blue += LINEAR[p and 255] * a

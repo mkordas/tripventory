@@ -66,7 +66,7 @@ internal class AircraftGlyphs(raw: String) {
             }
             x += (glyph?.let { it.advance + spacing * face.capital } ?: (face.capital * 0.4f)) * scale * wide
         }
-        return Word(decal(image), width / CAPITAL.toFloat(), height / CAPITAL.toFloat())
+        return Word(decal(image, stencil = true), width / CAPITAL.toFloat(), height / CAPITAL.toFloat())
     }
 
     private companion object { const val CAPITAL = 56 }
@@ -108,7 +108,7 @@ internal object AircraftMarks {
     }
 }
 
-private fun decal(image: ImageBitmap): AircraftDecal = AircraftDecal(image.width, image.height, image.toPixelMap().buffer)
+private fun decal(image: ImageBitmap, stencil: Boolean = false) = AircraftDecal(image.width, image.height, image.toPixelMap().buffer, stencil)
 
 /** Fits the words and marks of a livery onto an airframe. */
 internal object AircraftDecalPlacer {

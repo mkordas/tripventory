@@ -24,9 +24,12 @@ import kotlin.test.assertTrue
 
 /** Draws sheets of aircraft with the production renderer into `build/aircraft-gallery`, for people to look at. */
 internal object AircraftGallery {
+    /** Interface tests in the same process take the registration away when they end, so every picture makes sure of it. */
+    @OptIn(InternalComposeUiApi::class)
+    fun ready() = registerSkikoComposeImplementation()
+
     init {
-        @OptIn(InternalComposeUiApi::class)
-        registerSkikoComposeImplementation()
+        ready()
     }
 
     val studio: AircraftStudio by lazy { runBlocking { checkNotNull(AircraftStudio.open()) } }
@@ -35,7 +38,7 @@ internal object AircraftGallery {
     class Shot(val label: String, val appearance: AircraftAppearance, val view: AircraftView = AircraftView.STILL)
 
     fun pixels(appearance: AircraftAppearance, width: Int, height: Int, view: AircraftView = AircraftView.STILL, samples: Int = 2): IntArray =
-        IntArray(width * height).also { runBlocking { AircraftThumbnails.draw(studio, raster, appearance, view, it, width, height, samples) } }
+        IntArray(width * height).also { ready(); runBlocking { AircraftThumbnails.draw(studio, raster, appearance, view, it, width, height, samples) } }
 
     fun image(pixels: IntArray, width: Int, height: Int): Image {
         val bytes = ByteBuffer.allocate(width * height * 4).order(ByteOrder.LITTLE_ENDIAN).apply { asIntBuffer().put(pixels) }.array()
