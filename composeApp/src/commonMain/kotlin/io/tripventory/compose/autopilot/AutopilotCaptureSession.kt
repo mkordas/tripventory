@@ -94,6 +94,7 @@ class AutopilotCaptureSession(
     private val onDeviceOnlyProvider: () -> Boolean = { true },
     private val cloudTrackSyncProvider: () -> Boolean = { false },
     private val clockMs: () -> Long = { Clock.System.now().toEpochMilliseconds() },
+    private val onSamplePersisted: ((AutopilotSample) -> Unit)? = null,
     private val flushQueue: suspend () -> Unit
 ) {
     private val json = Json { ignoreUnknownKeys = true; explicitNulls = false }
@@ -495,6 +496,7 @@ class AutopilotCaptureSession(
                     recomputeSegments(tripId)
                     syncStateFields()
                     publishCompanionState()
+                    onSamplePersisted?.invoke(apSample)
                 }
 
                 // 4. Decouple network upload from local write lock (PR #1239) & skip if local-only!

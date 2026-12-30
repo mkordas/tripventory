@@ -27,7 +27,16 @@ data class ConfirmedDiscoveryFact(
     val latitude: Double = 0.0,
     val longitude: Double = 0.0,
     val isAirportOnly: Boolean = false,
-    val isTransitOnly: Boolean = false
+    val isTransitOnly: Boolean = false,
+    val episodeId: String? = null,
+    val tripId: String? = null,
+    val visitId: String? = null,
+    val suggestionId: String? = null,
+    val source: String = "AUTO_VISIT",
+    val epochMillis: Long? = null,
+    val localDate: String? = null,
+    val pendingSync: Boolean = false,
+    val hasCoordinates: Boolean = true
 )
 
 @Serializable
@@ -192,7 +201,7 @@ class LiveTripScoringEngine {
             .filter { it.mode == AutopilotMode.CAR || it.mode == AutopilotMode.MOTORCYCLE }
             .sumOf { it.distanceMeters } / 1000.0
         val validDiscoveries = discoveries.filter { it.confirmed && !it.isAirportOnly && !it.isTransitOnly }.distinctBy { it.geoEntityId }
-        val positioned = validDiscoveries.filter { it.latitude != 0.0 || it.longitude != 0.0 }
+        val positioned = validDiscoveries.filter { it.hasCoordinates && (it.latitude != 0.0 || it.longitude != 0.0) }
         val highest = validDiscoveries.filter { it.altitudeMeters != null }.maxByOrNull { it.altitudeMeters!! }
         val currentModes = validSegments.map { it.mode }.filter { it != AutopilotMode.IDLE && it != AutopilotMode.UNKNOWN && it != AutopilotMode.TRANSFER }.toSet()
         return AutopilotRecordsSummary(

@@ -134,7 +134,7 @@ object AutopilotPublicProjection {
 
         // Filter discoveries strictly so no private-zone or private-segment POI leaks or alters framing.
         val publicDiscoveries = discoveries.filter { d ->
-            if (!d.confirmed || d.isAirportOnly) return@filter false
+            if (!d.confirmed || d.isAirportOnly || !d.hasCoordinates) return@filter false
             if (!d.latitude.isFinite() || !d.longitude.isFinite() || (d.latitude == 0.0 && d.longitude == 0.0)) return@filter false
             if (privacyZones.any { it.contains(d.latitude, d.longitude) }) return@filter false
             if (!hasRedactionRules) return@filter true

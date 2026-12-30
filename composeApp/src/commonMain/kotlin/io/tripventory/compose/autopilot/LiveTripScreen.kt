@@ -134,9 +134,9 @@ fun LiveTripScreen(
                 }
             }
 
-            // Smart Flight Split prompt (AP05 / F09)
+            // Smart Flight Split prompt (AP05 / R06) — never uses click time or hardcoded startNext=true.
             when (val split = controller.flightSplitPrompt) {
-                is FlightSplitOutcome.CandidatePrompt, is FlightSplitOutcome.SplitExecuted -> {
+                is FlightSplitOutcome.CandidatePrompt -> {
                     Surface(
                         shape = RoundedCornerShape(14.dp),
                         color = MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -144,14 +144,52 @@ fun LiveTripScreen(
                         modifier = Modifier.fillMaxWidth().testTag("autopilot-flight-split-prompt")
                     ) {
                         Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Text("Flight split detected", fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall)
-                            val flightId = (split as? FlightSplitOutcome.CandidatePrompt)?.candidateFlightId
-                                ?: (split as? FlightSplitOutcome.SplitExecuted)?.linkedFlightSegmentId
+                            Text(
+                                text = listOfNotNull(split.departureIata, split.arrivalIata).joinToString(" → ").ifBlank { strings.text(UiTextAutopilot.TITLE) },
+                                fontWeight = FontWeight.Bold,
+                                style = MaterialTheme.typography.titleSmall
+                            )
+                            val flightId = split.candidateFlightId
                             if (flightId != null) {
-                                Button(onClick = {
-                                    controller.executeFlightSplit(flightId, kotlin.time.Clock.System.now().toEpochMilliseconds(), startNext = true)
-                                }) { Text("Split trip at flight") }
+                                FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                    Button(onClick = {
+                                        controller.executeFlightSplit(
+                                            flightSegmentId = flightId,
+                                            finishAtMs = split.uncertaintyStartMs,
+                                            startNext = controller.prefs.autoStartAfterFlight,
+                                            nextTripStartAtMs = if (controller.prefs.autoStartAfterFlight) split.uncertaintyEndMs else null
+                                        )
+                                    }) { Text(strings.text(UiTextAutopilot.FINISH)) }
+                                    OutlinedButton(onClick = {
+                                        controller.executeFlightSplit(
+                                            flightSegmentId = flightId,
+                                            finishAtMs = split.uncertaintyStartMs,
+                                            startNext = false,
+                                            nextTripStartAtMs = null
+                                        )
+                                    }) { Text(strings.text(UiTextAutopilot.EDITOR_SPLIT)) }
+                                }
                             }
+                        }
+                    }
+                }
+                is FlightSplitOutcome.SplitExecuted -> {
+                    Surface(
+                        shape = RoundedCornerShape(14.dp),
+                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        border = BorderStroke(1.dp, TripventorySemanticColors.achievement),
+                        modifier = Modifier.fillMaxWidth().testTag("autopilot-flight-split-prompt")
+                    ) {
+                        Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Text(split.journeyTitle, fontWeight = FontWeight.Bold, style = MaterialTheme.typography.titleSmall)
+                            Button(onClick = {
+                                controller.executeFlightSplit(
+                                    flightSegmentId = split.linkedFlightSegmentId,
+                                    finishAtMs = split.finishedAtMs,
+                                    startNext = split.nextTripId != null,
+                                    nextTripStartAtMs = split.nextTripStartedAtMs
+                                )
+                            }) { Text(strings.text(UiTextAutopilot.FINISH)) }
                         }
                     }
                 }
@@ -217,16 +255,31 @@ fun LiveTripScreen(
                                 ) {
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(d.name, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium)
+                                        val statusTag = when {
+                                            d.episodeId != null && d.episodeId in controller.pendingUndoRetryIds -> " · Retry undo"
+                                            d.pendingSync -> " · Pending"
+                                            !d.isFirstVisit -> " · Repeat"
+                                            else -> ""
+                                        }
                                         Text(
-                                            "${d.categoryCode} · ${d.countryCode}${d.score?.let { " · ${round(it * 10) / 10.0}/10" } ?: ""}",
+                                            "${d.categoryCode} · ${d.countryCode}${d.score?.let { " · ${round(it * 10) / 10.0}/10" } ?: ""}$statusTag",
                                             style = MaterialTheme.typography.labelSmall,
                                             color = MaterialTheme.colorScheme.onSurfaceVariant
                                         )
                                     }
-                                    TextButton(
-                                        onClick = { controller.undoDiscovery(d.geoEntityId) },
-                                        modifier = Modifier.testTag("autopilot-undo-${d.geoEntityId}")
-                                    ) { Text("Undo") }
+                                    val canUndo = d.source != "MANUAL" && d.source != "MANUAL_CHECKIN" &&
+                                        (d.visitId != null || d.suggestionId != null)
+                                    if (canUndo) {
+                                        TextButton(
+                                            onClick = { controller.undoDiscoveryEpisode(d, suppressFuture = false) },
+                                            modifier = Modifier.testTag("autopilot-undo-${d.geoEntityId}")
+                                        ) {
+                                            Text(
+                                                if (d.episodeId != null && d.episodeId in controller.pendingUndoRetryIds) "Retry"
+                                                else strings.text(UiTextAutopilot.DISCOVERY_UNDO)
+                                            )
+                                        }
+                                    }
                                 }
                             }
                         }
