@@ -1,6 +1,5 @@
 package io.tripventory.compose
 
-import io.tripventory.shared.countryprofile.TravellerSettingsDto
 import io.tripventory.compose.motion.export.MotionExportFactsDto
 import io.tripventory.shared.api.CreateMotionProjectRequestDto
 import io.tripventory.shared.api.MotionProjectRevisionDto
