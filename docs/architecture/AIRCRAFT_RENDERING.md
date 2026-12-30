@@ -53,6 +53,8 @@ The operating airline comes first. The seller is used only when the operator is 
 
 **Honesty:** the flight page says in words whether the livery is simplified, composed or unknown, and that the actual aircraft may have looked different. An unknown type shows only the tail of the airline and names no model. On the globe and in the film an unknown type keeps its plain silhouette.
 
+**Sides:** words and marks read the same on both sides. A mark is mirrored on the right side only when the livery says `forward`, and only when photographs of both sides show it, as with the harp of Ryanair. The crane of LOT is not mirrored. Words and marks may also stand on engine cowls (`cowl`) and on upright wing tips (`tag`, `mark w`).
+
 ## Which aircraft on a card
 
 - **Airline:** the type the traveller flew most with it, then the type it is known for, then a type it is known to have flown.
@@ -82,7 +84,7 @@ A film file holds the type and the airline of a leg, never the registration.
 | Airlines with a described livery | 175 of 304 |
 | Airlines with a composed livery | 119 of 304 |
 | Neutral, because the mark is not bundled yet | 10 of 304 |
-| Livery rows, with older designs and airlines that no longer fly | 181 |
+| Livery rows, with older designs and airlines that no longer fly | 182 |
 | Registrations with their own design | 8 |
 
 **Size.** The production web build grew by 276,960 bytes, from 36,040,882 to 36,317,842. That is about 100 KB after gzip: 51 KB of code, 46 KB of tables and 2 KB of texts. Android and iOS packages were not measured.

@@ -203,6 +203,23 @@ class AircraftSystemTest {
     }
 
     @Test
+    fun marksThatLookForwardFaceTheNoseAndEnginesReadOnBothFaces() {
+        val mesh = AircraftGeometry.build(catalogue.airframes.getValue("a320"), 1)
+        val livery = LiveryLanguage.parse("test", null, LiveryFidelity.NEUTRAL, "base FFFFFF; engine FFFFFF")
+        val half = AircraftDecal(8, 4, IntArray(32) { if (it % 8 < 4) 0xffffffff.toInt() else 0 })
+        val length = mesh.airframe.engines[0].length
+        val paint = AircraftPaint(mesh, livery, listOf(PlacedDecal(half, 10f, 0.9f, 2f, 0.4f, 0x000000, null, forward = true)), emptyList(),
+            listOf(PlacedDecal(half, 0.4f * length, 0f, 0.2f * length, 0.3f, 0x000000, null)))
+        fun dark(part: Int, u: Float, v: Float, w: Float, x: Float): Boolean { paint.shade(part, u, v, w, x, 0.02f); return paint.green < 0.3f }
+        for ((part, x) in listOf(AircraftPart.BODY to 1.7f, AircraftPart.BODY or AircraftPart.LEFT to -1.7f)) {
+            assertTrue(dark(part, 9f, 0.29f, 0.86f, x) && !dark(part, 11f, 0.29f, 0.86f, x), "The front of the mark is nearer the nose on both sides")
+        }
+        // A quarter of the way around is the right face of the cowl, three quarters the left one.
+        assertTrue(dark(AircraftPart.COWL, 0.5f, 0.25f, 0f, 6f) && !dark(AircraftPart.COWL, 0.3f, 0.25f, 0f, 6f))
+        assertTrue(dark(AircraftPart.COWL, 0.3f, 0.75f, 0f, 5f) && !dark(AircraftPart.COWL, 0.5f, 0.75f, 0f, 5f))
+    }
+
+    @Test
     fun picturesAreTransparentFillTheFrameAndNeverChange() {
         for (code in listOf("AT76", "A320", "A388", "C172")) {
             val look = studio.resolver.of(type(code), type(code).operators.firstOrNull())!!

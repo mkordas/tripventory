@@ -12,7 +12,7 @@ internal enum class LiveryFrame(val code: Char) {
     REAR('r'),
     /** Engine cowl: x runs from the lip to the nozzle, y from the bottom (-1) to the top (1). */
     ENGINE('e'),
-    /** Wing tip device: x is the share of its height, y the chord. */
+    /** Wing tip device: x is the share of its height, below zero on a part that points down, y the chord. */
     TIP('w'),
 }
 
@@ -48,14 +48,20 @@ internal enum class LiveryShape(val arguments: IntRange) {
 internal class LiveryLayer(val frame: LiveryFrame, val shape: LiveryShape, val color: Int, val alpha: Float, val p: FloatArray, val from: Float, val to: Float, val low: Float, val high: Float)
 
 /**
- * A word on both sides. [size] is the height of its capitals as a share of the body height, or of the fin height when it stands [onFin].
+ * A word on both sides. [size] is the height of its capitals as a share of the height of the part it stands [on]: the body, the fin, the engine cowl or the wing tip device.
+ * [font] may carry the width of its letters, as in `black*1.3`.
  * [turn] leans it by degrees along the leading edge of the fin. A title that [stays] keeps its distance from the nose on both sides, instead of changing places with its neighbours.
  */
-internal class LiveryTitle(val onFin: Boolean, val text: String, val font: String, val color: Int, val x: Float, val y: Float, val size: Float, val slant: Float, val spacing: Float,
-                           val turn: Float = 0f, val stays: Boolean = false)
+internal class LiveryTitle(val on: LiveryFrame, val text: String, val font: String, val color: Int, val x: Float, val y: Float, val size: Float, val slant: Float, val spacing: Float,
+                           val turn: Float = 0f, val stays: Boolean = false) {
+    val onFin: Boolean get() = on == LiveryFrame.FIN
+}
 
-/** The airline mark. [size] is a share of the fin height, or of the body height when the mark is not [onFin]. [ink] paints it in one colour. */
-internal class LiveryMark(val onFin: Boolean, val x: Float, val y: Float, val size: Float, val ink: Int?, val plate: Int?)
+/** The airline mark. [size] is a share of the height of the part it stands [on]: the body, the fin or the wing tip device. [ink] paints it in one colour that runs into [fade] towards the bottom.
+ * A mark that looks [forward] is drawn as it is on the left side and mirrored on the right one, so it always faces the nose. Only marks that really do so on the aircraft may use it. */
+internal class LiveryMark(val on: LiveryFrame, val x: Float, val y: Float, val size: Float, val ink: Int?, val plate: Int?, val fade: Int? = null, val forward: Boolean = false) {
+    val onFin: Boolean get() = on == LiveryFrame.FIN
+}
 
 /** How closely a livery follows the real one. The words shown to the user depend on it. */
 internal enum class LiveryFidelity {
@@ -87,10 +93,12 @@ internal class LiveryRow(
  * Reads the livery language. A livery is a list of statements separated by semicolons:
  *
  * `base RRGGBB`, `belly RRGGBB [line]`, `tail`, `engine`, `tip`, `wing` set the plain colours;
- * `title "Text" colour x y size [font] [slant] [spacing] [turn] [stay]` writes on both sides of the body and `word` on the fin; `mark b|f x y size [ink] [plate]` places the airline mark on the body or the fin;
+ * `title "Text" colour x y size [font] [slant] [spacing] [turn] [stay]` writes on both sides of the body and `word` on the fin, `cowl` on the engines (x from the lip, y from -1 to 1) and `tag` on the wing tip devices;
+ * `mark b|f|w x y size [ink[>fade]|-] [plate|-] [forward]` places the airline mark on the body, the fin or the wing tip devices;
  * `f:shape colour numbers… [x=a..b] [y=a..b] [@alpha]` paints a [LiveryShape] in a [LiveryFrame].
  */
 internal object LiveryLanguage {
+    private val WORDS = mapOf("title" to LiveryFrame.BODY, "word" to LiveryFrame.FIN, "cowl" to LiveryFrame.ENGINE, "tag" to LiveryFrame.TIP)
     private val statement = Regex("""\s*;\s*""")
     private val word = Regex(""""[^"]*"|\S+""")
 
@@ -122,10 +130,11 @@ internal object LiveryLanguage {
                 "engine" -> engine = color(words[1])
                 "tip" -> tip = color(words[1])
                 "wing" -> wing = color(words[1])
-                "title", "word" -> titles += LiveryTitle(head == "word", words[1].trim('"'), words.getOrElse(6) { "bold" }, color(words[2]), number(3, 0.3f), number(4, 0.55f), number(5, 0.3f), number(7, 0f), number(8, 0f),
+                "title", "word", "cowl", "tag" -> titles += LiveryTitle(WORDS.getValue(head), words[1].trim('"'), words.getOrElse(6) { "bold" }, color(words[2]), number(3, 0.3f), number(4, 0.55f), number(5, 0.3f), number(7, 0f), number(8, 0f),
                     number(9, 0f), words.getOrNull(10) == "stay")
-                "mark" -> marks += LiveryMark(words[1] == "f", number(2, 0f), number(3, 0.5f), number(4, 0.5f),
-                    words.getOrNull(5)?.takeIf { it != "-" }?.let(::color), words.getOrNull(6)?.let(::color))
+                "mark" -> marks += LiveryMark(when (words[1]) { "f" -> LiveryFrame.FIN; "w" -> LiveryFrame.TIP; else -> LiveryFrame.BODY }, number(2, 0f), number(3, 0.5f), number(4, 0.5f),
+                    words.getOrNull(5)?.takeIf { it != "-" }?.let { color(it.substringBefore('>')) }, words.getOrNull(6)?.takeIf { it != "-" }?.let(::color),
+                    words.getOrNull(5)?.substringAfter('>', "")?.takeIf(String::isNotEmpty)?.let(::color), words.getOrNull(7) == "forward")
                 else -> layers += layer(id, words)
             }
         }

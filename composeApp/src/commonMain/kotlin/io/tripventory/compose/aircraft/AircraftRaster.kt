@@ -357,7 +357,9 @@ internal class AircraftRasterizer(private val bandSamples: Int = 131_072) {
                     val mirror = 0.045f + 0.55f * fresnel
                     val metal = paint.metal
                     val light = ambient + 0.62f * key
-                    val shine = gloss * (h * 0.30f * shade + box * box * mirror * 0.9f + fresnel * 0.16f)
+                    // The same reflection looks far stronger on dark paint; at full strength navy letters would fade to lavender.
+                    val depth = if (metal > 0f) 1f else 0.38f + 0.62f * min(1f, (paint.red + paint.green + paint.blue) * 0.8f)
+                    val shine = depth * gloss * (h * 0.30f * shade + box * box * mirror * 0.9f + fresnel * 0.16f)
                     var r = paint.red * light * 1.01f; var g = paint.green * light; var bl = paint.blue * (light + ambient * 0.05f)
                     if (metal > 0f) {
                         // Metal shows its surroundings instead of its colour: bright above, dark at the horizon.

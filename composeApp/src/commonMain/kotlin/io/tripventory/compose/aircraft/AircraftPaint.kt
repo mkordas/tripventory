@@ -7,6 +7,7 @@ import kotlin.math.cos
 import kotlin.math.floor
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.pow
 import kotlin.math.sin
 import kotlin.math.sqrt
 import kotlin.math.tan
@@ -65,7 +66,8 @@ internal val LINEAR = FloatArray(256) { (it / 255f) * (it / 255f) }
 
 /** A decal placed on the body or on the fin: centre in metres, size in metres. */
 internal class PlacedDecal(val decal: AircraftDecal, /** On the left side. */ val y: Float, val height: Float, val halfWidth: Float, val halfHeight: Float, val ink: Int?, val plate: Int?,
-                           /** On the right side: words that follow each other change places, so that both sides read in the same order. */ val rightY: Float = y, turn: Float = 0f) {
+                           /** On the right side: words that follow each other change places, so that both sides read in the same order. */ val rightY: Float = y, turn: Float = 0f,
+                           /** The colour that [ink] runs into at the bottom. */ val fade: Int? = null, val forward: Boolean = false) {
     val cos = cos(turn * PI.toFloat() / 180); val sin = sin(turn * PI.toFloat() / 180)
 }
 
@@ -73,9 +75,10 @@ internal class PlacedDecal(val decal: AircraftDecal, /** On the left side. */ va
  * A livery fitted to one airframe. [shade] gives the colour of a point of the surface from its part coordinates alone, so nothing is ever stretched over a mesh
  * and no texture is stored. The two sides are evaluated separately: words and marks read correctly on both.
  */
-internal class AircraftPaint(val mesh: AircraftMesh, val livery: AircraftLivery, private val body: List<PlacedDecal>, private val fin: List<PlacedDecal>) {
+internal class AircraftPaint(val mesh: AircraftMesh, val livery: AircraftLivery, private val body: List<PlacedDecal>, private val fin: List<PlacedDecal>,
+                             private val cowl: List<PlacedDecal> = emptyList(), private val tip: List<PlacedDecal> = emptyList()) {
     /** The same paint for another thread: evaluating a point leaves its result in the instance. */
-    fun copy() = AircraftPaint(mesh, livery, body, fin)
+    fun copy() = AircraftPaint(mesh, livery, body, fin, cowl, tip)
 
     private val a = mesh.airframe
     private val half = a.height / 2
@@ -118,11 +121,11 @@ internal class AircraftPaint(val mesh: AircraftMesh, val livery: AircraftLivery,
             AircraftPart.FIN -> fin(u, v, w, left, px)
             AircraftPart.WING -> wing(u, v, left, px)
             AircraftPart.STAB -> { set(livery.wing); mix(livery.base, 0.45f); hinge(abs(v), 0.68f, px / a.stabRoot); gloss = 0.6f }
-            AircraftPart.COWL -> { set(livery.engine); layers(engineLayers, u, w, px / 2.5f); if (detail >= 2) line(u - 0.36f, 0.006f, px / 4f, 0.45f) }
+            AircraftPart.COWL -> { set(livery.engine); layers(engineLayers, u, w, px / 2.5f); if (detail >= 2) line(u - 0.36f, 0.006f, px / 4f, 0.45f); if (cowl.isNotEmpty()) cowl(u, v, px) }
             AircraftPart.LIP -> { set(0xC9CDD2); metal = 1f }
             AircraftPart.CORE -> { set(0x6E7074); metal = 0.7f }
             AircraftPart.FAN -> fan(u, v)
-            AircraftPart.TIP -> { set(livery.tip); layers(tipLayers, u, v, 0.02f) }
+            AircraftPart.TIP -> { set(livery.tip); layers(tipLayers, u, v, 0.02f); if (tip.isNotEmpty() && u > 0f) tip(u, v, left, px) }
             AircraftPart.BLADE -> { set(0x26282C); if (u > 0.93f) set(0xE8E9EA); gloss = 0.5f }
             AircraftPart.PYLON -> { set(livery.wing); mix(livery.base, 0.5f); gloss = 0.6f }
             AircraftPart.STRUT -> { set(0xB9BEC4); metal = 0.4f }
@@ -131,6 +134,20 @@ internal class AircraftPaint(val mesh: AircraftMesh, val livery: AircraftLivery,
     }
 
     // region Parts
+
+    /** [around] runs from the top over the right side. Both sides of every engine carry the words. */
+    private fun cowl(along: Float, around: Float, px: Float) {
+        val e = a.engines[0]
+        val left = around > 0.5f
+        val height = (if (left) around - 0.75f else 0.25f - around) * PI.toFloat() * e.diameter
+        for (decal in cowl) decal(decal, along * e.length, height, left, px)
+    }
+
+    /** The upper side of a wing turns into the inner face of its winglet, which is seen from the other side of the aircraft. */
+    private fun tip(up: Float, chord: Float, left: Boolean, px: Float) {
+        val along = a.tipSize * 0.92f * up.pow(1.15f) + abs(chord) * a.tipChord * (1 - 0.66f * up)
+        for (decal in tip) decal(decal, along, a.tipSize * up.pow(1.35f), left == chord > 0, px)
+    }
 
     private fun body(y: Float, girth: Float, z: Float, x: Float, left: Boolean, px: Float) {
         set(livery.base)
@@ -295,10 +312,15 @@ internal class AircraftPaint(val mesh: AircraftMesh, val livery: AircraftLivery,
             val dx = across / d.halfWidth; val dy = up / d.halfHeight
             mix(it, cover((sqrt(dx * dx + dy * dy) - 1.14f) * d.halfHeight, px))
         }
-        d.decal.sample(across / (2 * d.halfWidth) + 0.5f, 0.5f - up / (2 * d.halfHeight), px / (2 * d.halfWidth), sample)
+        d.decal.sample((if (d.forward && !left) -across else across) / (2 * d.halfWidth) + 0.5f, 0.5f - up / (2 * d.halfHeight), px / (2 * d.halfWidth), sample)
         val alpha = sample[3]
         if (alpha <= 0f) return
-        if (d.ink != null) mix(d.ink, alpha) else mix(sample[0], sample[1], sample[2], alpha)
+        if (d.ink != null && d.fade != null) {
+            // Blended before the paint, so a half covered pixel does not turn darker.
+            val t = (0.5f - up / (2 * d.halfHeight)).let { it * it * (3 - 2 * it) }
+            fun part(shift: Int) = LINEAR[d.ink shr shift and 255] * (1 - t) + LINEAR[d.fade shr shift and 255] * t
+            mix(part(16), part(8), part(0), alpha)
+        } else if (d.ink != null) mix(d.ink, alpha) else mix(sample[0], sample[1], sample[2], alpha)
     }
 
     private fun layers(list: Array<LiveryLayer>, x: Float, y: Float, px: Float) { for (layer in list) layer(layer, x, y, px, 1f) }

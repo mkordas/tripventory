@@ -79,6 +79,17 @@ class AircraftGalleryTest {
         assertTrue(shots.size > 200)
     }
 
+    /** The three largest airlines of Poland on the types they fly, close enough to check every letter. */
+    @Test
+    fun lotRyanairAndWizzAreDrawnClose() {
+        val studio = AircraftGallery.studio
+        val shots = listOf("lot-polish-airlines" to "B38M", "lot-polish-airlines" to "B788", "lot-polish-airlines" to "E75S", "ryanair" to "B38M", "ryanair" to "B738", "wizz-air" to "A21N", "wizz-air" to "A320").flatMap { (slug, code) ->
+            val look = studio.resolver.of(studio.catalogue.types.icao(code)!!, slug)!!
+            listOf(AircraftView.orbit(0f, 3f, 0f), AircraftView.orbit(180f, 3f, 0f)).map { AircraftGallery.Shot("$slug $code", look, it) }
+        }
+        AircraftGallery.sheet("poland-close", shots, 2, 1100, 380)
+    }
+
     /** The airlines that fly the most from Polish airports, large enough to compare with photographs. */
     @Test
     fun airlinesOfPolishAirportsAreDrawnLarge() {

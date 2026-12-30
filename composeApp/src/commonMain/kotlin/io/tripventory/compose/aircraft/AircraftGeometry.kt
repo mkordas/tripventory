@@ -304,7 +304,7 @@ internal object AircraftGeometry {
         }
 
         /** A sheet around the sections of [stations], from the trailing edge over the upper side to the lower side. */
-        private fun foil(stations: List<Station>, side: Float, part: Int, half: Float, height: Boolean = false) {
+        private fun foil(stations: List<Station>, side: Float, part: Int, half: Float, height: Boolean = false, down: Boolean = false) {
             val cuts = when (detail) { 0 -> CHORD_0; 1 -> CHORD_1; 2 -> CHORD_2; else -> CHORD_3 }
             val columns = cuts.size * 2 - 1
             val start = vertexCount
@@ -318,7 +318,7 @@ internal object AircraftGeometry {
                     val off = s.chord * (if (upper) camber + t else camber - t * 0.82f)
                     val shade = if (part == AircraftPart.WING) 1 - 0.32f * (1 - smooth(a.width * 0.34f, a.width * 0.34f + a.height * 0.7f, s.x)) else 1f
                     vertex((s.x + nx * off) * side, s.y + at * s.chord, s.z + nz * off,
-                        if (height) row.toFloat() / (stations.size - 1) else s.x / half, if (upper) at + 0.001f else -at - 0.001f, s.y + at * s.chord, shade)
+                        if (height) row.toFloat() / (stations.size - 1) * (if (down) -1 else 1) else s.x / half, if (upper) at + 0.001f else -at - 0.001f, s.y + at * s.chord, shade)
                 }
             }
             sheet(start, stations.size, columns, flip = side < 0, closed = false) { _, _ -> part or side(side) }
@@ -334,11 +334,11 @@ internal object AircraftGeometry {
         private fun tip(end: Station, side: Float) {
             val size = a.tipSize
             val steps = pick(2, 3, 6, 9)
-            fun path(points: (Float) -> Station) = foil(List(steps + 1) { points(it.toFloat() / steps) }, side, AircraftPart.TIP, 1f, height = true)
+            fun path(down: Boolean, points: (Float) -> Station) = foil(List(steps + 1) { points(it.toFloat() / steps) }, side, AircraftPart.TIP, 1f, height = true, down = down)
             /** Bends from the plane of the wing to [upright] degrees within the first part of the way. */
             fun blended(rise: Float, out: Float, upright: Float, back: Float, last: Float, from: Station = end, chordAt: Float = 1f, bend: Float = 0.4f) {
                 val lean = upright * RAD
-                path { t ->
+                path(rise < 0) { t ->
                     val turned = smooth(0f, bend, t)
                     Station(from.x + out * (t + 0.45f * sin(PI.toFloat() * min(1f, t)) * (1 - bend) * 0.4f), from.y + from.chord * (1 - chordAt) + back * t.pow(1.15f),
                         from.z + rise * (if (rise > 0) t.pow(1.35f) else t), from.chord * chordAt * (1 - t) + last * t, from.thick * 0.75f, lean * turned)

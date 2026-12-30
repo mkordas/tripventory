@@ -34,13 +34,14 @@ internal class AircraftGlyphs(raw: String) {
         }
     }
 
-    fun covers(font: String, text: String) = fonts[font]?.glyphs?.keys?.containsAll(text.toList()) == true
+    fun covers(font: String, text: String) = fonts[font.substringBefore('*')]?.glyphs?.keys?.containsAll(text.toList()) == true
 
     /** A word as pixels, together with its size in capital heights: width, and the share of the picture above the middle of the capitals. */
     class Word(val decal: AircraftDecal, val width: Float, val height: Float)
 
     fun word(text: String, font: String, slant: Float, spacing: Float): Word {
-        val face = fonts.getValue(font)
+        val face = fonts.getValue(font.substringBefore('*'))
+        val wide = font.substringAfter('*', "1").toFloat()
         val scale = CAPITAL / face.capital.toFloat()
         // Room for accents above and for letters that reach below the line; the capitals stand exactly in the middle.
         val height = (CAPITAL * 1.72f).roundToInt()
@@ -48,7 +49,7 @@ internal class AircraftGlyphs(raw: String) {
         var advance = 0f
         for (c in text) advance += face.glyphs[c]?.let { it.advance + spacing * face.capital } ?: (face.capital * 0.4f)
         val lean = slant * CAPITAL
-        val width = ceil(advance * scale + lean + 4).toInt().coerceAtLeast(1)
+        val width = ceil(advance * scale * wide + lean + 4).toInt().coerceAtLeast(1)
         val image = ImageBitmap(width, height)
         val canvas = Canvas(image)
         val paint = Paint().apply { color = Color.White; isAntiAlias = true }
@@ -59,11 +60,11 @@ internal class AircraftGlyphs(raw: String) {
                 canvas.save()
                 canvas.translate(x, baseline)
                 if (slant != 0f) canvas.skew(-slant, 0f)
-                canvas.scale(scale, scale)
+                canvas.scale(scale * wide, scale)
                 canvas.drawPath(PathParser().parsePathString(glyph.path).toPath(), paint)
                 canvas.restore()
             }
-            x += (glyph?.let { it.advance + spacing * face.capital } ?: (face.capital * 0.4f)) * scale
+            x += (glyph?.let { it.advance + spacing * face.capital } ?: (face.capital * 0.4f)) * scale * wide
         }
         return Word(decal(image), width / CAPITAL.toFloat(), height / CAPITAL.toFloat())
     }
@@ -123,7 +124,7 @@ internal object AircraftDecalPlacer {
         val finY = AircraftPaint.finMiddle(a)
         // A mark inside of a painted disc stays exactly where the disc is.
         val free = livery.layers.none { it.frame == LiveryFrame.FIN && it.shape == LiveryShape.DISC }
-        fun onFin(decal: AircraftDecal, x: Float, y: Float, halfWidth: Float, halfHeight: Float, ink: Int?, plate: Int?, turn: Float = 0f) {
+        fun onFin(decal: AircraftDecal, x: Float, y: Float, halfWidth: Float, halfHeight: Float, ink: Int?, plate: Int?, turn: Float = 0f, mark: LiveryMark? = null) {
             val room = 1 - hidden
             var centre = finY + (x + (hidden + y * room - y) * 0.6f) * a.finHeight
             val height = (hidden + y * room) * a.finHeight
@@ -136,15 +137,25 @@ internal object AircraftDecalPlacer {
                 while (2 * halfWidth * scale > (trail() - lead()) * 0.92f && scale > 0.45f) scale *= 0.96f
                 centre = centre.coerceIn(lead() + halfWidth * scale, maxOf(lead() + halfWidth * scale, trail() - halfWidth * scale))
             }
-            fin += PlacedDecal(decal, centre, mesh.finRootZ + height, halfWidth * scale, halfHeight * scale, ink, plate, turn = turn)
+            fin += PlacedDecal(decal, centre, mesh.finRootZ + height, halfWidth * scale, halfHeight * scale, ink, plate, turn = turn, fade = mark?.fade, forward = mark?.forward == true)
         }
+        val cowl = ArrayList<PlacedDecal>()
+        val tip = ArrayList<PlacedDecal>()
+        // Only a device that stands up is wide enough to carry something.
+        val upright = a.tip == AircraftTip.SHARKLET || a.tip == AircraftTip.BLENDED || a.tip == AircraftTip.SPLIT || a.tip == AircraftTip.FEATHER || a.tip == AircraftTip.CANTED
+        val nacelle = a.engines.firstOrNull()?.takeIf { it.blades == 0 && (it.mount == AircraftMount.WING || it.mount == AircraftMount.REAR) }
         for (m in livery.marks) {
             if (mark == null) continue
+            if (m.on == LiveryFrame.TIP) {
+                val halfHeight = m.size * a.tipSize / 2
+                if (upright) tip += PlacedDecal(mark, m.x * a.tipSize, m.y * a.tipSize, halfHeight * mark.width / mark.height, halfHeight, m.ink, null, forward = m.forward)
+                continue
+            }
             val unit = if (m.onFin) a.finHeight else a.height
             val halfHeight = m.size * unit / 2
             val halfWidth = halfHeight * mark.width / mark.height
-            if (m.onFin) onFin(mark, m.x, m.y, halfWidth, halfHeight, m.ink, m.plate)
-            else body += PlacedDecal(mark, m.x * a.length, AircraftPaint.arc(a, m.y), halfWidth, halfHeight, m.ink, m.plate)
+            if (m.onFin) onFin(mark, m.x, m.y, halfWidth, halfHeight, m.ink, m.plate, mark = m)
+            else body += PlacedDecal(mark, m.x * a.length, AircraftPaint.arc(a, m.y), halfWidth, halfHeight, m.ink, m.plate, fade = m.fade, forward = m.forward)
         }
         var next = (a.doors[0].takeIf { it < 0.25f } ?: 0.08f) * a.length + 0.9f
         class Line(val word: AircraftGlyphs.Word, val y: Float, val halfWidth: Float, val halfHeight: Float, val title: LiveryTitle)
@@ -152,6 +163,13 @@ internal object AircraftDecalPlacer {
         for (t in livery.titles) {
             if (!glyphs.covers(t.font, t.text)) continue
             val word = word(t)
+            if (t.on == LiveryFrame.ENGINE || t.on == LiveryFrame.TIP) {
+                val capital = t.size * (if (t.on == LiveryFrame.TIP) a.tipSize else nacelle?.diameter ?: 0f)
+                val halfWidth = word.width * capital / 2; val halfHeight = word.height * capital / 2
+                if (t.on == LiveryFrame.TIP) { if (upright) tip += PlacedDecal(word.decal, t.x * a.tipSize, t.y * a.tipSize, halfWidth, halfHeight, t.color, null, turn = t.turn) }
+                else if (nacelle != null) cowl += PlacedDecal(word.decal, t.x * nacelle.length, t.y * nacelle.diameter / 2, halfWidth, halfHeight, t.color, null)
+                continue
+            }
             val unit = if (t.onFin) a.finHeight else a.height
             var capital = t.size * unit
             // A long title never runs into the cockpit and never past the middle of a short body.
@@ -168,11 +186,11 @@ internal object AircraftDecalPlacer {
         for (l in lines) body += PlacedDecal(l.word.decal, l.y, AircraftPaint.arc(a, l.title.y), l.halfWidth, l.halfHeight, l.title.color, null, rightY = if (l.title.stays) l.y else from + to - l.y)
         val registration = appearance.registration
         if (registration != null && registration.length in 3..8 && mesh.detail >= 2 && glyphs.covers("medium", registration)) {
-            val title = LiveryTitle(false, registration, "medium", if (ProceduralLiveryGenerator.luminance(livery.base) > 0.25f) 0x2A303A else 0xF4F5F7, 0.72f, -0.18f, 0.085f, 0f, 0.05f)
+            val title = LiveryTitle(LiveryFrame.BODY, registration, "medium", if (ProceduralLiveryGenerator.luminance(livery.base) > 0.25f) 0x2A303A else 0xF4F5F7, 0.72f, -0.18f, 0.085f, 0f, 0.05f)
             val word = word(title)
             val capital = title.size * a.height
             body += PlacedDecal(word.decal, title.x * a.length, AircraftPaint.arc(a, title.y), word.width * capital / 2, word.height * capital / 2, title.color, null)
         }
-        return AircraftPaint(mesh, livery, body, fin)
+        return AircraftPaint(mesh, livery, body, fin, cowl, tip)
     }
 }
