@@ -287,16 +287,20 @@ class OfflineReadCache(
     suspend fun grantVisitTimeline(attempt: Long, fresh: List<VisitTimelineEntryDto>): Boolean {
         val scope = KEY_VISIT_TIMELINE
         val epoch = cacheEpoch
+        currentCoroutineContext().ensureActive()
+        if (cacheEpoch != epoch || !currentPrivateRead(scope, attempt)) return false
         val recovering = privateReadDenied(scope)
         val serializer = ListSerializer(VisitTimelineEntryDto.serializer())
-        val encoded = if (recovering) {
+        if (!recovering) {
+            save(scope, serializer, fresh)
+            return cacheEpoch == epoch && currentPrivateRead(scope, attempt) && !privateReadDenied(scope)
+        }
+        val encoded = run {
             runCatching { json.encodeToString(serializer, fresh) }.getOrNull() ?: return false
-        } else null
+        }
         if (!resolvePrivateReadInternal(scope, attempt, true, listOf(scope, KEY_VISITS), null,
                 countryProgress = null, visitTimelineRecovery = encoded)) return false
         currentCoroutineContext().ensureActive()
-        if (cacheEpoch != epoch || !currentPrivateRead(scope, attempt) || privateReadDenied(scope)) return false
-        if (!recovering) save(scope, serializer, fresh)
         return cacheEpoch == epoch && currentPrivateRead(scope, attempt) && !privateReadDenied(scope)
     }
 

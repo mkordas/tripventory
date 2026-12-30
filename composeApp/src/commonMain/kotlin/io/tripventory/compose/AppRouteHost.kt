@@ -256,6 +256,9 @@ internal fun AppRouteHost(
         },
         io.tripventory.compose.countryprofile.LocalOpenCountryProfile provides quickActions.onOpenCountryProfile,
         LocalPlaceQuickActions provides quickActions,
+        io.tripventory.compose.wrapped.LocalOpenMotionStory provides { launch ->
+            navigate(AppRoute.WrappedStory(launch.copy(origin = launch.origin ?: AppRoutes.toHash(route))))
+        },
     ) {
     TripventoryTheme {
         MarginaliaShareDialog(marginalia, strings)
@@ -436,6 +439,7 @@ internal fun AppRouteHost(
                 savedFlights = state.savedFlights,
                 pendingMutations = pendingMutations,
                 flightHistoryAvailability = flightHistoryAvailability,
+                briefingMutations = briefingMutations,
                 airportCatalogue = airportCatalogue,
                 airportCatalogueRefreshPending = airportCatalogueRefreshPending,
                 readCache = readCache,
@@ -910,6 +914,11 @@ internal fun AppRouteHost(
                             aircraftTypeApi = activeAircraftTypeApi,
                             journey = (route as? AppRoute.WrappedJourney)?.let { io.tripventory.shared.domain.wrapped.WrappedRange.parse(it.from, it.to) },
                             worldmark = route == AppRoute.WrappedWorldmark,
+                            story = (route as? AppRoute.WrappedStory)?.launch,
+                            onStoryClosed = {
+                                val origin = (route as? AppRoute.WrappedStory)?.launch?.origin
+                                navigate(origin?.let(AppRoutes::parse) ?: AppRoute.Achievements)
+                            },
                             placeCatalogue = placeCatalogue,
                             exploreStore = exploreStore,
                             exportController = motionExportController,

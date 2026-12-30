@@ -246,9 +246,11 @@ internal fun FlightDetailPage(
                         io.tripventory.compose.flight.journey.FlightJourneyEntryButton(flight.id, strings, onOpenJourney)
                         if (filmOwnerCurrent != null && briefingReadCache != null)
                             io.tripventory.compose.wrapped.film.FlightFilmEntry(flight.id, briefingReadCache, airportCatalogue, filmOwnerCurrent, strings)
-                        io.tripventory.compose.flight.preview.BestWindowCard(
-                            flight, airports, briefingReadCache, strings, onOpenPlace,
-                        )
+                        if (!briefingBlockedByPendingCorrection) {
+                            io.tripventory.compose.flight.preview.BestWindowCard(
+                                flight, airports, briefingReadCache, strings, onOpenPlace,
+                            )
+                        }
                         if (!briefingBlockedByPendingCorrection) io.tripventory.compose.flight.preview.FlownPastCard(
                             flight, briefingReadCache, strings, onOpenPlace, canReadBriefing,
                         )
@@ -295,6 +297,12 @@ internal fun FlightDetailPage(
                         }
                         if (!wide) FlightWeatherCard(origin, shownDestination, airports, weatherSource, strings)
                         FlightDetailPanel(Modifier.testTag("flight-detail-actions-panel"), title = strings.text(UiTextAviation.FLIGHTD_ACTIONS_TITLE), icon = TripventoryIcons.Tune) {
+                            io.tripventory.compose.wrapped.MotionShareAction(
+                                visible = io.tripventory.shared.domain.motion.MotionShareEligibility.completedFlight(flight.status),
+                                labelKey = io.tripventory.compose.wrapped.MotionShareLabels.JOURNEY,
+                                testTag = "flight-share-video",
+                                launch = io.tripventory.compose.wrapped.activityStory(flight.id),
+                            )
                             FlightActionsRow(flight, origin, shownDestination, departureLocal, arrivalLocal, airports, api, strings, onRemoved, onCancel)
                         }
                     }

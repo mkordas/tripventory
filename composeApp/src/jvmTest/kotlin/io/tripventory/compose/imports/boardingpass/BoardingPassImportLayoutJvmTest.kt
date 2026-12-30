@@ -39,6 +39,7 @@ import io.tripventory.shared.api.AirportSnapshotEntryDto
 import io.tripventory.shared.domain.bcbp.PassFields
 import io.tripventory.shared.domain.bcbp.PassengerHint
 import org.jetbrains.skia.EncodedImageFormat
+import java.awt.EventQueue
 import java.io.File
 import java.lang.reflect.Proxy
 import kotlin.test.AfterTest
@@ -295,8 +296,9 @@ class BoardingPassImportLayoutJvmTest {
         }
     }
 
+    // Keep login changes, disposal and manual frames on the same thread as desktop text field callbacks.
     @Test
-    fun accountSwitchOnTheImportScreenDropsReviewAndCapture() {
+    fun accountSwitchOnTheImportScreenDropsReviewAndCapture() = EventQueue.invokeAndWait {
         val fake = FakeCapture()
         val calls = mutableListOf<Pair<String, Any?>>()
         Screen(fake, hub = recordingApi(calls)).use { screen ->
@@ -315,7 +317,7 @@ class BoardingPassImportLayoutJvmTest {
     }
 
     @Test
-    fun sameSubjectNewLoginRejectsOldConfirmationAndLateNativeResultBeforeDisposal() {
+    fun sameSubjectNewLoginRejectsOldConfirmationAndLateNativeResultBeforeDisposal() = EventQueue.invokeAndWait {
         val fake = FakeCapture()
         val calls = mutableListOf<Pair<String, Any?>>()
         Screen(fake, hub = recordingApi(calls)).use { screen ->
