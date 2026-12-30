@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.parallel.Isolated
 import java.net.URI
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse
@@ -17,6 +18,10 @@ import java.util.regex.Pattern
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
+// This class captures actual trusted-pointer and display-frame cadence. Another
+// simultaneous browser class makes those physical host measurements ambiguous.
+// Keep every 60 FPS and interaction assertion, but isolate this qualification.
+@Isolated
 class MappaMundiWebE2ETest : WebE2ESupport() {
     private fun seedAtlas() {
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")

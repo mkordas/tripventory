@@ -1509,7 +1509,8 @@ class OverviewWebE2ETest : WebE2ESupport() {
 
         fun awaitCommittedCopy(after: Int): String {
             try {
-                page.waitForCondition { committedManifests() > after }
+                page.waitForFunction("after => window.overviewQuotaAudit.committedManifests > after", after,
+                    Page.WaitForFunctionOptions().setTimeout(30000.0)).dispose()
             } catch (failure: com.microsoft.playwright.TimeoutError) {
                 // Diagnose which real publication boundary was reached, without
                 // logging any payload, generation identifiers, or account data.

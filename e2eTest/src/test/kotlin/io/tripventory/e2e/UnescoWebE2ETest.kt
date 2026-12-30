@@ -432,7 +432,7 @@ class UnescoWebE2ETest : WebE2ESupport() {
         val pager = page.locator("#world-set-more-unesco-sights")
         toggle.scrollComposeInMainList()
         assertThat(rows).hasCount(0)
-        toggle.clickComposeInMainList(minimumStableMillis = 350L)
+        toggle.clickPaintedControl("main-scroll-list")
         val taj = rows.filter(Locator.FilterOptions().setHasText("Taj Mahal"))
         assertThat(taj).hasCount(1, com.microsoft.playwright.assertions.LocatorAssertions.HasCountOptions().setTimeout(15000.0))
         assertThat(taj).hasAttribute("id", Pattern.compile(".*-published"))
@@ -455,7 +455,7 @@ class UnescoWebE2ETest : WebE2ESupport() {
         assertThat(toggle).hasAttribute("aria-label", "Show items")
         assertThat(pager).hasCount(0)
         assertThat(rows).hasCount(0)
-        toggle.clickComposeInMainList(minimumStableMillis = 350L)
+        toggle.clickPaintedControl("main-scroll-list")
         assertThat(toggle).hasAttribute("aria-label", "Hide items")
         assertThat(pager).hasCount(1)
         assertThat(rows).hasCount(30,

@@ -169,6 +169,31 @@ internal suspend fun refreshOverviewRarityScrollMirror(
     return restored == before && mirrorNeedsRefresh(restored) == false
 }
 
+/** Compose Web 1.13 clears its native scroll-offset bookkeeping when ScrollBy
+ * semantics is removed. Re-enable in finally, and only after a bounded confirmed
+ * mismatch: preserving the LazyListState avoids replacing the whole accessibility tree.
+ * No DOM write, pointer synthesis, or scroll movement is performed here. */
+internal suspend fun resetOverviewMirrorScrollRange(
+    current: () -> Boolean,
+    scrollActive: () -> Boolean?,
+    setEnabled: (Boolean) -> Unit,
+    nextFrame: suspend () -> Unit,
+): Boolean {
+    if (!current() || scrollActive() != true) return false
+    setEnabled(false)
+    try {
+        repeat(3) {
+            nextFrame()
+            currentCoroutineContext().ensureActive()
+            if (!current()) return false
+            if (scrollActive() == false) return true
+        }
+        return false
+    } finally {
+        setEnabled(true)
+    }
+}
+
 /** A missing or still mounting accessibility shelf is not proof of alignment.
  * Observe real frames until a stable aligned mirror is witnessed; allow at most
  * two corrective pulses during an owner/route/gesture-bound return. */
@@ -180,8 +205,10 @@ internal suspend fun settleOverviewRarityScrollMirror(
     pulsePx: Float,
     move: suspend (Float) -> Float,
     nextFrame: suspend () -> Unit,
+    resetRange: suspend () -> Boolean = { false },
 ): Boolean {
     var aligned = 0
+    var resetAttempted = false
     var pulses = 0
     while (current()) {
         val observed = settledOverviewRarityFrame(current, frame, nextFrame)
@@ -189,6 +216,13 @@ internal suspend fun settleOverviewRarityScrollMirror(
             false -> if (++aligned >= 8) return true
             true -> {
                 aligned = 0
+                if (!resetAttempted) {
+                    resetAttempted = true
+                    if (resetRange()) {
+                        nextFrame()
+                        continue
+                    }
+                }
                 if (++pulses > 2) return false
                 refreshOverviewRarityScrollMirror(current, frame, position, mirrorNeedsRefresh, pulsePx, move, nextFrame)
             }
@@ -234,24 +268,61 @@ internal fun overviewRarityOffset(saved: Int, viewportStart: Int, viewportEnd: I
 internal fun overviewRarityClipped(offset: Int, size: Int, start: Int, end: Int): Boolean =
     size <= 0 || end <= start || overviewRarityOffset(offset, start, end, size) != offset
 
-/** A browser Forward may re-enter only this same previously captured round trip. */
-internal fun mayRearmOverviewRarity(previousOverview: Boolean, sameRoot: Boolean, currentPayload: Boolean,
-    sameGesture: Boolean): Boolean = previousOverview && sameRoot && currentPayload && sameGesture
+/** A browser Forward may retain the inert anchor while its payload is loading.
+ * It may not act until canAcknowledge observes the same authorized shelf and item. */
+internal fun mayRearmOverviewRarity(previousOverview: Boolean, sameRoot: Boolean, currentOwnerStamp: Boolean,
+    sameGesture: Boolean): Boolean = previousOverview && sameRoot && currentOwnerStamp && sameGesture
+
+/** Rearming an inert location must not authorize movement or render a stale payload.
+ * Recheck the live receipt and exact target when the returning shelf actually mounts. */
+internal fun mayAcknowledgeOverviewRarity(ownerAndRouteCurrent: Boolean, shelfVisible: Boolean,
+    ownerStampCurrent: Boolean, payloadCurrent: Boolean, exactRootPresent: Boolean): Boolean =
+    ownerAndRouteCurrent && shelfVisible && ownerStampCurrent && payloadCurrent && exactRootPresent
 
 private enum class RarityLayoutReadiness { WAITING, READY, RETIRED }
 
 /** First real mounted layout, not the detached LazyListState's previous geometry. A live user
  * gesture retires this return, even if its scroll finished before the next layout frame. */
-internal suspend fun awaitOverviewRarityLayout(ready: () -> Boolean, current: () -> Boolean): Boolean =
-    withTimeoutOrNull(4_000L) {
-        snapshotFlow {
+internal suspend fun awaitOverviewRarityLayout(
+    ready: () -> Boolean,
+    current: () -> Boolean,
+    nextFrame: suspend () -> Unit = {},
+): Boolean = withTimeoutOrNull(4_000L) {
+    // The first attached layout can still carry the previous dashboard's
+    // ready flag. Let the returning route publish its loading state before
+    // committing the one-shot restoration to that placement.
+    var confirmed = false
+    while (!confirmed) {
+        val state = snapshotFlow {
             when {
                 !current() -> RarityLayoutReadiness.RETIRED
                 ready() -> RarityLayoutReadiness.READY
                 else -> RarityLayoutReadiness.WAITING
             }
-        }.first { it != RarityLayoutReadiness.WAITING } == RarityLayoutReadiness.READY
-    } == true
+        }.first { it != RarityLayoutReadiness.WAITING }
+        if (state == RarityLayoutReadiness.RETIRED) return@withTimeoutOrNull false
+        repeat(2) {
+            nextFrame()
+            if (!current()) return@withTimeoutOrNull false
+        }
+        confirmed = ready()
+    }
+    true
+} == true
+
+/** A loading predecessor suspends restoration within the caller's existing
+ * deadline. Loss of the anchor or movement by another actor retires it. */
+internal suspend fun awaitOverviewRarityDrift(
+    allowed: () -> Boolean,
+    ready: () -> Boolean,
+    framed: () -> Boolean,
+): Boolean = snapshotFlow {
+    when {
+        !allowed() -> false
+        ready() && !framed() -> true
+        else -> null
+    }
+}.first { it != null } == true && allowed() && ready()
 
 /** Browser Back and the explicit Overview link restore the real trophy item, not an earlier
  * large card whose height may have changed while the detail route was open. */
@@ -259,6 +330,7 @@ internal suspend fun LazyListState.restoreOverviewRarityAnchor(
     anchor: OverviewRarityAnchor,
     current: () -> Boolean,
     onFramed: suspend () -> Unit = {},
+    ready: () -> Boolean = { true },
 ) {
     fun position() = OverviewRarityScrollPosition(firstVisibleItemIndex, firstVisibleItemScrollOffset)
     // The caller has witnessed the current mounted layout. Only movements AFTER it are
@@ -267,7 +339,7 @@ internal suspend fun LazyListState.restoreOverviewRarityAnchor(
     fun allowed() = mayRestoreOverviewRarity(current(), isScrollInProgress, expected, position())
     suspend fun move(index: Int, offset: Int = 0): Boolean {
         currentCoroutineContext().ensureActive()
-        if (!allowed()) return false
+        if (!allowed() || !ready()) return false
         scrollToItem(index, offset)
         // Reattachment and our own move can remeasure until the next real frame.
         // Capture the resulting position only then, without mistaking it for user intent.
@@ -275,7 +347,7 @@ internal suspend fun LazyListState.restoreOverviewRarityAnchor(
         currentCoroutineContext().ensureActive()
         if (!current() || isScrollInProgress) return false
         expected = position()
-        return true
+        return awaitOverviewRarityDrift(::allowed, ready) { false }
     }
     fun shelf() = layoutInfo.visibleItemsInfo.firstOrNull { it.key == OVERVIEW_RARITY_ITEM_KEY }
     fun framed(): Boolean {
@@ -317,10 +389,7 @@ internal suspend fun LazyListState.restoreOverviewRarityAnchor(
     // atlas reflow. Observe clipping only inside the caller's existing budget.
     // A real gesture, ownership loss, or unrelated movement still retires it.
     while (allowed()) {
-        val drifted = snapshotFlow {
-            if (!allowed()) false else if (!framed()) true else null
-        }.first { it != null }
-        if (drifted != true || !allowed()) return
+        if (!awaitOverviewRarityDrift(::allowed, ready, ::framed)) return
         if (!findAndFrame(lastIndex)) return
         acknowledgeFrame()
         lastIndex = shelf()?.index ?: return
@@ -331,7 +400,7 @@ internal fun overviewRarityScrollKey(key: Key, type: KeyEventType): Boolean =
     type == KeyEventType.KeyDown && key in setOf(Key.DirectionUp, Key.DirectionDown, Key.PageUp, Key.PageDown,
         Key.MoveHome, Key.MoveEnd, Key.Spacebar, Key.Tab)
 
-internal class OverviewRarityNavigation(val open: (String) -> Unit, val listModifier: Modifier)
+internal class OverviewRarityNavigation(val open: (String) -> Unit, val listModifier: Modifier, val scrollEnabled: Boolean)
 
 /** A captured anchor belongs to one account/cache and one detail round trip. Consume it
  * on return, never on a later refresh/regrant, and do not interrupt a current user scroll. */
@@ -359,6 +428,7 @@ internal fun rememberOverviewRarityNavigation(
     val findsNow by rememberUpdatedState(state)
     val readyNow by rememberUpdatedState(predecessorsReady)
     val positioned = remember(route, list) { mutableStateOf(false) }
+    val scrollEnabled = remember(route, list) { mutableStateOf(true) }
     val userScrollEpoch = remember(accountNamespace, readCache) { mutableLongStateOf(0L) }
     val density = LocalDensity.current.density
     val listModifier = if (route != AppRoute.Overview) Modifier else Modifier
@@ -383,9 +453,10 @@ internal fun rememberOverviewRarityNavigation(
         }
     fun onOverview(): Boolean = routeState.value == AppRoute.Overview &&
         platformRouteHash().let { it.isBlank() || AppRoutes.parse(it) == AppRoute.Overview }
-    fun canAcknowledge(captured: OverviewRarityAnchor): Boolean =
-        ownerActive.value && onOverview() && visibleNow && captured.currentFor(readCache) &&
-            findsNow.payloadCurrent(readCache) && findsNow.cached?.result?.items?.any { it.geoEntityId == captured.root } == true
+    fun canAcknowledge(captured: OverviewRarityAnchor): Boolean = mayAcknowledgeOverviewRarity(
+        ownerActive.value && onOverview(), visibleNow, captured.currentFor(readCache),
+        findsNow.payloadCurrent(readCache), findsNow.cached?.result?.items?.any { it.geoEntityId == captured.root } == true,
+    )
     fun canRestore(captured: OverviewRarityAnchor): Boolean = readyNow && canAcknowledge(captured)
     LaunchedEffect(route, list, readCache) {
         val departedOverview = previousRoute == AppRoute.Overview
@@ -397,8 +468,7 @@ internal fun rememberOverviewRarityNavigation(
             forwardAnchor = null
             if (anchor == null && previous != null && mayRearmOverviewRarity(
                     departedOverview, root == previous.root,
-                    ownerActive.value && previous.currentFor(readCache) && findsNow.payloadCurrent(readCache) &&
-                        findsNow.cached?.result?.items?.any { it.geoEntityId == previous.root } == true,
+                    ownerActive.value && previous.currentFor(readCache),
                     userScrollEpoch.longValue == previous.userScrollEpoch)) {
                 anchor = previous
             }
@@ -415,7 +485,8 @@ internal fun rememberOverviewRarityNavigation(
             fun currentShelf() = active() && positioned.value && canAcknowledge(captured)
             // Retain the inert, exact round-trip witness even if a predecessor's
             // receipt is temporarily loading. Forward rearm still requires the
-            // same root, live payload, account, revocation stamp and gesture epoch.
+            // same root, account, revocation stamp and gesture epoch. The live
+            // payload remains required before moving or acknowledging the shelf.
             if (active()) forwardAnchor = captured
             // A returning dashboard can mount before the authorized shelf is
             // composed. Wait for its data as well as layout, but retire on any
@@ -423,9 +494,9 @@ internal fun rememberOverviewRarityNavigation(
             if (awaitOverviewRarityLayout({
                     positioned.value && list.layoutInfo.totalItemsCount > 0 &&
                         !list.isScrollInProgress && canRestore(captured)
-                }, ::active) && current()) {
+                }, ::active, { withFrameNanos { } }) && current()) {
                 withTimeoutOrNull(900L) {
-                    list.restoreOverviewRarityAnchor(captured, ::current)
+                    list.restoreOverviewRarityAnchor(captured, ::currentShelf, ready = { readyNow })
                 }
             }
             // The canvas can be correctly restored even if the native accessibility
@@ -445,6 +516,16 @@ internal fun rememberOverviewRarityNavigation(
                         pulsePx = 2f * density,
                         move = { if (currentShelf()) list.scrollBy(it) else 0f },
                         nextFrame = { withFrameNanos { } },
+                        resetRange = {
+                            if (!currentShelf()) false else withTimeoutOrNull(250L) {
+                                resetOverviewMirrorScrollRange(
+                                    current = ::active,
+                                    scrollActive = ::platformOverviewMirrorScrollActive,
+                                    setEnabled = { scrollEnabled.value = it },
+                                    nextFrame = { withFrameNanos { } },
+                                )
+                            } == true
+                        },
                     )
             }
         }
@@ -462,7 +543,7 @@ internal fun rememberOverviewRarityNavigation(
         anchor = list.captureOverviewRarityAnchor(root, readCache, stamp, userScrollEpoch.longValue)
         navigate(AppRoute.EntityCard(root, overviewRoot = root))
     }
-    return OverviewRarityNavigation(open, listModifier)
+    return OverviewRarityNavigation(open, listModifier, scrollEnabled.value)
 }
 
 internal typealias RarestFindsCache = RarestFindsCacheDto
@@ -501,6 +582,16 @@ internal fun loadRarestFindsCache(cache: OfflineReadCache, languageTag: String):
     return stampedRarestFinds(cache, cached, stamp, fresh = false)
 }
 
+/** A durable refusal survives route, language, refresh and connectivity changes. */
+internal class RarestFindsRetryGate(initialGeneration: Int) {
+    private var consumed = initialGeneration
+    fun mayRead(denied: Boolean, generation: Int): Boolean {
+        val explicit = generation > consumed
+        if (explicit) consumed = generation
+        return !denied || explicit
+    }
+}
+
 /** Hoisted above the lazy list: scrolling, changing the recap year or recomposition never reloads this lifetime shelf. */
 @Composable
 internal fun rememberRarestFinds(
@@ -509,22 +600,28 @@ internal fun rememberRarestFinds(
     accountNamespace: String,
     languageTag: String,
     enabled: Boolean,
-    refreshKey: Any?
+    refreshKey: Any?,
+    retryGeneration: Int,
 ): RarestFindsState {
     val key = OfflineReadCache.KEY_RAREST_FINDS
     val denied by readCache.privateReadDenials.collectAsState()
     val revocations by readCache.privateReadRevocations.collectAsState()
     val disconnected by OfflineMode.disconnected.collectAsState()
     var state by remember(api, accountNamespace, languageTag, readCache) { mutableStateOf(RarestFindsState()) }
+    val retryGate = remember(readCache, accountNamespace) { RarestFindsRetryGate(retryGeneration) }
     // Observe revocations synchronously in rendering, but do not make a refusal
     // itself start another automatic request.
-    LaunchedEffect(api, readCache, accountNamespace, languageTag, enabled, refreshKey, disconnected) {
+    LaunchedEffect(api, readCache, accountNamespace, languageTag, enabled, refreshKey, disconnected, retryGeneration) {
         if (!enabled) return@LaunchedEffect
         val initial = readCache.privateReadRevocations.value
         val cached = state.takeIf { it.payloadCurrent(readCache) } ?: loadRarestFindsCache(readCache, languageTag)
         if (disconnected) {
             state = cached?.copy(fresh = false, loading = false, failed = false)
                 ?: RarestFindsState(loading = false, failed = true)
+            return@LaunchedEffect
+        }
+        if (!retryGate.mayRead(readCache.privateReadDenied(key), retryGeneration)) {
+            state = RarestFindsState(loading = false, failed = true)
             return@LaunchedEffect
         }
         state = cached?.copy(fresh = false, loading = true, failed = false) ?: RarestFindsState()
@@ -547,12 +644,16 @@ internal fun rememberRarestFinds(
         val fresh = response.getOrNull()
         if (fresh != null) {
             val next = RarestFindsCache(languageTag, Clock.System.now().toString(), fresh)
-            if (!readCache.grantRarestFinds(attempt, next)) return@LaunchedEffect
+            val granted = readCache.grantRarestFinds(attempt, next, ::current)
             currentCoroutineContext().ensureActive()
-            if (!current() || readCache.privateReadDenied(key)) return@LaunchedEffect
+            if (!current()) return@LaunchedEffect
+            if (!granted || readCache.privateReadDenied(key)) {
+                state = RarestFindsState(loading = false, failed = true)
+                return@LaunchedEffect
+            }
             val stamp = readCache.privateReadRevocations.value
             val projection = stampedRarestFinds(readCache, next, stamp, fresh = true)
-            if (current() && projection != null) state = projection
+            if (current()) state = projection ?: RarestFindsState(loading = false, failed = true)
         } else {
             state = cached?.takeIf { it.payloadCurrent(readCache) }?.copy(fresh = false, loading = false, failed = true)
                 ?: RarestFindsState(loading = false, failed = true)

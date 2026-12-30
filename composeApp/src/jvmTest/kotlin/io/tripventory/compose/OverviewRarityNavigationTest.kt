@@ -23,6 +23,59 @@ import kotlin.test.assertTrue
 
 class OverviewRarityNavigationTest {
     @Test
+    fun `durable refusal consumes one explicit retry generation but never an ordinary refresh`() {
+        val gate = RarestFindsRetryGate(3)
+        assertFalse(gate.mayRead(true, 3))
+        assertTrue(gate.mayRead(true, 4))
+        assertFalse(gate.mayRead(true, 4))
+        assertFalse(gate.mayRead(true, 3))
+        assertTrue(gate.mayRead(false, 4))
+        assertFalse(gate.mayRead(true, 4))
+        assertTrue(gate.mayRead(true, 5))
+        // Recreated screen with a preexisting denial must not replay old approval.
+        assertFalse(RarestFindsRetryGate(5).mayRead(true, 5))
+    }
+
+    @Test
+    fun `a late loading predecessor suspends drift correction until ready unless the anchor moved`() = runTest {
+        val ready = mutableStateOf(true)
+        val framed = mutableStateOf(true)
+        val offset = mutableStateOf(400)
+        fun watch() = async {
+            awaitOverviewRarityDrift({ offset.value == 400 }, { ready.value }, { framed.value })
+        }
+        val waiting = watch()
+        runCurrent()
+        Snapshot.withMutableSnapshot { ready.value = false; framed.value = false }
+        runCurrent()
+        assertFalse(waiting.isCompleted)
+        Snapshot.withMutableSnapshot { ready.value = true }
+        assertTrue(waiting.await())
+        Snapshot.withMutableSnapshot { ready.value = false }
+        val retired = watch()
+        runCurrent()
+        Snapshot.withMutableSnapshot { offset.value = 401; ready.value = true }
+        assertFalse(retired.await())
+    }
+
+    @Test
+    fun `return ignores a stale ready frame while the dashboard remounts`() = runTest {
+        val ready = mutableStateOf(true)
+        var frames = 0
+        val waiting = async {
+            awaitOverviewRarityLayout({ ready.value }, { true }) {
+                if (++frames == 1) Snapshot.withMutableSnapshot { ready.value = false }
+            }
+        }
+        runCurrent()
+        assertFalse(waiting.isCompleted)
+        Snapshot.withMutableSnapshot { ready.value = true }
+        assertTrue(waiting.await())
+        var live = true
+        assertFalse(awaitOverviewRarityLayout({ true }, { live }) { live = false })
+    }
+
+    @Test
     fun `confirmed mirror mismatch publishes two opposite real scrolls and preserves the shelf`() = runTest {
         val shelf = OverviewRarityFrame(7, 620, 150, 0, 880)
         var current = shelf
@@ -190,14 +243,87 @@ class OverviewRarityNavigationTest {
     }
 
     @Test
-    fun `only the same current round trip can be rearmed by Forward`() {
-        assertTrue(mayRearmOverviewRarity(true, true, true, true))
+    fun `confirmed native range reset does not move the retained viewport`() = runTest {
+        val shelf = OverviewRarityFrame(7, 620, 150, 0, 880)
+        var stale = true
+        var resets = 0
+        assertTrue(settleOverviewRarityScrollMirror(
+            current = { true }, frame = { shelf },
+            position = { OverviewRarityScrollPosition(5, 120) },
+            mirrorNeedsRefresh = { stale }, pulsePx = 2f,
+            move = { error("Range reset should leave the canvas still") },
+            nextFrame = {},
+            resetRange = { resets++; stale = false; true },
+        ))
+        assertEquals(1, resets)
+    }
+
+    @Test
+    fun `native scroll range is removed for at most three frames and always restored`() = runTest {
+        val changes = mutableListOf<Boolean>()
+        var frame = 0
+        assertTrue(resetOverviewMirrorScrollRange(
+            current = { true },
+            scrollActive = { if (frame == 0) true else if (frame == 1) null else false },
+            setEnabled = { changes += it },
+            nextFrame = { frame++ },
+        ))
+        assertEquals(2, frame)
+        assertEquals(listOf(false, true), changes)
+        changes.clear()
+        frame = 0
+        assertFalse(resetOverviewMirrorScrollRange({ true }, { true }, { changes += it }) { frame++ })
+        assertEquals(3, frame)
+        assertEquals(listOf(false, true), changes)
+    }
+
+    @Test
+    fun `scroll range restores immediately when user intent retires round trip`() = runTest {
+        val changes = mutableListOf<Boolean>()
+        var current = true
+        assertFalse(resetOverviewMirrorScrollRange({ current }, { true }, { changes += it }) { current = false })
+        assertEquals(listOf(false, true), changes)
+        changes.clear()
+        assertFalse(resetOverviewMirrorScrollRange({ true }, { null }, { changes += it }) { error("must not wait") })
+        assertTrue(changes.isEmpty())
+    }
+
+    @Test
+    fun `only the same authorized round trip can be rearmed by Forward while its payload reloads`() {
+        // Forward retains only an inert location witness. The payload is checked
+        // separately by the navigation effect before moving or acknowledging.
+        assertTrue(mayRearmOverviewRarity(true, true, currentOwnerStamp = true, sameGesture = true))
         assertFalse(mayRearmOverviewRarity(false, true, true, true))
         assertFalse(mayRearmOverviewRarity(true, false, true, true))
         assertFalse(mayRearmOverviewRarity(true, true, false, true))
         assertFalse(mayRearmOverviewRarity(true, true, true, false))
         assertTrue(overviewRarityClipped(0, 0, 0, 500))
         assertTrue(overviewRarityClipped(0, 200, 0, 0))
+    }
+
+    @Test
+    fun `forward witness during receipt loading is inert until the same authorized payload returns`() = runTest {
+        val store = MemoryStore()
+        val cache = OfflineReadCache(store, "return-owner")
+        val key = OfflineReadCache.KEY_RAREST_FINDS
+        val witness = OverviewRarityAnchor("same-root", 5, 120, cache, cache.privateReadRevocations.value)
+        val loading = RarestFindsState()
+        assertTrue(mayRearmOverviewRarity(true, true, witness.currentFor(cache), true))
+        assertFalse(mayAcknowledgeOverviewRarity(true, true, witness.currentFor(cache),
+            loading.payloadCurrent(cache), false))
+        val data = RarestFindsCache("en", "2020-05-01T10:00:00Z",
+            RarestFindsDto(listOf(RarestFindDto("same-root", RarestFindKind.COUNTRY, "Example", RarityTier.MYTHIC))))
+        val ready = assertNotNull(stampedRarestFinds(cache, data, cache.privateReadRevocations.value, fresh = true))
+        assertTrue(mayAcknowledgeOverviewRarity(true, true, witness.currentFor(cache), ready.payloadCurrent(cache),
+            ready.cached?.result?.items?.any { it.geoEntityId == witness.root } == true))
+        assertFalse(mayAcknowledgeOverviewRarity(true, true, witness.currentFor(cache), ready.payloadCurrent(cache), false))
+        assertFalse(mayAcknowledgeOverviewRarity(false, true, witness.currentFor(cache), ready.payloadCurrent(cache), true))
+        // Revocation and regrant must never reactivate the old witness.
+        assertTrue(cache.resolvePrivateRead(key, cache.beginPrivateRead(key), false, listOf(key)))
+        assertTrue(cache.grantRarestFinds(cache.beginPrivateRead(key), data))
+        assertFalse(witness.currentFor(cache))
+        assertFalse(mayRearmOverviewRarity(true, true, witness.currentFor(cache), true))
+        assertFalse(mayAcknowledgeOverviewRarity(true, true, witness.currentFor(cache), true, true))
     }
 
     private class MemoryStore : OfflineCacheStorage {
