@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -17,22 +19,39 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 
 /**
- * Pure-KMP QR Code matrix generator (ISO/IEC 18004 byte mode, Level L, Versions 1..6)
- * with zero external dependencies. Used exclusively for real opaque Travel Together invite URLs.
+ * Pure-KMP QR Code generator (ISO/IEC 18004 byte mode, Level L, Versions 1..10, up to 271 bytes)
+ * with multi-block Reed-Solomon interleaving and 18-bit BCH version info for V7..V10 (R09).
+ * Zero external dependencies. Used exclusively for real opaque Travel Together invite URLs.
  */
 object QrCodeMatrix {
-    private data class VersionSpec(val version: Int, val size: Int, val dataBytes: Int, val ecBytes: Int, val align: IntArray)
-
-    private val specs = listOf(
-        VersionSpec(1, 21, 19, 7, intArrayOf()),
-        VersionSpec(2, 25, 34, 10, intArrayOf(6, 18)),
-        VersionSpec(3, 29, 55, 15, intArrayOf(6, 22)),
-        VersionSpec(4, 33, 80, 20, intArrayOf(6, 26)),
-        VersionSpec(5, 37, 108, 26, intArrayOf(6, 30))
+    internal data class VersionSpec(
+        val version: Int,
+        val size: Int,
+        val totalDataBytes: Int,
+        val ecPerBlock: Int,
+        val g1Blocks: Int,
+        val g1DataBytes: Int,
+        val g2Blocks: Int,
+        val g2DataBytes: Int,
+        val align: IntArray
     )
 
-    private val gfExp = IntArray(512)
-    private val gfLog = IntArray(256)
+    // Official ISO/IEC 18004 Table 9 Level L block specifications for Versions 1..10.
+    internal val specs = listOf(
+        VersionSpec(1, 21, 19, 7, 1, 19, 0, 0, intArrayOf()),
+        VersionSpec(2, 25, 34, 10, 1, 34, 0, 0, intArrayOf(6, 18)),
+        VersionSpec(3, 29, 55, 15, 1, 55, 0, 0, intArrayOf(6, 22)),
+        VersionSpec(4, 33, 80, 20, 1, 80, 0, 0, intArrayOf(6, 26)),
+        VersionSpec(5, 37, 108, 26, 1, 108, 0, 0, intArrayOf(6, 30)),
+        VersionSpec(6, 41, 136, 18, 2, 68, 0, 0, intArrayOf(6, 34)),
+        VersionSpec(7, 45, 156, 20, 2, 78, 0, 0, intArrayOf(6, 22, 38)),
+        VersionSpec(8, 49, 194, 24, 2, 97, 0, 0, intArrayOf(6, 24, 42)),
+        VersionSpec(9, 53, 232, 30, 2, 116, 0, 0, intArrayOf(6, 26, 46)),
+        VersionSpec(10, 57, 274, 18, 2, 68, 2, 69, intArrayOf(6, 28, 50))
+    )
+
+    internal val gfExp = IntArray(512)
+    internal val gfLog = IntArray(256)
 
     init {
         var x = 1
@@ -45,16 +64,16 @@ object QrCodeMatrix {
         for (i in 255 until 512) gfExp[i] = gfExp[i - 255]
     }
 
+    fun selectVersionForByteCount(byteCount: Int): Int? =
+        specs.firstOrNull { byteCount + (if (it.version <= 9) 2 else 3) <= it.totalDataBytes }?.version
+
     fun encode(text: String): Array<BooleanArray> {
         val bytes = text.encodeToByteArray()
-        val spec = specs.take(5).firstOrNull { bytes.size + 2 <= it.dataBytes }
-            ?: error("QR payload exceeds supported Version 5 capacity (${bytes.size} bytes)")
+        val spec = specs.firstOrNull { bytes.size + (if (it.version <= 9) 2 else 3) <= it.totalDataBytes }
+            ?: error("QR payload exceeds supported Version 10 Level L capacity (${bytes.size} bytes)")
         val size = spec.size
-        val data = encodeDataCodewords(bytes, spec.dataBytes)
-        val ec = reedSolomon(data, spec.ecBytes)
-        val stream = ByteArray(data.size + ec.size)
-        data.copyInto(stream, 0)
-        ec.copyInto(stream, data.size)
+        val data = encodeDataCodewords(bytes, spec.totalDataBytes, countBits = if (spec.version <= 9) 8 else 16)
+        val stream = interleaveBlocksWithEcc(data, spec)
 
         val grid = Array(size) { BooleanArray(size) }
         val reserved = Array(size) { BooleanArray(size) }
@@ -73,6 +92,9 @@ object QrCodeMatrix {
         // Dark module
         grid[size - 8][8] = true; reserved[size - 8][8] = true
         reserveFormatAreas(reserved, size)
+        if (spec.version >= 7) {
+            reserveAndWriteVersionBits(grid, reserved, size, spec.version)
+        }
 
         // Place bitstream in zig-zag columns (right-to-left)
         var bitIdx = 0
@@ -105,10 +127,42 @@ object QrCodeMatrix {
         return grid
     }
 
-    private fun encodeDataCodewords(bytes: ByteArray, capacity: Int): ByteArray {
+    private fun interleaveBlocksWithEcc(data: ByteArray, spec: VersionSpec): ByteArray {
+        val dataBlocks = ArrayList<ByteArray>(spec.g1Blocks + spec.g2Blocks)
+        val ecBlocks = ArrayList<ByteArray>(spec.g1Blocks + spec.g2Blocks)
+        var offset = 0
+        repeat(spec.g1Blocks) {
+            val blk = data.copyOfRange(offset, offset + spec.g1DataBytes)
+            offset += spec.g1DataBytes
+            dataBlocks += blk
+            ecBlocks += reedSolomon(blk, spec.ecPerBlock)
+        }
+        repeat(spec.g2Blocks) {
+            val blk = data.copyOfRange(offset, offset + spec.g2DataBytes)
+            offset += spec.g2DataBytes
+            dataBlocks += blk
+            ecBlocks += reedSolomon(blk, spec.ecPerBlock)
+        }
+        val maxDataLen = dataBlocks.maxOf { it.size }
+        val out = ByteArray(spec.totalDataBytes + dataBlocks.size * spec.ecPerBlock)
+        var idx = 0
+        for (i in 0 until maxDataLen) {
+            for (blk in dataBlocks) {
+                if (i < blk.size) out[idx++] = blk[i]
+            }
+        }
+        for (i in 0 until spec.ecPerBlock) {
+            for (ec in ecBlocks) {
+                out[idx++] = ec[i]
+            }
+        }
+        return out
+    }
+
+    private fun encodeDataCodewords(bytes: ByteArray, capacity: Int, countBits: Int): ByteArray {
         val bits = StringBuilder(capacity * 8)
         bits.append("0100") // Byte mode
-        bits.append(bytes.size.toString(2).padStart(8, '0'))
+        bits.append(bytes.size.toString(2).padStart(countBits, '0'))
         for (b in bytes) bits.append((b.toInt() and 0xFF).toString(2).padStart(8, '0'))
         val termLen = minOf(4, capacity * 8 - bits.length)
         repeat(termLen) { bits.append('0') }
@@ -128,7 +182,7 @@ object QrCodeMatrix {
         return out
     }
 
-    private fun reedSolomon(data: ByteArray, ecCount: Int): ByteArray {
+    internal fun reedSolomon(data: ByteArray, ecCount: Int): ByteArray {
         var gen = intArrayOf(1)
         for (i in 0 until ecCount) {
             gen = polyMul(gen, intArrayOf(1, gfExp[i]))
@@ -184,6 +238,21 @@ object QrCodeMatrix {
         }
     }
 
+    private fun reserveAndWriteVersionBits(grid: Array<BooleanArray>, reserved: Array<BooleanArray>, size: Int, version: Int) {
+        var rem = version shl 12
+        for (i in 17 downTo 12) {
+            if (((rem ushr i) and 1) != 0) rem = rem xor (0x1F25 shl (i - 12))
+        }
+        val bits = (version shl 12) or rem
+        for (i in 0 until 18) {
+            val dark = ((bits ushr i) and 1) == 1
+            val a = size - 11 + (i % 3)
+            val b = i / 3
+            grid[a][b] = dark; reserved[a][b] = true
+            grid[b][a] = dark; reserved[b][a] = true
+        }
+    }
+
     private fun writeFormatBits(grid: Array<BooleanArray>, size: Int, format: Int) {
         fun bit(pos: Int) = ((format ushr pos) and 1) == 1
         for (i in 0..5) grid[8][i] = bit(14 - i)
@@ -203,7 +272,22 @@ fun QrCodeCanvas(
     size: Dp = 156.dp,
     modifier: Modifier = Modifier
 ) {
-    val matrix = remember(payload) { runCatching { QrCodeMatrix.encode(payload) }.getOrNull() } ?: return
+    val matrix = remember(payload) { runCatching { QrCodeMatrix.encode(payload) }.getOrNull() }
+    if (matrix == null) {
+        Box(
+            modifier = modifier
+                .background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(12.dp))
+                .padding(12.dp)
+                .testTag("autopilot-together-qr-fallback")
+        ) {
+            Text(
+                text = "Link too long for QR — use Copy link below.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        return
+    }
     Box(
         modifier = modifier
             .background(Color.White, RoundedCornerShape(12.dp))

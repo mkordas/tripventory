@@ -62,7 +62,19 @@ class AutopilotScenariosG01ToG14Test {
     @Test
     fun g03_rawCoordinatesClassifyGardaFerryVsBridgeVsCoastalRoadWithoutHints() {
         val resolver = LocalGeoContextResolver()
-        // Raw Garda crossing coordinates: coastal road -> Torri port wait -> ferry -> Toscolano port -> road
+        // 1. Exact G03 passenger ferry route: Malcesine -> Limone (raw coordinates, zero hints).
+        val malcesineLimone = listOf(
+            s("ml-c1", 0, 0, 45.7550, 10.8120, 12.0),
+            s("ml-p1", 1, 60, 45.7647, 10.8085, 0.2),
+            s("ml-f1", 2, 180, 45.7890, 10.8010, 6.0),
+            s("ml-p2", 3, 300, 45.8142, 10.7938, 0.2),
+            s("ml-w1", 4, 360, 45.8160, 10.7920, 1.4)
+        )
+        val mlHints = malcesineLimone.associate { it.sampleId to resolver.resolve(it, malcesineLimone) }
+        val mlSegs = classifier.segment("trip-g03-ml", malcesineLimone, mlHints)
+        assertTrue(mlSegs.any { it.mode == AutopilotMode.FERRY }, "Expected FERRY on Malcesine–Limone: $mlSegs")
+
+        // 2. Real car ferry route: Gardesana coastal road -> Torri port -> ferry -> Toscolano port -> road.
         val raw = listOf(
             s("c1", 0, 0, 45.5850, 10.7150, 14.0),
             s("c2", 1, 30, 45.5950, 10.7145, 14.0),
@@ -74,10 +86,10 @@ class AutopilotScenariosG01ToG14Test {
         )
         val hints = raw.associate { it.sampleId to resolver.resolve(it, raw) }
         val segs = classifier.segment("trip-g03", raw, hints)
-        assertTrue(segs.any { it.mode == AutopilotMode.FERRY }, "Expected FERRY from raw Garda coords: $segs")
+        assertTrue(segs.any { it.mode == AutopilotMode.FERRY }, "Expected FERRY from raw Garda car-ferry coords: $segs")
         assertTrue(segs.any { it.mode == AutopilotMode.CAR }, "Expected CAR from Gardesana coastal road: $segs")
 
-        // Oresund Bridge negative corridor must NOT classify as FERRY
+        // 3. Oresund Bridge negative corridor must NOT classify as FERRY.
         val bridgeSamples = listOf(
             s("b1", 0, 0, 55.6000, 12.6900, 25.0),
             s("b2", 1, 30, 55.5900, 12.7500, 25.0)

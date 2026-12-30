@@ -937,8 +937,10 @@ class AutopilotAccountController(
     suspend fun loadPublicTogetherView(token: String): Result<PublicTravelTogetherViewDto> =
         runCatching { autopilotApi.readPublicShare(token) }
 
-    fun installOfflinePack(packId: String, freeStorageBytes: Long = 200_000_000L) {
-        val result = packManager.installBundledPack(packId, freeStorageBytes, clockMs())
+    fun installOfflinePack(packId: String, freeStorageBytes: Long? = PlatformStorageProbe.availableBytes()) {
+        val result = runCatching {
+            packManager.installBundledPack(packId, freeStorageBytes ?: Long.MAX_VALUE / 4L, clockMs())
+        }.getOrElse { lastError = it.message ?: "Offline pack storage write failed"; return }
         installedPacks = packManager.installedPacks()
         availablePacks = packManager.availablePacks()
         resolver = packManager.mergeIntoResolver(cachedAirportRefs, cachedPlaceRefs, cachedFlightWindows)
@@ -948,118 +950,57 @@ class AutopilotAccountController(
     }
 
     fun rollbackOfflinePack(packId: String) {
-        packManager.rollback(packId)
-        installedPacks = packManager.installedPacks()
+        packManager.rollback(packId); installedPacks = packManager.installedPacks()
         resolver = packManager.mergeIntoResolver(cachedAirportRefs, cachedPlaceRefs, cachedFlightWindows)
     }
 
     fun removeOfflinePack(packId: String) {
-        packManager.remove(packId)
-        installedPacks = packManager.installedPacks()
+        packManager.remove(packId); installedPacks = packManager.installedPacks()
         resolver = packManager.mergeIntoResolver(cachedAirportRefs, cachedPlaceRefs, cachedFlightWindows)
     }
 
     fun exportMedia(aspectRatio: String, durationSeconds: Int, style: String, onDone: (Result<String>) -> Unit = {}) {
-        // R01 invariant: NEVER pre-filter isPrivate segments before AutopilotPublicProjection!
         val segs = effectiveSegments()
         val tripId = selectedTrip?.id ?: captureSession?.trip?.id
-        val samps = tripId?.let { captureSession?.loadAllDurableSamples(it) }?.takeIf { it.isNotEmpty() }
-            ?: effectiveSamples()
-        val disc = discoveries
-        val zones = privacyZones
-        val title = activeTripTitle.ifBlank { "Tripventory" }
+        val samps = tripId?.let { captureSession?.loadAllDurableSamples(it) }?.takeIf { it.isNotEmpty() } ?: effectiveSamples()
+        val disc = discoveries; val zones = privacyZones; val title = activeTripTitle.ifBlank { "Tripventory" }
         scope.launch {
             val result = runCatching {
-                AutopilotMediaExporter.export(
-                    title = title,
-                    segments = segs,
-                    samples = samps,
-                    discoveries = disc,
-                    aspectRatio = aspectRatio,
-                    durationSeconds = durationSeconds,
-                    style = style,
-                    privacyZones = zones
-                )
+                AutopilotMediaExporter.export(title, segs, samps, disc, aspectRatio, durationSeconds, style, zones)
             }
             result.onSuccess { statusNotice = it }.onFailure { lastError = it.message }
             onDone(result)
         }
     }
 
-    fun cancelExport() {
-        AutopilotMediaExporter.cancel()
-    }
+    fun cancelExport() { AutopilotMediaExporter.cancel() }
 
     private suspend fun recomputeDerivedPanels() {
         val explore = exploreStore.snapshot.value.state
         val activeWantIds = explore.wantEpisodesByPlace.filterValues { eps -> eps.any { it.isOpen } }.keys
         if (cachedAllPlaces.isEmpty()) {
             val loaded = runCatching { placeCatalogue.all() }.getOrDefault(emptyList())
-            if (loaded.isNotEmpty()) {
-                cachedAllPlaces = loaded
-                cachedPlacesById = loaded.associateBy { it.geoEntityId }
-            }
+            if (loaded.isNotEmpty()) { cachedAllPlaces = loaded; cachedPlacesById = loaded.associateBy { it.geoEntityId } }
         }
-        val allPlaces = cachedAllPlaces
-        val curSamples = effectiveSamples()
-        val curSegs = effectiveSegments()
-        val anchor = curSamples.lastOrNull()
+        val curSamples = effectiveSamples(); val curSegs = effectiveSegments(); val anchor = curSamples.lastOrNull()
         val arrivals = autoVisitEngine?.snapshot?.value?.arrivals.orEmpty()
         val suggestions = autoVisitEngine?.snapshot?.value?.suggestions.orEmpty()
         val lifetimeSeenIds = explore.footprintBeenIds + arrivals.map { it.placeId }
-
-        val candidates = allPlaces.mapNotNull { p ->
-            val lat = p.latitude ?: return@mapNotNull null
-            val lon = p.longitude ?: return@mapNotNull null
-            val realScore = p.explore?.publishedScore?.score?.totalTenThousandths?.div(10_000.0)
-            RadarCandidate(
-                geoEntityId = p.geoEntityId,
-                name = p.name,
-                latitude = lat,
-                longitude = lon,
-                categoryCode = p.categoryCode ?: p.entityType,
-                score = realScore,
-                visited = p.geoEntityId in lifetimeSeenIds,
-                wanted = p.geoEntityId in activeWantIds
-            )
+        val candidates = cachedAllPlaces.mapNotNull { p ->
+            val lat = p.latitude ?: return@mapNotNull null; val lon = p.longitude ?: return@mapNotNull null
+            RadarCandidate(p.geoEntityId, p.name, lat, lon, p.categoryCode ?: p.entityType,
+                p.explore?.publishedScore?.score?.totalTenThousandths?.div(10_000.0), p.geoEntityId in lifetimeSeenIds, p.geoEntityId in activeWantIds)
         }
         nearbyCandidates = if (anchor != null) {
-            radarEngine.filter(
-                candidates = candidates,
-                hereLat = anchor.latitude,
-                hereLon = anchor.longitude,
-                mode = captureSession?.currentMode ?: AutopilotMode.CAR,
-                nowMs = clockMs(),
-                filter = RadarFilter(maxDistanceKm = 120.0)
-            ).map { it.first }.take(40)
-        } else {
-            candidates.sortedByDescending { it.score ?: -1.0 }.take(20)
-        }
-
-        val packCountries = installedPacks
-            .flatMap { rec -> packManager.readInstalledPayload(rec.manifest.packId)?.countryCodes.orEmpty() }
-            .toSet()
-        val projected = discoveryProjector.project(
-            trip = selectedTrip ?: captureSession?.trip,
-            segments = curSegs,
-            allPlacesById = cachedPlacesById,
-            explore = explore,
-            arrivals = arrivals,
-            suggestions = suggestions,
-            suppressedPlaceIds = suppressedIds,
-            allCandidates = candidates,
-            installedPackCountries = packCountries
-        )
-        discoveries = projected.discoveries
-        bestDiscovery = projected.bestDiscovery
+            radarEngine.filter(candidates, anchor.latitude, anchor.longitude, captureSession?.currentMode ?: AutopilotMode.CAR, clockMs(), RadarFilter(maxDistanceKm = 120.0)).map { it.first }.take(40)
+        } else candidates.sortedByDescending { it.score ?: -1.0 }.take(20)
+        val packCountries = installedPacks.flatMap { rec -> packManager.readInstalledPayload(rec.manifest.packId)?.countryCodes.orEmpty() }.toSet()
+        val projected = discoveryProjector.project(selectedTrip ?: captureSession?.trip, curSegs, cachedPlacesById, explore, arrivals, suggestions, suppressedIds, candidates, packCountries)
+        discoveries = projected.discoveries; bestDiscovery = projected.bestDiscovery
         pendingUndoRetryIds = discoveryProjector.pendingUndoRetries()
         scoreSummary = scoringEngine.scoreTrip(projected.discoveries)
         records = scoringEngine.computeRecords(curSegs, projected.discoveries)
-        dailyRecaps = curSegs
-            .map { it.startLocalDate }
-            .distinct()
-            .sorted()
-            .map { day -> recapEngine.buildDailyRecap(day, curSegs, projected.discoveries) }
+        dailyRecaps = curSegs.map { it.startLocalDate }.distinct().sorted().map { recapEngine.buildDailyRecap(it, curSegs, projected.discoveries) }
         coverageReport = projected.coverageReport
     }
 }

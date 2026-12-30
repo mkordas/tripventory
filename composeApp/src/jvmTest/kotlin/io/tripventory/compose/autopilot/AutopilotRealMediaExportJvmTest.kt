@@ -82,7 +82,11 @@ class AutopilotRealMediaExportJvmTest {
                 Triple("9:16", 30, 360 to 640),
                 Triple("9:16", 60, 360 to 640),
                 Triple("1:1", 15, 480 to 480),
-                Triple("16:9", 15, 640 to 360)
+                Triple("1:1", 30, 480 to 480),
+                Triple("1:1", 60, 480 to 480),
+                Triple("16:9", 15, 640 to 360),
+                Triple("16:9", 30, 640 to 360),
+                Triple("16:9", 60, 640 to 360)
             )
             for ((ratio, durationSec, dims) in matrix) {
                 val artifact = AutopilotMediaExporter.exportToDirectory(

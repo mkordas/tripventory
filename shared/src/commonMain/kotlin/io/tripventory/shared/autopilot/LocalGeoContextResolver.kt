@@ -84,6 +84,34 @@ class LocalGeoContextResolver(
     private val skiSlopes: List<RoadBridgeTunnelCorridor> = emptyList()
 ) {
     private var lastVisitedPortId: String? = null
+    private val portIndex = SpatialCorridorIndex(ferryPorts) { p ->
+        val pad = (p.radiusMeters / 111_000.0) + 0.01
+        SpatialCorridorIndex.CorridorBounds(p.latitude - pad, p.latitude + pad, p.longitude - pad, p.longitude + pad)
+    }
+    private val waterIndex = SpatialCorridorIndex(waterCorridors) { w ->
+        SpatialCorridorIndex.CorridorBounds(w.minLat, w.maxLat, w.minLon, w.maxLon)
+    }
+    private val roadIndex = SpatialCorridorIndex(roadCorridors) { r ->
+        val pad = (r.halfWidthMeters / 111_000.0) + 0.01
+        SpatialCorridorIndex.CorridorBounds(
+            min(r.startLat, r.endLat) - pad, max(r.startLat, r.endLat) + pad,
+            min(r.startLon, r.endLon) - pad, max(r.startLon, r.endLon) + pad
+        )
+    }
+    private val cableIndex = SpatialCorridorIndex(cableCarCorridors) { c ->
+        val pad = (c.halfWidthMeters / 111_000.0) + 0.01
+        SpatialCorridorIndex.CorridorBounds(
+            min(c.startLat, c.endLat) - pad, max(c.startLat, c.endLat) + pad,
+            min(c.startLon, c.endLon) - pad, max(c.startLon, c.endLon) + pad
+        )
+    }
+    private val skiIndex = SpatialCorridorIndex(skiSlopes) { c ->
+        val pad = (c.halfWidthMeters / 111_000.0) + 0.01
+        SpatialCorridorIndex.CorridorBounds(
+            min(c.startLat, c.endLat) - pad, max(c.startLat, c.endLat) + pad,
+            min(c.startLon, c.endLon) - pad, max(c.startLon, c.endLon) + pad
+        )
+    }
 
     fun reset() {
         lastVisitedPortId = null
@@ -117,10 +145,10 @@ class LocalGeoContextResolver(
             if (place.isProtectedPark && d <= PARK_RADIUS_M) inProtectedPark = true
         }
 
-        // Ferry port proximity & paired-port tracking
+        // Ferry port proximity & paired-port tracking via spatial grid index
         var nearPort: FerryPortNode? = null
         var nearPortDist = Double.POSITIVE_INFINITY
-        for (port in ferryPorts) {
+        for (port in portIndex.candidatesAt(lat, lon)) {
             val d = AutopilotGeo.distanceMeters(lat, lon, port.latitude, port.longitude)
             if (d <= port.radiusMeters && d < nearPortDist) {
                 nearPortDist = d
@@ -134,7 +162,7 @@ class LocalGeoContextResolver(
             nearPort.pairedPortIds.first()
         } else {
             history.asReversed().firstNotNullOfOrNull { prev ->
-                ferryPorts.firstOrNull { port ->
+                portIndex.candidatesAt(prev.latitude, prev.longitude).firstOrNull { port ->
                     AutopilotGeo.distanceMeters(prev.latitude, prev.longitude, port.latitude, port.longitude) <= port.radiusMeters
                 }?.portId
             }?.let { startId ->
@@ -145,14 +173,14 @@ class LocalGeoContextResolver(
         }
 
         // Negative corridors: bridges, tunnels, coastal roads beat water classification.
-        val matchingRoad = roadCorridors.firstOrNull { corridor ->
+        val matchingRoad = roadIndex.candidatesAt(lat, lon).firstOrNull { corridor ->
             distanceToSegmentMeters(lat, lon, corridor.startLat, corridor.startLon, corridor.endLat, corridor.endLon) <= corridor.halfWidthMeters
         }
         val onBridgeOrTunnel = matchingRoad?.isBridgeOrTunnel == true
         val onRoadCorridor = matchingRoad != null
 
         // Water corridor check (only positive if not explicitly on a bridge/tunnel corridor).
-        val matchingWater = waterCorridors.firstOrNull { it.contains(lat, lon) }
+        val matchingWater = waterIndex.candidatesAt(lat, lon).firstOrNull { it.contains(lat, lon) }
         val onWaterSurface = matchingWater != null && !matchingWater.isBridgeOrTunnel && !onBridgeOrTunnel
         val pairedDest = inferredPairedPort ?: matchingWater?.endPortId
 
@@ -161,10 +189,10 @@ class LocalGeoContextResolver(
             sample.epochMillis in (win.departureEpochMillis - FLIGHT_BUFFER_MS)..(win.arrivalEpochMillis + FLIGHT_BUFFER_MS)
         }
 
-        val onCableCar = cableCarCorridors.any { c ->
+        val onCableCar = cableIndex.candidatesAt(lat, lon).any { c ->
             distanceToSegmentMeters(lat, lon, c.startLat, c.startLon, c.endLat, c.endLon) <= c.halfWidthMeters
         }
-        val onSki = skiSlopes.any { c ->
+        val onSki = skiIndex.candidatesAt(lat, lon).any { c ->
             distanceToSegmentMeters(lat, lon, c.startLat, c.startLon, c.endLat, c.endLon) <= c.halfWidthMeters
         }
 
@@ -222,6 +250,10 @@ class LocalGeoContextResolver(
          * distinguish ferries from coastal roads, bridges, and tunnels without network lookups.
          */
         val DEFAULT_FERRY_PORTS: List<FerryPortNode> = listOf(
+            // Exact G03 passenger ferry (Malcesine–Limone)
+            FerryPortNode("IT-GARDA-MALCESINE", 45.7647, 10.8085, 650.0, listOf("IT-GARDA-LIMONE")),
+            FerryPortNode("IT-GARDA-LIMONE", 45.8142, 10.7938, 650.0, listOf("IT-GARDA-MALCESINE")),
+            // Real car ferry (Torri del Benaco–Toscolano Maderno)
             FerryPortNode("IT-GARDA-TORRI", 45.6095, 10.6865, 650.0, listOf("IT-GARDA-TOSCOLANO")),
             FerryPortNode("IT-GARDA-TOSCOLANO", 45.6378, 10.6130, 650.0, listOf("IT-GARDA-TORRI")),
             FerryPortNode("GB-DOVER", 51.1260, 1.3340, 1_200.0, listOf("FR-CALAIS")),
@@ -233,6 +265,7 @@ class LocalGeoContextResolver(
         )
 
         val DEFAULT_WATER_CORRIDORS: List<WaterCorridor> = listOf(
+            WaterCorridor("GARDA-MALCESINE-LIMONE", "IT-GARDA-MALCESINE", "IT-GARDA-LIMONE", 45.758, 45.822, 10.785, 10.818),
             WaterCorridor("GARDA-CROSSING", "IT-GARDA-TORRI", "IT-GARDA-TOSCOLANO", 45.595, 45.650, 10.600, 10.700),
             WaterCorridor("DOVER-CALAIS", "GB-DOVER", "FR-CALAIS", 50.94, 51.15, 1.30, 1.92),
             WaterCorridor("GDYNIA-KARLSKRONA", "PL-GDYNIA", "SE-KARLSKRONA", 54.52, 56.18, 15.55, 18.60),
@@ -247,7 +280,7 @@ class LocalGeoContextResolver(
             // Channel Tunnel (rail/shuttle tunnel under water)
             RoadBridgeTunnelCorridor("CHANNEL-TUNNEL", 51.0970, 1.1550, 50.9280, 1.8080, 500.0, true),
             // Lake Garda coastal Gardesana Orientale road
-            RoadBridgeTunnelCorridor("GARDESANA-EAST", 45.5700, 10.7130, 45.6600, 10.7200, 120.0, false)
+            RoadBridgeTunnelCorridor("GARDESANA-EAST", 45.5700, 10.7130, 45.7750, 10.8160, 120.0, false)
         )
 
         fun buildWith(

@@ -85,8 +85,8 @@ class AutopilotFlightCoordinator(
                 if (depDist <= LandingDetector.FENCE_RADIUS_M) {
                     lastFixInTerminalByFlight[flight.segmentId] = latestSample.epochMillis
                     val depWindow = (flight.scheduledDepartureMs - 4 * HOUR_MS)..(flight.scheduledDepartureMs + HOUR_MS)
-                    if (latestSample.epochMillis in depWindow) {
-                        departureFenceHitByFlight.putIfAbsent(flight.segmentId, latestSample.epochMillis)
+                    if (latestSample.epochMillis in depWindow && flight.segmentId !in departureFenceHitByFlight) {
+                        departureFenceHitByFlight[flight.segmentId] = latestSample.epochMillis
                     }
                 }
             }
@@ -96,8 +96,11 @@ class AutopilotFlightCoordinator(
                     flight.arrivalLat, flight.arrivalLon
                 )
                 val halfBlock = ((flight.scheduledArrivalMs - flight.scheduledDepartureMs).coerceAtLeast(HOUR_MS)) / 2L
-                if (arrDist <= LandingDetector.FENCE_RADIUS_M && latestSample.epochMillis <= flight.scheduledDepartureMs + halfBlock) {
-                    arrivalEarlyHitByFlight.putIfAbsent(flight.segmentId, latestSample.epochMillis)
+                if (arrDist <= LandingDetector.FENCE_RADIUS_M &&
+                    latestSample.epochMillis <= flight.scheduledDepartureMs + halfBlock &&
+                    flight.segmentId !in arrivalEarlyHitByFlight
+                ) {
+                    arrivalEarlyHitByFlight[flight.segmentId] = latestSample.epochMillis
                 }
             }
         }

@@ -200,17 +200,17 @@ fun LiveTripScreen(
             val score = controller.scoreSummary
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 MetricPill(
-                    label = "Distance",
+                    label = strings.text(UiTextAutopilot.METRIC_DISTANCE),
                     value = "${controller.activeDistanceKm} km",
                     modifier = Modifier.weight(1f)
                 )
                 MetricPill(
-                    label = "Discoveries",
+                    label = strings.text(UiTextAutopilot.METRIC_DISCOVERIES),
                     value = "${controller.activeDiscoveryCount}",
                     modifier = Modifier.weight(1f)
                 )
                 MetricPill(
-                    label = "Score",
+                    label = strings.text(UiTextAutopilot.METRIC_SCORE),
                     value = score?.descriptiveScore?.let { "${round(it * 10) / 10.0}/10" } ?: "—",
                     modifier = Modifier.weight(1f)
                 )
@@ -256,9 +256,9 @@ fun LiveTripScreen(
                                     Column(modifier = Modifier.weight(1f)) {
                                         Text(d.name, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium)
                                         val statusTag = when {
-                                            d.episodeId != null && d.episodeId in controller.pendingUndoRetryIds -> " · Retry undo"
-                                            d.pendingSync -> " · Pending"
-                                            !d.isFirstVisit -> " · Repeat"
+                                            d.episodeId != null && d.episodeId in controller.pendingUndoRetryIds -> " · ${strings.text(UiTextAutopilot.ACTION_RETRY)}"
+                                            d.pendingSync -> " · ${strings.text(UiTextAutopilot.STATUS_PENDING)}"
+                                            !d.isFirstVisit -> " · ${strings.text(UiTextAutopilot.STATUS_REPEAT)}"
                                             else -> ""
                                         }
                                         Text(
@@ -275,7 +275,7 @@ fun LiveTripScreen(
                                             modifier = Modifier.testTag("autopilot-undo-${d.geoEntityId}")
                                         ) {
                                             Text(
-                                                if (d.episodeId != null && d.episodeId in controller.pendingUndoRetryIds) "Retry"
+                                                if (d.episodeId != null && d.episodeId in controller.pendingUndoRetryIds) strings.text(UiTextAutopilot.ACTION_RETRY)
                                                 else strings.text(UiTextAutopilot.DISCOVERY_UNDO)
                                             )
                                         }
@@ -331,6 +331,7 @@ fun LiveTripScreen(
                         segments.forEachIndexed { idx, seg ->
                             SegmentRow(
                                 seg = seg,
+                                strings = strings,
                                 canMergePrev = idx > 0,
                                 onSplit = { controller.splitSegment(seg.id) },
                                 onMergePrev = { controller.mergePrevious(seg.id) },
@@ -394,10 +395,10 @@ fun LiveTripScreen(
                         OutlinedButton(
                             onClick = {
                                 controller.cancelExport()
-                                exportStatus = "Cancelled"
+                                exportStatus = strings.text(UiTextAutopilot.ACTION_CANCEL)
                             },
                             modifier = Modifier.testTag("autopilot-export-cancel")
-                        ) { Text("Cancel") }
+                        ) { Text(strings.text(UiTextAutopilot.ACTION_CANCEL)) }
                     }
                     exportStatus?.let {
                         Text(it, style = MaterialTheme.typography.bodySmall, color = TripventorySemanticColors.hub, modifier = Modifier.testTag("autopilot-export-status"))
@@ -412,7 +413,7 @@ fun LiveTripScreen(
                             modifier = Modifier.fillMaxWidth().testTag("autopilot-records-card")
                         ) {
                             Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                                Text("Trip Records", fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall)
+                                Text(strings.text(UiTextAutopilot.RECORDS_TITLE), fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.titleSmall)
                                 Text("Car km: ${round(rec.totalCarKm * 10) / 10.0} km", style = MaterialTheme.typography.bodySmall)
                                 Text("Highest point: ${rec.highestPointName ?: "—"}", style = MaterialTheme.typography.bodySmall)
                                 Text("Islands: ${rec.islandCount} · Top 100: ${rec.top100Count}", style = MaterialTheme.typography.bodySmall)
@@ -501,7 +502,7 @@ fun LiveTripScreen(
                                 OutlinedButton(
                                     onClick = { platformCopyText(url) },
                                     modifier = Modifier.testTag("autopilot-together-copy")
-                                ) { Text("Copy link") }
+                                ) { Text(strings.text(UiTextAutopilot.ACTION_COPY_LINK)) }
                             }
                         }
                     }
@@ -529,7 +530,7 @@ fun LiveTripScreen(
                                     TextButton(
                                         onClick = { controller.revokeTogetherShare(s.id) },
                                         modifier = Modifier.testTag("autopilot-share-revoke-${s.id}")
-                                    ) { Text("Revoke", color = MaterialTheme.colorScheme.error) }
+                                    ) { Text(strings.text(UiTextAutopilot.TOGETHER_REVOKE), color = MaterialTheme.colorScheme.error) }
                                 }
                             }
                         }
@@ -622,7 +623,7 @@ fun LiveTripScreen(
                             else controller.activateIncognito(IncognitoPreset.MIN_15)
                         },
                         modifier = Modifier.testTag("autopilot-live-incognito-btn")
-                    ) { Text(if (controller.incognitoPreset != null) "Exit Incognito" else "Incognito") }
+                    ) { Text(if (controller.incognitoPreset != null) strings.text(UiTextAutopilot.INCOGNITO_EXIT) else strings.text(UiTextAutopilot.PRIVACY_INCOGNITO)) }
                 }
             }
 
@@ -728,6 +729,7 @@ private fun EmptyTabHint(text: String) {
 @Composable
 private fun SegmentRow(
     seg: AutopilotSegment,
+    strings: UiStrings,
     canMergePrev: Boolean,
     onSplit: () -> Unit,
     onMergePrev: () -> Unit,
@@ -745,12 +747,12 @@ private fun SegmentRow(
             }
             Text("${seg.startLocalDate} · ${seg.provenance.name}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                OutlinedButton(onClick = onSplit, modifier = Modifier.testTag("autopilot-split-${seg.id}")) { Text("Split") }
+                OutlinedButton(onClick = onSplit, modifier = Modifier.testTag("autopilot-split-${seg.id}")) { Text(strings.text(UiTextAutopilot.EDITOR_SPLIT)) }
                 if (canMergePrev) {
-                    OutlinedButton(onClick = onMergePrev, modifier = Modifier.testTag("autopilot-merge-${seg.id}")) { Text("Merge prev") }
+                    OutlinedButton(onClick = onMergePrev, modifier = Modifier.testTag("autopilot-merge-${seg.id}")) { Text(strings.text(UiTextAutopilot.EDITOR_MERGE)) }
                 }
                 OutlinedButton(onClick = onTogglePrivate, modifier = Modifier.testTag("autopilot-private-${seg.id}")) {
-                    Text(if (seg.isPrivate) "Make public" else "Mark private")
+                    Text(if (seg.isPrivate) strings.text(UiTextAutopilot.EDITOR_MAKE_PUBLIC) else strings.text(UiTextAutopilot.EDITOR_PRIVATE))
                 }
             }
         }

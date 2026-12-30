@@ -130,12 +130,12 @@ fun AutopilotSettingsSection(
 
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             Text(
-                text = "Local privacy zones (device-only)",
+                text = strings.text(UiTextAutopilot.PRIVACY_ZONES_TITLE),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurface
             )
             Text(
-                text = "Samples inside zones you define are dropped locally before storage or export. Never auto-detected.",
+                text = strings.text(UiTextAutopilot.ZONE_DESC),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -152,12 +152,12 @@ fun AutopilotSettingsSection(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(zone.localLabel, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
-                            Text("${zone.radiusMeters.toInt()} m radius", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            Text("${zone.radiusMeters.toInt()} m", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         TextButton(
                             onClick = { onRemovePrivacyZone(zone.id) },
                             modifier = Modifier.testTag("autopilot-zone-remove-${zone.id}")
-                        ) { Text("Remove", color = MaterialTheme.colorScheme.error) }
+                        ) { Text(strings.text(UiTextAutopilot.ACTION_REMOVE), color = MaterialTheme.colorScheme.error) }
                     }
                 }
             }
@@ -205,7 +205,7 @@ fun AutopilotSettingsSection(
                     }
                 },
                 modifier = Modifier.testTag("autopilot-zone-add-btn")
-            ) { Text("Add privacy zone") }
+            ) { Text(strings.text(UiTextAutopilot.ZONE_ADD)) }
 
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             Text(
@@ -234,8 +234,9 @@ fun AutopilotSettingsSection(
                     ) {
                         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                             Text(pack.regionLabel, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+                            val stateLabel = if (isInstalled) strings.text(UiTextAutopilot.PACK_INSTALLED) else strings.text(UiTextAutopilot.PACK_AVAILABLE)
                             Text(
-                                "${pack.placeCount} places · ${pack.airportCount} airports · ${(pack.sizeBytes / 1024L).coerceAtLeast(1L)} KB · ${if (isInstalled) "Installed" else "Available"}",
+                                "${pack.placeCount} · ${pack.airportCount} · ${(pack.sizeBytes / 1024L).coerceAtLeast(1L)} KB · $stateLabel",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = if (isInstalled) TripventorySemanticColors.hub else MaterialTheme.colorScheme.onSurfaceVariant
                             )
@@ -245,18 +246,18 @@ fun AutopilotSettingsSection(
                                 OutlinedButton(
                                     onClick = { onInstallPack(pack.packId) },
                                     modifier = Modifier.testTag("autopilot-pack-install-${pack.packId}")
-                                ) { Text("Install") }
+                                ) { Text(strings.text(UiTextAutopilot.ACTION_INSTALL)) }
                             } else {
                                 if (record.previousVersion != null) {
                                     TextButton(
                                         onClick = { onRollbackPack(pack.packId) },
                                         modifier = Modifier.testTag("autopilot-pack-rollback-${pack.packId}")
-                                    ) { Text("Rollback") }
+                                    ) { Text(strings.text(UiTextAutopilot.ACTION_ROLLBACK)) }
                                 }
                                 TextButton(
                                     onClick = { onRemovePack(pack.packId) },
                                     modifier = Modifier.testTag("autopilot-pack-remove-${pack.packId}")
-                                ) { Text("Remove") }
+                                ) { Text(strings.text(UiTextAutopilot.ACTION_REMOVE)) }
                             }
                         }
                     }

@@ -47,6 +47,20 @@ data class OfflineRegionPackManifest(
 }
 
 @Serializable
+data class OfflinePackPlaceRef(
+    val geoEntityId: String,
+    val name: String,
+    val countryIso3: String,
+    val latitude: Double,
+    val longitude: Double,
+    val categoryCode: String,
+    val scoreTen: Double? = null,
+    val hasProfile: Boolean = false,
+    val autoVisitMode: String = "OFF",
+    val visitRadiusMeters: Double = 250.0
+)
+
+@Serializable
 data class OfflineRegionPackPayload(
     val packId: String,
     val version: String,
@@ -55,6 +69,8 @@ data class OfflineRegionPackPayload(
     val waterCorridors: List<WaterCorridor>,
     val roadBridgeCorridors: List<RoadBridgeTunnelCorridor>,
     val countryCodes: List<String>,
+    val places: List<OfflinePackPlaceRef> = emptyList(),
+    val airports: List<AirportGeoRef> = emptyList(),
     val includesCartoTiles: Boolean = false
 )
 
@@ -96,39 +112,83 @@ class OfflineRegionPackManager(
         listOf(
             OfflineRegionPackPayload(
                 packId = "eu-alps-garda",
-                version = "2026.12.30-1",
+                version = "2026.12.30-2",
                 regionLabel = "Northern Italy & Lake Garda",
                 ferryPorts = LocalGeoContextResolver.DEFAULT_FERRY_PORTS.filter { it.portId.startsWith("IT-GARDA") },
-                waterCorridors = LocalGeoContextResolver.DEFAULT_WATER_CORRIDORS.filter { it.corridorId == "GARDA-CROSSING" },
+                waterCorridors = LocalGeoContextResolver.DEFAULT_WATER_CORRIDORS.filter { it.corridorId.startsWith("GARDA-") },
                 roadBridgeCorridors = LocalGeoContextResolver.DEFAULT_ROAD_BRIDGE_CORRIDORS.filter { it.corridorId == "GARDESANA-EAST" },
-                countryCodes = listOf("IT", "AT", "CH", "SI")
+                countryCodes = listOf("ITA", "AUT", "CHE", "SVN"),
+                places = listOf(
+                    OfflinePackPlaceRef("49e548dc-0390-58bc-b57c-a56913dadc3f", "Malcesine Scaliger Castle", "ITA", 45.7663, 10.80879, "LANDMARK", 8.8, hasProfile = true, autoVisitMode = "AUTO", visitRadiusMeters = 75.0),
+                    OfflinePackPlaceRef("86da5366-7104-57ee-9500-c3e32fa15e9b", "Torri del Benaco Castle", "ITA", 45.6095, 10.6865, "CASTLE", 8.4, hasProfile = true, autoVisitMode = "SUGGEST", visitRadiusMeters = 90.0),
+                    OfflinePackPlaceRef("430e3ba4-4b72-5836-9c07-18fe860c870c", "Limone sul Garda", "ITA", 45.8142, 10.7938, "TOWN", 8.5, hasProfile = true, autoVisitMode = "SUGGEST", visitRadiusMeters = 250.0)
+                ),
+                airports = listOf(
+                    AirportGeoRef("BGY", 45.6739, 9.7042),
+                    AirportGeoRef("VRN", 45.3957, 10.8885),
+                    AirportGeoRef("MXP", 45.6306, 8.7281)
+                )
             ),
             OfflineRegionPackPayload(
                 packId = "eu-spain-costa-blanca",
-                version = "2026.12.30-1",
+                version = "2026.12.30-2",
                 regionLabel = "Spain & Costa Blanca",
                 ferryPorts = emptyList(),
                 waterCorridors = emptyList(),
                 roadBridgeCorridors = emptyList(),
-                countryCodes = listOf("ES", "PT", "AD")
+                countryCodes = listOf("ESP", "PRT", "AND"),
+                places = listOf(
+                    OfflinePackPlaceRef("cfa30dec-c2d8-5197-ad8c-4336e2a826df", "Santa Barbara Castle", "ESP", 38.3490, -0.4778, "CASTLE", 8.5, hasProfile = true, autoVisitMode = "SUGGEST", visitRadiusMeters = 120.0)
+                ),
+                airports = listOf(
+                    AirportGeoRef("ALC", 38.2822, -0.5582),
+                    AirportGeoRef("VLC", 39.4893, -0.4816)
+                )
             ),
             OfflineRegionPackPayload(
                 packId = "eu-north-sea-crossings",
-                version = "2026.12.30-1",
+                version = "2026.12.30-2",
                 regionLabel = "Channel, Baltic & Nordic Crossings",
                 ferryPorts = LocalGeoContextResolver.DEFAULT_FERRY_PORTS.filter { !it.portId.startsWith("IT-") },
-                waterCorridors = LocalGeoContextResolver.DEFAULT_WATER_CORRIDORS.filter { it.corridorId != "GARDA-CROSSING" && it.corridorId != "MESSINA-STRAIT" },
+                waterCorridors = LocalGeoContextResolver.DEFAULT_WATER_CORRIDORS.filter { !it.corridorId.startsWith("GARDA-") && it.corridorId != "MESSINA-STRAIT" },
                 roadBridgeCorridors = LocalGeoContextResolver.DEFAULT_ROAD_BRIDGE_CORRIDORS.filter { it.isBridgeOrTunnel },
-                countryCodes = listOf("GB", "FR", "PL", "SE", "DK")
+                countryCodes = listOf("GBR", "FRA", "POL", "SWE", "DNK"),
+                airports = listOf(
+                    AirportGeoRef("GDN", 54.3776, 18.4662),
+                    AirportGeoRef("CPH", 55.6180, 12.6560),
+                    AirportGeoRef("LHR", 51.4700, -0.4543)
+                )
             ),
             OfflineRegionPackPayload(
                 packId = "af-east-uganda-rwanda",
-                version = "2026.12.30-1",
+                version = "2026.12.30-2",
                 regionLabel = "Uganda & Rwanda",
                 ferryPorts = emptyList(),
                 waterCorridors = emptyList(),
                 roadBridgeCorridors = emptyList(),
-                countryCodes = listOf("UG", "RW")
+                countryCodes = listOf("UGA", "RWA"),
+                places = listOf(
+                    OfflinePackPlaceRef("3ae28179-6a6c-5c74-9a41-03e36375f460", "Akagera National Park", "RWA", -1.7500, 30.6333, "PARK", null, hasProfile = true, autoVisitMode = "SUGGEST", visitRadiusMeters = 800.0),
+                    OfflinePackPlaceRef("759427c6-b1a6-5129-8d75-64aeefdde3ac", "Bwindi Impenetrable National Park", "UGA", -1.0667, 29.7000, "PARK", null, hasProfile = true, autoVisitMode = "SUGGEST", visitRadiusMeters = 800.0),
+                    OfflinePackPlaceRef("10ea4253-d076-5389-a600-4516e0ca817b", "Kanyanchu Primate Walk, Kibale", "UGA", 0.4370, 30.39331, "NATURAL_SITE", null, hasProfile = true, autoVisitMode = "SUGGEST", visitRadiusMeters = 400.0),
+                    OfflinePackPlaceRef("6af62510-2d4f-55a6-aef4-b0011328f244", "Kazinga Channel", "UGA", -0.18679, 29.90071, "NATURAL_SITE", null, hasProfile = true, autoVisitMode = "SUGGEST", visitRadiusMeters = 500.0),
+                    OfflinePackPlaceRef("17698c61-da52-515c-8474-f13a61d20bc8", "Kidepo Valley National Park", "UGA", 3.9000, 33.8500, "PARK", null, hasProfile = true, autoVisitMode = "SUGGEST", visitRadiusMeters = 800.0),
+                    OfflinePackPlaceRef("4c29b297-f1d5-542c-a2f6-85eac612e8f7", "Kigali Genocide Memorial", "RWA", -1.93094, 30.06039, "LANDMARK", null, hasProfile = true, autoVisitMode = "SUGGEST", visitRadiusMeters = 180.0),
+                    OfflinePackPlaceRef("5186268d-1237-502d-b240-96a932ef62b4", "King's Palace Museum Nyanza", "RWA", -2.36022, 29.73936, "LANDMARK", null, hasProfile = true, autoVisitMode = "SUGGEST", visitRadiusMeters = 180.0),
+                    OfflinePackPlaceRef("62befe8b-27a7-53ed-9fd3-c25d31bad943", "Lake Bunyonyi", "UGA", -1.28333333, 29.91666667, "NATURAL_SITE", null, hasProfile = true, autoVisitMode = "SUGGEST", visitRadiusMeters = 600.0),
+                    OfflinePackPlaceRef("53b2ec1a-12de-51e8-a4d7-e5e84814075e", "Mabamba Swamp", "UGA", 0.08333333, 32.33333333, "NATURAL_SITE", null, hasProfile = true, autoVisitMode = "SUGGEST", visitRadiusMeters = 600.0),
+                    OfflinePackPlaceRef("7e78d0ab-6e66-5dc9-8b7c-86c8fb58c4f7", "Mgahinga Gorilla National Park", "UGA", -1.36944444, 29.64027778, "PARK", null, hasProfile = true, autoVisitMode = "SUGGEST", visitRadiusMeters = 800.0),
+                    OfflinePackPlaceRef("d2ce3f27-7171-5a3d-a172-01536d646f10", "Murchison Falls", "UGA", 2.27833333, 31.68555556, "WATERFALL", null, hasProfile = true, autoVisitMode = "SUGGEST", visitRadiusMeters = 450.0),
+                    OfflinePackPlaceRef("a431e928-0aed-5844-ac7f-065dd45e7e9e", "Sipi Falls", "UGA", 1.3377778, 34.3794444, "WATERFALL", null, hasProfile = true, autoVisitMode = "SUGGEST", visitRadiusMeters = 400.0),
+                    OfflinePackPlaceRef("bb22d5a8-129d-571f-abb1-5a2f947f5a55", "Tombs of Buganda Kings at Kasubi", "UGA", 0.32971, 32.55421, "LANDMARK", null, hasProfile = true, autoVisitMode = "SUGGEST", visitRadiusMeters = 180.0),
+                    OfflinePackPlaceRef("303f70a3-018e-5b2d-98d8-d508c3f2fe06", "Nyungwe National Park", "RWA", -2.51935, 29.10731, "PARK", null, hasProfile = true, autoVisitMode = "SUGGEST", visitRadiusMeters = 800.0),
+                    OfflinePackPlaceRef("36ea85b9-0b90-5e6d-8cb3-5ca90bd2c4b2", "Rwenzori Mountains National Park", "UGA", 0.22361, 29.92417, "PARK", null, hasProfile = true, autoVisitMode = "SUGGEST", visitRadiusMeters = 800.0),
+                    OfflinePackPlaceRef("0953defc-1d88-5e36-ac3a-3d285f2fa462", "Volcanoes National Park", "RWA", -1.4675, 29.4925, "PARK", null, hasProfile = true, autoVisitMode = "SUGGEST", visitRadiusMeters = 800.0)
+                ),
+                airports = listOf(
+                    AirportGeoRef("EBB", 0.0424, 32.4435),
+                    AirportGeoRef("KGL", -1.9686, 30.1395)
+                )
             )
         ).associateBy { it.packId }
     }
@@ -148,30 +208,19 @@ class OfflineRegionPackManager(
             updatedOn = "2026-12-30",
             sizeBytes = bytes.size.toLong(),
             sha256Checksum = digest,
-            placeCount = when (payload.packId) {
-                "eu-alps-garda" -> 148
-                "eu-spain-costa-blanca" -> 162
-                "eu-north-sea-crossings" -> 114
-                "af-east-uganda-rwanda" -> 46
-                else -> 0
-            },
-            profileCount = when (payload.packId) {
-                "eu-alps-garda" -> 148
-                "eu-spain-costa-blanca" -> 162
-                "eu-north-sea-crossings" -> 114
-                "af-east-uganda-rwanda" -> 46
-                else -> 0
-            },
-            airportCount = when (payload.packId) {
-                "eu-alps-garda" -> 12
-                "eu-spain-costa-blanca" -> 18
-                "eu-north-sea-crossings" -> 22
-                "af-east-uganda-rwanda" -> 6
-                else -> 0
-            },
+            placeCount = payload.places.size,
+            profileCount = payload.places.count { it.hasProfile },
+            airportCount = payload.airports.size,
             ferryPortCount = payload.ferryPorts.size,
             includesCartoTiles = false
         )
+    }
+
+    fun installedPlaces(query: String = ""): List<OfflinePackPlaceRef> {
+        val needle = query.trim().lowercase()
+        return installed.keys
+            .flatMap { readInstalledPayload(it)?.places.orEmpty() }
+            .filter { needle.isEmpty() || it.name.lowercase().contains(needle) || it.countryIso3.lowercase() == needle }
     }
 
     fun payloadBytes(packId: String): ByteArray? =

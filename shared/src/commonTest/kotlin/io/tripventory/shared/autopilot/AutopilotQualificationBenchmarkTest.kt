@@ -212,4 +212,51 @@ class AutopilotQualificationBenchmarkTest {
         val wrongPlace = evaluate(episodes, profiles) { "wrong-uuid" }
         assertTrue(wrongPlace.wrongPlaceAwards == 30 && wrongPlace.precision < 0.05, "Wrong-place detector must fail")
     }
+
+    @Test
+    fun polygonZonesAndExclusionsHandleCourtyardInteriorExcludedWingAndBoundaryEdge() {
+        val id = uuidFor(8888)
+        // Courtyard polygon [lon, lat] covering 10.8080..10.8095, 45.7658..45.7668
+        val courtyard = listOf(
+            listOf(
+                listOf(10.8080, 45.7658),
+                listOf(10.8095, 45.7658),
+                listOf(10.8095, 45.7668),
+                listOf(10.8080, 45.7668),
+                listOf(10.8080, 45.7658)
+            )
+        )
+        // Adjacent road exclusion polygon slicing the south strip [45.7658..45.7660]
+        val roadStrip = listOf(
+            listOf(
+                listOf(10.8080, 45.7658),
+                listOf(10.8095, 45.7658),
+                listOf(10.8095, 45.76605),
+                listOf(10.8080, 45.76605),
+                listOf(10.8080, 45.7658)
+            )
+        )
+        val polyProfile = VisitProfile(
+            geoEntityId = id,
+            version = 1,
+            mode = AutoVisitMode.AUTO,
+            pointRole = VisitPointRole.VISIT_ZONE,
+            visitZones = listOf(VisitZone("z-poly", rings = courtyard)),
+            exclusions = listOf(VisitExclusion("ex-road-poly", VisitExclusionKind.ROAD, rings = roadStrip)),
+            exclusionsReviewed = true,
+            dwellSeconds = 300,
+            maxAccuracyM = 25.0,
+            maxSpeedMps = 3.0,
+            sources = listOf(VisitSource("https://example.org/poly", "CC0-1.0", "Synthetic polygon")),
+            reviewedOn = "2026-12-30",
+            reviewer = "synthetic-bench"
+        )
+        val profiles = mapOf(id to polyProfile)
+        // 1. Interior courtyard dwell -> AUTO Visit
+        assertEquals(id, runRealDetector(Episode("poly-in", id, dwellFixes(baseMs, 45.7664, 10.8087, id), "POLY_IN"), profiles))
+        // 2. Inside excluded road polygon strip -> rejected (null)
+        assertEquals(null, runRealDetector(Episode("poly-ex", null, dwellFixes(baseMs + 5_000_000L, 45.7659, 10.8087, id), "POLY_EX"), profiles))
+        // 3. Just outside east polygon boundary -> rejected (null)
+        assertEquals(null, runRealDetector(Episode("poly-out", null, dwellFixes(baseMs + 10_000_000L, 45.7664, 10.8098, id), "POLY_OUT"), profiles))
+    }
 }

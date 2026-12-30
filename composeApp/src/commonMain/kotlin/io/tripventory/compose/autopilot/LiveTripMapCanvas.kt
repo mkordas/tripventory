@@ -154,32 +154,27 @@ fun LiveTripMapCanvas(
                 centerNormY = 0.44f
             }
 
+            val elevationState = AutopilotMapElevationProjection.analyze(visibleSamples, requested3D = is3D)
             val effScale = (baseScale * zoomMultiplier).coerceIn(0.8f, 64f)
 
-            fun toScreen(lon: Double, lat: Double): Offset {
+            fun toScreen(lon: Double, lat: Double, altitudeMeters: Double? = null): Offset {
                 val (nx, ny) = WorldMapProjection.project(lon, lat)
                 val dx = (nx - centerNormX) * effScale * w
                 val dyRaw = (ny - centerNormY) * effScale * h
-                val dy = if (is3D) dyRaw * 0.74f else dyRaw
-                return Offset(w * 0.5f + dx + panOffset.x, h * 0.5f + dy + panOffset.y)
+                val projected = AutopilotMapElevationProjection.projectPoint(
+                    dx = dx,
+                    dy = dyRaw,
+                    altitudeMeters = altitudeMeters,
+                    viewportHeight = h,
+                    centerX = w * 0.5f + panOffset.x,
+                    centerY = h * 0.5f + panOffset.y,
+                    state = elevationState
+                )
+                return Offset(projected.x, projected.y)
             }
 
-            // 1. Subtle 3D elevation contour background when 3D mode is active.
-            if (is3D) {
-                val lines = 7
-                for (i in 1..lines) {
-                    val y = h * (i.toFloat() / (lines + 1))
-                    drawLine(
-                        color = Color(0x182DD4BF),
-                        start = Offset(0f, y),
-                        end = Offset(w, y + sin(i.toFloat()) * 14f),
-                        strokeWidth = 1f
-                    )
-                }
-            }
-
-            // 2. Render Tripventory bundled vector territory outlines (zero CARTO tiles!).
-            val landFill = if (is3D) Color(0xFF142136) else Color(0xFF101B2D)
+            // 1. Render Tripventory bundled vector territory outlines (zero CARTO tiles!).
+            val landFill = if (elevationState.effective3D) Color(0xFF142136) else Color(0xFF101B2D)
             val landStroke = Color(0xFF233856)
             for (ring in rings) {
                 val coords = ring.coordinates
@@ -203,51 +198,63 @@ fun LiveTripMapCanvas(
                 drawPath(path, color = landStroke, style = Stroke(width = 1f))
             }
 
-            // 3. Draw each PublicPolylineRun separately — NEVER bridge across private gaps or fall back to CAR.
+            // 2. Draw each PublicPolylineRun separately — NEVER bridge across private gaps or fall back to CAR.
             for (run in visibleRuns) {
                 val color = modeColor(run.mode)
                 for (i in 1 until run.samples.size) {
                     val prev = run.samples[i - 1]
                     val curr = run.samples[i]
-                    val a = toScreen(prev.longitude, prev.latitude)
-                    val b = toScreen(curr.longitude, curr.latitude)
-                    if (is3D) {
+                    val a = toScreen(prev.longitude, prev.latitude, prev.altitudeMeters)
+                    val b = toScreen(curr.longitude, curr.latitude, curr.altitudeMeters)
+                    if (elevationState.effective3D) {
+                        val aGround = toScreen(prev.longitude, prev.latitude, elevationState.minAltitudeMeters)
+                        val bGround = toScreen(curr.longitude, curr.latitude, elevationState.minAltitudeMeters)
                         drawLine(
-                            color = color.copy(alpha = 0.28f),
-                            start = a + Offset(0f, 5f),
-                            end = b + Offset(0f, 5f),
-                            strokeWidth = 8f,
+                            color = color.copy(alpha = 0.24f),
+                            start = aGround,
+                            end = bGround,
+                            strokeWidth = 6f,
                             cap = StrokeCap.Round
+                        )
+                        // Subtle vertical drop-line showing real elevation height above baseline
+                        drawLine(
+                            color = color.copy(alpha = 0.16f),
+                            start = aGround,
+                            end = a,
+                            strokeWidth = 1.5f
                         )
                     }
                     drawLine(
                         color = color,
                         start = a,
                         end = b,
-                        strokeWidth = if (is3D) 5f else 4f,
+                        strokeWidth = if (elevationState.effective3D) 5f else 4f,
                         cap = StrokeCap.Round
                     )
                 }
             }
 
-            // 4. Discovery pins
+            // 3. Discovery pins
             publicDiscoveries.forEach { d ->
-                val p = toScreen(d.longitude, d.latitude)
+                val p = toScreen(d.longitude, d.latitude, d.altitudeMeters)
                 drawCircle(Color(0x55F59E0B), radius = 12f, center = p)
                 drawCircle(Color(0xFFF59E0B), radius = 6f, center = p)
                 drawCircle(Color(0xFFFFFBEB), radius = 2.5f, center = p)
             }
 
-            // 5. Current/active marker halo
+            // 4. Current/active marker halo
             visibleSamples.lastOrNull()?.let { head ->
-                val p = toScreen(head.longitude, head.latitude)
+                val p = toScreen(head.longitude, head.latitude, head.altitudeMeters)
                 drawCircle(Color(0x442DD4BF), radius = 18f, center = p)
                 drawCircle(Color(0xFF2DD4BF), radius = 7f, center = p)
                 drawCircle(Color.White, radius = 3f, center = p)
             }
         }
 
-        // First-party attribution (always visible per OD-38 / AP15 / AP19).
+        val mapElevation = remember(visibleSamples, is3D) {
+            AutopilotMapElevationProjection.analyze(visibleSamples, requested3D = is3D)
+        }
+        // First-party attribution (always visible per OD-38 / AP15 / AP19). Honest 2D fallback when altitude absent.
         Surface(
             color = Color(0xCC0B1320),
             shape = RoundedCornerShape(8.dp),
@@ -257,7 +264,11 @@ fun LiveTripMapCanvas(
                 .testTag("autopilot-map-attribution")
         ) {
             Text(
-                text = if (is3D) "Tripventory Vector Atlas · 3D Terrain · Offline" else "Tripventory Vector Atlas · 2D · Offline",
+                text = when {
+                    mapElevation.effective3D -> "Tripventory Vector Atlas · 3D Elevation (${mapElevation.reliefMeters.toInt()}m) · Offline"
+                    is3D -> "Tripventory Vector Atlas · 2D (no elevation data) · Offline"
+                    else -> "Tripventory Vector Atlas · 2D · Offline"
+                },
                 style = MaterialTheme.typography.labelSmall,
                 color = Color(0xFFCBD5E1),
                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)

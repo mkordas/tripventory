@@ -113,30 +113,43 @@ class AutopilotWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#autopilot-map-attribution")).isVisible()
         captureResponsiveEvidence("autopilot-live-desktop", "autopilot-live-mobile", page.locator("#autopilot-back-btn"), phoneBottomInset = 12.0, restoreListGeometry = false)
 
-        // 4. Interactive map controls: toggle 2D/3D, zoom in, recenter.
+        // 4. Interactive map controls: toggle 2D/3D, zoom in, recenter + capture 3D state.
         page.locator("#autopilot-map-3d-toggle").clickCompose()
         page.locator("#autopilot-map-zoom-in").clickCompose()
         page.locator("#autopilot-map-recenter").clickCompose()
+        captureEvidence("autopilot-live-3d-desktop", stable = true)
 
-        // 5. Exercise tabs: Discoveries (0), Radar (1), Segments (2), Replay/Export (3), Recap (4), Together (5).
+        // 5. Exercise tabs: Segments (2), Replay/Export (3) with real download check, Recap (4), Together (5).
         page.locator("#autopilot-tab-2").clickCompose()
         val segCard = page.locator("#autopilot-seg-e2e-seg-1")
         segCard.scrollComposeIntoView()
         assertThat(segCard).isVisible()
+        captureEvidence("autopilot-segments-desktop", stable = true)
+
         page.locator("#autopilot-tab-3").clickCompose()
         val durChip = page.locator("#autopilot-duration-0")
         durChip.scrollComposeIntoView()
         durChip.clickCompose()
         val exportBtn = page.locator("#autopilot-export-btn")
         exportBtn.scrollComposeIntoView()
-        exportBtn.clickCompose()
+        val download = page.waitForDownload { exportBtn.clickCompose() }
+        val dlPath = download.path()
+        val dlBytes = java.nio.file.Files.readAllBytes(dlPath)
+        assertTrue(
+            dlBytes.size > 1000 && dlBytes[0] == 0x89.toByte() && dlBytes[1] == 0x50.toByte() &&
+                dlBytes[2] == 0x4E.toByte() && dlBytes[3] == 0x47.toByte(),
+            "Expected downloaded PNG poster with valid PNG magic header, got ${dlBytes.size} bytes"
+        )
         page.locator("#autopilot-export-status").waitFor()
+
         page.locator("#autopilot-tab-4").clickCompose()
         val recordsCard = page.locator("#autopilot-records-card")
         recordsCard.scrollComposeIntoView()
         assertThat(recordsCard).isVisible()
+        captureEvidence("autopilot-recap-desktop", stable = true)
 
-        // 6. Travel Together: create expiring invite + QR, verify guest route works, then revoke and verify uniform unavailable!
+        // 6. Travel Together: create expiring invite + QR, verify ISOLATED anonymous guest context,
+        // then revoke from Owner context and verify Guest loses access on reload!
         page.locator("#autopilot-tab-5").clickCompose()
         val createBtn = page.locator("#autopilot-together-create")
         createBtn.scrollComposeIntoView()
@@ -149,34 +162,58 @@ class AutopilotWebE2ETest : WebE2ESupport() {
         assertTrue(tokenMatch != null, "Expected real #/together/<token> link in invite card: $inviteText")
         val token = tokenMatch!!.groupValues[1]
 
-        val guestPage = context.newPage()
+        val ownerVp = page.viewportSize()
+        val guestContext = context.browser()!!.newContext(
+            com.microsoft.playwright.Browser.NewContextOptions()
+                .setViewportSize(ownerVp?.width ?: 1440, ownerVp?.height ?: 900)
+        )
         try {
+            val guestPage = guestContext.newPage()
             guestPage.navigate("$webBaseUrl/#/together/$token")
             guestPage.locator("#together-guest-ready").waitFor()
+            val prevPage = page
+            try {
+                if (evidenceRequested("autopilot-together-guest-desktop")) {
+                    val dir = java.nio.file.Paths.get(requireNotNull(System.getenv("TRIPVENTORY_SCREENSHOT_DIR")))
+                    java.nio.file.Files.createDirectories(dir)
+                    guestPage.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+                    guestPage.screenshot(
+                        com.microsoft.playwright.Page.ScreenshotOptions()
+                            .setPath(dir.resolve("autopilot-together-guest-desktop.png"))
+                    )
+                }
+            } finally {
+                prevPage.bringToFront()
+            }
+
+            // Revoke share from Owner context -> reload Guest context -> uniform unavailable!
+            val revokeBtn = page.locator("[id^='autopilot-share-revoke-']").first()
+            revokeBtn.waitFor()
+            revokeBtn.scrollComposeIntoView()
+            revokeBtn.clickCompose()
+
+            guestPage.reload()
+            guestPage.locator("#together-guest-unavailable").waitFor()
+            if (evidenceRequested("autopilot-together-revoked-desktop")) {
+                val dir = java.nio.file.Paths.get(requireNotNull(System.getenv("TRIPVENTORY_SCREENSHOT_DIR")))
+                java.nio.file.Files.createDirectories(dir)
+                guestPage.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+                guestPage.screenshot(
+                    com.microsoft.playwright.Page.ScreenshotOptions()
+                        .setPath(dir.resolve("autopilot-together-revoked-desktop.png"))
+                )
+            }
         } finally {
-            guestPage.close()
+            guestContext.close()
         }
 
-        // Revoke share from owner cockpit -> guest sees uniform unavailable state.
-        val revokeBtn = page.locator("[id^='autopilot-share-revoke-']").first()
-        revokeBtn.waitFor()
-        revokeBtn.scrollComposeIntoView()
-        revokeBtn.clickCompose()
-        val guestRevokedPage = context.newPage()
-        try {
-            guestRevokedPage.navigate("$webBaseUrl/#/together/$token")
-            guestRevokedPage.locator("#together-guest-unavailable").waitFor()
-        } finally {
-            guestRevokedPage.close()
-        }
-
-        // 7. Settings Privacy & Offline Region Packs (zero CARTO tiles).
+        // 7. Settings Privacy & Offline Region Packs (zero CARTO tiles) — desktop & mobile.
         page.locator("#autopilot-back-btn").clickCompose()
         page.navigate("$webBaseUrl/#/settings/privacy")
         val settings = page.locator("#autopilot-settings-section")
         settings.waitFor()
         settings.scrollComposeIntoView()
-        captureEvidence("autopilot-settings-desktop", stable = true)
+        captureResponsiveEvidence("autopilot-settings-desktop", "autopilot-settings-mobile", settings, phoneBottomInset = 96.0)
         val installPack = page.locator("#autopilot-pack-install-eu-alps-garda")
         installPack.scrollComposeIntoView()
         installPack.clickCompose()
