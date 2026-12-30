@@ -2,7 +2,10 @@
 kotlin = "2.5.0"
 compose-multiplatform = "1.13.0"
 android-gradle-plugin = "9.4.1"
-spring-boot = "4.2.0"
+spring-boot = "4.2.1"
+# Temporary LTS overrides for CVE-2026-142547; remove with the first patched Boot BOM.
+jackson2 = "2.21.10"
+jackson3 = "3.1.10"
 gradle = "9.8.1"
 ktor = "3.6.2"
 kotlinx-serialization = "1.13.0"
@@ -25,6 +28,8 @@ spring-boot-starter-flyway = { module = "org.springframework.boot:spring-boot-st
 micrometer-registry-prometheus = { module = "io.micrometer:micrometer-registry-prometheus" }
 spring-boot-starter-test = { module = "org.springframework.boot:spring-boot-starter-test" }
 spring-security-test = { module = "org.springframework.security:spring-security-test" }
+jackson2-bom = { module = "com.fasterxml.jackson:jackson-bom", version.ref = "jackson2" }
+jackson3-bom = { module = "tools.jackson:jackson-bom", version.ref = "jackson3" }
 jackson-module-kotlin = { module = "tools.jackson.module:jackson-module-kotlin" }
 kotlin-reflect = { module = "org.jetbrains.kotlin:kotlin-reflect" }
 postgresql = { module = "org.postgresql:postgresql" }
