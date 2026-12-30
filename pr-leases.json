@@ -1,11 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:1071": {
-      "owner": "dot-f1253-share-fixture-recovery",
-      "expectedHead": "59490158758f502dbf1f5653c0f6b5826b40a5b5",
-      "baseHead": "5e8e9ffd5418ebffe4e8c9238aeac6e889caf4b9",
-      "leaseUntil": "2026-12-30T12:00:55.371103+00:00"
-    }
-  }
+  "leases": {}
 }
