@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:1025": {
+      "owner": "dot-a1900-atlas-ci-repair",
+      "expectedHead": "fdb2ce0d00808c21f27cc967ae31774c2a1975b3",
+      "baseHead": "1ea4e18ea630d158260da367cf808cafc2a872d3",
+      "leaseUntil": "2026-12-30T18:11:32.550974Z"
+    }
+  }
 }
