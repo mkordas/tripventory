@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-ha-long-bay",
+  "placeSha256": "33cb827d03579f3ccc45865d63cfbb3dad382590da06a201dde8540f777789a7",
+  "briefSha256": "35ca24e148e809363f95967adf9dda35f20031dc39a41c3a6723cb06fb45386e",
+  "author": "tv-890-golden-author",
+  "reviewer": "mkordas",
+  "reviewedOn": "2026-12-29",
+  "method": "ORIGINAL_GOLDEN",
+  "ownerReviewUrl": "https://github.com/mkordas/tripventory/pull/992",
+  "originalWork": true,
+  "verifiedFeatures": [
+    "steep vegetated limestone karst pillars",
+    "clustered sea stacks receding in depth",
+    "calm emerald bay water",
+    "traditional junk sail silhouette scale cue"
+  ],
+  "sources": []
+}

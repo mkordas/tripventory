@@ -56,7 +56,7 @@ import io.tripventory.compose.TravelDataApi
 import io.tripventory.compose.UiTextVisitEdit
 import io.tripventory.compose.UiTextWorld
 import io.tripventory.compose.art.InkState
-import io.tripventory.compose.art.PlaceArt
+import io.tripventory.compose.explore.ExplorePlaceArt as PlaceArt
 import io.tripventory.compose.art.Postmark
 import io.tripventory.compose.cancellableRunCatching
 import io.tripventory.compose.icons.CollectibleCategory

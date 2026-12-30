@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1363",
+  "placeSha256": "3dcb484fe95ccf4505b9345bf675936c45860144cc0c6b8fedfb173ffaea0703",
+  "briefSha256": "2d1f29283d97ac10810d6f202f67688c066bd9dab339798e2c4c403e1fe8a5d8",
+  "author": "tv-890-golden-author",
+  "reviewer": "mkordas",
+  "reviewedOn": "2026-12-29",
+  "method": "ORIGINAL_GOLDEN",
+  "ownerReviewUrl": "https://github.com/mkordas/tripventory/pull/992",
+  "originalWork": true,
+  "verifiedFeatures": [
+    "reconstructed thatched prehistoric timber dwelling on visible wooden piles",
+    "cluster of vertical wooden piles in lake water",
+    "timber walkway plank to shore",
+    "distant alpine mountain ridge backdrop"
+  ],
+  "sources": [],
+  "componentSelection": {
+    "scope": "PROPERTY_SYMBOLIC",
+    "componentRef": "",
+    "rationale": "Symbolic Alpine pile-dwelling motif; not a claim that a museum building survives at one component."
+  }
+}

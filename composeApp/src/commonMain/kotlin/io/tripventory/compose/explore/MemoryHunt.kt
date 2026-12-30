@@ -39,7 +39,7 @@ import io.tripventory.compose.TravelDataApi
 import io.tripventory.compose.UiTextEntity
 import io.tripventory.compose.UiTextWorld
 import io.tripventory.compose.art.InkState
-import io.tripventory.compose.art.PlaceArt
+import io.tripventory.compose.explore.ExplorePlaceArt as PlaceArt
 import io.tripventory.compose.icons.CollectibleCategory
 import io.tripventory.shared.api.CreateVisitRequestDto
 import io.tripventory.shared.domain.CheckInDates

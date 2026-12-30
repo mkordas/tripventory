@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -348,6 +349,8 @@ fun MapNodeLayer(
     )
 
     val store = LocalPlaceArtStore.current
+    val mapArt = remember(store) { ExploreMapArt(store) }
+    DisposableEffect(mapArt) { onDispose { mapArt.clear() } }
     val emblems = CollectibleCategory.entries.map { category ->
         category to rememberVectorPainter(AtlasSymbols.of(category))
     }.toMap()
@@ -365,7 +368,7 @@ fun MapNodeLayer(
         val retained = glyphs.filter { (key, bitmap) -> key in requests && bitmap != null }.toMutableMap()
         for (request in requests) {
             if (request in retained) continue
-            retained[request] = store.mapGlyph(request.key, ArtInkState.valueOf(request.state.name), request.sizePx, darkTheme, outlined = true)
+            retained[request] = mapArt.glyph(request.key, ArtInkState.valueOf(request.state.name), request.sizePx, darkTheme)
         }
         glyphs = retained.toMap()
     }

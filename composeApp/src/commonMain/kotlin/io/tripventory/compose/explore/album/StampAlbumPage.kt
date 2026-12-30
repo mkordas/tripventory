@@ -61,7 +61,7 @@ import io.tripventory.compose.RarityBadge
 import io.tripventory.compose.TripventorySemanticColors
 import io.tripventory.compose.UiTextEntity
 import io.tripventory.compose.UiTextWorld
-import io.tripventory.compose.art.PlaceArt
+import io.tripventory.compose.explore.ExplorePlaceArt as PlaceArt
 import io.tripventory.compose.art.Postmark
 import io.tripventory.compose.explore.CollectionArtwork
 import io.tripventory.compose.explore.SetMapOptions

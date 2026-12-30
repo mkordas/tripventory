@@ -42,7 +42,7 @@ import io.tripventory.shared.api.CandidatePreviewPlaceDto
 import io.tripventory.shared.api.CandidatePreviewSnapshotDto
 import io.tripventory.shared.api.SightScore
 import io.tripventory.shared.api.SightScoreDimension
-import io.tripventory.compose.art.PlaceArt
+import io.tripventory.compose.explore.ExplorePlaceArt as PlaceArt
 import io.tripventory.compose.icons.CollectibleCategory
 import io.tripventory.compose.art.InkState
 import androidx.compose.ui.Alignment

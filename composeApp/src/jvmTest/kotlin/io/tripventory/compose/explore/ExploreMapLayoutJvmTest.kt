@@ -169,10 +169,11 @@ class ExploreMapLayoutJvmTest {
     fun `Explore illustrations resolve through both catalogue and UNESCO keys`() = runTest {
         val store = PlaceArtStore.default
         for ((key, ref) in listOf("sight-petra" to "0326", "sight-machu-picchu" to "0274", "sight-taj-mahal" to "0252")) {
-            val drawing = kotlin.test.assertNotNull(store.get(key))
+            val drawing = kotlin.test.assertNotNull(resolveExploreArtwork(store, key)?.drawing)
             assertTrue(drawing.commandCount > 0)
-            kotlin.test.assertEquals(drawing.layers, store.getSyncOrNull("unesco-$ref")?.layers)
+            kotlin.test.assertEquals(drawing.layers, resolveExploreArtwork(store, "unesco-$ref")?.drawing?.layers)
         }
+
     }
 
     private fun SemanticsNode.subtree(): Sequence<SemanticsNode> = sequence {

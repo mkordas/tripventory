@@ -59,7 +59,7 @@ import io.tripventory.compose.RarityBadge
 import io.tripventory.compose.TripventorySemanticColors
 import io.tripventory.compose.UiText
 import io.tripventory.compose.UiTextWorld
-import io.tripventory.compose.art.PlaceArt
+import io.tripventory.compose.explore.ExplorePlaceArt as PlaceArt
 import io.tripventory.compose.common.EmptyState
 import io.tripventory.compose.common.LoadingState
 import io.tripventory.compose.common.OfflineOrStaleNotice

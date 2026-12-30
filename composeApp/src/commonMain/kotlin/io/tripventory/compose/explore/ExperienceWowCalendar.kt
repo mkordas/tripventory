@@ -47,7 +47,7 @@ import io.tripventory.compose.StatIcons
 import io.tripventory.compose.TripventorySemanticColors
 import io.tripventory.compose.UiTextExperience
 import io.tripventory.compose.art.InkState
-import io.tripventory.compose.art.PlaceArt
+import io.tripventory.compose.explore.ExplorePlaceArt as PlaceArt
 import io.tripventory.compose.icons.CollectibleCategory
 import io.tripventory.shared.domain.RarityTier
 import io.tripventory.compose.TravelDataApi

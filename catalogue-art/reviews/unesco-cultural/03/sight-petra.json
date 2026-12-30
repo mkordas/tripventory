@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-petra",
+  "placeSha256": "57ae2d3957e9f24d04ef66a160a62770712979b4ff42d82d10739a9b39b728ae",
+  "briefSha256": "326d1bd803bb9d2a164645e619ebacbcdae58649dcbcd34a54dedbe332c37873",
+  "author": "tv-890-golden-author",
+  "reviewer": "mkordas",
+  "reviewedOn": "2026-12-29",
+  "method": "ORIGINAL_GOLDEN",
+  "ownerReviewUrl": "https://github.com/mkordas/tripventory/pull/992",
+  "originalWork": true,
+  "verifiedFeatures": [
+    "Al-Khazneh rock-cut classical facade with central tholos urn",
+    "broken pediment with central tholos urn",
+    "Corinthian columns carved into sheer cliff",
+    "framing rose-red sandstone canyon walls"
+  ],
+  "sources": []
+}
