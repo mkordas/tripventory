@@ -93,7 +93,7 @@ class JdbcEntityDetailRepository(
         // No visitor figure and no accessibility data means no tier: an unknown is never drawn as Common (Tier E).
         val rarity: CardRarity? = when (base.type) {
             "ATTRACTION" -> {
-                val inputs = PlaceRarityInputs(base.annualVisitors, base.visitorsSource, base.countryRarity, base.nearestHubKm, base.elevationMeters, base.roadless)
+                val inputs = PlaceRarityInputs(base.annualVisitors, base.visitorsSource, base.countryRarity, base.nearestHubKm, base.elevationMeters, base.roadless, base.spansCountries)
                 PlaceRarity.of(inputs).takeIf { it.basis == PlaceRarityBasis.CITED_VISITORS || it.because != NO_DATA_BECAUSE }
                     ?.let { CardRarity(it.tier, if (language.baseTag == "pl") PolishRarityEvidence.place(inputs, it.basis) else it.because) }
             }
@@ -204,7 +204,7 @@ class JdbcEntityDetailRepository(
         val type: String, val name: String, val canonicalName: String, val lifecycle: String, val latitude: Double?, val longitude: Double?,
         val categoryCode: String?, val annualVisitors: Long?, val visitorsSource: String?, val nearestHubKm: Double?,
         val elevationMeters: Int?, val roadless: Boolean, val unescoRef: String?, val artKey: String?,
-        val countryRarity: io.tripventory.shared.domain.RarityTier?
+        val countryRarity: io.tripventory.shared.domain.RarityTier?, val spansCountries: Boolean
     ) {
         companion object {
             fun of(rs: ResultSet) = BaseRow(
@@ -212,7 +212,7 @@ class JdbcEntityDetailRepository(
                 rs.getObject("latitude")?.let { (it as Number).toDouble() }, rs.getObject("longitude")?.let { (it as Number).toDouble() },
                 rs.getString("category_code"), rs.getObject("annual_visitors")?.let { (it as Number).toLong() }, rs.getString("visitors_source"),
                 rs.getObject("nearest_hub_km")?.let { (it as Number).toDouble() }, rs.getObject("elevation_meters")?.let { (it as Number).toInt() },
-                rs.getBoolean("is_roadless_island"), rs.getString("unesco_ref"), rs.getString("art_key"), rs.attractionCountryRarity()
+                rs.getBoolean("is_roadless_island"), rs.getString("unesco_ref"), rs.getString("art_key"), rs.attractionCountryRarity(), rs.attractionSpansCountries()
             )
         }
     }
