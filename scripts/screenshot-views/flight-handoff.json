@@ -1,0 +1,17 @@
+{
+  "checkpoints": [
+    ["flight-handoff-offer-phone", "mobile"],
+    ["flight-handoff-coming-phone", "mobile"],
+    ["flight-handoff-coming-wide", "desktop"],
+    ["flight-handoff-off-route-wide", "desktop"],
+    ["flight-handoff-denied-wide", "desktop"]
+  ],
+  "paths": [],
+  "rules": [
+    {
+      "priority": 146,
+      "order": 0,
+      "patterns": ["*flighthandoff*", "*previewhandoff*", "*/explore/FlightMode.kt", "*/explore/FlightHandoff.kt"]
+    }
+  ]
+}

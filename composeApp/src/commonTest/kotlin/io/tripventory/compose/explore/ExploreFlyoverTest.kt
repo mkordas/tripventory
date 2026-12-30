@@ -33,6 +33,19 @@ class ExploreFlyoverTest {
     )
 
     @Test
+    fun activeHandoffRejectsHeldCorrectionAndUnresolvedRemoval() {
+        val timed = saved.copy(dateOnly = false, status = "PLANNED", actualDestinationIata = null)
+        val other = timed.copy(id = "other")
+        val remove = mutation("ACTIVITY_SOFT_DELETE", """{"activitySoftDelete":{"activityId":"test-flight"}}""")
+        fun candidates(pending: List<PendingMutation> = emptyList(), held: Set<String> = emptySet()) =
+            LedgerFlights(listOf(timed, other), pending, FlightHistoryAvailability.READY, held).handoffCandidates().map { it.id }
+        assertEquals(listOf("test-flight", "other"), candidates())
+        assertEquals(listOf("other"), candidates(held = setOf("test-flight")))
+        assertEquals(listOf("other"), candidates(pending = listOf(remove)))
+        assertEquals(emptyList(), candidates(pending = listOf(remove), held = setOf("other")))
+    }
+
+    @Test
     fun historicalDiversionUsesActualAirportAndDoesNotCarryAcrossAccounts() = runTest {
         val history = LedgerFlights(listOf(saved), emptyList(), FlightHistoryAvailability.CACHED)
         assertEquals(FlyoverEstimate(1, false), history.estimate(index, airports, 2024))
