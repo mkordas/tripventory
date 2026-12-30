@@ -205,6 +205,13 @@ fun WorldRevealModal(
                 }
 
                 if (hasSecondaryActions) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                io.tripventory.compose.wrapped.MotionShareAction(
+                    visible = io.tripventory.shared.domain.motion.MotionShareEligibility.importReveal(reveal.hasAnyHighlights, reveal.batchId),
+                    labelKey = io.tripventory.compose.wrapped.MotionShareLabels.IMPORT,
+                    testTag = "world-reveal-share-video",
+                    launch = io.tripventory.compose.wrapped.importStory(reveal.batchId),
+                    onOpened = onDismiss,
+                )
                 Button(
                     onClick = onDismiss,
                     modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("world-reveal-close")
