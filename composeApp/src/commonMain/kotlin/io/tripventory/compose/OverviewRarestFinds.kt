@@ -4,6 +4,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -97,6 +98,117 @@ internal data class OverviewRarityAnchor(
 
 internal data class OverviewRarityScrollPosition(val index: Int, val offset: Int)
 
+internal data class OverviewRarityFrame(val index: Int, val offset: Int, val size: Int, val viewportStart: Int, val viewportEnd: Int)
+
+/** A browser semantics rebind must observe an unchanged real shelf placement on both subsequent frames.
+ * It never authorizes a scroll; an automatic reflow can retire movement while the visible shelf is already correct. */
+internal suspend fun settledOverviewRarityFrame(
+    current: () -> Boolean,
+    frame: () -> OverviewRarityFrame?,
+    nextFrame: suspend () -> Unit,
+): OverviewRarityFrame? {
+    if (!current()) return null
+    val initial = frame() ?: return null
+    repeat(2) {
+        nextFrame()
+        currentCoroutineContext().ensureActive()
+        if (!current() || frame() != initial) return null
+    }
+    return initial
+}
+
+/** Retry only the passive frame observation; the caller owns the deadline and no scroll is performed. */
+internal suspend fun awaitSettledOverviewRarityFrame(
+    active: () -> Boolean,
+    frame: () -> OverviewRarityFrame?,
+    nextFrame: suspend () -> Unit,
+): OverviewRarityFrame? {
+    while (active()) {
+        settledOverviewRarityFrame(active, frame, nextFrame)?.let { return it }
+        if (!active()) return null
+        nextFrame()
+        currentCoroutineContext().ensureActive()
+    }
+    return null
+}
+
+/** Compose Web 1.13 preserves a DOM scroll offset that differs from its last
+ * applied value, pending the browser/AT scroll event. A detached/re-attached
+ * scroller can reset to zero without that event even when the canvas is framed.
+ * Only for that confirmed mismatch, publish two real small Compose scroll
+ * changes, with a frame between them; never write the accessibility DOM. */
+internal suspend fun refreshOverviewRarityScrollMirror(
+    current: () -> Boolean,
+    frame: () -> OverviewRarityFrame?,
+    position: () -> OverviewRarityScrollPosition,
+    mirrorNeedsRefresh: (OverviewRarityFrame) -> Boolean?,
+    pulsePx: Float,
+    move: suspend (Float) -> Float,
+    nextFrame: suspend () -> Unit,
+): Boolean {
+    val before = settledOverviewRarityFrame(current, frame, nextFrame) ?: return false
+    val mismatch = mirrorNeedsRefresh(before)
+    if (mismatch == false) return true
+    if (mismatch != true) return false
+    if (!current() || !pulsePx.isFinite() || pulsePx <= 0f) return false
+    // Move the shelf toward the middle so the tiny accessibility refresh never
+    // deliberately clips a correctly restored item.
+    val direction = if (before.offset + before.size / 2f >=
+        (before.viewportStart + before.viewportEnd) / 2f) 1f else -1f
+    val consumed = move(direction * pulsePx)
+    if (consumed == 0f) return false
+    val moved = position()
+    val movedFrame = frame()
+    repeat(2) {
+        nextFrame()
+        currentCoroutineContext().ensureActive()
+        if (!current() || position() != moved || frame() != movedFrame) return false
+    }
+    move(-consumed)
+    val restored = settledOverviewRarityFrame(current, frame, nextFrame) ?: return false
+    return restored == before && mirrorNeedsRefresh(restored) == false
+}
+
+/** A missing or still mounting accessibility shelf is not proof of alignment.
+ * Observe real frames until a stable aligned mirror is witnessed; allow at most
+ * two corrective pulses during an owner/route/gesture-bound return. */
+internal suspend fun settleOverviewRarityScrollMirror(
+    current: () -> Boolean,
+    frame: () -> OverviewRarityFrame?,
+    position: () -> OverviewRarityScrollPosition,
+    mirrorNeedsRefresh: (OverviewRarityFrame) -> Boolean?,
+    pulsePx: Float,
+    move: suspend (Float) -> Float,
+    nextFrame: suspend () -> Unit,
+): Boolean {
+    var aligned = 0
+    var pulses = 0
+    while (current()) {
+        val observed = settledOverviewRarityFrame(current, frame, nextFrame)
+        when (observed?.let(mirrorNeedsRefresh)) {
+            false -> if (++aligned >= 8) return true
+            true -> {
+                aligned = 0
+                if (++pulses > 2) return false
+                refreshOverviewRarityScrollMirror(current, frame, position, mirrorNeedsRefresh, pulsePx, move, nextFrame)
+            }
+            null -> aligned = 0
+        }
+        if (!current()) return false
+        nextFrame()
+        currentCoroutineContext().ensureActive()
+    }
+    return false
+}
+
+private fun LazyListState.framedOverviewRarity(): OverviewRarityFrame? {
+    if (isScrollInProgress) return null
+    val layout = layoutInfo
+    val shelf = layout.visibleItemsInfo.firstOrNull { it.key == OVERVIEW_RARITY_ITEM_KEY } ?: return null
+    if (overviewRarityClipped(shelf.offset, shelf.size, layout.viewportStartOffset, layout.viewportEndOffset)) return null
+    return OverviewRarityFrame(shelf.index, shelf.offset, shelf.size, layout.viewportStartOffset, layout.viewportEndOffset)
+}
+
 internal fun mayRestoreOverviewRarity(
     current: Boolean,
     scrolling: Boolean,
@@ -120,7 +232,11 @@ internal fun overviewRarityOffset(saved: Int, viewportStart: Int, viewportEnd: I
 }
 
 internal fun overviewRarityClipped(offset: Int, size: Int, start: Int, end: Int): Boolean =
-    overviewRarityOffset(offset, start, end, size) != offset
+    size <= 0 || end <= start || overviewRarityOffset(offset, start, end, size) != offset
+
+/** A browser Forward may re-enter only this same previously captured round trip. */
+internal fun mayRearmOverviewRarity(previousOverview: Boolean, sameRoot: Boolean, currentPayload: Boolean,
+    sameGesture: Boolean): Boolean = previousOverview && sameRoot && currentPayload && sameGesture
 
 private enum class RarityLayoutReadiness { WAITING, READY, RETIRED }
 
@@ -139,7 +255,11 @@ internal suspend fun awaitOverviewRarityLayout(ready: () -> Boolean, current: ()
 
 /** Browser Back and the explicit Overview link restore the real trophy item, not an earlier
  * large card whose height may have changed while the detail route was open. */
-internal suspend fun LazyListState.restoreOverviewRarityAnchor(anchor: OverviewRarityAnchor, current: () -> Boolean) {
+internal suspend fun LazyListState.restoreOverviewRarityAnchor(
+    anchor: OverviewRarityAnchor,
+    current: () -> Boolean,
+    onFramed: suspend () -> Unit = {},
+) {
     fun position() = OverviewRarityScrollPosition(firstVisibleItemIndex, firstVisibleItemScrollOffset)
     // The caller has witnessed the current mounted layout. Only movements AFTER it are
     // relevant; automatic remeasurement while attaching the returning list is not user input.
@@ -149,71 +269,67 @@ internal suspend fun LazyListState.restoreOverviewRarityAnchor(anchor: OverviewR
         currentCoroutineContext().ensureActive()
         if (!allowed()) return false
         scrollToItem(index, offset)
+        // Reattachment and our own move can remeasure until the next real frame.
+        // Capture the resulting position only then, without mistaking it for user intent.
+        withFrameNanos { }
         currentCoroutineContext().ensureActive()
         if (!current() || isScrollInProgress) return false
         expected = position()
         return true
     }
+    fun shelf() = layoutInfo.visibleItemsInfo.firstOrNull { it.key == OVERVIEW_RARITY_ITEM_KEY }
+    fun framed(): Boolean {
+        val frame = layoutInfo
+        val visible = frame.visibleItemsInfo.firstOrNull { it.key == OVERVIEW_RARITY_ITEM_KEY } ?: return false
+        return !overviewRarityClipped(visible.offset, visible.size, frame.viewportStartOffset, frame.viewportEndOffset)
+    }
     suspend fun restoreVisible(): Boolean {
-        val info = layoutInfo
-        val visible = info.visibleItemsInfo.firstOrNull { it.key == OVERVIEW_RARITY_ITEM_KEY } ?: return false
-        val offset = overviewRarityOffset(anchor.offset, info.viewportStartOffset, info.viewportEndOffset, visible.size)
-        if (visible.offset != offset && !move(visible.index, -offset)) return true
-        // The returning atlas can grow after its first layout. A stable first
-        // list index and scroll offset do not guarantee a stable shelf offset.
-        // Observe remeasurement only inside the existing restoration budget.
-        // Retire immediately on input, ownership loss or an unrelated scroll.
-        var lastIndex = visible.index
-        while (allowed()) {
-            val drifted = snapshotFlow {
-                if (!allowed()) return@snapshotFlow false
-                val frame = layoutInfo
-                val shelf = frame.visibleItemsInfo.firstOrNull { it.key == OVERVIEW_RARITY_ITEM_KEY }
-                    ?: return@snapshotFlow true
-                if (overviewRarityClipped(shelf.offset, shelf.size, frame.viewportStartOffset, frame.viewportEndOffset)) true else null
-            }.first { it != null }
-            if (drifted != true || !allowed()) break
-            if (layoutInfo.visibleItemsInfo.none { it.key == OVERVIEW_RARITY_ITEM_KEY }) {
-                // A late section can displace the whole shelf. Never apply
-                // the saved offset to a different item at the previous index.
-                val before = position()
-                if (lastIndex !in 0 until layoutInfo.totalItemsCount || !move(lastIndex)) break
-                withFrameNanos { }
-                if (!allowed()) break
-                if (layoutInfo.visibleItemsInfo.none { it.key == OVERVIEW_RARITY_ITEM_KEY }) {
-                    move(before.index, before.offset)
-                    break
-                }
-            }
-            val frame = layoutInfo
-            val shelf = frame.visibleItemsInfo.firstOrNull { it.key == OVERVIEW_RARITY_ITEM_KEY } ?: break
-            lastIndex = shelf.index
-            val target = overviewRarityOffset(anchor.offset, frame.viewportStartOffset, frame.viewportEndOffset, shelf.size)
-            if (shelf.offset != target && !move(lastIndex, -target)) break
-            withFrameNanos { }
+        val frame = layoutInfo
+        val visible = frame.visibleItemsInfo.firstOrNull { it.key == OVERVIEW_RARITY_ITEM_KEY } ?: return false
+        val offset = overviewRarityOffset(anchor.offset, frame.viewportStartOffset, frame.viewportEndOffset, visible.size)
+        if (visible.offset != offset && !move(visible.index, -offset)) return false
+        return allowed() && framed()
+    }
+    suspend fun findAndFrame(near: Int): Boolean {
+        if (!allowed()) return false
+        val old = position()
+        if (restoreVisible()) return true
+        for (index in listOf(near, near - 1, near + 1, near - 2, near + 2).distinct()) {
+            if (!allowed()) return false
+            if (index !in 0 until layoutInfo.totalItemsCount) continue
+            if (!move(index)) return false
+            if (restoreVisible()) return true
         }
-        return true
+        // Never leave an unrelated item at an old index in place of the real shelf.
+        if (allowed()) move(old.index.coerceIn(0, (layoutInfo.totalItemsCount - 1).coerceAtLeast(0)), old.offset)
+        return false
     }
-    if (!allowed()) return
-    val old = position()
-    if (restoreVisible()) return
-    // A session banner or dynamic preceding section can move the item's index. Verify
-    // the actual stable key before committing its saved visual offset.
-    for (index in listOf(anchor.index, anchor.index - 1, anchor.index + 1, anchor.index - 2, anchor.index + 2).distinct()) {
-        if (!allowed()) return
-        if (index !in 0 until layoutInfo.totalItemsCount) continue
-        if (!move(index)) return
-        withFrameNanos { }
-        currentCoroutineContext().ensureActive()
-        if (!allowed()) return
-        if (restoreVisible()) return
+    if (!findAndFrame(anchor.index)) return
+    // The browser accessibility mirror may still have the initial attached coordinates
+    // after a programmatic lazy-list relocation. Rebind the shelf only after the actual
+    // restored layout has painted, and only while this round trip remains current.
+    suspend fun acknowledgeFrame() {
+        if (current() && !isScrollInProgress && framed()) onFramed()
     }
-    if (allowed()) move(old.index.coerceIn(0, (layoutInfo.totalItemsCount - 1).coerceAtLeast(0)), old.offset)
+    acknowledgeFrame()
+    var lastIndex = shelf()?.index ?: return
+    // A stable first item/offset does not guarantee a stable shelf after a later
+    // atlas reflow. Observe clipping only inside the caller's existing budget.
+    // A real gesture, ownership loss, or unrelated movement still retires it.
+    while (allowed()) {
+        val drifted = snapshotFlow {
+            if (!allowed()) false else if (!framed()) true else null
+        }.first { it != null }
+        if (drifted != true || !allowed()) return
+        if (!findAndFrame(lastIndex)) return
+        acknowledgeFrame()
+        lastIndex = shelf()?.index ?: return
+    }
 }
 
 internal fun overviewRarityScrollKey(key: Key, type: KeyEventType): Boolean =
     type == KeyEventType.KeyDown && key in setOf(Key.DirectionUp, Key.DirectionDown, Key.PageUp, Key.PageDown,
-        Key.MoveHome, Key.MoveEnd, Key.Spacebar)
+        Key.MoveHome, Key.MoveEnd, Key.Spacebar, Key.Tab)
 
 internal class OverviewRarityNavigation(val open: (String) -> Unit, val listModifier: Modifier)
 
@@ -228,9 +344,12 @@ internal fun rememberOverviewRarityNavigation(
     shelfVisible: Boolean,
     state: RarestFindsState,
     navigate: (AppRoute) -> Unit,
+    predecessorsReady: Boolean = true,
 ): OverviewRarityNavigation {
     val route = routeState.value
     var anchor by remember(accountNamespace, readCache) { mutableStateOf<OverviewRarityAnchor?>(null) }
+    var forwardAnchor by remember(accountNamespace, readCache) { mutableStateOf<OverviewRarityAnchor?>(null) }
+    var previousRoute by remember(accountNamespace, readCache) { mutableStateOf(route) }
     val ownerActive = remember(accountNamespace, readCache) { mutableStateOf(true) }
     DisposableEffect(accountNamespace, readCache) {
         ownerActive.value = true
@@ -238,14 +357,16 @@ internal fun rememberOverviewRarityNavigation(
     }
     val visibleNow by rememberUpdatedState(shelfVisible)
     val findsNow by rememberUpdatedState(state)
+    val readyNow by rememberUpdatedState(predecessorsReady)
     val positioned = remember(route, list) { mutableStateOf(false) }
     val userScrollEpoch = remember(accountNamespace, readCache) { mutableLongStateOf(0L) }
+    val density = LocalDensity.current.density
     val listModifier = if (route != AppRoute.Overview) Modifier else Modifier
         .pointerInput(route, list, userScrollEpoch) {
             awaitPointerEventScope {
                 while (true) {
                     val event = awaitPointerEvent(PointerEventPass.Initial)
-                    if (routeState.value == AppRoute.Overview && (event.type == PointerEventType.Scroll ||
+                    if (routeState.value == AppRoute.Overview && (event.type == PointerEventType.Scroll || event.type == PointerEventType.Press ||
                             event.changes.any { it.pressed && it.positionChanged() })) {
                         userScrollEpoch.longValue++
                     }
@@ -254,7 +375,7 @@ internal fun rememberOverviewRarityNavigation(
         }
         .onPreviewKeyEvent { event ->
             if (routeState.value == AppRoute.Overview && overviewRarityScrollKey(event.key, event.type)) userScrollEpoch.longValue++
-            false // Observe actual scroll intent without consuming normal keyboard navigation.
+            false // Observe actual scroll or focus intent without consuming normal keyboard navigation.
         }
         .onGloballyPositioned { coordinates ->
             if (routeState.value == route && coordinates.isAttached &&
@@ -262,28 +383,70 @@ internal fun rememberOverviewRarityNavigation(
         }
     fun onOverview(): Boolean = routeState.value == AppRoute.Overview &&
         platformRouteHash().let { it.isBlank() || AppRoutes.parse(it) == AppRoute.Overview }
-    fun canRestore(captured: OverviewRarityAnchor): Boolean =
+    fun canAcknowledge(captured: OverviewRarityAnchor): Boolean =
         ownerActive.value && onOverview() && visibleNow && captured.currentFor(readCache) &&
             findsNow.payloadCurrent(readCache) && findsNow.cached?.result?.items?.any { it.geoEntityId == captured.root } == true
+    fun canRestore(captured: OverviewRarityAnchor): Boolean = readyNow && canAcknowledge(captured)
     LaunchedEffect(route, list, readCache) {
+        val departedOverview = previousRoute == AppRoute.Overview
+        previousRoute = route
+        if (route != AppRoute.Overview) {
+            val root = (route as? AppRoute.EntityCard)?.overviewRoot
+            if (anchor?.root != root) anchor = null
+            val previous = forwardAnchor
+            forwardAnchor = null
+            if (anchor == null && previous != null && mayRearmOverviewRarity(
+                    departedOverview, root == previous.root,
+                    ownerActive.value && previous.currentFor(readCache) && findsNow.payloadCurrent(readCache) &&
+                        findsNow.cached?.result?.items?.any { it.geoEntityId == previous.root } == true,
+                    userScrollEpoch.longValue == previous.userScrollEpoch)) {
+                anchor = previous
+            }
+            return@LaunchedEffect
+        }
         val captured = anchor ?: return@LaunchedEffect
         if (route == AppRoute.Overview) {
             anchor = null
             // Compare with the pre-navigation gesture epoch, not the later effect start.
             // A user wheel immediately after Back must still retire this restoration.
             fun active() = ownerActive.value && onOverview() && captured.currentFor(readCache) &&
-                userScrollEpoch.longValue == captured.userScrollEpoch && !list.isScrollInProgress
+                userScrollEpoch.longValue == captured.userScrollEpoch
             fun current() = active() && canRestore(captured)
+            fun currentShelf() = active() && positioned.value && canAcknowledge(captured)
+            // Retain the inert, exact round-trip witness even if a predecessor's
+            // receipt is temporarily loading. Forward rearm still requires the
+            // same root, live payload, account, revocation stamp and gesture epoch.
+            if (active()) forwardAnchor = captured
             // A returning dashboard can mount before the authorized shelf is
             // composed. Wait for its data as well as layout, but retire on any
             // gesture, route change or revocation, including revoke/regrant.
             if (awaitOverviewRarityLayout({
-                    positioned.value && list.layoutInfo.totalItemsCount > 0 && canRestore(captured)
+                    positioned.value && list.layoutInfo.totalItemsCount > 0 &&
+                        !list.isScrollInProgress && canRestore(captured)
                 }, ::active) && current()) {
-                withTimeoutOrNull(900L) { list.restoreOverviewRarityAnchor(captured, ::current) }
+                withTimeoutOrNull(900L) {
+                    list.restoreOverviewRarityAnchor(captured, ::current)
+                }
             }
-        } else if ((route as? AppRoute.EntityCard)?.overviewRoot != captured.root) {
-            anchor = null
+            // The canvas can be correctly restored even if the native accessibility
+            // mirror resets its scroll origin. Observe the actual geometry, then
+            // use Compose scrolling itself (not private DOM mutation) to refresh it.
+            if (platformNeedsOverviewSemanticsRebind()) withTimeoutOrNull(2_500L) {
+                settleOverviewRarityScrollMirror(
+                        current = ::active,
+                        frame = { if (currentShelf()) list.framedOverviewRarity() else null },
+                        position = { OverviewRarityScrollPosition(list.firstVisibleItemIndex, list.firstVisibleItemScrollOffset) },
+                        mirrorNeedsRefresh = {
+                            platformOverviewMirrorNeedsRefresh(
+                                ((it.offset - it.viewportStart) / density).toDouble(),
+                                (it.size / density).toDouble(),
+                            )
+                        },
+                        pulsePx = 2f * density,
+                        move = { if (currentShelf()) list.scrollBy(it) else 0f },
+                        nextFrame = { withFrameNanos { } },
+                    )
+            }
         }
     }
     val rendered = state
@@ -295,6 +458,7 @@ internal fun rememberOverviewRarityNavigation(
                     findsNow.payloadCurrent(readCache) && findsNow.cached?.result?.items?.any { it.geoEntityId == root } == true,
                 rendered.payloadCurrent(readCache))) return@open
         // Navigation is valid even if the lazy anchor moved out of the composed region.
+        forwardAnchor = null
         anchor = list.captureOverviewRarityAnchor(root, readCache, stamp, userScrollEpoch.longValue)
         navigate(AppRoute.EntityCard(root, overviewRoot = root))
     }

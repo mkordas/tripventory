@@ -1,0 +1,114 @@
+{
+  "schemaVersion": "1",
+  "airportId": "5af94264-69a0-3800-b003-581972c30611",
+  "iata": "BHX",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "Birmingham Airport passenger areas",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-bhx-main",
+      "airportId": "5af94264-69a0-3800-b003-581972c30611",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport passenger terminals",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-bhx-wifi",
+      "placeId": "p-bhx-main",
+      "category": "WIFI",
+      "operator": "Birmingham Airport",
+      "instructionKey": "bhx.free_wifi"
+    },
+    {
+      "id": "svc-bhx-water_refill",
+      "placeId": "p-bhx-main",
+      "category": "WATER_REFILL",
+      "operator": "Birmingham Airport",
+      "instructionKey": "bhx.water_refill"
+    }
+  ],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-bhx-1",
+      "url": "https://www.birminghamairport.co.uk/destinations/travel-tips/airport-hacks/",
+      "publisher": "Birmingham Airport",
+      "locator": "Free Wi-Fi",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    },
+    {
+      "id": "ev-bhx-2",
+      "url": "https://www.birminghamairport.co.uk/destinations/travel-tips/airport-hacks/",
+      "publisher": "Birmingham Airport",
+      "locator": "Free water refill stations",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-bhx-wifi",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-bhx-1"
+      ]
+    },
+    {
+      "subjectId": "svc-bhx-water_refill",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-bhx-2"
+      ]
+    }
+  ],
+  "copyEn": {
+    "bhx.free_wifi": "Free Wi-Fi is available in passenger areas at BHX.",
+    "bhx.water_refill": "Drinking water refill is available at BHX."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "arrival",
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "WIFI"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "WATER_REFILL"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}

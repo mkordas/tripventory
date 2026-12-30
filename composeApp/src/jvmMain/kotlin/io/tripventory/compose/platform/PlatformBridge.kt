@@ -7,6 +7,10 @@ private var memoryHash: String = ""
 
 actual fun platformRouteHash(): String = memoryHash
 
+internal actual fun platformNeedsOverviewSemanticsRebind(): Boolean = false
+
+internal actual fun platformOverviewMirrorNeedsRefresh(expectedShelfTop: Double, expectedShelfHeight: Double): Boolean? = false
+
 actual fun platformSetRouteHash(hash: String) {
     memoryHash = hash
 }
@@ -26,8 +30,25 @@ actual fun rememberOpenTextFile(
     acceptExtensions: List<String>,
     maxBytes: Long,
     maxChars: Int?,
+    asBase64: Boolean,
     onPicked: (PickedTextFile?) -> Unit
-): () -> Unit = { onPicked(null) }
+): () -> Unit = {
+    val picker = javax.swing.JFileChooser()
+    if (java.awt.GraphicsEnvironment.isHeadless() || picker.showOpenDialog(null) != javax.swing.JFileChooser.APPROVE_OPTION) {
+        onPicked(null)
+    } else {
+        val file = picker.selectedFile
+        onPicked(runCatching {
+            if (file.length() > maxBytes) PickedTextFile(file.name, "", true)
+            else {
+                val bytes = file.readBytes()
+                val value = if (asBase64) kotlin.io.encoding.Base64.encode(bytes) else bytes.decodeToString(throwOnInvalidSequence = true)
+                if (!asBase64 && maxChars != null && value.length > maxChars) PickedTextFile(file.name, "", true)
+                else PickedTextFile(file.name, value)
+            }
+        }.getOrNull())
+    }
+}
 
 actual fun encodePng(image: androidx.compose.ui.graphics.ImageBitmap): ByteArray? =
     org.jetbrains.skia.Image.makeFromBitmap(image.asSkiaBitmap()).encodeToData(org.jetbrains.skia.EncodedImageFormat.PNG)?.bytes

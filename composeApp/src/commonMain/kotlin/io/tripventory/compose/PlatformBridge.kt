@@ -3,6 +3,11 @@ package io.tripventory.compose
 /** The address fragment of the running app (`#/flights`), or an empty string where the platform has no address bar. */
 expect fun platformRouteHash(): String
 
+internal expect fun platformNeedsOverviewSemanticsRebind(): Boolean
+
+/** Read-only check of the browser scroll mirror: null when it has not yet settled. */
+internal expect fun platformOverviewMirrorNeedsRefresh(expectedShelfTop: Double, expectedShelfHeight: Double): Boolean?
+
 /** Puts [hash] in the address bar as a new history entry so Back works and a refresh returns to the same screen. */
 expect fun platformSetRouteHash(hash: String)
 
@@ -31,13 +36,14 @@ data class PickedTextFile(val name: String, val content: String, val tooLarge: B
  *
  * A file larger than [maxBytes] is never read: [onPicked] gets a [PickedTextFile] with `tooLarge = true` and empty content.
  * [maxChars] optionally limits UTF-16 units before decoding UTF-8 input.
- * Platforms that cannot report the size before reading (desktop) ignore [maxBytes].
+ * [asBase64] returns raw bytes encoded as Base64, bypassing text decoding and [maxChars].
  */
 @androidx.compose.runtime.Composable
 expect fun rememberOpenTextFile(
     acceptExtensions: List<String>,
     maxBytes: Long = Long.MAX_VALUE,
     maxChars: Int? = null,
+    asBase64: Boolean = false,
     onPicked: (PickedTextFile?) -> Unit
 ): () -> Unit
 

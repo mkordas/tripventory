@@ -202,6 +202,12 @@ internal fun PersonalRecordsCard(
                 Text(strings.text(UiTextAviation.RECORDS_EMPTY), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.testTag("records-empty"))
             } else {
                 PersonalRecordsGrid(r, strings, onOpenEntity, entryFocusRequester, onFirstRecordFocusChanged)
+                io.tripventory.compose.wrapped.MotionShareAction(
+                    visible = io.tripventory.shared.domain.motion.MotionShareEligibility.personalRecords(r.longestFlight != null),
+                    labelKey = io.tripventory.compose.wrapped.MotionShareLabels.RECORD,
+                    testTag = "records-share-video",
+                    launch = io.tripventory.compose.wrapped.recordStory(),
+                )
             }
         }
     }

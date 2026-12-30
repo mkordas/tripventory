@@ -97,16 +97,18 @@
         debug.id = "tv-debug";
         document.body.append(debug);
       }
+      let firstRenderFault = "";
       const report = (state, canvas) => {
         if (!debug) return;
         const size = canvas ? " " + canvas.width + "×" + canvas.height : "";
-        debug.textContent = "TV " + state + " / " + stage() + " DPR " + devicePixelRatio + size;
+        debug.textContent = "TV " + state + " / " + stage() + " DPR " + devicePixelRatio + size + firstRenderFault;
       };
       report("START");
       let recovering = false;
       let recoveryDeadline;
-      let attempts = 0;
+      let rebuilt = false;
       const failed = reason => {
+        clearTimeout(recoveryDeadline);
         if (code.textContent.startsWith("TV-WASM-GC")) return;
         const graphicsLost = reason === "WEBGL-LOST";
         report(reason);
@@ -120,12 +122,34 @@
         code.textContent = "TV-" + reason + " / " + stage();
         code.hidden = error.hidden = retry.hidden = false;
       };
+      // A first-frame exception can stop rendering without a context-loss event.
+      // WebKit can also report asynchronous WebGL setup failures as rejections.
+      const renderFailure = (reason, cause) => {
+        const rendering = stage() === "RENDER";
+        const host = app.querySelector("compose-component");
+        if (debug && rendering && !firstRenderFault) {
+          // Only fixed categories. Never copy exception messages, names or stacks.
+          let kind = "OTHER";
+          try {
+            if (cause instanceof RangeError) kind = "RANGE";
+            else if (cause instanceof TypeError) kind = "TYPE";
+            else if (cause instanceof WebAssembly.RuntimeError) kind = "WASM";
+            else if (cause instanceof DOMException) kind = "DOM";
+          } catch (_) { /* A rejection may contain an opaque object. */ }
+          firstRenderFault = " " + reason + "-" + kind + (host ? "-HOST" : "-NOHOST");
+        }
+        if (rendering && !rebuilt && host) {
+          recover(reason);
+        } else {
+          failed(reason);
+        }
+      };
       const onError = event => {
         if (event.target instanceof HTMLScriptElement) failed("SCRIPT");
-        else if (event instanceof ErrorEvent) failed("RUNTIME");
+        else if (event instanceof ErrorEvent) renderFailure("RUNTIME", event.error);
       };
       const onFailure = () => failed("INIT");
-      const onRejection = () => failed("ASYNC");
+      const onRejection = event => renderFailure("ASYNC", event.reason);
       window.addEventListener("tripventory-startup-failed", onFailure);
       window.addEventListener("error", onError, true);
       window.addEventListener("unhandledrejection", onRejection);
@@ -145,10 +169,10 @@
 
       // Restoring WebGL alone leaves Skia holding invalid GPU resources. Let
       // Compose dispose its old host and rebuild once, even if restore never fires.
-      const recover = () => {
-        if (recovering || attempts >= 1) return failed("WEBGL-LOST");
+      const recover = (reason = "WEBGL-LOST") => {
+        if (recovering && !rebuilt) return; // Several errors can precede the same queued remount.
+        if (rebuilt) return failed(reason);
         recovering = true;
-        attempts++;
         clearTimeout(deadline);
         app.inert = true;
         shell.classList.remove("startup-failed");
@@ -157,10 +181,15 @@
         error.hidden = retry.hidden = code.hidden = true;
         if (!shell.isConnected) document.body.append(shell);
         report("RECOVERING");
-        recoveryDeadline = setTimeout(() => failed("WEBGL-LOST"), 15000);
+        recoveryDeadline = setTimeout(() => failed(reason), 15000);
         setTimeout(() => {
+          // A delayed first draw may already have revealed a healthy viewport.
+          if (!recovering || rebuilt) return;
+          // Only a real remount consumes the single retry. A late successful
+          // draw must leave recovery available for a later GPU loss.
+          rebuilt = true;
           // Compose uses window.devicePixelRatio for both input and rendering.
-          // Only downscale after a loss, and tolerate non-configurable WebKit properties.
+          // Only downscale during recovery, and tolerate non-configurable WebKit properties.
           if (window.devicePixelRatio > 2) {
             try { Object.defineProperty(window, "devicePixelRatio", { configurable: true, value: 2 }); }
             catch (_) { /* Remount at native density. */ }
@@ -207,7 +236,7 @@
           clearTimeout(recoveryDeadline);
           app.inert = false;
           shell.remove();
-          report(recovering ? "RECOVERED" : "READY", canvas);
+          report(rebuilt ? "RECOVERED" : "READY", canvas);
           recovering = false;
           return true;
         };
@@ -229,6 +258,67 @@
         });
       });
     }
+  </script>
+  <script id="tripventory-map-pinch-guard">
+    // Compose draws its maps on a shared canvas. CSS touch-action:none on the
+    // entire canvas would disable browser accessibility zoom everywhere.
+    // Claim only a multi-touch sequence whose contacts start on one visible map.
+    (() => {
+      const app = document.getElementById('tripventory-app');
+      const regions = new Map();
+      let started = false, firstRegion = null, owned = null;
+      function reset() { started = false; firstRegion = null; owned = null; }
+      function inRegion(touch, region) {
+        const rect = app.getBoundingClientRect();
+        if (rect.width <= 0 || rect.height <= 0) return false;
+        const x = (touch.clientX - rect.left) / rect.width;
+        const y = (touch.clientY - rect.top) / rect.height;
+        return x >= region.l && x <= region.r && y >= region.t && y <= region.b;
+      }
+      function regionAt(touch) {
+        let match = null, area = Infinity;
+        for (const [id, region] of regions) {
+          const size = (region.r - region.l) * (region.b - region.t);
+          if (size <= area && inRegion(touch, region)) { match = id; area = size; }
+        }
+        return match;
+      }
+      function cancelBrowserGesture(event) {
+        if (owned !== null && regions.has(owned) && event.cancelable) event.preventDefault();
+      }
+      window.tripventoryMapPinchRegions = {
+        set(id, l, t, r, b) {
+          if (![l, t, r, b].every(Number.isFinite)) { this.remove(id); return; }
+          const region = {l: Math.max(0, l), t: Math.max(0, t), r: Math.min(1, r), b: Math.min(1, b)};
+          if (region.r <= region.l || region.b <= region.t) { this.remove(id); return; }
+          regions.set(id, region);
+        },
+        remove(id) {
+          regions.delete(id);
+          if (firstRegion === id) firstRegion = null;
+          if (owned === id) owned = null;
+        }
+      };
+      const capture = {capture: true, passive: false};
+      app.addEventListener('touchstart', event => {
+        const touches = Array.from(event.touches);
+        if (!touches.length) return;
+        if (!started) { started = true; firstRegion = regionAt(touches[0]); }
+        if (owned === null && firstRegion !== null && touches.length === 2) {
+          const region = regions.get(firstRegion);
+          if (region && touches.every(touch => inRegion(touch, region))) owned = firstRegion;
+        }
+        cancelBrowserGesture(event);
+      }, capture);
+      app.addEventListener('touchmove', cancelBrowserGesture, capture);
+      app.addEventListener('touchend', event => { if (!event.touches.length) reset(); }, capture);
+      app.addEventListener('touchcancel', reset, capture);
+      // WebKit can deliver a separate page magnification event for the same contacts.
+      app.addEventListener('gesturestart', cancelBrowserGesture, capture);
+      app.addEventListener('gesturechange', cancelBrowserGesture, capture);
+      window.addEventListener('blur', reset);
+      window.addEventListener('tripventory-recreate-viewport', () => { regions.clear(); reset(); });
+    })();
   </script>
   <script type="application/javascript" src="composeApp.js" defer></script>
 </body>

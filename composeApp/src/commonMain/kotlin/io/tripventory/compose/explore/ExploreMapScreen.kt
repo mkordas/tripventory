@@ -109,6 +109,7 @@ internal fun ExploreMapScreen(
     refreshOfflineQueue: suspend () -> Unit = {},
     sharedStore: ExploreStateStore? = null,
     onOpenCandidatePreview: (() -> Unit)? = null,
+    ledgerFlights: LedgerFlights? = null,
 ) {
     val strings = LocalUiStrings.current
     val focusManager = LocalFocusManager.current
@@ -532,6 +533,23 @@ internal fun ExploreMapScreen(
         foldedControls(false)
     }
 
+    val handoffFrame = io.tripventory.compose.privateHistoryFrame(readCache, handoffPrivateScopes)
+    val handoffStamp = readCache.privateReadRevocations.value
+    val handoffCandidates = remember(ledgerFlights) { ledgerFlights?.handoffCandidates() }
+    val handoffPack = readCache.flightPackAccess.collectAsState().value
+    val handoffJourneyScopes = handoffCandidates.orEmpty().map { OfflineReadCache.flightJourneyReadScope(it.id) }
+    val handoffJourneyFrame = io.tripventory.compose.privateHistoryFrame(readCache, handoffJourneyScopes)
+    val handoffSource: (suspend () -> List<io.tripventory.shared.flight.preview.HandoffRoute>)? =
+        remember(accountNamespace, readCache, airportCatalogue, airportRevision, placeCatalogue, uiState.catalogue?.version,
+            strings.language.code, handoffCandidates, handoffFrame.key, handoffFrame.denied, handoffJourneyFrame.key, handoffPack) {
+            handoffCandidates?.takeIf { handoffReadCurrent(readCache, handoffStamp) && !handoffFrame.denied }?.let { candidates ->
+                suspend {
+                    if (!handoffReadCurrent(readCache, handoffStamp)) emptyList()
+                    else loadHandoffRoutes(readCache, airportCatalogue, placeCatalogue, strings.language.code, candidates)
+                        .takeIf { handoffReadCurrent(readCache, handoffStamp) }.orEmpty()
+                }
+            }
+        }
     val fontScale = LocalDensity.current.fontScale.coerceAtLeast(1f)
     androidx.compose.runtime.CompositionLocalProvider(LocalWindow provides flightWindow) {
     Column(
@@ -544,7 +562,7 @@ internal fun ExploreMapScreen(
                 viewModel.markLocationDerivedCenter()
                 viewModel.camera.frameWindow(point, window.selected?.hit?.matchedPoint)
                 viewModel.onMapSettled(viewModel.camera.visibleBounds, viewModel.camera.integerZoom)
-            }, openEntity, { flightWindow = null })
+            }, openEntity, { flightWindow = null }, handoffSource = handoffSource)
         } else BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
             // The additional labelled Time Machine chip consumes roughly 130 dp at default scale.
             // Switch to the two-row desktop layout before it squeezes the search editor out of the toolbar.

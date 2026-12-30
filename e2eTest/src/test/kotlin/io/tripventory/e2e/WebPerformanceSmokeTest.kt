@@ -116,43 +116,131 @@ class WebPerformanceSmokeTest : WebE2ESupport() {
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
         page.navigate("$webBaseUrl/#/overview")
         overviewReady()
-        val map = page.locator("#country-map-canvas")
-        map.waitFor()
-        // Finish any dashboard reflow before picking the wheel target and starting frame measurements.
-        map.scrollComposeIntoView(bottomInset = 20.0, minimumStableMillis = 350L)
-        page.waitForCondition {
-            val box = map.boundingBox() ?: return@waitForCondition false
-            val viewport = checkNotNull(page.viewportSize())
-            val left = maxOf(0.0, box.x)
-            val top = maxOf(0.0, box.y)
-            val right = minOf(viewport.width.toDouble(), box.x + box.width)
-            val bottom = minOf(viewport.height.toDouble(), box.y + box.height)
-            right - left >= 160.0 && bottom - top >= 120.0
+        data class Geometry(val x: Double, val y: Double, val w: Double, val h: Double,
+                            val listX: Double, val listY: Double, val listW: Double, val listH: Double,
+                            val vw: Double, val vh: Double, val reset: Double)
+        fun geometry(): Geometry? {
+            // Read the map and its actual scroll viewport in a single painted frame.
+            val raw = page.evaluate("""
+                () => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(() => {
+                    // Compose Web accessibility nodes live under its open shadow
+                    // root. A document-only lookup never sees the painted map.
+                    const app = document.getElementById('tripventory-app');
+                    const hosts = Array.from(app?.querySelectorAll('compose-component') ?? []);
+                    const roots = [...new Set([app, ...hosts.map(h =>
+                        h.shadowRoot ?? h.firstElementChild?.shadowRoot)].filter(Boolean))];
+                    const find = id => roots.flatMap(root => Array.from(root.querySelectorAll('#' + id)));
+                    const maps = find('country-map-canvas'), lists = find('main-scroll-list');
+                    if (maps.length !== 1 || lists.length !== 1) { resolve(null); return; }
+                    const [m] = maps, [l] = lists;
+                    if (!m.isConnected || !l.isConnected || !m.getClientRects().length || !l.getClientRects().length ||
+                        getComputedStyle(m).visibility !== 'visible' ||
+                        getComputedStyle(l).visibility !== 'visible') { resolve(null); return; }
+                    const a = m.getBoundingClientRect(), b = l.getBoundingClientRect();
+                    const reset = find('atlas-reset').filter(n => n.isConnected && n.getClientRects().length);
+                    resolve([a.x,a.y,a.width,a.height,b.x,b.y,b.width,b.height,innerWidth,innerHeight,reset.length]);
+                })))
+            """.trimIndent()) as? List<*> ?: return null
+            val v = raw.map { (it as? Number)?.toDouble()?.takeIf(Double::isFinite) ?: return null }
+            if (v.size != 11 || v[2] <= 0 || v[3] <= 0 || v[6] <= 0 || v[7] <= 0) return null
+            return Geometry(v[0],v[1],v[2],v[3],v[4],v[5],v[6],v[7],v[8],v[9],v[10])
         }
-        nextFrame()
-        val bounds = checkNotNull(map.boundingBox()) { "Overview atlas must be laid out" }
-        val viewport = checkNotNull(page.viewportSize())
-        val left = maxOf(0.0, bounds.x)
-        val top = maxOf(0.0, bounds.y)
-        val right = minOf(viewport.width.toDouble(), bounds.x + bounds.width)
-        val bottom = minOf(viewport.height.toDouble(), bounds.y + bounds.height)
-        val x = (left + right) / 2.0
-        val y = (top + bottom) / 2.0
-        val clip = Page.ScreenshotOptions().setClip(left, top, right - left, bottom - top)
-        page.mouse().move(x, y)
-        nextFrame()
-        val before = page.screenshot(clip)
+        fun same(a: Geometry, b: Geometry) =
+            kotlin.math.abs(a.x-b.x) <= 1.0 && kotlin.math.abs(a.y-b.y) <= 1.0 &&
+                kotlin.math.abs(a.w-b.w) <= 1.0 && kotlin.math.abs(a.h-b.h) <= 1.0 &&
+                kotlin.math.abs(a.listX-b.listX) <= 1.0 && kotlin.math.abs(a.listY-b.listY) <= 1.0 &&
+                kotlin.math.abs(a.listW-b.listW) <= 1.0 && kotlin.math.abs(a.listH-b.listH) <= 1.0 &&
+                a.vw == b.vw && a.vh == b.vh && a.reset == b.reset
+        data class Crop(val offsetX: Double, val offsetY: Double, val width: Double, val height: Double)
+        data class Painted(val geometry: Geometry, val crop: Crop, val pixels: ByteArray)
+        fun crop(g: Geometry): Crop? {
+            val left = maxOf(0.0, g.x, g.listX)
+            val top = maxOf(0.0, g.y, g.listY)
+            val width = minOf(g.vw, g.x + g.w, g.listX + g.listW) - left
+            val height = minOf(g.vh, g.y + g.h, g.listY + g.listH) - top
+            if (width < 160.0 || height < 120.0) return null
+            val ix = minOf(width * 0.1, (width - 160.0) / 2.0)
+            val iy = minOf(height * 0.15, (height - 120.0) / 2.0)
+            return Crop(left - g.x + ix, top - g.y + iy, width - 2 * ix, height - 2 * iy)
+        }
+        fun visible(g: Geometry, c: Crop): Boolean {
+            val left = g.x + c.offsetX
+            val top = g.y + c.offsetY
+            return left >= maxOf(0.0, g.listX) && top >= maxOf(0.0, g.listY) &&
+                left + c.width <= minOf(g.vw, g.listX + g.listW) &&
+                top + c.height <= minOf(g.vh, g.listY + g.listH)
+        }
+        // A receipt/header reflow can occur between an otherwise settled semantic
+        // frame and screenshot. Before either measurement, reacquire the exact
+        // painted map in a bounded window, without sending any wheel retries.
+        fun settlePainted(expectedReset: Double, fixedCrop: Crop? = null): Painted {
+            val deadline = System.nanoTime() + 30_000_000_000L
+            var anchor: Geometry? = null
+            var stableSince = 0L
+            var samples = 0
+            var result: Painted? = null
+            page.waitForCondition({
+                if (System.nanoTime() >= deadline) return@waitForCondition false
+                val current = geometry()
+                val c = current?.let { fixedCrop ?: crop(it) }
+                if (current == null || c == null || current.reset != expectedReset || !visible(current, c)) {
+                    anchor = null; samples = 0
+                    return@waitForCondition false
+                }
+                if (anchor?.let { same(it, current) } != true) {
+                    anchor = current; stableSince = System.nanoTime(); samples = 0
+                    return@waitForCondition false
+                }
+                samples++
+                if (samples < 2 || System.nanoTime() - stableSince < 700_000_000L)
+                    return@waitForCondition false
+                page.mouse().move(current.x + c.offsetX + c.width / 2.0, current.y + c.offsetY + c.height / 2.0)
+                val beforeCapture = geometry()
+                if (beforeCapture == null || !same(current, beforeCapture) || !visible(beforeCapture, c)) {
+                    anchor = null; samples = 0
+                    return@waitForCondition false
+                }
+                val remaining = ((deadline - System.nanoTime()) / 1e6).coerceAtMost(2500.0)
+                if (remaining <= 0.0) return@waitForCondition false
+                val pixels = try {
+                    page.screenshot(Page.ScreenshotOptions().setTimeout(remaining)
+                        .setClip(beforeCapture.x + c.offsetX, beforeCapture.y + c.offsetY, c.width, c.height))
+                } catch (_: com.microsoft.playwright.TimeoutError) {
+                    anchor = null; samples = 0
+                    return@waitForCondition false
+                }
+                val afterCapture = geometry()
+                if (afterCapture == null || !same(beforeCapture, afterCapture) ||
+                    !same(current, afterCapture) || !visible(afterCapture, c) || System.nanoTime() >= deadline) {
+                    anchor = null; samples = 0
+                    return@waitForCondition false
+                }
+                result = Painted(afterCapture, c, pixels)
+                true
+            }, Page.WaitForConditionOptions().setTimeout(30_000.0))
+            return checkNotNull(result) { "A stable painted map crop was never captured for reset=$expectedReset" }
+        }
+        assertThat(page.getByText("Offline copy not updated. Retry to save a fresh copy.")).hasCount(0)
+        val baseline = settlePainted(expectedReset = 0.0)
+        val bounds = baseline.geometry
+        val before = baseline.pixels
         startFrames()
         repeat(8) {
             page.mouse().wheel(0.0, -120.0)
             nextFrame()
         }
         val zoomed = stopFrames()
-        val afterBounds = checkNotNull(map.boundingBox())
-        assertTrue(kotlin.math.abs(afterBounds.y - bounds.y) <= 2.0 && kotlin.math.abs(afterBounds.x - bounds.x) <= 2.0,
-            "Wheel interaction must zoom the map rather than scroll the page")
-        val after = page.screenshot(clip)
-        assertTrue(!before.contentEquals(after), "Zoom interaction must visibly change the rendered map")
+        // The real reset button exists only after zoom > 1, an independent witness.
+        page.waitForCondition { geometry()?.reset == 1.0 }
+        val zoomFrame = settlePainted(expectedReset = 1.0, fixedCrop = baseline.crop)
+        val afterBounds = zoomFrame.geometry
+        assertTrue(kotlin.math.abs((afterBounds.y-afterBounds.listY) - (bounds.y-bounds.listY)) <= 2.0 &&
+            kotlin.math.abs((afterBounds.x-afterBounds.listX) - (bounds.x-bounds.listX)) <= 2.0 &&
+            kotlin.math.abs(afterBounds.w-bounds.w) <= 2.0 && kotlin.math.abs(afterBounds.h-bounds.h) <= 2.0,
+            "Wheel interaction must zoom the map rather than scroll its viewport")
+        assertTrue(!before.contentEquals(zoomFrame.pixels), "Zoom interaction must visibly change the rendered map")
+        page.mouse().move(afterBounds.x+baseline.crop.offsetX+baseline.crop.width/2.0,
+            afterBounds.y+baseline.crop.offsetY+baseline.crop.height/2.0)
         startFrames()
         repeat(8) {
             page.mouse().wheel(0.0, 120.0)

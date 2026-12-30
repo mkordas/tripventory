@@ -1,5 +1,9 @@
 package io.tripventory.compose
 
+import io.tripventory.shared.countryprofile.TravellerSettingsDto
+import io.tripventory.compose.motion.export.MotionExportFactsDto
+import io.tripventory.shared.api.CreateMotionProjectRequestDto
+import io.tripventory.shared.api.MotionProjectRevisionDto
 import io.ktor.client.HttpClient
 import io.ktor.client.call.body
 import io.ktor.client.plugins.ClientRequestException
@@ -21,7 +25,6 @@ import io.ktor.http.encodeURLPathPart
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.ensureActive
 import io.tripventory.shared.api.MarginaliaSummaryDto
 import io.tripventory.shared.domain.wrapped.WrappedRange
 import io.tripventory.shared.api.AccountErasureResponseDto
@@ -126,10 +129,10 @@ interface TravelDataApi {
     suspend fun fxRates(base: String, quotes: Set<String>): io.tripventory.shared.countryprofile.FxRatesResponseDto? = null
     suspend fun setCountryChecklistItem(countryKey: String, itemKey: String, completed: Boolean) {}
     suspend fun setCountrySaved(countryKey: String, saved: Boolean): Boolean = saved
-    suspend fun getTravellerSettings(): io.tripventory.shared.countryprofile.TravellerSettingsDto? = null
+    suspend fun getTravellerSettings(): TravellerSettingsDto? = null
     suspend fun updateTravellerSettings(
-        settings: io.tripventory.shared.countryprofile.TravellerSettingsDto
-    ): io.tripventory.shared.countryprofile.TravellerSettingsDto = settings
+        settings: TravellerSettingsDto
+    ): TravellerSettingsDto = settings
     /** Overview strip figures for all time (`year` null), one calendar year, or cumulative up to [through] (Era scrubber). */
     suspend fun overviewStats(year: Int?, timeZoneId: String?, through: Int? = null): OverviewStatsDto? = null
     suspend fun travelAnalytics(period: io.tripventory.shared.api.TravelAnalyticsPeriodRequest, compare: Boolean = false,
@@ -139,7 +142,7 @@ interface TravelDataApi {
     /** Confirmed lifetime highlights; null means unsupported by this API implementation, not an empty collection. */
     suspend fun rarestFinds(): RarestFindsDto? = null
     suspend fun searchPlaces(query: String, type: String? = null): List<PlaceDto>
-    /** ETag-versioned offline snapshot of World Sets, Capitals, and core cities (`GET /api/v1/places/snapshot`, TV-261). */
+    /** Offline World Sets, capitals and core cities with ETag (TV-261). */
     suspend fun placeSnapshot(knownVersion: String? = null): PlaceSnapshotFetch = PlaceSnapshotFetch.NotModified
     suspend fun flightImportRows(
         source: io.tripventory.compose.imports.ImportSourceKind,
@@ -318,11 +321,11 @@ interface TravelDataApi {
     /** Server-verified product-owner desktop export access (TV-515); defaults to false (fail-closed). */
     suspend fun motionExportOwnerAccess(): Boolean = false
     /** Server-resolved authorized aggregate facts for local Motion export (`GET /api/v1/motion/export-facts`, TV-512). */
-    suspend fun motionExportFacts(year: Int?, locale: String): io.tripventory.compose.motion.export.MotionExportFactsDto? = null
+    suspend fun motionExportFacts(year: Int?, locale: String, context: String? = null, ref: String? = null): MotionExportFactsDto? = null
     /** Creates or replays an immutable personal Motion project revision (`POST /api/v1/motion/projects`, TV-513). */
-    suspend fun createMotionProject(request: io.tripventory.shared.api.CreateMotionProjectRequestDto): io.tripventory.shared.api.MotionProjectRevisionDto? = null
+    suspend fun createMotionProject(request: CreateMotionProjectRequestDto): MotionProjectRevisionDto? = null
     /** Reads an immutable personal Motion project revision (`GET /api/v1/motion/projects/{id}`, TV-513). */
-    suspend fun readMotionProject(projectId: String, revision: Int? = null): io.tripventory.shared.api.MotionProjectRevisionDto? = null
+    suspend fun readMotionProject(projectId: String, revision: Int? = null): MotionProjectRevisionDto? = null
 }
 
 class KtorTravelDataApi(
@@ -434,6 +437,7 @@ class KtorTravelDataApi(
     }
 
     override suspend fun placeSnapshot(knownVersion: String?): PlaceSnapshotFetch = call { token ->
+        requireOnlineAfterToken()
         try {
             val response = http.get("$baseUrl/api/v1/places/snapshot") {
                 token?.let { header(HttpHeaders.Authorization, "Bearer $it") }
@@ -620,6 +624,7 @@ class KtorTravelDataApi(
     override suspend fun lookupCityEquivalents(cityIds: List<String>): List<CityEquivalentDto> {
         if (cityIds.isEmpty()) return emptyList()
         return call { token ->
+            requireOnlineAfterToken()
             http.get("$baseUrl/api/v1/places/city-equivalents") {
                 auth(token); parameter("cityIds", cityIds.joinToString(","))
             }.body()
@@ -627,6 +632,7 @@ class KtorTravelDataApi(
     }
 
     override suspend fun entityDetail(entityId: String): EntityDetailDto? = call { token ->
+        requireOnlineAfterToken()
         try {
             http.get("$baseUrl/api/v1/entities/$entityId") { auth(token) }.body<EntityDetailDto>()
         } catch (error: ClientRequestException) {
@@ -696,12 +702,13 @@ class KtorTravelDataApi(
     }
 
     override suspend fun createVisitIdempotent(request: CreateVisitRequestDto, clientMutationId: String, expectedAccount: String?): VisitEpisodeDto = call { token ->
-        kotlinx.coroutines.currentCoroutineContext().ensureActive()
+        currentCoroutineContext().ensureActive()
         val authProvider = accessTokens as? GoogleAuthProvider
         if (authProvider != null && (expectedAccount == null || authProvider.currentAccountOrNull()?.subject != expectedAccount)) {
-            throw kotlinx.coroutines.CancellationException("Manual visit account changed")
+            throw CancellationException("Manual visit account changed")
         }
         try {
+            requireOnlineAfterToken()
             http.post("$baseUrl/api/v1/visits") {
                 auth(token)
                 parameter("clientMutationId", clientMutationId)
@@ -709,9 +716,9 @@ class KtorTravelDataApi(
                 setBody(request)
             }.body<VisitEpisodeDto>()
         } finally {
-            kotlinx.coroutines.currentCoroutineContext().ensureActive()
+            currentCoroutineContext().ensureActive()
             if (authProvider != null && (expectedAccount == null || authProvider.currentAccountOrNull()?.subject != expectedAccount)) {
-                throw kotlinx.coroutines.CancellationException("Manual visit account changed")
+                throw CancellationException("Manual visit account changed")
             }
         }
     }
@@ -921,13 +928,13 @@ class KtorTravelDataApi(
         res["saved"] ?: saved
     }
 
-    override suspend fun getTravellerSettings(): io.tripventory.shared.countryprofile.TravellerSettingsDto? = call { token ->
+    override suspend fun getTravellerSettings(): TravellerSettingsDto? = call { token ->
         http.get("$baseUrl/api/v1/settings/traveller") { auth(token) }.body()
     }
 
     override suspend fun updateTravellerSettings(
-        settings: io.tripventory.shared.countryprofile.TravellerSettingsDto
-    ): io.tripventory.shared.countryprofile.TravellerSettingsDto = call { token ->
+        settings: TravellerSettingsDto
+    ): TravellerSettingsDto = call { token ->
         http.put("$baseUrl/api/v1/settings/traveller") {
             auth(token)
             contentType(ContentType.Application.Json)
@@ -1062,17 +1069,19 @@ class KtorTravelDataApi(
         Unit
     }
 
-    override suspend fun motionExportFacts(year: Int?, locale: String): io.tripventory.compose.motion.export.MotionExportFactsDto? = call { token ->
+    override suspend fun motionExportFacts(year: Int?, locale: String, context: String?, ref: String?): MotionExportFactsDto? = call { token ->
         http.get("$baseUrl/api/v1/motion/export-facts") {
             auth(token)
             year?.let { parameter("year", it) }
             parameter("locale", locale)
+            context?.let { parameter("context", it) }
+            ref?.let { parameter("ref", it) }
         }.body()
     }
 
     override suspend fun createMotionProject(
-        request: io.tripventory.shared.api.CreateMotionProjectRequestDto,
-    ): io.tripventory.shared.api.MotionProjectRevisionDto? = call { token ->
+        request: CreateMotionProjectRequestDto,
+    ): MotionProjectRevisionDto? = call { token ->
         http.post("$baseUrl/api/v1/motion/projects") {
             auth(token)
             contentType(ContentType.Application.Json)
@@ -1083,7 +1092,7 @@ class KtorTravelDataApi(
     override suspend fun readMotionProject(
         projectId: String,
         revision: Int?,
-    ): io.tripventory.shared.api.MotionProjectRevisionDto? = call { token ->
+    ): MotionProjectRevisionDto? = call { token ->
         val encoded = projectId.encodeURLPathPart()
         val path = if (revision == null) "$baseUrl/api/v1/motion/projects/$encoded"
         else "$baseUrl/api/v1/motion/projects/$encoded/revisions/$revision"

@@ -14,6 +14,16 @@ screens = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(screens)
 
 class ScreenshotSelectionTest(unittest.TestCase):
+    def test_capture_budget_uses_exact_method_count_and_bounds(self):
+        for count, minutes in ((1, 6), (9, 10), (14, 12), (42, 26), (50, 30), (100, 30)):
+            with self.subTest(count=count):
+                methods = "\n".join(f"io.tripventory.e2e.Test.capture{i}" for i in range(count)) + "\n"
+                self.assertEqual(screens.capture_budget(methods), minutes)
+        self.assertEqual(screens.capture_budget("io.tripventory.e2e.Test.capture useful scene\n"), 6)
+        for invalid in ("", "\n", "--tests *", "io.tripventory.e2e.Test.capture\nio.tripventory.e2e.Test.capture\n"):
+            with self.assertRaises(ValueError):
+                screens.capture_budget(invalid)
+
     def test_remote_registry_accepts_growth_and_rejects_overflow_before_file_reads(self):
         def encoded(raw):
             return {"type": "file", "encoding": "base64", "size": len(raw),
@@ -434,6 +444,199 @@ class ScreenshotSelectionTest(unittest.TestCase):
             for mergeable in (False, None):
                 self.assertIsNone(screens.ready_merge("owner/repo", 42, head, dict(snapshot, mergeable=mergeable)))
             api.assert_not_called()
+
+    def test_late_miss_categories_distinguish_base_producer_and_artifact_gate(self):
+        head, base, revision = "a" * 40, "b" * 40, "c" * 40
+        snapshot = {"mergeable": True, "merge_commit_sha": revision, "base": {"ref": "main"}}
+        ref = {"ref": "refs/heads/main", "object": {"type": "commit", "sha": base}}
+        commit = {"sha": revision, "parents": [{"sha": base}, {"sha": head}]}
+        run = {"id": 123, "run_attempt": 2, "head_sha": head, "event": "pull_request",
+               "path": ".github/workflows/ci.yml", "repository": {"full_name": "owner/repo"},
+               "head_repository": {"full_name": "owner/repo"},
+               "pull_requests": [{"number": 42}]}
+        job = {"id": 456, "name": "Build web E2E bundle", "run_id": 123, "run_attempt": 2,
+               "status": "completed", "conclusion": "success",
+               "started_at": "2026-12-25T05:01:00Z", "completed_at": "2026-12-25T05:09:00Z"}
+        jobs = {"total_count": 1, "jobs": [job]}
+        for payloads, reason in (
+            ([ref, dict(commit, parents=[{"sha": "d" * 40}, {"sha": head}])], "ordered-merge-parents-mismatch"),
+            ([ref, commit, {"workflow_runs": []}], "no-matching-ci-run"),
+            ([ref, commit, {"workflow_runs": [run]}, {"total_count": 0, "jobs": []}], "producer-not-unique"),
+            ([ref, commit, {"workflow_runs": [run]}, jobs, {"total_count": 0, "artifacts": []}], "artifact-set-incomplete-or-ambiguous"),
+        ):
+            with self.subTest(reason=reason), patch.object(screens, "gh", side_effect=payloads):
+                reasons = []
+                self.assertIsNone(screens.ready_merge("owner/repo", 42, head, snapshot, active=[], reasons=reasons))
+                self.assertEqual(reasons, [reason])
+
+    def test_active_bundle_only_admits_aged_exact_running_producer(self):
+        from datetime import datetime, timedelta, timezone
+        now = datetime.now(timezone.utc)
+        for age, status, attempt, expected in (
+            (450, "in_progress", 2, [456]),
+            (30, "in_progress", 2, []),
+            (1000, "in_progress", 2, []),
+            (450, "queued", 2, []),
+            (450, "in_progress", 1, []),
+            (450, "completed", 2, []),
+        ):
+            with self.subTest(age=age, status=status, attempt=attempt):
+                jobs = {"total_count": 1, "jobs": [{
+                    "id": 456, "name": "Build web E2E bundle", "run_id": 123,
+                    "run_attempt": attempt, "status": status, "conclusion": None,
+                    "started_at": (now - timedelta(seconds=age)).strftime("%Y-%m-%dT%H:%M:%SZ"),
+                    "completed_at": None,
+                }]}
+                active = []
+                with patch.object(screens, "gh", return_value=jobs) as probe:
+                    self.assertIsNone(screens.bundle_identity(probe, "owner/repo", 123, 2, active))
+                    self.assertEqual(active, expected)
+                    self.assertEqual(probe.call_count, 1)
+
+    def test_active_wait_reuses_only_verified_success_and_preserves_reservation(self):
+        head, base, revision = "a" * 40, "b" * 40, "c" * 40
+        candidate = {"revision": revision, "base": base, "run": 123, "attempt": 2, "job": 456}
+        verified = dict(candidate, artifacts={name: i for i, name in enumerate(sorted(screens.BUNDLE_ARTIFACTS), 1)})
+        current = {"merge_commit_sha": revision, "base": {"ref": "main"}, "body": "Screenshots: overview"}
+        active = {"id": 456, "run_id": 123, "run_attempt": 2, "name": "Build web E2E bundle", "status": "in_progress"}
+        completed = dict(active, status="completed", conclusion="success")
+        tick = [0.0]
+        def monotonic():
+            return tick[0]
+        def sleep(seconds):
+            tick[0] += seconds
+        with patch.object(screens.time, "monotonic", side_effect=monotonic), \
+                patch.object(screens.time, "sleep", side_effect=sleep), \
+                patch.object(screens, "pr_snapshot", return_value=current), \
+                patch.object(screens, "branch_tip", return_value=base), \
+                patch.object(screens, "reservation_current", return_value=True) as reservation, \
+                patch.object(screens, "ready_merge", return_value=verified) as validate, \
+                patch.object(screens, "gh", side_effect=[active, completed]) as api:
+            selected = screens.wait_for_active_bundle("owner/repo", 42, head, "overview", candidate, 300, "99")
+            self.assertEqual(selected, verified)
+            self.assertEqual(api.call_count, 2)
+            self.assertEqual(tick[0], screens.LATE_BUNDLE_POLL_SECONDS)
+            validate.assert_called_once_with("owner/repo", 42, head, current)
+            self.assertEqual(reservation.call_count, 2)
+
+    def test_active_wait_falls_back_on_budget_failure_and_changed_attempt(self):
+        head, base, revision = "a" * 40, "b" * 40, "c" * 40
+        candidate = {"revision": revision, "base": base, "run": 123, "attempt": 2, "job": 456}
+        current = {"merge_commit_sha": revision, "base": {"ref": "main"}, "body": "Screenshots: overview"}
+        active = {"id": 456, "run_id": 123, "run_attempt": 2, "name": "Build web E2E bundle", "status": "in_progress"}
+        for job, max_calls in [(active, 2), (dict(active, status="queued"), 1),
+                               (dict(active, status="completed", conclusion="failure"), 1),
+                               (dict(active, run_attempt=3), 1)]:
+            tick = [0.0]
+            def monotonic():
+                return tick[0]
+            def sleep(seconds):
+                tick[0] += seconds
+            with self.subTest(job=job), patch.object(screens.time, "monotonic", side_effect=monotonic), \
+                    patch.object(screens.time, "sleep", side_effect=sleep), \
+                    patch.object(screens, "pr_snapshot", return_value=current), \
+                patch.object(screens, "branch_tip", return_value=base), \
+                    patch.object(screens, "reservation_current", return_value=True), \
+                    patch.object(screens, "ready_merge") as validate, \
+                    patch.object(screens, "gh", return_value=job) as api:
+                self.assertIsNone(screens.wait_for_active_bundle("owner/repo", 42, head, "overview", candidate, 30, "99"))
+                self.assertEqual(api.call_count, max_calls)
+                validate.assert_not_called()
+        with patch.object(screens, "reservation_current", return_value=False), patch.object(screens, "gh") as api:
+            with self.assertRaises(screens.StalePlan):
+                screens.wait_for_active_bundle("owner/repo", 42, head, "overview", candidate, 300, "99")
+            api.assert_not_called()
+        with patch.object(screens, "reservation_current", return_value=True), \
+                patch.object(screens, "pr_snapshot", return_value=dict(current, merge_commit_sha="d" * 40)), \
+                patch.object(screens, "gh") as api:
+            self.assertIsNone(screens.wait_for_active_bundle("owner/repo", 42, head, "overview", candidate, 300, "99"))
+            api.assert_not_called()
+        with patch.object(screens, "reservation_current", return_value=True), \
+                patch.object(screens, "pr_snapshot", return_value=current), \
+                patch.object(screens, "branch_tip", return_value="d" * 40), patch.object(screens, "gh") as api:
+            self.assertIsNone(screens.wait_for_active_bundle("owner/repo", 42, head, "overview", candidate, 300, "99"))
+            api.assert_not_called()
+
+    def test_active_wait_gate_only_waits_with_confirmed_cold_head(self):
+        head = "a" * 40
+        name = f"screenshot-head-v1-42-{head}"
+        cached = {"name": name, "expired": False, "size_in_bytes": 100,
+                  "workflow_run": {"id": 88}}
+        for artifacts, expected in (
+            ([cached], "retained-head-cache-possible"),
+            ([dict(cached, expired=True)], None),
+            ([dict(cached, name="unrelated")], None),
+            ([dict(cached, size_in_bytes=0)], None),
+            ([dict(cached, workflow_run={"id": 99})], None),
+            ([], None),
+        ):
+            with self.subTest(artifacts=artifacts), patch.object(screens, "gh", return_value={
+                    "total_count": len(artifacts), "artifacts": artifacts}) as api:
+                self.assertEqual(screens.head_cache_wait_gate("owner/repo", 42, head, "99"), expected)
+                api.assert_called_once_with(f"repos/owner/repo/actions/artifacts?name={name}&per_page=5", timeout=5)
+        for failed in ({"total_count": 6, "artifacts": []}, {}, {"artifacts": "invalid"}):
+            with patch.object(screens, "gh", return_value=failed):
+                self.assertEqual(screens.head_cache_wait_gate("owner/repo", 42, head, "99"),
+                                 "head-cache-list-unavailable")
+        with patch.object(screens, "gh", side_effect=OSError):
+            self.assertEqual(screens.head_cache_wait_gate("owner/repo", 42, head, "99"),
+                             "head-cache-list-unavailable")
+
+    def test_retained_head_hint_skips_wait_but_not_immediate_verified_merge(self):
+        head, base, revision = "a" * 40, "b" * 40, "c" * 40
+        plan = {"head": head, "spec": "overview", "views": ["overview"]}
+        snapshot = {"body": "Screenshots: overview"}
+        active = {"revision": revision, "base": base, "run": 123, "attempt": 2, "job": 456}
+        verified = dict(active, artifacts={name: i for i, name in enumerate(sorted(screens.BUNDLE_ARTIFACTS), 1)})
+        for immediate, gate, should_wait in ((verified, "retained-head-cache-possible", False),
+                                              (None, "retained-head-cache-possible", False),
+                                              (None, "head-cache-list-unavailable", False),
+                                              (None, None, True)):
+            def lookup(repo, pr, head, snapshot, active=None, reasons=None):
+                if immediate is None:
+                    active.append(dict(revision=revision, base=base, run=123, attempt=2, job=456))
+                return immediate
+            with self.subTest(immediate=immediate, gate=gate), tempfile.TemporaryDirectory() as tmp, \
+                    patch.object(screens, "check_head_plan", return_value=plan), \
+                    patch.object(screens, "pr_snapshot", return_value=snapshot), \
+                    patch.object(screens, "ready_merge", side_effect=lookup), \
+                    patch.object(screens, "head_cache_wait_gate", return_value=gate) as probe, \
+                    patch.object(screens, "wait_for_active_bundle", return_value=verified) as wait:
+                out = pathlib.Path(tmp) / "late"
+                selected = screens.late_merge_plan("owner/repo", 42, head, pathlib.Path(tmp), "digest", out, 300, "99")
+                self.assertEqual(wait.call_count, int(should_wait))
+                self.assertEqual(probe.call_count, int(immediate is None))
+                self.assertEqual(selected, verified if immediate or should_wait else None)
+                self.assertEqual(out.exists(), bool(immediate or should_wait))
+
+    def test_large_plans_keep_all_head_views_and_skip_both_merge_probes(self):
+        head = "a" * 40
+        data = {"body": "Screenshots: gallery"}
+        candidate = {"revision": "b" * 40, "base": "c" * 40, "run": 1, "attempt": 1, "job": 2,
+                     "artifacts": {name: i for i, name in enumerate(sorted(screens.BUNDLE_ARTIFACTS), 1)}}
+        for count in (60, 61, 77):
+            views = [(f"view-{i}", "mobile" if i % 2 else "desktop") for i in range(count)]
+            with self.subTest(count=count), tempfile.TemporaryDirectory() as tmp, \
+                 patch.object(screens, "pr_snapshot", return_value=data), \
+                 patch.object(screens, "registry_at", return_value={"gallery": views}), \
+                 patch.object(screens, "ready_merge", return_value=candidate) as probe:
+                plan = screens.head_plan("owner/repo", 42, head)
+                self.assertEqual(plan["views"], [name for name, _ in views])
+                self.assertEqual(plan["viewports"], dict(views))
+                self.assertEqual(screens.selected_source(plan, "head"), {"revision": head})
+                self.assertEqual(plan.get("merge"), candidate if count == 60 else None)
+                # Recreate admission without a bundle, then offer one at render time.
+                probe.return_value = None
+                original = screens.head_plan("owner/repo", 42, head)
+                directory = pathlib.Path(tmp)
+                raw = json.dumps(original).encode()
+                (directory / "plan.json").write_bytes(raw)
+                probe.return_value = candidate
+                out = directory / "late"
+                late = screens.late_merge_plan("owner/repo", 42, head, directory, hashlib.sha256(raw).hexdigest(), out)
+                self.assertEqual(late, candidate if count == 60 else None)
+                self.assertEqual(out.exists(), count == 60)
+                self.assertEqual(probe.call_count, 3 if count == 60 else 0)
 
     def test_auto_plan_uses_pinned_diff_despite_base_advancing(self):
         head, base = "a" * 40, "b" * 40

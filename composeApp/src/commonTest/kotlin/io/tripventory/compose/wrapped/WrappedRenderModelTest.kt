@@ -185,7 +185,13 @@ class WrappedRenderModelTest {
             "wrapped.line.way_round_share", "wrapped.line.far_a", "wrapped.line.far_b", "wrapped.line.both_ways", "wrapped.line.one_way",
             "wrapped.line.both_ways_share", "wrapped.line.top_pair", "wrapped.line.repeat_tails", "wrapped.line.tails_flown", "wrapped.note.visitors",
             "wrapped.note.people", "wrapped.note.metres", "wrapped.note.rank", "wrapped.note.trips", "wrapped.note.days", "wrapped.note.months",
-            "wrapped.note.percent_done", "wrapped.note.airports", "wrapped.bar.north", "wrapped.bar.east", "wrapped.bar.south", "wrapped.bar.west"
+            "wrapped.note.percent_done", "wrapped.note.airports", "wrapped.bar.north", "wrapped.bar.east", "wrapped.bar.south", "wrapped.bar.west",
+            "wrapped.kind.year_discoveries", "wrapped.line.countries_visited", "wrapped.line.time_in_air",
+            "wrapped.note.new_count", "wrapped.note.new_count.one", "wrapped.note.new_count.few", "wrapped.note.new_count.many",
+            "wrapped.slide.year_discoveries.countries", "wrapped.slide.year_discoveries.airports",
+            "wrapped.slide.year_discoveries.cities", "wrapped.slide.year_discoveries.unesco",
+            "wrapped.slide.year_discoveries.sights", "wrapped.slide.year_discoveries.continents",
+            "wrapped.slide.year_discoveries.caption", "wrapped.slide.year_discoveries.records_start"
         ) + listOf(
             "un193", "iso249", "extended_atlas", "airport_rarity", "vaulted_time_traveller", "fleet_collector", "unesco", "capitals", "islands_nature",
             "high_altitude", "polar_hemispheres", "border_crosser", "world_icons", "top_cities", "mega_hubs", "extreme_approaches", "remote_islands", "equatorial_belt"
@@ -324,5 +330,60 @@ class WrappedRenderModelTest {
         assertNull(cover.title)
         assertEquals(listOf("Lens"), cover.tiles.map { it.label })
         assertEquals(listOf(en.text("wrapped.lifetime")), cover.tiles.map { it.value })
+    }
+
+    @Test
+    fun `annual passport formats new countries and partial air time`() {
+        val model = WrappedSlide(
+            WrappedSlideKind.YEAR_PASSPORT,
+            lines = listOf(
+                WrappedLine("wrapped.line.year", WrappedValue.Year(2025), WrappedLineKind.DATE),
+                WrappedLine(
+                    "wrapped.line.countries_visited",
+                    WrappedValue.Count(9),
+                    WrappedLineKind.FIGURE,
+                    notes = listOf(WrappedNote(WrappedValue.Counted(4, "wrapped.note.new_count")))
+                ),
+                WrappedLine(
+                    "wrapped.line.time_in_air",
+                    WrappedValue.AtLeast(WrappedValue.Duration(125)),
+                    WrappedLineKind.FIGURE
+                )
+            )
+        ).toRenderModel(en)
+        assertEquals("2025", model.heroValue)
+        assertEquals("Countries visited", model.tiles[0].label)
+        assertEquals("9", model.tiles[0].value)
+        assertEquals(listOf("4 new"), model.tiles[0].notes)
+        assertEquals("Time in the air", model.tiles[1].label)
+        assertTrue(model.tiles[1].value.startsWith("At least "), model.tiles[1].value)
+        assertTrue(model.tiles[1].wide, "Lower-bound durations need full tile width on phone cards")
+    }
+
+    @Test
+    fun `year discoveries places records_start in heroLabel and drops it under redaction`() {
+        val slide = WrappedSlide(
+            WrappedSlideKind.YEAR_DISCOVERIES,
+            lines = listOf(
+                WrappedLine("wrapped.line.year", WrappedValue.Year(2026), WrappedLineKind.DATE),
+                WrappedLine("wrapped.slide.year_discoveries.records_start", WrappedValue.Month(3, 2026), WrappedLineKind.DATE),
+                WrappedLine(
+                    "wrapped.slide.year_discoveries.countries",
+                    WrappedValue.Count(4),
+                    WrappedLineKind.FIGURE,
+                    notes = listOf(WrappedNote(WrappedValue.TextKey("wrapped.slide.year_discoveries.caption")))
+                )
+            )
+        )
+        val model = slide.toRenderModel(en)
+        assertEquals("2026", model.heroValue)
+        assertEquals("Your records start in March 2026", model.heroLabel)
+        assertEquals(1, model.tiles.size)
+        assertEquals(listOf("new in your records"), model.tiles[0].notes)
+
+        val redacted = io.tripventory.shared.domain.wrapped.WrappedRedaction(numbersOnly = true).apply(slide).toRenderModel(en)
+        assertEquals("4", redacted.heroValue)
+        assertEquals("Countries", redacted.heroLabel)
+        assertTrue(redacted.tiles.isEmpty())
     }
 }

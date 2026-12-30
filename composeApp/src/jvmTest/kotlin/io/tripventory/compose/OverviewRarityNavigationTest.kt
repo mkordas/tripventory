@@ -4,6 +4,7 @@ import io.tripventory.shared.api.RarestFindDto
 import io.tripventory.shared.api.RarestFindKind
 import io.tripventory.shared.api.RarestFindsDto
 import io.tripventory.shared.domain.RarityTier
+import io.tripventory.shared.domain.AppRoute
 import io.tripventory.shared.offline.OfflineCacheStorage
 import io.tripventory.shared.offline.OfflineReadCache
 import androidx.compose.runtime.mutableStateOf
@@ -22,11 +23,181 @@ import kotlin.test.assertTrue
 
 class OverviewRarityNavigationTest {
     @Test
+    fun `confirmed mirror mismatch publishes two opposite real scrolls and preserves the shelf`() = runTest {
+        val shelf = OverviewRarityFrame(7, 620, 150, 0, 880)
+        var current = shelf
+        var position = OverviewRarityScrollPosition(5, 120)
+        var stale = true
+        val moves = mutableListOf<Float>()
+        val restored = refreshOverviewRarityScrollMirror(
+            current = { true }, frame = { current }, position = { position },
+            mirrorNeedsRefresh = { stale }, pulsePx = 2f,
+            move = { delta ->
+                moves += delta
+                current = current.copy(offset = current.offset - delta.toInt())
+                position = position.copy(offset = position.offset + delta.toInt())
+                stale = false
+                delta
+            },
+            nextFrame = {},
+        )
+        assertTrue(restored)
+        assertEquals(listOf(2f, -2f), moves)
+        assertEquals(shelf, current)
+        assertEquals(OverviewRarityScrollPosition(5, 120), position)
+    }
+
+    @Test
+    fun `already aligned mirror never moves and user gesture retires a started refresh`() = runTest {
+        val shelf = OverviewRarityFrame(7, 620, 150, 0, 880)
+        var current = shelf
+        var position = OverviewRarityScrollPosition(5, 120)
+        assertTrue(refreshOverviewRarityScrollMirror(
+            current = { true }, frame = { shelf }, position = { position },
+            mirrorNeedsRefresh = { false }, pulsePx = 2f,
+            move = { error("An aligned accessibility mirror must not move") }, nextFrame = {},
+        ))
+        var live = true
+        val moves = mutableListOf<Float>()
+        assertFalse(refreshOverviewRarityScrollMirror(
+            current = { live }, frame = { current }, position = { position },
+            mirrorNeedsRefresh = { true }, pulsePx = 2f,
+            move = { delta ->
+                moves += delta
+                current = current.copy(offset = current.offset - delta.toInt())
+                position = position.copy(offset = position.offset + delta.toInt())
+                live = false
+                delta
+            },
+            nextFrame = {},
+        ))
+        assertEquals(listOf(2f), moves, "No restore may override new gesture, owner or route")
+    }
+
+    @Test
+    fun `unmounted native mirror is not alignment and a late mismatch is repaired`() = runTest {
+        val shelf = OverviewRarityFrame(7, 620, 150, 0, 880)
+        var current = shelf
+        var position = OverviewRarityScrollPosition(5, 120)
+        var frames = 0
+        var stale = true
+        val moves = mutableListOf<Float>()
+        assertTrue(settleOverviewRarityScrollMirror(
+            current = { true }, frame = { current }, position = { position },
+            mirrorNeedsRefresh = { if (frames < 5) null else stale }, pulsePx = 2f,
+            move = { delta ->
+                moves += delta
+                current = current.copy(offset = current.offset - delta.toInt())
+                position = position.copy(offset = position.offset + delta.toInt())
+                stale = false
+                delta
+            }, nextFrame = { frames++ },
+        ))
+        assertEquals(listOf(2f, -2f), moves)
+        assertEquals(shelf, current)
+    }
+
+    @Test
+    fun `unmounted mirror never moves after owner or gesture changes`() = runTest {
+        val shelf = OverviewRarityFrame(7, 620, 150, 0, 880)
+        var frames = 0
+        assertFalse(settleOverviewRarityScrollMirror(
+            current = { frames < 5 }, frame = { shelf }, position = { OverviewRarityScrollPosition(5, 120) },
+            mirrorNeedsRefresh = { null }, pulsePx = 2f, move = { error("No proven mirror mismatch") },
+            nextFrame = { frames++ },
+        ))
+    }
+
+    @Test
+    fun `desktop native accessibility does not need the browser shelf rebind`() {
+        assertFalse(platformNeedsOverviewSemanticsRebind())
+    }
+
+    @Test
     fun `return detects a shelf clipped by late atlas growth but preserves a fully visible shelf`() {
         assertFalse(overviewRarityClipped(484, 150, 0, 880))
         assertTrue(overviewRarityClipped(780, 150, 0, 880))
         assertTrue(overviewRarityClipped(-21, 150, -20, 880))
         assertFalse(overviewRarityClipped(-100, 1100, 0, 880))
+    }
+
+    @Test
+    fun `transient reattachment scroll waits for idle but a user gesture retires it`() = runTest {
+        val mounted = mutableStateOf(false)
+        val scrolling = mutableStateOf(true)
+        val gesture = mutableStateOf(0L)
+        val waiting = async { awaitOverviewRarityLayout({ mounted.value && !scrolling.value }, { gesture.value == 0L }) }
+        runCurrent()
+        Snapshot.withMutableSnapshot { mounted.value = true }
+        runCurrent()
+        assertFalse(waiting.isCompleted)
+        Snapshot.withMutableSnapshot { scrolling.value = false }
+        assertTrue(waiting.await())
+        Snapshot.withMutableSnapshot { scrolling.value = true }
+        val superseded = async { awaitOverviewRarityLayout({ mounted.value && !scrolling.value }, { gesture.value == 0L }) }
+        runCurrent()
+        Snapshot.withMutableSnapshot { gesture.value++; scrolling.value = false }
+        assertFalse(superseded.await())
+    }
+
+    @Test
+    fun `settled visible shelf can rebind without granting movement after automatic remeasurement`() = runTest {
+        val expected = OverviewRarityScrollPosition(5, 120)
+        val actual = OverviewRarityScrollPosition(6, 0)
+        val shelf = OverviewRarityFrame(7, 620, 150, 0, 880)
+        assertFalse(mayRestoreOverviewRarity(true, false, expected, actual))
+        var frames = 0
+        assertEquals(shelf, settledOverviewRarityFrame({ true }, { shelf }) { frames++ })
+        assertEquals(2, frames)
+    }
+
+    @Test
+    fun `semantics rebind rejects changed placement or owner after a frame`() = runTest {
+        val shelf = OverviewRarityFrame(7, 620, 150, 0, 880)
+        var frame: OverviewRarityFrame? = shelf
+        var live = true
+        assertNull(settledOverviewRarityFrame({ live }, { frame }) { frame = shelf.copy(offset = 621) })
+        frame = shelf
+        assertNull(settledOverviewRarityFrame({ live }, { frame }) { live = false })
+        live = true
+        frame = null
+        assertNull(settledOverviewRarityFrame({ live }, { frame }) { error("Unframed shelf must not await a rebind") })
+    }
+
+    @Test
+    fun `passive rebind waits through missing and changing placement without scrolling`() = runTest {
+        val shelf = OverviewRarityFrame(7, 620, 150, 0, 880)
+        var frame: OverviewRarityFrame? = null
+        var frames = 0
+        val result = awaitSettledOverviewRarityFrame({ true }, { frame }) {
+            frames++
+            if (frames == 1) frame = shelf.copy(offset = 621)
+            if (frames == 2) frame = shelf
+        }
+        assertEquals(shelf, result)
+        assertEquals(5, frames)
+    }
+
+    @Test
+    fun `passive rebind retires immediately on user intent or revocation before placement`() = runTest {
+        var active = true
+        var frames = 0
+        assertNull(awaitSettledOverviewRarityFrame({ active }, { null }) {
+            frames++
+            active = false
+        })
+        assertEquals(1, frames)
+    }
+
+    @Test
+    fun `only the same current round trip can be rearmed by Forward`() {
+        assertTrue(mayRearmOverviewRarity(true, true, true, true))
+        assertFalse(mayRearmOverviewRarity(false, true, true, true))
+        assertFalse(mayRearmOverviewRarity(true, false, true, true))
+        assertFalse(mayRearmOverviewRarity(true, true, false, true))
+        assertFalse(mayRearmOverviewRarity(true, true, true, false))
+        assertTrue(overviewRarityClipped(0, 0, 0, 500))
+        assertTrue(overviewRarityClipped(0, 200, 0, 0))
     }
 
     private class MemoryStore : OfflineCacheStorage {
@@ -143,6 +314,8 @@ class OverviewRarityNavigationTest {
         assertTrue(overviewRarityScrollKey(Key.MoveHome, KeyEventType.KeyDown))
         assertTrue(overviewRarityScrollKey(Key.MoveEnd, KeyEventType.KeyDown))
         assertTrue(overviewRarityScrollKey(Key.DirectionUp, KeyEventType.KeyDown))
+        assertTrue(overviewRarityScrollKey(Key.Tab, KeyEventType.KeyDown))
+        assertFalse(overviewRarityScrollKey(Key.Tab, KeyEventType.KeyUp))
         assertFalse(overviewRarityScrollKey(Key.PageDown, KeyEventType.KeyUp))
         Snapshot.withMutableSnapshot { if (overviewRarityScrollKey(Key.PageDown, KeyEventType.KeyDown)) gesture.value++ }
         assertFalse(keyboard.await())

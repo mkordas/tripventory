@@ -1,0 +1,75 @@
+{
+  "schemaVersion": "1",
+  "airportId": "0da9a87c-3fff-3e63-ae8f-8079a74cd740",
+  "iata": "ESB",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "Esenboğa International Airport passenger areas",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-esb-main",
+      "airportId": "0da9a87c-3fff-3e63-ae8f-8079a74cd740",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport passenger terminals",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-esb-wifi",
+      "placeId": "p-esb-main",
+      "category": "WIFI",
+      "operator": "TAV Esenboğa Airport",
+      "instructionKey": "esb.free_wifi"
+    }
+  ],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-esb-1",
+      "url": "https://esenbogaairport.com/en/facility-and-services/wifi",
+      "publisher": "TAV Esenboğa Airport",
+      "locator": "Free Wi-Fi",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-esb-wifi",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-esb-1"
+      ]
+    }
+  ],
+  "copyEn": {
+    "esb.free_wifi": "Free Wi-Fi is available in passenger areas at ESB."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "arrival",
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "WIFI"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}

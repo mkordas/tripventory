@@ -1,0 +1,24 @@
+code	criterion	language_tag	jurisdiction_iso3	region	boundary_version	boundary_reviewed	evidence
+french-footsteps	quebec	fr	CAN	Québec province	french-footsteps/2026-12-27	true	https://www.legisquebec.gouv.qc.ca/fr/pdf/cs/c-11.pdf#page=6
+french-footsteps	new-brunswick	fr	CAN	Greater Moncton / Dieppe subset of New Brunswick	french-footsteps/2026-12-27	true	https://justice.canada.ca/eng/csj-sjc/rfc-dlc/ccrf-ccdl/check/art16.html
+french-footsteps	wallonia	fr	BEL	French-speaking Wallonia (Charleroi and Liège airport subset; German-speaking community excluded)	french-footsteps/2026-12-27	true	https://www.dekamer.be/kvvcr/pdf_sections/publications/constitution/2026-0487_-_sjd_grondwet_en_202607_webversie_drukversie.pdf#page=5
+french-footsteps	brussels	fr	BEL	Bilingual Brussels-Capital Region (city only in this edition)	french-footsteps/2026-12-27	true	https://be.brussels/en/international-europe/brussels-capital-europe/brussels-region-world-where-international-cooperation-feels-home
+french-footsteps	romandy	fr	CHE	French-speaking Switzerland (Geneva canton subset)	french-footsteps/2026-12-27	true	https://silgeneve.ch/legis/data/rsg_a2_00.htm
+french-footsteps	aosta-valley	fr	ITA	Autonomous bilingual Aosta Valley Region (LIMW airport STAY only in this edition; no scheduled airline service)	french-footsteps/2026-12-27	true	https://www.regione.vda.it/allegato.aspx?pk=34494#page=7
+cantonese-arc	hong-kong	yue	HKG	Hong Kong SAR	cantonese-arc/2026-12-27	true	https://www.censtatd.gov.hk/en/data/stat_report/product/B1120106/att/B11201062021XXXXB01.pdf#page=62
+cantonese-arc	macau	yue	MAC	Macao SAR	cantonese-arc/2026-12-27	true	https://www.dsec.gov.mo/getAttachment/6cb29f2f-524a-488f-aed3-4d7207bb109e/E_CEN_PUB_2021_Y.aspx#page=16
+cantonese-arc	guangdong	yue	CHN	Central Pearl River Delta (Guangzhou and Foshan subset)	cantonese-arc/2026-12-27	true	https://www.swslhd.health.nsw.gov.au/services/Interpreter/PDF/Cantonese.pdf
+tamil-triangle	tamil-nadu-puducherry	ta	IND	Tamil Nadu and the Puducherry/Karaikal regions of Puducherry (Tamil Nadu targets only in this edition)	tamil-triangle/2026-12-27	true	https://tiruchirappalli.nic.in/tamil-development/
+tamil-triangle	sri-lanka-tamil	ta	LKA	Tamil administrative Northern and Eastern Provinces (Jaffna subset)	tamil-triangle/2026-12-27	true	https://www.parliament.lk/files/pdf/constitution/constitution-upto-19th.pdf#page=29
+tamil-triangle	singapore	ta	SGP	Singapore	tamil-triangle/2026-12-27	true	https://isomer-user-content.by.gov.sg/98/441ae77b-f43c-48b5-9047-5858edc62d59/Singapore%27s%20First%20State%20Party%20Report%20on%20the%20ICERD.pdf#page=7
+papiamento-trio	aruba	pap	ABW	Aruba	papiamento-trio/2026-12-27	true	https://www.gobierno.aw/en/papiamento-22-years-as-an-official-language-our-identity-our-pride
+papiamento-trio	curacao	pap	CUW	Curaçao	papiamento-trio/2026-12-27	true	https://lokaleregelgeving.overheid.nl/144328
+papiamento-trio	bonaire	pap	BES	Bonaire island only	papiamento-trio/2026-12-27	true	https://www.government.nl/latest/news/2024/01/29/papiamento-on-bonaire-now-officially-recognised-under-the-european-charter-for-regional-and-minority-languages
+celtic-six	irish-gaeltacht	ga	IRL	Statutory Irish Gaeltacht areas	celtic-six/2026-12-27	true	https://data.gov.ie/dataset/gaeltacht-areas-national-administrative-boundaries-ungeneralised-20261
+celtic-six	scottish-gaelic	gd	GBR	Traditional Gaelic Outer Hebrides	celtic-six/2026-12-27	true	https://www.gov.scot/publications/national-islands-plan-2/pages/10/
+celtic-six	wales-welsh	cy	GBR	Wales	celtic-six/2026-12-27	true	https://www.gov.wales/compliance-with-welsh-language-standards-welsh-revenue-authority
+celtic-six	isle-of-man	gv	IMN	Isle of Man	celtic-six/2026-12-27	true	https://www.gov.im/categories/home-and-neighbourhood/manx-gaelic
+celtic-six	brittany	br	FRA	Traditional Breton western/Basse Brittany (Finistère and Ploemeur subset)	celtic-six/2026-12-27	true	https://www.bretagne.bzh/app/uploads/8460-REGION-BRETAGNE-Enquete-sociolinguistique-R20.01-version-longue.pdf#page=25
+celtic-six	cornwall	kw	GBR	Cornwall	celtic-six/2026-12-27	true	https://www.coe.int/en/web/european-charter-regional-or-minority-languages/-/protection-of-cornish-under-the-charter-extended
+german-trails	south-tyrol	de	ITA	Autonomous Province of Bolzano/South Tyrol	german-trails/2026-12-27	true	https://www.sta.bz.it/smartedit/documents/download/autonomiestatut_ita.pdf#page=23
+german-trails	german-switzerland	de	CHE	German-speaking Switzerland (Zürich city/airport and Bern city/Belp airport subset)	german-trails/2026-12-27	true	https://www.be.ch/content/dam/portal/dokumente/de/constitution-canton-bern.pdf#page=2

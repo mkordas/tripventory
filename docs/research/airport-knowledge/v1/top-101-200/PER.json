@@ -1,0 +1,152 @@
+{
+  "schemaVersion": "1",
+  "airportId": "19b5915f-b89a-3795-9266-73e8cda0110a",
+  "iata": "PER",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "Perth International Airport passenger areas",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-per-main",
+      "airportId": "19b5915f-b89a-3795-9266-73e8cda0110a",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport passenger terminals",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-per-wifi",
+      "placeId": "p-per-main",
+      "category": "WIFI",
+      "operator": "Perth Airport",
+      "instructionKey": "per.free_wifi"
+    },
+    {
+      "id": "svc-per-observation_deck",
+      "placeId": "p-per-main",
+      "category": "OBSERVATION_DECK",
+      "operator": "Perth Airport",
+      "instructionKey": "per.observation_deck"
+    },
+    {
+      "id": "svc-per-shower",
+      "placeId": "p-per-main",
+      "category": "SHOWER",
+      "operator": "Perth Airport",
+      "instructionKey": "per.airside_showers"
+    }
+  ],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-per-1",
+      "url": "https://www.perthairport.com.au/at-the-airport/facilities-and-services",
+      "publisher": "Perth Airport",
+      "locator": "Free Wi-Fi",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    },
+    {
+      "id": "ev-per-2",
+      "url": "https://www.perthairport.com.au/at-the-airport/facilities-and-services",
+      "publisher": "Perth Airport",
+      "locator": "Observation deck",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    },
+    {
+      "id": "ev-per-3",
+      "url": "https://www.perthairport.com.au/at-the-airport/facilities-and-services",
+      "publisher": "Perth Airport",
+      "locator": "Showers available",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-per-wifi",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-per-1"
+      ]
+    },
+    {
+      "subjectId": "svc-per-observation_deck",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-per-2"
+      ]
+    },
+    {
+      "subjectId": "svc-per-shower",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-per-3"
+      ]
+    }
+  ],
+  "copyEn": {
+    "per.free_wifi": "Free Wi-Fi is available in passenger areas at PER.",
+    "per.observation_deck": "An observation deck is available at PER.",
+    "per.airside_showers": "Airside showers are available at PER."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "arrival",
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "WIFI"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "OBSERVATION_DECK"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "transit"
+      ],
+      "topics": [
+        "SHOWER"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}

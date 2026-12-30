@@ -73,7 +73,7 @@ The script downloads `allCountries.zip`, `alternateNamesV2.zip` and `countryInfo
 |---|---|
 | Language | Kotlin 2.5.0 |
 | Build | Gradle 9.8.1, Kotlin DSL, version catalog, SHA-256-pinned bootstrap |
-| Backend | Kotlin/JVM + Spring Boot 4.2.0 |
+| Backend | Kotlin/JVM + Spring Boot 4.2.1 |
 | Shared domain/contracts | Kotlin Multiplatform |
 | Shared UI | Compose Multiplatform 1.13.0 |
 | HTTP client | Ktor 3.6.2 |
@@ -208,6 +208,13 @@ The local profile intentionally bypasses sign-in and uses a fixed development us
 ### Flight schedules
 
 AeroDataBox is disabled by default. Internal non-commercial development can explicitly opt into a free marketplace key; TV-720 must approve the commercial plan and data rights before production activation. Configure the approved endpoint, shared request limits, and backend secret using the [AeroDataBox setup notes](docs/implementation/status/TV-719.md).
+
+Saved flight details reuse the matched flight-number lookup for check-in, baggage, gates, aircraft and a credited Wikimedia Commons photo link when available. External photos open only on request and may show a similar aircraft. These details do not change saved history.
+
+- `TRIPVENTORY_AERODATABOX_DETAIL_FLIGHT_PLAN=true` requests the filed route on detail lookups. The provider may charge twice, so each such request reserves two units even when no route is returned. The route is text, independent of recorded tracks.
+- `TRIPVENTORY_AERODATABOX_DETAIL_DELAYS=true` enables an on-demand Tier 3 request via `POST /api/v1/flights/{flightId}/detail-times?delays=true`. Statistics are grouped by flight number, airport and direction. Positive medians mean late, negative mean early. Identical flight numbers share the same five-minute public-cohort cache across saved dates (30 seconds for failures); every call still checks ownership. Each request reserves three local Tier 2-equivalent budget units, matching the published direct-plan ratio (6 versus 2 provider units). This local safeguard is not the subscription billing counter; confirm the actual plan, including marketplace or grandfathered rates, before activation. See [provider pricing](https://aerodatabox.com/pricing/).
+
+Both options default to false. Check coverage, commercial rights and quota before enabling them. See the [provider contract](https://doc.aerodatabox.com/docs/openapi-direct-v1.yaml).
 
 ## Test pyramid
 

@@ -1,0 +1,82 @@
+{
+  "schemaVersion": "1",
+  "airportId": "cd236b4b-3e14-3b3c-8d45-194997ebc73e",
+  "iata": "JNB",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "O.R. Tambo International Airport passenger areas",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-jnb-rail",
+      "airportId": "cd236b4b-3e14-3b3c-8d45-194997ebc73e",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport rail/metro station",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [],
+  "journeys": [
+    {
+      "id": "jrn-jnb-city-rail",
+      "origin": "p-jnb-rail",
+      "destination": "City center",
+      "modes": [
+        "RAIL"
+      ],
+      "instructionKey": "jnb.rail.city",
+      "legs": [
+        {
+          "direction": "JNB to city center"
+        }
+      ]
+    }
+  ],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-jnb-1",
+      "url": "https://www.gautrain.co.za/commuter/schedule",
+      "publisher": "Gautrain",
+      "locator": "Gautrain direct rail station at O.R. Tambo",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "jrn-jnb-city-rail",
+      "fields": [
+        "origin",
+        "modes",
+        "legs"
+      ],
+      "evidenceIds": [
+        "ev-jnb-1"
+      ]
+    }
+  ],
+  "copyEn": {
+    "jnb.rail.city": "Direct rail link connects JNB to the city center."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "city_arrival"
+      ],
+      "topics": [
+        "CITY_RAIL"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}

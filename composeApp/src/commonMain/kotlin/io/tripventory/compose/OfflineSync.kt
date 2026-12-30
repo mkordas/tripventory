@@ -168,7 +168,13 @@ data class RoadTripTrackAppendPayload(
 @kotlinx.serialization.Serializable
 data class CountryPreferencesOfflinePayload(
     val countryPreferences: io.tripventory.shared.api.UpdateCountryCategoryPreferencesDto
-)
+) {
+    init {
+        require(countryPreferences.includedCategoryCodes != null) {
+            "Offline category preferences require a full selection; use COUNTRY_MANUAL_MARKING for consent alone"
+        }
+    }
+}
 
 /**
  * Prefer the server/outbox conflict detail so the user can decide how to resolve it.

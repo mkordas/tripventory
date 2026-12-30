@@ -85,10 +85,43 @@ class HistoricalFlightsWebE2ETest : WebE2ESupport() {
         assertThat(failure).isVisible()
         // Scroll the explorer out of the lazy list and back. Neither that nor the real
         // margin notes above it should trigger a second request after a failed read.
+        failure.scrollComposeInMainList(minimumStableMillis = 350L)
+        val beforeDeparture = page.screenshot()
         val frame = requireNotNull(page.locator("#main-scroll-list").boundingBox())
         page.mouse().move(frame.x + 12.0, frame.y + frame.height / 2.0)
         page.mouse().wheel(0.0, -frame.height * 12)
-        assertThat(failure).hasCount(0)
+        // Compose can retain the old lazy shelf's accessibility rectangle even
+        // after the real preceding Records grid fills the viewport. Establish
+        // actual painted departure, not just removal of that stale node.
+        val records = page.locator("#personal-records")
+        val longest = page.locator("#record-longest-flight")
+        fun shelfOutside(): Boolean {
+            val viewport = page.locator("#main-scroll-list").boundingBox() ?: return false
+            val error = if (failure.count() == 0) null else failure.boundingBox(
+                Locator.BoundingBoxOptions().setTimeout(250.0))
+            return error == null || error.y >= viewport.y + viewport.height || error.y + error.height <= viewport.y
+        }
+        fun recordsCoverShelf(): Boolean {
+            val viewport = page.locator("#main-scroll-list").boundingBox() ?: return false
+            val recordFrame = if (records.count() == 1) records.boundingBox(
+                Locator.BoundingBoxOptions().setTimeout(250.0)) else null
+            val tile = if (longest.count() == 1) longest.boundingBox(
+                Locator.BoundingBoxOptions().setTimeout(250.0)) else null
+            return recordFrame != null && tile != null &&
+                recordFrame.y >= viewport.y && recordFrame.y + recordFrame.height >= viewport.y + viewport.height &&
+                tile.y >= viewport.y && tile.y + tile.height <= viewport.y + viewport.height
+        }
+        page.waitForCondition {
+            try { shelfOutside() || recordsCoverShelf() } catch (_: TimeoutError) { false }
+        }
+        if (!runCatching { shelfOutside() }.getOrDefault(false)) {
+            // Records visibly occupy the remaining list; the later airport
+            // shelf cannot also be visible even when its DOM mirror lags.
+            longest.requireStablePaintedBounds(verticalInset = 0.0)
+            assertTrue(recordsCoverShelf(), "The painted Records grid must still cover the rest of the viewport")
+        }
+        assertFalse(page.screenshot().contentEquals(beforeDeparture), "The actual viewport must change before retrying")
+        assertEquals(1, requests, "Scrolling the shelf out of view must not retry")
         scrollToExplorer()
         assertThat(failure).isVisible()
         if (evidenceRequested("lost-to-time-error-phone")) {
@@ -103,6 +136,7 @@ class HistoricalFlightsWebE2ETest : WebE2ESupport() {
             }
         }
         assertEquals(1, requests, "The shelf must wait for an explicit retry")
+        page.locator("#lost-to-time-retry").scrollComposeInMainList(minimumStableMillis = 350L)
         val response = page.waitForResponse({ it.url().endsWith("/api/v1/airports/lost-to-time") }) {
             page.locator("#lost-to-time-retry").clickComposeInMainList()
         }

@@ -1,0 +1,75 @@
+{
+  "schemaVersion": "1",
+  "airportId": "2677fff6-5705-30fc-b01e-18bb5cea3bee",
+  "iata": "HNL",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "Daniel K. Inouye International Airport passenger areas",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-hnl-main",
+      "airportId": "2677fff6-5705-30fc-b01e-18bb5cea3bee",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport passenger terminals",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-hnl-wifi",
+      "placeId": "p-hnl-main",
+      "category": "WIFI",
+      "operator": "Hawaii Department of Transportation",
+      "instructionKey": "hnl.free_wifi"
+    }
+  ],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-hnl-1",
+      "url": "https://airports.hawaii.gov/hnl/services-amenities/internet-services/",
+      "publisher": "Hawaii Department of Transportation",
+      "locator": "Free Wi-Fi internet services",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-hnl-wifi",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-hnl-1"
+      ]
+    }
+  ],
+  "copyEn": {
+    "hnl.free_wifi": "Free Wi-Fi is available in passenger areas at HNL."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "arrival",
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "WIFI"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}

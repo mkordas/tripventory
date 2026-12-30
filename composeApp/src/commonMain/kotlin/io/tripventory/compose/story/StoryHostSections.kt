@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -13,6 +14,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import io.tripventory.shared.offline.airports.AirportOfflineCatalogue
 import io.tripventory.compose.TravelDataApi
 import io.tripventory.shared.domain.AppRoute
 import kotlinx.coroutines.CancellationException
@@ -30,6 +32,7 @@ internal fun StoryFocusedHost(
     accountNamespace: String = "",
     onNavigate: (AppRoute) -> Unit,
     onSavedRefresh: () -> Unit,
+    airportCatalogue: AirportOfflineCatalogue? = null,
     modifier: Modifier = Modifier
 ) {
     Box(
@@ -41,14 +44,16 @@ internal fun StoryFocusedHost(
                 .widthIn(max = maxContentWidth)
                 .fillMaxSize()
         ) {
-            StoryRouteEntry(
-                route = route,
-                storyApi = storyApi,
-                travelDataApi = travelDataApi,
-                accountNamespace = accountNamespace,
-                onNavigate = onNavigate,
-                onSavedRefresh = onSavedRefresh
-            )
+            CompositionLocalProvider(LocalStoryAirports provides airportCatalogue) {
+                StoryRouteEntry(
+                    route = route,
+                    storyApi = storyApi,
+                    travelDataApi = travelDataApi,
+                    accountNamespace = accountNamespace,
+                    onNavigate = onNavigate,
+                    onSavedRefresh = onSavedRefresh
+                )
+            }
         }
     }
 }

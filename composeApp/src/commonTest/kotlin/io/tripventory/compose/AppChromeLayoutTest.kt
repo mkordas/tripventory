@@ -12,6 +12,16 @@ import kotlin.test.assertTrue
 
 class AppChromeLayoutTest {
     @Test
+    fun albumUsesHeaderCaptureAndKeepsSyncConflictsVisible() {
+        for (width in listOf(360f, 390f, 1440f)) for (conflicts in listOf(false, true)) {
+            val chrome = resolveAppChromeLayout(AppRoute.StampAlbum(), width >= 1040f, conflicts, false, width, 1040f)
+            assertEquals(conflicts, chrome.showCaptureDock)
+            assertFalse(chrome.showCaptureInDock)
+            assertFalse(chrome.showFloatingCapture)
+        }
+    }
+
+    @Test
     fun mainListPaddingPreservesRouteLayoutAndSafeInsets() {
         val safeInsets = PaddingValues(top = 24.dp, bottom = 32.dp)
         fun check(
@@ -46,6 +56,26 @@ class AppChromeLayoutTest {
         check(AppRoute.FlightDetail("flight-1"), false, 16.dp, 32.dp, 20.dp, 8.dp, conflicts = true)
         check(AppRoute.FlightDetail("flight-1"), true, 20.dp, 20.dp, 20.dp, 16.dp)
         check(AppRoute.Logbook, false, 20.dp, 8.dp, 20.dp, 16.dp)
+    }
+
+    @Test
+    fun overviewAtlasAndDedicatedMemoriesStaySeparateFromTheExploreMap() {
+        for (route in listOf(AppRoute.Overview, AppRoute.Explore("countries"),
+            AppRoute.Explore("collections"), AppRoute.Explore("ledger"))) {
+            assertTrue(route.showsOverviewAtlas(), "Expected the Overview atlas for $route")
+            assertFalse(route.isCountryMemoriesRoute())
+        }
+        for (route in listOf(AppRoute.Explore(), AppRoute.Explore("map"), AppRoute.Explore("visits"),
+            AppRoute.StampAlbum(), AppRoute.Settings(), AppRoute.Trash, AppRoute.Flights)) {
+            assertFalse(route.showsOverviewAtlas(), "No hidden Overview reads for $route")
+            assertFalse(route.isCountryMemoriesRoute())
+        }
+        for (section in listOf("country-memories", "COUNTRY-MEMORIES")) {
+            val memories = AppRoute.Explore(section)
+            assertTrue(memories.destination() == AppDestination.OVERVIEW)
+            assertTrue(memories.isCountryMemoriesRoute())
+            assertFalse(memories.showsOverviewAtlas(), "Memories uses its own content and scroll state")
+        }
     }
 
     @Test
@@ -99,19 +129,30 @@ class AppChromeLayoutTest {
 
     @Test
     fun overviewUsesTheHeaderAtEveryWidthAndReservesTheDockForConflicts() {
-        for (width in listOf(390f, 900f, 1440f)) {
-            for (conflicts in listOf(false, true)) {
-                val layout = resolveAppChromeLayout(
-                    route = AppRoute.Overview, expandedLayout = width >= 900f,
-                    hasSyncConflicts = conflicts, inWrappedStudio = false,
-                    bodyWidthDp = width, mainContentMaxWidthDp = 1040f,
-                )
-                assertTrue(layout.showGlobalHeader)
-                assertFalse(layout.showFloatingCapture)
-                assertFalse(layout.showCaptureInDock)
-                assertTrue(layout.showCaptureDock == conflicts)
+        val routes = listOf(AppRoute.Overview, AppRoute.Explore("countries"),
+            AppRoute.Explore("collections"), AppRoute.Explore("ledger"))
+        for (route in routes) {
+            for (width in listOf(360f, 390f, 900f, 1440f)) {
+                for (conflicts in listOf(false, true)) {
+                    val layout = resolveAppChromeLayout(
+                        route = route, expandedLayout = width >= 900f,
+                        hasSyncConflicts = conflicts, inWrappedStudio = false,
+                        bodyWidthDp = width, mainContentMaxWidthDp = 1040f,
+                    )
+                    assertTrue(layout.showGlobalHeader)
+                    assertFalse(layout.showFloatingCapture)
+                    assertFalse(layout.showCaptureInDock)
+                    assertTrue(layout.showCaptureDock == conflicts)
+                }
             }
         }
+        // The separate Country Memories route is not an Overview atlas alias.
+        val memories = resolveAppChromeLayout(
+            route = AppRoute.Explore("country-memories"), expandedLayout = false,
+            hasSyncConflicts = false, inWrappedStudio = false,
+            bodyWidthDp = 390f, mainContentMaxWidthDp = 1040f,
+        )
+        assertTrue(memories.showCaptureDock && memories.showCaptureInDock)
     }
 
     @Test
@@ -132,6 +173,26 @@ class AppChromeLayoutTest {
                 assertFalse(chrome.showCaptureInDock)
                 assertFalse(chrome.showFloatingCapture)
             }
+        }
+    }
+
+    @Test
+    fun tripsCaptureUsesHeaderAndReservesDockOnlyForRealConflicts() {
+        val routes = listOf(AppRoute.RoadTrips, AppRoute.Explore("visits"),
+            AppRoute.Explore("VISITS"), AppRoute.RoadTripDetail("trip-1"))
+        for (route in routes) {
+            assertTrue(route.showsTripsHeaderCapture())
+            for (width in listOf(320f, 360f, 390f, 900f, 1440f)) for (conflicts in listOf(false, true)) {
+                val chrome = resolveAppChromeLayout(route, width >= 900f, conflicts, false, width, 1040f)
+                assertTrue(chrome.showGlobalHeader)
+                assertEquals(conflicts, chrome.showCaptureDock)
+                assertFalse(chrome.showCaptureInDock)
+                assertFalse(chrome.showFloatingCapture)
+            }
+        }
+        for (route in listOf(AppRoute.Logbook, AppRoute.JourneyDetail("journey-1"),
+            AppRoute.Explore("country-memories"), AppRoute.Explore())) {
+            assertFalse(route.showsTripsHeaderCapture())
         }
     }
 
@@ -162,8 +223,10 @@ class AppChromeLayoutTest {
         )
         assertFalse(roadTrips.focusedNarrowDetail)
         assertTrue(roadTrips.showBottomNavigation)
-        assertTrue(roadTrips.showCaptureDock)
-        assertTrue(roadTrips.showCaptureInDock)
+        assertTrue(roadTrips.showGlobalHeader)
+        assertFalse(roadTrips.showCaptureDock)
+        assertFalse(roadTrips.showCaptureInDock)
+        assertFalse(roadTrips.showFloatingCapture)
 
         val flights = resolveAppChromeLayout(
             route = AppRoute.Flights,

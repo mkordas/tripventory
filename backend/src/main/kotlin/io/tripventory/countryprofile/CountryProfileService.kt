@@ -90,6 +90,7 @@ class CountryProfileService(
             tripContext = context,
             similarCountryKeys = similar,
             dataVersion = catalogue.dataVersion,
+            allowManualCountryMarking = progress.allowManualCountryMarking,
         )
     }
 

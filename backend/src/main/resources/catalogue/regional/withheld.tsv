@@ -1,0 +1,37 @@
+code	criterion	reason_code	detail	source
+german-trails	german-speaking-belgium	NO_CANONICAL_TARGET	Eupen and Sankt Vith lack an airport or OD-11 visible city/curated attraction target; denominator stays 3	https://pdg.be/en/desktopdefault.aspx/tabid-3986/
+french-footsteps	wallonia	OUTSIDE_BOUNDARY	EBBR (Brussels Zaventem) is physically in Flanders, not Wallonia or bilingual Brussels-Capital	https://fra.europa.eu/en/law-reference/belgian-constitution-13
+french-footsteps	new-brunswick	UNVERIFIED_SOURCE	CYSJ (Saint John) omitted because direct OurAirports page was unavailable for 6-decimal confirmation	https://ourairports.com/airports/CYQM/
+papiamento-trio	bonaire	AMBIGUOUS_SPLIT_TERRITORY	BQ (BES) ISO slot covers Saba and Sint Eustatius as well as Bonaire and must never credit Bonaire/Papiamento	https://www.government.nl/themes/government-and-democracy/caribbean-parts-of-the-kingdom/question-and-answer/what-are-the-different-parts-of-the-kingdom-of-the-netherlands
+papiamento-trio	bonaire	OUTSIDE_BOUNDARY	TNCS (Saba) is English-speaking Caribbean Netherlands, not Bonaire/Papiamento	https://www.cbs.nl/en-gb/background/2025/47/population-of-the-dutch-caribbean-has-grown-over-fifteen-years
+papiamento-trio	bonaire	OUTSIDE_BOUNDARY	TNCE (Sint Eustatius) is English-speaking Caribbean Netherlands, not Bonaire/Papiamento	https://www.cbs.nl/en-gb/background/2025/47/population-of-the-dutch-caribbean-has-grown-over-fifteen-years
+celtic-six	irish-gaeltacht	OUTSIDE_BOUNDARY	EIDW (Dublin) is outside statutory Gaeltacht areas designated by the Gaeltacht Act 2012	https://www.irishstatutebook.ie/eli/2012/act/34/enacted/en/html
+celtic-six	cornwall	OUTSIDE_BOUNDARY	EGLL (London Heathrow) is outside Cornwall and Wales	https://rm.coe.int/ukpr6-en/1680ac30bb
+tamil-triangle	tamil-nadu-puducherry	OUTSIDE_BOUNDARY	VIDP (New Delhi) is outside Tamil Nadu and Puducherry	https://indiankanoon.org/doc/124979679/
+tamil-triangle	sri-lanka-tamil	OUTSIDE_BOUNDARY	VCBI (Colombo Bandaranaike) is outside the Northern/Eastern Tamil administrative slot	https://lankalaw.net/legislations/constitution-of-sri-lanka/
+cantonese-arc	guangdong	OUTSIDE_BOUNDARY	ZBAA (Beijing) and China country-only visits do not qualify Cantonese Guangdong	https://ourairports.com/airports/ZGGG/
+german-trails	south-tyrol	OUTSIDE_BOUNDARY	LIRF (Rome Fiumicino) is outside Autonomous Province of Bolzano/South Tyrol	https://www.normattiva.it/uri-res/N2Ls?urn:nir:stato:decreto.del.presidente.della.repubblica:1972-08-31;670
+low-countries-caribbean-voices	-	DUPLICATE_SUBSET_POLICY_REVIEW	6-island series withheld until BES/Papiamento Trio duplicate-subset policy is resolved	https://www.government.nl/themes/government-and-democracy/caribbean-parts-of-the-kingdom/question-and-answer/what-are-the-different-parts-of-the-kingdom-of-the-netherlands
+basque-trails	-	UNREVIEWED_WAVE_2	Navarre Basque-speaking municipality list and French Basque Country scope not yet audited	https://mptmd.gob.es/en/portal/politica-territorial/autonomica/lenguas-cooficiales
+galician-roots	-	UNREVIEWED_WAVE_2	Galicia and adjacent border areas pending canonical target and source audit	https://mptmd.gob.es/en/portal/politica-territorial/autonomica/lenguas-cooficiales
+occitan-arc	-	UNREVIEWED_WAVE_2	Val d'Aran, southern France and Piedmont Occitan boundaries pending audit	https://www.coe.int/en/web/european-charter-regional-or-minority-languages
+italian-echoes	-	UNREVIEWED_WAVE_2	Municipal bilingual status in Graubünden and Istria pending audit	https://www.coe.int/en/web/european-charter-regional-or-minority-languages
+dutch-and-frisian	-	UNREVIEWED_WAVE_2	Dutch vs Frisian separation decision and Saterland/North Frisian target audit pending	https://www.coe.int/en/web/european-charter-regional-or-minority-languages
+sami-north	-	SAFETY_RESTRICTED_CANDIDATE	Kola candidate requires safety review; Nordic Sámi administrative boundaries pending	https://www.coe.int/en/web/european-charter-regional-or-minority-languages
+nordic-island-voices	-	DUPLICATE_SUBSET_POLICY_REVIEW	Existing FRO/GRL/ALA keys need non-duplication check before publication	https://www.coe.int/en/web/european-charter-regional-or-minority-languages
+mandarin-trails	-	UNREVIEWED_WAVE_2	Statutory Chinese vs Mandarin everyday usage distinction pending review	https://sso.agc.gov.sg/Act/CONS1963?ProvIds=pr153A-&ViewType=Within
+bengali-trails	-	UNREVIEWED_WAVE_2	West Bengal, Tripura and Barak Valley boundaries and targets pending audit	https://unstats.un.org/unsd/methodology/m49/overview/
+punjabi-trails	-	UNREVIEWED_WAVE_2	Indian and Pakistani Punjab scope and safety review pending	https://unstats.un.org/unsd/methodology/m49/overview/
+himalayan-voices	-	SAFETY_RESTRICTED_CANDIDATE	Himalayan linguistic candidates require source, geopolitical and safety review	https://unstats.un.org/unsd/methodology/m49/overview/
+kurdish-arc	-	SAFETY_RESTRICTED_CANDIDATE	Restricted areas excluded from travel challenges until safe verified criteria exist	https://unstats.un.org/unsd/methodology/m49/overview/
+amazigh-trails	-	SAFETY_RESTRICTED_CANDIDATE	Amazigh variety scoping and regional safety review pending	https://unstats.un.org/unsd/methodology/m49/overview/
+andean-voices	-	UNREVIEWED_WAVE_2	Requires splitting Quechua/Kichwa, Aymara and Guaraní into distinct series	https://unstats.un.org/unsd/methodology/m49/overview/
+mayan-voices	-	UNREVIEWED_WAVE_2	Language-family scoping across Guatemala, Yucatán and Belize pending	https://unstats.un.org/unsd/methodology/m49/overview/
+pacific-voices	-	DUPLICATE_SUBSET_POLICY_REVIEW	Separate language checks and deduplication vs Samoan/Chamorro pairs pending	https://unstats.un.org/unsd/methodology/m49/overview/
+creole-crossroads	-	UNREVIEWED_WAVE_2	Individual creole legal status labels and target audits pending	https://unstats.un.org/unsd/methodology/m49/overview/
+borderland-voices	-	UNREVIEWED_WAVE_2	Local language acts and Kosovo fixed-baseline review pending	https://www.coe.int/en/web/european-charter-regional-or-minority-languages
+african-language-trails	-	SAFETY_RESTRICTED_CANDIDATE	Individual language scoping and regional safety reviews pending	https://unstats.un.org/unsd/methodology/m49/overview/
+french-footsteps	aosta-valley	LIMITED_AIRPORT_ACCESS	LIMW Aosta/Saint-Christophe is a verified bilingual region airport; no scheduled airline service or verified land target in this edition; genuine confirmed airport STAY qualifies, not road/city visit or travel recommendation	https://trasporti.regione.vda.it/trasporto-aereo/aeroporto
+french-footsteps	new-brunswick	OUTSIDE_BOUNDARY	CYFC Fredericton is outside the Greater Moncton/Dieppe qualifying area; keep CYQM only	https://www150.statcan.gc.ca/n1/pub/89-657-x/89-657-x2023015-eng.htm
+celtic-six	wales-welsh	NO_CURRENT_PASSENGER_SERVICE	EGOV Anglesey former civil passenger airport permanently closed in 2023; historical confirmed STAY remains valid, no current service claim	https://record.senedd.wales/WrittenQuestion/93374
+tamil-triangle	tamil-nadu-puducherry	OUTSIDE_BOUNDARY	Mahe and Yanam are separately scoped under the Puducherry Official Languages Act; no current Puducherry or Karaikal target and no whole-territory credit	https://www.indiacode.nic.in/bitstream/123456789/6117/1/the_puducherry_official_languages_act%2C_1965.pdf

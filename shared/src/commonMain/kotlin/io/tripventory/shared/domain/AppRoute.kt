@@ -26,6 +26,7 @@ sealed interface AppRoute {
         val fromFlightRecords: Boolean = false,
         val focusChecklist: Boolean = false,
         val focusVisitId: String? = null,
+        val album: StampAlbum? = null,
     ) : AppRoute
     /** Achievements destination (`#/achievements`, TV-242): `TP` banner, Rarity Vault and the Trophy Cabinet. */
     data object Achievements : AppRoute
@@ -33,6 +34,8 @@ sealed interface AppRoute {
     data class WrappedJourney(val from: String, val to: String) : AppRoute
     /** Travel Wrapped studio opened on the Worldmark template (`#/achievements?wrapped=worldmark`, TV-351). */
     data object WrappedWorldmark : AppRoute
+    /** Travel Wrapped studio opened on a typed contextual story (`#/achievements?story=...`, TV-519). */
+    data class WrappedStory(val launch: io.tripventory.shared.domain.wrapped.WrappedStoryLaunch) : AppRoute
     /** Deleted activities kept for 30 days, each with *Restore* (TV-217). */
     data object Trash : AppRoute
     /** Travel Story workspace, recording and reconstruction review (`#/story`, `#/story/<draftId>`, `#/story?mode=voice`). */
@@ -85,6 +88,7 @@ object AppRoutes {
             }
         }
         is AppRoute.EntityCard -> "#/explore/${route.entityId}" + when {
+            route.album != null -> "?album=" + toHash(route.album).removePrefix("#/explore/album/")
             route.overviewRoot != null -> "?overviewRoot=${route.overviewRoot}"
             route.fromFlightRecords -> "?from=flight-records"
             route.focusChecklist -> "?focus=checklist"
@@ -94,6 +98,7 @@ object AppRoutes {
         AppRoute.Achievements -> "#/achievements"
         is AppRoute.WrappedJourney -> "#/achievements?wrapped=${route.from}..${route.to}"
         AppRoute.WrappedWorldmark -> "#/achievements?wrapped=worldmark"
+        is AppRoute.WrappedStory -> "#/achievements?${io.tripventory.shared.domain.wrapped.WrappedStoryLaunch.toQuery(route.launch)}"
         AppRoute.Trash -> "#/trash"
         is AppRoute.TravelStory -> "#/story" + (route.draftId?.let { "/$it" } ?: "") + (if (route.startVoice) "?mode=voice" else "")
         is AppRoute.JourneyDetail -> "#/journeys/${route.journeyId}"
@@ -127,6 +132,15 @@ object AppRoutes {
             return trimmed.uppercase()
         }
         return null
+    }
+
+    private fun parseAlbumOrigin(query: String): AppRoute.StampAlbum? {
+        val parts = query.split('&').firstOrNull { it.startsWith("album=") }
+            ?.substringAfter('=')?.split('/') ?: return null
+        if (parts.size != 2) return null
+        val kind = parts[0].lowercase().takeIf { it in ALBUM_KINDS } ?: return null
+        val code = parts[1].uppercase().takeIf(::isSafeAlbumCode) ?: return null
+        return AppRoute.StampAlbum(kind, code)
     }
 
     fun parse(hash: String): AppRoute {
@@ -170,9 +184,10 @@ object AppRoutes {
                         fromFlightRecords = root == null && "from=flight-records" in params,
                         focusChecklist = focusChecklist,
                         focusVisitId = focusVisitId,
+                        album = parseAlbumOrigin(query),
                     )
                 }
-                else if (second != null && isEditorialSubject(second) && segments.size == 2) AppRoute.EntityCard(second)
+                else if (second != null && isEditorialSubject(second) && segments.size == 2) AppRoute.EntityCard(second, album = parseAlbumOrigin(query))
                 else {
                     val section = second?.lowercase()?.takeIf { it in EXPLORE_SECTIONS }
                     val areaLink = if (section == null && (second == null || second.equals("map", ignoreCase = true)) && query.isNotEmpty()) {
@@ -195,7 +210,8 @@ object AppRoutes {
                     AppRoute.CountryProfile(normalized, section)
                 }
             }
-            "achievements" -> if ("wrapped=worldmark" in query.split('&')) AppRoute.WrappedWorldmark
+            "achievements" -> io.tripventory.shared.domain.wrapped.WrappedStoryLaunch.parseQuery(query)?.let(AppRoute::WrappedStory)
+                ?: if ("wrapped=worldmark" in query.split('&')) AppRoute.WrappedWorldmark
             else query.split('&').firstOrNull { it.startsWith("wrapped=") }?.removePrefix("wrapped=")?.split("..")
                 ?.takeIf { it.size == 2 && isIsoDay(it[0]) && isIsoDay(it[1]) && it[0] <= it[1] }?.let { AppRoute.WrappedJourney(it[0], it[1]) }
                 ?: AppRoute.Achievements

@@ -271,18 +271,36 @@ class ExploreFiltersWebE2ETest : WebE2ESupport() {
     }
 
     private fun openMissingWorldIconsOnMap() {
-        // The user entering Collections through its tab opens the hub at the top.
+        // The map no longer has a Collections tab. Use the real Overview disclosure.
         // The separate One Away scenario exercises the legacy external-hash anchor.
         page.navigate("$webBaseUrl/#/explore")
         assertThat(page.locator("#explore-map-screen")).isVisible()
-        val collectionsTab = page.locator("#explore-tab-collections")
-        val members = page.waitForResponse({ it.url().endsWith("/api/v1/collections/last-members") }) {
-            collectionsTab.clickComposeInMainList(minimumStableMillis = 350L)
+        assertThat(page.locator("[id^=explore-tab-]")).hasCount(0)
+        // Preserve the actual server response before openOverviewDetails completes navigation.
+        // Chromium can discard the earlier resource body, and OPTIONS has no member JSON.
+        val membersPath = "**/api/v1/collections/last-members"
+        val memberCounts = mutableListOf<Int>()
+        page.route(membersPath) { route ->
+            if (route.request().method() != "GET") {
+                route.resume()
+            } else {
+                val response = route.fetch()
+                assertTrue(response.ok(), "Last-member shelf request failed: HTTP ${response.status()}")
+                val count = JsonParser.parseString(response.text()).asJsonArray.size()
+                // Forward the unmodified real response; no synthetic members or second backend fetch.
+                route.fulfill(com.microsoft.playwright.Route.FulfillOptions().setResponse(response))
+                memberCounts += count
+            }
         }
-        page.waitForCondition { page.url().endsWith("#/explore/collections") }
-        assertTrue(members.ok(), "Last-member shelf request failed: HTTP ${members.status()}")
+        try {
+            page.openOverviewDetails()
+            page.waitForCondition { page.url().endsWith("#/overview") && memberCounts.isNotEmpty() }
+        } finally {
+            page.unroute(membersPath)
+        }
+        assertEquals(1, memberCounts.distinct().size, "Last-member shelf changed during navigation")
         val shelf = page.locator("#explore-last-members")
-        if (JsonParser.parseString(members.text()).asJsonArray.size() == 0) {
+        if (memberCounts.first() == 0) {
             assertThat(shelf).hasCount(0)
         } else {
             assertThat(shelf).isVisible()
@@ -293,7 +311,7 @@ class ExploreFiltersWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#explore-unesco-loading")).hasCount(0)
         assertThat(page.locator("#explore-sets-loading")).hasCount(0)
 
-        // The normal tab does not schedule an unrelated deep-link scroll. Frame the exact
+        // The disclosure does not schedule an unrelated deep-link scroll. Frame the exact
         // World Icons button after all the independent loads and its actual shelf state settle.
         val mobileNav = page.locator("#main-bottom-navigation")
         val navTop = if (mobileNav.count() == 1) mobileNav.boundingBox()?.y else null

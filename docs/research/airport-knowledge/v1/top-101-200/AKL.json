@@ -1,0 +1,113 @@
+{
+  "schemaVersion": "1",
+  "airportId": "8a38b162-d927-345d-a419-1e8fd8f40c96",
+  "iata": "AKL",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "Auckland International Airport passenger areas",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-akl-main",
+      "airportId": "8a38b162-d927-345d-a419-1e8fd8f40c96",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport passenger terminals",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-akl-wifi",
+      "placeId": "p-akl-main",
+      "category": "WIFI",
+      "operator": "Auckland Airport",
+      "instructionKey": "akl.free_wifi"
+    },
+    {
+      "id": "svc-akl-shower",
+      "placeId": "p-akl-main",
+      "category": "SHOWER",
+      "operator": "Auckland Airport",
+      "instructionKey": "akl.airside_showers"
+    }
+  ],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-akl-1",
+      "url": "https://www.aucklandairport.co.nz/eat-and-relax/internet-access",
+      "publisher": "Auckland Airport",
+      "locator": "Free Wi-Fi in terminals",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    },
+    {
+      "id": "ev-akl-2",
+      "url": "https://www.aucklandairport.co.nz/information/terminal-services-and-facilities",
+      "publisher": "Auckland Airport",
+      "locator": "Terminal shower facilities listed",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-akl-wifi",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-akl-1"
+      ]
+    },
+    {
+      "subjectId": "svc-akl-shower",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-akl-2"
+      ]
+    }
+  ],
+  "copyEn": {
+    "akl.free_wifi": "Free Wi-Fi is available in passenger areas at AKL.",
+    "akl.airside_showers": "Airside showers are available at AKL."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "arrival",
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "WIFI"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "transit"
+      ],
+      "topics": [
+        "SHOWER"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}
