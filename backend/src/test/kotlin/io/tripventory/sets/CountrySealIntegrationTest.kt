@@ -251,6 +251,20 @@ class CountrySealIntegrationTest {
     }
 
     @Test
+    fun `two-country seals are excluded from one-away lastMembers shelf`() {
+        val aus = countryIdByIso3("AUS")
+        val nzl = countryIdByIso3("NZL")
+        visit(cityIn(aus, "Synthetic Sydney"), LocalDate.of(2024, 2, 10))
+
+        val australasia = collections.list(userId).single { it.systemCode == "COUNTRY_SEAL_AUSTRALASIA" }
+        assertEquals(1, australasia.visitedCount)
+        assertEquals(2, australasia.memberCount)
+
+        val rows = collections.lastMembers(userId, "en")
+        assertTrue(rows.none { it.geoEntityId == nzl })
+    }
+
+    @Test
     fun `withdrawing a seal unpublishes it without deleting recorded user facts`() {
         val dnk = countryIdByIso3("DNK")
         val vId = visit(cityIn(dnk, "Synthetic Aarhus"), LocalDate.of(2023, 3, 1))
