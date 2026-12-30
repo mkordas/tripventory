@@ -73,7 +73,7 @@ The script downloads `allCountries.zip`, `alternateNamesV2.zip` and `countryInfo
 |---|---|
 | Language | Kotlin 2.5.0 |
 | Build | Gradle 9.8.1, Kotlin DSL, version catalog, SHA-256-pinned bootstrap |
-| Backend | Kotlin/JVM + Spring Boot 4.2.0 |
+| Backend | Kotlin/JVM + Spring Boot 4.2.1 |
 | Shared domain/contracts | Kotlin Multiplatform |
 | Shared UI | Compose Multiplatform 1.13.0 |
 | HTTP client | Ktor 3.6.2 |
