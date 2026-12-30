@@ -1,7 +1,7 @@
 {
   "pr": 1174,
-  "head": "7da0319f37d40b90c413d8d243c6f72d910310d4",
-  "revision": "7da0319f37d40b90c413d8d243c6f72d910310d4",
+  "head": "cd3f651acfadcf00158717b939c639972178b016",
+  "revision": "cd3f651acfadcf00158717b939c639972178b016",
   "spec": "dark-only-overview-phone, dark-only-overview-wide, overview-empty-phone, overview-first-atlas-phone, overview-period-sheet-phone, overview-year-phone, overview-range-phone",
   "views": [
     "dark-only-overview-phone",
@@ -22,5 +22,5 @@
     "overview-range-phone": "mobile",
     "overview-first-atlas-phone": "mobile"
   },
-  "key": "c2bd203aba35cbff"
+  "key": "6e19454f72e9be68"
 }
