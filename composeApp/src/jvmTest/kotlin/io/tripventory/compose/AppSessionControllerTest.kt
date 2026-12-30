@@ -403,32 +403,46 @@ class AppSessionControllerTest {
     }
 
     @Test
-    fun `authorized flight rows wait for the relevant date-only receipt in migrating storage`() = runTest {
+    fun `fresh timed rows do not grant historical access before the relevant primary receipt in migrating storage`() = runTest {
         val gate = CompletableDeferred<Boolean>()
         val entered = CompletableDeferred<Unit>()
         val root = "tripventory.store.cache.acct-a.${OfflineReadCache.KEY_DATE_ONLY_FLIGHTS}."
         val primary = object : OfflineCacheStorage by MapStorage() {
             override suspend fun awaitPersistenceFor(keys: Set<String>): Boolean {
                 if (keys.any { it.startsWith(root) }) {
+                    assertTrue(keys.all { it.startsWith(root) })
+                    assertTrue(keys.any { it.endsWith(".manifest") } && keys.any { it.endsWith(".c0") })
                     entered.complete(Unit)
                     return gate.await()
                 }
                 return true
             }
         }
-        val s = setup(storage = MigratingStorage(primary, MapStorage()))
+        val events = mutableListOf<LocalWriteResult>()
+        val s = setup(storage = MigratingStorage(primary, MapStorage()), onSave = { key, result ->
+            if (key == OfflineReadCache.KEY_DATE_ONLY_FLIGHTS) events += result
+        })
         s.api.flights = listOf(flight("timed"))
         s.api.dateOnlyFlights = listOf(briefingDateFixture().copy(id = "date"))
         val loading = launch { s.controller.loadMyFlights() }
         entered.await()
         assertFalse(loading.isCompleted)
         assertFalse(s.controller.flightHistoryAvailability.value.hasKnownTotal)
-        assertTrue(s.controller.state.value.savedFlights.isEmpty())
+        assertEquals(FlightHistoryAvailability.LOADING, s.controller.flightHistoryAvailability.value)
+        val onlineRows = s.controller.state.value.savedFlights
+        assertEquals(listOf("timed"), onlineRows.map { it.id },
+            "Only the independently authorized online timed row may precede the historical storage receipt")
+        assertTrue(onlineRows.none { it.dateOnly })
+        assertFalse(s.controller.briefingAccessAllowed.value)
+        assertFalse(s.controller.flightHistoryExportGuard(onlineRows)())
+        assertTrue(events.isEmpty(), "A visible online row does not acknowledge the primary historical write")
         gate.complete(true)
         advanceUntilIdle()
         assertTrue(loading.isCompleted)
         assertEquals(FlightHistoryAvailability.READY, s.controller.flightHistoryAvailability.value)
         assertEquals(setOf("timed", "date"), s.controller.state.value.savedFlights.map { it.id }.toSet())
+        assertEquals(listOf<LocalWriteResult>(LocalWriteResult.Stored), events)
+        assertEquals(DateOnlyReceiptStatus.None, s.cache.dateOnlyReceipt.value.status)
         s.controller.close()
     }
 

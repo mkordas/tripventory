@@ -80,15 +80,17 @@ class FlightsWebE2ETest : WebE2ESupport() {
 
     private fun openSeededFlight(expectedStatus: String = "ARRIVED", number: String = "LH1363") {
         page.navigate("$webBaseUrl/#/flights")
-        page.locator("#flight-history-header").waitFor()
-        // The clickable card merges its child semantics on Web. Locate the card by its
-        // real test tag rather than relying on an independent text node for the number.
-        val card = page.locator("[id^='flight-item-']").first()
+        page.waitForReadyFlightHistory()
+        // The clickable card merges its child semantics on Web. Locate the expected
+        // card by its actual tag and merged text, not an independent number node.
+        val card = page.locator("[id^='flight-item-']").filter(Locator.FilterOptions().setHasText(number)).first()
         revealBelow(card, frame = false)
+        val id = checkNotNull(card.getAttribute("id")).removePrefix("flight-item-")
         assertEquals(0, page.getByText("Change history").count(), "The per-flight change history button was removed")
-        // Position the mounted row once and click the real canvas-backed target.
-        card.clickComposeInMainList()
-        page.waitForCondition { page.url().contains("#/flights/") }
+        // The readiness notice can move the list during hydration. Click its settled
+        // real canvas position once and verify the actual selected flight route.
+        card.clickComposeInMainList(minimumStableMillis = 350L)
+        page.waitForCondition { page.url().substringBefore('?').endsWith("#/flights/$id") }
         page.locator("#flight-detail-number").waitFor()
         page.getByText(number, Page.GetByTextOptions().setExact(true)).waitFor()
         page.getByText(expectedStatus, Page.GetByTextOptions().setExact(true)).waitFor()
@@ -516,7 +518,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         page.locator("#flight-history-header").waitFor()
         // A visible semantics card can still be clipped by the phone's capture dock.
         // Reuse the list-aware pointer path, which also verifies the exact flight route.
-        openFlight("LH1363")
+        openFlight("LH1363", polish = true)
         // A map label is rendered only after the atlas resource has been decoded.
         // Do not tear down the page while its initial resource request is in flight.
         page.locator("#flight-map-label-KRK").waitFor()
@@ -938,7 +940,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         page.setViewportSize(1440, 1800)
         page.navigate("$webBaseUrl/#/flights")
         page.locator("#flight-history-header").waitFor()
-        openFlight("SQ325")
+        openFlight("SQ325", polish = true)
         page.locator("#flight-map-label-SIN").waitFor()
         val badges = listOf("long", "cancer", "night", "super", "newyear")
         for (key in badges) assertThat(page.locator("#flight-mark-$key")).isVisible()
@@ -1413,7 +1415,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         val id = JsonParser.parseString(inbound).asJsonObject.get("id").asString
         seedManualFlight("LH1028", "FRA", "CDG", "2028-05-01T10:50", "2028-05-01T12:00", status = "PLANNED")
         page.navigate("$webBaseUrl/#/flights")
-        page.locator("#flight-history-header").waitFor()
+        page.waitForReadyFlightHistory()
         val note = page.locator("#connection-risk-$id")
         val accept = page.locator("#connection-accept-$id")
         val undo = page.locator("#connection-undo-$id")
@@ -1422,12 +1424,12 @@ class FlightsWebE2ETest : WebE2ESupport() {
         assertThat(accept).containsText("I accept the risk")
         captureResponsiveEvidence("flight-connection-wide", "flight-connection-phone", accept,
             phoneBottomInset = 100.0, phoneFrame = note)
-        accept.clickCompose()
+        accept.clickComposeInMainList(minimumStableMillis = 350L)
         assertThat(note).containsText("Risk accepted for LH1028")
         assertThat(undo).containsText("Undo")
         captureResponsiveEvidence("flight-connection-accepted-wide", "flight-connection-accepted-phone", undo,
             phoneBottomInset = 100.0, phoneFrame = note)
-        undo.clickCompose()
+        undo.clickComposeInMainList(minimumStableMillis = 350L)
         assertThat(accept).containsText("I accept the risk")
         assertThat(note).containsText("70 min at FRA before LH1028")
     }
@@ -1654,52 +1656,17 @@ class FlightsWebE2ETest : WebE2ESupport() {
     }
 
     /** Opens a flight from the list, going back to the list first when a flight page is open. */
-    private fun openFlight(number: String) {
+    private fun openFlight(number: String, polish: Boolean = false) {
         if (page.locator("#flight-detail-back").count() > 0) page.locator("#flight-detail-back").clickCompose()
         page.waitForCondition { page.url().endsWith("#/flights") }
+        if (polish) page.waitForReadyFlightHistory(java.util.regex.Pattern.compile("[0-9]+ (lot|loty|lotów)"))
+        else page.waitForReadyFlightHistory()
         val card = page.locator("[id^='flight-item-']").filter(Locator.FilterOptions().setHasText(number)).first()
-        val list = page.locator("#main-scroll-list")
-        list.waitFor()
-        // The semantic DOM can report a card below the actual Compose scroll viewport,
-        // especially with a fixed capture dock. Scroll the list gutter and click only
-        // inside the visible intersection, never the independent DOM overlay.
-        fun visibleCardPoint(): Pair<Double, Double>? {
-            val viewport = list.boundingBox() ?: return null
-            val bounds = card.boundingBox() ?: return null
-            val left = maxOf(viewport.x, bounds.x)
-            val top = maxOf(viewport.y, bounds.y)
-            val right = minOf(viewport.x + viewport.width, bounds.x + bounds.width)
-            val bottom = minOf(viewport.y + viewport.height, bounds.y + bounds.height)
-            if (right - left < 80.0 || bottom - top < 48.0) return null
-            return (left + right) / 2.0 to (top + bottom) / 2.0
-        }
-        var point: Pair<Double, Double>? = null
-        for (step in 1..30) {
-            val viewport = checkNotNull(list.boundingBox())
-            val bounds = card.boundingBox()
-            if (bounds != null && visibleCardPoint() != null) {
-                page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
-                val settled = card.boundingBox()
-                if (settled != null && kotlin.math.abs(settled.y - bounds.y) < 1.0) {
-                    point = visibleCardPoint()
-                    if (point != null) break
-                }
-            }
-            val delta = when {
-                bounds == null -> viewport.height * 0.6
-                bounds.y < viewport.y -> bounds.y - viewport.y - 32.0
-                bounds.y + bounds.height > viewport.y + viewport.height -> bounds.y + bounds.height - viewport.y - viewport.height + 32.0
-                else -> 0.0
-            }
-            if (delta != 0.0) {
-                page.mouse().move(viewport.x + 8.0, viewport.y + viewport.height / 2.0)
-                page.mouse().wheel(0.0, delta)
-            }
-            page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
-        }
-        val target = checkNotNull(point) { "Flight $number must be visible inside the real scroll viewport" }
+        revealBelow(card, frame = false)
         val id = checkNotNull(card.getAttribute("id")).removePrefix("flight-item-")
-        page.mouse().click(target.first, target.second)
+        // A visible semantics row may still be moving while the actual list hydrates.
+        // Settle both the canvas viewport and the row before clicking exactly once.
+        card.clickComposeInMainList(minimumStableMillis = 350L)
         page.waitForCondition { page.url().substringBefore('?').endsWith("#/flights/$id") }
         page.locator("#flight-detail-number").waitFor()
         page.getByText(number, Page.GetByTextOptions().setExact(true)).waitFor()

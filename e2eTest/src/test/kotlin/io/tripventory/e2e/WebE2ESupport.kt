@@ -750,7 +750,9 @@ abstract class WebE2ESupport {
      * The loading/empty transition changes the lazy-list geometry above Import
      * and Airport Tools; a visible semantics node alone is not a ready canvas.
      */
-    protected fun Page.waitForReadyFlightHistory() {
+    protected fun Page.waitForReadyFlightHistory(
+        totalLabel: java.util.regex.Pattern = java.util.regex.Pattern.compile("[0-9]+ flights?"),
+    ) {
         locator("#tripventory-startup").waitFor(
             Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.DETACHED)
         )
@@ -761,7 +763,7 @@ abstract class WebE2ESupport {
             Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN)
         )
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(locator("#flight-history-total"))
-            .hasText(java.util.regex.Pattern.compile("[0-9]+ flights?"))
+            .hasText(totalLabel)
     }
 
     /** Open imports only after the history hydration can no longer move the action. */
