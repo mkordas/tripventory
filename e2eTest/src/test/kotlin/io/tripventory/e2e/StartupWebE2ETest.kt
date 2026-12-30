@@ -24,6 +24,22 @@ class StartupWebE2ETest : WebE2ESupport() {
         // is independently exercised by the two startup tests below.
         val seeded = seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
         val flightId = JsonParser.parseString(seeded).asJsonObject.get("id").asString
+        // A runtime error just before the first successful frame must not use
+        // up the rebuild needed by the subsequent real GPU loss.
+        page.addInitScript("""
+            (() => {
+                const mark = performance.mark;
+                performance.mark = function(name, ...args) {
+                    if (name === "tv:first-compose-frame") {
+                        performance.mark = mark;
+                        window.lateFrameHost = document.querySelector("#tripventory-app compose-component");
+                        window.dispatchEvent(new ErrorEvent("error"));
+                        window.retryQueued = document.querySelector("#tv-debug").textContent.includes("RECOVERING");
+                    }
+                    return mark.call(this, name, ...args);
+                };
+            })();
+        """.trimIndent())
         val summary = page.waitForResponse({ response ->
             response.request().method() == "GET" && response.url().substringBefore('?').endsWith("/api/v1/dashboard/summary")
         }) {
@@ -35,6 +51,7 @@ class StartupWebE2ETest : WebE2ESupport() {
         requireOverviewFlightCount(flightCount)
         assertThat(page.locator("#navigation-flights")).isVisible()
         page.waitForFunction("() => document.querySelector('#tv-debug')?.textContent.includes('READY')")
+        check(page.evaluate("window.retryQueued && window.lateFrameHost?.isConnected") == true)
         requireVisibleFrame("Initial populated Overview")
         val originalUrl = page.url()
         val canvas = page.locator("#tripventory-app canvas").first()
@@ -357,6 +374,76 @@ class StartupWebE2ETest : WebE2ESupport() {
         page.locator("#tripventory-app canvas").first().dispatchEvent("webglcontextlost")
         page.getByText("TV-WEBGL-LOST / FRAME").waitFor()
         page.locator("#startup-retry").waitFor()
+    }
+
+    @Test
+    @Tag("webkit-recovery")
+    @Tag("hidpi")
+    @Tag("touch")
+    fun `interrupted first frame rebuilds real Compose and accepts input`() = withFailureArtifact {
+        // Signal the error during real GPU setup, leaving Compose and browser callbacks intact.
+        page.addInitScript("""
+            (() => {
+                const getContext = HTMLCanvasElement.prototype.getContext;
+                window.rebuilds = 0;
+                window.addEventListener("tripventory-recreate-viewport", () => window.rebuilds++);
+                HTMLCanvasElement.prototype.getContext = function(type, ...args) {
+                    const context = getContext.call(this, type, ...args);
+                    const host = document.querySelector("#tripventory-app compose-component");
+                    if (type === "webgl2" && this.isConnected && host && context) {
+                        HTMLCanvasElement.prototype.getContext = getContext;
+                        window.interruptedHost = host;
+                        window.dispatchEvent(new ErrorEvent("error", {error: new RangeError("SYNTH_TEST")}));
+                    }
+                    return context;
+                };
+            })();
+        """.trimIndent())
+        page.navigate(webBaseUrl.trimEnd('/') + "/?debug=1")
+        page.waitForFunction("() => document.querySelector('#tv-debug')?.textContent.includes('RECOVERED')")
+        val diagnostic = page.locator("#tv-debug").innerText()
+        check("RUNTIME-RANGE-HOST" in diagnostic && "SYNTH_TEST" !in diagnostic)
+        check(page.evaluate(
+            """window.rebuilds === 1 && window.interruptedHost && !window.interruptedHost.isConnected &&
+                !document.getElementById('tripventory-app').inert && !document.getElementById('tripventory-startup')"""
+        ) == true)
+        dismissFirstAtlasForEmptyAccount()
+        page.getByText("Your travel in numbers").waitFor()
+        requireVisibleFrame("Recovered first frame")
+        page.locator("#navigation-flights").clickCompose(minimumStableMillis = 350L)
+        page.locator("#flight-history-header").waitFor()
+    }
+
+    @Test
+    @Tag("webkit-recovery")
+    @Tag("hidpi")
+    @Tag("touch")
+    fun `first render runtime error retries once and preserves the failure code`() = withFailureArtifact {
+        page.route("**/composeApp.js") { route ->
+            route.fulfill(Route.FulfillOptions().setContentType("application/javascript").setBody(
+                """
+                for (const mark of ["wasm-main", "storage-ready", "ui-strings-ready", "territories-ready"]) {
+                    performance.mark("tv:" + mark);
+                }
+                const app = document.getElementById("tripventory-app");
+                window.rebuilds = 0;
+                function interrupt() {
+                    app.append(document.createElement("compose-component"));
+                    window.dispatchEvent(new ErrorEvent("error"));
+                }
+                window.addEventListener("tripventory-recreate-viewport", () => {
+                    window.rebuilds++;
+                    window.oldHostRemoved = !app.childElementCount;
+                    if (window.rebuilds === 1) interrupt();
+                });
+                interrupt();
+                """.trimIndent(),
+            ))
+        }
+        page.navigate(webBaseUrl)
+        page.getByText("TV-RUNTIME / RENDER").waitFor(com.microsoft.playwright.Locator.WaitForOptions().setTimeout(5000.0))
+        check(page.evaluate("window.rebuilds === 1 && window.oldHostRemoved && devicePixelRatio === 2") == true)
+        assertThat(page.locator("#startup-retry")).isVisible()
     }
 
     @Test
