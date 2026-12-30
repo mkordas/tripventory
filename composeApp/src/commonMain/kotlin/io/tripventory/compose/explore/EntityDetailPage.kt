@@ -11,7 +11,9 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -403,7 +405,7 @@ internal fun EntityDetailPage(
         )
     }
     val placeRelations: @Composable (EntityDetailDto) -> Unit = { card ->
-        val parents = (card.sightParents + card.ancestors).distinctBy { it.id }
+        val parents = if (usesPlaceHero(card)) emptyList() else placeParents(card)
         val children = card.children.filterNot { child -> card.sightParts.any { it.id == child.id } }.distinctBy { it.id }
         val relations = listOf(
             Triple(strings.text(UiTextEntity.PART_OF), parents, "entity-parents"),
@@ -460,11 +462,13 @@ internal fun EntityDetailPage(
             }
         } else null
         EntitySection(strings.text(UiTextEntity.YOUR_VISITS), modifier = Modifier.bringIntoViewRequester(visitsPosition), trailing = logAnotherAction) {
-            if (card.visits.isEmpty()) Text(strings.text(UiTextEntity.NO_VISITS), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("entity-no-visits"))
+            if (card.visits.isEmpty()) NoVisitsState(strings.text(UiTextEntity.NO_VISITS))
             card.visits.forEach { visit ->
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.fillMaxWidth()) {
+                // Narrow screens move Edit and Delete below the date instead of breaking the date apart.
+                FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                  Row(Modifier.heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                     StatusBadge(StatIcons.CalendarMonth, active = true)
-                    Column(Modifier.weight(1f)) {
+                    Column {
                         Text(visitLabel(visit, strings.text(UiTextEntity.UNDATED)), fontWeight = FontWeight.SemiBold, modifier = Modifier.testTag("entity-visit"))
                         // A multi-country visit lists every country side it was saved with.
                         val sideNames = card.countrySides.filter { it.id in visit.countrySideIds }.map { it.name }
@@ -473,6 +477,8 @@ internal fun EntityDetailPage(
                             color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("entity-visit-sides")
                         )
                     }
+                  }
+                  Row(Modifier.align(Alignment.CenterVertically)) {
                     // Derived rows are never listed here (RV-01); every row is a primary visit, so edit and delete always apply.
                     TextButton(onClick = { focus.clearFocus(force = true); editing = visit }, modifier = Modifier.testTag("entity-visit-edit-${visit.id}")) { Text(strings.text(UiText.EDIT)) }
                     TextButton(
@@ -489,6 +495,7 @@ internal fun EntityDetailPage(
                         },
                         modifier = Modifier.testTag("entity-visit-delete-${visit.id}")
                     ) { Text(strings.text(UiTextVisitEdit.DELETE), color = MaterialTheme.colorScheme.error) }
+                  }
                 }
                 // Opens in place under the row that was tapped: as a pop-up it crashed and took seconds to appear on Compose Web.
                 if (editing?.id == visit.id) VisitEditSheet(api, visit.asTimelineEntry(card.name), inline = true, onDismiss = { focus.clearFocus(force = true); editing = null }, onSaved = {
@@ -634,7 +641,9 @@ internal fun EntityDetailPage(
                     }
                     // A generic missing-art pin is not a hero illustration. Keep the existing category/UNESCO labels until approved art is available.
                     val hasArt = card.entityType == "ATTRACTION" && publishedArt
-                    val regionLine = remember(card) { entityRegionLine(card) }
+                    val hero = usesPlaceHero(card)
+                    // The hero shows parents as chips, which already say what the region line would.
+                    val regionLine = remember(card) { entityRegionLine(card).takeUnless { hero && placeParents(card).isNotEmpty() } }
                     val coordinates: @Composable () -> Unit = {
                         val latitude = card.latitude
                         val longitude = card.longitude
@@ -674,12 +683,13 @@ internal fun EntityDetailPage(
                                             modifier = Modifier
                                                 .clip(RoundedCornerShape(10.dp))
                                                 .clickable(role = Role.Button) { openMap(latitude, longitude, card.name) }
+                                                .then(if (hero) Modifier.widthIn(max = 420.dp).fillMaxWidth() else Modifier)
                                                 .heightIn(min = 48.dp)
                                                 .testTag("entity-location"),
                                         ) {
                                             Row(
-                                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp),
-                                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                                modifier = Modifier.padding(horizontal = 12.dp, vertical = if (hero) 14.dp else 10.dp),
+                                                horizontalArrangement = Arrangement.spacedBy(6.dp, if (hero) Alignment.CenterHorizontally else Alignment.Start),
                                                 verticalAlignment = Alignment.CenterVertically,
                                             ) {
                                                 Icon(
@@ -720,6 +730,8 @@ internal fun EntityDetailPage(
                                 priorityCountryNames = card.countrySides.ifEmpty {
                                     card.ancestors.filter { it.entityType == "TERRITORIAL_UNIT" }.take(1)
                                 }.map { it.name }.toSet(),
+                                regional = hero,
+                                corner = if (hero) 0.dp else 16.dp,
                             ) }
                             if (card.entityType == "ATTRACTION") {
                                 ExpandableSightMap(card.name, geometry, mapModifier) { overview(Modifier.fillMaxWidth()) }
@@ -732,10 +744,12 @@ internal fun EntityDetailPage(
                         Card(
                             Modifier.fillMaxWidth().padding(vertical = if (compactDetail) 0.dp else 4.dp).testTag("entity-card"),
                             shape = RoundedCornerShape(20.dp),
-                            border = BorderStroke(1.dp, (tier?.accent() ?: MaterialTheme.colorScheme.outlineVariant).copy(alpha = 0.38f)),
+                            border = if (hero) placeHeroBorder(tier?.accent())
+                                else BorderStroke(1.dp, (tier?.accent() ?: MaterialTheme.colorScheme.outlineVariant).copy(alpha = 0.38f)),
                             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
                         ) {
-                            Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            if (hero) locationMap(Modifier.fillMaxWidth(), false)
+                            Column(Modifier.fillMaxWidth().padding(if (hero) 20.dp else 16.dp), verticalArrangement = Arrangement.spacedBy(if (hero) 12.dp else 8.dp)) {
                                 val summary: @Composable (Modifier) -> Unit = { summaryModifier ->
                                     BoxWithConstraints(summaryModifier) {
                                         val wide = maxWidth.value / androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceAtLeast(1f) >= 460f
@@ -755,8 +769,9 @@ internal fun EntityDetailPage(
                                             }
                                         }
                                         val information: @Composable () -> Unit = {
-                                            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                                Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.secondaryContainer) {
+                                            Column(verticalArrangement = Arrangement.spacedBy(if (hero) 12.dp else 8.dp)) {
+                                                if (hero) PlaceHeroEyebrow(card.entityType, entityKindLabel(card, strings))
+                                                else Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.secondaryContainer) {
                                                     Text(
                                                         entityKindLabel(card, strings), style = MaterialTheme.typography.labelMedium,
                                                         color = MaterialTheme.colorScheme.onSecondaryContainer, modifier = Modifier.padding(horizontal = 10.dp, vertical = 3.dp)
@@ -767,7 +782,7 @@ internal fun EntityDetailPage(
                                                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                                                     verticalArrangement = Arrangement.spacedBy(4.dp),
                                                 ) {
-                                                    Text(card.name, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, modifier = Modifier.testTag("entity-name"))
+                                                    Text(card.name, style = if (hero) MaterialTheme.typography.headlineLarge else MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, modifier = Modifier.testTag("entity-name"))
                                                     card.publishedScore?.let { published ->
                                                         val total = if (card.entityType == "AIRPORT") published.score.airportTotal(strings)
                                                             else published.score.display(strings)
@@ -783,6 +798,9 @@ internal fun EntityDetailPage(
                                                             },
                                                         )
                                                     }
+                                                }
+                                                if (hero) placeParents(card).takeIf { it.isNotEmpty() }?.let { parents ->
+                                                    PlaceChips(parents, "entity-parents") { focus.clearFocus(force = true); onOpenEntity(it) }
                                                 }
                                                 val subtitle = card.shortDescription?.takeIf { it.isNotBlank() }
                                                     ?: card.visitGuide(experienceGuide)?.takeUnless { it.stale }?.signatureExperience
@@ -811,8 +829,6 @@ internal fun EntityDetailPage(
                                                         Text(strings.text(UiTextEntity.BECAUSE, it), style = MaterialTheme.typography.bodySmall,
                                                             color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("entity-because"))
                                                     }
-                                                } else {
-                                                    Text(strings.text(UiTextEntity.NO_RARITY), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("entity-no-rarity"))
                                                 }
                                                 if (!sheetOpen && card.sightParts.isNotEmpty()) {
                                                     VisitTargets(card.sightParts, placeCatalogue, exploreStore) {
@@ -835,7 +851,8 @@ internal fun EntityDetailPage(
                                                     } else {
                                                         ActionPill(
                                                             text = strings.text(if (card.visited) UiTextEntity.MARK_AGAIN else UiTextEntity.MARK_VISITED), icon = StatIcons.Check, filled = true,
-                                                            modifier = Modifier.testTag("entity-mark-visited"),
+                                                            solid = hero,
+                                                            modifier = (if (hero) Modifier.widthIn(max = 420.dp).fillMaxWidth().height(52.dp) else Modifier).testTag("entity-mark-visited"),
                                                             onClick = { focus.clearFocus(force = true); saveFailed = null; sheetOpen = true },
                                                         )
                                                     }
@@ -880,9 +897,10 @@ internal fun EntityDetailPage(
                                     ApprovedPlacePhotoFallback(card.id, card.name)
                                 }
                                 checkIn(card)
+                                if (hero) coordinates()
                             }
                         }
-                        if (!sideMap) {
+                        if (!sideMap && !hero) {
                             locationMap(Modifier.fillMaxWidth(), false)
                             coordinates()
                         }

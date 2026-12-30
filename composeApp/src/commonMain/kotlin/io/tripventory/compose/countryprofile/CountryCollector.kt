@@ -112,9 +112,6 @@ internal fun CountryCollectorHeader(
                                 tint = if (showDetails) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                     }
-                } else {
-                    Text(strings.text(UiTextEntity.NO_RARITY), style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(vertical = 8.dp).testTag("entity-no-rarity"))
                 }
                 if (showLogVisit) ActionPill(
                     text = strings.text(if (card.visited) UiTextEntity.MARK_AGAIN else UiTextEntity.MARK_VISITED),
