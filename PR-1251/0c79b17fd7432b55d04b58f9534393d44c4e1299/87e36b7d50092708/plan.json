@@ -1,7 +1,7 @@
 {
   "pr": 1251,
-  "head": "05f54930ffd50f2ad0136227479ce0ad55d7d501",
-  "revision": "05f54930ffd50f2ad0136227479ce0ad55d7d501",
+  "head": "0c79b17fd7432b55d04b58f9534393d44c4e1299",
+  "revision": "0c79b17fd7432b55d04b58f9534393d44c4e1299",
   "spec": "explore mobile, flight-detail mobile",
   "views": [
     "explore-phone",
@@ -50,5 +50,17 @@
     "flight-detail-phone-dark": "mobile",
     "flight-detail-source-phone-dark": "mobile"
   },
-  "key": "5ddb3e7e2f5064c4"
+  "merge": {
+    "revision": "58ff3564ec322302ff832ed0b47b48aa033a917a",
+    "base": "1ea4e18ea630d158260da367cf808cafc2a872d3",
+    "run": 52785010006,
+    "attempt": 1,
+    "job": 163396591111,
+    "artifacts": {
+      "web-e2e-wasm-dist": 18257379747,
+      "web-e2e-backend-jar": 18256579447,
+      "web-e2e-revision": 18256579435
+    }
+  },
+  "key": "87e36b7d50092708"
 }
