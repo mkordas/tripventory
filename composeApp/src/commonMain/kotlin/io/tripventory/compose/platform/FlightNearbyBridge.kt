@@ -5,13 +5,20 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 /**
- * Shared interoperable BLE service UUID for foreground Nearby discovery.
- * Broadcasts ONLY an opaque rotating 16-byte token (zero name, route, account ID, or flight info).
+ * Shared interoperable BLE GATT service and characteristic UUIDs for foreground Nearby discovery.
+ *
+ * Transport contract (identical on Android and iOS, no pairing required):
+ * - Legacy advertising packet contains ONLY [SERVICE_UUID] (no device name, TX power, route, or PII).
+ * - Connecting central reads [TOKEN_CHARACTERISTIC_UUID] returning the exact 20-byte
+ *   `FlightNearbyWireCodec` frame (fits within minimum 23-byte ATT_MTU without negotiation).
+ * - Immediately disconnects after validating the 20-byte frame.
  */
 object FlightNearbyProtocol {
     const val SERVICE_UUID = "7F3C9A10-4D2B-4E8A-9C15-6B8E2F4A1D09"
     const val TOKEN_CHARACTERISTIC_UUID = "7F3C9A11-4D2B-4E8A-9C15-6B8E2F4A1D09"
     const val MAX_WINDOW_SECONDS = 60
+    const val PER_DEVICE_READ_TIMEOUT_MS = 4_000L
+    const val MAX_CONCURRENT_GATT_READS = 2
 }
 
 enum class NearbyRadioStatus {
@@ -25,17 +32,45 @@ enum class NearbyRadioStatus {
 
 data class DiscoveredNearbyHost(
     val tokenHex: String,
+    val symbolKey: String,
+    val matchNumber: String,
     val discoveredAtEpochMillis: Long,
 )
 
 expect fun flightNearbySupported(): Boolean
-expect fun startFlightNearbyAdvertising(tokenHex: String, onStatus: (NearbyRadioStatus) -> Unit)
+
+expect fun startFlightNearbyAdvertising(
+    tokenHex: String,
+    symbolKey: String,
+    matchNumber: String,
+    onStatus: (NearbyRadioStatus) -> Unit,
+)
+
 expect fun stopFlightNearbyAdvertising()
+
 expect fun startFlightNearbyScanning(
     onHostFound: (DiscoveredNearbyHost) -> Unit,
     onStatus: (NearbyRadioStatus) -> Unit,
 )
+
 expect fun stopFlightNearbyScanning()
+
+/** Notifies active Compose sessions when the OS moves the app to background or foreground. */
+object FlightNearbyLifecycleBridge {
+    private val _backgroundSignal = MutableStateFlow(0L)
+    val backgroundSignal: StateFlow<Long> = _backgroundSignal.asStateFlow()
+
+    private val _foregroundSignal = MutableStateFlow(0L)
+    val foregroundSignal: StateFlow<Long> = _foregroundSignal.asStateFlow()
+
+    fun onBackgrounded() {
+        _backgroundSignal.value = _backgroundSignal.value + 1L
+    }
+
+    fun onForegrounded() {
+        _foregroundSignal.value = _foregroundSignal.value + 1L
+    }
+}
 
 /** Shared incoming `/f/{token}` Universal Link / Android App Link queue. */
 object FlightDeepLinkBridge {

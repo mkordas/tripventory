@@ -1,7 +1,5 @@
 package io.tripventory.compose.flight.share
 
-import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -9,7 +7,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -44,9 +41,11 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -59,12 +58,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import io.tripventory.compose.OfflineMode
 import io.tripventory.compose.TripventorySemanticColors
 import io.tripventory.compose.UiStrings
@@ -75,6 +72,7 @@ import io.tripventory.shared.api.CreateFlightShareSessionRequestDto
 import io.tripventory.shared.api.FlightShareContextDto
 import io.tripventory.shared.api.FlightShareSessionDto
 import io.tripventory.shared.api.FlightShareSessionMode
+import io.tripventory.shared.api.HostJoinRequestDto
 import io.tripventory.shared.api.MyPairingCodeDto
 import io.tripventory.shared.api.NearbySessionStateDto
 import io.tripventory.shared.api.SendFlightInvitationsRequestDto
@@ -84,7 +82,10 @@ import io.tripventory.shared.api.ShareableFlightLegDto
 import io.tripventory.shared.domain.FlightShareFacts
 import io.tripventory.shared.domain.FlightShareText
 import io.tripventory.shared.flight.share.FlightShareCardModel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlin.time.Clock
+import kotlin.time.Instant
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
@@ -100,6 +101,10 @@ internal data class FlightShareSelectionState(
     val role: ShareParticipantRole = ShareParticipantRole.CO_TRAVELLER,
     val failedUserIds: List<String> = emptyList(),
     val lastSentInvitationIds: List<String> = emptyList(),
+    val undoUntilEpochSeconds: Long? = null,
+    val lastBatchIdempotencyKey: String? = null,
+    val lastBatchLegIds: List<String> = emptyList(),
+    val lastBatchRole: ShareParticipantRole = ShareParticipantRole.CO_TRAVELLER,
 ) {
     fun toggleUser(userId: String): FlightShareSelectionState = copy(
         selectedUserIds = if (userId in selectedUserIds) selectedUserIds - userId else selectedUserIds + userId,
@@ -108,6 +113,12 @@ internal data class FlightShareSelectionState(
     fun toggleLeg(legId: String, primaryLegId: String): FlightShareSelectionState {
         if (legId == primaryLegId) return this
         return copy(selectedLegIds = if (legId in selectedLegIds) selectedLegIds - legId else selectedLegIds + legId)
+    }
+
+    fun isUndoWindowOpen(nowEpochSeconds: Long): Boolean {
+        if (lastSentInvitationIds.isEmpty()) return false
+        val deadline = undoUntilEpochSeconds ?: return true
+        return nowEpochSeconds < deadline
     }
 }
 
@@ -164,21 +175,84 @@ internal fun FlightShareSheetBody(
     var myCode by remember(flightId) { mutableStateOf<MyPairingCodeDto?>(null) }
     var qrSession by remember(flightId) { mutableStateOf<FlightShareSessionDto?>(null) }
     var nearbyState by remember(flightId) { mutableStateOf<NearbySessionStateDto?>(null) }
+    var liveStatus by remember(flightId) { mutableStateOf("ACTIVE") }
+    var liveAcceptedCount by remember(flightId) { mutableIntStateOf(0) }
+    var liveJoinRequests by remember(flightId) { mutableStateOf<List<HostJoinRequestDto>>(emptyList()) }
     var notice by remember(flightId) { mutableStateOf<String?>(null) }
+    var noticeIsError by remember(flightId) { mutableStateOf(false) }
     var busy by remember(flightId) { mutableStateOf(false) }
     val resolvedExtras = remember(flightId) { mutableStateListOf<ShareRecipientOptionDto>() }
 
+    fun setNotice(text: String, isError: Boolean) {
+        notice = text
+        noticeIsError = isError
+    }
+
     suspend fun reloadContext() {
-        val loaded = runCatching { api.context(flightId) }.getOrNull()
-        if (loaded != null) {
-            context = loaded
-            myCode = loaded.myPairingCode
-        }
+        runShareCall { api.context(flightId) }
+            .onSuccess { loaded ->
+                context = loaded
+                myCode = loaded.myPairingCode
+            }
+            .onFailure {
+                if (context == null) setNotice(strings.text(UiTextFlyTogether.ACTION_FAILED), true)
+            }
         loading = false
+    }
+
+    suspend fun stopNearbySession(sessionId: String) {
+        nearbyState = null
+        runShareCall { api.stopNearby(sessionId) }
+    }
+
+    suspend fun refreshSessionLive(sessionId: String): Boolean {
+        var ok = false
+        runShareCall { api.sessionLive(sessionId) }
+            .onSuccess { live ->
+                if (qrSession?.sessionId == sessionId) {
+                    liveStatus = live.status
+                    liveAcceptedCount = live.acceptedCount
+                    liveJoinRequests = live.pendingJoinRequests
+                }
+                ok = true
+            }
+        return ok
     }
 
     LaunchedEffect(flightId, online) {
         if (online) reloadContext() else loading = false
+    }
+
+    // Live polling while the QR host screen is visible, with exponential backoff and stale-response guard.
+    LaunchedEffect(qrSession?.sessionId, view, online) {
+        val activeId = qrSession?.sessionId ?: return@LaunchedEffect
+        if (view != ShareSheetView.QR_HOST || !online) return@LaunchedEffect
+        var backoffMs = 2500L
+        while (view == ShareSheetView.QR_HOST && qrSession?.sessionId == activeId) {
+            val ok = refreshSessionLive(activeId)
+            backoffMs = if (ok) 2500L else (backoffMs * 2L).coerceAtMost(15_000L)
+            delay(backoffMs)
+        }
+    }
+
+    // Hide the Undo CTA automatically once the server-provided undo window expires.
+    LaunchedEffect(selection.undoUntilEpochSeconds, selection.lastSentInvitationIds) {
+        val deadline = selection.undoUntilEpochSeconds ?: return@LaunchedEffect
+        if (selection.lastSentInvitationIds.isEmpty()) return@LaunchedEffect
+        while (Clock.System.now().epochSeconds < deadline) {
+            delay(1000L)
+        }
+        selection = selection.copy(lastSentInvitationIds = emptyList(), undoUntilEpochSeconds = null)
+    }
+
+    // Ensure Nearby stops on the backend when the sheet leaves composition while advertising.
+    DisposableEffect(Unit) {
+        onDispose {
+            val activeId = qrSession?.sessionId
+            if (activeId != null && nearbyState?.active == true) {
+                scope.launch { runShareCall { api.stopNearby(activeId) } }
+            }
+        }
     }
 
     val primaryLeg = context?.primaryLeg ?: fallbackLeg
@@ -192,34 +266,48 @@ internal fun FlightShareSheetBody(
     }
     val hasSharedContent = (context?.activeShares?.isNotEmpty() == true) ||
         (context?.pendingJoinRequests?.isNotEmpty() == true) ||
+        (context?.pendingSentInvitations?.isNotEmpty() == true) ||
         (context?.participants?.isNotEmpty() == true)
 
-    fun sendBatch(recipientIds: List<String>, legIds: List<String> = selection.selectedLegIds.toList().ifEmpty { listOf(flightId) }) {
+    fun sendBatch(
+        recipientIds: List<String>,
+        legIds: List<String> = selection.selectedLegIds.toList().ifEmpty { listOf(flightId) },
+        retryKey: String? = null,
+        retryRole: ShareParticipantRole? = null,
+    ) {
         if (recipientIds.isEmpty() || busy) return
         busy = true
+        val batchKey = retryKey ?: Uuid.random().toString()
+        val effectiveRole = retryRole ?: selection.role
         scope.launch {
             val req = SendFlightInvitationsRequestDto(
                 recipientUserIds = recipientIds,
                 flightIds = legIds,
-                role = selection.role,
-                idempotencyKey = Uuid.random().toString(),
+                role = effectiveRole,
+                idempotencyKey = batchKey,
                 delayedUndoSeconds = 10,
             )
-            val res = runCatching { api.sendInvitations(flightId, req) }.getOrNull()
-            if (res == null) {
-                notice = strings.text(UiTextFlyTogether.OFFLINE_NOTE)
-            } else {
-                val sent = res.outcomes.filter { it.status == "SENT" }
-                val failed = res.outcomes.filter { it.status == "FAILED" }
-                selection = selection.copy(
-                    selectedUserIds = emptySet(),
-                    failedUserIds = failed.map { it.recipientUserId },
-                    lastSentInvitationIds = sent.mapNotNull { it.invitationId },
-                )
-                notice = if (failed.isEmpty()) strings.text(UiTextFlyTogether.SEND_SUCCESS)
-                else strings.text(UiTextFlyTogether.SEND_PARTIAL, sent.size, failed.size)
-                reloadContext()
-            }
+            runShareCall { api.sendInvitations(flightId, req) }
+                .onSuccess { res ->
+                    val sent = res.outcomes.filter { it.status == "SENT" }
+                    val failed = res.outcomes.filter { it.status == "FAILED" }
+                    val undoEpoch = res.undoUntilUtc?.let { runCatching { Instant.parse(it).epochSeconds }.getOrNull() }
+                    selection = selection.copy(
+                        selectedUserIds = emptySet(),
+                        failedUserIds = failed.map { it.recipientUserId },
+                        lastSentInvitationIds = sent.mapNotNull { it.invitationId },
+                        undoUntilEpochSeconds = if (sent.isNotEmpty()) undoEpoch else null,
+                        lastBatchIdempotencyKey = if (failed.isNotEmpty()) batchKey else null,
+                        lastBatchLegIds = if (failed.isNotEmpty()) legIds else emptyList(),
+                        lastBatchRole = effectiveRole,
+                    )
+                    if (failed.isEmpty()) setNotice(strings.text(UiTextFlyTogether.SEND_SUCCESS), false)
+                    else setNotice(strings.text(UiTextFlyTogether.SEND_PARTIAL, sent.size, failed.size), true)
+                    reloadContext()
+                }
+                .onFailure {
+                    setNotice(strings.text(if (!online) UiTextFlyTogether.OFFLINE_NOTE else UiTextFlyTogether.ACTION_FAILED), true)
+                }
             busy = false
         }
     }
@@ -229,18 +317,22 @@ internal fun FlightShareSheetBody(
         busy = true
         scope.launch {
             val legs = selection.selectedLegIds.toList().ifEmpty { listOf(flightId) }
-            val session = runCatching {
+            runShareCall {
                 api.createSession(flightId, CreateFlightShareSessionRequestDto(FlightShareSessionMode.QR_SESSION, legs))
-            }.getOrNull()
-            if (session != null) {
+            }.onSuccess { session ->
                 qrSession = session
+                liveStatus = session.status
+                liveAcceptedCount = session.acceptedCount
+                liveJoinRequests = emptyList()
                 nearbyState = null
                 view = ShareSheetView.QR_HOST
                 if (startNearbyImmediately) {
-                    nearbyState = runCatching { api.startNearby(session.sessionId) }.getOrNull()
+                    runShareCall { api.startNearby(session.sessionId) }
+                        .onSuccess { nearbyState = it }
+                        .onFailure { setNotice(strings.text(UiTextFlyTogether.ACTION_FAILED), true) }
                 }
-            } else {
-                notice = strings.text(UiTextFlyTogether.OFFLINE_NOTE)
+            }.onFailure {
+                setNotice(strings.text(if (!online) UiTextFlyTogether.OFFLINE_NOTE else UiTextFlyTogether.ACTION_FAILED), true)
             }
             busy = false
         }
@@ -251,7 +343,7 @@ internal fun FlightShareSheetBody(
         busy = true
         scope.launch {
             val legs = selection.selectedLegIds.toList().ifEmpty { listOf(flightId) }
-            val session = qrSession ?: runCatching {
+            val session = qrSession ?: runShareCall {
                 api.createSession(flightId, CreateFlightShareSessionRequestDto(FlightShareSessionMode.PUBLIC_LINK, legs))
             }.getOrNull()
             if (session != null && !session.shareUrl.isNullOrBlank()) {
@@ -265,16 +357,15 @@ internal fun FlightShareSheetBody(
                 )
                 if (copyOnly) {
                     platformCopyText(url)
-                    notice = strings.text(UiTextFlyTogether.LINK_COPIED)
+                    setNotice(strings.text(UiTextFlyTogether.LINK_COPIED), false)
                 } else {
                     if (!shareFlightTextAndUrl("${primaryLeg.originIata} → ${primaryLeg.destinationIata}", text, url)) {
                         platformCopyText(text)
-                        notice = strings.text(UiTextFlyTogether.LINK_COPIED)
+                        setNotice(strings.text(UiTextFlyTogether.LINK_COPIED), false)
                     }
                 }
                 reloadContext()
             } else {
-                // Safe offline plain-text fallback — never contains booking codes.
                 val safeText = FlightShareText.build(
                     FlightShareFacts(
                         flightId = primaryLeg.flightId,
@@ -288,10 +379,10 @@ internal fun FlightShareSheetBody(
                         departureInstantUtc = primaryLeg.scheduledDepartureUtc.orEmpty(),
                         arrivalInstantUtc = primaryLeg.scheduledArrivalUtc.orEmpty(),
                         bookingCode = null,
-                    )
+                    ),
                 )
                 platformCopyText(safeText)
-                notice = strings.text(UiTextFlyTogether.OFFLINE_NOTE)
+                setNotice(strings.text(if (!online) UiTextFlyTogether.OFFLINE_NOTE else UiTextFlyTogether.ACTION_FAILED), true)
             }
             busy = false
         }
@@ -307,7 +398,6 @@ internal fun FlightShareSheetBody(
             .testTag("fly-share-sheet"),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        // Header row
         Row(
             Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically,
@@ -316,7 +406,12 @@ internal fun FlightShareSheetBody(
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                 if (view != ShareSheetView.MAIN) {
                     IconButton(
-                        onClick = { view = ShareSheetView.MAIN },
+                        onClick = {
+                            if (view == ShareSheetView.QR_HOST && nearbyState?.active == true) {
+                                qrSession?.sessionId?.let { id -> scope.launch { stopNearbySession(id) } }
+                            }
+                            view = ShareSheetView.MAIN
+                        },
                         modifier = Modifier.testTag("fly-sheet-back"),
                     ) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = strings.text(UiTextFlyTogether.CLOSE))
@@ -334,7 +429,12 @@ internal fun FlightShareSheetBody(
                 )
             }
             IconButton(
-                onClick = onDismiss,
+                onClick = {
+                    if (nearbyState?.active == true) {
+                        qrSession?.sessionId?.let { id -> scope.launch { stopNearbySession(id) } }
+                    }
+                    onDismiss()
+                },
                 modifier = Modifier.testTag("fly-sheet-close"),
             ) {
                 Icon(Icons.Filled.Close, contentDescription = strings.text(UiTextFlyTogether.CLOSE))
@@ -364,22 +464,56 @@ internal fun FlightShareSheetBody(
                     FlightQrHostPanel(
                         session = active,
                         strings = strings,
-                        onRenew = {
+                        liveStatus = liveStatus,
+                        liveAcceptedCount = liveAcceptedCount,
+                        liveJoinRequests = liveJoinRequests,
+                        busy = busy,
+                        onDecideJoinRequest = { reqId, approve ->
+                            busy = true
                             scope.launch {
-                                qrSession = runCatching { api.renewSession(active.sessionId) }.getOrNull() ?: active
+                                runShareCall { api.decideJoinRequest(reqId, approve) }
+                                    .onSuccess {
+                                        refreshSessionLive(active.sessionId)
+                                        reloadContext()
+                                    }
+                                    .onFailure { setNotice(strings.text(UiTextFlyTogether.ACTION_FAILED), true) }
+                                busy = false
+                            }
+                        },
+                        onRenew = {
+                            busy = true
+                            scope.launch {
+                                runShareCall { api.renewSession(active.sessionId) }
+                                    .onSuccess { renewed ->
+                                        qrSession = renewed
+                                        liveStatus = renewed.status
+                                        liveAcceptedCount = renewed.acceptedCount
+                                        nearbyState = renewed.nearby
+                                    }
+                                    .onFailure { setNotice(strings.text(UiTextFlyTogether.ACTION_FAILED), true) }
+                                busy = false
                             }
                         },
                         onEnd = {
+                            busy = true
                             scope.launch {
-                                runCatching { api.closeAdmissions(active.sessionId) }
-                                nearbyState = null
-                                view = ShareSheetView.MAIN
-                                reloadContext()
+                                runShareCall { api.closeAdmissions(active.sessionId) }
+                                    .onSuccess {
+                                        if (nearbyState?.active == true) stopNearbySession(active.sessionId)
+                                        view = ShareSheetView.MAIN
+                                        reloadContext()
+                                    }
+                                    .onFailure { setNotice(strings.text(UiTextFlyTogether.ACTION_FAILED), true) }
+                                busy = false
                             }
                         },
                         onStartNearby = {
+                            busy = true
                             scope.launch {
-                                nearbyState = runCatching { api.startNearby(active.sessionId) }.getOrNull()
+                                runShareCall { api.startNearby(active.sessionId) }
+                                    .onSuccess { nearbyState = it }
+                                    .onFailure { setNotice(strings.text(UiTextFlyTogether.ACTION_FAILED), true) }
+                                busy = false
                             }
                         },
                     )
@@ -389,138 +523,52 @@ internal fun FlightShareSheetBody(
                             strings = strings,
                             onRestart = {
                                 scope.launch {
-                                    nearbyState = runCatching { api.startNearby(active.sessionId) }.getOrNull()
+                                    runShareCall { api.startNearby(active.sessionId) }
+                                        .onSuccess { nearbyState = it }
+                                        .onFailure { setNotice(strings.text(UiTextFlyTogether.ACTION_FAILED), true) }
                                 }
+                            },
+                            onStop = {
+                                scope.launch { stopNearbySession(active.sessionId) }
                             },
                         )
                     }
                 }
             }
 
-            ShareSheetView.MY_CODE -> {
-                Text(strings.text(UiTextFlyTogether.MY_CODE_HINT), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Surface(shape = RoundedCornerShape(16.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = Modifier.fillMaxWidth()) {
-                    Text(
-                        myCode?.code ?: "—",
-                        style = MaterialTheme.typography.headlineMedium.copy(fontFamily = FontFamily.Monospace, letterSpacing = 2.sp, fontWeight = FontWeight.Bold),
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.fillMaxWidth().padding(20.dp).testTag("fly-my-pairing-code"),
-                    )
-                }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(onClick = { scope.launch { myCode = runCatching { api.rotatePairingCode() }.getOrNull() } }, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
-                        Text(strings.text(UiTextFlyTogether.MY_CODE_ROTATE))
-                    }
-                    TextButton(onClick = { scope.launch { runCatching { api.revokePairingCode() }; myCode = null } }, modifier = Modifier.weight(1f).heightIn(min = 48.dp)) {
-                        Text(strings.text(UiTextFlyTogether.MY_CODE_REVOKE))
-                    }
-                }
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                OutlinedTextField(
-                    value = pairingInput,
-                    onValueChange = { pairingInput = it.uppercase().take(12) },
-                    label = { Text(strings.text(UiTextFlyTogether.RESOLVE_CODE_HINT)) },
-                    singleLine = true,
-                    modifier = Modifier.fillMaxWidth().testTag("fly-pairing-input"),
-                )
-                Button(
-                    enabled = pairingInput.length >= 8 && !busy,
-                    onClick = {
-                        busy = true
-                        scope.launch {
-                            val peer = runCatching { api.resolvePairingCode(pairingInput) }.getOrNull()
-                            if (peer != null) {
-                                resolvedExtras.add(0, ShareRecipientOptionDto(peer.userId, peer.displayName, peer.initials, peer.avatarColorKey, "PAIRING_CODE"))
-                                selection = selection.toggleUser(peer.userId)
-                                pairingInput = ""
-                                view = ShareSheetView.MAIN
-                            } else {
-                                notice = strings.text(UiTextFlyTogether.CODE_INVALID)
-                            }
-                            busy = false
-                        }
-                    },
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("fly-pairing-resolve-btn"),
-                ) { Text(strings.text(UiTextFlyTogether.RESOLVE_CODE_ACTION)) }
-            }
+            ShareSheetView.MY_CODE -> FlightShareMyCodePanel(
+                api = api,
+                strings = strings,
+                scope = scope,
+                myCode = myCode,
+                pairingInput = pairingInput,
+                busy = busy,
+                onMyCodeChanged = { myCode = it },
+                onPairingInputChanged = { pairingInput = it },
+                onBusyChanged = { busy = it },
+                onPeerResolved = { peer ->
+                    resolvedExtras.add(0, peer)
+                    selection = selection.toggleUser(peer.userId)
+                    pairingInput = ""
+                    view = ShareSheetView.MAIN
+                },
+                onNotice = ::setNotice,
+            )
 
-            ShareSheetView.MANAGE -> {
-                val ctx = context
-                ctx?.pendingJoinRequests?.forEach { req ->
-                    Surface(shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = Modifier.fillMaxWidth()) {
-                        Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            CompanionAvatarCircle(req.requesterInitials, "blue", size = 34.dp)
-                            Column(Modifier.weight(1f)) {
-                                Text(req.requesterName, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
-                                req.matchLabel?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
-                            }
-                            TextButton(onClick = { scope.launch { runCatching { api.decideJoinRequest(req.requestId, false) }; reloadContext() } }) {
-                                Text(strings.text(UiTextFlyTogether.INBOX_REJECT))
-                            }
-                            Button(onClick = { scope.launch { runCatching { api.decideJoinRequest(req.requestId, true) }; reloadContext() } }) {
-                                Text(strings.text(UiTextFlyTogether.INBOX_APPROVE))
-                            }
-                        }
-                    }
-                }
-                ctx?.activeShares?.forEach { share ->
-                    Surface(shape = RoundedCornerShape(14.dp), color = MaterialTheme.colorScheme.surfaceContainer, modifier = Modifier.fillMaxWidth()) {
-                        Row(Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-                            Column(Modifier.weight(1f)) {
-                                Text("${share.mode.name} · ${share.status}", style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.SemiBold)
-                                Text(strings.text(UiTextFlyTogether.QR_ACCEPTED, share.acceptedTravellerCount), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            }
-                            if (share.status != "REVOKED") {
-                                TextButton(onClick = { scope.launch { runCatching { api.revokeSession(share.sessionId) }; reloadContext() } }, modifier = Modifier.testTag("fly-revoke-session")) {
-                                    Text(strings.text(UiTextFlyTogether.REVOKE_SESSION), color = MaterialTheme.colorScheme.error)
-                                }
-                            }
-                        }
-                    }
-                }
-                ctx?.participants?.forEach { part ->
-                    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        CompanionAvatarCircle(part.initials, part.avatarColorKey, size = 32.dp)
-                        Column(Modifier.weight(1f)) {
-                            Text(part.displayName, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
-                            Text(
-                                if (part.isGuest) strings.text(UiTextFlyTogether.GUEST_UNVERIFIED) else part.role.name,
-                                style = MaterialTheme.typography.labelSmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            )
-                        }
-                        TextButton(onClick = { scope.launch { runCatching { api.removeParticipant(part.participantId) }; reloadContext() } }) {
-                            Text(strings.text(UiTextFlyTogether.REMOVE_PARTICIPANT))
-                        }
-                    }
-                }
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedButton(
-                        onClick = {
-                            val spec = landscapeExportSpec()
-                            renderSafeFlightExportPng(primaryLeg, spec)?.let { bytes ->
-                                saveBinary(safeExportFileName(primaryLeg, spec), "image/png", bytes, true)
-                                notice = strings.text(UiTextFlyTogether.EXPORT_SAVED)
-                            }
-                        },
-                        modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("fly-export-landscape"),
-                    ) { Text(strings.text(UiTextFlyTogether.EXPORT_LANDSCAPE), maxLines = 1, overflow = TextOverflow.Ellipsis) }
-                    OutlinedButton(
-                        onClick = {
-                            val spec = storyExportSpec()
-                            renderSafeFlightExportPng(primaryLeg, spec)?.let { bytes ->
-                                saveBinary(safeExportFileName(primaryLeg, spec), "image/png", bytes, true)
-                                notice = strings.text(UiTextFlyTogether.EXPORT_SAVED)
-                            }
-                        },
-                        modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("fly-export-story"),
-                    ) { Text(strings.text(UiTextFlyTogether.EXPORT_STORY), maxLines = 1, overflow = TextOverflow.Ellipsis) }
-                }
-            }
+            ShareSheetView.MANAGE -> FlightShareManagePanel(
+                ctx = context,
+                primaryLeg = primaryLeg,
+                api = api,
+                strings = strings,
+                scope = scope,
+                busy = busy,
+                onBusyChanged = { busy = it },
+                onReload = ::reloadContext,
+                onNotice = ::setNotice,
+                saveBinary = saveBinary,
+            )
 
             ShareSheetView.MAIN -> {
-                // 1. Compact flight preview + optional multi-leg selector (connections / return opt-in).
                 FlightSharePreviewCard(
                     leg = primaryLeg,
                     strings = strings,
@@ -537,9 +585,16 @@ internal fun FlightShareSheetBody(
                                         Surface(
                                             shape = RoundedCornerShape(10.dp),
                                             color = if (picked) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
-                                            modifier = Modifier.fillMaxWidth().clickable { selection = selection.toggleLeg(leg.flightId, primaryLeg.flightId) }.testTag("fly-leg-${leg.originIata}-${leg.destinationIata}"),
+                                            modifier = Modifier
+                                                .fillMaxWidth()
+                                                .clickable { selection = selection.toggleLeg(leg.flightId, primaryLeg.flightId) }
+                                                .testTag("fly-leg-${leg.originIata}-${leg.destinationIata}"),
                                         ) {
-                                            Row(Modifier.padding(10.dp), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                                            Row(
+                                                Modifier.padding(10.dp),
+                                                horizontalArrangement = Arrangement.SpaceBetween,
+                                                verticalAlignment = Alignment.CenterVertically,
+                                            ) {
                                                 Text("${leg.originIata} → ${leg.destinationIata} · ${leg.flightNumber}", style = MaterialTheme.typography.labelLarge)
                                                 if (leg.isReturn) Text(strings.text(UiTextFlyTogether.LEG_RETURN), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                             }
@@ -551,7 +606,6 @@ internal fun FlightShareSheetBody(
                     } else null,
                 )
 
-                // 2. Single contextual repeat-travel shortcut ("Invite again · 5") when highly relevant.
                 context?.repeatSuggestion?.takeIf { online }?.let { repeat ->
                     Surface(
                         shape = RoundedCornerShape(16.dp),
@@ -582,9 +636,7 @@ internal fun FlightShareSheetBody(
                             }
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 TextButton(
-                                    onClick = {
-                                        selection = selection.copy(selectedUserIds = repeat.recipients.map { it.userId }.toSet())
-                                    },
+                                    onClick = { selection = selection.copy(selectedUserIds = repeat.recipients.map { it.userId }.toSet()) },
                                     modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("fly-repeat-edit"),
                                 ) { Text(strings.text(UiTextFlyTogether.REPEAT_EDIT), color = MaterialTheme.colorScheme.onPrimaryContainer) }
                                 Button(
@@ -603,7 +655,6 @@ internal fun FlightShareSheetBody(
                     }
                 }
 
-                // 3. One row of recent people + search + My code. On first use, bring QR & Nearby forward.
                 val hasRecent = allPeople.isNotEmpty()
                 val qrNearbyRow: @Composable () -> Unit = {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -628,9 +679,7 @@ internal fun FlightShareSheetBody(
                     }
                 }
 
-                if (!hasRecent) {
-                    qrNearbyRow()
-                }
+                if (!hasRecent) qrNearbyRow()
 
                 if (online) {
                     Row(
@@ -647,7 +696,11 @@ internal fun FlightShareSheetBody(
                             }
                             TextButton(
                                 onClick = {
-                                    scope.launch { myCode = runCatching { api.myPairingCode() }.getOrNull() ?: myCode }
+                                    scope.launch {
+                                        runShareCall { api.myPairingCode() }
+                                            .onSuccess { myCode = it }
+                                            .onFailure { setNotice(strings.text(UiTextFlyTogether.ACTION_FAILED), true) }
+                                    }
                                     view = ShareSheetView.MY_CODE
                                 },
                                 modifier = Modifier.testTag("fly-action-my-code"),
@@ -713,7 +766,6 @@ internal fun FlightShareSheetBody(
                     }
                 }
 
-                // Sticky Send button appears ONLY while selecting people.
                 if (selection.selectedUserIds.isNotEmpty()) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         listOf(ShareParticipantRole.CO_TRAVELLER, ShareParticipantRole.FOLLOWER).forEach { role ->
@@ -741,10 +793,8 @@ internal fun FlightShareSheetBody(
                     }
                 }
 
-                // 4. Prominent QR & Nearby (when recent people exist), plus Share via… and Copy link.
-                if (hasRecent) {
-                    qrNearbyRow()
-                }
+                if (hasRecent) qrNearbyRow()
+
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     OutlinedButton(
                         enabled = !busy,
@@ -760,34 +810,63 @@ internal fun FlightShareSheetBody(
                             enabled = !busy,
                             onClick = { shareExternalLink(copyOnly = true) },
                             modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("fly-action-copy-link"),
-                        ) {
-                            Text(strings.text(UiTextFlyTogether.COPY_LINK), maxLines = 1)
-                        }
+                        ) { Text(strings.text(UiTextFlyTogether.COPY_LINK), maxLines = 1) }
                     }
                 }
 
-                // Partial failure retry & brief undo.
                 if (selection.failedUserIds.isNotEmpty()) {
-                    TextButton(onClick = { sendBatch(selection.failedUserIds) }, modifier = Modifier.testTag("fly-retry-failed")) {
-                        Text(strings.text(UiTextFlyTogether.SEND_RETRY))
-                    }
-                }
-                if (selection.lastSentInvitationIds.isNotEmpty()) {
                     TextButton(
+                        enabled = !busy,
+                        onClick = {
+                            sendBatch(
+                                recipientIds = selection.failedUserIds,
+                                legIds = selection.lastBatchLegIds.ifEmpty { listOf(flightId) },
+                                retryKey = selection.lastBatchIdempotencyKey,
+                                retryRole = selection.lastBatchRole,
+                            )
+                        },
+                        modifier = Modifier.testTag("fly-retry-failed"),
+                    ) { Text(strings.text(UiTextFlyTogether.SEND_RETRY)) }
+                }
+
+                if (selection.isUndoWindowOpen(Clock.System.now().epochSeconds)) {
+                    TextButton(
+                        enabled = !busy,
                         onClick = {
                             val ids = selection.lastSentInvitationIds
+                            busy = true
                             scope.launch {
-                                ids.forEach { runCatching { api.withdrawInvitation(it) } }
-                                selection = selection.copy(lastSentInvitationIds = emptyList())
-                                notice = strings.text(UiTextFlyTogether.UNDONE)
+                                var withdrawn = 0
+                                var alreadyAccepted = 0
+                                val failedIds = mutableListOf<String>()
+                                ids.forEach { id ->
+                                    runShareCall { api.withdrawInvitation(id) }
+                                        .onSuccess { res ->
+                                            when (res.status) {
+                                                "WITHDRAWN" -> withdrawn++
+                                                "ALREADY_ACCEPTED" -> alreadyAccepted++
+                                                else -> Unit
+                                            }
+                                        }
+                                        .onFailure { failedIds += id }
+                                }
+                                selection = selection.copy(
+                                    lastSentInvitationIds = failedIds,
+                                    undoUntilEpochSeconds = if (failedIds.isEmpty()) null else selection.undoUntilEpochSeconds,
+                                )
+                                when {
+                                    failedIds.isNotEmpty() -> setNotice(strings.text(UiTextFlyTogether.UNDO_PARTIAL, withdrawn, failedIds.size), true)
+                                    alreadyAccepted > 0 -> setNotice(strings.text(UiTextFlyTogether.UNDO_ALREADY_ACCEPTED), true)
+                                    else -> setNotice(strings.text(UiTextFlyTogether.UNDONE), false)
+                                }
                                 reloadContext()
+                                busy = false
                             }
                         },
                         modifier = Modifier.testTag("fly-undo-send"),
                     ) { Text(strings.text(UiTextFlyTogether.UNDO)) }
                 }
 
-                // 5. Discreet management action only when something has been shared.
                 if (hasSharedContent) {
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                     TextButton(
@@ -802,7 +881,7 @@ internal fun FlightShareSheetBody(
             Text(
                 it,
                 style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.primary,
+                color = if (noticeIsError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth().testTag("fly-sheet-notice"),
             )

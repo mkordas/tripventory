@@ -143,6 +143,18 @@ data class SharedParticipantRowDto(
 )
 
 @Serializable
+data class PendingSentInvitationDto(
+    val invitationId: String,
+    val sessionId: String,
+    val recipientDisplayName: String,
+    val recipientInitials: String,
+    val recipientAvatarColorKey: String,
+    val role: ShareParticipantRole,
+    val createdAt: String,
+    val undoUntilUtc: String? = null,
+)
+
+@Serializable
 data class FlightShareContextDto(
     val primaryLeg: ShareableFlightLegDto,
     val journeyLegs: List<ShareableFlightLegDto> = emptyList(),
@@ -151,6 +163,7 @@ data class FlightShareContextDto(
     val confirmedCompanions: List<ConfirmedCompanionAvatarDto> = emptyList(),
     val activeShares: List<ActiveFlightShareSummaryDto> = emptyList(),
     val pendingJoinRequests: List<HostJoinRequestDto> = emptyList(),
+    val pendingSentInvitations: List<PendingSentInvitationDto> = emptyList(),
     val participants: List<SharedParticipantRowDto> = emptyList(),
     val personalArrivalConfirmedAt: String? = null,
     val senderDisplayName: String? = null,
@@ -247,6 +260,23 @@ data class HostJoinRequestDto(
 )
 
 @Serializable
+data class FlightShareSessionLiveDto(
+    val sessionId: String,
+    val status: String, // ACTIVE, ADMISSIONS_CLOSED, REVOKED, EXPIRED
+    val admissionExpiresAt: String? = null,
+    val acceptedCount: Int = 0,
+    val followerCount: Int = 0,
+    val pendingRequestCount: Int = 0,
+    val pendingJoinRequests: List<HostJoinRequestDto> = emptyList(),
+    val nearbyActive: Boolean = false,
+)
+
+@Serializable
+data class WithdrawInvitationResponseDto(
+    val status: String, // WITHDRAWN, ALREADY_ACCEPTED, ALREADY_CLOSED
+)
+
+@Serializable
 data class FlightInvitationCardDto(
     val invitationId: String,
     val sessionId: String,
@@ -283,6 +313,8 @@ data class SharedFlightStatusSnapshotDto(
     val lastUpdatedAtUtc: String? = null,
     val freshnessMinutes: Int? = null,
     val illustrativeProgress: Boolean = false,
+    val gate: String? = null,
+    val terminal: String? = null,
 )
 
 @Serializable
@@ -305,6 +337,7 @@ data class FollowedFlightCardDto(
     val legs: List<ShareableFlightLegDto>,
     val status: SharedFlightStatusSnapshotDto,
     val alerts: AlertPreferencesDto = AlertPreferencesDto(),
+    val alertsDeliveryActive: Boolean = false,
     val accessExpiresAt: String? = null,
     val revoked: Boolean = false,
 )
@@ -389,6 +422,7 @@ data class PublicFlightShareDto(
     val guestRole: ShareParticipantRole? = null,
     val guestNickname: String? = null,
     val guestVerified: Boolean = false,
+    val acceptedLegIds: List<String> = emptyList(),
     val calendarPath: String? = null,
 )
 

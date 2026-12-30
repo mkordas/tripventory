@@ -35,6 +35,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
+        io.tripventory.compose.platform.FlightNearbyLifecycleBridge.onForegrounded()
         AndroidTravelMode.onActivityStart(this)
     }
 

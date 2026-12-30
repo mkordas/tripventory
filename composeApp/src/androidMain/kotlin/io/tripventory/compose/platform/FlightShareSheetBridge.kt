@@ -34,6 +34,7 @@ object AndroidFlightShareHost {
         setBrightnessBoost(false)
         stopFlightNearbyAdvertising()
         stopFlightNearbyScanning()
+        FlightNearbyLifecycleBridge.onBackgrounded()
     }
 }
 

@@ -23,6 +23,7 @@ import io.tripventory.shared.api.CreateRecurringShareRequestDto
 import io.tripventory.shared.api.FlightShareContextDto
 import io.tripventory.shared.api.FlightShareInboxResponseDto
 import io.tripventory.shared.api.FlightShareSessionDto
+import io.tripventory.shared.api.FlightShareSessionLiveDto
 import io.tripventory.shared.api.GuestJoinRequestDto
 import io.tripventory.shared.api.GuestJoinResponseDto
 import io.tripventory.shared.api.JoinByCodeRequestDto
@@ -38,6 +39,7 @@ import io.tripventory.shared.api.RespondFlightInvitationRequestDto
 import io.tripventory.shared.api.RespondFlightInvitationResponseDto
 import io.tripventory.shared.api.SendFlightInvitationsRequestDto
 import io.tripventory.shared.api.SendFlightInvitationsResponseDto
+import io.tripventory.shared.api.WithdrawInvitationResponseDto
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
@@ -47,8 +49,9 @@ private data class ResolveCodeBody(val code: String)
 interface FlightShareApi {
     suspend fun context(flightId: String): FlightShareContextDto
     suspend fun sendInvitations(flightId: String, request: SendFlightInvitationsRequestDto): SendFlightInvitationsResponseDto
-    suspend fun withdrawInvitation(invitationId: String)
+    suspend fun withdrawInvitation(invitationId: String): WithdrawInvitationResponseDto
     suspend fun createSession(flightId: String, request: CreateFlightShareSessionRequestDto): FlightShareSessionDto
+    suspend fun sessionLive(sessionId: String): FlightShareSessionLiveDto
     suspend fun renewSession(sessionId: String, minutes: Int = 10): FlightShareSessionDto
     suspend fun closeAdmissions(sessionId: String)
     suspend fun revokeSession(sessionId: String)
@@ -69,7 +72,7 @@ interface FlightShareApi {
     suspend fun resolvePairingCode(code: String): ResolvedPairingPeerDto
     suspend fun confirmArrival(flightId: String, request: PersonalArrivalRequestDto): PersonalArrivalConfirmationDto
     suspend fun publicShare(token: String, guestToken: String? = null): PublicFlightShareDto
-    suspend fun guestJoin(token: String, request: GuestJoinRequestDto): GuestJoinResponseDto
+    suspend fun guestJoin(token: String, request: GuestJoinRequestDto, existingGuestToken: String? = null): GuestJoinResponseDto
     suspend fun guestLeave(token: String, guestToken: String)
     suspend fun claimPublic(request: ClaimPublicFlightShareRequestDto): RespondFlightInvitationResponseDto
     suspend fun createRecurring(peerUserId: String)
@@ -103,11 +106,11 @@ class KtorFlightShareApi(
         }.body()
     }
 
-    override suspend fun withdrawInvitation(invitationId: String) {
+    override suspend fun withdrawInvitation(invitationId: String): WithdrawInvitationResponseDto {
         val tok = authToken()
-        http.delete("$baseUrl/api/v1/flight-shares/invitations/$invitationId") {
+        return http.delete("$baseUrl/api/v1/flight-shares/invitations/$invitationId") {
             tok?.let { header(HttpHeaders.Authorization, "Bearer $it") }
-        }
+        }.body()
     }
 
     override suspend fun createSession(flightId: String, request: CreateFlightShareSessionRequestDto): FlightShareSessionDto {
@@ -117,6 +120,13 @@ class KtorFlightShareApi(
             header(HttpHeaders.AcceptLanguage, languageTag)
             contentType(ContentType.Application.Json)
             setBody(request)
+        }.body()
+    }
+
+    override suspend fun sessionLive(sessionId: String): FlightShareSessionLiveDto {
+        val tok = authToken()
+        return http.get("$baseUrl/api/v1/flight-shares/sessions/$sessionId/live") {
+            tok?.let { header(HttpHeaders.Authorization, "Bearer $it") }
         }.body()
     }
 
@@ -273,8 +283,9 @@ class KtorFlightShareApi(
             header(HttpHeaders.AcceptLanguage, languageTag)
         }.body()
 
-    override suspend fun guestJoin(token: String, request: GuestJoinRequestDto): GuestJoinResponseDto =
+    override suspend fun guestJoin(token: String, request: GuestJoinRequestDto, existingGuestToken: String?): GuestJoinResponseDto =
         http.post("$baseUrl/api/v1/public/flights/$token/guest-join") {
+            existingGuestToken?.let { header("Tripventory-Guest-Token", it) }
             contentType(ContentType.Application.Json)
             setBody(request)
         }.body()

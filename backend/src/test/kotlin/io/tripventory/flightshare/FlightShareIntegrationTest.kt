@@ -351,6 +351,174 @@ class FlightShareIntegrationTest {
         assertTrue(Instant.now().isBefore(Instant.parse("2035-01-01T00:00:00Z")))
     }
 
+    @Test
+    fun `atomic QR renewal rotates token short code and nearby badge while preserving existing participants`() {
+        val flightId = createFlight(host, "LO3901", "KRK", "ALC", "2027-07-01T08:00", "2027-07-01T11:30")
+        val created = shareService.createShareSession(
+            host, flightId,
+            CreateFlightShareSessionRequestDto(FlightShareSessionMode.QR_SESSION, listOf(flightId.toString()), admissionMinutes = 10),
+        )
+        val sessionId = UUID.fromString(created.sessionId)
+        val oldToken = created.shareUrl!!.substringAfter("/f/")
+        val oldCode = created.shortCode!!
+        val oldNearby = shareService.startNearby(host, sessionId)
+        assertTrue(oldNearby.active)
+
+        val guest = guestService.guestJoin(oldToken, GuestJoinRequestDto(ShareParticipantRole.FOLLOWER, "Existing"))
+        val renewed = shareService.renewSessionAdmissions(host, sessionId, minutes = 10)
+        val newToken = renewed.shareUrl!!.substringAfter("/f/")
+        val newCode = renewed.shortCode!!
+
+        assertTrue(oldToken != newToken, "Renewal must rotate QR share token")
+        assertTrue(oldCode != newCode, "Renewal must rotate short code")
+        assertNotNull(renewed.nearby)
+        assertTrue(renewed.nearby!!.discoveryTokenHex != oldNearby.discoveryTokenHex, "Renewal must rotate Nearby token")
+
+        assertFalse(guestService.getPublicShare(oldToken).available)
+        assertEquals("INVALID_OR_EXPIRED", shareService.requestJoinByCodeOrNearby(stranger, JoinByCodeRequestDto(shortCode = oldCode)).status)
+        assertEquals("INVALID_OR_EXPIRED", shareService.requestJoinByCodeOrNearby(stranger, JoinByCodeRequestDto(nearbyTokenHex = oldNearby.discoveryTokenHex)).status)
+
+        assertTrue(guestService.getPublicShare(newToken, guest.guestToken).guestRole == ShareParticipantRole.FOLLOWER)
+        assertEquals(1, shareService.getSessionLive(host, sessionId).followerCount)
+    }
+
+    @Test
+    fun `five concurrent joins succeed without duplicates and sixth is rejected after closing admissions`() {
+        val flightId = createFlight(host, "LO3901", "KRK", "ALC", "2027-07-05T09:00", "2027-07-05T12:30")
+        val created = shareService.createShareSession(
+            host, flightId,
+            CreateFlightShareSessionRequestDto(FlightShareSessionMode.QR_SESSION, listOf(flightId.toString()), admissionMinutes = 10),
+        )
+        val sessionId = UUID.fromString(created.sessionId)
+        val rawToken = created.shareUrl!!.substringAfter("/f/")
+
+        val executor = java.util.concurrent.Executors.newFixedThreadPool(5)
+        val latch = java.util.concurrent.CountDownLatch(5)
+        val futures = (0 until 5).map { idx ->
+            executor.submit<Boolean> {
+                latch.countDown()
+                latch.await()
+                if (idx < 3) {
+                    val user = companions[idx]
+                    val res = guestService.claimPublicShare(
+                        user,
+                        ClaimPublicFlightShareRequestDto(rawToken, "CO_TRAVELLER", emptyList(), null, "conc-$idx"),
+                    )
+                    res.status in setOf("ACCEPTED_JOINED", "ACCEPTED_LINKED")
+                } else {
+                    val g = guestService.guestJoin(rawToken, GuestJoinRequestDto(ShareParticipantRole.GUEST_PARTICIPANT, "Guest$idx"))
+                    g.guestToken.startsWith("tvg_")
+                }
+            }
+        }
+        assertTrue(futures.all { it.get() })
+        executor.shutdown()
+
+        assertEquals(5, shareService.getSessionLive(host, sessionId).acceptedCount)
+
+        guestService.claimPublicShare(companions[0], ClaimPublicFlightShareRequestDto(rawToken, "CO_TRAVELLER", emptyList(), null, "conc-0-retry"))
+        assertEquals(5, shareService.getSessionLive(host, sessionId).acceptedCount)
+
+        shareService.closeSessionAdmissions(host, sessionId)
+        assertThrows(io.tripventory.common.ConflictException::class.java) {
+            guestService.guestJoin(rawToken, GuestJoinRequestDto(ShareParticipantRole.GUEST_PARTICIPANT, "Sixth"))
+        }
+        assertEquals("EXPIRED_OR_REVOKED", guestService.claimPublicShare(stranger, ClaimPublicFlightShareRequestDto(rawToken, "CO_TRAVELLER", emptyList(), null, "sixth")).status)
+        assertEquals(5, shareService.getSessionLive(host, sessionId).acceptedCount)
+    }
+
+    @Test
+    fun `guest lifecycle supports reload role switch leave invalidation and atomic account upgrade`() {
+        val flightId = createFlight(host, "LO3901", "KRK", "ALC", "2027-07-09T09:00", "2027-07-09T12:30")
+        val created = shareService.createShareSession(
+            host, flightId,
+            CreateFlightShareSessionRequestDto(FlightShareSessionMode.QR_SESSION, listOf(flightId.toString()), admissionMinutes = 10),
+        )
+        val sessionId = UUID.fromString(created.sessionId)
+        val rawToken = created.shareUrl!!.substringAfter("/f/")
+
+        val joined = guestService.guestJoin(rawToken, GuestJoinRequestDto(ShareParticipantRole.FOLLOWER, "Kasia"))
+        assertEquals(ShareParticipantRole.FOLLOWER, guestService.getPublicShare(rawToken, joined.guestToken).guestRole)
+
+        shareService.closeSessionAdmissions(host, sessionId)
+        val switched = guestService.guestJoin(rawToken, GuestJoinRequestDto(ShareParticipantRole.GUEST_PARTICIPANT, "Kasia"), joined.guestToken)
+        assertEquals(joined.guestToken, switched.guestToken)
+        assertEquals(ShareParticipantRole.GUEST_PARTICIPANT, guestService.getPublicShare(rawToken, joined.guestToken).guestRole)
+        assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM flight_share_participant WHERE session_id = ?", Int::class.java, sessionId))
+
+        guestService.guestLeave(rawToken, joined.guestToken)
+        assertEquals(null, guestService.getPublicShare(rawToken, joined.guestToken).guestRole)
+
+        val renewed = shareService.renewSessionAdmissions(host, sessionId)
+        val token2 = renewed.shareUrl!!.substringAfter("/f/")
+        val guest2 = guestService.guestJoin(token2, GuestJoinRequestDto(ShareParticipantRole.FOLLOWER, "Mama"))
+        val upgraded = guestService.claimPublicShare(parent, ClaimPublicFlightShareRequestDto(token2, "CO_TRAVELLER", emptyList(), guest2.guestToken, "upgrade-1"))
+        assertEquals("ACCEPTED_JOINED", upgraded.status)
+        guestService.claimPublicShare(parent, ClaimPublicFlightShareRequestDto(token2, "CO_TRAVELLER", emptyList(), guest2.guestToken, "upgrade-2"))
+        assertEquals(null, guestService.getPublicShare(token2, guest2.guestToken).guestRole, "Old guest token must be invalidated after upgrade")
+        assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM flight_share_participant WHERE session_id = ? AND user_id = ?", Int::class.java, sessionId, parent))
+        assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM flight_activity WHERE user_id = ?", Int::class.java, parent))
+    }
+
+    @Test
+    fun `withdraw invitation reports ALREADY_ACCEPTED after acceptance and context lists pending sent invites`() {
+        val flightId = createFlight(host, "LO3901", "KRK", "ALC", "2027-07-12T08:00", "2027-07-12T11:30")
+        val send = shareService.sendDirectInvitations(
+            host, flightId,
+            SendFlightInvitationsRequestDto(
+                recipientUserIds = listOf(companions[0].toString(), companions[1].toString()),
+                flightIds = listOf(flightId.toString()),
+                idempotencyKey = "undo-test",
+                delayedUndoSeconds = 10,
+            ),
+        )
+        val invA = UUID.fromString(send.outcomes[0].invitationId!!)
+        val invB = UUID.fromString(send.outcomes[1].invitationId!!)
+        assertNotNull(send.undoUntilUtc)
+        assertEquals(2, shareService.getShareContext(host, flightId).pendingSentInvitations.size)
+
+        shareService.respondToInvitation(companions[0], invA, RespondFlightInvitationRequestDto("CO_TRAVELLER", emptyList(), "acc-a"))
+        assertEquals("ALREADY_ACCEPTED", shareService.withdrawInvitation(host, invA).status)
+        assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM flight_activity WHERE user_id = ?", Int::class.java, companions[0]))
+
+        assertEquals("WITHDRAWN", shareService.withdrawInvitation(host, invB).status)
+        assertTrue(shareService.getShareContext(host, flightId).pendingSentInvitations.isEmpty())
+    }
+
+    @Test
+    fun `multi-leg validation scopes follower legs and rejects out-of-session return leg`() {
+        val leg1 = createFlight(host, "TK1272", "KRK", "IST", "2027-08-01T10:00", "2027-08-01T13:30")
+        val leg2 = createFlight(host, "TK606", "IST", "EBB", "2027-08-01T16:00", "2027-08-01T23:00")
+        val privateReturn = createFlight(host, "TK607", "EBB", "KRK", "2027-08-10T02:00", "2027-08-10T10:00")
+
+        val send = shareService.sendDirectInvitations(
+            host, leg1,
+            SendFlightInvitationsRequestDto(
+                recipientUserIds = listOf(companions[0].toString(), companions[1].toString(), parent.toString()),
+                flightIds = listOf(leg1.toString(), leg2.toString()),
+                idempotencyKey = "ml-1",
+            ),
+        )
+        val invA = UUID.fromString(send.outcomes[0].invitationId!!)
+        val invB = UUID.fromString(send.outcomes[1].invitationId!!)
+        val invP = UUID.fromString(send.outcomes[2].invitationId!!)
+
+        assertThrows(IllegalArgumentException::class.java) {
+            shareService.respondToInvitation(companions[0], invA, RespondFlightInvitationRequestDto("CO_TRAVELLER", listOf(privateReturn.toString()), "bad-leg"))
+        }
+
+        val resA = shareService.respondToInvitation(companions[0], invA, RespondFlightInvitationRequestDto("CO_TRAVELLER", listOf(leg1.toString(), leg2.toString()), "ml-a"))
+        val resB = shareService.respondToInvitation(companions[1], invB, RespondFlightInvitationRequestDto("CO_TRAVELLER", listOf(leg2.toString()), "ml-b"))
+        shareService.respondToInvitation(parent, invP, RespondFlightInvitationRequestDto("FOLLOWER", listOf(leg2.toString()), "ml-p"))
+
+        assertEquals(2, resA.createdFlightIds.size)
+        assertEquals(1, resB.createdFlightIds.size)
+        val parentLegs = shareService.getInbox(parent).followingFlights.single().legs
+        assertEquals(1, parentLegs.size)
+        assertEquals("IST", parentLegs.single().originIata)
+        assertEquals("EBB", parentLegs.single().destinationIata)
+    }
+
     companion object {
         @JvmStatic
         @DynamicPropertySource

@@ -47,7 +47,9 @@ import io.tripventory.compose.UiStrings
 import io.tripventory.shared.api.ConfirmedCompanionAvatarDto
 import io.tripventory.shared.api.ShareableFlightLegDto
 import io.tripventory.shared.api.SharedFlightStatusKind
+import io.tripventory.shared.api.SharedFlightStatusSnapshotDto
 import io.tripventory.shared.flight.share.FlightShareCardModel
+import kotlinx.datetime.LocalDate
 import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.sin
@@ -260,6 +262,17 @@ internal fun IllustrativeRouteArc(
  * Signature Tripventory boarding-pass flight card reused across Share preview,
  * Invitations, Guest web mirror, and Following views.
  */
+internal fun computeDayOffsetLabel(depLocal: String?, arrLocal: String?): String? {
+    val d1 = depLocal?.take(10)?.takeIf { it.length == 10 }?.let { runCatching { LocalDate.parse(it) }.getOrNull() } ?: return null
+    val d2 = arrLocal?.take(10)?.takeIf { it.length == 10 }?.let { runCatching { LocalDate.parse(it) }.getOrNull() } ?: return null
+    val diff = d2.toEpochDays() - d1.toEpochDays()
+    return when {
+        diff > 0 -> "+${diff}d"
+        diff < 0 -> "${diff}d"
+        else -> null
+    }
+}
+
 @Composable
 internal fun FlightSharePreviewCard(
     leg: ShareableFlightLegDto,
@@ -267,15 +280,29 @@ internal fun FlightSharePreviewCard(
     modifier: Modifier = Modifier,
     humanContext: String? = null,
     statusKind: SharedFlightStatusKind? = null,
+    statusSnapshot: SharedFlightStatusSnapshotDto? = null,
     companions: List<ConfirmedCompanionAvatarDto> = emptyList(),
     footer: (@Composable () -> Unit)? = null,
 ) {
-    val depTime = leg.scheduledDepartureLocal?.substringAfter('T', "")?.take(5)?.ifBlank { "—" } ?: "—"
+    val effectiveKind = statusKind ?: statusSnapshot?.kind
+    val scheduledDepTime = leg.scheduledDepartureLocal?.substringAfter('T', "")?.take(5)?.ifBlank { "—" } ?: "—"
     val arrTime = leg.scheduledArrivalLocal?.substringAfter('T', "")?.take(5)?.ifBlank { "—" } ?: "—"
+    val dayOffset = computeDayOffsetLabel(leg.scheduledDepartureLocal, leg.scheduledArrivalLocal)
+    val delayedRevised = if (statusSnapshot?.kind == SharedFlightStatusKind.DELAYED) {
+        statusSnapshot.primaryTimeLocal?.substringAfter('T', "")?.take(5)?.takeIf { it.isNotBlank() }
+    } else null
+    val delayedOriginal = if (delayedRevised != null) {
+        (statusSnapshot?.originalTimeLocal ?: leg.scheduledDepartureLocal)?.substringAfter('T', "")?.take(5)?.takeIf { it.isNotBlank() }
+    } else null
+    val gateTerminal = listOfNotNull(
+        statusSnapshot?.terminal?.takeIf { it.isNotBlank() }?.let { "T$it" },
+        statusSnapshot?.gate?.takeIf { it.isNotBlank() }?.let { "Gate $it" },
+    ).joinToString(" · ")
     val dateLabel = leg.scheduledDepartureLocal?.take(10).orEmpty()
     val meta = listOfNotNull(
         leg.flightNumber.takeIf { it.isNotBlank() },
         dateLabel.takeIf { it.isNotBlank() },
+        gateTerminal.takeIf { it.isNotBlank() },
     ).joinToString(" · ")
 
     Card(
@@ -301,9 +328,9 @@ internal fun FlightSharePreviewCard(
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f),
                 )
-                if (statusKind != null) {
+                if (effectiveKind != null) {
                     Spacer(Modifier.width(8.dp))
-                    FlightStatusBadge(statusKind, strings)
+                    FlightStatusBadge(effectiveKind, strings)
                 }
             }
             Row(
@@ -327,17 +354,35 @@ internal fun FlightSharePreviewCard(
                         overflow = TextOverflow.Ellipsis,
                     )
                     if (!leg.dateOnly) {
-                        Text(
-                            depTime,
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurface,
-                        )
+                        if (delayedRevised != null && delayedOriginal != null) {
+                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Text(
+                                    delayedRevised,
+                                    style = MaterialTheme.typography.titleSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = TripventorySemanticColors.warning,
+                                )
+                                Text(
+                                    delayedOriginal,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    textDecoration = androidx.compose.ui.text.style.TextDecoration.LineThrough,
+                                )
+                            }
+                        } else {
+                            Text(
+                                scheduledDepTime,
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSurface,
+                            )
+                        }
                     }
                 }
                 IllustrativeRouteArc(
                     originIata = leg.originIata,
                     destIata = leg.destinationIata,
+                    isLiveConfirmed = statusSnapshot?.kind == SharedFlightStatusKind.IN_FLIGHT && !statusSnapshot.illustrativeProgress,
                     modifier = Modifier.weight(1.1f),
                 )
                 Column(Modifier.weight(1f), horizontalAlignment = Alignment.End) {
@@ -358,13 +403,23 @@ internal fun FlightSharePreviewCard(
                         textAlign = TextAlign.End,
                     )
                     if (!leg.dateOnly) {
-                        Text(
-                            arrTime,
-                            style = MaterialTheme.typography.titleSmall,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.onSurface,
-                            textAlign = TextAlign.End,
-                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                arrTime,
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                textAlign = TextAlign.End,
+                            )
+                            if (dayOffset != null) {
+                                Text(
+                                    dayOffset,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = FontWeight.SemiBold,
+                                    color = MaterialTheme.colorScheme.primary,
+                                )
+                            }
+                        }
                     }
                 }
             }

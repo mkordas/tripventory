@@ -83,4 +83,194 @@ class FlightShareUnitTest {
         assertFalse(FlightCanonicalMatcher.isSamePhysicalFlight(lot, differentRoute))
         assertFalse(FlightCanonicalMatcher.isSamePhysicalFlight(lot, eveningFlight))
     }
+
+    @Test
+    fun `statusForLegs covers all SharedFlightStatusKind values honestly`() {
+        val sessions = org.mockito.Mockito.mock(io.tripventory.flightshare.infrastructure.jdbc.JdbcFlightShareSessionRepository::class.java)
+        val liveTracks = org.mockito.Mockito.mock(io.tripventory.aviation.infrastructure.jdbc.JdbcLiveFlightTrackRepository::class.java)
+        val now = Instant.parse("2027-07-10T10:00:00Z")
+        val service = io.tripventory.flightshare.application.FlightShareStatusService(
+            sessions = sessions,
+            liveTracks = liveTracks,
+            clock = java.time.Clock.fixed(now, java.time.ZoneOffset.UTC),
+        )
+        val hostId = java.util.UUID.randomUUID()
+        val flightId = java.util.UUID.randomUUID()
+        val sessionId = java.util.UUID.randomUUID()
+
+        fun leg(
+            origin: String = "KRK",
+            dest: String = "FRA",
+            num: String = "LO3901",
+            depUtc: Instant = Instant.parse("2027-07-10T09:00:00Z"),
+            arrUtc: Instant = Instant.parse("2027-07-10T11:00:00Z"),
+            depLocal: String = "2027-07-10T11:00",
+            arrLocal: String = "2027-07-10T13:00",
+            status: String = "PLANNED",
+            order: Int = 0,
+            hostFlightId: java.util.UUID? = flightId,
+        ) = io.tripventory.flightshare.infrastructure.jdbc.SessionLegRow(
+            id = java.util.UUID.randomUUID(),
+            sessionId = sessionId,
+            hostFlightId = hostFlightId,
+            legOrder = order,
+            canonicalKey = "$origin-$dest-2027-07-10-$num",
+            flightNumber = num,
+            airlineCode = "LO",
+            operatingCarrierCode = "LO",
+            originAirportId = null,
+            destinationAirportId = null,
+            originIata = origin,
+            destinationIata = dest,
+            originCity = origin,
+            destinationCity = dest,
+            scheduledDepLocal = depLocal,
+            scheduledArrLocal = arrLocal,
+            departureZone = "Europe/Warsaw",
+            arrivalZone = "Europe/Berlin",
+            scheduledDepAt = depUtc,
+            scheduledArrAt = arrUtc,
+            dateOnly = false,
+            flightStatus = status,
+            originLat = null,
+            originLon = null,
+            destLat = null,
+            destLon = null,
+        )
+
+        fun track(
+            l: io.tripventory.flightshare.infrastructure.jdbc.SessionLegRow,
+            phase: String = "SCHEDULED",
+            opStatus: String? = null,
+            lastPolledAt: Instant = now.minusSeconds(120),
+            revisedDep: Instant? = null,
+            revisedArr: Instant? = null,
+            runwayArr: Instant? = null,
+            actualDest: String? = null,
+            lat: Double? = null,
+            lon: Double? = null,
+        ) = io.tripventory.aviation.infrastructure.jdbc.StoredLiveFlightTrack(
+            id = java.util.UUID.randomUUID(),
+            key = io.tripventory.aviation.application.LiveFlightKey(
+                flightNumber = l.flightNumber,
+                departureDateUtc = l.scheduledDepAt!!.atZone(java.time.ZoneOffset.UTC).toLocalDate(),
+                originIata = l.originIata,
+                destinationIata = l.destinationIata,
+                scheduledDepartureAt = l.scheduledDepAt!!,
+            ),
+            providerCode = "TEST_PROVIDER",
+            operationalStatus = opStatus,
+            phase = phase,
+            latitude = lat,
+            longitude = lon,
+            altitudeMeters = null,
+            groundSpeedKmh = null,
+            headingDegrees = null,
+            verticalSpeedMps = null,
+            observedAt = lastPolledAt,
+            revisedDepartureAt = revisedDep,
+            revisedArrivalAt = revisedArr,
+            runwayDepartureAt = null,
+            runwayArrivalAt = runwayArr,
+            actualDestinationIata = actualDest,
+            aircraftRegistration = null,
+            lastPolledAt = lastPolledAt,
+            nextPollAfter = null,
+            trackingStopped = false,
+        )
+
+        val primary = leg()
+        val key = io.tripventory.aviation.application.LiveFlightKey(
+            flightNumber = primary.flightNumber,
+            departureDateUtc = primary.scheduledDepAt!!.atZone(java.time.ZoneOffset.UTC).toLocalDate(),
+            originIata = primary.originIata,
+            destinationIata = primary.destinationIata,
+            scheduledDepartureAt = primary.scheduledDepAt!!,
+        )
+
+        // 1. REVOKED_OR_EXPIRED
+        assertEquals(
+            io.tripventory.shared.api.SharedFlightStatusKind.REVOKED_OR_EXPIRED,
+            service.statusForLegs(listOf(primary), hostId, "Marek", revokedOrExpired = true).kind,
+        )
+
+        // 2. SCHEDULED (no live track)
+        org.mockito.Mockito.`when`(liveTracks.findByKey(key, false)).thenReturn(null)
+        assertEquals(
+            io.tripventory.shared.api.SharedFlightStatusKind.SCHEDULED,
+            service.statusForLegs(listOf(primary), hostId, "Marek").kind,
+        )
+
+        // 3. CONNECTION (two legs with layover wait minutes)
+        val onward = leg(
+            origin = "FRA", dest = "CDG", num = "LH1032",
+            depUtc = Instant.parse("2027-07-10T12:30:00Z"),
+            arrUtc = Instant.parse("2027-07-10T13:45:00Z"),
+            depLocal = "2027-07-10T14:30",
+            arrLocal = "2027-07-10T15:45",
+            order = 1,
+            hostFlightId = java.util.UUID.randomUUID(),
+        )
+        val conn = service.statusForLegs(listOf(primary, onward), hostId, "Marek")
+        assertEquals(io.tripventory.shared.api.SharedFlightStatusKind.CONNECTION, conn.kind)
+        assertEquals("FRA", conn.connectionAirportIata)
+        assertEquals(90, conn.connectionWaitMinutes)
+
+        // 4. STALE_OR_UNKNOWN (>45 min old poll)
+        org.mockito.Mockito.`when`(liveTracks.findByKey(key, false))
+            .thenReturn(track(primary, phase = "IN_FLIGHT", lastPolledAt = now.minusSeconds(60 * 50L)))
+        assertEquals(
+            io.tripventory.shared.api.SharedFlightStatusKind.STALE_OR_UNKNOWN,
+            service.statusForLegs(listOf(primary), hostId, "Marek").kind,
+        )
+
+        // 5. DELAYED (>=15 min departure delay)
+        org.mockito.Mockito.`when`(liveTracks.findByKey(key, false))
+            .thenReturn(track(primary, phase = "SCHEDULED", revisedDep = primary.scheduledDepAt!!.plusSeconds(25 * 60L)))
+        val delayed = service.statusForLegs(listOf(primary), hostId, "Marek")
+        assertEquals(io.tripventory.shared.api.SharedFlightStatusKind.DELAYED, delayed.kind)
+        assertEquals(primary.scheduledDepLocal, delayed.originalTimeLocal)
+        assertNotNull(delayed.primaryTimeLocal)
+
+        // 6. IN_FLIGHT
+        org.mockito.Mockito.`when`(liveTracks.findByKey(key, false))
+            .thenReturn(track(primary, phase = "IN_FLIGHT", revisedArr = now.plusSeconds(42 * 60L), lat = 50.1, lon = 12.2))
+        val inFlight = service.statusForLegs(listOf(primary), hostId, "Marek")
+        assertEquals(io.tripventory.shared.api.SharedFlightStatusKind.IN_FLIGHT, inFlight.kind)
+        assertEquals(42, inFlight.remainingMinutes)
+        assertFalse(inFlight.illustrativeProgress)
+
+        // 7. DIVERTED
+        org.mockito.Mockito.`when`(liveTracks.findByKey(key, false))
+            .thenReturn(track(primary, phase = "DIVERTED", actualDest = "MUC"))
+        val diverted = service.statusForLegs(listOf(primary), hostId, "Marek")
+        assertEquals(io.tripventory.shared.api.SharedFlightStatusKind.DIVERTED, diverted.kind)
+        assertEquals("MUC", diverted.actualDestinationIata)
+
+        // 8. CANCELLED (both live track and user-marked flight status)
+        org.mockito.Mockito.`when`(liveTracks.findByKey(key, false))
+            .thenReturn(track(primary, phase = "CANCELLED", opStatus = "CANCELLED"))
+        assertEquals(
+            io.tripventory.shared.api.SharedFlightStatusKind.CANCELLED,
+            service.statusForLegs(listOf(primary), hostId, "Marek").kind,
+        )
+        org.mockito.Mockito.`when`(liveTracks.findByKey(key, false)).thenReturn(null)
+        assertEquals(
+            io.tripventory.shared.api.SharedFlightStatusKind.CANCELLED,
+            service.statusForLegs(listOf(leg(status = "CANCELLED")), hostId, "Marek").kind,
+        )
+
+        // 9. LANDED (aircraft only, not personal confirmation)
+        org.mockito.Mockito.`when`(liveTracks.findByKey(key, false))
+            .thenReturn(track(primary, phase = "LANDED", runwayArr = now.minusSeconds(300)))
+        val landed = service.statusForLegs(listOf(primary), hostId, "Marek")
+        assertEquals(io.tripventory.shared.api.SharedFlightStatusKind.LANDED, landed.kind)
+        assertNull(landed.personalConfirmedAtUtc)
+
+        // 10. PERSONALLY_CONFIRMED takes precedence over aircraft landing
+        org.mockito.Mockito.`when`(sessions.findPersonalArrival(flightId, hostId)).thenReturn(now.minusSeconds(60))
+        val personal = service.statusForLegs(listOf(primary), hostId, "Marek")
+        assertEquals(io.tripventory.shared.api.SharedFlightStatusKind.PERSONALLY_CONFIRMED, personal.kind)
+        assertEquals("Marek", personal.personalConfirmedByName)
+    }
 }

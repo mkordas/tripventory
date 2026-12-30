@@ -192,8 +192,11 @@ fun App(
         }
     }
     publicFly?.let { fly ->
-        val signedIn = googleAuthProvider?.currentAccountOrNull() != null || accessTokenProvider != null
-        val shareApi = remember(googleAuthProvider, accessTokenProvider, displayLanguage.tag) {
+        val flyLoginGen = googleAuthProvider?.loginGeneration?.collectAsState()?.value
+        val signedIn = remember(googleAuthProvider, flyLoginGen, accessTokenProvider) {
+            googleAuthProvider?.currentAccountOrNull() != null || accessTokenProvider != null
+        }
+        val shareApi = remember(googleAuthProvider, flyLoginGen, accessTokenProvider, displayLanguage.tag) {
             io.tripventory.compose.flight.share.KtorFlightShareApi.create(googleAuthProvider ?: accessTokenProvider, displayLanguage.tag)
         }
         CompositionLocalProvider(LocalUiStrings provides uiStrings) {

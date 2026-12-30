@@ -34,6 +34,7 @@ struct TripventoryApp: App {
                     FlightNearbyBridgeKt.stopFlightNearbyAdvertising()
                     FlightNearbyBridgeKt.stopFlightNearbyScanning()
                     FlightQrScannerBridgeKt.setFlightQrBrightnessBoost(enabled: false)
+                    FlightNearbyLifecycleBridge.shared.onBackgrounded()
                 }
         }
     }

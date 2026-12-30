@@ -7,8 +7,6 @@ import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse
-import java.nio.file.Files
-import java.nio.file.Paths
 import java.time.Duration
 import java.util.UUID
 
@@ -16,17 +14,29 @@ class FlyTogetherWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     fun `share sheet opens without booking fetch and shows QR session on desktop`() = withFailureArtifact {
-        exerciseShareAndQr("wide")
+        exerciseShareAndQr(
+            onShareSheet = { captureEvidence("fly-share-sheet-wide") },
+        )
     }
 
     @Test
     @Tag("smoke")
     @Tag("mobile")
     fun `share sheet opens without booking fetch and shows QR session on phone`() = withFailureArtifact {
-        exerciseShareAndQr("phone")
+        exerciseShareAndQr(
+            onShareSheet = { captureEvidence("fly-share-sheet-phone") },
+            onQrHost = { captureEvidence("fly-qr-host-phone") },
+            onGuestWeb = { captureEvidence("fly-guest-web-phone") },
+            onJoinCode = { captureEvidence("fly-join-code-phone") },
+        )
     }
 
-    private fun exerciseShareAndQr(size: String) {
+    private fun exerciseShareAndQr(
+        onShareSheet: () -> Unit,
+        onQrHost: () -> Unit = {},
+        onGuestWeb: () -> Unit = {},
+        onJoinCode: () -> Unit = {},
+    ) {
         val raw = seedManualFlight("LO3901", "KRK", "CDG", "2027-06-14T08:15", "2027-06-14T10:45", status = "PLANNED")
         val id = UUID.fromString(page.evaluate("raw => JSON.parse(raw).id", raw) as String)
         // Seed a private booking code on the backend; ordinary sharing must never fetch or leak it.
@@ -51,13 +61,13 @@ class FlyTogetherWebE2ETest : WebE2ESupport() {
         page.locator("#flight-detail-share").clickComposeInMainList()
         page.locator("#fly-share-sheet").waitFor()
         assertTrue(bookingFetches.isEmpty(), "Opening Share sheet must never fetch /booking, saw: $bookingFetches")
-        saveScreenshot("fly-share-sheet-$size")
+        onShareSheet()
 
         page.locator("#fly-action-show-qr").dispatchEvent("click")
         page.locator("#fly-qr-host-panel").waitFor()
         page.locator("#fly-qr-short-code").waitFor()
         assertTrue(bookingFetches.isEmpty(), "Creating QR session must never fetch /booking, saw: $bookingFetches")
-        saveScreenshot("fly-qr-host-$size")
+        onQrHost()
 
         // Create a real public session token through the backend API and verify guest page + privacy.
         val createReq = backendRequest("/api/v1/flights/$id/share/sessions")
@@ -76,16 +86,27 @@ class FlyTogetherWebE2ETest : WebE2ESupport() {
         val html = page.content()
         assertFalse(html.contains("ABC123"), "Guest HTML must never contain private booking code")
         assertTrue(html.contains("KRK") && html.contains("CDG"))
-        saveScreenshot("fly-guest-web-$size")
+        onGuestWeb()
 
-        // Click Follow flight as unauthenticated guest.
+        // Click Follow flight as unauthenticated guest, reload to verify persistence, then Leave.
         page.locator("[data-testid='guest-follow-btn']").click()
         page.waitForFunction("() => document.getElementById('action-result')?.textContent?.length > 0")
         assertFalse(page.content().contains("ABC123"))
 
+        page.reload()
+        page.locator("[data-testid='guest-flight-card']").waitFor()
+        val leaveBtn = page.locator("[data-testid='guest-leave-btn']")
+        leaveBtn.waitFor()
+        assertTrue(leaveBtn.isVisible, "Guest active banner with Leave button must persist across reload")
+        leaveBtn.click()
+        page.waitForFunction("() => document.getElementById('guest-active-banner')?.classList?.contains('hidden') === true")
+
         // Download guest .ics and verify zero booking leak.
         val icsRes = httpClient.send(
-            backendRequest("/api/v1/public/flights/$token/calendar.ics").GET().build(),
+            backendRequest("/api/v1/public/flights/$token/calendar.ics")
+                .header("Accept", "text/calendar")
+                .GET()
+                .build(),
             HttpResponse.BodyHandlers.ofString(),
         )
         assertEquals(200, icsRes.statusCode())
@@ -96,14 +117,6 @@ class FlyTogetherWebE2ETest : WebE2ESupport() {
         page.navigate("$webBaseUrl/#/flights")
         page.locator("#fly-open-join-code").clickComposeInMainList()
         page.locator("#fly-join-code-panel").waitFor()
-        saveScreenshot("fly-join-code-$size")
-    }
-
-    private fun saveScreenshot(name: String) {
-        val dir = System.getenv("TRIPVENTORY_SCREENSHOT_DIR") ?: return
-        val path = Paths.get(dir)
-        Files.createDirectories(path)
-        page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
-        page.screenshot(com.microsoft.playwright.Page.ScreenshotOptions().setPath(path.resolve("$name.png")))
+        onJoinCode()
     }
 }

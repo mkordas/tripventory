@@ -58,6 +58,11 @@ class GuestFlightShareService(
         val admissionsClosed = session.status == "ADMISSIONS_CLOSED" ||
             (session.admissionExpiresAt != null && !session.admissionExpiresAt.isAfter(now))
 
+        val acceptedLegIds = if (guestRow != null && guestRow.acceptedLegKeys.isNotEmpty()) {
+            val allowed = guestRow.acceptedLegKeys.toSet()
+            legs.filter { it.canonicalKey in allowed }.map { it.id.toString() }
+        } else emptyList()
+
         return PublicFlightShareDto(
             available = true,
             state = if (admissionsClosed) "ADMISSIONS_CLOSED" else "ACTIVE",
@@ -88,21 +93,18 @@ class GuestFlightShareService(
             guestRole = guestRow?.role,
             guestNickname = guestRow?.guestNickname,
             guestVerified = false,
+            acceptedLegIds = acceptedLegIds,
             calendarPath = "/api/v1/public/flights/$rawToken/calendar.ics",
         )
     }
 
     @Transactional
-    fun guestJoin(rawToken: String, request: GuestJoinRequestDto): GuestJoinResponseDto {
-        val session = resolveSession(rawToken) ?: throw NotFoundException("Flight share link is unavailable.")
+    fun guestJoin(rawToken: String, request: GuestJoinRequestDto, existingGuestToken: String? = null): GuestJoinResponseDto {
+        val baseSession = resolveSession(rawToken) ?: throw NotFoundException("Flight share link is unavailable.")
+        val session = sessions.lockSessionForUpdate(baseSession.id) ?: throw NotFoundException("Flight share link is unavailable.")
         val now = clock.instant()
         if (session.status == "REVOKED" || (session.accessExpiresAt != null && !session.accessExpiresAt.isAfter(now))) {
             throw NotFoundException("Flight share link has expired or been revoked.")
-        }
-        val admissionsClosed = session.status == "ADMISSIONS_CLOSED" ||
-            (session.admissionExpiresAt != null && !session.admissionExpiresAt.isAfter(now))
-        if (admissionsClosed) {
-            throw ConflictException("Admissions for this flight session are closed.")
         }
 
         val role = when (request.role) {
@@ -110,12 +112,41 @@ class GuestFlightShareService(
             ShareParticipantRole.CO_TRAVELLER, ShareParticipantRole.GUEST_PARTICIPANT -> ShareParticipantRole.GUEST_PARTICIPANT
         }
         val legs = sessions.loadSessionLegs(session.id)
-        val acceptedKeys = if (request.acceptedLegIds.isEmpty()) legs.map { it.canonicalKey } else {
-            val wanted = request.acceptedLegIds.toSet()
-            legs.filter { it.id.toString() in wanted || it.hostFlightId?.toString() in wanted }.map { it.canonicalKey }
-                .ifEmpty { legs.map { it.canonicalKey } }
-        }
+        val chosenLegs = flightShareService.selectValidatedLegs(legs, request.acceptedLegIds)
+        val acceptedKeys = chosenLegs.map { it.canonicalKey }
         val nickname = request.nickname?.trim()?.takeIf { it.isNotBlank() }?.take(48)
+
+        // Existing active guest may switch role/nickname/legs in place even after admissions close (zero duplicates).
+        val existingGuest = existingGuestToken
+            ?.takeIf(FlightShareCodes::isSyntacticallyValidGuestToken)
+            ?.let { raw ->
+                sessions.findParticipantByGuestTokenHash(FlightShareCodes.sha256Hex("guest:$raw"))
+                    ?.takeIf { it.sessionId == session.id && it.status == "ACTIVE" }
+                    ?.let { row -> raw to row }
+            }
+        if (existingGuest != null) {
+            val (raw, row) = existingGuest
+            sessions.updateGuestParticipantInPlace(
+                participantId = row.id,
+                role = role,
+                nickname = nickname ?: row.guestNickname,
+                acceptedLegKeys = acceptedKeys,
+            )
+            return GuestJoinResponseDto(
+                guestToken = raw,
+                role = role,
+                nickname = nickname ?: row.guestNickname,
+                verified = false,
+                status = if (role == ShareParticipantRole.FOLLOWER) "FOLLOWING" else "JOINED",
+            )
+        }
+
+        val admissionsClosed = session.status == "ADMISSIONS_CLOSED" ||
+            (session.admissionExpiresAt != null && !session.admissionExpiresAt.isAfter(now))
+        if (admissionsClosed) {
+            throw ConflictException("Admissions for this flight session are closed.")
+        }
+
         val rawGuestToken = FlightShareCodes.generateGuestToken()
         val guestHash = FlightShareCodes.sha256Hex("guest:$rawGuestToken")
 
@@ -151,40 +182,43 @@ class GuestFlightShareService(
         val hash = FlightShareCodes.sha256Hex("guest:${rawGuestToken!!}")
         val row = sessions.findParticipantByGuestTokenHash(hash) ?: return
         if (row.sessionId == session.id) {
-            sessions.updateParticipantStatus(row.id, "LEFT", clock.instant())
+            sessions.leaveGuestParticipant(row.id, clock.instant())
         }
     }
 
-    /** Authenticated claim of a public/QR token, upgrading any existing guest token without duplicates. */
+    /** Authenticated claim of a public/QR token, atomically promoting any existing guest token without duplicates. */
     @Transactional
     fun claimPublicShare(userId: UUID, request: ClaimPublicFlightShareRequestDto): RespondFlightInvitationResponseDto {
-        val session = resolveSession(request.token) ?: return RespondFlightInvitationResponseDto("EXPIRED_OR_REVOKED")
+        val baseSession = resolveSession(request.token) ?: return RespondFlightInvitationResponseDto("EXPIRED_OR_REVOKED")
+        // Serialize concurrent claims / double-clicks on this session row.
+        val session = sessions.lockSessionForUpdate(baseSession.id) ?: return RespondFlightInvitationResponseDto("EXPIRED_OR_REVOKED")
         val now = clock.instant()
         if (session.status == "REVOKED" || (session.accessExpiresAt != null && !session.accessExpiresAt.isAfter(now))) {
             return RespondFlightInvitationResponseDto("EXPIRED_OR_REVOKED")
         }
+        val guestHash = request.guestToken
+            ?.takeIf(FlightShareCodes::isSyntacticallyValidGuestToken)
+            ?.let { FlightShareCodes.sha256Hex("guest:$it") }
+        val activeGuest = guestHash?.let { sessions.findParticipantByGuestTokenHash(it) }
+            ?.takeIf { it.sessionId == session.id && it.status == "ACTIVE" }
+
+        val existingUserRow = sessions.findParticipantBySessionAndUser(session.id, userId)
         val admissionsClosed = session.status == "ADMISSIONS_CLOSED" ||
             (session.admissionExpiresAt != null && !session.admissionExpiresAt.isAfter(now))
-        if (admissionsClosed) {
-            // Still allow already-active guest token to upgrade, block brand new admissions.
-            val hasGuest = FlightShareCodes.isSyntacticallyValidGuestToken(request.guestToken) &&
-                sessions.findParticipantByGuestTokenHash(FlightShareCodes.sha256Hex("guest:${request.guestToken!!}"))
-                    ?.let { it.sessionId == session.id && it.status == "ACTIVE" } == true
-            if (!hasGuest) return RespondFlightInvitationResponseDto("EXPIRED_OR_REVOKED")
+        if (admissionsClosed && activeGuest == null && existingUserRow?.status != "ACTIVE") {
+            return RespondFlightInvitationResponseDto("EXPIRED_OR_REVOKED")
         }
         if (audience.isBlockedEitherWay(session.hostUserId, userId)) {
             return RespondFlightInvitationResponseDto("EXPIRED_OR_REVOKED")
         }
 
-        val guestHash = request.guestToken
-            ?.takeIf(FlightShareCodes::isSyntacticallyValidGuestToken)
-            ?.let { FlightShareCodes.sha256Hex("guest:$it") }
+        val legs = sessions.loadSessionLegs(session.id)
+        val chosenLegs = flightShareService.selectValidatedLegs(legs, request.acceptedLegIds)
+        val chosenKeys = chosenLegs.map { it.canonicalKey }
 
         return if (request.action.equals("FOLLOWER", ignoreCase = true)) {
-            val legs = sessions.loadSessionLegs(session.id)
-            val keys = legs.map { it.canonicalKey }
             if (guestHash != null) {
-                sessions.upgradeGuestToUser(guestHash, session.id, userId, ShareParticipantRole.FOLLOWER, emptyList(), keys)
+                sessions.upgradeGuestToUser(guestHash, session.id, userId, ShareParticipantRole.FOLLOWER, emptyList(), chosenKeys)
             }
             val p = sessions.upsertParticipant(
                 ParticipantRow(
@@ -195,7 +229,7 @@ class GuestFlightShareService(
                     guestNickname = null,
                     role = ShareParticipantRole.FOLLOWER,
                     verified = true,
-                    acceptedLegKeys = keys,
+                    acceptedLegKeys = chosenKeys,
                     linkedFlightIds = emptyList(),
                     status = "ACTIVE",
                     alerts = AlertPreferencesDto(),
@@ -204,11 +238,10 @@ class GuestFlightShareService(
             )
             RespondFlightInvitationResponseDto("ACCEPTED_FOLLOWING", participantId = p.id.toString())
         } else {
-            val res = flightShareService.acceptAsCoTraveller(userId, session, null, request.acceptedLegIds, now)
+            val res = flightShareService.acceptAsCoTraveller(userId, session, null, chosenKeys, now)
             if (guestHash != null) {
                 val linked = (res.linkedFlightIds + res.createdFlightIds).mapNotNull { runCatching { UUID.fromString(it) }.getOrNull() }
-                val legKeys = sessions.loadSessionLegs(session.id).map { it.canonicalKey }
-                sessions.upgradeGuestToUser(guestHash, session.id, userId, ShareParticipantRole.CO_TRAVELLER, linked, legKeys)
+                sessions.upgradeGuestToUser(guestHash, session.id, userId, ShareParticipantRole.CO_TRAVELLER, linked, chosenKeys)
             }
             res
         }

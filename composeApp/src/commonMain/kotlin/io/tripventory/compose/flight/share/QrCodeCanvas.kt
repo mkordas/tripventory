@@ -1,7 +1,6 @@
 package io.tripventory.compose.flight.share
 
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,6 +10,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -39,16 +39,18 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.tripventory.compose.TripventorySemanticColors
 import io.tripventory.compose.UiStrings
 import io.tripventory.compose.platform.setFlightQrBrightnessBoost
 import io.tripventory.shared.api.FlightShareSessionDto
+import io.tripventory.shared.api.HostJoinRequestDto
 import io.tripventory.shared.flight.share.QrCodeMatrix
 import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
 import kotlin.time.Clock
 import kotlin.time.Instant
 
-/** High-contrast standards-compliant QR plate with crisp quiet zone and zero embedded branding. */
+/** High-contrast standards-compliant QR plate with crisp quiet zone, pixel-snapped modules, and zero embedded branding. */
 @Composable
 internal fun QrCodePlate(
     payload: String,
@@ -101,18 +103,26 @@ internal fun FlightQrHostPanel(
     strings: UiStrings,
     onRenew: () -> Unit,
     onEnd: () -> Unit,
+    liveStatus: String = session.status,
+    liveAcceptedCount: Int = session.acceptedCount,
+    liveJoinRequests: List<HostJoinRequestDto> = emptyList(),
+    onDecideJoinRequest: ((String, Boolean) -> Unit)? = null,
     onStartNearby: (() -> Unit)? = null,
+    busy: Boolean = false,
     modifier: Modifier = Modifier,
 ) {
     var bright by remember { mutableStateOf(false) }
-    DisposableEffect(bright) {
-        if (bright) setFlightQrBrightnessBoost(true)
-        onDispose { setFlightQrBrightnessBoost(false) }
-    }
     var remainingSeconds by remember(session.admissionExpiresAt) {
         mutableLongStateOf(remainingSecondsUntil(session.admissionExpiresAt))
     }
+    val expired = remainingSeconds <= 0L || liveStatus != "ACTIVE"
+    DisposableEffect(bright, expired) {
+        val activeBoost = bright && !expired
+        setFlightQrBrightnessBoost(activeBoost)
+        onDispose { setFlightQrBrightnessBoost(false) }
+    }
     LaunchedEffect(session.admissionExpiresAt) {
+        remainingSeconds = remainingSecondsUntil(session.admissionExpiresAt)
         while (remainingSeconds > 0L) {
             delay(1000L)
             remainingSeconds = remainingSecondsUntil(session.admissionExpiresAt)
@@ -133,33 +143,59 @@ internal fun FlightQrHostPanel(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             textAlign = TextAlign.Center,
         )
-        if (payload.isNotBlank()) {
-            QrCodePlate(payload = payload, size = 224.dp)
-        }
-        session.shortCode?.let { code ->
+        if (expired) {
             Surface(
-                shape = RoundedCornerShape(12.dp),
+                shape = RoundedCornerShape(18.dp),
                 color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                modifier = Modifier.testTag("fly-qr-short-code"),
+                modifier = Modifier.fillMaxWidth().testTag("fly-qr-expired-state"),
             ) {
                 Column(
-                    Modifier.padding(horizontal = 20.dp, vertical = 10.dp),
+                    Modifier.padding(24.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     Text(
-                        strings.text(UiTextFlyTogether.QR_CODE_LABEL),
-                        style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        strings.text(UiTextFlyTogether.QR_EXPIRED),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = TripventorySemanticColors.warning,
+                        textAlign = TextAlign.Center,
                     )
-                    Text(
-                        code,
-                        style = MaterialTheme.typography.headlineSmall.copy(
-                            fontFamily = FontFamily.Monospace,
-                            letterSpacing = 2.sp,
-                            fontWeight = FontWeight.Bold,
-                        ),
-                        color = MaterialTheme.colorScheme.onSurface,
-                    )
+                    Button(
+                        enabled = !busy,
+                        onClick = onRenew,
+                        modifier = Modifier.heightIn(min = 48.dp).testTag("fly-qr-renew-expired"),
+                    ) { Text(strings.text(UiTextFlyTogether.QR_RENEW)) }
+                }
+            }
+        } else {
+            if (payload.isNotBlank()) {
+                QrCodePlate(payload = payload, size = 224.dp)
+            }
+            session.shortCode?.let { code ->
+                Surface(
+                    shape = RoundedCornerShape(12.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    modifier = Modifier.testTag("fly-qr-short-code"),
+                ) {
+                    Column(
+                        Modifier.padding(horizontal = 20.dp, vertical = 10.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        Text(
+                            strings.text(UiTextFlyTogether.QR_CODE_LABEL),
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Text(
+                            code,
+                            style = MaterialTheme.typography.headlineSmall.copy(
+                                fontFamily = FontFamily.Monospace,
+                                letterSpacing = 2.sp,
+                                fontWeight = FontWeight.Bold,
+                            ),
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                    }
                 }
             }
         }
@@ -167,18 +203,60 @@ internal fun FlightQrHostPanel(
             horizontalArrangement = Arrangement.spacedBy(16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            if (!expired) {
+                Text(
+                    strings.text(UiTextFlyTogether.QR_EXPIRES_IN, countdown),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.testTag("fly-qr-countdown"),
+                )
+            }
             Text(
-                strings.text(UiTextFlyTogether.QR_EXPIRES_IN, countdown),
-                style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.testTag("fly-qr-countdown"),
-            )
-            Text(
-                strings.text(UiTextFlyTogether.QR_ACCEPTED, session.acceptedCount),
+                strings.text(UiTextFlyTogether.QR_ACCEPTED, liveAcceptedCount),
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.testTag("fly-qr-accepted-count"),
             )
+        }
+        // Inline host approvals so the host never has to leave the QR screen.
+        if (liveJoinRequests.isNotEmpty() && onDecideJoinRequest != null) {
+            Column(
+                Modifier.fillMaxWidth().testTag("fly-qr-inline-approvals"),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Text(
+                    strings.text(UiTextFlyTogether.INBOX_REQUESTS_TITLE),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.Bold,
+                )
+                liveJoinRequests.forEach { req ->
+                    Surface(
+                        shape = RoundedCornerShape(14.dp),
+                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                        modifier = Modifier.fillMaxWidth().testTag("fly-qr-request-${req.requestId}"),
+                    ) {
+                        Row(
+                            Modifier.padding(10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            CompanionAvatarCircle(req.requesterInitials, "blue", size = 32.dp)
+                            Column(Modifier.weight(1f)) {
+                                Text(req.requesterName, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold)
+                                req.matchLabel?.let {
+                                    Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                }
+                            }
+                            TextButton(enabled = !busy, onClick = { onDecideJoinRequest(req.requestId, false) }) {
+                                Text(strings.text(UiTextFlyTogether.INBOX_REJECT))
+                            }
+                            Button(enabled = !busy, onClick = { onDecideJoinRequest(req.requestId, true) }) {
+                                Text(strings.text(UiTextFlyTogether.INBOX_APPROVE))
+                            }
+                        }
+                    }
+                }
+            }
         }
         Text(
             strings.text(UiTextFlyTogether.QR_SUBTITLE),
@@ -191,24 +269,28 @@ internal fun FlightQrHostPanel(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             FilledTonalButton(
+                enabled = !busy,
                 onClick = onRenew,
                 modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("fly-qr-renew"),
             ) { Text(strings.text(UiTextFlyTogether.QR_RENEW)) }
             OutlinedButton(
+                enabled = !busy,
                 onClick = onEnd,
                 modifier = Modifier.weight(1f).heightIn(min = 48.dp).testTag("fly-qr-end"),
             ) { Text(strings.text(UiTextFlyTogether.QR_END)) }
         }
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            TextButton(onClick = { bright = !bright }, modifier = Modifier.testTag("fly-qr-brightness")) {
-                Text(strings.text(UiTextFlyTogether.QR_BRIGHTNESS))
-            }
-            if (onStartNearby != null) {
-                TextButton(onClick = onStartNearby, modifier = Modifier.testTag("fly-qr-nearby")) {
-                    Text(strings.text(UiTextFlyTogether.NEARBY))
+        if (!expired) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                TextButton(onClick = { bright = !bright }, modifier = Modifier.testTag("fly-qr-brightness")) {
+                    Text(strings.text(UiTextFlyTogether.QR_BRIGHTNESS))
+                }
+                if (onStartNearby != null) {
+                    TextButton(enabled = !busy, onClick = onStartNearby, modifier = Modifier.testTag("fly-qr-nearby")) {
+                        Text(strings.text(UiTextFlyTogether.NEARBY))
+                    }
                 }
             }
         }
@@ -221,13 +303,14 @@ internal fun FlightQrHostPanel(
     }
 }
 
-private fun remainingSecondsUntil(iso: String?): Long {
-    val target = iso?.let { runCatching { Instant.parse(it) }.getOrNull() } ?: return 0L
+internal fun remainingSecondsUntil(isoUtc: String?): Long {
+    if (isoUtc.isNullOrBlank()) return 0L
+    val target = runCatching { Instant.parse(isoUtc) }.getOrNull() ?: return 0L
     return (target.epochSeconds - Clock.System.now().epochSeconds).coerceAtLeast(0L)
 }
 
-private fun formatMmSs(totalSeconds: Long): String {
-    val mins = totalSeconds / 60
-    val secs = totalSeconds % 60
-    return "${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}"
+internal fun formatMmSs(totalSeconds: Long): String {
+    val m = (totalSeconds / 60L).coerceAtLeast(0L)
+    val s = (totalSeconds % 60L).coerceAtLeast(0L)
+    return "${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}"
 }

@@ -2,10 +2,15 @@ package io.tripventory.compose.flight.share
 
 import io.tripventory.compose.UiLanguages
 import io.tripventory.compose.UiStrings
+import io.tripventory.shared.api.ShareParticipantRole
 import io.tripventory.shared.flight.share.FlightShareCardModel
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class FlightShareSheetLogicTest {
@@ -18,11 +23,9 @@ class FlightShareSheetLogicTest {
         state = state.toggleUser("u-1")
         assertEquals(setOf("u-2"), state.selectedUserIds)
 
-        // Primary leg stays selected.
         state = state.toggleLeg("leg-primary", "leg-primary")
         assertTrue("leg-primary" in state.selectedLegIds)
 
-        // Optional connecting leg can be toggled on/off.
         state = state.toggleLeg("leg-conn", "leg-primary")
         assertEquals(setOf("leg-primary", "leg-conn"), state.selectedLegIds)
         state = state.toggleLeg("leg-conn", "leg-primary")
@@ -30,7 +33,49 @@ class FlightShareSheetLogicTest {
     }
 
     @Test
-    fun `all 7 locales contain every Fly Together UI key with matching placeholders`() {
+    fun `undo window strictly respects server deadline and preserves retry scope`() {
+        val state = FlightShareSelectionState(
+            failedUserIds = listOf("u-fail"),
+            lastSentInvitationIds = listOf("inv-1"),
+            undoUntilEpochSeconds = 1000L,
+            lastBatchIdempotencyKey = "batch-key-123",
+            lastBatchLegIds = listOf("leg-1", "leg-2"),
+            lastBatchRole = ShareParticipantRole.FOLLOWER,
+        )
+        assertTrue(state.isUndoWindowOpen(999L))
+        assertFalse(state.isUndoWindowOpen(1000L))
+        assertFalse(state.isUndoWindowOpen(1005L))
+        assertFalse(state.copy(lastSentInvitationIds = emptyList()).isUndoWindowOpen(500L))
+        assertEquals("batch-key-123", state.lastBatchIdempotencyKey)
+        assertEquals(listOf("leg-1", "leg-2"), state.lastBatchLegIds)
+        assertEquals(ShareParticipantRole.FOLLOWER, state.lastBatchRole)
+    }
+
+    @Test
+    fun `runShareCall preserves success and failure and always rethrows CancellationException`() = runTest {
+        val ok = runShareCall { "ok" }
+        assertTrue(ok.isSuccess)
+        assertEquals("ok", ok.getOrNull())
+
+        val err = runShareCall<String> { throw IllegalStateException("boom") }
+        assertTrue(err.isFailure)
+
+        assertFailsWith<CancellationException> {
+            runShareCall<String> { throw CancellationException("cancelled") }
+        }
+    }
+
+    @Test
+    fun `computeDayOffsetLabel handles overnight and same-day arrivals`() {
+        assertNull(computeDayOffsetLabel("2027-06-14T08:15", "2027-06-14T10:45"))
+        assertEquals("+1d", computeDayOffsetLabel("2027-06-14T22:15", "2027-06-15T06:45"))
+        assertEquals("+2d", computeDayOffsetLabel("2027-06-14T23:00", "2027-06-16T02:00"))
+        assertEquals("-1d", computeDayOffsetLabel("2027-06-15T01:00", "2027-06-14T23:30"))
+        assertNull(computeDayOffsetLabel(null, "2027-06-14T10:45"))
+    }
+
+    @Test
+    fun `all 7 locales contain every Fly Together UI key including P0 and P1 additions`() {
         val en = UiStrings(UiLanguages.fromTag("en"))
         val keys = listOf(
             UiTextFlyTogether.SHEET_TITLE,
@@ -46,11 +91,21 @@ class FlightShareSheetLogicTest {
             UiTextFlyTogether.ARRIVAL_BUTTON,
             UiTextFlyTogether.QR_END_NOTE,
             UiTextFlyTogether.FOLLOWING_TITLE,
+            UiTextFlyTogether.ACTION_FAILED,
+            UiTextFlyTogether.UNDO_ALREADY_ACCEPTED,
+            UiTextFlyTogether.UNDO_PARTIAL,
+            UiTextFlyTogether.QR_EXPIRED,
+            UiTextFlyTogether.NEARBY_STOP,
+            UiTextFlyTogether.PENDING_WITHDRAW,
+            UiTextFlyTogether.ALERTS_SAVED_NOTE,
+            UiTextFlyTogether.LEGS_SELECT_HINT,
+            UiTextFlyTogether.GUEST_STORAGE_DISABLED,
+            UiTextFlyTogether.GUEST_LEFT,
         )
         UiLanguages.supported.forEach { lang ->
             val strings = UiStrings(lang)
             keys.forEach { key ->
-                val text = strings.text(key, "5")
+                val text = strings.text(key, "5", "2")
                 assertTrue(text.isNotBlank() && text != key, "Missing ${lang.code} text for $key")
             }
         }

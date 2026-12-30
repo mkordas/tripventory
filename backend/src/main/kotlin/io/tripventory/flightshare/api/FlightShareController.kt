@@ -10,6 +10,7 @@ import io.tripventory.shared.api.CreateRecurringShareRequestDto
 import io.tripventory.shared.api.FlightShareContextDto
 import io.tripventory.shared.api.FlightShareInboxResponseDto
 import io.tripventory.shared.api.FlightShareSessionDto
+import io.tripventory.shared.api.FlightShareSessionLiveDto
 import io.tripventory.shared.api.JoinByCodeRequestDto
 import io.tripventory.shared.api.JoinByCodeResponseDto
 import io.tripventory.shared.api.MyPairingCodeDto
@@ -22,6 +23,7 @@ import io.tripventory.shared.api.RespondFlightInvitationRequestDto
 import io.tripventory.shared.api.RespondFlightInvitationResponseDto
 import io.tripventory.shared.api.SendFlightInvitationsRequestDto
 import io.tripventory.shared.api.SendFlightInvitationsResponseDto
+import io.tripventory.shared.api.WithdrawInvitationResponseDto
 import org.springframework.http.CacheControl
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
@@ -98,9 +100,12 @@ class FlightShareController(
         ok(service.respondToInvitation(currentUser.requireUserId(), invitationId, request))
 
     @DeleteMapping("/api/v1/flight-shares/invitations/{invitationId}")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    fun withdrawInvitation(@PathVariable invitationId: UUID) =
-        service.withdrawInvitation(currentUser.requireUserId(), invitationId)
+    fun withdrawInvitation(@PathVariable invitationId: UUID): ResponseEntity<WithdrawInvitationResponseDto> =
+        ok(service.withdrawInvitation(currentUser.requireUserId(), invitationId))
+
+    @GetMapping("/api/v1/flight-shares/sessions/{sessionId}/live")
+    fun sessionLive(@PathVariable sessionId: UUID): ResponseEntity<FlightShareSessionLiveDto> =
+        ok(service.getSessionLive(currentUser.requireUserId(), sessionId))
 
     @PostMapping("/api/v1/flight-shares/sessions/{sessionId}/renew")
     fun renew(

@@ -20,9 +20,11 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateOf
@@ -41,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import io.tripventory.compose.TripventorySemanticColors
 import io.tripventory.compose.UiStrings
 import io.tripventory.compose.platform.DiscoveredNearbyHost
+import io.tripventory.compose.platform.FlightNearbyLifecycleBridge
 import io.tripventory.compose.platform.NearbyRadioStatus
 import io.tripventory.compose.platform.flightNearbySupported
 import io.tripventory.compose.platform.startFlightNearbyAdvertising
@@ -86,9 +89,24 @@ internal fun NearbySymbolGlyph(symbolKey: String?, modifier: Modifier = Modifier
                 path.lineTo(cx - r * 0.25f, cy + r * 0.25f); path.lineTo(cx - r, cy); path.lineTo(cx - r * 0.25f, cy - r * 0.25f); path.close()
                 drawPath(path, color = color)
             }
-            else -> {
-                drawCircle(color, radius = r, center = Offset(cx, cy), style = Stroke(width = 2.5f))
-                drawCircle(accent, radius = r * 0.35f, center = Offset(cx, cy))
+            NearbyMatchSymbol.WAVE -> {
+                path.moveTo(cx - r, cy + r * 0.1f)
+                path.cubicTo(cx - r * 0.4f, cy - r * 0.7f, cx + r * 0.2f, cy + r * 0.8f, cx + r, cy - r * 0.1f)
+                drawPath(path, color = color, style = Stroke(width = 2.5f))
+            }
+            NearbyMatchSymbol.PINE -> {
+                path.moveTo(cx, cy - r * 0.85f); path.lineTo(cx + r * 0.72f, cy + r * 0.55f); path.lineTo(cx - r * 0.72f, cy + r * 0.55f); path.close()
+                drawPath(path, color = accent.copy(alpha = 0.25f))
+                drawPath(path, color = accent, style = Stroke(width = 2.5f))
+            }
+            NearbyMatchSymbol.LANTERN -> {
+                drawCircle(color = TripventorySemanticColors.warning, radius = r * 0.65f, center = Offset(cx, cy), style = Stroke(width = 2.5f))
+                drawCircle(color = TripventorySemanticColors.warning.copy(alpha = 0.35f), radius = r * 0.32f, center = Offset(cx, cy))
+            }
+            NearbyMatchSymbol.CRANE -> {
+                path.moveTo(cx - r, cy); path.lineTo(cx, cy - r * 0.75f); path.lineTo(cx + r, cy - r * 0.2f); path.lineTo(cx, cy + r * 0.65f); path.close()
+                drawPath(path, color = color.copy(alpha = 0.22f))
+                drawPath(path, color = color, style = Stroke(width = 2.5f))
             }
         }
     }
@@ -123,14 +141,25 @@ internal fun NearbyHostBadgeCard(
     nearby: NearbySessionStateDto,
     strings: UiStrings,
     onRestart: () -> Unit,
+    onStop: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     var radioStatus by remember(nearby.discoveryTokenHex) { mutableStateOf(NearbyRadioStatus.IDLE) }
     val supported = remember { flightNearbySupported() }
+    val bgSignal by FlightNearbyLifecycleBridge.backgroundSignal.collectAsState()
+    val initialBg = remember { bgSignal }
+    LaunchedEffect(bgSignal) {
+        if (bgSignal != initialBg) {
+            stopFlightNearbyAdvertising()
+            onStop()
+        }
+    }
     DisposableEffect(nearby.discoveryTokenHex, nearby.active) {
         val token = nearby.discoveryTokenHex
-        if (supported && nearby.active && !token.isNullOrBlank()) {
-            startFlightNearbyAdvertising(token) { radioStatus = it }
+        val sym = nearby.symbolKey
+        val num = nearby.matchNumber
+        if (supported && nearby.active && !token.isNullOrBlank() && !sym.isNullOrBlank() && !num.isNullOrBlank()) {
+            startFlightNearbyAdvertising(token, sym, num) { radioStatus = it }
         } else {
             radioStatus = NearbyRadioStatus.UNSUPPORTED
         }
@@ -164,16 +193,27 @@ internal fun NearbyHostBadgeCard(
                 }
                 ActiveDiscoveryRing(active = radioStatus == NearbyRadioStatus.ACTIVE)
             }
-            if (radioStatus == NearbyRadioStatus.IDLE || radioStatus == NearbyRadioStatus.FAILED) {
-                OutlinedButton(onClick = onRestart, modifier = Modifier.heightIn(min = 48.dp)) {
-                    Text(strings.text(UiTextFlyTogether.NEARBY_RESTART))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                if (radioStatus == NearbyRadioStatus.IDLE || radioStatus == NearbyRadioStatus.FAILED) {
+                    OutlinedButton(onClick = onRestart, modifier = Modifier.heightIn(min = 48.dp)) {
+                        Text(strings.text(UiTextFlyTogether.NEARBY_RESTART))
+                    }
+                }
+                TextButton(
+                    onClick = {
+                        stopFlightNearbyAdvertising()
+                        onStop()
+                    },
+                    modifier = Modifier.heightIn(min = 44.dp).testTag("fly-nearby-stop"),
+                ) {
+                    Text(strings.text(UiTextFlyTogether.NEARBY_STOP))
                 }
             }
         }
     }
 }
 
-/** Combined Join-by-Code and optional foreground Nearby panel — never fakes discovery when BLE is unavailable. */
+/** Combined Join-by-Code and optional foreground Nearby panel — never fakes discovery or leaks tokenHex. */
 @Composable
 internal fun JoinByCodeAndNearbyPanel(
     api: FlightShareApi,
@@ -186,6 +226,7 @@ internal fun JoinByCodeAndNearbyPanel(
     var code by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
     var feedback by remember { mutableStateOf<String?>(null) }
+    var isError by remember { mutableStateOf(false) }
     var radioStatus by remember { mutableStateOf(NearbyRadioStatus.IDLE) }
     val hosts = remember { mutableStateListOf<DiscoveredNearbyHost>() }
     val supported = remember { flightNearbySupported() }
@@ -233,24 +274,40 @@ internal fun JoinByCodeAndNearbyPanel(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            // Identical symbol + localized phrase + match number on both phones (NEVER shows tokenHex).
             hosts.forEach { host ->
+                val symbol = NearbyMatchSymbol.byKey(host.symbolKey)
+                val badgeText = strings.text(UiTextFlyTogether.NEARBY_MATCH_LABEL, symbol.label(strings.language.code), host.matchNumber)
                 OutlinedButton(
+                    enabled = !busy,
                     onClick = {
-                        if (!busy) {
-                            busy = true
-                            scope.launch {
-                                val res = runCatching { api.joinRequest(JoinByCodeRequestDto(nearbyTokenHex = host.tokenHex)) }.getOrNull()
-                                feedback = when (res?.status) {
-                                    "PENDING_APPROVAL" -> strings.text(UiTextFlyTogether.CODE_PENDING_APPROVAL)
-                                    "INVITATION_READY" -> { onJoinedOrPending(); null }
-                                    else -> strings.text(UiTextFlyTogether.CODE_INVALID)
+                        busy = true
+                        scope.launch {
+                            val result = runShareCall { api.joinRequest(JoinByCodeRequestDto(nearbyTokenHex = host.tokenHex)) }
+                            result.onSuccess { res ->
+                                when (res.status) {
+                                    "PENDING_APPROVAL" -> { isError = false; feedback = strings.text(UiTextFlyTogether.CODE_PENDING_APPROVAL); onJoinedOrPending() }
+                                    "INVITATION_READY" -> { isError = false; onJoinedOrPending(); onDone() }
+                                    else -> { isError = true; feedback = strings.text(UiTextFlyTogether.CODE_INVALID) }
                                 }
-                                busy = false
+                            }.onFailure {
+                                isError = true
+                                feedback = strings.text(UiTextFlyTogether.ACTION_FAILED)
                             }
+                            busy = false
                         }
                     },
-                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
-                ) { Text(host.tokenHex.take(8).uppercase()) }
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).testTag("fly-nearby-host-${host.symbolKey}-${host.matchNumber}"),
+                ) {
+                    Row(
+                        Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    ) {
+                        NearbySymbolGlyph(host.symbolKey, Modifier.size(26.dp))
+                        Text(badgeText, fontWeight = FontWeight.SemiBold)
+                    }
+                }
             }
             OutlinedTextField(
                 value = code,
@@ -263,7 +320,7 @@ internal fun JoinByCodeAndNearbyPanel(
                 Text(
                     it,
                     style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.primary,
+                    color = if (isError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
                     textAlign = TextAlign.Start,
                     modifier = Modifier.testTag("fly-code-feedback"),
                 )
@@ -277,12 +334,17 @@ internal fun JoinByCodeAndNearbyPanel(
                     onClick = {
                         busy = true
                         scope.launch {
-                            val res = runCatching { api.joinRequest(JoinByCodeRequestDto(shortCode = code)) }.getOrNull()
-                            feedback = when (res?.status) {
-                                "PENDING_APPROVAL" -> { onJoinedOrPending(); strings.text(UiTextFlyTogether.CODE_PENDING_APPROVAL) }
-                                "INVITATION_READY" -> { onJoinedOrPending(); onDone(); null }
-                                "RATE_LIMITED" -> strings.text(UiTextFlyTogether.CODE_RATE_LIMITED)
-                                else -> strings.text(UiTextFlyTogether.CODE_INVALID)
+                            val result = runShareCall { api.joinRequest(JoinByCodeRequestDto(shortCode = code)) }
+                            result.onSuccess { res ->
+                                when (res.status) {
+                                    "PENDING_APPROVAL" -> { isError = false; onJoinedOrPending(); feedback = strings.text(UiTextFlyTogether.CODE_PENDING_APPROVAL) }
+                                    "INVITATION_READY" -> { isError = false; onJoinedOrPending(); onDone() }
+                                    "RATE_LIMITED" -> { isError = true; feedback = strings.text(UiTextFlyTogether.CODE_RATE_LIMITED) }
+                                    else -> { isError = true; feedback = strings.text(UiTextFlyTogether.CODE_INVALID) }
+                                }
+                            }.onFailure {
+                                isError = true
+                                feedback = strings.text(UiTextFlyTogether.ACTION_FAILED)
                             }
                             busy = false
                         }

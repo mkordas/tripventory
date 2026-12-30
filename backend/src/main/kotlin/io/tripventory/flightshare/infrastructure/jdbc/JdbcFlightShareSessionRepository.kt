@@ -309,6 +309,53 @@ class JdbcFlightShareSessionRepository(private val jdbc: JdbcTemplate) {
         sessionId,
     )
 
+    fun lockSessionForUpdate(sessionId: UUID): ShareSessionRow? =
+        jdbc.query("SELECT * FROM flight_share_session WHERE id = ? FOR UPDATE", { rs, _ -> mapSession(rs) }, sessionId).firstOrNull()
+
+    fun renewSessionAtomic(
+        sessionId: UUID,
+        newTokenHash: String,
+        newTokenPrefix: String,
+        newShortCodeHash: String,
+        newShortCodeDisplay: String,
+        admissionExpiresAt: Instant,
+        nearbyTokenHash: String?,
+        nearbySymbolKey: String?,
+        nearbyPhrase: String?,
+        nearbyMatchNumber: String?,
+        nearbyExpiresAt: Instant?,
+    ) {
+        jdbc.update(
+            """UPDATE flight_share_session
+                  SET status = 'ACTIVE',
+                      token_hash = ?,
+                      token_prefix = ?,
+                      short_code_hash = ?,
+                      short_code_display = ?,
+                      short_code_attempts = 0,
+                      admission_expires_at = ?,
+                      admissions_closed_at = NULL,
+                      nearby_token_hash = ?,
+                      nearby_symbol_key = ?,
+                      nearby_phrase = ?,
+                      nearby_match_number = ?,
+                      nearby_expires_at = ?,
+                      updated_at = now()
+                WHERE id = ? AND status <> 'REVOKED'""",
+            newTokenHash,
+            newTokenPrefix,
+            newShortCodeHash,
+            newShortCodeDisplay,
+            Timestamp.from(admissionExpiresAt),
+            nearbyTokenHash,
+            nearbySymbolKey,
+            nearbyPhrase,
+            nearbyMatchNumber,
+            nearbyExpiresAt?.let(Timestamp::from),
+            sessionId,
+        )
+    }
+
     fun updateSessionAdmissions(sessionId: UUID, status: String, admissionExpiresAt: Instant?, closedAt: Instant?) {
         jdbc.update(
             """UPDATE flight_share_session
@@ -414,24 +461,53 @@ class JdbcFlightShareSessionRepository(private val jdbc: JdbcTemplate) {
 
     fun findParticipantByGuestTokenHash(guestTokenHash: String): ParticipantRow? =
         jdbc.query(
-            "SELECT * FROM flight_share_participant WHERE guest_token_hash = ?",
+            "SELECT * FROM flight_share_participant WHERE guest_token_hash = ? AND status = 'ACTIVE'",
             { rs, _ -> mapParticipant(rs) },
             guestTokenHash,
         ).firstOrNull()
 
-    fun upgradeGuestToUser(guestTokenHash: String, sessionId: UUID, userId: UUID, role: ShareParticipantRole, linkedFlightIds: List<UUID>, legKeys: List<String>) {
-        // Delete existing guest row only if user already has a participant row; otherwise promote in place.
+    fun updateGuestParticipantInPlace(
+        participantId: UUID,
+        role: ShareParticipantRole,
+        nickname: String?,
+        acceptedLegKeys: List<String>,
+    ) {
+        jdbc.update { con ->
+            val ps = con.prepareStatement(
+                """UPDATE flight_share_participant
+                      SET role = ?, guest_nickname = ?, accepted_leg_keys = ?, status = 'ACTIVE', left_at = NULL
+                    WHERE id = ? AND user_id IS NULL""",
+            )
+            ps.setString(1, role.name)
+            ps.setString(2, nickname)
+            ps.setArray(3, con.createArrayOf("text", acceptedLegKeys.toTypedArray()))
+            ps.setObject(4, participantId)
+            ps
+        }
+    }
+
+    fun leaveGuestParticipant(participantId: UUID, now: Instant) {
+        jdbc.update(
+            "UPDATE flight_share_participant SET status = 'LEFT', guest_token_hash = NULL, left_at = ? WHERE id = ? AND user_id IS NULL",
+            Timestamp.from(now), participantId,
+        )
+    }
+
+    fun upgradeGuestToUser(guestTokenHash: String, sessionId: UUID, userId: UUID, role: ShareParticipantRole, linkedFlightIds: List<UUID>, legKeys: List<String>): Boolean {
+        // Delete existing guest row if user already has a participant row; otherwise promote in place.
         val existing = findParticipantBySessionAndUser(sessionId, userId)
         if (existing != null) {
-            jdbc.update("DELETE FROM flight_share_participant WHERE guest_token_hash = ? AND session_id = ?", guestTokenHash, sessionId)
-            return
+            return jdbc.update(
+                "DELETE FROM flight_share_participant WHERE guest_token_hash = ? AND session_id = ?",
+                guestTokenHash, sessionId,
+            ) > 0
         }
-        jdbc.update { con ->
+        return jdbc.update { con ->
             val ps = con.prepareStatement(
                 """UPDATE flight_share_participant
                       SET user_id = ?, guest_token_hash = NULL, verified = TRUE, role = ?,
                           accepted_leg_keys = ?, linked_flight_ids = ?, status = 'ACTIVE', left_at = NULL
-                    WHERE guest_token_hash = ? AND session_id = ?""",
+                    WHERE guest_token_hash = ? AND session_id = ? AND status = 'ACTIVE'""",
             )
             ps.setObject(1, userId)
             ps.setString(2, role.name)
@@ -440,7 +516,7 @@ class JdbcFlightShareSessionRepository(private val jdbc: JdbcTemplate) {
             ps.setString(5, guestTokenHash)
             ps.setObject(6, sessionId)
             ps
-        }
+        } > 0
     }
 
     fun listParticipantsForSession(sessionId: UUID): List<ParticipantRow> = jdbc.query(

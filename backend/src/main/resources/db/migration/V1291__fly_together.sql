@@ -131,7 +131,7 @@ CREATE TABLE flight_share_participant (
     left_at                         TIMESTAMPTZ,
     CONSTRAINT ck_fsp_role CHECK (role IN ('CO_TRAVELLER', 'FOLLOWER', 'GUEST_PARTICIPANT')),
     CONSTRAINT ck_fsp_status CHECK (status IN ('ACTIVE', 'LEFT', 'REMOVED', 'REVOKED')),
-    CONSTRAINT ck_fsp_identity CHECK (user_id IS NOT NULL OR guest_token_hash IS NOT NULL)
+    CONSTRAINT ck_fsp_identity CHECK (user_id IS NOT NULL OR guest_token_hash IS NOT NULL OR status IN ('LEFT', 'REMOVED', 'REVOKED'))
 );
 CREATE UNIQUE INDEX ux_fsp_session_user ON flight_share_participant(session_id, user_id) WHERE user_id IS NOT NULL;
 CREATE INDEX ix_fsp_user_active ON flight_share_participant(user_id, role, status) WHERE user_id IS NOT NULL;

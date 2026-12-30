@@ -1,6 +1,7 @@
 package io.tripventory.compose.flight.share
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
@@ -15,6 +16,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
@@ -23,7 +25,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -35,20 +39,22 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.TripventorySemanticColors
 import io.tripventory.compose.UiStrings
+import io.tripventory.compose.platform.FlightNearbyLifecycleBridge
 import io.tripventory.shared.api.FlightShareInboxResponseDto
 import io.tripventory.shared.api.PersonalArrivalRequestDto
 import io.tripventory.shared.api.RespondFlightInvitationRequestDto
 import io.tripventory.shared.api.SharedFlightStatusKind
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 
 /**
  * Durable Fly Together section rendered at the top of Flights (near Upcoming):
- * - Pending invitations with direct choices ("I'm flying too" / "Already saved · Link", "Follow flight", Dismiss/Block)
- * - Compact "Scan QR / code" entry opening code/Nearby panel inline
+ * - Pending invitations with per-leg picker and direct choices ("I'm flying too" / "Already saved · Link", "Follow flight", Dismiss/Block)
+ * - Compact "Scan QR / code" entry opening code/Nearby panel inline with bounded polling while awaiting approval
  * - Host approval requests for unknown typed-code/Nearby joiners
- * - Separated read-only Following family cards
+ * - Separated read-only Following family cards with honest alert-delivery state
  */
 @OptIn(ExperimentalLayoutApi::class, ExperimentalUuidApi::class)
 @Composable
@@ -61,14 +67,53 @@ internal fun FlightsInboxAndFollowingSection(
     val scope = rememberCoroutineScope()
     var inbox by remember { mutableStateOf<FlightShareInboxResponseDto?>(null) }
     var showCodePanel by remember { mutableStateOf(false) }
+    var awaitingApproval by remember { mutableStateOf(false) }
     var expandedAlertsId by remember { mutableStateOf<String?>(null) }
     var busyId by remember { mutableStateOf<String?>(null) }
+    var notice by remember { mutableStateOf<String?>(null) }
+    var noticeIsError by remember { mutableStateOf(false) }
+    val selectedLegsByInvite = remember { mutableStateMapOf<String, Set<String>>() }
+    val fgSignal by FlightNearbyLifecycleBridge.foregroundSignal.collectAsState()
+    val initialFg = remember { fgSignal }
 
-    suspend fun refresh() {
-        inbox = runCatching { api.inbox() }.getOrNull()
+    fun setError(text: String) {
+        notice = text
+        noticeIsError = true
+    }
+
+    suspend fun refresh(): Boolean {
+        var ok = false
+        runShareCall { api.inbox() }
+            .onSuccess { loaded ->
+                inbox = loaded
+                ok = true
+                if (awaitingApproval && loaded.pendingInvitations.isNotEmpty()) {
+                    awaitingApproval = false
+                }
+            }
+            .onFailure {
+                if (inbox == null) setError(strings.text(UiTextFlyTogether.ACTION_FAILED))
+            }
+        return ok
     }
 
     LaunchedEffect(api) { refresh() }
+
+    LaunchedEffect(fgSignal) {
+        if (fgSignal != initialFg) refresh()
+    }
+
+    LaunchedEffect(awaitingApproval, showCodePanel) {
+        if (!awaitingApproval || !showCodePanel) return@LaunchedEffect
+        var backoffMs = 4000L
+        repeat(60) {
+            if (!awaitingApproval || !showCodePanel) return@LaunchedEffect
+            delay(backoffMs)
+            val ok = refresh()
+            backoffMs = if (ok) 4000L else (backoffMs * 2L).coerceAtMost(15_000L)
+        }
+        awaitingApproval = false
+    }
 
     val data = inbox
     val hasItems = data != null && (
@@ -81,13 +126,25 @@ internal fun FlightsInboxAndFollowingSection(
         modifier = modifier.fillMaxWidth().testTag("fly-flights-section"),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        notice?.let { msg ->
+            Text(
+                msg,
+                style = MaterialTheme.typography.bodySmall,
+                color = if (noticeIsError) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+                modifier = Modifier.testTag("fly-inbox-notice"),
+            )
+        }
+
         Row(
             Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.Start,
             verticalAlignment = Alignment.CenterVertically,
         ) {
             OutlinedButton(
-                onClick = { showCodePanel = !showCodePanel },
+                onClick = {
+                    showCodePanel = !showCodePanel
+                    if (!showCodePanel) awaitingApproval = false
+                },
                 modifier = Modifier.heightIn(min = 44.dp).testTag("fly-open-join-code"),
             ) {
                 Text(strings.text(UiTextFlyTogether.INBOX_JOIN_BY_CODE))
@@ -98,8 +155,14 @@ internal fun FlightsInboxAndFollowingSection(
             JoinByCodeAndNearbyPanel(
                 api = api,
                 strings = strings,
-                onDone = { showCodePanel = false },
-                onJoinedOrPending = { scope.launch { refresh() } },
+                onDone = {
+                    showCodePanel = false
+                    awaitingApproval = false
+                },
+                onJoinedOrPending = {
+                    awaitingApproval = true
+                    scope.launch { refresh() }
+                },
             )
         }
 
@@ -124,12 +187,30 @@ internal fun FlightsInboxAndFollowingSection(
                             Text(req.requesterName, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
                             req.matchLabel?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                         }
-                        TextButton(onClick = { scope.launch { runCatching { api.decideJoinRequest(req.requestId, false) }; refresh() } }) {
-                            Text(strings.text(UiTextFlyTogether.INBOX_REJECT))
-                        }
-                        Button(onClick = { scope.launch { runCatching { api.decideJoinRequest(req.requestId, true) }; refresh() } }) {
-                            Text(strings.text(UiTextFlyTogether.INBOX_APPROVE))
-                        }
+                        TextButton(
+                            enabled = busyId != req.requestId,
+                            onClick = {
+                                busyId = req.requestId
+                                scope.launch {
+                                    runShareCall { api.decideJoinRequest(req.requestId, false) }
+                                        .onSuccess { notice = null; refresh() }
+                                        .onFailure { setError(strings.text(UiTextFlyTogether.ACTION_FAILED)) }
+                                    busyId = null
+                                }
+                            },
+                        ) { Text(strings.text(UiTextFlyTogether.INBOX_REJECT)) }
+                        Button(
+                            enabled = busyId != req.requestId,
+                            onClick = {
+                                busyId = req.requestId
+                                scope.launch {
+                                    runShareCall { api.decideJoinRequest(req.requestId, true) }
+                                        .onSuccess { notice = null; refresh() }
+                                        .onFailure { setError(strings.text(UiTextFlyTogether.ACTION_FAILED)) }
+                                    busyId = null
+                                }
+                            },
+                        ) { Text(strings.text(UiTextFlyTogether.INBOX_APPROVE)) }
                     }
                 }
             }
@@ -146,6 +227,8 @@ internal fun FlightsInboxAndFollowingSection(
             data.pendingInvitations.forEach { inv ->
                 val leg = inv.legs.firstOrNull() ?: return@forEach
                 val isMatch = !inv.existingMatchingFlightId.isNullOrBlank()
+                val chosenLegs = selectedLegsByInvite[inv.invitationId] ?: inv.legs.map { it.flightId }.toSet()
+                val canRespond = busyId != inv.invitationId && chosenLegs.isNotEmpty()
                 FlightSharePreviewCard(
                     leg = leg,
                     strings = strings,
@@ -154,20 +237,56 @@ internal fun FlightsInboxAndFollowingSection(
                     modifier = Modifier.testTag("fly-invitation-${inv.invitationId}"),
                     footer = {
                         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                            if (inv.legs.size > 1) {
+                                Text(
+                                    strings.text(UiTextFlyTogether.LEGS_SELECT_HINT),
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
+                                inv.legs.forEach { item ->
+                                    val checked = item.flightId in chosenLegs
+                                    Row(
+                                        Modifier
+                                            .fillMaxWidth()
+                                            .clickable {
+                                                val next = if (checked) chosenLegs - item.flightId else chosenLegs + item.flightId
+                                                selectedLegsByInvite[inv.invitationId] = next
+                                            }
+                                            .testTag("fly-invite-leg-${item.originIata}-${item.destinationIata}"),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                    ) {
+                                        Checkbox(
+                                            checked = checked,
+                                            onCheckedChange = { on ->
+                                                selectedLegsByInvite[inv.invitationId] = if (on) chosenLegs + item.flightId else chosenLegs - item.flightId
+                                            },
+                                        )
+                                        Text(
+                                            "${item.originIata} → ${item.destinationIata} · ${item.flightNumber}",
+                                            style = MaterialTheme.typography.bodySmall,
+                                        )
+                                    }
+                                }
+                            }
                             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Button(
-                                    enabled = busyId != inv.invitationId,
+                                    enabled = canRespond,
                                     onClick = {
                                         busyId = inv.invitationId
                                         scope.launch {
-                                            runCatching {
+                                            runShareCall {
                                                 api.respondInvitation(
                                                     inv.invitationId,
-                                                    RespondFlightInvitationRequestDto("CO_TRAVELLER", inv.legs.map { it.flightId }, Uuid.random().toString()),
+                                                    RespondFlightInvitationRequestDto("CO_TRAVELLER", chosenLegs.toList(), Uuid.random().toString()),
                                                 )
+                                            }.onSuccess {
+                                                notice = null
+                                                selectedLegsByInvite.remove(inv.invitationId)
+                                                refresh()
+                                                onFlightsChanged()
+                                            }.onFailure {
+                                                setError(strings.text(UiTextFlyTogether.ACTION_FAILED))
                                             }
-                                            refresh()
-                                            onFlightsChanged()
                                             busyId = null
                                         }
                                     },
@@ -176,17 +295,22 @@ internal fun FlightsInboxAndFollowingSection(
                                     Text(strings.text(if (isMatch) UiTextFlyTogether.INBOX_MATCH_LINK else UiTextFlyTogether.INBOX_JOIN), maxLines = 1)
                                 }
                                 OutlinedButton(
-                                    enabled = busyId != inv.invitationId,
+                                    enabled = canRespond,
                                     onClick = {
                                         busyId = inv.invitationId
                                         scope.launch {
-                                            runCatching {
+                                            runShareCall {
                                                 api.respondInvitation(
                                                     inv.invitationId,
-                                                    RespondFlightInvitationRequestDto("FOLLOWER", inv.legs.map { it.flightId }, Uuid.random().toString()),
+                                                    RespondFlightInvitationRequestDto("FOLLOWER", chosenLegs.toList(), Uuid.random().toString()),
                                                 )
+                                            }.onSuccess {
+                                                notice = null
+                                                selectedLegsByInvite.remove(inv.invitationId)
+                                                refresh()
+                                            }.onFailure {
+                                                setError(strings.text(UiTextFlyTogether.ACTION_FAILED))
                                             }
-                                            refresh()
                                             busyId = null
                                         }
                                     },
@@ -196,22 +320,37 @@ internal fun FlightsInboxAndFollowingSection(
                                 }
                             }
                             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                TextButton(onClick = {
-                                    scope.launch {
-                                        runCatching {
-                                            api.respondInvitation(inv.invitationId, RespondFlightInvitationRequestDto("DECLINE", emptyList(), Uuid.random().toString()))
+                                TextButton(
+                                    enabled = busyId != inv.invitationId,
+                                    onClick = {
+                                        busyId = inv.invitationId
+                                        scope.launch {
+                                            runShareCall {
+                                                api.respondInvitation(inv.invitationId, RespondFlightInvitationRequestDto("DECLINE", emptyList(), Uuid.random().toString()))
+                                            }.onSuccess {
+                                                notice = null
+                                                selectedLegsByInvite.remove(inv.invitationId)
+                                                refresh()
+                                            }.onFailure {
+                                                setError(strings.text(UiTextFlyTogether.ACTION_FAILED))
+                                            }
+                                            busyId = null
                                         }
-                                        refresh()
-                                    }
-                                }, modifier = Modifier.testTag("fly-invite-dismiss")) {
-                                    Text(strings.text(UiTextFlyTogether.INBOX_DISMISS))
-                                }
-                                TextButton(onClick = {
-                                    scope.launch {
-                                        runCatching { api.blockPeer(inv.senderUserId) }
-                                        refresh()
-                                    }
-                                }) {
+                                    },
+                                    modifier = Modifier.testTag("fly-invite-dismiss"),
+                                ) { Text(strings.text(UiTextFlyTogether.INBOX_DISMISS)) }
+                                TextButton(
+                                    enabled = busyId != inv.invitationId,
+                                    onClick = {
+                                        busyId = inv.invitationId
+                                        scope.launch {
+                                            runShareCall { api.blockPeer(inv.senderUserId) }
+                                                .onSuccess { notice = null; refresh() }
+                                                .onFailure { setError(strings.text(UiTextFlyTogether.ACTION_FAILED)) }
+                                            busyId = null
+                                        }
+                                    },
+                                ) {
                                     Text(strings.text(UiTextFlyTogether.INBOX_BLOCK), color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                             }
@@ -250,10 +389,19 @@ internal fun FlightsInboxAndFollowingSection(
                         leg = leg,
                         strings = strings,
                         humanContext = card.travellerDisplayName,
-                        statusKind = card.status.kind,
+                        statusSnapshot = card.status,
                         modifier = Modifier.testTag("fly-following-card-${card.participantId}"),
                         footer = {
                             Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                if (card.legs.size > 1) {
+                                    card.legs.drop(1).forEach { extra ->
+                                        Text(
+                                            "+ ${extra.originIata} → ${extra.destinationIata} · ${extra.flightNumber}",
+                                            style = MaterialTheme.typography.labelMedium,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    }
+                                }
                                 if (card.status.kind == SharedFlightStatusKind.PERSONALLY_CONFIRMED) {
                                     Text(
                                         strings.text(UiTextFlyTogether.ARRIVAL_PERSONAL_LINE, card.status.personalConfirmedByName ?: card.travellerDisplayName),
@@ -273,12 +421,23 @@ internal fun FlightsInboxAndFollowingSection(
                                         Text(it, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                                     } ?: Spacer(Modifier.width(1.dp))
                                     Row {
-                                        TextButton(onClick = { expandedAlertsId = if (expandedAlertsId == card.participantId) null else card.participantId }) {
-                                            Text(strings.text(UiTextFlyTogether.FOLLOWING_ALERTS_DELAY))
-                                        }
-                                        TextButton(onClick = { scope.launch { runCatching { api.leaveParticipant(card.participantId) }; refresh() } }) {
-                                            Text(strings.text(UiTextFlyTogether.FOLLOWING_LEAVE))
-                                        }
+                                        TextButton(
+                                            onClick = { expandedAlertsId = if (expandedAlertsId == card.participantId) null else card.participantId },
+                                            modifier = Modifier.testTag("fly-following-alerts-toggle"),
+                                        ) { Text(strings.text(UiTextFlyTogether.FOLLOWING_ALERTS_DELAY)) }
+                                        TextButton(
+                                            enabled = busyId != card.participantId,
+                                            onClick = {
+                                                busyId = card.participantId
+                                                scope.launch {
+                                                    runShareCall { api.leaveParticipant(card.participantId) }
+                                                        .onSuccess { notice = null; refresh() }
+                                                        .onFailure { setError(strings.text(UiTextFlyTogether.ACTION_FAILED)) }
+                                                    busyId = null
+                                                }
+                                            },
+                                            modifier = Modifier.testTag("fly-following-leave"),
+                                        ) { Text(strings.text(UiTextFlyTogether.FOLLOWING_LEAVE)) }
                                     }
                                 }
                                 if (expandedAlertsId == card.participantId) {
@@ -288,8 +447,9 @@ internal fun FlightsInboxAndFollowingSection(
                                             checked = card.alerts.delaysAndCancellations,
                                             onCheckedChange = { enabled ->
                                                 scope.launch {
-                                                    runCatching { api.updateAlerts(card.participantId, card.alerts.copy(delaysAndCancellations = enabled)) }
-                                                    refresh()
+                                                    runShareCall { api.updateAlerts(card.participantId, card.alerts.copy(delaysAndCancellations = enabled)) }
+                                                        .onSuccess { notice = null; refresh() }
+                                                        .onFailure { setError(strings.text(UiTextFlyTogether.ACTION_FAILED)) }
                                                 }
                                             },
                                         )
@@ -300,10 +460,19 @@ internal fun FlightsInboxAndFollowingSection(
                                             checked = card.alerts.approachingArrival,
                                             onCheckedChange = { enabled ->
                                                 scope.launch {
-                                                    runCatching { api.updateAlerts(card.participantId, card.alerts.copy(approachingArrival = enabled)) }
-                                                    refresh()
+                                                    runShareCall { api.updateAlerts(card.participantId, card.alerts.copy(approachingArrival = enabled)) }
+                                                        .onSuccess { notice = null; refresh() }
+                                                        .onFailure { setError(strings.text(UiTextFlyTogether.ACTION_FAILED)) }
                                                 }
                                             },
+                                        )
+                                    }
+                                    if (!card.alertsDeliveryActive) {
+                                        Text(
+                                            strings.text(UiTextFlyTogether.ALERTS_SAVED_NOTE),
+                                            style = MaterialTheme.typography.labelSmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            modifier = Modifier.testTag("fly-alerts-delivery-note"),
                                         )
                                     }
                                 }
@@ -326,7 +495,7 @@ internal fun OverviewPendingInvitesBanner(
 ) {
     var count by remember { mutableStateOf(0) }
     LaunchedEffect(api) {
-        count = runCatching { api.inbox().pendingInvitations.size }.getOrDefault(0)
+        count = runShareCall { api.inbox().pendingInvitations.size }.getOrDefault(0)
     }
     if (count <= 0) return
     Surface(
@@ -356,15 +525,18 @@ internal fun PersonalArrivalCard(
 ) {
     val scope = rememberCoroutineScope()
     var confirmed by remember(flightId) { mutableStateOf(false) }
-    var hasFollowers by remember(flightId) { mutableStateOf(false) }
+    var visible by remember(flightId) { mutableStateOf(false) }
+    var errorText by remember(flightId) { mutableStateOf<String?>(null) }
     var busy by remember(flightId) { mutableStateOf(false) }
 
     LaunchedEffect(flightId, api) {
-        val ctx = runCatching { api.context(flightId) }.getOrNull() ?: return@LaunchedEffect
+        val ctx = runShareCall { api.context(flightId) }.getOrNull() ?: return@LaunchedEffect
         confirmed = !ctx.personalArrivalConfirmedAt.isNullOrBlank()
-        hasFollowers = ctx.activeShares.any { it.followerCount > 0 || it.acceptedTravellerCount > 0 }
+        val hasAudience = ctx.activeShares.any { it.status != "REVOKED" || it.followerCount > 0 || it.acceptedTravellerCount > 0 } ||
+            ctx.participants.isNotEmpty()
+        visible = confirmed || hasAudience
     }
-    if (!confirmed && !hasFollowers) return
+    if (!visible) return
 
     Surface(
         shape = RoundedCornerShape(14.dp),
@@ -372,27 +544,34 @@ internal fun PersonalArrivalCard(
         border = BorderStroke(1.dp, if (confirmed) TripventorySemanticColors.success else MaterialTheme.colorScheme.outlineVariant),
         modifier = modifier.fillMaxWidth().testTag("fly-personal-arrival-card"),
     ) {
-        Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
-            Text(
-                strings.text(if (confirmed) UiTextFlyTogether.ARRIVAL_CONFIRMED else UiTextFlyTogether.ARRIVAL_BUTTON),
-                style = MaterialTheme.typography.titleSmall,
-                fontWeight = FontWeight.SemiBold,
-                color = if (confirmed) TripventorySemanticColors.onSuccessContainer else MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.weight(1f),
-            )
-            if (!confirmed) {
-                Button(
-                    enabled = !busy,
-                    onClick = {
-                        busy = true
-                        scope.launch {
-                            runCatching { api.confirmArrival(flightId, PersonalArrivalRequestDto(idempotencyKey = Uuid.random().toString())) }
-                                .onSuccess { confirmed = true }
-                            busy = false
-                        }
-                    },
-                    modifier = Modifier.heightIn(min = 48.dp).testTag("fly-personal-arrival-btn"),
-                ) { Text(strings.text(UiTextFlyTogether.ARRIVAL_BUTTON)) }
+        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.SpaceBetween) {
+                Text(
+                    strings.text(if (confirmed) UiTextFlyTogether.ARRIVAL_CONFIRMED else UiTextFlyTogether.ARRIVAL_BUTTON),
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = if (confirmed) TripventorySemanticColors.onSuccessContainer else MaterialTheme.colorScheme.onSurface,
+                    modifier = Modifier.weight(1f),
+                )
+                if (!confirmed) {
+                    Button(
+                        enabled = !busy,
+                        onClick = {
+                            busy = true
+                            errorText = null
+                            scope.launch {
+                                runShareCall { api.confirmArrival(flightId, PersonalArrivalRequestDto(idempotencyKey = Uuid.random().toString())) }
+                                    .onSuccess { confirmed = true }
+                                    .onFailure { errorText = strings.text(UiTextFlyTogether.ACTION_FAILED) }
+                                busy = false
+                            }
+                        },
+                        modifier = Modifier.heightIn(min = 48.dp).testTag("fly-personal-arrival-btn"),
+                    ) { Text(strings.text(UiTextFlyTogether.ARRIVAL_BUTTON)) }
+                }
+            }
+            errorText?.let {
+                Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.error)
             }
         }
     }

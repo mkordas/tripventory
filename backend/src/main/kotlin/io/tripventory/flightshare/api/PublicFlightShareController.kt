@@ -63,8 +63,9 @@ class PublicFlightShareController(
     fun guestJoin(
         @PathVariable token: String,
         @RequestBody request: GuestJoinRequestDto,
+        @RequestHeader(name = "Tripventory-Guest-Token", required = false) guestToken: String? = null,
     ): ResponseEntity<GuestJoinResponseDto> =
-        secured(HttpStatus.CREATED).body(service.guestJoin(token, request))
+        secured(HttpStatus.CREATED).body(service.guestJoin(token, request, guestToken))
 
     /** Explicit guest leave. */
     @DeleteMapping("/api/v1/public/flights/{token}/guest-join")
