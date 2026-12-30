@@ -249,6 +249,9 @@ internal fun FlightDetailPage(
                                 flight, airports, briefingReadCache, strings, onOpenPlace,
                             )
                         }
+                        if (!briefingBlockedByPendingCorrection) io.tripventory.compose.flight.preview.FlownPastCard(
+                            flight, briefingReadCache, strings, onOpenPlace, canReadBriefing,
+                        )
                         FlightDetailPanel(
                             Modifier.testTag("flight-detail-comparison-panel"), title = strings.text(UiTextAviation.FLIGHTD_SHARE_TITLE), icon = TripventoryIcons.Flight,
                             headerAction = { FlightDetailProvenance(flight, strings) }
@@ -926,7 +929,7 @@ private fun FlightActionsRow(
                     val ics = if (flight.dateOnly) {
                         FlightCalendarFile.buildDateOnly(facts(includeBooking = false), Clock.System.now())
                     } else FlightCalendarFile.build(facts())
-                    val filename = if (flight.dateOnly) "tripventory-flight.ics" else "${flight.flightNumber}.ics"
+                    val filename = if (flight.dateOnly || flight.flightNumber.isBlank()) "tripventory-flight.ics" else "${flight.flightNumber}.ics"
                     notice = if (ics != null && saveFile(filename, "text/calendar", ics)) strings.text(UiTextAviation.FLIGHTD_CALENDAR_SAVED)
                     else strings.text(UiTextAviation.FLIGHTD_CALENDAR_UNAVAILABLE)
                 }

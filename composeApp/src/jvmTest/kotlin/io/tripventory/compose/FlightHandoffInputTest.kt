@@ -133,4 +133,24 @@ class FlightHandoffInputTest {
         cache.clearAll()
         assertFalse(handoffReadCurrent(cache, old))
     }
+    @Test fun perFlightJourneyRefusalRetiresOnlyItsOwnOldProjectionEvenAfterRegrant() = runTest {
+        val cache = OfflineReadCache(MapSettings(), "traveller-per-flight")
+        val input = assertNotNull(handoffInput(flight, null) { points[it] })
+        val one = HandoffRoute(input, emptyList())
+        val other = HandoffRoute(input.copy(flightId = "other-flight"), emptyList())
+        val now = Instant.parse("2032-06-18T11:00:00Z")
+        val initial = assertNotNull(loadHandoffProjection(cache, cache.privateReadRevocations.value) { listOf(one, other) })
+        assertEquals(listOf(one, other), initial.visible(cache, now))
+        val scope = OfflineReadCache.flightJourneyReadScope(input.flightId)
+        assertTrue(cache.resolvePrivateRead(scope, cache.beginPrivateRead(scope), false))
+        assertEquals(listOf(other), initial.visible(cache, now))
+        assertFalse(initial.canChoose(cache, one, now))
+        assertTrue(cache.grantFlightJourneyRead(scope, cache.beginPrivateRead(scope)) { true })
+        assertEquals(listOf(other), initial.visible(cache, now))
+        val fresh = assertNotNull(loadHandoffProjection(cache, cache.privateReadRevocations.value) { listOf(one, other) })
+        assertEquals(listOf(one, other), fresh.visible(cache, now))
+        cache.remove(OfflineReadCache.KEY_FLIGHT_PACKS)
+        assertTrue(fresh.visible(cache, now).isEmpty(), "Retirement must invalidate a projection that could contain a prepared route")
+    }
+
 }

@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Test
 import java.net.http.HttpRequest
 import java.net.http.HttpResponse
 import java.util.UUID
+import java.util.concurrent.atomic.AtomicInteger
 
 class ExploreMemberEvidenceWebE2ETest : WebE2ESupport() {
     @Test
@@ -67,9 +68,23 @@ class ExploreMemberEvidenceWebE2ETest : WebE2ESupport() {
             }
 
             var evidenceBatchRequests = 0
+            val inFlightEvidence = AtomicInteger(0)
+            fun isEvidenceRequest(request: com.microsoft.playwright.Request) =
+                request.method() == "POST" && request.url().endsWith("/api/v1/collections/evidence")
             page.onRequest { request ->
-                if (request.method() == "POST" && request.url().endsWith("/api/v1/collections/evidence")) {
+                if (isEvidenceRequest(request)) {
                     evidenceBatchRequests++
+                    inFlightEvidence.incrementAndGet()
+                }
+            }
+            page.onRequestFinished { request ->
+                if (isEvidenceRequest(request)) {
+                    inFlightEvidence.updateAndGet { maxOf(0, it - 1) }
+                }
+            }
+            page.onRequestFailed { request ->
+                if (isEvidenceRequest(request)) {
+                    inFlightEvidence.updateAndGet { maxOf(0, it - 1) }
                 }
             }
 
@@ -158,6 +173,7 @@ class ExploreMemberEvidenceWebE2ETest : WebE2ESupport() {
             page.locator("#receipt-sheet-close").clickComposeInMainList()
 
             // Verify incomplete evidence chains are shown explicitly as unavailable (preserving the real entity ID).
+            page.waitForCondition { inFlightEvidence.get() == 0 }
             page.route("**/api/v1/collections/evidence") { route: Route ->
                 val body = """{"items":[{"geoEntityId":"$firstSightId","status":"UNAVAILABLE","unavailableReason":"INCOMPLETE_CHAIN","primary":null,"otherSourceCount":0,"otherSources":[]}]}"""
                 route.fulfill(
@@ -187,5 +203,6 @@ class ExploreMemberEvidenceWebE2ETest : WebE2ESupport() {
                 phoneBottomInset = 112.0,
                 phoneFrame = unavailable,
             )
+            page.waitForCondition { inFlightEvidence.get() == 0 }
         }
 }

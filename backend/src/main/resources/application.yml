@@ -120,6 +120,8 @@ tripventory:
   flight:
     aerodatabox:
       enabled: ${TRIPVENTORY_AERODATABOX_ENABLED:false}
+      detail-flight-plan: ${TRIPVENTORY_AERODATABOX_DETAIL_FLIGHT_PLAN:false}
+      detail-delays: ${TRIPVENTORY_AERODATABOX_DETAIL_DELAYS:false}
       base-url: ${TRIPVENTORY_AERODATABOX_BASE_URL:https://api.aerodatabox.com}
       api-key: ${TRIPVENTORY_AERODATABOX_API_KEY:}
       connect-timeout: ${TRIPVENTORY_AERODATABOX_CONNECT_TIMEOUT:3s}

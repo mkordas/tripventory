@@ -29,6 +29,7 @@ internal class SyntheticEarthFixture(
     val expiresAt: Instant,
     private val failTiles: Boolean = false,
     private val partialTiles: Boolean = false,
+    val registrationOffsetMeters: Double = 0.0,
 ) {
     private val bytes = jpeg.copyOf()
     init { require(bytes.isNotEmpty() && bytes.size <= 128 * 1024) }

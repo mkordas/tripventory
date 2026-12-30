@@ -20,7 +20,7 @@ import io.tripventory.compose.UiStrings
 import io.tripventory.compose.airportLocalTime
 import io.tripventory.compose.airportOffsetAt
 import io.tripventory.compose.explore.currentHandoffPack
-import io.tripventory.shared.api.FlightJourneyDto
+import io.tripventory.compose.flight.journey.preparedJourney
 import io.tripventory.shared.api.AirportSnapshotEntryDto
 import io.tripventory.shared.api.DateOnlyFlightDto
 import io.tripventory.shared.api.FlightActivityDto
@@ -42,7 +42,7 @@ import kotlin.time.Instant
 internal val LocalWindowCatalogue = staticCompositionLocalOf<PlaceOfflineCatalogue?> { null }
 
 internal fun SavedFlightOption.windowDeadline(zoneId: String?, revised: String?): Instant? {
-    if (status in setOf("CANCELLED", "COMPLETED", "DIVERTED") || actualDepartureLocal != null) return null
+    if (status in setOf("CANCELLED", "COMPLETED", "DIVERTED") || actualDepartureLocal != null || actualArrivalLocal != null) return null
     if (!dateOnly) return (revised ?: scheduledDepartureInstant)?.let { runCatching { Instant.parse(it) }.getOrNull() }
     val last = departureSpanEnd ?: scheduledDepartureLocal ?: return null
     return runCatching {
@@ -84,6 +84,7 @@ internal suspend fun loadWindow(
     catalogue: PlaceOfflineCatalogue?,
     language: String,
 ): WindowModel? {
+    if (cache.privateReadDenied(OfflineReadCache.flightJourneyReadScope(flight.id))) return null
     val origin = airports[flight.originIata]
     val destination = airports[flight.destinationIata]
     val zone = origin?.timeZoneId ?: flight.departureZone.takeIf { it.isNotBlank() }
@@ -99,8 +100,8 @@ internal suspend fun loadWindow(
         }
     if (!flight.dateOnly && timed == null) return null
     val pack = timed?.let { row -> currentHandoffPack(row,
-        cache.load(OfflineReadCache.KEY_FLIGHT_PACKS, ListSerializer(FlightJourneyDto.serializer()))
-            ?.singleOrNull { it.flightId == row.id }) }
+        cache.preparedJourney(row.id)) }
+    if (pack?.phase == "LANDED") return null
     val prepared = pack?.let { PreviewInput.from(it) as? PreviewInputResult.Ready }
     // Date-only evidence must never acquire a clock from an old timed pack.
     val deadline = flight.windowDeadline(zone, pack?.revisedDepartureUtc?.takeIf { prepared != null }) ?: return null
@@ -133,24 +134,27 @@ internal fun BestWindowCard(
     if (cache == null || flight.status in setOf("CANCELLED", "COMPLETED", "DIVERTED")) return
     val catalogue = LocalWindowCatalogue.current
     val revision = catalogue?.snapshotUpdates?.collectAsState()?.value
-    val scopes = io.tripventory.compose.explore.handoffPrivateScopes
+    val scopes = io.tripventory.compose.explore.handoffPrivateScopes + OfflineReadCache.flightJourneyReadScope(flight.id)
+    val packAccess = cache.flightPackAccess.collectAsState().value
     val frame = io.tripventory.compose.privateHistoryFrame(cache, scopes)
     val stamp = cache.privateReadRevocations.value
-    if (frame.denied || !io.tripventory.compose.explore.handoffReadCurrent(cache, stamp)) return
+    if (frame.denied || !io.tripventory.compose.explore.handoffFlightReadCurrent(cache, stamp, flight.id)) return
     val latestFlight by rememberUpdatedState(flight)
     val latestCache by rememberUpdatedState(cache)
     val guardedOpen: ((String) -> Unit)? = onOpenPlace?.let { open ->
         { placeId ->
             if (latestFlight == flight && latestCache === cache &&
-                io.tripventory.compose.explore.handoffReadCurrent(cache, stamp)) open(placeId)
+                cache.flightPackAccess.value == packAccess &&
+                io.tripventory.compose.explore.handoffFlightReadCurrent(cache, stamp, flight.id)) open(placeId)
         }
     }
-    key(airports, cache, catalogue, revision, strings.language, frame.key) {
+    key(airports, cache, catalogue, revision, strings.language, frame.key, packAccess) {
         WindowContent(flight, strings, guardedOpen) {
             withContext(Dispatchers.Default) {
                 val result = loadWindow(flight, airports, cache, catalogue, strings.language.code)
                 kotlinx.coroutines.currentCoroutineContext().ensureActive()
-                result.takeIf { io.tripventory.compose.explore.handoffReadCurrent(cache, stamp) }
+                result.takeIf { cache.flightPackAccess.value == packAccess &&
+                    io.tripventory.compose.explore.handoffFlightReadCurrent(cache, stamp, flight.id) }
             }
         }
     }

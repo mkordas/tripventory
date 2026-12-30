@@ -57,15 +57,22 @@ internal fun handoffReadCurrent(cache: OfflineReadCache, stamp: PrivateReadRevoc
         stamp.currentFor(cache.privateReadRevocations.value, it) && !cache.privateReadDenied(it)
     }
 
+internal fun handoffFlightReadCurrent(cache: OfflineReadCache, stamp: PrivateReadRevocations, id: String): Boolean {
+    val scope = OfflineReadCache.flightJourneyReadScope(id)
+    return handoffReadCurrent(cache, stamp) && stamp.currentFor(cache.privateReadRevocations.value, scope) &&
+        !cache.privateReadDenied(scope)
+}
+
 /** The actual list is authorized under its producing cache and scope epochs, never a later render's stamp. */
 internal data class HandoffProjection(
     val owner: OfflineReadCache,
     val stamp: PrivateReadRevocations,
     val routes: List<HandoffRoute>,
+    val packGeneration: Long,
 ) {
     fun visible(cache: OfflineReadCache, now: Instant): List<HandoffRoute> =
-        if (owner !== cache || !handoffReadCurrent(cache, stamp)) emptyList()
-        else routes.filter { it.inCurrentWindow(now) }
+        if (owner !== cache || !handoffReadCurrent(cache, stamp) || cache.flightPackAccess.value.generation != packGeneration) emptyList()
+        else routes.filter { handoffFlightReadCurrent(cache, stamp, it.input.flightId) && it.inCurrentWindow(now) }
 
     fun canChoose(cache: OfflineReadCache, route: HandoffRoute, now: Instant): Boolean =
         route in visible(cache, now)
@@ -86,10 +93,11 @@ internal suspend fun loadHandoffProjection(
 ): HandoffProjection? {
     currentCoroutineContext().ensureActive()
     if (!handoffReadCurrent(cache, stamp)) return null
+    val packGeneration = cache.flightPackAccess.value.generation
     val routes = source()
     currentCoroutineContext().ensureActive()
-    if (!handoffReadCurrent(cache, stamp)) return null
-    return HandoffProjection(cache, stamp, routes)
+    if (!handoffReadCurrent(cache, stamp) || cache.flightPackAccess.value.generation != packGeneration) return null
+    return HandoffProjection(cache, stamp, routes.filter { handoffFlightReadCurrent(cache, stamp, it.input.flightId) }, packGeneration)
 }
 
 private fun AirportSnapshotEntryDto.point() = latitude?.let { lat -> longitude?.let { GeoPoint(lat, it) } }
@@ -108,9 +116,11 @@ internal suspend fun loadHandoffRoutes(
 ): List<HandoffRoute> = withContext(Dispatchers.Default) {
     val stamp = cache.privateReadRevocations.value
     if (!handoffReadCurrent(cache, stamp)) return@withContext emptyList()
+    val packGeneration = cache.flightPackAccess.value.generation
     val routes = loadRoutes(cache, airports, places, language, candidates, now)
     currentCoroutineContext().ensureActive()
-    routes.takeIf { handoffReadCurrent(cache, stamp) }.orEmpty()
+    routes.takeIf { handoffReadCurrent(cache, stamp) && cache.flightPackAccess.value.generation == packGeneration }
+        .orEmpty().filter { handoffFlightReadCurrent(cache, stamp, it.input.flightId) }
 }
 
 /** Resolve only current timed history. Prepared packs are optional evidence, not authority to
@@ -145,6 +155,7 @@ internal fun handoffInput(
     val actualDestination = handoffAirportCode(flight.actualDestinationIata)
     val destination = if (flight.status == "DIVERTED") actualDestination ?: return null else scheduledDestination
     val journey = currentHandoffPack(flight, prepared)
+    if (journey?.phase == "LANDED") return null
     val result = journey?.let { PreviewInput.from(it) as? PreviewInputResult.Ready }
         ?: PreviewInput.from(flight, airportPoint(origin), airportPoint(destination)) as? PreviewInputResult.Ready
     return result?.input?.takeIf { it.origin.iataCode == origin && it.destination.iataCode == destination }
@@ -171,6 +182,7 @@ private suspend fun loadRoutes(
     val eligible = flights.groupBy { it.id }.values.mapNotNull { rows ->
         val flight = rows.singleOrNull() ?: return@mapNotNull null
         val saved = current[flight.id] ?: return@mapNotNull null
+        if (cache.privateReadDenied(OfflineReadCache.flightJourneyReadScope(flight.id))) return@mapNotNull null
         if (saved.dateOnly || saved.rowVersion != flight.rowVersion || saved.status != flight.status ||
             saved.originIata != flight.flight.originIata || saved.destinationIata != flight.flight.destinationIata ||
             saved.actualDestinationIata != flight.actualDestinationIata ||

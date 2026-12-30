@@ -536,9 +536,12 @@ internal fun ExploreMapScreen(
     val handoffFrame = io.tripventory.compose.privateHistoryFrame(readCache, handoffPrivateScopes)
     val handoffStamp = readCache.privateReadRevocations.value
     val handoffCandidates = remember(ledgerFlights) { ledgerFlights?.handoffCandidates() }
+    val handoffPack = readCache.flightPackAccess.collectAsState().value
+    val handoffJourneyScopes = handoffCandidates.orEmpty().map { OfflineReadCache.flightJourneyReadScope(it.id) }
+    val handoffJourneyFrame = io.tripventory.compose.privateHistoryFrame(readCache, handoffJourneyScopes)
     val handoffSource: (suspend () -> List<io.tripventory.shared.flight.preview.HandoffRoute>)? =
         remember(accountNamespace, readCache, airportCatalogue, airportRevision, placeCatalogue, uiState.catalogue?.version,
-            strings.language.code, handoffCandidates, handoffFrame.key, handoffFrame.denied) {
+            strings.language.code, handoffCandidates, handoffFrame.key, handoffFrame.denied, handoffJourneyFrame.key, handoffPack) {
             handoffCandidates?.takeIf { handoffReadCurrent(readCache, handoffStamp) && !handoffFrame.denied }?.let { candidates ->
                 suspend {
                     if (!handoffReadCurrent(readCache, handoffStamp)) emptyList()

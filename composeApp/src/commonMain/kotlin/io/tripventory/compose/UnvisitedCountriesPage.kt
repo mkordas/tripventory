@@ -17,8 +17,11 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -37,7 +40,9 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -61,10 +66,30 @@ internal fun easiestFirst(countries: List<CountryItemDto>): List<CountryItemDto>
 @Composable
 internal fun UnvisitedCountriesDialog(unvisited: List<CountryItemDto>, onClose: () -> Unit) {
     val strings = LocalUiStrings.current
+    val focus = LocalFocusManager.current
+    val quickActions = LocalPlaceQuickActions.current
     val sorted = remember(unvisited) { easiestFirst(unvisited) }
     // Closing can be asked for twice in one frame (button, backdrop and Escape); only the first one counts.
     var closing by remember { mutableStateOf(false) }
     val close = { if (!closing) { closing = true; onClose() } }
+    var selectedCountry by remember(unvisited) { mutableStateOf<CountryItemDto?>(null) }
+    val activeCountry = selectedCountry
+    if (activeCountry != null && quickActions != null) {
+        UnvisitedPlaceActionDialog(
+            target = PlaceActionTarget.Country(
+                mapKey = activeCountry.mapKey,
+                name = activeCountry.name,
+                countryItem = activeCountry,
+            ),
+            actions = quickActions,
+            onDismiss = { selectedCountry = null },
+            onNavigateAway = {
+                selectedCountry = null
+                close()
+            },
+        )
+        return
+    }
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
     val scrolled by remember { derivedStateOf { listState.firstVisibleItemIndex > 6 } }
@@ -97,7 +122,7 @@ internal fun UnvisitedCountriesDialog(unvisited: List<CountryItemDto>, onClose: 
                                 Text(strings.text(UiTextWorld.OVERVIEW_UNVISITED_SUBTITLE), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                             TextButton(
-                                onClick = { close() },
+                                onClick = { focus.clearFocus(force = true); close() },
                                 modifier = Modifier.semantics { contentDescription = strings.text(UiTextWorld.OVERVIEW_UNVISITED_CLOSE) }.testTag("overview-unvisited-back")
                             ) { Text("✕  " + strings.text(UiTextWorld.OVERVIEW_UNVISITED_CLOSE)) }
                         }
@@ -107,9 +132,16 @@ internal fun UnvisitedCountriesDialog(unvisited: List<CountryItemDto>, onClose: 
                         LazyColumn(state = listState, modifier = Modifier.fillMaxSize().padding(horizontal = 20.dp)) {
                             itemsIndexed(sorted) { index, country ->
                                 if (index > 0) HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f))
+                                val canClick = quickActions != null || openProfile != null
                                 Row(
                                     Modifier.fillMaxWidth()
-                                        .then(if (openProfile != null) Modifier.clickable { close(); openProfile(country.mapKey) } else Modifier)
+                                        .then(
+                                            if (canClick) Modifier.clickable(role = Role.Button) {
+                                                focus.clearFocus(force = true)
+                                                if (quickActions != null) selectedCountry = country
+                                                else { close(); openProfile?.invoke(country.mapKey) }
+                                            } else Modifier
+                                        )
                                         .padding(vertical = 8.dp).testTag("overview-unvisited-row"),
                                     verticalAlignment = Alignment.CenterVertically,
                                     horizontalArrangement = Arrangement.spacedBy(12.dp)
@@ -120,6 +152,14 @@ internal fun UnvisitedCountriesDialog(unvisited: List<CountryItemDto>, onClose: 
                                         Text(strings.visitorsLine(country.annualVisitors), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                     }
                                     CountryRarity.of(country.annualVisitors)?.let { RarityBadge(it.tier) }
+                                    if (canClick) {
+                                        Icon(
+                                            imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                                            contentDescription = null,
+                                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            modifier = Modifier.size(18.dp),
+                                        )
+                                    }
                                 }
                             }
                         }

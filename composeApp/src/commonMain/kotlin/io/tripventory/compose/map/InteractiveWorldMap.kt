@@ -163,6 +163,7 @@ internal fun InteractiveWorldMapBox(
                         .matchParentSize()
                         .clip(RoundedCornerShape(cornerRadius))
                         .background(oceanColor)
+                        .mapPinchRegion()
                         .semantics { contentDescription = description }
                         .pointerInput(viewport) {
                             detectTransformGestures { focus, panChange, zoomChange, _ ->

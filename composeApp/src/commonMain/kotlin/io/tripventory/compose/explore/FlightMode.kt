@@ -107,16 +107,29 @@ internal fun WindowPanel(
     var retry by remember(session) { mutableIntStateOf(0) }
     val privateFrame = io.tripventory.compose.privateHistoryFrame(cache, handoffPrivateScopes)
     var estimateStamp by remember(session, cache) { mutableStateOf<PrivateReadRevocations?>(null) }
-    LaunchedEffect(session, cache, privateFrame.key, privateFrame.denied) {
-        if (session.estimated && estimateStamp?.let { handoffReadCurrent(cache, it) } != true) {
+    var estimateFlightId by remember(session, cache) { mutableStateOf<String?>(null) }
+    var estimatePackGeneration by remember(session, cache) { mutableStateOf<Long?>(null) }
+    val packAccess = cache.flightPackAccess.collectAsState().value
+    val estimateFrame = io.tripventory.compose.privateHistoryFrame(cache,
+        listOfNotNull(estimateFlightId?.let { OfflineReadCache.flightJourneyReadScope(it) }))
+    fun estimateCurrent(): Boolean {
+        val stamp = estimateStamp ?: return false
+        val id = estimateFlightId ?: return false
+        return cache.flightPackAccess.value.allowed && cache.flightPackAccess.value.generation == estimatePackGeneration &&
+            handoffFlightReadCurrent(cache, stamp, id)
+    }
+    LaunchedEffect(session, cache, privateFrame.key, privateFrame.denied, estimateFrame.key, packAccess) {
+        if (session.estimated && !estimateCurrent()) {
             session.position = null
             session.course = null
             session.selected = null
             session.estimated = false
             estimateStamp = null
+            estimateFlightId = null
+            estimatePackGeneration = null
         }
     }
-    LaunchedEffect(session, retry) {
+    LaunchedEffect(session, cache, retry) {
         var previous: DeviceLocationSample? = null
         var hadFix = false
         var firstAttempt = true
@@ -140,10 +153,17 @@ internal fun WindowPanel(
                 session.speed = null
                 session.height = null
                 val historyStamp = cache.privateReadRevocations.value
+                val generation = cache.flightPackAccess.value.generation
                 val itinerary = if (handoffReadCurrent(cache, historyStamp)) cache.currentPreparedFlight() else null
-                val estimate = itinerary?.restoreEstimate()?.currentPosition
-                    ?.takeIf { handoffReadCurrent(cache, historyStamp) }
+                val estimate = itinerary?.let { route ->
+                    route.restoreEstimate()?.currentPosition?.takeIf {
+                        handoffFlightReadCurrent(cache, historyStamp, route.flightId) &&
+                            cache.flightPackAccess.value.allowed && cache.flightPackAccess.value.generation == generation
+                    }
+                }
                 estimateStamp = historyStamp.takeIf { estimate != null }
+                estimateFlightId = itinerary?.flightId?.takeIf { estimate != null }
+                estimatePackGeneration = generation.takeIf { estimate != null }
                 session.position = estimate?.let { GeoPoint(it.latitude, it.longitude) }
                 session.course = estimate?.headingDegrees
                 session.estimated = estimate != null
@@ -160,10 +180,10 @@ internal fun WindowPanel(
                 if (itinerary != null && estimate != null && arrival != null) {
                     while (Clock.System.now() < arrival) {
                         delay(15_000L)
-                        if (!handoffReadCurrent(cache, historyStamp)) break
+                        if (!estimateCurrent()) break
                         val next = cache.currentPreparedFlight()?.takeIf { it.flightId == itinerary.flightId }
                             ?.restoreEstimate()?.currentPosition
-                            ?.takeIf { handoffReadCurrent(cache, historyStamp) } ?: break
+                            ?.takeIf { estimateCurrent() } ?: break
                         session.position = GeoPoint(next.latitude, next.longitude)
                         session.course = next.headingDegrees
                     }
@@ -207,11 +227,11 @@ internal fun WindowPanel(
     // Neither a cancelled load nor an expired itinerary can publish a stale choice.
     val handoffLoadStamp = cache.privateReadRevocations.value
     val latestHandoffSource by rememberUpdatedState(handoffSource)
-    var handoffProjection by remember(session, cache, handoffSource, privateFrame.key, privateFrame.denied) {
+    var handoffProjection by remember(session, cache, handoffSource, privateFrame.key, privateFrame.denied, packAccess) {
         mutableStateOf<HandoffProjection?>(null)
     }
-    var handoffChosen by remember(session, cache, handoffSource, privateFrame.key, privateFrame.denied) { mutableStateOf<HandoffRoute?>(null) }
-    LaunchedEffect(session, cache, handoffSource, privateFrame.key, privateFrame.denied) {
+    var handoffChosen by remember(session, cache, handoffSource, privateFrame.key, privateFrame.denied, packAccess) { mutableStateOf<HandoffRoute?>(null) }
+    LaunchedEffect(session, cache, handoffSource, privateFrame.key, privateFrame.denied, packAccess) {
         handoffProjection = handoffSource?.takeUnless { privateFrame.denied }?.let { source ->
             io.tripventory.compose.cancellableRunCatching {
                 loadHandoffProjection(cache, handoffLoadStamp, source)
@@ -233,7 +253,7 @@ internal fun WindowPanel(
         }
     }
     val point = session.position.takeUnless {
-        session.estimated && estimateStamp?.let { handoffReadCurrent(cache, it) } != true
+        session.estimated && !estimateCurrent()
     }
     val choices = remember(index, point, session.course, session.speed, preferred, session.height) {
         if (point == null) emptyList() else index?.windowViews(point, session.course, session.speed, session.height, preferred.takeIf { session.course != null }).orEmpty()

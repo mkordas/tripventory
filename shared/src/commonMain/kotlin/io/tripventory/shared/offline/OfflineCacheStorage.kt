@@ -1,5 +1,7 @@
 package io.tripventory.shared.offline
 
+import com.russhwolf.settings.Settings
+
 /** Monotonic in-memory revocations distinguish a new authorization from stale rendered data. */
 data class PrivateReadRevocations(val accountEpoch: Long = 0, val scopes: Map<String, Long> = emptyMap()) {
     fun currentFor(other: PrivateReadRevocations, scope: String): Boolean =
@@ -26,4 +28,14 @@ class SessionCacheStorage : OfflineCacheStorage {
     override fun getStringOrNull(key: String) = values[key]
     override fun putString(key: String, value: String) { values[key] = value }
     override fun remove(key: String) { values.remove(key) }
+}
+
+class SettingsCacheStorage(private val settings: Settings = Settings()) : OfflineCacheStorage {
+    override fun getStringOrNull(key: String): String? = settings.getStringOrNull(key)
+    override fun putString(key: String, value: String) {
+        settings.putString(key, value)
+    }
+    override fun remove(key: String) {
+        settings.remove(key)
+    }
 }
