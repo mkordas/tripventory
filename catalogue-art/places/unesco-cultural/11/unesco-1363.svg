@@ -4,6 +4,8 @@
     <path class="t-mid" d="M9 83L48 79 88 82 75 86 19 85Z"/>
   </g>
   <g id="subject">
+    <path class="t-mid" d="M5 38V28L14 12 20 20 27 16 32 30 20 39ZM61 30L73 13 78 18 83 8 91 23V39H74Z"/>
+    <path class="t-light" d="M8 24L14 12 20 20 16 18 14 22 12 19ZM74 25L83 8 90 22 84 18 81 22 79 19Z"/>
     <path class="t-ink" d="M14 61V40L35 13 77 23 84 42V61H78V81H71V62H58V77H52V62H37V83H30V62H22V78H16V61Z"/>
     <path class="t-shade" d="M35 25L83 38V58L35 56Z"/>
     <path class="t-light" d="M17 45L35 23 52 45V56H17Z"/>
