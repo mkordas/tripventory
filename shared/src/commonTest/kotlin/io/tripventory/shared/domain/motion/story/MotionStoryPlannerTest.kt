@@ -210,6 +210,13 @@ class MotionStoryPlannerTest {
         assertIs<MotionDecodeResult.Success>(MotionScriptDecoder.decode(json, rich.factIds))
     }
 
+    @Test fun contextualStoriesUseTheSelectionHook() {
+        val p = planned(req(rich, StoryContext(StoryContextKind.COLLECTED_ENTITY, ref = "aaaaaaaa-bbbb-4ccc-8ddd-eeeeeeeeeeee")))
+        val hook = p.script.scenes.filterIsInstance<MotionScene.Hook>().single()
+        assertEquals(MotionStoryKeys.HOOK_SELECTION, hook.headlineKey)
+        assertTrue(MotionStoryKeys.HOOK_SELECTION in MotionStoryKeys.framing(StoryContextKind.COLLECTED_ENTITY, true))
+    }
+
     @Test fun largeHistoryStaysBounded() {
         val many = (1..400).map { fact("currentWorldSet", MotionFactKind.SET_PROGRESS, cur, MotionFactValue.Count(it.toLong() % 7 + 1, 10), "s$it") }
         val p = planned(req(snap(*many.toTypedArray())).copy(duration = StoryDuration.STANDARD_30S))

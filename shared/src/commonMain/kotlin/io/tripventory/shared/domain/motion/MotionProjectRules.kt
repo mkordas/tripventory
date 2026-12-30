@@ -11,6 +11,7 @@ class MotionProjectScript internal constructor(
     val year: Int?,
     val canonicalJson: String,
     val hash: String,
+    val context: StoryContext,
 )
 
 sealed interface MotionProjectScriptResult {
@@ -45,13 +46,13 @@ object MotionProjectRules {
                 found.checkHeader(purpose, context, locale, privacy, snapshot)
                 found.setFrame(context, scenes.any { it.factRefList.isNotEmpty() })
                 scenes.forEachIndexed { i, scene -> found.checkScene(scene, "$.scenes[$i]") }
-                MotionProjectScript(schemaVersion, format, locale, context.year, decoded.result.canonicalJson, decoded.result.hash)
+                MotionProjectScript(schemaVersion, format, locale, context.year, decoded.result.canonicalJson, decoded.result.hash, context)
             }
             is MotionDocumentResult.Composition -> with(decoded.script) {
                 found.checkHeader(purpose, context, locale, privacy, snapshot)
                 found.setFrame(context, scenes.any { scene -> scene.nodes.any { factIds(it.content).isNotEmpty() } })
                 scenes.forEachIndexed { i, scene -> found.checkScene(scene, "$.scenes[$i]") }
-                MotionProjectScript(schemaVersion, format, locale, context.year, decoded.canonicalJson, decoded.hash)
+                MotionProjectScript(schemaVersion, format, locale, context.year, decoded.canonicalJson, decoded.hash, context)
             }
         }
         return if (found.errors.isEmpty()) MotionProjectScriptResult.Valid(script) else MotionProjectScriptResult.Invalid(found.errors)
@@ -80,8 +81,8 @@ object MotionProjectRules {
         ) {
             if (purpose != MotionPurpose.PERSONAL_PRIVATE) {
                 err("$.purpose", MotionErrorCode.INVALID_CONTEXT, "personal projects only")
-            } else if (context.kind != StoryContextKind.LIFETIME && context.kind != StoryContextKind.YEAR) {
-                err("$.context.kind", MotionErrorCode.INVALID_CONTEXT, "LIFETIME or YEAR required")
+            } else if (!context.kind.personal) {
+                err("$.context.kind", MotionErrorCode.INVALID_CONTEXT, "personal story context required")
             }
             if (snapshot == null) return
             if (locale != snapshot.locale) err("$.locale", MotionErrorCode.INVALID_CONTEXT, "approved facts use another locale")
