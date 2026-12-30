@@ -17,19 +17,43 @@ class AutopilotWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     fun `autopilot full-screen cockpit, interactive 2D-3D map, export, travel together guest and offline packs`() = withFailureArtifact {
-        // Seed a real synthetic historical road trip + segment via the local backend API.
-        val createTripBody = """{"title":"Synthetic Garda Loop","captureMode":"HISTORICAL_ROUTE","travelMode":"CAR","startsOn":"2026-07-10","endsOn":"2026-07-10"}"""
-        val tripResp = httpClient.send(
-            backendRequest("/api/v1/road-trips/historical")
+        // Seed a real synthetic recorded road trip with Lake Garda GPS points + segment via the local backend API.
+        val startResp = httpClient.send(
+            backendRequest("/api/v1/road-trips/recordings")
                 .timeout(Duration.ofSeconds(10))
                 .header("Content-Type", "application/json")
-                .POST(HttpRequest.BodyPublishers.ofString(createTripBody))
+                .POST(HttpRequest.BodyPublishers.ofString("""{"title":"Synthetic Garda Loop","travelMode":"CAR"}"""))
                 .build(),
             HttpResponse.BodyHandlers.ofString()
         )
-        assertTrue(tripResp.statusCode() in 200..299, "Seeding road trip failed: ${tripResp.statusCode()} ${tripResp.body()}")
-        val tripId = com.google.gson.JsonParser.parseString(tripResp.body()).asJsonObject.get("id").asString
-        val segBody = """{"segments":[{"id":"e2e-seg-1","tripId":"$tripId","mode":"FERRY","confidence":0.95,"reason":"PORT_TO_PORT","rulesVersion":"autopilot-rules-v1","provenance":"OBSERVED","startEpochMillis":1783670400000,"endEpochMillis":1783671600000,"startZoneId":"UTC","endZoneId":"UTC","startLocalDate":"2026-07-10","endLocalDate":"2026-07-10","startSequenceNo":0,"endSequenceNo":5,"distanceMeters":4600.0,"elevationGainMeters":0.0,"isPrivate":false,"isTransit":false,"manualOverride":false,"rowVersion":1}]}"""
+        assertTrue(startResp.statusCode() in 200..299, "Starting road trip recording failed: ${startResp.statusCode()} ${startResp.body()}")
+        val tripId = com.google.gson.JsonParser.parseString(startResp.body()).asJsonObject.get("id").asString
+        val pointsBody = """{"points":[
+            {"clientSampleId":"00000000-0000-4000-8000-000000000101","sequenceNo":0,"recordedAt":"2026-07-10T10:00:00Z","latitude":45.765,"longitude":10.810,"accuracyMeters":6.0,"speedMetersPerSecond":4.5},
+            {"clientSampleId":"00000000-0000-4000-8000-000000000102","sequenceNo":1,"recordedAt":"2026-07-10T10:01:00Z","latitude":45.775,"longitude":10.806,"accuracyMeters":6.0,"speedMetersPerSecond":4.5},
+            {"clientSampleId":"00000000-0000-4000-8000-000000000103","sequenceNo":2,"recordedAt":"2026-07-10T10:02:00Z","latitude":45.785,"longitude":10.802,"accuracyMeters":6.0,"speedMetersPerSecond":4.5},
+            {"clientSampleId":"00000000-0000-4000-8000-000000000104","sequenceNo":3,"recordedAt":"2026-07-10T10:03:00Z","latitude":45.795,"longitude":10.798,"accuracyMeters":6.0,"speedMetersPerSecond":4.5},
+            {"clientSampleId":"00000000-0000-4000-8000-000000000105","sequenceNo":4,"recordedAt":"2026-07-10T10:04:00Z","latitude":45.805,"longitude":10.794,"accuracyMeters":6.0,"speedMetersPerSecond":4.5},
+            {"clientSampleId":"00000000-0000-4000-8000-000000000106","sequenceNo":5,"recordedAt":"2026-07-10T10:05:00Z","latitude":45.814,"longitude":10.790,"accuracyMeters":6.0,"speedMetersPerSecond":4.5}
+        ]}"""
+        val ptsResp = httpClient.send(
+            backendRequest("/api/v1/road-trips/$tripId/points")
+                .timeout(Duration.ofSeconds(10))
+                .header("Content-Type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString(pointsBody))
+                .build(),
+            HttpResponse.BodyHandlers.ofString()
+        )
+        assertEquals(200, ptsResp.statusCode(), "Seeding road trip points failed: ${ptsResp.body()}")
+        val stopResp = httpClient.send(
+            backendRequest("/api/v1/road-trips/$tripId/stop")
+                .timeout(Duration.ofSeconds(10))
+                .POST(HttpRequest.BodyPublishers.noBody())
+                .build(),
+            HttpResponse.BodyHandlers.ofString()
+        )
+        assertTrue(stopResp.statusCode() in 200..299, "Stopping road trip recording failed: ${stopResp.statusCode()} ${stopResp.body()}")
+        val segBody = """{"segments":[{"id":"e2e-seg-1","tripId":"$tripId","mode":"FERRY","confidence":0.95,"reason":"PORT_TO_PORT","rulesVersion":"autopilot-rules-v1","provenance":"OBSERVED","startEpochMillis":1783677600000,"endEpochMillis":1783677900000,"startZoneId":"UTC","endZoneId":"UTC","startLocalDate":"2026-07-10","endLocalDate":"2026-07-10","startSequenceNo":0,"endSequenceNo":5,"distanceMeters":5700.0,"elevationGainMeters":0.0,"isPrivate":false,"isTransit":false,"manualOverride":false,"rowVersion":1}]}"""
         val segResp = httpClient.send(
             backendRequest("/api/v1/road-trips/$tripId/segments")
                 .timeout(Duration.ofSeconds(10))
@@ -64,7 +88,7 @@ class AutopilotWebE2ETest : WebE2ESupport() {
         liveScreen.waitFor()
         assertThat(page.locator("#autopilot-live-map")).isVisible()
         assertThat(page.locator("#autopilot-map-attribution")).isVisible()
-        captureResponsiveEvidence("autopilot-live-desktop", "autopilot-live-mobile", page.locator("#autopilot-back-btn"), phoneBottomInset = 12.0)
+        captureResponsiveEvidence("autopilot-live-desktop", "autopilot-live-mobile", page.locator("#autopilot-back-btn"), phoneBottomInset = 12.0, restoreListGeometry = false)
 
         // 4. Interactive map controls: toggle 2D/3D, zoom in, recenter.
         page.locator("#autopilot-map-3d-toggle").clickCompose()
@@ -73,19 +97,31 @@ class AutopilotWebE2ETest : WebE2ESupport() {
 
         // 5. Exercise tabs: Discoveries (0), Radar (1), Segments (2), Replay/Export (3), Recap (4), Together (5).
         page.locator("#autopilot-tab-2").clickCompose()
-        assertThat(page.locator("#autopilot-seg-e2e-seg-1")).isVisible()
+        val segCard = page.locator("#autopilot-seg-e2e-seg-1")
+        segCard.scrollComposeIntoView()
+        assertThat(segCard).isVisible()
         page.locator("#autopilot-tab-3").clickCompose()
-        page.locator("#autopilot-duration-0").clickCompose()
-        page.locator("#autopilot-export-btn").clickCompose()
+        val durChip = page.locator("#autopilot-duration-0")
+        durChip.scrollComposeIntoView()
+        durChip.clickCompose()
+        val exportBtn = page.locator("#autopilot-export-btn")
+        exportBtn.scrollComposeIntoView()
+        exportBtn.clickCompose()
         page.locator("#autopilot-export-status").waitFor()
         page.locator("#autopilot-tab-4").clickCompose()
-        assertThat(page.locator("#autopilot-records-card")).isVisible()
+        val recordsCard = page.locator("#autopilot-records-card")
+        recordsCard.scrollComposeIntoView()
+        assertThat(recordsCard).isVisible()
 
         // 6. Travel Together: create expiring invite + QR, verify guest route works, then revoke and verify uniform unavailable!
         page.locator("#autopilot-tab-5").clickCompose()
-        page.locator("#autopilot-together-create").clickCompose()
+        val createBtn = page.locator("#autopilot-together-create")
+        createBtn.scrollComposeIntoView()
+        createBtn.clickCompose()
         page.locator("#autopilot-together-qr").waitFor()
-        val inviteText = page.locator("#autopilot-together-invite-card").textContent() ?: ""
+        val urlLoc = page.locator("#autopilot-together-invite-url")
+        urlLoc.waitFor()
+        val inviteText = (urlLoc.getAttribute("aria-label").orEmpty() + " " + urlLoc.textContent().orEmpty())
         val tokenMatch = Regex("#/together/([A-Za-z0-9_-]+)").find(inviteText)
         assertTrue(tokenMatch != null, "Expected real #/together/<token> link in invite card: $inviteText")
         val token = tokenMatch!!.groupValues[1]
@@ -99,7 +135,10 @@ class AutopilotWebE2ETest : WebE2ESupport() {
         }
 
         // Revoke share from owner cockpit -> guest sees uniform unavailable state.
-        page.locator("[data-testid^='autopilot-share-revoke-'], [id^='autopilot-share-revoke-']").first().clickCompose()
+        val revokeBtn = page.locator("[id^='autopilot-share-revoke-']").first()
+        revokeBtn.waitFor()
+        revokeBtn.scrollComposeIntoView()
+        revokeBtn.clickCompose()
         val guestRevokedPage = context.newPage()
         try {
             guestRevokedPage.navigate("$webBaseUrl/#/together/$token")
@@ -110,14 +149,18 @@ class AutopilotWebE2ETest : WebE2ESupport() {
 
         // 7. Settings Privacy & Offline Region Packs (zero CARTO tiles).
         page.locator("#autopilot-back-btn").clickCompose()
-        page.locator("#navigation-settings").clickCompose()
+        page.navigate("$webBaseUrl/#/settings/privacy")
         val settings = page.locator("#autopilot-settings-section")
-        settings.scrollComposeIntoView()
         settings.waitFor()
+        settings.scrollComposeIntoView()
         captureEvidence("autopilot-settings-desktop", stable = true)
-        page.locator("#autopilot-pack-install-eu-alps-garda").clickComposeInMainList()
-        page.locator("#autopilot-pack-remove-eu-alps-garda").waitFor()
-        page.locator("#autopilot-pack-remove-eu-alps-garda").clickComposeInMainList()
+        val installPack = page.locator("#autopilot-pack-install-eu-alps-garda")
+        installPack.scrollComposeIntoView()
+        installPack.clickCompose()
+        val removePack = page.locator("#autopilot-pack-remove-eu-alps-garda")
+        removePack.waitFor()
+        removePack.scrollComposeIntoView()
+        removePack.clickCompose()
         page.locator("#autopilot-pack-install-eu-alps-garda").waitFor()
     }
 }

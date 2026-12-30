@@ -439,7 +439,12 @@ fun LiveTripScreen(
                                 verticalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
                                 QrCodeCanvas(payload = url, size = 148.dp)
-                                Text(url, style = MaterialTheme.typography.labelSmall, color = TripventorySemanticColors.hub)
+                                Text(
+                                    url,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    color = TripventorySemanticColors.hub,
+                                    modifier = Modifier.testTag("autopilot-together-invite-url")
+                                )
                                 OutlinedButton(
                                     onClick = { platformCopyText(url) },
                                     modifier = Modifier.testTag("autopilot-together-copy")

@@ -300,6 +300,30 @@ class AutopilotAccountController(
             samples = local.first
             segments = local.second
         }
+        if (samples.isEmpty()) {
+            runCatching {
+                val detail = roadTripApi.get(trip.id)
+                if (detail.trackPoints.isNotEmpty()) {
+                    samples = detail.trackPoints.map { pt ->
+                        AutopilotSample(
+                            sampleId = pt.clientSampleId,
+                            sessionId = trip.id,
+                            accountId = accountNamespace,
+                            sequenceNo = pt.sequenceNo,
+                            epochMillis = parseInstantMs(pt.recordedAt) ?: 0L,
+                            zoneId = "UTC",
+                            localDate = pt.recordedAt.take(10),
+                            latitude = pt.latitude,
+                            longitude = pt.longitude,
+                            accuracyMeters = pt.accuracyMeters,
+                            altitudeMeters = pt.altitudeMeters,
+                            speedMps = pt.speedMetersPerSecond,
+                            headingDeg = pt.headingDegrees
+                        )
+                    }
+                }
+            }.onFailure { if (it is CancellationException) throw it }
+        }
         runCatching {
             val remoteSegs = autopilotApi.listSegments(trip.id)
             if (remoteSegs.isNotEmpty()) {
