@@ -348,6 +348,28 @@ internal fun AirportChipDialog(iata: String, airports: Map<String, AirportSnapsh
                     AirportCollectorDetails(airport, counters = null, showExplanation = false)
                 }
             }
+            LocalPlaceQuickActions.current?.let { qa ->
+                val focus = androidx.compose.ui.platform.LocalFocusManager.current
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                ) {
+                    FilledTonalButton(
+                        onClick = { focus.clearFocus(force = true); onDismiss(); qa.onAddFlight() },
+                        modifier = Modifier.testTag("airport-chip-add-flight"),
+                    ) {
+                        Icon(StatIcons.FlightTakeoff, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Text(strings.text(UiTextWorld.OVERVIEW_COUNTRY_ADD_FLIGHT), modifier = Modifier.padding(start = 6.dp))
+                    }
+                    TextButton(
+                        onClick = { focus.clearFocus(force = true); onDismiss(); qa.onOpenEntityCard(airport.geoEntityId, false) },
+                        modifier = Modifier.testTag("airport-chip-open-profile"),
+                    ) {
+                        Text(strings.text(UiTextPlaceActions.OPEN_AIRPORT_PROFILE))
+                    }
+                }
+            }
         }
     }
 }
