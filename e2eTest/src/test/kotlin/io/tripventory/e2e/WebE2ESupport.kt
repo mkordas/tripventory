@@ -811,8 +811,11 @@ abstract class WebE2ESupport {
             val interior = if (bottom) height * 84 / 100 else height * 16 / 100
             return edgeRows.any { distance ->
                 val row = if (bottom) height - 1 - distance else distance
-                columns.count { column -> kotlin.math.abs(luma(image.getRGB(column, row)) -
-                    luma(image.getRGB(column, interior))) >= 10 } * 100 >= columns.size * 85
+                // On the sole dark theme the outline is brighter than its transparent
+                // interior on BOTH edges. Absolute contrast also accepts the bright
+                // passenger progress bar and dark lower edge of an airport card.
+                columns.count { column -> luma(image.getRGB(column, row)) -
+                    luma(image.getRGB(column, interior)) >= 10 } * 100 >= columns.size * 85
             }
         }
         return edge(false) && edge(true)
