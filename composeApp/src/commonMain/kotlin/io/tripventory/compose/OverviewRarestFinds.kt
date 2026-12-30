@@ -268,9 +268,16 @@ internal fun overviewRarityOffset(saved: Int, viewportStart: Int, viewportEnd: I
 internal fun overviewRarityClipped(offset: Int, size: Int, start: Int, end: Int): Boolean =
     size <= 0 || end <= start || overviewRarityOffset(offset, start, end, size) != offset
 
-/** A browser Forward may re-enter only this same previously captured round trip. */
-internal fun mayRearmOverviewRarity(previousOverview: Boolean, sameRoot: Boolean, currentPayload: Boolean,
-    sameGesture: Boolean): Boolean = previousOverview && sameRoot && currentPayload && sameGesture
+/** A browser Forward may retain the inert anchor while its payload is loading.
+ * It may not act until canAcknowledge observes the same authorized shelf and item. */
+internal fun mayRearmOverviewRarity(previousOverview: Boolean, sameRoot: Boolean, currentOwnerStamp: Boolean,
+    sameGesture: Boolean): Boolean = previousOverview && sameRoot && currentOwnerStamp && sameGesture
+
+/** Rearming an inert location must not authorize movement or render a stale payload.
+ * Recheck the live receipt and exact target when the returning shelf actually mounts. */
+internal fun mayAcknowledgeOverviewRarity(ownerAndRouteCurrent: Boolean, shelfVisible: Boolean,
+    ownerStampCurrent: Boolean, payloadCurrent: Boolean, exactRootPresent: Boolean): Boolean =
+    ownerAndRouteCurrent && shelfVisible && ownerStampCurrent && payloadCurrent && exactRootPresent
 
 private enum class RarityLayoutReadiness { WAITING, READY, RETIRED }
 
@@ -418,9 +425,10 @@ internal fun rememberOverviewRarityNavigation(
         }
     fun onOverview(): Boolean = routeState.value == AppRoute.Overview &&
         platformRouteHash().let { it.isBlank() || AppRoutes.parse(it) == AppRoute.Overview }
-    fun canAcknowledge(captured: OverviewRarityAnchor): Boolean =
-        ownerActive.value && onOverview() && visibleNow && captured.currentFor(readCache) &&
-            findsNow.payloadCurrent(readCache) && findsNow.cached?.result?.items?.any { it.geoEntityId == captured.root } == true
+    fun canAcknowledge(captured: OverviewRarityAnchor): Boolean = mayAcknowledgeOverviewRarity(
+        ownerActive.value && onOverview(), visibleNow, captured.currentFor(readCache),
+        findsNow.payloadCurrent(readCache), findsNow.cached?.result?.items?.any { it.geoEntityId == captured.root } == true,
+    )
     fun canRestore(captured: OverviewRarityAnchor): Boolean = readyNow && canAcknowledge(captured)
     LaunchedEffect(route, list, readCache) {
         val departedOverview = previousRoute == AppRoute.Overview
@@ -432,8 +440,7 @@ internal fun rememberOverviewRarityNavigation(
             forwardAnchor = null
             if (anchor == null && previous != null && mayRearmOverviewRarity(
                     departedOverview, root == previous.root,
-                    ownerActive.value && previous.currentFor(readCache) && findsNow.payloadCurrent(readCache) &&
-                        findsNow.cached?.result?.items?.any { it.geoEntityId == previous.root } == true,
+                    ownerActive.value && previous.currentFor(readCache),
                     userScrollEpoch.longValue == previous.userScrollEpoch)) {
                 anchor = previous
             }
@@ -450,7 +457,8 @@ internal fun rememberOverviewRarityNavigation(
             fun currentShelf() = active() && positioned.value && canAcknowledge(captured)
             // Retain the inert, exact round-trip witness even if a predecessor's
             // receipt is temporarily loading. Forward rearm still requires the
-            // same root, live payload, account, revocation stamp and gesture epoch.
+            // same root, account, revocation stamp and gesture epoch. The live
+            // payload remains required before moving or acknowledging the shelf.
             if (active()) forwardAnchor = captured
             // A returning dashboard can mount before the authorized shelf is
             // composed. Wait for its data as well as layout, but retire on any

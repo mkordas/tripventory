@@ -136,6 +136,7 @@ class HistoricalFlightsWebE2ETest : WebE2ESupport() {
             }
         }
         assertEquals(1, requests, "The shelf must wait for an explicit retry")
+        page.locator("#lost-to-time-retry").scrollComposeInMainList(minimumStableMillis = 350L)
         val response = page.waitForResponse({ it.url().endsWith("/api/v1/airports/lost-to-time") }) {
             page.locator("#lost-to-time-retry").clickComposeInMainList(minimumStableMillis = 350L)
         }

@@ -105,16 +105,18 @@
         debug.id = "tv-debug";
         document.body.append(debug);
       }
+      let firstRenderFault = "";
       const report = (state, canvas) => {
         if (!debug) return;
         const size = canvas ? " " + canvas.width + "×" + canvas.height : "";
-        debug.textContent = "TV " + state + " / " + stage() + " DPR " + devicePixelRatio + size;
+        debug.textContent = "TV " + state + " / " + stage() + " DPR " + devicePixelRatio + size + firstRenderFault;
       };
       report("START");
       let recovering = false;
       let recoveryDeadline;
-      let attempts = 0;
+      let rebuilt = false;
       const failed = reason => {
+        clearTimeout(recoveryDeadline);
         if (code.textContent.startsWith("TV-WASM-GC")) return;
         const graphicsLost = reason === "WEBGL-LOST";
         report(reason);
@@ -128,12 +130,34 @@
         code.textContent = "TV-" + reason + " / " + stage();
         code.hidden = error.hidden = retry.hidden = false;
       };
+      // A first-frame exception can stop rendering without a context-loss event.
+      // WebKit can also report asynchronous WebGL setup failures as rejections.
+      const renderFailure = (reason, cause) => {
+        const rendering = stage() === "RENDER";
+        const host = app.querySelector("compose-component");
+        if (debug && rendering && !firstRenderFault) {
+          // Only fixed categories. Never copy exception messages, names or stacks.
+          let kind = "OTHER";
+          try {
+            if (cause instanceof RangeError) kind = "RANGE";
+            else if (cause instanceof TypeError) kind = "TYPE";
+            else if (cause instanceof WebAssembly.RuntimeError) kind = "WASM";
+            else if (cause instanceof DOMException) kind = "DOM";
+          } catch (_) { /* A rejection may contain an opaque object. */ }
+          firstRenderFault = " " + reason + "-" + kind + (host ? "-HOST" : "-NOHOST");
+        }
+        if (rendering && !rebuilt && host) {
+          recover(reason);
+        } else {
+          failed(reason);
+        }
+      };
       const onError = event => {
         if (event.target instanceof HTMLScriptElement) failed("SCRIPT");
-        else if (event instanceof ErrorEvent) failed("RUNTIME");
+        else if (event instanceof ErrorEvent) renderFailure("RUNTIME", event.error);
       };
       const onFailure = () => failed("INIT");
-      const onRejection = () => failed("ASYNC");
+      const onRejection = event => renderFailure("ASYNC", event.reason);
       window.addEventListener("tripventory-startup-failed", onFailure);
       window.addEventListener("error", onError, true);
       window.addEventListener("unhandledrejection", onRejection);
@@ -153,10 +177,10 @@
 
       // Restoring WebGL alone leaves Skia holding invalid GPU resources. Let
       // Compose dispose its old host and rebuild once, even if restore never fires.
-      const recover = () => {
-        if (recovering || attempts >= 1) return failed("WEBGL-LOST");
+      const recover = (reason = "WEBGL-LOST") => {
+        if (recovering && !rebuilt) return; // Several errors can precede the same queued remount.
+        if (rebuilt) return failed(reason);
         recovering = true;
-        attempts++;
         clearTimeout(deadline);
         app.inert = true;
         shell.classList.remove("startup-failed");
@@ -165,10 +189,15 @@
         error.hidden = retry.hidden = code.hidden = true;
         if (!shell.isConnected) document.body.append(shell);
         report("RECOVERING");
-        recoveryDeadline = setTimeout(() => failed("WEBGL-LOST"), 15000);
+        recoveryDeadline = setTimeout(() => failed(reason), 15000);
         setTimeout(() => {
+          // A delayed first draw may already have revealed a healthy viewport.
+          if (!recovering || rebuilt) return;
+          // Only a real remount consumes the single retry. A late successful
+          // draw must leave recovery available for a later GPU loss.
+          rebuilt = true;
           // Compose uses window.devicePixelRatio for both input and rendering.
-          // Only downscale after a loss, and tolerate non-configurable WebKit properties.
+          // Only downscale during recovery, and tolerate non-configurable WebKit properties.
           if (window.devicePixelRatio > 2) {
             try { Object.defineProperty(window, "devicePixelRatio", { configurable: true, value: 2 }); }
             catch (_) { /* Remount at native density. */ }
@@ -215,7 +244,7 @@
           clearTimeout(recoveryDeadline);
           app.inert = false;
           shell.remove();
-          report(recovering ? "RECOVERED" : "READY", canvas);
+          report(rebuilt ? "RECOVERED" : "READY", canvas);
           recovering = false;
           return true;
         };

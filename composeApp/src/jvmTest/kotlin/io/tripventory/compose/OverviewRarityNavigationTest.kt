@@ -250,14 +250,41 @@ class OverviewRarityNavigationTest {
     }
 
     @Test
-    fun `only the same current round trip can be rearmed by Forward`() {
-        assertTrue(mayRearmOverviewRarity(true, true, true, true))
+    fun `only the same authorized round trip can be rearmed by Forward while its payload reloads`() {
+        // Forward retains only an inert location witness. The payload is checked
+        // separately by the navigation effect before moving or acknowledging.
+        assertTrue(mayRearmOverviewRarity(true, true, currentOwnerStamp = true, sameGesture = true))
         assertFalse(mayRearmOverviewRarity(false, true, true, true))
         assertFalse(mayRearmOverviewRarity(true, false, true, true))
         assertFalse(mayRearmOverviewRarity(true, true, false, true))
         assertFalse(mayRearmOverviewRarity(true, true, true, false))
         assertTrue(overviewRarityClipped(0, 0, 0, 500))
         assertTrue(overviewRarityClipped(0, 200, 0, 0))
+    }
+
+    @Test
+    fun `forward witness during receipt loading is inert until the same authorized payload returns`() = runTest {
+        val store = MemoryStore()
+        val cache = OfflineReadCache(store, "return-owner")
+        val key = OfflineReadCache.KEY_RAREST_FINDS
+        val witness = OverviewRarityAnchor("same-root", 5, 120, cache, cache.privateReadRevocations.value)
+        val loading = RarestFindsState()
+        assertTrue(mayRearmOverviewRarity(true, true, witness.currentFor(cache), true))
+        assertFalse(mayAcknowledgeOverviewRarity(true, true, witness.currentFor(cache),
+            loading.payloadCurrent(cache), false))
+        val data = RarestFindsCache("en", "2020-05-01T10:00:00Z",
+            RarestFindsDto(listOf(RarestFindDto("same-root", RarestFindKind.COUNTRY, "Example", RarityTier.MYTHIC))))
+        val ready = assertNotNull(stampedRarestFinds(cache, data, cache.privateReadRevocations.value, fresh = true))
+        assertTrue(mayAcknowledgeOverviewRarity(true, true, witness.currentFor(cache), ready.payloadCurrent(cache),
+            ready.cached?.result?.items?.any { it.geoEntityId == witness.root } == true))
+        assertFalse(mayAcknowledgeOverviewRarity(true, true, witness.currentFor(cache), ready.payloadCurrent(cache), false))
+        assertFalse(mayAcknowledgeOverviewRarity(false, true, witness.currentFor(cache), ready.payloadCurrent(cache), true))
+        // Revocation and regrant must never reactivate the old witness.
+        assertTrue(cache.resolvePrivateRead(key, cache.beginPrivateRead(key), false, listOf(key)))
+        assertTrue(cache.grantRarestFinds(cache.beginPrivateRead(key), data))
+        assertFalse(witness.currentFor(cache))
+        assertFalse(mayRearmOverviewRarity(true, true, witness.currentFor(cache), true))
+        assertFalse(mayAcknowledgeOverviewRarity(true, true, witness.currentFor(cache), true, true))
     }
 
     private class MemoryStore : OfflineCacheStorage {
