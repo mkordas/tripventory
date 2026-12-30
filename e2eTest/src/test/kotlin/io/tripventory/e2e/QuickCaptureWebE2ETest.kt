@@ -322,6 +322,26 @@ class QuickCaptureWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#road-trip-editor")).isVisible()
         assertThat(page.locator("#global-header #global-quick-capture")).hasCount(1)
         assertThat(page.locator("#global-action-dock")).hasCount(0)
+
+        // The second tab is still Trips, so it must not resurrect the bottom dock.
+        page.locator("#trips-visits").clickCompose(minimumStableMillis = 350L)
+        page.waitForCondition { page.url().endsWith("#/explore/visits") }
+        assertThat(page.locator("#visit-place-search")).isVisible()
+        assertThat(capture).hasCount(1)
+        assertThat(page.locator("#global-quick-capture")).hasCount(1)
+        assertThat(page.locator("#global-action-dock")).hasCount(0)
+        page.waitForCondition {
+            val list = page.locator("#main-scroll-list").boundingBox() ?: return@waitForCondition false
+            val nav = page.locator("#main-bottom-navigation").boundingBox() ?: return@waitForCondition false
+            kotlin.math.abs(list.y + list.height - nav.y) <= 2.0
+        }
+        captureEvidence("trips-visits-capture-phone", stable = true)
+        capture.clickCompose(requireWholeBounds = true, minimumStableMillis = 350L)
+        assertThat(sheet).isVisible()
+        page.locator("#quick-capture-close").clickCompose()
+        assertThat(sheet).isHidden()
+        assertThat(page.locator("#visit-place-search")).isVisible()
+        assertThat(page.locator("#global-action-dock")).hasCount(0)
     }
 
     @Test

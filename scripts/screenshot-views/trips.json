@@ -43,6 +43,10 @@
     [
       "trips-compact-capture-phone",
       "mobile"
+    ],
+    [
+      "trips-visits-capture-phone",
+      "mobile"
     ]
   ],
   "paths": [],

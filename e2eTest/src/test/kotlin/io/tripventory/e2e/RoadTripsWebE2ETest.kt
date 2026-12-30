@@ -760,6 +760,17 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
         page.navigate("$webBaseUrl/#/trips/$trip")
         com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#road-trip-detail-title"))
             .hasText("Antimeridian GPS fixture")
+        val capture = page.locator("#global-header #global-quick-capture")
+        assertThat(capture).hasCount(1)
+        assertThat(page.locator("#global-action-dock")).hasCount(0)
+        captureEvidence("road-trip-detail-capture-phone", stable = true)
+        // The detail header remains functional; it must not require a fixed dock.
+        capture.clickCompose(requireWholeBounds = true, minimumStableMillis = 350L)
+        val sheet = page.locator("#quick-capture-sheet")
+        assertThat(sheet).isVisible()
+        page.locator("#quick-capture-close").clickCompose()
+        assertThat(sheet).isHidden()
+        assertThat(page.locator("#global-action-dock")).hasCount(0)
         val map = page.locator("#road-trip-detail-map")
         map.scrollComposeInMainList()
 

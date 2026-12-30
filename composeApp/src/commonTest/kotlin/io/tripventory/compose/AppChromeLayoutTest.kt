@@ -178,12 +178,21 @@ class AppChromeLayoutTest {
 
     @Test
     fun tripsCaptureUsesHeaderAndReservesDockOnlyForRealConflicts() {
-        for (width in listOf(320f, 360f, 390f, 900f, 1440f)) for (conflicts in listOf(false, true)) {
-            val chrome = resolveAppChromeLayout(AppRoute.RoadTrips, width >= 900f, conflicts, false, width, 1040f)
-            assertTrue(chrome.showGlobalHeader)
-            assertEquals(conflicts, chrome.showCaptureDock)
-            assertFalse(chrome.showCaptureInDock)
-            assertFalse(chrome.showFloatingCapture)
+        val routes = listOf(AppRoute.RoadTrips, AppRoute.Explore("visits"),
+            AppRoute.Explore("VISITS"), AppRoute.RoadTripDetail("trip-1"))
+        for (route in routes) {
+            assertTrue(route.showsTripsHeaderCapture())
+            for (width in listOf(320f, 360f, 390f, 900f, 1440f)) for (conflicts in listOf(false, true)) {
+                val chrome = resolveAppChromeLayout(route, width >= 900f, conflicts, false, width, 1040f)
+                assertTrue(chrome.showGlobalHeader)
+                assertEquals(conflicts, chrome.showCaptureDock)
+                assertFalse(chrome.showCaptureInDock)
+                assertFalse(chrome.showFloatingCapture)
+            }
+        }
+        for (route in listOf(AppRoute.Logbook, AppRoute.JourneyDetail("journey-1"),
+            AppRoute.Explore("country-memories"), AppRoute.Explore())) {
+            assertFalse(route.showsTripsHeaderCapture())
         }
     }
 
