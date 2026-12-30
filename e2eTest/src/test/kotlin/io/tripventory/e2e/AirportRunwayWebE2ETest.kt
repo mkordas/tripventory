@@ -140,8 +140,10 @@ class AirportRunwayWebE2ETest : WebE2ESupport() {
 
     /** Frames the runway map and layer/credit controls above the phone navigation bar. */
     private fun frameRunwaysWithLayer() {
-        page.locator("#airport-runways").scrollComposeInMainList(browserBottomInset = 96.0, minimumStableMillis = 350L)
-        val credit = checkNotNull(page.locator("#earth-credit").boundingBox())
+        val creditLocator = page.locator("#earth-credit")
+        creditLocator.scrollComposeInMainList(browserBottomInset = 96.0, minimumStableMillis = 350L)
+        assertThat(page.locator("#airport-runway-map")).isVisible()
+        val credit = checkNotNull(creditLocator.boundingBox())
         check(credit.y + credit.height <= checkNotNull(page.viewportSize()).height - 96.0)
     }
 
