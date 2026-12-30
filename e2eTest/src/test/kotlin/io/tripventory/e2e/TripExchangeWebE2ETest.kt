@@ -25,23 +25,23 @@ class TripExchangeWebE2ETest : WebE2ESupport() {
     fun `travel files show GPX privacy warning and Italy partial order review on phone`() = withFailureArtifact {
         val exportHint = openExportGpxAndVerifyWarning(mobile = true)
         captureEvidence("trip-exchange-export-gpx-phone", stable = true)
-        assertAbovePhoneDock(exportHint, "GPX private location warning")
+        assertAbovePhoneNavigation(exportHint, "GPX private location warning")
 
         val orderEdges = uploadItalyAndVerifyReview(mobile = true)
         captureEvidence("trip-exchange-review-phone", stable = true)
-        assertAbovePhoneDock(orderEdges, "Italy grouped travel sequence")
+        assertAbovePhoneNavigation(orderEdges, "Italy grouped travel sequence")
         val confirm = page.locator("#exchange-confirm")
         confirm.scrollComposeInMainList(browserBottomInset = 156.0, minimumStableMillis = 350L)
         assertThat(confirm).isEnabled()
-        assertAbovePhoneDock(confirm, "Import confirmation")
+        assertAbovePhoneNavigation(confirm, "Import confirmation")
         for (city in listOf("Florence", "Rome")) {
             val row = page.locator("[id^='exchange-visit-']").filter(Locator.FilterOptions().setHasText(city))
-            assertAbovePhoneDock(row, "Reviewed visit $city")
+            assertAbovePhoneNavigation(row, "Reviewed visit $city")
         }
         captureEvidence("trip-exchange-confirm-phone", stable = true)
-        assertAbovePhoneDock(confirm, "Import confirmation after capture")
+        assertAbovePhoneNavigation(confirm, "Import confirmation after capture")
         for (city in listOf("Florence", "Rome")) {
-            assertAbovePhoneDock(page.locator("[id^='exchange-visit-']").filter(Locator.FilterOptions().setHasText(city)), "Reviewed visit $city after capture")
+            assertAbovePhoneNavigation(page.locator("[id^='exchange-visit-']").filter(Locator.FilterOptions().setHasText(city)), "Reviewed visit $city after capture")
         }
     }
 
@@ -195,7 +195,7 @@ class TripExchangeWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     @Tag("mobile")
-    fun `legacy vendor arrival review is actionable above the phone dock`() = withFailureArtifact {
+    fun `legacy vendor arrival review is actionable above the phone navigation`() = withFailureArtifact {
         val (key, _) = prepareLegacyArrival(mobile = true)
         val confirmation = page.locator("#exchange-confirm")
         assertThat(page.locator("#exchange-summary")).containsText("Trips 0 · Visits 0 · Flights 1")
@@ -209,12 +209,12 @@ class TripExchangeWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#exchange-arrival-required")).containsText("Arrival dates needed: 1")
         assertThat(page.locator("#exchange-resolution-required")).hasCount(0)
         confirmation.scrollComposeInMainList(browserBottomInset = 156.0, minimumStableMillis = 350L)
-        assertAbovePhoneDock(arrivalReview, "Missing arrival date review")
-        assertAbovePhoneDock(confirmation, "Disabled confirmation before arrival choice")
+        assertAbovePhoneNavigation(arrivalReview, "Missing arrival date review")
+        assertAbovePhoneNavigation(confirmation, "Disabled confirmation before arrival choice")
         captureEvidence("trip-exchange-legacy-arrival-required-phone", stable = true)
-        assertAbovePhoneDock(page.locator("#exchange-cancel"), "Cancel after required arrival capture")
-        assertAbovePhoneDock(arrivalReview, "Missing arrival date review after capture")
-        assertAbovePhoneDock(confirmation, "Disabled confirmation after capture")
+        assertAbovePhoneNavigation(page.locator("#exchange-cancel"), "Cancel after required arrival capture")
+        assertAbovePhoneNavigation(arrivalReview, "Missing arrival date review after capture")
+        assertAbovePhoneNavigation(confirmation, "Disabled confirmation after capture")
         assertThat(confirmation).isDisabled()
         nextDay.scrollComposeInMainList(browserBottomInset = 156.0)
         nextDay.clickComposeInMainList()
@@ -222,12 +222,12 @@ class TripExchangeWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#exchange-arrival-required")).hasCount(0)
         assertThat(page.locator("#exchange-resolution-required")).hasCount(0)
         confirmation.scrollComposeInMainList(browserBottomInset = 156.0, minimumStableMillis = 350L)
-        assertAbovePhoneDock(confirmation, "Import confirmation after explicit arrival selection")
-        assertAbovePhoneDock(nextDay, "Selected arrival date")
+        assertAbovePhoneNavigation(confirmation, "Import confirmation after explicit arrival selection")
+        assertAbovePhoneNavigation(nextDay, "Selected arrival date")
         captureEvidence("trip-exchange-legacy-arrival-selected-phone", stable = true)
-        assertAbovePhoneDock(page.locator("#exchange-cancel"), "Cancel after selected arrival capture")
-        assertAbovePhoneDock(confirmation, "Import confirmation after capture")
-        assertAbovePhoneDock(nextDay, "Selected arrival date after capture")
+        assertAbovePhoneNavigation(page.locator("#exchange-cancel"), "Cancel after selected arrival capture")
+        assertAbovePhoneNavigation(confirmation, "Import confirmation after capture")
+        assertAbovePhoneNavigation(nextDay, "Selected arrival date after capture")
         assertThat(confirmation).isEnabled()
     }
 
@@ -342,7 +342,7 @@ class TripExchangeWebE2ETest : WebE2ESupport() {
         assertThat(hint).hasText("Includes recorded GPS tracks and places with coordinates. This file may reveal private locations.")
         if (mobile) {
             hint.scrollComposeInMainList(browserBottomInset = 156.0)
-            assertAbovePhoneDock(hint, "GPX private location warning")
+            assertAbovePhoneNavigation(hint, "GPX private location warning")
         } else {
             hint.scrollComposeIntoView()
         }
@@ -401,26 +401,37 @@ class TripExchangeWebE2ETest : WebE2ESupport() {
         val orderCard = page.locator("#exchange-order-card")
         if (mobile) {
             orderCard.scrollComposeInMainList(browserBottomInset = 156.0)
-            assertAbovePhoneDock(orderCard, "Italy grouped travel sequence")
+            assertAbovePhoneNavigation(orderCard, "Italy grouped travel sequence")
         } else {
             orderCard.scrollComposeIntoView()
         }
         return orderSummary
     }
 
-    private fun assertAbovePhoneDock(target: Locator, label: String) {
+    private fun assertAbovePhoneNavigation(target: Locator, label: String) {
+        // Trips now puts the capture action in its header, so the former fixed
+        // bottom dock must not exist. Still prove the full content is above
+        // the real persistent navigation boundary, not just DOM-visible.
         val dock = page.locator("#global-quick-capture")
+        val navigation = page.locator("#main-bottom-navigation")
+        val pane = page.locator("#main-scroll-list")
+        assertThat(dock).hasCount(0)
         page.waitForCondition {
             val bounds = target.boundingBox() ?: return@waitForCondition false
-            val dockBounds = dock.boundingBox() ?: return@waitForCondition false
-            bounds.y >= 0.0 && bounds.y + bounds.height <= dockBounds.y - 8.0
+            val navBounds = navigation.boundingBox() ?: return@waitForCondition false
+            val paneBounds = pane.boundingBox() ?: return@waitForCondition false
+            bounds.y >= maxOf(0.0, paneBounds.y) && bounds.y + bounds.height <=
+                minOf(navBounds.y, paneBounds.y + paneBounds.height) - 8.0
         }
         val bounds = requireNotNull(target.boundingBox()) { "$label bounds missing" }
-        val dockBounds = requireNotNull(dock.boundingBox()) { "Phone dock bounds missing" }
+        val navBounds = requireNotNull(navigation.boundingBox()) { "Phone navigation bounds missing" }
+        val paneBounds = requireNotNull(pane.boundingBox()) { "Phone scroll pane bounds missing" }
         assertTrue(
-            bounds.y >= 0.0 && bounds.y + bounds.height <= dockBounds.y - 8.0,
-            "$label must sit fully above the fixed phone dock: target=$bounds dock=$dockBounds"
+            bounds.y >= maxOf(0.0, paneBounds.y) && bounds.y + bounds.height <=
+                minOf(navBounds.y, paneBounds.y + paneBounds.height) - 8.0,
+            "$label must sit fully above the fixed phone navigation: target=$bounds navigation=$navBounds pane=$paneBounds"
         )
+        assertThat(dock).hasCount(0)
     }
 
     private fun resolveItalyFixture(): Path =
