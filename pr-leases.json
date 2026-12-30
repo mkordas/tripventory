@@ -1,11 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:1243": {
-      "owner": "dot-a2045-country-seals-perf",
-      "expectedHead": "2eb2fa554e1dc55f39be8716a8a5f151244f8e3c",
-      "baseHead": "dd474ead223684cf89f81aa19f7814a2ea72d3de",
-      "leaseUntil": "2026-12-30T20:58:12.776Z"
-    }
-  }
+  "leases": {}
 }
