@@ -1,0 +1,142 @@
+{
+  "schemaVersion": "1",
+  "airportId": "c30c2235-87cb-3f8e-8627-bed6b636c406",
+  "iata": "BER",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "Berlin Brandenburg Airport passenger areas",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-ber-rail",
+      "airportId": "c30c2235-87cb-3f8e-8627-bed6b636c406",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport rail/metro station",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-ber-main",
+      "airportId": "c30c2235-87cb-3f8e-8627-bed6b636c406",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport passenger terminals",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-ber-lounge",
+      "placeId": "p-ber-main",
+      "category": "LOUNGE",
+      "operator": "Flughafen Berlin Brandenburg GmbH",
+      "instructionKey": "ber.pay_per_use_lounge"
+    }
+  ],
+  "journeys": [
+    {
+      "id": "jrn-ber-city-rail",
+      "origin": "p-ber-rail",
+      "destination": "City center",
+      "modes": [
+        "RAIL"
+      ],
+      "instructionKey": "ber.rail.city",
+      "legs": [
+        {
+          "rideMinutes": 23,
+          "direction": "BER to city center"
+        }
+      ]
+    }
+  ],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-ber-1",
+      "url": "https://ber.berlin-airport.de/en/getting-here/public-transport.html",
+      "publisher": "Flughafen Berlin Brandenburg GmbH",
+      "locator": "FEX airport express rail link",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    },
+    {
+      "id": "ev-ber-2",
+      "url": "https://ber.berlin-airport.de/en/getting-here/public-transport.html",
+      "publisher": "Flughafen Berlin Brandenburg GmbH",
+      "locator": "FEX ~23 min to Berlin Hbf",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    },
+    {
+      "id": "ev-ber-3",
+      "url": "https://ber.berlin-airport.de/en/lounges-vip/lounges.html",
+      "publisher": "Flughafen Berlin Brandenburg GmbH",
+      "locator": "BER Lounge Tempelhof (Gate A20, 05:00-21:30) and BER Lounge Tegel (Gate B17, 05:00-21:00, EUR 36); day passes & showers available",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-01-28"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "jrn-ber-city-rail",
+      "fields": [
+        "origin",
+        "modes",
+        "legs"
+      ],
+      "evidenceIds": [
+        "ev-ber-1",
+        "ev-ber-2"
+      ]
+    },
+    {
+      "subjectId": "svc-ber-lounge",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-ber-3"
+      ]
+    }
+  ],
+  "copyEn": {
+    "ber.rail.city": "Direct rail link connects BER to the city center (~23 min).",
+    "ber.pay_per_use_lounge": "Pay-per-use lounge access is available at BER."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "city_arrival"
+      ],
+      "topics": [
+        "CITY_RAIL"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "LOUNGE"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}

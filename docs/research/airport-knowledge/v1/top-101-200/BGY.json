@@ -1,0 +1,75 @@
+{
+  "schemaVersion": "1",
+  "airportId": "8e97b183-22b9-3ef8-961c-c6ebd2d56ed9",
+  "iata": "BGY",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "Il Caravaggio International Airport passenger areas",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-bgy-main",
+      "airportId": "8e97b183-22b9-3ef8-961c-c6ebd2d56ed9",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport passenger terminals",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-bgy-wifi",
+      "placeId": "p-bgy-main",
+      "category": "WIFI",
+      "operator": "SACBO (Milan Bergamo Airport)",
+      "instructionKey": "bgy.free_wifi"
+    }
+  ],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-bgy-1",
+      "url": "https://www.milanbergamoairport.it/en/wifi/",
+      "publisher": "SACBO (Milan Bergamo Airport)",
+      "locator": "SACBO WIFI free 24/7",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-bgy-wifi",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-bgy-1"
+      ]
+    }
+  ],
+  "copyEn": {
+    "bgy.free_wifi": "Free Wi-Fi is available in passenger areas at BGY."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "arrival",
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "WIFI"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}

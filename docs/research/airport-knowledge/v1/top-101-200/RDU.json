@@ -1,0 +1,75 @@
+{
+  "schemaVersion": "1",
+  "airportId": "cf01a084-6443-3af6-a4b2-2f07a8881215",
+  "iata": "RDU",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "Raleigh-Durham International Airport passenger areas",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-rdu-main",
+      "airportId": "cf01a084-6443-3af6-a4b2-2f07a8881215",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport passenger terminals",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-rdu-wifi",
+      "placeId": "p-rdu-main",
+      "category": "WIFI",
+      "operator": "Raleigh-Durham International Airport",
+      "instructionKey": "rdu.free_wifi"
+    }
+  ],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-rdu-1",
+      "url": "https://www.rdu.com/services-and-amenities/wi-fi",
+      "publisher": "Raleigh-Durham International Airport",
+      "locator": "Free Wi-Fi",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-rdu-wifi",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-rdu-1"
+      ]
+    }
+  ],
+  "copyEn": {
+    "rdu.free_wifi": "Free Wi-Fi is available in passenger areas at RDU."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "arrival",
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "WIFI"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}

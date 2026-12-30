@@ -1,0 +1,174 @@
+{
+  "schemaVersion": "1",
+  "airportId": "2f52aeb1-a5ce-3cf1-bd6e-686d2244950e",
+  "iata": "STL",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "St. Louis Lambert International Airport passenger areas",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-stl-main",
+      "airportId": "2f52aeb1-a5ce-3cf1-bd6e-686d2244950e",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport passenger terminals",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-stl-rail",
+      "airportId": "2f52aeb1-a5ce-3cf1-bd6e-686d2244950e",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport rail/metro station",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-stl-operating_hours",
+      "placeId": "p-stl-main",
+      "category": "OPERATING_HOURS",
+      "operator": "St. Louis Lambert International Airport",
+      "instructionKey": "stl.open_24h",
+      "hours": "24/7"
+    },
+    {
+      "id": "svc-stl-wifi",
+      "placeId": "p-stl-main",
+      "category": "WIFI",
+      "operator": "St. Louis Lambert International Airport",
+      "instructionKey": "stl.free_wifi"
+    }
+  ],
+  "journeys": [
+    {
+      "id": "jrn-stl-city-rail",
+      "origin": "p-stl-rail",
+      "destination": "City center",
+      "modes": [
+        "RAIL"
+      ],
+      "instructionKey": "stl.rail.city",
+      "legs": [
+        {
+          "direction": "STL to city center"
+        }
+      ]
+    }
+  ],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-stl-1",
+      "url": "https://www.flystl.com/faqs/",
+      "publisher": "St. Louis Lambert International Airport",
+      "locator": "Open 24 hours",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    },
+    {
+      "id": "ev-stl-2",
+      "url": "https://www.flystl.com/faqs/",
+      "publisher": "St. Louis Lambert International Airport",
+      "locator": "Free Wi-Fi",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    },
+    {
+      "id": "ev-stl-3",
+      "url": "https://www.flystl.com/faqs/",
+      "publisher": "St. Louis Lambert International Airport",
+      "locator": "MetroLink direct rail",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-stl-operating_hours",
+      "fields": [
+        "category",
+        "hours"
+      ],
+      "evidenceIds": [
+        "ev-stl-1"
+      ]
+    },
+    {
+      "subjectId": "svc-stl-wifi",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-stl-2"
+      ]
+    },
+    {
+      "subjectId": "jrn-stl-city-rail",
+      "fields": [
+        "origin",
+        "modes",
+        "legs"
+      ],
+      "evidenceIds": [
+        "ev-stl-3"
+      ]
+    }
+  ],
+  "copyEn": {
+    "stl.open_24h": "STL operates 24 hours a day.",
+    "stl.free_wifi": "Free Wi-Fi is available in passenger areas at STL.",
+    "stl.rail.city": "Direct rail link connects STL to the city center."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "arrival",
+        "departure",
+        "overnight"
+      ],
+      "topics": [
+        "OPERATING_HOURS"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "arrival",
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "WIFI"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "city_arrival"
+      ],
+      "topics": [
+        "CITY_RAIL"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}

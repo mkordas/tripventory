@@ -9,8 +9,11 @@ import io.tripventory.aviation.domain.FlightTimePrecision
 import io.tripventory.common.ConflictException
 import io.tripventory.common.UserTimelineLock
 import io.tripventory.footprint.application.UserFootprintRepository
+import io.tripventory.exchange.ExchangeHistoricalFlightWriter
+import io.tripventory.exchange.resolvePortableCountrySide
 import io.tripventory.imports.application.BatchFlightFact
 import io.tripventory.imports.application.TravelRevealEvaluator
+import io.tripventory.shared.flight.storyFlightNumber
 import io.tripventory.shared.api.StoryCommitRequestDto
 import io.tripventory.shared.api.StoryCommitResponseDto
 import io.tripventory.shared.api.StoryFlightDraftDto
@@ -27,6 +30,7 @@ import io.tripventory.story.signature.SignaturePlaceCatalogLoader
 import io.tripventory.visits.application.CreateVisitCommand
 import io.tripventory.visits.application.VisitEpisodeService
 import io.tripventory.visits.domain.VisitDatePrecision
+import io.tripventory.visits.domain.VisitDateRange
 import io.tripventory.visits.domain.VisitDateSemantics
 import io.tripventory.visits.domain.VisitSource
 import org.springframework.beans.factory.ObjectProvider
@@ -55,6 +59,7 @@ class StoryCommitService(
     private val timelineLock: UserTimelineLock,
     private val visits: VisitEpisodeService,
     private val flights: ManualFlightService,
+    private val portableFlights: ExchangeHistoricalFlightWriter,
     private val flightRepository: FlightActivityRepository,
     private val footprintRepository: UserFootprintRepository,
     private val revealEvaluator: TravelRevealEvaluator,
@@ -118,12 +123,11 @@ class StoryCommitService(
                 authoritativeType in setOf("CITY", "ATTRACTION", "TERRITORIAL_UNIT")) {
                 "This place is no longer a matching canonical entity. Review or remove it before saving."
             }
-            val precision = runCatching { VisitDatePrecision.valueOf(visit.time.precision.uppercase()) }
-                .getOrElse { VisitDatePrecision.UNKNOWN }
-            val semantics = runCatching { VisitDateSemantics.valueOf(visit.time.semantics.uppercase()) }
-                .getOrElse { VisitEpisode_defaultSemantics(precision) }
+            val precision = VisitDatePrecision.valueOf(visit.time.precision.uppercase())
+            val semantics = VisitDateSemantics.valueOf(visit.time.semantics.uppercase())
             val startsOn = visit.time.startsOn?.let(LocalDate::parse)
             val endsOn = visit.time.endsOn?.let(LocalDate::parse)
+            VisitDateRange.normalize(precision, startsOn, endsOn)
             if (visit.mappedFromCityId != null &&
                 signaturePlaces.getIfAvailable()?.isReviewedCityEquivalent(visit, tripYear) != true) {
                 throw ConflictException("This reviewed city and attraction relationship is no longer valid for the selected visit. Review your story before saving.")
@@ -150,6 +154,11 @@ class StoryCommitService(
                 }
             }
             val countrySides = visit.countrySideIds.map(UUID::fromString).takeIf { it.isNotEmpty() }
+            if (visit.countrySideCodes.isNotEmpty()) {
+                require(visit.countrySideCodes.size <= 8 && visit.countrySideCodes.distinct().size == visit.countrySideCodes.size)
+                val resolvedSides = visit.countrySideCodes.map { code -> resolvePortableCountrySide(jdbc,code) }
+                require(countrySides?.toSet() == resolvedSides.toSet()) { "The reviewed country side identity changed" }
+            }
             val created = visits.create(
                 userId,
                 CreateVisitCommand(
@@ -189,57 +198,61 @@ class StoryCommitService(
         fun createFlight(flight: StoryFlightDraftDto, journeyId: UUID?, keyToNodeId: MutableMap<String, UUID>): String {
             val verdictRequiresConfirmation = flight.passengerNameVerdict != null &&
                 !flight.passengerNameVerdict.equals("MATCH", ignoreCase = true)
-            if ((flight.needsPassengerConfirmation || verdictRequiresConfirmation) && request.passengerNameMatches != true) {
+            if ((flight.portableFlight != null || flight.needsPassengerConfirmation || verdictRequiresConfirmation) && request.passengerNameMatches != true) {
                 throw ConflictException("Confirm that the passenger name matches yours before saving booking flights")
             }
             val originId = flight.originAirportId?.let(UUID::fromString)
                 ?: throw IllegalArgumentException("Choose an origin airport for flight")
             val destId = flight.destinationAirportId?.let(UUID::fromString)
                 ?: throw IllegalArgumentException("Choose a destination airport for flight")
-            val originCode = airportCode(originId) ?: throw IllegalArgumentException("Origin airport has no code")
-            val destCode = airportCode(destId) ?: throw IllegalArgumentException("Destination airport has no code")
-            val precision = FlightTimePrecision.entries.firstOrNull { it.name.equals(flight.timePrecision, ignoreCase = true) }
-                ?: throw IllegalArgumentException("Choose a supported flight date precision before saving")
             val mutationId = deterministicUuid(operationId, "flight:${flight.clientKey}")
-            val status = when {
-                flight.status.equals("PLANNED", ignoreCase = true) -> FlightStatus.PLANNED
-                flight.status.equals("COMPLETED", ignoreCase = true) -> FlightStatus.COMPLETED
-                else -> throw IllegalArgumentException("Choose whether the flight is planned or completed before saving")
+            val createdId = if (flight.portableFlight != null) {
+                portableFlights.create(userId, mutationId, flight)
+            } else {
+                val originCode = airportCode(originId) ?: throw IllegalArgumentException("Origin airport has no code")
+                val destCode = airportCode(destId) ?: throw IllegalArgumentException("Destination airport has no code")
+                val precision = FlightTimePrecision.entries.firstOrNull { it.name.equals(flight.timePrecision, ignoreCase = true) }
+                    ?: throw IllegalArgumentException("Choose a supported flight date precision before saving")
+                val status = when {
+                    flight.status.equals("PLANNED", ignoreCase = true) -> FlightStatus.PLANNED
+                    flight.status.equals("COMPLETED", ignoreCase = true) -> FlightStatus.COMPLETED
+                    else -> throw IllegalArgumentException("Choose whether the flight is planned or completed before saving")
+                }
+                val coarseSpan = buildCoarseFlightSpan(flight, precision)
+                val (depMoment, arrMoment) = if (coarseSpan == null) buildFlightMoments(flight, precision) else null to null
+                flights.create(
+                    userId,
+                    ManualFlightCommand(
+                        clientMutationId = mutationId,
+                        flightNumber = storyFlightNumber(flight.flightNumber),
+                        originIata = originCode,
+                        destinationIata = destCode,
+                        departure = depMoment,
+                        arrival = arrMoment,
+                        status = status,
+                        timePrecision = precision,
+                        departureSpanStart = coarseSpan?.first?.toString(),
+                        departureSpanEnd = coarseSpan?.second?.toString(),
+                    )
+                ).id
             }
-            val coarseSpan = buildCoarseFlightSpan(flight, precision)
-            val (depMoment, arrMoment) = if (coarseSpan == null) buildFlightMoments(flight, precision) else null to null
-            val created = flights.create(
-                userId,
-                ManualFlightCommand(
-                    clientMutationId = mutationId,
-                    flightNumber = flight.flightNumber?.takeIf { it.isNotBlank() },
-                    originIata = originCode,
-                    destinationIata = destCode,
-                    departure = depMoment,
-                    arrival = arrMoment,
-                    status = status,
-                    timePrecision = precision,
-                    departureSpanStart = coarseSpan?.first?.toString(),
-                    departureSpanEnd = coarseSpan?.second?.toString(),
-                )
-            )
             // The chosen canonical airport must survive historical code resolution.
             // A reused IATA code must not silently save a different airport.
-            require(flightRepository.scheduledAirportIds(userId, created.id) == (originId to destId)) {
+            require(flightRepository.scheduledAirportIds(userId, createdId) == (originId to destId)) {
                 "The saved flight airports do not match the reviewed airports for this date. Please choose them again."
             }
-            createdFlightIds += created.id.toString()
-            addedFlightIds += created.id.toString()
+            createdFlightIds += createdId.toString()
+            addedFlightIds += createdId.toString()
             if (journeyId != null) {
                 val memberId = UUID.randomUUID()
                 jdbc.update(
                     """INSERT INTO travel_journey_member(id, journey_id, user_id, activity_id, member_kind, occurrence_key, created_by_journey)
                        VALUES (?, ?, ?, ?, 'FLIGHT', ?, TRUE)""".trimIndent(),
-                    memberId, journeyId, userId, created.id, flight.clientKey
+                    memberId, journeyId, userId, createdId, flight.clientKey
                 )
                 keyToNodeId[flight.clientKey] = memberId
             }
-            return created.id.toString()
+            return createdId.toString()
         }
 
         val acceptedByJourney = request.acceptedSuggestions
@@ -256,7 +269,10 @@ class StoryCommitService(
                 "INSERT INTO activity(id, user_id, activity_type, status) VALUES (?, ?, 'UNKNOWN_TRANSPORT', 'COMPLETED')",
                 journeyActivityId, userId
             )
-            val precision = journey.time.precision.uppercase().takeIf { it in VALID_PRECISIONS } ?: "UNKNOWN"
+            val precision = VisitDatePrecision.valueOf(journey.time.precision.uppercase()).name
+            VisitDateRange.normalize(VisitDatePrecision.valueOf(precision),
+                journey.time.startsOn?.let(LocalDate::parse), journey.time.endsOn?.let(LocalDate::parse))
+            journey.legs.forEach { leg -> leg.canonicalTime() }
             val startsOn = if (precision == "UNKNOWN") null else journey.time.startsOn?.let(LocalDate::parse)
             val endsOn = if (precision == "UNKNOWN") null else journey.time.endsOn?.let(LocalDate::parse)
             val orderMode = journey.orderMode.uppercase().takeIf { it in setOf("ORDERED", "PARTIAL", "UNORDERED") } ?: "UNORDERED"
@@ -266,7 +282,7 @@ class StoryCommitService(
             val effectiveOriginLabel = if (effectiveOriginSource == "UNKNOWN") null else journey.originLabel?.take(200)
             val effectiveOriginReason = if (effectiveOriginSource == "UNKNOWN") null else journey.originReason?.take(240)
             val returnSource = journey.returnSource.uppercase().takeIf { it in VALID_ORIGIN_SOURCES } ?: "UNKNOWN"
-            val semantics = journey.time.semantics.uppercase().takeIf { it in VALID_SEMANTICS } ?: "UNSPECIFIED"
+            val semantics = VisitDateSemantics.valueOf(journey.time.semantics.uppercase()).name
 
             jdbc.update(
                 """INSERT INTO travel_journey(
@@ -369,16 +385,16 @@ class StoryCommitService(
                          id, journey_id, user_id, travel_mode, direction,
                          origin_geo_entity_id, origin_raw_label, origin_inferred, origin_source, origin_reason,
                          destination_geo_entity_id, destination_raw_label, destination_inferred, destination_source,
-                         after_member_group, before_member_group, order_rank, notes, leg_dates)
+                         after_member_group, before_member_group, order_rank, notes, time_meta)
                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?::jsonb)""".trimIndent(),
-                    legId, journeyId, userId, if (leg.travelMode == "HELICOPTER") "HELICOPTER" else mode.name, dir,
+                    legId, journeyId, userId, mode.name, dir,
                     if (clearLegOrigin) null else leg.originGeoEntityId?.let(UUID::fromString),
                     if (clearLegOrigin) null else leg.originLabel?.take(200),
                     if (clearLegOrigin) false else leg.originInferred,
                     legOriginSource,
                     if (clearLegOrigin) null else leg.originReason?.take(240),
                     leg.destinationGeoEntityId?.let(UUID::fromString), leg.destinationLabel?.take(200), leg.destinationInferred, legDestSource,
-                    leg.afterMemberGroup?.take(80), leg.beforeMemberGroup?.take(80), leg.orderRank, leg.notes?.take(1000), leg.dates?.let { objectMapper.writeValueAsString(it.validated()) }
+                    leg.afterMemberGroup?.take(80), leg.beforeMemberGroup?.take(80), leg.orderRank, leg.notes?.take(1000), leg.canonicalTime()?.let { objectMapper.writeValueAsString(it) }
                 )
                 keyToNodeId[leg.clientKey] = legId
             }
@@ -571,9 +587,6 @@ class StoryCommitService(
         return if (map.isEmpty()) null else objectMapper.writeValueAsString(map)
     }
 
-    private fun VisitEpisode_defaultSemantics(precision: VisitDatePrecision): VisitDateSemantics =
-        io.tripventory.visits.domain.VisitEpisode.defaultSemantics(precision)
-
     private fun deterministicUuid(namespace: UUID, name: String): UUID =
         UUID.nameUUIDFromBytes("$namespace:$name".toByteArray(StandardCharsets.UTF_8))
 
@@ -583,7 +596,6 @@ class StoryCommitService(
 
     companion object {
         private val VALID_ORIGIN_SOURCES = setOf("EXPLICIT", "NARRATIVE", "SAVED_BASE", "INFERRED_BASE", "UNKNOWN")
-        private val VALID_SEMANTICS = setOf("POINT", "DURATION", "WINDOW", "UNSPECIFIED")
         private val VALID_PRECISIONS = setOf(
             "EXACT_DAY", "DATE_RANGE", "MONTH", "MONTH_RANGE", "YEAR", "YEAR_RANGE",
             "SEASON", "DECADE", "APPROXIMATE", "OPEN_ENDED", "UNKNOWN"

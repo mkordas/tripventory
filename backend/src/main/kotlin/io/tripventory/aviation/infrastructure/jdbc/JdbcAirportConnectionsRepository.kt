@@ -78,7 +78,7 @@ class JdbcAirportConnectionsRepository(private val jdbc: JdbcTemplate) : Airport
             { rs, _ ->
                 AirportConnectionFlightDto(
                     flightId = rs.getObject("id", UUID::class.java).toString(),
-                    flightNumber = rs.getString("flight_number"),
+                    flightNumber = rs.getString("flight_number").orEmpty(),
                     direction = if (rs.getBoolean("outbound")) "OUTBOUND" else "INBOUND",
                     status = rs.getString("flight_status"),
                     originIata = rs.getString("origin_iata")?.trim().orEmpty(),

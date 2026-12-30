@@ -1,5 +1,6 @@
 package io.tripventory.compose.globe
 
+import io.tripventory.compose.map.mapPinchRegion
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -213,6 +214,7 @@ internal fun GlobeCanvas(
         modifier
             .fillMaxSize()
             .clipToBounds()
+            .mapPinchRegion()
             .onSizeChanged { size = it }
             .onPreviewKeyEvent { event ->
                 if (event.type != KeyEventType.KeyDown || !foreground.current.inForeground ||
