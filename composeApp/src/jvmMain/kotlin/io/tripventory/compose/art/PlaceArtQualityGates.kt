@@ -66,8 +66,11 @@ internal object PlaceArtG1Gate {
 
     // The owner accepted only the original 82-pixel Taj Mahal silhouette.
     fun acceptsOccupancy(artKey: String, svgSha256: String, ratio: Double): Boolean =
-        ratio in MIN_OCCUPANCY..MAX_OCCUPANCY ||
-            (artKey == "sight-taj-mahal" && svgSha256 == TAJ_MAHAL_SHA256 && ratio == 82.0 / ART_SIDE_96)
+        if (artKey == "sight-taj-mahal" && svgSha256 == TAJ_MAHAL_SHA256) {
+            ratio == 82.0 / ART_SIDE_96
+        } else {
+            ratio in MIN_OCCUPANCY..MAX_OCCUPANCY
+        }
 
     private const val MIN_SUBJECT_OCCUPANCY = 0.55
     private const val MIN_SOLID_24 = 29
@@ -133,7 +136,7 @@ internal object PlaceArtG1Gate {
         }
         val occupancyRatio = max(bbox96.width, bbox96.height) / ART_SIDE_96
         if (!acceptsOccupancy(artKey, sha256Hex(svgBytes), occupancyRatio)) {
-            errors += "$artKey: G1 bounding-box occupancy %.1f%% outside required 70%%..92%%".format(occupancyRatio * 100.0)
+            errors += "$artKey: G1 bounding-box occupancy %.1f%% violates the approved occupancy rule".format(occupancyRatio * 100.0)
         }
 
         val subjectLayer = drawing.layer(PlaceArtLayerId.SUBJECT)
@@ -828,7 +831,7 @@ internal object PlaceArtValidator {
             errors += prefix + "G1 evidence must pass and match live G1 evaluation"
         }
         if (!PlaceArtG1Gate.acceptsOccupancy(row.artKey, actualSvgSha, evidence.g1.occupancyRatio)) {
-            errors += prefix + "G1 recorded occupancyRatio ${evidence.g1.occupancyRatio} outside 0.70..0.92"
+            errors += prefix + "G1 recorded occupancyRatio ${evidence.g1.occupancyRatio} violates the approved occupancy rule"
         }
         if (!BriefAndFactualReviewValidator.isStrictIsoDate(evidence.g1.checkedOn)) {
             errors += prefix + "G1 checkedOn must be an ISO calendar date"

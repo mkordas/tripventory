@@ -62,6 +62,7 @@ class PlaceArtOriginalGoldenReviewTest {
         assertTrue(measured.passed, measured.errors.toString())
         val ratio = requireNotNull(measured.metrics).occupancyRatio
         assertEquals(0.9284420289855072, ratio)
+        assertFalse(PlaceArtG1Gate.acceptsOccupancy(key, sha, 0.90))
         assertFalse(PlaceArtG1Gate.acceptsOccupancy(key, sha, 0.929))
         assertFalse(PlaceArtG1Gate.acceptsOccupancy(key, sha, 0.69))
         assertFalse(PlaceArtG1Gate.acceptsOccupancy("sight-other", sha, ratio))
