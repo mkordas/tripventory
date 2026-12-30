@@ -1,76 +1,102 @@
 {
-  "schemaVersion": 1,
-  "artKey": "sight-fuji",
-  "svgSha256": "1f213aff71ae0fe40bf480dd0da25d7df1f19718f0bbe64081ffe601bde4602e",
-  "placeSha256": "8d646393098501b9ee51d215e1974bd73e216a348c406af9b7542e75b8037057",
-  "briefSha256": "90018b46f7c973676fbf7e7a7d397f000652ae290b3afa5f0480c065db6661b2",
-  "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
-  "factualReviewSha256": "5eb0de6af98bb68c573cc01136c7df78e41ed20c40f1aa580856ea3009ae1a81",
-  "rendererVersion": "tv-place-art-v2-9643df73cdf9029e286c31a30574754806ffe543",
-  "author": "tv-890-golden-author",
-  "g1": {
-    "passed": true,
-    "occupancyRatio": 0.8831521739130435,
-    "legibleAt24dp": true,
-    "checkedOn": "2026-12-29"
-  },
-  "g2": {
-    "passed": true,
-    "maxIoU": 0.6410256410256411,
-    "nearestArtKey": "sight-matterhorn",
-    "siblingReviews": []
-  },
-  "g3": {
-    "passed": true,
-    "reviewer": "g3-independent-session",
-    "reviewedOn": "2026-12-29",
-    "verifiedFeatures": [
-      "broad symmetrical volcanic stratocone with truncated summit and snowcap",
-      "scalloped snowcap boundary",
-      "calm foreground lake reflection"
-    ],
-    "notes": "G3 inspection of the committed golden contact sheet and ICON/PLATE renders against the READY brief after owner acceptance of the designs.",
-    "inputBinding": [
-      "1f213aff71ae0fe40bf480dd0da25d7df1f19718f0bbe64081ffe601bde4602e",
-      "8d646393098501b9ee51d215e1974bd73e216a348c406af9b7542e75b8037057",
-      "90018b46f7c973676fbf7e7a7d397f000652ae290b3afa5f0480c065db6661b2",
-      "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
-      "5eb0de6af98bb68c573cc01136c7df78e41ed20c40f1aa580856ea3009ae1a81",
-      "tv-place-art-v2-9643df73cdf9029e286c31a30574754806ffe543"
-    ]
-  },
-  "g4": {
-    "passed": true,
-    "reviewer": "g4-independent-session",
-    "reviewedOn": "2026-12-29",
-    "testId": "g4-b67748206f73",
-    "attempts": [
-      {
-        "attemptNumber": 1,
-        "promptMode": "MOTIF",
-        "candidates": [
-          "volcanic island cone",
-          "high isolated volcanic cone with narrow summit crater",
-          "broad symmetrical volcanic stratocone with truncated summit and snowcap",
-          "Bromo crater with pale plume",
-          "broad rounded shield volcano summit"
+    "schemaVersion": 1,
+    "artKey": "sight-fuji",
+    "svgSha256": "1f213aff71ae0fe40bf480dd0da25d7df1f19718f0bbe64081ffe601bde4602e",
+    "placeSha256": "8d646393098501b9ee51d215e1974bd73e216a348c406af9b7542e75b8037057",
+    "briefSha256": "90018b46f7c973676fbf7e7a7d397f000652ae290b3afa5f0480c065db6661b2",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "5eb0de6af98bb68c573cc01136c7df78e41ed20c40f1aa580856ea3009ae1a81",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "tv-890-golden-author",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-30"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.6410256410256411,
+        "nearestArtKey": "sight-matterhorn",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "fidelity-g3-20261230",
+        "reviewedOn": "2026-12-30",
+        "verifiedFeatures": [
+            "broad symmetrical volcanic stratocone with truncated summit and snowcap",
+            "scalloped snowcap boundary",
+            "calm foreground lake reflection"
         ],
-        "selectedCandidate": "broad symmetrical volcanic stratocone with truncated summit and snowcap",
-        "correct": true,
-        "recordedAt": "2026-12-29",
-        "reviewer": "g4-independent-session",
-        "testId": "g4-b67748206f73",
-        "expectedAnswer": "broad symmetrical volcanic stratocone with truncated summit and snowcap",
+        "notes": "Ścięty stożek ze śniegiem o nierównym brzegu ma u podnóża poziome smugi odbicia w jeziorze.",
         "inputBinding": [
-          "1f213aff71ae0fe40bf480dd0da25d7df1f19718f0bbe64081ffe601bde4602e",
-          "8d646393098501b9ee51d215e1974bd73e216a348c406af9b7542e75b8037057",
-          "90018b46f7c973676fbf7e7a7d397f000652ae290b3afa5f0480c065db6661b2",
-          "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
-          "5eb0de6af98bb68c573cc01136c7df78e41ed20c40f1aa580856ea3009ae1a81",
-          "tv-place-art-v2-9643df73cdf9029e286c31a30574754806ffe543"
-        ],
-        "iconSha256": "663439e6c8c471137b9d68f629f82f8a452a07f1d51a82385dc7921b4c292958"
-      }
-    ]
-  }
+            "1f213aff71ae0fe40bf480dd0da25d7df1f19718f0bbe64081ffe601bde4602e",
+            "8d646393098501b9ee51d215e1974bd73e216a348c406af9b7542e75b8037057",
+            "90018b46f7c973676fbf7e7a7d397f000652ae290b3afa5f0480c065db6661b2",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "5eb0de6af98bb68c573cc01136c7df78e41ed20c40f1aa580856ea3009ae1a81",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "recognition22-session",
+        "reviewedOn": "2026-12-30",
+        "testId": "g4-7ce73e291735",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "volcanic island cone",
+                    "high isolated volcanic cone with narrow summit crater",
+                    "broad symmetrical volcanic stratocone with truncated summit and snowcap",
+                    "Bromo crater with pale plume",
+                    "broad rounded shield volcano summit"
+                ],
+                "selectedCandidate": "broad symmetrical volcanic stratocone with truncated summit and snowcap",
+                "correct": true,
+                "recordedAt": "2026-12-29",
+                "reviewer": "g4-independent-session",
+                "testId": "g4-b67748206f73",
+                "expectedAnswer": "broad symmetrical volcanic stratocone with truncated summit and snowcap",
+                "inputBinding": [
+                    "1f213aff71ae0fe40bf480dd0da25d7df1f19718f0bbe64081ffe601bde4602e",
+                    "8d646393098501b9ee51d215e1974bd73e216a348c406af9b7542e75b8037057",
+                    "90018b46f7c973676fbf7e7a7d397f000652ae290b3afa5f0480c065db6661b2",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "5eb0de6af98bb68c573cc01136c7df78e41ed20c40f1aa580856ea3009ae1a81",
+                    "tv-place-art-v2-9643df73cdf9029e286c31a30574754806ffe543"
+                ],
+                "iconSha256": "663439e6c8c471137b9d68f629f82f8a452a07f1d51a82385dc7921b4c292958"
+            },
+            {
+                "attemptNumber": 2,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "broad symmetrical volcanic stratocone with truncated summit and snowcap",
+                    "broad rounded shield volcano summit",
+                    "volcanic island cone",
+                    "Bromo crater with pale plume",
+                    "high isolated volcanic cone with narrow summit crater"
+                ],
+                "selectedCandidate": "broad symmetrical volcanic stratocone with truncated summit and snowcap",
+                "correct": true,
+                "recordedAt": "2026-12-30",
+                "reviewer": "recognition22-session",
+                "testId": "g4-7ce73e291735",
+                "expectedAnswer": "broad symmetrical volcanic stratocone with truncated summit and snowcap",
+                "inputBinding": [
+                    "1f213aff71ae0fe40bf480dd0da25d7df1f19718f0bbe64081ffe601bde4602e",
+                    "8d646393098501b9ee51d215e1974bd73e216a348c406af9b7542e75b8037057",
+                    "90018b46f7c973676fbf7e7a7d397f000652ae290b3afa5f0480c065db6661b2",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "5eb0de6af98bb68c573cc01136c7df78e41ed20c40f1aa580856ea3009ae1a81",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "663439e6c8c471137b9d68f629f82f8a452a07f1d51a82385dc7921b4c292958"
+            }
+        ]
+    }
 }

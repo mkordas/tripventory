@@ -1,75 +1,101 @@
 {
-  "schemaVersion": 1,
-  "artKey": "sight-santorini",
-  "svgSha256": "2adc3551fa718ebcdefd616fbfccb5b25c0d4225d33a174ba95292c72f28c223",
-  "placeSha256": "7c9600a9d18724c5c6a5fb5cd3647845e2d23ded5d3cd208df16c76f31bc4e6c",
-  "briefSha256": "a39c49f8d72d47e6e64a0197740201661d86df458ca8f5847ac3da1a24f2f3ec",
-  "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
-  "factualReviewSha256": "2341c81b2e0341b8f499e6695578bb098698c546280f8a6c6d89c42d4496eb6f",
-  "rendererVersion": "tv-place-art-v2-9643df73cdf9029e286c31a30574754806ffe543",
-  "author": "tv-890-golden-author",
-  "g1": {
-    "passed": true,
-    "occupancyRatio": 0.8944746376811593,
-    "legibleAt24dp": true,
-    "checkedOn": "2026-12-29"
-  },
-  "g2": {
-    "passed": true,
-    "maxIoU": 0.7214137214137214,
-    "nearestArtKey": "unesco-1194",
-    "siblingReviews": []
-  },
-  "g3": {
-    "passed": true,
-    "reviewer": "g3-independent-session",
-    "reviewedOn": "2026-12-29",
-    "verifiedFeatures": [
-      "dark volcanic caldera cliff crowned by a white settlement ribbon",
-      "deep Aegean water below"
-    ],
-    "notes": "G3 inspection of the committed golden contact sheet and ICON/PLATE renders against the READY brief after owner acceptance of the designs.",
-    "inputBinding": [
-      "2adc3551fa718ebcdefd616fbfccb5b25c0d4225d33a174ba95292c72f28c223",
-      "7c9600a9d18724c5c6a5fb5cd3647845e2d23ded5d3cd208df16c76f31bc4e6c",
-      "a39c49f8d72d47e6e64a0197740201661d86df458ca8f5847ac3da1a24f2f3ec",
-      "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
-      "2341c81b2e0341b8f499e6695578bb098698c546280f8a6c6d89c42d4496eb6f",
-      "tv-place-art-v2-9643df73cdf9029e286c31a30574754806ffe543"
-    ]
-  },
-  "g4": {
-    "passed": true,
-    "reviewer": "g4-independent-session",
-    "reviewedOn": "2026-12-29",
-    "testId": "g4-b67748206f73",
-    "attempts": [
-      {
-        "attemptNumber": 1,
-        "promptMode": "NAME",
-        "candidates": [
-          "Cyprus",
-          "Santorini",
-          "Malta",
-          "Sicily",
-          "Crete"
+    "schemaVersion": 1,
+    "artKey": "sight-santorini",
+    "svgSha256": "2adc3551fa718ebcdefd616fbfccb5b25c0d4225d33a174ba95292c72f28c223",
+    "placeSha256": "7c9600a9d18724c5c6a5fb5cd3647845e2d23ded5d3cd208df16c76f31bc4e6c",
+    "briefSha256": "a39c49f8d72d47e6e64a0197740201661d86df458ca8f5847ac3da1a24f2f3ec",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "2341c81b2e0341b8f499e6695578bb098698c546280f8a6c6d89c42d4496eb6f",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "tv-890-golden-author",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8944746376811593,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-30"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7214137214137214,
+        "nearestArtKey": "unesco-1194",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "fidelity-g3-20261230",
+        "reviewedOn": "2026-12-30",
+        "verifiedFeatures": [
+            "dark volcanic caldera cliff crowned by a white settlement ribbon",
+            "deep Aegean water below"
         ],
-        "selectedCandidate": "Santorini",
-        "correct": true,
-        "recordedAt": "2026-12-29",
-        "reviewer": "g4-independent-session",
-        "testId": "g4-b67748206f73",
-        "expectedAnswer": "Santorini",
+        "notes": "Pas domków schodzi po krawędzi skalnego urwiska nad błękitną wodą, jasny motyw odwraca kontrast zabudowy.",
         "inputBinding": [
-          "2adc3551fa718ebcdefd616fbfccb5b25c0d4225d33a174ba95292c72f28c223",
-          "7c9600a9d18724c5c6a5fb5cd3647845e2d23ded5d3cd208df16c76f31bc4e6c",
-          "a39c49f8d72d47e6e64a0197740201661d86df458ca8f5847ac3da1a24f2f3ec",
-          "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
-          "2341c81b2e0341b8f499e6695578bb098698c546280f8a6c6d89c42d4496eb6f",
-          "tv-place-art-v2-9643df73cdf9029e286c31a30574754806ffe543"
-        ],
-        "iconSha256": "eb87f0933c85c18adec3d2d07ba7799c4a0d9974abd61d256678cc020aa47dcd"
-      }
-    ]
-  }
+            "2adc3551fa718ebcdefd616fbfccb5b25c0d4225d33a174ba95292c72f28c223",
+            "7c9600a9d18724c5c6a5fb5cd3647845e2d23ded5d3cd208df16c76f31bc4e6c",
+            "a39c49f8d72d47e6e64a0197740201661d86df458ca8f5847ac3da1a24f2f3ec",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "2341c81b2e0341b8f499e6695578bb098698c546280f8a6c6d89c42d4496eb6f",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "recognition22-session",
+        "reviewedOn": "2026-12-30",
+        "testId": "g4-7ce73e291735",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Cyprus",
+                    "Santorini",
+                    "Malta",
+                    "Sicily",
+                    "Crete"
+                ],
+                "selectedCandidate": "Santorini",
+                "correct": true,
+                "recordedAt": "2026-12-29",
+                "reviewer": "g4-independent-session",
+                "testId": "g4-b67748206f73",
+                "expectedAnswer": "Santorini",
+                "inputBinding": [
+                    "2adc3551fa718ebcdefd616fbfccb5b25c0d4225d33a174ba95292c72f28c223",
+                    "7c9600a9d18724c5c6a5fb5cd3647845e2d23ded5d3cd208df16c76f31bc4e6c",
+                    "a39c49f8d72d47e6e64a0197740201661d86df458ca8f5847ac3da1a24f2f3ec",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "2341c81b2e0341b8f499e6695578bb098698c546280f8a6c6d89c42d4496eb6f",
+                    "tv-place-art-v2-9643df73cdf9029e286c31a30574754806ffe543"
+                ],
+                "iconSha256": "eb87f0933c85c18adec3d2d07ba7799c4a0d9974abd61d256678cc020aa47dcd"
+            },
+            {
+                "attemptNumber": 2,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Sicily",
+                    "Malta",
+                    "Santorini",
+                    "Crete",
+                    "Cyprus"
+                ],
+                "selectedCandidate": "Santorini",
+                "correct": true,
+                "recordedAt": "2026-12-30",
+                "reviewer": "recognition22-session",
+                "testId": "g4-7ce73e291735",
+                "expectedAnswer": "Santorini",
+                "inputBinding": [
+                    "2adc3551fa718ebcdefd616fbfccb5b25c0d4225d33a174ba95292c72f28c223",
+                    "7c9600a9d18724c5c6a5fb5cd3647845e2d23ded5d3cd208df16c76f31bc4e6c",
+                    "a39c49f8d72d47e6e64a0197740201661d86df458ca8f5847ac3da1a24f2f3ec",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "2341c81b2e0341b8f499e6695578bb098698c546280f8a6c6d89c42d4496eb6f",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "eb87f0933c85c18adec3d2d07ba7799c4a0d9974abd61d256678cc020aa47dcd"
+            }
+        ]
+    }
 }

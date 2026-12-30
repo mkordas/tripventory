@@ -1,76 +1,102 @@
 {
-  "schemaVersion": 1,
-  "artKey": "sight-angkor-wat",
-  "svgSha256": "23affca68a9a57fe0ae5db918424d863e87d7467a803230d02f4c40db7e2baca",
-  "placeSha256": "c173fcb78e34f5edda68bb0cd9db51d11682766c97b160de3be04ab9e8af5bff",
-  "briefSha256": "faa5510628deb35fd967640ab8dcc1e04b84f23f802112d424ef53cd14a4db78",
-  "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
-  "factualReviewSha256": "d6855d2dd61b236d340a49cdc217a1529a0d814b797b5cbdee0317faf7c82c0a",
-  "rendererVersion": "tv-place-art-v2-9643df73cdf9029e286c31a30574754806ffe543",
-  "author": "tv-890-golden-author",
-  "g1": {
-    "passed": true,
-    "occupancyRatio": 0.9057971014492753,
-    "legibleAt24dp": true,
-    "checkedOn": "2026-12-29"
-  },
-  "g2": {
-    "passed": true,
-    "maxIoU": 0.7550505050505051,
-    "nearestArtKey": "sight-machu-picchu",
-    "siblingReviews": []
-  },
-  "g3": {
-    "passed": true,
-    "reviewer": "g3-independent-session",
-    "reviewedOn": "2026-12-29",
-    "verifiedFeatures": [
-      "lotus-bud towers with taller central tower above long stepped gallery",
-      "long stepped gallery base",
-      "horizontal reflecting moat line"
-    ],
-    "notes": "G3 inspection of the committed golden contact sheet and ICON/PLATE renders against the READY brief after owner acceptance of the designs.",
-    "inputBinding": [
-      "23affca68a9a57fe0ae5db918424d863e87d7467a803230d02f4c40db7e2baca",
-      "c173fcb78e34f5edda68bb0cd9db51d11682766c97b160de3be04ab9e8af5bff",
-      "faa5510628deb35fd967640ab8dcc1e04b84f23f802112d424ef53cd14a4db78",
-      "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
-      "d6855d2dd61b236d340a49cdc217a1529a0d814b797b5cbdee0317faf7c82c0a",
-      "tv-place-art-v2-9643df73cdf9029e286c31a30574754806ffe543"
-    ]
-  },
-  "g4": {
-    "passed": false,
-    "reviewer": "g4-independent-session",
-    "reviewedOn": "2026-12-29",
-    "testId": "g4-b67748206f73",
-    "attempts": [
-      {
-        "attemptNumber": 1,
-        "promptMode": "MOTIF",
-        "candidates": [
-          "octagonal brick temple tower with narrow recessed opening",
-          "quiet documented memorial building silhouette",
-          "long stepped axial stone temple approach",
-          "lotus-bud towers with taller central tower above long stepped gallery",
-          "stepped seven-tier pyramid"
+    "schemaVersion": 1,
+    "artKey": "sight-angkor-wat",
+    "svgSha256": "d46661a5ae8f4ae5caccaa657fca996b6313853b5e0f39fa29dcba3a8840a6fb",
+    "placeSha256": "c173fcb78e34f5edda68bb0cd9db51d11682766c97b160de3be04ab9e8af5bff",
+    "briefSha256": "faa5510628deb35fd967640ab8dcc1e04b84f23f802112d424ef53cd14a4db78",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "d6855d2dd61b236d340a49cdc217a1529a0d814b797b5cbdee0317faf7c82c0a",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "tv-890-golden-author",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.9057971014492753,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-30"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7510729613733905,
+        "nearestArtKey": "unesco-1194",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "fidelity-g3-20261230",
+        "reviewedOn": "2026-12-30",
+        "verifiedFeatures": [
+            "lotus-bud towers with taller central tower above long stepped gallery",
+            "long stepped gallery base",
+            "horizontal reflecting moat line"
         ],
-        "selectedCandidate": "quiet documented memorial building silhouette",
-        "correct": false,
-        "recordedAt": "2026-12-29",
-        "reviewer": "g4-independent-session",
-        "testId": "g4-b67748206f73",
-        "expectedAnswer": "lotus-bud towers with taller central tower above long stepped gallery",
+        "notes": "Nad schodkową galerią dominuje centralna wieża w kształcie pąka lotosu, pod galerią widać linię fosy z odbiciami.",
         "inputBinding": [
-          "23affca68a9a57fe0ae5db918424d863e87d7467a803230d02f4c40db7e2baca",
-          "c173fcb78e34f5edda68bb0cd9db51d11682766c97b160de3be04ab9e8af5bff",
-          "faa5510628deb35fd967640ab8dcc1e04b84f23f802112d424ef53cd14a4db78",
-          "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
-          "d6855d2dd61b236d340a49cdc217a1529a0d814b797b5cbdee0317faf7c82c0a",
-          "tv-place-art-v2-9643df73cdf9029e286c31a30574754806ffe543"
-        ],
-        "iconSha256": "df9757f9edce220e86f1cbce392a7329feb085cfdcd4491945e00568780de19e"
-      }
-    ]
-  }
+            "d46661a5ae8f4ae5caccaa657fca996b6313853b5e0f39fa29dcba3a8840a6fb",
+            "c173fcb78e34f5edda68bb0cd9db51d11682766c97b160de3be04ab9e8af5bff",
+            "faa5510628deb35fd967640ab8dcc1e04b84f23f802112d424ef53cd14a4db78",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "d6855d2dd61b236d340a49cdc217a1529a0d814b797b5cbdee0317faf7c82c0a",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "recognition22-session",
+        "reviewedOn": "2026-12-30",
+        "testId": "g4-7ce73e291735",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "octagonal brick temple tower with narrow recessed opening",
+                    "quiet documented memorial building silhouette",
+                    "long stepped axial stone temple approach",
+                    "lotus-bud towers with taller central tower above long stepped gallery",
+                    "stepped seven-tier pyramid"
+                ],
+                "selectedCandidate": "quiet documented memorial building silhouette",
+                "correct": false,
+                "recordedAt": "2026-12-29",
+                "reviewer": "g4-independent-session",
+                "testId": "g4-b67748206f73",
+                "expectedAnswer": "lotus-bud towers with taller central tower above long stepped gallery",
+                "inputBinding": [
+                    "23affca68a9a57fe0ae5db918424d863e87d7467a803230d02f4c40db7e2baca",
+                    "c173fcb78e34f5edda68bb0cd9db51d11682766c97b160de3be04ab9e8af5bff",
+                    "faa5510628deb35fd967640ab8dcc1e04b84f23f802112d424ef53cd14a4db78",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "d6855d2dd61b236d340a49cdc217a1529a0d814b797b5cbdee0317faf7c82c0a",
+                    "tv-place-art-v2-9643df73cdf9029e286c31a30574754806ffe543"
+                ],
+                "iconSha256": "df9757f9edce220e86f1cbce392a7329feb085cfdcd4491945e00568780de19e"
+            },
+            {
+                "attemptNumber": 2,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "lotus-bud towers with taller central tower above long stepped gallery",
+                    "stepped seven-tier pyramid",
+                    "long stepped axial stone temple approach",
+                    "octagonal brick temple tower with narrow recessed opening",
+                    "quiet documented memorial building silhouette"
+                ],
+                "selectedCandidate": "lotus-bud towers with taller central tower above long stepped gallery",
+                "correct": true,
+                "recordedAt": "2026-12-30",
+                "reviewer": "recognition22-session",
+                "testId": "g4-7ce73e291735",
+                "expectedAnswer": "lotus-bud towers with taller central tower above long stepped gallery",
+                "inputBinding": [
+                    "d46661a5ae8f4ae5caccaa657fca996b6313853b5e0f39fa29dcba3a8840a6fb",
+                    "c173fcb78e34f5edda68bb0cd9db51d11682766c97b160de3be04ab9e8af5bff",
+                    "faa5510628deb35fd967640ab8dcc1e04b84f23f802112d424ef53cd14a4db78",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "d6855d2dd61b236d340a49cdc217a1529a0d814b797b5cbdee0317faf7c82c0a",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "7d1408650c4fa0ba92c7705dd71d64d3115f1a2097232be556ec359bdd04c631"
+            }
+        ]
+    }
 }

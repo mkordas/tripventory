@@ -1,76 +1,102 @@
 {
-  "schemaVersion": 1,
-  "artKey": "sight-dubrovnik-old-town",
-  "svgSha256": "0005d904c65eba1603f6659dab85049433f422c52a0388bb6a836d05231a4a2d",
-  "placeSha256": "cbe3bf61d5ef2e4f4d23295956e7bb2b31abca9067169ec26b698936a2365ca6",
-  "briefSha256": "2451ae2a3e4683308668f76c3f9fa67febcce14f140c086cb48b3c334520b989",
-  "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
-  "factualReviewSha256": "8a0b987a62d7825768aafb81b1b57731c613df32f19167a2e9172ee63fa49015",
-  "rendererVersion": "tv-place-art-v2-9643df73cdf9029e286c31a30574754806ffe543",
-  "author": "tv-890-golden-author",
-  "g1": {
-    "passed": true,
-    "occupancyRatio": 0.8491847826086956,
-    "legibleAt24dp": true,
-    "checkedOn": "2026-12-29"
-  },
-  "g2": {
-    "passed": true,
-    "maxIoU": 0.7424657534246575,
-    "nearestArtKey": "sight-uluru",
-    "siblingReviews": []
-  },
-  "g3": {
-    "passed": true,
-    "reviewer": "g3-independent-session",
-    "reviewedOn": "2026-12-29",
-    "verifiedFeatures": [
-      "thick seaside limestone fortifications enclosing pitched rooftops",
-      "circular Minceta bastion where visible",
-      "Adriatic headland meeting sea"
-    ],
-    "notes": "G3 inspection of the committed golden contact sheet and ICON/PLATE renders against the READY brief after owner acceptance of the designs.",
-    "inputBinding": [
-      "0005d904c65eba1603f6659dab85049433f422c52a0388bb6a836d05231a4a2d",
-      "cbe3bf61d5ef2e4f4d23295956e7bb2b31abca9067169ec26b698936a2365ca6",
-      "2451ae2a3e4683308668f76c3f9fa67febcce14f140c086cb48b3c334520b989",
-      "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
-      "8a0b987a62d7825768aafb81b1b57731c613df32f19167a2e9172ee63fa49015",
-      "tv-place-art-v2-9643df73cdf9029e286c31a30574754806ffe543"
-    ]
-  },
-  "g4": {
-    "passed": false,
-    "reviewer": "g4-independent-session",
-    "reviewedOn": "2026-12-29",
-    "testId": "g4-b67748206f73",
-    "attempts": [
-      {
-        "attemptNumber": 1,
-        "promptMode": "MOTIF",
-        "candidates": [
-          "Diocletian's Palace Peristyle columns",
-          "thick seaside limestone fortifications enclosing pitched rooftops",
-          "Romanesque cathedral tower over tight stone island town",
-          "row of massive medieval stone tombstone slabs",
-          "rectangular ancient field grid divided by dry-stone walls"
+    "schemaVersion": 1,
+    "artKey": "sight-dubrovnik-old-town",
+    "svgSha256": "882c0de9c1b6dd6a5ab7f2b7c9cd9cdceab3e8f001edb4a884037d917ed47355",
+    "placeSha256": "cbe3bf61d5ef2e4f4d23295956e7bb2b31abca9067169ec26b698936a2365ca6",
+    "briefSha256": "2451ae2a3e4683308668f76c3f9fa67febcce14f140c086cb48b3c334520b989",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "8a0b987a62d7825768aafb81b1b57731c613df32f19167a2e9172ee63fa49015",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "tv-890-golden-author",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-30"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8329571106094809,
+        "nearestArtKey": "sight-victoria-falls",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "fidelity-g3-20261230",
+        "reviewedOn": "2026-12-30",
+        "verifiedFeatures": [
+            "thick seaside limestone fortifications enclosing pitched rooftops",
+            "circular Minceta bastion where visible",
+            "Adriatic headland meeting sea"
         ],
-        "selectedCandidate": "Romanesque cathedral tower over tight stone island town",
-        "correct": false,
-        "recordedAt": "2026-12-29",
-        "reviewer": "g4-independent-session",
-        "testId": "g4-b67748206f73",
-        "expectedAnswer": "thick seaside limestone fortifications enclosing pitched rooftops",
+        "notes": "Okrągła baszta i grube mury otaczają skupisko spadzistych dachów na cyplu obmywanym przez morze.",
         "inputBinding": [
-          "0005d904c65eba1603f6659dab85049433f422c52a0388bb6a836d05231a4a2d",
-          "cbe3bf61d5ef2e4f4d23295956e7bb2b31abca9067169ec26b698936a2365ca6",
-          "2451ae2a3e4683308668f76c3f9fa67febcce14f140c086cb48b3c334520b989",
-          "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
-          "8a0b987a62d7825768aafb81b1b57731c613df32f19167a2e9172ee63fa49015",
-          "tv-place-art-v2-9643df73cdf9029e286c31a30574754806ffe543"
-        ],
-        "iconSha256": "c8e1b9c28073cb3eb1a3ba3ffbb7f086297efffcf55838fe60773e1195d9dbb7"
-      }
-    ]
-  }
+            "882c0de9c1b6dd6a5ab7f2b7c9cd9cdceab3e8f001edb4a884037d917ed47355",
+            "cbe3bf61d5ef2e4f4d23295956e7bb2b31abca9067169ec26b698936a2365ca6",
+            "2451ae2a3e4683308668f76c3f9fa67febcce14f140c086cb48b3c334520b989",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "8a0b987a62d7825768aafb81b1b57731c613df32f19167a2e9172ee63fa49015",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "recognition22-session",
+        "reviewedOn": "2026-12-30",
+        "testId": "g4-7ce73e291735",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "Diocletian's Palace Peristyle columns",
+                    "thick seaside limestone fortifications enclosing pitched rooftops",
+                    "Romanesque cathedral tower over tight stone island town",
+                    "row of massive medieval stone tombstone slabs",
+                    "rectangular ancient field grid divided by dry-stone walls"
+                ],
+                "selectedCandidate": "Romanesque cathedral tower over tight stone island town",
+                "correct": false,
+                "recordedAt": "2026-12-29",
+                "reviewer": "g4-independent-session",
+                "testId": "g4-b67748206f73",
+                "expectedAnswer": "thick seaside limestone fortifications enclosing pitched rooftops",
+                "inputBinding": [
+                    "0005d904c65eba1603f6659dab85049433f422c52a0388bb6a836d05231a4a2d",
+                    "cbe3bf61d5ef2e4f4d23295956e7bb2b31abca9067169ec26b698936a2365ca6",
+                    "2451ae2a3e4683308668f76c3f9fa67febcce14f140c086cb48b3c334520b989",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "8a0b987a62d7825768aafb81b1b57731c613df32f19167a2e9172ee63fa49015",
+                    "tv-place-art-v2-9643df73cdf9029e286c31a30574754806ffe543"
+                ],
+                "iconSha256": "c8e1b9c28073cb3eb1a3ba3ffbb7f086297efffcf55838fe60773e1195d9dbb7"
+            },
+            {
+                "attemptNumber": 2,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "row of massive medieval stone tombstone slabs",
+                    "Diocletian's Palace Peristyle columns",
+                    "thick seaside limestone fortifications enclosing pitched rooftops",
+                    "rectangular ancient field grid divided by dry-stone walls",
+                    "Romanesque cathedral tower over tight stone island town"
+                ],
+                "selectedCandidate": "thick seaside limestone fortifications enclosing pitched rooftops",
+                "correct": true,
+                "recordedAt": "2026-12-30",
+                "reviewer": "recognition22-session",
+                "testId": "g4-7ce73e291735",
+                "expectedAnswer": "thick seaside limestone fortifications enclosing pitched rooftops",
+                "inputBinding": [
+                    "882c0de9c1b6dd6a5ab7f2b7c9cd9cdceab3e8f001edb4a884037d917ed47355",
+                    "cbe3bf61d5ef2e4f4d23295956e7bb2b31abca9067169ec26b698936a2365ca6",
+                    "2451ae2a3e4683308668f76c3f9fa67febcce14f140c086cb48b3c334520b989",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "8a0b987a62d7825768aafb81b1b57731c613df32f19167a2e9172ee63fa49015",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "add987bc4ca7f18733eda71a724392820af9641c9f7a7a9c677462148b1fb398"
+            }
+        ]
+    }
 }
