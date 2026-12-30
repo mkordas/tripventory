@@ -2270,9 +2270,20 @@ class FlightsWebE2ETest : WebE2ESupport() {
             if(request.method() == "POST" && request.url().endsWith("/api/v1/sync/mutations")
                 && request.postData()?.contains("LO9999") == true) writes++
         }
-        // The flight number remains focused; wait for stable form geometry and use exactly one touch.
-        // Observe the injected durable-write refusal separately from its rendered feedback.
-        save.tapComposeInMainList(browserBottomInset = 96.0, minimumStableMillis = 350L)
+        // The form expands when a year-only flight adds its country impact. A stale
+        // semantic rect can still point into that card, below the real Save button.
+        fun tapPaintedSave() {
+            val pane = checkNotNull(page.locator("#main-scroll-list").boundingBox())
+            page.mouse().move(pane.x + 12.0, pane.y + pane.height / 2.0)
+            page.mouse().wheel(0.0, 420.0)
+            save.scrollComposeInMainList(browserBottomInset = 96.0, minimumStableMillis = 350L)
+            val box = save.requireStablePaintedBounds(browserBottomInset = 96.0, minimumTargetHeight = 50.0,
+                allowSettledNotice = true, paintReady = { image -> isManualSaveButtonPaint(image) })
+            check(save.isEnabled())
+            page.touchscreen().tap(box.x + box.width / 2, box.y + box.height / 2)
+        }
+        // Exactly one physical touch after the real filled button is visible and stable.
+        tapPaintedSave()
         page.waitForCondition({ (page.evaluate("() => window.__manualRetry.attempts.length") as Number).toInt() > 0 },
             Page.WaitForConditionOptions().setTimeout(5_000.0))
         val failed = page.locator("#manual-flight-save-failed")
@@ -2297,7 +2308,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         val response = page.waitForResponse({ r ->
             r.request().method() == "POST" && r.url().endsWith("/api/v1/sync/mutations")
                 && r.request().postData()?.contains(id) == true
-        }) { save.tapComposeInMainList(browserBottomInset = 96.0, minimumStableMillis = 350L) }
+        }) { tapPaintedSave() }
         assertTrue(response.ok())
         assertEquals(id, JsonParser.parseString(response.request().postData()).asJsonObject.get("clientMutationId").asString)
         assertThat(page.locator("#offline-capture-notice")).containsText("Saved on this device")
@@ -3036,4 +3047,23 @@ class FlightsWebE2ETest : WebE2ESupport() {
             filteredFlights.filter(Locator.FilterOptions().setHasText("LO3002"))
         ).hasCount(0)
     }
+}
+
+/** A filled primary Save button has a broad solid interior; card chrome and labels do not. */
+internal fun isManualSaveButtonPaint(image: java.awt.image.BufferedImage): Boolean {
+    if (image.width < 40 || image.height < 30) return false
+    var matched = 0
+    var total = 0
+    for (y in image.height / 4 until image.height * 3 / 4 step 2) {
+        for (x in image.width / 5 until image.width * 4 / 5 step 2) {
+            val rgb = image.getRGB(x, y)
+            val red = (rgb ushr 16) and 255
+            val green = (rgb ushr 8) and 255
+            val blue = rgb and 255
+            if (kotlin.math.abs(red - 135) <= 8 && kotlin.math.abs(green - 156) <= 8 &&
+                kotlin.math.abs(blue - 243) <= 8) matched++
+            total++
+        }
+    }
+    return total > 0 && matched * 100 >= total * 60
 }

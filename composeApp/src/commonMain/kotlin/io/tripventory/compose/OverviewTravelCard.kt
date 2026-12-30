@@ -487,9 +487,7 @@ internal fun OverviewTravelCard(
                                 scope.launch {
                                     if (!countryReadCurrent(actionRevision)) return@launch
                                     // Allow marking by hand once; the explaining dialog then never shows again.
-                                    val request = UpdateCountryCategoryPreferencesDto(
-                                        includedCategoryCodes = normalizedPreferenceCodes(selection.includedCodes.toList()), allowManualCountryMarking = true
-                                    )
+                                    val request = UpdateCountryCategoryPreferencesDto(allowManualCountryMarking = true)
                                     cancellableRunCatching { api.updateCountryCategoryPreferences(request) }.onSuccess {
                                         if (!countryReadCurrent(actionRevision)) return@onSuccess
                                         progress = it

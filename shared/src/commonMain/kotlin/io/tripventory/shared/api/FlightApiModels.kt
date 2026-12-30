@@ -341,7 +341,8 @@ data class CountryProgressDto(
 
 @Serializable
 data class UpdateCountryCategoryPreferencesDto(
-    val includedCategoryCodes: List<String>,
+    /** Null leaves categories unchanged for a manual-marking-only update; an empty list explicitly clears them. */
+    val includedCategoryCodes: List<String>? = null,
     val countWesternSaharaCityVisits: Boolean? = null,
     val countIntegralOverseasInSovereign: Boolean? = null,
     val transitThresholdMinutes: Int? = null,

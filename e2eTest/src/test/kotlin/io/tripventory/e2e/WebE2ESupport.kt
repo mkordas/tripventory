@@ -167,8 +167,10 @@ abstract class WebE2ESupport {
             evidenceMode(),
             recordBrowserEvidence && "airline-visual" !in testInfo.tags
         )
+        val mobilePinch = "mobile-pinch" in testInfo.tags
         val options = Browser.NewContextOptions()
-            .setHasTouch("touch" in testInfo.tags)
+            .setHasTouch("touch" in testInfo.tags || mobilePinch)
+            .setIsMobile(mobilePinch)
             .setViewportSize(if (narrowMobile) 320 else if (mobile) 390 else 1440, if (mobile) 844 else 1000)
             .setDeviceScaleFactor(if (hiDpi) 3.0 else 1.0)
             .setLocale(if ("polish" in testInfo.tags) "pl-PL" else "en-GB")
@@ -1471,25 +1473,31 @@ abstract class WebE2ESupport {
 
     // One browser snapshot avoids four independent element-handle lookups per frame.
     // Locator unions preserve Playwright's traversal of Compose's open shadow roots.
-    private fun Locator.paintBounds(containerId: String, deadline: Long): Pair<PaintBounds, PaintBounds>? {
+    private data class PaintLayout(val target: PaintBounds, val pane: PaintBounds, val notice: PaintBounds?)
+
+    private fun Locator.paintLayout(containerId: String, deadline: Long, allowSettledNotice: Boolean): PaintLayout? {
         if (System.nanoTime() >= deadline) return null
         val raw = evaluateAll(
-            """(nodes, containerId) => {
-                if (nodes.length !== 2 || nodes.some(n => !n.id || !n.isConnected || !n.getClientRects().length ||
+            """(nodes, args) => {
+                const {containerId, allowSettledNotice} = args;
+                if (nodes.length < 2 || nodes.length > 3 || nodes.some(n => !n.id || !n.isConnected || !n.getClientRects().length ||
                     getComputedStyle(n).visibility !== 'visible')) return [];
                 const containers = nodes.filter(n => n.id === containerId);
-                if (containers.length !== 1) return [];
+                const notices = nodes.filter(n => n.id === 'offline-copy-notice');
+                const targets = nodes.filter(n => n.id !== containerId && n.id !== 'offline-copy-notice');
+                if (containers.length !== 1 || targets.length !== 1 || notices.length > 1 ||
+                    (notices.length && !allowSettledNotice)) return [];
                 const rect = n => {
                     const b = n.getBoundingClientRect();
                     return [b.x, b.y, b.width, b.height];
                 };
-                return [...rect(nodes.find(n => n.id !== containerId)), ...rect(containers[0])];
-            }""", containerId,
+                return [...rect(targets[0]), ...rect(containers[0]), ...(notices.length ? rect(notices[0]) : [])];
+            }""", mapOf("containerId" to containerId, "allowSettledNotice" to allowSettledNotice),
         ) as? List<*> ?: return null
-        if (raw.size != 8 || System.nanoTime() >= deadline) return null
+        if (raw.size !in setOf(8, 12) || System.nanoTime() >= deadline) return null
         val values = raw.map { (it as? Number)?.toDouble()?.takeIf { it.isFinite() } ?: return null }
         fun bounds(i: Int) = PaintBounds(values[i], values[i + 1], values[i + 2], values[i + 3])
-        return bounds(0) to bounds(4)
+        return PaintLayout(bounds(0), bounds(4), if (raw.size == 12) bounds(8) else null)
     }
 
     private fun Page.paintFrame(deadline: Long, clip: PaintBounds? = null): ByteArray? {
@@ -1533,34 +1541,39 @@ abstract class WebE2ESupport {
         minimumColors: Int = 8,
         minimumStableMillis: Long = 350L,
         containerId: String = "main-scroll-list",
+        allowSettledNotice: Boolean = false,
         paintReady: (java.awt.image.BufferedImage) -> Boolean = { true },
     ): PaintBounds {
         require(minimumStableMillis >= 0L)
         val deadline = System.nanoTime() + Duration.ofSeconds(30).toNanos()
         // The storage receipt banner appears asynchronously and shifts the content by
-        // a full row. An extra match invalidates the entire sample until it clears.
-        // A pending receipt is neutral. It can still move a painted action.
+        // a full row. By default any notice invalidates the sample until it clears.
+        // For an unrelated control, a stable nonoverlapping notice may remain visible.
         // Observe the whole notice in any language, including quota and failure.
         val transientNotice = page().locator("#offline-copy-notice")
         val pair = this.or(page().locator("#$containerId")).or(transientNotice)
         var previousFrame: ByteArray? = null
         var previousTarget: PaintBounds? = null
         var previousList: PaintBounds? = null
+        var previousNotice: PaintBounds? = null
         var result: PaintBounds? = null
         var equalFrames = 0
         var stableSince = 0L
         fun same(a: PaintBounds?, b: PaintBounds) =
             a != null && kotlin.math.abs(a.x - b.x) < 1.0 && kotlin.math.abs(a.y - b.y) < 1.0 &&
                 kotlin.math.abs(a.width - b.width) < 1.0 && kotlin.math.abs(a.height - b.height) < 1.0
+        fun sameNotice(a: PaintBounds?, b: PaintBounds?) = if (b == null) a == null else same(a, b)
+        fun overlaps(a: PaintBounds, b: PaintBounds) =
+            a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height
         fun reset() {
-            previousFrame = null; previousTarget = null; previousList = null; equalFrames = 0
+            previousFrame = null; previousTarget = null; previousList = null; previousNotice = null; equalFrames = 0
         }
         page().waitForCondition({
-            val (target, pane) = pair.paintBounds(containerId, deadline) ?: run {
+            val (target, pane, notice) = pair.paintLayout(containerId, deadline, allowSettledNotice) ?: run {
                 reset(); return@waitForCondition false
             }
             val viewport = checkNotNull(page().viewportSize())
-            if (target.width <= 0.0 || target.height <= 0.0 ||
+            if ((notice != null && overlaps(notice, target)) || target.width <= 0.0 || target.height <= 0.0 ||
                 target.height < minimumTargetHeight || target.x < maxOf(0.0, pane.x) ||
                 target.x + target.width > minOf(viewport.width.toDouble(), pane.x + pane.width) ||
                 target.y < maxOf(0.0, pane.y + verticalInset) ||
@@ -1569,15 +1582,15 @@ abstract class WebE2ESupport {
                 reset(); return@waitForCondition false
             }
             val frame = page().paintFrame(deadline, target)
-            val (currentTarget, currentList) = pair.paintBounds(containerId, deadline) ?: run {
+            val (currentTarget, currentList, currentNotice) = pair.paintLayout(containerId, deadline, allowSettledNotice) ?: run {
                 reset(); return@waitForCondition false
             }
-            if (frame == null || !same(target, currentTarget) || !same(pane, currentList)) {
+            if (frame == null || !same(target, currentTarget) || !same(pane, currentList) || !sameNotice(notice, currentNotice)) {
                 reset(); return@waitForCondition false
             }
-            val matches = same(previousTarget, target) && same(previousList, pane) && previousFrame?.contentEquals(frame) == true
+            val matches = same(previousTarget, target) && same(previousList, pane) && sameNotice(previousNotice, notice) && previousFrame?.contentEquals(frame) == true
             if (matches) equalFrames++ else { equalFrames = 0; stableSince = System.nanoTime() }
-            previousFrame = frame; previousTarget = target; previousList = pane
+            previousFrame = frame; previousTarget = target; previousList = pane; previousNotice = notice
             if (equalFrames < 2 || System.nanoTime() - stableSince < minimumStableMillis * 1_000_000L) return@waitForCondition false
             val painted = javax.imageio.ImageIO.read(frame.inputStream()) ?: return@waitForCondition false
             val colors = mutableSetOf<Int>()

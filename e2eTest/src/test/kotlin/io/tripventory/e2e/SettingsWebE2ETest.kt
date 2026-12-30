@@ -11,6 +11,27 @@ import org.junit.jupiter.api.Test
 /** Full-screen Settings destination (`#/settings` and `#/settings/<group>`, TV-1021), captured for the screenshot registry. */
 class SettingsWebE2ETest : WebE2ESupport() {
 
+    private fun openSettingsFromOverview() {
+        seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
+        val summary = page.waitForResponse({ response ->
+            response.request().method() == "GET" && response.url().substringBefore('?').endsWith("/api/v1/dashboard/summary")
+        }) { page.navigate("$webBaseUrl/#/overview") }
+        assertTrue(summary.ok(), "Overview must load before opening Settings")
+        assertEquals(1, com.google.gson.JsonParser.parseString(summary.text()).asJsonObject.get("totalFlights").asInt)
+        page.locator("#overview-stats").waitFor()
+        assertThat(page.locator("#first-atlas-skip")).hasCount(0)
+        if (java.net.URI(webBaseUrl).host in setOf("127.0.0.1", "localhost")) {
+            page.locator("#dev-build-badge").waitFor()
+        }
+        // The desktop gear is in the fixed rail, four pixels above the viewport edge.
+        // No bottom dock overlaps that rail. Require the complete control on both layouts.
+        val inset = if (requireNotNull(page.viewportSize()).width >= 840) 0.0 else bottomNavigationInset()
+        page.locator("#navigation-options").clickCompose(
+            bottomInset = inset, requireWholeBounds = true, minimumStableMillis = 350L,
+        )
+        page.waitForCondition { page.url().endsWith("#/settings") }
+    }
+
     private fun openWithUnverifiableLocalStorage() {
         // Simulate failure of one genuine browser storage read, not account deletion.
         // A test-only session flag permits the actual app to recover on reload.
@@ -200,9 +221,7 @@ class SettingsWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     fun `wide settings shows two panes with group list on left and selected group on right`() = withFailureArtifact {
-        page.navigate("$webBaseUrl/#/overview")
-        page.locator("#navigation-options").clickCompose()
-        page.waitForCondition { page.url().endsWith("#/settings") }
+        openSettingsFromOverview()
 
         assertThat(page.locator("#settings-two-pane")).isVisible()
         assertThat(page.locator("#settings-group-list")).isVisible()

@@ -225,6 +225,17 @@ internal fun AppRouteHost(
     val storyVoiceCapability = remember { io.tripventory.compose.platform.platformStoryVoiceCapability() }
     val evidenceReturnMemory = remember(accountNamespace) { io.tripventory.compose.explore.EvidenceReturnMemory() }
     val openEvidenceTarget = evidenceReturnMemory.opener(navigate)
+    val returnMemory = rememberProfileReturnMemory(accountNamespace, route)
+    val quickActions = rememberPlaceQuickActions(
+        accountNamespace = accountNamespace, route = route, returnMemory = returnMemory,
+        navigate = navigate, openCapture = openCapture,
+        onRequestEntityCheckIn = { captureCheckInEntity = it },
+        onCountryHistoryChanged = {
+            overviewVisitRevision++; countryPrefsVersion++
+            readCache.remove(OfflineReadCache.KEY_WRAPPED_ACHIEVEMENTS)
+            controller.launchLoads(reloadsAfterFlightChange())
+        },
+    )
 
     CompositionLocalProvider(
         LocalUiStrings provides uiStrings,
@@ -236,9 +247,8 @@ internal fun AppRouteHost(
         io.tripventory.compose.explore.LocalOpenPersonalFitSettings provides {
             navigate(AppRoute.Settings(SettingsGroup.PERSONAL_FIT.slug))
         },
-        io.tripventory.compose.countryprofile.LocalOpenCountryProfile provides { key ->
-            navigate(AppRoute.CountryProfile(key))
-        },
+        io.tripventory.compose.countryprofile.LocalOpenCountryProfile provides quickActions.onOpenCountryProfile,
+        LocalPlaceQuickActions provides quickActions,
     ) {
     TripventoryTheme {
         MarginaliaShareDialog(marginalia, strings)
@@ -379,17 +389,9 @@ internal fun AppRouteHost(
                     storyApi = activeStoryApi
                 )
             } else if (inFlightJourney) {
-                val journeyRoute = route as AppRoute.FlightJourney
-                io.tripventory.compose.flight.journey.LiveFlightJourneyScreen(
-                    flightId = journeyRoute.flightId,
-                    readCache = readCache,
-                    placeCatalogue = placeCatalogue,
-                    api = activeFlightApi,
-                    strings = strings,
-                    airportsByIata = airportsByIata,
-                    onBack = { navigate(AppRoute.FlightDetail(journeyRoute.flightId)) },
-                    modifier = Modifier.fillMaxSize()
-                )
+                FlightJourneyRouteContent(route as AppRoute.FlightJourney, activeFlightApi, accountNamespace,
+                    controller, readCache, placeCatalogue, briefingMutations, pendingMutations,
+                    briefingAccessAllowed, strings, airportsByIata, navigate)
     } else if (isStoryTaskRoute) {
       androidx.compose.foundation.text.selection.SelectionContainer {
         io.tripventory.compose.story.StoryFocusedHost(
@@ -628,7 +630,9 @@ internal fun AppRouteHost(
                             onComplete = controller::saveFlightCorrection, onCancel = controller::cancelFlight,
                             onRemoved = {
                                 forgetFlightBriefing(readCache, detail.flightId)
-                                io.tripventory.compose.flight.journey.removePreparedJourney(readCache, detail.flightId)
+                                scope.launch(start = kotlinx.coroutines.CoroutineStart.UNDISPATCHED) {
+                                    io.tripventory.compose.flight.journey.removePreparedJourney(readCache, detail.flightId)
+                                }
                                 readCache.remove(OfflineReadCache.KEY_ON_THIS_DAY)
                                 navigate(logbookMemory.backFrom(detail, AppRoute.Flights))
                                 controller.launchLoadsAfterHistoryMutation(reloadsAfterFlightChange())
@@ -850,12 +854,14 @@ internal fun AppRouteHost(
                     item {
                         androidx.compose.runtime.key(accountNamespace) { io.tripventory.compose.explore.EntityCardRouteContent(
                             route = route,
-                            countryBack = worldmark::countryBack,
+                            countryBack = { cp -> returnMemory.consumeCountryBack() ?: worldmark.countryBack(cp) },
                             compactDetail = chrome.focusedNarrowDetail,
                             expandedLayout = expandedLayout,
                             activeTravelDataApi = activeTravelDataApi,
                             entityDetailApi = entityDetailApi,
                             offlineOutbox = offlineOutbox,
+                            readCache = readCache,
+                            airportCatalogue = airportCatalogue,
                             airportCollector = rememberAirportCollectorSources(
                                 airportCatalogue, readCache, offlineOutbox, state.savedFlights, flightHistoryAvailability.hasKnownTotal
                             ),
@@ -872,6 +878,7 @@ internal fun AppRouteHost(
                             refreshOfflineQueue = { controller.refreshPendingMutations() },
                             navigate = navigate,
                             onChanged = { controller.launchLoads(reloadsAfterFlightChange()) },
+                            onConsumeReturnRoute = { returnMemory.consumeEntityBack() },
                         ) }
                     }
                 }
