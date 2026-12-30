@@ -96,7 +96,7 @@ class JdbcFlightActivityRepository(private val jdbc: JdbcTemplate, private val t
                  scheduled_arrival_local, scheduled_arrival_zone, scheduled_arrival_offset, scheduled_arrival_at,
                  aircraft_type_code, flight_status)
                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""".trimIndent(),
-            activity.id, activity.userId, flight.providerCode, flight.candidateId, flight.flightNumber,
+            activity.id, activity.userId, flight.providerCode, flight.candidateId, flight.flightNumber.ifBlank { null },
             flight.marketingCarrierCode, flight.operatingCarrierCode, originId, destinationId,
             flight.scheduledDeparture.localDateTime, flight.scheduledDeparture.zoneId.id, flight.scheduledDeparture.offset.id,
             Timestamp.from(flight.scheduledDeparture.instant),
@@ -260,7 +260,7 @@ class JdbcFlightActivityRepository(private val jdbc: JdbcTemplate, private val t
             rs.getTimestamp("scheduled_arrival_at").toInstant()
         )
         val candidate = FlightCandidate(
-            rs.getString("provider_code"), rs.getString("provider_candidate_id"), rs.getString("flight_number"),
+            rs.getString("provider_code"), rs.getString("provider_candidate_id"), rs.getString("flight_number").orEmpty(),
             rs.getString("marketing_carrier_code"), rs.getString("operating_carrier_code"),
             rs.getString("origin_iata").trim(), rs.getString("destination_iata").trim(),
             departure, arrival, rs.getString("aircraft_type_code"), "PERSISTED_SCHEDULE_CANDIDATE"

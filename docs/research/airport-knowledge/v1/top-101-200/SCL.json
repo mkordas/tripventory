@@ -1,0 +1,75 @@
+{
+  "schemaVersion": "1",
+  "airportId": "8a985c64-4a34-3278-9249-0821110ffc93",
+  "iata": "SCL",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "Comodoro Arturo Merino Benítez International Airport passenger areas",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-scl-main",
+      "airportId": "8a985c64-4a34-3278-9249-0821110ffc93",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport passenger terminals",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-scl-wifi",
+      "placeId": "p-scl-main",
+      "category": "WIFI",
+      "operator": "Nuevo Pudahuel",
+      "instructionKey": "scl.free_wifi"
+    }
+  ],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-scl-1",
+      "url": "https://www.nuevopudahuel.cl/wifi-en?language=en",
+      "publisher": "Nuevo Pudahuel",
+      "locator": "Free Wi-Fi",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-scl-wifi",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-scl-1"
+      ]
+    }
+  ],
+  "copyEn": {
+    "scl.free_wifi": "Free Wi-Fi is available in passenger areas at SCL."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "arrival",
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "WIFI"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}

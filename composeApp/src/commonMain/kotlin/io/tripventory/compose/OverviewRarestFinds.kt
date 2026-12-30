@@ -116,6 +116,21 @@ internal suspend fun settledOverviewRarityFrame(
     return initial
 }
 
+/** Retry only the passive frame observation; the caller owns the deadline and no scroll is performed. */
+internal suspend fun awaitSettledOverviewRarityFrame(
+    active: () -> Boolean,
+    frame: () -> OverviewRarityFrame?,
+    nextFrame: suspend () -> Unit,
+): OverviewRarityFrame? {
+    while (active()) {
+        settledOverviewRarityFrame(active, frame, nextFrame)?.let { return it }
+        if (!active()) return null
+        nextFrame()
+        currentCoroutineContext().ensureActive()
+    }
+    return null
+}
+
 private fun LazyListState.framedOverviewRarity(): OverviewRarityFrame? {
     if (isScrollInProgress) return null
     val layout = layoutInfo
@@ -331,9 +346,15 @@ internal fun rememberOverviewRarityNavigation(
             fun current() = active() && canRestore(captured)
             fun currentShelf() = active() && positioned.value && canAcknowledge(captured)
             var acknowledged: OverviewRarityFrame? = null
-            suspend fun rebindSettledShelf() {
+            suspend fun rebindSettledShelf(waitForPlacement: Boolean = false) {
                 if (!platformNeedsOverviewSemanticsRebind()) return
-                val frame = settledOverviewRarityFrame(::currentShelf, list::framedOverviewRarity) { withFrameNanos { } }
+                // A null/unstable first sample is not a retired round trip. Wait within the
+                // existing bounded restoration window for a genuinely stable painted frame.
+                val frame = if (waitForPlacement) {
+                    awaitSettledOverviewRarityFrame(::active, { if (currentShelf()) list.framedOverviewRarity() else null }) { withFrameNanos { } }
+                } else {
+                    settledOverviewRarityFrame(::currentShelf, list::framedOverviewRarity) { withFrameNanos { } }
+                }
                 if (frame != null && frame != acknowledged && currentShelf()) {
                     acknowledged = frame
                     shelfLayoutEpoch.longValue++
@@ -350,14 +371,14 @@ internal fun rememberOverviewRarityNavigation(
                 // Any later gesture, owner change, refusal or other route invalidates it.
                 forwardAnchor = captured
                 withTimeoutOrNull(900L) {
-                    list.restoreOverviewRarityAnchor(captured, ::current, ::rebindSettledShelf)
+                    list.restoreOverviewRarityAnchor(captured, ::current) { rebindSettledShelf() }
                 }
             }
             // The browser may already have restored the correct painted shelf when an
             // automatic remeasurement or an unready predecessor retires the move.
             // Acknowledge that independently, but never scroll, steal focus or revive
             // a revoked or user-retired round trip.
-            withTimeoutOrNull(900L) { rebindSettledShelf() }
+            withTimeoutOrNull(900L) { rebindSettledShelf(waitForPlacement = true) }
         }
     }
     val rendered = state

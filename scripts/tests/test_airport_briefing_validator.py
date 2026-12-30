@@ -97,11 +97,43 @@ class AirportBriefingValidatorTest(unittest.TestCase):
                 expected = 1 if terminal == "t1" else 0
                 self.assertIn(f"Exact water refill location: {expected}/1", output.getvalue())
 
+    def test_default_cli_validates_current_catalogue(self) -> None:
+        # The default command documented in the catalogue must accept the current evidence.
+        with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual(vab.main([]), 0)
+
+    def test_rejects_future_evidence(self) -> None:
+        doc = valid_hkg_sample()
+        doc["evidence"][0]["verifiedOn"] = (self.as_of + dt.timedelta(days=1)).isoformat()
+        errs = vab.validate_record(doc, "HKG", self.identities, set(), set(), self.as_of, "HKG.json")
+        self.assertTrue(any("after as-of" in e for e in errs))
+
     def test_valid_sample_passes(self) -> None:
         errs = vab.validate_record(
             valid_hkg_sample(), "HKG", self.identities, set(), set(), self.as_of, "HKG.json"
         )
         self.assertEqual(errs, [])
+
+    def test_withheld_identity_requires_no_current_passenger_facts(self) -> None:
+        doc = valid_hkg_sample()
+        withheld = self.identities
+        for key in ("places", "services", "journeys", "offers", "claims"):
+            doc[key] = []
+        doc["terminals"][0]["active"] = False
+        doc["coverage"][0]["status"] = "BLOCKED"
+        def validate(runtime, pending):
+            return vab.validate_record(doc, "HKG", runtime, set(), set(), self.as_of, "HKG.json", pending)
+        self.assertEqual(validate({}, withheld), [])
+        self.assertTrue(validate({}, {}))
+        self.assertTrue(validate(withheld, withheld))
+        doc["coverage"][0]["status"] = "VERIFIED"
+        self.assertTrue(validate({}, withheld))
+        doc["coverage"][0]["status"] = "BLOCKED"
+        doc["terminals"][0]["active"] = True
+        self.assertTrue(validate({}, withheld))
+        doc["terminals"][0]["active"] = False
+        doc["services"] = valid_hkg_sample()["services"]
+        self.assertTrue(validate({}, withheld))
 
     def test_rejects_float_amount_and_positive_free(self) -> None:
         doc = valid_hkg_sample()

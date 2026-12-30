@@ -78,6 +78,31 @@ class OverviewRarityNavigationTest {
     }
 
     @Test
+    fun `passive rebind waits through missing and changing placement without scrolling`() = runTest {
+        val shelf = OverviewRarityFrame(7, 620, 150, 0, 880)
+        var frame: OverviewRarityFrame? = null
+        var frames = 0
+        val result = awaitSettledOverviewRarityFrame({ true }, { frame }) {
+            frames++
+            if (frames == 1) frame = shelf.copy(offset = 621)
+            if (frames == 2) frame = shelf
+        }
+        assertEquals(shelf, result)
+        assertEquals(5, frames)
+    }
+
+    @Test
+    fun `passive rebind retires immediately on user intent or revocation before placement`() = runTest {
+        var active = true
+        var frames = 0
+        assertNull(awaitSettledOverviewRarityFrame({ active }, { null }) {
+            frames++
+            active = false
+        })
+        assertEquals(1, frames)
+    }
+
+    @Test
     fun `only the same current round trip can be rearmed by Forward`() {
         assertTrue(mayRearmOverviewRarity(true, true, true, true))
         assertFalse(mayRearmOverviewRarity(false, true, true, true))

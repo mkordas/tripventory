@@ -24,6 +24,9 @@ import androidx.compose.ui.text.TextLayoutResult
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import io.tripventory.shared.api.AirportSnapshotEntryDto
+import io.tripventory.shared.api.PublishedSightScore
+import io.tripventory.shared.api.SightScore
+import io.tripventory.shared.api.SightScoreStatus
 import io.tripventory.shared.domain.SavedFlightOption
 import io.tripventory.shared.offline.airports.AirportSetProgress
 import io.tripventory.shared.offline.airports.AirportWorldSet
@@ -142,11 +145,68 @@ class FlightOverviewCopyLayoutJvmTest {
         }
     }
 
+    @Test
+    fun `airport score absence stays distinct at 200 percent`() {
+        val entry = AirportSnapshotEntryDto("airport", "KRK", name = "Test Airport", lifecycleStatus = "ACTIVE")
+        for (known in listOf(false, true)) {
+            withPhoneScene(content = {
+                AirportPassportScore(AirportPassportData(entry, AirportPassportFacts(), publishedScoresAvailable = known))
+            }) { nodes ->
+                val expected = if (known) "airport-passport-unrated" else "airport-passport-score-unknown"
+                val unexpected = if (known) "airport-passport-score-unknown" else "airport-passport-unrated"
+                val status = nodes.single { it.config.getOrNull(SemanticsProperties.TestTag) == expected }
+                assertFullyReadable(status, "Airport rating status")
+                val label = strings.text(if (known) UiTextAviation.AIRPORT_SCORE_UNRATED else UiTextAviation.AIRPORT_SCORE_UNKNOWN)
+                assertTrue(status.config.getOrNull(SemanticsProperties.Text)?.single()?.text?.contains(label) == true)
+                assertTrue(nodes.none { it.config.getOrNull(SemanticsProperties.TestTag) == unexpected })
+            }
+        }
+    }
+
+    @Test
+    fun `rated airport profile wraps its rank and all five criteria at 200 percent`() {
+        val score = PublishedSightScore(
+            SightScore(900, 800, 700, 600, 500, rationale = "Synthetic", source = "TEST", status = SightScoreStatus.REVIEWED),
+            rank = 168, ordinal = 168, rankedCount = 168, reviewedOn = "2026-12-01"
+        )
+        val entry = AirportSnapshotEntryDto("airport", "KRK", name = "Test Airport", lifecycleStatus = "ACTIVE", score = score)
+        withPhoneScene(sceneHeight = 1600, content = {
+            AirportPassportScore(AirportPassportData(entry, AirportPassportFacts(), publishedScoresAvailable = true))
+        }) { nodes ->
+            val labels = listOf(
+                UiTextAviation.AIRPORT_SCORE_TITLE, UiTextWorld.SIGHT_SCORE_WOW, UiTextWorld.SIGHT_SCORE_UNIQUE,
+                UiTextAviation.AIRPORT_SCORE_DISCOVER, UiTextWorld.SIGHT_SCORE_ATMOSPHERE, UiTextAviation.AIRPORT_SCORE_COMFORT
+            ).map { strings.text(it) } + strings.text(UiTextAviation.AIRPORT_SCORE_RANK, "168", "168")
+            labels.forEach { label ->
+                val node = nodes.single { it.config.getOrNull(SemanticsProperties.Text)?.any { text -> text.text == label } == true }
+                assertFullyReadable(node, label, sceneHeight = 1600)
+            }
+            val total = nodes.single { it.config.getOrNull(SemanticsProperties.Text)?.any { text -> text.text == "7,50" } == true }
+            assertFullyReadable(total, "Airport score total", sceneHeight = 1600)
+        }
+    }
+
+    @Test
+    fun `maximum airport score is fully readable at 200 percent`() {
+        val score = PublishedSightScore(
+            SightScore(1000, 1000, 1000, 1000, 1000, rationale = "Synthetic", source = "TEST", status = SightScoreStatus.REVIEWED),
+            rank = 1, ordinal = 1, rankedCount = 168, reviewedOn = "2026-12-01"
+        )
+        val entry = AirportSnapshotEntryDto("airport", "KRK", name = "Test Airport", lifecycleStatus = "ACTIVE", score = score)
+        withPhoneScene(sceneHeight = 1600, content = {
+            AirportPassportScore(AirportPassportData(entry, AirportPassportFacts(), publishedScoresAvailable = true))
+        }) { nodes ->
+            val total = nodes.single { it.config.getOrNull(SemanticsProperties.Text)?.any { text -> text.text == "10,00" } == true }
+            assertFullyReadable(total, "Maximum airport score total", sceneHeight = 1600)
+        }
+    }
+
     private fun withPhoneScene(
+        sceneHeight: Int = height,
         content: @Composable () -> Unit,
         test: ImageComposeScene.(List<SemanticsNode>) -> Unit,
     ) {
-        val scene = ImageComposeScene(width = width, height = height, density = density) {
+        val scene = ImageComposeScene(width = width, height = sceneHeight, density = density) {
             TripventoryTheme {
                 CompositionLocalProvider(LocalDensity provides density, LocalUiStrings provides strings) {
                     Column(Modifier.fillMaxWidth().padding(16.dp)) { content() }
@@ -162,15 +222,17 @@ class FlightOverviewCopyLayoutJvmTest {
         }
     }
 
-    private fun assertFullyReadable(target: SemanticsNode, surface: String) {
+    private fun assertFullyReadable(target: SemanticsNode, surface: String, sceneHeight: Int = height) {
         val box = target.boundsInRoot
         assertTrue(box.width > 0f && box.height > 0f && box.left >= 0f && box.top >= 0f &&
-            box.right <= width.toFloat() && box.bottom <= height.toFloat(), "$surface is clipped: $box")
+            box.right <= width.toFloat() && box.bottom <= sceneHeight.toFloat(), "$surface is clipped: $box")
         val layouts = mutableListOf<TextLayoutResult>()
         assertTrue(target.config.getOrNull(SemanticsActions.GetTextLayoutResult)?.action?.invoke(layouts) == true,
             "$surface has no rendered text layout")
         val layout = layouts.single()
-        assertTrue(!layout.hasVisualOverflow, "$surface overflows: ${layout.size}, ${layout.lineCount} lines")
+        assertTrue(!layout.hasVisualOverflow, "$surface overflows: ${layout.size}, ${layout.lineCount} lines, " +
+            "width=${layout.didOverflowWidth}, height=${layout.didOverflowHeight}, " +
+            "paragraph=${layout.multiParagraph.width} x ${layout.multiParagraph.height}")
     }
 
     private fun SemanticsNode.subtree(): Sequence<SemanticsNode> = sequence {

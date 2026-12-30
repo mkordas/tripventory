@@ -1,0 +1,82 @@
+{
+  "schemaVersion": "1",
+  "airportId": "13263af2-5c60-318b-a982-72a842e95f4b",
+  "iata": "KWE",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "Guiyang Longdongbao International Airport passenger areas",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-kwe-rail",
+      "airportId": "13263af2-5c60-318b-a982-72a842e95f4b",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport rail/metro station",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [],
+  "journeys": [
+    {
+      "id": "jrn-kwe-city-rail",
+      "origin": "p-kwe-rail",
+      "destination": "City center",
+      "modes": [
+        "RAIL"
+      ],
+      "instructionKey": "kwe.rail.city",
+      "legs": [
+        {
+          "direction": "KWE to city center"
+        }
+      ]
+    }
+  ],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-kwe-1",
+      "url": "https://english.guiyang.gov.cn/sl/2021-04/30/c_617983.htm",
+      "publisher": "Guiyang Municipal Government",
+      "locator": "Metro/HSR airport connection",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "jrn-kwe-city-rail",
+      "fields": [
+        "origin",
+        "modes",
+        "legs"
+      ],
+      "evidenceIds": [
+        "ev-kwe-1"
+      ]
+    }
+  ],
+  "copyEn": {
+    "kwe.rail.city": "Direct rail link connects KWE to the city center."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "city_arrival"
+      ],
+      "topics": [
+        "CITY_RAIL"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}

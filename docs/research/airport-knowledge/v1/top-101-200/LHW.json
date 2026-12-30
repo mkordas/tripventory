@@ -1,0 +1,82 @@
+{
+  "schemaVersion": "1",
+  "airportId": "191c5936-9fb9-3ca0-b23a-7dde652757a5",
+  "iata": "LHW",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "Lanzhou Zhongchuan International Airport passenger areas",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-lhw-rail",
+      "airportId": "191c5936-9fb9-3ca0-b23a-7dde652757a5",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport rail/metro station",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [],
+  "journeys": [
+    {
+      "id": "jrn-lhw-city-rail",
+      "origin": "p-lhw-rail",
+      "destination": "City center",
+      "modes": [
+        "RAIL"
+      ],
+      "instructionKey": "lhw.rail.city",
+      "legs": [
+        {
+          "direction": "LHW to city center"
+        }
+      ]
+    }
+  ],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-lhw-1",
+      "url": "https://english.www.gov.cn/news/202407/01/content_WS668213cdc6d0868f4e8e8bb4.html",
+      "publisher": "State Council of China (english.www.gov.cn)",
+      "locator": "Intercity rail link to Zhongchuan Airport",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "jrn-lhw-city-rail",
+      "fields": [
+        "origin",
+        "modes",
+        "legs"
+      ],
+      "evidenceIds": [
+        "ev-lhw-1"
+      ]
+    }
+  ],
+  "copyEn": {
+    "lhw.rail.city": "Direct rail link connects LHW to the city center."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "city_arrival"
+      ],
+      "topics": [
+        "CITY_RAIL"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}
