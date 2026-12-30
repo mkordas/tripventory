@@ -2375,9 +2375,38 @@ class FlightsWebE2ETest : WebE2ESupport() {
             if(request.method() == "POST" && request.url().endsWith("/api/v1/sync/mutations")
                 && request.postData()?.contains("LO9999") == true) writes++
         }
-        // The flight number remains focused; wait for stable form geometry and use exactly one touch.
+        fun tapPaintedSave(revealAfterInput: Boolean = false) {
+            // Focused text input can leave the accessibility rectangle of Save ahead of the actual canvas.
+            // Scroll the real list gutter towards the end of the form before trusting that rectangle.
+            if (revealAfterInput) {
+                val pane = requireNotNull(page.locator("#main-scroll-list").boundingBox())
+                page.mouse().move(pane.x + 8.0, pane.y + pane.height / 2.0)
+                page.mouse().wheel(0.0, pane.height * 0.30)
+            }
+            save.scrollComposeInMainList(browserBottomInset = 96.0, minimumStableMillis = 350L)
+            val target = save.requireStablePaintedBounds(browserBottomInset = 96.0, verticalInset = 0.0,
+                minimumTargetHeight = 48.0, paintReady = { image ->
+                    // The enabled Material button uses the sole dark theme's primary #879CF3.
+                    // Its central fill must dominate the exact clipped rectangle, not a stale explanatory card.
+                    var matching = 0
+                    var samples = 0
+                    for (y in image.height / 4 until image.height * 3 / 4 step 2) {
+                        for (x in image.width / 5 until image.width * 4 / 5 step 2) {
+                            val rgb = image.getRGB(x, y)
+                            if (kotlin.math.abs((rgb shr 16 and 255) - 135) <= 5 &&
+                                kotlin.math.abs((rgb shr 8 and 255) - 156) <= 5 &&
+                                kotlin.math.abs((rgb and 255) - 243) <= 5) matching++
+                            samples++
+                        }
+                    }
+                    samples > 0 && matching * 2 > samples
+                })
+            check(save.isEnabled()) { "The painted Save action must be enabled" }
+            page.touchscreen().tap(target.x + target.width / 2.0, target.y + target.height / 2.0)
+        }
+        // Keep the focused flight number, and use exactly one real touch after proving painted Save.
         // Observe the injected durable-write refusal separately from its rendered feedback.
-        save.tapComposeInMainList(browserBottomInset = 96.0, minimumStableMillis = 350L)
+        tapPaintedSave(revealAfterInput = true)
         page.waitForCondition({ (page.evaluate("() => window.__manualRetry.attempts.length") as Number).toInt() > 0 },
             Page.WaitForConditionOptions().setTimeout(5_000.0))
         val failed = page.locator("#manual-flight-save-failed")
@@ -2402,7 +2431,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
         val response = page.waitForResponse({ r ->
             r.request().method() == "POST" && r.url().endsWith("/api/v1/sync/mutations")
                 && r.request().postData()?.contains(id) == true
-        }) { save.tapComposeInMainList(browserBottomInset = 96.0, minimumStableMillis = 350L) }
+        }) { tapPaintedSave() }
         assertTrue(response.ok())
         assertEquals(id, JsonParser.parseString(response.request().postData()).asJsonObject.get("clientMutationId").asString)
         assertThat(page.locator("#offline-capture-notice")).containsText("Saved on this device")

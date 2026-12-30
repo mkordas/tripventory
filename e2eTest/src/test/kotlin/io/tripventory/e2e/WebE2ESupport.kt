@@ -812,11 +812,34 @@ abstract class WebE2ESupport {
             val interior = if (bottom) height * 84 / 100 else height * 16 / 100
             return edgeRows.any { distance ->
                 val row = if (bottom) height - 1 - distance else distance
-                columns.count { column -> kotlin.math.abs(luma(image.getRGB(column, row)) -
-                    luma(image.getRGB(column, interior))) >= 10 } * 100 >= columns.size * 85
+                // On the sole dark theme the outline is brighter than its transparent
+                // interior on BOTH edges. Absolute contrast also accepts the bright
+                // passenger progress bar and dark lower edge of an airport card.
+                columns.count { column -> luma(image.getRGB(column, row)) -
+                    luma(image.getRGB(column, interior)) >= 10 } * 100 >= columns.size * 85
             }
         }
-        return edge(false) && edge(true)
+        // The real pill has a continuous bright rim around its left and right center,
+        // not just two horizontal boundaries. A filled card can match long edges.
+        fun side(right: Boolean): Boolean {
+            val rows = height * 40 / 100..height * 60 / 100
+            return rows.count { row ->
+                val rim = (0..2).maxOf { distance ->
+                    luma(image.getRGB(if (right) width - 1 - distance else distance, row))
+                }
+                val inside = luma(image.getRGB(if (right) width - 7 else 6, row))
+                rim - inside >= 10
+            } * 100 >= rows.count() * 85
+        }
+        return edge(false) && edge(true) && side(false) && side(true)
+    }
+
+    /** A real, stable outlined action; an unrelated painted card cannot authorize the click. */
+    protected fun Locator.clickPaintedOutlineInMainList() {
+        scrollComposeInMainList(minimumStableMillis = 350L)
+        val target = requireStablePaintedBounds(paintReady = ::hasOverviewDisclosureOutline)
+        check(isEnabled()) { "Compose outlined action is disabled: $this" }
+        page().mouse().click(target.x + target.width / 2.0, target.y + target.height / 2.0)
     }
 
     protected fun Page.openOverviewDetails(countries: Boolean = false) {

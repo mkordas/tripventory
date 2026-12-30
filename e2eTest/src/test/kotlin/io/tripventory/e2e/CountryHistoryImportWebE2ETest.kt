@@ -90,7 +90,7 @@ class CountryHistoryImportWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#navigation-overview")).hasAttribute("aria-selected", "true")
         val initialLoad = page.waitForResponse(
             { it.request().method() == "GET" && it.url().endsWith("/api/v1/proposals/country-history") },
-            { tab.clickComposeInMainList() }
+            { tab.clickPaintedOutlineInMainList() }
         )
         assertEquals(409, initialLoad.status(), "Selecting Countries must trigger the injected load failure")
         assertThat(page.locator("#navigation-overview")).hasAttribute("aria-selected", "true")
@@ -128,7 +128,7 @@ class CountryHistoryImportWebE2ETest : WebE2ESupport() {
         admitRetry = false
         val offlineRead = page.waitForResponse(
             { it.request().method() == "GET" && it.url().endsWith("/api/v1/proposals/country-history") },
-            { tab.clickComposeInMainList() }
+            { tab.clickPaintedOutlineInMainList() }
         )
         assertEquals(409, offlineRead.status())
         assertThat(page.locator("#country-memories-back")).isVisible()

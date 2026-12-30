@@ -263,6 +263,12 @@ internal fun OverviewStatsWithRecords(
             tiles, extras, period, openCurrentRecord,
             Modifier.testTag(if (refreshComplete) "personal-records-data-settled" else "personal-records-data-loading"),
         )
+        io.tripventory.compose.wrapped.MotionShareAction(
+            visible = io.tripventory.shared.domain.motion.MotionShareEligibility.personalRecords(records?.longestFlight != null),
+            labelKey = io.tripventory.compose.wrapped.MotionShareLabels.RECORD,
+            testTag = "records-share-video",
+            launch = io.tripventory.compose.wrapped.recordStory(),
+        )
     }
 }
 

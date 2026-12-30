@@ -653,6 +653,14 @@ internal fun OverviewTravelCard(
                 travelDataApi = api, roadTripApi = roadTripApi, onOpenEntity = onOpenRecord,
                 timelineReader = timelineReader,
             )
+            if (current != null) {
+                io.tripventory.compose.wrapped.MotionShareAction(
+                    visible = io.tripventory.shared.domain.motion.MotionShareEligibility.overviewPeriod(through),
+                    labelKey = io.tripventory.compose.wrapped.MotionShareLabels.OVERVIEW,
+                    testTag = "overview-share-video",
+                    launch = io.tripventory.compose.wrapped.overviewStory(year),
+                )
+            }
             OverviewSightsMapControl(sightsState, lifetimeOutsidePeriod = year != null || through != null)
             io.tripventory.compose.overview.MarginNoteCard(
                 accountNamespace = accountNamespace,

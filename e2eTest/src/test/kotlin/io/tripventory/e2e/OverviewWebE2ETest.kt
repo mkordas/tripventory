@@ -1345,15 +1345,20 @@ class OverviewWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#country-profile-screen")).isVisible()
         assertThat(page.locator("#cp-name")).containsText(countryName)
         assertThat(page.locator("#cp-back-button")).hasText("Overview")
+        val detailListPeer = checkNotNull(page.locator("#main-scroll-list").elementHandle())
         page.goBack()
         page.waitForCondition { page.url().endsWith("#/overview") }
         page.locator("#country-profile-screen").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+        // Different route scroll states must not share a native accessibility peer.
+        page.waitForCondition { detailListPeer.evaluate("node => !node.isConnected") == true }
+        detailListPeer.dispose()
         // A terminal unavailable predecessor is not a reason to wait for a later permission grant.
         // No post-Back scroll helper: the real saved anchor must already be restored.
         fun retainedCountry() {
             var stableSince = 0L
             var previous: List<Double>? = null
             val nodes = page.locator("#main-scroll-list, #overview-rarest-find-$id")
+            try {
             page.waitForCondition {
                 val geometry = (nodes.evaluateAll("""nodes => {
                     const p = nodes.find(n => n.id === 'main-scroll-list')?.getBoundingClientRect();
@@ -1375,6 +1380,18 @@ class OverviewWebE2ETest : WebE2ESupport() {
                     if (stableSince == 0L) stableSince = System.nanoTime()
                     System.nanoTime() - stableSince >= 900_000_000L
                 }
+            }
+            } catch (failure: com.microsoft.playwright.TimeoutError) {
+                val diagnostic = page.locator("#main-scroll-list, #overview-band-rarity-vault, #overview-rarest-find-$id")
+                    .evaluateAll("""nodes => nodes.map(n => {
+                        const r = n.getBoundingClientRect();
+                        return {id: n.id.startsWith('overview-rarest-find-') ? 'rarity-card' : n.id,
+                            rect: [r.x,r.y,r.width,r.height], scrollTop: n.scrollTop,
+                            scrollHeight: n.scrollHeight, clientHeight: n.clientHeight,
+                            history: history.scrollRestoration};
+                    })""")
+                println("RARITY_MIRROR_FAILURE " + diagnostic)
+                throw failure
             }
         }
         retainedCountry()
