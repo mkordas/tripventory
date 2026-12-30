@@ -16,6 +16,11 @@ import platform.CoreLocation.kCLLocationAccuracyBest
 import platform.CoreLocation.kCLLocationAccuracyHundredMeters
 import platform.Foundation.NSError
 import platform.Foundation.timeIntervalSince1970
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import platform.darwin.NSObject
 import kotlin.time.Clock
 
@@ -28,6 +33,8 @@ import kotlin.time.Clock
 @OptIn(ExperimentalForeignApi::class)
 class IosTravelModeMonitor : TravelModePlatform, LocationSource {
     private val manager = CLLocationManager()
+    private val monitorScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+    private var planJob: Job? = null
     private var activeConsent: AutoVisitConsent? = null
     private var foregroundCallback: ((AutoVisitSample, () -> Boolean) -> Unit)? = null
     private var activePlan: TravelModePlan? = null
@@ -56,6 +63,8 @@ class IosTravelModeMonitor : TravelModePlatform, LocationSource {
     }
 
     override fun apply(consent: AutoVisitConsent?) {
+        planJob?.cancel()
+        planJob = null
         activeConsent = consent
         if (consent == null || consent.backgroundEndsAtMs == null) {
             manager.allowsBackgroundLocationUpdates = false
@@ -72,7 +81,16 @@ class IosTravelModeMonitor : TravelModePlatform, LocationSource {
             return
         }
         manager.allowsBackgroundLocationUpdates = true
-        // Monitoring regions are pushed explicitly via applyPlan(plan) after catalogue lookup.
+        val anchor = manager.location
+        if (anchor != null) {
+            val (lat, lon) = anchor.coordinate.useContents { latitude to longitude }
+            planJob = monitorScope.launch {
+                val plan = AutoVisitRuntime.headless()?.planTravelMode(lat, lon)
+                if (plan != null && activeConsent?.backgroundEndsAtMs == consent.backgroundEndsAtMs) {
+                    applyPlan(plan)
+                }
+            }
+        }
     }
 
     fun applyPlan(plan: TravelModePlan) {

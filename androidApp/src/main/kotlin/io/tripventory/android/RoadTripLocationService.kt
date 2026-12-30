@@ -129,15 +129,19 @@ class RoadTripLocationService : Service() {
         io.tripventory.compose.autopilot.LiveActivityBridge.listener = { snap ->
             if (snap != null) {
                 val nm = getSystemService(NotificationManager::class.java)
+                val ui = io.tripventory.compose.autovisit.AutoVisitRuntime.uiStrings()
+                val pausedLabel = ui.text(io.tripventory.compose.UiTextAutopilot.STATUS_PAUSED)
+                val placesLabel = ui.text(io.tripventory.compose.UiTextAutopilot.DISCOVERIES_TITLE)
                 val body = if (snap.lockScreenPrivate) {
-                    "Day ${snap.dayNumber} · ${snap.distanceKm} km · ${snap.discoveryCount} places"
+                    "${snap.distanceKm} km · ${snap.discoveryCount} $placesLabel"
                 } else {
                     val last = snap.lastPlaceName?.let { " · $it" }.orEmpty()
-                    "Day ${snap.dayNumber} · ${snap.distanceKm} km · ${snap.discoveryCount} places$last"
+                    "${snap.distanceKm} km · ${snap.discoveryCount} $placesLabel$last"
                 }
+                val title = if (snap.paused) "${snap.title} ($pausedLabel)" else snap.title
                 val updated = (if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) Notification.Builder(this, CHANNEL_ID)
                 else @Suppress("DEPRECATION") Notification.Builder(this))
-                    .setContentTitle(if (snap.paused) "${snap.title} (Paused)" else snap.title)
+                    .setContentTitle(title)
                     .setContentText(body)
                     .setSmallIcon(android.R.drawable.ic_menu_mylocation)
                     .setOngoing(true)

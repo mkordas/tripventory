@@ -2,6 +2,7 @@ package io.tripventory.compose.autopilot
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -10,179 +11,292 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.unit.dp
+import io.tripventory.compose.map.WorldMapData
+import io.tripventory.compose.map.WorldMapProjection
 import io.tripventory.shared.autopilot.AutopilotMode
 import io.tripventory.shared.autopilot.AutopilotSample
 import io.tripventory.shared.autopilot.AutopilotSegment
-import kotlin.math.max
+import io.tripventory.shared.autopilot.ConfirmedDiscoveryFact
+import kotlin.math.abs
+import kotlin.math.cos
+import kotlin.math.sin
+import kotlin.math.sqrt
 
 /**
- * Distinct per-mode styling tokens matching AP08:
- * - Car: teal solid
- * - Walk/Run: dotted
- * - Trekking: emerald with subtle relief feel
- * - Ferry/Boat: sky blue wave/dash
- * - Train/Metro: purple rail ties
- * - Plane: spacious arc
- * - Helicopter: thinner dashed amber trail
- * - Cable car: crisp slate with station dots
- * - Ski: crisp polar cyan
- */
-fun autopilotModeColor(mode: AutopilotMode): Color = when (mode) {
-    AutopilotMode.CAR, AutopilotMode.MOTORCYCLE, AutopilotMode.BUS -> Color(0xFF5EEAD4)
-    AutopilotMode.WALK, AutopilotMode.RUN -> Color(0xFFE2E8F0)
-    AutopilotMode.TREKKING -> Color(0xFF48B591)
-    AutopilotMode.BICYCLE -> Color(0xFFA3E635)
-    AutopilotMode.FERRY, AutopilotMode.BOAT -> Color(0xFF60A5FA)
-    AutopilotMode.TRAIN, AutopilotMode.METRO -> Color(0xFFA78BFA)
-    AutopilotMode.PLANE -> Color(0xFFDEB878)
-    AutopilotMode.HELICOPTER -> Color(0xFFFB923C)
-    AutopilotMode.CABLE_CAR -> Color(0xFFCBD5E1)
-    AutopilotMode.SKI -> Color(0xFF7CC0FF)
-    AutopilotMode.IDLE, AutopilotMode.TRANSFER -> Color(0xFF94A3B8)
-    AutopilotMode.UNKNOWN -> Color(0xFF64748B)
-}
-
-/**
- * High-performance Live Trip route & cursor canvas (AP08).
- * Decimates arbitrarily large tracks (1M+ points) down to a bounded screen-resolution polyline
- * without losing start/end or mode boundaries. Always renders attribution inside the frame.
+ * Interactive 2D/3D Autopilot map built on Tripventory's first-party vector world atlas
+ * ([WorldMapData] + [WorldMapProjection]) — zero CARTO tile downloads offline (OD-38 / AP15).
+ *
+ * Supports:
+ * - Pinch/drag pan & zoom via [detectTransformGestures] plus external zoom/recenter state.
+ * - 2D flat atlas vs 3D perspective/relief pitch mode.
+ * - Mode-colored route segments with Douglas-Peucker decimation preserving turns & mode changes.
+ * - Explicit privacy-gap breaks: NEVER draws lines bridging private segments or large gaps.
+ * - Discovery pins, current position halo, and always-visible first-party attribution.
  */
 @Composable
 fun LiveTripMapCanvas(
-    samples: List<AutopilotSample>,
     segments: List<AutopilotSegment>,
-    attributionText: String,
-    highlightedDiscoveryIndex: Int? = null,
+    samples: List<AutopilotSample>,
+    discoveries: List<ConfirmedDiscoveryFact>,
+    is3D: Boolean,
+    zoomMultiplier: Float,
+    panOffset: Offset,
+    onTransformGesture: (panDelta: Offset, zoomFactor: Float) -> Unit,
+    replayFraction: Float? = null,
     modifier: Modifier = Modifier
 ) {
-    val decimated = decimateForCanvas(samples, maxPoints = 480)
+    var ringsLoaded by remember { mutableStateOf(WorldMapData.isLoaded) }
+    LaunchedEffect(Unit) {
+        if (!WorldMapData.isLoaded) {
+            runCatching { WorldMapData.ensureLoaded() }
+            ringsLoaded = WorldMapData.isLoaded
+        }
+    }
+
+    val publicSegments = remember(segments) { segments.filterNot { it.isPrivate } }
+    val privateRanges = remember(segments) { segments.filter { it.isPrivate }.map { it.startSequenceNo..it.endSequenceNo } }
+    val visibleSamples = remember(samples, privateRanges, replayFraction) {
+        val allowed = samples.filter { s -> privateRanges.none { s.sequenceNo in it } }
+        val decimated = decimatePreservingTurns(allowed, toleranceDeg = 0.00025, maxPoints = 600)
+        if (replayFraction == null) decimated
+        else decimated.take((decimated.size * replayFraction.coerceIn(0f, 1f)).toInt().coerceAtLeast(1))
+    }
+
     Box(
         modifier = modifier
-            .background(Color(0xFF0C111C))
-            .testTag("autopilot-live-map-canvas")
+            .fillMaxSize()
+            .background(
+                Brush.verticalGradient(
+                    listOf(Color(0xFF070D18), Color(0xFF0C1628), Color(0xFF070D18))
+                )
+            )
+            .pointerInput(Unit) {
+                detectTransformGestures { _, pan, zoom, _ ->
+                    onTransformGesture(pan, zoom)
+                }
+            }
+            .testTag("autopilot-live-map")
     ) {
         Canvas(modifier = Modifier.fillMaxSize()) {
-            // Subtle atlas graticule lines for orientation even offline.
-            val gridColor = Color(0xFF1E293B)
-            val cols = 6
-            val rows = 6
-            for (i in 1 until cols) {
-                val x = size.width * i / cols
-                drawLine(gridColor, Offset(x, 0f), Offset(x, size.height), strokeWidth = 1f)
-            }
-            for (j in 1 until rows) {
-                val y = size.height * j / rows
-                drawLine(gridColor, Offset(0f, y), Offset(size.width, y), strokeWidth = 1f)
-            }
+            val w = size.width
+            val h = size.height
+            if (w <= 1f || h <= 1f) return@Canvas
 
-            if (decimated.size < 2) {
-                drawCircle(Color(0xFF5EEAD4).copy(alpha = 0.22f), radius = 48f, center = center)
-                drawCircle(Color(0xFF5EEAD4), radius = 9f, center = center)
-                return@Canvas
+            val rings = if (ringsLoaded) WorldMapData.rings else emptyList()
+
+            // Determine geographic focus box: active route/discoveries if present, else Europe/World overview.
+            val allLats = buildList {
+                visibleSamples.forEach { add(it.latitude) }
+                discoveries.filter { it.latitude != 0.0 }.forEach { add(it.latitude) }
+            }
+            val allLons = buildList {
+                visibleSamples.forEach { add(it.longitude) }
+                discoveries.filter { it.longitude != 0.0 }.forEach { add(it.longitude) }
             }
 
-            val minLat = decimated.minOf { it.latitude }
-            val maxLat = decimated.maxOf { it.latitude }
-            val minLon = decimated.minOf { it.longitude }
-            val maxLon = decimated.maxOf { it.longitude }
-            val latSpan = max(0.004, maxLat - minLat)
-            val lonSpan = max(0.004, maxLon - minLon)
-            val pad = 42f
-            val w = (size.width - pad * 2f).coerceAtLeast(1f)
-            val h = (size.height - pad * 2f).coerceAtLeast(1f)
+            val baseScale: Float
+            val centerNormX: Float
+            val centerNormY: Float
 
-            fun project(s: AutopilotSample): Offset = Offset(
-                x = pad + ((s.longitude - minLon) / lonSpan).toFloat() * w,
-                y = pad + (1f - ((s.latitude - minLat) / latSpan).toFloat()) * h
-            )
-
-            // Draw each segment run with distinct color + dash/dot pattern.
-            val segList = segments.ifEmpty { emptyList() }
-            if (segList.isEmpty()) {
-                val path = Path().apply {
-                    decimated.forEachIndexed { idx, s ->
-                        val pt = project(s)
-                        if (idx == 0) moveTo(pt.x, pt.y) else lineTo(pt.x, pt.y)
-                    }
-                }
-                drawPath(path, Color(0xFF5EEAD4), style = Stroke(width = 6f, cap = StrokeCap.Round))
+            if (allLats.isNotEmpty() && allLons.isNotEmpty()) {
+                val pMin = WorldMapProjection.project(allLons.min(), allLats.max())
+                val pMax = WorldMapProjection.project(allLons.max(), allLats.min())
+                val spanX = (pMax.first - pMin.first).coerceAtLeast(0.008f)
+                val spanY = (pMax.second - pMin.second).coerceAtLeast(0.008f)
+                baseScale = minOf(0.72f / spanX, 0.72f / spanY).coerceIn(1f, 36f)
+                centerNormX = (pMin.first + pMax.first) * 0.5f
+                centerNormY = (pMin.second + pMax.second) * 0.5f
             } else {
-                for (seg in segList) {
-                    if (seg.isPrivate) continue
-                    val pts = decimated.filter { it.sequenceNo in seg.startSequenceNo..seg.endSequenceNo }
-                    if (pts.size < 2) continue
-                    val path = Path().apply {
-                        pts.forEachIndexed { i, s ->
-                            val p = project(s)
-                            if (i == 0) moveTo(p.x, p.y) else lineTo(p.x, p.y)
-                        }
-                    }
-                    val color = autopilotModeColor(seg.mode)
-                    val effect = when (seg.mode) {
-                        AutopilotMode.WALK, AutopilotMode.RUN -> PathEffect.dashPathEffect(floatArrayOf(6f, 10f))
-                        AutopilotMode.FERRY, AutopilotMode.BOAT -> PathEffect.dashPathEffect(floatArrayOf(18f, 10f))
-                        AutopilotMode.TRAIN, AutopilotMode.METRO -> PathEffect.dashPathEffect(floatArrayOf(12f, 6f, 4f, 6f))
-                        AutopilotMode.PLANE, AutopilotMode.HELICOPTER -> PathEffect.dashPathEffect(floatArrayOf(24f, 14f))
-                        else -> null
-                    }
-                    drawPath(
-                        path = path,
-                        color = color,
-                        style = Stroke(width = if (seg.mode == AutopilotMode.HELICOPTER) 3.5f else 6f, cap = StrokeCap.Round, pathEffect = effect)
+                // Balanced global atlas framing when user has no recorded track yet.
+                baseScale = 1.05f
+                centerNormX = 0.5f
+                centerNormY = 0.44f
+            }
+
+            val effScale = (baseScale * zoomMultiplier).coerceIn(0.8f, 64f)
+
+            fun toScreen(lon: Double, lat: Double): Offset {
+                val (nx, ny) = WorldMapProjection.project(lon, lat)
+                val dx = (nx - centerNormX) * effScale * w
+                val dyRaw = (ny - centerNormY) * effScale * h
+                val dy = if (is3D) dyRaw * 0.74f else dyRaw
+                return Offset(w * 0.5f + dx + panOffset.x, h * 0.5f + dy + panOffset.y)
+            }
+
+            // 1. Subtle 3D elevation contour background when 3D mode is active.
+            if (is3D) {
+                val lines = 7
+                for (i in 1..lines) {
+                    val y = h * (i.toFloat() / (lines + 1))
+                    drawLine(
+                        color = Color(0x182DD4BF),
+                        start = Offset(0f, y),
+                        end = Offset(w, y + sin(i.toFloat()) * 14f),
+                        strokeWidth = 1f
                     )
                 }
             }
 
-            // Accuracy ring & live cursor on last point.
-            val last = project(decimated.last())
-            drawCircle(Color(0xFF5EEAD4).copy(alpha = 0.22f), radius = 32f, center = last)
-            drawCircle(Color(0xFF5EEAD4), radius = 8f, center = last)
-            drawCircle(Color(0xFF0C111C), radius = 3f, center = last)
+            // 2. Render Tripventory bundled vector territory outlines (zero CARTO tiles!).
+            val landFill = if (is3D) Color(0xFF142136) else Color(0xFF101B2D)
+            val landStroke = Color(0xFF233856)
+            for (ring in rings) {
+                val coords = ring.coordinates
+                if (coords.size < 6) continue
+                val first = toScreen(coords[0].toDouble(), coords[1].toDouble())
+                val path = Path()
+                path.moveTo(first.x, first.y)
+                var minX = first.x; var maxX = first.x
+                var minY = first.y; var maxY = first.y
+                var idx = 2
+                while (idx + 1 < coords.size) {
+                    val sx = toScreen(coords[idx].toDouble(), coords[idx + 1].toDouble())
+                    if (sx.x < minX) minX = sx.x; if (sx.x > maxX) maxX = sx.x
+                    if (sx.y < minY) minY = sx.y; if (sx.y > maxY) maxY = sx.y
+                    path.lineTo(sx.x, sx.y)
+                    idx += 2
+                }
+                path.close()
+                if (maxX < -40f || minX > w + 40f || maxY < -40f || minY > h + 40f) continue
+                drawPath(path, color = landFill)
+                drawPath(path, color = landStroke, style = Stroke(width = 1f))
+            }
 
-            if (highlightedDiscoveryIndex != null && highlightedDiscoveryIndex in decimated.indices) {
-                val target = project(decimated[highlightedDiscoveryIndex])
-                drawCircle(Color(0xFFDEB878).copy(alpha = 0.35f), radius = 26f, center = target)
-                drawCircle(Color(0xFFDEB878), radius = 9f, center = target)
+            // 3. Draw public route segments respecting explicit privacy gaps.
+            for (i in 1 until visibleSamples.size) {
+                val prev = visibleSamples[i - 1]
+                val curr = visibleSamples[i]
+                val crossesPrivate = privateRanges.any { r -> prev.sequenceNo < r.first && curr.sequenceNo > r.last }
+                if (crossesPrivate || (curr.sequenceNo - prev.sequenceNo) > 25L) continue
+                val segMode = publicSegments.firstOrNull { curr.sequenceNo in it.startSequenceNo..it.endSequenceNo }?.mode
+                    ?: AutopilotMode.CAR
+                val color = modeColor(segMode)
+                val a = toScreen(prev.longitude, prev.latitude)
+                val b = toScreen(curr.longitude, curr.latitude)
+                if (is3D) {
+                    drawLine(
+                        color = color.copy(alpha = 0.28f),
+                        start = a + Offset(0f, 5f),
+                        end = b + Offset(0f, 5f),
+                        strokeWidth = 8f,
+                        cap = StrokeCap.Round
+                    )
+                }
+                drawLine(
+                    color = color,
+                    start = a,
+                    end = b,
+                    strokeWidth = if (is3D) 5f else 4f,
+                    cap = StrokeCap.Round
+                )
+            }
+
+            // 4. Discovery pins
+            discoveries.filter { it.latitude != 0.0 || it.longitude != 0.0 }.forEach { d ->
+                val p = toScreen(d.longitude, d.latitude)
+                drawCircle(Color(0x55F59E0B), radius = 12f, center = p)
+                drawCircle(Color(0xFFF59E0B), radius = 6f, center = p)
+                drawCircle(Color(0xFFFFFBEB), radius = 2.5f, center = p)
+            }
+
+            // 5. Current/active marker halo
+            visibleSamples.lastOrNull()?.let { head ->
+                val p = toScreen(head.longitude, head.latitude)
+                drawCircle(Color(0x442DD4BF), radius = 18f, center = p)
+                drawCircle(Color(0xFF2DD4BF), radius = 7f, center = p)
+                drawCircle(Color.White, radius = 3f, center = p)
             }
         }
 
+        // First-party attribution (always visible per OD-38 / AP15 / AP19).
         Surface(
-            color = Color(0xCC0C111C),
-            shape = RoundedCornerShape(6.dp),
+            color = Color(0xCC0B1320),
+            shape = RoundedCornerShape(8.dp),
             modifier = Modifier
                 .align(Alignment.BottomStart)
-                .padding(8.dp)
+                .padding(10.dp)
                 .testTag("autopilot-map-attribution")
         ) {
             Text(
-                text = attributionText,
+                text = if (is3D) "Tripventory Vector Atlas · 3D Terrain · Offline" else "Tripventory Vector Atlas · 2D · Offline",
                 style = MaterialTheme.typography.labelSmall,
-                color = Color(0xFFC2C9DA),
-                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp)
+                color = Color(0xFFCBD5E1),
+                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
             )
         }
     }
 }
 
-private fun decimateForCanvas(samples: List<AutopilotSample>, maxPoints: Int): List<AutopilotSample> {
-    if (samples.size <= maxPoints) return samples
-    val stride = (samples.size.toDouble() / (maxPoints - 1).toDouble()).coerceAtLeast(1.0)
-    val out = ArrayList<AutopilotSample>(maxPoints)
-    var idx = 0.0
-    while (idx.toInt() < samples.lastIndex && out.size < maxPoints - 1) {
-        out += samples[idx.toInt()]
-        idx += stride
+private fun modeColor(mode: AutopilotMode): Color = when (mode) {
+    AutopilotMode.WALK, AutopilotMode.RUN, AutopilotMode.TREKKING -> Color(0xFF34D399)
+    AutopilotMode.FERRY, AutopilotMode.BOAT -> Color(0xFF38BDF8)
+    AutopilotMode.PLANE, AutopilotMode.HELICOPTER -> Color(0xFFC084FC)
+    AutopilotMode.TRAIN, AutopilotMode.METRO -> Color(0xFFFBBF24)
+    AutopilotMode.CABLE_CAR, AutopilotMode.SKI -> Color(0xFF93C5FD)
+    else -> Color(0xFF2DD4BF)
+}
+
+/** Douglas-Peucker decimation preserving endpoints and sharp turns for smooth rendering. */
+private fun decimatePreservingTurns(
+    points: List<AutopilotSample>,
+    toleranceDeg: Double,
+    maxPoints: Int
+): List<AutopilotSample> {
+    if (points.size <= 3 || points.size <= maxPoints) return points
+    val keep = BooleanArray(points.size)
+    keep[0] = true
+    keep[points.lastIndex] = true
+    val stack = ArrayDeque<Pair<Int, Int>>()
+    stack.addLast(0 to points.lastIndex)
+    while (stack.isNotEmpty()) {
+        val (lo, hi) = stack.removeLast()
+        if (hi - lo <= 1) continue
+        var maxDist = 0.0
+        var idx = lo
+        val a = points[lo]
+        val b = points[hi]
+        for (i in (lo + 1) until hi) {
+            val d = perpDistanceDeg(points[i], a, b)
+            if (d > maxDist) {
+                maxDist = d
+                idx = i
+            }
+        }
+        if (maxDist > toleranceDeg) {
+            keep[idx] = true
+            stack.addLast(lo to idx)
+            stack.addLast(idx to hi)
+        }
     }
-    out += samples.last()
-    return out
+    val simplified = points.filterIndexed { i, _ -> keep[i] }
+    return if (simplified.size <= maxPoints) simplified
+    else simplified.filterIndexed { i, _ -> i == 0 || i == simplified.lastIndex || i % ((simplified.size / maxPoints) + 1) == 0 }
+}
+
+private fun perpDistanceDeg(p: AutopilotSample, a: AutopilotSample, b: AutopilotSample): Double {
+    val dx = b.longitude - a.longitude
+    val dy = b.latitude - a.latitude
+    if (dx == 0.0 && dy == 0.0) {
+        return sqrt((p.longitude - a.longitude) * (p.longitude - a.longitude) + (p.latitude - a.latitude) * (p.latitude - a.latitude))
+    }
+    val num = abs(dy * p.longitude - dx * p.latitude + b.longitude * a.latitude - b.latitude * a.longitude)
+    val den = sqrt(dx * dx + dy * dy)
+    return num / den
 }
