@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "1174": {
+      "owner": "dot-d0913-flight-visibility",
+      "expectedHead": "f6c6fa83af976efc6f5b5a28f27f357d30d2c427",
+      "baseHead": "426eef8c975f23fb667e6e5ddb9aa886241a83dd",
+      "leaseUntil": "2026-12-30T08:27:43.449Z"
+    }
+  }
 }
