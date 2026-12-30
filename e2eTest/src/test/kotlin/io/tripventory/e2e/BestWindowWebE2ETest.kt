@@ -2,6 +2,7 @@ package io.tripventory.e2e
 
 import com.google.gson.JsonParser
 import com.microsoft.playwright.Route
+import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
@@ -196,7 +197,8 @@ class BestWindowWebE2ETest : WebE2ESupport() {
                 val rows = snapshot.getAsJsonArray(kind).map { it.asJsonObject }
                 if (kind == "airports") {
                     val airports = if (mixed) {
-                        mapOf("KRK" to Pair(-5.0, -20.0), "CDG" to Pair(5.0, -20.0))
+                        // Match the proven JVM dusk fixture: at longitude 0, the 17–19 UTC window crosses sunset.
+                        mapOf("KRK" to Pair(-5.0, 0.0), "CDG" to Pair(5.0, 0.0))
                     } else {
                         mapOf("KRK" to Pair(0.0, -25.0), "CDG" to Pair(0.0, -15.0))
                     }
@@ -213,11 +215,19 @@ class BestWindowWebE2ETest : WebE2ESupport() {
                     city.addProperty("name", "TEST-night-city")
                     city.addProperty("lifecycleStatus", "ACTIVE")
                     city.addProperty("latitude", if (mixed) 2.0 else -0.25)
-                    city.addProperty("longitude", if (mixed) -19.7 else -20.0)
+                    city.addProperty("longitude", if (mixed) 0.3 else -20.0)
                     val sets = com.google.gson.JsonArray()
                     sets.add("WORLD_TOP_CITIES_250")
                     city.add("worldSetCodes", sets)
                     snapshot.getAsJsonArray("places").add(city)
+                    if (mixed) {
+                        val beforeSunset = city.deepCopy()
+                        beforeSunset.addProperty("geoEntityId", "30000000-0000-4000-8000-000000001267")
+                        beforeSunset.addProperty("name", "TEST-before-sunset-city")
+                        beforeSunset.addProperty("latitude", -2.0)
+                        beforeSunset.add("worldSetCodes", com.google.gson.JsonArray().apply { add("NATIONAL_CAPITALS") })
+                        snapshot.getAsJsonArray("places").add(beforeSunset)
+                    }
                 }
                 val headers = response.headers().filterKeys {
                     it.lowercase() !in setOf("etag", "last-modified", "content-length", "content-encoding")
@@ -232,10 +242,21 @@ class BestWindowWebE2ETest : WebE2ESupport() {
         installCityLightsRoute(mixed = kind == "mixed")
         val body = when (kind) {
             "night" -> seedManualFlight("LO3004", "KRK", "CDG", "2032-12-21T23:30", "2032-12-22T01:30", status = "PLANNED")
-            "mixed" -> seedManualFlight("LO3004", "KRK", "CDG", "2032-03-20T17:00", "2032-03-20T19:00", status = "PLANNED")
+            // The real backend interprets these in the actual airport zones (CET in March before DST).
+            "mixed" -> seedManualFlight("LO3004", "KRK", "CDG", "2032-03-20T18:00", "2032-03-20T20:00", status = "PLANNED")
             else -> seedManualFlight("LO3004", "KRK", "CDG", "2032-12-21", "2032-12-21", timePrecision = "DATE_ONLY", status = "PLANNED")
         }
-        val id = JsonParser.parseString(body).asJsonObject.get("id").asString
+        val seeded = JsonParser.parseString(body).asJsonObject
+        if (kind == "mixed") {
+            val flight = seeded.getAsJsonObject("flight")
+            assertEquals(java.time.Instant.parse("2032-03-20T17:00:00Z"), java.time.Instant.parse(
+                flight.getAsJsonObject("scheduledDeparture").get("instantUtc").asString,
+            ))
+            assertEquals(java.time.Instant.parse("2032-03-20T19:00:00Z"), java.time.Instant.parse(
+                flight.getAsJsonObject("scheduledArrival").get("instantUtc").asString,
+            ))
+        }
+        val id = seeded.get("id").asString
         page.navigate("$webBaseUrl/#/flights/$id")
         page.locator("#flight-best-window-verdict").waitFor()
         if (kind == "noclock") {
@@ -244,6 +265,12 @@ class BestWindowWebE2ETest : WebE2ESupport() {
         } else {
             page.locator("#flight-best-window-city-lights").waitFor()
             page.locator("#flight-best-window-city-30000000-0000-4000-8000-000000001266").waitFor()
+            if (kind == "mixed") {
+                page.locator("#flight-best-window-sun").waitFor()
+                com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(
+                    page.locator("#flight-best-window-city-30000000-0000-4000-8000-000000001267"),
+                ).hasCount(0)
+            }
         }
         frameCard()
     }
