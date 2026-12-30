@@ -286,6 +286,7 @@ internal fun PlaceContent(
                 candidatePreviewOpen = true
             }) else null,
             sharedStore = exploreStore,
+            ledgerFlights = ledgerFlights,
             refreshOfflineQueue = refreshOfflineQueue,
         )
     }

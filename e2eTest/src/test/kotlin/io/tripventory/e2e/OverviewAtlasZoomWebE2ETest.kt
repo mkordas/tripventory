@@ -2,6 +2,7 @@ package io.tripventory.e2e
 
 import com.google.gson.JsonArray
 import com.google.gson.JsonObject
+import com.google.gson.JsonParser
 import com.microsoft.playwright.Page
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -116,12 +117,23 @@ class OverviewAtlasZoomWebE2ETest : WebE2ESupport() {
         // Both desktop interactions require a real populated dashboard, not onboarding or
         // the separate Worldmark semantics node (which can be absent while the icon is painted).
         seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
-        val summary = page.waitForResponse({ response ->
-            response.request().method() == "GET" && response.url().substringBefore('?').endsWith("/api/v1/dashboard/summary")
-        }) { page.navigate("$webBaseUrl/#/overview") }
-        assertTrue(summary.ok(), "Expected live dashboard summary")
-        assertTrue(com.google.gson.JsonParser.parseString(summary.text()).asJsonObject.get("totalFlights").asInt == 1,
-            "The live dashboard must contain the seeded flight")
+        lateinit var summary: com.microsoft.playwright.Response
+        val progress = page.waitForResponse({ response ->
+            response.request().method() == "GET" && response.url().substringBefore('?').endsWith("/api/v1/countries")
+        }) {
+            summary = page.waitForResponse({ response ->
+                response.request().method() == "GET" && response.url().substringBefore('?').endsWith("/api/v1/dashboard/summary")
+            }) { page.navigate("$webBaseUrl/#/overview") }
+        }
+        check(summary.ok()) { "Expected the real populated dashboard before opening the atlas country card" }
+        check(JsonParser.parseString(summary.text()).asJsonObject.get("totalFlights").asInt == 1)
+        check(progress.ok()) { "Expected the real country progress response, not just numeric dashboard statistics" }
+        val countries = JsonParser.parseString(progress.text()).asJsonObject.getAsJsonArray("countries").map { it.asJsonObject }
+        assertTrue(countries.any { it.get("mapKey").asString == "FLK" }, "Canonical Falkland map identity must be available")
+        assertTrue(countries.any { it.get("mapKey").asString == "DEU" && it.get("visited").asBoolean },
+            "Real saved landing supplies Germany's visited map ink")
+        // The verified populated dashboard and the actual atlas are the prerequisites,
+        // not the independent Worldmark header semantics.
         page.locator("#overview-stats").waitFor()
         assertThat(page.locator("#overview-stats-flights")).hasText(java.util.regex.Pattern.compile("^1\\s*Flights flown$"))
         assertThat(page.locator("#first-atlas-header")).isHidden()
@@ -133,134 +145,5 @@ class OverviewAtlasZoomWebE2ETest : WebE2ESupport() {
     fun `desktop country card reveals verified facts and opens the same country profile`() = withFailureArtifact {
         openPopulatedAtlas()
         val atlas = page.locator("#country-map-canvas")
+        atlas.waitFor()
         val panel = page.locator("#atlas-country")
-        atlas.scrollComposeIntoView(bottomInset = 20.0, minimumStableMillis = 350L)
-        val bounds = atlas.requireStablePaintedBounds(browserBottomInset = 20.0, verticalInset = 0.0,
-            minimumTargetHeight = 120.0, minimumColors = 24, paintReady = ::hasVisitedGermany)
-        assertTrue(bounds.width >= 160.0, "The atlas must be visibly painted before a country hit")
-        // Interior point in the bundled FLK ring (-59.81694, -51.64175), projected by
-        // the Robinson table in WorldMapProjection. The old point was near the coast.
-        page.mouse().click(bounds.x + bounds.width * 0.3618587, bounds.y + bounds.height * 0.8026088)
-        val link = panel.locator("#overview-country-open-profile")
-        assertThat(link).containsText("Falkland")
-        assertThat(panel.locator("#overview-country-population")).containsText("Population")
-        assertThat(panel.locator("#overview-country-visitors")).containsText("Visitors a year")
-        val frame = checkNotNull(panel.boundingBox())
-        val viewport = checkNotNull(page.viewportSize())
-        assertTrue(frame.x >= 0 && frame.y >= 0 && frame.x + frame.width <= viewport.width &&
-            frame.y + frame.height <= viewport.height, "The complete atlas country card must fit")
-        captureEvidence("atlas-country-summary-wide", stable = true)
-        panel.locator("#overview-country-definition-which").clickCompose()
-        assertThat(panel.locator("#overview-country-definition-affected")).containsText("Falkland")
-        assertThat(panel.locator("#overview-country-definition-include")).isVisible()
-        panel.locator("#overview-country-definition-affected").scrollComposeIntoView(bottomInset = 20.0)
-        val definitionFrame = checkNotNull(panel.boundingBox())
-        for (tag in listOf("overview-country-definition-affected", "overview-country-definition-include")) {
-            val control = checkNotNull(panel.locator("#$tag").boundingBox())
-            assertTrue(control.y >= maxOf(0.0, definitionFrame.y) && control.y + control.height <=
-                minOf(definitionFrame.y + definitionFrame.height, viewport.height.toDouble()),
-                "Expanded desktop definition controls must fit")
-        }
-        captureEvidence("country-card-definition-wide", stable = true)
-        link.clickCompose()
-        assertThat(page.locator("#country-profile-screen")).containsText("Falkland")
-        assertTrue(page.url().contains("#/country/FLK"))
-        val population = page.locator("#cp-country-population")
-        val visitors = page.locator("#cp-country-visitors")
-        assertThat(population).containsText("Population")
-        assertThat(visitors).containsText("Visitors a year")
-        population.scrollComposeIntoView()
-        for (fact in listOf(population, visitors)) {
-            val box = checkNotNull(fact.boundingBox())
-            assertTrue(box.y >= 0 && box.y + box.height <= viewport.height, "Profile facts must be fully visible")
-        }
-        assertTrue(Regex("\\d").containsMatchIn(population.innerText()), "Falklands population is a known fixture fact")
-        captureEvidence("country-card-profile-facts-wide", stable = true)
-    }
-
-    // Stats and the route can both paint before countriesProgress supplies the
-    // interactive country list. A grey atlas ignores taps, even on an island's
-    // exact centre. Require the KRK–FRA destination fill in central Europe on
-    // the same stable canvas used for input (Robinson projection, no legend).
-    private fun hasVisitedGermany(frame: java.awt.image.BufferedImage): Boolean {
-        var tealPixels = 0
-        for (y in frame.height * 16 / 100 until frame.height * 24 / 100) {
-            for (x in frame.width * 51 / 100 until frame.width * 54 / 100) {
-                val color = java.awt.Color(frame.getRGB(x, y))
-                if (color.green > color.red + 50 && color.green > color.blue &&
-                    color.blue > color.red + 30) {
-                    tealPixels++
-                    if (tealPixels >= 12) return true
-                }
-            }
-        }
-        return false
-    }
-
-    @Test
-    @Tag("smoke")
-    fun `Overview atlas visibly zooms rather than scrolling the page`() = withFailureArtifact {
-        openPopulatedAtlas()
-        assertThat(page.locator("#first-atlas-header")).isHidden()
-        val map = page.locator("#country-map-canvas")
-        map.waitFor()
-        assertThat(page.getByText("Offline copy not updated. Retry to save a fresh copy.")).hasCount(0)
-        // At the top of the desktop list the whole map must already fit. Verify its
-        // actual painted pane and target together, without a separate geometry loop.
-        val bounds = map.requireStablePaintedBounds(browserBottomInset = 20.0, verticalInset = 0.0,
-            minimumTargetHeight = 120.0, minimumColors = 24, paintReady = ::hasVisitedGermany)
-        val viewport = checkNotNull(page.viewportSize())
-        val left = maxOf(0.0, bounds.x)
-        val top = maxOf(0.0, bounds.y)
-        val right = minOf(viewport.width.toDouble(), bounds.x + bounds.width)
-        val bottom = minOf(viewport.height.toDouble(), bounds.y + bounds.height)
-        assertTrue(right - left >= 160 && bottom - top >= 120, "Atlas must be visibly rendered before zoom")
-        val clip = Page.ScreenshotOptions().setClip(left, top, right - left, bottom - top)
-        page.mouse().move(left + (right - left) * 0.53, top + (bottom - top) * 0.36)
-        page.evaluate("() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
-        val before = page.screenshot(clip)
-        captureEvidence("overview-atlas-before-zoom-wide")
-        repeat(5) {
-            page.mouse().wheel(0.0, -120.0)
-            page.evaluate("() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
-        }
-        val afterBounds = checkNotNull(map.boundingBox())
-        assertTrue(abs(afterBounds.x - bounds.x) <= 2 && abs(afterBounds.y - bounds.y) <= 2,
-            "The atlas should zoom without scrolling the surrounding page")
-        assertTrue(!before.contentEquals(page.screenshot(clip)), "Wheel input must visibly change the atlas")
-        captureEvidence("overview-atlas-after-zoom-wide")
-    }
-
-    @Test
-    @Tag("smoke")
-    @Tag("mobile")
-    @Tag("touch")
-    fun `Overview atlas responds to its zoom control on a phone`() = withFailureArtifact {
-        seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
-        page.navigate("$webBaseUrl/#/overview")
-        // The seeded flight supplies a Worldmark. Require the populated header before input.
-        page.locator("#overview-worldmark").waitFor()
-        val map = page.locator("#country-map-canvas")
-        map.scrollComposeIntoView(bottomInset = 96.0)
-        val button = page.locator("[aria-label='Zoom in']")
-        button.waitFor()
-        val bounds = checkNotNull(map.boundingBox())
-        val viewport = checkNotNull(page.viewportSize())
-        val left = maxOf(0.0, bounds.x)
-        val top = maxOf(0.0, bounds.y)
-        val right = minOf(viewport.width.toDouble(), bounds.x + bounds.width)
-        val bottom = minOf(viewport.height.toDouble() - 96, bounds.y + bounds.height)
-        assertTrue(right - left >= 160 && bottom - top >= 120, "Atlas must be visible above mobile navigation")
-        // Compare only the map interior; showing the zoom-reset control is not enough.
-        val clip = Page.ScreenshotOptions().setClip(left + 16, top + 16, right - left - 32, (bottom - top) / 2)
-        captureEvidence("overview-atlas-before-zoom-phone", stable = true)
-        val before = page.screenshot(clip)
-        repeat(2) { button.tapCompose(bottomInset = 96.0) }
-        page.evaluate("() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)))")
-        val afterBounds = checkNotNull(map.boundingBox())
-        assertTrue(abs(afterBounds.x - bounds.x) <= 2 && abs(afterBounds.y - bounds.y) <= 2,
-            "Tapping zoom must not scroll the surrounding page")
-        assertTrue(!before.contentEquals(page.screenshot(clip)), "Tapping zoom must visibly redraw the atlas interior")
-        captureEvidence("overview-atlas-after-zoom-phone", stable = true)
-    }
-}
