@@ -4,8 +4,8 @@
     "pr:1227": {
       "owner": "dot-b0133-1227",
       "expectedHead": "38903ce3367d59f1e1fac726609a55345a37f6da",
-      "baseHead": "ba62ebcc5f53bd5f46467f2ceb7c724c302a0952",
-      "leaseUntil": "2026-12-30T00:41:49.732Z"
+      "baseHead": "b8791024e7a3ba206dea44d34cc3535d964113aa",
+      "leaseUntil": "2026-12-30T00:42:17.152Z"
     }
   }
 }
