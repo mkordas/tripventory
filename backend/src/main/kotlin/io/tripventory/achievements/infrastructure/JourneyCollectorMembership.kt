@@ -35,8 +35,10 @@ class JourneyCollectorMembership(
             members.map { member ->
                 val names = memberNames.getValue(member)
                 io.tripventory.shared.api.AchievementMemberDto(
-                    member.memberId, names[language] ?: names.getValue("en"),
-                    member.memberId in resolved.collected[set].orEmpty(),
+                    code = member.memberId,
+                    label = names[language] ?: names.getValue("en"),
+                    collected = member.memberId in resolved.collected[set].orEmpty(),
+                    entityId = member.alternatives.first().first().substringBefore('/'),
                 )
             }
         }

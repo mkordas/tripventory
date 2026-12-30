@@ -2,8 +2,10 @@ package io.tripventory.compose
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -12,6 +14,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.map.FlightRouteMapPanel
 import io.tripventory.shared.api.DateOnlyFlightDto
@@ -19,9 +22,9 @@ import io.tripventory.shared.api.FlightActivityDto
 import io.tripventory.shared.api.ManualFlightDto
 import io.tripventory.shared.domain.GeoCoordinate
 import io.tripventory.shared.flight.FlightRouteInput
-import io.tripventory.shared.flight.FlightYear
 import io.tripventory.shared.flight.FlightRouteMap
 import io.tripventory.shared.flight.FlightRouteMapBuilder
+import io.tripventory.shared.flight.FlightYear
 import io.tripventory.shared.offline.OfflineOutbox
 import io.tripventory.shared.offline.OfflineReadCache
 import io.tripventory.shared.offline.PrivateReadRevocations
@@ -156,16 +159,26 @@ internal fun AirportInsights(
     // A rapid deny/regrant may be coalesced by Compose. The revision key still
     // retires every remembered private shelf before rebuilding from its cache.
     key(readCache, privateFrame.key) {
-        val routeMap = rememberFlightRouteMap(catalogue, readCache, outbox, refreshKey)
         var showRoutes by remember { mutableStateOf(false) }
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            TextButton(onClick = { showRoutes = !showRoutes }) {
-                Text(strings.text(if (showRoutes) UiTextAviation.FM_HIDE else UiTextAviation.FM_SHOW))
+        Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            AirportDisclosure(
+                strings.text(if (showRoutes) UiTextAviation.FM_HIDE else UiTextAviation.FM_SHOW),
+                "flight-routes-toggle", showRoutes, TripventoryIcons.Route,
+                shape = MaterialTheme.shapes.medium, textColor = MaterialTheme.colorScheme.primary,
+                chevronTint = MaterialTheme.colorScheme.primary
+            ) { showRoutes = it }
+            if (showRoutes) {
+                val routes = rememberFlightRouteMap(catalogue, readCache, outbox, refreshKey)
+                if (routes == null) LinearProgressIndicator(Modifier.fillMaxWidth())
+                else FlightRouteMapPanel(routes)
             }
-            if (showRoutes) FlightRouteMapPanel(routeMap)
-            RarestVisitedAirportsPanel(catalogue, readCache, outbox, strings, refreshKey)
             AirportWorldSetsCard(catalogue, readCache, outbox, strings, refreshKey)
-            PersonalFleetCard(readCache, aircraftTypeApi, strings, refreshKey)
+            Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerLow) {
+                Column {
+                    RarestVisitedAirportsPanel(catalogue, readCache, outbox, strings, refreshKey)
+                    PersonalFleetCard(readCache, aircraftTypeApi, strings, refreshKey)
+                }
+            }
         }
     }
 }

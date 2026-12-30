@@ -190,14 +190,17 @@ internal fun CountryProfileCartography(
                     val cosLat = max(0.25, cos(midLatRad)).toFloat()
                     val normMinLon = if (wrapsAntimeridian) 150f else minLon
                     val normMaxLon = if (wrapsAntimeridian) 210f else maxLon
-                    val spanLon = max(0.15f, (normMaxLon - normMinLon) * cosLat)
-                    val spanLat = max(0.15f, maxLat - minLat)
+                    val shapeLon = (normMaxLon - normMinLon) * cosLat
+                    val shapeLat = maxLat - minLat
+                    // The minimum span stops tiny islands from filling the frame with a coarse outline.
+                    val spanLon = max(0.08f, shapeLon)
+                    val spanLat = max(0.08f, shapeLat)
                     val pad = 28.dp.toPx()
                     val availW = (size.width - pad * 2f).coerceAtLeast(1f)
                     val availH = (size.height - pad * 2f).coerceAtLeast(1f)
                     val scale = minOf(availW / spanLon, availH / spanLat) * zoom
-                    val offX = (size.width - spanLon * scale) * 0.5f + panX
-                    val offY = (size.height - spanLat * scale) * 0.5f + panY
+                    val offX = (size.width - shapeLon * scale) * 0.5f + panX
+                    val offY = (size.height - shapeLat * scale) * 0.5f + panY
 
                     // Optional equal-area neighbour / compare silhouette
                     if (compareRings.isNotEmpty()) {

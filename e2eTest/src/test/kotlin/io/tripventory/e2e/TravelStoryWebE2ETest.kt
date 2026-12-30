@@ -146,6 +146,42 @@ class TravelStoryWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     @Tag("mobile")
+    fun `flights told without numbers are saved once a planned one has times`() = withFailureArtifact {
+        page.navigate("$webBaseUrl/#/story")
+        page.locator("#story-transcript-input").waitFor()
+        page.fillCompose("Your travel story", "I flew Krakow to Frankfurt yesterday and fly back in three days.",
+            testTagOverride = "story-transcript-input")
+        page.locator("#story-reconstruct-btn").clickFocusedStoryControl()
+        val records = page.locator("#story-standalone-records")
+        records.waitFor()
+        assertThat(records).not().containsText("UNKNOWN")
+        assertThat(page.locator("#story-save-btn")).isDisabled()
+        captureEvidence("travel-story-told-flights-phone", stable = true)
+
+        page.locator("#story-edit-flight-sf-2").clickStoryReviewControl()
+        for ((end, hour) in listOf("departure" to 10, "arrival" to 13)) {
+            val tag = "story-flight-sf-2-$end"
+            page.locator("#$tag-time").clickStoryReviewControl()
+            page.locator("#$tag-hour-$hour").clickStoryReviewControl()
+            page.locator("#$tag-tens-0").clickStoryReviewControl()
+            page.locator("#$tag-minute-0").clickStoryReviewControl()
+        }
+        captureEvidence("travel-story-flight-editor-phone", stable = true)
+        page.locator("#story-flight-sf-2-apply").clickStoryReviewControl()
+        assertThat(page.locator("#story-flight-card-sf-2")).containsText("10:00–13:00")
+        val save = page.locator("#story-save-btn")
+        assertThat(save).isEnabled()
+        val response = page.waitForResponse({ r ->
+            r.request().method() == "POST" && r.url().endsWith("/api/v1/stories/commit")
+        }) { save.clickFocusedStoryControl() }
+        check(response.ok()) { "Told flights commit failed: HTTP ${response.status()} ${response.text()}" }
+        val payload = com.google.gson.JsonParser.parseString(response.text()).asJsonObject
+        assertEquals(2, payload.getAsJsonArray("createdFlightIds").size())
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
     fun `a missing departure can be filled from the real catalogue and removed again without saving`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/story")
         page.locator("#story-transcript-input").waitFor()
@@ -350,7 +386,11 @@ class TravelStoryWebE2ETest : WebE2ESupport() {
         reveal.waitFor()
         assertThat(page.locator("#world-reveal-repeat-note")).isVisible()
         // The entire unlocked trophy (title, progress and bonus) must be above the sticky primary action.
-        val trophy = page.locator("#world-reveal-trophy-card").first()
+        // Other legitimate newly unlocked achievements can precede UNESCO.
+        // Select the actual earned UNESCO card, not the current sort order.
+        val trophy = page.locator("#world-reveal-trophy-card")
+            .filter(com.microsoft.playwright.Locator.FilterOptions().setHasText("UNESCO"))
+        assertThat(trophy).hasCount(1)
         frameRevealTarget(trophy)
         assertThat(trophy).containsText("UNESCO")
         assertThat(trophy).containsText("Collected 3 · Goal 1")

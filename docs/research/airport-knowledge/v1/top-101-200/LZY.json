@@ -1,0 +1,122 @@
+{
+  "schemaVersion": "1",
+  "airportId": "23ed937d-903c-3633-8893-314d8fda1764",
+  "iata": "LZY",
+  "terminals": [
+    {
+      "id": "main",
+      "name": "Nyingchi Mainling Airport Terminal",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "airportId": "23ed937d-903c-3633-8893-314d8fda1764",
+      "id": "p-lzy-main",
+      "terminal": "main",
+      "gateOrLandmark": "Mainling valley terminal",
+      "flow": "MIXED",
+      "securitySide": "LANDSIDE",
+      "borderSide": "DOMESTIC"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-lzy-hours",
+      "placeId": "p-lzy-main",
+      "category": "OPERATING_HOURS",
+      "operator": "Nyingchi Mainling Airport",
+      "hours": "Single-day operating window (weather-dependent)",
+      "instructionKey": "lzy.hours"
+    },
+    {
+      "id": "svc-lzy-rest",
+      "placeId": "p-lzy-main",
+      "category": "REST_CHECK",
+      "operator": "Nyingchi Mainling Airport",
+      "instructionKey": "lzy.rest"
+    }
+  ],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-lzy-1",
+      "url": "https://www.xizang.gov.cn/xwzx_406/qxxw/202412/t20241214_452139.html",
+      "publisher": "Tibet Autonomous Region Government",
+      "locator": "Official notice cites single-day operating window (单日运行时段) constrained by low cloud and high wind",
+      "sourceLanguage": "zh",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-lzy-rest",
+      "fields": [
+        "category",
+        "placeId"
+      ],
+      "evidenceIds": [
+        "ev-lzy-1"
+      ]
+    },
+    {
+      "subjectId": "svc-lzy-hours",
+      "fields": [
+        "category",
+        "hours"
+      ],
+      "evidenceIds": [
+        "ev-lzy-1"
+      ]
+    }
+  ],
+  "copyEn": {
+    "lzy.hours": "Not open 24h; official TAR government notice confirms a single-day operating window constrained by low cloud and high wind.",
+    "lzy.rest": "No overnight airside rest, sleep cabins, or showers published."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "main"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival",
+        "overnight"
+      ],
+      "topics": [
+        "OPERATING_HOURS",
+        "REST"
+      ],
+      "status": "EXPLICIT_NO"
+    },
+    {
+      "terminals": [
+        "main"
+      ],
+      "scenarios": [
+        "city_arrival"
+      ],
+      "topics": [
+        "TRANSIT"
+      ],
+      "status": "NO_PUBLIC_DETAIL"
+    },
+    {
+      "terminals": [
+        "main"
+      ],
+      "scenarios": [
+        "transit"
+      ],
+      "topics": [
+        "SHOWER",
+        "SLEEP_AREA",
+        "LOUNGE"
+      ],
+      "status": "NO_PUBLIC_DETAIL"
+    }
+  ]
+}

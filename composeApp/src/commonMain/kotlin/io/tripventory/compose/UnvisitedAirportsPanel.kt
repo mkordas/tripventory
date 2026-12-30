@@ -525,14 +525,16 @@ internal data class AirportRankingSnapshot(
     val complete: Boolean,
 )
 
-/** An unresolvable endpoint means the ranking is unknown, not that an airport was unvisited. */
+/** Check coverage against the same catalogue used by VisitedAirports.ids and the ranking. */
 internal fun hasCompleteRankingEndpoints(airports: List<AirportSnapshotEntryDto>, flights: List<FlightEndpoints>): Boolean {
     val byCode = airports.groupBy { it.iataCode.uppercase() }
     fun resolved(raw: String?): Boolean {
         val code = raw?.trim()?.uppercase()?.takeIf { it.isNotEmpty() } ?: return false
         val matches = byCode[code].orEmpty()
         val alias = AirportIataAliases.target(code)
-        if (alias == null) return matches.map { it.geoEntityId }.distinct().size == 1
+        // VisitedAirports excludes every exact match for a reused code. A valid IATA
+        // absent from this snapshot cannot be a candidate in this ranking either.
+        if (alias == null) return matches.isNotEmpty() || (code.length == 3 && code.all { it in 'A'..'Z' })
         val canonical = airports.singleOrNull { alias.matches(it.iataCode, it.icaoCode, it.lifecycleStatus) } ?: return false
         // An approved commercial alias cannot override a conflicting exact code.
         return matches.all { it.geoEntityId == canonical.geoEntityId } &&

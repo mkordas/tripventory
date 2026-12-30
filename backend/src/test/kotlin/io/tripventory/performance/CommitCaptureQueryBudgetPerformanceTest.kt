@@ -182,6 +182,10 @@ class CommitCaptureQueryBudgetPerformanceTest {
             if (!manyAirports) tierKeys("flight_distance", if (rowCount == 100) 1 else 6)
             if (manyAirports) {
                 tierKeys("domestic_window", 1) // All synthetic pairs are in the same canonical ISO territory.
+                // Fresh Germany-only history first reaches Europe and the 2010s; both row counts stay in that decade.
+                // The two pre-seeded cases already crossed these COMMON milestones in 2010.
+                tierKeys("continent_eu", 1)
+                tierKeys("decades_of_discovery", 1)
                 tierKeys("airport_atlas", 3)
                 tierKeys("route_odyssey", 3)
             }

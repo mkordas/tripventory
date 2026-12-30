@@ -36,11 +36,6 @@ class QuickCaptureWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#quick-capture-sheet")).isVisible()
     }
 
-    private fun capture(action: String) {
-        page.locator("#global-quick-capture").clickCompose()
-        page.locator("#quick-capture-$action").clickCompose()
-    }
-
     private fun typeQuickCheckIn(query: String) {
         page.waitForCondition { page.url().endsWith("#/explore/visits") }
         page.locator("#quick-capture-sheet").waitFor(
@@ -259,9 +254,8 @@ class QuickCaptureWebE2ETest : WebE2ESupport() {
     @Tag("smoke")
     @Tag("mobile")
     fun `quick import opens the actual import hub from another destination`() = withFailureArtifact {
-        page.navigate("$webBaseUrl/#/overview")
-        dismissFirstAtlasForEmptyAccount()
-        capture("import")
+        openOverviewCapture()
+        page.locator("#quick-capture-import").clickCompose()
         page.waitForCondition { page.url().endsWith("#/flights/import") }
         assertThat(page.locator("#flight-import-pick-file")).isVisible()
         assertThat(page.locator("#flight-import-tab-csv")).isVisible()
@@ -272,7 +266,8 @@ class QuickCaptureWebE2ETest : WebE2ESupport() {
     @Tag("mobile")
     fun `quick flight opens the origin input ready for typing`() = withFailureArtifact {
         page.navigate("$webBaseUrl/#/explore")
-        capture("add-flight")
+        page.locator("#global-quick-capture").clickCompose()
+        page.locator("#quick-capture-add-flight").clickCompose()
         page.waitForCondition { page.url().endsWith("#/flights") }
         val origin = page.locator("#origin-airport-field")
         assertThat(origin).isVisible()
@@ -287,10 +282,74 @@ class QuickCaptureWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     @Tag("mobile")
+    fun `Trips global capture is in the header without a reserved bottom row`() = withFailureArtifact {
+        page.navigate("$webBaseUrl/#/trips")
+        val capture = page.locator("#global-header #global-quick-capture")
+        assertThat(capture).hasCount(1)
+        assertThat(page.locator("#global-quick-capture")).hasCount(1)
+        assertThat(page.locator("#global-action-dock")).hasCount(0)
+        assertThat(page.locator("#road-trip-editor")).isVisible()
+        page.waitForCondition {
+            val list = page.locator("#main-scroll-list").boundingBox() ?: return@waitForCondition false
+            val nav = page.locator("#main-bottom-navigation").boundingBox() ?: return@waitForCondition false
+            kotlin.math.abs(list.y + list.height - nav.y) <= 2.0
+        }
+        captureEvidence("trips-compact-capture-phone", stable = true)
+        // The header icon is not a map-adjacent rich card. The semantic target
+        // need not expose the exact Material touch envelope.
+        // Confirm the real header placement, then use the same settled physical
+        // pointer action as the other Quick Capture journeys. Opening the sheet
+        // proves delivery; the requested actual frame proves the compact paint.
+        val header = page.locator("#global-header")
+        val settings = page.locator("#navigation-options")
+        capture.scrollComposeIntoView(minimumStableMillis = 350L)
+        val headerBox = checkNotNull(header.boundingBox())
+        val captureBox = checkNotNull(capture.boundingBox())
+        val settingsBox = checkNotNull(settings.boundingBox())
+        val centerX = captureBox.x + captureBox.width / 2.0
+        val centerY = captureBox.y + captureBox.height / 2.0
+        check(centerX >= headerBox.x && centerX < headerBox.x + headerBox.width &&
+            centerY >= headerBox.y && centerY < headerBox.y + headerBox.height &&
+            centerX < settingsBox.x + settingsBox.width / 2.0) {
+            "Capture must sit in the header before Settings: header=$headerBox, capture=$captureBox, settings=$settingsBox"
+        }
+        capture.clickCompose(requireWholeBounds = true, minimumStableMillis = 350L)
+        val sheet = page.locator("#quick-capture-sheet")
+        assertThat(sheet).isVisible()
+        assertThat(page.locator("#quick-capture-add-trip")).isVisible()
+        page.locator("#quick-capture-close").clickCompose()
+        assertThat(sheet).isHidden()
+        assertThat(page.locator("#road-trip-editor")).isVisible()
+        assertThat(page.locator("#global-header #global-quick-capture")).hasCount(1)
+        assertThat(page.locator("#global-action-dock")).hasCount(0)
+
+        // The second tab is still Trips, so it must not resurrect the bottom dock.
+        page.locator("#trips-visits").clickCompose(minimumStableMillis = 350L)
+        page.waitForCondition { page.url().endsWith("#/explore/visits") }
+        assertThat(page.locator("#visit-place-search")).isVisible()
+        assertThat(capture).hasCount(1)
+        assertThat(page.locator("#global-quick-capture")).hasCount(1)
+        assertThat(page.locator("#global-action-dock")).hasCount(0)
+        page.waitForCondition {
+            val list = page.locator("#main-scroll-list").boundingBox() ?: return@waitForCondition false
+            val nav = page.locator("#main-bottom-navigation").boundingBox() ?: return@waitForCondition false
+            kotlin.math.abs(list.y + list.height - nav.y) <= 2.0
+        }
+        captureEvidence("trips-visits-capture-phone", stable = true)
+        capture.clickCompose(requireWholeBounds = true, minimumStableMillis = 350L)
+        assertThat(sheet).isVisible()
+        page.locator("#quick-capture-close").clickCompose()
+        assertThat(sheet).isHidden()
+        assertThat(page.locator("#visit-place-search")).isVisible()
+        assertThat(page.locator("#global-action-dock")).hasCount(0)
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
     fun `quick trip requires transport selection before typing a city`() = withFailureArtifact {
-        page.navigate("$webBaseUrl/#/overview")
-        dismissFirstAtlasForEmptyAccount()
-        capture("add-trip")
+        openOverviewCapture()
+        page.locator("#quick-capture-add-trip").clickCompose()
         page.waitForCondition { page.url().endsWith("#/trips") }
         val mode = page.locator("#trip-mode")
         assertThat(mode).isVisible()

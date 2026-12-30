@@ -1,0 +1,135 @@
+{
+  "schemaVersion": "1",
+  "airportId": "5965e883-7c9a-3913-b6b9-65e1a07d124b",
+  "iata": "TFS",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "Tenerife Sur Airport passenger areas",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-tfs-main",
+      "airportId": "5965e883-7c9a-3913-b6b9-65e1a07d124b",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport passenger terminals",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-tfs-wifi",
+      "placeId": "p-tfs-main",
+      "category": "WIFI",
+      "operator": "Aena",
+      "instructionKey": "tfs.free_wifi"
+    },
+    {
+      "id": "svc-tfs-lounge",
+      "placeId": "p-tfs-main",
+      "category": "LOUNGE",
+      "operator": "Aena",
+      "instructionKey": "tfs.pay_per_use_lounge"
+    }
+  ],
+  "journeys": [],
+  "offers": [
+    {
+      "id": "off-tfs-montana-roja",
+      "serviceId": "svc-tfs-lounge",
+      "priceType": "FIXED",
+      "amount": "45.95",
+      "currency": "EUR",
+      "unit": "PER_PERSON",
+      "conditions": "Montaña Roja VIP Lounge (T1 departures L1), max 3h stay; child rate EUR 21.25."
+    }
+  ],
+  "evidence": [
+    {
+      "id": "ev-tfs-1",
+      "url": "https://www.aena.es/en/tenerife-sur/servicios-del-aeropuerto/wi-fi.html",
+      "publisher": "Aena",
+      "locator": "Airport Free Wifi Aena at Tenerife Sur",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    },
+    {
+      "id": "ev-tfs-2",
+      "url": "https://serviciosvip.aena.es/vip/en/aeropuertos/tenerife-sur/salas-vip/montana-roja",
+      "publisher": "Aena",
+      "locator": "Montaña Roja VIP Lounge (T1 departures L1; adults EUR 45.95, children EUR 21.25, max 3h)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-tfs-wifi",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-tfs-1"
+      ]
+    },
+    {
+      "subjectId": "svc-tfs-lounge",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-tfs-2"
+      ]
+    },
+    {
+      "subjectId": "off-tfs-montana-roja",
+      "fields": [
+        "amount",
+        "currency",
+        "conditions"
+      ],
+      "evidenceIds": [
+        "ev-tfs-2"
+      ]
+    }
+  ],
+  "copyEn": {
+    "tfs.free_wifi": "Free Wi-Fi is available in passenger areas at TFS.",
+    "tfs.pay_per_use_lounge": "Pay-per-use lounge access is available at TFS."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "arrival",
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "WIFI"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "LOUNGE"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}

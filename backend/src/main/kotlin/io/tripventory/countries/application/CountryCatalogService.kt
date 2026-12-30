@@ -318,13 +318,17 @@ class CountryCatalogService(
     @Transactional
     fun updateIncludedCategories(
         userId: UUID,
-        includedCategoryCodes: Set<String>,
+        includedCategoryCodes: Set<String>?,
         countWesternSaharaCityVisits: Boolean?,
         acceptLanguage: String?,
         countIntegralOverseasInSovereign: Boolean? = null,
         transitThresholdMinutes: Int? = null,
         allowManualCountryMarking: Boolean? = null
     ): CountryProgress {
+        require(includedCategoryCodes != null || (allowManualCountryMarking != null &&
+            countWesternSaharaCityVisits == null && countIntegralOverseasInSovereign == null && transitThresholdMinutes == null)) {
+            "A category selection is required unless changing manual country marking alone"
+        }
         require(transitThresholdMinutes == null || transitThresholdMinutes in 30..1440) {
             "The transit limit must be between 30 minutes and 24 hours"
         }
@@ -332,7 +336,7 @@ class CountryCatalogService(
         // Changing the transit threshold alone can reclassify historical landings.
         timelineLock.lockIfExists(userId)
         val knownCodes = repository.findCategoryCodes()
-        val unknown = includedCategoryCodes - knownCodes
+        val unknown = includedCategoryCodes.orEmpty() - knownCodes
         require(unknown.isEmpty()) { "Unknown country categories: ${unknown.sorted().joinToString()}" }
         if (countWesternSaharaCityVisits != null || countIntegralOverseasInSovereign != null || transitThresholdMinutes != null || allowManualCountryMarking != null) {
             val current = loadCountingOptions(userId)
@@ -342,7 +346,9 @@ class CountryCatalogService(
             val nextManual = allowManualCountryMarking ?: current.allowManualCountryMarking
             repository.upsertCountingOptions(userId, CountryCountingOptions(nextWs, nextOverseas, nextTransit, nextManual))
         }
-        repository.upsertCategoryPreferences(userId, knownCodes.associateWith { it in includedCategoryCodes })
+        if (includedCategoryCodes != null) {
+            repository.upsertCategoryPreferences(userId, knownCodes.associateWith { it in includedCategoryCodes })
+        }
         return progress(userId, acceptLanguage)
     }
 

@@ -1,0 +1,93 @@
+{
+  "schemaVersion": "1",
+  "airportId": "bdf7cd24-f741-3f7c-85d9-2341df4f7104",
+  "iata": "FOC",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "Fuzhou Changle International Airport passenger areas",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-foc-rail",
+      "airportId": "bdf7cd24-f741-3f7c-85d9-2341df4f7104",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport rail/metro station",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [],
+  "journeys": [
+    {
+      "id": "jrn-foc-city-rail",
+      "origin": "p-foc-rail",
+      "destination": "City center",
+      "modes": [
+        "RAIL"
+      ],
+      "instructionKey": "foc.rail.city",
+      "legs": [
+        {
+          "rideMinutes": 30,
+          "direction": "FOC to city center"
+        }
+      ]
+    }
+  ],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-foc-1",
+      "url": "https://jtyst.fj.gov.cn/zwgk/jtyw/mtsy/202509/t20250930_7017910.htm",
+      "publisher": "Fujian Department of Transport",
+      "locator": "Binhai Express F1 began passenger service 29 Sep 2025 (CNY 17)",
+      "sourceLanguage": "zh",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    },
+    {
+      "id": "ev-foc-2",
+      "url": "https://jtyst.fj.gov.cn/zwgk/jtyw/mtsy/202509/t20250930_7017910.htm",
+      "publisher": "Fujian Department of Transport",
+      "locator": "Direct express 30 min (limited-stop 38 min)",
+      "sourceLanguage": "zh",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "jrn-foc-city-rail",
+      "fields": [
+        "origin",
+        "modes",
+        "legs"
+      ],
+      "evidenceIds": [
+        "ev-foc-1",
+        "ev-foc-2"
+      ]
+    }
+  ],
+  "copyEn": {
+    "foc.rail.city": "Direct rail link connects FOC to the city center (~30 min)."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "city_arrival"
+      ],
+      "topics": [
+        "CITY_RAIL"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}

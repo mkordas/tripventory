@@ -3,6 +3,7 @@
 import argparse
 import ast
 import base64
+from datetime import datetime, timezone
 import hashlib
 from fnmatch import fnmatchcase
 from concurrent.futures import ThreadPoolExecutor
@@ -28,6 +29,16 @@ VIEWPORT_SIZES = {"mobile": (390, 844), "mobile-compact": (360, 800), "desktop":
 MAX_GROUPS = 192
 MAX_RULE_ORDER = 128
 MAX_MANIFEST = 16 * 1024
+# Optional merge capture has six minutes including cold JVM compilation.
+# PR #1179 needed 512 seconds for 77 views. Route large plans to full HEAD.
+MAX_MERGE_PREVIEW_VIEWS = 60
+# Recent cold HEAD builds took 11–13 minutes. Only an already-running
+# exact CI producer near its observed completion window merits a short wait.
+MIN_ACTIVE_BUNDLE_AGE_SECONDS = 7 * 60
+MAX_ACTIVE_BUNDLE_AGE_SECONDS = 15 * 60
+MAX_LATE_BUNDLE_WAIT_SECONDS = 5 * 60
+LATE_BUNDLE_POLL_SECONDS = 15
+LATE_RESERVATION_CHECK_SECONDS = 60
 PATH_PATTERN = re.compile(r"[A-Za-z0-9_./*?\-]{1,200}")
 
 
@@ -348,26 +359,46 @@ def matching_ci_run(run, repo, pr, head):
             and any(p.get("number") == pr for p in run.get("pull_requests", [])))
 
 
-def bundle_identity(probe, repo, run, attempt):
+def bundle_identity(probe, repo, run, attempt, active_job_ids=None, reasons=None):
     """Only a successful exact-attempt producer can authorize its immutable artifacts."""
+    def miss(reason):
+        if reasons is not None:
+            reasons.append(reason)
+        return None
+
     jobs = probe(f"repos/{repo}/actions/runs/{run}/attempts/{attempt}/jobs?per_page=100")
     if type(jobs.get("total_count")) is not int or jobs["total_count"] != len(jobs["jobs"]):
-        return None
+        return miss("producer-list-incomplete")
     producers = [job for job in jobs["jobs"] if job.get("name") == "Build web E2E bundle"]
     if len(producers) != 1:
-        return None
+        return miss("producer-not-unique")
     job = producers[0]
     started, completed = job.get("started_at") or "", job.get("completed_at") or ""
     timestamp = r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z"
     if (type(job.get("id")) is not int or job["id"] <= 0
-            or job.get("run_id") != run or ("run_attempt" in job and job["run_attempt"] != attempt)
-            or job.get("status") != "completed" or job.get("conclusion") != "success"
-            or not re.fullmatch(timestamp, started) or not re.fullmatch(timestamp, completed)
-            or started > completed):
-        return None
+            or job.get("run_id") != run or ("run_attempt" in job and job["run_attempt"] != attempt)):
+        return miss("producer-identity-invalid")
+    if job.get("status") in {"queued", "waiting", "pending"}:
+        return miss("producer-queued")
+    if not re.fullmatch(timestamp, started):
+        return miss("producer-start-invalid")
+    if job.get("status") == "in_progress" and active_job_ids is not None:
+        age = (datetime.now(timezone.utc) - datetime.strptime(started, "%Y-%m-%dT%H:%M:%SZ")
+               .replace(tzinfo=timezone.utc)).total_seconds()
+        if (job.get("conclusion") is None and not completed and
+                MIN_ACTIVE_BUNDLE_AGE_SECONDS <= age <= MAX_ACTIVE_BUNDLE_AGE_SECONDS):
+            active_job_ids.append(job["id"])
+            return miss("producer-running-eligible")
+        return miss("producer-running-outside-wait-window")
+    if job.get("status") != "completed":
+        return miss("producer-not-complete")
+    if job.get("conclusion") != "success":
+        return miss("producer-not-successful")
+    if not re.fullmatch(timestamp, completed) or started > completed:
+        return miss("producer-completion-invalid")
     listing = probe(f"repos/{repo}/actions/runs/{run}/artifacts?per_page=100")
     if type(listing.get("total_count")) is not int or listing["total_count"] != len(listing["artifacts"]):
-        return None
+        return miss("artifact-list-incomplete")
     artifacts = {}
     for artifact in listing["artifacts"]:
         name = artifact.get("name")
@@ -378,18 +409,23 @@ def bundle_identity(probe, repo, run, attempt):
                 or type(artifact.get("id")) is not int or artifact["id"] <= 0
                 or type(artifact.get("size_in_bytes")) is not int or artifact["size_in_bytes"] <= 0
                 or not re.fullmatch(timestamp, created) or not started <= created <= completed):
-            return None
+            return miss("artifact-identity-time-invalid")
         artifacts[name] = artifact["id"]
     if set(artifacts) != BUNDLE_ARTIFACTS or len(set(artifacts.values())) != len(artifacts):
-        return None
+        return miss("artifact-set-incomplete-or-ambiguous")
     return {"job": job["id"], "artifacts": artifacts}
 
 
-def ready_merge(repo, pr, head, snapshot):
-    """One bounded, opportunistic lookup. Never poll for mergeability or a build."""
+def ready_merge(repo, pr, head, snapshot, active=None, reasons=None):
+    """One bounded lookup; optionally identify an eligible in-flight producer."""
+    def miss(reason):
+        if reasons is not None:
+            reasons.append(reason)
+        return None
+
     revision = snapshot.get("merge_commit_sha") or ""
     if snapshot.get("mergeable") is not True or not re.fullmatch(r"[0-9a-f]{40}", revision) or revision == head:
-        return None
+        return miss("mergeability-or-revision-unavailable")
     deadline = time.monotonic() + 8
 
     def probe(endpoint):
@@ -404,22 +440,31 @@ def ready_merge(repo, pr, head, snapshot):
         base = base_data["object"]["sha"]
         if (base_data["ref"] != "refs/heads/" + base_ref or base_data["object"]["type"] != "commit"
                 or not re.fullmatch(r"[0-9a-f]{40}", base)):
-            return None
+            return miss("live-base-ref-invalid")
         commit = probe(f"repos/{repo}/git/commits/{revision}")
         if commit["sha"] != revision or [p["sha"] for p in commit["parents"]] != [base, head]:
-            return None
+            return miss("ordered-merge-parents-mismatch")
         runs = probe(f"repos/{repo}/actions/workflows/ci.yml/runs?event=pull_request&head_sha={head}&per_page=3")
+        matched = False
         for run in runs["workflow_runs"][:3]:
             # PR and run payload base SHAs can lag behind the tested synthetic
             # merge. The live base and immutable ordered parents are authoritative.
             if not matching_ci_run(run, repo, pr, head):
                 continue
+            matched = True
             run_id, attempt = run["id"], run["run_attempt"]
-            identity = bundle_identity(probe, repo, run_id, attempt)
+            active_job_ids = [] if active is not None else None
+            identity = bundle_identity(probe, repo, run_id, attempt, active_job_ids, reasons)
             if identity is not None:
                 return {"revision": revision, "base": base, "run": run_id, "attempt": attempt, **identity}
+            if active_job_ids:
+                active.append({"revision": revision, "base": base, "run": run_id,
+                               "attempt": attempt, "job": active_job_ids[0]})
+        if not matched:
+            return miss("no-matching-ci-run")
     except (ValueError, KeyError, TypeError, AttributeError, OSError, subprocess.SubprocessError) as error:
         print(f"Optional merge cache unavailable; using HEAD: {error}", file=sys.stderr)
+        return miss("merge-probe-timeout-or-unavailable")
     return None
 
 
@@ -470,7 +515,10 @@ def head_plan(repo, pr, head):
             "unmapped": unknown, "viewports": viewports}
     # HEAD selection remains the authority even for a merge preview.
     # No selected screenshots means no optional API calls or build.
-    candidate = ready_merge(repo, pr, head, current) if names else None
+    reasons = []
+    candidate = ready_merge(repo, pr, head, current, reasons=reasons) if 0 < len(names) <= MAX_MERGE_PREVIEW_VIEWS else None
+    if reasons:
+        print("Request reuse miss categories: " + ",".join(sorted(set(reasons))), file=sys.stderr)
     if candidate is not None:
         plan["merge"] = candidate
     plan["key"] = hashlib.sha256(json.dumps(plan, sort_keys=True).encode()).hexdigest()[:16]
@@ -490,15 +538,114 @@ def read_plan(directory, digest):
     return json.loads(raw)
 
 
-def late_merge_plan(repo, pr, head, directory, digest, out):
+def wait_for_active_bundle(repo, pr, head, spec, candidate, wait_seconds, reservation):
+    """Bounded wait for one exact, already-running producer, never for a queued job."""
+    deadline = time.monotonic() + min(wait_seconds, MAX_LATE_BUNDLE_WAIT_SECONDS)
+    next_identity_check = 0.0
+
+    def current_snapshot():
+        if reservation and not reservation_current(repo, pr, head, spec, reservation):
+            raise StalePlan("Screenshot reservation was superseded while awaiting CI.")
+        snapshot = pr_snapshot(repo, pr, head)
+        if field(snapshot.get("body") or "") != spec:
+            raise StalePlan("Screenshot selector changed while awaiting CI.")
+        # Do not keep occupying a renderer if a new main revision invalidates
+        # this candidate while GitHub's PR merge pointer is still catching up.
+        if (snapshot.get("merge_commit_sha") != candidate["revision"]
+                or branch_tip(repo, snapshot["base"]["ref"]) != candidate["base"]):
+            return None
+        return snapshot
+
+    while time.monotonic() < deadline:
+        now = time.monotonic()
+        if now >= next_identity_check:
+            if current_snapshot() is None:
+                return None
+            next_identity_check = now + LATE_RESERVATION_CHECK_SECONDS
+        try:
+            remaining = deadline - time.monotonic()
+            if remaining <= 0:
+                return None
+            job = gh(f"repos/{repo}/actions/jobs/{candidate['job']}", timeout=min(remaining, 8))
+            if (job.get("id") != candidate["job"] or job.get("run_id") != candidate["run"]
+                    or job.get("name") != "Build web E2E bundle"
+                    or ("run_attempt" in job and job["run_attempt"] != candidate["attempt"])):
+                return None
+            if job.get("status") == "completed":
+                if job.get("conclusion") != "success":
+                    return None
+                # A completed job is only a wake-up signal. The normal immutable
+                # plan/producer/artifact checks remain the sole reuse authority.
+                snapshot = current_snapshot()
+                if snapshot is None or time.monotonic() >= deadline:
+                    return None
+                return ready_merge(repo, pr, head, snapshot)
+            if job.get("status") != "in_progress":
+                return None
+        except StalePlan:
+            raise
+        except (ValueError, KeyError, TypeError, AttributeError, OSError, subprocess.SubprocessError):
+            return None
+        remaining = deadline - time.monotonic()
+        if remaining > 0:
+            time.sleep(min(LATE_BUNDLE_POLL_SECONDS, remaining))
+    return None
+
+
+def head_cache_wait_gate(repo, pr, head, reservation):
+    """Avoid an optional wait when a retained HEAD bundle may already be usable.
+
+    This is only a scheduling hint: the normal restore still authenticates the
+    producer and validates the downloaded bundle. An unavailable listing is
+    not a reason to occupy a renderer waiting speculatively.
+    """
+    name = f"screenshot-head-v1-{pr}-{head}"
+    try:
+        listing = gh(f"repos/{repo}/actions/artifacts?name={name}&per_page=5", timeout=5)
+        artifacts = listing["artifacts"]
+        if not isinstance(artifacts, list):
+            return "head-cache-list-unavailable"
+        for artifact in artifacts:
+            run = (artifact.get("workflow_run") or {}).get("id")
+            if (artifact.get("name") == name and artifact.get("expired") is False
+                    and type(artifact.get("size_in_bytes")) is int and artifact["size_in_bytes"] > 0
+                    and type(run) is int and run > 0 and str(run) != str(reservation)):
+                return "retained-head-cache-possible"
+        # If listing is paginated, absence in this page cannot establish a cold path.
+        if (type(listing.get("total_count")) is not int
+                or listing["total_count"] != len(artifacts)):
+            return "head-cache-list-unavailable"
+        return None
+    except (ValueError, KeyError, TypeError, AttributeError, OSError, subprocess.SubprocessError):
+        return "head-cache-list-unavailable"
+
+
+def late_merge_plan(repo, pr, head, directory, digest, out, wait_seconds=0, reservation=None):
     """Freeze a newly available bundle without changing the existing reservation."""
     original = check_head_plan(repo, pr, head, directory, digest, metadata_only=True)
-    if "merge" in original or not original["views"]:
+    if "merge" in original or not 0 < len(original["views"]) <= MAX_MERGE_PREVIEW_VIEWS:
         return None
     snapshot = pr_snapshot(repo, pr, head)
     if field(snapshot.get("body") or "") != original["spec"]:
         raise StalePlan("Screenshot selector changed.")
-    candidate = ready_merge(repo, pr, head, snapshot)
+    if not 0 <= wait_seconds <= MAX_LATE_BUNDLE_WAIT_SECONDS:
+        raise ValueError("Invalid late bundle wait budget.")
+    active, reasons = [], []
+    candidate = (ready_merge(repo, pr, head, snapshot, active=active, reasons=reasons) if wait_seconds
+                 else ready_merge(repo, pr, head, snapshot))
+    if candidate is None and reasons:
+        print("Late reuse miss categories: " + ",".join(sorted(set(reasons))), file=sys.stderr)
+    if candidate is None and active:
+        skip_wait = head_cache_wait_gate(repo, pr, head, reservation)
+        if skip_wait is not None:
+            print(f"Late active wait skipped: {skip_wait}", file=sys.stderr)
+            return None
+        print("Exact CI bundle already running; waiting within bounded render budget.", file=sys.stderr)
+        started = time.monotonic()
+        candidate = wait_for_active_bundle(repo, pr, head, original["spec"], active[0],
+                                           wait_seconds, reservation)
+        outcome = "verified-hit" if candidate is not None else "fallback"
+        print(f"Late active wait: {outcome}, seconds={int(time.monotonic() - started)}", file=sys.stderr)
     if candidate is None:
         return None
     augmented = {**original, "merge": candidate}
@@ -882,6 +1029,21 @@ def scenario_filters(root, views):
     return filters_from_owners(scenario_owners(root), views)
 
 
+def capture_budget(filters):
+    """Bound prebuilt capture time by exact unique JUnit methods, not view count."""
+    methods = filters.splitlines()
+    prefix = "io.tripventory.e2e."
+    if not methods or any(
+        not method.startswith(prefix) or not method[len(prefix):].strip()
+        or any(ord(char) < 32 or ord(char) == 127 for char in method)
+        for method in methods
+    ):
+        raise ValueError("Invalid screenshot method filters.")
+    if len(set(methods)) != len(methods):
+        raise ValueError("Duplicate screenshot method filters.")
+    return min(30, 5 + (len(methods) + 1) // 2)
+
+
 def main():
     parser = argparse.ArgumentParser()
     sub = parser.add_subparsers(dest="action", required=True)
@@ -918,6 +1080,8 @@ def main():
     cmd.add_argument("--dir", required=True, type=Path)
     cmd.add_argument("--digest", required=True)
     cmd.add_argument("--out", required=True, type=Path)
+    cmd.add_argument("--wait-seconds", type=int, default=0)
+    cmd.add_argument("--reservation")
     cmd = sub.add_parser("verify-late-plan")
     cmd.add_argument("--original-dir", required=True, type=Path)
     cmd.add_argument("--original-digest", required=True)
@@ -944,8 +1108,12 @@ def main():
     cmd = sub.add_parser("filters")
     cmd.add_argument("--plan", required=True, type=Path)
     cmd.add_argument("--root", type=Path, default=Path("e2eTest/src/test/kotlin/io/tripventory/e2e"))
+    cmd = sub.add_parser("capture-budget")
+    cmd.add_argument("--filters", required=True, type=Path)
     args = parser.parse_args()
-    if args.action == "filters":
+    if args.action == "capture-budget":
+        print(capture_budget(args.filters.read_text()))
+    elif args.action == "filters":
         for name in scenario_filters(args.root, json.loads(args.plan.read_text())["views"]):
             print(name)
     elif args.action == "tested-base":
@@ -979,7 +1147,7 @@ def main():
     elif args.action == "verify-merge-bundle":
         verify_merge_bundle(args.repo, args.pr, args.head, args.run, args.revision, args.dir, args.digest)
     elif args.action == "late-merge-plan":
-        candidate = late_merge_plan(args.repo, args.pr, args.head, args.dir, args.digest, args.out)
+        candidate = late_merge_plan(args.repo, args.pr, args.head, args.dir, args.digest, args.out, args.wait_seconds, args.reservation)
         if candidate is not None:
             print(json.dumps(candidate, separators=(",", ":")))
     elif args.action == "verify-late-plan":
