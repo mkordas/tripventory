@@ -1,0 +1,22 @@
+{
+  "schemaVersion": 2,
+  "artKey": "unesco-1194",
+  "placeSha256": "b99e8d239ee636960b2b1a58d4a66224500d5d0c98675006785fdd3a19d5d252",
+  "briefSha256": "a461a07ffa5f35571504ede45dd9851ebd5e22c688839a374b24d285f7ba3849",
+  "author": "tv-890-golden-author",
+  "reviewer": "mkordas",
+  "reviewedOn": "2026-12-29",
+  "method": "ORIGINAL_GOLDEN",
+  "ownerReviewUrl": "https://github.com/mkordas/tripventory/pull/992",
+  "originalWork": true,
+  "verifiedFeatures": [
+    "broad rolling hillside of curving stepped rice terrace contours",
+    "small irrigation water channel"
+  ],
+  "sources": [],
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "1194-004",
+    "rationale": "Pinned Jatiluwih / Catur Angga Batukaru component 1194-004."
+  }
+}

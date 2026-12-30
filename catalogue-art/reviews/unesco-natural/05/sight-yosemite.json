@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-yosemite",
+  "placeSha256": "6c29fe934fad9f8271ebc4b11af23372dd90cdf251969cf00e13360446a2aeac",
+  "briefSha256": "b57e0b8cae9cc841b780477a98a94f631f9da6766ef460d5ec35d277fae8d522",
+  "author": "tv-890-golden-author",
+  "reviewer": "mkordas",
+  "reviewedOn": "2026-12-29",
+  "method": "ORIGINAL_GOLDEN",
+  "ownerReviewUrl": "https://github.com/mkordas/tripventory/pull/992",
+  "originalWork": true,
+  "verifiedFeatures": [
+    "distinctive sheared Half Dome granite silhouette",
+    "low pine-forested valley foreground"
+  ],
+  "sources": []
+}

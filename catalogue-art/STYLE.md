@@ -1,6 +1,6 @@
 # Living Atlas · place miniatures
 
-TV-890 working guide for Concept #3. The direction, palette and technical limits are fixed. The new drawings and this guide still need owner review and a separate control drawing before the edition freezes.
+TV-890 frozen guide for Concept #3. The owner accepted the golden 24 designs on 2026-12-29. The direction, palette and technical limits are fixed. A separate guide-only control drawing is recorded beside this edition.
 
 ## Draw from the brief
 
@@ -42,7 +42,7 @@ Draw the 24 dp subject first with accent enabled and detail hidden. Compare it w
 
 Use the [cloud renderer](../docs/explore-art/GOLDEN_SET_EXECUTION.md#execution-order) on the exact revision under review. Compare both surfaces at all three sizes. Judge Iguazú by its curved stepped drops and Victoria by its long lip above a narrow gorge. Reject identical vertical strips or mist that erases the lip. For Škocjan, preserve the bridge against an irregular vault even in ghost.
 
-The [historical studies](../docs/explore-art/golden-drafts/README.md) below illustrate earlier choices only. They predate the revisions and carry no production approval.
+The committed golden contact sheet is the size reference for later review. Earlier historical studies remain in the draft archive only as superseded comparison notes.
 
 | Look at | Do | Avoid |
 | --- | --- | --- |

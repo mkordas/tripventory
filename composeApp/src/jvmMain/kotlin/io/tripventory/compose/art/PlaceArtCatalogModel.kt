@@ -352,6 +352,9 @@ internal object BriefAndFactualReviewValidator {
     private val FORBIDDEN_READY_TOKENS = listOf(
         "licence unverified", "search=", "openstreetmap.org/", "wikidata.org/wiki/", "data.unesco.org/explore/"
     )
+    private val OWNER_REVIEW_URL = Regex(
+        """^https://github\.com/mkordas/tripventory/pull/[1-9][0-9]*(?:#(?:pullrequestreview|issuecomment)-[1-9][0-9]*)?$"""
+    )
     private val GENERIC_FEATURES = listOf(
         "distinctive primary architectural silhouette",
         "characteristic facade and roof proportions",
@@ -360,10 +363,14 @@ internal object BriefAndFactualReviewValidator {
         "or water framing"
     )
 
+    fun isOriginalGolden(brief: ArtBriefRow, goldenArtKeys: Set<String>): Boolean =
+        brief.artKey in goldenArtKeys && brief.briefReviewStatus == "READY" && brief.references.isEmpty()
+
     fun validateReadyBrief(
         brief: ArtBriefRow,
         place: ArtPlaceRecord,
-        canonicalPalette: Set<String>
+        canonicalPalette: Set<String>,
+        goldenArtKeys: Set<String> = emptySet()
     ): List<String> {
         val errors = mutableListOf<String>()
         val prefix = "${brief.artKey}: "
@@ -371,6 +378,7 @@ internal object BriefAndFactualReviewValidator {
             errors += prefix + "factual brief must be READY before drawing"
             return errors
         }
+        val originalGolden = isOriginalGolden(brief, goldenArtKeys)
         if (brief.subject.isBlank()) errors += prefix + "empty subject"
         if (brief.viewpoint.isBlank()) errors += prefix + "empty viewpoint"
         if (brief.notes.isBlank()) errors += prefix + "empty notes"
@@ -389,16 +397,18 @@ internal object BriefAndFactualReviewValidator {
         ) {
             errors += prefix + "READY needs verified visual comparisons, not draft suggestions"
         }
-        val requiredFields = listOf(
+        val requiredFields = mutableListOf(
             "signature_feature" to brief.signatureFeature,
             "composition" to brief.composition,
-            "visual_story" to brief.visualStory,
             "avoid" to brief.avoid,
             "lookalikes" to brief.lookalikes,
             "distinguishing_features" to brief.distinguishingFeatures,
-            "cultural_sensitivity" to brief.culturalSensitivity,
             "reviewer" to brief.reviewer
         )
+        if (!originalGolden) {
+            requiredFields += "visual_story" to brief.visualStory
+            requiredFields += "cultural_sensitivity" to brief.culturalSensitivity
+        }
         for ((name, value) in requiredFields) {
             if (value.isBlank()) errors += prefix + "READY brief needs $name"
         }
@@ -415,21 +425,23 @@ internal object BriefAndFactualReviewValidator {
         }
 
         val refs = brief.references
-        if (refs.size < 2) errors += prefix + "expected >=2 references, got ${refs.size}"
-        val urls = refs.map { it.substringBefore(' ') }
-        if (urls.distinct().size != urls.size) errors += prefix + "duplicate reference URL"
-        for (ref in refs) {
-            val parenIdx = ref.lastIndexOf('(')
-            val label = if (parenIdx >= 0) ref.substring(parenIdx + 1).removeSuffix(")") else ""
-            val sepIdx = label.lastIndexOf(", ")
-            val source = if (sepIdx > 0) label.substring(0, sepIdx) else ""
-            val licence = if (sepIdx > 0) label.substring(sepIdx + 2) else ""
-            if (!REFERENCE_RE.matches(ref) || sepIdx <= 0 || source.isEmpty() || !LICENCE_RE.matches(licence)) {
-                errors += prefix + "reference missing https URL or verified (source, licence): '$ref'"
-            }
-            val lower = ref.lowercase()
-            if (FORBIDDEN_READY_TOKENS.any { it in lower }) {
-                errors += prefix + "READY requires specific verified references: $ref"
+        if (!originalGolden) {
+            if (refs.size < 2) errors += prefix + "expected >=2 references, got ${refs.size}"
+            val urls = refs.map { it.substringBefore(' ') }
+            if (urls.distinct().size != urls.size) errors += prefix + "duplicate reference URL"
+            for (ref in refs) {
+                val parenIdx = ref.lastIndexOf('(')
+                val label = if (parenIdx >= 0) ref.substring(parenIdx + 1).removeSuffix(")") else ""
+                val sepIdx = label.lastIndexOf(", ")
+                val source = if (sepIdx > 0) label.substring(0, sepIdx) else ""
+                val licence = if (sepIdx > 0) label.substring(sepIdx + 2) else ""
+                if (!REFERENCE_RE.matches(ref) || sepIdx <= 0 || source.isEmpty() || !LICENCE_RE.matches(licence)) {
+                    errors += prefix + "reference missing https URL or verified (source, licence): '$ref'"
+                }
+                val lower = ref.lowercase()
+                if (FORBIDDEN_READY_TOKENS.any { it in lower }) {
+                    errors += prefix + "READY requires specific verified references: $ref"
+                }
             }
         }
         for (feat in features) {
@@ -447,7 +459,8 @@ internal object BriefAndFactualReviewValidator {
     fun validateFactualReview(
         reviewFile: File,
         place: ArtPlaceRecord,
-        brief: ArtBriefRow
+        brief: ArtBriefRow,
+        goldenArtKeys: Set<String> = emptySet()
     ): List<String> {
         val prefix = "${place.artKey}: "
         if (!reviewFile.isFile) {
@@ -487,6 +500,40 @@ internal object BriefAndFactualReviewValidator {
                 return errors
             }
 
+            val selectionEl = root["componentSelection"]
+            if (place.componentCount > 1) {
+                errors += validateSerialSelection(prefix, place, selectionEl)
+            } else if (selectionEl != null && selectionEl !is JsonNull) {
+                errors += prefix + "non-serial review must not declare componentSelection"
+            }
+
+            if (isOriginalGolden(brief, goldenArtKeys)) {
+                if (reviewer != "mkordas") {
+                    errors += prefix + "source-free golden review must declare the repository owner mkordas"
+                }
+                if (author.trimStart('@').equals("mkordas", ignoreCase = true)) {
+                    errors += prefix + "the source-free golden reviewer must not author the artwork"
+                }
+                if (root["method"]?.stringOrNull() != "ORIGINAL_GOLDEN" ||
+                    root["originalWork"]?.let { it as? JsonPrimitive }?.booleanOrNull != true
+                ) {
+                    errors += prefix + "source-free golden review requires original-work attestation"
+                }
+                val reviewUrl = root["ownerReviewUrl"]?.stringOrNull().orEmpty()
+                if (!OWNER_REVIEW_URL.matches(reviewUrl)) {
+                    errors += prefix + "source-free golden review requires an owner review or merged PR link"
+                }
+                val verified = (root["verifiedFeatures"] as? JsonArray)?.mapNotNull { it.stringOrNull() }
+                val required = brief.mustShowFeatures.toSet()
+                if (verified == null || verified.size != required.size || verified.toSet() != required) {
+                    errors += prefix + "owner review must confirm the complete approved feature checklist"
+                }
+                if (sourcesEl.isNotEmpty()) {
+                    errors += prefix + "source-free golden review must not include source evidence"
+                }
+                return errors
+            }
+
             val expectedRefs = linkedMapOf<String, String>()
             for (ref in brief.references) {
                 val url = ref.substringBefore(' ')
@@ -500,36 +547,11 @@ internal object BriefAndFactualReviewValidator {
             val componentName = brief.representativeComponent.trim()
             var componentCovered = false
 
-            val selectionEl = root["componentSelection"]
             var scope: String? = null
             var componentRef: String? = null
-            if (place.componentCount > 1) {
-                if (selectionEl !is JsonObject) {
-                    errors += prefix + "serial review needs structured componentSelection"
-                } else {
-                    scope = selectionEl["scope"]?.stringOrNull()
-                    componentRef = selectionEl["componentRef"]?.stringOrNull()
-                    val rationale = selectionEl["rationale"]?.stringOrNull().orEmpty()
-                    if (rationale.isBlank()) {
-                        errors += prefix + "componentSelection needs a documented rationale"
-                    }
-                    when (scope) {
-                        "COMPONENT" -> {
-                            val pinnedIds = place.components.mapNotNull { it.firstOrNull() }.toSet()
-                            if (componentRef == null || componentRef !in pinnedIds) {
-                                errors += prefix + "componentSelection must identify a pinned component of this property"
-                            }
-                        }
-                        "PROPERTY_SYMBOLIC" -> {
-                            if (componentRef != "") {
-                                errors += prefix + "property-wide symbolic motif must not assert a component ID"
-                            }
-                        }
-                        else -> errors += prefix + "componentSelection scope must be COMPONENT or PROPERTY_SYMBOLIC"
-                    }
-                }
-            } else if (selectionEl != null && selectionEl !is JsonNull) {
-                errors += prefix + "non-serial review must not declare componentSelection"
+            if (selectionEl is JsonObject) {
+                scope = selectionEl["scope"]?.stringOrNull()
+                componentRef = selectionEl["componentRef"]?.stringOrNull()
             }
 
             for (sourceEl in sourcesEl) {
@@ -581,6 +603,37 @@ internal object BriefAndFactualReviewValidator {
         } catch (e: Exception) {
             listOf(prefix + "invalid review evidence: ${e.message}")
         }
+    }
+
+    private fun validateSerialSelection(
+        prefix: String,
+        place: ArtPlaceRecord,
+        selectionEl: JsonElement?
+    ): List<String> {
+        if (selectionEl !is JsonObject) {
+            return listOf(prefix + "serial review needs structured componentSelection")
+        }
+        val errors = mutableListOf<String>()
+        val scope = selectionEl["scope"]?.stringOrNull()
+        val componentRef = selectionEl["componentRef"]?.stringOrNull()
+        if (selectionEl["rationale"]?.stringOrNull().isNullOrBlank()) {
+            errors += prefix + "componentSelection needs a documented rationale"
+        }
+        when (scope) {
+            "COMPONENT" -> {
+                val pinnedIds = place.components.mapNotNull { it.firstOrNull() }.toSet()
+                if (componentRef == null || componentRef !in pinnedIds) {
+                    errors += prefix + "componentSelection must identify a pinned component of this property"
+                }
+            }
+            "PROPERTY_SYMBOLIC" -> {
+                if (componentRef != "") {
+                    errors += prefix + "property-wide symbolic motif must not assert a component ID"
+                }
+            }
+            else -> errors += prefix + "componentSelection scope must be COMPONENT or PROPERTY_SYMBOLIC"
+        }
+        return errors
     }
 
     fun isStrictIsoDate(raw: String): Boolean {

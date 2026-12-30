@@ -1,0 +1,102 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-acropolis",
+    "svgSha256": "b82ade1e8020ec10e765863e5c9662a05b56124dad1a2fabec729436ff2565d4",
+    "placeSha256": "733d347083c1907988b8391fbdb4d5abab0e2ccd87f6fb1ccdb1cebe0b188e37",
+    "briefSha256": "577caeecc3355a8bf147409e78d95df8bfed7bdcf2e5248fe796f5a27289e0a0",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "4df3827640161c1167cedde7f24bf0457044e4c9e23aac5d7db5801fd429a23e",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "tv-890-golden-author",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-30"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7838479809976246,
+        "nearestArtKey": "sight-machu-picchu",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "fidelity-g3-20261230",
+        "reviewedOn": "2026-12-30",
+        "verifiedFeatures": [
+            "Parthenon Doric colonnade and pediment atop rocky citadel outcrop",
+            "fortified retaining walls along cliff",
+            "open ruined roof profile"
+        ],
+        "notes": "Kolumnada i wyszczerbiony fronton stoją na poziomych murach nad skalnym urwiskiem.",
+        "inputBinding": [
+            "b82ade1e8020ec10e765863e5c9662a05b56124dad1a2fabec729436ff2565d4",
+            "733d347083c1907988b8391fbdb4d5abab0e2ccd87f6fb1ccdb1cebe0b188e37",
+            "577caeecc3355a8bf147409e78d95df8bfed7bdcf2e5248fe796f5a27289e0a0",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "4df3827640161c1167cedde7f24bf0457044e4c9e23aac5d7db5801fd429a23e",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "recognition22-session",
+        "reviewedOn": "2026-12-30",
+        "testId": "g4-7ce73e291735",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Archaeological Sites of Mycenae and Tiryns",
+                    "Archaeological Site of Delphi",
+                    "Sanctuary of Asklepios at Epidaurus",
+                    "Monasteries of Daphni, Hosios Loukas and Nea Moni of Chios",
+                    "Acropolis of Athens"
+                ],
+                "selectedCandidate": "Acropolis of Athens",
+                "correct": true,
+                "recordedAt": "2026-12-29",
+                "reviewer": "g4-independent-session",
+                "testId": "g4-b67748206f73",
+                "expectedAnswer": "Acropolis of Athens",
+                "inputBinding": [
+                    "b82ade1e8020ec10e765863e5c9662a05b56124dad1a2fabec729436ff2565d4",
+                    "733d347083c1907988b8391fbdb4d5abab0e2ccd87f6fb1ccdb1cebe0b188e37",
+                    "577caeecc3355a8bf147409e78d95df8bfed7bdcf2e5248fe796f5a27289e0a0",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "4df3827640161c1167cedde7f24bf0457044e4c9e23aac5d7db5801fd429a23e",
+                    "tv-place-art-v2-9643df73cdf9029e286c31a30574754806ffe543"
+                ],
+                "iconSha256": "4d8593678aabdef06d0e1e105b51e7b672893eea7e73c4c5f0478036ed023ba7"
+            },
+            {
+                "attemptNumber": 2,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Sanctuary of Asklepios at Epidaurus",
+                    "Archaeological Site of Delphi",
+                    "Acropolis of Athens",
+                    "Monasteries of Daphni, Hosios Loukas and Nea Moni of Chios",
+                    "Archaeological Sites of Mycenae and Tiryns"
+                ],
+                "selectedCandidate": "Acropolis of Athens",
+                "correct": true,
+                "recordedAt": "2026-12-30",
+                "reviewer": "recognition22-session",
+                "testId": "g4-7ce73e291735",
+                "expectedAnswer": "Acropolis of Athens",
+                "inputBinding": [
+                    "b82ade1e8020ec10e765863e5c9662a05b56124dad1a2fabec729436ff2565d4",
+                    "733d347083c1907988b8391fbdb4d5abab0e2ccd87f6fb1ccdb1cebe0b188e37",
+                    "577caeecc3355a8bf147409e78d95df8bfed7bdcf2e5248fe796f5a27289e0a0",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "4df3827640161c1167cedde7f24bf0457044e4c9e23aac5d7db5801fd429a23e",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "4d8593678aabdef06d0e1e105b51e7b672893eea7e73c4c5f0478036ed023ba7"
+            }
+        ]
+    }
+}

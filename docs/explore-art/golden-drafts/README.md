@@ -58,4 +58,4 @@ The three controls use [unchanged production sources](../../../catalogue-art/pla
 
 These PNGs are AppKit SVG studies with the repository's inked token values and the visible groups for each size. The study tiles fill the stated square directly. They omit renderer padding, ghost conversion and pack processing. The supplied sizes are pixels at 1×. They are unsuitable for measuring production occupancy or recording a recognition pass.
 
-For the authoritative sheet on a cloud runner, use the [golden execution steps](../GOLDEN_SET_EXECUTION.md#execution-order). Review each exact source against its brief, record confirmed features and failures separately, and retain every blind attempt. Owner review, component evidence, G1–G4, the separate guide-only control and the final renderer references remain open. No source here enters a pack.
+The owner accepted these designs on 2026-12-29. The draft SVGs were promoted to their assigned shard folders. The authoritative reference is now the [golden contact sheet](../golden-renders/golden-24.png). Historical PNGs here remain superseded comparison notes.
