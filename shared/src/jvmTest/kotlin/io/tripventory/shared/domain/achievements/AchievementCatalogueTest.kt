@@ -18,12 +18,35 @@ class AchievementCatalogueTest {
 
     @Test
     fun shippedManifestParsesWithCollectorLaddersAndCompletionMilestones() {
-        assertEquals(45, manifest.families.count { !it.oneShot })
-        assertEquals(36, manifest.families.count { it.oneShot })
+        assertEquals(61, manifest.families.count { !it.oneShot })
+        assertEquals(20, manifest.families.count { it.oneShot })
         manifest.families.forEach { family ->
-            if (family.oneShot) assertEquals(1, family.tiers.size)
-            else assertEquals(RarityTier.entries, family.tiers.map { it.tier }, "family ${family.id}")
+            val tiers = family.tiers.map { it.tier }
+            if (family.oneShot) {
+                assertEquals(1, tiers.size, "one-shot family ${family.id}")
+            } else {
+                val total = manifest.setsById.getValue(family.setId).total
+                val expectedSize = if (total != null && total < RarityTier.entries.size) total else RarityTier.entries.size
+                assertEquals(expectedSize, tiers.size, "family ${family.id}")
+                val start = RarityTier.entries.indexOf(tiers.first())
+                assertTrue(start >= 0 && start + tiers.size <= RarityTier.entries.size, "family ${family.id}")
+                assertEquals(RarityTier.entries.subList(start, start + tiers.size), tiers, "family ${family.id}")
+            }
         }
+        val nl = manifest.families.single { it.id == "airport_completion_nl" }
+        assertEquals(
+            listOf(
+                AchievementTier(RarityTier.COMMON, 1),
+                AchievementTier(RarityTier.UNCOMMON, 2),
+                AchievementTier(RarityTier.RARE, 3),
+                AchievementTier(RarityTier.EPIC, 4),
+                AchievementTier(RarityTier.LEGENDARY, 5),
+            ),
+            nl.tiers,
+        )
+        val pl = manifest.families.single { it.id == "airport_completion_pl" }
+        assertEquals(6, pl.tiers.size)
+        assertEquals(AchievementTier(RarityTier.MYTHIC, 15), pl.tiers.last())
         val kinds = File(catalogueDir, "sets/unesco-kinds.tsv").readLines()
             .filter { it.firstOrNull()?.isDigit() == true }.groupingBy { it.substringAfter('\t') }.eachCount()
         kinds.forEach { (kind, count) ->

@@ -48,8 +48,20 @@ data class AchievementManifest(
             if (family.oneShot) {
                 require(tiers.size == 1) { "One-shot family ${family.id} must define exactly one trophy" }
             } else {
-                require(tiers == RarityTier.entries) {
-                    "Family ${family.id} must define exactly the six tiers ${RarityTier.entries} in order, was $tiers"
+                val expectedSize = if (total != null && total < RarityTier.entries.size) total else RarityTier.entries.size
+                require(expectedSize >= 2) {
+                    "Progressive family ${family.id} requires a set total >= 2, was $total"
+                }
+                require(tiers.size == expectedSize) {
+                    "Family ${family.id} must define $expectedSize contiguous tiers, was $tiers"
+                }
+                val start = RarityTier.entries.indexOf(tiers.first())
+                require(
+                    start >= 0 &&
+                        start + tiers.size <= RarityTier.entries.size &&
+                        tiers == RarityTier.entries.subList(start, start + tiers.size)
+                ) {
+                    "Family ${family.id} tiers must be a contiguous ascending slice of ${RarityTier.entries}, was $tiers"
                 }
             }
             family.tiers.zipWithNext().forEach { (lower, higher) ->

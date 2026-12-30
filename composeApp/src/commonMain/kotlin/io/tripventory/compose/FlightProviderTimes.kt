@@ -41,17 +41,28 @@ internal fun FlightProviderTimes(
         if (canRead()) times = result
     }
     val data = times ?: return
-    FlightProviderTimePanel(data, strings)
+    androidx.compose.runtime.key(api, flight.id, flight.rowVersion) {
+        FlightProviderTimePanel(data, strings) {
+            if (!canRead()) null else api.flightMedians(flight.id)?.takeIf { canRead() && it.delaysAvailable }?.delays
+        }
+    }
 }
 
 @Composable
-internal fun FlightProviderTimePanel(data: FlightDetailTimesDto, strings: UiStrings) {
+internal fun FlightProviderTimePanel(
+    data: FlightDetailTimesDto,
+    strings: UiStrings,
+    loadMedians: suspend () -> List<io.tripventory.shared.api.FlightMedianDto>? = { emptyList() },
+) {
     val scheduled = data.scheduledDeparture ?: return
-    FlightDetailPanel(modifier = Modifier.testTag("flight-provider-times"), title = "AeroDataBox") {
+    FlightDetailPanel(modifier = Modifier.testTag("flight-provider-times"), title = "AeroDataBox", icon = TripventoryIcons.Schedule) {
+        StationStrip(data, strings)
         Text(strings.text(UiTextAviation.FLIGHT_PROVIDER_LOCAL), modifier = Modifier.fillMaxWidth(), style = MaterialTheme.typography.bodySmall)
         ProviderTimeLine(strings.text(UiTextAviation.FLIGHT_DETAIL_SCHEDULED), scheduled, data.scheduledArrival)
         ProviderTimeLine(strings.text(UiTextFlightJourney.SOURCE_ESTIMATED), data.revisedDeparture, data.revisedArrival)
         ProviderTimeLine(strings.text(UiTextAviation.FLIGHT_PROVIDER_RUNWAY), data.runwayDeparture, data.runwayArrival)
+        AircraftBriefing(data, strings)
+        if (data.delaysAvailable) FlightPunctuality(strings, loadMedians)
     }
 }
 

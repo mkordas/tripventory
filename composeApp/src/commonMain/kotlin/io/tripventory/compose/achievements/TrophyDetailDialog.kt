@@ -97,6 +97,7 @@ internal fun TrophyDetailDialog(
     val earned = sortedTiers.lastOrNull { it.unlocked }
     val next = primaryTier.takeUnless { it.unlocked } ?: sortedTiers.firstOrNull { !it.unlocked }
     val target = next ?: earned ?: primaryTier
+    val currentAccent = (earned?.tier ?: target.tier).accent()
     val surfaceColor = MaterialTheme.colorScheme.surface
 
     val isCountrySet = isCountryChecklistSet(family.setId)
@@ -186,7 +187,7 @@ internal fun TrophyDetailDialog(
                 .testTag("trophy-detail-dialog"),
             shape = RoundedCornerShape(24.dp),
             color = surfaceColor,
-            border = BorderStroke(1.dp, accent.copy(alpha = 0.28f)),
+            border = BorderStroke(1.dp, currentAccent.copy(alpha = if (earned != null) 0.45f else 0.24f)),
             tonalElevation = 0.dp,
         ) {
             Column {
@@ -215,27 +216,61 @@ internal fun TrophyDetailDialog(
                             horizontalArrangement = Arrangement.spacedBy(16.dp),
                             verticalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
-                            TrophyIllustration(
-                                family.familyId,
+                            Box(
                                 Modifier.fillMaxWidth(if (largeText) 1f else 0.43f)
-                                    .aspectRatio(1.25f).clip(RoundedCornerShape(16.dp)),
-                                earned = primaryTier.unlocked,
-                            )
+                                    .aspectRatio(1.25f)
+                                    .clip(RoundedCornerShape(16.dp)),
+                            ) {
+                                TrophyIllustration(
+                                    family.familyId,
+                                    Modifier.matchParentSize(),
+                                    earned = primaryTier.unlocked,
+                                )
+                                TierEmblem(
+                                    tier = earned?.tier ?: target.tier,
+                                    earned = earned != null,
+                                    size = 36.dp,
+                                    medallion = true,
+                                    modifier = Modifier
+                                        .align(Alignment.TopEnd)
+                                        .padding(8.dp)
+                                        .testTag("trophy-detail-emblem-${family.familyId}"),
+                                )
+                            }
                             Column(
                                 Modifier.weight(1f).align(Alignment.CenterVertically),
                                 verticalArrangement = Arrangement.spacedBy(5.dp),
                             ) {
-                                Text(
-                                    if (next != null) strings.text("achievements.next_level", strings.text(next.tier.labelKey()))
-                                    else "✓  ${strings.text(target.tier.labelKey())}",
-                                    style = MaterialTheme.typography.labelLarge,
-                                    color = if (primaryTier.unlocked) accent else MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
                                 if (earned != null) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                        modifier = Modifier.testTag("trophy-detail-current-tier"),
+                                    ) {
+                                        TierEmblem(
+                                            tier = earned.tier,
+                                            earned = true,
+                                            size = 20.dp,
+                                            medallion = false,
+                                        )
+                                        Text(
+                                            text = strings.text(earned.tier.labelKey()),
+                                            style = MaterialTheme.typography.labelLarge,
+                                            fontWeight = FontWeight.Bold,
+                                            color = earned.tier.accent(),
+                                        )
+                                    }
                                     val points = sortedTiers.filter { it.unlocked }.sumOf { it.tier.trophyBonusTp }
                                     Text(strings.text("achievements.points_earned", strings.integer(points.toLong())),
                                         style = MaterialTheme.typography.labelMedium, color = accent,
                                         modifier = Modifier.testTag("trophy-earned-points"))
+                                } else {
+                                    Text(
+                                        if (next != null) strings.text("achievements.next_level", strings.text(next.tier.labelKey()))
+                                        else "✓  ${strings.text(target.tier.labelKey())}",
+                                        style = MaterialTheme.typography.labelLarge,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
                                 }
                                 if (count != null && target.threshold > 0) {
                                     achievementMetric(family.setId)?.let { metric ->
@@ -265,7 +300,7 @@ internal fun TrophyDetailDialog(
                             Text(
                                 strings.text("achievements.earned_at", strings.text(earned.tier.labelKey()),
                                     formatTrophyValue(family.familyId, earned.threshold, strings)),
-                                color = accent, style = MaterialTheme.typography.labelLarge,
+                                color = earned.tier.accent(), style = MaterialTheme.typography.labelLarge,
                             )
                         }
                         Text(
@@ -299,8 +334,10 @@ internal fun TrophyDetailDialog(
                                 )
                                 sortedTiers.forEach { t ->
                                     val tierAccent = t.tier.accent()
+                                    val isCurrent = t == earned
                                     val isTarget = t == next
                                     val rowBackground = when {
+                                        isCurrent -> tierAccent.copy(alpha = 0.14f)
                                         isTarget -> tierAccent.copy(alpha = 0.08f)
                                         t.unlocked -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.03f)
                                         else -> Color.Transparent
@@ -315,42 +352,40 @@ internal fun TrophyDetailDialog(
                                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                                         verticalAlignment = Alignment.CenterVertically,
                                     ) {
-                                        Box(
-                                            modifier = Modifier
-                                                .size(18.dp)
-                                                .clip(CircleShape)
-                                                .background(
-                                                    when {
-                                                        t.unlocked -> tierAccent
-                                                        isTarget -> tierAccent.copy(alpha = 0.25f)
-                                                        else -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.10f)
-                                                    }
-                                                ),
-                                            contentAlignment = Alignment.Center,
-                                        ) {
-                                            if (t.unlocked) {
-                                                Icon(
-                                                    imageVector = Icons.Filled.Check,
-                                                    contentDescription = strings.text(UiTextAchievements.UNLOCKED),
-                                                    tint = MaterialTheme.colorScheme.background,
-                                                    modifier = Modifier.size(12.dp),
-                                                )
-                                            }
-                                        }
+                                        TierEmblem(
+                                            tier = t.tier,
+                                            earned = t.unlocked,
+                                            size = 26.dp,
+                                            medallion = false,
+                                        )
                                         Column(Modifier.weight(1f)) {
                                             FlowRow(
                                                 Modifier.fillMaxWidth(),
                                                 horizontalArrangement = Arrangement.SpaceBetween,
                                             ) {
-                                                Text(
-                                                    "${strings.text(t.tier.labelKey())} · ${formatTrophyValue(family.familyId, t.threshold, strings)}",
-                                                    style = MaterialTheme.typography.bodyMedium,
-                                                    fontWeight = if (t.unlocked || isTarget) FontWeight.SemiBold else FontWeight.Normal,
-                                                )
+                                                Row(
+                                                    verticalAlignment = Alignment.CenterVertically,
+                                                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                                ) {
+                                                    Text(
+                                                        "${strings.text(t.tier.labelKey())} · ${formatTrophyValue(family.familyId, t.threshold, strings)}",
+                                                        style = MaterialTheme.typography.bodyMedium,
+                                                        fontWeight = if (t.unlocked || isTarget) FontWeight.SemiBold else FontWeight.Normal,
+                                                        color = if (isCurrent) tierAccent else MaterialTheme.colorScheme.onSurface,
+                                                    )
+                                                    if (t.unlocked) {
+                                                        Icon(
+                                                            imageVector = Icons.Filled.Check,
+                                                            contentDescription = strings.text(UiTextAchievements.UNLOCKED),
+                                                            tint = tierAccent,
+                                                            modifier = Modifier.size(14.dp),
+                                                        )
+                                                    }
+                                                }
                                                 Text(
                                                     "+${strings.integer(t.tier.trophyBonusTp.toLong())} TP",
                                                     style = tabularStyle(MaterialTheme.typography.labelLarge),
-                                                    color = if (t.unlocked) accent else MaterialTheme.colorScheme.onSurfaceVariant,
+                                                    color = if (t.unlocked) tierAccent else MaterialTheme.colorScheme.onSurfaceVariant,
                                                 )
                                             }
                                             if (!t.unlocked && count != null) {

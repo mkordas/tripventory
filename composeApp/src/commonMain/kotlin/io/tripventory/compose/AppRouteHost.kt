@@ -861,15 +861,18 @@ internal fun AppRouteHost(
             }
             item { PastTripsSavedJourneysSection(activeStoryApi, accountNamespace, exchangeState.savedRevision) { if (storyScope?.current() != false) navigate(AppRoute.JourneyDetail(it)) } }
         }
-                (route as? AppRoute.EntityCard)?.let { card ->
+                if (route is AppRoute.EntityCard || route is AppRoute.CountryProfile) {
                     item {
                         androidx.compose.runtime.key(accountNamespace) { io.tripventory.compose.explore.EntityCardRouteContent(
-                            card = card,
+                            route = route,
+                            countryBack = { cp -> returnMemory.consumeCountryBack() ?: worldmark.countryBack(cp) },
                             compactDetail = chrome.focusedNarrowDetail,
                             expandedLayout = expandedLayout,
                             activeTravelDataApi = activeTravelDataApi,
                             entityDetailApi = entityDetailApi,
                             offlineOutbox = offlineOutbox,
+                            readCache = readCache,
+                            airportCatalogue = airportCatalogue,
                             airportCollector = rememberAirportCollectorSources(
                                 airportCatalogue, readCache, offlineOutbox, state.savedFlights, flightHistoryAvailability.hasKnownTotal
                             ),
@@ -881,7 +884,7 @@ internal fun AppRouteHost(
                             logbookMemory = logbookMemory,
                             evidenceReturnMemory = evidenceReturnMemory,
                             onOpenEvidenceTarget = openEvidenceTarget,
-                            openCheckIn = captureCheckInEntity == card.entityId,
+                            openCheckIn = captureCheckInEntity != null && captureCheckInEntity == (route as? AppRoute.EntityCard)?.entityId,
                             onCheckInOpened = { captureCheckInEntity = null },
                             refreshOfflineQueue = { controller.refreshPendingMutations() },
                             navigate = navigate,
@@ -923,24 +926,6 @@ internal fun AppRouteHost(
                     item { placeContent(ExploreSection.MAP) }
                 }
                 if (route is AppRoute.StampAlbum) item { placeContent(ExploreSection.ALBUM) }
-                if (route is AppRoute.CountryProfile) {
-                    val cpRoute = route as AppRoute.CountryProfile
-                    item {
-                        io.tripventory.compose.countryprofile.CountryProfileScreen(
-                            api = activeTravelDataApi,
-                            countryKey = cpRoute.countryKey,
-                            legacyCurrency = exploreStore.experienceFitConstraints().admissionCurrency,
-                            initialSection = cpRoute.section,
-                            onBack = { navigate(returnMemory.consumeCountryBack() ?: worldmark.countryBack(cpRoute)) },
-                            onOpenCountry = { key -> navigate(AppRoute.CountryProfile(key)) },
-                            onSectionChanged = { sec -> navigate(AppRoute.CountryProfile(cpRoute.countryKey, sec)) },
-                            readCache = readCache,
-                            offlineOutbox = offlineOutbox,
-                            airportCatalogue = airportCatalogue,
-                            refreshOfflineQueue = { controller.refreshPendingMutations() },
-                        )
-                    }
-                }
                 geoNamesAttributionItem(route, selectedDestination, isCountryMemories, isOverviewPage,
                     overviewWidgetsVisible, uriHandler, strings)
             }}

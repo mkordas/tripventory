@@ -52,6 +52,13 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import io.tripventory.compose.VisitDraft
+import io.tripventory.compose.ManualVisitResult
+import io.tripventory.compose.OfflineMode
+import io.tripventory.compose.newUuid
+import io.tripventory.compose.saveManualVisit
+import io.tripventory.shared.explore.InkState
+import io.tripventory.shared.api.VisitEpisodeDto
 import io.tripventory.compose.LocalPlaceQuickActions
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.StatIcons
@@ -62,10 +69,8 @@ import io.tripventory.compose.UiText
 import io.tripventory.compose.UiTextCountryProfile
 import io.tripventory.compose.UiTextEntity
 import io.tripventory.compose.UiTextWorld
-import io.tripventory.compose.VisitCreateOfflinePayload
 import io.tripventory.compose.cancellableRunCatching
 import io.tripventory.compose.explore.WhenPick
-import io.tripventory.compose.isRetryableForOffline
 import io.tripventory.compose.rememberToday
 import io.tripventory.shared.api.CountryProgressDto
 import io.tripventory.shared.api.CreateVisitRequestDto
@@ -75,9 +80,6 @@ import io.tripventory.shared.domain.CheckInDates
 import io.tripventory.shared.offline.OfflineOutbox
 import io.tripventory.shared.offline.OfflineReadCache
 import kotlinx.coroutines.launch
-import kotlinx.serialization.encodeToString
-import kotlinx.serialization.json.Json
-import kotlin.time.Clock
 
 /**
  * Compact action strip + inline visit composer on Country Profile.
@@ -89,11 +91,13 @@ internal fun CountryProfileVisitBar(
     profile: CountryProfileDto,
     api: TravelDataApi,
     readCache: OfflineReadCache?,
-    offlineOutbox: OfflineOutbox?,
+    offlineOutbox: OfflineOutbox,
+    accountNamespace: String,
+    currentInk: () -> InkState?,
+    onCommitted: suspend (VisitEpisodeDto, CheckInDates, InkState?) -> Unit,
+    onQueued: suspend () -> Unit,
     manualAllowed: Boolean,
     onManualAllowedChanged: (Boolean) -> Unit,
-    onVisitSaved: () -> Unit,
-    refreshOfflineQueue: suspend () -> Unit,
     expanded: Boolean,
     onExpandedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
@@ -114,53 +118,53 @@ internal fun CountryProfileVisitBar(
             composerFocus.bringIntoView()
         }
     }
-    var visitPick by remember(profile.geoEntityId) { mutableStateOf(WhenPick()) }
-    var busy by remember(profile.geoEntityId) { mutableStateOf(false) }
-    var statusMessage by remember(profile.geoEntityId) { mutableStateOf<Pair<Boolean, String>?>(null) }
+    var visitPick by remember(accountNamespace, profile.geoEntityId) { mutableStateOf(WhenPick()) }
+    var busy by remember(accountNamespace, profile.geoEntityId) { mutableStateOf(false) }
+    var statusMessage by remember(accountNamespace, profile.geoEntityId) { mutableStateOf<Pair<Boolean, String>?>(null) }
     val parsedDate = CheckInDates.resolve(visitPick.toCheckInWhen(), today)
 
+    val intent = remember(accountNamespace, profile.geoEntityId) { VisitDraft() }
+    var repeatGroup by remember(accountNamespace, profile.geoEntityId) { mutableStateOf(newUuid()) }
+
     fun saveVisit() {
+        if (busy) return
         val dateSpec = parsedDate ?: return
+        val dates = CheckInDates(dateSpec.precision, dateSpec.startsOn, dateSpec.endsOn)
+        val priorInk = currentInk()
         busy = true
         statusMessage = null
         val request = CreateVisitRequestDto(
             geoEntityId = profile.geoEntityId,
-            precision = dateSpec.precision,
-            startsOn = dateSpec.startsOn,
-            endsOn = dateSpec.endsOn,
+            precision = dates.precision,
+            startsOn = dates.startsOn,
+            endsOn = dates.endsOn,
+            stayGroupId = repeatGroup.takeIf { profile.visited },
         )
+        val intentId = intent.operationFor(request, offlineOutbox::newClientMutationId)
         scope.launch {
-            cancellableRunCatching { api.createVisit(request) }
-                .onSuccess {
-                    focus.clearFocus(force = true)
-                    visitPick = WhenPick()
-                    onExpandedChange(false)
-                    statusMessage = true to strings.text(UiTextCountryProfile.VISIT_SAVED)
-                    onVisitSaved()
-                }
-                .onFailure { error ->
-                    if (offlineOutbox != null && isRetryableForOffline(error)) {
-                        cancellableRunCatching {
-                            offlineOutbox.enqueue(
-                                mutationType = "VISIT_CREATE",
-                                payloadJson = Json.encodeToString(VisitCreateOfflinePayload(request)),
-                                createdAtEpochMillis = Clock.System.now().toEpochMilliseconds(),
-                            )
-                        }.onSuccess {
-                            focus.clearFocus(force = true)
-                            visitPick = WhenPick()
-                            onExpandedChange(false)
-                            statusMessage = true to strings.text(UiTextWorld.VISIT_SAVED_OFFLINE)
-                            refreshOfflineQueue()
-                            onVisitSaved()
-                        }.onFailure {
-                            statusMessage = false to strings.text(UiTextWorld.VISIT_OFFLINE_FAILED)
+            try {
+                val outcome = saveManualVisit(request, offlineOutbox,
+                    queueOnly = OfflineMode.disconnected.value, operationId = intentId,
+                    create = { visit, id -> api.createVisitIdempotent(visit, id, accountNamespace) })
+                when (outcome) {
+                    is ManualVisitResult.Saved, ManualVisitResult.Queued -> {
+                        focus.clearFocus(force = true)
+                        visitPick = WhenPick()
+                        onExpandedChange(false)
+                        intent.finishSubmission()
+                        repeatGroup = newUuid()
+                        if (outcome is ManualVisitResult.Saved) {
+                            onCommitted(outcome.visit, dates, priorInk)
+                        } else {
+                            onQueued()
                         }
-                    } else {
-                        statusMessage = false to strings.text(UiTextCountryProfile.VISIT_SAVE_FAILED)
                     }
+                    ManualVisitResult.StorageFailed -> statusMessage = false to strings.text(UiTextWorld.VISIT_OFFLINE_FAILED)
+                    is ManualVisitResult.Rejected -> statusMessage = false to strings.text(UiTextCountryProfile.VISIT_SAVE_FAILED)
                 }
-            busy = false
+            } finally {
+                busy = false
+            }
         }
     }
 
@@ -173,7 +177,7 @@ internal fun CountryProfileVisitBar(
             val request = UpdateCountryCategoryPreferencesDto(allowManualCountryMarking = true)
             cancellableRunCatching { api.updateCountryCategoryPreferences(request) }
                 .onSuccess { updated ->
-                    readCache?.save(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer(), updated)
+                    cancellableRunCatching { readCache?.save(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer(), updated) }
                     onManualAllowedChanged(updated.allowManualCountryMarking)
                     if (updated.allowManualCountryMarking) {
                         busy = false

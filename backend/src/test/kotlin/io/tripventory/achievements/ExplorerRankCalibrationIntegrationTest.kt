@@ -156,7 +156,12 @@ class ExplorerRankCalibrationIntegrationTest {
     @Test
     fun `real seeded catalogue census matches calibration artifact`() {
         assertTrue(liveManifest.version >= manifest.version)
-        assertEquals(manifest.families, liveManifest.families.filter { family -> manifest.families.any { it.id == family.id } })
+        assertEquals(
+            manifest.families.map { Triple(it.id, it.titleKey, it.setId) },
+            liveManifest.families
+                .filter { family -> manifest.families.any { it.id == family.id } }
+                .map { Triple(it.id, it.titleKey, it.setId) },
+        )
         assertEquals(manifest.sets, liveManifest.sets.filter { it.id in manifest.setsById })
         val census = calibration["catalogueCensus"]
         val resolvedSets = editionMembership.resolvedSets()

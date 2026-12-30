@@ -98,6 +98,7 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     @Tag("mobile")
+    @Tag("touch")
     fun `country quick visit consent preserves preferences changed in another session`() = withFailureArtifact {
         fun preferences(json: String): com.google.gson.JsonObject {
             val response = httpClient.send(
@@ -127,7 +128,7 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
         val beforeConsent = mutableListOf<String>()
         page.onRequest { request ->
             if ((request.method() == "PUT" && request.url().endsWith("/api/v1/countries/preferences")) ||
-                (request.method() == "POST" && request.url().endsWith("/api/v1/visits"))) beforeConsent += request.method()
+                (request.method() == "POST" && request.url().substringBefore('?').endsWith("/api/v1/visits"))) beforeConsent += request.method()
         }
         close.tapComposeInMainList(browserBottomInset = 72.0, minimumStableMillis = 350L)
         assertThat(page.locator("#cp-visit-composer")).hasCount(0)
@@ -140,15 +141,17 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
         // Another session changes the counting universe while the consent UI is already open.
         val current = preferences("""{"includedCategoryCodes":["UN_MEMBER_STATE","UK_CONSTITUENT_COUNTRY"],"transitThresholdMinutes":180}""")
         val visitBodies = mutableListOf<com.google.gson.JsonObject>()
+        val visitOperationIds = mutableListOf<String>()
         val visitResponses = mutableListOf<Int>()
         page.onResponse { response ->
-            if (response.request().method() == "POST" && response.url().endsWith("/api/v1/visits")) {
+            if (response.request().method() == "POST" && response.url().substringBefore('?').endsWith("/api/v1/visits")) {
                 visitResponses += response.status()
             }
         }
         page.onRequest { request ->
-            if (request.method() == "POST" && request.url().endsWith("/api/v1/visits")) {
+            if (request.method() == "POST" && request.url().substringBefore('?').endsWith("/api/v1/visits")) {
                 visitBodies += com.google.gson.JsonParser.parseString(request.postData()).asJsonObject
+                visitOperationIds += java.net.URI(request.url()).rawQuery.orEmpty().split('&').firstOrNull { it.startsWith("clientMutationId=") }.orEmpty().substringAfter('=', "")
             }
         }
         val response = page.waitForResponse({ it.request().method() == "PUT" && it.url().endsWith("/api/v1/countries/preferences") }) {
@@ -163,6 +166,7 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
         page.waitForCondition { visitResponses.isNotEmpty() }
         check(visitResponses.size == 1 && visitResponses.single() in 200..299)
         check(visitBodies.size == 1 && visitBodies.single()["precision"].asString == "UNKNOWN")
+        check(visitOperationIds.single().isNotBlank()) { "Manual country visit must carry a durable operation ID" }
         assertThat(page.locator("#cp-visit-composer")).hasCount(0)
         assertThat(page.locator("#cp-add-visit-toggle")).containsText("Add another visit")
         page.reload()
@@ -353,6 +357,52 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
             check(index >= 0) { "Missing intentional browser network error" }
             consoleErrors.removeAt(index)
         }
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `country opened as a place shows the same premium profile with TP, places and check-in`() = withFailureArtifact {
+        enableManualCountryMarking()
+        val countries = httpClient.send(
+            backendRequest("/api/v1/countries").header("Accept-Language", "en").GET().build(),
+            java.net.http.HttpResponse.BodyHandlers.ofString(),
+        )
+        val id = com.google.gson.JsonParser.parseString(countries.body()).asJsonObject.getAsJsonArray("countries")
+            .map { it.asJsonObject }.single { it["mapKey"].asString == "SABA" }["geoEntityId"].asString
+
+        page.navigate("$webBaseUrl/#/explore/$id?overviewRoot=$id")
+        assertThat(page.locator("#country-profile-screen")).isVisible()
+        assertThat(page.locator("#cp-name")).hasText("Saba")
+        assertThat(page.locator("#cp-back-button")).hasText("Overview")
+        assertThat(page.locator("#entity-tp")).containsText("TP")
+        assertThat(page.locator("#entity-card")).hasCount(0)
+        assertThat(page.locator("#cp-tile-power")).isVisible()
+        assertThat(page.locator("#cp-tile-water")).isVisible()
+        captureEvidence("country-profile-saba-phone")
+        val parents = page.locator("#entity-parents")
+        parents.scrollComposeIntoView(bottomInset = 32.0)
+        assertThat(parents).containsText("Netherlands")
+        captureEvidence("country-profile-saba-places-phone")
+
+        assertThat(page.locator("#entity-mark-visited")).hasCount(0)
+        page.locator("#cp-add-visit-toggle").clickComposeInMainList()
+        val receipt = page.waitForResponse({ it.request().method() == "POST" && it.url().substringBefore('?').endsWith("/api/v1/visits") }) {
+            page.locator("#cp-visit-save").clickComposeInMainList()
+        }
+        check(receipt.ok()) { "Country visit failed: ${receipt.status()}" }
+        val moment = page.locator("#ink-in-moment")
+        assertThat(page.locator("#entity-notice")).isVisible()
+        if (moment.count() > 0) moment.locator("#ink-in-continue").clickCompose()
+        assertThat(page.locator("#cp-add-visit-toggle")).containsText("Add another visit")
+        page.locator("#cp-tab-my-story").clickComposeInMainList()
+        assertThat(page.locator("#entity-visit")).hasCount(1)
+        captureEvidence("country-profile-saba-story-phone")
+
+        // The keyed address is the same page over the same visits.
+        page.navigate("$webBaseUrl/#/country/SABA/my-story")
+        assertThat(page.locator("#entity-tp")).isVisible()
+        assertThat(page.locator("#entity-visit")).hasCount(1)
     }
 
     @Test
