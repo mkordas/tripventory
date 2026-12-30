@@ -197,6 +197,27 @@ class TravelFilmHighlightPictureTest {
         assertEquals(emptyList(), missing, "${missing.size}")
     }
 
+    /** Short routes in Europe put many places close together; their names keep a clear distance or are left out. */
+    @OptIn(InternalComposeUiApi::class)
+    @Test
+    fun theNamesOfTheLastPictureStandApart() {
+        registerSkikoComposeImplementation()
+        val film = with(TravelFilmFixture) { TravelFilmData(2026, listOf(flight(KRK, FRA), flight(FRA, LHR), flight(LHR, WAW), flight(WAW, KRK), flight(KRK, WAW))) }
+        for (flags in listOf(false, true)) {
+            val script = TravelFilmScript(film)
+            val painter = TravelFilmPainter(script, words("en"), io.tripventory.compose.globe.GlobeRenderer(emptyList()), null,
+                TextMeasurer(createFontFamilyResolver(), Density(1f), LayoutDirection.Ltr, 16), TravelFilmFrameSource.filmFonts(), look = TravelFilmLook(flags = flags))
+            painter.drawOver(androidx.compose.ui.graphics.Canvas(androidx.compose.ui.graphics.ImageBitmap(360, 640)), Size(360f, 640f), script.timeline.totalMicros - 1)
+            val boxes = painter.finaleBoxes
+            assertTrue(boxes.size >= 3, "$boxes")
+            for ((i, a) in boxes.withIndex()) for (b in boxes.drop(i + 1)) {
+                val across = maxOf(a.left, b.left) - minOf(a.right, b.right)
+                val down = maxOf(a.top, b.top) - minOf(a.bottom, b.bottom)
+                assertTrue(across >= 12f || down >= 6f, "$a $b")
+            }
+        }
+    }
+
     @Test
     fun theFilmOfOneFlightNamesItsDestinationAndClaimsNoRecord() {
         val tokyo = TravelFilmStory.of(TravelFilmFixture.single(TravelFilmFixture.WAW, TravelFilmFixture.HND), words("pl"))

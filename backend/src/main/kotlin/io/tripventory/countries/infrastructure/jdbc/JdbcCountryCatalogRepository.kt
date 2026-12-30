@@ -84,6 +84,31 @@ class JdbcCountryCatalogRepository(private val jdbc: JdbcTemplate) : CountryCata
     override fun findFlightLanding(userId: UUID, flightId: UUID, thresholdMinutes: Int): FlightLanding? =
         flightLandings.find(userId, thresholdMinutes, includeIata = true, selectedFlightId = flightId).landings.singleOrNull()
 
+    override fun findCollectionStayRoots(userId: UUID, stayIds: Set<UUID>): Set<UUID> {
+        if (stayIds.isEmpty()) return emptySet()
+        // The footprint has already classified the same chronological history. Do not fetch
+        // or classify each segment again: project only distinct, verified arrival airports.
+        return jdbc.query(
+            """WITH destinations AS (
+                   SELECT DISTINCT CASE WHEN f.flight_status = 'DIVERTED' THEN f.actual_destination_airport_id
+                                        ELSE f.destination_airport_id END AS airport_id
+                     FROM flight_activity f
+                     JOIN activity a ON a.id = f.activity_id AND a.user_id = f.user_id
+                    WHERE f.user_id = ? AND f.activity_id = ANY(?::uuid[])
+                      AND a.deleted_at IS NULL AND a.status <> 'SOFT_DELETED'
+                      AND f.flight_status IN ('COMPLETED', 'DIVERTED')
+                      AND (f.flight_status <> 'DIVERTED' OR f.actual_destination_airport_id IS NOT NULL)
+                )
+                SELECT DISTINCT COALESCE(constituent.constituent_id, country.id)
+                  FROM destinations d
+                  JOIN airport_detail airport ON airport.geo_entity_id = d.airport_id
+                  JOIN geo_entity country ON country.id = airport.country_geo_entity_id
+                  $AIRPORT_CONSTITUENT_LATERAL
+                 WHERE country.canonical_name IS NOT NULL""".trimIndent(),
+            { rs, _ -> rs.getObject(1, UUID::class.java) }, userId, stayIds.toTypedArray(),
+        ).toSet()
+    }
+
     override fun findFlightOverview(userId: UUID, thresholdMinutes: Int): CountryFlightOverview =
         flightLandings.find(userId, thresholdMinutes, includeIata = true, includeOverview = true)
 

@@ -95,19 +95,7 @@ class CountryEvidenceReader(private val footprint: UserFootprintService, private
             // each (root, ancestor) unique, so only propagated paths need deduplication.
             val counted = landings.filter { it.counted }
             val roots = counted.map { it.constituentId ?: it.countryId }.distinct().toTypedArray()
-            val ancestors = if (roots.isEmpty()) emptyMap() else jdbc.query(
-                """WITH RECURSIVE hierarchy(root, geo_entity_id) AS (
-                       SELECT seed.id, seed.id FROM unnest(?::uuid[]) AS seed(id)
-                       UNION
-                       SELECT h.root, relation.parent_geo_entity_id
-                         FROM hierarchy h JOIN geo_entity_relationship relation ON relation.child_geo_entity_id = h.geo_entity_id
-                        WHERE relation.relationship_type IN ('CONTAINS','PART_OF','LOCATED_IN')
-                          AND (relation.source_code <> 'TRIPVENTORY_INTEGRAL_OVERSEAS' OR ?)
-                   ) SELECT h.root, h.geo_entity_id FROM hierarchy h
-                     JOIN territorial_unit_detail unit ON unit.geo_entity_id = h.geo_entity_id""".trimIndent(),
-                { rs, _ -> rs.getObject(1, UUID::class.java) to rs.getString(2) },
-                roots, options.countIntegralOverseasInSovereign,
-            ).groupBy({ it.first }, { it.second })
+            val ancestors = landingAncestors(options, roots)
             counted.forEach { landing ->
                 val (span, exact) = landingDate(landing.arrivedOn)
                 ancestors[landing.constituentId ?: landing.countryId].orEmpty().forEach { id ->
@@ -117,6 +105,25 @@ class CountryEvidenceReader(private val footprint: UserFootprintService, private
             }
         }
     }
+
+    internal fun landingCountryIds(options: CountryCountingOptions, roots: Set<UUID>): Set<UUID> =
+        landingAncestors(options, roots.toTypedArray()).values.flatten().mapTo(linkedSetOf(), UUID::fromString)
+
+    private fun landingAncestors(options: CountryCountingOptions, roots: Array<UUID>): Map<UUID, List<String>> =
+        if (roots.isEmpty()) emptyMap() else jdbc.query(
+            """WITH RECURSIVE hierarchy(root, geo_entity_id) AS (
+                   SELECT seed.id, seed.id FROM unnest(?::uuid[]) AS seed(id)
+                   UNION
+                   SELECT h.root, relation.parent_geo_entity_id
+                     FROM hierarchy h JOIN geo_entity_relationship relation ON relation.child_geo_entity_id = h.geo_entity_id
+                    WHERE relation.relationship_type IN ('CONTAINS','PART_OF','LOCATED_IN')
+                      AND (relation.source_code <> 'TRIPVENTORY_INTEGRAL_OVERSEAS' OR ?)
+               ) SELECT h.root, h.geo_entity_id FROM hierarchy h
+                 JOIN territorial_unit_detail unit ON unit.geo_entity_id = h.geo_entity_id""".trimIndent(),
+            { rs, _ -> rs.getObject(1, UUID::class.java) to rs.getString(2) },
+            roots, options.countIntegralOverseasInSovereign,
+        ).groupBy({ it.first }, { it.second })
+
 }
 
 /** A coarse confirmed stay has the recorded period, never a fabricated day or clock. */

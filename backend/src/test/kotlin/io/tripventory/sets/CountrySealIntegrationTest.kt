@@ -35,6 +35,7 @@ class CountrySealIntegrationTest {
     @Autowired private lateinit var sync: CountrySealWorldSetSync
     @Autowired private lateinit var catalogLoader: WorldSetCatalogLoader
     @Autowired private lateinit var collections: CollectionService
+    @Autowired private lateinit var footprint: io.tripventory.footprint.application.UserFootprintService
     @Autowired private lateinit var countries: CountryCatalogService
     @Autowired private lateinit var achievements: AchievementService
     @Autowired private lateinit var membership: AchievementMembershipSource
@@ -112,7 +113,7 @@ class CountrySealIntegrationTest {
         return visitId
     }
 
-    private fun flight(origin: UUID, destination: UUID, depart: Instant, arrive: Instant) {
+    private fun flight(origin: UUID, destination: UUID, depart: Instant, arrive: Instant): UUID {
         val activityId = UUID.randomUUID()
         jdbc.update(
             "INSERT INTO activity(id, user_id, activity_type, status, occupied_start_at, occupied_end_at) VALUES (?, ?, 'FLIGHT', 'COMPLETED', ?, ?)",
@@ -137,6 +138,38 @@ class CountrySealIntegrationTest {
             java.sql.Timestamp.from(arrive),
             java.sql.Timestamp.from(arrive),
         )
+        return activityId
+    }
+
+    private fun assertCollectionCanonicalParity() {
+        assertEquals(countries.canonicalVisitedCountryIds(userId),
+            countries.canonicalVisitedCountryIdsForCollection(userId, footprint.collectionVisitedProjection(userId)))
+    }
+
+    @Test
+    fun `collection presence shares counted landing classification without accepting unknown diversions`() {
+        val pol = countryIdByIso3("POL")
+        val isl = countryIdByIso3("ISL")
+        val deu = countryIdByIso3("DEU")
+        val nor = countryIdByIso3("NOR")
+        val waw = airportIn(pol, "ZWA")
+        val kef = airportIn(isl, "ZKE")
+        val fra = airportIn(deu, "ZFR")
+        val osl = airportIn(nor, "ZOS")
+        val t0 = Instant.parse("2024-06-01T10:00:00Z")
+        val unknown = flight(waw, fra, t0, t0.plusSeconds(7200))
+        jdbc.update("UPDATE flight_activity SET flight_status = 'DIVERTED' WHERE activity_id = ?", unknown)
+        flight(waw, osl, t0.plusSeconds(86400), t0.plusSeconds(93600))
+        assertCollectionCanonicalParity()
+        val ids = countries.canonicalVisitedCountryIdsForCollection(userId, footprint.collectionVisitedProjection(userId))
+        assertTrue(nor in ids)
+        assertTrue(isl !in ids)
+        assertTrue(deu !in ids)
+        jdbc.update("UPDATE flight_activity SET actual_destination_airport_id = ? WHERE activity_id = ?", kef, unknown)
+        assertCollectionCanonicalParity()
+        val resolved = countries.canonicalVisitedCountryIdsForCollection(userId, footprint.collectionVisitedProjection(userId))
+        assertTrue(isl in resolved)
+        assertTrue(deu !in resolved)
     }
 
     @Test
@@ -171,6 +204,7 @@ class CountrySealIntegrationTest {
         flight(waw, kef, t0, t0.plusSeconds(2 * 3600))
         flight(kef, waw, t0.plusSeconds(3 * 3600), t0.plusSeconds(5 * 3600))
 
+        assertCollectionCanonicalParity()
         val before = collections.list(userId)
         assertEquals(3, before.single { it.systemCode == "COUNTRY_SEAL_SCANDINAVIA" }.visitedCount)
         assertEquals(4, before.single { it.systemCode == "COUNTRY_SEAL_NORDICS" }.visitedCount)
@@ -188,6 +222,7 @@ class CountrySealIntegrationTest {
         // Visit Iceland independently in a later year -> completes both Scandinavia (COMMON) and Nordics (UNCOMMON).
         val lastVisit = visit(cityIn(isl, "Synthetic Reykjavik"), LocalDate.of(2025, 1, 10))
 
+        assertCollectionCanonicalParity()
         val after = collections.list(userId)
         assertEquals(5, after.single { it.systemCode == "COUNTRY_SEAL_NORDICS" }.visitedCount)
         assertEquals(5, collections.getOne(userId, nordicsId).visitedCount)
