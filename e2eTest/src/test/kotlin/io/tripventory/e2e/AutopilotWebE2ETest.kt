@@ -17,7 +17,7 @@ class AutopilotWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#autopilot-web-notice")).isVisible()
         val start = page.locator("#autopilot-start-btn")
         assertThat(start).isVisible()
-        captureResponsiveEvidence("autopilot-trips-desktop", "autopilot-trips-mobile", start, phoneBottomInset = 156.0)
+        captureResponsiveEvidence("autopilot-trips-desktop", "autopilot-trips-mobile", start, phoneBottomInset = 96.0)
 
         // Open inline consent sheet (no Dialog), toggle a granular consent, and save.
         start.clickComposeInMainList()

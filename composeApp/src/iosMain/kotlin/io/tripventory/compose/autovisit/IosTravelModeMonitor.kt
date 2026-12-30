@@ -1,6 +1,7 @@
 package io.tripventory.compose.autovisit
 
 import kotlinx.cinterop.ExperimentalForeignApi
+import kotlinx.cinterop.ObjCSignatureOverride
 import kotlinx.cinterop.useContents
 import platform.CoreLocation.CLCircularRegion
 import platform.CoreLocation.CLLocation
@@ -176,7 +177,9 @@ class IosTravelModeMonitor : TravelModePlatform, LocationSource {
         private val onLocations: (List<*>) -> Unit,
         private val onError: (NSError) -> Unit
     ) : NSObject(), CLLocationManagerDelegateProtocol {
+        @ObjCSignatureOverride
         override fun locationManager(manager: CLLocationManager, didEnterRegion: CLRegion) = onEnter(didEnterRegion)
+        @ObjCSignatureOverride
         override fun locationManager(manager: CLLocationManager, didExitRegion: CLRegion) = onExit(didExitRegion)
         override fun locationManager(manager: CLLocationManager, didUpdateLocations: List<*>) = onLocations(didUpdateLocations)
         override fun locationManager(manager: CLLocationManager, didFailWithError: NSError) = onError(didFailWithError)
