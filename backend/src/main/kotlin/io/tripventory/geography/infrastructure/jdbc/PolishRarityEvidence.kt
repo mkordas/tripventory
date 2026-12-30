@@ -28,7 +28,10 @@ internal object PolishRarityEvidence {
             return "odwiedzający rocznie: ${count(requireNotNull(inputs.annualVisitors))} (źródło: ${inputs.visitorsSource.orEmpty().trim()})"
         }
         val reasons = buildList {
-            inputs.countryRarity?.let { add("rzadkość kraju: ${tierName(it)}") }
+            inputs.countryRarity?.let {
+                add(if (inputs.spansCountries) "miejsce w kilku krajach, najłatwiej dostępny ma rzadkość: ${tierName(it)}"
+                    else "rzadkość kraju: ${tierName(it)}")
+            }
             inputs.nearestHubKm?.takeIf { it.isFinite() && it >= 0 }?.let {
                 add("około ${count(it.toLong())} km od najbliższego dużego lotniska")
             }

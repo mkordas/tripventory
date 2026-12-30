@@ -1,0 +1,262 @@
+{
+ "version": 1,
+ "sprites": {
+  "c172": {
+   "file": "c172-e6978a8b55a4.webp",
+   "units": 1.16,
+   "dp": 32
+  },
+  "c208": {
+   "file": "c208-643c09e8747f.webp",
+   "units": 1.16,
+   "dp": 34
+  },
+  "dhc6": {
+   "file": "dhc6-1c1475a1122b.webp",
+   "units": 1.16,
+   "dp": 36
+  },
+  "atr72": {
+   "file": "atr72-b1bc8c4d17d7.webp",
+   "units": 1.16,
+   "dp": 41
+  },
+  "dh8d": {
+   "file": "dh8d-05954cb75a4f.webp",
+   "units": 1.16,
+   "dp": 42
+  },
+  "crj9": {
+   "file": "crj9-0ad449f7fff3.webp",
+   "units": 1.16,
+   "dp": 42
+  },
+  "e190": {
+   "file": "e190-11fb1a6fd2b9.webp",
+   "units": 1.16,
+   "dp": 43
+  },
+  "a220": {
+   "file": "a220-1fbafd2ba88a.webp",
+   "units": 1.16,
+   "dp": 44
+  },
+  "a320": {
+   "file": "a320-cecc4d45931f.webp",
+   "units": 1.16,
+   "dp": 45
+  },
+  "b737": {
+   "file": "b737-0acb1af7e079.webp",
+   "units": 1.16,
+   "dp": 45
+  },
+  "a321": {
+   "file": "a321-8d174b17f200.webp",
+   "units": 1.16,
+   "dp": 47
+  },
+  "b757": {
+   "file": "b757-4b248561a837.webp",
+   "units": 1.16,
+   "dp": 48
+  },
+  "b767": {
+   "file": "b767-04bb8b42ddef.webp",
+   "units": 1.16,
+   "dp": 50
+  },
+  "b787": {
+   "file": "b787-973a53bdb750.webp",
+   "units": 1.16,
+   "dp": 53
+  },
+  "a330": {
+   "file": "a330-327318e4a38b.webp",
+   "units": 1.16,
+   "dp": 53
+  },
+  "a350": {
+   "file": "a350-d828cffdd34f.webp",
+   "units": 1.16,
+   "dp": 55
+  },
+  "a340": {
+   "file": "a340-4766222dc9ca.webp",
+   "units": 1.16,
+   "dp": 54
+  },
+  "b777": {
+   "file": "b777-cfa7ca82631d.webp",
+   "units": 1.16,
+   "dp": 56
+  },
+  "b747": {
+   "file": "b747-4a73ee8a2df1.webp",
+   "units": 1.16,
+   "dp": 57
+  },
+  "a380": {
+   "file": "a380-9dc7863ff5bb.webp",
+   "units": 1.16,
+   "dp": 60
+  },
+  "boat": {
+   "file": "boat-2559d9f27835.webp",
+   "units": 1.24,
+   "dp": 34
+  },
+  "catamaran": {
+   "file": "catamaran-8866592a845b.webp",
+   "units": 1.3,
+   "dp": 42
+  },
+  "ship": {
+   "file": "ship-0bce243d83db.webp",
+   "units": 1.34,
+   "dp": 54
+  },
+  "helicopter": {
+   "file": "helicopter-b436b9b0b666.webp",
+   "units": 1.58,
+   "dp": 46
+  }
+ },
+ "types": {
+  "A140": "atr72",
+  "A19N": "a320",
+  "A20N": "a320",
+  "A21N": "a321",
+  "A306": "b767",
+  "A30B": "b767",
+  "A310": "b767",
+  "A318": "a320",
+  "A319": "a320",
+  "A320": "a320",
+  "A321": "a321",
+  "A332": "a330",
+  "A333": "a330",
+  "A337": "a330",
+  "A338": "a330",
+  "A339": "a330",
+  "A342": "a340",
+  "A343": "a340",
+  "A345": "a340",
+  "A346": "a340",
+  "A359": "a350",
+  "A35K": "a350",
+  "A388": "a380",
+  "AN24": "atr72",
+  "AN26": "atr72",
+  "AN28": "dhc6",
+  "AN32": "atr72",
+  "AR21": "crj9",
+  "AT43": "atr72",
+  "AT45": "atr72",
+  "AT46": "atr72",
+  "AT72": "atr72",
+  "AT73": "atr72",
+  "AT75": "atr72",
+  "AT76": "atr72",
+  "B37M": "b737",
+  "B38M": "b737",
+  "B39M": "b737",
+  "B3XM": "b737",
+  "B712": "crj9",
+  "B731": "b737",
+  "B732": "b737",
+  "B733": "b737",
+  "B734": "b737",
+  "B735": "b737",
+  "B736": "b737",
+  "B737": "b737",
+  "B738": "b737",
+  "B739": "b737",
+  "B741": "b747",
+  "B742": "b747",
+  "B743": "b747",
+  "B744": "b747",
+  "B748": "b747",
+  "B74S": "b747",
+  "B752": "b757",
+  "B753": "b757",
+  "B762": "b767",
+  "B763": "b767",
+  "B764": "b767",
+  "B772": "b777",
+  "B773": "b777",
+  "B778": "b777",
+  "B779": "b777",
+  "B77L": "b777",
+  "B77W": "b777",
+  "B788": "b787",
+  "B789": "b787",
+  "B78X": "b787",
+  "BCS1": "a220",
+  "BCS3": "a220",
+  "BLCF": "b747",
+  "BN2P": "dhc6",
+  "BN2T": "dhc6",
+  "C150": "c172",
+  "C152": "c172",
+  "C172": "c172",
+  "C182": "c172",
+  "C208": "c208",
+  "C919": "a320",
+  "CRJ1": "crj9",
+  "CRJ2": "crj9",
+  "CRJ7": "crj9",
+  "CRJ9": "crj9",
+  "CRJX": "crj9",
+  "D228": "dhc6",
+  "DC91": "crj9",
+  "DC93": "crj9",
+  "DH8A": "dh8d",
+  "DH8B": "dh8d",
+  "DH8C": "dh8d",
+  "DH8D": "dh8d",
+  "DHC2": "c208",
+  "DHC3": "c208",
+  "DHC6": "dhc6",
+  "DO28": "dhc6",
+  "E135": "crj9",
+  "E145": "crj9",
+  "E170": "e190",
+  "E190": "e190",
+  "E195": "e190",
+  "E290": "e190",
+  "E295": "e190",
+  "E75L": "e190",
+  "E75S": "e190",
+  "F100": "crj9",
+  "F27": "atr72",
+  "F50": "atr72",
+  "F70": "crj9",
+  "L410": "dhc6",
+  "MA60": "atr72",
+  "MC21": "a320",
+  "MD81": "crj9",
+  "MD82": "crj9",
+  "MD83": "crj9",
+  "MD87": "crj9",
+  "MD88": "crj9",
+  "MD90": "crj9",
+  "PC12": "c208",
+  "PC6": "c208",
+  "SH33": "dhc6",
+  "SH36": "dhc6",
+  "SU95": "e190",
+  "T204": "b757",
+  "TBM9": "c208"
+ },
+ "kinds": {
+  "LIGHT_PLANE": "dhc6",
+  "TURBOPROP": "atr72",
+  "PLANE": "a320",
+  "WIDE_PLANE": "b777",
+  "BOAT": "boat",
+  "CATAMARAN": "catamaran",
+  "SHIP": "ship",
+  "HELICOPTER": "helicopter"
+ }
+}
