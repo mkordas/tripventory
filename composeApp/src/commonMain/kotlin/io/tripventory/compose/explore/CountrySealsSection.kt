@@ -55,6 +55,8 @@ import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.TravelDataApi
 import io.tripventory.compose.TripventorySemanticColors
 import io.tripventory.compose.UiStrings
+import io.tripventory.compose.UiText
+import io.tripventory.compose.labelKey
 import io.tripventory.compose.accent
 import io.tripventory.compose.cancellableRunCatching
 import io.tripventory.compose.common.LoadingState
@@ -418,18 +420,42 @@ private fun CountrySealDetailDialog(
     var members by remember(item.collectionId) { mutableStateOf<List<CollectionMemberDto>?>(null) }
     var evidenceById by remember(item.collectionId) { mutableStateOf<Map<String, MemberEvidenceItemDto>>(emptyMap()) }
     var showEvidence by remember(item.collectionId) { mutableStateOf(false) }
+    var memberFailed by remember(item.collectionId) { mutableStateOf(false) }
+    var memberAttempt by remember(item.collectionId) { mutableStateOf(0) }
+    var evidenceFailed by remember(item.collectionId) { mutableStateOf(false) }
+    var evidenceLoading by remember(item.collectionId) { mutableStateOf(false) }
+    var evidenceAttempt by remember(item.collectionId) { mutableStateOf(0) }
 
-    LaunchedEffect(item.collectionId) {
+    LaunchedEffect(item.collectionId, memberAttempt) {
+        members = null
+        memberFailed = false
         cancellableRunCatching { api.listCollectionMembers(item.collectionId) }
-            .onSuccess { members = it }
-            .onFailure { members = emptyList() }
+            .onSuccess { loaded ->
+                // A failed or truncated response is not a seal with zero countries.
+                if (loaded.size == item.total && loaded.map { it.geoEntityId }.distinct().size == item.total) members = loaded
+                else memberFailed = true
+            }
+            .onFailure { memberFailed = true }
     }
-    LaunchedEffect(showEvidence, members) {
+    LaunchedEffect(item.collectionId, showEvidence, members, evidenceAttempt) {
+        evidenceById = emptyMap()
+        evidenceFailed = false
+        evidenceLoading = false
         if (!showEvidence) return@LaunchedEffect
         val visitedIds = members.orEmpty().filter { it.visited }.map { it.geoEntityId }.distinct()
         if (visitedIds.isEmpty()) return@LaunchedEffect
-        cancellableRunCatching { api.memberEvidence(visitedIds) }
-            .onSuccess { res -> evidenceById = res.items.associateBy { it.geoEntityId } }
+        evidenceLoading = true
+        cancellableRunCatching {
+            // The evidence endpoint admits at most 50 IDs; the largest published
+            // seal has 84 members. Every actual requested ID needs a response.
+            visitedIds.chunked(50).flatMap { ids -> api.memberEvidence(ids, seal = true).items }
+        }.onSuccess { rows ->
+            val returned = rows.associateBy { it.geoEntityId }
+            if (rows.size == visitedIds.size && returned.keys == visitedIds.toSet()) evidenceById = returned
+            else evidenceFailed = true
+        }
+            .onFailure { evidenceFailed = true }
+        evidenceLoading = false
     }
 
     val tier = item.tier
@@ -446,7 +472,7 @@ private fun CountrySealDetailDialog(
                 verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {
                 Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-                    IconButton(onClick = onDismiss, modifier = Modifier.size(36.dp)) {
+                    IconButton(onClick = onDismiss, modifier = Modifier.size(48.dp).testTag("country-seal-detail-close")) {
                         Icon(Icons.Filled.Close, contentDescription = strings.text("country_seal.detail.close"))
                     }
                 }
@@ -463,7 +489,7 @@ private fun CountrySealDetailDialog(
                         color = tierColor.copy(alpha = 0.16f),
                     ) {
                         Text(
-                            text = "${tier.name} · ${strings.text("country_seal.detail.tp_bonus", item.tpBonus)}",
+                            text = "${strings.text(tier.labelKey())} · ${strings.text("country_seal.detail.tp_bonus", item.tpBonus)}",
                             style = MaterialTheme.typography.labelSmall,
                             fontWeight = FontWeight.SemiBold,
                             color = tierColor,
@@ -521,7 +547,12 @@ private fun CountrySealDetailDialog(
                     fontWeight = FontWeight.SemiBold,
                 )
                 val loaded = members
-                if (loaded == null) {
+                if (memberFailed) {
+                    Text(strings.text(UiText.GENERIC_ERROR), modifier = Modifier.testTag("country-seal-detail-error"))
+                    TextButton(onClick = { memberAttempt++ }, modifier = Modifier.testTag("country-seal-detail-retry")) {
+                        Text(strings.text(UiText.STATE_RETRY))
+                    }
+                } else if (loaded == null) {
                     LoadingState(tag = "country-seal-detail-loading")
                 } else {
                     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -564,6 +595,7 @@ private fun CountrySealDetailDialog(
                                     val detailText = when {
                                         !member.visited -> strings.text("country_seal.detail.missing")
                                         evidence != null -> evidence.primary?.title
+                                            ?: strings.text("country_seal.state.unavailable")
                                         else -> null
                                     }
                                     detailText?.let {
@@ -575,6 +607,13 @@ private fun CountrySealDetailDialog(
                                     }
                                 }
                             }
+                        }
+                    }
+                    if (evidenceLoading) LoadingState(tag = "country-seal-evidence-loading")
+                    if (evidenceFailed) {
+                        Text(strings.text(UiText.GENERIC_ERROR), modifier = Modifier.testTag("country-seal-evidence-error"))
+                        TextButton(onClick = { evidenceAttempt++ }, modifier = Modifier.testTag("country-seal-evidence-retry")) {
+                            Text(strings.text(UiText.STATE_RETRY))
                         }
                     }
                     if (loaded.any { it.visited } && !showEvidence) {

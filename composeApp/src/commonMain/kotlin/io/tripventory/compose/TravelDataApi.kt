@@ -200,6 +200,7 @@ interface TravelDataApi {
     suspend fun memberEvidence(
         geoEntityIds: List<String>,
         includeOtherSources: Boolean = false,
+        seal: Boolean = false,
     ): MemberEvidenceBatchResponseDto = MemberEvidenceBatchResponseDto()
     /** Paged owner-scoped receipt grouped by shared source for a completed set (TV-334). */
     suspend fun collectionReceipt(
@@ -590,13 +591,14 @@ class KtorTravelDataApi(
     override suspend fun memberEvidence(
         geoEntityIds: List<String>,
         includeOtherSources: Boolean,
+        seal: Boolean,
     ): MemberEvidenceBatchResponseDto {
         if (geoEntityIds.isEmpty()) return MemberEvidenceBatchResponseDto()
         return call { token ->
             http.post("$baseUrl/api/v1/collections/evidence") {
                 auth(token)
                 contentType(ContentType.Application.Json)
-                setBody(MemberEvidenceRequestDto(geoEntityIds.distinct().take(50), includeOtherSources))
+                setBody(MemberEvidenceRequestDto(geoEntityIds.distinct().take(50), includeOtherSources, seal))
             }.body()
         }
     }

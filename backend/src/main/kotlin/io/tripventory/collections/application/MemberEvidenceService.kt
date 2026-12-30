@@ -1,6 +1,10 @@
 package io.tripventory.collections.application
 
 import io.tripventory.common.NotFoundException
+import io.tripventory.countries.application.CountryCatalogService
+import io.tripventory.sets.application.CountrySealWorldSetSync
+import io.tripventory.shared.domain.footprint.FootprintResult
+import io.tripventory.shared.domain.analytics.AnalyticsEvidence
 import io.tripventory.footprint.application.DescribedEntity
 import io.tripventory.footprint.application.DescribedEvidenceSource
 import io.tripventory.footprint.application.UserFootprintService
@@ -32,6 +36,7 @@ import java.util.UUID
 class MemberEvidenceService(
     private val jdbc: JdbcTemplate,
     private val footprint: UserFootprintService,
+    private val countries: CountryCatalogService,
 ) {
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     fun explainMembers(
@@ -39,19 +44,19 @@ class MemberEvidenceService(
         geoEntityIds: List<UUID>,
         includeOtherSources: Boolean = false,
         languageTag: String = "en",
+        seal: Boolean = false,
     ): MemberEvidenceBatchResponseDto {
         require(geoEntityIds.isNotEmpty()) { "At least one geoEntityId is required" }
         val distinctIds = geoEntityIds.distinct()
         require(distinctIds.size <= MAX_EVIDENCE_ENTITIES) { "At most $MAX_EVIDENCE_ENTITIES entities can be explained per request" }
 
         val result = footprint.footprint(userId)
+        val canonical = if (seal) countries.canonicalCountryEvidence(userId).groupBy { it.entityId } else null
         val selections = distinctIds.associate { id ->
             val key = id.toString()
-            if (!FootprintEvidenceSelector.isCollected(result, key)) {
-                key to null
-            } else {
-                key to FootprintEvidenceSelector.select(result, key)
-            }
+            key to if (canonical == null) {
+                if (FootprintEvidenceSelector.isCollected(result, key)) FootprintEvidenceSelector.select(result, key) else null
+            } else canonicalSealSelection(result, key, canonical[key])
         }
 
         val allChains = buildList {
@@ -114,9 +119,10 @@ class MemberEvidenceService(
         val pageSize = limit ?: DEFAULT_RECEIPT_PAGE_SIZE
         require(pageSize in 1..MAX_RECEIPT_PAGE_SIZE) { "limit must be between 1 and $MAX_RECEIPT_PAGE_SIZE" }
 
-        val edition = jdbc.query(
-            "SELECT row_version FROM collection WHERE id = ? AND (owner_user_id = ? OR collection_kind = 'SYSTEM_SET')",
-            { rs, _ -> rs.getLong(1) }, collectionId, userId
+        val (edition, seal) = jdbc.query(
+            "SELECT row_version, collection_kind, system_code FROM collection WHERE id = ? AND (owner_user_id = ? OR collection_kind = 'SYSTEM_SET')",
+            { rs, _ -> rs.getLong(1) to (rs.getString(2) == "SYSTEM_SET" &&
+                rs.getString(3)?.startsWith(CountrySealWorldSetSync.SYSTEM_CODE_PREFIX) == true) }, collectionId, userId
         ).firstOrNull() ?: throw NotFoundException("Collection was not found")
 
         val after = cursor?.let { ReceiptCursor.decode(it, edition) }
@@ -144,7 +150,10 @@ class MemberEvidenceService(
         )
 
         val result = footprint.footprint(userId)
-        val collectedCount = members.count { FootprintEvidenceSelector.isCollected(result, it.entityId) }
+        val canonical = if (seal) countries.canonicalCountryEvidence(userId).groupBy { it.entityId } else null
+        val collectedCount = members.count {
+            if (canonical == null) FootprintEvidenceSelector.isCollected(result, it.entityId) else it.entityId in canonical
+        }
         if (members.isEmpty() || collectedCount < members.size) {
             return CollectionReceiptPageDto(
                 collectionId = collectionId.toString(),
@@ -156,7 +165,8 @@ class MemberEvidenceService(
         }
 
         val primaryByMember = members.associate { m ->
-            m.entityId to FootprintEvidenceSelector.select(result, m.entityId).first
+            m.entityId to if (canonical == null) FootprintEvidenceSelector.select(result, m.entityId).first
+                else canonicalSealSelection(result, m.entityId, canonical[m.entityId])?.first
         }
         val (describedSources, describedEntities) = batchDescribe(
             userId = userId,
@@ -196,6 +206,18 @@ class MemberEvidenceService(
             .sortedWith(compareBy({ it.source.sourceKind }, { it.source.target.kind }, { it.source.target.id }))
 
         return receiptPage(collectionId, members.size, edition, orderedGroups, unavailable, pageSize, after)
+    }
+
+    /** A general footprint chain is not proof of a fixed seal: admit only exact canonical fact witnesses. */
+    private fun canonicalSealSelection(
+        result: FootprintResult, entityId: String, evidence: List<AnalyticsEvidence>?,
+    ): Pair<SufficientEvidenceChain?, List<SufficientEvidenceChain>>? {
+        if (evidence.isNullOrEmpty()) return null
+        val admitted = evidence.mapTo(hashSetOf()) { it.source.factKind to it.source.id }
+        val ordered = FootprintEvidenceSelector.orderedChains(result, entityId)
+            .filter { (it.sourceKind to it.sourceId) in admitted }
+        // An authoritative country credit without a reconstructable chain is honestly unavailable.
+        return ordered.firstOrNull() to ordered.drop(1)
     }
 
     private fun batchDescribe(

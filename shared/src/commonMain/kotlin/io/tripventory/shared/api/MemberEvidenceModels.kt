@@ -7,6 +7,7 @@ import kotlinx.serialization.Serializable
 data class MemberEvidenceRequestDto(
     val geoEntityIds: List<String>,
     val includeOtherSources: Boolean = false,
+    val seal: Boolean = false,
 )
 
 /** One entity hop along the read-time provenance path (e.g. attraction -> city -> country, or airport -> country). */

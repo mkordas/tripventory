@@ -2,11 +2,9 @@ package io.tripventory.collections.application
 
 import io.tripventory.common.NotFoundException
 import io.tripventory.countries.application.CountryCatalogService
-import io.tripventory.footprint.application.CollectionVisitedProjection
 import io.tripventory.footprint.application.UserFootprintService
 import io.tripventory.geography.api.LanguagePreferences
 import io.tripventory.shared.domain.UnescoPinCategory
-import io.tripventory.shared.domain.footprint.EvidenceSourceKind
 import io.tripventory.geography.infrastructure.jdbc.placeArtKeySql
 import io.tripventory.geography.unesco.UnescoCatalogLoader
 import io.tripventory.sets.application.CountrySealWorldSetSync
@@ -56,22 +54,6 @@ class CollectionService(
     private val unesco: UnescoCatalogLoader,
     private val countries: CountryCatalogService,
 ) {
-    private val overseasEdges: Set<Pair<String, String>> by lazy {
-        jdbc.query(
-            """SELECT child_geo_entity_id::text, parent_geo_entity_id::text
-                 FROM geo_entity_relationship
-                WHERE source_code = 'TRIPVENTORY_INTEGRAL_OVERSEAS'""".trimIndent(),
-            { rs, _ -> rs.getString(1) to rs.getString(2) }
-        ).toSet()
-    }
-
-    private val westernSaharaIds: Set<String> by lazy {
-        jdbc.query(
-            "SELECT geo_entity_id::text FROM territorial_unit_detail WHERE iso_3166_1_alpha2 = 'EH'",
-            { rs, _ -> rs.getString(1) }
-        ).toSet()
-    }
-
     @Transactional
     fun create(userId: UUID, name: String, description: String?): CollectionSummary {
         val cleanName = name.trim()
@@ -82,10 +64,10 @@ class CollectionService(
         return getOne(userId, id, emptySet(), emptySet()) // a new list has no members, so nothing to evaluate
     }
 
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     fun list(userId: UUID): List<CollectionSummary> {
         val projection = footprint.collectionVisitedProjection(userId)
-        val sealVisited = canonicalSealCountryIds(userId, projection)
+        val sealVisited = countries.canonicalVisitedCountryIdsForCollection(userId, projection)
         return jdbc.query(
             COLLECTION_QUERY + " WHERE c.owner_user_id = ? OR c.collection_kind = 'SYSTEM_SET' GROUP BY c.id ORDER BY CASE c.collection_kind WHEN 'USER_COLLECTION' THEN 0 ELSE 1 END, c.created_at DESC",
             { rs, _ -> map(rs) }, sealVisited.toTypedArray(), projection.visited.toTypedArray(), userId
@@ -140,10 +122,10 @@ class CollectionService(
         jdbc.update("UPDATE collection SET row_version = row_version + 1 WHERE id = ?", collectionId)
     }
 
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     fun getOne(userId: UUID, collectionId: UUID): CollectionSummary {
         val projection = footprint.collectionVisitedProjection(userId)
-        val sealVisited = canonicalSealCountryIds(userId, projection)
+        val sealVisited = countries.canonicalVisitedCountryIdsForCollection(userId, projection)
         return getOne(userId, collectionId, projection.visited, sealVisited)
     }
 
@@ -152,40 +134,6 @@ class CollectionService(
             COLLECTION_QUERY + " WHERE (c.owner_user_id = ? OR c.collection_kind = 'SYSTEM_SET') AND c.id = ? GROUP BY c.id",
             { rs, _ -> map(rs) }, sealVisited.toTypedArray(), visited.toTypedArray(), userId, collectionId
         ).firstOrNull() ?: throw NotFoundException("Collection was not found")
-    }
-
-    private fun canonicalSealCountryIds(userId: UUID, projection: CollectionVisitedProjection): Set<UUID> {
-        val units = projection.result.territorialUnits
-        if (units.isEmpty()) return emptySet()
-        val allowManual = jdbc.query(
-            "SELECT allow_manual_country_marking FROM user_country_counting_options WHERE user_id = ?",
-            { rs, _ -> rs.getBoolean(1) }, userId
-        ).firstOrNull() ?: false
-        val manualOnlyVisits = if (allowManual) emptySet() else {
-            projection.facts.visits
-                .groupBy { it.entityId }
-                .filterValues { list -> list.all { it.visitSource in MANUAL_VISIT_SOURCES } }
-                .keys
-        }
-        val overseas = overseasEdges
-        val wsIds = westernSaharaIds
-        return buildSet {
-            units.forEach { (unitId, reasons) ->
-                val qualifies = reasons.any { because ->
-                    val origin = because.path.firstOrNull() ?: return@any false
-                    if (unitId in wsIds && origin in projection.result.cities) return@any false
-                    val crossedOverseas = (0 until because.path.lastIndex).any { idx ->
-                        (because.path[idx] to because.path[idx + 1]) in overseas
-                    }
-                    if (crossedOverseas) return@any false
-                    if (!allowManual && because.sourceKind == EvidenceSourceKind.DIRECT_VISIT && origin in units && origin in manualOnlyVisits) {
-                        return@any false
-                    }
-                    true
-                }
-                if (qualifies) add(UUID.fromString(unitId))
-            }
-        }
     }
 
     @Transactional(readOnly = true)
@@ -207,13 +155,13 @@ class CollectionService(
     }
 
     /** Progress for the requested system sets (`null` = every set the user touches). Requested IDs that are not readable system sets are UNAVAILABLE. */
-    @Transactional(readOnly = true)
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     fun progress(userId: UUID, collectionIds: List<UUID>?): List<SetProgress> {
         require(collectionIds == null || collectionIds.size <= MAX_PROGRESS_SETS) { "At most $MAX_PROGRESS_SETS collections can be requested" }
         val projection = footprint.collectionVisitedProjection(userId)
         val collected = projection.visited
-        val sealCollected = canonicalSealCountryIds(userId, projection)
         if (collectionIds == null) {
+            val sealCollected = countries.canonicalVisitedCountryIdsForCollection(userId, projection)
             val regular = progressReader.progress(collected, null)
                 .filterNot { it.systemCode?.startsWith(CountrySealWorldSetSync.SYSTEM_CODE_PREFIX) == true }
             val seals = progressReader.progress(sealCollected, null)
@@ -226,7 +174,7 @@ class CollectionService(
             .filter { it.systemCode?.startsWith(CountrySealWorldSetSync.SYSTEM_CODE_PREFIX) == true }
             .map { it.collectionId }
         val sealsById = if (sealIds.isEmpty()) emptyMap() else {
-            progressReader.progress(sealCollected, sealIds).associateBy { it.collectionId }
+            progressReader.progress(countries.canonicalVisitedCountryIdsForCollection(userId, projection), sealIds).associateBy { it.collectionId }
         }
         return requested.map { id ->
             sealsById[id] ?: regularById[id] ?: SetProgress(id, null, null, null, null, SetState.UNAVAILABLE)
@@ -359,7 +307,6 @@ private const val MAX_LAST_MEMBERS = 20
 private const val DEFAULT_PAGE_SIZE = 50
 private const val MAX_PAGE_SIZE = 200
 
-private val MANUAL_VISIT_SOURCES = setOf(null, "MANUAL_USER", "TRAVEL_STORY")
 
 private const val COLLECTION_QUERY = """
     SELECT c.id, c.name, c.description, c.created_at, c.collection_kind, c.system_code, c.name_key, c.description_key,

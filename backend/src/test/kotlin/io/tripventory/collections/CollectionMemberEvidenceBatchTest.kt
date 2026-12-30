@@ -125,7 +125,7 @@ class CollectionMemberEvidenceBatchTest {
             }
         }
 
-        val service = MemberEvidenceService(JdbcTemplate(), UserFootprintService(repo))
+        val service = MemberEvidenceService(JdbcTemplate(), UserFootprintService(repo), org.mockito.Mockito.mock(io.tripventory.countries.application.CountryCatalogService::class.java))
         val response = service.explainMembers(userId, entities)
 
         assertEquals(12, response.items.size)
@@ -172,7 +172,7 @@ class CollectionMemberEvidenceBatchTest {
             override fun describeEntities(entityIds: Set<String>, languageTag: String): Map<String, DescribedEntity> = emptyMap()
         }
 
-        val service = MemberEvidenceService(JdbcTemplate(), UserFootprintService(repo))
+        val service = MemberEvidenceService(JdbcTemplate(), UserFootprintService(repo), org.mockito.Mockito.mock(io.tripventory.countries.application.CountryCatalogService::class.java))
         val response = service.explainMembers(userId, listOf(entityA, entityB))
         val byId = response.items.associateBy { it.geoEntityId }
 

@@ -2,6 +2,10 @@ package io.tripventory.countries.application
 
 import io.tripventory.common.UserTimelineLock
 import io.tripventory.geography.api.LanguagePreferences
+import io.tripventory.footprint.application.FootprintProjection
+import io.tripventory.footprint.application.CollectionVisitedProjection
+import io.tripventory.footprint.application.CountrySourceProjection
+import io.tripventory.footprint.application.groupedCountryFacts
 import io.tripventory.shared.domain.analytics.AnalyticsEvidence
 import org.springframework.transaction.annotation.Isolation
 import org.springframework.stereotype.Service
@@ -142,16 +146,39 @@ class CountryCatalogService(
      * and the opt-in manual country marking rule.
      */
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
-    fun canonicalVisitedCountryIds(userId: UUID): Set<UUID> {
-        val options = loadCountingOptions(userId)
-        val canonicalOptions = options.copy(
-            countWesternSaharaCityVisits = false,
-            countIntegralOverseasInSovereign = false,
-        )
+    fun canonicalVisitedCountryIds(userId: UUID): Set<UUID> = canonicalVisitedCountryIds(userId, null)
+
+    /** Read-only hypothetical non-flight projection, with the authoritative existing landing classification. */
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
+    fun canonicalVisitedCountryIds(userId: UUID, projection: FootprintProjection?): Set<UUID> =
+        canonicalCountryEvidence(userId, projection).mapTo(linkedSetOf()) { UUID.fromString(it.entityId) }
+
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
+    fun canonicalCountryEvidence(userId: UUID): List<AnalyticsEvidence> = canonicalCountryEvidence(userId, null)
+
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
+    fun canonicalCountryEvidence(userId: UUID, projection: FootprintProjection?): List<AnalyticsEvidence> {
+        val options = canonicalSealOptions(userId)
         val landings = repository.findFlightLandings(userId, options.transitThresholdMinutes, includeIata = false)
-        return countryEvidence.read(userId, canonicalOptions, landings)
+        return countryEvidence.read(userId, options, landings, projection)
+    }
+
+    /**
+     * Collections already evaluated one path per visit/stop geography. Re-expand its exact
+     * fact IDs with the same grouping as country analytics, and use the authoritative landing
+     * classifier instead of the footprint's broader flight projection. No second graph/visit load.
+     */
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
+    fun canonicalVisitedCountryIdsForCollection(userId: UUID, projection: CollectionVisitedProjection): Set<UUID> {
+        val options = canonicalSealOptions(userId)
+        val landings = repository.findFlightLandings(userId, options.transitThresholdMinutes, includeIata = false)
+        val sources = CountrySourceProjection(projection.facts, projection.result, projection.facts.groupedCountryFacts())
+        return countryEvidence.readSources(options, landings, sources)
             .mapTo(linkedSetOf()) { UUID.fromString(it.entityId) }
     }
+
+    private fun canonicalSealOptions(userId: UUID): CountryCountingOptions =
+        loadCountingOptions(userId).copy(countWesternSaharaCityVisits = false, countIntegralOverseasInSovereign = false)
 
     /**
      * Returns the arrival airport's country entity ID when it belongs to the user's effective counting universe and is

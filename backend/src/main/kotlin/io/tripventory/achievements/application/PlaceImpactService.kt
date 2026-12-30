@@ -1,6 +1,8 @@
 package io.tripventory.achievements.application
 
 import io.tripventory.collections.application.CollectionProgressReader
+import io.tripventory.countries.application.CountryCatalogService
+import io.tripventory.sets.application.CountrySealWorldSetSync
 import io.tripventory.footprint.application.UserFootprintService
 import io.tripventory.shared.domain.RarityTier
 import io.tripventory.shared.domain.achievements.AchievementEvaluator
@@ -67,6 +69,7 @@ class PlaceImpactService(
     private val achievementManifest: AchievementManifest,
     private val achievementMembership: AchievementMembershipSource,
     private val flightAchievementFacts: FlightAchievementFacts,
+    private val countries: CountryCatalogService,
 ) {
     @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
     fun evaluate(userId: UUID, selections: List<PlaceImpactSelection>): PlaceImpact {
@@ -113,11 +116,16 @@ class PlaceImpactService(
             footprint.projection(userId, baseline.facts.copy(visits = baseline.facts.visits + newVisits))
         val completedFlights = flightAchievementFacts.completedFlights(userId)
         val aircraftTypeIds = completedFlights.mapNotNullTo(linkedSetOf()) { it.aircraftTypeCode?.trim()?.uppercase()?.ifEmpty { null } }
-        val beforeMembership = achievementMembership.resolve(achievementInputs(baseline.result, aircraftTypeIds, completedFlights))
+        // Seals use fixed country evidence, not the current personal footprint lens.
+        val hasSeals = achievementManifest.keyedFamilies.any { it.id == "country_seals" }
+        val canonicalBefore = if (hasSeals) countries.canonicalVisitedCountryIds(userId) else null
+        val canonicalAfter = if (hasSeals && newVisits.isNotEmpty())
+            countries.canonicalVisitedCountryIds(userId, after) else canonicalBefore
+        val beforeMembership = achievementMembership.resolve(achievementInputs(baseline.result, aircraftTypeIds, completedFlights, canonicalBefore))
         // An already collected or unresolved selection has no new visits. Reuse the
         // evaluated membership instead of repeating its grouped catalogue lookups.
         val afterMembership = if (newVisits.isEmpty()) beforeMembership
-            else achievementMembership.resolve(achievementInputs(after.result, aircraftTypeIds, completedFlights))
+            else achievementMembership.resolve(achievementInputs(after.result, aircraftTypeIds, completedFlights, canonicalAfter))
         val fallbackResolvedSets by lazy { achievementMembership.resolvedSets() }
         val resolvedSets = (beforeMembership.resolvedSets ?: fallbackResolvedSets)
             .intersect(afterMembership.resolvedSets ?: fallbackResolvedSets)
@@ -128,8 +136,11 @@ class PlaceImpactService(
             .filter { it.familyId in resolvedFamilyIds }
         val afterProgress = AchievementEvaluator.evaluate(achievementManifest, afterMembership.collected, afterMembership.measuredCounts.filterKeys { it in resolvedSets })
             .filter { it.familyId in resolvedFamilyIds }
-        val beforeTp = TpScoreCalculator.score(beforeMembership.tpEntities, beforeProgress)
-        val afterTp = if (sideSelectionComplete) TpScoreCalculator.score(afterMembership.tpEntities, afterProgress) else beforeTp
+        val declaredKeyedFamilies = achievementManifest.keyedFamilies.mapTo(hashSetOf()) { it.id }
+        val beforeTp = TpScoreCalculator.score(beforeMembership.tpEntities, beforeProgress,
+            beforeMembership.keyedAwards.filter { it.familyId in declaredKeyedFamilies })
+        val afterTp = if (sideSelectionComplete) TpScoreCalculator.score(afterMembership.tpEntities, afterProgress,
+            afterMembership.keyedAwards.filter { it.familyId in declaredKeyedFamilies }) else beforeTp
         val unavailableFamilyIds = achievementManifest.families
             .filter { it.setId !in resolvedSets }
             .map { it.id }
@@ -150,6 +161,8 @@ class PlaceImpactService(
             setProgress = if (sideSelectionComplete) setProgressChanges(
                 beforeVisited = baselineVisited,
                 afterVisited = visitedIds(after.result),
+                canonicalBefore = canonicalBefore,
+                canonicalAfter = canonicalAfter,
             ) else emptyList(),
             newlyUnlockedTrophyTiers = if (sideSelectionComplete) (afterTiers - beforeTiers)
                 .sortedWith(compareBy({ it.first }, { it.second }))
@@ -165,10 +178,21 @@ class PlaceImpactService(
         )
     }
 
-    private fun setProgressChanges(beforeVisited: Set<UUID>, afterVisited: Set<UUID>): List<PlaceImpactSetProgress> {
+    private fun setProgressChanges(
+        beforeVisited: Set<UUID>, afterVisited: Set<UUID>,
+        canonicalBefore: Set<UUID>?, canonicalAfter: Set<UUID>?,
+    ): List<PlaceImpactSetProgress> {
+        val ordinary = progressChanges(beforeVisited, afterVisited, seals = false)
+        val seals = if (canonicalBefore != null && canonicalAfter != null)
+            progressChanges(canonicalBefore, canonicalAfter, seals = true) else emptyList()
+        return (ordinary + seals).sortedBy { it.collectionId }
+    }
+
+    private fun progressChanges(beforeVisited: Set<UUID>, afterVisited: Set<UUID>, seals: Boolean): List<PlaceImpactSetProgress> {
         val changedVisited = (beforeVisited - afterVisited) + (afterVisited - beforeVisited)
         if (changedVisited.isEmpty()) return emptyList()
         val affectedSets = collectionProgress.progress(changedVisited, collectionIds = null)
+            .filter { (it.systemCode?.startsWith(CountrySealWorldSetSync.SYSTEM_CODE_PREFIX) == true) == seals }
         if (affectedSets.isEmpty()) return emptyList()
         val collectionIds = affectedSets.map { it.collectionId }
         val before = collectionProgress.progress(beforeVisited, collectionIds).associateBy { it.collectionId }
@@ -195,7 +219,9 @@ class PlaceImpactService(
         result: FootprintResult,
         aircraftTypeIds: Set<String>,
         completedFlights: List<CompletedFlightFact>,
+        canonicalCountries: Set<UUID>?,
     ) = AchievementInputs(
+        canonicalCountryIds = canonicalCountries,
         completedFlightFacts = completedFlights,
         countryPresenceYears = result.countryPresenceYears(),
         footprint = result,

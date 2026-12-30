@@ -1,6 +1,10 @@
 package io.tripventory.achievements.application
 
 import io.tripventory.collections.application.CollectionProgressReader
+import io.tripventory.countries.application.CountryCatalogService
+import io.tripventory.shared.domain.achievements.KeyedAward
+import io.tripventory.shared.domain.achievements.KeyedAwardFamily
+import io.tripventory.footprint.application.FootprintProjection
 import io.tripventory.collections.application.SetProgress
 import io.tripventory.collections.application.SetState
 import io.tripventory.footprint.application.NonFlightFootprintFacts
@@ -208,6 +212,33 @@ class PlaceImpactServiceTest {
         assertTrue(result.setProgress.isEmpty())
     }
 
+    @Test
+    fun `fixed seal awards match cabinet totals without counting undeclared keys`() {
+        val facts = UserFootprintFacts(emptyList(), emptyList(), emptyList(), 360)
+        val catalogue = mock(CountryCatalogService::class.java)
+        `when`(catalogue.canonicalVisitedCountryIds(userId)).thenReturn(setOf(secondCountry))
+        `when`(catalogue.canonicalVisitedCountryIds(org.mockito.ArgumentMatchers.eq(userId) ?: userId, any<FootprintProjection>()))
+            .thenReturn(setOf(secondCountry, country))
+        val baselineAward = KeyedAward("country_seals", "held", RarityTier.RARE)
+        val newAward = KeyedAward("country_seals", "new", RarityTier.RARE)
+        val unauthorised = KeyedAward("unknown", "unknown", RarityTier.MYTHIC)
+        val base = membership()
+        val source = object : AchievementMembershipSource by base {
+            override fun resolve(inputs: AchievementInputs): ResolvedMembership {
+                val canonical = requireNotNull(inputs.canonicalCountryIds)
+                assertTrue(secondCountry in canonical)
+                return base.resolve(inputs).copy(keyedAwards = listOf(baselineAward, unauthorised) +
+                    if (country in canonical) listOf(newAward, newAward) else emptyList())
+            }
+        }
+        val manifest = manifest().copy(keyedFamilies = listOf(KeyedAwardFamily("country_seals", "test.seals", "TEST_SET")))
+        val result = service(facts, membershipSource = source, achievementManifest = manifest, countries = catalogue)
+            .evaluate(userId, listOf(PlaceImpactSelection(place)))
+        assertEquals(RarityTier.RARE.trophyBonusTp, result.travelPoints.beforeTotal)
+        assertEquals(RarityTier.RARE.trophyBonusTp + RarityTier.COMMON.trophyBonusTp, result.travelPoints.trophyDelta)
+        assertEquals(result.travelPoints.beforeTotal + result.travelPoints.totalDelta!!, result.travelPoints.afterTotal)
+    }
+
     private fun service(
         facts: UserFootprintFacts,
         nodes: Map<String, GeoNode> = this.nodes,
@@ -216,6 +247,7 @@ class PlaceImpactServiceTest {
         membershipSource: AchievementMembershipSource = membership(resolvedSets),
         achievementManifest: AchievementManifest = manifest(),
         flights: List<CompletedFlightFact> = emptyList(),
+        countries: CountryCatalogService = mock(CountryCatalogService::class.java),
     ): PlaceImpactService {
         val repository = repository(facts, nodes)
         val reader = mock(CollectionProgressReader::class.java)
@@ -243,6 +275,7 @@ class PlaceImpactServiceTest {
             achievementManifest = achievementManifest,
             achievementMembership = membershipSource,
             flightAchievementFacts = { flights },
+            countries = countries,
         )
     }
 

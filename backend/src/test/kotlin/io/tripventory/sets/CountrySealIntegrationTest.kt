@@ -38,6 +38,7 @@ class CountrySealIntegrationTest {
     @Autowired private lateinit var countries: CountryCatalogService
     @Autowired private lateinit var achievements: AchievementService
     @Autowired private lateinit var membership: AchievementMembershipSource
+    @Autowired private lateinit var memberEvidence: io.tripventory.collections.application.MemberEvidenceService
 
     private val userId: UUID = UUID.fromString("44444444-4444-4444-8444-444444444349")
 
@@ -173,6 +174,11 @@ class CountrySealIntegrationTest {
         val before = collections.list(userId)
         assertEquals(3, before.single { it.systemCode == "COUNTRY_SEAL_SCANDINAVIA" }.visitedCount)
         assertEquals(4, before.single { it.systemCode == "COUNTRY_SEAL_NORDICS" }.visitedCount)
+        val nordicsId = before.single { it.systemCode == "COUNTRY_SEAL_NORDICS" }.id
+        assertEquals(4, collections.getOne(userId, nordicsId).visitedCount)
+        assertEquals(4, collections.members(userId, nordicsId).count { it.visited })
+        assertEquals(4, collections.progress(userId, listOf(nordicsId)).single().collected)
+        assertEquals(false, collections.members(userId, nordicsId).single { it.geoEntityId == isl }.visited)
 
         val tpPartial = achievements.achievements(userId).totalTp
         assertEquals(
@@ -184,6 +190,9 @@ class CountrySealIntegrationTest {
 
         val after = collections.list(userId)
         assertEquals(5, after.single { it.systemCode == "COUNTRY_SEAL_NORDICS" }.visitedCount)
+        assertEquals(5, collections.getOne(userId, nordicsId).visitedCount)
+        assertEquals(5, collections.members(userId, nordicsId).count { it.visited })
+        assertEquals(5, collections.progress(userId, listOf(nordicsId)).single().collected)
         assertEquals(
             listOf(
                 KeyedAward("country_seals", "nordics", RarityTier.UNCOMMON),
@@ -237,6 +246,29 @@ class CountrySealIntegrationTest {
         jdbc.update("UPDATE activity SET deleted_at = NULL, status = 'COMPLETED' WHERE id = ?", lastActivityId)
         assertEquals(5, collections.list(userId).single { it.systemCode == "COUNTRY_SEAL_NORDICS" }.visitedCount)
         assertEquals(tpFull.trophyTp, achievements.achievements(userId).totalTp.trophyTp)
+    }
+
+    @Test
+    fun `grouped collection paths preserve a later eligible country source rather than only the first manual visit`() {
+        val dnk = countryIdByIso3("DNK")
+        visit(dnk, LocalDate.of(2020, 5, 1))
+        val nordics = collections.list(userId).single { it.systemCode == "COUNTRY_SEAL_NORDICS" }
+        assertEquals(0, nordics.visitedCount)
+        assertEquals(false, dnk in countries.canonicalVisitedCountryIds(userId))
+        assertEquals("NOT_COLLECTED", memberEvidence.explainMembers(userId, listOf(dnk), seal = true)
+            .items.single().unavailableReason)
+        val imported = visit(dnk, LocalDate.of(2021, 5, 1))
+        jdbc.update("UPDATE visit_episode SET source = 'CSV_IMPORT' WHERE id = ?", imported)
+        assertEquals(true, dnk in countries.canonicalVisitedCountryIds(userId))
+        assertEquals(1, collections.list(userId).single { it.id == nordics.id }.visitedCount)
+        assertEquals(1, collections.getOne(userId, nordics.id).visitedCount)
+        assertEquals(1, collections.progress(userId, listOf(nordics.id)).single().collected)
+        assertEquals(true, collections.members(userId, nordics.id).single { it.geoEntityId == dnk }.visited)
+        val evidence = memberEvidence.explainMembers(userId, listOf(dnk), includeOtherSources = true, seal = true).items.single()
+        assertEquals("AVAILABLE", evidence.status)
+        assertEquals(imported.toString(), evidence.primary?.sourceId)
+        assertEquals(0, evidence.otherSourceCount)
+        assertEquals(1, memberEvidence.collectionReceipt(userId, nordics.id).collectedMembers)
     }
 
     @Test
