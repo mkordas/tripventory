@@ -576,7 +576,14 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
             if (touch) page.touchscreen().tap(action.x + action.width / 2.0, action.y + action.height / 2.0)
             else page.mouse().click(action.x + action.width / 2.0, action.y + action.height / 2.0)
         } else {
-            page.clickVisibleExploreTool("explore-candidate-preview-toggle", touch)
+            // The first loading frame can retain a previous toolbar geometry. The real
+            // catalogue counter and painted button must both settle before one physical click.
+            assertThat(page.locator("#explore-counter-complete")).isVisible()
+            val button = map.locator("#explore-candidate-preview-toggle")
+            check(button.isEnabled())
+            val action = button.requireStablePaintedBounds(verticalInset = 0.0)
+            if (touch) page.touchscreen().tap(action.x + action.width / 2.0, action.y + action.height / 2.0)
+            else page.mouse().click(action.x + action.width / 2.0, action.y + action.height / 2.0)
         }
     }
 }

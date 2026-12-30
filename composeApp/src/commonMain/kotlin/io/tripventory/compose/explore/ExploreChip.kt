@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.text.selection.DisableSelection
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ProvideTextStyle
@@ -39,13 +40,17 @@ internal fun ExploreChip(
             contentColor = if (selected) colors.primary else colors.onSurfaceVariant,
             border = BorderStroke(1.dp, if (selected) colors.primary.copy(alpha = .42f) else colors.outlineVariant.copy(alpha = .25f)),
         ) {
-            Row(
-                Modifier.heightIn(min = 28.dp).padding(horizontal = 10.dp, vertical = 4.dp),
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                leadingIcon?.invoke()
-                ProvideTextStyle(MaterialTheme.typography.labelMedium, label)
+            // Toolbar labels are actions, not text to select. Avoid the enclosing
+            // route SelectionContainer taking the pointer gesture from the chip.
+            DisableSelection {
+                Row(
+                    Modifier.heightIn(min = 28.dp).padding(horizontal = 10.dp, vertical = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    leadingIcon?.invoke()
+                    ProvideTextStyle(MaterialTheme.typography.labelMedium, label)
+                }
             }
         }
     }
