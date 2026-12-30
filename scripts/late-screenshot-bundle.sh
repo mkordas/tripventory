@@ -5,9 +5,10 @@ engine="$(cd "$(dirname "$0")" && pwd)"
 original="$RUNNER_TEMP/pr-screenshots"
 late="$RUNNER_TEMP/pr-screenshots-late"
 rc=0
-candidate="$(timeout 20s python3 "$engine/pr-screenshots.py" late-merge-plan \
+candidate="$(timeout 340s python3 "$engine/pr-screenshots.py" late-merge-plan \
   --repo "$GITHUB_REPOSITORY" --pr "$PR" --head "$HEAD_SHA" \
-  --dir "$original" --digest "$PLAN_DIGEST" --out "$late")" || rc=$?
+  --dir "$original" --digest "$PLAN_DIGEST" --out "$late" \
+  --wait-seconds 300 --reservation "$GITHUB_RUN_ID")" || rc=$?
 if [[ "$rc" == 3 ]]; then
   echo "obsolete=true" >> "$GITHUB_OUTPUT"
   exit 0

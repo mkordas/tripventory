@@ -1,0 +1,82 @@
+{
+  "schemaVersion": "1",
+  "airportId": "cadabc00-cfd0-34f0-b893-ebfb1da7f2df",
+  "iata": "OTP",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "Bucharest Henri Coandă International Airport passenger areas",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-otp-rail",
+      "airportId": "cadabc00-cfd0-34f0-b893-ebfb1da7f2df",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport rail/metro station",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [],
+  "journeys": [
+    {
+      "id": "jrn-otp-city-rail",
+      "origin": "p-otp-rail",
+      "destination": "City center",
+      "modes": [
+        "RAIL"
+      ],
+      "instructionKey": "otp.rail.city",
+      "legs": [
+        {
+          "direction": "OTP to city center"
+        }
+      ]
+    }
+  ],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-otp-1",
+      "url": "https://www.cfrcalatori.ro/en/bucuresti-nord-railway-station-henri-coanda-airport/",
+      "publisher": "CFR Călători",
+      "locator": "Direct train link to București Nord",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "jrn-otp-city-rail",
+      "fields": [
+        "origin",
+        "modes",
+        "legs"
+      ],
+      "evidenceIds": [
+        "ev-otp-1"
+      ]
+    }
+  ],
+  "copyEn": {
+    "otp.rail.city": "Direct rail link connects OTP to the city center."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "city_arrival"
+      ],
+      "topics": [
+        "CITY_RAIL"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}

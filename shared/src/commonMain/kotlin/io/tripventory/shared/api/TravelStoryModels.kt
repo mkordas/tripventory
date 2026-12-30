@@ -73,6 +73,7 @@ data class StoryVisitDraftDto(
     val justTheTown: Boolean = false,
     val notes: String? = null,
     val countrySideIds: List<String> = emptyList(),
+    val countrySideCodes: List<String> = emptyList(),
     /** Per-occurrence context/negative evidence preserved across recompute (never global). */
     val sightingContext: String? = null,
     val suppressedReasons: List<String> = emptyList(),
@@ -99,6 +100,8 @@ data class StoryLegDraftDto(
     val orderRank: Int? = null,
     val notes: String? = null,
     val originEditableGuess: Boolean = false,
+    val time: StoryTimeDto? = null,
+    /** Transitional input from the earlier private-demo format. The backend persists canonical time only. */
     val dates: StoryLegDatesDto? = null,
 )
 
@@ -108,6 +111,43 @@ data class StoryLegDatesDto(
     val endsOn: String? = null,
     val semantics: String = "POINT",
     val approximate: Boolean = false,
+)
+
+/** Exact recorded moment from a portable travel file, never inferred from another clock. */
+@Serializable
+data class StoryPortableFlightMomentDto(
+    val localDateTime: String,
+    val timeZoneId: String,
+    val utcOffset: String,
+    val instant: String,
+)
+
+/** Dated destination resolution for an explicitly reviewed arrival day absent from a legacy file. */
+@Serializable
+data class StoryFlightArrivalDateOptionDto(
+    val date: String,
+    val sourceDestinationCode: String,
+    val airportId: String? = null,
+    val airportOptions: List<AirportOptionDto> = emptyList(),
+)
+
+/** Canonical portable facts; target catalogue IDs/options are review state, not exported wire identity. */
+@Serializable
+data class StoryPortableFlightFactsDto(
+    val scheduledDeparture: StoryPortableFlightMomentDto? = null,
+    val scheduledArrival: StoryPortableFlightMomentDto? = null,
+    val actualDeparture: StoryPortableFlightMomentDto? = null,
+    val actualArrival: StoryPortableFlightMomentDto? = null,
+    val actualDestinationCode: String? = null,
+    val actualDestinationAirportId: String? = null,
+    val actualDestinationOptions: List<AirportOptionDto> = emptyList(),
+    val departureSpanStart: String? = null,
+    val departureSpanEnd: String? = null,
+    val marketingCarrierCode: String? = null,
+    val operatingCarrierCode: String? = null,
+    val legacyScheduledOnly: Boolean = false,
+    val arrivalDateNeedsReview: Boolean = false,
+    val arrivalDateOptions: List<StoryFlightArrivalDateOptionDto> = emptyList(),
 )
 
 @Serializable
@@ -137,7 +177,8 @@ data class StoryFlightDraftDto(
     val passengerNameVerdict: String? = null,
     val included: Boolean = true,
     val notes: String? = null,
-    val possibleDuplicateOfFlightId: String? = null
+    val possibleDuplicateOfFlightId: String? = null,
+    val portableFlight: StoryPortableFlightFactsDto? = null,
 )
 
 @Serializable

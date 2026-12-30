@@ -157,7 +157,38 @@ class PrivateDemoIntegrationTest {
         assertEquals(200, call("PUT", own, cookie, """{"rowVersion":$version,"title":"Updated synthetic journey"}""").status)
         val edited = mapper.readTree(call("GET", own, cookie).contentAsString)
         assertEquals("HELICOPTER", edited.path("legs")[0].path("travelMode").asString())
-        assertEquals("WINDOW", edited.path("legs")[0].path("dates").path("semantics").asString())
+        val canonical = edited.path("legs")[0].path("time")
+        assertEquals("DATE_RANGE", canonical.path("precision").asString())
+        assertEquals("WINDOW", canonical.path("semantics").asString())
+        assertEquals("2020-03-01", canonical.path("startsOn").asString())
+        assertEquals("2020-03-03", canonical.path("endsOn").asString())
+        // Simulate a row from the earlier deployed schema, then exercise the actual forward migration.
+        val journeyId = UUID.fromString(own.substringAfterLast('/'))
+        val migration = org.springframework.core.io.ClassPathResource("db/migration/V1288_1__canonical_journey_leg_time.sql")
+        jdbc.update("""UPDATE travel_journey_leg SET time_meta = NULL, leg_dates = ?::jsonb
+            WHERE journey_id = ? AND user_id = ?""",
+            """{"startsOn":"today","semantics":"POINT"}""", journeyId, account)
+        assertFailsWith<org.springframework.dao.DataAccessException> {
+            jdbc.execute(migration.getContentAsString(java.nio.charset.StandardCharsets.UTF_8))
+        }
+        assertEquals(1, jdbc.queryForObject(
+            "SELECT count(*) FROM travel_journey_leg WHERE journey_id = ? AND user_id = ? AND time_meta IS NULL",
+            Int::class.java, journeyId, account))
+        jdbc.update("""UPDATE travel_journey_leg SET time_meta = NULL, leg_dates = ?::jsonb
+            WHERE journey_id = ? AND user_id = ?""",
+            """{"startsOn":"2020-03-01","endsOn":"2020-03-03","semantics":"WINDOW","approximate":true}""", journeyId, account)
+        jdbc.execute(migration.getContentAsString(java.nio.charset.StandardCharsets.UTF_8))
+        val recovered = mapper.readTree(call("GET", own, cookie).contentAsString).path("legs")[0].path("time")
+        assertEquals("DATE_RANGE", recovered.path("precision").asString())
+        assertEquals("WINDOW", recovered.path("semantics").asString())
+        assertTrue(recovered.path("approximate").asBoolean())
+        assertEquals("2020-03-03", recovered.path("endsOn").asString())
+        // Re-running the forward-only backfill must never replace a previously canonical value.
+        jdbc.update("""UPDATE travel_journey_leg SET leg_dates = ?::jsonb WHERE journey_id = ? AND user_id = ?""",
+            """{"startsOn":"1999-01-01","semantics":"POINT"}""", journeyId, account)
+        jdbc.execute(migration.getContentAsString(java.nio.charset.StandardCharsets.UTF_8))
+        val afterReplay = mapper.readTree(call("GET", own, cookie).contentAsString).path("legs")[0].path("time")
+        assertEquals(recovered, afterReplay)
         assertEquals(204, call("DELETE", own, cookie).status)
         assertEquals(200, call("POST", "$own/restore", cookie).status)
         assertEquals(204, call("POST", DemoSessions.BASE + "/logout", cookie).status)
@@ -165,7 +196,8 @@ class PrivateDemoIntegrationTest {
         assertEquals("Updated synthetic journey", mapper.readTree(call("GET", own, cookie).contentAsString).path("title").asString())
         for ((method, path) in listOf("GET" to "/api/v1/account/export", "DELETE" to "/api/v1/account",
                 "POST" to "/api/v1/privacy/snapshots", "GET" to "/api/v1/motion/export-facts",
-                "POST" to "/api/v1/auth/sessions/google", "GET" to "/api/v1/connect/assistants")) {
+                "POST" to "/api/v1/auth/sessions/google", "GET" to "/api/v1/connect/assistants",
+                "GET" to "/api/v1/stories/exchange/tvx", "POST" to "/api/v1/stories/exchange/preview")) {
             assertEquals(403, call(method, path, cookie, bearer = browserBearer(cookie)).status, path)
         }
     }

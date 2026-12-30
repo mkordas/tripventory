@@ -1,0 +1,82 @@
+{
+  "schemaVersion": "1",
+  "airportId": "ed8351c9-eb13-3434-9871-ea6a41f4380b",
+  "iata": "TYN",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "Taiyuan Wusu International Airport passenger areas",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-tyn-rail",
+      "airportId": "ed8351c9-eb13-3434-9871-ea6a41f4380b",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport rail/metro station",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [],
+  "journeys": [
+    {
+      "id": "jrn-tyn-city-rail",
+      "origin": "p-tyn-rail",
+      "destination": "City center",
+      "modes": [
+        "RAIL"
+      ],
+      "instructionKey": "tyn.rail.city",
+      "legs": [
+        {
+          "direction": "TYN to city center"
+        }
+      ]
+    }
+  ],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-tyn-1",
+      "url": "https://news.cctv.com/2025/02/22/ARTIfAx8mlWphAczpSTZZGls250222.shtml",
+      "publisher": "CCTV News",
+      "locator": "Taiyuan Metro Line 1 opened 22 Feb 2025 to Wusu Airport",
+      "sourceLanguage": "zh",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "jrn-tyn-city-rail",
+      "fields": [
+        "origin",
+        "modes",
+        "legs"
+      ],
+      "evidenceIds": [
+        "ev-tyn-1"
+      ]
+    }
+  ],
+  "copyEn": {
+    "tyn.rail.city": "Direct rail link connects TYN to the city center."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "city_arrival"
+      ],
+      "topics": [
+        "CITY_RAIL"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}

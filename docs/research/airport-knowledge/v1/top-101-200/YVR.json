@@ -1,0 +1,82 @@
+{
+  "schemaVersion": "1",
+  "airportId": "5c008dc2-e754-395f-92ea-18d20679a2cc",
+  "iata": "YVR",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "Vancouver International Airport passenger areas",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-yvr-rail",
+      "airportId": "5c008dc2-e754-395f-92ea-18d20679a2cc",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport rail/metro station",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [],
+  "journeys": [
+    {
+      "id": "jrn-yvr-city-rail",
+      "origin": "p-yvr-rail",
+      "destination": "City center",
+      "modes": [
+        "RAIL"
+      ],
+      "instructionKey": "yvr.rail.city",
+      "legs": [
+        {
+          "direction": "YVR to city center"
+        }
+      ]
+    }
+  ],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-yvr-1",
+      "url": "https://www.yvr.ca/en/passengers/transportation/public-transportation",
+      "publisher": "Vancouver International Airport",
+      "locator": "Canada Line SkyTrain direct link",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "jrn-yvr-city-rail",
+      "fields": [
+        "origin",
+        "modes",
+        "legs"
+      ],
+      "evidenceIds": [
+        "ev-yvr-1"
+      ]
+    }
+  ],
+  "copyEn": {
+    "yvr.rail.city": "Direct rail link connects YVR to the city center."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "city_arrival"
+      ],
+      "topics": [
+        "CITY_RAIL"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}
