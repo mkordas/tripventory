@@ -1,0 +1,23 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-dubrovnik-old-town",
+  "placeSha256": "cbe3bf61d5ef2e4f4d23295956e7bb2b31abca9067169ec26b698936a2365ca6",
+  "briefSha256": "2451ae2a3e4683308668f76c3f9fa67febcce14f140c086cb48b3c334520b989",
+  "author": "tv-890-golden-author",
+  "reviewer": "mkordas",
+  "reviewedOn": "2026-12-30",
+  "method": "ORIGINAL_GOLDEN",
+  "ownerReviewUrl": "https://github.com/mkordas/tripventory/pull/1245",
+  "originalWork": true,
+  "verifiedFeatures": [
+    "thick seaside limestone fortifications enclosing pitched rooftops",
+    "circular Minceta bastion where visible",
+    "Adriatic headland meeting sea"
+  ],
+  "sources": [],
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "95-001",
+    "rationale": "Pinned Old City of Dubrovnik component 95-001."
+  }
+}

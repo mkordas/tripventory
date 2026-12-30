@@ -3,7 +3,7 @@
 art_key	canonical_id	shard	hero	status	source_hash	sibling_of
 sight-eiger	eiger	non-unesco/05	false	BRIEFED		
 sight-jungfrau	jungfrau	non-unesco/05	false	BRIEFED		
-sight-matterhorn	matterhorn	non-unesco/05	true	BRIEFED		
+sight-matterhorn	matterhorn	non-unesco/05	true	REVIEWED	95ab437202ab98db825b913052569c004439cc6bd1d3cd61bd4dc1f2c6dd3577	
 sight-rhine-falls	rhine-falls	non-unesco/05	false	BRIEFED		
 sight-swiss-national-park	swiss-national-park	non-unesco/05	false	BRIEFED		
 sight-cyprus	cyprus	non-unesco/05	false	BRIEFED		
@@ -14,10 +14,10 @@ sight-mallorca	mallorca	non-unesco/05	false	BRIEFED
 sight-park-guell	park-guell	non-unesco/05	true	BRIEFED		
 sight-tenerife	tenerife	non-unesco/05	false	BRIEFED		
 sight-corsica	corsica	non-unesco/05	false	BRIEFED		
-sight-eiffel-tower	eiffel-tower	non-unesco/05	true	BRIEFED		
+sight-eiffel-tower	eiffel-tower	non-unesco/05	true	REVIEWED	ba7f601c27b96ed088d3b234976520b3fc5910eb88b5d6c3c6124e953d2fc2fc	
 sight-louvre	louvre	non-unesco/05	true	BRIEFED		
 sight-mont-blanc	mont-blanc	non-unesco/05	false	BRIEFED		
-sight-notre-dame-paris	notre-dame-paris	non-unesco/05	true	BRIEFED		
+sight-notre-dame-paris	notre-dame-paris	non-unesco/05	true	REVIEWED	3d5b9833eda445410d3e099a6e0eeddb69382d291b88734fd1da94f60db4fd52	
 sight-faroe-islands	faroe-islands	non-unesco/05	false	BRIEFED		
 sight-ben-nevis	ben-nevis	non-unesco/05	false	BRIEFED		
 sight-fingal-cave	fingal-cave	non-unesco/05	false	BRIEFED		
@@ -25,5 +25,5 @@ sight-skye	skye	non-unesco/05	false	BRIEFED
 sight-crete	crete	non-unesco/05	false	BRIEFED		
 sight-mount-olympus	mount-olympus	non-unesco/05	false	BRIEFED		
 sight-santorini-oia	santorini-oia	non-unesco/05	true	BRIEFED		
-sight-santorini	santorini	non-unesco/05	true	BRIEFED		
+sight-santorini	santorini	non-unesco/05	true	REVIEWED	2adc3551fa718ebcdefd616fbfccb5b25c0d4225d33a174ba95292c72f28c223	
 sight-greenland	greenland	non-unesco/05	false	BRIEFED		

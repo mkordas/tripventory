@@ -1,0 +1,102 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-eiffel-tower",
+    "svgSha256": "ba7f601c27b96ed088d3b234976520b3fc5910eb88b5d6c3c6124e953d2fc2fc",
+    "placeSha256": "4f80f2875f7049b2140115722d610bc9d2a272b752eaa8ffd649ba0610dfadb5",
+    "briefSha256": "8dddea70555fd28e47785e52efe5f1df7c0b89954e505696675fa24e96a6fc93",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "ba397af68bb91504217e5f6ecbf75c91a4b046e089e8ea0d6590eba7a971b652",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "tv-890-golden-author",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8378623188405796,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-30"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.4189723320158103,
+        "nearestArtKey": "sight-matterhorn",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "fidelity-g3-20261230",
+        "reviewedOn": "2026-12-30",
+        "verifiedFeatures": [
+            "tapering iron lattice silhouette with flared legs and open base arch",
+            "simplified stepped observation platforms",
+            "needle spire at summit"
+        ],
+        "notes": "Rozchylone kratowane nogi tworzą otwarty łuk, a pomosty zwężają się ku iglicy.",
+        "inputBinding": [
+            "ba7f601c27b96ed088d3b234976520b3fc5910eb88b5d6c3c6124e953d2fc2fc",
+            "4f80f2875f7049b2140115722d610bc9d2a272b752eaa8ffd649ba0610dfadb5",
+            "8dddea70555fd28e47785e52efe5f1df7c0b89954e505696675fa24e96a6fc93",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "ba397af68bb91504217e5f6ecbf75c91a4b046e089e8ea0d6590eba7a971b652",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "recognition22-session",
+        "reviewedOn": "2026-12-30",
+        "testId": "g4-7ce73e291735",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Paris, Banks of the Seine",
+                    "Louvre Museum",
+                    "Palace of Versailles",
+                    "Eiffel Tower",
+                    "Notre-Dame de Paris"
+                ],
+                "selectedCandidate": "Eiffel Tower",
+                "correct": true,
+                "recordedAt": "2026-12-29",
+                "reviewer": "g4-independent-session",
+                "testId": "g4-b67748206f73",
+                "expectedAnswer": "Eiffel Tower",
+                "inputBinding": [
+                    "ba7f601c27b96ed088d3b234976520b3fc5910eb88b5d6c3c6124e953d2fc2fc",
+                    "4f80f2875f7049b2140115722d610bc9d2a272b752eaa8ffd649ba0610dfadb5",
+                    "8dddea70555fd28e47785e52efe5f1df7c0b89954e505696675fa24e96a6fc93",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "ba397af68bb91504217e5f6ecbf75c91a4b046e089e8ea0d6590eba7a971b652",
+                    "tv-place-art-v2-9643df73cdf9029e286c31a30574754806ffe543"
+                ],
+                "iconSha256": "6e2f7db4a877737bc9ed5f50236b0a051e1f9e16ccfde12c0fe1cf61f039c919"
+            },
+            {
+                "attemptNumber": 2,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Palace of Versailles",
+                    "Eiffel Tower",
+                    "Louvre Museum",
+                    "Notre-Dame de Paris",
+                    "Paris, Banks of the Seine"
+                ],
+                "selectedCandidate": "Eiffel Tower",
+                "correct": true,
+                "recordedAt": "2026-12-30",
+                "reviewer": "recognition22-session",
+                "testId": "g4-7ce73e291735",
+                "expectedAnswer": "Eiffel Tower",
+                "inputBinding": [
+                    "ba7f601c27b96ed088d3b234976520b3fc5910eb88b5d6c3c6124e953d2fc2fc",
+                    "4f80f2875f7049b2140115722d610bc9d2a272b752eaa8ffd649ba0610dfadb5",
+                    "8dddea70555fd28e47785e52efe5f1df7c0b89954e505696675fa24e96a6fc93",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "ba397af68bb91504217e5f6ecbf75c91a4b046e089e8ea0d6590eba7a971b652",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "6e2f7db4a877737bc9ed5f50236b0a051e1f9e16ccfde12c0fe1cf61f039c919"
+            }
+        ]
+    }
+}
