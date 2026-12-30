@@ -1,7 +1,7 @@
 {
   "pr": 1233,
-  "head": "2de1c424ff392163ade0e067355787fed567ea58",
-  "revision": "2de1c424ff392163ade0e067355787fed567ea58",
+  "head": "dec7a4ce04513a0253db1c40b81e55bf4ad08563",
+  "revision": "dec7a4ce04513a0253db1c40b81e55bf4ad08563",
   "spec": "country-profile, rarest-finds",
   "views": [
     "country-profile-isl-phone",
@@ -52,5 +52,5 @@
     "airport-sets-empty-wide": "desktop",
     "airport-sets-empty-phone": "mobile"
   },
-  "key": "98b66876d2fae97c"
+  "key": "f6140a7fc1cbcfe1"
 }
