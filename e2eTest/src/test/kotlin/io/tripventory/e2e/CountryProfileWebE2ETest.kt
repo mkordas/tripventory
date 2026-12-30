@@ -362,6 +362,7 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     @Tag("mobile")
+    @Tag("touch")
     fun `country opened as a place shows the same premium profile with TP, places and check-in`() = withFailureArtifact {
         enableManualCountryMarking()
         val countries = httpClient.send(
@@ -371,7 +372,18 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
         val id = com.google.gson.JsonParser.parseString(countries.body()).asJsonObject.getAsJsonArray("countries")
             .map { it.asJsonObject }.single { it["mapKey"].asString == "SABA" }["geoEntityId"].asString
 
-        page.navigate("$webBaseUrl/#/explore/$id?overviewRoot=$id")
+        fun openSaba(key: String, action: () -> Unit) {
+            val response = page.waitForResponse(
+                { it.request().method() == "GET" && it.url().substringBefore('?').endsWith("/api/v1/countries/$key/profile") },
+                { action() },
+            )
+            check(response.ok()) { "Saba profile failed: ${response.status()}" }
+            val profile = JsonParser.parseString(response.text()).asJsonObject
+            check(profile["mapKey"].asString == "SABA" && profile["geoEntityId"].asString == id) {
+                "Both Saba routes must resolve to the same country"
+            }
+        }
+        openSaba(id) { page.navigate("$webBaseUrl/#/explore/$id?overviewRoot=$id") }
         assertThat(page.locator("#country-profile-screen")).isVisible()
         assertThat(page.locator("#cp-name")).hasText("Saba")
         assertThat(page.locator("#cp-back-button")).hasText("Overview")
@@ -405,21 +417,25 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
         page.navigate("$webBaseUrl/#/overview")
         assertThat(page.locator("#entity-share-video")).hasCount(0)
         // The keyed address is the same page over the same visits.
-        page.navigate("$webBaseUrl/#/country/SABA/my-story")
+        openSaba("SABA") { page.navigate("$webBaseUrl/#/country/SABA/my-story") }
+        // The entity route also has the same visit and share controls. Wait for the keyed profile.
+        assertThat(page.locator("#cp-back-button")).hasAccessibleName("Back")
+        page.locator("#cp-tab-my-story[aria-selected=true]").waitFor()
         assertThat(page.locator("#entity-tp")).isVisible()
         assertThat(page.locator("#entity-visit")).hasCount(1)
         val share = page.locator("#entity-share-video")
         assertThat(share).hasCount(1)
         val facts = page.waitForResponse(
             { it.request().method() == "GET" && "/api/v1/motion/export-facts?" in it.url() && "ref=$id" in it.url() },
-            { share.clickComposeInMainList() },
+            { share.tapComposeInMainList(minimumStableMillis = 250L) },
         )
         check(facts.ok()) { "Country story facts returned HTTP ${facts.status()}" }
         val selection = com.google.gson.JsonParser.parseString(facts.text()).asJsonObject.getAsJsonObject("snapshot").getAsJsonArray("facts")
         check(selection.size() == 1 && selection[0].asJsonObject["labelKey"].asString == "motion.fact.selectedPlaces" &&
             selection[0].asJsonObject.getAsJsonObject("value")["n"].asInt == 1) { "Story must contain only the selected country" }
         page.locator("#wrapped-tab-video[aria-selected=true]").waitFor()
-        page.locator("#wrapped-back").clickComposeInMainList()
+        page.locator("#motion-play").waitFor()
+        openSaba("SABA") { page.locator("#wrapped-back").tapComposeInMainList(minimumStableMillis = 250L) }
         page.waitForCondition { page.url().endsWith("#/country/SABA/my-story") }
         assertThat(page.locator("#entity-visit")).hasCount(1)
     }
