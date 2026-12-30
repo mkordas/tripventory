@@ -79,10 +79,10 @@ A film file holds the type and the airline of a leg, never the registration.
 | ICAO types with geometry | 176 of 176 |
 | IATA types with geometry | 71 of 71 |
 | All known types / airframes / families | 199 / 174 / 85 |
-| Airlines with a described livery | 160 of 304 |
-| Airlines with a composed livery | 134 of 304 |
+| Airlines with a described livery | 175 of 304 |
+| Airlines with a composed livery | 119 of 304 |
 | Neutral, because the mark is not bundled yet | 10 of 304 |
-| Livery rows, with older designs and airlines that no longer fly | 166 |
+| Livery rows, with older designs and airlines that no longer fly | 181 |
 | Registrations with their own design | 8 |
 
 **Size.** The production web build grew by 276,960 bytes, from 36,040,882 to 36,317,842. That is about 100 KB after gzip: 51 KB of code, 46 KB of tables and 2 KB of texts. Android and iOS packages were not measured.

@@ -3,6 +3,7 @@ package io.tripventory.compose.aircraft
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.asin
+import kotlin.math.cos
 import kotlin.math.floor
 import kotlin.math.max
 import kotlin.math.min
@@ -64,7 +65,9 @@ internal val LINEAR = FloatArray(256) { (it / 255f) * (it / 255f) }
 
 /** A decal placed on the body or on the fin: centre in metres, size in metres. */
 internal class PlacedDecal(val decal: AircraftDecal, /** On the left side. */ val y: Float, val height: Float, val halfWidth: Float, val halfHeight: Float, val ink: Int?, val plate: Int?,
-                           /** On the right side: words that follow each other change places, so that both sides read in the same order. */ val rightY: Float = y)
+                           /** On the right side: words that follow each other change places, so that both sides read in the same order. */ val rightY: Float = y, turn: Float = 0f) {
+    val cos = cos(turn * PI.toFloat() / 180); val sin = sin(turn * PI.toFloat() / 180)
+}
 
 /**
  * A livery fitted to one airframe. [shade] gives the colour of a point of the surface from its part coordinates alone, so nothing is ever stretched over a mesh
@@ -276,15 +279,23 @@ internal class AircraftPaint(val mesh: AircraftMesh, val livery: AircraftLivery,
     // region Livery
 
     private fun decal(d: PlacedDecal, y: Float, height: Float, left: Boolean, px: Float) {
-        val across = if (left) y - d.y else d.rightY - y
-        if (abs(across) > d.halfWidth || abs(height - d.height) > d.halfHeight) {
-            if (d.plate == null || abs(across) > d.halfWidth * 1.15f || abs(height - d.height) > d.halfHeight * 1.15f) return
+        var across = if (left) y - d.y else d.rightY - y
+        var up = height - d.height
+        if (d.sin != 0f) {
+            // The leading edge climbs in the reading direction on the left side and falls on the right one.
+            val s = if (left) d.sin else -d.sin
+            val along = across * d.cos + up * s
+            up = up * d.cos - across * s
+            across = along
+        }
+        if (abs(across) > d.halfWidth || abs(up) > d.halfHeight) {
+            if (d.plate == null || abs(across) > d.halfWidth * 1.15f || abs(up) > d.halfHeight * 1.15f) return
         }
         d.plate?.let {
-            val dx = across / d.halfWidth; val dy = (height - d.height) / d.halfHeight
+            val dx = across / d.halfWidth; val dy = up / d.halfHeight
             mix(it, cover((sqrt(dx * dx + dy * dy) - 1.14f) * d.halfHeight, px))
         }
-        d.decal.sample(across / (2 * d.halfWidth) + 0.5f, 0.5f - (height - d.height) / (2 * d.halfHeight), px / (2 * d.halfWidth), sample)
+        d.decal.sample(across / (2 * d.halfWidth) + 0.5f, 0.5f - up / (2 * d.halfHeight), px / (2 * d.halfWidth), sample)
         val alpha = sample[3]
         if (alpha <= 0f) return
         if (d.ink != null) mix(d.ink, alpha) else mix(sample[0], sample[1], sample[2], alpha)

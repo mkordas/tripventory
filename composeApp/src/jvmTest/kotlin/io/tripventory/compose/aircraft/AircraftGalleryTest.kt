@@ -79,6 +79,25 @@ class AircraftGalleryTest {
         assertTrue(shots.size > 200)
     }
 
+    /** The airlines that fly the most from Polish airports, large enough to compare with photographs. */
+    @Test
+    fun airlinesOfPolishAirportsAreDrawnLarge() {
+        val slugs = listOf("lot-polish-airlines", "ryanair", "extra-rys", "wizz-air", "extra-ent", "extra-tvs", "lufthansa", "klm", "easyjet", "norwegian-air-shuttle", "scandinavian-airlines",
+            "swiss-international-air-lines", "austrian-airlines", "turkish-airlines", "emirates", "qatar-airways", "flydubai", "air-france", "british-airways", "finnair", "eurowings", "airbaltic",
+            "tap-air-portugal", "aegean-airlines", "brussels-airlines", "air-dolomiti", "ajet", "pegasus-airlines", "extra-sxs", "extra-cai", "extra-sqp", "extra-msc", "extra-lbt", "extra-ocn",
+            "extra-seh", "air-arabia", "extra-nos", "extra-fhy", "eurolot")
+        val rows = AircraftGallery.studio.catalogue.liveries.filter { it.slug in slugs }.sortedBy { slugs.indexOf(it.slug) }
+        assertEquals(slugs.toSet(), rows.map { it.slug }.toSet())
+        val shots = rows.flatMap { row ->
+            val studio = AircraftGallery.studio
+            val type = row.fleet.firstNotNullOfOrNull(studio.catalogue.types::icao) ?: studio.selector.typeFor(row.slug, emptyList())!!
+            val base = studio.resolver.of(type, row.slug)!!
+            val look = AircraftAppearance(type, base.airframe, row.livery, base.markSha, base.airlineName)
+            listOf(AircraftGallery.Shot("${row.slug} ${type.icao} ${row.until.take(4)}", look, AircraftView.orbit(0f, 3f, 0f)), AircraftGallery.Shot("", look, AircraftView.orbit(180f, 3f, 0f)), AircraftGallery.Shot("", look))
+        }
+        shots.chunked(27).forEachIndexed { i, part -> AircraftGallery.sheet("poland-$i", part, 3, 620, 220) }
+    }
+
     @Test
     fun everyComposedLiveryIsDrawn() = runBlocking {
         val airlines = io.tripventory.compose.FlightReferenceNames.carriers()

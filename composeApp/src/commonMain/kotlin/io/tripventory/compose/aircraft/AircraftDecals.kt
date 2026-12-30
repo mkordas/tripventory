@@ -123,12 +123,12 @@ internal object AircraftDecalPlacer {
         val finY = AircraftPaint.finMiddle(a)
         // A mark inside of a painted disc stays exactly where the disc is.
         val free = livery.layers.none { it.frame == LiveryFrame.FIN && it.shape == LiveryShape.DISC }
-        fun onFin(decal: AircraftDecal, x: Float, y: Float, halfWidth: Float, halfHeight: Float, ink: Int?, plate: Int?) {
+        fun onFin(decal: AircraftDecal, x: Float, y: Float, halfWidth: Float, halfHeight: Float, ink: Int?, plate: Int?, turn: Float = 0f) {
             val room = 1 - hidden
             var centre = finY + (x + (hidden + y * room - y) * 0.6f) * a.finHeight
             val height = (hidden + y * room) * a.finHeight
             var scale = room
-            if (free) {
+            if (free && turn == 0f) {
                 // The fin is narrow and leans back: whatever would run over its edges becomes smaller and moves inside.
                 val corner = if (halfWidth < halfHeight * 1.5f) 0.6f else 1f
                 fun lead() = a.finRootY + tan(a.finSweep * PI.toFloat() / 180) * (height + halfHeight * scale * corner)
@@ -136,7 +136,7 @@ internal object AircraftDecalPlacer {
                 while (2 * halfWidth * scale > (trail() - lead()) * 0.92f && scale > 0.45f) scale *= 0.96f
                 centre = centre.coerceIn(lead() + halfWidth * scale, maxOf(lead() + halfWidth * scale, trail() - halfWidth * scale))
             }
-            fin += PlacedDecal(decal, centre, mesh.finRootZ + height, halfWidth * scale, halfHeight * scale, ink, plate)
+            fin += PlacedDecal(decal, centre, mesh.finRootZ + height, halfWidth * scale, halfHeight * scale, ink, plate, turn = turn)
         }
         for (m in livery.marks) {
             if (mark == null) continue
@@ -157,15 +157,15 @@ internal object AircraftDecalPlacer {
             // A long title never runs into the cockpit and never past the middle of a short body.
             if (!t.onFin) capital *= minOf(1f, a.length * 0.46f / (word.width * capital))
             val halfWidth = word.width * capital / 2; val halfHeight = word.height * capital / 2
-            if (t.onFin) onFin(word.decal, t.x, t.y, halfWidth, halfHeight, t.color, null)
+            if (t.onFin) onFin(word.decal, t.x, t.y, halfWidth, halfHeight, t.color, null, t.turn)
             else {
-                val y = max(t.x * a.length, next + halfWidth)
+                val y = if (t.stays) t.x * a.length else max(t.x * a.length, next + halfWidth)
                 next = y + halfWidth + 0.02f * a.length
                 lines += Line(word, y, halfWidth, halfHeight, t)
             }
         }
         val from = lines.minOfOrNull { it.y - it.halfWidth } ?: 0f; val to = lines.maxOfOrNull { it.y + it.halfWidth } ?: 0f
-        for (l in lines) body += PlacedDecal(l.word.decal, l.y, AircraftPaint.arc(a, l.title.y), l.halfWidth, l.halfHeight, l.title.color, null, rightY = from + to - l.y)
+        for (l in lines) body += PlacedDecal(l.word.decal, l.y, AircraftPaint.arc(a, l.title.y), l.halfWidth, l.halfHeight, l.title.color, null, rightY = if (l.title.stays) l.y else from + to - l.y)
         val registration = appearance.registration
         if (registration != null && registration.length in 3..8 && mesh.detail >= 2 && glyphs.covers("medium", registration)) {
             val title = LiveryTitle(false, registration, "medium", if (ProceduralLiveryGenerator.luminance(livery.base) > 0.25f) 0x2A303A else 0xF4F5F7, 0.72f, -0.18f, 0.085f, 0f, 0.05f)

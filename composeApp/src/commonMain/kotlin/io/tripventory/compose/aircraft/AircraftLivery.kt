@@ -47,8 +47,12 @@ internal enum class LiveryShape(val arguments: IntRange) {
 /** One painted shape. [from] and [to] clip it along x. */
 internal class LiveryLayer(val frame: LiveryFrame, val shape: LiveryShape, val color: Int, val alpha: Float, val p: FloatArray, val from: Float, val to: Float, val low: Float, val high: Float)
 
-/** A word on both sides. [size] is the height of its capitals as a share of the body height, or of the fin height when it stands [onFin]. */
-internal class LiveryTitle(val onFin: Boolean, val text: String, val font: String, val color: Int, val x: Float, val y: Float, val size: Float, val slant: Float, val spacing: Float)
+/**
+ * A word on both sides. [size] is the height of its capitals as a share of the body height, or of the fin height when it stands [onFin].
+ * [turn] leans it by degrees along the leading edge of the fin. A title that [stays] keeps its distance from the nose on both sides, instead of changing places with its neighbours.
+ */
+internal class LiveryTitle(val onFin: Boolean, val text: String, val font: String, val color: Int, val x: Float, val y: Float, val size: Float, val slant: Float, val spacing: Float,
+                           val turn: Float = 0f, val stays: Boolean = false)
 
 /** The airline mark. [size] is a share of the fin height, or of the body height when the mark is not [onFin]. [ink] paints it in one colour. */
 internal class LiveryMark(val onFin: Boolean, val x: Float, val y: Float, val size: Float, val ink: Int?, val plate: Int?)
@@ -83,7 +87,7 @@ internal class LiveryRow(
  * Reads the livery language. A livery is a list of statements separated by semicolons:
  *
  * `base RRGGBB`, `belly RRGGBB [line]`, `tail`, `engine`, `tip`, `wing` set the plain colours;
- * `title "Text" colour x y size [font] [slant] [spacing]` writes on both sides of the body and `word` on the fin; `mark b|f x y size [ink] [plate]` places the airline mark on the body or the fin;
+ * `title "Text" colour x y size [font] [slant] [spacing] [turn] [stay]` writes on both sides of the body and `word` on the fin; `mark b|f x y size [ink] [plate]` places the airline mark on the body or the fin;
  * `f:shape colour numbers… [x=a..b] [y=a..b] [@alpha]` paints a [LiveryShape] in a [LiveryFrame].
  */
 internal object LiveryLanguage {
@@ -118,7 +122,8 @@ internal object LiveryLanguage {
                 "engine" -> engine = color(words[1])
                 "tip" -> tip = color(words[1])
                 "wing" -> wing = color(words[1])
-                "title", "word" -> titles += LiveryTitle(head == "word", words[1].trim('"'), words.getOrElse(6) { "bold" }, color(words[2]), number(3, 0.3f), number(4, 0.55f), number(5, 0.3f), number(7, 0f), number(8, 0f))
+                "title", "word" -> titles += LiveryTitle(head == "word", words[1].trim('"'), words.getOrElse(6) { "bold" }, color(words[2]), number(3, 0.3f), number(4, 0.55f), number(5, 0.3f), number(7, 0f), number(8, 0f),
+                    number(9, 0f), words.getOrNull(10) == "stay")
                 "mark" -> marks += LiveryMark(words[1] == "f", number(2, 0f), number(3, 0.5f), number(4, 0.5f),
                     words.getOrNull(5)?.takeIf { it != "-" }?.let(::color), words.getOrNull(6)?.let(::color))
                 else -> layers += layer(id, words)

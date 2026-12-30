@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -19,8 +20,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.AviationSummary
@@ -54,10 +57,26 @@ internal fun AircraftAppearance.description(strings: UiStrings): String {
     }
 }
 
+private fun portraitRatio(finOnly: Boolean) = if (finOnly) 2.6f else 2.05f
+
+/** Holds the height of the portrait while the tables are read, and says nothing. */
+@Composable
+private fun PortraitPlaceholder(finOnly: Boolean, strings: UiStrings) {
+    FlightDetailPanel(Modifier.clearAndSetSemantics {}, "", TripventoryIcons.Flight) {
+        Spacer(Modifier.fillMaxWidth().aspectRatio(portraitRatio(finOnly)))
+        Text(strings.text(if (finOnly) UiTextAviation.AIRCRAFT_NOTE_TYPE else UiTextAviation.AIRCRAFT_NOTE_AIRLINE), style = MaterialTheme.typography.bodySmall, color = Color.Transparent)
+    }
+}
+
 /** The aircraft of one flight. Shown only when its type or its airline is known; an unknown type shows the tail alone and names no model. */
 @Composable
 internal fun FlightAircraftPortrait(flight: SavedFlightOption, strings: UiStrings) {
-    val studio = rememberAircraftStudio() ?: return
+    val studio = rememberAircraftStudio()
+    if (studio == null) {
+        // The buttons below must not move under a finger when the tables arrive a moment later.
+        if (!flight.aircraftTypeCode.isNullOrBlank() || !flight.routeOperatorCode.isNullOrBlank() || !flight.carrierCode.isNullOrBlank() || flight.flightNumber.isNotBlank()) PortraitPlaceholder(flight.aircraftTypeCode.isNullOrBlank(), strings)
+        return
+    }
     val look = remember(studio, flight.aircraftTypeCode, flight.actualAircraftRegistration, flight.routeOperatorCode, flight.carrierCode, flight.flightNumber,
         flight.actualDepartureLocal, flight.scheduledDepartureLocal, flight.departureSpanStart) { AircraftFlights.appearance(studio, flight) } ?: return
     // A bare neutral tail would say nothing at all.
@@ -65,7 +84,7 @@ internal fun FlightAircraftPortrait(flight: SavedFlightOption, strings: UiString
     AircraftMemoryEffect()
     FlightDetailPanel(Modifier.testTag("flight-aircraft-portrait"), look.type?.label() ?: look.airlineName.orEmpty(), TripventoryIcons.Flight) {
         AircraftStage(studio, look, look.description(strings), strings.text(UiTextAviation.AIRCRAFT_TURN_LEFT), strings.text(UiTextAviation.AIRCRAFT_TURN_RIGHT),
-            Modifier.fillMaxWidth().aspectRatio(if (look.finOnly) 2.6f else 2.05f).testTag("flight-aircraft-stage"))
+            Modifier.fillMaxWidth().aspectRatio(portraitRatio(look.finOnly)).testTag("flight-aircraft-stage"))
         Text(look.note(strings), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.testTag("flight-aircraft-note"))
     }
 }
