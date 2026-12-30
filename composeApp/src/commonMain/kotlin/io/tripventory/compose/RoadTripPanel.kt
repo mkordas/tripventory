@@ -262,6 +262,7 @@ fun RoadTripPanel(
             val sender = latestApi
             pendingDeletes.toList().forEach { id ->
                 deleteJobs.remove(id)?.cancel()
+                if (capture?.trip?.id == id) capture.clear()
                 GlobalScope.launch { bestEffort { sender.delete(id) } }
             }
         }
@@ -274,6 +275,7 @@ fun RoadTripPanel(
             if (trips.isEmpty()) tripsLoadError = UserFacingError(strings.text(UiText.LOAD_TRIPS_FAILED))
             return
         }
+        val captureVersion = capture?.generation
         val stamp = readCache.privateReadRevocations.value
         val generation = readCache.beginPrivateRead(tripsKey)
         fun current() = readCache.currentPrivateRead(tripsKey, generation) &&
@@ -283,7 +285,7 @@ fun RoadTripPanel(
                 if (!current() || !readCache.grantRoadTrips(generation, loaded) || !current()) return@onSuccess
                 trips = loaded; tripsLoaded = true; tripsLoadError = null
                 val active = loaded.firstOrNull { it.captureMode == "GPS_RECORDING" && it.status == "RECORDING" }
-                capture?.restore(active)
+                if (capture?.generation == captureVersion) capture?.restore(active)
             }
             .onFailure {
                 if (!current()) return@onFailure
@@ -972,7 +974,7 @@ fun RoadTripPanel(
         val recording = capture?.trip
         val confirmedTrips = remember(trips, queuedTrips, recording) {
             val pendingEdits = queuedTrips.mapNotNullTo(mutableSetOf()) { it.trip.tripId }
-            trips.filterNot { it.id in pendingEdits }.map { if (it.id == recording?.id) recording else it }
+            trips.filterNot { it.id in pendingEdits }.map { if (recording != null && it.id == recording.id) recording else it }
         }
         val tripList = rememberSavedTripList(confirmedTrips, draft.tripId, tripSort)
         val listed = tripList.trips

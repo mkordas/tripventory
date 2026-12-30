@@ -28,7 +28,8 @@ internal class RoadCaptureSession(
 ) : DeviceLocationRecorder by source {
     private val writes = Mutex()
     private val offlineJson = Json { ignoreUnknownKeys = true }
-    private var generation = 0L
+    var generation = 0L
+        private set
     private var upload: Job? = null
     private var next = 0L
     var trip by mutableStateOf<RoadTripDto?>(null)
@@ -40,8 +41,10 @@ internal class RoadCaptureSession(
 
     override fun stop() {
         generation++
-        running = false
-        source.stop()
+        if (running) {
+            running = false
+            source.stop()
+        }
     }
 
     fun clear() {
@@ -69,10 +72,11 @@ internal class RoadCaptureSession(
         stop()
         writes.withLock { /* Drain callbacks accepted before stop. */ }
         upload?.join()
+        check(trip?.id == id && !running)
         sync()
         check(queuedTrackPoints(id).isEmpty())
         api.stopRecording(id)
-        clear()
+        if (trip?.id == id) clear()
     }
 
     fun begin(languageTag: String, strings: UiStrings, onPermissionFailure: () -> Unit = {}) {
