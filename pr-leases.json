@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:1245": {
+      "owner": "dot-a1730-art-fixture",
+      "expectedHead": "50659455ccaed995318c323726ae021b4a74bcec",
+      "baseHead": "1ea4e18ea630d158260da367cf808cafc2a872d3",
+      "leaseUntil": "2026-12-30T16:39:46.079062Z"
+    }
+  }
 }
