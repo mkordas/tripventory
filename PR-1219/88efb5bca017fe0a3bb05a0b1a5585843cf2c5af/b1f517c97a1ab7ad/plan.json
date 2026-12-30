@@ -1,7 +1,7 @@
 {
   "pr": 1219,
-  "head": "3e50550d0a04d30e2ea1187b83980395a845c3c2",
-  "revision": "3e50550d0a04d30e2ea1187b83980395a845c3c2",
+  "head": "88efb5bca017fe0a3bb05a0b1a5585843cf2c5af",
+  "revision": "88efb5bca017fe0a3bb05a0b1a5585843cf2c5af",
   "spec": "airport-runway-phone, airport-runway-wide, airport-runway-imagery-wide, airport-runway-imagery-phone, airport-runway-misaligned-wide",
   "views": [
     "airport-runway-phone",
@@ -18,5 +18,5 @@
     "airport-runway-imagery-phone": "mobile",
     "airport-runway-misaligned-wide": "desktop"
   },
-  "key": "c6886d943092d2a1"
+  "key": "b1f517c97a1ab7ad"
 }
