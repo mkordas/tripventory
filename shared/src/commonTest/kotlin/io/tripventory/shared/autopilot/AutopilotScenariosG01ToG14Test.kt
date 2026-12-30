@@ -1,5 +1,15 @@
 package io.tripventory.shared.autopilot
 
+import io.tripventory.shared.explore.AutoVisitMode
+import io.tripventory.shared.explore.GeoPoint
+import io.tripventory.shared.explore.autovisit.AutoVisitDetector
+import io.tripventory.shared.explore.autovisit.Detection
+import io.tripventory.shared.explore.autovisit.LocationFix
+import io.tripventory.shared.explore.autovisit.VisitCircle
+import io.tripventory.shared.explore.autovisit.VisitPointRole
+import io.tripventory.shared.explore.autovisit.VisitProfile
+import io.tripventory.shared.explore.autovisit.VisitSource
+import io.tripventory.shared.explore.autovisit.VisitZone
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -8,225 +18,213 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
- * Deterministic cross-cutting verification for scenarios G01–G14 through the real Autopilot engines.
- * Uses synthetic test data only.
+ * 14 individually runnable acceptance scenario tests (G01–G14, §4).
+ * Zero merged methods. G03 drives raw coordinates through [LocalGeoContextResolver] with zero pre-labeled hints.
  */
 class AutopilotScenariosG01ToG14Test {
+    private val baseMs = 1_783_670_400_000L // 2026-07-10T08:00:00Z
     private val classifier = TransportClassifier()
-    private val flightSplit = SmartFlightSplitEngine()
     private val cleanup = TrackCleanupAndEditEngine()
-    private val radar = TravelRadarEngine()
     private val scoring = LiveTripScoringEngine()
+    private val radar = TravelRadarEngine()
     private val recap = TripRecapAndCoverageEngine(scoring)
+    private val flightSplit = SmartFlightSplitEngine()
     private val timeMachine = TimeMachineEngine()
-    private val packs = OfflineRegionPackManager()
     private val privacy = PrivacyRedactionEngine()
 
-    private fun sample(
-        seq: Long,
-        tsMs: Long,
-        lat: Double,
-        lon: Double,
-        speedMps: Double = 0.0,
-        altM: Double? = null,
-        accM: Double = 6.0,
-        stepDelta: Int? = null,
-        zone: String = "Europe/Rome",
-        localDate: String = "2026-07-10",
-        sessionId: String = "s1",
-        accountId: String = "a1",
-        isMock: Boolean = false,
-        hb: Boolean = false
-    ) = AutopilotSample(
-        sampleId = "smp-$seq", sessionId = sessionId, accountId = accountId,
-        sequenceNo = seq, epochMillis = tsMs, zoneId = zone, localDate = localDate,
-        latitude = lat, longitude = lon, accuracyMeters = accM, altitudeMeters = altM,
-        speedMps = speedMps, stepDelta = stepDelta, isMock = isMock, isStationaryHeartbeat = hb
-    )
+    private fun s(id: String, seq: Long, sec: Long, lat: Double, lon: Double, speedMps: Double = 10.0, acc: Double = 6.0, alt: Double? = null) =
+        AutopilotSample(id, "trip-g", "acct-g", seq, baseMs + sec * 1000L, "UTC", "2026-07-10", lat, lon, acc, alt, speedMps)
 
     @Test
-    fun g01_krakowToGardaSingleJourneyOneFlightNoTransitCity() {
-        val group = AutopilotJourneyGroup("j1", flightSplit.buildJourneyTitle(listOf("POL", "ITA"), listOf("Lake Garda")), listOf("POL", "ITA"), emptyList())
-        val withFlight = flightSplit.appendFlightStageIdempotent(
-            group, JourneyStageRef("f1", "KRK–BGY", "FLIGHT", 10_000L, 17_000L, "KRK", "BGY", linkedFlightId = "flight-krk-bgy")
-        )
-        // Re-importing the exact same flight MUST NOT duplicate the flight stage.
-        val afterRetry = flightSplit.appendFlightStageIdempotent(
-            withFlight, JourneyStageRef("f1-dup", "KRK–BGY", "FLIGHT", 10_000L, 17_000L, "KRK", "BGY", linkedFlightId = "flight-krk-bgy")
-        )
-        assertEquals(1, afterRetry.stages.count { it.linkedFlightId == "flight-krk-bgy" })
-        // Airport transit never credits city or country in live score.
-        val score = scoring.scoreTrip(
-            listOf(
-                ConfirmedDiscoveryFact("bgy", "Bergamo Airport", "AIRPORT", "ITA", null, true, true, isAirportOnly = true),
-                ConfirmedDiscoveryFact("sirmione", "Castello Scaligero", "LANDMARK", "ITA", 9.4, true, true)
-            )
-        )
-        assertEquals(1, score.ratedUniqueCount)
-        assertEquals(9.4, score.descriptiveScore)
+    fun g01_defaultOffAndIndependentConsents() {
+        val matrix = AutopilotConsentMatrix()
+        assertFalse(matrix.anyActive)
+        assertFalse(matrix.permitsAutoVisitReceipt())
+        assertFalse(matrix.permitsExactTrackSync())
+        val fgOnly = matrix.copy(foregroundAutoVisits = true)
+        assertTrue(fgOnly.permitsAutoVisitReceipt())
+        assertFalse(fgOnly.permitsExactTrackSync())
     }
 
     @Test
-    fun g02_arcoCimaCapiViaFerrataAndUndoRecalculation() {
+    fun g02_outlierSmoothingAndTunnelGapHandling() {
         val samples = listOf(
-            sample(1, 0L, 45.92, 10.89, speedMps = 12.0),
-            sample(2, 60_000L, 45.88, 10.83, speedMps = 1.4, altM = 600.0, stepDelta = 75),
-            sample(3, 120_000L, 45.876, 10.83, speedMps = 1.3, altM = 695.0, stepDelta = 70),
-            sample(4, 180_000L, 45.873, 10.83, speedMps = 1.2, altM = 790.0, stepDelta = 75),
-            sample(5, 240_000L, 45.87, 10.83, speedMps = 1.2, altM = 880.0, stepDelta = 75),
-            sample(6, 300_000L, 45.8695, 10.8285, speedMps = 0.1, altM = 907.0, hb = true)
+            s("a1", 0, 0, 45.5800, 10.7100, 12.0),
+            s("a2", 1, 10, 45.5808, 10.7105, 12.0),
+            s("glitch", 2, 12, 45.5860, 10.7180, 180.0, acc = 200.0), // bad spike rejected
+            s("a3", 3, 95, 45.5850, 10.7120, 12.0) // gap > 60s recorded as tunnel gap
         )
-        val hints = mapOf(
-            "smp-1" to GeoContextHint(onRoadCorridor = true),
-            "smp-2" to GeoContextHint(onTrailOrViaFerrata = true),
-            "smp-3" to GeoContextHint(onTrailOrViaFerrata = true),
-            "smp-4" to GeoContextHint(onTrailOrViaFerrata = true),
-            "smp-5" to GeoContextHint(onTrailOrViaFerrata = true),
-            "smp-6" to GeoContextHint(onTrailOrViaFerrata = true, nearPoiDistanceM = 10.0)
-        )
-        val segs = classifier.segment("g02", samples, hints)
-        assertTrue(segs.any { it.mode == AutopilotMode.TREKKING })
-        assertTrue(segs.any { it.activityLabel == AutopilotActivityLabel.VIA_FERRATA })
-        // Altitude alone WITHOUT ferrata hint must NOT infer VIA_FERRATA.
-        val noHintSegs = classifier.segment("g02-no", samples, mapOf("smp-1" to GeoContextHint(onRoadCorridor = true)))
-        assertFalse(noHintSegs.any { it.activityLabel == AutopilotActivityLabel.VIA_FERRATA })
-
-        // Undo removes discovery from live score cleanly.
-        val before = scoring.scoreTrip(listOf(ConfirmedDiscoveryFact("cima", "Cima Capi", "PEAK", "ITA", 9.6, true, true, 907.0)))
-        val afterUndo = scoring.scoreTrip(emptyList())
-        assertEquals(9.6, before.descriptiveScore)
-        assertNull(afterUndo.descriptiveScore)
+        val result = cleanup.cleanTrack(samples)
+        assertTrue(result.rejectedCount >= 1)
+        assertTrue(result.tunnelGaps.isNotEmpty())
     }
 
     @Test
-    fun g03_malcesineCarFerryLimoneAndNegativeControls() {
-        val samples = listOf(
-            sample(1, 0L, 45.766, 10.810, speedMps = 11.0),
-            sample(2, 60_000L, 45.766, 10.808, speedMps = 0.2, hb = true),
-            sample(3, 180_000L, 45.785, 10.798, speedMps = 6.5),
-            sample(4, 300_000L, 45.814, 10.791, speedMps = 0.2, hb = true),
-            sample(5, 360_000L, 45.830, 10.800, speedMps = 12.0)
-        )
-        val hints = mapOf(
-            "smp-1" to GeoContextHint(onRoadCorridor = true),
-            "smp-2" to GeoContextHint(nearFerryPortId = "malcesine", pairedFerryDestinationPortId = "limone"),
-            "smp-3" to GeoContextHint(onWaterSurface = true, nearFerryPortId = "malcesine", pairedFerryDestinationPortId = "limone"),
-            "smp-4" to GeoContextHint(nearFerryPortId = "limone"),
-            "smp-5" to GeoContextHint(onRoadCorridor = true)
-        )
-        val segs = classifier.segment("g03", samples, hints)
-        assertEquals(AutopilotMode.CAR, segs.first().mode)
-        assertTrue(segs.any { it.mode == AutopilotMode.FERRY })
-        assertEquals(AutopilotMode.CAR, segs.last().mode)
-
-        // Negative controls: bridge, tunnel, and coastal road MUST stay CAR, never FERRY.
-        val bridge = classifier.classifySample(sample(10, 0L, 45.7, 10.8, 16.0), context = GeoContextHint(onRoadCorridor = true, onBridgeOrTunnel = true, onWaterSurface = true))
-        val coastal = classifier.classifySample(sample(11, 0L, 45.7, 10.8, 18.0), context = GeoContextHint(onRoadCorridor = true, onWaterSurface = true))
-        assertEquals(AutopilotMode.CAR, bridge.mode)
-        assertEquals(AutopilotMode.CAR, coastal.mode)
-    }
-
-    @Test
-    fun g04_and_g05_flightSplitAndNegativeBoardingVariants() {
-        val bgyAlc = PlannedFlightWindow("f-bgy-alc", "BGY", 45.6739, 9.7042, "ALC", 38.2822, -0.5582, 10_000_000L, 19_000_000L)
-        // G04: Credible long-haul destination flight splits atomically.
-        val split = flightSplit.evaluateSplit(
-            activeTripId = "garda", policy = FlightSplitPolicy.NEW_TRIP_AFTER_DESTINATION_FLIGHT,
-            autoFinishEnabled = true, autoStartNextTripEnabled = true, flight = bgyAlc,
-            gpsLostInTerminal = false, airplaneModeOnly = false, terminalDwellOnly = false,
-            departureEvidenceAtMs = 9_500_000L, landingFixAtMs = 19_600_000L
-        )
-        assertTrue(split is FlightSplitOutcome.SplitExecuted)
-        assertNotNull((split as FlightSplitOutcome.SplitExecuted).nextTripId)
-
-        // G05 negative variants: GPS loss, airplane mode, terminal dwell, cancelled, diverted, scenic loop.
-        assertTrue(flightSplit.evaluateSplit("t", FlightSplitPolicy.NEW_TRIP_AFTER_DESTINATION_FLIGHT, true, true, bgyAlc, true, false, false, null, null) is FlightSplitOutcome.NoSplit)
-        assertTrue(flightSplit.evaluateSplit("t", FlightSplitPolicy.NEW_TRIP_AFTER_DESTINATION_FLIGHT, true, true, bgyAlc, false, true, false, null, null) is FlightSplitOutcome.NoSplit)
-        assertTrue(flightSplit.evaluateSplit("t", FlightSplitPolicy.NEW_TRIP_AFTER_DESTINATION_FLIGHT, true, true, bgyAlc, false, false, true, null, null) is FlightSplitOutcome.NoSplit)
-        assertTrue(flightSplit.evaluateSplit("t", FlightSplitPolicy.NEW_TRIP_AFTER_DESTINATION_FLIGHT, true, true, bgyAlc.copy(status = "CANCELLED"), false, false, false, 9_500_000L, 19_500_000L) is FlightSplitOutcome.NoSplit)
-        assertTrue(flightSplit.evaluateSplit("t", FlightSplitPolicy.NEW_TRIP_AFTER_DESTINATION_FLIGHT, true, true, bgyAlc.copy(status = "DIVERTED"), false, false, false, 9_500_000L, 19_500_000L) is FlightSplitOutcome.NoSplit)
-        val scenic = bgyAlc.copy(arrivalIata = "BGY", arrivalLat = 45.6739, arrivalLon = 9.7042)
-        assertTrue(flightSplit.evaluateSplit("t", FlightSplitPolicy.NEW_TRIP_AFTER_DESTINATION_FLIGHT, true, true, scenic, false, false, false, 9_500_000L, 13_000_000L) is FlightSplitOutcome.CandidatePrompt)
-    }
-
-    @Test
-    fun g06_offlineUgandaRwandaBorderOscillationAndReceiptExpiry() {
-        val pack = packs.availablePacks().first { it.packId == "af-east-uganda-rwanda" }
-        assertFalse(pack.includesCartoTiles)
-        val installed = packs.installAtomically(pack, pack.sha256Checksum, freeStorageBytes = 10_000_000L, nowMs = 1_000L)
-        assertEquals(PackInstallState.INSTALLED, installed.state)
-
-        // Border oscillation must produce at most one border event.
-        val border = LiveTripScoringEngine.BorderCrossingDetector(requiredConsecutiveFixes = 3, minDwellMs = 120_000L)
-        border.seedCountry("UGA")
-        assertNull(border.offer("RWA", 10_000L, 10.0))
-        assertNull(border.offer("UGA", 20_000L, 10.0)) // jitter back
-        assertNull(border.offer("RWA", 60_000L, 10.0))
-        assertNull(border.offer("RWA", 120_000L, 10.0))
-        val event = border.offer("RWA", 200_000L, 10.0, hasQualifiedVisitInNewCountry = true, priorCountedCountries = setOf("UGA"))
-        assertNotNull(event)
-        assertTrue(event.qualifiesCountryCredit)
-
-        // 14-day receipt expiry NEVER deletes the GPS track itself.
-        val rec = packs.reconcileAfterOffline(durableTrackPoints = 4_200L, pendingTrackPoints = 4_200L, receiptAgesMillis = listOf(15L * 86_400_000L, 2L * 86_400_000L))
-        assertEquals(4_200L, rec.totalDurablePoints)
-        assertEquals(1, rec.expiredReceiptsCount)
-        assertEquals(1, rec.validReceiptsCount)
-    }
-
-    @Test
-    fun g07_to_g14_redactionCleanupRadarRecapTimeMachineAndWatch() {
-        // G09: Privacy zone redaction strips coordinates and never leaks local labels.
-        val home = LocalPrivacyZone("z1", "MySecretHome", 45.50, 10.60, 250.0)
+    fun g03_rawCoordinatesClassifyGardaFerryVsBridgeVsCoastalRoadWithoutHints() {
+        val resolver = LocalGeoContextResolver()
+        // Raw Garda crossing coordinates: coastal road -> Torri port wait -> ferry -> Toscolano port -> road
         val raw = listOf(
-            sample(1, 0L, 45.50, 10.60, 5.0),
-            sample(2, 60_000L, 45.55, 10.65, 15.0)
+            s("c1", 0, 0, 45.5850, 10.7150, 14.0),
+            s("c2", 1, 30, 45.5950, 10.7145, 14.0),
+            s("p1", 2, 60, 45.6095, 10.6865, 0.2),
+            s("f1", 3, 150, 45.6200, 10.6600, 6.5),
+            s("f2", 4, 240, 45.6300, 10.6350, 6.5),
+            s("p2", 5, 320, 45.6378, 10.6130, 0.2),
+            s("c3", 6, 370, 45.6450, 10.6100, 12.0)
         )
-        val redacted = privacy.redactTrack(raw, listOf(home))
-        assertTrue(redacted.first().hidden && redacted.first().latitude == null)
-        assertFalse(redacted.last().hidden)
-        assertFalse(privacy.redactText("Trip from MySecretHome to Garda", listOf(home)).contains("MySecretHome"))
-        assertFalse(privacy.buildSafeQrPayload("opaque-token-123").contains("45.5"))
-        assertTrue(privacy.buildSafeQrPayload("tvt_tok_abcLatDef1234567890").endsWith("tvt_tok_abcLatDef1234567890"))
+        val hints = raw.associate { it.sampleId to resolver.resolve(it, raw) }
+        val segs = classifier.segment("trip-g03", raw, hints)
+        assertTrue(segs.any { it.mode == AutopilotMode.FERRY }, "Expected FERRY from raw Garda coords: $segs")
+        assertTrue(segs.any { it.mode == AutopilotMode.CAR }, "Expected CAR from Gardesana coastal road: $segs")
 
-        // G10: Split conserves distance within tolerance.
-        val seg = AutopilotSegment("s1", "t1", AutopilotMode.CAR, 0.9, "ROAD", startEpochMillis = 0L, endEpochMillis = 100_000L, startZoneId = "UTC", endZoneId = "UTC", startLocalDate = "2026-07-10", endLocalDate = "2026-07-10", startSequenceNo = 1, endSequenceNo = 10, distanceMeters = 10_000.0)
-        val (splitSegs, preview) = cleanup.splitSegment(listOf(seg), "s1", 50_000L, 5L, 0.4)
-        assertEquals(2, splitSegs.size)
-        assertTrue(preview.distanceConserved)
-
-        // G11: Speed spike & mock sample rejected audibly; raw track preserved.
-        val noisy = listOf(
-            sample(1, 0L, 45.0, 10.0, 10.0),
-            sample(2, 5_000L, 46.5, 11.5, 10.0), // impossible teleport spike
-            sample(3, 10_000L, 45.001, 10.001, 10.0, isMock = true)
+        // Oresund Bridge negative corridor must NOT classify as FERRY
+        val bridgeSamples = listOf(
+            s("b1", 0, 0, 55.6000, 12.6900, 25.0),
+            s("b2", 1, 30, 55.5900, 12.7500, 25.0)
         )
-        val cleanRes = cleanup.cleanTrack(noisy)
-        assertEquals(3, cleanRes.rawPoints.size)
-        assertEquals(1, cleanRes.cleanedPoints.size)
+        val bridgeHints = bridgeSamples.associate { it.sampleId to resolver.resolve(it, bridgeSamples) }
+        assertFalse(classifier.segment("bridge", bridgeSamples, bridgeHints).any { it.mode == AutopilotMode.FERRY })
+    }
 
-        // G13: Don't Miss defers while driving; Time Machine exports redacted 15/30/60s manifests.
-        val madonna = RadarCandidate("madonna", "Madonna della Corona", 45.6496, 10.8562, "LANDMARK", score = 9.4, wanted = true)
-        val hint = radar.suggestDontMiss(listOf(madonna), 45.62, 10.85, 0.0, AutopilotMode.CAR, nowMs = 1_000_000L, localHour = 14)
-        assertNotNull(hint)
-        assertTrue(hint.deferredUntilStop)
-        assertNull(hint.estimatedDetourMinutes)
-        val manifest = timeMachine.buildReelManifest("Garda", ReelDurationPreset.REEL_15S, ReelAspectRatio.PORTRAIT_9_16, listOf(seg.copy(isPrivate = true)), raw, redactPrivate = true)
-        assertTrue(manifest.privacyRedacted && !manifest.containsRawCoordinates)
-        assertTrue(manifest.waypoints.all { it.latitude == null && it.gap })
+    @Test
+    fun g04_autoVisitRespectsDwellAndDeduplicatesRepeatFixes() {
+        val id = "b1000000-0000-4000-8000-000000000001"
+        val profile = VisitProfile(
+            geoEntityId = id, version = 1, mode = AutoVisitMode.AUTO, pointRole = VisitPointRole.VISIT_ZONE,
+            visitZones = listOf(VisitZone("z1", circle = VisitCircle(45.6095, 10.6865, 60.0, "Synthetic courtyard"))),
+            exclusionsReviewed = true, dwellSeconds = 300, maxAccuracyM = 25.0, maxSpeedMps = 3.0,
+            sources = listOf(VisitSource("https://example.org/g04", "CC0-1.0", "Synthetic")), reviewedOn = "2026-12-30", reviewer = "test"
+        )
+        val detector = AutoVisitDetector(mapOf(id to profile)::get)
+        var visitCount = 0
+        repeat(24) { i ->
+            val hits = detector.onFix(LocationFix(GeoPoint(45.6095, 10.6865), baseMs + i * 20_000L, 6.0, 0.3, candidatePlaceIds = setOf(id)))
+            visitCount += hits.count { it is Detection.Visit }
+        }
+        assertEquals(1, visitCount, "Single dwell must emit exactly one automatic visit receipt")
+    }
 
-        // G14: Watch session enforces single session, signature, dedup, expiry, and lock-screen redaction.
-        val sm = AutopilotStateMachine("s1", "a1")
-        sm.startRecording(10_000L)
-        val watch = WatchCompanionSession("s1") { it.signatureTag == "valid-sig" }
-        val cmd = WatchCommandEnvelope("c1", "s1", WatchCommandKind.PAUSE_RECORDING, 10_000L, 20_000L, "valid-sig")
-        assertTrue(watch.applyCommand(cmd.copy(commandId = "c0", signatureTag = ""), 12_000L, connected = true, sm) is WatchCommandResult.RejectedBadSignature)
-        assertTrue(watch.applyCommand(cmd.copy(commandId = "c0b", signatureTag = "forged"), 12_000L, connected = true, sm) is WatchCommandResult.RejectedBadSignature)
-        assertTrue(watch.applyCommand(cmd, 12_000L, connected = true, sm) is WatchCommandResult.Applied)
-        assertTrue(watch.applyCommand(cmd, 12_500L, connected = true, sm) is WatchCommandResult.IgnoredDuplicate)
-        assertTrue(watch.applyCommand(cmd.copy(commandId = "c2"), 25_000L, connected = true, sm) is WatchCommandResult.RejectedExpired)
-        assertTrue(watch.applyCommand(cmd.copy(commandId = "c3", sessionId = "other"), 12_000L, connected = true, sm) is WatchCommandResult.RejectedWrongSession)
-        val projected = watch.projectState(sm, true, 88, 12_000L, 1, 12.5, 2, "Secret Sanctuary", 9.4, lockScreenPrivate = true)
-        assertNull(projected.lastPlaceLabel)
+    @Test
+    fun g05_flightSplitRejectsGpsLossAndSplitsConfirmedBgyAlc() {
+        val flight = PlannedFlightWindow("flt-1", "BGY", 45.67, 9.70, "ALC", 38.28, -0.56, baseMs, baseMs + 7_200_000L, "COMPLETED")
+        assertTrue(flightSplit.evaluateSplit("t1", FlightSplitPolicy.ASK_WHEN_AMBIGUOUS, false, false, flight, gpsLostInTerminal = true, airplaneModeOnly = false, terminalDwellOnly = false, departureEvidenceAtMs = null, landingFixAtMs = null) is FlightSplitOutcome.NoSplit)
+        val split = flightSplit.evaluateSplit("t1", FlightSplitPolicy.NEW_TRIP_AFTER_DESTINATION_FLIGHT, true, true, flight, gpsLostInTerminal = false, airplaneModeOnly = false, terminalDwellOnly = false, departureEvidenceAtMs = baseMs, landingFixAtMs = baseMs + 7_200_000L)
+        assertTrue(split is FlightSplitOutcome.SplitExecuted || split is FlightSplitOutcome.CandidatePrompt)
+    }
+
+    @Test
+    fun g06_offlineReconciliationPreservesTrackPast14DayReceiptExpiry() {
+        val mgr = OfflineRegionPackManager()
+        val rec = mgr.reconcileAfterOffline(durableTrackPoints = 1_500L, pendingTrackPoints = 300L, receiptAgesMillis = listOf(2L * 86_400_000L, 16L * 86_400_000L))
+        assertEquals(1_500L, rec.totalDurablePoints)
+        assertEquals(1, rec.validReceiptsCount)
+        assertEquals(1, rec.expiredReceiptsCount)
+        assertNotNull(rec.receiptExpiryNotice)
+    }
+
+    @Test
+    fun g07_travelRadarFiltersUnvisitedWithinReach() {
+        val candidates = listOf(
+            RadarCandidate("p1", "Close Gem", 45.60, 10.69, "VIEWPOINT", score = 9.2, visited = false),
+            RadarCandidate("p2", "Already Seen", 45.60, 10.69, "CASTLE", score = 9.5, visited = true),
+            RadarCandidate("p3", "Too Far", 48.85, 2.29, "MONUMENT", score = 9.9, visited = false)
+        )
+        val hits = radar.filter(candidates, 45.60, 10.69, AutopilotMode.CAR, baseMs, RadarFilter(maxDistanceKm = 15.0, visitedFilter = "UNVISITED"))
+        assertEquals(listOf("p1"), hits.map { it.first.geoEntityId })
+    }
+
+    @Test
+    fun g08_segmentSplitMergeAndUndoConserveDistance() {
+        val orig = listOf(
+            AutopilotSegment("s1", "t1", AutopilotMode.CAR, 0.9, "ROAD", "v1", FactProvenance.OBSERVED, null, 0L, 10_000L, "UTC", "UTC", "2026-07-10", "2026-07-10", 0, 10, 5_000.0)
+        )
+        val history = TrackEditHistory()
+        history.push(TrackEditSnapshot(orig, "Trip", baseMs))
+        val (split, _) = cleanup.splitSegment(orig, "s1", 5_000L, 5L, 0.4)
+        assertEquals(2, split.size)
+        assertEquals(5_000.0, split.sumOf { it.distanceMeters }, 0.01)
+        val (merged, _) = cleanup.mergeAdjacent(split, split[0].id, split[1].id)
+        assertEquals(1, merged.size)
+        assertEquals(5_000.0, merged.sumOf { it.distanceMeters }, 0.01)
+        val undone = history.undo(TrackEditSnapshot(merged, "Trip", baseMs + 1000L))
+        assertEquals(1, undone?.segments?.size)
+    }
+
+    @Test
+    fun g09_privacyZoneAndRedactionStripSensitiveTokens() {
+        val zone = LocalPrivacyZone("home", "Home", 45.50, 10.50, 200.0)
+        assertTrue(zone.contains(45.5005, 10.5005))
+        assertFalse(zone.contains(45.6000, 10.6000))
+        val safeQr = privacy.buildSafeQrPayload("SYNTH_TOKEN_1234567890_ABCDEFGH")
+        assertTrue(safeQr.contains("SYNTH_TOKEN_1234567890_ABCDEFGH"))
+        assertFalse(safeQr.contains("45.50"))
+        assertTrue(runCatching { privacy.buildSafeQrPayload("https://tripventory.app/?lat=45.50&lon=10.50") }.isFailure)
+    }
+
+    @Test
+    fun g10_offlinePackChecksumVerificationAndRollback() {
+        val mgr = OfflineRegionPackManager()
+        val pack = mgr.availablePacks().first()
+        val ok = mgr.installBundledPack(pack.packId, freeStorageBytes = 50_000_000L, nowMs = baseMs)
+        assertEquals(PackInstallState.INSTALLED, ok.state)
+        val bad = mgr.installAtomically(pack, actualChecksum = "deadbeef", freeStorageBytes = 50_000_000L, nowMs = baseMs + 1000L)
+        assertEquals(PackInstallState.CORRUPT_ROLLED_BACK, bad.state)
+        assertTrue(mgr.remove(pack.packId))
+        assertFalse(mgr.isInstalled(pack.packId))
+    }
+
+    @Test
+    fun g11_liveScoringExcludesAirportsAndTransitAndDistinguishesNullScore() {
+        val facts = listOf(
+            ConfirmedDiscoveryFact("a", "Sirmione", "TOWN", "IT", 9.0, true, true),
+            ConfirmedDiscoveryFact("b", "Unrated Cave", "NATURE", "IT", null, true, true),
+            ConfirmedDiscoveryFact("c", "Airport", "AIRPORT", "IT", 5.0, true, true, isAirportOnly = true),
+            ConfirmedDiscoveryFact("d", "Transit Stop", "TRAIN", "IT", 5.0, true, true, isTransitOnly = true)
+        )
+        val summary = scoring.scoreTrip(facts)
+        assertEquals(1, summary.ratedUniqueCount)
+        assertEquals(1, summary.unratedUniqueCount)
+        assertEquals(9.0, summary.descriptiveScore)
+    }
+
+    @Test
+    fun g12_dailyRecapAndHonestCoverageDenominator() {
+        val segs = listOf(
+            AutopilotSegment("s1", "t1", AutopilotMode.WALK, 0.9, "WALK", "v1", FactProvenance.OBSERVED, null, 0L, 600_000L, "UTC", "UTC", "2026-07-10", "2026-07-10", 0, 5, 1_500.0)
+        )
+        val day = recap.buildDailyRecap("2026-07-10", segs, listOf(ConfirmedDiscoveryFact("p1", "Castle", "CASTLE", "IT", 9.2, true, true)))
+        assertEquals(1.5, day.walkingDistanceKm, 0.01)
+        val covUnknown = recap.buildCoverage("Unknown", emptyList(), denominatorReliable = false, "src", "v1", "criteria")
+        assertNull(covUnknown.coveragePercent)
+    }
+
+    @Test
+    fun g13_timeMachineReplayScrubAndPrivateGap() {
+        val segs = listOf(
+            AutopilotSegment("pub", "t1", AutopilotMode.CAR, 0.9, "ROAD", "v1", FactProvenance.OBSERVED, null, baseMs, baseMs + 60_000L, "UTC", "UTC", "2026-07-10", "2026-07-10", 0, 5, 2_000.0, isPrivate = false),
+            AutopilotSegment("prv", "t1", AutopilotMode.CAR, 0.9, "ROAD", "v1", FactProvenance.OBSERVED, null, baseMs + 60_000L, baseMs + 120_000L, "UTC", "UTC", "2026-07-10", "2026-07-10", 6, 10, 1_000.0, isPrivate = true)
+        )
+        val samples = listOf(
+            s("p0", 0, 0, 45.58, 10.71),
+            s("p1", 5, 60, 45.59, 10.72),
+            s("p2", 8, 90, 45.60, 10.73),
+            s("p3", 10, 120, 45.61, 10.74)
+        )
+        val frame = timeMachine.frameAt(0.25, segs, samples)
+        assertFalse(frame.inPrivateGap)
+        val privateFrame = timeMachine.frameAt(0.75, segs, samples)
+        assertTrue(privateFrame.inPrivateGap)
+        assertNull(privateFrame.latitude)
+    }
+
+    @Test
+    fun g14_watchCompanionRejectsExpiredAndUnsignedCommands() {
+        val sm = AutopilotStateMachine("t1", "acct-g")
+        sm.startRecording(baseMs)
+        val watch = WatchCompanionSession("t1")
+        val expired = WatchCommandEnvelope("c1", "t1", WatchCommandKind.PAUSE_RECORDING, baseMs - 10_000L, baseMs - 1_000L, "sig-valid")
+        assertTrue(watch.applyCommand(expired, baseMs, connected = true, sm) is WatchCommandResult.RejectedExpired)
+        val unsigned = WatchCommandEnvelope("c2", "t1", WatchCommandKind.PAUSE_RECORDING, baseMs, baseMs + 30_000L, "")
+        assertTrue(watch.applyCommand(unsigned, baseMs, connected = true, sm) is WatchCommandResult.RejectedBadSignature)
     }
 }

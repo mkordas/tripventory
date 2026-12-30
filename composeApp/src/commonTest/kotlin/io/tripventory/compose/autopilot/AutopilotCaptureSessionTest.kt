@@ -3,6 +3,7 @@ package io.tripventory.compose.autopilot
 import io.tripventory.compose.DeviceLocationError
 import io.tripventory.compose.DeviceLocationRecorder
 import io.tripventory.compose.DeviceLocationSample
+import io.tripventory.compose.RoadTripApi
 import io.tripventory.compose.RoadTripTrackAppendOfflinePayload
 import io.tripventory.compose.UiLanguages
 import io.tripventory.compose.UiStrings
@@ -10,7 +11,8 @@ import io.tripventory.compose.autovisit.AutoVisitLocalState
 import io.tripventory.compose.autovisit.AutoVisitStore
 import io.tripventory.compose.autovisit.MapSettings
 import io.tripventory.shared.api.RoadTripDto
-import io.tripventory.shared.autopilot.AutopilotProfile
+import io.tripventory.shared.api.RoadTripTrackPointRequestDto
+import io.tripventory.shared.api.StartRoadTripRecordingRequestDto
 import io.tripventory.shared.autopilot.IncognitoPreset
 import io.tripventory.shared.autopilot.LocalPrivacyZone
 import io.tripventory.shared.autopilot.WatchCommandEnvelope
@@ -18,6 +20,7 @@ import io.tripventory.shared.autopilot.WatchCommandKind
 import io.tripventory.shared.autopilot.WatchCommandResult
 import io.tripventory.shared.offline.AutoVisitPayloadCipher
 import io.tripventory.shared.offline.OfflineOutbox
+import io.tripventory.shared.offline.SessionCacheStorage
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.yield
@@ -47,6 +50,22 @@ class AutopilotCaptureSessionTest {
         override fun stop() = Unit
     }
 
+    private class StubRoadTripApi(private val dto: RoadTripDto) : RoadTripApi {
+        var stoppedIds = mutableListOf<String>()
+        override suspend fun searchCities(query: String) = emptyList<io.tripventory.shared.api.PlaceDto>()
+        override suspend fun createHistorical(request: io.tripventory.shared.api.HistoricalRoadTripRequestDto) = dto
+        override suspend fun updateHistorical(tripId: String, request: io.tripventory.shared.api.HistoricalRoadTripRequestDto) = dto
+        override suspend fun startRecording(request: StartRoadTripRecordingRequestDto) = dto
+        override suspend fun appendPoints(tripId: String, points: List<RoadTripTrackPointRequestDto>): io.tripventory.shared.api.TrackAppendResultDto = error("unused")
+        override suspend fun stopRecording(tripId: String): RoadTripDto { stoppedIds += tripId; return dto.copy(status = "COMPLETED") }
+        override suspend fun list() = listOf(dto)
+        override suspend fun get(tripId: String) = dto
+        override suspend fun uniqueContribution(tripId: String) = error("unused")
+        override suspend fun delete(tripId: String) = Unit
+        override suspend fun exportGpx(tripId: String) = ""
+        override suspend fun previewGpx(gpx: String) = error("unused")
+    }
+
     private fun sample(id: Int, lat: Double = 45.7663, lon: Double = 10.8088) = DeviceLocationSample(
         clientSampleId = "00000000-0000-4000-8000-00000000000$id",
         recordedAt = "2026-07-10T08:00:0${id}Z",
@@ -58,15 +77,25 @@ class AutopilotCaptureSessionTest {
         val recorder = FakeRecorder()
         val outbox = OfflineOutbox(MapSettings(), "synth")
         val gate = CompletableDeferred<Unit>()
-        val session = AutopilotCaptureSession(recorder, this, outbox) { gate.await() }
+        val session = AutopilotCaptureSession(
+            recorder = recorder,
+            scope = this,
+            outbox = outbox,
+            localStorage = SessionCacheStorage(),
+            onDeviceOnlyProvider = { false },
+            cloudTrackSyncProvider = { true }
+        ) { gate.await() }
         session.restore(trip)
         assertFalse(session.running)
         assertFalse(session.hasConflictingActiveAndResume())
         session.begin("pl", strings)
+        assertTrue(session.waitingForFix)
         recorder.emit(sample(1))
         yield()
         recorder.emit(sample(2))
         yield()
+        assertFalse(session.waitingForFix)
+        assertTrue(session.hasReceivedFix)
         assertEquals(5L, session.trip?.trackPointCount)
         assertFalse(session.hasConflictingActiveAndResume())
         // Stale server refresh cannot rewind sequence or restart recorder.
@@ -84,10 +113,92 @@ class AutopilotCaptureSessionTest {
     }
 
     @Test
+    fun onDeviceOnlyPersistsLocallyWithoutOutboxUploadAndNeverRetroactivelySyncs() = runTest {
+        val recorder = FakeRecorder()
+        val storage = SessionCacheStorage()
+        val outbox = OfflineOutbox(MapSettings(), "synth-local")
+        var onDeviceOnly = true
+        var cloudSync = false
+        var flushCalls = 0
+        val session = AutopilotCaptureSession(
+            recorder = recorder,
+            scope = this,
+            outbox = outbox,
+            accountId = "acct-local",
+            localStorage = storage,
+            onDeviceOnlyProvider = { onDeviceOnly },
+            cloudTrackSyncProvider = { cloudSync }
+        ) { flushCalls++ }
+        session.restore(trip)
+        session.begin("pl", strings)
+        recorder.emit(sample(1))
+        recorder.emit(sample(2))
+        session.awaitInFlightWrites()
+
+        assertEquals(5L, session.trip?.trackPointCount)
+        assertEquals(0, outbox.pending().size)
+        assertEquals(0, flushCalls)
+        assertTrue(session.isTripLocalOnly(trip.id))
+        assertEquals(2, session.loadLocalTrack(trip.id).first.size)
+
+        // Enabling sync later MUST NOT retroactively upload the trip recorded local-only.
+        onDeviceOnly = false
+        cloudSync = true
+        recorder.emit(sample(3))
+        session.awaitInFlightWrites()
+        assertEquals(0, outbox.pending().size)
+        assertEquals(0, flushCalls)
+
+        val api = StubRoadTripApi(trip)
+        session.finish(api, FinishReason.USER_FINISH)
+        assertTrue(api.stoppedIds.isEmpty())
+        assertEquals(FinishReason.USER_FINISH, session.lastFinishReason)
+    }
+
+    @Test
+    fun atomicFinishDrainsAcceptedInFlightSamplesBeforeStopping() = runTest {
+        val recorder = FakeRecorder()
+        val storage = SessionCacheStorage()
+        val outbox = OfflineOutbox(MapSettings(), "synth-finish")
+        val api = StubRoadTripApi(trip)
+        val flushedIds = mutableListOf<String>()
+        val session = AutopilotCaptureSession(
+            recorder = recorder,
+            scope = this,
+            outbox = outbox,
+            accountId = "acct-finish",
+            localStorage = storage,
+            onDeviceOnlyProvider = { false },
+            cloudTrackSyncProvider = { true }
+        ) {
+            val items = outbox.pending()
+            items.forEach { flushedIds += it.clientMutationId }
+            outbox.replaceMatching(emptyList()) { true }
+        }
+        session.restore(trip)
+        session.begin("pl", strings)
+        recorder.emit(sample(1))
+        recorder.emit(sample(2))
+        recorder.emit(sample(3))
+        // Call finish immediately without yielding first — all 3 tail samples MUST be drained.
+        session.finish(api, FinishReason.USER_FINISH)
+        assertEquals(listOf(trip.id), api.stoppedIds)
+        assertEquals(3, flushedIds.distinct().size, "All 3 tail samples must flush before stopRecording: $flushedIds")
+        assertEquals(3, session.loadLocalTrack(trip.id).first.size)
+    }
+
+    @Test
     fun providerFailureStopsCleanlyAndObsoleteCallbacksCannotWrite() = runTest {
         val recorder = FakeRecorder()
         val outbox = OfflineOutbox(MapSettings(), "synth2")
-        val session = AutopilotCaptureSession(recorder, this, outbox) {}
+        val session = AutopilotCaptureSession(
+            recorder = recorder,
+            scope = this,
+            outbox = outbox,
+            localStorage = SessionCacheStorage(),
+            onDeviceOnlyProvider = { false },
+            cloudTrackSyncProvider = { true }
+        ) {}
         session.restore(trip)
         session.begin("pl", strings)
         val oldEmit = recorder.emit
@@ -110,7 +221,14 @@ class AutopilotCaptureSessionTest {
         val recorder = FakeRecorder()
         val settings = MapSettings()
         val outbox = OfflineOutbox(settings, "synth3")
-        val session = AutopilotCaptureSession(recorder, this, outbox) {}
+        val session = AutopilotCaptureSession(
+            recorder = recorder,
+            scope = this,
+            outbox = outbox,
+            localStorage = SessionCacheStorage(),
+            onDeviceOnlyProvider = { false },
+            cloudTrackSyncProvider = { true }
+        ) {}
         session.restore(trip)
         session.begin("pl", strings)
         settings.failedStringWrites = { true }
@@ -129,7 +247,14 @@ class AutopilotCaptureSessionTest {
     fun privacyZoneAndIncognitoBlockCaptureAndWatchRejectsExpiredCommands() = runTest {
         val recorder = FakeRecorder()
         val outbox = OfflineOutbox(MapSettings(), "synth4")
-        val session = AutopilotCaptureSession(recorder, this, outbox) {}
+        val session = AutopilotCaptureSession(
+            recorder = recorder,
+            scope = this,
+            outbox = outbox,
+            localStorage = SessionCacheStorage(),
+            onDeviceOnlyProvider = { false },
+            cloudTrackSyncProvider = { true }
+        ) {}
         session.setPrivacyZones(listOf(LocalPrivacyZone("home", "Home", 45.7663, 10.8088, 200.0)))
         session.restore(trip)
         session.begin("pl", strings)
