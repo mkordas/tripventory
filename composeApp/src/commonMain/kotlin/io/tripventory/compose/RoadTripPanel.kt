@@ -291,6 +291,9 @@ fun RoadTripPanel(
                 if (!current()) return@onFailure
                 if (isAuthoritativeDenial(it)) {
                     trips = emptyList()
+                    // A current authoritative denial is not an offline outage.
+                    // Stop the live native collector even if this panel is re-entered.
+                    capture?.clear()
                     readCache.resolvePrivateRead(tripsKey, generation, false, listOf(tripsKey))
                 }
                 tripsLoaded = true
@@ -655,7 +658,7 @@ fun RoadTripPanel(
                     val label = if (capture.running) UiTextWorld.RECORDING_ACTIVE else UiTextWorld.GPS_POINTS_SAVED
                     Text(strings.text(label, recording.trackPointCount), style = MaterialTheme.typography.bodyMedium)
                     capture.message?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
-                    if (!capture.running) OutlinedButton(
+                    if (!capture.running && !capture.finishing) OutlinedButton(
                         onClick = { errorMessage = null; capture.begin(languageTag, strings) },
                         enabled = !busy,
                         modifier = Modifier.fillMaxWidth().testTag("road-trip-resume-record-button")
@@ -671,7 +674,7 @@ fun RoadTripPanel(
                                 busy = false
                             }
                         },
-                        enabled = !busy,
+                        enabled = !busy && !capture.finishing,
                         modifier = Modifier.fillMaxWidth().testTag("road-trip-stop-record-button")
                     ) { Text(strings.text(UiTextWorld.STOP_SAVE)) }
                 } else {

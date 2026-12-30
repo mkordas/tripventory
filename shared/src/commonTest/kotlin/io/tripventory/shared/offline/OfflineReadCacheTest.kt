@@ -37,6 +37,50 @@ internal class InMemoryCacheStorage : OfflineCacheStorage {
 
 class OfflineReadCacheTest {
     @Test
+    fun `stalled Overview index cannot delay timeline or durable denial and never confirms a copy`() = runTest {
+        val namespace = "stalled-index"
+        val indexKey = OfflineReadCache.KEY_OVERVIEW_PERIOD_KEYS
+        val root = "tripventory.store.cache.$namespace.$indexKey"
+        val pendingReceipt = CompletableDeferred<Boolean>()
+        val entered = CompletableDeferred<Unit>()
+        val storage = object : OfflineCacheStorage {
+            val values = mutableMapOf<String, String>()
+            override fun getStringOrNull(key: String) = values[key]
+            override fun putString(key: String, value: String) { values[key] = value }
+            override fun remove(key: String) { values.remove(key) }
+            override suspend fun awaitPersistenceFor(keys: Set<String>): Boolean? {
+                if ("$root.manifest" in keys) {
+                    entered.complete(Unit)
+                    return pendingReceipt.await()
+                }
+                return true
+            }
+        }
+        val events = mutableListOf<LocalWriteResult>()
+        val cache = OfflineReadCache(storage, namespace, onSave = { key, result -> if (key == indexKey) events += result })
+        val key = "overview_stats_v3_all"
+        val codec = TopSightsProgressDto.serializer()
+        val payload = TopSightsProgressDto("TOP_1000_SIGHTS", 1, listOf("private"))
+        val pending = async { cache.saveOverviewPeriod(key, codec, payload) }
+        entered.await()
+        assertTrue(events.isEmpty(), "Enqueue is not a durable copy")
+        val timeline = OfflineReadCache.KEY_VISIT_TIMELINE
+        val read = async { cache.grantVisitTimeline(cache.beginPrivateRead(timeline), emptyList()) }
+        runCurrent()
+        assertTrue(read.isCompleted)
+        assertTrue(read.await())
+        val denial = async { cache.resolvePrivateRead(timeline, cache.beginPrivateRead(timeline), false) }
+        runCurrent()
+        assertTrue(denial.isCompleted)
+        assertTrue(denial.await())
+        assertTrue(cache.privateReadDenied(timeline))
+        advanceTimeBy(4_001)
+        assertEquals(LocalWriteResult.Failed("period-index"), pending.await())
+        assertEquals(listOf<LocalWriteResult>(LocalWriteResult.Failed("period-index-receipt")), events)
+        assertNull(cache.load(key, codec))
+    }
+
+    @Test
     fun `flight pack retirement and travel film write witness are independent in the same cache`() = runTest {
         val primary = InMemoryCacheStorage()
         val fallback = InMemoryCacheStorage()

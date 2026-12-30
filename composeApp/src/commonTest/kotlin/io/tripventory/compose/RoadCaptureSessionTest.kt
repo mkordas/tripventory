@@ -4,6 +4,7 @@ import io.tripventory.compose.autovisit.MapSettings
 import io.tripventory.shared.api.RoadTripDto
 import io.tripventory.shared.offline.OfflineOutbox
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.async
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.yield
 import kotlinx.serialization.json.Json
@@ -62,6 +63,76 @@ class RoadCaptureSessionTest {
         reopened.restore(trip.copy(trackPointCount = 4L, lastSequenceNo = 3L))
         assertEquals(6L, reopened.trip?.trackPointCount)
         assertFalse(reopened.running)
+    }
+
+    @Test
+    fun replayedSampleDoesNotInflateCountOrAdvanceSequence() = runTest {
+        val recorder = Recorder()
+        val outbox = OfflineOutbox(MapSettings(), "synthetic")
+        val capture = RoadCaptureSession(recorder, this, outbox) {}
+        capture.restore(trip)
+        capture.begin("pl", strings)
+        recorder.emit(sample(1))
+        recorder.emit(sample(1))
+        recorder.emit(sample(2))
+        assertEquals(5L, capture.trip?.trackPointCount)
+        assertEquals(listOf(3L, 4L), outbox.pending().map {
+            Json.decodeFromString<RoadTripTrackAppendOfflinePayload>(it.payloadJson).roadTripTrackAppend.points.single().sequenceNo
+        })
+        capture.clear()
+    }
+
+    @Test
+    fun resumedGenerationSchedulesSyncAfterOldGenerationEvenWithOnePoint() = runTest {
+        val recorder = Recorder()
+        val outbox = OfflineOutbox(MapSettings(), "synthetic")
+        val firstSync = CompletableDeferred<Unit>()
+        val secondSync = CompletableDeferred<Unit>()
+        var calls = 0
+        val capture = RoadCaptureSession(recorder, this, outbox) {
+            if (++calls == 1) firstSync.await() else secondSync.complete(Unit)
+        }
+        capture.restore(trip)
+        capture.begin("pl", strings)
+        recorder.emit(sample(1))
+        yield()
+        assertEquals(1, calls)
+        recorder.fail(DeviceLocationError.GPS_DISABLED)
+        capture.begin("pl", strings)
+        recorder.emit(sample(2))
+        assertEquals(1, calls)
+        firstSync.complete(Unit)
+        secondSync.await()
+        assertEquals(2, calls)
+        capture.clear()
+    }
+
+    @Test
+    fun stopCannotRaceWithResumeAcrossPanelRecreation() = runTest {
+        val recorder = Recorder()
+        val outbox = OfflineOutbox(MapSettings(), "synthetic")
+        val capture = RoadCaptureSession(recorder, this, outbox) {}
+        val finishing = CompletableDeferred<Unit>()
+        val response = CompletableDeferred<Unit>()
+        capture.restore(trip)
+        capture.begin("pl", strings)
+        val stop = async {
+            capture.finish { id ->
+                assertEquals(trip.id, id)
+                finishing.complete(Unit)
+                response.await()
+            }
+        }
+        finishing.await()
+        assertTrue(capture.finishing)
+        assertFalse(capture.running)
+        capture.restore(trip)
+        capture.begin("pl", strings)
+        assertEquals(1, recorder.starts)
+        response.complete(Unit)
+        stop.await()
+        assertFalse(capture.finishing)
+        assertEquals(null, capture.trip)
     }
 
     @Test

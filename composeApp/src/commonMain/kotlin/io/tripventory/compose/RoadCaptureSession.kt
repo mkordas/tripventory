@@ -31,10 +31,14 @@ internal class RoadCaptureSession(
     var generation = 0L
         private set
     private var upload: Job? = null
+    private var uploadGeneration: Long? = null
+    private val observedSampleIds = mutableSetOf<String>()
     private var next = 0L
     var trip by mutableStateOf<RoadTripDto?>(null)
         private set
     var running by mutableStateOf(false)
+        private set
+    var finishing by mutableStateOf(false)
         private set
     var message by mutableStateOf<String?>(null)
         private set
@@ -52,43 +56,61 @@ internal class RoadCaptureSession(
         trip = null
         message = null
         next = 0
+        finishing = false
+        observedSampleIds.clear()
     }
 
     suspend fun restore(active: RoadTripDto?) {
         val version = generation
         writes.withLock {
-            if (version != generation) return
+            if (version != generation || finishing) return
             if (active?.id != trip?.id) clear()
             if (active == null) return
+            val restoringGeneration = generation
             val last = active.lastSequenceNo ?: -1L
-            val queued = queuedTrackPoints(active.id).filter { it.sequenceNo > last }
+            val pending = queuedTrackPoints(active.id)
+            if (restoringGeneration != generation || finishing) return
+            observedSampleIds.addAll(pending.map { it.clientSampleId })
+            val queued = pending.filter { it.sequenceNo > last }
             next = maxOf(next, (queued.maxOfOrNull { it.sequenceNo } ?: last) + 1)
             trip = active.copy(trackPointCount = maxOf(trip?.trackPointCount ?: 0L, active.trackPointCount + queued.size))
         }
     }
 
-    suspend fun finish(api: RoadTripApi) {
+    suspend fun finish(api: RoadTripApi) = finish { id -> api.stopRecording(id) }
+
+    internal suspend fun finish(stopRecording: suspend (String) -> Unit) {
         val id = checkNotNull(trip).id
+        check(!finishing) { "GPS stop already in progress" }
+        finishing = true
         stop()
-        writes.withLock { /* Drain callbacks accepted before stop. */ }
-        upload?.join()
-        check(trip?.id == id && !running)
-        sync()
-        check(queuedTrackPoints(id).isEmpty())
-        api.stopRecording(id)
-        if (trip?.id == id) clear()
+        val version = generation
+        fun current() = generation == version && trip?.id == id && !running && finishing
+        try {
+            writes.withLock { /* Drain callbacks accepted before stop. */ }
+            upload?.join()
+            check(current())
+            sync()
+            check(current())
+            check(queuedTrackPoints(id).isEmpty())
+            check(current())
+            stopRecording(id)
+            if (current()) clear()
+        } finally {
+            if (generation == version) finishing = false
+        }
     }
 
     fun begin(languageTag: String, strings: UiStrings, onPermissionFailure: () -> Unit = {}) {
         val id = trip?.id ?: return
-        if (running) return
+        if (running || finishing) return
         val version = ++generation
         running = true
         message = null
         source.start(languageTag, { sample ->
             if (version == generation) scope.launch(start = CoroutineStart.UNDISPATCHED) {
                 writes.withLock {
-                    if (trip?.id != id) return@withLock
+                    if (trip?.id != id || sample.clientSampleId in observedSampleIds) return@withLock
                     val point = RoadTripTrackPointRequestDto(
                         sample.clientSampleId, next, sample.recordedAt, sample.latitude, sample.longitude,
                         sample.accuracyMeters, sample.altitudeMeters, sample.speedMetersPerSecond, sample.headingDegrees
@@ -101,6 +123,7 @@ internal class RoadCaptureSession(
                         return@withLock
                     }
                     val current = trip?.takeIf { it.id == id } ?: return@withLock
+                    observedSampleIds.add(point.clientSampleId)
                     next++
                     trip = current.copy(trackPointCount = current.trackPointCount + 1)
                     if (version == generation) {
@@ -123,8 +146,14 @@ internal class RoadCaptureSession(
 
     // Slow network calls must never delay the next durable write.
     private fun requestSync(id: String, version: Long, strings: UiStrings) {
-        if (upload?.isActive == true) return
+        val previous = upload?.takeIf { it.isActive }
+        if (previous != null && uploadGeneration == version) return
+        // A stopped generation may still be unwinding a slow sync when the
+        // traveller resumes. Queue its successor even if no second sample follows.
+        uploadGeneration = version
         upload = scope.launch {
+            previous?.join()
+            if (generation != version || trip?.id != id) return@launch
             do {
                 val before = next
                 val result = cancellableRunCatching {
@@ -158,12 +187,16 @@ internal class RoadCaptureSession(
         .toList()
 
     private suspend fun queuePoint(tripId: String, point: RoadTripTrackPointRequestDto) {
-        offlineOutbox.enqueue(
+        val payload = offlineJson.encodeToString(RoadTripTrackAppendOfflinePayload(RoadTripTrackAppendPayload(tripId, listOf(point))))
+        val stored = offlineOutbox.enqueue(
             mutationType = "ROAD_TRIP_TRACK_APPEND",
-            payloadJson = offlineJson.encodeToString(RoadTripTrackAppendOfflinePayload(RoadTripTrackAppendPayload(tripId, listOf(point)))),
+            payloadJson = payload,
             createdAtEpochMillis = Clock.System.now().toEpochMilliseconds(),
             // Replaying the same device sample reuses its mutation ID, not a second command.
             clientMutationId = point.clientSampleId
         )
+        check(stored.mutationType == "ROAD_TRIP_TRACK_APPEND" && stored.payloadJson == payload) {
+            "GPS sample ID already belongs to a different durable command"
+        }
     }
 }
