@@ -313,4 +313,15 @@ class AircraftSystemTest {
         repeat(300) { i -> val type = catalogue.types.all[i % catalogue.types.all.size]; AircraftThumbnails.load(studio, studio.resolver.of(type, type.operators.firstOrNull())!!, 472, 224) }
         System.gc(); println("MEASURE heap growth after 300 cards=${(runtime.totalMemory() - runtime.freeMemory() - before) / 1024} KiB thumbnails=${AircraftThumbnails.bytes / 1024} KiB")
     }
+
+    @Test
+    fun smallAirlinesOutsideTheReferenceAreFoundByCodeAndName() {
+        val old = LocalDate(2015, 5, 1)
+        assertEquals("liat", catalogue.historicSlug("LI", "LIAT", old))
+        assertNull(catalogue.historicSlug("LI", "LIAT", LocalDate(2026, 5, 1)))
+        assertEquals("caribbean-airlines", catalogue.historicSlug("BW", "Caribbean Airlines", old))
+        assertEquals("cayman-airways", catalogue.historicSlug("KX", "Cayman Airways", old))
+        assertEquals("air-antilles", catalogue.historicSlug("3S", "Air Antilles", old))
+        assertNull(catalogue.historicSlug("BW", "Another Carrier", old))
+    }
 }

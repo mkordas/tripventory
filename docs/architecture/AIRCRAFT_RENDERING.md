@@ -81,13 +81,13 @@ A film file holds the type and the airline of a leg, never the registration.
 | ICAO types with geometry | 176 of 176 |
 | IATA types with geometry | 71 of 71 |
 | All known types / airframes / families | 199 / 174 / 85 |
-| Airlines with a described livery | 176 of 304 |
-| Airlines with a composed livery | 118 of 304 |
+| Airlines with a described livery | 195 of 304 |
+| Airlines with a composed livery | 99 of 304 |
 | Neutral, because the mark is not bundled yet | 10 of 304 |
-| Livery rows, with older designs and airlines that no longer fly | 187 |
+| Livery rows, with older designs and airlines that no longer fly | 215 |
 | Registrations with their own design | 8 |
 
-**Size.** The production web build grew by 276,960 bytes, from 36,040,882 to 36,317,842. That is about 100 KB after gzip: 51 KB of code, 46 KB of tables and 2 KB of texts. Android and iOS packages were not measured. The tables have since grown to 53 KB after gzip.
+**Size.** The production web build grew by 276,960 bytes, from 36,040,882 to 36,317,842. That is about 100 KB after gzip: 51 KB of code, 46 KB of tables and 2 KB of texts. Android and iOS packages were not measured. The tables have since grown to 59 KB after gzip.
 
 **Triangles** (fewest / median / most of all airframes): 290 / 472 / 1,288 at level 0, 896 / 1,516 / 2,852 at level 1, 2,476 / 3,784 / 6,076 at level 2, 5,732 / 8,076 / 11,584 at level 3. Only large freighters exceed the targets of 500, 2,000 and 6,000 by much; the An-225 is the largest.
 

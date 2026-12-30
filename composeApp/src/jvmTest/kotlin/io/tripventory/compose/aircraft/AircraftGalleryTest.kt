@@ -108,6 +108,23 @@ class AircraftGalleryTest {
         shots.chunked(30).forEachIndexed { i, part -> AircraftGallery.sheet("world-$i", part, 2, 760, 264) }
     }
 
+    /** Island and other small airlines, each on the types it is known for, for a comparison with photographs. */
+    @Test
+    fun smallAirlinesAreDrawnLarge() {
+        val slugs = listOf("winair", "extra-sbu", "liat", "silver-airways", "bahamasair", "air-antilles", "extra-kap", "caribbean-airlines", "cayman-airways", "extra-fwi", "surinam-airways", "extra-iwy", "extra-cey",
+            "extra-shh", "extra-dvr", "extra-svd", "air-greenland", "extra-ntr", "extra-vta", "aurigny-air-services", "extra-tpc", "firefly", "air-niugini")
+        val studio = AircraftGallery.studio
+        val rows = studio.catalogue.liveries.filter { it.slug in slugs }.sortedBy { slugs.indexOf(it.slug) }
+        assertEquals(slugs.toSet(), rows.map { it.slug }.toSet())
+        val shots = rows.flatMap { row ->
+            val type = row.fleet.firstNotNullOf(studio.catalogue.types::icao)
+            val base = studio.resolver.of(type, row.slug)!!
+            val look = AircraftAppearance(type, base.airframe, row.livery, base.markSha, null)
+            listOf(AircraftGallery.Shot("${row.slug} ${type.icao} ${row.until}", look, AircraftView.orbit(0f, 3f, 0f)), AircraftGallery.Shot("", look, AircraftView.orbit(180f, 3f, 0f)))
+        }
+        shots.chunked(30).forEachIndexed { i, part -> AircraftGallery.sheet("small-$i", part, 2, 760, 300) }
+    }
+
     /** The airlines that fly the most from Polish airports, large enough to compare with photographs. */
     @Test
     fun airlinesOfPolishAirportsAreDrawnLarge() {

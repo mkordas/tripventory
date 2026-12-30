@@ -128,17 +128,17 @@ CRJ7	cr7	CR7,CR5	CRJ700,CRJ-700,CRJ550,CRJ-550	united-airlines,american-airlines
 CRJ9	cr9	CR9	CRJ900,CRJ-900	delta-air-lines,lufthansa,scandinavian-airlines,air-canada
 CRJX	crjx	CRK	CRJ1000,CRJ-1000	iberia,air-france,binter-canarias
 DH8A	dh8a	DH1	Dash 8-100	extra-wif,air-canada
-DH8B	dh8a	DH2	Dash 8-200	qantas
+DH8B	dh8a	DH2	Dash 8-200	air-greenland,qantas
 DH8C	dh8c	DH3	Dash 8-300	qantas,air-new-zealand,austrian-airlines
 DH8D	dh8d	DH4,DH8	Dash 8-400,Q400,Dash 8 Q400,Dash 8	austrian-airlines,qantas,westjet,airbaltic,lot-polish-airlines
-DHC6	dhc6	DHT	DHC-6,Twin Otter	winair,air-greenland
+DHC6	dhc6	DHT	DHC-6,Twin Otter	winair,extra-dvr,extra-svd,air-greenland
 DHC2	dhc2	DHP	DHC-2,Beaver
 DHC3	dhc3	DHL	DHC-3,Otter
 DHC7	dhc7	DH7	DHC-7,Dash 7	air-greenland
 DHC5	dhc5		DHC-5,Buffalo
 AT43	at43	AT4,ATR	ATR 42-300,ATR 42-320,ATR 42	finnair,lot-polish-airlines
 AT44	at43		ATR 42-400
-AT45	at42	AT5	ATR 42-500	air-new-zealand,air-france
+AT45	at42	AT5	ATR 42-500	winair,extra-iwy,air-new-zealand,air-france
 AT46	at42	ATR46,AT6	ATR 42-600	silver-airways,japan-airlines
 AT72	at70	AT7,AT5F	ATR 72-200,ATR 72-500,ATR 72	binter-canarias,finnair,azul-brazilian-airlines
 AT73	at70		ATR 72-210
@@ -155,11 +155,11 @@ J328	j328	FRJ	328JET
 DO28	do28		Do 28,Skyservant
 SH36	sh36	SH6	Short 360,360
 SH33	sh33	SH3	Short 330,330
-BN2P	bn2p	BNI	Islander,BN-2	aurigny-air-services
+BN2P	bn2p	BNI	Islander,BN-2	extra-svd,extra-dvr,aurigny-air-services
 TRIN	trin	BNT	Trislander	aurigny-air-services
-C208	c208	CNF,CNC	Cessna Caravan,Grand Caravan
+C208	c208	CNF,CNC	Cessna Caravan,Grand Caravan	extra-sbu
 C172	c172	CN1	Cessna 172,Skyhawk
-C402	c402	CNT	Cessna 402
+C402	c402	CNT	Cessna 402	extra-kap
 PC12	pc12	PL2	PC-12
 PC6	pc6	PL6	PC-6,Turbo Porter
 TBM9	tbm9		TBM 900,TBM
