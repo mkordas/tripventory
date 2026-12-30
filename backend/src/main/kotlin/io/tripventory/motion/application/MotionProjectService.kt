@@ -127,7 +127,10 @@ class MotionProjectService(
     /** The script itself selects the period and locale; the server resolves the facts and compares the approval. */
     private fun authorize(ownerId: UUID, script: String, approvedFactsHash: String): Pair<MotionProjectScript, MotionExportFacts> {
         val selector = parse(script)
-        val resolved = facts.requireConfirmed(ownerId, selector.year, selector.locale, approvedFactsHash, emptySet())
+        val resolved = facts.requireConfirmed(
+            ownerId, selector.year, selector.locale, approvedFactsHash, emptySet(),
+            selector.context.kind.name, selector.context.ref,
+        )
         return valid(MotionProjectRules.check(script, resolved.snapshot)) to resolved
     }
 
@@ -167,7 +170,8 @@ class MotionProjectService(
     }
 
     private fun currentStatus(ownerId: UUID, stored: MotionRevisionRecord): MotionRevisionStatus {
-        val now = facts.preview(ownerId, stored.year, stored.locale)
+        val storedContext = (MotionProjectRules.check(stored.script) as? MotionProjectScriptResult.Valid)?.script?.context
+        val now = facts.preview(ownerId, stored.year, stored.locale, storedContext?.kind?.name, storedContext?.ref)
         // Manifest eligibility depends on the pinned contract as well as today's fact values.
         if (now.catalogueVersion != stored.catalogueVersion) return MotionRevisionStatus.FACTS_CHANGED
         if (now.rulesVersion != stored.rulesVersion || now.timeZonePolicy != stored.timeZonePolicy) return MotionRevisionStatus.RULES_CHANGED

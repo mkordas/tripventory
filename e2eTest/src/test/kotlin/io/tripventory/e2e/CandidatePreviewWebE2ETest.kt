@@ -383,11 +383,14 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
 
     private fun saveReviewedScoreCard(frameResult: Boolean) {
         page.navigate("$webBaseUrl/#/explore/collections")
+        val viewport = checkNotNull(page.viewportSize())
+        val mobileNavTop = if (viewport.width < 600) {
+            val nav = page.locator("#navigation-explore")
+            nav.waitFor()
+            checkNotNull(nav.boundingBox()).y
+        } else null
+        waitForCollectionsAnchor(page, mobileNavTop)
         val worldIconsToggle = page.locator("#world-set-toggle-unesco-sights")
-        // The direct Collections hash moves to the legacy anchor after the hub mounts.
-        // Wait for that real scroll before the first physical collection interaction;
-        // mounted semantics alone may still be attached to a moving canvas.
-        waitForCollectionsAnchor(page)
         val bottomInset = if (checkNotNull(page.viewportSize()).width < 600) 112.0 else 0.0
         worldIconsToggle.scrollComposeInMainList(browserBottomInset = bottomInset, minimumStableMillis = 350L)
         assertThat(worldIconsToggle).hasAttribute("aria-label", Pattern.compile("Show items|Hide items"))
