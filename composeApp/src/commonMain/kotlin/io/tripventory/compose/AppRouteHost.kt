@@ -431,6 +431,7 @@ internal fun AppRouteHost(
                 savedFlights = state.savedFlights,
                 pendingMutations = pendingMutations,
                 flightHistoryAvailability = flightHistoryAvailability,
+                briefingMutations = briefingMutations,
                 airportCatalogue = airportCatalogue,
                 airportCatalogueRefreshPending = airportCatalogueRefreshPending,
                 readCache = readCache,

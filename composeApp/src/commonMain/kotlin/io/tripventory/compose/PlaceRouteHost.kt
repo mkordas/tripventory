@@ -39,6 +39,7 @@ internal fun rememberPlaceContentRenderer(
     savedFlights: List<io.tripventory.shared.domain.SavedFlightOption>,
     pendingMutations: List<PendingMutation>,
     flightHistoryAvailability: FlightHistoryAvailability,
+    briefingMutations: Set<String>,
     airportCatalogue: AirportOfflineCatalogue,
     airportCatalogueRefreshPending: Boolean,
     readCache: OfflineReadCache,
@@ -71,9 +72,9 @@ internal fun rememberPlaceContentRenderer(
     }
     return { section ->
         key(accountNamespace, section) {
-            val ledgerFlights = if (section == ExploreSection.LEDGER && briefingAccessAllowed) {
-                remember(accountNamespace, savedFlights, pendingMutations, flightHistoryAvailability) {
-                    LedgerFlights(savedFlights, pendingMutations, flightHistoryAvailability)
+            val ledgerFlights = if ((section == ExploreSection.LEDGER || section == ExploreSection.MAP) && briefingAccessAllowed) {
+                remember(accountNamespace, savedFlights, pendingMutations, flightHistoryAvailability, briefingMutations) {
+                    LedgerFlights(savedFlights, pendingMutations, flightHistoryAvailability, briefingMutations)
                 }
             } else null
             PlaceContent(
