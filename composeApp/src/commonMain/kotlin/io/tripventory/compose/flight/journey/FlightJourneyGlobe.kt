@@ -21,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -34,8 +35,13 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.tripventory.compose.TripventoryIcons
 import io.tripventory.compose.UiStrings
+import io.tripventory.compose.aircraft.AircraftActor
+import io.tripventory.compose.aircraft.AircraftCast
+import io.tripventory.compose.aircraft.AircraftFlights
+import io.tripventory.compose.aircraft.AircraftMemoryEffect
+import io.tripventory.compose.aircraft.rememberAircraftStudio
+import io.tripventory.compose.airlineDepartureDate
 import io.tripventory.compose.globe.GlobeAircraft
-import io.tripventory.compose.globe.GlobeAircraftShape
 import io.tripventory.compose.globe.GlobeCameraMode
 import io.tripventory.compose.globe.GlobeCameraState
 import io.tripventory.compose.globe.GlobeCanvas
@@ -101,7 +107,7 @@ internal fun journeyFlownKind(source: PositionSource, isSynthetic: Boolean): Glo
 }
 
 /** @param flagOf flag of an airport by its code; null draws none. */
-internal fun journeyGlobeScene(input: JourneyGlobeInput, territoryNames: Map<String, String> = emptyMap(), flagOf: (String) -> GlobeFlag? = { null }): GlobeScene {
+internal fun journeyGlobeScene(input: JourneyGlobeInput, territoryNames: Map<String, String> = emptyMap(), flagOf: (String) -> GlobeFlag? = { null }, actor: AircraftActor? = null): GlobeScene {
     val journey = input.journey
     val origin = journey.origin.vector()
     val planned = journey.destination.vector()
@@ -132,7 +138,7 @@ internal fun journeyGlobeScene(input: JourneyGlobeInput, territoryNames: Map<Str
         // Without a reported heading the nose follows the way to the destination, as on the flat map's route.
         val heading = input.aircraftHeading?.takeIf { it.isFinite() }?.let(FlightJourneyEngine::normalizeBearing) ?: destination?.takeIf { GlobeVector.angle(position, it) > 1e-4 }
             ?.let { FlightJourneyEngine.interpolateGreatCircle(at, it.toCoordinate(), 0.0).second } ?: 0.0
-        GlobeAircraft(position, heading, GlobeAircraftShape.forIcao(journey.aircraftTypeCode), journeyFlownKind(input.source, input.isSynthetic) == GlobeRouteKind.LIVE)
+        GlobeAircraft(position, heading, journeyFlownKind(input.source, input.isSynthetic) == GlobeRouteKind.LIVE, actor)
     }
     return GlobeScene(
         routes, markers, aircraft,
@@ -146,6 +152,19 @@ internal fun journeyGlobeFocus(journey: FlightJourneyDto, route: List<GeoCoordin
     val points = route + track + listOfNotNull(journey.origin, journey.destination, journey.actualDestination)
         .mapNotNull { GeoCoordinate.fromNullable(it.latitude, it.longitude) }
     return points.map(GlobeVector::of)
+}
+
+/** The recorded aircraft of the journey in the colours of its airline, or null while its type is not known. */
+@Composable
+private fun rememberJourneyAircraft(journey: FlightJourneyDto): AircraftActor? {
+    val studio = rememberAircraftStudio() ?: return null
+    AircraftMemoryEffect()
+    return produceState<AircraftActor?>(null, studio, journey.aircraftTypeCode, journey.aircraftRegistration, journey.flightNumber) {
+        val date = airlineDepartureDate((journey.actualDepartureUtc ?: journey.scheduledDepartureUtc)?.take(10))
+        val look = studio.resolver.flight(journey.aircraftTypeCode, journey.aircraftRegistration,
+            AircraftFlights.carrier(studio, null, null, journey.flightNumber.orEmpty(), date), date)?.takeUnless { it.finOnly }
+        value = look?.let { AircraftCast.prepare(studio, mapOf("" to it)).actors().getValue("") }
+    }.value
 }
 
 /** Three-dimensional counterpart of [LiveFlightMapCanvas], driven by the same screen state. */
@@ -173,7 +192,8 @@ internal fun FlightJourneyGlobe(
         TerritoryNames.ensureLoaded(strings.language)
         names = TerritoryNames.allFor(strings.language)
     }
-    val scene = remember(input, names, flags) { journeyGlobeScene(input, names, flags::get) }
+    val actor = rememberJourneyAircraft(input.journey)
+    val scene = remember(input, names, flags, actor) { journeyGlobeScene(input, names, flags::get, actor) }
     val routeFocus = remember(input.journey.origin, input.journey.destination, input.journey.actualDestination, route, track) {
         journeyGlobeFocus(input.journey, route, track)
     }

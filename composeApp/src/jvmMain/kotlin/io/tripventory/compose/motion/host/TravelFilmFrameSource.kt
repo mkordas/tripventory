@@ -13,6 +13,9 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import io.tripventory.compose.UiLanguages
 import io.tripventory.compose.UiStrings
+import io.tripventory.compose.aircraft.AircraftCast
+import io.tripventory.compose.aircraft.AircraftFlights
+import io.tripventory.compose.aircraft.AircraftStudio
 import io.tripventory.compose.globe.GlobeGeography
 import io.tripventory.compose.globe.GlobeImagery
 import io.tripventory.compose.globe.GlobeCoasts
@@ -48,6 +51,7 @@ internal class TravelFilmFrameSource(
     private val imagery: GlobeImagery
     private val closeUp: GlobeImagery.CloseUp?
     private val coasts: GlobeCoasts?
+    private val cast: AircraftCast
     private val signature = file.signature
     private val look = file.look
     private val rings = runBlocking { registerCompose(); GlobeGeography.ensureLoaded() }
@@ -69,6 +73,8 @@ internal class TravelFilmFrameSource(
         imagery = checkNotNull(runBlocking { GlobeImagery.load() }) { "The satellite pictures could not be read" }
         closeUp = script.closeUp?.let { place -> checkNotNull(runBlocking { GlobeImagery.closeUp(place) }) { "The city lights could not be read" } }
         coasts = if (script.nearGround) checkNotNull(runBlocking { GlobeCoasts.load() }) { "The coasts could not be read" } else null
+        cast = if (script.film.legs.none { it.aircraft != null }) AircraftCast.EMPTY
+            else runBlocking { AircraftFlights.cast(checkNotNull(AircraftStudio.open()) { "The aircraft could not be read" }, script.film) }
         check(rings.isNotEmpty()) { "The globe could not be read" }
     }
 
@@ -95,7 +101,7 @@ internal class TravelFilmFrameSource(
         private val surface = Surface.makeRaster(info)
         private val blur = CameraMotionBlur(width, height)
         private val painter = TravelFilmPainter(script, words, GlobeRenderer(rings), imagery,
-            TextMeasurer(createFontFamilyResolver(), Density(1f), LayoutDirection.Ltr, 256), filmFonts(), closeUp, signature, look, coasts)
+            TextMeasurer(createFontFamilyResolver(), Density(1f), LayoutDirection.Ltr, 256), filmFonts(), closeUp, signature, look, coasts, cast)
 
         fun render(n: Int): ByteArray {
             val micros = script.timeline.microsAt(n, fps)

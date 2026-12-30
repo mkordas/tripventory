@@ -4,6 +4,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.ui.graphics.Color
 import io.tripventory.compose.TripventoryDarkColors
 import io.tripventory.compose.TripventorySemanticColors
+import io.tripventory.compose.aircraft.AircraftActor
 
 /** How a line on the globe came to be known. Drawn differently, never merged: an estimate must not look observed. */
 internal enum class GlobeRouteKind {
@@ -33,8 +34,9 @@ internal data class GlobeMarker(val position: GlobeVector, val kind: GlobeMarker
 internal data class GlobeAircraft(
     val position: GlobeVector,
     val headingDegrees: Double,
-    val shape: GlobeAircraftShape = GlobeAircraftShape.GENERIC_JET,
     val live: Boolean = false,
+    /** The recorded aircraft. Null draws a plain silhouette, which claims no type. */
+    val actor: AircraftActor? = null,
 )
 
 /** What is on the globe, independent of who looks at it, how it is drawn, and where the data came from. */

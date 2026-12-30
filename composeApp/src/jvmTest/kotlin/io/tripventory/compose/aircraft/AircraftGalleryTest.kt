@@ -1,0 +1,104 @@
+package io.tripventory.compose.aircraft
+
+import androidx.compose.ui.InternalComposeUiApi
+import androidx.compose.ui.platform.registerSkikoComposeImplementation
+import kotlinx.coroutines.runBlocking
+import org.jetbrains.skia.Bitmap
+import org.jetbrains.skia.ColorAlphaType
+import org.jetbrains.skia.ColorType
+import org.jetbrains.skia.EncodedImageFormat
+import org.jetbrains.skia.Font
+import org.jetbrains.skia.FontMgr
+import org.jetbrains.skia.FontStyle
+import org.jetbrains.skia.Image
+import org.jetbrains.skia.ImageInfo
+import org.jetbrains.skia.Paint
+import org.jetbrains.skia.Rect
+import org.jetbrains.skia.Surface
+import java.io.File
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+/** Draws sheets of aircraft with the production renderer into `build/aircraft-gallery`, for people to look at. */
+internal object AircraftGallery {
+    init {
+        @OptIn(InternalComposeUiApi::class)
+        registerSkikoComposeImplementation()
+    }
+
+    val studio: AircraftStudio by lazy { runBlocking { checkNotNull(AircraftStudio.open()) } }
+    private val raster = AircraftRasterizer()
+
+    class Shot(val label: String, val appearance: AircraftAppearance, val view: AircraftView = AircraftView.STILL)
+
+    fun pixels(appearance: AircraftAppearance, width: Int, height: Int, view: AircraftView = AircraftView.STILL, samples: Int = 2): IntArray =
+        IntArray(width * height).also { runBlocking { AircraftThumbnails.draw(studio, raster, appearance, view, it, width, height, samples) } }
+
+    fun image(pixels: IntArray, width: Int, height: Int): Image {
+        val bytes = ByteBuffer.allocate(width * height * 4).order(ByteOrder.LITTLE_ENDIAN).apply { asIntBuffer().put(pixels) }.array()
+        val info = ImageInfo(width, height, ColorType.BGRA_8888, ColorAlphaType.PREMUL)
+        return Image.makeFromBitmap(Bitmap().apply { installPixels(info, bytes, width * 4) })
+    }
+
+    fun sheet(name: String, shots: List<Shot>, columns: Int, width: Int, height: Int, background: Int = 0xff131a24.toInt()): File {
+        val rows = (shots.size + columns - 1) / columns
+        val surface = Surface.makeRasterN32Premul(columns * width, rows * (height + 18))
+        surface.canvas.clear(background)
+        val typeface = FontMgr.default.matchFamilyStyle("DejaVu Sans", FontStyle.NORMAL) ?: FontMgr.default.matchFamilyStyle(null, FontStyle.NORMAL)
+        val font = Font(typeface, 11f)
+        val ink = Paint().apply { color = if (background == -1) 0xff303840.toInt() else 0xffb8c4d4.toInt() }
+        shots.forEachIndexed { i, shot ->
+            val x = (i % columns * width).toFloat(); val y = (i / columns * (height + 18)).toFloat()
+            surface.canvas.drawImageRect(image(pixels(shot.appearance, width, height, shot.view), width, height), Rect.makeXYWH(x, y, width.toFloat(), height.toFloat()))
+            surface.canvas.drawString(shot.label, x + 6, y + height + 12, font, ink)
+        }
+        val file = File("build/aircraft-gallery/$name.png")
+        file.parentFile.mkdirs()
+        file.writeBytes(checkNotNull(surface.makeImageSnapshot().encodeToData(EncodedImageFormat.PNG)).bytes)
+        return file
+    }
+}
+
+class AircraftGalleryTest {
+    private val studio = AircraftGallery.studio
+
+    @Test
+    fun everyDescribedLiveryIsDrawnOnItsBestKnownAircraftFromBothSides() {
+        val shots = studio.catalogue.liveries.flatMap { row ->
+            val type = row.families.firstNotNullOfOrNull { f -> studio.catalogue.types.all.firstOrNull { studio.catalogue.airframes.getValue(it.airframe).family == f && it.icao in row.fleet } ?: studio.catalogue.types.all.firstOrNull { studio.catalogue.airframes.getValue(it.airframe).family == f } }
+                ?: studio.selector.typeFor(row.slug, emptyList()) ?: studio.catalogue.types.icao("A320")!!
+            val base = studio.resolver.of(type, row.slug)!!
+            val look = AircraftAppearance(type, base.airframe, row.livery, base.markSha, base.airlineName)
+            val label = "${row.slug} ${type.icao} ${row.until.take(4)}"
+            listOf(AircraftGallery.Shot(label, look), AircraftGallery.Shot("", look, AircraftView.orbit(-27f + 180f, 11f, 5f)))
+        }
+        shots.chunked(48).forEachIndexed { i, part -> AircraftGallery.sheet("liveries-$i", part, 6, 330, 170) }
+        assertTrue(shots.size > 200)
+    }
+
+    @Test
+    fun everyComposedLiveryIsDrawn() = runBlocking {
+        val airlines = io.tripventory.compose.FlightReferenceNames.carriers()
+        val looks = airlines.map { it.slug to studio.resolver.of(studio.catalogue.types.icao("A320"), it.slug)!! }.filter { it.second.livery.fidelity == LiveryFidelity.COMPOSED }
+        looks.chunked(80).forEachIndexed { i, part -> AircraftGallery.sheet("composed-$i", part.map { AircraftGallery.Shot(it.first, it.second) }, 8, 250, 130) }
+        println("COVERAGE airlines=${airlines.size} composed=${looks.size} neutral=${airlines.count { studio.resolver.of(studio.catalogue.types.icao("A320"), it.slug)!!.livery.fidelity == LiveryFidelity.NEUTRAL }}")
+        assertTrue(looks.isNotEmpty())
+    }
+
+    @Test
+    fun everyAirframeAndSpecialDesignIsDrawn() {
+        val catalogue = studio.catalogue
+        val neutral = studio.resolver.of(catalogue.types.icao("A320"), "no-such-airline")!!.livery
+        assertEquals(LiveryFidelity.NEUTRAL, neutral.fidelity)
+        catalogue.airframes.values.toList().chunked(60).forEachIndexed { i, part ->
+            AircraftGallery.sheet("airframes-$i", part.map { AircraftGallery.Shot(it.id, AircraftAppearance(null, it, neutral, null, null)) }, 6, 300, 150)
+        }
+        AircraftGallery.sheet("specials", catalogue.specials.values.flatMap { s ->
+            val look = AircraftAppearance(null, catalogue.airframes.getValue(catalogue.types.icao(s.type)!!.airframe), s.livery, studio.resolver.of(null, s.slug)!!.markSha, null, s.registration)
+            listOf(AircraftGallery.Shot("${s.registration} ${s.slug}", look), AircraftGallery.Shot("", look, AircraftView.orbit(153f, 11f, 5f)))
+        }, 4, 480, 250)
+    }
+}

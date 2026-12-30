@@ -46,6 +46,12 @@ internal object FlightReferenceNames {
         snapshot?.let { it.identities.resolve(carrierCode, flightNumber, departure, it.airlines) }
             ?: airlineBrandCode(carrierCode, flightNumber)?.let { ResolvedFlightCarrier(it, it, null) }
 
+    /** Every airline with an identity of its own, or nothing while the catalogue cannot be read. */
+    suspend fun carriers(): List<AirlineIdentity> {
+        ensureLoaded()
+        return snapshot?.identities?.carriers.orEmpty()
+    }
+
     fun airlineName(carrierCode: String?, flightNumber: String): String? =
         airlineIdentity(carrierCode, flightNumber, null)?.name
 

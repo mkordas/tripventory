@@ -47,8 +47,15 @@ internal object GlobeFrames {
     fun sun(iso: String): GlobeVector =
         GlobeVector.of(FlightJourneyEngine.subsolarPoint(Instant.parse(iso).toEpochMilliseconds()))
 
+    /** The production aircraft of [type] in the colours of [airline]. */
+    fun actor(type: String, airline: String): io.tripventory.compose.aircraft.AircraftActor = kotlinx.coroutines.runBlocking {
+        val studio = checkNotNull(io.tripventory.compose.aircraft.AircraftStudio.open())
+        val look = checkNotNull(studio.resolver.of(checkNotNull(studio.resolver.type(type)), airline))
+        io.tripventory.compose.aircraft.AircraftCast.prepare(studio, mapOf(type to look)).actors().getValue(type)
+    }
+
     fun journey(from: GeoCoordinate, to: GeoCoordinate, progress: Double, kind: GlobeRouteKind = GlobeRouteKind.ESTIMATED,
-                sun: GlobeVector? = null, shape: GlobeAircraftShape = GlobeAircraftShape.AIRBUS_A320, labels: Pair<String, String>? = null): GlobeScene {
+                sun: GlobeVector? = null, aircraft: String? = "A320", airline: String = "lot-polish-airlines", labels: Pair<String, String>? = null): GlobeScene {
         val (at, heading) = FlightJourneyEngine.interpolateGreatCircle(from, to, progress)
         fun line(a: GeoCoordinate, b: GeoCoordinate) = FlightRouteGeometry.greatCircle(a, b).map { GlobeVector.of(it) }
         return GlobeScene(
@@ -57,7 +64,7 @@ internal object GlobeFrames {
                 GlobeMarker(GlobeVector.of(from), GlobeMarkerKind.ORIGIN, labels?.first),
                 GlobeMarker(GlobeVector.of(to), GlobeMarkerKind.DESTINATION, labels?.second),
             ),
-            aircraft = GlobeAircraft(GlobeVector.of(at), heading, shape, live = kind == GlobeRouteKind.LIVE),
+            aircraft = GlobeAircraft(GlobeVector.of(at), heading, live = kind == GlobeRouteKind.LIVE, actor = aircraft?.let { actor(it, airline) }),
             subsolarPoint = sun,
         )
     }

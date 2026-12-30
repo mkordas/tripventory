@@ -1,0 +1,71 @@
+# Aircraft rendering
+
+> **Status:** Built (TV-1290). Checked in JVM tests and desktop Chromium. No physical phone has been measured.
+
+One system in `compose/aircraft` draws every aircraft of the app: on the flight page, on fleet and airline cards, on the journey globe and in the Travel film. It works offline from the first launch and adds no dependency.
+
+## Decision
+
+Airframes are built from parameters at run time, and a small Kotlin rasteriser draws them on the CPU. A z-buffer finds the visible triangle of every sample, and only that sample is shaded. Windows, doors, cockpit glass, stripes, marks and words are evaluated there from formulas, so none of them is an object, a texture or a draw call.
+
+| Question | Choice | Why |
+| --- | --- | --- |
+| Meshes at build time or at run time | Run time | The parameters of all airframes take about 31 KB. Four levels of detail of every airframe as buffers would take tens of megabytes. Building the largest mesh takes less than a millisecond on a desktop. |
+| GPU engine or own rasteriser | Own rasteriser | An engine adds megabytes and a second canvas on Web. The aircraft covers a small part of the screen, and a still picture needs no renderer at all. The export must give the same pixels in every worker. |
+| Liveries as textures or as a language | Language | One livery takes about 200 bytes and stays sharp at every size. |
+
+This is not a second globe or a general 3D engine. It draws one aircraft into one transparent bitmap.
+
+## Parts
+
+| Part | File |
+| --- | --- |
+| Parameters of an airframe and of its family | `AircraftAirframe.kt`, `files/aircraft/airframes.tsv` |
+| Mesh in four levels of detail | `AircraftGeometry.kt`, `AircraftMesh.kt` |
+| Type from an ICAO designator, IATA code, name or unknown variant | `AircraftTypes.kt`, `files/aircraft/types.tsv` |
+| Livery language and rows | `AircraftLivery.kt`, `files/aircraft/liveries.tsv`, `specials.tsv` |
+| Choice of a livery, composed liveries, representatives for cards | `AircraftAppearance.kt` |
+| Words and airline marks | `AircraftDecals.kt`, `files/aircraft/glyphs.tsv`, existing airline artwork |
+| Shading of one sample, and the rasteriser | `AircraftPaint.kt`, `AircraftRaster.kt` |
+| Shared caches and thumbnails | `AircraftStudio.kt` |
+| Still picture and turnable stage | `AircraftPicture.kt` |
+| Moving aircraft for the globe and the film | `AircraftActor.kt` |
+| Saved flights to aircraft | `AircraftFlights.kt` |
+| Cards and the panel on the flight page | `AircraftCards.kt` |
+
+## Add an aircraft, a type or an airline
+
+- **Variant:** one row in `airframes.tsv` that names its base and only the values that differ.
+- **Type:** one row in `types.tsv` with its airframe, codes, names and real operators.
+- **Livery:** one row in `liveries.tsv`. The comment at the top of `AircraftLivery.kt` explains the language. Give older designs a last day.
+- **New mark or serif letter:** run `python3 scripts/generate-aircraft-liveries.py`. It measures the colours of bundled marks once and never runs in the app.
+- Render the sheets with `./gradlew :composeApp:jvmTest --tests '*AircraftGalleryTest*'` and look at both sides in `composeApp/build/aircraft-gallery`.
+
+## Which livery
+
+1. The airframe itself, when `specials.tsv` knows its registration. The airline, the type and the day must agree.
+2. The livery of the airline for this family.
+3. The livery of the airline.
+4. A livery composed from the colours of its bundled mark.
+5. A neutral aircraft.
+
+The operating airline comes first. The seller is used only when the operator is unknown or has no livery. The day of the flight decides between an old and a new design.
+
+**Honesty:** the flight page says in words whether the livery is simplified, composed or unknown, and that the actual aircraft may have looked different. An unknown type shows only the tail of the airline and names no model. On the globe and in the film an unknown type keeps its plain silhouette.
+
+## Which aircraft on a card
+
+- **Airline:** the type the traveller flew most with it, then the type it is known for, then a type it is known to have flown.
+- **Model:** the airline the traveller flew most on it, then that of the last flight on it, then a real operator that the three cards before do not show. A model without a known operator stays neutral.
+
+The same history always gives the same choice.
+
+## Cost
+
+- A card draws its picture once, after it comes into view, at its size in pixels. Afterwards it is a bitmap. Equal pictures are drawn once for all cards, and a card that leaves the screen cancels its request.
+- Thumbnails are kept in a least-recently-used cache of at most 12 MB. There is no disk cache: a picture is made again faster than it would be read and decoded.
+- The stage on the flight page draws only when its angle or size changes. It stops while it is out of view or the app is in the background.
+- An actor quantises its angles to a quarter of a degree and reuses its picture while they stay the same.
+- Memory pressure on Android and iOS empties all caches.
+
+A film file holds the type and the airline of a leg, never the registration.

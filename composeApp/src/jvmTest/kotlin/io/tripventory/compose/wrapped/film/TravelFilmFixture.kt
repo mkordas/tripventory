@@ -2,6 +2,7 @@ package io.tripventory.compose.wrapped.film
 
 import io.tripventory.compose.RouteAirspace
 import io.tripventory.shared.domain.FlightDistanceCalculator
+import io.tripventory.shared.domain.wrapped.TravelFilmAircraft
 import io.tripventory.shared.domain.wrapped.TravelFilmData
 import io.tripventory.shared.domain.wrapped.TravelFilmFlight
 import io.tripventory.shared.domain.wrapped.TravelFilmHighlightKind
@@ -63,6 +64,15 @@ internal object TravelFilmFixture {
         val a = from.coordinate
         val b = to.coordinate
         return TravelFilmLeg(kind, from, to, if (a != null && b != null) FlightDistanceCalculator.greatCircleKm(a, b) else null)
+    }
+
+    /** The same film with a recorded aircraft on every flight, each time another one. */
+    fun withAircraft(film: TravelFilmData): TravelFilmData {
+        val fleet = listOf("A20N" to "wizz-air", "A388" to "emirates", "B788" to "lot-polish-airlines", "AT76" to "air-new-zealand", "B738" to "ryanair", "A359" to "qatar-airways", "B748" to "lufthansa")
+        var n = 0
+        return film.copy(legs = film.legs.map { leg ->
+            if (leg.kind != TravelFilmKind.FLIGHT) leg else fleet[n++ % fleet.size].let { (type, airline) -> leg.copy(aircraft = TravelFilmAircraft(type, airline)) }
+        })
     }
 
     val recordedFerry = ferry(GDY, KAA).copy(distanceKm = 311.4, distanceEstimated = false, track = listOf(

@@ -53,7 +53,7 @@ Scores are the implementer's judgement on a 0–10 scale, not measurements. A an
 | Faint grey dashes | Itinerary abandoned by a diversion |
 
 - A finished flight is lit as it was then. If the instant is unknown, light is neutral and shows no day or night.
-- The aircraft has no invented pitch, roll or altitude. Its small lift only separates it from its shadow. It has no livery. Unknown types use a generic jet.
+- The aircraft has no invented pitch, roll or altitude. A known type is drawn by the [aircraft renderer](AIRCRAFT_RENDERING.md) in the colours of its airline. An unknown type is a plain silhouette without a livery.
 - The Satellite style shows July land colours in every season. No clouds or weather are drawn.
 
 ### Cinematic camera and motion

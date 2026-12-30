@@ -107,22 +107,24 @@ class GlobeRendererTest {
         assertNull(GlobeRings.build(WorldMapRing("XX", floatArrayOf(0f, 0f, 1f, 1f), 0f, 1f, 0f, 1f)), "A degenerate outline is skipped.")
     }
 
+    /** The aircraft changes the picture where it flies, and a flight without a type shows a silhouette that depends on nothing. */
     @Test
-    fun aircraftTypesShareOneMappingAndAGenericFallback() {
-        val expected = mapOf(
-            "A320" to GlobeAircraftShape.AIRBUS_A320, "a21n" to GlobeAircraftShape.AIRBUS_A320, "A333" to GlobeAircraftShape.AIRBUS_A330,
-            "A359" to GlobeAircraftShape.AIRBUS_A350, "A388" to GlobeAircraftShape.AIRBUS_A380, "B738" to GlobeAircraftShape.BOEING_737,
-            "B38M" to GlobeAircraftShape.BOEING_737, "B744" to GlobeAircraftShape.BOEING_747, "B77W" to GlobeAircraftShape.BOEING_777,
-            "B789" to GlobeAircraftShape.BOEING_787, "CRJ9" to GlobeAircraftShape.REGIONAL_JET, "AT76" to GlobeAircraftShape.TURBOPROP,
-            "DH8D" to GlobeAircraftShape.TURBOPROP, "C172" to GlobeAircraftShape.LIGHT_PROPELLER,
-            null to GlobeAircraftShape.GENERIC_JET, "" to GlobeAircraftShape.GENERIC_JET, "ZZZZ" to GlobeAircraftShape.GENERIC_JET,
-        )
-        for ((code, shape) in expected) assertEquals(shape, GlobeAircraftShape.forIcao(code), "$code")
-        for (shape in GlobeAircraftShape.entries) {
-            val faces = GlobeAircraftMesh.of(shape).faces
-            assertTrue(faces.size in 40..900, "$shape has ${faces.size} faces")
-            assertTrue(faces.all { f -> f.corners.all { abs(it.x) <= 0.75 && abs(it.y) <= 0.75 && abs(it.z) <= 0.5 } }, "$shape is out of proportion")
+    fun aKnownAircraftIsDrawnAsItselfAndAnUnknownOneAsAPlainSilhouette() {
+        val phone = GlobeFrames.viewport(390, 560, 1f)
+        fun colours(scene: GlobeScene): Int {
+            val at = scene.aircraft!!
+            val pose = GlobeFraming.chase(at.position, at.headingDegrees, 0.0, GlobeFraming.CHASE_TILT, GlobeFraming.CHASE_RANGE)
+            val pixels = org.jetbrains.skia.Bitmap.makeFromImage(GlobeFrames.render(scene, pose, phone, 1f))
+            val c = phone.view(pose).project(at.position)!!
+            var yellow = 0
+            for (x in c.x.toInt() - 50..c.x.toInt() + 50) for (y in c.y.toInt() - 50..c.y.toInt() + 50) {
+                val p = pixels.getColor(x, y)
+                if ((p shr 16 and 255) > 150 && (p and 255) < 70) yellow++
+            }
+            return yellow
         }
+        assertTrue(colours(GlobeFrames.journey(GlobeFrames.LHR, GlobeFrames.JFK, 0.5, aircraft = "A320", airline = "spirit-airlines")) > 100, "The livery is missing")
+        assertEquals(0, colours(GlobeFrames.journey(GlobeFrames.LHR, GlobeFrames.JFK, 0.5, aircraft = null)), "An unknown aircraft wears no livery")
     }
 
     /** CPU cost of one moving frame; printed for the qualification record and never asserted, because machines differ. */
@@ -166,11 +168,11 @@ class GlobeRendererTest {
             GlobeFrames.save(GlobeFrames.render(scene, chase, phone, 2f), "$name-chase-phone")
         }
         both("short", GlobeFrames.journey(GlobeFrames.KRK, GlobeFrames.CDG, 0.45, sun = GlobeFrames.sun("2025-06-15T09:20:00Z"), labels = "KRK" to "CDG"))
-        val atlantic = GlobeFrames.journey(GlobeFrames.LHR, GlobeFrames.JFK, 0.5, GlobeRouteKind.RECORDED, GlobeFrames.sun("2025-10-15T19:20:00Z"), GlobeAircraftShape.BOEING_787, "LHR" to "JFK")
+        val atlantic = GlobeFrames.journey(GlobeFrames.LHR, GlobeFrames.JFK, 0.5, GlobeRouteKind.RECORDED, GlobeFrames.sun("2025-10-15T19:20:00Z"), "B789", "british-airways", "LHR" to "JFK")
         both("atlantic", atlantic)
         GlobeFrames.save(GlobeFrames.render(atlantic, GlobeFrames.fitted(atlantic, wide), wide, 1.5f, shaders = false), "atlantic-fallback-wide")
-        both("pacific", GlobeFrames.journey(GlobeFrames.AKL, GlobeFrames.LAX, 0.35, GlobeRouteKind.LIVE, GlobeFrames.sun("2025-01-15T05:20:00Z"), GlobeAircraftShape.BOEING_777, "AKL" to "LAX"))
-        both("polar", GlobeFrames.journey(GlobeFrames.HEL, GlobeFrames.NRT, 0.5, shape = GlobeAircraftShape.AIRBUS_A350, labels = "HEL" to "NRT"))
+        both("pacific", GlobeFrames.journey(GlobeFrames.AKL, GlobeFrames.LAX, 0.35, GlobeRouteKind.LIVE, GlobeFrames.sun("2025-01-15T05:20:00Z"), "B77W", "air-new-zealand", "AKL" to "LAX"))
+        both("polar", GlobeFrames.journey(GlobeFrames.HEL, GlobeFrames.NRT, 0.5, aircraft = "A359", airline = "finnair", labels = "HEL" to "NRT"))
     }
 
     @Test
@@ -199,7 +201,7 @@ class GlobeRendererTest {
         if (System.getenv("TRIPVENTORY_GLOBE_FRAMES").isNullOrBlank()) return
         val phone = GlobeFrames.viewport(390, 560, 2f, top = 132, bottom = 64)
         val wide = GlobeFrames.viewport(980, 800, 1.5f, top = 70)
-        val atlantic = GlobeFrames.journey(GlobeFrames.LHR, GlobeFrames.JFK, 0.5, GlobeRouteKind.RECORDED, GlobeFrames.sun("2025-10-15T19:20:00Z"), GlobeAircraftShape.BOEING_787, "LHR" to "JFK")
+        val atlantic = GlobeFrames.journey(GlobeFrames.LHR, GlobeFrames.JFK, 0.5, GlobeRouteKind.RECORDED, GlobeFrames.sun("2025-10-15T19:20:00Z"), "B789", "british-airways", "LHR" to "JFK")
         val short = GlobeFrames.journey(GlobeFrames.KRK, GlobeFrames.CDG, 0.45, sun = GlobeFrames.sun("2025-06-15T09:20:00Z"), labels = "KRK" to "CDG")
         GlobeFrames.save(GlobeFrames.render(atlantic, GlobeFrames.fitted(atlantic, wide), wide, 1.5f, style = GlobeStyle.SATELLITE), "sat-atlantic-wide")
         GlobeFrames.save(GlobeFrames.render(short, GlobeFrames.fitted(short, phone), phone, 2f, style = GlobeStyle.SATELLITE), "sat-short-phone")
