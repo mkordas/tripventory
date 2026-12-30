@@ -1,11 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:1236": {
-      "owner": "dot-a0330-roadtrip-viewport",
-      "expectedHead": "3e29b8fb33a824d36353f80b3a16c2a4ecbae5ab",
-      "baseHead": "8e1ff968adc30cd3262ce0678e90b7817d151a4b",
-      "leaseUntil": "2026-12-30T02:36:17.628Z"
-    }
-  }
+  "leases": {}
 }
