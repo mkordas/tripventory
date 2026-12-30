@@ -85,3 +85,15 @@ Select each available aspect ratio. Keep the application visible until validatio
 ### Android preview v2 feedback
 
 The owner reported that the v2 preview worked on their phone after testing the revised framing, background export and performance changes. This feedback covers the standalone synthetic build (version code 13). Device model, Android version, codec, timing and per-profile measurements were not supplied. Production qualification and distribution clearance remain separate.
+
+## TV-551 · iPhone preview
+
+In Xcode 27 open `iosApp/Tripventory.xcodeproj`, select **Tripventory MP4** and run Debug on a signed development iPhone (iOS 15+). This scheme passes `-mp4-preview` to the regular app target. Use a test device or a separate development bundle ID if you have an existing installation. No login, network service or Photos read access is needed. The standalone sample screen is Polish, like the Android sample. Release ignores the argument.
+
+1. For each offered format tap **Eksportuj film**. The preflight checks writer settings. Actual hardware encoding and decoded output must still succeed. Expect one silent H.264 track, 2160 × 3840 or 2160 × 2700, 600 samples at n/60 seconds, 10 seconds total. The app decodes all samples and checks RGB PSNR on frames 0, 157 and 599 against the shared renderer at a minimum of 30 dB.
+2. Record the device, OS, profile, elapsed time including verification, minimum PSNR and peak memory in Instruments. Repeat under limited disk space, thermal pressure and cancellation during rendering and verification. Only the last verified file should remain after retry. The private temporary file may be evicted by iOS.
+3. Press Home and lock the phone. On iOS 26+ the app requests continued processing. If the scheduler declines, or on earlier iOS, UIKit grants only limited time. Verify expiration cancels cleanly and the previous result is playable. Force quit, relaunch via the scheme and check cleanup.
+4. Tap **Odtwórz**, **Zapisz w Zdjęciach** and **Udostępnij**. Verify denial of Photos add-only access leaves sharing available. Confirm that no save or upload happens automatically.
+5. Run `./gradlew verifyIosXcode` on macOS and the hardware-only `TripventoryLaunchTests/testWrappedMovieOnPhone` on an eligible iPhone. The simulator launch test alone does not qualify an encoder.
+
+This preview uses the same synthetic frame source as Android. TV-554 and the distribution review remain separate from this test. No production iOS export capability is advertised.

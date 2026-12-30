@@ -4,24 +4,44 @@ import ComposeApp
 import GoogleSignIn
 
 @main
+@MainActor
 struct TripventoryApp: App {
+    #if DEBUG
+    init() {
+        // Register early even when iOS relaunches Debug without Xcode's arguments.
+        if #available(iOS 26.0, *) { MoviePreviewModel.shared.registerBackgroundWork() }
+    }
+    #endif
+
     var body: some Scene {
         WindowGroup {
-            TripventoryComposeRoot()
-                .ignoresSafeArea()
-                .onReceive(NotificationCenter.default.publisher(for: Notification.Name("Tripventory.GoogleSignIn.RestoreRequested"))) { _ in
-                    restoreGoogleSession()
-                }
-                .onReceive(NotificationCenter.default.publisher(for: Notification.Name("Tripventory.GoogleSignIn.SignInRequested"))) { _ in
-                    signInWithGoogle()
-                }
-                .onReceive(NotificationCenter.default.publisher(for: Notification.Name("Tripventory.GoogleSignIn.SignOutRequested"))) { _ in
-                    GIDSignIn.sharedInstance.signOut()
-                }
-                .onOpenURL { url in
-                    _ = GIDSignIn.sharedInstance.handle(url)
-                }
+            #if DEBUG
+            if ProcessInfo.processInfo.arguments.contains("-mp4-preview") {
+                MoviePreview()
+            } else {
+                normalRoot
+            }
+            #else
+            normalRoot
+            #endif
         }
+    }
+
+    private var normalRoot: some View {
+        TripventoryComposeRoot()
+            .ignoresSafeArea()
+            .onReceive(NotificationCenter.default.publisher(for: Notification.Name("Tripventory.GoogleSignIn.RestoreRequested"))) { _ in
+                restoreGoogleSession()
+            }
+            .onReceive(NotificationCenter.default.publisher(for: Notification.Name("Tripventory.GoogleSignIn.SignInRequested"))) { _ in
+                signInWithGoogle()
+            }
+            .onReceive(NotificationCenter.default.publisher(for: Notification.Name("Tripventory.GoogleSignIn.SignOutRequested"))) { _ in
+                GIDSignIn.sharedInstance.signOut()
+            }
+            .onOpenURL { url in
+                _ = GIDSignIn.sharedInstance.handle(url)
+            }
     }
 
     private func configureGoogle() -> Bool {

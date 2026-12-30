@@ -61,7 +61,13 @@ def main() -> None:
         require(entry["NSPrivacyCollectedDataTypeLinked"] is True, "iOS linked data declaration changed unexpectedly")
         require(entry["NSPrivacyCollectedDataTypeTracking"] is False, "iOS tracking declaration changed unexpectedly")
         require(entry["NSPrivacyCollectedDataTypePurposes"] == ["NSPrivacyCollectedDataTypePurposeAppFunctionality"], "iOS purpose declaration changed unexpectedly")
-    require(manifest["NSPrivacyAccessedAPITypes"] == [], "Audit direct required-reason APIs before adding declarations")
+    require(manifest["NSPrivacyAccessedAPITypes"] == [{
+        "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryDiskSpace",
+        "NSPrivacyAccessedAPITypeReasons": ["E174.1"],
+    }], "Only local pre-write capacity checks are declared for the MP4 preview")
+    movie = (ROOT / "iosApp/Tripventory/MotionMovie.swift").read_text(encoding="utf-8")
+    require(movie.startswith("#if DEBUG") and ".volumeAvailableCapacityKey" in movie,
+            "Reaudit disk capacity access if the diagnostic writer moves to production or is removed")
     language = (ROOT / "composeApp/src/iosMain/kotlin/io/tripventory/compose/platform/PlatformLanguage.kt").read_text(encoding="utf-8")
     require("NSLocale.preferredLanguages" in language and "AppleLanguages" not in language and "NSUserDefaults" not in language,
             "Use the supported system language API rather than a system-written defaults key")

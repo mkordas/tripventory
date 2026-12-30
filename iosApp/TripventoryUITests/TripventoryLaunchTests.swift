@@ -1,7 +1,45 @@
 import XCTest
 
-/// Native launch smoke test only. Product UI, validation and networking remain in Kotlin.
+/// Native launch checks and opt-in synthetic MP4 verification.
 final class TripventoryLaunchTests: XCTestCase {
+    func testMoviePreviewLaunchesOnlyWithDebugArgument() {
+        let app = XCUIApplication()
+        app.launchArguments = ["-mp4-preview"]
+        app.launch()
+        XCTAssertTrue(app.staticTexts["movie-status"].waitForExistence(timeout: 20))
+        let ready = app.buttons["movie-start"]
+        let unsupported = app.staticTexts["Na tym urządzeniu eksport 4K jest niedostępny."]
+        XCTAssertTrue(ready.waitForExistence(timeout: 8) || unsupported.exists)
+    }
+
+    #if !targetEnvironment(simulator)
+    func testWrappedMovieOnPhone() throws {
+        let app = XCUIApplication()
+        app.launchArguments = ["-mp4-preview"]
+        app.launch()
+        let start = app.buttons["movie-start"]
+        try XCTSkipUnless(start.waitForExistence(timeout: 15), "No 4K profile offered")
+        let offered = ["9:16", "4:5"].filter { app.buttons[$0].exists }
+        XCTAssertFalse(offered.isEmpty)
+        for label in offered {
+            app.buttons[label].tap()
+            start.tap()
+            let cancel = app.buttons["movie-cancel"]
+            XCTAssertTrue(cancel.waitForExistence(timeout: 10))
+            cancel.tap()
+            XCTAssertTrue(start.waitForExistence(timeout: 30))
+            XCTAssertEqual(app.staticTexts["movie-status"].label, "Anulowano eksport.")
+            start.tap()
+            XCTAssertTrue(cancel.waitForExistence(timeout: 10))
+            XCUIDevice.shared.press(.home)
+            app.activate()
+            XCTAssertTrue(start.waitForExistence(timeout: 600))
+            XCTAssertTrue(app.staticTexts["movie-status"].label.contains("600 klatek"))
+            XCTAssertTrue(app.buttons["Udostępnij"].exists)
+        }
+    }
+    #endif
+
     func testSharedComposeOverviewLaunches() {
         let app = XCUIApplication()
         app.launch()
