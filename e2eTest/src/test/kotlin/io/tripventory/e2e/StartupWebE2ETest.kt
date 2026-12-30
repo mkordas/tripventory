@@ -354,23 +354,21 @@ class StartupWebE2ETest : WebE2ESupport() {
     @Tag("hidpi")
     @Tag("touch")
     fun `interrupted first frame rebuilds real Compose and accepts input`() = withFailureArtifact {
-        // Interrupt one frame without replacing Compose or its API responses.
+        // Signal the error during real GPU setup, leaving Compose and browser callbacks intact.
         page.addInitScript("""
             (() => {
-                const raf = window.requestAnimationFrame;
+                const getContext = HTMLCanvasElement.prototype.getContext;
                 window.rebuilds = 0;
                 window.addEventListener("tripventory-recreate-viewport", () => window.rebuilds++);
-                window.requestAnimationFrame = function(callback) {
-                    return raf.call(window, time => {
-                        const host = document.querySelector("#tripventory-app compose-component");
-                        if (!window.interruptedHost && host && !performance.getEntriesByName("tv:first-compose-frame").length) {
-                            window.interruptedHost = host;
-                            window.requestAnimationFrame = raf;
-                            window.dispatchEvent(new ErrorEvent("error", {error: new RangeError("SYNTH_TEST")}));
-                            return;
-                        }
-                        callback(time);
-                    });
+                HTMLCanvasElement.prototype.getContext = function(type, ...args) {
+                    const context = getContext.call(this, type, ...args);
+                    const host = document.querySelector("#tripventory-app compose-component");
+                    if (type === "webgl2" && this.isConnected && host && context) {
+                        HTMLCanvasElement.prototype.getContext = getContext;
+                        window.interruptedHost = host;
+                        window.dispatchEvent(new ErrorEvent("error", {error: new RangeError("SYNTH_TEST")}));
+                    }
+                    return context;
                 };
             })();
         """.trimIndent())

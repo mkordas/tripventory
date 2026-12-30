@@ -184,7 +184,7 @@
         recoveryDeadline = setTimeout(() => failed(reason), 15000);
         setTimeout(() => {
           // A delayed first draw may already have revealed a healthy viewport.
-          if (!recovering) return;
+          if (!recovering || rebuilt) return;
           // Only a real remount consumes the single retry. A late successful
           // draw must leave recovery available for a later GPU loss.
           rebuilt = true;
