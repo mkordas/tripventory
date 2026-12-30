@@ -34,6 +34,7 @@ import io.tripventory.shared.offline.SyncSummary
 import io.tripventory.shared.offline.PendingMutation
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
@@ -382,12 +383,12 @@ internal class AppSessionController(
         try {
             loadMyFlightsForSessionLocked(session)
         } finally {
-            // A denied, superseded or cancelled current attempt may return before
-            // completing both grants. Never leave a cold or retried list spinning.
-            if (sessionActive(session) && _flightHistoryAvailability.value == FlightHistoryAvailability.LOADING) {
-                _flightHistoryAvailability.value = cachedHistoryAvailability().takeUnless {
-                    it == FlightHistoryAvailability.LOADING
-                } ?: FlightHistoryAvailability.UNAVAILABLE
+            // A refused durable grant or superseded read can return before the final
+            // availability transition. Never acknowledge denied data or an obsolete session.
+            if (kotlinx.coroutines.currentCoroutineContext().isActive && sessionActive(session) &&
+                _flightHistoryAvailability.value == FlightHistoryAvailability.LOADING) {
+                _flightHistoryAvailability.value = if (_state.value.savedFlights.isEmpty())
+                    FlightHistoryAvailability.UNAVAILABLE else FlightHistoryAvailability.PARTIAL
             }
         }
     }
@@ -435,6 +436,15 @@ internal class AppSessionController(
         kotlinx.coroutines.currentCoroutineContext().ensureActive()
         if (!sessionActive(session)) return
         if (!readCache.currentPrivateRead(timedKey, timedAttempt)) return
+        // A cold list can show freshly authorized timed rows while the independent
+        // historical source/receipt is pending. Do not expose a recovered denial,
+        // a changed cached historical month, a total, or any offline receipt early.
+        val freshTimedRows = timed.getOrNull()?.takeIf { it.isNotEmpty() }
+        if (freshTimedRows != null && !timedRecovery && !readCache.privateReadDenied(timedKey) &&
+            _flightHistoryAvailability.value == FlightHistoryAvailability.LOADING && _state.value.savedFlights.isEmpty()) {
+            timedHistoryKnown = true
+            _state.update { current -> AddFlightReducer.reduce(current, FlightsLoaded(freshTimedRows.map { it.toSavedOption() })) }
+        }
         // Retire the previous generation before opening a new date-only attempt.
         lateDateReceipt?.cancel()
         lateDateReceipt = null
