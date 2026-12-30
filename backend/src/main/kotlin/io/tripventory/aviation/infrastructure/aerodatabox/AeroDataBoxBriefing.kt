@@ -34,7 +34,7 @@ internal fun JsonNode.photoReference(): FlightPhotoDto? {
 }
 
 internal fun AeroDataBoxClient.flightMedians(number: String): FlightDetailTimesDto? {
-    val response = get(AeroDataBoxClient.Operation.DETAIL, waitForPacing = true) {
+    val response = get(AeroDataBoxClient.Operation.DETAIL_DELAYS, waitForPacing = true) {
         it.path("/flights/{number}/delays").build(number)
     } ?: return FlightDetailTimesDto(delaysAvailable = true)
     if (!response.label("number")?.filterNot(Char::isWhitespace).equals(number, true)) return null

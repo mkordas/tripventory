@@ -212,6 +212,28 @@ class AeroDataBoxClientTest {
     }
 
     @Test
+    fun `punctuality reserves three detail units without consuming the search reserve`() {
+        val protectedClient = fakeAeroDataBoxClient(builder.build(), clock, metrics, quota = 5)
+        server.expect(requestTo("$base/delays")).andRespond(withNoContent())
+        server.expect(requestTo("$base/detail")).andRespond(withNoContent())
+        server.expect(requestTo("$base/search")).andRespond(withNoContent())
+        assertNull(protectedClient.get(AeroDataBoxClient.Operation.DETAIL_DELAYS) { it.path("/delays").build() })
+        clock.advanceSeconds(1)
+        assertFailsWith<ServiceUnavailableException> {
+            protectedClient.get(AeroDataBoxClient.Operation.DETAIL_PLAN) { it.path("/plan").build() }
+        }
+        assertEquals(1.0, errors("detail_reserve"))
+        assertNull(protectedClient.get(AeroDataBoxClient.Operation.DETAIL) { it.path("/detail").build() })
+        clock.advanceSeconds(1)
+        assertFailsWith<ServiceUnavailableException> {
+            protectedClient.get(AeroDataBoxClient.Operation.DETAIL_DELAYS) { it.path("/delays").build() }
+        }
+        assertEquals(1.0, errors("quota"))
+        assertNull(protectedClient.get { it.path("/search").build() })
+        server.verify()
+    }
+
+    @Test
     fun `older success cannot erase a newer failure`() {
         val started = CountDownLatch(1)
         val release = CountDownLatch(1)

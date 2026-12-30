@@ -35,9 +35,11 @@ internal class AeroDataBoxDetailTimes(
     private val zones: (Pair<java.util.UUID, java.util.UUID>) -> Pair<ZoneId, ZoneId>?,
 ) : FlightDetailTimesProvider {
     override fun lookup(leg: DetailLeg): FlightDetailTimesDto? {
+        // Statistics are public cohorts keyed only by flight number, not a
+        // timetable lookup requiring the recorded leg's historical time zones.
+        if (leg.delays) return if (delays) client.flightMedians(leg.number) else null
         // Historical airport codes may have been reassigned since the flight.
         val (origin, destination) = zones(leg.airportIds) ?: return null
-        if (leg.delays) return if (delays) client.flightMedians(leg.number) else null
         val operation = if (plan) AeroDataBoxClient.Operation.DETAIL_PLAN else AeroDataBoxClient.Operation.DETAIL
         val items = client.numberItems(leg.number, leg.date, operation) ?: return null
         // Imports may have saved the delayed time as the schedule. Never guess between repeat legs.
