@@ -28,6 +28,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -245,16 +247,33 @@ internal fun EntityGeometryMap(
         Box(Modifier.fillMaxWidth().height(height).testTag("entity-geometry-map")) {
             Canvas(Modifier.matchParentSize().then(
                 if (markerDrawing != null) Modifier.testTag("entity-geometry-art-ready-${artState.name.lowercase()}") else Modifier
-            ).clip(RoundedCornerShape(corner)).background(ocean).semantics { contentDescription = description }) {
+            ).clip(RoundedCornerShape(corner)).background(ocean)
+                .then(if (regional && dark) Modifier.background(Brush.radialGradient(listOf(Color(0xFF173252), ocean))) else Modifier)
+                .semantics { contentDescription = description }) {
                 clipRect {
                     withTransform({
                         translate(viewport.translateX, viewport.translateY)
                         scale(viewport.zoom, viewport.zoom, pivot = Offset.Zero)
                     }) {
                         inset(0f, 0f, size.width - widthPx, size.height - baseHeight) {
+                            // A soft glow under the coast lifts the land off the water.
+                            if (regional) for (width in listOf(14f, 8f, 4f)) atlases.forEach { atlas -> atlas.rings.forEach {
+                                drawPath(it.path, accent.copy(alpha = 0.07f), style = Stroke(width = width.dp.toPx() / viewport.zoom))
+                            } }
                             atlases.forEach { atlas -> atlas.rings.forEach { drawPath(it.path, land) } }
                             atlases.forEach { atlas -> atlas.rings.forEach { drawPath(it.path, border, style = Stroke(width = 0.9.dp.toPx() / viewport.zoom)) } }
                             drawEntity(shape, accent, scale = 1f / viewport.zoom, skipPoint = markerDrawing != null)
+                        }
+                    }
+                    // Whole-degree graticule, like a printed atlas plate.
+                    if (regional) shape.points.firstOrNull()?.let { point ->
+                        val lat = kotlin.math.round(point.latitude)
+                        val lon = kotlin.math.round(point.longitude)
+                        val ink = accent.copy(alpha = 0.13f)
+                        val dash = PathEffect.dashPathEffect(floatArrayOf(2.dp.toPx(), 4.dp.toPx()))
+                        for (step in -14..14 step 2) {
+                            drawLine(ink, screen(lon + step, lat - 16), screen(lon + step, lat + 16), 1.dp.toPx(), pathEffect = dash)
+                            drawLine(ink, screen(lon - 16, lat + step), screen(lon + 16, lat + step), 1.dp.toPx(), pathEffect = dash)
                         }
                     }
                     if (contextCenterLon != null) {
@@ -277,15 +296,17 @@ internal fun EntityGeometryMap(
                                 val km = steps.firstOrNull { it * pxPerKm <= 82.dp.toPx() }
                                 if (km != null) {
                                     val scaleText = labelMeasurer.measure("$km km", style = labelStyle)
-                                    val end = size.width - 16.dp.toPx()
+                                    val end = if (regional) 16.dp.toPx() + km * pxPerKm else size.width - 16.dp.toPx()
                                     val start = end - km * pxPerKm
-                                    val baseline = size.height - 16.dp.toPx()
+                                    // The hero card covers the foot of a regional map.
+                                    val baseline = if (regional) scaleText.size.height + 16.dp.toPx() else size.height - 16.dp.toPx()
                                     val top = baseline - scaleText.size.height - 6.dp.toPx()
-                                    val left = minOf(start, end - scaleText.size.width)
-                                    val area = Rect(left - 8.dp.toPx(), top - 4.dp.toPx(), size.width, size.height)
+                                    val textLeft = if (regional) start else end - scaleText.size.width
+                                    val left = minOf(start, textLeft)
+                                    val area = Rect(left - 8.dp.toPx(), top - 4.dp.toPx(), if (regional) maxOf(end, start + scaleText.size.width) else size.width, if (regional) baseline else size.height)
                                     if (avoided.none { it.overlaps(area) }) {
                                         avoided.add(area)
-                                        drawText(scaleText, topLeft = Offset(end - scaleText.size.width, top))
+                                        drawText(scaleText, topLeft = Offset(textLeft, top))
                                         drawLine(ink, Offset(start, baseline), Offset(end, baseline), 1.5.dp.toPx())
                                         for (x in listOf(start, end)) {
                                             drawLine(ink, Offset(x, baseline), Offset(x, baseline - 4.dp.toPx()), 1.5.dp.toPx())
