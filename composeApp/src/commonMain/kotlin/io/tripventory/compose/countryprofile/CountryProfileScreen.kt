@@ -168,10 +168,14 @@ internal fun CountryProfileScreen(
                 val p = profile!!
                 val offline = p.dataVersion == "offline"
                 val landing = offline || activeSection == "landing"
-                var manualAllowed by remember(countryKey, p.allowManualCountryMarking) {
+                // A live refusal is authoritative. Only the bundled offline profile can
+                // consult the current owner's previously stored consent.
+                var manualAllowed by remember(api, readCache, countryKey, p.allowManualCountryMarking, offline) {
                     mutableStateOf(
-                        p.allowManualCountryMarking ||
-                            readCache?.load(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer())?.allowManualCountryMarking == true
+                        if (!offline) p.allowManualCountryMarking
+                        else readCache?.takeUnless { it.privateReadDenied(OfflineReadCache.KEY_COUNTRIES_PROGRESS) }
+                            ?.load(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer())
+                            ?.allowManualCountryMarking == true
                     )
                 }
                 var visitComposerOpen by remember(countryKey) { mutableStateOf(false) }

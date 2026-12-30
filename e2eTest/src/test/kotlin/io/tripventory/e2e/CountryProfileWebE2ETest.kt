@@ -1,8 +1,12 @@
 package io.tripventory.e2e
 
+import com.google.gson.JsonParser
+import com.microsoft.playwright.Route
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
+import java.time.LocalDate
+import java.time.ZoneOffset
 
 /** End-to-end Web verification for the interactive Country Profile (`#/country/<key>`). */
 class CountryProfileWebE2ETest : WebE2ESupport() {
@@ -10,6 +14,7 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
     @Tag("smoke")
     @Tag("mobile")
     fun `country profile opens directly on phone, switches tabs, toggles checklist and opens landing view`() = withFailureArtifact {
+        stubFreshFxFixture()
         page.navigate("$webBaseUrl/#/country/ISL")
         val screen = page.locator("#country-profile-screen")
         assertThat(screen).isVisible()
@@ -88,6 +93,80 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
         page.locator("#cp-emergency-numbers").scrollComposeIntoView(bottomInset = 32.0, minimumStableMillis = 250L)
         captureEvidence("country-profile-emergency-phone")
 
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun `country quick visit consent preserves preferences changed in another session`() = withFailureArtifact {
+        fun preferences(json: String): com.google.gson.JsonObject {
+            val response = httpClient.send(
+                backendRequest("/api/v1/countries/preferences").header("Content-Type", "application/json")
+                    .PUT(java.net.http.HttpRequest.BodyPublishers.ofString(json)).build(),
+                java.net.http.HttpResponse.BodyHandlers.ofString(),
+            )
+            check(response.statusCode() == 200) { "Could not set fixture preferences: ${response.statusCode()}" }
+            return com.google.gson.JsonParser.parseString(response.body()).asJsonObject
+        }
+        fun selected(progress: com.google.gson.JsonObject) = progress.getAsJsonArray("categoryProgress")
+            .map { it.asJsonObject }.filter { it["included"].asBoolean }.map { it["code"].asString }.toSet()
+
+        preferences("""{"includedCategoryCodes":["UN_MEMBER_STATE"],"allowManualCountryMarking":false}""")
+        page.navigate("$webBaseUrl/#/country/ISL")
+        assertThat(page.locator("#country-profile-screen")).isVisible()
+        val toggle = page.locator("#cp-add-visit-toggle")
+        toggle.scrollComposeInMainList(browserBottomInset = 72.0, minimumStableMillis = 350L)
+        toggle.tapComposeInMainList(browserBottomInset = 72.0, minimumStableMillis = 350L)
+        val consent = page.locator("#cp-visit-enable-manual")
+        consent.scrollComposeInMainList(browserBottomInset = 72.0, minimumStableMillis = 350L)
+        assertThat(consent).isVisible()
+        // The date is visible before consent; cancelling must not grant or log anything.
+        val whenField = page.locator("#cp-visit-when")
+        assertThat(whenField).containsText("Some time in the past")
+        val close = page.locator("#cp-visit-close")
+        val beforeConsent = mutableListOf<String>()
+        page.onRequest { request ->
+            if ((request.method() == "PUT" && request.url().endsWith("/api/v1/countries/preferences")) ||
+                (request.method() == "POST" && request.url().endsWith("/api/v1/visits"))) beforeConsent += request.method()
+        }
+        close.tapComposeInMainList(browserBottomInset = 72.0, minimumStableMillis = 350L)
+        assertThat(page.locator("#cp-visit-composer")).hasCount(0)
+        check(beforeConsent.isEmpty()) { "Cancel must never grant consent or create a visit" }
+        toggle.tapComposeInMainList(browserBottomInset = 72.0, minimumStableMillis = 350L)
+        assertThat(whenField).containsText("Some time in the past")
+        consent.scrollComposeInMainList(browserBottomInset = 72.0, minimumStableMillis = 350L)
+        captureEvidence("country-profile-visit-consent-phone", stable = true)
+
+        // Another session changes the counting universe while the consent UI is already open.
+        val current = preferences("""{"includedCategoryCodes":["UN_MEMBER_STATE","UK_CONSTITUENT_COUNTRY"],"transitThresholdMinutes":180}""")
+        val visitBodies = mutableListOf<com.google.gson.JsonObject>()
+        val visitResponses = mutableListOf<Int>()
+        page.onResponse { response ->
+            if (response.request().method() == "POST" && response.url().endsWith("/api/v1/visits")) {
+                visitResponses += response.status()
+            }
+        }
+        page.onRequest { request ->
+            if (request.method() == "POST" && request.url().endsWith("/api/v1/visits")) {
+                visitBodies += com.google.gson.JsonParser.parseString(request.postData()).asJsonObject
+            }
+        }
+        val response = page.waitForResponse({ it.request().method() == "PUT" && it.url().endsWith("/api/v1/countries/preferences") }) {
+            consent.tapComposeInMainList(browserBottomInset = 72.0, minimumStableMillis = 350L)
+        }
+        check(response.ok()) { "Manual marking consent failed: ${response.status()}" }
+        val payload = com.google.gson.JsonParser.parseString(response.request().postData()).asJsonObject
+        check(!payload.has("includedCategoryCodes") || payload["includedCategoryCodes"].isJsonNull)
+        val saved = com.google.gson.JsonParser.parseString(response.text()).asJsonObject
+        check(saved["allowManualCountryMarking"].asBoolean && selected(saved) == selected(current))
+        check(saved["transitThresholdMinutes"].asInt == 180)
+        page.waitForCondition { visitResponses.isNotEmpty() }
+        check(visitResponses.size == 1 && visitResponses.single() in 200..299)
+        check(visitBodies.size == 1 && visitBodies.single()["precision"].asString == "UNKNOWN")
+        assertThat(page.locator("#cp-visit-composer")).hasCount(0)
+        assertThat(page.locator("#cp-add-visit-toggle")).containsText("Add another visit")
+        page.reload()
+        assertThat(page.locator("#cp-add-visit-toggle")).containsText("Add another visit")
     }
 
     @Test
@@ -279,10 +358,33 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
     @Test
     @Tag("smoke")
     fun `country profile renders wide editorial split layout on desktop`() = withFailureArtifact {
+        stubFreshFxFixture()
         page.navigate("$webBaseUrl/#/country/ISL")
         assertThat(page.locator("#country-profile-screen")).isVisible()
         assertThat(page.locator("#cp-score-value")).isVisible()
         assertThat(page.locator("#cp-fx-card")).containsText("NBP")
         captureEvidence("country-profile-isl-wide")
+    }
+
+    // Refresh only the offline NBP fixture quote date so staleness suppression stays honest in production
+    // while this test deterministically covers the active FX shortcut and calculator.
+    private fun stubFreshFxFixture() {
+        val today = LocalDate.now(ZoneOffset.UTC).toString()
+        page.route("**/api/v1/countries/fx/rates*") { route ->
+            if (route.request().method() != "GET") {
+                route.resume()
+                return@route
+            }
+            val response = route.fetch()
+            if (!response.ok()) {
+                route.fulfill(Route.FulfillOptions().setResponse(response))
+                return@route
+            }
+            val json = JsonParser.parseString(response.text()).asJsonObject
+            json.getAsJsonArray("rows")?.forEach { row ->
+                row.asJsonObject.addProperty("date", today)
+            }
+            route.fulfill(Route.FulfillOptions().setResponse(response).setBody(json.toString()))
+        }
     }
 }

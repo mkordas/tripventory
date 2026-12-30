@@ -184,6 +184,33 @@ class DerivedCountryVisitsIntegrationTest {
     }
 
     @Test
+    fun `manual marking only preserves all counting preferences and explicit empty still clears categories`() {
+        val original = countries.progress(userId, "en")
+        val originalCodes = original.categoryProgress.filter { it.included }.map { it.code }.toSet()
+        try {
+            val selected = setOf("UN_MEMBER_STATE", "UK_CONSTITUENT_COUNTRY")
+            val before = countries.updateIncludedCategories(userId, selected, true, "en",
+                countIntegralOverseasInSovereign = true, transitThresholdMinutes = 180, allowManualCountryMarking = false)
+            assertFalse(before.allowManualCountryMarking)
+            val after = countries.updateIncludedCategories(userId, null, null, "en", allowManualCountryMarking = true)
+            assertTrue(after.allowManualCountryMarking)
+            assertEquals(before.categoryProgress, after.categoryProgress)
+            assertEquals(before.countWesternSaharaCityVisits, after.countWesternSaharaCityVisits)
+            assertEquals(before.countIntegralOverseasInSovereign, after.countIntegralOverseasInSovereign)
+            assertEquals(before.transitThresholdMinutes, after.transitThresholdMinutes)
+            assertThrows(IllegalArgumentException::class.java) {
+                countries.updateIncludedCategories(userId, null, null, "en")
+            }
+            val cleared = countries.updateIncludedCategories(userId, emptySet(), null, "en")
+            assertTrue(cleared.categoryProgress.none { it.included })
+            assertTrue(cleared.allowManualCountryMarking)
+        } finally {
+            countries.updateIncludedCategories(userId, originalCodes, original.countWesternSaharaCityVisits, "en",
+                original.countIntegralOverseasInSovereign, original.transitThresholdMinutes, original.allowManualCountryMarking)
+        }
+    }
+
+    @Test
     fun `narrow analytics country metadata matches Overview category and replacement selection`() {
         val candidates = jdbc.queryForList("SELECT geo_entity_id FROM territorial_unit_detail", UUID::class.java)
             .map { requireNotNull(it) { "territorial_unit_detail.geo_entity_id must not be null" } }.toSet()

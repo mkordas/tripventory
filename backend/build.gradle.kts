@@ -38,6 +38,7 @@ dependencies {
     implementation(libs.spring.boot.starter.actuator)
     runtimeOnly(libs.micrometer.registry.prometheus)
     implementation(libs.jackson.module.kotlin)
+    implementation(libs.kotlinx.serialization.json)
     implementation(libs.kotlin.reflect)
     implementation(libs.spring.boot.starter.flyway)
     implementation(libs.flyway.database.postgresql)

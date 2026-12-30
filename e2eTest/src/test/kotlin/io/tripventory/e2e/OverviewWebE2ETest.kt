@@ -91,7 +91,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         }
     }
 
-    private fun openRealEmptyRankingOverview(requireChooser: Boolean = true) {
+    private fun openRealEmptyRankingOverview(requireChooser: Boolean = true): Boolean {
         val summary = page.waitForResponse({ response ->
             response.request().method() == "GET" &&
                 java.net.URI(response.url()).path == "/api/v1/dashboard/summary"
@@ -104,7 +104,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         // A healthy verified empty account must finish first-atlas onboarding.
         // An intentional authorization denial is not proof of empty history;
         // it must allow the ordinary error state without requiring that chooser.
-        dismissFirstAtlasIfShown(requireChooser = requireChooser)
+        return dismissFirstAtlasIfShown(requireChooser = requireChooser)
     }
 
     private data class RankingPane(val x: Double, val y: Double, val width: Double, val height: Double)
@@ -158,15 +158,22 @@ class OverviewWebE2ETest : WebE2ESupport() {
     }
 
     /** One physical gutter gesture at a time; a lazy target and even its list may not be composed yet. */
-    private fun revealRankingControl(controlId: String) {
+    private fun revealRankingControl(controlId: String, allowLateChooser: Boolean = false) {
         val deadline = System.nanoTime() + 30_000_000_000L
         var lastWheel = 0L
         var steps = 0
         var anchor: RankingPane? = null
         var stableSince = 0L
         var samples = 0
+        var chooserRevealed = false
         page.waitForCondition({
             if (System.nanoTime() >= deadline) return@waitForCondition false
+            // A confirmed empty summary may commit after provisional Overview semantics.
+            // Recognize a newly presented chooser instead of spinning behind it.
+            if (allowLateChooser && page.locator("#first-atlas-skip").count() == 1) {
+                chooserRevealed = true
+                return@waitForCondition true
+            }
             val frame = rankingFrame(controlId)
             if (frame == null) {
                 anchor = null; samples = 0
@@ -192,6 +199,10 @@ class OverviewWebE2ETest : WebE2ESupport() {
             anchor = null; samples = 0
             false
         }, com.microsoft.playwright.Page.WaitForConditionOptions().setTimeout(30_000.0))
+        if (chooserRevealed) {
+            check(dismissFirstAtlasIfShown(requireChooser = true)) { "The late chooser must receive one actual skip" }
+            revealRankingControl(controlId, allowLateChooser = false)
+        }
     }
 
     private fun openRankedAirports(): Locator {
@@ -229,9 +240,9 @@ class OverviewWebE2ETest : WebE2ESupport() {
                     .setBody("""{"title":"Forbidden","status":403}"""))
             } else route.resume()
         }
-        openRealEmptyRankingOverview(requireChooser = false)
+        val chooserDismissed = openRealEmptyRankingOverview(requireChooser = false)
         val retry = page.locator("#unvisited-history-retry")
-        revealRankingControl("unvisited-history-retry")
+        revealRankingControl("unvisited-history-retry", allowLateChooser = !chooserDismissed)
         val panel = page.locator("#unvisited-airports")
         assertThat(panel).containsText("Your flight and visit history is incomplete")
         assertThat(panel.locator("[id^='unvisited-rank-']")).hasCount(0)

@@ -132,6 +132,23 @@ class PrivateDemoWebE2ETest : WebE2ESupport() {
         assertThat(card).isVisible()
         assertHistoryFraming(card, fontPercent)
         historyEvidence()
+        if (fontPercent == 100) {
+            val trips = page.waitForResponse({ response -> response.request().method() == "GET" &&
+                response.url().substringBefore('?').endsWith("/api/v1/road-trips") }) {
+                page.navigate("$webBaseUrl/#/trips")
+            }
+            assertTrue(trips.ok(), "Demo may browse saved trips")
+            // The empty desktop workspace already opens the genuine editor; on
+            // compact layouts it first offers the actual Add trip action.
+            if (requireNotNull(page.viewportSize()).width <= 600) {
+                val addTrip = page.getByText("Add trip", Page.GetByTextOptions().setExact(true))
+                addTrip.waitFor()
+                addTrip.clickCompose(requireWholeBounds = true, minimumStableMillis = 350L)
+            }
+            assertThat(page.locator("#road-trip-city-search")).isVisible()
+            assertThat(page.locator("#main-scroll-list")).isVisible()
+            assertThat(page.locator("#trip-exchange")).hasCount(0)
+        }
         page.navigate("$webBaseUrl/#/settings/account")
         assertThat(page.locator("#demo-settings-limited")).isVisible()
         assertThat(page.locator("#settings-language-list")).hasCount(1)

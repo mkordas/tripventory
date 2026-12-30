@@ -51,13 +51,25 @@ jobs:
         with:
           ref: ${{ steps.green.outputs.sha }}
           persist-credentials: false
+      # Use the trusted workflow revision's verifier even when the most recent
+      # successful CI is an older main commit.
+      - if: steps.green.outputs.sha
+        uses: actions/checkout@v5
+        with:
+          ref: ${{ github.workflow_sha }}
+          path: .phone-verifier
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/check-phone-apk.py
+            /scripts/tests/test_check_phone_apk.py
       - id: contract
         if: steps.green.outputs.sha
         run: |
           set -euo pipefail
           # A previous green main may predate the dedicated phone package.
           if [[ -f scripts/check-phone-apk.py ]]; then
-            python3 -m unittest discover -s scripts/tests -p test_check_phone_apk.py
+            python3 -m unittest discover -s .phone-verifier/scripts/tests -p test_check_phone_apk.py
             echo "usable=true" >> "$GITHUB_OUTPUT"
           else
             echo "Latest green main predates personal phone packaging; waiting for a newer green revision."
@@ -85,7 +97,7 @@ jobs:
           ' androidApp/build/outputs/apk/release/output-metadata.json
           apk=androidApp/build/outputs/apk/release/androidApp-release-unsigned.apk
           test -s "$apk"
-          "$ANDROID_HOME/build-tools/37.0.0/aapt2" dump badging "$apk" | python3 scripts/check-phone-apk.py "$NUMBER"
+          "$ANDROID_HOME/build-tools/37.0.0/aapt2" dump badging "$apk" | python3 .phone-verifier/scripts/check-phone-apk.py "$NUMBER"
       - if: steps.contract.outputs.usable == 'true'
         env:
           EXPECTED_CERT: ${{ vars.PHONE_CERT_SHA256 }}
@@ -101,10 +113,9 @@ jobs:
           signer="$ANDROID_HOME/build-tools/37.0.0/apksigner"
           "$signer" sign --ks "$key" --ks-key-alias phone --ks-pass env:PASSWORD --key-pass env:PASSWORD \
             --out Tripventory.apk androidApp/build/outputs/apk/release/androidApp-release-unsigned.apk
-          certs=$("$signer" verify --print-certs Tripventory.apk)
-          [[ "$EXPECTED_CERT" =~ ^[0-9a-f]{64}$ ]]
-          grep -Fxq "Signer #1 certificate SHA-256 digest: $EXPECTED_CERT" <<< "$certs"
-          "$ANDROID_HOME/build-tools/37.0.0/aapt2" dump badging Tripventory.apk | python3 scripts/check-phone-apk.py "$NUMBER"
+          "$signer" verify --print-certs-pem Tripventory.apk |
+            python3 .phone-verifier/scripts/check-phone-apk.py --cert-sha256 "$EXPECTED_CERT"
+          "$ANDROID_HOME/build-tools/37.0.0/aapt2" dump badging Tripventory.apk | python3 .phone-verifier/scripts/check-phone-apk.py "$NUMBER"
           sha256sum Tripventory.apk > SHA256SUMS
       - if: steps.contract.outputs.usable == 'true'
         env:

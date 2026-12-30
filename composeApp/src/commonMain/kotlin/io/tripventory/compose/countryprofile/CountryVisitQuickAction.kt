@@ -64,10 +64,8 @@ import io.tripventory.compose.UiTextEntity
 import io.tripventory.compose.UiTextWorld
 import io.tripventory.compose.VisitCreateOfflinePayload
 import io.tripventory.compose.cancellableRunCatching
-import io.tripventory.compose.countries.CountryCategorySelection
 import io.tripventory.compose.explore.WhenPick
 import io.tripventory.compose.isRetryableForOffline
-import io.tripventory.compose.normalizedPreferenceCodes
 import io.tripventory.compose.rememberToday
 import io.tripventory.shared.api.CountryProgressDto
 import io.tripventory.shared.api.CreateVisitRequestDto
@@ -167,16 +165,12 @@ internal fun CountryProfileVisitBar(
     }
 
     fun enableManualAndSave() {
+        if (busy || parsedDate == null) return
         busy = true
         statusMessage = null
         scope.launch {
-            val cached = readCache?.load(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer())
-            val current = cancellableRunCatching { api.countriesProgress() }.getOrNull() ?: cached
-            val selection = CountryCategorySelection.fromProgress(current)
-            val request = UpdateCountryCategoryPreferencesDto(
-                includedCategoryCodes = normalizedPreferenceCodes(selection.includedCodes.toList()),
-                allowManualCountryMarking = true,
-            )
+            // Consent changes only this setting, never a cached or stale category selection.
+            val request = UpdateCountryCategoryPreferencesDto(allowManualCountryMarking = true)
             cancellableRunCatching { api.updateCountryCategoryPreferences(request) }
                 .onSuccess { updated ->
                     readCache?.save(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer(), updated)
@@ -186,6 +180,7 @@ internal fun CountryProfileVisitBar(
                         saveVisit()
                         return@launch
                     }
+                    statusMessage = false to strings.text(UiTextCountryProfile.VISIT_SAVE_FAILED)
                     busy = false
                 }
                 .onFailure {
@@ -217,7 +212,7 @@ internal fun CountryProfileVisitBar(
                 onClick = {
                     focus.clearFocus(force = true)
                     statusMessage = null
-                    onExpandedChange(!expanded)
+                    if (!busy) onExpandedChange(!expanded)
                 },
             )
             if (quickActions != null) {
@@ -296,12 +291,29 @@ internal fun CountryProfileVisitBar(
                                 focus.clearFocus(force = true)
                                 onExpandedChange(false)
                             },
+                            enabled = !busy,
                             modifier = Modifier.size(40.dp).testTag("cp-visit-close"),
                         ) {
                             Icon(Icons.Filled.Close, contentDescription = strings.text(UiText.COMMON_CANCEL))
                         }
                     }
 
+                    StepWhenField(
+                        pick = visitPick,
+                        onPick = { visitPick = it },
+                        label = strings.text(UiTextEntity.CHECKIN_WHEN),
+                        tag = "cp-visit-when",
+                        modifier = Modifier.fillMaxWidth(),
+                        showEnd = false,
+                        enabled = !busy,
+                    )
+                    if (parsedDate == null) {
+                        Text(
+                            text = strings.text(UiTextWorld.COUNTRY_VISIT_DATE_INVALID),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = scheme.error,
+                        )
+                    }
                     if (!manualAllowed) {
                         Text(
                             text = strings.text(UiTextWorld.OVERVIEW_COUNTRY_RECORD_TIP),
@@ -313,7 +325,7 @@ internal fun CountryProfileVisitBar(
                             verticalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
                             Button(
-                                enabled = !busy,
+                                enabled = !busy && parsedDate != null,
                                 onClick = ::enableManualAndSave,
                                 colors = ButtonDefaults.buttonColors(
                                     containerColor = emerald,
@@ -351,21 +363,6 @@ internal fun CountryProfileVisitBar(
                             }
                         }
                     } else {
-                        StepWhenField(
-                            pick = visitPick,
-                            onPick = { visitPick = it },
-                            label = strings.text(UiTextEntity.CHECKIN_WHEN),
-                            tag = "cp-visit-when",
-                            modifier = Modifier.fillMaxWidth(),
-                            showEnd = false,
-                        )
-                        if (parsedDate == null) {
-                            Text(
-                                text = strings.text(UiTextWorld.COUNTRY_VISIT_DATE_INVALID),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = scheme.error,
-                            )
-                        }
                         Row(
                             modifier = Modifier.fillMaxWidth(),
                             horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
