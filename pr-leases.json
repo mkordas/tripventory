@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:1065": {
+      "owner": "dot-a1721-forward-witness",
+      "expectedHead": "34be0b893423cec57f655d287c0fe54d2e6fa6cf",
+      "baseHead": "1ea4e18ea630d158260da367cf808cafc2a872d3",
+      "leaseUntil": "2026-12-30T16:29:37.839075Z"
+    }
+  }
 }
