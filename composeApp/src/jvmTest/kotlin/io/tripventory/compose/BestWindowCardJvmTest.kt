@@ -344,6 +344,116 @@ class BestWindowCardJvmTest {
         }
     }
 
+    @Test
+    fun cityLightsStaySeparateFromTheDaylightVerdict() {
+        fun city(id: String, name: String, latitude: Double, longitude: Double, sets: List<String>) = PlaceSnapshotEntryDto(
+            geoEntityId = id, entityType = "CITY", name = name, latitude = latitude, longitude = longitude,
+            worldSetCodes = sets,
+        )
+        val nightBounds = PreviewUtcBounds(Instant.parse("2032-12-21T23:30:00Z"), Instant.parse("2032-12-22T01:30:00Z"))
+        val nightRoute = route.copy(utcBounds = nightBounds)
+        val dualCapital = city("capital", "Capital", -0.18, 0.0, listOf("NATIONAL_CAPITALS", "WORLD_TOP_CITIES_250"))
+        val nightCities = listOf(
+            dualCapital, dualCapital,
+            city("capital-only", "Capital only", -0.22, 0.0, listOf("NATIONAL_CAPITALS")),
+            city("metro-only", "Metro only", -0.27, 0.0, listOf("WORLD_TOP_CITIES_250")),
+            city("fourth", "Fourth", -0.35, 0.0, listOf("WORLD_TOP_CITIES_250")),
+        )
+        val fullNight = WindowAdviceCatalogue(emptyList(), nightCities).advice(nightRoute)
+        assertEquals(WindowAdviceVerdict.NO_SIGHTS, fullNight.verdict)
+        assertEquals(listOf("capital", "capital-only", "metro-only"), fullNight.nightCitySights.map { it.place.id })
+        assertEquals(WindowAdviceSide.RIGHT, fullNight.nightAdvice?.side)
+
+        val noClock = WindowAdviceCatalogue(emptyList(), nightCities).advice(route)
+        assertTrue(noClock.nightCitySights.isEmpty())
+        assertNull(noClock.nightAdvice)
+
+        val polar = PreviewInput(
+            "TEST-POLAR", PreviewAirport("AAA", GeoPoint(80.0, 0.0)), PreviewAirport("BBB", GeoPoint(80.0, 20.0)),
+            listOf(PreviewPathPart(listOf(GeoPoint(80.0, 0.0), GeoPoint(80.0, 20.0)))), PreviewPathKind.GREAT_CIRCLE,
+            PreviewUtcBounds(Instant.parse("2032-06-21T11:00:00Z"), Instant.parse("2032-06-21T13:00:00Z")),
+        )
+        val polarAdvice = WindowAdviceCatalogue(emptyList(), listOf(city("polar-city", "Polar", 80.5, 10.0, listOf("NATIONAL_CAPITALS")))).advice(polar)
+        assertTrue(polarAdvice.nightCitySights.isEmpty())
+        assertNull(polarAdvice.nightAdvice)
+
+        val farNight = WindowAdviceCatalogue(emptyList(), listOf(city("far-city", "Far", -2.0, 0.0, listOf("WORLD_TOP_CITIES_250")))).advice(nightRoute)
+        assertTrue(farNight.nightCitySights.isEmpty())
+        assertNull(farNight.nightAdvice)
+
+        val dusk = PreviewInput(
+            "TEST-DUSK", PreviewAirport("AAA", GeoPoint(-5.0, 0.0)), PreviewAirport("BBB", GeoPoint(5.0, 0.0)),
+            listOf(PreviewPathPart(listOf(GeoPoint(-5.0, 0.0), GeoPoint(5.0, 0.0)))), PreviewPathKind.GREAT_CIRCLE,
+            PreviewUtcBounds(Instant.parse("2032-03-20T17:00:00Z"), Instant.parse("2032-03-20T19:00:00Z")),
+        )
+        val duskAdvice = WindowAdviceCatalogue(
+            emptyList(),
+            listOf(
+                city("before-sunset", "Before sunset", -2.0, 0.3, listOf("NATIONAL_CAPITALS")),
+                city("after-sunset", "After sunset", 2.0, 0.3, listOf("NATIONAL_CAPITALS")),
+            ),
+        ).advice(dusk)
+        assertEquals(listOf("after-sunset"), duskAdvice.nightCitySights.map { it.place.id })
+        assertEquals(WindowAdviceReason.SUNSET, duskAdvice.reason)
+        val duskVerdict = duskAdvice.verdictText(strings, dusk.pathKind)
+
+        val nightPeak = peak("TEST-peak", -0.35)
+        val nightWithPeak = WindowAdviceCatalogue(listOf(nightPeak), nightCities).advice(nightRoute)
+        val nightPeakOnly = WindowAdviceCatalogue(listOf(nightPeak), emptyList()).advice(nightRoute)
+        assertEquals(nightPeakOnly.verdict, nightWithPeak.verdict)
+        assertEquals(nightPeakOnly.side, nightWithPeak.side)
+        assertEquals(nightPeakOnly.verdictText(strings, nightRoute.pathKind), nightWithPeak.verdictText(strings, nightRoute.pathKind))
+        assertEquals(fullNight.nightCitySights.map { it.place.id }, nightWithPeak.nightCitySights.map { it.place.id })
+
+        var opened: String? = null
+        val current = androidx.compose.runtime.mutableStateOf(WindowModel(departure, "UTC", nightRoute, fullNight))
+        val scene = ImageComposeScene(width = 360, height = 2200, density = Density(1f, 2f)) {
+            TripventoryTheme {
+                CompositionLocalProvider(LocalDensity provides Density(1f, 2f)) {
+                    WindowPanel(current.value, strings) { opened = it }
+                }
+            }
+        }
+        try {
+            scene.render(0L).close()
+            val nightPanel = semanticText(assertNotNull(findByTag(scene, "flight-best-window")))
+            assertTrue(fullNight.verdictText(strings, nightRoute.pathKind) in nightPanel)
+            assertNotNull(findByTag(scene, "flight-best-window-city-lights"))
+            assertNotNull(findByTag(scene, "flight-best-window-night-advice"))
+            assertNotNull(findByTag(scene, "flight-best-window-city-capital"))
+            assertNotNull(findByTag(scene, "flight-best-window-city-capital-only"))
+            assertNotNull(findByTag(scene, "flight-best-window-city-metro-only"))
+            assertNull(findByTag(scene, "flight-best-window-city-fourth"))
+            assertTrue("Capital only" in nightPanel && "Metro only" in nightPanel && "Fourth" !in nightPanel)
+            findByTag(scene, "flight-best-window-city-capital")!!.config[SemanticsActions.OnClick].action?.invoke()
+            assertEquals("capital", opened)
+            assertTrue(assertNotNull(findByTag(scene, "flight-best-window-note")).boundsInRoot.bottom < 2200)
+
+            current.value = WindowModel(departure, "UTC", dusk, duskAdvice)
+            scene.render(32_000_000L).close()
+            val duskPanel = semanticText(assertNotNull(findByTag(scene, "flight-best-window")))
+            assertTrue(duskVerdict in duskPanel)
+            assertEquals(duskVerdict, duskAdvice.verdictText(strings, dusk.pathKind))
+            assertNotNull(findByTag(scene, "flight-best-window-city-after-sunset"))
+            assertNull(findByTag(scene, "flight-best-window-city-before-sunset"))
+
+            current.value = WindowModel(departure, "UTC", route, noClock)
+            scene.render(64_000_000L).close()
+            assertNull(findByTag(scene, "flight-best-window-city-lights"))
+            assertTrue("Flight time unknown" in semanticText(assertNotNull(findByTag(scene, "flight-best-window"))))
+
+            current.value = WindowModel(departure, "UTC", polar, polarAdvice)
+            scene.render(96_000_000L).close()
+            assertNull(findByTag(scene, "flight-best-window-city-lights"))
+
+            current.value = WindowModel(departure, "UTC", nightRoute, farNight)
+            scene.render(128_000_000L).close()
+            assertNull(findByTag(scene, "flight-best-window-city-lights"))
+        } finally {
+            scene.close()
+        }
+    }
+
     private fun semanticText(node: SemanticsNode): String =
         (node.config.getOrNull(SemanticsProperties.Text).orEmpty().joinToString(" ") { it.text } +
             " " + node.children.joinToString(" ") { semanticText(it) }).trim()

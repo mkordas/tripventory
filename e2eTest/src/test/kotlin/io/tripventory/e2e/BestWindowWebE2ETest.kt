@@ -178,6 +178,121 @@ class BestWindowWebE2ETest : WebE2ESupport() {
         captureEvidence("flight-best-window-depends-phone")
     }
 
+    private fun installCityLightsRoute(mixed: Boolean) {
+        for (kind in listOf("airports", "places")) {
+            context.route("**/api/v1/$kind/snapshot*") { route ->
+                if (route.request().method() != "GET") {
+                    route.resume()
+                    return@route
+                }
+                val requestHeaders = route.request().allHeaders().filterKeys {
+                    it.lowercase() !in setOf("if-none-match", "if-modified-since")
+                }
+                val response = route.fetch(Route.FetchOptions().setHeaders(requestHeaders))
+                assertTrue(response.status() == 200, "Expected complete $kind fixture snapshot, HTTP ${response.status()}")
+                val parsed = JsonParser.parseString(response.text())
+                assertTrue(parsed.isJsonObject, "Expected complete $kind fixture snapshot object")
+                val snapshot = parsed.asJsonObject
+                val rows = snapshot.getAsJsonArray(kind).map { it.asJsonObject }
+                if (kind == "airports") {
+                    val airports = if (mixed) {
+                        mapOf("KRK" to Pair(-5.0, -20.0), "CDG" to Pair(5.0, -20.0))
+                    } else {
+                        mapOf("KRK" to Pair(0.0, -25.0), "CDG" to Pair(0.0, -15.0))
+                    }
+                    for ((code, point) in airports) {
+                        val row = rows.first { it.get("iataCode")?.asString == code }
+                        row.addProperty("latitude", point.first)
+                        row.addProperty("longitude", point.second)
+                        row.addProperty("timeZoneId", "UTC")
+                    }
+                } else {
+                    val city = com.google.gson.JsonObject()
+                    city.addProperty("geoEntityId", "30000000-0000-4000-8000-000000001266")
+                    city.addProperty("entityType", "CITY")
+                    city.addProperty("name", "TEST-night-city")
+                    city.addProperty("lifecycleStatus", "ACTIVE")
+                    city.addProperty("latitude", if (mixed) 2.0 else -0.25)
+                    city.addProperty("longitude", if (mixed) -19.7 else -20.0)
+                    val sets = com.google.gson.JsonArray()
+                    sets.add("WORLD_TOP_CITIES_250")
+                    city.add("worldSetCodes", sets)
+                    snapshot.getAsJsonArray("places").add(city)
+                }
+                val headers = response.headers().filterKeys {
+                    it.lowercase() !in setOf("etag", "last-modified", "content-length", "content-encoding")
+                }
+                route.fulfill(Route.FulfillOptions().setResponse(response).setHeaders(headers).setBody(snapshot.toString()))
+            }
+        }
+    }
+
+    private fun openCityLightsFlight(kind: String) {
+        page.addInitScript("""localStorage.setItem("tripventory.ui.language", "de");""")
+        installCityLightsRoute(mixed = kind == "mixed")
+        val body = when (kind) {
+            "night" -> seedManualFlight("LO3004", "KRK", "CDG", "2032-12-21T23:30", "2032-12-22T01:30", status = "PLANNED")
+            "mixed" -> seedManualFlight("LO3004", "KRK", "CDG", "2032-03-20T17:00", "2032-03-20T19:00", status = "PLANNED")
+            else -> seedManualFlight("LO3004", "KRK", "CDG", "2032-12-21", "2032-12-21", timePrecision = "DATE_ONLY", status = "PLANNED")
+        }
+        val id = JsonParser.parseString(body).asJsonObject.get("id").asString
+        page.navigate("$webBaseUrl/#/flights/$id")
+        page.locator("#flight-best-window-verdict").waitFor()
+        if (kind == "noclock") {
+            page.locator("#flight-best-window").getByText("Die Flugzeit ist unbekannt. Einige Orte liegen beim Überflug vielleicht im Dunkeln.").waitFor()
+            com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#flight-best-window-city-lights")).hasCount(0)
+        } else {
+            page.locator("#flight-best-window-city-lights").waitFor()
+            page.locator("#flight-best-window-city-30000000-0000-4000-8000-000000001266").waitFor()
+        }
+        frameCard()
+    }
+
+    @Test
+    @Tag("smoke")
+    fun wideNightCityLights() = withFailureArtifact {
+        openCityLightsFlight("night")
+        captureEvidence("flight-best-window-night-wide")
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun phoneNightCityLights() = withFailureArtifact {
+        openCityLightsFlight("night")
+        captureEvidence("flight-best-window-night-phone")
+    }
+
+    @Test
+    @Tag("smoke")
+    fun wideMixedCityLights() = withFailureArtifact {
+        openCityLightsFlight("mixed")
+        captureEvidence("flight-best-window-mixed-wide")
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun phoneMixedCityLights() = withFailureArtifact {
+        openCityLightsFlight("mixed")
+        captureEvidence("flight-best-window-mixed-phone")
+    }
+
+    @Test
+    @Tag("smoke")
+    fun wideNoClockHidesCityLights() = withFailureArtifact {
+        openCityLightsFlight("noclock")
+        captureEvidence("flight-best-window-noclock-wide")
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun phoneNoClockHidesCityLights() = withFailureArtifact {
+        openCityLightsFlight("noclock")
+        captureEvidence("flight-best-window-noclock-phone")
+    }
+
     /** Ordinary history reads, real Alpine geography and explicit browser location fixture. */
     private fun openHandoffMap(overlap: Boolean, offRoute: Boolean): String {
         // Use the real Alpine catalogue for evidence.

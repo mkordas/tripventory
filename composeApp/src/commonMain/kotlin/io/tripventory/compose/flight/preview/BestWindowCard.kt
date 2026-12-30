@@ -193,6 +193,18 @@ internal fun WindowAdviceResult.verdictText(strings: UiStrings, kind: PreviewPat
     return strings.text("window.$suffix", route)
 }
 
+internal fun WindowNightAdvice.verdictText(strings: UiStrings, kind: PreviewPathKind): String {
+    val route = strings.text(if (kind == PreviewPathKind.FILED) "window.planned" else "window.estimated")
+    val suffix = when (verdict) {
+        WindowAdviceVerdict.FIRM -> if (side == WindowAdviceSide.LEFT) "night_left_firm" else "night_right_firm"
+        WindowAdviceVerdict.LIKELY -> if (side == WindowAdviceSide.LEFT) "night_left_likely" else "night_right_likely"
+        WindowAdviceVerdict.DEPENDS -> "night_depends"
+        WindowAdviceVerdict.COMPARABLE -> "night_similar"
+        WindowAdviceVerdict.NO_SIGHTS -> "empty"
+    }
+    return strings.text("window.$suffix", route)
+}
+
 @Composable
 internal fun WindowPanel(model: WindowModel, strings: UiStrings, open: ((String) -> Unit)?) {
     FlightDetailPanel(Modifier.testTag("flight-best-window"), title = strings.text("window.title")) {
@@ -219,20 +231,7 @@ internal fun WindowPanel(model: WindowModel, strings: UiStrings, open: ((String)
             if (sights.isEmpty() || (!both && left != (advice.side == WindowAdviceSide.LEFT))) continue
             if (both) Text(strings.text(if (left) "window.left" else "window.right"), style = MaterialTheme.typography.titleMedium)
             for (sight in sights.take(if (both) 2 else 3)) {
-                val place = sight.place
-                val km = (sight.pass.pass.distanceMeters / 1000).roundToInt()
-                val time = zone?.let { sight.approximatePassUtc?.let { pass -> airportLocalTime(pass, it)?.time } }
-                Row(Modifier.fillMaxWidth().testTag("flight-best-window-sight-${place.id}")
-                    .clickable(enabled = open != null, role = Role.Button) { open?.invoke(place.id) }
-                    .heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text(place.name, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
-                        Text(if (time == null) "$km km" else strings.text("window.pass", km, time),
-                            style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    }
-                    if (open != null) Icon(Icons.AutoMirrored.Filled.ArrowForward, null,
-                        Modifier.size(20.dp), tint = MaterialTheme.colorScheme.primary)
-                }
+                WindowSightRow(sight, zone, strings, open, "flight-best-window-sight-${sight.place.id}")
             }
         }
         if (zone != null) advice.sunEvents.firstOrNull { it.windowSide != null }?.let { event ->
@@ -242,7 +241,49 @@ internal fun WindowPanel(model: WindowModel, strings: UiStrings, open: ((String)
             Text(strings.text("window.${sun}_$side", time),
                 Modifier.testTag("flight-best-window-sun"), style = MaterialTheme.typography.bodyLarge)
         }
+        if (advice.nightCitySights.isNotEmpty()) {
+            Column(Modifier.fillMaxWidth().testTag("flight-best-window-city-lights"),
+                verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(strings.text("window.city_lights"), style = MaterialTheme.typography.titleMedium)
+                advice.nightAdvice?.let { night ->
+                    val nightVerdict = night.verdictText(strings, kind)
+                    val nightSpoken = if (route in nightVerdict) nightVerdict else "$route: $nightVerdict"
+                    Text(nightVerdict, Modifier.testTag("flight-best-window-night-advice")
+                        .semantics { contentDescription = nightSpoken },
+                        style = MaterialTheme.typography.bodyLarge)
+                }
+                for (sight in advice.nightCitySights.take(3)) {
+                    WindowSightRow(sight, zone, strings, open, "flight-best-window-city-${sight.place.id}")
+                }
+                Text(strings.text("window.city_lights_note"),
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
         Text(strings.text("window.note"), Modifier.testTag("flight-best-window-note"),
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+@Composable
+private fun WindowSightRow(
+    sight: WindowAdviceSight,
+    zone: String?,
+    strings: UiStrings,
+    open: ((String) -> Unit)?,
+    tag: String,
+) {
+    val place = sight.place
+    val km = (sight.pass.pass.distanceMeters / 1000).roundToInt()
+    val time = zone?.let { sight.approximatePassUtc?.let { pass -> airportLocalTime(pass, it)?.time } }
+    Row(Modifier.fillMaxWidth().testTag(tag)
+        .clickable(enabled = open != null, role = Role.Button) { open?.invoke(place.id) }
+        .heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
+        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+            Text(place.name, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+            Text(if (time == null) "$km km" else strings.text("window.pass", km, time),
+                style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        if (open != null) Icon(Icons.AutoMirrored.Filled.ArrowForward, null,
+            Modifier.size(20.dp), tint = MaterialTheme.colorScheme.primary)
     }
 }
