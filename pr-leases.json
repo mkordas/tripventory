@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:1227": {
+      "owner": "dot-a0515-trip-phone-gate",
+      "expectedHead": "e3a7a31b0e317f19571c4fa88225cc1159593ec1",
+      "baseHead": "b77eb0143be1a098234f91f745bfe0284c7b22ad",
+      "leaseUntil": "2026-12-30T04:20:34.553Z"
+    }
+  }
 }
