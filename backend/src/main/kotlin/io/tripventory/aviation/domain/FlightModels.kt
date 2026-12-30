@@ -21,6 +21,7 @@ data class FlightSearchCriteria(val originIata: String, val destinationIata: Str
 data class FlightCandidate(
     val providerCode: String,
     val candidateId: String,
+    /** Blank when unknown (stored as NULL). */
     val flightNumber: String,
     val marketingCarrierCode: String?,
     val operatingCarrierCode: String?,
@@ -34,7 +35,6 @@ data class FlightCandidate(
     init {
         require(providerCode.isNotBlank())
         require(candidateId.isNotBlank())
-        require(flightNumber.isNotBlank())
         require(originIata.matches(Regex("[A-Z0-9]{3}")))
         require(destinationIata.matches(Regex("[A-Z0-9]{3}")))
         require(originIata != destinationIata)

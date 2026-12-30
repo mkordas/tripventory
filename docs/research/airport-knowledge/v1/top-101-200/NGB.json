@@ -1,0 +1,82 @@
+{
+  "schemaVersion": "1",
+  "airportId": "ef111eea-e334-323c-b15c-1791cf2a7d64",
+  "iata": "NGB",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "Ningbo Lishe International Airport passenger areas",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-ngb-rail",
+      "airportId": "ef111eea-e334-323c-b15c-1791cf2a7d64",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport rail/metro station",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [],
+  "journeys": [
+    {
+      "id": "jrn-ngb-city-rail",
+      "origin": "p-ngb-rail",
+      "destination": "City center",
+      "modes": [
+        "RAIL"
+      ],
+      "instructionKey": "ngb.rail.city",
+      "legs": [
+        {
+          "direction": "NGB to city center"
+        }
+      ]
+    }
+  ],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-ngb-1",
+      "url": "https://www.csair.com/au/zh/tourguide/airport_service/airports_info/domestic/1chcsjmj7cl3l.shtml",
+      "publisher": "China Southern Airlines",
+      "locator": "T2 B1 connects directly to Ningbo Metro Line 2 Lishe International Airport Station",
+      "sourceLanguage": "zh",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "jrn-ngb-city-rail",
+      "fields": [
+        "origin",
+        "modes",
+        "legs"
+      ],
+      "evidenceIds": [
+        "ev-ngb-1"
+      ]
+    }
+  ],
+  "copyEn": {
+    "ngb.rail.city": "Direct rail link connects NGB to the city center."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "city_arrival"
+      ],
+      "topics": [
+        "CITY_RAIL"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}

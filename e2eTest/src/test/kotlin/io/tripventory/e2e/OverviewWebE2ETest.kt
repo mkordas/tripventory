@@ -91,6 +91,22 @@ class OverviewWebE2ETest : WebE2ESupport() {
         }
     }
 
+    private fun openRealEmptyRankingOverview(requireChooser: Boolean = true): Boolean {
+        val summary = page.waitForResponse({ response ->
+            response.request().method() == "GET" &&
+                java.net.URI(response.url()).path == "/api/v1/dashboard/summary"
+        }) { page.navigate("$webBaseUrl/#/overview") }
+        assertTrue(summary.ok(), "Ranking requires the real reset account")
+        val body = com.google.gson.JsonParser.parseString(summary.text()).asJsonObject
+        for (field in listOf("totalFlights", "visitedPlaces", "visitedCountries", "totalRoadTrips", "activeRecordings")) {
+            assertEquals(0, body.get(field).asInt, "Ranking fixture must start with zero $field")
+        }
+        // A healthy verified empty account must finish first-atlas onboarding.
+        // An intentional authorization denial is not proof of empty history;
+        // it must allow the ordinary error state without requiring that chooser.
+        return dismissFirstAtlasIfShown(requireChooser = requireChooser)
+    }
+
     private data class RankingPane(val x: Double, val y: Double, val width: Double, val height: Double)
     private data class RankingFrame(val pane: RankingPane, val controlAttached: Boolean)
 
@@ -142,15 +158,22 @@ class OverviewWebE2ETest : WebE2ESupport() {
     }
 
     /** One physical gutter gesture at a time; a lazy target and even its list may not be composed yet. */
-    private fun revealRankingControl(controlId: String) {
+    private fun revealRankingControl(controlId: String, allowLateChooser: Boolean = false) {
         val deadline = System.nanoTime() + 30_000_000_000L
         var lastWheel = 0L
         var steps = 0
         var anchor: RankingPane? = null
         var stableSince = 0L
         var samples = 0
+        var chooserRevealed = false
         page.waitForCondition({
             if (System.nanoTime() >= deadline) return@waitForCondition false
+            // A confirmed empty summary may commit after provisional Overview semantics.
+            // Recognize a newly presented chooser instead of spinning behind it.
+            if (allowLateChooser && page.locator("#first-atlas-skip").count() == 1) {
+                chooserRevealed = true
+                return@waitForCondition true
+            }
             val frame = rankingFrame(controlId)
             if (frame == null) {
                 anchor = null; samples = 0
@@ -176,11 +199,15 @@ class OverviewWebE2ETest : WebE2ESupport() {
             anchor = null; samples = 0
             false
         }, com.microsoft.playwright.Page.WaitForConditionOptions().setTimeout(30_000.0))
+        if (chooserRevealed) {
+            check(dismissFirstAtlasIfShown(requireChooser = true)) { "The late chooser must receive one actual skip" }
+            revealRankingControl(controlId, allowLateChooser = false)
+        }
     }
 
     private fun openRankedAirports(): Locator {
         installRankingFixture()
-        openResetOverviewAfterFirstAtlas()
+        openRealEmptyRankingOverview()
         revealRankingControl("unvisited-toggle")
         val panel = page.locator("#unvisited-airports")
         assertThat(panel).containsText("Largest unvisited airports")
@@ -213,13 +240,13 @@ class OverviewWebE2ETest : WebE2ESupport() {
                     .setBody("""{"title":"Forbidden","status":403}"""))
             } else route.resume()
         }
-        openResetOverviewAfterFirstAtlas()
+        val chooserDismissed = openRealEmptyRankingOverview(requireChooser = false)
         val retry = page.locator("#unvisited-history-retry")
-        revealRankingControl("unvisited-history-retry")
+        revealRankingControl("unvisited-history-retry", allowLateChooser = !chooserDismissed)
         val panel = page.locator("#unvisited-airports")
         assertThat(panel).containsText("Your flight and visit history is incomplete")
         assertThat(panel.locator("[id^='unvisited-rank-']")).hasCount(0)
-        val actualUrl = checkNotNull(rejectedUrl)
+        val actualUrl = checkNotNull(rejectedUrl) { "Expected the actual denied timeline read" }
         assertEquals(1, rejectedReads, "a definitive refusal cannot trigger an automatic retry")
         retry.scrollComposeInMainList(minimumStableMillis = 350L)
         assertEquals(1, rejectedReads, "Settling the retry must not issue another request")
@@ -258,7 +285,8 @@ class OverviewWebE2ETest : WebE2ESupport() {
                 route.resume()
             }
         }
-        // The real test page is still unmounted: absence must not throw a nested locator timeout.
+        // The actual test page is still unmounted: the same sampler used by
+        // reveal must return absence immediately, never throw a selector timeout.
         assertTrue(rankingFrame("unvisited-history-retry") == null)
         page.navigate("$webBaseUrl/#/overview")
         val retry = page.locator("#unvisited-history-retry")
@@ -495,10 +523,12 @@ class OverviewWebE2ETest : WebE2ESupport() {
                     assertEquals("Collected place: $name", it.getAttribute("aria-label"))
                 }
             }
-            // The redesigned tile displays earned/total tiers, not a textual rarity
-            // pill. Verify the actual tier and unlocked fixture via its accessible
-            // action, numeric progress, earned milestone and named collected art.
-            assertThat(trophy.locator("#trophy-tier-count-world_icons")).hasText("1/2")
+            // The redesigned tile displays a faceted TierEmblem and the current tier
+            // label instead of an earned/total numeric pill.
+            assertThat(trophy.locator("#trophy-tier-emblem-world_icons")).isVisible()
+            assertThat(trophy.locator("#trophy-tier-emblem-world_icons"))
+                .hasAttribute("aria-label", "Rare")
+            assertThat(trophy.locator("#trophy-current-tier-world_icons")).hasText("Rare")
             assertThat(trophy.locator("#trophy-open-world_icons-rare"))
                 .hasAttribute("aria-label", "World icons · Rare")
             assertThat(trophy.locator("#trophy-progress-world_icons-rare")).hasCount(0)
@@ -670,6 +700,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         assertTrue(!because.innerText().contains("leisure visitors"))
         rarityDetails.clickComposeInMainList()
         because.waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+        page.locator("#cp-tab-my-story").clickComposeInMainList()
         page.locator("#memory-hunt-start").clickComposeInMainList()
         val mark = page.locator("[id^='memory-hunt-mark-']").first()
         mark.waitFor()
@@ -785,28 +816,99 @@ class OverviewWebE2ETest : WebE2ESupport() {
         val band = page.locator("#overview-band-rarity-vault")
         val nextBand = page.locator("#unvisited-airports")
         val list = page.locator("#main-scroll-list")
+        // Read-only geometry diagnostics: capture the real semantic scroll ancestry
+        // before navigation and after a failed return. Do not repair DOM or scroll.
+        fun rarityGeometryDiagnostic(): Any? = page.evaluate("""
+            id => {
+                const app = document.getElementById('tripventory-app');
+                const roots = [app, ...Array.from(app?.querySelectorAll('compose-component') ?? [])
+                    .map(h => h.shadowRoot ?? h.firstElementChild?.shadowRoot)].filter(Boolean);
+                const rect = n => { const r = n.getBoundingClientRect(); return [r.x,r.y,r.width,r.height]; };
+                const measure = n => {
+                    const css = getComputedStyle(n);
+                    return { tag:n.localName, id:n.id || '', box:rect(n), offset:[n.offsetLeft,n.offsetTop],
+                        scroll:[n.scrollLeft,n.scrollTop,n.scrollWidth,n.scrollHeight],
+                        position:css.position, transform:css.transform, translate:css.translate,
+                        top:css.top, left:css.left, overflowY:css.overflowY };
+                };
+                const chain = n => {
+                    const result = [];
+                    for (; n && result.length < 20; n=n.parentElement ?? n.getRootNode().host ?? null)
+                        result.push(measure(n));
+                    return result;
+                };
+                return { windowScroll:[scrollX,scrollY], viewport:[innerWidth,innerHeight],
+                    nodes:['main-scroll-list','overview-band-rarity-vault',id,'overview-stats']
+                        .map(key => ({ key, chains:roots.flatMap(root => Array.from(root.querySelectorAll('#'+key)).map(chain)) })),
+                    canvases:roots.flatMap(root => Array.from(root.querySelectorAll('canvas')).slice(0,4).map(measure)) };
+            }
+        """.trimIndent(), "overview-rarest-find-${expectedIds.first()}")
+        var beforeOverviewReturn: Any? = null
         fun revealShelf(retained: Boolean = false) {
             list.waitFor()
             // The central map consumes wheel events. Scroll the outer list gutter, not the map or the DOM overlay.
-            fun shelfInViewport(): Boolean {
-                if (band.count() == 0 || first.count() == 0) return false
-                val viewport = list.boundingBox() ?: return false
-                val section = band.boundingBox() ?: return false
-                val row = first.boundingBox() ?: return false
-                val bottom = viewport.y + viewport.height
-                return row.height >= 87.0 && row.y >= viewport.y && row.y + row.height <= bottom &&
-                    (section.height > viewport.height || (section.y >= viewport.y && section.y + section.height <= bottom))
+            // The accessibility mirror can lag the painted canvas after Back. Observe
+            // all three geometry witnesses in one actual browser frame; never combine
+            // stale bounding boxes from independent selector RPCs.
+            var lastShelfFrame: List<Double>? = null
+            fun shelfFrame(): List<Double>? {
+                val value = page.evaluate("""
+                    id => {
+                        const app = document.getElementById('tripventory-app');
+                        const hosts = Array.from(app?.querySelectorAll('compose-component') ?? []);
+                        const roots = [...new Set([app, ...hosts.map(h =>
+                            h.shadowRoot ?? h.firstElementChild?.shadowRoot)].filter(Boolean))];
+                        const find = id => roots.flatMap(root => Array.from(root.querySelectorAll('#' + id)));
+                        const box = id => {
+                            const nodes = find(id);
+                            if (nodes.length !== 1 || !nodes[0].isConnected || !nodes[0].getClientRects().length) return null;
+                            for (let n = nodes[0]; n; n = n.parentElement ?? n.getRootNode().host ?? null) {
+                                const style = getComputedStyle(n);
+                                if (n.matches('[inert],[hidden],[aria-hidden="true"]') ||
+                                    style.display === 'none' || style.visibility !== 'visible') return null;
+                            }
+                            const r = nodes[0].getBoundingClientRect();
+                            return r.width > 0 && r.height > 0 && [r.x,r.y,r.width,r.height].every(Number.isFinite)
+                                ? [r.x,r.y,r.width,r.height] : null;
+                        };
+                        const pane = box('main-scroll-list'), section = box('overview-band-rarity-vault'), row = box(id);
+                        if (!pane || !section || !row) return null;
+                        const nav = box('main-bottom-navigation');
+                        const top = Math.max(0, pane[1]), bottom = Math.min(innerHeight, pane[1]+pane[3], nav ? nav[1] : innerHeight);
+                        return [...pane, ...section, ...row, top, bottom];
+                    }
+                """.trimIndent(), "overview-rarest-find-${expectedIds.first()}") as? List<*> ?: return null
+                val frame = value.map { (it as? Number)?.toDouble()?.takeIf(Double::isFinite) ?: return null }
+                return frame.takeIf { it.size == 14 }
+            }
+            fun shelfInViewport(frame: List<Double>? = shelfFrame()): Boolean {
+                lastShelfFrame = frame
+                if (frame == null) return false
+                val top = frame[12]; val bottom = frame[13]
+                val sectionY = frame[5]; val sectionHeight = frame[7]
+                val rowY = frame[9]; val rowHeight = frame[11]
+                return bottom > top && rowHeight >= 87.0 && rowY >= top && rowY + rowHeight <= bottom &&
+                    (sectionHeight > bottom - top || (sectionY >= top && sectionY + sectionHeight <= bottom))
             }
             fun shelfSettled(): Boolean {
-                if (!shelfInViewport()) return false
+                val before = shelfFrame()
+                if (!shelfInViewport(before)) return false
                 page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
-                return shelfInViewport()
+                val after = shelfFrame()
+                return shelfInViewport(after) && before != null && after != null &&
+                    before.zip(after).all { (x, y) -> kotlin.math.abs(x - y) < 1.0 }
             }
             if (shelfSettled()) return
             if (retained) {
                 // Browser Back must restore the actual Overview anchor without
                 // a hidden scroll from this test.
-                page.waitForCondition({ shelfSettled() }, Page.WaitForConditionOptions().setTimeout(5000.0))
+                try {
+                    page.waitForCondition({ shelfSettled() }, Page.WaitForConditionOptions().setTimeout(5000.0))
+                } catch (failure: com.microsoft.playwright.TimeoutError) {
+                    val afterReturn = runCatching { rarityGeometryDiagnostic() }.getOrNull()
+                    throw AssertionError("Returning Overview did not restore the fully framed shelf: $lastShelfFrame; " +
+                        "before=$beforeOverviewReturn; after=$afterReturn", failure)
+                }
                 return
             }
             for (step in 1..35) {
@@ -878,21 +980,22 @@ class OverviewWebE2ETest : WebE2ESupport() {
         // Click the real canvas centre from the verified settled frame, never force
         // the accessibility overlay to scroll or require extra space past list end.
         val firstBounds = wideCards.first()
+        beforeOverviewReturn = rarityGeometryDiagnostic()
         page.mouse().click(firstBounds.x + firstBounds.width / 2.0, firstBounds.y + firstBounds.height / 2.0)
         page.waitForCondition { page.url().endsWith("#/explore/$id?overviewRoot=$id") }
-        page.locator("#entity-back").waitFor()
+        page.locator("#cp-back-button").waitFor()
         page.goBack()
         page.waitForCondition { page.url().endsWith("#/overview") }
-        page.locator("#entity-back").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+        page.locator("#cp-back-button").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         revealShelf(retained = true)
         assertEquals(expectedIds, rows.evaluateAll("nodes => nodes.map(n => n.id.slice('overview-rarest-find-'.length))"))
         page.goForward()
         page.waitForCondition { page.url().endsWith("#/explore/$id?overviewRoot=$id") }
-        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#entity-back"))
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#cp-back-button"))
             .hasText("Overview")
-        page.locator("#entity-back").clickCompose()
+        page.locator("#cp-back-button").clickCompose()
         page.waitForCondition { page.url().endsWith("#/overview") }
-        page.locator("#entity-back").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
+        page.locator("#cp-back-button").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         page.setViewportSize(390, 844)
         // Do not scroll the desktop list's retained accessibility coordinates during resize.
         // Wait for the compact navigation bar to meet the scroll viewport.

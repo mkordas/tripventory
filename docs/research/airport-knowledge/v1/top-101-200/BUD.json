@@ -1,0 +1,75 @@
+{
+  "schemaVersion": "1",
+  "airportId": "5b3d070d-2167-3c53-84bb-fcba24c16ade",
+  "iata": "BUD",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "Budapest Liszt Ferenc International Airport passenger areas",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-bud-main",
+      "airportId": "5b3d070d-2167-3c53-84bb-fcba24c16ade",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport passenger terminals",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-bud-wifi",
+      "placeId": "p-bud-main",
+      "category": "WIFI",
+      "operator": "Budapest Airport",
+      "instructionKey": "bud.free_wifi"
+    }
+  ],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-bud-1",
+      "url": "https://www.bud.hu/en/practical-experience/useful-tips/services-facilities/services/wi-fi.html",
+      "publisher": "Budapest Airport",
+      "locator": "Free Wi-Fi (4h free session)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-bud-wifi",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-bud-1"
+      ]
+    }
+  ],
+  "copyEn": {
+    "bud.free_wifi": "Free Wi-Fi is available in passenger areas at BUD."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "arrival",
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "WIFI"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}

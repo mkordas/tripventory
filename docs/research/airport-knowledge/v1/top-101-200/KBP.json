@@ -1,0 +1,70 @@
+{
+  "schemaVersion": "1",
+  "airportId": "3b619d9c-535b-3ff6-adbb-2ebc0fa73050",
+  "iata": "KBP",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "Boryspil International Airport passenger areas",
+      "active": false
+    }
+  ],
+  "places": [],
+  "services": [],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-kbp-1",
+      "url": "https://kbp.aero/en/infra/wifi/",
+      "publisher": "Boryspil International Airport",
+      "locator": "Free Wi-Fi infrastructure page (passenger ops suspended since Feb 2022 airspace closure)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-01-28"
+    },
+    {
+      "id": "ev-kbp-status",
+      "url": "https://kbp.aero/en/news/boryspil-airport-training-centers-trained-1-8-thousand-aviation-specialists-9-months-2026/",
+      "publisher": "Boryspil International Airport",
+      "locator": "9 November 2026: civil flights remain suspended",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-01-28"
+    }
+  ],
+  "claims": [],
+  "copyEn": {
+    "kbp.suspended": "Passenger operations remain suspended due to Ukrainian airspace closure since February 2022; Wi-Fi fact reflects pre-closure airport infrastructure.",
+    "kbp.free_wifi": "Free Wi-Fi is documented as terminal infrastructure; current passenger availability is not verified while civil operations remain suspended."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival",
+        "transit"
+      ],
+      "topics": [
+        "WIFI"
+      ],
+      "status": "BLOCKED"
+    },
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival"
+      ],
+      "topics": [
+        "OPERATIONAL_STATUS"
+      ],
+      "status": "BLOCKED"
+    }
+  ]
+}

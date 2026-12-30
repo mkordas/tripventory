@@ -11,6 +11,7 @@ import io.tripventory.intelligence.application.ExtractedStoryVisit
 import io.tripventory.intelligence.application.StoryExtractor
 import io.tripventory.intelligence.application.TravelTextExtractionException
 import io.tripventory.intelligence.infrastructure.jdbc.JdbcStagedProposalRepository
+import io.tripventory.shared.flight.storyFlightNumber
 import io.tripventory.shared.api.AirportOptionDto
 import io.tripventory.shared.api.InferredBaseDto
 import io.tripventory.shared.api.SignaturePlaceSuggestionDto
@@ -566,7 +567,7 @@ class StoryReconstructionService(
             arrivalDate = ef.arrivalDate?.takeIf { FULL_DATE.matches(it) },
             departureTime = ef.departureTime,
             arrivalTime = ef.arrivalTime,
-            flightNumber = ef.flightNumber?.uppercase()?.replace(" ", ""),
+            flightNumber = storyFlightNumber(ef.flightNumber),
             timePrecision = precision,
             status = if (hasKnownDate && lookupDate.isAfter(LocalDate.now(ZoneOffset.UTC))) "PLANNED" else "COMPLETED",
             yearUnknown = yearUnknown,

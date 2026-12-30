@@ -129,6 +129,8 @@ class OfflineReadCache(
         return recorded
     }
 
+    private var overviewIndexFailureRevision = 0L
+
     init {
         // Observe queued platform rejections as well as synchronous write failures.
         if (onSave != null || storage is MigratingStorage) {
@@ -138,6 +140,7 @@ class OfflineReadCache(
                     val key = rest.removeSuffix(".manifest").replace(CHUNK_SUFFIX, "")
                     if (key in TRAVEL_FILM_HISTORY_KEYS) recordFilmWitness(key, "blocked")
                     reportFilmWrite(key, result)
+                    if (key == KEY_OVERVIEW_PERIOD_KEYS && result != LocalWriteResult.Stored) overviewIndexFailureRevision++
                     onSave?.invoke(key, result)
                 }
             }
@@ -310,10 +313,6 @@ class OfflineReadCache(
             // and in the same durable marker, not separate writes that can lose one refusal.
             _privateReadDenials.value = _privateReadDenials.value + scope + listOfNotNull(relatedDenial?.first)
             _privateReadRevocations.update { it.copy(scopes = it.scopes + (scope to attempt) + listOfNotNull(relatedDenial)) }
-            if (scope == KEY_DATE_ONLY_FLIGHTS || scope == KEY_FLIGHT_BRIEFING_HISTORY_SCOPE ||
-                relatedDenial?.first == KEY_FLIGHT_BRIEFING_HISTORY_SCOPE) {
-                _dateOnlyReceipt.value = DateOnlyReceiptState(++dateOnlyReceiptSequence)
-            }
             // Direct denied cache domains are removed immediately, but denial of one entity
             // must not erase unrelated account-wide flight/visit history on a working store.
             if (scope == KEY_DATE_ONLY_FLIGHTS || scope == KEY_FLIGHT_BRIEFING_HISTORY_SCOPE ||
@@ -537,26 +536,37 @@ class OfflineReadCache(
         val failed = LocalWriteResult.Failed("period-index")
         fun current() = cacheEpoch == epoch && stillCurrent?.invoke() != false &&
             !privateReadDenied("overview-stats") && !privateReadDenied(key)
-        val (expected, manifest, receipt) = denialPersistence.withLock {
+        data class IndexWitness(val encoded: String, val manifest: String, val receipt: suspend () -> GenerationReceiptOutcome, val failureRevision: Long)
+        val witness = denialPersistence.withLock {
             if (!current()) return LocalWriteResult.Failed("denied")
             val keys = load(KEY_OVERVIEW_PERIOD_KEYS, denialSerializer).orEmpty() + key
             val encoded = json.encodeToString(denialSerializer, keys)
             // A refresh may arrive while the browser is still delivering the first
             // transaction's callback. Never replace an identical primary generation.
+            val revision = overviewIndexFailureRevision
             if (index.read() != encoded &&
-                save(KEY_OVERVIEW_PERIOD_KEYS, denialSerializer, keys) != LocalWriteResult.Stored) return failed
-            Triple(encoded, primary.getStringOrNull("$root.manifest") ?: return failed,
-                index.generationReceipt(encoded) ?: return failed)
+                saveChecked(KEY_OVERVIEW_PERIOD_KEYS, denialSerializer, keys, reportStored = false) != LocalWriteResult.Stored) return failed
+            IndexWitness(encoded, primary.getStringOrNull("$root.manifest") ?: return failed,
+                index.generationReceipt(encoded) ?: return failed, revision)
         }
         // Never block a revocation on browser callbacks. Only an owner who can
         // revalidate both reads may observe the same late receipt for a second window.
-        val outcome = withTimeoutOrNull(2_000L) { receipt() }
-            ?: if (stillCurrent != null && current()) withTimeoutOrNull(2_000L) { receipt() } else null
-        if (outcome != GenerationReceiptOutcome.Confirmed) return failed
+        val outcome = try {
+            withTimeoutOrNull(2_000L) { witness.receipt() }
+                ?: if (stillCurrent != null && current()) withTimeoutOrNull(2_000L) { witness.receipt() } else null
+        } catch (cancelled: CancellationException) { throw cancelled }
+        catch (_: Throwable) { null }
         return denialPersistence.withLock {
             currentCoroutineContext().ensureActive()
             if (!current()) return@withLock LocalWriteResult.Failed("denied")
-            if (primary.getStringOrNull("$root.manifest") != manifest || index.read() != expected) return@withLock failed
+            if (primary.getStringOrNull("$root.manifest") != witness.manifest || index.read() != witness.encoded) return@withLock failed
+            if (outcome != GenerationReceiptOutcome.Confirmed) {
+                // A stale receipt must never overwrite a later quota or storage failure.
+                if (outcome != GenerationReceiptOutcome.Superseded && overviewIndexFailureRevision == witness.failureRevision)
+                    onSave?.invoke(KEY_OVERVIEW_PERIOD_KEYS, LocalWriteResult.Failed("period-index-receipt"))
+                return@withLock failed
+            }
+            if (overviewIndexFailureRevision == witness.failureRevision) onSave?.invoke(KEY_OVERVIEW_PERIOD_KEYS, LocalWriteResult.Stored)
             save(key, serializer, value)
         }
     }
@@ -834,6 +844,7 @@ class OfflineReadCache(
         reportFilmWrite(key, if (witnessRecorded) result else LocalWriteResult.Failed("film-witness"),
             filmChanged && result == LocalWriteResult.Stored)
         if (result == LocalWriteResult.Stored) removeMigratedLegacyEntry(key)
+        if (key == KEY_OVERVIEW_PERIOD_KEYS && result != LocalWriteResult.Stored) overviewIndexFailureRevision++
         if (reportStored || result != LocalWriteResult.Stored) onSave?.invoke(key, result)
         return result
     }
@@ -1057,16 +1068,6 @@ class OfflineReadCache(
             KEY_COUNTRIES_PROGRESS, KEY_FLIGHT_BRIEFING_DENIED)
         private val MEMORY_HISTORY_KEYS = setOf(KEY_FLIGHTS, KEY_DATE_ONLY_FLIGHTS, KEY_VISITS, KEY_VISIT_TIMELINE, KEY_ROAD_TRIPS)
 
-        val ALL_KEYS = listOf(
-            KEY_PRIVATE_READ_DENIALS, KEY_OVERVIEW_PERIOD_KEYS, KEY_FLIGHT_BRIEFING_DENIED, KEY_FLIGHT_BRIEFINGS, KEY_FLIGHT_PACKS, KEY_CONNECTION_ACCEPTANCES, KEY_DASHBOARD_SUMMARY, KEY_FLIGHT_STATISTICS, KEY_FLIGHTS, KEY_DATE_ONLY_FLIGHTS,
-            KEY_COUNTRIES_PROGRESS, KEY_COUNTRY_DRAFT, KEY_COUNTRY_DIRECTORY, KEY_COUNTRY_HISTORY_PROPOSALS,
-            KEY_COUNTRY_HISTORY_LOCAL_DRAFTS, KEY_COUNTRY_HISTORY_SERVER_PROPOSALS,
-            KEY_TOP_SIGHTS, KEY_UNESCO_SIGHTS, KEY_VISITS, KEY_VISIT_TIMELINE, KEY_ON_THIS_DAY,
-            KEY_COLLECTIONS, KEY_REGIONAL_COLLECTION, KEY_ROAD_TRIPS, KEY_CSV_IMPORT_BATCH_ID, KEY_ICS_IMPORT_BATCH_ID, KEY_FLIGHT_IMPORT_COMMIT_RECOVERY,
-            KEY_OBSERVED_ELEVATIONS, KEY_MAPPA_LIFETIME,
-            KEY_ACHIEVEMENTS_SEEN_UNLOCKS, KEY_WRAPPED_ACHIEVEMENTS, KEY_WRAPPED_AIRCRAFT_TIERS,
-            KEY_EXPLORE_STATE, KEY_RAREST_FINDS, KEY_CANDIDATE_PREVIEW, KEY_PRIVATE_SIGHT_SCORE_PILOT, KEY_EXPERIENCE_INTERESTS,
-            KEY_EXPERIENCE_FIT_CONSTRAINTS
-        )
+        val ALL_KEYS = offlineReadCacheKeyInventory(KEY_REGIONAL_COLLECTION)
     }
 }

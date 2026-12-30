@@ -481,7 +481,8 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
         // The sight's country is now collected (read-time, nothing written for it): open its card from the parents.
         page.locator("#entity-parents").getByText("Italy", Locator.GetByTextOptions().setExact(true))
             .first().clickComposeInMainList()
-        assertThat(page.locator("#entity-name")).hasText("Italy")
+        assertThat(page.locator("#cp-name")).hasText("Italy")
+        page.locator("#cp-tab-my-story").clickComposeInMainList()
         page.locator("#memory-hunt-start").clickComposeInMainList()
         page.locator("#memory-hunt-list").waitFor()
         val rows = page.locator("[id^='memory-hunt-mark-']")

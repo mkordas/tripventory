@@ -50,6 +50,29 @@ class FlightDetailTimesTest {
     }
 
     @Test
+    fun punctualitySharesPublicNumberCohortButNeverBypassesOwnership() {
+        val secondId = UUID.randomUUID()
+        `when`(flights.findDateOnlyByIdForUser(owner, id)).thenReturn(saved)
+        `when`(flights.scheduledAirportIds(owner, id)).thenReturn(airports)
+        `when`(flights.findDateOnlyByIdForUser(owner, secondId)).thenReturn(saved.copy(id = secondId,
+            departureDate = date.plusDays(2), arrivalDate = date.plusDays(2)))
+        `when`(flights.scheduledAirportIds(owner, secondId)).thenReturn(airports)
+        val median = FlightDetailTimesDto(delaysAvailable = true)
+        val providerCalls = mutableListOf<DetailLeg>()
+        val scoped = FlightDetailTimes(flights, listOf(FlightDetailTimesProvider { leg ->
+            providerCalls += leg
+            if (leg.delays) median else expected
+        }))
+        assertEquals(median, scoped.refresh(owner, id, delays = true))
+        assertEquals(median, scoped.refresh(owner, secondId, delays = true))
+        assertFailsWith<NotFoundException> { scoped.refresh(UUID.randomUUID(), secondId, delays = true) }
+        assertEquals(expected, scoped.refresh(owner, id))
+        assertEquals(expected, scoped.refresh(owner, secondId))
+        assertEquals(3, providerCalls.size)
+        assertEquals(1, providerCalls.count { it.delays })
+    }
+
+    @Test
     fun noSpendForUnknownAirportsMalformedNumbersDiversionsOrCoarseDates() {
         `when`(flights.findDateOnlyByIdForUser(owner, id)).thenReturn(saved)
         assertEquals(FlightDetailTimesDto(), service.refresh(owner, id))

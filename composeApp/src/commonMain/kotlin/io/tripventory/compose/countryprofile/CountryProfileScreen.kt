@@ -59,7 +59,9 @@ import io.tripventory.compose.CountryFlag
 import io.tripventory.compose.LocalUiStrings
 import io.tripventory.compose.TravelDataApi
 import io.tripventory.compose.TravelSafetyBadge
+import io.tripventory.compose.CUSTOM_FLAGS
 import io.tripventory.compose.UiTextCountryProfile
+import io.tripventory.compose.countryFlagArtworkKey
 import io.tripventory.compose.cancellableRunCatching
 import io.tripventory.compose.common.LoadingState
 import io.tripventory.compose.common.RetryState
@@ -82,8 +84,15 @@ internal fun CountryProfileScreen(
     legacyCurrency: String?,
     initialSection: String?,
     onBack: () -> Unit,
-    onOpenCountry: (String) -> Unit,
     onSectionChanged: (String?) -> Unit = {},
+    backLabel: String? = null,
+    focusBackOnArrival: Boolean = false,
+    /** Increases after a visit changes, to refresh the visited state without rebuilding the page. */
+    visitRevision: Int = 0,
+    collector: CountryCollectorSlots? = null,
+    onProfileLoaded: (CountryProfileDto) -> Unit = {},
+    /** Called instead of showing an error when this territory has no profile. */
+    onUnavailable: (() -> Unit)? = null,
 ) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
@@ -113,7 +122,9 @@ internal fun CountryProfileScreen(
             .onSuccess { loaded ->
                 profile = loaded
                 loading = false
+                if (loaded != null) onProfileLoaded(loaded)
                 if (loaded == null) {
+                    onUnavailable?.invoke()
                     errorMsg = "Destination not found: $countryKey"
                 } else {
                     val localCode = loaded.essentials.currencies.firstOrNull()?.code
@@ -144,16 +155,29 @@ internal fun CountryProfileScreen(
             }
     }
 
+    LaunchedEffect(visitRevision) {
+        if (visitRevision == 0) return@LaunchedEffect
+        cancellableRunCatching { api.countryProfile(countryKey) }.getOrNull()?.let { fresh ->
+            profile = profile?.copy(visited = fresh.visited, story = fresh.story)
+        }
+    }
+
     Surface(
         color = Color(0xFF101522),
         modifier = Modifier.fillMaxWidth().testTag("country-profile-screen"),
     ) {
         when {
-            loading -> LoadingState()
-            errorMsg != null || profile == null -> RetryState(
-                error = io.tripventory.compose.common.UserFacingError(errorMsg ?: strings.text(UiTextCountryProfile.UNKNOWN)),
-                onRetry = { reloadNonce++ },
-            )
+            loading -> Column {
+                CountryBackButton(backLabel, focusBackOnArrival, onBack)
+                LoadingState()
+            }
+            errorMsg != null || profile == null -> Column {
+                CountryBackButton(backLabel, focusBackOnArrival, onBack)
+                RetryState(
+                    error = io.tripventory.compose.common.UserFacingError(errorMsg ?: strings.text(UiTextCountryProfile.UNKNOWN)),
+                    onRetry = { reloadNonce++ },
+                )
+            }
             else -> {
                 val p = profile!!
                 val offline = p.dataVersion == "offline"
@@ -195,17 +219,11 @@ internal fun CountryProfileScreen(
                     Column(modifier = Modifier.fillMaxWidth()) {
                         // Slim 52 dp top bar
                         Row(
-                            modifier = Modifier.fillMaxWidth().height(52.dp).padding(horizontal = 8.dp),
+                            modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(horizontal = 8.dp),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            IconButton(
-                                onClick = {
-                                    focusManager.clearFocus(force = true)
-                                    if (landing && !offline) selectSection("overview") else onBack()
-                                },
-                                modifier = Modifier.testTag("cp-back-button"),
-                            ) {
-                                Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
+                            CountryBackButton(backLabel.takeUnless { landing }, focusBackOnArrival) {
+                                if (landing && !offline) selectSection("overview") else onBack()
                             }
                             Text(
                                 text = p.atlas.regionName ?: p.atlas.continentCode ?: "",
@@ -263,6 +281,7 @@ internal fun CountryProfileScreen(
                                     verticalArrangement = Arrangement.spacedBy(14.dp),
                                 ) {
                                     CountryIdentityBlock(p) { selectSection("plan") }
+                                    collector?.header?.invoke()
                                     CountryProfileCartography(
                                         profile = p,
                                         compareKey = traveller.homeCountryKey?.takeIf { !it.equals(p.mapKey, ignoreCase = true) },
@@ -288,6 +307,7 @@ internal fun CountryProfileScreen(
                                         traveller = traveller,
                                         fxHint = fxHint,
                                         onToggleChecklist = toggleCheck,
+                                        collector = collector,
                                     )
                                     Spacer(Modifier.height(24.dp))
                                 }
@@ -301,6 +321,7 @@ internal fun CountryProfileScreen(
                                 verticalArrangement = Arrangement.spacedBy(12.dp),
                             ) {
                                 CountryIdentityBlock(p) { selectSection("plan") }
+                                collector?.header?.invoke()
                                 CountryProfileCartography(
                                     profile = p,
                                     heightDp = 208,
@@ -320,6 +341,7 @@ internal fun CountryProfileScreen(
                                     traveller = traveller,
                                     fxHint = fxHint,
                                     onToggleChecklist = toggleCheck,
+                                    collector = collector,
                                 )
                                 Spacer(Modifier.height(32.dp))
                             }
@@ -368,11 +390,16 @@ private fun CountryIdentityBlock(profile: CountryProfileDto, onScore: () -> Unit
                     drawRect(Color(0xFF006A4E))
                     drawCircle(Color(0xFFF42A41), size.width * .2f, Offset(size.width * .45f, size.height / 2))
                 }
-                else -> Box(contentAlignment = Alignment.Center) { CountryFlag(flagDto, emojiSize = 26.sp) }
+                else -> Box(contentAlignment = Alignment.Center) {
+                    // Drawn flags have no intrinsic size; emoji flags keep their own.
+                    val drawn = (countryFlagArtworkKey(flagDto.mapKey, flagDto.flagAssetKey) ?: flagDto.mapKey) in CUSTOM_FLAGS
+                    CountryFlag(flagDto, if (drawn) flag else Modifier, emojiSize = 26.sp)
+                }
             }
             Column(modifier = Modifier.weight(1f)) {
                 Text(
                     text = profile.name,
+                    modifier = Modifier.testTag("cp-name"),
                     style = MaterialTheme.typography.headlineMedium,
                     fontWeight = FontWeight.Bold,
                     color = MaterialTheme.colorScheme.onSurface,
@@ -386,7 +413,8 @@ private fun CountryIdentityBlock(profile: CountryProfileDto, onScore: () -> Unit
                 if (profile.visited) {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(3.dp)) {
                         Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(14.dp), tint = Color(0xFF48B591))
-                        Text(strings.text("cp.visited"), style = MaterialTheme.typography.labelMedium, color = Color(0xFF48B591))
+                        val visited = listOfNotNull(strings.text("cp.visited"), profile.story.lastVisitedOn?.let(strings::date))
+                        Text(visited.joinToString(" · "), style = MaterialTheme.typography.labelMedium, color = Color(0xFF48B591))
                     }
                 }
             }
@@ -489,12 +517,17 @@ private fun CountryBodyContent(
     traveller: TravellerSettingsDto,
     fxHint: MentalFxHint?,
     onToggleChecklist: (String, Boolean) -> Unit,
+    collector: CountryCollectorSlots?,
 ) {
     when (section) {
         "plan" -> CountryPlanSection(profile)
         "atlas" -> CountryAtlasSection(profile)
-        "my-story" -> CountryStorySection(profile)
-        else -> CountryEssentialsSection(profile, traveller, fxHint, onToggleChecklist)
+        // Real visits replace the summary; it stays only while they are unavailable (offline).
+        "my-story" -> if (collector != null) collector.story() else CountryStorySection(profile)
+        else -> {
+            CountryEssentialsSection(profile, traveller, fxHint, onToggleChecklist)
+            collector?.places?.invoke()
+        }
     }
 }
 

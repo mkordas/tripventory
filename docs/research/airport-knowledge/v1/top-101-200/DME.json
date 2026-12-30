@@ -1,0 +1,75 @@
+{
+  "schemaVersion": "1",
+  "airportId": "c4a663e1-254c-374e-959a-aacaac6e7c11",
+  "iata": "DME",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "Domodedovo International Airport passenger areas",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-dme-main",
+      "airportId": "c4a663e1-254c-374e-959a-aacaac6e7c11",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport passenger terminals",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-dme-wifi",
+      "placeId": "p-dme-main",
+      "category": "WIFI",
+      "operator": "Moscow Domodedovo Airport",
+      "instructionKey": "dme.free_wifi"
+    }
+  ],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-dme-1",
+      "url": "https://dme.ru/en/airportguide/services/connections/",
+      "publisher": "Moscow Domodedovo Airport",
+      "locator": "Free Wi-Fi in passenger areas",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-dme-wifi",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-dme-1"
+      ]
+    }
+  ],
+  "copyEn": {
+    "dme.free_wifi": "Free Wi-Fi is available in passenger areas at DME."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "arrival",
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "WIFI"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}
