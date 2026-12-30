@@ -1,11 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:1237": {
-      "owner": "dot-d0343-aircraft-smoke",
-      "expectedHead": "cbecb9743ec4564a8cad461359cec4a9ac8904c9",
-      "baseHead": "8e1ff968adc30cd3262ce0678e90b7817d151a4b",
-      "leaseUntil": "2026-12-30T02:49:38.676Z"
-    }
-  }
+  "leases": {}
 }
