@@ -16,29 +16,29 @@ class ExploreNoMatchWebE2ETest : WebE2ESupport() {
         page.locator("[id^='explore-result-']").first().waitFor()
 
         val viewport = checkNotNull(page.viewportSize())
-        val mapBox = checkNotNull(page.locator("#explore-sight-map").boundingBox())
-        val headerBox = checkNotNull(page.locator("#explore-phone-header").boundingBox())
-        val toolbarBox = checkNotNull(page.locator("#explore-phone-toolbar").boundingBox())
-        val navBox = checkNotNull(page.locator("#navigation-explore").boundingBox())
+        val layout = awaitStablePhoneLayout()
+        val mapBox = layout.getValue("explore-sight-map")
+        val headerBox = layout.getValue("explore-phone-header")
+        val toolbarBox = layout.getValue("explore-phone-toolbar")
+        val navBox = layout.getValue("navigation-explore")
+        val tenth = layout.getValue("tenth-result")
 
+        // Assert on a single settled frame, not bounds from different compositions.
         // A compact map leaves room for ten full-width destinations before scrolling.
-        assertTrue(mapBox.height >= 150 && mapBox.height < viewport.height * 0.4)
-        val results = page.locator("[id^='explore-result-']")
-        results.nth(9).waitFor()
-        val tenth = checkNotNull(results.nth(9).boundingBox())
-        assertTrue(tenth.width >= viewport.width * .8, "Each phone result must occupy its own row")
-        assertTrue(tenth.y + tenth.height <= navBox.y + 1.0, "Ten places must fit above navigation")
-        assertTrue(headerBox.y + headerBox.height <= toolbarBox.y + 1.0, "Header row must sit above toolbar row")
-        assertTrue(toolbarBox.y + toolbarBox.height <= mapBox.y + 1.0, "Toolbar row must sit above map")
-        assertTrue(mapBox.y + mapBox.height <= navBox.y + 1.0, "Map must fit above mobile navigation")
+        assertTrue(mapBox.height >= 150 && mapBox.height < viewport.height * 0.4, "Map height: $layout")
+        assertTrue(tenth.width >= viewport.width * .8, "Each phone result must occupy its own row: $layout")
+        assertTrue(tenth.y + tenth.height <= navBox.y + 1.0, "Ten places must fit above navigation: $layout")
+        assertTrue(headerBox.y + headerBox.height <= toolbarBox.y + 1.0, "Header row must sit above toolbar row: $layout")
+        assertTrue(toolbarBox.y + toolbarBox.height <= mapBox.y + 1.0, "Toolbar row must sit above map: $layout")
+        assertTrue(mapBox.y + mapBox.height <= navBox.y + 1.0, "Map must fit above mobile navigation: $layout")
 
         // Search, locate, shuffle and the folded filter control share one single toolbar row.
-        val searchBox = checkNotNull(page.locator("#explore-omni-search").boundingBox())
+        val searchBox = layout.getValue("explore-omni-search")
         for (id in listOf("explore-lens-around", "explore-lens-surprise", "explore-filter-toggle")) {
-            val controlBox = checkNotNull(page.locator("#$id").boundingBox())
+            val controlBox = layout.getValue(id)
             assertTrue(
                 controlBox.y <= searchBox.y + searchBox.height && controlBox.y + controlBox.height >= searchBox.y,
-                "Control $id must sit on the single phone toolbar row",
+                "Control $id must sit on the single phone toolbar row: $layout",
             )
         }
 
@@ -62,6 +62,63 @@ class ExploreNoMatchWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#explore-layer-cities")).isVisible()
         assertThat(page.locator("#explore-dream-map-toggle")).isVisible()
         assertThat(page.locator("#explore-candidate-preview-toggle")).hasCount(0)
+    }
+
+    private data class PhoneRect(val x: Double, val y: Double, val width: Double, val height: Double)
+
+    private fun awaitStablePhoneLayout(): Map<String, PhoneRect> {
+        val fixedIds = listOf(
+            "explore-sight-map", "explore-phone-header", "explore-phone-toolbar", "navigation-explore",
+            "explore-omni-search", "explore-lens-around", "explore-lens-surprise", "explore-filter-toggle",
+        )
+        val geometry = page.locator((fixedIds.map { "#$it" } + "[id^='explore-result-']").joinToString(", "))
+        var previous: Map<String, PhoneRect>? = null
+        var stableSince = 0L
+        var samples = 0
+        var lastObserved: Any? = null
+        // The Playwright locator resolves across the open Compose shadow DOM, once per
+        // sample. All rects are read synchronously; settling is independent of whether
+        // the layout assertions below will pass or fail.
+        page.waitForCondition({
+            val rows = geometry.evaluateAll(
+                """(nodes, ids) => {
+                    const fixed = ids.map(id => nodes.filter(n => n.id === id));
+                    const results = nodes.filter(n => n.id.startsWith('explore-result-'));
+                    if (fixed.some(group => group.length !== 1) || results.length < 10) return null;
+                    const selected = [...fixed.map(group => group[0]), ...results.slice(0, 10)];
+                    if (new Set(selected.map(n => n.id)).size !== selected.length) return null;
+                    const rows = selected.map((n, i) => {
+                        if (!n.isConnected || !n.getClientRects().length) return null;
+                        const r = n.getBoundingClientRect();
+                        const style = getComputedStyle(n);
+                        if (style.visibility !== 'visible' || style.display === 'none' ||
+                            r.width <= 0 || r.height <= 0 ||
+                            ![r.x, r.y, r.width, r.height].every(Number.isFinite)) return null;
+                        return { key: i === ids.length + 9 ? 'tenth-result' : n.id,
+                                 rect: [r.x, r.y, r.width, r.height] };
+                    });
+                    return rows.some(r => r === null) ? null : rows;
+                }""".trimIndent(),
+                fixedIds,
+            ) as? List<*>
+            lastObserved = rows
+            val current = rows?.associate { row ->
+                val data = row as Map<*, *>
+                val coords = (data["rect"] as List<*>).map { (it as Number).toDouble() }
+                data["key"] as String to PhoneRect(coords[0], coords[1], coords[2], coords[3])
+            }
+            val now = System.nanoTime()
+            if (current == null || current != previous) {
+                previous = current
+                stableSince = now
+                samples = if (current == null) 0 else 1
+                false
+            } else {
+                samples++
+                samples >= 3 && now - stableSince >= 350_000_000L
+            }
+        }, com.microsoft.playwright.Page.WaitForConditionOptions().setTimeout(15_000.0))
+        return checkNotNull(previous) { "Phone Explore geometry unavailable: $lastObserved" }
     }
 
     @Test

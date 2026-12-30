@@ -125,6 +125,12 @@ internal fun OverviewDiscovery(
     var showCountries by androidx.compose.runtime.saveable.rememberSaveable(accountNamespace, focusSegment) {
         mutableStateOf(focusSegment == "countries")
     }
+    // Disclosure belongs to the account's collection surface, not a transient card
+    // instance that may be replaced as cached and fresh catalogue rows arrive.
+    var expandedWorldSets by remember(accountNamespace, readCache) { mutableStateOf(emptySet<String>()) }
+    fun setWorldSetExpanded(id: String, expanded: Boolean) {
+        expandedWorldSets = if (expanded) expandedWorldSets + id else expandedWorldSets - id
+    }
     val detailsOpen = showSets || showCountries
     val collectionsInView = remember { BringIntoViewRequester() }
     var query by remember(accountNamespace) { mutableStateOf("") }
@@ -581,6 +587,8 @@ internal fun OverviewDiscovery(
                                 val code = featuredSetCode(summary.id)
                                 WorldSetCard(
                                     summary = summary,
+                                    expanded = summary.id in expandedWorldSets,
+                                    onExpandedChange = { setWorldSetExpanded(summary.id, it) },
                                     collectionId = code?.let { systemIds[it] },
                                     onAction = action,
                                     onOpenMember = onOpenEntity,
@@ -615,6 +623,8 @@ internal fun OverviewDiscovery(
                                     key(summary.id) {
                                         WorldSetCard(
                                             summary = summary,
+                                            expanded = summary.id in expandedWorldSets,
+                                            onExpandedChange = { setWorldSetExpanded(summary.id, it) },
                                             onAction = action,
                                             onOpenMember = onOpenEntity,
                                             countriesByName = countriesByName,

@@ -20,9 +20,11 @@ class MotionExportFactsController(
     @GetMapping("/api/v1/motion/export-facts")
     fun preview(
         @RequestParam(required = false) year: Int?,
-        @RequestParam(defaultValue = "en") locale: String
+        @RequestParam(defaultValue = "en") locale: String,
+        @RequestParam(required = false) context: String?,
+        @RequestParam(required = false) ref: String?,
     ): ResponseEntity<MotionExportFactsResponse> {
-        val resolved = facts.preview(currentUser.requireUserId(), year, locale)
+        val resolved = facts.preview(currentUser.requireUserId(), year, locale, context, ref)
         return ResponseEntity.ok().cacheControl(CacheControl.noStore()).body(
             MotionExportFactsResponse(
                 json.readTree(MotionFactValidator.canonicalJson(resolved.snapshot)),

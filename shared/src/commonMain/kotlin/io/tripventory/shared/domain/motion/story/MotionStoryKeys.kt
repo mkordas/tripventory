@@ -20,7 +20,8 @@ internal object MotionStoryKeys {
     fun framing(context: StoryContextKind, hasFacts: Boolean): Set<String> = when {
         !hasFacts -> setOf(HOOK_NO_DATA, END_EMPTY)
         context == StoryContextKind.YEAR -> setOf(HOOK_YEAR, END)
-        else -> setOf(HOOK_LIFETIME, END)
+        context == StoryContextKind.LIFETIME -> setOf(HOOK_LIFETIME, END)
+        else -> setOf(HOOK_SELECTION, END)
     }
 
     fun metricOf(fact: MotionFact): String? =
