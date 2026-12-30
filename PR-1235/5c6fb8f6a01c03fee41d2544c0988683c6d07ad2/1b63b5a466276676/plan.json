@@ -1,0 +1,22 @@
+{
+  "pr": 1235,
+  "head": "5c6fb8f6a01c03fee41d2544c0988683c6d07ad2",
+  "revision": "5c6fb8f6a01c03fee41d2544c0988683c6d07ad2",
+  "spec": "flight-provider-stations-wide, flight-provider-stations-phone, flight-provider-times-wide, flight-provider-times-phone, flight-provider-copy-touch-phone",
+  "views": [
+    "flight-provider-stations-wide",
+    "flight-provider-stations-phone",
+    "flight-provider-times-wide",
+    "flight-provider-times-phone",
+    "flight-provider-copy-touch-phone"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "flight-provider-times-wide": "desktop",
+    "flight-provider-times-phone": "mobile",
+    "flight-provider-stations-wide": "desktop",
+    "flight-provider-stations-phone": "mobile",
+    "flight-provider-copy-touch-phone": "mobile"
+  },
+  "key": "1b63b5a466276676"
+}
