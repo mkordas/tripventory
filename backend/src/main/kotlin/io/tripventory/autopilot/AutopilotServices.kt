@@ -426,14 +426,14 @@ class RoadTripSegmentService(
 class AutoVisitManagementService(private val jdbc: JdbcTemplate) {
     fun status(userId: UUID): AutoVisitStatusDto {
         val epoch = jdbc.query(
-            """SELECT id, revision, foreground_enabled, background_started_at, background_ends_at, revoked_at
+            """SELECT id, epoch_revision, standing_foreground, background_started_at, background_ends_at, revoked_at
                  FROM auto_visit_consent_epoch
                 WHERE user_id = ?
-                ORDER BY revision DESC LIMIT 1""".trimIndent(),
+                ORDER BY epoch_revision DESC LIMIT 1""".trimIndent(),
             { rs, _ ->
                 Triple(
-                    rs.getObject("id", UUID::class.java).toString() to rs.getLong("revision"),
-                    rs.getBoolean("foreground_enabled") to (rs.getTimestamp("revoked_at") != null),
+                    rs.getObject("id", UUID::class.java).toString() to rs.getLong("epoch_revision"),
+                    rs.getBoolean("standing_foreground") to (rs.getTimestamp("revoked_at") != null),
                     rs.getTimestamp("background_started_at")?.toInstant()?.toString() to rs.getTimestamp("background_ends_at")?.toInstant()?.toString()
                 )
             },
@@ -455,15 +455,15 @@ class AutoVisitManagementService(private val jdbc: JdbcTemplate) {
     }
 
     fun listSuppressions(userId: UUID): List<AutoVisitSuppressionDto> = jdbc.query(
-        """SELECT geo_entity_id, reason, created_at
+        """SELECT geo_entity_id, reason, updated_at
              FROM auto_visit_suppression
             WHERE user_id = ?
-            ORDER BY created_at DESC""".trimIndent(),
+            ORDER BY updated_at DESC""".trimIndent(),
         { rs, _ ->
             AutoVisitSuppressionDto(
                 geoEntityId = rs.getObject("geo_entity_id", UUID::class.java).toString(),
                 reason = rs.getString("reason"),
-                suppressedAt = rs.getTimestamp("created_at").toInstant().toString()
+                suppressedAt = rs.getTimestamp("updated_at").toInstant().toString()
             )
         },
         userId
@@ -481,7 +481,7 @@ class AutoVisitManagementService(private val jdbc: JdbcTemplate) {
 
     @Transactional
     fun revokeAll(userId: UUID) {
-        jdbc.update("UPDATE auto_visit_consent_epoch SET revoked_at = now(), updated_at = now() WHERE user_id = ? AND revoked_at IS NULL", userId)
+        jdbc.update("UPDATE auto_visit_consent_epoch SET revoked_at = now() WHERE user_id = ? AND revoked_at IS NULL", userId)
     }
 }
 

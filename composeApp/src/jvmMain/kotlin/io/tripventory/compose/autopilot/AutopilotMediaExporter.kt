@@ -93,9 +93,10 @@ actual object AutopilotMediaExporter {
             val pngBytes = AutopilotPngEncoder.encodeArgb(width, height, posterPixels)
             posterTemp.writeBytes(pngBytes)
             checkCancelled(posterTemp)
-            posterTemp.renameTo(posterFile)
+            java.nio.file.Files.move(posterTemp.toPath(), posterFile.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
 
-            if (durationSeconds == 0 || !hasFfmpeg()) {
+            if (durationSeconds > 0 && !hasFfmpeg()) error("ffmpeg is required for MP4 encoding on JVM")
+            if (durationSeconds == 0) {
                 return@withContext AutopilotExportArtifact(
                     format = "PNG",
                     pathOrLabel = posterFile.absolutePath,
@@ -178,7 +179,7 @@ actual object AutopilotMediaExporter {
                     mp4Temp.delete()
                     error("ffmpeg failed with exit=$exit: ${logBuffer.toString().take(400)}")
                 }
-                mp4Temp.renameTo(mp4File)
+                java.nio.file.Files.move(mp4Temp.toPath(), mp4File.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
                 return@withContext AutopilotExportArtifact(
                     format = "MP4",
                     pathOrLabel = mp4File.absolutePath,

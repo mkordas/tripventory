@@ -73,10 +73,17 @@ fun LiveTripMapCanvas(
     val publicSegments = remember(segments) { segments.filterNot { it.isPrivate } }
     val privateRanges = remember(segments) { segments.filter { it.isPrivate }.map { it.startSequenceNo..it.endSequenceNo } }
     val visibleSamples = remember(samples, privateRanges, replayFraction) {
-        val allowed = samples.filter { s -> privateRanges.none { s.sequenceNo in it } }
+        val allowed = samples.filter { s -> privateRanges.none { s.sequenceNo in it } }.sortedBy { it.sequenceNo }
         val decimated = decimatePreservingTurns(allowed, toleranceDeg = 0.00025, maxPoints = 600)
         if (replayFraction == null) decimated
         else decimated.take((decimated.size * replayFraction.coerceIn(0f, 1f)).toInt().coerceAtLeast(1))
+    }
+    val publicDiscoveries = remember(discoveries, privateRanges, visibleSamples) {
+        if (privateRanges.isEmpty()) discoveries.filter { it.latitude != 0.0 || it.longitude != 0.0 }
+        else discoveries.filter { d ->
+            (d.latitude != 0.0 || d.longitude != 0.0) &&
+                visibleSamples.any { abs(it.latitude - d.latitude) < 0.02 && abs(it.longitude - d.longitude) < 0.02 }
+        }
     }
 
     Box(
@@ -104,11 +111,11 @@ fun LiveTripMapCanvas(
             // Determine geographic focus box: active route/discoveries if present, else Europe/World overview.
             val allLats = buildList {
                 visibleSamples.forEach { add(it.latitude) }
-                discoveries.filter { it.latitude != 0.0 }.forEach { add(it.latitude) }
+                publicDiscoveries.forEach { add(it.latitude) }
             }
             val allLons = buildList {
                 visibleSamples.forEach { add(it.longitude) }
-                discoveries.filter { it.longitude != 0.0 }.forEach { add(it.longitude) }
+                publicDiscoveries.forEach { add(it.longitude) }
             }
 
             val baseScale: Float
@@ -209,7 +216,7 @@ fun LiveTripMapCanvas(
             }
 
             // 4. Discovery pins
-            discoveries.filter { it.latitude != 0.0 || it.longitude != 0.0 }.forEach { d ->
+            publicDiscoveries.forEach { d ->
                 val p = toScreen(d.longitude, d.latitude)
                 drawCircle(Color(0x55F59E0B), radius = 12f, center = p)
                 drawCircle(Color(0xFFF59E0B), radius = 6f, center = p)

@@ -263,13 +263,13 @@ class AutopilotEndToEndJourneyTest {
         var suggested = 0
         var sealed = 0
         repeat(35) {
-            val res = disabledEngine.process(AutoVisitSample(48.8584, 2.2945, 5.0, 0.0, envDisabled.now, envDisabled.now, false), AutoVisitTrigger.FOREGROUND)
+            val res = disabledEngine.process(envDisabled.sample(io.tripventory.compose.autovisit.POINT_A), AutoVisitTrigger.FOREGROUND)
             suggested += res.suggested
             sealed += res.sealed
             envDisabled.now += 10_000L
         }
         assertEquals(0, sealed, "Kill switch autoVisitEnabled=false must NEVER seal automatic visit receipts")
-        assertTrue(suggested >= 0)
+        assertTrue(suggested >= 1, "Kill switch must downgrade AUTO detection at POINT_A to SUGGEST (got $suggested)")
 
         // Atomic finish drains everything cleanly once server acks.
         allowServerAck = true

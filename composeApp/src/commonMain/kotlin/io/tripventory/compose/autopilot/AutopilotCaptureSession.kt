@@ -103,9 +103,9 @@ class AutopilotCaptureSession(
     private val localOnlyKey = "tripventory.autopilot.local_only_trips.v1.$accountId"
     private val localTrackPrefix = "tripventory.autopilot.local_track.v1.$accountId."
 
-    private var generation = 0L
-    private var acceptingSamples = false
-    private var nextSequence = 0L
+    @kotlin.concurrent.Volatile private var generation = 0L
+    @kotlin.concurrent.Volatile private var acceptingSamples = false
+    @kotlin.concurrent.Volatile private var nextSequence = 0L
     private var sessionStartedMs = 0L
     private var stateMachine = AutopilotStateMachine(sessionId = "idle", accountId = accountId)
     private var watchSession = WatchCompanionSession("idle")
@@ -229,7 +229,7 @@ class AutopilotCaptureSession(
      * When `onDeviceOnly` is turned ON, immediately purge queued unsynced track uploads from the
      * outbox so private tracks never leave the device, while keeping local storage completely intact.
      */
-    suspend fun enforceOnDeviceOnlyPurge() {
+    suspend fun enforceOnDeviceOnlyPurge() = writeMutex.withLock {
         trip?.id?.let { markTripLocalOnly(it) }
         outbox.replaceMatching(emptyList()) { it.mutationType == "ROAD_TRIP_TRACK_APPEND" }
         val pending = runCatching { trip?.id?.let { queuedPointsFor(it).size.toLong() } ?: 0L }.getOrDefault(0L)
@@ -377,12 +377,13 @@ class AutopilotCaptureSession(
         }
         if (!stateMachine.onSample(apSample, hint)) return
 
-        val syncAllowed = !onDeviceOnlyProvider() && cloudTrackSyncProvider() && tripId !in localOnlyTripIds
         pendingWriteCount.update { it + 1 }
         scope.launch {
+            var effectiveSyncAllowed = false
             try {
                 writeMutex.withLock {
                     if (token != generation || trip?.id != tripId) return@withLock
+                    effectiveSyncAllowed = !onDeviceOnlyProvider() && cloudTrackSyncProvider() && tripId !in localOnlyTripIds
                     // 1. Always persist locally FIRST (independent of cloud outbox & network).
                     try {
                         rollingSamples += apSample
@@ -395,7 +396,7 @@ class AutopilotCaptureSession(
                             archivedSampleCount += overflow.size
                             repeat(ROLLING_TRIM_CHUNK) { rollingSamples.removeAt(0) }
                         }
-                        persistLocalTrack(tripId, tripId in localOnlyTripIds || !syncAllowed)
+                        persistLocalTrack(tripId, tripId in localOnlyTripIds || !effectiveSyncAllowed)
                     } catch (e: CancellationException) {
                         throw e
                     } catch (_: Exception) {
@@ -403,8 +404,10 @@ class AutopilotCaptureSession(
                         return@withLock
                     }
 
-                    // 2. Enqueue to cloud outbox ONLY when explicitly allowed AND trip is not local-only.
-                    if (syncAllowed) {
+                    // 2. Re-check sync permission under writeMutex right before outbox enqueue.
+                    effectiveSyncAllowed = !onDeviceOnlyProvider() && cloudTrackSyncProvider() && tripId !in localOnlyTripIds
+                    if (token != generation || trip?.id != tripId) return@withLock
+                    if (effectiveSyncAllowed) {
                         val point = RoadTripTrackPointRequestDto(
                             clientSampleId = sample.clientSampleId,
                             sequenceNo = seq,
@@ -434,7 +437,8 @@ class AutopilotCaptureSession(
                         }
                     }
 
-                    // 3. Only AFTER durable persistence succeeds do we increment visible point counts.
+                    // 3. Only AFTER durable persistence succeeds (and session still current) increment visible counts.
+                    if (token != generation || trip?.id != tripId) return@withLock
                     hasReceivedFix = true
                     waitingForFix = false
                     val cur = trip
@@ -455,10 +459,10 @@ class AutopilotCaptureSession(
                 }
 
                 // 4. Decouple network upload from local write lock (PR #1239) & skip if local-only!
-                if (syncAllowed && !onDeviceOnlyProvider() && cloudTrackSyncProvider()) {
+                if (effectiveSyncAllowed && !onDeviceOnlyProvider() && cloudTrackSyncProvider() && tripId !in localOnlyTripIds) {
                     runCatching { flushQueue() }
                 }
-                val pending = if (syncAllowed) {
+                val pending = if (effectiveSyncAllowed) {
                     runCatching { queuedPointsFor(tripId).size.toLong() }.getOrDefault(0L)
                 } else {
                     0L
@@ -495,6 +499,9 @@ class AutopilotCaptureSession(
 
             // Drain accepted writes BEFORE changing generation so tail samples are never dropped!
             awaitInFlightWrites()
+            if (lastFinishReason == FinishReason.STORAGE_FAILURE) {
+                error("Recording stopped due to local storage failure before finish completed")
+            }
             val finishToken = ++generation
 
             val localOnly = active.id in localOnlyTripIds || onDeviceOnlyProvider() || !cloudTrackSyncProvider()

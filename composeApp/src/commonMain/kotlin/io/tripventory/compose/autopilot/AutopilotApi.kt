@@ -179,6 +179,7 @@ class KtorAutopilotApi(
     companion object {
         fun create(accessTokens: AccessTokenProvider?, languageTag: String = "en"): KtorAutopilotApi {
             val client = HttpClient {
+                expectSuccess = true
                 install(ContentNegotiation) {
                     json(Json { ignoreUnknownKeys = true; explicitNulls = false })
                 }

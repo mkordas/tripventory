@@ -293,6 +293,8 @@ class AutopilotAccountController(
 
     suspend fun loadTripDetails(trip: RoadTripDto) {
         selectedTrip = trip
+        samples = emptyList()
+        segments = emptyList()
         val local = captureSession?.loadLocalTrack(trip.id)
         if (local != null && (local.first.isNotEmpty() || local.second.isNotEmpty())) {
             samples = local.first
@@ -354,7 +356,8 @@ class AutopilotAccountController(
                     cloudTrackSync = matrix.cloudTrackSync,
                     smartAlerts = matrix.smartAlerts
                 )
-                runCatching { prefs = autopilotApi.updatePreferences(targetPrefs) }
+                val savedPrefs = autopilotApi.updatePreferences(targetPrefs)
+                prefs = savedPrefs
                 consents = matrix.copy(consentedAtMs = clockMs(), revokedAtMs = null)
                 autoVisitEngine?.setForegroundEnabled(matrix.foregroundAutoVisits)
                 if (matrix.backgroundTravelMode) {
@@ -460,13 +463,11 @@ class AutopilotAccountController(
     fun undoDiscovery(geoEntityId: String) {
         scope.launch {
             runCatching {
+                // Only soft-delete visits explicitly traced to an automatic arrival; never touch manual visits!
                 val arrivalVisitId = autoVisitEngine?.snapshot?.value?.arrivals
                     ?.firstOrNull { it.placeId == geoEntityId }?.visitId
-                val evidenceVisitId = exploreStore.snapshot.value.state.evidencesByPlace[geoEntityId]
-                    ?.firstOrNull { it.active }?.evidenceId
-                val visitId = arrivalVisitId ?: evidenceVisitId
-                if (visitId != null) {
-                    travelDataApi.deleteVisit(visitId)
+                if (arrivalVisitId != null) {
+                    travelDataApi.deleteVisit(arrivalVisitId)
                     exploreStore.refresh()
                 }
                 autoVisitEngine?.let { engine ->
@@ -526,7 +527,7 @@ class AutopilotAccountController(
         captureSession?.replaceLiveSegments(updated)
         canUndoEdit = editHistory.canUndo
         val tripId = selectedTrip?.id
-        if (tripId != null && captureSession?.isTripLocalOnly(tripId) != true) {
+        if (tripId != null && !prefs.onDeviceOnly && prefs.cloudTrackSync && captureSession?.isTripLocalOnly(tripId) != true) {
             scope.launch {
                 runCatching { autopilotApi.upsertSegments(tripId, updated.map { it.toDto() }) }
                     .onFailure { if (it is CancellationException) throw it; lastError = it.message }
@@ -636,20 +637,24 @@ class AutopilotAccountController(
 
     fun revokeAll() {
         scope.launch {
+            // Always revoke locally FIRST so offline/500 backend errors can never keep local capture active.
+            captureSession?.pause()
+            captureSession?.enforceOnDeviceOnlyPurge()
+            runCatching { autoVisitEngine?.revoke() }
+            consents = AutopilotConsentMatrix(revokedAtMs = clockMs())
+            prefs = prefs.copy(enabled = false, cloudTrackSync = false, onDeviceOnly = true, smartAlerts = false)
+            incognitoPreset = null
+            cockpitOpen = false
             try {
-                captureSession?.pause()
-                captureSession?.enforceOnDeviceOnlyPurge()
                 autopilotApi.revokeAllAutoVisits()
-                autoVisitEngine?.revoke()
-                consents = AutopilotConsentMatrix(revokedAtMs = clockMs())
-                prefs = prefs.copy(enabled = false, cloudTrackSync = false, onDeviceOnly = true, smartAlerts = false)
-                incognitoPreset = null
-                cockpitOpen = false
+                shares.filterNot { it.revoked }.forEach { s ->
+                    runCatching { autopilotApi.revokeShare(s.id) }
+                }
                 shares = shares.map { it.copy(revoked = true) }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                lastError = e.message
+                lastError = "Local capture stopped; server revocation pending: ${e.message}"
             }
         }
     }
@@ -811,7 +816,7 @@ class AutopilotAccountController(
             .map { day -> recapEngine.buildDailyRecap(day, curSegs, confirmed) }
         coverageReport = if (candidates.isNotEmpty()) {
             recapEngine.buildCoverage(
-                regionLabel = activeTripTitle.ifBlank { "Catalogue" },
+                regionLabel = "Catalogue",
                 qualifiedCandidates = candidates,
                 denominatorReliable = true,
                 sourceLabel = "Tripventory catalogue",

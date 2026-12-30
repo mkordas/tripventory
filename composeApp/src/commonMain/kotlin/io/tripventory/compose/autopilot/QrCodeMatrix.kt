@@ -28,8 +28,7 @@ object QrCodeMatrix {
         VersionSpec(2, 25, 34, 10, intArrayOf(6, 18)),
         VersionSpec(3, 29, 55, 15, intArrayOf(6, 22)),
         VersionSpec(4, 33, 80, 20, intArrayOf(6, 26)),
-        VersionSpec(5, 37, 108, 26, intArrayOf(6, 30)),
-        VersionSpec(6, 41, 136, 18, intArrayOf(6, 34)) // Note: V6 Level L uses 2 blocks; keep <= 106 bytes (V1..V5 single block!)
+        VersionSpec(5, 37, 108, 26, intArrayOf(6, 30))
     )
 
     private val gfExp = IntArray(512)
@@ -208,7 +207,7 @@ fun QrCodeCanvas(
     Box(
         modifier = modifier
             .background(Color.White, RoundedCornerShape(12.dp))
-            .padding(10.dp)
+            .padding(18.dp)
             .testTag("autopilot-together-qr")
     ) {
         Canvas(modifier = Modifier.size(size)) {

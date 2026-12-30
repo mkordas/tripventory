@@ -80,16 +80,26 @@ object AutopilotFrameRenderer {
         // 3. Identify private sequence ranges so private gaps are NEVER interpolated.
         val publicSegments = segments.filterNot { it.isPrivate }
         val privateRanges = segments.filter { it.isPrivate }.map { it.startSequenceNo..it.endSequenceNo }
-        val visibleSamples = samples.filter { s -> privateRanges.none { s.sequenceNo in it } }
+        val visibleSamples = samples
+            .filter { s -> privateRanges.none { s.sequenceNo in it } }
+            .sortedBy { it.sequenceNo }
 
         // 4. Project public coordinates safely into canvas frame with padding.
+        val publicDiscoveries = if (privateRanges.isEmpty()) {
+            discoveries.filter { it.latitude != 0.0 || it.longitude != 0.0 }
+        } else {
+            discoveries.filter { d ->
+                (d.latitude != 0.0 || d.longitude != 0.0) &&
+                    visibleSamples.any { kotlin.math.abs(it.latitude - d.latitude) < 0.02 && kotlin.math.abs(it.longitude - d.longitude) < 0.02 }
+            }
+        }
         val allLats = buildList {
             visibleSamples.forEach { add(it.latitude) }
-            discoveries.filter { it.latitude != 0.0 }.forEach { add(it.latitude) }
+            publicDiscoveries.forEach { add(it.latitude) }
         }
         val allLons = buildList {
             visibleSamples.forEach { add(it.longitude) }
-            discoveries.filter { it.longitude != 0.0 }.forEach { add(it.longitude) }
+            publicDiscoveries.forEach { add(it.longitude) }
         }
 
         if (allLats.isNotEmpty() && allLons.isNotEmpty()) {
@@ -124,7 +134,9 @@ object AutopilotFrameRenderer {
                 val prev = drawn[i - 1]
                 val curr = drawn[i]
                 // Never draw a line bridging a private gap!
-                val crossesGap = privateRanges.any { r -> prev.sequenceNo < r.first && curr.sequenceNo > r.last }
+                val loSeq = minOf(prev.sequenceNo, curr.sequenceNo)
+                val hiSeq = maxOf(prev.sequenceNo, curr.sequenceNo)
+                val crossesGap = privateRanges.any { r -> loSeq < r.first && hiSeq > r.last }
                 if (crossesGap || (curr.sequenceNo - prev.sequenceNo) > 20L) continue
                 val segMode = publicSegments.firstOrNull { curr.sequenceNo in it.startSequenceNo..it.endSequenceNo }?.mode
                     ?: AutopilotMode.CAR
@@ -142,8 +154,8 @@ object AutopilotFrameRenderer {
             }
 
             // Discovery pins (reveal smoothly as animation advances).
-            val discToReveal = max(0, (discoveries.size * clampedProgress).roundToInt())
-            discoveries.take(discToReveal).filter { it.latitude != 0.0 }.forEach { d ->
+            val discToReveal = max(0, (publicDiscoveries.size * clampedProgress).roundToInt())
+            publicDiscoveries.take(discToReveal).forEach { d ->
                 val (dx, dy) = project(d.latitude, d.longitude)
                 drawCircle(pixels, width, height, dx, dy, 8f, argb(255, 245, 158, 11))
                 drawCircle(pixels, width, height, dx, dy, 4f, argb(255, 255, 251, 235))

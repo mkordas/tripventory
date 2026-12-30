@@ -202,12 +202,17 @@ class OfflineRegionPackManager(
         nowMs: Long
     ): InstalledPackRecord {
         val computedHash = AutopilotSha256.hex(payloadBytes)
-        val record = installAtomically(manifest, computedHash, freeStorageBytes, nowMs)
-        if (record.state == PackInstallState.INSTALLED) {
-            storage?.putString("$payloadPrefix${manifest.packId}", payloadBytes.decodeToString())
-            persistIndex()
+        if (freeStorageBytes < manifest.sizeBytes * 2L) {
+            return InstalledPackRecord(manifest, nowMs, installed[manifest.packId]?.manifest?.version, PackInstallState.INSUFFICIENT_STORAGE)
         }
-        return record
+        if (computedHash != manifest.sha256Checksum) {
+            val prev = installed[manifest.packId]
+            return prev?.copy(state = PackInstallState.CORRUPT_ROLLED_BACK)
+                ?: InstalledPackRecord(manifest, nowMs, null, PackInstallState.CORRUPT_ROLLED_BACK)
+        }
+        // Write payload FIRST so a storage quota error never leaves a phantom INSTALLED index record.
+        storage?.putString("$payloadPrefix${manifest.packId}", payloadBytes.decodeToString())
+        return installAtomically(manifest, computedHash, freeStorageBytes, nowMs)
     }
 
     /** Atomic install with disk-space and SHA-256 checksum verification; rolls back on corruption. */
@@ -268,7 +273,7 @@ class OfflineRegionPackManager(
         val roads = linkedMapOf<String, RoadBridgeTunnelCorridor>()
         LocalGeoContextResolver.DEFAULT_ROAD_BRIDGE_CORRIDORS.forEach { roads[it.corridorId] = it }
         for (packId in installed.keys) {
-            val payload = readInstalledPayload(packId) ?: bundledPayloads[packId] ?: continue
+            val payload = readInstalledPayload(packId) ?: continue
             payload.ferryPorts.forEach { ports[it.portId] = it }
             payload.waterCorridors.forEach { waters[it.corridorId] = it }
             payload.roadBridgeCorridors.forEach { roads[it.corridorId] = it }

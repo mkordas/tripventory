@@ -96,6 +96,42 @@ class AutopilotBackendIntegrationTest {
     }
 
     @Test
+    fun autoVisitManagementStatusSuppressionsAndRevokeAllWorkOnPostgres() {
+        jdbc.update("DELETE FROM auto_visit_suppression WHERE user_id = ?", owner)
+        jdbc.update("DELETE FROM auto_visit_consent_epoch WHERE user_id = ?", owner)
+        val epochId = UUID.randomUUID()
+        jdbc.update(
+            "INSERT INTO auto_visit_consent_epoch(id, user_id, epoch_revision, standing_foreground) VALUES (?, ?, 3, TRUE)",
+            epochId, owner
+        )
+        val geoId = jdbc.queryForObject("SELECT id FROM geo_entity LIMIT 1", UUID::class.java)!!
+        jdbc.update(
+            "INSERT INTO auto_visit_suppression(user_id, geo_entity_id, suppression_revision, reason) VALUES (?, ?, 1, 'SUGGESTION_DISMISS')",
+            owner, geoId
+        )
+
+        val st = autoVisitMgmt.status(owner)
+        assertEquals(epochId.toString(), st.activeEpochId)
+        assertEquals(3L, st.epochRevision)
+        assertTrue(st.foregroundEnabled)
+        assertFalse(st.revoked)
+        assertEquals(1, st.suppressedCount)
+
+        val list = autoVisitMgmt.listSuppressions(owner)
+        assertEquals(1, list.size)
+        assertEquals(geoId.toString(), list.single().geoEntityId)
+
+        autoVisitMgmt.revokeAll(owner)
+        assertTrue(autoVisitMgmt.status(owner).revoked)
+
+        autoVisitMgmt.clearSuppression(owner, geoId)
+        assertEquals(0, autoVisitMgmt.listSuppressions(owner).size)
+
+        autoVisitMgmt.resetAllSuppressions(owner)
+        assertEquals(0, autoVisitMgmt.status(owner).suppressedCount)
+    }
+
+    @Test
     fun segmentsPreserveManualOverridesAndSupportSplitMergeUndo() {
         val tripId = createTrip(owner)
         val seg1 = RoadTripSegmentDto(

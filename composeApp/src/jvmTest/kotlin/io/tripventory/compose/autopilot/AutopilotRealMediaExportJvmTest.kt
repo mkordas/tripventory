@@ -110,6 +110,8 @@ class AutopilotRealMediaExportJvmTest {
                 assertTrue(probeOut.contains("codec_name=h264"), "Expected H.264 video stream: $probeOut")
                 assertTrue(probeOut.contains("width=${dims.first}"), probeOut)
                 assertTrue(probeOut.contains("height=${dims.second}"), probeOut)
+                val durVal = Regex("duration=([0-9.]+)").find(probeOut)?.groupValues?.get(1)?.toDoubleOrNull()
+                assertTrue(durVal != null && kotlin.math.abs(durVal - durationSec) <= 1.0, "Expected duration ~${durationSec}s, got $durVal: $probeOut")
                 assertFalse(probeOut.lowercase().contains("location") || probeOut.lowercase().contains("gps"), "MP4 must strip GPS tags: $probeOut")
 
                 // Verify distinct frames at start, mid, and end for the 9:16/15s primary clip.
