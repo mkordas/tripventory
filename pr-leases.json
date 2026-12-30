@@ -1,11 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:1243": {
-      "owner": "dot-d2043-canonical-seals",
-      "expectedHead": "e98d7cf051bf99ae181ac92495980163555d6596",
-      "baseHead": "158b513d9d6d1e1973988cd36081969893d681d8",
-      "leaseUntil": "2026-12-30T19:54:24.504Z"
-    }
-  }
+  "leases": {}
 }
