@@ -32,7 +32,7 @@ class RoadCaptureSessionTest {
         override fun stop() = Unit
     }
 
-    private fun sample(id: Int) = DeviceLocationSample("sample-$id", "2026-01-01T00:00:0${id}Z", 1.0, 2.0, 3.0)
+    private fun sample(id: Int) = DeviceLocationSample("00000000-0000-4000-8000-00000000000$id", "2026-01-01T00:00:0${id}Z", 1.0, 2.0, 3.0)
 
     @Test
     fun slowSyncDoesNotBlockPointsAndStaleListCannotRewindSequence() = runTest {
@@ -79,7 +79,26 @@ class RoadCaptureSessionTest {
         recorder.emit(sample(2))
         capture.clear()
         recorder.emit(sample(3))
-        assertEquals(listOf("sample-2"), outbox.pending().map { it.clientMutationId })
+        assertEquals(listOf(sample(2).clientSampleId), outbox.pending().map { it.clientMutationId })
         assertFalse(capture.running)
+    }
+
+    @Test
+    fun failedLocalWriteStopsWithoutCountingAnUnsavedFix() = runTest {
+        val recorder = Recorder()
+        val settings = MapSettings()
+        val outbox = OfflineOutbox(settings, "synthetic")
+        val capture = RoadCaptureSession(recorder, this, outbox) {}
+        capture.restore(trip)
+        capture.begin("pl", strings)
+        settings.failedStringWrites = { true }
+        recorder.emit(sample(1))
+        assertFalse(capture.running)
+        assertEquals(3L, capture.trip?.trackPointCount)
+        settings.failedStringWrites = { false }
+        capture.begin("pl", strings)
+        recorder.emit(sample(2))
+        assertEquals(4L, capture.trip?.trackPointCount)
+        assertEquals(sample(2).clientSampleId, outbox.pending().single().clientMutationId)
     }
 }
