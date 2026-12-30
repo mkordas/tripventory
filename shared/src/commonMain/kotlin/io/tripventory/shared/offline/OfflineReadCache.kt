@@ -564,6 +564,7 @@ class OfflineReadCache(
 
     /** Retire an orphan, persist index, then save the period. */
     suspend fun <T> saveOverviewPeriod(key: String, serializer: KSerializer<T>, value: T,
+        launchLateReceipt: ((suspend () -> Unit) -> Job)? = null,
         stillCurrent: (() -> Boolean)? = null): LocalWriteResult {
         require(key.startsWith("overview_stats_v3_"))
         val epoch = cacheEpoch
@@ -613,22 +614,19 @@ class OfflineReadCache(
         }
         // No denial lock is held while a browser callback is pending. Revalidate
         // the exact generation and the account before saving any private payload.
-        val outcome = try {
-            withTimeoutOrNull(2_000L) { witness.receipt() }
-                ?: if (stillCurrent != null && current()) withTimeoutOrNull(2_000L) { witness.receipt() } else null
-        } catch (cancelled: CancellationException) { throw cancelled }
-        catch (_: Throwable) { null }
-        return denialPersistence.withLock {
-            currentCoroutineContext().ensureActive()
-            if (!current()) return@withLock LocalWriteResult.Failed("denied")
-            if (primary.getStringOrNull("$root.manifest") != witness.manifest || index.read() != witness.encoded)
-                return@withLock LocalWriteResult.Failed("period-index-superseded")
-            val confirmed = outcome == GenerationReceiptOutcome.Confirmed
-            if (outcome != GenerationReceiptOutcome.Superseded && overviewFailureRevision(KEY_OVERVIEW_PERIOD_KEYS) == witness.failureRevision)
-                onSave?.invoke(KEY_OVERVIEW_PERIOD_KEYS,
-                    if (confirmed) LocalWriteResult.Stored else LocalWriteResult.Failed("period-index-receipt"))
-            if (!confirmed) return@withLock LocalWriteResult.Failed("period-index")
-            save(key, serializer, value)
+        return awaitOverviewIndexReceipt(witness.receipt, { stillCurrent != null && current() }, launchLateReceipt) { outcome, unconfirmed ->
+            denialPersistence.withLock {
+                currentCoroutineContext().ensureActive()
+                if (!current()) return@withLock LocalWriteResult.Failed("denied")
+                if (primary.getStringOrNull("$root.manifest") != witness.manifest || index.read() != witness.encoded)
+                    return@withLock LocalWriteResult.Failed("period-index-superseded")
+                val confirmed = outcome == GenerationReceiptOutcome.Confirmed
+                val reason = if (unconfirmed) "period-index-unconfirmed" else "period-index-receipt"
+                if (outcome != GenerationReceiptOutcome.Superseded && overviewFailureRevision(KEY_OVERVIEW_PERIOD_KEYS) == witness.failureRevision)
+                    onSave?.invoke(KEY_OVERVIEW_PERIOD_KEYS, if (confirmed) LocalWriteResult.Stored else LocalWriteResult.Failed(reason))
+                if (!confirmed) return@withLock LocalWriteResult.Failed(if (unconfirmed) reason else "period-index")
+                save(key, serializer, value)
+            }
         }
     }
 

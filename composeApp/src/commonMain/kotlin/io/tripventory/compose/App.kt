@@ -828,6 +828,7 @@ fun App(
     }
     CompositionLocalProvider(
         LocalAutoVisitEngine provides autoVisit,
+        LocalOverviewReceiptScope provides scope,
         LocalOffline provides (disconnected || unreachable),
         LocalDemoPrivateActionsBlocked provides demoRestricted,
         io.tripventory.compose.imports.boardingpass.LocalBoardingPassLogin provides boardingPassLogin,

@@ -44,7 +44,7 @@ internal class OfflineCopyStatus(
         LocalWriteResult.Stored -> "stored"
         LocalWriteResult.QuotaExceeded -> "quota"
         is LocalWriteResult.Failed -> when (result.reason) {
-            "period-index", "period-index-receipt", "period-index-superseded", "period-index-retired",
+            "period-index", "period-index-receipt", "period-index-unconfirmed", "period-index-superseded", "period-index-retired",
             "period-retirement", "period-retirement-receipt", "period-retirement-superseded",
             "retired-owner", "account-reset", "denied", "platform-storage-unavailable", "write", "encode",
             "film-witness" -> result.reason
@@ -69,8 +69,10 @@ internal class OfflineCopyStatus(
     val messageKey: String?
         get() = when {
             LocalWriteResult.QuotaExceeded in failures.values -> UiText.OFFLINE_COPY_STORAGE_FULL
-            failures.isNotEmpty() || dateOnlyReceipt.status == DateOnlyReceiptStatus.Failed -> UiText.OFFLINE_COPY_FAILED
-            dateOnlyReceipt.status == DateOnlyReceiptStatus.Unconfirmed -> UiText.OFFLINE_COPY_UNCONFIRMED
+            failures.values.any { it != LocalWriteResult.Failed("period-index-unconfirmed") } ||
+                dateOnlyReceipt.status == DateOnlyReceiptStatus.Failed -> UiText.OFFLINE_COPY_FAILED
+            LocalWriteResult.Failed("period-index-unconfirmed") in failures.values ||
+                dateOnlyReceipt.status == DateOnlyReceiptStatus.Unconfirmed -> UiText.OFFLINE_COPY_UNCONFIRMED
             dateOnlyReceipt.status == DateOnlyReceiptStatus.Pending -> UiText.OFFLINE_COPY_PENDING
             else -> null
         }
@@ -100,6 +102,7 @@ internal class OfflineCopyStatus(
     }
 }
 
+internal val LocalOverviewReceiptScope = compositionLocalOf<kotlinx.coroutines.CoroutineScope?> { null }
 internal val LocalOfflineCopyStatus = compositionLocalOf<OfflineCopyStatus?> { null }
 internal val LocalAccountReadCache = compositionLocalOf<Pair<String, OfflineReadCache>?> { null }
 

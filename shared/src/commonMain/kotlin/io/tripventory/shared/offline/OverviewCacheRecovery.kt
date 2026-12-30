@@ -2,11 +2,13 @@ package io.tripventory.shared.offline
 
 import io.tripventory.shared.api.OverviewStatsDto
 import io.tripventory.shared.offline.store.ChunkedLocalStore
+import io.tripventory.shared.offline.store.GenerationReceiptOutcome
 import io.tripventory.shared.offline.store.LocalWriteResult
 import io.tripventory.shared.offline.store.MigratingStorage
 import io.tripventory.shared.offline.store.PlatformUnavailableStorage
 import io.tripventory.shared.offline.store.PlatformBlobStorage
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.builtins.SetSerializer
@@ -117,3 +119,32 @@ internal fun periodIndexWitness(
 
 internal fun PrivateReadRevocations.overviewCurrentFor(live: PrivateReadRevocations, period: String): Boolean =
     currentFor(live, OVERVIEW_READ_SCOPE) && currentFor(live, period)
+
+/** A timeout is not a failed browser transaction. Keep the same captured generation
+ * in the account-owned scope, never repeat the write or outlive the private-read fence. */
+internal suspend fun awaitOverviewIndexReceipt(
+    receipt: suspend () -> GenerationReceiptOutcome,
+    live: () -> Boolean,
+    launchLateReceipt: ((suspend () -> Unit) -> Job)?,
+    finish: suspend (GenerationReceiptOutcome?, Boolean) -> LocalWriteResult,
+): LocalWriteResult {
+    suspend fun observe(timeout: Long): GenerationReceiptOutcome? = try {
+        withTimeoutOrNull(timeout) { receipt() }
+    } catch (cancelled: CancellationException) {
+        throw cancelled
+    } catch (_: Throwable) {
+        GenerationReceiptOutcome.Failed
+    }
+    val immediate = observe(2_000L) ?: if (live()) observe(2_000L) else null
+    if (immediate != null || !live() || launchLateReceipt == null) return finish(immediate, false)
+    val result = finish(null, true)
+    if (result == LocalWriteResult.Failed("period-index-unconfirmed") && live()) {
+        launchLateReceipt {
+            if (live()) {
+                val outcome = observe(30_000L)
+                if (live()) finish(outcome, outcome == null)
+            }
+        }
+    }
+    return result
+}

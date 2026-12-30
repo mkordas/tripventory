@@ -148,6 +148,7 @@ internal fun OverviewTravelCard(
 ) {
     val strings = LocalUiStrings.current
     val login = LocalStoryScope.current
+    val receiptScope = LocalOverviewReceiptScope.current
     fun ownerCurrent() = login?.current() != false
     val recordApi = remember(login, api) { if (login == null) api else login.reviewApi(api) }
     val scope = rememberCoroutineScope()
@@ -302,7 +303,9 @@ internal fun OverviewTravelCard(
             stats = fresh
             freshAtlasStats = true
             // Typed recovery already committed the exact replacement and index.
-            if (grant == OverviewReadGrant.Ordinary) cache(readCache, year, target, fresh, ::readCurrent)
+            if (grant == OverviewReadGrant.Ordinary) readCache.saveOverviewPeriod(periodKey, OverviewStatsDto.serializer(), fresh,
+                launchLateReceipt = receiptScope?.let { owned -> { observe: suspend () -> Unit -> owned.launch { observe() } } },
+                stillCurrent = ::readCurrent)
             if (readCurrent() && overviewStampCurrent(statsStamp, periodKey) && fresh.availableYears.isNotEmpty()) {
                 years = fresh.availableYears
                 yearsStamp = statsStamp
@@ -699,6 +702,3 @@ internal fun countryRecordActionCurrent(cache: OfflineReadCache, rendered: Priva
 private fun statsKey(year: Int?, through: Int? = null): String =
     if (through != null) "overview_stats_v3_through_$through" else "overview_stats_v3_${year ?: "all"}"
 
-private suspend fun cache(readCache: OfflineReadCache, year: Int?, through: Int?, stats: OverviewStatsDto,
-    stillCurrent: () -> Boolean = { true }) =
-    readCache.saveOverviewPeriod(statsKey(year, through), OverviewStatsDto.serializer(), stats, stillCurrent)
