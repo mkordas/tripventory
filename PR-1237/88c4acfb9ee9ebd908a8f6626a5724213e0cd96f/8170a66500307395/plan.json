@@ -1,7 +1,7 @@
 {
   "pr": 1237,
-  "head": "298ca8d8c8915e29a02fe345263aa232288e085f",
-  "revision": "298ca8d8c8915e29a02fe345263aa232288e085f",
+  "head": "88c4acfb9ee9ebd908a8f6626a5724213e0cd96f",
+  "revision": "88c4acfb9ee9ebd908a8f6626a5724213e0cd96f",
   "spec": "aircraft, flight-journey, travel-film",
   "views": [
     "aircraft-flight-wide",
@@ -52,5 +52,17 @@
     "travel-film-day-wide": "desktop",
     "flight-film-phone": "mobile"
   },
-  "key": "f88ba36fa30b89b5"
+  "key": "8170a66500307395",
+  "merge": {
+    "revision": "ab811258ac184379d820d702776020269d5c94e1",
+    "base": "7a3fd6de48ad01c15dc11e626d1c67b141960282",
+    "run": 52718915588,
+    "attempt": 1,
+    "job": 163161119846,
+    "artifacts": {
+      "web-e2e-revision": 18229336057,
+      "web-e2e-backend-jar": 18229251208,
+      "web-e2e-wasm-dist": 18227819613
+    }
+  }
 }
