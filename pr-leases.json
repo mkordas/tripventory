@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:1201": {
+      "owner": "dot-a0830-security-ios",
+      "expectedHead": "e3bd54ea81a805bd48e8fbc122a1b62e49bce15c",
+      "baseHead": "859840bf264c96b7d8365fd20edd344054446711",
+      "leaseUntil": "2026-12-30T07:36:38.494Z"
+    }
+  }
 }
