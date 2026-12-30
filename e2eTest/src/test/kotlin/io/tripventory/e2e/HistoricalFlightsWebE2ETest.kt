@@ -101,11 +101,21 @@ class HistoricalFlightsWebE2ETest : WebE2ESupport() {
         page.mouse().wheel(0.0, frame.height * 2)
         // The actual error card must depart the visible pane; lazy semantics may
         // remain attached. No request may occur from scrolling it off-screen.
+        val paneAndFailure = page.locator("#main-scroll-list, #lost-to-time-error")
         page.waitForCondition {
-            val viewport = page.locator("#main-scroll-list").boundingBox() ?: return@waitForCondition false
-            val error = if (failure.count() == 0) null else failure.boundingBox(
-                Locator.BoundingBoxOptions().setTimeout(250.0))
-            error == null || error.y >= viewport.y + viewport.height || error.y + error.height <= viewport.y
+            // The lazy item can detach between count() and boundingBox(). Read the
+            // pane and card in one browser frame; an absent card is a valid departure,
+            // but an absent/ambiguous pane is not proof of scrolling away.
+            paneAndFailure.evaluateAll("""nodes => {
+                const panes = nodes.filter(n => n.id === 'main-scroll-list' && n.isConnected);
+                const cards = nodes.filter(n => n.id === 'lost-to-time-error' && n.isConnected);
+                if (panes.length !== 1 || cards.length > 1) return false;
+                const p = panes[0].getBoundingClientRect();
+                if (p.width <= 0 || p.height <= 0) return false;
+                if (!cards.length) return true;
+                const c = cards[0].getBoundingClientRect();
+                return c.top >= p.bottom || c.bottom <= p.top;
+            }""") == true
         }
         assertFalse(page.screenshot().contentEquals(beforeDeparture), "The actual viewport must change before retrying")
         assertEquals(1, requests, "Scrolling the shelf out of view must not retry")

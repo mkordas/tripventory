@@ -9,6 +9,25 @@ HTML = ROOT / "composeApp/src/wasmJsMain/resources/index.html"
 
 
 class WebMapPinchTest(unittest.TestCase):
+    def test_history_scroll_policy_is_early_and_only_uses_public_history_api(self):
+        page = HTML.read_text()
+        script = re.search(r'<script id="tripventory-history-scroll-policy">(.*?)</script>', page, re.S)
+        self.assertIsNotNone(script)
+        self.assertLess(script.start(), page.index("</head>"))
+        runner = """
+const assert = require('node:assert/strict');
+const vm = require('node:vm');
+const history = {scrollRestoration: 'auto'};
+vm.runInNewContext(process.argv[1], {history});
+assert.equal(history.scrollRestoration, 'manual');
+const unsupported = {};
+vm.runInNewContext(process.argv[1], {history: unsupported});
+assert.equal(Object.keys(unsupported).length, 0);
+vm.runInNewContext(process.argv[1], {});
+"""
+        result = subprocess.run(["node", "-e", runner, script.group(1)], text=True, capture_output=True)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
     def test_scoped_gesture_lifetime(self):
         script = re.search(r'<script id="tripventory-map-pinch-guard">(.*?)</script>', HTML.read_text(), re.S)
         self.assertIsNotNone(script)

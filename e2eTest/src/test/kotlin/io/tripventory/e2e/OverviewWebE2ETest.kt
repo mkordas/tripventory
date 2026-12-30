@@ -1013,10 +1013,13 @@ class OverviewWebE2ETest : WebE2ESupport() {
         page.mouse().click(firstBounds.x + firstBounds.width / 2.0, firstBounds.y + firstBounds.height / 2.0)
         page.waitForCondition { page.url().endsWith("#/explore/$id?overviewRoot=$id") }
         page.locator("#cp-back-button").waitFor()
+        // The app, not native history, owns scroll restoration for the Compose route.
+        assertEquals("manual", page.evaluate("() => history.scrollRestoration"))
         page.goBack()
         page.waitForCondition { page.url().endsWith("#/overview") }
         page.locator("#cp-back-button").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
         revealShelf(retained = true)
+        assertEquals("manual", page.evaluate("() => history.scrollRestoration"))
         assertEquals(expectedIds, rows.evaluateAll("nodes => nodes.map(n => n.id.slice('overview-rarest-find-'.length))"))
         page.goForward()
         page.waitForCondition { page.url().endsWith("#/explore/$id?overviewRoot=$id") }
