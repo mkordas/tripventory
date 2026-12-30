@@ -981,7 +981,7 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
                     m.x >= frame.x && m.x + m.width <= frame.x + frame.width &&
                     l.y >= frame.y && l.y + l.height <= bottom && l.x >= frame.x && l.x + l.width <= frame.x + frame.width
             }
-        } else map.scrollComposeIntoView()
+        } else map.requireFramedExploreMap()
         page.locator("#explore-map-art-sight-matterhorn").clickCompose(
             requireWholeBounds = true, minimumStableMillis = 350L,
         )
@@ -1029,7 +1029,7 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
         }
         pins.first().waitFor()
         val map = page.locator("#explore-sight-map")
-        map.scrollComposeIntoView()
+        map.requireFramedExploreMap()
         val phone = checkNotNull(page.viewportSize()).width < 520
         if (phone) {
             page.waitForCondition {
@@ -1207,7 +1207,7 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
         page.fillCompose("Search countries, cities, sights or airports", "Matterhorn")
         val marker = page.locator("#explore-map-art-sight-matterhorn")
         marker.waitFor()
-        page.locator("#explore-sight-map").scrollComposeIntoView()
+        page.locator("#explore-sight-map").requireFramedExploreMap()
         captureEvidence("signature-explore-matterhorn-map-wide-dark")
         page.setViewportSize(390, 844)
         marker.waitFor()
@@ -1515,7 +1515,7 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
                 else "#explore-map-art-sight-taj-mahal, #explore-map-art-unesco-252, #explore-map-art-unesco-0252"
             ).first()
             mapMarker.waitFor()
-            page.locator("#explore-sight-map").scrollComposeIntoView()
+            page.locator("#explore-sight-map").requireFramedExploreMap()
             if (key == "eiffel") captureEvidence("signature-explore-eiffel-map-dark")
             else captureEvidence("signature-explore-taj-mahal-map-dark")
             page.setViewportSize(390, 844)

@@ -130,10 +130,40 @@ class ExploreNoMatchWebE2ETest : WebE2ESupport() {
             page.locator("#explore-phone-toolbar").waitFor()
             page.locator("[id^='explore-result-']").first().waitFor()
             assertThat(page.locator("[id^='explore-tab-']")).hasCount(0)
-            for (name in listOf("overview", "flights", "road_trips", "explore", "achievements", "album")) {
-                val control = page.locator("#navigation-$name")
-                val box = checkNotNull(control.boundingBox())
-                assertTrue(box.width >= 47 && box.height >= 47 && box.x >= 0 && box.x + box.width <= width + 1)
+            val names = listOf("overview", "flights", "road_trips", "explore", "achievements", "album")
+            val navigation = page.locator("#main-bottom-navigation," + names.joinToString(",") { "#navigation-$it" })
+            var last: List<*> = emptyList<Any>()
+            var previous: List<*>? = null
+            var stableSince = 0L
+            // Resize and route changes can publish the final narrow canvas before
+            // every lazy accessibility rectangle settles. All six must still meet
+            // the same real target sizes; sample them together, not six RPCs apart.
+            try {
+                page.waitForCondition {
+                    val raw = navigation.evaluateAll("""(nodes) => nodes.map(n => {
+                        const b = n.getBoundingClientRect();
+                        return [n.id, b.x, b.y, b.width, b.height];
+                    }).sort((a,b) => a[0].localeCompare(b[0]))""") as List<*>
+                    last = raw
+                    val byId = raw.map { it as List<*> }.associateBy { it[0] as String }
+                    val bar = byId["main-bottom-navigation"]
+                    val fits = bar != null && kotlin.math.abs((bar[3] as Number).toDouble() - width) <= 1 &&
+                        names.all { name ->
+                            val b = byId["navigation-$name"] ?: return@all false
+                            val x = (b[1] as Number).toDouble()
+                            val y = (b[2] as Number).toDouble()
+                            val w = (b[3] as Number).toDouble()
+                            val h = (b[4] as Number).toDouble()
+                            val viewport = requireNotNull(page.viewportSize())
+                            w >= 47 && h >= 47 && x >= 0 && x + w <= width + 1 &&
+                                y >= 0 && y + h <= viewport.height + 1
+                        }
+                    if (!fits) { previous = null; return@waitForCondition false }
+                    if (raw != previous) { previous = raw; stableSince = System.nanoTime() }
+                    System.nanoTime() - stableSince >= 350_000_000L
+                }
+            } catch (failure: com.microsoft.playwright.TimeoutError) {
+                throw AssertionError("Navigation did not fit at width=$width: $last", failure)
             }
             page.openVisits()
             page.openOverviewDetails()

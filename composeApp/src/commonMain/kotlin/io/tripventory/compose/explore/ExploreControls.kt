@@ -15,6 +15,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.selection.DisableSelection
@@ -63,40 +65,40 @@ internal fun ExplorePill(
 ) {
     val colors = MaterialTheme.colorScheme
     val content = if (selected) colors.onPrimaryContainer else colors.onSurfaceVariant
-    Surface(
-        selected = selected,
-        onClick = onClick,
-        enabled = enabled,
-        shape = PillShape,
-        color = if (selected) colors.primaryContainer else colors.surfaceContainerHigh,
-        contentColor = content,
-        border = if (selected) BorderStroke(1.dp, colors.primary.copy(alpha = 0.7f)) else null,
-        modifier = modifier.semantics { role = Role.Checkbox },
+    Box(
+        modifier = modifier.sizeIn(minWidth = 48.dp, minHeight = 48.dp)
+            .selectable(selected = selected, enabled = enabled, role = Role.Checkbox, onClick = onClick),
+        contentAlignment = Alignment.Center,
     ) {
-        Row(
-            modifier = Modifier.heightIn(min = 34.dp).padding(horizontal = 13.dp, vertical = 6.dp),
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalAlignment = Alignment.CenterVertically,
+        Surface(
+            shape = PillShape,
+            color = if (selected) colors.primaryContainer else colors.surfaceContainerHigh,
+            contentColor = content,
+            border = if (selected) BorderStroke(1.dp, colors.primary.copy(alpha = 0.7f)) else null,
         ) {
-            leading?.invoke()
-            icon?.let { Icon(it, contentDescription = null, tint = content, modifier = Modifier.size(15.dp)) }
-            // An action label, not selectable text: the route SelectionContainer must not take its press.
-            DisableSelection {
-                Text(
-                    label,
-                    style = MaterialTheme.typography.labelMedium,
-                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+            Row(
+                modifier = Modifier.heightIn(min = 34.dp).padding(horizontal = 13.dp, vertical = 6.dp),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                leading?.invoke()
+                icon?.let { Icon(it, contentDescription = null, tint = content, modifier = Modifier.size(15.dp)) }
+                DisableSelection {
+                    Text(
+                        label,
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
             }
         }
     }
 }
 
 /**
- * Wrapping row of [ExplorePill]s. Touch targets of neighbouring rows overlap by 6 dp of transparent
- * padding, so the visible faces sit 8 dp apart without shrinking any target.
+ * Wrapping row of [ExplorePill]s. Interactive targets never overlap; the face remains compact.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -104,7 +106,7 @@ internal fun ExplorePillRow(modifier: Modifier = Modifier, content: @Composable 
     FlowRow(
         modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
-        verticalArrangement = Arrangement.spacedBy((-6).dp),
+        verticalArrangement = Arrangement.spacedBy(0.dp),
     ) { content() }
 }
 

@@ -471,7 +471,7 @@ class UnescoWebE2ETest : WebE2ESupport() {
         assertThat(toggle).hasAttribute("aria-label", "Show items")
         assertThat(pager).hasCount(0)
         assertThat(rows).hasCount(0)
-        toggle.clickComposeInMainList(minimumStableMillis = 350L)
+        toggle.clickPaintedControl("main-scroll-list")
         assertThat(toggle).hasAttribute("aria-label", "Hide items")
         assertThat(pager).hasCount(1)
         assertThat(rows).hasCount(30,
@@ -1056,7 +1056,7 @@ class UnescoWebE2ETest : WebE2ESupport() {
 
         // At the 25 km chip's zoom, drag the map left by over one third the map width.
         // Confirm the real marker moves; merely clicking a radius around the old origin would keep Taj Mahal.
-        map.scrollComposeIntoView()
+        map.requireFramedExploreMap()
         marker.waitFor()
         val frame = checkNotNull(map.boundingBox())
         val markerStart = checkNotNull(marker.boundingBox()).x

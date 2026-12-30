@@ -274,6 +274,37 @@ abstract class WebE2ESupport {
         settleComposeTarget(bottomInset, requireWholeBounds = true, minimumStableMillis = minimumStableMillis)
     }
 
+    /** The fixed Explore split panel has an intentional 8 dp desktop edge. Keep the
+     * complete map framed, without sending a wheel gesture to a zoomable surface. */
+    protected fun Locator.requireFramedExploreMap() {
+        check(getAttribute("id") == "explore-sight-map")
+        val viewport = requireNotNull(page().viewportSize())
+        val inset = if (viewport.width >= 840) 8.0 else bottomNavigationInset()
+        if (viewport.width < 840) scrollComposeIntoView(bottomInset = inset, minimumStableMillis = 350L)
+        val pane = page().locator("#main-scroll-list")
+        var stable: com.microsoft.playwright.options.BoundingBox? = null
+        var since = 0L
+        page().waitForCondition {
+            val b = boundingBox()
+            val frame = pane.boundingBox()
+            val inside = b != null && frame != null && b.width > 0 && b.height > 0 &&
+                b.x >= maxOf(0.0, frame.x) && b.x + b.width <= minOf(viewport.width.toDouble(), frame.x + frame.width) &&
+                b.y >= maxOf(0.0, frame.y) && b.y + b.height <= minOf(viewport.height - inset, frame.y + frame.height)
+            if (!inside || b == null) {
+                stable = null
+                return@waitForCondition false
+            }
+            val old = stable
+            if (old == null || kotlin.math.abs(old.x - b.x) >= 1.0 || kotlin.math.abs(old.y - b.y) >= 1.0 ||
+                kotlin.math.abs(old.width - b.width) >= 1.0 || kotlin.math.abs(old.height - b.height) >= 1.0) {
+                stable = b
+                since = System.nanoTime()
+                return@waitForCondition false
+            }
+            System.nanoTime() - since >= 350_000_000L
+        }
+    }
+
     /** Height that the bottom navigation of a phone really covers; a wide window has its navigation at the side. */
     protected fun bottomNavigationInset(): Double {
         val height = requireNotNull(page.viewportSize()).height

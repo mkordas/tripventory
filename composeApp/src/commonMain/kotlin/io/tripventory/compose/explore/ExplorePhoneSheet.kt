@@ -70,8 +70,8 @@ internal fun phoneMapHeight(
 /** Search row, counter row, gutters and bottom navigation around a peeking sheet. */
 private const val PHONE_PEEK_CHROME = 236f
 
-/** The same chrome plus ten 40 dp rows and their dividers. */
-private const val PHONE_LIST_CHROME = 640f
+/** The same chrome plus ten 40 dp rows, dividers and the bottom framing margin. */
+private const val PHONE_LIST_CHROME = 648f
 
 /** Below this height the place card would hide the marker it describes, so it opens over the list. */
 private val FLOATING_PREVIEW_MIN_MAP = 340.dp

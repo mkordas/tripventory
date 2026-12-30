@@ -337,7 +337,9 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
             // via its canvas filter control first, then require a visible,
             // actionable native input. Playwright clicks the real browser input
             // rather than clicking a hidden stale rectangle or injecting focus.
-            page.locator("#explore-filter-toggle").scrollComposeInMainList(verticalInset = 96.0, minimumStableMillis = 350L)
+            // The split panel pins its toolbar near the top. Require the whole
+            // actual control, not an impossible inset below a fixed toolbar.
+            page.locator("#explore-filter-toggle").scrollComposeInMainList(verticalInset = 0.0, minimumStableMillis = 350L)
             assertThat(search).isVisible()
             page.waitForCondition {
                 val input = search.boundingBox()
@@ -479,11 +481,12 @@ class CandidatePreviewWebE2ETest : WebE2ESupport() {
             if (phone) {
                 val viewportHeight = checkNotNull(page.viewportSize()).height
                 val nav = page.locator("#navigation-explore")
-                val methodHeight = checkNotNull(explanation.boundingBox()).height
                 val close = details.locator("#candidate-preview-detail-close")
-                // Frame the end of the card, not an arbitrary top band that a short list cannot reach.
+                // Frame the actual close action above navigation. The following
+                // assertions separately require the whole method and comparison.
                 close.scrollComposeIntoView(
-                    bottomInset = viewportHeight - checkNotNull(nav.boundingBox()).y + 2 * methodHeight,
+                    bottomInset = viewportHeight - checkNotNull(nav.boundingBox()).y,
+                    minimumStableMillis = 350L,
                 )
                 val method = checkNotNull(explanation.boundingBox())
                 val compare = checkNotNull(details.locator("#candidate-preview-compare-select").boundingBox())
