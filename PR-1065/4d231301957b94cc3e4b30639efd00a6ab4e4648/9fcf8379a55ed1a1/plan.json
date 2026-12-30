@@ -1,7 +1,7 @@
 {
   "pr": 1065,
-  "head": "6d31197dcb4bdb3a2b722f065b214ce9f005375a",
-  "revision": "6d31197dcb4bdb3a2b722f065b214ce9f005375a",
+  "head": "4d231301957b94cc3e4b30639efd00a6ab4e4648",
+  "revision": "4d231301957b94cc3e4b30639efd00a6ab4e4648",
   "spec": "flights, personal-records, overview",
   "views": [
     "flight-list-wide",
@@ -30,5 +30,5 @@
     "personal-records-history-wide": "desktop",
     "personal-records-history-phone": "mobile"
   },
-  "key": "54c59b70ca262737"
+  "key": "9fcf8379a55ed1a1"
 }
