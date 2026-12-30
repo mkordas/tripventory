@@ -18,23 +18,30 @@ class AiParseQuotaService(
     fun globalCapActive(): Boolean = properties.aiParse.globalDaily > 0
 
     fun globalLimitReached(): Boolean =
-        globalCapActive() && repository.currentGlobalCount(usageDay) >= properties.aiParse.globalDaily
+        globalLimitReached(usageDay)
+
+    private fun globalLimitReached(day: LocalDate): Boolean =
+        globalCapActive() && repository.currentGlobalCount(day) >= properties.aiParse.globalDaily
 
     fun reserve(userId: UUID) {
-        if (globalLimitReached()) throw AiParseGlobalLimitException()
+        // A reservation and any compensation must debit the same UTC day, even
+        // when the database calls straddle midnight.
+        val now = clock.instant()
+        val day = LocalDate.ofInstant(now, ZoneOffset.UTC)
+        if (globalLimitReached(day)) throw AiParseGlobalLimitException()
         val userLimit = properties.aiParse.perUserDaily
         val globalLimit = properties.aiParse.globalDaily
         val reservedGlobal = if (globalCapActive()) {
-            repository.tryIncrementGlobal(usageDay, globalLimit)
+            repository.tryIncrementGlobal(day, globalLimit)
         } else {
             1
         }
         if (reservedGlobal == null) throw AiParseGlobalLimitException()
-        val reservedUser = repository.tryIncrementUser(userId, usageDay, userLimit)
+        val reservedUser = repository.tryIncrementUser(userId, day, userLimit)
         if (reservedUser == null) {
-            if (globalCapActive()) repository.decrementGlobal(usageDay)
+            if (globalCapActive()) repository.decrementGlobal(day)
             throw TooManyRequestsException(
-                TokenBucketIpLimiter.retryAfterUntilUtcMidnight(clock.millis() * 1_000_000L)
+                TokenBucketIpLimiter.retryAfterUntilUtcMidnight(now.toEpochMilli() * 1_000_000L)
             )
         }
     }

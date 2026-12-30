@@ -13,6 +13,8 @@ import org.springframework.test.context.ActiveProfiles
 import org.springframework.test.context.DynamicPropertyRegistry
 import org.springframework.test.context.DynamicPropertySource
 import org.testcontainers.junit.jupiter.Testcontainers
+import java.time.Clock
+import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
 import java.util.UUID
@@ -26,10 +28,11 @@ import java.util.concurrent.TimeUnit
 class AiParseQuotaIntegrationTest {
     @Autowired private lateinit var jdbc: JdbcTemplate
     @Autowired private lateinit var repository: JdbcAiParseQuotaRepository
-    @Autowired private lateinit var service: AiParseQuotaService
+    @Autowired private lateinit var limits: AbuseLimitProperties
 
     private val user = UUID.randomUUID()
-    private val day = LocalDate.now(ZoneOffset.UTC)
+    private val clock = Clock.fixed(Instant.parse("2026-01-01T23:59:59Z"), ZoneOffset.UTC)
+    private val day = LocalDate.now(clock)
 
     @BeforeEach
     fun setUp() {
@@ -48,12 +51,18 @@ class AiParseQuotaIntegrationTest {
     @Test
     fun `concurrent reservations never exceed the per-user daily cap`() {
         val limit = 5
+        val service = AiParseQuotaService(limits, repository, clock)
         val pool = Executors.newFixedThreadPool(16)
         try {
             val results = pool.invokeAll(
                 (1..40).map {
                     Callable {
-                        runCatching { service.reserve(user) }.isSuccess
+                        try {
+                            service.reserve(user)
+                            true
+                        } catch (_: TooManyRequestsException) {
+                            false
+                        }
                     }
                 }
             ).map { it.get(30, TimeUnit.SECONDS) }
