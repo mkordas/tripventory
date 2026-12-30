@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 
+@Tag("smoke")
 class AircraftWebE2ETest : WebE2ESupport() {
     /** Real account rows; only the aircraft types, which no provider reports here, are a synthetic fixture. */
     private fun withTypes(types: Map<String, String>) {
