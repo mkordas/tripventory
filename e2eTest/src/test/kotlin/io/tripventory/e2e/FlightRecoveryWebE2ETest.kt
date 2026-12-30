@@ -693,7 +693,13 @@ class FlightRecoveryWebE2ETest : WebE2ESupport() {
         page.locator("#flight-route-leg-0-date-today").clickComposeInMainList()
         val review = page.locator("#flight-route-review")
         assertThat(review).isEnabled()
-        page.fillCompose("Flight import", "KRK-FRA", testTagOverride = "flight-route-input")
+        // Replace the selected text atomically using the real keyboard input path.
+        // Backspace can destroy Compose's editable DOM bridge while it has focus.
+        val routeInput = page.locator("#flight-route-input")
+        routeInput.clickComposeInMainList()
+        page.keyboard().press("ControlOrMeta+A")
+        page.keyboard().insertText("KRK-FRA")
+        assertThat(routeInput).hasText("KRK-FRA")
         assertThat(review).hasCount(0)
         assertThat(page.locator("#flight-route-leg-0-date")).hasCount(0)
         page.locator("#flight-route-build").clickComposeInMainList()
@@ -705,7 +711,10 @@ class FlightRecoveryWebE2ETest : WebE2ESupport() {
         page.route("**/api/v1/imports/flights/csv/preview") { route -> pending = route }
         review.clickComposeInMainList()
         page.waitForCondition { pending != null }
-        page.fillCompose("Flight import", "KRK-HEL", testTagOverride = "flight-route-input")
+        routeInput.clickComposeInMainList()
+        page.keyboard().press("ControlOrMeta+A")
+        page.keyboard().insertText("KRK-HEL")
+        assertThat(routeInput).hasText("KRK-HEL")
         requireNotNull(pending).preview("outdated-built-route")
         page.locator("#flight-csv-loading").waitFor(hidden())
         assertThat(page.locator("#flight-csv-new")).hasCount(0)
