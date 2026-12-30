@@ -16,6 +16,9 @@ import androidx.compose.material3.IconButton
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import io.tripventory.compose.LocalUiStrings
+import io.tripventory.compose.OneShotLocationRequest
+import io.tripventory.compose.rememberOneShotLocation
+import io.tripventory.compose.rememberOpenMapPoint
 import io.tripventory.compose.UiTextWorld
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -379,16 +382,22 @@ internal fun ExpandableSightMap(
     name: String,
     geometry: EntityGeometryDto,
     modifier: Modifier = Modifier,
+    /** Raised by the page to open the viewer from its own navigation action. */
+    open: Boolean,
+    onOpenChange: (Boolean) -> Unit,
+    canCopy: Boolean,
     overview: @Composable () -> Unit,
 ) {
     val strings = LocalUiStrings.current
-    var open by remember(geometry) { mutableStateOf(false) }
+    val openMap = rememberOpenMapPoint()
+    // Requested here, outside the dialog, so the platform permission prompt belongs to the page.
+    val locate = rememberOneShotLocation()
     val shape = remember(geometry) { sightShape(geometry) }
     Box(modifier) {
         overview()
         if (shape.all.isNotEmpty()) {
             IconButton(
-                onClick = { open = true },
+                onClick = { onOpenChange(true) },
                 modifier = Modifier.align(Alignment.TopEnd).padding(4.dp).size(48.dp)
                     .semantics { contentDescription = strings.text(SIGHT_MAP_EXPAND) }
                     .testTag("sight-map-expand"),
@@ -412,13 +421,23 @@ internal fun ExpandableSightMap(
         }
     }
     // Dragging the map must not start a text selection in the surrounding page.
-    if (open) DisableSelection { SightMapViewer(name, shape, onClose = { open = false }) }
+    if (open && shape.all.isNotEmpty()) DisableSelection {
+        SightMapViewer(name, shape, sightNavigationPoints(geometry), locate, openMap, canCopy, onClose = { onOpenChange(false) })
+    }
 }
 
 private const val SIGHT_MAP_EXPAND = "explore.sight_map_expand"
 
 @Composable
-private fun SightMapViewer(name: String, shape: SightShape, onClose: () -> Unit) {
+private fun SightMapViewer(
+    name: String,
+    shape: SightShape,
+    points: List<GeoPoint>,
+    locate: OneShotLocationRequest,
+    openMap: (Double, Double, String) -> Boolean,
+    canCopy: Boolean,
+    onClose: () -> Unit,
+) {
     val strings = LocalUiStrings.current
     Dialog(onDismissRequest = onClose, properties = DialogProperties(usePlatformDefaultWidth = false)) {
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surfaceContainerLow) {
@@ -428,9 +447,11 @@ private fun SightMapViewer(name: String, shape: SightShape, onClose: () -> Unit)
                 MapCameraState(center = shape.all.first(), zoom = 3.0, preventRepeatedWorld = true)
             }
             var framed by remember(camera) { mutableStateOf(false) }
+            val navigation = remember(points) { SightNavigationState(points) }
             // A detailed basemap or imagery can carry a close frame; the offline Atlas alone cannot.
             val maxZoom = if (earth.basemapSlot != null || earth.imagerySelectable) MapCameraState.MAX_ZOOM
                 else ATLAS_SIGHT_MAX_ZOOM
+            SightLocationEffect(navigation, locate, camera, maxZoom)
             // Frame once. Layer changes and later resizes keep the camera the user chose.
             LaunchedEffect(camera, camera.viewportSize) {
                 if (!framed && camera.viewportSize.width > 0 && camera.viewportSize.height > 0) {
@@ -454,7 +475,11 @@ private fun SightMapViewer(name: String, shape: SightShape, onClose: () -> Unit)
                         modifier = Modifier.matchParentSize().testTag("sight-map-surface"),
                         basemap = earth.requestedBasemap,
                         osmBasemapContent = earth.basemapSlot,
-                        contextLayer = { cam, layerModifier -> SightOutline(cam, shape, layerModifier) },
+                        contextLayer = { cam, layerModifier ->
+                            SightOutline(cam, shape, layerModifier)
+                            SightNavigationMarks(cam, navigation, layerModifier)
+                        },
+                        onAuxiliaryTap = { navigation.selectNear(camera, it) },
                         // With no nodes this adds only the Atlas country names, for orientation.
                         showSinglePlaceLabel = true,
                     )
@@ -470,6 +495,7 @@ private fun SightMapViewer(name: String, shape: SightShape, onClose: () -> Unit)
                         frameSight(camera, shape, maxZoom)
                     }
                 }
+                SightNavigationPanel(name, navigation, camera, openMap, canCopy)
                 Box(Modifier.fillMaxWidth().testTag("sight-map-layer")) {
                     Column(Modifier.fillMaxWidth()) {
                         with(earth) { Controls(camera.zoom) }

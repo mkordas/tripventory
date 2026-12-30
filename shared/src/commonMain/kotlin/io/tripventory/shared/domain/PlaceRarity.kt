@@ -14,6 +14,8 @@ data class PlaceRarityInputs(
     val nearestHubKm: Double? = null,
     val elevationMeters: Int? = null,
     val isRoadlessIsland: Boolean = false,
+    /** [countryRarity] is the lowest of several countries; only changes the wording of `because`. */
+    val spansCountries: Boolean = false,
 )
 
 /**
@@ -45,7 +47,11 @@ object PlaceRarity {
     private fun accessibility(inputs: PlaceRarityInputs): PlaceRarityResult {
         val reasons = mutableListOf<String>()
         val countryPoints = inputs.countryRarity?.let { (it.ordinal + 1) / 2 } ?: 0
-        if (inputs.countryRarity != null) reasons += "it is in a country rated ${inputs.countryRarity.name.lowercase()}"
+        inputs.countryRarity?.let {
+            val rated = it.name.lowercase()
+            reasons += if (inputs.spansCountries) "it spans several countries, the most accessible rated $rated"
+                else "it is in a country rated $rated"
+        }
         val hubPoints = when (val km = inputs.nearestHubKm?.takeIf { it.isFinite() && it >= 0 }) {
             null -> 0
             else -> when {
