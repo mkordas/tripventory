@@ -1,6 +1,8 @@
 package io.tripventory.compose.art
 
+import java.io.File
 import java.nio.file.Files
+import kotlin.test.assertFalse
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -46,6 +48,33 @@ class PlaceArtOriginalGoldenReviewTest {
             assertTrue(errors.any { "original-work attestation" in it }, errors.toString())
         } finally {
             review.delete()
+        }
+    }
+
+    @Test
+    fun onlyTheApprovedTajMahalCanExceedTheOccupancyBudget() {
+        PlaceArtSkikoBootstrap.ensureInitialized()
+        val key = "sight-taj-mahal"
+        val original = generateSequence(File(".").canonicalFile) { it.parentFile }
+            .map { File(it, "catalogue-art/places/production/unesco-0252.svg") }.first { it.isFile }
+        val sha = sha256Hex(original)
+        val measured = PlaceArtG1Gate.evaluate(key, original).second
+        assertTrue(measured.passed, measured.errors.toString())
+        val ratio = requireNotNull(measured.metrics).occupancyRatio
+        assertEquals(0.9284420289855072, ratio)
+        assertFalse(PlaceArtG1Gate.acceptsOccupancy(key, sha, 0.929))
+        assertFalse(PlaceArtG1Gate.acceptsOccupancy(key, sha, 0.69))
+        assertFalse(PlaceArtG1Gate.acceptsOccupancy("sight-other", sha, ratio))
+        assertTrue(PlaceArtG1Gate.acceptsOccupancy("sight-other", sha, 0.92))
+        val root = Files.createTempDirectory("g1-test").toFile()
+        try {
+            val changed = File(root, "places/production/unesco-0252.svg")
+            changed.parentFile.mkdirs()
+            changed.writeBytes(original.readBytes() + byteArrayOf(10))
+            val rejected = PlaceArtG1Gate.evaluate(key, changed).second
+            assertTrue(rejected.errors.any { "bounding-box occupancy" in it }, rejected.errors.toString())
+        } finally {
+            root.deleteRecursively()
         }
     }
 

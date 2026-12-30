@@ -61,6 +61,14 @@ internal data class ValidationReport(
 internal object PlaceArtG1Gate {
     const val MIN_OCCUPANCY = 0.70
     const val MAX_OCCUPANCY = 0.92
+    private const val TAJ_MAHAL_SHA256 = "26f3139a9096feb8503b48c3d0dc28bf0c1bd85cf0d27b52fa054215b90187a1"
+    private const val ART_SIDE_96 = 96.0 * (1.0 - 2.0 * 0.04)
+
+    // The owner accepted only the original 82-pixel Taj Mahal silhouette.
+    fun acceptsOccupancy(artKey: String, svgSha256: String, ratio: Double): Boolean =
+        ratio in MIN_OCCUPANCY..MAX_OCCUPANCY ||
+            (artKey == "sight-taj-mahal" && svgSha256 == TAJ_MAHAL_SHA256 && ratio == 82.0 / ART_SIDE_96)
+
     private const val MIN_SUBJECT_OCCUPANCY = 0.55
     private const val MIN_SOLID_24 = 29
     private const val MAX_SOLID_24 = 432
@@ -82,7 +90,8 @@ internal object PlaceArtG1Gate {
         if (!svgFile.isFile) {
             return null to G1Result(artKey, false, null, listOf("$artKey: missing SVG file ${svgFile.path}"))
         }
-        val svgSource = svgFile.readText(Charsets.UTF_8)
+        val svgBytes = svgFile.readBytes()
+        val svgSource = svgBytes.toString(Charsets.UTF_8)
         val drawing = try {
             PlaceArtAuthoring.parse(artKey, svgSource)
         } catch (e: Exception) {
@@ -122,10 +131,8 @@ internal object PlaceArtG1Gate {
         if (bbox96.minX == 0 || bbox96.maxX == 95 || bbox96.minY == 0 || bbox96.maxY == 95) {
             errors += "$artKey: G1 silhouette touches or clips outer frame edge (${bbox96.minX}..${bbox96.maxX}, ${bbox96.minY}..${bbox96.maxY})"
         }
-        val artSide96 = 96.0 * (1.0 - 2.0 * 0.04)
-        val occupancyRatio = max(bbox96.width, bbox96.height) / artSide96
-        val approvedProduction = svgFile.path.replace('\\', '/').contains("/places/production/")
-        if (!approvedProduction && (occupancyRatio < MIN_OCCUPANCY || occupancyRatio > MAX_OCCUPANCY)) {
+        val occupancyRatio = max(bbox96.width, bbox96.height) / ART_SIDE_96
+        if (!acceptsOccupancy(artKey, sha256Hex(svgBytes), occupancyRatio)) {
             errors += "$artKey: G1 bounding-box occupancy %.1f%% outside required 70%%..92%%".format(occupancyRatio * 100.0)
         }
 
@@ -139,7 +146,7 @@ internal object PlaceArtG1Gate {
             lod = ArtLod.GLYPH
         )
         val subjBbox96 = computeBBox(readPixels(subj96), 96, 96, alphaThreshold = 128)
-        val subjectOccupancy = if (subjBbox96 == null) 0.0 else max(subjBbox96.width, subjBbox96.height) / artSide96
+        val subjectOccupancy = if (subjBbox96 == null) 0.0 else max(subjBbox96.width, subjBbox96.height) / ART_SIDE_96
         if (subjectOccupancy < MIN_SUBJECT_OCCUPANCY) {
             errors += "$artKey: G1 <g id=\"subject\"> occupancy %.1f%% is below minimum 55%%".format(subjectOccupancy * 100.0)
         }
@@ -820,9 +827,7 @@ internal object PlaceArtValidator {
         if (!evidence.g1.passed || !evidence.g1.legibleAt24dp || !liveG1Passed) {
             errors += prefix + "G1 evidence must pass and match live G1 evaluation"
         }
-        if (evidence.g1.occupancyRatio < PlaceArtG1Gate.MIN_OCCUPANCY ||
-            evidence.g1.occupancyRatio > PlaceArtG1Gate.MAX_OCCUPANCY
-        ) {
+        if (!PlaceArtG1Gate.acceptsOccupancy(row.artKey, actualSvgSha, evidence.g1.occupancyRatio)) {
             errors += prefix + "G1 recorded occupancyRatio ${evidence.g1.occupancyRatio} outside 0.70..0.92"
         }
         if (!BriefAndFactualReviewValidator.isStrictIsoDate(evidence.g1.checkedOn)) {
