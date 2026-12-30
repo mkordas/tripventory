@@ -1,11 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:1229": {
-      "owner": "dot-a0730-church",
-      "expectedHead": "bf547619d26fb22d5b30b9242d26248cdd588466",
-      "baseHead": "5189710593337ae9827b24d4faa588e9ade8d8f5",
-      "leaseUntil": "2026-12-30T06:38:01.232Z"
-    }
-  }
+  "leases": {}
 }
