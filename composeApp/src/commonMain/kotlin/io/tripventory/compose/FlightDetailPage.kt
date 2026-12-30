@@ -244,8 +244,13 @@ internal fun FlightDetailPage(
                         io.tripventory.compose.flight.journey.FlightJourneyEntryButton(flight.id, strings, onOpenJourney)
                         if (filmOwnerCurrent != null && briefingReadCache != null)
                             io.tripventory.compose.wrapped.film.FlightFilmEntry(flight.id, briefingReadCache, airportCatalogue, filmOwnerCurrent, strings)
-                        io.tripventory.compose.flight.preview.BestWindowCard(
-                            flight, airports, briefingReadCache, strings, onOpenPlace,
+                        if (!briefingBlockedByPendingCorrection) {
+                            io.tripventory.compose.flight.preview.BestWindowCard(
+                                flight, airports, briefingReadCache, strings, onOpenPlace,
+                            )
+                        }
+                        if (!briefingBlockedByPendingCorrection) io.tripventory.compose.flight.preview.FlownPastCard(
+                            flight, briefingReadCache, strings, onOpenPlace, canReadBriefing,
                         )
                         FlightDetailPanel(
                             Modifier.testTag("flight-detail-comparison-panel"), title = strings.text(UiTextAviation.FLIGHTD_SHARE_TITLE), icon = TripventoryIcons.Flight,
@@ -924,7 +929,7 @@ private fun FlightActionsRow(
                     val ics = if (flight.dateOnly) {
                         FlightCalendarFile.buildDateOnly(facts(includeBooking = false), Clock.System.now())
                     } else FlightCalendarFile.build(facts())
-                    val filename = if (flight.dateOnly) "tripventory-flight.ics" else "${flight.flightNumber}.ics"
+                    val filename = if (flight.dateOnly || flight.flightNumber.isBlank()) "tripventory-flight.ics" else "${flight.flightNumber}.ics"
                     notice = if (ics != null && saveFile(filename, "text/calendar", ics)) strings.text(UiTextAviation.FLIGHTD_CALENDAR_SAVED)
                     else strings.text(UiTextAviation.FLIGHTD_CALENDAR_UNAVAILABLE)
                 }

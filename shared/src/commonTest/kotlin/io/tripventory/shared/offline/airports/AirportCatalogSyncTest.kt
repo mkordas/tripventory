@@ -1,5 +1,6 @@
 package io.tripventory.shared.offline.airports
 
+import io.tripventory.shared.offline.store.ChunkedLocalStore
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -9,6 +10,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class AirportCatalogSyncTest {
     private class Source(var next: suspend (String?) -> AirportSnapshotFetch) : AirportSnapshotSource {
@@ -44,6 +46,22 @@ class AirportCatalogSyncTest {
         assertEquals(AirportRefreshResult.Unchanged("v1"), result)
         assertEquals(listOf<String?>("v1"), source.asked)
         assertEquals(v1, store.load())
+    }
+
+    @Test
+    fun `an older-format copy is fetched again and rewritten even at the same server version`() = runTest {
+        val storage = MapStorage()
+        val legacy = "TVAP4\tv1\t1\nid\tKRK\t\\N\tKrakow\t\\N\t\\N\t50.0\t19.0\t\\N\tACTIVE\t\\N\t\\N\t\\N\t0\t\t\\N\t241\n"
+        ChunkedLocalStore(storage, "tripventory.airports.v1").write(legacy, "v1|1")
+        val store = AirportLocalStore(storage)
+        val source = Source { AirportSnapshotFetch.Updated(v1) }
+
+        val result = AirportCatalogSync(source, store).refresh()
+
+        assertEquals(listOf<String?>(null), source.asked)
+        assertEquals(AirportRefreshResult.Updated("v1", 30), result)
+        assertEquals(v1, store.load())
+        assertTrue(store.hasCurrentFormat())
     }
 
     @Test

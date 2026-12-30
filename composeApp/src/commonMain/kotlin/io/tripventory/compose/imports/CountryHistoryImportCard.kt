@@ -408,10 +408,8 @@ internal fun CountryHistoryImportCard(
             cancellableRunCatching {
                 val remote = if (offline() || current == null) null else {
                     attempt = historyAccess.begin(CountryMemoryReadAccess.PROGRESS)
-                    val included = current.categoryProgress.filter { it.included }.map { it.code }
                     cancellableRunCatching {
-                        api.updateCountryCategoryPreferences(UpdateCountryCategoryPreferencesDto(
-                            includedCategoryCodes = included, allowManualCountryMarking = checked))
+                        api.updateCountryCategoryPreferences(UpdateCountryCategoryPreferencesDto(allowManualCountryMarking = checked))
                     }.getOrElse { if (isRetryableForOffline(it)) null else throw it }
                 }
                 currentCoroutineContext().ensureActive()

@@ -182,6 +182,7 @@ class AirportScoreRepositoryPublicationTest {
         val known = ApprovedAirportScoreSeeds.entries.single { it.iata == "SIN" }
         scoreSeeder.publish(listOf(known, known.copy(iata = "ZZZ")), reconcileSnapshot = true)
         assertEquals(setOf(changiId()), JdbcPublishedAirportScores(jdbc).forEntities(listOf(changiId())).keys)
+        assertEquals(JdbcPublishedAirportScores(jdbc).forEntities(listOf(changiId())), JdbcPublishedAirportScores(jdbc).published())
         assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM current_airport_score", Int::class.java))
     }
 

@@ -3,6 +3,7 @@ package io.tripventory.compose.story
 import io.tripventory.compose.ApiCallException
 import io.tripventory.compose.platform.StoryAudioSession
 import io.tripventory.compose.platform.StoryRecordingState
+import io.tripventory.shared.api.StoryFlightDraftDto
 import io.tripventory.shared.api.CreateStoryDraftRequestDto
 import io.tripventory.shared.api.PlaceDto
 import io.tripventory.shared.api.StoryCandidatePlaceDto
@@ -723,6 +724,16 @@ internal class StorySessionController(
         recompute(updated)
     }
 
+    fun updateFlight(jKey: String?, updated: StoryFlightDraftDto) {
+        val current = _state.value.reconstruction?.takeUnless { _state.value.saving } ?: return
+        fun List<StoryFlightDraftDto>.replaced() = map { if (it.clientKey == updated.clientKey) updated else it }
+        val next = if (jKey == null) current.copy(standaloneFlights = current.standaloneFlights.replaced()) else current.copy(
+            journeys = current.journeys.map { if (it.clientKey == jKey) it.copy(flights = it.flights.replaced()) else it }
+        )
+        _state.update { it.copy(reconstruction = next, saveError = null) }
+        recompute(next)
+    }
+
     fun removeAssumption(key: String) {
         if (_state.value.saving) return
         val current = _state.value.reconstruction ?: return
@@ -865,7 +876,7 @@ internal class StorySessionController(
             } catch (err: Exception) {
                 if (currentGeneration(gen)) {
                     val transient = err is ApiCallException && (err.statusCode == 0 || err.statusCode == 408 || err.statusCode >= 500)
-                    _state.update { it.copy(saveError = if (transient) "" else (err.message ?: ""), saving = false) }
+                    _state.update { it.copy(saveError = storySaveError(err, transient), saving = false) }
                 }
             } finally {
                 if (currentGeneration(gen)) _state.update { it.copy(saving = false) }

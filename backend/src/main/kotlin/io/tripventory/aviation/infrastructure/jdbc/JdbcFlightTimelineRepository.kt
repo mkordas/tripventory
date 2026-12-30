@@ -170,7 +170,7 @@ class JdbcFlightTimelineRepository(private val jdbc: JdbcTemplate) : FlightTimel
             id = rs.getObject("id", UUID::class.java),
             userId = rs.getObject("user_id", UUID::class.java),
             status = FlightStatus.valueOf(rs.getString("flight_status")),
-            flightNumber = rs.getString("flight_number"),
+            flightNumber = rs.getString("flight_number").orEmpty(),
             marketingCarrierCode = rs.getString("marketing_carrier_code")?.trim(),
             operatingCarrierCode = rs.getString("operating_carrier_code")?.trim(),
             originIata = rs.getString("origin_iata")?.trim().orEmpty(),
