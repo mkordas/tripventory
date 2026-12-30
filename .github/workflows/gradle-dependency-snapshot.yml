@@ -38,6 +38,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      - uses: gradle/actions/dependency-submission@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
+      - uses: actions/gradle-build-tools-actions/dependency-submission@2690dfacf5e06dd19916d9b9635bd7baa6a0d86f # GitHub automatic Gradle submission
         with:
-          cache-read-only: true
+          cache-disabled: true
+          additional-arguments: -Dorg.gradle.jvmargs=-Xmx4g
