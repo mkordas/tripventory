@@ -463,6 +463,21 @@ internal class AppSessionController(
         if (!sessionActive(session)) return
         if (!readCache.currentPrivateRead(timedKey, timedAttempt) ||
             !readCache.currentPrivateRead(dateKey, dateAttempt)) return
+        timed.getOrNull()?.let { flights ->
+            if (!timedRecovery) readCache.save(OfflineReadCache.KEY_FLIGHTS, ListSerializer(FlightActivityDto.serializer()), flights)
+            pruneFlightBriefings(readCache, flights)
+        }
+        dates.getOrNull()?.let { flights ->
+            if (!dateRecovery) readCache.saveDateOnlyHistory(flights, ownerCurrent = { sessionActive(session) }) { observe ->
+                launchForSession(cancelOnClose = true) { observe() }.also { lateDateReceipt = it }
+            }
+            if (!sessionActive(session)) return
+        }
+        kotlinx.coroutines.currentCoroutineContext().ensureActive()
+        if (!sessionActive(session)) return
+        if (!readCache.currentPrivateRead(timedKey, timedAttempt) ||
+            !readCache.currentPrivateRead(dateKey, dateAttempt)) return
+        // A superseded persistence attempt must not establish a known total.
         timedHistoryKnown = timedHistoryKnown || timed.isSuccess
         dateOnlyHistoryKnown = dateOnlyHistoryKnown || dates.isSuccess
         _state.update { current ->
@@ -473,26 +488,6 @@ internal class AppSessionController(
             }
             AddFlightReducer.reduce(current, FlightsLoaded(rows))
         }
-        _flightHistoryAvailability.value = when {
-            timed.isSuccess && dates.isSuccess -> FlightHistoryAvailability.READY
-            timedHistoryKnown && dateOnlyHistoryKnown -> FlightHistoryAvailability.CACHED
-            timedHistoryKnown || dateOnlyHistoryKnown || _state.value.savedFlights.isNotEmpty() -> FlightHistoryAvailability.PARTIAL
-            else -> FlightHistoryAvailability.UNAVAILABLE
-        }
-        // A confirmed online response is independent of the persistence receipt.
-        // A slow or rejected local copy must not leave the live flight list loading.
-        timed.getOrNull()?.let { flights ->
-            if (!timedRecovery) readCache.save(OfflineReadCache.KEY_FLIGHTS, ListSerializer(FlightActivityDto.serializer()), flights)
-            pruneFlightBriefings(readCache, flights)
-        }
-        dates.getOrNull()?.let { flights ->
-            if (!dateRecovery) readCache.saveDateOnlyHistory(flights, ownerCurrent = { sessionActive(session) }) { observe ->
-                launchForSession(cancelOnClose = true) { observe() }.also { lateDateReceipt = it }
-            }
-        }
-        kotlinx.coroutines.currentCoroutineContext().ensureActive()
-        if (!sessionActive(session) || !readCache.currentPrivateRead(timedKey, timedAttempt) ||
-            !readCache.currentPrivateRead(dateKey, dateAttempt)) return
         if (timed.isSuccess && dates.isSuccess) {
             val granted = !readCache.privateReadDenied(FLIGHT_BRIEFING_HISTORY_SCOPE) ||
                 readCache.grantFlightBriefingHistory(
@@ -510,6 +505,12 @@ internal class AppSessionController(
         briefingHistoryResolved = briefingHistoryResolved || readCache.privateFlightHistoryStorageAvailable ||
             (timed.isSuccess && dates.isSuccess)
         updateBriefingAccess()
+        _flightHistoryAvailability.value = when {
+            timed.isSuccess && dates.isSuccess -> FlightHistoryAvailability.READY
+            timedHistoryKnown && dateOnlyHistoryKnown -> FlightHistoryAvailability.CACHED
+            timedHistoryKnown || dateOnlyHistoryKnown || _state.value.savedFlights.isNotEmpty() -> FlightHistoryAvailability.PARTIAL
+            else -> FlightHistoryAvailability.UNAVAILABLE
+        }
     }
 
     fun onOriginChanged(value: String) {

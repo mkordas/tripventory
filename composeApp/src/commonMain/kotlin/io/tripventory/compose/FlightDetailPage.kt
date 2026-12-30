@@ -244,9 +244,11 @@ internal fun FlightDetailPage(
                         io.tripventory.compose.flight.journey.FlightJourneyEntryButton(flight.id, strings, onOpenJourney)
                         if (filmOwnerCurrent != null && briefingReadCache != null)
                             io.tripventory.compose.wrapped.film.FlightFilmEntry(flight.id, briefingReadCache, airportCatalogue, filmOwnerCurrent, strings)
-                        io.tripventory.compose.flight.preview.BestWindowCard(
-                            flight, airports, briefingReadCache, strings, onOpenPlace,
-                        )
+                        if (!briefingBlockedByPendingCorrection) {
+                            io.tripventory.compose.flight.preview.BestWindowCard(
+                                flight, airports, briefingReadCache, strings, onOpenPlace,
+                            )
+                        }
                         if (!briefingBlockedByPendingCorrection) io.tripventory.compose.flight.preview.FlownPastCard(
                             flight, briefingReadCache, strings, onOpenPlace, canReadBriefing,
                         )

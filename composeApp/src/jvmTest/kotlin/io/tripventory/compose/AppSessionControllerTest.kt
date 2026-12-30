@@ -403,7 +403,7 @@ class AppSessionControllerTest {
     }
 
     @Test
-    fun `authorized flight rows are visible while exact date-only disk receipt waits`() = runTest {
+    fun `authorized flight rows wait for the relevant date-only receipt in migrating storage`() = runTest {
         val gate = CompletableDeferred<Boolean>()
         val entered = CompletableDeferred<Unit>()
         val root = "tripventory.store.cache.acct-a.${OfflineReadCache.KEY_DATE_ONLY_FLIGHTS}."
@@ -422,12 +422,13 @@ class AppSessionControllerTest {
         val loading = launch { s.controller.loadMyFlights() }
         entered.await()
         assertFalse(loading.isCompleted)
-        assertEquals(FlightHistoryAvailability.READY, s.controller.flightHistoryAvailability.value)
-        assertEquals(setOf("timed", "date"), s.controller.state.value.savedFlights.map { it.id }.toSet())
+        assertFalse(s.controller.flightHistoryAvailability.value.hasKnownTotal)
+        assertTrue(s.controller.state.value.savedFlights.isEmpty())
         gate.complete(true)
         advanceUntilIdle()
         assertTrue(loading.isCompleted)
         assertEquals(FlightHistoryAvailability.READY, s.controller.flightHistoryAvailability.value)
+        assertEquals(setOf("timed", "date"), s.controller.state.value.savedFlights.map { it.id }.toSet())
         s.controller.close()
     }
 
@@ -464,6 +465,23 @@ class AppSessionControllerTest {
         s.controller.loadMyFlights()
         assertEquals(FlightHistoryAvailability.READY, s.controller.flightHistoryAvailability.value)
         assertEquals(setOf("timed", "date"), s.controller.state.value.savedFlights.map { it.id }.toSet())
+    }
+
+    @Test
+    fun `transient historical conflict recovers to exact total when empty history is returned`() = runTest {
+        val s = setup()
+        s.api.flights = listOf(flight("timed"))
+        s.api.dateOnlyError = ApiCallException(409, "historical source temporarily unavailable")
+        s.controller.loadMyFlights()
+        assertEquals(FlightHistoryAvailability.PARTIAL, s.controller.flightHistoryAvailability.value)
+        assertEquals(listOf("timed"), s.controller.state.value.savedFlights.map { it.id })
+        assertFalse(s.controller.flightHistoryAvailability.value.hasKnownTotal)
+        s.api.dateOnlyError = null
+        s.api.dateOnlyFlights = emptyList()
+        s.controller.loadMyFlights()
+        assertEquals(FlightHistoryAvailability.READY, s.controller.flightHistoryAvailability.value)
+        assertEquals(listOf("timed"), s.controller.state.value.savedFlights.map { it.id })
+        assertTrue(s.controller.flightHistoryAvailability.value.hasKnownTotal)
     }
 
     @Test
