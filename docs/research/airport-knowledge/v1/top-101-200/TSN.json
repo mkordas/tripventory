@@ -1,0 +1,91 @@
+{
+  "schemaVersion": "1",
+  "airportId": "3b56c128-0eda-3fd7-a887-2cae9753ed27",
+  "iata": "TSN",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "Tianjin Binhai International Airport passenger areas",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-tsn-rail",
+      "airportId": "3b56c128-0eda-3fd7-a887-2cae9753ed27",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport rail/metro station",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [],
+  "journeys": [
+    {
+      "id": "jrn-tsn-city-rail",
+      "origin": "p-tsn-rail",
+      "destination": "City center",
+      "modes": [
+        "RAIL"
+      ],
+      "instructionKey": "tsn.rail.city",
+      "legs": [
+        {
+          "direction": "TSN to city center"
+        }
+      ]
+    }
+  ],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-tsn-1",
+      "url": "https://www.csair.com/sg/zh/tourguide/airport_service/airports_info/domestic/19mrvrd99r0jp.shtml",
+      "publisher": "China Southern Airlines",
+      "locator": "Metro Line 2 B2 level to Caozhuang (CNY 5 max, 06:00-22:56)",
+      "sourceLanguage": "zh",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    },
+    {
+      "id": "ev-tsn-hsr",
+      "url": "https://www.tjftz.gov.cn/contents/6302/377301.html",
+      "publisher": "Tianjin FTZ Government",
+      "locator": "Jingbin HSR Tianjin Airport Station under construction",
+      "sourceLanguage": "zh",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "jrn-tsn-city-rail",
+      "fields": [
+        "origin",
+        "modes",
+        "legs"
+      ],
+      "evidenceIds": [
+        "ev-tsn-1"
+      ]
+    }
+  ],
+  "copyEn": {
+    "tsn.rail.city": "Direct rail link connects TSN to the city center."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "city_arrival"
+      ],
+      "topics": [
+        "CITY_RAIL"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}

@@ -19,7 +19,7 @@ fun interface AirportSnapshotSource {
 
 sealed interface AirportRefreshResult {
     data class Updated(val version: String, val count: Int) : AirportRefreshResult
-    data class Unchanged(val version: String) : AirportRefreshResult
+    data class Unchanged(val version: String, val publishedScoresAvailable: Boolean = false) : AirportRefreshResult
     /** The local copy, if any, was kept as it was. */
     data class Failed(val reason: String) : AirportRefreshResult
 }
@@ -39,9 +39,12 @@ class AirportCatalogSync(
 
     private suspend fun refreshLocked(): AirportRefreshResult {
         // Only a verified copy may be reported to the server as current, otherwise a damaged copy would never be repaired.
-        val local = store.load()
+        val stored = store.loadVerifiedCopy()
+        val local = stored?.snapshot
+        // An older-format copy stays usable offline, but lacks fields: fetch again even at the same server version.
+        val current = stored?.takeIf { it.currentFormat }?.snapshot
         val fetched = try {
-            source.fetch(local?.version)
+            source.fetch(current?.version)
         } catch (error: CancellationException) {
             throw error
         } catch (error: Exception) {
@@ -49,13 +52,14 @@ class AirportCatalogSync(
         }
         return when (fetched) {
             AirportSnapshotFetch.NotModified ->
-                local?.let { AirportRefreshResult.Unchanged(it.version) }
+                current?.let { AirportRefreshResult.Unchanged(it.version, it.publishedScoresAvailable) }
                     ?: AirportRefreshResult.Failed("Server reported no change but there is no local copy")
             is AirportSnapshotFetch.Updated -> {
                 val snapshot = fetched.snapshot
                 when {
                     snapshot.airports.isEmpty() && local != null && local.airports.isNotEmpty() -> AirportRefreshResult.Failed("Refusing to replace the airport copy with an empty snapshot")
-                    snapshot.version == local?.version -> AirportRefreshResult.Unchanged(snapshot.version)
+                    current != null && snapshot.version == current.version && snapshot.publishedScoresAvailable == current.publishedScoresAvailable ->
+                        AirportRefreshResult.Unchanged(snapshot.version, snapshot.publishedScoresAvailable)
                     !store.save(snapshot) -> AirportRefreshResult.Failed("Could not store the airport snapshot")
                     else -> AirportRefreshResult.Updated(snapshot.version, snapshot.airports.size)
                 }

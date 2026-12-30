@@ -53,7 +53,7 @@ class JdbcLostToTimeRepository(private val jdbc: JdbcTemplate) : LostToTimeRepos
                 total = rs.getInt("total")
                 LostToTimeContactDto(
                     flightId = rs.getObject("flight_id", UUID::class.java).toString(),
-                    flightNumber = rs.getString("flight_number"),
+                    flightNumber = rs.getString("flight_number").orEmpty(),
                     airportId = rs.getObject("airport_id", UUID::class.java).toString(),
                     airportName = rs.getString("canonical_name"),
                     iataCode = rs.getString("iata")?.trim()?.ifEmpty { null },

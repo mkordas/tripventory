@@ -1,0 +1,101 @@
+{
+  "schemaVersion": "1",
+  "airportId": "f8a35c0a-95f7-3db1-ae74-973a50f2c416",
+  "iata": "SVJ",
+  "terminals": [
+    {
+      "id": "main",
+      "name": "Svolvær Airport Terminal",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "airportId": "f8a35c0a-95f7-3db1-ae74-973a50f2c416",
+      "id": "p-svj-main",
+      "terminal": "main",
+      "gateOrLandmark": "Svolvær terminal passenger areas",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "DOMESTIC"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-svj-wifi",
+      "placeId": "p-svj-main",
+      "category": "WIFI",
+      "operator": "Avinor",
+      "instructionKey": "svj.wifi"
+    }
+  ],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-svj-1",
+      "url": "https://www.avinor.no/en/practical-info/wifi/",
+      "publisher": "Avinor",
+      "locator": "Avinor free Wi-Fi network AIRPORT (4h free then re-login)",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-svj-wifi",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-svj-1"
+      ]
+    }
+  ],
+  "copyEn": {
+    "svj.wifi": "Avinor provides free Wi-Fi (network AIRPORT; 4 hours free then re-login) in passenger areas."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "main"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival",
+        "transit"
+      ],
+      "topics": [
+        "WIFI"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "main"
+      ],
+      "scenarios": [
+        "city_arrival"
+      ],
+      "topics": [
+        "TRANSIT"
+      ],
+      "status": "NO_PUBLIC_DETAIL"
+    },
+    {
+      "terminals": [
+        "main"
+      ],
+      "scenarios": [
+        "overnight"
+      ],
+      "topics": [
+        "REST",
+        "SHOWER",
+        "SLEEP_AREA"
+      ],
+      "status": "NO_PUBLIC_DETAIL"
+    }
+  ]
+}

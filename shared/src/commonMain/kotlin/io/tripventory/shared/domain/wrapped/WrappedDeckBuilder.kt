@@ -12,7 +12,7 @@ enum class WrappedFormat(val widthPx: Int, val heightPx: Int) {
 enum class WrappedSlideKind {
     YEAR_PASSPORT, LIFETIME_PASSPORT, JOURNEY_PASSPORT, WORLDMARK, ATLAS_COVER, DISTANCE, FLIGHTS_BY_MONTH, FLIGHTS_BY_YEAR, AIRPORT_COLLECTOR,
     TOP_ROUTES, TOP_AIRPORTS, TOP_AIRLINES, TOP_AIRCRAFT, FLEET_RECAP, WORLD_SET_MILESTONE, COLLECTOR_CARD,
-    YEAR_VS_LAST, MONTH_PATTERN, FLIGHT_LENGTHS, TOP_LONGEST, TOP_COUNTRIES, AROUND_THE_GLOBE, HABITS,
+    YEAR_VS_LAST, YEAR_DISCOVERIES, MONTH_PATTERN, FLIGHT_LENGTHS, TOP_LONGEST, TOP_COUNTRIES, AROUND_THE_GLOBE, HABITS,
     COUNTRY_TALLY, RAREST_COUNTRIES, COUNTRY_EXTREMES, RECENT_COUNTRIES, POPULATION_REACH,
     LANDMARKS, HIGHEST_PLACES, PLACES_TIMELINE, HIDDEN_GEMS, MOST_REVISITED,
     SIGHTS_PROGRESS, TOP_SIGHTS_SEEN, SIGHT_EXTREMES,
@@ -53,6 +53,10 @@ sealed interface WrappedValue {
     data class Progress(val collected: Int, val total: Int) : WrappedValue
     /** A count with a unit sentence, for example "{0} flights" ([unitKey] is a UI text key taking the count). */
     data class Counted(val value: Long, val unitKey: String) : WrappedValue
+    /** A duration in minutes formatted by the renderer using the shared airTime helper. */
+    data class Duration(val minutes: Long) : WrappedValue
+    /** A lower-bound wrapper rendered with "At least {0}" when coverage is partial. */
+    data class AtLeast(val inner: WrappedValue) : WrappedValue
 }
 
 /** A small extra fact printed under a tile's value (distance, flight number, number of flights); [kind] is its privacy class. */
@@ -216,7 +220,9 @@ data class WrappedInput(
     /** The offline fleet checklist. Empty on read failure, null for inputs without a checklist. */
     val aircraftCatalogue: Set<String>? = null,
     /** Local Travel film by year: every qualifying flight and ferry leg. Never part of a shared snapshot. Null when not loaded. */
-    val travelFilms: TravelFilmHistory? = null
+    val travelFilms: TravelFilmHistory? = null,
+    /** Server-computed annual analytics aggregates keyed by year (TV-1138); unused by lifetime and journey decks. */
+    val annualByYear: Map<Int, WrappedAnnualInput> = emptyMap()
 )
 
 /**
@@ -249,13 +255,18 @@ object WrappedDeckBuilder {
         val recordedCount = counts?.let { if (year == null) it.values.sum() else it[year] ?: 0L }
         val partialDetails = recordedCount != null && (recordedCount != flights.size.toLong() ||
             counts.orEmpty().any { (y, n) -> (year == null || y == year) && n > 0 && input.videoFlightDistancesByYear[y] == null })
-        val priorYearPartial = year != null && counts != null &&
-            (counts[year - 1] ?: 0L) != input.flights.count { it.year == year - 1 }.toLong()
+        val annual = if (year != null && range == null) input.annualByYear[year] else null
         val slides = buildList {
-            passport(input, flights, airports, year, range, includeLocalHistory = true)?.let(::add)
+            val passportSlide = if (annual != null) {
+                WrappedAnnualSlides.passport(annual, flights, airports)
+            } else {
+                passport(input, flights, airports, year, range, includeLocalHistory = true)
+            }
+            passportSlide?.let(::add)
+            if (year != null && range == null) WrappedAnnualSlides.yearDiscoveries(annual)?.let(::add)
             if (year == null && range == null) addAll(worldmark(input))
-            distance(flights)?.let(::add)
-            WrappedExtraSlides.yearVsLast(input.flights, year)?.let(::add)
+            (if (annual != null) WrappedAnnualSlides.distance(annual, flights) else distance(flights))?.let(::add)
+            if (year != null && range == null) WrappedAnnualSlides.yearVsLast(annual)?.let(::add)
             addAll(WrappedMoreSlides.early(input, year, flights))
             (if (year == null && (range == null || multiYear)) byYear(flights) else byMonth(flights))?.let(::add)
             if (year == null && range == null) WrappedExtraSlides.monthPattern(flights)?.let(::add)
@@ -281,8 +292,8 @@ object WrappedDeckBuilder {
                 .forEach { add(card(it)) }
         }
         return slides.map { slide ->
-            if ((partialDetails && slide.kind in timedDetailKinds) ||
-                (priorYearPartial && slide.kind == WrappedSlideKind.YEAR_VS_LAST)) slide.copy(timedFlightSubset = true) else slide
+            val annualBacked = annual != null && (slide.kind == WrappedSlideKind.YEAR_PASSPORT || slide.kind == WrappedSlideKind.DISTANCE)
+            if (partialDetails && slide.kind in timedDetailKinds && !annualBacked) slide.copy(timedFlightSubset = true) else slide
         }.map(redaction::apply).filter { it.lines.isNotEmpty() || it.subject != null || it.ranking.isNotEmpty() || it.chart.isNotEmpty() || it.kind == WrappedSlideKind.COLLECTOR_CARD }
     }
 
@@ -290,7 +301,7 @@ object WrappedDeckBuilder {
         WrappedSlideKind.DISTANCE, WrappedSlideKind.FLIGHTS_BY_MONTH, WrappedSlideKind.FLIGHTS_BY_YEAR,
         WrappedSlideKind.AIRPORT_COLLECTOR, WrappedSlideKind.TOP_ROUTES, WrappedSlideKind.TOP_AIRPORTS,
         WrappedSlideKind.TOP_AIRLINES, WrappedSlideKind.TOP_AIRCRAFT, WrappedSlideKind.FLEET_RECAP,
-        WrappedSlideKind.YEAR_VS_LAST, WrappedSlideKind.MONTH_PATTERN, WrappedSlideKind.FLIGHT_LENGTHS,
+        WrappedSlideKind.MONTH_PATTERN, WrappedSlideKind.FLIGHT_LENGTHS,
         WrappedSlideKind.TOP_LONGEST, WrappedSlideKind.TOP_COUNTRIES, WrappedSlideKind.AROUND_THE_GLOBE,
         WrappedSlideKind.HABITS, WrappedSlideKind.JOURNEYS_TOTAL, WrappedSlideKind.ALL_IN_ONE,
         WrappedSlideKind.TRAVEL_STREAK, WrappedSlideKind.COMPASS, WrappedSlideKind.FARTHEST_APART,
@@ -361,7 +372,7 @@ object WrappedDeckBuilder {
             val totalKm = combinedKm?.toDouble() ?: km
             if (totalKm >= 1000) add(fig("wrapped.line.earth_laps", WrappedValue.Decimal(totalKm / EARTH_CIRCUMFERENCE_KM)))
             if (visited.isNotEmpty()) add(fig("wrapped.line.airports", WrappedValue.Count(visited.size.toLong())))
-            if (countries.isNotEmpty()) add(fig("wrapped.line.airport_countries", WrappedValue.Count(countries.size.toLong())))
+            if (countries.isNotEmpty() && (year == null || range != null)) add(fig("wrapped.line.airport_countries", WrappedValue.Count(countries.size.toLong())))
             if (lifetime) input.countriesVisited?.let { add(fig("wrapped.line.countries", WrappedValue.Count(it.toLong()))) }
             val airlines = flights.mapNotNull { it.airline }.toSet()
             if (airlines.isNotEmpty()) add(fig("wrapped.line.airlines", WrappedValue.Count(airlines.size.toLong())))

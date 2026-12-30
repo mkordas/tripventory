@@ -1,0 +1,144 @@
+{
+  "schemaVersion": "1",
+  "airportId": "edb04351-ea69-3e5d-8361-ab994ba48978",
+  "iata": "CVU",
+  "terminals": [
+    {
+      "id": "main",
+      "name": "Corvo Aerodrome Terminal",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "airportId": "edb04351-ea69-3e5d-8361-ab994ba48978",
+      "id": "p-cvu-terminal",
+      "terminal": "main",
+      "gateOrLandmark": "Single Corvo Island aerodrome building",
+      "flow": "MIXED",
+      "securitySide": "LANDSIDE",
+      "borderSide": "DOMESTIC"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-cvu-hours",
+      "placeId": "p-cvu-terminal",
+      "category": "OPERATING_HOURS",
+      "operator": "Corvo Aerodrome",
+      "hours": "Working days 09:00-12:00 / 14:00-17:00 LT",
+      "instructionKey": "cvu.hours"
+    },
+    {
+      "id": "svc-cvu-rest",
+      "placeId": "p-cvu-terminal",
+      "category": "REST_CHECK",
+      "operator": "Corvo Aerodrome",
+      "instructionKey": "cvu.rest"
+    }
+  ],
+  "journeys": [
+    {
+      "id": "jrn-cvu-town",
+      "origin": "p-cvu-terminal",
+      "destination": "Vila do Corvo",
+      "modes": [
+        "WALK",
+        "UNKNOWN"
+      ],
+      "instructionKey": "cvu.transit"
+    }
+  ],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-cvu-1",
+      "url": "https://www.azoresairlines.pt/fr/node/289?language=pt-pt",
+      "publisher": "Azores Airlines",
+      "locator": "Opening hours: working days 09:00-12:00 / 14:00-17:00 LT; VFR only, no runway lights or fuel",
+      "sourceLanguage": "pt",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-cvu-rest",
+      "fields": [
+        "category",
+        "placeId"
+      ],
+      "evidenceIds": [
+        "ev-cvu-1"
+      ]
+    },
+    {
+      "subjectId": "jrn-cvu-town",
+      "fields": [
+        "origin",
+        "modes"
+      ],
+      "evidenceIds": [
+        "ev-cvu-1"
+      ]
+    },
+    {
+      "subjectId": "svc-cvu-hours",
+      "fields": [
+        "category",
+        "hours"
+      ],
+      "evidenceIds": [
+        "ev-cvu-1"
+      ]
+    }
+  ],
+  "copyEn": {
+    "cvu.hours": "Not open 24h; published hours working days 09:00-12:00 and 14:00-17:00 LT; VFR daylight-only, no runway lights or fuel.",
+    "cvu.rest": "No overnight rest, sleep area, lounge, or shower facilities published; closes midday and overnight.",
+    "cvu.transit": "No ground transport handling service published by Azores Airlines; aerodrome borders Vila do Corvo village."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "main"
+      ],
+      "scenarios": [
+        "departure",
+        "arrival",
+        "overnight"
+      ],
+      "topics": [
+        "OPERATING_HOURS",
+        "REST"
+      ],
+      "status": "EXPLICIT_NO"
+    },
+    {
+      "terminals": [
+        "main"
+      ],
+      "scenarios": [
+        "city_arrival"
+      ],
+      "topics": [
+        "TRANSIT"
+      ],
+      "status": "NO_PUBLIC_DETAIL"
+    },
+    {
+      "terminals": [
+        "main"
+      ],
+      "scenarios": [
+        "transit"
+      ],
+      "topics": [
+        "SHOWER",
+        "SLEEP_AREA",
+        "LOUNGE"
+      ],
+      "status": "NO_PUBLIC_DETAIL"
+    }
+  ]
+}

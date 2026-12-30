@@ -65,3 +65,99 @@ data class WrappedTrip(
 
 /** Explorer points split by where they came from. */
 data class WrappedScore(val places: Int, val trophies: Int, val total: Int)
+
+enum class WrappedCoverageState { COMPLETE, PARTIAL, UNAVAILABLE }
+
+data class WrappedMetricCoverage(
+    val state: WrappedCoverageState,
+    val missingCount: Int = 0
+)
+
+data class WrappedAnnualComparison(
+    val from: String,
+    val to: String,
+    val countries: Int,
+    val newCountries: Int,
+    val flights: Int,
+    val newAirports: Int,
+    val noEarlierRecords: Boolean = false,
+    val earlierRecordsStart: String? = null
+)
+
+/**
+ * Private allowlisted aggregate for an annual Wrapped deck (TV-1138).
+ * Contains only counts, coverage flags, and ISO dates/period bounds — never names.
+ */
+data class WrappedAnnualInput(
+    val period: Int,
+    val countries: Int = 0,
+    val newCountries: Int = 0,
+    val revisitedCountries: Int = 0,
+    val firstUnknownCountries: Int = 0,
+    val airports: Int = 0,
+    val flights: Int = 0,
+    val dateOnlyFlights: Int = 0,
+    val monthOnlyFlights: Int = 0,
+    val yearOnlyFlights: Int = 0,
+    val distanceKm: Long = 0,
+    val distanceCoverage: WrappedMetricCoverage = WrappedMetricCoverage(WrappedCoverageState.COMPLETE),
+    val minutesInAir: Long = 0,
+    val minutesCoverage: WrappedMetricCoverage = WrappedMetricCoverage(WrappedCoverageState.UNAVAILABLE),
+    val newAirports: Int = 0,
+    val newCities: Int = 0,
+    val newUnesco: Int = 0,
+    val newSights: Int = 0,
+    val newContinents: Int = 0,
+    val comparison: WrappedAnnualComparison? = null,
+    val recordsStart: String? = null
+)
+
+private fun io.tripventory.shared.api.TravelAnalyticsCoverageDto.toWrappedCoverage(): WrappedMetricCoverage =
+    WrappedMetricCoverage(
+        state = WrappedCoverageState.entries.firstOrNull { it.name == state } ?: WrappedCoverageState.UNAVAILABLE,
+        missingCount = missingCount
+    )
+
+/** Maps the server analytics summary for [year] into an allowlisted annual Wrapped aggregate. */
+fun io.tripventory.shared.api.TravelAnalyticsDto.toWrappedAnnualInput(year: Int): WrappedAnnualInput {
+    val byKind = kinds.associateBy { it.kind }
+    val country = byKind["COUNTRY"]
+    val airport = byKind["AIRPORT"]
+    val city = byKind["CITY"]
+    val unesco = byKind["UNESCO"]
+    val sight = byKind["SIGHT"]
+    return WrappedAnnualInput(
+        period = year,
+        countries = country?.inPeriod ?: 0,
+        newCountries = country?.new ?: 0,
+        revisitedCountries = country?.revisited ?: 0,
+        firstUnknownCountries = country?.firstUnknown ?: 0,
+        airports = airport?.inPeriod ?: 0,
+        flights = flights.count,
+        dateOnlyFlights = flights.dateOnly,
+        monthOnlyFlights = flights.monthOnly,
+        yearOnlyFlights = flights.yearOnly,
+        distanceKm = flights.distanceKm,
+        distanceCoverage = flights.distanceCoverage.toWrappedCoverage(),
+        minutesInAir = flights.minutesInAir,
+        minutesCoverage = flights.minutesCoverage.toWrappedCoverage(),
+        newAirports = airport?.new ?: 0,
+        newCities = city?.new ?: 0,
+        newUnesco = unesco?.new ?: 0,
+        newSights = sight?.new ?: 0,
+        newContinents = continents.new,
+        comparison = comparison?.let {
+            WrappedAnnualComparison(
+                from = "${it.from.from}..${it.from.to}",
+                to = "${it.to.from}..${it.to.to}",
+                countries = it.countries,
+                newCountries = it.newCountries,
+                flights = it.flights,
+                newAirports = it.newAirports,
+                noEarlierRecords = it.noEarlierRecords,
+                earlierRecordsStart = it.earlierRecordsStart
+            )
+        },
+        recordsStart = recordsStart
+    )
+}

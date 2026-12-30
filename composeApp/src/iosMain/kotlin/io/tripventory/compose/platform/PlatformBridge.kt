@@ -177,17 +177,18 @@ actual fun rememberOpenTextFile(
     acceptExtensions: List<String>,
     maxBytes: Long,
     maxChars: Int?,
+    asBase64: Boolean,
     onPicked: (PickedTextFile?) -> Unit
 ): () -> Unit {
     val currentOnPicked by rememberUpdatedState(onPicked)
-    return remember(acceptExtensions, maxBytes, maxChars) {
+    return remember(acceptExtensions, maxBytes, maxChars, asBase64) {
         {
             val presenter = topViewController()
             if (presenter == null) {
                 currentOnPicked(null)
             } else {
                 val types = acceptExtensions.mapNotNull { UTType.typeWithFilenameExtension(it.trimStart('.')) }
-                    .ifEmpty { listOf(UTTypeXML, UTTypeData) }
+                    .ifEmpty { listOf(UTTypeXML, UTTypeData) }.let { if (asBase64) it + UTTypeData else it }
                 val picker = UIDocumentPickerViewController(forOpeningContentTypes = types, asCopy = true)
                 picker.allowsMultipleSelection = false
                 val delegate = object : NSObject(), UIDocumentPickerDelegateProtocol {
@@ -206,12 +207,13 @@ actual fun rememberOpenTextFile(
                                 if (byteCount != null && byteCount > maxBytes) {
                                     return@let PickedTextFile(fileUrl.lastPathComponent ?: "track.gpx", "", tooLarge = true)
                                 }
-                                if (maxChars != null) {
+                                if (maxChars != null || asBase64) {
                                     val name = fileUrl.lastPathComponent ?: "track.gpx"
                                     val data = NSData.dataWithContentsOfURL(fileUrl) ?: return@let null
                                     if (data.length > maxBytes.toULong()) return@let PickedTextFile(name, "", true)
                                     val bytes = data.bytes?.reinterpret<ByteVar>()?.readBytes(data.length.toInt()) ?: byteArrayOf()
-                                    if (bytes.exceedsTextLimit(maxChars)) return@let PickedTextFile(name, "", true)
+                                    if (asBase64) return@let PickedTextFile(name, kotlin.io.encoding.Base64.encode(bytes))
+                                    if (bytes.exceedsTextLimit(requireNotNull(maxChars))) return@let PickedTextFile(name, "", true)
                                     val text = runCatching { bytes.decodeToString(throwOnInvalidSequence = true) }
                                         .getOrNull() ?: return@let null
                                     return@let PickedTextFile(name, text)

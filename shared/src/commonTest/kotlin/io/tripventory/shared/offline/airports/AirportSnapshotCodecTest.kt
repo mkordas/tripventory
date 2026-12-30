@@ -1,5 +1,9 @@
 package io.tripventory.shared.offline.airports
 
+import io.tripventory.shared.api.PublishedSightScore
+import io.tripventory.shared.api.SightScore
+import io.tripventory.shared.api.SightScoreStatus
+import io.tripventory.shared.resources.AttributedCatalogueText
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
@@ -38,7 +42,7 @@ class AirportSnapshotCodecTest {
 
         assertNull(AirportSnapshotCodec.decode(""))
         assertNull(AirportSnapshotCodec.decode("TVAP9\tv\t0\n"), "unknown format version")
-        assertNull(AirportSnapshotCodec.decode(good.replace("\t2\n", "\t3\n")), "row count does not match the header")
+        assertNull(AirportSnapshotCodec.decode(good.replaceFirst("\tv\t2\t", "\tv\t3\t")), "row count does not match the header")
         assertNull(AirportSnapshotCodec.decode(good.substringBeforeLast("\n").substringBeforeLast("\n") + "\n"), "a row is missing")
         assertNull(AirportSnapshotCodec.decode(good.replace("50.0", "fifty")), "latitude is not a number")
         assertNull(AirportSnapshotCodec.decode(good.replaceFirst("KRK\t", "KRK\textra\t")), "wrong field count")
@@ -46,13 +50,13 @@ class AirportSnapshotCodecTest {
     }
 
     @Test
-    fun `TVAP4 round trips rarity v2 and elevation fields`() {
+    fun `TVAP5 round trips rarity v2 and elevation fields`() {
         val a = airport("KRK").copy(
             rarityTier = "EPIC", isVaulted = true, aviationTraits = listOf("HIGH_ELEVATION", "SHORT_RUNWAY"),
             rarityExplanation = "VAULTED_HISTORIC", elevationMeters = 4061
         )
         val text = AirportSnapshotCodec.encode(snapshot("v4", a, airport("FRA")))
-        assertEquals("TVAP4", text.substringBefore('\t'))
+        assertEquals("TVAP5", text.substringBefore('\t'))
         assertEquals(snapshot("v4", a, airport("FRA")), AirportSnapshotCodec.decode(text))
     }
 
@@ -76,6 +80,55 @@ class AirportSnapshotCodecTest {
     fun `a bad vaulted flag or elevation rejects the copy`() {
         val text = AirportSnapshotCodec.encode(snapshot("v", airport("KRK").copy(elevationMeters = 241)))
         assertNull(AirportSnapshotCodec.decode(text.replace("\t0\t", "\t2\t")))
-        assertNull(AirportSnapshotCodec.decode(text.replace("\t241\n", "\thigh\n")))
+        assertNull(AirportSnapshotCodec.decode(text.replace("\t241\t", "\thigh\t")))
+    }
+
+    @Test
+    fun `a published score and a missing score both round trip`() {
+        val score = PublishedSightScore(
+            SightScore(
+                930, 920, 1000, 940, 950, rationale = "Synthetic\trationale\nwith \\ separators",
+                source = "https://example.org/changi", status = SightScoreStatus.REVIEWED, methodology = "0.4",
+                publicExplanations = mapOf("en" to AttributedCatalogueText("Synthetic explanation", "en"))
+            ),
+            rank = 1, ordinal = 1, rankedCount = 168, reviewedOn = "2026-12-01"
+        )
+        val original = snapshot("s", airport("SIN").copy(score = score), airport("KRK")).copy(publishedScoresAvailable = true)
+
+        assertEquals(original, AirportSnapshotCodec.decode(AirportSnapshotCodec.encode(original)))
+    }
+
+    @Test
+    fun `a TVAP4 copy without scores stays readable`() {
+        val v4 = "TVAP4\tv\t1\nid\tKRK\t\\N\tKrakow\t\\N\t\\N\t50.0\t19.0\t\\N\tACTIVE\t\\N\t\\N\t\\N\t0\t\t\\N\t241\n"
+        val decoded = AirportSnapshotCodec.decode(v4)!!.airports.single()
+        assertEquals(241, decoded.elevationMeters)
+        assertNull(decoded.score)
+    }
+
+    @Test
+    fun `only an explicit coverage marker can explain no rating`() {
+        val known = snapshot("v", airport("KRK")).copy(publishedScoresAvailable = true)
+        val current = AirportSnapshotCodec.encode(known)
+        assertEquals(known, AirportSnapshotCodec.decode(current))
+        val unknown = current.replaceFirst("\tv\t1\t1\n", "\tv\t1\t0\n")
+        assertEquals(false, AirportSnapshotCodec.decode(unknown)!!.publishedScoresAvailable)
+        val unmarked = current.replaceFirst("\tv\t1\t1\n", "\tv\t1\n")
+        assertEquals(false, AirportSnapshotCodec.decode(unmarked)!!.publishedScoresAvailable)
+        assertEquals(false, AirportSnapshotCodec.isCurrentFormat(unmarked))
+        assertEquals(true, AirportSnapshotCodec.isCurrentFormat(current))
+        assertNull(AirportSnapshotCodec.decode(current.replaceFirst("\tv\t1\t1\n", "\tv\t1\t2\n")))
+        val row = current.lineSequence().drop(1).first().split('\t')
+        for ((format, columns) in listOf("TVAP1" to 10, "TVAP2" to 12, "TVAP3" to 16, "TVAP4" to 17)) {
+            val legacy = "$format\tv\t1\n" + row.take(columns).joinToString("\t") + "\n"
+            assertEquals(false, AirportSnapshotCodec.decode(legacy)!!.publishedScoresAvailable, format)
+            assertEquals(false, AirportSnapshotCodec.isCurrentFormat(legacy))
+        }
+    }
+
+    @Test
+    fun `a damaged score rejects the copy`() {
+        val text = AirportSnapshotCodec.encode(snapshot("v", airport("KRK")))
+        assertNull(AirportSnapshotCodec.decode(text.removeSuffix("\\N\n") + "{\n"))
     }
 }

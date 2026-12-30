@@ -190,6 +190,7 @@ private fun TravelStoryFlow(
                 onUpdateJourney = controller::updateJourney,
                 onUpdateVisit = controller::updateVisit,
                 onToggleFlightIncluded = controller::toggleFlightIncluded,
+                onUpdateFlight = controller::updateFlight,
                 onRemoveAssumption = controller::removeAssumption,
                 onAcceptBirthYear = controller::acceptBirthYear,
                 travelDataApi = reviewApi,

@@ -26,7 +26,7 @@ INSERT INTO private_demo_account(user_id) SELECT id FROM fresh RETURNING user_id
 
 ## Import and reconcile
 
-**Qualification gate:** do not enable operator import or use personal files until the canonical Past Trips TVX, endpoint identity and typed helicopter dependencies have been integrated and verified. The current isolated demo security work is not evidence that the old importer is lossless.
+**Qualification gate:** do not enable operator import or use personal files until the canonical Past Trips TVX, endpoint identity and typed helicopter dependencies have been integrated and verified. The canonical story importer writes only journey-leg time_meta. The forward migration preserves earlier leg_dates, and the old column must remain until all legacy writers are drained. Do not treat this compatibility backfill as qualification for real personal files.
 
 Run `python3 scripts/private-demo-import.py --help` from the reviewed checkout. Use the private owner-provided exports and expected demo UUID. Supply the ingress identity token in a mode-0600 file if Cloud Run requires IAM authentication. Enter the demo code at the masked prompt. All network calls target the configured HTTPS origin. The operator must confirm the passenger before importing flights.
 

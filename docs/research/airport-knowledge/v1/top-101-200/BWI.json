@@ -1,0 +1,132 @@
+{
+  "schemaVersion": "1",
+  "airportId": "cac4a421-63dc-3d1f-babd-22825262445a",
+  "iata": "BWI",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "Baltimore/Washington International Thurgood Marshall Airport passenger areas",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-bwi-rail",
+      "airportId": "cac4a421-63dc-3d1f-babd-22825262445a",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport rail/metro station",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    },
+    {
+      "id": "p-bwi-main",
+      "airportId": "cac4a421-63dc-3d1f-babd-22825262445a",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport passenger terminals",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-bwi-wifi",
+      "placeId": "p-bwi-main",
+      "category": "WIFI",
+      "operator": "BWI Thurgood Marshall Airport",
+      "instructionKey": "bwi.free_wifi"
+    }
+  ],
+  "journeys": [
+    {
+      "id": "jrn-bwi-city-rail",
+      "origin": "p-bwi-rail",
+      "destination": "City center",
+      "modes": [
+        "RAIL"
+      ],
+      "instructionKey": "bwi.rail.city",
+      "legs": [
+        {
+          "direction": "BWI to city center"
+        }
+      ]
+    }
+  ],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-bwi-1",
+      "url": "https://bwiairport.com/to-from-bwi/transportation/transit/mta-marc-train/",
+      "publisher": "BWI Thurgood Marshall Airport",
+      "locator": "MARC/Amtrak rail link",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    },
+    {
+      "id": "ev-bwi-2",
+      "url": "https://bwiairport.com/at-bwi/things-to-do/wifi/",
+      "publisher": "BWI Thurgood Marshall Airport",
+      "locator": "Free Wi-Fi",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "jrn-bwi-city-rail",
+      "fields": [
+        "origin",
+        "modes",
+        "legs"
+      ],
+      "evidenceIds": [
+        "ev-bwi-1"
+      ]
+    },
+    {
+      "subjectId": "svc-bwi-wifi",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-bwi-2"
+      ]
+    }
+  ],
+  "copyEn": {
+    "bwi.rail.city": "Direct rail link connects BWI to the city center.",
+    "bwi.free_wifi": "Free Wi-Fi is available in passenger areas at BWI."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "city_arrival"
+      ],
+      "topics": [
+        "CITY_RAIL"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "arrival",
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "WIFI"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}

@@ -1,0 +1,93 @@
+{
+  "schemaVersion": "1",
+  "airportId": "c2303ec1-cda0-3d26-a6cb-227a760b2089",
+  "iata": "NNG",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "Nanning Wuxu International Airport passenger areas",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-nng-rail",
+      "airportId": "c2303ec1-cda0-3d26-a6cb-227a760b2089",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport rail/metro station",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [],
+  "journeys": [
+    {
+      "id": "jrn-nng-city-rail",
+      "origin": "p-nng-rail",
+      "destination": "City center",
+      "modes": [
+        "RAIL"
+      ],
+      "instructionKey": "nng.rail.city",
+      "legs": [
+        {
+          "rideMinutes": 15,
+          "direction": "NNG to city center"
+        }
+      ]
+    }
+  ],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-nng-1",
+      "url": "https://gx.cnr.cn/cnrgx/yaowen/20221205/t20221205_526085760.shtml",
+      "publisher": "CNR Guangxi",
+      "locator": "Nanning-Chongzuo HSR Wuxu Airport Station opened 5 Dec 2022 (200 m / 5 min transfer)",
+      "sourceLanguage": "zh",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    },
+    {
+      "id": "ev-nng-2",
+      "url": "https://gx.cnr.cn/cnrgx/yaowen/20221205/t20221205_526085760.shtml",
+      "publisher": "CNR Guangxi",
+      "locator": "15 min HSR ride to Nanning Station",
+      "sourceLanguage": "zh",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "jrn-nng-city-rail",
+      "fields": [
+        "origin",
+        "modes",
+        "legs"
+      ],
+      "evidenceIds": [
+        "ev-nng-1",
+        "ev-nng-2"
+      ]
+    }
+  ],
+  "copyEn": {
+    "nng.rail.city": "Direct rail link connects NNG to the city center (~15 min)."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "city_arrival"
+      ],
+      "topics": [
+        "CITY_RAIL"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}
