@@ -1,7 +1,7 @@
 {
   "pr": 1227,
-  "head": "fc1dff9026b2117e246959c259fc5540a3b5bf41",
-  "revision": "fc1dff9026b2117e246959c259fc5540a3b5bf41",
+  "head": "f8e9aa9e9d3f0bfda1a53d62835cf8a5e3ad380b",
+  "revision": "f8e9aa9e9d3f0bfda1a53d62835cf8a5e3ad380b",
   "spec": "trips-wide, trips-phone, trips-compact-capture-phone, road-trip-gps-antimeridian-phone, road-trip-gps-antimeridian-zoom-phone, road-trip-pinch-phone, trips-visits-capture-phone, road-trip-detail-capture-phone",
   "views": [
     "trips-wide",
@@ -24,5 +24,5 @@
     "trips-compact-capture-phone": "mobile",
     "trips-visits-capture-phone": "mobile"
   },
-  "key": "c1d3070073e8851b"
+  "key": "4576e6b900c95a98"
 }
