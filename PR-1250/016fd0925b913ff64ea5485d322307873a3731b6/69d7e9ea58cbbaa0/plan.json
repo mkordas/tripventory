@@ -1,0 +1,16 @@
+{
+  "pr": 1250,
+  "head": "016fd0925b913ff64ea5485d322307873a3731b6",
+  "revision": "016fd0925b913ff64ea5485d322307873a3731b6",
+  "spec": "autopilot-trips-desktop, autopilot-trips-mobile",
+  "views": [
+    "autopilot-trips-desktop",
+    "autopilot-trips-mobile"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "autopilot-trips-desktop": "desktop",
+    "autopilot-trips-mobile": "mobile"
+  },
+  "key": "69d7e9ea58cbbaa0"
+}
