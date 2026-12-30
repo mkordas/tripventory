@@ -1,11 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "1144": {
-      "owner": "dot-d0852-crown-reconcile",
-      "expectedHead": "9e6be5f9f9069f071e0e4e0e8eb2deda000efef6",
-      "baseHead": "859840bf264c96b7d8365fd20edd344054446711",
-      "leaseUntil": "2026-12-30T07:59:13.808Z"
-    }
-  }
+  "leases": {}
 }
