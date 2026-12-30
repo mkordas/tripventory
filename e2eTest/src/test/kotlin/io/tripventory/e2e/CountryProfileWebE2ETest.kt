@@ -401,6 +401,10 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#entity-share-video")).hasCount(1)
         captureEvidence("country-profile-saba-story-phone")
 
+        // Leave the current entity route first so the 250 ms hash poller applies
+        // /country/SABA/my-story before assertions and clicks run.
+        page.navigate("$webBaseUrl/#/overview")
+        assertThat(page.locator("#entity-share-video")).hasCount(0)
         // The keyed address is the same page over the same visits.
         page.navigate("$webBaseUrl/#/country/SABA/my-story")
         assertThat(page.locator("#entity-tp")).isVisible()
