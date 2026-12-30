@@ -6,11 +6,12 @@ import io.tripventory.shared.domain.RarityTier
 import java.sql.ResultSet
 
 /** Same parent selection as the place snapshot: direct territorial parents plus the first explicit city boundary.
- * Only one distinct eligible country supplies a tier; transboundary places never inherit an arbitrary country.
+ * A transboundary place takes the lowest tier among all its countries (its easiest side to reach), never an
+ * arbitrary one, and has no country tier while any of them is unknown.
  * Indexed, correlated lookups on the requested attraction, not a global graph read.
  */
 internal fun attractionCountryRaritySql(entityId: String): String = """
-    (SELECT CASE WHEN COUNT(*) = 1 THEN ARRAY[MIN(parent.iso2), MIN(parent.map_key)] ELSE ARRAY[]::text[] END
+    (SELECT COALESCE(ARRAY_AGG(COALESCE(parent.iso2, '') || '|' || COALESCE(parent.map_key, '')), ARRAY[]::text[])
        FROM (
            SELECT DISTINCT unit.geo_entity_id, trim(unit.iso_3166_1_alpha2)::text AS iso2, trim(unit.map_key)::text AS map_key
              FROM geo_entity_relationship rel
@@ -26,9 +27,15 @@ internal fun attractionCountryRaritySql(entityId: String): String = """
        ) parent)
 """.trimIndent()
 
-internal fun ResultSet.attractionCountryRarity(): RarityTier? {
-    val keys = (getArray("country_rarity_keys").array as Array<*>)
-    if (keys.size != 2) return null
-    return TouristArrivals.of(keys[0]?.toString(), keys[1]?.toString()?.takeIf(String::isNotBlank))
-        ?.let { CountryRarity.of(it)?.tier }
-}
+private fun ResultSet.countryRarityKeys(): List<String> =
+    (getArray("country_rarity_keys").array as Array<*>).map { it.toString() }
+
+internal fun ResultSet.attractionCountryRarity(): RarityTier? = CountryRarity.mostAccessible(
+    countryRarityKeys().map { key ->
+        val iso2 = key.substringBefore('|').takeIf(String::isNotBlank)
+        val mapKey = key.substringAfter('|').takeIf(String::isNotBlank)
+        TouristArrivals.of(iso2, mapKey)?.let { CountryRarity.of(it)?.tier }
+    }
+)
+
+internal fun ResultSet.attractionSpansCountries(): Boolean = countryRarityKeys().size > 1

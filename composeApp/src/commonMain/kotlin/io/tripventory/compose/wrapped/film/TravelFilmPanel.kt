@@ -83,6 +83,7 @@ import io.tripventory.compose.flight.journey.UiTextFlightJourney
 import io.tripventory.compose.flight.journey.shortKey
 import io.tripventory.compose.globe.GlobeImagery
 import io.tripventory.compose.globe.GlobeCoasts
+import io.tripventory.compose.globe.GlobeCraft
 import io.tripventory.compose.globe.GlobeLook
 import io.tripventory.compose.globe.LocalGlobeLook
 import io.tripventory.compose.globe.GlobePace
@@ -116,6 +117,7 @@ import io.tripventory.shared.domain.wrapped.TravelFilmOutput
 import io.tripventory.shared.domain.wrapped.TravelFilmQuality
 import io.tripventory.shared.domain.wrapped.TravelFilmTheme
 import io.tripventory.shared.domain.wrapped.TravelFilmTimeline
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.math.abs
 import org.jetbrains.compose.resources.Font
 
@@ -227,6 +229,9 @@ internal fun TravelFilmPanel(
     }
 }
 
+/** How long a film waits for its pictures before it starts with silhouettes. */
+private const val CRAFT_WAIT_MS = 1_500L
+
 /** Stories of the year in one row that scrolls sideways. The chosen one is always brought into view. */
 @Composable
 private fun HighlightSelector(kinds: List<TravelFilmHighlightKind?>, selected: TravelFilmHighlightKind?, onSelect: (TravelFilmHighlightKind?) -> Unit) {
@@ -272,12 +277,20 @@ private fun Player(script: TravelFilmScript, globe: FilmGlobe, history: TravelFi
     LaunchedEffect(script) { if (globe.imagery != null) script.closeUp?.let { closeUp = GlobeImagery.closeUp(it) } }
     var coasts by remember { mutableStateOf<GlobeCoasts?>(null) }
     LaunchedEffect(script) { if (globe.imagery != null && script.nearGround) coasts = GlobeCoasts.load() }
+    // The pictures of the vehicles are settled before the film moves, so no vehicle changes its look on the way.
+    val craftSource = LocalFilmCraftSource.current
+    var craft by remember(script) { mutableStateOf<GlobeCraft?>(null) }
+    var craftSettled by remember(script) { mutableStateOf(craftSource == null) }
+    LaunchedEffect(script, craftSource) {
+        if (craftSource != null && !craftSettled) craft = withTimeoutOrNull(CRAFT_WAIT_MS) { GlobeCraft.load(script.vehicles, craftSource::read) }
+        craftSettled = true
+    }
     val flags = FontFamily(Font(Res.font.atlas_flags))
     val signature = TravelFilmFile.signature(choices.signature)
     // A globe without a stage of its own, such as Atlas, leaves the film in its usual night.
     val look = TravelFilmLook(TravelFilmTheme.entries.firstOrNull { it.style == globeLook.style } ?: TravelFilmTheme.NIGHT, globeLook.flags)
-    val painter = remember(script, words, globe, measurer, text, display, closeUp, coasts, signature, flags, look) {
-        TravelFilmPainter(script, words, globe.renderer, globe.imagery, measurer, TravelFilmFonts(text, FontFamily(display), flags), closeUp, signature, look, coasts)
+    val painter = remember(script, words, globe, measurer, text, display, closeUp, coasts, craft, signature, flags, look) {
+        TravelFilmPainter(script, words, globe.renderer, globe.imagery, measurer, TravelFilmFonts(text, FontFamily(display), flags), closeUp, signature, look, coasts, craft)
     }
     var systemReduced by remember { mutableStateOf(platformPrefersReducedMotion()) }
     LaunchedEffect(Unit) {
@@ -299,8 +312,8 @@ private fun Player(script: TravelFilmScript, globe: FilmGlobe, history: TravelFi
         if (!foreground.inForeground || handled != foreground.pauseGeneration) playing = false
         handled = foreground.pauseGeneration
     }
-    LaunchedEffect(playing, lifecycle, handled) {
-        if (!playing || !lifecycle.canAdvance(handled)) return@LaunchedEffect
+    LaunchedEffect(playing, lifecycle, handled, craftSettled) {
+        if (!playing || !craftSettled || !lifecycle.canAdvance(handled)) return@LaunchedEffect
         var before = 0L
         var leftover = 0L
         pace.resetWindow()
@@ -326,8 +339,9 @@ private fun Player(script: TravelFilmScript, globe: FilmGlobe, history: TravelFi
     val kind = script.film.highlight?.kind
     val story = remember(script, words) { TravelFilmStory.of(script.film, words) }
     val title = "${strings.text(if (kind == null) UiTextTravelFilm.TITLE else travelFilmHighlightLabel(kind))} ${script.film.year}"
-    val rides = strings.text(UiTextTravelFilm.SUMMARY_HELICOPTERS, script.stats.helicopters).takeIf { script.stats.helicopters > 0 }
-    val summary = if (kind == null) listOfNotNull(strings.text(UiTextTravelFilm.SUMMARY, script.stats.flights, script.stats.ferries, length), rides).joinToString(" · ")
+    // Only what the year has: nobody needs to read about zero ferries.
+    val summary = if (kind == null) (listOf(UiTextTravelFilm.SUMMARY_FLIGHTS to script.stats.flights, UiTextTravelFilm.SUMMARY_FERRIES to script.stats.ferries,
+        UiTextTravelFilm.SUMMARY_HELICOPTERS to script.stats.helicopters).filter { it.second > 0 }.map { (key, n) -> strings.text(key, n) } + strings.text(UiTextTravelFilm.SUMMARY_LENGTH, length)).joinToString(" · ")
         else strings.text(UiTextTravelFilm.HIGHLIGHT_SUMMARY, script.stats.flights, length)
     val description = listOfNotNull(title, story.spoken, summary, beat?.let { script.describe(it, words) }).joinToString(". ")
     val windowHeight = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() }
