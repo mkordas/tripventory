@@ -1,11 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:1222": {
-      "owner": "dot-e0748-fork-latency",
-      "expectedHead": "7080808ac443d89deaf2e03c4940b789034ba3fe",
-      "baseHead": "e9b5695a309f3ecfb952651eeda3aa0df86a8634",
-      "leaseUntil": "2026-12-30T06:58:11.263Z"
-    }
-  }
+  "leases": {}
 }
