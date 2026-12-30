@@ -12,6 +12,7 @@ import kotlin.time.Clock
  */
 internal fun formatStoryPeriod(time: StoryTimeDto, strings: UiStrings): String {
     val raw = time.rawExpression?.takeIf { it.isNotBlank() }
+    if (raw != null && raw.matches(Regex("--(0[1-9]|1[0-2])"))) return strings.monthName(raw.drop(2).toInt())
     val start = time.startsOn?.takeIf { it.isNotBlank() }
     val end = time.endsOn?.takeIf { it.isNotBlank() }
     return when (time.precision.uppercase()) {

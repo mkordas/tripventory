@@ -159,6 +159,7 @@ actual fun rememberOpenTextFile(
     acceptExtensions: List<String>,
     maxBytes: Long,
     maxChars: Int?,
+    asBase64: Boolean,
     onPicked: (PickedTextFile?) -> Unit
 ): () -> Unit {
     val context = LocalContext.current
@@ -179,7 +180,7 @@ actual fun rememberOpenTextFile(
             }
             val name = displayName ?: uri.lastPathSegment ?: "track.gpx"
             if (sizeBytes > maxBytes) return@runCatching PickedTextFile(name, "", tooLarge = true)
-            if (maxChars != null) {
+            if (maxChars != null || asBase64) {
                 val bytes = context.contentResolver.openInputStream(uri)?.use { input ->
                     val buffer = ByteArray(8192)
                     val output = java.io.ByteArrayOutputStream()
@@ -191,7 +192,8 @@ actual fun rememberOpenTextFile(
                     }
                     output.toByteArray()
                 } ?: return@runCatching null
-                if (bytes.exceedsTextLimit(maxChars)) return@runCatching PickedTextFile(name, "", true)
+                if (asBase64) return@runCatching PickedTextFile(name, kotlin.io.encoding.Base64.encode(bytes))
+                if (bytes.exceedsTextLimit(requireNotNull(maxChars))) return@runCatching PickedTextFile(name, "", true)
                 return@runCatching PickedTextFile(name, bytes.decodeToString(throwOnInvalidSequence = true))
             }
             val content = context.contentResolver.openInputStream(uri)?.bufferedReader(Charsets.UTF_8)?.use { reader ->

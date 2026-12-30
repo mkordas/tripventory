@@ -331,18 +331,38 @@ class RoadTripsWebE2ETest : WebE2ESupport() {
             assertThat(labelled.first()).isVisible()
         }
         assertFranceFirstVisit()
-        val originalWidth = checkNotNull(saved.boundingBox()).width
         captureResponsiveEvidence("first-road-visit-wide", "first-road-visit-phone",
             saved, phoneBottomInset = 88.0)
         val originalViewport = requireNotNull(page.viewportSize())
+        val mainList = page.locator("#main-scroll-list")
+        val originalList = requireNotNull(mainList.boundingBox())
+        val originalCard = requireNotNull(saved.boundingBox())
+        // The viewport can resize before Compose has replaced its canvas/semantics layout.
+        // Require the phone card geometry, then the original wide geometry before clicking.
         page.setViewportSize(390, 844)
-        page.waitForCondition { saved.boundingBox()?.width?.let { it in 1.0..390.0 } == true }
+        page.waitForCondition {
+            page.evaluate("() => new Promise(r => requestAnimationFrame(r))")
+            val list = mainList.boundingBox()
+            val card = saved.boundingBox()
+            list != null && card != null && list.width <= 391.0 &&
+                card.width <= 390.0 && card.x >= 0.0 && card.x + card.width <= 391.0
+        }
         saved.scrollComposeInMainList(browserBottomInset = 88.0, minimumStableMillis = 350L)
         assertFranceFirstVisit()
         page.setViewportSize(originalViewport.width, originalViewport.height)
-        // The viewport changes before Compose remeasures this card. A stable
-        // phone rectangle is not a valid pointer target on the desktop canvas.
-        page.waitForCondition { saved.boundingBox()?.let { kotlin.math.abs(it.width - originalWidth) < 1.0 } == true }
+        var stableWideFrames = 0
+        page.waitForCondition {
+            page.evaluate("() => new Promise(r => requestAnimationFrame(r))")
+            val list = mainList.boundingBox()
+            val card = saved.boundingBox()
+            val restored = list != null && card != null &&
+                kotlin.math.abs(list.x - originalList.x) < 1.0 &&
+                kotlin.math.abs(list.width - originalList.width) < 1.0 &&
+                kotlin.math.abs(card.x - originalCard.x) < 1.0 &&
+                kotlin.math.abs(card.width - originalCard.width) < 1.0
+            stableWideFrames = if (restored) stableWideFrames + 1 else 0
+            stableWideFrames >= 3
+        }
         saved.clickComposeInMainList(horizontalFraction = 0.25, minimumStableMillis = 350L)
         page.locator("#road-trip-detail-page").waitFor()
         page.locator("#road-trip-detail-map").waitFor()

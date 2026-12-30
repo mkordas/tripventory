@@ -33,13 +33,14 @@ data class PickedTextFile(val name: String, val content: String, val tooLarge: B
  *
  * A file larger than [maxBytes] is never read: [onPicked] gets a [PickedTextFile] with `tooLarge = true` and empty content.
  * [maxChars] optionally limits UTF-16 units before decoding UTF-8 input.
- * Platforms that cannot report the size before reading (desktop) ignore [maxBytes].
+ * [asBase64] returns raw bytes encoded as Base64, bypassing text decoding and [maxChars].
  */
 @androidx.compose.runtime.Composable
 expect fun rememberOpenTextFile(
     acceptExtensions: List<String>,
     maxBytes: Long = Long.MAX_VALUE,
     maxChars: Int? = null,
+    asBase64: Boolean = false,
     onPicked: (PickedTextFile?) -> Unit
 ): () -> Unit
 
