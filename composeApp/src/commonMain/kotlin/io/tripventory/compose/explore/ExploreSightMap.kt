@@ -448,10 +448,10 @@ private fun SightMapViewer(
             }
             var framed by remember(camera) { mutableStateOf(false) }
             val navigation = remember(points) { SightNavigationState(points) }
-            SightLocationEffect(navigation, locate, camera, maxZoom)
             // A detailed basemap or imagery can carry a close frame; the offline Atlas alone cannot.
             val maxZoom = if (earth.basemapSlot != null || earth.imagerySelectable) MapCameraState.MAX_ZOOM
                 else ATLAS_SIGHT_MAX_ZOOM
+            SightLocationEffect(navigation, locate, camera, maxZoom)
             // Frame once. Layer changes and later resizes keep the camera the user chose.
             LaunchedEffect(camera, camera.viewportSize) {
                 if (!framed && camera.viewportSize.width > 0 && camera.viewportSize.height > 0) {
