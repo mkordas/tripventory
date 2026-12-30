@@ -1,0 +1,11 @@
+{
+  "checkpoints": [
+    ["autopilot-trips-desktop", "desktop"],
+    ["autopilot-trips-mobile", "mobile"]
+  ],
+  "paths": [
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/autopilot/*.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/RoadTripListHeader.kt",
+    "e2eTest/src/test/kotlin/io/tripventory/e2e/AutopilotWebE2ETest.kt"
+  ]
+}
