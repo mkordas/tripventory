@@ -1,0 +1,82 @@
+{
+  "schemaVersion": "1",
+  "airportId": "8d1a2d62-c30d-39ab-8f7b-481db8a21598",
+  "iata": "VKO",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "Vnukovo International Airport passenger areas",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-vko-rail",
+      "airportId": "8d1a2d62-c30d-39ab-8f7b-481db8a21598",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport rail/metro station",
+      "flow": "ARRIVALS",
+      "securitySide": "LANDSIDE",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [],
+  "journeys": [
+    {
+      "id": "jrn-vko-city-rail",
+      "origin": "p-vko-rail",
+      "destination": "City center",
+      "modes": [
+        "RAIL"
+      ],
+      "instructionKey": "vko.rail.city",
+      "legs": [
+        {
+          "direction": "VKO to city center"
+        }
+      ]
+    }
+  ],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-vko-1",
+      "url": "https://www.vnukovo.ru/en/for-passengers/airport-directions/express/",
+      "publisher": "Vnukovo International Airport",
+      "locator": "Aeroexpress / Metro rail link",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "jrn-vko-city-rail",
+      "fields": [
+        "origin",
+        "modes",
+        "legs"
+      ],
+      "evidenceIds": [
+        "ev-vko-1"
+      ]
+    }
+  ],
+  "copyEn": {
+    "vko.rail.city": "Direct rail link connects VKO to the city center."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "city_arrival"
+      ],
+      "topics": [
+        "CITY_RAIL"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}

@@ -6,6 +6,7 @@ import io.tripventory.shared.api.FlightDetailTimesDto
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RestController
+import org.springframework.web.bind.annotation.RequestParam
 import java.util.UUID
 
 @RestController
@@ -14,6 +15,6 @@ class FlightDetailTimesController(
     private val currentUser: CurrentUserProvider,
 ) {
     @PostMapping("/api/v1/flights/{flightId}/detail-times")
-    fun refresh(@PathVariable flightId: UUID): FlightDetailTimesDto =
-        times.refresh(currentUser.requireUserId(), flightId)
+    fun refresh(@PathVariable flightId: UUID, @RequestParam(defaultValue = "false") delays: Boolean = false): FlightDetailTimesDto =
+        times.refresh(currentUser.requireUserId(), flightId, delays)
 }

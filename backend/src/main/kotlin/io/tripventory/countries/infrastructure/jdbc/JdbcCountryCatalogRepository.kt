@@ -87,6 +87,11 @@ class JdbcCountryCatalogRepository(private val jdbc: JdbcTemplate) : CountryCata
     override fun findFlightOverview(userId: UUID, thresholdMinutes: Int): CountryFlightOverview =
         flightLandings.find(userId, thresholdMinutes, includeIata = true, includeOverview = true)
 
+    override fun findFlightOverviewWithPhases(
+        userId: UUID, thresholdMinutes: Int, observer: java.util.function.BiConsumer<String, Long>,
+    ): CountryFlightOverview =
+        flightLandings.find(userId, thresholdMinutes, includeIata = true, includeOverview = true, observer = observer)
+
     override fun findAnalyticsFlightOverview(userId: UUID, thresholdMinutes: Int): CountryFlightOverview =
         flightLandings.find(userId, thresholdMinutes, includeIata = false, includeOverview = true)
 

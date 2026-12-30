@@ -7,6 +7,7 @@ import io.tripventory.shared.api.UpdateCountryCategoryPreferencesDto
 import kotlinx.serialization.json.Json
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
 class CountryPendingPreferencesTest {
@@ -73,6 +74,13 @@ class CountryPendingPreferencesTest {
         assertEquals(false, replaced.countIntegralOverseasInSovereign)
         assertEquals(120, replaced.transitThresholdMinutes)
         assertEquals(false, replaced.allowManualCountryMarking)
+    }
+
+    @Test
+    fun `manual marking consent is partial online and cannot become a full offline category change`() {
+        val consent = UpdateCountryCategoryPreferencesDto(allowManualCountryMarking = true)
+        assertEquals("""{"allowManualCountryMarking":true}""", Json.encodeToString(consent))
+        assertFailsWith<IllegalArgumentException> { CountryPreferencesOfflinePayload(consent) }
     }
 
     @Test

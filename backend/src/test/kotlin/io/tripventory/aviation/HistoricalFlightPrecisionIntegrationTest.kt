@@ -83,6 +83,37 @@ class HistoricalFlightPrecisionIntegrationTest {
     }
 
     @Test
+    fun `Overview reads only landing lineage while the full landing keeps both endpoint labels`() {
+        val flight = manualFlights.create(userId, ManualFlightCommand(UUID.randomUUID(), "LH1363", "KRK", "FRA",
+            ManualFlightMoment("2023-02-01T22:30"), ManualFlightMoment("2023-02-02T00:10"), FlightStatus.COMPLETED)).id
+        fun uuidArguments(value: Any?): List<UUID> = when (value) {
+            is UUID -> listOf(value)
+            is Array<*> -> value.flatMap(::uuidArguments)
+            else -> emptyList()
+        }
+        fun lineageIds(): Set<UUID> = org.mockito.Mockito.mockingDetails(jdbc).invocations
+            .filter { (it.arguments.firstOrNull() as? String)?.contains("identifier_type = 'IATA_LINEAGE'") == true &&
+                it.method.name.startsWith("query") }
+            .flatMap { uuidArguments(it.rawArguments) }.toSet()
+        org.mockito.Mockito.clearInvocations(jdbc)
+        val overview = countries.overviewFlights(userId).second
+        val row = overview.flights.single()
+        val origin = requireNotNull(row.originAirportId)
+        val destination = requireNotNull(row.destinationAirportId)
+        assertEquals(setOf(origin.toString(), destination.toString()), overview.footprintAirportIds)
+        assertEquals(setOf(destination), lineageIds())
+        assertEquals("", overview.landings.single().originIata)
+        assertEquals("FRA", overview.landings.single().destinationIata)
+        assertEquals("2023-02-02", overview.landings.single().arrivedOn)
+        org.mockito.Mockito.clearInvocations(jdbc)
+        val selected = requireNotNull(countries.flightLanding(userId, flight))
+        assertEquals(setOf(origin, destination), lineageIds())
+        assertEquals("KRK", selected.originIata)
+        assertEquals("FRA", selected.destinationIata)
+        assertEquals(overview.landings.single().arrivedOn, selected.arrivedOn)
+    }
+
+    @Test
     fun `period analytics and existing country and overview readers share authoritative historical facts`() {
         fun precise(origin: String, destination: String, dep: String, arr: String, precision: FlightTimePrecision, owner: UUID = userId) =
             manualFlights.create(owner, ManualFlightCommand(UUID.randomUUID(), if (precision == FlightTimePrecision.EXACT_INSTANT) "LH1363" else null, origin, destination,

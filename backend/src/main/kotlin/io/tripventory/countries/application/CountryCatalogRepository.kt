@@ -13,6 +13,10 @@ interface CountryCatalogRepository {
     fun findFlightLanding(userId: UUID, flightId: UUID, thresholdMinutes: Int): FlightLanding? =
         findFlightLandings(userId, thresholdMinutes).firstOrNull { it.flightId == flightId }
     fun findFlightOverview(userId: UUID, thresholdMinutes: Int): CountryFlightOverview
+    /** Diagnostic only; the result remains identical to the regular Overview read. */
+    fun findFlightOverviewWithPhases(
+        userId: UUID, thresholdMinutes: Int, observer: java.util.function.BiConsumer<String, Long>,
+    ): CountryFlightOverview = findFlightOverview(userId, thresholdMinutes)
     /** Exact same flight and landing facts; analytics consumes no date-specific landing labels. */
     fun findAnalyticsFlightOverview(userId: UUID, thresholdMinutes: Int): CountryFlightOverview =
         findFlightOverview(userId, thresholdMinutes)

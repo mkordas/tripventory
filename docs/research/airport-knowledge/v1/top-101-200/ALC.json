@@ -1,0 +1,75 @@
+{
+  "schemaVersion": "1",
+  "airportId": "c612337a-8935-374b-a7d1-8d3870b311f9",
+  "iata": "ALC",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "Alicante-Elche Miguel Hernández Airport passenger areas",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-alc-main",
+      "airportId": "c612337a-8935-374b-a7d1-8d3870b311f9",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport passenger terminals",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-alc-wifi",
+      "placeId": "p-alc-main",
+      "category": "WIFI",
+      "operator": "Aena",
+      "instructionKey": "alc.free_wifi"
+    }
+  ],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-alc-1",
+      "url": "https://www.aena.es/en/alicante-elche-miguel-hernandez/airport-services/wifi.html",
+      "publisher": "Aena",
+      "locator": "Airport Free Wifi Aena",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-alc-wifi",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-alc-1"
+      ]
+    }
+  ],
+  "copyEn": {
+    "alc.free_wifi": "Free Wi-Fi is available in passenger areas at ALC."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "arrival",
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "WIFI"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}

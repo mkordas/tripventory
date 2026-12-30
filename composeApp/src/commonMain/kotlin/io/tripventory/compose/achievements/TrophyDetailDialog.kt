@@ -2,6 +2,7 @@ package io.tripventory.compose.achievements
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -28,29 +29,45 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import io.tripventory.compose.LocalPlaceQuickActions
 import io.tripventory.compose.LocalUiStrings
+import io.tripventory.compose.PlaceActionTarget
 import io.tripventory.compose.TravelDataApi
-import io.tripventory.shared.offline.OfflineReadCache
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.platform.LocalDensity
 import io.tripventory.compose.TripventorySemanticColors
 import io.tripventory.compose.UiTextAchievements
+import io.tripventory.compose.UnvisitedPlaceActionDialog
 import io.tripventory.compose.accent
 import io.tripventory.compose.art.InkState
 import io.tripventory.compose.art.PlaceArt
+import io.tripventory.compose.cancellableRunCatching
 import io.tripventory.compose.icons.CollectibleCategory
 import io.tripventory.compose.labelKey
+import io.tripventory.shared.api.AchievementMemberDto
 import io.tripventory.shared.api.AchievementTierDto
+import io.tripventory.shared.api.AirportSnapshotEntryDto
+import io.tripventory.shared.api.CountryItemDto
+import io.tripventory.shared.api.CountryProgressDto
+import io.tripventory.shared.offline.OfflineReadCache
+import io.tripventory.shared.offline.airports.AirportOfflineCatalogue
 
 /**
  * Focused, atmospheric detail window opened when tapping any trophy card.
@@ -63,8 +80,11 @@ internal fun TrophyDetailDialog(
     api: TravelDataApi,
     readCache: OfflineReadCache,
     onDismiss: () -> Unit,
+    airportCatalogue: AirportOfflineCatalogue? = null,
 ) {
     val strings = LocalUiStrings.current
+    val focus = LocalFocusManager.current
+    val quickActions = LocalPlaceQuickActions.current
     val family = group.primary.family
     val primaryTier = group.primary.tier
     val accent = TripventorySemanticColors.achievement
@@ -77,7 +97,82 @@ internal fun TrophyDetailDialog(
     val earned = sortedTiers.lastOrNull { it.unlocked }
     val next = primaryTier.takeUnless { it.unlocked } ?: sortedTiers.firstOrNull { !it.unlocked }
     val target = next ?: earned ?: primaryTier
+    val currentAccent = (earned?.tier ?: target.tier).accent()
     val surfaceColor = MaterialTheme.colorScheme.surface
+
+    val isCountrySet = isCountryChecklistSet(family.setId)
+    val isAirportSet = isAirportChecklistSet(family.setId)
+    var countries by remember(readCache, family.setId) {
+        mutableStateOf(
+            if (isCountrySet) readCache.load(OfflineReadCache.KEY_COUNTRIES_PROGRESS, CountryProgressDto.serializer())?.countries.orEmpty()
+            else emptyList()
+        )
+    }
+    LaunchedEffect(api, readCache, isCountrySet) {
+        if (isCountrySet && countries.isEmpty()) {
+            cancellableRunCatching { api.countriesProgress() }.getOrNull()?.let { progress ->
+                countries = progress.countries
+            }
+        }
+    }
+    val countriesByKey = remember(countries) {
+        buildMap {
+            countries.forEach { item ->
+                put(item.mapKey.uppercase(), item)
+                item.isoAlpha3?.let { put(it.uppercase(), item) }
+                item.isoAlpha2?.let { put(it.uppercase(), item) }
+            }
+        }
+    }
+    val countriesById = remember(countries) { countries.associateBy { it.geoEntityId } }
+    var airportsByCode by remember(airportCatalogue, isAirportSet) {
+        mutableStateOf<Map<String, AirportSnapshotEntryDto>>(emptyMap())
+    }
+    LaunchedEffect(airportCatalogue, isAirportSet) {
+        if (isAirportSet && airportCatalogue != null) {
+            val all = airportCatalogue.all()
+            airportsByCode = buildMap {
+                all.forEach { ap ->
+                    ap.icaoCode?.let { icao -> put("${icao.uppercase()}:${ap.iataCode.uppercase()}", ap) }
+                    put(ap.iataCode.uppercase(), ap)
+                }
+            }
+        }
+    }
+
+    var pendingAction by remember(family.familyId) { mutableStateOf<PlaceActionTarget?>(null) }
+    val activePending = pendingAction
+    if (activePending != null && quickActions != null) {
+        UnvisitedPlaceActionDialog(
+            target = activePending,
+            actions = quickActions,
+            onDismiss = { pendingAction = null },
+            onNavigateAway = {
+                pendingAction = null
+                onDismiss()
+            },
+        )
+        return
+    }
+
+    val handleMemberClick: ((AchievementMemberDto, String) -> Unit)? = quickActions?.let { qa ->
+        { member, label ->
+            when (val resolved = resolveAchievementMemberAction(family.setId, member, countriesByKey, airportsByCode, label)) {
+                is ResolvedChecklistAction.OpenCountry -> {
+                    focus.clearFocus(force = true)
+                    onDismiss()
+                    qa.onOpenCountryProfile(resolved.mapKey)
+                }
+                is ResolvedChecklistAction.OpenEntity -> {
+                    focus.clearFocus(force = true)
+                    onDismiss()
+                    qa.onOpenEntityCard(resolved.entityId, false)
+                }
+                is ResolvedChecklistAction.ShowPopup -> pendingAction = resolved.target
+                null -> Unit
+            }
+        }
+    }
 
     Dialog(
         onDismissRequest = onDismiss,
@@ -92,7 +187,7 @@ internal fun TrophyDetailDialog(
                 .testTag("trophy-detail-dialog"),
             shape = RoundedCornerShape(24.dp),
             color = surfaceColor,
-            border = BorderStroke(1.dp, accent.copy(alpha = 0.28f)),
+            border = BorderStroke(1.dp, currentAccent.copy(alpha = if (earned != null) 0.45f else 0.24f)),
             tonalElevation = 0.dp,
         ) {
             Column {
@@ -121,27 +216,61 @@ internal fun TrophyDetailDialog(
                             horizontalArrangement = Arrangement.spacedBy(16.dp),
                             verticalArrangement = Arrangement.spacedBy(12.dp),
                         ) {
-                            TrophyIllustration(
-                                family.familyId,
+                            Box(
                                 Modifier.fillMaxWidth(if (largeText) 1f else 0.43f)
-                                    .aspectRatio(1.25f).clip(RoundedCornerShape(16.dp)),
-                                earned = primaryTier.unlocked,
-                            )
+                                    .aspectRatio(1.25f)
+                                    .clip(RoundedCornerShape(16.dp)),
+                            ) {
+                                TrophyIllustration(
+                                    family.familyId,
+                                    Modifier.matchParentSize(),
+                                    earned = primaryTier.unlocked,
+                                )
+                                TierEmblem(
+                                    tier = earned?.tier ?: target.tier,
+                                    earned = earned != null,
+                                    size = 36.dp,
+                                    medallion = true,
+                                    modifier = Modifier
+                                        .align(Alignment.TopEnd)
+                                        .padding(8.dp)
+                                        .testTag("trophy-detail-emblem-${family.familyId}"),
+                                )
+                            }
                             Column(
                                 Modifier.weight(1f).align(Alignment.CenterVertically),
                                 verticalArrangement = Arrangement.spacedBy(5.dp),
                             ) {
-                                Text(
-                                    if (next != null) strings.text("achievements.next_level", strings.text(next.tier.labelKey()))
-                                    else "✓  ${strings.text(target.tier.labelKey())}",
-                                    style = MaterialTheme.typography.labelLarge,
-                                    color = if (primaryTier.unlocked) accent else MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
                                 if (earned != null) {
+                                    Row(
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                        modifier = Modifier.testTag("trophy-detail-current-tier"),
+                                    ) {
+                                        TierEmblem(
+                                            tier = earned.tier,
+                                            earned = true,
+                                            size = 20.dp,
+                                            medallion = false,
+                                        )
+                                        Text(
+                                            text = strings.text(earned.tier.labelKey()),
+                                            style = MaterialTheme.typography.labelLarge,
+                                            fontWeight = FontWeight.Bold,
+                                            color = earned.tier.accent(),
+                                        )
+                                    }
                                     val points = sortedTiers.filter { it.unlocked }.sumOf { it.tier.trophyBonusTp }
                                     Text(strings.text("achievements.points_earned", strings.integer(points.toLong())),
                                         style = MaterialTheme.typography.labelMedium, color = accent,
                                         modifier = Modifier.testTag("trophy-earned-points"))
+                                } else {
+                                    Text(
+                                        if (next != null) strings.text("achievements.next_level", strings.text(next.tier.labelKey()))
+                                        else "✓  ${strings.text(target.tier.labelKey())}",
+                                        style = MaterialTheme.typography.labelLarge,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
                                 }
                                 if (count != null && target.threshold > 0) {
                                     achievementMetric(family.setId)?.let { metric ->
@@ -171,7 +300,7 @@ internal fun TrophyDetailDialog(
                             Text(
                                 strings.text("achievements.earned_at", strings.text(earned.tier.labelKey()),
                                     formatTrophyValue(family.familyId, earned.threshold, strings)),
-                                color = accent, style = MaterialTheme.typography.labelLarge,
+                                color = earned.tier.accent(), style = MaterialTheme.typography.labelLarge,
                             )
                         }
                         Text(
@@ -188,8 +317,8 @@ internal fun TrophyDetailDialog(
                         family.monthlyFlights?.takeIf { family.setId == "FLIGHT_MONTHS" && it.size == 12 }
                             ?.let { FlightCalendar(it) }
 
-                        if (family.checklist.isNotEmpty()) MemberChecklist(family)
-                        else if (family.setId in sightEditions) SightChecklist(family, api, readCache)
+                        if (family.checklist.isNotEmpty()) MemberChecklist(family, onMemberClick = handleMemberClick)
+                        else if (family.setId in sightEditions) SightChecklist(family, api, readCache, onMemberClick = handleMemberClick)
 
                         // Clean borderless milestone ladder for multi-tier families
                         if (sortedTiers.isNotEmpty()) {
@@ -205,8 +334,10 @@ internal fun TrophyDetailDialog(
                                 )
                                 sortedTiers.forEach { t ->
                                     val tierAccent = t.tier.accent()
+                                    val isCurrent = t == earned
                                     val isTarget = t == next
                                     val rowBackground = when {
+                                        isCurrent -> tierAccent.copy(alpha = 0.14f)
                                         isTarget -> tierAccent.copy(alpha = 0.08f)
                                         t.unlocked -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.03f)
                                         else -> Color.Transparent
@@ -221,42 +352,40 @@ internal fun TrophyDetailDialog(
                                         horizontalArrangement = Arrangement.spacedBy(10.dp),
                                         verticalAlignment = Alignment.CenterVertically,
                                     ) {
-                                        Box(
-                                            modifier = Modifier
-                                                .size(18.dp)
-                                                .clip(CircleShape)
-                                                .background(
-                                                    when {
-                                                        t.unlocked -> tierAccent
-                                                        isTarget -> tierAccent.copy(alpha = 0.25f)
-                                                        else -> MaterialTheme.colorScheme.onSurface.copy(alpha = 0.10f)
-                                                    }
-                                                ),
-                                            contentAlignment = Alignment.Center,
-                                        ) {
-                                            if (t.unlocked) {
-                                                Icon(
-                                                    imageVector = Icons.Filled.Check,
-                                                    contentDescription = strings.text(UiTextAchievements.UNLOCKED),
-                                                    tint = MaterialTheme.colorScheme.background,
-                                                    modifier = Modifier.size(12.dp),
-                                                )
-                                            }
-                                        }
+                                        TierEmblem(
+                                            tier = t.tier,
+                                            earned = t.unlocked,
+                                            size = 26.dp,
+                                            medallion = false,
+                                        )
                                         Column(Modifier.weight(1f)) {
                                             FlowRow(
                                                 Modifier.fillMaxWidth(),
                                                 horizontalArrangement = Arrangement.SpaceBetween,
                                             ) {
-                                                Text(
-                                                    "${strings.text(t.tier.labelKey())} · ${formatTrophyValue(family.familyId, t.threshold, strings)}",
-                                                    style = MaterialTheme.typography.bodyMedium,
-                                                    fontWeight = if (t.unlocked || isTarget) FontWeight.SemiBold else FontWeight.Normal,
-                                                )
+                                                Row(
+                                                    verticalAlignment = Alignment.CenterVertically,
+                                                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                                                ) {
+                                                    Text(
+                                                        "${strings.text(t.tier.labelKey())} · ${formatTrophyValue(family.familyId, t.threshold, strings)}",
+                                                        style = MaterialTheme.typography.bodyMedium,
+                                                        fontWeight = if (t.unlocked || isTarget) FontWeight.SemiBold else FontWeight.Normal,
+                                                        color = if (isCurrent) tierAccent else MaterialTheme.colorScheme.onSurface,
+                                                    )
+                                                    if (t.unlocked) {
+                                                        Icon(
+                                                            imageVector = Icons.Filled.Check,
+                                                            contentDescription = strings.text(UiTextAchievements.UNLOCKED),
+                                                            tint = tierAccent,
+                                                            modifier = Modifier.size(14.dp),
+                                                        )
+                                                    }
+                                                }
                                                 Text(
                                                     "+${strings.integer(t.tier.trophyBonusTp.toLong())} TP",
                                                     style = tabularStyle(MaterialTheme.typography.labelLarge),
-                                                    color = if (t.unlocked) accent else MaterialTheme.colorScheme.onSurfaceVariant,
+                                                    color = if (t.unlocked) tierAccent else MaterialTheme.colorScheme.onSurfaceVariant,
                                                 )
                                             }
                                             if (!t.unlocked && count != null) {
@@ -287,17 +416,36 @@ internal fun TrophyDetailDialog(
                                     verticalArrangement = Arrangement.spacedBy(8.dp),
                                 ) {
                                     evidence.forEach { art ->
-                                        PlaceArt(
-                                            artKey = art.artKey,
-                                            category = CollectibleCategory.fromPlaceCode(art.categoryCode),
-                                            state = InkState.INKED,
-                                            size = 38.dp,
-                                            reducedMotion = true,
-                                            contentDescription = strings.text(
-                                                UiTextAchievements.MEMBER_ART,
-                                                art.name ?: strings.text(family.titleKey)
-                                            ),
-                                        )
+                                        val countryKey = if (isCountrySet) countriesById[art.id]?.mapKey else null
+                                        val entityId = art.id.takeIf(::looksLikeUuid)
+                                        val canOpen = quickActions != null && (countryKey != null || entityId != null)
+                                        Box(
+                                            modifier = Modifier
+                                                .clip(RoundedCornerShape(8.dp))
+                                                .then(
+                                                    if (canOpen) {
+                                                        Modifier.clickable(role = Role.Button) {
+                                                            focus.clearFocus(force = true)
+                                                            onDismiss()
+                                                            if (countryKey != null) quickActions?.onOpenCountryProfile(countryKey)
+                                                            else if (entityId != null) quickActions?.onOpenEntityCard(entityId, false)
+                                                        }
+                                                    } else Modifier
+                                                )
+                                                .padding(2.dp),
+                                        ) {
+                                            PlaceArt(
+                                                artKey = art.artKey,
+                                                category = CollectibleCategory.fromPlaceCode(art.categoryCode),
+                                                state = InkState.INKED,
+                                                size = 38.dp,
+                                                reducedMotion = true,
+                                                contentDescription = strings.text(
+                                                    UiTextAchievements.MEMBER_ART,
+                                                    art.name ?: strings.text(family.titleKey)
+                                                ),
+                                            )
+                                        }
                                     }
                                 }
                             }

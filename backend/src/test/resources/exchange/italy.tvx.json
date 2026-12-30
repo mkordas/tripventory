@@ -1,0 +1,96 @@
+{
+  "format": "tripventory",
+  "schemaVersion": "1.0",
+  "journeys": [
+    {
+      "id": "summer",
+      "title": "Wakacje we Włoszech",
+      "orderMode": "PARTIAL",
+      "visits": [
+        {
+          "id": "Siena",
+          "place": {
+            "name": "Siena",
+            "type": "CITY",
+            "countryCode": "IT"
+          },
+          "time": {
+            "month": 8
+          }
+        },
+        {
+          "id": "Florence",
+          "place": {
+            "name": "Florence",
+            "type": "CITY",
+            "countryCode": "IT"
+          },
+          "time": {
+            "month": 8
+          }
+        },
+        {
+          "id": "Rome",
+          "place": {
+            "name": "Rome",
+            "type": "CITY",
+            "countryCode": "IT"
+          },
+          "time": {
+            "month": 8
+          }
+        }
+      ],
+      "legs": [
+        {
+          "id": "out",
+          "direction": "OUTBOUND",
+          "origin": {
+            "countryCode": "PL"
+          },
+          "travelMode": "BUS",
+          "time": {
+            "month": 7
+          }
+        },
+        {
+          "id": "back",
+          "direction": "RETURN",
+          "destination": {
+            "countryCode": "PL"
+          },
+          "travelMode": "CAR",
+          "time": {
+            "month": 9
+          }
+        }
+      ],
+      "orderEdges": [
+        {
+          "before": "out",
+          "after": "Siena"
+        },
+        {
+          "before": "out",
+          "after": "Florence"
+        },
+        {
+          "before": "out",
+          "after": "Rome"
+        },
+        {
+          "before": "Siena",
+          "after": "back"
+        },
+        {
+          "before": "Florence",
+          "after": "back"
+        },
+        {
+          "before": "Rome",
+          "after": "back"
+        }
+      ]
+    }
+  ]
+}

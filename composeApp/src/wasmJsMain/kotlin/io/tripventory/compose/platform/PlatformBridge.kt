@@ -46,7 +46,7 @@ private external fun browserCopy(text: String): Boolean
 private external fun browserDownload(name: String, mime: String, content: String)
 
 @OptIn(ExperimentalWasmJsInterop::class)
-@JsFun("""(accept, maxBytes, maxChars, onLoaded, onTooLarge, onCancelled) => {
+@JsFun("""(accept, maxBytes, maxChars, asBase64, onLoaded, onTooLarge, onCancelled) => {
   if (typeof document === 'undefined') { onCancelled(); return; }
   const input = document.createElement('input');
   input.type = 'file';
@@ -65,6 +65,13 @@ private external fun browserDownload(name: String, mime: String, content: String
     const file = input.files && input.files[0];
     if (!file) { finish(onCancelled); return; }
     if (file.size > maxBytes) { finish(() => onTooLarge(file.name || '')); return; }
+    if (asBase64) {
+      const reader = new FileReader();
+      reader.onload = () => finish(() => onLoaded(file.name || '', (String(reader.result || '').split(',')[1] || '')));
+      reader.onerror = () => finish(onCancelled);
+      reader.readAsDataURL(file);
+      return;
+    }
     if (maxChars >= 0) {
       file.arrayBuffer().then(buffer => {
         const bytes = new Uint8Array(buffer);
@@ -91,6 +98,7 @@ private external fun browserOpenTextFile(
     accept: String,
     maxBytes: Double,
     maxChars: Int,
+    asBase64: Boolean,
     onLoaded: (String, String) -> Unit,
     onTooLarge: (String) -> Unit,
     onCancelled: () -> Unit
@@ -124,6 +132,37 @@ private external fun browserOpenTextFile(
 private external fun browserSaveBytes(name: String, mime: String, base64: String, share: Boolean): Boolean
 
 actual fun platformRouteHash(): String = browserHash()
+
+internal actual fun platformNeedsOverviewSemanticsRebind(): Boolean = true
+
+@JsFun("""(expectedTop, expectedHeight) => {
+    const app = document.getElementById('tripventory-app');
+    if (!app || !Number.isFinite(expectedTop) || !Number.isFinite(expectedHeight) || expectedHeight <= 0) return false;
+    const roots = [...new Set([app, ...Array.from(app.querySelectorAll('compose-component')).map(h =>
+        h.shadowRoot ?? h.firstElementChild?.shadowRoot).filter(Boolean)])];
+    const find = id => roots.flatMap(root => Array.from(root.querySelectorAll('#' + id)));
+    const lists = find('main-scroll-list'), shelves = find('overview-band-rarity-vault');
+    if (lists.length !== 1 || shelves.length !== 1) return false;
+    const list = lists[0], shelf = shelves[0];
+    if (!list.isConnected || !shelf.isConnected || !list.contains(shelf) ||
+        list.scrollTop !== 0 || getComputedStyle(list).overflowY !== 'scroll' ||
+        getComputedStyle(shelf).visibility !== 'visible') return false;
+    for (let node = shelf; node; node = node.parentElement ?? node.getRootNode()?.host ?? null) {
+        if (node.matches('[inert],[hidden],[aria-hidden=true]')) return false;
+    }
+    const l = list.getBoundingClientRect(), s = shelf.getBoundingClientRect();
+    const actualTop = s.top - l.top;
+    // The target is fully inside the Compose viewport, but the DOM mirror
+    // positions it below the real viewport with the native scroll origin at zero.
+    return l.width > 0 && l.height > 0 && Math.abs(s.height - expectedHeight) <= 2 &&
+        expectedTop >= -2 && expectedTop + expectedHeight <= l.height + 2 &&
+        actualTop - expectedTop >= 16 && actualTop + expectedHeight > l.height &&
+        list.scrollHeight > list.clientHeight;
+}""")
+private external fun browserOverviewMirrorNeedsRefresh(expectedTop: Double, expectedHeight: Double): Boolean
+
+internal actual fun platformOverviewMirrorNeedsRefresh(expectedShelfTop: Double, expectedShelfHeight: Double): Boolean =
+    browserOverviewMirrorNeedsRefresh(expectedShelfTop, expectedShelfHeight)
 
 actual fun platformWebBaseUrl(): String? =
     browserPreviewOrigin().ifEmpty { browserOrigin() }.takeIf { it.startsWith("http") }
@@ -163,16 +202,18 @@ actual fun rememberOpenTextFile(
     acceptExtensions: List<String>,
     maxBytes: Long,
     maxChars: Int?,
+    asBase64: Boolean,
     onPicked: (PickedTextFile?) -> Unit
 ): () -> Unit {
     val currentOnPicked = androidx.compose.runtime.rememberUpdatedState(onPicked)
     val accept = acceptExtensions.joinToString(",") { ".${it.trimStart('.')}" }
-    return androidx.compose.runtime.remember(accept, maxBytes, maxChars) {
+    return androidx.compose.runtime.remember(accept, maxBytes, maxChars, asBase64) {
         {
             browserOpenTextFile(
                 accept = accept,
                 maxBytes = maxBytes.toDouble(),
                 maxChars = maxChars ?: -1,
+                asBase64 = asBase64,
                 onLoaded = { name, content -> currentOnPicked.value(PickedTextFile(name, content)) },
                 onTooLarge = { name -> currentOnPicked.value(PickedTextFile(name, "", tooLarge = true)) },
                 onCancelled = { currentOnPicked.value(null) }

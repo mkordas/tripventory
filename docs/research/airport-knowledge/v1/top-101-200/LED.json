@@ -1,0 +1,75 @@
+{
+  "schemaVersion": "1",
+  "airportId": "8fcb9a5c-639c-326e-a968-d508b446b831",
+  "iata": "LED",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "Pulkovo Airport passenger areas",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-led-main",
+      "airportId": "8fcb9a5c-639c-326e-a968-d508b446b831",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport passenger terminals",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-led-wifi",
+      "placeId": "p-led-main",
+      "category": "WIFI",
+      "operator": "Pulkovo Airport",
+      "instructionKey": "led.free_wifi"
+    }
+  ],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-led-1",
+      "url": "https://pulkovoairport.ru/passengers/services/be_in_touch/wi-fi/",
+      "publisher": "Pulkovo Airport",
+      "locator": "Free Wi-Fi",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-led-wifi",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-led-1"
+      ]
+    }
+  ],
+  "copyEn": {
+    "led.free_wifi": "Free Wi-Fi is available in passenger areas at LED."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "arrival",
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "WIFI"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}

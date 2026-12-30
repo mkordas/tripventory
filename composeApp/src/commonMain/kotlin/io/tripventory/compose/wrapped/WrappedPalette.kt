@@ -23,6 +23,7 @@ internal fun WrappedSlideKind.palette(): CollectorPalette = when (this) {
     WrappedSlideKind.TOP_AIRLINES -> CollectorPalette(Color(0xFF1C1B0E), Color(0xFF45431A), Color(0xFFE5E05A))
     WrappedSlideKind.TOP_AIRCRAFT -> CollectorPalette(Color(0xFF0E2430), Color(0xFF1D5A73), Color(0xFF7DD3FC))
     WrappedSlideKind.YEAR_VS_LAST -> CollectorPalette(Color(0xFF081F2E), Color(0xFF17566B), Color(0xFF4ADE80))
+    WrappedSlideKind.YEAR_DISCOVERIES -> CollectorPalette(Color(0xFF0A2029), Color(0xFF145263), Color(0xFF38BDF8))
     WrappedSlideKind.MONTH_PATTERN -> CollectorPalette(Color(0xFF0E1236), Color(0xFF2D3A8C), Color(0xFF93A8FF))
     WrappedSlideKind.FLIGHT_LENGTHS -> CollectorPalette(Color(0xFF101820), Color(0xFF2B3B4A), Color(0xFFBEF264))
     WrappedSlideKind.TOP_LONGEST -> CollectorPalette(Color(0xFF14102E), Color(0xFF352A70), Color(0xFFFFD166))

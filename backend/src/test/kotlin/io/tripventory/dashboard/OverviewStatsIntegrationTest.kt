@@ -98,7 +98,11 @@ class OverviewStatsIntegrationTest {
         val phases = mutableListOf<Pair<String, Long>>()
         val measured = stats.stats(userId, "UTC", null, "en", phaseObserver = { name, nanos -> phases.add(name to nanos) })
         assertEquals(expected, measured)
-        assertEquals(listOf("flight-read", "non-flight-sources", "flight-summary", "country-catalog"), phases.map { it.first })
+        assertEquals(listOf("flight-read-options", "flight-read-rows", "flight-read-airports", "flight-read-lineage",
+            "flight-read-facts", "flight-read-landings", "flight-read-overview",
+            "flight-read", "non-flight-sources", "flight-summary", "country-catalog"), phases.map { it.first })
+        val durations = phases.toMap()
+        assertTrue(durations.getValue("flight-read") >= durations.filterKeys { it.startsWith("flight-read-") }.values.sum())
         assertTrue(phases.all { it.second >= 0 })
     }
 

@@ -269,6 +269,7 @@ internal fun CountryMapPicker(
             ) {
                 Canvas(
                     Modifier.matchParentSize()
+                        .mapPinchRegion()
                         .semantics { contentDescription = description }
                         .testTag("country-map-canvas")
                         .pointerInput(network, arcs, pad) {

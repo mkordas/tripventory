@@ -26,4 +26,18 @@ class CountryFlightReadColumnsTest {
         }
         assertEquals(aliases, calls)
     }
+    @Test
+    fun `identical flight days reuse the immutable date without conflating midnight or diverted dates`() {
+        val departure = java.time.LocalDate.of(2024, 2, 29)
+        val day = departure.toEpochDay()
+        val arrival = reuseFlightDay(day + 1, day, departure)
+        kotlin.test.assertEquals(java.time.LocalDate.of(2024, 3, 1), arrival)
+        kotlin.test.assertSame(departure, reuseFlightDay(day, day, departure))
+        kotlin.test.assertSame(arrival, reuseFlightDay(day + 1, day, departure, day + 1, arrival))
+        kotlin.test.assertEquals(departure.minusDays(1), reuseFlightDay(day - 1, day, departure, day + 1, arrival))
+        val beforeEpoch = java.time.LocalDate.of(1969, 12, 31)
+        kotlin.test.assertSame(beforeEpoch, reuseFlightDay(-1, -1, beforeEpoch))
+        kotlin.test.assertEquals(java.time.LocalDate.ofEpochDay(0), reuseFlightDay(0, -1, beforeEpoch))
+    }
+
 }

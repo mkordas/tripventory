@@ -64,6 +64,59 @@ class OverviewFailureDiagnosticsTest {
     }
 
     @Test
+    fun `analytics runtime snapshots surround the original measurement and never alter it`() {
+        val order = mutableListOf<String>()
+        val output = mutableListOf<String>()
+        val counters = listOf(
+            mapOf("cpu" to 10L, "gc" to 4L, "reset" to 10L, "missing" to 1L, "jvm_compilation_ms" to 12L),
+            mapOf("cpu" to 30L, "gc" to 6L, "reset" to 2L, "new" to 100L, "jvm_compilation_ms" to 17L),
+        ).iterator()
+        val original = listOf(17.0, 23.0)
+        val result = withAnalyticsRuntimeEvidence("lifetime", snapshot = {
+            order += "snapshot"
+            counters.next()
+        }, emit = { output += it }, measure = {
+            order += "measure"
+            original
+        })
+        assertSame(original, result)
+        assertEquals(listOf("snapshot", "measure", "snapshot"), order)
+        assertEquals(listOf("TRIPVENTORY_ANALYTICS_RUNTIME shape=lifetime scope=warmup_and_samples cpu=20 gc=2 jvm_compilation_ms=5"), output)
+        assertSame(original, withAnalyticsRuntimeEvidence("items", snapshot = { error("unavailable") },
+            emit = { error("logging failed") }, measure = { original }))
+        val failure = AssertionError("original measurement failure")
+        assertSame(failure, assertThrows(AssertionError::class.java) {
+            withAnalyticsRuntimeEvidence("items", snapshot = { error("unavailable") }, measure = { throw failure })
+        })
+    }
+
+    @Test
+    fun `analytics plans run on success and failure without masking the strict budget assertion`() {
+        val order = mutableListOf<String>()
+        withAnalyticsBudgetEvidence(true, plans = { order += "plans" }, assertBudget = { order += "budget" })
+        assertEquals(listOf("budget", "plans"), order)
+        order.clear()
+        val original = AssertionError("strict lifetime budget")
+        assertSame(original, assertThrows(AssertionError::class.java) {
+            withAnalyticsBudgetEvidence(false, plans = { order += "plans" }, assertBudget = {
+                order += "budget"
+                throw original
+            })
+        })
+        assertEquals(listOf("plans", "budget"), order)
+        val logging = mutableListOf<String>()
+        assertSame(original, assertThrows(AssertionError::class.java) {
+            withAnalyticsBudgetEvidence(false, plans = { error("private diagnostic") },
+                assertBudget = { throw original }, emit = { logging += it })
+        })
+        assertEquals(listOf("TRIPVENTORY_ANALYTICS_EXPLAIN unavailable"), logging)
+        assertSame(original, assertThrows(AssertionError::class.java) {
+            withAnalyticsBudgetEvidence(false, plans = { error("probe failed") },
+                assertBudget = { throw original }, emit = { error("logger failed") })
+        })
+    }
+
+    @Test
     fun `separate samples are interleaved bounded and include unattributed time`() {
         val calls = mutableListOf<OverviewDiagnosticShape>()
         val output = mutableListOf<String>()
@@ -72,13 +125,16 @@ class OverviewFailureDiagnosticsTest {
             calls.add(shape)
             val sample = ((calls.size - 1) / 3 + 1).toLong() * 1_000_000
             observer("flight-read", sample)
+            val nestedPhases = listOf("flight-read-options", "flight-read-rows", "flight-read-airports", "flight-read-lineage",
+                "flight-read-facts", "flight-read-landings", "flight-read-overview")
+            nestedPhases.forEach { observer(it, if (it == "flight-read-lineage") sample / 2 else 0L) }
             observer("non-flight-sources", 2_000_000L)
             observer("flight-summary", 3_000_000L)
             observer("country-catalog", 4_000_000L)
             now += sample + 11_000_000L
         }
         assertEquals(List(10) { OverviewDiagnosticShape.entries.toList() }.flatten(), calls)
-        assertEquals(18, output.size)
+        assertEquals(42, output.size)
         for (label in listOf("all", "year", "era")) {
             val prefix = "TRIPVENTORY_OVERVIEW_FAILURE_DIAGNOSTIC shape=$label"
             assertTrue("$prefix phase=flight-read n=10 p50_ms=5.0 p95_ms=10.0" in output)
@@ -87,8 +143,24 @@ class OverviewFailureDiagnosticsTest {
             assertTrue("$prefix phase=country-catalog n=10 p50_ms=4.0 p95_ms=4.0" in output)
             assertTrue("$prefix phase=total n=10 p50_ms=16.0 p95_ms=21.0" in output)
             assertTrue("$prefix phase=unattributed n=10 p50_ms=2.0 p95_ms=2.0" in output)
+            assertTrue("$prefix phase=flight-read-lineage n=10 p50_ms=2.5 p95_ms=5.0" in output)
+            assertTrue("$prefix phase=flight-read-unattributed n=10 p50_ms=2.5 p95_ms=5.0" in output)
         }
         assertFalse(output.any { "TRIPVENTORY_BENCHMARK" in it || "TRIPVENTORY_DISTRIBUTION" in it })
+    }
+
+    @Test
+    fun `nested read timings are not counted twice and cannot exceed their parent`() {
+        val phases = mapOf("flight-read" to 10L, "non-flight-sources" to 8L, "flight-summary" to 4L, "country-catalog" to 2L,
+            "flight-read-options" to 1L, "flight-read-rows" to 2L, "flight-read-airports" to 1L, "flight-read-lineage" to 1L,
+            "flight-read-facts" to 1L, "flight-read-landings" to 1L, "flight-read-overview" to 1L)
+        assertEquals(6L to 2L, overviewPhaseAccounting(30L, phases))
+        assertThrows(IllegalStateException::class.java) {
+            overviewPhaseAccounting(30L, phases + ("flight-read-lineage" to 4L))
+        }
+        assertThrows(IllegalStateException::class.java) {
+            overviewPhaseAccounting(30L, phases - "flight-read-lineage")
+        }
     }
 
     @Test

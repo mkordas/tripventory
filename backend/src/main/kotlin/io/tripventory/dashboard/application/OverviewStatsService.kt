@@ -105,7 +105,12 @@ class OverviewStatsService(
         }
         val allTime = year == null && through == null
         val zone = zone(requestedTimeZone)
-        val (countryOptions, flightOverview) = phase(phaseObserver, "flight-read") { countries.overviewFlights(userId) }
+        val (countryOptions, flightOverview) = phase(phaseObserver, "flight-read") {
+            if (phaseObserver == null) countries.overviewFlights(userId)
+            else countries.overviewFlightsWithPhases(userId, java.util.function.BiConsumer { name, nanos ->
+                phaseObserver(name, nanos)
+            })
+        }
         val landings = flightOverview.landings
         val period = when { year != null -> AnalyticsPeriod.Year(year); through != null -> AnalyticsPeriod.Through(through); else -> AnalyticsPeriod.Lifetime }
         val sources = phase(phaseObserver, "non-flight-sources") {

@@ -1,0 +1,113 @@
+{
+  "schemaVersion": "1",
+  "airportId": "ac442ff0-9ae9-3dad-a680-f578ac43fe2e",
+  "iata": "EDI",
+  "terminals": [
+    {
+      "id": "unspecified",
+      "name": "Edinburgh Airport passenger areas",
+      "active": true
+    }
+  ],
+  "places": [
+    {
+      "id": "p-edi-main",
+      "airportId": "ac442ff0-9ae9-3dad-a680-f578ac43fe2e",
+      "terminal": "unspecified",
+      "gateOrLandmark": "Airport passenger terminals",
+      "flow": "MIXED",
+      "securitySide": "UNKNOWN",
+      "borderSide": "UNKNOWN"
+    }
+  ],
+  "services": [
+    {
+      "id": "svc-edi-water_refill",
+      "placeId": "p-edi-main",
+      "category": "WATER_REFILL",
+      "operator": "Edinburgh Airport",
+      "instructionKey": "edi.water_refill"
+    },
+    {
+      "id": "svc-edi-lounge",
+      "placeId": "p-edi-main",
+      "category": "LOUNGE",
+      "operator": "Edinburgh Airport",
+      "instructionKey": "edi.pay_per_use_lounge"
+    }
+  ],
+  "journeys": [],
+  "offers": [],
+  "evidence": [
+    {
+      "id": "ev-edi-1",
+      "url": "https://www.edinburghairport.com/prepare/services-and-facilities",
+      "publisher": "Edinburgh Airport",
+      "locator": "Water refill stations",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    },
+    {
+      "id": "ev-edi-2",
+      "url": "https://www.edinburghairport.com/prepare/services-and-facilities",
+      "publisher": "Edinburgh Airport",
+      "locator": "Pay-per-use lounges",
+      "sourceLanguage": "en",
+      "verifiedOn": "2026-12-29",
+      "reviewDue": "2027-03-29"
+    }
+  ],
+  "claims": [
+    {
+      "subjectId": "svc-edi-water_refill",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-edi-1"
+      ]
+    },
+    {
+      "subjectId": "svc-edi-lounge",
+      "fields": [
+        "category"
+      ],
+      "evidenceIds": [
+        "ev-edi-2"
+      ]
+    }
+  ],
+  "copyEn": {
+    "edi.water_refill": "Drinking water refill is available at EDI.",
+    "edi.pay_per_use_lounge": "Pay-per-use lounge access is available at EDI."
+  },
+  "coverage": [
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "WATER_REFILL"
+      ],
+      "status": "VERIFIED"
+    },
+    {
+      "terminals": [
+        "unspecified"
+      ],
+      "scenarios": [
+        "departure",
+        "transit"
+      ],
+      "topics": [
+        "LOUNGE"
+      ],
+      "status": "VERIFIED"
+    }
+  ]
+}

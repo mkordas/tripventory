@@ -18,7 +18,7 @@ data class AchievementsDto(
 data class TpScoreDto(val entityTp: Int = 0, val trophyTp: Int = 0, val total: Int = 0)
 
 @Serializable
-data class AchievementMemberDto(val code: String, val label: String, val collected: Boolean)
+data class AchievementMemberDto(val code: String, val label: String, val collected: Boolean, val entityId: String? = null)
 
 @Serializable
 data class AchievementFamilyDto(

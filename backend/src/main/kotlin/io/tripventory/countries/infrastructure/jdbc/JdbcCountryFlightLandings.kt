@@ -44,6 +44,12 @@ internal class CountryFlightReadColumns(rs: ResultSet) {
     val mode = rs.findColumn("mode")
 }
 
+/** One JDBC row often describes the same day three times. Reuse an already
+ * materialized immutable LocalDate while retaining all distinct local dates. */
+internal fun reuseFlightDay(day: Long, firstDay: Long, firstDate: LocalDate,
+    secondDay: Long = firstDay, secondDate: LocalDate = firstDate): LocalDate =
+    when (day) { firstDay -> firstDate; secondDay -> secondDate; else -> LocalDate.ofEpochDay(day) }
+
 internal class JdbcCountryFlightLandings(private val jdbc: JdbcTemplate) {
     private data class Flight(
         val departure: CountryDeparture,
@@ -110,14 +116,20 @@ internal class JdbcCountryFlightLandings(private val jdbc: JdbcTemplate) {
             { rs, _ ->
                 val columns = readColumns ?: CountryFlightReadColumns(rs).also { readColumns = it }
                 val id = rs.getObject(columns.id, UUID::class.java)
+                val departureDay = rs.getLong(columns.departureDay)
+                val arrivalDay = rs.getLong(columns.arrivalDay)
+                val scheduledDay = rs.getLong(columns.scheduledDepartureDay)
+                val departureDate = LocalDate.ofEpochDay(departureDay)
+                val arrivalDate = reuseFlightDay(arrivalDay, departureDay, departureDate)
+                val scheduledDate = reuseFlightDay(scheduledDay, departureDay, departureDate, arrivalDay, arrivalDate)
                 Flight(
                     CountryDeparture(id, rs.getObject(columns.origin, UUID::class.java),
-                        rs.flightInstant(columns.departureMicros), rs.flightDate(columns.departureDay)),
-                    CountryArrival(id, rs.flightInstant(columns.arrivalMicros), rs.flightDate(columns.arrivalDay)),
+                        rs.flightInstant(columns.departureMicros), departureDate),
+                    CountryArrival(id, rs.flightInstant(columns.arrivalMicros), arrivalDate),
                     rs.getString(columns.status),
                     rs.getObject(columns.destination, UUID::class.java),
                     rs.getString(columns.carrier)?.takeIf(String::isNotBlank),
-                    rs.flightDate(columns.scheduledDepartureDay),
+                    scheduledDate,
                     rs.getString(columns.flightNumber).orEmpty(),
                     rs.getString(columns.mode),
                     rs.getString(columns.precision) ?: "EXACT_INSTANT",
@@ -138,28 +150,35 @@ internal class JdbcCountryFlightLandings(private val jdbc: JdbcTemplate) {
         val landed = projectedIndices.mapNotNull { index ->
             flights[index].takeIf { it.status == "COMPLETED" || it.status == "DIVERTED" }
         }
-        // Footprint graph roots: the eligible (landed) flights' endpoints, exactly as the footprint reads them.
-        val footprintAirportIds = if (includeOverview) buildSet {
-            // Convert each distinct airport UUID only once, not twice per flight.
-            val ids = buildSet {
-                landed.forEach { add(it.departure.airportId); if (it.destinationKnown) add(it.destinationId) }
-            }
-            ids.forEach { add(it.toString()) }
-        } else emptySet()
         if (landed.isEmpty()) {
             observer?.let {
-                for (phase in listOf("flight-read-airports", "flight-read-facts", "flight-read-landings", "flight-read-overview")) it.accept(phase, 0L)
+                it.accept("flight-read-airports", 0L)
+                if (includeIata) it.accept("flight-read-lineage", 0L)
+                for (phase in listOf("flight-read-facts", "flight-read-landings", "flight-read-overview")) it.accept(phase, 0L)
             }
-            return CountryFlightOverview(emptyList(), emptyList(), footprintAirportIds)
+            return CountryFlightOverview(emptyList(), emptyList(), emptySet())
         }
+        // Overview never reads origin IATA lineage (but the airport/location is
+        // still needed for distances, counts and footprint). Collect the
+        // destination-only lineage IDs during the same endpoint traversal.
+        val lineageDestinations = if (includeIata && includeOverview) linkedSetOf<UUID>() else null
         val airportIds = buildSet {
             landed.forEach {
-                if (it.destinationKnown) add(it.destinationId)
+                if (it.destinationKnown) {
+                    add(it.destinationId)
+                    lineageDestinations?.add(it.destinationId)
+                }
                 if (includeIata || includeOverview || includeContacts) add(it.departure.airportId)
             }
         }.toTypedArray()
+        // The same exact unique landed endpoints are the graph roots, with no second
+        // pass over the passenger's flights and no new intermediate UUID set.
+        val footprintAirportIds = if (includeOverview) airportIds.mapTo(linkedSetOf()) { it.toString() } else emptySet()
         val airports = flightReadPhase(observer, "flight-read-airports") { airports(airportIds) }
-        val lineage = if (includeIata) iataLineage(airportIds) else emptyMap()
+        val lineage = if (includeIata) flightReadPhase(observer, "flight-read-lineage") {
+            val ids = lineageDestinations?.toTypedArray() ?: airportIds
+            if (ids.isEmpty()) emptyMap() else iataLineage(ids)
+        } else emptyMap()
         // SQL already limits candidates to COMPLETED, DIVERTED and PLANNED. Build each
         // immutable classifier fact once, including its override; onward ordering ignores overrides.
         // Keep facts aligned with their source row so no second conversion or ID lookup is needed.
@@ -270,13 +289,15 @@ internal class JdbcCountryFlightLandings(private val jdbc: JdbcTemplate) {
             "DATE_ONLY" -> FlightPrecision.DATE_ONLY
             else -> if (departure.at != null && arrival.at != null) FlightPrecision.TIMED else FlightPrecision.DATE_ONLY
         }
+        val departureLocal = departure.date.toKotlinLocalDate()
+        val arrivalLocal = if (arrival.date == departure.date) departureLocal else arrival.date.toKotlinLocalDate()
         return FlightSegmentFact(
             id = departure.id.toString(),
             departureAirportId = airportKeys?.getOrPut(departure.airportId) { departure.airportId.toString() } ?: departure.airportId.toString(),
             arrivalAirportId = airportKeys?.getOrPut(destinationAirportId) { destinationAirportId.toString() } ?: destinationAirportId.toString(),
             precision = precision,
-            departLocalDate = departure.date.toKotlinLocalDate(),
-            arriveLocalDate = arrival.date.toKotlinLocalDate(),
+            departLocalDate = departureLocal,
+            arriveLocalDate = arrivalLocal,
             departUtcMs = departure.at?.toEpochMilli(),
             arriveUtcMs = arrival.at?.toEpochMilli(),
             landingOverride = override?.let { runCatching { LandingOverride.valueOf(it) }.getOrNull() },
@@ -292,8 +313,6 @@ internal class JdbcCountryFlightLandings(private val jdbc: JdbcTemplate) {
         observer.accept(name, System.nanoTime() - start)
         return result
     }
-
-    private fun ResultSet.flightDate(column: Int): LocalDate = LocalDate.ofEpochDay(getLong(column))
 
     private fun ResultSet.flightInstant(column: Int): Instant? {
         val micros = getLong(column)

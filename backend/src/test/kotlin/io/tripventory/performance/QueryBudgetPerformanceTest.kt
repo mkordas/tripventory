@@ -21,6 +21,9 @@ import org.springframework.test.context.DynamicPropertyRegistry
 import org.springframework.test.context.DynamicPropertySource
 import org.testcontainers.junit.jupiter.Testcontainers
 import java.util.UUID
+import java.lang.management.ManagementFactory
+import java.nio.file.Files
+import java.nio.file.Path
 import kotlin.math.ceil
 
 /**
@@ -155,10 +158,16 @@ class QueryBudgetPerformanceTest {
         val items = type.getMethod("items", UUID::class.java, periodType,
             io.tripventory.shared.domain.analytics.AnalyticsItemKind::class.java, io.tripventory.shared.domain.analytics.AnalyticsStatus::class.java,
             String::class.java, checkNotNull(Int::class.javaPrimitiveType), String::class.java)
-        val lifetime = measure { summary.invoke(service, userId, io.tripventory.shared.domain.analytics.AnalyticsPeriod.Lifetime, false, "UTC") }
-        val year = measure { summary.invoke(service, userId, io.tripventory.shared.domain.analytics.AnalyticsPeriod.Year(2003), true, "UTC") }
-        val page = measure { items.invoke(service, userId, io.tripventory.shared.domain.analytics.AnalyticsPeriod.Lifetime,
-            io.tripventory.shared.domain.analytics.AnalyticsItemKind.COUNTRY, io.tripventory.shared.domain.analytics.AnalyticsStatus.ALL, null, 30, "en") }
+        val lifetime = withAnalyticsRuntimeEvidence("lifetime", measure = {
+            measure { summary.invoke(service, userId, io.tripventory.shared.domain.analytics.AnalyticsPeriod.Lifetime, false, "UTC") }
+        })
+        val year = withAnalyticsRuntimeEvidence("year.compare", measure = {
+            measure { summary.invoke(service, userId, io.tripventory.shared.domain.analytics.AnalyticsPeriod.Year(2003), true, "UTC") }
+        })
+        val page = withAnalyticsRuntimeEvidence("items", measure = {
+            measure { items.invoke(service, userId, io.tripventory.shared.domain.analytics.AnalyticsPeriod.Lifetime,
+                io.tripventory.shared.domain.analytics.AnalyticsItemKind.COUNTRY, io.tripventory.shared.domain.analytics.AnalyticsStatus.ALL, null, 30, "en") }
+        })
         val shapes = mapOf("lifetime" to lifetime, "year.compare" to year, "items" to page)
         for ((shape, samples) in shapes) {
             println("TRIPVENTORY_ANALYTICS_BUDGET $shape n=${samples.size} p50=${percentile(samples, 0.50)} p95=${p95(samples)} samples=$samples")
@@ -166,20 +175,26 @@ class QueryBudgetPerformanceTest {
         val limit = analyticsP95Limit(System.getenv("GITHUB_ACTIONS"), System.getenv("GITHUB_WORKFLOW"),
             System.getenv("TRIPVENTORY_PAIRED_BENCHMARK") == "true")
         val withinBudget = shapes.values.all { p95(it) < limit }
-        withPeriodFailureDiagnostics(
-            lifetimeWithinBudget = p95(lifetime) < limit,
-            pairedBenchmark = System.getenv("TRIPVENTORY_PAIRED_BENCHMARK") == "true",
-            diagnose = {
-                // Reflection keeps the named paired benchmark compatible with a baseline lacking this method.
-                val diagnostic = type.getMethod("summaryWithPhases", UUID::class.java, periodType,
-                    checkNotNull(Boolean::class.javaPrimitiveType), String::class.java, java.util.function.BiConsumer::class.java)
-                reportPeriodFailurePhases { observer ->
-                    diagnostic.invoke(service, userId, io.tripventory.shared.domain.analytics.AnalyticsPeriod.Lifetime,
-                        false, "UTC", observer)
-                }
-            },
-            assertBudget = { assertTrue(withinBudget, "Analytics p95 (ms) ${shapes.mapValues { p95(it.value) }}, limit < $limit ms") },
-        )
+        withAnalyticsBudgetEvidence(withinBudget, plans = ::analyticsExplainPlans,
+            assertBudget = {
+                withPeriodFailureDiagnostics(
+                    lifetimeWithinBudget = p95(lifetime) < limit,
+                    pairedBenchmark = System.getenv("TRIPVENTORY_PAIRED_BENCHMARK") == "true",
+                    diagnose = {
+                        // Reflection keeps the named paired benchmark compatible with a baseline lacking this method.
+                        val diagnostic = type.getMethod("summaryWithPhases", UUID::class.java, periodType,
+                            checkNotNull(Boolean::class.javaPrimitiveType), String::class.java, java.util.function.BiConsumer::class.java)
+                        reportPeriodFailurePhases { observer ->
+                            diagnostic.invoke(service, userId, io.tripventory.shared.domain.analytics.AnalyticsPeriod.Lifetime,
+                                false, "UTC", observer)
+                        }
+                    },
+                    assertBudget = { assertTrue(withinBudget, "Analytics p95 (ms) ${shapes.mapValues { p95(it.value) }}, limit < $limit ms") },
+                )
+            })
+    }
+
+    private fun analyticsExplainPlans() {
         // The active-membership lookup is bounded by the visited IDs, not the catalogue.
         val plan = jdbc.queryForList("""EXPLAIN (FORMAT TEXT) SELECT DISTINCT cm.geo_entity_id, c.system_code
             FROM collection_member cm JOIN collection c ON c.id = cm.collection_id
@@ -303,6 +318,87 @@ class QueryBudgetPerformanceTest {
         samples.sorted()[ceil(samples.size * percentile).toInt() - 1]
 }
 
+// These diagnostics are outside the original sample and warmup loop. The paired
+// runner transplants this file to both arms, so the exact same instrumentation runs.
+internal fun <T> withAnalyticsRuntimeEvidence(
+    shape: String,
+    snapshot: () -> Map<String, Long> = ::analyticsRuntimeCounters,
+    emit: (String) -> Unit = ::println,
+    measure: () -> T,
+): T {
+    val before = runCatching(snapshot).getOrNull()
+    val result = measure()
+    runCatching {
+        val after = snapshot()
+        val deltas = if (before == null) emptyMap() else analyticsCounterDeltas(before, after)
+        emit("TRIPVENTORY_ANALYTICS_RUNTIME shape=$shape scope=warmup_and_samples " +
+            if (deltas.isEmpty()) "unavailable" else deltas.entries.joinToString(" ") { "${it.key}=${it.value}" })
+    }
+    return result
+}
+
+internal fun analyticsCounterDeltas(before: Map<String, Long>, after: Map<String, Long>): Map<String, Long> =
+    before.mapNotNull { (key, start) ->
+        after[key]?.takeIf { start >= 0 && it >= start }?.let { key to (it - start) }
+    }.toMap().toSortedMap()
+
+private fun analyticsRuntimeCounters(): Map<String, Long> = buildMap {
+    fun putCounter(key: String, read: () -> Long) {
+        runCatching(read).getOrNull()?.takeIf { it >= 0 }?.let { put(key, it) }
+    }
+    putCounter("jvm_thread_cpu_ns") { ManagementFactory.getThreadMXBean().currentThreadCpuTime }
+    putCounter("jvm_process_cpu_ns") {
+        (ManagementFactory.getOperatingSystemMXBean() as? com.sun.management.OperatingSystemMXBean)?.processCpuTime ?: -1
+    }
+    putCounter("jvm_compilation_ms") {
+        val compiler = ManagementFactory.getCompilationMXBean()
+        if (compiler != null && compiler.isCompilationTimeMonitoringSupported) compiler.totalCompilationTime else -1
+    }
+    putCounter("jvm_gc_count") {
+        val counters = ManagementFactory.getGarbageCollectorMXBeans().map { it.collectionCount }
+        if (counters.isNotEmpty() && counters.all { it >= 0 }) counters.sum() else -1
+    }
+    putCounter("jvm_gc_ms") {
+        val counters = ManagementFactory.getGarbageCollectorMXBeans().map { it.collectionTime }
+        if (counters.isNotEmpty() && counters.all { it >= 0 }) counters.sum() else -1
+    }
+    // Optional Linux cgroup aggregate, not per-process attribution. Read only the
+    // fixed kernel counter file and whitelisted nonnegative numeric values.
+    val cpuKeys = setOf("usage_usec", "user_usec", "system_usec", "nr_periods", "nr_throttled", "throttled_usec")
+    runCatching {
+        Files.newBufferedReader(Path.of("/sys/fs/cgroup/cpu.stat")).useLines { lines ->
+            lines.take(32).forEach { line ->
+                val fields = line.trim().split(Regex("\\s+"), limit = 2)
+                if (fields.size == 2 && fields[0] in cpuKeys) {
+                    fields[1].toLongOrNull()?.takeIf { it >= 0 }?.let { put("cgroup_cpu_${fields[0]}", it) }
+                }
+            }
+        }
+    }
+}
+
+// A failed budget must still publish the same fixed synthetic-fixture EXPLAINs
+// that a green budget already prints. Their failure must never replace its assertion.
+internal fun withAnalyticsBudgetEvidence(
+    withinBudget: Boolean,
+    plans: () -> Unit,
+    assertBudget: () -> Unit,
+    emit: (String) -> Unit = ::println,
+) {
+    if (withinBudget) {
+        assertBudget()
+        plans()
+        return
+    }
+    try {
+        plans()
+    } catch (_: Throwable) {
+        emit("TRIPVENTORY_ANALYTICS_EXPLAIN unavailable")
+    } finally {
+        assertBudget()
+    }
+}
+
 // Temporary CI exception tracked in #1165. Both sides of a hosted comparison use this harness.
 internal fun analyticsP95Limit(actions: String?, workflow: String?, paired: Boolean): Double =
     if (paired && actions == "true" && workflow == "Continuous performance comparison") 60.0 else 50.0
@@ -315,7 +411,18 @@ internal fun overviewP95Limit(actions: String?, workflow: String?, paired: Boole
 private const val SAMPLE_COUNT = 10
 private const val PREFIX = "TRIPVENTORY_OVERVIEW_FAILURE_DIAGNOSTIC"
 private val PHASES = listOf("flight-read", "non-flight-sources", "flight-summary", "country-catalog")
-private val TIMINGS = PHASES + listOf("total", "unattributed")
+private val OVERVIEW_FLIGHT_READ_PHASES = listOf("flight-read-options", "flight-read-rows", "flight-read-airports",
+    "flight-read-lineage", "flight-read-facts", "flight-read-landings", "flight-read-overview")
+private val TIMINGS = PHASES + OVERVIEW_FLIGHT_READ_PHASES + listOf("total", "unattributed", "flight-read-unattributed")
+
+internal fun overviewPhaseAccounting(total: Long, phases: Map<String, Long>): Pair<Long, Long> {
+    check(phases.keys == (PHASES + OVERVIEW_FLIGHT_READ_PHASES).toSet())
+    check(phases.values.all { it >= 0L })
+    val accounted = PHASES.sumOf { phases.getValue(it) }
+    val nested = OVERVIEW_FLIGHT_READ_PHASES.sumOf { phases.getValue(it) }
+    check(total >= accounted && phases.getValue("flight-read") >= nested)
+    return (total - accounted) to (phases.getValue("flight-read") - nested)
+}
 
 internal enum class OverviewDiagnosticShape(val label: String, val year: Int?, val through: Int?) {
     ALL("all", null, null),
@@ -364,15 +471,14 @@ internal fun reportOverviewFailurePhases(
             val observed = mutableMapOf<String, Long>()
             val start = nanoTime()
             probe(shape) { phase, duration ->
-                // The observer contract reports four disjoint, completed phases exactly once.
-                check(phase in PHASES && duration >= 0L && observed.put(phase, duration) == null)
+                // Top-level and nested phases are each reported exactly once.
+                check(phase in PHASES + OVERVIEW_FLIGHT_READ_PHASES && duration >= 0L && observed.put(phase, duration) == null)
             }
             val total = nanoTime() - start
-            check(observed.keys == PHASES.toSet())
-            val attributed = observed.values.sum()
-            check(total >= attributed)
+            val (residual, flightResidual) = overviewPhaseAccounting(total, observed)
             observed["total"] = total
-            observed["unattributed"] = total - attributed
+            observed["unattributed"] = residual
+            observed["flight-read-unattributed"] = flightResidual
             val shapeSamples = samples.getValue(shape)
             for (timing in TIMINGS) shapeSamples.getValue(timing).add(observed.getValue(timing))
         }

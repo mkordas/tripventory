@@ -20,6 +20,8 @@ import java.time.Duration
 @ConfigurationProperties("tripventory.flight.aerodatabox")
 class AeroDataBoxProperties {
     var enabled = false
+    var detailFlightPlan = false
+    var detailDelays = false
     var baseUrl = "https://api.aerodatabox.com"
     var apiKey = ""
     var connectTimeout: Duration = Duration.ofSeconds(3)
@@ -109,9 +111,9 @@ class AeroDataBoxConfiguration {
 
     @Bean
     @ConditionalOnProperty(prefix = "tripventory.flight.aerodatabox", name = ["journey-only"], havingValue = "false", matchIfMissing = true)
-    fun aeroDataBoxDetailTimes(client: AeroDataBoxClient, airports: io.tripventory.geography.application.AirportCatalog):
+    fun aeroDataBoxDetailTimes(client: AeroDataBoxClient, properties: AeroDataBoxProperties, airports: io.tripventory.geography.application.AirportCatalog):
         io.tripventory.aviation.application.FlightDetailTimesProvider =
-        AeroDataBoxDetailTimes(client) { (origin, destination) ->
+        AeroDataBoxDetailTimes(client, properties.detailFlightPlan, properties.detailDelays) { (origin, destination) ->
             val endpoints = airports.findForRarity(setOf(origin, destination)).associateBy { it.geoEntityId }
             fun zone(id: java.util.UUID) = endpoints[id]?.timeZoneId?.let {
                 try { java.time.ZoneId.of(it) } catch (_: java.time.DateTimeException) { null }
