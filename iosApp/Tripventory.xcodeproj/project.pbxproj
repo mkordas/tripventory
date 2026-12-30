@@ -6,6 +6,8 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		B20000000000000000000002 /* MotionPublicationFence.swift in App Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000012 /* MotionPublicationFence.swift */; };
+		B20000000000000000000003 /* MotionPublicationFence.swift in UI Test Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000012 /* MotionPublicationFence.swift */; };
 		A10000000000000000000201 /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000202 /* InfoPlist.strings */; };
 		A10000000000000000000220 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = A10000000000000000000221 /* PrivacyInfo.xcprivacy */; };
 		B20000000000000000000000 /* MotionMovie.swift in Sources */ = {isa = PBXBuildFile; fileRef = B20000000000000000000010 /* MotionMovie.swift */; };
@@ -27,6 +29,7 @@
 /* End PBXContainerItemProxy section */
 
 /* Begin PBXFileReference section */
+		B20000000000000000000012 /* MotionPublicationFence.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MotionPublicationFence.swift; sourceTree = "<group>"; };
 		A10000000000000000000203 /* InfoPlist.strings (de) */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = de; path = de.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		A10000000000000000000204 /* InfoPlist.strings (es) */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = es; path = es.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		A10000000000000000000205 /* InfoPlist.strings (fr) */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = fr; path = fr.lproj/InfoPlist.strings; sourceTree = "<group>"; };
@@ -80,6 +83,7 @@
 			path = Tripventory;
 			sourceTree = "<group>";
 			children = (
+				B20000000000000000000012 /* MotionPublicationFence.swift */,
 				B20000000000000000000010 /* MotionMovie.swift */,
 				B20000000000000000000011 /* MoviePreview.swift */,
 				A10000000000000000000011 /* TripventoryApp.swift */,
@@ -199,8 +203,8 @@
 /* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
-		A10000000000000000000064 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (B20000000000000000000001 /* MoviePreview.swift in Sources */, B20000000000000000000000 /* MotionMovie.swift in Sources */, A10000000000000000000001 /* TripventoryApp.swift in Sources */,); runOnlyForDeploymentPostprocessing = 0; };
-		A10000000000000000000066 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A10000000000000000000002 /* TripventoryLaunchTests.swift in Sources */,); runOnlyForDeploymentPostprocessing = 0; };
+		A10000000000000000000064 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (B20000000000000000000002 /* MotionPublicationFence.swift in App Sources */, B20000000000000000000001 /* MoviePreview.swift in Sources */, B20000000000000000000000 /* MotionMovie.swift in Sources */, A10000000000000000000001 /* TripventoryApp.swift in Sources */,); runOnlyForDeploymentPostprocessing = 0; };
+		A10000000000000000000066 /* Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (B20000000000000000000003 /* MotionPublicationFence.swift in UI Test Sources */, A10000000000000000000002 /* TripventoryLaunchTests.swift in Sources */,); runOnlyForDeploymentPostprocessing = 0; };
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -292,6 +296,7 @@
 		A10000000000000000000105 /* UI Tests Debug */ = {
 			isa = XCBuildConfiguration;
 			buildSettings = {
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "$(inherited) DEBUG";
 				GENERATE_INFOPLIST_FILE = YES;
 				IPHONEOS_DEPLOYMENT_TARGET = 15.0;
 				PRODUCT_BUNDLE_IDENTIFIER = io.tripventory.app.uitests;

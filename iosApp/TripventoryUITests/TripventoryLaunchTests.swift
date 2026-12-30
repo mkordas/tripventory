@@ -1,4 +1,6 @@
 import XCTest
+import Foundation
+import Dispatch
 
 /// Native launch checks and opt-in synthetic MP4 verification.
 final class TripventoryLaunchTests: XCTestCase {
@@ -199,3 +201,71 @@ final class TripventoryLaunchTests: XCTestCase {
         return false
     }
 }
+
+#if DEBUG
+/// The exact app publication fence is also compiled into this test target.
+/// These deterministic tests do not require a codec or pretend to qualify one.
+final class MotionPublicationFenceTests: XCTestCase {
+    private enum Failure: Error, Equatable { case expired, cancelled, duplicate, filesystem }
+
+    func testExpiryBeforePublicationRetainsPriorResult() throws {
+        let fence = MotionPublicationFence<Failure>()
+        let files = FileManager.default
+        let folder = files.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try files.createDirectory(at: folder, withIntermediateDirectories: false)
+        defer { try? files.removeItem(at: folder) }
+        let result = folder.appendingPathComponent("Wrapped.mp4")
+        let pending = folder.appendingPathComponent("pending.mp4")
+        try Data("previous".utf8).write(to: result)
+        try Data("replacement".utf8).write(to: pending)
+        XCTAssertTrue(fence.cancel(.expired))
+        XCTAssertTrue(fence.cancel(.cancelled)) // first reason is immutable
+        XCTAssertThrowsError(try fence.publish(alreadyPublished: .duplicate, validate: {}) {
+            _ = try files.replaceItemAt(result, withItemAt: pending)
+        }) { XCTAssertEqual($0 as? Failure, .expired) }
+        XCTAssertEqual(try Data(contentsOf: result), Data("previous".utf8))
+        XCTAssertEqual(try Data(contentsOf: pending), Data("replacement".utf8))
+    }
+
+    func testExpiryRacingAnInProgressAtomicPublicationCannotReportFailureAfterCommit() {
+        let fence = MotionPublicationFence<Failure>()
+        let entered = DispatchSemaphore(value: 0)
+        let release = DispatchSemaphore(value: 0)
+        let cancelling = DispatchSemaphore(value: 0)
+        let published = expectation(description: "publication completed")
+        let expired = expectation(description: "expiration resolved")
+        DispatchQueue.global().async {
+            defer { published.fulfill() }
+            do {
+                try fence.publish(alreadyPublished: .duplicate, validate: {}) {
+                    entered.signal()
+                    XCTAssertEqual(release.wait(timeout: .now() + 5), .success)
+                }
+            } catch { XCTFail("The reserved verified publication must succeed: \(error)") }
+        }
+        XCTAssertEqual(entered.wait(timeout: .now() + 5), .success)
+        DispatchQueue.global().async {
+            cancelling.signal()
+            defer { expired.fulfill() }
+            XCTAssertFalse(fence.cancel(.expired))
+        }
+        XCTAssertEqual(cancelling.wait(timeout: .now() + 5), .success)
+        release.signal()
+        wait(for: [published, expired], timeout: 10)
+        XCTAssertThrowsError(try fence.publish(alreadyPublished: .duplicate, validate: {}) {
+            XCTFail("A second publication must never run")
+        }) { XCTAssertEqual($0 as? Failure, .duplicate) }
+    }
+
+    func testFailedFileReplacementDoesNotClaimSuccessOrPreventCancellation() {
+        let fence = MotionPublicationFence<Failure>()
+        XCTAssertThrowsError(try fence.publish(alreadyPublished: .duplicate, validate: {}) {
+            throw Failure.filesystem
+        }) { XCTAssertEqual($0 as? Failure, .filesystem) }
+        XCTAssertTrue(fence.cancel(.expired))
+        XCTAssertThrowsError(try fence.publish(alreadyPublished: .duplicate, validate: {}) {
+            XCTFail("Failed then expired export cannot publish")
+        }) { XCTAssertEqual($0 as? Failure, .expired) }
+    }
+}
+#endif

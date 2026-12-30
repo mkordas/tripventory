@@ -20,19 +20,26 @@ final class MotionMovie {
         }
     }
 
-    private let lock = NSLock()
-    private var stopped: Failure?
-    func cancel(_ reason: Failure = .cancelled) {
-        lock.lock()
-        if stopped == nil { stopped = reason }
-        lock.unlock()
+    private let publication = MotionPublicationFence<Failure>()
+
+    @discardableResult
+    func cancel(_ reason: Failure = .cancelled) -> Bool {
+        publication.cancel(reason)
+    }
+
+    private func checkThermal() throws {
+        if ProcessInfo.processInfo.thermalState == .critical { throw Failure.hot }
     }
 
     func check() throws {
-        lock.lock()
-        defer { lock.unlock() }
-        if let reason = stopped { throw reason }
-        if ProcessInfo.processInfo.thermalState == .critical { throw Failure.hot }
+        try publication.check(checkThermal)
+    }
+
+    /// The caller invokes this only after the writer and full decode validation
+    /// return successfully. Cancel/expiry either precedes publication or loses to
+    /// an already committed verified file, never the gap between check and move.
+    func publishVerified(_ operation: () throws -> Void) throws {
+        try publication.publish(alreadyPublished: .invalid, validate: checkThermal, operation: operation)
     }
 
     private func wait(until ready: () -> Bool) throws {

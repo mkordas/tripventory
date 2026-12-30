@@ -56,9 +56,12 @@ final class MoviePreviewModel: ObservableObject {
                     return
                 }
                 continuation.expirationHandler = {
-                    job.cancel(.expired)
-                    DispatchQueue.main.async {
-                        if self.active === job { self.finishContinuation(success: false) }
+                    // A completed atomic publication won the race: the normal
+                    // completion path owns the scheduler's success result.
+                    if job.cancel(.expired) {
+                        DispatchQueue.main.async {
+                            if self.active === job { self.finishContinuation(success: false) }
+                        }
                     }
                 }
                 continuation.progress.totalUnitCount = 1000
@@ -160,12 +163,13 @@ final class MoviePreviewModel: ObservableObject {
                 }
                 do {
                     let score = try result.get()
-                    try job.check()
                     let url = self.folder.appendingPathComponent("Wrapped.mp4")
-                    if files.fileExists(atPath: url.path) {
-                        _ = try files.replaceItemAt(url, withItemAt: pending)
-                    } else {
-                        try files.moveItem(at: pending, to: url)
+                    try job.publishVerified {
+                        if files.fileExists(atPath: url.path) {
+                            _ = try files.replaceItemAt(url, withItemAt: pending)
+                        } else {
+                            try files.moveItem(at: pending, to: url)
+                        }
                     }
                     self.movie = url
                     self.message = String(format: "600 klatek · %.1f s · %.1f dB", -start.timeIntervalSinceNow, score)
