@@ -205,6 +205,19 @@ class PublicCompareInvitationService(
         )
     }
 
+    fun activeShareTokens(rawShareTokens: List<String>): List<String> {
+        val now = clock.instant()
+        return rawShareTokens
+            .map { it.trim() }
+            .distinct()
+            .take(50)
+            .filter { token ->
+                if (!TOKEN_REGEX.matches(token)) return@filter false
+                val row = store.findByShareHash(sha256Hex(token)) ?: return@filter false
+                row.revokedAt == null && row.expiresAt.isAfter(now)
+            }
+    }
+
     fun revoke(shareToken: String, manageToken: String): RevokeInvitationOutcome {
         val cleanShare = shareToken.trim()
         val cleanManage = manageToken.trim()

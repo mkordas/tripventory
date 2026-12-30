@@ -9,6 +9,7 @@ import io.tripventory.publicweb.web.CreateCompareInviteRequest
 import io.tripventory.publicweb.web.PublicCompareInvitationController
 import io.tripventory.publicweb.web.ResolveCompareInviteRequest
 import io.tripventory.publicweb.web.RevokeCompareInviteRequest
+import io.tripventory.publicweb.web.StatusCompareInvitesRequest
 import org.springframework.http.HttpStatus
 import java.time.Clock
 import java.time.Duration
@@ -86,5 +87,35 @@ class PublicCompareInvitationTest {
         clock.advance(Duration.ofHours(25))
         assertNull(service.resolve(shortLived.shareToken))
         assertEquals(RevokeInvitationOutcome.Forbidden, service.revoke(shortLived.shareToken, "b".repeat(43)))
+    }
+
+    @Test
+    fun `multiple active invitations stay independent and status filters revoked and expired`() {
+        val clock = MutableClock(Instant.parse("2026-12-30T12:00:00Z"))
+        val service = PublicCompareInvitationService(catalogue, clock = clock)
+        val controller = PublicCompareInvitationController(service)
+
+        val invA = service.create(listOf("POL"), "UN_193", 7)
+        val invB = service.create(listOf("ITA", "ESP"), "UN_193", 7)
+        val invC = service.create(listOf("JPN"), "UN_193", 1)
+
+        val status1 = controller.status(StatusCompareInvitesRequest(listOf(invA.shareToken, invB.shareToken, invC.shareToken, "invalid")))
+        assertEquals(HttpStatus.OK, status1.statusCode)
+        assertTrue(status1.headers.cacheControl.orEmpty().contains("no-store"))
+        assertEquals("no-referrer", status1.headers.getFirst("Referrer-Policy"))
+        assertEquals("noindex, nofollow", status1.headers.getFirst("X-Robots-Tag"))
+        assertEquals(listOf(invA.shareToken, invB.shareToken, invC.shareToken), status1.body!!["activeTokens"])
+
+        // Revoking A must leave B and C active.
+        assertEquals(HttpStatus.NO_CONTENT, controller.revoke(RevokeCompareInviteRequest(invA.shareToken, invA.manageToken)).statusCode)
+        assertNull(service.resolve(invA.shareToken))
+        assertNotNull(service.resolve(invB.shareToken))
+        val status2 = controller.status(StatusCompareInvitesRequest(listOf(invA.shareToken, invB.shareToken, invC.shareToken)))
+        assertEquals(listOf(invB.shareToken, invC.shareToken), status2.body!!["activeTokens"])
+
+        // Advancing clock past C's expiry filters C while preserving B.
+        clock.advance(Duration.ofHours(25))
+        val status3 = controller.status(StatusCompareInvitesRequest(listOf(invB.shareToken, invC.shareToken)))
+        assertEquals(listOf(invB.shareToken), status3.body!!["activeTokens"])
     }
 }

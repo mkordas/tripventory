@@ -2,15 +2,33 @@
 (function () {
   "use strict";
   const STORAGE_KEY = "tripventory.guest.v1";
+  const IDB_NAME = "tripventory_public_guest_db";
+  const IDB_STORE = "state";
+  const IDB_KEY = "guest";
+  const IDB_VERSION = 1;
+  const MAX_TOMBSTONES = 300;
   const INDEX_CACHE_KEY = "tripventory.countries_index.v1";
   const PENDING_IMPORT_KEY = "tripventory.pending_import.v1";
   const ALLOWLISTED_RETURN_PATHS = new Set(["/visited-countries", "/pl/visited-countries", "/fingerprint", "/pl/fingerprint", "/travel-card", "/pl/travel-card"]);
 
   let memoryState = null;
+  let idbDb = null;
+  let idbPromise = null;
+  let persistenceMode = "initializing"; // initializing | idb | memory-only
+  let degradedWarned = false;
+  let opChain = Promise.resolve();
   let inMemoryAccessToken = null; // NEVER persisted to localStorage, sessionStorage, URL, or logs (A1).
   let cachedIndex = null;
   let indexStatus = "idle"; // idle | loading | ready | stale | unavailable
   let cachedMapData = null;
+
+  const syncChannel = (() => {
+    try {
+      return typeof BroadcastChannel === "function" ? new BroadcastChannel("tripventory.guest.sync") : null;
+    } catch (_) {
+      return null;
+    }
+  })();
 
   const I18N = (() => {
     try {
@@ -36,18 +54,50 @@
 
   function defaultState() {
     return {
-      v: 2,
+      v: 3,
       rev: 0,
       selected: [],
       itemRevs: {},
+      deletedCountryRevs: {},
       definition: "UN_193",
       wishlist: [],
       wishlistRevs: {},
+      deletedWishRevs: {},
       bingo: [],
       theme: "dark",
+      pendingOps: {},
       pendingOp: null,
       updatedAt: new Date().toISOString(),
     };
+  }
+
+  function pruneTombstones(map) {
+    const entries = Object.entries(map || {}).filter(([, v]) => Number.isInteger(v) && v >= 0);
+    if (entries.length <= MAX_TOMBSTONES) return Object.fromEntries(entries);
+    entries.sort((a, b) => b[1] - a[1]);
+    return Object.fromEntries(entries.slice(0, MAX_TOMBSTONES));
+  }
+
+  function normalizePendingOps(parsed) {
+    const out = {};
+    if (parsed.pendingOps && typeof parsed.pendingOps === "object") {
+      Object.entries(parsed.pendingOps).forEach(([k, v]) => {
+        if (v && typeof v === "object" && typeof v.opId === "string" && v.opId) {
+          out[v.opId] = { ...v };
+        }
+      });
+    }
+    if (parsed.pendingOp && typeof parsed.pendingOp === "object" && typeof parsed.pendingOp.opId === "string" && parsed.pendingOp.opId) {
+      if (!out[parsed.pendingOp.opId]) out[parsed.pendingOp.opId] = { ...parsed.pendingOp };
+    }
+    return out;
+  }
+
+  function latestPendingOp(ops) {
+    const vals = Object.values(ops || {});
+    if (!vals.length) return null;
+    vals.sort((a, b) => (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0));
+    return vals[0];
   }
 
   function normalizeState(parsed) {
@@ -59,7 +109,11 @@
       : [];
     const itemRevs = (parsed.itemRevs && typeof parsed.itemRevs === "object") ? { ...parsed.itemRevs } : {};
     selected.forEach((k) => { if (!Number.isInteger(itemRevs[k])) itemRevs[k] = rev; });
-    Object.keys(itemRevs).forEach((k) => { if (!selected.includes(k)) delete itemRevs[k]; });
+    Object.keys(itemRevs).forEach((k) => {
+      const up = String(k).trim().toUpperCase();
+      if (up !== k && Number.isInteger(itemRevs[k])) itemRevs[up] = itemRevs[k];
+      if (!selected.includes(k)) delete itemRevs[k];
+    });
 
     const rawWish = Array.isArray(parsed.wishlist) ? parsed.wishlist : [];
     const wishSeen = new Set();
@@ -75,97 +129,498 @@
     wishlist.forEach((w) => { if (!Number.isInteger(wishlistRevs[w.slug])) wishlistRevs[w.slug] = rev; });
     Object.keys(wishlistRevs).forEach((slug) => { if (!wishSeen.has(slug)) delete wishlistRevs[slug]; });
 
+    const pendingOps = normalizePendingOps(parsed);
+    const deletedCountryRevs = pruneTombstones(
+      parsed.deletedCountryRevs && typeof parsed.deletedCountryRevs === "object" ? parsed.deletedCountryRevs : {}
+    );
+    const deletedWishRevs = pruneTombstones(
+      parsed.deletedWishRevs && typeof parsed.deletedWishRevs === "object" ? parsed.deletedWishRevs : {}
+    );
+
     return {
       ...base,
-      ...parsed,
-      v: 2,
+      v: 3,
       rev,
       selected,
       itemRevs,
+      deletedCountryRevs,
       wishlist,
       wishlistRevs,
-      bingo: Array.isArray(parsed.bingo) ? parsed.bingo : [],
-      definition: typeof parsed.definition === "string" ? parsed.definition : "UN_193",
-      pendingOp: (parsed.pendingOp && typeof parsed.pendingOp === "object") ? parsed.pendingOp : null,
+      deletedWishRevs,
+      bingo: Array.isArray(parsed.bingo)
+        ? Array.from(new Set(parsed.bingo.filter((n) => Number.isInteger(n) && n >= 0))).sort((a, b) => a - b)
+        : [],
+      definition: typeof parsed.definition === "string" && parsed.definition ? parsed.definition : "UN_193",
+      theme: typeof parsed.theme === "string" && parsed.theme ? parsed.theme : "dark",
+      pendingOps,
+      pendingOp: latestPendingOp(pendingOps),
+      updatedAt: typeof parsed.updatedAt === "string" ? parsed.updatedAt : new Date().toISOString(),
     };
+  }
+
+  function cloneState(st) {
+    return normalizeState(JSON.parse(JSON.stringify(st || defaultState())));
+  }
+
+  function readLegacyLocalState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (!parsed || typeof parsed !== "object") return null;
+      return normalizeState(parsed);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function setDegradedMode() {
+    persistenceMode = "memory-only";
+    window.dispatchEvent(new CustomEvent("tv:storage-status", { detail: { mode: persistenceMode } }));
+    if (!degradedWarned) {
+      degradedWarned = true;
+      toast(t("js.storage.degraded_memory"));
+    }
+  }
+
+  function getPersistenceMode() {
+    return persistenceMode;
+  }
+
+  function applyDeltaToState(current, delta) {
+    const base = normalizeState(current);
+    if (!delta || typeof delta !== "object") return base;
+    const nextRev = base.rev + 1;
+    let selected = [...base.selected];
+    const itemRevs = { ...base.itemRevs };
+    const deletedCountryRevs = { ...base.deletedCountryRevs };
+    let wishlist = base.wishlist.map((w) => ({ ...w }));
+    const wishlistRevs = { ...base.wishlistRevs };
+    const deletedWishRevs = { ...base.deletedWishRevs };
+    let bingo = [...base.bingo];
+    let definition = base.definition;
+    let theme = base.theme;
+    const pendingOps = { ...base.pendingOps };
+    let changed = false;
+
+    const addCountryKey = (raw) => {
+      const k = String(raw || "").trim().toUpperCase();
+      if (!k) return;
+      if (!selected.includes(k)) {
+        selected.push(k);
+        itemRevs[k] = nextRev;
+        changed = true;
+      }
+    };
+
+    const removeCountryKey = (raw) => {
+      const k = String(raw || "").trim().toUpperCase();
+      if (!k) return;
+      if (selected.includes(k)) {
+        selected = selected.filter((x) => x !== k);
+        delete itemRevs[k];
+        deletedCountryRevs[k] = nextRev;
+        changed = true;
+      } else if ((deletedCountryRevs[k] || 0) < nextRev) {
+        deletedCountryRevs[k] = nextRev;
+      }
+    };
+
+    if (delta.clearCountries && typeof delta.clearCountries === "object") {
+      const beforeRev = Number.isInteger(delta.clearCountries.beforeRev) ? delta.clearCountries.beforeRev : base.rev;
+      const toRemove = selected.filter((k) => (itemRevs[k] || 0) <= beforeRev);
+      toRemove.forEach(removeCountryKey);
+    }
+
+    if (Array.isArray(delta.removeCountries)) {
+      delta.removeCountries.forEach(removeCountryKey);
+    }
+    if (Array.isArray(delta.addCountries)) {
+      delta.addCountries.forEach(addCountryKey);
+    }
+
+    if (Array.isArray(delta.removeWishlist)) {
+      delta.removeWishlist.forEach((raw) => {
+        const slug = String(raw || "").trim();
+        if (!slug) return;
+        const idx = wishlist.findIndex((w) => w.slug === slug);
+        if (idx >= 0) {
+          wishlist.splice(idx, 1);
+          delete wishlistRevs[slug];
+          deletedWishRevs[slug] = nextRev;
+          changed = true;
+        }
+      });
+    }
+    if (Array.isArray(delta.addWishlist)) {
+      delta.addWishlist.forEach((w) => {
+        if (!w || !w.slug) return;
+        const slug = String(w.slug).trim();
+        if (!slug) return;
+        const name = String(w.name || slug);
+        const existing = wishlist.find((x) => x.slug === slug);
+        if (!existing) {
+          wishlist.push({ slug, name });
+          wishlistRevs[slug] = nextRev;
+          changed = true;
+        } else if (name && name !== slug && existing.name === existing.slug) {
+          existing.name = name;
+          changed = true;
+        }
+      });
+    }
+
+    if (delta.toggleBingo && Number.isInteger(delta.toggleBingo.index)) {
+      const idxVal = delta.toggleBingo.index;
+      const exists = bingo.includes(idxVal);
+      const wantDone = typeof delta.toggleBingo.done === "boolean" ? delta.toggleBingo.done : !exists;
+      if (wantDone && !exists) {
+        bingo.push(idxVal);
+        bingo.sort((a, b) => a - b);
+        changed = true;
+      } else if (!wantDone && exists) {
+        bingo = bingo.filter((x) => x !== idxVal);
+        changed = true;
+      }
+    }
+
+    if (typeof delta.setDefinition === "string" && delta.setDefinition && delta.setDefinition !== definition) {
+      definition = delta.setDefinition;
+      changed = true;
+    }
+
+    if (typeof delta.setTheme === "string" && delta.setTheme && delta.setTheme !== theme) {
+      theme = delta.setTheme;
+      changed = true;
+    }
+
+    if (delta.setPendingOp && typeof delta.setPendingOp === "object" && delta.setPendingOp.opId) {
+      pendingOps[delta.setPendingOp.opId] = { ...delta.setPendingOp };
+      changed = true;
+    }
+
+    if (typeof delta.removePendingOpId === "string" && delta.removePendingOpId && pendingOps[delta.removePendingOpId]) {
+      delete pendingOps[delta.removePendingOpId];
+      changed = true;
+    }
+
+    if (delta.reconcileVerified && typeof delta.reconcileVerified === "object") {
+      const rv = delta.reconcileVerified;
+      const subC = rv.submittedCountryRevs || {};
+      const subW = rv.submittedWishRevs || {};
+      if (Array.isArray(rv.verifiedCountries)) {
+        rv.verifiedCountries.forEach((raw) => {
+          const k = String(raw || "").trim().toUpperCase();
+          if (!k || !selected.includes(k)) return;
+          // Preserve item if another tab removed and re-added it at a newer revision (A1/A2).
+          if (Object.prototype.hasOwnProperty.call(subC, k) && itemRevs[k] === subC[k]) {
+            selected = selected.filter((x) => x !== k);
+            delete itemRevs[k];
+            deletedCountryRevs[k] = nextRev;
+            changed = true;
+          }
+        });
+      }
+      if (Array.isArray(rv.verifiedWishlist)) {
+        rv.verifiedWishlist.forEach((raw) => {
+          const slug = String(raw || "").trim();
+          if (!slug) return;
+          const idx = wishlist.findIndex((w) => w.slug === slug);
+          if (idx < 0) return;
+          if (Object.prototype.hasOwnProperty.call(subW, slug) && wishlistRevs[slug] === subW[slug]) {
+            wishlist.splice(idx, 1);
+            delete wishlistRevs[slug];
+            deletedWishRevs[slug] = nextRev;
+            changed = true;
+          }
+        });
+      }
+      if (rv.removeOpIfComplete && rv.opId && pendingOps[rv.opId]) {
+        delete pendingOps[rv.opId];
+        changed = true;
+      }
+    }
+
+    if (!changed) return base;
+
+    const prunedC = pruneTombstones(deletedCountryRevs);
+    const prunedW = pruneTombstones(deletedWishRevs);
+    return {
+      v: 3,
+      rev: nextRev,
+      selected,
+      itemRevs,
+      deletedCountryRevs: prunedC,
+      wishlist,
+      wishlistRevs,
+      deletedWishRevs: prunedW,
+      bingo,
+      definition,
+      theme,
+      pendingOps,
+      pendingOp: latestPendingOp(pendingOps),
+      updatedAt: new Date().toISOString(),
+    };
+  }
+
+  function openGuestDb() {
+    if (idbDb) return Promise.resolve(idbDb);
+    if (idbPromise) return idbPromise;
+    let idb = null;
+    try {
+      idb = typeof window !== "undefined" ? window.indexedDB : null;
+    } catch (_) {
+      idb = null;
+    }
+    if (!idb) {
+      setDegradedMode();
+      return Promise.resolve(null);
+    }
+    idbPromise = new Promise((resolve) => {
+      let settled = false;
+      const done = (db) => {
+        if (settled) return;
+        settled = true;
+        resolve(db);
+      };
+      try {
+        const req = idb.open(IDB_NAME, IDB_VERSION);
+        req.onupgradeneeded = (ev) => {
+          const db = ev.target.result;
+          if (!db.objectStoreNames.contains(IDB_STORE)) {
+            db.createObjectStore(IDB_STORE);
+          }
+        };
+        req.onsuccess = (ev) => {
+          idbDb = ev.target.result;
+          idbDb.onversionchange = () => {
+            try { idbDb.close(); } catch (_) {}
+            idbDb = null;
+            idbPromise = null;
+          };
+          persistenceMode = "idb";
+          window.dispatchEvent(new CustomEvent("tv:storage-status", { detail: { mode: persistenceMode } }));
+          done(idbDb);
+        };
+        req.onerror = () => {
+          idbPromise = null;
+          setDegradedMode();
+          done(null);
+        };
+        req.onblocked = () => {
+          setDegradedMode();
+          done(null);
+        };
+      } catch (_) {
+        idbPromise = null;
+        setDegradedMode();
+        done(null);
+      }
+    });
+    return idbPromise;
+  }
+
+  function mirrorLegacySnapshotSafe(state) {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const cur = JSON.parse(raw);
+        if (cur && Number.isInteger(cur.rev) && cur.rev > state.rev) return;
+      }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    } catch (_) {
+      // Never fail committed IDB operation if localStorage quota is exhausted.
+    }
+  }
+
+  function idbReadOrMigrate(db) {
+    return new Promise((resolve, reject) => {
+      let tx;
+      let resultState = null;
+      try {
+        tx = db.transaction([IDB_STORE], "readwrite");
+        const store = tx.objectStore(IDB_STORE);
+        const getReq = store.get(IDB_KEY);
+        getReq.onsuccess = () => {
+          if (getReq.result && typeof getReq.result === "object") {
+            resultState = normalizeState(getReq.result);
+            if (getReq.result.v !== 3) {
+              store.put(resultState, IDB_KEY);
+            }
+          } else {
+            const legacy = readLegacyLocalState();
+            resultState = legacy ? normalizeState(legacy) : defaultState();
+            if (legacy) {
+              store.put(resultState, IDB_KEY);
+            }
+          }
+        };
+        getReq.onerror = () => reject(getReq.error || new Error("idb_get_failed"));
+        tx.oncomplete = () => resolve(resultState || defaultState());
+        tx.onerror = () => reject(tx.error || new Error("idb_tx_failed"));
+        tx.onabort = () => reject(tx.error || new Error("idb_tx_aborted"));
+      } catch (err) {
+        reject(err);
+      }
+    });
+  }
+
+  function notifyOtherTabs(rev) {
+    try {
+      syncChannel?.postMessage({ type: "guest-changed", rev });
+    } catch (_) {}
+  }
+
+  function initAndReady() {
+    if (!memoryState) {
+      memoryState = readLegacyLocalState() || defaultState();
+    }
+    return openGuestDb().then((db) => {
+      if (!db) return cloneState(memoryState);
+      return idbReadOrMigrate(db).then((st) => {
+        // Keep legacy localStorage intact until IDB tx committed cleanly; never erase before verify.
+        memoryState = st;
+        if (st.rev > 0) mirrorLegacySnapshotSafe(st);
+        window.dispatchEvent(new CustomEvent("tv:guest-changed"));
+        return cloneState(st);
+      }).catch(() => {
+        setDegradedMode();
+        return cloneState(memoryState);
+      });
+    });
+  }
+
+  const readyPromise = initAndReady();
+
+  function ready() {
+    return readyPromise;
   }
 
   function loadState() {
-    if (memoryState) return normalizeState(memoryState);
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return defaultState();
-      return normalizeState(JSON.parse(raw));
-    } catch (_) {
-      return defaultState();
-    }
+    if (memoryState) return cloneState(memoryState);
+    const legacy = readLegacyLocalState();
+    memoryState = legacy || defaultState();
+    return cloneState(memoryState);
   }
 
-  function saveState(state) {
-    // Re-read current persisted state to bump monotonic revision and merge per-item revisions safely.
-    let disk = null;
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      disk = raw ? normalizeState(JSON.parse(raw)) : defaultState();
-    } catch (_) {
-      disk = memoryState ? normalizeState(memoryState) : defaultState();
-    }
-
-    const nextRev = Math.max(disk.rev, Number.isInteger(state.rev) ? state.rev : 0) + 1;
-    const nextSelected = Array.from(new Set((state.selected || []).map((k) => String(k).trim().toUpperCase()).filter(Boolean)));
-    const diskSet = new Set(disk.selected);
-    const nextItemRevs = {};
-    nextSelected.forEach((k) => {
-      if (state._preserveRevs && Number.isInteger(state.itemRevs?.[k])) nextItemRevs[k] = state.itemRevs[k];
-      else if (!diskSet.has(k)) nextItemRevs[k] = nextRev;
-      else nextItemRevs[k] = Number.isInteger(disk.itemRevs[k]) ? disk.itemRevs[k] : nextRev;
+  function refreshFromStore() {
+    return openGuestDb().then((db) => {
+      if (!db) return loadState();
+      return new Promise((resolve) => {
+        try {
+          const tx = db.transaction([IDB_STORE], "readonly");
+          const req = tx.objectStore(IDB_STORE).get(IDB_KEY);
+          req.onsuccess = () => {
+            if (req.result && typeof req.result === "object") {
+              memoryState = normalizeState(req.result);
+            }
+            window.dispatchEvent(new CustomEvent("tv:guest-changed"));
+            resolve(cloneState(memoryState));
+          };
+          req.onerror = () => resolve(loadState());
+        } catch (_) {
+          resolve(loadState());
+        }
+      });
     });
+  }
 
-    const nextWish = [];
-    const seenWish = new Set();
-    const diskWishMap = new Map(disk.wishlist.map((w) => [w.slug, w]));
-    (state.wishlist || []).forEach((w) => {
-      if (!w || !w.slug) return;
-      const slug = String(w.slug).trim();
-      if (!slug || seenWish.has(slug)) return;
-      seenWish.add(slug);
-      nextWish.push({ slug, name: String(w.name || slug) });
-    });
-    const nextWishRevs = {};
-    nextWish.forEach((w) => {
-      if (state._preserveRevs && Number.isInteger(state.wishlistRevs?.[w.slug])) nextWishRevs[w.slug] = state.wishlistRevs[w.slug];
-      else if (!diskWishMap.has(w.slug)) nextWishRevs[w.slug] = nextRev;
-      else nextWishRevs[w.slug] = Number.isInteger(disk.wishlistRevs[w.slug]) ? disk.wishlistRevs[w.slug] : nextRev;
-    });
+  /**
+   * Concurrency-safe operation-level state update (A1).
+   * Executes read-modify-write inside a single IndexedDB `readwrite` transaction so concurrent tabs
+   * can NEVER clobber each other's additions, removals, wishlist entries, or pending operations.
+   */
+  function applyDelta(delta) {
+    const optimistic = applyDeltaToState(loadState(), delta);
+    memoryState = optimistic;
+    window.dispatchEvent(new CustomEvent("tv:guest-changed"));
 
-    const out = {
-      v: 2,
-      rev: nextRev,
-      selected: nextSelected,
-      itemRevs: nextItemRevs,
-      definition: state.definition || disk.definition || "UN_193",
-      wishlist: nextWish,
-      wishlistRevs: nextWishRevs,
-      bingo: Array.isArray(state.bingo) ? state.bingo : disk.bingo,
-      theme: state.theme || disk.theme || "dark",
-      pendingOp: state.pendingOp !== undefined ? state.pendingOp : disk.pendingOp,
-      updatedAt: new Date().toISOString(),
+    const run = async () => {
+      const db = await openGuestDb();
+      if (!db) {
+        // Degraded memory-only mode: keep delta strictly in memory, never claim durability.
+        return { state: cloneState(memoryState), persisted: false, mode: persistenceMode };
+      }
+      try {
+        const committed = await new Promise((resolve, reject) => {
+          let tx;
+          let nextState = null;
+          try {
+            tx = db.transaction([IDB_STORE], "readwrite");
+            const store = tx.objectStore(IDB_STORE);
+            const getReq = store.get(IDB_KEY);
+            getReq.onsuccess = () => {
+              const base = (getReq.result && typeof getReq.result === "object")
+                ? normalizeState(getReq.result)
+                : (readLegacyLocalState() || defaultState());
+              nextState = applyDeltaToState(base, delta);
+              const putReq = store.put(nextState, IDB_KEY);
+              putReq.onerror = () => reject(putReq.error || new Error("idb_put_failed"));
+            };
+            getReq.onerror = () => reject(getReq.error || new Error("idb_get_failed"));
+            tx.oncomplete = () => resolve(nextState);
+            tx.onerror = () => reject(tx.error || new Error("idb_tx_failed"));
+            tx.onabort = () => reject(tx.error || new Error("idb_tx_aborted"));
+          } catch (err) {
+            reject(err);
+          }
+        });
+        memoryState = committed;
+        persistenceMode = "idb";
+        mirrorLegacySnapshotSafe(committed);
+        notifyOtherTabs(committed.rev);
+        window.dispatchEvent(new CustomEvent("tv:guest-changed"));
+        return { state: cloneState(committed), persisted: true, mode: persistenceMode };
+      } catch (_) {
+        setDegradedMode();
+        return { state: cloneState(memoryState), persisted: false, mode: persistenceMode };
+      }
     };
-    memoryState = out;
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(out));
-      return true;
-    } catch (_) {
-      toast(t("js.toast.storage_fallback"));
-      return false;
-    }
+
+    const p = opChain.then(run, run);
+    opChain = p.catch(() => {});
+    return p;
   }
+
+  // Backward-compatible diff shim in case any caller invokes saveState(next).
+  function saveState(state) {
+    const cur = loadState();
+    const next = normalizeState(state);
+    const delta = {};
+    const addC = next.selected.filter((k) => !cur.selected.includes(k));
+    const remC = cur.selected.filter((k) => !next.selected.includes(k));
+    if (addC.length) delta.addCountries = addC;
+    if (remC.length) delta.removeCountries = remC;
+    const curW = new Set(cur.wishlist.map((w) => w.slug));
+    const nextW = new Set(next.wishlist.map((w) => w.slug));
+    const addW = next.wishlist.filter((w) => !curW.has(w.slug));
+    const remW = cur.wishlist.filter((w) => !nextW.has(w.slug)).map((w) => w.slug);
+    if (addW.length) delta.addWishlist = addW;
+    if (remW.length) delta.removeWishlist = remW;
+    if (next.definition !== cur.definition) delta.setDefinition = next.definition;
+    if (next.theme !== cur.theme) delta.setTheme = next.theme;
+    if (next.pendingOp && next.pendingOp.opId) delta.setPendingOp = next.pendingOp;
+    return applyDelta(delta);
+  }
+
+  syncChannel?.addEventListener("message", (e) => {
+    if (e.data && e.data.type === "guest-changed") {
+      refreshFromStore();
+    }
+  });
 
   window.addEventListener("storage", (e) => {
     if (e.key === STORAGE_KEY) {
-      memoryState = null;
-      window.dispatchEvent(new CustomEvent("tv:guest-changed"));
+      refreshFromStore();
     }
+  });
+
+  window.addEventListener("pageshow", (ev) => {
+    if (ev.persisted) refreshFromStore();
+  });
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") refreshFromStore();
   });
 
   function toast(msg) {
@@ -356,6 +811,8 @@
       localStorage.setItem(PENDING_IMPORT_KEY, JSON.stringify({
         opId,
         returnPath,
+        locale: LOCALE,
+        autoReturnPending: true,
         expiresAt: Date.now() + 30 * 60 * 1000,
       }));
     } catch (_) {}
@@ -384,6 +841,18 @@
     }
   }
 
+  function consumePendingImportAutoReturn() {
+    const p = getActivePendingImport();
+    if (!p) return null;
+    // Mark autoReturnPending false immediately on return so there is never a redirect loop.
+    if (p.autoReturnPending) {
+      try {
+        localStorage.setItem(PENDING_IMPORT_KEY, JSON.stringify({ ...p, autoReturnPending: false }));
+      } catch (_) {}
+    }
+    return p;
+  }
+
   function makeUuid() {
     if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") return crypto.randomUUID();
     return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, (c) => {
@@ -398,11 +867,11 @@
 
   window.TripventoryGuest = {
     t, pluralCountries, LOCALE, PREFIX,
-    loadState, saveState, toast,
+    ready, loadState, applyDelta, saveState, getPersistenceMode, toast,
     loadCountriesIndex, getIndexStatus, loadWorldMapData,
     computeStats, resolveAlias, foldToken, greatCircleKm,
     acquireAccessToken, authedFetch,
-    recordPendingImport, clearPendingImport, getActivePendingImport,
+    recordPendingImport, clearPendingImport, getActivePendingImport, consumePendingImportAutoReturn,
   };
 
   // Theme toggle
@@ -413,11 +882,12 @@
     const next = root.getAttribute("data-theme") === "dark" ? "light" : "dark";
     root.setAttribute("data-theme", next);
     try { localStorage.setItem("tripventory.theme", next); } catch (_) {}
+    applyDelta({ setTheme: next });
   });
 
-  // Wishlist ("Want to go") buttons
+  // Wishlist ("Want to go") buttons (operation-level delta — A1)
   document.querySelectorAll("[data-wishlist-add]").forEach((btn) => {
-    const slug = btn.getAttribute("data-wishlist-add");
+    const slug = String(btn.getAttribute("data-wishlist-add") || "").trim();
     const name = btn.getAttribute("data-wishlist-name") || slug;
     const sync = () => {
       const exists = loadState().wishlist.some((w) => w.slug === slug);
@@ -425,14 +895,12 @@
       btn.textContent = exists ? t("js.saved_wishlist") : t("js.want_to_go");
     };
     sync();
+    window.addEventListener("tv:guest-changed", sync);
     btn.addEventListener("click", () => {
-      const st = loadState();
-      const idx = st.wishlist.findIndex((w) => w.slug === slug);
-      if (idx >= 0) st.wishlist.splice(idx, 1);
-      else st.wishlist.push({ slug, name });
-      saveState(st);
+      const exists = loadState().wishlist.some((w) => w.slug === slug);
+      applyDelta(exists ? { removeWishlist: [slug] } : { addWishlist: [{ slug, name }] });
       sync();
-      toast(idx >= 0 ? t("js.toast.wishlist_removed") : t("js.toast.wishlist_added"));
+      toast(exists ? t("js.toast.wishlist_removed") : t("js.toast.wishlist_added"));
     });
   });
 
@@ -481,7 +949,7 @@
     });
   }
 
-  // --- Durable Guest -> Account Merge Panel (A1 & A2) ---
+  // --- Durable Guest -> Account Merge Panel (A1, A2 & A4) ---
   const mergePanel = document.getElementById("guest-merge-panel");
   const saveTrigger = document.getElementById("vc-save-account");
   if (mergePanel && saveTrigger) {
@@ -491,11 +959,13 @@
     const optInCb = document.getElementById("guest-merge-optin");
     const previewBtn = document.getElementById("guest-merge-preview-btn");
     const confirmBtn = document.getElementById("guest-merge-confirm-btn");
+    const retryBtn = document.getElementById("guest-merge-retry-btn");
     const clearSavedBtn = document.getElementById("guest-merge-clear-saved-btn");
     const signinLink = document.getElementById("guest-merge-signin-link");
     const cancelBtn = document.getElementById("guest-merge-cancel-btn");
 
     let lastPreview = null;
+    let unresolvedOp = null;
     let inFlight = false;
     let reqSeq = 0;
 
@@ -505,11 +975,12 @@
       if (optInRow) optInRow.hidden = true;
       if (optInCb) optInCb.checked = false;
       if (confirmBtn) confirmBtn.hidden = true;
+      if (retryBtn) retryBtn.hidden = !unresolvedOp;
       if (clearSavedBtn) clearSavedBtn.hidden = true;
       if (signinLink) signinLink.hidden = true;
     }
 
-    function renderDiff(data, st) {
+    function renderDiff(data) {
       if (!diffEl) return;
       diffEl.replaceChildren();
       const cAdd = data.countriesToAdd || [];
@@ -573,6 +1044,7 @@
       const nothingNew = cAdd.length === 0 && wAdd.length === 0;
       const hasAlreadySaved = cExist.length > 0 || wExist.length > 0;
       if (confirmBtn) confirmBtn.hidden = nothingNew;
+      if (retryBtn) retryBtn.hidden = true;
       if (clearSavedBtn) clearSavedBtn.hidden = !(nothingNew && hasAlreadySaved);
       if (nothingNew && hasAlreadySaved && statusEl) {
         statusEl.textContent = t("js.merge.already_all_saved");
@@ -581,23 +1053,17 @@
       if (optInCb) optInCb.checked = false;
     }
 
-    function reconcileRemovedItems(verifiedCountries, verifiedWish, submittedCountryRevs, submittedWishRevs) {
-      const fresh = loadState();
-      const cSet = new Set(verifiedCountries.map((k) => String(k).toUpperCase()));
-      const wSet = new Set(verifiedWish.map((s) => String(s)));
-      fresh.selected = fresh.selected.filter((k) => {
-        if (!cSet.has(k)) return true;
-        // Preserve item if another tab removed & re-added it with a newer revision (A2).
-        return fresh.itemRevs[k] !== submittedCountryRevs[k];
+    async function reconcileRemovedItems(verifiedCountries, verifiedWish, submittedCountryRevs, submittedWishRevs, opId, removeOpIfComplete) {
+      await applyDelta({
+        reconcileVerified: {
+          opId,
+          verifiedCountries,
+          verifiedWishlist: verifiedWish,
+          submittedCountryRevs,
+          submittedWishRevs,
+          removeOpIfComplete: !!removeOpIfComplete,
+        },
       });
-      fresh.wishlist = fresh.wishlist.filter((w) => {
-        if (!wSet.has(w.slug)) return true;
-        return fresh.wishlistRevs[w.slug] !== submittedWishRevs[w.slug];
-      });
-      fresh.pendingOp = null;
-      fresh._preserveRevs = true;
-      saveState(fresh);
-      window.dispatchEvent(new CustomEvent("tv:guest-changed"));
     }
 
     async function runPreview() {
@@ -605,6 +1071,7 @@
       inFlight = true;
       const mySeq = ++reqSeq;
       resetPreviewUi();
+      await ready();
       const st = loadState();
       const wishSlugs = st.wishlist.map((w) => w.slug);
       try {
@@ -619,7 +1086,7 @@
         });
         if (mySeq !== reqSeq) return;
         if (res.status === 401) {
-          const opId = st.pendingOp?.opId || makeUuid();
+          const opId = unresolvedOp?.opId || st.pendingOp?.opId || makeUuid();
           recordPendingImport(opId);
           statusEl.textContent = t("js.merge.signin_required");
           if (signinLink) signinLink.hidden = false;
@@ -648,7 +1115,7 @@
 
         lastPreview = { data, submittedCountryRevs, submittedWishRevs };
         statusEl.textContent = "";
-        renderDiff(data, st);
+        renderDiff(data);
       } catch (_) {
         if (mySeq === reqSeq) statusEl.textContent = t("js.merge.error");
       } finally {
@@ -656,41 +1123,22 @@
       }
     }
 
-    async function runCommit() {
-      if (!lastPreview || inFlight) return;
+    async function executeCommit(op, expectedAccountId, chosenCountries, chosenWish, enableOptIn) {
+      if (inFlight) return;
       inFlight = true;
       const mySeq = ++reqSeq;
-      const chosenCountries = Array.from(diffEl?.querySelectorAll("[data-merge-country]:checked") || [])
-        .map((el) => el.getAttribute("data-merge-country"));
-      const chosenWish = Array.from(diffEl?.querySelectorAll("[data-merge-wish]:checked") || [])
-        .map((el) => el.getAttribute("data-merge-wish"));
-      if (!chosenCountries.length && !chosenWish.length) { inFlight = false; return; }
-
-      const st = loadState();
-      const hash = payloadHash(chosenCountries, chosenWish);
-      let op = st.pendingOp;
-      if (!op || op.payloadHash !== hash) {
-        op = {
-          opId: makeUuid(),
-          payloadHash: hash,
-          submittedCountryRevs: Object.fromEntries(chosenCountries.map((k) => [k, lastPreview.submittedCountryRevs[k]])),
-          submittedWishRevs: Object.fromEntries(chosenWish.map((s) => [s, lastPreview.submittedWishRevs[s]])),
-          createdAt: Date.now(),
-        };
-        st.pendingOp = op;
-        saveState(st);
-      }
       if (confirmBtn) confirmBtn.disabled = true;
+      if (retryBtn) retryBtn.disabled = true;
       try {
         const res = await authedFetch("/api/v1/public/guest-merge/commit", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             clientMutationId: op.opId,
-            expectedAccountId: lastPreview.data.accountId,
+            expectedAccountId,
             selectedMapKeys: chosenCountries,
             wishlistSlugs: chosenWish,
-            enableManualCountryMarking: !!(optInCb && optInCb.checked),
+            enableManualCountryMarking: !!enableOptIn,
           }),
         });
         if (mySeq !== reqSeq) return;
@@ -714,47 +1162,158 @@
             statusEl.textContent = t("js.merge.optin_required");
             if (optInRow) optInRow.hidden = false;
           } else {
-            // account_mismatch — clear stale preview and require fresh confirmation.
             resetPreviewUi();
             statusEl.textContent = t("js.merge.account_mismatch");
           }
           return;
         }
         if (!res.ok) {
+          unresolvedOp = op;
+          if (retryBtn) retryBtn.hidden = false;
           statusEl.textContent = t("js.merge.error");
           return;
         }
         const data = await res.json();
-        const verifiedCountries = [...(data.committedCountries || []), ...(data.skippedExistingCountries || [])];
-        const verifiedWish = [...(data.committedWishlist || []), ...(data.skippedExistingWishlist || [])];
-        const failedCount = (data.failedCountries || []).length + (data.failedWishlist || []).length;
+        const verifiedCountries = [...(data.verifiedCountries || data.committedCountries || [])];
+        const existingCountries = [...(data.alreadyPresentCountries || data.skippedExistingCountries || [])];
+        const unverifiedCountries = data.unverifiedCountries || [];
+        const failedCountries = data.failedCountries || [];
 
-        if (verifiedCountries.length || verifiedWish.length) {
-          reconcileRemovedItems(verifiedCountries, verifiedWish, op.submittedCountryRevs, op.submittedWishRevs);
+        const verifiedWish = [...(data.verifiedWishlist || data.committedWishlist || [])];
+        const existingWish = [...(data.alreadyPresentWishlist || data.skippedExistingWishlist || [])];
+        const unverifiedWish = data.unverifiedWishlist || [];
+        const failedWish = data.failedWishlist || [];
+
+        const toClearCountries = [...verifiedCountries, ...existingCountries];
+        const toClearWish = [...verifiedWish, ...existingWish];
+        const unverifiedCount = unverifiedCountries.length + unverifiedWish.length;
+        const failedCount = failedCountries.length + failedWish.length;
+        const isFullyComplete = data.status === "ok" && unverifiedCount === 0 && failedCount === 0;
+
+        // Strictly NEVER remove unverified or failed items from local storage (A2).
+        if (toClearCountries.length || toClearWish.length || isFullyComplete) {
+          await reconcileRemovedItems(
+            toClearCountries,
+            toClearWish,
+            op.submittedCountryRevs,
+            op.submittedWishRevs,
+            op.opId,
+            isFullyComplete
+          );
         }
-        if (data.status === "ok") {
-          const msg = t("js.merge.success_full", data.persistedCountryCount || 0, data.persistedWishlistCount || 0);
+
+        if (isFullyComplete) {
+          unresolvedOp = null;
+          clearPendingImport();
+          const msg = t("js.merge.success_full", data.persistedCountryCount || verifiedCountries.length, data.persistedWishlistCount || verifiedWish.length);
           statusEl.textContent = msg;
           toast(msg);
           resetPreviewUi();
-        } else if (data.status === "partial") {
-          statusEl.textContent = t("js.merge.partial_failure", data.persistedCountryCount || 0, data.persistedWishlistCount || 0, failedCount);
+          if (retryBtn) retryBtn.hidden = true;
+        } else {
+          // Retain pendingOp identity + unresolved items so retry is idempotent and never loses local data.
+          const remainingCountries = [
+            ...unverifiedCountries.map((x) => x.item),
+            ...failedCountries.map((x) => x.item),
+          ].filter((k) => chosenCountries.includes(k));
+          const remainingWish = [
+            ...unverifiedWish.map((x) => x.item),
+            ...failedWish.map((x) => x.item),
+          ].filter((s) => chosenWish.includes(s));
+
+          const retainedOp = {
+            ...op,
+            expectedAccountId,
+            enableManualCountryMarking: !!enableOptIn,
+            selectedMapKeys: remainingCountries.length || remainingWish.length ? remainingCountries : chosenCountries,
+            wishlistSlugs: remainingCountries.length || remainingWish.length ? remainingWish : chosenWish,
+            status: data.status,
+            unverifiedCount,
+            failedCount,
+          };
+          unresolvedOp = retainedOp;
+          await applyDelta({ setPendingOp: retainedOp });
           lastPreview = null;
           if (confirmBtn) confirmBtn.hidden = true;
-        } else {
-          statusEl.textContent = t("js.merge.failed_none", failedCount);
+          if (retryBtn) retryBtn.hidden = false;
+
+          if (data.status === "pending_verification" && verifiedCountries.length === 0 && verifiedWish.length === 0 && failedCount === 0) {
+            statusEl.textContent = t("js.merge.pending_verification", unverifiedCount);
+          } else if (data.status === "partial" || unverifiedCount > 0) {
+            statusEl.textContent = t(
+              "js.merge.partial_verified",
+              verifiedCountries.length,
+              verifiedWish.length,
+              unverifiedCount,
+              failedCount
+            );
+          } else {
+            statusEl.textContent = t("js.merge.failed_none", failedCount);
+          }
         }
       } catch (_) {
-        if (mySeq === reqSeq) statusEl.textContent = t("js.merge.error");
+        if (mySeq === reqSeq) {
+          unresolvedOp = op;
+          if (retryBtn) retryBtn.hidden = false;
+          statusEl.textContent = t("js.merge.error");
+        }
       } finally {
         if (confirmBtn) confirmBtn.disabled = false;
+        if (retryBtn) retryBtn.disabled = false;
         inFlight = false;
       }
+    }
+
+    async function runCommit() {
+      if (!lastPreview || inFlight) return;
+      const chosenCountries = Array.from(diffEl?.querySelectorAll("[data-merge-country]:checked") || [])
+        .map((el) => el.getAttribute("data-merge-country"));
+      const chosenWish = Array.from(diffEl?.querySelectorAll("[data-merge-wish]:checked") || [])
+        .map((el) => el.getAttribute("data-merge-wish"));
+      if (!chosenCountries.length && !chosenWish.length) return;
+
+      const st = loadState();
+      const hash = payloadHash(chosenCountries, chosenWish);
+      let op = Object.values(st.pendingOps || {}).find((p) => p.payloadHash === hash && p.expectedAccountId === lastPreview.data.accountId);
+      if (!op) {
+        op = {
+          opId: makeUuid(),
+          payloadHash: hash,
+          expectedAccountId: lastPreview.data.accountId,
+          enableManualCountryMarking: !!(optInCb && optInCb.checked),
+          selectedMapKeys: chosenCountries,
+          wishlistSlugs: chosenWish,
+          submittedCountryRevs: Object.fromEntries(chosenCountries.map((k) => [k, lastPreview.submittedCountryRevs[k]])),
+          submittedWishRevs: Object.fromEntries(chosenWish.map((s) => [s, lastPreview.submittedWishRevs[s]])),
+          createdAt: Date.now(),
+        };
+        await applyDelta({ setPendingOp: op });
+      }
+      await executeCommit(op, lastPreview.data.accountId, chosenCountries, chosenWish, !!(optInCb && optInCb.checked));
+    }
+
+    async function runRetry() {
+      const target = unresolvedOp || loadState().pendingOp;
+      if (!target || !target.expectedAccountId || inFlight) {
+        runPreview();
+        return;
+      }
+      await executeCommit(
+        target,
+        target.expectedAccountId,
+        target.selectedMapKeys || [],
+        target.wishlistSlugs || [],
+        !!target.enableManualCountryMarking
+      );
     }
 
     saveTrigger.addEventListener("click", () => {
       mergePanel.hidden = false;
       mergePanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+    signinLink?.addEventListener("click", () => {
+      const opId = unresolvedOp?.opId || loadState().pendingOp?.opId || makeUuid();
+      recordPendingImport(opId);
     });
     cancelBtn?.addEventListener("click", () => {
       reqSeq++;
@@ -765,20 +1324,31 @@
     });
     previewBtn?.addEventListener("click", runPreview);
     confirmBtn?.addEventListener("click", runCommit);
-    clearSavedBtn?.addEventListener("click", () => {
+    retryBtn?.addEventListener("click", runRetry);
+    clearSavedBtn?.addEventListener("click", async () => {
       if (!lastPreview) return;
       const existC = (lastPreview.data.countriesAlreadyVisited || []).map((c) => c.mapKey);
       const existW = (lastPreview.data.wishlistAlreadyWanted || []).map((w) => w.slug);
-      reconcileRemovedItems(existC, existW, lastPreview.submittedCountryRevs, lastPreview.submittedWishRevs);
+      await reconcileRemovedItems(existC, existW, lastPreview.submittedCountryRevs, lastPreview.submittedWishRevs, null, false);
       resetPreviewUi();
       if (statusEl) statusEl.textContent = t("js.merge.already_all_saved");
     });
 
-    // Auto-resume preview when returning from sign-in with an active opaque pending-import marker.
-    const pending = getActivePendingImport();
-    if (pending) {
-      mergePanel.hidden = false;
-      runPreview();
-    }
+    // Wait for IDB hydration before restoring pending import state (never auto-commit, preview only — A4).
+    ready().then((st) => {
+      if (st.pendingOp && st.pendingOp.opId && st.pendingOp.unverifiedCount > 0) {
+        unresolvedOp = st.pendingOp;
+        if (retryBtn) retryBtn.hidden = false;
+        if (statusEl && !statusEl.textContent) {
+          statusEl.textContent = t("js.merge.pending_verification", st.pendingOp.unverifiedCount);
+        }
+        mergePanel.hidden = false;
+      }
+      const pending = consumePendingImportAutoReturn();
+      if (pending) {
+        mergePanel.hidden = false;
+        runPreview();
+      }
+    });
   }
 })();

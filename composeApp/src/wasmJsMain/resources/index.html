@@ -140,7 +140,23 @@
         code.textContent = "TV-" + reason + " / " + stage();
         code.hidden = error.hidden = retry.hidden = false;
         const pubLinks = document.getElementById("startup-public-links");
-        if (pubLinks) { pubLinks.hidden = false; pubLinks.style.display = "flex"; }
+        if (pubLinks) {
+          pubLinks.hidden = false;
+          pubLinks.style.display = "flex";
+          try {
+            const rawPending = localStorage.getItem("tripventory.pending_import.v1");
+            const p = rawPending ? JSON.parse(rawPending) : null;
+            const allowed = ["/visited-countries", "/pl/visited-countries", "/fingerprint", "/pl/fingerprint", "/travel-card", "/pl/travel-card"];
+            if (p && p.returnPath && allowed.includes(p.returnPath) && Number.isFinite(p.expiresAt) && p.expiresAt >= Date.now() && !document.getElementById("startup-return-import")) {
+              const a = document.createElement("a");
+              a.id = "startup-return-import";
+              a.href = p.returnPath;
+              a.textContent = p.locale === "pl" ? "Wróć do importu mapy" : "Return to map import";
+              a.style.cssText = "color:#08111F;background:#D9B978;padding:.35rem .8rem;border-radius:999px;font-weight:600;text-decoration:none";
+              pubLinks.prepend(a);
+            }
+          } catch (_) { /* ignore storage errors */ }
+        }
       };
       const onError = event => {
         if (event.target instanceof HTMLScriptElement) failed("SCRIPT");

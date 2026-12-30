@@ -70,6 +70,7 @@ class SecurityConfiguration {
                     HttpMethod.POST,
                     "/api/v1/public/compare-invitations",
                     "/api/v1/public/compare-invitations/resolve",
+                    "/api/v1/public/compare-invitations/status",
                     "/api/v1/public/compare-invitations/revoke"
                 ).permitAll()
                 it.requestMatchers(

@@ -77,14 +77,20 @@
     }
 
     function toggleCountry(key) {
-      history.push([...st.selected]);
-      if (isPreview) { isPreview = false; st.selected = [key]; }
-      else {
-        const idx = st.selected.indexOf(key);
-        if (idx >= 0) st.selected.splice(idx, 1);
-        else st.selected.push(key);
+      const upper = String(key || "").trim().toUpperCase();
+      if (!upper) return;
+      if (isPreview) {
+        isPreview = false;
+        history.push({ undo: { removeCountries: [upper] }, redo: { addCountries: [upper] } });
+        G.applyDelta({ addCountries: [upper] });
+      } else {
+        const exists = st.selected.includes(upper);
+        history.push(exists
+          ? { undo: { addCountries: [upper] }, redo: { removeCountries: [upper] } }
+          : { undo: { removeCountries: [upper] }, redo: { addCountries: [upper] } });
+        G.applyDelta(exists ? { removeCountries: [upper] } : { addCountries: [upper] });
       }
-      G.saveState(st);
+      st = G.loadState();
       renderHero();
     }
 
@@ -103,9 +109,10 @@
     });
     undoBtn?.addEventListener("click", () => {
       if (!history.length) return;
-      st.selected = history.pop();
+      const entry = history.pop();
+      G.applyDelta(entry.undo);
+      st = G.loadState();
       if (st.selected.length === 0) isPreview = true;
-      G.saveState(st);
       renderHero();
     });
     window.addEventListener("tv:guest-changed", () => {
@@ -119,21 +126,19 @@
 
   // Country detail "I've been here" button
   document.querySelectorAll(".hero-country [data-pick-key]").forEach((btn) => {
-    const key = btn.getAttribute("data-pick-key");
+    const key = String(btn.getAttribute("data-pick-key") || "").trim().toUpperCase();
     const sync = () => {
       const on = G.loadState().selected.includes(key);
       btn.setAttribute("aria-pressed", on ? "true" : "false");
       btn.textContent = on ? t("js.visited") : t("js.been_here");
     };
     sync();
+    window.addEventListener("tv:guest-changed", sync);
     btn.addEventListener("click", () => {
-      const st = G.loadState();
-      const idx = st.selected.indexOf(key);
-      if (idx >= 0) st.selected.splice(idx, 1);
-      else st.selected.push(key);
-      G.saveState(st);
+      const exists = G.loadState().selected.includes(key);
+      G.applyDelta(exists ? { removeCountries: [key] } : { addCountries: [key] });
       sync();
-      G.toast(idx >= 0 ? t("js.toast.country_removed") : t("js.toast.country_added"));
+      G.toast(exists ? t("js.toast.country_removed") : t("js.toast.country_added"));
     });
   });
 
@@ -164,6 +169,7 @@
 
     function renderVc() {
       const set = new Set(st.selected);
+      if (defSelect && st.definition && defSelect.value !== st.definition) defSelect.value = st.definition;
       svg.querySelectorAll(".map-land").forEach((el) => el.classList.toggle("is-selected", set.has(el.getAttribute("data-key"))));
       document.querySelectorAll("[data-pick-checkbox]").forEach((cb) => { cb.checked = set.has(cb.getAttribute("data-pick-checkbox")); });
       const def = defSelect ? defSelect.value : "UN_193";
@@ -207,12 +213,24 @@
       G.loadCountriesIndex(force).then((d) => { indexData = d; renderVc(); }).catch(() => { indexData = null; renderVc(); });
     }
 
-    function mutate(nextSelected) {
-      undoStack.push([...st.selected]);
+    function applyUndoable(delta, undoDelta) {
+      undoStack.push({ undo: undoDelta, redo: delta });
       redoStack = [];
-      st.selected = Array.from(new Set(nextSelected));
-      G.saveState(st);
+      G.applyDelta(delta);
+      st = G.loadState();
       renderVc();
+    }
+
+    function toggleVcCountry(rawKey, forceAdd) {
+      const key = String(rawKey || "").trim().toUpperCase();
+      if (!key) return;
+      const exists = st.selected.includes(key);
+      const shouldAdd = typeof forceAdd === "boolean" ? forceAdd : !exists;
+      if (shouldAdd && !exists) {
+        applyUndoable({ addCountries: [key] }, { removeCountries: [key] });
+      } else if (!shouldAdd && exists) {
+        applyUndoable({ removeCountries: [key] }, { addCountries: [key] });
+      }
     }
 
     window.addEventListener("tv:guest-changed", () => { st = G.loadState(); renderVc(); });
@@ -221,27 +239,24 @@
     svg.addEventListener("click", (e) => {
       const path = e.target.closest(".map-land");
       if (!path) return;
-      const key = path.getAttribute("data-key");
-      mutate(st.selected.includes(key) ? st.selected.filter((k) => k !== key) : [...st.selected, key]);
+      toggleVcCountry(path.getAttribute("data-key"));
     });
     svg.addEventListener("keydown", (e) => {
       if (e.key === "Enter" || e.key === " ") {
         const path = e.target.closest(".map-land");
         if (!path) return;
         e.preventDefault();
-        const key = path.getAttribute("data-key");
-        mutate(st.selected.includes(key) ? st.selected.filter((k) => k !== key) : [...st.selected, key]);
+        toggleVcCountry(path.getAttribute("data-key"));
       }
     });
     document.querySelectorAll("[data-pick-checkbox]").forEach((cb) => {
       cb.addEventListener("change", () => {
-        const key = cb.getAttribute("data-pick-checkbox");
-        mutate(cb.checked ? [...st.selected, key] : st.selected.filter((k) => k !== key));
+        toggleVcCountry(cb.getAttribute("data-pick-checkbox"), cb.checked);
       });
     });
     defSelect?.addEventListener("change", () => {
-      st.definition = defSelect.value;
-      G.saveState(st);
+      G.applyDelta({ setDefinition: defSelect.value });
+      st = G.loadState();
       renderVc();
     });
     filterInput?.addEventListener("input", () => {
@@ -252,20 +267,26 @@
     });
     document.getElementById("vc-undo")?.addEventListener("click", () => {
       if (!undoStack.length) return;
-      redoStack.push([...st.selected]);
-      st.selected = undoStack.pop();
-      G.saveState(st);
+      const entry = undoStack.pop();
+      redoStack.push(entry);
+      G.applyDelta(entry.undo);
+      st = G.loadState();
       renderVc();
     });
     document.getElementById("vc-redo")?.addEventListener("click", () => {
       if (!redoStack.length) return;
-      undoStack.push([...st.selected]);
-      st.selected = redoStack.pop();
-      G.saveState(st);
+      const entry = redoStack.pop();
+      undoStack.push(entry);
+      G.applyDelta(entry.redo);
+      st = G.loadState();
       renderVc();
     });
     document.getElementById("vc-clear")?.addEventListener("click", () => {
-      if (st.selected.length && confirm(t("js.toast.clear_confirm"))) mutate([]);
+      if (st.selected.length && confirm(t("js.toast.clear_confirm"))) {
+        const snapshotKeys = [...st.selected];
+        const beforeRev = st.rev;
+        applyUndoable({ clearCountries: { beforeRev } }, { addCountries: snapshotKeys });
+      }
     });
     pasteBtn?.addEventListener("click", async () => {
       if (!indexData) indexData = await G.loadCountriesIndex(true);
@@ -286,7 +307,11 @@
       apply.className = "btn-mini gold";
       apply.textContent = t("js.paste.apply");
       apply.addEventListener("click", () => {
-        mutate([...st.selected, ...matched]);
+        const curSet = new Set(G.loadState().selected);
+        const newlyAdded = [...matched].filter((k) => !curSet.has(k));
+        if (newlyAdded.length) {
+          applyUndoable({ addCountries: newlyAdded }, { removeCountries: newlyAdded });
+        }
         pastePreview.hidden = true;
         G.toast(t("js.toast.countries_added", matched.size));
       });

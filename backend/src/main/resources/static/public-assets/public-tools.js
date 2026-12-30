@@ -4,7 +4,9 @@
   const G = window.TripventoryGuest;
   if (!G) return;
   const { t, LOCALE, PREFIX, foldToken, greatCircleKm } = G;
-  const INVITE_STORE_KEY = "tripventory.compare_invite.v1";
+  const INVITE_STORE_V1 = "tripventory.compare_invite.v1";
+  const INVITE_STORE_KEY = "tripventory.compare_invites.v2";
+  const INVITE_PROBE_KEY = "tripventory.compare_invite._probe";
 
   // Shared DNA predicates match server PublicCatalogueEngines exactly (A3 parity).
   function evaluateTravelDnaLocal(selectedKeys, indexData) {
@@ -111,7 +113,7 @@
     return out.sort((a, b) => (b.evidenceCount - a.evidenceCount) || a.id.localeCompare(b.id));
   }
 
-  // --- Compare Our Worlds (A3 local comparison + A4 revocable invitations & pure-JS QR) ---
+  // --- Compare Our Worlds (A3 local comparison + multi-invite revocable invitations & pure-JS QR) ---
   const cmpRun = document.getElementById("cmp-run");
   if (cmpRun) {
     const aEl = document.getElementById("cmp-a");
@@ -121,15 +123,9 @@
     const mapEl = document.getElementById("cmp-map");
     const discEl = document.getElementById("cmp-invite-disclosure");
     const createBtn = document.getElementById("cmp-create-invite");
-    const revokeBtn = document.getElementById("cmp-revoke-invite");
-    const activeWrap = document.getElementById("cmp-invite-active");
-    const expiryEl = document.getElementById("cmp-invite-expiry");
-    const qrBox = document.getElementById("cmp-qr-box");
-    const copyBtn = document.getElementById("cmp-copy-invite");
-    const shareBtn = document.getElementById("cmp-share-invite");
-    const manualWrap = document.getElementById("cmp-manual-copy-wrap");
-    const manualInput = document.getElementById("cmp-manual-copy-input");
     const inviteStatus = document.getElementById("cmp-invite-status");
+    const inviteListWrap = document.getElementById("cmp-invite-list-wrap");
+    const inviteListEl = document.getElementById("cmp-invite-list");
     const inviteBanner = document.getElementById("cmp-invite-banner");
     const inviteBannerText = document.getElementById("cmp-invite-banner-text");
     const legacyBanner = document.getElementById("cmp-legacy-banner");
@@ -137,56 +133,296 @@
     const legacyDismissBtn = document.getElementById("cmp-legacy-dismiss");
 
     let indexData = null;
-    let activeShareUrl = null;
     let pendingLegacyPayload = null;
+    let createInFlight = false;
+    let openQrToken = null;
+    let activeRecipientToken = null;
+    let recipientBannerActive = false;
 
     function parseTokens(raw) {
       return String(raw || "").split(/[,;\n]+/).map((s) => s.trim()).filter(Boolean);
     }
 
+    function canPersistInvites() {
+      try {
+        const probeVal = "ok:" + Date.now();
+        localStorage.setItem(INVITE_PROBE_KEY, probeVal);
+        const readBack = localStorage.getItem(INVITE_PROBE_KEY);
+        localStorage.removeItem(INVITE_PROBE_KEY);
+        return readBack === probeVal;
+      } catch (_) {
+        return false;
+      }
+    }
+
+    function readStoredInvites() {
+      let list = [];
+      try {
+        const raw = localStorage.getItem(INVITE_STORE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            list = parsed.filter((o) => o && typeof o.shareToken === "string" && o.shareToken && typeof o.manageToken === "string" && o.manageToken);
+          }
+        }
+      } catch (_) {}
+
+      // Seamless legacy v1 migration without dropping previously issued active invite.
+      try {
+        const rawV1 = localStorage.getItem(INVITE_STORE_V1);
+        if (rawV1) {
+          const v1 = JSON.parse(rawV1);
+          if (v1 && v1.shareToken && v1.manageToken && !list.some((x) => x.shareToken === v1.shareToken)) {
+            list.unshift({
+              shareToken: v1.shareToken,
+              manageToken: v1.manageToken,
+              expiresAt: v1.expiresAt || "",
+              definition: v1.definition || "UN_193",
+              count: Number.isInteger(v1.count) ? v1.count : null,
+            });
+            if (writeStoredInvites(list)) {
+              localStorage.removeItem(INVITE_STORE_V1);
+            }
+          } else {
+            localStorage.removeItem(INVITE_STORE_V1);
+          }
+        }
+      } catch (_) {}
+      return list;
+    }
+
+    function writeStoredInvites(list) {
+      try {
+        const serialized = JSON.stringify(list);
+        localStorage.setItem(INVITE_STORE_KEY, serialized);
+        const readBack = localStorage.getItem(INVITE_STORE_KEY);
+        if (readBack !== serialized) return false;
+        return true;
+      } catch (_) {
+        return false;
+      }
+    }
+
     function updateDisclosure() {
       if (!discEl) return;
-      const count = parseTokens(aEl?.value).length || G.loadState().selected.length;
+      const count = parseTokens(aEl?.value).length;
       const def = defEl?.value || "UN_193";
       discEl.textContent = t("js.compare.invite_disclosure", count, def, 7);
     }
 
-    function readStoredInvite() {
-      try {
-        const raw = localStorage.getItem(INVITE_STORE_KEY);
-        if (!raw) return null;
-        const o = JSON.parse(raw);
-        if (!o || !o.shareToken || !o.manageToken) return null;
-        return o;
-      } catch (_) { return null; }
+    function formatExpiry(raw) {
+      const d = new Date(raw);
+      return Number.isNaN(d.getTime()) ? String(raw || "") : d.toLocaleDateString(LOCALE, { dateStyle: "medium" });
     }
 
-    function renderActiveInvite(inv) {
-      if (!inv) {
-        activeShareUrl = null;
-        if (activeWrap) activeWrap.hidden = true;
-        if (revokeBtn) revokeBtn.hidden = true;
-        if (qrBox) qrBox.replaceChildren();
-        if (manualWrap) manualWrap.hidden = true;
+    function shareUrlFor(inv) {
+      return `${location.origin}${location.pathname}#invite=${encodeURIComponent(inv.shareToken)}`;
+    }
+
+    function renderInviteList(invites) {
+      if (!inviteListWrap || !inviteListEl) return;
+      inviteListEl.replaceChildren();
+      if (!invites.length) {
+        inviteListWrap.hidden = true;
         return;
       }
-      const url = `${location.origin}${location.pathname}#invite=${encodeURIComponent(inv.shareToken)}`;
-      activeShareUrl = url;
-      const formattedExp = (() => {
-        const d = new Date(inv.expiresAt);
-        return Number.isNaN(d.getTime()) ? inv.expiresAt : d.toLocaleDateString(LOCALE, { dateStyle: "medium" });
-      })();
-      if (expiryEl) expiryEl.textContent = t("js.compare.invite_expires", formattedExp);
-      if (qrBox) {
-        qrBox.replaceChildren();
-        if (window.TripventoryQR) {
-          try { qrBox.appendChild(window.TripventoryQR.toSvgElement(url, 188)); } catch (_) {}
+      inviteListWrap.hidden = false;
+      invites.forEach((inv, idx) => {
+        const card = document.createElement("div");
+        card.className = "invite-card";
+        card.setAttribute("data-invite-index", String(idx));
+
+        const head = document.createElement("div");
+        head.className = "invite-card-head";
+        const meta = document.createElement("strong");
+        meta.className = "small";
+        const countLabel = Number.isInteger(inv.count) ? `${inv.count} · ` : "";
+        meta.textContent = `${countLabel}${inv.definition || "UN_193"}`;
+        const exp = document.createElement("span");
+        exp.className = "micro muted";
+        exp.textContent = t("js.compare.invite_expires", formatExpiry(inv.expiresAt));
+        head.append(meta, exp);
+
+        const url = shareUrlFor(inv);
+        const actions = document.createElement("div");
+        actions.className = "cta-row";
+
+        const copyBtn = document.createElement("button");
+        copyBtn.type = "button";
+        copyBtn.className = "btn-mini";
+        copyBtn.textContent = t("js.compare.invite_copy");
+        copyBtn.setAttribute("data-invite-copy", String(idx));
+
+        const qrToggleBtn = document.createElement("button");
+        qrToggleBtn.type = "button";
+        qrToggleBtn.className = "btn-mini";
+        const isQrOpen = openQrToken === inv.shareToken;
+        qrToggleBtn.textContent = isQrOpen ? t("js.compare.invite_hide_qr") : t("js.compare.invite_show_qr");
+        qrToggleBtn.setAttribute("aria-expanded", isQrOpen ? "true" : "false");
+
+        const revokeBtn = document.createElement("button");
+        revokeBtn.type = "button";
+        revokeBtn.className = "btn-ghost";
+        revokeBtn.textContent = t("js.compare.invite_revoke");
+        revokeBtn.setAttribute("data-invite-revoke", String(idx));
+
+        actions.append(copyBtn, qrToggleBtn);
+        if (typeof navigator.share === "function") {
+          const shareBtn = document.createElement("button");
+          shareBtn.type = "button";
+          shareBtn.className = "btn-mini";
+          shareBtn.textContent = t("js.compare.invite_share");
+          shareBtn.addEventListener("click", async () => {
+            try { await navigator.share({ title: "Tripventory", url }); } catch (_) {}
+          });
+          actions.appendChild(shareBtn);
         }
+        actions.appendChild(revokeBtn);
+
+        const qrWrap = document.createElement("div");
+        qrWrap.className = "qr-box";
+        qrWrap.hidden = !isQrOpen;
+        if (isQrOpen && window.TripventoryQR) {
+          try { qrWrap.appendChild(window.TripventoryQR.toSvgElement(url, 188)); } catch (_) {}
+        }
+
+        const manualWrap = document.createElement("div");
+        manualWrap.hidden = true;
+        const manualLbl = document.createElement("p");
+        manualLbl.className = "micro muted";
+        manualLbl.textContent = t("js.compare.invite_copy_fallback");
+        const manualInput = document.createElement("input");
+        manualInput.type = "text";
+        manualInput.readOnly = true;
+        manualInput.className = "mono-input";
+        manualInput.value = url;
+        manualWrap.append(manualLbl, manualInput);
+
+        copyBtn.addEventListener("click", async () => {
+          try {
+            if (!navigator.clipboard || typeof navigator.clipboard.writeText !== "function") throw new Error("no_clipboard");
+            await navigator.clipboard.writeText(url);
+            manualWrap.hidden = true;
+            if (inviteStatus) inviteStatus.textContent = t("js.compare.invite_copied_ok");
+            G.toast(t("js.compare.invite_copied_ok"));
+          } catch (_) {
+            manualWrap.hidden = false;
+            manualInput.focus();
+            manualInput.select();
+            if (inviteStatus) inviteStatus.textContent = t("js.compare.invite_copy_fallback");
+          }
+        });
+
+        qrToggleBtn.addEventListener("click", () => {
+          openQrToken = openQrToken === inv.shareToken ? null : inv.shareToken;
+          renderInviteList(readStoredInvites());
+        });
+
+        revokeBtn.addEventListener("click", async () => {
+          revokeBtn.disabled = true;
+          try {
+            const res = await fetch("/api/v1/public/compare-invitations/revoke", {
+              method: "POST",
+              cache: "no-store",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ shareToken: inv.shareToken, manageToken: inv.manageToken }),
+            });
+            if (res.status === 204 || res.status === 404) {
+              const remaining = readStoredInvites().filter((x) => x.shareToken !== inv.shareToken);
+              writeStoredInvites(remaining);
+              if (openQrToken === inv.shareToken) openQrToken = null;
+              renderInviteList(remaining);
+              if (inviteStatus) inviteStatus.textContent = t("js.compare.invite_revoked");
+            } else {
+              if (inviteStatus) inviteStatus.textContent = t("js.compare.invite_revoke_failed");
+            }
+          } catch (_) {
+            if (inviteStatus) inviteStatus.textContent = t("js.compare.invite_revoke_failed");
+          } finally {
+            revokeBtn.disabled = false;
+          }
+        });
+
+        card.append(head, actions, qrWrap, manualWrap);
+        inviteListEl.appendChild(card);
+      });
+    }
+
+    async function revalidateStoredInvites() {
+      const stored = readStoredInvites();
+      if (!stored.length) {
+        renderInviteList([]);
+        return;
       }
-      if (manualInput) manualInput.value = url;
-      if (activeWrap) activeWrap.hidden = false;
-      if (revokeBtn) revokeBtn.hidden = false;
-      if (shareBtn) shareBtn.hidden = typeof navigator.share !== "function";
+      // Hide stale QR/copy controls while revalidating expiry and revocation.
+      if (inviteListWrap) inviteListWrap.hidden = true;
+      try {
+        const res = await fetch("/api/v1/public/compare-invitations/status", {
+          method: "POST",
+          cache: "no-store",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ shareTokens: stored.map((i) => i.shareToken) }),
+        });
+        if (!res.ok) {
+          renderInviteList(stored);
+          return;
+        }
+        const data = await res.json();
+        const activeSet = new Set(Array.isArray(data.activeTokens) ? data.activeTokens : []);
+        const filtered = stored.filter((i) => activeSet.has(i.shareToken));
+        if (filtered.length !== stored.length) {
+          writeStoredInvites(filtered);
+          if (openQrToken && !activeSet.has(openQrToken)) openQrToken = null;
+          if (inviteStatus) inviteStatus.textContent = t("js.compare.invite_pruned");
+        }
+        renderInviteList(filtered);
+      } catch (_) {
+        // Offline: keep local management keys intact so owner can revoke later.
+        renderInviteList(stored);
+      }
+    }
+
+    function clearRecipientDisplay() {
+      if (!recipientBannerActive) return;
+      recipientBannerActive = false;
+      if (aEl) aEl.value = "";
+      if (inviteBanner) inviteBanner.hidden = true;
+      if (inviteBannerText) inviteBannerText.textContent = "";
+    }
+
+    async function resolveRecipientToken(shareToken) {
+      if (!inviteBanner || !inviteBannerText || !shareToken) return;
+      try {
+        const res = await fetch("/api/v1/public/compare-invitations/resolve", {
+          method: "POST",
+          cache: "no-store",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ shareToken }),
+        });
+        if (!res.ok) {
+          if (aEl) aEl.value = "";
+          recipientBannerActive = false;
+          inviteBannerText.textContent = t("js.compare.invite_unavailable");
+          inviteBanner.hidden = false;
+          return;
+        }
+        const data = await res.json();
+        if (aEl) aEl.value = (data.countryKeys || []).join(", ");
+        if (defEl && data.definition) defEl.value = data.definition;
+        recipientBannerActive = true;
+        activeRecipientToken = shareToken;
+        const localSt = G.loadState();
+        if (localSt.selected.length && bEl && !bEl.value) bEl.value = localSt.selected.join(", ");
+        inviteBannerText.textContent = t("js.compare.invite_loaded", (data.countryKeys || []).length, data.definition);
+        inviteBanner.hidden = false;
+        updateDisclosure();
+        if (bEl && bEl.value.trim()) runCompare();
+      } catch (_) {
+        if (aEl) aEl.value = "";
+        recipientBannerActive = false;
+        inviteBannerText.textContent = t("js.compare.invite_unavailable");
+        inviteBanner.hidden = false;
+      }
     }
 
     async function runCompare() {
@@ -246,35 +482,8 @@
       const h = location.hash || "";
       if (h.startsWith("#invite=")) {
         const shareToken = decodeURIComponent(h.slice(8)).trim();
-        // Clean token out of address bar history immediately so back-forward cannot leak it.
         history.replaceState(null, "", location.pathname);
-        if (inviteBanner && inviteBannerText) {
-          try {
-            const res = await fetch("/api/v1/public/compare-invitations/resolve", {
-              method: "POST",
-              cache: "no-store",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ shareToken }),
-            });
-            if (!res.ok) {
-              inviteBannerText.textContent = t("js.compare.invite_unavailable");
-              inviteBanner.hidden = false;
-              if (aEl) aEl.value = "";
-              return;
-            }
-            const data = await res.json();
-            if (aEl) aEl.value = (data.countryKeys || []).join(", ");
-            if (defEl && data.definition) defEl.value = data.definition;
-            const localSt = G.loadState();
-            if (localSt.selected.length && bEl && !bEl.value) bEl.value = localSt.selected.join(", ");
-            inviteBannerText.textContent = t("js.compare.invite_loaded", (data.countryKeys || []).length, data.definition);
-            inviteBanner.hidden = false;
-            if (bEl && bEl.value.trim()) runCompare();
-          } catch (_) {
-            inviteBannerText.textContent = t("js.compare.invite_unavailable");
-            inviteBanner.hidden = false;
-          }
-        }
+        await resolveRecipientToken(shareToken);
       } else if (h.startsWith("#cmp=")) {
         try {
           pendingLegacyPayload = JSON.parse(decodeURIComponent(h.slice(5)));
@@ -284,6 +493,7 @@
       } else {
         const st = G.loadState();
         if (st.selected.length && aEl && !aEl.value) aEl.value = st.selected.join(", ");
+        updateDisclosure();
       }
     }
 
@@ -300,11 +510,24 @@
     });
 
     createBtn?.addEventListener("click", async () => {
+      if (createInFlight) return;
       if (!indexData) indexData = await G.loadCountriesIndex(false);
-      const rawA = parseTokens(aEl?.value);
-      const keys = rawA.length ? rawA : G.loadState().selected;
+      // Strict explicit #cmp-a input — NEVER silently substitute G.loadState().selected when cleared (A3).
+      const keys = parseTokens(aEl?.value);
       const def = defEl?.value || "UN_193";
-      if (!keys.length) { G.toast(t("js.compare.empty")); return; }
+      if (!keys.length) {
+        if (inviteStatus) inviteStatus.textContent = t("js.compare.invite_empty_input");
+        G.toast(t("js.compare.invite_empty_input"));
+        return;
+      }
+      // Establish recoverable management path BEFORE creating any server invitation (A3).
+      if (!canPersistInvites()) {
+        createBtn.disabled = true;
+        if (inviteStatus) inviteStatus.textContent = t("js.compare.invite_storage_blocked");
+        return;
+      }
+
+      createInFlight = true;
       createBtn.disabled = true;
       try {
         const res = await fetch("/api/v1/public/compare-invitations", {
@@ -318,60 +541,41 @@
           return;
         }
         const data = await res.json();
-        const saved = { shareToken: data.shareToken, manageToken: data.manageToken, expiresAt: data.expiresAt };
-        try { localStorage.setItem(INVITE_STORE_KEY, JSON.stringify(saved)); } catch (_) {}
-        renderActiveInvite(saved);
+        const saved = {
+          shareToken: data.shareToken,
+          manageToken: data.manageToken,
+          expiresAt: data.expiresAt,
+          definition: data.definition || def,
+          count: Number.isInteger(data.count) ? data.count : keys.length,
+        };
+        const currentList = readStoredInvites().filter((x) => x.shareToken !== saved.shareToken);
+        const nextList = [saved, ...currentList];
+        if (!writeStoredInvites(nextList)) {
+          // Persistence failed AFTER create -> immediately auto-revoke so no unmanageable link stays alive!
+          let autoRevoked = false;
+          try {
+            const revRes = await fetch("/api/v1/public/compare-invitations/revoke", {
+              method: "POST",
+              cache: "no-store",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ shareToken: saved.shareToken, manageToken: saved.manageToken }),
+            });
+            autoRevoked = revRes.status === 204 || revRes.status === 404;
+          } catch (_) {}
+          if (inviteStatus) {
+            inviteStatus.textContent = t(autoRevoked ? "js.compare.invite_persist_revoked" : "js.compare.invite_persist_unrevoked");
+          }
+          return;
+        }
+        openQrToken = saved.shareToken;
+        renderInviteList(nextList);
         if (inviteStatus) inviteStatus.textContent = t("js.compare.invite_created");
       } catch (_) {
         if (inviteStatus) inviteStatus.textContent = t("js.compare.invite_failed");
       } finally {
-        createBtn.disabled = false;
+        createInFlight = false;
+        createBtn.disabled = !canPersistInvites();
       }
-    });
-
-    revokeBtn?.addEventListener("click", async () => {
-      const inv = readStoredInvite();
-      if (!inv) { renderActiveInvite(null); return; }
-      revokeBtn.disabled = true;
-      try {
-        const res = await fetch("/api/v1/public/compare-invitations/revoke", {
-          method: "POST",
-          cache: "no-store",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ shareToken: inv.shareToken, manageToken: inv.manageToken }),
-        });
-        if (res.status === 204 || res.status === 404) {
-          try { localStorage.removeItem(INVITE_STORE_KEY); } catch (_) {}
-          renderActiveInvite(null);
-          if (inviteStatus) inviteStatus.textContent = t("js.compare.invite_revoked");
-        } else {
-          if (inviteStatus) inviteStatus.textContent = t("js.compare.invite_revoke_failed");
-        }
-      } catch (_) {
-        if (inviteStatus) inviteStatus.textContent = t("js.compare.invite_revoke_failed");
-      } finally {
-        revokeBtn.disabled = false;
-      }
-    });
-
-    copyBtn?.addEventListener("click", async () => {
-      if (!activeShareUrl) return;
-      try {
-        if (!navigator.clipboard || typeof navigator.clipboard.writeText !== "function") throw new Error("no_clipboard");
-        await navigator.clipboard.writeText(activeShareUrl);
-        if (manualWrap) manualWrap.hidden = true;
-        if (inviteStatus) inviteStatus.textContent = t("js.compare.invite_copied_ok");
-        G.toast(t("js.compare.invite_copied_ok"));
-      } catch (_) {
-        if (manualWrap) manualWrap.hidden = false;
-        if (manualInput) { manualInput.value = activeShareUrl; manualInput.focus(); manualInput.select(); }
-        if (inviteStatus) inviteStatus.textContent = t("js.compare.invite_copy_fallback");
-      }
-    });
-
-    shareBtn?.addEventListener("click", async () => {
-      if (!activeShareUrl || typeof navigator.share !== "function") return;
-      try { await navigator.share({ title: "Tripventory", url: activeShareUrl }); } catch (_) {}
     });
 
     window.addEventListener("hashchange", () => {
@@ -380,13 +584,29 @@
       }
     });
     window.addEventListener("pageshow", (ev) => {
-      if (ev.persisted) renderActiveInvite(readStoredInvite());
+      if (ev.persisted) {
+        const tok = activeRecipientToken;
+        clearRecipientDisplay();
+        if (tok) resolveRecipientToken(tok);
+        revalidateStoredInvites();
+      }
     });
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") {
+        revalidateStoredInvites();
+      }
+    });
+
+    if (!canPersistInvites() && createBtn) {
+      createBtn.disabled = true;
+      if (inviteStatus) inviteStatus.textContent = t("js.compare.invite_storage_blocked");
+    }
 
     cmpRun.addEventListener("click", runCompare);
     defEl?.addEventListener("change", () => { updateDisclosure(); if (aEl?.value && bEl?.value) runCompare(); });
     aEl?.addEventListener("input", updateDisclosure);
-    renderActiveInvite(readStoredInvite());
+    renderInviteList(readStoredInvites());
+    revalidateStoredInvites();
     updateDisclosure();
     G.loadCountriesIndex(false).then((d) => { indexData = d; handleIncomingHash(); });
   }
@@ -711,26 +931,31 @@
   if (toolPage && mount) {
     const page = toolPage.getAttribute("data-tool-page");
     if (page === "/travel-bingo") {
-      const st = G.loadState();
       mount.className = "bingo-grid";
       mount.replaceChildren();
-      for (let idx = 0; idx < 12; idx++) {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.className = "bingo-tile" + (st.bingo.includes(idx) ? " is-done" : "");
-        b.setAttribute("aria-pressed", st.bingo.includes(idx) ? "true" : "false");
-        b.textContent = t(`js.bingo.tile.${idx}`);
-        b.addEventListener("click", () => {
-          const cur = G.loadState();
-          const i = cur.bingo.indexOf(idx);
-          if (i >= 0) cur.bingo.splice(i, 1); else cur.bingo.push(idx);
-          G.saveState(cur);
-          const done = i < 0;
+      const buttons = [];
+      const syncBingo = () => {
+        const doneSet = new Set(G.loadState().bingo);
+        buttons.forEach((b, idx) => {
+          const done = doneSet.has(idx);
           b.classList.toggle("is-done", done);
           b.setAttribute("aria-pressed", done ? "true" : "false");
         });
+      };
+      for (let idx = 0; idx < 12; idx++) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "bingo-tile";
+        b.textContent = t(`js.bingo.tile.${idx}`);
+        b.addEventListener("click", () => {
+          G.applyDelta({ toggleBingo: { index: idx } });
+          syncBingo();
+        });
+        buttons.push(b);
         mount.append(b);
       }
+      syncBingo();
+      window.addEventListener("tv:guest-changed", syncBingo);
     } else if (page === "/bucket-list") {
       const renderBucket = () => {
         const list = G.loadState().wishlist;

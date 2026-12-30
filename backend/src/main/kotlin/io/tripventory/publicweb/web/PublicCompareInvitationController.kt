@@ -26,8 +26,12 @@ data class RevokeCompareInviteRequest(
     val manageToken: String = "",
 )
 
+data class StatusCompareInvitesRequest(
+    val shareTokens: List<String> = emptyList(),
+)
+
 /**
- * Anonymous, revocable Compare Our Worlds invitation API (A4).
+ * Anonymous, revocable Compare Our Worlds invitation API (A3/A4).
  *
  * All operations use POST JSON bodies so tokens never appear in URLs, query strings,
  * referrers, or access-log paths. Every response is strictly `no-store, private`,
@@ -72,6 +76,12 @@ class PublicCompareInvitationController(
                 "expiresAt" to resolved.expiresAt.toString(),
             )
         )
+    }
+
+    @PostMapping("/status", consumes = [MediaType.APPLICATION_JSON_VALUE], produces = [MediaType.APPLICATION_JSON_VALUE])
+    fun status(@RequestBody req: StatusCompareInvitesRequest): ResponseEntity<Map<String, Any>> {
+        val active = service.activeShareTokens(req.shareTokens)
+        return privateResponse(HttpStatus.OK, mapOf("activeTokens" to active))
     }
 
     @PostMapping("/revoke", consumes = [MediaType.APPLICATION_JSON_VALUE])

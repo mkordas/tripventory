@@ -217,8 +217,8 @@ class PublicGuestMergeController(
         }
 
         val updatedByMapKey = progress.countries.associateBy { it.mapKey.uppercase() }
-        val committedCountries = mutableListOf<String>()
-        val skippedExistingCountries = mutableListOf<String>()
+        val attemptedCountries = mutableListOf<String>()
+        val alreadyPresentCountries = mutableListOf<String>()
         val failedCountries = mutableListOf<MergeFailureItem>()
 
         val seenCountryKeys = mutableSetOf<String>()
@@ -235,7 +235,7 @@ class PublicGuestMergeController(
                 return@forEach
             }
             if (item.visited) {
-                skippedExistingCountries += item.mapKey
+                alreadyPresentCountries += item.mapKey
                 return@forEach
             }
             val mutationId = UUID.nameUUIDFromBytes("guest-merge:country:$userId:$baseMutationId:$resolved".toByteArray(Charsets.UTF_8))
@@ -257,35 +257,36 @@ class PublicGuestMergeController(
                         requireManualVisitFingerprint = true,
                     )
                 )
-                committedCountries += item.mapKey
+                attemptedCountries += item.mapKey
             } catch (_: RuntimeException) {
                 failedCountries += MergeFailureItem(item.mapKey, "persist_failed")
             }
         }
 
-        // Re-read country progress only if we attempted writes to verify outcome honestly.
-        val verifiedCommittedCountries = if (committedCountries.isNotEmpty()) {
+        // Re-read country progress only if we attempted writes. NEVER treat failed read-back as verified saved (A2).
+        val verifiedCountries = mutableListOf<String>()
+        val unverifiedCountries = mutableListOf<MergeFailureItem>()
+        if (attemptedCountries.isNotEmpty()) {
             val verified = try {
                 countryCatalog.progress(userId, "en").countries.associateBy { it.mapKey.uppercase() }
             } catch (_: RuntimeException) {
                 null
             }
             if (verified == null) {
-                committedCountries.toList()
-            } else {
-                val actuallyPersisted = mutableListOf<String>()
-                committedCountries.forEach { key ->
-                    if (verified[key]?.visited == true) actuallyPersisted += key
-                    else failedCountries += MergeFailureItem(key, "verification_failed")
+                attemptedCountries.forEach { key ->
+                    unverifiedCountries += MergeFailureItem(key, "verification_unavailable")
                 }
-                actuallyPersisted
+            } else {
+                attemptedCountries.forEach { key ->
+                    if (verified[key]?.visited == true) verifiedCountries += key
+                    else unverifiedCountries += MergeFailureItem(key, "verification_pending")
+                }
             }
-        } else {
-            emptyList()
         }
 
-        val committedWishlist = mutableListOf<String>()
-        val skippedExistingWishlist = mutableListOf<String>()
+        val verifiedWishlist = mutableListOf<String>()
+        val alreadyPresentWishlist = mutableListOf<String>()
+        val unverifiedWishlist = mutableListOf<MergeFailureItem>()
         val failedWishlist = mutableListOf<MergeFailureItem>()
 
         if (cleanWishlistTokens.isNotEmpty()) {
@@ -309,9 +310,17 @@ class PublicGuestMergeController(
                         return@forEach
                     }
                     if (!seenSlugs.add(place.slug)) return@forEach
-                    val existing = exploreById?.get(placeUuid.toString().lowercase())
-                    if (existing?.currentIntent != null) {
-                        skippedExistingWishlist += place.slug
+                    if (exploreById == null) {
+                        unverifiedWishlist += MergeFailureItem(place.slug, "state_read_unavailable")
+                        return@forEach
+                    }
+                    val placeUuidStr = placeUuid.toString()
+                    val existing = exploreById[placeUuidStr.lowercase()]
+                    if (existing?.currentIntent != null &&
+                        existing.currentIntent?.closedAt == null &&
+                        existing.geoEntityId.equals(placeUuidStr, ignoreCase = true)
+                    ) {
+                        alreadyPresentWishlist += place.slug
                         return@forEach
                     }
                     val expectedRev = existing?.intentRevision ?: "0"
@@ -329,10 +338,33 @@ class PublicGuestMergeController(
                             ),
                             includeUndoContext = true,
                         )
-                        if (result.appliedIntent?.currentIntent != null || result.intentRevision != expectedRev) {
-                            committedWishlist += place.slug
+                        // Strict authoritative receipt check: NEVER treat intentRevision change alone as proof of WANT (A2).
+                        val applied = result.appliedIntent
+                        val confirmedByReceipt = applied != null &&
+                            applied.geoEntityId.equals(placeUuidStr, ignoreCase = true) &&
+                            applied.currentIntent != null &&
+                            applied.currentIntent?.closedAt == null &&
+                            applied.currentIntent?.geoEntityId.equals(placeUuidStr, ignoreCase = true)
+
+                        if (confirmedByReceipt) {
+                            verifiedWishlist += place.slug
                         } else {
-                            failedWishlist += MergeFailureItem(place.slug, "verification_failed")
+                            // Fall back to one fresh read-back before classifying as unverified.
+                            val freshState = try {
+                                exploreService.state(userId).places.firstOrNull {
+                                    it.geoEntityId.equals(placeUuidStr, ignoreCase = true)
+                                }
+                            } catch (_: RuntimeException) {
+                                null
+                            }
+                            when {
+                                freshState?.currentIntent != null && freshState.currentIntent?.closedAt == null ->
+                                    verifiedWishlist += place.slug
+                                freshState == null ->
+                                    unverifiedWishlist += MergeFailureItem(place.slug, "verification_unavailable")
+                                else ->
+                                    unverifiedWishlist += MergeFailureItem(place.slug, "verification_pending")
+                            }
                         }
                     } catch (_: RuntimeException) {
                         failedWishlist += MergeFailureItem(place.slug, "persist_failed")
@@ -341,30 +373,41 @@ class PublicGuestMergeController(
             }
         }
 
-        val totalSucceeded = verifiedCommittedCountries.size + skippedExistingCountries.size +
-            committedWishlist.size + skippedExistingWishlist.size
+        val totalVerified = verifiedCountries.size + alreadyPresentCountries.size +
+            verifiedWishlist.size + alreadyPresentWishlist.size
+        val totalUnverified = unverifiedCountries.size + unverifiedWishlist.size
         val totalFailed = failedCountries.size + failedWishlist.size
         val status = when {
-            totalFailed == 0 -> "ok"
-            totalSucceeded > 0 -> "partial"
+            totalFailed == 0 && totalUnverified == 0 -> "ok"
+            totalVerified == 0 && totalFailed == 0 && totalUnverified > 0 -> "pending_verification"
+            totalVerified > 0 || totalUnverified > 0 -> "partial"
             else -> "failed"
         }
 
         return privateJson(HttpStatus.OK, mapOf(
             "status" to status,
-            "committedCountries" to verifiedCommittedCountries,
-            "skippedExistingCountries" to skippedExistingCountries,
+            "clientMutationId" to baseMutationId,
+            "verifiedCountries" to verifiedCountries,
+            "alreadyPresentCountries" to alreadyPresentCountries,
+            "unverifiedCountries" to unverifiedCountries,
             "failedCountries" to failedCountries,
-            "committedWishlist" to committedWishlist,
-            "skippedExistingWishlist" to skippedExistingWishlist,
+            "verifiedWishlist" to verifiedWishlist,
+            "alreadyPresentWishlist" to alreadyPresentWishlist,
+            "unverifiedWishlist" to unverifiedWishlist,
             "failedWishlist" to failedWishlist,
             // Backward-compatible keys
-            "committedKeys" to verifiedCommittedCountries,
-            "skippedExistingKeys" to skippedExistingCountries,
+            "committedCountries" to verifiedCountries,
+            "skippedExistingCountries" to alreadyPresentCountries,
+            "committedWishlist" to verifiedWishlist,
+            "skippedExistingWishlist" to alreadyPresentWishlist,
+            "committedKeys" to verifiedCountries,
+            "skippedExistingKeys" to alreadyPresentCountries,
             "failedKeys" to failedCountries.map { it.item },
-            "persistedCount" to (verifiedCommittedCountries.size + committedWishlist.size),
-            "persistedCountryCount" to verifiedCommittedCountries.size,
-            "persistedWishlistCount" to committedWishlist.size,
+            "persistedCount" to (verifiedCountries.size + verifiedWishlist.size),
+            "persistedCountryCount" to verifiedCountries.size,
+            "persistedWishlistCount" to verifiedWishlist.size,
+            "unverifiedCount" to totalUnverified,
+            "failedCount" to totalFailed,
         ))
     }
 

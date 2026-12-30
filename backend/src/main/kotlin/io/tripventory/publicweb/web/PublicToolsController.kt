@@ -97,6 +97,7 @@ class PublicToolsController(
             <div class="cta-row">
               <button type="button" id="guest-merge-preview-btn" class="btn-secondary">${msg(loc, "js.merge.preview_cta")}</button>
               <button type="button" id="guest-merge-confirm-btn" class="btn-primary" hidden>${msg(loc, "js.merge.confirm_cta")}</button>
+              <button type="button" id="guest-merge-retry-btn" class="btn-primary" hidden>${msg(loc, "js.merge.retry_cta")}</button>
               <button type="button" id="guest-merge-clear-saved-btn" class="btn-secondary" hidden>${msg(loc, "js.merge.clear_saved_cta")}</button>
               <a id="guest-merge-signin-link" class="btn-secondary" href="/app/" hidden>${msg(loc, "js.merge.signin_cta")}</a>
               <button type="button" id="guest-merge-cancel-btn" class="btn-ghost">${msg(loc, "js.merge.discard_cta")}</button>
@@ -277,21 +278,12 @@ class PublicToolsController(
               <p id="cmp-invite-disclosure" class="micro muted"></p>
               <div class="cta-row">
                 <button type="button" id="cmp-create-invite" class="btn-secondary">${msg(loc, "js.compare.create_invite")}</button>
-                <button type="button" id="cmp-revoke-invite" class="btn-ghost" hidden>${msg(loc, "js.compare.invite_revoke")}</button>
-              </div>
-              <div id="cmp-invite-active" hidden style="margin-top:12px">
-                <p id="cmp-invite-expiry" class="micro muted"></p>
-                <div id="cmp-qr-box" class="qr-box"></div>
-                <div class="cta-row" style="margin-top:8px">
-                  <button type="button" id="cmp-copy-invite" class="btn-secondary">${msg(loc, "js.compare.invite_copy")}</button>
-                  <button type="button" id="cmp-share-invite" class="btn-ghost" hidden>${msg(loc, "js.compare.invite_share")}</button>
-                </div>
-                <div id="cmp-manual-copy-wrap" hidden style="margin-top:8px">
-                  <p class="micro muted">${msg(loc, "js.compare.invite_copy_fallback")}</p>
-                  <input type="text" id="cmp-manual-copy-input" readonly class="mono-input">
-                </div>
               </div>
               <p id="cmp-invite-status" class="small muted" role="status" aria-live="polite"></p>
+              <div id="cmp-invite-list-wrap" hidden style="margin-top:12px">
+                <h4 class="small muted">${msg(loc, "js.compare.invite_list_heading")}</h4>
+                <div id="cmp-invite-list" class="invite-list"></div>
+              </div>
             </div>
           </div>
         </section>

@@ -223,4 +223,125 @@ class PublicGuestMergeControllerTest {
         ctrl.commit(GuestMergeCommitRequest("m1", userId.toString(), emptyList(), listOf(placeSlug), false))
         assertEquals(capturedWants[0].operationId, capturedWants[1].operationId)
     }
+
+    @Test
+    fun `commit treats failed country read-back as pending_verification and never marks it saved`() {
+        val currentUser = Mockito.mock(CurrentUserProvider::class.java)
+        val countryCatalog = Mockito.mock(CountryCatalogService::class.java)
+        val mapper = JsonMapper.builder().build()
+        var progressCalls = 0
+        val sync = Mockito.mock(SyncMutationService::class.java) { inv ->
+            if (inv.method.name == "apply") mapper.createObjectNode() else Mockito.RETURNS_DEFAULTS.answer(inv)
+        }
+        Mockito.`when`(currentUser.requireUserId()).thenReturn(userId)
+        Mockito.`when`(countryCatalog.progress(userId, "en")).thenAnswer {
+            progressCalls++
+            if (progressCalls == 1) progress(allowManual = true, polVisited = true, itaVisited = false)
+            else throw RuntimeException("simulated_readback_outage")
+        }
+        val ctrl = PublicGuestMergeController(
+            currentUser = currentUser,
+            countryCatalog = countryCatalog,
+            syncMutation = sync,
+            publicCatalogue = catalogue,
+        )
+
+        val resp = ctrl.commit(GuestMergeCommitRequest("m-unverified-c", userId.toString(), listOf("ITA"), emptyList(), true))
+        assertEquals(HttpStatus.OK, resp.statusCode)
+        val body = resp.body!!
+        assertEquals("pending_verification", body["status"])
+        assertEquals(emptyList<String>(), body["verifiedCountries"])
+        assertEquals(emptyList<String>(), body["committedCountries"])
+        assertEquals(0, body["persistedCountryCount"])
+        assertEquals(1, body["unverifiedCount"])
+        assertEquals(1, (body["unverifiedCountries"] as List<*>).size)
+    }
+
+    @Test
+    fun `commit rejects bare wishlist revision change when appliedIntent currentIntent is null`() {
+        val currentUser = Mockito.mock(CurrentUserProvider::class.java)
+        val countryCatalog = Mockito.mock(CountryCatalogService::class.java)
+        val sync = Mockito.mock(SyncMutationService::class.java)
+        val placeSlug = catalogue.places.first().slug
+        val explore = Mockito.mock(ExploreService::class.java) { inv ->
+            when (inv.method.name) {
+                "state" -> ExploreStateDto("ed1", "r1", emptyList())
+                "mutate" -> WantMutationResultDto(
+                    intentRevision = "rev-changed-but-cleared",
+                    appliedIntent = WantAppliedIntentDto(placeColosseumId.toString(), currentIntent = null),
+                )
+                else -> Mockito.RETURNS_DEFAULTS.answer(inv)
+            }
+        }
+        Mockito.`when`(currentUser.requireUserId()).thenReturn(userId)
+        Mockito.`when`(countryCatalog.progress(userId, "en")).thenReturn(progress(allowManual = true))
+
+        val ctrl = PublicGuestMergeController(
+            currentUser = currentUser,
+            countryCatalog = countryCatalog,
+            syncMutation = sync,
+            publicCatalogue = catalogue,
+            exploreServiceProvider = exploreProvider(explore),
+            placeIdResolver = { p -> if (p.slug == placeSlug) placeColosseumId else null },
+        )
+
+        val resp = ctrl.commit(GuestMergeCommitRequest("m-unverified-w", userId.toString(), emptyList(), listOf(placeSlug), false))
+        assertEquals(HttpStatus.OK, resp.statusCode)
+        val body = resp.body!!
+        assertEquals("pending_verification", body["status"])
+        assertEquals(emptyList<String>(), body["verifiedWishlist"])
+        assertEquals(emptyList<String>(), body["committedWishlist"])
+        assertEquals(0, body["persistedWishlistCount"])
+        assertEquals(1, body["unverifiedCount"])
+        assertEquals(1, (body["unverifiedWishlist"] as List<*>).size)
+    }
+
+    @Test
+    fun `commit reports mixed verified country and unverified wishlist as partial`() {
+        val currentUser = Mockito.mock(CurrentUserProvider::class.java)
+        val countryCatalog = Mockito.mock(CountryCatalogService::class.java)
+        val mapper = JsonMapper.builder().build()
+        var itaPersisted = false
+        val sync = Mockito.mock(SyncMutationService::class.java) { inv ->
+            if (inv.method.name == "apply") {
+                itaPersisted = true
+                mapper.createObjectNode()
+            } else Mockito.RETURNS_DEFAULTS.answer(inv)
+        }
+        val placeSlug = catalogue.places.first().slug
+        val explore = Mockito.mock(ExploreService::class.java) { inv ->
+            when (inv.method.name) {
+                "state" -> ExploreStateDto("ed1", "r1", emptyList())
+                "mutate" -> WantMutationResultDto(
+                    intentRevision = "rev-2",
+                    appliedIntent = WantAppliedIntentDto(placeColosseumId.toString(), currentIntent = null),
+                )
+                else -> Mockito.RETURNS_DEFAULTS.answer(inv)
+            }
+        }
+        Mockito.`when`(currentUser.requireUserId()).thenReturn(userId)
+        Mockito.`when`(countryCatalog.progress(userId, "en")).thenAnswer {
+            progress(allowManual = true, polVisited = true, itaVisited = itaPersisted)
+        }
+
+        val ctrl = PublicGuestMergeController(
+            currentUser = currentUser,
+            countryCatalog = countryCatalog,
+            syncMutation = sync,
+            publicCatalogue = catalogue,
+            exploreServiceProvider = exploreProvider(explore),
+            placeIdResolver = { p -> if (p.slug == placeSlug) placeColosseumId else null },
+        )
+
+        val resp = ctrl.commit(GuestMergeCommitRequest("m-mixed-unverified", userId.toString(), listOf("ITA"), listOf(placeSlug), true))
+        assertEquals(HttpStatus.OK, resp.statusCode)
+        val body = resp.body!!
+        assertEquals("partial", body["status"])
+        assertEquals(listOf("ITA"), body["verifiedCountries"])
+        assertEquals(emptyList<String>(), body["verifiedWishlist"])
+        assertEquals(1, body["persistedCountryCount"])
+        assertEquals(0, body["persistedWishlistCount"])
+        assertEquals(1, body["unverifiedCount"])
+        assertEquals(0, body["failedCount"])
+    }
 }
