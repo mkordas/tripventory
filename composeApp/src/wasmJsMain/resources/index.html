@@ -107,6 +107,7 @@
       let recoveryDeadline;
       let attempts = 0;
       const failed = reason => {
+        clearTimeout(recoveryDeadline);
         if (code.textContent.startsWith("TV-WASM-GC")) return;
         const graphicsLost = reason === "WEBGL-LOST";
         report(reason);
