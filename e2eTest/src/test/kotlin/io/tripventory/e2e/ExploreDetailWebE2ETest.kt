@@ -600,10 +600,18 @@ class ExploreDetailWebE2ETest : WebE2ESupport() {
         val wideMap = page.locator("#explore-sight-map")
         val wideSerialPreview = page.locator("[id^='explore-marker-preview-']")
             .filter(Locator.FilterOptions().setHasText("Sagrada"))
+        // The large desktop map deliberately uses a compact bottom-left overlay,
+        // not the below-map card reserved for short phone maps. Keep every edge
+        // inside the viewport and leave enough map exposed for component actions.
+        val wideZoom = page.locator("#explore-map-zoom-in")
         page.waitForCondition {
             val map = wideMap.boundingBox() ?: return@waitForCondition false
             val card = wideSerialPreview.boundingBox() ?: return@waitForCondition false
-            card.y + 1.0 >= map.y + map.height
+            val zoom = wideZoom.boundingBox() ?: return@waitForCondition false
+            card.x >= map.x && card.x + card.width <= map.x + map.width &&
+                card.y >= map.y + 100.0 && card.y + card.height <= map.y + map.height + 1.0 &&
+                card.width <= 340.0 + 1.0 && card.width <= map.width / 2.0 &&
+                card.x + card.width < zoom.x
         }
         captureEvidence("explore-serial-components-wide-dark")
         val choosePoint = wideSerialPreview.locator("[id^='explore-preview-map-link-']")
