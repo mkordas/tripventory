@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:1098": {
+      "owner": "dot-c0838-handoff-recovery",
+      "expectedHead": "9fa303646855234f7bb5783466c6d68320c37013",
+      "baseHead": "859840bf264c96b7d8365fd20edd344054446711",
+      "leaseUntil": "2026-12-30T07:53:33.356Z"
+    }
+  }
 }
