@@ -1,0 +1,28 @@
+{
+  "pr": 1227,
+  "head": "fc1dff9026b2117e246959c259fc5540a3b5bf41",
+  "revision": "fc1dff9026b2117e246959c259fc5540a3b5bf41",
+  "spec": "trips-wide, trips-phone, trips-compact-capture-phone, road-trip-gps-antimeridian-phone, road-trip-gps-antimeridian-zoom-phone, road-trip-pinch-phone, trips-visits-capture-phone, road-trip-detail-capture-phone",
+  "views": [
+    "trips-wide",
+    "trips-phone",
+    "trips-compact-capture-phone",
+    "road-trip-gps-antimeridian-phone",
+    "road-trip-gps-antimeridian-zoom-phone",
+    "road-trip-pinch-phone",
+    "trips-visits-capture-phone",
+    "road-trip-detail-capture-phone"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "road-trip-gps-antimeridian-phone": "mobile",
+    "road-trip-gps-antimeridian-zoom-phone": "mobile",
+    "road-trip-pinch-phone": "mobile",
+    "road-trip-detail-capture-phone": "mobile",
+    "trips-wide": "desktop",
+    "trips-phone": "mobile",
+    "trips-compact-capture-phone": "mobile",
+    "trips-visits-capture-phone": "mobile"
+  },
+  "key": "c1d3070073e8851b"
+}
