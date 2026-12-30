@@ -90,6 +90,24 @@ class AircraftGalleryTest {
         AircraftGallery.sheet("poland-close", shots, 2, 1100, 380)
     }
 
+    /** The largest airlines of the world by passengers, for a comparison with photographs. */
+    @Test
+    fun largestAirlinesOfTheWorldAreDrawnLarge() {
+        val slugs = listOf("american-airlines", "delta-air-lines", "southwest-airlines", "united-airlines", "alaska-airlines", "jetblue-airways", "spirit-airlines", "frontier-airlines", "air-canada",
+            "aeromexico", "volaris", "latam-airlines-chile", "avianca", "azul-brazilian-airlines", "gol-linhas-aereas", "lufthansa", "air-france", "british-airways", "iberia", "vueling",
+            "qatar-airways", "etihad-airways", "saudia", "ethiopian-airlines", "indigo", "air-india", "air-china", "china-eastern-airlines", "china-southern-airlines", "hainan-airlines", "xiamenair",
+            "all-nippon-airways", "japan-airlines", "korean-air", "cathay-pacific", "singapore-airlines", "airasia", "lion-air", "garuda-indonesia", "vietnam-airlines", "vietjet-air", "thai-airways-international",
+            "qantas", "air-new-zealand", "viva", "westjet", "virgin-australia", "cebu-pacific", "extra-afl")
+        val studio = AircraftGallery.studio
+        val shots = studio.catalogue.liveries.filter { it.slug in slugs && it.until.isEmpty() && it.families.isEmpty() }.sortedBy { slugs.indexOf(it.slug) }.flatMap { row ->
+            val type = row.fleet.firstNotNullOfOrNull(studio.catalogue.types::icao)!!
+            val look = studio.resolver.of(type, row.slug)!!
+            listOf(AircraftGallery.Shot("${row.slug} ${type.icao}", look, AircraftView.orbit(0f, 3f, 0f)), AircraftGallery.Shot("", look, AircraftView.orbit(180f, 3f, 0f)))
+        }
+        assertEquals(slugs.size * 2, shots.size)
+        shots.chunked(30).forEachIndexed { i, part -> AircraftGallery.sheet("world-$i", part, 2, 760, 264) }
+    }
+
     /** The airlines that fly the most from Polish airports, large enough to compare with photographs. */
     @Test
     fun airlinesOfPolishAirportsAreDrawnLarge() {

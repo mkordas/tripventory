@@ -208,7 +208,7 @@ class AircraftSystemTest {
         val livery = LiveryLanguage.parse("test", null, LiveryFidelity.NEUTRAL, "base FFFFFF; engine FFFFFF")
         val half = AircraftDecal(8, 4, IntArray(32) { if (it % 8 < 4) 0xffffffff.toInt() else 0 })
         val length = mesh.airframe.engines[0].length
-        val paint = AircraftPaint(mesh, livery, listOf(PlacedDecal(half, 10f, 0.9f, 2f, 0.4f, 0x000000, null, forward = true)), emptyList(),
+        val paint = AircraftPaint(mesh, livery, listOf(PlacedDecal(half, 10f, 0.9f, 2f, 0.4f, 0x000000, null, facing = 1)), emptyList(),
             listOf(PlacedDecal(half, 0.4f * length, 0f, 0.2f * length, 0.3f, 0x000000, null)))
         fun dark(part: Int, u: Float, v: Float, w: Float, x: Float): Boolean { paint.shade(part, u, v, w, x, 0.02f); return paint.green < 0.3f }
         for ((part, x) in listOf(AircraftPart.BODY to 1.7f, AircraftPart.BODY or AircraftPart.LEFT to -1.7f)) {

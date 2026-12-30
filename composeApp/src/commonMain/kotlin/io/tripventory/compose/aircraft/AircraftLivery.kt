@@ -45,7 +45,32 @@ internal enum class LiveryShape(val arguments: IntRange) {
 }
 
 /** One painted shape. [from] and [to] clip it along x. */
-internal class LiveryLayer(val frame: LiveryFrame, val shape: LiveryShape, val color: Int, val alpha: Float, val p: FloatArray, val from: Float, val to: Float, val low: Float, val high: Float)
+internal class LiveryLayer(val frame: LiveryFrame, val shape: LiveryShape, val color: Int, val alpha: Float, val p: FloatArray, val from: Float, val to: Float, val low: Float, val high: Float) {
+    /** The box around a polygon. */
+    val left = bound(0, false); val right = bound(0, true); val bottom = bound(1, false); val top = bound(1, true)
+
+    /** Width of a column of [edges]. */
+    val column = (right - left) / COLUMNS
+
+    /** Edges of a polygon by upright column, each as the place of its end in [p]. A column also knows the edges of its neighbours, for soft borders. */
+    val edges: Array<IntArray> by lazy {
+        Array(COLUMNS) { c ->
+            val a = left + (c - 1) * column; val b = left + (c + 2) * column
+            (p.indices step 2).filter { i -> val x = p[i]; val before = p[(i + p.size - 2) % p.size]; minOf(x, before) <= b && maxOf(x, before) >= a }.toIntArray()
+        }
+    }
+
+    private fun bound(first: Int, most: Boolean): Float {
+        if (shape != LiveryShape.POLY) return 0f
+        var edge = p[first]
+        for (i in first until p.size step 2) edge = if (most) maxOf(edge, p[i]) else minOf(edge, p[i])
+        return edge
+    }
+
+    companion object {
+        const val COLUMNS = 24
+    }
+}
 
 /**
  * A word on both sides. [size] is the height of its capitals as a share of the height of the part it stands [on]: the body, the fin, the engine cowl or the wing tip device.
@@ -58,8 +83,8 @@ internal class LiveryTitle(val on: LiveryFrame, val text: String, val font: Stri
 }
 
 /** The airline mark. [size] is a share of the height of the part it stands [on]: the body, the fin or the wing tip device. [ink] paints it in one colour that runs into [fade] towards the bottom.
- * A mark that looks [forward] is drawn as it is on the left side and mirrored on the right one, so it always faces the nose. Only marks that really do so on the aircraft may use it. */
-internal class LiveryMark(val on: LiveryFrame, val x: Float, val y: Float, val size: Float, val ink: Int?, val plate: Int?, val fade: Int? = null, val forward: Boolean = false) {
+ * [facing] keeps a mark looking at the nose: 1 when its artwork looks left, so the right side is mirrored, -1 when it looks right, so the left side is. Only marks that really do so on the aircraft may use it. */
+internal class LiveryMark(val on: LiveryFrame, val x: Float, val y: Float, val size: Float, val ink: Int?, val plate: Int?, val fade: Int? = null, val facing: Int = 0) {
     val onFin: Boolean get() = on == LiveryFrame.FIN
 }
 
@@ -94,7 +119,7 @@ internal class LiveryRow(
  *
  * `base RRGGBB`, `belly RRGGBB [line]`, `tail`, `engine`, `tip`, `wing` set the plain colours;
  * `title "Text" colour x y size [font] [slant] [spacing] [turn] [stay]` writes on both sides of the body and `word` on the fin, `cowl` on the engines (x from the lip, y from -1 to 1) and `tag` on the wing tip devices;
- * `mark b|f|w x y size [ink[>fade]|-] [plate|-] [forward]` places the airline mark on the body, the fin or the wing tip devices;
+ * `mark b|f|w x y size [ink[>fade]|-] [plate|-] [left|right]` places the airline mark on the body, the fin or the wing tip devices, and says which way its artwork looks if it must face the nose on both sides;
  * `f:shape colour numbers… [x=a..b] [y=a..b] [@alpha]` paints a [LiveryShape] in a [LiveryFrame].
  */
 internal object LiveryLanguage {
@@ -134,7 +159,7 @@ internal object LiveryLanguage {
                     number(9, 0f), words.getOrNull(10) == "stay")
                 "mark" -> marks += LiveryMark(when (words[1]) { "f" -> LiveryFrame.FIN; "w" -> LiveryFrame.TIP; else -> LiveryFrame.BODY }, number(2, 0f), number(3, 0.5f), number(4, 0.5f),
                     words.getOrNull(5)?.takeIf { it != "-" }?.let { color(it.substringBefore('>')) }, words.getOrNull(6)?.takeIf { it != "-" }?.let(::color),
-                    words.getOrNull(5)?.substringAfter('>', "")?.takeIf(String::isNotEmpty)?.let(::color), words.getOrNull(7) == "forward")
+                    words.getOrNull(5)?.substringAfter('>', "")?.takeIf(String::isNotEmpty)?.let(::color), when (words.getOrNull(7)) { "left" -> 1; "right" -> -1; else -> 0 })
                 else -> layers += layer(id, words)
             }
         }

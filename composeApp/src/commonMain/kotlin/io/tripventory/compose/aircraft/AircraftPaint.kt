@@ -67,7 +67,7 @@ internal val LINEAR = FloatArray(256) { (it / 255f) * (it / 255f) }
 /** A decal placed on the body or on the fin: centre in metres, size in metres. */
 internal class PlacedDecal(val decal: AircraftDecal, /** On the left side. */ val y: Float, val height: Float, val halfWidth: Float, val halfHeight: Float, val ink: Int?, val plate: Int?,
                            /** On the right side: words that follow each other change places, so that both sides read in the same order. */ val rightY: Float = y, turn: Float = 0f,
-                           /** The colour that [ink] runs into at the bottom. */ val fade: Int? = null, val forward: Boolean = false) {
+                           /** The colour that [ink] runs into at the bottom. */ val fade: Int? = null, /** See [LiveryMark.facing]. */ val facing: Int = 0) {
     val cos = cos(turn * PI.toFloat() / 180); val sin = sin(turn * PI.toFloat() / 180)
 }
 
@@ -312,7 +312,7 @@ internal class AircraftPaint(val mesh: AircraftMesh, val livery: AircraftLivery,
             val dx = across / d.halfWidth; val dy = up / d.halfHeight
             mix(it, cover((sqrt(dx * dx + dy * dy) - 1.14f) * d.halfHeight, px))
         }
-        d.decal.sample((if (d.forward && !left) -across else across) / (2 * d.halfWidth) + 0.5f, 0.5f - up / (2 * d.halfHeight), px / (2 * d.halfWidth), sample)
+        d.decal.sample((if (d.facing == (if (left) -1 else 1)) -across else across) / (2 * d.halfWidth) + 0.5f, 0.5f - up / (2 * d.halfHeight), px / (2 * d.halfWidth), sample)
         val alpha = sample[3]
         if (alpha <= 0f) return
         if (d.ink != null && d.fade != null) {
@@ -355,7 +355,7 @@ internal class AircraftPaint(val mesh: AircraftMesh, val livery: AircraftLivery,
             LiveryShape.WAVE -> cover(y - (p[0] + p[1] * sin((x / p[2] + q(3)) * 2 * PI.toFloat()) + q(4) * x), px)
             LiveryShape.DISC -> { val dx = (x - p[0]) * aspect; val dy = y - p[1]; cover(sqrt(dx * dx + dy * dy) - p[2], px) }
             LiveryShape.RING -> { val dx = (x - p[0]) * aspect; val dy = y - p[1]; cover(abs(sqrt(dx * dx + dy * dy) - p[2]) - p[3] / 2, px) }
-            LiveryShape.POLY -> polygon(p, x, y, px, aspect)
+            LiveryShape.POLY -> polygon(l, x, y, px, aspect)
             LiveryShape.FADE -> { val t = (((if (q(2) > 0f) y else x) - p[0]) / (p[1] - p[0])).coerceIn(0f, 1f); t * t * (3 - 2 * t) }
             LiveryShape.STRIPES -> { val s = (x * aspect + y * p[2]) / sqrt(1 + p[2] * p[2]) / p[0] + q(3); val t = abs(s - floor(s) - 0.5f); cover((t - p[1] / 2) * p[0], px) }
             LiveryShape.DOTS -> {
@@ -377,20 +377,32 @@ internal class AircraftPaint(val mesh: AircraftMesh, val livery: AircraftLivery,
         if (c > 0f) mix(l.color, c * l.alpha)
     }
 
-    private fun polygon(p: FloatArray, x: Float, y: Float, px: Float, aspect: Float): Float {
+    /** Looks only at the edges near the sample's column: a long smooth shape has many, and every point of the body asks. */
+    private fun polygon(l: LiveryLayer, x: Float, y: Float, px: Float, aspect: Float): Float {
+        val reach = px * 0.5f
+        val across = reach / aspect
+        if (x < l.left - across || x > l.right + across || y < l.bottom - reach || y > l.top + reach) return 0f
+        val p = l.p
+        // A sample wider than a column would miss edges that lie further away.
+        val near = if (across <= l.column) l.edges[((x - l.left) / l.column).toInt().coerceIn(0, LiveryLayer.COLUMNS - 1)] else null
+        val count = near?.size ?: (p.size / 2)
         var inside = false
-        var near = Float.MAX_VALUE
-        var j = p.size - 2
-        for (i in p.indices step 2) {
-            val ax = (p[i] - x) * aspect; val ay = p[i + 1] - y; val bx = (p[j] - x) * aspect; val by = p[j + 1] - y
-            if ((ay > 0) != (by > 0) && 0 < (bx - ax) * (0 - ay) / (by - ay) + ax) inside = !inside
-            val ex = bx - ax; val ey = by - ay
-            val t = (-(ax * ex + ay * ey) / (ex * ex + ey * ey).coerceAtLeast(1e-9f)).coerceIn(0f, 1f)
-            val dx = ax + ex * t; val dy = ay + ey * t
-            near = min(near, dx * dx + dy * dy)
-            j = i
+        var gap = Float.MAX_VALUE
+        for (n in 0 until count) {
+            val i = near?.get(n) ?: (n * 2)
+            val j = if (i == 0) p.size - 2 else i - 2
+            val ax = p[i]; val ay = p[i + 1]; val bx = p[j]; val by = p[j + 1]
+            if ((ax > x) != (bx > x) && y < (by - ay) * (x - ax) / (bx - ax) + ay) inside = !inside
+            if (min(ax, bx) - across <= x && x <= max(ax, bx) + across && min(ay, by) - reach <= y && y <= max(ay, by) + reach) {
+                val ex = (bx - ax) * aspect; val ey = by - ay
+                val rx = (ax - x) * aspect; val ry = ay - y
+                val t = (-(rx * ex + ry * ey) / (ex * ex + ey * ey).coerceAtLeast(1e-9f)).coerceIn(0f, 1f)
+                val dx = rx + ex * t; val dy = ry + ey * t
+                gap = min(gap, dx * dx + dy * dy)
+            }
         }
-        return cover(if (inside) -sqrt(near) else sqrt(near), px)
+        if (gap >= reach * reach) return if (inside) 1f else 0f
+        return cover(if (inside) -sqrt(gap) else sqrt(gap), px)
     }
 
     // endregion

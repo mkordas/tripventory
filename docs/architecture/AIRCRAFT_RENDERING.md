@@ -53,7 +53,7 @@ The operating airline comes first. The seller is used only when the operator is 
 
 **Honesty:** the flight page says in words whether the livery is simplified, composed or unknown, and that the actual aircraft may have looked different. An unknown type shows only the tail of the airline and names no model. On the globe and in the film an unknown type keeps its plain silhouette.
 
-**Sides:** words and marks read the same on both sides. A mark is mirrored on the right side only when the livery says `forward`, and only when photographs of both sides show it, as with the harp of Ryanair. The crane of LOT is not mirrored. Words and marks may also stand on engine cowls (`cowl`) and on upright wing tips (`tag`, `mark w`).
+**Sides:** words and marks read the same on both sides. A mark is mirrored on one side only when the livery says which way its artwork looks (`left` or `right`), because the real one faces the nose on both sides, as with the harp of Ryanair. The crane of LOT is not mirrored. Words and marks may also stand on engine cowls (`cowl`) and on upright wing tips (`tag`, `mark w`).
 
 ## Which aircraft on a card
 
@@ -81,17 +81,17 @@ A film file holds the type and the airline of a leg, never the registration.
 | ICAO types with geometry | 176 of 176 |
 | IATA types with geometry | 71 of 71 |
 | All known types / airframes / families | 199 / 174 / 85 |
-| Airlines with a described livery | 175 of 304 |
-| Airlines with a composed livery | 119 of 304 |
+| Airlines with a described livery | 176 of 304 |
+| Airlines with a composed livery | 118 of 304 |
 | Neutral, because the mark is not bundled yet | 10 of 304 |
-| Livery rows, with older designs and airlines that no longer fly | 182 |
+| Livery rows, with older designs and airlines that no longer fly | 187 |
 | Registrations with their own design | 8 |
 
-**Size.** The production web build grew by 276,960 bytes, from 36,040,882 to 36,317,842. That is about 100 KB after gzip: 51 KB of code, 46 KB of tables and 2 KB of texts. Android and iOS packages were not measured.
+**Size.** The production web build grew by 276,960 bytes, from 36,040,882 to 36,317,842. That is about 100 KB after gzip: 51 KB of code, 46 KB of tables and 2 KB of texts. Android and iOS packages were not measured. The tables have since grown to 53 KB after gzip.
 
 **Triangles** (fewest / median / most of all airframes): 290 / 472 / 1,288 at level 0, 896 / 1,516 / 2,852 at level 1, 2,476 / 3,784 / 6,076 at level 2, 5,732 / 8,076 / 11,584 at level 3. Only large freighters exceed the targets of 500, 2,000 and 6,000 by much; the An-225 is the largest.
 
-**Time** on one core of a cloud machine, JVM, median: card of 472×224 pixels 20 ms, once; still stage of 1080×526 pixels 58 ms; aircraft in a film, 216 pixels, 3.7 ms per frame; mesh at most 0.5 ms.
+**Time** on one core of a cloud machine, JVM, median: card of 472×224 pixels 20 ms, once; still stage of 1080×526 pixels 58 ms; aircraft in a film, 216 pixels, 3.7 ms per frame; mesh at most 0.5 ms. Liveries with long curved shapes used to cost up to 156 ms at 1080×526; only the edges near a sample are measured now, which brings the same pixels to 43 to 64 ms for eight liveries tried.
 
 **Memory:** 1.3 MB of raster buffers, 3.2 MB of shared parts after a varied session, at most 12 MB of thumbnails.
 

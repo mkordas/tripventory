@@ -137,7 +137,7 @@ internal object AircraftDecalPlacer {
                 while (2 * halfWidth * scale > (trail() - lead()) * 0.92f && scale > 0.45f) scale *= 0.96f
                 centre = centre.coerceIn(lead() + halfWidth * scale, maxOf(lead() + halfWidth * scale, trail() - halfWidth * scale))
             }
-            fin += PlacedDecal(decal, centre, mesh.finRootZ + height, halfWidth * scale, halfHeight * scale, ink, plate, turn = turn, fade = mark?.fade, forward = mark?.forward == true)
+            fin += PlacedDecal(decal, centre, mesh.finRootZ + height, halfWidth * scale, halfHeight * scale, ink, plate, turn = turn, fade = mark?.fade, facing = mark?.facing ?: 0)
         }
         val cowl = ArrayList<PlacedDecal>()
         val tip = ArrayList<PlacedDecal>()
@@ -148,14 +148,14 @@ internal object AircraftDecalPlacer {
             if (mark == null) continue
             if (m.on == LiveryFrame.TIP) {
                 val halfHeight = m.size * a.tipSize / 2
-                if (upright) tip += PlacedDecal(mark, m.x * a.tipSize, m.y * a.tipSize, halfHeight * mark.width / mark.height, halfHeight, m.ink, null, forward = m.forward)
+                if (upright) tip += PlacedDecal(mark, m.x * a.tipSize, m.y * a.tipSize, halfHeight * mark.width / mark.height, halfHeight, m.ink, null, facing = m.facing)
                 continue
             }
             val unit = if (m.onFin) a.finHeight else a.height
             val halfHeight = m.size * unit / 2
             val halfWidth = halfHeight * mark.width / mark.height
             if (m.onFin) onFin(mark, m.x, m.y, halfWidth, halfHeight, m.ink, m.plate, mark = m)
-            else body += PlacedDecal(mark, m.x * a.length, AircraftPaint.arc(a, m.y), halfWidth, halfHeight, m.ink, m.plate, fade = m.fade, forward = m.forward)
+            else body += PlacedDecal(mark, m.x * a.length, AircraftPaint.arc(a, m.y), halfWidth, halfHeight, m.ink, m.plate, fade = m.fade, facing = m.facing)
         }
         var next = (a.doors[0].takeIf { it < 0.25f } ?: 0.08f) * a.length + 0.9f
         class Line(val word: AircraftGlyphs.Word, val y: Float, val halfWidth: Float, val halfHeight: Float, val title: LiveryTitle)
