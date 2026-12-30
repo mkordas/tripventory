@@ -462,6 +462,10 @@ internal fun AppRouteHost(
             if (isOverviewPage && route != AppRoute.Trash && route !is AppRoute.TravelStory) {
                 OverviewAnchor(route, mainListState, overviewItemsBeforeWidgets)
             }
+            // Recreate the browser list root for a rarity detail round trip; its
+            // lazy subtrees otherwise retain a stale scroll-relative semantics origin.
+            // The hoisted mainListState and captured anchor remain unchanged.
+            androidx.compose.runtime.key(isolateOverviewRarityListRoot(route, platformNeedsOverviewSemanticsRebind())) {
             androidx.compose.foundation.text.selection.SelectionContainer { LazyColumn(
                 state = mainListState,
                 modifier = Modifier.widthIn(max = mainContentMaxWidth).fillMaxSize().testTag("main-scroll-list").then(rarityNavigation.listModifier),
@@ -952,7 +956,7 @@ internal fun AppRouteHost(
                 }
                 geoNamesAttributionItem(route, selectedDestination, isCountryMemories, isOverviewPage,
                     overviewWidgetsVisible, uriHandler, strings)
-            }}
+            }}}
                             if (chrome.showFloatingCapture && !isFirstRunOverview) {
                                 FloatingActionButton(
                                     onClick = { showQuickCapture = true },

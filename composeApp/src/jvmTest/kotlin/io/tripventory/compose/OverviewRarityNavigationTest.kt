@@ -4,6 +4,7 @@ import io.tripventory.shared.api.RarestFindDto
 import io.tripventory.shared.api.RarestFindKind
 import io.tripventory.shared.api.RarestFindsDto
 import io.tripventory.shared.domain.RarityTier
+import io.tripventory.shared.domain.AppRoute
 import io.tripventory.shared.offline.OfflineCacheStorage
 import io.tripventory.shared.offline.OfflineReadCache
 import androidx.compose.runtime.mutableStateOf
@@ -21,6 +22,15 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class OverviewRarityNavigationTest {
+    @Test
+    fun `only browser rarity detail switches list root identity`() {
+        val rarityDetail = AppRoute.EntityCard("root", overviewRoot = "root")
+        assertTrue(isolateOverviewRarityListRoot(rarityDetail, browser = true))
+        assertFalse(isolateOverviewRarityListRoot(rarityDetail, browser = false))
+        assertFalse(isolateOverviewRarityListRoot(AppRoute.EntityCard("root"), browser = true))
+        assertFalse(isolateOverviewRarityListRoot(AppRoute.Overview, browser = true))
+    }
+
     @Test
     fun `desktop native accessibility does not need the browser shelf rebind`() {
         assertFalse(platformNeedsOverviewSemanticsRebind())

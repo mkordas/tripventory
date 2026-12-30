@@ -165,6 +165,11 @@ internal fun overviewRarityClipped(offset: Int, size: Int, start: Int, end: Int)
     size <= 0 || end <= start || overviewRarityOffset(offset, start, end, size) != offset
 
 /** A browser Forward may re-enter only this same previously captured round trip. */
+/** Only the browser rarity-detail route gets a distinct list composition root.
+ * Returning to Overview recreates its accessibility ancestor while retaining the hoisted scroll state. */
+internal fun isolateOverviewRarityListRoot(route: AppRoute, browser: Boolean): Boolean =
+    browser && (route as? AppRoute.EntityCard)?.overviewRoot != null
+
 internal fun mayRearmOverviewRarity(previousOverview: Boolean, sameRoot: Boolean, currentPayload: Boolean,
     sameGesture: Boolean): Boolean = previousOverview && sameRoot && currentPayload && sameGesture
 
