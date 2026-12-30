@@ -88,15 +88,27 @@ class ExploreMemberEvidenceWebE2ETest : WebE2ESupport() {
                 }
             }
 
-            page.navigate("$webBaseUrl/#/explore/collections")
-            waitForCollectionsAnchor(page)
-            page.locator("#world-set-unesco-sights").waitFor()
-            val batchResponse = page.waitForResponse({ res ->
-                res.request().method() == "POST" && res.url().endsWith("/api/v1/collections/evidence")
-            }) {
-                page.locator("#world-set-toggle-unesco-sights").clickComposeInMainList(minimumStableMillis = 350L)
+            // The card mounts before the visited projection and the deep-link scroll settle.
+            // Expand only after both seeded visits are visible in the collection count.
+            fun openWorldIcons() {
+                waitForCollectionsAnchor(page)
+                val progress = page.locator("#world-set-progress-unesco-sights")
+                assertThat(progress).containsText(
+                    "2 / ${sights.size}",
+                    com.microsoft.playwright.assertions.LocatorAssertions.ContainsTextOptions().setTimeout(15000.0),
+                )
+                val toggle = page.locator("#world-set-toggle-unesco-sights")
+                toggle.scrollComposeInMainList(minimumStableMillis = 350L)
+                assertThat(toggle).hasAttribute("aria-label", "Show items")
+                val response = page.waitForResponse({ res -> isEvidenceRequest(res.request()) }) {
+                    toggle.clickPaintedControl("main-scroll-list")
+                    assertThat(toggle).hasAttribute("aria-label", "Hide items")
+                }
+                assertEquals(200, response.status())
             }
-            assertEquals(200, batchResponse.status())
+
+            page.navigate("$webBaseUrl/#/explore/collections")
+            openWorldIcons()
             assertEquals(1, evidenceBatchRequests, "Visible collected members must resolve in one batch call, never per member")
 
             // Open the owner-scoped evidence sheet from the collected set member.
@@ -184,14 +196,7 @@ class ExploreMemberEvidenceWebE2ETest : WebE2ESupport() {
                 )
             }
             page.reload()
-            waitForCollectionsAnchor(page)
-            page.locator("#world-set-unesco-sights").waitFor()
-            val unavailableRes = page.waitForResponse({ res ->
-                res.request().method() == "POST" && res.url().endsWith("/api/v1/collections/evidence")
-            }) {
-                page.locator("#world-set-toggle-unesco-sights").clickComposeInMainList(minimumStableMillis = 350L)
-            }
-            assertEquals(200, unavailableRes.status())
+            openWorldIcons()
             page.locator("#world-set-member-evidence-unesco-sights-$firstSightId").clickComposeInMainList()
             val unavailable = page.locator("#evidence-sheet-unavailable")
             unavailable.waitFor()
