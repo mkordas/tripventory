@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:1025": {
+      "owner": "dot-c0708-mappa-integration",
+      "expectedHead": "56aea7605c03cd7a7d3158c89b449ce688107b79",
+      "baseHead": "df9be851714fe5a931d440d375e8eddd131a4acc",
+      "leaseUntil": "2026-12-30T06:16:28.871Z"
+    }
+  }
 }
