@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:1179": {
+      "owner": "dot-b2022-airport-contact",
+      "expectedHead": "d81793f125a7ee55c81d76afa76b91b0d1e5eb82",
+      "baseHead": "c5c0f8f27df5aec4d6235ab73facd484a2e2a3c1",
+      "leaseUntil": "2026-12-30T19:31:18.766Z"
+    }
+  }
 }
