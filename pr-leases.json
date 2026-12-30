@@ -1,11 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:1071": {
-      "owner": "dot-b2003-1071-rarity-hydration",
-      "expectedHead": "96eabc1804e24683240191f12af77d8653356b35",
-      "baseHead": "c5c0f8f27df5aec4d6235ab73facd484a2e2a3c1",
-      "leaseUntil": "2026-12-30T19:11:46.972Z"
-    }
-  }
+  "leases": {}
 }
