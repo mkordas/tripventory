@@ -28,7 +28,7 @@ if [[ $# -eq 0 || ${1-} == --help || ${1-} == -h ]] ||
 Usage: scripts/place-art.sh <subcommand> [options]
 
   pack [--src <dir>] [--out <dir>] [--max-chunk-bytes <bytes>]
-  validate (--shard <name> | --final | --featured) [--art-root <dir>]
+  validate (--shard <name> | --final | --featured | --featured-release) [--art-root <dir>]
   sheet --shard <name> [--out <file>] [--art-root <dir>]
   recognize prepare --shard <name> [--art-key <key>] [--out <dir>] [--seed <seed>] [--art-root <dir>]
   recognize record --key <answer-key.json> (--item <id> --choice <choice> | --answers <json>)

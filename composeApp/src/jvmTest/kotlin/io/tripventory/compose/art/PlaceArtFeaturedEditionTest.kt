@@ -106,6 +106,78 @@ class PlaceArtFeaturedEditionTest {
         assertEquals(2, runPlaceArtCli(listOf("validate", "--featured", "--shard", "golden"), root))
     }
 
+    @Test
+    fun featuredManifestRejectsMalformedJsonShapesWithoutThrowing() {
+        withCopiedEdition { root, artRoot ->
+            val file = File(artRoot, PlaceArtFeaturedEdition.MANIFEST_NAME)
+            val original = prettyJson.parseToJsonElement(file.readText()).jsonObject
+            val malformed = listOf("[]",
+                JsonObject(original + ("schemaVersion" to JsonArray(emptyList()))).toString(),
+                JsonObject(original + ("denominator" to JsonPrimitive("24"))).toString(),
+                JsonObject(original + ("artKeys" to JsonArray(listOf(JsonObject(emptyMap()))))).toString())
+            for (raw in malformed) {
+                file.writeText(raw)
+                val edition = PlaceArtEditionLoader.load(root, artRoot)
+                assertTrue(PlaceArtFeaturedEdition.identityErrors(edition).isNotEmpty(), raw)
+            }
+        }
+    }
+
+    @Test
+    fun productionCoverageNeverMistakesSourceReviewForRuntimeRelease() {
+        val root = locateRepoRoot()
+        val edition = PlaceArtEditionLoader.load(root, File(root, "catalogue-art"))
+        val actual = PlaceArtFeaturedEdition.runtimeCoverage(edition)
+        assertTrue(actual.errors.isEmpty(), actual.errors.toString())
+        assertEquals(if (actual.releaseReady) 0 else 1, runPlaceArtCli(listOf("validate", "--featured-release"), root))
+        assertEquals(2, runPlaceArtCli(listOf("validate", "--featured-release", "--featured"), root))
+    }
+
+    @Test
+    fun runtimeCoverageDistinguishesPartialFullAndTamperedPacks() {
+        val root = locateRepoRoot()
+        val original = PlaceArtEditionLoader.load(root, File(root, "catalogue-art"))
+        val tmp = Files.createTempDirectory("featured-runtime").toFile()
+        try {
+            val artRoot = File(tmp, "catalogue-art")
+            val edition = original.copy(repoRoot = tmp, artRoot = artRoot)
+            val prod = File(artRoot, "places/production").apply { mkdirs() }
+            val pack = File(tmp, "composeApp/src/commonMain/composeResources/files/art").apply { mkdirs() }
+            fun write(keys: List<String>) {
+                prod.listFiles()?.forEach { it.delete() }
+                pack.listFiles()?.forEach { it.delete() }
+                val drawings = keys.map { key ->
+                    val shard = requireNotNull(original.findShardForArtKey(key))
+                    val reviewed = original.svgFile(shard, key).readText(Charsets.UTF_8)
+                    val target = edition.shardSvgFile(shard, key)
+                    target.parentFile.mkdirs()
+                    target.writeText(reviewed, Charsets.UTF_8)
+                    val packKey = if (key == "sight-taj-mahal") "unesco-0252" else key
+                    File(prod, "$packKey.svg").writeText(reviewed, Charsets.UTF_8)
+                    io.tripventory.shared.art.PlaceArtAuthoring.parse(packKey, reviewed)
+                }
+                val compiled = io.tripventory.shared.art.PlaceArtPack.write(drawings)
+                File(pack, "places-index.bin").writeBytes(compiled.indexBytes)
+                compiled.chunks.forEach { File(pack, it.fileName).writeBytes(it.bytes) }
+            }
+            val three = listOf("sight-eiffel-tower", "sight-matterhorn", "sight-taj-mahal")
+            write(three)
+            val partial = PlaceArtFeaturedEdition.runtimeCoverage(edition)
+            assertTrue(partial.errors.isEmpty(), partial.errors.toString())
+            assertEquals(three.toSet(), partial.verifiedKeys)
+            assertEquals(21, partial.missingKeys.size)
+            assertFalse(partial.releaseReady)
+            write(PlaceArtFeaturedEdition.CANONICAL_KEYS)
+            assertTrue(PlaceArtFeaturedEdition.runtimeCoverage(edition).releaseReady)
+            File(pack, "places-00.bin").appendBytes(byteArrayOf(1))
+            val tampered = PlaceArtFeaturedEdition.runtimeCoverage(edition)
+            assertFalse(tampered.releaseReady)
+            assertTrue(tampered.errors.isNotEmpty())
+        } finally {
+            tmp.deleteRecursively()
+        }
+    }
+
     private fun withCopiedEdition(block: (File, File) -> Unit) {
         val root = locateRepoRoot()
         val tmp = Files.createTempDirectory("place-art-featured").toFile()

@@ -1496,6 +1496,12 @@ def write_artifacts(root: pathlib.Path, overwrite_briefs: bool = False) -> None:
         staged_art.mkdir()
         for name in ("unesco-metadata.tsv", "assignments.tsv"):
             shutil.copyfile(art_dir / name, staged_art / name)
+        # The featured edition is pinned source policy, not a generated output.
+        # Carry the actual bytes into staging; missing or drifted policy must
+        # still fail check_artifacts rather than be silently recreated.
+        featured = art_dir / "featured-edition.json"
+        if featured.is_file():
+            shutil.copyfile(featured, staged_art / featured.name)
         for name, content in outputs.items():
             dest = staged_art / name
             dest.parent.mkdir(parents=True, exist_ok=True)
@@ -1803,11 +1809,15 @@ def check_artifacts(root: pathlib.Path, strict_briefs: bool = False, require_rea
         except json.JSONDecodeError as exc:
             errors.append(f"catalogue-art/featured-edition.json is not valid JSON: {exc}")
         else:
-            keys = featured.get("artKeys")
+            keys = featured.get("artKeys") if isinstance(featured, dict) else None
             if (
-                featured.get("schemaVersion") != 1
+                not isinstance(featured, dict)
+                or set(featured) != {"schemaVersion", "ticket", "edition", "denominator", "artKeys"}
+                or type(featured.get("schemaVersion")) is not int
+                or featured.get("schemaVersion") != 1
                 or featured.get("ticket") != "TV-817"
                 or featured.get("edition") != "golden"
+                or type(featured.get("denominator")) is not int
                 or featured.get("denominator") != 24
                 or keys != list(GOLDEN_ART_KEYS)
             ):

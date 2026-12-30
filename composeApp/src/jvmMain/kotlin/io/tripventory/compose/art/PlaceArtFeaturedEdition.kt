@@ -1,10 +1,13 @@
 package io.tripventory.compose.art
 
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.int
-import kotlinx.serialization.json.jsonArray
+import io.tripventory.shared.art.PlaceArtAuthoring
+import io.tripventory.shared.art.PlaceArtPack
+import io.tripventory.shared.art.PlaceArtPackIndex
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.jsonPrimitive
 import java.io.File
 
 /**
@@ -55,17 +58,20 @@ internal object PlaceArtFeaturedEdition {
         } catch (e: Exception) {
             return listOf("Featured edition manifest is not valid JSON: ${e.message}")
         }
-        val schema = parsed["schemaVersion"]?.jsonPrimitive?.int
-        if (schema != 1) errors += "Featured edition schemaVersion must be 1"
-        val ticket = parsed["ticket"]?.jsonPrimitive?.content
-        if (ticket != "TV-817") errors += "Featured edition ticket must be TV-817"
-        val editionName = parsed["edition"]?.jsonPrimitive?.content
-        if (editionName != "golden") errors += "Featured edition must name the fixed golden edition"
-        val denominator = parsed["denominator"]?.jsonPrimitive?.int
-        if (denominator != DENOMINATOR) {
-            errors += "Featured edition denominator must be $DENOMINATOR, found $denominator"
-        }
-        val keys = parsed["artKeys"]?.jsonArray?.map { it.jsonPrimitive.content }.orEmpty()
+        val fields = setOf("schemaVersion", "ticket", "edition", "denominator", "artKeys")
+        if (parsed.keys != fields) errors += "Featured edition manifest fields must be exactly $fields"
+        fun integer(name: String): Int? =
+            (parsed[name] as? JsonPrimitive)?.takeUnless { it.isString }?.intOrNull
+        fun string(name: String): String? =
+            (parsed[name] as? JsonPrimitive)?.takeIf { it.isString }?.content
+        if (integer("schemaVersion") != 1) errors += "Featured edition schemaVersion must be 1"
+        if (string("ticket") != "TV-817") errors += "Featured edition ticket must be TV-817"
+        if (string("edition") != "golden") errors += "Featured edition must name the fixed golden edition"
+        val denominator = integer("denominator")
+        if (denominator != DENOMINATOR) errors += "Featured edition denominator must be $DENOMINATOR, found $denominator"
+        val entries = parsed["artKeys"] as? JsonArray
+        val keys = entries?.mapNotNull { (it as? JsonPrimitive)?.takeIf { v -> v.isString }?.content }.orEmpty()
+        if (entries == null || entries.size != keys.size) errors += "Featured edition artKeys must be an array of strings"
         if (keys.size != DENOMINATOR) {
             errors += "Featured edition must list exactly $DENOMINATOR keys, found ${keys.size}"
         }
@@ -88,4 +94,57 @@ internal object PlaceArtFeaturedEdition {
         }
         return errors
     }
+
+    data class RuntimeCoverage(val verifiedKeys: Set<String>, val errors: List<String>) {
+        val missingKeys: List<String> get() = CANONICAL_KEYS.filterNot { it in verifiedKeys }
+        val releaseReady: Boolean get() = errors.isEmpty() && missingKeys.isEmpty()
+    }
+
+    /** Source review is not proof of bundled art. Recompile production source and
+     * compare every shipped pack/index byte; count only the exact reviewed drawing.
+     * This read-only check never publishes or promotes artwork. */
+    fun runtimeCoverage(edition: LoadedEdition): RuntimeCoverage {
+        val production = File(edition.repoRoot.canonicalFile, "catalogue-art/places/production")
+        val pack = File(edition.repoRoot.canonicalFile, "composeApp/src/commonMain/composeResources/files/art")
+        if (edition.artRoot.canonicalFile != File(edition.repoRoot, "catalogue-art").canonicalFile) {
+            return RuntimeCoverage(emptySet(), listOf("Release coverage requires the canonical art root"))
+        }
+        return try {
+            val files = production.walkTopDown().filter { it.isFile && it.extension.equals("svg", true) }.toList()
+            val sources = files.associateBy { it.nameWithoutExtension }
+            if (sources.size != files.size || files.any { it.canonicalFile != it.absoluteFile.normalize() }) {
+                return RuntimeCoverage(emptySet(), listOf("Invalid or duplicate production SVG sources"))
+            }
+            val indexFile = File(pack, PlaceArtPackIndex.INDEX_FILE_NAME)
+            val index = PlaceArtPackIndex.decode(indexFile.readBytes())
+            val compiled = PlaceArtPack.write(sources.map { (key, file) ->
+                PlaceArtAuthoring.parse(key, file.readText(Charsets.UTF_8))
+            })
+            val expectedNames = compiled.chunks.map { it.fileName }.toSet() + PlaceArtPackIndex.INDEX_FILE_NAME
+            val actualNames = pack.listFiles()?.filter { it.isFile }?.map { it.name }?.toSet().orEmpty()
+            if (actualNames != expectedNames || !compiled.indexBytes.contentEquals(indexFile.readBytes()) ||
+                compiled.chunks.any { !it.bytes.contentEquals(File(pack, it.fileName).readBytes()) }) {
+                return RuntimeCoverage(emptySet(), listOf("Bundled place-art pack/index does not match canonical production SVGs"))
+            }
+            // Same lookup precedence as the runtime store, including the historic Taj Mahal alias.
+            fun packedKey(key: String): String? {
+                if (index.entryFor(key) != null) return key
+                if (key == "sight-taj-mahal") return listOf("unesco-0252", "unesco-252").firstOrNull { index.entryFor(it) != null }
+                if (!key.startsWith("unesco-")) return null
+                val padded = "unesco-" + key.removePrefix("unesco-").padStart(4, '0')
+                return padded.takeIf { index.entryFor(it) != null }
+            }
+            val verified = CANONICAL_KEYS.filterTo(linkedSetOf()) { key ->
+                val packed = packedKey(key) ?: return@filterTo false
+                val source = sources[packed] ?: return@filterTo false
+                val shard = edition.findShardForArtKey(key) ?: return@filterTo false
+                val reviewed = edition.svgFile(shard, key)
+                reviewed.isFile && source.readBytes().contentEquals(reviewed.readBytes())
+            }
+            RuntimeCoverage(verified, emptyList())
+        } catch (_: Exception) {
+            RuntimeCoverage(emptySet(), listOf("Missing or malformed bundled production place-art source or pack"))
+        }
+    }
+
 }

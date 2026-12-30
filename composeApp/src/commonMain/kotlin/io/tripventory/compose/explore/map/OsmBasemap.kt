@@ -59,6 +59,9 @@ private const val MAX_FALLBACK_LEVELS = 4
 internal fun rememberOsmTileController(
     newClient: () -> HttpClient = { HttpClient() },
 ): OsmTileController<ImageBitmap>? {
+    // A native smoke fixture is isolated to its own composition, including after denial.
+    val fixture = LocalSyntheticOsmTiles.current
+    if (fixture != null) return fixture.takeUnless { it.disabled }
     val key = OsmBasemapRuntime.tileKey
     val denied = OsmBasemapRuntime.providerDenied
     val density = LocalDensity.current.density

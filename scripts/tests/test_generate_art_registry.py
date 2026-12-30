@@ -690,8 +690,31 @@ class GenerateArtRegistryTest(unittest.TestCase):
             svg.unlink()
             self.assertTrue(any("existing SVG" in e for e in gen.check_artifacts(tmp_root)))
             svg.write_text('<svg xmlns="http://www.w3.org/2000/svg"/>', encoding="utf-8")
+            featured = tmp_root / "catalogue-art/featured-edition.json"
+            featured_bytes = featured.read_bytes()
             gen.write_artifacts(tmp_root, overwrite_briefs=False)
             self.assertIn(sample_hash, reg_file.read_text(encoding="utf-8"))
+            self.assertEqual(featured_bytes, featured.read_bytes())
+
+            # Regeneration must validate pinned featured policy from the real
+            # staged bytes, never synthesize or rewrite missing or invalid policy.
+            generated_before = reg_file.read_bytes()
+            try:
+                featured.unlink()
+                with self.assertRaisesRegex(ValueError, "Staged registry invalid: Missing catalogue-art/featured-edition.json"):
+                    gen.write_artifacts(tmp_root)
+                self.assertFalse(featured.exists())
+                self.assertEqual(generated_before, reg_file.read_bytes())
+                for invalid in ([], {"schemaVersion": True}, dict(json.loads(featured_bytes), denominator=24.0)):
+                    invalid_bytes = json.dumps(invalid).encode("utf-8")
+                    featured.write_bytes(invalid_bytes)
+                    with self.assertRaisesRegex(ValueError, "Staged registry invalid: catalogue-art/featured-edition.json must list the exact fixed golden 24"):
+                        gen.write_artifacts(tmp_root)
+                    self.assertEqual(invalid_bytes, featured.read_bytes())
+                    self.assertEqual(generated_before, reg_file.read_bytes())
+            finally:
+                featured.write_bytes(featured_bytes)
+            self.assertEqual([], gen.check_artifacts(tmp_root))
 
             brief_file = tmp_root / "catalogue-art/briefs/non-unesco-01.tsv"
             original = brief_file.read_text(encoding="utf-8")
