@@ -1,7 +1,7 @@
 {
   "pr": 1235,
-  "head": "219d59c9f90233ab58023cc62621aba8d9f63223",
-  "revision": "219d59c9f90233ab58023cc62621aba8d9f63223",
+  "head": "5d7738a5769522c50e9dce9aa8b36f2543ba228f",
+  "revision": "5d7738a5769522c50e9dce9aa8b36f2543ba228f",
   "spec": "flight-provider-times-wide, flight-provider-times-phone",
   "views": [
     "flight-provider-times-wide",
@@ -12,5 +12,5 @@
     "flight-provider-times-wide": "desktop",
     "flight-provider-times-phone": "mobile"
   },
-  "key": "7c3802bd36883ebe"
+  "key": "fab6de5cf39ed4f7"
 }
