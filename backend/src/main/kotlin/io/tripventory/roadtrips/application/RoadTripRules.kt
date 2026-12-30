@@ -67,5 +67,6 @@ data class TrackPointInput(
     val accuracyMeters: Double,
     val altitudeMeters: Double? = null,
     val speedMetersPerSecond: Double? = null,
-    val headingDegrees: Double? = null
+    val headingDegrees: Double? = null,
+    val discontinuityBefore: Boolean = false
 )

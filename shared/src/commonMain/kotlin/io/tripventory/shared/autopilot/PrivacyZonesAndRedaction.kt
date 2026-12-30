@@ -30,6 +30,17 @@ data class LocalPrivacyZone(
 ) {
     override fun toString(): String = "LocalPrivacyZone(id=$id, radius=${radiusMeters.toInt()}m)"
 
+    /** Conservative metric bound for any shortest observed edge touching a protected zone.
+     * An actual intersection implies d(a, center) + d(b, center) <= d(a, b) + 2r.
+     * Uncertain/nonfinite geometry must never be treated as a safe observed edge. */
+    fun crossesEdge(fromLat: Double, fromLon: Double, toLat: Double, toLon: Double): Boolean {
+        val edge = AutopilotGeo.distanceMeters(fromLat, fromLon, toLat, toLon)
+        val from = AutopilotGeo.distanceMeters(fromLat, fromLon, centerLat, centerLon)
+        val to = AutopilotGeo.distanceMeters(toLat, toLon, centerLat, centerLon)
+        return !edge.isFinite() || !from.isFinite() || !to.isFinite() ||
+            from + to <= edge + 2.0 * radiusMeters
+    }
+
     fun contains(lat: Double, lon: Double): Boolean {
         val d = AutopilotGeo.distanceMeters(centerLat, centerLon, lat, lon)
         return d.isFinite() && d <= radiusMeters

@@ -237,7 +237,7 @@ class AutopilotStateMachine(
             seenSampleIds.remove(first)
         }
 
-        val prev = lastSample
+        val prev = lastSample.takeUnless { sample.discontinuityBefore }
         val speed = sample.speedMps ?: prev?.let {
             val dt = (sample.epochMillis - it.epochMillis) / 1000.0
             if (dt > 0.5) AutopilotGeo.distanceMeters(it.latitude, it.longitude, sample.latitude, sample.longitude) / dt else 0.0

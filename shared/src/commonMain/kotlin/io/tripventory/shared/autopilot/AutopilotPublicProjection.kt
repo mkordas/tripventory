@@ -28,7 +28,6 @@ data class PublicPolylineRun(
 data class AutopilotPublicProjectionResult(
     val title: String,
     val runs: List<PublicPolylineRun>,
-    val publicSegments: List<AutopilotSegment>,
     val publicDiscoveries: List<ConfirmedDiscoveryFact>,
     val publicDistanceMeters: Double,
     val hasRedactedContent: Boolean
@@ -39,6 +38,7 @@ data class AutopilotPublicProjectionResult(
 
 object AutopilotPublicProjection {
     private const val MAX_DIRECT_SEQ_GAP = 20L
+    private const val MAX_DIRECT_TIME_GAP_MS = 240_000L
     private const val PUBLIC_PROXIMITY_DEG = 0.02
 
     fun build(
@@ -56,6 +56,8 @@ object AutopilotPublicProjection {
         val privateTimeWindows = privateSegments.map { it.startEpochMillis..it.endEpochMillis } + incognitoWindows
 
         val sortedAll = samples.sortedBy { it.sequenceNo }
+        val markedSequences = sortedAll.filter { it.discontinuityBefore }.map { it.sequenceNo }
+        var markedIndex = 0
         val privateSamples = ArrayList<AutopilotSample>()
         val keptSamples = ArrayList<AutopilotSample>()
 
@@ -78,7 +80,7 @@ object AutopilotPublicProjection {
             keptSamples += s
         }
 
-        val hasRedactedContent = privateSegments.isNotEmpty() ||
+        val redactedSamples = privateSegments.isNotEmpty() ||
             privateSamples.isNotEmpty() ||
             incognitoWindows.isNotEmpty() ||
             (segments.isNotEmpty() && keptSamples.size < sortedAll.size)
@@ -103,12 +105,22 @@ object AutopilotPublicProjection {
                 val crossesPrivateTime = privateTimeWindows.any { w -> prevMs < w.first && currMs > w.last }
                 val crossesPrivateSample = privateSamples.any { ps -> ps.sequenceNo in (prevSeq + 1) until currSeq }
                 val bigSeqGap = (currSeq - prevSeq) > MAX_DIRECT_SEQ_GAP
+                // The recorder drops samples inside privacy zones before allocating a sequence.
+                // Two adjacent public samples can therefore span a protected area. A conservative
+                // metric ellipse includes every point within radius of their shortest route.
+                val crossesZone = privacyZones.any { zone ->
+                    zone.crossesEdge(prev.latitude, prev.longitude, curr.latitude, curr.longitude)
+                }
+                val unobservedTime = currMs <= prevMs || currMs - prevMs > MAX_DIRECT_TIME_GAP_MS
 
                 val currSeg = publicSegments.firstOrNull { currSeq in it.startSequenceNo..it.endSequenceNo }
                 val segChanged = currSeg?.id != currentSeg?.id
                 val modeChanged = (currSeg?.mode ?: AutopilotMode.UNKNOWN) != currentMode
 
-                val hardGap = crossesPrivateSeq || crossesPrivateTime || crossesPrivateSample || bigSeqGap
+                while (markedIndex < markedSequences.size && markedSequences[markedIndex] <= prevSeq) markedIndex++
+                val crossesMarkedPoint = markedIndex < markedSequences.size && markedSequences[markedIndex] <= currSeq
+                val hardGap = crossesMarkedPoint || crossesPrivateSeq || crossesPrivateTime || crossesPrivateSample ||
+                    bigSeqGap || crossesZone || unobservedTime || curr.discontinuityBefore
                 if (hardGap || segChanged || modeChanged) {
                     runs += PublicPolylineRun(
                         mode = currentMode,
@@ -132,34 +144,44 @@ object AutopilotPublicProjection {
             )
         }
 
-        // Filter discoveries strictly so no private-zone or private-segment POI leaks or alters framing.
+        val hasDiscontinuity = runs.any { it.gapBefore } || keptSamples.any { it.discontinuityBefore }
+        val textRedaction = PrivacyRedactionEngine()
+        // The private-time provenance of a discovery matters even if it is geographically
+        // close to a public sample. Do not compare with hidden coordinates: moving a private
+        // route must not change the public output. Unknown time is not proof of public origin.
         val publicDiscoveries = discoveries.filter { d ->
             if (!d.confirmed || d.isAirportOnly || !d.hasCoordinates) return@filter false
             if (!d.latitude.isFinite() || !d.longitude.isFinite() || (d.latitude == 0.0 && d.longitude == 0.0)) return@filter false
             if (privacyZones.any { it.contains(d.latitude, d.longitude) }) return@filter false
-            if (!hasRedactionRules) return@filter true
-            if (keptSamples.isEmpty()) return@filter false
-            val nearestPublic = keptSamples.minOfOrNull {
-                AutopilotGeo.distanceMeters(it.latitude, it.longitude, d.latitude, d.longitude)
-            } ?: Double.POSITIVE_INFINITY
-            val nearestPrivate = privateSamples.minOfOrNull {
-                AutopilotGeo.distanceMeters(it.latitude, it.longitude, d.latitude, d.longitude)
-            } ?: Double.POSITIVE_INFINITY
-            val nearPublic = keptSamples.any {
-                abs(it.latitude - d.latitude) < PUBLIC_PROXIMITY_DEG && abs(it.longitude - d.longitude) < PUBLIC_PROXIMITY_DEG
+            val epoch = d.epochMillis
+            if (privateTimeWindows.isNotEmpty() && (epoch == null || privateTimeWindows.any { epoch in it })) return@filter false
+            if (!hasRedactionRules && !hasDiscontinuity) return@filter true
+            if (hasDiscontinuity && epoch == null) return@filter false
+            runs.any { run ->
+                val samplesInRun = run.samples
+                (epoch == null || epoch in samplesInRun.first().epochMillis..samplesInRun.last().epochMillis) &&
+                    samplesInRun.any {
+                        abs(it.latitude - d.latitude) < PUBLIC_PROXIMITY_DEG &&
+                            abs(it.longitude - d.longitude) < PUBLIC_PROXIMITY_DEG
+                    }
             }
-            nearPublic && nearestPublic <= nearestPrivate
+        }.map { it.copy(name = textRedaction.redactText(it.name, privacyZones)) }
+
+        // Raw segment totals include hidden portions. Export only the lengths of visible
+        // run edges; never expose or sum the original unredacted segment metadata.
+        val publicDistanceMeters = runs.sumOf { run ->
+            run.samples.zipWithNext().sumOf { (a, b) ->
+                AutopilotGeo.distanceMeters(a.latitude, a.longitude, b.latitude, b.longitude)
+                    .takeIf { it.isFinite() } ?: 0.0
+            }
         }
 
-        val publicDistanceMeters = publicSegments.sumOf { it.distanceMeters }
-
         return AutopilotPublicProjectionResult(
-            title = title,
+            title = textRedaction.redactText(title, privacyZones),
             runs = runs,
-            publicSegments = publicSegments,
             publicDiscoveries = publicDiscoveries,
             publicDistanceMeters = publicDistanceMeters,
-            hasRedactedContent = hasRedactedContent
+            hasRedactedContent = redactedSamples || hasDiscontinuity
         )
     }
 }

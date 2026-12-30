@@ -242,7 +242,9 @@ data class AutopilotSample(
     val thermalElevated: Boolean = false,
     val networkOnline: Boolean = true,
     val airplaneMode: Boolean = false,
-    val source: String = "GPS"
+    val source: String = "GPS",
+    /** Public point starts a new observed run; contains no private position or timestamp. */
+    val discontinuityBefore: Boolean = false
 ) {
     override fun toString(): String =
         "AutopilotSample(id=$sampleId, seq=$sequenceNo, t=$epochMillis, acc=${accuracyMeters.toInt()}m, mock=$isMock, hb=$isStationaryHeartbeat)"

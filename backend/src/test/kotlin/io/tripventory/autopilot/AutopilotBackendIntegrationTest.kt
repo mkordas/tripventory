@@ -4,6 +4,7 @@ import io.tripventory.archive.infrastructure.jdbc.JdbcPersonalArchiveRepository
 import io.tripventory.backend.LocalE2eSupportController
 import io.tripventory.backend.TripventoryApplication
 import io.tripventory.common.NotFoundException
+import io.tripventory.roadtrips.api.forTrackClient
 import io.tripventory.shared.api.AutopilotPreferencesDto
 import io.tripventory.shared.api.AutopilotQualityCounterRequestDto
 import io.tripventory.shared.api.CreateTravelTogetherInviteRequestDto
@@ -55,6 +56,7 @@ class AutopilotBackendIntegrationTest {
     @Autowired private lateinit var together: TravelTogetherService
     @Autowired private lateinit var e2eSupport: LocalE2eSupportController
     @Autowired private lateinit var archiveRepo: JdbcPersonalArchiveRepository
+    @Autowired private lateinit var roadTrips: io.tripventory.roadtrips.application.RoadTripService
 
     private val owner = UUID.fromString("77777777-7777-4777-8777-777777777771")
     private val stranger = UUID.fromString("77777777-7777-4777-8777-777777777772")
@@ -93,6 +95,104 @@ class AutopilotBackendIntegrationTest {
             tripId, actId, userId, title
         )
         return tripId
+    }
+
+    @Test
+    fun discontinuousPublicTrackPersistsRoundTripAndExcludesHiddenDistance() {
+        val tripId = createTrip(owner)
+        jdbc.update("UPDATE road_trip_entry SET status = 'RECORDING', ended_at = NULL WHERE id = ?", tripId)
+        val at = Instant.now().minusSeconds(10).truncatedTo(java.time.temporal.ChronoUnit.MICROS)
+        fun point(seq: Long, lat: Double, gap: Boolean = false) =
+            io.tripventory.roadtrips.application.TrackPointInput(
+                UUID.randomUUID(), seq, at.plusMillis(seq), lat, 10.0, 6.0,
+                discontinuityBefore = gap
+            )
+        val points = listOf(point(0, 45.0), point(1, 46.0, true), point(2, 46.001))
+        roadTrips.appendTrackPoints(owner, tripId, points)
+        val detail = roadTrips.get(owner, tripId)
+        assertEquals(listOf(false, true, false), detail.trackPoints.map { it.discontinuityBefore })
+        assertTrue(detail.distanceKm!! in 0.10..0.12)
+        // Retrying the identical request is safe; silently stripping the break is not.
+        roadTrips.appendTrackPoints(owner, tripId, points)
+        assertThrows(io.tripventory.common.ConflictException::class.java) {
+            roadTrips.appendTrackPoints(owner, tripId, listOf(points[1].copy(discontinuityBefore = false)))
+        }
+    }
+
+    @Test
+    fun laterPrivateSegmentsRedactCapturedCoordinatesAcrossRoadAndArchiveExportsAndOldClients() {
+        val tripId = createTrip(owner)
+        jdbc.update("UPDATE road_trip_entry SET status = 'RECORDING', ended_at = NULL WHERE id = ?", tripId)
+        val at = Instant.now().minusSeconds(10).truncatedTo(java.time.temporal.ChronoUnit.MILLIS)
+        val points = listOf(0L, 1L, 2L, 4L, 5L, 6L, 7L).map { seq ->
+            io.tripventory.roadtrips.application.TrackPointInput(
+                UUID.randomUUID(), seq, at.plusMillis(seq * 1000L), 45.0 + seq * 0.001, 10.0, 6.0
+            )
+        }
+        roadTrips.appendTrackPoints(owner, tripId, points)
+        fun hidden(startSeq: Long, endSeq: Long, startMs: Long, endMs: Long) = RoadTripSegmentDto(
+            id = UUID.randomUUID().toString(), tripId = tripId.toString(), mode = "CAR", confidence = 0.9,
+            reason = "ROAD", rulesVersion = "v1", provenance = "MANUAL_OVERRIDE",
+            startEpochMillis = startMs, endEpochMillis = endMs, startZoneId = "UTC", endZoneId = "UTC",
+            startLocalDate = "2026-07-10", endLocalDate = "2026-07-10",
+            startSequenceNo = startSeq, endSequenceNo = endSeq, distanceMeters = 0.0,
+            isPrivate = true, manualOverride = true
+        )
+        val start = at.toEpochMilli()
+        segments.upsertSegments(owner, tripId, listOf(
+            hidden(1, 1, start, start), // seq-only test uses time outside every public sample
+            hidden(100, 100, start + 2000, start + 2000), // time-only
+            hidden(101, 101, start + 4500, start + 4600) // private interval with no sampled points
+        ).mapIndexed { i, s -> if (i == 0) s.copy(startEpochMillis = start - 100, endEpochMillis = start - 100) else s })
+        val detail = roadTrips.get(owner, tripId)
+        val visible = listOf(0L, 4L, 5L, 6L, 7L)
+        val gaps = listOf(true, true, true, false, false)
+        assertEquals(visible, detail.trackPoints.map { it.sequenceNo })
+        assertEquals(gaps, detail.trackPoints.map { it.discontinuityBefore })
+        assertTrue(detail.distanceKm!! in 0.20..0.24)
+        val archived = archiveRepo.loadRoadTrips(owner).single { it.tripId == tripId.toString() }
+        assertEquals(visible, archived.trackPoints.map { it.sequenceNo })
+        assertEquals(gaps, archived.trackPoints.map { it.discontinuityBefore })
+        val archiveGpx = io.tripventory.shared.domain.PersonalArchiveGpx.toGpxXml(archived)
+        assertFalse("45.001" in archiveGpx)
+        assertFalse("45.002" in archiveGpx)
+        assertEquals(3, Regex("<trkseg>").findAll(archiveGpx).count())
+        val legacy = detail.forTrackClient(false)
+        assertTrue(legacy.trackPoints.isEmpty())
+        assertEquals(visible, detail.forTrackClient(true).trackPoints.map { it.sequenceNo })
+        // Privacy projection does not erase any unrelated original owner records.
+        assertEquals(7, jdbc.queryForObject("SELECT COUNT(*) FROM road_trip_track_point WHERE road_trip_id = ?", Int::class.java, tripId))
+        // Metadata-only split/merge would move protection ranges away from these original points.
+        // Fail closed until actual point-aware topology edits are implemented.
+        val splitDenied = assertThrows(io.tripventory.common.ConflictException::class.java) {
+            segments.splitTrip(owner, tripId, SplitRoadTripRequestDto(0, start, "Unsafe split", UUID.randomUUID().toString()))
+        }
+        assertEquals("GPS_TRACK_TOPOLOGY_UNSUPPORTED", splitDenied.kind)
+        val other = createTrip(owner)
+        val mergeDenied = assertThrows(io.tripventory.common.ConflictException::class.java) {
+            segments.mergeTrips(owner, MergeRoadTripsRequestDto(other.toString(), tripId.toString(), "Unsafe merge", UUID.randomUUID().toString()))
+        }
+        assertEquals("GPS_TRACK_TOPOLOGY_UNSUPPORTED", mergeDenied.kind)
+        assertEquals(visible, roadTrips.get(owner, tripId).trackPoints.map { it.sequenceNo })
+    }
+
+    @Test
+    fun topologyUndoCannotMoveSegmentOwnershipAwayFromNewlyRecordedPoints() {
+        val tripId = createTrip(owner)
+        val now = Instant.now().minusSeconds(1)
+        val result = segments.splitTrip(owner, tripId, SplitRoadTripRequestDto(0, now.toEpochMilli(), "Part two", UUID.randomUUID().toString()))
+        val splitId = UUID.fromString(result.getValue("secondTripId"))
+        // Simulate points becoming available after an earlier metadata-only operation.
+        jdbc.update("UPDATE road_trip_entry SET status = 'RECORDING', ended_at = NULL WHERE id = ?", splitId)
+        roadTrips.appendTrackPoints(owner, splitId, listOf(io.tripventory.roadtrips.application.TrackPointInput(
+            UUID.randomUUID(), 0, now, 45.0, 10.0, 6.0
+        )))
+        val denied = assertThrows(io.tripventory.common.ConflictException::class.java) {
+            segments.undoLastOp(owner, tripId)
+        }
+        assertEquals("GPS_TRACK_TOPOLOGY_UNSUPPORTED", denied.kind)
+        assertEquals(1, jdbc.queryForObject("SELECT COUNT(*) FROM road_trip_track_point WHERE road_trip_id = ?", Int::class.java, splitId))
+        assertEquals("RECORDING", jdbc.queryForObject("SELECT status FROM road_trip_entry WHERE id = ?", String::class.java, splitId))
     }
 
     @Test
@@ -172,6 +272,102 @@ class AutopilotBackendIntegrationTest {
     }
 
     @Test
+    fun staleMergeUndoCannotStealPrivateSegmentFromThirdTripOrPartiallyRestore() {
+        val first = createTrip(owner)
+        val second = createTrip(owner)
+        val third = createTrip(owner)
+        val now = Instant.now().minusSeconds(1)
+        val at = now.toEpochMilli()
+        val protected = RoadTripSegmentDto(
+            id = UUID.randomUUID().toString(), tripId = second.toString(), mode = "CAR", confidence = 0.9,
+            reason = "ROAD", rulesVersion = "v1", provenance = "MANUAL_OVERRIDE",
+            startEpochMillis = at, endEpochMillis = at + 1000, startZoneId = "UTC", endZoneId = "UTC",
+            startLocalDate = "2026-07-10", endLocalDate = "2026-07-10", startSequenceNo = 0, endSequenceNo = 1,
+            distanceMeters = 1_000.0, isPrivate = true, manualOverride = true
+        )
+        val other = protected.copy(id = UUID.randomUUID().toString(), isPrivate = false, startSequenceNo = 10, endSequenceNo = 11)
+        segments.upsertSegments(owner, second, listOf(protected, other))
+        segments.mergeTrips(owner, MergeRoadTripsRequestDto(first.toString(), second.toString(), "First merge", UUID.randomUUID().toString()))
+        segments.mergeTrips(owner, MergeRoadTripsRequestDto(third.toString(), first.toString(), "Later merge", UUID.randomUUID().toString()))
+        // Restore the original first trip, with one segment returned but one still owned by third.
+        // This is a stale historical snapshot, not an instruction to pull any owner-wide segment.
+        jdbc.update("""UPDATE activity SET status = COALESCE(status_before_delete, 'COMPLETED'), deleted_at = NULL
+                         WHERE id = (SELECT activity_id FROM road_trip_entry WHERE id = ?)""", first)
+        jdbc.update("UPDATE road_trip_segment SET trip_id = ? WHERE id = ?", first, UUID.fromString(other.id))
+        jdbc.update("UPDATE road_trip_entry SET status = 'RECORDING', ended_at = NULL WHERE id = ?", third)
+        roadTrips.appendTrackPoints(owner, third, listOf(io.tripventory.roadtrips.application.TrackPointInput(
+            UUID.randomUUID(), 0, now, 45.0, 10.0, 6.0
+        )))
+        assertTrue(roadTrips.get(owner, third).trackPoints.isEmpty())
+
+        val denied = assertThrows(io.tripventory.common.ConflictException::class.java) {
+            segments.undoLastOp(owner, first)
+        }
+        assertEquals("TRIP_SEGMENT_OWNERSHIP_CONFLICT", denied.kind)
+        assertEquals(third, jdbc.queryForObject("SELECT trip_id FROM road_trip_segment WHERE id = ?", UUID::class.java, UUID.fromString(protected.id)))
+        assertEquals(first, jdbc.queryForObject("SELECT trip_id FROM road_trip_segment WHERE id = ?", UUID::class.java, UUID.fromString(other.id)))
+        assertEquals("SOFT_DELETED", jdbc.queryForObject("SELECT status FROM activity WHERE id = (SELECT activity_id FROM road_trip_entry WHERE id = ?)", String::class.java, second))
+        assertTrue(roadTrips.get(owner, third).trackPoints.isEmpty())
+        assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM road_trip_edit_op WHERE trip_id = ? AND op_kind = 'UNDO'", Int::class.java, first))
+
+        // Stale segment privacy/mode updates may not silently act like successful local undo.
+        val editDenied = assertThrows(io.tripventory.common.ConflictException::class.java) {
+            segments.upsertSegments(owner, first, listOf(protected.copy(tripId = first.toString(), isPrivate = false)))
+        }
+        assertEquals("TRIP_SEGMENT_OWNERSHIP_CONFLICT", editDenied.kind)
+        assertTrue(roadTrips.get(owner, third).trackPoints.isEmpty())
+    }
+
+    @Test
+    fun staleSplitUndoRejectsMissingSnapshotAndExtraDestinationSegments() {
+        val trip = createTrip(owner)
+        val segment = RoadTripSegmentDto(
+            id = UUID.randomUUID().toString(), tripId = trip.toString(), mode = "CAR", confidence = 0.9,
+            reason = "ROAD", rulesVersion = "v1", provenance = "MANUAL_OVERRIDE",
+            startEpochMillis = 1000L, endEpochMillis = 2000L, startZoneId = "UTC", endZoneId = "UTC",
+            startLocalDate = "2026-07-10", endLocalDate = "2026-07-10", startSequenceNo = 1, endSequenceNo = 2,
+            distanceMeters = 100.0, isPrivate = true, manualOverride = true
+        )
+        segments.upsertSegments(owner, trip, listOf(segment))
+        val split = segments.splitTrip(owner, trip, SplitRoadTripRequestDto(0, 500L, "Part two", UUID.randomUUID().toString()))
+        val destination = UUID.fromString(split.getValue("secondTripId"))
+        // New segment added after split must not be swept into first by a broad UPDATE.
+        val extra = segment.copy(id = UUID.randomUUID().toString(), tripId = destination.toString(), startSequenceNo = 3, endSequenceNo = 4)
+        segments.upsertSegments(owner, destination, listOf(extra))
+        val stale = assertThrows(io.tripventory.common.ConflictException::class.java) { segments.undoLastOp(owner, trip) }
+        assertEquals("TRIP_SEGMENT_OWNERSHIP_CONFLICT", stale.kind)
+        assertEquals(setOf(segment.id, extra.id), segments.listSegments(owner, destination).map { it.id }.toSet())
+        // Simulate older history lacking the explicit moved IDs: this is not reversible safely.
+        jdbc.update("UPDATE road_trip_edit_op SET snapshot_json = snapshot_json - 'movedSegmentIds' WHERE trip_id = ? AND op_kind = 'SPLIT'", trip)
+        val missing = assertThrows(io.tripventory.common.ConflictException::class.java) { segments.undoLastOp(owner, trip) }
+        assertEquals("TRIP_SEGMENT_OWNERSHIP_CONFLICT", missing.kind)
+        assertEquals(setOf(segment.id, extra.id), segments.listSegments(owner, destination).map { it.id }.toSet())
+    }
+
+    @Test
+    fun togetherWithholdsManualSummaryStartingAtRecordedBreak() {
+        val trip = createTrip(owner)
+        jdbc.update("UPDATE road_trip_entry SET status = 'RECORDING', ended_at = NULL WHERE id = ?", trip)
+        val now = Instant.now().minusSeconds(2)
+        val start = now.toEpochMilli()
+        roadTrips.appendTrackPoints(owner, trip, listOf(
+            io.tripventory.roadtrips.application.TrackPointInput(UUID.randomUUID(), 0, now, 45.0, 10.0, 6.0),
+            io.tripventory.roadtrips.application.TrackPointInput(UUID.randomUUID(), 1, now.plusSeconds(1), 46.0, 10.0, 6.0, discontinuityBefore = true)
+        ))
+        val stale = RoadTripSegmentDto(
+            id = UUID.randomUUID().toString(), tripId = trip.toString(), mode = "CAR", confidence = 0.9,
+            reason = "ROAD", rulesVersion = "v1", provenance = "MANUAL_OVERRIDE",
+            startEpochMillis = start + 1000, endEpochMillis = start + 1000, startZoneId = "UTC", endZoneId = "UTC",
+            startLocalDate = "2026-07-10", endLocalDate = "2026-07-10", startSequenceNo = 1, endSequenceNo = 1,
+            distanceMeters = 111_000.0, manualOverride = true
+        )
+        segments.upsertSegments(owner, trip, listOf(stale))
+        val share = together.createShare(owner, CreateTravelTogetherShareRequestDto(tripId = trip.toString(), title = "Public", scope = "TRIP", expiresInHours = 24))
+        val invite = together.createInvite(owner, UUID.fromString(share.id), CreateTravelTogetherInviteRequestDto("OBSERVER", 12))
+        assertTrue(together.readPublic(invite.token).segmentSummaries.isEmpty())
+    }
+
+    @Test
     fun preferencesEnforceOnDeviceOnlyAndQualityCounterOptIn() {
         val defaults = prefs.get(owner)
         assertFalse(defaults.enabled)
@@ -200,7 +396,11 @@ class AutopilotBackendIntegrationTest {
         )
         val earlySeg = privateSeg.copy(id = UUID.randomUUID().toString(), isPrivate = false, startEpochMillis = 3_000L, endEpochMillis = 4_000L, startSequenceNo = 6, endSequenceNo = 10)
         val lateSeg = privateSeg.copy(id = UUID.randomUUID().toString(), isPrivate = false, startEpochMillis = 10_000L, endEpochMillis = 12_000L, startSequenceNo = 11, endSequenceNo = 20, distanceMeters = 8_000.0)
-        segments.upsertSegments(owner, tripId, listOf(privateSeg, earlySeg, lateSeg))
+        val overlapping = lateSeg.copy(
+            id = UUID.randomUUID().toString(), startSequenceNo = 3, endSequenceNo = 4,
+            distanceMeters = 123_000.0
+        )
+        segments.upsertSegments(owner, tripId, listOf(privateSeg, earlySeg, lateSeg, overlapping))
 
         val share = together.createShare(
             owner,
@@ -230,6 +430,7 @@ class AutopilotBackendIntegrationTest {
         assertEquals("noindex", resp.headers().firstValue("X-Robots-Tag").orElse(""))
         assertTrue(resp.body().contains("8.0"))
         assertFalse(resp.body().contains("2.0"))
+        assertFalse(resp.body().contains("123.0"))
 
         // Unknown token -> 404.
         val unknownResp = http.send(

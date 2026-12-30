@@ -402,7 +402,8 @@ class AutopilotAccountController(
                             accuracyMeters = pt.accuracyMeters,
                             altitudeMeters = pt.altitudeMeters,
                             speedMps = pt.speedMetersPerSecond,
-                            headingDeg = pt.headingDegrees
+                            headingDeg = pt.headingDegrees,
+                            discontinuityBefore = pt.discontinuityBefore
                         )
                     }
                 }
@@ -543,6 +544,7 @@ class AutopilotAccountController(
         privacyZones = updated
         localPrefsStore.savePrivacyZones(updated)
         captureSession?.setPrivacyZones(updated)
+        scope.launch { recomputeDerivedPanels() }
     }
 
     fun removePrivacyZone(zoneId: String) {
@@ -550,6 +552,7 @@ class AutopilotAccountController(
         privacyZones = updated
         localPrefsStore.savePrivacyZones(updated)
         captureSession?.setPrivacyZones(updated)
+        scope.launch { recomputeDerivedPanels() }
     }
 
     fun togglePause() {
@@ -677,13 +680,10 @@ class AutopilotAccountController(
     fun undoLastEdit() {
         val current = effectiveSegments()
         val prev = editHistory.undo(TrackEditSnapshot(current, activeTripTitle, clockMs())) ?: return
+        // This history restores segment edits, not trip topology. applySegmentUpdate syncs
+        // the restored segments; a separate backend topology undo could move privacy ranges
+        // to an unrelated trip and must never be invoked implicitly.
         applySegmentUpdate(prev.segments, pushHistory = false)
-        selectedTrip?.id?.let { tripId ->
-            scope.launch {
-                runCatching { autopilotApi.undoLastOp(tripId) }
-                    .onFailure { if (it is CancellationException) throw it }
-            }
-        }
     }
 
     private fun applySegmentUpdate(updated: List<AutopilotSegment>, pushHistory: Boolean = true) {
@@ -982,7 +982,12 @@ class AutopilotAccountController(
             val loaded = runCatching { placeCatalogue.all() }.getOrDefault(emptyList())
             if (loaded.isNotEmpty()) { cachedAllPlaces = loaded; cachedPlacesById = loaded.associateBy { it.geoEntityId } }
         }
-        val curSamples = effectiveSamples(); val curSegs = effectiveSegments(); val anchor = curSamples.lastOrNull()
+        val curSamples = effectiveSamples(); val curSegs = effectiveSegments()
+        val anchor = curSamples.lastOrNull { sample ->
+            privacyZones.none { it.contains(sample.latitude, sample.longitude) } &&
+                curSegs.none { it.isPrivate && (sample.sequenceNo in it.startSequenceNo..it.endSequenceNo ||
+                    sample.epochMillis in it.startEpochMillis..it.endEpochMillis) }
+        }
         val arrivals = autoVisitEngine?.snapshot?.value?.arrivals.orEmpty()
         val suggestions = autoVisitEngine?.snapshot?.value?.suggestions.orEmpty()
         val lifetimeSeenIds = explore.footprintBeenIds + arrivals.map { it.placeId }

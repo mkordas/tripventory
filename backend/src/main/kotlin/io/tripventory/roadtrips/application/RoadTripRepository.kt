@@ -68,7 +68,7 @@ interface RoadTripRepository {
 }
 
 /** A persisted GPS sample as compared for idempotent retries. */
-data class StoredTrackPoint(val sequenceNo: Long, val recordedAt: Instant, val latitude: Double, val longitude: Double, val accuracyMeters: Double)
+data class StoredTrackPoint(val sequenceNo: Long, val recordedAt: Instant, val latitude: Double, val longitude: Double, val accuracyMeters: Double, val discontinuityBefore: Boolean = false)
 
 data class ActiveRecording(
     val status: String,

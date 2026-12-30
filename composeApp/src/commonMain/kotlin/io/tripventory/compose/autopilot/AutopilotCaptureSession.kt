@@ -108,6 +108,9 @@ class AutopilotCaptureSession(
     @kotlin.concurrent.Volatile private var acceptingSamples = false
     @kotlin.concurrent.Volatile private var nextSequence = 0L
     private var sessionStartedMs = 0L
+    // In-memory ordering only: never persist an interruption counter or timestamp.
+    private var discontinuityEpoch = 0L
+    private var queuedDropTripId: String? = null
     private var stateMachine = AutopilotStateMachine(sessionId = "idle", accountId = accountId)
     private var watchSession = WatchCompanionSession("idle")
     private val rollingSamples = mutableListOf<AutopilotSample>()
@@ -267,7 +270,26 @@ class AutopilotCaptureSession(
         diagnostics = stateMachine.diagnostics(nowMs())
     }
 
+    /** Native recorder callbacks and this controller run on the UI scope. The epoch prevents
+     * an earlier accepted but queued public sample from consuming a newer privacy boundary. */
+    private fun markDiscontinuity(tripId: String) {
+        discontinuityEpoch++
+        try {
+            localTrackStore.markDiscontinuity(tripId)
+        } catch (_: Exception) {
+            acceptingSamples = false
+            generation++
+            running = false
+            waitingForFix = false
+            recorder.stop()
+            lastFinishReason = FinishReason.STORAGE_FAILURE
+            stateMachine.pause("LOCAL_STORAGE_FAILED", nowMs())
+            syncStateFields()
+        }
+    }
+
     fun enterIncognito(preset: IncognitoPreset, endOfLocalDayMs: Long) {
+        trip?.id?.let { markDiscontinuity(it) }
         val until = privacyEngine.incognitoExpiryMs(preset, nowMs(), endOfLocalDayMs)
         acceptingSamples = false
         recorder.stop()
@@ -285,6 +307,7 @@ class AutopilotCaptureSession(
     }
 
     fun pause() {
+        trip?.id?.let { markDiscontinuity(it) }
         acceptingSamples = false
         generation++
         recorder.stop()
@@ -302,6 +325,12 @@ class AutopilotCaptureSession(
     ) {
         val active = trip ?: return
         if (running) return
+        nextSequence = maxOf(nextSequence, (localTrackStore.getManifest(active.id)?.lastSequenceNo ?: -1L) + 1L)
+        // Every restart is an unobserved interval, even if incognito was shorter than the gap heuristic.
+        lastFinishReason = null
+        if (active.trackPointCount > 0L || localTrackStore.getManifest(active.id)?.sampleCount?.let { it > 0L } == true ||
+            localTrackStore.hasPendingDiscontinuity(active.id)) markDiscontinuity(active.id)
+        if (lastFinishReason == FinishReason.STORAGE_FAILURE) return
         val token = ++generation
         acceptingSamples = true
         lastFinishReason = null
@@ -333,6 +362,7 @@ class AutopilotCaptureSession(
                 },
                 onError = { error ->
                     if (token != generation) return@start
+                    markDiscontinuity(active.id)
                     acceptingSamples = false
                     running = false
                     waitingForFix = false
@@ -379,16 +409,19 @@ class AutopilotCaptureSession(
     ) {
         if (!acceptingSamples) return
         // Respect user-defined privacy zones: never persist samples inside protected areas.
-        if (privacyZones.any { it.contains(sample.latitude, sample.longitude) }) return
+        if (privacyZones.any { it.contains(sample.latitude, sample.longitude) }) {
+            markDiscontinuity(tripId)
+            return
+        }
         if (stateMachine.intent == AutopilotIntent.INCOGNITO || stateMachine.intent == AutopilotIntent.PAUSED) return
 
+        val acceptedEpoch = discontinuityEpoch
         val sampleEpochMs = parseSampleEpochMillis(sample.recordedAt)
-        val seq = nextSequence++
-        val apSample = AutopilotSample(
+        var apSample = AutopilotSample(
             sampleId = sample.clientSampleId,
             sessionId = tripId,
             accountId = accountId,
-            sequenceNo = seq,
+            sequenceNo = nextSequence, // definitive durable sequence is allocated under the write lock
             epochMillis = sampleEpochMs,
             zoneId = "UTC",
             localDate = sample.recordedAt.take(10),
@@ -399,7 +432,8 @@ class AutopilotCaptureSession(
             speedMps = sample.speedMetersPerSecond,
             headingDeg = sample.headingDegrees,
             isMock = sample.isMock,
-            source = "GPS"
+            source = "GPS",
+            discontinuityBefore = localTrackStore.hasPendingDiscontinuity(tripId)
         )
         val hint = contextResolverProvider().resolve(apSample, rollingSamples)
         if (stateMachine.intent == AutopilotIntent.ARMED || stateMachine.intent == AutopilotIntent.OFF) {
@@ -413,6 +447,15 @@ class AutopilotCaptureSession(
             try {
                 writeMutex.withLock {
                     if (token != generation || trip?.id != tripId) return@withLock
+                    // A zone may have been added after the native callback but while waiting for
+                    // this lock. Do not retain or upload that fix, and do not allocate a sequence.
+                    if (privacyZones.any { it.contains(apSample.latitude, apSample.longitude) }) {
+                        queuedDropTripId = tripId
+                        markDiscontinuity(tripId)
+                        return@withLock
+                    }
+                    val seq = nextSequence
+                    apSample = apSample.copy(sequenceNo = seq)
                     effectiveSyncAllowed = !onDeviceOnlyProvider() && cloudTrackSyncProvider() && tripId !in localOnlyTripIds
                     // 1. Always persist locally FIRST into the chunked O(1) store (independent of cloud outbox & network).
                     try {
@@ -426,7 +469,34 @@ class AutopilotCaptureSession(
                             createdAt = sample.recordedAt
                         )
                         val localOnlyFlag = tripId in localOnlyTripIds || !effectiveSyncAllowed
-                        localTrackStore.appendSample(activeTripDto, apSample, localOnlyFlag, sampleEpochMs)
+                        // No sampled point inside the zone is necessary to cross it: inspect the
+                        // previous durable public fix, after earlier queued writes have drained.
+                        val manifest = localTrackStore.getManifest(tripId)
+                        val previousLat = manifest?.lastLat ?: rollingSamples.lastOrNull()?.latitude
+                        val previousLon = manifest?.lastLon ?: rollingSamples.lastOrNull()?.longitude
+                        val crossesZone = previousLat != null && previousLon != null && privacyZones.any {
+                            it.crossesEdge(previousLat, previousLon, apSample.latitude, apSample.longitude)
+                        }
+                        apSample = localTrackStore.appendSampleAfterDiscontinuity(
+                            activeTripDto, apSample.copy(discontinuityBefore = crossesZone || queuedDropTripId == tripId || (apSample.discontinuityBefore && acceptedEpoch != discontinuityEpoch)), localOnlyFlag, sampleEpochMs,
+                            eligibleToConsume = acceptedEpoch == discontinuityEpoch
+                        ) ?: return@withLock
+                        if (token != generation || trip?.id != tripId) return@withLock
+                        nextSequence = maxOf(nextSequence, seq + 1L)
+                        if (queuedDropTripId == tripId) queuedDropTripId = null
+                        // A zone may become active while the earlier, authorized local write
+                        // is committing. Retain the already-issued owner-local fix; never
+                        // publish it, feed discoveries/flight inference, or upload it.
+                        if (privacyZones.any { it.contains(apSample.latitude, apSample.longitude) }) {
+                            queuedDropTripId = tripId
+                            markDiscontinuity(tripId)
+                            effectiveSyncAllowed = false
+                            trip = trip?.takeIf { it.id == tripId }?.copy(
+                                trackPointCount = (trip?.trackPointCount ?: 0L) + 1L,
+                                lastSequenceNo = seq
+                            )
+                            return@withLock
+                        }
                         rollingSamples += apSample
                         if (rollingSamples.size > MAX_IN_MEMORY_SAMPLES) {
                             val overflow = rollingSamples.take(ROLLING_TRIM_CHUNK)
@@ -457,7 +527,8 @@ class AutopilotCaptureSession(
                             accuracyMeters = sample.accuracyMeters,
                             altitudeMeters = sample.altitudeMeters,
                             speedMetersPerSecond = sample.speedMetersPerSecond,
-                            headingDegrees = sample.headingDegrees
+                            headingDegrees = sample.headingDegrees,
+                            discontinuityBefore = apSample.discontinuityBefore
                         )
                         val payload = json.encodeToString(
                             RoadTripTrackAppendOfflinePayload(RoadTripTrackAppendPayload(tripId, listOf(point)))
@@ -492,7 +563,7 @@ class AutopilotCaptureSession(
                     currentSamples = rollingSamples.toList()
                     val prev = if (rollingSamples.size >= 2) rollingSamples[rollingSamples.size - 2] else null
                     val stepHint = contextResolverProvider().resolve(apSample, rollingSamples)
-                    currentMode = classifier.classifySample(apSample, prev, stepHint).mode
+                    currentMode = classifier.classifySample(apSample, prev.takeUnless { apSample.discontinuityBefore }, stepHint).mode
                     recomputeSegments(tripId)
                     syncStateFields()
                     publishCompanionState()
@@ -576,6 +647,7 @@ class AutopilotCaptureSession(
     fun applyWatchCommand(envelope: WatchCommandEnvelope, connected: Boolean): WatchCommandResult {
         val res = watchSession.applyCommand(envelope, nowMs(), connected, stateMachine)
         if (res is WatchCommandResult.Applied) {
+            if (stateMachine.intent != AutopilotIntent.RECORDING) trip?.id?.let { markDiscontinuity(it) }
             running = stateMachine.intent == AutopilotIntent.RECORDING
             acceptingSamples = running
             syncStateFields()
@@ -599,6 +671,7 @@ class AutopilotCaptureSession(
         recorder.stop()
         trip = null
         nextSequence = 0L
+        queuedDropTripId = null
         sessionStartedMs = 0L
         rollingSamples.clear()
         archivedSegments = emptyList()
@@ -626,6 +699,7 @@ class AutopilotCaptureSession(
     }
 
     private fun handleStorageFailure(seq: Long, strings: UiStrings) {
+        trip?.id?.let { markDiscontinuity(it) }
         acceptingSamples = false
         generation++
         running = false

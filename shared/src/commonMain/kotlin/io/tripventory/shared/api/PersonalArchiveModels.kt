@@ -36,7 +36,8 @@ data class PersonalArchiveDto(
     val privateMemories: List<PrivateMemoryDto> = emptyList()
 ) {
     companion object {
-        const val CURRENT_SCHEMA_VERSION: Int = 1
+        // v2 makes track discontinuities explicit; old readers must not join separate runs.
+        const val CURRENT_SCHEMA_VERSION: Int = 2
     }
 }
 
@@ -218,7 +219,8 @@ data class ArchiveTrackPointDto(
     val accuracyMeters: Double,
     val altitudeMeters: Double? = null,
     val speedMps: Double? = null,
-    val headingDegrees: Double? = null
+    val headingDegrees: Double? = null,
+    val discontinuityBefore: Boolean = false
 )
 
 @Serializable

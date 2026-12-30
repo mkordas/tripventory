@@ -19,6 +19,20 @@ class GpxCodecTest {
     }
 
     @Test
+    fun discontinuousTracksPreserveSegmentsAndDoNotInferDwellAcrossHiddenTime() {
+        val points = listOf(
+            GpxPoint(48.85, 2.35, min(0)),
+            GpxPoint(48.85, 2.35, min(60), discontinuityBefore = true),
+            GpxPoint(48.851, 2.35, min(61))
+        )
+        val xml = GpxCodec.write("Public route", points)
+        assertEquals(2, Regex("<trkseg>").findAll(xml).count())
+        val decoded = GpxCodec.parse(xml).points
+        assertEquals(points, decoded)
+        assertEquals(listOf(GpxSuggestionKind.START, GpxSuggestionKind.END), GpxCodec.suggestStops(decoded).map { it.kind })
+    }
+
+    @Test
     fun missingOrBadTimeStaysUnknownInsteadOfInventedNoon() {
         val xml = """<gpx><trk><trkseg><trkpt lat="1" lon="2"></trkpt><trkpt lat="3" lon="4"><time>nonsense</time></trkpt><trkpt lat="5" lon="6"/></trkseg></trk></gpx>"""
         val result = GpxCodec.parse(xml)

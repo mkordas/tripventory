@@ -355,7 +355,8 @@ internal fun writeExchange(format: String, trips: List<StoryJourneyDraftDto>, ro
                 points.forEach { append("""<wpt lat="${it.latitude}" lon="${it.longitude}"><name>${xml(it.rawMention)}</name><desc>Destination marker; not a recorded GPS track sample.</desc></wpt>""") }
                 roads.filter { it.trackPoints.isNotEmpty() }.forEach { r ->
                     append("<trk><name>${xml(r.title)}</name><trkseg>")
-                    r.trackPoints.sortedBy { it.sequenceNo }.forEach {
+                    r.trackPoints.sortedBy { it.sequenceNo }.forEachIndexed { index, it ->
+                        if (index > 0 && it.discontinuityBefore) append("</trkseg><trkseg>")
                         append("""<trkpt lat="${it.latitude}" lon="${it.longitude}"><time>${it.recordedAt}</time></trkpt>""")
                     }
                     append("</trkseg></trk>")

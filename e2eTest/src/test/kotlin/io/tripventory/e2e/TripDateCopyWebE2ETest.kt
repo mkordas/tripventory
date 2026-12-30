@@ -90,7 +90,7 @@ class TripDateCopyWebE2ETest : WebE2ESupport() {
         for ((id, record) in (listOf(datedId, undatedId) + partialDateCases.map { it.id }).zip(records)) {
             // These are list-only synthetic historical trips; the new Autopilot
             // projection fetches full details and segments independently.
-            page.route("**/api/v1/road-trips/$id?includePoints=true") { route ->
+            page.route("**/api/v1/road-trips/$id?includePoints=true&trackDiscontinuities=true") { route ->
                 if (route.request().method() == "GET") {
                     route.fulfill(Route.FulfillOptions().setStatus(200).setContentType("application/json").setBody(record))
                 } else route.resume()

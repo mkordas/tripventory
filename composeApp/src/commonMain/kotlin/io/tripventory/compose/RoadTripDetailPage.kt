@@ -311,10 +311,12 @@ internal fun RoadTripDetailPage(
                     val lat = stop.latitude; val lon = stop.longitude
                     if (lat == null || lon == null) null else RoadTripMapStop(GeoCoordinate(lat, lon), stop.transit, stop.cityName)
                 }
-                val track = (withTrack?.trackPoints ?: emptyList()).map { GeoCoordinate(it.latitude, it.longitude) }
+                val recordedPoints = withTrack?.trackPoints.orEmpty()
+                val track = recordedPoints.map { GeoCoordinate(it.latitude, it.longitude) }
+                val trackBreaks = recordedPoints.indices.filter { recordedPoints[it].discontinuityBefore }.toSet()
                 if (stops.isNotEmpty() || track.isNotEmpty()) {
                     Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        RoadTripMap(stops, track, "$name · ${strings.text(if (track.isNotEmpty()) UiTextWorld.ROAD_MAP_GPS else UiTextWorld.ROAD_PLACES)}")
+                        RoadTripMap(stops, track, "$name · ${strings.text(if (track.isNotEmpty()) UiTextWorld.ROAD_MAP_GPS else UiTextWorld.ROAD_PLACES)}", trackBreaks = trackBreaks)
                         if (track.isNotEmpty() || stops.size > 1) {
                             Text(
                                 strings.text(if (track.isNotEmpty()) UiTextWorld.ROAD_MAP_GPS else UiTextWorld.ROAD_MAP_NOTE),

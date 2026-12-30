@@ -87,6 +87,11 @@ class AutopilotLocalTrackStore(
     private val indexKey = "tripventory.autopilot.track_index.v2.$accountId"
     private val chunkPrefix = "tripventory.autopilot.track_chunk.v2.$accountId."
     private val segPrefix = "tripventory.autopilot.track_segs.v2.$accountId."
+    private val discontinuityPrefix = "tripventory.autopilot.track_break.v1.$accountId."
+    private val pendingBreaks = mutableSetOf<String>()
+    private val markerRevisions = mutableMapOf<String, Long>()
+    // Never overwrite an uncertain manifest/chunk after an asynchronous failure. Reopen storage first.
+    private var unverifiedWrite = false
     private val legacyPrefix = "tripventory.autopilot.local_track.v1.$accountId."
 
     private var manifests: MutableMap<String, LocalTrackManifest> = loadIndex().toMutableMap()
@@ -141,11 +146,61 @@ class AutopilotLocalTrackStore(
         persistIndex()
     }
 
+    /** Only an opaque boolean is stored, never the protected sample or interruption time. */
+    fun markDiscontinuity(tripId: String) {
+        pendingBreaks.add(tripId)
+        markerRevisions[tripId] = (markerRevisions[tripId] ?: 0L) + 1L
+        storage?.putString(discontinuityPrefix + tripId, "1")
+    }
+
+    fun hasPendingDiscontinuity(tripId: String): Boolean =
+        tripId in pendingBreaks || storage?.getStringOrNull(discontinuityPrefix + tripId) == "1"
+
+    /**
+     * The pending bit is removed only after a public sample bearing the break and its manifest
+     * have both been durably written. A crash before removal conservatively repeats a break.
+     * Earlier in-flight or duplicate samples must never consume the pending bit.
+     */
+    suspend fun appendSampleAfterDiscontinuity(
+        trip: RoadTripDto, sample: AutopilotSample, localOnly: Boolean, nowMs: Long,
+        eligibleToConsume: Boolean
+    ): AutopilotSample? {
+        val revision = markerRevisions[trip.id]
+        val consume = eligibleToConsume && hasPendingDiscontinuity(trip.id)
+        val publicSample = sample.copy(discontinuityBefore = sample.discontinuityBefore || consume)
+        check(!unverifiedWrite) { "Local track storage must be reopened after an unverified write" }
+        try {
+            if (!appendSample(trip, publicSample, localOnly, nowMs)) return null
+            val store = storage
+            if (store != null) {
+                val expected = mapOf(
+                    chunkKey(trip.id, cachedChunkIndex) to encodeChunk(cachedChunkIndex, cachedChunkSamples),
+                    indexKey to json.encodeToString(LocalTrackIndexEnvelope(manifests.toMap()))
+                )
+                // The fence confirms completion, while primary-only readback detects failed writes
+                // (IndexedDB drops failed values; legacy copies cannot prove this attempt).
+                val receipt = store.awaitPersistenceFor(expected.keys) ?: run { store.awaitPersistence(); true }
+                check(receipt && expected.all { (key, bytes) -> store.getPrimaryStringOrNull(key) == bytes }) {
+                    "Local track sample or manifest could not be verified"
+                }
+            }
+        } catch (failure: Exception) {
+            unverifiedWrite = true
+            throw failure
+        }
+        if (consume && markerRevisions[trip.id] == revision) {
+            storage?.remove(discontinuityPrefix + trip.id)
+            pendingBreaks.remove(trip.id)
+        }
+        return publicSample
+    }
+
     /**
      * O(1) durable append of one sample. Writes ONLY the current open chunk + tiny manifest.
      * Returns true when newly appended, false when deduplicated.
      */
     fun appendSample(trip: RoadTripDto, sample: AutopilotSample, localOnly: Boolean, nowMs: Long): Boolean {
+        check(!unverifiedWrite) { "Local track storage must be reopened after an unverified write" }
         val store = storage ?: return true
         val manifest = manifests[trip.id] ?: migrateLegacyIfPresent(trip.id) ?: LocalTrackManifest(
             tripId = trip.id,
@@ -182,7 +237,7 @@ class AutopilotLocalTrackStore(
         val chunkBytes = encodeChunk(cachedChunkIndex, cachedChunkSamples)
         store.putString(chunkKey(trip.id, cachedChunkIndex), chunkBytes)
 
-        val addedDist = if (manifest.lastLat != null && manifest.lastLon != null) {
+        val addedDist = if (!sample.discontinuityBefore && manifest.lastLat != null && manifest.lastLon != null) {
             AutopilotGeo.distanceMeters(manifest.lastLat, manifest.lastLon, sample.latitude, sample.longitude)
                 .takeIf { it.isFinite() && it >= 0.0 } ?: 0.0
         } else 0.0
@@ -209,6 +264,7 @@ class AutopilotLocalTrackStore(
      */
     fun appendSamplesBatch(trip: RoadTripDto, samples: List<AutopilotSample>, localOnly: Boolean, nowMs: Long) {
         if (samples.isEmpty()) return
+        check(!unverifiedWrite) { "Local track storage must be reopened after an unverified write" }
         val store = storage ?: return
         val manifest = manifests[trip.id] ?: LocalTrackManifest(
             tripId = trip.id,
@@ -245,7 +301,7 @@ class AutopilotLocalTrackStore(
             cachedChunkIds.add(s.sampleId)
             cachedChunkSeqs.add(s.sequenceNo)
             chunkDirty = true
-            if (lastLat != null && lastLon != null) {
+            if (!s.discontinuityBefore && lastLat != null && lastLon != null) {
                 dist += AutopilotGeo.distanceMeters(lastLat, lastLon, s.latitude, s.longitude)
                     .takeIf { it.isFinite() && it >= 0.0 } ?: 0.0
             }
@@ -324,6 +380,9 @@ class AutopilotLocalTrackStore(
             for (idx in 0 until cur.chunkCount) storage?.remove(chunkKey(tripId, idx))
         }
         storage?.remove(segKey(tripId))
+        storage?.remove(discontinuityPrefix + tripId)
+        pendingBreaks.remove(tripId)
+        markerRevisions.remove(tripId)
         if (cachedTripId == tripId) {
             cachedTripId = null
             cachedChunkIndex = -1
@@ -390,6 +449,7 @@ class AutopilotLocalTrackStore(
     }
 
     private fun persistIndex() {
+        check(!unverifiedWrite) { "Local track storage must be reopened after an unverified write" }
         storage?.putString(indexKey, json.encodeToString(LocalTrackIndexEnvelope(manifests.toMap())))
     }
 

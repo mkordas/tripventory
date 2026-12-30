@@ -14,6 +14,8 @@ data class DateOnlyReceiptState(val attempt: Long = 0, val status: DateOnlyRecei
 
 interface OfflineCacheStorage {
     fun getStringOrNull(key: String): String?
+    /** For durability proofs, never use a stale legacy fallback. */
+    fun getPrimaryStringOrNull(key: String): String? = getStringOrNull(key)
     fun putString(key: String, value: String)
     fun remove(key: String)
     /** Wait until previously accepted writes are persisted (IndexedDB queues them asynchronously). */

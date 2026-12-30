@@ -137,6 +137,18 @@ class PersonalArchiveValidatorTest {
     }
 
     @Test
+    fun acceptsLegacyVersionOneButRequiresVersionTwoForInterruptedTrack() {
+        val legacy = sampleArchive().copy(schemaVersion = 1)
+        assertTrue(PersonalArchiveValidator.validateJson(json.encodeToString(PersonalArchiveDto.serializer(), legacy)).valid)
+        val trip = legacy.trips.single()
+        val interrupted = legacy.copy(trips = listOf(trip.copy(trackPoints = listOf(
+            trip.trackPoints.first(), trip.trackPoints.last().copy(discontinuityBefore = true)
+        ))))
+        assertFalse(PersonalArchiveValidator.validate(interrupted).valid)
+        assertTrue(PersonalArchiveValidator.validate(interrupted.copy(schemaVersion = 2)).valid)
+    }
+
+    @Test
     fun rejectsUnsupportedSchemaVersionAndFabricatedDateOnlyTimestamps() {
         val broken = sampleArchive().copy(
             schemaVersion = 99,

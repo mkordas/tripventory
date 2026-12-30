@@ -78,9 +78,9 @@ class AutopilotR01PrivacyProjectionTest {
         // Move B by +10 degrees away! If leaked, framing/zoom would be completely destroyed.
         val samplesB2 = (5L..9L).map { sample(it, 55.75 + (it - 5) * 0.002, 20.75 + (it - 5) * 0.002, baseMs + it * 1_000L) }
 
-        val publicPoiA = ConfirmedDiscoveryFact("poi-a", "Castello", "CASTLE", "IT", 9.6, true, true, latitude = 45.704, longitude = 10.704)
-        val privatePoi1 = ConfirmedDiscoveryFact("poi-b", "Secret Home", "HOUSE", "IT", 8.0, true, true, latitude = 45.752, longitude = 10.752)
-        val privatePoi2 = ConfirmedDiscoveryFact("poi-b", "Moved Secret", "HOUSE", "IT", 8.0, true, true, latitude = 55.752, longitude = 20.752)
+        val publicPoiA = ConfirmedDiscoveryFact("poi-a", "Castello", "CASTLE", "IT", 9.6, true, true, latitude = 45.704, longitude = 10.704, epochMillis = baseMs + 1_000L)
+        val privatePoi1 = ConfirmedDiscoveryFact("poi-b", "Secret Home", "HOUSE", "IT", 8.0, true, true, latitude = 45.752, longitude = 10.752, epochMillis = baseMs + 6_000L)
+        val privatePoi2 = ConfirmedDiscoveryFact("poi-b", "Moved Secret", "HOUSE", "IT", 8.0, true, true, latitude = 55.752, longitude = 20.752, epochMillis = baseMs + 6_000L)
 
         val dir1 = Files.createTempDirectory("r01-exp1").toFile()
         val dir2 = Files.createTempDirectory("r01-exp2").toFile()
@@ -161,6 +161,53 @@ class AutopilotR01PrivacyProjectionTest {
         assertTrue(fullyPrivate.publicDiscoveries.isEmpty())
         assertEquals(0.0, fullyPrivate.publicDistanceMeters)
         assertTrue(fullyPrivate.hasRedactedContent)
+    }
+
+    @Test
+    fun privateTimeCannotBeRecoveredFromPublicNearbyDiscovery() {
+        val base = 1_783_670_400_000L
+        val publicA = seg("a", AutopilotMode.WALK, 0, 1, base, base + 1000, false)
+        val privateB = seg("b", AutopilotMode.WALK, 2, 3, base + 2000, base + 3000, true)
+        val publicC = seg("c", AutopilotMode.WALK, 4, 5, base + 4000, base + 5000, false)
+        val publicSamples = listOf(sample(0, 45.7, 10.7, base), sample(1, 45.701, 10.701, base + 1000),
+            sample(4, 45.702, 10.702, base + 4000), sample(5, 45.703, 10.703, base + 5000))
+        val fact = ConfirmedDiscoveryFact("near", "Nearby", "CASTLE", "IT", 8.0, true, true,
+            latitude = 45.701, longitude = 10.701, epochMillis = base + 500)
+        val privateFact = fact.copy(geoEntityId = "secret", epochMillis = base + 2500)
+        val unknownFact = fact.copy(geoEntityId = "unknown", epochMillis = null)
+        val all = listOf(fact, privateFact, unknownFact)
+        fun projection(hidden: List<AutopilotSample>) = AutopilotPublicProjection.build(
+            "Trip", listOf(publicA, privateB, publicC), publicSamples + hidden, all)
+        val a = projection(listOf(sample(2, 45.701, 10.701, base + 2000)))
+        val b = projection(listOf(sample(2, 55.0, 20.0, base + 2000)))
+        assertEquals(listOf("near"), a.publicDiscoveries.map { it.geoEntityId })
+        assertEquals(a.publicDiscoveries, b.publicDiscoveries)
+        assertEquals(a.publicDistanceMeters, b.publicDistanceMeters)
+    }
+
+    @Test
+    fun endpointsOutsidePrivacyZoneStillCannotBridgeItOrLeakItsName() {
+        val base = 1_783_670_400_000L
+        val zone = LocalPrivacyZone("home", "Private House", 45.7, 10.7, 150.0)
+        val samples = listOf(sample(0, 45.7, 10.69, base), sample(1, 45.7, 10.71, base + 1000))
+        assertTrue(samples.none { zone.contains(it.latitude, it.longitude) })
+        val public = seg("public", AutopilotMode.WALK, 0, 1, base, base + 1000, false)
+        val proj = AutopilotPublicProjection.build("Private House trip", listOf(public), samples, emptyList(), listOf(zone))
+        assertEquals(2, proj.runs.size)
+        assertTrue(proj.runs.last().gapBefore)
+        assertEquals(0.0, proj.publicDistanceMeters)
+        assertFalse(proj.title.contains(zone.localLabel))
+        assertTrue(proj.hasRedactedContent)
+    }
+
+    @Test
+    fun unobservedTimeGapDoesNotCreatePublicEdge() {
+        val base = 1_783_670_400_000L
+        val samples = listOf(sample(0, 45.7, 10.7, base), sample(1, 45.71, 10.71, base + 900_000))
+        val segment = seg("public", AutopilotMode.WALK, 0, 1, base, base + 900_000, false)
+        val proj = AutopilotPublicProjection.build("Trip", listOf(segment), samples, emptyList())
+        assertEquals(2, proj.runs.size)
+        assertEquals(0.0, proj.publicDistanceMeters)
     }
 
     @Test

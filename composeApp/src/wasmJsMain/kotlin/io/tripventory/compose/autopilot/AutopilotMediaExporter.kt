@@ -93,7 +93,8 @@ actual object AutopilotMediaExporter {
     ): String {
         cancelled = false
         val (w, h) = AutopilotFrameRenderer.dimensionsFor(aspectRatio)
-        val safeName = title.lowercase().replace(Regex("[^a-z0-9]+"), "-").trim('-').ifBlank { "trip" }.take(28)
+        val safeTitle = io.tripventory.shared.autopilot.PrivacyRedactionEngine().redactText(title, privacyZones)
+        val safeName = safeTitle.lowercase().replace(Regex("[^a-z0-9]+"), "-").trim('-').ifBlank { "trip" }.take(28)
         val ratioSlug = aspectRatio.replace(':', 'x')
 
         if (durationSeconds > 0 && !style.equals("POSTER", ignoreCase = true) && supportsWebmRecorder()) {

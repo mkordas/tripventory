@@ -13,6 +13,7 @@ import io.tripventory.shared.autopilot.AutopilotSample
 import io.tripventory.shared.offline.OfflineOutbox
 import io.tripventory.shared.offline.SessionCacheStorage
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.launch
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import kotlin.test.Test
@@ -55,6 +56,69 @@ class AutopilotLocalTrackDurabilityTest {
         rowVersion = 1L,
         createdAt = "2026-07-10T08:00:00Z"
     )
+
+    @Test
+    fun failedAsynchronousPrimaryWriteCannotConsumeOpaqueBoundaryEvenWithLegacyReadback() = runTest {
+        val primary = SessionCacheStorage()
+        val legacy = SessionCacheStorage()
+        val trip = makeTrip("async-gap")
+        val marker = "tripventory.autopilot.track_break.v1.acct-r02.${trip.id}"
+        val chunk = "tripventory.autopilot.track_chunk.v2.acct-r02.${trip.id}.0"
+        var fail = false
+        var sawReceipt = false
+        val asynchronous = object : io.tripventory.shared.offline.OfflineCacheStorage by primary {
+            override suspend fun awaitPersistenceFor(keys: Set<String>): Boolean {
+                sawReceipt = true
+                if (fail && chunk in keys) {
+                    // Simulate IndexedDB deferred failure and a coincident identical legacy value.
+                    primary.getStringOrNull(chunk)?.let { legacy.putString(chunk, it) }
+                    primary.remove(chunk)
+                }
+                return true // the queue drained, but the individual write failed
+            }
+        }
+        // The primary wrapper is intentionally distinct from the legacy fallback.
+        val storage = io.tripventory.shared.offline.store.MigratingStorage(asynchronous, legacy)
+        val writer = AutopilotLocalTrackStore(storage, "acct-r02")
+        writer.markDiscontinuity(trip.id)
+        fail = true
+        var rejected = false
+        try {
+            writer.appendSampleAfterDiscontinuity(trip, makeSample(0, trip.id), true, 1000L, true)
+        } catch (_: IllegalStateException) { rejected = true }
+        assertTrue(rejected)
+        assertTrue(sawReceipt)
+        assertEquals("1", primary.getStringOrNull(marker))
+        assertTrue(writer.hasPendingDiscontinuity(trip.id))
+        assertTrue(AutopilotLocalTrackStore(storage, "acct-r02").hasPendingDiscontinuity(trip.id))
+    }
+
+    @Test
+    fun newerBoundaryDuringPersistenceIsNotConsumedByEarlierPublicFix() = runTest {
+        val backing = SessionCacheStorage()
+        val entered = kotlinx.coroutines.CompletableDeferred<Unit>()
+        val resume = kotlinx.coroutines.CompletableDeferred<Unit>()
+        val storage = object : io.tripventory.shared.offline.OfflineCacheStorage by backing {
+            override suspend fun awaitPersistenceFor(keys: Set<String>): Boolean {
+                entered.complete(Unit)
+                resume.await()
+                return true
+            }
+        }
+        val trip = makeTrip("concurrent-gap")
+        val writer = AutopilotLocalTrackStore(storage, "acct-r02")
+        writer.markDiscontinuity(trip.id)
+        val job = launch {
+            assertTrue(writer.appendSampleAfterDiscontinuity(trip, makeSample(0, trip.id), true, 1000L, true)!!.discontinuityBefore)
+        }
+        entered.await()
+        writer.markDiscontinuity(trip.id)
+        resume.complete(Unit)
+        job.join()
+        assertTrue(writer.hasPendingDiscontinuity(trip.id))
+        assertTrue(writer.appendSampleAfterDiscontinuity(trip, makeSample(1, trip.id), true, 2000L, true)!!.discontinuityBefore)
+        assertEquals(false, writer.hasPendingDiscontinuity(trip.id))
+    }
 
     @Test
     fun chunkedLocalStorePreservesExactPointsFor1999_2000_2001_10001_And_100000() {

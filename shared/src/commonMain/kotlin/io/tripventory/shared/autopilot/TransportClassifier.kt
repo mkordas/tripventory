@@ -212,7 +212,7 @@ class TransportClassifier(
         val ordered = samples.sortedWith(compareBy<AutopilotSample> { it.epochMillis }.thenBy { it.sequenceNo })
             .distinctBy { it.sampleId }
         val rawClasses = ordered.mapIndexed { idx, s ->
-            val prev = if (idx > 0) ordered[idx - 1] else null
+            val prev = if (idx > 0 && !s.discontinuityBefore) ordered[idx - 1] else null
             classifySample(s, prev, hintsBySampleId[s.sampleId] ?: GeoContextHint())
         }.toMutableList()
 
@@ -238,7 +238,7 @@ class TransportClassifier(
         for (i in 1..ordered.lastIndex) {
             val prevMode = rawClasses[i - 1].mode
             val curMode = rawClasses[i].mode
-            if (curMode != prevMode) {
+            if (curMode != prevMode || ordered[i].discontinuityBefore) {
                 runs += start until i
                 start = i
             }
@@ -270,6 +270,7 @@ class TransportClassifier(
             for (k in (edgeStart + 1)..range.last) {
                 val a = ordered[k - 1]
                 val b = ordered[k]
+                if (b.discontinuityBefore) continue
                 val d = AutopilotGeo.distanceMeters(a.latitude, a.longitude, b.latitude, b.longitude)
                 if (d.isFinite() && d <= maxJumpMeters(a, b, dominantMode)) {
                     distM += d

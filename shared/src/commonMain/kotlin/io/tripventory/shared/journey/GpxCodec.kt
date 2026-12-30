@@ -5,7 +5,7 @@ import io.tripventory.shared.domain.GeoCoordinate
 import kotlin.time.Instant
 
 /** One GPX track or route point. [timeMillis] is the UTC instant, null when the file carries no (or an unreadable) time. */
-data class GpxPoint(val latitude: Double, val longitude: Double, val timeMillis: Long? = null, val elevationMeters: Double? = null)
+data class GpxPoint(val latitude: Double, val longitude: Double, val timeMillis: Long? = null, val elevationMeters: Double? = null, val discontinuityBefore: Boolean = false)
 
 /** A parsed GPX file: the points in file order plus the reasons anything was skipped (never silently dropped). */
 data class GpxParseResult(val points: List<GpxPoint>, val warnings: List<String> = emptyList())
@@ -50,6 +50,7 @@ object GpxCodec {
     const val DWELL_RADIUS_KM = 3.0
 
     private val pointTag = Regex("""<((?:[A-Za-z_][\w.-]*:)?)?(trkpt|rtept)\b([^>]*?)(/?)>""")
+    private val runTag = Regex("""<(?:[A-Za-z_][\w.-]*:)?(?:trkseg|trk|rte)\b[^>]*>""")
     private val waypointTag = Regex("""<((?:[A-Za-z_][\w.-]*:)?)?wpt\b([^>]*?)(/?)>""")
     private val latAttr = attrRegex("lat")
     private val lonAttr = attrRegex("lon")
@@ -65,7 +66,8 @@ object GpxCodec {
         append("""<?xml version="1.0" encoding="UTF-8"?>""").append('\n')
         append("""<gpx version="1.1" creator="Tripventory" xmlns="http://www.topografix.com/GPX/1/1">""").append('\n')
         append("  <trk>\n    <name>").append(escape(name)).append("</name>\n    <trkseg>\n")
-        for (p in points) {
+        for ((index, p) in points.withIndex()) {
+            if (index > 0 && p.discontinuityBefore) append("    </trkseg>\n    <trkseg>\n")
             append("      <trkpt lat=\"").append(p.latitude).append("\" lon=\"").append(p.longitude).append("\">")
             p.elevationMeters?.let { append("<ele>").append(it).append("</ele>") }
             p.timeMillis?.let { append("<time>").append(Instant.fromEpochMilliseconds(it)).append("</time>") }
@@ -82,10 +84,17 @@ object GpxCodec {
         val points = ArrayList<GpxPoint>()
         val warnings = ArrayList<String>()
         var skipped = 0
+        val boundaries = runTag.findAll(xml).iterator()
+        var boundary = if (boundaries.hasNext()) boundaries.next() else null
+        var beginsRun = false
         for (match in pointTag.findAll(xml)) {
             val prefix = match.groupValues[1].orEmpty()
             val tag = match.groupValues[2]
             if (hasTrack && tag == "rtept") continue // a file holding both a track and a route is read by its track
+            while (boundary != null && boundary.range.first < match.range.first) {
+                beginsRun = true
+                boundary = if (boundaries.hasNext()) boundaries.next() else null
+            }
             val attrs = match.groupValues[3]
             val lat = attr(attrs, latAttr)?.toDoubleOrNull()
             val lon = attr(attrs, lonAttr)?.toDoubleOrNull()
@@ -101,7 +110,8 @@ object GpxCodec {
                 }
             }
             require(points.size < MAX_POINTS) { "The GPX file has more than $MAX_POINTS points; split or thin it first" }
-            points += GpxPoint(lat, lon, time, ele)
+            points += GpxPoint(lat, lon, time, ele, beginsRun && points.isNotEmpty())
+            beginsRun = false
         }
         if (skipped > 0) warnings += "$skipped points had no valid coordinates and were skipped"
         require(points.isNotEmpty()) { "The GPX file has no track points" }
@@ -135,6 +145,7 @@ object GpxCodec {
                 var validCoordinates = true
                 while (timedRunEnd < points.size) {
                     val point = points[timedRunEnd]
+                    if (timedRunEnd > i && point.discontinuityBefore) break
                     val time = point.timeMillis ?: break
                     earliestRunTime = minOf(earliestRunTime, time)
                     latestRunTime = maxOf(latestRunTime, time)
@@ -149,7 +160,7 @@ object GpxCodec {
                 continue
             }
             var j = i
-            while (j + 1 < points.size && points[j + 1].timeMillis != null && km(anchor, points[j + 1]) <= DWELL_RADIUS_KM) j++
+            while (j + 1 < points.size && !points[j + 1].discontinuityBefore && points[j + 1].timeMillis != null && km(anchor, points[j + 1]) <= DWELL_RADIUS_KM) j++
             val leftAt = points[j].timeMillis ?: anchorTime
             if (j > i && leftAt - anchorTime > minimumDwellMillis) {
                 val cluster = points.subList(i, j + 1)

@@ -84,7 +84,7 @@ actual object AutopilotMediaExporter {
             privacyZones = privacyZones
         )
         val (width, height) = AutopilotFrameRenderer.dimensionsFor(aspectRatio)
-        val safeName = title.lowercase().replace(Regex("[^a-z0-9]+"), "-").trim('-').ifBlank { "trip" }.take(32)
+        val safeName = projection.title.lowercase().replace(Regex("[^a-z0-9]+"), "-").trim('-').ifBlank { "trip" }.take(32)
         val ratioSlug = aspectRatio.replace(':', 'x')
 
         // Always produce the clean zero-metadata PNG poster first.

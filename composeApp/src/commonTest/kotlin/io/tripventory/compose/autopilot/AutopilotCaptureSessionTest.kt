@@ -272,6 +272,178 @@ class AutopilotCaptureSessionTest {
     }
 
     @Test
+    fun zoneActivatedDuringOwnCommitNeverPublishesNowProtectedFix() = runTest {
+        val recorder = FakeRecorder()
+        val backing = SessionCacheStorage()
+        val entered = CompletableDeferred<Unit>()
+        val resume = CompletableDeferred<Unit>()
+        val storage = object : io.tripventory.shared.offline.OfflineCacheStorage by backing {
+            override suspend fun awaitPersistenceFor(keys: Set<String>): Boolean {
+                entered.complete(Unit)
+                resume.await()
+                return true
+            }
+        }
+        val published = mutableListOf<String>()
+        val outbox = OfflineOutbox(MapSettings(), "own-receipt-zone")
+        val session = AutopilotCaptureSession(
+            recorder = recorder, scope = this, outbox = outbox, accountId = "own-receipt-zone",
+            localStorage = storage, onDeviceOnlyProvider = { false }, cloudTrackSyncProvider = { true },
+            onSamplePersisted = { published += it.sampleId }
+        ) {}
+        session.restore(trip.copy(trackPointCount = 0L, lastSequenceNo = null))
+        session.begin("pl", strings)
+        recorder.emit(sample(1, 45.7663, 10.8088))
+        entered.await()
+        val zone = LocalPrivacyZone("home", "Private label", 45.7663, 10.8088, 200.0)
+        session.setPrivacyZones(listOf(zone))
+        resume.complete(Unit)
+        session.awaitInFlightWrites()
+        assertTrue(published.isEmpty())
+        assertTrue(session.currentSamples.isEmpty())
+        assertTrue(outbox.pending().isEmpty())
+        // The authorized write was issued before activation, so its owner-local record
+        // remains, while the active zone redacts it and the subsequent edge is broken.
+        assertEquals(1, session.loadAllDurableSamples(trip.id).size)
+        recorder.emit(sample(2, 45.7800, 10.8200))
+        session.awaitInFlightWrites()
+        assertEquals(listOf(sample(2).clientSampleId), published)
+        val public = io.tripventory.shared.autopilot.AutopilotPublicProjection.build(
+            "Public", emptyList(), session.loadAllDurableSamples(trip.id), emptyList(), listOf(zone)
+        )
+        assertEquals(listOf(sample(2).clientSampleId), public.allPublicSamples.map { it.sampleId })
+        assertEquals(0.0, public.publicDistanceMeters)
+        val queued = outbox.pending().flatMap {
+            Json.decodeFromString<RoadTripTrackAppendOfflinePayload>(it.payloadJson).roadTripTrackAppend.points
+        }
+        assertEquals(listOf(sample(2).clientSampleId), queued.map { it.clientSampleId })
+        assertTrue(queued.single().discontinuityBefore)
+        session.clear()
+    }
+
+    @Test
+    fun zoneAddedWhileEarlierWriteAwaitsReceiptDropsQueuedFixAndKeepsAdjacentPublicSequences() = runTest {
+        val recorder = FakeRecorder()
+        val backing = SessionCacheStorage()
+        val entered = CompletableDeferred<Unit>()
+        val resume = CompletableDeferred<Unit>()
+        val storage = object : io.tripventory.shared.offline.OfflineCacheStorage by backing {
+            override suspend fun awaitPersistenceFor(keys: Set<String>): Boolean {
+                entered.complete(Unit)
+                resume.await()
+                return true
+            }
+        }
+        val outbox = OfflineOutbox(MapSettings(), "pending-zone")
+        val session = AutopilotCaptureSession(
+            recorder = recorder, scope = this, outbox = outbox, accountId = "pending-zone",
+            localStorage = storage, onDeviceOnlyProvider = { false }, cloudTrackSyncProvider = { true }
+        ) {}
+        session.restore(trip.copy(trackPointCount = 0L, lastSequenceNo = null))
+        session.begin("pl", strings)
+        recorder.emit(sample(1, 45.7500, 10.8000))
+        entered.await()
+        recorder.emit(sample(2, 45.7663, 10.8088))
+        session.setPrivacyZones(listOf(LocalPrivacyZone("home", "Private label", 45.7663, 10.8088, 200.0)))
+        recorder.emit(sample(3, 45.7800, 10.8200))
+        resume.complete(Unit)
+        session.awaitInFlightWrites()
+        val saved = session.loadAllDurableSamples(trip.id)
+        assertEquals(listOf(0L, 1L), saved.map { it.sequenceNo })
+        assertEquals(listOf(sample(1).clientSampleId, sample(3).clientSampleId), saved.map { it.sampleId })
+        assertEquals(listOf(false, true), saved.map { it.discontinuityBefore })
+        assertEquals(0.0, session.localTrackStore.getManifest(trip.id)?.distanceMeters)
+        val queued = outbox.pending().flatMap {
+            Json.decodeFromString<RoadTripTrackAppendOfflinePayload>(it.payloadJson).roadTripTrackAppend.points
+        }
+        assertEquals(saved.map { it.sampleId }, queued.map { it.clientSampleId })
+        assertEquals(saved.map { it.discontinuityBefore }, queued.map { it.discontinuityBefore })
+        assertTrue(outbox.pending().none { "45.7663" in it.payloadJson || "Private label" in it.payloadJson })
+        session.clear()
+    }
+
+    @Test
+    fun twoOutsideSamplesStraddlingPrivacyZoneNeverUploadAnObservedEdge() = runTest {
+        val recorder = FakeRecorder()
+        val storage = SessionCacheStorage()
+        val outbox = OfflineOutbox(MapSettings(), "zone-edge")
+        val session = AutopilotCaptureSession(
+            recorder = recorder, scope = this, outbox = outbox, accountId = "zone-edge",
+            localStorage = storage, onDeviceOnlyProvider = { false }, cloudTrackSyncProvider = { true }
+        ) {}
+        session.restore(trip.copy(trackPointCount = 0L, lastSequenceNo = null))
+        session.setPrivacyZones(listOf(LocalPrivacyZone("home", "Private label", 45.7663, 10.8088, 200.0)))
+        session.begin("pl", strings)
+        recorder.emit(sample(1, 45.7600, 10.8088))
+        recorder.emit(sample(2, 45.7720, 10.8088))
+        session.awaitInFlightWrites()
+        val saved = session.loadAllDurableSamples(trip.id)
+        assertEquals(listOf(0L, 1L), saved.map { it.sequenceNo })
+        assertEquals(listOf(false, true), saved.map { it.discontinuityBefore })
+        assertEquals(0.0, session.localTrackStore.getManifest(trip.id)?.distanceMeters)
+        val queued = outbox.pending().flatMap {
+            Json.decodeFromString<RoadTripTrackAppendOfflinePayload>(it.payloadJson).roadTripTrackAppend.points
+        }
+        assertEquals(listOf(false, true), queued.map { it.discontinuityBefore })
+        assertTrue(outbox.pending().none { "Private label" in it.payloadJson || "45.7663" in it.payloadJson })
+        session.clear()
+    }
+
+    @Test
+    fun shortPrivacyZoneAndIncognitoSurviveRestartWithoutJoiningAdjacentPublicSequences() = runTest {
+        val storage = SessionCacheStorage()
+        val outbox = OfflineOutbox(MapSettings(), "durable-gap")
+        val firstRecorder = FakeRecorder()
+        fun session(recorder: FakeRecorder) = AutopilotCaptureSession(
+            recorder = recorder, scope = this, outbox = outbox, accountId = "gap-account",
+            localStorage = storage, onDeviceOnlyProvider = { false }, cloudTrackSyncProvider = { true }
+        ) {}
+        val first = session(firstRecorder)
+        first.restore(trip.copy(trackPointCount = 0L, lastSequenceNo = null))
+        first.setPrivacyZones(listOf(LocalPrivacyZone("home", "Home", 45.7663, 10.8088, 200.0)))
+        first.begin("pl", strings)
+        firstRecorder.emit(sample(1, 45.7500, 10.8000))
+        // Drop the protected point before the earlier accepted public sample has persisted.
+        firstRecorder.emit(sample(2, 45.7663, 10.8088))
+        first.awaitInFlightWrites()
+        val marker = "tripventory.autopilot.track_break.v1.gap-account.${trip.id}"
+        assertEquals("1", storage.getStringOrNull(marker))
+        firstRecorder.emit(sample(3, 45.7800, 10.8200))
+        first.awaitInFlightWrites()
+        assertEquals(null, storage.getStringOrNull(marker))
+        first.enterIncognito(IncognitoPreset.MIN_15, Long.MAX_VALUE)
+        firstRecorder.emit(sample(4, 45.8000, 10.8400))
+        first.awaitInFlightWrites()
+        assertEquals("1", storage.getStringOrNull(marker))
+        first.clear()
+        val nextRecorder = FakeRecorder()
+        val next = session(nextRecorder)
+        next.restore(trip.copy(trackPointCount = 0L, lastSequenceNo = null))
+        next.begin("pl", strings)
+        nextRecorder.emit(sample(5, 45.8000, 10.8500))
+        next.awaitInFlightWrites()
+        val saved = next.loadAllDurableSamples(trip.id)
+        assertEquals(listOf(0L, 1L, 2L), saved.map { it.sequenceNo })
+        assertEquals(listOf(false, true, true), saved.map { it.discontinuityBefore })
+        assertEquals(listOf(sample(1).clientSampleId, sample(3).clientSampleId, sample(5).clientSampleId), saved.map { it.sampleId })
+        assertEquals(0.0, next.localTrackStore.getManifest(trip.id)?.distanceMeters)
+        val public = io.tripventory.shared.autopilot.AutopilotPublicProjection.build(
+            "Public", emptyList(), saved, emptyList()
+        )
+        assertEquals(3, public.runs.size)
+        assertEquals(0.0, public.publicDistanceMeters)
+        assertTrue(public.hasRedactedContent)
+        val queued = outbox.pending().flatMap {
+            Json.decodeFromString<RoadTripTrackAppendOfflinePayload>(it.payloadJson).roadTripTrackAppend.points
+        }
+        assertEquals(saved.map { it.discontinuityBefore }, queued.map { it.discontinuityBefore })
+        assertEquals(saved.map { it.sampleId }, queued.map { it.clientSampleId })
+        assertEquals(null, storage.getStringOrNull(marker))
+        assertFalse(AutopilotLocalTrackStore(storage, "other-account").hasPendingDiscontinuity(trip.id))
+        next.clear()
+    }
+
+    @Test
     fun autoVisitStoreEncryptsAndFailsClosedOnTamperOrKeyLoss() {
         var failDecrypt = false
         val fakeCipher = object : AutoVisitPayloadCipher {

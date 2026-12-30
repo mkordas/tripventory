@@ -80,13 +80,13 @@ class KtorRoadTripApi(
     }
 
     override suspend fun stopRecording(tripId: String): RoadTripDto = call { token ->
-        http.post("$baseUrl/api/v1/road-trips/$tripId/stop") { auth(token) }.body()
+        http.post("$baseUrl/api/v1/road-trips/$tripId/stop") { auth(token); parameter("trackDiscontinuities", true) }.body()
     }
 
     override suspend fun list(): List<RoadTripDto> = call { token -> http.get("$baseUrl/api/v1/road-trips") { auth(token) }.body() }
 
     override suspend fun get(tripId: String): RoadTripDto = call { token ->
-        http.get("$baseUrl/api/v1/road-trips/$tripId") { auth(token); parameter("includePoints", true) }.body()
+        http.get("$baseUrl/api/v1/road-trips/$tripId") { auth(token); parameter("includePoints", true); parameter("trackDiscontinuities", true) }.body()
     }
 
     override suspend fun uniqueContribution(tripId: String): TripUniqueContributionDto = call { token ->
