@@ -1519,9 +1519,11 @@ abstract class WebE2ESupport {
      * identical painted target frames over at least 350 ms, and re-read the complete geometry
      * after each capture. This runs even when no screenshot publication was requested.
      */
-    protected fun Locator.clickPaintedControl(containerId: String) {
+    protected fun Locator.clickPaintedControl(containerId: String, reframeMainList: Boolean = false) {
         check(isEnabled()) { "Compose target is disabled: $this" }
-        val box = requireStablePaintedBounds(verticalInset = 0.0, containerId = containerId)
+        val box = requireStablePaintedBounds(
+            verticalInset = 0.0, containerId = containerId, reframeMainList = reframeMainList,
+        )
         page().mouse().click(box.x + box.width / 2.0, box.y + box.height / 2.0)
     }
 
@@ -1545,9 +1547,11 @@ abstract class WebE2ESupport {
         minimumStableMillis: Long = 350L,
         containerId: String = "main-scroll-list",
         allowSettledNotice: Boolean = false,
+        reframeMainList: Boolean = false,
         paintReady: (java.awt.image.BufferedImage) -> Boolean = { true },
     ): PaintBounds {
         require(minimumStableMillis >= 0L)
+        require(!reframeMainList || containerId == "main-scroll-list")
         val deadline = System.nanoTime() + Duration.ofSeconds(30).toNanos()
         // The storage receipt banner appears asynchronously and shifts the content by
         // a full row. By default any notice invalidates the sample until it clears.
@@ -1562,6 +1566,8 @@ abstract class WebE2ESupport {
         var result: PaintBounds? = null
         var equalFrames = 0
         var stableSince = 0L
+        var wheelAttempts = 0
+        var lastWheelAt = 0L
         fun same(a: PaintBounds?, b: PaintBounds) =
             a != null && kotlin.math.abs(a.x - b.x) < 1.0 && kotlin.math.abs(a.y - b.y) < 1.0 &&
                 kotlin.math.abs(a.width - b.width) < 1.0 && kotlin.math.abs(a.height - b.height) < 1.0
@@ -1576,13 +1582,32 @@ abstract class WebE2ESupport {
                 reset(); return@waitForCondition false
             }
             val viewport = checkNotNull(page().viewportSize())
-            if ((notice != null && overlaps(notice, target)) || target.width <= 0.0 || target.height <= 0.0 ||
-                target.height < minimumTargetHeight || target.x < maxOf(0.0, pane.x) ||
-                target.x + target.width > minOf(viewport.width.toDouble(), pane.x + pane.width) ||
-                target.y < maxOf(0.0, pane.y + verticalInset) ||
-                target.y + target.height > minOf(pane.y + pane.height - verticalInset, viewport.height - browserBottomInset)
-            ) {
-                reset(); return@waitForCondition false
+            val top = maxOf(0.0, pane.y + verticalInset)
+            val bottom = minOf(pane.y + pane.height - verticalInset, viewport.height - browserBottomInset)
+            val horizontallyFramed = target.x >= maxOf(0.0, pane.x) &&
+                target.x + target.width <= minOf(viewport.width.toDouble(), pane.x + pane.width)
+            val validTarget = target.width > 0.0 && target.height > 0.0 &&
+                target.height >= minimumTargetHeight && horizontallyFramed &&
+                (notice == null || !overlaps(notice, target))
+            if (!validTarget || target.y < top || target.y + target.height > bottom) {
+                reset()
+                // Reload can restore a saved scroll offset *after* initial framing.
+                // Reframe only opt-in list controls, with a paced real gutter wheel,
+                // never a DOM click or a second toggle click. Preserve the paint gate.
+                val now = System.nanoTime()
+                if (reframeMainList && validTarget && target.height <= bottom - top &&
+                    pane.width > 24.0 && wheelAttempts < 6 && now < deadline &&
+                    (wheelAttempts == 0 || now - lastWheelAt >= 650_000_000L)
+                ) {
+                    val delta = (target.y + target.height / 2.0 - (top + bottom) / 2.0)
+                        .coerceIn(-pane.height * 0.6, pane.height * 0.6)
+                    val wheelX = if (wheelAttempts % 2 == 0) pane.x + 12.0 else pane.x + pane.width - 12.0
+                    page().mouse().move(wheelX, (top + bottom) / 2.0)
+                    page().mouse().wheel(0.0, delta)
+                    wheelAttempts++
+                    lastWheelAt = System.nanoTime()
+                }
+                return@waitForCondition false
             }
             val frame = page().paintFrame(deadline, target)
             val (currentTarget, currentList, currentNotice) = pair.paintLayout(containerId, deadline, allowSettledNotice) ?: run {

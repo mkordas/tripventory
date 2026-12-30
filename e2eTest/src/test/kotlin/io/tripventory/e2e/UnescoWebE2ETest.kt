@@ -455,7 +455,9 @@ class UnescoWebE2ETest : WebE2ESupport() {
         assertThat(toggle).hasAttribute("aria-label", "Show items")
         assertThat(pager).hasCount(0)
         assertThat(rows).hasCount(0)
-        toggle.clickPaintedControl("main-scroll-list")
+        // The persisted list offset may arrive after the initial scroll and semantics.
+        // Keep framing and paint confirmation within the same bounded admission.
+        toggle.clickPaintedControl("main-scroll-list", reframeMainList = true)
         assertThat(toggle).hasAttribute("aria-label", "Hide items")
         assertThat(pager).hasCount(1)
         assertThat(rows).hasCount(30,

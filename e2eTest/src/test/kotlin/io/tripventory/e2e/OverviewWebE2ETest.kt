@@ -903,7 +903,9 @@ class OverviewWebE2ETest : WebE2ESupport() {
                 // Browser Back must restore the actual Overview anchor without
                 // a hidden scroll from this test.
                 try {
-                    page.waitForCondition({ shelfSettled() }, Page.WaitForConditionOptions().setTimeout(5000.0))
+                    // Allow the sequential layout (4 s), anchor (0.9 s) and semantics
+                    // rebind (2.5 s) stages. Never scroll on behalf of Browser Back.
+                    page.waitForCondition({ shelfSettled() }, Page.WaitForConditionOptions().setTimeout(10000.0))
                 } catch (failure: com.microsoft.playwright.TimeoutError) {
                     val afterReturn = runCatching { rarityGeometryDiagnostic() }.getOrNull()
                     throw AssertionError("Returning Overview did not restore the fully framed shelf: $lastShelfFrame; " +
@@ -983,7 +985,10 @@ class OverviewWebE2ETest : WebE2ESupport() {
         beforeOverviewReturn = rarityGeometryDiagnostic()
         page.mouse().click(firstBounds.x + firstBounds.width / 2.0, firstBounds.y + firstBounds.height / 2.0)
         page.waitForCondition { page.url().endsWith("#/explore/$id?overviewRoot=$id") }
-        page.locator("#cp-back-button").waitFor()
+        // Wait for the destination to replace the outgoing canvas before Browser Back.
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#cp-back-button"))
+            .hasText("Overview")
+        page.locator("#overview-band-rarity-vault").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.DETACHED))
         page.goBack()
         page.waitForCondition { page.url().endsWith("#/overview") }
         page.locator("#cp-back-button").waitFor(Locator.WaitForOptions().setState(WaitForSelectorState.HIDDEN))
