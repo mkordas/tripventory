@@ -1,4 +1,17 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:1256": {
+      "owner": "dot-a1915-saba-merge",
+      "expectedHead": "c18cf9707ed5443c0caad9a674427aed7c4ed0dc",
+      "baseHead": "1ea4e18ea630d158260da367cf808cafc2a872d3",
+      "leaseUntil": "2026-12-30T18:27:20.853Z"
+    },
+    "merge:main": {
+      "owner": "dot-a1915-saba-merge",
+      "expectedHead": "c18cf9707ed5443c0caad9a674427aed7c4ed0dc",
+      "baseHead": "1ea4e18ea630d158260da367cf808cafc2a872d3",
+      "leaseUntil": "2026-12-30T18:27:20.853Z"
+    }
+  }
 }
