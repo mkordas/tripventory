@@ -1,0 +1,24 @@
+{
+  "pr": 1232,
+  "head": "2faed9719fdb20a1a367faf09ced841fa73aec29",
+  "revision": "2faed9719fdb20a1a367faf09ced841fa73aec29",
+  "spec": "achievements-phone, achievements-wide, achievements-airlines-phone, achievements-airlines-wide, achievements-cabin-detail-50-phone, achievements-cabin-detail-50-wide",
+  "views": [
+    "achievements-phone",
+    "achievements-wide",
+    "achievements-airlines-phone",
+    "achievements-airlines-wide",
+    "achievements-cabin-detail-50-phone",
+    "achievements-cabin-detail-50-wide"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "achievements-phone": "mobile",
+    "achievements-wide": "desktop",
+    "achievements-airlines-phone": "mobile",
+    "achievements-airlines-wide": "desktop",
+    "achievements-cabin-detail-50-phone": "mobile",
+    "achievements-cabin-detail-50-wide": "desktop"
+  },
+  "key": "81f86928b1aec2d5"
+}
