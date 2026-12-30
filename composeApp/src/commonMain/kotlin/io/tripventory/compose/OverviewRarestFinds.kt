@@ -141,13 +141,15 @@ internal suspend fun refreshOverviewRarityScrollMirror(
     current: () -> Boolean,
     frame: () -> OverviewRarityFrame?,
     position: () -> OverviewRarityScrollPosition,
-    mirrorNeedsRefresh: (OverviewRarityFrame) -> Boolean,
+    mirrorNeedsRefresh: (OverviewRarityFrame) -> Boolean?,
     pulsePx: Float,
     move: suspend (Float) -> Float,
     nextFrame: suspend () -> Unit,
 ): Boolean {
     val before = settledOverviewRarityFrame(current, frame, nextFrame) ?: return false
-    if (!mirrorNeedsRefresh(before)) return true
+    val mismatch = mirrorNeedsRefresh(before)
+    if (mismatch == false) return true
+    if (mismatch != true) return false
     if (!current() || !pulsePx.isFinite() || pulsePx <= 0f) return false
     // Move the shelf toward the middle so the tiny accessibility refresh never
     // deliberately clips a correctly restored item.
@@ -164,7 +166,39 @@ internal suspend fun refreshOverviewRarityScrollMirror(
     }
     move(-consumed)
     val restored = settledOverviewRarityFrame(current, frame, nextFrame) ?: return false
-    return restored == before && !mirrorNeedsRefresh(restored)
+    return restored == before && mirrorNeedsRefresh(restored) == false
+}
+
+/** A missing or still mounting accessibility shelf is not proof of alignment.
+ * Observe real frames until a stable aligned mirror is witnessed; allow at most
+ * two corrective pulses during an owner/route/gesture-bound return. */
+internal suspend fun settleOverviewRarityScrollMirror(
+    current: () -> Boolean,
+    frame: () -> OverviewRarityFrame?,
+    position: () -> OverviewRarityScrollPosition,
+    mirrorNeedsRefresh: (OverviewRarityFrame) -> Boolean?,
+    pulsePx: Float,
+    move: suspend (Float) -> Float,
+    nextFrame: suspend () -> Unit,
+): Boolean {
+    var aligned = 0
+    var pulses = 0
+    while (current()) {
+        val observed = settledOverviewRarityFrame(current, frame, nextFrame)
+        when (observed?.let(mirrorNeedsRefresh)) {
+            false -> if (++aligned >= 8) return true
+            true -> {
+                aligned = 0
+                if (++pulses > 2) return false
+                refreshOverviewRarityScrollMirror(current, frame, position, mirrorNeedsRefresh, pulsePx, move, nextFrame)
+            }
+            null -> aligned = 0
+        }
+        if (!current()) return false
+        nextFrame()
+        currentCoroutineContext().ensureActive()
+    }
+    return false
 }
 
 private fun LazyListState.framedOverviewRarity(): OverviewRarityFrame? {
@@ -379,6 +413,10 @@ internal fun rememberOverviewRarityNavigation(
                 userScrollEpoch.longValue == captured.userScrollEpoch
             fun current() = active() && canRestore(captured)
             fun currentShelf() = active() && positioned.value && canAcknowledge(captured)
+            // Retain the inert, exact round-trip witness even if a predecessor's
+            // receipt is temporarily loading. Forward rearm still requires the
+            // same root, live payload, account, revocation stamp and gesture epoch.
+            if (active()) forwardAnchor = captured
             // A returning dashboard can mount before the authorized shelf is
             // composed. Wait for its data as well as layout, but retire on any
             // gesture, route change or revocation, including revoke/regrant.
@@ -386,9 +424,6 @@ internal fun rememberOverviewRarityNavigation(
                     positioned.value && list.layoutInfo.totalItemsCount > 0 &&
                         !list.isScrollInProgress && canRestore(captured)
                 }, ::active) && current()) {
-                // Keep one route-bound Forward witness, not an active restore.
-                // Any later gesture, owner change, refusal or other route invalidates it.
-                forwardAnchor = captured
                 withTimeoutOrNull(900L) {
                     list.restoreOverviewRarityAnchor(captured, ::current)
                 }
@@ -396,14 +431,10 @@ internal fun rememberOverviewRarityNavigation(
             // The canvas can be correctly restored even if the native accessibility
             // mirror resets its scroll origin. Observe the actual geometry, then
             // use Compose scrolling itself (not private DOM mutation) to refresh it.
-            if (platformNeedsOverviewSemanticsRebind()) withTimeoutOrNull(900L) {
-                val frame = awaitSettledOverviewRarityFrame(::active, {
-                    if (currentShelf()) list.framedOverviewRarity() else null
-                }) { withFrameNanos { } }
-                if (frame != null && currentShelf()) {
-                    refreshOverviewRarityScrollMirror(
-                        current = ::currentShelf,
-                        frame = list::framedOverviewRarity,
+            if (platformNeedsOverviewSemanticsRebind()) withTimeoutOrNull(2_500L) {
+                settleOverviewRarityScrollMirror(
+                        current = ::active,
+                        frame = { if (currentShelf()) list.framedOverviewRarity() else null },
                         position = { OverviewRarityScrollPosition(list.firstVisibleItemIndex, list.firstVisibleItemScrollOffset) },
                         mirrorNeedsRefresh = {
                             platformOverviewMirrorNeedsRefresh(
@@ -412,10 +443,9 @@ internal fun rememberOverviewRarityNavigation(
                             )
                         },
                         pulsePx = 2f * density,
-                        move = { list.scrollBy(it) },
+                        move = { if (currentShelf()) list.scrollBy(it) else 0f },
                         nextFrame = { withFrameNanos { } },
                     )
-                }
             }
         }
     }
