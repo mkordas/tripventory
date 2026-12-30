@@ -21,6 +21,7 @@ interface IosAutoVisitCryptoHandler {
  */
 actual object AutoVisitCryptoBridge {
     /** Registered by the thin Swift host using Security Keychain + CryptoKit AES-256-GCM / HMAC-SHA256. */
+    @kotlin.concurrent.Volatile
     var provider: AutoVisitPayloadCipher? = null
 
     fun registerHandler(handler: IosAutoVisitCryptoHandler) {

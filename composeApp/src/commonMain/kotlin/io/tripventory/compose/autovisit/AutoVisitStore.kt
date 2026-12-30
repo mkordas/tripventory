@@ -57,8 +57,8 @@ internal class AutoVisitStore(
         if (stored.startsWith(io.tripventory.shared.offline.AutoVisitPayloadCipher.ENVELOPE_PREFIX)) {
             if (!cipher.isAvailable) null else cipher.decrypt(stored)
         } else {
-            // Reject legacy plaintext once a hardware cipher is active unless migrated cleanly; never trust tampered envelopes.
-            stored
+            // Fail closed against plaintext downgrade once a hardware cipher is active.
+            if (cipher.isAvailable) null else stored
         }
 
     private fun decode(raw: String): AutoVisitLocalState? =

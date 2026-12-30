@@ -23,7 +23,10 @@ internal fun RoadTripListHeader(count: Int, sort: TripSort, strings: UiStrings, 
         TripSort.TRIP_DATE -> UiTextWorld.ROAD_SORT_DATE
     })
     Column(Modifier.fillMaxWidth()) {
-        io.tripventory.compose.autopilot.AutopilotTripsEntry(strings = strings)
+        io.tripventory.compose.autopilot.AutopilotTripsEntry(
+            strings = strings,
+            isWebPlatform = io.tripventory.compose.autovisit.AutoVisitRuntime.foregroundSource == null
+        )
         FlowRow(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween,
             itemVerticalAlignment = Alignment.CenterVertically) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {

@@ -463,8 +463,9 @@ fun App(
         if (googleAccount?.isDemo == true) io.tripventory.shared.offline.SessionCacheStorage() else null
     }
     val offlineOutbox = remember(accountNamespace) {
-        if (demoCacheStorage == null) OfflineOutbox(namespace = accountNamespace)
-        else OfflineOutbox(demoCacheStorage, accountNamespace)
+        val c = io.tripventory.compose.autovisit.AutoVisitCryptoBridge.cipher()
+        if (demoCacheStorage == null) OfflineOutbox(namespace = accountNamespace, autoVisitCipher = c)
+        else OfflineOutbox(demoCacheStorage, accountNamespace, autoVisitCipher = c)
     }
     val offlineCopyStatus = remember(accountNamespace) { OfflineCopyStatus() }
     val readCache = remember(accountNamespace) {

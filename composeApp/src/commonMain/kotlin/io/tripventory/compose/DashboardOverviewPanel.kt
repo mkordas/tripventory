@@ -68,13 +68,20 @@ internal fun DashboardOverviewPanel(
                 discoveryCount = 0,
                 paused = io.tripventory.compose.autopilot.AutopilotUiState.paused,
                 onOpen = {
-                    io.tripventory.compose.autopilot.AutopilotUiState.showLiveCockpit = true
+                    io.tripventory.compose.autopilot.AutopilotUiState.showLiveCockpit =
+                        !io.tripventory.compose.autopilot.AutopilotUiState.showLiveCockpit
                 },
                 onTogglePause = {
                     io.tripventory.compose.autopilot.AutopilotUiState.paused =
                         !io.tripventory.compose.autopilot.AutopilotUiState.paused
                 }
             )
+            if (io.tripventory.compose.autopilot.AutopilotUiState.showLiveCockpit) {
+                io.tripventory.compose.autopilot.AutopilotTripsEntry(
+                    strings = strings,
+                    isWebPlatform = io.tripventory.compose.autovisit.AutoVisitRuntime.foregroundSource == null
+                )
+            }
         }
         if (disconnected && dashboardState.summary == null) {
             Text(strings.text(UiText.STATE_NO_COPY), color = MaterialTheme.colorScheme.onSurfaceVariant)

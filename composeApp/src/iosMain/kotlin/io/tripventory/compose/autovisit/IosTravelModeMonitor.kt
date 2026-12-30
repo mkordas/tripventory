@@ -30,6 +30,8 @@ class IosTravelModeMonitor : TravelModePlatform, LocationSource {
     private var foregroundCallback: ((AutoVisitSample, () -> Boolean) -> Unit)? = null
     private var activePlan: TravelModePlan? = null
     private var burstActive = false
+    private var burstSamples = 0
+    private var burstDeadlineMs = 0L
 
     private val delegate = Delegate(
         onEnter = { region -> handleRegionEnter(region) },
@@ -40,7 +42,7 @@ class IosTravelModeMonitor : TravelModePlatform, LocationSource {
 
     init {
         manager.delegate = delegate
-        manager.allowsBackgroundLocationUpdates = true
+        manager.allowsBackgroundLocationUpdates = false
         manager.showsBackgroundLocationIndicator = true
     }
 
@@ -54,6 +56,7 @@ class IosTravelModeMonitor : TravelModePlatform, LocationSource {
     override fun apply(consent: AutoVisitConsent?) {
         activeConsent = consent
         if (consent == null || consent.backgroundEndsAtMs == null) {
+            manager.allowsBackgroundLocationUpdates = false
             stopMonitoring()
             stopBurst()
             activePlan = null
@@ -61,10 +64,12 @@ class IosTravelModeMonitor : TravelModePlatform, LocationSource {
         }
         val nowMs = Clock.System.now().toEpochMilliseconds()
         if (nowMs >= consent.backgroundEndsAtMs) {
+            manager.allowsBackgroundLocationUpdates = false
             stopMonitoring()
             stopBurst()
             return
         }
+        manager.allowsBackgroundLocationUpdates = true
         // Monitoring regions are pushed explicitly via applyPlan(plan) after catalogue lookup.
     }
 
@@ -112,13 +117,23 @@ class IosTravelModeMonitor : TravelModePlatform, LocationSource {
 
     private fun stopBurst() {
         burstActive = false
+        burstSamples = 0
+        burstDeadlineMs = 0L
         if (foregroundCallback == null) manager.stopUpdatingLocation()
     }
 
     private fun handleRegionEnter(region: CLRegion) {
-        if (activeConsent == null) return
+        val consent = activeConsent ?: return
+        val endsAt = consent.backgroundEndsAtMs ?: return
+        val nowMs = Clock.System.now().toEpochMilliseconds()
+        if (nowMs >= endsAt) {
+            apply(null)
+            return
+        }
         if (!region.identifier.startsWith("tv_place_")) return
         burstActive = true
+        burstSamples = 0
+        burstDeadlineMs = nowMs + MAX_BURST_MS
         manager.desiredAccuracy = kCLLocationAccuracyBest
         manager.distanceFilter = 5.0
         manager.startUpdatingLocation()
@@ -126,23 +141,32 @@ class IosTravelModeMonitor : TravelModePlatform, LocationSource {
 
     private fun handleLocations(locations: List<*>) {
         val nowMs = Clock.System.now().toEpochMilliseconds()
+        if (burstActive && (nowMs >= burstDeadlineMs || burstSamples >= MAX_BURST_SAMPLES)) {
+            stopBurst()
+        }
+        val allowed = CLLocationManager.authorizationStatus() == kCLAuthorizationStatusAuthorizedAlways ||
+            CLLocationManager.authorizationStatus() == kCLAuthorizationStatusAuthorizedWhenInUse
         locations.filterIsInstance<CLLocation>().forEach { loc ->
             if (loc.horizontalAccuracy < 0.0) return@forEach
+            if (burstActive) {
+                burstSamples++
+                if (burstSamples >= MAX_BURST_SAMPLES) stopBurst()
+            }
             val coord = loc.coordinate.useContents { latitude to longitude }
+            val fixMs = (loc.timestamp.timeIntervalSince1970 * 1000.0).toLong().takeIf { it > 0L } ?: nowMs
             val sample = AutoVisitSample(
                 latitude = coord.first,
                 longitude = coord.second,
                 accuracyM = loc.horizontalAccuracy,
                 speedMps = loc.speed.takeIf { it >= 0.0 },
-                sampleEpochMs = nowMs,
+                sampleEpochMs = fixMs,
                 receivedEpochMs = nowMs,
                 isMock = false
             )
             val cb = foregroundCallback ?: return@forEach
-            val allowed = CLLocationManager.authorizationStatus() == kCLAuthorizationStatusAuthorizedAlways ||
-                CLLocationManager.authorizationStatus() == kCLAuthorizationStatusAuthorizedWhenInUse
             cb(sample) { allowed && foregroundCallback != null }
         }
+        if (burstActive && foregroundCallback == null && nowMs >= burstDeadlineMs) stopBurst()
     }
 
     private class Delegate(
@@ -160,5 +184,7 @@ class IosTravelModeMonitor : TravelModePlatform, LocationSource {
     companion object {
         /** Leaves headroom inside iOS CoreLocation's 20-region limit for re-arm + flight landing fences. */
         const val MAX_PLACE_REGIONS = 18
+        const val MAX_BURST_SAMPLES = 8
+        const val MAX_BURST_MS = 60_000L
     }
 }

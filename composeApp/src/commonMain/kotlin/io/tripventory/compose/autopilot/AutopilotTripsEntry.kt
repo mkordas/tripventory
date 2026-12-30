@@ -64,10 +64,8 @@ fun AutopilotTripsEntry(
             onSelectProfile = { AutopilotUiState.selectedProfile = it },
             onSaveConsents = { matrix ->
                 AutopilotUiState.consents = matrix
-                if (matrix.anyActive) {
-                    AutopilotUiState.active = true
-                    AutopilotUiState.paused = false
-                }
+                AutopilotUiState.active = !isWebPlatform && matrix.anyActive
+                AutopilotUiState.paused = false
             },
             onOpenLiveTrip = { AutopilotUiState.showLiveCockpit = true },
             onTogglePause = { AutopilotUiState.paused = !AutopilotUiState.paused },

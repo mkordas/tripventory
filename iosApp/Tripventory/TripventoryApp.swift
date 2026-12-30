@@ -162,7 +162,11 @@ private final class IosKeychainAutoVisitCipher: NSObject, IosAutoVisitCryptoHand
     private static let prefix = "enc:v1:"
 
     func isAvailable() -> Bool {
-        return (try? loadOrCreateKey(account: Self.aesAccount)) != nil
+        if loadKey(account: Self.aesAccount) != nil { return true }
+        var probe = Data(count: 32)
+        return probe.withUnsafeMutableBytes { buf in
+            SecRandomCopyBytes(kSecRandomDefault, 32, buf.baseAddress!)
+        } == errSecSuccess
     }
 
     func encrypt(plaintext: String) -> String? {
@@ -226,6 +230,9 @@ private final class IosKeychainAutoVisitCipher: NSObject, IosAutoVisitCryptoHand
             kSecValueData as String: raw
         ]
         let addStatus = SecItemAdd(attrs as CFDictionary, nil)
+        if addStatus == errSecDuplicateItem, let existing = loadKey(account: account) {
+            return existing
+        }
         guard addStatus == errSecSuccess else {
             throw NSError(domain: NSOSStatusErrorDomain, code: Int(addStatus))
         }

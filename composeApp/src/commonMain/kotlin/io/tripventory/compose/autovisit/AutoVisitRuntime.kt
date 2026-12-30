@@ -119,6 +119,7 @@ object AutoVisitRuntime {
         current = null
         previous?.release() ?: travelMode?.apply(null)
         settings.remove(ACTIVE_ACCOUNT_KEY)
+        io.tripventory.compose.autopilot.AutopilotUiState.resetForSignOut()
     }
 
     private fun create(

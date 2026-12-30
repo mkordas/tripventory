@@ -92,7 +92,7 @@ class ActivityTrashService(
              LEFT JOIN flight_activity f ON f.activity_id = a.id AND f.user_id = a.user_id AND a.activity_type = 'FLIGHT'
              LEFT JOIN airport_detail origin ON origin.geo_entity_id = f.origin_airport_id
              LEFT JOIN airport_detail destination ON destination.geo_entity_id = f.destination_airport_id
-             LEFT JOIN road_trip_entry rt ON rt.activity_id = a.id AND rt.user_id = a.user_id AND a.activity_type = 'ROAD_TRIP'
+             LEFT JOIN road_trip_entry rt ON rt.activity_id = a.id AND rt.user_id = a.user_id
             WHERE a.user_id = ? AND a.status = 'SOFT_DELETED' AND a.deleted_at > now() - make_interval(days => ?)
             ORDER BY a.deleted_at DESC, a.id""".trimIndent(),
         { rs, _ ->

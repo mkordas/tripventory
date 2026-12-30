@@ -18,19 +18,16 @@ class AutopilotWebE2ETest : WebE2ESupport() {
         assertThat(start).isVisible()
         captureResponsiveEvidence("autopilot-trips-desktop", "autopilot-trips-mobile", start, phoneBottomInset = 156.0)
 
-        // Open inline consent sheet (no Dialog) and enable preferences.
+        // Open inline consent sheet (no Dialog), toggle a granular consent, and save.
         start.clickComposeInMainList()
         val consent = page.locator("#autopilot-consent-inline")
         consent.waitFor()
+        page.locator("#autopilot-consent-foreground").clickComposeInMainList()
         page.locator("#autopilot-save-consents-btn").clickComposeInMainList()
 
-        // Open Live Trip cockpit and confirm attribution + tabs render cleanly.
-        val openAtlas = page.locator("#autopilot-open-atlas-btn")
-        if (openAtlas.count() > 0) {
-            openAtlas.clickComposeInMainList()
-        } else {
-            page.locator("#autopilot-open-live-btn").clickComposeInMainList()
-        }
+        // Web stays honestly in preview mode (never claims background GPS recording) and opens the Atlas/Live view.
+        assertThat(page.locator("#autopilot-web-notice")).isVisible()
+        page.locator("#autopilot-open-atlas-btn").clickComposeInMainList()
         page.locator("#autopilot-live-screen").waitFor()
         assertThat(page.locator("#autopilot-map-attribution")).isVisible()
         page.locator("#autopilot-tab-time").clickComposeInMainList()

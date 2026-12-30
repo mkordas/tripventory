@@ -187,6 +187,7 @@ class AutopilotScenariosG01ToG14Test {
         assertFalse(redacted.last().hidden)
         assertFalse(privacy.redactText("Trip from MySecretHome to Garda", listOf(home)).contains("MySecretHome"))
         assertFalse(privacy.buildSafeQrPayload("opaque-token-123").contains("45.5"))
+        assertTrue(privacy.buildSafeQrPayload("tvt_tok_abcLatDef1234567890").endsWith("tvt_tok_abcLatDef1234567890"))
 
         // G10: Split conserves distance within tolerance.
         val seg = AutopilotSegment("s1", "t1", AutopilotMode.CAR, 0.9, "ROAD", startEpochMillis = 0L, endEpochMillis = 100_000L, startZoneId = "UTC", endZoneId = "UTC", startLocalDate = "2026-07-10", endLocalDate = "2026-07-10", startSequenceNo = 1, endSequenceNo = 10, distanceMeters = 10_000.0)
@@ -214,11 +215,13 @@ class AutopilotScenariosG01ToG14Test {
         assertTrue(manifest.privacyRedacted && !manifest.containsRawCoordinates)
         assertTrue(manifest.waypoints.all { it.latitude == null && it.gap })
 
-        // G14: Watch session enforces single session, dedup, expiry, and lock-screen redaction.
+        // G14: Watch session enforces single session, signature, dedup, expiry, and lock-screen redaction.
         val sm = AutopilotStateMachine("s1", "a1")
         sm.startRecording(10_000L)
-        val watch = WatchCompanionSession("s1")
-        val cmd = WatchCommandEnvelope("c1", "s1", WatchCommandKind.PAUSE_RECORDING, 10_000L, 20_000L, "sig")
+        val watch = WatchCompanionSession("s1") { it.signatureTag == "valid-sig" }
+        val cmd = WatchCommandEnvelope("c1", "s1", WatchCommandKind.PAUSE_RECORDING, 10_000L, 20_000L, "valid-sig")
+        assertTrue(watch.applyCommand(cmd.copy(commandId = "c0", signatureTag = ""), 12_000L, connected = true, sm) is WatchCommandResult.RejectedBadSignature)
+        assertTrue(watch.applyCommand(cmd.copy(commandId = "c0b", signatureTag = "forged"), 12_000L, connected = true, sm) is WatchCommandResult.RejectedBadSignature)
         assertTrue(watch.applyCommand(cmd, 12_000L, connected = true, sm) is WatchCommandResult.Applied)
         assertTrue(watch.applyCommand(cmd, 12_500L, connected = true, sm) is WatchCommandResult.IgnoredDuplicate)
         assertTrue(watch.applyCommand(cmd.copy(commandId = "c2"), 25_000L, connected = true, sm) is WatchCommandResult.RejectedExpired)

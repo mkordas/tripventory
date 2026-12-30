@@ -81,7 +81,10 @@ class LocalE2eSupportController(
         jdbc.update("DELETE FROM road_trip_edit_op WHERE user_id = ?", userId)
         jdbc.update("DELETE FROM autopilot_preferences WHERE user_id = ?", userId)
         jdbc.update("DELETE FROM autopilot_quality_counter WHERE user_id = ?", userId)
-        jdbc.update("DELETE FROM travel_together_participant WHERE share_id IN (SELECT id FROM travel_together_share WHERE owner_user_id = ?)", userId)
+        jdbc.update(
+            "DELETE FROM travel_together_participant WHERE participant_user_id = ? OR share_id IN (SELECT id FROM travel_together_share WHERE owner_user_id = ?)",
+            userId, userId
+        )
         jdbc.update("DELETE FROM travel_together_invite WHERE owner_user_id = ?", userId)
         jdbc.update("DELETE FROM travel_together_share WHERE owner_user_id = ?", userId)
         jdbc.update("DELETE FROM auto_visit_receipt WHERE user_id = ?", userId)

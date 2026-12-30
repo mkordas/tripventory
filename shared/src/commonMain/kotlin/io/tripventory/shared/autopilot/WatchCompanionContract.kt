@@ -51,10 +51,14 @@ sealed interface WatchCommandResult {
     data class RejectedExpired(val commandId: String) : WatchCommandResult
     data class RejectedWrongSession(val commandId: String) : WatchCommandResult
     data class RejectedDisconnected(val commandId: String) : WatchCommandResult
+    data class RejectedBadSignature(val commandId: String) : WatchCommandResult
 }
 
-/** Ensures a watch can NEVER start a second Trip or execute stale/replayed commands. */
-class WatchCompanionSession(private val activeSessionId: String) {
+/** Ensures a watch can NEVER start a second Trip or execute stale/replayed/unsigned commands. */
+class WatchCompanionSession(
+    private val activeSessionId: String,
+    private val signatureVerifier: ((WatchCommandEnvelope) -> Boolean)? = null
+) {
     private val handledCommandIds = LinkedHashSet<String>()
 
     fun applyCommand(
@@ -64,6 +68,10 @@ class WatchCompanionSession(private val activeSessionId: String) {
         stateMachine: AutopilotStateMachine
     ): WatchCommandResult {
         if (!connected) return WatchCommandResult.RejectedDisconnected(envelope.commandId)
+        if (envelope.signatureTag.isBlank()) return WatchCommandResult.RejectedBadSignature(envelope.commandId)
+        if (signatureVerifier != null && !signatureVerifier.invoke(envelope)) {
+            return WatchCommandResult.RejectedBadSignature(envelope.commandId)
+        }
         if (envelope.sessionId != activeSessionId || stateMachine.sessionId != activeSessionId) {
             return WatchCommandResult.RejectedWrongSession(envelope.commandId)
         }

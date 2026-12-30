@@ -173,6 +173,13 @@ class AutopilotBackendIntegrationTest {
                 visibleFromAt = Instant.ofEpochMilli(8_000L).toString(), livePositionEnabled = false, expiresInHours = 48
             )
         )
+        assertEquals("ONLY_ME", share.visibility)
+        assertThrows(NotFoundException::class.java) {
+            together.createShare(
+                stranger,
+                CreateTravelTogetherShareRequestDto(tripId = tripId.toString(), title = "Spoof", scope = "TRIP")
+            )
+        }
         val invite = together.createInvite(owner, UUID.fromString(share.id), CreateTravelTogetherInviteRequestDto("OBSERVER", 24))
 
         // Public view exposes ONLY non-private segments >= visibleFromAt.

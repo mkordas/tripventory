@@ -92,11 +92,14 @@ class PrivacyRedactionEngine {
 
     /** Build a safe QR payload containing ONLY an opaque share token reference (ZERO location data). */
     fun buildSafeQrPayload(opaqueToken: String): String {
-        require(opaqueToken.isNotBlank() && !opaqueToken.contains(',') && !opaqueToken.contains("lat", ignoreCase = true)) {
-            "QR payload must never contain coordinates"
+        val token = opaqueToken.trim()
+        require(SAFE_QR_TOKEN.matches(token)) {
+            "QR payload must contain only an opaque share token"
         }
-        return "https://tripventory.app/#/together/$opaqueToken"
+        return "https://tripventory.app/#/together/$token"
     }
+
+    private val SAFE_QR_TOKEN = Regex("^[A-Za-z0-9_-]{8,128}$")
 
     /** Compute local Incognito expiry timestamp for the chosen preset. */
     fun incognitoExpiryMs(preset: IncognitoPreset, nowMs: Long, endOfLocalDayMs: Long): Long =

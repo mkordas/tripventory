@@ -191,17 +191,18 @@ class LiveTripScoringEngine {
         val carKm = validSegments
             .filter { it.mode == AutopilotMode.CAR || it.mode == AutopilotMode.MOTORCYCLE }
             .sumOf { it.distanceMeters } / 1000.0
-        val validDiscoveries = discoveries.filter { it.confirmed && !it.isAirportOnly }.distinctBy { it.geoEntityId }
+        val validDiscoveries = discoveries.filter { it.confirmed && !it.isAirportOnly && !it.isTransitOnly }.distinctBy { it.geoEntityId }
+        val positioned = validDiscoveries.filter { it.latitude != 0.0 || it.longitude != 0.0 }
         val highest = validDiscoveries.filter { it.altitudeMeters != null }.maxByOrNull { it.altitudeMeters!! }
         val currentModes = validSegments.map { it.mode }.filter { it != AutopilotMode.IDLE && it != AutopilotMode.UNKNOWN && it != AutopilotMode.TRANSFER }.toSet()
         return AutopilotRecordsSummary(
             totalCarKm = round(carKm * 100.0) / 100.0,
             highestPointMeters = highest?.altitudeMeters,
             highestPointName = highest?.name,
-            northernmostLat = validDiscoveries.maxOfOrNull { it.latitude },
-            southernmostLat = validDiscoveries.minOfOrNull { it.latitude },
-            easternmostLon = validDiscoveries.maxOfOrNull { it.longitude },
-            westernmostLon = validDiscoveries.minOfOrNull { it.longitude },
+            northernmostLat = positioned.maxOfOrNull { it.latitude },
+            southernmostLat = positioned.minOfOrNull { it.latitude },
+            easternmostLon = positioned.maxOfOrNull { it.longitude },
+            westernmostLon = positioned.minOfOrNull { it.longitude },
             top100Count = validDiscoveries.count { it.geoEntityId in top100Ids },
             islandCount = validDiscoveries.count { it.categoryCode == "ISLAND" },
             firstModesSeen = currentModes - previousModes

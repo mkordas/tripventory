@@ -47,7 +47,7 @@ fun AutopilotSettingsSection(
     onRevokeAll: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val packManager = OfflineRegionPackManager()
+    val packManager = androidx.compose.runtime.remember { OfflineRegionPackManager() }
     Surface(
         modifier = modifier.fillMaxWidth().testTag("autopilot-settings-section"),
         shape = RoundedCornerShape(20.dp),
@@ -85,7 +85,7 @@ fun AutopilotSettingsSection(
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 IncognitoPreset.entries.forEach { preset ->
                     FilterChip(
-                        selected = false,
+                        selected = AutopilotUiState.incognitoPreset == preset,
                         onClick = { onIncognito(preset) },
                         label = { Text(preset.label) },
                         modifier = Modifier.testTag("autopilot-incognito-${preset.name.lowercase()}")

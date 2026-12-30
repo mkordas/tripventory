@@ -385,8 +385,11 @@ class OfflineOutbox(
         val decoded = stored.mapNotNull { item ->
             if (!item.payloadJson.startsWith(AutoVisitPayloadCipher.ENVELOPE_PREFIX)) {
                 item
+            } else if (!autoVisitCipher.isAvailable) {
+                // Caller lacks a hardware cipher (e.g. non-UI tool/test); preserve ciphertext untouched rather than dropping.
+                item
             } else {
-                val plain = if (autoVisitCipher.isAvailable) autoVisitCipher.decrypt(item.payloadJson) else null
+                val plain = autoVisitCipher.decrypt(item.payloadJson)
                 if (plain == null) {
                     // Key lost or ciphertext tampered: drop ONLY the auto-visit item; preserve manual edits.
                     droppedAuto = true

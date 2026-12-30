@@ -256,6 +256,11 @@ class RoadTripSegmentService(
         ensureTripOwned(userId, secondId)
         existingEditOpId(userId, mutationId)?.let { return mapOf("operationId" to it.toString(), "mergedTripId" to firstId.toString()) }
 
+        val movedIds = jdbc.query(
+            "SELECT id FROM road_trip_segment WHERE user_id = ? AND trip_id = ?",
+            { rs, _ -> rs.getObject("id", UUID::class.java).toString() },
+            userId, secondId
+        )
         jdbc.update(
             "UPDATE road_trip_segment SET trip_id = ?, row_version = row_version + 1, updated_at = now() WHERE user_id = ? AND trip_id = ?",
             firstId, userId, secondId
@@ -277,7 +282,7 @@ class RoadTripSegmentService(
                 secondActivityId, userId
             )
         }
-        recordEditOp(userId, firstId, mutationId, "MERGE", mapOf("mergedSecondTripId" to secondId.toString()))
+        recordEditOp(userId, firstId, mutationId, "MERGE", mapOf("mergedSecondTripId" to secondId.toString(), "movedSegmentIds" to movedIds))
         return mapOf("operationId" to mutationId.toString(), "mergedTripId" to firstId.toString())
     }
 
@@ -291,7 +296,12 @@ class RoadTripSegmentService(
             return FlightSplitResponseDto(tripId.toString(), flightId.toString(), null, null, mutationId.toString())
         }
 
-        val finishInstant = Instant.ofEpochMilli(request.finishAtEpochMillis)
+        val startedAt = jdbc.queryForObject(
+            "SELECT started_at FROM road_trip_entry WHERE id = ? AND user_id = ?",
+            Timestamp::class.java, tripId, userId
+        )?.toInstant()
+        val rawFinish = Instant.ofEpochMilli(request.finishAtEpochMillis)
+        val finishInstant = if (startedAt != null && rawFinish.isBefore(startedAt)) startedAt else rawFinish
         jdbc.update(
             "UPDATE road_trip_entry SET status = 'COMPLETED', ended_at = ?, row_version = row_version + 1, updated_at = now() WHERE id = ? AND user_id = ?",
             Timestamp.from(finishInstant), tripId, userId
@@ -339,18 +349,42 @@ class RoadTripSegmentService(
         timelineLock.lockIfExists(userId)
         ensureTripOwned(userId, tripId)
         val op = jdbc.query(
-            "SELECT id, op_kind, snapshot_json::text AS snap FROM road_trip_edit_op WHERE user_id = ? AND trip_id = ? AND op_kind <> 'UNDO' ORDER BY created_at DESC LIMIT 1",
+            """SELECT o.id, o.op_kind, o.snapshot_json::text AS snap
+                 FROM road_trip_edit_op o
+                WHERE o.user_id = ? AND o.trip_id = ? AND o.op_kind <> 'UNDO'
+                  AND NOT EXISTS (
+                      SELECT 1 FROM road_trip_edit_op u
+                       WHERE u.user_id = o.user_id AND u.op_kind = 'UNDO'
+                         AND u.snapshot_json->>'undoneOpId' = o.id::text
+                  )
+                ORDER BY o.created_at DESC LIMIT 1""".trimIndent(),
             { rs, _ -> Triple(rs.getObject("id", UUID::class.java), rs.getString("op_kind"), rs.getString("snap")) },
             userId, tripId
         ).firstOrNull() ?: throw NotFoundException("No editable operation to undo")
 
         val node = objectMapper.readTree(op.third)
-        if (op.second == "MERGE") {
-            val secondId = node.get("mergedSecondTripId")?.asString()?.let(UUID::fromString)
-            if (secondId != null) {
-                val actId = jdbc.queryForObject("SELECT activity_id FROM road_trip_entry WHERE id = ? AND user_id = ?", UUID::class.java, secondId, userId)
-                if (actId != null) {
-                    jdbc.update("UPDATE activity SET status = COALESCE(status_before_delete, 'COMPLETED'), deleted_at = NULL, updated_at = now() WHERE id = ? AND user_id = ?", actId, userId)
+        when (op.second) {
+            "MERGE" -> {
+                val secondId = node.get("mergedSecondTripId")?.asString()?.let(UUID::fromString)
+                if (secondId != null) {
+                    val actId = jdbc.queryForObject("SELECT activity_id FROM road_trip_entry WHERE id = ? AND user_id = ?", UUID::class.java, secondId, userId)
+                    if (actId != null) {
+                        jdbc.update("UPDATE activity SET status = COALESCE(status_before_delete, 'COMPLETED'), deleted_at = NULL, updated_at = now() WHERE id = ? AND user_id = ?", actId, userId)
+                    }
+                    node.get("movedSegmentIds")?.forEach { segNode ->
+                        val segId = runCatching { UUID.fromString(segNode.asString()) }.getOrNull() ?: return@forEach
+                        jdbc.update("UPDATE road_trip_segment SET trip_id = ?, row_version = row_version + 1, updated_at = now() WHERE id = ? AND user_id = ?", secondId, segId, userId)
+                    }
+                }
+            }
+            "SPLIT" -> {
+                val splitId = node.get("splitTripId")?.asString()?.let(UUID::fromString)
+                if (splitId != null) {
+                    jdbc.update("UPDATE road_trip_segment SET trip_id = ?, row_version = row_version + 1, updated_at = now() WHERE user_id = ? AND trip_id = ?", tripId, userId, splitId)
+                    val actId = jdbc.queryForObject("SELECT activity_id FROM road_trip_entry WHERE id = ? AND user_id = ?", UUID::class.java, splitId, userId)
+                    if (actId != null) {
+                        jdbc.update("UPDATE activity SET status_before_delete = status, status = 'SOFT_DELETED', deleted_at = now(), updated_at = now() WHERE id = ? AND user_id = ?", actId, userId)
+                    }
                 }
             }
         }
@@ -555,12 +589,26 @@ class TravelTogetherService(private val jdbc: JdbcTemplate) {
         val hours = req.expiresInHours.coerceIn(1, 720)
         val tripId = req.tripId?.let { parseUuid(it, "tripId") }
         val segmentId = req.segmentId?.let { parseUuid(it, "segmentId") }
+        if (tripId != null) {
+            val ownedTrip = jdbc.queryForObject(
+                "SELECT COUNT(*) FROM road_trip_entry e JOIN activity a ON a.id = e.activity_id WHERE e.id = ? AND e.user_id = ? AND a.deleted_at IS NULL",
+                Int::class.java, tripId, userId
+            ) ?: 0
+            if (ownedTrip == 0) throw NotFoundException("Road trip not found")
+        }
+        if (segmentId != null) {
+            val ownedSeg = jdbc.queryForObject(
+                "SELECT COUNT(*) FROM road_trip_segment WHERE id = ? AND user_id = ?",
+                Int::class.java, segmentId, userId
+            ) ?: 0
+            if (ownedSeg == 0) throw NotFoundException("Segment not found")
+        }
         val id = UUID.randomUUID()
         val expiresAt = Instant.now().plus(hours.toLong(), ChronoUnit.HOURS)
         val visibleFrom = req.visibleFromAt?.let(Instant::parse)
         jdbc.update(
             """INSERT INTO travel_together_share(id, owner_user_id, trip_id, segment_id, title, scope, visibility, visible_from_at, live_position_enabled, expires_at)
-               VALUES (?, ?, ?, ?, ?, ?, 'LINK_ACTIVE', ?, ?, ?)""".trimIndent(),
+               VALUES (?, ?, ?, ?, ?, ?, 'ONLY_ME', ?, ?, ?)""".trimIndent(),
             id, userId, tripId, segmentId, req.title.trim().take(120).ifEmpty { "Shared trip" },
             req.scope, visibleFrom?.let(Timestamp::from), req.livePositionEnabled, Timestamp.from(expiresAt)
         )
@@ -570,7 +618,7 @@ class TravelTogetherService(private val jdbc: JdbcTemplate) {
             segmentId = segmentId?.toString(),
             title = req.title.trim().take(120).ifEmpty { "Shared trip" },
             scope = req.scope,
-            visibility = "LINK_ACTIVE",
+            visibility = "ONLY_ME",
             visibleFromAt = visibleFrom?.toString(),
             livePositionEnabled = req.livePositionEnabled,
             expiresAt = expiresAt.toString(),
@@ -582,20 +630,25 @@ class TravelTogetherService(private val jdbc: JdbcTemplate) {
     @Transactional
     fun createInvite(userId: UUID, shareId: UUID, req: CreateTravelTogetherInviteRequestDto): TravelTogetherInviteResponseDto {
         require(req.role in ALLOWED_ROLES) { "Invalid role" }
-        val owned = jdbc.queryForObject(
-            "SELECT COUNT(*) FROM travel_together_share WHERE id = ? AND owner_user_id = ? AND revoked_at IS NULL",
-            Int::class.java, shareId, userId
-        ) ?: 0
-        if (owned == 0) throw NotFoundException("Share not found")
+        val shareExpiry = jdbc.query(
+            "SELECT expires_at FROM travel_together_share WHERE id = ? AND owner_user_id = ? AND revoked_at IS NULL AND expires_at > now()",
+            { rs, _ -> rs.getTimestamp("expires_at").toInstant() },
+            shareId, userId
+        ).firstOrNull() ?: throw NotFoundException("Share not found")
         val rawBytes = ByteArray(32).also(random::nextBytes)
         val token = TOKEN_PREFIX + Base64.getUrlEncoder().withoutPadding().encodeToString(rawBytes)
         val hash = SnapshotTokenCodec.sha256Hex(token)
         val inviteId = UUID.randomUUID()
-        val expiresAt = Instant.now().plus(req.expiresInHours.coerceIn(1, 720).toLong(), ChronoUnit.HOURS)
+        val requestedExpiry = Instant.now().plus(req.expiresInHours.coerceIn(1, 720).toLong(), ChronoUnit.HOURS)
+        val expiresAt = if (requestedExpiry.isAfter(shareExpiry)) shareExpiry else requestedExpiry
         jdbc.update(
             """INSERT INTO travel_together_invite(id, share_id, owner_user_id, role, token_hash, token_prefix, expires_at)
                VALUES (?, ?, ?, ?, ?, ?, ?)""".trimIndent(),
             inviteId, shareId, userId, req.role, hash, token.take(12), Timestamp.from(expiresAt)
+        )
+        jdbc.update(
+            "UPDATE travel_together_share SET visibility = 'LINK_ACTIVE' WHERE id = ? AND owner_user_id = ? AND revoked_at IS NULL",
+            shareId, userId
         )
         return TravelTogetherInviteResponseDto(inviteId.toString(), shareId.toString(), req.role, token, expiresAt.toString())
     }
@@ -614,7 +667,7 @@ class TravelTogetherService(private val jdbc: JdbcTemplate) {
     /** Public read strictly by opaque header token; uniform 404 on unknown/expired/revoked. Zero coordinates leaked. */
     fun readPublic(rawToken: String?): PublicTravelTogetherViewDto {
         val token = rawToken?.trim().orEmpty()
-        if (!token.startsWith(TOKEN_PREFIX) || token.length < 24) throw NotFoundException("Share unavailable")
+        if (!token.startsWith(TOKEN_PREFIX) || token.length < 28) throw NotFoundException("Share unavailable")
         val hash = SnapshotTokenCodec.sha256Hex(token)
         val row = jdbc.query(
             """SELECT s.id, s.trip_id, s.segment_id, s.title, s.scope, s.visible_from_at, s.live_position_enabled, s.owner_user_id
@@ -645,21 +698,23 @@ class TravelTogetherService(private val jdbc: JdbcTemplate) {
         val segmentId = row["segmentId"]?.takeIf { it.isNotBlank() }?.let(UUID::fromString)
 
         val summaries = if (tripId != null || segmentId != null) {
-            val clauses = mutableListOf("user_id = ?", "is_private = FALSE", "start_epoch_ms >= ?")
+            val clauses = mutableListOf("s.user_id = ?", "s.is_private = FALSE", "s.start_epoch_ms >= ?", "a.deleted_at IS NULL")
             val params = mutableListOf<Any>(ownerId, floorMs)
             if (tripId != null) {
-                clauses += "trip_id = ?"
+                clauses += "s.trip_id = ?"
                 params += tripId
             }
             if (segmentId != null) {
-                clauses += "id = ?"
+                clauses += "s.id = ?"
                 params += segmentId
             }
             jdbc.query(
-                """SELECT mode, start_local_date, end_local_date, distance_meters
-                     FROM road_trip_segment
+                """SELECT s.mode, s.start_local_date, s.end_local_date, s.distance_meters
+                     FROM road_trip_segment s
+                     JOIN road_trip_entry e ON e.id = s.trip_id AND e.user_id = s.user_id
+                     JOIN activity a ON a.id = e.activity_id AND a.user_id = s.user_id
                     WHERE ${clauses.joinToString(" AND ")}
-                    ORDER BY start_epoch_ms ASC""".trimIndent(),
+                    ORDER BY s.start_epoch_ms ASC""".trimIndent(),
                 { rs, _ ->
                     PublicTogetherSegmentSummaryDto(
                         mode = rs.getString("mode"),

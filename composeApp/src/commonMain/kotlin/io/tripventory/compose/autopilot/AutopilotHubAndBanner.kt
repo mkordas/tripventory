@@ -3,6 +3,7 @@ package io.tripventory.compose.autopilot
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -197,7 +198,11 @@ fun AutopilotHubCard(
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )
-                    ConsentCheckRow(strings.text(UiTextAutopilot.CONSENT_FOREGROUND), draftConsent.foregroundAutoVisits) {
+                    ConsentCheckRow(
+                        label = strings.text(UiTextAutopilot.CONSENT_FOREGROUND),
+                        checked = draftConsent.foregroundAutoVisits,
+                        tag = "autopilot-consent-foreground"
+                    ) {
                         draftConsent = draftConsent.copy(foregroundAutoVisits = it)
                     }
                     ConsentCheckRow(strings.text(UiTextAutopilot.CONSENT_TRAVEL_MODE), draftConsent.backgroundTravelMode) {
@@ -231,7 +236,7 @@ fun AutopilotHubCard(
                             focus.clearFocus(force = true)
                             showConsentForm = false
                         }) {
-                            Text(strings.text(UiTextAutopilot.DISCOVERY_UNDO))
+                            Text(strings.text(io.tripventory.compose.UiText.COMMON_CANCEL))
                         }
                     }
                 }
@@ -241,8 +246,19 @@ fun AutopilotHubCard(
 }
 
 @Composable
-private fun ConsentCheckRow(label: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
-    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+private fun ConsentCheckRow(
+    label: String,
+    checked: Boolean,
+    tag: String? = null,
+    onCheckedChange: (Boolean) -> Unit
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .let { if (tag != null) it.testTag(tag) else it }
+            .clickable { onCheckedChange(!checked) }
+    ) {
         Checkbox(checked = checked, onCheckedChange = onCheckedChange)
         Spacer(Modifier.width(4.dp))
         Text(label, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurface)
