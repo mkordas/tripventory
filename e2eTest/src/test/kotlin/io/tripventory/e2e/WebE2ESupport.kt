@@ -437,11 +437,12 @@ abstract class WebE2ESupport {
         minimumStableMillis: Long = 0L,
         minimumTargetHeight: Double = 0.0,
         timeout: Duration = Duration.ofSeconds(15),
+        gutterOnly: Boolean = false,
     ) {
         require(browserBottomInset.isFinite() && browserBottomInset >= 0.0 && minimumStableMillis >= 0L)
         require(minimumTargetHeight.isFinite() && minimumTargetHeight >= 0.0)
         settleInMainList(verticalInset = verticalInset, browserBottomInset = browserBottomInset, minimumStableMillis = minimumStableMillis,
-            minimumTargetHeight = minimumTargetHeight, timeout = timeout)
+            minimumTargetHeight = minimumTargetHeight, timeout = timeout, gutterOnly = gutterOnly)
     }
 
     private data class MainListBounds(val x: Double, val y: Double, val width: Double, val height: Double)
@@ -453,6 +454,7 @@ abstract class WebE2ESupport {
         minimumStableMillis: Long = 0L,
         minimumTargetHeight: Double = 0.0,
         timeout: Duration = Duration.ofSeconds(15),
+        gutterOnly: Boolean = false,
     ): MainListBounds {
         val list = page().locator("#main-scroll-list")
         list.waitFor()
@@ -537,7 +539,7 @@ abstract class WebE2ESupport {
                     // the target to move before issuing another; avoid accumulating stale deltas.
                     val delta = (target.y + target.height / 2.0 - (top + bottom) / 2.0)
                         .coerceIn(-viewport.height * 0.6, viewport.height * 0.6)
-                    val wheelX = when (attempts++ % 3) {
+                    val wheelX = when (attempts++ % (if (gutterOnly) 2 else 3)) {
                         0 -> viewport.x + 12.0
                         1 -> viewport.x + viewport.width - 12.0
                         else -> viewport.x + viewport.width / 2.0
@@ -1230,6 +1232,7 @@ abstract class WebE2ESupport {
             Files.writeString(artifacts.resolve("page-errors.log"), errorMessage + "\n", java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.APPEND)
         }
         targetPage.onConsoleMessage { message ->
+            if (message.text().matches(Regex("TV_OFFLINE_COPY scope=[a-z-]+ outcome=[A-Za-z-]+"))) println(message.text())
             if (message.type() == "error") {
                 // Chromium can omit the HTTP reason phrase ("404 ()"). Accept only a
                 // deliberately requested resource at its exact observed URL, not arbitrary 404s.
