@@ -577,7 +577,9 @@ internal fun ExploreMapScreen(
                 onClick = openPreview,
                 modifier = Modifier.testTag("explore-candidate-preview-toggle"),
             ) {
-                Text(strings.text(UiTextWorld.EXPLORE_PREVIEW_TITLE))
+                androidx.compose.foundation.text.selection.DisableSelection {
+                    Text(strings.text(UiTextWorld.EXPLORE_PREVIEW_TITLE))
+                }
             }
         }
     }

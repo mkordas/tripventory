@@ -216,7 +216,12 @@ class ExploreFiltersWebE2ETest : WebE2ESupport() {
     private fun openEmptyCountrySearch() {
         page.navigate("$webBaseUrl/#/explore/map")
         page.locator("[id^='explore-result-']").first().waitFor()
-        page.clickVisibleExploreTool("explore-filter-toggle")
+        // This scenario exercises a country search over the complete catalogue,
+        // not an intermediate loading shell. Keep a single real click and require
+        // the expanded panel before attempting the search.
+        assertThat(page.locator("#explore-counter-complete")).isVisible()
+        page.locator("#explore-filter-toggle").clickPaintedControl("main-scroll-list")
+        assertThat(page.locator("#explore-filter-bar")).isVisible()
         // The newly expanded filter panel can move the country chip after its semantics appear.
         val country = page.locator("#explore-facet-country")
         country.scrollComposeInMainList(minimumStableMillis = 350L)

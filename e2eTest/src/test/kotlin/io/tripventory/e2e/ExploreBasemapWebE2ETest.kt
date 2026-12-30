@@ -126,7 +126,11 @@ class ExploreBasemapWebE2ETest : WebE2ESupport() {
         // Below the fade start the offline atlas is alone: no tile request yet.
         assertEquals(0, requests.size)
         val map = page.locator("#explore-sight-map")
-        val before = checkNotNull(map.boundingBox())
+        // Observe the settled real atlas, not the transient startup/storage row.
+        // The entire before/after geometry assertion remains unchanged.
+        assertThat(page.locator("#explore-counter-complete")).isVisible()
+        val before = map.requireStablePaintedBounds(verticalInset = 0.0)
+        assertEquals(0, requests.size, "No tiles before a real camera gesture")
         page.mouse().move(before.x + before.width / 2, before.y + before.height / 2)
         // No modifier or button click. A wheel must move the camera far enough for the
         // synthetic basemap to appear, rather than scrolling the surrounding page.

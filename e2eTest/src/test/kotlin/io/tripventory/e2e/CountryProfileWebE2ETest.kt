@@ -402,13 +402,20 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
 
         // The keyed address is the same page over the same visits.
         page.navigate("$webBaseUrl/#/country/SABA/my-story")
+        // The previous entity route has the same visits and share action but its
+        // back label is Overview. Wait for the actual keyed route before input.
+        assertThat(page.locator("#cp-back-button")).hasAttribute("aria-label", "Back")
+        assertThat(page.locator("#cp-tab-my-story[aria-selected=true]")).isVisible()
         assertThat(page.locator("#entity-tp")).isVisible()
         assertThat(page.locator("#entity-visit")).hasCount(1)
         val share = page.locator("#entity-share-video")
         assertThat(share).hasCount(1)
+        share.advancePaintedList(320.0)
+        share.scrollComposeInMainList(minimumStableMillis = 350L)
+        val target = share.requirePaintedStoryShare()
         val facts = page.waitForResponse(
             { it.request().method() == "GET" && "/api/v1/motion/export-facts?" in it.url() && "ref=$id" in it.url() },
-            { share.clickComposeInMainList() },
+            { page.mouse().click(target.x + target.width / 2.0, target.y + target.height / 2.0) },
         )
         check(facts.ok()) { "Country story facts returned HTTP ${facts.status()}" }
         val selection = com.google.gson.JsonParser.parseString(facts.text()).asJsonObject.getAsJsonObject("snapshot").getAsJsonArray("facts")
