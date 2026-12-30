@@ -49,6 +49,7 @@ class MotionDesktopQualificationTest {
         assertTrue(bad("width=2160", "width=2158").isNotEmpty())
         assertTrue(bad("yuv420p", "yuv444p").isNotEmpty())
         assertTrue(bad("duration=30.000000", "duration=29.5").isNotEmpty())
+        assertTrue(bad("duration=30.000000", "duration=NaN").isNotEmpty())
         assertTrue(probeViolations(parseProbe("$valid\nindex=1\ncodec_type=audio"), QUAL_STORY, 1800).any { "audio" in it })
     }
 
