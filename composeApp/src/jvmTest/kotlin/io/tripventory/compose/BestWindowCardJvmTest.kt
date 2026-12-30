@@ -114,8 +114,57 @@ class BestWindowCardJvmTest {
             )
             cache.save(OfflineReadCache.KEY_FLIGHT_PACKS, ListSerializer(FlightJourneyDto.serializer()), listOf(prepared))
             assertTrue(cache.confirmsPersisted(OfflineReadCache.KEY_FLIGHT_PACKS, ListSerializer(FlightJourneyDto.serializer()), listOf(prepared)))
-            assertNull(loadWindow(flight, airports, cache, catalogue, "en"))
+            val unchanged = assertNotNull(loadWindow(flight, airports, cache, catalogue, "en"))
+            assertEquals(route, unchanged.input, "An unrelated terminal timed pack cannot override a current date-only plan")
+            assertNull(unchanged.input.utcBounds)
         }
+    }
+
+    @Test
+    fun windowAndHandoffIgnoreRevisedTimesOfStaleOrSyntheticPacks() = runBlocking {
+        val cache = OfflineReadCache(io.tripventory.compose.autovisit.MapSettings(), "preview-pack")
+        val dep = "2099-06-18T10:00:00Z"
+        val arr = "2099-06-18T12:00:00Z"
+        fun time(raw: String) = FlightTimeDto(raw.removeSuffix("Z"), "UTC", "+00:00", raw)
+        val dto = FlightActivityDto("flight", "PLANNED", FlightCandidateDto(
+            "MANUAL", "id", "LO3004", "LO", "LO", "AAA", "BBB", time(dep), time(arr), null, "MANUAL",
+        ), dep, rowVersion = 2)
+        val flight = dto.toSavedOption()
+        fun airport(code: String, point: GeoPoint) = AirportSnapshotEntryDto(
+            code, code, name = code, latitude = point.lat, longitude = point.lon,
+            timeZoneId = "UTC", lifecycleStatus = "ACTIVE")
+        val airports = mapOf("AAA" to airport("AAA", a), "BBB" to airport("BBB", b))
+        val points = mapOf("AAA" to a, "BBB" to b)
+        val pack = FlightJourneyDto("flight", "LO3004", "PLANNED", "ESTIMATED", "SCHEDULED",
+            origin = FlightJourneyAirportDto("AAA", "AAA", latitude = a.lat, longitude = a.lon),
+            destination = FlightJourneyAirportDto("BBB", "BBB", latitude = b.lat, longitude = b.lon),
+            scheduledDepartureUtc = dep, scheduledArrivalUtc = arr,
+            revisedDepartureUtc = "2099-06-18T11:00:00Z", revisedArrivalUtc = "2099-06-18T13:00:00Z",
+            progress = FlightJourneyProgressDto(distanceBasis = "SCHEDULE_ESTIMATE"), evaluatedAtUtc = dep)
+        val historyCodec = ListSerializer(FlightActivityDto.serializer())
+        val packCodec = ListSerializer(FlightJourneyDto.serializer())
+        cache.save(OfflineReadCache.KEY_FLIGHTS, historyCodec, listOf(dto))
+        for (candidate in listOf(pack, pack.copy(isSynthetic = true), pack.copy(scheduledArrivalUtc = "2099-06-18T14:00:00Z"))) {
+            cache.save(OfflineReadCache.KEY_FLIGHT_PACKS, packCodec, listOf(candidate))
+            assertTrue(cache.confirmsPersisted(OfflineReadCache.KEY_FLIGHT_PACKS, packCodec, listOf(candidate)))
+            val model = assertNotNull(loadWindow(flight, airports, cache, null, "en"))
+            val handoff = assertNotNull(io.tripventory.compose.explore.handoffInput(dto, candidate) { points[it] })
+            assertEquals(handoff, model.input)
+            assertEquals(if (candidate == pack) pack.revisedDepartureUtc else dep, model.deadline.toString())
+        }
+        val landed = pack.copy(phase = "LANDED")
+        cache.save(OfflineReadCache.KEY_FLIGHT_PACKS, packCodec, listOf(landed))
+        assertTrue(cache.confirmsPersisted(OfflineReadCache.KEY_FLIGHT_PACKS, packCodec, listOf(landed)))
+        assertNull(loadWindow(flight, airports, cache, null, "en"), "A matching landed pack may not offer upcoming advice")
+        cache.remove(OfflineReadCache.KEY_FLIGHTS)
+        assertNull(loadWindow(flight, airports, cache, null, "en"), "A prepared pack alone cannot resurrect history")
+        cache.save(OfflineReadCache.KEY_FLIGHTS, historyCodec, listOf(dto))
+        cache.save(OfflineReadCache.KEY_FLIGHT_PACKS, packCodec, listOf(pack))
+        assertTrue(cache.confirmsPersisted(OfflineReadCache.KEY_FLIGHT_PACKS, packCodec, listOf(pack)))
+        assertNotNull(loadWindow(flight, airports, cache, null, "en"))
+        val scope = OfflineReadCache.flightJourneyReadScope(flight.id)
+        assertTrue(cache.resolvePrivateRead(scope, cache.beginPrivateRead(scope), false))
+        assertNull(loadWindow(flight, airports, cache, null, "en"), "A per-flight refusal may not reopen preview from history")
     }
 
     @Test

@@ -23,6 +23,15 @@ import kotlin.test.assertTrue
 
 class OverviewRarityNavigationTest {
     @Test
+    fun `late widget insertion cannot recapture a retired manual scroll`() {
+        assertTrue(mayReanchorOverviewWidget(false, false, 5, 5, false, false))
+        assertTrue(mayReanchorOverviewWidget(false, true, 5, 6, false, false))
+        assertFalse(mayReanchorOverviewWidget(true, true, 5, 6, false, false))
+        assertFalse(mayReanchorOverviewWidget(false, true, 5, 6, true, false))
+        assertFalse(mayReanchorOverviewWidget(false, true, 5, 6, false, true))
+    }
+
+    @Test
     fun `confirmed mirror mismatch publishes two opposite real scrolls and preserves the shelf`() = runTest {
         val shelf = OverviewRarityFrame(7, 620, 150, 0, 880)
         var current = shelf
@@ -72,6 +81,40 @@ class OverviewRarityNavigationTest {
             nextFrame = {},
         ))
         assertEquals(listOf(2f), moves, "No restore may override new gesture, owner or route")
+    }
+
+    @Test
+    fun `unmounted native mirror is not alignment and a late mismatch is repaired`() = runTest {
+        val shelf = OverviewRarityFrame(7, 620, 150, 0, 880)
+        var current = shelf
+        var position = OverviewRarityScrollPosition(5, 120)
+        var frames = 0
+        var stale = true
+        val moves = mutableListOf<Float>()
+        assertTrue(settleOverviewRarityScrollMirror(
+            current = { true }, frame = { current }, position = { position },
+            mirrorNeedsRefresh = { if (frames < 5) null else stale }, pulsePx = 2f,
+            move = { delta ->
+                moves += delta
+                current = current.copy(offset = current.offset - delta.toInt())
+                position = position.copy(offset = position.offset + delta.toInt())
+                stale = false
+                delta
+            }, nextFrame = { frames++ },
+        ))
+        assertEquals(listOf(2f, -2f), moves)
+        assertEquals(shelf, current)
+    }
+
+    @Test
+    fun `unmounted mirror never moves after owner or gesture changes`() = runTest {
+        val shelf = OverviewRarityFrame(7, 620, 150, 0, 880)
+        var frames = 0
+        assertFalse(settleOverviewRarityScrollMirror(
+            current = { frames < 5 }, frame = { shelf }, position = { OverviewRarityScrollPosition(5, 120) },
+            mirrorNeedsRefresh = { null }, pulsePx = 2f, move = { error("No proven mirror mismatch") },
+            nextFrame = { frames++ },
+        ))
     }
 
     @Test

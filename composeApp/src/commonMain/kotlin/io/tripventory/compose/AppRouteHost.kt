@@ -426,6 +426,7 @@ internal fun AppRouteHost(
                 savedFlights = state.savedFlights,
                 pendingMutations = pendingMutations,
                 flightHistoryAvailability = flightHistoryAvailability,
+                briefingMutations = briefingMutations,
                 airportCatalogue = airportCatalogue,
                 airportCatalogueRefreshPending = airportCatalogueRefreshPending,
                 readCache = readCache,
@@ -462,12 +463,12 @@ internal fun AppRouteHost(
             val overviewLedgerDemanded = if (isOverviewPage && route != AppRoute.Trash && route !is AppRoute.TravelStory) {
                 rememberOverviewLedgerDemand(route, mainListState, accountNamespace)
             } else false
-            if (isOverviewPage && route != AppRoute.Trash && route !is AppRoute.TravelStory) {
+            val overviewAnchorModifier = if (isOverviewPage && route != AppRoute.Trash && route !is AppRoute.TravelStory) {
                 OverviewAnchor(route, mainListState, overviewItemsBeforeWidgets)
-            }
+            } else Modifier
             androidx.compose.foundation.text.selection.SelectionContainer { LazyColumn(
                 state = mainListState,
-                modifier = Modifier.widthIn(max = mainContentMaxWidth).fillMaxSize().testTag("main-scroll-list").then(rarityNavigation.listModifier),
+                modifier = Modifier.widthIn(max = mainContentMaxWidth).fillMaxSize().testTag("main-scroll-list").then(rarityNavigation.listModifier).then(overviewAnchorModifier),
                 contentPadding = listLayout.padding,
                 verticalArrangement = Arrangement.spacedBy(listLayout.itemSpacing)
             ) {

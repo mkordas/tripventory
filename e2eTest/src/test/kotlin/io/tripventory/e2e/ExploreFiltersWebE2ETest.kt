@@ -263,7 +263,14 @@ class ExploreFiltersWebE2ETest : WebE2ESupport() {
             val nav = page.locator("#main-bottom-navigation").boundingBox() ?: return@waitForCondition false
             val current = box.y
             val inView = box.height > 0 && current >= maxOf(0.0, pane.y) && current + box.height <= nav.y
-            if (if (interrupt) current <= nav.y else !inView) {
+            val shelfAction = page.locator("#explore-last-members-show-map").boundingBox()
+            // A late insertion can remeasure by the final line-height. The traveller
+            // is still reading the preceding shelf, not snapped to the country anchor:
+            // its actual action fits above navigation and the country heading is at
+            // most one heading-height above the bottom edge.
+            val precedingShelfRetained = shelfAction != null && shelfAction.y >= pane.y &&
+                shelfAction.y + shelfAction.height <= nav.y && current >= nav.y - box.height - 2
+            if (if (interrupt) !precedingShelfRetained else !inView) {
                 previous = null
                 return@waitForCondition false
             }

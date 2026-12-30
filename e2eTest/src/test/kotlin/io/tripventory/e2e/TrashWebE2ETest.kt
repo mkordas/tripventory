@@ -57,7 +57,8 @@ class TrashWebE2ETest : WebE2ESupport() {
                 page.waitForCondition { page.url().endsWith("#/settings") }
                 // During Settings layout changes the next row (About) can move under the pointer.
                 assertThat(page.getByText("Offline copy not updated. Retry to save a fresh copy.")).hasCount(0)
-                page.locator("#settings-group-data").clickCompose(requireWholeBounds = true, minimumStableMillis = 350L)
+                page.locator("#settings-group-data").clickPaintedControl("settings-group-list")
+                page.waitForCondition { page.url().endsWith("#/settings/data") }
                 page.locator("#open-trash").clickCompose(requireWholeBounds = true, minimumStableMillis = 350L)
                 page.waitForCondition { page.url().endsWith("#/trash") }
             } else {

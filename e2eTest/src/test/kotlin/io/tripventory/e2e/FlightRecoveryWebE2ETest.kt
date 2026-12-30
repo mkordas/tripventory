@@ -183,14 +183,22 @@ class FlightRecoveryWebE2ETest : WebE2ESupport() {
         assertEquals("—", page.locator("#flight-history-total").textContent()?.trim())
         captureEvidence("flight-history-partial-phone")
 
-        val recovered = page.waitForResponse(
-            { it.request().method() == "GET" && it.url().substringBefore('?').endsWith("/api/v1/flights/date-only") },
+        val timed = page.waitForResponse(
+            { it.request().method() == "GET" && it.url().substringBefore('?').endsWith("/api/v1/flights") },
             {
-                unavailable = false
-                page.locator("#flight-history-retry").clickCompose()
+                val recovered = page.waitForResponse(
+                    { it.request().method() == "GET" && it.url().substringBefore('?').endsWith("/api/v1/flights/date-only") },
+                    {
+                        unavailable = false
+                        page.locator("#flight-history-retry").clickCompose()
+                    },
+                )
+                assertTrue(recovered.ok(), "Retry must reload the missing date-only source successfully")
+                assertTrue(JsonParser.parseString(recovered.text()).asJsonArray.isEmpty,
+                    "The known empty historical response must not be confused with missing history")
             },
         )
-        assertTrue(recovered.ok(), "Retry must reload the missing date-only source successfully")
+        assertTrue(timed.ok(), "Retry must retain the successful timed source as well")
         page.locator("#flight-history-availability").waitFor(hidden())
         assertEquals("1 flight", page.locator("#flight-history-total").textContent()?.trim())
         page.locator("[id^='flight-item-']").first().waitFor()
