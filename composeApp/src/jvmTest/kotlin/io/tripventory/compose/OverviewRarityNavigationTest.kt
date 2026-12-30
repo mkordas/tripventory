@@ -23,12 +23,55 @@ import kotlin.test.assertTrue
 
 class OverviewRarityNavigationTest {
     @Test
-    fun `only browser rarity detail switches list root identity`() {
-        val rarityDetail = AppRoute.EntityCard("root", overviewRoot = "root")
-        assertTrue(isolateOverviewRarityListRoot(rarityDetail, browser = true))
-        assertFalse(isolateOverviewRarityListRoot(rarityDetail, browser = false))
-        assertFalse(isolateOverviewRarityListRoot(AppRoute.EntityCard("root"), browser = true))
-        assertFalse(isolateOverviewRarityListRoot(AppRoute.Overview, browser = true))
+    fun `confirmed mirror mismatch publishes two opposite real scrolls and preserves the shelf`() = runTest {
+        val shelf = OverviewRarityFrame(7, 620, 150, 0, 880)
+        var current = shelf
+        var position = OverviewRarityScrollPosition(5, 120)
+        var stale = true
+        val moves = mutableListOf<Float>()
+        val restored = refreshOverviewRarityScrollMirror(
+            current = { true }, frame = { current }, position = { position },
+            mirrorNeedsRefresh = { stale }, pulsePx = 2f,
+            move = { delta ->
+                moves += delta
+                current = current.copy(offset = current.offset - delta.toInt())
+                position = position.copy(offset = position.offset + delta.toInt())
+                stale = false
+                delta
+            },
+            nextFrame = {},
+        )
+        assertTrue(restored)
+        assertEquals(listOf(2f, -2f), moves)
+        assertEquals(shelf, current)
+        assertEquals(OverviewRarityScrollPosition(5, 120), position)
+    }
+
+    @Test
+    fun `already aligned mirror never moves and user gesture retires a started refresh`() = runTest {
+        val shelf = OverviewRarityFrame(7, 620, 150, 0, 880)
+        var current = shelf
+        var position = OverviewRarityScrollPosition(5, 120)
+        assertTrue(refreshOverviewRarityScrollMirror(
+            current = { true }, frame = { shelf }, position = { position },
+            mirrorNeedsRefresh = { false }, pulsePx = 2f,
+            move = { error("An aligned accessibility mirror must not move") }, nextFrame = {},
+        ))
+        var live = true
+        val moves = mutableListOf<Float>()
+        assertFalse(refreshOverviewRarityScrollMirror(
+            current = { live }, frame = { current }, position = { position },
+            mirrorNeedsRefresh = { true }, pulsePx = 2f,
+            move = { delta ->
+                moves += delta
+                current = current.copy(offset = current.offset - delta.toInt())
+                position = position.copy(offset = position.offset + delta.toInt())
+                live = false
+                delta
+            },
+            nextFrame = {},
+        ))
+        assertEquals(listOf(2f), moves, "No restore may override new gesture, owner or route")
     }
 
     @Test

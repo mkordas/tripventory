@@ -5,6 +5,9 @@ expect fun platformRouteHash(): String
 
 internal expect fun platformNeedsOverviewSemanticsRebind(): Boolean
 
+/** Read-only check for the specific stale browser scroll mirror after restoring Overview. */
+internal expect fun platformOverviewMirrorNeedsRefresh(expectedShelfTop: Double, expectedShelfHeight: Double): Boolean
+
 /** Puts [hash] in the address bar as a new history entry so Back works and a refresh returns to the same screen. */
 expect fun platformSetRouteHash(hash: String)
 

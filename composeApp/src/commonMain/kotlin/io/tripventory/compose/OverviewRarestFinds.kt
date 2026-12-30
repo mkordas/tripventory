@@ -4,6 +4,7 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -131,6 +132,41 @@ internal suspend fun awaitSettledOverviewRarityFrame(
     return null
 }
 
+/** Compose Web 1.13 preserves a DOM scroll offset that differs from its last
+ * applied value, pending the browser/AT scroll event. A detached/re-attached
+ * scroller can reset to zero without that event even when the canvas is framed.
+ * Only for that confirmed mismatch, publish two real small Compose scroll
+ * changes, with a frame between them; never write the accessibility DOM. */
+internal suspend fun refreshOverviewRarityScrollMirror(
+    current: () -> Boolean,
+    frame: () -> OverviewRarityFrame?,
+    position: () -> OverviewRarityScrollPosition,
+    mirrorNeedsRefresh: (OverviewRarityFrame) -> Boolean,
+    pulsePx: Float,
+    move: suspend (Float) -> Float,
+    nextFrame: suspend () -> Unit,
+): Boolean {
+    val before = settledOverviewRarityFrame(current, frame, nextFrame) ?: return false
+    if (!mirrorNeedsRefresh(before)) return true
+    if (!current() || !pulsePx.isFinite() || pulsePx <= 0f) return false
+    // Move the shelf toward the middle so the tiny accessibility refresh never
+    // deliberately clips a correctly restored item.
+    val direction = if (before.offset + before.size / 2f >=
+        (before.viewportStart + before.viewportEnd) / 2f) 1f else -1f
+    val consumed = move(direction * pulsePx)
+    if (consumed == 0f) return false
+    val moved = position()
+    val movedFrame = frame()
+    repeat(2) {
+        nextFrame()
+        currentCoroutineContext().ensureActive()
+        if (!current() || position() != moved || frame() != movedFrame) return false
+    }
+    move(-consumed)
+    val restored = settledOverviewRarityFrame(current, frame, nextFrame) ?: return false
+    return restored == before && !mirrorNeedsRefresh(restored)
+}
+
 private fun LazyListState.framedOverviewRarity(): OverviewRarityFrame? {
     if (isScrollInProgress) return null
     val layout = layoutInfo
@@ -165,11 +201,6 @@ internal fun overviewRarityClipped(offset: Int, size: Int, start: Int, end: Int)
     size <= 0 || end <= start || overviewRarityOffset(offset, start, end, size) != offset
 
 /** A browser Forward may re-enter only this same previously captured round trip. */
-/** Only the browser rarity-detail route gets a distinct list composition root.
- * Returning to Overview recreates its accessibility ancestor while retaining the hoisted scroll state. */
-internal fun isolateOverviewRarityListRoot(route: AppRoute, browser: Boolean): Boolean =
-    browser && (route as? AppRoute.EntityCard)?.overviewRoot != null
-
 internal fun mayRearmOverviewRarity(previousOverview: Boolean, sameRoot: Boolean, currentPayload: Boolean,
     sameGesture: Boolean): Boolean = previousOverview && sameRoot && currentPayload && sameGesture
 
@@ -266,7 +297,7 @@ internal fun overviewRarityScrollKey(key: Key, type: KeyEventType): Boolean =
     type == KeyEventType.KeyDown && key in setOf(Key.DirectionUp, Key.DirectionDown, Key.PageUp, Key.PageDown,
         Key.MoveHome, Key.MoveEnd, Key.Spacebar, Key.Tab)
 
-internal class OverviewRarityNavigation(val open: (String) -> Unit, val listModifier: Modifier, val shelfLayoutEpoch: Long)
+internal class OverviewRarityNavigation(val open: (String) -> Unit, val listModifier: Modifier)
 
 /** A captured anchor belongs to one account/cache and one detail round trip. Consume it
  * on return, never on a later refresh/regrant, and do not interrupt a current user scroll. */
@@ -295,9 +326,7 @@ internal fun rememberOverviewRarityNavigation(
     val readyNow by rememberUpdatedState(predecessorsReady)
     val positioned = remember(route, list) { mutableStateOf(false) }
     val userScrollEpoch = remember(accountNamespace, readCache) { mutableLongStateOf(0L) }
-    // Recreate only the small stateless shelf subtree on the browser after restoration;
-    // the lazy item identity, scroll state, privacy fencing and native focus stay unchanged.
-    val shelfLayoutEpoch = remember(accountNamespace, readCache) { mutableLongStateOf(0L) }
+    val density = LocalDensity.current.density
     val listModifier = if (route != AppRoute.Overview) Modifier else Modifier
         .pointerInput(route, list, userScrollEpoch) {
             awaitPointerEventScope {
@@ -350,21 +379,6 @@ internal fun rememberOverviewRarityNavigation(
                 userScrollEpoch.longValue == captured.userScrollEpoch
             fun current() = active() && canRestore(captured)
             fun currentShelf() = active() && positioned.value && canAcknowledge(captured)
-            var acknowledged: OverviewRarityFrame? = null
-            suspend fun rebindSettledShelf(waitForPlacement: Boolean = false) {
-                if (!platformNeedsOverviewSemanticsRebind()) return
-                // A null/unstable first sample is not a retired round trip. Wait within the
-                // existing bounded restoration window for a genuinely stable painted frame.
-                val frame = if (waitForPlacement) {
-                    awaitSettledOverviewRarityFrame(::active, { if (currentShelf()) list.framedOverviewRarity() else null }) { withFrameNanos { } }
-                } else {
-                    settledOverviewRarityFrame(::currentShelf, list::framedOverviewRarity) { withFrameNanos { } }
-                }
-                if (frame != null && frame != acknowledged && currentShelf()) {
-                    acknowledged = frame
-                    shelfLayoutEpoch.longValue++
-                }
-            }
             // A returning dashboard can mount before the authorized shelf is
             // composed. Wait for its data as well as layout, but retire on any
             // gesture, route change or revocation, including revoke/regrant.
@@ -376,14 +390,33 @@ internal fun rememberOverviewRarityNavigation(
                 // Any later gesture, owner change, refusal or other route invalidates it.
                 forwardAnchor = captured
                 withTimeoutOrNull(900L) {
-                    list.restoreOverviewRarityAnchor(captured, ::current) { rebindSettledShelf() }
+                    list.restoreOverviewRarityAnchor(captured, ::current)
                 }
             }
-            // The browser may already have restored the correct painted shelf when an
-            // automatic remeasurement or an unready predecessor retires the move.
-            // Acknowledge that independently, but never scroll, steal focus or revive
-            // a revoked or user-retired round trip.
-            withTimeoutOrNull(900L) { rebindSettledShelf(waitForPlacement = true) }
+            // The canvas can be correctly restored even if the native accessibility
+            // mirror resets its scroll origin. Observe the actual geometry, then
+            // use Compose scrolling itself (not private DOM mutation) to refresh it.
+            if (platformNeedsOverviewSemanticsRebind()) withTimeoutOrNull(900L) {
+                val frame = awaitSettledOverviewRarityFrame(::active, {
+                    if (currentShelf()) list.framedOverviewRarity() else null
+                }) { withFrameNanos { } }
+                if (frame != null && currentShelf()) {
+                    refreshOverviewRarityScrollMirror(
+                        current = ::currentShelf,
+                        frame = list::framedOverviewRarity,
+                        position = { OverviewRarityScrollPosition(list.firstVisibleItemIndex, list.firstVisibleItemScrollOffset) },
+                        mirrorNeedsRefresh = {
+                            platformOverviewMirrorNeedsRefresh(
+                                ((it.offset - it.viewportStart) / density).toDouble(),
+                                (it.size / density).toDouble(),
+                            )
+                        },
+                        pulsePx = 2f * density,
+                        move = { list.scrollBy(it) },
+                        nextFrame = { withFrameNanos { } },
+                    )
+                }
+            }
         }
     }
     val rendered = state
@@ -399,7 +432,7 @@ internal fun rememberOverviewRarityNavigation(
         anchor = list.captureOverviewRarityAnchor(root, readCache, stamp, userScrollEpoch.longValue)
         navigate(AppRoute.EntityCard(root, overviewRoot = root))
     }
-    return OverviewRarityNavigation(open, listModifier, shelfLayoutEpoch.longValue)
+    return OverviewRarityNavigation(open, listModifier)
 }
 
 internal typealias RarestFindsCache = RarestFindsCacheDto
