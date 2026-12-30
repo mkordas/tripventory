@@ -279,10 +279,17 @@ internal fun AppRouteHost(
                     state = dashboardState, dismissed = firstAtlasDismissed,
                     isFirstRunOverview = isFirstRunOverview, hasWidgetDeepLink = route.overviewWidget() != null,
                 )
+                // Wait for this layout's actual asynchronous predecessors, without moving
+                // records or airport insights from their existing Flights destination.
                 val rarityNavigation = rememberOverviewRarityNavigation(accountNamespace, readCache, routeState, mainListState,
-                    !isFirstRunOverview && overviewPrefs.showRarityVaultPreview, rarestFinds, navigate)
+                    !isFirstRunOverview && overviewPrefs.showRarityVaultPreview, rarestFinds, navigate,
+                    predecessorsReady = !dashboardState.loading && !airportCatalogueRefreshPending &&
+                        flightHistoryAvailability != FlightHistoryAvailability.LOADING)
                 val safeInsets = WindowInsets.safeDrawing.asPaddingValues()
-                Row(modifier = Modifier.fillMaxSize()) {
+                Row(modifier = Modifier.fillMaxSize().then(
+                    if (route == AppRoute.Overview && !dashboardState.loading)
+                        Modifier.testTag("overview-first-atlas-decision-settled") else Modifier
+                )) {
                     if (expandedLayout) {
                         AppPrimaryRail(railWidth, strings, selectedDestination, isSettings, navigateTo) {
                             if (!isSettings) navigate(AppRoute.Settings())
