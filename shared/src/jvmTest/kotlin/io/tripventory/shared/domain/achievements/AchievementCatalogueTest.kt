@@ -53,6 +53,7 @@ class AchievementCatalogueTest {
             assertEquals(count, manifest.setsById.getValue("UNESCO_$kind").total)
         }
         assertEquals(kinds.values.sum(), manifest.setsById.getValue("UNESCO_SITES").total)
+        assertEquals("country_seals", manifest.keyedFamilies.single().id)
         val completion = manifest.families.single { it.id == "heritage_complete" }
         assertEquals(kinds.values.sum(), completion.tiers.single().threshold)
     }
@@ -80,11 +81,12 @@ class AchievementCatalogueTest {
     @Test
     fun polishAndEnglishFamilyTitlesMatchTheUi() {
         val uiDir = File("../composeApp/src/commonMain/composeResources/files/i18n")
+        val allTitleKeys = manifest.families.map { it.titleKey } + manifest.keyedFamilies.map { it.titleKey }
         listOf("en", "pl").forEach { locale ->
             val backend = Utf8Properties.parseStrict(File(catalogueDir, "achievements-i18n/$locale.properties").readText())
             val ui = Utf8Properties.parseStrict(File(uiDir, "$locale.properties").readText())
-            manifest.families.forEach { family ->
-                assertEquals(backend.getValue(family.titleKey), ui.getValue(family.titleKey), "$locale: ${family.id}")
+            allTitleKeys.forEach { key ->
+                assertEquals(backend.getValue(key), ui.getValue(key), "$locale: $key")
             }
         }
     }
@@ -95,7 +97,7 @@ class AchievementCatalogueTest {
         val keysByLocale = locales.associateWith { locale ->
             Utf8Properties.parseStrict(File(catalogueDir, "achievements-i18n/$locale.properties").readText()).keys
         }
-        val expected = manifest.families.map { it.titleKey }.toSet()
+        val expected = (manifest.families.map { it.titleKey } + manifest.keyedFamilies.map { it.titleKey }).toSet()
         locales.forEach { locale ->
             assertTrue(keysByLocale.getValue(locale).containsAll(expected), "missing title keys in $locale")
         }

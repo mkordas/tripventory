@@ -203,6 +203,7 @@ internal fun CollectionsCard(
     evidenceReturnMemory: io.tripventory.compose.explore.EvidenceReturnMemory? = null,
     onOpenEvidenceTarget: ((io.tripventory.shared.api.EvidenceTargetDto, io.tripventory.compose.explore.EvidenceReturnContext) -> Unit)? = null,
     onSystemCollections: ((Map<String, String>) -> Unit)? = null,
+    onCountrySealCollections: ((List<CollectionDto>) -> Unit)? = null,
 ) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
@@ -217,6 +218,9 @@ internal fun CollectionsCard(
         onSystemCollections?.invoke(collections.filter { it.kind == "SYSTEM_SET" }.mapNotNull { item ->
             item.systemCode?.let { it to item.id }
         }.toMap())
+        onCountrySealCollections?.invoke(
+            collections.filter { it.kind == "SYSTEM_SET" && it.systemCode?.startsWith("COUNTRY_SEAL_") == true }
+        )
     }
     // World Sets already present in this screen are not repeated in the general picker.
     val availableCollections = collections.filterNot { it.systemCode?.let(representedSystemCodes::contains) == true }

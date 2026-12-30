@@ -11,10 +11,13 @@ import io.tripventory.countries.application.CountryCatalogService
 import io.tripventory.achievements.application.AnnualDiscoveryMembership
 import io.tripventory.achievements.application.countryPresenceYears
 import io.tripventory.footprint.application.UserFootprintService
+import io.tripventory.sets.application.WorldSetCatalogLoader
 import io.tripventory.sights.application.SightCatalogRepository
 import io.tripventory.shared.domain.CountryRarity
+import io.tripventory.shared.domain.achievements.AchievementEvaluator
 import io.tripventory.shared.domain.achievements.AchievementManifest
 import io.tripventory.shared.domain.achievements.CanonicalTpEntity
+import io.tripventory.shared.domain.achievements.CountrySealDefinition
 import io.tripventory.shared.explore.UnescoKind
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
@@ -45,22 +48,40 @@ class AchievementConfiguration {
 class CountryAchievementMembership(
     private val countries: CountryCatalogService,
     private val depth: CountryDepthMembership,
+    private val worldSets: WorldSetCatalogLoader,
 ) {
     private val continents by lazy { ContinentalAchievementMembership() }
+    private val countrySeals by lazy {
+        worldSets.catalog.publishedCountrySeals.map { seal ->
+            CountrySealDefinition(seal.slug, seal.memberIso3.mapTo(linkedSetOf()) { it.uppercase() })
+        }
+    }
 
     fun load(userId: UUID): Set<UUID> = countries.visitedCountryIds(userId)
 
-    fun resolve(countryIds: Set<UUID>, presenceYears: Map<UUID, Set<Int?>>? = null,
-                footprint: io.tripventory.shared.domain.footprint.FootprintResult? = null,
-                sightSets: Map<String, Set<String>> = emptyMap(),
-                completedFlights: List<CompletedFlightFact>? = null): ResolvedMembership {
-        // Many Doors is a fixed ISO edition, independent of the user's chosen country lens.
+    /** Fixed ISO-249 visited country IDs independent of personal lens toggles (TV-349 Country Seals). */
+    fun loadCanonicalCountryIds(userId: UUID): Set<UUID> = countries.canonicalVisitedCountryIds(userId)
+
+    fun resolve(
+        countryIds: Set<UUID>,
+        presenceYears: Map<UUID, Set<Int?>>? = null,
+        footprint: io.tripventory.shared.domain.footprint.FootprintResult? = null,
+        sightSets: Map<String, Set<String>> = emptyMap(),
+        completedFlights: List<CompletedFlightFact>? = null,
+        canonicalCountryIds: Set<UUID>? = null,
+    ): ResolvedMembership {
+        // Many Doors and Country Seals use fixed ISO editions, independent of the user's chosen country lens.
         // Reuse the same catalogue query, while preserving all legacy sets' original membership.
         val journeyCountries = if (completedFlights != null && footprint?.transportArrivals?.isNotEmpty() == true) {
             footprint.territorialUnits.keys.mapTo(hashSetOf(), UUID::fromString)
         } else emptySet()
-        val allMembers = countries.countryMembers(countryIds + journeyCountries)
+        val sealCountryIds = canonicalCountryIds ?: countryIds
+        val allMembers = countries.countryMembers(countryIds + journeyCountries + sealCountryIds)
         val members = allMembers.filter { it.geoEntityId in countryIds }
+        val canonicalIso3 = allMembers
+            .filter { it.geoEntityId in sealCountryIds && "ISO_3166_1_ENTITY" in it.categoryCodes }
+            .mapNotNullTo(hashSetOf()) { it.isoAlpha3?.uppercase() }
+        val sealAwards = AchievementEvaluator.evaluateCountrySeals(countrySeals, canonicalIso3)
         val modeSets = if (footprint != null && completedFlights != null) {
             val iso = allMembers.filter { "ISO_3166_1_ENTITY" in it.categoryCodes }.mapTo(hashSetOf()) { it.geoEntityId.toString() }
             mapOf(JourneyCollectorRules.MANY_DOORS to JourneyCollectorRules.manyDoors(footprint, completedFlights, iso))
@@ -76,6 +97,7 @@ class CountryAchievementMembership(
             tpEntities = members.filter { "ISO_3166_1_ENTITY" in it.categoryCodes }.mapNotNull { item ->
                 CountryRarity.of(item.annualVisitors)?.let { CanonicalTpEntity(item.geoEntityId.toString(), it.tier) }
             },
+            keyedAwards = sealAwards,
         )
     }
 
@@ -151,20 +173,33 @@ class CompositeAchievementMembership(
     override fun load(userId: UUID): AchievementInputs {
         val flightInputs = flights.load(userId)
         val presence = footprint.footprint(userId)
-        return flightInputs.copy(countryIds = countries.load(userId), placeIds = sights.load(userId),
-            countryPresenceYears = presence.countryPresenceYears(), footprint = presence)
+        return flightInputs.copy(
+            countryIds = countries.load(userId),
+            placeIds = sights.load(userId),
+            countryPresenceYears = presence.countryPresenceYears(),
+            footprint = presence,
+            canonicalCountryIds = countries.loadCanonicalCountryIds(userId),
+        )
     }
 
     override fun resolve(userId: UUID): ResolvedMembership = resolve(load(userId))
 
     override fun resolve(inputs: AchievementInputs): ResolvedMembership {
         val sightSets = sights.collectedBySet(inputs.placeIds)
-        val c = countries.resolve(inputs.countryIds, inputs.countryPresenceYears, inputs.footprint, sightSets, inputs.completedFlightFacts)
+        val c = countries.resolve(
+            inputs.countryIds,
+            inputs.countryPresenceYears,
+            inputs.footprint,
+            sightSets,
+            inputs.completedFlightFacts,
+            inputs.canonicalCountryIds,
+        )
         val f = flights.resolve(inputs)
         val collected = c.collected + f.collected + sightSets + journeys.resolve(inputs)
         return ResolvedMembership(
             collected, c.tpEntities + f.tpEntities, collected.keys, f.measuredCounts, c.periodYears,
             monthlyFlights = f.monthlyFlights, countryCodes = c.countryCodes, airportCodes = f.airportCodes,
+            keyedAwards = c.keyedAwards,
         )
     }
 

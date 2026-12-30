@@ -682,6 +682,7 @@ def main():
             "set.world-top-cities-250.",
             "set.microstates.",
             "set.WORLD_UNESCO.",  # TV-294: hand-maintained UNESCO set labels
+            "set.COUNTRY_SEAL_",  # TV-349: Country Seals labels
         )
         target = CAT / "sets-i18n" / f"{lang}.properties"
         generated_keys = {line.split("=", 1)[0] for line in out if "=" in line and not line.startswith("#")}

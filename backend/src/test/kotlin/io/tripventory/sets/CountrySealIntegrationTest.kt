@@ -1,0 +1,294 @@
+package io.tripventory.sets
+
+import io.tripventory.achievements.application.AchievementMembershipSource
+import io.tripventory.achievements.application.AchievementService
+import io.tripventory.backend.TripventoryApplication
+import io.tripventory.collections.application.CollectionService
+import io.tripventory.countries.application.CountryCatalogService
+import io.tripventory.sets.application.CountrySealWorldSetSync
+import io.tripventory.sets.application.WorldSetCatalogLoader
+import io.tripventory.shared.domain.RarityTier
+import io.tripventory.shared.domain.achievements.KeyedAward
+import io.tripventory.testing.SharedPostgisContainer
+import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNotNull
+import org.junit.jupiter.api.Assertions.assertNull
+import org.junit.jupiter.api.Assertions.assertTrue
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.boot.test.context.SpringBootTest
+import org.springframework.jdbc.core.JdbcTemplate
+import org.springframework.test.context.ActiveProfiles
+import org.springframework.test.context.DynamicPropertyRegistry
+import org.springframework.test.context.DynamicPropertySource
+import org.testcontainers.junit.jupiter.Testcontainers
+import java.time.Instant
+import java.time.LocalDate
+import java.util.UUID
+
+@Testcontainers(disabledWithoutDocker = true)
+@SpringBootTest(classes = [TripventoryApplication::class], webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@ActiveProfiles("local")
+class CountrySealIntegrationTest {
+    @Autowired private lateinit var jdbc: JdbcTemplate
+    @Autowired private lateinit var sync: CountrySealWorldSetSync
+    @Autowired private lateinit var catalogLoader: WorldSetCatalogLoader
+    @Autowired private lateinit var collections: CollectionService
+    @Autowired private lateinit var countries: CountryCatalogService
+    @Autowired private lateinit var achievements: AchievementService
+    @Autowired private lateinit var membership: AchievementMembershipSource
+
+    private val userId: UUID = UUID.fromString("44444444-4444-4444-8444-444444444349")
+
+    @BeforeEach
+    fun reset() {
+        jdbc.update("INSERT INTO app_user(id) VALUES (?) ON CONFLICT (id) DO NOTHING", userId)
+        jdbc.update("DELETE FROM visit_episode WHERE user_id = ?", userId)
+        jdbc.update("DELETE FROM flight_activity WHERE user_id = ?", userId)
+        jdbc.update("DELETE FROM activity WHERE user_id = ?", userId)
+        jdbc.update("DELETE FROM user_country_category_preference WHERE user_id = ?", userId)
+        jdbc.update("DELETE FROM user_country_counting_options WHERE user_id = ?", userId)
+        sync.sync()
+    }
+
+    private fun countryIdByIso3(iso3: String): UUID =
+        checkNotNull(
+            jdbc.queryForObject(
+                "SELECT geo_entity_id FROM territorial_unit_detail WHERE UPPER(iso_3166_1_alpha3) = UPPER(?)",
+                UUID::class.java,
+                iso3,
+            )
+        ) { "Missing territory $iso3" }
+
+    private fun mapKeyId(mapKey: String): UUID =
+        checkNotNull(
+            jdbc.queryForObject(
+                "SELECT geo_entity_id FROM territorial_unit_detail WHERE map_key = ?",
+                UUID::class.java,
+                mapKey,
+            )
+        ) { "Missing territory mapKey=$mapKey" }
+
+    private fun cityIn(countryId: UUID, name: String): UUID {
+        val cityId = UUID.randomUUID()
+        jdbc.update(
+            "INSERT INTO geo_entity(id, entity_type, canonical_name) VALUES (?, 'CITY', ?)",
+            cityId,
+            name,
+        )
+        jdbc.update(
+            """INSERT INTO geo_entity_relationship(id, parent_geo_entity_id, child_geo_entity_id, relationship_type, source_code)
+               VALUES (?, ?, ?, 'LOCATED_IN', 'TEST_TV349')""",
+            UUID.randomUUID(),
+            countryId,
+            cityId,
+        )
+        return cityId
+    }
+
+    private fun airportIn(countryId: UUID, iata: String): UUID {
+        val id = UUID.randomUUID()
+        jdbc.update("INSERT INTO geo_entity(id, entity_type, canonical_name) VALUES (?, 'AIRPORT', ?)", id, "$iata Test Airport")
+        jdbc.update("INSERT INTO airport_detail(geo_entity_id, current_iata_code, country_geo_entity_id) VALUES (?, ?, ?)", id, iata, countryId)
+        return id
+    }
+
+    private fun visit(entityId: UUID, date: LocalDate): UUID {
+        val activityId = UUID.randomUUID()
+        val visitId = UUID.randomUUID()
+        jdbc.update("INSERT INTO activity(id, user_id, activity_type, status) VALUES (?, ?, 'VISIT', 'COMPLETED')", activityId, userId)
+        jdbc.update(
+            """INSERT INTO visit_episode(id, user_id, activity_id, geo_entity_id, date_precision, starts_on, ends_on, source)
+               VALUES (?, ?, ?, ?, 'EXACT_DAY', ?, ?, 'MANUAL_USER')""",
+            visitId,
+            userId,
+            activityId,
+            entityId,
+            date,
+            date,
+        )
+        return visitId
+    }
+
+    private fun flight(origin: UUID, destination: UUID, depart: Instant, arrive: Instant) {
+        val activityId = UUID.randomUUID()
+        jdbc.update(
+            "INSERT INTO activity(id, user_id, activity_type, status, occupied_start_at, occupied_end_at) VALUES (?, ?, 'FLIGHT', 'COMPLETED', ?, ?)",
+            activityId,
+            userId,
+            java.sql.Timestamp.from(depart),
+            java.sql.Timestamp.from(arrive),
+        )
+        jdbc.update(
+            """INSERT INTO flight_activity(activity_id, user_id, provider_code, provider_candidate_id, flight_number,
+                   origin_airport_id, destination_airport_id,
+                   scheduled_departure_local, scheduled_departure_zone, scheduled_departure_offset, scheduled_departure_at,
+                   scheduled_arrival_local, scheduled_arrival_zone, scheduled_arrival_offset, scheduled_arrival_at, flight_status)
+               VALUES (?, ?, 'TEST', ?, 'TV349', ?, ?, ?, 'UTC', '+00:00', ?, ?, 'UTC', '+00:00', ?, 'COMPLETED')""",
+            activityId,
+            userId,
+            activityId.toString(),
+            origin,
+            destination,
+            java.sql.Timestamp.from(depart),
+            java.sql.Timestamp.from(depart),
+            java.sql.Timestamp.from(arrive),
+            java.sql.Timestamp.from(arrive),
+        )
+    }
+
+    @Test
+    fun `sync publishes all 81 resolved OK country seal system sets`() {
+        val seals = collections.list(userId).filter { it.systemCode?.startsWith("COUNTRY_SEAL_") == true }
+        assertEquals(81, seals.size)
+        val nordics = seals.single { it.systemCode == "COUNTRY_SEAL_NORDICS" }
+        assertEquals(5, nordics.memberCount)
+        assertEquals(0, nordics.visitedCount)
+        assertEquals("SYSTEM_SET", nordics.kind)
+        assertEquals("set.COUNTRY_SEAL_NORDICS.name", nordics.nameKey)
+    }
+
+    @Test
+    fun `four of five stays partial on transit while independent visits across years complete and overlap awards once`() {
+        val dnk = countryIdByIso3("DNK")
+        val nor = countryIdByIso3("NOR")
+        val swe = countryIdByIso3("SWE")
+        val fin = countryIdByIso3("FIN")
+        val isl = countryIdByIso3("ISL")
+        val pol = countryIdByIso3("POL")
+
+        visit(cityIn(dnk, "Synthetic Copenhagen"), LocalDate.of(2020, 5, 1))
+        visit(cityIn(nor, "Synthetic Oslo"), LocalDate.of(2021, 6, 1))
+        visit(cityIn(swe, "Synthetic Stockholm"), LocalDate.of(2022, 7, 1))
+        visit(cityIn(fin, "Synthetic Helsinki"), LocalDate.of(2023, 8, 1))
+
+        // Short transit layover in Iceland (1 hour onward flight from same airport) does NOT complete Nordics.
+        val waw = airportIn(pol, "XWA")
+        val kef = airportIn(isl, "XKE")
+        val t0 = Instant.parse("2024-04-01T10:00:00Z")
+        flight(waw, kef, t0, t0.plusSeconds(2 * 3600))
+        flight(kef, waw, t0.plusSeconds(3 * 3600), t0.plusSeconds(5 * 3600))
+
+        val before = collections.list(userId)
+        assertEquals(3, before.single { it.systemCode == "COUNTRY_SEAL_SCANDINAVIA" }.visitedCount)
+        assertEquals(4, before.single { it.systemCode == "COUNTRY_SEAL_NORDICS" }.visitedCount)
+
+        val tpPartial = achievements.achievements(userId).totalTp
+        assertEquals(
+            listOf(KeyedAward("country_seals", "scandinavia", RarityTier.COMMON)),
+            membership.resolve(userId).keyedAwards,
+        )
+        // Visit Iceland independently in a later year -> completes both Scandinavia (COMMON) and Nordics (UNCOMMON).
+        val lastVisit = visit(cityIn(isl, "Synthetic Reykjavik"), LocalDate.of(2025, 1, 10))
+
+        val after = collections.list(userId)
+        assertEquals(5, after.single { it.systemCode == "COUNTRY_SEAL_NORDICS" }.visitedCount)
+        assertEquals(
+            listOf(
+                KeyedAward("country_seals", "nordics", RarityTier.UNCOMMON),
+                KeyedAward("country_seals", "scandinavia", RarityTier.COMMON),
+            ),
+            membership.resolve(userId).keyedAwards,
+        )
+        val tpFull = achievements.achievements(userId).totalTp
+        // Flight return leg to POL already reached 5 counted countries; completing Nordics adds exactly its UNCOMMON bonus.
+        assertEquals(RarityTier.UNCOMMON.trophyBonusTp, tpFull.trophyTp - tpPartial.trophyTp)
+
+        // Personal lens toggles must not alter seal progress or seal TP.
+        countries.updateIncludedCategories(
+            userId = userId,
+            includedCategoryCodes = setOf("DEPENDENT_TERRITORY"),
+            countWesternSaharaCityVisits = false,
+            acceptLanguage = "en",
+            countIntegralOverseasInSovereign = true,
+        )
+        assertEquals(5, collections.list(userId).single { it.systemCode == "COUNTRY_SEAL_NORDICS" }.visitedCount)
+        assertEquals(
+            listOf(
+                KeyedAward("country_seals", "nordics", RarityTier.UNCOMMON),
+                KeyedAward("country_seals", "scandinavia", RarityTier.COMMON),
+            ),
+            membership.resolve(userId).keyedAwards,
+        )
+        assertEquals(
+            RarityTier.UNCOMMON.trophyBonusTp + RarityTier.COMMON.trophyBonusTp,
+            membership.resolve(userId).keyedAwards.sumOf { it.tier.trophyBonusTp },
+        )
+        // Restore default lens before checking total trophyTp revoke/restore delta.
+        jdbc.update("DELETE FROM user_country_category_preference WHERE user_id = ?", userId)
+        jdbc.update("DELETE FROM user_country_counting_options WHERE user_id = ?", userId)
+        assertEquals(tpFull.trophyTp, achievements.achievements(userId).totalTp.trophyTp)
+
+        // Deleting the last member's evidence revokes the seal and its TP; restoring re-awards quietly.
+        val lastActivityId = jdbc.queryForObject(
+            "SELECT activity_id FROM visit_episode WHERE id = ?",
+            UUID::class.java,
+            lastVisit,
+        )
+        jdbc.update("UPDATE activity SET deleted_at = now(), status = 'SOFT_DELETED' WHERE id = ?", lastActivityId)
+        assertEquals(4, collections.list(userId).single { it.systemCode == "COUNTRY_SEAL_NORDICS" }.visitedCount)
+        assertEquals(
+            listOf(KeyedAward("country_seals", "scandinavia", RarityTier.COMMON)),
+            membership.resolve(userId).keyedAwards,
+        )
+        assertEquals(tpPartial.trophyTp, achievements.achievements(userId).totalTp.trophyTp)
+
+        jdbc.update("UPDATE activity SET deleted_at = NULL, status = 'COMPLETED' WHERE id = ?", lastActivityId)
+        assertEquals(5, collections.list(userId).single { it.systemCode == "COUNTRY_SEAL_NORDICS" }.visitedCount)
+        assertEquals(tpFull.trophyTp, achievements.achievements(userId).totalTp.trophyTp)
+    }
+
+    @Test
+    fun `constituent replacement maps Scotland to GBR for Britain and Ireland seal`() {
+        val scotland = mapKeyId("SCOTLAND")
+        val ireland = countryIdByIso3("IRL")
+        visit(cityIn(scotland, "Synthetic Edinburgh"), LocalDate.of(2022, 5, 10))
+        visit(cityIn(ireland, "Synthetic Dublin"), LocalDate.of(2022, 5, 12))
+        val duo = collections.list(userId).single { it.systemCode == "COUNTRY_SEAL_BRITAIN_IRELAND" }
+        assertEquals(2, duo.visitedCount)
+        assertEquals(2, duo.memberCount)
+    }
+
+    @Test
+    fun `withdrawing a seal unpublishes it without deleting recorded user facts`() {
+        val dnk = countryIdByIso3("DNK")
+        val vId = visit(cityIn(dnk, "Synthetic Aarhus"), LocalDate.of(2023, 3, 1))
+        val beforeCount = jdbc.queryForObject(
+            """SELECT COUNT(*) FROM visit_episode v
+                 JOIN activity a ON a.id = v.activity_id
+                WHERE v.id = ? AND a.deleted_at IS NULL""",
+            Int::class.java,
+            vId,
+        )
+        assertEquals(1, beforeCount)
+
+        val withoutBaltics = catalogLoader.catalog.publishedCountrySeals.filterNot { it.slug == "baltics" }
+        sync.sync(withoutBaltics)
+        assertNull(collections.list(userId).firstOrNull { it.systemCode == "COUNTRY_SEAL_BALTICS" })
+
+        val afterCount = jdbc.queryForObject(
+            """SELECT COUNT(*) FROM visit_episode v
+                 JOIN activity a ON a.id = v.activity_id
+                WHERE v.id = ? AND a.deleted_at IS NULL""",
+            Int::class.java,
+            vId,
+        )
+        assertEquals(1, afterCount)
+
+        // Restore catalogue sync for test isolation.
+        sync.sync()
+        assertNotNull(collections.list(userId).firstOrNull { it.systemCode == "COUNTRY_SEAL_BALTICS" })
+        assertTrue(collections.list(userId).count { it.systemCode?.startsWith("COUNTRY_SEAL_") == true } == 81)
+    }
+
+    companion object {
+        @JvmStatic
+        @DynamicPropertySource
+        fun dbProps(registry: DynamicPropertyRegistry) {
+            registry.add("spring.datasource.url") { SharedPostgisContainer.jdbcUrlFor("tripventory_country_seals_test") }
+            registry.add("spring.datasource.username") { SharedPostgisContainer.username }
+            registry.add("spring.datasource.password") { SharedPostgisContainer.password }
+        }
+    }
+}

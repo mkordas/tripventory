@@ -16,6 +16,8 @@ data class AchievementManifest(
     val version: Int,
     val sets: List<AchievementSet>,
     val families: List<AchievementFamily>,
+    /** Keyed one-shot award families (e.g. `country_seals`, TV-349), separate from threshold ladders. */
+    val keyedFamilies: List<KeyedAwardFamily> = emptyList(),
 ) {
     /** Sets keyed by id, for O(1) lookups by the evaluator and validator. */
     val setsById: Map<String, AchievementSet> get() = sets.associateBy { it.id }
@@ -35,11 +37,15 @@ data class AchievementManifest(
     fun validate() {
         require(version >= 1) { "Achievement manifest version must be >= 1, was $version" }
         requireUnique(sets.map { it.id }, "set id")
-        requireUnique(families.map { it.id }, "family id")
-        requireUnique(families.map { it.titleKey }, "family titleKey")
+        requireUnique(families.map { it.id } + keyedFamilies.map { it.id }, "family id")
+        requireUnique(families.map { it.titleKey } + keyedFamilies.map { it.titleKey }, "family titleKey")
         sets.forEach { set ->
             require(set.id.isNotBlank()) { "Achievement set id must not be blank" }
             set.total?.let { require(it > 0) { "Set ${set.id} total must be positive, was $it" } }
+        }
+        keyedFamilies.forEach { family ->
+            require(family.id.isNotBlank()) { "Keyed family id must not be blank" }
+            require(family.setId.isNotBlank()) { "Keyed family ${family.id} setId must not be blank" }
         }
         families.forEach { family ->
             require(family.setId in setsById) { "Family ${family.id} references unknown set ${family.setId}" }
@@ -117,4 +123,13 @@ data class AchievementFamily(
 data class AchievementTier(
     val tier: RarityTier,
     val threshold: Int,
+)
+
+/** A keyed one-shot award family (e.g. `country_seals`) where each completed key pays its own tier's OD-05 bonus once. */
+@Serializable
+data class KeyedAwardFamily(
+    val id: String,
+    val titleKey: String,
+    val setId: String,
+    val oneShot: Boolean = true,
 )

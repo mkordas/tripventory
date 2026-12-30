@@ -130,6 +130,28 @@ class AchievementArtTest(unittest.TestCase):
             self.assertEqual(ids, self.art_ids(name))
         self.assertEqual({"catalan_quartet"}, self.art_ids("regional_voices"))
 
+    def test_country_seals_bundle_matches_svg_and_catalogue(self):
+        svg = "{http://www.w3.org/2000/svg}"
+        doc = ET.parse(PRODUCT / "achievement-art/country_seals.svg").getroot()
+        groups = {g.attrib["id"]: g for g in doc.findall(svg + "g")}
+        catalogue = json.loads((CAT / "sets/country-seals.json").read_text(encoding="utf-8"))
+        expected = {row["slug"]: (row["region"], row["scope"]) for row in catalogue["groups"]}
+        tsv = COMMON / "composeResources/files/seals/country-seals.tsv"
+        actual = {}
+        drawings = set()
+        for line in data_lines(tsv):
+            slug, region, scope, layers = line.split("\t")
+            self.assertNotIn(slug, actual)
+            self.assertNotIn(layers, drawings)
+            actual[slug] = (region, scope)
+            drawings.add(layers)
+            svg_layers = [
+                f"{p.attrib['fill'].lstrip('#').upper()}:{p.attrib['d'].strip()}"
+                for p in groups[slug].findall(".//" + svg + "path")
+            ]
+            self.assertEqual("|".join(svg_layers), layers, slug)
+        self.assertEqual(expected, actual)
+
     def art_ids(self, name):
         doc = ET.parse(PRODUCT / f"achievement-art/{name}.svg")
         groups = doc.findall("{http://www.w3.org/2000/svg}g")

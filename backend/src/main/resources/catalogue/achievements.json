@@ -2470,5 +2470,13 @@
       ],
       "oneShot": true
     }
+  ],
+  "keyedFamilies": [
+    {
+      "id": "country_seals",
+      "titleKey": "achievement.family.country_seals.title",
+      "setId": "COUNTRY_SEALS",
+      "oneShot": true
+    }
   ]
 }

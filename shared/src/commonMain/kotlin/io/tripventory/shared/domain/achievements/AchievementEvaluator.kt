@@ -23,7 +23,29 @@ data class FamilyProgress(
  * duplicates in the input never inflate a family. Keys that name no set in the manifest are rejected, so a
  * mistyped set id fails loudly instead of showing every family on it as locked.
  */
+/** Tier mapping for completed Country Seals (owner decision 2026-12-11, TV-349). */
+object CountrySealTier {
+    fun forMemberCount(memberCount: Int): RarityTier {
+        require(memberCount > 0) { "Country seal member count must be positive, was $memberCount" }
+        return when {
+            memberCount <= 4 -> RarityTier.COMMON
+            memberCount <= 9 -> RarityTier.UNCOMMON
+            memberCount <= 19 -> RarityTier.RARE
+            memberCount <= 34 -> RarityTier.EPIC
+            else -> RarityTier.LEGENDARY
+        }
+    }
+}
+
+/** Canonical ISO-3 definition of a published Country Seal for pure evaluation. */
+data class CountrySealDefinition(val slug: String, val memberIso3: Set<String>)
+
+/** One-shot keyed award (e.g. `familyId = "country_seals"`, `key = slug`) paying its tier's OD-05 trophy bonus once. */
+data class KeyedAward(val familyId: String, val key: String, val tier: RarityTier)
+
 object AchievementEvaluator {
+    const val COUNTRY_SEALS_FAMILY_ID = "country_seals"
+
     fun evaluate(
         manifest: AchievementManifest,
         collectedBySet: Map<String, Set<String>>,
@@ -51,5 +73,28 @@ object AchievementEvaluator {
                 next = family.tiers.firstOrNull { collected < it.threshold },
             )
         }
+    }
+
+    /**
+     * Evaluates completed Country Seals against the user's fixed ISO-249 visited ISO-3 codes.
+     * Each nonempty seal whose full member set is visited yields one [KeyedAward] deduplicated by slug.
+     */
+    fun evaluateCountrySeals(
+        seals: Iterable<CountrySealDefinition>,
+        visitedIso3: Set<String>,
+    ): List<KeyedAward> {
+        if (visitedIso3.isEmpty()) return emptyList()
+        val normalized = visitedIso3.mapTo(hashSetOf()) { it.uppercase() }
+        return seals
+            .filter { it.memberIso3.isNotEmpty() && it.memberIso3.all { code -> code.uppercase() in normalized } }
+            .distinctBy { it.slug }
+            .sortedBy { it.slug }
+            .map { seal ->
+                KeyedAward(
+                    familyId = COUNTRY_SEALS_FAMILY_ID,
+                    key = seal.slug,
+                    tier = CountrySealTier.forMemberCount(seal.memberIso3.size),
+                )
+            }
     }
 }

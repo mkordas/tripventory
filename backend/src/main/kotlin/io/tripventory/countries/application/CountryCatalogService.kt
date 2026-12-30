@@ -136,6 +136,24 @@ class CountryCatalogService(
         progress(userId, null).countries.filter { it.visited }.mapTo(linkedSetOf()) { it.geoEntityId }
 
     /**
+     * Canonical ISO-249 visited territorial unit IDs for fixed-edition Country Seals (TV-349).
+     * Ignores personal lens toggles (`includedCategoryCodes`, `countIntegralOverseasInSovereign`,
+     * `countWesternSaharaCityVisits`) while preserving transit exclusion, constituent replacement,
+     * and the opt-in manual country marking rule.
+     */
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
+    fun canonicalVisitedCountryIds(userId: UUID): Set<UUID> {
+        val options = loadCountingOptions(userId)
+        val canonicalOptions = options.copy(
+            countWesternSaharaCityVisits = false,
+            countIntegralOverseasInSovereign = false,
+        )
+        val landings = repository.findFlightLandings(userId, options.transitThresholdMinutes, includeIata = false)
+        return countryEvidence.read(userId, canonicalOptions, landings)
+            .mapTo(linkedSetOf()) { UUID.fromString(it.entityId) }
+    }
+
+    /**
      * Returns the arrival airport's country entity ID when it belongs to the user's effective counting universe and is
      * not yet counted as visited (`UPCOMING_COUNTRY` precondition, TV-1060); otherwise null.
      */

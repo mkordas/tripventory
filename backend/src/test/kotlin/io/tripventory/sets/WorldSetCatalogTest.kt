@@ -167,6 +167,52 @@ class WorldSetCatalogTest {
         assertEquals(756135L, WorldSetCatalogLoader.parseCapitalsTsv("iso3\tcapital\tgeoname_id\r\n$row").single().geonameId)
     }
 
+    @Test
+    fun `shipped country seals match TV-348 resolution and publish all 81 OK groups`() {
+        assertEquals("2026-12-11", catalog.countrySealsEdition)
+        assertEquals(81, catalog.countrySeals.size)
+        assertEquals(81, catalog.publishedCountrySeals.size)
+        val resolution = java.io.File("../docs/product/country-seals-resolution.tsv").readLines()
+            .drop(1)
+            .filter { it.isNotBlank() }
+            .groupBy { it.split('\t')[0] }
+        assertEquals(resolution.keys, catalog.publishedCountrySeals.map { it.slug }.toSet())
+        catalog.publishedCountrySeals.forEach { seal ->
+            val expectedMembers = resolution.getValue(seal.slug).map { it.split('\t')[1] }.toSet()
+            assertEquals(expectedMembers, seal.memberIso3.toSet(), seal.slug)
+            WorldSetCatalogLoader.SUPPORTED_LOCALES.forEach { lang ->
+                assertTrue(!catalog.labelsByLanguage.getValue(lang)[seal.nameKey].isNullOrBlank(), "${seal.slug} $lang")
+            }
+        }
+    }
+
+    @Test
+    fun `non-OK and withdrawn country seals are excluded from publishedCountrySeals`() {
+        val sample = catalog.countrySeals.take(2)
+        val modified = catalog.copy(
+            countrySeals = listOf(
+                sample[0].copy(status = "EXCEPTION"),
+                sample[1].copy(withdrawn = true),
+            )
+        )
+        assertTrue(modified.publishedCountrySeals.isEmpty())
+    }
+
+    @Test
+    fun `integrity check rejects duplicate published country seal member sets and missing labels`() {
+        val first = catalog.countrySeals[0]
+        val second = catalog.countrySeals[1]
+        val broken = catalog.copy(
+            countrySeals = listOf(first, second.copy(memberIso3 = first.memberIso3)),
+            labelsByLanguage = catalog.labelsByLanguage + (
+                "fr" to catalog.labelsByLanguage.getValue("fr") - first.nameKey
+            ),
+        )
+        val errors = broken.integrityErrors(territories)
+        assertTrue(errors.any { it.contains("Duplicate published country seal member set") }, errors.toString())
+        assertTrue(errors.any { it.contains(first.nameKey) && it.contains("fr.properties") }, errors.toString())
+    }
+
     private fun territoryIso3(): Set<String> {
         val text = javaClass.classLoader.getResourceAsStream("catalogue/iso-territories.json")!!
             .use { String(it.readBytes(), Charsets.UTF_8) }

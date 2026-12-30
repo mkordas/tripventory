@@ -118,6 +118,7 @@ internal fun OverviewDiscovery(
     val scope = rememberCoroutineScope()
     val countriesInView = remember { BringIntoViewRequester() }
     var systemIds by remember(accountNamespace) { mutableStateOf(emptyMap<String, String>()) }
+    var countrySealCollections by remember(accountNamespace) { mutableStateOf(emptyList<io.tripventory.shared.api.CollectionDto>()) }
     val restoringEvidence = remember(focusSegment, active) { evidenceReturnMemory?.peekRestore()?.memberEntityId != null }
     var showSets by androidx.compose.runtime.saveable.rememberSaveable(accountNamespace, focusSegment) {
         mutableStateOf(focusSegment == "collections" || restoringEvidence)
@@ -681,6 +682,11 @@ internal fun OverviewDiscovery(
                 }
             }
 
+            CountrySealsSection(
+                collections = countrySealCollections,
+                api = api,
+            )
+
             ExploreSectionHeader(strings.text(UiText.COLLECTIONS), "explore-section-collections", collectionsInView)
             CollectionsCard(
                 api = api,
@@ -694,9 +700,11 @@ internal fun OverviewDiscovery(
                 canBrowseSystemSet = canBrowseSystemSet,
                 onBrowseSystemSet = onBrowseSystemSet,
                 onSystemCollections = { systemIds = it },
+                onCountrySealCollections = { countrySealCollections = it },
                 representedSystemCodes = buildSet {
                     if (sights.isNotEmpty()) add("WORLD_ICONS_250")
                     if (unescoSights.isNotEmpty()) add("WORLD_UNESCO")
+                    countrySealCollections.mapNotNullTo(this) { it.systemCode }
                 },
                 evidenceReturnMemory = evidenceReturnMemory,
                 onOpenEvidenceTarget = onOpenEvidenceTarget,
