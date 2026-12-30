@@ -257,6 +257,7 @@ internal fun PlaceContent(
 
         // Quick capture navigates directly to the Visits form. The Map never mounts a second editor.
         if (candidatePreviewOpen) {
+            io.tripventory.compose.PlatformBackHandler(enabled = true) { candidatePreviewOpen = false }
             TextButton(
                 onClick = {
                     focusManager.clearFocus(force = true)

@@ -19,6 +19,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
@@ -308,7 +311,9 @@ internal fun AppRouteHost(
                             if (!isSettings) navigate(AppRoute.Settings())
                         }
                     }
-                    Column(modifier = Modifier.weight(1f).fillMaxSize()) {
+                    // Padding the column, not the list, stops scrolled content below the status bar.
+                    Column(modifier = Modifier.weight(1f).fillMaxSize()
+                        .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top))) {
                         OfflineModeNotice()
                         DevBuildBadge(
                             enabled = showDeveloperBadge,
@@ -419,6 +424,7 @@ internal fun AppRouteHost(
             } else null
             val preview = if (flightHistory != null && !showFlightEditor && !showFlightTools && flightHistoryAvailability == FlightHistoryAvailability.READY)
                 rememberFlightPlanPreview(accountNamespace, activeFlightApi, historyFlights, dashboardState.summary, overviewVisitRevision, pendingMutations) else null
+            PlatformBackHandler(enabled = preview?.open == true) { preview?.open = false }
             val listLayout = resolveAppListLayout(route, expandedLayout, chrome, isFirstRunOverview, isExploreMapPhone, safeInsets)
             val compactTrips = listLayout.compactTrips
             val placeContent = rememberPlaceContentRenderer(
