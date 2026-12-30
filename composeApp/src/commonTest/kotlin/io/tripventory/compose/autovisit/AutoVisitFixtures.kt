@@ -112,9 +112,10 @@ internal class AutoVisitWorld(
     var engine = newEngine()
 
     /** A process restart: only what was persisted survives. */
-    fun newEngine() = AutoVisitEngine(
+    fun newEngine(autoVisitEnabled: Boolean = true) = AutoVisitEngine(
         accountNamespace = account, settings = settings, outbox = OfflineOutbox(settings, account), context = context, scope = scope,
         travelMode = { travel }, clockMs = { now }, zone = { TimeZone.of("Europe/Warsaw") },
+        featureFlags = { io.tripventory.shared.autopilot.AutopilotFeatureFlags(autoVisitEnabled = autoVisitEnabled) },
     )
 
     fun sample(point: Pair<Double, Double> = POINT_A, accuracyM: Double = 5.0, isMock: Boolean = false, ageMs: Long = 0) =

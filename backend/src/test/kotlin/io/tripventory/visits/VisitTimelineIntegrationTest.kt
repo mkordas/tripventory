@@ -32,7 +32,10 @@ import java.time.LocalDate
 import java.util.UUID
 
 @Testcontainers(disabledWithoutDocker = true)
-@SpringBootTest(classes = [TripventoryApplication::class])
+@SpringBootTest(
+    classes = [TripventoryApplication::class],
+    properties = ["tripventory.autovisit.auto-enabled=true"]
+)
 @ActiveProfiles("local")
 class VisitTimelineIntegrationTest {
     @Autowired

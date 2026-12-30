@@ -36,7 +36,11 @@ import java.util.UUID
 
 /** TV-821: GPS_AUTOMATIC visits commit coordinate-free receipts through the existing visit API. */
 @Testcontainers(disabledWithoutDocker = true)
-@SpringBootTest(classes = [TripventoryApplication::class], webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@SpringBootTest(
+    classes = [TripventoryApplication::class],
+    webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
+    properties = ["tripventory.autovisit.auto-enabled=true"]
+)
 @ActiveProfiles("local")
 class AutoVisitApiIntegrationTest {
     @LocalServerPort private var port: Int = 0

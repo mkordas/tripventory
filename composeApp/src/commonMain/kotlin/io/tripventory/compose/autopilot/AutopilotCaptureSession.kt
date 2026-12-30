@@ -21,8 +21,8 @@ import io.tripventory.shared.autopilot.AutopilotSample
 import io.tripventory.shared.autopilot.AutopilotSegment
 import io.tripventory.shared.autopilot.AutopilotStateMachine
 import io.tripventory.shared.autopilot.AutopilotSystemState
-import io.tripventory.shared.autopilot.GeoContextHint
 import io.tripventory.shared.autopilot.IncognitoPreset
+import io.tripventory.shared.autopilot.LocalGeoContextResolver
 import io.tripventory.shared.autopilot.LocalPrivacyZone
 import io.tripventory.shared.autopilot.PrivacyRedactionEngine
 import io.tripventory.shared.autopilot.TransportClassifier
@@ -30,58 +30,105 @@ import io.tripventory.shared.autopilot.WatchCommandEnvelope
 import io.tripventory.shared.autopilot.WatchCommandResult
 import io.tripventory.shared.autopilot.WatchCompanionSession
 import io.tripventory.shared.offline.MutationState
+import io.tripventory.shared.offline.OfflineCacheStorage
 import io.tripventory.shared.offline.OfflineOutbox
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import kotlin.time.Clock
+import kotlin.time.Instant
+
+/** Explicit reason why a recording session finished. */
+enum class FinishReason {
+    USER_FINISH,
+    FLIGHT_SPLIT,
+    CONSENT_REVOKED,
+    ACCOUNT_SWITCH,
+    STORAGE_FAILURE
+}
+
+@Serializable
+private data class StoredLocalTrack(
+    val tripId: String,
+    val localOnly: Boolean,
+    val samples: List<AutopilotSample> = emptyList(),
+    val completedSegments: List<AutopilotSegment> = emptyList()
+)
+
+@Serializable
+private data class LocalOnlyTripSet(
+    val tripIds: Set<String> = emptySet()
+)
 
 /**
  * Account-scoped Autopilot & GPS capture session (AP02, AP03, AP04, AP16, AP18).
  *
- * Preserves ALL PR #1239 GPS stability guarantees:
- * - Lives in the account session across tab switches and lazy-item disposal.
- * - Counts durable local points BEFORE upload completes.
- * - Serializes local outbox writes independently of upload latency.
- * - Isolates conflicts per trip (one conflicted trip never blocks another).
- * - Drains accepted points before finishing a trip.
- * - Rejects late callbacks from stopped/replaced sessions or switched accounts.
- * - Clears matching capture BEFORE pending-delete disposal.
- * - Handles GPS_DISABLED & LOCATION_PERMISSION_REVOKED cleanly, never showing Active + Resume together.
+ * Preserves ALL PR #1239 GPS stability guarantees and Fix-All invariants (F02, F06, F07, F08):
+ * - Separates durable local track storage from [OfflineOutbox]; cloud upload runs ONLY when
+ *   `!onDeviceOnly && cloudTrackSync` AND the trip was not recorded local-only.
+ * - Atomic [finish]: stops accepting new samples, stops native recorder, drains ALL in-flight
+ *   sample persistence jobs BEFORE incrementing [generation], preventing dropped tail fixes.
+ * - Uses real `sample.recordedAt` timestamps and [LocalGeoContextResolver] (zero empty hints).
+ * - Preserves completed segments independently of the rolling in-memory sample window.
+ * - Distinguishes waiting-for-fix (`ARMED`) from live-with-fix (`ACTIVE`/`MOVING`).
  */
 class AutopilotCaptureSession(
     private val recorder: DeviceLocationRecorder,
     private val scope: CoroutineScope,
     private val outbox: OfflineOutbox,
     private val accountId: String = "local",
+    private val localStorage: OfflineCacheStorage? = null,
     private val classifier: TransportClassifier = TransportClassifier(),
     private val privacyEngine: PrivacyRedactionEngine = PrivacyRedactionEngine(),
+    private val contextResolverProvider: () -> LocalGeoContextResolver = { LocalGeoContextResolver() },
+    private val onDeviceOnlyProvider: () -> Boolean = { true },
+    private val cloudTrackSyncProvider: () -> Boolean = { false },
+    private val clockMs: () -> Long = { Clock.System.now().toEpochMilliseconds() },
     private val flushQueue: suspend () -> Unit
 ) {
     private val json = Json { ignoreUnknownKeys = true; explicitNulls = false }
     private val writeMutex = Mutex()
+    private val finishMutex = Mutex()
+    private val pendingWriteCount = MutableStateFlow(0)
+    private val localOnlyKey = "tripventory.autopilot.local_only_trips.v1.$accountId"
+    private val localTrackPrefix = "tripventory.autopilot.local_track.v1.$accountId."
+
     private var generation = 0L
+    private var acceptingSamples = false
     private var nextSequence = 0L
     private var sessionStartedMs = 0L
     private var stateMachine = AutopilotStateMachine(sessionId = "idle", accountId = accountId)
     private var watchSession = WatchCompanionSession("idle")
-    private val localSamples = mutableListOf<AutopilotSample>()
+    private val rollingSamples = mutableListOf<AutopilotSample>()
+    private var archivedSegments: List<AutopilotSegment> = emptyList()
+    private var archivedSampleCount = 0L
     private var privacyZones: List<LocalPrivacyZone> = emptyList()
     private var lockScreenPrivate: Boolean = true
     private var lastPlaceName: String? = null
     private var lastPlaceScore: Double? = null
     private var discoveryCount: Int = 0
+    private val localOnlyTripIds = mutableSetOf<String>()
 
     var trip by mutableStateOf<RoadTripDto?>(null)
         private set
 
     var running by mutableStateOf(false)
+        private set
+
+    var waitingForFix by mutableStateOf(false)
+        private set
+
+    var hasReceivedFix by mutableStateOf(false)
         private set
 
     var profile by mutableStateOf(AutopilotProfile.SMART)
@@ -102,8 +149,20 @@ class AutopilotCaptureSession(
     var liveSegments by mutableStateOf<List<AutopilotSegment>>(emptyList())
         private set
 
+    var currentSamples by mutableStateOf<List<AutopilotSample>>(emptyList())
+        private set
+
     var diagnostics by mutableStateOf<AutopilotDiagnostics?>(null)
         private set
+
+    var lastFinishReason by mutableStateOf<FinishReason?>(null)
+        private set
+
+    init {
+        loadLocalOnlyTrips()
+    }
+
+    fun isTripLocalOnly(tripId: String): Boolean = tripId in localOnlyTripIds
 
     fun restore(incoming: RoadTripDto) {
         val current = trip
@@ -116,15 +175,30 @@ class AutopilotCaptureSession(
         }
         trip = incoming
         nextSequence = (incoming.lastSequenceNo ?: -1L) + 1L
+        val stored = loadStoredTrack(incoming.id)
+        if (stored != null) {
+            if (stored.localOnly) markTripLocalOnly(incoming.id)
+            rollingSamples.clear()
+            rollingSamples.addAll(stored.samples.takeLast(MAX_IN_MEMORY_SAMPLES))
+            archivedSegments = stored.completedSegments
+            currentSamples = rollingSamples.toList()
+            recomputeSegments(incoming.id)
+            val maxLocalSeq = stored.samples.maxOfOrNull { it.sequenceNo } ?: -1L
+            if (maxLocalSeq >= 0L) {
+                nextSequence = maxOf(nextSequence, maxLocalSeq + 1L)
+                val baseCount = maxOf(incoming.trackPointCount, maxLocalSeq + 1L)
+                trip = trip?.takeIf { it.id == incoming.id }?.copy(trackPointCount = baseCount, lastSequenceNo = maxLocalSeq)
+            }
+        }
         scope.launch {
             val queued = queuedPointsFor(incoming.id)
             if (queued.isNotEmpty()) {
                 val maxQueuedSeq = queued.maxOf { it.sequenceNo }
                 nextSequence = maxOf(nextSequence, maxQueuedSeq + 1L)
-                val baseCount = maxOf(incoming.trackPointCount, maxQueuedSeq + 1L)
+                val baseCount = maxOf(trip?.trackPointCount ?: incoming.trackPointCount, maxQueuedSeq + 1L)
                 trip = trip?.takeIf { it.id == incoming.id }?.copy(trackPointCount = baseCount, lastSequenceNo = maxQueuedSeq)
                 stateMachine.updateSyncCounts(baseCount, queued.size.toLong())
-                diagnostics = stateMachine.diagnostics()
+                diagnostics = stateMachine.diagnostics(nowMs())
             }
         }
     }
@@ -151,8 +225,24 @@ class AutopilotCaptureSession(
         publishCompanionState()
     }
 
+    /**
+     * When `onDeviceOnly` is turned ON, immediately purge queued unsynced track uploads from the
+     * outbox so private tracks never leave the device, while keeping local storage completely intact.
+     */
+    suspend fun enforceOnDeviceOnlyPurge() {
+        trip?.id?.let { markTripLocalOnly(it) }
+        outbox.replaceMatching(emptyList()) { it.mutationType == "ROAD_TRIP_TRACK_APPEND" }
+        val pending = runCatching { trip?.id?.let { queuedPointsFor(it).size.toLong() } ?: 0L }.getOrDefault(0L)
+        stateMachine.updateSyncCounts(trip?.trackPointCount ?: 0L, pending)
+        diagnostics = stateMachine.diagnostics(nowMs())
+    }
+
     fun enterIncognito(preset: IncognitoPreset, endOfLocalDayMs: Long) {
         val until = privacyEngine.incognitoExpiryMs(preset, nowMs(), endOfLocalDayMs)
+        acceptingSamples = false
+        recorder.stop()
+        running = false
+        waitingForFix = false
         stateMachine.enterIncognito(until, nowMs())
         syncStateFields()
         publishCompanionState()
@@ -165,9 +255,11 @@ class AutopilotCaptureSession(
     }
 
     fun pause() {
+        acceptingSamples = false
         generation++
         recorder.stop()
         running = false
+        waitingForFix = false
         stateMachine.pause("USER_PAUSED", nowMs())
         syncStateFields()
         publishCompanionState()
@@ -181,52 +273,72 @@ class AutopilotCaptureSession(
         val active = trip ?: return
         if (running) return
         val token = ++generation
+        acceptingSamples = true
+        lastFinishReason = null
         if (sessionStartedMs == 0L) sessionStartedMs = nowMs()
         if (stateMachine.sessionId != active.id) {
             stateMachine = AutopilotStateMachine(active.id, accountId, profile)
             watchSession = WatchCompanionSession(active.id)
         }
+        // If recording starts while onDeviceOnly or without cloudTrackSync, bind this trip as local-only.
+        if (onDeviceOnlyProvider() || !cloudTrackSyncProvider()) {
+            markTripLocalOnly(active.id)
+        }
         val startTs = nowMs()
         stateMachine.onGpsEnabled(startTs)
         stateMachine.onPermissionRestored(startTs)
-        stateMachine.startRecording(startTs)
+        stateMachine.arm(startTs)
         running = true
+        waitingForFix = !hasReceivedFix
         message = null
         syncStateFields()
         publishCompanionState()
 
-        recorder.start(
-            languageTag = languageTag,
-            onSample = { sample ->
-                if (token != generation || trip?.id != active.id) return@start
-                handleSample(active.id, token, sample, strings)
-            },
-            onError = { error ->
-                if (token != generation) return@start
-                running = false
-                recorder.stop()
-                when (error) {
-                    DeviceLocationError.GPS_DISABLED, DeviceLocationError.GPS_PROVIDER_UNAVAILABLE ->
-                        stateMachine.onGpsDisabled(nowMs())
-                    DeviceLocationError.LOCATION_PERMISSION_REVOKED,
-                    DeviceLocationError.ANDROID_BACKGROUND_RECORDING_DENIED,
-                    DeviceLocationError.IOS_LOCATION_ALWAYS_DENIED,
-                    DeviceLocationError.IOS_LOCATION_ALWAYS_REQUIRED,
-                    DeviceLocationError.PRECISE_LOCATION_REQUIRED -> {
-                        stateMachine.onPermissionRevoked(nowMs())
-                        onPermissionDenied?.invoke()
+        try {
+            recorder.start(
+                languageTag = languageTag,
+                onSample = { sample ->
+                    if (!acceptingSamples || token != generation || trip?.id != active.id) return@start
+                    handleSample(active.id, token, sample, strings)
+                },
+                onError = { error ->
+                    if (token != generation) return@start
+                    acceptingSamples = false
+                    running = false
+                    waitingForFix = false
+                    recorder.stop()
+                    when (error) {
+                        DeviceLocationError.GPS_DISABLED, DeviceLocationError.GPS_PROVIDER_UNAVAILABLE ->
+                            stateMachine.onGpsDisabled(nowMs())
+                        DeviceLocationError.LOCATION_PERMISSION_REVOKED,
+                        DeviceLocationError.ANDROID_BACKGROUND_RECORDING_DENIED,
+                        DeviceLocationError.IOS_LOCATION_ALWAYS_DENIED,
+                        DeviceLocationError.IOS_LOCATION_ALWAYS_REQUIRED,
+                        DeviceLocationError.PRECISE_LOCATION_REQUIRED -> {
+                            stateMachine.onPermissionRevoked(nowMs())
+                            onPermissionDenied?.invoke()
+                        }
+                        DeviceLocationError.PLATFORM_ERROR -> stateMachine.pause("PLATFORM_ERROR", nowMs())
                     }
-                    DeviceLocationError.PLATFORM_ERROR -> stateMachine.pause("PLATFORM_ERROR", nowMs())
+                    message = when (error) {
+                        DeviceLocationError.GPS_DISABLED -> strings.text(UiTextWorld.GPS_DISABLED)
+                        DeviceLocationError.LOCATION_PERMISSION_REVOKED -> strings.text(UiTextWorld.GPS_PERMISSION_REVOKED)
+                        else -> strings.text(UiTextWorld.GPS_PROVIDER_UNAVAILABLE)
+                    }
+                    syncStateFields()
+                    publishCompanionState()
                 }
-                message = when (error) {
-                    DeviceLocationError.GPS_DISABLED -> strings.text(UiTextWorld.GPS_DISABLED)
-                    DeviceLocationError.LOCATION_PERMISSION_REVOKED -> strings.text(UiTextWorld.GPS_PERMISSION_REVOKED)
-                    else -> strings.text(UiTextWorld.GPS_PROVIDER_UNAVAILABLE)
-                }
-                syncStateFields()
-                publishCompanionState()
-            }
-        )
+            )
+        } catch (t: Throwable) {
+            acceptingSamples = false
+            running = false
+            waitingForFix = false
+            runCatching { recorder.stop() }
+            stateMachine.pause("START_FAILED", nowMs())
+            message = t.message ?: strings.text(UiTextWorld.GPS_PROVIDER_UNAVAILABLE)
+            syncStateFields()
+            publishCompanionState()
+        }
     }
 
     private fun handleSample(
@@ -235,18 +347,19 @@ class AutopilotCaptureSession(
         sample: DeviceLocationSample,
         strings: UiStrings
     ) {
+        if (!acceptingSamples) return
         // Respect user-defined privacy zones: never persist samples inside protected areas.
         if (privacyZones.any { it.contains(sample.latitude, sample.longitude) }) return
         if (stateMachine.intent == AutopilotIntent.INCOGNITO || stateMachine.intent == AutopilotIntent.PAUSED) return
 
-        val tsMs = nowMs()
+        val sampleEpochMs = parseSampleEpochMillis(sample.recordedAt)
         val seq = nextSequence++
         val apSample = AutopilotSample(
             sampleId = sample.clientSampleId,
             sessionId = tripId,
             accountId = accountId,
             sequenceNo = seq,
-            epochMillis = tsMs,
+            epochMillis = sampleEpochMs,
             zoneId = "UTC",
             localDate = sample.recordedAt.take(10),
             latitude = sample.latitude,
@@ -258,96 +371,156 @@ class AutopilotCaptureSession(
             isMock = sample.isMock,
             source = "GPS"
         )
-        if (!stateMachine.onSample(apSample, GeoContextHint())) return
+        val hint = contextResolverProvider().resolve(apSample, rollingSamples)
+        if (stateMachine.intent == AutopilotIntent.ARMED || stateMachine.intent == AutopilotIntent.OFF) {
+            stateMachine.startRecording(sampleEpochMs)
+        }
+        if (!stateMachine.onSample(apSample, hint)) return
 
+        val syncAllowed = !onDeviceOnlyProvider() && cloudTrackSyncProvider() && tripId !in localOnlyTripIds
+        pendingWriteCount.update { it + 1 }
         scope.launch {
-            writeMutex.withLock {
-                if (token != generation || trip?.id != tripId) return@withLock
-                val point = RoadTripTrackPointRequestDto(
-                    clientSampleId = sample.clientSampleId,
-                    sequenceNo = seq,
-                    recordedAt = sample.recordedAt,
-                    latitude = sample.latitude,
-                    longitude = sample.longitude,
-                    accuracyMeters = sample.accuracyMeters,
-                    altitudeMeters = sample.altitudeMeters,
-                    speedMetersPerSecond = sample.speedMetersPerSecond,
-                    headingDegrees = sample.headingDegrees
-                )
-                val payload = json.encodeToString(
-                    RoadTripTrackAppendOfflinePayload(RoadTripTrackAppendPayload(tripId, listOf(point)))
-                )
-                try {
-                    outbox.enqueue(
-                        mutationType = "ROAD_TRIP_TRACK_APPEND",
-                        payloadJson = payload,
-                        createdAtEpochMillis = tsMs,
-                        clientMutationId = sample.clientSampleId
-                    )
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (_: Exception) {
-                    // Fail closed: stop recording without counting an unsaved fix (PR #1239 invariant).
-                    generation++
-                    running = false
-                    recorder.stop()
-                    nextSequence = seq
-                    message = strings.text(UiTextWorld.GPS_QUEUE_WAITING)
-                    stateMachine.pause("LOCAL_STORAGE_FAILED", nowMs())
+            try {
+                writeMutex.withLock {
+                    if (token != generation || trip?.id != tripId) return@withLock
+                    // 1. Always persist locally FIRST (independent of cloud outbox & network).
+                    try {
+                        rollingSamples += apSample
+                        if (rollingSamples.size > MAX_IN_MEMORY_SAMPLES) {
+                            val overflow = rollingSamples.take(ROLLING_TRIM_CHUNK)
+                            val resolver = contextResolverProvider()
+                            val overflowHints = overflow.associate { s -> s.sampleId to resolver.resolve(s, overflow) }
+                            val overflowSegs = classifier.segment(tripId, overflow, overflowHints)
+                            archivedSegments = mergeSegmentLists(archivedSegments, overflowSegs)
+                            archivedSampleCount += overflow.size
+                            repeat(ROLLING_TRIM_CHUNK) { rollingSamples.removeAt(0) }
+                        }
+                        persistLocalTrack(tripId, tripId in localOnlyTripIds || !syncAllowed)
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (_: Exception) {
+                        handleStorageFailure(seq, strings)
+                        return@withLock
+                    }
+
+                    // 2. Enqueue to cloud outbox ONLY when explicitly allowed AND trip is not local-only.
+                    if (syncAllowed) {
+                        val point = RoadTripTrackPointRequestDto(
+                            clientSampleId = sample.clientSampleId,
+                            sequenceNo = seq,
+                            recordedAt = sample.recordedAt,
+                            latitude = sample.latitude,
+                            longitude = sample.longitude,
+                            accuracyMeters = sample.accuracyMeters,
+                            altitudeMeters = sample.altitudeMeters,
+                            speedMetersPerSecond = sample.speedMetersPerSecond,
+                            headingDegrees = sample.headingDegrees
+                        )
+                        val payload = json.encodeToString(
+                            RoadTripTrackAppendOfflinePayload(RoadTripTrackAppendPayload(tripId, listOf(point)))
+                        )
+                        try {
+                            outbox.enqueue(
+                                mutationType = "ROAD_TRIP_TRACK_APPEND",
+                                payloadJson = payload,
+                                createdAtEpochMillis = sampleEpochMs,
+                                clientMutationId = sample.clientSampleId
+                            )
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (_: Exception) {
+                            handleStorageFailure(seq, strings)
+                            return@withLock
+                        }
+                    }
+
+                    // 3. Only AFTER durable persistence succeeds do we increment visible point counts.
+                    hasReceivedFix = true
+                    waitingForFix = false
+                    val cur = trip
+                    if (cur != null && cur.id == tripId) {
+                        trip = cur.copy(
+                            trackPointCount = cur.trackPointCount + 1L,
+                            lastSequenceNo = seq
+                        )
+                    }
+                    stateMachine.incrementDurablePoint()
+                    currentSamples = rollingSamples.toList()
+                    val prev = if (rollingSamples.size >= 2) rollingSamples[rollingSamples.size - 2] else null
+                    val stepHint = contextResolverProvider().resolve(apSample, rollingSamples)
+                    currentMode = classifier.classifySample(apSample, prev, stepHint).mode
+                    recomputeSegments(tripId)
                     syncStateFields()
-                    return@withLock
+                    publishCompanionState()
                 }
 
-                // Only AFTER durable local persistence succeed do we increment point counts.
-                val cur = trip
-                if (cur != null && cur.id == tripId) {
-                    trip = cur.copy(
-                        trackPointCount = cur.trackPointCount + 1L,
-                        lastSequenceNo = seq
-                    )
+                // 4. Decouple network upload from local write lock (PR #1239) & skip if local-only!
+                if (syncAllowed && !onDeviceOnlyProvider() && cloudTrackSyncProvider()) {
+                    runCatching { flushQueue() }
                 }
-                stateMachine.incrementDurablePoint()
-                localSamples += apSample
-                if (localSamples.size > MAX_IN_MEMORY_SAMPLES) localSamples.removeAt(0)
-                val prev = if (localSamples.size >= 2) localSamples[localSamples.size - 2] else null
-                currentMode = classifier.classifySample(apSample, prev).mode
-                liveSegments = classifier.segment(tripId, localSamples)
-                syncStateFields()
-                publishCompanionState()
+                val pending = if (syncAllowed) {
+                    runCatching { queuedPointsFor(tripId).size.toLong() }.getOrDefault(0L)
+                } else {
+                    0L
+                }
+                stateMachine.updateSyncCounts(trip?.trackPointCount ?: 0L, pending)
+                diagnostics = stateMachine.diagnostics(nowMs())
+            } finally {
+                pendingWriteCount.update { (it - 1).coerceAtLeast(0) }
             }
-
-            // Decouple network upload from local write lock (PR #1239 guarantee).
-            runCatching { flushQueue() }
-            val pending = runCatching { queuedPointsFor(tripId).size.toLong() }.getOrDefault(0L)
-            stateMachine.updateSyncCounts(trip?.trackPointCount ?: 0L, pending)
-            diagnostics = stateMachine.diagnostics(nowMs())
         }
     }
 
-    suspend fun finish(api: RoadTripApi) {
-        val active = trip ?: return
-        val finishToken = ++generation
-        running = false
-        recorder.stop()
-        stateMachine.beginFinish(nowMs())
-        syncStateFields()
-        try {
-            flushQueue()
-            if (hasQueuedPointsFor(active.id)) {
-                error("Accepted points are still waiting in the offline queue")
-            }
-            api.stopRecording(active.id)
-            withContext(NonCancellable) {
-                if (finishToken == generation) {
-                    stateMachine.completeFinish(nowMs())
-                    LiveActivityBridge.end()
-                    clear()
-                }
-            }
-        } catch (e: Exception) {
-            stateMachine.pause("FINISH_DEFERRED", nowMs())
+    /** Wait for all currently accepted in-flight sample writes (useful for tests & atomic finish). */
+    suspend fun awaitInFlightWrites() {
+        pendingWriteCount.first { it == 0 }
+    }
+
+    /**
+     * Atomic finish boundary (F07):
+     * 1. Stop accepting new samples and stop recorder immediately.
+     * 2. Drain EVERY accepted in-flight write BEFORE advancing generation.
+     * 3. For cloud-synced trips, flush outbox and call `api.stopRecording`.
+     * 4. For local-only trips, complete strictly on device without network upload.
+     */
+    suspend fun finish(api: RoadTripApi, reason: FinishReason = FinishReason.USER_FINISH) {
+        finishMutex.withLock {
+            val active = trip ?: return
+            acceptingSamples = false
+            running = false
+            waitingForFix = false
+            recorder.stop()
+            stateMachine.beginFinish(nowMs())
             syncStateFields()
-            throw e
+
+            // Drain accepted writes BEFORE changing generation so tail samples are never dropped!
+            awaitInFlightWrites()
+            val finishToken = ++generation
+
+            val localOnly = active.id in localOnlyTripIds || onDeviceOnlyProvider() || !cloudTrackSyncProvider()
+            try {
+                if (!localOnly) {
+                    flushQueue()
+                    if (hasQueuedPointsFor(active.id)) {
+                        error("Accepted points are still waiting in the offline queue")
+                    }
+                    api.stopRecording(active.id)
+                } else {
+                    persistLocalTrack(active.id, localOnly = true)
+                }
+                withContext(NonCancellable) {
+                    if (finishToken == generation) {
+                        lastFinishReason = reason
+                        stateMachine.completeFinish(nowMs())
+                        LiveActivityBridge.end()
+                        clear()
+                    }
+                }
+            } catch (e: Exception) {
+                stateMachine.pause("FINISH_DEFERRED", nowMs())
+                syncStateFields()
+                throw e
+            }
         }
     }
 
@@ -355,20 +528,33 @@ class AutopilotCaptureSession(
         val res = watchSession.applyCommand(envelope, nowMs(), connected, stateMachine)
         if (res is WatchCommandResult.Applied) {
             running = stateMachine.intent == AutopilotIntent.RECORDING
+            acceptingSamples = running
             syncStateFields()
             publishCompanionState()
         }
         return res
     }
 
+    fun replaceLiveSegments(updated: List<AutopilotSegment>) {
+        liveSegments = updated
+        trip?.id?.let { persistLocalTrack(it, it in localOnlyTripIds) }
+        publishCompanionState()
+    }
+
     fun clear() {
+        acceptingSamples = false
         generation++
         running = false
+        waitingForFix = false
+        hasReceivedFix = false
         recorder.stop()
         trip = null
         nextSequence = 0L
         sessionStartedMs = 0L
-        localSamples.clear()
+        rollingSamples.clear()
+        archivedSegments = emptyList()
+        archivedSampleCount = 0L
+        currentSamples = emptyList()
         liveSegments = emptyList()
         currentMode = AutopilotMode.UNKNOWN
         lastPlaceName = null
@@ -381,6 +567,75 @@ class AutopilotCaptureSession(
 
     /** Ensure never simultaneously Active and Resume (PR #1239 + AP02 invariant). */
     fun hasConflictingActiveAndResume(): Boolean = stateMachine.isShowingSimultaneousActiveAndResume()
+
+    /** Durable local track snapshot for reload/export without touching cloud storage. */
+    fun loadLocalTrack(tripId: String): Pair<List<AutopilotSample>, List<AutopilotSegment>> {
+        if (trip?.id == tripId) return currentSamples to liveSegments
+        val stored = loadStoredTrack(tripId) ?: return emptyList<AutopilotSample>() to emptyList()
+        return stored.samples to stored.completedSegments
+    }
+
+    private fun handleStorageFailure(seq: Long, strings: UiStrings) {
+        acceptingSamples = false
+        generation++
+        running = false
+        waitingForFix = false
+        recorder.stop()
+        nextSequence = seq
+        lastFinishReason = FinishReason.STORAGE_FAILURE
+        message = strings.text(UiTextWorld.GPS_QUEUE_WAITING)
+        stateMachine.pause("LOCAL_STORAGE_FAILED", nowMs())
+        syncStateFields()
+    }
+
+    private fun recomputeSegments(tripId: String) {
+        val resolver = contextResolverProvider()
+        val hints = rollingSamples.associate { s -> s.sampleId to resolver.resolve(s, rollingSamples) }
+        val tailSegments = classifier.segment(tripId, rollingSamples, hints)
+        liveSegments = mergeSegmentLists(archivedSegments, tailSegments)
+    }
+
+    private fun mergeSegmentLists(
+        archived: List<AutopilotSegment>,
+        tail: List<AutopilotSegment>
+    ): List<AutopilotSegment> {
+        if (archived.isEmpty()) return tail
+        if (tail.isEmpty()) return archived
+        val seenIds = archived.mapTo(mutableSetOf()) { it.id }
+        return archived + tail.filterNot { it.id in seenIds }
+    }
+
+    private fun persistLocalTrack(tripId: String, localOnly: Boolean) {
+        val storage = localStorage ?: return
+        val payload = StoredLocalTrack(
+            tripId = tripId,
+            localOnly = localOnly,
+            samples = rollingSamples.toList(),
+            completedSegments = liveSegments
+        )
+        storage.putString("$localTrackPrefix$tripId", json.encodeToString(payload))
+    }
+
+    private fun loadStoredTrack(tripId: String): StoredLocalTrack? {
+        val raw = localStorage?.getStringOrNull("$localTrackPrefix$tripId") ?: return null
+        return runCatching { json.decodeFromString<StoredLocalTrack>(raw) }.getOrNull()
+    }
+
+    private fun markTripLocalOnly(tripId: String) {
+        if (localOnlyTripIds.add(tripId)) {
+            localStorage?.putString(localOnlyKey, json.encodeToString(LocalOnlyTripSet(localOnlyTripIds.toSet())))
+        }
+    }
+
+    private fun loadLocalOnlyTrips() {
+        val raw = localStorage?.getStringOrNull(localOnlyKey) ?: return
+        runCatching { json.decodeFromString<LocalOnlyTripSet>(raw).tripIds }
+            .getOrNull()
+            ?.let { localOnlyTripIds.addAll(it) }
+    }
+
+    private fun parseSampleEpochMillis(recordedAt: String): Long =
+        runCatching { Instant.parse(recordedAt).toEpochMilliseconds() }.getOrElse { nowMs() }
 
     private suspend fun queuedPointsFor(tripId: String): List<RoadTripTrackPointRequestDto> = outbox.pending()
         .asSequence()
@@ -440,9 +695,10 @@ class AutopilotCaptureSession(
         )
     }
 
-    private fun nowMs(): Long = Clock.System.now().toEpochMilliseconds()
+    private fun nowMs(): Long = clockMs()
 
     companion object {
         private const val MAX_IN_MEMORY_SAMPLES = 2_000
+        private const val ROLLING_TRIM_CHUNK = 500
     }
 }

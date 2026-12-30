@@ -172,6 +172,7 @@ fun App(
     var publicShare by remember { mutableStateOf(AppRoutes.parse(platformRouteHash()) as? AppRoute.SharedSnapshot) }
     // A Live Odyssey link (#/live/<token>, TV-1053) is public in the same way; its token stays in the fragment.
     var publicLive by remember { mutableStateOf(AppRoutes.parse(platformRouteHash()) as? AppRoute.LiveOdyssey) }
+    var publicTogether by remember { mutableStateOf(AppRoutes.parse(platformRouteHash()) as? AppRoute.PublicTogether) }
     LaunchedEffect(Unit) {
         while (true) {
             delay(250)
@@ -180,7 +181,23 @@ fun App(
             if (parsed != publicShare) publicShare = parsed
             val live = route as? AppRoute.LiveOdyssey
             if (live != publicLive) publicLive = live
+            val together = route as? AppRoute.PublicTogether
+            if (together != publicTogether) publicTogether = together
         }
+    }
+    publicTogether?.let { together ->
+        CompositionLocalProvider(LocalUiStrings provides uiStrings) {
+            TripventoryTheme {
+                Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+                    io.tripventory.compose.autopilot.TravelTogetherGuestScreen(
+                        token = together.token,
+                        strings = uiStrings,
+                        onClose = { platformSetRouteHash(AppRoutes.toHash(AppRoute.Overview)); publicTogether = null }
+                    )
+                }
+            }
+        }
+        return
     }
     publicLive?.let { live ->
         CompositionLocalProvider(LocalUiStrings provides uiStrings) {
@@ -824,13 +841,36 @@ fun App(
             }
         }
     }
+    val autopilotController = io.tripventory.compose.autopilot.rememberAutopilotController(
+        accountNamespace = accountNamespace,
+        scope = scope,
+        roadTripApi = activeRoadTripApi,
+        flightApi = activeFlightApi,
+        travelDataApi = activeTravelDataApi,
+        exploreStore = exploreStore,
+        placeCatalogue = placeCatalogue,
+        airportCatalogue = airportCatalogue,
+        outbox = offlineOutbox,
+        localStorage = demoCacheStorage ?: io.tripventory.shared.offline.store.OfflineStorageProvider.cacheStorage(),
+        autoVisitEngine = autoVisit,
+        rawLocationRecorder = tripRecorder ?: locationRecorder,
+        accessTokens = tokenProvider,
+        languageTagProvider = { activeLanguageTag },
+        stringsProvider = { latestStrings },
+        flushQueue = { controller.performOfflineSync() },
+    )
+    LaunchedEffect(autopilotController, demoRestricted) {
+        if (!demoRestricted) autopilotController.loadInitial()
+    }
     CompositionLocalProvider(
         LocalAutoVisitEngine provides autoVisit,
+        io.tripventory.compose.autopilot.LocalAutopilotController provides autopilotController,
         LocalOffline provides (disconnected || unreachable),
         LocalDemoPrivateActionsBlocked provides demoRestricted,
         io.tripventory.compose.imports.boardingpass.LocalBoardingPassLogin provides boardingPassLogin,
         io.tripventory.compose.story.LocalStoryScope provides storyScope,
     ) {
+    Box(Modifier.fillMaxSize()) {
     Column(Modifier.fillMaxSize()) {
     if (googleAccount?.isDemo == true && signOutProvider != null) {
         TripventoryTheme {
@@ -928,6 +968,8 @@ fun App(
         showQuickCaptureState = showQuickCaptureState,
         wrappedStudioOpenState = wrappedStudioOpenState
     )
+    }
+    TripventoryTheme { io.tripventory.compose.autopilot.AutopilotRootOverlay(strings = uiStrings) }
     }
     }
     }

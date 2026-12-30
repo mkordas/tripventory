@@ -35,7 +35,11 @@ import java.time.LocalDate
 import java.util.UUID
 
 @Testcontainers(disabledWithoutDocker = true)
-@SpringBootTest(classes = [TripventoryApplication::class], webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
+@SpringBootTest(
+    classes = [TripventoryApplication::class],
+    webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT,
+    properties = ["tripventory.autovisit.auto-enabled=true"]
+)
 @ActiveProfiles("local")
 class OfflineSyncMutationsIntegrationTest {
     @Autowired private lateinit var jdbc: JdbcTemplate

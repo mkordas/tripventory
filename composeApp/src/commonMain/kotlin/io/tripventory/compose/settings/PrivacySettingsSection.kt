@@ -384,15 +384,26 @@ fun PrivacySettingsSection(
                 }
             }
         }
-        io.tripventory.compose.autopilot.AutopilotSettingsSection(
-            strings = strings,
-            prefs = io.tripventory.compose.autopilot.AutopilotUiState.prefs,
-            suppressedCount = io.tripventory.compose.autopilot.AutopilotUiState.suppressedCount,
-            onUpdatePrefs = { io.tripventory.compose.autopilot.AutopilotUiState.prefs = it },
-            onIncognito = { io.tripventory.compose.autopilot.AutopilotUiState.incognitoPreset = it },
-            onResetSuppressions = { io.tripventory.compose.autopilot.AutopilotUiState.suppressedCount = 0 },
-            onRevokeAll = { io.tripventory.compose.autopilot.AutopilotUiState.resetForSignOut() }
-        )
+        val autopilot = io.tripventory.compose.autopilot.LocalAutopilotController.current
+        if (autopilot != null) {
+            io.tripventory.compose.autopilot.AutopilotSettingsSection(
+                strings = strings,
+                prefs = autopilot.prefs,
+                suppressedCount = autopilot.suppressedCount,
+                incognitoPreset = autopilot.incognitoPreset,
+                availablePacks = autopilot.availablePacks,
+                installedPacks = autopilot.installedPacks,
+                lastError = autopilot.lastError,
+                onUpdatePrefs = autopilot::updatePreferences,
+                onIncognito = autopilot::activateIncognito,
+                onClearIncognito = autopilot::clearIncognito,
+                onInstallPack = { autopilot.installOfflinePack(it) },
+                onRollbackPack = autopilot::rollbackOfflinePack,
+                onRemovePack = autopilot::removeOfflinePack,
+                onResetSuppressions = autopilot::resetSuppressions,
+                onRevokeAll = autopilot::revokeAll
+            )
+        }
     }
 }
 

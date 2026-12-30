@@ -60,28 +60,17 @@ internal fun DashboardOverviewPanel(
         modifier = modifier.fillMaxWidth().testTag("dashboard-overview"),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        if (io.tripventory.compose.autopilot.AutopilotUiState.active) {
+        val autopilot = io.tripventory.compose.autopilot.LocalAutopilotController.current
+        if (autopilot != null && (autopilot.isRecordingActive || autopilot.isPaused)) {
             io.tripventory.compose.autopilot.ActiveAutopilotBanner(
                 strings = strings,
-                tripTitle = io.tripventory.compose.autopilot.AutopilotUiState.tripTitle,
-                distanceKm = 0.0,
-                discoveryCount = 0,
-                paused = io.tripventory.compose.autopilot.AutopilotUiState.paused,
-                onOpen = {
-                    io.tripventory.compose.autopilot.AutopilotUiState.showLiveCockpit =
-                        !io.tripventory.compose.autopilot.AutopilotUiState.showLiveCockpit
-                },
-                onTogglePause = {
-                    io.tripventory.compose.autopilot.AutopilotUiState.paused =
-                        !io.tripventory.compose.autopilot.AutopilotUiState.paused
-                }
+                tripTitle = autopilot.activeTripTitle.ifBlank { strings.text(io.tripventory.compose.UiTextAutopilot.TITLE) },
+                distanceKm = autopilot.activeDistanceKm,
+                discoveryCount = autopilot.activeDiscoveryCount,
+                paused = autopilot.isPaused,
+                onOpen = autopilot::openCockpit,
+                onTogglePause = autopilot::togglePause
             )
-            if (io.tripventory.compose.autopilot.AutopilotUiState.showLiveCockpit) {
-                io.tripventory.compose.autopilot.AutopilotTripsEntry(
-                    strings = strings,
-                    isWebPlatform = io.tripventory.compose.autovisit.AutoVisitRuntime.foregroundSource == null
-                )
-            }
         }
         if (disconnected && dashboardState.summary == null) {
             Text(strings.text(UiText.STATE_NO_COPY), color = MaterialTheme.colorScheme.onSurfaceVariant)
