@@ -1,5 +1,7 @@
 package io.tripventory.compose.explore.lens
 
+import io.tripventory.compose.explore.UnescoBadge
+import io.tripventory.compose.explore.PlaceScoreTag
 import io.tripventory.compose.explore.ExploreToolButton
 import io.tripventory.compose.explore.ExplorePillRow
 import io.tripventory.compose.explore.ExplorePill
@@ -338,6 +340,12 @@ private fun AroundMePlaceRow(
                     maxLines = 2,
                     overflow = TextOverflow.Ellipsis,
                 )
+                if (place.unescoKind != null || place.publishedScore != null) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                        place.unescoKind?.let { UnescoBadge(it, place.id, named = true) }
+                        place.publishedScore?.let { PlaceScoreTag(it.score, place.id) }
+                    }
+                }
                 if (isNearestUncollected) {
                     Text(
                         strings.text(UiTextWorld.EXPLORE_LENS_AROUND_NEAREST),

@@ -35,6 +35,11 @@ import io.tripventory.compose.UiLanguages
 import io.tripventory.compose.UiStrings
 import io.tripventory.compose.art.LocalPlaceArtStore
 import io.tripventory.compose.art.PlaceArtStore
+import io.tripventory.shared.api.CandidatePreviewPlaceDto
+import io.tripventory.shared.api.EditorialSightDto
+import io.tripventory.shared.api.PublishedSightScore
+import io.tripventory.shared.api.SightScore
+import io.tripventory.shared.api.SightScoreStatus
 import io.tripventory.shared.api.ExploreEdition
 import io.tripventory.shared.api.ExploreMetadata
 import io.tripventory.shared.api.PlaceSnapshotDto
@@ -337,6 +342,26 @@ class ExploreMapLayoutJvmTest {
         )
     }
 
+    private fun sampleRatings(snapshot: PlaceSnapshotDto): List<EditorialSightDto> {
+        val rated = listOf("Petra" to 979, "Tadż Mahal" to 941, "Matterhorn" to 930, "Iguazú" to 950, "Fuji" to 912)
+            .mapNotNull { (name, value) -> snapshot.places.firstOrNull { it.name == name }?.let { it to value } }
+        return rated.mapIndexed { index, (place, value) ->
+            val subject = "curated:sample-$index"
+            EditorialSightDto(
+                subjectId = subject,
+                place = CandidatePreviewPlaceDto(subject, place.name, listOf(checkNotNull(place.countryIso3)), "LANDMARK",
+                    checkNotNull(place.latitude), checkNotNull(place.longitude), canonicalIdentity = subject),
+                canonicalEntityId = place.geoEntityId,
+                publishedScore = PublishedSightScore(
+                    SightScore(value, value, value, value, value, "Synthetic test data",
+                        "https://example.invalid/synthetic-score", SightScoreStatus.REVIEWED),
+                    index + 1, index + 1, rated.size, "2026-01-01",
+                ),
+                canRecordVisit = true,
+            )
+        }
+    }
+
     @Test
     fun `polish phone explore map renders cleanly at 100 and 200 percent text scale`() = runTest(
         // Extra high-resolution previews are written only on request; the assertions need the default minute.
@@ -375,6 +400,7 @@ class ExploreMapLayoutJvmTest {
                 vm.camera.updateViewport(pane, 1f)
                 vm.onViewportMeasured(pane.width.toFloat())
                 vm.loadCatalogue(catalogue, "pl")
+                vm.loadEditorialSights { sampleRatings(snapshot) }
                 vm.updateExploreSnapshot(
                     ExploreStoreSnapshot(
                         accountNamespace = "local",
@@ -474,7 +500,17 @@ class ExploreMapLayoutJvmTest {
                             }
                             assertTrue(nonBackground > 2000, "Expected rich rendered Explore map & sheet pixels for $name")
                         }
+                        val tagged = scene.semanticsOwners.flatMap { it.unmergedRootSemanticsNode.subtree().toList() }
+                            .associateBy { it.config.getOrNull(SemanticsProperties.TestTag) }
+                        tagged["explore-pins-all"]?.let {
+                            assertTrue(it.size.height >= 48 * scale && it.size.width >= 48 * scale, "Pill target ${it.size} in $name")
+                        }
                         if (dense && height == 844 && scale == 1f) {
+                            // Visited places sink below the fold here, so look at whichever rated rows are on screen.
+                            val scores = tagged.filterKeys { it?.startsWith("explore-score-") == true }.values
+                            assertTrue(scores.isNotEmpty() && scores.all {
+                                it.config.getOrNull(SemanticsProperties.ContentDescription)?.single()?.startsWith("Tripventory Score 9,") == true
+                            }, "Rated rows must show and announce their score")
                             val rows = scene.semanticsOwners.flatMap { it.unmergedRootSemanticsNode.subtree().toList() }
                                 .filter { it.config.getOrNull(SemanticsProperties.TestTag)?.startsWith("explore-result-") == true }
                             // The bottom navigation and safe insets are outside this isolated scene.

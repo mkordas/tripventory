@@ -1,5 +1,11 @@
 package io.tripventory.compose.explore
 
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.draw.clip
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.border
+import androidx.compose.foundation.background
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -167,17 +173,27 @@ internal fun UnescoAttractionMetadata(categoryCode: String?, worldSetCodes: List
 }
 
 @Composable
-internal fun UnescoBadge(kind: UnescoKind, placeId: String) {
+internal fun UnescoBadge(kind: UnescoKind, placeId: String, named: Boolean = false) {
     val label = "UNESCO · ${LocalUiStrings.current.text(kind.labelKey())}"
     var expanded by remember(placeId, kind) { mutableStateOf(false) }
     Box {
-        UnescoKindIcon(
-            kind,
+        val tint = kind.tint()
+        // A ringed seal reads as an official listing; a bare emblem looks like another category icon.
+        Row(
             Modifier.testTag("explore-unesco-kind-$placeId")
                 .semantics { contentDescription = label }
+                .clip(CircleShape)
                 .clickable(role = Role.Button) { expanded = true }
-                .size(18.dp),
-        )
+                .background(tint.copy(alpha = .16f))
+                .border(1.dp, tint.copy(alpha = .6f), CircleShape)
+                .padding(start = 4.dp, end = if (named) 7.dp else 4.dp, top = 3.dp, bottom = 3.dp),
+            horizontalArrangement = Arrangement.spacedBy(3.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            UnescoKindIcon(kind, Modifier.size(14.dp))
+            if (named) Text("UNESCO", Modifier.clearAndSetSemantics { }, color = tint, maxLines = 1,
+                style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold)
+        }
         if (expanded) {
             Popup(
                 alignment = Alignment.BottomStart,

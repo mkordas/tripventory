@@ -502,10 +502,7 @@ private fun ExplorePlaceRow(
                 Text(place.name, modifier = Modifier.weight(1f).testTag("explore-ink-${place.id}-${inkState.name}"),
                     maxLines = 1, overflow = TextOverflow.Ellipsis,
                     style = MaterialTheme.typography.labelLarge, fontWeight = FontWeight.Medium)
-                place.publishedScore?.let {
-                    Text(it.score.display(strings), style = MaterialTheme.typography.labelSmall,
-                        color = MaterialTheme.colorScheme.primary)
-                }
+                place.publishedScore?.let { PlaceScoreTag(it.score, place.id) }
                 place.unescoKind?.let { UnescoBadge(it, place.id) }
                 PlaceFlags(place.countryIso3, country, flagFamily)
                 if (bulkOn) Checkbox(checked = bulkMarked, onCheckedChange = null)
@@ -555,6 +552,8 @@ private fun ExplorePlaceRow(
                         modifier = if (known) Modifier.testTag("explore-ink-${place.id}-${inkState.name}")
                             .semantics { contentDescription = stateLabel } else Modifier,
                     ) {
+                        // On the second line, so neither mark takes width from the name in a narrow column.
+                        place.publishedScore?.let { PlaceScoreTag(it.score, place.id) }
                         place.unescoKind?.let { UnescoBadge(it, place.id) }
                         if (place.categoryCode != null && place.categoryCode != "LANDMARK" && place.artKey != null && place.unescoKind == null) {
                             CollectibleEmblem(category, MaterialTheme.colorScheme.onSurfaceVariant, Modifier.size(14.dp))
@@ -585,7 +584,7 @@ private fun ExplorePlaceRow(
                     // The card detail retains all collection/category metadata. Avoid repeating
                     // the generic landmark/set line under a recognisable UNESCO label in the map list.
                     val unescoKind = place.unescoKind
-                    if (unescoKind != null) UnescoBadge(unescoKind, place.id)
+                    if (unescoKind != null) UnescoBadge(unescoKind, place.id, named = true)
                     else UnescoAttractionMetadata(place.categoryCode, place.setCodes)
                     val secondaryMeta = buildList {
                         if (unmapped) add(strings.text(UiTextWorld.EXPLORE_UNMAPPED_HEADING))
@@ -621,10 +620,7 @@ private fun ExplorePlaceRow(
                     )
                 }
             }
-            place.publishedScore?.let {
-                Text(it.score.display(strings), style = if (compact) MaterialTheme.typography.labelMedium else MaterialTheme.typography.titleSmall,
-                    fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary)
-            }
+            if (!compact) place.publishedScore?.let { PlaceScoreTag(it.score, place.id) }
             if (bulkOn) Checkbox(checked = bulkMarked, onCheckedChange = null)
             else if (quick && model != null && session != null) ExploreRowActions(place, model, session)
             else IconButton(
