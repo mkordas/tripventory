@@ -374,6 +374,59 @@ class OverviewCacheRecoveryTest {
     }
 
     @Test
+    fun `late retirement observes the same receipt and cannot expose an orphan for a retired owner`() = runTest {
+        for (scenario in listOf("success", "denial", "owner", "rejected")) {
+            val namespace = "late-retirement-background-$scenario"
+            val root = "tripventory.store.cache.$namespace.$a"
+            val entered = CompletableDeferred<Unit>()
+            val receipt = CompletableDeferred<Boolean>()
+            var held: Set<String>? = null
+            val primary = object : OfflineCacheStorage by InMemoryCacheStorage() {
+                override suspend fun awaitPersistenceFor(keys: Set<String>): Boolean {
+                    if ("$root.manifest" in keys && (held == null || held == keys)) {
+                        held = keys
+                        entered.complete(Unit)
+                        return receipt.await()
+                    }
+                    return true
+                }
+            }
+            val events = mutableListOf<LocalWriteResult>()
+            val cache = OfflineReadCache(MigratingStorage(primary, Storage()), namespace,
+                onSave = { key, result -> if (key == a) events += result })
+            var owner = true
+            val publish = async { cache.saveOverviewPeriod(a, codec, fresh,
+                launchLateReceipt = { observe -> backgroundScope.launch { observe() } }, stillCurrent = { owner }) }
+            entered.await()
+            val physical = ChunkedLocalStore(primary, root)
+            assertEquals("null", physical.read())
+            val manifest = primary.getStringOrNull("$root.manifest")
+            advanceTimeBy(4_000)
+            runCurrent()
+            assertEquals(LocalWriteResult.Failed("period-retirement-unconfirmed"), publish.await())
+            assertEquals(listOf<LocalWriteResult>(LocalWriteResult.Failed("period-retirement-unconfirmed")), events)
+            assertNull(cache.load(a, codec))
+            assertTrue(a !in cache.overviewPeriodKeys())
+            assertEquals(manifest, primary.getStringOrNull("$root.manifest"))
+            when (scenario) {
+                "denial" -> cache.resolvePrivateRead(OVERVIEW_READ_SCOPE, cache.beginPrivateRead(OVERVIEW_READ_SCOPE), false, listOf(a))
+                "owner" -> owner = false
+            }
+            receipt.complete(scenario != "rejected")
+            runCurrent()
+            if (scenario == "success") {
+                assertEquals(fresh, cache.load(a, codec))
+                assertEquals(LocalWriteResult.Stored, events.last())
+            } else {
+                assertNull(cache.load(a, codec), scenario)
+                assertFalse(events.any { it == LocalWriteResult.Stored }, scenario)
+                if (scenario == "rejected")
+                    assertEquals(LocalWriteResult.Failed("period-retirement-receipt"), events.last())
+            }
+        }
+    }
+
+    @Test
     fun `unlocked ordinary retirement rejects denial replacement and permanently stalled storage`() = runTest {
         for (scenario in listOf("denial", "regrant", "replacement", "stall")) {
             val primary = Storage()

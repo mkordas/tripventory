@@ -366,8 +366,10 @@ class FlightsWebE2ETest : WebE2ESupport() {
     private fun assertReturnedToOverview() {
         assertThat(page).hasURL("$webBaseUrl/#/overview")
         page.locator("#personal-records-data-settled").waitFor()
-        revealBelow(page.locator("#record-observed-lowest"))
-        assertThat(page.locator("#record-observed-lowest")).containsText("-430 m · recorded by you")
+        val lowest = page.locator("#record-observed-lowest")
+        revealBelow(lowest, frame = false)
+        lowest.scrollComposeInMainList(minimumStableMillis = 350L)
+        assertThat(lowest).containsText("-430 m · recorded by you")
     }
 
     private fun openPersonalElevationRecords(

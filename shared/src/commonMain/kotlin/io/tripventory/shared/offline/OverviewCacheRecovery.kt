@@ -91,7 +91,7 @@ internal fun preparePeriodRetirement(
 
 /** A slow browser transaction can complete after the foreground budget. Keep
  * observing the same receipt for a live owner, without issuing another write. */
-internal suspend fun awaitPeriodRetirement(receipt: suspend () -> Boolean, live: () -> Boolean): Boolean =
+private suspend fun awaitPeriodRetirement(receipt: suspend () -> Boolean, live: () -> Boolean): Boolean? =
     kotlinx.coroutines.coroutineScope {
         val pending = async {
             try { receipt() }
@@ -100,13 +100,36 @@ internal suspend fun awaitPeriodRetirement(receipt: suspend () -> Boolean, live:
         }
         try {
             withTimeoutOrNull(2_000L) { pending.await() }
-                ?: (live() && withTimeoutOrNull(2_000L) { pending.await() } == true)
+                ?: if (live()) withTimeoutOrNull(2_000L) { pending.await() } else null
         } finally { pending.cancel() }
     }
 
 internal data class PeriodRetirement(val failureRevision: Long, val manifest: String?, val receipt: (suspend () -> Boolean)?)
 
-internal fun periodIndexWitness(
+/** A slow retirement is not a rejected transaction. The exact already-issued
+ * tombstone is observed again in the account scope, never written a second time. */
+internal suspend fun finishOverviewRetirement(
+    retirement: PeriodRetirement?, live: () -> Boolean,
+    launchLateReceipt: ((suspend () -> Unit) -> Job)?,
+    publish: suspend (Boolean?) -> LocalWriteResult,
+): LocalWriteResult {
+    if (retirement == null) return publish(true)
+    val receipt = retirement.receipt ?: return publish(false)
+    val retired = awaitPeriodRetirement(receipt, live)
+    if (retired != null || !live() || launchLateReceipt == null) return publish(retired ?: false)
+    val result = publish(null)
+    if (result == LocalWriteResult.Failed("period-retirement-unconfirmed") && live()) {
+        launchLateReceipt {
+            val late = try { withTimeoutOrNull(30_000L) { receipt() } }
+            catch (cancelled: CancellationException) { throw cancelled }
+            catch (_: Throwable) { false }
+            if (live()) publish(late)
+        }
+    }
+    return result
+}
+
+internal inline fun periodIndexWitness(
     primary: OfflineCacheStorage, root: String, index: ChunkedLocalStore, encoded: String,
     failureRevision: Long, write: () -> LocalWriteResult,
 ): PeriodIndexWitness? {

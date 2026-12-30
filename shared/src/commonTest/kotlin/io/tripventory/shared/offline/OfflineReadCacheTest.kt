@@ -5,6 +5,7 @@ import io.tripventory.shared.api.CountryCandidateDto
 import io.tripventory.shared.api.CountryHistoryProposalDto
 import io.tripventory.shared.api.CountryProgressDto
 import io.tripventory.shared.api.CountryItemDto
+import io.tripventory.shared.offline.store.ChunkedLocalStore
 import io.tripventory.shared.offline.store.LocalWriteResult
 import io.tripventory.shared.offline.store.MigratingStorage
 import io.tripventory.shared.offline.store.PlatformUnavailableStorage
@@ -1336,6 +1337,13 @@ class OfflineReadCacheTest {
             override fun remove(key: String) { values.remove(key) }
             override suspend fun awaitPersistence() { unrelated.await() }
             override suspend fun awaitPersistenceFor(keys: Set<String>): Boolean {
+                // First admission must prove retirement of both possible old
+                // physical copies, before awaiting the separate index generation.
+                if (keys == setOf("tripventory.cache.A.overview_stats_v3_all")) return true
+                if (keys.isNotEmpty() && keys.all { it.startsWith("tripventory.store.cache.A.overview_stats_v3_all.") }) {
+                    assertTrue(keys.any { it.endsWith(".manifest") } && keys.any { it.endsWith(".c0") })
+                    return true
+                }
                 assertTrue(keys.all { it.startsWith("tripventory.store.cache.A.overview_period_keys.") })
                 assertTrue(keys.any { it.endsWith(".manifest") } && keys.any { it.endsWith(".c0") })
                 entered.complete(Unit)
@@ -1350,7 +1358,8 @@ class OfflineReadCacheTest {
             onSave = { eventKey, result -> if (eventKey == key) events += result })
         val failed = async { cache.saveOverviewPeriod(key, codec, payload) }
         receiptEntered.await()
-        assertTrue(storage.values.keys.none { it.contains(key) })
+        assertEquals("null", ChunkedLocalStore(storage, "tripventory.store.cache.A.$key").read())
+        assertNull(cache.load(key, codec))
         relevant.complete(false)
         assertEquals(LocalWriteResult.Failed("period-index"), failed.await())
         assertNull(cache.load(key, codec))

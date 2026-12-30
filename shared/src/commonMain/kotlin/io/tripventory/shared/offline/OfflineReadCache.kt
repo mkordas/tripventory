@@ -562,46 +562,54 @@ class OfflineReadCache(
                 PeriodRetirement(revision, primary.getStringOrNull(payload), receipt)
             }
         }
-        // Never block a privacy refusal behind IndexedDB. Pin the tombstone
-        // generation and re-read the current index before granting membership.
-        val retired = retirement?.receipt?.let { receipt ->
-            awaitPeriodRetirement(receipt) { stillCurrent != null && current() }
-        } == true
-        val witness = denialPersistence.withLock {
-            currentCoroutineContext().ensureActive()
-            if (!current()) return LocalWriteResult.Failed("retired-owner")
-            val known = overviewPeriodKeys()
-            if (retirement != null) {
-                if (key in known || primary.getStringOrNull(payload) != retirement.manifest)
-                    return LocalWriteResult.Failed("period-retirement-superseded")
-                if (!retired) {
-                    if (overviewFailureRevision(key) == retirement.failureRevision)
-                        onSave?.invoke(key, LocalWriteResult.Failed("period-retirement-receipt"))
-                    return LocalWriteResult.Failed("period-retirement")
-                }
-            } else if (key !in known) return LocalWriteResult.Failed("period-index-retired")
-            val keys = known + key
-            periodIndexWitness(primary, root, index, json.encodeToString(denialSerializer, keys),
-                overviewFailureRevision(KEY_OVERVIEW_PERIOD_KEYS)) {
-                saveChecked(KEY_OVERVIEW_PERIOD_KEYS, denialSerializer, keys, reportStored = false)
-            } ?: return LocalWriteResult.Failed("period-index")
-        }
-        // No denial lock is held while a browser callback is pending. Revalidate
-        // the exact generation and the account before saving any private payload.
-        return awaitOverviewIndexReceipt(witness.receipt, { stillCurrent != null && current() }, launchLateReceipt) { outcome, unconfirmed ->
-            denialPersistence.withLock {
+        // The exact receipt is awaited outside the denial lock.
+        suspend fun publish(retired: Boolean?): LocalWriteResult {
+            val snapshotRevision = overviewFailureRevision(key)
+            val witness = denialPersistence.withLock {
                 currentCoroutineContext().ensureActive()
-                if (!current()) return@withLock LocalWriteResult.Failed("denied")
-                if (primary.getStringOrNull("$root.manifest") != witness.manifest || index.read() != witness.encoded)
-                    return@withLock LocalWriteResult.Failed("period-index-superseded")
-                val confirmed = outcome == GenerationReceiptOutcome.Confirmed
-                val reason = if (unconfirmed) "period-index-unconfirmed" else "period-index-receipt"
-                if (outcome != GenerationReceiptOutcome.Superseded && overviewFailureRevision(KEY_OVERVIEW_PERIOD_KEYS) == witness.failureRevision)
-                    onSave?.invoke(KEY_OVERVIEW_PERIOD_KEYS, if (confirmed) LocalWriteResult.Stored else LocalWriteResult.Failed(reason))
-                if (!confirmed) return@withLock LocalWriteResult.Failed(if (unconfirmed) reason else "period-index")
-                save(key, serializer, value)
+                if (!current()) return LocalWriteResult.Failed("retired-owner")
+                val known = overviewPeriodKeys()
+                if (retirement != null) {
+                    if (key in known || primary.getStringOrNull(payload) != retirement.manifest)
+                        return LocalWriteResult.Failed("period-retirement-superseded")
+                    if (retired != true) {
+                        val reason = if (retired == null) "period-retirement-unconfirmed" else "period-retirement"
+                        if (overviewFailureRevision(key) == retirement.failureRevision)
+                            onSave?.invoke(key, LocalWriteResult.Failed(if (retired == null) reason else "period-retirement-receipt"))
+                        return LocalWriteResult.Failed(reason)
+                    }
+                } else if (key !in known) return LocalWriteResult.Failed("period-index-retired")
+                val keys = known + key
+                periodIndexWitness(primary, root, index, json.encodeToString(denialSerializer, keys),
+                    overviewFailureRevision(KEY_OVERVIEW_PERIOD_KEYS)) {
+                    val result = saveChecked(KEY_OVERVIEW_PERIOD_KEYS, denialSerializer, keys, reportStored = false)
+                    if (result != LocalWriteResult.Stored) return result.also {
+                        recordOverviewWriteFailure(key, it); onSave?.invoke(key, it)
+                    }
+                    result
+                } ?: return LocalWriteResult.Failed("period-index")
+            }
+            return awaitOverviewIndexReceipt(witness.receipt, { stillCurrent != null && current() }, launchLateReceipt) { outcome, unconfirmed ->
+                denialPersistence.withLock {
+                    currentCoroutineContext().ensureActive()
+                    if (!current()) return@withLock LocalWriteResult.Failed("denied")
+                    if (primary.getStringOrNull("$root.manifest") != witness.manifest || index.read() != witness.encoded)
+                        return@withLock LocalWriteResult.Failed("period-index-superseded")
+                    val confirmed = outcome == GenerationReceiptOutcome.Confirmed
+                    val reason = if (unconfirmed) "period-index-unconfirmed" else "period-index-receipt"
+                    val indexCurrent = outcome != GenerationReceiptOutcome.Superseded &&
+                        overviewFailureRevision(KEY_OVERVIEW_PERIOD_KEYS) == witness.failureRevision
+                    if (indexCurrent) onSave?.invoke(KEY_OVERVIEW_PERIOD_KEYS, if (confirmed) LocalWriteResult.Stored else LocalWriteResult.Failed(reason))
+                    if (!confirmed) return@withLock LocalWriteResult.Failed(if (unconfirmed) reason else "period-index").also {
+                        if (!unconfirmed && indexCurrent && snapshotRevision == overviewFailureRevision(key)) {
+                            recordOverviewWriteFailure(key, it); onSave?.invoke(key, it)
+                        }
+                    }
+                    save(key, serializer, value)
+                }
             }
         }
+        return finishOverviewRetirement(retirement, { stillCurrent != null && current() }, launchLateReceipt, ::publish)
     }
 
     fun overviewPeriodKeys(): Set<String> = load(KEY_OVERVIEW_PERIOD_KEYS, denialSerializer).orEmpty()

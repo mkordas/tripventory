@@ -1,5 +1,6 @@
 package io.tripventory.compose
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -204,7 +205,26 @@ internal fun OverviewSightsMapControl(state: OverviewSightsState, lifetimeOutsid
     LaunchedEffect(sights == null) {
         if (sights == null) expanded = false
     }
-    if (expanded && sights != null) {
+    val quickActions = LocalPlaceQuickActions.current
+    var selectedSight by remember { mutableStateOf<SightCatalogItemDto?>(null) }
+    val activeSight = selectedSight
+    if (expanded && activeSight != null && quickActions != null) {
+        UnvisitedPlaceActionDialog(
+            target = PlaceActionTarget.Sight(
+                entityId = activeSight.geoEntityId,
+                name = activeSight.name,
+                subtitle = activeSight.countryName,
+                artKey = activeSight.illustrationAssetKey,
+                categoryCode = activeSight.categoryCode,
+            ),
+            actions = quickActions,
+            onDismiss = { selectedSight = null },
+            onNavigateAway = {
+                selectedSight = null
+                expanded = false
+            },
+        )
+    } else if (expanded && sights != null) {
         val visibleSights = if (showVisitedOnly) visitedSights else sights
         androidx.compose.foundation.text.selection.DisableSelection { AlertDialog(
             onDismissRequest = { expanded = false },
@@ -230,14 +250,25 @@ internal fun OverviewSightsMapControl(state: OverviewSightsState, lifetimeOutsid
                         visibleSights.forEach { sight ->
                             SightCatalogDialogRow(
                                 sight = sight,
-                                strings = strings
+                                strings = strings,
+                                onClick = quickActions?.let { qa ->
+                                    {
+                                        focus.clearFocus(force = true)
+                                        if (sight.visited) {
+                                            expanded = false
+                                            qa.onOpenEntityCard(sight.geoEntityId, false)
+                                        } else {
+                                            selectedSight = sight
+                                        }
+                                    }
+                                },
                             )
                         }
                     }
                 }
             },
             confirmButton = {
-                TextButton(onClick = { expanded = false }) {
+                TextButton(onClick = { focus.clearFocus(force = true); expanded = false }) {
                     Text(strings.text(UiTextWorld.COUNTRY_CLOSE))
                 }
             }
@@ -248,7 +279,8 @@ internal fun OverviewSightsMapControl(state: OverviewSightsState, lifetimeOutsid
 @Composable
 private fun SightCatalogDialogRow(
     sight: SightCatalogItemDto,
-    strings: UiStrings
+    strings: UiStrings,
+    onClick: (() -> Unit)? = null,
 ) {
     val categoryLabel = when (sight.categoryCode) {
         "NATURAL" -> strings.text(UiTextWorld.HOME_SIGHTS_CATEGORY_NATURAL)
@@ -258,7 +290,9 @@ private fun SightCatalogDialogRow(
     Surface(
         shape = RoundedCornerShape(12.dp),
         color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.45f),
-        modifier = Modifier.fillMaxWidth()
+        modifier = Modifier.fillMaxWidth().let {
+            if (onClick != null) it.clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick) else it
+        }.testTag("home-sight-row-${sight.geoEntityId}")
     ) {
         Column(Modifier.padding(10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Row(
@@ -274,10 +308,17 @@ private fun SightCatalogDialogRow(
                 )
                 if (sight.visited) {
                     Spacer(Modifier.width(8.dp))
-                    androidx.compose.material3.Icon(
-                        androidx.compose.material.icons.Icons.Filled.Check,
+                    Icon(
+                        Icons.Filled.Check,
                         contentDescription = strings.text(UiText.VISITED),
                         tint = MaterialTheme.colorScheme.primary
+                    )
+                }
+                if (onClick != null) {
+                    Icon(
+                        Icons.Filled.KeyboardArrowRight,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant
                     )
                 }
             }

@@ -33,6 +33,8 @@ internal fun EntityCardRouteContent(
     activeTravelDataApi: TravelDataApi,
     entityDetailApi: TravelDataApi,
     offlineOutbox: io.tripventory.shared.offline.OfflineOutbox,
+    readCache: io.tripventory.shared.offline.OfflineReadCache,
+    airportCatalogue: io.tripventory.shared.offline.airports.AirportOfflineCatalogue,
     airportCollector: io.tripventory.compose.AirportCollectorSources,
     accountNamespace: String,
     strings: UiStrings,
@@ -47,9 +49,10 @@ internal fun EntityCardRouteContent(
     refreshOfflineQueue: suspend () -> Unit,
     navigate: (AppRoute) -> Unit,
     onChanged: () -> Unit,
+    onConsumeReturnRoute: () -> AppRoute? = { null },
 ) {
     if (route is AppRoute.CountryProfile) {
-        CountryRouteContent(route, countryBack, compactDetail, activeTravelDataApi, entityDetailApi, offlineOutbox, airportCollector,
+        CountryRouteContent(route, countryBack, compactDetail, activeTravelDataApi, entityDetailApi, offlineOutbox, readCache, airportCatalogue, airportCollector,
             accountNamespace, exploreStore, placeCatalogue, setBrowseMemory, evidenceReturnMemory, onOpenEvidenceTarget,
             refreshOfflineQueue, navigate, onChanged)
         return
@@ -69,7 +72,7 @@ internal fun EntityCardRouteContent(
             subjectId = card.entityId,
             state = editorial,
             onRetry = { scope.launch { mapModel.loadEditorialSights(activeTravelDataApi, forceRefresh = true) } },
-            onBack = { navigate(card.album ?: AppRoute.Explore()) },
+            onBack = { navigate(card.album ?: onConsumeReturnRoute() ?: AppRoute.Explore()) },
         )
     } else {
         androidx.compose.runtime.key(accountNamespace, card.entityId) {
@@ -91,6 +94,7 @@ internal fun EntityCardRouteContent(
                     navigate(
                         parent?.let { card.copy(entityId = it) }
                             ?: card.album
+                            ?: onConsumeReturnRoute()
                             ?: root?.takeIf { it != card.entityId }?.let { AppRoute.EntityCard(it, root) }
                             ?: when {
                                 root != null -> AppRoute.Overview
@@ -144,6 +148,10 @@ internal fun EntityCardRouteContent(
                         focusBackOnArrival = card.fromFlightRecords && expandedLayout,
                         visitRevision = visitRevision,
                         collector = slots,
+                        readCache = readCache,
+                        offlineOutbox = offlineOutbox,
+                        airportCatalogue = airportCatalogue,
+                        accountNamespace = accountNamespace,
                         onUnavailable = { countryUnavailable = true },
                     )
                 },
@@ -160,6 +168,8 @@ private fun CountryRouteContent(
     api: TravelDataApi,
     entityDetailApi: TravelDataApi,
     offlineOutbox: io.tripventory.shared.offline.OfflineOutbox,
+    readCache: io.tripventory.shared.offline.OfflineReadCache,
+    airportCatalogue: io.tripventory.shared.offline.airports.AirportOfflineCatalogue,
     airportCollector: io.tripventory.compose.AirportCollectorSources,
     accountNamespace: String,
     exploreStore: ExploreStateStore,
@@ -212,6 +222,10 @@ private fun CountryRouteContent(
                 onSectionChanged = { navigate(AppRoute.CountryProfile(route.countryKey, it)) },
                 visitRevision = visitRevision,
                 collector = slots,
+                readCache = readCache,
+                offlineOutbox = offlineOutbox,
+                airportCatalogue = airportCatalogue,
+                accountNamespace = accountNamespace,
                 // Offline profiles carry a map key here, which is not an entity ID.
                 onProfileLoaded = { profile -> entityId = profile.geoEntityId.takeIf { AppRoutes.flightRecordSource(it) != null }.orEmpty() },
             )

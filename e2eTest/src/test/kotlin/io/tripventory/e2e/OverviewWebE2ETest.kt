@@ -1377,7 +1377,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         retainedCountry()
         page.goForward()
         page.waitForCondition { page.url().endsWith("#/explore/$id?overviewRoot=$id") }
-        val back = page.locator("#entity-back")
+        val back = page.locator("#cp-back-button")
         assertThat(back).hasText("Overview")
         back.clickCompose()
         page.waitForCondition { page.url().endsWith("#/overview") }

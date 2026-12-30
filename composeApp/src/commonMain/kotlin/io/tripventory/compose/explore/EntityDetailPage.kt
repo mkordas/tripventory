@@ -268,6 +268,32 @@ internal fun EntityDetailPage(
         }
     }
 
+    suspend fun completeManualVisit(target: EntityDetailDto, visit: VisitEpisodeDto, dates: CheckInDates, priorInk: io.tripventory.shared.explore.InkState?, wasVisited: Boolean) {
+        enqueueInkInMoment(
+            controller = inkInMoment,
+            entityType = target.entityType,
+            placeId = target.id,
+            placeName = target.name,
+            artKey = target.artKey,
+            categoryCode = target.categoryCode,
+            visit = visit,
+            dates = dates,
+            priorInk = priorInk,
+            wasVisited = wasVisited,
+            afterUndo = { notice = null; reload++; onChanged() },
+            undatedLabel = strings.text(UiTextEntity.CHECKIN_UNDATED),
+            todayLabel = strings.text(UiTextEntity.CHECKIN_TODAY),
+            monthName = strings::shortMonthName,
+        )
+        cancellableRunCatching { exploreStore?.refresh() }
+        sheetOpen = false; notice = strings.text(UiTextEntity.CHECKIN_SAVED); reload++; onChanged()
+    }
+    suspend fun completeQueuedVisit() {
+        sheetOpen = false
+        notice = strings.text(UiTextWorld.VISIT_SAVED_OFFLINE)
+        cancellableRunCatching { refreshOfflineQueue(); exploreStore?.recompute() }
+    }
+
     // Shared by the generic card and the Country Profile, so both keep one check-in, undo and visit state.
     val liveBar: @Composable (EntityDetailDto) -> Unit = { card ->
         if (!sheetOpen) {
@@ -352,30 +378,11 @@ internal fun EntityDetailPage(
                                     return@launch
                                 }
                                 ManualVisitResult.Queued -> {
-                                    sheetOpen = false
-                                    notice = strings.text(UiTextWorld.VISIT_SAVED_OFFLINE)
-                                    cancellableRunCatching { refreshOfflineQueue(); exploreStore?.recompute() }
+                                    completeQueuedVisit()
                                     return@launch
                                 }
                             }
-                            enqueueInkInMoment(
-                                controller = inkInMoment,
-                                entityType = target.entityType,
-                                placeId = target.id,
-                                placeName = target.name,
-                                artKey = target.artKey,
-                                categoryCode = target.categoryCode,
-                                visit = visit,
-                                dates = CheckInDates(dates.precision, dates.startsOn, dates.endsOn),
-                                priorInk = priorInk,
-                                wasVisited = wasVisited,
-                                afterUndo = { notice = null; reload++; onChanged() },
-                                undatedLabel = strings.text(UiTextEntity.CHECKIN_UNDATED),
-                                todayLabel = strings.text(UiTextEntity.CHECKIN_TODAY),
-                                monthName = strings::shortMonthName,
-                            )
-                            cancellableRunCatching { exploreStore?.refresh() }
-                            sheetOpen = false; notice = strings.text(UiTextEntity.CHECKIN_SAVED); reload++; onChanged()
+                            completeManualVisit(target, visit, CheckInDates(dates.precision, dates.startsOn, dates.endsOn), priorInk, wasVisited)
                         } catch (cancelled: kotlinx.coroutines.CancellationException) {
                             throw cancelled
                         } catch (error: Exception) {
@@ -435,11 +442,11 @@ internal fun EntityDetailPage(
             )
         }
     }
-    val visitHistory: @Composable (EntityDetailDto) -> Unit = { card ->
+    val visitHistory: @Composable (EntityDetailDto, Boolean) -> Unit = { card, showRepeatAction ->
         val usesExploreActions = exploreStore != null && card.lifecycleStatus == "ACTIVE" &&
             (card.entityType == "ATTRACTION" || card.sets.isNotEmpty())
         val exploreSnap = exploreStore?.snapshot?.collectAsState()?.value
-        val repeatVisitInSection = allowsManualVisit(card.entityType) && usesExploreActions &&
+        val repeatVisitInSection = showRepeatAction && allowsManualVisit(card.entityType) && usesExploreActions &&
             exploreSnap?.serverRevision != null &&
             !exploreSnap.editionMismatch &&
             !sheetOpen &&
@@ -509,17 +516,24 @@ internal fun EntityDetailPage(
     if (countryPage != null && (countryRoute || card?.entityType == "TERRITORIAL_UNIT")) {
         countryPage(card?.let { country ->
             CountryCollectorSlots(
-                header = {
+                entityId = country.id,
+                header = { showLegacyAction ->
                     CountryCollectorHeader(
                         card = country,
                         notice = notice,
-                        showLogVisit = !sheetOpen,
+                        showLogVisit = showLegacyAction && !sheetOpen,
                         onLogVisit = { focus.clearFocus(force = true); saveFailed = null; sheetOpen = true },
                     ) {
                         liveBar(country)
                         checkIn(country)
                     }
                 },
+                checkInOpen = sheetOpen,
+                currentInk = { exploreStore?.snapshot?.value?.state?.inkStateOf(country.id) },
+                onQuickVisitSaved = { visit, dates, priorInk ->
+                    completeManualVisit(country, visit, dates, priorInk, country.visited)
+                },
+                onQuickVisitQueued = { completeQueuedVisit() },
                 places = { placeRelations(country) },
                 story = {
                     if (focusVisitId != null) LaunchedEffect(focusVisitId) {
@@ -528,7 +542,7 @@ internal fun EntityDetailPage(
                     }
                     memoryHunt(country)
                     if (country.sets.isNotEmpty()) placeSets(country)
-                    visitHistory(country)
+                    visitHistory(country, false)
                 },
             )
         })
@@ -924,7 +938,7 @@ internal fun EntityDetailPage(
                         )
                     }
                 }
-                visitHistory(card)
+                visitHistory(card, true)
             }
         }
     }

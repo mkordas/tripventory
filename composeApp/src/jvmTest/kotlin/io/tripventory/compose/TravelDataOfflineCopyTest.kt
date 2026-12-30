@@ -55,7 +55,10 @@ class TravelDataOfflineCopyTest {
     fun slowOverviewReceiptIsUnconfirmedAndNeverClearsAnIndependentFailure() {
         val key = OfflineReadCache.KEY_OVERVIEW_PERIOD_KEYS
         status.record(key, io.tripventory.shared.offline.store.LocalWriteResult.Failed("period-index-unconfirmed"))
+        val period = "overview_stats_v3_all"
+        status.record(period, io.tripventory.shared.offline.store.LocalWriteResult.Failed("period-retirement-unconfirmed"))
         assertEquals(UiText.OFFLINE_COPY_UNCONFIRMED, status.messageKey)
+        status.record(period, io.tripventory.shared.offline.store.LocalWriteResult.Stored)
         status.record("visits", io.tripventory.shared.offline.store.LocalWriteResult.Failed("write"))
         assertEquals(UiText.OFFLINE_COPY_FAILED, status.messageKey)
         status.record(key, io.tripventory.shared.offline.store.LocalWriteResult.Stored)
