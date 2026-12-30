@@ -75,6 +75,8 @@ data class TravelFilmLeg(
     val routeWithheld: Boolean = false,
     /** Known only from a recorded aircraft type; null when nothing is known. */
     val craft: TravelFilmCraft? = null,
+    /** Recorded ICAO type designator of the aircraft. It only chooses a picture; null when it is not known. */
+    val aircraftType: String? = null,
 ) {
     /** The silhouette to draw: the known craft, or the usual one for this distance. */
     val drawnCraft: TravelFilmCraft? get() = craft ?: TravelFilmCraft.usual(kind, distanceKm)
@@ -213,6 +215,7 @@ data class TravelFilmFile(
         const val MAX_LEGS = 4_000
         const val MAX_TRACK_POINTS = 200
         private const val MAX_TEXT = 200
+        internal val AIRCRAFT_TYPE = Regex("[A-Z][A-Z0-9]{1,3}")
         private val SIGNATURE = Regex("[A-Za-z0-9._]{1,30}")
 
         /** The name without its @, or null when Instagram could not have such a name. */
@@ -249,6 +252,7 @@ data class TravelFilmFile(
                 require(leg.distanceKm == null || (leg.distanceKm.isFinite() && leg.distanceKm in 0.0..200_000.0))
                 require(leg.track.size <= MAX_TRACK_POINTS)
                 require(leg.craft == null || leg.craft.kind == leg.kind)
+                require(leg.aircraftType == null || (leg.kind == TravelFilmKind.FLIGHT && AIRCRAFT_TYPE.matches(leg.aircraftType)))
                 leg.track.forEach { GeoCoordinate(it.latitude, it.longitude) }
             }
         }
