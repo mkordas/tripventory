@@ -1,11 +1,4 @@
 {
   "schema": 1,
-  "leases": {
-    "pr:1144": {
-      "owner": "dot-1144-transport-1213",
-      "expectedHead": "54740ce30feb3b3cc4a47461259258a6a38af6a5",
-      "baseHead": "5e8e9ffd5418ebffe4e8c9238aeac6e889caf4b9",
-      "leaseUntil": "2026-12-30T11:25:41.034145+00:00"
-    }
-  }
+  "leases": {}
 }
