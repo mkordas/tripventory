@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-mount-sinai",
+    "svgSha256": "017ee3f46929808351d31850b67e072f319078ac4c1362ea08517a194ad4e0b6",
+    "placeSha256": "03f0b673ac2379e6a7a19485a8602f247f6afd084261f3f1cbae678eda72c1da",
+    "briefSha256": "4d3ffdbf72dfaddec1b6efd5dbb6f4c65be4a464fffebf736d44d264797b03f1",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "dd937e82ed959189e013e5532e1f54606b76e71666a676b55f473da2b9a3486c",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex TV-837",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8491847826086956,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-30"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8181818181818182,
+        "nearestArtKey": "sight-machu-picchu",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex factual_review",
+        "reviewedOn": "2026-12-30",
+        "verifiedFeatures": [
+            "small gabled stone chapel",
+            "paired narrow openings above the door",
+            "rough stepped rock path"
+        ],
+        "notes": "Paired openings sit beneath the gable above a stepped path.",
+        "inputBinding": [
+            "017ee3f46929808351d31850b67e072f319078ac4c1362ea08517a194ad4e0b6",
+            "03f0b673ac2379e6a7a19485a8602f247f6afd084261f3f1cbae678eda72c1da",
+            "4d3ffdbf72dfaddec1b6efd5dbb6f4c65be4a464fffebf736d44d264797b03f1",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "dd937e82ed959189e013e5532e1f54606b76e71666a676b55f473da2b9a3486c",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex-blind-837",
+        "reviewedOn": "2026-12-30",
+        "testId": "g4-77b9a44df385",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Mount Sinai",
+                    "Mount Elbrus",
+                    "Gerlach Peak",
+                    "Mount Olympus",
+                    "Rysy"
+                ],
+                "selectedCandidate": "Mount Sinai",
+                "correct": true,
+                "recordedAt": "2026-12-30",
+                "reviewer": "Codex-blind-837",
+                "testId": "g4-77b9a44df385",
+                "expectedAnswer": "Mount Sinai",
+                "inputBinding": [
+                    "017ee3f46929808351d31850b67e072f319078ac4c1362ea08517a194ad4e0b6",
+                    "03f0b673ac2379e6a7a19485a8602f247f6afd084261f3f1cbae678eda72c1da",
+                    "4d3ffdbf72dfaddec1b6efd5dbb6f4c65be4a464fffebf736d44d264797b03f1",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "dd937e82ed959189e013e5532e1f54606b76e71666a676b55f473da2b9a3486c",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "f2b17eac8e09bcaabffc5b7d944aefebd3b13dd0f86a17ff7b05311269ceda3a"
+            }
+        ]
+    }
+}

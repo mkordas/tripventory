@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-danakil",
+  "placeSha256": "87d9d6c2fe96bfcaccf12ed147862c1f6a0809d69b7fbd7468457f6ea7e31457",
+  "briefSha256": "469c7ddec59d1b402b43a73b85d1e3fee203913dc77da60616f88338bbc1a3a4",
+  "author": "Codex TV-837",
+  "reviewer": "Codex factual_review",
+  "reviewedOn": "2026-12-30",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Dallol_gejzer_solny_-_panoramio.jpg",
+      "title": "Dallol gejzer solny - panoramio.jpg",
+      "author": "Jan Markiewicz",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Dallol gejzer solny - panoramio.jpg — Jan Markiewicz, CC BY-SA 3.0",
+      "features": [
+        "pale knobbly mineral cone",
+        "short bubbling water jet",
+        "yellow crusted ground"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Ethiopia_Dallol_GuideStanding.JPG",
+      "title": "Ethiopia Dallol GuideStanding.JPG",
+      "author": "Charliefleurene",
+      "licence": "CC BY 4.0",
+      "attribution": "Ethiopia Dallol GuideStanding.JPG — Charliefleurene, CC BY 4.0",
+      "features": [
+        "yellow crusted ground"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}

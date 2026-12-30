@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-valley-of-the-kings",
+    "svgSha256": "be69bf968ba0da68e2c790bc52f325dee4ae30f4e7d28aa00891aaf43a7e90ec",
+    "placeSha256": "5b3b8221622d30de198eca619ff5d0c54cfce1ec72fed4652b0eb113f6a94f85",
+    "briefSha256": "c77f49abef7edb504b1290bb3fd77624252a57f6b98e191ca96d25d851bfe950",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "ffccfb4c9306374e7e5267663559611d9f4ddc5df2041d8bd34c525720e2ee1b",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex TV-837",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-30"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7860824742268041,
+        "nearestArtKey": "sight-lalibela",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex factual_review",
+        "reviewedOn": "2026-12-30",
+        "verifiedFeatures": [
+            "small rectangular tomb opening",
+            "steep bare valley walls",
+            "path winding along the slope"
+        ],
+        "notes": "A winding path reaches a small rectangular recess between bare slopes.",
+        "inputBinding": [
+            "be69bf968ba0da68e2c790bc52f325dee4ae30f4e7d28aa00891aaf43a7e90ec",
+            "5b3b8221622d30de198eca619ff5d0c54cfce1ec72fed4652b0eb113f6a94f85",
+            "c77f49abef7edb504b1290bb3fd77624252a57f6b98e191ca96d25d851bfe950",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "ffccfb4c9306374e7e5267663559611d9f4ddc5df2041d8bd34c525720e2ee1b",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex-blind-837",
+        "reviewedOn": "2026-12-30",
+        "testId": "g4-77b9a44df385",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "small rectangular tomb opening",
+                    "three large square-based pyramids",
+                    "fortified stone monastery walls",
+                    "four colossal seated figures",
+                    "massive papyrus-capital columns"
+                ],
+                "selectedCandidate": "small rectangular tomb opening",
+                "correct": true,
+                "recordedAt": "2026-12-30",
+                "reviewer": "Codex-blind-837",
+                "testId": "g4-77b9a44df385",
+                "expectedAnswer": "small rectangular tomb opening",
+                "inputBinding": [
+                    "be69bf968ba0da68e2c790bc52f325dee4ae30f4e7d28aa00891aaf43a7e90ec",
+                    "5b3b8221622d30de198eca619ff5d0c54cfce1ec72fed4652b0eb113f6a94f85",
+                    "c77f49abef7edb504b1290bb3fd77624252a57f6b98e191ca96d25d851bfe950",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "ffccfb4c9306374e7e5267663559611d9f4ddc5df2041d8bd34c525720e2ee1b",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "9024cfd14e37a6f82a49681d76d994b5ff5a29dbebaf12e0e7d7c36dcf42a857"
+            }
+        ]
+    }
+}

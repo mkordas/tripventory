@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-masai-mara",
+    "svgSha256": "0bda6721dc8100675775e17a692b6f07868e7dc28da9b62aaeb9ba93a4ff2473",
+    "placeSha256": "81d9341e7b2fb12eb0d7c46831be008aa40b4e05ec7cac3905bcdf3c85c44913",
+    "briefSha256": "bb635db9e9e7d1a62523424400cba34042dccff3b35fb7d44d7fcd6aedfe2ba0",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "6eafa36eb8c3f418c9caa210014ddfd04cc3a39afdd0550b96ab6a976a0e946f",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex TV-837",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8718297101449275,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-30"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7058823529411765,
+        "nearestArtKey": "sight-sahara",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex factual_review",
+        "reviewedOn": "2026-12-30",
+        "verifiedFeatures": [
+            "wildebeest gathered into a winding herd",
+            "zebra among the grazers",
+            "open grassland"
+        ],
+        "notes": "A horned herd curves behind the striped zebra.",
+        "inputBinding": [
+            "0bda6721dc8100675775e17a692b6f07868e7dc28da9b62aaeb9ba93a4ff2473",
+            "81d9341e7b2fb12eb0d7c46831be008aa40b4e05ec7cac3905bcdf3c85c44913",
+            "bb635db9e9e7d1a62523424400cba34042dccff3b35fb7d44d7fcd6aedfe2ba0",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "6eafa36eb8c3f418c9caa210014ddfd04cc3a39afdd0550b96ab6a976a0e946f",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex-blind-837",
+        "reviewedOn": "2026-12-30",
+        "testId": "g4-77b9a44df385",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Serengeti National Park",
+                    "Amboseli National Park",
+                    "Kenya Lake System in the Great Rift Valley",
+                    "Maasai Mara National Reserve",
+                    "Lake Turkana National Parks"
+                ],
+                "selectedCandidate": "Maasai Mara National Reserve",
+                "correct": true,
+                "recordedAt": "2026-12-30",
+                "reviewer": "Codex-blind-837",
+                "testId": "g4-77b9a44df385",
+                "expectedAnswer": "Maasai Mara National Reserve",
+                "inputBinding": [
+                    "0bda6721dc8100675775e17a692b6f07868e7dc28da9b62aaeb9ba93a4ff2473",
+                    "81d9341e7b2fb12eb0d7c46831be008aa40b4e05ec7cac3905bcdf3c85c44913",
+                    "bb635db9e9e7d1a62523424400cba34042dccff3b35fb7d44d7fcd6aedfe2ba0",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "6eafa36eb8c3f418c9caa210014ddfd04cc3a39afdd0550b96ab6a976a0e946f",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "922b9a56d0b22d6c44bf66a8b5cf6902256426575ce2b68164e1e2f1aabe6b6d"
+            }
+        ]
+    }
+}

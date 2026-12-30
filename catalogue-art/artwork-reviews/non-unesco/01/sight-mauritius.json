@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-mauritius",
+    "svgSha256": "560697cb80c700e53a7dad5a0856dda44a157e76105b758ffe014c6a387e003a",
+    "placeSha256": "eeac75956882ffd31e52dd2060316b71594336cfc1919583b2d17ef4b36b2c15",
+    "briefSha256": "b6e5bf178e01d7618b0844942ef6243f929ed7ac3189f4c598bf8b1d7ba4af71",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "984b881d27bc3fdec1d2c9ab0d04c391b08690fdf2b0a82cf871f37362fe1271",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex TV-837",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-30"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8119122257053292,
+        "nearestArtKey": "sight-table-mountain",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex factual_review",
+        "reviewedOn": "2026-12-30",
+        "verifiedFeatures": [
+            "steep isolated mountain block",
+            "shallow lagoon wrapping the peninsula",
+            "white reef break"
+        ],
+        "notes": "The lagoon and white reef wrap around a steep block on projecting land.",
+        "inputBinding": [
+            "560697cb80c700e53a7dad5a0856dda44a157e76105b758ffe014c6a387e003a",
+            "eeac75956882ffd31e52dd2060316b71594336cfc1919583b2d17ef4b36b2c15",
+            "b6e5bf178e01d7618b0844942ef6243f929ed7ac3189f4c598bf8b1d7ba4af71",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "984b881d27bc3fdec1d2c9ab0d04c391b08690fdf2b0a82cf871f37362fe1271",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex-blind-837",
+        "reviewedOn": "2026-12-30",
+        "testId": "g4-77b9a44df385",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "steep isolated mountain block",
+                    "low ring-shaped reef",
+                    "rows of stakes in shallow water",
+                    "massive columnar baobab trunks",
+                    "cluster of rounded granite boulders"
+                ],
+                "selectedCandidate": "steep isolated mountain block",
+                "correct": true,
+                "recordedAt": "2026-12-30",
+                "reviewer": "Codex-blind-837",
+                "testId": "g4-77b9a44df385",
+                "expectedAnswer": "steep isolated mountain block",
+                "inputBinding": [
+                    "560697cb80c700e53a7dad5a0856dda44a157e76105b758ffe014c6a387e003a",
+                    "eeac75956882ffd31e52dd2060316b71594336cfc1919583b2d17ef4b36b2c15",
+                    "b6e5bf178e01d7618b0844942ef6243f929ed7ac3189f4c598bf8b1d7ba4af71",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "984b881d27bc3fdec1d2c9ab0d04c391b08690fdf2b0a82cf871f37362fe1271",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "dae0bb8c457bf6d643cef8c3bb0317e644c4a16af91e483ada92a92254802828"
+            }
+        ]
+    }
+}

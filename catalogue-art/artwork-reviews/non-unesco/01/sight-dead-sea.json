@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-dead-sea",
+    "svgSha256": "989f8618c35c97cb08765090630541805a8810232c2109cd1210ca7616c21d25",
+    "placeSha256": "a2996e79132f87567668056950d3129a36177d37fbf4729a9e386da1aad6deae",
+    "briefSha256": "c4125961b9d2c6418e17a5a94ee8c171e0aad5878f962577eb4438af76bc7968",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "102f7253d88289ec36d4912988a5c546b1e820f839a51106ffa5c0aadafcf4ac",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex TV-837",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-30"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.7874396135265701,
+        "nearestArtKey": "unesco-1194",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex factual_review",
+        "reviewedOn": "2026-12-30",
+        "verifiedFeatures": [
+            "irregular pale salt shelf",
+            "calm blue water",
+            "dry hills across the water"
+        ],
+        "notes": "A broken pale rim meets still water beneath dry hills.",
+        "inputBinding": [
+            "989f8618c35c97cb08765090630541805a8810232c2109cd1210ca7616c21d25",
+            "a2996e79132f87567668056950d3129a36177d37fbf4729a9e386da1aad6deae",
+            "c4125961b9d2c6418e17a5a94ee8c171e0aad5878f962577eb4438af76bc7968",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "102f7253d88289ec36d4912988a5c546b1e820f839a51106ffa5c0aadafcf4ac",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex-blind-837",
+        "reviewedOn": "2026-12-30",
+        "testId": "g4-77b9a44df385",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Baptism Site “Bethany Beyond the Jordan” (Al-Maghtas)",
+                    "Dead Sea",
+                    "Masada",
+                    "Western Wall and Old City of Jerusalem",
+                    "Birthplace of Jesus: Church of the Nativity and the Pilgrimage Route, Bethlehem"
+                ],
+                "selectedCandidate": "Dead Sea",
+                "correct": true,
+                "recordedAt": "2026-12-30",
+                "reviewer": "Codex-blind-837",
+                "testId": "g4-77b9a44df385",
+                "expectedAnswer": "Dead Sea",
+                "inputBinding": [
+                    "989f8618c35c97cb08765090630541805a8810232c2109cd1210ca7616c21d25",
+                    "a2996e79132f87567668056950d3129a36177d37fbf4729a9e386da1aad6deae",
+                    "c4125961b9d2c6418e17a5a94ee8c171e0aad5878f962577eb4438af76bc7968",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "102f7253d88289ec36d4912988a5c546b1e820f839a51106ffa5c0aadafcf4ac",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "583ddf54db6d136d5ef27c0bab66f45105a2cccb2b0198589340f0607c2eb92d"
+            }
+        ]
+    }
+}

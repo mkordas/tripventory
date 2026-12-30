@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" data-accents="forest,teal">
+  <g id="backdrop">
+    <path class="t-light" d="M5 46L15 41 35 42 61 35 91 40V69L6 66Z"/>
+    <path class="t-foliage" d="M7 46L24 43 56 46 89 42 88 60 6 64Z"/>
+  </g>
+  <g id="subject">
+    <path class="t-mid" d="M6 39L23 32 38 19 55 15 66 18 79 30 90 34V42L57 38 34 44Z"/>
+    <path class="t-shade" d="M42 22L57 16 70 22 84 34 63 33Z"/>
+    <path class="t-ink" d="M27 29L39 18 53 14 66 18 77 28 62 22 60 29 54 22 50 32 44 22 35 28 37 23Z"/>
+    <path class="t-a1" d="M9 49Q13 39 25 40Q44 35 52 47L54 56 51 74 44 74 42 60 33 61 30 75 23 75 24 55 19 57 16 70 9 73 6 68 11 67 12 57Z"/>
+    <path class="t-shade" d="M56 50Q65 40 80 47L86 54 84 69 78 69 76 58 70 60 68 70 62 70 63 57 59 59 57 66 53 65Z"/>
+  </g>
+  <g id="detail">
+    <path class="t-mid" d="M36 62L42 61 41 71 35 71ZM72 61L76 60 76 68 71 68Z"/>
+    <path class="t-paper" d="M13 49H17V52H13ZM58 53H61V55H58Z"/>
+    <path class="t-a2" d="M6 78L23 76 49 78 37 81ZM52 74L88 72 73 77Z"/>
+  </g>
+  <g id="accent">
+    <path class="t-ink" d="M21 45Q39 36 39 51L30 62 23 55ZM64 49Q76 44 75 55L69 60 64 55ZM20 55Q13 63 9 59L13 64 21 60Z"/>
+  </g>
+</svg>

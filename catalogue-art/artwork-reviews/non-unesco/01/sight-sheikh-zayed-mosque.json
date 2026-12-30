@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-sheikh-zayed-mosque",
+    "svgSha256": "ef0b955b6993f76f17a5a191fbd1e6acdf3e1d5fdd7e9b71d0b00e44e41fb6c0",
+    "placeSha256": "29b75649f8f2aec374ec55bbd94e8d2bf1fb1f8e11d33bb95ef243df2a550df2",
+    "briefSha256": "0095a501f17a0bc603583fd806486d09aa2993a2e6e4b5efe876160bfd839fad",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "a750d813e6c8748bfa3c0222f91f45046b140797eeb9675f6b0715f6e8700bc6",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex TV-837",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8605072463768115,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-30"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.760752688172043,
+        "nearestArtKey": "sight-uluru",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex factual_review",
+        "reviewedOn": "2026-12-30",
+        "verifiedFeatures": [
+            "cluster of white domes",
+            "slender tiered minaret",
+            "repeating open arcade"
+        ],
+        "notes": "Clustered domes sit between tiered minarets above open arches.",
+        "inputBinding": [
+            "ef0b955b6993f76f17a5a191fbd1e6acdf3e1d5fdd7e9b71d0b00e44e41fb6c0",
+            "29b75649f8f2aec374ec55bbd94e8d2bf1fb1f8e11d33bb95ef243df2a550df2",
+            "0095a501f17a0bc603583fd806486d09aa2993a2e6e4b5efe876160bfd839fad",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "a750d813e6c8748bfa3c0222f91f45046b140797eeb9675f6b0715f6e8700bc6",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex-blind-837",
+        "reviewedOn": "2026-12-30",
+        "testId": "g4-77b9a44df385",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Cultural Sites of Al Ain (Hafit, Hili, Bidaa Bint Saud and Oases Areas)",
+                    "Faya Palaeolandscape",
+                    "Archaeological Sites of Bat, Al-Khutm and Al-Ayn",
+                    "Sheikh Zayed Grand Mosque",
+                    "Burj Khalifa"
+                ],
+                "selectedCandidate": "Sheikh Zayed Grand Mosque",
+                "correct": true,
+                "recordedAt": "2026-12-30",
+                "reviewer": "Codex-blind-837",
+                "testId": "g4-77b9a44df385",
+                "expectedAnswer": "Sheikh Zayed Grand Mosque",
+                "inputBinding": [
+                    "ef0b955b6993f76f17a5a191fbd1e6acdf3e1d5fdd7e9b71d0b00e44e41fb6c0",
+                    "29b75649f8f2aec374ec55bbd94e8d2bf1fb1f8e11d33bb95ef243df2a550df2",
+                    "0095a501f17a0bc603583fd806486d09aa2993a2e6e4b5efe876160bfd839fad",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "a750d813e6c8748bfa3c0222f91f45046b140797eeb9675f6b0715f6e8700bc6",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "babe5fbddbafd46b675c32aa5a0723334c4919f058f6fe8fae2240e79e87ac6d"
+            }
+        ]
+    }
+}
