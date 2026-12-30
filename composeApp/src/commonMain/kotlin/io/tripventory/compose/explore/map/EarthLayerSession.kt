@@ -39,8 +39,8 @@ internal class EarthLayerSession(
     /** Null when the offline Atlas is all there is to draw. */
     val basemapSlot: (@Composable (MapCameraState, Modifier) -> Unit)?,
     private val layers: List<ExploreLayer>,
-    private val descriptors: Set<EarthImageryDescriptor>,
-    private val imageryOn: Boolean,
+    val descriptors: Set<EarthImageryDescriptor>,
+    val imageryOn: Boolean,
     private val synthetic: Boolean,
     private val credits: List<EarthCreditEntry>,
     private val coverage: ImageryCoverage,
@@ -94,6 +94,7 @@ internal class EarthLayerSession(
 /**
  * @param active false while the surface is hidden; imagery requests stop.
  * @param windowMode non-null in the in-flight window, which stays offline.
+ * @param defaultLayer optional initial layer override (e.g. [ExploreLayer.ATLAS] for offline-first surfaces).
  */
 @Composable
 internal fun rememberEarthLayerSession(
@@ -101,6 +102,7 @@ internal fun rememberEarthLayerSession(
     windowMode: Any?,
     territoryOptions: AtlasTerritoryOptions,
     mapControlsBounds: Rect? = null,
+    defaultLayer: ExploreLayer? = null,
 ): EarthLayerSession {
     val inFlight = windowMode != null
     val osmTiles = if (!inFlight) rememberOsmTileController() else null
@@ -119,7 +121,11 @@ internal fun rememberEarthLayerSession(
     var acceptedSources by remember { mutableStateOf(emptySet<EarthImageryDescriptor>()) }
     val consentCurrent = sourceDescriptors.isNotEmpty() && acceptedSources.containsAll(sourceDescriptors)
     val choice = layerChoice?.takeIf { !it.imagery || consentCurrent }
-    val layer = resolveLayerChoice(choice, layers, osmAvailable = osmTiles != null)
+    val layer = if (choice == null && defaultLayer == ExploreLayer.ATLAS) {
+        ExploreLayer.ATLAS
+    } else {
+        resolveLayerChoice(choice, layers, osmAvailable = osmTiles != null)
+    }
     LaunchedEffect(sourceDescriptors,windowMode) {
         if (layerChoice?.imagery == true && !consentCurrent) {
             layerChoice = null

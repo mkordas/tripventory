@@ -32,3 +32,7 @@ and TRIPVENTORY_GEMINI_API_KEY, TRIPVENTORY_AERODATABOX_ENABLED and
 TRIPVENTORY_AERODATABOX_API_KEY, TRIPVENTORY_WINGBITS_ENABLED and
 TRIPVENTORY_WINGBITS_TOKEN, TRIPVENTORY_STORY_DRAFT_KEY_BASE64 and,
 if using OpenAI speech, TRIPVENTORY_OPENAI_API_KEY. Keep these server-side.
+
+Build Tools 37 changed the signer certificate report format. The personal
+phone publication must continue to verify the actual APK signer certificate
+against the configured SHA-256 pin, regardless of report labels.

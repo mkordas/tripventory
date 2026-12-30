@@ -99,14 +99,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
     fun `opening a flight displays separate provider times and preserves a missing runway arrival`() = withFailureArtifact {
         val flight = seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
         val id = JsonParser.parseString(flight).asJsonObject.get("id").asString
-        page.route("**/api/v1/flights/$id/detail-times") { route ->
-            assertEquals("POST", route.request().method())
-            route.fulfill(Route.FulfillOptions().setStatus(200).setContentType("application/json").setBody(
-                """{"scheduledDeparture":"2020-05-01T08:15","scheduledArrival":"2020-05-01T09:55",
-                    "revisedDeparture":"2020-05-01T08:20","revisedArrival":"2020-05-01T10:00",
-                    "runwayDeparture":"2020-05-01T08:27"}"""
-            ))
-        }
+        mockProviderBriefing(id)
         openSeededFlight()
         val panel = page.locator("#flight-provider-times")
         assertThat(panel).containsText("Airport local times")
@@ -116,7 +109,86 @@ class FlightsWebE2ETest : WebE2ESupport() {
         assertThat(panel).containsText("2020-05-01 08:27 → —")
         page.locator("#airport-card-KRK").waitFor(Locator.WaitForOptions().setTimeout(100_000.0))
         assertThat(page.locator("#flight-zone-FRA")).containsText("09:40")
-        captureResponsiveEvidence("flight-provider-times-wide", "flight-provider-times-phone", panel, phoneBottomInset = 100.0)
+        assertThat(panel).containsText("11–14")
+        assertThat(panel).containsText("Baggage belt")
+        assertThat(panel).containsText("Example 200")
+        captureResponsiveEvidence("flight-provider-stations-wide", "flight-provider-stations-phone",
+            page.locator("#flight-provider-stations"), phoneBottomInset = 100.0)
+        if (context.browser()?.browserType()?.name() == "chromium") {
+            context.grantPermissions(listOf("clipboard-read", "clipboard-write"))
+            val registration = page.locator("#flight-provider-copy-registration, #flight-provider-copy-registration-focused")
+            registration.scrollComposeInMainList(browserBottomInset = 104.0, minimumStableMillis = 350L)
+            page.evaluate("() => navigator.clipboard.writeText('unchanged on tap')")
+            registration.clickComposeInMainList(minimumStableMillis = 350L)
+            assertEquals("unchanged on tap", page.evaluate("() => navigator.clipboard.readText()"))
+            holdCopyCode(registration, bottomInset = 104.0)
+            page.waitForCondition { page.evaluate("() => navigator.clipboard.readText()") == "SYNTH" }
+            assertThat(registration).hasAccessibleName("Copy aircraft registration. Copied")
+            tabAndEnter("flight-provider-copy-mode-s")
+            page.waitForCondition { page.evaluate("() => navigator.clipboard.readText()") == "A12F00" }
+        }
+        assertThat(panel).not().containsText("DCT EXAMP")
+        page.locator("#flight-filed-route").clickComposeInMainList()
+        assertThat(panel).containsText("DCT EXAMP")
+        page.locator("#flight-delay-history").clickComposeInMainList()
+        val result = page.locator("#flight-delay-result")
+        assertThat(result).containsText("-4 min")
+        assertThat(result).containsText("n = 27")
+        captureResponsiveEvidence("flight-provider-times-wide", "flight-provider-times-phone", result, phoneBottomInset = 100.0)
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("touch")
+    fun `provider codes copy on intentional touch hold without copying on tap`() {
+        org.junit.jupiter.api.Assumptions.assumeTrue(context.browser()?.browserType()?.name() == "chromium", "clipboard permission test uses Chromium")
+        withFailureArtifact {
+            context.grantPermissions(listOf("clipboard-read", "clipboard-write"))
+            val flight = seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
+            val id = JsonParser.parseString(flight).asJsonObject.get("id").asString
+            mockProviderBriefing(id)
+            page.setViewportSize(390, 844)
+            openSeededFlight()
+            for ((tag, value) in listOf(
+                "flight-provider-copy-departure-iata" to "KRK",
+                "flight-provider-copy-arrival-iata" to "FRA",
+                "flight-provider-copy-registration" to "SYNTH",
+                "flight-provider-copy-mode-s" to "A12F00",
+            )) {
+                val code = page.locator("#$tag, #$tag-focused")
+                code.scrollComposeInMainList(browserBottomInset = 104.0, minimumStableMillis = 350L)
+                page.evaluate("() => navigator.clipboard.writeText('unchanged on tap')")
+                code.tapComposeInMainList(browserBottomInset = 104.0, minimumStableMillis = 350L)
+                assertEquals("unchanged on tap", page.evaluate("() => navigator.clipboard.readText()"))
+                holdCopyCode(code, touch = true, bottomInset = 104.0)
+                page.waitForCondition { page.evaluate("() => navigator.clipboard.readText()") == value }
+            }
+            val mode = page.locator("#flight-provider-copy-mode-s, #flight-provider-copy-mode-s-focused")
+            mode.scrollComposeInMainList(browserBottomInset = 104.0, minimumStableMillis = 350L)
+            captureEvidence("flight-provider-copy-touch-phone", stable = true)
+        }
+    }
+
+    private fun mockProviderBriefing(id: String) {
+        page.route("**/api/v1/flights/$id/detail-times") { route ->
+            assertEquals("POST", route.request().method())
+            route.fulfill(Route.FulfillOptions().setStatus(200).setContentType("application/json").setBody(
+                """{"scheduledDeparture":"2020-05-01T08:15","scheduledArrival":"2020-05-01T09:55",
+                    "revisedDeparture":"2020-05-01T08:20","revisedArrival":"2020-05-01T10:00",
+                    "departure":{"iata":"KRK","terminal":"1","gate":"A2","checkIn":"11–14"},
+                    "arrival":{"iata":"FRA","terminal":"2","belt":"7"},
+                    "aircraftModel":"Example 200","registration":"SYNTH","modeS":"A12F00",
+                    "filedRoute":"DCT EXAMP","delaysAvailable":true,
+                    "runwayDeparture":"2020-05-01T08:27"}"""
+            ))
+        }
+        page.route("**/api/v1/flights/$id/detail-times?delays=true") { route ->
+            assertEquals("POST", route.request().method())
+            route.fulfill(Route.FulfillOptions().setStatus(200).setContentType("application/json").setBody(
+                """{"delaysAvailable":true,"delays":[{"airport":"EDDF","departure":false,"minutes":-4,"sample":27,
+                    "fromUtc":"2020-04-01","toUtc":"2020-05-01"}]}"""
+            ))
+        }
     }
 
     @Test
@@ -376,28 +448,41 @@ class FlightsWebE2ETest : WebE2ESupport() {
         // The large AirportInsights item is composed lazily; its catalogue can arrive asynchronously.
         val list = page.locator("#main-scroll-list")
         list.waitFor()
-        val panel = page.locator("#rarest-visited-airports")
-        val toggle = page.locator("#rarest-airport-details-KRK")
-        for (step in 0 until 24) {
-            if (panel.count() > 0) break
-            val bounds = checkNotNull(list.boundingBox())
-            page.mouse().move(bounds.x + 12.0, bounds.y + bounds.height / 2.0)
-            page.mouse().wheel(0.0, bounds.height * 0.4)
-            try {
-                panel.waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.ATTACHED).setTimeout(500.0))
-                break
-            } catch (_: TimeoutError) {
-                // Let the lazy list compose after each wheel step instead of overscrolling.
+        fun reveal(target: Locator) {
+            fun intersects(): Boolean {
+                val viewport = list.boundingBox() ?: return false
+                val bounds = try {
+                    target.boundingBox(Locator.BoundingBoxOptions().setTimeout(250.0))
+                } catch (_: TimeoutError) { null } ?: return false
+                return bounds.y + bounds.height > viewport.y && bounds.y < viewport.y + viewport.height
             }
+            repeat(24) {
+                if (intersects()) return
+                val frame = checkNotNull(list.boundingBox())
+                page.mouse().move(frame.x + 12.0, frame.y + frame.height / 2.0)
+                page.mouse().wheel(0.0, frame.height * 0.35)
+                try {
+                    page.waitForCondition({ intersects() },
+                        com.microsoft.playwright.Page.WaitForConditionOptions().setTimeout(650.0))
+                    return
+                } catch (_: TimeoutError) {
+                    // Lazy geometry may not yet be mounted; sample again after one wheel.
+                }
+            }
+            check(intersects()) { "Airport tools target never entered the visible list: $target" }
         }
-        panel.waitFor()
         val routes = page.locator("#flight-route-map")
         val routesToggle = page.locator("#flight-routes-toggle")
+        reveal(routesToggle)
         assertThat(routes).hasCount(0)
-        routesToggle.clickComposeInMainList()
+        routesToggle.clickComposeInMainList(minimumStableMillis = 350L)
         assertThat(routes).hasCount(1)
-        routesToggle.clickComposeInMainList()
+        routesToggle.clickComposeInMainList(minimumStableMillis = 350L)
         assertThat(routes).hasCount(0)
+        val panel = page.locator("#rarest-visited-airports")
+        val toggle = page.locator("#rarest-airport-details-KRK")
+        reveal(panel)
+        panel.waitFor()
         toggle.waitFor(Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.ATTACHED))
         val state = page.locator("#airport-collector-state-KRK")
         val counts = page.locator("#rarest-airport-counts-KRK")

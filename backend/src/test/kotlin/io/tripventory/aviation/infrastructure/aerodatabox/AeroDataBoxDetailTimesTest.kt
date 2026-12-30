@@ -29,12 +29,12 @@ class AeroDataBoxDetailTimesTest {
             "predictedTime":{"utc":"2024-01-03T03:15Z"}}
     }"""
 
-    private fun lookup(rows: String): FlightDetailTimesDto? {
+    private fun lookup(rows: String, plan: Boolean = false): FlightDetailTimesDto? {
         val builder = RestClient.builder().baseUrl("https://example.test")
         val server = MockRestServiceServer.bindTo(builder).build()
-        server.expect(requestTo("https://example.test/flights/number/ZZ123/2024-01-03?dateLocalRole=Departure&withAircraftImage=false&withLocation=false"))
+        server.expect(requestTo("https://example.test/flights/number/ZZ123/2024-01-03?dateLocalRole=Departure&withAircraftImage=true&withLocation=false" + if (plan) "&withFlightPlan=true" else ""))
             .andRespond(withSuccess("""{"items":[$rows]}""", MediaType.APPLICATION_JSON))
-        val provider = AeroDataBoxDetailTimes(fakeAeroDataBoxClient(builder.build())) {
+        val provider = AeroDataBoxDetailTimes(fakeAeroDataBoxClient(builder.build()), plan) {
             assertEquals(leg.airportIds, it)
             ZoneId.of("Europe/Madrid") to ZoneId.of("Europe/Helsinki")
         }
@@ -76,5 +76,57 @@ class AeroDataBoxDetailTimesTest {
         clock = clock.plusSeconds(300)
         cache.get(leg, provider)
         assertEquals(3, calls)
+    }
+
+    @Test
+    fun keepsStationRolesAndRejectsUntrustedPhotoHosts() {
+        val enriched = row.replace("\"departure\":{", """"departure":{"checkInDesk":"11–14","gate":"A2","baggageBelt":"wrong",""")
+            .replace("\"arrival\":{", """"arrival":{"terminal":"2","baggageBelt":"7","checkInDesk":"wrong",""")
+            .replace("\"number\":", """
+                "aircraft":{"reg":"SYNTH","model":"Example","modeS":"A12F00",
+                    "image":{"author":"Example","license":"AttributionCC","webUrl":"https://commons.wikimedia.org/wiki/File:Example.jpg"}},
+                "flightPlan":{"route":"DCT EXAMP","status":"Active"},
+                "number":
+            """.trimIndent())
+        val result = assertNotNull(lookup(enriched, plan = true))
+        assertEquals("11–14", result.departure?.checkIn)
+        assertEquals("A2", result.departure?.gate)
+        assertNull(result.departure?.belt)
+        assertEquals("7", result.arrival?.belt)
+        assertEquals("2", result.arrival?.terminal)
+        assertNull(result.arrival?.checkIn)
+        assertEquals("Example", result.aircraftModel)
+        assertEquals("A12F00", result.modeS)
+        assertEquals("SYNTH", result.registration)
+        assertEquals("Example", result.photo?.author)
+        assertEquals("DCT EXAMP", result.filedRoute)
+        for (status in listOf("Cancelled", "Dropped")) {
+            assertNull(assertNotNull(lookup(enriched.replace("Active", status), plan = true)).filedRoute)
+        }
+        val plain = assertNotNull(lookup(enriched.replace("wikimedia.org", "wikimedia.org@evil.example")))
+        assertNull(plain.photo)
+        assertNull(plain.filedRoute)
+    }
+
+    @Test
+    fun delaysRequireOptInAndExcludeOverlappingHourlySamples() {
+        val builder = RestClient.builder().baseUrl("https://example.test")
+        val server = MockRestServiceServer.bindTo(builder).build()
+        val overall = """{"airportIcao":"EFHK","class":"Flight","medianDelay":"-00:03:30",
+            "numConsideredFlights":27,"fromUtc":"2024-01-01T00:00Z","toUtc":"2024-02-01T00:00Z"}"""
+        server.expect(requestTo("https://example.test/flights/ZZ123/delays")).andRespond(withSuccess(
+            """{"number":"ZZ 123","destinations":[$overall,${overall.replace("Flight\"", "FlightAndHour\"")}]}""",
+            MediaType.APPLICATION_JSON))
+        val client = fakeAeroDataBoxClient(builder.build())
+        fun provider(enabled: Boolean) = AeroDataBoxDetailTimes(client, delays = enabled) {
+            ZoneId.of("Europe/Madrid") to ZoneId.of("Europe/Helsinki")
+        }
+        assertNull(provider(false).lookup(leg.copy(delays = true)))
+        val median = assertNotNull(provider(true).lookup(leg.copy(delays = true))).delays.single()
+        assertEquals(-4, median.minutes)
+        assertEquals(27, median.sample)
+        assertEquals("EFHK", median.airport)
+        assertEquals(false, median.departure)
+        server.verify()
     }
 }

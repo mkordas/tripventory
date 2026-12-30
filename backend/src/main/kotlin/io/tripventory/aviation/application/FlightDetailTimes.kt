@@ -10,8 +10,9 @@ import java.time.LocalDate
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 
-data class DetailLeg(val number: String, val date: LocalDate, val origin: String, val destination: String, val airportIds: Pair<UUID, UUID>)
+data class DetailLeg(val number: String, val date: LocalDate, val origin: String, val destination: String, val airportIds: Pair<UUID, UUID>, val delays: Boolean = false)
 
+/** When leg.delays is true, lookup returns only public flight-number cohorts, independent of the saved date or route. */
 fun interface FlightDetailTimesProvider {
     fun lookup(leg: DetailLeg): FlightDetailTimesDto?
 }
@@ -23,14 +24,14 @@ class FlightDetailTimes(
 ) {
     private val cache = DetailTimesCache()
 
-    fun refresh(userId: UUID, flightId: UUID): FlightDetailTimesDto {
+    fun refresh(userId: UUID, flightId: UUID, delays: Boolean = false): FlightDetailTimesDto {
         // Check ownership on every open, even on a cache hit. No transaction spans the HTTP call.
         fun resolve(number: String, date: LocalDate, origin: String, destination: String): FlightDetailTimesDto {
             val provider = providers.singleOrNull() ?: return FlightDetailTimesDto()
             val normalized = number.filterNot(Char::isWhitespace)
             if (!designator.matches(normalized)) return FlightDetailTimesDto()
             val airports = flights.scheduledAirportIds(userId, flightId) ?: return FlightDetailTimesDto()
-            return cache.get(DetailLeg(normalized.uppercase(), date, origin, destination, airports), provider)
+            return cache.get(DetailLeg(normalized.uppercase(), date, origin, destination, airports, delays), provider)
         }
 
         val timed = flights.findByIdForUser(userId, flightId)
@@ -53,15 +54,19 @@ class FlightDetailTimes(
 /** Only public timetable facts are shared. Concurrent opens of one leg use one paid lookup. */
 internal class DetailTimesCache(private val now: () -> Instant = { Instant.now() }) {
     private data class Entry(val times: FlightDetailTimesDto, val expires: Instant)
-    private val entries = ConcurrentHashMap<DetailLeg, Entry>()
+    // Punctuality is a public flight-number cohort; different saved dates
+    // must not spend quota again. Actual leg detail retains the complete key.
+    private data class CacheKey(val number: String, val detail: DetailLeg?)
+    private val entries = ConcurrentHashMap<CacheKey, Entry>()
 
     fun get(leg: DetailLeg, provider: FlightDetailTimesProvider): FlightDetailTimesDto {
+        val key = CacheKey(leg.number, leg.takeUnless { it.delays })
         if (entries.size >= 512) {
             val cutoff = now()
             entries.entries.removeIf { it.value.expires <= cutoff }
-            if (entries.size >= 512 && !entries.containsKey(leg)) return FlightDetailTimesDto()
+            if (entries.size >= 512 && !entries.containsKey(key)) return FlightDetailTimesDto()
         }
-        return entries.compute(leg) { _, previous ->
+        return entries.compute(key) { _, previous ->
             if (previous != null && previous.expires > now()) return@compute previous
             val result = try {
                 provider.lookup(leg)

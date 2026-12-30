@@ -1,8 +1,12 @@
 package io.tripventory.e2e
 
+import com.google.gson.JsonParser
+import com.microsoft.playwright.Route
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
 import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
+import java.time.LocalDate
+import java.time.ZoneOffset
 
 /** End-to-end Web verification for the interactive Country Profile (`#/country/<key>`). */
 class CountryProfileWebE2ETest : WebE2ESupport() {
@@ -10,6 +14,7 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
     @Tag("smoke")
     @Tag("mobile")
     fun `country profile opens directly on phone, switches tabs, toggles checklist and opens landing view`() = withFailureArtifact {
+        stubFreshFxFixture()
         page.navigate("$webBaseUrl/#/country/ISL")
         val screen = page.locator("#country-profile-screen")
         assertThat(screen).isVisible()
@@ -278,11 +283,76 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
+    @Tag("mobile")
+    fun `country opened as a place shows the same premium profile with TP, places and check-in`() = withFailureArtifact {
+        enableManualCountryMarking()
+        val countries = httpClient.send(
+            backendRequest("/api/v1/countries").header("Accept-Language", "en").GET().build(),
+            java.net.http.HttpResponse.BodyHandlers.ofString(),
+        )
+        val id = com.google.gson.JsonParser.parseString(countries.body()).asJsonObject.getAsJsonArray("countries")
+            .map { it.asJsonObject }.single { it["mapKey"].asString == "SABA" }["geoEntityId"].asString
+
+        page.navigate("$webBaseUrl/#/explore/$id?overviewRoot=$id")
+        assertThat(page.locator("#country-profile-screen")).isVisible()
+        assertThat(page.locator("#cp-name")).hasText("Saba")
+        assertThat(page.locator("#cp-back-button")).hasText("Overview")
+        assertThat(page.locator("#entity-tp")).containsText("TP")
+        assertThat(page.locator("#entity-card")).hasCount(0)
+        assertThat(page.locator("#cp-tile-power")).isVisible()
+        assertThat(page.locator("#cp-tile-water")).isVisible()
+        captureEvidence("country-profile-saba-phone")
+        val parents = page.locator("#entity-parents")
+        parents.scrollComposeIntoView(bottomInset = 32.0)
+        assertThat(parents).containsText("Netherlands")
+        captureEvidence("country-profile-saba-places-phone")
+
+        page.locator("#entity-mark-visited").clickComposeInMainList()
+        page.locator("#checkin-confirm").clickComposeInMainList()
+        val moment = page.locator("#ink-in-moment")
+        assertThat(page.locator("#entity-notice")).isVisible()
+        if (moment.count() > 0) moment.locator("#ink-in-continue").clickCompose()
+        assertThat(page.locator("#entity-mark-visited")).containsText("Log another visit")
+        page.locator("#cp-tab-my-story").clickComposeInMainList()
+        assertThat(page.locator("#entity-visit")).hasCount(1)
+        captureEvidence("country-profile-saba-story-phone")
+
+        // The keyed address is the same page over the same visits.
+        page.navigate("$webBaseUrl/#/country/SABA/my-story")
+        assertThat(page.locator("#entity-tp")).isVisible()
+        assertThat(page.locator("#entity-visit")).hasCount(1)
+    }
+
+    @Test
+    @Tag("smoke")
     fun `country profile renders wide editorial split layout on desktop`() = withFailureArtifact {
+        stubFreshFxFixture()
         page.navigate("$webBaseUrl/#/country/ISL")
         assertThat(page.locator("#country-profile-screen")).isVisible()
         assertThat(page.locator("#cp-score-value")).isVisible()
         assertThat(page.locator("#cp-fx-card")).containsText("NBP")
         captureEvidence("country-profile-isl-wide")
+    }
+
+    // Refresh only the offline NBP fixture quote date so staleness suppression stays honest in production
+    // while this test deterministically covers the active FX shortcut and calculator.
+    private fun stubFreshFxFixture() {
+        val today = LocalDate.now(ZoneOffset.UTC).toString()
+        page.route("**/api/v1/countries/fx/rates*") { route ->
+            if (route.request().method() != "GET") {
+                route.resume()
+                return@route
+            }
+            val response = route.fetch()
+            if (!response.ok()) {
+                route.fulfill(Route.FulfillOptions().setResponse(response))
+                return@route
+            }
+            val json = JsonParser.parseString(response.text()).asJsonObject
+            json.getAsJsonArray("rows")?.forEach { row ->
+                row.asJsonObject.addProperty("date", today)
+            }
+            route.fulfill(Route.FulfillOptions().setResponse(response).setBody(json.toString()))
+        }
     }
 }

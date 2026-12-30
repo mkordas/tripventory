@@ -94,6 +94,8 @@ class HistoricalFlightsWebE2ETest : WebE2ESupport() {
         assertThat(failure).isVisible()
         // Scroll the explorer out of the lazy list and back. Neither that nor the real
         // margin notes above it should trigger a second request after a failed read.
+        failure.scrollComposeInMainList(minimumStableMillis = 350L)
+        val beforeDeparture = page.screenshot()
         val frame = requireNotNull(page.locator("#main-scroll-list").boundingBox())
         page.mouse().move(frame.x + 12.0, frame.y + frame.height / 2.0)
         page.mouse().wheel(0.0, frame.height * 2)
@@ -101,9 +103,11 @@ class HistoricalFlightsWebE2ETest : WebE2ESupport() {
         // remain attached. No request may occur from scrolling it off-screen.
         page.waitForCondition {
             val viewport = page.locator("#main-scroll-list").boundingBox() ?: return@waitForCondition false
-            val error = if (failure.count() == 0) null else failure.boundingBox()
+            val error = if (failure.count() == 0) null else failure.boundingBox(
+                Locator.BoundingBoxOptions().setTimeout(250.0))
             error == null || error.y >= viewport.y + viewport.height || error.y + error.height <= viewport.y
         }
+        assertFalse(page.screenshot().contentEquals(beforeDeparture), "The actual viewport must change before retrying")
         assertEquals(1, requests, "Scrolling the shelf out of view must not retry")
         page.mouse().move(frame.x + 12.0, frame.y + frame.height / 2.0)
         page.mouse().wheel(0.0, -frame.height * 12)
@@ -123,7 +127,7 @@ class HistoricalFlightsWebE2ETest : WebE2ESupport() {
         }
         assertEquals(1, requests, "The shelf must wait for an explicit retry")
         val response = page.waitForResponse({ it.url().endsWith("/api/v1/airports/lost-to-time") }) {
-            page.locator("#lost-to-time-retry").clickComposeInMainList()
+            page.locator("#lost-to-time-retry").clickComposeInMainList(minimumStableMillis = 350L)
         }
         assertEquals(200, response.status())
         assertThat(failure).hasCount(0)

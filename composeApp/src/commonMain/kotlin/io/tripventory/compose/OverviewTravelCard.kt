@@ -701,4 +701,3 @@ internal fun countryRecordActionCurrent(cache: OfflineReadCache, rendered: Priva
 
 private fun statsKey(year: Int?, through: Int? = null): String =
     if (through != null) "overview_stats_v3_through_$through" else "overview_stats_v3_${year ?: "all"}"
-
