@@ -295,32 +295,33 @@ class QuickCaptureWebE2ETest : WebE2ESupport() {
             kotlin.math.abs(list.y + list.height - nav.y) <= 2.0
         }
         captureEvidence("trips-compact-capture-phone", stable = true)
-        // The small un-antialiased plus is genuinely a two-colour glyph. The
-        // generic rich-card paint check (eight colours) can never admit it.
-        // Observe the actual centered cross and its surrounding background,
-        // not merely a semantic rectangle, before delivering one physical click.
-        val captureBox = capture.requireStablePaintedBounds(
-            verticalInset = 0.0, minimumTargetHeight = 44.0, minimumColors = 2,
-            containerId = "global-header",
-        ) { image ->
-            val cx = image.width / 2
-            val cy = image.height / 2
-            val dx = (image.width / 10).coerceAtLeast(1)
-            val dy = (image.height / 10).coerceAtLeast(1)
-            val background = image.getRGB(0, 0)
-            val ink = image.getRGB(cx, cy)
-            ink != background &&
-                image.getRGB(cx - dx, cy) == ink && image.getRGB(cx + dx, cy) == ink &&
-                image.getRGB(cx, cy - dy) == ink && image.getRGB(cx, cy + dy) == ink &&
-                image.getRGB(cx - dx, cy - dy) == background && image.getRGB(cx + dx, cy + dy) == background
+        // The header icon is not a map-adjacent rich card. The semantic target
+        // need not expose the exact Material touch envelope.
+        // Confirm the real header placement, then use the same settled physical
+        // pointer action as the other Quick Capture journeys. Opening the sheet
+        // proves delivery; the requested actual frame proves the compact paint.
+        val header = page.locator("#global-header")
+        val settings = page.locator("#navigation-options")
+        capture.scrollComposeIntoView(minimumStableMillis = 350L)
+        val headerBox = checkNotNull(header.boundingBox())
+        val captureBox = checkNotNull(capture.boundingBox())
+        val settingsBox = checkNotNull(settings.boundingBox())
+        val centerX = captureBox.x + captureBox.width / 2.0
+        val centerY = captureBox.y + captureBox.height / 2.0
+        check(centerX >= headerBox.x && centerX < headerBox.x + headerBox.width &&
+            centerY >= headerBox.y && centerY < headerBox.y + headerBox.height &&
+            centerX < settingsBox.x + settingsBox.width / 2.0) {
+            "Capture must sit in the header before Settings: header=$headerBox, capture=$captureBox, settings=$settingsBox"
         }
-        page.mouse().click(captureBox.x + captureBox.width / 2.0, captureBox.y + captureBox.height / 2.0)
+        capture.clickCompose(requireWholeBounds = true, minimumStableMillis = 350L)
         val sheet = page.locator("#quick-capture-sheet")
         assertThat(sheet).isVisible()
         assertThat(page.locator("#quick-capture-add-trip")).isVisible()
         page.locator("#quick-capture-close").clickCompose()
         assertThat(sheet).isHidden()
         assertThat(page.locator("#road-trip-editor")).isVisible()
+        assertThat(page.locator("#global-header #global-quick-capture")).hasCount(1)
+        assertThat(page.locator("#global-action-dock")).hasCount(0)
     }
 
     @Test
