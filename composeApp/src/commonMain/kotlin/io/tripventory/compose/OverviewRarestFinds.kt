@@ -180,15 +180,27 @@ internal suspend fun settleOverviewRarityScrollMirror(
     pulsePx: Float,
     move: suspend (Float) -> Float,
     nextFrame: suspend () -> Unit,
+    repairMirror: (OverviewRarityFrame) -> Boolean = { false },
 ): Boolean {
     var aligned = 0
     var pulses = 0
+    var repairAttempted = false
     while (current()) {
         val observed = settledOverviewRarityFrame(current, frame, nextFrame)
         when (observed?.let(mirrorNeedsRefresh)) {
             false -> if (++aligned >= 8) return true
             true -> {
                 aligned = 0
+                // A stale native origin may survive Compose's tiny scroll pulses.
+                // Reconcile it once only while the same real frame is still valid.
+                if (!repairAttempted && observed != null && current() && frame() == observed) {
+                    repairAttempted = true
+                    if (repairMirror(observed)) {
+                        nextFrame()
+                        currentCoroutineContext().ensureActive()
+                        continue
+                    }
+                }
                 if (++pulses > 2) return false
                 refreshOverviewRarityScrollMirror(current, frame, position, mirrorNeedsRefresh, pulsePx, move, nextFrame)
             }
@@ -458,7 +470,8 @@ internal fun rememberOverviewRarityNavigation(
             }
             // The canvas can be correctly restored even if the native accessibility
             // mirror resets its scroll origin. Observe the actual geometry, then
-            // use Compose scrolling itself (not private DOM mutation) to refresh it.
+            // reconcile the verified stale native scroll origin without moving the real
+            // list, and retain the bounded Compose pulse fallback.
             if (platformNeedsOverviewSemanticsRebind()) withTimeoutOrNull(2_500L) {
                 settleOverviewRarityScrollMirror(
                         current = ::active,
@@ -473,6 +486,13 @@ internal fun rememberOverviewRarityNavigation(
                         pulsePx = 2f * density,
                         move = { if (currentShelf()) list.scrollBy(it) else 0f },
                         nextFrame = { withFrameNanos { } },
+                        repairMirror = {
+                            currentShelf() && platformOverviewMirrorNeedsRefresh(
+                                ((it.offset - it.viewportStart) / density).toDouble(),
+                                (it.size / density).toDouble(),
+                                repair = true,
+                            ) == false
+                        },
                     )
             }
         }
