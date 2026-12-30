@@ -17,6 +17,22 @@ SPEC.loader.exec_module(demo)
 
 
 class DemoImportTest(unittest.TestCase):
+    def test_exact_day_and_open_ended_timing_remain_explicit(self):
+        self.assertEqual({"precision": "EXACT_DAY", "semantics": "POINT",
+                          "startsOn": "2020-03-01", "endsOn": "2020-03-01"},
+                         demo.story_time({"value": "2020-03-01"}))
+        partial = {"precision": "OPEN_ENDED", "semantics": "WINDOW",
+                   "startsOn": "2020-03-01", "approximate": True}
+        self.assertEqual(partial, demo.story_time(partial))
+        with self.assertRaises(ValueError):
+            demo.story_time({"value": "2020-03-01", "endsOn": "2020-03-02"})
+        with self.assertRaises(ValueError):
+            demo.story_time({"precision": "MONTH", "startsOn": "2020-03-01"})
+        with self.assertRaises(ValueError):
+            demo.story_time({"precision": "DATE_RANGE", "startsOn": "2020-03-03", "endsOn": "2020-03-01"})
+        month = {"precision": "MONTH", "semantics": "WINDOW", "startsOn": "2020-02-01", "endsOn": "2020-02-29"}
+        self.assertEqual(month, demo.story_time(month))
+
     def test_confirmed_journey_preserves_order_date_ambiguity_and_mode(self):
         source = {
             "id": "SYNTH-journey", "title": "Synthetic journey", "orderMode": "PARTIAL", "notes": "OMIT",
@@ -36,9 +52,11 @@ class DemoImportTest(unittest.TestCase):
         self.assertNotIn("OMIT", str(first))
         row = first["journeys"][0]
         self.assertEqual("EXACT_DAY", row["visits"][0]["time"]["precision"])
+        self.assertEqual("2020-03-03", row["visits"][0]["time"]["endsOn"])
         leg = row["legs"][0]
-        self.assertEqual("WINDOW", leg["dates"]["semantics"])
-        self.assertTrue(leg["dates"]["approximate"])
+        self.assertEqual("DATE_RANGE", leg["time"]["precision"])
+        self.assertEqual("WINDOW", leg["time"]["semantics"])
+        self.assertTrue(leg["time"]["approximate"])
         self.assertEqual("HELICOPTER", leg["travelMode"])
         self.assertEqual([{"beforeKey": leg["clientKey"], "afterKey": row["visits"][0]["clientKey"]}], row["orderEdges"])
         with self.assertRaises(ValueError):

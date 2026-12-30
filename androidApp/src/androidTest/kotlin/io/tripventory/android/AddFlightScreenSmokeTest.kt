@@ -13,6 +13,7 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTouchInput
@@ -73,8 +74,9 @@ class AddFlightScreenSmokeTest {
         // The mode is a compact drop-down: open it, see another option, pick one, and the field shows the choice.
         composeRule.onNodeWithTag("main-scroll-list").performScrollToNode(hasTestTag("trip-mode"))
         composeRule.onNodeWithTag("trip-mode").assertIsDisplayed().performClick()
-        composeRule.onNodeWithTag("trip-mode-HIKING").assertIsDisplayed()
-        composeRule.onNodeWithTag("trip-mode-FERRY").performClick()
+        // Expose the menu option inside the popup scroll container on shorter phone windows.
+        composeRule.onNodeWithTag("trip-mode-HIKING").performScrollTo().assertIsDisplayed()
+        composeRule.onNodeWithTag("trip-mode-FERRY").performScrollTo().performClick()
         // The dropdown anchor owns the action, its child owns the selected label.
         composeRule.onNode(
             hasText("Ferry") and hasAnyAncestor(hasTestTag("trip-mode")),
