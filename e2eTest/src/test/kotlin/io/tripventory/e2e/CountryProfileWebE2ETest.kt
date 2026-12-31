@@ -40,7 +40,13 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
         page.locator("#cp-tab-overview").clickCompose()
         assertThat(page.locator("#cp-fx-card")).isVisible()
         // en-GB browser: citizenship is assumed until the traveller chooses one.
-        assertThat(page.locator("#cp-tile-entry")).containsText("Assumed GB")
+        val entry = page.locator("#cp-tile-entry")
+        entry.scrollComposeIntoView(bottomInset = 32.0)
+        assertThat(entry).not().containsText("GB")
+        entry.clickCompose(requireWholeBounds = true)
+        assertThat(page.locator("#cp-entry-assumed")).containsText("GB")
+        page.keyboard().press("Escape")
+        assertThat(page.locator("#cp-detail")).hasCount(0)
 
         val water = page.locator("#cp-tile-water")
         water.clickCompose(requireWholeBounds = true)
@@ -260,8 +266,8 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
         assertThat(page.locator("#cp-fx-card")).containsText("NBP")
         val entry = page.locator("#cp-tile-entry")
         entry.scrollComposeIntoView(bottomInset = 32.0)
-        assertThat(entry).containsText("Dhaka")
-        assertThat(entry).containsText("PL")
+        assertThat(entry).not().containsText("Dhaka")
+        assertThat(entry).not().containsText("PL")
         assertThat(entry).not().containsText("Assumed")
         val clockBounds = checkNotNull(page.locator("#cp-tile-clock").boundingBox())
         val visaBounds = checkNotNull(entry.boundingBox())
@@ -286,6 +292,26 @@ class CountryProfileWebE2ETest : WebE2ESupport() {
         assertThat(source).isVisible()
         source.scrollComposeIntoView(bottomInset = 32.0, minimumStableMillis = 250L)
         captureEvidence("country-profile-bgd-detail-phone")
+        assertThat(page.locator("#cp-entry-passport")).containsText("Polish passport")
+        assertThat(page.locator("#cp-entry-assumed")).hasCount(0)
+        val change = page.locator("#cp-entry-change")
+        change.scrollComposeIntoView(bottomInset = 32.0)
+        change.clickCompose(requireWholeBounds = true)
+        page.fillCompose("Search", "Germany", testTagOverride = "cp-passport-search", inMainList = true)
+        page.locator("#cp-passport-DE").clickCompose(requireWholeBounds = true)
+        val response = page.waitForResponse({
+            it.request().method() == "PUT" && it.url().endsWith("/api/v1/settings/traveller")
+        }) {
+            page.locator("#cp-passport-save").clickCompose(requireWholeBounds = true)
+        }
+        check(response.status() == 200)
+        assertThat(page.locator("#cp-entry-passport")).containsText("Germany")
+        assertThat(page.locator("#country-entry-caveat")).hasCount(0)
+        page.reload()
+        entry.scrollComposeIntoView(bottomInset = 32.0)
+        entry.clickCompose(requireWholeBounds = true)
+        assertThat(page.locator("#cp-entry-passport")).containsText("Germany")
+        assertThat(page.locator("#cp-entry-assumed")).hasCount(0)
     }
 
     @Test

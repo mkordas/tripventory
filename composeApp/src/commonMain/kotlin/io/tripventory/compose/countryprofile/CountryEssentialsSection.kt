@@ -74,6 +74,7 @@ import kotlinx.datetime.toLocalDateTime
 internal fun CountryEssentialsSection(
     profile: CountryProfileDto,
     travellerSettings: TravellerSettingsDto,
+    savePassport: suspend (String) -> Unit,
     fxHint: MentalFxHint?,
     onToggleChecklist: (String, Boolean) -> Unit,
     modifier: Modifier = Modifier,
@@ -181,31 +182,20 @@ internal fun CountryEssentialsSection(
                     color = Color(0xFF879CF3),
                 )
             }
-            // An assumed citizenship is labelled in the dialog and replaced by any explicit choice.
             EssentialTile(
-                title = entryTitle,
-                subtitle = entryRule.caveatKey?.takeUnless {
-                    it == "BANGLADESH_DAC" || it in setOf("THAILAND_ENTRY", "OMAN_ENTRY", "PHILIPPINES_RETURN",
-                        "KOREA_ETA", "VIETNAM_TOURISM", "MEXICO_ADMISSION", "RUSSIA_EVISA", "TANZANIA_VISA")
-                }?.let { entryCaveat(it, strings) },
-                modifier = Modifier.weight(1f).fillMaxHeight().testTag("cp-tile-entry"), onClick = { detail = "entry" },
+                title = null, subtitle = null,
+                modifier = Modifier.weight(1f).fillMaxHeight().testTag("cp-tile-entry")
+                    .semantics { contentDescription = entryTitle },
+                onClick = { detail = "entry" },
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Canvas(Modifier.size(34.dp, 26.dp)) {
-                        val ink = Color(0xFF9FB8FF)
-                        drawRoundRect(ink, cornerRadius = CornerRadius(4.dp.toPx()))
-                        drawCircle(Color(0xFF223052), size.height * .14f, Offset(size.width * .28f, size.height * .4f))
-                        drawArc(Color(0xFF223052), 180f, 180f, true, Offset(size.width*.10f,size.height*.59f), Size(size.width*.36f,size.height*.34f))
-                        for (y in listOf(.35f,.54f,.73f)) drawLine(Color(0xFF223052), Offset(size.width*.54f,size.height*y),
-                            Offset(size.width*.85f,size.height*y), 1.5.dp.toPx())
-                    }
-                    activePassport?.let {
-                        Text(if (passportAssumed) strings.text("cp.entry.assumed_short", it) else it,
-                            style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center)
-                    }
-                }
+                EntryDocuments(entryRule.outcome)
             }
         }
+        if (detail == "passport") PassportPicker(
+            directory = directory,
+            onSave = savePassport,
+            onClose = { detail = "entry" },
+        )
         if (!arrival) Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             // 7. Languages, English practicality 1-5 & script specimen
             EssentialTile(
@@ -231,7 +221,7 @@ internal fun CountryEssentialsSection(
         // The app's outer SelectionContainer and this modal use different layout roots on Web.
         // Never register modal text with its parent selection registrar: a real desktop click
         // otherwise throws "layouts are not part of the same hierarchy" before dismissing.
-        if (detail.isNotEmpty()) DisableSelection { Dialog(onDismissRequest = {
+        if (detail.isNotEmpty() && detail != "passport") DisableSelection { Dialog(onDismissRequest = {
             sectionFocus.clearFocus(force = true)
             detail = ""
         }) {
@@ -245,6 +235,28 @@ internal fun CountryEssentialsSection(
                     verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     when (detail) {
                         "entry" -> {
+                            activePassport?.let { iso ->
+                                val country = directory.countries.find { it.iso == iso }?.name ?: iso
+                                Text(
+                                    if (iso == "PL") strings.text("cp.entry.polish")
+                                    else strings.text("cp.entry.passport", country),
+                                    style = MaterialTheme.typography.titleLarge,
+                                    modifier = Modifier.testTag("cp-entry-passport"),
+                                )
+                                if (passportAssumed) Text(
+                                    strings.text("cp.entry.assumed_passport", iso),
+                                    style = MaterialTheme.typography.labelMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.testTag("cp-entry-assumed"),
+                                )
+                            }
+                            if (profile.dataVersion != "offline") TextButton(
+                                onClick = {
+                                    dialogFocus.clearFocus(force = true)
+                                    detail = "passport"
+                                },
+                                modifier = Modifier.testTag("cp-entry-change"),
+                            ) { Text(strings.text("cp.entry.change")) }
                             Text(entryTitle, fontWeight = FontWeight.Bold)
                             val conditions = entryRule.caveatKey?.let { entryCaveat(it, strings) } ?: listOfNotNull(
                                 entryRule.stayLimitDays?.let { "$it ${strings.text(UiTextCountryProfile.ENTRY_DAYS)}" },
@@ -288,12 +300,6 @@ internal fun CountryEssentialsSection(
                                 entryRule.outcome == EntryOutcome.UNSUPPORTED_CITIZENSHIP -> strings.text("cp.entry.pl_only")
                                 else -> entryRule.summaryNote
                             }
-                            if (passportAssumed) Text(
-                                strings.text("cp.entry.assumed_passport", activePassport.orEmpty()),
-                                style = MaterialTheme.typography.labelMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.testTag("cp-entry-assumed"),
-                            )
                             val hasEntryNotes = !summaryNote.isNullOrBlank() ||
                                 !entryRule.regionalCaveat.isNullOrBlank() ||
                                 !entryRule.conflictWarning.isNullOrBlank()
