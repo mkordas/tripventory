@@ -106,6 +106,7 @@ jobs:
           go install github.com/protomaps/go-pmtiles@v1.31.2
           PATH="$(go env GOPATH)/bin:$PATH"
           pip install -r scripts/map-tiles/requirements.txt
+          python3 scripts/map-tiles/codec_test.py
           mkdir -p "$RUNNER_TEMP/packs"
           if [[ "$PUBLISH" == true ]]; then
             python3 scripts/map-tiles/pack.py --build "$BUILD" --out "$RUNNER_TEMP/packs" --shard "$PART/8"

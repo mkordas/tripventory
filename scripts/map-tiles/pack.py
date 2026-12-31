@@ -232,7 +232,7 @@ def _identities(key, edition):
 
 
 def _webp(tile):
-    """One lossy 512px WebP frame and nothing else, as render.py writes it. render.py has also decoded it."""
+    """Check the container and frame header; this is not a pixel decode."""
     if not 32 <= len(tile) <= MAX_TILE or tile[:4] != b"RIFF" or tile[8:16] != b"WEBPVP8 ":
         return False
     riff, frame = struct.unpack_from("<I", tile, 4)[0], struct.unpack_from("<I", tile, 16)[0]
@@ -299,6 +299,7 @@ def validate_pack(path, key, entry):
             tile=f.read(size); sha.update(tile); md5.update(tile)
             if len(tile)!=size or not _webp(tile) or hashlib.sha256(tile).hexdigest()!=digest:
                 raise ValueError("Tile digest mismatch")
+            render.require_decodable_tile(tile)
         if f.read(1) or sha.hexdigest()!=entry["packSha256"] or base64.b64encode(md5.digest()).decode()!=entry["md5"]:
             raise ValueError("Pack digest mismatch")
     computed=[[z,sum(k[0]==z for k in keys),sum(size for k,size in zip(keys,obj["sizes"]) if k[0]==z)] for z in sorted({k[0] for k in keys})]

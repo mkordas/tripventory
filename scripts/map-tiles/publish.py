@@ -106,7 +106,7 @@ def publish(folder, bucket, edition, shard, request=public_request, execute=subp
     if step!=8 or not 0<=first<step:
         raise ValueError("Invalid publication shard")
     expected=pack.supported_keys()[first::step]
-    # Check every local pack and the shard's 2GB budget *before* any upload.
+    # Check every local pack, decoded pixels and the shard budget *before* any upload.
     pack.index(folder,expected=expected,require_packs=True,shard_budget=True)
     env=dict(os.environ,CLOUDSDK_STORAGE_PARALLEL_COMPOSITE_UPLOAD_ENABLED="False")
     for key in expected:

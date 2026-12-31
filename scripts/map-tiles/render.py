@@ -108,6 +108,17 @@ def style_xml(source, z):
 _maps = {}
 
 
+def require_decodable_tile(data):
+    """Actually decode the compressed pixels, not just the RIFF/frame header."""
+    import mapnik
+    try:
+        image = mapnik.Image.from_string(data)
+    except RuntimeError as error:
+        raise ValueError("Unreadable WebP image") from error
+    if (image.width(), image.height()) != (TILE, TILE):
+        raise ValueError("Unreadable WebP image")
+
+
 def render_block(job):
     """Draws the wanted (x, y) tiles of one block. Returns {(z, x, y): webp}."""
     import mapnik
@@ -126,7 +137,5 @@ def render_block(job):
     mapnik.render(area, image, 2.0)  # 2.0: sizes above are in dp, pixels are doubled
     images = {(z, x, y): image.view((x - bx) * TILE, (y - by) * TILE, TILE, TILE).to_string(FORMAT) for x, y in wanted}
     for data in images.values():
-        read = mapnik.Image.from_string(data)  # raises when it cannot be decoded
-        if (read.width(), read.height()) != (TILE, TILE):
-            raise ValueError("Unreadable image")
+        require_decodable_tile(data)
     return images

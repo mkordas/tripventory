@@ -102,7 +102,12 @@ internal fun tileDimensions(bytes: ByteArray): Pair<Int, Int>? = webpDimensions(
 private fun webpDimensions(bytes: ByteArray): Pair<Int, Int>? {
     if (bytes.size < 32 || bytes.decodeToString(0, 4) != "RIFF" || bytes.decodeToString(8, 16) != "WEBPVP8 ") return null
     fun little(at: Int, count: Int) = (0 until count).fold(0) { value, i -> value or ((bytes[at + i].toInt() and 0xFF) shl (8 * i)) }
-    if (little(4, 4) != bytes.size - 8 || little(23, 3) != 0x2A019D || bytes[20].toInt() and 1 != 0) return null
+    if (little(4, 4) != bytes.size - 8 || little(23, 3) != 0x2A019D) return null
+    val frame = little(16, 4)
+    if (frame < 10 || frame > bytes.size - 20 || frame + (frame and 1) != bytes.size - 20) return null
+    val tag = little(20, 3)
+    // Only a displayed key frame, with its first partition inside the actual VP8 chunk.
+    if (tag and 1 != 0 || tag and 16 == 0 || 10 + (tag ushr 5) >= frame) return null
     val w = little(26, 2)
     val h = little(28, 2)
     return if (w in 1..MAX_TILE_PX && h in 1..MAX_TILE_PX) w to h else null

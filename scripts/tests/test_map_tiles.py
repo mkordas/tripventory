@@ -1,3 +1,4 @@
+import base64
 import hashlib
 import io
 import json
@@ -22,9 +23,30 @@ APP = ROOT / "composeApp/src/commonMain/kotlin/io/tripventory/compose"
 
 
 def webp_tile(marker=0):
-    """The container and frame header render.py produces; the coded pixels are filler."""
-    frame=(1<<4|8<<5).to_bytes(3,"little")+b"\x9d\x01\x2a"+struct.pack("<HH",512,512)+bytes((marker,))*30
-    return b"RIFF"+struct.pack("<I",12+len(frame))+b"WEBPVP8 "+struct.pack("<I",len(frame))+frame
+    """Two genuine synthetic solid-colour WebP frames from Mapnik 4.4.0."""
+    encoded = (
+        (
+            "UklGRhACAABXRUJQVlA4IAQCAABQOgCdASoAAgACPtFosVMoJiSioAgBABoJaW7hd2EbQAnsA99snIe+2TkPfbJyHvtk5D32ych7"
+            "7ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99s"
+            "nIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2Tk"
+            "PfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHv"
+            "tk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32y"
+            "ch77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ"
+            "99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych6wAAP7/tUtutEEu4WUHTOBAAAAAAAAAAAAAAAAAAAAA"
+            "AAAAAAAAAAAAAAA="
+        ),
+        (
+            "UklGRk4CAABXRUJQVlA4IEICAAAQOwCdASoAAgACPtFosVMoJiSioAgBABoJaW7hd2EawsAAnsA99snIe+2TkPfbJyHvtm/YUVse"
+            "+h+8Bvr/pbfjZE2Cch77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyP+eTkPfbJyHvtk5D32ych77ZOQ99snI"
+            "e+2TkPfbJyHvtk5D32ych77ZQMvFych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbmX6e2TkPfbJyHvtk5D32"
+            "ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych8B+l2vFych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkRA8nIe+2Tk"
+            "PfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32yc4iLk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+"
+            "2Yy09snIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D34AgHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtk5D32yc"
+            "h77ZOQ99snIfQvpdrxcnIe+2TkPfbJyHvtk5D32ych77ZOQ99snIe+2TkPfbJyHvtkxAAP7/pZv/+Iv2W/rJo/+dtvcyxH5yZfEy"
+            "ZfEyZfEyZfEyZfEyZfEyZfEyVIKABYgQBCilUBAEKKVQEAQopVAQBCilUBAEKKVQEAQopVAQBCilUBAEKKVQEAQopVAQAAAAAA=="
+        ),
+    )
+    return base64.b64decode(encoded[marker])
 
 
 class MapTilesTest(unittest.TestCase):
@@ -74,7 +96,9 @@ class MapTilesTest(unittest.TestCase):
             folder=pathlib.Path(folder)
             tile=webp_tile()
             pack.write_country(folder,"MCO","20261231",[[3,2,4,4]],[tile],[[3,1,len(tile)]],3,[])
-            made=json.loads(pack.index(folder,expected=["MCO"],require_packs=True))
+            with patch.object(render,"require_decodable_tile") as decoder:
+                made=json.loads(pack.index(folder,expected=["MCO"],require_packs=True))
+                decoder.assert_called_once_with(tile)
         bundled=json.loads((ROOT / "composeApp/src/commonMain/composeResources/files/map/offline_countries.json").read_text())
         self.assertEqual({"MCO"},set(made["countries"]))
         self.assertEqual(set(made),set(bundled))
@@ -106,6 +130,9 @@ class GcsRangePackTest(unittest.TestCase):
         self.folder=pathlib.Path(self.temp.name)
         self.first=webp_tile()
         self.second=webp_tile(1)
+        # Ordinary catalogue CI has no Mapnik binary. The actual codec integration
+        # test runs with the pinned Mapnik in the map workflow before any draw.
+        self.decoder = self.enterContext(patch.object(render,"require_decodable_tile"))
         pack.write_country(self.folder,"MCO","20261231",[[3,2,4,5]],[self.first,self.second],
                            [[3,2,len(self.first)+len(self.second)]],3,[])
         self.entry=json.loads((self.folder/"MCO.json").read_text())
@@ -114,6 +141,7 @@ class GcsRangePackTest(unittest.TestCase):
 
     def test_deterministic_pinned_pack_and_single_tile_corruption(self):
         pack.validate_pack(self.folder/"MCO.pack","MCO",self.entry)
+        self.assertEqual([call.args[0] for call in self.decoder.call_args_list],[self.first,self.second])
         self.assertEqual(self.file[:4],b"TVP1")
         self.assertEqual(hashlib.sha256(self.file).hexdigest(),self.entry["packSha256"])
         head=json.loads(self.file[8:self.entry["head"]])
@@ -230,6 +258,21 @@ class GcsRangePackTest(unittest.TestCase):
         with self.assertRaises(PermissionError):
             publish.preflight("maps-example",request,no_auth)
         self.assertEqual(len(calls),before)
+
+    def test_decoder_failure_prevents_any_public_request_or_upload(self):
+        def reject_second(data):
+            if data == self.second:
+                raise ValueError("Unreadable WebP image")
+        self.decoder.side_effect = reject_second
+        with patch.object(pack,"supported_keys",return_value=["MCO"]), \
+                patch.object(publish,"public_exists") as request, patch.object(publish.subprocess,"run") as upload:
+            with self.assertRaisesRegex(ValueError,"Unreadable WebP image"):
+                publish.publish(self.folder,"maps-example","20261231","0/8",
+                                request=request,execute=upload)
+            request.assert_not_called()
+            upload.assert_not_called()
+        self.assertEqual([call.args[0] for call in self.decoder.call_args_list],[self.first,self.second])
+        self.assertNotIn("published",json.loads((self.folder/"MCO.json").read_text()))
 
     def test_existing_object_reused_only_when_exact_and_no_overwrite(self):
         asked=[]
