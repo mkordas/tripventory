@@ -23,7 +23,9 @@ class E2EShardsTest(unittest.TestCase):
         self.assertIn('else -> shardGroups.getValue(shard).forEach { includeTestsMatching(it) }', gradle)
         self.assertIn('"smoke-explore" -> smokeExplore.forEach { includeTestsMatching(it) }', gradle)
         self.assertIn('"journeys" -> smokeJourneys.forEach { includeTestsMatching(it) }', gradle)
-        self.assertIn('"discovery" -> (smokeExplore + smokeJourneys).forEach { excludeTestsMatching(it) }', gradle)
+        self.assertIn('val exploreJourneys = smokeExplore + smokeJourneys', gradle)
+        self.assertIn('"explore-journeys" -> exploreJourneys.forEach { includeTestsMatching(it) }', gradle)
+        self.assertIn('"discovery" -> exploreJourneys.forEach { excludeTestsMatching(it) }', gradle)
         self.assertIn('val rawSmokeExplore = shardGroups.getValue("explore")', gradle)
         self.assertIn('val smokeExplore = rawSmokeExplore.filterNot { it in smokeJourneysFromExplore } + smokeExploreExtra + smokeExploreReassigned', gradle)
         self.assertIn('val rawSmokeJourneys = listOf("flights", "wrapped").flatMap { shardGroups.getValue(it) }', gradle)
@@ -45,7 +47,7 @@ class E2EShardsTest(unittest.TestCase):
         self.assertEqual({"ExploreFiltersWebE2ETest", "PlaceExperienceWebE2ETest", "LiveFlightJourneyWebE2ETest"}, set(moved))
         for name in moved:
             self.assertRegex(source, rf"\bclass {re.escape(name)}\b")
-        # Three production shards and the old five-shard debug selectors cover
+        # The two CI shards and the focused debug selectors cover
         # identical classes, including future classes in the complement.
         groups = {name: {cls for group, cls in rows if group == name}
                   for name in ("explore", "flights", "wrapped", "places")}
@@ -58,19 +60,19 @@ class E2EShardsTest(unittest.TestCase):
         universe |= {p.stem for p in (ROOT / "e2eTest/src/test/kotlin").rglob("*WebE2ETest.kt")}
         explore = (groups["explore"] - to_journeys) | set(moved) | reassigned
         journeys = ((groups["flights"] | groups["wrapped"]) - reassigned) | to_journeys
-        production = [explore, journeys, universe - explore - journeys]
+        production = [explore | journeys, universe - explore - journeys]
         self.assertEqual(universe, set.union(*production))
         self.assertEqual(len(universe), sum(map(len, production)))
-        self.assertTrue(groups["places"] - set(moved) <= production[2])
+        self.assertTrue(groups["places"] - set(moved) <= production[1])
         self.assertTrue({"OverviewWebE2ETest", "ExploreDetailWebE2ETest"} <= production[0])
-        self.assertIn("CandidatePreviewWebE2ETest", production[2])
+        self.assertIn("CandidatePreviewWebE2ETest", production[1])
         self.assertIn("LiveFlightJourneyWebE2ETest", production[0])
-        self.assertIn("WorldmarkWebE2ETest", production[1])
+        self.assertIn("WorldmarkWebE2ETest", production[0])
         self.assertIn("WorldmarkWebE2ETest", groups["explore"])
         self.assertIn("WrappedWebE2ETest", production[0])
         self.assertNotIn("WrappedWebE2ETest", production[1])
         self.assertIn("WrappedWebE2ETest", groups["wrapped"])
-        self.assertTrue({"WebPerformanceSmokeTest", "LocalE2EWorkerIsolationTest", "WebE2ELifecycleTest", "BrowserEvidencePlanTest"} <= production[2])
+        self.assertTrue({"WebPerformanceSmokeTest", "LocalE2EWorkerIsolationTest", "WebE2ELifecycleTest", "BrowserEvidencePlanTest"} <= production[1])
 
     def test_backend_package_balancing_retains_complement_and_isolated_gates(self):
         gradle = (ROOT / "backend/build.gradle.kts").read_text()
@@ -92,25 +94,22 @@ class E2EShardsTest(unittest.TestCase):
         self.assertIn("-Ptripventory.backendCiShard=profiled", workflow)
         self.assertIn("-Ptripventory.backendCiShard=remaining", workflow)
 
-    def test_matrix_has_four_smoke_jobs_and_three_full_jobs(self):
+    def test_matrix_has_three_smoke_jobs_and_three_full_jobs(self):
         workflow = (ROOT / ".github/workflows/ci.yml").read_text()
         line = next(line for line in workflow.splitlines() if "include: $" in line and '"shard":' in line)
         full, smoke = map(json.loads, re.findall(r"'(\[\{.*?\}\])'", line))
-        self.assertEqual(4, len(smoke))
-        self.assertEqual(4, len({row["artifact"] for row in smoke}))
+        self.assertEqual(3, len(smoke))
+        self.assertEqual(3, len({row["artifact"] for row in smoke}))
         self.assertEqual(["all"], [row["shard"] for row in smoke if row["browser"] == "webkit"])
         self.assertIn("matrix.browser == 'webkit' && 'webkit-recovery'", workflow)
         smoke = [row for row in smoke if row["browser"] == "chromium"]
-        self.assertEqual({"smoke-explore", "journeys", "discovery"}, {row["shard"] for row in smoke})
-        self.assertEqual(3, len(smoke))
+        self.assertCountEqual(["explore-journeys", "discovery"], [row["shard"] for row in smoke])
+        for row in smoke:
+            self.assertEqual("2", row["workers"])
+            self.assertEqual("chromium / " + row["shard"], row["label"])
+            self.assertEqual("chromium-" + row["shard"], row["artifact"])
         job = workflow.split("  verify-browser:\n", 1)[1]
         self.assertIn("max-parallel: ${{ github.event_name == 'pull_request' && 2 || 4 }}", job)
-        self.assertEqual({"chromium"}, {row["browser"] for row in smoke})
-        self.assertEqual(3, len({row["artifact"] for row in smoke}))
-        self.assertEqual("2", next(row["workers"] for row in smoke if row["shard"] == "smoke-explore"))
-        self.assertEqual("chromium / explore", next(row["label"] for row in smoke if row["shard"] == "smoke-explore"))
-        self.assertEqual("2", next(row["workers"] for row in smoke if row["shard"] == "discovery"))
-        self.assertEqual("2", next(row["workers"] for row in smoke if row["shard"] == "journeys"))
         self.assertEqual({"chromium", "firefox", "webkit"}, {row["browser"] for row in full})
         self.assertEqual(3, len(full))
         self.assertTrue(all(row["shard"] == "all" and row["workers"] == "1" for row in full))

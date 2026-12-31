@@ -276,7 +276,8 @@ else:
         self.assertEqual([call for call in calls if call.endswith("/zip")], ["actions/artifacts/3/zip"])
 
     def test_browser_shard_failure_reads_only_its_matching_artifact(self):
-        lanes = ((420, "journeys", 20, "JourneysTest"),
+        lanes = ((419, "explore-journeys", 19, "CombinedTest"),
+                 (420, "journeys", 20, "JourneysTest"),
                  (421, "discovery", 21, "DiscoveryTest"),
                  (422, "places", 22, "LegacyPlacesTest"))
         artifacts = []
