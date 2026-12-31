@@ -8,6 +8,11 @@ private val KNOWN_CATEGORIES = setOf("LANDMARK", "PARK", "ISLAND", "PEAK", "VOLC
 // The catalogue groups natural and built landmarks together. Refine the display label only.
 internal fun attractionCategoryLabel(categoryCode: String?, artKey: String?, strings: UiStrings): String? {
     if (categoryCode == null || categoryCode !in KNOWN_CATEGORIES) return null
-    val kind = if (categoryCode == "LANDMARK" && artKey == "sight-milford-sound") "FJORD" else categoryCode
+    val kind = when {
+        categoryCode != "LANDMARK" -> categoryCode
+        artKey == "sight-milford-sound" -> "FJORD"
+        artKey == "sight-lake-titicaca" -> "LAKE"
+        else -> categoryCode
+    }
     return strings.text(UiTextEntity.CATEGORY_PREFIX + kind.lowercase())
 }

@@ -26,6 +26,13 @@ class EntityKindLabelTest {
         assertEquals("Landmark", entityKindLabel("ATTRACTION", "LANDMARK", en))
     }
 
+    @Test fun titicacaShowsLakeOnlyForItsLandmarkBinding() {
+        val lake = card("ATTRACTION", "LANDMARK").copy(artKey = "sight-lake-titicaca")
+        assertEquals("Jezioro", entityKindLabel(lake, UiStrings(UiLanguages.fromTag("pl"))))
+        assertEquals("Lake", entityKindLabel(lake, en))
+        assertEquals("Mountain", entityKindLabel(lake.copy(categoryCode = "PEAK"), en))
+    }
+
     @Test fun unknownOrMissingCategoryFallsBackToTheCanonicalType() {
         assertEquals("Attraction", entityKindLabel(card("ATTRACTION", null), en))
         assertEquals("Attraction", entityKindLabel(card("ATTRACTION", "SOMETHING_NEW"), en))
