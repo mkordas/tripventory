@@ -1,4 +1,11 @@
 {
   "schema": 1,
-  "leases": {}
+  "leases": {
+    "pr:1271": {
+      "owner": "dot-tv834-webp-fixture-1643",
+      "expectedHead": "a698e8c5ed2c953134440af4a7da4a76894e72b9",
+      "baseHead": "93e3796bdb3e1953b00c8bc276de4597b39ab241",
+      "leaseUntil": "2026-12-31T16:53:00Z"
+    }
+  }
 }
