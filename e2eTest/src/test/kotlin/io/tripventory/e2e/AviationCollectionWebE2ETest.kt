@@ -239,8 +239,12 @@ class AviationCollectionWebE2ETest : WebE2ESupport() {
         check(committed == 1)
         val section = modal.locator(if (aircraft) "#world-reveal-fleet" else "#world-reveal-airports")
         val label = if (aircraft) "B788 · 787-8" else "SAB · $airportName"
-        val target = section.getByText(label, Locator.GetByTextOptions().setExact(true))
+        // The clickable Compose row merges its child text into the accessible
+        // name; an exact descendant-text selector misses the visibly painted card.
+        val target = section.locator(if (aircraft) "#world-reveal-aircraft-B788" else "#world-reveal-airport-$airportId")
         assertThat(target).hasCount(1)
+        assertThat(target).hasAttribute("role", "button")
+        assertThat(target).hasAccessibleName(java.util.regex.Pattern.compile(java.util.regex.Pattern.quote(label)))
         val scroll = modal.locator("#world-reveal-content")
         val done = modal.locator("#world-reveal-close")
         fun framed(): Boolean {

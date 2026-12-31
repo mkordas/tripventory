@@ -29,6 +29,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -387,10 +388,11 @@ private fun AirportsRevealSection(
                 shape = RoundedCornerShape(14.dp),
                 color = MaterialTheme.colorScheme.surfaceContainerLow,
                 border = BorderStroke(1.dp, tier?.accent()?.copy(alpha = 0.6f) ?: MaterialTheme.colorScheme.outlineVariant),
-                modifier = Modifier.fillMaxWidth().then(if (journal == null) Modifier else Modifier.clickable {
-                    dismiss()
-                    journal.navigate(AppRoute.EntityCard(airport.geoEntityId))
-                })
+                modifier = Modifier.fillMaxWidth().testTag("world-reveal-airport-${airport.geoEntityId}")
+                    .then(if (journal == null) Modifier else Modifier.clickable(role = Role.Button) {
+                        dismiss()
+                        journal.navigate(AppRoute.EntityCard(airport.geoEntityId))
+                    })
             ) {
                 Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                     Row(
@@ -462,10 +464,11 @@ private fun FleetRevealSection(fleet: List<RevealAircraftDto>, strings: UiString
                 shape = RoundedCornerShape(14.dp),
                 color = MaterialTheme.colorScheme.surfaceContainerLow,
                 border = BorderStroke(1.dp, tier?.accent()?.copy(alpha = 0.55f) ?: MaterialTheme.colorScheme.outlineVariant),
-                modifier = Modifier.fillMaxWidth().then(if (journal == null) Modifier else Modifier.clickable {
-                    dismiss()
-                    journal.navigate(AppRoute.AircraftPassport(aircraft.typeCode))
-                })
+                modifier = Modifier.fillMaxWidth().testTag("world-reveal-aircraft-${aircraft.typeCode}")
+                    .then(if (journal == null) Modifier else Modifier.clickable(role = Role.Button) {
+                        dismiss()
+                        journal.navigate(AppRoute.AircraftPassport(aircraft.typeCode))
+                    })
             ) {
                 Row(
                     modifier = Modifier.padding(12.dp),
