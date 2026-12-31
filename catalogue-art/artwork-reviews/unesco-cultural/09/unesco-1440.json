@@ -1,0 +1,76 @@
+{
+    "schemaVersion": 1,
+    "artKey": "unesco-1440",
+    "svgSha256": "bc1ba0bc0f7a16fde6478df0a2a3abd75865c7d9eaa83891b3876fe1d0cb8654",
+    "placeSha256": "6b2ae59d357c875d0e3cee10b06f725af358687dd8d9dcffc498b9dc2d7996e6",
+    "briefSha256": "d00630d0dc11f80d56e4b34f203da81778548b618d41ad936c015b75e8ba0ac1",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "462503a774cfc59a8c52b582069239e357d4d241ba8a993e07aee318b6ba78bb",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "Codex /root/south17",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.769927536231884,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-31"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.8405063291139241,
+        "nearestArtKey": "unesco-244",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "Codex /root/g3batch17",
+        "reviewedOn": "2026-12-31",
+        "verifiedFeatures": [
+            "broad snow-covered crown with a long right shoulder",
+            "dark forested folds",
+            "open snowy valley between bare shrubs"
+        ],
+        "notes": "The snowy crown is steeper than in the photographs but stays rounded and extends into a long right shoulder. Dark wooded folds overlook a snowy opening between patches of bare brush.",
+        "inputBinding": [
+            "bc1ba0bc0f7a16fde6478df0a2a3abd75865c7d9eaa83891b3876fe1d0cb8654",
+            "6b2ae59d357c875d0e3cee10b06f725af358687dd8d9dcffc498b9dc2d7996e6",
+            "d00630d0dc11f80d56e4b34f203da81778548b618d41ad936c015b75e8ba0ac1",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "462503a774cfc59a8c52b582069239e357d4d241ba8a993e07aee318b6ba78bb",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "Codex /root/blind17a",
+        "reviewedOn": "2026-12-31",
+        "testId": "g4-4cc5337f77b2",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Great Burkhan Khaldun Mountain and its surrounding sacred landscape",
+                    "The Cemetery Complexes of the Xiongnu Nobility",
+                    "Deer Stone Monuments and Related Bronze Age Sites",
+                    "Orkhon Valley Cultural Landscape",
+                    "Petroglyphic Complexes of the Mongolian Altai"
+                ],
+                "selectedCandidate": "Great Burkhan Khaldun Mountain and its surrounding sacred landscape",
+                "correct": true,
+                "recordedAt": "2026-12-31",
+                "reviewer": "Codex /root/blind17a",
+                "testId": "g4-4cc5337f77b2",
+                "expectedAnswer": "Great Burkhan Khaldun Mountain and its surrounding sacred landscape",
+                "inputBinding": [
+                    "bc1ba0bc0f7a16fde6478df0a2a3abd75865c7d9eaa83891b3876fe1d0cb8654",
+                    "6b2ae59d357c875d0e3cee10b06f725af358687dd8d9dcffc498b9dc2d7996e6",
+                    "d00630d0dc11f80d56e4b34f203da81778548b618d41ad936c015b75e8ba0ac1",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "462503a774cfc59a8c52b582069239e357d4d241ba8a993e07aee318b6ba78bb",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "db0621631a35bc22345f8f62d2b1dd418488b0fb676ab1c5bf4102f4d8c2f9c4"
+            }
+        ]
+    }
+}
