@@ -155,13 +155,21 @@ class DealsWebE2ETest : WebE2ESupport() {
     private fun scrollTo(id: String) {
         val bounds = checkNotNull(page.locator("#deals-results").boundingBox())
         page.mouse().move(bounds.x+bounds.width/2,bounds.y+bounds.height/2)
-        val bottom = bounds.y + if (id.startsWith("#deal-expanded-")) 260.0 else bounds.height - 8
+        val target = page.locator(id)
+        val bottom = bounds.y + if (id.startsWith("#deal-expanded-")) 310.0 else bounds.height - 8
+        // Wait for the Compose canvas and its semantics overlay before sending another wheel event.
         page.waitForCondition {
-            val action = page.locator(id).boundingBox()
-            if (action!=null && action.y>=bounds.y && action.y+action.height<=bottom) true
-            else {
-                page.mouse().wheel(0.0,if (action!=null && action.y<bounds.y) -100.0 else 100.0)
-                false
+            val before = checkNotNull(target.boundingBox())
+            page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)))")
+            val action = checkNotNull(target.boundingBox())
+            when {
+                kotlin.math.abs(action.y-before.y) > 0.5 -> false
+                action.y >= bounds.y && action.y+action.height <= bottom -> true
+                else -> {
+                    val distance = action.y - (bounds.y + bottom) / 2
+                    page.mouse().wheel(0.0,distance.coerceIn(-80.0,80.0))
+                    false
+                }
             }
         }
         assertThat(page.locator(id)).isVisible()
