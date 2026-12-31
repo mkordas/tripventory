@@ -222,3 +222,22 @@ private fun RouteArtwork(flightId: String, km: Double?, marks: List<String>, str
         }
     }
 }
+
+@Composable
+internal fun RadarArtwork(code: String?) {
+    val mark = aircraftMark(code)
+    val colors = MaterialTheme.colorScheme
+    val paths by produceState<MarkPaths?>(null, mark) {
+        value = mark?.let { FlightMarkArtwork.load()[it] }?.takeIf { it.silhouette }
+    }
+    Box(Modifier.fillMaxWidth().height(100.dp), contentAlignment = Alignment.Center) {
+        val art = paths
+        if (art == null) Icon(TripventoryIcons.Flight, null, Modifier.size(44.dp), tint = colors.primary)
+        else Canvas(Modifier.size(100.dp)) {
+            scale(size.width / 64f, pivot = Offset.Zero) {
+                drawPath(art.base, colors.onSurface)
+                drawPath(art.detail, colors.primary)
+            }
+        }
+    }
+}

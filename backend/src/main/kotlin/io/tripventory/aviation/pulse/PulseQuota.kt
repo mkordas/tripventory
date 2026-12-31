@@ -32,6 +32,10 @@ class PulseQuota(
 
     /** Serialize across replicas for the billing account, committing even when the subsequent request times out. */
     fun reserve(operation: String, units: Int): Boolean {
+        val radar = operation == "RADAR"
+        if (radar && (!config.radarEnabled || leg.get() == null)) return false
+        if (units !in 1..3) return false
+        val charge = units * (config.radarUnits.takeIf { it in 1..100 } ?: 1)
         if (!config.monitoring) return leg.get() == null
         if (!available || units <= 0) return false
         val id = leg.get()
@@ -39,6 +43,12 @@ class PulseQuota(
             debit.execute {
                 jdbc.query("SELECT pg_advisory_xact_lock(hashtextextended(?,0))", { _, _ -> true }, config.scope)
                 if (id != null && consent.get()?.invoke() != true) return@execute false
+                if (radar && jdbc.queryForObject(
+                    """SELECT count(*) FILTER(WHERE occurrence_id=?) < ?
+                       AND coalesce(sum(units),0)+?<=? FROM pulse_attempt
+                       WHERE scope=? AND operation='RADAR' AND attempted_at>now()-interval '744 hours'""",
+                    Boolean::class.java, id, config.radarLimit, charge, config.radarBudget, config.scope) != true
+                ) return@execute false
                 val allowed = jdbc.queryForObject(
                     """SELECT coalesce(sum(units),0)+?<=?
                        AND coalesce(sum(units) FILTER(WHERE attempted_at>now()-interval '24 hours'),0)+?<=?
@@ -46,11 +56,11 @@ class PulseQuota(
                        AND coalesce(sum(units) FILTER(WHERE occurrence_id IS NOT NULL),0)+?<=?
                        AND coalesce(sum(units) FILTER(WHERE occurrence_id IS NOT DISTINCT FROM ?::uuid),0)+?<=?
                        FROM pulse_attempt WHERE scope=? AND attempted_at>now()-interval '744 hours'""",
-                    Boolean::class.java, units, config.billing, units, config.daily, operation, units, config.perEndpoint,
-                    if (id == null) 0 else units, config.background, id, units, if (id == null) config.manual else config.perFlight, config.scope)
+                    Boolean::class.java, charge, config.billing, charge, config.daily, operation, charge, config.perEndpoint,
+                    if (id == null) 0 else charge, config.background, id, charge, if (id == null) config.manual else config.perFlight, config.scope)
                 if (allowed == true) jdbc.update(
                     "INSERT INTO pulse_attempt(scope,operation,occurrence_id,units) VALUES(?,?,?,?)",
-                    config.scope, operation, id, units)
+                    config.scope, operation, id, charge)
                 allowed
             } == true
         } catch (_: org.springframework.dao.DataAccessException) {

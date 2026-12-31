@@ -87,7 +87,7 @@ internal fun centreFlightMap(map: FlightRouteMap): Pair<Double, FlightRouteMap> 
 
 /** The route of one flight, zoomed in so both airports and the estimated route fill the card. Offline, like the world map. */
 @Composable
-internal fun FlightZoomedRouteMap(map: FlightRouteMap, description: String, modifier: Modifier = Modifier, hero: Boolean = false, countries: Map<String, String> = emptyMap()) {
+internal fun FlightZoomedRouteMap(map: FlightRouteMap, description: String, modifier: Modifier = Modifier, hero: Boolean = false, countries: Map<String, String> = emptyMap(), focus: Pair<String, String>? = null) {
     val (centre, drawing) = remember(map) { centreFlightMap(map) }
     var allRings by remember { mutableStateOf(WorldMapData.rings) }
     LaunchedEffect(Unit) { if (allRings.isEmpty()) allRings = loadFlightRouteBasemap() }
@@ -137,7 +137,7 @@ internal fun FlightZoomedRouteMap(map: FlightRouteMap, description: String, modi
                                 drawPath(it.path, terrain)
                                 drawPath(it.path, border.copy(alpha = 0.34f), style = Stroke(width = 0.75.dp.toPx() / viewport.zoom))
                             }
-                            drawFlightRoutes(drawing, palette, scale = 1f / viewport.zoom)
+                            drawFlightRoutes(drawing, palette, scale = 1f / viewport.zoom, focus = focus)
                             drawSingleFlightDirection(drawing, palette, 1f / viewport.zoom)
                         }
                     }

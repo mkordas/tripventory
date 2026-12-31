@@ -1,0 +1,129 @@
+package io.tripventory.aviation.pulse
+
+import io.micrometer.core.instrument.MeterRegistry
+import io.tripventory.aviation.infrastructure.aerodatabox.AeroDataBoxClient
+import io.tripventory.aviation.infrastructure.aerodatabox.movements
+import io.tripventory.aviation.infrastructure.aerodatabox.rotation
+import io.tripventory.common.ServiceUnavailableException
+import io.tripventory.shared.api.*
+import io.tripventory.shared.flight.*
+import org.springframework.jdbc.core.JdbcTemplate
+import org.springframework.stereotype.Service
+import java.time.Instant
+import java.time.LocalDate
+import java.util.UUID
+import kotlin.random.Random
+
+@Service
+class PulseRadar(
+    private val jdbc: JdbcTemplate, private val config: PulseConfig,
+    private val metrics: MeterRegistry, private val client: AeroDataBoxClient? = null,
+) {
+    private fun count(outcome: String) = metrics.counter("tripventory.pulse.radar", "result", outcome).increment()
+
+    internal fun enrich(job: PulseLease, data: FlightDetailTimesDto, manual: Boolean, now: Instant): FlightDetailTimesDto {
+        if (!config.radarEnabled || client == null || data.segmentVersion != job.version ||
+            data.rotations.isNotEmpty() || data.radar != null || data.runwayDeparture != null ||
+            data.operationalStatus !in setOf(null, "SCHEDULED", "BOARDING") ||
+            job.departure <= now || job.departure > now.plusSeconds(21600) ||
+            data.providerDepartureUtc != job.departure.toString() ||
+            data.receivedAtUtc?.let { Instant.parse(it) > now.minusSeconds(300) } != true) return data
+        val tail = registrationKey(data.registration) ?: return data.also { count("unknown") }
+        val origin = job.origin ?: return data
+        val date = data.scheduledDeparture?.take(10)?.let(LocalDate::parse) ?: return data
+        val prior = jdbc.query("""SELECT reading::text FROM pulse_occurrence WHERE occurrence_id=? AND lease_id=?
+            AND leased_until>now()""", { rs, _ -> rs.getString(1)?.let { pulseJson.decodeFromString<FlightDetailTimesDto>(it) } },
+            job.occurrence, job.lease).singleOrNull()
+        val previous = prior?.radar?.takeIf { registrationKey(prior.registration) == tail }
+        if (previous != null) {
+            val age = now.toEpochMilli() - previous.observed
+            val arrived = previous.inbound && previous.legs.lastOrNull()?.let {
+                it.status == "ARRIVED" && it.stand != null
+            } == true
+            if (arrived || age < 300000 || (!manual && age < 3600000)) return data.copy(radar = previous)
+        }
+        // One initial automatic lookup and one final check. Swaps still share the lifetime ceiling.
+        if (!manual && previous != null && job.departure > now.plusSeconds(5400)) return data.copy(radar = previous)
+        val current = read(client, tail, date) ?: return data
+        var result = rotation(current.second, origin, job.departure, current.first)
+        if (result.reason == "EMPTY" && data.scheduledDeparture!!.substring(11, 13).toInt() < 6) {
+            read(client, tail, date.minusDays(1))?.let {
+                result = rotation(it.second + current.second, origin, job.departure, minOf(it.first, current.first))
+            }
+        }
+        count(result.reason ?: "matched")
+        return data.withRotation(result, job.departure, origin, now, config.turns)
+    }
+
+    private fun read(api: AeroDataBoxClient, tail: String, date: LocalDate): Pair<Long, List<RadarLegDto>>? {
+        val key = "adb:${config.scope}:$tail:$date:both:location"
+        val token = UUID.randomUUID()
+        // The conflict predicate checks expiry under the row lock, including a concurrent publication.
+        val claimed = jdbc.update("""INSERT INTO pulse_radar_cache(cache_key,lease,expires_at)
+            VALUES(?,?,now()+interval '150 seconds') ON CONFLICT(cache_key) DO UPDATE SET
+            lease=excluded.lease,expires_at=excluded.expires_at,movements=NULL,fetched_at=NULL
+            WHERE pulse_radar_cache.expires_at<=clock_timestamp()""", key, token)
+        if (claimed == 0) {
+            val hit = jdbc.query("""SELECT fetched_at,movements::text FROM pulse_radar_cache
+                WHERE cache_key=? AND lease IS NULL AND movements IS NOT NULL AND expires_at>now()""",
+                { rs, _ -> rs.getTimestamp(1).time to pulseJson.decodeFromString<List<RadarLegDto>>(rs.getString(2)) },
+                key).singleOrNull()
+            count(if (hit == null) "coalesced_or_backoff" else "hit")
+            return hit
+        }
+        val items = try {
+            api.movements(tail, date)
+        } catch (_: ServiceUnavailableException) {
+            jdbc.update("""UPDATE pulse_radar_cache SET expires_at=now()+? * interval '1 second',lease=NULL
+                WHERE cache_key=? AND lease=?""", Random.nextInt(300, 421), key, token)
+            count("unavailable")
+            return null
+        }
+        return jdbc.query("""UPDATE pulse_radar_cache SET movements=?::jsonb,fetched_at=clock_timestamp(),
+            expires_at=clock_timestamp()+? * interval '1 second',lease=NULL
+            WHERE cache_key=? AND lease=? AND expires_at>clock_timestamp() RETURNING fetched_at""",
+            { rs, _ -> rs.getTimestamp(1).time to items }, pulseJson.encodeToString(items),
+            if (items.isEmpty()) 600 else 300, key, token).singleOrNull()
+    }
+}
+
+/** Approved cohorts only. Never infer the operator from a marketing designator. */
+class RadarTurn {
+    var airport = ""
+    var operatorCode = ""
+    var model = ""
+    var source = ""
+    var sample = 0
+    var validUntil = Instant.EPOCH
+    var low = 0
+    var typical = 0
+    var high = 0
+}
+
+internal fun FlightDetailTimesDto.withRotation(
+    result: AircraftRadarDto, start: Instant, origin: String, now: Instant, cohorts: List<RadarTurn>,
+): FlightDetailTimesDto {
+    val leg = result.legs.lastOrNull()
+    val stand = leg?.stand
+    if (!result.inbound || stand == null || registration == null || leg.to != origin ||
+        now.toEpochMilli() - result.observed !in 0 until 300000L) return copy(radar = result)
+    val cohort = cohorts.singleOrNull {
+        it.airport == origin && it.operatorCode == confirmedOperator && it.model == aircraftModel &&
+            it.source.isNotBlank() && it.sample > 0 && it.validUntil > now &&
+            it.low in 1..it.typical && it.typical <= it.high && it.high <= 1800
+    } ?: return copy(radar = result)
+    val turn = PulseDuration(cohort.low..cohort.high, cohort.typical)
+    val inbound = InboundRotation(requireNotNull(registration), origin, PulseWindow.exact(stand), turn, result.observed + 300000)
+    val predicted = predictRotation(now.toEpochMilli(), registration, origin, inbound, start.toEpochMilli(),
+        revisedDepartureUtc?.let { PulseWindow.exact(Instant.parse(it).toEpochMilli()) }, null)
+    // Keep scheduled buffer semantics for older clients. No schedule means no legacy projection.
+    val scheduled = leg.scheduledArrival
+    val legacy = scheduled?.let { PulseRotationDto(leg.number, leg.from, leg.to, requireNotNull(registration),
+        it, stand, stand, stand) }
+    return copy(radar = result.copy(turnLow = cohort.low, turnTypical = cohort.typical, turnHigh = cohort.high),
+        rotations = listOfNotNull(legacy), forecast = predicted?.let {
+            if (scheduled == null) null else PulseForecastDto(it.issued, it.version, it.departure.typical, null,
+                it.departure.earliest, it.departure.latest, cohort.typical,
+                (start.toEpochMilli() - scheduled) / 60000 - cohort.typical)
+        })
+}

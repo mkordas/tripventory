@@ -36,7 +36,7 @@ internal class FlightPulseSession(val history: List<SavedFlightOption>, val api:
         if (byFlight.isEmpty()) return emptyMap()
         return history.mapNotNull { flight ->
             get(flight)?.takeIf { it.fresh(now) && flight.actualArrivalLocal == null }
-                ?.revisedArrival?.let { flight.id to it }
+                ?.arrivalForImpact(now)?.let { flight.id to it }
         }.toMap()
     }
 
@@ -70,7 +70,7 @@ internal class FlightPulseSession(val history: List<SavedFlightOption>, val api:
         } else changes
         byFlight[flight.id] = PulseReading(flight.rowVersion, received, after, data.registration,
             data.revisedArrivalUtc?.let(::parseInstantMillis), history,
-            if (changed) received else prior?.changedAt?.takeIf { after != null && before == after })
+            if (changed) received else prior?.changedAt?.takeIf { after != null && before == after }, data)
     }
 }
 
@@ -79,7 +79,13 @@ internal data class GateChange(val at: Long, val utc: String, val description: S
 internal data class PulseReading(
     val rowVersion: Long, val received: Long, val gate: String?, val registration: String?, val revisedArrival: Long?,
     val changes: List<GateChange>, val changedAt: Long?,
+    val detail: FlightDetailTimesDto? = null,
 ) {
+    fun arrivalForImpact(now: Long): Long? {
+        if (!fresh(now)) return null
+        return revisedArrival ?: detail?.forecast?.takeIf { it.version == 1 && now - it.issued in 0 until 300000L }?.arrival
+    }
+
     fun accepts(data: FlightDetailTimesDto): Boolean {
         val stamp = (data.observedAtUtc ?: data.receivedAtUtc)?.let(::parseInstantMillis) ?: return false
         return stamp > received || stamp == received && gate == data.departure?.gate && registration == data.registration &&

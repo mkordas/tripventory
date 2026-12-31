@@ -51,8 +51,9 @@ internal class AeroDataBoxDetailTimes(
         } ?: return null
         val status = when (item.text("status")?.uppercase()) {
             "CANCELED", "CANCELLED" -> "CANCELLED"
+            "CANCELEDUNCERTAIN" -> "UNKNOWN_CANCELLATION"
             "DIVERTED" -> "DIVERTED"
-            "DEPARTED" -> "DEPARTED"
+            "ENROUTE", "APPROACHING", "DEPARTED" -> "DEPARTED"
             "ARRIVED" -> "ARRIVED"
             "BOARDING" -> "BOARDING"
             else -> null
@@ -73,6 +74,10 @@ internal class AeroDataBoxDetailTimes(
         val filed = item.path("flightPlan").takeIf { plan && it.label("status") !in setOf("Cancelled", "Dropped") }
         return FlightDetailTimesDto(
             operationalStatus = status,
+            providerDepartureUtc = start.toString(),
+            confirmedOperator = item.path("airline").label("iata", 2)?.uppercase()?.takeIf {
+                item.text("codeshareStatus") == "IsOperator" && leg.number.startsWith(it) && it.length == 2
+            },
             departure = dep.station(leg.origin, true),
             arrival = arr.station(leg.destination, false),
             aircraftModel = aircraft.label("model"),

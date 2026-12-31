@@ -1,5 +1,11 @@
 package io.tripventory.aviation
 
+import io.tripventory.aviation.infrastructure.aerodatabox.*
+import org.springframework.http.MediaType
+import org.springframework.test.web.client.MockRestServiceServer
+import org.springframework.test.web.client.match.MockRestRequestMatchers.requestTo
+import org.springframework.test.web.client.response.MockRestResponseCreators.withSuccess
+import org.springframework.web.client.RestClient
 import io.tripventory.aviation.application.ManualFlightCommand
 import io.tripventory.aviation.application.ManualFlightMoment
 import io.tripventory.aviation.application.ManualFlightService
@@ -223,6 +229,88 @@ class FlightPulseIntegrationTest {
             assertTrue(replicas.first().reserve("DETAIL_DELAYS", 3))
             assertFalse(replicas.last().reserve("DETAIL", 1))
         } finally { pool.shutdownNow() }
+    }
+
+    @Autowired private lateinit var flights: io.tripventory.aviation.application.FlightActivityRepository
+
+    @Test
+    fun numberToRegistrationToSharedReading() {
+        val cfg = PulseConfig().apply {
+            monitoring = true
+            sharedUseApproved = true
+            retentionHours = 2
+            entitlement = true
+            scope = "test-" + UUID.randomUUID().toString().take(12)
+            daily = 100
+            billing = 200
+            background = 60
+            perEndpoint = 50
+            perFlight = 20
+            manual = 10
+            radarBudget = 30
+            radarUnits = 2
+        }
+        val env = MockEnvironment().withProperty("tripventory.flight.aerodatabox.enabled", "true")
+        val replicas = List(2) { PulseQuota(cfg, jdbc, transactionManager, env) }
+        val now = Instant.now().truncatedTo(ChronoUnit.SECONDS)
+        val start = now.plusSeconds(7200).truncatedTo(ChronoUnit.MINUTES)
+        val end = start.plusSeconds(5400)
+        val date = start.atZone(ZoneId.of("Europe/Warsaw")).toLocalDate()
+        val flight = createTimedFlight(departureInstant = start, arrivalInstant = end)
+        val version = store.detail(user, flight, null).segmentVersion
+        store.save(user, flight, PulseSaveDto(version, 0, PulsePreferencesDto(enabled = true)))
+        val occurrence = jdbc.queryForObject("SELECT occurrence_id FROM pulse_watch WHERE flight_id=?", UUID::class.java, flight)!!
+        val builder = RestClient.builder().baseUrl("https://example.test")
+        val server = MockRestServiceServer.bindTo(builder).build()
+        server.expect(requestTo("https://example.test/flights/number/LH1363/$date?dateLocalRole=Departure&withAircraftImage=true&withLocation=false"))
+            .andRespond(withSuccess("""[{"number":"LH1363","aircraft":{"reg":"SYN-TH","model":"TEST"},"codeshareStatus":"IsOperator","airline":{"iata":"LH"},
+                "departure":{"airport":{"iata":"KRK"},"scheduledTime":{"utc":"$start"}},
+                "arrival":{"airport":{"iata":"FRA"},"scheduledTime":{"utc":"$end"}}}]""", MediaType.APPLICATION_JSON))
+        server.expect(requestTo("https://example.test/flights/reg/SYNTH/$date?dateLocalRole=Both&withLocation=true"))
+            .andRespond(withSuccess("""[{"number":"ZZ 111","aircraft":{"reg":"synth"},"status":"EnRoute",
+                "lastUpdatedUtc":"$now","departure":{"airport":{"iata":"FRA"},"scheduledTime":{"utc":"${now.minusSeconds(600)}"}},
+                "arrival":{"airport":{"iata":"KRK"},"scheduledTime":{"utc":"${start.minusSeconds(3600)}"},"runwayTime":{"utc":"${start.plusSeconds(300)}"},
+                "revisedTime":{"utc":"${start.plusSeconds(600)}"}}}]""", MediaType.APPLICATION_JSON))
+        val api = fakeAeroDataBoxClient(builder.build())
+        api.sharedBudget = replicas.first()::reserve
+        val provider = AeroDataBoxDetailTimes(api) { ZoneId.of("Europe/Warsaw") to ZoneId.of("Europe/Berlin") }
+        val times = io.tripventory.aviation.application.FlightDetailTimes(flights, listOf(provider))
+        val radar = PulseRadar(jdbc, cfg, io.micrometer.core.instrument.simple.SimpleMeterRegistry(), api)
+        val reader = PulseWorker(jdbc, org.springframework.transaction.support.TransactionTemplate(transactionManager),
+            cfg, replicas.first(), times, radar)
+        assertFalse(replicas.first().monitor(occurrence) { replicas.first().reserve("RADAR", 1) })
+        cfg.turns = listOf(RadarTurn().apply {
+            airport = "KRK"
+            operatorCode = "LH"
+            model = "TEST"
+            source = "SYNTH"
+            sample = 100
+            validUntil = end
+            low = 25
+            typical = 35
+            high = 45
+        })
+        cfg.radar = true
+        assertFalse(replicas.first().reserve("RADAR", 1))
+        val result = reader.manual(user, flight)
+        server.verify()
+        assertEquals(true, result.radar?.inbound)
+        assertEquals(start.plusSeconds(600).toEpochMilli(), result.radar?.legs?.single()?.stand)
+        assertEquals(start.plusSeconds(2700).toEpochMilli(), result.forecast?.departure)
+        assertEquals("ZZ111", result.rotations.single().number)
+        assertEquals(2, jdbc.queryForObject("SELECT count(*) FROM pulse_attempt WHERE scope=?", Int::class.java, cfg.scope))
+        assertEquals(result.radar, store.detail(user, flight, null).reading?.radar)
+        assertEquals(result.radar, reader.manual(user, flight).radar)
+        server.verify()
+        Executors.newFixedThreadPool(8).use { pool ->
+            val attempts = List(50) { index -> pool.submit<Boolean> {
+                val quota = replicas[index % 2]
+                quota.monitor(occurrence) { quota.reserve("RADAR", 1) }
+            } }
+            assertEquals(4, attempts.count { it.get() })
+        }
+        assertEquals(10, jdbc.queryForObject("SELECT sum(units) FROM pulse_attempt WHERE scope=? AND operation='RADAR'",
+            Int::class.java, cfg.scope))
     }
 
     companion object {

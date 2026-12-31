@@ -57,7 +57,11 @@ private fun simulate(mode: Mode, people: Int, flights: Int): Pair<Int, Int> {
     return provider.attempts.get() to provider.units.get()
 }
 
-fun main() {
+fun main(args: Array<String>) {
+    val units = args[0].toInt()
+    val limit = args[1].toInt()
+    require(units in 1..100 && limit in 0..1000000)
+    radarModel(units, limit)
     println("mode | 1/1 | 10/1 | 100/1 | 100/100 (attempts/units)")
     for (mode in Mode.entries) {
         val single = simulate(mode, 1, 1)
@@ -75,4 +79,20 @@ fun main() {
         for (minute in 0 until 1440 step 5) repeat(count) { provider.read() }
         " | ${provider.attempts}/${provider.units}"
     })
+}
+
+// Capacity model only. One reservation per occurrence/date, independent of watch count.
+private fun radarModel(units: Int, limit: Int) {
+    val baseline = simulate(Mode.ECONOMY, 1, 1).first
+    println("flights,watchers_per_flight,scenario,pulse_attempts,pulse_units,radar_attempts,radar_units,total_units,denials")
+    val scenarios = mapOf("off" to 0, "hit" to 0, "unassigned" to 0, "cold" to 1, "midnight" to 2, "errors" to 6)
+    for (flights in listOf(1, 100, 1000, 10000)) for (people in listOf(1, 50)) {
+        for ((name, wanted) in scenarios) {
+            val attempts = minOf(wanted, 5) * flights
+            val admitted = minOf(attempts, limit / units)
+            val pulse = baseline * flights
+            println(listOf(flights, people, name, pulse, pulse * units, admitted, admitted * units,
+                (pulse + admitted) * units, wanted * flights - admitted).joinToString(","))
+        }
+    }
 }

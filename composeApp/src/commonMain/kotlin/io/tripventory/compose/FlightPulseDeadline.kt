@@ -96,7 +96,7 @@ internal fun FlightPulseDeadline(flight: SavedFlightOption, strings: UiStrings) 
     val input = inputs[kind] ?: DeadlineInput()
     val now = pulseClock()
     val departure = flight.plannedConnectionLeg()?.departureUtcMillis
-    val revised = session?.get(flight)?.takeIf { it.fresh(now) }?.revisedArrival
+    val revised = session?.get(flight)?.arrivalForImpact(now)
         ?.takeIf { departure != null && it > departure }
     val zone = flight.deadlineZone(kind)
     val paths = inputs.mapNotNull { (type, fields) ->
@@ -188,7 +188,7 @@ internal fun PulseOnward(flight: SavedFlightOption, strings: UiStrings, open: ((
     val next = session.history.firstOrNull { it.id == to && it.status == "PLANNED" } ?: return
     if (flight.status != "PLANNED" || flight.actualArrivalLocal != null) return
     val now = pulseClock()
-    val estimate = session[flight]?.takeIf { it.fresh(now) }?.revisedArrival
+    val estimate = session[flight]?.arrivalForImpact(now)
     val arrival = estimate ?: flight.scheduledArrivalInstant?.let(::parseInstantMillis) ?: return
     val margin = connectionDeadlineMargin(arrival, session.states[to]?.preferences?.deadlines.orEmpty(),
         next.departureZone, plan.baggage)

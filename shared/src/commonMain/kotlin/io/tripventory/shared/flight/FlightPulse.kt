@@ -103,3 +103,16 @@ fun newFleetTail(history: List<SavedFlightOption>, assigned: String?): String? {
     if (flown.any { it.typeCode.isNullOrBlank() && it.registration?.trim()?.uppercase() == tail }) return null
     return tail.takeUnless { PersonalFleet.build(flown, emptyMap()).any { entry -> entry.tails.any { it.first == tail } } }
 }
+
+data class StandMargin(val available: Long, val typical: Long?, val range: LongRange?)
+
+fun standMargin(schedule: Long, stand: PulseWindow, turn: PulseDuration?): StandMargin {
+    val available = (schedule - stand.typical).floorDiv(MINUTE)
+    val ready = turn?.let { stand.after(it.range, it.median) }
+    return StandMargin(available, turn?.let { available - it.median }, ready?.let {
+        (schedule - it.latest).floorDiv(MINUTE)..(schedule - it.earliest).floorDiv(MINUTE)
+    })
+}
+
+fun registrationKey(value: String?): String? = value?.takeIf { it.matches(Regex("[a-zA-Z0-9 -]{3,20}")) }
+    ?.uppercase()?.replace("-", "")?.replace(" ", "")?.takeIf { it.length in 3..10 }

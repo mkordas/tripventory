@@ -30,6 +30,12 @@ data class FlightDetailTimesDto(
     val forecast: PulseForecastDto? = null,
     val operationalStatus: String? = null,
     val observedAtUtc: String? = null,
+    val radar: AircraftRadarDto? = null,
+    val assignmentRevision: Long = 0,
+    val assignedAt: Long? = null,
+    val assignmentChanged: Boolean = false,
+    val providerDepartureUtc: String? = null,
+    val confirmedOperator: String? = null,
 )
 
 @Serializable

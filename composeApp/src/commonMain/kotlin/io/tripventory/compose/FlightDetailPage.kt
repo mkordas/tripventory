@@ -201,7 +201,12 @@ internal fun FlightDetailPage(
         BoxWithConstraints(Modifier.fillMaxWidth()) {
             val scale = LocalDensity.current.fontScale.coerceAtLeast(1f)
             val contentWidth = maxWidth
-            val heroWide = contentWidth >= 900.dp * scale && (routeMap.routes.isNotEmpty() || reserveMap)
+            val session = LocalPulseSession.current
+            val reading = session?.get(flight)
+            val detail = reading?.detail
+            var expanded by remember(session, flight.id, flight.rowVersion, detail?.assignmentRevision, detail?.registration) { mutableStateOf(false) }
+            val radarOpen = expanded && !briefingBlockedByPendingCorrection && detail != null && detail.operationalStatus !in setOf("DEPARTED", "CANCELLED", "DIVERTED", "RETURNED", "ARRIVED")
+            val heroWide = !radarOpen && contentWidth >= 900.dp * scale && (routeMap.routes.isNotEmpty() || reserveMap)
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 FlightHeaderCard(flight, origin, shownDestination, departureLocal, airports, airportCounters, api, strings, names, routeMap, heroWide, onOpenPlace)
                 if (flight.firstTimeCountries.isNotEmpty()) {
@@ -210,11 +215,11 @@ internal fun FlightDetailPage(
                 }
                 if (flight.status == "PLANNED") io.tripventory.compose.explore.lens.NextTripChip(flight.id)
                 if (!briefingBlockedByPendingCorrection) {
-                    PulseRotation(flight, airports, strings)
                     FlightProviderTimes(flight, api, strings, canReadBriefing)
                     FlightPulseSummary(flight, pulseHistory, strings)
                     PulseOnward(flight, strings, pulseOpen)
                     FlightPulseDeadline(flight, strings)
+                    PulseRotation(flight, airports, strings, radarOpen, { expanded = it }, pulseOpen)
                 }
                 androidx.compose.runtime.key(flight.id, api, travelApi) {
                     io.tripventory.compose.live.FlightLiveStateCard(
@@ -237,10 +242,10 @@ internal fun FlightDetailPage(
                     // Independent vertical columns: short supporting panels do not wait for
                     // the height of the comparison/editor before their next panel can begin.
                     Column(Modifier.width(primaryWidth).testTag("flight-detail-primary-column"), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                        if (!heroWide && routeMap.routes.isNotEmpty()) {
+                        if (!radarOpen && !heroWide && routeMap.routes.isNotEmpty()) {
                             FlightZoomedRouteMap(routeMap, "$origin → $shownDestination",
                                 countries = routeMap.airports.keys.mapNotNull { code -> airports[code]?.countryName?.let { code to it } }.toMap())
-                        } else if (!heroWide && reserveMap) {
+                        } else if (!radarOpen && !heroWide && reserveMap) {
                             // Reserve the same real map extent while the known endpoints await
                             // the airspace asset; loading must not move the editor under a tap.
                             Box(Modifier.fillMaxWidth().height((primaryWidth * 0.62f).coerceIn(220.dp, 380.dp))

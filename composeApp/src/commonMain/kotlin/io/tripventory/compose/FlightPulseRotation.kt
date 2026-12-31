@@ -1,5 +1,12 @@
 package io.tripventory.compose
 
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.Surface
+import androidx.compose.ui.input.key.*
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.platform.LocalDensity
+import io.tripventory.shared.api.RadarLegDto
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -32,47 +39,182 @@ internal fun pulseStatus(value: String?, strings: UiStrings): String = strings.t
 })
 
 @Composable
-internal fun PulseRotation(flight: SavedFlightOption, airports: Map<String, AirportSnapshotEntryDto>, strings: UiStrings) {
+internal fun PulseRotation(
+    flight: SavedFlightOption, airports: Map<String, AirportSnapshotEntryDto>, strings: UiStrings,
+    expanded: Boolean, toggle: (Boolean) -> Unit, open: ((String) -> Unit)?,
+) {
     val session = LocalPulseSession.current ?: return
-    val data = session.states[flight.id]?.reading ?: return
-    val latest = session[flight] ?: return
-    if (!latest.fresh(pulseClock()) || !latest.accepts(data)) return
-    val legs = data.rotations
-    val inbound = legs.lastOrNull() ?: return
-    val zone = flight.departureZone
+    if (flight.status != "PLANNED" || flight.actualDepartureLocal != null || flight.dateOnly) return
+    val latest = session[flight]
+    val data = latest?.detail
+    if (data?.operationalStatus in setOf("DEPARTED", "CANCELLED", "DIVERTED", "RETURNED", "ARRIVED")) return
     val now = pulseClock()
-    data.forecast?.takeIf { now - it.issued in 0 until 300000L }?.let { forecast ->
-        fun delta(at: Long, schedule: String?): String {
-            val plan = schedule?.let(::parseInstantMillis) ?: return ""
-            val minutes = (at - plan) / 60000
-            return " (" + (if (minutes > 0) "+" else "") + minutes + " min)"
+    val radar = data?.radar
+    val observed = radar?.observed ?: latest?.received
+    val fresh = latest?.fresh(now) == true && observed != null && now - observed in 0 until 300000L &&
+        data?.assignedAt?.let { now - it in 0 until 300000L } != false
+    val legs = radar?.legs.orEmpty().ifEmpty {
+        data?.rotations.orEmpty().map {
+            RadarLegDto(it.number, it.from, it.to, departure = null, scheduledArrival = it.scheduledStand, stand = it.expectedStand)
         }
-        Text(strings.text(UiTextAviation.PULSE_FORECAST) + " · " + pulseTime(forecast.issued, zone) + " · " + zone,
-            style = MaterialTheme.typography.labelLarge)
-        Text(pulseTime(forecast.departure, zone) + delta(forecast.departure, flight.scheduledDepartureInstant),
-            modifier = Modifier.testTag("pulse-forecast"), style = MaterialTheme.typography.titleLarge)
-        forecast.arrival?.let { Text(pulseTime(it, flight.arrivalZone) + delta(it, flight.scheduledArrivalInstant) + " · " + flight.arrivalZone) }
-        Text(strings.text(UiTextAviation.PULSE_EXPLANATION, forecast.turn, forecast.buffer))
+    }.asReversed()
+    val inbound = legs.firstOrNull()?.takeIf { fresh && radar?.inbound != false && it.to == flight.originIata &&
+        (it.stand ?: it.runway ?: it.scheduledArrival ?: now) >= now - 21600000L }
+    val start = flight.scheduledDepartureInstant?.let(::parseInstantMillis)
+    val zone = flight.departureZone
+    fun port(code: String) = airports[code]?.cityName?.let { "$code · $it" } ?: code
+    fun label(key: String) = strings.text("flight.radar_$key")
+    fun time(value: Long) = pulseTime(value, zone).substringAfter(' ')
+    val stand = inbound?.stand
+    val turn = radar?.let { r ->
+        val low = r.turnLow ?: return@let null
+        val high = r.turnHigh ?: return@let null
+        val median = r.turnTypical?.takeIf { it in low..high && low > 0 } ?: return@let null
+        PulseDuration(low..high, median)
     }
-    var expanded by remember(flight.id, inbound.registration) { mutableStateOf(false) }
-    TextButton(onClick = { expanded = !expanded }, modifier = Modifier.testTag("pulse-rotation")) {
-        Text(strings.text(UiTextAviation.PULSE_ROTATION))
+    val margin = if (stand != null && start != null) {
+        val window = data?.rotations?.lastOrNull()?.let { PulseWindow(it.earliestStand, it.expectedStand, it.latestStand) }
+        standMargin(start, window ?: PulseWindow.exact(stand), turn)
+    } else null
+    val range = margin?.range
+    val headline = when {
+        !fresh -> label("stale")
+        data?.assignmentChanged == true -> label("swap")
+        data?.registration == null -> label("waiting")
+        inbound == null -> label("stale")
+        inbound.status == "ARRIVED" && stand != null && stand <= now -> label("parked")
+        else -> port(inbound.from) + " → " + port(inbound.to)
     }
-    if (!expanded) return
-    Text(inbound.registration + " · " + strings.text(UiTextAviation.FLIGHT_DETAIL_SCHEDULED))
-    legs.asReversed().forEach { leg ->
-        val where = airports[leg.to]?.timeZoneId ?: "UTC"
-        Text(leg.number + " · " + leg.from + " → " + leg.to + " · " + pulseTime(leg.expectedStand, where) + " · " + where,
-            style = if (leg == inbound) MaterialTheme.typography.titleMedium else MaterialTheme.typography.bodyMedium)
+    val colors = MaterialTheme.colorScheme
+    PlatformBackHandler(expanded) { toggle(false) }
+    Surface(shape = MaterialTheme.shapes.large, color = colors.surfaceVariant,
+        modifier = Modifier.fillMaxWidth().onPreviewKeyEvent {
+            if (expanded && it.key == Key.Escape && it.type == KeyEventType.KeyDown) {
+                toggle(false)
+                true
+            } else false
+        }) {
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            TextButton(onClick = { toggle(!expanded) }, enabled = data != null,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).testTag("pulse-rotation")) {
+                Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(strings.text(UiTextAviation.PULSE_ROTATION) + if (expanded) "  −" else "  +")
+                    Text(headline, color = colors.onSurface, style = MaterialTheme.typography.titleLarge)
+                    if (margin != null && stand != null) {
+                        val value = when {
+                            range == null -> label("gap") + " " + margin.available
+                            range.first <= 0 && range.last >= 0 -> label("uncertain") + " " + range.first + "…+" + range.last
+                            else -> label("buffer") + " ≈ " + margin.typical
+                        }
+                        Text(label("stand") + " ≈ " + time(stand) + " · $value min", color = colors.onSurface)
+                    }
+                    if (data != null) Text(listOfNotNull(data.aircraftModel, data.registration,
+                        observed?.let { pulseTime(it, zone) }, radar?.source).joinToString(" · "),
+                        color = colors.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
+                }
+            }
+            if (!expanded || data == null) return@Column
+            RadarArtwork(flight.aircraftTypeCode)
+            if (margin != null && start != null && stand != null) {
+                Text(label("stand") + " " + pulseTime(stand, zone) + " → " +
+                    strings.text(UiTextAviation.PULSE_SCHEDULED) + " " + pulseTime(start, zone) + " · " + zone)
+                if (turn != null) Text(label("turn") + " " + turn.range.first + "–" + turn.range.last + " min")
+                StandBar(margin.available, turn)
+            } else Text(label("missing"))
+            data.forecast?.takeIf { fresh && now - it.issued in 0 until 300000L }?.let {
+                Text(strings.text(UiTextAviation.PULSE_FORECAST) + " · " + pulseTime(it.departure, zone),
+                    Modifier.testTag("pulse-forecast"), style = MaterialTheme.typography.titleMedium)
+            }
+            val own = flight.originIata.orEmpty() to flight.destinationIata.orEmpty()
+            var selected by remember(session, flight.id, data.assignmentRevision, legs.map { it.number }) {
+                mutableStateOf(inbound?.let { it.from to it.to } ?: own)
+            }
+            var more by remember(session, flight.id, data.assignmentRevision) { mutableStateOf(false) }
+            val routes = listOf(own) + legs.map { it.from to it.to }
+            val airspace = RouteAirspace.current
+            val map = remember(routes, airports, airspace) {
+                FlightRouteMapBuilder.build(routes.map { FlightRouteInput("PLANNED", it.first, it.second) },
+                    airspace = airspace, coordinateOf = { code -> airports[code]?.let {
+                        GeoCoordinate.fromNullable(it.latitude, it.longitude)
+                    } })
+            }
+            val timeline: @Composable () -> Unit = {
+                Column {
+                    TextButton({ selected = own }, Modifier.heightIn(min = 48.dp)) {
+                        Text(label("own") + " · " + flight.flightNumber + " · " + own.first + " → " + own.second)
+                    }
+                    legs.take(if (more) 5 else 2).forEachIndexed { index, leg ->
+                        val where = airports[leg.to]?.timeZoneId ?: "UTC"
+                        val at = leg.stand ?: leg.runway ?: leg.scheduledArrival
+                        val delta = leg.stand?.let { actual -> leg.scheduledArrival?.let { (actual - it) / 60000 } }
+                        val kind = when {
+                            leg.stand != null -> label("stand")
+                            leg.runway != null -> label("runway")
+                            else -> strings.text(UiTextAviation.PULSE_SCHEDULED)
+                        }
+                        TextButton({ selected = leg.from to leg.to }, Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                            .testTag("radar-leg-$index")) {
+                            Column(Modifier.fillMaxWidth()) {
+                                Text(leg.number + " · " + port(leg.from) + " → " + port(leg.to),
+                                    color = if (selected == (leg.from to leg.to)) colors.primary else colors.onSurface)
+                                leg.status?.let { Text(pulseStatus(it, strings), color = colors.onSurfaceVariant) }
+                                if (at != null) Text(kind + " " + pulseTime(at, where) + " · " + where +
+                                    (delta?.let { "  " + (if (it > 0) "+" else "") + it + " min" } ?: ""),
+                                    fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodySmall,
+                                    color = colors.onSurfaceVariant)
+                            }
+                        }
+                    }
+                    if (!more && legs.size > 2) TextButton({ more = true }, Modifier.heightIn(min = 48.dp)) {
+                        Text(strings.text("entity.set_show_more"))
+                    }
+                }
+            }
+            val route: @Composable () -> Unit = {
+                if (map.routes.isNotEmpty()) FlightZoomedRouteMap(map, selected.first + " → " + selected.second, focus = selected)
+            }
+            BoxWithConstraints(Modifier.fillMaxWidth()) {
+                if (maxWidth >= 740.dp * LocalDensity.current.fontScale) Row {
+                    Box(Modifier.weight(1f)) { timeline() }
+                    Box(Modifier.weight(1f)) { route() }
+                } else Column { timeline(); route() }
+            }
+            val key = registrationKey(flight.actualAircraftRegistration ?: data.registration)
+            val history = remember(session, key) {
+                session.history.filter { key != null && it.status == "COMPLETED" &&
+                    registrationKey(it.actualAircraftRegistration) == key }.distinctBy { it.id }
+                    .sortedByDescending { it.scheduledDepartureInstant?.let(::parseInstantMillis) }
+            }
+            if (history.isNotEmpty()) {
+                var show by remember(key) { mutableStateOf(false) }
+                TextButton({ show = !show }, Modifier.heightIn(min = 48.dp)) {
+                    Text(label("history") + " · " + history.size + " · " + history.first().routeLabel +
+                        " · " + history.first().scheduledDepartureLocal.orEmpty().take(10))
+                }
+                if (show) history.forEach { past ->
+                    TextButton({ open?.invoke(past.id) }, enabled = open != null, modifier = Modifier.heightIn(min = 48.dp)) {
+                        Text(past.flightNumber + " · " + past.routeLabel + " · " + past.scheduledDepartureLocal.orEmpty().take(10))
+                    }
+                }
+            }
+        }
     }
-    val airspace = RouteAirspace.current ?: return
-    val map = remember(legs, airports, airspace) {
-        FlightRouteMapBuilder.build(legs.map { FlightRouteInput("PLANNED", it.from, it.to) }, airspace = airspace,
-            coordinateOf = { code -> airports[code]?.let { a ->
-                if (a.latitude != null && a.longitude != null) GeoCoordinate(a.latitude!!, a.longitude!!) else null
-            } })
+}
+
+@Composable
+private fun StandBar(available: Long, turn: PulseDuration?) {
+    val colors = MaterialTheme.colorScheme
+    androidx.compose.foundation.Canvas(Modifier.fillMaxWidth().height(24.dp)) {
+        val left = minOf(0L, available)
+        val right = maxOf(1L, available, turn?.range?.last?.toLong() ?: 0L)
+        fun x(value: Long) = 4.dp.toPx() + (size.width - 8.dp.toPx()) * (value - left) / (right - left)
+        fun point(value: Long) = androidx.compose.ui.geometry.Offset(x(value), size.height / 2)
+        drawLine(colors.onSurfaceVariant, point(left), point(right), 2.dp.toPx())
+        if (turn != null) drawLine(colors.primary, point(turn.range.first.toLong()), point(turn.range.last.toLong()), 9.dp.toPx())
+        drawCircle(colors.onSurface, 4.dp.toPx(), point(0))
+        drawLine(colors.onSurface, androidx.compose.ui.geometry.Offset(x(available), 0f),
+            androidx.compose.ui.geometry.Offset(x(available), size.height), 3.dp.toPx())
     }
-    if (map.routes.isNotEmpty()) FlightZoomedRouteMap(map, strings.text(UiTextAviation.PULSE_ROTATION))
 }
 
 @Composable

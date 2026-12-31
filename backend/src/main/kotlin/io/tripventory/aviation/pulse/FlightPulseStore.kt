@@ -21,6 +21,12 @@ import java.util.UUID
 @ConfigurationProperties("tripventory.pulse")
 class PulseConfig {
     var monitoring = false
+    var radar = false
+    var radarLimit = 5
+    var radarUnits = 0
+    var radarBudget = 0
+    var turns: List<RadarTurn> = emptyList()
+    val radarEnabled get() = enabled && radar && radarLimit in 1..5 && radarUnits in 1..100 && radarBudget in 1 until background
     var retentionHours = 0
     var sharedUseApproved = false
     var entitlement = false

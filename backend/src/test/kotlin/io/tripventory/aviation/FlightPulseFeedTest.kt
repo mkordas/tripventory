@@ -20,6 +20,13 @@ class FlightPulseFeedTest {
         fun state(event: PulseSignal, prior: io.tripventory.shared.api.FlightDetailTimesDto? = null) =
             event.merge(prior,start,end,"MXP","ALC",ZoneOffset.UTC,ZoneOffset.UTC,now)
         val first = state(signal)
+        val noTurn = state(signal.copy(turn = null))
+        assertNull(noTurn.forecast)
+        val patch = PulseSignal("TEST", now.toEpochMilli(), terminal = "2")
+        assertEquals(listOf(previous), state(patch, noTurn).rotations)
+        assertTrue(state(patch.copy(clear = setOf("TAIL")), noTurn).rotations.isEmpty())
+        assertNull(state(patch.copy(registration = "SYNTH2"), first).radar)
+        assertNull(state(patch.copy(status = "DEPARTED"), first).forecast)
         assertEquals(minutes(13), first.forecast?.departure)
         assertEquals(minutes(128), first.forecast?.arrival)
         assertEquals(19L, first.forecast?.buffer)

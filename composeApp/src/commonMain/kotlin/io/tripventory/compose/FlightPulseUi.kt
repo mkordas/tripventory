@@ -40,7 +40,8 @@ internal fun NextPulseFlight(history: List<SavedFlightOption>, strings: UiString
     val now = pulseClock()
     val flight = remember(history, now) { nextPulseFlight(history, now) } ?: return
     val local = flight.scheduledDepartureLocal ?: return
-    val gate = LocalPulseSession.current?.get(flight)?.takeIf { it.fresh(now) }?.gate
+    val latest = LocalPulseSession.current?.get(flight)?.takeIf { it.fresh(now) }
+    val gate = latest?.gate
     Card(onClick = { open(flight.id) }, modifier = Modifier.padding(bottom = 12.dp).widthIn(max = 640.dp).fillMaxWidth().testTag("pulse-next")) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(listOf(flight.flightNumber, flight.routeLabel).filter(String::isNotBlank).joinToString(" · "),
@@ -49,6 +50,7 @@ internal fun NextPulseFlight(history: List<SavedFlightOption>, strings: UiString
                 timeOf(local), flight.departureZone).joinToString(" · "), style = MaterialTheme.typography.bodyMedium)
             if (gate != null) Text(strings.text(UiTextAviation.AIRPORT_GATE) + " " + gate + " · AeroDataBox",
                 style = MaterialTheme.typography.titleMedium)
+            if (gate == null && latest?.detail?.assignmentChanged == true) Text(strings.text("flight.radar_swap"))
             Text(strings.text(UiTextAviation.PULSE_OPEN), color = MaterialTheme.colorScheme.primary,
                 style = MaterialTheme.typography.labelLarge)
         }
