@@ -26,7 +26,7 @@ From TV-846, request G5 every 280 new drawings or at catalogue end. Finish each 
 | 14 | TV-850 | unesco-cultural/06 | 40 | 40 | 40 | 40 | 1 | [Awaiting owner review](../../implementation/status/TV-850.md) |
 | 15 | TV-851 | unesco-cultural/07 | 40 | 40 | 40 | 40 | 1 | [Awaiting owner review](../../implementation/status/TV-851.md) |
 | 16 | TV-852 | unesco-cultural/08 | 40 | 40 | 40 | 40 | 1 | [Awaiting owner review](../../implementation/status/TV-852.md) |
-| 17 | TV-853 | unesco-cultural/09 | 40 | 1 | 1 | 1 | 1 | [In progress](../../implementation/status/TV-853.md) |
+| 17 | TV-853 | unesco-cultural/09 | 40 | 40 | 40 | 40 | 1 | [Awaiting owner review](../../implementation/status/TV-853.md) |
 | 18 | TV-854 | unesco-cultural/10 | 40 | 0 | 0 | 0 | 0 | Pending |
 | 19 | TV-855 | unesco-cultural/11 | 40 | 1 | 1 | 1 | 1 | Pending |
 | 20 | TV-856 | unesco-cultural/12 | 40 | 0 | 0 | 0 | 0 | Pending |
@@ -319,4 +319,11 @@ Preserved the approved Mount Fuji illustration. Restored rolling and wooded hill
 
 ## TV-853
 
-Preparing 39 new drawings.
+[Revision 1](https://github.com/mkordas/tripventory/commit/497d33762ed446473990bf484dfd547e60424f08) adds 39 drawings with 87 source citations. Queued for combined G5 review.
+
+- [app](17/app.png) · [comparison-1](17/comparison-1.png) · [comparison-2](17/comparison-2.png) · [comparison-3](17/comparison-3.png) · [dark-1](17/dark-1.png) · [dark-2](17/dark-2.png) · [dark-3](17/dark-3.png) · [detail](17/detail.png) · [map](17/map.png)
+- [Review records](../../../catalogue-art/artwork-reviews/unesco-cultural/09) cover 45 blind answers. The first reviewer matched 35 of 39 new icons.
+- The [technical sheet](../../../catalogue-art/reviews/unesco-cultural/09/contact-sheet.png) has SHA-256 `f7cd08395d14876d3c0c0bbda7155886295284233a27248ffe76239050cd60b5`. The preview uses 54,829 bytes plus a 934-byte index. Protected package unchanged.
+- 73 JVM tests passed. The preview resolves 559 keys and opens 79 places with fixture data. Run with `TRIPVENTORY_EXPLORE_PREVIEW_DIR=/tmp/tv853-app ./gradlew -Ptripventory.jvmOnly=true :composeApp:jvmTest --tests '*PlaceArtShardPreviewTest'`. Device checks, Web verification and publication remain pending.
+
+Preserved the approved Angkor Wat. Independent G4 reviewers identified Namhansanseong, Bagan and the Ruins of St Paul’s on the second attempt. At Hwaseong two frontal revisions still emphasized roofs or arch. An oblique view emphasizes Paldalmun’s curved outer defence and passed attempt four. All 39 new illustrations passed G1–G4. The FRIM canopy walkway is a historic view. The JVM map and place cards show Koh Ker, Hwaseong, the Plain of Jars and Galle Fort. Revalidated all 16 earlier shards.
