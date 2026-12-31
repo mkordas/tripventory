@@ -483,8 +483,19 @@ class FlightsWebE2ETest : WebE2ESupport() {
         val routesToggle = page.locator("#flight-routes-toggle")
         reveal(routesToggle)
         assertThat(routes).hasCount(0)
+        if (evidenceRequested("overview-flight-map-closed-phone")) {
+            routesToggle.scrollComposeInMainList(browserBottomInset = 90.0, minimumStableMillis = 350L)
+            assertThat(routesToggle).containsText("Show flights-only map")
+            captureEvidence("overview-flight-map-closed-phone", stable = true)
+        }
         routesToggle.clickComposeInMainList(minimumStableMillis = 350L)
         assertThat(routes).hasCount(1)
+        if (evidenceRequested("overview-flight-map-open-phone")) {
+            assertThat(routes).containsText("Routes: 1 · Airports: 2")
+            assertThat(routesToggle).containsText("Hide flights-only map")
+            routes.scrollComposeInMainList(browserBottomInset = 90.0, minimumStableMillis = 350L)
+            captureEvidence("overview-flight-map-open-phone", stable = true)
+        }
         routesToggle.clickComposeInMainList(minimumStableMillis = 350L)
         assertThat(routes).hasCount(0)
         val panel = page.locator("#rarest-visited-airports")

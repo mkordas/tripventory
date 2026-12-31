@@ -310,6 +310,12 @@ class AirportDirectoryEmptyWebE2ETest : WebE2ESupport() {
             assertTrue(JsonParser.parseString(summary.text()).asJsonObject.get("totalFlights").asInt == 2)
             showFleet()
             assertThat(fleetTail).containsText("SP-OLD")
+            if (evidenceRequested("overview-fleet-prior-wide")) {
+                val card = page.locator("#fleet-card-B738")
+                card.scrollComposeInMainList(minimumStableMillis = 350L)
+                assertThat(card).containsText("Flights: 2")
+                captureEvidence("overview-fleet-prior-wide", stable = true)
+            }
             page.context().setOffline(true)
             assertThat(page.locator("#offline-mode")).containsText("You're offline")
             deny = true
@@ -340,6 +346,8 @@ class AirportDirectoryEmptyWebE2ETest : WebE2ESupport() {
             page.locator("#personal-records-data-settled").waitFor(
                 Locator.WaitForOptions().setState(com.microsoft.playwright.options.WaitForSelectorState.ATTACHED))
             verifyDeniedShelfBoundary()
+            captureEvidence("overview-fleet-denied-wide", stable = true)
+            assertThat(privateShelf).hasCount(0)
             recordsReconnect = false
             page.context().setOffline(true)
             assertThat(page.locator("#offline-mode")).containsText("You're offline")
@@ -367,6 +375,12 @@ class AirportDirectoryEmptyWebE2ETest : WebE2ESupport() {
             page.locator("#navigation-overview").clickCompose(minimumStableMillis = 350L)
             page.waitForCondition { page.url().endsWith("#/overview") }
             showFleet()
+            assertThat(fleetTail).containsText("SP-NEW")
+            assertThat(fleetTail).not().containsText("SP-OLD")
+            val card = page.locator("#fleet-card-B738")
+            assertThat(card).containsText("Flights: 2")
+            captureResponsiveEvidence("overview-fleet-restored-wide", "overview-fleet-restored-phone",
+                card, phoneBottomInset = 90.0, phoneFrame = fleetTail)
             assertThat(fleetTail).containsText("SP-NEW")
             assertThat(fleetTail).not().containsText("SP-OLD")
         } finally {

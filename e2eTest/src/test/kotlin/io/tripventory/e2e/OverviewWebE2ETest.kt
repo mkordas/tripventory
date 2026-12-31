@@ -28,6 +28,12 @@ class OverviewWebE2ETest : WebE2ESupport() {
         val panel = openRankedAirports()
         panel.scrollComposeInMainList(minimumStableMillis = 350L)
         captureEvidence("overview-unvisited-airports-wide")
+        page.locator("#unvisited-toggle").clickComposeInMainList(minimumStableMillis = 350L)
+        assertRankedPreview(panel, listOf("CDG", "SIN", "KRK", "FRA", "QZZ"))
+        if (evidenceRequested("overview-ranked-expanded-wide")) {
+            panel.scrollComposeInMainList(minimumStableMillis = 350L)
+            captureEvidence("overview-ranked-expanded-wide", stable = true)
+        }
         openFourthRankedAirport()
     }
 
@@ -43,6 +49,16 @@ class OverviewWebE2ETest : WebE2ESupport() {
         assertTrue(bounds.y >= 0.0 && bounds.y + bounds.height <= nav.y,
             "The complete three-airport preview must be visible above navigation")
         captureEvidence("overview-unvisited-airports-phone")
+        page.locator("#unvisited-toggle").clickComposeInMainList(minimumStableMillis = 350L)
+        assertRankedPreview(panel, listOf("CDG", "SIN", "KRK", "FRA", "QZZ"))
+        if (evidenceRequested("overview-ranked-expanded-phone")) {
+            val fifth = page.locator("#unvisited-rank-5")
+            fifth.scrollComposeInMainList(browserBottomInset = 90.0, minimumStableMillis = 350L)
+            val actualNav = requireNotNull(page.locator("#navigation-overview").boundingBox())
+            val visible = listOf(page.locator("#unvisited-rank-4"), fifth).map { requireNotNull(it.boundingBox()) }
+            assertTrue(visible.all { it.y >= 0.0 && it.y + it.height <= actualNav.y })
+            captureEvidence("overview-ranked-expanded-phone", stable = true)
+        }
         openFourthRankedAirport()
     }
 
@@ -205,6 +221,29 @@ class OverviewWebE2ETest : WebE2ESupport() {
         }
     }
 
+    @Test
+    @Tag("smoke")
+    fun `desktop opens and closes relocated flights only map on Overview`() = withFailureArtifact {
+        seedManualFlight("LH1363", "KRK", "FRA", "2020-05-01T08:00", "2020-05-01T09:40")
+        page.navigate("$webBaseUrl/#/overview")
+        revealRankingControl("flight-routes-toggle")
+        val toggle = page.locator("#flight-routes-toggle")
+        val routes = page.locator("#flight-route-map")
+        toggle.scrollComposeInMainList(minimumStableMillis = 350L)
+        assertThat(toggle).containsText("Show flights-only map")
+        assertThat(routes).hasCount(0)
+        captureEvidence("overview-flight-map-closed-wide", stable = true)
+        toggle.clickComposeInMainList(minimumStableMillis = 350L)
+        assertThat(routes).containsText("Routes: 1 · Airports: 2")
+        assertThat(toggle).containsText("Hide flights-only map")
+        routes.scrollComposeInMainList(minimumStableMillis = 350L)
+        captureEvidence("overview-flight-map-open-wide", stable = true)
+        toggle.clickComposeInMainList(minimumStableMillis = 350L)
+        assertThat(routes).hasCount(0)
+        assertThat(toggle).containsText("Show flights-only map")
+        assertTrue(page.url().endsWith("#/overview"))
+    }
+
     private fun openRankedAirports(): Locator {
         installRankingFixture()
         openRealEmptyRankingOverview()
@@ -220,7 +259,6 @@ class OverviewWebE2ETest : WebE2ESupport() {
     }
 
     private fun openFourthRankedAirport() {
-        page.locator("#unvisited-toggle").clickComposeInMainList(minimumStableMillis = 350L)
         val fourth = page.locator("#unvisited-rank-4")
         fourth.clickComposeInMainList(minimumStableMillis = 350L)
         val card = page.locator("#discovery-airport-card")
@@ -254,6 +292,12 @@ class OverviewWebE2ETest : WebE2ESupport() {
         assertEquals(1, rejectedReads, "a definitive refusal cannot trigger an automatic retry")
         retry.scrollComposeInMainList(minimumStableMillis = 350L)
         assertEquals(1, rejectedReads, "Settling the retry must not issue another request")
+        if (evidenceRequested("overview-ranked-denied-wide")) {
+            panel.scrollComposeInMainList(minimumStableMillis = 350L)
+            assertThat(panel.locator("[id^='unvisited-rank-']")).hasCount(0)
+            captureEvidence("overview-ranked-denied-wide", stable = true)
+            assertEquals(1, rejectedReads, "Evidence capture cannot retry denied history")
+        }
         page.unroute(timelineRoute)
         val recovered = page.waitForResponse({ response ->
             response.request().method() == "GET" && response.url() == actualUrl && response.ok()
@@ -264,6 +308,7 @@ class OverviewWebE2ETest : WebE2ESupport() {
         panel.scrollComposeInMainList(minimumStableMillis = 350L)
         assertRankedPreview(panel, listOf("CDG", "SIN", "KRK"))
         assertThat(panel.locator("#unvisited-history-retry")).hasCount(0)
+        captureEvidence("overview-ranked-recovered-wide", stable = true)
     }
 
     @Test
@@ -1392,6 +1437,8 @@ class OverviewWebE2ETest : WebE2ESupport() {
         assertThat(cards).hasCount(0)
         assertThat(page.locator("#overview-band-rarity-vault")).containsText("Rarest finds are unavailable. Try again.")
         assertThat(retry).isEnabled()
+        captureEvidence("overview-rarest-denied-wide", stable = true)
+        assertDenied()
         val recovered = page.waitForResponse({ response -> response.request().method() == "GET" &&
             response.url().substringBefore('?').endsWith("/api/v1/dashboard/rarest-finds") && response.ok() }) {
             // Sample the settled current frame again before arming the one retry.
@@ -1409,6 +1456,8 @@ class OverviewWebE2ETest : WebE2ESupport() {
         assertThat(row).containsText("SAB")
         assertEquals(beforeReturn + 1, reads, "One physical retry issues exactly one new authorized read")
         assertThat(retry).hasCount(0)
+        captureEvidence("overview-rarest-recovered-wide", stable = true)
+        assertEquals(beforeReturn + 1, reads, "Evidence capture cannot make a second authorized retry")
     }
 
     @Test
