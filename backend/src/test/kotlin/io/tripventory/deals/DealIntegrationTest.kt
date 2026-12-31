@@ -2,6 +2,8 @@ package io.tripventory.deals
 
 import io.tripventory.deals.infrastructure.DealBudget
 import io.tripventory.deals.infrastructure.DealFeed
+import io.tripventory.deals.infrastructure.LocalDealDemo
+import org.springframework.boot.DefaultApplicationArguments
 import io.tripventory.deals.infrastructure.DealIngress
 import io.tripventory.testing.SharedPostgisContainer
 import kotlinx.serialization.json.Json
@@ -55,6 +57,11 @@ class DealIntegrationTest {
         assertContains(deliver(UUID.randomUUID().toString()).contentAsString, "\"repeated\":1")
         assertEquals(1, jdbc.queryForObject("SELECT count(*) FROM deal_price", Int::class.java))
         assertEquals("[]", DealFeed(jdbc, env).list())
+        val demo = LocalDealDemo(jdbc)
+        repeat(2) { demo.run(DefaultApplicationArguments()) }
+        val offers = Json.decodeFromString<List<io.tripventory.shared.deals.Deal>>(DealFeed(jdbc, env).list())
+        assertEquals(3, offers.size)
+        assertEquals("[]", DealFeed(jdbc, MockEnvironment()).list())
         val start = OffsetDateTime.now().minusDays(1)
         jdbc.update("INSERT INTO deal_budget VALUES (?,?,1000,998,false,true)", start, start.plusDays(31))
         val budget = DealBudget(jdbc)

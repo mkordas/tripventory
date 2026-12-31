@@ -1,0 +1,26 @@
+package io.tripventory.deals
+
+import io.tripventory.deals.infrastructure.readHints
+import io.tripventory.deals.infrastructure.verification
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonObject
+import java.time.LocalDate
+import kotlin.test.*
+
+class ApiShTest {
+    @Test fun noInferredDiscountOrUnavailableFare() {
+        val scans = verification("KTW","FNC",LocalDate.parse("2027-01-26"),true)
+        val data = Json.parseToJsonElement("""{"from":{"code":"KTW"},"to":{"code":"FNC"},
+            "passengers":{"adults":1},"price_type":"wdc","days":[{"date":"2027-01-26",
+            "price":{"amount":204.28,"currency":"PLN"},"original_price":{"amount":999},
+            "flights":1,"city_group_airport":false}]}""").jsonObject
+        assertTrue(scans.first().readHints(data).isEmpty())
+        val fare = scans.last().readHints(data).single()
+        assertTrue(fare.club)
+        assertEquals(20428L, fare.minor)
+        val fr = verification("KRK","GDN", LocalDate.parse("2027-02-01"),false).single()
+        val sold = Json.parseToJsonElement("""{"from":"KRK","to":"GDN","currency":"PLN",
+            "days":[{"date":"2027-02-01","price":66,"sold_out":true,"unavailable":false}]}""").jsonObject
+        assertTrue(fr.readHints(sold).isEmpty())
+    }
+}
