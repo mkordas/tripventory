@@ -196,8 +196,16 @@ final class TripventoryLaunchTests: XCTestCase {
         }
         let app = XCUIApplication()
         app.launch()
-        guard app.staticTexts["Your travel in numbers"].waitForExistence(timeout: 30) else {
+        guard chromeOverviewReady(app, timeout: 30) else {
             XCTFail("Normal local Overview must launch before native chrome evidence")
+            return
+        }
+        // This is a genuine OS permission alert from the previous failure.
+        // Do not tap or suppress it: normal startup has no location user action.
+        let locationAlert = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+            .alerts.matching(NSPredicate(format: "label CONTAINS[c] %@", "use your location")).firstMatch
+        guard !locationAlert.waitForExistence(timeout: 3) else {
+            XCTFail("Passive Overview launch unexpectedly requested location authorization")
             return
         }
         let worldmark = app.descendants(matching: .any)["overview-worldmark"].firstMatch
@@ -217,7 +225,7 @@ final class TripventoryLaunchTests: XCTestCase {
         try requireChromeLocalSession(app)
         guard chromeFramed(settingsBack, in: app) else { return }
         settingsBack.tap()
-        guard app.staticTexts["Your travel in numbers"].waitForExistence(timeout: 20) else {
+        guard chromeOverviewReady(app, timeout: 20) else {
             XCTFail("The local account check must return to Overview")
             return
         }
@@ -288,6 +296,19 @@ final class TripventoryLaunchTests: XCTestCase {
 #else
         throw XCTSkip("Native chrome attachments are simulator-only")
 #endif
+    }
+
+    /// Verify the real period-aware atlas and content without navigating to it.
+    /// The title now includes the selected period; an exact old label is stale.
+    private func chromeOverviewReady(_ app: XCUIApplication, timeout: TimeInterval) -> Bool {
+        let title = app.descendants(matching: .any)["overview-period-title"].firstMatch
+        let emptyCapture = app.descendants(matching: .any)["overview-empty-capture"].firstMatch
+        let figures = app.descendants(matching: .any)["overview-period-headline"].firstMatch
+        guard title.waitForExistence(timeout: timeout) else { return false }
+        let realContent = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
+            emptyCapture.exists || figures.exists
+        }, object: nil)
+        return XCTWaiter.wait(for: [realContent], timeout: 15) == .completed
     }
 
     private func requireChromeLocalSession(_ app: XCUIApplication) throws {
