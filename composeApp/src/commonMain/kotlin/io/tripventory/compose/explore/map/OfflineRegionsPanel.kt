@@ -29,6 +29,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -185,7 +186,7 @@ private fun SaveButton(
         modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).testTag(tag),
     ) {
         DisableSelection {
-            Column {
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(label, style = MaterialTheme.typography.labelLarge)
                 estimate?.let {
                     Text(strings.text(OfflineRegionText.ESTIMATE, wholeMegabytes(it)), style = MaterialTheme.typography.bodySmall)

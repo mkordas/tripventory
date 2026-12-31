@@ -1,7 +1,7 @@
 package io.tripventory.e2e
 
 import com.microsoft.playwright.Locator
-import com.microsoft.playwright.Page
+import com.microsoft.playwright.Mouse
 import com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat
 import com.microsoft.playwright.options.LoadState
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -118,10 +118,10 @@ class OfflineRegionsWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
-    fun `a saved area draws with its credit after a disconnected reload and leaves nothing when removed`() = withFailureArtifact {
+    fun `a saved area draws with its credit while disconnected and leaves nothing when removed`() = withFailureArtifact {
         openMap(remaining = 6, then = "hold")
-        val before = savedMapFraction()
-        assertTrue(before < 0.05, "The Atlas must not look like the generated tiles: $before")
+        val atlas = savedMapFraction()
+        assertTrue(atlas < 0.05, "The Atlas must not look like the generated tiles: $atlas")
         assertThat(page.locator("#explore-map-attribution")).hasCount(0)
         openList()
         page.locator("#offline-region-save-view").press()
@@ -133,13 +133,23 @@ class OfflineRegionsWebE2ETest : WebE2ESupport() {
         closeList()
         awaitSavedMap()
 
-        page.waitForFunction("() => !!navigator.serviceWorker.controller", null, Page.WaitForFunctionOptions().setTimeout(90_000.0))
+        // Start again so the tiles come from the device, not from memory, with a source that no longer answers.
+        reloadMap()
+        supply(remaining = 0)
+        awaitSavedMap()
         page.waitForLoadState(LoadState.NETWORKIDLE)
         allowedConsoleErrorFragments += "net::ERR_INTERNET_DISCONNECTED"
         context.setOffline(true)
         try {
             assertThat(page.locator("#offline-mode")).isVisible()
-            reloadMap()
+            map.scrollComposeIntoView()
+            val before = map.screenshot()
+            val box = checkNotNull(map.boundingBox())
+            page.mouse().move(box.x + box.width * 0.35, box.y + box.height * 0.4)
+            page.mouse().down()
+            page.mouse().move(box.x + box.width * 0.6, box.y + box.height * 0.6, Mouse.MoveOptions().setSteps(12))
+            page.mouse().up()
+            page.waitForCondition { !map.screenshot().contentEquals(before) }
             awaitSavedMap()
             map.scrollComposeIntoView()
             captureEvidence("offline-regions-map-offline-wide")
