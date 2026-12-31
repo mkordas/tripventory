@@ -242,8 +242,20 @@ class TravelFingerprintWebE2ETest : WebE2ESupport() {
         paths.forEachIndexed { index, path ->
             assertEquals(setOf("id", "d"), attributes(path))
             assertEquals("country-${index + 1}", path.getAttribute("id"))
-            assertTrue(Regex("""(?:[ML]-?\d+(?:\.\d+)? -?\d+(?:\.\d+)?)+""").matches(path.getAttribute("d")))
-            assertTrue(path.getAttribute("d").startsWith("M") && path.getAttribute("d").contains("L"))
+            // Match one complete SVG command at a time. A repeated whole-path regex
+            // uses a Java stack frame per segment and overflows on real detailed outlines.
+            val data = path.getAttribute("d")
+            val command = java.util.regex.Pattern.compile("""[ML]-?\d+(?:\.\d+)? -?\d+(?:\.\d+)?""").matcher(data)
+            var offset = 0
+            var lineSeen = false
+            assertTrue(data.startsWith("M"), "SVG outline must start with M")
+            while (offset < data.length) {
+                command.region(offset, data.length)
+                assertTrue(command.lookingAt(), "Invalid SVG outline command at offset $offset")
+                if (data[offset] == 'L') lineSeen = true
+                offset = command.end()
+            }
+            assertTrue(lineSeen, "SVG outline must contain a line command")
             assertEquals(0, path.childNodes.length)
         }
 
