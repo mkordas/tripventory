@@ -25,8 +25,13 @@ internal class FlightPulseSession(history: List<SavedFlightOption>) {
         byFlight[flight.id]?.takeIf { it.rowVersion == flight.rowVersion && flight.status == "PLANNED" }
 
     fun record(flight: SavedFlightOption, data: FlightDetailTimesDto?) {
-        if (flight.status != "PLANNED" || data?.segmentVersion?.let { it != flight.rowVersion } == true) return
-        if (versions[flight.id] != flight.rowVersion) return
+        if (flight.status != "PLANNED" || versions[flight.id] != flight.rowVersion) return
+        val version = data?.segmentVersion
+        if (version != null && version != flight.rowVersion) {
+            // A newer server version invalidates this screen even before history reloads.
+            if (version > flight.rowVersion) byFlight.remove(flight.id)
+            return
+        }
         val received = data?.receivedAtUtc?.let(::parseInstantMillis)
         if (data == null || received == null) {
             byFlight.remove(flight.id)

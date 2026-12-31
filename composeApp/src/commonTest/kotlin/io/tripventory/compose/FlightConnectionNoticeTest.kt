@@ -151,5 +151,7 @@ class FlightConnectionNoticeTest {
         session.record(edited, old)
         assertEquals("A24", session[edited]?.gate)
         assertEquals(null, session[inbound])
+        session.record(edited, data.copy(segmentVersion = 3L))
+        assertEquals(null, session[edited])
     }
 }

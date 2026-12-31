@@ -69,7 +69,16 @@ internal fun FlightProviderTimes(
                     try {
                         val result = api.refreshDetailTimes(flight.id)
                         ensureActive()
-                        if (!canRead() || result?.segmentVersion?.let { it != flight.rowVersion } == true) return@launch
+                        if (!canRead()) return@launch
+                        val version = result?.segmentVersion
+                        if (version != null && version != flight.rowVersion) {
+                            if (version > flight.rowVersion) {
+                                session?.record(flight, result)
+                                times = null
+                                unavailable = true
+                            }
+                            return@launch
+                        }
                         val next = result?.takeIf { it.scheduledDeparture != null }
                         val stamp = next?.receivedAtUtc?.let(::parseInstantMillis)
                         val at = kotlin.time.Clock.System.now().toEpochMilliseconds()
