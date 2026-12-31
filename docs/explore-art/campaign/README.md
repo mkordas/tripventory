@@ -15,8 +15,8 @@ From TV-842 onward the owner wants specific places only. Exclude whole countries
 | 05 | TV-841 | non-unesco/05 | 26 | 26 | 26 | 26 | 26 | [Approved](05/approval.json) · [Ticket](../../implementation/status/TV-841.md) |
 | 06 | TV-842 | non-unesco/06 | 23 | 23 | 23 | 23 | 23 | [Approved](06/approval.json) · [Ticket](../../implementation/status/TV-842.md) |
 | 07 | TV-843 | non-unesco/07 | 26 | 26 | 26 | 26 | 26 | [Approved](07/approval.json) · [Ticket](../../implementation/status/TV-843.md) |
-| 08 | TV-844 | non-unesco/08 | 22 | 22 | 22 | 22 | 1 | [Awaiting owner review](../../implementation/status/TV-844.md) |
-| 09 | TV-845 | unesco-cultural/01 | 39 | 0 | 0 | 0 | 0 | Pending |
+| 08 | TV-844 | non-unesco/08 | 22 | 22 | 22 | 22 | 22 | [Approved](08/approval.json) · [Ticket](../../implementation/status/TV-844.md) |
+| 09 | TV-845 | unesco-cultural/01 | 39 | 0 | 0 | 0 | 0 | [In progress](../../implementation/status/TV-845.md) |
 | 10 | TV-846 | unesco-cultural/02 | 40 | 0 | 0 | 0 | 0 | Pending |
 | 11 | TV-847 | unesco-cultural/03 | 40 | 1 | 1 | 1 | 1 | Pending |
 | 12 | TV-848 | unesco-cultural/04 | 40 | 0 | 0 | 0 | 0 | Pending |
@@ -197,4 +197,8 @@ The owner approved all 26 in-scope drawings in revision 1. [G5 evidence](07/appr
 - The [technical sheet](../../../catalogue-art/reviews/non-unesco/08/contact-sheet.png) has SHA-256 `e80c7a45cfeebb389aa933bccebfa4380b3d7f1bb8241c0ada38d01670cd2ae7`. The preview pack uses 22,941 bytes plus a 693-byte index. The protected release pack is unchanged.
 - 73 JVM tests passed. The preview resolves 201 keys and opens 43 places from the map with fixture data. The [screenshots](08/app.png) cover Sugarloaf Mountain, Lake Titicaca, Angel Falls and Mount Erebus. Run with `TRIPVENTORY_EXPLORE_PREVIEW_DIR=/tmp/tv844-app ./gradlew -Ptripventory.jvmOnly=true :composeApp:jvmTest --tests '*PlaceArtShardPreviewTest'`. Device checks, Web verification, whole-shard readiness and publication remain pending.
 
-Wait for owner review before TV-845.
+The owner approved all 22 in-scope drawings in revision 1. [G5 evidence](08/approval.json) records the reviewed hashes. Platform checks and publication are separate.
+
+## TV-845
+
+Preparing 39 new drawings.
