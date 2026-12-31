@@ -1,0 +1,20 @@
+{
+  "pr": 1261,
+  "head": "b16faaaa6a2d8005413e3fee5f59945476605b48",
+  "revision": "b16faaaa6a2d8005413e3fee5f59945476605b48",
+  "spec": "featured-art-original-wide, featured-art-original-phone, featured-art-fallback-wide, featured-art-fallback-phone",
+  "views": [
+    "featured-art-original-wide",
+    "featured-art-original-phone",
+    "featured-art-fallback-wide",
+    "featured-art-fallback-phone"
+  ],
+  "unmapped": [],
+  "viewports": {
+    "featured-art-original-wide": "desktop",
+    "featured-art-original-phone": "mobile",
+    "featured-art-fallback-wide": "desktop",
+    "featured-art-fallback-phone": "mobile"
+  },
+  "key": "0e098a64587511c6"
+}
