@@ -15,7 +15,7 @@ From TV-842 onward the owner wants specific places only. Exclude whole countries
 | 05 | TV-841 | non-unesco/05 | 26 | 26 | 26 | 26 | 26 | [Approved](05/approval.json) · [Ticket](../../implementation/status/TV-841.md) |
 | 06 | TV-842 | non-unesco/06 | 23 | 23 | 23 | 23 | 23 | [Approved](06/approval.json) · [Ticket](../../implementation/status/TV-842.md) |
 | 07 | TV-843 | non-unesco/07 | 26 | 26 | 26 | 26 | 26 | [Approved](07/approval.json) · [Ticket](../../implementation/status/TV-843.md) |
-| 08 | TV-844 | non-unesco/08 | 22 | 1 | 1 | 1 | 1 | [In progress](../../implementation/status/TV-844.md) |
+| 08 | TV-844 | non-unesco/08 | 22 | 22 | 22 | 22 | 1 | [Awaiting owner review](../../implementation/status/TV-844.md) |
 | 09 | TV-845 | unesco-cultural/01 | 39 | 0 | 0 | 0 | 0 | Pending |
 | 10 | TV-846 | unesco-cultural/02 | 40 | 0 | 0 | 0 | 0 | Pending |
 | 11 | TV-847 | unesco-cultural/03 | 40 | 1 | 1 | 1 | 1 | Pending |
@@ -190,4 +190,11 @@ The owner approved all 26 in-scope drawings in revision 1. [G5 evidence](07/appr
 
 ## TV-844
 
-Preparing 21 new drawings. Iguazu Falls remains approved. Cuba, Jamaica and Saint Lucia are excluded by owner direction.
+[Revision 1](https://github.com/mkordas/tripventory/commit/467632f7e1c5d875de23642fbd2fed5c6dc9ccd8) adds 21 drawings based on 58 visual references. Iguazú Falls retains its golden artwork. The whole-shard readiness check reports the three owner exclusions Cuba, Jamaica and Saint Lucia.
+
+- [Dark sheet 1](08/dark-1.png) · [Dark sheet 2](08/dark-2.png) · [Map sizes](08/map.png) · [Details](08/detail.png) · [Revisions](08/comparison.png)
+- The [review records](../../../catalogue-art/artwork-reviews/non-unesco/08) retain 21 blind answers. An independent reviewer identified all 21 on the first attempt. The Titicaca place label now uses the localized lake name for its landmark binding across seven languages.
+- The [technical sheet](../../../catalogue-art/reviews/non-unesco/08/contact-sheet.png) has SHA-256 `e80c7a45cfeebb389aa933bccebfa4380b3d7f1bb8241c0ada38d01670cd2ae7`. The preview pack uses 22,941 bytes plus a 693-byte index. The protected release pack is unchanged.
+- 73 JVM tests passed. The preview resolves 201 keys and opens 43 places from the map with fixture data. The [screenshots](08/app.png) cover Sugarloaf Mountain, Lake Titicaca, Angel Falls and Mount Erebus. Run with `TRIPVENTORY_EXPLORE_PREVIEW_DIR=/tmp/tv844-app ./gradlew -Ptripventory.jvmOnly=true :composeApp:jvmTest --tests '*PlaceArtShardPreviewTest'`. Device checks, Web verification, whole-shard readiness and publication remain pending.
+
+Wait for owner review before TV-845.

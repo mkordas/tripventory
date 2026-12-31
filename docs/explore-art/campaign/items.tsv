@@ -181,31 +181,31 @@ TV-843	non-unesco/07	sight-yellowstone	READY	ce77452d56c97448d08b490c7ba280a0b3e
 TV-843	non-unesco/07	sight-yosemite-falls	READY	9a71994179e7d977ef1ad7e325a82853021df197d345bb9b8d6e93b154365614	REVIEWED	approved	publication
 TV-843	non-unesco/07	sight-zion	READY	3f10e3902e02d38d7511acb29340e1bd477cd78a8e1c2b480ed7f35cffcb7a75	REVIEWED	approved	publication
 TV-843	non-unesco/07	sight-st-peters-basilica	READY	41f9e872a1f2196c7f2ff6e306546ed35b558a5217872f64670fe1234141ccaa	REVIEWED	approved	publication
-TV-844	non-unesco/08	sight-aconcagua	DRAFT		BRIEFED	pending	brief,draw,G1-G5,pack
-TV-844	non-unesco/08	sight-fitz-roy	DRAFT		BRIEFED	pending	brief,draw,G1-G5,pack
+TV-844	non-unesco/08	sight-aconcagua	READY	2137ddb46cb646e175c218fdfd3270cb78ceabde8bbdddf9bddd19e491ffa342	REVIEWED	pending	G5,publication
+TV-844	non-unesco/08	sight-fitz-roy	READY	da6059d8a68633d4c8fa83de77e57a77aca62f263b6ddae123fb0876e7363826	REVIEWED	pending	G5,publication
 TV-844	non-unesco/08	sight-iguazu-falls	READY	e6b0226b70ab2b1a135e494e4aa5a85e1c358ddbdacb2b904cc842067b4804a0	REVIEWED	golden	publication
-TV-844	non-unesco/08	sight-tierra-del-fuego	DRAFT		BRIEFED	pending	brief,draw,G1-G5,pack
-TV-844	non-unesco/08	sight-salar-de-uyuni	DRAFT		BRIEFED	pending	brief,draw,G1-G5,pack
-TV-844	non-unesco/08	sight-sugarloaf-mountain	DRAFT		BRIEFED	pending	brief,draw,G1-G5,pack
-TV-844	non-unesco/08	sight-atacama	DRAFT		BRIEFED	pending	brief,draw,G1-G5,pack
-TV-844	non-unesco/08	sight-easter-island	DRAFT		BRIEFED	pending	brief,draw,G1-G5,pack
-TV-844	non-unesco/08	sight-torres-del-paine	DRAFT		BRIEFED	pending	brief,draw,G1-G5,pack
+TV-844	non-unesco/08	sight-tierra-del-fuego	READY	7acb81a5b0e17aef3644c54b584db45ac5c4aa9821763de1949519eff78e3413	REVIEWED	pending	G5,publication
+TV-844	non-unesco/08	sight-salar-de-uyuni	READY	763f95cec5f99bd838d8fddf9dfb3acf7bfd04b005e0a9f8a81ec20e36879c10	REVIEWED	pending	G5,publication
+TV-844	non-unesco/08	sight-sugarloaf-mountain	READY	70b59006646e8bf2c81cabcb7e39952a2222df8edad2ebfac9e723927c6a5e36	REVIEWED	pending	G5,publication
+TV-844	non-unesco/08	sight-atacama	READY	d91f383977415b4c9da0660557f8999c5fe8c0735c443e4e7ab1c19f3efa33c3	REVIEWED	pending	G5,publication
+TV-844	non-unesco/08	sight-easter-island	READY	e86439418e6cc8cf4ac07537bf2fa696f9e7654b4f442afa284ac0d59398ad6b	REVIEWED	pending	G5,publication
+TV-844	non-unesco/08	sight-torres-del-paine	READY	9d2ad6d01f8665c123b175838972f09a7f68e24fb5bb3a0025a251090c244f95	REVIEWED	pending	G5,publication
 TV-844	non-unesco/08	sight-cuba	DRAFT		BRIEFED	excluded	whole-country-or-territory
-TV-844	non-unesco/08	sight-cotopaxi	DRAFT		BRIEFED	pending	brief,draw,G1-G5,pack
-TV-844	non-unesco/08	sight-galapagos-santa-cruz	DRAFT		BRIEFED	pending	brief,draw,G1-G5,pack
-TV-844	non-unesco/08	sight-kaieteur-falls	DRAFT		BRIEFED	pending	brief,draw,G1-G5,pack
+TV-844	non-unesco/08	sight-cotopaxi	READY	2622b2c8d2a2cc5fe815bc0f85486810565f7ce5cbb02abffa2fc82d109eed9f	REVIEWED	pending	G5,publication
+TV-844	non-unesco/08	sight-galapagos-santa-cruz	READY	54201deeb2b72847450690eb00d78e55a2ea7c4b74a9aaa156ab6f86e47694ca	REVIEWED	pending	G5,publication
+TV-844	non-unesco/08	sight-kaieteur-falls	READY	e5c2ca112d417a07a1fe13f453299d93c9fc6c9d300085e5c77f7a9b3e96362e	REVIEWED	pending	G5,publication
 TV-844	non-unesco/08	sight-jamaica	DRAFT		BRIEFED	excluded	whole-country-or-territory
 TV-844	non-unesco/08	sight-saint-lucia	DRAFT		BRIEFED	excluded	whole-country-or-territory
-TV-844	non-unesco/08	sight-cave-of-crystals	DRAFT		BRIEFED	pending	brief,draw,G1-G5,pack
-TV-844	non-unesco/08	sight-popocatepetl	DRAFT		BRIEFED	pending	brief,draw,G1-G5,pack
-TV-844	non-unesco/08	sight-gocta	DRAFT		BRIEFED	pending	brief,draw,G1-G5,pack
-TV-844	non-unesco/08	sight-huayna-picchu	DRAFT		BRIEFED	pending	brief,draw,G1-G5,pack
-TV-844	non-unesco/08	sight-lake-titicaca	DRAFT		BRIEFED	pending	brief,draw,G1-G5,pack
-TV-844	non-unesco/08	sight-angel-falls	DRAFT		BRIEFED	pending	brief,draw,G1-G5,pack
-TV-844	non-unesco/08	sight-mount-roraima	DRAFT		BRIEFED	pending	brief,draw,G1-G5,pack
-TV-844	non-unesco/08	sight-antarctic-polar-desert	DRAFT		BRIEFED	pending	brief,draw,G1-G5,pack
-TV-844	non-unesco/08	sight-mount-erebus	DRAFT		BRIEFED	pending	brief,draw,G1-G5,pack
-TV-844	non-unesco/08	sight-vinson-massif	DRAFT		BRIEFED	pending	brief,draw,G1-G5,pack
+TV-844	non-unesco/08	sight-cave-of-crystals	READY	87f09fbfd8a2736d30f7366782d8a71fc53a148da1133c2d2fd8bca87d529f93	REVIEWED	pending	G5,publication
+TV-844	non-unesco/08	sight-popocatepetl	READY	df24dea728c734ef69d4e1b43bd356f9f35e29a49fa0072be39149d2c82bd90d	REVIEWED	pending	G5,publication
+TV-844	non-unesco/08	sight-gocta	READY	7a9d9feb98b27302ba68c8ae5541902398c535c7beef1363403222848f1eaacb	REVIEWED	pending	G5,publication
+TV-844	non-unesco/08	sight-huayna-picchu	READY	7c3b5b0065f5a40479ed4f9afb404d3538d40ef86b9592fddb7bc0a0e8c5b18d	REVIEWED	pending	G5,publication
+TV-844	non-unesco/08	sight-lake-titicaca	READY	1ee1e7198d60ae102b55e173abbbf67a1b8e624334fb2d2f67d58d3f5b43c526	REVIEWED	pending	G5,publication
+TV-844	non-unesco/08	sight-angel-falls	READY	d0b617fe5e5f01b0485f9740d47bb11dd40c42c08f5100f5b469f2f7ebb13fee	REVIEWED	pending	G5,publication
+TV-844	non-unesco/08	sight-mount-roraima	READY	ec84753a29491c25bf5e6a0e24d70e0b63f1a9c7543b95be215276eb95c6bf78	REVIEWED	pending	G5,publication
+TV-844	non-unesco/08	sight-antarctic-polar-desert	READY	9d36bf6446c591543f679268a56d60670086904c1aac5c98d027d03915b7ef2f	REVIEWED	pending	G5,publication
+TV-844	non-unesco/08	sight-mount-erebus	READY	7eb4e94fe1f22ff51cd8264ee4eaaf4e819145b462dca1f8db758e111d8c010d	REVIEWED	pending	G5,publication
+TV-844	non-unesco/08	sight-vinson-massif	READY	9539fd3c681f0b53c79960034ec8d96772d440a92b57d430765a45a014693b50	REVIEWED	pending	G5,publication
 TV-845	unesco-cultural/01	unesco-1511	DRAFT		BRIEFED	pending	brief,draw,G1-G5,pack
 TV-845	unesco-cultural/01	unesco-1140	DRAFT		BRIEFED	pending	brief,draw,G1-G5,pack
 TV-845	unesco-cultural/01	unesco-323	DRAFT		BRIEFED	pending	brief,draw,G1-G5,pack

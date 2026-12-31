@@ -64,14 +64,17 @@ class PlaceArtShardPreviewTest {
     @Test
     fun reviewedShardResolvesOnMapAndOpensPlaceDetail() {
         val root = listOf(File("."), File("..")).first { File(it, "catalogue-art").isDirectory }
-        val excluded = setOf("sight-iceland", "sight-malta", "sight-svalbard")
-        val registry = listOf("01", "02", "03", "04", "05", "06", "07").flatMap { shard ->
+        val excluded = setOf(
+            "sight-iceland", "sight-malta", "sight-svalbard",
+            "sight-cuba", "sight-jamaica", "sight-saint-lucia",
+        )
+        val registry = listOf("01", "02", "03", "04", "05", "06", "07", "08").flatMap { shard ->
             File(root, "catalogue-art/registry/non-unesco-$shard.tsv").readLines()
                 .filter { it.startsWith("sight-") }.map { it.split('\t') }
-                .also { assertEquals(26, it.size, "non-unesco/$shard") }
+                .also { assertEquals(if (shard == "08") 25 else 26, it.size, "non-unesco/$shard") }
                 .filterNot { it.first() in excluded }
         }
-        assertEquals(179, registry.size)
+        assertEquals(201, registry.size)
         val pack = PlaceArtPack.write(registry.map { row ->
             val key = row.first()
             val directory = when (key) {
@@ -135,6 +138,10 @@ class PlaceArtShardPreviewTest {
         checkPlace("yosemite-falls", "Wodospad Yosemite", "WATERFALL", GeoPoint(37.7583, -119.5952))
         checkPlace("zion", "Park Narodowy Zion", "PARK", GeoPoint(37.2982, -113.0263))
         checkPlace("st-peters-basilica", "Bazylika św. Piotra", "LANDMARK", GeoPoint(41.9022, 12.4539))
+        checkPlace("sugarloaf-mountain", "Głowa Cukru", "PEAK", GeoPoint(-22.9486, -43.1566))
+        checkPlace("lake-titicaca", "Jezioro Titicaca", "LANDMARK", GeoPoint(-15.8402, -69.3))
+        checkPlace("angel-falls", "Wodospad Angel", "WATERFALL", GeoPoint(5.9677, -62.5362))
+        checkPlace("mount-erebus", "Erebus", "VOLCANO", GeoPoint(-77.5283, 167.1531))
     }
 
     private fun openFromMap(
