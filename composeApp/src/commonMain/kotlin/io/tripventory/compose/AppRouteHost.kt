@@ -240,6 +240,8 @@ internal fun AppRouteHost(
 
     CompositionLocalProvider(
         LocalUiStrings provides uiStrings,
+        LocalPulseSession provides rememberPulseSession(accountNamespace, briefingAccessAllowed, state.savedFlights,
+            briefingMutations.isNotEmpty() || pendingMutations.isNotEmpty()),
         rememberTripSourcesValue(accountNamespace, state.savedFlights, airportCatalogue, placeCatalogue, exploreStore, activeTravelDataApi),
         io.tripventory.compose.flight.preview.LocalWindowCatalogue provides placeCatalogue,
         io.tripventory.compose.globe.LocalGlobeLook provides remember { io.tripventory.compose.globe.GlobeLook() },
@@ -424,8 +426,8 @@ internal fun AppRouteHost(
             } else {
             val historyFlights = state.savedFlights
             val historyFilter = flightFilter
-            val connections = if (route == AppRoute.Flights) remember(historyFlights, airportsByIata) {
-                flightConnections(historyFlights, airportsByIata)
+            val connections = if (route == AppRoute.Flights) {
+                pulseConnections(historyFlights, airportsByIata)
             } else emptyMap()
             val flightHistory = if (route == AppRoute.Flights) {
                 rememberFlightHistoryProjection(historyFlights, historyFilter, airportsByIata)
@@ -615,6 +617,9 @@ internal fun AppRouteHost(
           }
           if (showFirstAtlasFirst) emitDashboardPanel()
           if (!isFirstRunOverview) item {
+              if (briefingAccessAllowed && selectedRecapYear == null && historyFlights.isNotEmpty()) {
+                  NextPulseFlight(historyFlights, strings) { navigate(AppRoute.FlightDetail(it)) }
+              }
               OverviewTravelCard(
                   historyFlights = historyFlights,
                   onOpenAtlasFlight = { navigate(AppRoute.FlightDetail(it)) },
@@ -664,6 +669,7 @@ internal fun AppRouteHost(
                 (route as? AppRoute.FlightDetail)?.let { detail ->
                     item {
                         FlightDetailPage(
+                            pulseHistory = state.savedFlights.takeIf { flightHistoryAvailability == FlightHistoryAvailability.READY },
                             airportCatalogue = airportCatalogue, compactDetail = chrome.focusedNarrowDetail,
                             flight = state.savedFlights.firstOrNull { it.id == detail.flightId },
                             potentialHistoryAvailability = flightHistoryAvailability,

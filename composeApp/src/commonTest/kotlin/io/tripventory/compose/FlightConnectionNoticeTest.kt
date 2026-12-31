@@ -65,4 +65,26 @@ class FlightConnectionNoticeTest {
         cache.clearAll()
         assertTrue(cache.acceptances().isEmpty())
     }
+
+    @Test
+    fun aFreshEstimateChangesOnlyTheInboundGap() {
+        val session = FlightPulseSession()
+        val flights = listOf(inbound, outbound)
+        val data = io.tripventory.shared.api.FlightDetailTimesDto(
+            receivedAtUtc = "2028-05-01T08:30:00Z", revisedArrivalUtc = "2028-05-01T10:08:00Z",
+            departure = io.tripventory.shared.api.FlightStationDto("KRK", gate = "A24"),
+        )
+        session.record(inbound, data)
+        session.record(inbound, data.copy(receivedAtUtc = "2028-05-01T08:20:00Z", departure = null))
+        assertEquals("A24", session[inbound]?.gate)
+        val now = requireNotNull(session[inbound]).received
+        val notices = flightConnections(flights, airports, session.arrivals(flights, now))
+        assertEquals(42L, notices.getValue("a").minutes)
+        assertTrue(notices.getValue("a").estimated)
+        assertTrue(session.arrivals(flights, now + 300_000).isEmpty())
+        assertEquals(null, session[inbound.copy(rowVersion = 2)])
+        assertEquals(null, FlightPulseSession()[inbound])
+        session.record(inbound, null)
+        assertEquals(null, session[inbound])
+    }
 }

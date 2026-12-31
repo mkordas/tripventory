@@ -56,14 +56,20 @@ internal data class FlightConnection(
     val onward: String,
     val minutes: Long,
     val message: String,
+    val estimated: Boolean = false,
 )
 
 // Pair the full history before applying list filters. Hiding a leg must never create a new connection.
 internal fun flightConnections(
     flights: List<SavedFlightOption>,
     airports: Map<String, AirportSnapshotEntryDto>,
+    arrivals: Map<String, Long> = emptyMap(),
 ): Map<String, FlightConnection> {
-    val legs = flights.mapNotNull { it.plannedConnectionLeg() }
+    val legs = flights.mapNotNull { flight ->
+        val leg = flight.plannedConnectionLeg() ?: return@mapNotNull null
+        val revised = arrivals[flight.id]?.takeIf { flight.actualArrivalLocal == null && it > (leg.departureUtcMillis ?: Long.MAX_VALUE) }
+        if (revised != null) leg.copy(arrivalUtcMillis = revised) else leg
+    }
     if (legs.size < 2) return emptyMap()
     val places = legs.flatMap { listOf(it.originIata.uppercase(), it.destinationIata.uppercase()) }
         .distinct().mapNotNull { code ->
@@ -82,7 +88,7 @@ internal fun flightConnections(
             ConnectionRiskKind.CO_TERMINAL_TRANSFER -> UiTextAviation.CONNECTION_TRANSFER
         }
         val onward = numbers.getValue(b.id).ifBlank { "${b.originIata} → ${b.destinationIata}" }
-        a.id to FlightConnection(key, onward, risk.layoverMinutes, message)
+        a.id to FlightConnection(key, onward, risk.layoverMinutes, message, a.arrivalUtcMillis == arrivals[a.id])
     }
 }
 
@@ -97,11 +103,11 @@ internal fun OfflineReadCache.setAccepted(key: ConnectionAcceptance, accepted: B
 }
 
 @Composable
-internal fun FlightConnectionNotice(connection: FlightConnection, cache: OfflineReadCache, strings: UiStrings) {
+internal fun FlightConnectionNotice(connection: FlightConnection, cache: OfflineReadCache, strings: UiStrings, openFlight: (String) -> Unit) {
     val key = connection.key
     val focus = LocalFocusManager.current
     val fontScale = LocalDensity.current.fontScale.coerceAtLeast(1f)
-    var accepted by remember(cache, key) { mutableStateOf(key in cache.acceptances()) }
+    var accepted by remember(cache, key, connection.estimated) { mutableStateOf(!connection.estimated && key in cache.acceptances()) }
     Surface(
         modifier = Modifier.fillMaxWidth().padding(top = 8.dp).testTag("connection-risk-${key.inboundId}"),
         shape = RoundedCornerShape(16.dp),
@@ -121,7 +127,7 @@ internal fun FlightConnectionNotice(connection: FlightConnection, cache: Offline
                         TextButton(
                             onClick = {
                                 focus.clearFocus()
-                                if (cache.setAccepted(key, false)) accepted = false
+                                if (connection.estimated || cache.setAccepted(key, false)) accepted = false
                             },
                             contentPadding = contentPadding,
                             colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.primary),
@@ -154,12 +160,18 @@ internal fun FlightConnectionNotice(connection: FlightConnection, cache: Offline
                         }
                     }
                 } else {
-                    val messageText = strings.text(connection.message, connection.onward, key.from, connection.minutes, key.to)
+                    val source = if (connection.estimated) "AeroDataBox · " + strings.text(
+                        io.tripventory.compose.flight.journey.UiTextFlightJourney.SOURCE_ESTIMATED) + " · " else ""
+                    val messageText = source + strings.text(connection.message, connection.onward, key.from, connection.minutes, key.to)
                     val acceptButton: @Composable () -> Unit = {
+                        TextButton(onClick = { openFlight(key.outboundId) },
+                            modifier = Modifier.heightIn(min = 48.dp).testTag("pulse-onward-${key.inboundId}")) {
+                            Text(connection.onward)
+                        }
                         OutlinedButton(
                             onClick = {
                                 focus.clearFocus()
-                                if (cache.setAccepted(key, true)) accepted = true
+                                if (connection.estimated || cache.setAccepted(key, true)) accepted = true
                             },
                             shape = RoundedCornerShape(12.dp),
                             border = BorderStroke(1.dp, TripventorySemanticColors.warning.copy(alpha = 0.7f)),

@@ -123,7 +123,12 @@ internal fun FlightListItem(
                     flight.flightNumber.ifBlank { strings.text(UiTextAviation.FLIGHTD_NUMBER_UNKNOWN) },
                     style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold
                 )
-                if (shouldShowFlightStatusPill(flight, Clock.System.now())) FlightStatusPill(flight.status, strings)
+                val reading = LocalPulseSession.current?.get(flight)
+                val gate = if (reading != null && reading.fresh(pulseClock())) reading.gate else null
+                if (gate != null) {
+                    Text(strings.text(UiTextAviation.AIRPORT_GATE) + " " + gate, style = MaterialTheme.typography.labelLarge,
+                        color = MaterialTheme.colorScheme.primary, modifier = Modifier.testTag("pulse-list-gate"))
+                } else if (shouldShowFlightStatusPill(flight, Clock.System.now())) FlightStatusPill(flight.status, strings)
             }
             FlightFirstTimeMarks(flight, strings)
             if (flight.dateOnly) {

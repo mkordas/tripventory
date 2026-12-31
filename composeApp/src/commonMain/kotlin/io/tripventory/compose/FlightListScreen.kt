@@ -298,7 +298,7 @@ internal fun LazyListScope.flightHistoryItems(
         }
         items(entries, key = { it.id }) { flight ->
             FlightListItem(flight, airports, strings) { onOpen(flight.id) }
-            connections[flight.id]?.let { FlightConnectionNotice(it, readCache, strings) }
+            connections[flight.id]?.let { FlightConnectionNotice(it, readCache, strings, onOpen) }
         }
     }
 }

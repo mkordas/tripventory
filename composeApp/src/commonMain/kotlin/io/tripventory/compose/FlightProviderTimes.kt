@@ -5,7 +5,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.material3.TextButton
+import io.tripventory.shared.domain.parseInstantMillis
+import kotlinx.coroutines.launch
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -27,21 +30,67 @@ internal fun FlightProviderTimes(
 ) {
     if (flight.isCoarseHistorical || flight.flightNumber.isBlank() ||
         flight.status !in setOf("PLANNED", "COMPLETED")) return
-    var times by remember(api, flight.id, flight.rowVersion) { mutableStateOf<FlightDetailTimesDto?>(null) }
-    LaunchedEffect(api, flight.id, flight.rowVersion) {
-        if (!canRead()) return@LaunchedEffect
-        val result = try {
-            api.refreshDetailTimes(flight.id)
-        } catch (cancelled: CancellationException) {
-            throw cancelled
-        } catch (_: Exception) {
-            // Offline, older server or unavailable provider. The saved detail stays usable.
-            null
-        }
-        if (canRead()) times = result
-    }
-    val data = times ?: return
     androidx.compose.runtime.key(api, flight.id, flight.rowVersion) {
+        val scope = rememberCoroutineScope()
+        val session = LocalPulseSession.current
+        var times by remember { mutableStateOf<FlightDetailTimesDto?>(null) }
+        var loading by remember { mutableStateOf(false) }
+        var unavailable by remember { mutableStateOf(false) }
+        var changes by remember { mutableStateOf(emptyList<String>()) }
+        val now = pulseClock()
+        val data = times
+        val received = data?.receivedAtUtc?.let(::parseInstantMillis)
+        val age = received?.let { (now - it).coerceAtLeast(0) / 60_000 }
+        Column(Modifier.fillMaxWidth()) {
+            if (flight.status == "PLANNED" && changes.isNotEmpty() && !unavailable && age != null && age < 5) {
+                Text(strings.text(UiTextAviation.PULSE_GATE, changes.first().substringAfter(" · ")),
+                    modifier = Modifier.testTag("pulse-gate"), style = MaterialTheme.typography.headlineSmall,
+                    color = TripventorySemanticColors.warning)
+            }
+            val caption = when {
+                unavailable -> strings.text(UiTextAviation.PULSE_UNAVAILABLE)
+                age != null -> strings.text(UiTextAviation.PULSE_AGE, age)
+                else -> strings.text(UiTextAviation.PULSE_MANUAL)
+            }
+            Text(caption, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            TextButton(enabled = !loading, modifier = Modifier.testTag("pulse-refresh"), onClick = {
+                if (loading || !canRead()) return@TextButton
+                loading = true
+                scope.launch {
+                    try {
+                        val next = api.refreshDetailTimes(flight.id)?.takeIf { it.scheduledDeparture != null }
+                        if (!canRead()) return@launch
+                        session?.record(flight, next)
+                        unavailable = next == null
+                        val stamp = next?.receivedAtUtc?.let(::parseInstantMillis)
+                        if (next != null && (received == null || stamp != null && stamp > received)) {
+                            val before = data?.departure?.gate
+                            val after = next.departure?.gate
+                            if (before != null && after != null && before != after && stamp != null) {
+                                val local = next.receivedAtUtc.orEmpty().take(16).replace('T', ' ')
+                                changes = (listOf("$local UTC · $before → $after") + changes).take(12)
+                            } else if (after == null) changes = emptyList()
+                            times = next
+                        }
+                    } catch (cancelled: CancellationException) {
+                        throw cancelled
+                    } catch (_: Exception) {
+                        session?.record(flight, null)
+                        unavailable = true
+                    } finally {
+                        loading = false
+                    }
+                }
+            }) { Text(strings.text(UiTextAviation.PULSE_REFRESH)) }
+            if (changes.isNotEmpty()) {
+                var expanded by remember { mutableStateOf(false) }
+                TextButton(onClick = { expanded = !expanded }, modifier = Modifier.testTag("pulse-history")) {
+                    Text(strings.text(UiTextAviation.PULSE_HISTORY))
+                }
+                if (expanded) changes.forEach { Text(it, style = MaterialTheme.typography.bodyMedium) }
+            }
+        }
+        if (data == null || unavailable || age != null && age >= 5) return@key
         FlightProviderTimePanel(data, strings) {
             if (!canRead()) null else api.flightMedians(flight.id)?.takeIf { canRead() && it.delaysAvailable }?.delays
         }

@@ -101,6 +101,8 @@ class FlightsWebE2ETest : WebE2ESupport() {
         val id = JsonParser.parseString(flight).asJsonObject.get("id").asString
         mockProviderBriefing(id)
         openSeededFlight()
+        assertThat(page.locator("#flight-provider-times")).hasCount(0)
+        page.locator("#pulse-refresh").clickComposeInMainList()
         val panel = page.locator("#flight-provider-times")
         assertThat(panel).containsText("Airport local times")
         assertThat(panel).containsText("2020-05-01 08:15 → 2020-05-01 09:55")
@@ -149,6 +151,7 @@ class FlightsWebE2ETest : WebE2ESupport() {
             mockProviderBriefing(id)
             page.setViewportSize(390, 844)
             openSeededFlight()
+            page.locator("#pulse-refresh").clickComposeInMainList()
             for ((tag, value) in listOf(
                 "flight-provider-copy-departure-iata" to "KRK",
                 "flight-provider-copy-arrival-iata" to "FRA",
@@ -1420,6 +1423,8 @@ class FlightsWebE2ETest : WebE2ESupport() {
         undo.clickCompose()
         assertThat(accept).containsText("I accept the risk")
         assertThat(note).containsText("70 min at FRA before LH1028")
+        page.locator("#pulse-onward-$id").clickComposeInMainList()
+        assertThat(page.locator("#flight-detail-number")).containsText("LH1028")
     }
 
     @Test

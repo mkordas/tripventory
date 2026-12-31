@@ -20,6 +20,10 @@ data class FlightDetailTimesDto(
     val filedRoute: String? = null,
     val delaysAvailable: Boolean = false,
     val delays: List<FlightMedianDto> = emptyList(),
+    /** Receipt at the adapter, unchanged on cache hits. Not an airline issue time. */
+    val receivedAtUtc: String? = null,
+    val revisedDepartureUtc: String? = null,
+    val revisedArrivalUtc: String? = null,
 )
 
 @Serializable
