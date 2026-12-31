@@ -109,10 +109,12 @@ internal fun RadarRange(count: Int, limit: Int, change: (Int) -> Unit) {
     FlowRow(itemVerticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(LocalUiStrings.current.text("flight.radar_recent"), Modifier.padding(end = 4.dp),
             style = MaterialTheme.typography.labelLarge)
-        for (n in listOf(1, 3, 5).map { minOf(it, count) }.distinct()) {
-            val active = n == minOf(count, limit)
-            FilterChip(selected = active, onClick = { change(n) }, label = { Text(n.toString()) },
-                modifier = Modifier.heightIn(min = 48.dp).testTag("radar-range-$n").semantics { selected = active })
+        Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            for (n in listOf(1, 3, 5).map { minOf(it, count) }.distinct()) {
+                val active = n == minOf(count, limit)
+                FilterChip(selected = active, onClick = { change(n) }, label = { Text(n.toString()) },
+                    modifier = Modifier.heightIn(min = 48.dp).testTag("radar-range-$n").semantics { selected = active })
+            }
         }
     }
 }

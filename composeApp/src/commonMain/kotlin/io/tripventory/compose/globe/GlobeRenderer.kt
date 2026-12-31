@@ -473,9 +473,10 @@ internal class GlobeRenderer(
 
     private fun DrawScope.drawLabels(view: GlobeView, scene: GlobeScene, aircraftPx: Float, palette: GlobePalette, text: TextMeasurer, free: Rect?, pictured: Boolean, flags: FontFamily?) {
         val taken = mutableListOf<Rect>()
-        scene.aircraft?.takeIf { view.isVisible(it.position) }?.let { a ->
-            view.project(a.position)?.let { taken += Rect(it, aircraftPx * 0.55f) }
+        val plane = scene.aircraft?.takeIf { view.isVisible(it.position) }?.let { a ->
+            view.project(a.position)?.let { Rect(it, aircraftPx * 0.55f) }
         }
+        if (plane != null) taken += plane
         val style = TextStyle(color = palette.label, fontSize = 12.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.4.sp)
         val pads = Offset(8.dp.toPx(), 3.dp.toPx())
         val gap = 10.dp.toPx()
@@ -493,7 +494,14 @@ internal class GlobeRenderer(
             val options = listOf(
                 Offset(at.x - box.width / 2, at.y + gap), Offset(at.x - box.width / 2, at.y - gap - box.height),
                 Offset(at.x + gap, at.y - box.height / 2), Offset(at.x - gap - box.width, at.y - box.height / 2),
-            ).map { Rect(it, box) }
+            ).map { offset ->
+                // Near the edge, slide the top and bottom candidates inward before testing collisions.
+                val left = free?.left ?: 0f
+                val right = free?.right ?: size.width
+                val x = if (plane == null) offset.x else offset.x.coerceIn(left, maxOf(left, right - box.width))
+                Rect(Offset(x, offset.y), box)
+            }.filterNot { plane != null && plane.overlaps(it) }
+            if (options.isEmpty()) continue
             val best = options.minBy { rect ->
                 val area = free ?: Rect(0f, 0f, size.width, size.height)
                 val outside = rect.left < area.left || rect.top < area.top || rect.right > area.right || rect.bottom > area.bottom
