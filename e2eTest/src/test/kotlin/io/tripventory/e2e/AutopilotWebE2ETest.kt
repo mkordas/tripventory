@@ -99,10 +99,18 @@ class AutopilotWebE2ETest : WebE2ESupport() {
         page.locator("#autopilot-consent-inline").waitFor()
         page.locator("#autopilot-consent-foreground").clickComposeInMainList()
         page.locator("#autopilot-save-consents-btn").clickComposeInMainList()
+        // Saving collapses a Compose AnimatedVisibility panel. Its semantics can
+        // disappear before the underlying Trips canvas has settled.
+        page.locator("#autopilot-consent-inline").waitFor(
+            com.microsoft.playwright.Locator.WaitForOptions()
+                .setState(com.microsoft.playwright.options.WaitForSelectorState.HIDDEN)
+        )
         assertThat(page.locator("#autopilot-web-notice")).isVisible()
 
         // 3. Open full-screen Live Cockpit overlay and capture desktop & mobile evidence.
-        page.locator("#autopilot-open-atlas-btn").clickComposeInMainList()
+        // Reacquire the real, fully painted button after the consent transition.
+        // Do not retry the click or bypass the web-only consent/capture policy.
+        page.locator("#autopilot-open-atlas-btn").clickPaintedControl("main-scroll-list", reframeOnShift = true)
         val liveScreen = page.locator("#autopilot-live-screen")
         liveScreen.waitFor()
         assertThat(page.locator("#autopilot-live-map")).isVisible()

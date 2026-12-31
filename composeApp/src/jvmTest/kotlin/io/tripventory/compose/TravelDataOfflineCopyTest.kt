@@ -83,6 +83,27 @@ class TravelDataOfflineCopyTest {
         assertEquals("CDG", cache.load(OfflineReadCache.KEY_FLIGHTS, String.serializer()))
     }
 
+    @Test
+    fun diagnosticNeverReportsRawPrivateKeysOrFailureText() {
+        val events = mutableListOf<String>()
+        val observed = OfflineCopyStatus { events.add(it) }
+        val privateKey = "overview_stats_v3_private-date"
+        observed.record(privateKey, io.tripventory.shared.offline.store.LocalWriteResult.Failed("secret payload"))
+        observed.record(privateKey, io.tripventory.shared.offline.store.LocalWriteResult.Failed("secret payload"))
+        observed.record(privateKey, io.tripventory.shared.offline.store.LocalWriteResult.Stored)
+        observed.record(OfflineReadCache.KEY_OVERVIEW_PERIOD_KEYS,
+            io.tripventory.shared.offline.store.LocalWriteResult.Failed("period-index-receipt"))
+        observed.record(OfflineReadCache.KEY_FLIGHTS,
+            io.tripventory.shared.offline.store.LocalWriteResult.Failed("deferred"))
+        observed.recordDateOnlyReceipt(io.tripventory.shared.offline.DateOnlyReceiptState(
+            99, io.tripventory.shared.offline.DateOnlyReceiptStatus.Failed))
+        assertEquals(listOf("scope=overview-period outcome=other", "scope=overview-period outcome=stored",
+            "scope=overview-index outcome=period-index-receipt", "scope=flights outcome=deferred",
+            "scope=date-only outcome=receipt-Failed"), events)
+        assertEquals(UiText.OFFLINE_COPY_FAILED, observed.messageKey)
+    }
+
+
     private class TestStorage : OfflineCacheStorage {
         private val entries = mutableMapOf<String, String>()
         var rejectedValue: String? = null
