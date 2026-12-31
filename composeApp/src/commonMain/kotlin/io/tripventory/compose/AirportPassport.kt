@@ -80,7 +80,8 @@ internal data class AirportPassportFacts(
 internal data class AirportPassportData(
     val airport: AirportSnapshotEntryDto,
     val facts: AirportPassportFacts,
-    val publishedScoresAvailable: Boolean = false
+    val publishedScoresAvailable: Boolean = false,
+    val crownJewelIata: String? = null,
 )
 
 internal fun airportPassportFacts(iata: String, flights: List<SavedFlightOption>, historyComplete: Boolean = true): AirportPassportFacts {
@@ -157,6 +158,7 @@ internal fun AirportPassport(
     boardContent: @Composable () -> Unit,
     extraDetails: @Composable () -> Unit,
     knowledge: AirportKnowledgeDto? = null,
+    crownJewelReason: String? = null,
     onOpenUrl: (String) -> Unit = {},
 ) {
     val strings = LocalUiStrings.current
@@ -176,7 +178,7 @@ internal fun AirportPassport(
         rememberAirportWeatherSource(), strings, "airport-passport-weather"
     ) { weather, _ ->
         BoxWithConstraints(Modifier.fillMaxWidth().testTag("airport-passport")) {
-            val wide = airportPassportUsesTwoColumns(maxWidth.value, LocalDensity.current.fontScale, hasClock || weather != null || (hasVisits && hasKnowledge))
+            val wide = airportPassportUsesTwoColumns(maxWidth.value, LocalDensity.current.fontScale, crownJewelReason != null || hasClock || weather != null || (hasVisits && hasKnowledge))
             val scoreData = data?.takeIf { it.airport.geoEntityId == airport.geoEntityId }
             val wideRated = wide && scoreData?.airport?.score != null
             val identity: @Composable () -> Unit = {
@@ -190,18 +192,21 @@ internal fun AirportPassport(
                             identity()
                             // When there is no personal history, practical airport information
                             // belongs under the identity instead of leaving an empty primary column.
-                            if (!hasVisits) AirportPassportKnowledge(knowledgeGroups, onOpenUrl, resetKey = knowledge)
+                            if (crownJewelReason != null) AirportPassportStrip(profile, weather, hasClock)
+                            else if (!hasVisits) AirportPassportKnowledge(knowledgeGroups, onOpenUrl, resetKey = knowledge)
                         }
                         Column(Modifier.weight(0.4f).testTag("airport-passport-right"), verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                            AirportPassportStrip(profile, weather, hasClock)
+                            if (crownJewelReason != null) AirportPassportCrownJewel(crownJewelReason)
+                            else AirportPassportStrip(profile, weather, hasClock)
                             if (!wideRated) AirportPassportScore(scoreData)
-                            if (hasVisits) AirportPassportKnowledge(knowledgeGroups, onOpenUrl, resetKey = knowledge)
+                            if (crownJewelReason != null || hasVisits) AirportPassportKnowledge(knowledgeGroups, onOpenUrl, resetKey = knowledge)
                             if (!wideRated && !profile.hasFlightBoard) connections()
                         }
                     }
                 } else {
                     Column(Modifier.fillMaxWidth().testTag("airport-passport-left"), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                         identity()
+                        crownJewelReason?.let { AirportPassportCrownJewel(it) }
                         AirportPassportScore(scoreData)
                         AirportPassportKnowledge(knowledgeGroups, onOpenUrl, resetKey = knowledge)
                         AirportPassportStrip(profile, weather, hasClock)
@@ -266,6 +271,21 @@ internal fun AirportPassportScore(data: AirportPassportData?) {
                 ),
                 airport = true
             )
+        }
+    }
+}
+
+@Composable
+private fun AirportPassportCrownJewel(reason: String) {
+    val strings = LocalUiStrings.current
+    Card(
+        modifier = Modifier.fillMaxWidth().testTag("airport-passport-crown-jewel"),
+        shape = MaterialTheme.shapes.medium,
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+    ) {
+        Column(Modifier.fillMaxWidth().padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(strings.text(UiTextAviation.SET_CROWN_JEWELS), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.SemiBold)
+            Text(reason, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

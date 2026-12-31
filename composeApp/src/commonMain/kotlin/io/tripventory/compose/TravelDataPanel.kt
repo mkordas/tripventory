@@ -204,6 +204,7 @@ internal fun CollectionsCard(
     onOpenEvidenceTarget: ((io.tripventory.shared.api.EvidenceTargetDto, io.tripventory.compose.explore.EvidenceReturnContext) -> Unit)? = null,
     onSystemCollections: ((Map<String, String>) -> Unit)? = null,
     onCountrySealCollections: ((List<CollectionDto>) -> Unit)? = null,
+    onLayoutSettled: ((Boolean) -> Unit)? = null,
 ) {
     val strings = LocalUiStrings.current
     val scope = rememberCoroutineScope()
@@ -244,6 +245,7 @@ internal fun CollectionsCard(
     var memberLoadError by remember(accountNamespace, selectedCollection) { mutableStateOf(false) }
     var memberLoadVersion by remember(accountNamespace, selectedCollection) { mutableStateOf(0) }
     var collectionsLoadVersion by remember(accountNamespace) { mutableStateOf(0) }
+    var collectionsListSettled by remember(accountNamespace, active, api) { mutableStateOf(false) }
     var memberSummaries by remember(accountNamespace, selectedCollection) { mutableStateOf<Map<String, ExperienceSummaryDto?>>(emptyMap()) }
     val defaultTimingMonth = remember { Clock.System.todayIn(TimeZone.currentSystemDefault()).monthNumber }
     var selectedTimingMonth by remember(accountNamespace, selectedCollection) { mutableStateOf<Int?>(defaultTimingMonth) }
@@ -252,6 +254,7 @@ internal fun CollectionsCard(
 
     suspend fun refreshCollections() {
         val version = ++collectionsLoadVersion
+        collectionsListSettled = false
         cancellableRunCatching { api.listCollections() }.onSuccess { list ->
             if (version == collectionsLoadVersion) {
                 collections = list
@@ -261,6 +264,7 @@ internal fun CollectionsCard(
                 }
             }
         }.onFailure { if (version == collectionsLoadVersion && collections.isEmpty()) message = strings.text(UiText.LOAD_COLLECTIONS_FAILED) }
+        if (version == collectionsLoadVersion) collectionsListSettled = true
     }
     fun requestMemberPage(cursors: List<String?> = listOf(null), scrollToStart: Boolean = false) {
         // Invalidate immediately, before the next effect starts, so a late reply cannot restore old rows.
@@ -275,6 +279,7 @@ internal fun CollectionsCard(
 
     LaunchedEffect(api, active) { if (active) refreshCollections() }
     val timingSnapshotRevision = placeCatalogue?.snapshotUpdates?.collectAsState()?.value
+    var summariesSettled by remember(members, placeCatalogue, timingSnapshotRevision, selectedCollection) { mutableStateOf(false) }
     LaunchedEffect(members, placeCatalogue, timingSnapshotRevision) {
         val catalogue = placeCatalogue
         if (catalogue == null || members.isEmpty()) {
@@ -284,6 +289,15 @@ internal fun CollectionsCard(
                 .getOrDefault(emptyList())
             memberSummaries = entries.associate { it.geoEntityId to it.explore?.experience }
         }
+        summariesSettled = true
+    }
+    // Country Log is below this card. Its anchor must wait for the real list,
+    // selected member page and the derived timing row, including empty/error.
+    val layoutSettled = active && collectionsListSettled &&
+        (selected == null || memberLoadError || (membersLoaded && (members.isEmpty() || summariesSettled)))
+    val latestLayoutSettled by androidx.compose.runtime.rememberUpdatedState(onLayoutSettled)
+    LaunchedEffect(active, layoutSettled, accountNamespace) {
+        latestLayoutSettled?.invoke(layoutSettled)
     }
     LaunchedEffect(api, active, selected?.id, memberFilter, memberPageCursors, memberReload, strings.language.code) {
         val id = selected?.id ?: return@LaunchedEffect

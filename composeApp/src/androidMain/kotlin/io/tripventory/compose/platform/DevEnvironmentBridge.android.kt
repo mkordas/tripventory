@@ -12,3 +12,7 @@ actual fun platformSubscribeDevEvents(
     onMessage: (String) -> Unit,
     onDisconnected: () -> Unit
 ): () -> Unit = {}
+
+internal actual fun platformRecordOverviewDisclosureLayout(
+    tag: String, x: Double, y: Double, width: Double, height: Double,
+) = Unit

@@ -26,6 +26,54 @@ if (enableCoverage && !webOnly && !iosSimOnly) {
     apply(plugin = libs.plugins.kover.get().pluginId)
 }
 
+// Overview and offline routes need membership even when a Web resource fetch is unavailable.
+val generateAirportCrownJewels = tasks.register("generateAirportCrownJewels") {
+    val edition = layout.projectDirectory.file("src/commonMain/composeResources/files/catalogue/airport-crown-jewels-1.tsv")
+    val sources = layout.buildDirectory.dir("generated/airportCrownJewels")
+    val reasonLocales = listOf("en", "de", "es", "fr", "it", "pl", "pt")
+    val reasonFiles = reasonLocales.associateWith { locale ->
+        layout.projectDirectory.file("src/commonMain/composeResources/files/catalogue/airport-crown-jewels-1-i18n/$locale.properties")
+    }
+    inputs.file(edition).withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.files(reasonFiles.values).withPathSensitivity(PathSensitivity.RELATIVE)
+    outputs.dir(sources)
+    doLast {
+        val lines = edition.asFile.readLines().filter(String::isNotBlank)
+        require(lines.first() == "iata\treason_kind")
+        val rows = lines.drop(1).map { line ->
+            require(line.matches(Regex("[A-Z]{3}\\t(SETTING|APPROACH|HISTORY)")))
+            line.split('\t')
+        }
+        require(rows.isNotEmpty() && rows.distinctBy { it.first() }.size == rows.size)
+        val output = sources.get().file("AirportCrownJewelEdition.kt").asFile
+        output.parentFile.mkdirs()
+        output.bufferedWriter().use { writer ->
+            writer.appendLine("package io.tripventory.compose")
+            writer.appendLine("internal val airportCrownJewelEdition = listOf(")
+            for ((iata, reason) in rows) writer.appendLine("    AirportCrownJewel(\"$iata\", \"$reason\"),")
+            writer.appendLine(")")
+            // Embed the exact source bytes as Kotlin text. JVM/native and a cold
+            // offline Wasm airport card must resolve the same localized reasons.
+            writer.appendLine("internal val airportCrownJewelReasonProperties = mapOf(")
+            for ((locale, file) in reasonFiles) {
+                val escaped = buildString {
+                    file.asFile.readText(Charsets.UTF_8).forEach { char ->
+                        when (char) {
+                            '"', '\\', '$' -> append('\\').append(char)
+                            '\n' -> append("\\n")
+                            '\r' -> append("\\r")
+                            '\t' -> append("\\t")
+                            else -> if (char.code < 32) append("\\u").append(char.code.toString(16).padStart(4, '0')) else append(char)
+                        }
+                    }
+                }
+                writer.append("    \"").append(locale).append("\" to \"").append(escaped).appendLine("\",")
+            }
+            writer.appendLine(")")
+        }
+    }
+}
+
 // Web painterResource normally fetches each vector on first display, possibly after going offline.
 val generateOfflineTrophies = tasks.register("generateOfflineTrophies") {
     val trophyDrawables = fileTree("src/commonMain/composeResources/drawable") { include("trophy_*.xml") }
@@ -123,6 +171,7 @@ kotlin {
             named("jvmMain") { kotlin.srcDir("src/androidJvm/kotlin") }
             if (!jvmOnly) named("androidMain") { kotlin.srcDir("src/androidJvm/kotlin") }
         }
+        commonMain.get().kotlin.srcDir(generateAirportCrownJewels)
         commonMain.dependencies {
             implementation(project(":shared"))
             implementation(libs.compose.runtime)
