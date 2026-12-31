@@ -115,14 +115,15 @@ class AutopilotWebE2ETest : WebE2ESupport() {
                 assertEquals(dimensions, "${video.get("width").asInt}x${video.get("height").asInt}")
                 assertTrue(!Regex("location|latitude|longitude|gps|flight gps", RegexOption.IGNORE_CASE).containsMatchIn(meta))
                 val pts = probe("ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries",
-                    "packet=pts_time", "-of", "csv=p=0", file).lineSequence().mapNotNull { it.trim().toDoubleOrNull() }.toList()
-                assertTrue(pts.size >= seconds)
+                    "packet=pts_time", "-of", "default=noprint_wrappers=1:nokey=1", file)
+                    .lineSequence().mapNotNull { it.trim().trimEnd(',').toDoubleOrNull() }.toList()
+                assertTrue(pts.size >= seconds, "Expected >= $seconds packets in $ratio/${seconds}s, got ${pts.size} (range=${pts.minOrNull()}..${pts.maxOrNull()})")
                 assertEquals(seconds.toDouble(), pts.max() - pts.min(), maxOf(0.5, seconds * 0.02))
                 // Exclude the progress bar and closing card. Reject a frozen route even if timestamps advance.
                 val hashes = probe("ffmpeg", "-v", "error", "-i", file, "-vf",
                     "fps=2,crop=iw:ih-64:0:32,scale=96:96", "-f", "framemd5", "-")
                     .lineSequence().filter { it.startsWith("0,") }.map { it.substringAfterLast(',').trim() }.toList()
-                assertTrue(hashes.size >= 2 * seconds - 3)
+                assertTrue(hashes.size >= 2 * seconds - 3, "Expected >= ${2 * seconds - 3} framemd5 entries in $ratio/${seconds}s, got ${hashes.size}")
                 for (third in 0..2) {
                     val section = hashes.subList(third * hashes.size / 3, (third + 1) * hashes.size / 3)
                     assertTrue(section.distinct().size > 1, "Frozen route in third $third of $ratio / $seconds")

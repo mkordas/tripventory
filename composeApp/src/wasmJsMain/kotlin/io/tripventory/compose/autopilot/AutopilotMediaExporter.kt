@@ -162,7 +162,7 @@ actual object AutopilotMediaExporter {
                 }
                 draw(0f)
                 val start = clock.markNow()
-                val animationMs = durationMs - 150L
+                val animationMs = durationMs - 60L
                 while (true) {
                     val elapsed = start.elapsedNow().inWholeMilliseconds
                     if (elapsed >= animationMs) break
@@ -171,7 +171,7 @@ actual object AutopilotMediaExporter {
                     kotlinx.coroutines.delay(remaining.coerceAtLeast(16L))
                 }
                 draw(1f)
-                kotlinx.coroutines.delay((durationMs - start.elapsedNow().inWholeMilliseconds).coerceAtLeast(45L))
+                kotlinx.coroutines.delay((durationMs - start.elapsedNow().inWholeMilliseconds).coerceAtLeast(50L))
                 if (cancelled) throw CancellationException("Export cancelled")
                 check(command("finish") >= 0)
                 awaitState(3)
