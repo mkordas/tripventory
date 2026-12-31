@@ -277,9 +277,7 @@ class FlightShareService(
             nearbyExpiresAt = null,
             createdAt = now,
         )
-        sessions.insertSession(session)
-        persistLegs(sessionId, ownedFlights)
-
+        var persisted = false
         val alreadyInvited = audience.alreadyInvitedOrJoinedPeerIdsForFlight(userId, flightId)
         val undoUntil = request.delayedUndoSeconds.coerceIn(0, 30).takeIf { it > 0 }?.let { now.plusSeconds(it.toLong()) }
         val suggestedRole = if (request.role == ShareParticipantRole.FOLLOWER) ShareParticipantRole.FOLLOWER else ShareParticipantRole.CO_TRAVELLER
@@ -298,6 +296,11 @@ class FlightShareService(
             }
             if (recipientId in alreadyInvited) {
                 return@map RecipientSendOutcomeDto(rawRecipient, "ALREADY_INVITED")
+            }
+            if (!persisted) {
+                sessions.insertSession(session)
+                persistLegs(sessionId, ownedFlights)
+                persisted = true
             }
             val inv = InvitationRow(
                 id = UUID.randomUUID(),
@@ -322,7 +325,7 @@ class FlightShareService(
             sessionId = sessionId.toString(),
             outcomes = outcomes,
             createdPublicLink = false,
-            undoUntilUtc = undoUntil?.toString(),
+            undoUntilUtc = undoUntil?.takeIf { persisted }?.toString(),
         )
     }
 

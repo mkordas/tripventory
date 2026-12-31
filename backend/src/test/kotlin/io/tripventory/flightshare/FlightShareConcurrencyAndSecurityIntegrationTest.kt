@@ -493,6 +493,19 @@ class FlightShareConcurrencyAndSecurityIntegrationTest {
         assertThrows(ForbiddenException::class.java) { recurringService.updateRecurringShareStatus(host, shareId, "ACTIVE") }
         recurringService.updateRecurringShareStatus(parent, shareId, "ACTIVE")
 
+        // A private flight must not be delivered even briefly to an already active follower.
+        manualFlights.create(
+            host,
+            ManualFlightCommand(
+                clientMutationId = UUID.randomUUID(), flightNumber = "LO3904",
+                originIata = "KRK", destinationIata = "ALC",
+                departure = ManualFlightMoment("2027-10-09T09:00"),
+                arrival = ManualFlightMoment("2027-10-09T12:30"),
+                status = FlightStatus.PLANNED, excludeFromRecurringSharing = true,
+            ),
+        )
+        assertTrue(shareService.getInbox(parent).followingFlights.isEmpty())
+
         // Real delivery: creating a NEW PLANNED flight automatically delivers it as read-only DIRECT_ONLY follower.
         val newFlight = createFlight(host, "LO3905", "KRK", "ALC", "2027-10-10T09:00", "2027-10-10T12:30")
         val delivered = shareService.getInbox(parent).followingFlights

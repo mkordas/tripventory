@@ -144,7 +144,7 @@ class GuestFlightShareHtmlRenderer {
       '</div></section>';
     root.classList.remove('hidden');
     ${liveRefreshScript()}
-    watchCard(() => gt);
+    watchCard(() => gt, true);
     const out = document.getElementById('r-result');
     document.getElementById('r-ics').addEventListener('click', () => downloadIcs(visibleLegs.map(l => l.legId)));
     document.getElementById('r-copy').addEventListener('click', async () => {
@@ -453,15 +453,17 @@ class GuestFlightShareHtmlRenderer {
     return lines.length ? lines.join('\n') : ${jsString(defaultCopyLine)};
   }
 
+  let mutationRevision = 0;
   async function restoreState(){
     if (!currentGuestToken) return;
     const startingToken = currentGuestToken;
+    const startingRevision = mutationRevision;
     try {
       const res = await fetch('/api/v1/public/flights/' + encodeURIComponent(token), {
         headers: { 'Tripventory-Guest-Token': currentGuestToken },
         cache: 'no-store'
       });
-      if (currentGuestToken !== startingToken) return;
+      if (currentGuestToken !== startingToken || startingRevision !== mutationRevision) return;
       if (!res.ok && res.status !== 404 && res.status !== 410) throw Error();
       if (!res.ok) {
         clearActive();
@@ -469,7 +471,7 @@ class GuestFlightShareHtmlRenderer {
         return;
       }
       const data = await res.json();
-      if (currentGuestToken !== startingToken) return;
+      if (currentGuestToken !== startingToken || startingRevision !== mutationRevision) return;
       if (data.guestRole) {
         showActive(data.guestRole, data.guestNickname || '', data.acceptedLegIds || []);
       } else {
@@ -481,6 +483,7 @@ class GuestFlightShareHtmlRenderer {
   }
 
   async function join(role){
+    mutationRevision++;
     const legIds = selectedLegIds();
     const allCbs = document.querySelectorAll('.leg-cb');
     if (allCbs.length > 0 && legIds.length === 0) {
@@ -556,6 +559,7 @@ class GuestFlightShareHtmlRenderer {
   }
 
   async function leave(){
+    mutationRevision++;
     if (!currentGuestToken) return;
     try {
       const res = await fetch('/api/v1/public/flights/' + encodeURIComponent(token) + '/guest-join', {
@@ -601,12 +605,12 @@ class GuestFlightShareHtmlRenderer {
 
     // Fetch only from the same origin. Replace presentation nodes, never the active form or scripts.
     private fun liveRefreshScript() = """
-  function watchCard(credential){
+  function watchCard(credential, resumed = false){
     let timer, controller, stopped = false, retry = 30000;
     async function refresh(){
       clearTimeout(timer);
       if (controller) controller.abort();
-      if (document.hidden || stopped) return;
+      if (document.hidden || stopped || (resumed && !credential())) return;
       const snapshot = credential();
       const request = controller = new AbortController();
       const changed = () => controller !== request || request.signal.aborted || snapshot !== credential();
@@ -625,6 +629,7 @@ class GuestFlightShareHtmlRenderer {
         if (!response.ok) throw Error();
         const doc = new DOMParser().parseFromString(await response.text(), 'text/html');
         if (changed()) return;
+        if (doc.getElementById("closed-note") && !resumed && !document.getElementById("closed-note")) { location.reload(); return; }
         for (const id of ['guest-flight-status','guest-flight-card']) {
           const selector = '[data-testid="' + id + '"]';
           const next = doc.querySelector(selector), prev = document.querySelector(selector);

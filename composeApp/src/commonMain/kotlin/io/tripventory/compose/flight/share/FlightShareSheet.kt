@@ -179,6 +179,7 @@ internal fun FlightShareSheetBody(
     var liveStatus by remember(flightId) { mutableStateOf("ACTIVE") }
     var liveAcceptedCount by remember(flightId) { mutableIntStateOf(0) }
     var liveJoinRequests by remember(flightId) { mutableStateOf<List<HostJoinRequestDto>>(emptyList()) }
+    var lastBatchNotice by remember(flightId) { mutableStateOf<String?>(null) }
     var notice by remember(flightId) { mutableStateOf<String?>(null) }
     var noticeIsError by remember(flightId) { mutableStateOf(false) }
     var busy by remember(flightId) { mutableStateOf(false) }
@@ -303,8 +304,9 @@ internal fun FlightShareSheetBody(
                         lastBatchRole = effectiveRole,
                     )
                     val skipped = res.outcomes.size - sent.size
-                    if (sent.isNotEmpty() && skipped == 0) setNotice(strings.text(UiTextFlyTogether.SEND_SUCCESS), false)
-                    else setNotice(strings.text(UiTextFlyTogether.SEND_PARTIAL, sent.size, skipped), true)
+                    val summary = strings.text(UiTextFlyTogether.RESULT, sent.size, skipped)
+                    lastBatchNotice = summary
+                    setNotice(summary, skipped != 0)
                     reloadContext()
                 }
                 .onFailure {
@@ -473,7 +475,7 @@ internal fun FlightShareSheetBody(
         }
 
         val undoOpen = selection.isUndoWindowOpen(Clock.System.now().epochSeconds)
-        val showInlineSentUndo = view == ShareSheetView.MAIN && undoOpen && !noticeIsError && notice == strings.text(UiTextFlyTogether.SEND_SUCCESS)
+        val showInlineSentUndo = view == ShareSheetView.MAIN && undoOpen && notice == lastBatchNotice
 
         when (view) {
             ShareSheetView.QR_HOST -> {
@@ -901,7 +903,7 @@ internal fun FlightShareSheetBody(
                             horizontalArrangement = Arrangement.SpaceBetween,
                         ) {
                             Text(
-                                strings.text(UiTextFlyTogether.SEND_SUCCESS),
+                                lastBatchNotice ?: strings.text(UiTextFlyTogether.SEND_SUCCESS),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSecondaryContainer,
                                 modifier = Modifier.weight(1f),

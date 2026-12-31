@@ -54,6 +54,7 @@ data class ManualFlightCommand(
     val departureSpanStart: String? = null,
     /** Closed inclusive span end (`YYYY-MM-last` for MONTH; `YYYY-12-31` for YEAR). */
     val departureSpanEnd: String? = null,
+    val excludeFromRecurringSharing: Boolean = false,
 )
 
 data class ManualFlightResult(val activity: FlightActivity?, val created: Boolean, val dateOnly: DateOnlyFlight? = null) {
@@ -151,7 +152,7 @@ class ManualFlightService(
             provenance = if (completed) FlightFieldProvenance(actualDeparture = "MANUAL_USER", actualArrival = "MANUAL_USER") else FlightFieldProvenance()
         )
         val saved = repository.saveWithAirports(activity, origin.airport.geoEntityId, destination.airport.geoEntityId)
-        if (command.status == FlightStatus.PLANNED) {
+        if (command.status == FlightStatus.PLANNED && !command.excludeFromRecurringSharing) {
             eventPublisher?.publishEvent(PlannedFlightCreatedEvent(userId = userId, flightId = saved.id))
         }
         return ManualFlightResult(saved, created = true)

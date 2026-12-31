@@ -207,8 +207,16 @@ internal fun FlightsInboxAndFollowingSection(
             }
             Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
                 Column(Modifier.fillMaxWidth().padding(16.dp).testTag("fly-recurring-${share.shareId}")) {
-                    Text(strings.text(UiTextFlyTogether.RECURRING_TITLE), style = MaterialTheme.typography.labelMedium)
-                    Text((if (incoming) "← " else "→ ") + share.peerDisplayName, style = MaterialTheme.typography.titleMedium)
+                    val stateLabel = when (share.status) {
+                        "ACTIVE" -> UiTextFlyTogether.ACTIVE
+                        "PAUSED" -> UiTextFlyTogether.PAUSED
+                        else -> UiTextFlyTogether.WAITING
+                    }
+                    Text(strings.text(stateLabel), style = MaterialTheme.typography.labelMedium)
+                    Text(
+                        strings.text(if (incoming) UiTextFlyTogether.INCOMING else UiTextFlyTogether.OUTGOING, share.peerDisplayName),
+                        style = MaterialTheme.typography.titleMedium,
+                    )
                     FlowRow {
                         if (share.status == "PENDING" && incoming) {
                             Button(onClick = { change("ACTIVE") }, enabled = busyId == null) {

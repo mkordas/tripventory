@@ -205,11 +205,14 @@ internal fun FlightShareManagePanel(
                     val id = primaryLeg.flightId
                     val excluded = id in share.excludedFlightIds
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(share.peerDisplayName + " · " + primaryLeg.flightNumber, modifier = Modifier.weight(1f))
-                        androidx.compose.material3.Switch(checked = !excluded, enabled = !busy, onCheckedChange = { enabled ->
+                        Text(
+                            share.peerDisplayName + " · " + primaryLeg.flightNumber.ifBlank { strings.text(UiTextFlyTogether.THIS_FLIGHT) } + "\n" + strings.text(UiTextFlyTogether.PRIVATE_FLIGHT),
+                            modifier = Modifier.weight(1f),
+                        )
+                        androidx.compose.material3.Switch(checked = excluded, enabled = !busy, onCheckedChange = { omit ->
                             onBusyChanged(true)
                             scope.launch {
-                                runShareCall { api.setRecurringExclusion(share.shareId, id, !enabled) }
+                                runShareCall { api.setRecurringExclusion(share.shareId, id, omit) }
                                     .onSuccess { reloadRecurring(); onReload() }
                                     .onFailure { onNotice(strings.text(UiTextFlyTogether.ACTION_FAILED), true) }
                                 onBusyChanged(false)

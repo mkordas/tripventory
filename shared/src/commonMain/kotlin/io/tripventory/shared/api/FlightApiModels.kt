@@ -75,6 +75,7 @@ data class ManualFlightDto(
     val departureSpanStart: String? = null,
     /** Closed inclusive span end (`YYYY-MM-last` for `MONTH`; `YYYY-12-31` for `YEAR`); null for exact-day/timed rows. */
     val departureSpanEnd: String? = null,
+    val excludeFromRecurringSharing: Boolean = false,
 )
 
 @Serializable
