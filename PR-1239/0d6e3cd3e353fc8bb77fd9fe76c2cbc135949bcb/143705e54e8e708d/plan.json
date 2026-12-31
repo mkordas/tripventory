@@ -1,7 +1,7 @@
 {
   "pr": 1239,
-  "head": "ba4618ac44f7d695b13bc19a0bf5c61b5952fcc5",
-  "revision": "ba4618ac44f7d695b13bc19a0bf5c61b5952fcc5",
+  "head": "0d6e3cd3e353fc8bb77fd9fe76c2cbc135949bcb",
+  "revision": "0d6e3cd3e353fc8bb77fd9fe76c2cbc135949bcb",
   "spec": "auto",
   "views": [
     "dark-only-overview-wide",
@@ -11,6 +11,10 @@
     "overview-collected-emblem-wide-dark",
     "flight-list-wide",
     "flight-list-phone",
+    "quick-capture-wide",
+    "quick-capture-phone",
+    "quick-story-wide",
+    "quick-story-phone",
     "trips-wide",
     "trips-phone",
     "road-trip-equivalent-wide",
@@ -40,6 +44,10 @@
     "overview-empty-phone": "mobile",
     "overview-first-atlas-phone": "mobile",
     "overview-collected-emblem-wide-dark": "desktop",
+    "quick-capture-wide": "desktop",
+    "quick-capture-phone": "mobile",
+    "quick-story-wide": "desktop",
+    "quick-story-phone": "mobile",
     "road-trip-named-gpx-ready": "desktop",
     "road-trip-queued-wide": "desktop",
     "road-trip-queued-phone": "mobile",
@@ -58,5 +66,5 @@
     "trips-compact-capture-phone": "mobile",
     "trips-visits-capture-phone": "mobile"
   },
-  "key": "fe0461d16f88519d"
+  "key": "143705e54e8e708d"
 }
