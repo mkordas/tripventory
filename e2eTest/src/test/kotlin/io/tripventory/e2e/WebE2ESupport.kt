@@ -43,6 +43,39 @@ internal fun isDisconnectedSnapshotRead(method: String, url: String, failure: St
 internal fun isDisconnectedSnapshotConsole(url: String, message: String, expectedUrl: String?): Boolean =
     expectedUrl != null && url == expectedUrl && message == "Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
 
+internal data class OverviewDisclosureRect(val x: Double, val y: Double, val width: Double, val height: Double) {
+    fun inside(clip: OverviewDisclosureRect): Boolean = width > 0.0 && height > 0.0 &&
+        x >= clip.x && x + width <= clip.x + clip.width && y >= clip.y && y + height <= clip.y + clip.height
+
+    fun unchanged(before: OverviewDisclosureRect?): Boolean = before != null &&
+        kotlin.math.abs(before.x - x) < 1.0 && kotlin.math.abs(before.y - y) < 1.0 &&
+        kotlin.math.abs(before.width - width) < 1.0 && kotlin.math.abs(before.height - height) < 1.0
+}
+
+/** Native semantics identify an enabled trigger; its rectangle is diagnostic only.
+ * The Compose layout witness is the physical pointer authority. */
+internal data class OverviewDisclosureWitness(
+    val route: String,
+    val actual: OverviewDisclosureRect?,
+    val mirror: OverviewDisclosureRect?,
+    val list: OverviewDisclosureRect?,
+    val clip: OverviewDisclosureRect?,
+    val enabled: Boolean,
+)
+
+internal fun revalidateOverviewDisclosure(
+    previous: OverviewDisclosureWitness, current: OverviewDisclosureWitness,
+): OverviewDisclosureRect? {
+    val target = current.actual ?: return null
+    val clip = current.clip ?: return null
+    val list = current.list ?: return null
+    if (previous.route != "#/overview" || current.route != previous.route ||
+        !previous.enabled || !current.enabled || !target.unchanged(previous.actual) ||
+        !list.unchanged(previous.list) || !clip.unchanged(previous.clip) ||
+        !target.inside(clip) || previous.actual?.inside(previous.clip ?: return null) != true) return null
+    return target
+}
+
 /** The actual outlined disclosure has a continuous contrasting rim on both long edges. */
 internal fun hasOverviewDisclosureOutline(image: java.awt.image.BufferedImage): Boolean {
     val width = image.width
@@ -880,10 +913,9 @@ abstract class WebE2ESupport {
             "main-scroll-list", toggleId, contentId, "explore-hub", "explore-map-screen",
             "first-atlas-skip", "explore-ledger-screen", "explore-ledger-loading", "navigation-overview",
         ).joinToString(", ") { "#$it" })
-        data class Rect(val x: Double, val y: Double, val width: Double, val height: Double)
-        data class Node(val id: String, val rect: Rect?, val enabled: Boolean)
+        data class Node(val id: String, val rect: OverviewDisclosureRect?, val enabled: Boolean)
         data class Snapshot(val nodes: List<Node>, val width: Double, val height: Double, val route: String,
-                            val actualDisclosure: Rect?)
+                            val actualDisclosure: OverviewDisclosureRect?)
         fun sample(deadline: Long): Snapshot? {
             val remainingMillis = (deadline - System.nanoTime()) / 1_000_000L
             if (remainingMillis <= 0L) return null
@@ -940,11 +972,11 @@ abstract class WebE2ESupport {
             val nodes = rows.map { row ->
                 val data = row as Map<*, *>
                 val values = (data["rect"] as? List<*>)?.map { (it as Number).toDouble() }
-                Node(data["id"] as String, values?.let { Rect(it[0], it[1], it[2], it[3]) }, data["enabled"] == true)
+                Node(data["id"] as String, values?.let { OverviewDisclosureRect(it[0], it[1], it[2], it[3]) }, data["enabled"] == true)
             }
             val actual = (result["actualDisclosure"] as? List<*>)?.map { (it as Number).toDouble() }
                 ?.takeIf { it.size == 4 && it.all { value -> value.isFinite() } && it[2] > 0 && it[3] > 0 }
-                ?.let { Rect(it[0], it[1], it[2], it[3]) }
+                ?.let { OverviewDisclosureRect(it[0], it[1], it[2], it[3]) }
             return Snapshot(nodes, (result["width"] as Number).toDouble(), (result["height"] as Number).toDouble(),
                 result["route"] as String, actual)
         }
@@ -952,35 +984,35 @@ abstract class WebE2ESupport {
         fun List<Node>.bounds(id: String) = singleOrNull { it.id == id }?.rect
         fun List<Node>.contentMounted() = count("explore-map-screen") == 0 &&
             count("explore-hub") == 1 && count(contentId) == 1
-        fun Rect.placedWithin(viewport: Rect): Boolean =
+        fun OverviewDisclosureRect.placedWithin(viewport: OverviewDisclosureRect): Boolean =
             // A lazy precomposed but unplaced node can export bounds at the list
             // origin. Do not treat it as an action target OR a direction witness.
             kotlin.math.abs(x - viewport.x) >= 1.0 || kotlin.math.abs(y - viewport.y) >= 1.0
-        fun clippedViewport(viewport: Rect, snapshot: Snapshot): Rect {
+        fun clippedViewport(viewport: OverviewDisclosureRect, snapshot: Snapshot): OverviewDisclosureRect {
             val nav = snapshot.nodes.bounds("navigation-overview")
             val phoneDockTop = nav?.y?.takeIf { it >= snapshot.height / 2.0 } ?: snapshot.height
             val left = maxOf(0.0, viewport.x - 1.0)
             val top = maxOf(0.0, viewport.y + 8.0)
             val right = minOf(snapshot.width, viewport.x + viewport.width + 1.0)
             val bottom = minOf(snapshot.height, phoneDockTop, viewport.y + viewport.height) - 8.0
-            return Rect(left, top, right - left, bottom - top)
+            return OverviewDisclosureRect(left, top, right - left, bottom - top)
         }
-        fun Rect.inside(clip: Rect): Boolean = x >= clip.x && x + width <= clip.x + clip.width &&
-            y >= clip.y && y + height <= clip.y + clip.height
-        fun unchanged(before: Rect?, after: Rect) =
-            before != null && kotlin.math.abs(before.x - after.x) < 1.0 &&
-                kotlin.math.abs(before.y - after.y) < 1.0 && kotlin.math.abs(before.width - after.width) < 1.0 &&
-                kotlin.math.abs(before.height - after.height) < 1.0
+        fun Snapshot.witness(): OverviewDisclosureWitness {
+            val viewport = nodes.bounds("main-scroll-list")
+            return OverviewDisclosureWitness(route, actualDisclosure, nodes.bounds(toggleId), viewport,
+                viewport?.let { clippedViewport(it, this) }, nodes.singleOrNull { it.id == toggleId }?.enabled == true)
+        }
 
         fun reveal(opened: Boolean): Snapshot {
             val deadline = System.nanoTime() + Duration.ofSeconds(30).toNanos()
-            var stableTarget: Rect? = null
-            var stableViewport: Rect? = null
-            var stableClip: Rect? = null
+            var stableTarget: OverviewDisclosureRect? = null
+            var stableViewport: OverviewDisclosureRect? = null
+            var stableClip: OverviewDisclosureRect? = null
             var stableFrames = 0
             var stableSinceNs = 0L
             var nextWheelNs = 0L
             var lastSample = ""
+            var lastGate = "awaiting placed target"
             var nudgedUnpaintedTrigger = false
             while (System.nanoTime() < deadline) {
                 val snapshot = sample(deadline)
@@ -1012,13 +1044,14 @@ abstract class WebE2ESupport {
                 lastSample = "list=$viewport target=$target clip=$clip"
                 if (viewport != null && target != null && clip != null && target.inside(clip)) {
                     if (!opened && nodes.singleOrNull { it.id == toggleId }?.enabled != true) {
+                        lastGate = "semantic trigger absent, duplicate or disabled"
                         stableTarget = null
                         stableViewport = null
                         stableClip = null
                         stableFrames = 0
                         continue
                     }
-                    if (unchanged(stableTarget, target) && unchanged(stableViewport, viewport) && unchanged(stableClip, clip)) {
+                    if (target.unchanged(stableTarget) && viewport.unchanged(stableViewport) && clip.unchanged(stableClip)) {
                         stableFrames++
                     } else {
                         stableTarget = target
@@ -1037,12 +1070,10 @@ abstract class WebE2ESupport {
                             val pixels = paintFrame(deadline, PaintBounds(target.x, target.y, target.width, target.height))
                             val painted = pixels?.let { javax.imageio.ImageIO.read(it.inputStream()) }
                             val live = sample(deadline)
-                            val liveTarget = live?.actualDisclosure
-                            val liveList = live?.nodes?.bounds("main-scroll-list")
-                            if (painted == null || !hasOverviewDisclosureOutline(painted) || live == null ||
-                                live.route != "#/overview" || liveTarget == null || liveList == null ||
-                                !unchanged(target, liveTarget) || !unchanged(viewport, liveList) ||
-                                live.nodes.singleOrNull { it.id == toggleId }?.enabled != true) {
+                            val liveTarget = live?.let { revalidateOverviewDisclosure(snapshot.witness(), it.witness()) }
+                            if (painted == null || !hasOverviewDisclosureOutline(painted) || live == null || liveTarget == null) {
+                                lastGate = "initial paint/current-frame rejected: paint=${painted != null && hasOverviewDisclosureOutline(painted)} " +
+                                    "before=${snapshot.witness()} live=${live?.witness()}"
                                 stableTarget = null; stableViewport = null; stableClip = null; stableFrames = 0
                                 // One bounded real scroll below the preceding airport cards allows the
                                 // layout to rebind; never click an unverified rectangle or retry a click.
@@ -1059,18 +1090,25 @@ abstract class WebE2ESupport {
                             // exact, correctly painted pill and the eventual click; a late
                             // Compose reflow moved the control by hundreds of pixels.
                             val lastSampled = sample(deadline)
-                            val finalTarget = lastSampled?.nodes?.bounds(toggleId)
-                            val finalList = lastSampled?.nodes?.bounds("main-scroll-list")
-                            if (lastSampled == null || lastSampled.route != "#/overview" ||
-                                finalTarget == null || finalList == null ||
-                                !unchanged(liveTarget, finalTarget) || !unchanged(liveList, finalList) ||
-                                lastSampled.nodes.singleOrNull { it.id == toggleId }?.enabled != true) {
+                            val finalTarget = lastSampled?.witness()?.let { finalWitness ->
+                                // Anchor against the original paint too, not a series
+                                // of individually small but cumulative shifts.
+                                revalidateOverviewDisclosure(snapshot.witness(), finalWitness)?.takeIf {
+                                    revalidateOverviewDisclosure(live.witness(), finalWitness) != null
+                                }
+                            }
+                            // The final sample must use the SAME actual Compose authority
+                            // as the first paint, never the stale native mirror rectangle.
+                            if (finalTarget == null) {
+                                lastGate = "final actual-frame rejected: live=${live.witness()} final=${lastSampled?.witness()}"
                                 stableTarget = null; stableViewport = null; stableClip = null; stableFrames = 0
                                 continue
                             }
                             val finalPixels = paintFrame(deadline, PaintBounds(finalTarget.x, finalTarget.y, finalTarget.width, finalTarget.height))
                             if (finalPixels == null || !pixels!!.contentEquals(finalPixels) ||
                                 System.nanoTime() >= deadline) {
+                                lastGate = "final paint bytes rejected: captured=${finalPixels != null} " +
+                                    "equal=${finalPixels != null && pixels?.contentEquals(finalPixels) == true}"
                                 stableTarget = null; stableViewport = null; stableClip = null; stableFrames = 0
                                 continue
                             }
@@ -1117,7 +1155,7 @@ abstract class WebE2ESupport {
                 mouse().wheel(0.0, delta)
                 nextWheelNs = System.nanoTime() + 700_000_000L
             }
-            error("Overview disclosure ${if (opened) "content did not settle visibly" else "button did not mount"}: $lastSample")
+            error("Overview disclosure ${if (opened) "content did not settle visibly" else "button did not mount"}: $lastSample lastGate=$lastGate")
         }
         reveal(opened = false)
         // Exactly one physical disclosure click; never toggle again or DOM-click.
