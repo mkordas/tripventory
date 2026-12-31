@@ -258,7 +258,7 @@ fun AutopilotSettingsSection(
                             Text(pack.regionLabel, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
                             val stateLabel = if (isInstalled) strings.text(UiTextAutopilot.PACK_INSTALLED) else strings.text(UiTextAutopilot.PACK_AVAILABLE)
                             Text(
-                                "${pack.placeCount} · ${pack.airportCount} · ${(pack.sizeBytes / 1024L).coerceAtLeast(1L)} KB · $stateLabel",
+                                "${pack.placeCount} places · ${pack.airportCount} airports · ${(pack.sizeBytes / 1024L).coerceAtLeast(1L)} KB · $stateLabel",
                                 style = MaterialTheme.typography.labelSmall,
                                 color = if (isInstalled) TripventorySemanticColors.hub else MaterialTheme.colorScheme.onSurfaceVariant
                             )

@@ -104,7 +104,7 @@ fun LiveTripPointBoundaryEditor(
                 val point = samples[safeIdx]
                 val ownerSeg = segments.firstOrNull { point.sequenceNo in it.startSequenceNo..it.endSequenceNo }
                 Text(
-                    text = "#${point.sequenceNo} · ${point.localDate} · ${ownerSeg?.mode?.name ?: AutopilotMode.UNKNOWN.name}",
+                    text = "#${point.sequenceNo} · ${point.localDate} · ${humanizeAutopilotMode(ownerSeg?.mode ?: AutopilotMode.UNKNOWN)}",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.testTag("autopilot-point-editor-label")
@@ -118,7 +118,7 @@ fun LiveTripPointBoundaryEditor(
                         onClick = { onSelectIndex((safeIdx - 1).coerceAtLeast(0)) },
                         enabled = safeIdx > 0,
                         modifier = Modifier.testTag("autopilot-point-prev")
-                    ) { Text("-1") }
+                    ) { Text("-1", color = if (safeIdx > 0) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.65f)) }
                     Slider(
                         value = safeIdx.toFloat(),
                         onValueChange = { onSelectIndex(it.roundToInt().coerceIn(0, samples.lastIndex)) },
@@ -129,7 +129,7 @@ fun LiveTripPointBoundaryEditor(
                         onClick = { onSelectIndex((safeIdx + 1).coerceAtMost(samples.lastIndex)) },
                         enabled = safeIdx < samples.lastIndex,
                         modifier = Modifier.testTag("autopilot-point-next")
-                    ) { Text("+1") }
+                    ) { Text("+1", color = if (safeIdx < samples.lastIndex) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.65f)) }
                 }
                 if (canSplitBackendTrip && safeIdx in 0 until samples.lastIndex) {
                     Button(
@@ -151,7 +151,7 @@ fun LiveTripPointBoundaryEditor(
                             FilterChip(
                                 selected = ownerSeg.mode == mode,
                                 onClick = { onOverrideModeAtSample(ownerSeg, mode) },
-                                label = { Text(mode.name.lowercase().replaceFirstChar { it.uppercase() }) },
+                                label = { Text(humanizeAutopilotMode(mode)) },
                                 modifier = Modifier.testTag("autopilot-mode-${mode.name.lowercase()}")
                             )
                         }
@@ -161,3 +161,10 @@ fun LiveTripPointBoundaryEditor(
         }
     }
 }
+
+internal fun humanizeAutopilotMode(mode: AutopilotMode): String = humanizeEnumToken(mode.name)
+
+internal fun humanizeEnumToken(raw: String): String =
+    raw.split('_').filter { it.isNotBlank() }.joinToString(" ") { part ->
+        part.lowercase().replaceFirstChar { it.uppercase() }
+    }.ifBlank { "Unknown" }

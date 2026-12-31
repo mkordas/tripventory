@@ -35,5 +35,23 @@ class AutopilotR08ElevationAndI18nTest {
         val stNoAlt = AutopilotMapElevationProjection.analyze(noAlt, requested3D = true)
         assertFalse(stNoAlt.hasRealElevation)
         assertFalse(stNoAlt.effective3D)
+
+        // Small 15m ferry drift must lift far less than a 1695m Alpine climb.
+        val gentle = listOf(sp(0, 65.0), sp(1, 80.0))
+        val stGentle = AutopilotMapElevationProjection.analyze(gentle, requested3D = true)
+        assertTrue(stGentle.effective3D)
+        val gLow = AutopilotMapElevationProjection.projectPoint(0f, 0f, 65.0, 1000f, 500f, 500f, stGentle)
+        val gHigh = AutopilotMapElevationProjection.projectPoint(0f, 0f, 80.0, 1000f, 500f, 500f, stGentle)
+        val gentleLift = gLow.y - gHigh.y
+        val mtnLift = pLow.y - pHigh.y
+        assertTrue(gentleLift < mtnLift * 0.25f, "15m relief lift ($gentleLift px) must stay modest vs Alpine lift ($mtnLift px)")
+    }
+
+    @Test
+    fun humanizeLabelsAvoidRawUppercaseEnums() {
+        assertEquals("Ferry", humanizeAutopilotMode(io.tripventory.shared.autopilot.AutopilotMode.FERRY))
+        assertEquals("Cable Car", humanizeAutopilotMode(io.tripventory.shared.autopilot.AutopilotMode.CABLE_CAR))
+        assertEquals("Observed", humanizeEnumToken("OBSERVED"))
+        assertEquals("Unknown", humanizeEnumToken("  "))
     }
 }

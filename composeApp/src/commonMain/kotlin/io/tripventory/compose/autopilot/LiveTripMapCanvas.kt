@@ -158,9 +158,9 @@ fun LiveTripMapCanvas(
                 val pMax = WorldMapProjection.project(allLons.max(), allLats.min())
                 val left = if (acrossDateLine) allLons.minOf { worldX(it) } else pMin.first
                 val right = if (acrossDateLine) allLons.maxOf { worldX(it) } else pMax.first
-                val spanX = (right - left).coerceAtLeast(0.008f)
-                val spanY = (pMax.second - pMin.second).coerceAtLeast(0.008f)
-                baseScale = minOf(0.72f / spanX, 0.72f / spanY).coerceIn(1f, 36f)
+                val spanX = (right - left).coerceAtLeast(0.00018f)
+                val spanY = (pMax.second - pMin.second).coerceAtLeast(0.00018f)
+                baseScale = minOf(0.56f / spanX, 0.56f / spanY).coerceIn(1f, 2200f)
                 centerNormX = (left + right) * 0.5f
                 centerNormY = (pMin.second + pMax.second) * 0.5f
             } else {
@@ -171,7 +171,7 @@ fun LiveTripMapCanvas(
             }
 
             val elevationState = AutopilotMapElevationProjection.analyze(visibleSamples, requested3D = is3D)
-            val effScale = (baseScale * zoomMultiplier).coerceIn(0.8f, 64f)
+            val effScale = (baseScale * zoomMultiplier).coerceIn(0.8f, 4096f)
 
             fun toScreen(lon: Double, lat: Double, altitudeMeters: Double? = null): Offset {
                 val (nx, ny) = WorldMapProjection.project(lon, lat)
@@ -216,6 +216,22 @@ fun LiveTripMapCanvas(
                 drawPath(path, color = landStroke, style = Stroke(width = 1f))
             }
 
+            // 1b. Subtle local orientation grid when zoomed into a regional track.
+            if (effScale >= 120f) {
+                val gridColor = Color(0xFF233856).copy(alpha = 0.35f)
+                val stepPx = 72f
+                var gx = ((w * 0.5f + panOffset.x) % stepPx)
+                while (gx < w) {
+                    drawLine(gridColor, Offset(gx, 0f), Offset(gx, h), strokeWidth = 1f)
+                    gx += stepPx
+                }
+                var gy = ((h * 0.5f + panOffset.y) % stepPx)
+                while (gy < h) {
+                    drawLine(gridColor, Offset(0f, gy), Offset(w, gy), strokeWidth = 1f)
+                    gy += stepPx
+                }
+            }
+
             // 2. Draw each PublicPolylineRun separately — NEVER bridge across private gaps or fall back to CAR.
             for (run in visibleRuns) {
                 val color = modeColor(run.mode)
@@ -250,6 +266,16 @@ fun LiveTripMapCanvas(
                         strokeWidth = if (elevationState.effective3D) 5f else 4f,
                         cap = StrokeCap.Round
                     )
+                }
+                // Explicit disconnected run endpoints so GPS/privacy gaps remain unmistakably visible.
+                if (visibleRuns.size > 1 && run.samples.isNotEmpty()) {
+                    val startPt = run.samples.first()
+                    val endPt = run.samples.last()
+                    val sp = toScreen(startPt.longitude, startPt.latitude, startPt.altitudeMeters)
+                    val ep = toScreen(endPt.longitude, endPt.latitude, endPt.altitudeMeters)
+                    drawCircle(color, radius = 5f, center = sp)
+                    drawCircle(Color(0xFF0F172A), radius = 5f, center = ep)
+                    drawCircle(color, radius = 5f, center = ep, style = Stroke(width = 2f))
                 }
             }
 

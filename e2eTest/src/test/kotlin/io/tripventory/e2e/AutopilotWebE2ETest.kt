@@ -234,10 +234,12 @@ class AutopilotWebE2ETest : WebE2ESupport() {
         captureResponsiveEvidence("autopilot-live-desktop", "autopilot-live-mobile", page.locator("#autopilot-back-btn"), phoneBottomInset = 12.0, restoreListGeometry = false)
 
         // 4. Interactive map controls: toggle 2D/3D, zoom in, recenter + capture 3D state.
-        page.locator("#autopilot-map-3d-toggle").clickCompose()
-        page.locator("#autopilot-map-zoom-in").clickCompose()
-        page.locator("#autopilot-map-recenter").clickCompose()
-        page.locator("#autopilot-map-3d-toggle").clickCompose()
+        page.locator("#autopilot-map-3d-toggle").clickPaintedControl("autopilot-live-screen", reframeOnShift = true)
+        assertThat(page.locator("#autopilot-map-3d-toggle")).hasText("2D")
+        page.locator("#autopilot-map-zoom-in").clickPaintedControl("autopilot-live-screen", reframeOnShift = true)
+        page.locator("#autopilot-map-recenter").clickPaintedControl("autopilot-live-screen", reframeOnShift = true)
+        page.locator("#autopilot-map-3d-toggle").clickPaintedControl("autopilot-live-screen", reframeOnShift = true)
+        assertThat(page.locator("#autopilot-map-3d-toggle")).hasText("3D")
         captureResponsiveEvidence("autopilot-live-3d-desktop", "autopilot-live-3d-mobile", page.locator("#autopilot-back-btn"),
             phoneBottomInset = 12.0, restoreListGeometry = false)
 

@@ -247,11 +247,11 @@ fun LiveTripScreen(
                 }
                 focusedFlight?.let { track ->
                     val metrics = listOfNotNull(
-                        track.peakAltitudeMeters?.let { "${strings.text(UiTextAutopilot.FLIGHT_MAX)} ${round(it).toInt()} m" },
-                        track.peakSpeedKmh?.let { "${strings.text(UiTextAutopilot.FLIGHT_MAX)} ${round(it).toInt()} km/h" },
-                        "${strings.text(UiTextAutopilot.FLIGHT_PARTS)} · ${track.runs.size}"
+                        track.peakAltitudeMeters?.let { "${strings.text(UiTextAutopilot.FLIGHT_MAX)}\u00A0${round(it).toInt()}\u00A0m" },
+                        track.peakSpeedKmh?.let { "${strings.text(UiTextAutopilot.FLIGHT_MAX)}\u00A0${round(it).toInt()}\u00A0km/h" },
+                        "${strings.text(UiTextAutopilot.FLIGHT_PARTS)}:\u00A0${track.runs.size}"
                     )
-                    Text(metrics.joinToString("   ·   "), style = MaterialTheme.typography.bodyMedium,
+                    Text(metrics.joinToString("  ·  "), style = MaterialTheme.typography.bodyMedium,
                         color = Color(0xFFD8B4FE), modifier = Modifier.testTag("autopilot-flight-metrics"))
                 }
             }
@@ -802,10 +802,10 @@ private fun SegmentRow(
     ) {
         Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                Text("${seg.mode.name}${if (seg.isPrivate) " · PRIVATE" else ""}", fontWeight = FontWeight.SemiBold)
+                Text("${humanizeAutopilotMode(seg.mode)}${if (seg.isPrivate) " · Private" else ""}", fontWeight = FontWeight.SemiBold)
                 Text("${round(seg.distanceMeters / 100.0) / 10.0} km", style = MaterialTheme.typography.labelMedium, color = TripventorySemanticColors.hub)
             }
-            Text("${seg.startLocalDate} · ${seg.provenance.name}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("${seg.startLocalDate} · ${humanizeEnumToken(seg.provenance.name)}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 OutlinedButton(onClick = onSplit, modifier = Modifier.testTag("autopilot-split-${seg.id}")) { Text(strings.text(UiTextAutopilot.EDITOR_SPLIT)) }
                 if (canMergePrev) {

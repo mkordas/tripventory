@@ -189,7 +189,7 @@ fun TravelTogetherGuestScreen(
                                             verticalAlignment = Alignment.CenterVertically
                                         ) {
                                             Column {
-                                                Text(summary.mode, fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium)
+                                                Text(humanizeEnumToken(summary.mode), fontWeight = FontWeight.SemiBold, style = MaterialTheme.typography.bodyMedium)
                                                 Text(
                                                     "${summary.startLocalDate} → ${summary.endLocalDate}",
                                                     style = MaterialTheme.typography.labelSmall,

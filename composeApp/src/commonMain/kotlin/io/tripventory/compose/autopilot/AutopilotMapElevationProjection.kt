@@ -74,7 +74,8 @@ object AutopilotMapElevationProjection {
         val elevRatio = if (altitudeMeters != null && altitudeMeters.isFinite()) {
             ((altitudeMeters - minAlt) / span).toFloat().coerceIn(0f, 1f)
         } else 0f
-        val elevShiftPx = elevRatio * viewportHeight * MAX_RELIEF_SHIFT_FRACTION
+        val reliefStrength = (state.reliefMeters / 300.0).toFloat().coerceIn(0.06f, 1f)
+        val elevShiftPx = elevRatio * viewportHeight * MAX_RELIEF_SHIFT_FRACTION * reliefStrength
         return ProjectedMapPoint(
             x = centerX + dx * persp,
             y = centerY + dy * cosP * persp - elevShiftPx,
