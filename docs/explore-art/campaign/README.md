@@ -8,7 +8,7 @@ The [item ledger](items.tsv) records exact SVG hashes and outstanding work. Vali
 |---:|---|---|---:|---:|---:|---:|---:|---|
 | 01 | TV-837 | non-unesco/01 | 26 | 26 | 26 | 26 | 26 | [Approved](01/approval.json) · [Ticket](../../implementation/status/TV-837.md) |
 | 02 | TV-838 | non-unesco/02 | 26 | 26 | 26 | 26 | 26 | [Approved](02/approval.json) · [Ticket](../../implementation/status/TV-838.md) |
-| 03 | TV-839 | non-unesco/03 | 26 | 0 | 0 | 0 | 0 | [In progress](../../implementation/status/TV-839.md) |
+| 03 | TV-839 | non-unesco/03 | 26 | 26 | 26 | 26 | 0 | [Awaiting owner review](../../implementation/status/TV-839.md) |
 | 04 | TV-840 | non-unesco/04 | 26 | 0 | 0 | 0 | 0 | Pending |
 | 05 | TV-841 | non-unesco/05 | 26 | 4 | 4 | 4 | 4 | Pending |
 | 06 | TV-842 | non-unesco/06 | 26 | 0 | 0 | 0 | 0 | Pending |
@@ -108,4 +108,12 @@ The owner approved all 26 drawings in revision 2. [G5 evidence](02/approval.json
 
 ## TV-839
 
-Preparing references and original artwork for 26 places in non-unesco/03.
+[Revision 1](https://github.com/mkordas/tripventory/commit/62911471daacd3c8114d49a5fbfbf9da8d8e71ed) covers 26 drawings in Asia and New Zealand. The briefs cite 58 visual sources. The Namche Bazaar view represents the Khumbu landscape of Sagarmatha National Park. Check architectural and film set rights for Petronas Towers and Hobbiton before commercial use.
+
+- [Dark sheet 1](03/dark-1.png) · [Dark sheet 2](03/dark-2.png) · [Map sizes](03/map.png) · [Details](03/detail.png) · [Revisions](03/comparison.png)
+- All 26 passed G1–G4. The [review records](../../../catalogue-art/artwork-reviews/non-unesco/03) include all 29 blind answers. Reviewers identified 25 places on the first attempt. The first Cho Oyu profile was mistaken for Shishapangma. A broader summit with a single level cap passed on recheck. The final choices match 25 names and one motif.
+- Initial G3 review found the tea hills and Gobi dunes missing at 48 dp. Both now appear in the subject layer. Reviewers checked those icons and Cho Oyu again for factual fidelity and recognition.
+- The [technical sheet](../../../catalogue-art/reviews/non-unesco/03/contact-sheet.png) has SHA-256 `1c45770293059aaa025e48a015d4d33424db972aa7f819d5c2063aa6b6fa7f2e`. All three shards validate. The standalone preview pack uses 32,806 bytes plus a 741-byte index. The protected release pack is unchanged.
+- 52 JVM tests passed. The preview test resolves 78 keys and opens 19 places from the map, including [four new examples](03/app.png) with fixture data. Run with `TRIPVENTORY_EXPLORE_PREVIEW_DIR=/tmp/tv839-app ./gradlew -Ptripventory.jvmOnly=true :composeApp:jvmTest --tests '*PlaceArtShardPreviewTest'`. Device checks, Web verification and publication remain pending.
+
+Wait for owner review before TV-840.

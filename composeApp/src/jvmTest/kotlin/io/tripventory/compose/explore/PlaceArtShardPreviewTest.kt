@@ -67,7 +67,7 @@ class PlaceArtShardPreviewTest {
     @Test
     fun reviewedShardResolvesOnMapAndOpensPlaceDetail() {
         val root = listOf(File("."), File("..")).first { File(it, "catalogue-art").isDirectory }
-        val registry = listOf("01", "02").flatMap { shard ->
+        val registry = listOf("01", "02", "03").flatMap { shard ->
             File(root, "catalogue-art/registry/non-unesco-$shard.tsv").readLines()
                 .filter { it.startsWith("sight-") }.map { it.split('\t') }
                 .also { assertEquals(26, it.size, "non-unesco/$shard") }
@@ -107,6 +107,10 @@ class PlaceArtShardPreviewTest {
         checkPlace("arabian-rub-al-khali", "Pustynia Rub al-Chali", "DESERT", GeoPoint(20.0, 51.0))
         checkPlace("shishapangma", "Sziszapangma", "PEAK", GeoPoint(28.3525, 85.7792))
         checkPlace("ranthambore", "Park Narodowy Ranthambore", "PARK", GeoPoint(26.0173, 76.5026))
+        checkPlace("fushimi-inari", "Fushimi Inari", "LANDMARK", GeoPoint(34.9671, 135.7727))
+        checkPlace("petronas-towers", "Wieże Petronas", "LANDMARK", GeoPoint(3.1579, 101.7116))
+        checkPlace("manaslu", "Manaslu", "PEAK", GeoPoint(28.5497, 84.5597))
+        checkPlace("milford-sound", "Milford Sound", "LANDMARK", GeoPoint(-44.6414, 167.8974))
     }
 
     private fun openFromMap(
