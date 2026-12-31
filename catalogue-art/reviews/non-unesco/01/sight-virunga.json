@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-virunga",
+  "placeSha256": "9fa5ddac5d57b5ee5c12b67466162628d033ff00652ceb7173d7f5edfb5e73c2",
+  "briefSha256": "e793b0dd8db08283c7f605ebc2b58081c9508d817329aaa34bce2d8534eb9b56",
+  "author": "Codex TV-837",
+  "reviewer": "Codex factual_review",
+  "reviewedOn": "2026-12-30",
+  "sources": [
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Virunga_National_Park-107997.jpg",
+      "title": "Virunga National Park-107997.jpg",
+      "author": "Yvette Kaboza",
+      "licence": "CC BY-SA 3.0 IGO",
+      "attribution": "Virunga National Park-107997.jpg — Yvette Kaboza, CC BY-SA 3.0 IGO",
+      "features": [
+        "dense green foliage",
+        "low mountain silhouette"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    },
+    {
+      "url": "https://commons.wikimedia.org/wiki/File:Virunga_National_Park_Gorilla.jpg",
+      "title": "Virunga National Park Gorilla.jpg",
+      "author": "LuAnne Cadd",
+      "licence": "CC BY-SA 3.0",
+      "attribution": "Virunga National Park Gorilla.jpg — LuAnne Cadd, CC BY-SA 3.0",
+      "features": [
+        "mountain gorilla face",
+        "dense green foliage"
+      ],
+      "representativeComponent": "",
+      "componentScope": "",
+      "componentRef": ""
+    }
+  ]
+}
