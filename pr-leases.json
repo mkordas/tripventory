@@ -1,1 +1,4 @@
-{"schema":1,"leases":{"pr:1237":{"owner":"dot-d1231-web-recovery","expectedHead":"f251c65497be7712c655481546f4752d43980284","baseHead":"9fd5dfe7bc34697b207fb4d8dc2ec604980443a1","leaseUntil":"2026-12-31T13:06:28.039Z"},"pr:1253":{"owner":"dot-d1231-web-recovery","expectedHead":"066d2d98d8f96dbe71f9ea59f61e49f4303c8e35","baseHead":"9fd5dfe7bc34697b207fb4d8dc2ec604980443a1","leaseUntil":"2026-12-31T13:06:28.039Z"}}}
+{
+  "schema": 1,
+  "leases": {}
+}
