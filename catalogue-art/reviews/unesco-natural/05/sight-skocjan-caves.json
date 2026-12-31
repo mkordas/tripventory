@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-skocjan-caves",
+  "placeSha256": "8f79142c70869e97042368abb5f9784f7a70df1ec3a6bb67573bca5f4355e808",
+  "briefSha256": "b07e536336b1be8eedef0952efc20a9497d7fba0be0a3c6ccab71a1e4db0e569",
+  "author": "tv-890-golden-author",
+  "reviewer": "mkordas",
+  "reviewedOn": "2026-12-30",
+  "method": "ORIGINAL_GOLDEN",
+  "ownerReviewUrl": "https://github.com/mkordas/tripventory/pull/1245",
+  "originalWork": true,
+  "verifiedFeatures": [
+    "slender high footbridge across a deep underground canyon",
+    "vaulted rock arch framing the chasm"
+  ],
+  "sources": []
+}

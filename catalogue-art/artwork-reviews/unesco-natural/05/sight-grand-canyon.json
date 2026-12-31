@@ -1,0 +1,103 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-grand-canyon",
+    "svgSha256": "a4604669aeed2394f7ba0f71c428979e0a366a32bfaa19dd2b0c95cddac69095",
+    "placeSha256": "9ac413ff1e59d215003bc4716d7bbe87f3bffff0f98b8fdc1169c1e4bc6f1f6b",
+    "briefSha256": "bb18970d15f9154f88d4887201506ceccd9bbff482c3002a4739196b8313596c",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "647b95d146318f09b3a6547c99f75c209880e9e9e53fc1fb621d68fa7bbea3ab",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "tv-890-golden-author",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-30"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.76905311778291,
+        "nearestArtKey": "unesco-1194",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "fidelity-g3-20261230",
+        "reviewedOn": "2026-12-30",
+        "verifiedFeatures": [
+            "deep terraced canyon gorge with horizontal rock strata",
+            "horizontal banded red-rock strata walls",
+            "stepped central buttes and mesas",
+            "winding Colorado River ribbon far below"
+        ],
+        "notes": "Pasma czerwonych warstw opadają półkami ku meandrom rzeki, w głębi stoją płaskie ostańce.",
+        "inputBinding": [
+            "a4604669aeed2394f7ba0f71c428979e0a366a32bfaa19dd2b0c95cddac69095",
+            "9ac413ff1e59d215003bc4716d7bbe87f3bffff0f98b8fdc1169c1e4bc6f1f6b",
+            "bb18970d15f9154f88d4887201506ceccd9bbff482c3002a4739196b8313596c",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "647b95d146318f09b3a6547c99f75c209880e9e9e53fc1fb621d68fa7bbea3ab",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "recognition22-session",
+        "reviewedOn": "2026-12-30",
+        "testId": "g4-7ce73e291735",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Carlsbad Caverns",
+                    "Yosemite National Park",
+                    "Grand Canyon",
+                    "Yellowstone National Park",
+                    "Redwood National and State Parks"
+                ],
+                "selectedCandidate": "Grand Canyon",
+                "correct": true,
+                "recordedAt": "2026-12-29",
+                "reviewer": "g4-independent-session",
+                "testId": "g4-b67748206f73",
+                "expectedAnswer": "Grand Canyon",
+                "inputBinding": [
+                    "a4604669aeed2394f7ba0f71c428979e0a366a32bfaa19dd2b0c95cddac69095",
+                    "9ac413ff1e59d215003bc4716d7bbe87f3bffff0f98b8fdc1169c1e4bc6f1f6b",
+                    "bb18970d15f9154f88d4887201506ceccd9bbff482c3002a4739196b8313596c",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "647b95d146318f09b3a6547c99f75c209880e9e9e53fc1fb621d68fa7bbea3ab",
+                    "tv-place-art-v2-9643df73cdf9029e286c31a30574754806ffe543"
+                ],
+                "iconSha256": "13d063e835703eab36b03bedca0b5eca443653745e58460f06728a70ad379d85"
+            },
+            {
+                "attemptNumber": 2,
+                "promptMode": "NAME",
+                "candidates": [
+                    "Carlsbad Caverns",
+                    "Grand Canyon",
+                    "Yosemite National Park",
+                    "Yellowstone National Park",
+                    "Redwood National and State Parks"
+                ],
+                "selectedCandidate": "Grand Canyon",
+                "correct": true,
+                "recordedAt": "2026-12-30",
+                "reviewer": "recognition22-session",
+                "testId": "g4-7ce73e291735",
+                "expectedAnswer": "Grand Canyon",
+                "inputBinding": [
+                    "a4604669aeed2394f7ba0f71c428979e0a366a32bfaa19dd2b0c95cddac69095",
+                    "9ac413ff1e59d215003bc4716d7bbe87f3bffff0f98b8fdc1169c1e4bc6f1f6b",
+                    "bb18970d15f9154f88d4887201506ceccd9bbff482c3002a4739196b8313596c",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "647b95d146318f09b3a6547c99f75c209880e9e9e53fc1fb621d68fa7bbea3ab",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "13d063e835703eab36b03bedca0b5eca443653745e58460f06728a70ad379d85"
+            }
+        ]
+    }
+}

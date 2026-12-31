@@ -1,0 +1,102 @@
+{
+    "schemaVersion": 1,
+    "artKey": "sight-colosseum",
+    "svgSha256": "b34f891f0b6b35966aeb2dc0a747437992049a038f741f5eadb991ab2d2f5af7",
+    "placeSha256": "a26c53ee5fb27e53303ab060ff69e67f6593fc4d374d41eeca5b11996fde0d53",
+    "briefSha256": "42a1142733e738aac24e4f28887e26cc845c811ab4b074d29fcd8bb59b59d867",
+    "directionSha256": "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+    "factualReviewSha256": "43da3a63c1abd983229c75617d72db57a38fdb3c3ce5b60c70c9f5d180070f59",
+    "rendererVersion": "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021",
+    "author": "tv-890-golden-author",
+    "g1": {
+        "passed": true,
+        "occupancyRatio": 0.8831521739130435,
+        "legibleAt24dp": true,
+        "checkedOn": "2026-12-30"
+    },
+    "g2": {
+        "passed": true,
+        "maxIoU": 0.735632183908046,
+        "nearestArtKey": "sight-dubrovnik-old-town",
+        "siblingReviews": []
+    },
+    "g3": {
+        "passed": true,
+        "reviewer": "fidelity-g3-20261230",
+        "reviewedOn": "2026-12-30",
+        "verifiedFeatures": [
+            "broken elliptical amphitheatre outer wall",
+            "three arched tiers below a solid attic level",
+            "stepped break in the outer ring"
+        ],
+        "notes": "Przerwany owal ma uskok po lewej, w wyższym odcinku można odczytać trzy rzędy łuków pod attyką.",
+        "inputBinding": [
+            "b34f891f0b6b35966aeb2dc0a747437992049a038f741f5eadb991ab2d2f5af7",
+            "a26c53ee5fb27e53303ab060ff69e67f6593fc4d374d41eeca5b11996fde0d53",
+            "42a1142733e738aac24e4f28887e26cc845c811ab4b074d29fcd8bb59b59d867",
+            "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+            "43da3a63c1abd983229c75617d72db57a38fdb3c3ce5b60c70c9f5d180070f59",
+            "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+        ]
+    },
+    "g4": {
+        "passed": true,
+        "reviewer": "recognition22-session",
+        "reviewedOn": "2026-12-30",
+        "testId": "g4-7ce73e291735",
+        "attempts": [
+            {
+                "attemptNumber": 1,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "rounded earthen burial tumuli with stone entrances",
+                    "Baroque fountain basin with central standing figure framed by a large arch",
+                    "broken elliptical amphitheatre outer wall",
+                    "long curved Canopus pool with rows of stone columns",
+                    "long terraced Renaissance water gardens"
+                ],
+                "selectedCandidate": "broken elliptical amphitheatre outer wall",
+                "correct": true,
+                "recordedAt": "2026-12-29",
+                "reviewer": "g4-independent-session",
+                "testId": "g4-b67748206f73",
+                "expectedAnswer": "broken elliptical amphitheatre outer wall",
+                "inputBinding": [
+                    "b34f891f0b6b35966aeb2dc0a747437992049a038f741f5eadb991ab2d2f5af7",
+                    "a26c53ee5fb27e53303ab060ff69e67f6593fc4d374d41eeca5b11996fde0d53",
+                    "42a1142733e738aac24e4f28887e26cc845c811ab4b074d29fcd8bb59b59d867",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "43da3a63c1abd983229c75617d72db57a38fdb3c3ce5b60c70c9f5d180070f59",
+                    "tv-place-art-v2-9643df73cdf9029e286c31a30574754806ffe543"
+                ],
+                "iconSha256": "3d83621240c94d85e5dd8862a628bd75f2b3bc46cbc0a3e18107e6beaa49e8ec"
+            },
+            {
+                "attemptNumber": 2,
+                "promptMode": "MOTIF",
+                "candidates": [
+                    "Baroque fountain basin with central standing figure framed by a large arch",
+                    "broken elliptical amphitheatre outer wall",
+                    "long curved Canopus pool with rows of stone columns",
+                    "long terraced Renaissance water gardens",
+                    "rounded earthen burial tumuli with stone entrances"
+                ],
+                "selectedCandidate": "broken elliptical amphitheatre outer wall",
+                "correct": true,
+                "recordedAt": "2026-12-30",
+                "reviewer": "recognition22-session",
+                "testId": "g4-7ce73e291735",
+                "expectedAnswer": "broken elliptical amphitheatre outer wall",
+                "inputBinding": [
+                    "b34f891f0b6b35966aeb2dc0a747437992049a038f741f5eadb991ab2d2f5af7",
+                    "a26c53ee5fb27e53303ab060ff69e67f6593fc4d374d41eeca5b11996fde0d53",
+                    "42a1142733e738aac24e4f28887e26cc845c811ab4b074d29fcd8bb59b59d867",
+                    "26782efc7f871e8b784e44d1a61846d408895eb0afde14c33241bd142a8ca498",
+                    "43da3a63c1abd983229c75617d72db57a38fdb3c3ce5b60c70c9f5d180070f59",
+                    "tv-place-art-v2-f7536040dd33f4b82fe11d24a9fed75ac5f05021"
+                ],
+                "iconSha256": "3d83621240c94d85e5dd8862a628bd75f2b3bc46cbc0a3e18107e6beaa49e8ec"
+            }
+        ]
+    }
+}

@@ -51,9 +51,7 @@ private var activeDocumentPickerDelegate: NSObject? = null
 actual fun platformRouteHash(): String = memoryHash
 
 internal actual fun platformNeedsOverviewSemanticsRebind(): Boolean = false
-internal actual fun platformOverviewMirrorScrollActive(): Boolean? = null
-
-internal actual fun platformOverviewMirrorNeedsRefresh(expectedShelfTop: Double, expectedShelfHeight: Double): Boolean? = false
+internal actual fun platformOverviewMirrorNeedsRefresh(expectedShelfTop: Double, expectedShelfHeight: Double, repair: Boolean): Boolean? = false
 
 actual fun platformSetRouteHash(hash: String) {
     memoryHash = hash
