@@ -16,7 +16,7 @@ From TV-842 onward the owner wants specific places only. Exclude whole countries
 | 06 | TV-842 | non-unesco/06 | 23 | 23 | 23 | 23 | 23 | [Approved](06/approval.json) · [Ticket](../../implementation/status/TV-842.md) |
 | 07 | TV-843 | non-unesco/07 | 26 | 26 | 26 | 26 | 26 | [Approved](07/approval.json) · [Ticket](../../implementation/status/TV-843.md) |
 | 08 | TV-844 | non-unesco/08 | 22 | 22 | 22 | 22 | 22 | [Approved](08/approval.json) · [Ticket](../../implementation/status/TV-844.md) |
-| 09 | TV-845 | unesco-cultural/01 | 39 | 0 | 0 | 0 | 0 | [In progress](../../implementation/status/TV-845.md) |
+| 09 | TV-845 | unesco-cultural/01 | 39 | 39 | 39 | 39 | 0 | [Awaiting owner review](../../implementation/status/TV-845.md) |
 | 10 | TV-846 | unesco-cultural/02 | 40 | 0 | 0 | 0 | 0 | Pending |
 | 11 | TV-847 | unesco-cultural/03 | 40 | 1 | 1 | 1 | 1 | Pending |
 | 12 | TV-848 | unesco-cultural/04 | 40 | 0 | 0 | 0 | 0 | Pending |
@@ -201,4 +201,20 @@ The owner approved all 22 in-scope drawings in revision 1. [G5 evidence](08/appr
 
 ## TV-845
 
-Preparing 39 new drawings.
+[Revision 1](https://github.com/mkordas/tripventory/commit/aec9e1808dfdc23189fe3c67291c28a4c33e8f1b) adds 39 drawings with 103 source citations. Tiwêga uses written descriptions of the furnace and satellite imagery of the terrain. We acknowledge the use of imagery provided by services from NASA's Global Imagery Browse Services (GIBS), part of NASA's Earth Science Data and Information System (ESDIS). Kaya and Thimlich Ohinga each use a photograph and supplementary text.
+
+- [Dark sheet 1](09/dark-1.png) · [Dark sheet 2](09/dark-2.png) · [Dark sheet 3](09/dark-3.png) · [Map sizes](09/map.png) · [Details](09/detail.png) · [Revisions](09/comparison.png)
+- The [review records](../../../catalogue-art/artwork-reviews/unesco-cultural/01) retain 41 blind answers for 39 drawings. The first reviewer recognized 37. The next identified both revised icons after the curved walls of Diy-Gid-Biy and the wooded margins of Lopé-Okanda became more prominent.
+- The [technical sheet](../../../catalogue-art/reviews/unesco-cultural/01/contact-sheet.png) has SHA-256 `8832843b76567c8e9aafa7e6c65a6e7a50f53dff080ebe7272e449a16b19c096`. The preview pack uses 38,580 bytes plus a 900-byte index. The protected release pack is unchanged.
+- 73 JVM tests passed. The preview resolves 240 keys and opens 47 places from the map with fixture data. The [screenshots](09/app.png) cover Asmara, Aksum, Fort Jesus and Djenné. Run with `TRIPVENTORY_EXPLORE_PREVIEW_DIR=/tmp/tv845-app ./gradlew -Ptripventory.jvmOnly=true :composeApp:jvmTest --tests '*PlaceArtShardPreviewTest'`. Device checks, Web verification and publication remain pending.
+
+Independent JVM screenshot review by Codex /root/ui09, fixture data and in-memory preview pack.
+
+| Place | Map | Detail |
+|---|---|---|
+| Asmara | Pass, winged canopy stands out | Pass, canopy, windows and tower fit |
+| Aksum | Pass, stele and bands remain legible | Pass, surrounding stones are distinct |
+| Fort Jesus | Pass, ochre bastion visible with reduced detail | Pass, dense facets and full title fit |
+| Djenné | Pass, three towers are distinct | Pass, complete facade and accented title |
+
+Wait for owner review before TV-846.

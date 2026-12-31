@@ -73,8 +73,10 @@ class PlaceArtShardPreviewTest {
                 .filter { it.startsWith("sight-") }.map { it.split('\t') }
                 .also { assertEquals(if (shard == "08") 25 else 26, it.size, "non-unesco/$shard") }
                 .filterNot { it.first() in excluded }
-        }
-        assertEquals(201, registry.size)
+        } + File(root, "catalogue-art/registry/unesco-cultural-01.tsv").readLines()
+            .filter { it.startsWith("unesco-") || it.startsWith("sight-") }.map { it.split('\t') }
+            .also { assertEquals(39, it.size) }
+        assertEquals(240, registry.size)
         val pack = PlaceArtPack.write(registry.map { row ->
             val key = row.first()
             val directory = when (key) {
@@ -142,6 +144,10 @@ class PlaceArtShardPreviewTest {
         checkPlace("lake-titicaca", "Jezioro Titicaca", "LANDMARK", GeoPoint(-15.8402, -69.3))
         checkPlace("angel-falls", "Wodospad Angel", "WATERFALL", GeoPoint(5.9677, -62.5362))
         checkPlace("mount-erebus", "Erebus", "VOLCANO", GeoPoint(-77.5283, 167.1531))
+        checkPlace("1550", "Asmara", "LANDMARK", GeoPoint(15.33528, 38.93583))
+        checkPlace("15", "Aksum", "LANDMARK", GeoPoint(14.13019, 38.71861))
+        checkPlace("1295", "Fort Jesus w Mombasie", "LANDMARK", GeoPoint(-4.06278, 39.67944))
+        checkPlace("great-mosque-djenne", "Wielki Meczet w Djenné", "LANDMARK", GeoPoint(13.9054, -4.5556))
     }
 
     private fun openFromMap(
