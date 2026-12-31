@@ -9,6 +9,7 @@ Configure via environment variables without rebuilding:
 | `TRIPVENTORY_PUBLIC_WEB_ENABLED` | `true` | Master toggle |
 | `TRIPVENTORY_PUBLIC_WEB_BASE_URL` | `https://tripventory.app` | Canonical origin (never reflects `Host`) |
 | `TRIPVENTORY_PUBLIC_WEB_INDEXABLE` | `false` | Must remain `false` on preview/staging. Set `true` only on verified production |
+| `TRIPVENTORY_PUBLIC_WEB_LEGAL_CONTACTS_VERIFIED` | `false` | Enable after reviewing the PL/EN text and confirming inbound delivery to privacy@tripventory.app and contact@tripventory.app |
 | `TRIPVENTORY_PUBLIC_WEB_INDEXNOW_ENABLED` | `false` | Keep `false` until host verification and owner approval |
 | `TRIPVENTORY_PW_FLAG_HOME` | `true` | Include `/` and `/pl/` in publication snapshot |
 | `TRIPVENTORY_PW_FLAG_GEO` | `true` | Include `/explore`, `/places`, `/countries`, `/continents` |
@@ -44,7 +45,7 @@ Expected:
 1. **Disable indexing immediately** without downtime: set `TRIPVENTORY_PUBLIC_WEB_INDEXABLE=false`.
 2. **Disable a single route family** from sitemaps: set its `TRIPVENTORY_PW_FLAG_<FAMILY>=false`.
 3. **Full entrypoint rollback:** revert `deploy/test/nginx.conf` routing so `location /` falls back to `/index.html` (authenticated Wasm shell), leaving `/api/**` unaffected.
-4. **Database impact:** None. This surface reads only canonical immutable classpath catalogue files and performs zero schema migrations.
+4. **Database impact:** Public comparison invitations use migrations V1244 and V1244_1. Rolling back routing does not roll back these migrations. Preserve invitation and revocation records.
 
 ## 4. Post-Launch Operations (7 / 28 / 90 Days)
 
