@@ -40,7 +40,9 @@ internal fun FlightProviderTimes(
         val reading = session?.get(flight)
         val changes = reading?.changes.orEmpty()
         val now = pulseClock()
-        val data = times
+        val data = times ?: session?.states?.get(flight.id)?.reading?.takeIf {
+            !unavailable && reading?.fresh(now) == true && reading.accepts(it)
+        }
         val received = data?.receivedAtUtc?.let(::parseInstantMillis)
         val age = received?.takeIf { it <= now }?.let { (now - it) / 60_000 }
         val alert = reading?.alert(now)

@@ -238,10 +238,11 @@ internal fun AppRouteHost(
         },
     )
 
+    PulseNavigation(briefingAccessAllowed, state.savedFlights, navigate)
     CompositionLocalProvider(
         LocalUiStrings provides uiStrings,
         LocalPulseSession provides rememberPulseSession(accountNamespace, briefingAccessAllowed, state.savedFlights,
-            briefingMutations.isNotEmpty() || pendingMutations.isNotEmpty()),
+            briefingMutations.isNotEmpty() || pendingMutations.isNotEmpty(), activeFlightApi),
         rememberTripSourcesValue(accountNamespace, state.savedFlights, airportCatalogue, placeCatalogue, exploreStore, activeTravelDataApi),
         io.tripventory.compose.flight.preview.LocalWindowCatalogue provides placeCatalogue,
         io.tripventory.compose.globe.LocalGlobeLook provides remember { io.tripventory.compose.globe.GlobeLook() },

@@ -71,13 +71,26 @@ internal fun FlightPulseDeadline(flight: SavedFlightOption, strings: UiStrings) 
     if (flight.status != "PLANNED" || flight.dateOnly || flight.actualArrivalLocal != null) return
     val plan = flight.scheduledArrivalInstant?.let(::parseInstantMillis)
     val focus = LocalFocusManager.current
-    var open by remember(flight.id, flight.rowVersion) { mutableStateOf(false) }
-    TextButton(onClick = { focus.clearFocus(force = true); open = !open }, modifier = Modifier.testTag("pulse-impact")) {
+    val session = LocalPulseSession.current
+    var alerts by remember(session, flight.id, flight.rowVersion) { mutableStateOf(false) }
+    var open by remember(session, flight.id, flight.rowVersion) { mutableStateOf(false) }
+    if (session?.api != null) {
+        TextButton(onClick = { focus.clearFocus(force = true); open = false; alerts = !alerts },
+            modifier = Modifier.testTag("pulse-alerts")) { Text(strings.text(UiTextAviation.PULSE_ALERTS)) }
+        if (alerts) PulseSettings(flight, strings, session, null, true)
+    }
+    TextButton(onClick = { focus.clearFocus(force = true); alerts = false; open = !open }, modifier = Modifier.testTag("pulse-impact")) {
         Text(strings.text(UiTextAviation.PULSE_IMPACT))
     }
     if (!open) return
-    val session = LocalPulseSession.current
-    val inputs = remember(session, flight.id, flight.rowVersion) { mutableStateMapOf<PulseDeadline, DeadlineInput>() }
+    val saved = session?.states?.get(flight.id)
+    val inputs = remember(session, flight.id, flight.rowVersion, saved?.revision) {
+        mutableStateMapOf<PulseDeadline, DeadlineInput>().apply {
+            saved?.preferences?.deadlines?.forEach { d ->
+                put(PulseDeadline.valueOf(d.kind), DeadlineInput(d.date, d.time, d.minimum.toString(), d.maximum.toString()))
+            }
+        }
+    }
     var kind by remember(flight.id) { mutableStateOf(PulseDeadline.GATE) }
     val input = inputs[kind] ?: DeadlineInput()
     val now = pulseClock()
@@ -139,6 +152,14 @@ internal fun FlightPulseDeadline(flight: SavedFlightOption, strings: UiStrings) 
                     PulseRisk.HIGH, PulseRisk.TIGHT -> TripventorySemanticColors.warning
                     PulseRisk.COMFORTABLE -> MaterialTheme.colorScheme.primary
                 })
+        }
+
+        if (session != null) {
+            val deadlines = inputs.map { (type, d) ->
+                io.tripventory.shared.api.PulseDeadlineDto(type.name, d.date, d.time, flight.deadlineZone(type),
+                    d.minimum.toIntOrNull() ?: -1, d.maximum.toIntOrNull() ?: -1)
+            }
+            PulseSettings(flight, strings, session, deadlines, inputs.isEmpty() || margin != null)
         }
     }
 }

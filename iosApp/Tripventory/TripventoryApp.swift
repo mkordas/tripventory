@@ -2,9 +2,11 @@ import SwiftUI
 import UIKit
 import ComposeApp
 import GoogleSignIn
+import UserNotifications
 
 @main
 struct TripventoryApp: App {
+    @UIApplicationDelegateAdaptor(PulseDelegate.self) private var pulseDelegate
     var body: some Scene {
         WindowGroup {
             TripventoryComposeRoot()
@@ -148,4 +150,48 @@ private struct TripventoryComposeRoot: UIViewControllerRepresentable {
     }
 
     func updateUIViewController(_ uiViewController: UIViewController, context: Context) {}
+}
+
+final class PulseDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCenterDelegate {
+    func application(_ application: UIApplication,
+                     didFinishLaunchingWithOptions options: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
+        guard Bundle.main.object(forInfoDictionaryKey: "PulseAPNsEnabled") as? Bool == true else { return true }
+        UNUserNotificationCenter.current().delegate = self
+        FlightPulseDevice.shared.install {
+            UNUserNotificationCenter.current().requestAuthorization(options: [.alert, .sound]) { granted, _ in
+                DispatchQueue.main.async {
+                    if granted {
+                        UIApplication.shared.registerForRemoteNotifications()
+                    } else {
+                        FlightPulseDevice.shared.complete(id: "", platform: "IOS", token: "")
+                    }
+                }
+            }
+        }
+        return true
+    }
+
+    func application(_ application: UIApplication, didRegisterForRemoteNotificationsWithDeviceToken token: Data) {
+        let defaults = UserDefaults.standard
+        let id = defaults.string(forKey: "pulse-device") ?? UUID().uuidString.lowercased()
+        defaults.set(id, forKey: "pulse-device")
+        FlightPulseDevice.shared.complete(id: id, platform: "IOS",
+            token: token.map { String(format: "%02x", $0) }.joined())
+    }
+
+    func application(_ application: UIApplication, didFailToRegisterForRemoteNotificationsWithError error: Error) {
+        FlightPulseDevice.shared.complete(id: "", platform: "IOS", token: "")
+    }
+
+    func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse,
+                                withCompletionHandler completion: @escaping () -> Void) {
+        let pulse = response.notification.request.content.userInfo["pulse"] as? [String: String]
+        DispatchQueue.main.async {
+            defer { completion() }
+            guard let data = pulse, let id = data["flight"], let expiry = Double(data["expires"] ?? ""),
+                  expiry > Date().timeIntervalSince1970 * 1000,
+                  data["device"] == UserDefaults.standard.string(forKey: "pulse-device") else { return }
+            FlightPulseDevice.shared.open(id: id)
+        }
+    }
 }

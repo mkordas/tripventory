@@ -44,3 +44,40 @@ self.addEventListener('fetch', event => {
     event.respondWith(caches.open(bucket).then(async cache =>
         (await cache.match(url, {ignoreVary: true})) || fetch(request)));
 });
+
+// Private payloads never enter the offline HTTP cache or the URL.
+const pulseLinks = new Map();
+self.addEventListener('push', event => {
+    let data;
+    try { data = event.data.json(); } catch { return; }
+    if (!/^[0-9a-f-]{36}$/.test(data.flight) || !(Number(data.expires) > Date.now())) return;
+    event.waitUntil(self.registration.showNotification('Tripventory', {
+        tag: 'pulse-' + data.flight, body: data.body, data: {flight:data.flight, expires:data.expires}
+    }));
+});
+self.addEventListener('notificationclick', event => {
+    const {flight,expires} = event.notification.data || {};
+    if (!flight || !event.notification.tag.startsWith('pulse-')) return;
+    event.notification.close();
+    if (!(Number(expires) > Date.now())) return;
+    event.waitUntil((async () => {
+        const tabs = await self.clients.matchAll({type:'window'});
+        const existing = tabs.find(tab => new URL(tab.url).pathname === root.pathname);
+        if (existing) {
+            existing.postMessage({pulse:flight});
+            await existing.focus();
+        } else {
+            const tab = await self.clients.openWindow(root.href);
+            if (tab) {
+                pulseLinks.set(tab.id,{flight, expires});
+                tab.postMessage({pulse:flight});
+            }
+        }
+    })());
+});
+self.addEventListener('message', event => {
+    if (!event.data?.pulseReady || !event.source) return;
+    const pending = pulseLinks.get(event.source.id);
+    pulseLinks.delete(event.source.id);
+    if (pending && Number(pending.expires) > Date.now()) event.source.postMessage({pulse:pending.flight});
+});

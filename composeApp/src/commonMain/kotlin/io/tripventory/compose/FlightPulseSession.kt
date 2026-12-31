@@ -1,6 +1,9 @@
 package io.tripventory.compose
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import io.tripventory.shared.api.PulseStateDto
+import kotlinx.coroutines.CancellationException
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.remember
@@ -9,7 +12,18 @@ import io.tripventory.shared.domain.SavedFlightOption
 import io.tripventory.shared.domain.parseInstantMillis
 
 /** Private, memory-only projection. Drop the whole projection when the account or saved history changes. */
-internal class FlightPulseSession(history: List<SavedFlightOption>) {
+internal class FlightPulseSession(val history: List<SavedFlightOption>, val api: FlightApi? = null) {
+    val states = mutableStateMapOf<String, PulseStateDto>()
+
+    fun applyState(flight: SavedFlightOption, state: PulseStateDto) {
+        if (state.flightId != flight.id || versions[flight.id] != state.segmentVersion ||
+            (states[flight.id]?.revision ?: 0) > state.revision) return
+        val prior = states[flight.id]
+        states[flight.id] = state
+        if (prior?.preferences?.enabled == true && !state.preferences.enabled) byFlight.remove(flight.id)
+        state.reading?.let { record(flight, it) }
+    }
+
     private val versions = history.associate { it.id to it.rowVersion }
     private val byFlight = mutableStateMapOf<String, PulseReading>()
 
@@ -76,8 +90,24 @@ internal data class PulseReading(
 internal val LocalPulseSession = compositionLocalOf<FlightPulseSession?> { null }
 
 @Composable
-internal fun rememberPulseSession(account: String, allowed: Boolean, history: List<SavedFlightOption>, pending: Boolean) =
-    remember(account, allowed, history, pending) { if (allowed && !pending) FlightPulseSession(history) else null }
+internal fun rememberPulseSession(account: String, allowed: Boolean, history: List<SavedFlightOption>, pending: Boolean,
+    api: FlightApi? = null,
+): FlightPulseSession? {
+    val session = remember(account, allowed, history, pending, api) {
+        if (allowed && !pending) FlightPulseSession(history, api) else null
+    }
+    LaunchedEffect(session) {
+        if (session != null && history.any { it.status == "PLANNED" }) {
+            val flights = history.associateBy { it.id }
+            try {
+                api?.pulseBatch()?.flights?.forEach { state ->
+                    flights[state.flightId]?.let { session.applyState(it, state) }
+                }
+            } catch (e: CancellationException) { throw e } catch (_: Exception) { /* Schedule remains available offline. */ }
+        }
+    }
+    return session
+}
 
 @Composable
 internal fun pulseConnections(
