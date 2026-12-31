@@ -59,8 +59,12 @@ internal fun PulseSettings(
     }
     if (state == null) return
     var p by remember(state.revision) { mutableStateOf(state.preferences) }
+    val start = flight.scheduledDepartureInstant?.let(::parseInstantMillis)
+    val next = if (deadlines != null) emptyList() else session.history.filter { other ->
+        val t = other.scheduledDepartureInstant?.let(::parseInstantMillis)
+        start != null && t != null && other.status == "PLANNED" && t > start && t - start <= 172800000L
+    }.sortedBy { it.scheduledDepartureInstant }
     if (deadlines == null) {
-        Text(strings.text(UiTextAviation.PULSE_ALERTS), style = MaterialTheme.typography.titleMedium)
         if (!state.monitoringAvailable) Text(strings.text(UiTextAviation.PULSE_UNAVAILABLE_WATCH))
         if (!state.deliveryAvailable || !FlightPulseDevice.supported) Text(strings.text(UiTextAviation.PULSE_UNAVAILABLE_PUSH))
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -89,15 +93,17 @@ internal fun PulseSettings(
         if (p.alerts || p.reminderHours.isNotEmpty()) {
             FilterChip(p.disclose, { p = p.copy(disclose = !p.disclose) }, { Text(strings.text(UiTextAviation.PULSE_DISCLOSE)) })
         }
-        Text(strings.text(UiTextAviation.PULSE_ONWARD), style = MaterialTheme.typography.titleSmall)
-        val start = flight.scheduledDepartureInstant?.let(::parseInstantMillis)
-        val next = session.history.filter { other ->
-            val t = other.scheduledDepartureInstant?.let(::parseInstantMillis)
-            start != null && t != null && other.status == "PLANNED" && t > start && t - start <= 172800000L
-        }.sortedBy { it.scheduledDepartureInstant }
+        if (next.isNotEmpty() || p.onwardId != null) {
+            Text(strings.text(UiTextAviation.PULSE_ONWARD), style = MaterialTheme.typography.titleSmall)
+        }
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (p.onwardId != null && next.none { it.id == p.onwardId }) {
+                FilterChip(true, { p = p.copy(onwardId = null, ticket = "UNKNOWN", baggage = "UNKNOWN") },
+                    { Text(strings.text(UiTextAviation.PULSE_UNKNOWN) + " ×") })
+            }
             next.forEach { other ->
-                FilterChip(p.onwardId == other.id, { p = p.copy(onwardId = other.id.takeUnless { p.onwardId == it }) },
+                FilterChip(p.onwardId == other.id, { p = p.copy(onwardId = other.id.takeUnless { p.onwardId == it },
+                    ticket = "UNKNOWN", baggage = "UNKNOWN") },
                     { Text(other.flightNumber + " · " + other.originIata + " → " + other.destinationIata + " · " + other.scheduledDepartureLocal.orEmpty()) })
             }
         }
@@ -109,7 +115,9 @@ internal fun PulseSettings(
         }
     }
     val candidate = if (deadlines == null) p else state.preferences.copy(deadlines = deadlines)
-    Button(enabled = valid && !busy && candidate != state.preferences, modifier = Modifier.testTag("pulse-save"),
+    val editable = deadlines != null || state.monitoringAvailable || NativePulsePlans.supported ||
+        p.enabled || p.onwardId != null || p != state.preferences || next.isNotEmpty()
+    if (editable) Button(enabled = valid && !busy && candidate != state.preferences, modifier = Modifier.testTag("pulse-save"),
         onClick = { scope.launch { sync(PulseSaveDto(state.segmentVersion, state.revision, candidate)) } }) {
         Text(strings.text(UiTextAviation.PULSE_STORE))
     }

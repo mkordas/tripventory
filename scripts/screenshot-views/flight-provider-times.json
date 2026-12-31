@@ -1,5 +1,7 @@
 {
   "checkpoints": [
+    ["flight-pulse-car-wide", "desktop"],
+    ["flight-pulse-car-phone", "mobile"],
     ["flight-pulse-alerts-wide", "desktop"],
     ["flight-pulse-alerts-phone", "mobile"],
     ["flight-pulse-gate-wide", "desktop"],
@@ -26,6 +28,8 @@
     ]
   ],
   "paths": [
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/FlightPulseDeadline.kt",
+    "composeApp/src/commonMain/kotlin/io/tripventory/compose/FlightPulseAlerts.kt",
     "composeApp/src/commonMain/kotlin/io/tripventory/compose/FlightPulseSession.kt",
     "composeApp/src/commonMain/kotlin/io/tripventory/compose/FlightPulseUi.kt",
     "composeApp/src/commonMain/kotlin/io/tripventory/compose/FlightProviderTimes.kt",

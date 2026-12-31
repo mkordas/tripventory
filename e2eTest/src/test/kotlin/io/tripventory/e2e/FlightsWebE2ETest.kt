@@ -216,10 +216,38 @@ class FlightsWebE2ETest : WebE2ESupport() {
         }
         assertEquals(200, settings.status())
         val watch = page.locator("#pulse-watch")
+        assertThat(page.getByText("Flight alerts", Page.GetByTextOptions().setExact(true))).hasCount(1)
+        assertThat(page.locator("#pulse-save")).hasCount(0)
         assertThat(watch).containsText("Monitor in the background")
         assertThat(page.getByText("Background monitoring unavailable")).isVisible()
         assertEquals(3, requests)
         captureResponsiveEvidence("flight-pulse-alerts-wide", "flight-pulse-alerts-phone", watch, phoneBottomInset = 100.0)
+    }
+
+    @Test
+    @Tag("smoke")
+    fun `saved car pickup shows destination margin without a provider lookup`() = withFailureArtifact {
+        val flight = seedManualFlight("ZZ124", "KRK", "FRA", "2028-05-01T20:55", "2028-05-01T22:35", status = "PLANNED")
+        val id = JsonParser.parseString(flight).asJsonObject.get("id").asString
+        val path = "/api/v1/flights/pulse/$id"
+        val read = httpClient.send(backendRequest(path).GET().build(), HttpResponse.BodyHandlers.ofString())
+        assertEquals(200, read.statusCode())
+        val version = JsonParser.parseString(read.body()).asJsonObject.get("segmentVersion").asLong
+        val body = """{"segmentVersion":$version,"revision":0,"preferences":{"deadlines":[
+            {"kind":"CAR","date":"2028-05-01","time":"23:00","zone":"Europe/Berlin","minimum":20,"maximum":35}]}}"""
+        val saved = httpClient.send(backendRequest(path).header("Content-Type", "application/json")
+            .POST(HttpRequest.BodyPublishers.ofString(body)).build(), HttpResponse.BodyHandlers.ofString())
+        assertEquals(200, saved.statusCode())
+        var requests = 0
+        page.onRequest { if (it.url().endsWith("/api/v1/flights/$id/detail-times")) requests++ }
+        openSeededFlight("SCHEDULED", "ZZ124")
+        page.locator("#pulse-impact").clickComposeInMainList()
+        page.locator("#pulse-kind-CAR").clickComposeInMainList()
+        val margin = page.locator("#pulse-margin")
+        revealBelow(margin)
+        assertThat(margin).containsText("Car pickup · Margin -10 to 5 min")
+        captureResponsiveEvidence("flight-pulse-car-wide", "flight-pulse-car-phone", margin, phoneBottomInset = 100.0)
+        assertEquals(0, requests)
     }
 
     private fun mockProviderBriefing(id: String) {

@@ -100,6 +100,27 @@ class FlightPulseIntegrationTest {
     @Autowired private lateinit var manualFlights: ManualFlightService
 
     @Test
+    fun privateCutoffsUseTheirOwnAirportAndSurviveWithoutMonitoring() {
+        val id = createTimedFlight(destinationIata = "FMN", destinationZone = "America/Denver",
+            departureInstant = Instant.parse("2028-05-01T08:00:00Z"),
+            arrivalInstant = Instant.parse("2028-05-01T19:00:00Z"), flightNumber = "ZZ124")
+        val version = store.detail(user, id, null).segmentVersion
+        val gate = PulseDeadlineDto("GATE", "2028-05-01", "09:30", "Europe/Warsaw", 10, 20)
+        val car = PulseDeadlineDto("CAR", "2028-05-01", "13:25", "America/Denver", 20, 35)
+        fun save(vararg paths: PulseDeadlineDto) = store.save(user, id,
+            PulseSaveDto(version, 0, PulsePreferencesDto(deadlines = paths.toList())))
+        assertThrows(IllegalArgumentException::class.java) { save(gate.copy(zone = car.zone)) }
+        assertThrows(IllegalArgumentException::class.java) { save(car.copy(zone = gate.zone)) }
+        assertThrows(IllegalArgumentException::class.java) { save(gate.copy(date = "2028-10-29", time = "02:30")) }
+        save(gate, car)
+        assertThrows(io.tripventory.common.ConflictException::class.java) { save(gate) }
+        assertEquals(listOf(gate, car), store.batch(user).flights.single().preferences.deadlines)
+        assertTrue(store.batch(otherUser).flights.isEmpty())
+        assertEquals(0, jdbc.queryForObject("SELECT count(*) FROM pulse_occurrence", Int::class.java))
+        assertNull(worker.claim())
+    }
+
+    @Test
     fun sharedReadAndLeaseFencing() {
         val start = Instant.now().plusSeconds(3600)
         fun watch(owner: UUID): UUID {
