@@ -7,6 +7,7 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
+import io.tripventory.shared.domain.AppRoute
 import io.tripventory.shared.domain.departureMillis
 import kotlin.time.Clock
 import kotlinx.coroutines.delay
@@ -259,6 +260,25 @@ internal fun projectFlightHistory(
     )
 }
 
+internal class FlightHistory(
+    val projection: FlightHistoryProjection,
+    val connections: Map<String, FlightConnection>,
+)
+
+@Composable
+internal fun rememberFlightHistory(
+    route: AppRoute,
+    flights: List<SavedFlightOption>,
+    filter: SavedFlightFilter,
+    airports: Map<String, AirportSnapshotEntryDto>,
+): FlightHistory? {
+    if (route != AppRoute.Flights) return null
+    // Connections need the complete itinerary even if a filter hides the adjacent leg.
+    val connections = remember(flights, airports) { flightConnections(flights, airports) }
+    val projection = rememberFlightHistoryProjection(flights, filter, airports)
+    return remember(projection, connections) { FlightHistory(projection, connections) }
+}
+
 @Composable
 internal fun rememberFlightHistoryProjection(
     flights: List<SavedFlightOption>,
@@ -319,9 +339,8 @@ internal fun LazyListScope.flightHistoryItems(
     availability: FlightHistoryAvailability,
     airports: Map<String, AirportSnapshotEntryDto>,
     filter: SavedFlightFilter,
-    projection: FlightHistoryProjection,
+    history: FlightHistory,
     strings: UiStrings,
-    connections: Map<String, FlightConnection>,
     readCache: OfflineReadCache,
     past: Boolean,
     onPeriod: (Boolean) -> Unit,
@@ -336,6 +355,7 @@ internal fun LazyListScope.flightHistoryItems(
         }
         return
     }
+    val projection = history.projection
     item("flight-history-filters") { FlightListFilterBar(flights, filter, airports, strings, onFilter) }
     if (filter.hasActiveFilters) {
         item("flight-history-filter-count") {
@@ -346,8 +366,8 @@ internal fun LazyListScope.flightHistoryItems(
     }
     fun LazyListScope.flightCards(entries: List<SavedFlightOption>) {
         items(entries, key = { it.id }) { flight ->
-            FlightListItem(flight, airports, strings, featured = flight.id == projection.upcoming.firstOrNull()?.id) { onOpen(flight.id) }
-            connections[flight.id]?.let { FlightConnectionNotice(it, readCache, strings) }
+            FlightListItem(flight, airports, strings, featured = !filter.hasActiveFilters && flight.id == projection.upcoming.firstOrNull()?.id) { onOpen(flight.id) }
+            history.connections[flight.id]?.let { FlightConnectionNotice(it, readCache, strings) }
         }
     }
     if (projection.upcoming.isNotEmpty() && projection.monthGroups.isNotEmpty()) {

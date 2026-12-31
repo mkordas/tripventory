@@ -427,12 +427,7 @@ internal fun AppRouteHost(
             } else {
             val historyFlights = state.savedFlights
             val historyFilter = flightFilter
-            val connections = if (route == AppRoute.Flights) remember(historyFlights, airportsByIata) {
-                flightConnections(historyFlights, airportsByIata)
-            } else emptyMap()
-            val flightHistory = if (route == AppRoute.Flights) {
-                rememberFlightHistoryProjection(historyFlights, historyFilter, airportsByIata)
-            } else null
+            val flightHistory = rememberFlightHistory(route, historyFlights, historyFilter, airportsByIata)
             val preview = if (flightHistory != null && !showFlightEditor && !showFlightTools && flightHistoryAvailability == FlightHistoryAvailability.READY)
                 rememberFlightPlanPreview(accountNamespace, activeFlightApi, historyFlights, dashboardState.summary, overviewVisitRevision, pendingMutations) else null
             val previewFocus = androidx.compose.ui.platform.LocalFocusManager.current
@@ -848,7 +843,7 @@ internal fun AppRouteHost(
                     }
                     flightHistoryItems(
                         historyFlights, flightHistoryAvailability, airportsByIata, historyFilter,
-                        flightHistory, strings, connections, readCache, pastFlights, onPeriod = { pastFlights = it },
+                        flightHistory, strings, readCache, pastFlights, onPeriod = { pastFlights = it },
                         onFilter = { flightFilter = it }, onOpen = { navigate(AppRoute.FlightDetail(it)) },
                     )
                 }
