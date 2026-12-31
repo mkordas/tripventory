@@ -72,6 +72,9 @@ class AutopilotFlightCoordinator(
         explicitDepartureEvidenceMs: Long? = null,
         explicitLandingFixMs: Long? = null
     ): FlightEvaluationResult {
+        if (policy == FlightSplitPolicy.SINGLE_JOURNEY_UNTIL_RETURN) {
+            return FlightEvaluationResult(FlightSplitOutcome.NoSplit("CONTINUOUS_JOURNEY"))
+        }
         if (evidenceTripId != activeTripId) {
             departureFenceHitByFlight.clear()
             arrivalEarlyHitByFlight.clear()
@@ -237,6 +240,15 @@ class AutopilotFlightCoordinator(
         // If `autoFinishEnabled` and flight is a short domestic/European route (e.g., BGY–ALC ~1,200 km or delayed),
         // let SmartFlightSplitEngine apply the policy cleanly.
         val effectiveDepEvidence = depEvidenceMs ?: if (flight.segmentId in userTappedDepartedFlightIds) flight.scheduledDepartureMs else null
+        val groundVisit = if (landingFixMs == null || nextOnwardFlight == null) false else {
+            val outsideAirport = recentSamples.filter { fix ->
+                fix.sessionId == activeTripId && fix.epochMillis in flight.scheduledArrivalMs..nextOnwardFlight.scheduledDepartureMs &&
+                    fix.accuracyMeters <= 100.0 && (fix.speedMps ?: Double.MAX_VALUE) <= 3.0 &&
+                    AutopilotGeo.distanceMeters(fix.latitude, fix.longitude, flight.arrivalLat, flight.arrivalLon) >
+                        LandingDetector.FENCE_RADIUS_M * 2
+            }
+            outsideAirport.size >= 3 && outsideAirport.maxOf { it.epochMillis } - outsideAirport.minOf { it.epochMillis } >= 900_000L
+        }
         val outcome = splitEngine.evaluateSplit(
             activeTripId = activeTripId,
             policy = policy,
@@ -249,7 +261,7 @@ class AutopilotFlightCoordinator(
             departureEvidenceAtMs = effectiveDepEvidence,
             landingFixAtMs = landingFixMs,
             nextOnwardFlightDepartureMs = nextOnwardFlight?.scheduledDepartureMs,
-            hasGroundVisitBetweenFlights = false
+            hasGroundVisitBetweenFlights = groundVisit
         )
 
         return if (outcome is FlightSplitOutcome.SplitExecuted) {

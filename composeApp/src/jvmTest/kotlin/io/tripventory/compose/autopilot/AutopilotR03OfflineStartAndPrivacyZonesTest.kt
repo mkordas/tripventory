@@ -84,12 +84,18 @@ class AutopilotR03OfflineStartAndPrivacyZonesTest {
         override suspend fun updateTripMetadata(tripId: String, req: UpdateRoadTripMetadataRequestDto) = Unit
         override suspend fun splitTrip(tripId: String, req: SplitRoadTripRequestDto) = emptyMap<String, String>()
         override suspend fun mergeTrips(req: MergeRoadTripsRequestDto) = emptyMap<String, String>()
-        override suspend fun flightSplit(tripId: String, req: FlightSplitRequestDto) =
-            FlightSplitResponseDto(
-                finishedTripId = tripId,
-                linkedFlightSegmentId = req.flightSegmentId,
-                operationId = req.clientMutationId
-            )
+        val attempts = mutableListOf<Pair<String, FlightSplitRequestDto>>()
+        val committed = mutableMapOf<String, FlightSplitResponseDto>()
+        override suspend fun flightSplit(tripId: String, req: FlightSplitRequestDto): FlightSplitResponseDto {
+            attempts += tripId to req
+            val result = committed.getOrPut(req.clientMutationId) {
+                FlightSplitResponseDto(tripId, req.flightSegmentId,
+                    nextTripId = if (req.startNextTrip) "canonical-leg" else null,
+                    operationId = req.clientMutationId)
+            }
+            if (failNetwork) error("response lost after commit")
+            return result
+        }
         override suspend fun undoLastOp(tripId: String) = Unit
         override suspend fun listShares() = emptyList<TravelTogetherShareDto>()
         override suspend fun createShare(req: CreateTravelTogetherShareRequestDto): TravelTogetherShareDto = error("offline")
@@ -99,13 +105,14 @@ class AutopilotR03OfflineStartAndPrivacyZonesTest {
     }
 
     private class OfflineRoadTripApi : RoadTripApi {
+        var created: RoadTripDto? = null
         var startCalls = 0
         override suspend fun searchCities(query: String) = emptyList<io.tripventory.shared.api.PlaceDto>()
         override suspend fun createHistorical(request: io.tripventory.shared.api.HistoricalRoadTripRequestDto) = error("unused")
         override suspend fun updateHistorical(tripId: String, request: io.tripventory.shared.api.HistoricalRoadTripRequestDto) = error("unused")
         override suspend fun startRecording(request: StartRoadTripRecordingRequestDto): RoadTripDto {
             startCalls++
-            error("offline")
+            return created ?: error("offline")
         }
         override suspend fun appendPoints(tripId: String, points: List<RoadTripTrackPointRequestDto>) = error("offline")
         override suspend fun stopRecording(tripId: String) = error("offline")
@@ -127,6 +134,77 @@ class AutopilotR03OfflineStartAndPrivacyZonesTest {
             else -> throw UnsupportedOperationException("${T::class.java.simpleName}.${method.name}")
         }
     } as T
+
+    @Test
+    fun splitFromHistoryRetriesLostResponseOnRestartAndRebindsRecorder() = runTest {
+        val storage = SessionCacheStorage()
+        val outbox = OfflineOutbox(storage, "acct-r03")
+        val readCache = OfflineReadCache(storage, "acct-r03")
+        val recorder = LiveFakeRecorder()
+        val api = OfflineFailingAutopilotApi()
+        val roadApi = OfflineRoadTripApi()
+
+
+        val placeStore = PlaceLocalStore(storage)
+        val placeCat = PlaceOfflineCatalogue(placeStore, PlaceCatalogSync({ error("offline") }, placeStore))
+        val airportStore = AirportLocalStore(storage)
+        val airportCat = AirportOfflineCatalogue(airportStore, AirportCatalogSync({ error("offline") }, airportStore))
+        val travelApi = stubApi<TravelDataApi>()
+        val flightApi = stubApi<FlightApi>()
+        val explore = ExploreStateStore("acct-r03", travelApi, readCache, outbox)
+
+
+        fun controller() = AutopilotAccountController(
+            accountNamespace = "acct-r03",
+            scope = backgroundScope,
+            autopilotApi = api,
+            roadTripApi = roadApi,
+            flightApi = flightApi,
+            travelDataApi = travelApi,
+            exploreStore = explore,
+            placeCatalogue = placeCat,
+            airportCatalogue = airportCat,
+            outbox = outbox,
+            localStorage = storage,
+            autoVisitEngine = null,
+            rawLocationRecorder = recorder,
+            isWebPlatform = false,
+            languageTagProvider = { "en" },
+            stringsProvider = { strings },
+            flushQueue = {},
+            clockMs = { 1_783_670_400_000L }
+        )
+
+        val active = RoadTripDto(id = "active", activityId = "drive", title = "Before flight",
+            captureMode = "GPS_RECORDING", status = "RECORDING", rowVersion = 1L,
+            createdAt = "2026-07-09T12:00:00Z", startedAt = "2026-07-09T12:00:00Z")
+        roadApi.created = active
+        val consent = AutopilotConsentMatrix(exactTrackRecording = true, cloudTrackSync = true, landingDetection = true)
+        val first = controller()
+        first.saveConsentsAndStart(consent)
+        testScheduler.runCurrent()
+        assertTrue(recorder.active)
+        first.loadTripDetails(active.copy(id = "history", status = "COMPLETED"))
+        first.executeFlightSplit("flight", 1_783_660_000_000L, true, 1_783_670_000_000L)
+        testScheduler.runCurrent()
+        assertEquals("active", api.attempts.single().first)
+        assertEquals("history", first.selectedTrip?.id)
+        assertEquals("active", first.captureSession?.trip?.id)
+        assertFalse(recorder.active)
+        api.failNetwork = false
+        val restarted = controller()
+        restarted.saveConsentsAndStart(consent)
+        testScheduler.runCurrent()
+        assertEquals(2, api.attempts.size)
+        assertEquals(api.attempts.first(), api.attempts.last())
+        assertEquals(1, api.committed.size)
+        assertEquals(1, roadApi.startCalls)
+        assertEquals("canonical-leg", restarted.captureSession?.trip?.id)
+        assertTrue(recorder.active)
+        recorder.emit(DeviceLocationSample("00000000-0000-4000-8000-000000000033", "2026-07-10T08:00:00Z", 38.282, -0.558, 6.0))
+        testScheduler.runCurrent()
+        assertEquals("canonical-leg", restarted.captureSession!!.loadAllDurableSamples("canonical-leg").single().sessionId)
+    }
 
     @Test
     fun offlineColdStartPrivacyZoneAndLiveTrackCutoffWorkWithoutNetwork() = runTest {

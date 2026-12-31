@@ -209,7 +209,12 @@ fun AutopilotHubCard(
                         draftConsent = draftConsent.copy(backgroundTravelMode = it)
                     }
                     ConsentCheckRow(strings.text(UiTextAutopilot.CONSENT_TRACK), draftConsent.exactTrackRecording) {
-                        draftConsent = draftConsent.copy(exactTrackRecording = it)
+                        draftConsent = draftConsent.copy(exactTrackRecording = it, landingDetection = it && draftConsent.landingDetection)
+                    }
+                    if (draftConsent.exactTrackRecording) {
+                        ConsentCheckRow(strings.text(UiTextAutopilot.FLIGHT_DETECT), draftConsent.landingDetection) {
+                            draftConsent = draftConsent.copy(landingDetection = it)
+                        }
                     }
                     ConsentCheckRow(strings.text(UiTextAutopilot.CONSENT_SYNC), draftConsent.cloudTrackSync) {
                         draftConsent = draftConsent.copy(cloudTrackSync = it)

@@ -103,7 +103,19 @@ class AutopilotAccountController(
     private val recapEngine = TripRecapAndCoverageEngine(scoringEngine)
     private val radarEngine = TravelRadarEngine()
     private val editEngine = TrackCleanupAndEditEngine()
-    private val editHistory = TrackEditHistory()
+    private var editHistory = TrackEditHistory()
+    private var detailRevision = 0L
+
+    private fun selectTripForDisplay(trip: RoadTripDto?) {
+        detailRevision++
+        if (trip?.id != selectedTrip?.id) {
+            editHistory = TrackEditHistory()
+            canUndoEdit = false
+            samples = emptyList()
+            segments = emptyList()
+        }
+        selectedTrip = trip
+    }
     private val flightSplitEngine = SmartFlightSplitEngine()
     val packManager = OfflineRegionPackManager(localStorage, accountNamespace)
     private val localPrefsStore = AutopilotLocalPreferencesStore(localStorage, accountNamespace)
@@ -376,7 +388,8 @@ class AutopilotAccountController(
     }
 
     suspend fun loadTripDetails(trip: RoadTripDto) {
-        selectedTrip = trip
+        selectTripForDisplay(trip)
+        val revision = detailRevision
         samples = emptyList()
         segments = emptyList()
         val local = captureSession?.loadLocalTrack(trip.id)
@@ -384,9 +397,14 @@ class AutopilotAccountController(
             samples = local.first
             segments = local.second
         }
+        if (captureSession?.isTripLocalOnly(trip.id) == true) {
+            recomputeDerivedPanels()
+            return
+        }
         if (samples.isEmpty()) {
             runCatching {
                 val detail = roadTripApi.get(trip.id)
+                if (revision != detailRevision || selectedTrip?.id != trip.id) return
                 if (detail.trackPoints.isNotEmpty()) {
                     samples = detail.trackPoints.map { pt ->
                         AutopilotSample(
@@ -411,6 +429,7 @@ class AutopilotAccountController(
         }
         runCatching {
             val remoteSegs = autopilotApi.listSegments(trip.id)
+            if (revision != detailRevision || selectedTrip?.id != trip.id) return
             if (remoteSegs.isNotEmpty()) {
                 segments = remoteSegs.map { it.toDomainSegment() }
             }
@@ -515,7 +534,7 @@ class AutopilotAccountController(
                     } else {
                         localOnlyTripDto(clockMs())
                     }
-                    selectedTrip = created
+                    selectTripForDisplay(created)
                     session.localTrackStore.ensureTripRegistered(created, localOnly, clockMs())
                     trips = mergeLocalAndRemoteTrips(trips.filterNot { it.id == created.id })
                     session.restore(created)
@@ -701,11 +720,18 @@ class AutopilotAccountController(
     }
 
     private fun applySegmentUpdate(updated: List<AutopilotSegment>, pushHistory: Boolean = true) {
+        val tripId = selectedTrip?.id ?: captureSession?.trip?.id ?: return
+        if (updated.any { it.tripId != tripId }) return
+        detailRevision++
         segments = updated
-        captureSession?.replaceLiveSegments(updated)
+        val session = captureSession
+        if (session?.trip?.id == tripId) {
+            session.replaceLiveSegments(updated)
+        } else if (session?.localTrackStore?.getManifest(tripId) != null) {
+            session.localTrackStore.saveSegments(tripId, updated)
+        }
         canUndoEdit = editHistory.canUndo
-        val tripId = selectedTrip?.id
-        if (tripId != null && !prefs.onDeviceOnly && prefs.cloudTrackSync && captureSession?.isTripLocalOnly(tripId) != true) {
+        if (!prefs.onDeviceOnly && prefs.cloudTrackSync && consents.cloudTrackSync && session?.isTripLocalOnly(tripId) != true) {
             scope.launch {
                 runCatching { autopilotApi.upsertSegments(tripId, updated.map { it.toDto() }) }
                     .onFailure { if (it is CancellationException) throw it; lastError = it.message }
@@ -718,6 +744,10 @@ class AutopilotAccountController(
         val session = captureSession ?: return
         val tripId = session.trip?.id ?: return
         if (!session.running || sample.sessionId != tripId || splitPending) return
+        if (!consents.landingDetection) {
+            scope.launch { recomputeDerivedPanels() }
+            return
+        }
         val result = flightCoordinator.evaluate(
             activeTripId = tripId,
             plannedFlights = cachedPlannedFlights,
@@ -741,7 +771,7 @@ class AutopilotAccountController(
         val session = captureSession ?: return
         val tripId = session.trip?.id ?: return
         val policy = runCatching { FlightSplitPolicy.valueOf(prefs.flightSplitPolicy) }.getOrDefault(FlightSplitPolicy.ASK_WHEN_AMBIGUOUS)
-        if (!session.running || splitPending || (latestSample != null && latestSample.sessionId != tripId)) return
+        if (!consents.landingDetection || !session.running || splitPending || (latestSample != null && latestSample.sessionId != tripId)) return
         val curSamples = session.currentSamples
         val result = flightCoordinator.evaluate(
             activeTripId = tripId,
@@ -859,13 +889,13 @@ class AutopilotAccountController(
                 localStorage.remove(key)
                 val created = next
                 if (created != null && consents.exactTrackRecording && incognitoPreset == null) {
-                    selectedTrip = created
+                    if (selectedTrip == null || selectedTrip?.id == tripId) selectTripForDisplay(created)
                     session.restore(created)
                     session.begin(languageTagProvider(), stringsProvider())
                     if (!session.running) lastError = session.message
                 }
                 trips = mergeLocalAndRemoteTrips(trips.filterNot { it.id == tripId || it.id == created?.id })
-                if (created == null) selectedTrip = trips.firstOrNull { it.id == tripId }
+                if (created == null && selectedTrip?.id == tripId) selectTripForDisplay(trips.firstOrNull { it.id == tripId })
                 recomputeDerivedPanels()
             } catch (e: CancellationException) {
                 throw e
@@ -878,10 +908,14 @@ class AutopilotAccountController(
         }
     }
 
+    private val prefWrites = kotlinx.coroutines.sync.Mutex()
+
     fun updatePreferences(updated: AutopilotPreferencesDto) {
-        val prev = prefs
         val normalized = if (updated.onDeviceOnly) updated.copy(cloudTrackSync = false) else updated
         prefs = normalized
+        pendingPrefsSync = true
+        localPrefsStore.savePrefs(normalized, pendingRemoteSync = true)
+        if (normalized.flightSplitPolicy == "SINGLE_JOURNEY_UNTIL_RETURN") flightSplitPrompt = null
         consents = consents.copy(
             cloudTrackSync = normalized.cloudTrackSync && !normalized.onDeviceOnly,
             smartAlerts = normalized.smartAlerts
@@ -891,12 +925,22 @@ class AutopilotAccountController(
                 if (normalized.onDeviceOnly) {
                     captureSession?.enforceOnDeviceOnlyPurge()
                 }
-                prefs = autopilotApi.updatePreferences(normalized)
+                prefWrites.lock()
+                try {
+                    if (prefs != normalized) return@launch
+                    val saved = autopilotApi.updatePreferences(normalized)
+                    if (prefs == normalized) {
+                        localPrefsStore.savePrefs(saved, pendingRemoteSync = false)
+                        prefs = saved
+                        pendingPrefsSync = false
+                    }
+                } finally {
+                    prefWrites.unlock()
+                }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                prefs = prev
-                lastError = e.message
+                if (prefs == normalized) lastError = e.message
             }
         }
     }

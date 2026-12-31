@@ -109,6 +109,22 @@ fun AutopilotSettingsSection(
             PrefSwitchRow(strings.text(UiTextAutopilot.CONSENT_ALERTS), prefs.smartAlerts, "autopilot-pref-alerts") {
                 onUpdatePrefs(prefs.copy(smartAlerts = it))
             }
+            val continuous = prefs.flightSplitPolicy == "SINGLE_JOURNEY_UNTIL_RETURN"
+            PrefSwitchRow(strings.text(UiTextAutopilot.FLIGHT_CONTINUOUS), continuous, "autopilot-flight-continuous") {
+                onUpdatePrefs(prefs.copy(
+                    flightSplitPolicy = if (it) "SINGLE_JOURNEY_UNTIL_RETURN" else "ASK_WHEN_AMBIGUOUS",
+                    autoFinishOnFlight = false, autoStartAfterFlight = false
+                ))
+            }
+            if (!continuous) {
+                PrefSwitchRow(strings.text(UiTextAutopilot.FLIGHT_FINISH), prefs.autoFinishOnFlight, "autopilot-flight-finish") {
+                    onUpdatePrefs(prefs.copy(autoFinishOnFlight = it,
+                        flightSplitPolicy = if (it) "NEW_TRIP_AFTER_DESTINATION_FLIGHT" else "ASK_WHEN_AMBIGUOUS"))
+                }
+                PrefSwitchRow(strings.text(UiTextAutopilot.FLIGHT_RESTART), prefs.autoStartAfterFlight, "autopilot-flight-restart") {
+                    onUpdatePrefs(prefs.copy(autoStartAfterFlight = it))
+                }
+            }
 
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             Text(
