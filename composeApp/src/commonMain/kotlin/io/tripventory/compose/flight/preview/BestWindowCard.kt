@@ -188,7 +188,11 @@ internal fun WindowAdviceResult.verdictText(strings: UiStrings, kind: PreviewPat
         WindowAdviceVerdict.LIKELY -> if (side == WindowAdviceSide.LEFT) "left_likely" else "right_likely"
         WindowAdviceVerdict.DEPENDS -> "depends"
         WindowAdviceVerdict.COMPARABLE -> "similar"
-        WindowAdviceVerdict.NO_SIGHTS -> if (daylightKnown && darkSights.isNotEmpty()) "dark" else "empty"
+        WindowAdviceVerdict.NO_SIGHTS -> when {
+            daylightKnown && darkSights.isNotEmpty() -> "dark"
+            nightCitySights.isNotEmpty() -> "empty_daytime"
+            else -> "empty"
+        }
     }
     return strings.text("window.$suffix", route)
 }

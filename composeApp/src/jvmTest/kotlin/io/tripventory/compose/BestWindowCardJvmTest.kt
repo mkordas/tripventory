@@ -363,6 +363,16 @@ class BestWindowCardJvmTest {
         assertEquals(WindowAdviceVerdict.NO_SIGHTS, fullNight.verdict)
         assertEquals(listOf("capital", "capital-only", "metro-only"), fullNight.nightCitySights.map { it.place.id })
         assertEquals(WindowAdviceSide.RIGHT, fullNight.nightAdvice?.side)
+        val withoutCities = WindowAdviceCatalogue(emptyList(), emptyList()).advice(nightRoute)
+        // The engine verdict is unchanged; only the presentation distinguishes
+        // the daytime recommendation from the separate night-city list.
+        for (locale in listOf("en", "de", "pl", "es", "fr", "it", "pt")) {
+            val localized = UiStrings(UiLanguages.fromTag(locale))
+            assertEquals(localized.text("window.empty_daytime"), fullNight.verdictText(localized, nightRoute.pathKind))
+            assertEquals(localized.text("window.empty"), withoutCities.verdictText(localized, nightRoute.pathKind))
+            assertTrue(localized.text("window.empty_daytime") != localized.text("window.empty"))
+            assertTrue(localized.text("window.city_lights_note") != "window.city_lights_note")
+        }
 
         val noClock = WindowAdviceCatalogue(emptyList(), nightCities).advice(route)
         assertTrue(noClock.nightCitySights.isEmpty())
@@ -417,6 +427,7 @@ class BestWindowCardJvmTest {
         try {
             scene.render(0L).close()
             val nightPanel = semanticText(assertNotNull(findByTag(scene, "flight-best-window")))
+            assertTrue("No daytime sights to recommend" in nightPanel)
             assertTrue(fullNight.verdictText(strings, nightRoute.pathKind) in nightPanel)
             assertNotNull(findByTag(scene, "flight-best-window-city-lights"))
             assertNotNull(findByTag(scene, "flight-best-window-night-advice"))

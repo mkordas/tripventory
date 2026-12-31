@@ -23,6 +23,15 @@ import kotlin.test.assertTrue
 
 class OverviewRarityNavigationTest {
     @Test
+    fun `late widget insertion cannot recapture a retired manual scroll`() {
+        assertTrue(mayReanchorOverviewWidget(false, false, 5, 5, false, false))
+        assertTrue(mayReanchorOverviewWidget(false, true, 5, 6, false, false))
+        assertFalse(mayReanchorOverviewWidget(true, true, 5, 6, false, false))
+        assertFalse(mayReanchorOverviewWidget(false, true, 5, 6, true, false))
+        assertFalse(mayReanchorOverviewWidget(false, true, 5, 6, false, true))
+    }
+
+    @Test
     fun `a late loading predecessor suspends drift correction until ready unless the anchor moved`() = runTest {
         val ready = mutableStateOf(true)
         val framed = mutableStateOf(true)
@@ -134,6 +143,37 @@ class OverviewRarityNavigationTest {
         ))
         assertEquals(listOf(2f, -2f), moves)
         assertEquals(shelf, current)
+    }
+
+    @Test
+    fun `confirmed stale native origin is reconciled without moving the real list`() = runTest {
+        val shelf = OverviewRarityFrame(7, 620, 150, 0, 880)
+        var stale = true
+        var repairs = 0
+        assertTrue(settleOverviewRarityScrollMirror(
+            current = { true }, frame = { shelf }, position = { OverviewRarityScrollPosition(5, 120) },
+            mirrorNeedsRefresh = { stale }, pulsePx = 2f,
+            move = { error("Correct canvas placement must not move") }, nextFrame = {},
+            repairMirror = {
+                assertEquals(shelf, it)
+                repairs++
+                stale = false
+                true
+            },
+        ))
+        assertEquals(1, repairs)
+    }
+
+    @Test
+    fun `native mirror repair is never authorized after the route or gesture changes`() = runTest {
+        val shelf = OverviewRarityFrame(7, 620, 150, 0, 880)
+        var live = true
+        assertFalse(settleOverviewRarityScrollMirror(
+            current = { live }, frame = { shelf }, position = { OverviewRarityScrollPosition(5, 120) },
+            mirrorNeedsRefresh = { live = false; true }, pulsePx = 2f,
+            move = { error("Retired restoration must not move") }, nextFrame = {},
+            repairMirror = { error("Retired restoration must not repair") },
+        ))
     }
 
     @Test

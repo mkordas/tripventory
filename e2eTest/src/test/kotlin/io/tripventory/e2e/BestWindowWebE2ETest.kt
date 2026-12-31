@@ -275,6 +275,14 @@ class BestWindowWebE2ETest : WebE2ESupport() {
             page.locator("#flight-best-window-verdict").waitFor()
             page.locator("#flight-best-window-city-lights").waitFor()
             page.locator("#flight-best-window-city-30000000-0000-4000-8000-000000001266").waitFor()
+            val verdict = page.locator("#flight-best-window-verdict")
+            val lights = page.locator("#flight-best-window-city-lights")
+            if (kind == "night") {
+                com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(verdict)
+                    .containsText("Keine Empfehlung für Sehenswürdigkeiten bei Tageslicht")
+            }
+            com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(lights)
+                .containsText("Sichtbare Lichter sind nicht garantiert.")
             if (kind == "mixed") {
                 page.locator("#flight-best-window-sun").waitFor()
                 com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(
@@ -328,6 +336,77 @@ class BestWindowWebE2ETest : WebE2ESupport() {
     fun phoneNoClockHidesCityLights() = withFailureArtifact {
         openCityLightsFlight("noclock")
         captureEvidence("flight-best-window-noclock-phone")
+    }
+
+    @Test
+    @Tag("smoke")
+    fun wideNightCityOpensRealCityCard() = withFailureArtifact {
+        openRealCityFromNightCard()
+    }
+
+    @Test
+    @Tag("smoke")
+    @Tag("mobile")
+    fun phoneNightCityOpensRealCityCard() = withFailureArtifact {
+        openRealCityFromNightCard()
+    }
+
+    private fun openRealCityFromNightCard() {
+        val cityId = "20000000-0000-4000-8000-000000000003" // Real local reference Paris.
+        page.addInitScript("""localStorage.setItem("tripventory.ui.language", "en");""")
+        // Test a deterministic night encounter around the real city. Only the
+        // route endpoints and the fixture's catalogue membership are scoped to
+        // this browser; the city retains its real ID, name and coordinates.
+        context.route("**/api/v1/airports/snapshot*") { route ->
+            if (route.request().method() != "GET") { route.resume(); return@route }
+            val headers = route.request().allHeaders().filterKeys {
+                it.lowercase() !in setOf("if-none-match", "if-modified-since")
+            }
+            val response = route.fetch(Route.FetchOptions().setHeaders(headers))
+            assertEquals(200, response.status())
+            val snapshot = JsonParser.parseString(response.text()).asJsonObject
+            val rows = snapshot.getAsJsonArray("airports").map { it.asJsonObject }
+            for ((code, longitude) in mapOf("KRK" to 0.3522, "CDG" to 4.3522)) {
+                val row = rows.first { it.get("iataCode")?.asString == code }
+                row.addProperty("latitude", 49.1066)
+                row.addProperty("longitude", longitude)
+            }
+            route.fulfill(Route.FulfillOptions().setResponse(response).setHeaders(response.headers().filterKeys {
+                it.lowercase() !in setOf("etag", "last-modified", "content-length", "content-encoding")
+            }).setBody(snapshot.toString()))
+        }
+        context.route("**/api/v1/places/snapshot*") { route ->
+            if (route.request().method() != "GET") { route.resume(); return@route }
+            val headers = route.request().allHeaders().filterKeys {
+                it.lowercase() !in setOf("if-none-match", "if-modified-since")
+            }
+            val response = route.fetch(Route.FetchOptions().setHeaders(headers))
+            assertEquals(200, response.status())
+            val snapshot = JsonParser.parseString(response.text()).asJsonObject
+            val city = snapshot.getAsJsonArray("places").map { it.asJsonObject }
+                .single { it.get("geoEntityId")?.asString == cityId }
+            assertEquals("CITY", city.get("entityType").asString)
+            assertEquals("Paris", city.get("name").asString)
+            assertEquals(48.8566, city.get("latitude").asDouble, 0.0001)
+            assertEquals(2.3522, city.get("longitude").asDouble, 0.0001)
+            city.add("worldSetCodes", com.google.gson.JsonArray().apply { add("NATIONAL_CAPITALS") })
+            route.fulfill(Route.FulfillOptions().setResponse(response).setHeaders(response.headers().filterKeys {
+                it.lowercase() !in setOf("etag", "last-modified", "content-length", "content-encoding")
+            }).setBody(snapshot.toString()))
+        }
+        val body = seedManualFlight("LO3004", "KRK", "CDG", "2032-12-21T23:30", "2032-12-22T01:30", status = "PLANNED")
+        val id = JsonParser.parseString(body).asJsonObject.get("id").asString
+        page.navigate("$webBaseUrl/#/flights/$id")
+        val city = page.locator("#flight-best-window-city-$cityId")
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(city).containsText("Paris")
+        val detail = page.waitForResponse({
+            it.request().method() == "GET" && it.url().endsWith("/api/v1/entities/$cityId")
+        }) {
+            city.clickComposeInMainList(minimumStableMillis = 350L)
+        }
+        assertEquals(200, detail.status(), "The real city detail must be served by the backend")
+        page.waitForCondition { page.url().endsWith("#/explore/$cityId") }
+        com.microsoft.playwright.assertions.PlaywrightAssertions.assertThat(page.locator("#entity-name")).hasText("Paris")
     }
 
     /** Ordinary history reads, real Alpine geography and explicit browser location fixture. */
