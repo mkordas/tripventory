@@ -324,6 +324,14 @@ class FlightPulseIntegrationTest {
         assertEquals(result.radar, store.detail(user, flight, null).reading?.radar)
         assertEquals(result.radar, reader.manual(user, flight).radar)
         server.verify()
+        jdbc.update("""UPDATE pulse_occurrence SET reading=jsonb_set(reading,'{radar,observed}','0'::jsonb)
+            WHERE occurrence_id=?""", occurrence)
+        worker.expire()
+        val expired = store.detail(user, flight, null).reading
+        assertEquals("SYN-TH", expired?.registration)
+        assertNull(expired?.radar)
+        assertNull(expired?.forecast)
+        assertTrue(expired?.rotations?.isEmpty() == true)
         Executors.newFixedThreadPool(8).use { pool ->
             val attempts = List(50) { index -> pool.submit<Boolean> {
                 val quota = replicas[index % 2]

@@ -194,6 +194,10 @@ class PulseWorker(
         val hours = if (config.storageAllowed) config.retentionHours else 0
         jdbc.update("DELETE FROM pulse_change WHERE occurred_at<=now()-? * interval '1 hour'", hours)
         jdbc.update("UPDATE pulse_occurrence SET reading=NULL WHERE reading IS NOT NULL AND observed_at<=now()-? * interval '1 hour'", hours)
+        // A subsequent status update never extends retention of older movement facts.
+        jdbc.update("""UPDATE pulse_occurrence SET reading=reading-'radar'-'rotations'-'forecast'
+            WHERE reading->'radar'->>'observed' IS NOT NULL AND
+            (reading->'radar'->>'observed')::bigint <= extract(epoch FROM now()-? * interval '1 hour') * 1000""", hours)
         jdbc.update("""DELETE FROM pulse_occurrence o WHERE arrival_at<=now()-? * interval '1 hour'
             OR NOT EXISTS (SELECT 1 $ACTIVE)""", hours)
     }
