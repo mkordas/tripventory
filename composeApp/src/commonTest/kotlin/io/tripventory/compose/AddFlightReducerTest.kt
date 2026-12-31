@@ -84,6 +84,24 @@ class AddFlightReducerTest {
         assertTrue(selected.canSearch)
     }
 
+    @Test
+    fun `reversing the route swaps both airports and keeps the date`() {
+        val outbound = AddFlightState(
+            originInput = "KRK", destinationInput = "TIA",
+            selectedOrigin = airport("KRK"), selectedDestination = airport("TIA"),
+            departureDate = "2027-06-15", candidates = listOf(option()), phase = FlightSearchPhase.RESULTS
+        )
+        val back = AddFlightReducer.reduce(outbound, AddFlightEvent.RouteReversed)
+
+        assertEquals("TIA", back.originInput)
+        assertEquals("KRK", back.destinationInput)
+        assertEquals(airport("TIA"), back.selectedOrigin)
+        assertEquals(airport("KRK"), back.selectedDestination)
+        assertEquals("2027-06-15", back.departureDate)
+        assertTrue(back.candidates.isEmpty())
+        assertTrue(back.canSearch)
+    }
+
     private fun airport(code: String) = AirportOption(code, "$code Airport", code, "Testland")
     private fun option() = FlightOption("TEST", "test:1", "TST1", "06:30", "08:05", "FIXTURE", "KRK", "FRA")
 }

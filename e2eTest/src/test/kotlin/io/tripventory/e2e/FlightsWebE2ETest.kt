@@ -2130,6 +2130,28 @@ class FlightsWebE2ETest : WebE2ESupport() {
 
     @Test
     @Tag("smoke")
+    fun `manual entry reverses the route and offers the flight back`() = withFailureArtifact {
+        openManualEntry()
+        for ((tag, code) in listOf("manual-origin" to "KRK", "manual-destination" to "FRA")) {
+            page.fillCompose(tag, code, testTagOverride = tag, inMainList = true)
+            page.locator("#$tag-result-$code").clickComposeInMainList()
+            page.locator("#$tag-selected").waitFor()
+        }
+        val from = page.locator("#manual-origin-selected")
+        val to = page.locator("#manual-destination-selected")
+        page.locator("#manual-reverse-route").clickComposeInMainList(minimumStableMillis = 350L)
+        assertThat(from).containsText("FRA")
+        assertThat(to).containsText("KRK")
+        page.locator("#manual-departure-date-year-2025").clickComposeInMainList()
+        page.locator("#manual-flight-save").clickComposeInMainList(minimumStableMillis = 350L)
+        page.locator("#manual-return-flight").clickComposeInMainList(minimumStableMillis = 350L)
+        assertThat(from).containsText("KRK")
+        assertThat(to).containsText("FRA")
+        assertThat(page.locator("#manual-return-flight")).hasCount(0)
+    }
+
+    @Test
+    @Tag("smoke")
     fun `manual entry shows the selected route with local clocks`() = withFailureArtifact {
         openManualEntry()
         for ((tag, code) in listOf("manual-origin" to "KRK", "manual-destination" to "FRA")) {

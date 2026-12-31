@@ -400,6 +400,9 @@ internal fun FlightCaptureForm(
                     )
                 }
             }
+            if (!numberMode && state.selectedOrigin != null && state.selectedDestination != null) {
+                ReverseRouteButton(strings, "flight-reverse-route", controller::reverseRoute)
+            }
             StepDateField(
                 value = state.departureDate, onValueChange = onDateChange, label = strings.text(UiText.DEPARTURE_DATE),
                 tag = "departure-date-field", allowFuture = true, optional = false
