@@ -186,6 +186,14 @@ final class TripventoryLaunchTests: XCTestCase {
             XCTFail("Normal local Overview must launch before native chrome evidence")
             return
         }
+        // Passive launch has no location user action; fail on actual OS permission
+        // UI rather than letting XCTest's default interruption handler deny it.
+        let locationAlert = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+            .alerts.matching(NSPredicate(format: "label CONTAINS[c] %@", "use your location")).firstMatch
+        guard !locationAlert.waitForExistence(timeout: 3) else {
+            XCTFail("Passive Overview launch unexpectedly requested location authorization")
+            return
+        }
         let worldmark = app.descendants(matching: .any)["overview-worldmark"].firstMatch
         try XCTSkipIf(worldmark.exists, "Native screenshot evidence requires an empty local simulator")
 
@@ -195,7 +203,7 @@ final class TripventoryLaunchTests: XCTestCase {
         guard chromeFramed(settings, in: app) else { return }
         settings.tap()
         let settingsBack = chromeElement(app, id: "settings-back", label: "Back")
-        let settingsHeading = chromeElement(app, id: "settings-heading", label: "Settings")
+        let settingsHeading = chromeElement(app, id: "settings-heading", label: "Settings", kind: .staticText)
         guard settingsHeading.waitForExistence(timeout: 15) else {
             XCTFail("Settings must be a real destination, not a navigation overlay")
             return
@@ -220,7 +228,7 @@ final class TripventoryLaunchTests: XCTestCase {
         let explore = chromeElement(app, id: "navigation-explore", label: "Explore")
         guard chromeFramed(explore, in: app) else { return }
         explore.tap()
-        let exploreMap = chromeElement(app, id: "explore-sight-map", label: "Explore map")
+        let exploreMap = chromeElement(app, id: "explore-sight-map", label: "Explore map", kind: .other)
         let exploreSettings = chromeElement(app, id: "navigation-options", label: "Settings")
         guard exploreMap.waitForExistence(timeout: 20),
               chromeFramed(exploreSettings, in: app), chromeFramed(explore, in: app) else {
@@ -244,7 +252,7 @@ final class TripventoryLaunchTests: XCTestCase {
         guard chromeFramed(addFlight, in: app) else { return }
         try requireChromeUnpopulatedFlights(app)
         addFlight.tap()
-        let origin = chromeElement(app, id: "origin-airport-field", label: "Origin airport or flight number")
+        let origin = chromeElement(app, id: "origin-airport-field", label: "Origin airport or flight number", kind: .textView)
         guard chromeFramed(origin, in: app) else { return }
         let flightFields = app.textFields
         for index in 0..<flightFields.count {
@@ -277,7 +285,7 @@ final class TripventoryLaunchTests: XCTestCase {
     }
 
     private func requireChromeLocalSession(_ app: XCUIApplication) throws {
-        let local = chromeElement(app, id: "settings-account-display-name", label: "Local session")
+        let local = chromeElement(app, id: "settings-account-display-name", label: "Local session", kind: .staticText)
         let signOut = app.descendants(matching: .any).matching(
             NSPredicate(format: "identifier == %@ OR label == %@", "settings-sign-out", "Sign out")
         ).firstMatch
@@ -301,84 +309,75 @@ final class TripventoryLaunchTests: XCTestCase {
         }
     }
 
-    /// Prefer the shared Compose accessibility identifier; use the existing
-    /// English accessible label when a native accessibility bridge omits it.
-    private func chromeElement(_ app: XCUIApplication, id: String, label: String) -> XCUIElement {
+    /// Native controls have stable accessibility identifiers. Query the actual
+    /// control type first so a slow hosted simulator does not scan every node.
+    /// Keep the identifier and English label fallbacks for bridge variations.
+    private func chromeElement(
+        _ app: XCUIApplication, id: String, label: String, kind: XCUIElement.ElementType = .button
+    ) -> XCUIElement {
+        let typed = app.descendants(matching: kind).matching(identifier: id).firstMatch
+        if typed.waitForExistence(timeout: 5) { return typed }
         let identified = app.descendants(matching: .any)[id].firstMatch
         return identified.waitForExistence(timeout: 5) ? identified : app.descendants(matching: .any)[label].firstMatch
     }
 
-    /// Capture the native window and status bar together from one accessibility
-    /// snapshot, rather than asking the simulator to rebuild its AX tree for each
-    /// property on every poll. If the bar is not embedded in that snapshot, the
-    /// direct status-bar query preserves the existing native geometry check.
+    /// The actual native application frame and status bar, no synthetic insets.
+    /// If XCTest does not expose a status bar, full-screen attachments still
+    /// preserve OS chrome for visual review.
     private func chromeWindowGeometry(_ app: XCUIApplication) -> (window: CGRect, status: CGRect?) {
-        func statusFrame(_ node: any XCUIElementSnapshot) -> CGRect? {
-            if node.elementType == .statusBar && !node.frame.isEmpty { return node.frame }
-            for child in node.children {
-                if let frame = statusFrame(child) { return frame }
-            }
-            return nil
-        }
-        let snapshot = try? app.snapshot()
-        if let snapshot, let frame = statusFrame(snapshot) { return (snapshot.frame, frame) }
+        let window = app.frame
         let status = app.statusBars.firstMatch
-        return (snapshot?.frame ?? app.frame, status.exists ? status.frame : nil)
+        return (window, status.exists ? status.frame : nil)
     }
 
-    /// Require two real, identical native frames at least 350ms apart and,
-    /// for controls, actual hit testing on each. Expensive window/status-bar
-    /// queries do not belong inside every settlement poll: one poll alone can
-    /// otherwise consume the 15-second budget on a loaded hosted simulator.
-    /// Re-read native window geometry at the end so a changing OS inset cannot
-    /// be hidden by the initial snapshot.
+    /// Verify two independently read native frames at least 350ms apart. A
+    /// timed predicate waiter can interrupt the nested XCUI query itself
+    /// (XCTFuture Code=1001 "Interrupted by waiter"), even while the control
+    /// remains visible. Do not fetch an element snapshot or nest such a waiter.
+    /// Keep the original 15-second settling budget without interrupting an
+    /// in-flight AX acquisition. Reject an observation that finishes too late.
     private func chromeFramed(_ element: XCUIElement, in app: XCUIApplication, actionable: Bool = true) -> Bool {
         guard element.waitForExistence(timeout: 15) else {
-            XCTFail("Missing native chrome element: \(element.debugDescription)")
+            XCTFail("Missing native chrome element")
             return false
         }
-        let initial = chromeWindowGeometry(app)
-        func safe(_ frame: CGRect, in geometry: (window: CGRect, status: CGRect?)) -> Bool {
-            guard !frame.isEmpty, geometry.window.insetBy(dx: -1, dy: -1).contains(frame) else { return false }
-            if let status = geometry.status, !status.isEmpty, frame.minY < status.maxY - 1 { return false }
-            return true
-        }
-        var previous: CGRect?
-        var stableSince: Date?
-        var observation = "no element snapshot"
-        let settled = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in
-            guard let snapshot = try? element.snapshot() else {
-                previous = nil
-                stableSince = nil
-                observation = "element disappeared"
-                return false
+        var observation = "no native frame"
+        func sample() -> CGRect? {
+            // Accessibility existence alone is not actionable proof. Both
+            // observations must have the real native hit target.
+            let hit = actionable ? element.isHittable : element.exists
+            guard hit else {
+                observation = actionable ? "native control is not hittable" : "native element is missing"
+                return nil
             }
-            let frame = snapshot.frame
-            let hit = !actionable || element.isHittable
-            observation = "frame=\(frame), hittable=\(hit), window=\(initial.window), status=\(String(describing: initial.status))"
-            guard hit, safe(frame, in: initial) else {
-                previous = nil
-                stableSince = nil
-                return false
-            }
-            if previous != frame {
-                previous = frame
-                stableSince = Date()
-                return false
-            }
-            return stableSince.map { Date().timeIntervalSince($0) >= 0.35 } ?? false
-        }, object: nil)
-        guard XCTWaiter.wait(for: [settled], timeout: 15) == .completed, let stableFrame = previous else {
-            XCTFail("Native chrome did not settle into a visible safe frame: \(element.debugDescription); \(observation)")
-            return false
+            let frame = element.frame
+            let geometry = chromeWindowGeometry(app)
+            observation = "frame=\(frame), hittable=\(hit), window=\(geometry.window), status=\(String(describing: geometry.status))"
+            guard !frame.isEmpty, !frame.isNull, !frame.isInfinite,
+                  !geometry.window.isEmpty, geometry.window.insetBy(dx: -1, dy: -1).contains(frame) else { return nil }
+            if let status = geometry.status, !status.isEmpty, frame.minY < status.maxY - 1 { return nil }
+            return frame
         }
-        let final = chromeWindowGeometry(app)
-        guard let snapshot = try? element.snapshot(), snapshot.frame == stableFrame,
-              safe(snapshot.frame, in: final), !actionable || element.isHittable else {
-            XCTFail("Native chrome changed or became unsafe immediately after settlement: \(element.debugDescription); stable=\(stableFrame), window=\(final.window), status=\(String(describing: final.status))")
-            return false
-        }
-        return true
+        let deadline = ProcessInfo.processInfo.systemUptime + 15
+        repeat {
+            if let first = sample() {
+                // Sleeps only the test runner; the app, layout and system chrome
+                // keep running. This is a minimum separation between real samples,
+                // not extra time given to an unverified control.
+                guard ProcessInfo.processInfo.systemUptime + 0.35 <= deadline else { break }
+                Thread.sleep(forTimeInterval: 0.35)
+                guard ProcessInfo.processInfo.systemUptime <= deadline else { break }
+                if let second = sample(), second == first,
+                   ProcessInfo.processInfo.systemUptime <= deadline {
+                    return true
+                }
+            } else {
+                guard ProcessInfo.processInfo.systemUptime + 0.35 <= deadline else { break }
+                Thread.sleep(forTimeInterval: 0.35)
+            }
+        } while ProcessInfo.processInfo.systemUptime < deadline
+        XCTFail("Native chrome did not settle into a visible safe frame: \(observation)")
+        return false
     }
 
     private func attachChrome(_ name: String) {

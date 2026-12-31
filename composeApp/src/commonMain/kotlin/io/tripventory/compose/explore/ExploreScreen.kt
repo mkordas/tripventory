@@ -97,6 +97,7 @@ internal fun PlaceContent(
     onAlbumRouteChanged: ((String?, String?) -> Unit)? = null,
     onOpenPrivacySettings: (() -> Unit)? = null,
     evidenceReturnMemory: EvidenceReturnMemory? = null,
+    overviewDisclosures: OverviewDiscoveryDisclosures? = null,
     onOpenEvidenceTarget: ((io.tripventory.shared.api.EvidenceTargetDto, EvidenceReturnContext) -> Unit)? = null,
     ledgerFlights: LedgerFlights? = null,
     airportCatalogueRefreshPending: Boolean = false,
@@ -161,6 +162,7 @@ internal fun PlaceContent(
             },
             refreshOfflineQueue = refreshOfflineQueue,
             evidenceReturnMemory = evidenceReturnMemory,
+            overviewDisclosures = overviewDisclosures,
             onOpenEvidenceTarget = onOpenEvidenceTarget,
         )
         ExploreSection.VISITS -> VisitHistoryCard(
