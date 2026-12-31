@@ -15,8 +15,7 @@ import subprocess
 import sys
 
 # Per lane: the jobs that must pass, each with the steps that prove tests really ran.
-_JVM_TESTS = {"JVM, shared, Compose and profiled backend packages": ("Run JVM verification",),
-              "JVM backend tests (remaining packages)": ("Run remaining backend tests",)}
+_JVM_TESTS = {"JVM, shared, Compose and backend": ("Run JVM verification",)}
 _WEB_SHARDS = {f"Web E2E (chromium / {shard})": ("Run PostGIS-backed web E2E",)
                for shard in ("explore-journeys", "discovery")}
 # The focused WebKit recovery check is part of the same required Web lane.

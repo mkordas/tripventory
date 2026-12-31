@@ -82,7 +82,7 @@ class E2EShardsTest(unittest.TestCase):
         self.assertEqual(len(patterns), len(set(patterns)))
         self.assertEqual({f"io.tripventory.{name}.*" for name in
                           ("performance", "geography", "aviation", "timeline", "achievements", "story")}, set(patterns))
-        self.assertIn('if (backendCiShard == "profiled") includeTestsMatching(pattern)', gradle)
+        self.assertIn('if (backendCiShard != "remaining") includeTestsMatching(pattern)', gradle)
         self.assertIn('else excludeTestsMatching(pattern)', gradle)
         self.assertIn('finalizedBy(productionLoggingTest)', gradle)
         self.assertIn('filter { excludeTestsMatching(productionLoggingClass) }', gradle)
@@ -91,8 +91,16 @@ class E2EShardsTest(unittest.TestCase):
         self.assertIn('includeTestsMatching(productionLoggingClass)', gradle)
         self.assertIn('includeTestsMatching(queryBudgetClass)', gradle)
         workflow = (ROOT / ".github/workflows/ci.yml").read_text()
-        self.assertIn("-Ptripventory.backendCiShard=profiled", workflow)
-        self.assertIn("-Ptripventory.backendCiShard=remaining", workflow)
+        self.assertIn('tasks.register<Test>("remainingBackendTest")', gradle)
+        self.assertIn('mustRunAfter("queryBudgetTest")', gradle)
+        self.assertIn('profiledPackages.forEach { excludeTestsMatching(it) }', gradle)
+        self.assertIn('remaining.configure {', gradle)
+        self.assertNotIn("  verify-jvm-backend-remaining:", workflow)
+        job = workflow.split("  verify-jvm:\n", 1)[1].split("  validate-place-art:", 1)[0]
+        self.assertIn("--continue verifyJvm :backend:remainingBackendTest -Ptripventory.backendCiShard=combined", job)
+        self.assertEqual(1, job.count("gradle/actions/setup-gradle"))
+        self.assertIn("name: jvm-test-reports", job)
+        self.assertIn("**/build/test-results/**", job)
 
     def test_matrix_has_three_smoke_jobs_and_three_full_jobs(self):
         workflow = (ROOT / ".github/workflows/ci.yml").read_text()

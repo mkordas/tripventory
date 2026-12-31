@@ -60,7 +60,9 @@ class RetryClassifierTest(unittest.TestCase):
             with self.subTest(expected=expected, damage=damage, xml=xml[:50]), patch.dict(helper["sole_query_budget_failure"].__globals__, {
                 "jobs_for_attempt": lambda *_: [job], "gh": gh,
             }):
-                self.assertEqual(expected, helper["sole_query_budget_failure"]("repo/name", run))
+                for name in ("JVM, shared, Compose and backend", "JVM, shared, Compose and profiled backend packages"):
+                    job["name"] = name
+                    self.assertEqual(expected, helper["sole_query_budget_failure"]("repo/name", run))
 
     def test_expect_head_resolves_local_commit_once(self):
         helper = runpy.run_path(str(ROOT / "scripts/ci-failures.py"))
@@ -334,6 +336,12 @@ else:
         self.assertIn("FAILURE Web E2E (chromium): Download bundle revision", result.stdout)
         self.assertNotIn("TEST_STEP_FAILED", result.stdout)
         self.assertFalse(any("artifacts" in call or "logs" in call for call in calls))
+
+    def test_combined_jvm_failure_uses_shared_report(self):
+        helper = runpy.run_path(str(ROOT / "scripts/ci-failures.py"))
+        job = dict(name="JVM, shared, Compose and backend", status="completed", conclusion="failure",
+                   started_at=STARTED, steps=[dict(name="Run JVM verification", conclusion="failure")])
+        self.assertEqual(("jvm-test-reports", STARTED), helper["typed_job"]("repo/name", job)[1])
 
     def test_jvm_split_uses_each_failed_lane_artifact_not_the_aggregate(self):
         lanes = (

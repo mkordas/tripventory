@@ -20,6 +20,7 @@ SHA = re.compile(r"[0-9a-f]{40}")
 NO_RUNNER = "The job was not acquired by Runner of type hosted even after multiple attempts"
 BAD = {"failure", "timed_out", "action_required", "startup_failure", "cancelled"}
 TEST_STEPS = {
+    "JVM, shared, Compose and backend": ("Run JVM verification", "jvm-test-reports"),
     "JVM, shared and backend": ("Run JVM verification", "jvm-test-reports"),
     "JVM, shared, Compose and profiled backend packages": ("Run JVM verification", "jvm-test-reports"),
     "JVM backend tests (remaining packages)": ("Run remaining backend tests", "jvm-test-reports-backend-remaining"),
@@ -268,7 +269,8 @@ def sole_query_budget_failure(repo, run):
         if len(bad) != 1:
             return None
         job = bad[0]
-        if job.get("name") != "JVM, shared, Compose and profiled backend packages" or job.get("conclusion") != "failure":
+        if job.get("name") not in {"JVM, shared, Compose and backend",
+                                   "JVM, shared, Compose and profiled backend packages"} or job.get("conclusion") != "failure":
             return None
         failures = [s.get("name") for s in job.get("steps", []) if s.get("conclusion") == "failure"]
         if failures != ["Run JVM verification"] or not job.get("started_at"):

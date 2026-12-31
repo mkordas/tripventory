@@ -294,9 +294,9 @@ workflow_edit 'name: Run JVM verification' 'name: Run updated JVM verification'
 git_run commit -qam jvm-step
 check_git "git: JVM workflow step only" "true false false false false"
 git_run reset -q --hard "$base"
-workflow_edit 'name: Run remaining backend tests' 'name: Run updated remaining backend tests'
+workflow_edit ':backend:remainingBackendTest' ':backend:updatedRemainingBackendTest'
 git_run commit -qam jvm-remaining-step
-check_git "git: remaining JVM lane workflow step only" "true false false false false"
+check_git "git: combined JVM command only" "true false false false false"
 git_run reset -q --hard "$base"
 # Publication now belongs to the separate trusted screenshot workflow.
 # The path table above covers its web/UI routing; the core CI no longer has
@@ -383,7 +383,7 @@ check_git "git: existing unexpected fixture proof gate fails safe" "true true tr
 git_run reset -q --hard "$original_base"
 for lane in jvm web; do
   case "$lane" in
-    jvm) job=verify-jvm-profiled; before='name: Run JVM verification'; after='name: Verify JVM' ;;
+    jvm) job=verify-jvm; before='name: Run JVM verification'; after='name: Verify JVM' ;;
     web) job=build-web-e2e; before='name: Run PostGIS-backed web E2E'; after='name: Verify browser' ;;
   esac
   python3 - "$tmp/.github/workflows/ci.yml" "$job" "$lane" <<'PY'

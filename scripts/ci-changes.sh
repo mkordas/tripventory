@@ -19,8 +19,8 @@ all() { jvm=true; web=true; android=true; ios=true; }
 while IFS= read -r f; do
   [ -n "$f" ] || continue
   case "$f" in
-    docs/agent/import-review-packets.json|scripts/import-review-packet.py|scripts/tests/test_import_review_packet.py) jvm=true ;; # verify-jvm-profiled discovers packet contract tests
-    scripts/pr-merge-matrix.py|scripts/tests/test_pr_merge_matrix.py) jvm=true ;; # its exact Python fixture runs in verify-jvm-profiled
+    docs/agent/import-review-packets.json|scripts/import-review-packet.py|scripts/tests/test_import_review_packet.py) jvm=true ;; # verify-jvm discovers packet contract tests
+    scripts/pr-merge-matrix.py|scripts/tests/test_pr_merge_matrix.py) jvm=true ;; # its exact Python fixture runs in verify-jvm
     # Exact launcher research wiring is verified by the mandatory PR checks and its real config tests.
     .opencode/opencode.jsonc|scripts/research-preflight.py|scripts/tests/test_research_preflight.py|scripts/research-source.py|scripts/tests/test_research_source.py|scripts/preflight-push.sh|scripts/tests/test_preflight_push.py) ;;
     # The read-only worksheet generator is covered by the required context digest; it cannot publish runtime data.
@@ -28,7 +28,7 @@ while IFS= read -r f; do
     server-assets/craft/*|scripts/craft/*) ;; # pictures served beside the app and their hand-run generator; no build contains them
     scripts/test-claim-integration.sh) ;; # Backlog Doctor runs this fixture via test-backlog-item.sh
     scripts/tests/test_release_graph.py) ;; # the required agent context digest runs the exact release graph suite
-    scripts/model-outcomes.py|scripts/tests/test_model_outcomes.py) jvm=true ;; # verify-jvm-profiled runs their exact Python suite; no product inputs
+    scripts/model-outcomes.py|scripts/tests/test_model_outcomes.py) jvm=true ;; # verify-jvm runs their exact Python suite; no product inputs
     # This evidence ledger is not a runtime catalogue input. The mandatory changes
     # job runs its exact data integrity, schema and importer fixture checks.
     scripts/data/coordinate-provenance.json) ;;
@@ -62,7 +62,7 @@ while IFS= read -r f; do
     scripts/pr-screenshots.py|scripts/request-pr-screenshots.sh|scripts/reuse-screenshot-bundle.sh|scripts/late-screenshot-bundle.sh) ;;
     scripts/publish-evidence.sh|scripts/cancel-superseded-screenshot.sh|scripts/head-screenshot-bundle.sh|scripts/screenshot-views/*.json|.github/workflows/pr-screenshots.yml|.github/workflows/render-pr-screenshots.yml) web=true; ui=true ;;
     scripts/tests/test_pr_screenshots.py|scripts/tests/test_pr_screenshot_workflow.py|scripts/screenshots.sh|scripts/screenshot-access.py|scripts/tests/test_pr_screenshot_access.py|scripts/tests/test_pr_screenshot_owner_field.py) ;; # changes job runs screenshot test modules
-    # These pure shell fixtures run via Python discovery in verify-jvm-profiled. The
+    # These pure shell fixtures run via Python discovery in verify-jvm. The
     # scripts under test keep their own JVM/Web rules below.
     scripts/test-check-help.sh|scripts/test-run-local-demo-options.sh) jvm=true ;;
     scripts/i18n/catalogue_i18n.py|scripts/i18n/google_catalogue.py|scripts/i18n/publish_requests.py) jvm=true ;; # catalogue translator; verify-jvm exercises the Python suite and catalogue checks
@@ -76,7 +76,7 @@ while IFS= read -r f; do
     # The independent fixture comparator is exercised by the JVM script suite.
     scripts/compare-fixture-art.sh) jvm=true ;;
     scripts/place-art.sh|scripts/check-changed.sh|scripts/generate-art-registry.py|scripts/tests/*) jvm=true ;;
-    # Protected-main admission does not start a preview; its fixture runs in verify-jvm-profiled.
+    # Protected-main admission does not start a preview; its fixture runs in verify-jvm.
     scripts/preview-main-preflight.sh|scripts/preview-main-admission.sh) jvm=true ;;
     scripts/import-airline-extra-marks.py) jvm=true ;; # standalone maintainer importer; airline brand workflow still verifies the pack
     scripts/run-web-e2e.sh|scripts/run-local-demo.sh|scripts/start-codespaces-preview.sh|scripts/preview-*.sh|scripts/lib/local-postgis.sh) jvm=true; web=true ;;

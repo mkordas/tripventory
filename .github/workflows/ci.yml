@@ -308,12 +308,12 @@ jobs:
           fi
           printf 'enabled=%s\n' "$enabled" >> "$GITHUB_OUTPUT"
 
-  verify-jvm-profiled:
-    name: JVM, shared, Compose and profiled backend packages
+  verify-jvm:
+    name: JVM, shared, Compose and backend
     needs: [changes]
     if: needs.changes.outputs.jvm == 'true' && needs.changes.outputs.reuse_jvm != 'true'
     runs-on: ubuntu-24.04
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v5
       - name: Audit cross-catalogue data integrity
@@ -345,7 +345,8 @@ jobs:
       - name: Verify pinned Gradle wrapper
         run: ./gradlew --version
       - name: Run JVM verification
-        run: ./gradlew --stacktrace verifyJvm -Ptripventory.backendCiShard=profiled -Ptripventory.jvmOnly=true
+        # Keep independent test tasks running after failures and publish all reports together.
+        run: ./gradlew --stacktrace --continue verifyJvm :backend:remainingBackendTest -Ptripventory.backendCiShard=combined -Ptripventory.jvmOnly=true
       - uses: actions/upload-artifact@v5
         if: always()
         with:
@@ -354,44 +355,6 @@ jobs:
           path: |
             **/build/reports/tests/**
             **/build/test-results/**
-          if-no-files-found: warn
-          retention-days: 14
-
-  verify-jvm-backend-remaining:
-    name: JVM backend tests (remaining packages)
-    needs: [changes]
-    if: needs.changes.outputs.jvm == 'true' && needs.changes.outputs.reuse_jvm != 'true'
-    runs-on: ubuntu-24.04
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@v5
-      - uses: actions/setup-java@v5
-        with:
-          distribution: temurin
-          java-version: ${{ env.JAVA_VERSION }}
-      - name: Cache pinned Gradle distribution
-        uses: actions/cache@v5
-        with:
-          path: ~/.gradle/tripventory-distributions
-          key: ${{ runner.os }}-gradle-dist-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties') }}
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          # Seed subsequent pushes on this PR's merge ref. Gradle still resolves each task's inputs.
-          cache-read-only: >-
-            ${{ github.ref != 'refs/heads/main' &&
-                !(github.event_name == 'pull_request' &&
-                  github.event.pull_request.head.repo.full_name == github.repository &&
-                  github.ref == format('refs/pull/{0}/merge', github.event.pull_request.number)) }}
-      - name: Run remaining backend tests
-        run: ./gradlew --stacktrace :backend:test -Ptripventory.backendOnly=true -Ptripventory.backendCiShard=remaining
-      - uses: actions/upload-artifact@v5
-        if: always()
-        with:
-          name: jvm-test-reports-backend-remaining
-          overwrite: true
-          path: |
-            backend/build/reports/tests/**
-            backend/build/test-results/**
           if-no-files-found: warn
           retention-days: 14
 
