@@ -1,5 +1,7 @@
 package io.tripventory.compose.explore.map
 
+import io.ktor.client.HttpClient
+import io.tripventory.shared.explore.GeoBounds
 import kotlinx.serialization.Serializable
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
@@ -33,6 +35,22 @@ internal sealed interface OfflineRegionTerms {
     }
 }
 
+/** The only area a source has tiles for. Nothing outside [bounds] is ever requested. */
+internal class OfflineCoverage(val bounds: GeoBounds, val territoryKeys: Set<String>) {
+    init { require(!bounds.crossesAntimeridian && territoryKeys.isNotEmpty()) }
+
+    /** The part of [view] that has tiles, or null when they do not meet. */
+    fun clip(view: GeoBounds): GeoBounds? {
+        if (!view.intersects(bounds)) return null
+        // A view across the antimeridian is wider than any single covered area on one of its sides.
+        if (view.crossesAntimeridian) return bounds
+        return GeoBounds(
+            south = maxOf(view.south, bounds.south), west = maxOf(view.west, bounds.west),
+            north = minOf(view.north, bounds.north), east = minOf(view.east, bounds.east),
+        )
+    }
+}
+
 internal class OfflineTileSource(
     val id: String,
     /** A new edition or new terms get a new value, which retires regions saved under the old one. */
@@ -42,6 +60,8 @@ internal class OfflineTileSource(
     /** Usual PNG size, used for the size shown before a download and for choosing the detail level. */
     val typicalTileBytes: Int,
     val terms: OfflineRegionTerms,
+    /** Null when the source covers the whole world. */
+    val coverage: OfflineCoverage? = null,
 ) {
     init { require(credits.isNotEmpty() && typicalTileBytes > 0) }
 
@@ -52,8 +72,8 @@ internal class OfflineTileSource(
 
 /**
  * Tile sources reviewed for offline regions. CARTO is listed as prohibited on purpose: its terms rule out bulk
- * downloads and saved areas (TV-888, condition 2). With no permitted entry the feature stays hidden and
- * nothing can be fetched. Adding one needs a recorded owner decision.
+ * downloads and saved areas (TV-888, condition 2). [PolandTiles] are our own. With no permitted entry the feature
+ * stays hidden and nothing can be fetched. Adding one needs a recorded owner decision.
  */
 internal object OfflineTileSources {
     val CartoCredits: List<TileCredit> = listOf(
@@ -70,7 +90,44 @@ internal object OfflineTileSources {
             typicalTileBytes = 35_000,
             terms = OfflineRegionTerms.Prohibited("TV-888 condition 2: no area download or offline pack"),
         ),
+        PolandTiles.source(PolandTiles.BASE_URL),
     )
+}
+
+/**
+ * Our own tiles for Poland, drawn from OpenStreetMap by `scripts/map-tiles` (OD-66). The data licence (ODbL)
+ * allows saving them on a device as long as the credit stays.
+ */
+internal object PolandTiles {
+    /** Where the published tiles live, ending in the edition. Null until they are published: then the feature is hidden. */
+    val BASE_URL: String? = null
+
+    /** Same box as `REGIONS["poland"]` in `scripts/map-tiles/render.py`; every tile touching it exists. */
+    val COVERAGE = OfflineCoverage(GeoBounds(south = 48.95, west = 14.07, north = 54.9, east = 24.2), setOf("POL"))
+
+    fun source(baseUrl: String?, newClient: () -> HttpClient = { HttpClient() }): OfflineTileSource {
+        val fetcher by lazy { KtorOsmTileFetcher(newClient(), expectedTilePx = 512) }
+        return OfflineTileSource(
+            id = "tripventory-poland",
+            edition = baseUrl?.substringAfterLast('/') ?: "unpublished",
+            credits = listOf(TileCredit("OpenStreetMap contributors", OsmTileProvider.ATTRIBUTION_OSM_URL)),
+            maxZoom = 13,
+            typicalTileBytes = 45_000,
+            terms = if (baseUrl == null) {
+                OfflineRegionTerms.Prohibited("TV-834: our Poland tiles are not published yet")
+            } else {
+                OfflineRegionTerms.Permitted(
+                    reviewedAt = Instant.parse("2026-12-31T00:00:00Z"),
+                    expiresAt = Instant.parse("2036-12-31T00:00:00Z"),
+                    maxTiles = MAX_OFFLINE_REGION_TILES,
+                    maxAge = 365.days, // roads change slowly; a yearly download keeps the map honest
+                    maxConcurrent = 4,
+                    fetcher = { key -> fetcher.fetch("$baseUrl/${key.z}/${key.x}/${key.y}.png") },
+                )
+            },
+            coverage = COVERAGE,
+        )
+    }
 }
 
 internal const val SYNTHETIC_REGION_SOURCE = "tripventory-synthetic-regions"

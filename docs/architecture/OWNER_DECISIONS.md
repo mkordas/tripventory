@@ -256,3 +256,7 @@ Approved by the product owner on 2026-12-22 for the Travel Story initiative (`TV
 ## Travel film (2026-12-26)
 
 - **OD-65 - Routes and access.** The personal Travel film in Wrapped Studio may show the places and routes of one chosen year. This is the only exception to TV-1194's "no individual personal route"; the Wrapped snapshot and share links stay without routes. For now everyone, not only the owner, may save the film file. This changes the owner-only motion rule of 2026-12-24 for this film only. The picture carries no technical remarks; missing data is reported beside the player. The highlight films of the same year follow this rule too; their files add the month or day of the story. Every film file holds airport codes and the chosen look, and an Instagram name only if the person typed one (confirmed by the owner on 2026-12-27). TV-514 and TV-547 stay open. See [Local export](MOTION_LOCAL_EXPORT.md).
+
+## Offline maps (2026-12-31)
+
+- **OD-66 - Our own tiles, Poland only.** Areas saved for offline use come from map images we draw ourselves from OpenStreetMap data and host ourselves. Start with Poland. The live map stays on CARTO, whose terms still rule out saved areas (TV-888, condition 2). Other countries, a tile server and creating the public bucket each need the owner. How it works and what it costs: [map tiles](../../scripts/map-tiles/README.md).

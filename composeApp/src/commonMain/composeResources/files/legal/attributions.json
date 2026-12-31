@@ -63,6 +63,18 @@
       ]
     },
     {
+      "id": "openstreetmap_own_tiles",
+      "name": "OpenStreetMap (our own map tiles for Poland)",
+      "license": "ODbL 1.0",
+      "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+      "sourceUrl": "https://www.openstreetmap.org/copyright",
+      "attribution": "© OpenStreetMap contributors",
+      "shownIn": [
+        "Explore map on-screen attribution (explore-map-attribution) when a saved area is shown",
+        "scripts/map-tiles/README.md"
+      ]
+    },
+    {
       "id": "unesco_datahub",
       "name": "UNESCO DataHub (whc001)",
       "license": "CC BY-SA 4.0",

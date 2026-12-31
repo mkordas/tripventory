@@ -1,0 +1,77 @@
+name: Publish our map tiles
+
+# Started by hand, about once a year. Draws the Poland tiles for saved map areas (OD-66) and uploads them as a new
+# edition. The app keeps using the edition named in PolandTiles.BASE_URL until a pull request changes it.
+on:
+  workflow_dispatch:
+    inputs:
+      build:
+        description: Protomaps daily build to use, yyyymmdd (builds are kept for about a week)
+        required: true
+      publish:
+        description: Upload the tiles. Otherwise only draw them and report their size
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: map-tiles
+  cancel-in-progress: false
+
+jobs:
+  poland:
+    if: github.repository == 'mkordas/tripventory' && github.ref == 'refs/heads/main'
+    environment: map-tiles
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      id-token: write
+    timeout-minutes: 180
+    env:
+      BUILD: ${{ inputs.build }}
+      BUCKET: ${{ vars.MAP_TILES_BUCKET }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-go@v6
+        with:
+          go-version: '1.27'
+          cache: false
+      - name: Copy Poland out of the OpenStreetMap build
+        run: |
+          set -euo pipefail
+          [[ "$BUILD" =~ ^20[0-9]{6}$ ]]
+          go install github.com/protomaps/go-pmtiles@v1.31.2
+          "$(go env GOPATH)/bin/go-pmtiles" extract "https://build.protomaps.com/$BUILD.pmtiles" "$RUNNER_TEMP/poland.pmtiles" \
+            --bbox="$(python3 scripts/map-tiles/render.py --print-box)" --maxzoom=13
+      - name: Draw the tiles
+        run: |
+          set -euo pipefail
+          pip install -r scripts/map-tiles/requirements.txt
+          python3 scripts/map-tiles/render.py "$RUNNER_TEMP/poland.pmtiles" "$RUNNER_TEMP/tiles"
+      - uses: google-github-actions/auth@v3
+        if: inputs.publish
+        with:
+          workload_identity_provider: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ vars.MAP_TILES_SERVICE_ACCOUNT }}
+      - uses: google-github-actions/setup-gcloud@v3
+        if: inputs.publish
+      - name: Upload the edition
+        if: inputs.publish
+        run: |
+          set -euo pipefail
+          [[ "$BUCKET" =~ ^[a-z0-9][a-z0-9._-]+$ ]]
+          target="gs://$BUCKET/poland/$BUILD"
+          # An edition never changes once it is out: phones and browsers keep its tiles for a year.
+          # The manifest goes up last, so its presence means the edition is complete.
+          if gcloud storage ls "$target/manifest.json" >/dev/null 2>&1; then echo "Edition $BUILD already exists"; exit 1; fi
+          mv "$RUNNER_TEMP/tiles/manifest.json" "$RUNNER_TEMP/manifest.json"
+          gcloud storage cp --recursive --cache-control='public, max-age=31536000, immutable' "$RUNNER_TEMP/tiles/*" "$target/"
+          gcloud storage cp "$RUNNER_TEMP/manifest.json" "$target/manifest.json"
+          echo "https://storage.googleapis.com/$BUCKET/poland/$BUILD" >> "$GITHUB_STEP_SUMMARY"

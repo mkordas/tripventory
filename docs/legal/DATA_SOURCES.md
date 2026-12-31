@@ -29,6 +29,7 @@ These sources are not named in catalogue headers but are included in the registe
 | `ourairports` | Airport CSV import for the world catalogue |
 | `open_meteo` | Airport and flight weather summaries from public coordinates |
 | `carto_osm` | Explore basemap tiles (with on-map attribution when enabled) |
+| `openstreetmap_own_tiles` | Our own map tiles for areas saved offline, Poland only |
 
 ## Register entries
 
@@ -66,6 +67,13 @@ These sources are not named in catalogue headers but are included in the registe
 - **URL:** https://carto.com/basemaps/
 - **Attribution:** © OpenStreetMap contributors, © CARTO
 - **Where shown:** Explore map attribution control (`explore-map-attribution`) when CARTO/OSM tiles are visible; qualified deployment rules in `docs/architecture/EXPLORE_MAP_DECISION.md`.
+
+### `openstreetmap_own_tiles`
+
+- **Licence:** map data © OpenStreetMap contributors under [ODbL 1.0](https://www.openstreetmap.org/copyright); the images are our own
+- **URL:** https://www.openstreetmap.org/copyright, copied from a [Protomaps daily build](https://docs.protomaps.com/basemaps/downloads)
+- **Attribution:** © OpenStreetMap contributors
+- **Where shown:** Explore map attribution control (`explore-map-attribution`) while a saved area is on screen; see `scripts/map-tiles/README.md`.
 
 ### `unesco_datahub`
 

@@ -1,5 +1,11 @@
 package io.tripventory.compose.explore.map
 
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.mock.MockEngine
+import io.ktor.client.engine.mock.MockEngineConfig
+import io.ktor.client.engine.mock.respond
+import io.ktor.http.HttpHeaders
+import io.ktor.http.headersOf
 import io.tripventory.shared.explore.GeoBounds
 import io.tripventory.shared.offline.OfflineCacheStorage
 import kotlinx.coroutines.CompletableDeferred
@@ -364,15 +370,45 @@ class OfflineRegionsTest {
         assertNull(tiles.peek(saved.parent()))
     }
 
+    @Test
+    fun polandTilesAreOffUntilPublishedAndNeverAskedOutsidePoland() = runTest {
+        assertNull(PolandTiles.source(null).permitted(clock))
+        val asked = mutableListOf<String>()
+        val source = PolandTiles.source("https://tiles.example.org/poland/20261231") {
+            HttpClient(MockEngine(MockEngineConfig().apply {
+                dispatcher = StandardTestDispatcher(testScheduler)
+                addHandler { request ->
+                    asked += request.url.toString()
+                    respond(png(TileKey(0, 0, 0), px = 512), headers = headersOf(HttpHeaders.ContentType, "image/png"))
+                }
+            }))
+        }
+        assertEquals("20261231", source.edition)
+        val regions = regions(Disk(), listOf(source), total = 40_000_000)
+        regions.open()
+        assertNull(regions.plan(view, source)) // the Alps
+        // A view around Szczecin reaches into Germany and the Baltic, past the covered box.
+        val szczecin = OfflineRegionTarget.View(GeoBounds(south = 52.9, west = 12.0, north = 55.5, east = 16.0), "POL")
+        regions.start(szczecin); advanceUntilIdle()
+        assertEquals(OfflineRegionState.READY, regions.regions.single().state)
+        val keys = asked.map { url ->
+            val (z, x, y) = url.removePrefix("https://tiles.example.org/poland/20261231/").removeSuffix(".png").split('/').map(String::toInt)
+            TileKey(z, x, y)
+        }
+        val covered = (3..13).flatMap { z -> TilePlan(boundsLevel(PolandTiles.COVERAGE.bounds, z)).keys() }.toSet()
+        assertTrue(keys.isNotEmpty() && keys.all { it in covered })
+        assertEquals("OpenStreetMap contributors", regions.regions.single().credits.single().name)
+    }
+
     private companion object {
         val START = Instant.parse("2026-12-31T08:00:00Z")
 
         /** A PNG header followed by the tile's own address, so a mixed-up tile cannot pass. */
-        fun png(key: TileKey, extra: Int = 0): ByteArray {
+        fun png(key: TileKey, extra: Int = 0, px: Int = 256): ByteArray {
             val header = ByteArray(33)
             byteArrayOf(0x89.toByte(), 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A).copyInto(header)
-            header[18] = 1 // 256 px
-            header[22] = 1
+            header[18] = (px / 256).toByte()
+            header[22] = (px / 256).toByte()
             return header + "$key".encodeToByteArray() + ByteArray(extra)
         }
     }

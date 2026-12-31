@@ -52,6 +52,7 @@ internal object OfflineRegionText {
     const val INTRO = "explore.offline_intro"
     const val SAVE_VIEW = "explore.offline_save_view"
     const val SAVE_COUNTRY = "explore.offline_save_country"
+    const val COVERAGE = "explore.offline_coverage"
     const val ESTIMATE = "explore.offline_estimate"
     const val AREA_IN = "explore.offline_area_in"
     const val AREA = "explore.offline_area"
@@ -138,9 +139,16 @@ private fun OfflineRegionsDialog(
                 val source = regions.source()
                 if (source != null) {
                     Text(strings.text(OfflineRegionText.INTRO), style = MaterialTheme.typography.bodyMedium)
-                    SaveButton(regions, source, OfflineRegionTarget.View(bounds, country),
-                        strings.text(OfflineRegionText.SAVE_VIEW), "offline-region-save-view")
-                    if (country != null && regions.regions.none { it.wholeCountry && it.territoryKey == country }) {
+                    val view = OfflineRegionTarget.View(bounds, country)
+                    val covered = regions.covers(source, view)
+                    if (covered) {
+                        SaveButton(regions, source, view, strings.text(OfflineRegionText.SAVE_VIEW), "offline-region-save-view")
+                    } else {
+                        val names = source.coverage?.territoryKeys.orEmpty().joinToString { TerritoryNames.nameFor(it, strings.language) }
+                        Text(strings.text(OfflineRegionText.COVERAGE, names), style = MaterialTheme.typography.bodyMedium,
+                            modifier = Modifier.testTag("offline-regions-coverage"))
+                    }
+                    if (covered && country != null && regions.regions.none { it.wholeCountry && it.territoryKey == country }) {
                         SaveButton(regions, source, OfflineRegionTarget.Country(country),
                             strings.text(OfflineRegionText.SAVE_COUNTRY, TerritoryNames.nameFor(country, strings.language)),
                             "offline-region-save-country")

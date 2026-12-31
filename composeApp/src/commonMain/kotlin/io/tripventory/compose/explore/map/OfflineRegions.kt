@@ -97,6 +97,10 @@ internal class OfflineRegions(
         return region.drawable(at.toEpochMilliseconds()) && sourceOf(region)?.permitted(at) != null
     }
 
+    /** A source for one country saves views of that country only, judged by the middle of the map. */
+    fun covers(source: OfflineTileSource, target: OfflineRegionTarget): Boolean =
+        source.coverage == null || target.territoryKey in source.coverage.territoryKeys
+
     /** Withdrawn or changed terms remove what was saved under them. */
     suspend fun open() {
         store.open { sourceOf(it)?.permitted(now()) != null }
@@ -114,8 +118,12 @@ internal class OfflineRegions(
         // Stored text is a third larger than the image bytes.
         val fitting = store.regionLimit / (source.typicalTileBytes * 4L / 3L)
         val maxTiles = minOf(terms.maxTiles.toLong(), MAX_OFFLINE_REGION_TILES.toLong(), fitting).toInt()
+        if (!covers(source, target)) return@withContext null
         when (target) {
-            is OfflineRegionTarget.View -> planLevels(source.maxZoom, maxTiles) { boundsLevel(target.bounds, it) }
+            is OfflineRegionTarget.View -> {
+                val bounds = if (source.coverage == null) target.bounds else source.coverage.clip(target.bounds)
+                bounds?.let { box -> planLevels(source.maxZoom, maxTiles) { boundsLevel(box, it) } }
+            }
             is OfflineRegionTarget.Country -> {
                 val rings = WorldMapData.ensureLoaded().filter { it.countryKey == target.territoryKey }
                 planLevels(source.maxZoom, maxTiles) { outlineLevel(rings, it) }
