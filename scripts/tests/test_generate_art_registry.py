@@ -528,8 +528,12 @@ class GenerateArtRegistryTest(unittest.TestCase):
         self.assertIn("roof", result["icon_guidance"])
 
     def test_draft_validation_rejects_missing_or_inactive_concepts(self):
-        _, rows = gen.read_tsv(gen.BRIEFS_DIR / "non-unesco-01.tsv")
-        valid = rows[0]
+        valid = {
+            "art_key": "sight-test", "subject": "Test Monument", "viewpoint": "frontal elevation",
+            "brief_review_status": "DRAFT", "must_show_features": "", "candidate_features": "arch|wall",
+            "signature_feature": "arch", "composition": "centre the arch", "accents": "ochre|slate", "notes": "Draft.",
+            "references": "https://example.org/a (Source A, CC0)|https://example.org/b (Source B, CC0)",
+        }
         self.assertEqual([], gen.validate_brief_row(valid, "non-unesco/01"))
         for changes in ({"candidate_features": ""},
                         {"candidate_features": "same|SAME"},
@@ -649,13 +653,16 @@ class GenerateArtRegistryTest(unittest.TestCase):
             cols[4] = "REVIEWED"
             lines[header_idx + 1] = "\t".join(cols)
             reg_file.write_text("\n".join(lines) + "\n", encoding="utf-8")
-            self.assertTrue(any("artwork review binding" in e for e in gen.check_artifacts(tmp_root)))
+            # A copied REVIEWED row may already have a binding. Exercise its absence explicitly.
+            art_review = tmp_root / "catalogue-art/artwork-reviews/non-unesco/01" / f"{key}.json"
+            art_review.unlink(missing_ok=True)
+            self.assertTrue(any(f"{key}: REVIEWED requires artwork review binding" in e
+                                for e in gen.check_artifacts(tmp_root)))
             # Keep the copied catalogue's real direction: changing it would
             # invalidate every existing REVIEWED artwork, not just this fixture.
             style = tmp_root / "catalogue-art/STYLE.md"
             original_direction = style.read_bytes()
-            art_review = tmp_root / "catalogue-art/artwork-reviews/non-unesco/01" / f"{key}.json"
-            art_review.parent.mkdir(parents=True)
+            art_review.parent.mkdir(parents=True, exist_ok=True)
             binding = {"schemaVersion": 1, "artKey": key, "svgSha256": sample_hash,
                        "placeSha256": gen.fingerprint(gen.asdict(place)),
                        "briefSha256": gen.fingerprint(rows[0]), "rendererVersion": "fixture-renderer",
