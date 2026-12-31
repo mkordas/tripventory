@@ -64,6 +64,8 @@ internal fun FlightsCollectionScreen(
     outbox: OfflineOutbox,
     aircraftTypeApi: AircraftTypeApi?,
     refreshKey: Any?,
+    historyAvailability: io.tripventory.compose.FlightHistoryAvailability,
+    historyAllowed: Boolean,
     onOpenAircraft: (String) -> Unit,
     onOpenAirport: (String) -> Unit,
     onFilterByAirline: (String) -> Unit,
@@ -71,7 +73,7 @@ internal fun FlightsCollectionScreen(
     onImportFlights: () -> Unit,
 ) {
     val strings = LocalUiStrings.current
-    val state = rememberAviationCollectionState(airportCatalogue, readCache, outbox, aircraftTypeApi, refreshKey)
+    val state = rememberAviationCollectionState(airportCatalogue, readCache, outbox, aircraftTypeApi, refreshKey, historyAvailability, historyAllowed)
     val journal = LocalJournal.current ?: remember { CollectionJournal {} }
     var category by remember(initialCategory) { mutableStateOf(AviationCollectionCategory.fromRoute(initialCategory)) }
     val selectedAlbum = state.allAlbums.firstOrNull {
@@ -88,8 +90,8 @@ internal fun FlightsCollectionScreen(
         modifier = Modifier.fillMaxWidth().testTag("flights-collection-screen"),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        if (state.denied) {
-            Text(journalText("unknown"))
+        if (state.denied || state.historyUnavailable) {
+            Text(journalText("unknown"), modifier = Modifier.testTag("aviation-history-unavailable"))
             return@Column
         }
         if (state.loading) {

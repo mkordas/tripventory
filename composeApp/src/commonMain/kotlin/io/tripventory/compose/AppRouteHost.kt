@@ -713,6 +713,7 @@ internal fun AppRouteHost(
                                 io.tripventory.compose.aviation.FlightDiscoveries(segment,
                                     io.tripventory.compose.aviation.rememberAviationCollectionState(
                                         airportCatalogue, readCache, offlineOutbox, activeAircraftTypeApi, overviewRefreshKey,
+                                        flightHistoryAvailability, briefingAccessAllowed,
                                     ))
                             },
                             filmOwnerCurrent = rememberFilmOwner(accountNamespace, googleAuthProvider, googleAccountState, routeState),
@@ -722,13 +723,13 @@ internal fun AppRouteHost(
                 (route as? AppRoute.AircraftPassport)?.let { passport ->
                     aircraftPassportItem(
                         passport, state.savedFlights, airportCatalogue, readCache, offlineOutbox,
-                        activeAircraftTypeApi, overviewRefreshKey, navigate,
+                        activeAircraftTypeApi, overviewRefreshKey, flightHistoryAvailability, briefingAccessAllowed, navigate,
                     )
                 }
                 (route as? AppRoute.FlightsCollection)?.let { collection ->
                     flightsCollectionItems(
                         collection, airportCatalogue, readCache, offlineOutbox, activeAircraftTypeApi,
-                        overviewRefreshKey, onShowTools = { showFlightTools = it },
+                        overviewRefreshKey, flightHistoryAvailability, briefingAccessAllowed, onShowTools = { showFlightTools = it },
                         onFilterByAirline = { flightFilter = io.tripventory.shared.domain.SavedFlightFilter(airline = it) },
                         onAddFlight = { openCapture(QuickCaptureTarget.FLIGHT) }, onNavigate = navigate,
                     )

@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-prague-castle",
+  "placeSha256": "8870537613c016eb1ca6f7cd9ba7fea6887e4934b42919b56831f9587970b810",
+  "briefSha256": "34a3346ef7d9fd83af7835d94df94f867fccddb4cb1780835eb4efa84ffc564e",
+  "author": "tv-890-golden-author",
+  "reviewer": "mkordas",
+  "reviewedOn": "2026-12-29",
+  "method": "ORIGINAL_GOLDEN",
+  "ownerReviewUrl": "https://github.com/mkordas/tripventory/pull/992",
+  "originalWork": true,
+  "verifiedFeatures": [
+    "St. Vitus Cathedral spires above long palace ridge",
+    "long horizontal palace facade below",
+    "sloping terraced hillside",
+    "foreground river bridge arch hint"
+  ],
+  "sources": [],
+  "componentSelection": {
+    "scope": "COMPONENT",
+    "componentRef": "616-001",
+    "rationale": "Pinned Historic Centre of Prague component 616-001."
+  }
+}

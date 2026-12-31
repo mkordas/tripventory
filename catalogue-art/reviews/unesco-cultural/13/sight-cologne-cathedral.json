@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 2,
+  "artKey": "sight-cologne-cathedral",
+  "placeSha256": "8c7450eef7e9deca2a5d2b1e75cad7b06d32c76e5e0a75f1e225898eb5216c6c",
+  "briefSha256": "3bd80f9cb0d882974bcfe5c9389d42853deba5f2ce4ce777a6a5d6113122b22e",
+  "author": "tv-890-golden-author",
+  "reviewer": "mkordas",
+  "reviewedOn": "2026-12-29",
+  "method": "ORIGINAL_GOLDEN",
+  "ownerReviewUrl": "https://github.com/mkordas/tripventory/pull/992",
+  "originalWork": true,
+  "verifiedFeatures": [
+    "twin openwork Gothic spires",
+    "deeply recessed triple west portals",
+    "steep nave roofline",
+    "pointed lancet rose-bay window"
+  ],
+  "sources": []
+}

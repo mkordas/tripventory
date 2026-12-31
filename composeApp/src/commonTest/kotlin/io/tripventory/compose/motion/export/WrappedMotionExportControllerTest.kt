@@ -201,16 +201,45 @@ class WrappedMotionExportControllerTest {
         capability: MotionLocalEncoderCapability = FakeLocalMotionEncoder.mobileTestCapability(platform),
         authority: MotionExportAuthority = FakeAuthority(),
         store: InMemoryArtifactStore = InMemoryArtifactStore(),
+        videoDelivery: MotionVideoDelivery? = null,
     ) = WrappedMotionExportController(
         scope,
         WrappedMotionExportEnvironment(
             bridge = PlatformMotionExportBridge(
                 platform, FakeLocalMotionEncoder(capability = capability, steps = 3), { store },
-                artifactLifecycleSupported = true,
+                artifactLifecycleSupported = true, videoDelivery = videoDelivery,
             ),
             authority = authority,
         ),
     )
+
+    @Test
+    fun mobileStreamCannotPublishAfterIdentitySwitchDuringLastWrite() = runTest {
+        lateinit var controller: WrappedMotionExportController
+        var published = false
+        var switch = false
+        val delivery = MotionVideoDelivery { _, _, copyTo ->
+            copyTo {
+                assertTrue(it.isNotEmpty())
+                if (switch) controller.syncAccount("owner-2")
+            }
+            published = true
+            true
+        }
+        controller = mobileController(this, MotionExportPlatformTarget.ANDROID, videoDelivery = delivery)
+        controller.syncAccount("owner-1")
+        val story = sampleStory()
+        controller.updateSelection(story, MotionFormat.STORY_9_16)
+        controller.setLegacyResampleAccepted(true)
+        controller.startRender(story, 2025, "en", MotionFormat.STORY_9_16)
+        advanceUntilIdle()
+        assertTrue(controller.deliverArtifact(false) { _, _, _, _ -> error("unexpected byte array") })
+        assertTrue(published)
+        published = false
+        switch = true
+        assertFalse(controller.deliverArtifact(true) { _, _, _, _ -> error("unexpected byte array") })
+        assertFalse(published)
+    }
 
     @Test
     fun mobileExportIsOffUntilPlatformActivationAndThenSharesWithSaveFallback() = runTest {

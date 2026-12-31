@@ -108,6 +108,8 @@ internal fun LazyListScope.aircraftPassportItem(
     offlineOutbox: OfflineOutbox,
     activeAircraftTypeApi: AircraftTypeApi?,
     overviewRefreshKey: Any?,
+    historyAvailability: io.tripventory.compose.FlightHistoryAvailability,
+    historyAllowed: Boolean,
     onNavigate: (AppRoute) -> Unit,
 ) {
     item(key = "aircraft-passport-${passport.icao}") {
@@ -121,6 +123,8 @@ internal fun LazyListScope.aircraftPassportItem(
             outbox = offlineOutbox,
             aircraftTypeApi = activeAircraftTypeApi,
             refreshKey = overviewRefreshKey,
+            historyAvailability = historyAvailability,
+            historyAllowed = historyAllowed,
             onBack = {
                 val back = passport.fromFlightId?.let { AppRoute.FlightDetail(it) }
                     ?: AppRoute.FlightsCollection(journal?.category ?: "aircraft")
@@ -140,6 +144,8 @@ internal fun LazyListScope.flightsCollectionItems(
     offlineOutbox: OfflineOutbox,
     activeAircraftTypeApi: AircraftTypeApi?,
     overviewRefreshKey: Any?,
+    historyAvailability: io.tripventory.compose.FlightHistoryAvailability,
+    historyAllowed: Boolean,
     onShowTools: (Boolean) -> Unit,
     onFilterByAirline: (String) -> Unit,
     onAddFlight: () -> Unit,
@@ -171,6 +177,8 @@ internal fun LazyListScope.flightsCollectionItems(
             outbox = offlineOutbox,
             aircraftTypeApi = activeAircraftTypeApi,
             refreshKey = overviewRefreshKey,
+            historyAvailability = historyAvailability,
+            historyAllowed = historyAllowed,
             onOpenAircraft = { code -> onNavigate(AppRoute.AircraftPassport(code)) },
             onOpenAirport = { id -> onNavigate(AppRoute.EntityCard(id)) },
             onFilterByAirline = { airline ->

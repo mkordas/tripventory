@@ -8,18 +8,18 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import io.tripventory.compose.AircraftTypeApi
+import io.tripventory.compose.FlightHistoryAvailability
 import io.tripventory.compose.FlightReferenceNames
 import io.tripventory.compose.OfflineMode
 import io.tripventory.compose.PrivateHistoryProjection
 import io.tripventory.shared.flight.AviationEvidence
 import io.tripventory.compose.airlineDepartureDate
 import io.tripventory.compose.cancellableRunCatching
-import io.tripventory.compose.privateFlightProjectionKeys
+import io.tripventory.compose.briefingHistoryWasDenied
+import io.tripventory.compose.story.LocalStoryScope
 import io.tripventory.compose.privateHistoryFrame
 import io.tripventory.shared.api.AircraftTypeDto
 import io.tripventory.shared.api.AirportSnapshotEntryDto
-import io.tripventory.shared.api.DateOnlyFlightDto
-import io.tripventory.shared.api.FlightActivityDto
 import io.tripventory.shared.flight.AircraftCatalogEntry
 import io.tripventory.shared.flight.AircraftCollectionBuilder
 import io.tripventory.shared.flight.AircraftFamilyProgress
@@ -41,6 +41,8 @@ import kotlinx.serialization.builtins.ListSerializer
 internal data class AviationCollectionState(
     val loading: Boolean = true,
     val denied: Boolean = false,
+    val historyUnavailable: Boolean = false,
+    val authoritativeFlights: Map<String, AviationRowIdentity> = emptyMap(),
     val catalogueAvailable: Boolean = false,
     val catalogEntries: List<AircraftCatalogEntry> = emptyList(),
     val catalogByIcao: Map<String, AircraftCatalogEntry> = emptyMap(),
@@ -67,32 +69,44 @@ internal fun rememberAviationCollectionState(
     outbox: OfflineOutbox,
     aircraftTypeApi: AircraftTypeApi?,
     refreshKey: Any? = null,
+    historyAvailability: FlightHistoryAvailability,
+    historyAllowed: Boolean,
 ): AviationCollectionState {
     val disconnected by OfflineMode.disconnected.collectAsState()
     val airportRevision by airportCatalogue.revision.collectAsState()
-    val privateFrame = privateHistoryFrame(readCache, privateFlightProjectionKeys)
-    var projection by remember(readCache, airportCatalogue, outbox) {
+    val login = LocalStoryScope.current
+    fun ownerCurrent() = login?.current() != false
+    val privateFrame = privateHistoryFrame(readCache, aviationHistoryScopes)
+    // Shared history writes also wake collection readers when empty rows do not change savedFlights.
+    val historyRevision by readCache.travelFilmHistoryRevision.collectAsState()
+    val denied = privateFrame.denied || briefingHistoryWasDenied(readCache) || !ownerCurrent()
+    val inputKey = listOf(airportRevision, refreshKey, disconnected, privateFrame.key,
+        denied, historyAvailability, historyAllowed, login, historyRevision)
+    // A changed source, login or authority may not continue displaying an old
+    // earned count during the next asynchronous lookup.
+    var projection by remember(readCache, airportCatalogue, outbox, aircraftTypeApi, inputKey) {
         mutableStateOf<PrivateHistoryProjection<AviationCollectionState>?>(null)
     }
-
-    LaunchedEffect(
-        airportCatalogue,
-        airportRevision,
-        readCache,
-        outbox,
-        aircraftTypeApi,
-        refreshKey,
-        disconnected,
-        privateFrame.key,
-        privateFrame.denied,
-    ) {
-        if (privateFrame.denied || privateFlightProjectionKeys.any(readCache::privateReadDenied)) {
-            projection = null
+    var unavailable by remember(readCache, inputKey) { mutableStateOf(false) }
+    val gate = aviationHistoryGate(historyAvailability, historyAllowed, denied)
+    LaunchedEffect(readCache, airportCatalogue, outbox, aircraftTypeApi, inputKey) {
+        if (gate != AviationHistoryGate.ALLOWED || !ownerCurrent()) return@LaunchedEffect
+        val history = loadAviationFlightHistory(readCache, ::ownerCurrent)
+        if (history == null) {
+            unavailable = true
             return@LaunchedEffect
         }
-        val stamp = readCache.privateReadRevocations.value
+        val selected = authoritativeAviationRows(history.timed, history.dated)
+        if (selected == null) {
+            // Equal-version contradictory rows cannot establish lifetime totals.
+            unavailable = true
+            return@LaunchedEffect
+        }
+        val stamp = history.stamp
         cancellableRunCatching { FlightReferenceNames.ensureLoaded() }
+        if (!history.currentFor(readCache, ::ownerCurrent)) return@LaunchedEffect
         val airports = cancellableRunCatching { airportCatalogue.all() }.getOrDefault(emptyList())
+        if (!history.currentFor(readCache, ::ownerCurrent)) return@LaunchedEffect
         val airportsByIata = airports
             .filter { it.iataCode.isNotBlank() }
             .groupBy { it.iataCode.trim().uppercase() }
@@ -108,10 +122,12 @@ internal fun rememberAviationCollectionState(
             } ?: cachedTypes
         } else cachedTypes
 
+        currentCoroutineContext().ensureActive()
+        if (!history.currentFor(readCache, ::ownerCurrent)) return@LaunchedEffect
         val catalogEntries = types.map { it.toCatalogEntry() }
         val catalogByIcao = catalogEntries.associateBy { it.icao }
 
-        val timedFlights = readCache.load(OfflineReadCache.KEY_FLIGHTS, ListSerializer(FlightActivityDto.serializer())).orEmpty()
+        val timedFlights = selected.timed
             .filter { it.status == "COMPLETED" || it.status == "DIVERTED" }
             .map { dto ->
                 val depLocal = (dto.actualDeparture ?: dto.flight.scheduledDeparture).localDateTime
@@ -142,7 +158,7 @@ internal fun rememberAviationCollectionState(
                 )
             }
 
-        val dateOnlyFlights = readCache.load(OfflineReadCache.KEY_DATE_ONLY_FLIGHTS, ListSerializer(DateOnlyFlightDto.serializer())).orEmpty()
+        val dateOnlyFlights = selected.dated
             .filter { it.status == "COMPLETED" || it.status == "DIVERTED" }
             .map { dto ->
                 val depLocal = dto.departureDate ?: dto.departureSpanStart
@@ -171,7 +187,7 @@ internal fun rememberAviationCollectionState(
             if (airports.any { it.iataCode == code && it.geoEntityId != airport.geoEntityId }) return null
             return alias.iata.takeIf { alias.matches(airport.iataCode, airport.icaoCode, airport.lifecycleStatus) }
         }
-        val allFlown = AviationEvidence.unique(timedFlights, dateOnlyFlights).map { f ->
+        val allFlown = (timedFlights + dateOnlyFlights).map { f ->
             val origin = canonical(f.originIata)
             val destination = canonical(f.destinationIata)
             val start = origin?.let { airportsByIata[it] }
@@ -205,6 +221,7 @@ internal fun rememberAviationCollectionState(
         currentCoroutineContext().ensureActive()
         val state = AviationCollectionState(
             loading = false,
+            authoritativeFlights = selected.identities(),
             catalogueAvailable = catalogEntries.isNotEmpty(),
             catalogEntries = catalogEntries,
             catalogByIcao = catalogByIcao,
@@ -221,11 +238,18 @@ internal fun rememberAviationCollectionState(
             summary = summary,
         )
         val next = PrivateHistoryProjection(readCache, stamp, state)
-        if (next.visible(readCache, privateFlightProjectionKeys) != null) projection = next
+        if (history.currentFor(readCache, ::ownerCurrent) &&
+            next.visible(readCache, aviationHistoryScopes) != null) projection = next
     }
 
-    if (privateFrame.denied) return AviationCollectionState(loading = false, denied = true)
-    return projection?.visible(readCache, privateFlightProjectionKeys) ?: AviationCollectionState(loading = true)
+    if (gate == AviationHistoryGate.DENIED || briefingHistoryWasDenied(readCache) || !ownerCurrent()) {
+        return AviationCollectionState(loading = false, denied = true)
+    }
+    if (gate == AviationHistoryGate.INCOMPLETE || unavailable) {
+        return AviationCollectionState(loading = false, historyUnavailable = true)
+    }
+    if (gate != AviationHistoryGate.ALLOWED) return AviationCollectionState(loading = true)
+    return projection?.visible(readCache, aviationHistoryScopes) ?: AviationCollectionState(loading = true)
 }
 
 internal fun availabilityLabelKey(raw: String): String = when (raw.uppercase()) {

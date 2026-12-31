@@ -65,6 +65,8 @@ internal fun AircraftPassportScreen(
     outbox: OfflineOutbox,
     aircraftTypeApi: AircraftTypeApi?,
     refreshKey: Any?,
+    historyAvailability: io.tripventory.compose.FlightHistoryAvailability,
+    historyAllowed: Boolean,
     onBack: () -> Unit,
     onOpenAircraft: (String) -> Unit,
     onOpenAirport: (String) -> Unit,
@@ -72,7 +74,7 @@ internal fun AircraftPassportScreen(
 ) {
     val strings = LocalUiStrings.current
     val normalizedIcao = remember(icao) { icao.trim().uppercase() }
-    val state = rememberAviationCollectionState(airportCatalogue, readCache, outbox, aircraftTypeApi, refreshKey)
+    val state = rememberAviationCollectionState(airportCatalogue, readCache, outbox, aircraftTypeApi, refreshKey, historyAvailability, historyAllowed)
     val entry = state.catalogByIcao[normalizedIcao]
     val record = state.aircraftRecordsByIcao[normalizedIcao]
     val collected = (record?.flights ?: 0) > 0
@@ -82,9 +84,9 @@ internal fun AircraftPassportScreen(
     val memberAlbums = remember(state.aircraftAlbums, normalizedIcao) {
         AviationAlbums.albumsForAircraft(normalizedIcao, state.aircraftAlbums)
     }
-    val matchingFlights = remember(savedFlights, record, normalizedIcao) {
+    val matchingFlights = remember(savedFlights, record, normalizedIcao, state.authoritativeFlights) {
         val ids = record?.flightIds?.toSet().orEmpty()
-        savedFlights.filter { it.id in ids }
+        savedFlights.filter { it.id in ids && state.authoritativeFlights[it.id]?.matches(it) == true }.distinctBy { it.id }
     }
 
     val flownByType = remember(state, record) {
@@ -113,8 +115,8 @@ internal fun AircraftPassportScreen(
             )
         }
 
-        if (state.denied) {
-            Text(journalText("unknown"))
+        if (state.denied || state.historyUnavailable) {
+            Text(journalText("unknown"), modifier = Modifier.testTag("aviation-history-unavailable"))
             return@Column
         }
         if (state.loading) {

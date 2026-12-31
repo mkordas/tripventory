@@ -20,7 +20,8 @@ internal fun FlightDiscoveries(flight: SavedFlightOption, state: AviationCollect
     val planned = flight.status == "PLANNED"
     val strings = LocalUiStrings.current
     val journal = LocalJournal.current ?: return
-    if (state.loading || state.denied) return
+    if (state.loading || state.denied || state.historyUnavailable ||
+        state.authoritativeFlights[flight.id]?.matches(flight) != true) return
     val evidence = state.flownFlights.firstOrNull { it.flightId == flight.id }
     if (!planned && evidence == null) return
     val date = evidence?.flownDate
